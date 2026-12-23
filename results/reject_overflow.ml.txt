@@ -1,0 +1,8 @@
+File "reject_overflow.ml", line 6, characters 32-44:
+6 |   if start + size <= width then start + size else width
+                                    ^^^^^^^^^^^^
+Error: Refinement could not be proved (counterexample: width = 2, start = 1, size = 4611686018427387903)
+File "reject_overflow.ml", line 5, characters 17-26:
+5 |     : {e : int | start < e && e <= width} =
+                     ^^^^^^^^^
+  The refinement is stated here.

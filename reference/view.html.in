@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chintamani · Cropping intensity</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f1;color:#153732;font:16px/1.5 system-ui,sans-serif;margin:0}main{max-width:940px;margin:auto;padding:34px 5vw}header{border-top:5px solid #116555;padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:.78rem;text-transform:uppercase;letter-spacing:1.4px;font-weight:650}h1{font:normal clamp(31px,5vw,48px)/1.12 Georgia,serif;letter-spacing:-.8px;margin:28px 0 14px}p{margin:12px 0}select,button{font:inherit;color:inherit;padding:7px 12px;border-radius:6px;background:white;border:1px solid #809b92}button{cursor:pointer}button:hover{background:#e9eee5}label{font-weight:600}nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}section{background:white;border:1px solid #d2ddd4;padding:16px 20px;margin:18px 0;border-radius:10px}h2{font-size:18px;line-height:1.3;margin:4px 0 10px}svg{width:100%;display:block;font:14px system-ui}small,footer{color:#44635e;font-size:14px}strong,b{color:#096552}em{color:#9a410e;font-weight:600;font-style:normal}table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:7px;border-bottom:1px solid #dde6df}th:first-child,td:first-child{text-align:left}a{color:#116555}footer{border-top:1px solid #bdccc1;padding:15px 0}.scroll{overflow:auto}#explain{background:#e7f1ea;padding:14px 18px;border-left:3px solid #08644d}.note{font-size:14px;line-height:1.5}
+</style>
+<main><header><span>FP Launchpad · ESG research</span><span>Chintamani, Karnataka · 23 Dec 2026</span></header>
+<h1>Did cropping intensity change?</h1>
+<p>Explore 114 watersheds over nine years. Change the denominator, then check how the choice of years affects the trend. This replay uses published areas. It cannot tell us whether an individual field was classified correctly.</p>
+<nav><label>Watershed <select id="uid"></select></label><button id="switcher">Next slope reversal →</button></nav>
+<section><h2>One numerator, two questions</h2><strong>● Per hectare ever cropped in 2017–25</strong><br><em>◆ Per hectare cropped that year</em>
+<svg id="plot" viewBox="0 0 720 278" role="img" aria-label="Cropping intensity by year for both definitions"></svg>
+<label>Inspect year <select id="year"></select></label><p id="explain"></p>
+<small>Year labels use the start of the agricultural year. The weight is one for a single crop, two for double and three for triple or perennial. A dash means that the annual denominator is zero.</small></section>
+<section><h2>What if the last three years are left out?</h2>
+<div class="scroll"><table><thead><tr><th>Years</th><th>Sen’s slope / year</th><th>Mann–Kendall</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p id="finding"></p>
+<small>Using the published definition and two-decimal worksheet values, 7 of 114 slopes switch sign. Two test labels change. A positive slope can still have no statistically detected trend. This is a sensitivity analysis, with no correction for multiple testing.</small></section>
+<details><summary>See the annual data and replay</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Single ha</th><th>Double ha</th><th>Triple ha</th><th>Union ha</th><th>Published</th><th>Replay</th></tr></thead><tbody id="data"></tbody></table></div></details>
+<p class="note">Across 1,026 cases, the largest absolute difference between the replay and the published ratio was below 4.5 × 10⁻¹⁶. Lean computed integer totals from decimal area inputs. Python performed division and the statistical tests. The graph uses the saved results. It does not execute Lean or Wasm.</p>
+<footer>Source · <a href="https://geoserver.core-stack.org:8443/geoserver/crop_intensity/ows?service=WFS&amp;version=1.0.0&amp;request=GetFeature&amp;typeName=crop_intensity%3Achik_ballapur_chintamani_intensity&amp;outputFormat=application%2Fjson">CoRE Stack public vector layer</a>. The source may change. This page works offline.</footer></main>
+<script>
+const [series,tests]=__SERIES__, el=id=>document.getElementById(id)
+const ids=Object.keys(series).sort(), switched=ids.filter(i=>tests[i].opposite_sign==='True')
+ids.forEach(i=>el('uid').add(new Option(i,i)));el('uid').value='2_28284'
+for(let i=2017;i<=2025;i++)el('year').add(new Option(i,i))
+const f=x=>x==null?'—':x.toFixed(2), tr=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+function render(){
+ const id=el('uid').value, rows=series[id], t=tests[id], yr=+el('year').value
+ let lines='',table=''
+ const points=rows.map(([y,k,o,d,h,e,r,p],i)=>{
+ const a=k+o+d+h,n=k+o+2*d+3*h
+ if(y===yr)el('explain').innerHTML='In '+y+', '+f(n)+' crop-hectares divided by '+f(e)+' ha ever cropped gives <b>'+f(p)+'</b>. '+(a?'Dividing by the '+f(a)+' ha cropped that year gives <em>'+f(n/a)+'</em>.':'No hectare was cropped that year.')
+ table+=tr([y,f(k+o),f(d),f(h),f(e),r.toFixed(5),p.toFixed(5)])
+ return [58+i*78,225-65*p,a?225-65*n/a:null]})
+ for(let v=0;v<=3;v++){let y=225-65*v;lines+='<path d="M43 '+y+'H700" stroke="#d9e5df"/><text x="15" y="'+(y+5)+'">'+v+'</text>'}
+ points.forEach(([x],i)=>{lines+='<text text-anchor="middle" x="'+x+'" y="255">'+(i+2017)+'</text>';if(i+2017===yr)lines+='<path d="M'+x+' 15V231" stroke="#6d9186" stroke-dasharray="3 4"/>'})
+ for(let j of [2,1])points.forEach((p,i)=>{let x=p[0],y=p[j],c=j===1?'#096552':'#b25016';if(y==null)return
+ if(i&&points[i-1][j]!=null)lines+='<path d="M'+points[i-1][0]+' '+points[i-1][j]+'L'+x+' '+y+'" stroke="'+c+'" stroke-width="2.5"/>'
+ lines+=j===1?'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+c+'"/>':'<path d="M'+x+' '+(y-7)+'l7 7 -7 7 -7 -7Z" fill="'+c+'"/>'})
+ el('plot').innerHTML=lines;el('data').innerHTML=table
+ el('stats').innerHTML=tr(['2017–22',(+t.slope_2017_22).toFixed(5),t.MK_6])+tr(['2017–25',(+t.slope_2017_25).toFixed(5),t.MK_9])
+ el('finding').textContent=(t.opposite_sign==='True'?'The slope reverses sign. ':'The slopes do not have opposite signs. ')+(t.MK_6===t.MK_9?'The test gives the same label.':'The test label changes.')
+}
+el('switcher').onclick=()=>{el('uid').value=switched[(switched.indexOf(el('uid').value)+1)%switched.length];render()}
+el('uid').onchange=el('year').onchange=render;render()
+</script></html>

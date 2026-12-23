@@ -1,0 +1,8 @@
+File "reject_missing.ml", line 4, characters 21-22:
+4 |   if code = 255 then 3 else 0
+                         ^
+Error: Refinement could not be proved (counterexample: code = 255)
+File "reject_missing.ml", line 3, characters 15-20:
+3 |     {w : int | w = 0} =
+                   ^^^^^
+  The refinement is stated here.

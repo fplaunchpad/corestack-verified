@@ -1,0 +1,290 @@
+[
+  {
+    "uid": "A",
+    "year": 2017,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 1,
+    "status": "partial",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2018,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2019,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2020,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2021,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2022,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2023,
+    "weighted": 7,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.4
+  },
+  {
+    "uid": "A",
+    "year": 2024,
+    "weighted": 9,
+    "ever": 5,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.8
+  },
+  {
+    "uid": "B",
+    "year": 2017,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2018,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2019,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2020,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2021,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2022,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2023,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "B",
+    "year": 2024,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 0,
+    "status": "zero denominator",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2017,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2018,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2019,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2020,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2021,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2022,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2023,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "C",
+    "year": 2024,
+    "weighted": 0,
+    "ever": 0,
+    "missing": 6,
+    "status": "no observations",
+    "intensity": null
+  },
+  {
+    "uid": "D",
+    "year": 2017,
+    "weighted": 0,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 0.0
+  },
+  {
+    "uid": "D",
+    "year": 2018,
+    "weighted": 0,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 0.0
+  },
+  {
+    "uid": "D",
+    "year": 2019,
+    "weighted": 0,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 0.0
+  },
+  {
+    "uid": "D",
+    "year": 2020,
+    "weighted": 0,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 0.0
+  },
+  {
+    "uid": "D",
+    "year": 2021,
+    "weighted": 1,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.0
+  },
+  {
+    "uid": "D",
+    "year": 2022,
+    "weighted": 1,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.0
+  },
+  {
+    "uid": "D",
+    "year": 2023,
+    "weighted": 1,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.0
+  },
+  {
+    "uid": "D",
+    "year": 2024,
+    "weighted": 1,
+    "ever": 1,
+    "missing": 0,
+    "status": "observed",
+    "intensity": 1.0
+  }
+]

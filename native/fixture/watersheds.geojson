@@ -1,0 +1,11 @@
+{
+"type": "FeatureCollection",
+"name": "watersheds",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::32643" } },
+"features": [
+{ "type": "Feature", "properties": { "uid": "A" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 500060.0, 1499990.0 ], [ 500060.0, 1500000.0 ], [ 500000.0, 1500000.0 ], [ 500000.0, 1499990.0 ], [ 500060.0, 1499990.0 ] ] ] } },
+{ "type": "Feature", "properties": { "uid": "B" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 500060.0, 1499980.0 ], [ 500060.0, 1499990.0 ], [ 500000.0, 1499990.0 ], [ 500000.0, 1499980.0 ], [ 500060.0, 1499980.0 ] ] ] } },
+{ "type": "Feature", "properties": { "uid": "C" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 500060.0, 1499970.0 ], [ 500060.0, 1499980.0 ], [ 500000.0, 1499980.0 ], [ 500000.0, 1499970.0 ], [ 500060.0, 1499970.0 ] ] ] } },
+{ "type": "Feature", "properties": { "uid": "D" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ 500060.0, 1499960.0 ], [ 500060.0, 1499970.0 ], [ 500000.0, 1499970.0 ], [ 500000.0, 1499960.0 ], [ 500060.0, 1499960.0 ] ] ] } }
+]
+}

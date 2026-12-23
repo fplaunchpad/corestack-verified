@@ -1,0 +1,8 @@
+File "reject_shift.ml", line 6, characters 2-23:
+6 |   w = v && scale = step
+      ^^^^^^^^^^^^^^^^^^^^^
+Error: Refinement could not be proved (counterexample: w = 6, origin = 500000, scale = 10, v = 6, other = 500001, step = 10)
+File "reject_shift.ml", line 5, characters 17-68:
+5 |     {ok : bool | not ok || (w = v && origin = other && scale = step)} =
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  The refinement is stated here.
