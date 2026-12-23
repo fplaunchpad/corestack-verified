@@ -23,4 +23,4 @@ A hectare cropped in two years contributes once to the period union. Adding late
 
 [Export](native/export.ml) writes a single-layer GeoPackage and a single annual worksheet via the sqlite3 and zip utilities. [Audit records](results/fixture/audit.json) distinguish no observations and zero denominators from genuine zeros. Coverage can still bias the period union. [Statistics](native/stats.ml), rounding, floating-point division and the export formats have empirical checks. No theorem relates the two compilers or the independent loop.
 
-The next decisive experiment needs versioned IndiaSAT rasters, boundaries, original run parameters, class dictionary and matching report from a real tehsil. Start with per-cell mask disagreements. A match on published summaries alone cannot validate these steps.
+See the [follow-up run](CHINTAMANI.md) for a reconstruction from the public rasters. The historical release and a partner handoff remain open.

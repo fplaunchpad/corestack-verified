@@ -1,5 +1,7 @@
 # Can we compute cropping intensity locally?
 
+See the [real Chintamani run](CHINTAMANI.md) for the nine-year pixel reconstruction and the boundary precision experiment. Build dependencies now include zlib headers and unzip.
+
 FP Launchpad ESG experiment for [the 2027 proposal](https://docs.google.com/document/d/1DS-N3unzvhCGGrS7wM88vhUDiCw5XYngoOfESLr0t7E/edit). Two ways to start are to [inspect the experiment](RESULTS.md) or [download the offline report and inputs](https://drive.google.com/drive/folders/1UDy4pO_qa2Uv7N7LV_KA9_shkHLDJUuF). Drive and GitHub have independent permissions.
 
 The native path runs without Python, GDAL, Earth Engine or a network connection once built. It uses the Vox fork of OxCaml, GeoCaml's GeoJSON parser and Lean. The default Lean executable uses Lean's C backend. A second one compiles the same source through OxCaml. A process boundary keeps the two experimental compiler branches independent. The original [Python comparison](reference/) is optional.

@@ -110,9 +110,35 @@ def replayAreas (path : String) : IO Unit := do
     let a : Totals := ⟨k,o,d,t,e,0⟩
     IO.println s!"{weighted a} {e} {k+o+d+t}"
 
+-- Reuse the proved reduction on complete histories from one grid row at
+-- a time. A frame is a little-endian UInt16 cell count and n × 9 bytes.
+-- The caller checks each row before applying latitude-dependent weights.
+def reduceRows (path : String) : IO Unit := do
+  let data ← IO.FS.readBinFile path
+  let mut pos := 0
+  while pos < data.size do
+    if pos+2 > data.size then throw (IO.userError "truncated size")
+    let n := data[pos]!.toNat + 256 * data[pos+1]!.toNat
+    pos := pos+2
+    if n == 0 || pos+n*9 > data.size then throw (IO.userError "bad row length")
+    let mut rows := #[]
+    for _ in [:n] do
+      let mut row := #[]
+      for _ in [:9] do
+        let c := data[pos]!.toNat
+        if c > 13 && c != 255 then throw (IO.userError "unknown class")
+        row := row.push c
+        pos := pos+1
+      rows := rows.push row.toList
+    let xs := rows.toList
+    for y in [:9] do
+      let a := reduce y xs
+      IO.println s!"{a.kh} {a.other} {a.twice} {a.thrice} {a.ever} {a.missing} {weighted a}"
+
 def main (args : List String) : IO Unit := do
   let [path, n] := args | throw (IO.userError "usage: crop FILE YEARS")
   if n == "areas" then return ← replayAreas path
+  if n == "rows9" then return ← reduceRows path
   let some k := n.toNat? | throw (IO.userError "invalid years")
   let file ← IO.FS.readBinFile path
   if k == 0 || file.size % k != 0 then throw (IO.userError "incomplete history")

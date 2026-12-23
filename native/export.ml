@@ -60,19 +60,19 @@ let workbook path rows =
 let sql_quote s =
   if String.contains s '\000' then invalid_arg "NUL";
   "'"^String.concat "''" (String.split_on_char '\'' s)^"'"
-let wkb (g:Geo.region) =
+let wkb epsg (g:Geo.region) =
   let b=Buffer.create 128 in
   let i x=Buffer.add_int32_le b (Int32.of_int x) in
   let header x=Buffer.add_char b '\001';i x in
   let polygon p=header 3; i(Array.length p);
     Array.iter (fun ring->i(Array.length ring);
       Array.iter (fun point->Array.iter (fun v->Buffer.add_int64_le b (Int64.bits_of_float v)) point) ring) p in
-  Buffer.add_string b "GP\000\001";i 32643;
+  Buffer.add_string b "GP\000\001";i epsg;
   if Array.length g.polygons=1 then polygon g.polygons.(0)
   else (header 6;i(Array.length g.polygons);Array.iter polygon g.polygons);
   let hex=Buffer.create 256 in String.iter (fun c->bprintf hex "%02x" (Char.code c)) (Buffer.contents b);
   "X'"^Buffer.contents hex^"'"
-let gpkg path elements =
+let gpkg ?(epsg=32643) path elements =
   if Sys.file_exists path then failwith ("output exists: "^path);
   let fields=check_rows (List.map snd elements) in
   let wkt=String.trim(In_channel.with_open_text "32643.wkt" In_channel.input_all) in
@@ -85,12 +85,12 @@ CREATE TABLE gpkg_spatial_ref_sys(srs_name TEXT NOT NULL,srs_id INTEGER PRIMARY 
 INSERT INTO gpkg_spatial_ref_sys VALUES ('Undefined Cartesian',-1,'NONE',-1,'undefined',NULL),('Undefined geographic',0,'NONE',0,'undefined',NULL),('WGS 84',4326,'EPSG',4326,'GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]]',NULL),('WGS 84 / UTM zone 43N',32643,'EPSG',32643,%s,NULL);
 CREATE TABLE gpkg_contents(table_name TEXT PRIMARY KEY,data_type TEXT NOT NULL,identifier TEXT UNIQUE,description TEXT DEFAULT '',last_change DATETIME NOT NULL DEFAULT (strftime('%%Y-%%m-%%dT%%H:%%M:%%fZ','now')),min_x DOUBLE,min_y DOUBLE,max_x DOUBLE,max_y DOUBLE,srs_id INTEGER REFERENCES gpkg_spatial_ref_sys);
 CREATE TABLE gpkg_geometry_columns(table_name TEXT NOT NULL UNIQUE REFERENCES gpkg_contents,column_name TEXT NOT NULL,geometry_type_name TEXT NOT NULL,srs_id INTEGER NOT NULL REFERENCES gpkg_spatial_ref_sys,z TINYINT NOT NULL,m TINYINT NOT NULL,PRIMARY KEY(table_name,column_name));
-INSERT INTO gpkg_contents(table_name,data_type,identifier,srs_id) VALUES ('intensity','features','intensity',32643);
-INSERT INTO gpkg_geometry_columns VALUES ('intensity','geom','GEOMETRY',32643,0,0);
-CREATE TABLE intensity(fid INTEGER PRIMARY KEY AUTOINCREMENT,geom GEOMETRY|} (sql_quote wkt);
+INSERT INTO gpkg_contents(table_name,data_type,identifier,srs_id) VALUES ('intensity','features','intensity',%d);
+INSERT INTO gpkg_geometry_columns VALUES ('intensity','geom','GEOMETRY',%d,0,0);
+CREATE TABLE intensity(fid INTEGER PRIMARY KEY AUTOINCREMENT,geom GEOMETRY|} (sql_quote wkt) epsg epsg;
   List.iter (fun k->add ",%s %s" (sql_quote k) (if k="uid" then "TEXT" else "REAL")) fields;
   add ");\n";
-  List.iter (fun (g,row)->add "INSERT INTO intensity VALUES(NULL,%s" (wkb g);
+  List.iter (fun (g,row)->add "INSERT INTO intensity VALUES(NULL,%s" (wkb epsg g);
     List.iter (fun (_,v)->add ",%s" (match v with Text s->sql_quote s|Number f->number f)) row;
     add ");\n") elements;
   add "COMMIT;\n";
