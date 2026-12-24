@@ -132,10 +132,88 @@ theorem gee_dry_low (P S1 S2 S3 m2 m3 : Rat) (hS : 0 < S1) (hP : S1/5 < P) :
   have l := Rat.mul_pos pos (show 0 < S1 * 2 / 5 by grind)
   grind
 
+/-! ## Days
+
+   Rain is a function from day number to depth. The definition says which days
+   count as antecedent, so an implementation has to get the dates right too. -/
+
+abbrev Rain := Int → Rat
+
+/-- The five days before day d. -/
+def before (r : Rain) (d : Int) : Rat := r (d-5) + r (d-4) + r (d-3) + r (d-2) + r (d-1)
+
+def daily (r : Rain) (d : Int) (S1 S2 S3 : Rat) : Rat := spec (r d) (before r d) S1 S2 S3
+
+/-- The Earth Engine window: day d and the three days before it. -/
+def upToToday (r : Rain) (d : Int) : Rat := r (d-3) + r (d-2) + r (d-1) + r d
+
+/-- The GPU loop keeps the last five days, oldest first, and their total. -/
+def step (s : List Rat × Rat) (today : Rat) : List Rat × Rat :=
+  match s with
+  | (old :: rest, total) => (rest ++ [today], total - old + today)
+  | ([], total) => ([today], total + today)
+
+def queue (r : Rain) (start : Int) : Nat → List Rat × Rat
+  | 0 => ([r (start-5), r (start-4), r (start-3), r (start-2), r (start-1)], before r start)
+  | n+1 => step (queue r start n) (r (start + n))
+
+theorem queue_eq (r : Rain) (start : Int) (n : Nat) :
+    let d := start + n
+    queue r start n = ([r (d-5), r (d-4), r (d-3), r (d-2), r (d-1)], before r d) := by
+  induction n with
+  | zero => simp [queue]
+  | succ n ih =>
+    have e5 : start + ((n+1 : Nat) : Int) - 5 = start + n - 4 := by omega
+    have e4 : start + ((n+1 : Nat) : Int) - 4 = start + n - 3 := by omega
+    have e3 : start + ((n+1 : Nat) : Int) - 3 = start + n - 2 := by omega
+    have e2 : start + ((n+1 : Nat) : Int) - 2 = start + n - 1 := by omega
+    have e1 : start + ((n+1 : Nat) : Int) - 1 = start + n := by omega
+    simp only [] at ih ⊢
+    simp only [queue, ih, step, before, e5, e4, e3, e2, e1, List.cons_append, List.nil_append]
+    congr 1
+    grind
+
+/-- In exact arithmetic the GPU loop computes the definition on every day. -/
+theorem gpu_daily (r : Rain) (start : Int) (n : Nat) (S1 S2 S3 : Rat)
+    (hr : ∀ d, 0 ≤ r d) (h1 : 0 ≤ S1) (h2 : 0 ≤ S2) (h3 : 0 ≤ S3) :
+    gpu (r (start+n)) (queue r start n).2 S1 S2 S3 = daily r (start+n) S1 S2 S3 := by
+  have q := queue_eq r start n
+  simp only [] at q
+  rw [q]
+  have a := hr (start+n-5); have b := hr (start+n-4); have c := hr (start+n-3)
+  have d := hr (start+n-2); have e := hr (start+n-1)
+  exact gpu_correct _ _ _ _ _ (by unfold before; grind) h1 h2 h3
+
+/-- A total below zero gives no runoff, however heavy the rain. Exact totals
+    are never negative. Totals updated in floating point can be. -/
+theorem gpu_negative (P P5 S1 S2 S3 : Rat) (h : P5 < 0) : gpu P P5 S1 S2 S3 = 0 := by
+  unfold gpu
+  rw [if_neg (by grind), if_neg (by grind), if_neg (by grind)]
+
+/-- The two windows agree exactly when today's rain equals that of days d-5
+    and d-4 together. -/
+theorem windows_agree (r : Rain) (d : Int) :
+    upToToday r d = before r d ↔ r d = r (d-5) + r (d-4) := by
+  unfold upToToday before; grind
+
+/-- One storm on a dry record: dry by the definition, very wet by the window
+    that includes the day. -/
+def storm : Rain := fun d => if d = 0 then 100 else 0
+
+theorem storm_classes (S1 S2 S3 : Rat) :
+    retention (before storm 0) S1 S2 S3 = S1 ∧ retention (upToToday storm 0) S1 S2 S3 = S3 := by
+  have a : before storm 0 = 0 := by decide +kernel
+  have b : upToToday storm 0 = 100 := by decide +kernel
+  rw [a, b]; unfold retention; constructor <;> grind
+
 #print axioms gpu_correct
 #print axioms spec_bounds
 #print axioms gee_very_wet
 #print axioms gee_dry_low
+#print axioms gpu_daily
+#print axioms gpu_negative
+#print axioms windows_agree
+#print axioms storm_classes
 
 /-! ## Reference program
 

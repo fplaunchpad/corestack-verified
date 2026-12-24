@@ -89,3 +89,14 @@ Soil D
 
 Server check on the 40 wettest point-days, soil C: largest difference 0 mm
 Rain days above 1 mm: 756 ; condition changes with the window on 261
+
+== Running total, July 2020 to June 2021 (drift.py) ==
+Days 365 ; points 114 ; distinct rain series 18 ; hourly images per day [24]
+Running total: largest error 3.9e-05 mm, below zero on 672 of 6570 point-days
+Heaviest day with a total below zero: 25.0 mm
+Soil A: threshold 73.7 mm, point-days changed 0, runoff lost 0.00 mm, year total 183 mm
+Soil B: threshold 43.5 mm, point-days changed 0, runoff lost 0.00 mm, year total 580 mm
+Soil C: threshold 28.6 mm, point-days changed 0, runoff lost 0.00 mm, year total 1221 mm
+Soil D: threshold 23.0 mm, point-days changed 2, runoff lost 0.05 mm, year total 1694 mm
+Synthetic, five wet days, five dry, then 100 mm on soil C: total below zero in 43%, runoff there [0.], elsewhere [23.77]
+Small example: 0.3 mm, 0.1 mm, five dry days, 100 mm. Total -7.5e-09, runoff 0.0
