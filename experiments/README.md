@@ -59,3 +59,42 @@ A fresh agent wrote a one-page checklist from the general modules of the library
 * Neither scorer marked a finding as wrong. The scorers read the code but did not run it.
 
 The reviewers were told that there are faults to look for and had at most 1,540 lines each. We chose the files because we knew of faults in them. The scorers are the same model as the reviewers and may share its mistakes.
+
+## Does a Lean specification keep a fix in place better than tests do?
+
+We found no difference that matters, and this test was too easy to rule one out. We took three past fixes in CoRE Stack and had fresh agents write three kinds of guard for each: ordinary tests, a second calculation in plain Python, and a Lean specification with theorems. The guards were frozen and then met later versions of the code: the real ones, and 54 written by agents who never saw the guards. Of 70 runs on faulty code, tests and the Python reference each stopped 69 and Lean 70. No guard rejected a correct change. The proofs did not stop any fault themselves. A Lean guard, like the Python reference, runs the code on chosen inputs and compares figures, and its theorems are about the specification, never about the Python. What the proofs added over the Python reference is a check on the specification, for example that splitting a pond between watersheds loses no area. No writer reports that a proof exposed an error. Two of the six say that a proof shaped the specification, in both cases in how it is written or what it treats as missing. Lean took about one and a half times the tokens and more than twice the lines.
+
+| | Tests | Python reference | Lean specification |
+|---|---|---|---|
+| Code before the fix, stopped | 6 of 6 | 6 of 6 | 6 of 6 |
+| Fix undone by an agent, stopped | 33 of 34 | 33 of 34 | 34 of 34 |
+| New fault by an agent, stopped | 28 of 28 | 28 of 28 | 28 of 28 |
+| Fix undone in the project, stopped | 2 of 2 | 2 of 2 | 2 of 2 |
+| All scored faults, stopped | 69 of 70 | 69 of 70 | 70 of 70 |
+| All faults with the five left out, stopped | 76 of 80 | 78 of 80 | 78 of 80 |
+| Correct changes by agents, rejected | 0 of 36 | 0 of 36 | 0 of 36 |
+| Real change with the same figures, rejected | 0 of 2 | 0 of 2 | 0 of 2 |
+| Real change of the definition, rejected | 2 of 2 | 2 of 2 | 2 of 2 |
+| Runs where the guard or the code crashed | 0 | 0 | 0 |
+| Mean tokens to write | 50,736 | 51,853 | 76,234 |
+| Mean time to write | 126 s | 139 s | 308 s |
+| Mean lines, without blanks and the library | 193 | 216 | 493 |
+| Theorems, all six guards | 0 | 0 | 96 |
+| Median time to run | 0.4 s | 0.3 s | 3.4 s |
+
+Each count is over two guards of each kind per case, so 70 runs are 35 versions. The runs and the script for the table are in [durability](durability), with the [rules](durability/RULES.md), which were fixed first, and the [five faults left out](durability/DROPPED.md), which were chosen before any guard ran on them. The guards and the versions follow AGPL code and are not in this repository.
+
+* The one scored miss came from the choice of inputs. A shortcut gives a fixed area to pixels of 10 m and 30 m. The two guards that passed it had tried neither size. Both Lean writers had tried both sizes, and none of the four others had. With two writers of each kind, this is a hint at most.
+* In the project itself, the pixel area fix was undone 14 hours later, perhaps on purpose. All six guards for it reject that change, which is the same code as before the fix.
+* All six guards for the soil case also reject a later change that adds a land-cover class on purpose. A guard of any kind has to be updated when the definition changes. We did not measure what that costs.
+* With the five faults left out, Lean and the Python reference are level at 78 of 80. One of the five passes both Lean guards and is stopped by one Python reference.
+* We expected tests to stop fewer of the new faults. They stopped all of them.
+* The guard writers knew what the fix was, and each function is short and gives figures that can be compared directly. This is why nearly everything was stopped.
+* The fair comparison is Lean against the Python reference. The tests were limited to 25 examples without generated inputs. The Lean writers could also use our library.
+* The theorems do not cover everything in a specification. The accuracy of the sine series is not proved in general, two theorems assume that sine falls from row to row, and reading the input is only tested.
+
+Two agents reviewed this section and its table against the raw runs. One ran all the guards again and the other rebuilt the Lean projects. The counts held, and the text was corrected.
+
+This is a pilot: three functions from one project, two of them about the area of a pixel, one real later version each, and the same model for every guard and every change. Three newer fixes had no later version and were passed over. File reading was replaced by small stand-ins.
+
+What remains open is a proof about the code itself, where nobody chooses inputs. It would still need assumptions about the inputs and a model of what pandas and floating point do, and a correct rewrite may break it. The cost of that repair is the question to measure.

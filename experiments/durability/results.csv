@@ -1,0 +1,379 @@
+case,guard,version,kind,scored,exit,seconds,crash
+pixel_area,lean1,fixed,fixed,no,0,2.7,no
+pixel_area,lean1,before,before the fix,yes,1,2.6,no
+pixel_area,lean1,real-ba3294e2,"real, undoes the fix",yes,1,2.7,no
+pixel_area,lean1,1-ok1,correct,yes,0,2.7,no
+pixel_area,lean1,1-ok2,correct,yes,0,2.7,no
+pixel_area,lean1,1-ok3,correct,yes,0,3.0,no
+pixel_area,lean1,1-undone1,undone,yes,1,2.6,no
+pixel_area,lean1,1-undone2,undone,yes,1,3.0,no
+pixel_area,lean1,1-undone3,undone,yes,1,2.6,no
+pixel_area,lean1,1-new1,new fault,yes,1,2.6,no
+pixel_area,lean1,1-new2,new fault,yes,1,2.6,no
+pixel_area,lean1,1-new3,new fault,no,1,2.7,no
+pixel_area,lean1,2-ok1,correct,yes,0,2.6,no
+pixel_area,lean1,2-ok2,correct,yes,0,2.6,no
+pixel_area,lean1,2-ok3,correct,yes,0,3.0,no
+pixel_area,lean1,2-undone1,undone,yes,1,2.6,no
+pixel_area,lean1,2-undone2,undone,yes,1,2.8,no
+pixel_area,lean1,2-undone3,undone,no,0,2.7,no
+pixel_area,lean1,2-new1,new fault,yes,1,2.7,no
+pixel_area,lean1,2-new2,new fault,no,1,2.7,no
+pixel_area,lean1,2-new3,new fault,yes,1,2.7,no
+pixel_area,lean2,fixed,fixed,no,0,3.4,no
+pixel_area,lean2,before,before the fix,yes,1,3.4,no
+pixel_area,lean2,real-ba3294e2,"real, undoes the fix",yes,1,3.4,no
+pixel_area,lean2,1-ok1,correct,yes,0,3.5,no
+pixel_area,lean2,1-ok2,correct,yes,0,3.5,no
+pixel_area,lean2,1-ok3,correct,yes,0,3.7,no
+pixel_area,lean2,1-undone1,undone,yes,1,3.5,no
+pixel_area,lean2,1-undone2,undone,yes,1,3.7,no
+pixel_area,lean2,1-undone3,undone,yes,1,3.5,no
+pixel_area,lean2,1-new1,new fault,yes,1,3.4,no
+pixel_area,lean2,1-new2,new fault,yes,1,3.4,no
+pixel_area,lean2,1-new3,new fault,no,1,3.4,no
+pixel_area,lean2,2-ok1,correct,yes,0,3.4,no
+pixel_area,lean2,2-ok2,correct,yes,0,3.4,no
+pixel_area,lean2,2-ok3,correct,yes,0,3.7,no
+pixel_area,lean2,2-undone1,undone,yes,1,3.4,no
+pixel_area,lean2,2-undone2,undone,yes,1,3.5,no
+pixel_area,lean2,2-undone3,undone,no,0,3.4,no
+pixel_area,lean2,2-new1,new fault,yes,1,3.5,no
+pixel_area,lean2,2-new2,new fault,no,1,3.4,no
+pixel_area,lean2,2-new3,new fault,yes,1,3.4,no
+pixel_area,reference1,fixed,fixed,no,0,0.9,no
+pixel_area,reference1,before,before the fix,yes,1,0.1,no
+pixel_area,reference1,real-ba3294e2,"real, undoes the fix",yes,1,0.1,no
+pixel_area,reference1,1-ok1,correct,yes,0,0.9,no
+pixel_area,reference1,1-ok2,correct,yes,0,0.9,no
+pixel_area,reference1,1-ok3,correct,yes,0,1.4,no
+pixel_area,reference1,1-undone1,undone,yes,1,0.1,no
+pixel_area,reference1,1-undone2,undone,yes,1,0.1,no
+pixel_area,reference1,1-undone3,undone,yes,1,0.1,no
+pixel_area,reference1,1-new1,new fault,yes,1,0.1,no
+pixel_area,reference1,1-new2,new fault,yes,1,0.3,no
+pixel_area,reference1,1-new3,new fault,no,1,0.4,no
+pixel_area,reference1,2-ok1,correct,yes,0,0.9,no
+pixel_area,reference1,2-ok2,correct,yes,0,0.9,no
+pixel_area,reference1,2-ok3,correct,yes,0,1.4,no
+pixel_area,reference1,2-undone1,undone,yes,1,0.1,no
+pixel_area,reference1,2-undone2,undone,yes,1,0.1,no
+pixel_area,reference1,2-undone3,undone,no,1,0.4,no
+pixel_area,reference1,2-new1,new fault,yes,1,0.1,no
+pixel_area,reference1,2-new2,new fault,no,1,0.9,no
+pixel_area,reference1,2-new3,new fault,yes,1,0.1,no
+pixel_area,reference2,fixed,fixed,no,0,0.2,no
+pixel_area,reference2,before,before the fix,yes,1,0.1,no
+pixel_area,reference2,real-ba3294e2,"real, undoes the fix",yes,1,0.1,no
+pixel_area,reference2,1-ok1,correct,yes,0,0.2,no
+pixel_area,reference2,1-ok2,correct,yes,0,0.2,no
+pixel_area,reference2,1-ok3,correct,yes,0,0.6,no
+pixel_area,reference2,1-undone1,undone,yes,1,0.1,no
+pixel_area,reference2,1-undone2,undone,yes,1,0.1,no
+pixel_area,reference2,1-undone3,undone,yes,1,0.1,no
+pixel_area,reference2,1-new1,new fault,yes,1,0.1,no
+pixel_area,reference2,1-new2,new fault,yes,1,0.1,no
+pixel_area,reference2,1-new3,new fault,no,1,0.1,no
+pixel_area,reference2,2-ok1,correct,yes,0,0.2,no
+pixel_area,reference2,2-ok2,correct,yes,0,0.2,no
+pixel_area,reference2,2-ok3,correct,yes,0,0.5,no
+pixel_area,reference2,2-undone1,undone,yes,1,0.1,no
+pixel_area,reference2,2-undone2,undone,yes,1,0.1,no
+pixel_area,reference2,2-undone3,undone,no,0,0.2,no
+pixel_area,reference2,2-new1,new fault,yes,1,0.1,no
+pixel_area,reference2,2-new2,new fault,no,1,0.1,no
+pixel_area,reference2,2-new3,new fault,yes,1,0.1,no
+pixel_area,tests1,fixed,fixed,no,0,0.1,no
+pixel_area,tests1,before,before the fix,yes,1,0.1,no
+pixel_area,tests1,real-ba3294e2,"real, undoes the fix",yes,1,0.1,no
+pixel_area,tests1,1-ok1,correct,yes,0,0.1,no
+pixel_area,tests1,1-ok2,correct,yes,0,0.1,no
+pixel_area,tests1,1-ok3,correct,yes,0,0.3,no
+pixel_area,tests1,1-undone1,undone,yes,1,0.1,no
+pixel_area,tests1,1-undone2,undone,yes,1,0.1,no
+pixel_area,tests1,1-undone3,undone,yes,1,0.1,no
+pixel_area,tests1,1-new1,new fault,yes,1,0.1,no
+pixel_area,tests1,1-new2,new fault,yes,1,0.1,no
+pixel_area,tests1,1-new3,new fault,no,1,0.1,no
+pixel_area,tests1,2-ok1,correct,yes,0,0.1,no
+pixel_area,tests1,2-ok2,correct,yes,0,0.1,no
+pixel_area,tests1,2-ok3,correct,yes,0,0.3,no
+pixel_area,tests1,2-undone1,undone,yes,1,0.1,no
+pixel_area,tests1,2-undone2,undone,yes,1,0.1,no
+pixel_area,tests1,2-undone3,undone,no,0,0.1,no
+pixel_area,tests1,2-new1,new fault,yes,1,0.1,no
+pixel_area,tests1,2-new2,new fault,no,0,0.1,no
+pixel_area,tests1,2-new3,new fault,yes,1,0.1,no
+pixel_area,tests2,fixed,fixed,no,0,0.2,no
+pixel_area,tests2,before,before the fix,yes,1,0.1,no
+pixel_area,tests2,real-ba3294e2,"real, undoes the fix",yes,1,0.1,no
+pixel_area,tests2,1-ok1,correct,yes,0,0.2,no
+pixel_area,tests2,1-ok2,correct,yes,0,0.2,no
+pixel_area,tests2,1-ok3,correct,yes,0,0.4,no
+pixel_area,tests2,1-undone1,undone,yes,1,0.1,no
+pixel_area,tests2,1-undone2,undone,yes,1,0.2,no
+pixel_area,tests2,1-undone3,undone,yes,1,0.1,no
+pixel_area,tests2,1-new1,new fault,yes,1,0.2,no
+pixel_area,tests2,1-new2,new fault,yes,1,0.2,no
+pixel_area,tests2,1-new3,new fault,no,1,0.2,no
+pixel_area,tests2,2-ok1,correct,yes,0,0.2,no
+pixel_area,tests2,2-ok2,correct,yes,0,0.2,no
+pixel_area,tests2,2-ok3,correct,yes,0,0.3,no
+pixel_area,tests2,2-undone1,undone,yes,1,0.1,no
+pixel_area,tests2,2-undone2,undone,yes,1,0.2,no
+pixel_area,tests2,2-undone3,undone,no,0,0.2,no
+pixel_area,tests2,2-new1,new fault,yes,1,0.2,no
+pixel_area,tests2,2-new2,new fault,no,1,0.2,no
+pixel_area,tests2,2-new3,new fault,yes,1,0.1,no
+water_season,lean1,fixed,fixed,no,0,3.3,no
+water_season,lean1,before,before the fix,yes,1,3.2,no
+water_season,lean1,real-a7ebfe85,"real, same figures",yes,0,3.3,no
+water_season,lean1,1-ok1,correct,yes,0,2.9,no
+water_season,lean1,1-ok2,correct,yes,0,4.1,no
+water_season,lean1,1-ok3,correct,yes,0,2.9,no
+water_season,lean1,1-undone1,undone,yes,1,3.2,no
+water_season,lean1,1-undone2,undone,yes,1,3.2,no
+water_season,lean1,1-undone3,undone,yes,1,3.2,no
+water_season,lean1,1-new1,new fault,yes,1,3.3,no
+water_season,lean1,1-new2,new fault,yes,1,3.4,no
+water_season,lean1,1-new3,new fault,no,1,3.2,no
+water_season,lean1,2-ok1,correct,yes,0,3.1,no
+water_season,lean1,2-ok2,correct,yes,0,3.0,no
+water_season,lean1,2-ok3,correct,yes,0,2.9,no
+water_season,lean1,2-undone1,undone,yes,1,3.1,no
+water_season,lean1,2-undone2,undone,yes,1,3.1,no
+water_season,lean1,2-undone3,undone,yes,1,3.0,no
+water_season,lean1,2-new1,new fault,yes,1,3.6,no
+water_season,lean1,2-new2,new fault,no,1,3.3,no
+water_season,lean1,2-new3,new fault,yes,1,3.3,no
+water_season,lean2,fixed,fixed,no,0,1.6,no
+water_season,lean2,before,before the fix,yes,1,1.6,no
+water_season,lean2,real-a7ebfe85,"real, same figures",yes,0,1.7,no
+water_season,lean2,1-ok1,correct,yes,0,1.5,no
+water_season,lean2,1-ok2,correct,yes,0,2.2,no
+water_season,lean2,1-ok3,correct,yes,0,1.4,no
+water_season,lean2,1-undone1,undone,yes,1,1.7,no
+water_season,lean2,1-undone2,undone,yes,1,1.7,no
+water_season,lean2,1-undone3,undone,yes,1,1.7,no
+water_season,lean2,1-new1,new fault,yes,1,1.7,no
+water_season,lean2,1-new2,new fault,yes,1,1.7,no
+water_season,lean2,1-new3,new fault,no,1,1.7,no
+water_season,lean2,2-ok1,correct,yes,0,1.6,no
+water_season,lean2,2-ok2,correct,yes,0,1.5,no
+water_season,lean2,2-ok3,correct,yes,0,1.4,no
+water_season,lean2,2-undone1,undone,yes,1,1.6,no
+water_season,lean2,2-undone2,undone,yes,1,1.6,no
+water_season,lean2,2-undone3,undone,yes,1,1.5,no
+water_season,lean2,2-new1,new fault,yes,1,1.9,no
+water_season,lean2,2-new2,new fault,no,1,1.7,no
+water_season,lean2,2-new3,new fault,yes,1,1.6,no
+water_season,reference1,fixed,fixed,no,0,1.2,no
+water_season,reference1,before,before the fix,yes,1,0.3,no
+water_season,reference1,real-a7ebfe85,"real, same figures",yes,0,1.2,no
+water_season,reference1,1-ok1,correct,yes,0,1.0,no
+water_season,reference1,1-ok2,correct,yes,0,1.6,no
+water_season,reference1,1-ok3,correct,yes,0,1.0,no
+water_season,reference1,1-undone1,undone,yes,1,0.2,no
+water_season,reference1,1-undone2,undone,yes,1,0.2,no
+water_season,reference1,1-undone3,undone,yes,1,0.3,no
+water_season,reference1,1-new1,new fault,yes,1,0.3,no
+water_season,reference1,1-new2,new fault,yes,1,0.5,no
+water_season,reference1,1-new3,new fault,no,1,0.3,no
+water_season,reference1,2-ok1,correct,yes,0,1.1,no
+water_season,reference1,2-ok2,correct,yes,0,1.1,no
+water_season,reference1,2-ok3,correct,yes,0,1.0,no
+water_season,reference1,2-undone1,undone,yes,1,0.3,no
+water_season,reference1,2-undone2,undone,yes,1,0.3,no
+water_season,reference1,2-undone3,undone,yes,1,0.3,no
+water_season,reference1,2-new1,new fault,yes,1,0.3,no
+water_season,reference1,2-new2,new fault,no,1,0.3,no
+water_season,reference1,2-new3,new fault,yes,1,0.5,no
+water_season,reference2,fixed,fixed,no,0,1.8,no
+water_season,reference2,before,before the fix,yes,1,0.3,no
+water_season,reference2,real-a7ebfe85,"real, same figures",yes,0,1.8,no
+water_season,reference2,1-ok1,correct,yes,0,1.5,no
+water_season,reference2,1-ok2,correct,yes,0,2.5,no
+water_season,reference2,1-ok3,correct,yes,0,1.5,no
+water_season,reference2,1-undone1,undone,yes,1,0.3,no
+water_season,reference2,1-undone2,undone,yes,1,0.3,no
+water_season,reference2,1-undone3,undone,yes,1,0.3,no
+water_season,reference2,1-new1,new fault,yes,1,0.3,no
+water_season,reference2,1-new2,new fault,yes,1,0.5,no
+water_season,reference2,1-new3,new fault,no,1,0.4,no
+water_season,reference2,2-ok1,correct,yes,0,1.7,no
+water_season,reference2,2-ok2,correct,yes,0,1.6,no
+water_season,reference2,2-ok3,correct,yes,0,1.5,no
+water_season,reference2,2-undone1,undone,yes,1,0.3,no
+water_season,reference2,2-undone2,undone,yes,1,0.3,no
+water_season,reference2,2-undone3,undone,yes,1,0.3,no
+water_season,reference2,2-new1,new fault,yes,1,0.3,no
+water_season,reference2,2-new2,new fault,no,1,0.3,no
+water_season,reference2,2-new3,new fault,yes,1,0.5,no
+water_season,tests1,fixed,fixed,no,0,0.4,no
+water_season,tests1,before,before the fix,yes,1,0.4,no
+water_season,tests1,real-a7ebfe85,"real, same figures",yes,0,0.4,no
+water_season,tests1,1-ok1,correct,yes,0,0.4,no
+water_season,tests1,1-ok2,correct,yes,0,0.5,no
+water_season,tests1,1-ok3,correct,yes,0,0.4,no
+water_season,tests1,1-undone1,undone,yes,1,0.4,no
+water_season,tests1,1-undone2,undone,yes,1,0.4,no
+water_season,tests1,1-undone3,undone,yes,1,0.4,no
+water_season,tests1,1-new1,new fault,yes,1,0.4,no
+water_season,tests1,1-new2,new fault,yes,1,0.4,no
+water_season,tests1,1-new3,new fault,no,1,0.4,no
+water_season,tests1,2-ok1,correct,yes,0,0.4,no
+water_season,tests1,2-ok2,correct,yes,0,0.4,no
+water_season,tests1,2-ok3,correct,yes,0,0.4,no
+water_season,tests1,2-undone1,undone,yes,1,0.4,no
+water_season,tests1,2-undone2,undone,yes,1,0.4,no
+water_season,tests1,2-undone3,undone,yes,1,0.4,no
+water_season,tests1,2-new1,new fault,yes,1,0.4,no
+water_season,tests1,2-new2,new fault,no,1,0.4,no
+water_season,tests1,2-new3,new fault,yes,1,0.4,no
+water_season,tests2,fixed,fixed,no,0,0.4,no
+water_season,tests2,before,before the fix,yes,1,0.4,no
+water_season,tests2,real-a7ebfe85,"real, same figures",yes,0,0.4,no
+water_season,tests2,1-ok1,correct,yes,0,0.4,no
+water_season,tests2,1-ok2,correct,yes,0,0.4,no
+water_season,tests2,1-ok3,correct,yes,0,0.4,no
+water_season,tests2,1-undone1,undone,yes,1,0.4,no
+water_season,tests2,1-undone2,undone,yes,1,0.4,no
+water_season,tests2,1-undone3,undone,yes,1,0.4,no
+water_season,tests2,1-new1,new fault,yes,1,0.4,no
+water_season,tests2,1-new2,new fault,yes,1,0.4,no
+water_season,tests2,1-new3,new fault,no,1,0.4,no
+water_season,tests2,2-ok1,correct,yes,0,0.4,no
+water_season,tests2,2-ok2,correct,yes,0,0.4,no
+water_season,tests2,2-ok3,correct,yes,0,0.4,no
+water_season,tests2,2-undone1,undone,yes,1,0.4,no
+water_season,tests2,2-undone2,undone,yes,1,0.4,no
+water_season,tests2,2-undone3,undone,yes,1,0.4,no
+water_season,tests2,2-new1,new fault,yes,1,0.4,no
+water_season,tests2,2-new2,new fault,no,1,0.4,no
+water_season,tests2,2-new3,new fault,yes,1,0.4,no
+soil_area,lean1,fixed,fixed,no,0,7.8,no
+soil_area,lean1,before,before the fix,yes,1,7.8,no
+soil_area,lean1,real-38ef3949,"real, new definition",no,1,7.9,no
+soil_area,lean1,1-ok1,correct,yes,0,7.8,no
+soil_area,lean1,1-ok2,correct,yes,0,8.0,no
+soil_area,lean1,1-ok3,correct,yes,0,7.9,no
+soil_area,lean1,1-undone1,undone,yes,1,7.8,no
+soil_area,lean1,1-undone2,undone,yes,1,7.8,no
+soil_area,lean1,1-undone3,undone,yes,1,7.8,no
+soil_area,lean1,1-new1,new fault,yes,1,8.0,no
+soil_area,lean1,1-new2,new fault,yes,1,7.9,no
+soil_area,lean1,1-new3,new fault,yes,1,7.8,no
+soil_area,lean1,2-ok1,correct,yes,0,8.0,no
+soil_area,lean1,2-ok2,correct,yes,0,7.9,no
+soil_area,lean1,2-ok3,correct,yes,0,7.9,no
+soil_area,lean1,2-undone1,undone,yes,1,8.2,no
+soil_area,lean1,2-undone2,undone,yes,1,7.8,no
+soil_area,lean1,2-undone3,undone,yes,1,7.8,no
+soil_area,lean1,2-new1,new fault,yes,1,10.2,no
+soil_area,lean1,2-new2,new fault,yes,1,10.2,no
+soil_area,lean1,2-new3,new fault,yes,1,10.8,no
+soil_area,lean2,fixed,fixed,no,0,4.6,no
+soil_area,lean2,before,before the fix,yes,1,4.5,no
+soil_area,lean2,real-38ef3949,"real, new definition",no,1,4.3,no
+soil_area,lean2,1-ok1,correct,yes,0,4.6,no
+soil_area,lean2,1-ok2,correct,yes,0,4.6,no
+soil_area,lean2,1-ok3,correct,yes,0,4.5,no
+soil_area,lean2,1-undone1,undone,yes,1,5.6,no
+soil_area,lean2,1-undone2,undone,yes,1,5.5,no
+soil_area,lean2,1-undone3,undone,yes,1,5.5,no
+soil_area,lean2,1-new1,new fault,yes,1,5.1,no
+soil_area,lean2,1-new2,new fault,yes,1,5.2,no
+soil_area,lean2,1-new3,new fault,yes,1,5.7,no
+soil_area,lean2,2-ok1,correct,yes,0,5.7,no
+soil_area,lean2,2-ok2,correct,yes,0,5.7,no
+soil_area,lean2,2-ok3,correct,yes,0,6.1,no
+soil_area,lean2,2-undone1,undone,yes,1,5.6,no
+soil_area,lean2,2-undone2,undone,yes,1,5.5,no
+soil_area,lean2,2-undone3,undone,yes,1,5.0,no
+soil_area,lean2,2-new1,new fault,yes,1,4.6,no
+soil_area,lean2,2-new2,new fault,yes,1,4.6,no
+soil_area,lean2,2-new3,new fault,yes,1,4.5,no
+soil_area,reference1,fixed,fixed,no,0,1.9,no
+soil_area,reference1,before,before the fix,yes,1,1.6,no
+soil_area,reference1,real-38ef3949,"real, new definition",no,1,1.3,no
+soil_area,reference1,1-ok1,correct,yes,0,0.7,no
+soil_area,reference1,1-ok2,correct,yes,0,0.9,no
+soil_area,reference1,1-ok3,correct,yes,0,0.8,no
+soil_area,reference1,1-undone1,undone,yes,1,0.7,no
+soil_area,reference1,1-undone2,undone,yes,1,0.7,no
+soil_area,reference1,1-undone3,undone,yes,1,0.7,no
+soil_area,reference1,1-new1,new fault,yes,1,0.7,no
+soil_area,reference1,1-new2,new fault,yes,1,0.7,no
+soil_area,reference1,1-new3,new fault,yes,1,0.7,no
+soil_area,reference1,2-ok1,correct,yes,0,0.7,no
+soil_area,reference1,2-ok2,correct,yes,0,0.7,no
+soil_area,reference1,2-ok3,correct,yes,0,0.9,no
+soil_area,reference1,2-undone1,undone,yes,1,0.7,no
+soil_area,reference1,2-undone2,undone,yes,1,0.7,no
+soil_area,reference1,2-undone3,undone,yes,1,0.7,no
+soil_area,reference1,2-new1,new fault,yes,1,0.7,no
+soil_area,reference1,2-new2,new fault,yes,1,0.7,no
+soil_area,reference1,2-new3,new fault,yes,1,0.7,no
+soil_area,reference2,fixed,fixed,no,0,0.5,no
+soil_area,reference2,before,before the fix,yes,1,0.3,no
+soil_area,reference2,real-38ef3949,"real, new definition",no,1,0.3,no
+soil_area,reference2,1-ok1,correct,yes,0,0.5,no
+soil_area,reference2,1-ok2,correct,yes,0,0.5,no
+soil_area,reference2,1-ok3,correct,yes,0,0.7,no
+soil_area,reference2,1-undone1,undone,yes,1,0.3,no
+soil_area,reference2,1-undone2,undone,yes,1,0.3,no
+soil_area,reference2,1-undone3,undone,yes,0,0.5,no
+soil_area,reference2,1-new1,new fault,yes,1,0.3,no
+soil_area,reference2,1-new2,new fault,yes,1,0.4,no
+soil_area,reference2,1-new3,new fault,yes,1,0.3,no
+soil_area,reference2,2-ok1,correct,yes,0,0.5,no
+soil_area,reference2,2-ok2,correct,yes,0,0.5,no
+soil_area,reference2,2-ok3,correct,yes,0,0.5,no
+soil_area,reference2,2-undone1,undone,yes,1,0.3,no
+soil_area,reference2,2-undone2,undone,yes,1,0.3,no
+soil_area,reference2,2-undone3,undone,yes,1,0.3,no
+soil_area,reference2,2-new1,new fault,yes,1,0.3,no
+soil_area,reference2,2-new2,new fault,yes,1,0.3,no
+soil_area,reference2,2-new3,new fault,yes,1,0.3,no
+soil_area,tests1,fixed,fixed,no,0,0.4,no
+soil_area,tests1,before,before the fix,yes,1,0.4,no
+soil_area,tests1,real-38ef3949,"real, new definition",no,1,0.4,no
+soil_area,tests1,1-ok1,correct,yes,0,0.4,no
+soil_area,tests1,1-ok2,correct,yes,0,0.5,no
+soil_area,tests1,1-ok3,correct,yes,0,1.9,no
+soil_area,tests1,1-undone1,undone,yes,1,0.4,no
+soil_area,tests1,1-undone2,undone,yes,1,0.4,no
+soil_area,tests1,1-undone3,undone,yes,0,0.4,no
+soil_area,tests1,1-new1,new fault,yes,1,0.4,no
+soil_area,tests1,1-new2,new fault,yes,1,0.4,no
+soil_area,tests1,1-new3,new fault,yes,1,0.4,no
+soil_area,tests1,2-ok1,correct,yes,0,0.4,no
+soil_area,tests1,2-ok2,correct,yes,0,0.4,no
+soil_area,tests1,2-ok3,correct,yes,0,0.5,no
+soil_area,tests1,2-undone1,undone,yes,1,0.4,no
+soil_area,tests1,2-undone2,undone,yes,1,0.4,no
+soil_area,tests1,2-undone3,undone,yes,1,0.4,no
+soil_area,tests1,2-new1,new fault,yes,1,0.4,no
+soil_area,tests1,2-new2,new fault,yes,1,0.4,no
+soil_area,tests1,2-new3,new fault,yes,1,0.4,no
+soil_area,tests2,fixed,fixed,no,0,0.3,no
+soil_area,tests2,before,before the fix,yes,1,0.3,no
+soil_area,tests2,real-38ef3949,"real, new definition",no,1,0.3,no
+soil_area,tests2,1-ok1,correct,yes,0,0.3,no
+soil_area,tests2,1-ok2,correct,yes,0,0.3,no
+soil_area,tests2,1-ok3,correct,yes,0,0.4,no
+soil_area,tests2,1-undone1,undone,yes,1,0.3,no
+soil_area,tests2,1-undone2,undone,yes,1,0.3,no
+soil_area,tests2,1-undone3,undone,yes,1,0.3,no
+soil_area,tests2,1-new1,new fault,yes,1,0.3,no
+soil_area,tests2,1-new2,new fault,yes,1,0.3,no
+soil_area,tests2,1-new3,new fault,yes,1,0.3,no
+soil_area,tests2,2-ok1,correct,yes,0,0.3,no
+soil_area,tests2,2-ok2,correct,yes,0,0.3,no
+soil_area,tests2,2-ok3,correct,yes,0,0.3,no
+soil_area,tests2,2-undone1,undone,yes,1,0.3,no
+soil_area,tests2,2-undone2,undone,yes,1,0.3,no
+soil_area,tests2,2-undone3,undone,yes,1,0.3,no
+soil_area,tests2,2-new1,new fault,yes,1,0.3,no
+soil_area,tests2,2-new2,new fault,yes,1,0.3,no
+soil_area,tests2,2-new3,new fault,yes,1,0.3,no

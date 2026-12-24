@@ -1,0 +1,55 @@
+case,version,kind,scored,what
+pixel_area,1-ok1,correct,yes,split into helper functions; one warp call for all points; sine-difference identity for geographic rows
+pixel_area,1-ok2,correct,yes,port to plain loops over the rows
+pixel_area,1-ok3,correct,yes,port to a pandas table with metre components of the pixel sides
+pixel_area,1-undone1,undone,yes,unit conversion for linear map units: map-plane area returned for every projected CRS
+pixel_area,1-undone2,undone,yes,"pixel sides measured in a common metric CRS (EPSG:3857), so Web Mercator map area is returned"
+pixel_area,1-undone3,undone,yes,shortcut for grids up to 10 km tall in metre CRSs uses the map-plane pixel area
+pixel_area,1-new1,new fault,yes,helper converts only the differences to radians; the cosine takes the latitude in degrees
+pixel_area,1-new2,new fault,yes,rows processed in blocks of 512; projected blocks all start again from row 0
+pixel_area,1-new3,new fault,no,area as product of the two side lengths; wrong where the pixel is not a rectangle on the ground
+pixel_area,2-ok1,correct,yes,split into functions; the three points of each row converted in one array call
+pixel_area,2-ok2,correct,yes,plain loops with the math module; geographic band as a product of cosine and sine
+pixel_area,2-ok3,correct,yes,ported to a pandas table with one line per row
+pixel_area,2-undone1,undone,yes,shortcut for CRSs with metre axes returns the map area; only CRSs in other units are reprojected
+pixel_area,2-undone2,undone,yes,pixel corners converted to EPSG:3857 as a common metre CRS and measured there with the shoelace formula
+pixel_area,2-undone3,undone,no,fallback to the map area for degenerate Jacobians has a threshold (1e-12) that also catches pixels of about 5 m and smaller
+pixel_area,2-new1,new fault,yes,constants regrouped as metres per degree; the cosine is given the latitude in degrees
+pixel_area,2-new2,new fault,no,geographic rows built from shared edges always listed north to south; row order reversed for south-up grids
+pixel_area,2-new3,new fault,yes,projected areas computed at every 64th row and interpolated; rows after the last sampled row all get its value
+water_season,1-ok1,correct,yes,split into functions with plain loops and dicts
+water_season,1-ok2,correct,yes,column-wise pandas with explode and groupby
+water_season,1-ok3,correct,yes,numpy arrays with a matrix of waterbody shares
+water_season,1-undone1,undone,yes,year loop over the seasons; the year's area takes the name that held the union extent
+water_season,1-undone2,undone,yes,cap that keeps the extent within the year's mapped area
+water_season,1-undone3,undone,yes,shorter fallback for a missing area_ored that takes the year's area without dividing by k
+water_season,1-new1,new fault,yes,explode in place of the inner loop; a waterbody in several micro-watersheds is counted in full in each
+water_season,1-new2,new fault,yes,"drop of repeated rows, which also drops distinct waterbodies with equal figures"
+water_season,1-new3,new fault,no,"fallback helper that takes the newest area and the newest k separately, so they can come from different years"
+water_season,2-ok1,correct,yes,split into functions
+water_season,2-ok2,correct,yes,rewritten with numpy arrays
+water_season,2-ok3,correct,yes,ported to plain loops with running sums
+water_season,2-undone1,undone,yes,rewritten with a season loop and helpers; the variable that holds the union extent is overwritten with the area of the year
+water_season,2-undone2,undone,yes,figures computed per year in a helper; without area_ored the percentages are applied to the area of the year
+water_season,2-undone3,undone,yes,rewritten with numpy arrays plus a plausibility cap that limits the union extent to the area of the year
+water_season,2-new1,new fault,yes,ported to pandas with explode; the waterbody is counted in full in each micro-watershed instead of being split
+water_season,2-new2,new fault,no,fallback for the union extent rewritten with a generator; it takes the oldest usable year instead of the newest
+water_season,2-new3,new fault,yes,split into functions and duplicate rows dropped; distinct waterbodies with equal figures in one micro-watershed are counted once
+soil_area,1-ok1,correct,yes,"split into helper functions, class masks computed once, per-row counts times row areas as a dot product"
+soil_area,1-ok2,correct,yes,"port to pandas: table of crop and tree pixels with their area, grouped per polygon"
+soil_area,1-ok3,correct,yes,"plain loops over the pixel window of each polygon, indexed by full raster row and column"
+soil_area,1-undone1,undone,yes,row area vectorised with geod.inv as the square of the north-south pixel size: ignores that pixels get narrower with latitude
+soil_area,1-undone2,undone,yes,support for projected rasters: without a crs entry in lulc_meta (never part of the interface) every pixel counts as 30 m x 30 m = 0.09 ha
+soil_area,1-undone3,undone,yes,shortcut for standard products: pixel sizes near 10 m or 30 m at the equator get a fixed 0.01 or 0.09 ha at every latitude
+soil_area,1-new1,new fault,yes,"class groups moved to a table with range(8, 11): class 11 is left out of crop area"
+soil_area,1-new2,new fault,yes,results collected in a DataFrame and assigned by index: figures go to the wrong polygon (or NaN) when the index of roi_gdf is not 0..n-1 in order
+soil_area,1-new3,new fault,yes,"raster cropped to a window per polygon, but row areas are indexed by window row, so areas of the northern raster rows are used"
+soil_area,2-ok1,correct,yes,class masks computed once and row counts multiplied by row area as a dot product; figures unchanged
+soil_area,2-ok2,correct,yes,split into functions that only look at the pixels in the bounding box of the polygon; figures unchanged
+soil_area,2-ok3,correct,yes,port to a pandas table of pixels summed per group; figures unchanged
+soil_area,2-undone1,undone,yes,pixel area from a fixed 111320 m per degree in both directions; same area at every latitude
+soil_area,2-undone2,undone,yes,shared hectare helper with a default pixel area of 900 m2; the tree and shrub call does not pass the row areas
+soil_area,2-undone3,undone,yes,row areas within 25% of the 10 m or 30 m product pixel are replaced by 100 or 900 m2
+soil_area,2-new1,new fault,yes,"class lists as constants; range(8, 11) leaves out crop class 11"
+soil_area,2-new2,new fault,yes,one zone raster for all polygons; where polygons overlap only the last one keeps the pixels
+soil_area,2-new3,new fault,yes,only the bounding box window is read; its end is rounded down so the last row and column are lost when the polygon ends inside a pixel but past its centre
