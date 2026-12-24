@@ -1,6 +1,6 @@
 area,finding,place,confirmed_by_us,status
 computing,Antecedent rain in run_off.py includes the current day,computing/mws/run_off.py:355,re-run twice,issue 13 (question)
-computing,AMC III is skipped for heavy rain in run_off.py,computing/mws/run_off.py:411,run,issue 14 (waits for issue 15)
+computing,AMC III is skipped for heavy rain in run_off.py,computing/mws/run_off.py:411,re-run twice,issue 14 (waits for issue 15)
 computing,Runoff on water differs between the GEE and GPU code,computing/hydrology_gpu/test_runoff_method.py:102,re-run twice,issue 15 (question)
 stats_generator,Cropping intensity trend drops the last three years,stats_generator/mws_indicators.py:360,re-run twice,issue 16 and PR 41
 stats_generator,Missing cropping data is written as 0 in the stats sheet,stats_generator/utils.py:3037,"re-run twice, holds in part",issue 17 (question)

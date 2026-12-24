@@ -7,7 +7,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Needs KC
 - [ ] P0 Decide how to tell the CoRE Stack team about the security faults. The list is outside git, in `.tools/security-faults.md`. It starts with the worst ones, and some passwords in the source should be changed.
 - [ ] P1 Decide how the team should get the results: the fork has 521 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
-- [ ] P2 Approve 27 short additions and corrections to existing issues and PRs. Five of them replace "I only read this" by the result of a run. The texts are outside git, in `.tools/pending-comments.md`.
+- [ ] P2 Approve 28 short additions and corrections to existing issues and PRs. Five of them replace "I only read this" by the result of a run. The texts are outside git, in `.tools/pending-comments.md`.
 - [ ] P1 Allow one small read-only check on Earth Engine: whether the QA60 band is masked in Sentinel-2 images of 2022-23. Google's catalogue says that it is, and then the land cover of that year is made without any Sentinel-2 pixels (#915).
 
 ### To do
