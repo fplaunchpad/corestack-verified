@@ -4,13 +4,19 @@ open Zone
 (* The areas of three codes, in square centimetres. *)
 type totals = #{ a : int; b : int; c : int }
 
-let get (row : row) (i : {i : int | 0 <= i && i < Iarray.length row}) :
+(* The code of a pixel, as [Zone.meaning] defines it. *)
+let[@inline] (code @ total) (inside : bool) (value : int) :
+    {g : code | g = meaning inside value} =
+  ghost_ (meaning_def inside value);
+  if inside then (if 1 <= value && value <= 13 then value else 14) else 15
+
+let (get @ total) (row : row) (i : {i : int | 0 <= i && i < Iarray.length row}) :
     {v : int | v = pixel row i} =
   let v : int = Iarray.Refined.get row i in
   ghost_ (pixel_def row i);
   v
 
-let ground (a : areas) (r : {r : int | 0 <= r && r < Iarray.length a}) :
+let (ground @ total) (a : areas) (r : {r : int | 0 <= r && r < Iarray.length a}) :
     {v : int | v = area_at a r && 0 <= v && v <= 2_000_000_000} =
   let v : int = Iarray.Refined.get a r in
   ghost_ (area_at_def a r; area_at_range a r);
@@ -35,7 +41,7 @@ let rec (scan @ total) (row : row) (p : pixel_area) (g : int) (h : int) (k : int
     scan row p g h k (i + 1) (a + only x g p) (b + only x h p) (c + only x k p)
 [@@decreases let i : int = i in Iarray.length row - i]
 
-let row (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
+let (row @ total) (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
     (g : int) (h : int) (k : int) (r : {r : int | 0 <= r && r < Iarray.length z}) :
     {t : totals | t.#a = in_row z a g r && t.#b = in_row z a h r && t.#c = in_row z a k r} =
   let v : row = Iarray.Refined.get z r in
@@ -45,13 +51,13 @@ let row (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
   scan v p g h k 0 0 0 0
 
 (* One more row in a total. *)
-let[@inline] add (z : rows) (a : areas) (g : int) (r : {r : int | 0 <= r && r < 40_000})
+let[@inline] (add @ total) (z : rows) (a : areas) (g : int) (r : {r : int | 0 <= r && r < 40_000})
     (t : {t : int | t = area z a g r}) (k : {k : int | k = in_row z a g r}) :
     {t : int | t = area z a g (r + 1)} =
   ghost_ (area_def z a g (r + 1); area_range z a g r; in_row_range z a g r);
   t + k
 
-let rec loop (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
+let rec (loop @ total) (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
     (g : int) (h : int) (k : int) (r : {r : int | 0 <= r && r <= Iarray.length z})
     (ta : {t : int | t = area z a g r}) (tb : {t : int | t = area z a h r})
     (tc : {t : int | t = area z a k r}) :
@@ -61,9 +67,10 @@ let rec loop (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
   else
     let t = row z a g h k r in
     loop z a g h k (r + 1) (add z a g r ta t.#a) (add z a h r tb t.#b) (add z a k r tc t.#c)
+[@@decreases let r : int = r in Iarray.length z - r]
 
 (* The areas of the codes [g], [h] and [k] in a whole zone. *)
-let totals (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
+let (totals @ total) (z : rows) (a : {a : areas | Iarray.length a = Iarray.length z})
     (g : int) (h : int) (k : int) :
     {t : totals | t.#a = area z a g (Iarray.length z)
       && t.#b = area z a h (Iarray.length z) && t.#c = area z a k (Iarray.length z)} =

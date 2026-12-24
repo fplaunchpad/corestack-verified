@@ -59,7 +59,8 @@ let hectares (g:Raster.grid) row =
   6378137.**2. *. rad g.dx *. abs_float (sin (rad lat) -. sin (rad (lat-.g.dy))) *. 0.0001
 
 (* Scan line through the pixel centres. Use parity for the exterior and
-   holes of each polygon, then take the union across parts. *)
+   holes of each polygon, then take the union across parts. Each edge is taken
+   from its smaller end, so that two polygons agree on a shared edge. *)
 let spans (g:Raster.grid) (region:Geo.region) =
   let spans=Array.make g.h [] in
   let col x=max 0 (min g.w (int_of_float (ceil ((x-.g.x)/.g.dx-.0.5)))) in
@@ -67,7 +68,7 @@ let spans (g:Raster.grid) (region:Geo.region) =
     let edges=Array.make g.h [] in
     Array.iter (fun ring ->
       for k=1 to Array.length ring-1 do
-        let a=ring.(k-1) and b=ring.(k) in
+        let a=min ring.(k-1) ring.(k) and b=max ring.(k-1) ring.(k) in
         let row p=int_of_float (floor ((g.y-.p.(1))/.g.dy)) in
         let u=row a and v=row b in
         for r=max 0 (min u v-1) to min (g.h-1) (max u v+1) do

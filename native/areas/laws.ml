@@ -122,3 +122,35 @@ let (conserved @ total) (z : rows) (a : areas) :
     {u : unit | sum z a (Iarray.length z) 15 = below z a 15 (Iarray.length z)} =
   let n : {n : int | n = Iarray.length z && 0 <= n} = Iarray.length z in
   sum_below z a n 15
+
+(* The area of the whole zone does not overflow either. *)
+let rec (part_below_range @ total) (row : row) (p : pixel_area) (g : int)
+    (n : {n : int | 0 <= n && n <= 40_000}) :
+    {u : unit | 0 <= part_below row p g n && part_below row p g n <= n * 2_000_000_000} =
+  part_below_def row p g n;
+  if n = 0 then () else part_below_range row p g (n - 1)
+[@@decreases let n : int = n in n]
+
+let (row_below_range @ total) (z : rows) (a : areas) (g : int) (r : int) :
+    {u : unit | 0 <= row_below z a g r && row_below z a g r <= 80_000_000_000_000} =
+  row_below_def z a g r;
+  if 0 <= r && r < Iarray.length z then begin
+    let j : {i : int | 0 <= i && i < Iarray.length z} = r in
+    let v : row = Iarray.Refined.get z j in
+    let n : {n : int | n = Iarray.length v && 0 <= n && n <= 40_000} = Iarray.length v in
+    area_at_range a r;
+    let p : {p : int | p = area_at a r && 0 <= p && p <= 2_000_000_000} = area_at a r in
+    part_below_range v p g n
+  end
+  else ()
+
+let rec (below_range @ total) (z : rows) (a : areas) (g : int)
+    (n : {n : int | 0 <= n && n <= 40_000}) :
+    {u : unit | 0 <= below z a g n && below z a g n <= n * 80_000_000_000_000} =
+  below_def z a g n;
+  if n = 0 then ()
+  else begin
+    below_range z a g (n - 1);
+    row_below_range z a g (n - 1)
+  end
+[@@decreases let n : int = n in n]

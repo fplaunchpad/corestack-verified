@@ -2,8 +2,8 @@
 
    A zone is a list of rows of pixels. All pixels of a row have the same
    ground area, in square centimetres. A pixel holds a code:
-   0 to 13, a class of land; 14, inside the zone without data;
-   15, outside the zone. *)
+   1 to 13, a class of land; 14, inside the zone without data;
+   15, outside the zone. Code 0 is not used. *)
 
 type code = {g : int | 0 <= g && g <= 15}
 
@@ -31,6 +31,11 @@ let[@def] area_at (a : areas) (r : int) =
   else 0
 
 (* {1 Specification} *)
+
+(* The code of a pixel, from the value in the published raster: 1 to 13 for a
+   class of land, and anything else for missing data. *)
+let[@def] meaning (inside : bool) (value : int) =
+  if inside then (if 1 <= value && value <= 13 then value else 14) else 15
 
 (* The area of code [g] among the first [n] pixels of a row, for pixels of
    area [p]. *)
