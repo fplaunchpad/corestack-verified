@@ -14,3 +14,4 @@ import Envspec.Weeks
 import Envspec.Curve
 import Envspec.FirstDays
 import Envspec.Parse
+import Envspec.ClassArea

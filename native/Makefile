@@ -48,6 +48,22 @@ ox: all
 	cd lcnf && ELAN_TOOLCHAIN=$(NIGHTLY) $(abspath $(LCNF)) -O3 Crop.lean -o crop-ox
 	$(MAKE) test KERNEL=./lcnf/crop-ox
 
+# The Vox compiler that checks areas/. It has to be built with refinement types.
+VOXC ?= $(abspath ../.tools/vox/_install/bin/ocamlopt)
+AREAS = zone laws kernel input
+.PHONY: areas areas-breaks
+areas: class-areas
+class-areas: inflate.c $(VENDOR) bounds.ml geo.ml raster.ml export.ml shape.ml wcs.ml $(AREAS:%=areas/%.ml) areas/run.ml
+	rm -rf build/areas && mkdir -p build/areas/vendor
+	cp vendor/*.ml vendor/*.mli build/areas/vendor/
+	cp inflate.c bounds.ml geo.ml raster.ml export.ml shape.ml wcs.ml areas/voxc $(AREAS:%=areas/%.ml) areas/run.ml build/areas/
+	cd build/areas && $(VOXC) $(FLAGS) -c inflate.c $(VENDOR)
+	cd build/areas && for f in $(AREAS) bounds; do VOX=$(VOXC) ./voxc -O3 -c $$f.ml || exit 1; done
+	cd build/areas && $(VOXC) $(FLAGS) -O3 -c geo.ml raster.ml export.ml shape.ml wcs.ml
+	cd build/areas && $(VOXC) $(FLAGS) -extension refinement_types -O3 unix.cmxa inflate.o -cclib -lz $(patsubst %.ml,%.cmx,$(filter %.ml,$(VENDOR))) $(AREAS:%=%.cmx) bounds.cmx geo.cmx raster.cmx export.cmx shape.cmx wcs.cmx run.ml -o ../../class-areas
+areas-breaks:
+	python3 areas/breaks.py
+
 .PHONY: india
 india: all
 	./esg india build/india build/india/watersheds.json build/india/layer.zip build/full $(KERNEL)

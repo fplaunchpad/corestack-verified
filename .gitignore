@@ -10,6 +10,7 @@ __pycache__/
 /native/build/
 /native/crop
 /native/esg
+/native/class-areas
 /native/tests
 /native/lcnf/
 /reference/crop
