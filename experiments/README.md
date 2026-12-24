@@ -23,3 +23,21 @@ This is one small calculation and one agent on each side. The description was wr
 With floats, Vox accepts the running total and checks only the bounds. It does not find that the total goes below zero (#18). So it checks code that we ship in OCaml, but it cannot check CoRE Stack's Python or rounding. The wetness class is as far as this goes: the runoff formula is not included.
 
     python3 experiments/vox/breaks.py
+
+## Does writing a specification bring out more decisions than a review?
+
+We took three calculations that the team later changed. Fresh agents described each from the code before the change. For each, two agents wrote a Lean specification from the description and two reviewed it, and all handed in at most 15 decisions to confirm. Two scorers, who were not told the method, compared the shuffled lists with what the team decided. Everything is in [decisions](decisions).
+
+| Of the 16 decisions, raised by | Specification | Review |
+|---|---|---|
+| Groundwater (5) | 2 and 2 | 3 and 2 |
+| Seasonal figures (4) | 0 and 0 | 0 and 0 |
+| Structure site (7) | 2 and 1 | 3 and 3 |
+| Mean tokens for an agent | 68,000 | 43,000 |
+| Mean time | 3 min 27 s | 59 s |
+
+* Writing a specification did not bring out more. Reviews raised 11 of 32 (two agents, 16 decisions), specifications 7 of 32.
+* The scorers agree on 88 of 92 marks. The other four are on one threshold value, which is not in this table.
+* Most of the 16 were raised by nobody. In particular, nobody questioned the unit of the groundwater volumes.
+
+This is a pilot: three cases from one project, two agents on each side, the same model everywhere. The author of the answer sheets knew the changes, and nobody else checked the sheets. A few entries still said "the specification", which one scorer noticed. The descriptions are neutral on purpose, so they hide what real data would show. All four lists for the seasonal case ask whether an unfinished year may be used, which both scorers counted as a different question.

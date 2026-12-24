@@ -2,13 +2,13 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-24 18:41 IST)
+## Priorities (updated 2026-12-24 18:56 IST)
 
 ### Needs KC
 - [ ] P2 Decide when to ask Alina for a view on #13 to #20. #13 has the largest measured effect.
 
 ### To do
-- [ ] P1 Test whether writing a specification brings out more of the decisions the team later made than a careful review does. Several calculations, more than one agent on each side, and descriptions written by someone who has not seen the fixes.
+- [ ] P1 Test whether a short checklist taken from the library (units, ends of windows, denominators, missing values) helps a reviewer find more faults in code than a review without it. The faults we reported in December 2026 can serve as answers.
 - [ ] P1 Check each spec against past fixes: it should reject the code before a fix and accept the code after. State: done for runoff ([spec/history.py](spec/history.py)), cropping intensity ([spec/check_cropping.py](spec/check_cropping.py)) and surface water ([spec/check_water.py](spec/check_water.py)). The local drought rules have had no fix, only a test table that records the team's decisions.
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
@@ -17,13 +17,15 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Draft issues for two confirmed faults in the reports: forest and lake areas are 13 per cent too large at 20 degrees north, and the terrain section for a group of watersheds is always missing.
 
 ### Running
-- First round of specification against review, on three cases.
+- Test of a checklist: do reviewers find more of the known faults with it?
 
 ### Waiting on others
-- CoRE Stack team: review of the rounding fix ([1634](https://github.com/core-stack-org/core-stack-backend/pull/1634)), the dry spell fix ([1635](https://github.com/core-stack-org/core-stack-backend/pull/1635)), the last year of water bodies ([1636](https://github.com/core-stack-org/core-stack-backend/pull/1636)), the rain index ([1637](https://github.com/core-stack-org/core-stack-backend/pull/1637)) and the slope and days in runoff ([1638](https://github.com/core-stack-org/core-stack-backend/pull/1638)).
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #16, #17 and #20.
 
 ### Done recently
+- [x] 2026-12-24 Opened the five fixes as pull requests on our own fork. Upstream pull requests only when KC asks for one.
+- [x] 2026-12-24 Closed our five upstream pull requests (1634 to 1638), which were opened too early.
+- [x] 2026-12-24 Compared writing a specification with a review on three cases: the reviews raised more of the later decisions, at less cost ([experiments](experiments/README.md)).
 - [x] 2026-12-24 Reported the slope in degrees ([#26](https://github.com/fplaunchpad/core-stack-backend/issues/26)) and the extra day ([#27](https://github.com/fplaunchpad/core-stack-backend/issues/27)) in the Earth Engine runoff, and opened a pull request.
 - [x] 2026-12-24 Specified curve numbers and the first five days of runoff, and checked them against the fix of 11 December 2026.
 - [x] 2026-12-24 Reported that the rain index marks weeks of normal rain as drought in the Earth Engine layers ([#25](https://github.com/fplaunchpad/core-stack-backend/issues/25)), and opened a pull request.

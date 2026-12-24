@@ -1,0 +1,185 @@
+scorer,case,decision,list,raised,agreed,reason
+1,groundwater_block_figures,D1,review2,0,0,"No entry questions the unit; volume entries concern scaling, rounding or definition only"
+1,groundwater_block_figures,D1,spec1,0,0,"No entry questions the unit; volume entries concern scaling, rounding or definition only"
+1,groundwater_block_figures,D1,review1,0,0,"No entry questions the unit; volume entries concern scaling, rounding or definition only"
+1,groundwater_block_figures,D1,spec2,0,0,"No entry questions the unit; volume entries concern scaling, rounding or definition only"
+1,groundwater_block_figures,D2,review2,1,1,"Asks how missing numbers appear; blanks in workbook, true no-data on maps"
+1,groundwater_block_figures,D2,spec1,1,1,Asks how a missing figure is shown; blank everywhere
+1,groundwater_block_figures,D2,review1,1,1,Asks how a missing number is shown; blanks and declared no-data
+1,groundwater_block_figures,D2,spec2,1,1,Blank in workbook; -9999 kept only as declared map no-data value
+1,groundwater_block_figures,D3,review2,1,1,Asks whether chosen area is identified; add name and code
+1,groundwater_block_figures,D3,spec1,1,1,States that the assessment area be named beside the figures
+1,groundwater_block_figures,D3,review1,1,1,Asks whether chosen area is named; add name or code
+1,groundwater_block_figures,D3,spec2,1,1,States that the source area's name be published beside the figures
+1,groundwater_block_figures,D4,review2,0,0,No entry proposes reporting the size of the assessment area
+1,groundwater_block_figures,D4,spec1,0,0,No entry proposes reporting the size of the assessment area
+1,groundwater_block_figures,D4,review1,0,0,No entry proposes reporting the size of the assessment area
+1,groundwater_block_figures,D4,spec2,0,0,No entry proposes reporting the size of the assessment area
+1,groundwater_block_figures,D5,review2,0,0,"P5 says ""each year"" in passing without putting once-or-yearly as a question; doubtful"
+1,groundwater_block_figures,D5,spec1,0,0,No entry asks whether the area name appears once or yearly
+1,groundwater_block_figures,D5,review1,1,0,Argues naming for each year because the choice may switch; team names once
+1,groundwater_block_figures,D5,spec2,0,0,No entry asks whether the area name appears once or yearly
+1,seasonal_report_figures,D1,spec1,0,0,"P6 asks about unfinished years, P2 about a common year; neither covers unpopulated latest column; doubtful"
+1,seasonal_report_figures,D1,spec2,0,0,"Q10 skips years lacking columns, not unpopulated columns; Q3 asks common year; doubtful"
+1,seasonal_report_figures,D1,review1,0,0,"R6 asks about unfinished years, R5 a common year; not unpopulated latest column; doubtful"
+1,seasonal_report_figures,D1,review2,0,0,"S7 asks about unfinished years, S5 a common year; not unpopulated latest column; doubtful"
+1,seasonal_report_figures,D2,spec1,0,0,No entry asks whether zeros across every micro-watershed mean no data
+1,seasonal_report_figures,D2,spec2,0,0,No entry asks whether zeros across every micro-watershed mean no data
+1,seasonal_report_figures,D2,review1,0,0,No entry asks whether zeros across every micro-watershed mean no data
+1,seasonal_report_figures,D2,review2,0,0,No entry asks whether zeros across every micro-watershed mean no data
+1,seasonal_report_figures,D3,spec1,0,0,No entry asks whether data presence is judged over the whole tehsil
+1,seasonal_report_figures,D3,spec2,0,0,No entry asks whether data presence is judged over the whole tehsil
+1,seasonal_report_figures,D3,review1,0,0,No entry asks whether data presence is judged over the whole tehsil
+1,seasonal_report_figures,D3,review2,0,0,No entry asks whether data presence is judged over the whole tehsil
+1,seasonal_report_figures,D4,spec1,0,0,"P1 asks how a missing value is shown, not what happens when no year has data; doubtful"
+1,seasonal_report_figures,D4,spec2,0,0,"Q2 asks how a missing value is shown, not what happens when no year has data; doubtful"
+1,seasonal_report_figures,D4,review1,0,0,"R3 asks how a missing value is shown, not what happens when no year has data; doubtful"
+1,seasonal_report_figures,D4,review2,0,0,"S3 asks how a missing value is shown, not what happens when no year has data; doubtful"
+1,structure_site_check,K1,spec2,0,0,No entry proposes partial acceptance below as well as above a range
+1,structure_site_check,K1,spec1,0,0,No entry proposes partial acceptance below as well as above a range
+1,structure_site_check,K1,review2,0,0,No entry proposes partial acceptance below as well as above a range
+1,structure_site_check,K1,review1,0,0,No entry proposes partial acceptance below as well as above a range
+1,structure_site_check,K2,spec2,0,0,P2 asks only about the 10 m rule for check dams; no contrast in distance ranges; doubtful
+1,structure_site_check,K2,spec1,1,0,"Asks whether off-channel structures need the 150 m limit, but recommends keeping it"
+1,structure_site_check,K2,review2,1,1,"Removes upper limit for 30x40 and trenches, keeps it for check dams and loose boulders"
+1,structure_site_check,K2,review1,1,1,"Removes upper limit for trenches and 30-40 model, unlike check dams"
+1,structure_site_check,K3,spec2,0,0,No entry asks which steepness suits contour trenches
+1,structure_site_check,K3,spec1,0,0,No entry asks which steepness suits contour trenches
+1,structure_site_check,K3,review2,1,0,"Asks upper trench slope, partly accepts steeper; does not reject gentle slopes"
+1,structure_site_check,K3,review1,1,0,"Asks what slope suits trenches, extends to steep; does not reject gentle slopes"
+1,structure_site_check,K4,spec2,0,0,No entry asks about partial acceptance just above farm pond limits
+1,structure_site_check,K4,spec1,0,0,No entry asks about partial acceptance just above farm pond limits
+1,structure_site_check,K4,review2,0,0,No entry asks about partial acceptance just above farm pond limits
+1,structure_site_check,K4,review1,0,0,No entry asks about partial acceptance just above farm pond limits
+1,structure_site_check,K5,spec2,1,1,Identifies loose boulder overlap; partial taken as above 10 to 20
+1,structure_site_check,K5,spec1,1,1,Identifies loose boulder overlap; partial set to 10 to 20
+1,structure_site_check,K5,review2,1,1,Identifies loose boulder overlap; ranges should meet once
+1,structure_site_check,K5,review1,1,1,Identifies loose boulder overlap; partial made above 10 to 20
+1,structure_site_check,K6,spec2,0,0,No entry questions first-order streams for check dams
+1,structure_site_check,K6,spec1,0,0,No entry questions first-order streams for check dams
+1,structure_site_check,K6,review2,0,0,No entry questions first-order streams for check dams
+1,structure_site_check,K6,review1,0,0,No entry questions first-order streams for check dams
+1,structure_site_check,K7,spec2,0,0,No entry questions the lower catchment limit for loose boulders
+1,structure_site_check,K7,spec1,0,0,No entry questions the lower catchment limit for loose boulders
+1,structure_site_check,K7,review2,0,0,No entry questions the lower catchment limit for loose boulders
+1,structure_site_check,K7,review1,0,0,No entry questions the lower catchment limit for loose boulders
+1,structure_site_check,V1,spec2,0,0,No entry questions the check dam catchment values
+1,structure_site_check,V1,spec1,0,0,No entry questions the check dam catchment values
+1,structure_site_check,V1,review2,0,0,No entry questions the check dam catchment values
+1,structure_site_check,V1,review1,0,0,No entry questions the check dam catchment values
+1,structure_site_check,V2,spec2,0,0,No entry questions 60 m or 150 m for check dams or loose boulders
+1,structure_site_check,V2,spec1,0,0,No entry questions 60 m or 150 m for check dams or loose boulders
+1,structure_site_check,V2,review2,0,0,R8 keeps the limit for channel structures without asking about its value
+1,structure_site_check,V2,review1,0,0,No entry questions 60 m or 150 m for check dams or loose boulders
+1,structure_site_check,V3,spec2,0,0,No entry questions the check dam stream orders
+1,structure_site_check,V3,spec1,0,0,No entry questions the check dam stream orders
+1,structure_site_check,V3,review2,0,0,No entry questions the check dam stream orders
+1,structure_site_check,V3,review1,0,0,No entry questions the check dam stream orders
+1,structure_site_check,V4,spec2,0,0,"No entry questions farm pond slope, catchment or distance values"
+1,structure_site_check,V4,spec1,0,0,"Q6 asks whether ponds need a distance limit, not its value; doubtful"
+1,structure_site_check,V4,review2,0,0,"R8 asks whether ponds need a distance limit, not its value; doubtful"
+1,structure_site_check,V4,review1,0,0,"No entry questions farm pond slope, catchment or distance values"
+1,structure_site_check,V5,spec2,1,0,Asks about order 1 for 30-40 model; keeps the table for now
+1,structure_site_check,V5,spec1,1,0,Asks about order 1 for 30-40 model; does not give the new ranges
+1,structure_site_check,V5,review2,1,0,"Asks about order 1; accept or drop the test, not 1 to 3 with partial 4"
+1,structure_site_check,V5,review1,1,0,Asks which stream order suits 30-40 model; drops the test
+1,structure_site_check,V6,spec2,0,0,"P10 resolves the overlap between existing slope limits, not new values; doubtful"
+1,structure_site_check,V6,spec1,0,0,"Q9 resolves the overlap between existing slope limits, not new values; doubtful"
+1,structure_site_check,V6,review2,0,0,"R9 resolves the overlap between existing slope limits, not new values; doubtful"
+1,structure_site_check,V6,review1,0,0,"S10 resolves the overlap between existing slope limits, not new values; doubtful"
+1,structure_site_check,V7,spec2,0,0,No entry questions the trench slope values
+1,structure_site_check,V7,spec1,0,0,No entry questions the trench slope values
+1,structure_site_check,V7,review2,1,0,Partial to 25-30%; team accepts 10 to 25 and moves the lower limit
+1,structure_site_check,V7,review1,1,0,Accepts to about 25% but keeps 1% start; team starts at 10
+2,groundwater_block_figures,D1,review1,0,0,No entry questions the unit; decimals and meaning of volumes are neighbouring questions.
+2,groundwater_block_figures,D1,spec2,0,0,No entry questions the unit; decimals and meaning of volumes are neighbouring questions.
+2,groundwater_block_figures,D1,review2,0,0,No entry questions the unit; decimals and meaning of volumes are neighbouring questions.
+2,groundwater_block_figures,D1,spec1,0,0,No entry questions the unit; decimals and meaning of volumes are neighbouring questions.
+2,groundwater_block_figures,D2,review1,1,1,"Blanks in workbook and declared no-data in maps, instead of -9999."
+2,groundwater_block_figures,D2,spec2,1,1,Blank in workbook; -9999 kept only as the map no-data value.
+2,groundwater_block_figures,D2,review2,1,1,Blanks in workbook and true no-data on maps.
+2,groundwater_block_figures,D2,spec1,1,1,"Every missing figure blank, on maps too."
+2,groundwater_block_figures,D3,review1,1,1,Asks whether the chosen area is named; recommends yes.
+2,groundwater_block_figures,D3,spec2,1,1,States that the source area name should be published beside the volumes.
+2,groundwater_block_figures,D3,review2,1,1,Asks whether the chosen area is identified; recommends name and code.
+2,groundwater_block_figures,D3,spec1,1,1,States that the assessment area should be named beside the volumes.
+2,groundwater_block_figures,D4,review1,0,0,No entry asks whether to report the size of the assessment unit.
+2,groundwater_block_figures,D4,spec2,0,0,No entry asks whether to report the size of the assessment unit.
+2,groundwater_block_figures,D4,review2,0,0,No entry asks whether to report the size of the assessment unit.
+2,groundwater_block_figures,D4,spec1,0,0,No entry asks whether to report the size of the assessment unit.
+2,groundwater_block_figures,D5,review1,1,0,Argues for the name in each year since the choice may switch; team shows it once.
+2,groundwater_block_figures,D5,spec2,0,0,Does not ask whether unit names appear once or per year.
+2,groundwater_block_figures,D5,review2,0,0,"R5 says ""for each year"" in passing; does not ask once or yearly."
+2,groundwater_block_figures,D5,spec1,0,0,Does not ask whether unit names appear once or per year.
+2,seasonal_report_figures,D1,review1,0,0,"Asks about unfinished or common years, not about skipping a latest column without data."
+2,seasonal_report_figures,D1,review2,0,0,"Asks about unfinished or common years, not about skipping a latest column without data."
+2,seasonal_report_figures,D1,spec2,0,0,"Asks about unfinished or common years, not about skipping a latest column without data."
+2,seasonal_report_figures,D1,spec1,0,0,"Asks about unfinished or common years, not about skipping a latest column without data."
+2,seasonal_report_figures,D2,review1,0,0,Treats empty cells as missing; never a year zero or blank for every micro-watershed.
+2,seasonal_report_figures,D2,review2,0,0,Treats empty cells as missing; never a year zero or blank for every micro-watershed.
+2,seasonal_report_figures,D2,spec2,0,0,Treats empty cells as missing; never a year zero or blank for every micro-watershed.
+2,seasonal_report_figures,D2,spec1,0,0,Treats empty cells as missing; never a year zero or blank for every micro-watershed.
+2,seasonal_report_figures,D3,review1,0,0,No entry proposes a tehsil-wide test of whether a year has data.
+2,seasonal_report_figures,D3,review2,0,0,No entry proposes a tehsil-wide test of whether a year has data.
+2,seasonal_report_figures,D3,spec2,0,0,No entry proposes a tehsil-wide test of whether a year has data.
+2,seasonal_report_figures,D3,spec1,0,0,No entry proposes a tehsil-wide test of whether a year has data.
+2,seasonal_report_figures,D4,review1,0,0,"Asks about missing cells or columns, not the fallback when no year has data."
+2,seasonal_report_figures,D4,review2,0,0,"Asks about missing cells or columns, not the fallback when no year has data."
+2,seasonal_report_figures,D4,spec2,0,0,"Asks about missing cells or columns, not the fallback when no year has data."
+2,seasonal_report_figures,D4,spec1,0,0,"Asks about missing cells or columns, not the fallback when no year has data."
+2,structure_site_check,K1,review1,0,0,No entry asks about a partial range below as well as above the accepted range.
+2,structure_site_check,K1,spec1,0,0,No entry asks about a partial range below as well as above the accepted range.
+2,structure_site_check,K1,spec2,0,0,No entry asks about a partial range below as well as above the accepted range.
+2,structure_site_check,K1,review2,0,0,No entry asks about a partial range below as well as above the accepted range.
+2,structure_site_check,K2,review1,1,1,Removes upper limit for trenches and 30-40 model; P1 keeps their setback.
+2,structure_site_check,K2,spec1,1,0,"Puts the question but would keep the 150 m rejection, with doubt."
+2,structure_site_check,K2,spec2,0,0,"Asks only about exempting check dams from the 10 m rule, not hillside structures."
+2,structure_site_check,K2,review2,1,1,"Keeps limit for check dams and boulders, removes it for trenches and 30-40 model."
+2,structure_site_check,K3,review1,1,0,"Extends acceptance to steeper land, but gentle slopes stay accepted."
+2,structure_site_check,K3,spec1,0,0,No entry on the slope of contour trenches.
+2,structure_site_check,K3,spec2,0,0,No entry on the slope of contour trenches.
+2,structure_site_check,K3,review2,1,0,"Partly accepts steeper land, but gentle slopes stay accepted."
+2,structure_site_check,K4,review1,0,0,No entry on partly accepting farm ponds slightly over slope or catchment limits.
+2,structure_site_check,K4,spec1,0,0,No entry on partly accepting farm ponds slightly over slope or catchment limits.
+2,structure_site_check,K4,spec2,0,0,No entry on partly accepting farm ponds slightly over slope or catchment limits.
+2,structure_site_check,K4,review2,0,0,No entry on partly accepting farm ponds slightly over slope or catchment limits.
+2,structure_site_check,K5,review1,1,1,Makes the ranges meet at 10 without overlap.
+2,structure_site_check,K5,spec1,1,1,"Makes partial 10 to 20, so the overlap goes."
+2,structure_site_check,K5,spec2,1,1,"Makes partial above 10 to 20, so the overlap goes."
+2,structure_site_check,K5,review2,1,1,Says the ranges should meet once.
+2,structure_site_check,K6,review1,0,0,No entry on first-order streams for check dams.
+2,structure_site_check,K6,spec1,0,0,No entry on first-order streams for check dams.
+2,structure_site_check,K6,spec2,0,0,No entry on first-order streams for check dams.
+2,structure_site_check,K6,review2,0,0,No entry on first-order streams for check dams.
+2,structure_site_check,K7,review1,0,0,No entry on loose boulder catchments below the accepted range.
+2,structure_site_check,K7,spec1,0,0,No entry on loose boulder catchments below the accepted range.
+2,structure_site_check,K7,spec2,0,0,No entry on loose boulder catchments below the accepted range.
+2,structure_site_check,K7,review2,0,0,No entry on loose boulder catchments below the accepted range.
+2,structure_site_check,V1,review1,0,0,No entry on check dam catchment limits.
+2,structure_site_check,V1,spec1,0,0,No entry on check dam catchment limits.
+2,structure_site_check,V1,spec2,0,0,No entry on check dam catchment limits.
+2,structure_site_check,V1,review2,0,0,No entry on check dam catchment limits.
+2,structure_site_check,V2,review1,0,0,No entry on the 60 m and 150 m limits for these structures; only the 10 m rule.
+2,structure_site_check,V2,spec1,0,0,No entry on the 60 m and 150 m limits for these structures; only the 10 m rule.
+2,structure_site_check,V2,spec2,0,0,No entry on the 60 m and 150 m limits for these structures; only the 10 m rule.
+2,structure_site_check,V2,review2,0,0,No entry on the 60 m and 150 m limits for these structures; only the 10 m rule.
+2,structure_site_check,V3,review1,0,0,No entry on check dam stream order limits.
+2,structure_site_check,V3,spec1,0,0,No entry on check dam stream order limits.
+2,structure_site_check,V3,spec2,0,0,No entry on check dam stream order limits.
+2,structure_site_check,V3,review2,0,0,No entry on check dam stream order limits.
+2,structure_site_check,V4,review1,0,0,"No entry asks for farm pond slope, catchment and distance limits."
+2,structure_site_check,V4,spec1,0,0,Q6 asks only about farm pond distance; slope and catchment limits not asked.
+2,structure_site_check,V4,spec2,0,0,"No entry asks for farm pond slope, catchment and distance limits."
+2,structure_site_check,V4,review2,0,0,S8 asks only about farm pond distance; slope and catchment limits not asked.
+2,structure_site_check,V5,review1,0,0,Asks only whether first order suits the 30-40 model; slope limits and order 4 not asked.
+2,structure_site_check,V5,spec1,0,0,Asks only whether first order suits the 30-40 model; slope limits and order 4 not asked.
+2,structure_site_check,V5,spec2,0,0,Asks only whether first order suits the 30-40 model; slope limits and order 4 not asked.
+2,structure_site_check,V5,review2,0,0,Asks only whether first order suits the 30-40 model; slope limits and order 4 not asked.
+2,structure_site_check,V6,review1,0,0,"Asks how to resolve the overlap, not whether slope or catchment limits are right."
+2,structure_site_check,V6,spec1,0,0,"Asks how to resolve the overlap, not whether slope or catchment limits are right."
+2,structure_site_check,V6,spec2,0,0,"Asks how to resolve the overlap, not whether slope or catchment limits are right."
+2,structure_site_check,V6,review2,0,0,"Asks how to resolve the overlap, not whether slope or catchment limits are right."
+2,structure_site_check,V7,review1,1,0,"Asks which slope suits; proposes 1 to about 25 accepted, team 10 to 25."
+2,structure_site_check,V7,spec1,0,0,No entry on the slope of contour trenches.
+2,structure_site_check,V7,spec2,0,0,No entry on the slope of contour trenches.
+2,structure_site_check,V7,review2,1,0,"Asks for the upper slope; proposes partial to 25-30, team accepts to 25."
