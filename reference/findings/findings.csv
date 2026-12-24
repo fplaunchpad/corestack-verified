@@ -1,29 +1,29 @@
 area,finding,place,confirmed_by_us,status
-computing,Antecedent rain in run_off.py includes the current day,computing/mws/run_off.py:355,run,issue 13 (question)
+computing,Antecedent rain in run_off.py includes the current day,computing/mws/run_off.py:355,re-run twice,issue 13 (question)
 computing,AMC III is skipped for heavy rain in run_off.py,computing/mws/run_off.py:411,run,issue 14 (waits for issue 15)
-computing,Runoff on water differs between the GEE and GPU code,computing/hydrology_gpu/test_runoff_method.py:102,run,issue 15 (question)
-stats_generator,Cropping intensity trend drops the last three years,stats_generator/mws_indicators.py:360,run,issue 16 and PR 41
-stats_generator,Missing cropping data is written as 0 in the stats sheet,stats_generator/utils.py:3037,run,issue 17 (question)
-computing,GPU runoff can be 0 for heavy rain after a dry spell,computing/hydrology_gpu/algorithms/tiled_timeseries.py:200,run,issue 18 and PR 28
-computing,Dry spells never trigger drought in the GEE pipeline,computing/drought/generate_layers.py:1147,run,issue 19 and PR 29
-computing,GEE drought class drops when indicators get worse,computing/drought/generate_layers.py:1275,run,issue 20 (question)
-computing,Extending a cropping intensity layer leaves old years on the old area,computing/cropping_intensity/cropping_intensity.py:101,run,issue 21 and PR 861
-computing,Water bodies seen only in the last year are missing,computing/surface_water_bodies/swb1.py:91,run,issue 22 and PR 30
-stats_generator,Average kharif surface water is always 100%,stats_generator/mws_indicators.py:119,run,issue 23 (question)
-computing,MAI uses the wrong dates for the 8-day ET images,computing/drought/generate_layers.py:901,run,issue 24 and PR 860
-computing,SPI in the GEE drought layers is always far too low,computing/drought/generate_layers.py:660,run,issue 25 and PR 31
-computing,Runoff in run_off.py uses the slope in degrees,computing/mws/run_off.py:305,run,issue 26 and PR 32
-computing,Runoff in run_off.py covers one day more than the rain,computing/mws/run_off.py:430,run,issue 27 and PR 32
-computing,VCI in the GEE drought layers is low where crops are green,computing/drought/generate_layers.py:1535,run,issue 33 and PR 34
-dpr,Areas and river lengths in the reports are too large,dpr/gen_tehsil_report.py:105,run,issue 35 and PR 36
-computing,Land under clouds has no runoff in run_off.py,computing/mws/run_off.py:219,run,issue 37 and PR 38
-stats_generator,Drought sheets write missing data as a real value,stats_generator/utils.py:3102,run,issue 39 and PR 862
-computing,Monsoon onset in the GEE drought layers hardly changes between years,computing/drought/generate_layers.py:350,run,issue 40 (question)
-hydrology,G restarts from 0 every year,computing/mws/generate_hydrology_local.py:1637,published layers,issue 42 and PR 43
-water,Report leaves out shared water bodies,dpr/gen_mws_report.py:2402,published layers,issue 44 and PR 45
-computing,GEE evapotranspiration misses a day in every fortnight,computing/mws/evapotranspiration.py:361,run,issue 46 and PR 47
-vectors,Crop grid uses land cover classes one too high,computing/crop_grid/crop_gridXlulc.py:97,re-run,issue 48 and PR 49
-reports,No trend is reported as worsening groundwater,dpr/gen_mws_report.py:3082,re-run,issue 50 (question)
+computing,Runoff on water differs between the GEE and GPU code,computing/hydrology_gpu/test_runoff_method.py:102,re-run twice,issue 15 (question)
+stats_generator,Cropping intensity trend drops the last three years,stats_generator/mws_indicators.py:360,re-run twice,issue 16 and PR 41
+stats_generator,Missing cropping data is written as 0 in the stats sheet,stats_generator/utils.py:3037,"re-run twice, holds in part",issue 17 (question)
+computing,GPU runoff can be 0 for heavy rain after a dry spell,computing/hydrology_gpu/algorithms/tiled_timeseries.py:200,re-run twice,issue 18 and PR 28
+computing,Dry spells never trigger drought in the GEE pipeline,computing/drought/generate_layers.py:1147,re-run twice,issue 19 and PR 29
+computing,GEE drought class drops when indicators get worse,computing/drought/generate_layers.py:1275,re-run twice,issue 20 (question)
+computing,Extending a cropping intensity layer leaves old years on the old area,computing/cropping_intensity/cropping_intensity.py:101,re-run twice,issue 21 and PR 861
+computing,Water bodies seen only in the last year are missing,computing/surface_water_bodies/swb1.py:91,re-run twice,issue 22 and PR 30
+stats_generator,Average kharif surface water is always 100%,stats_generator/mws_indicators.py:119,re-run twice,issue 23 (question)
+computing,MAI uses the wrong dates for the 8-day ET images,computing/drought/generate_layers.py:901,re-run twice,issue 24 and PR 860
+computing,SPI in the GEE drought layers is always far too low,computing/drought/generate_layers.py:660,"re-run twice, holds in part",issue 25 and PR 31
+computing,Runoff in run_off.py uses the slope in degrees,computing/mws/run_off.py:305,re-run twice,issue 26 and PR 32
+computing,Runoff in run_off.py covers one day more than the rain,computing/mws/run_off.py:430,re-run twice,issue 27 and PR 32
+computing,VCI in the GEE drought layers is low where crops are green,computing/drought/generate_layers.py:1535,re-run twice,issue 33 and PR 34
+dpr,Areas and river lengths in the reports are too large,dpr/gen_tehsil_report.py:105,re-run twice,issue 35 and PR 36
+computing,Land under clouds has no runoff in run_off.py,computing/mws/run_off.py:219,re-run twice,issue 37 and PR 38
+stats_generator,Drought sheets write missing data as a real value,stats_generator/utils.py:3102,re-run twice,issue 39 and PR 862
+computing,Monsoon onset in the GEE drought layers hardly changes between years,computing/drought/generate_layers.py:350,re-run twice,issue 40 (question)
+hydrology,G restarts from 0 every year,computing/mws/generate_hydrology_local.py:1637,re-run twice,issue 42 and PR 43
+water,Report leaves out shared water bodies,dpr/gen_mws_report.py:2402,re-run twice,issue 44 and PR 45
+computing,GEE evapotranspiration misses a day in every fortnight,computing/mws/evapotranspiration.py:361,re-run twice,issue 46 and PR 47
+vectors,Crop grid uses land cover classes one too high,computing/crop_grid/crop_gridXlulc.py:97,re-run twice,issue 48 and PR 49
+reports,No trend is reported as worsening groundwater,dpr/gen_mws_report.py:3082,re-run twice,issue 50 (question)
 evapotranspiration,Actual ET is predicted from clouds,computing/et_downscale/aet.py:207,re-run twice,issue 51 and PR 52
 evapotranspiration,CWSI return period counts years without data,computing/et_downscale/cwsi.py:102,re-run twice,issue 53 and PR 54
 evapotranspiration,December PET is too low every year,computing/et_downscale/pet.py:66,re-run twice,issue 55 and PR 56
@@ -574,39 +574,39 @@ computing,Comment on the change matrix has the signs reversed,computing/forest_a
 computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,run,issue 911 and PR 912
 computing,Pan-India soil test passes if the two watersheds are swapped,computing/soil_type/test_pan_india_script.py:118,run,issue 911 and PR 912
 computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,run,issue 913 and PR 914
-computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,run,issue 915 (question)
-computing,Water is not checked with NDWI where QA60 is masked,computing/lulc/utils/water_body.py:278,run,issue 915 (question)
-computing,Unused land cover code takes crop classes from the wrong year,computing/lulc/utils/lulc_v3.py:412,run,issue 916 (question)
-computing,STAC notebook stops with a NameError,computing/STAC_specs/notebooks/run_final_flow.ipynb:cell 7,searched,issue 916 (question)
-computing,STAC notebook makes nothing without generate_stac,computing/STAC_specs/notebooks/run_final_flow.ipynb:cells 4 and 6,searched,issue 916 (question)
-computing,GITHUB_DATA_URL has no branch name,computing/STAC_specs/constants.py:15,searched,issue 916 (question)
-computing,Vector thumbnails are grey or not made,computing/STAC_specs/generate_STAC_layerwise.py:976,searched,issue 916 (question)
-computing,Vector thumbnails lose the colours of the style or are not made,computing/STAC_specs/generate_STAC_layerwise_collection.py:1304,run,issue 916 (question)
-computing,Thumbnail links point to a folder that is not uploaded,computing/STAC_specs/generate_STAC_layerwise_collection.py:1843,run,issue 916 (question)
-computing,Every STAC item is dated with the day the catalogue was made,computing/STAC_specs/generate_STAC_layerwise_collection.py:226,run,issue 916 (question)
-computing,Raster thumbnails show classes in the colour of another class,computing/STAC_specs/generate_STAC_layerwise_collection.py:427,run,issue 916 (question)
-computing,State and district extents leave out tehsils added later,computing/STAC_specs/generate_STAC_layerwise_collection.py:894,run,issue 916 (question)
-computing,Vector thumbnails are missing or grey and the item still links to them,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1201,run,issue 916 (question)
-computing,Failed upload to S3 is reported as success,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1769,run,issue 916 (question)
-computing,GeoServer error page is saved as a thumbnail,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:201,run,issue 916 (question)
-computing,State extent leaves out later tehsils,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:852,run,issue 916 (question)
-computing,STAC items carry the time of the run as their date,computing/STAC_specs/notebooks/final_flow.ipynb:154,searched,issue 916 (question)
-computing,Land cover thumbnails give trees the colour of barren land,computing/STAC_specs/notebooks/final_flow.ipynb:320,run,issue 916 (question)
-computing,Thumbnails of blocks with the same name overwrite each other,computing/STAC_specs/notebooks/final_flow.ipynb:474,searched,issue 916 (question)
-computing,Vector thumbnails lose the class colours or are not made,computing/STAC_specs/notebooks/final_flow.ipynb:778,run,issue 916 (question)
-computing,Drainage lines made of several parts are left out of the thumbnail,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:1270,run,issue 916 (question)
-computing,State extent leaves out blocks added later to a known district,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:817,run,issue 916 (question)
-computing,State extent and thumbnails in the third STAC notebook have the faults of the older scripts,computing/STAC_specs/notebooks/final_flow_with_collection_without_reading_data.ipynb:732,run,issue 916 (question)
-computing,Model evaluation and calibration scripts of forest additionality have errors,computing/forest_additionality/ModelEval.py,searched,issue 916 (question)
-computing,Gap in Dynamic World becomes water in the runoff,computing/hydrology_gpu/downloads/lulc.py:19,searched,issue 916 (question)
-computing,STAC items without a year get the dates 2017-07-01 to 2025-06-30,computing/STAC_specs/constants.py:246,run,issue 917 (question)
-computing,VCI of 0 counts as good vegetation,computing/drought/generate_layers.py:1088,run,issue 918 (question)
-computing,Longest dry spell may follow the order of the alphabet,computing/drought/generate_layers.py:610,run,issue 918 (question)
+computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,re-run twice,issue 915 (question)
+computing,Water is not checked with NDWI where QA60 is masked,computing/lulc/utils/water_body.py:278,re-run twice,issue 915 (question)
+computing,Unused land cover code takes crop classes from the wrong year,computing/lulc/utils/lulc_v3.py:412,re-run twice,issue 916 (question)
+computing,STAC notebook stops with a NameError,computing/STAC_specs/notebooks/run_final_flow.ipynb:cell 7,re-run twice,issue 916 (question)
+computing,STAC notebook makes nothing without generate_stac,computing/STAC_specs/notebooks/run_final_flow.ipynb:cells 4 and 6,re-run twice,issue 916 (question)
+computing,GITHUB_DATA_URL has no branch name,computing/STAC_specs/constants.py:15,re-run twice,issue 916 (question)
+computing,Vector thumbnails are grey or not made,computing/STAC_specs/generate_STAC_layerwise.py:976,re-run twice,issue 916 (question)
+computing,Vector thumbnails lose the colours of the style or are not made,computing/STAC_specs/generate_STAC_layerwise_collection.py:1304,re-run twice,issue 916 (question)
+computing,Thumbnail links point to a folder that is not uploaded,computing/STAC_specs/generate_STAC_layerwise_collection.py:1843,re-run twice,issue 916 (question)
+computing,Every STAC item is dated with the day the catalogue was made,computing/STAC_specs/generate_STAC_layerwise_collection.py:226,re-run twice,issue 916 (question)
+computing,Raster thumbnails show classes in the colour of another class,computing/STAC_specs/generate_STAC_layerwise_collection.py:427,re-run twice,issue 916 (question)
+computing,State and district extents leave out tehsils added later,computing/STAC_specs/generate_STAC_layerwise_collection.py:894,"re-run twice, holds in part",issue 916 (question)
+computing,Vector thumbnails are missing or grey and the item still links to them,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1201,re-run twice,issue 916 (question)
+computing,Failed upload to S3 is reported as success,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1769,re-run twice,issue 916 (question)
+computing,GeoServer error page is saved as a thumbnail,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:201,re-run twice,issue 916 (question)
+computing,State extent leaves out later tehsils,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:852,re-run twice,issue 916 (question)
+computing,STAC items carry the time of the run as their date,computing/STAC_specs/notebooks/final_flow.ipynb:154,re-run twice,issue 916 (question)
+computing,Land cover thumbnails give trees the colour of barren land,computing/STAC_specs/notebooks/final_flow.ipynb:320,re-run twice,issue 916 (question)
+computing,Thumbnails of blocks with the same name overwrite each other,computing/STAC_specs/notebooks/final_flow.ipynb:474,re-run twice,issue 916 (question)
+computing,Vector thumbnails lose the class colours or are not made,computing/STAC_specs/notebooks/final_flow.ipynb:778,re-run twice,issue 916 (question)
+computing,Drainage lines made of several parts are left out of the thumbnail,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:1270,re-run twice,issue 916 (question)
+computing,State extent leaves out blocks added later to a known district,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:817,re-run twice,issue 916 (question)
+computing,State extent and thumbnails in the third STAC notebook have the faults of the older scripts,computing/STAC_specs/notebooks/final_flow_with_collection_without_reading_data.ipynb:732,re-run twice,issue 916 (question)
+computing,Model evaluation and calibration scripts of forest additionality have errors,computing/forest_additionality/ModelEval.py,"re-run twice, holds in part",issue 916 (question)
+computing,Gap in Dynamic World becomes water in the runoff,computing/hydrology_gpu/downloads/lulc.py:19,re-run twice,issue 916 (question)
+computing,STAC items without a year get the dates 2017-07-01 to 2025-06-30,computing/STAC_specs/constants.py:4,re-run twice,issue 917 (question)
+computing,VCI of 0 counts as good vegetation,computing/drought/generate_layers.py:1088,re-run twice,issue 918 (question)
+computing,Longest dry spell may follow the order of the alphabet,computing/drought/generate_layers.py:610,re-run twice,issue 918 (question)
 computing,Landsat 8 to 7 coefficients for top of atmosphere used on surface reflectance,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:131,run,issue 918 (question)
-computing,Curve numbers under 30 are raised to 30 in the local runoff only,computing/hydrology_gpu/algorithms/runoff.py:370,run,issue 918 (question)
+computing,Curve numbers under 30 are raised to 30 in the local runoff only,computing/hydrology_gpu/algorithms/runoff.py:370,re-run twice,issue 918 (question)
 computing,Slope limit for crops is 20 degrees in the comment and 30 in the code,computing/lulc/utils/cropland.py:408,run,issue 919 (question)
-computing,212 of the 262144 six-year histories keep a one-year error,computing/lulc/v4/temporal_correction/rules.py,run,issue 919 (question)
-computing,One farm year between built-up years becomes three,computing/lulc/utils/lulc_v3.py:358,run,issue 919 (question)
+computing,212 of the 262144 six-year histories keep a one-year error,computing/lulc/v4/temporal_correction/rules.py,re-run twice,issue 919 (question)
+computing,One farm year between built-up years becomes three,computing/lulc/utils/lulc_v3.py:358,re-run twice,issue 919 (question)
 bot_interface,Every small menu of the bot is logged as failed,bot_interface/api.py:506,run,issue 920 and PR 921
 bot_interface,Bot loses the state of users who use two bots,bot_interface/interface/whatsapp.py:260,run,issue 920 and PR 921
 bot_interface,Every bot session is archived with the reason work_demand_completion,bot_interface/interface/whatsapp.py:1524,run,issue 920 and PR 921
