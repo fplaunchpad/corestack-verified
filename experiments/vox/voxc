@@ -1,0 +1,4 @@
+#!/bin/bash
+# Runs the compiler with refinement checking on.
+exec "${VOX:-$(dirname "$0")/../../.tools/vox/_install/bin/ocamlopt}" \
+  -extension refinement_types -extension small_numbers -w -228 "$@" </dev/null

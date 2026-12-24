@@ -1,0 +1,9 @@
+name = "welldepth"
+defaultTargets = ["WellDepth", "welldepth"]
+
+[[lean_lib]]
+name = "WellDepth"
+
+[[lean_exe]]
+name = "welldepth"
+root = "WellDepthMain"

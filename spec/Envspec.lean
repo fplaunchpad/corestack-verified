@@ -7,3 +7,6 @@ import Envspec.Drought
 import Envspec.Area
 import Envspec.Cropping
 import Envspec.Water
+import Envspec.Calendar
+import Envspec.Weeks
+import Envspec.Parse

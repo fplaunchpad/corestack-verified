@@ -1,0 +1,13 @@
+name = "welldepth"
+defaultTargets = ["Envspec", "welldepth"]
+
+[[lean_lib]]
+name = "Envspec"
+srcDir = "../../../spec"
+
+[[lean_exe]]
+name = "welldepth"
+root = "WellDepthMain"
+
+[[lean_lib]]
+name = "WellDepth"

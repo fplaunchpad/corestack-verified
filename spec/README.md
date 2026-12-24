@@ -18,6 +18,8 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Area](Envspec/Area.lean) | area of the pixels of a zone that meet a condition, hectares, shares |
 | [Cropping](Envspec/Cropping.lean) | cropping intensity over a fixed period, from Area |
 | [Water](Envspec/Water.lean) | surface water by season, from Area, Time and Missing |
+| [Calendar](Envspec/Calendar.lean) | consecutive blocks of days, leap years, months, dates as day numbers, from Time |
+| [Weeks](Envspec/Weeks.lean) | the 52 standard weeks, four-week windows, the windows of a drought season, from Calendar and Drought |
 
 A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.
 
@@ -30,6 +32,8 @@ Earth Engine and the local rules disagree on 3 of the 10 combinations of indicat
 [check_cropping.py](check_cropping.py) runs CoRE Stack's `generate_gee_asset` on Earth Engine, on made-up land cover maps of four small zones. `periods_not_comparable` shows that intensities over different periods cannot be compared. The Earth Engine pipeline breaks this when it extends a layer: old years keep the old "ever cropped" area. In the test, 6 of 15 values are wrong, all too high. The merge step is replaced by a simple equivalent in the test. Eight published layers show no sign of it.
 
 [check_water.py](check_water.py) does the same for surface water, on made-up maps with three water bodies. CoRE Stack's Earth Engine code does not find the one that has water only in the last year, because its extent leaves that year out. `short_extent_misses_body` is the smallest such case. `kharif_share_of_year` proves that kharif's part of a year's water is always the whole of it, because every water class counts as kharif. In the published layer for Chintamani it is 100 per cent in all 132 watersheds.
+
+[check_calendar.py](check_calendar.py) compares the calendar with the local drought code for every day of 2000 to 2030. Nothing differs, and the local calendar tests pass on the Lean calendar. It also runs the Earth Engine functions against a small Python stand-in for `ee`, without Earth Engine, and prints the dates they read. A "28-day" rainfall total there has 29 days (`closed_28_is_29`), and the 8-day ET images are taken as the 8 days before their date.
 
 ## Are these the intended definitions?
 

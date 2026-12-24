@@ -1,0 +1,20 @@
+unchanged                          ACCEPTED
+fresh_early                        REJECTED fresh.ml:12 Refinement could not be proved (counterexample: d = 5)
+fresh_one_day_early_in_bounds      REJECTED fresh.ml:18 Refinement could not be proved (counterexample: d = 5)
+fresh_includes_today               REJECTED fresh.ml:16 Refinement could not be proved (counterexample: d = 5)
+fresh_includes_today_in_bounds     REJECTED fresh.ml:18 Refinement could not be proved (counterexample: d = 5)
+fresh_four_days                    REJECTED fresh.ml:18 Refinement could not be proved (counterexample: d = 5)
+class_missing_average              REJECTED fresh.ml:22 Refinement could not be proved (counterexample: p5 = 3501)
+class_missing_wet                  REJECTED fresh.ml:22 Refinement could not be proved (counterexample: p5 = 5251)
+limit_52                           REJECTED fresh.ml:22 Refinement could not be proved (counterexample: p5 = 5201)
+limit_strict                       REJECTED fresh.ml:22 Refinement could not be proved (counterexample: p5 = 3500)
+running_drops_wrong_day            REJECTED running.ml:12 Refinement could not be proved (counterexample: d = 10, total = 6)
+running_adds_tomorrow              REJECTED running.ml:9 Refinement could not be proved (counterexample: d = 5, total = 0)
+running_adds_yesterday             REJECTED running.ml:12 Refinement could not be proved (counterexample: d = 10, total = -2)
+running_never_drops                REJECTED running.ml:12 Refinement could not be proved (counterexample: d = 5, total = -2)
+running_total_not_moved            REJECTED running.ml:22 Refinement could not be proved (counterexample: d = 5, total = 0)
+running_bad_start                  REJECTED running.ml:28 Refinement could not be proved (counterexample: d = 5)
+running_missing_average            REJECTED running.ml:23 Refinement could not be proved (counterexample: d = 5, total = 0)
+running_limit_52                   REJECTED running.ml:23 Refinement could not be proved (counterexample: d = 10, total = 0)
+spec_limit_too                     ACCEPTED
+spec_four_days_too                 ACCEPTED

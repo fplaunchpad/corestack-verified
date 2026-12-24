@@ -66,3 +66,50 @@ current, made to 2019 and then extended to 2021: 6 of 15 differ, largest 0.2137
   kharif: 132 watersheds, from 100.0 to 100.0 per cent, 132 within half a per cent of 100
   rabi: 132 watersheds, from 73.1 to 100.0 per cent, 48 within half a per cent of 100
   zaid: 132 watersheds, from 0.0 to 100.0 per cent, 1 within half a per cent of 100
+
+== Calendar (check_calendar.py) ==
+1. Local calendar, 2000 to 2030
+  dates: 0 of 11323 differ from Python's
+  week of a day: 0 of 11323 differ
+  first and last day of a week: 0 of 1612 differ
+  first and last day of a window: 0 of 1519 differ
+  window starts for an onset week: 0 of 52 differ
+  windows that contain a season week: 0 of 775 differ
+  control, weeks of 7 days with no rule for 29 February: 344 days differ
+2. Their calendar tests on the Lean calendar: 3 run, 0 fail
+3. Earth Engine code
+  season with onset 2023-06-12
+    get_rainfall_deviation: 2023-06-12 to 2023-07-10, 29 days; past year 2022-06-12 to 2022-07-10, 29 days
+    get_spi: 2023-06-12 to 2023-07-10, 29 days; past year 2022-06-12 to 2022-07-10, 29 days
+    get_monthly_dry_spell: weeks of [7, 7, 7, 7] days, 28 in all
+    Earth Engine: 21 weeks and windows, starting 2023-06-12 to 2023-10-30; the last one reads to 2023-11-27
+    local: onset week 24, 20 weeks starting 2023-06-11 to 2023-10-22, 17 windows, the last one 2023-10-01 to 2023-10-28
+  season with onset 2024-06-12
+    get_rainfall_deviation: 2024-06-12 to 2024-07-10, 29 days; past year 2023-06-13 to 2023-07-11, 29 days
+    get_spi: 2024-06-12 to 2024-07-10, 29 days; past year 2023-06-13 to 2023-07-11, 29 days
+    get_monthly_dry_spell: weeks of [7, 7, 7, 7] days, 28 in all
+    Earth Engine: 21 weeks and windows, starting 2024-06-12 to 2024-10-30; the last one reads to 2024-11-27
+    local: onset week 24, 20 weeks starting 2024-06-11 to 2024-10-22, 17 windows, the last one 2024-10-01 to 2024-10-28
+  windows that judge each week, onset 2023-06-12
+    Earth Engine [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+    local        [1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 2, 1]
+  8-day images for the local window of week 27 of 2023, 2023-07-02 to 2023-07-29
+    ET image of 2023-06-26 to 2023-07-03: Earth Engine 0.000, local 0.250
+    ET image of 2023-07-04 to 2023-07-11: Earth Engine 0.375, local 1.000
+    ET image of 2023-07-12 to 2023-07-19: Earth Engine 1.000, local 1.000
+    ET image of 2023-07-20 to 2023-07-27: Earth Engine 1.000, local 1.000
+    ET image of 2023-07-28 to 2023-08-04: Earth Engine 1.000, local 0.250
+    ET image of 2023-08-05 to 2023-08-12: Earth Engine 0.375, local 0.000
+    VCI images: Earth Engine ['2023-07-04', '2023-07-12', '2023-07-20', '2023-07-28'], local ['2023-07-04', '2023-07-12', '2023-07-20']
+    22 of the 178 window starts from year day 127 to 304 take one more VCI image because day 29 is read
+  the example in the comment of get_monthly_mai, window 2 to 26 July 2023: the comment gives 2/8 for the image of 4 July and 6/8 for 28 July
+    calculate_weight gives 3/8 and 7/8
+  onset search
+    "weekly" totals: 52, year days 1-7, 7-14, 14-21 ... 357-364; 51 days are in two of them
+    2023, first rainy day and the onset found: 4 Jun: 4 Jun, 5 Jun: 4 Jun, 6 Jun: 5 Jun, 7 Jun: 6 Jun, 8 Jun: 7 Jun, 9 Jun: 8 Jun, 10 Jun: 4 Jun, 11 Jun: 4 Jun
+    2024, first rainy day and the onset found: 3 Jun: 3 Jun, 4 Jun: 3 Jun, 5 Jun: 4 Jun, 6 Jun: 5 Jun, 7 Jun: 6 Jun, 8 Jun: 7 Jun, 9 Jun: 3 Jun, 10 Jun: 3 Jun
+    first week searched: 2023-05-07 and 2024-05-06; local week 19: 2023-05-07 and 2024-05-07
+4. An Earth Engine layer kept in their repository (Bhavnagar, 2017 to 2022)
+    window dates and week counts differ from the ones above in 0 of 696 seasons
+    onset and last window start: 2017-06-25 and 2017-10-29, 2018-06-27 and 2018-10-31, 2019-06-25 and 2019-10-29, 2020-06-24 and 2020-10-28, 2021-06-25 and 2021-10-29, 2022-06-25 and 2022-10-29
+    days from 1 January to onset, modulo 7: 0, 2, 0, 0, 0, 0
