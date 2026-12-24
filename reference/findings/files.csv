@@ -313,15 +313,15 @@ computing/mws/runoff_gpu.py,696,computes,read in full,2026-12-24
 computing/mws/utils.py,21,computes,read in full,2026-12-24
 computing/mws/well_depth.py,169,computes,read in full,2026-12-24
 computing/pan_india_stac.py,1326,computes,read in full,2026-12-24
-computing/pending_geoserver_sync.py,832,computes,to read,
-computing/pending_stac_sync.py,223,computes,to read,
-computing/plantation/site_suitability.py,221,computes,to read,
-computing/plantation/site_suitability_local.py,89,computes,to read,
-computing/plantation/site_suitability_raster.py,616,computes,to read,
-computing/plantation/site_suitability_vector.py,296,computes,to read,
-computing/plantation/utils/harmonized_ndvi.py,374,computes,to read,
-computing/plantation/utils/lulc_attachment.py,171,computes,to read,
-computing/plantation/utils/ndvi_attachment.py,148,computes,to read,
+computing/pending_geoserver_sync.py,832,computes,read in full,2026-12-24
+computing/pending_stac_sync.py,223,computes,read in full,2026-12-24
+computing/plantation/site_suitability.py,221,computes,read in full,2026-12-24
+computing/plantation/site_suitability_local.py,89,computes,read in full,2026-12-24
+computing/plantation/site_suitability_raster.py,616,computes,read in full,2026-12-24
+computing/plantation/site_suitability_vector.py,296,computes,read in full,2026-12-24
+computing/plantation/utils/harmonized_ndvi.py,374,computes,read in full,2026-12-24
+computing/plantation/utils/lulc_attachment.py,171,computes,read in full,2026-12-24
+computing/plantation/utils/ndvi_attachment.py,148,computes,read in full,2026-12-24
 computing/plantation/utils/plantation_utils.py,268,computes,to read,
 computing/plantation/utils/process_profile.py,373,computes,to read,
 computing/plantation/utils/site_properties.py,211,computes,to read,
@@ -349,16 +349,16 @@ computing/surface_water_bodies/swb3_local.py,234,computes,to read,
 computing/surface_water_bodies/swb4.py,197,computes,to read,
 computing/surface_water_bodies/swb4_local.py,120,computes,to read,
 computing/surface_water_bodies/swb5.py,270,computes,to read,
-computing/surface_water_bodies/swb_local.py,944,computes,to read,
+computing/surface_water_bodies/swb_local.py,944,computes,read in full,2026-12-24
 computing/tasks.py,351,computes,read in full,2026-12-24
-computing/terrain_descriptor/store_watersheds_for_tehsils.py,445,computes,to read,
-computing/terrain_descriptor/terrain_clusters.py,404,computes,to read,
-computing/terrain_descriptor/terrain_clusters_local.py,222,computes,to read,
-computing/terrain_descriptor/terrain_compute_all_local.py,156,computes,to read,
-computing/terrain_descriptor/terrain_raster.py,114,computes,to read,
-computing/terrain_descriptor/terrain_raster_fabdem.py,118,computes,to read,
-computing/terrain_descriptor/terrain_raster_fabdem_local.py,149,computes,to read,
-computing/terrain_descriptor/terrain_utils.py,161,computes,to read,
+computing/terrain_descriptor/store_watersheds_for_tehsils.py,445,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_clusters.py,404,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_clusters_local.py,222,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_compute_all_local.py,156,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_raster.py,114,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_raster_fabdem.py,118,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_raster_fabdem_local.py,149,computes,read in full,2026-12-24
+computing/terrain_descriptor/terrain_utils.py,161,computes,read in full,2026-12-24
 computing/test_publish_style.py,58,test,to read,
 computing/tests/test_api_overwrite.py,66,test,to read,
 computing/tests/test_aquifer_yield.py,151,test,to read,
@@ -376,9 +376,9 @@ computing/tests/test_pan_india_stac_and_repair.py,705,test,to read,
 computing/tests/test_pending_stac_sync.py,307,test,to read,
 computing/tests/test_swb_local.py,562,test,to read,
 computing/tests/test_upload_location_names.py,152,test,to read,
-computing/tree_health/gee/canopy_height.py,152,computes,to read,
-computing/tree_health/gee/canopy_height_vector.py,182,computes,to read,
-computing/tree_health/gee/ccd.py,153,computes,to read,
+computing/tree_health/gee/canopy_height.py,152,computes,read in full,2026-12-24
+computing/tree_health/gee/canopy_height_vector.py,182,computes,read in full,2026-12-24
+computing/tree_health/gee/ccd.py,153,computes,read in full,2026-12-24
 computing/tree_health/gee/ccd_vector.py,180,computes,to read,
 computing/tree_health/gee/overall_change.py,185,computes,to read,
 computing/tree_health/gee/overall_change_vector.py,170,computes,to read,
@@ -419,7 +419,7 @@ dpr/api.py,1541,computes,read in full,2026-12-24
 dpr/apps.py,9,computes,to read,
 dpr/gen_dpr.py,1223,computes,read in full,2026-12-24
 dpr/gen_multi_mws_report.py,1147,computes,read in full,2026-12-24
-dpr/gen_mws_report.py,4412,computes,to read,
+dpr/gen_mws_report.py,4412,computes,to read,2206 lines left
 dpr/gen_report_download.py,220,computes,read in full,2026-12-24
 dpr/gen_tehsil_report.py,3184,computes,to read,
 dpr/gen_village_report.py,2800,computes,to read,

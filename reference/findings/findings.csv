@@ -4,51 +4,51 @@ water,Report leaves out shared water bodies,dpr/gen_mws_report.py:2402,published
 hydrology,GEE evapotranspiration counts 13 of 14 days,computing/mws/evapotranspiration.py:361,re-run,issue 46 and PR 47
 vectors,Crop grid uses land cover classes one too high,computing/crop_grid/crop_gridXlulc.py:97,re-run,issue 48 and PR 49
 reports,No trend is reported as worsening groundwater,dpr/gen_mws_report.py:3082,re-run,issue 50
-hydrology,Early July rain is counted in the zaid before,stats_generator/utils.py:3353,re-run,to file
-hydrology,Seasonal g adds up a running total,stats_generator/utils.py:3327,re-run,to file
-hydrology,Missing rain hours become dry days and the archive counts as complete,computing/hydrology_gpu/downloads/rainfall.py:225,"re-run twice, holds in part",to file
-hydrology,Late ET days are lost when the cache is rebuilt,computing/mws/generate_hydrology_local.py:1137,re-run twice,to file
-water,Plantation profile reverses soil texture and shifts drainage by one,computing/plantation/utils/process_profile.py:44,code read,to file
-water,Site aspect is a plain average of angles,computing/plantation/utils/site_properties.py:39,code read,to file
-water,Fast NDVI series holds areas and percentages,computing/zoi_layers/zoi_ndvi_from_timeseries.py:58,re-run twice,to file
-water,Adding NDVI later brings back an old cropping intensity,computing/zoi_layers/zoi_local.py:554,"re-run twice, holds in part",to file
-water,Zones of influence are off centre at the boundary,computing/surface_water_bodies/clip_swb_local.py:71,"re-run twice, holds in part",to file
-reports,Tehsil average on the village radar can be made-up numbers,templates/village-report.html:1319,re-run,to file
-reports,Groundwater stress is lost when SOGE columns carry a year,dpr/gen_mws_report.py:3837,re-run,to file
-reports,Land use shares for plains and slopes use both as denominator,computing/lulc_X_terrain/lulc_on_plain_cluster_local.py:151,re-run,to file
-reports,Drought and normal years are compared by totals and not by year,dpr/gen_mws_report.py:2787,re-run,to file
-stats,Blank sheets flag every watershed for conflict; credit; CSR; canal and river,stats_generator/utils.py:696,"re-run twice, holds in part",to file
-stats,Averages include the missing marker -9999,public_api/aggregation.py,re-run twice,to file
-stats,Land restoration works are always 0 per watershed,stats_generator/utils.py:2812,re-run twice,to file
-stats,Watershed NREGA sheet drops the last year,stats_generator/utils.py,re-run twice,to file
+hydrology,Early July rain is counted in the zaid before,stats_generator/utils.py:3353,re-run twice,issue 70 and PR 71
+hydrology,Seasonal g adds up a running total,stats_generator/utils.py:3327,re-run twice,issue 72 and PR 73
+hydrology,Missing rain hours become dry days and the archive counts as complete,computing/hydrology_gpu/downloads/rainfall.py:225,re-run twice,issue 91 and PR 92
+hydrology,Late ET days are lost when the cache is rebuilt,computing/mws/generate_hydrology_local.py:1137,re-run twice,issue 93 and PR 94
+water,Plantation profile reverses soil texture and shifts drainage by one,computing/plantation/utils/process_profile.py:44,re-run twice,issue 114 and PR 115; issue 116
+water,Site aspect is a plain average of angles,computing/plantation/utils/site_properties.py:39,re-run twice,issue 117 and PR 118
+water,Fast NDVI series holds areas and percentages,computing/zoi_layers/zoi_ndvi_from_timeseries.py:58,re-run twice,issue 95 and PR 96
+water,Adding NDVI later brings back an old cropping intensity,computing/zoi_layers/zoi_local.py:554,re-run twice,issue 97 and PR 98
+water,Zones of influence are off centre at the boundary,computing/surface_water_bodies/clip_swb_local.py:71,re-run twice,issue 99
+reports,Tehsil average on the village radar can be made-up numbers,templates/village-report.html:1319,re-run twice,issue 119 and PR 120
+reports,Groundwater stress is lost when SOGE columns carry a year,dpr/gen_mws_report.py:3837,re-run twice,issue 84 and PR 85
+reports,Land use shares for plains and slopes use both as denominator,computing/lulc_X_terrain/lulc_on_plain_cluster_local.py:151,re-run twice,issue 90
+reports,Drought and normal years are compared by totals and not by year,dpr/gen_mws_report.py:2787,re-run twice,issue 86 and PR 87
+stats,Blank sheets flag every watershed for conflict; credit; CSR; canal and river,stats_generator/utils.py:696,re-run twice,issue 76 and PR 77
+stats,Averages include the missing marker -9999,public_api/aggregation.py,re-run twice,issue 78 and PR 79
+stats,Land restoration works are always 0 per watershed,stats_generator/utils.py:2812,re-run twice,issue 80 and PR 81
+stats,Watershed NREGA sheet drops the last year,stats_generator/utils.py,re-run twice,issue 82
 stats,Watersheds without aquifer data are called alluvium,stats_generator/utils.py:1863,re-run,already upstream issue 1575
-stats,Seasonal hydrology writes 0 mm for missing years,stats_generator/utils.py,re-run twice,to file
-vectors,Villages missing from the livestock census get 0 animals,computing/misc/livestocks/pipeline.py:142,code read,to file
-vectors,The nearest facility is not always the nearest,computing/misc/facilities/pipeline.py:330,re-run,to file
-vectors,CLART leaves some slopes empty,computing/clart/clart.py:166,re-run,to ask
+stats,Seasonal hydrology writes 0 mm for missing years,stats_generator/utils.py,re-run twice,issue 74 and PR 75
+vectors,Villages missing from the livestock census get 0 animals,computing/misc/livestocks/pipeline.py:142,re-run twice,issue 121 and PR 122
+vectors,The nearest facility is not always the nearest,computing/misc/facilities/pipeline.py:330,re-run twice,issue 123 and PR 124
+vectors,CLART leaves some slopes empty,computing/clart/clart.py:166,re-run twice,issue 69
 vectors,Farm cropping intensity depends on which run wrote it,computing/farm_boundaries/et_intersection.py:650,no,same kind as issue 21
-crops,Land cover v3 never corrects one-year errors in 2019,computing/lulc/tehsil_level/lulc_v3.py:345,"re-run twice, holds in part",to file
-crops,Drought causality reads VCI backwards and compares km2 with percent,computing/drought/drought_causality.py:167,re-run twice,to file
-crops,Scanty rain is never a cause of drought,computing/drought/drought_causality.py:163,re-run twice,to file
-crops,Landsat masks remove cloud shadow and keep cloud,computing/lulc/utils/cropping_frequency.py:51,re-run twice,to file
-crops,Land cover v3 turns a crop year between water years into barren land,computing/lulc/tehsil_level/lulc_v3.py:347,no,to ask
+crops,Land cover v3 never corrects one-year errors in 2019,computing/lulc/tehsil_level/lulc_v3.py:345,re-run twice,issue 65 and PR 66
+crops,Drought causality reads VCI backwards and compares km2 with percent,computing/drought/drought_causality.py:167,re-run twice,issue 59 and PR 60
+crops,Scanty rain is never a cause of drought,computing/drought/drought_causality.py:163,re-run twice,issue 61 and PR 62
+crops,Landsat masks remove cloud shadow and keep cloud,computing/lulc/utils/cropping_frequency.py:51,re-run twice,issue 63 and PR 64
+crops,Land cover v3 turns a crop year between water years into barren land,computing/lulc/tehsil_level/lulc_v3.py:347,re-run twice,issue 68
 trees,Peak fire intensity is the largest yearly sum,computing/forest_fire/forest_fire_utils.py:51,re-run twice,to file
 trees,Forest lost before the last year is left out of the hazard layers,computing/hazards/hybrid_tree_mask.py:213,"re-run twice, holds in part",to file
 trees,Drought and wind baselines include years before the forest,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:234,re-run twice,to file
 trees,Running the tree patch maps again keeps old values,computing/tree_health/ltp_stp/generate_ltp_stp_local.py:463,re-run twice,to file
 trees,Isolated trees that become plantation have no destination,computing/tree_in_grassland/tree_in_grassland.py:215,re-run twice,to file
 trees,Forest fringe totals are computed and then lost,computing/forest_fringe/forest_fringe.py:260,re-run twice,to file
-project reports,Downloading an approved report removes its approval,dpr/tasks.py:39,finder only,to check
-project reports,Each livelihood form counts as four demands,dpr/services.py:747,finder only,to check
-project reports,Repairs stay in the report after their water body is deleted,dpr/mapping.py:366,finder only,to check
-project reports,A recharge structure rejected after its first sync stays in the report,moderation/utils/utils.py:228,finder only,to check
-project reports,Repair work shows as NA for 11 structure names,dpr/utils.py:243,finder only,to check
-project reports,Wells in a watershed without a settlement get no watershed,dpr/gen_dpr.py:629,finder only,to check
-evapotranspiration,Actual ET is predicted from clouds,computing/et_downscale/aet.py:207,finder only,to check
-evapotranspiration,A crop year with half its PET is published as a full year,computing/et_downscale/helper.py:122,finder only,to check
-evapotranspiration,CWSI return period counts years without data,computing/et_downscale/cwsi.py:102,finder only,to check
-evapotranspiration,December PET is too low every year,computing/et_downscale/pet.py:66,finder only,to check
-evapotranspiration,Rebuilding leaves the old raster on GeoServer,computing/et_downscale/et_downscale.py:419,finder only,to check
+project reports,Downloading an approved report removes its approval,dpr/tasks.py:39,re-run twice,issue 100 and PR 101
+project reports,Each livelihood form counts as four demands,dpr/services.py:747,re-run twice,issue 103 and PR 104
+project reports,Repairs stay in the report after their water body is deleted,dpr/mapping.py:366,re-run twice,issue 105 and PR 106
+project reports,A recharge structure rejected after its first sync stays in the report,moderation/utils/utils.py:228,re-run twice,issue 108 and PR 109; issue 107
+project reports,Repair work shows as NA for 11 structure names,dpr/utils.py:243,re-run twice,issue 110 and PR 111
+project reports,Wells in a watershed without a settlement get no watershed,dpr/gen_dpr.py:629,re-run twice,issue 112 and PR 113
+evapotranspiration,Actual ET is predicted from clouds,computing/et_downscale/aet.py:207,re-run twice,issue 51 and PR 52
+evapotranspiration,A crop year with half its PET is published as a full year,computing/et_downscale/helper.py:122,re-run twice,issue 67
+evapotranspiration,CWSI return period counts years without data,computing/et_downscale/cwsi.py:102,re-run twice,issue 53 and PR 54
+evapotranspiration,December PET is too low every year,computing/et_downscale/pet.py:66,re-run twice,issue 55 and PR 56
+evapotranspiration,Rebuilding leaves the old raster on GeoServer,computing/et_downscale/et_downscale.py:419,re-run twice,issue 57 and PR 58
 public API,Tehsil summaries average watershed IDs and compass codes,public_api/aggregation.py:86,no,to check
 public API,The mining summary counts mines as watersheds,public_api/aggregation.py:377,no,to check
 public API,years=latest mixes years in the tehsil summary,public_api/api.py,no,to check
@@ -58,7 +58,7 @@ layer runs,A failed extension is recorded as done,computing/lulc/lulc_vector.py:
 layer runs,The slope land use layer is skipped once the plains one exists,computing/bulk_layer_generation.py:100,finder only,to check
 layer runs,Asking for later years does nothing if an older layer exists,computing/bulk_layer_generation.py:388,finder only,to check
 layer runs,Dependent layers run after a failure and hide it,computing/layer_generation_in_order.py:812,finder only,to check
-terrain,Farmland on plains leaves out single non-kharif crops,dpr/gen_mws_report.py:1249,finder only,to check
+terrain,Farmland on plains leaves out single non-kharif crops,dpr/gen_mws_report.py:1249,re-run twice,issue 88 and PR 89
 terrain,Rising cropping intensity counts as stress,dpr/gen_tehsil_report.py:2023,finder only,to check
 terrain,Land use on plains covers different years in the two pipelines,computing/lulc_X_terrain/lulc_on_plain_cluster.py:65,finder only,to check
 terrain,A run with later years keeps the old land use,computing/lulc_X_terrain/lulc_on_plain_cluster.py:32,finder only,to check
@@ -69,3 +69,5 @@ hydrology,GEE runoff is too large by 1/cos(latitude),computing/mws/run_off.py:44
 hydrology,GEE evapotranspiration mixes two ways of counting pixels,computing/mws/evapotranspiration.py:240,finder only,to check
 hydrology,Annual rain and runoff windows slip earlier every year,computing/mws/precipitation.py:91,finder only,to check
 hydrology,A rebuilt runoff layer reuses old pieces,computing/mws/run_off.py:132,finder only,to check
+stats_generator,NREGA works without a category are dropped per watershed,stats_generator/utils.py:2877,re-run twice,issue 83
+dpr,DPR is generated again on every request for most plan names,dpr/utils.py:591,re-run twice,issue 102
