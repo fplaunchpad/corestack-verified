@@ -84,6 +84,9 @@ python areas/speed.py CORE_STACK_CHECKOUT RASTERS LAYER.zip ./class-areas
 | Map area, or 100 m² a pixel, taken for ground area ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35), [#324](https://github.com/fplaunchpad/core-stack-backend/issues/324), [#771](https://github.com/fplaunchpad/core-stack-backend/issues/771)) | In part: there has to be an area for each row, and one area for all rows does not compile. That the areas are right is not proved. |
 | Areas on a sphere ([#155](https://github.com/fplaunchpad/core-stack-backend/issues/155)) | Tested: `ellipsoid` agrees with pyproj. |
 | A part of a watershed left out ([#732](https://github.com/fplaunchpad/core-stack-backend/issues/732)) | Tested: polygons with parts and holes. |
+| Area that depends on the direction of a ring ([#863](https://github.com/fplaunchpad/core-stack-backend/issues/863)) | Tested: the area is a count of pixels, and a reversed hole or part gives the same. |
+| A water body counted twice in a total ([#896](https://github.com/fplaunchpad/core-stack-backend/issues/896)) | Checked when the program runs: a watershed listed twice is refused. The polygons can still overlap. |
+| Square metres read as hectares ([#922](https://github.com/fplaunchpad/core-stack-backend/issues/922)) | Not excluded: the table is in square centimetres, but only this page says so. |
 | A year without a map shown as 0 ([#589](https://github.com/fplaunchpad/core-stack-backend/issues/589)) | By construction: the year is a column. A year that cannot be read stops the program before the table appears. |
 | Shares over the wrong total ([#90](https://github.com/fplaunchpad/core-stack-backend/issues/90), [#453](https://github.com/fplaunchpad/core-stack-backend/issues/453)) | The proved area of the whole watershed is in the table. This stage gives no shares. |
 

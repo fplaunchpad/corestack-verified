@@ -26,11 +26,11 @@ def tif(path, a):
         else: head += struct.pack('>HHI', k, ty, n) + v
     open(path, 'wb').write(b'MM\0*' + struct.pack('>IH', 8, len(tags)) + head + b'\0' * 4 + extra + tile)
 
-def areas(a, zones):
+def areas(a, zones, same=None):
     with tempfile.TemporaryDirectory() as d:
         tif(f'{d}/2017.tif', a)
-        gpd.GeoDataFrame(dict(uid=list(zones)), geometry=list(zones.values()), crs=4326).to_file(f'{d}/l.shp')
-        json.dump(dict(type='FeatureCollection', features=[dict(type='Feature', properties=dict(uid=u),
+        gpd.GeoDataFrame(dict(uid=[same or u for u in zones]), geometry=list(zones.values()), crs=4326).to_file(f'{d}/l.shp')
+        json.dump(dict(type='FeatureCollection', features=[dict(type='Feature', properties=dict(uid=same or u),
             geometry=mapping(p)) for u, p in zones.items()]), open(f'{d}/w.json', 'w'))
         with zipfile.ZipFile(f'{d}/l.zip', 'w') as z:
             for e in ('shp', 'dbf', 'shx'): z.write(f'{d}/l.{e}', f'l.{e}')
@@ -62,6 +62,16 @@ for z, n, m in (('hole', 84, 0), ('parts', 34, 0), ('overlapping parts', 164, 0)
     ('beyond the west edge', 100, 100), ('beyond a corner', 25, 600), ('larger than the raster', 1600, 900),
     ('smaller than a pixel', 0, 0), ('outside', 0, 100)):
     check(f'{z}, class_1', t.class_1[z], n); check(f'{z}, missing', t.missing[z], m)
+# The direction in which a ring is drawn does not matter.
+t = areas(ones, {'hole drawn like its outer ring': Polygon(ring(2, 2, 12, 12), [ring(4, 4, 8, 8)]),
+    'hole drawn the other way': Polygon(ring(2, 2, 12, 12), [ring(4, 4, 8, 8)[::-1]]),
+    'one part reversed': MultiPolygon([Polygon(ring(2, 2, 5, 5)), Polygon(ring(20, 20, 25, 25)[::-1])])}).class_1
+for z, n in (('hole drawn like its outer ring', 84), ('hole drawn the other way', 84), ('one part reversed', 34)):
+    check(z, t[z], n)
+# A watershed that is listed twice is refused, so it cannot be counted twice.
+try: areas(ones, dict(a=box(2, 2, 12, 12), b=box(20, 20, 25, 25)), same='a'); refused = 0
+except subprocess.CalledProcessError: refused = 1
+check('a watershed listed twice is refused', refused, 1)
 # Two polygons that share a slanted edge through pixel centres: no pixel in both, none in neither.
 rng = np.random.default_rng(1); zones = {}
 for i in range(300):
