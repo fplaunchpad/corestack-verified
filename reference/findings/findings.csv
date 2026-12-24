@@ -495,9 +495,9 @@ utilities,Facility distances are to the village centroid computed in Web Mercato
 utilities,Facility run without --skip-monitor ends in an import error,utilities/scripts/facilities_utils/facility_pipeline.py,run,issue 875 (question)
 utilities,Soil texture script writes another file name than the configured one,utilities/scripts/hwsd.py,run,issue 876 (question)
 utilities,First soil with a subsoil class is taken even if it is not the main soil,utilities/scripts/hwsd.py,run,issue 876 (question)
-utilities,Script uses zone names with an HTML code for the ampersand,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,code read,issue 877 (question)
+utilities,Script uses zone names with an HTML code for the ampersand,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,run,issue 877 (question)
 utilities,NREGA merge writes old works twice and skips some states,utilities/Scraping_scripts/Nrega/merge_old_new_geojson.py:27,run,issue 878 (question)
-utilities,NREGA merge script drops the new scrape,utilities/Scraping_scripts/Nrega/merge_asset_work.py,code read,issue 878 (question)
+utilities,NREGA merge script drops the new scrape,utilities/Scraping_scripts/Nrega/merge_asset_work.py,run,issue 878 (question)
 utilities,Notebook takes land cover class 6 only as trees,Generate_LTP_STP_Polygons.ipynb,searched,issue 879 (question)
 utilities,Addresses of two ODK maintenance forms are wrong in the constants,utilities/constants.py:105,searched,issue 879 (question)
 utilities,Helper path of WATERBODY has no slash,utilities/constants.py:232,searched,issue 879 (question)
@@ -511,7 +511,7 @@ utilities,FLDAS notebook writes the yearly ET as every fortnight or adds two for
 utilities,Missing commas join four NREGA keywords into two,utilities/Scraping_scripts/Nrega/nrega_asset_categ.py:18,run,issue 880 (question)
 waterrejuvenation,Water rejuvenation reads at most 5000 features,waterrejuvenation/tasks.py:273,run,issue 881 and PR 882
 waterrejuvenation,Search radius of 100 m for desilting points is 88 m on the ground,waterrejuvenation/tasks.py:360,run,issue 881 and PR 882
-waterrejuvenation,Misspelt application type WATERDBOY,waterrejuvenation/tasks.py:872,code read; the value is not used,issue 881 and PR 882
+waterrejuvenation,Misspelt application type WATERDBOY,waterrejuvenation/tasks.py:872,run,issue 881 and PR 882
 waterrejuvenation,Water body UIDs are compared without underscores,waterrejuvenation/utils.py:1216,run,issue 881 and PR 882
 waterrejuvenation,Nearest water body is found in degrees,waterrejuvenation/utils.py:1326,run,issue 881 and PR 882
 computing,ZOI with --regenerate-local also picks tehsils that have only water bodies,computing/bulk_layer_generation.py,run,issue 883 and PR 884
@@ -529,23 +529,23 @@ computing,One test leaves modules pointing at a deleted folder,computing/tests/t
 computing,Test uses a task name of a module that does not exist,computing/tests/test_geoserver_sync_gate.py:143,run,issue 891 and PR 892
 computing,Test leaves a filled cache of active tehsils for later tests,computing/tests/test_geoserver_sync_gate.py:90,run,issue 891 and PR 892
 computing,The setup check passes when nothing reaches Earth Engine or GeoServer,computing/misc/internal_api_initialisation_test.py:776,run,issue 891 and PR 892
-computing,Failed catchment export is not noticed,computing/catchment_area/catchmentarea.py:51,"searched, no caller; fault code read",issue 893 (question)
-computing,Canals from Earth Engine carry no uid; so the sheet has no canals per watershed,computing/misc/canal_layer.py:67,"searched, no caller; fault code read",issue 893 (question)
-computing,Local facilities write the layer name of the new pipeline with other columns,computing/misc/facilities_proximity_local_compute.py,"searched, no caller; fault code read",issue 893 (question)
-computing,Local facilities are marked as synced without a push,computing/misc/facilities_proximity_local_compute.py:155,"searched, no caller; fault code read",issue 893 (question)
-computing,Local facilities keep and relabel neighbouring villages,computing/misc/facilities_proximity_local_compute.py:35,"run (kept); relabel code read; searched, no caller",issue 893 (question)
+computing,Failed catchment export is not noticed,computing/catchment_area/catchmentarea.py:51,run,issue 893 (question)
+computing,Canals from Earth Engine carry no uid; so the sheet has no canals per watershed,computing/misc/canal_layer.py:67,run,issue 893 (question)
+computing,Local facilities write the layer name of the new pipeline with other columns,computing/misc/facilities_proximity_local_compute.py,run,issue 893 (question)
+computing,Local facilities are marked as synced without a push,computing/misc/facilities_proximity_local_compute.py:155,run,issue 893 (question)
+computing,Local facilities keep and relabel neighbouring villages,computing/misc/facilities_proximity_local_compute.py:35,run,issue 893 (question)
 computing,Local facilities give 0 rows for an area in another projection,computing/misc/facilities_proximity_local_compute.py:95,"run; searched, no caller",issue 893 (question)
 computing,Livestock region in another projection gives an empty layer,computing/misc/livestocks_local_compute.py:61,"run; searched, no caller",issue 893 (question)
 computing,Livestock sliver keeps its whole count,computing/misc/livestocks_local_compute.py:64,"run; searched, no caller",issue 893 (question)
-computing,Water body asset of the other pipeline can be used again and labelled local,computing/surface_water_bodies/swb_local.py,"searched, no caller; fault code read",issue 893 (question)
-computing,Parts left by a failed water body export can be merged later,computing/surface_water_bodies/swb_local.py:287,"searched, no caller; fault code read",issue 893 (question)
-computing,Best year compares triple; double and single season values in turn,computing/water_rejuvenation/water_rejuventation.py:281,"searched, no caller; fault code read",issue 893 (question)
-computing,ZOI and NDMI functions of water rejuvenation always fail,computing/water_rejuvenation/water_rejuventation.py:312,"searched, no caller; fault code read",issue 893 (question)
-computing,Message says 1 km but the search is 1500 m,computing/water_rejuvenation/water_rejuventation.py:95,"searched, no caller; fault code read",issue 893 (question)
-waterrejuvenation,Site without a position gets the water body of the previous site,waterrejuvenation/utils.py:132,"searched, no caller; fault code read",issue 893 (question)
-waterrejuvenation,Undefined names and a missing path in the water body functions,waterrejuvenation/utils.py:263,"searched, no caller; fault code read",issue 893 (question)
-computing,GEE and local code match a water body to different census points,computing/surface_water_bodies/swb4.py,local step run; GEE code read,issue 894 (question)
-computing,GEE water body run publishes SWB3 without census columns and the local run SWB4,computing/surface_water_bodies/swb.py,local step run; GEE code read,issue 894 (question)
+computing,Water body asset of the other pipeline can be used again and labelled local,computing/surface_water_bodies/swb_local.py,run,issue 893 (question)
+computing,Parts left by a failed water body export can be merged later,computing/surface_water_bodies/swb_local.py:287,run,issue 893 (question)
+computing,Best year compares triple; double and single season values in turn,computing/water_rejuvenation/water_rejuventation.py:281,run,issue 893 (question)
+computing,ZOI and NDMI functions of water rejuvenation always fail,computing/water_rejuvenation/water_rejuventation.py:312,run,issue 893 (question)
+computing,Message says 1 km but the search is 1500 m,computing/water_rejuvenation/water_rejuventation.py:95,run,issue 893 (question)
+waterrejuvenation,Site without a position gets the water body of the previous site,waterrejuvenation/utils.py:132,run,issue 893 (question)
+waterrejuvenation,Undefined names and a missing path in the water body functions,waterrejuvenation/utils.py:263,run,issue 893 (question)
+computing,GEE and local code match a water body to different census points,computing/surface_water_bodies/swb4.py,run,issue 894 (question)
+computing,GEE water body run publishes SWB3 without census columns and the local run SWB4,computing/surface_water_bodies/swb.py,run,issue 894 (question)
 computing,Merge of water bodies and ponds repeats some bodies and does not merge others,computing/surface_water_bodies/merge_swb_ponds.py,run,issue 894 (question)
 computing,Water body run records the years asked for although the source file has fixed years,computing/surface_water_bodies/swb_local.py:521,run,issue 895 (question)
 computing,ZOI layer has end year 2025 for the crop year 2024-25,computing/zoi_layers/zoi_local.py:437,run,issue 895 (question)
@@ -570,8 +570,8 @@ computing,Weights of a plantation profile are rounded to two decimals,computing/
 computing,Filled ET rasters are not remade when a raw file is replaced without overwrite,computing/hydrology_gpu/et_download.py:516,run,issue 909 and PR 910
 computing,Raster tile without a nodata value could write 0 over an earlier tile,computing/hydrology_gpu/utils.py:188,run,issue 909 and PR 910
 computing,Tree change output folder does not name the scale; so a 10 m run replaces a 25 m one,computing/tree_health/ltp_stp/generate_ltp_stp_change_local.py:101,run,issue 909 and PR 910
-computing,Comment on the change matrix has the signs reversed,computing/forest_additionality/FC_Change.py,code read,issue 911 and PR 912
-computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,code read,issue 911 and PR 912
+computing,Comment on the change matrix has the signs reversed,computing/forest_additionality/FC_Change.py,run,issue 911 and PR 912
+computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,run,issue 911 and PR 912
 computing,Pan-India soil test passes if the two watersheds are swapped,computing/soil_type/test_pan_india_script.py:118,run,issue 911 and PR 912
 computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,run,issue 913 and PR 914
 computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,run,issue 915 (question)
@@ -602,9 +602,9 @@ computing,Gap in Dynamic World becomes water in the runoff,computing/hydrology_g
 computing,STAC items without a year get the dates 2017-07-01 to 2025-06-30,computing/STAC_specs/constants.py:246,run,issue 917 (question)
 computing,VCI of 0 counts as good vegetation,computing/drought/generate_layers.py:1088,run,issue 918 (question)
 computing,Longest dry spell may follow the order of the alphabet,computing/drought/generate_layers.py:610,run,issue 918 (question)
-computing,Landsat 8 to 7 coefficients for top of atmosphere used on surface reflectance,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:131,code read,issue 918 (question)
+computing,Landsat 8 to 7 coefficients for top of atmosphere used on surface reflectance,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:131,run,issue 918 (question)
 computing,Curve numbers under 30 are raised to 30 in the local runoff only,computing/hydrology_gpu/algorithms/runoff.py:370,run,issue 918 (question)
-computing,Slope limit for crops is 20 degrees in the comment and 30 in the code,computing/lulc/utils/cropland.py:408,code read,issue 919 (question)
+computing,Slope limit for crops is 20 degrees in the comment and 30 in the code,computing/lulc/utils/cropland.py:408,run,issue 919 (question)
 computing,212 of the 262144 six-year histories keep a one-year error,computing/lulc/v4/temporal_correction/rules.py,run,issue 919 (question)
 computing,One farm year between built-up years becomes three,computing/lulc/utils/lulc_v3.py:358,run,issue 919 (question)
 bot_interface,Every small menu of the bot is logged as failed,bot_interface/api.py:506,run,issue 920 and PR 921
