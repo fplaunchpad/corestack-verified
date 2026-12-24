@@ -1,0 +1,40 @@
+area,finding,place,confirmed_by_us,status
+hydrology,G restarts from 0 every year,computing/mws/generate_hydrology_local.py:1637,published layers,issue 42 and PR 43
+water,Report leaves out shared water bodies,dpr/gen_mws_report.py:2402,published layers,issue 44 and PR 45
+hydrology,GEE evapotranspiration counts 13 of 14 days,computing/mws/evapotranspiration.py:361,re-run,issue 46 and PR 47
+vectors,Crop grid uses land cover classes one too high,computing/crop_grid/crop_gridXlulc.py:97,re-run,issue 48 and PR 49
+reports,No trend is reported as worsening groundwater,dpr/gen_mws_report.py:3082,re-run,issue 50
+hydrology,Early July rain is counted in the zaid before,stats_generator/utils.py:3353,re-run,to file
+hydrology,Seasonal g adds up a running total,stats_generator/utils.py:3327,re-run,to file
+hydrology,Missing rain hours become dry days and the archive counts as complete,computing/hydrology_gpu/downloads/rainfall.py:225,no,to check
+hydrology,Late ET days are lost when the cache is rebuilt,computing/mws/generate_hydrology_local.py:1137,no,to check
+water,Plantation profile reverses soil texture and shifts drainage by one,computing/plantation/utils/process_profile.py:44,code read,to file
+water,Site aspect is a plain average of angles,computing/plantation/utils/site_properties.py:39,code read,to file
+water,Fast NDVI series holds areas and percentages,computing/zoi_layers/zoi_ndvi_from_timeseries.py:58,code read,to check
+water,Adding NDVI later brings back an old cropping intensity,computing/zoi_layers/zoi_local.py:554,no,to check
+water,Zones of influence are off centre at the boundary,computing/surface_water_bodies/clip_swb_local.py:71,no,to check
+reports,Tehsil average on the village radar can be made-up numbers,templates/village-report.html:1319,re-run,to file
+reports,Groundwater stress is lost when SOGE columns carry a year,dpr/gen_mws_report.py:3837,re-run,to file
+reports,Land use shares for plains and slopes use both as denominator,computing/lulc_X_terrain/lulc_on_plain_cluster_local.py:151,re-run,to file
+reports,Drought and normal years are compared by totals and not by year,dpr/gen_mws_report.py:2787,re-run,to file
+stats,Blank sheets flag every watershed for conflict; credit; CSR; canal and river,stats_generator/utils.py:696,no,to check
+stats,Averages include the missing marker -9999,public_api/aggregation.py,no,to check
+stats,Land restoration works are always 0 per watershed,stats_generator/utils.py:2812,no,to check
+stats,Watershed NREGA sheet drops the last year,stats_generator/utils.py,no,to check
+stats,Watersheds without aquifer data are called alluvium,stats_generator/utils.py:1863,re-run,already upstream issue 1575
+stats,Seasonal hydrology writes 0 mm for missing years,stats_generator/utils.py,no,to check
+vectors,Villages missing from the livestock census get 0 animals,computing/misc/livestocks/pipeline.py:142,code read,to file
+vectors,The nearest facility is not always the nearest,computing/misc/facilities/pipeline.py:330,re-run,to file
+vectors,CLART leaves some slopes empty,computing/clart/clart.py:166,re-run,to ask
+vectors,Farm cropping intensity depends on which run wrote it,computing/farm_boundaries/et_intersection.py:650,no,same kind as issue 21
+crops,Land cover v3 never corrects one-year errors in 2019,computing/lulc/tehsil_level/lulc_v3.py:345,no,to check
+crops,Drought causality reads VCI backwards and compares km2 with percent,computing/drought/drought_causality.py:167,no,to check
+crops,Scanty rain is never a cause of drought,computing/drought/drought_causality.py:163,no,to check
+crops,Landsat masks remove cloud shadow and keep cloud,computing/lulc/utils/cropping_frequency.py:51,no,to check
+crops,Land cover v3 turns a crop year between water years into barren land,computing/lulc/tehsil_level/lulc_v3.py:347,no,to ask
+trees,Peak fire intensity is the largest yearly sum,computing/forest_fire/forest_fire_utils.py:51,no,to check
+trees,Forest lost before the last year is left out of the hazard layers,computing/hazards/hybrid_tree_mask.py:213,no,to check
+trees,Drought and wind baselines include years before the forest,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:234,no,to check
+trees,Running the tree patch maps again keeps old values,computing/tree_health/ltp_stp/generate_ltp_stp_local.py:463,no,to check
+trees,Isolated trees that become plantation have no destination,computing/tree_in_grassland/tree_in_grassland.py:215,no,to check
+trees,Forest fringe totals are computed and then lost,computing/forest_fringe/forest_fringe.py:260,no,to check

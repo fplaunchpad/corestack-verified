@@ -2,12 +2,15 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-24 19:46 IST)
+## Priorities (updated 2026-12-24 21:24 IST)
 
 ### Needs KC
 - [ ] P2 Approve a comment on #37 that credits Alina: a comment on #15 noted first that missing land cover is treated as water.
 
 ### To do
+- [ ] P1 (KC) Confirm the remaining findings and post those that hold, with fixes where the right behaviour is clear ([findings](reference/findings/README.md)). Then read the 36,500 lines that nobody has read, about 3,000 lines for each agent.
+- [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, and its speed is measured against the Python.
+      Proposed first stage: area of each class per watershed, with ground area per pixel. Then rain to runoff, the water balance, and drought.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
 - [ ] P1 Measure what it costs to update each kind of guard when a definition changes on purpose, as with the land-cover class added on 17 November 2026.
 - [ ] P2 Fix #17 (missing crop data written as 0). Alina agrees that 0 is wrong and lists where it matters. The layer itself also writes 0 for watersheds without data.
@@ -25,6 +28,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20.
 
 ### Done recently
+- [x] 2026-12-24 Read the local code with seven agents. Posted #42, #44, #46, #48 and #50, with fixes for the first four on our fork. #42: the groundwater total starts from 0 every year in the published layers.
 - [x] 2026-12-24 Compared a Lean specification used as a test oracle with tests and a Python reference: no difference found, in a test that was too easy. No guard verified the code itself ([experiments](experiments/README.md)).
 - [x] 2026-12-24 Opened a pull request for #16 on our fork (#41), after Alina confirmed that every year should count.
 - [x] 2026-12-24 Posted #40: the monsoon onset in the Earth Engine drought layers is nearly the same every year.
