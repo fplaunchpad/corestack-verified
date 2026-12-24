@@ -473,24 +473,24 @@ dpr,Two sentences in the watershed report are wrong,dpr/gen_mws_report.py:1773,r
 templates,Older wells have no repair icon in the resource report,templates/resource-report.html:860,re-run twice,issue 856 and PR 857
 dpr,Agroforestry pattern in the tehsil report ignores trees,dpr/gen_tehsil_report.py:3001,re-run twice,issue 858 (question)
 plantations,Should the richest soils be in the worst class for plantations?,plantations/management/commands/seed_default_plantation.py:24,re-run twice,issue 859 (question)
-utilities,Village area depends on the direction of its rings,utilities/scripts/admin_assets/build_cs_admin_boundary_standard.py:300,run,issue 863 and PR 864
-utilities,The CEC rasters are named EC in constants.py,utilities/constants.py,searched,issue 865 and PR 866
+utilities,Village area depends on the direction of its rings,utilities/scripts/admin_assets/build_cs_admin_boundary_standard.py:300,re-run twice,issue 863 and PR 864
+utilities,The CEC rasters are named EC in constants.py,utilities/constants.py,"run; searched, no caller",issue 865 and PR 866
 utilities,README names a script that has another file name,utilities/scripts/livestock/README.md,run,issue 865 and PR 866
 utilities,Default paths of the livestock analysis point to a folder that was moved,utilities/scripts/livestock/analyze_livestock_data.py,run,issue 865 and PR 866
-utilities,Documented field aliases such as village_id never work,utilities/scripts/shapefile_util.py:1343,run,issue 865 and PR 866
+utilities,Documented field aliases such as village_id never work,utilities/scripts/shapefile_util.py:1343,re-run twice,issue 865 and PR 866
 utilities,Cleaning drops numbers and punctuation that belong to a name,utilities/scripts/facilities_utils/facility_utils.py,run,issue 865 and PR 866
 utilities,Seasons typed in reverse select every season,utilities/scripts/generate_drought_layer.py:61,run,issue 865 and PR 866
-utilities,Renamed well makes the time series drop the wells after it,utilities/Scraping_scripts/Dugwell/createTimeSeries.ipynb:line 103 of its code,run,issue 867 and PR 868
+utilities,Renamed well makes the time series drop the wells after it,utilities/Scraping_scripts/Dugwell/createTimeSeries.ipynb:line 103 of its code,re-run twice,issue 867 and PR 868
 utilities,Missing groundwater level is written as 0 m,utilities/Scraping_scripts/Dugwell/fetchCGWB.ipynb:line 122 of its code,run,issue 867 and PR 868
-utilities,Well listed in two districts keeps only one part of its readings,utilities/Scraping_scripts/Dugwell/merge_district_to_pan_India.ipynb:line 29 of its code,run,issue 867 and PR 868
+utilities,Well listed in two districts keeps only one part of its readings,utilities/Scraping_scripts/Dugwell/merge_district_to_pan_India.ipynb:line 29 of its code,re-run twice,issue 867 and PR 868
 utilities,Tree density correction reads an asset that may be missing,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,run,issue 869 and PR 870
-utilities,Class codes are averaged where zone images overlap,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:47,run,issue 869 and PR 870
+utilities,Class codes are averaged where zone images overlap,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:47,re-run twice,issue 869 and PR 870
 utilities,Docstring names a wrong path for the script,utilities/scripts/admin_assets/build_admin_boundary_assets.py,run,issue 871 and PR 872
-utilities,Interrupted write leaves a half file that the next run accepts,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2132,run,issue 871 and PR 872
-utilities,Join summary is lost in the default build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2890,run,issue 871 and PR 872
-utilities,Corrected source is not used when only GeoJSON is rebuilt,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3305,run,issue 871 and PR 872
-utilities,Test run for one district becomes the national village layer,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3435,run,issue 871 and PR 872
-utilities,District file that cannot be read is left out of the old admin build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:722,run,issue 871 and PR 872
+utilities,Interrupted write leaves a half file that the next run accepts,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2132,re-run twice,issue 871 and PR 872
+utilities,Join summary is lost in the default build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2890,"re-run twice, holds in part",issue 871 and PR 872
+utilities,Corrected source is not used when only GeoJSON is rebuilt,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3305,re-run twice,issue 871 and PR 872
+utilities,Test run for one district becomes the national village layer,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3435,re-run twice,issue 871 and PR 872
+utilities,District file that cannot be read is left out of the old admin build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:722,re-run twice,issue 871 and PR 872
 utilities,Facility distances are to the village centroid computed in Web Mercator,utilities/scripts/closest_facility_finder.py,run,issue 873 and PR 874
 utilities,Facility run without --skip-monitor ends in an import error,utilities/scripts/facilities_utils/facility_pipeline.py,run,issue 875 (question)
 utilities,Soil texture script writes another file name than the configured one,utilities/scripts/hwsd.py,run,issue 876 (question)
@@ -498,19 +498,19 @@ utilities,First soil with a subsoil class is taken even if it is not the main so
 utilities,Script uses zone names with an HTML code for the ampersand,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,run,issue 877 (question)
 utilities,NREGA merge writes old works twice and skips some states,utilities/Scraping_scripts/Nrega/merge_old_new_geojson.py:27,run,issue 878 (question)
 utilities,NREGA merge script drops the new scrape,utilities/Scraping_scripts/Nrega/merge_asset_work.py,run,issue 878 (question)
-utilities,Notebook takes land cover class 6 only as trees,Generate_LTP_STP_Polygons.ipynb,searched,issue 879 (question)
-utilities,Addresses of two ODK maintenance forms are wrong in the constants,utilities/constants.py:105,searched,issue 879 (question)
-utilities,Helper path of WATERBODY has no slash,utilities/constants.py:232,searched,issue 879 (question)
-utilities,Fixed ODK filter matches only 14 to 31 December,utilities/constants.py:273,searched,issue 879 (question)
-utilities,Classified style draws no feature,utilities/geoserver_styles.py:345,run,issue 879 (question)
-utilities,Classified style is made under the wrong name,utilities/geoserver_utils.py:1491,run,issue 879 (question)
-utilities,Log line names the waterbody form when the settlement form is fetched,utilities/get_odk_data.py,searched,issue 879 (question)
-utilities,Excel update script does not update,utilities/location_excel_update.py:6,searched,issue 879 (question)
-utilities,Older NREGA scraper stops at the first district and saves nothing,utilities/nrega_bhuvan_script.py:456,run,issue 879 (question)
-utilities,FLDAS notebook writes the yearly ET as every fortnight or adds two fortnights,utilities/scripts/ET_FLDAS_annual_fortnight.ipynb:cell 7,searched,issue 879 (question)
-utilities,Missing commas join four NREGA keywords into two,utilities/Scraping_scripts/Nrega/nrega_asset_categ.py:18,run,issue 880 (question)
+utilities,Notebook takes land cover class 6 only as trees,Generate_LTP_STP_Polygons.ipynb,"run; searched, no caller",issue 879 (question)
+utilities,Addresses of two ODK maintenance forms are wrong in the constants,utilities/constants.py:105,"run; searched, no caller, holds in part",issue 879 (question)
+utilities,Helper path of WATERBODY has no slash,utilities/constants.py:232,"run; searched, no caller",issue 879 (question)
+utilities,Fixed ODK filter matches only 14 to 31 December,utilities/constants.py:273,"run; searched, no caller",issue 879 (question)
+utilities,Classified style draws no feature,utilities/geoserver_styles.py:345,re-run twice,issue 879 (question)
+utilities,Classified style is made under the wrong name,utilities/geoserver_utils.py:1491,re-run twice,issue 879 (question)
+utilities,Log line names the waterbody form when the settlement form is fetched,utilities/get_odk_data.py,"run; searched, no caller",issue 879 (question)
+utilities,Excel update script does not update,utilities/location_excel_update.py:6,"run; searched, no caller",issue 879 (question)
+utilities,Older NREGA scraper stops at the first district and saves nothing,utilities/nrega_bhuvan_script.py:456,re-run twice,issue 879 (question)
+utilities,FLDAS notebook writes the yearly ET as every fortnight or adds two fortnights,utilities/scripts/ET_FLDAS_annual_fortnight.ipynb:cell 7,"run; searched, no caller",issue 879 (question)
+utilities,Missing commas join four NREGA keywords into two,utilities/Scraping_scripts/Nrega/nrega_asset_categ.py:18,re-run twice,issue 880 (question)
 waterrejuvenation,Water rejuvenation reads at most 5000 features,waterrejuvenation/tasks.py:273,run,issue 881 and PR 882
-waterrejuvenation,Search radius of 100 m for desilting points is 88 m on the ground,waterrejuvenation/tasks.py:360,run,issue 881 and PR 882
+waterrejuvenation,Search radius of 100 m for desilting points is 88 m on the ground,waterrejuvenation/tasks.py:360,re-run twice,issue 881 and PR 882
 waterrejuvenation,Misspelt application type WATERDBOY,waterrejuvenation/tasks.py:872,run,issue 881 and PR 882
 waterrejuvenation,Water body UIDs are compared without underscores,waterrejuvenation/utils.py:1216,run,issue 881 and PR 882
 waterrejuvenation,Nearest water body is found in degrees,waterrejuvenation/utils.py:1326,run,issue 881 and PR 882
@@ -522,9 +522,9 @@ computing,Stream order for a project always returns False,computing/misc/stream_
 computing,Canal; Antyodaya and livestock addresses are listed twice,computing/urls.py:3587,run,issue 883 and PR 884
 computing,Empty optional sheet is reported twice,computing/views.py:478,run,issue 883 and PR 884
 computing,Failed height vector is not reported in the return value,computing/misc/digital_elevation_model.py,run,issue 883 and PR 884
-computing,Distance to essential services ignores a service that was not found,computing/misc/facilities/pipeline.py,run,issue 885 and PR 886
+computing,Distance to essential services ignores a service that was not found,computing/misc/facilities/pipeline.py,re-run twice,issue 885 and PR 886
 computing,Dataset name for facility points is read but not used,computing/misc/facilities/pipeline.py,run,issue 887 and PR 888
-computing,Long column names are cut to 10 letters on the way from Earth Engine to GeoServer,computing/utils.py,run,issue 889 and PR 890
+computing,Long column names are cut to 10 letters on the way from Earth Engine to GeoServer,computing/utils.py,re-run twice,issue 889 and PR 890
 computing,One test leaves modules pointing at a deleted folder,computing/tests/test_data_dir_paths.py:89,run,issue 891 and PR 892
 computing,Test uses a task name of a module that does not exist,computing/tests/test_geoserver_sync_gate.py:143,run,issue 891 and PR 892
 computing,Test leaves a filled cache of active tehsils for later tests,computing/tests/test_geoserver_sync_gate.py:90,run,issue 891 and PR 892
@@ -535,7 +535,7 @@ computing,Local facilities write the layer name of the new pipeline with other c
 computing,Local facilities are marked as synced without a push,computing/misc/facilities_proximity_local_compute.py:155,run,issue 893 (question)
 computing,Local facilities keep and relabel neighbouring villages,computing/misc/facilities_proximity_local_compute.py:35,run,issue 893 (question)
 computing,Local facilities give 0 rows for an area in another projection,computing/misc/facilities_proximity_local_compute.py:95,"run; searched, no caller",issue 893 (question)
-computing,Livestock region in another projection gives an empty layer,computing/misc/livestocks_local_compute.py:61,"run; searched, no caller",issue 893 (question)
+computing,Livestock region in another projection gives an empty layer,computing/misc/livestocks_local_compute.py:61,re-run twice,issue 893 (question)
 computing,Livestock sliver keeps its whole count,computing/misc/livestocks_local_compute.py:64,"run; searched, no caller",issue 893 (question)
 computing,Water body asset of the other pipeline can be used again and labelled local,computing/surface_water_bodies/swb_local.py,run,issue 893 (question)
 computing,Parts left by a failed water body export can be merged later,computing/surface_water_bodies/swb_local.py:287,run,issue 893 (question)
@@ -549,8 +549,8 @@ computing,GEE water body run publishes SWB3 without census columns and the local
 computing,Merge of water bodies and ponds repeats some bodies and does not merge others,computing/surface_water_bodies/merge_swb_ponds.py,run,issue 894 (question)
 computing,Water body run records the years asked for although the source file has fixed years,computing/surface_water_bodies/swb_local.py:521,run,issue 895 (question)
 computing,ZOI layer has end year 2025 for the crop year 2024-25,computing/zoi_layers/zoi_local.py:437,run,issue 895 (question)
-waterrejuvenation,Two desilting sites in one water body give two rows with one UID,waterrejuvenation/tasks.py:357,run,issue 896 (question)
-waterrejuvenation,Pixel must be water in 2 years; so a one-year window finds no water,waterrejuvenation/utils.py:202,run,issue 896 (question)
+waterrejuvenation,Two desilting sites in one water body give two rows with one UID,waterrejuvenation/tasks.py:357,re-run twice,issue 896 (question)
+waterrejuvenation,Pixel must be water in 2 years; so a one-year window finds no water,waterrejuvenation/utils.py:202,re-run twice,issue 896 (question)
 computing,Cleanup does not scan the workspace cropping_drought,computing/management/commands/cleanup_inactive_geoserver.py:112,published data checked,issue 897 (question)
 computing,Test takes 18% as the yield for the range 8 to 18%,computing/tests/test_aquifer_yield.py:68,run,issue 898 (question)
 computing,Unreadable collection.json is rebuilt with only the new items,computing/STAC_specs/stac_collection.py,run,issue 899 and PR 900
@@ -573,7 +573,7 @@ computing,Tree change output folder does not name the scale; so a 10 m run repla
 computing,Comment on the change matrix has the signs reversed,computing/forest_additionality/FC_Change.py,run,issue 911 and PR 912
 computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,run,issue 911 and PR 912
 computing,Pan-India soil test passes if the two watersheds are swapped,computing/soil_type/test_pan_india_script.py:118,run,issue 911 and PR 912
-computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,run,issue 913 and PR 914
+computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,re-run twice,issue 913 and PR 914
 computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,re-run twice,issue 915 (question)
 computing,Water is not checked with NDWI where QA60 is masked,computing/lulc/utils/water_body.py:278,re-run twice,issue 915 (question)
 computing,Unused land cover code takes crop classes from the wrong year,computing/lulc/utils/lulc_v3.py:412,re-run twice,issue 916 (question)
@@ -607,62 +607,62 @@ computing,Curve numbers under 30 are raised to 30 in the local runoff only,compu
 computing,Slope limit for crops is 20 degrees in the comment and 30 in the code,computing/lulc/utils/cropland.py:408,run,issue 919 (question)
 computing,212 of the 262144 six-year histories keep a one-year error,computing/lulc/v4/temporal_correction/rules.py,re-run twice,issue 919 (question)
 computing,One farm year between built-up years becomes three,computing/lulc/utils/lulc_v3.py:358,re-run twice,issue 919 (question)
-bot_interface,Every small menu of the bot is logged as failed,bot_interface/api.py:506,run,issue 920 and PR 921
-bot_interface,Bot loses the state of users who use two bots,bot_interface/interface/whatsapp.py:260,run,issue 920 and PR 921
+bot_interface,Every small menu of the bot is logged as failed,bot_interface/api.py:506,re-run twice,issue 920 and PR 921
+bot_interface,Bot loses the state of users who use two bots,bot_interface/interface/whatsapp.py:260,re-run twice,issue 920 and PR 921
 bot_interface,Every bot session is archived with the reason work_demand_completion,bot_interface/interface/whatsapp.py:1524,run,issue 920 and PR 921
 bot_interface,Undefined name hides the send error in the bot,bot_interface/interface/whatsapp.py:612,run,issue 920 and PR 921
 bot_interface,Stored community list is rebuilt only when it is empty or incomplete,bot_interface/utils.py:132,run,issue 920 and PR 921
-public_api,Tehsil summary gives the sum of st_area for blocks,public_api/aggregation.py,run,issue 922 and PR 923
+public_api,Tehsil summary gives the sum of st_area for blocks,public_api/aggregation.py,re-run twice,issue 922 and PR 923
 community_engagement,Districts are listed for locations without a community,community_engagement/api.py:1541,run,issue 922 and PR 923
 dpr,Command for duplicate records ends in an error after its report,dpr/management/commands/find_duplicate_uuids.py,run,issue 922 and PR 923
 public_api,Live API test checks only the first water body of a tehsil,public_api/live_v2_api_test.py,run,issue 922 and PR 923
 public_api,Samples in the API tests give drought weeks two different units,public_api/tests.py,run,issue 922 and PR 923
 stats_generator,Wrong compute value answers 500 and not 400,stats_generator/test_local_layers.py,run,issue 922 and PR 923
-users,Registration without an e-mail gives a server error,users/serializers.py:175,run,issue 922 and PR 923
-plans,A well with an empty Well_usage is left out of the layer,plans/utils.py:152,run,issue 922 and PR 923
+users,Registration without an e-mail gives a server error,users/serializers.py:175,re-run twice,issue 922 and PR 923
+plans,A well with an empty Well_usage is left out of the layer,plans/utils.py:152,re-run twice,issue 922 and PR 923
 dpr,Fixed periods such as 2017-22 in the texts of the watershed report,dpr/gen_mws_report.py:1061,run,issue 924 and PR 925
 dpr,Crop and maintenance forms in the admin lack a field,dpr/admin.py,run,issue 924 and PR 925
 dpr,Watershed report fails when the drought sheet is missing,dpr/api.py,run,issue 924 and PR 925
 dpr,Drought year without cropping data lowers the average of the drought years,dpr/gen_mws_report.py:2145,run,issue 924 and PR 925
-dpr,NA in the Yuktdhara CSV is empty in the KML,dpr/generate_yuktdhara_format.py:152,run,issue 924 and PR 925
-dpr,Wells with a repair get the default pin in the KML,dpr/generate_yuktdhara_format.py:199,run,issue 924 and PR 925
+dpr,NA in the Yuktdhara CSV is empty in the KML,dpr/generate_yuktdhara_format.py:152,re-run twice,issue 924 and PR 925
+dpr,Wells with a repair get the default pin in the KML,dpr/generate_yuktdhara_format.py:199,re-run twice,issue 924 and PR 925
 stats_generator,Test takes the tree cover as the mean of 2017 to 2019,stats_generator/test_local_layers.py,run,issue 924 and PR 925
 templates,Error page says Connection Error for every failure,templates/error-page.html,run,issue 924 and PR 925
 templates,Colours of the climate map are scaled to the largest count in the tehsil,templates/js/climate_vulnerability_section.js,run,issue 924 and PR 925
 dpr,Condition not equal is reversed for numbers,dpr/gen_tehsil_report.py:888,run,issue 924 and PR 925
-bot_interface,Bot set to English asks its questions in Hindi,bot_interface/interface/whatsapp.py:691,run,issue 926 (question)
-bot_interface,Bot looks up the user by a field that does not exist,bot_interface/interface/whatsapp.py:112,searched,issue 927 (question)
-bot_interface,Community context of the bot flow logger keeps one place of several,bot_interface/flow_logger.py,searched,issue 927 (question)
-bot_interface,save_data and end_session of the generic bot interface would fail,bot_interface/interface/generic.py,searched,issue 927 (question)
-bot_interface,Bot jumps to a fixed flow with an empty state list,bot_interface/interface/whatsapp.py:1919,searched,issue 927 (question)
-bot_interface,Story data is put in the wrong variable,bot_interface/interface/whatsapp.py:2225,searched,issue 927 (question)
-bot_interface,Telegram and Facebook interfaces do not exist,bot_interface/models.py:39,searched,issue 927 (question)
-bot_interface,async_process_work_demand is not used,bot_interface/signals.py:23,searched,issue 927 (question)
-bot_interface,Type of a log is not checked before submission,bot_interface/signals.py:74,searched,issue 927 (question)
-bot_interface,Default answer for no match is overwritten by the next transition,bot_interface/statemachine.py:516,searched,issue 927 (question)
-bot_interface,Test for init_state is always false,bot_interface/statemachine.py:708,searched,issue 927 (question)
-bot_interface,_handle_user_onboarding is not used,bot_interface/tasks.py:497,searched,issue 927 (question)
-bot_interface,get_s3_file_url uses a name that is not defined,bot_interface/utils.py:1263,searched,issue 927 (question)
-bot_interface,get_community_by_lat_lon always asks for one fixed place,bot_interface/utils.py:1467,searched,issue 927 (question)
-bot_interface,status_map is not used,bot_interface/utils.py:193,searched,issue 927 (question)
-bot_interface,check_event_type compares different Hindi and English texts,bot_interface/utils.py:344,searched,issue 927 (question)
-bot_interface,create_media_entry passes fields that Media does not have,bot_interface/utils.py:432,searched,issue 927 (question)
-templates,Village report names a map element that is not on the page,templates/village-report.html,searched,issue 928 (question)
-dpr,Report for several watersheds has wrong shares; totals and texts,dpr/gen_multi_mws_report.py:144,searched,issue 928 (question)
-dpr,NDVI trend asks for a sheet with another name,dpr/gen_mws_report.py:2980,searched,issue 928 (question)
-plans,Default plan status IN_PROGRESS is not among the choices,plans/models.py,searched,issue 928 (question)
+bot_interface,Bot set to English asks its questions in Hindi,bot_interface/interface/whatsapp.py:691,re-run twice,issue 926 (question)
+bot_interface,Bot looks up the user by a field that does not exist,bot_interface/interface/whatsapp.py:112,"run; searched, no caller",issue 927 (question)
+bot_interface,Community context of the bot flow logger keeps one place of several,bot_interface/flow_logger.py,"run; searched, no caller",issue 927 (question)
+bot_interface,save_data and end_session of the generic bot interface would fail,bot_interface/interface/generic.py,"run; searched, no caller",issue 927 (question)
+bot_interface,Bot jumps to a fixed flow with an empty state list,bot_interface/interface/whatsapp.py:1919,"run; searched, no caller",issue 927 (question)
+bot_interface,Story data is put in the wrong variable,bot_interface/interface/whatsapp.py:2225,"run; searched, no caller",issue 927 (question)
+bot_interface,Telegram and Facebook interfaces do not exist,bot_interface/models.py:39,"run; searched, no caller",issue 927 (question)
+bot_interface,async_process_work_demand is not used,bot_interface/signals.py:23,"run; searched, no caller",issue 927 (question)
+bot_interface,Type of a log is not checked before submission,bot_interface/signals.py:74,"run; searched, no caller",issue 927 (question)
+bot_interface,Default answer for no match is overwritten by the next transition,bot_interface/statemachine.py:516,"run; searched, no caller",issue 927 (question)
+bot_interface,Test for init_state is always false,bot_interface/statemachine.py:708,"run; searched, no caller",issue 927 (question)
+bot_interface,_handle_user_onboarding is not used,bot_interface/tasks.py:497,"run; searched, no caller",issue 927 (question)
+bot_interface,get_s3_file_url uses a name that is not defined,bot_interface/utils.py:1263,"run; searched, no caller",issue 927 (question)
+bot_interface,get_community_by_lat_lon always asks for one fixed place,bot_interface/utils.py:1467,"run; searched, no caller",issue 927 (question)
+bot_interface,status_map is not used,bot_interface/utils.py:193,"run; searched, no caller",issue 927 (question)
+bot_interface,check_event_type has different messages in Hindi and English,bot_interface/utils.py:344,"run; searched, no caller, holds in part",issue 927 (question)
+bot_interface,create_media_entry passes fields that Media does not have,bot_interface/utils.py:432,"run; searched, no caller",issue 927 (question)
+templates,Village report names a map element that is not on the page,templates/village-report.html,"run; searched, no caller",issue 928 (question)
+dpr,Report for several watersheds has wrong shares; totals and texts,dpr/gen_multi_mws_report.py:144,"run; searched, no caller",issue 928 (question)
+dpr,NDVI trend asks for a sheet with another name,dpr/gen_mws_report.py:2980,"run; searched, no caller",issue 928 (question)
+plans,Default plan status IN_PROGRESS is not among the choices,plans/models.py,"run; searched, no caller",issue 928 (question)
 plantations,Deleting any KML clears the project geojson path,plantations/views.py:179,run,issue 928 (question)
-templates,Seven chart functions of the village report,templates/js/vertical_charts_fixes.js,searched,issue 928 (question)
-templates,Tooltip level comes from the rounded score,templates/js/vertical_charts_fixes.js:46,searched,issue 928 (question)
-templates,Watershed outlines are called Farm in the legend of the report for several watersheds,templates/multi-mws-report.html:211,searched,issue 928 (question)
-templates,Report for several watersheds makes maps for sections that are left out,templates/multi-mws-report.html:414,searched,issue 928 (question)
-templates,Report for several watersheds has fixed years 2017 to 2022,templates/multi-mws-report.html:576,searched,issue 928 (question)
-templates,Chart title is not shown in the report for several watersheds,templates/multi-mws-report.html:627,searched,issue 928 (question)
+templates,Seven chart functions of the village report,templates/js/vertical_charts_fixes.js,"run; searched, no caller",issue 928 (question)
+templates,Tooltip level comes from the rounded score,templates/js/vertical_charts_fixes.js:46,"run; searched, no caller",issue 928 (question)
+templates,Watershed outlines are called Farm in the legend of the report for several watersheds,templates/multi-mws-report.html:211,"run; searched, no caller",issue 928 (question)
+templates,Report for several watersheds makes maps for sections that are left out,templates/multi-mws-report.html:414,"run; searched, no caller",issue 928 (question)
+templates,Report for several watersheds has fixed years 2017 to 2022,templates/multi-mws-report.html:576,"run; searched, no caller",issue 928 (question)
+templates,Chart title is not shown in the report for several watersheds,templates/multi-mws-report.html:627,"run; searched, no caller",issue 928 (question)
 moderation,Missing land cover is not evaluated and the site is still recommended,moderation/views.py:650,run,issue 929 (question)
 moderation,Trench network rules hold texts such as <2 instead of numbers,moderation/utils/rules.json,run,issue 929 (question)
 plans,Monthly sheet leaves CFPT out of DPR Approved but not out of the demands,plans/reports.py:215,run,issue 930 (question)
-public_api,State filter leaves out the sub-basins in describe_basin,public_api/basin_index.py:1372,run,issue 930 (question)
-dpr,A report whose maps never finish loading is sent as a normal PDF,dpr/gen_report_download.py:166,run,issue 931 (question)
+public_api,State filter leaves out the sub-basins in describe_basin,public_api/basin_index.py:1372,re-run twice,issue 930 (question)
+dpr,A report can be made into a PDF before its watershed outlines are there,dpr/gen_report_download.py:166,"re-run twice, holds in part",issue 931 (question)
 computing,Runoff formula adds the initial abstraction in the denominator,computing/mws/run_off.py:411,run,duplicate of issue 14
 computing,Water body cut by the tehsil boundary counts with its full area in the sheets,computing/surface_water_bodies/clip_swb_local.py:64,run,duplicate of issue 99 (same cause; the issue does not mention the sheets)
 dpr,Plans CSV lists rejected repairs,dpr/utils/dpr_dump_views.sql:276,code read,duplicate of issue 107 (the issue does not name this file)
@@ -759,3 +759,4 @@ utilities,Pixels with one input vanish,utilities/scripts/tree_health/gee_scripts
 utilities,GSMaP v6 may have no new images,utilities/constants.py:351,code read,refuted: the Earth Engine catalogue lists images up to 23 December 2026
 waterrejuvenation,Watersheds without a drought match are left out,waterrejuvenation/tasks.py:1286,no,refuted: both layers are made from the same watersheds; so it should not occur
 waterrejuvenation,Water bodies of water rejuvenation seem to end one year early,waterrejuvenation/tasks.py:904,no,refuted: swb1 adds a year; so the window is right
+dpr,Seven names of works miss their icon in the KML because of capital letters,dpr/mapping.py:608,run,duplicate of issue 488

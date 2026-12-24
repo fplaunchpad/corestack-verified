@@ -13,13 +13,13 @@ The reading was done by model agents on 24 and 25 December 2026, in batches of a
 
 ## Findings
 
-[findings.csv](findings.csv) has one row for each of the 760 findings, and each has come to an end:
+[findings.csv](findings.csv) has one row for each of the 761 findings, and each has come to an end:
 
 - issue, 664 findings in 521 issues. 401 issues have a PR with a fix. 119 are questions to the team, as the right behaviour is not clear from the code, or because the code seems unused and could go. #14 waits for the answer to #15. Small findings that one person would fix together share an issue.
 - refuted, 76: it does not happen, or the code does what its documentation says. The row gives the reason.
-- duplicate, 20: the same cause as the issue that is named.
+- duplicate, 21: the same cause as the issue that is named.
 
-"re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. "run" means that the reader found the fault by reading, and someone else ran it. "holds in part" means that one part of the finding was not seen in the run. "searched" means that the whole repository was searched for a use of the code. "code read" means that nothing was run; this is left only for findings that are refuted or duplicates. Nearly all runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. Security faults are not listed here.
+"re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. "run" means that the finder only read the code, and someone else ran it. "holds in part" means that one part of the finding was not seen in the run. "searched, no caller" means that the whole repository was also searched for a use of the code. Every filed finding was run or measured by someone other than its finder. "code read" means that nothing was run; this is left only for findings that are refuted or duplicates. Nearly all runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. Security faults are not listed here.
 
 ## How much did the reading miss?
 
