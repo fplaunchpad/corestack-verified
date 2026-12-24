@@ -4,7 +4,7 @@ The code is read at revision 39b93419. "issue" and "PR" are numbers on [our fork
 
 ## Files
 
-[files.csv](files.csv) lists the 775 code files that are not empty, with 303,380 lines, and says whether each was read in full or skipped, and why. Notebooks count with their code cells only. An earlier count of 765 files and 309,264 lines counted notebooks in another way. Map styles, configuration, documents and data are not in the list.
+[files.csv](files.csv) lists the 775 code files that are not empty, with 303,380 lines, and says whether each was read in full or skipped, and why. Notebooks count with their code cells only. A first count had 765 files and 309,264 lines. All of these files are in the list (726 read, 39 skipped). The list also has 10 shell, SQL and R files with 4,087 lines, all read. Its 14 notebooks count 8,977 lines of code, where the first count had 18,948 lines with their stored output and layout: 309,264 + 4,087 - 18,948 + 8,977 = 303,380. Map styles, configuration, documents and data are not in the list.
 
 - 736 files, 273,845 lines, were read in full. One reader went through every line of the file and listed it.
 - 39 files, 29,535 lines, were skipped: 21 identical copies, 16 from copied libraries, and 2 that are generated.
