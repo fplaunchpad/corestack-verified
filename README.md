@@ -6,6 +6,8 @@ FP Launchpad ESG experiment for [the 2027 proposal](https://docs.google.com/docu
 
 The native path runs without Python, GDAL, Earth Engine or a network connection once built. It uses the Vox fork of OxCaml, GeoCaml's GeoJSON parser and Lean. The default Lean executable uses Lean's C backend. A second one compiles the same source through OxCaml. A process boundary keeps the two experimental compiler branches independent. The original [Python comparison](reference/) is optional.
 
+See the [historical workbook replay](reference/area/) for an area check in Lean and Python, tested on Bhavnagar and Chintamani before and after an upstream fix.
+
 ## First run for an agent
 
 Use a fresh checkout on a 64-bit system. With **Vox** ocamlopt, Z3 4.16.0, elan, a C compiler, Make, sqlite3 and zip on PATH, run
