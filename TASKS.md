@@ -8,7 +8,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Approve a comment on #37 that credits Alina: a comment on #15 noted first that missing land cover is treated as water.
 
 ### To do
-- [ ] P1 Try a proof about the code itself, for the seasonal water totals. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
+- [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
 - [ ] P1 Measure what it costs to update each kind of guard when a definition changes on purpose, as with the land-cover class added on 17 November 2026.
 - [ ] P2 Fix #17 (missing crop data written as 0). Alina agrees that 0 is wrong and lists where it matters. The layer itself also writes 0 for watersheds without data.
 - [ ] P2 Check the other new findings of the checklist test on Earth Engine, and draft issues for those that hold ([others.csv](experiments/checklist/others.csv)).
@@ -25,7 +25,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20.
 
 ### Done recently
-- [x] 2026-12-24 Tested whether a Lean specification keeps fixes in place better than tests: no difference found, in a test that was too easy ([experiments](experiments/README.md)).
+- [x] 2026-12-24 Compared a Lean specification used as a test oracle with tests and a Python reference: no difference found, in a test that was too easy. No guard verified the code itself ([experiments](experiments/README.md)).
 - [x] 2026-12-24 Opened a pull request for #16 on our fork (#41), after Alina confirmed that every year should count.
 - [x] 2026-12-24 Posted #40: the monsoon onset in the Earth Engine drought layers is nearly the same every year.
 - [x] 2026-12-24 Posted #37 and a fix for land under clouds, which had no runoff.
