@@ -31,3 +31,25 @@ soil C, before d339b68f: 397 of 399 runoff days differ, largest 3.89 mm, total 9
 soil C, after d339b68f: 0 of 399 runoff days differ, largest 0.00 mm, total 67.8 mm against 67.8
 soil D, before d339b68f: 495 of 496 runoff days differ, largest 3.62 mm, total 128.6 mm against 94.1
 soil D, after d339b68f: 0 of 496 runoff days differ, largest 0.00 mm, total 94.1 mm against 94.1
+
+== Cropping intensity (check_cropping.py) ==
+pixels per zone [64, 64, 64, 64]
+  zone 3 was never cropped: the reference says missing, theirs says 0
+before the fix, asked for 2017 to 2021: 0 of 15 differ, largest 0.0000
+  zone 3 was never cropped: the reference says missing, theirs says 0
+before the fix, asked for 2019 to 2021: 9 of 9 differ, largest 0.0786
+  zone 3 was never cropped: the reference says missing, theirs says 0
+after the fix, asked for 2017 to 2021: 0 of 15 differ, largest 0.0000
+  zone 3 was never cropped: the reference says missing, theirs says 0
+after the fix, asked for 2019 to 2021: 0 of 9 differ, largest 0.0000
+  zone 3 was never cropped: the reference says missing, theirs says 0
+current, asked for 2017 to 2021: 0 of 15 differ, largest 0.0000
+  zone 3 was never cropped: the reference says missing, theirs says 0
+current, asked for 2019 to 2021: 0 of 9 differ, largest 0.0000
+  zone 3 was never cropped: the reference says missing, theirs says 0
+current, made to 2019 and then extended to 2021: 6 of 15 differ, largest 0.2137
+  zone 0, 2017: extended 0.587, made at once 0.450
+  zone 0, 2018: extended 0.870, made at once 0.667
+  zone 0, 2019: extended 1.033, made at once 1.033
+  zone 0, 2020: extended 1.100, made at once 1.100
+  zone 0, 2021: extended 0.967, made at once 0.967
