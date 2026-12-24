@@ -7,17 +7,17 @@ stats_generator,Missing cropping data is written as 0 in the stats sheet,stats_g
 computing,GPU runoff can be 0 for heavy rain after a dry spell,computing/hydrology_gpu/algorithms/tiled_timeseries.py:200,run,issue 18 and PR 28
 computing,Dry spells never trigger drought in the GEE pipeline,computing/drought/generate_layers.py:1147,run,issue 19 and PR 29
 computing,GEE drought class drops when indicators get worse,computing/drought/generate_layers.py:1275,run,issue 20
-computing,Extending a cropping intensity layer leaves old years on the old area,computing/cropping_intensity/cropping_intensity.py:101,run,issue 21
+computing,Extending a cropping intensity layer leaves old years on the old area,computing/cropping_intensity/cropping_intensity.py:101,run,issue 21 and PR 861
 computing,Water bodies seen only in the last year are missing,computing/surface_water_bodies/swb1.py:91,run,issue 22 and PR 30
 stats_generator,Average kharif surface water is always 100%,stats_generator/mws_indicators.py:119,run,issue 23
-computing,MAI uses the wrong dates for the 8-day ET images,computing/drought/generate_layers.py:901,run,issue 24
+computing,MAI uses the wrong dates for the 8-day ET images,computing/drought/generate_layers.py:901,run,issue 24 and PR 860
 computing,SPI in the GEE drought layers is always far too low,computing/drought/generate_layers.py:660,run,issue 25 and PR 31
 computing,Runoff in run_off.py uses the slope in degrees,computing/mws/run_off.py:305,run,issue 26 and PR 32
 computing,Runoff in run_off.py covers one day more than the rain,computing/mws/run_off.py:430,run,issue 27 and PR 32
 computing,VCI in the GEE drought layers is low where crops are green,computing/drought/generate_layers.py:1535,run,issue 33 and PR 34
 dpr,Areas and river lengths in the reports are too large,dpr/gen_tehsil_report.py:105,run,issue 35 and PR 36
 computing,Land under clouds has no runoff in run_off.py,computing/mws/run_off.py:219,run,issue 37 and PR 38
-stats_generator,Drought sheets write missing data as a real value,stats_generator/utils.py:3102,run,issue 39
+stats_generator,Drought sheets write missing data as a real value,stats_generator/utils.py:3102,run,issue 39 and PR 862
 computing,Monsoon onset in the GEE drought layers hardly changes between years,computing/drought/generate_layers.py:350,run,issue 40
 computing,GEE evapotranspiration misses a day in every fortnight,computing/mws/evapotranspiration.py:361,run,issue 46 and PR 47
 hydrology,G restarts from 0 every year,computing/mws/generate_hydrology_local.py:1637,published layers,issue 42 and PR 43

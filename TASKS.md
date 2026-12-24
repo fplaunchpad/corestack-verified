@@ -2,11 +2,11 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-25 02:47 IST)
+## Priorities (updated 2026-12-25 03:03 IST)
 
 ### Needs KC
 - [ ] P0 Decide how to tell the CoRE Stack team about the security faults. The list is outside git, in `.tools/security-faults.md`. It starts with the worst ones, and some passwords in the source should be changed.
-- [ ] P1 Decide how the team should get the results: the fork has more issues than anyone will read. Suggestion: one page with the 20 that change published figures the most.
+- [ ] P1 Decide how the team should get the results: the fork has 475 issues and 375 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 - [ ] P2 Approve 16 short additions to existing issues and PRs. The texts are outside git, in `.tools/pending-comments.md`.
 - [ ] P2 Allow one small read-only check on Earth Engine: whether the QA60 band is masked in Sentinel-2 images of 2022-23. Two faults in the land cover wait for it.
 
@@ -25,7 +25,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Decide the findings that are held back in [findings.csv](reference/findings/findings.csv). Each row says what is missing.
 
 ### Running
-- Fixes for #21, #24 and, if the convention for missing values is clear, #39.
+- Nothing.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
