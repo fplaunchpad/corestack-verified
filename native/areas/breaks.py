@@ -2,6 +2,7 @@
 import pathlib, re, shutil, subprocess, sys, tempfile
 here = pathlib.Path(__file__).parent.resolve()
 B = {
+ 'nothing changed': ('kernel', 'let totals', 'let totals'),
  'swaps two classes': ('kernel', '(b + only x h p)', '(b + only x k p)'),
  'forgets the third class': ('kernel', '(c + only x k p)', 'c'),
  'adds missing data to a class': ('kernel', '(a + only x g p)', '(a + only x g p + only x 14 p)'),
@@ -28,6 +29,9 @@ for name, (f, a, b) in B.items():
         for x in ('zone', 'kernel', 'laws'):
             r = subprocess.run([str(t/'voxc'), '-c', x+'.ml'], cwd=t, capture_output=True, text=True); out = r.stdout+r.stderr
             if r.returncode: break
+        if name == 'nothing changed':
+            if r.returncode: sys.exit('the unchanged files do not compile:\n' + out[:300])
+            continue
         ok = r.returncode != 0 and 'could not be proved' in out; bad += not ok
         print('rejected ' if ok else 'ACCEPTED ' if not r.returncode else 'OTHER ERROR', name, '' if ok else out[:300])
 sys.exit(bad > 0)
