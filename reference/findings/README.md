@@ -1,7 +1,37 @@
 # Findings from reading the CoRE Stack code
 
-The code is read at revision 39b93419. [files.csv](files.csv) lists every code file, and says whether it was read in full or skipped, and why. A file counts as read only if one reader went through every line of it. Generated files, copied libraries and identical copies are skipped.
+The code is read at revision 39b93419. "issue" and "PR" are numbers on [our fork](https://github.com/fplaunchpad/core-stack-backend/issues). Reading and running show faults. They do not show that the rest of the code is right.
 
-[findings.csv](findings.csv) lists the faults, with duplicates merged. "re-run twice" means that a second person or agent, who did not find the fault, ran the project's own functions and saw it again. Most of these runs use small made-up inputs and stand-ins for Earth Engine and Django, as the issues say. "issue" and "PR" are numbers on [our fork](https://github.com/fplaunchpad/core-stack-backend/issues).
+## Files
 
-The code was first read on 24 December 2026 by seven agents that followed the main figures. The full reading started the same day, in batches of about 3,000 lines for each agent.
+[files.csv](files.csv) lists the 775 code files that are not empty, with 303,380 lines, and says whether each was read in full or skipped, and why. Notebooks count with their code cells only. An earlier count of 765 files and 309,264 lines counted notebooks in another way. Map styles, configuration, documents and data are not in the list.
+
+- 736 files, 273,845 lines, were read in full. One reader went through every line of the file and listed it.
+- 39 files, 29,535 lines, were skipped: 21 identical copies, 16 from copied libraries, and 2 that are generated.
+
+The reading was done by model agents on 24 and 25 December 2026, in batches of about 3,000 lines. An earlier version of the list had 53 files (20,325 lines) as read although no reader had recorded them. The second reading below had covered two of them, and the other 51 were read again on 25 December.
+
+## Findings
+
+[findings.csv](findings.csv) has one row for each finding, with these states:
+
+- issue: on the tracker, with a PR if the right behaviour was clear. An issue without a PR ends with a question, or says what is missing for a fix.
+- refuted: a run or the data showed that it does not happen.
+- duplicate: the same cause as the issue that is named.
+- meant: the code or its documentation shows that it is on purpose.
+- not reached: nothing calls the code, or nothing published goes through it.
+- low: true, but nobody is misled by it.
+- held back: true or likely, but something is missing before it can be posted, and the row says what.
+
+"re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. Nearly all of these runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. "code read" means that nothing was run. Security faults are not listed here.
+
+## How much did the reading miss?
+
+Three readers read a random 5% of the files again (37 files, 7,151 lines) without seeing the first reports. [reread.csv](reread.csv) has their findings, compared with the first reading. Two security findings and two smaller ones that touch on access are left out.
+
+- 26 of the 61 were known, and 2 were known in another place.
+- 15 had been seen and dropped by the first reading. Three were dropped for a wrong reason.
+- 18 were missed. Six of these are confirmed faults that somebody can see, and one more is confirmed in part. Four of the seven are in `computing/views.py`, which was one of the files without a record. The other three are #771, #773 and #782.
+- The first reading had seven findings in these files that the second one did not have.
+
+So the first reading missed about 3 real faults in 5% of the files, next to the 26 that it had. By that rate, there are some tens more in the rest. The sample is too small for a better figure.

@@ -1,4 +1,25 @@
 area,finding,place,confirmed_by_us,status
+computing,Antecedent rain in run_off.py includes the current day,computing/mws/run_off.py:355,run,issue 13
+computing,AMC III is skipped for heavy rain in run_off.py,computing/mws/run_off.py:411,run,issue 14
+computing,Runoff on water differs between the GEE and GPU code,computing/hydrology_gpu/test_runoff_method.py:102,run,issue 15
+stats_generator,Cropping intensity trend drops the last three years,stats_generator/mws_indicators.py:360,run,issue 16 and PR 41
+stats_generator,Missing cropping data is written as 0 in the stats sheet,stats_generator/utils.py:3037,run,issue 17
+computing,GPU runoff can be 0 for heavy rain after a dry spell,computing/hydrology_gpu/algorithms/tiled_timeseries.py:200,run,issue 18 and PR 28
+computing,Dry spells never trigger drought in the GEE pipeline,computing/drought/generate_layers.py:1147,run,issue 19 and PR 29
+computing,GEE drought class drops when indicators get worse,computing/drought/generate_layers.py:1275,run,issue 20
+computing,Extending a cropping intensity layer leaves old years on the old area,computing/cropping_intensity/cropping_intensity.py:101,run,issue 21
+computing,Water bodies seen only in the last year are missing,computing/surface_water_bodies/swb1.py:91,run,issue 22 and PR 30
+stats_generator,Average kharif surface water is always 100%,stats_generator/mws_indicators.py:119,run,issue 23
+computing,MAI uses the wrong dates for the 8-day ET images,computing/drought/generate_layers.py:901,run,issue 24
+computing,SPI in the GEE drought layers is always far too low,computing/drought/generate_layers.py:660,run,issue 25 and PR 31
+computing,Runoff in run_off.py uses the slope in degrees,computing/mws/run_off.py:305,run,issue 26 and PR 32
+computing,Runoff in run_off.py covers one day more than the rain,computing/mws/run_off.py:430,run,issue 27 and PR 32
+computing,VCI in the GEE drought layers is low where crops are green,computing/drought/generate_layers.py:1535,run,issue 33 and PR 34
+dpr,Areas and river lengths in the reports are too large,dpr/gen_tehsil_report.py:105,run,issue 35 and PR 36
+computing,Land under clouds has no runoff in run_off.py,computing/mws/run_off.py:219,run,issue 37 and PR 38
+stats_generator,Drought sheets write missing data as a real value,stats_generator/utils.py:3102,run,issue 39
+computing,Monsoon onset in the GEE drought layers hardly changes between years,computing/drought/generate_layers.py:350,run,issue 40
+computing,GEE evapotranspiration misses a day in every fortnight,computing/mws/evapotranspiration.py:361,run,issue 46 and PR 47
 hydrology,G restarts from 0 every year,computing/mws/generate_hydrology_local.py:1637,published layers,issue 42 and PR 43
 water,Report leaves out shared water bodies,dpr/gen_mws_report.py:2402,published layers,issue 44 and PR 45
 hydrology,GEE evapotranspiration counts 13 of 14 days,computing/mws/evapotranspiration.py:361,re-run twice,issue 276 and PR 277
@@ -21,12 +42,10 @@ stats,Blank sheets flag every watershed for conflict; credit; CSR; canal and riv
 stats,Averages include the missing marker -9999,public_api/aggregation.py,re-run twice,issue 78 and PR 79
 stats,Land restoration works are always 0 per watershed,stats_generator/utils.py:2812,re-run twice,issue 80 and PR 81
 stats,Watershed NREGA sheet drops the last year,stats_generator/utils.py,re-run twice,issue 82
-stats,Watersheds without aquifer data are called alluvium,stats_generator/utils.py:1863,re-run,already upstream issue 1575
 stats,Seasonal hydrology writes 0 mm for missing years,stats_generator/utils.py,re-run twice,issue 74 and PR 75
 vectors,Villages missing from the livestock census get 0 animals,computing/misc/livestocks/pipeline.py:142,re-run twice,issue 121 and PR 122
 vectors,The nearest facility is not always the nearest,computing/misc/facilities/pipeline.py:330,re-run twice,issue 123 and PR 124
 vectors,CLART leaves some slopes empty,computing/clart/clart.py:166,re-run twice,issue 69
-vectors,Farm cropping intensity depends on which run wrote it,computing/farm_boundaries/et_intersection.py:650,no,same kind as issue 21
 crops,Land cover v3 never corrects one-year errors in 2019,computing/lulc/tehsil_level/lulc_v3.py:345,re-run twice,issue 65 and PR 66
 crops,Drought causality reads VCI backwards and compares km2 with percent,computing/drought/drought_causality.py:167,re-run twice,issue 59 and PR 60
 crops,Scanty rain is never a cause of drought,computing/drought/drought_causality.py:163,re-run twice,issue 61 and PR 62
@@ -83,9 +102,9 @@ public_api,Drought causes are listed for years without a drought,public_api/data
 computing,Monsoon onset can use the wrong zone near a zone boundary,computing/drought/generate_layers.py:321,re-run twice,issue 166 and PR 167
 computing,Drought years generated again get the old values,computing/drought/generate_layers.py:156,re-run twice,issue 168 and PR 169
 computing,A failed export drops 30 watersheds from the drought layer,computing/drought/merge_layers.py:48,re-run twice,issue 170 and PR 171
-computing,Scanty rain starts at 59% below normal in the GEE pipeline,computing/drought/generate_layers.py:1074,re-run twice,issue 61 and PR 62
+computing,Scanty rain starts at 59% below normal in the GEE pipeline,computing/drought/generate_layers.py:1074,re-run twice,issue 172 and PR 173
 computing,First year of a GEE drought layer has 100% kharif area,computing/drought/generate_layers.py:746,re-run twice,issue 174
-computing,Drought causality calls moderate drought weeks mild,computing/drought/generate_layers.py:1275,re-run twice,issue 59 and PR 60
+computing,Drought causality calls moderate drought weeks mild,computing/drought/generate_layers.py:1275,re-run twice,issue 175
 computing,Dry weeks in November count as kharif drought,computing/drought/generate_layers.py:428,re-run twice,issue 176
 computing,Small watersheds without rain data are never in drought,computing/drought/generate_layers.py:478,re-run twice,issue 177
 computing,A gap in the radar images is read as 0 dB in land cover,computing/lulc/utils/cropland.py:44,re-run twice,issue 178 and PR 179
@@ -139,11 +158,9 @@ computing,Tehsils with the same name share their GeoServer layers,computing/mws/
 computing,Failed save to production marks another layer as synced,computing/utils.py:952,re-run twice,issue 261
 computing,Canal layer cannot be generated on GEE,computing/api.py:3587,re-run twice,issue 262
 computing,Crop grids of tehsils with the same name share ids,computing/crop_grid/crop_grid.py:207,re-run twice,issue 263
-computing,Scanty rain starts at 59% below normal in the GEE pipeline,computing/drought/generate_layers.py:1074,re-run twice,issue 61 and PR 62
-computing,Drought causality calls moderate drought weeks mild,computing/drought/generate_layers.py:1275,re-run twice,issue 59 and PR 60
 computing,Change maps are listed once per year in the STAC catalogue,computing/stac_layer_resolution.py:206,re-run twice,issue 284 and PR 285
 computing,Water bodies from GEE are too large away from the equator,computing/surface_water_bodies/swb1.py:235,re-run twice,issue 286 and PR 287
-computing,Asking for later years does not update GEE water bodies,computing/surface_water_bodies/swb1.py:47,re-run twice,issue 137
+computing,Asking for later years does not update GEE water bodies,computing/surface_water_bodies/swb1.py:47,re-run twice,issue 288
 computing,Layers are added to STAC with auto_stac switched off,computing/stac_layer_resolution.py:155,re-run twice,issue 289 and PR 290
 computing,Unmatched water bodies get NA in only one census column,computing/surface_water_bodies/swb4.py:184,re-run twice,issue 291 and PR 292
 computing,Canopy vectors stay without a year if its export fails once,computing/tree_health/gee/canopy_height_vector.py:78,re-run twice,issue 293 and PR 294
@@ -178,9 +195,6 @@ utilities,Cottage industry share is five times too small,utilities/scripts/antyo
 utilities,Half the villages have every child counted as stunted,utilities/scripts/antyodaya/antyodaya_variable_mapping.py:489,re-run twice,issue 344
 utilities,Villages with nobody to serve get the lowest scores,utilities/scripts/antyodaya/antyodaya_cluster_analysis.py:86,re-run twice,issue 345
 computing,Livestock layer repeats the count for each part of a village,computing/misc/livestocks/pipeline.py:170,re-run twice,issue 346
-computing,Scanty rain starts at 59% below normal in the GEE pipeline,computing/drought/generate_layers.py:1074,re-run twice,issue 61 and PR 62
-computing,Drought causality calls moderate drought weeks mild,computing/drought/generate_layers.py:1275,re-run twice,issue 59 and PR 60
-computing,Asking for later years does not update GEE water bodies,computing/surface_water_bodies/swb1.py:47,re-run twice,issue 137
 waterrejuvenation,GeoServer cleanup deletes the layers of water rejuvenation projects,waterrejuvenation/tasks.py:861,re-run twice,issue 347 and PR 348
 computing,Tehsils are missing from the pan-India runoff after an interrupted run,computing/terrain_descriptor/store_watersheds_for_tehsils.py:322,re-run twice,issue 349 and PR 350
 computing,Watersheds get a neighbour's runoff after their files are made again,computing/hydrology_gpu/watershed_boundary.py:472,re-run twice,issue 351 and PR 352
@@ -235,9 +249,6 @@ public_api,Location lookups miss water bodies and hide errors,public_api/batch_l
 computing,Basin API does not know places with a hyphen,computing/base_layer_setup.py:560,re-run twice,issue 443 and PR 444
 public_api,Tehsils without a fire or mining layer are shown with 0,public_api/api.py:1298,re-run twice,issue 445
 public_api,Failed NDVI request looks like missing NDVI,public_api/views.py:743,re-run twice,issue 446
-computing,Scanty rain starts at 59% below normal in the GEE pipeline,computing/drought/generate_layers.py:1074,re-run twice,issue 172 and PR 173
-computing,Drought causality calls moderate drought weeks mild,computing/drought/generate_layers.py:1275,re-run twice,issue 175
-computing,Asking for later years does not update GEE water bodies,computing/surface_water_bodies/swb1.py:47,re-run twice,issue 288
 stats_generator,Villages without any NREGA works are not shown as poor uptake,stats_generator/utils.py:2879,re-run twice,issue 447 and PR 448
 dpr,Caste pattern is never listed for a tehsil,dpr/gen_tehsil_report.py:1278,re-run twice,issue 449 and PR 450
 dpr,A failed Overpass query is stored for good,dpr/gen_tehsil_report.py:252,re-run twice,issue 451 and PR 452
@@ -413,3 +424,338 @@ utilities,Wrong units for dry spells; tree cover gain and groundwater,utilities/
 utilities,API v2 rounds slopes to 0 and positions to 1 km,utilities/renderers.py:7,re-run twice,issue 765 and PR 766
 utilities,Warangal (Urban) can get the villages of Warangal (Rural),utilities/pipelines/admin.py:107,re-run twice,issue 767 and PR 768
 utilities,NDVI of water bodies is not given as a fortnightly series,utilities/openmeteo_format.py:993,re-run twice,issue 769 and PR 770
+computing,Kharif area in the GEE drought layers is too large,computing/drought/generate_layers.py:78,re-run twice,issue 771 and PR 772
+computing,Farm boundaries fail if a watershed polygon crosses itself,computing/farm_boundaries/tehsil_boundary.py:80,re-run twice,issue 773 and PR 774
+computing,Missing layers report finds nothing missing when GeoServer is down,computing/views.py:311,re-run twice,issue 775 and PR 776
+computing,Layer record cannot be saved after version 10.0,computing/utils.py:986,re-run twice,issue 777 and PR 778
+computing,Hazard tasks fail if no start year is given,computing/api.py:3637,re-run twice,issue 779 and PR 780
+computing,Terrain clusters are missing from the layer list of a workspace,computing/views.py:188,re-run twice,issue 781
+computing,Asking for earlier drought years deletes the layer,computing/drought/drought.py:83,re-run twice,issue 782 and PR 783
+utilities,Merging the green credit files gives an empty file,utilities/Scraping_scripts/Green_Credit/merge_geojson.py:7,re-run twice,issue 784 and PR 785
+computing,Extending the annual hydrology removes older net well depths,computing/mws/net_value.py:64,re-run twice,issue 786 and PR 787
+computing,G layer cannot be generated again if it was not saved,computing/mws/calculateG.py:56,re-run twice,issue 788 and PR 789
+computing,One failed year keeps the later ET years off GeoServer,computing/et_downscale/et_downscale.py:426,re-run twice,issue 790 and PR 791
+computing,GPP and WUE are empty for years without a MODIS land cover,computing/et_downscale/gpp.py:141,re-run twice,issue 792 and PR 793
+computing,Were the ET models trained on unscaled Landsat values?,computing/et_downscale/aet.py:134,re-run twice,issue 794
+dpr,Section D shows codes for repairs of some structures,dpr/get_dpr_sectionwise_data.py:855,re-run twice,issue 795 and PR 796
+dpr,Names of plantation crops are cut into words in section G,dpr/get_dpr_sectionwise_data.py:795,re-run twice,issue 797 and PR 798
+dpr,Yuktdhara export misses repairs until a DPR is generated,dpr/generate_yuktdhara_format.py:97,re-run twice,issue 799
+dpr,Stored DPR can come in another language or be out of date,dpr/tasks.py:29,re-run twice,issue 800 and PR 801
+dpr,DPR task reports success when its email fails,dpr/tasks.py:114,re-run twice,issue 802 and PR 803
+dpr,One form that cannot be downloaded stops every DPR,dpr/service/form_download_service.py:69,re-run twice,issue 804 and PR 805
+dpr,DPR status summary counts disabled plans,dpr/services.py:1113,re-run twice,issue 806 and PR 807
+dpr,Livelihood list fails if the species are a list,dpr/services.py:698,re-run twice,issue 808 and PR 809
+docs,API guide lists a demand type that is refused,docs/guide/api/api.md:2195,re-run twice,issue 810 and PR 811
+dpr,Submitting a DPR resets approved and rejected records,dpr/services.py:1192,re-run twice,issue 812
+dpr,New forms in ODK do not lead to a new DPR,dpr/tasks.py:30,re-run twice,issue 813
+dpr,Status counts include records that were rejected in ODK,dpr/services.py:301,re-run twice,issue 814
+computing,A failed export leaves watersheds out of NDVI and runoff,computing/utils.py:312,re-run twice,issue 815 and PR 816
+computing,Publishing succeeds although production was not updated,computing/utils.py:706,re-run twice,issue 817 and PR 818
+dpr,Pages of the DPR lists can repeat or miss a record,dpr/api.py:1140,re-run twice,issue 819 and PR 820
+dpr,Report links in the DPR email break for names with &,dpr/tasks.py:85,re-run twice,issue 821 and PR 822
+stats_generator,State summary lists tehsils without fires as missing,stats_generator/utils.py:1689,re-run twice,issue 823 and PR 824
+public_api,State summary keeps the old figures after a workbook is rebuilt,public_api/aggregation.py:476,re-run twice,issue 825 and PR 826
+stats_generator,Datasets without any values are counted as available,stats_generator/utils.py:696,re-run twice,issue 827 and PR 828
+utilities,Stream order and aquifer shares are missing in tehsil summaries,utilities/openmeteo_format.py:1170,re-run twice,issue 829 and PR 830
+computing,Cropping intensity is skipped once the zones of influence exist,computing/zoi_layers/zoi_local.py:80,re-run twice,issue 831 and PR 832
+computing,Change maps that stopped half way are never completed,computing/change_detection/change_detection_local.py:595,re-run twice,issue 833 and PR 834
+computing,GEE tasks report success when most of their layers are missing,computing/change_detection/change_detection_vector.py:60,re-run twice,issue 835 and PR 836
+computing,Local layer setup reports success when a download fails,computing/base_layer_setup.py:326,re-run twice,issue 837 and PR 838
+computing,GEE layers are recorded with a first year they do not have,computing/stac_layer_resolution.py:205,re-run twice,issue 839 and PR 840
+computing,"Moving the old boundary folder fails with ""Directory not empty""",computing/base_layer_setup.py:281,re-run twice,issue 841 and PR 842
+computing,Which file is the source of the local agroecological layer?,computing/config.yaml:232,re-run twice,issue 843
+public_api,Flow directions of the watersheds are explained wrongly,public_api/data_dictionary/get_tehsil_data.json:3813,re-run twice,issue 844 and PR 845
+installation,Docker setup skips model changes and reports success,installation/docker/database-init.sh:28,re-run twice,issue 846 and PR 847
+utilities,State import can give a state the code of another one,utilities/scripts/data_to_db.py:8,re-run twice,issue 848 and PR 849
+utilities,Facility finder can put values under the wrong column,utilities/scripts/closest_facility_finder.py:717,re-run twice,issue 850 and PR 851
+dpr,Lakes mapped as OSM relations are missing from the reports,dpr/gen_mws_report.py:292,re-run twice,issue 852 and PR 853
+dpr,Two sentences in the watershed report are wrong,dpr/gen_mws_report.py:1773,re-run twice,issue 854 and PR 855
+templates,Older wells have no repair icon in the resource report,templates/resource-report.html:860,re-run twice,issue 856 and PR 857
+dpr,Agroforestry pattern in the tehsil report ignores trees,dpr/gen_tehsil_report.py:3001,re-run twice,issue 858
+plantations,Should the richest soils be in the worst class for plantations?,plantations/management/commands/seed_default_plantation.py:24,re-run twice,issue 859
+computing,Land cover areas of plantation sites use a fixed pixel size,computing/plantation/utils/lulc_attachment.py:164,run,duplicate of issue 324
+computing,Water body cut by the tehsil boundary counts with its full area in the sheets,computing/surface_water_bodies/clip_swb_local.py:64,run,duplicate of issue 99 (same cause; the issue does not mention the sheets)
+computing,ZOI test passes while a one-year run is recorded as 2017 to 2025,computing/zoi_layers/tests/test_zoi.py:44,run,duplicate of issue 751
+computing,High wind task without start_year,computing/hazards/hazards.py:146,run,duplicate of issue 779 and PR 780
+computing,Runoff formula adds the initial abstraction in the denominator,computing/mws/run_off.py:411,run,duplicate of issue 14
+computing,Hydrology layers record the requested start date,computing/mws/generate_hydrology.py:120,run,duplicate of issue 839
+dpr,Plans CSV lists rejected repairs,dpr/utils/dpr_dump_views.sql:276,code read,duplicate of issue 107 (the issue does not name this file)
+plans,Rejected repairs are counted as demands,plans/views.py:119,code read,duplicate of issue 107 (the issue does not name this file or plans/reports.py:232)
+public_api,Tests expect 0 fires and 0 mines where the layers were never made,public_api/tests.py:884,code read,duplicate of issue 445
+public_api,Village and watershed outlines are asked for without the state,public_api/views.py:1421,code read,duplicate of issue 260 (the issue does not name this file)
+templates,Groundwater extraction of 2025 is shown under 2020,templates/mws-report.html:1893,run,duplicate of issue 228 (the draft soge-heading changes the same line as its PR 229)
+utilities,District layers of two states get the same name,utilities/pipelines/outputs.py:63,run,duplicate of issue 260 (the sentence for it is written but not posted)
+utilities,Animals of a village in several parts are counted once for each part in the old build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2719,run,duplicate of issue 346 (the issue has the live pipeline)
+utilities,Large tree patches are cut at district boundaries in the notebook too,utilities/scripts/tree_health/colab_notebooks/Generate_LTP_STP_Polygons.ipynb:cell 7,code read,duplicate of issue 477 (the issue does not name the notebook; nothing in the repository reads its assets)
+waterrejuvenation,is_closest_wp is true by default for old records,waterrejuvenation/models.py:86,code read,duplicate of issue 683
+bot_interface,Every small menu of the bot is logged as failed,bot_interface/api.py:506,run,held back: only the log is wrong and only for menus without descriptions
+bot_interface,Bot loses the state of users who use two bots,bot_interface/interface/whatsapp.py:260,run,held back: needs one person who uses two bots
+computing,VCI of 0 counts as good vegetation,computing/drought/generate_layers.py:1088,run,held back: layers store 0/0 as 0; so watersheds without a kharif crop very likely get 0 too and the fix would make their mild weeks severe
+computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,run,held back: needs a check on Earth Engine that QA60 is masked in 2022-2024
+computing,Unused land cover code takes crop classes from the wrong year,computing/lulc/utils/lulc_v3.py:412,run,held back: no caller found; the draft asks if the files can go
+computing,Water is not checked with NDWI where QA60 is masked,computing/lulc/utils/water_body.py:278,run,held back: needs a check on Earth Engine that QA60 is masked in 2022-2024
+computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,run,held back: no input found that gives an empty distance; same fault as issue 541 in another file
+computing,Longest dry spell may follow the order of the alphabet,computing/drought/generate_layers.py:610,no,held back: needs Earth Engine: the order of propertyNames is not documented; the published layers do not have the weekly values
+computing,Slope limit for crops is 20 degrees in the comment and 30 in the code,computing/lulc/utils/cropland.py:408,code read,held back: comment and code differ since the first commit; nothing shows which is meant
+computing,Long column names are cut to 10 letters on the way from Earth Engine to GeoServer,computing/utils.py,run,held back: all 15 published layers that were looked at have full names
+dpr,Fixed periods such as 2017-22 in the texts of the watershed report,dpr/gen_mws_report.py:1061,code read,"held back: the sheets do not say which years they cover, so no wrong figure was shown; the same in gen_multi_mws_report.py, which nothing calls"
+plans,Monthly sheet leaves CFPT out of DPR Approved but not out of the demands,plans/reports.py:215,code read,"held back: the status API leaves CFPT out everywhere, so the exclusion is meant, but not clear for the other rows. No figure was run"
+public_api,State filter leaves out the sub-basins in describe_basin,public_api/basin_index.py:1372,run,held back: each sub-basin lists its states; so this can be a design choice
+public_api,Tehsil summary gives the sum of st_area for blocks,public_api/aggregation.py,run,held back: only local layers have st_area
+utilities,Village area depends on the direction of its rings,utilities/scripts/admin_assets/build_cs_admin_boundary_standard.py:300,run,held back: the fault is right but nothing shows that the raw files mix directions
+bot_interface,Bot looks up the user by a field that does not exist,bot_interface/interface/whatsapp.py:112,code read,low: the error is caught and the event is set again later
+bot_interface,Every bot session is archived with the reason work_demand_completion,bot_interface/interface/whatsapp.py:1524,code read,low: wrong label; no reader found
+bot_interface,Status check overwrites the session data,bot_interface/interface/whatsapp.py:2526,code read,low: the session is cleared right after
+bot_interface,Undefined name hides the send error in the bot,bot_interface/interface/whatsapp.py:612,code read,low: the message had failed already
+bot_interface,Bot set to English asks its questions in Hindi,bot_interface/interface/whatsapp.py:691,run,low: held back as a question about a feature; no English bot is known
+bot_interface,Button events are turned into an empty text,bot_interface/tasks.py:253,code read,low: runSmj uses the button id; so there is no effect
+bot_interface,Latitude or longitude 0 is taken as missing,bot_interface/tasks.py:754,code read,low: does not occur in India
+bot_interface,Stored community list is rebuilt only when it is empty or incomplete,bot_interface/utils.py:132,code read,low: the menus read the API; so no visible effect
+community_engagement,Districts are listed for locations without a community,community_engagement/api.py:1541,code read,low: only after a community is deleted
+computing,STAC notebook stops with a NameError,computing/STAC_specs/notebooks/run_final_flow.ipynb:cell 7,code read,low: a crash with nothing published
+computing,STAC notebook makes nothing without generate_stac,computing/STAC_specs/notebooks/run_final_flow.ipynb:cells 4 and 6,code read,low: a notebook run by hand
+computing,Unreadable collection.json is rebuilt with only the new items,computing/STAC_specs/stac_collection.py,code read,low: writes are atomic; so it should be rare
+computing,Two styles with one file name share their classes,computing/STAC_specs/stac_collection.py:991,run,low: no two layers with such names were found
+computing,ZOI with --regenerate-local also picks tehsils that have only water bodies,computing/bulk_layer_generation.py,code read,low: extra work and no wrong figure
+computing,Farm boundary step stops at the first missing land cover year,computing/farm_boundaries/lulc_intersection.py,code read,low: ends in an error; not in a wrong figure
+computing,Comment on the change matrix has the signs reversed,computing/forest_additionality/FC_Change.py,code read,low: the saved afforestation mask is right
+computing,Exported forest maps are looked for under a wrong path,computing/forest_additionality/GEE_Manager.py:237,code read,low: they are exported again; which costs time only
+computing,Relative error is 0 when there was no observed forest loss,computing/forest_additionality/deforestation_area_estimation.py:179,code read,low: code read only; the map fix for issue 202 should make it moot
+computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,code read,low: only the comment is wrong
+computing,Four unnamed bands a year are read as two,computing/hazards/hazard_class_area_local.py:88,run,low: the docstring states the layout and no such file is known
+computing,Watershed outside the hazard raster gets 0 ha,computing/hazards/tests/test_hazard_class_area_local.py:218,code read,low: the raster covers India as far as known
+computing,Filled ET rasters are not remade when a raw file is replaced without overwrite,computing/hydrology_gpu/et_download.py:516,code read,low: needs someone to delete the raw file by hand
+computing,Raster tile without a nodata value could write 0 over an earlier tile,computing/hydrology_gpu/utils.py:188,code read,low: the inputs are single files; rasterio is not here to test it
+computing,Third land cover run over the same last year may fail because an old asset exists,computing/lulc/clip_lulc.py:145,code read,low: an error; not a wrong figure; not run
+computing,212 of the 262144 six-year histories keep a one-year error,computing/lulc/v4/temporal_correction/rules.py,run,low: the file is meant to match the reference script
+computing,Tests of the temporal correction may not cover the crop rule,computing/lulc/v4/temporal_correction/rules.py,code read,low: the test values follow the rules table; the fixtures were not available to check
+computing,Local elevation model expects its source in one projection,computing/misc/digital_elevation_model_local.py:41,code read,low: a source in another projection should fail; not give a wrong figure
+computing,Drainage lengths are measured in EPSG:7755,computing/misc/drainage_density_local_compute.py,code read,low: at most 2% off at 10; 24 and 34 N
+computing,Distance to essential services ignores a service that was not found,computing/misc/facilities/pipeline.py,run,low: no service is missing in 671 published facility layers (one village each)
+computing,Dataset name for facility points is read but not used,computing/misc/facilities/pipeline.py,code read,low: bulk_layer_generation.py accepts either name; no visible effect
+computing,Mine or conflict on a watershed boundary counts for one watershed only,computing/misc/mining_data_local_compute.py:49,run,low: the mines and conflicts in the sampled layers are all points; green credit sites are issue 312
+computing,SOGE layer is never refreshed,computing/misc/soge_vector.py:37,run,low: may be meant as a cache; a sentence for issue 307 is written but not posted
+computing,One year of SOGE without polygons in the tehsil stops all later years,computing/misc/soge_vector_local_compute.py:211,code read,low: it raises; so it is visible; not shown to occur
+computing,Stream order for a project always returns False,computing/misc/stream_order.py:275,code read,low: the only caller ignores the result
+computing,Land cover path is fixed to 2024-25 in the runoff test,computing/mws/runoff_gpu.py,code read,low: a default only; runoff_gpu.py sets the year's own file
+computing,With two records for one layer the oldest file is used,computing/pan_india_stac.py:1027,code read,low: local rows with one name have one path today; so no effect found
+computing,Layers are marked as done before the parent catalogues are uploaded,computing/pan_india_stac.py:1247,code read,low: code read; the failure is counted in the summary
+computing,Weights of a plantation profile are rounded to two decimals,computing/plantation/utils/process_profile.py:371,code read,low: 12.5% becomes 0.12; too small to matter
+computing,Pan-India soil test passes if the two watersheds are swapped,computing/soil_type/test_pan_india_script.py:118,code read,low: only a gap in a test
+computing,Local water body step replaces the nodata value of the raster,computing/surface_water_bodies/swb3_local.py:84,code read,low: published stream orders are 1 to 8; no sign of a wrong value
+computing,GEE and local code match a water body to different census points,computing/surface_water_bodies/swb4.py,code read,low: differs but no wrong figure shown
+computing,Water body run records the years asked for although the source file has fixed years,computing/surface_water_bodies/swb_local.py:521,code read,low: no wrong year shown
+computing,One test leaves modules pointing at a deleted folder,computing/tests/test_data_dir_paths.py:89,code read,low: affects tests only
+computing,Test uses a task name of a module that does not exist,computing/tests/test_geoserver_sync_gate.py:143,code read,low: the real task is in the same table with the same datasets
+computing,Test leaves a filled cache of active tehsils for later tests,computing/tests/test_geoserver_sync_gate.py:90,code read,low: no effect shown
+computing,Tree change output folder does not name the scale; so a 10 m run replaces a 25 m one,computing/tree_health/ltp_stp/generate_ltp_stp_change_local.py:101,code read,low: the API runs 25 only
+computing,Watershed on a zone border is computed in both zones for trees in grassland,computing/tree_in_grassland/tree_in_grassland.py:43,code read,low: the merge of the zones is not in the code; so not shown
+computing,Canal; Antyodaya and livestock addresses are listed twice,computing/urls.py:3587,code read,low: both use the same view
+computing,Empty optional sheet is reported twice,computing/views.py:478,code read,low: a second label in the list for operators
+computing,ZOI layer has end year 2025 for the crop year 2024-25,computing/zoi_layers/zoi_local.py:437,code read,low: no wrong figure traced from it
+computing,The setup check passes when nothing reaches Earth Engine or GeoServer,computing/misc/internal_api_initialisation_test.py:776,code read,"low: install.sh sets sync mode, where a task that returns False gives 500 and the check fails. Only possible if the check is started by hand without sync mode"
+computing,Landsat 8 to 7 coefficients for top of atmosphere used on surface reflectance,computing/hazards/drought_sensitivity/drought_resistance_resilience.py:131,code read,low: the paper (Chastain et al.) is about top of atmosphere; the wrong direction of the correction is issue 190 and matters more
+computing,Cleanup does not scan the workspace cropping_drought,computing/management/commands/cleanup_inactive_geoserver.py:112,code read,"low: the pipelines publish to `drought`; about 250 old layers stay in `cropping_drought`, for active tehsils too"
+docs,Legend and image of the protected areas demo cover different years,docs/challenges/core_stack_innovation_2025/protected-areas/protected-areas-display.js,code read,low: only a demo
+dpr,Crop and maintenance forms in the admin lack a field,dpr/admin.py,code read,low: missing fields and no wrong value
+dpr,Watershed report fails when the drought sheet is missing,dpr/api.py,code read,low: an error page; so it is visible
+dpr,Drought year without cropping data lowers the average of the drought years,dpr/gen_mws_report.py:2145,code read,low: the years of the two sheets match in 50 of 50 published tehsils
+dpr,Command for duplicate records ends in an error after its report,dpr/management/commands/find_duplicate_uuids.py,code read,low: the report is complete
+dpr,A report whose maps never finish loading is sent as a normal PDF,dpr/gen_report_download.py:166,run,"low: the fallback is there, but with real Chrome and the resource report, a GeoServer or map server that does not answer gives an error after 120 s and not a PDF. The proposed fix (raise) was not made. The watershed report was not run"
+dpr,NA in the Yuktdhara CSV is empty in the KML,dpr/generate_yuktdhara_format.py:152,run,low: nobody is misled
+dpr,Wells with a repair get the default pin in the KML,dpr/generate_yuktdhara_format.py:199,run,low: could be one line in issue 488
+moderation,Raw land cover class in the moderation answer is null when it was computed,moderation/views.py:876,code read,low: the evaluation next to it has the right one
+public_api,Live API test checks only the first water body of a tehsil,public_api/live_v2_api_test.py,code read,low: a smaller check; not a wrong one
+public_api,Samples in the API tests give drought weeks two different units,public_api/tests.py,code read,low: made-up inputs; not checked results
+stats_generator,Test takes the tree cover as the mean of 2017 to 2019,stats_generator/test_local_layers.py,code read,low: 60 and 30 are right. The code divides by 3 also when a year is missing; no test has that case
+stats_generator,Wrong compute value answers 500 and not 400,stats_generator/test_local_layers.py,code read,low: an error either way
+templates,Watershed without an intensity is drawn in the lowest step,templates/block-report.html:760,code read,low: a comment says so
+templates,Legend counts only the shapes that are drawn,templates/block-report.html:853,code read,low: cosmetic
+templates,Error page says Connection Error for every failure,templates/error-page.html,code read,low: wording only
+templates,Colours of the climate map are scaled to the largest count in the tehsil,templates/js/climate_vulnerability_section.js,code read,low: so one pattern is red on the map when the largest count is 1; and yellow in the popup. The map has no legend and the popup gives the count
+templates,Names with spaces give a layer address that does not exist,templates/js/climate_vulnerability_section.js:136,code read,low: names with spaces would give a layer that does not exist; but the watershed report links with cleaned names; other callers not known
+templates,Village report names a map element that is not on the page,templates/village-report.html,code read,low: another script draws the visible map
+users,Registration without an e-mail gives a server error,users/serializers.py:175,run,low: the API guide does not say that the e-mail is optional; so only the status is wrong
+utilities,NREGA asset ID None or NULL as text passes the test for an empty ID,utilities/Scraping_scripts/Nrega/deduplicate_geojson.py:65,code read,low: no such value seen
+utilities,NREGA merge writes old works twice and skips some states,utilities/Scraping_scripts/Nrega/merge_old_new_geojson.py:27,code read,low: a script for one occasion
+utilities,Missing commas join four NREGA keywords into two,utilities/Scraping_scripts/Nrega/nrega_asset_categ.py:18,run,low: a trial with the commas made the categories worse
+utilities,The CEC rasters are named EC in constants.py,utilities/constants.py,code read,low: the labels and units in plantation_utils.py are right
+utilities,NREGA scraper starts at 2011-07-01 and not in April,utilities/nrega_bhuvan_script.py:245,code read,low: the first photos are later as far as I know; not checked
+utilities,Published store is deleted before the upload,utilities/pipelines/publish.py:385,code read,low: a failed upload raises; so it is visible
+utilities,Docstring names a wrong path for the script,utilities/scripts/admin_assets/build_admin_boundary_assets.py,code read,low: it stops with a visible error
+utilities,Facility distances are to the village centroid computed in Web Mercator,utilities/scripts/closest_facility_finder.py,code read,low: no visible difference at village size
+utilities,Facility run without --skip-monitor ends in an import error,utilities/scripts/facilities_utils/facility_pipeline.py,code read,low: the outputs are written before
+utilities,Existing asset is deleted before the new upload,utilities/scripts/gee/core_stack_gee_ingest.py,code read,low: visible error
+utilities,Upload summary is not written if one of several uploads fails,utilities/scripts/gee/core_stack_gee_ingest.py,code read,low: code read; operator only
+utilities,Soil texture script writes another file name than the configured one,utilities/scripts/hwsd.py,code read,low: probably renamed by hand
+utilities,README names a script that has another file name,utilities/scripts/livestock/README.md,code read,low: only the documentation
+utilities,Default paths of the livestock analysis point to a folder that was moved,utilities/scripts/livestock/analyze_livestock_data.py,code read,low: stops with an error
+utilities,Livestock analysis fills missing counts with 0,utilities/scripts/livestock/analyze_livestock_data.py,code read,low: only villages with some livestock data; nothing reads its QA files
+utilities,Documented field aliases such as village_id never work,utilities/scripts/shapefile_util.py:1343,run,low: it stops with an error; so no wrong output
+utilities,Script uses zone names with an HTML code for the ampersand,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,code read,low: it filters another asset; whose spelling cannot be checked here
+utilities,Tree density correction reads an asset that may be missing,utilities/scripts/tree_health/gee_scripts/fc_to_image_corrections.js,code read,low: a missing asset leaves the image undefined; so the export fails visibly
+utilities,Class codes are averaged where zone images overlap,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:47,run,low: the images are clipped to their zones; so only border pixels
+utilities,Notebook takes land cover class 6 only as trees,Generate_LTP_STP_Polygons.ipynb,code read,low: the pipeline takes classes 6 and 13 since November 2026; the notebook is an older version
+waterrejuvenation,Water rejuvenation reads at most 5000 features,waterrejuvenation/tasks.py:273,code read,low: fails loudly; not checked on Earth Engine
+waterrejuvenation,Search radius of 100 m for desilting points is 88 m on the ground,waterrejuvenation/tasks.py:360,run,low: small
+waterrejuvenation,Misspelt application type WATERDBOY,waterrejuvenation/tasks.py:872,code read,low: clip_drainage_lines does not read it
+waterrejuvenation,Water body UIDs are compared without underscores,waterrejuvenation/utils.py:1216,code read,low: needs two watersheds with numbers of different length in one tehsil
+waterrejuvenation,Nearest water body is found in degrees,waterrejuvenation/utils.py:1326,code read,low: the distance is off by less than 2% in India
+computing,STAC items without a year get the dates 2017-07-01 to 2025-06-30,computing/STAC_specs/constants.py:246,code read,meant: a stated default in constants.py
+computing,Rainfall deviation of -19.5% is called a deficit,computing/drought/local/test_mws.py,code read,meant: the limits are written for whole numbers; and the column text says so
+computing,Hazard runs ignore the start year of the caller and use 2004,computing/hazards/hybrid_tree_mask.py:54,code read,meant: a comment in hybrid_tree_mask.py:54 states it
+computing,Curve numbers under 30 are raised to 30 in the local runoff only,computing/hydrology_gpu/algorithms/runoff.py:370,run,meant: stated in a comment; small effect
+computing,Clipped land cover gives one year more than asked for,computing/lulc/clip_lulc.py,code read,"meant: the same convention as clip_lulc.py (end_year + 1); so likely relied on. The stored misc end_year is then ""2024-6-30""; but readers take the year from the layer name"
+computing,River basin land cover runs one year past the end year,computing/lulc/river_basin_lulc/lulc_v2_river_basin.py:34,code read,meant: so the loop runs one year past end_year. All sibling land cover files do the same; and it matches the use of end_year as the start of the last year
+computing,GEE water body run publishes SWB3 without census columns and the local run SWB4,computing/surface_water_bodies/swb.py,code read,meant: a comment says it is meant
+computing,SWB3 layer is kept and True returned if the census step fails,computing/surface_water_bodies/swb_local.py,code read,meant: meant and logged
+computing,Test takes 18% as the yield for the range 8 to 18%,computing/tests/test_aquifer_yield.py:68,code read,"meant: the same rule as ""Upto""; in both pipelines"
+computing,Small area without earlier rain has no runoff on 1 to 5 July,computing/tests/test_hydrology_runoff_records.py,code read,meant: documented
+computing,Test expects a dry run to say queued,computing/tests/test_pan_india_stac_and_repair.py,code read,meant: the layer summary counts the same way and the answer says that it is a dry run
+computing,Test expects the SWB3 layer to stay when SWB4 fails,computing/tests/test_swb_local.py,code read,meant: the log says that SWB3 is kept
+computing,ZOI rings are published without cropping intensity when that step fails,computing/zoi_layers/zoi_local.py:448,code read,meant: documented and tested as a fallback. The older _intensity_ZOI layer stays in place
+computing,One farm year between built-up years becomes three,computing/lulc/utils/lulc_v3.py:358,run,meant: the rule sets the year before and the year after explicitly
+docs,Protected areas demo leaves out features 0 to 3 of chunk 46,docs/challenges/core_stack_innovation_2025/protected-areas/protected-areas-join.js,code read,meant: a comment says they fail
+geoadmin,Text false switches a location on,geoadmin/api.py:112,code read,meant: the documented type is a boolean
+installation,Test counts two addresses for one layer name as two layers,installation/tests/test_public_api_client.py,code read,meant: deliberate
+moderation,Missing land cover is not evaluated and the site is still recommended,moderation/views.py:650,code read,meant: may be meant; the reader was not sure
+plans,Plan layer is built with status 201 when the ODK sync failed,plans/tests.py:549,code read,meant: written down as best effort; and the response carries sync_status
+public_api,Published layer is preferred over a local one of the same version,public_api/test_local_layer_serving.py,code read,meant: a comment says it is meant
+public_api,Missing forest fire value of -9999 becomes 0 in an existing sheet,public_api/tests.py,code read,meant: the sheet writer does the same for watersheds without fires (stats_generator/utils.py:815)
+public_api,Tehsil cropping intensity is weighted by watershed area and not by cropland,public_api/aggregation.py:195,run,meant: the API text documents area weights; Jamner 2019 is 1.43 where the totals give 1.46
+utilities,Clean-up removes 310 of 15445 works in Vajrapukotturu,utilities/Scraping_scripts/Nrega/de_dup.py,code read,meant: several photos of one work and no asset is lost
+utilities,Land cover conversion skips files that exist even if the input changed,utilities/scripts/convert_lulc_to_uint8.py:99,code read,meant: it prints so
+utilities,Cleaning drops numbers and punctuation that belong to a name,utilities/scripts/facilities_utils/facility_utils.py,code read,meant: number removal is documented in the older cleaner; lost punctuation is cosmetic
+utilities,Distance to the nearest education or health service differs between the two outputs,utilities/scripts/gee/core_stack_gee_ingest.py:646,code read,meant: the column is named nearest_l2_distance and holds that
+utilities,Seasons typed in reverse select every season,utilities/scripts/generate_drought_layer.py:61,code read,meant: decided by the coordinator; it only recomputes more and gives no wrong figure
+utilities,First soil with a subsoil class is taken even if it is not the main soil,utilities/scripts/hwsd.py,code read,meant: a choice; HWSD_DATA.csv was not there to count it. Class codes 1 to 13 agree with plantation_utils.py
+waterrejuvenation,Two desilting sites in one water body give two rows with one UID,waterrejuvenation/tasks.py:357,run,meant: may be meant as one row for each desilting record; the reader wanted to ask
+waterrejuvenation,Pixel must be water in 2 years; so a one-year window finds no water,waterrejuvenation/utils.py:202,run,meant: the 2-year rule is also in generate_water_mask_lulc
+bot_interface,Community context of the bot flow logger keeps one place of several,bot_interface/flow_logger.py,code read,not reached: file not used
+bot_interface,save_data and end_session of the generic bot interface would fail,bot_interface/interface/generic.py,code read,not reached: nothing calls them
+bot_interface,A second join in one session could pick the first community,bot_interface/interface/whatsapp.py:1761,code read,not reached: found no path in the flows that reaches it
+bot_interface,Bot jumps to a fixed flow with an empty state list,bot_interface/interface/whatsapp.py:1919,code read,not reached: used only by join_community_fixed.json and join_community_old.json; while join_community.json uses jumpToSmj. Real only if an older flow is live
+bot_interface,Story data is put in the wrong variable,bot_interface/interface/whatsapp.py:2225,code read,not reached: both functions are never called
+bot_interface,Telegram and Facebook interfaces do not exist,bot_interface/models.py:39,code read,not reached: those bots are not built yet
+bot_interface,async_process_work_demand is not used,bot_interface/signals.py:23,code read,not reached: never called; the Celery task is used
+bot_interface,Type of a log is not checked before submission,bot_interface/signals.py:74,code read,not reached: only finished flows create logs; as flow_logger.py is not used
+bot_interface,Default answer for no match is overwritten by the next transition,bot_interface/statemachine.py:516,code read,"not reached: no flow file uses ""nomatch"" or ""*"""
+bot_interface,Test for init_state is always false,bot_interface/statemachine.py:708,code read,not reached: no caller needs that branch
+bot_interface,_handle_user_onboarding is not used,bot_interface/tasks.py:497,code read,not reached: not called
+bot_interface,Item type has no value for other flow types,bot_interface/tasks.py:774,code read,not reached: only grievance could reach it; and that fails earlier (see b72)
+bot_interface,get_s3_file_url uses a name that is not defined,bot_interface/utils.py:1263,code read,not reached: no caller
+bot_interface,get_community_by_lat_lon always asks for one fixed place,bot_interface/utils.py:1467,code read,not reached: no caller
+bot_interface,status_map is not used,bot_interface/utils.py:193,code read,not reached: no caller
+bot_interface,check_event_type compares different Hindi and English texts,bot_interface/utils.py:344,code read,not reached: no caller
+bot_interface,create_media_entry passes fields that Media does not have,bot_interface/utils.py:432,code read,not reached: no caller
+computing,GITHUB_DATA_URL has no branch name,computing/STAC_specs/constants.py:15,code read,not reached: not used by the code read here
+computing,Vector thumbnails are grey or not made,computing/STAC_specs/generate_STAC_layerwise.py:976,code read,not reached: vector layers are commented out in the backfill; shared thumbnail names are in issue 526
+computing,Vector thumbnails lose the colours of the style or are not made,computing/STAC_specs/generate_STAC_layerwise_collection.py:1304,run,not reached: nothing calls this older STAC script
+computing,Thumbnail links point to a folder that is not uploaded,computing/STAC_specs/generate_STAC_layerwise_collection.py:1843,run,not reached: nothing calls this older STAC script
+computing,Every STAC item is dated with the day the catalogue was made,computing/STAC_specs/generate_STAC_layerwise_collection.py:226,run,not reached: nothing calls this older STAC script; the live code is issue 522
+computing,Raster thumbnails show classes in the colour of another class,computing/STAC_specs/generate_STAC_layerwise_collection.py:427,run,not reached: nothing calls this older STAC script; the same line in generate_STAC_layerwise.py:409 has land cover switched off
+computing,State and district extents leave out tehsils added later,computing/STAC_specs/generate_STAC_layerwise_collection.py:894,run,not reached: nothing calls this older STAC script
+computing,Vector thumbnails are missing or grey and the item still links to them,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1201,run,not reached: nothing calls this older STAC script
+computing,Failed upload to S3 is reported as success,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:1769,run,not reached: nothing calls this older STAC script
+computing,GeoServer error page is saved as a thumbnail,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:201,run,not reached: nothing calls this older STAC script
+computing,State extent leaves out later tehsils,computing/STAC_specs/generate_STAC_layerwise_collection_without_reading_data.py:852,run,not reached: nothing calls this older STAC script
+computing,STAC items carry the time of the run as their date,computing/STAC_specs/notebooks/final_flow.ipynb:154,code read,not reached: old STAC notebook that nothing uses; the live code is issue 522
+computing,Land cover thumbnails give trees the colour of barren land,computing/STAC_specs/notebooks/final_flow.ipynb:320,run,not reached: old STAC notebook that nothing uses; the same line in generate_STAC_layerwise.py:409 has land cover switched off
+computing,Thumbnails of blocks with the same name overwrite each other,computing/STAC_specs/notebooks/final_flow.ipynb:474,code read,not reached: old STAC notebook that nothing uses; the live code is in issue 526
+computing,Vector thumbnails lose the class colours or are not made,computing/STAC_specs/notebooks/final_flow.ipynb:778,run,not reached: old STAC notebook that nothing uses
+computing,Drainage lines made of several parts are left out of the thumbnail,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:1270,run,not reached: old STAC notebook that nothing uses
+computing,State extent leaves out blocks added later to a known district,computing/STAC_specs/notebooks/final_flow_with_collection.ipynb:817,run,not reached: old STAC notebook that nothing uses
+computing,State extent and thumbnails in the third STAC notebook have the faults of the older scripts,computing/STAC_specs/notebooks/final_flow_with_collection_without_reading_data.ipynb:732,code read,not reached: old STAC notebook that nothing uses
+computing,Layer with a single point is treated as empty,computing/STAC_specs/stac_collection.py:252,code read,not reached: no published layer with such a box is confirmed
+computing,Style files with the same name share one legend,computing/STAC_specs/stac_collection.py:990,code read,not reached: the style names are unique
+computing,Failed catchment export is not noticed,computing/catchment_area/catchmentarea.py:51,code read,not reached: no caller
+computing,Model evaluation and calibration scripts of forest additionality have errors,computing/forest_additionality/ModelEval.py,code read,not reached: their calls are commented out
+computing,Forest fire export asks for a column that was not copied,computing/forest_fire/forest_fire.py:212,code read,not reached: no reader of that column found for this layer
+computing,Gap in Dynamic World becomes water in the runoff,computing/hydrology_gpu/downloads/lulc.py:19,code read,not reached: the runs always pass a local land cover
+computing,Custom layer names get two underscores,computing/lulc/clip_lulc.py:266,code read,not reached: no reader of the name found
+computing,Years sent as text fail in several GEE tasks,computing/lulc/clip_lulc.py:49,code read,not reached: the documented clients send numbers
+computing,Canals from Earth Engine carry no uid; so the sheet has no canals per watershed,computing/misc/canal_layer.py:67,code read,not reached: the API refuses GEE for canals
+computing,Failed height vector is not reported in the return value,computing/misc/digital_elevation_model.py,code read,not reached: no caller found that uses the value
+computing,Local facilities write the layer name of the new pipeline with other columns,computing/misc/facilities_proximity_local_compute.py,code read,not reached: the API and the ordered run use the pipeline
+computing,Local facilities are marked as synced without a push,computing/misc/facilities_proximity_local_compute.py:155,code read,not reached: no caller passes push_to_geoserver=False
+computing,Local facilities keep and relabel neighbouring villages,computing/misc/facilities_proximity_local_compute.py:35,code read,not reached: no caller
+computing,Local facilities give 0 rows for an area in another projection,computing/misc/facilities_proximity_local_compute.py:95,code read,not reached: no caller
+computing,Livestock region in another projection gives an empty layer,computing/misc/livestocks_local_compute.py:61,run,not reached: no caller
+computing,Livestock sliver keeps its whole count,computing/misc/livestocks_local_compute.py:64,code read,not reached: no caller found; the API uses livestocks/pipeline.py
+computing,Soil health step ignores the folder given for its boundary,computing/soil_health/soil_health.py:406,code read,not reached: only for a non-default folder; no caller found that sets one
+computing,Merge of water bodies and ponds repeats some bodies and does not merge others,computing/surface_water_bodies/merge_swb_ponds.py,code read,not reached: the task never works from the API and nothing reads its layer
+computing,Water body asset of the other pipeline can be used again and labelled local,computing/surface_water_bodies/swb_local.py,code read,not reached: no caller sets use_gee
+computing,Parts left by a failed water body export can be merged later,computing/surface_water_bodies/swb_local.py:287,code read,not reached: only with use_gee and no caller sets it
+computing,Terrain raster uses layer_id before it is set for custom areas,computing/terrain_descriptor/terrain_raster.py:110,code read,not reached: it fails with an error; and no caller with a custom area was found
+computing,Best year compares triple; double and single season values in turn,computing/water_rejuvenation/water_rejuventation.py:281,code read,not reached: dead code
+computing,ZOI and NDMI functions of water rejuvenation always fail,computing/water_rejuvenation/water_rejuventation.py:312,code read,not reached: nothing calls them
+computing,Message says 1 km but the search is 1500 m,computing/water_rejuvenation/water_rejuventation.py:95,code read,not reached: dead code
+computing,DEM from Earth Engine is published to a workspace that the sheets do not read,computing/terrain_descriptor/digital_elevation_model.py:226,code read,not reached: the published layers come from the local pipeline
+dpr,Report for several watersheds has wrong shares; totals and texts,dpr/gen_multi_mws_report.py:144,code read,not reached: nothing imports this module
+dpr,NDVI trend asks for a sheet with another name,dpr/gen_mws_report.py:2980,code read,not reached: no template prints the result
+dpr,Condition not equal is reversed for numbers,dpr/gen_tehsil_report.py:888,code read,not reached: block_patterns.json uses it only with text
+dpr,A test fixes that mines of an unknown company are left out of the report,dpr/tests.py:109,run,"not reached: in the 669 published mining layers, all 469 rows without a company have no sector, village or proposal either"
+moderation,Trench network rules hold texts such as <2 instead of numbers,moderation/utils/rules.json,code read,not reached: not used in the decision
+plans,Default plan status IN_PROGRESS is not among the choices,plans/models.py,code read,not reached: I found no reader of plan_status
+plans,A well with an empty Well_usage is left out of the layer,plans/utils.py:152,run,not reached: no sign that the form sends null; records without the group are kept
+plantations,Deleting any KML clears the project geojson path,plantations/views.py:179,code read,not reached: nothing in the backend reads the path
+public_api,API schema drops parameters that are part of the path,public_api/schema.py,code read,not reached: no public API route has a path parameter
+public_dataservice,Public data service lists every layer as a match,public_dataservice/views.py:85,code read,not reached: no URL leads to it and the app is not installed
+templates,Seven chart functions of the village report,templates/js/vertical_charts_fixes.js,code read,not reached: nothing calls them
+templates,Tooltip level comes from the rounded score,templates/js/vertical_charts_fixes.js:46,code read,not reached: nothing calls these chart functions
+templates,Watershed outlines are called Farm in the legend of the report for several watersheds,templates/multi-mws-report.html:211,code read,not reached: nothing makes this report
+templates,Report for several watersheds makes maps for sections that are left out,templates/multi-mws-report.html:414,code read,not reached: nothing makes this report
+templates,Report for several watersheds has fixed years 2017 to 2022,templates/multi-mws-report.html:576,code read,not reached: nothing makes this report; bars for later years would get no label
+templates,Chart title is not shown in the report for several watersheds,templates/multi-mws-report.html:627,code read,not reached: nothing makes this report
+utilities,Renamed well makes the time series drop the wells after it,utilities/Scraping_scripts/Dugwell/createTimeSeries.ipynb:line 103 of its code,run,not reached: no caller found
+utilities,Missing groundwater level is written as 0 m,utilities/Scraping_scripts/Dugwell/fetchCGWB.ipynb:line 122 of its code,code read,not reached: no caller found
+utilities,Well listed in two districts keeps only one part of its readings,utilities/Scraping_scripts/Dugwell/merge_district_to_pan_India.ipynb:line 29 of its code,run,not reached: no caller found
+utilities,NREGA merge script drops the new scrape,utilities/Scraping_scripts/Nrega/merge_asset_work.py,code read,not reached: never called
+utilities,Addresses of two ODK maintenance forms are wrong in the constants,utilities/constants.py:105,code read,not reached: neither is used
+utilities,Helper path of WATERBODY has no slash,utilities/constants.py:232,code read,not reached: no use of this entry found
+utilities,Fixed ODK filter matches only 14 to 31 December,utilities/constants.py:273,code read,not reached: not used; the sync has get_dynamic_filter_query
+utilities,Classified style draws no feature,utilities/geoserver_styles.py:345,run,not reached: no caller
+utilities,Classified style is made under the wrong name,utilities/geoserver_utils.py:1491,run,not reached: no caller
+utilities,Log line names the waterbody form when the settlement form is fetched,utilities/get_odk_data.py,code read,not reached: only a log line; no importer
+utilities,Excel update script does not update,utilities/location_excel_update.py:6,code read,not reached: no caller
+utilities,Older NREGA scraper stops at the first district and saves nothing,utilities/nrega_bhuvan_script.py:456,run,not reached: no caller; the Nrega folder has the script in use
+utilities,FLDAS notebook writes the yearly ET as every fortnight or adds two fortnights,utilities/scripts/ET_FLDAS_annual_fortnight.ipynb:cell 7,code read,not reached: the pipeline reads assets with other names than this notebook writes
+utilities,Interrupted write leaves a half file that the next run accepts,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2132,run,not reached: old build tool; nothing links its output to a published layer
+utilities,Join summary is lost in the default build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:2890,run,not reached: old build tool; nothing links its output to a published layer
+utilities,Corrected source is not used when only GeoJSON is rebuilt,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3305,run,not reached: old build tool; nothing links its output to a published layer
+utilities,Test run for one district becomes the national village layer,utilities/scripts/admin_assets/build_admin_boundary_assets.py:3435,run,not reached: old build tool; nothing links its output to a published layer
+utilities,District file that cannot be read is left out of the old admin build,utilities/scripts/admin_assets/build_admin_boundary_assets.py:722,run,not reached: old build tool; nothing links its output to a published layer; the current tool is issue 373
+utilities,GeoJSON export takes its columns from the first feature,utilities/scripts/gee/core_stack_gee_ingest.py,code read,not reached: no configured asset uses GeoJSON
+waterrejuvenation,Site without a position gets the water body of the previous site,waterrejuvenation/utils.py:132,code read,not reached: nothing calls this function
+waterrejuvenation,Undefined names and a missing path in the water body functions,waterrejuvenation/utils.py:263,code read,not reached: nothing calls them
+bot_interface,Typed text is stored as a location,bot_interface/helper.py:314,no,refuted: does not happen in the real flow; the lost demand in the same step is issue 618
+computing,STAC backfill marks layers as done without uploading them,computing/STAC_specs/generate_STAC_for_existing_layers.py:28,no,refuted: sync_tehsil_layers documents the same rule for runs without upload
+computing,Drought status can use an old folder listing,computing/drought/local/status.py,no,refuted: the pipeline and the API clear the cache first
+computing,Week 9 has 8 days in a leap year,computing/drought/local/test_rules.py:38,no,refuted: this is the standard week calendar
+computing,Watersheds on a zone border can appear twice in the fire and fringe layers,computing/forest_fringe/forest_fringe.py:54,no,refuted: no watershed appears twice in 1972 published fire; fringe and grassland layers
+computing,Watershed without an id can take the number of another one,computing/hydrology_gpu/algorithms/tiled_timeseries.py:74,no,refuted: the boundary code always writes ids 1 to n
+computing,Watersheds without geometry could shift the numbering of the others,computing/hydrology_gpu/watershed_boundary.py:248,no,refuted: the generator already removes them
+computing,Livestock overview counts a village once for each part,computing/misc/livestocks/pipeline.py:282,no,refuted: nothing calls _overview
+computing,Livestock layer is marked as synced after a failed push,computing/misc/livestocks_local_compute.py:155,no,refuted: a failed push raises an error first
+computing,Rivers in a gap between watersheds are lost,computing/misc/river_local_compute.py:131,no,refuted: cannot occur; a river that meets the union meets a watershed
+computing,Solar and wind layers are recorded as published when publishing failed,computing/renewable_energy/solar_energy_local.py:110,no,refuted: the GeoServer client raises an error; so the mark is never set
+computing,Years of the GEE water bodies seem to leave out the last year,computing/surface_water_bodies/swb1.py,no,refuted: swb1.py adds a year; so they agree with the local code
+computing,Terrain raster returns True whatever the upload gives,computing/terrain_descriptor/terrain_raster_fabdem.py:117,no,refuted: the upload raises an error or returns text
+computing,Tree change script raises an error on numpy 2,computing/tree_health/ltp_stp/generate_ltp_stp_change_local.py:71,no,refuted: the project pins 1.26
+computing,Comment on the land cover year differs from the code,computing/tree_in_grassland/tree_in_grassland_utils.py:28,no,refuted: the code agrees with the other pipelines; the comment is old
+computing,Projection code of STAC items is EPSG:EPSG:4326,computing/STAC_specs/stac_collection.py:2098,run,"refuted: the code passes the number 4326; 36 published items have EPSG:4326. The older generators would write EPSG:EPSG:4326, but their calls in the pipelines are commented out"
+installation,Installer keeps the list of GeoServer workspaces of the first run,installation/install.sh:252,no,refuted: uploads create a missing workspace (geoserver_utils.py:252)
+installation,Shell checks in the installer tests end with echo ok,installation/tests/test_install_script.py,no,refuted: both scripts set -e; so a failed check stops them
+moderation,Test raises the ODK error in the constructor,moderation/tests.py:55,no,refuted: the real client can raise it there too
+plans,Test expects the name column of a moderated record to stay unchanged,plans/tests.py,no,refuted: only the ODK record is changed and not the name column; the asserted column comes from the ODK record; so it is right
+stats_generator,Test expects 0 for missing fire data,stats_generator/tests.py:43,no,refuted: an empty value means that there was no fire
+stats_generator,NDVI trends are computed with the years out of order,stats_generator/utils.py:934,no,refuted: the dates are in order in all 27 published layers checked
+stats_generator,Over Exploited is spelt in two ways,stats_generator/kyl_legends.py:56,run,"refuted: the published layers write Over Exploited, as the lookup does (730 values in up to 60 layers); the wrong spellings are in issue 226"
+templates,Map legends show other colours than the map styles,templates/mws-report.html:2295,no,refuted: the legends match the styles on the live server
+templates,Print setting may turn a blank page to portrait,templates/resource-report.html,no,refuted: the page of resource-report.html comes out landscape
+utilities,NREGA merge joins on id and not uid,utilities/Scraping_scripts/Nrega/merge_old_new_geojson.py,no,refuted: id exists and is unique in the 13 published layers checked
+utilities,Village lookup by two ID columns could match two villages,utilities/pipelines/admin.py:905,no,refuted: one is an alias of the other (build_cs_admin_boundary_assets.py:905)
+utilities,Pixels with one input vanish,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:65,no,refuted: needs different tree masks; with the same mask 0 of 783 class pairs are lost
+utilities,GSMaP v6 may have no new images,utilities/constants.py:351,code read,refuted: the Earth Engine catalogue lists images up to 23 December 2026
+waterrejuvenation,Watersheds without a drought match are left out,waterrejuvenation/tasks.py:1286,no,refuted: both layers are made from the same watersheds; so it should not occur
+waterrejuvenation,Water bodies of water rejuvenation seem to end one year early,waterrejuvenation/tasks.py:904,no,refuted: swb1 adds a year; so the window is right

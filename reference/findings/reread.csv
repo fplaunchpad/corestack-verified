@@ -1,0 +1,62 @@
+reader,finding,place,first_reading,checked
+reader 1,Livestock sliver keeps its whole count,computing/misc/livestocks_local_compute.py:64,known but dropped,no caller
+reader 1,Livestock layer marked as synced after a failed push,computing/misc/livestocks_local_compute.py:155,known but dropped,refuted
+reader 1,Height change read from another project,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:41,known,confirmed
+reader 1,Class codes averaged where zone images overlap,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:47,missed,"low: classes confirmed by a run, but the images are clipped to their zones, so only border pixels"
+reader 1,Pixels with one input vanish,utilities/scripts/tree_health/gee_scripts/modal_overall_change.js:65,missed,refuted: needs different tree masks; with the same mask in both rasters 0 of 783 class pairs are lost
+reader 1,Failed ZOI NDVI export returned as good,computing/zoi_layers/zoi3.py:59,in another place,confirmed
+reader 1,Failed catchment export,computing/catchment_area/catchmentarea.py:51,known but dropped,no caller
+reader 1,NREGA merge writes old works twice,utilities/Scraping_scripts/Nrega/merge_old_new_geojson.py:27,known but dropped,low
+reader 1,0 ha where there is no raster,computing/hazards/tests/test_hazard_class_area_local.py:218,known but dropped,low
+reader 1,Hazard areas 0.5% too large,computing/hazards/tests/test_hazard_class_area_local.py:31,known,confirmed
+reader 1,Four unnamed bands a year read as two,computing/hazards/hazard_class_area_local.py:88,missed,"low: confirmed by a run, but the docstring states the layout and no such file is known"
+reader 1,No intensity drawn as 0-20,templates/block-report.html:760,known but dropped,low
+reader 1,Legend counts only drawn shapes,templates/block-report.html:853,missed,low: code read
+reader 1,Registration without an e-mail gives a server error,users/serializers.py:175,missed,"low: KeyError confirmed by a run; the API guide does not list the e-mail as optional, so only the status is wrong"
+reader 1,One invalid shape stops the farm boundaries,computing/farm_boundaries/tehsil_boundary.py:80,missed,confirmed
+reader 1,Livestock region in another projection gives an empty layer,computing/misc/livestocks_local_compute.py:61,missed,no caller (confirmed by a run)
+reader 2,Topping up changes the denominator of area sown,computing/drought/drought.py:84,known,confirmed
+reader 2,Asking for an earlier start year deletes the drought layer,computing/drought/drought.py:83,missed,confirmed
+reader 2,Asking for fewer years drops published years,computing/drought/drought.py:103,known,confirmed
+reader 2,Site suitability returns the old result for new years or weights,computing/plantation/site_suitability_vector.py:113,known,confirmed
+reader 2,Score of a site leaves out unsuitable land,computing/plantation/site_suitability_vector.py:226,known,confirmed
+reader 2,LCW: layer without features is marked as synced,computing/misc/lcw_conflict.py:90,known,confirmed
+reader 2,LCW: second run keeps the first result,computing/misc/lcw_conflict.py:63,known,confirmed
+reader 2,SOGE layer from Earth Engine cannot fill the workbook,computing/misc/soge_vector.py:114,known,confirmed
+reader 2,SOGE is never refreshed,computing/misc/soge_vector.py:37,missed,low
+reader 2,Gap in Dynamic World becomes water in the runoff,computing/hydrology_gpu/downloads/lulc.py:19,known but dropped,no caller
+reader 2,Test fixes a missing croppable area as 0 ha,stats_generator/tests.py:24,known,confirmed
+reader 2,Test fixes missing fire data as 0,stats_generator/tests.py:43,known but dropped,refuted
+reader 2,Local facilities: neighbouring villages kept and relabelled,computing/misc/facilities_proximity_local_compute.py:35,missed,no caller
+reader 2,Local facilities: ROI outside EPSG:4326 gives 0 rows,computing/misc/facilities_proximity_local_compute.py:95,missed,no caller
+reader 2,Local facilities: synced flag set with push_to_geoserver=False,computing/misc/facilities_proximity_local_compute.py:155,known but dropped,no caller
+reader 2,STAC notebook: cells 4 and 6 make nothing without generate_stac,computing/STAC_specs/notebooks/run_final_flow.ipynb,missed,low
+reader 2,STAC notebook: cell 7 NameError,computing/STAC_specs/notebooks/run_final_flow.ipynb,known but dropped,low
+reader 2,SPI compares a daily mean with a total,computing/drought/generate_layers.py:660,known,confirmed
+reader 2,Drought trigger never sees a dry spell,computing/drought/generate_layers.py:1147,known,confirmed
+reader 2,Kharif area in the drought layer counts 100 m2 a pixel,computing/drought/generate_layers.py:78,missed,confirmed
+reader 2,Hectares of plantation land cover count 100 m2 a pixel,computing/plantation/utils/lulc_attachment.py:147,known,confirmed
+reader 2,No data scores as the best class,computing/plantation/site_suitability_raster.py:566,known,confirmed
+reader 2,Unknown distance is 0 m,computing/plantation/utils/site_properties.py:125,in another place,confirmed
+reader 2,212 six-year sequences keep a one-year blip,computing/lulc/v4/temporal_correction/rules.py,known but dropped,low
+reader 2,a conflict goes to the first MWS only,computing/misc/lcw_conflict.py:52,known,low
+reader 2,get_last_date trusts the database,computing/drought/drought.py:200,known,confirmed
+reader 3,DPR endpoints round latitude and longitude to 2 decimals,utilities/renderers.py:27,known but dropped,confirmed
+reader 3,short GeoServer failure is saved as the waterbody data,waterrejuvenation/api.py:193,known,not re-run
+reader 3,Waterbody cache is not renewed when the layer is remade,waterrejuvenation/api.py:193,known,not re-run
+reader 3,Missing layers report says nothing missing when GeoServer is down or a type is not configured,computing/views.py:310,missed,confirmed
+reader 3,Hazard tasks keep the earlier result for a later end year,computing/hazards/hazards.py:76,known,not re-run
+reader 3,Plans linked to a tehsil in another state,plans/management/commands/sync_soi_fields.py:160,known,not re-run
+reader 3,Plans linked to a district in another state if the state has no match,plans/management/commands/sync_soi_fields.py:121,known,confirmed
+reader 3,Dynamic World class areas are map areas,computing/plantation/utils/lulc_attachment.py:149,known,not re-run
+reader 3,merge_geojson.py reads a folder the scraper does not write,utilities/Scraping_scripts/Green_Credit/merge_geojson.py:7,known but dropped,confirmed
+reader 3,Seasonal water counts as water all year in the GPU runoff,computing/hydrology_gpu/lulc_mapping.py:106,known,not re-run
+reader 3,All-zones SPEI run uses zones 0 to 19,computing/hazards/hazards.py:40,known,not re-run
+reader 3,"Rainfall, fire and SPEI tasks fail without start_year after the API said Successfully",computing/hazards/hazards.py:88,known but dropped,confirmed
+reader 3,High wind task without start_year,computing/hazards/hazards.py:146,known but dropped,"question: None reaches ee.List.sequence, not shown with a stand-in"
+reader 3,get_layers_of_workspace drops layers and never finds a broken raster,computing/views.py:165,missed,"confirmed in part: dropped layers run, rasters code read"
+reader 3,One can-be-empty dataset hides the mandatory ones in its workspace,computing/views.py:277,missed,confirmed
+reader 3,"Layer versions are sorted as text, so version 11 is never made",computing/views.py:107; computing/utils.py:986,missed,confirmed
+reader 3,Empty optional sheet is reported twice,computing/views.py:478,missed,"low: a second label in the operators' list, code read"
+reader 3,DPR prints None for a missing repair activity,templates/dpr/section_e_water_structure.html:33,known,not re-run
+reader 3,sync_soi_fields says synced after a rollback,plans/management/commands/sync_soi_fields.py:78,known,not re-run
