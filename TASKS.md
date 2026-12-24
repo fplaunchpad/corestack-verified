@@ -2,13 +2,13 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-25 03:03 IST)
+## Priorities (updated 2026-12-25 03:37 IST)
 
 ### Needs KC
 - [ ] P0 Decide how to tell the CoRE Stack team about the security faults. The list is outside git, in `.tools/security-faults.md`. It starts with the worst ones, and some passwords in the source should be changed.
-- [ ] P1 Decide how the team should get the results: the fork has 475 issues and 375 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
+- [ ] P1 Decide how the team should get the results: the fork has 521 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 - [ ] P2 Approve 16 short additions to existing issues and PRs. The texts are outside git, in `.tools/pending-comments.md`.
-- [ ] P2 Allow one small read-only check on Earth Engine: whether the QA60 band is masked in Sentinel-2 images of 2022-23. Two faults in the land cover wait for it.
+- [ ] P1 Allow one small read-only check on Earth Engine: whether the QA60 band is masked in Sentinel-2 images of 2022-23. Google's catalogue says that it is, and then the land cover of that year is made without any Sentinel-2 pixels (#915).
 
 ### To do
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
@@ -22,7 +22,6 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
-- [ ] P3 Decide the findings that are held back in [findings.csv](reference/findings/findings.csv). Each row says what is missing.
 
 ### Running
 - Nothing.

@@ -13,17 +13,13 @@ The reading was done by model agents on 24 and 25 December 2026, in batches of a
 
 ## Findings
 
-[findings.csv](findings.csv) has one row for each finding, with these states:
+[findings.csv](findings.csv) has one row for each of the 760 findings, and each has come to an end:
 
-- issue: on the tracker, with a PR if the right behaviour was clear. An issue without a PR ends with a question, or says what is missing for a fix.
-- refuted: a run or the data showed that it does not happen.
-- duplicate: the same cause as the issue that is named.
-- meant: the code or its documentation shows that it is on purpose.
-- not reached: nothing calls the code, or nothing published goes through it.
-- low: true, but nobody is misled by it.
-- held back: true or likely, but something is missing before it can be posted, and the row says what.
+- issue, 664 findings in 521 issues. 401 issues have a PR with a fix. 119 are questions to the team, as the right behaviour is not clear from the code, or because the code seems unused and could go. #14 waits for the answer to #15. Small findings that one person would fix together share an issue.
+- refuted, 76: it does not happen, or the code does what its documentation says. The row gives the reason.
+- duplicate, 20: the same cause as the issue that is named.
 
-"re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. Nearly all of these runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. "code read" means that nothing was run. Security faults are not listed here.
+"re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. "searched" means that the whole repository was searched for a use of the code. "code read" means that nothing was run. Nearly all runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. Security faults are not listed here.
 
 ## How much did the reading miss?
 
