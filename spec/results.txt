@@ -4,3 +4,20 @@ Differences above 0.001 mm: 2, largest 0.036 mm, total below zero on those: 2
 With 2% of the days removed: the reference reports 657 point-days missing, CoRE Stack 0
 Where the reference has a value, differences above 0.001 mm: 2
 On the missing ones, CoRE Stack is below the runoff of the complete record on 12 and above it on 0
+
+== Drought (check_drought.py) ==
+20000 random seasons: labels differ in 17, longest dry spell in 0; weeks per class [350940, 30336, 80043, 38681]
+  of these, 17 have a window within 1e-9 of the -60% limit
+
+Earth Engine server, trigger on. Levels are 0 normal, 1 moderate, 2 severe.
+  (0, 0, 0): Earth Engine 1, local 1
+  (1, 0, 0): Earth Engine 1, local 1
+  (1, 1, 0): Earth Engine 2, local 2
+  (1, 1, 1): Earth Engine 2, local 2
+  (2, 0, 0): Earth Engine 1, local 1
+  (2, 1, 0): Earth Engine 1, local 2   differs
+  (2, 1, 1): Earth Engine 2, local 2
+  (2, 2, 0): Earth Engine 1, local 2   differs
+  (2, 2, 1): Earth Engine 1, local 3   differs
+  (2, 2, 2): Earth Engine 3, local 3
+Dry spell flagged, normal rain, all indicators severe: Earth Engine class 0 , local 3

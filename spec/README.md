@@ -11,20 +11,27 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 |---|---|
 | [Missing](Envspec/Missing.lean) | sums that are missing when a reading is, zero filling as an explicit step, means with their count |
 | [Time](Envspec/Time.lean) | day windows with stated ends, window sums, running totals, July to June years |
-| [Runoff](Envspec/Runoff.lean) | daily curve number runoff built from the two |
+| [Classes](Envspec/Classes.lean) | levels from ordered cuts, with equality stated for each cut and a stated level for missing values |
+| [Runs](Envspec/Runs.lean) | longest run of marked days or weeks |
+| [Runoff](Envspec/Runoff.lean) | daily curve number runoff, from Missing and Time |
+| [Drought](Envspec/Drought.lean) | weekly drought classes by the 2020 manual, from all four |
 
 A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.
 
 [check.py](check.py) runs CoRE Stack's own GPU loop, with NumPy in place of CuPy, against the compiled reference. See [results.txt](results.txt).
+
+[check_drought.py](check_drought.py) does the same for the local drought rules, on 20,000 random seasons. The labels agree except in 17 seasons, all with rain exactly 60% below normal, where floating point lands on the other side of the limit. With `--gee` it runs CoRE Stack's own Earth Engine functions on a table of made-up features.
+
+Earth Engine and the local rules disagree on 3 of the 10 combinations of indicator levels. `classOf_mono` proves that worse indicators never give a milder class under the local rule. `classGEE_not_mono` shows that this fails for the Earth Engine rule. The Earth Engine trigger also reads a dry spell property that nothing sets.
 
 ## Plan
 
 The [catalogue](../reference/catalogue/) sets the order.
 
 1. Missing values and time.
-2. Rules and classes: thresholds without gaps or overlaps, first match, ties, runs of days.
+2. Rules and classes: first match and ties are still to do.
 3. Areas and zones, with units and zero denominators.
-4. A second calculation, drought or cropping intensity. If it reuses little of the above, this is a runoff case study and not a library.
+4. A third calculation, cropping intensity. Drought reused Missing and Time unchanged and needed Classes and Runs, which the catalogue had listed.
 5. Fast OCaml kernels checked with Vox and tested against the reference.
 
 ## Questions
@@ -50,4 +57,5 @@ A first search found no verified raster or map algebra library. It was not a sys
 
 * The proofs are about exact numbers. Only the comparison covers floating point.
 * The runoff definition follows CoRE Stack's own documentation. A hydrologist has not reviewed it.
+* The drought reference takes the onset week, SPI and the three indicators as inputs. It does not compute them. We have read the 2020 manual only through CoRE Stack's comments.
 * There is no raster, area or unit type yet.

@@ -1,9 +1,13 @@
 name = "envspec"
-defaultTargets = ["Envspec", "runoff"]
+defaultTargets = ["Envspec", "runoff", "drought"]
 
 [[lean_lib]]
 name = "Envspec"
 
 [[lean_exe]]
 name = "runoff"
-root = "Main"
+root = "RunoffMain"
+
+[[lean_exe]]
+name = "drought"
+root = "DroughtMain"

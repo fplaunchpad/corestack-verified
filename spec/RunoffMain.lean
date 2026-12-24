@@ -1,18 +1,11 @@
 import Envspec
+import Envspec.Parse
 
 /-! Reference program. The first line holds S1 S2 S3. Each later line is a
 rain series, one reading a day, with `-` for a missing one. Fractions are
 written n/d. Prints the runoff from the sixth day on, in the same form. -/
 
 open Envspec
-
-def parseRat (s : String) : Option Rat := do
-  let [n, d] := s.splitOn "/" | none
-  let d ← d.toNat?
-  if d == 0 then none else return ((← n.toInt?) : Rat) / (d : Rat)
-
-def parseReading (s : String) : Option Reading :=
-  if s == "-" then some none else (parseRat s).map some
 
 def main (args : List String) : IO Unit := do
   let [path] := args | throw (IO.userError "usage: runoff FILE")
