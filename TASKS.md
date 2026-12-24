@@ -2,10 +2,9 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-24 18:33 IST)
+## Priorities (updated 2026-12-24 18:41 IST)
 
 ### Needs KC
-- [ ] P1 Decide whether to start the first round of specification against review: three cases, 12 agents.
 - [ ] P2 Decide when to ask Alina for a view on #13 to #20. #13 has the largest measured effect.
 
 ### To do
@@ -15,16 +14,18 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 - [ ] P3 Find which pipeline made each of the 792 published drought layers. A first survey was stopped because the public server was slow. Ask the CoRE Stack team instead.
-- [ ] P2 Run the report code for the areas of lakes and forests, which look too large, and for the terrain of a group of watersheds, which reads columns that the workbook lacks.
+- [ ] P2 Draft issues for two confirmed faults in the reports: forest and lake areas are 13 per cent too large at 20 degrees north, and the terrain section for a group of watersheds is always missing.
 
 ### Running
-- An agent specifies curve numbers and the first five days of runoff.
+- First round of specification against review, on three cases.
 
 ### Waiting on others
-- CoRE Stack team: review of the rounding fix ([1634](https://github.com/core-stack-org/core-stack-backend/pull/1634)), the dry spell fix ([1635](https://github.com/core-stack-org/core-stack-backend/pull/1635)), the last year of water bodies ([1636](https://github.com/core-stack-org/core-stack-backend/pull/1636)) and the rain index ([1637](https://github.com/core-stack-org/core-stack-backend/pull/1637)).
+- CoRE Stack team: review of the rounding fix ([1634](https://github.com/core-stack-org/core-stack-backend/pull/1634)), the dry spell fix ([1635](https://github.com/core-stack-org/core-stack-backend/pull/1635)), the last year of water bodies ([1636](https://github.com/core-stack-org/core-stack-backend/pull/1636)), the rain index ([1637](https://github.com/core-stack-org/core-stack-backend/pull/1637)) and the slope and days in runoff ([1638](https://github.com/core-stack-org/core-stack-backend/pull/1638)).
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #16, #17 and #20.
 
 ### Done recently
+- [x] 2026-12-24 Reported the slope in degrees ([#26](https://github.com/fplaunchpad/core-stack-backend/issues/26)) and the extra day ([#27](https://github.com/fplaunchpad/core-stack-backend/issues/27)) in the Earth Engine runoff, and opened a pull request.
+- [x] 2026-12-24 Specified curve numbers and the first five days of runoff, and checked them against the fix of 11 December 2026.
 - [x] 2026-12-24 Reported that the rain index marks weeks of normal rain as drought in the Earth Engine layers ([#25](https://github.com/fplaunchpad/core-stack-backend/issues/25)), and opened a pull request.
 - [x] 2026-12-24 Picked five cases with sealed answers for the test of specification against review.
 - [x] 2026-12-24 Checked 40 random entries of the catalogue: 5 of 40 formulas and 10 of 40 lists of building blocks are wrong ([catalogue](reference/catalogue/README.md)).

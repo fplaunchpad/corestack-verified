@@ -58,6 +58,9 @@ end Window
 /-- One reading a day. -/
 abbrev Series := Int → Reading
 
+/-- One series from two records: `old` before day `start`, `new` from it on. -/
+def joined (start : Int) (old new : Series) : Series := fun x => if x < start then old x else new x
+
 /-- The sum over a window, missing when any of its days is. -/
 def windowTotal (w : Window) (s : Series) (d : Int) : Reading := total ((w.days d).map s)
 

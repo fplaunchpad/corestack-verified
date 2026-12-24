@@ -100,3 +100,10 @@ Soil C: threshold 28.6 mm, point-days changed 0, runoff lost 0.00 mm, year total
 Soil D: threshold 23.0 mm, point-days changed 2, runoff lost 0.05 mm, year total 1694 mm
 Synthetic, five wet days, five dry, then 100 mm on soil C: total below zero in 43%, runoff there [0.], elsewhere [23.77]
 Small example: 0.3 mm, 0.1 mm, five dry days, 100 mm. Total -7.5e-09, runoff 0.0
+
+== Slope and days in the Earth Engine runoff (slope_days.py) ==
+median slope in degrees [2.2, 2.7, 2.1, 1.9, 2.2, 3.1, 2.0, 2.1, 1.9, 2.1, 2.1, 1.4, 2.1, 2.2, 8.0, 2.2, 2.1, 1.9, 3.0, 2.1, 4.2, 2.7, 2.2, 2.2]
+as it is  mean 26.1 mm, 23 places with runoff [36, 2, 46, 168, 58, 0, 20, 33, 21, 8, 0, 37, 24, 92, 0, 11, 18, 21, 0, 12, 6, 0, 3, 11]
+gradient  mean 21.4 mm, 23 places with runoff [28, 1, 34, 151, 48, 0, 15, 25, 18, 5, 0, 28, 20, 79, 0, 10, 12, 16, 0, 8, 5, 0, 2, 8]
+14 days   mean 24.5 mm, 20 places with runoff [36, 0, 46, 168, 57, 0, 14, 33, 21, 8, 0, 37, 7, 90, 0, 11, 17, 21, 0, 12, 6, 0, 3, 2]
+fix-runoff-slope-and-days mean 20.3 mm, 20 places with runoff [28, 0, 34, 151, 47, 0, 11, 25, 18, 5, 0, 28, 6, 78, 0, 10, 12, 16, 0, 8, 5, 0, 2, 2]

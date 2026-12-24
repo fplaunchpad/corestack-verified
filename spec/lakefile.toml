@@ -1,5 +1,5 @@
 name = "envspec"
-defaultTargets = ["Envspec", "runoff", "drought", "cropping", "water", "calendar"]
+defaultTargets = ["Envspec", "runoff", "drought", "cropping", "water", "calendar", "curve"]
 
 [[lean_lib]]
 name = "Envspec"
@@ -23,3 +23,7 @@ root = "WaterMain"
 [[lean_exe]]
 name = "calendar"
 root = "CalendarMain"
+
+[[lean_exe]]
+name = "curve"
+root = "CurveMain"

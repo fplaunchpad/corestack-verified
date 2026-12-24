@@ -13,6 +13,8 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Time](Envspec/Time.lean) | day windows with stated ends, window sums, running totals, July to June years |
 | [Classes](Envspec/Classes.lean) | levels from ordered cuts, with equality stated for each cut and a stated level for missing values |
 | [Runs](Envspec/Runs.lean) | longest run of marked days or weeks |
+| [Quotient](Envspec/Quotient.lean) | comparing quotients |
+| [Exp](Envspec/Exp.lean) | exponentials as a parameter with four stated facts, and a rational one that runs |
 | [Runoff](Envspec/Runoff.lean) | daily curve number runoff, from Missing and Time |
 | [Drought](Envspec/Drought.lean) | weekly drought classes by the 2020 manual, from all four |
 | [Area](Envspec/Area.lean) | area of the pixels of a zone that meet a condition, hectares, shares |
@@ -20,6 +22,8 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Water](Envspec/Water.lean) | surface water by season, from Area, Time and Missing |
 | [Calendar](Envspec/Calendar.lean) | consecutive blocks of days, leap years, months, dates as day numbers, from Time |
 | [Weeks](Envspec/Weeks.lean) | the 52 standard weeks, four-week windows, the windows of a drought season, from Calendar and Drought |
+| [Curve](Envspec/Curve.lean) | curve numbers and retentions from land cover, soil and slope, from Exp, Runoff and Water |
+| [FirstDays](Envspec/FirstDays.lean) | runoff of 1 to 5 July from two yearly records, from Runoff and Calendar |
 
 A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.
 
@@ -35,11 +39,32 @@ Earth Engine and the local rules disagree on 3 of the 10 combinations of indicat
 
 [check_calendar.py](check_calendar.py) compares the calendar with the local drought code for every day of 2000 to 2030. Nothing differs, and the local calendar tests pass on the Lean calendar. It also runs the Earth Engine functions against a small Python stand-in for `ee`, without Earth Engine, and prints the dates they read. A "28-day" rainfall total there has 29 days (`closed_28_is_29`), and the 8-day ET images are taken as the 8 days before their date.
 
+[check_curve.py](check_curve.py) compares curve numbers, retentions and the runoff of 1 to 5 July with the local code before and after `d339b68f`, and with the Earth Engine formulas. It evaluates those locally, so it does not use Earth Engine.
+
+What the commit, its tests and the comments say was intended:
+
+* The slope is a gradient in m/m, and a missing slope is flat. The code before the fix read landform labels as slopes.
+* Soil code 0 and the codes 11 to 14 are group D. Plantation counts as trees.
+* Water has retention 0, so all rain on it runs off. The test says this is provisional.
+* The antecedent rain of 1 to 5 July includes 26 to 30 June, from the record of the year before. Without that record those days have no runoff.
+
+We read the fixed code before writing the spec, so agreement with it is weak evidence. The local code after the fix agrees with the spec on every cover, soil and slope tried, once curve numbers below 30 are raised to 30 as the code does. No comment gives a reason for that limit. It affects dry ground, for all covers but crops, built-up land and water on soil A and for forest on soil B, and average ground only for forest on nearly flat soil A. For forest on soil A it can make dry and average ground the same (`floor_merges_classes`).
+
+The proofs show that ground that is wetter, steeper or of a less permeable group never gives less runoff, for any exponential with the four facts. `number_cover` records an oddity of the table: bare ground gives less runoff than crops.
+
+The Earth Engine code differs in five ways, besides its runoff formula and antecedent window:
+
+* It takes the slope in degrees, so almost any land counts as steep (`slope_saturates`). This is very likely a fault: the local downloader turns degrees into a gradient for the same formula.
+* It takes codes 11 to 13 as A to C, the group of drained land. This is a different but reasonable choice.
+* It gives water, flooded vegetation and soil code 0 the number 0, which stands for a retention of -254 mm (`storage_zero`). For soil code 0 the local fix decided on D. For water the intent is open.
+* It adds up 15 days of runoff for a period with 14 days of rain (`steps_back`). The extra day is the one before the period, so 30 June counts in the year from 1 July. This is very likely a fault.
+* It has no least number of 30. Neither version gives a reason.
+
 ## Are these the intended definitions?
 
 A past fix records what the team decided was right. [history.py](history.py) replays the runoff fix `d339b68f` of 11 December 2026 on a year of rain. The spec differs from the code before it on 1,262 of 1,265 runoff days over four soils, and from the code after it on none. The commit message and tests also state the formula, the limits 35 and 52.5 mm, and that the five days are those before the day.
 
-This is weaker than it looks, because we wrote the spec after reading the fixed code. A fix made after the spec, or one we have not read, is a better test. The fix also changed soil groups, slope and land cover, which the spec takes as inputs and cannot check.
+This is weaker than it looks, because we wrote the spec after reading the fixed code. A fix made after the spec, or one we have not read, is a better test. The fix also changed soil groups, slope and land cover, which [check_curve.py](check_curve.py) covers.
 
 Cropping intensity had a fix on 30 December 2025, `69a03e27`, which makes the "ever cropped" area start in 2017 whichever years are asked for. We read this fix before writing the spec. For a layer starting in 2019, the spec differs from the code before the fix on 9 of 9 values and from the code after it on none.
 
@@ -80,6 +105,8 @@ A first search found no verified raster or map algebra library. It was not a sys
 
 * The proofs are about exact numbers. Only the comparison covers floating point.
 * The runoff definition follows CoRE Stack's own documentation. A hydrologist has not reviewed it.
+* The curve number table and formulas are those in the code. From memory, not from a source we opened: most rows match the SCS tables for woods, pasture and crops in good condition, the row for bare ground matches pasture in fair condition, and the slope formula is the one in the SWAT manual.
+* The proofs about curve numbers hold for the exponential only as far as `Growth` describes it. The comparison covers its value.
 * The drought reference takes the onset week, SPI and the three indicators as inputs. It does not compute them. We have read the 2020 manual only through CoRE Stack's comments.
 * The class of a water pixel assumes that late water was there all year (`late_water_counts_early`). We specify the class from its months but compare only the areas.
 * Areas are plain numbers. There is no raster or unit type yet, and pixels cut by the edge of a zone are not modelled.

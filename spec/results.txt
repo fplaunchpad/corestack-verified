@@ -113,3 +113,62 @@ current, made to 2019 and then extended to 2021: 6 of 15 differ, largest 0.2137
     window dates and week counts differ from the ones above in 0 of 696 seasons
     onset and last window start: 2017-06-25 and 2017-10-29, 2018-06-27 and 2018-10-31, 2019-06-25 and 2019-10-29, 2020-06-24 and 2020-10-28, 2021-06-25 and 2021-10-29, 2022-06-25 and 2022-10-29
     days from 1 January to onset, modulo 7: 0, 2, 0, 0, 0, 0
+
+== Curve numbers and the first five days (check_curve.py) ==
+1. Land cover classes and soil codes
+  IndiaSAT, before the fix: 12 of 168 months and classes differ [(13, 'shrub', 'trees')]
+  IndiaSAT, after the fix: 0 of 168 months and classes differ
+  soil code: group in the spec if drained, if not; crops number before, after, Earth Engine
+     0: D D; 0 85 0
+     1: A A; 64 64 64
+     2: B B; 75 75 75
+     3: C C; 82 82 82
+     4: D D; 85 85 85
+    11: A D; 85 85 64
+    12: B D; 85 85 75
+    13: C D; 85 85 82
+    14: D D; 85 85 85
+2. Retentions: 8 covers, 4 soils, 14 slopes
+  rational exponential against math.exp: largest difference in the number 1e-12
+  after, against the spec: 53 of 448 differ by more than 0.01 mm (dry 53, average 7, wet 0)
+    dry differs on [('bare', 'A'), ('grass', 'A'), ('shrub', 'A'), ('trees', 'A'), ('trees', 'B')]
+  after, against the spec with a least number of 30: 0 of 448 differ by more than 0.01 mm (dry 0, average 0, wet 0)
+  before, landform label 1 read as slope: 291 of 448 differ by more than 0.01 mm (dry 254, average 288, wet 283)
+  before, landform label 5 read as slope: 291 of 448 differ by more than 0.01 mm (dry 254, average 288, wet 283)
+  before, landform label 11 read as slope: 291 of 448 differ by more than 0.01 mm (dry 254, average 288, wet 283)
+  crops, soil C, slope 0.01: spec [157.   65.9  28.7], after [157.   65.9  28.7], before [102.4  43.   18.7]
+  crops, soil code 0, slope 0.01: before [0. 0. 0.], after [125.9  52.9  23. ]
+  crops, soil code 13, slope 0.01: before [125.9  52.9  23. ], after [125.9  52.9  23. ]
+  Dynamic World class 8 (snow and ice), soil D, slope 0.01: after [136.   57.1  24.8], the same as bare [136.   57.1  24.8]; Earth Engine number 0
+3. Earth Engine formulas against the spec
+  slope in degrees, as the pipeline gives it, land only: 277 of 336 differ by more than 0.01 mm (dry 277, average 270, wet 258)
+  slope as a gradient, land only: 0 of 336 differ by more than 0.1 mm (dry 0, average 0, wet 0)
+    largest difference there 0.082 mm, from 2.718 for e
+    slope as a gradient, water and flooded: Earth Engine [-254.], spec [0.]
+  runoff in mm of 100 mm of rain on crops, soil C, on dry, average and wet ground, with the same runoff formula
+    slope    0: spec  19.2  47.6  71.0   Earth Engine retentions  19.2  47.6  71.0
+    slope 0.01: spec  20.9  49.3  72.3   Earth Engine retentions  34.8  62.1  80.6
+    slope 0.03: spec  23.8  52.3  74.3   Earth Engine retentions  34.8  62.2  80.6
+    slope 0.05: spec  26.2  54.6  75.8   Earth Engine retentions  34.8  62.2  80.6
+    slope  0.1: spec  30.2  58.3  78.2   Earth Engine retentions  34.8  62.2  80.6
+  crops, soil code 13, slope 0.05 as a gradient: retentions after [106.7  44.8  19.5], Earth Engine [132.8  55.8  24.2]
+  crops, soil code 11, slope 0.05 as a gradient: retentions after [106.7  44.8  19.5], Earth Engine [340.2 142.9  62.1]
+  crops, soil code 0, slope 0.05 as a gradient: retentions after [106.7  44.8  19.5], Earth Engine [-254. -254. -254.]
+4. The runoff of 1 to 5 July
+  Real rain, 26 June 2020 on, 9 series: 45 days without runoff if the older record is missing, all in the first five days: True
+  before, against the spec with the older record: 45 of 45 differ on 1 to 5 July, 197 of 1062 later
+    before, days without a value: 45 on 1 to 5 July, 0 later
+  after: 0 of 45 differ on 1 to 5 July, 0 of 1062 later
+  after, without an older record, against the spec without one: 0 of 45 differ on 1 to 5 July, 0 of 1062 later
+    rain on 1 to 5 July 31.9 mm on average, runoff in the spec 6.79 mm
+  Random heavy rain, 1000 series, 5 days before and 10 after: runoff on 1 to 5 July 25.6 mm of 74 mm rain
+  after: 0 of 5000 differ on 1 to 5 July, 0 of 5000 later
+  control, lead-in in reverse order: 657 of 5000 differ on 1 to 5 July, 0 of 5000 later
+  control, lead-in one day early: 623 of 5000 differ on 1 to 5 July, 0 of 5000 later
+  control, lead-in of zeros: 1455 of 5000 differ on 1 to 5 July, 0 of 5000 later
+  lead-in dates that are not 26 to 30 June, 2000 to 2030: 0
+5. The days that Earth Engine adds up for a period
+  fortnight from 2020-07-01: runoff of 15 days, 2020-06-30 to 2020-07-14; rain filter 2020-07-01 to 2020-07-14, 14 days; next period starts 2020-07-15
+  year from 2020-07-01: runoff of 365 days, 2020-06-30 to 2021-06-29; rain filter 2020-07-01 to 2021-06-29, 364 days; next period starts 2021-06-30
+    antecedent days for a day d: d-3 to d+0
+    local runoff on crops, soil D, summed over 8 fortnights from 1 July 2020: 71.5 mm with 14 days each, 74.0 mm with the day before as well

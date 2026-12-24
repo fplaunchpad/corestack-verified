@@ -1,4 +1,5 @@
 import Envspec.Time
+import Envspec.Quotient
 
 /-! # Daily runoff by the SCS curve number method
 
@@ -35,6 +36,46 @@ theorem daily_isSome (rain : Series) (S1 S2 S3 : Rat) (d : Int) :
     · subst h; exact a
     · exact b x (by omega) (by omega)
   · intro h; exact ⟨h d (by omega) (by omega), fun x a b => h x (by omega) (by omega)⟩
+
+/-- More antecedent rain never selects a larger retention. -/
+theorem retention_antitone (P5 P5' S1 S2 S3 : Rat) (h : P5 ≤ P5') (h2 : S2 ≤ S1) (h3 : S3 ≤ S2) :
+    retention P5' S1 S2 S3 ≤ retention P5 S1 S2 S3 := by
+  unfold retention; split <;> split <;> (try split) <;> grind
+
+/-- Ground that can hold less never gives less runoff. -/
+theorem scs_antitone (P S S' : Rat) (hP : 0 ≤ P) (hS : 0 ≤ S) (h : S ≤ S') : scs P S' ≤ scs P S := by
+  have nonneg : ∀ a : Rat, 0 ≤ a → 0 ≤ a * a := fun a ha => Rat.mul_nonneg ha ha
+  unfold scs
+  split
+  · split
+    · exact Rat.le_refl
+    · rename_i k
+      by_cases z : P - S/5 + S = 0
+      · rw [z, Rat.div_def, Rat.inv_zero, Rat.mul_zero]; exact Rat.le_refl
+      · have := nonneg (P - S/5) (by grind)
+        exact (le_div_iff (by grind)).mpr (by grind)
+  · rename_i k
+    rw [if_neg (by grind)]
+    by_cases z : P - S/5 + S = 0
+    · have a : P = 0 := by grind
+      have b : S = 0 := by grind
+      have c : S' = 0 := by grind
+      rw [b, c]; exact Rat.le_refl
+    · rw [div_le_div_iff (by grind) (by grind)]
+      have a := Rat.mul_le_mul_of_nonneg_right (show P - S'/5 ≤ P - S/5 by grind) (show 0 ≤ P - S'/5 by grind)
+      have b := Rat.mul_le_mul_of_nonneg_left (show P - S'/5 ≤ P - S/5 by grind) (show 0 ≤ P - S/5 by grind)
+      have c := Rat.mul_le_mul_of_nonneg_right (Rat.le_trans a b) (show 0 ≤ P - S/5 + S by grind)
+      have e := Rat.mul_le_mul_of_nonneg_left (show P - S/5 + S ≤ P - S'/5 + S' by grind) (nonneg (P - S/5) (by grind))
+      exact Rat.le_trans c e
+
+/-- Ground that holds nothing lets all rain run off. -/
+theorem scs_zero (P : Rat) (h : 0 ≤ P) : scs P 0 = P := by
+  have e : P - 0/5 = P := by grind
+  unfold scs
+  rw [if_neg (by grind), e, show P + 0 = P by grind]
+  by_cases z : P = 0
+  · subst z; decide +kernel
+  · exact Rat.mul_div_cancel z
 
 /-- A date filter from four days before the end of day `d` up to that end
     selects day `d` and three earlier days. It is not the antecedent window. -/
@@ -77,3 +118,6 @@ end Envspec.Runoff
 #print axioms Envspec.slide
 #print axioms Envspec.Runoff.daily_isSome
 #print axioms Envspec.Runoff.loop_correct
+#print axioms Envspec.Runoff.retention_antitone
+#print axioms Envspec.Runoff.scs_antitone
+#print axioms Envspec.Runoff.scs_zero
