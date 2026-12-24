@@ -36,3 +36,12 @@ Bhavnagar_without_sum-d5cdc25.tsv   flagged 0 of 116 watersheds, 0 of 812 annual
 Chintamani-44ee50a.tsv   flagged 0 of 114 watersheds, 0 of 1026 annual rows
 Chintamani-d156599.tsv   flagged 114 of 114 watersheds, 1026 of 1026 annual rows
 Chintamani-d5cdc25.tsv   flagged 0 of 114 watersheds, 0 of 1026 annual rows
+Bhavnagar-44ee50a.areas   area mismatches 0 of 116
+Bhavnagar-d156599.areas   area mismatches 0 of 116
+Bhavnagar-d5cdc25.areas   area mismatches 0 of 116
+Bhavnagar_without_sum-44ee50a.areas   area mismatches 0 of 116
+Bhavnagar_without_sum-d156599.areas   area mismatches 116 of 116
+Bhavnagar_without_sum-d5cdc25.areas   area mismatches 0 of 116
+Chintamani-44ee50a.areas   area mismatches 0 of 114
+Chintamani-d156599.areas   area mismatches 114 of 114
+Chintamani-d5cdc25.areas   area mismatches 0 of 114

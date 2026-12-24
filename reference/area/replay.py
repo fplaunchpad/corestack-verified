@@ -10,6 +10,7 @@ import textwrap
 import zipfile
 from decimal import Decimal
 from pathlib import Path
+from fractions import Fraction
 
 import pandas as pd
 
@@ -87,6 +88,13 @@ def downstream(backend, frames):
               outputs[1].loc["2_28284", "lulc_crop_percent"])
 
 
+def fraction(value):
+    if value is None:
+        return "-"
+    q = Fraction(str(value))
+    return f"{q.numerator}/{q.denominator}"
+
+
 def replay(place, data, end, backend, output, expected_uids):
     key = f"total_cropable_area_ever_hydroyear_2017_{end}"
     features = [f["properties"] for f in data["features"]]
@@ -101,6 +109,10 @@ def replay(place, data, end, backend, output, expected_uids):
         frame = pd.read_excel(io.BytesIO(out.getvalue())).set_index("UID").sort_index()
         assert frame.index.is_unique and set(frame.index) == set(source)
         runs.append(frame)
+        with (output / f"{place}-{rev[:7]}.areas").open("w") as f:
+            for p in features:
+                cell = hundredths(frame.loc[p["uid"], "sum_area_in_ha"])
+                print(fraction(p.get(key)), fraction(p.get("sum")), cell, sep="\t", file=f)
         rejected = set()
         flagged = 0
         with (output / f"{place}-{rev[:7]}.tsv").open("w") as f:

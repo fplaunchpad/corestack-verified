@@ -9,11 +9,10 @@ Use Python 3.12 and Lean 4.32.2 (via elan and the parent toolchain file). In thi
 ```sh
 python -m pip install pandas==3.1.2 openpyxl==3.1.5
 ../../native/fetch.sh
-python replay.py /path/to/core-stack-backend ../../native/chintamani.json run
-lean --run Area.lean run/*.tsv
+./check.sh /path/to/core-stack-backend ../../native/chintamani.json
 ```
 
-Skip the fetch if you already have the pinned file. If the server has changed, substitute [the input ZIP](https://drive.google.com/file/d/1xLy0xVHvKgpAymla4wV3B3gLT7OqybYe/view) (project Drive access) for the JSON argument. Use a fresh output directory. Compare the counts with [results.txt](results.txt). Each TSV row gives the watershed ID, starting year, area cropped once, twice and three times and the union over all years, in hundredths of a hectare. Typecheck the theorem without external data with `lean Area.lean`.
+Skip the fetch if you already have the pinned file. If the server has changed, substitute [the input ZIP](https://drive.google.com/file/d/1xLy0xVHvKgpAymla4wV3B3gLT7OqybYe/view) (project Drive access) for the JSON argument. The script uses a fresh temporary directory and compares all counts with [results.txt](results.txt). Each TSV row gives the watershed ID, starting year, area cropped once, twice and three times and the union over all years, in hundredths of a hectare. Typecheck the two modules without external data with `lean Area.lean` and `lean Resolve.lean`.
 
 The script checks the input digests before extracting and running `create_excel_crop_inten` and two blocks of the indicator code. It supplies pandas, a logger and the workbook tab name. It writes real XLSX files in memory, reads them back and checks the watershed IDs and the annual intensities. Our run used the same pinned files obtained through GitHub and checked against the local Git object IDs. To run offline, pass a directory containing `<full commit>.py` for each of the three writers along with `bhavnagar.json` and the December `mws_indicators.py` in place of the Git checkout.
 
@@ -50,3 +49,13 @@ Python and Lean flagged the same rows. The extraction, units, identity of rows, 
 ## A case this check cannot catch
 
 We gave the December writer a synthetic record with only an ID and watershed area, then the same record with explicit zeroes for all the crop fields. The two worksheet rows were identical. The area inequality passes on both. If absence matters, preserve it when reading the input. Once the writer has filled the cells, a checker with only those cells has lost the distinction. This exercise tests the representation. Whether a particular missing field should block a report depends on the agreed input contract.
+
+## Can we make the fix stick?
+
+[Resolve.lean](Resolve.lean) implements the rule in executable Lean. A watershed and a period are assumed to have been selected. The new column supplies hectares. The legacy column supplies square metres. The reader proves that a period value alone is returned unchanged and that a legacy value alone is converted so that multiplying back by 10,000 recovers the original quantity.
+
+Two cases require a policy decision. We propose preserving absence as `missing` and returning `conflict` if two values disagree beyond a tolerance. These differ from the upstream defaults. The theorems characterise absence, agreement and rejection for all inputs, parametrised by the tolerance. The replay adapter accepts nonnegative fractions and uses 10⁻⁹ ha for agreement as an experiment. This is distinct from the 0.005 ha allowance when comparing with a rounded workbook cell. The two Bhavnagar representations differ by at most 2 × 10⁻¹³ ha after decimal conversion in this replay.
+
+The Python adapter matches rows by UID and supplies the two optional inputs as fractions of their parsed decimal values, plus the reported area in hundredths of a hectare. Lean runs the proved reader on these inputs. It rejects the old area value in all 114 Chintamani rows and all 116 altered Bhavnagar rows. All post-fix areas agree within the display allowance. The Python extraction, choice of fields, matching and display comparison are outside the proof.
+
+To repeat the mutation experiment, copy Resolve.lean to a temporary file, remove the `#guard` examples and change the period-only branch to `| some _, none => .area ⟨0⟩`. Lean rejects the proof of `periodOnly`. The regression contradicts the statement for any nonzero input. This is a guard on the Lean implementation while the specification is retained and the module is checked. It has no effect on the upstream Python build.
