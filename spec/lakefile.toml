@@ -1,0 +1,9 @@
+name = "envspec"
+defaultTargets = ["Envspec", "runoff"]
+
+[[lean_lib]]
+name = "Envspec"
+
+[[lean_exe]]
+name = "runoff"
+root = "Main"

@@ -1,0 +1,53 @@
+# A specification library for environmental calculations
+
+An early Lean library of reusable definitions for calculations like those in CoRE Stack. It needs Lean 4.32.2 and nothing else.
+
+```sh
+lake build
+python check.py BACKEND_GIT RAIN.json WORKDIR
+```
+
+| Module | Gives |
+|---|---|
+| [Missing](Envspec/Missing.lean) | sums that are missing when a reading is, zero filling as an explicit step, means with their count |
+| [Time](Envspec/Time.lean) | day windows with stated ends, window sums, running totals, July to June years |
+| [Runoff](Envspec/Runoff.lean) | daily curve number runoff built from the two |
+
+A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.
+
+[check.py](check.py) runs CoRE Stack's own GPU loop, with NumPy in place of CuPy, against the compiled reference. See [results.txt](results.txt).
+
+## Plan
+
+The [catalogue](../reference/catalogue/) sets the order.
+
+1. Missing values and time.
+2. Rules and classes: thresholds without gaps or overlaps, first match, ties, runs of days.
+3. Areas and zones, with units and zero denominators.
+4. A second calculation, drought or cropping intensity. If it reuses little of the above, this is a runoff case study and not a library.
+5. Fast OCaml kernels checked with Vox and tested against the reference.
+
+## Questions
+
+* Can a small library keep independent implementations of a model faithful to one definition?
+* How much of the second calculation comes from the library?
+* Does it find faults that structured reading misses? One agent filling in a form about dates found two of the three runoff faults, without proofs. The rounding fault came from a condition that a proof needed.
+
+## Related work
+
+* [Cedar](https://arxiv.org/abs/2407.01688) tests production Rust against an executable Lean model. We use the same method for code that we did not write and that has no agreed definition.
+* [Altuntas et al.](https://arxiv.org/abs/2510.13425) argue that formal methods are rare in climate modelling for lack of representations and tools made for it. They verify a bug fix in an ocean mixing scheme with CIVL.
+* A [December 2026 preprint](https://www.preprints.org/manuscript/202612.0183) formalises a simplified Xinanjiang rainfall-runoff model in Lean and proves compiled networks equivalent to it. We have read only search summaries.
+* [Monat, Fromherz and Merigoux](https://arxiv.org/abs/2403.08935) formalise date arithmetic and find ambiguities in the French housing benefits code. It is the closest in spirit to the time module.
+* [Ricciotti and Cheney](https://arxiv.org/abs/2003.11331) formalise SQL with nulls.
+* [Lean units](https://reservoir.lean-lang.org/@ecyrbe/lean-units) and [dimensional analysis](https://arxiv.org/abs/2509.13142) exist. We should reuse or follow them.
+* [Sliding windows](https://www.isa-afp.org/entries/Sliding_Window_Algorithm.html) are verified in Isabelle for associative operators. Rounded addition is not associative.
+* [Metamorphic tests](https://hess.copernicus.org/articles/28/2505/2024/) have been applied to hydrological models.
+
+A first search found no verified raster or map algebra library. It was not a systematic review.
+
+## Limits
+
+* The proofs are about exact numbers. Only the comparison covers floating point.
+* The runoff definition follows CoRE Stack's own documentation. A hydrologist has not reviewed it.
+* There is no raster, area or unit type yet.
