@@ -1,0 +1,10 @@
+banas_kantha_tharad_drought: Earth Engine, {'dry spells': 898, 'cut off by season end': 93}
+atecf_mh_jalgaon_199_drought: Earth Engine, {'dry spells': 273}
+atecf_rj_jaisalmer_335_drought: Earth Engine, {'dry spells': 412, 'cut off by season end': 51}
+tatamotors_mh_sangli_381_drought: Earth Engine, {'dry spells': 48}
+raj_samand_bhim_drought: local, {'dry spells': 254, 'no class': 69}
+ajmer_bhinay_drought: local, {'dry spells': 282}
+koraput_koraput_drought: local, {'dry spells': 420, 'no class': 7}
+yavatmal_arni_drought: local, {'dry spells': 137}
+Earth Engine: 1631 seasons with a dry spell, 144 cut off by the season end, 0 unexplained
+local: 1093 seasons with a dry spell, 0 cut off by the season end, 0 unexplained

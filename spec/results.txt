@@ -21,3 +21,13 @@ Earth Engine server, trigger on. Levels are 0 normal, 1 moderate, 2 severe.
   (2, 2, 1): Earth Engine 1, local 3   differs
   (2, 2, 2): Earth Engine 3, local 3
 Dry spell flagged, normal rain, all indicators severe: Earth Engine class 0 , local 3
+
+== Past runoff fix (history.py) ==
+soil A, before d339b68f: 106 of 106 runoff days differ, largest 4.17 mm, total 19.9 mm against 10.1
+soil A, after d339b68f: 0 of 106 runoff days differ, largest 0.00 mm, total 10.1 mm against 10.1
+soil B, before d339b68f: 264 of 264 runoff days differ, largest 4.11 mm, total 54.2 mm against 32.2
+soil B, after d339b68f: 0 of 264 runoff days differ, largest 0.00 mm, total 32.2 mm against 32.2
+soil C, before d339b68f: 397 of 399 runoff days differ, largest 3.89 mm, total 99.0 mm against 67.8
+soil C, after d339b68f: 0 of 399 runoff days differ, largest 0.00 mm, total 67.8 mm against 67.8
+soil D, before d339b68f: 495 of 496 runoff days differ, largest 3.62 mm, total 128.6 mm against 94.1
+soil D, after d339b68f: 0 of 496 runoff days differ, largest 0.00 mm, total 94.1 mm against 94.1

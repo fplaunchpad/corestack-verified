@@ -24,6 +24,14 @@ A reader can check a definition without reading a proof. `Window.previous 5` and
 
 Earth Engine and the local rules disagree on 3 of the 10 combinations of indicator levels. `classOf_mono` proves that worse indicators never give a milder class under the local rule. `classGEE_not_mono` shows that this fails for the Earth Engine rule. The Earth Engine trigger also reads a dry spell property that nothing sets.
 
+## Are these the intended definitions?
+
+A past fix records what the team decided was right. [history.py](history.py) replays the runoff fix `d339b68f` of 11 December 2026 on a year of rain. The spec differs from the code before it on 1,262 of 1,265 runoff days over four soils, and from the code after it on none. The commit message and tests also state the formula, the limits 35 and 52.5 mm, and that the five days are those before the day.
+
+This is weaker than it looks, because we wrote the spec after reading the fixed code. A fix made after the spec, or one we have not read, is a better test. The fix also changed soil groups, slope and land cover, which the spec takes as inputs and cannot check.
+
+The local drought rules have had no fix. Their test table records one decision that the manual leaves open: two severe indicators and one normal give moderate.
+
 ## Plan
 
 The [catalogue](../reference/catalogue/) sets the order.
