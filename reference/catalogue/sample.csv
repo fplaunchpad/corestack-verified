@@ -1,0 +1,361 @@
+entry,claim,verdict,evidence
+village-to-mws-distance-score,location,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,formula,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,inputs_outputs,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,units,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,time,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,missing,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,arithmetic,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,versions,right,"stats_generator/mws_indicators.py:1059-1125,1684-1698"
+village-to-mws-distance-score,blocks,wrong,"[omission] missing block: Missing values, Units/rounding; stats_generator/mws_indicators.py:1096-1100,1113-1122"
+degradation-change,location,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,formula,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,inputs_outputs,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,units,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,time,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,missing,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,arithmetic,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,versions,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+degradation-change,blocks,right,"computing/change_detection/change_detection.py:119-130,175-203; change_detection_local.py:45-58,159-161,351-358,392-402"
+clart-class,location,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,formula,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,inputs_outputs,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,units,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,time,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,missing,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,arithmetic,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,versions,right,"computing/clart/clart.py:86-89,166-215"
+clart-class,blocks,right,"computing/clart/clart.py:86-89,166-215"
+cropping-intensity-formula,location,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,formula,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,inputs_outputs,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,units,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,time,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,missing,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,arithmetic,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,versions,right,computing/local_compute_helper.py:1488-1497
+cropping-intensity-formula,blocks,right,computing/local_compute_helper.py:1488-1497
+caste-share-population,location,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,formula,wrong,[material] dpr/gen_tehsil_report.py:2450-2461: populations are summed only over villages that pass both tests; the entry gives the formula without this restriction
+caste-share-population,inputs_outputs,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,units,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,time,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,missing,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,arithmetic,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,versions,right,dpr/gen_tehsil_report.py:2409-2486
+caste-share-population,blocks,wrong,"[omission] missing block: Missing values; dpr/gen_tehsil_report.py:2424,2428,2463-2473"
+rainfall-deviation-class,location,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,formula,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,inputs_outputs,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,units,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,time,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,missing,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,arithmetic,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,versions,right,"computing/drought/generate_layers.py:479-482,1069-1075; computing/drought/local/mws.py:463-469; local/rules.py:19"
+rainfall-deviation-class,blocks,wrong,[omission] missing block: Missing values; computing/drought/local/mws.py:464-466
+moisture-adequacy-window,location,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,formula,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,inputs_outputs,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,units,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,time,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,missing,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,arithmetic,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,versions,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+moisture-adequacy-window,blocks,right,"computing/drought/generate_layers.py:952-1010; computing/drought/local/moisture.py:28-32,48-71,102-104; local/mws.py:633-640"
+drought-severity-class,location,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,formula,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,inputs_outputs,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,units,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,time,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,missing,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,arithmetic,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,versions,right,computing/drought/generate_layers.py:1242-1283; computing/drought/local/rules.py:62-71; local/classify.py:79-85
+drought-severity-class,blocks,wrong,"[omission] missing block: Missing values; computing/drought/local/classify.py:79,83"
+vegetation-condition-index,location,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,formula,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,inputs_outputs,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,units,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,time,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,missing,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,arithmetic,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,versions,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+vegetation-condition-index,blocks,right,"computing/drought/generate_layers.py:178,814-899; computing/drought/local/vegetation.py:84-108,184-196; local/weeks.py:19,104"
+monthly-composite-mean,location,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,formula,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,inputs_outputs,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,units,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,time,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,missing,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,arithmetic,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,versions,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+monthly-composite-mean,blocks,right,computing/et_downscale/aet.py:207-242; gpp.py:288-314
+facility-inventory,location,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,formula,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,inputs_outputs,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,units,wrong,[minor] computing/misc/facilities/pipeline.py:291-297: returns rows; nothing is counted
+facility-inventory,time,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,missing,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,arithmetic,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,versions,right,computing/misc/facilities/pipeline.py:273-297
+facility-inventory,blocks,right,computing/misc/facilities/pipeline.py:273-297
+kharif-drought-type,location,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,formula,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,inputs_outputs,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,units,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,time,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,missing,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,arithmetic,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,versions,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+kharif-drought-type,blocks,right,"computing/farm_boundaries/et_intersection.py:87-88,1338,1404-1426"
+modelling-region-id,location,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,formula,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,inputs_outputs,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,units,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,time,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,missing,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,arithmetic,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,versions,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+modelling-region-id,blocks,right,"computing/forest_additionality/AllocationTool.py:72-89,180-195; RMT_FIT_CAL.py:104"
+missing-region-frequency,location,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,formula,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,inputs_outputs,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,units,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,time,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,missing,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,arithmetic,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,versions,right,computing/forest_additionality/AllocationTool.py:477-534
+missing-region-frequency,blocks,right,computing/forest_additionality/AllocationTool.py:477-534
+negligible-risk-threshold,location,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,formula,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,inputs_outputs,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,units,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,time,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,missing,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,arithmetic,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,versions,right,computing/forest_additionality/VulnerabilityMap.py:46-79
+negligible-risk-threshold,blocks,wrong,"[omission] missing block: Missing values; computing/forest_additionality/VulnerabilityMap.py:46,52 (0 marks excluded pixels)"
+aquifer-stress-decision,location,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,formula,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,inputs_outputs,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,units,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,time,cannot be decided,"""latest SOGE year"": code reads class_name with no year (dpr/gen_mws_report.py:3837, dpr/gen_tehsil_report.py:1445)"
+aquifer-stress-decision,missing,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,arithmetic,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,versions,right,dpr/gen_mws_report.py:3836-3887; dpr/gen_tehsil_report.py:1428-1505; stats_generator/utils.py:3060
+aquifer-stress-decision,blocks,wrong,"[omission] missing block: Missing values; dpr/gen_tehsil_report.py:1466,1469,1501"
+mean-hazard-class,location,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,formula,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,inputs_outputs,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,units,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,time,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,missing,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,arithmetic,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,versions,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+mean-hazard-class,blocks,right,"computing/hazards/rainfall_sensitivity/rainfall_resistance_resilience.py:300-306,359-378 (three other copies compared)"
+annual-heavy-rain-metrics,location,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,formula,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,inputs_outputs,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,units,wrong,"[minor] computing/hazards/rainfall_sensitivity/export_rainfall_index.py:32: file states daily precipitation in mm; the entry says ""not stated"""
+annual-heavy-rain-metrics,time,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,missing,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,arithmetic,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,versions,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+annual-heavy-rain-metrics,blocks,right,computing/hazards/rainfall_sensitivity/export_rainfall_index.py:110-153
+rainfall-completeness-check,location,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,formula,wrong,"[minor] computing/hydrology_gpu/rainfall_archive.py:62-63: the list of days must equal the period exactly, so a longer archive is refused; ""must cover all days"" is weaker"
+rainfall-completeness-check,inputs_outputs,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,units,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,time,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,missing,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,arithmetic,wrong,"[minor] computing/hydrology_gpu/rainfall_archive.py:56-58,70: Python code with float arrays; the entry says ""not visible"""
+rainfall-completeness-check,versions,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+rainfall-completeness-check,blocks,right,computing/hydrology_gpu/rainfall_archive.py:46-96
+seasonal-lulc-to-dynamic-world,location,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,formula,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,inputs_outputs,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,units,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,time,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,missing,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,arithmetic,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,versions,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+seasonal-lulc-to-dynamic-world,blocks,right,"computing/hydrology_gpu/lulc_mapping.py:32-33,64-71,97-137"
+mean-tree-cover-area,location,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,formula,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,inputs_outputs,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,units,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,time,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,missing,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,arithmetic,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,versions,right,"stats_generator/utils.py:803-823,1888-1939"
+mean-tree-cover-area,blocks,right,"stats_generator/utils.py:803-823,1888-1939"
+seasonal-water-label,location,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,formula,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,inputs_outputs,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,units,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,time,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,missing,cannot be decided,entry says unclear for months with no SAR image; depends on Earth Engine mode() of an empty collection (computing/lulc/utils/water_body.py:51-57)
+seasonal-water-label,arithmetic,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,versions,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+seasonal-water-label,blocks,right,"computing/lulc/utils/water_body.py:15-22,37-91,106-179,194-267,314-326"
+water-ndwi-cleaning,location,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,formula,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,inputs_outputs,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,units,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,time,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,missing,cannot be decided,entry says unclear for masked NDWI; depends on Earth Engine where() (computing/lulc/utils/water_body.py:295-300)
+water-ndwi-cleaning,arithmetic,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,versions,right,"computing/lulc/utils/water_body.py:275-306,329-333; lulc_v3.py:53"
+water-ndwi-cleaning,blocks,wrong,"[omission] missing block: Missing values; computing/lulc/utils/water_body.py:287,302-306"
+modis-regression-gapfill [area lulc / misc],location,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],formula,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],inputs_outputs,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],units,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],time,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],missing,cannot be decided,entry says unclear for pixels without a fit; depends on Earth Engine where() (computing/lulc/utils/cropping_frequency.py:315-316)
+modis-regression-gapfill [area lulc / misc],arithmetic,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],versions,right,"computing/lulc/utils/cropping_frequency.py:260-278,303-366; computing/misc/hls_interpolated_ndvi.py:44-62,79-142"
+modis-regression-gapfill [area lulc / misc],blocks,wrong,"[omission] missing block: Series (gap filling); computing/lulc/utils/cropping_frequency.py:303-366; the twin entry with the same id has the tag ""trend"""
+lulc-terrain-cluster-assignment,location,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,formula,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,inputs_outputs,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,units,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,time,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,missing,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,arithmetic,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,versions,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+lulc-terrain-cluster-assignment,blocks,right,"computing/lulc_X_terrain/utils.py (table parsed: 20 zones, 2-4 plain and 2 slope clusters); lulc_on_plain_cluster.py:247-297; lulc_on_slope_cluster.py:200-247; *_local.py:211-233"
+aquifer-yield-lookup,location,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,formula,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,inputs_outputs,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,units,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,time,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,missing,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,arithmetic,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,versions,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+aquifer-yield-lookup,blocks,right,"computing/misc/aquifer_vector.py:43-112; aquifer_vector_local.py:30-68,195-215; computing/mws/well_depth.py:71-119"
+hydrology-periods,location,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,formula,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,inputs_outputs,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,units,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,time,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,missing,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,arithmetic,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,versions,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+hydrology-periods,blocks,right,"computing/mws/generate_hydrology_local.py:104-115,219-240; runoff_gpu.py:82-110; precipitation.py:86-122; run_off.py:209-218,460"
+ndvi-series-yearly-windows,location,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,formula,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,inputs_outputs,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,units,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,time,wrong,"[minor] computing/misc/hls_interpolated_ndvi.py:229,235: the end date goes to filterDate, end exclusive, so images cover 364 days, not 365 inclusive"
+ndvi-series-yearly-windows,missing,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,arithmetic,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,versions,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+ndvi-series-yearly-windows,blocks,right,"computing/misc/ndvi_time_series.py:278-282,368-370"
+osm-buffer-and-top-waterbodies,location,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,formula,wrong,"[material] dpr/gen_tehsil_report.py:641-650: the tehsil report lists every water body of 1 ha or more, unsorted; ""largest 5"" holds only for dpr/gen_mws_report.py:805-808"
+osm-buffer-and-top-waterbodies,inputs_outputs,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,units,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,time,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,missing,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,arithmetic,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+osm-buffer-and-top-waterbodies,versions,wrong,"[minor] dpr/gen_mws_report.py:805-808 against dpr/gen_tehsil_report.py:641-650: both sites are cited and differ (sort and cap); the entry says ""not compared"""
+osm-buffer-and-top-waterbodies,blocks,right,"dpr/gen_mws_report.py:628-640,757-814; dpr/gen_tehsil_report.py:516-528,593-650"
+profile-ranges-to-intervals,location,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,formula,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,inputs_outputs,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,units,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,time,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,missing,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,arithmetic,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,versions,right,computing/plantation/utils/process_profile.py:130-229
+profile-ranges-to-intervals,blocks,right,computing/plantation/utils/process_profile.py:130-229
+site-suitability-patch-score,location,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,formula,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,inputs_outputs,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,units,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,time,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,missing,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,arithmetic,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,versions,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+site-suitability-patch-score,blocks,right,computing/plantation/site_suitability_vector.py:219-267; site_suitability_raster.py:375-386
+share-list-remainder,location,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,formula,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,inputs_outputs,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,units,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,time,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,missing,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,arithmetic,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,versions,right,"dpr/tehsil_report.py:57,165-210"
+share-list-remainder,blocks,right,"dpr/tehsil_report.py:57,165-210"
+missing-value-sentinels,location,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,formula,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,inputs_outputs,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,units,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,time,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,missing,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,arithmetic,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,versions,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+missing-value-sentinels,blocks,right,"stats_generator/mws_indicators.py:37-39,156-167; village_indicators.py:17-41,405,432-439"
+kharif-to-annual-rainfall-ratio,location,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,formula,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,inputs_outputs,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,units,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,time,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,missing,wrong,"[material] stats_generator/mws_indicators.py:468-478,317-321: a missing year is summed as 0 but still counted in the divisor; no -9999 results"
+kharif-to-annual-rainfall-ratio,arithmetic,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,versions,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+kharif-to-annual-rainfall-ratio,blocks,right,"stats_generator/mws_indicators.py:315-322,456-488; stats_generator/utils.py:3198-3204"
+waterbody-max-stream-order,location,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,formula,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,inputs_outputs,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,units,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,time,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,missing,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,arithmetic,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,versions,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-max-stream-order,blocks,right,"computing/utils.py:819-841,867-913; computing/surface_water_bodies/swb3_local.py:69-87"
+waterbody-count-and-decline,location,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,formula,wrong,"[material] dpr/gen_mws_report.py:2407,2418-2434: the declining share is over all water bodies; the entry reads as if small ones are first removed"
+waterbody-count-and-decline,inputs_outputs,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,units,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,time,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,missing,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,arithmetic,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,versions,right,dpr/gen_mws_report.py:2405-2438
+waterbody-count-and-decline,blocks,right,dpr/gen_mws_report.py:2405-2438
+dominant-terrain-of-group,location,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,formula,wrong,[material] dpr/gen_multi_mws_report.py:134-176: the cluster id alone chooses the text; the percentages (also hill and valley) are only printed in it
+dominant-terrain-of-group,inputs_outputs,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,units,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,time,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,missing,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,arithmetic,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,versions,right,dpr/gen_multi_mws_report.py:102-178
+dominant-terrain-of-group,blocks,wrong,"[omission] missing block: Areas, Units/ratio; dpr/gen_multi_mws_report.py:121,130,146"
+tree-in-shrubland-context,location,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,formula,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,inputs_outputs,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,units,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,time,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,missing,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,arithmetic,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,versions,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+tree-in-shrubland-context,blocks,right,"computing/tree_in_grassland/tree_in_grassland_utils.py:16-20,39,63-93"
+ndmi-slope-zoi,location,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,formula,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,inputs_outputs,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,units,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,time,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,missing,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,arithmetic,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,versions,right,"gee_computing/utils.py:143-189,224-294,318; computing/water_rejuvenation/water_rejuventation.py:182,443-464"
+ndmi-slope-zoi,blocks,wrong,[omission] missing block: Missing values; gee_computing/utils.py:146-147; computing/water_rejuvenation/water_rejuventation.py:444
+waterbody-area-choice,location,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,formula,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,inputs_outputs,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,units,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,time,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,missing,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,arithmetic,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,versions,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"
+waterbody-area-choice,blocks,right,"waterrejuvenation/utils.py:744-755; computing/zoi_layers/zoi_local.py:83,179-190"

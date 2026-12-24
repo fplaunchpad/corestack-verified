@@ -15,6 +15,19 @@ Four agents read about 300 files under one written brief. A script checked that 
 
 Entries can need several blocks. 77 entries have more than one kind of implementation, usually Earth Engine and local.
 
+## How accurate is it?
+
+Another agent checked 40 random entries ([sample.csv](sample.csv), drawn by [draw_sample.py](draw_sample.py)) against the source, with nine claims for each. 21 of the 356 claims that could be decided are wrong.
+
+| Claim | Wrong | 95% interval |
+|---|---|---|
+| Formula | 5 of 40 | 5 to 26% |
+| Building blocks | 10 of 40 | 14 to 40% |
+| Each of the other seven | 0 to 2 of 40 | up to 17% |
+| Any claim | 17 of 40 | 29 to 58% |
+
+All ten errors in the building blocks are blocks left out, and eight of them are missing values. So the counts in the table above are lower bounds. The checker was one model reading code, and it ran nothing.
+
 ## Limits
 
 * The entries are descriptions by a model, not verified specifications. Read the source before relying on one.
