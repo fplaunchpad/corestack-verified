@@ -2,14 +2,16 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-24 17:39 IST)
+## Priorities (updated 2026-12-24 18:13 IST)
 
 ### Needs KC
+- [ ] P2 Decide whether to open a pull request to CoRE Stack for #22. The fix is on our fork, on the branch `fix-water-last-year`.
 - [ ] P2 Decide when to ask Alina for a view on #13 to #20. #13 has the largest measured effect.
 
 ### To do
-- [ ] P1 Pick and specify a calculation that needs both areas and time, such as surface water by season. Done when: we know how much of the library it reused.
-- [ ] P1 Check each spec against past fixes: it should reject the code before a fix and accept the code after. State: done for runoff ([spec/history.py](spec/history.py)) and cropping intensity ([spec/check_cropping.py](spec/check_cropping.py)). The local drought rules have had no fix, only a test table that records the team's decisions.
+- [ ] P1 Specify one calculation with a new author or a fresh agent that sees only the library. Done when: we know whether someone else can reuse it.
+- [ ] P2 Try Vox on one small piece, the five-day rain loop, and compare the effort with Lean.
+- [ ] P1 Check each spec against past fixes: it should reject the code before a fix and accept the code after. State: done for runoff ([spec/history.py](spec/history.py)), cropping intensity ([spec/check_cropping.py](spec/check_cropping.py)) and surface water ([spec/check_water.py](spec/check_water.py)). The local drought rules have had no fix, only a test table that records the team's decisions.
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
@@ -26,6 +28,8 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #16, #17 and #20.
 
 ### Done recently
+- [x] 2026-12-24 Reported that water bodies seen only in the last year are lost ([#22](https://github.com/fplaunchpad/core-stack-backend/issues/22)) and that the kharif share is always 100 per cent ([#23](https://github.com/fplaunchpad/core-stack-backend/issues/23)).
+- [x] 2026-12-24 Specified surface water by season, and checked it against two past fixes.
 - [x] 2026-12-24 Reported that extending a cropping intensity layer leaves old years on the old area ([#21](https://github.com/fplaunchpad/core-stack-backend/issues/21)).
 - [x] 2026-12-24 Specified areas and cropping intensity, and checked them against the December 2025 fix.
 - [x] 2026-12-24 Opened pull requests to CoRE Stack for #18 and #19.

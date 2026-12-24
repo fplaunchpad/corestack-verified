@@ -17,7 +17,7 @@ def crops (cls : Nat) : Nat :=
 def cropsIn (y : Nat) (h : History) : Nat := h.getD y 0
 
 /-- Cropped in at least one of the first `n` years. -/
-def ever (n : Nat) (h : History) : Bool := (h.take n).any (0 < ·)
+def ever (n : Nat) (h : History) : Bool := inAny (0 < ·) n h
 
 def grown (y k : Nat) (z : List (Pixel History)) : Rat := areaOf (fun h => cropsIn y h == k) z
 
@@ -27,14 +27,9 @@ def intensity (n y : Nat) (z : List (Pixel History)) : Option Rat :=
 
 theorem ever_of_cropped (n y : Nat) (hy : y < n) (h : History) (hc : 0 < cropsIn y h) :
     ever n h = true := by
-  unfold cropsIn at hc
-  have hl : y < h.length := by
-    rcases Nat.lt_or_ge y h.length with h1 | h1
-    · exact h1
-    · simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h1] at hc
-  simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hl, Option.getD_some] at hc
-  simp only [ever, List.any_eq_true, decide_eq_true_eq]
-  exact ⟨h[y], List.mem_take_iff_getElem.mpr ⟨y, by omega, rfl⟩, hc⟩
+  apply inAny_of_inYear _ n y hy
+  unfold cropsIn at hc; unfold inYear
+  cases hg : h[y]? <;> simp_all [List.getD_eq_getElem?_getD]
 
 /-- The areas with one, two and three crops fit in the land ever cropped. -/
 theorem grown_le_ever (n y : Nat) (hy : y < n) (z : List (Pixel History)) (hz : Valid z) :
@@ -72,12 +67,7 @@ theorem intensity_bounds (n y : Nat) (hy : y < n) (z : List (Pixel History)) (hz
 
 /-- A longer period never has less land ever cropped. -/
 theorem ever_mono (m n : Nat) (h : m ≤ n) (z : List (Pixel History)) (hz : Valid z) :
-    areaOf (ever m) z ≤ areaOf (ever n) z := by
-  apply areaOf_mono _ _ z hz
-  intro a ha
-  simp only [ever, List.any_eq_true] at *
-  obtain ⟨x, hx, h0⟩ := ha
-  exact ⟨x, (List.take_subset_take_left a h) hx, h0⟩
+    areaOf (ever m) z ≤ areaOf (ever n) z := areaOf_inAny_mono _ m n h z hz
 
 /-- Two years over different periods are not comparable: the same cropping in
     both years gives 1 over the first year alone and 1/2 over both. -/

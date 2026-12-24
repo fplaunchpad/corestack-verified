@@ -17,6 +17,7 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Drought](Envspec/Drought.lean) | weekly drought classes by the 2020 manual, from all four |
 | [Area](Envspec/Area.lean) | area of the pixels of a zone that meet a condition, hectares, shares |
 | [Cropping](Envspec/Cropping.lean) | cropping intensity over a fixed period, from Area |
+| [Water](Envspec/Water.lean) | surface water by season, from Area, Time and Missing |
 
 A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.
 
@@ -28,6 +29,8 @@ Earth Engine and the local rules disagree on 3 of the 10 combinations of indicat
 
 [check_cropping.py](check_cropping.py) runs CoRE Stack's `generate_gee_asset` on Earth Engine, on made-up land cover maps of four small zones. `periods_not_comparable` shows that intensities over different periods cannot be compared. The Earth Engine pipeline breaks this when it extends a layer: old years keep the old "ever cropped" area. In the test, 6 of 15 values are wrong, all too high. The merge step is replaced by a simple equivalent in the test. Eight published layers show no sign of it.
 
+[check_water.py](check_water.py) does the same for surface water, on made-up maps with three water bodies. CoRE Stack's Earth Engine code does not find the one that has water only in the last year, because its extent leaves that year out. `short_extent_misses_body` is the smallest such case. `kharif_share_of_year` proves that kharif's part of a year's water is always the whole of it, because every water class counts as kharif. In the published layer for Chintamani it is 100 per cent in all 132 watersheds.
+
 ## Are these the intended definitions?
 
 A past fix records what the team decided was right. [history.py](history.py) replays the runoff fix `d339b68f` of 11 December 2026 on a year of rain. The spec differs from the code before it on 1,262 of 1,265 runoff days over four soils, and from the code after it on none. The commit message and tests also state the formula, the limits 35 and 52.5 mm, and that the five days are those before the day.
@@ -35,6 +38,8 @@ A past fix records what the team decided was right. [history.py](history.py) rep
 This is weaker than it looks, because we wrote the spec after reading the fixed code. A fix made after the spec, or one we have not read, is a better test. The fix also changed soil groups, slope and land cover, which the spec takes as inputs and cannot check.
 
 Cropping intensity had a fix on 30 December 2025, `69a03e27`, which makes the "ever cropped" area start in 2017 whichever years are asked for. We read this fix before writing the spec. For a layer starting in 2019, the spec differs from the code before the fix on 9 of 9 values and from the code after it on none.
+
+Surface water had two fixes that we read before writing the spec. `a0789d89` (16 May 2025) divides by the extent over all years: 15 of 30 percentages differ before it and none after. `a7fd8d0c` (12 November 2026) multiplies by the same extent: 750 of 750 areas differ before it and none after.
 
 The local drought rules have had no fix. Their test table records one decision that the manual leaves open: two severe indicators and one normal give moderate.
 
@@ -45,7 +50,7 @@ The [catalogue](../reference/catalogue/) sets the order.
 1. Missing values and time.
 2. Rules and classes: first match and ties are still to do.
 3. Areas and zones, with units and zero denominators.
-4. Reuse. Drought reused Missing and Time. Cropping intensity needed the new Area module and reused only the treatment of missing values and the parser. The next calculation should be one that needs both areas and time.
+4. Reuse. Drought reused Missing and Time. Cropping intensity needed the new Area module. Surface water needed no new general module: it uses Area, the windows of Time and the mean of Missing. The part of Area on yearly maps came out of Cropping at this step.
 5. Fast OCaml kernels checked with Vox and tested against the reference.
 
 ## Questions
@@ -72,4 +77,5 @@ A first search found no verified raster or map algebra library. It was not a sys
 * The proofs are about exact numbers. Only the comparison covers floating point.
 * The runoff definition follows CoRE Stack's own documentation. A hydrologist has not reviewed it.
 * The drought reference takes the onset week, SPI and the three indicators as inputs. It does not compute them. We have read the 2020 manual only through CoRE Stack's comments.
+* The class of a water pixel assumes that late water was there all year (`late_water_counts_early`). We specify the class from its months but compare only the areas.
 * Areas are plain numbers. There is no raster or unit type yet, and pixels cut by the edge of a zone are not modelled.

@@ -59,4 +59,54 @@ theorem areaOf_append (p : α → Bool) (y z : List (Pixel α)) :
   | nil => simp only [List.nil_append, areaOf]; grind
   | cons x xs ih => simp only [List.cons_append, areaOf, ih]; grind
 
+/-! ## Yearly maps -/
+
+/-- The condition holds in at least one of the first `n` years. -/
+def inAny (p : α → Bool) (n : Nat) (h : List α) : Bool := (h.take n).any p
+
+/-- The condition holds in year `y`. False when there is no such year. -/
+def inYear (p : α → Bool) (y : Nat) (h : List α) : Bool := (h[y]?).any p
+
+theorem inAny_of_inYear (p : α → Bool) (n y : Nat) (hy : y < n) (h : List α)
+    (hc : inYear p y h = true) : inAny p n h = true := by
+  unfold inYear at hc
+  cases hg : h[y]? with
+  | none => simp [hg] at hc
+  | some a =>
+    obtain ⟨hl, rfl⟩ := List.getElem?_eq_some_iff.mp hg
+    simp only [inAny, List.any_eq_true]
+    exact ⟨h[y], List.mem_take_iff_getElem.mpr ⟨y, by omega, rfl⟩, by simpa [hg] using hc⟩
+
+/-- A longer period never has a smaller area. -/
+theorem areaOf_inAny_mono (p : α → Bool) (m n : Nat) (h : m ≤ n) (z : List (Pixel (List α)))
+    (hz : Valid z) : areaOf (inAny p m) z ≤ areaOf (inAny p n) z := by
+  apply areaOf_mono _ _ z hz
+  intro a ha
+  simp only [inAny, List.any_eq_true] at *
+  obtain ⟨x, hx, h0⟩ := ha
+  exact ⟨x, (List.take_subset_take_left a h) hx, h0⟩
+
+theorem areaOf_inYear_le (p : α → Bool) (n y : Nat) (hy : y < n) (z : List (Pixel (List α)))
+    (hz : Valid z) : areaOf (inYear p y) z ≤ areaOf (inAny p n) z :=
+  areaOf_mono _ _ z hz (inAny_of_inYear p n y hy)
+
+/-- Taking the share and multiplying by the same whole gives the part back. -/
+theorem share_mul (part whole q : Rat) (h : share part whole = some q) : whole * q = part := by
+  unfold share at h
+  split at h
+  · simp at h
+  · rename_i h0
+    simp only [Option.some.injEq] at h
+    rw [← h, Rat.mul_comm, Rat.div_mul_cancel h0]
+
+theorem share_bounds (part whole q : Rat) (h0 : 0 ≤ part) (h1 : part ≤ whole)
+    (h : share part whole = some q) : 0 ≤ q ∧ q ≤ 1 := by
+  have hm := share_mul part whole q h
+  have hw : 0 < whole := by unfold share at h; split at h <;> grind
+  constructor
+  · refine Rat.not_lt.mp fun hn => ?_
+    have := Rat.mul_lt_mul_of_pos_left hn hw; grind
+  · refine Rat.not_lt.mp fun hn => ?_
+    have := Rat.mul_lt_mul_of_pos_left hn hw; grind
+
 end Envspec

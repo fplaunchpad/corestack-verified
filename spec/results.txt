@@ -53,3 +53,16 @@ current, made to 2019 and then extended to 2021: 6 of 15 differ, largest 0.2137
   zone 0, 2019: extended 1.033, made at once 1.033
   zone 0, 2020: extended 1.100, made at once 1.100
   zone 0, 2021: extended 0.967, made at once 0.967
+
+== Surface water (check_water.py) ==
+1. Water bodies on Earth Engine
+  before the fix: found ['every year', 'middle years'], 15 of 30 season percentages differ
+  after the fix: found ['every year', 'middle years'], 0 of 30 season percentages differ
+  current: found ['every year', 'middle years'], 0 of 30 season percentages differ
+2. Seasonal areas in the workbook
+  before the fix: 750 of 750 areas differ, on average 0.61 of the right area
+  after the fix: 0 of 750 areas differ, on average 1.00 of the right area
+3. Season shares of a year's water, published layer
+  kharif: 132 watersheds, from 100.0 to 100.0 per cent, 132 within half a per cent of 100
+  rabi: 132 watersheds, from 73.1 to 100.0 per cent, 48 within half a per cent of 100
+  zaid: 132 watersheds, from 0.0 to 100.0 per cent, 1 within half a per cent of 100
