@@ -6,6 +6,7 @@ import io
 import json
 import logging
 import subprocess
+import textwrap
 import zipfile
 from decimal import Decimal
 from pathlib import Path
@@ -31,7 +32,9 @@ def verified(data, expected):
 
 def fetch(backend, rev, path, expected):
     if not (backend / ".git").exists():
-        src = backend / ("bhavnagar.json" if path == BH else rev + ".py")
+        filename = {"stats_generator/utils.py": rev + ".py", BH: "bhavnagar.json",
+                    "stats_generator/mws_indicators.py": "mws_indicators.py"}[path]
+        src = backend / filename
         data = src.read_bytes()
     else:
         data = subprocess.check_output(["git", "-C", backend, "show", rev + ":" + path])
@@ -53,6 +56,35 @@ def hundredths(n):
     if not x.is_finite() or x < 0 or x != int(x):
         raise ValueError(f"Expected nonnegative two-decimal area, got {n}")
     return int(x)
+
+
+def downstream(backend, frames):
+    """Hold the December KYL calculation fixed and vary only the workbook."""
+    path = "stats_generator/mws_indicators.py"
+    raw = fetch(backend, DEC, path,
+                "96dffa18bf3cfa508293a7596b42a7d9c4fdb4519ff4e9f1512c80bdc51b08bc")
+    lines = raw.decode().splitlines()
+    # The two reviewed blocks of generate_mws_data_for_kyl_filters.
+    blocks = [compile(textwrap.dedent("\n".join(lines[a-1:b])), path, "exec")
+              for a, b in [(380, 442), (1446, 1452)]]
+    names = ["avg_single_cropped", "avg_double_cropped", "avg_triply_cropped",
+             "lulc_crop_percent"]
+    outputs = []
+    for frame in frames:
+        results = []
+        for uid in frame.index:
+            context = {"df_crp_intensity_mws_data": frame.loc[[uid]]}
+            for block in blocks:
+                exec(block, context)
+            results.append([context[name] for name in names])
+        outputs.append(pd.DataFrame(results, columns=names, index=frame.index))
+    pd.testing.assert_frame_equal(outputs[1], outputs[2], check_exact=True)
+    changed = (outputs[0] != outputs[1]).sum()
+    print("Changes in December KYL calculations:", {k: int(n) for k, n in changed.items()})
+    if "2_28284" in frame.index:
+        print("2_28284 crop percent before and after:",
+              outputs[0].loc["2_28284", "lulc_crop_percent"],
+              outputs[1].loc["2_28284", "lulc_crop_percent"])
 
 
 def replay(place, data, end, backend, output, expected_uids):
@@ -96,6 +128,7 @@ def replay(place, data, end, backend, output, expected_uids):
     assert intensities.size == expected_uids * (end - 2017 + 1)
     pd.testing.assert_frame_equal(intensities, runs[2][intensities.columns], check_exact=True)
     print("Unchanged intensity cells:", intensities.size)
+    downstream(backend, runs)
 
 
 def test_missing(backend):

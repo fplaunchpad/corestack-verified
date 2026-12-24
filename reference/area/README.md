@@ -15,7 +15,7 @@ lean --run Area.lean run/*.tsv
 
 Skip the fetch if you already have the pinned file. If the server has changed, substitute [the input ZIP](https://drive.google.com/file/d/1xLy0xVHvKgpAymla4wV3B3gLT7OqybYe/view) (project Drive access) for the JSON argument. Use a fresh output directory. Compare the counts with [results.txt](results.txt). Each TSV row gives the watershed ID, starting year, area cropped once, twice and three times and the union over all years, in hundredths of a hectare. Typecheck the theorem without external data with `lean Area.lean`.
 
-The script checks the input digests before extracting and running just create_excel_crop_inten from stats_generator/utils.py. It supplies pandas, a logger and the workbook tab name. It writes real XLSX files in memory, reads them back and checks the watershed IDs and the annual intensities. Our run used the same pinned files obtained through GitHub and checked against the local Git object IDs. To run offline, pass a directory containing `<full commit>.py` for each of the three writers and bhavnagar.json for the historical GeoJSON in place of the Git checkout.
+The script checks the input digests before extracting and running `create_excel_crop_inten` and two blocks of the indicator code. It supplies pandas, a logger and the workbook tab name. It writes real XLSX files in memory, reads them back and checks the watershed IDs and the annual intensities. Our run used the same pinned files obtained through GitHub and checked against the local Git object IDs. To run offline, pass a directory containing `<full commit>.py` for each of the three writers along with `bhavnagar.json` and the December `mws_indicators.py` in place of the Git checkout.
 
 * [Parent](https://github.com/core-stack-org/core-stack-backend/commit/d156599c514b7a0bb5664892b27808e18dcf0847), 18 August 2026.
 * [Fix with regression test](https://github.com/core-stack-org/core-stack-backend/commit/44ee50a961cd4f82e320982c315db1375b4d8c7b), 19 August 2026.
@@ -34,6 +34,12 @@ The old writer read sum, used zero when absent and divided by 10,000. The fix pr
 | Chintamani | 114/114 | 0/114 | 0/114 |
 
 The fix changed only the union column in these runs. All 1,026 annual intensity cells in Chintamani and 812 in each Bhavnagar run were unchanged. One defect can affect many rows. The number of affected decisions is unknown.
+
+## Does this change any answers?
+
+We passed the three workbook outputs through the same December calculations used to prepare Know Your Landscape filters. We ran the pinned [average crop shares](https://github.com/core-stack-org/core-stack-backend/blob/d5cdc25d74709680d4616a6344f4fd75a90a5520/stats_generator/mws_indicators.py#L380-L442) and [crop percentage](https://github.com/core-stack-org/core-stack-backend/blob/d5cdc25d74709680d4616a6344f4fd75a90a5520/stats_generator/mws_indicators.py#L1446-L1452) in isolation on each watershed row. In Chintamani all four quantities changed for all 114 watersheds. In 2_28284, the share ever cropped changed from zero to 65.30% (1,372.59 ha out of 2,102.03 ha). The unchanged intensity values alone would have missed this.
+
+This is a controlled replay combining historical writers with a fixed downstream consumer. We did not run the web application. We have no evidence that this combination was deployed, that a user saw these numbers or that a decision changed.
 
 ## What Lean checks
 
