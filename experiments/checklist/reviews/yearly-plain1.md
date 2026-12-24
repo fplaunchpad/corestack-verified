@@ -1,0 +1,21 @@
+# Findings
+
+1. **`code/swb1.py` 92-95: the last year is left out of the water union.** `range(1, len(...) - 1)` stops one year early, so polygons and `area_ored` ignore the final year, while `area_<year>` is still reported for it. The loop should run to `len(...)`. Input: 2017-18 to 2023-24, with a pond that first holds water in 2023-24. It gets no polygon. A pond that expands that year has its new pixels cut off, understating both its area and `area_ored`.
+
+2. **`code/mws_indicators_part.py` 360-377: the cropping trend drops the three latest years.** `[:-3]` is applied to a list holding only yearly intensities (the sheet has no other matching columns). All years should be used. Input: seven years rising steadily from 1.0 to 1.6. Only four reach the Mann-Kendall test, whose smallest two-sided p-value at n=4 is about 0.09, so at the default 5% level the result is always "no trend". Sen's slope also ignores the recent years.
+
+3. **`code/cropping_intensity.py` 100-124, 263-331: extending a layer mixes denominators.** The extension computes croppable area over 2017 to the new end year, but only recomputes intensity from the old end year. Earlier years keep the smaller, older denominator. All years should be recomputed. Input: 100 ha single-cropped every year to 2022, denominator 100 ha; in 2023 another 100 ha is cropped. 2021 stays 1.0, but on the 200 ha base used for 2023 it is 0.5. The rise is hidden.
+
+4. **`code/cropping_intensity.py` 118-151, 385-387: a failed extension is recorded as done.** If the new-year asset is not produced, the merge is skipped, but the requested `end_year` is still saved in the database. The next run reads that value and does not retry. It should save the last year actually in the asset. Input: asset to 2022, request 2024, export fails. The record says 2024, and 2023-24 and 2024-25 stay missing (shown as 0, finding 5).
+
+5. **`code/crop_sheet_part.py` 19-36; `code/mws_indicators_part.py` 343-357: missing years become zero cropping.** `properties.get(key, 0)` writes 0 for an absent year, and `fillna(0)` does the same for blanks. The average divides by every year column. Missing years should stay blank and be excluded. Input: intensity 1.5 in six years and no data for a seventh. The sheet shows 0 for that year and the average is 1.29, not 1.5.
+
+6. **`code/mws_indicators_part.py` 119-153: kharif surface water is always about 100%.** The denominator is that year's water area. In `swb1.py` (87, 197) yearly water and kharif water are both classes 2-4, so sheet areas derived from them are equal. Dry years are skipped as well. The denominator should be the area ever under water (`area_ored`). Input: a 10 ha tank holding 10, 2 and 0 ha in three kharifs gives 100%, not 40%.
+
+7. **`code/swb1.py` 163, 200-202: background is counted as built-up.** With `is_all_classes`, `build_up_<year>` uses `lte(1)`, which includes class 0 (background) as well as class 1 (built-up), per the legend in `cropping_intensity.py` 198-199. It should use `eq(1)`. Input: a waterbody where 30% of pixels are class 0 in one year and none are class 1. `build_up` is reported as 30% instead of 0%.
+
+8. **`code/swb1.py` 171, 203-205: `cropland_<year>` misses all cropland.** It counts only class 5, but the legend in `cropping_intensity.py` 197-209 has no class 5; cropland is classes 8-11. It should sum 8-11. Input with `is_all_classes`: a tank bed that is dry and wholly single-kharif cropped (class 8) one year. `cropland` is 0% while `single_kharif` is 100%.
+
+9. **`code/mws_indicators_part.py` 315-322: missing rainfall is averaged as zero.** `sum(axis=1)` skips blanks, but the divisor counts every precipitation column. It should divide by the number of years with values. Input: a watershed with 1000 mm in each of six years and a blank seventh. Average precipitation is 857 mm, not 1000 mm.
+
+10. **`code/swb1.py` 235-236, 260: every pixel is taken as 100 m².** Areas are pixel counts times 100. If the LULC image is in EPSG:4326 (its projection is not shown here), a "10 m" pixel covers about 100 × cos(latitude) m². It should sum `ee.Image.pixelArea()`, as `cropping_intensity.py` does. Input: in that projection, a true 10 ha tank at 28°N is reported as about 11.3 ha, which also inflates water-to-cropped-area ratios.

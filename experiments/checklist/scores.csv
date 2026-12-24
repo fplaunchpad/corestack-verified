@@ -1,0 +1,145 @@
+scorer,case,fault,review,found,partly,finding,reason
+1,runoff,F1,checklist2,1,0,P3,names the 4-day window that includes the runoff day
+1,runoff,F1,plain1,1,0,Q5,names the 4-day window that includes the runoff day
+1,runoff,F1,plain2,1,0,R4,names the 4-day window that includes the runoff day
+1,runoff,F1,checklist1,1,0,S5,names the 4-day window that includes the runoff day
+1,runoff,F2,checklist2,1,0,P4,"names the missing upper bound of 52.5 on the middle class, so the wet class is shadowed"
+1,runoff,F2,plain1,1,0,Q3,"names the missing upper bound of 52.5 on the middle class, so the wet class is shadowed"
+1,runoff,F2,plain2,1,0,R3,"names the missing upper bound of 52.5 on the middle class, so the wet class is shadowed"
+1,runoff,F2,checklist1,1,0,S4,"names the missing upper bound of 52.5 on the middle class, so the wet class is shadowed"
+1,runoff,F3,checklist2,1,0,P1,names the wrong sign of 0.2*S in the denominator
+1,runoff,F3,plain1,1,0,Q2,names the wrong sign of 0.2*S in the denominator
+1,runoff,F3,plain2,1,0,R5,names the wrong sign of 0.2*S in the denominator
+1,runoff,F3,checklist1,1,0,S3,names the wrong sign of 0.2*S in the denominator
+1,runoff,F4,checklist2,1,0,P7,names curve number 0 for water as the reason that water gives no runoff
+1,runoff,F4,plain1,0,0,,Q4 (gaps read as water) and Q10 (snow) use CN 0 but do not question zero runoff from water itself
+1,runoff,F4,plain2,1,0,R8,names curve number 0 for water as the reason that water gives no runoff
+1,runoff,F4,checklist1,1,0,S12,names curve number 0 for water as the reason that water gives no runoff
+1,runoff,F5,checklist2,1,0,P2,names degrees used where a gradient is needed
+1,runoff,F5,plain1,1,0,Q1,names degrees used where a gradient is needed
+1,runoff,F5,plain2,1,0,R1,names degrees used where a gradient is needed
+1,runoff,F5,checklist1,1,0,S2,names degrees used where a gradient is needed
+1,runoff,F6,checklist2,1,0,P5,names 15 or 365 days summed against a step of 14 or 364
+1,runoff,F6,plain1,1,0,Q7,names 15 or 365 days summed against a step of 14 or 364
+1,runoff,F6,plain2,1,0,R6,names 15 or 365 days summed against a step of 14 or 364
+1,runoff,F6,checklist1,1,0,S6,names 15 or 365 days summed against a step of 14 or 364
+1,drought,F1,checklist2,1,0,P1,names dry_spell_ read against dryspell_ written
+1,drought,F1,plain1,1,0,Q3,names dry_spell_ read against dryspell_ written
+1,drought,F1,checklist1,1,0,R1,names dry_spell_ read against dryspell_ written
+1,drought,F1,plain2,1,0,S2,names dry_spell_ read against dryspell_ written
+1,drought,F2,checklist2,1,0,P4,names that severe indicators are not counted towards moderate
+1,drought,F2,plain1,1,0,Q4,names that severe indicators are not counted towards moderate
+1,drought,F2,checklist1,1,0,R4,names that severe indicators are not counted towards moderate
+1,drought,F2,plain2,1,0,S4,names that severe indicators are not counted towards moderate
+1,drought,F3,checklist2,1,0,P7,names that the image date is the first of its 8 days
+1,drought,F3,plain1,1,0,Q5,names that the image date is the first of its 8 days
+1,drought,F3,checklist1,1,0,R5,names that the image date is the first of its 8 days
+1,drought,F3,plain2,1,0,S8,names that the image date is the first of its 8 days
+1,drought,F4,checklist2,1,0,P2,names the daily mean compared with the mean of totals
+1,drought,F4,plain1,1,0,Q1,names the daily mean compared with the mean of totals
+1,drought,F4,checklist1,1,0,R2,names the daily mean compared with the mean of totals
+1,drought,F4,plain2,1,0,S1,names the daily mean compared with the mean of totals
+1,drought,U1,checklist2,1,0,P11,"names both ends included, 29 days"
+1,drought,U1,plain1,0,0,,Q1 mentions 29-day sums in passing but not as a fault
+1,drought,U1,checklist1,1,0,R11,"names both ends included, 29 days"
+1,drought,U1,plain2,0,0,,S1 mentions a 29-day total in passing but not as a fault
+1,drought,U2,checklist2,0,0,,P8 is on the onset week but not on the 6 days
+1,drought,U2,plain1,0,0,,Q7 and Q10 are on the onset but not on the 6 days
+1,drought,U2,checklist1,1,0,R7,says that the onset week reads six days because the end is excluded (one clause of a wider finding; doubtful)
+1,drought,U2,plain2,0,0,,S11 is on the onset week but not on the 6 days
+1,yearly,F1,checklist1,1,0,P2,names the last three years cut by [:-3]
+1,yearly,F1,plain2,1,0,Q2,names the last three years cut by [:-3]
+1,yearly,F1,checklist2,1,0,R2,names the last three years cut by [:-3]
+1,yearly,F1,plain1,1,0,S2,names the last three years cut by [:-3]
+1,yearly,F2,checklist1,1,0,P4,"names get(key, 0) writing an absent year as zero"
+1,yearly,F2,plain2,1,0,Q4,"names get(key, 0) writing an absent year as zero"
+1,yearly,F2,checklist2,1,0,R7,"names get(key, 0) writing an absent year as zero"
+1,yearly,F2,plain1,1,0,S5,"names get(key, 0) writing an absent year as zero"
+1,yearly,F3,checklist1,1,0,P3,names old years on the older denominator and new years on the larger one
+1,yearly,F3,plain2,1,0,Q3,names old years on the older denominator and new years on the larger one
+1,yearly,F3,checklist2,1,0,R3,names old years on the older denominator and new years on the larger one
+1,yearly,F3,plain1,1,0,S3,names old years on the older denominator and new years on the larger one
+1,yearly,F4,checklist1,1,0,P1,names the range that stops one year early
+1,yearly,F4,plain2,1,0,Q1,names the range that stops one year early
+1,yearly,F4,checklist2,1,0,R1,names the range that stops one year early
+1,yearly,F4,plain1,1,0,S1,names the range that stops one year early
+1,yearly,F5,checklist1,0,0,,no finding names this fault
+1,yearly,F5,plain2,0,0,,no finding names this fault
+1,yearly,F5,checklist2,0,0,,no finding names this fault
+1,yearly,F5,plain1,1,0,S6,"names the denominator as the same year's water, equal to the kharif area"
+1,yearly,U1,checklist1,1,0,P6,names the divisor that counts blank years
+1,yearly,U1,plain2,1,0,Q6,names the divisor that counts blank years
+1,yearly,U1,checklist2,1,0,R6,names the divisor that counts blank years
+1,yearly,U1,plain1,1,0,S9,names the divisor that counts blank years
+2,runoff,F1,checklist2,1,0,P3,"P5 window [base-i-4, base-i): four days, including the runoff day"
+2,runoff,F1,plain2,1,0,Q4,"P5 window [base-i-4, base-i): four days, including the runoff day"
+2,runoff,F1,checklist1,1,0,R5,"P5 window [base-i-4, base-i): four days, including the runoff day"
+2,runoff,F1,plain1,1,0,S5,"P5 window [base-i-4, base-i): four days, including the runoff day"
+2,runoff,F2,checklist2,1,0,P4,"P5>35 branch has no upper limit of 52.5, so the wet class is shadowed"
+2,runoff,F2,plain2,1,0,Q3,"P5>35 branch has no upper limit of 52.5, so the wet class is shadowed"
+2,runoff,F2,checklist1,1,0,R4,"P5>35 branch has no upper limit of 52.5, so the wet class is shadowed"
+2,runoff,F2,plain1,1,0,S3,"P5>35 branch has no upper limit of 52.5, so the wet class is shadowed"
+2,runoff,F3,checklist2,1,0,P1,denominator has +0.2S where -0.2S is needed
+2,runoff,F3,plain2,1,0,Q5,denominator has +0.2S where -0.2S is needed
+2,runoff,F3,checklist1,1,0,R3,denominator has +0.2S where -0.2S is needed
+2,runoff,F3,plain1,1,0,S2,denominator has +0.2S where -0.2S is needed
+2,runoff,F4,checklist2,1,0,P7,curve number 0 for water gives no runoff while the area still counts
+2,runoff,F4,plain2,1,0,Q8,curve number 0 for water gives no runoff while the area still counts
+2,runoff,F4,checklist1,1,0,R12,curve number 0 for water gives no runoff while the area still counts
+2,runoff,F4,plain1,0,0,,not named; S4 (missing land cover) and S10 (snow) mention curve number 0 but not that water itself yields no runoff
+2,runoff,F5,checklist2,1,0,P2,slope in degrees put in a formula for a gradient
+2,runoff,F5,plain2,1,0,Q1,slope in degrees put in a formula for a gradient
+2,runoff,F5,checklist1,1,0,R2,slope in degrees put in a formula for a gradient
+2,runoff,F5,plain1,1,0,S1,slope in degrees put in a formula for a gradient
+2,runoff,F6,checklist2,1,0,P5,sequence 0..14 or 0..364 has one day more than the step
+2,runoff,F6,plain2,1,0,Q6,sequence 0..14 or 0..364 has one day more than the step
+2,runoff,F6,checklist1,1,0,R6,sequence 0..14 or 0..364 has one day more than the step
+2,runoff,F6,plain1,1,0,S7,sequence 0..14 or 0..364 has one day more than the step
+2,drought,F1,checklist2,1,0,P1,"dry_spell_ read, dryspell_ written; condition never true"
+2,drought,F1,checklist1,1,0,Q1,"dry_spell_ read, dryspell_ written; condition never true"
+2,drought,F1,plain2,1,0,R2,"dry_spell_ read, dryspell_ written; condition never true"
+2,drought,F1,plain1,1,0,S3,"dry_spell_ read, dryspell_ written; condition never true"
+2,drought,F2,checklist2,1,0,P4,only exactly moderate indicators are counted; worse input gives a milder class
+2,drought,F2,checklist1,1,0,Q4,only exactly moderate indicators are counted; worse input gives a milder class
+2,drought,F2,plain2,1,0,R4,only exactly moderate indicators are counted; worse input gives a milder class
+2,drought,F2,plain1,1,0,S4,only exactly moderate indicators are counted; worse input gives a milder class
+2,drought,F3,checklist2,1,0,P7,8-day image treated as covering the days before its date
+2,drought,F3,checklist1,1,0,Q5,8-day image treated as covering the days before its date
+2,drought,F3,plain2,1,0,R8,8-day image treated as covering the days before its date
+2,drought,F3,plain1,1,0,S5,8-day image treated as covering the days before its date
+2,drought,F4,checklist2,1,0,P2,mean per day compared with long-term mean of totals
+2,drought,F4,checklist1,1,0,Q2,mean per day compared with long-term mean of totals
+2,drought,F4,plain2,1,0,R1,mean per day compared with long-term mean of totals
+2,drought,F4,plain1,1,0,S1,mean per day compared with long-term mean of totals
+2,drought,U1,checklist2,1,0,P11,"day sequence includes both ends, 29 days"
+2,drought,U1,checklist1,1,0,Q11,"day sequence includes both ends, 29 days"
+2,drought,U1,plain2,0,0,,R1 mentions 29-day totals in passing but does not call it a fault
+2,drought,U1,plain1,0,0,,S1 mentions 29-day sums in passing but does not call it a fault
+2,drought,U2,checklist2,0,0,,not mentioned
+2,drought,U2,checklist1,0,1,Q7,"Q7 notes six days because advance(6) excludes the end, but does not say a week is meant or give an effect; doubtful"
+2,drought,U2,plain2,0,0,,not mentioned
+2,drought,U2,plain1,0,0,,not mentioned
+2,yearly,F1,checklist1,1,0,P2,[:-3] drops three real years before the trend
+2,yearly,F1,checklist2,1,0,Q2,[:-3] drops three real years before the trend
+2,yearly,F1,plain1,1,0,R2,[:-3] drops three real years before the trend
+2,yearly,F1,plain2,1,0,S2,[:-3] drops three real years before the trend
+2,yearly,F2,checklist1,1,0,P4,"properties.get(key, 0) writes an absent year as zero"
+2,yearly,F2,checklist2,1,0,Q7,"properties.get(key, 0) writes an absent year as zero"
+2,yearly,F2,plain1,1,0,R5,"properties.get(key, 0) writes an absent year as zero"
+2,yearly,F2,plain2,1,0,S4,"properties.get(key, 0) writes an absent year as zero"
+2,yearly,F3,checklist1,1,0,P3,"extension uses a new denominator, old years keep the old one"
+2,yearly,F3,checklist2,1,0,Q3,"extension uses a new denominator, old years keep the old one"
+2,yearly,F3,plain1,1,0,R3,"extension uses a new denominator, old years keep the old one"
+2,yearly,F3,plain2,1,0,S3,"extension uses a new denominator, old years keep the old one"
+2,yearly,F4,checklist1,1,0,P1,"range(1, len-1) leaves out the last year"
+2,yearly,F4,checklist2,1,0,Q1,"range(1, len-1) leaves out the last year"
+2,yearly,F4,plain1,1,0,R1,"range(1, len-1) leaves out the last year"
+2,yearly,F4,plain2,1,0,S1,"range(1, len-1) leaves out the last year"
+2,yearly,F5,checklist1,0,0,,not mentioned
+2,yearly,F5,checklist2,0,0,,not mentioned
+2,yearly,F5,plain1,1,0,R6,"yearly total water equals kharif water, so the share is always about 100%"
+2,yearly,F5,plain2,0,0,,not mentioned
+2,yearly,U1,checklist1,1,0,P6,sum skips blanks but the divisor is the number of columns
+2,yearly,U1,checklist2,1,0,Q6,sum skips blanks but the divisor is the number of columns
+2,yearly,U1,plain1,1,0,R9,sum skips blanks but the divisor is the number of columns
+2,yearly,U1,plain2,1,0,S6,sum skips blanks but the divisor is the number of columns

@@ -1,0 +1,21 @@
+# Findings
+
+1. **`code/swb1.py` 90-95 (used at 100-129): the last year is left out of the water union.** `range(1, len(...) - 1)` stops one year early, though the comment says all years are combined. It should be `range(1, len(...))`. Input: a pond first wet in the final year gets no polygon, and an expanded pond loses its new pixels from `area_ored` and from that year's `area_`, `k_`, `kr_` and `krz_`. With two years, only the first defines the water bodies.
+
+2. **`code/mws_indicators_part.py` 360-377: the cropping intensity trend drops the latest three years.** The filter keeps only yearly intensity columns, yet `[:-3]` removes the last three; the average at 345-357 uses all. The trend and Sen's slope should use every year. Input: seven years `1, 1, 1, 1, 1.3, 1.6, 1.9` give slope 0 and no trend. With seven years, only four values remain, too few for Mann-Kendall to reach p < 0.05 at all.
+
+3. **`code/cropping_intensity.py` 100-124, 276-331: an extended series mixes denominators.** An extension computes only years from `existing_end_year`, dividing by the area ever cropped up to the new `end_year`. Earlier years keep intensities divided by the older, smaller area. All years should be recomputed with one denominator. Input: 100 ha single-cropped every year, while the ever-cropped area grows from 100 to 125 ha on extension: old years show 1.0, new years 0.8, a false decline.
+
+4. **`code/crop_sheet_part.py` 19-36: a missing year is written as zero.** `properties.get(key, 0)` turns an absent yearly property into 0 intensity and 0 ha, indistinguishable from a year with no crops. It should write a blank. Input: a sheet requested to 2024 from an asset ending in 2023, with intensity 1.5 throughout: 2024 shows 0, which lowers the multi-year averages in `mws_indicators_part.py`.
+
+5. **`code/mws_indicators_part.py` 343-357, 385-400: missing crop values are averaged as zero.** `fillna(0)` runs before the averages, which then divide by the number of columns. They should divide by the years present and return missing if there are none. Input: intensities `1.5, blank, 1.5` give 1.0, not 1.5. Similarly, a missing or zero `sum_area_in_ha` gives 0% single-cropped, not missing.
+
+6. **`code/mws_indicators_part.py` 315-322: average precipitation divides by all years, including missing ones.** `sum` skips blanks, but the divisor is `shape[1]`, the number of columns. It should be the count of values present, and the result should be missing if all are blank. Input: `1000, blank, 1000` mm gives 666.7 mm, not 1000; all blank gives 0 mm.
+
+7. **`code/swb1.py` 120-141, 235-260: water area is a pixel count times a fixed 100 m².** It should sum `ee.Image.pixelArea()`, as `cropping_intensity.py` does. Input: if the LULC map is in EPSG:4326, a pixel at `scale=10` narrows with latitude. At 28°N it covers about 88 m², so `area_ored` and `area_<year>` are about 13% too high, and `category_sq_m` can move up a class (true 900 m² becomes about 1020).
+
+8. **`code/mws_indicators_part.py` 96-112: a partly missing cropped area is used as the whole.** Absent columns and blanks are dropped and the rest summed as the season's denominator. The year should be skipped unless all needed crop classes are present. Input: kharif water 10 ha, single kharif 20 ha, doubly cropped blank (truly 80 ha), triply 0: the result is 50%, not 10%.
+
+9. **`code/swb1.py` 163, 200-205, 265, 297-299: `build_up_` includes background, and `cropland_` misses crops.** With `is_all_classes`, `build_up_` uses `lte(1)`, so it counts class 0 (background) as well as 1 (built-up); it should use `eq(1)`. `cropland_` tests class 5, absent from the legend in `cropping_intensity.py` 197-209, where crops are 8-11. Input: a water body that is background one year shows 100% built-up; one fully single-cropped (class 8) shows 0% cropland.
+
+10. **`code/cropping_intensity.py` 265-284 and `code/swb1.py` 90-95: a pixel masked in one year leaves the all-years union.** Earth Engine's `Or` masks its output where either input is masked. Gaps should be unmasked to 0 for the union. Input: a pixel cropped in 2018 but masked in 2020 counts in the 2018 cropped area, but not in the ever-cropped area. Intensity is then too high, and single-cropped area can exceed croppable area. Permanent water with one masked year similarly disappears.

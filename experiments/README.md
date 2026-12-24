@@ -41,3 +41,21 @@ We took three calculations that the team later changed. Fresh agents described e
 * Most of the 16 were raised by nobody. In particular, nobody questioned the unit of the groundwater volumes.
 
 This is a pilot: three cases from one project, two agents on each side, the same model everywhere. The author of the answer sheets knew the changes, and nobody else checked the sheets. A few entries still said "the specification", which one scorer noticed. The descriptions are neutral on purpose, so they hide what real data would show. All four lists for the seasonal case ask whether an unfinished year may be used, which both scorers counted as a different question.
+
+## Does a checklist from the library help a reviewer?
+
+A fresh agent wrote a one-page checklist from the general modules of the library, without seeing any CoRE Stack code. Twelve agents reviewed code from before our fixes, with 15 faults that we had reported. Half of them had the checklist. Two scorers, who were not told about it, marked the reviews. Everything but the code is in [checklist](checklist).
+
+| | Checklist | No checklist |
+|---|---|---|
+| Reported faults found, of 30 (15 faults, 2 agents) | 28 | 28 |
+| of these, faults that the checklist asks about, of 16 | 16 | 16 |
+| Mean tokens for an agent | 62,000 | 61,000 |
+| Mean time | 75 s | 73 s |
+
+* The checklist made no difference. The test was too easy to show one: reviewers without it already found every fault that it asks about.
+* A single reading by a model finds nearly all the faults in this code that took us a day. This is the baseline that specifications have to beat.
+* Two windows that are a day off, which we knew of but had not reported, were found more often with the checklist: 2 or 3 of 4, against none. This is too few to conclude from.
+* Neither scorer marked a finding as wrong. The scorers read the code but did not run it.
+
+The reviewers were told that there are faults to look for and had at most 1,540 lines each. We chose the files because we knew of faults in them. The scorers are the same model as the reviewers and may share its mistakes.

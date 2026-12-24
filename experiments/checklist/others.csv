@@ -1,0 +1,136 @@
+scorer,case,review,finding,mark,topic,reason
+1,drought,checklist2,P3,right,open-water NDWI used in VCI,"(green-NIR)/(green+NIR) at 1537 falls as vegetation grows, and the minimum is taken at 879"
+1,drought,checklist2,P5,right,dry spell run not in date order,610-632 iterate over propertyNames() with unpadded dates
+1,drought,checklist2,P6,right,croppable area depends on the current year,"the union at 746 stops at current_year, so the first year is always 100%"
+1,drought,checklist2,P8,right,onset week is climatological,"the week comes from an average over 1981 to the current year (350-376, 415-424)"
+1,drought,checklist2,P9,right,rain zone is the first touched,gt(0).argmax() at 323 ignores the size of the overlap and gives northern when there is none
+1,drought,checklist2,P10,right,VCI of 0 classed as no drought,"If(vci, ...) at 1088 treats 0 as false"
+1,drought,checklist2,P12,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,drought,plain1,Q2,right,open-water NDWI used in VCI,"(green-NIR)/(green+NIR) at 1537 falls as vegetation grows, and the minimum is taken at 879"
+1,drought,plain1,Q6,right,croppable area depends on the current year,"the union at 746 stops at current_year, so the first year is always 100%"
+1,drought,plain1,Q7,right,onset week is climatological,"the week comes from an average over 1981 to the current year (350-376, 415-424)"
+1,drought,plain1,Q8,right,VCI of 0 classed as no drought,"If(vci, ...) at 1088 treats 0 as false"
+1,drought,plain1,Q9,right,rain zone is the first touched,gt(0).argmax() at 323 ignores the size of the overlap and gives northern when there is none
+1,drought,plain1,Q10,right,onset is the day before the rise,"element i of the differences is the rise on day i+1, but the date advances by i (402-413)"
+1,drought,plain1,Q11,right,cloudy pixels used in VCI,1526-1540 select only the reflectance bands and apply no quality mask
+1,drought,plain1,Q12,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,drought,checklist1,R3,right,open-water NDWI used in VCI,"(green-NIR)/(green+NIR) at 1537 falls as vegetation grows, and the minimum is taken at 879"
+1,drought,checklist1,R6,right,croppable area depends on the current year,"the union at 746 stops at current_year, so the first year is always 100%"
+1,drought,checklist1,R7,right,onset week is climatological,"the week comes from an average over 1981 to the current year (350-376, 415-424)"
+1,drought,checklist1,R8,right,rain zone is the first touched,gt(0).argmax() at 323 ignores the size of the overlap and gives northern when there is none
+1,drought,checklist1,R9,right,VCI of 0 classed as no drought,"If(vci, ...) at 1088 treats 0 as false"
+1,drought,checklist1,R10,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,drought,checklist1,R12,right,dry spell run not in date order,610-632 iterate over propertyNames() with unpadded dates
+1,drought,plain2,S3,right,open-water NDWI used in VCI,"(green-NIR)/(green+NIR) at 1537 falls as vegetation grows, and the minimum is taken at 879"
+1,drought,plain2,S5,right,croppable area depends on the current year,"the union at 746 stops at current_year, so the first year is always 100%"
+1,drought,plain2,S6,choice,normal rainfall does not rule out the trigger,"the test is commented out and the two rule comments (1121, 1157-1161) differ"
+1,drought,plain2,S7,right,dry spell run not in date order,610-632 iterate over propertyNames() with unpadded dates
+1,drought,plain2,S9,right,VCI of 0 classed as no drought,"If(vci, ...) at 1088 treats 0 as false"
+1,drought,plain2,S10,right,rain zone is the first touched,gt(0).argmax() at 323 ignores the size of the overlap and gives northern when there is none
+1,drought,plain2,S11,right,onset week is climatological,"the week comes from an average over 1981 to the current year (350-376, 415-424)"
+1,drought,plain2,S12,choice,rainfall class between -60 and -59,the table is in whole numbers and does not define this gap
+1,runoff,checklist2,P6,right,missing land cover read as water,"unmask(0) at 231 gives label 0, CN 0, and the area stays in the divisor"
+1,runoff,checklist2,P8,right,fixed pixel area on a degree grid,"p*30*30 on an explicit EPSG:4326 grid, divided by the true area (441-456)"
+1,runoff,checklist2,P9,right,annual start drifts,"the next year starts 364 days later (213, 460), so the start slips 1 or 2 days a year"
+1,runoff,checklist2,P10,choice,missing rain hours count as dry,"no count check, but whether the rain data has gaps is not shown"
+1,runoff,plain1,Q4,right,missing land cover read as water,"unmask(0) at 231 gives label 0, CN 0, and the area stays in the divisor"
+1,runoff,plain1,Q6,right,fixed pixel area on a degree grid,"p*30*30 on an explicit EPSG:4326 grid, divided by the true area (441-456)"
+1,runoff,plain1,Q8,right,update skipped within the same year,"line 64 compares years only, so later fortnights of that year are not computed"
+1,runoff,plain1,Q9,right,edge pixels lost by clipping before slope,"the DEM is clipped at 188 before the slope at 191, so boundary pixels are masked but stay in the area"
+1,runoff,plain1,Q10,choice,snow has no curve number,"class 8 gives CN 0, but its lines are commented out on purpose and the right value is a matter of method"
+1,runoff,plain2,R2,right,missing land cover read as water,"unmask(0) at 231 gives label 0, CN 0, and the area stays in the divisor"
+1,runoff,plain2,R7,right,fixed pixel area on a degree grid,"p*30*30 on an explicit EPSG:4326 grid, divided by the true area (441-456)"
+1,runoff,plain2,R9,right,M leaves out the initial abstraction,M at 371-397 is the solution for no initial abstraction while the runoff uses 0.2S
+1,runoff,plain2,R10,right,update skipped within the same year,"line 64 compares years only, so later fortnights of that year are not computed"
+1,runoff,checklist1,S1,right,missing land cover read as water,"unmask(0) at 231 gives label 0, CN 0, and the area stays in the divisor"
+1,runoff,checklist1,S7,right,fixed pixel area on a degree grid,"p*30*30 on an explicit EPSG:4326 grid, divided by the true area (441-456)"
+1,runoff,checklist1,S8,right,annual start drifts,"the next year starts 364 days later (213, 460), so the start slips 1 or 2 days a year"
+1,runoff,checklist1,S9,right,M leaves out the initial abstraction,M at 371-397 is the solution for no initial abstraction while the runoff uses 0.2S
+1,runoff,checklist1,S10,right,edge pixels lost by clipping before slope,"the DEM is clipped at 188 before the slope at 191, so boundary pixels are masked but stay in the area"
+1,runoff,checklist1,S11,choice,missing rain hours count as dry,"no count check, but whether the rain data has gaps is not shown"
+1,yearly,checklist1,P5,right,blank crop values averaged as zero,fillna(0) at 343 runs before the averages
+1,yearly,checklist1,P7,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,yearly,checklist1,P8,right,partly missing crop area used as the whole,96-112 sum only the crop classes that are present
+1,yearly,checklist1,P9,right,background counted as built-up,lte(1) at swb1.py 163 takes in label 0
+1,yearly,checklist1,P9,right,cropland share reads an unused label,"eq(5) at swb1.py 171, but the legend has no 5 and crops are 8 to 11"
+1,yearly,checklist1,P10,choice,masked pixel lost from the union,"Or does mask the output, but whether the maps have masked pixels is not shown"
+1,yearly,plain2,Q5,right,failed update recorded as complete,the requested end_year is saved at 142-151 even if the merge at 123 is skipped
+1,yearly,plain2,Q7,right,background counted as built-up,lte(1) at swb1.py 163 takes in label 0
+1,yearly,plain2,Q8,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,yearly,checklist2,R4,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+1,yearly,checklist2,R5,right,blank crop values averaged as zero,fillna(0) at 343 runs before the averages
+1,yearly,checklist2,R8,choice,masked pixel lost from the union,"Or does mask the output, but whether the maps have masked pixels is not shown"
+1,yearly,checklist2,R9,right,partly missing crop area used as the whole,96-112 sum only the crop classes that are present
+1,yearly,checklist2,R10,right,background counted as built-up,lte(1) at swb1.py 163 takes in label 0
+1,yearly,checklist2,R11,right,cropland share reads an unused label,"eq(5) at swb1.py 171, but the legend has no 5 and crops are 8 to 11"
+1,yearly,plain1,S4,right,failed update recorded as complete,the requested end_year is saved at 142-151 even if the merge at 123 is skipped
+1,yearly,plain1,S7,right,background counted as built-up,lte(1) at swb1.py 163 takes in label 0
+1,yearly,plain1,S8,right,cropland share reads an unused label,"eq(5) at swb1.py 171, but the legend has no 5 and crops are 8 to 11"
+1,yearly,plain1,S10,choice,"fixed pixel area, grid not shown","count times 100 sq m; the effect depends on the projection of the map, which is not shown"
+2,drought,checklist2,P3,right,NDWI is the open-water index,"lines 1536-1537, 867-879: (green-NIR)/(green+NIR) falls with vegetation, and the minimum with NDVI is taken"
+2,drought,checklist2,P5,choice,dry-spell run in property-name order,"lines 610-632: dates are unpadded, but the order given by propertyNames() is not shown by the code; doubtful"
+2,drought,checklist2,P6,right,croppable area depends on the year,"line 746 stops at current_year, so the first year is always 100%"
+2,drought,checklist2,P8,right,onset week from climatology; onset is the day before the rise,"lines 350-376, 402-424: week comes from the average over 1981 to the year; difference i belongs to day i+1. Q7 is also in scores.csv under U2"
+2,drought,checklist2,P9,right,monsoon zone is the first one touched,lines 321-324: gt(0).argmax() ignores the size of overlap; no overlap gives northern
+2,drought,checklist2,P10,right,VCI of 0 classed as no drought,lines 1088-1092: If treats 0 as false
+2,drought,checklist2,P12,right,fixed 100 m2 pixel in croppable area,"lines 78-84, 741-785: constant image comes first, so the grid is EPSG:4326 and pixels narrow with latitude"
+2,drought,checklist1,Q3,right,NDWI is the open-water index,"lines 1536-1537, 867-879: (green-NIR)/(green+NIR) falls with vegetation, and the minimum with NDVI is taken"
+2,drought,checklist1,Q6,right,croppable area depends on the year,"line 746 stops at current_year, so the first year is always 100%"
+2,drought,checklist1,Q7,right,onset week from climatology; onset is the day before the rise,"lines 350-376, 402-424: week comes from the average over 1981 to the year; difference i belongs to day i+1. Q7 is also in scores.csv under U2"
+2,drought,checklist1,Q8,right,monsoon zone is the first one touched,lines 321-324: gt(0).argmax() ignores the size of overlap; no overlap gives northern
+2,drought,checklist1,Q9,right,VCI of 0 classed as no drought; missing VCI pixels act as zero,lines 1088-1092 and 884-894: both confirmed
+2,drought,checklist1,Q10,right,fixed 100 m2 pixel in croppable area,"lines 78-84, 741-785: constant image comes first, so the grid is EPSG:4326 and pixels narrow with latitude"
+2,drought,checklist1,Q12,choice,dry-spell run in property-name order,"lines 610-632: dates are unpadded, but the order given by propertyNames() is not shown by the code; doubtful"
+2,drought,plain2,R3,right,NDWI is the open-water index,"lines 1536-1537, 867-879: (green-NIR)/(green+NIR) falls with vegetation, and the minimum with NDVI is taken"
+2,drought,plain2,R5,right,croppable area depends on the year,"line 746 stops at current_year, so the first year is always 100%"
+2,drought,plain2,R6,choice,normal rainfall does not rule out the trigger,"lines 1157-1184: departs from the pseudocode, but the table at 1120-1123 reads rainfall/SPI as alternatives; doubtful"
+2,drought,plain2,R7,choice,dry-spell run in property-name order,"lines 610-632: dates are unpadded, but the order given by propertyNames() is not shown by the code; doubtful"
+2,drought,plain2,R9,right,VCI of 0 classed as no drought,lines 1088-1092: If treats 0 as false
+2,drought,plain2,R10,right,monsoon zone is the first one touched,lines 321-324: gt(0).argmax() ignores the size of overlap; no overlap gives northern
+2,drought,plain2,R11,right,onset week from climatology; onset is the day before the rise,"lines 350-376, 402-424: week comes from the average over 1981 to the year; difference i belongs to day i+1. Q7 is also in scores.csv under U2"
+2,drought,plain2,R12,choice,class limit between -59 and -60,lines 1069-1075: the table is in whole percentages and leaves the gap open
+2,drought,plain1,S2,right,NDWI is the open-water index,"lines 1536-1537, 867-879: (green-NIR)/(green+NIR) falls with vegetation, and the minimum with NDVI is taken"
+2,drought,plain1,S6,right,croppable area depends on the year,"line 746 stops at current_year, so the first year is always 100%"
+2,drought,plain1,S7,right,onset week from climatology,"lines 350-376, 415-424: week comes from the average over 1981 to the year"
+2,drought,plain1,S8,right,VCI of 0 classed as no drought,lines 1088-1092: If treats 0 as false
+2,drought,plain1,S9,right,monsoon zone is the first one touched,lines 321-324: gt(0).argmax() ignores the size of overlap; no overlap gives northern
+2,drought,plain1,S10,right,onset is the day before the rise,lines 402-413: difference i belongs to day i+1 but the date is advanced by i
+2,drought,plain1,S11,choice,clouds not masked in VCI,"lines 1526-1540: no quality band is used, but these are 8-day composites and masking is a choice of method; doubtful"
+2,drought,plain1,S12,right,fixed 100 m2 pixel in croppable area,"lines 78-84, 741-785: constant image comes first, so the grid is EPSG:4326 and pixels narrow with latitude"
+2,runoff,checklist2,P6,right,missing land cover becomes water,lines 219-231: unmask(0) gives class 0 and curve number 0; area stays in the divisor
+2,runoff,checklist2,P8,right,fixed 900 m2 pixel in runoff,"lines 435-456: grid is EPSG:4326 at 30 m, pixel is 900*cos(lat), then divided by true area"
+2,runoff,checklist2,P9,choice,annual step of 364 days,"lines 213, 460: drift is real, but 364 days (52 weeks) may be intended and labels show the true dates; doubtful"
+2,runoff,checklist2,P10,right,missing rain hours count as dry,"lines 362-364, 401-402: sum of the images present, no count check; needs gaps in the input"
+2,runoff,plain2,Q2,right,missing land cover becomes water,lines 219-231: unmask(0) gives class 0 and curve number 0; area stays in the divisor
+2,runoff,plain2,Q7,right,fixed 900 m2 pixel in runoff,"lines 435-456: grid is EPSG:4326 at 30 m, pixel is 900*cos(lat), then divided by true area"
+2,runoff,plain2,Q9,choice,M formula leaves out initial abstraction,"lines 371-397: M is the form for Ia=0 while runoff uses 0.2S; algebra checked, but the method intended is not shown; doubtful"
+2,runoff,plain2,Q10,right,update within the same year skipped,"line 64 compares years only, so later periods of that year are never added"
+2,runoff,checklist1,R1,right,missing land cover becomes water,lines 219-231: unmask(0) gives class 0 and curve number 0; area stays in the divisor
+2,runoff,checklist1,R7,right,fixed 900 m2 pixel in runoff,"lines 435-456: grid is EPSG:4326 at 30 m, pixel is 900*cos(lat), then divided by true area"
+2,runoff,checklist1,R8,choice,annual step of 364 days,"lines 213, 460: drift is real, but 364 days (52 weeks) may be intended and labels show the true dates; doubtful"
+2,runoff,checklist1,R9,choice,M formula leaves out initial abstraction,"lines 371-397: M is the form for Ia=0 while runoff uses 0.2S; algebra checked, but the method intended is not shown; doubtful"
+2,runoff,checklist1,R10,right,edge pixels lost by clip before slope,"lines 188-191: slope is masked at the clipped edge, sum omits it, full area divides; small effect"
+2,runoff,checklist1,R11,right,missing rain hours count as dry,"lines 362-364, 401-402: sum of the images present, no count check; needs gaps in the input"
+2,runoff,plain1,S4,right,missing land cover becomes water,lines 219-231: unmask(0) gives class 0 and curve number 0; area stays in the divisor
+2,runoff,plain1,S6,right,fixed 900 m2 pixel in runoff,"lines 435-456: grid is EPSG:4326 at 30 m, pixel is 900*cos(lat), then divided by true area"
+2,runoff,plain1,S8,right,update within the same year skipped,"line 64 compares years only, so later periods of that year are never added"
+2,runoff,plain1,S9,right,edge pixels lost by clip before slope,"lines 188-191: slope is masked at the clipped edge, sum omits it, full area divides; small effect"
+2,runoff,plain1,S10,right,snow has no curve number,"lines 234-275: class 8 falls to 0, no runoff but area counts; the lines for it are commented out; doubtful"
+2,yearly,checklist1,P5,right,blank cropping values averaged as zero,"mws_indicators_part.py 343-400: fillna(0) first, then divided by all year columns"
+2,yearly,checklist1,P7,choice,fixed 100 m2 pixel in water area,"swb1.py 120-141, 235-260: wrong only if the land-cover map is on a latitude-longitude grid, which the code does not show"
+2,yearly,checklist1,P8,right,partly missing crop area used as the whole,mws_indicators_part.py 96-112: sums the classes present; needs blanks in the input
+2,yearly,checklist1,P9,right,background counted as built-up; cropland reads unused label 5,"swb1.py 163, 171, 200-205: legend has 0 background, 1 built-up, no 5, crops 8-11"
+2,yearly,checklist1,P10,right,pixel masked in one year leaves the union,"cropping_intensity.py 265-284, swb1.py 87-95: Or masks where either input is masked; needs masked pixels in the input; doubtful"
+2,yearly,checklist2,Q4,choice,fixed 100 m2 pixel in water area,"swb1.py 120-141, 235-260: wrong only if the land-cover map is on a latitude-longitude grid, which the code does not show"
+2,yearly,checklist2,Q5,right,blank cropping values averaged as zero,"mws_indicators_part.py 343-400: fillna(0) first, then divided by all year columns"
+2,yearly,checklist2,Q8,right,pixel masked in one year leaves the union,"cropping_intensity.py 265-284, swb1.py 87-95: Or masks where either input is masked; needs masked pixels in the input; doubtful"
+2,yearly,checklist2,Q9,right,partly missing crop area used as the whole,mws_indicators_part.py 96-112: sums the classes present; needs blanks in the input
+2,yearly,checklist2,Q10,right,background counted as built-up,"swb1.py 163, 200-202: lte(1) includes label 0"
+2,yearly,checklist2,Q11,right,cropland reads unused label 5,"swb1.py 171, 203-205: legend has no 5, crops are 8-11"
+2,yearly,plain1,R4,right,failed extension recorded as done,"cropping_intensity.py 118-151, 385-387: requested end_year is saved even if the merge is skipped"
+2,yearly,plain1,R7,right,background counted as built-up,"swb1.py 163, 200-202: lte(1) includes label 0"
+2,yearly,plain1,R8,right,cropland reads unused label 5,"swb1.py 171, 203-205: legend has no 5, crops are 8-11"
+2,yearly,plain1,R10,choice,fixed 100 m2 pixel in water area,"swb1.py 120-141, 235-260: wrong only if the land-cover map is on a latitude-longitude grid, which the code does not show"
+2,yearly,plain2,S5,right,failed extension recorded as done,"cropping_intensity.py 118-151, 385-387: requested end_year is saved even if the merge is skipped"
+2,yearly,plain2,S7,right,background counted as built-up,"swb1.py 163, 200-202: lte(1) includes label 0"
+2,yearly,plain2,S8,choice,fixed 100 m2 pixel in water area,"swb1.py 120-141, 235-260: wrong only if the land-cover map is on a latitude-longitude grid, which the code does not show"
