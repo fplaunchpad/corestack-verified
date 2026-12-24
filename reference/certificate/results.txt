@@ -1,0 +1,28 @@
+114 watersheds with a strict sign, 5 falling, 0 with zero slope
+Z3 {('below', 'unsat'): 114, ('at', 'sat'): 114, ('at_with_land', 'sat'): 114}
+allowance%  sign  certified_joint  certified_pairwise  total
+      0.5  fall                3                   3      5
+      0.5  rise              108                 108    109
+        1  fall                3                   2      5
+        1  rise              103                 102    109
+        2  fall                0                   0      5
+        2  rise               95                  92    109
+        5  fall                0                   0      5
+        5  rise               67                  43    109
+       10  fall                0                   0      5
+       10  rise                8                   0    109
+joint/pairwise threshold: median 1.30, max 2.29, equal in 25
+2_30416 fall joint 21.3 ha (0.21%), pairwise 21.3 ha
+2_30598 rise joint 43.0 ha (0.88%), pairwise 43.0 ha
+2_28284 rise joint 288.6 ha (3.50%), pairwise 239.9 ha
+2_28863 fall joint 2.9 ha (0.11%), pairwise 2.9 ha
+
+'falls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'climbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+114 of 114 thresholds certified exactly
+Tampered rows: 0 of 456 thresholds certified exactly
+
+allowance 0.99 x threshold: flip found for 0 of 114, by 100 trials expected for 0
+allowance 1.05 x threshold: flip found for 3 of 114, by 100 trials expected for 0
+allowance 1.25 x threshold: flip found for 108 of 114, by 100 trials expected for 0
+allowance 1.5 x threshold: flip found for 114 of 114, by 100 trials expected for 8
