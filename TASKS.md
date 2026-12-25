@@ -7,9 +7,9 @@ The research question sets the order: can a small library of reusable specs keep
 ### Needs KC
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 - [ ] P1 Decide how the team should get the results: the fork has 535 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
-- [ ] P1 Approve the new text of #915. QA60 is never masked, against the catalogue, but it marks no clouds in nearly all images from February 2022 to early February 2024: in six places, none of 298 images from 15 May 2022 to 2 September 2023 that the scene classification calls more than 90% cloudy.
 
 ### To do
+- [ ] P1 Measure how much the clouds that QA60 misses change the land cover of 2022-23 (#915).
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
       State: [area of each class per watershed](native/areas/README.md) is done. Next is rain to runoff, then the water balance, and drought. Waits for: how to treat water (#15), or both ways as an explicit choice in the specification.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.

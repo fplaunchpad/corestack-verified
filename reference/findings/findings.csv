@@ -574,8 +574,8 @@ computing,Comment on the change matrix has the signs reversed,computing/forest_a
 computing,Comment asks for 3 of 3 tree years but the code takes 2 of 3,computing/forest_fringe/forest_fringe.py:89,run,issue 911 and PR 912
 computing,Pan-India soil test passes if the two watersheds are swapped,computing/soil_type/test_pan_india_script.py:118,run,issue 911 and PR 912
 computing,Unknown distance to a road is reported as 0 m,computing/plantation/utils/site_properties.py:125,re-run twice,issue 913 and PR 914
-computing,Built-up land and crops are not cleaned where QA60 is masked,computing/lulc/utils/cropland.py,"re-run twice with a stand-in; on Earth Engine QA60 is never masked in six places but marks no clouds in nearly all images from February 2022 to early February 2024",issue 915 (question)
-computing,Water is not checked with NDWI where QA60 is masked,computing/lulc/utils/water_body.py:278,"re-run twice with a stand-in; on Earth Engine QA60 is never masked in six places but marks no clouds in nearly all images from February 2022 to early February 2024",issue 915 (question)
+computing,Clouds stay in the land cover of built-up land and crops where QA60 marks none,computing/lulc/utils/cropland.py,"measured on Earth Engine: QA60 is never masked in six places, but marks no cloud in 395 of 401 cloudy images from February 2022 to January 2024",issue 915 (question)
+computing,Clouds stay in the water check with NDWI where QA60 marks none,computing/lulc/utils/water_body.py:278,"measured on Earth Engine: QA60 is never masked in six places, but marks no cloud in 395 of 401 cloudy images from February 2022 to January 2024",issue 915 (question)
 computing,Unused land cover code takes crop classes from the wrong year,computing/lulc/utils/lulc_v3.py:412,re-run twice,issue 916 (question)
 computing,STAC notebook stops with a NameError,computing/STAC_specs/notebooks/run_final_flow.ipynb:cell 7,re-run twice,issue 916 (question)
 computing,STAC notebook makes nothing without generate_stac,computing/STAC_specs/notebooks/run_final_flow.ipynb:cells 4 and 6,re-run twice,issue 916 (question)
