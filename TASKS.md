@@ -2,13 +2,12 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-25 04:21 IST)
+## Priorities (updated 2026-12-25 06:35 IST)
 
 ### Needs KC
-- [ ] P0 Decide how to tell the CoRE Stack team about the security faults. The list is outside git, in `.tools/security-faults.md`. It starts with the worst ones, and some passwords in the source should be changed.
-- [ ] P1 Decide how the team should get the results: the fork has 521 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
-- [ ] P2 Approve 39 short additions and corrections to existing issues and PRs. Five of them replace "I only read this" by the result of a run. The texts are outside git, in `.tools/pending-comments.md`.
-- [ ] P1 Allow one small read-only check on Earth Engine: whether the QA60 band is masked in Sentinel-2 images of 2022-23. Google's catalogue says that it is, and then the land cover of that year is made without any Sentinel-2 pixels (#915).
+- [ ] P0 Tell the CoRE Stack team about the security faults (#932 to #945, without details in public). The details are in #fpl-esg on Slack.
+- [ ] P1 Decide how the team should get the results: the fork has 535 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
+- [ ] P1 Allow a wider read-only check of QA60 on Earth Engine (#915): how many Sentinel-2 images of 2022-23 have the band masked, over a few places, and whether it marks clouds in a cloudy image. In the one image checked, of 28 January 2023 in Chintamani, it is not masked, against what the catalogue says.
 
 ### To do
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
@@ -30,6 +29,9 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-25 Confirmed the security faults on a local copy, opened 14 placeholders and sent the details to #fpl-esg.
+- [x] 2026-12-25 Brought `main` of our fork up to upstream (39b93419, the revision that was read).
+- [x] 2026-12-25 Labelled the issues on the fork by state (`needs-decision`, `fix-ready`), area and impact, and posted 39 additions and corrections.
 - [x] 2026-12-25 Read every code file of the backend, 273,845 lines in 736 files, and posted what a second run confirmed ([findings](reference/findings/README.md)). A blind second reading of 5% found about 3 real faults that the first one had missed, next to 26 that it had.
 - [x] 2026-12-25 Finished the class areas stage: proved in Vox, reviewed twice, and 1.6 times as fast as the project's function on Chintamani ([what is proved and what is not](native/areas/README.md)).
 - [x] 2026-12-24 Read the local code with seven agents. Posted #42, #44, #46, #48 and #50, with fixes for the first four on our fork. #42: the groundwater total starts from 0 every year in the published layers.
