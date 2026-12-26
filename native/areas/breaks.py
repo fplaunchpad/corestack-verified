@@ -8,7 +8,7 @@ B = {
  'adds missing data to a class': ('kernel', '(a + only x g p)', '(a + only x g p + only x 14 p)'),
  'adds land outside the zone': ('kernel', '(a + only x g p)', '(a + only x g p + only x 15 p)'),
  'takes the next class up': ('kernel', 'if x = g then p else 0\n\n', 'if x = g + 1 then p else 0\n\n'),
- 'skips the first pixel': ('kernel', 'scan v p g h k 0 0 0 0', 'scan v p g h k 1 0 0 0'),
+ 'skips the first pixel': ('kernel', 'scan v p g h k 0 0 0 0', 'scan v p g h k (if Iarray.length v = 0 then 0 else 1) 0 0 0'),
  'skips the last pixel': ('kernel', 'if i = Iarray.length row then', 'if i = Iarray.length row - 1 then'),
  'skips the last row': ('kernel', 'if r = Iarray.length z then', 'if r = Iarray.length z - 1 then'),
  'takes the area of the first row for all': ('kernel', 'let p = ground a r in', 'let p = ground a 0 in'),

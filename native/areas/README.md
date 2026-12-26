@@ -45,6 +45,7 @@ Lean proves about the same definitions:
 - **The link between Vox and Lean.** `part`, `area` and `pixels` are written twice and kept equal by hand. No tool compares them. Lean uses integers without a bound and codes that are natural numbers. This agrees with OCaml's integers only because Vox proves that nothing overflows and that codes are 0 to 15. The meaning of a raster value and the sum over codes are only in Vox.
 - **Reading and placing.** Decoding the TIFF, the shapefile and the JSON; which pixels are inside a watershed (the centre of the pixel is); adding missing pixels beyond the raster; the position of a watershed in the grid.
 - **The pixel areas.** The formula for the area of a row uses floating-point numbers. The proof takes the areas as given, so a caller with wrong areas gets wrong totals. The half square centimetre above assumes that the formula is exact.
+- **The way in for the browser.** `areas_entry.ml` calls the kernel for three classes at a time and returns a list. The order of the list has no proof. It is tested against the native program on all 14,364 areas of Chintamani.
 - **Copying and printing.** `input.ml` cannot pass a wrong code or a row that is too long, but it is not proved that it copies the right pixel. The columns of the CSV are written by `run.ml`.
 - **The tools.** The Vox compiler, Z3, Lean and the run-time system are trusted. So are the types of library functions such as `Iarray.Refined.get`.
 

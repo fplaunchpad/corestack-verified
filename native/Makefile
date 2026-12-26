@@ -70,3 +70,50 @@ areas-edges: class-areas
 india: all
 	./esg india build/india build/india/watersheds.json build/india/layer.zip build/full $(KERNEL)
 	./esg india build/india build/india/watersheds.json build/rounded $(KERNEL)
+
+# Rain to runoff (runoff/).
+RUNOFF = arith spec laws kernel table runoff_entry
+.PHONY: runoff runoff-breaks runoff-check
+runoff: build/runoff/runoff
+build/runoff/runoff: $(RUNOFF:%=runoff/%.ml) runoff/run.ml runoff/voxc
+	rm -rf build/runoff && mkdir -p build/runoff
+	cp $^ build/runoff/
+	cd build/runoff && for f in $(RUNOFF); do VOX=$(VOXC) ./voxc -O3 -c $$f.ml || exit 1; done
+	cd build/runoff && VOX=$(VOXC) ./voxc -O3 $(RUNOFF:%=%.cmx) run.ml -o runoff
+runoff-breaks:
+	python3 runoff/breaks.py
+runoff-check: runoff
+	cd ../spec && lake build retention && .lake/build/bin/retention list > ../native/build/runoff/list.txt
+	python3 runoff/check.py build/runoff/runoff build/runoff/list.txt
+
+# Cropping, water balance and drought.
+.PHONY: stages-breaks stages-test wasm wasm-ops
+stages-breaks:
+	for s in crops balance drought; do python3 $$s/breaks.py || exit 1; done
+stages-test:
+	for s in crops balance drought; do python3 $$s/test.py || exit 1; done
+
+# The same stages in WebAssembly (wasm/), and the page (web/).
+wasm:
+	wasm/build.sh build/web
+wasm-ops:
+	wasm/test_ops.sh
+# The browser code against the native program and the exact answers.
+.PHONY: wasm-test
+wasm-test: wasm wasm-ops stages-test runoff-check
+	node web/test-areas.mjs build/web build/ellipsoid.csv
+	node web/test-depth.mjs build/web
+	node --stack-size=60000 web/test-stages.mjs build/web build/cases
+
+# The page: needs the maps (get-india.sh), the inputs (../reference/inputs) and numpy.
+PYTHON ?= $(abspath ../.tools/venv/bin/python)
+MAPS = build/india build/india/watersheds.json build/india/layer.zip 2017,2018,2019,2020,2021,2022,2023,2024,2025
+.PHONY: page chain-test
+page: class-areas wasm
+	./class-areas clip $(MAPS) build/web/pixels
+	node web/pack.mjs build/web build/inputs build/india/watersheds.json
+	@echo "python3 -m http.server -d native/build/web --bind 127.0.0.1 8770"
+chain-test:
+	cd ../spec && lake build retention && .lake/build/bin/retention list > ../native/build/retention.txt
+	node web/test-chain.mjs build/web build/inputs build/chain.json
+	$(PYTHON) web/check_chain.py build/inputs build/web/pixels.json build/web/pixels.bin build/retention.txt build/chain.json

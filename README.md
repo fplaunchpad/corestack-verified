@@ -6,6 +6,8 @@ FP Launchpad ESG experiment for [the 2027 proposal](https://docs.google.com/docu
 
 The native path runs without Python, GDAL, Earth Engine or a network connection once built. It uses the Vox fork of OxCaml, GeoCaml's GeoJSON parser and Lean. The default Lean executable uses Lean's C backend. A second one compiles the same source through OxCaml. A process boundary keeps the two experimental compiler branches independent. The original [Python comparison](reference/) is optional.
 
+The [pipeline in the browser](native/web/README.md) goes from the published land cover and daily rain to crops, runoff, water balance and drought for the 114 watersheds of Chintamani. The arithmetic of each stage is proved in Vox and runs as WebAssembly ([stages](native/STAGES.md)).
+
 See the [historical workbook replay](reference/area/) for an area check in Lean and Python, tested on Bhavnagar and Chintamani before and after an upstream fix.
 
 ## First run for an agent

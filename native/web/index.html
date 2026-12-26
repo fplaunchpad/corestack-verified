@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chintamani: land, water and drought</title>
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --grid:#e7e7e7; --axis:#c2c2c2; --ring:rgba(11,11,11,.1);
+  --rain:#257de0; --runoff:#f47230; --third:#00b894; --crop1:#6fbf7d; --crop2:#35904a; --crop3:#0f5a28; --d0:#e7e7e7; --d1:#f0a37c; --d2:#d95b1c; --d3:#8f340a;
+  --water:#338ced; --built:#8b6fb0; --trees:#7d8c2b; --other:#ddd6c6; --neg:#ec4647; --pos:#257de0; --mid:#efefef;
+  --s0:#cce3fd; --s1:#9dc8f7; --s2:#6aabf1; --s3:#338ced; --s4:#2370cd; --s5:#0e3d7e; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747; --ring:rgba(255,255,255,.1);
+  --rain:#338ced; --runoff:#e76624; --third:#00a888; --d0:#303030; --other:#4a463d; --mid:#383838; --neg:#eb6263; --pos:#338ced;
+  --s0:#0e3d7e; --s1:#1757ac; --s2:#2370cd; --s3:#338ced; --s4:#84b9f3; --s5:#cce3fd; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; } h2 { font-size: 20px; margin: 0; } h3 { font-size: 15px; margin: 0; }
+p { margin: 0; } .quiet { color: var(--ink2); }
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin: 20px 0 16px; }
+.bar label { display: grid; gap: 4px; font-size: 13px; color: var(--ink2); }
+select, input[type=range] { font: inherit; color: var(--ink); accent-color: var(--rain); }
+select { padding: 6px 8px; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; min-height: 36px; }
+.year { display: flex; align-items: center; gap: 10px; } input[type=range] { width: 200px; height: 36px; margin: 0; }
+output { color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; }
+.map { position: sticky; top: 12px; } .map canvas { display: block; width: 100%; cursor: pointer; margin-top: 12px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink2); margin-top: 10px; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; } .key i.line { height: 2px; vertical-align: 4px; width: 16px; }
+.right { display: grid; gap: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 12px; margin-top: 14px; }
+.tiles b { display: block; font-size: 24px; font-weight: 600; line-height: 1.2; } .tiles span { font-size: 13px; color: var(--ink2); }
+svg { display: block; width: 100%; margin-top: 8px; overflow: visible; } svg text { fill: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg .hit:focus-visible { outline: 2px solid var(--ink); } svg .on { fill: var(--ink); font-weight: 600; }
+details { margin-top: 10px; font-size: 13px; } summary { color: var(--ink2); cursor: pointer; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; } td, th { padding: 3px 12px 3px 0; text-align: right; font-weight: 400; white-space: nowrap; } th { color: var(--ink2); } td:first-child, th:first-child { text-align: left; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.14); z-index: 5; max-width: 320px; } #tip b { white-space: nowrap; } #tip[hidden] { display: none; }
+#tip div { display: flex; gap: 6px; align-items: baseline; } #tip i { width: 14px; height: 2px; flex: none; align-self: center; } #tip b { font-variant-numeric: tabular-nums; }
+.notes { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 32px; } .notes ul { margin: 6px 0 0; padding-left: 18px; } .notes li { margin: 4px 0; }
+.stale { opacity: .45; } #error { color: var(--neg); }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } .map { position: static; } }
+</style>
+</head>
+<body><main>
+<h1>Land, water and drought in Chintamani</h1>
+<p class="quiet">114 watersheds, from the published CoRE Stack land cover and daily rain. <span id="status" role="status">Loading…</span></p>
+<p id="error" role="alert"></p>
+<div class="bar">
+  <label>Year from July <span class="year"><input type="range" id="year" min="2017" max="2025" value="2020"> <output id="yearText"></output></span></label>
+  <label>Map shows <select id="measure"></select></label>
+  <label>Watershed <select id="pick"></select></label>
+  <label>Rain that falls on water <select id="water"><option value="on">All runs off</option><option value="off">None runs off</option></select></label>
+</div>
+<div class="cols">
+  <section class="card map"><h3 id="mapTitle"></h3><canvas id="map" aria-label="Map of the watersheds. The list above picks the same watersheds."></canvas><div class="key" id="mapKey"></div></section>
+  <div class="right" id="right">
+    <section class="card"><h2 id="name"></h2><p class="quiet" id="sub"></p><div class="tiles" id="tiles"></div></section>
+    <section class="card" id="storage"></section>
+    <section class="card" id="fortnights"></section>
+    <section class="card" id="crops"></section>
+    <section class="card" id="drought"></section>
+  </div>
+</div>
+<section class="notes">
+  <div><h3>What is proved</h3><ul>
+    <li>The arithmetic of each stage equals its written definition: class areas, crops, runoff, water balance, drought.</li>
+    <li>A missing area, rain or evapotranspiration gives a missing result, never 0. Nothing overflows on input that the code accepts.</li>
+    <li>Runoff is between 0 and the rain. Each day is in exactly one fortnight.</li></ul></div>
+  <div><h3>What is not</h3><ul>
+    <li>That the land cover map is right. Clouds are not masked in it from February 2022 to January 2024.</li>
+    <li>The inputs: rain from satellites, soil and slope maps, published evapotranspiration.</li>
+    <li>Which pixels belong to a watershed, how the stages are joined, the checks on what goes into each stage and the order of what comes out, and the translation to WebAssembly. These are tested.</li></ul></div>
+  <div><h3>How to read it</h3><ul>
+    <li>Storage is rain less runoff less evapotranspiration, added up from July 2017. It is not a measured water level.</li>
+    <li>The published figures use the same evapotranspiration, but rain and runoff that CoRE Stack worked out itself. Its rain is about 4 km off (issue 946).</li>
+    <li>A year of water has the fortnights that start in it: 27 in the first year, 25 in the last, which ends on 19 June 2026.</li>
+    <li>A missing drought index counts as no sign of drought. None is missing here.</li>
+    <li>Drought uses CHIRPS rain and the water balance uses GSMaP, as in CoRE Stack.</li></ul></div>
+</section>
+</main><div id="tip" hidden></div><script type="module" src="app.js"></script></body></html>

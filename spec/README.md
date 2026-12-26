@@ -23,6 +23,11 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Calendar](Envspec/Calendar.lean) | consecutive blocks of days, leap years, months, dates as day numbers, from Time |
 | [Weeks](Envspec/Weeks.lean) | the 52 standard weeks, four-week windows, the windows of a drought season, from Calendar and Drought |
 | [Curve](Envspec/Curve.lean) | curve numbers and retentions from land cover, soil and slope, from Exp, Runoff and Water |
+| [WholeRunoff](Envspec/WholeRunoff.lean) | runoff in whole micrometres, as in `native/runoff`, and how far it is from the exact definition, from Curve |
+| [RetentionTable](Envspec/RetentionTable.lean) | the table of retentions that `native/runoff` uses, and its error |
+| [CropFigures](Envspec/CropFigures.lean) | the figures of `native/crops` as areas of pixels, from Cropping |
+| [Balance](Envspec/Balance.lean) | the periods, sums and storage of `native/balance`, from Missing and Time |
+| [WeeklyDrought](Envspec/WeeklyDrought.lean) | the whole-number rules of `native/drought` equal those of Drought |
 | [FirstDays](Envspec/FirstDays.lean) | runoff of 1 to 5 July from two yearly records, from Runoff and Calendar |
 
 A reader can check a definition without reading a proof. `Window.previous 5` and `Window.throughToday 4` are different values, and a sum over a gap is missing unless the definition says zero.

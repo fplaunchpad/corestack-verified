@@ -2,16 +2,18 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-25 06:55 IST)
+## Priorities (updated 2026-12-26 14:37 IST)
 
 ### Needs KC
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
-- [ ] P1 Decide how the team should get the results: the fork has 535 issues and 398 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
+- [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 
 ### To do
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
-      State: [area of each class per watershed](native/areas/README.md) is done. Next is rain to runoff, then the water balance, and drought. Waits for: how to treat water (#15), or both ways as an explicit choice in the specification.
+      State: the computation of all five stages is proved, from the land cover map to crops, runoff, water balance and drought, and runs in the browser ([page](native/web/README.md), [stages](native/STAGES.md)). Water (#15) is a choice in the specification. Left: the speed of the new stages against the Python.
+- [ ] P1 Prove the joins between the stages: units, dates, class codes and the entry functions. Most have no specification, and Vox accepts an entry function that swaps rain and runoff. Many of the CoRE Stack faults are of this kind.
+- [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Left for runoff: the link between Vox and Lean, which is kept by hand, and the exponential in the slope formula. Drought needs the text of the 2020 manual next to each rule.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
 - [ ] P1 Measure what it costs to update each kind of guard when a definition changes on purpose, as with the land-cover class added on 17 November 2026.
 - [ ] P1 Sort the confirmed faults by what would have prevented them: a type, a refinement, a specification, a check at run time, or nothing of the kind. This says how much of the pipeline a verified library can protect.
@@ -29,6 +31,8 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-26 Found why the published rain is about 4 km off and opened #946 with a fix (#947): the download starts its grid at the corner of a box and not at a GSMaP cell.
+- [x] 2026-12-26 Ran the pipeline on Chintamani in the browser with the proved code. Two reviewers tried to break it: no wrong figure in the proved part, one wrong column on the page and several claims that were too strong, all corrected.
 - [x] 2026-12-25 Measured what the missed clouds do in Chintamani (#915): with another mask, 38% of the cropland points change class in 2022-23, against 14% in 2020-21 ([details](reference/landcover/README.md)).
 - [x] 2026-12-25 Confirmed the security faults on a local copy, opened 14 placeholders and sent the details to #fpl-esg.
 - [x] 2026-12-25 Brought `main` of our fork up to upstream (39b93419, the revision that was read).

@@ -36,9 +36,14 @@ let around (g : Raster.grid) (region : Geo.region) =
   { g with x = g.x +. float !west *. g.dx; y = g.y -. float !north *. g.dy;
     w = !east - !west; h = !south - !north }, - !west, - !north
 
-(* The zone of a region: the pixels whose centre is inside. Those beyond the
-   raster have no data. *)
-let zone earth (t : Raster.t) (region : Geo.region) : Zone.rows * Zone.areas =
+(* The pixels around a region: a window with its position in the raster, the
+   ground area of each row in square centimetres, and the value of each pixel.
+   Those beyond the raster have no data (255). Those whose centre is not in the
+   region are outside. *)
+type window = { row : int; col : int; width : int; ground : int array;
+                inside : Bytes.t array; value : int -> int -> int }
+
+let window earth (t : Raster.t) (region : Geo.region) : window =
   let g, left, top = around t.grid region in
   let spans = Wcs.spans g region in
   let first = ref max_int and last = ref (-1) and west = ref max_int and east = ref 0 in
@@ -48,20 +53,53 @@ let zone earth (t : Raster.t) (region : Geo.region) : Zone.rows * Zone.areas =
       west := min !west l; east := max !east h) s) spans;
   let height = if !last < 0 then 0 else !last - !first + 1 and width = max 0 (!east - !west) in
   let value r c =
-    let r = r - top and c = c - left in
+    let r = !first + r - top and c = !west + c - left in
     if 0 <= r && r < t.grid.h && 0 <= c && c < t.grid.w
     then Char.code t.pixels.[r * t.grid.w + c] else 255 in
-  let line (r : int) : Zone.row =
-    let inside = Bytes.make width '\000' in
-    List.iter (fun (l, h) -> Bytes.fill inside (l - !west) (h - l) '\001') spans.(r);
-    Input.row width (fun i -> Bytes.get inside i = '\001') (fun i -> value r (!west + i)) in
-  Input.rows height (fun r -> line (!first + r)),
-  Input.areas height (fun r -> Float.to_int (Float.round (earth t.grid (!first + r - top) *. 1e4)))
+  let inside = Array.init height (fun r ->
+    let line = Bytes.make width '\000' in
+    List.iter (fun (l, h) -> Bytes.fill line (l - !west) (h - l) '\001') spans.(!first + r);
+    line) in
+  { row = !first - top; col = !west - left; width; inside; value;
+    ground = Array.init height (fun r ->
+      Float.to_int (Float.round (earth t.grid (!first + r - top) *. 1e4))) }
+
+let zone (w : window) : Zone.rows * Zone.areas =
+  let height = Array.length w.ground in
+  Input.rows height (fun r ->
+    Input.row w.width (fun c -> Bytes.get w.inside.(r) c = '\001') (fun c -> w.value r c)),
+  Input.areas height (fun r -> w.ground.(r))
+
+(* Writes the windows for the browser: OUT.bin has a byte for each pixel, row by
+   row, year after year, watershed after watershed, with 254 outside. OUT.json
+   says where each window is. *)
+let clip dir regions years out =
+  let rasters = List.map (fun y -> Wcs.read (Filename.concat dir (y ^ ".tif"))) years in
+  let g = (List.hd rasters).grid in
+  if List.exists (fun (t : Raster.t) -> t.grid <> g) rasters then failwith "the grids differ";
+  Out_channel.with_open_bin (out ^ ".bin") (fun bin ->
+    Out_channel.with_open_bin (out ^ ".json") (fun ch ->
+      fprintf ch "{\"x\":%.17g,\"y\":%.17g,\"dx\":%.17g,\"dy\":%.17g,\"w\":%d,\"h\":%d,\"years\":[%s],\"windows\":["
+        g.x g.y g.dx g.dy g.w g.h (String.concat "," years);
+      List.iteri (fun i (region : Geo.region) ->
+        let start = Out_channel.pos bin in
+        let ws = List.map (fun t -> window ellipsoid t region) rasters in
+        List.iter (fun w ->
+          Array.iteri (fun r line -> Bytes.iteri (fun c m ->
+            output_byte bin (if m = '\001' then w.value r c else 254)) line) w.inside) ws;
+        let w = List.hd ws in
+        fprintf ch "%s{\"uid\":%S,\"row\":%d,\"col\":%d,\"width\":%d,\"at\":%Ld,\"ground\":[%s]}"
+          (if i = 0 then "" else ",") region.uid w.row w.col w.width start
+          (String.concat "," (Array.to_list (Array.map string_of_int w.ground)))) regions;
+      fprintf ch "]}\n"))
 
 let rec repeated = function a :: (b :: _ as rest) -> a = b || repeated rest | _ -> false
 
 let () =
   match Sys.argv with
+  | [|_; "clip"; dir; boundaries; shape; years; out|] ->
+    let _, regions = Geo.read boundaries in
+    clip dir (Shape.read shape regions) (String.split_on_char ',' years) out
   | [|_; earth; dir; boundaries; shape; years; out|] ->
     let earth = match earth with "sphere" -> sphere | "ellipsoid" -> ellipsoid
       | _ -> failwith "sphere or ellipsoid" in
@@ -77,11 +115,11 @@ let () =
       List.iter (fun year ->
         let t = Wcs.read (Filename.concat dir (year ^ ".tif")) in
         List.iter (fun (region : Geo.region) ->
-          let (z, a) : Zone.rows * Zone.areas = zone earth t region in
+          let (z, a) : Zone.rows * Zone.areas = zone (window earth t region) in
           let area = Array.make 15 0 in
           let total = Input.iter z a (fun g cm2 -> area.(g) <- cm2) in
           fprintf ch "%s,%s%s,%d\n" region.uid year
             (String.concat "" (List.map (fun g -> sprintf ",%d" area.(g)) codes)) total) regions)
         years);
     Sys.rename part out
-  | _ -> failwith "expected sphere|ellipsoid RASTERS BOUNDARIES SHAPE YEARS OUT.csv"
+  | _ -> failwith "expected sphere|ellipsoid|clip RASTERS BOUNDARIES SHAPE YEARS OUT.csv"

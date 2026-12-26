@@ -15,3 +15,8 @@ import Envspec.Curve
 import Envspec.FirstDays
 import Envspec.Parse
 import Envspec.ClassArea
+import Envspec.WholeRunoff
+import Envspec.RetentionTable
+import Envspec.WeeklyDrought
+import Envspec.Balance
+import Envspec.CropFigures

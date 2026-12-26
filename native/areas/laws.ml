@@ -105,7 +105,7 @@ let[@def] rec sum (z : rows) (a : areas) (n : int) (g : int) =
   if 0 < g then sum z a n (g - 1) + area z a (g - 1) n else 0
 [@@decreases let g : int = g in if 0 < g then g else 0]
 
-(* The areas of the 14 classes and of the missing data add up to the area of all
+(* The areas of the 13 classes and of the missing data add up to the area of all
    pixels inside the zone. *)
 let rec (sum_below @ total) (z : rows) (a : areas) (n : {n : int | 0 <= n})
     (g : {g : int | 0 <= g && g <= 15}) :
