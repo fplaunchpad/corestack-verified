@@ -31,6 +31,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-26 Compared model 6 of Mishra et al. 2005 with model 2 in Chintamani ([result](reference/model6/README.md)). Dry years get two to four times the runoff.
 - [x] 2026-12-26 Checked the runoff equation against Mishra et al. 2005: model 2 of table I is the equation that we proved.
 - [x] 2026-12-26 Proved that the runoff program computes the printed curve number equation over the real numbers, with no formula kept equal by hand. Two reviewers found no wrong figure. They found one statement that was too weak and a translator that was too lenient, both fixed.
 - [x] 2026-12-26 Found why the published rain is about 4 km off and opened #946 with a fix (#947): the download starts its grid at the corner of a box and not at a GSMaP cell.
