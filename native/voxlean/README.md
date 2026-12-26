@@ -30,7 +30,8 @@ Vox did not prove the second theorem on its own in the one direct attempt that w
 On macOS arm64:
 
 * Vox's 48 refinement type tests pass.
-* The 110 single-file test programs of the Lean backend give the same output and exit code as with Lean's own compiler. This needs `./configure --enable-multidomain --enable-poll-insertion`. Without these options, 21 programs that use Lean tasks or child processes fail. `Importall`, which is off by default, and the tests with several files were not run.
+* The Lean backend's own test suite passes except for five checks. Four use compiler options that this version of Vox does not have (file manifests in the newer format, `-H-file`, `-no-align-loops`), and the tests that depend on them do not run. In the fifth, `ocamlobjinfo` crashes on a packed unit, which Vox also does without our changes. `Importall`, which is off by default, was not run.
+* The compiler has to be configured with `--enable-multidomain --enable-poll-insertion`. Without these options, programs that use Lean tasks fail.
 * The runoff function gives the same result as the formula in OCaml on 2,000,042 inputs.
 
 ## What is trusted
