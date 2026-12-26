@@ -27,13 +27,15 @@ Both bounds have a further 10^-9 of a micrometre, for the exponential. `expo_err
 
 ## Where the equations come from
 
-CoRE Stack cites Mishra, Jain, Pandey and Singh 2005, [Hydrological Processes 19, 2701-2718](https://doi.org/10.1002/hyp.5736), model 2 of table I. **We do not have the text of that paper**, so we have not checked that its model 2 is this equation. The equations were checked in the sources marked as seen.
+CoRE Stack cites Mishra, Jain, Pandey and Singh 2005, [Hydrological Processes 19, 2701-2718](https://doi.org/10.1002/hyp.5736), model 2 of table I. That model is the equation proved here. For the rain of the days before, the paper refers to the handbook (NEH-4). It gives neither the limits in millimetres nor the formulas for dry and wet ground.
+
+The paper compares six models on 234 watersheds in the USA. Model 2 is the existing method, and the paper finds that it generally does worse than the others. It recommends model 6 for practical use: no initial loss, and moisture that follows the rain of the five days before without jumps. CoRE Stack uses model 2.
 
 | Equation | Source | Seen |
 |---|---|---|
-| Q = (P - Ia)² / ((P - Ia) + S), 0 for P ≤ Ia | [National Engineering Handbook, part 650, chapter 2](https://directives.nrcs.usda.gov/sites/default/files2/1712930818/31754.pdf) (2021), eqs. 2-1a and 2-1b; [Baltas et al. 2007](https://hess.copernicus.org/articles/11/1825/2007/hess-11-1825-2007.pdf), eq. 1 | yes |
-| Ia = 0.2 S | the same, eq. 2-2; Baltas et al., eq. 2 | yes |
-| CN = 1000 / (10 + S), S in inches | the same, eq. 2-4 | yes |
+| Q = (P - Ia)² / ((P - Ia) + S), 0 for P ≤ Ia | Mishra et al. 2005, eq. 4; [National Engineering Handbook, part 650, chapter 2](https://directives.nrcs.usda.gov/sites/default/files2/1712930818/31754.pdf) (2021), eqs. 2-1a and 2-1b; [Baltas et al. 2007](https://hess.copernicus.org/articles/11/1825/2007/hess-11-1825-2007.pdf), eq. 1 | yes |
+| Ia = 0.2 S | Mishra et al., eq. 3 and table I; the handbook, eq. 2-2; Baltas et al., eq. 2 | yes |
+| S = 25400 / CN - 254 | Mishra et al., eq. 5; the handbook, eq. 2-4, as CN = 1000 / (10 + S) in inches | yes |
 | Curve numbers for dry and wet ground | Chow, Maidment and Mays 1988 | no |
 | Slope correction | Sharpley and Williams 1990; [SWAT+ manual](https://swatplus.gitbook.io/io-docs/theoretical-documentation/section-2-hydrology/chapter-2-1-surface-runoff/2-1.1-runoff-volume-scs-curve-number-procedure/2-1.1.1-scs-curve-number/2-1.1.1.4-slope-adjustments) | in the manual |
 | CN for wet ground inside the slope correction | the code of CoRE Stack | no |

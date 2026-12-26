@@ -7,23 +7,29 @@ Real numbers, with the real exponential. Depths are in millimetres unless a name
 inches. For each equation: where it is printed, and whether the print was seen.
 
 CoRE Stack cites Mishra, Jain, Pandey and Singh 2005, Hydrological Processes 19,
-2701-2718, model 2 of table I. That text was not available. The equations of the
-method below come from the handbook that the paper's method is taken from. -/
+2701-2718, model 2 of table I. This is `runoff` with `abstraction`, and the usual
+handbook procedure for the rain of the days before. The paper gives no limits for that
+rain and no formulas for dry and wet ground. -/
 
 namespace Equations.Paper
 
-/-- National Engineering Handbook part 650 (2021), chapter 2, eq. 2-2. Seen.
+/-- Mishra et al. 2005, eq. 3 with the factor 0.2 of model 2. Seen.
+    National Engineering Handbook part 650 (2021), chapter 2, eq. 2-2. Seen.
     Also Baltas et al. 2007 (HESS 11, 1825-1829), eq. 2. Seen. -/
 noncomputable def abstraction (S : ℝ) : ℝ := 0.2 * S
 
-/-- The same chapter, eqs. 2-1a and 2-1b. Seen. Also Baltas et al. 2007, eq. 1. Seen. -/
+/-- Mishra et al. 2005, eq. 4, for P ≥ 0.2 S. Seen.
+    The same chapter, eqs. 2-1a and 2-1b. Seen. Also Baltas et al. 2007, eq. 1. Seen. -/
 noncomputable def runoff (P Ia S : ℝ) : ℝ := if P ≤ Ia then 0 else (P - Ia)^2 / ((P - Ia) + S)
 
 /-- The same chapter, eq. 2-4, with the retention in inches. Seen. -/
 noncomputable def curveNumber (inches : ℝ) : ℝ := 1000 / (10 + inches)
 
-/-- The retention in millimetres with a given curve number: eq. 2-4 solved for S. -/
+/-- The retention in millimetres with a given curve number: eq. 2-4 solved for S.
+    Mishra et al. 2005, eq. 5, print it as 25400 / CN - 254 (`retention_eq`). Seen. -/
 noncomputable def retention (CN : ℝ) : ℝ := 25.4 * (1000 / CN - 10)
+
+theorem retention_eq (CN : ℝ) : retention CN = 25400 / CN - 254 := by unfold retention; ring
 
 theorem curveNumber_retention (CN : ℝ) (h : 0 < CN) : curveNumber (retention CN / 25.4) = CN := by
   unfold curveNumber retention; field_simp; ring

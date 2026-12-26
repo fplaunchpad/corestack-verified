@@ -7,7 +7,6 @@ The research question sets the order: can a small library of reusable specs keep
 ### Needs KC
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 - [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
-- [ ] P1 Get the text of Mishra et al. 2005 (doi 10.1002/hyp.5736), to check that its model 2 is the runoff equation that we proved. CoRE Stack cites it.
 
 ### To do
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
@@ -32,6 +31,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-26 Checked the runoff equation against Mishra et al. 2005: model 2 of table I is the equation that we proved.
 - [x] 2026-12-26 Proved that the runoff program computes the printed curve number equation over the real numbers, with no formula kept equal by hand. Two reviewers found no wrong figure. They found one statement that was too weak and a translator that was too lenient, both fixed.
 - [x] 2026-12-26 Found why the published rain is about 4 km off and opened #946 with a fix (#947): the download starts its grid at the corner of a box and not at a GSMaP cell.
 - [x] 2026-12-26 Ran the pipeline on Chintamani in the browser with the proved code. Two reviewers tried to break it: no wrong figure in the proved part, one wrong column on the page and several claims that were too strong, all corrected.
