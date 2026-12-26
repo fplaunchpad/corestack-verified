@@ -138,8 +138,8 @@ def windowsOf (onset w : Nat) : List Nat :=
 
 theorem mem_windowStarts (onset s : Nat) :
     s ∈ windowStarts onset ↔ onset ≤ s ∧ 19 ≤ s ∧ s ≤ 40 := by
-  simp only [windowStarts, List.mem_filter, List.mem_range, List.all_eq_true, decide_eq_true_eq,
-    inSeason, firstWeek, lastWeek]
+  simp only [windowStarts, List.mem_filter, List.mem_range, List.all_eq_true, decide_eq_true_eq]
+  simp only [inSeason, firstWeek, lastWeek]
   constructor
   · rintro ⟨_, h⟩; have a := h 0 (by omega); have b := h 3 (by omega); omega
   · intro h; refine ⟨by omega, ?_⟩; intro i hi; omega

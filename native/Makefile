@@ -73,13 +73,22 @@ india: all
 
 # Rain to runoff (runoff/).
 RUNOFF = arith spec laws kernel table runoff_entry
-.PHONY: runoff runoff-breaks runoff-check
+.PHONY: runoff runoff-breaks runoff-check link link-check link-breaks
 runoff: build/runoff/runoff
 build/runoff/runoff: $(RUNOFF:%=runoff/%.ml) runoff/run.ml runoff/voxc
 	rm -rf build/runoff && mkdir -p build/runoff
 	cp $^ build/runoff/
 	cd build/runoff && for f in $(RUNOFF); do VOX=$(VOXC) ./voxc -O3 -c $$f.ml || exit 1; done
 	cd build/runoff && VOX=$(VOXC) ./voxc -O3 $(RUNOFF:%=%.cmx) run.ml -o runoff
+# The Lean form of runoff/spec.ml, which spec/Envspec/VoxLink.lean is about.
+link:
+	sh lean/link.sh
+link-check: runoff
+	python3 lean/test_vox2lean.py
+	sh lean/link.sh --check
+	cd ../spec && lake build Envspec.VoxLookup > ../native/build/link.log && ! grep -E 'sorry|^error:' ../native/build/link.log
+link-breaks:
+	python3 lean/breaks.py
 runoff-breaks:
 	python3 runoff/breaks.py
 runoff-check: runoff

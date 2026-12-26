@@ -46,13 +46,13 @@ theorem inYear_mono (p q : α → Bool) (h : ∀ a, p a = true → q a = true) (
 theorem seasons_nested (y : Nat) (b : Body) (h : Valid b) :
     seasonArea .zaid y b ≤ seasonArea .rabi y b ∧ seasonArea .rabi y b ≤ seasonArea .kharif y b := by
   constructor <;> refine areaOf_mono _ _ b h fun l => inYear_mono _ _ ?_ y l <;>
-    (intro a; simp only [wetIn, Season.first, Bool.and_eq_true, decide_eq_true_eq]; omega)
+    (intro a; simp only [wetIn, Bool.and_eq_true, decide_eq_true_eq]; unfold Season.first; dsimp only; omega)
 
 theorem seasonArea_le_extent (s : Season) (n y : Nat) (hy : y < n) (b : Body) (h : Valid b) :
     seasonArea s y b ≤ extent n b := by
   refine areaOf_mono _ _ b h fun l hl => inAny_of_inYear wet n y hy l ?_
   refine inYear_mono _ _ ?_ y l hl
-  intro a; cases s <;> simp only [wetIn, wet, Season.first, Bool.and_eq_true, decide_eq_true_eq] <;> omega
+  intro a; unfold wetIn wet Season.first; cases s <;> simp only [Bool.and_eq_true, decide_eq_true_eq] <;> omega
 
 /-- A share is between 0 and 1 when the extent covers the year. -/
 theorem seasonShare_bounds (s : Season) (n y : Nat) (hy : y < n) (b : Body) (h : Valid b) (q : Rat)

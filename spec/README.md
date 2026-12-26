@@ -25,6 +25,8 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Curve](Envspec/Curve.lean) | curve numbers and retentions from land cover, soil and slope, from Exp, Runoff and Water |
 | [WholeRunoff](Envspec/WholeRunoff.lean) | runoff in whole micrometres, as in `native/runoff`, and how far it is from the exact definition, from Curve |
 | [RetentionTable](Envspec/RetentionTable.lean) | the table of retentions that `native/runoff` uses, and its error |
+| [VoxRunoff](Envspec/VoxRunoff.lean), [VoxTable](Envspec/VoxTable.lean) | the Vox specification and table of `native/runoff`, written by [vox2lean.py](../native/lean/vox2lean.py), with 63-bit integers from [Int63](Envspec/Int63.lean) |
+| [VoxLink](Envspec/VoxLink.lean), [VoxLookup](Envspec/VoxLookup.lean) | proofs that these are the runoff definition and the table. [equations](../equations/README.md) goes on to the printed equation |
 | [CropFigures](Envspec/CropFigures.lean) | the figures of `native/crops` as areas of pixels, from Cropping |
 | [Balance](Envspec/Balance.lean) | the periods, sums and storage of `native/balance`, from Missing and Time |
 | [WeeklyDrought](Envspec/WeeklyDrought.lean) | the whole-number rules of `native/drought` equal those of Drought |

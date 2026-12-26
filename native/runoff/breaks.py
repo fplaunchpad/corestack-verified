@@ -27,8 +27,15 @@ B = {
  'allows areas too large for the sum': ('laws', '&& area a (Iarray.length a) <= 2_000_000_000_000}', '&& area a (Iarray.length a) <= 4_000_000_000_000}'),
  'accepts rain that is out of range': ('runoff_entry', 'if not (rain_ok rain) then { refused = 1; days = [] }\n  else if not (depth_ok', 'if not (depth_ok'),
  'does not check the areas': ('runoff_entry', 'else if not (Kernel.checked area 0 2_000_000_000_000 n) then { refused = 3; days = [] }\n', ''),
- 'does not check the total area': ('runoff_entry', 'if w = 0 || w > 2_000_000_000_000', 'if w = 0'),
+ 'does not check the total area': ('runoff_entry', 'if w <= 0 || w > 2_000_000_000_000', 'if w <= 0'),
  'does not check the lengths': ('runoff_entry', '|| Iarray.length average <> n || ', '|| '),
+ 'refuses everything': ('runoff_entry', 'if not (rain_ok rain) then { refused = 1; days = [] }\n  else if not (depth_ok', 'if true then { refused = 1; days = [] }\n  else if not (depth_ok'),
+ 'refuses every watershed': ('runoff_entry', 'if n > 1_000_000 ||', 'if n >= 0 ||'),
+ 'refuses every lookup': ('runoff_entry', 'if cover < 0 || cover > 7', 'if cover < 9 || cover > 7'),
+ 'swaps soil and cover in the lookup': ('runoff_entry', '4 * cover + soil', '4 * soil + cover'),
+ 'takes the bin below': ('runoff_entry', 'else Int.Refined.div slope 50 in\n    let i', 'else Int.Refined.div slope 51 in\n    let i'),
+ 'swaps dry and wet in the lookup': ('runoff_entry', 'then { refused = 0; dry; average; wet }', 'then { refused = 0; dry = wet; average; wet = dry }'),
+ 'turns the choice for water round': ('runoff_entry', 'if water_runs_off then { refused = 0; dry = 0', 'if not water_runs_off then { refused = 0; dry = 0'),
  'claims that runoff is always below the rain': ('laws', '{u : unit | 0 <= scs p s && scs p s <= p}', '{u : unit | 0 <= scs p s && scs p s < p}'),
 }
 FILES = ('arith', 'spec', 'laws', 'kernel', 'table', 'runoff_entry')

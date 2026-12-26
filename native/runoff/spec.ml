@@ -128,3 +128,24 @@ let[@def] rec watershed_days (rain : rain) (dry : retentions) (average : retenti
     :: watershed_days rain dry average wet a (d + 1)
   else []
 [@@decreases let d : int = d in if 0 <= d && d < Iarray.length rain then Iarray.length rain - d else 0]
+
+(* {1 The table of retentions}
+
+   Land covers: 0 trees, 1 grass, 2 shrub, 3 bare, 4 crops, 5 built, 6 flooded, 7 water.
+   Soils: 0 to 3 for the groups A to D. Slope: rise over run times 10,000. *)
+
+let[@def] known (cover : int) (soil : int) (slope : int) =
+  0 <= cover && cover <= 7 && 0 <= soil && soil <= 3 && 0 <= slope
+
+(* Bins of slope are 50 wide. The last has all slopes from 5,000. *)
+let[@def] bin (slope : int) = if slope >= 5_000 then 100 else Int.Refined.div slope 50
+
+(* The first of the three numbers for a cover, a soil and a bin. *)
+let[@def] place (cover : int) (soil : int) (bin : int) = 3 * (101 * (4 * cover + soil) + bin)
+
+(* Column 0 is for dry ground, 1 for average, 2 for wet. -1 when the table has no such
+   number. Water and flooded land are not in the table. *)
+let[@def] entry (table : int iarray) (water_runs_off : bool) (cover : int) (soil : int)
+    (slope : int) (column : int) =
+  if cover >= 6 then (if water_runs_off then 0 else 10_000_000)
+  else read table 0 10_000_000 (-1) (place cover soil (bin slope) + column)
