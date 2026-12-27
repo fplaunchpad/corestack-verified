@@ -18,6 +18,6 @@ The library has grown by two blocks since E: filled arrays with a proved fact fo
 | Of the first reviewer's 40 changes, accepted by version 1 | 14 to 22, at most two in the proved code alone |
 | Of the same changes, accepted by version 2 | 1 to 7 |
 | Of the second reviewer's 40 changes, accepted by version 2 | 6 to 13 |
-| Kinds of holes, most frequent first | same mistake twice, then a refusal that is too wide: this rule has eight tables that can be refused, and eleven arguments |
+| Kinds of holes, most frequent first | same mistake twice, then a refusal that is too wide: this rule has eight tables that can be refused, and twelve arguments |
 | Of both reviewers' changes, accepted by version 3 | 0 to 3 of 80 |
 | New faults in CoRE Stack | none from the proof itself. Writing the rule has found four already |
