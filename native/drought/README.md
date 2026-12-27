@@ -1,6 +1,14 @@
 # Weekly drought classes
 
-The rule of the 2020 Manual for Drought Management as CoRE Stack's local code documents it: 0 none, 1 mild, 2 moderate, 3 severe, for each week of the season. Weeks before the onset get 0 here. CoRE Stack's code gives them no class, so a caller has to tell them apart by the onset.
+CoRE Stack's reading of the [Manual for Drought Management](https://vedas.sac.gov.in/static/pdf/Drought%20Manual-2020.pdf), updated to December 2020: 0 none, 1 mild, 2 moderate, 3 severe, for each week of the season. It is not the printed rule:
+
+- The manual has no mild class. Mild is CoRE Stack's name for a week with too little rain whose indicators do not make a moderate drought. The manual calls it normal.
+- The manual's own rule can give a milder class when things get worse. Two moderate indicators and a normal one are moderate, but two severe ones and a normal one are normal. Here both are moderate.
+- The manual gives a class to an area for a season, after a check in the field. Labels for single weeks are CoRE Stack's.
+
+[DroughtManual.lean](../../spec/Envspec/DroughtManual.lean) states the printed rules and proves all the differences between the classes.
+
+Weeks before the onset get 0 here. CoRE Stack's code gives them no class, so a caller has to tell them apart by the onset.
 
 ```
 python3 drought/breaks.py    # 30 deliberate mistakes, each has to be rejected

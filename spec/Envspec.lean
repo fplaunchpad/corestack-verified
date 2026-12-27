@@ -6,6 +6,7 @@ import Envspec.Quotient
 import Envspec.Exp
 import Envspec.Runoff
 import Envspec.Drought
+import Envspec.DroughtManual
 import Envspec.Area
 import Envspec.Cropping
 import Envspec.Water

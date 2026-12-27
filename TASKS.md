@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 11:33 IST)
+## Priorities (updated 2026-12-27 13:06 IST)
 
 ### Needs KC
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
@@ -14,7 +14,7 @@ The research question sets the order: can a small library of reusable specs keep
       State: the computation of all five stages is proved, from the land cover map to crops, runoff, water balance and drought, and runs in the browser ([page](native/web/README.md), [stages](native/STAGES.md)). Water (#15) is a choice in the specification. Left: the speed of the new stages against the Python.
 - [ ] P1 Prove the joins between the stages: units, dates, class codes and the entry functions. Most have no specification, and Vox accepts an entry function that swaps rain and runoff. Many of the CoRE Stack faults are of this kind.
 - [ ] P2 Have a new reviewer attack the runoff stage with Lean ([trial](native/voxlean/README.md)) and the generator after its second round of fixes. Then decide whether the other stages gain from it.
-- [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Done for runoff ([equations](equations/README.md)). Next: drought, which needs the text of the 2020 manual next to each rule.
+- [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Done for runoff ([equations](equations/README.md)) and for the drought classes ([printed rules](spec/README.md#the-drought-manual-as-printed)). Left: SPI, VCI and MAI, which the drought code takes as inputs, and a second reader to compare the printed rules with the manual.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
 - [ ] P1 Measure what it costs to update each kind of guard when a definition changes on purpose, as with the land-cover class added on 17 November 2026.
 - [ ] P1 Sort the confirmed faults by what would have prevented them: a type, a refinement, a specification, a check at run time, or nothing of the kind. This says how much of the pipeline a verified library can protect.
@@ -32,6 +32,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Stated the rules of the 2020 drought manual in Lean as printed. The manual's rule can get milder when things get worse. CoRE Stack's local rule is proved to be the mildest repair. Corrected our README, which had called "mild" a class of the manual.
 - [x] 2026-12-27 Moved the runoff stage to the Vox and Lean trial. The compiled function is proved to be the printed equation, rounded down. The mistake of the Earth Engine code passes every bound, and only the proof about the equation rejects it.
 - [x] 2026-12-27 A new reviewer got wrong contracts past the generator in seven ways, for example with `export` and local `csimp`. Those from code that can be checked are refused. A Lean file that attacks the build is not, and the README says so.
 - [x] 2026-12-26 Two reviewers got false contracts past the generator of the Vox and Lean trial, for example with numerals that have another meaning. Lean's kernel now checks each statement that is written for Vox, and all their cases are refused.

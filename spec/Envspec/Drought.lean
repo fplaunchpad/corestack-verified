@@ -4,8 +4,9 @@ import Envspec.Runs
 
 /-! # Weekly drought classes
 
-The rule of the 2020 Manual for Drought Management as CoRE Stack's local code
-documents it. The index of a series is the week number. Percentages run from 0
+CoRE Stack's reading of the Manual for Drought Management, updated to December
+2020, as its local code documents it. `Envspec.DroughtManual` has the printed
+rules and proves where this reading differs. The index of a series is the week number. Percentages run from 0
 to 100. The rainfall index (SPI) and the three indicators are inputs. -/
 
 namespace Envspec.Drought
@@ -44,7 +45,8 @@ def vciCuts : List Cut := [.under 40, .under 60]
 def maiCuts : List Cut := [.upTo 50, .upTo 75]
 def sownCuts : List Cut := [.upTo 75, .under 85]
 
-/-- 0 none, 1 mild, 2 moderate, 3 severe. Severe needs two severe indicators
+/-- 0 none, 1 mild, 2 moderate, 3 severe. The manual has no mild class: this is
+    CoRE Stack's name for a trigger without a moderate drought. Severe needs two severe indicators
     and the third at least moderate. Moderate needs two at least moderate. -/
 def classOf (triggered : Bool) (a b c : Nat) : Nat :=
   let severe := [a, b, c].countP (2 ≤ ·)

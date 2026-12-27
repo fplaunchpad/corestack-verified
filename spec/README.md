@@ -1,6 +1,6 @@
 # A specification library for environmental calculations
 
-An early Lean library of reusable definitions for calculations like those in CoRE Stack. It needs Lean 4.32.2 and nothing else.
+An early Lean library of reusable definitions for calculations like those in CoRE Stack. It needs Lean 4.33.1 and nothing else.
 
 ```sh
 lake build
@@ -16,7 +16,8 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [Quotient](Envspec/Quotient.lean) | comparing quotients |
 | [Exp](Envspec/Exp.lean) | exponentials as a parameter with four stated facts, and a rational one that runs |
 | [Runoff](Envspec/Runoff.lean) | daily curve number runoff, from Missing and Time |
-| [Drought](Envspec/Drought.lean) | weekly drought classes by the 2020 manual, from all four |
+| [Drought](Envspec/Drought.lean) | weekly drought classes in CoRE Stack's reading of the 2020 manual, from all four |
+| [DroughtManual](Envspec/DroughtManual.lean) | the drought rules as the manual prints them, and where Drought differs |
 | [Area](Envspec/Area.lean) | area of the pixels of a zone that meet a condition, hectares, shares |
 | [Cropping](Envspec/Cropping.lean) | cropping intensity over a fixed period, from Area |
 | [Water](Envspec/Water.lean) | surface water by season, from Area, Time and Missing |
@@ -77,7 +78,20 @@ Cropping intensity had a fix on 30 December 2025, `69a03e27`, which makes the "e
 
 Surface water had two fixes that we read before writing the spec. `a0789d89` (16 May 2025) divides by the extent over all years: 15 of 30 percentages differ before it and none after. `a7fd8d0c` (12 November 2026) multiplies by the same extent: 750 of 750 areas differ before it and none after.
 
-The local drought rules have had no fix. Their test table records one decision that the manual leaves open: two severe indicators and one normal give moderate.
+The local drought rules have had no fix. Their test table records one decision: two severe indicators and one normal give moderate. The manual, read literally, says normal.
+
+## The drought manual as printed
+
+[DroughtManual](Envspec/DroughtManual.lean) states the monsoon rules of the [manual](https://vedas.sac.gov.in/static/pdf/Drought%20Manual-2020.pdf), with table and page numbers, and the class rules for winter. We read the manual after writing Drought, which followed CoRE Stack's comments.
+
+* The printed rule for the class can get milder when indicators get worse (`kharif_not_monotone`). VCI 50%, MAI 60% and 90% of the usual area sown is a moderate drought. With VCI 30% and MAI 40% it is normal (`worse_figures_milder_class`).
+* CoRE Stack's local rule repairs this. It is the mildest rule that never gets milder with worse indicators and is never milder than the printed one (`classOf_least`). It differs from the printed rule in three cases (`classOf_eq_kharif_iff`): two severe and one normal, one severe with one moderate and one normal, and three severe.
+* Two severe indicators and one normal could also be severe in a repaired rule (`repairs`). The manual's own winter rule for three indicators says severe, and does not have the fault (`rabi_monotone`).
+* Two tables do not give every value one class. A VCI of 40% or 60% has two, and an MAI between 50% and 51% or 75% and 76% has none. The local rule takes the milder side each time. Elsewhere it agrees with the tables.
+* The trigger from rain agrees with table 3.11, used with the rain deviation or the SPI (`trigger_eq`).
+* The Earth Engine rule counts moderate indicators as printed. It differs from the printed rule when two or three indicators are severe and none is normal (`classGEE_eq_kharif_iff`). Its limits for MAI (25% and 50%) and sown area (33.3% and 50%) are not those of this edition (50% and 75%, 75% and 85%). They never give a worse level (`cutsGEE_le`).
+
+Not stated: the shorter dry spells for light and sandy soils, the option to lower the class where more than 75% of the land is irrigated, the fourth group of indicators (reservoirs, groundwater, streams), and the check in the field. The definitions were typed in from the page images by hand, and nobody else has compared them with the manual yet.
 
 ## Plan
 
@@ -114,6 +128,6 @@ A first search found no verified raster or map algebra library. It was not a sys
 * The runoff definition follows CoRE Stack's own documentation. A hydrologist has not reviewed it.
 * The curve number table and formulas are those in the code. From memory, not from a source we opened: most rows match the SCS tables for woods, pasture and crops in good condition, the row for bare ground matches pasture in fair condition, and the slope formula is the one in the SWAT manual.
 * The proofs about curve numbers hold for the exponential only as far as `Growth` describes it. The comparison covers its value.
-* The drought reference takes the onset week, SPI and the three indicators as inputs. It does not compute them. We have read the 2020 manual only through CoRE Stack's comments.
+* The drought reference takes the onset week, SPI and the three indicators as inputs. It does not compute them.
 * The class of a water pixel assumes that late water was there all year (`late_water_counts_early`). We specify the class from its months but compare only the areas.
 * Areas are plain numbers. There is no raster or unit type yet, and pixels cut by the edge of a zone are not modelled.
