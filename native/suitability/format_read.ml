@@ -11,7 +11,7 @@ type pools = {
   rows : int iarray iarray; maps : grid iarray; tests : test iarray; tables : table iarray; lines : line iarray;
   code_tables : line iarray iarray; ranges : range iarray; wishes : range iarray iarray; sites : site iarray }
 
-let[@def transparent] wide_enough (n : int) (size : int) = n <= size || 1_000_000 <= size
+let[@def transparent] wide_enough (n : int) (size : int) = n <= size || most <= size
 
 let[@def] deep_enough (w : words) (p : pools) =
   let n : int = Iarray.length w in
@@ -21,25 +21,25 @@ let[@def] deep_enough (w : words) (p : pools) =
 
 let (rows @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= rows_end w k}) : {g : grid | rows_are w k g} =
   ghost_ (deep_enough_def w p; rows_end_def w k);
-  let g = read_list (row_is w) (row_end w) (fun k -> read_row w k) w p.rows k in ghost_ (rows_are_def w k g); g
+  let g = read_list most (row_is w) (row_end w) (fun k -> read_row w k) w p.rows k in ghost_ (rows_are_def w k g); g
 
 let (maps @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= maps_end w k}) : {g : grid iarray | maps_are w k g} =
   ghost_ (deep_enough_def w p; maps_end_def w k);
-  let g = read_list (rows_are w) (rows_end w) (fun k -> rows w p k) w p.maps k in ghost_ (maps_are_def w k g); g
+  let g = read_list most (rows_are w) (rows_end w) (fun k -> rows w p k) w p.maps k in ghost_ (maps_are_def w k g); g
 
 let (test @ total) (w : words) (k : {k : int | 0 <= k && 0 <= test_end w k}) : {t : test | (test_is w) k t} =
   ghost_ (test_end_def w k; next_def w k 3);
   let t = { limit = get w k; included = (get w (k + 1) = 1); label = get w (k + 2) } in ghost_ (test_is_def w k t); t
 
 let (table @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= k && 0 <= table_end w k}) : {t : table | (table_is w) k t} =
-  let e = list_end (test_end w) w k in
+  let e = list_end most (test_end w) w k in
   ghost_ (deep_enough_def w p; table_end_def w k; next_def w e 1);
-  let tests = read_list (test_is w) (test_end w) (fun k -> test w k) w p.tests k in
+  let tests = read_list most (test_is w) (test_end w) (fun k -> test w k) w p.tests k in
   let t = { tests; otherwise = get w e } in ghost_ (table_is_def w k t); t
 
 let (tables @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= tables_end w k}) : {t : table iarray | tables_are w k t} =
   ghost_ (deep_enough_def w p; tables_end_def w k);
-  let t = read_list (table_is w) (table_end w) (fun k -> table w p k) w p.tables k in ghost_ (tables_are_def w k t); t
+  let t = read_list most (table_is w) (table_end w) (fun k -> table w p k) w p.tables k in ghost_ (tables_are_def w k t); t
 
 let (line @ total) (w : words) (k : {k : int | 0 <= k && 0 <= line_end w k}) : {l : line | (line_is w) k l} =
   ghost_ (line_end_def w k; next_def w k 2);
@@ -47,12 +47,12 @@ let (line @ total) (w : words) (k : {k : int | 0 <= k && 0 <= line_end w k}) : {
 
 let (lines @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= lines_end w k}) : {t : line iarray | lines_are w k t} =
   ghost_ (deep_enough_def w p; lines_end_def w k);
-  let t = read_list (line_is w) (line_end w) (fun k -> line w k) w p.lines k in ghost_ (lines_are_def w k t); t
+  let t = read_list most (line_is w) (line_end w) (fun k -> line w k) w p.lines k in ghost_ (lines_are_def w k t); t
 
 let (code_tables @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= code_tables_end w k}) :
     {t : line iarray iarray | code_tables_are w k t} =
   ghost_ (deep_enough_def w p; code_tables_end_def w k);
-  let t = read_list (lines_are w) (lines_end w) (fun k -> lines w p k) w p.code_tables k in ghost_ (code_tables_are_def w k t); t
+  let t = read_list most (lines_are w) (lines_end w) (fun k -> lines w p k) w p.code_tables k in ghost_ (code_tables_are_def w k t); t
 
 let (range @ total) (w : words) (k : {k : int | 0 <= k && 0 <= range_end w k}) : {r : range | (range_is w) k r} =
   ghost_ (range_end_def w k; next_def w k 3; next_def w k 2);
@@ -62,23 +62,23 @@ let (range @ total) (w : words) (k : {k : int | 0 <= k && 0 <= range_end w k}) :
 
 let (ranges @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= ranges_end w k}) : {r : range iarray | ranges_are w k r} =
   ghost_ (deep_enough_def w p; ranges_end_def w k);
-  let r = read_list (range_is w) (range_end w) (fun k -> range w k) w p.ranges k in ghost_ (ranges_are_def w k r); r
+  let r = read_list most (range_is w) (range_end w) (fun k -> range w k) w p.ranges k in ghost_ (ranges_are_def w k r); r
 
 let (wishes @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= wishes_end w k}) :
     {r : range iarray iarray | wishes_are w k r} =
   ghost_ (deep_enough_def w p; wishes_end_def w k);
-  let r = read_list (ranges_are w) (ranges_end w) (fun k -> ranges w p k) w p.wishes k in ghost_ (wishes_are_def w k r); r
+  let r = read_list most (ranges_are w) (ranges_end w) (fun k -> ranges w p k) w p.wishes k in ghost_ (wishes_are_def w k r); r
 
 let (profile @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= profile_end w k}) : {r : profile | profile_is w k r} =
   ghost_ (profile_end_def w k);
   let r =
     if get w k = 0 then begin
       let e = tables_end w (k + 1) in
-      ghost_ (code_tables_end_def w e; from_start (lines_end w) w e);
+      ghost_ (code_tables_end_def w e; from_start most (lines_end w) w e);
       let tables = tables w p (k + 1) in Default { tables; lines = code_tables w p e }
     end else begin
       let e = wishes_end w (k + 1) in
-      ghost_ (rows_end_def w e; from_start (row_end w) w e);
+      ghost_ (rows_end_def w e; from_start most (row_end w) w e);
       let ranges = wishes w p (k + 1) in Own { ranges; wanted = rows w p e }
     end in
   ghost_ (profile_is_def w k r); r
@@ -103,7 +103,7 @@ let (site @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int
 
 let (sites @ total) (w : words) (p : {p : pools | deep_enough w p}) (k : {k : int | 0 <= sites_end w k}) : {s : site iarray | sites_are w k s} =
   ghost_ (deep_enough_def w p; sites_end_def w k);
-  let s = read_list (site_is w) (site_end w) (fun k -> site w p k) w p.sites k in ghost_ (sites_are_def w k s); s
+  let s = read_list most (site_is w) (site_end w) (fun k -> site w p k) w p.sites k in ghost_ (sites_are_def w k s); s
 
 (* {1 The input} *)
 
@@ -118,13 +118,13 @@ let (all_there @ total) (w : words) (p : {p : places | p === places w && 0 <= p.
       && 0 <= p.p_ecology && 0 <= row_end w p.p_ecology && 0 <= p.p_distances && 0 <= row_end w p.p_distances
       && 0 <= p.p_final && 0 <= row_end w p.p_final && 0 <= choices_end w p.p_choices && 0 <= sites_end w p.p_sites} =
   places_def w;
-  sites_end_def w p.p_sites; from_start (site_end w) w p.p_sites; choices_end_def w p.p_choices;
+  sites_end_def w p.p_sites; from_start most (site_end w) w p.p_sites; choices_end_def w p.p_choices;
   row_end_def w p.p_final; row_end_def w p.p_distances; row_end_def w p.p_ecology; row_end_def w p.p_topography;
   row_end_def w p.p_soil; row_end_def w p.p_rooting; row_end_def w p.p_subsoil; row_end_def w p.p_topsoil; row_end_def w p.p_climate;
   profile_end_def w p.p_profile; row_end_def w p.p_small; row_end_def w p.p_areas;
-  maps_end_def w p.p_years; from_start (rows_end w) w p.p_years; rows_end_def w p.p_streams; from_start (row_end w) w p.p_streams;
-  rows_end_def w p.p_roads; from_start (row_end w) w p.p_roads; maps_end_def w p.p_codes; from_start (rows_end w) w p.p_codes;
-  maps_end_def w p.p_measured; from_start (rows_end w) w p.p_measured
+  maps_end_def w p.p_years; from_start most (rows_end w) w p.p_years; rows_end_def w p.p_streams; from_start most (row_end w) w p.p_streams;
+  rows_end_def w p.p_roads; from_start most (row_end w) w p.p_roads; maps_end_def w p.p_codes; from_start most (rows_end w) w p.p_codes;
+  maps_end_def w p.p_measured; from_start most (rows_end w) w p.p_measured
 
 let (input @ total) (w : words) (pool : {p : pools | deep_enough w p}) :
     {o : input option | match o with Some i -> readable w && input_is w i | None -> not (readable w)} =
@@ -147,7 +147,7 @@ let (input @ total) (w : words) (pool : {p : pools | deep_enough w p}) :
 (* The arrays for [input]. This is not total, as [Fill.blank] is not. *)
 let make_pools (w : words) : {p : pools | deep_enough w p} =
   let n = Iarray.length w in
-  let n = if n < 1_000_000 then n else 1_000_000 in
+  let n = if n < most then n else most in
   let row : int iarray = [: :] in
   let rows = Fill.blank n row in
   let range = Below 0 in let ranges = Fill.blank n range in

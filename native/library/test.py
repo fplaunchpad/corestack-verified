@@ -71,26 +71,36 @@ def fill():
     twice = [2*v for v in a]; show = ' '.join(map(str, twice))
     # Outside of [a] the number is 0.
     return f'fill {arr(a)} {arr(b)}', f"{show} | {next((i for i, v in enumerate(b) if v != (twice[i] if i < len(a) else 0)), -1)}"
+def keys():
+    # A line without a value has 0, and a value without a key belongs to no line.
+    big = r.choice([5, 10**12]); n = r.randint(0, 12); k = [r.randint(-2, 8) for _ in range(n)]; m = r.randint(0, 9)
+    v = [r.randint(-big, big) for _ in range(n + r.choice([0, 0, 0, -1, 1]))] if n else []
+    s, c = Counter(), Counter(k)
+    for a, b in zip(k, v): s[a] += b
+    return f'keys {arr(k)} {arr(v)} {m}', ' '.join(str(s[j]) for j in range(m)) + ' | ' + ' '.join(str(c[j]) for j in range(m))
 def rows():
     t = [[r.randint(-9, 9) for _ in range(r.randint(0, 4))] for _ in range(r.randint(0, 5))]
     w = [len(t)] + [x for l in t for x in [len(l), *l]] + [r.randint(-1, 3) for _ in range(r.choice([0, 0, 0, 1, 2]))]
     if r.random() < .3: w = w[:r.randint(0, len(w))]
     if w and r.random() < .3: w[r.randrange(len(w))] += r.choice([-1, 1])
+    most = r.choice([10**6, 10**15, r.randint(0, 5)])
     # Read again from the words.
     def read(k, one):
         if k >= len(w) or not 0 <= w[k] < len(w) - k: raise ValueError
         out = []; n = w[k]; k += 1
+        if n > most: raise ValueError
         for _ in range(n): v, k = one(k); out.append(v)
         return out, k
     def row(k):
         if k >= len(w) or not 0 <= w[k] < len(w) - k: raise ValueError
         return w[k + 1:k + 1 + w[k]], k + 1 + w[k]
     try: g, e = read(0, row)
-    except ValueError: return f'rows {arr(w)}', 'no'
-    return f'rows {arr(w)}', f"{e} {1 + sum(1 + len(l) for l in g)} | " + ' | '.join(' '.join(map(str, l)) for l in g)
-cases = [f() for f in (level, code, pair, mean, mode, place, best, share, ratio, fill, rows) for _ in range(count)]
+    except ValueError: return f'rows {most} {arr(w)}', 'no'
+    return f'rows {most} {arr(w)}', f"{e} {1 + sum(1 + len(l) for l in g)} | " + ' | '.join(' '.join(map(str, l)) for l in g)
+cases = [f() for f in (level, code, pair, mean, mode, place, best, share, ratio, fill, keys, rows) for _ in range(count)]
 # A long array, as many as Program.store of suitability asks for, and the limit of a list from both sides.
-M = 10**6; cases += [('blank 3000000', '3000000'), (f'rows {arr([M] + [0]*M)}', f'{M + 1} {M + 1} | ' + ' | '.join(['']*M)), (f'rows {arr([M + 1] + [0]*(M + 1))}', 'no')]
+M = 10**6; cases += [('blank 3000000', '3000000'), (f'rows {M} {arr([M] + [0]*M)}', f'{M + 1} {M + 1} | ' + ' | '.join(['']*M)), (f'rows {M} {arr([M + 1] + [0]*(M + 1))}', 'no'),
+  (f'rows {M + 1} {arr([M + 1] + [0]*(M + 1))}', f'{M + 2} {M + 2} | ' + ' | '.join(['']*(M + 1)))]
 got = subprocess.run([run], input='\n'.join(c for c, _ in cases) + '\n', capture_output=True, text=True, check=True).stdout.split('\n')[:-1]
 assert len(got) == len(cases), (len(got), len(cases))
 bad = [(c, want, g) for (c, want), g in zip(cases, got) if want != g]

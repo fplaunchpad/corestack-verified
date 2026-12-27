@@ -170,8 +170,8 @@ let[@def] part_in : int -> (int -> (int -> village_row -> int) @ total stateless
 (* [added] on the rows. *)
 let (added_is @ total) (t : tables) (c : index) (v : int) :
     {u : unit | added t c v = (if from (row_of v) t.rows 0 = 0 || 0 < from ((missing_in v) c) t.rows 0 then -1 else from ((part_in v) c) t.rows 0)} =
-  added_def t c v; Keyed.count_def (row_village t) v (Iarray.length t.rows);
-  sum_from (row_of v) t.rows (row_village t) Keyed.one v (fun j -> row_line t j 0; row_of_def v j (Iarray.Refined.get t.rows j); Keyed.one_def j);
+  added_def t c v; By_key.count_def (row_village t) v (Iarray.length t.rows);
+  sum_from (row_of v) t.rows (row_village t) By_key.one v (fun j -> row_line t j 0; row_of_def v j (Iarray.Refined.get t.rows j); By_key.one_def j);
   sum_from ((missing_in v) c) t.rows (row_village t) ((row_gap t) c) v (fun j -> row_line t j c; missing_in_def v c j (Iarray.Refined.get t.rows j); row_gap_def t c j);
   sum_from ((part_in v) c) t.rows (row_village t) ((row_known t) c) v (fun j -> row_line t j c; part_in_def v c j (Iarray.Refined.get t.rows j); row_known_def t c j)
 

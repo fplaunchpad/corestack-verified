@@ -105,3 +105,11 @@ let (choices_named @ total) (w : words) (k : {k : int | 0 <= choices_end w k}) (
 let (site_named @ total) (w : words) (k : int) (s : {s : site | site_is w k s && 0 <= site_end w k}) :
     {u : unit | item w (site_end w k - 2) = s.mean_aridity && item w (site_end w k - 1) = s.mean_aspect} =
   site_is_def w k s; site_end_def w k; next_def w (rows_end w k) 2
+
+(* {1 The limit of a list}  A map with more than 1,000,000 rows is none, and one with fewer is
+   read to the end of its rows. *)
+
+let (most_rows @ total) (w : words) (k : {k : int | there w k && 0 <= item w k && item w k < Iarray.length w - k}) :
+    {u : unit | rows_end w k = (if 1_000_000 < item w k then -1 else things_end (row_end w) (item w k) (k + 1))} =
+  rows_end_def w k;
+  if 1_000_000 < item w k then too_long most (row_end w) w k else not_too_long most (row_end w) w k

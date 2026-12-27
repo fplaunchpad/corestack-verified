@@ -4,7 +4,7 @@ open Values
 open Tables
 open Figures
 
-type size = Keyed.size
+type size = By_key.size
 
 (* {1 Quotients} *)
 
@@ -92,8 +92,8 @@ let (work_at @ total) (t : {t : tables | works_right t}) (i : {i : int | 0 <= i 
 let rec (sum_range @ total) (key : (int -> int) @ total stateless) (value : (int -> int) @ total stateless) (k : int)
     (n : {n : int | 0 <= n && n <= 1_000_000})
     (fact : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | 0 <= value i && value i <= 1_000_000_000}) @ total) :
-    {u : unit | 0 <= Keyed.sum key value k n && Keyed.sum key value k n <= 1_000_000_000 * n} =
-  Keyed.sum_def key value k n;
+    {u : unit | 0 <= By_key.sum key value k n && By_key.sum key value k n <= 1_000_000_000 * n} =
+  By_key.sum_def key value k n;
   if n = 0 then () else begin fact (n - 1); sum_range key value k (n - 1) (fun i -> fact i) end
 [@@decreases let n : int = n in n]
 
@@ -103,27 +103,27 @@ let rec (once_each @ total) (one : (int -> int) @ total stateless) (two : (int -
     (k : int) (n : {n : int | 0 <= n && n <= 1_000_000})
     (fact : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | 0 <= value i && value i <= 1_000_000_000 && 1 <= two i && two i <= 10_000
       && (i = 0 || one (i - 1) < one i || (one (i - 1) = one i && two (i - 1) < two i))}) @ total) :
-    {u : unit | 0 <= Keyed.sum one value k n && Keyed.sum one value k n <= 10_000_000_000_000
-      && (n = 0 || one (n - 1) > k || (one (n - 1) = k && Keyed.sum one value k n <= 1_000_000_000 * two (n - 1))
-        || Keyed.sum one value k n = 0)} =
-  Keyed.sum_def one value k n;
+    {u : unit | 0 <= By_key.sum one value k n && By_key.sum one value k n <= 10_000_000_000_000
+      && (n = 0 || one (n - 1) > k || (one (n - 1) = k && By_key.sum one value k n <= 1_000_000_000 * two (n - 1))
+        || By_key.sum one value k n = 0)} =
+  By_key.sum_def one value k n;
   if n = 0 then () else begin
     fact (n - 1); once_each one two value k (n - 1) (fun i -> fact i);
-    if n = 1 then Keyed.sum_def one value k 0 else fact (n - 2)
+    if n = 1 then By_key.sum_def one value k 0 else fact (n - 2)
   end
 [@@decreases let n : int = n in n]
 
 (* {1 Counts of a village} *)
 
 let rec (added_range @ total) (t : {t : tables | rows_right t}) (c : {c : int | 0 <= c && c <= 3}) (v : int) (n : {n : int | 0 <= n && n <= Iarray.length t.rows && n <= 100_000}) :
-    {u : unit | 0 <= Keyed.sum (row_village t) ((row_gap t) c) v n && Keyed.sum (row_village t) ((row_gap t) c) v n <= n
-      && 0 <= Keyed.sum (row_village t) ((row_known t) c) v n && Keyed.sum (row_village t) ((row_known t) c) v n <= 10_000_000 * n
-      && 0 <= Keyed.sum (row_village t) ((row_gap t) 0) v n && Keyed.sum (row_village t) ((row_gap t) 0) v n <= n
-      && 0 <= Keyed.sum (row_village t) ((row_known t) 0) v n && Keyed.sum (row_village t) ((row_known t) 0) v n <= 10_000_000 * n
-      && (0 < Keyed.sum (row_village t) ((row_gap t) c) v n || 0 < Keyed.sum (row_village t) ((row_gap t) 0) v n
-        || Keyed.sum (row_village t) ((row_known t) c) v n <= Keyed.sum (row_village t) ((row_known t) 0) v n)} =
-  Keyed.sum_def (row_village t) ((row_gap t) c) v n; Keyed.sum_def (row_village t) ((row_known t) c) v n;
-  Keyed.sum_def (row_village t) ((row_gap t) 0) v n; Keyed.sum_def (row_village t) ((row_known t) 0) v n;
+    {u : unit | 0 <= By_key.sum (row_village t) ((row_gap t) c) v n && By_key.sum (row_village t) ((row_gap t) c) v n <= n
+      && 0 <= By_key.sum (row_village t) ((row_known t) c) v n && By_key.sum (row_village t) ((row_known t) c) v n <= 10_000_000 * n
+      && 0 <= By_key.sum (row_village t) ((row_gap t) 0) v n && By_key.sum (row_village t) ((row_gap t) 0) v n <= n
+      && 0 <= By_key.sum (row_village t) ((row_known t) 0) v n && By_key.sum (row_village t) ((row_known t) 0) v n <= 10_000_000 * n
+      && (0 < By_key.sum (row_village t) ((row_gap t) c) v n || 0 < By_key.sum (row_village t) ((row_gap t) 0) v n
+        || By_key.sum (row_village t) ((row_known t) c) v n <= By_key.sum (row_village t) ((row_known t) 0) v n)} =
+  By_key.sum_def (row_village t) ((row_gap t) c) v n; By_key.sum_def (row_village t) ((row_known t) c) v n;
+  By_key.sum_def (row_village t) ((row_gap t) 0) v n; By_key.sum_def (row_village t) ((row_known t) 0) v n;
   if n = 0 then () else begin
     row_at t (n - 1) c; row_at t (n - 1) 0; row_gap_def t c (n - 1); row_known_def t c (n - 1); row_gap_def t 0 (n - 1); row_known_def t 0 (n - 1);
     added_range t c v (n - 1)
@@ -167,7 +167,7 @@ let (carried_at @ total) (t : {t : tables | fine t}) (c : {c : int | 0 <= c && c
 
 let (people_at @ total) (t : {t : tables | fine t}) (c : {c : int | 0 <= c && c <= 3}) (w : int) :
     {u : unit | -1 <= people_of t c w && people_of t c w <= 10_000_000_000_000
-      && 0 <= Keyed.sum (overlap_watershed t) ((carried t) c) w (Iarray.length t.overlaps)} =
+      && 0 <= By_key.sum (overlap_watershed t) ((carried t) c) w (Iarray.length t.overlaps)} =
   fine_def t; people_of_def t c w; overlaps_right_def t; villages_right_def t;
   once_each (overlap_watershed t) (overlap_village t) ((carried t) c) w (Iarray.length t.overlaps) (fun i -> carried_at t c i; overlap_at t i)
 

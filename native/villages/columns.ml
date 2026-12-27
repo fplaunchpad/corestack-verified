@@ -24,7 +24,7 @@ let[@def] read : tables @ immutable total -> (name -> (int -> int) @ total state
   | Body_watersheds_one -> pair_one t.body_watersheds i
   | Body_villages_one -> pair_one t.body_villages i
   | Place -> Figures.place i
-  | One -> Keyed.one i
+  | One -> By_key.one i
 
 let[@def] is_column : tables @ immutable total -> (name -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c i v -> v = ((read t) c) i
 
@@ -58,5 +58,5 @@ let (at @ total) (t : tables) (c : name) (a : int iarray) (i : {i : int | 0 <= i
       | Body_watersheds_one -> item a i = pair_one t.body_watersheds i
       | Body_villages_one -> item a i = pair_one t.body_villages i
       | Place -> item a i = Figures.place i
-      | One -> item a i = Keyed.one i} =
+      | One -> item a i = By_key.one i} =
   Fill.every_at ((is_column t) c) a i 0 (Iarray.length a); is_column_def t c i (Iarray.Refined.get a i); item_def a i; read_def t c i

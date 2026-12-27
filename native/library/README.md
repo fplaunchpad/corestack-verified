@@ -1,6 +1,6 @@
 # General blocks for environmental calculations
 
-Ten verified blocks in Vox that are not tied to one pipeline. The [survey](../../experiments/reuse/survey.md) found that few blocks of the first pipeline fit other calculations unchanged. The first eight take their limits, tables, ties, roundings and missing values as arguments. [Twelve calculations](#twelve-calculations) from the catalogue are written with them.
+Eleven verified blocks in Vox that are not tied to one pipeline. The [survey](../../experiments/reuse/survey.md) found that few blocks of the first pipeline fit other calculations unchanged. The first eight take their limits, tables, ties, roundings and missing values as arguments. [Twelve calculations](#twelve-calculations) from the catalogue are written with them.
 
 | Block | Gives | Proved, besides that the code meets the definition | Lines: definition / law / code | Entries of the survey with this need |
 |---|---|---|---|---|
@@ -13,19 +13,20 @@ Ten verified blocks in Vox that are not tied to one pipeline. The [survey](../..
 | [`mode.ml`](mode.ml) | most frequent code, ties by a list of codes or by a key for each place; votes for one code | no listed code is more frequent; there is no winner only when no listed code occurs; more than half wins in every order; exchanging two places changes nothing | 29 / 117 / 81 | 23 |
 | [`shares.ml`](shares.ml) | part of a whole in percent, tenths or hundredths of a percent, or millionths, rounded | from 0 to the full share for a part within the whole; the whole has the full share; one number; grows with the part | 12 / 24 / 21 | 64 |
 | [`fill.ml`](fill.ml) | array of any type, made place by place, with a stated fact about each place | the fact for every place, and the other way round; the first place where it fails when it does not hold for all | 6 / 30 / 39 | not counted |
-| [`spelled.ml`](spelled.ml) | lists and tables of any type in a file of whole numbers, with their reader | words spell at most one list, when they spell at most one of each thing; where each number and each thing stands; numbers and things in their places are a row or a list, and a row of any length and a list of up to 1,000,000 things that is in the file is not refused | 31 / 136 / 40 | not counted |
+| [`spelled.ml`](spelled.ml) | lists and tables of any type in a file of whole numbers, with their reader | words spell at most one list, when they spell at most one of each thing; where each number and each thing stands; numbers and things in their places are a row or a list, and a row of any length and a list of up to the caller's limit of things that is in the file is not refused | 31 / 137 / 40 | not counted |
+| [`by_key.ml`](by_key.ml) | sum of the values of all lines with one key, and their count, for all keys in one pass | a key without a line has 0; the sums of all keys add up to the sum over the lines whose key is among them; a count is from 0 to the number of lines | 13 / 69 / 43 | not counted |
 
 [`values.ml`](values.ml) (10 / 9 / 9) says which numbers are missing, and [`rounding.ml`](rounding.ml) (18 / 20 / 12) has the quotients. Lines are counted by [count.py](../../experiments/reuse/count.py), types with the definitions. The last column is a judgement of one model over 351 entries, and many of these need other blocks too.
 
-[`examples.ml`](examples.ml) (4 / 159 / 12) and [`array_examples.ml`](array_examples.ml) (2 / 49 / 21) prove small examples of every block in numbers: halves, ties, gaps, two cuts at one bound. A definition can agree with its code and all general laws and still mean something else, such as rounding halves down. The examples rule out the other meanings that we tried.
+[`examples.ml`](examples.ml) (4 / 159 / 12) and [`array_examples.ml`](array_examples.ml) (2 / 70 / 26) prove small examples of every block in numbers: halves, ties, gaps, two cuts at one bound. A definition can agree with its code and all general laws and still mean something else, such as rounding halves down. The examples rule out the other meanings that we tried.
 
-For `fill` and `spelled` we changed one token of a definition at a time: a comparison, a sign, a number by one, or a name. Of 186 changes 56 were no program, and 123 were rejected by a law, the code or an example. The other 7 are in `spelled.ml`: four change what no list reaches, one repeats another comparison, one moves a limit that the next comparison sets, and one matters only for things that take no word. Such a test does not find a condition that is added, a mistake that starts at a large number, or the same mistake in two definitions that have to agree, such as `row_end` and `row_is`. A reviewer found four of these in `spelled`, and `breaks.py` has them.
+For `fill`, `spelled` and `by_key` we changed one token of a definition at a time: a comparison, a sign, a number by one, or a name. Of 247 changes 72 were no program, and 168 were rejected by a law, the code or an example. The other 7 are in `spelled.ml`: four change what no list reaches, one repeats another comparison, one moves a limit that the next comparison sets, and one matters only for things that take no word. Such a test does not find a condition that is added, a mistake that starts at a large number, or the same mistake in two definitions that have to agree, such as `row_end` and `row_is`. A reviewer found four of these in `spelled`, and `breaks.py` has them.
 
 ```
 library/build.sh               # needs the Vox compiler in .tools/vox and z3
-python3 library/test.py        # 55,003 cases, all but three random, against plain Python
+python3 library/test.py        # 60,004 cases, all but four random, against plain Python
 python3 library/uses/compare.py    # 60,000 cases for the twelve calculations
-python3 library/breaks.py      # 109 deliberate mistakes, each has to be rejected
+python3 library/breaks.py      # 121 deliberate mistakes, each has to be rejected
 build/library/speed
 ```
 
@@ -66,23 +67,39 @@ let (doubles @ total) (a : int iarray) (t : {t : int iarray | Iarray.length t = 
 **`spelled`.** A list in a file is its length and then its things. The caller says for its own kind of thing what the words at `k` spell (`is k v`) and where it ends (`one k`, -1 for nowhere), and gets both for a list of them, and for a list of those lists. The table of numbers is there already:
 
 ```ocaml
-let (table @ total) (w : Spelled.words) (pool : {p : int iarray iarray | Iarray.length w <= Iarray.length p}) :
+let (table @ total) (most : Spelled.limit) (w : Spelled.words) (pool : {p : int iarray iarray | Iarray.length w <= Iarray.length p || most <= Iarray.length p}) :
     {t : int iarray iarray option | match t with
-      | None -> Spelled.list_end (Spelled.row_end w) w 0 < 0
+      | None -> Spelled.list_end most (Spelled.row_end w) w 0 < 0
       | Some t -> Spelled.list_is (Spelled.row_is w) (Spelled.row_end w) w 0 t} =
-  if Spelled.list_end (Spelled.row_end w) w 0 < 0 then None
-  else Some (Spelled.read_list (Spelled.row_is w) (Spelled.row_end w) (fun k -> Spelled.read_row w k) w pool 0)
+  if Spelled.list_end most (Spelled.row_end w) w 0 < 0 then None
+  else Some (Spelled.read_list most (Spelled.row_is w) (Spelled.row_end w) (fun k -> Spelled.read_row w k) w pool 0)
 ```
 
 - Words spell at most one list only when the caller proves it for one thing: that is the argument `same` of `list_same`. For rows it is `row_same`.
+- The caller chooses the most things of a list, `most`, from 0 to 10^15. In this range no size overflows: a size above 10^15 is -1. A longer list has no end, so it is an error of the format, as one that is cut off. A caller who has to answer it in another way gives a larger limit and looks at the length himself.
 - Each thing has to take at least one word.
 - The caller also has to show that his own kind of thing is not refused when it should be read. `row_from` and `row_ends_at` do it for a row, and `list_from` for the things of a list. A definition of "ends" and one of "spells" can agree and both leave out a good file.
-- It does not fit text, numbers with a point, a file that marks the end of a list and not its length, or a file too large to hold. A list of anything but numbers has at most 1,000,000 things; a row of numbers has no limit.
+- It does not fit text, numbers with a point, a file that marks the end of a list and not its length, or a file too large to hold. A row of numbers has no limit.
 - It does not say that the file ends where the list does. The caller compares `list_end` with the length.
 - `is` alone does not say that all words are there, because a word after the end counts as 0. `one` says it.
 - A caller: [`format.ml`](../suitability/format.ml), [`format_laws.ml`](../suitability/format_laws.ml), [`format_size.ml`](../suitability/format_size.ml) and [`format_read.ml`](../suitability/format_read.ml) read maps, tables and sites with it.
 
-`fill` and `spelled` use `Vox_iarray` and `Borrow_iarray` of Vox. `build.sh` shows how to compile these two, with the two files that they need.
+`fill`, `spelled` and `by_key` use `Vox_iarray` and `Borrow_iarray` of Vox. `build.sh` shows how to compile these two files of Vox, with the two that they need.
+
+**`by_key`.** `By_key.sum key value k n` is the sum of the values of the first `n` lines that have the key `k`, and `count` is their number. `sums` finds the sums for all keys from 0 to the length of an array `t`, in one pass over the lines:
+
+```ocaml
+let (rain_of_years @ total) (year : int iarray) (rain : int iarray) (t : int iarray) :
+    {r : int iarray | Iarray.length r = Iarray.length t && Fill.every (((By_key.is_sum year) rain) (Iarray.length year)) r 0 (Iarray.length t)} =
+  By_key.sums year rain t
+```
+
+- For the counts, give an array of ones as the values: `sum` with a value of 1 for each line is `count`, by its definition. `same_sum` leads from the numbers in an array to what they stand for in the table of the caller, and `sums_as` gives the caller's own fact about each key.
+- A key without a line has 0 (`without`). All sums together are the sum over the lines with a key from 0 to `m - 1` (`kept`). Lines with another key are in no sum, and nothing says how many they are.
+- The sums are numbers of OCaml and can overflow. No type asks for a limit, so the caller shows the bounds of his own sums, as [`bounds.ml`](../villages/bounds.ml) does.
+- It does not fit keys that are far apart: every number up to the largest key gets a place. A missing value has to be told from 0 by the caller, for example with a second sum that counts the gaps.
+- `pass` is the same pass for any other result that changes line by line, as the best line of each key in [`keyed.ml`](../villages/keyed.ml).
+- A caller: [`people.ml`](../villages/people.ml) adds up the people, the rows and the gaps of each village.
 
 **What can stop.** Vox does not look at memory or at the depth of calls.
 
@@ -90,8 +107,8 @@ let (table @ total) (w : Spelled.words) (pool : {p : int iarray iarray | Iarray.
 |---|---|
 | `Fill.blank` | stops when there is no memory. Its type gives the length only, so that it stops for no other reason is tested with 3,000,000 places and not proved |
 | `Fill.tabulate`, `every`, `place`, `read_row` | ran with 100 million places |
-| `read_list`, `list_size` | not loops, but ran with 1,000,000 things, the most that a list has |
-| `things_size` | called without `list_size`: ran with 10 million things, and stopped with a stack overflow at 30 million |
+| `By_key.sums` | ran with 100 million lines and 1,000 keys, and with 30 million of each |
+| `read_list`, `list_size`, `things_size` | not loops: ran with 10 million things, and stopped with a stack overflow at 30 million. A limit up to 10 million keeps `read_list` and `list_size` away from it; `things_size` has no limit |
 
 **Not in the library.** Sorting places into groups by a key has one user, [`water_groups.ml`](../water/water_groups.ml), and its form fits that one. A list with a fact for each place has one too, [`listed.ml`](../onset/listed.ml).
 
@@ -183,7 +200,7 @@ What does not, with the smallest example that we ran:
 - **No "for all" in a contract.** `{n : int | forall i. i < n}` is an unknown name. A law takes a function that proves the fact for each `i`, or uses a recursive check.
 - **Two functions are not equal because they agree.** `{u : unit | g === h}` is refused for functions. So `same_best` needs an induction.
 - **A lambda is not looked into inside a definition.** `f (fun i -> a + i) n = f (fun i -> i + a) n` is not proved. We give the function a name with `[@def]`.
-- **A score with fixed arguments needs its type written out.** `best (item a)` fails in another file with "This value is partial", unless the type of `item` says `int iarray @ immutable total -> (int -> int) @ total`. The same goes for `Spelled.row_end`. With two fixed arguments the type has one more arrow, and the score is written `((overlap s) e)`, as in [`prediction_year.ml`](uses/prediction_year.ml).
+- **A score with fixed arguments needs its type written out.** `best (item a)` fails in another file with "This value is partial", unless the type of `item` says `int iarray @ immutable total -> (int -> int) @ total`. The same goes for `Spelled.row_end`, and with `@ total stateless` at each arrow, as in `Spelled.word_is`, `((word_is w) k)` is the same function wherever it is written. With two fixed arguments the type has one more arrow, and the score is written `((overlap s) e)`, as in [`prediction_year.ml`](uses/prediction_year.ml).
 - **`x = y` for values of any type is not total.** The equality has to be an argument, and the type needs the kind `immutable_data`.
 - **`F (struct ... end)`** is refused when contracts name the argument. It needs a module with a name.
 - **`x * y` for two `int` variables** is an unknown number: with both from 0 to 10, `x * y <= 100` is not proved. So the unit of a share is one of four constants, a table of pairs has lines and not one long array, and `ratios` takes the products of values and weights from the caller.
@@ -192,6 +209,7 @@ What does not, with the smallest example that we ran:
 
 ## What is not proved
 
+- **Laws without a review.** Nobody but their author has read these: in `fill`, `every_length` and that `place` gives the first failing place; in `spelled`, `row_from`, `row_ends_at`, `things_from`, `list_from`, `too_long`, `not_too_long` and the limit as an argument; in `by_key`, `without` and `count_range`; in `array_examples.ml`, `is_twice`, `number_at` and `by_year`. The rest of `by_key` comes from the villages unchanged. In the pipelines, the same goes for `below_top` and `falling_at` of [`water_groups.ml`](../water/water_groups.ml) and `most_rows` of [`format_laws.ml`](../suitability/format_laws.ml).
 - That the definitions are the right ones for a calculation.
 - That any order of the values gives the same most frequent code. Exchanging two places is proved, and every order comes from such exchanges, but that last step is not in Vox. `same_votes` covers it for a caller who shows that the votes are equal.
 - That the first series of a weighted mean holds the products of values and weights.

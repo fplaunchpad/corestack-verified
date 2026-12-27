@@ -13,7 +13,7 @@ build/villages/villages < tables.txt
 
 | File | What it holds |
 |---|---|
-| `keyed.ml` | Sums, counts and best lines by key, and the code that finds them for all keys in one pass |
+| `keyed.ml` | Best lines by key, and the code that finds them for all keys in one pass. The sums and counts by key are in [`by_key.ml`](../library/by_key.ml) of the library |
 | `tables.ml` | Definition: the tables, and `status`, the first check that fails |
 | `figures.ml` | Definition: every figure of steps 1 to 12 |
 | `results.ml` | Definition: the results of section 5, and `is_outcome` |
@@ -137,15 +137,13 @@ A result for an empty table is a line with only its name.
 
 ## Library
 
-Used as they are: `values`, `shares` with `rounding`, and `fill`.
+Used as they are: `values`, `shares` with `rounding`, `fill`, and `by_key` for every sum and count.
 
 | Block | Why it does not fit | Smallest change |
 |---|---|---|
-| `best` | the best line *of a key* needs a score that looks at the key first. Such a score is a function made from two other functions, and Vox does not see that two uses of it are the same. It also finds one best, where all keys are needed in one pass | an argument `takes : int -> bool` or a key and its value in `better` and `best`; and the pass in `keyed.ml` |
-| `means` | a sum by key has the same problem, and one call for each region reads the whole table each time | the same |
+| `best` | the best line *of a key* needs a score that looks at the key first. Such a score is a function made from two other functions, and Vox does not see that two uses of it are the same. It also finds one best, where all keys are needed in one pass | an argument `takes : int -> bool` or a key and its value in `better` and `best`. `keyed.ml` finds the best with the pass of `by_key` |
 | `ratios`, `rounding` | the product of three numbers over a divisor is a term of a sum, so it has to be a function. The blocks give a relation, and take the products from the caller | a function `floor a b d` with exact numbers, and a law that it `rounds` |
-| `fill` | fits. The pass by key writes places in the order of the lines, for which `tabulate` is not made | the function `pass` |
-| `spelled` | `list_end` refuses a list of more than 1,000,000 things. The rule gives such a table a status from 4 to 8, so it would be an error of the format where a status is due. And `word_is` has no written-out arrows in its type, so Vox does not see that `(word_is l) k` in another file is the same function each time | the limit as an argument of `list_end`, and `... @ total stateless` in the type of `word_is` |
+| `spelled` | would fit: the limit of a list is an argument, and `word_is` can be passed on. The format of these tables is stated in `format.ml` and was not moved | |
 | `levels`, `codes`, `pairs`, `mode` | nothing here needs them | |
 | `areas` | adds pixels of a raster by code | only its script `voxc` is used |
 

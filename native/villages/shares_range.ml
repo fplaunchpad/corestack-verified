@@ -21,10 +21,10 @@ let (both_row @ total) (t : {t : tables | rows_right t}) (i : {i : int | 0 <= i 
   row_count_def t 0 i; row_count_def t 2 i; row_count_def t 3 i
 
 let rec (both_added @ total) (t : {t : tables | rows_right t}) (v : int) (n : {n : int | 0 <= n && n <= Iarray.length t.rows && n <= 100_000}) :
-    {u : unit | 0 < Keyed.sum (row_village t) ((row_gap t) 0) v n || 0 < Keyed.sum (row_village t) ((row_gap t) 2) v n || 0 < Keyed.sum (row_village t) ((row_gap t) 3) v n
-      || Keyed.sum (row_village t) ((row_known t) 2) v n + Keyed.sum (row_village t) ((row_known t) 3) v n <= Keyed.sum (row_village t) ((row_known t) 0) v n} =
-  Keyed.sum_def (row_village t) ((row_gap t) 0) v n; Keyed.sum_def (row_village t) ((row_gap t) 2) v n; Keyed.sum_def (row_village t) ((row_gap t) 3) v n;
-  Keyed.sum_def (row_village t) ((row_known t) 0) v n; Keyed.sum_def (row_village t) ((row_known t) 2) v n; Keyed.sum_def (row_village t) ((row_known t) 3) v n;
+    {u : unit | 0 < By_key.sum (row_village t) ((row_gap t) 0) v n || 0 < By_key.sum (row_village t) ((row_gap t) 2) v n || 0 < By_key.sum (row_village t) ((row_gap t) 3) v n
+      || By_key.sum (row_village t) ((row_known t) 2) v n + By_key.sum (row_village t) ((row_known t) 3) v n <= By_key.sum (row_village t) ((row_known t) 0) v n} =
+  By_key.sum_def (row_village t) ((row_gap t) 0) v n; By_key.sum_def (row_village t) ((row_gap t) 2) v n; By_key.sum_def (row_village t) ((row_gap t) 3) v n;
+  By_key.sum_def (row_village t) ((row_known t) 0) v n; By_key.sum_def (row_village t) ((row_known t) 2) v n; By_key.sum_def (row_village t) ((row_known t) 3) v n;
   Bounds.added_range t 2 v n; Bounds.added_range t 3 v n;
   if n = 0 then () else begin
     both_added t v (n - 1); let i = n - 1 in Bounds.added_range t 2 v i; Bounds.added_range t 3 v i; both_row t i;
@@ -75,8 +75,8 @@ let (carried_less @ total) (t : accepted) (c : {c : int | 0 <= c && c <= 3}) (i 
 let rec (sums_less @ total) (key : (int -> int) @ total stateless) (a : (int -> int) @ total stateless) (b : (int -> int) @ total stateless) (k : int)
     (n : {n : int | 0 <= n && n <= 1_000_000})
     (less : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | 0 <= a i && a i <= b i && b i <= 1_000_000_000}) @ total) :
-    {u : unit | 0 <= Keyed.sum key a k n && Keyed.sum key a k n <= Keyed.sum key b k n && Keyed.sum key b k n <= 1_000_000_000 * n} =
-  Keyed.sum_def key a k n; Keyed.sum_def key b k n;
+    {u : unit | 0 <= By_key.sum key a k n && By_key.sum key a k n <= By_key.sum key b k n && By_key.sum key b k n <= 1_000_000_000 * n} =
+  By_key.sum_def key a k n; By_key.sum_def key b k n;
   if n = 0 then () else begin less (n - 1); sums_less key a b k (n - 1) (fun i -> less i) end
 [@@decreases let n : int = n in n]
 

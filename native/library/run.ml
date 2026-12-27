@@ -104,13 +104,25 @@ let () =
          let show l = String.concat " " (List.map string_of_int l) in
          Printf.printf "%s | %d\n" (show (Iarray.to_list made)) (Array_examples.not_double a b)
        | "blank" -> let n = int () in let n : {n : int | 0 <= n} = assume_ n in say (Iarray.length (Fill.blank n 7))
+       | "keys" ->
+         (* The sums of all keys from 0 on, and how many lines each has. *)
+         let key = array () in
+         let value = array () in
+         let m = int () in
+         let m : {m : int | 0 <= m} = assume_ m in
+         let places = Fill.blank m 7 in
+         let ones = Fill.blank (Iarray.length key) 1 in
+         let show l = String.concat " " (List.map string_of_int (Iarray.to_list l)) in
+         Printf.printf "%s | %s\n" (show (Array_examples.rain_of_years key value places)) (show (By_key.sums key ones places))
        | "rows" ->
+         let most = int () in
+         let most : Spelled.limit = assume_ most in
          let w = array () in
-         (match Array_examples.table w (Fill.blank (Iarray.length w) ([: :] : int iarray)) with
+         (match Array_examples.table most w (Fill.blank (Iarray.length w) ([: :] : int iarray)) with
           | None -> print_endline "no"
           | Some g ->
             let rows = List.map (fun r -> String.concat " " (List.map string_of_int (Iarray.to_list r))) (Iarray.to_list g) in
-            Printf.printf "%d %d | %s\n" (Spelled.list_end (Spelled.row_end w) w 0) (Spelled.list_size Spelled.row_size g)
+            Printf.printf "%d %d | %s\n" (Spelled.list_end most (Spelled.row_end w) w 0) (Spelled.list_size most Spelled.row_size g)
               (String.concat " | " rows))
        | b -> failwith b);
       go ()

@@ -109,19 +109,19 @@ CHANGES = {
  'lets a row run past the end': ('spelled', 'n <= Iarray.length w - k then k + n', 'n <= Iarray.length w - k + 1 then k + n'),
  'lets a row have a length below 0': ('spelled', '&& 0 <= n && n <= Iarray.length w - k then k + n', '&& n <= Iarray.length w - k then k + n'),
  'forgets the word with the length': ('spelled', 'then next w (k + 1) (item w k) else -1', 'then next w k (item w k) else -1'),
- 'lets a list have a length below 0': ('spelled', 'if there w k && 0 <= item w k && item w k <= 1_000_000', 'if there w k && item w k <= 1_000_000'),
+ 'lets a list have a length below 0': ('spelled', 'if there w k && 0 <= item w k && item w k <= most', 'if there w k && item w k <= most'),
  'forgets the last thing': ('spelled', 'if n <= 0 then k else', 'if n <= 1 then k else'),
  'does not compare the length of a row': ('spelled', 'there w k && item w k = Iarray.length r && Fill', 'there w k && Fill'),
  'does not compare the length of a list': ('spelled', 'there w k && item w k = Iarray.length a && things', 'there w k && things'),
  'reads every thing at the same place': ('spelled', '&& things_are is one a (j + 1) (one k)\n', '&& things_are is one a (j + 1) k\n'),
  'compares only the first thing': ('spelled', 'None -> false) && things_are is one a (j + 1) (one k)', 'None -> false)'),
- 'compares each number with the word before it': ('spelled', '= item w (k + j) = v', '= item w (k + j - 1) = v'),
+ 'compares each number with the word before it': ('spelled', '-> item w (k + j) = v', '-> item w (k + j - 1) = v'),
  'reads a row one word late': ('spelled', 'let r = Vox_iarray.slice w (k + 1) (k + 1 + n) in', 'let r = Vox_iarray.slice w k (k + n) in'),
  'keeps the pool for a thing': ('spelled', '    Owned_array.set r j v\n', '    r\n'),
  'reads the second thing where the first is': ('spelled', 'let r = read_things is one read n (j + 1) (one k) a in', 'let r = read_things is one read n (j + 1) k a in'),
  'leaves the length out of the size of a row': ('spelled', 'row_size (r : int iarray) = plus 1 (', 'row_size (r : int iarray) = plus 0 ('),
- 'leaves the length out of the size of a list': ('spelled', '1_000_000 then plus 1 (things_size size a 0)', '1_000_000 then plus 0 (things_size size a 0)'),
- 'gives a size for a list that is too long': ('spelled', 'if Iarray.length a <= 1_000_000 then plus', 'if Iarray.length a <= 1_000_001 then plus'),
+ 'leaves the length out of the size of a list': ('spelled', 'most then plus 1 (things_size size a 0)', 'most then plus 0 (things_size size a 0)'),
+ 'gives a size for a list that is too long': ('spelled', 'if Iarray.length a <= most then plus', 'if Iarray.length a <= most + 1 then plus'),
  # changes of the reviewer, the same in definition and code where both say it
  'gives the last failing place': [('fill', '    else begin ghost_ (every_def ok a k k); k end\n', '    else if every ok a (k + 1) (Iarray.length a) then begin ghost_ (every_def ok a k k); k end else place ok a (k + 1)\n')],
  'refuses a row of more than 1,000 numbers': [('spelled', 'if there w k then next w (k + 1) (item w k) else -1', 'if there w k && item w k <= 1_000 then next w (k + 1) (item w k) else -1'),
@@ -130,12 +130,30 @@ CHANGES = {
   ('spelled', 'there w k && item w k = Iarray.length r && Fill', 'there w k && not (item w k = 3 && item w (k + 1) = 99) && item w k = Iarray.length r && Fill')],
  'refuses a list of 3 things': [('spelled', 'if there w k && 0 <= item w k &&', 'if there w k && item w k <> 3 && 0 <= item w k &&'),
   ('spelled', '-> there w k && item w k = Iarray.length a &&', '-> there w k && item w k <> 3 && item w k = Iarray.length a &&')],
- 'reads a list of 2,000,000 things': [('spelled', 'item w k <= 1_000_000 &&', 'item w k <= 2_000_000 &&'),
-  ('spelled', '|| 1_000_000 <= Iarray.length p}', '|| 2_000_000 <= Iarray.length p}')],
+ 'reads a list of twice the limit': [('spelled', 'item w k <= most &&', 'item w k <= 2 * most &&'),
+  ('spelled', '|| most <= Iarray.length p}', '|| 2 * most <= Iarray.length p}')],
  'takes three times for the double from place 3 on': [('array_examples', 'let[@def] twice (a : int iarray) (i : int) (v : int) = v = 2 * item a i', 'let[@def] twice (a : int iarray) (i : int) (v : int) = v = (if i > 2 then 3 else 2) * item a i'),
   ('array_examples', '(fun i -> let v = 2 * get a i in ghost_ (twice_def a i v); v) t', '(fun i -> let v = (if i > 2 then 3 * get a i else 2 * get a i) in ghost_ (twice_def a i v); v) t'),
   ('array_examples', 'item b i <> 2 * item a i}', 'item b i <> (if i > 2 then 3 else 2) * item a i}')],
- 'refuses a list of 1,000,000 things': ('spelled', 'item w k <= 1_000_000 &&', 'item w k <= 999_999 &&'),
+ 'refuses a list as long as the limit': ('spelled', 'item w k <= most &&', 'item w k < most &&'),
+ # by_key: code
+ 'adds every line twice': ('by_key', 'let r = v + get values i in', 'let r = v + get values i + get values i in'),
+ 'skips the last line of a table': ('by_key', '  if i = n then a\n', '  if i >= n - 1 then a\n'),
+ 'loses the lines with the key 0': ('by_key', '    if 0 <= k && k < m then begin', '    if 0 < k && k < m then begin'),
+ 'starts every sum at 1': ('by_key', '(item values) k 0); 0) t in', '(item values) k 0); 1) t in'),
+ # by_key: definition
+ 'adds the lines with a smaller key too': ('by_key', 'if key (n - 1) = k then value', 'if key (n - 1) <= k then value'),
+ 'definition starts at 1': ('by_key', 'value (n - 1) else 0) else 0', 'value (n - 1) else 0) else 1'),
+ 'counts every line as two': ('by_key', 'fun _ -> 1', 'fun _ -> 2'),
+ 'takes one key too many for all keys': ('by_key', 'key (n - 1) < m then value', 'key (n - 1) <= m then value'),
+ 'leaves the key 0 out of all keys': ('by_key', 'if 0 < m then all_keys', 'if 1 < m then all_keys'),
+ # by_key: definition and code
+ 'adds no line after the first 1,000': [('by_key', 'if key (n - 1) = k then value', 'if key (n - 1) = k && n <= 1_000 then value'),
+  ('by_key', 'let r = v + get values i in', 'let r = if i < 1_000 then v + get values i else v in')],
+ 'adds no value below 0': [('by_key', 'if key (n - 1) = k then value', 'if key (n - 1) = k && 0 <= value (n - 1) then value'),
+  ('by_key', 'let r = v + get values i in', 'let r = if 0 <= get values i then v + get values i else v in')],
+ 'adds nothing for a key from 1,000 on': [('by_key', 'if key (n - 1) = k then value', 'if key (n - 1) = k && k < 1_000 then value'),
+  ('by_key', 'let r = v + get values i in', 'let r = if k < 1_000 then v + get values i else v in')],
 }
 def one(item):
     name, change = item
@@ -156,7 +174,7 @@ name, code, out = one(('nothing changed', None))
 if code: sys.exit('the unchanged files do not compile:\n' + out[:600])
 print('accepted    nothing changed')
 bad = 0
-with ThreadPoolExecutor(2) as pool:
+with ThreadPoolExecutor(3) as pool:
     for name, code, out in pool.map(one, CHANGES.items()):
         ok = code != 0 and 'could not be proved' in out; bad += not ok
         print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '' if ok else out[:500])

@@ -9,19 +9,19 @@ open People_laws
 (* {1 The five numbers} *)
 
 let rec (each_has_a_fate @ total) (t : tables) (s : side) (n : {n : int | 0 <= n}) :
-    {u : unit | Totals.with_key ((fate t) s) Keyed.one 5 n = n} =
-  Totals.with_key_def ((fate t) s) Keyed.one 5 n;
-  if n = 0 then () else begin fate_def t s (n - 1); Keyed.one_def (n - 1); each_has_a_fate t s (n - 1) end
+    {u : unit | By_key.with_key ((fate t) s) By_key.one 5 n = n} =
+  By_key.with_key_def ((fate t) s) By_key.one 5 n;
+  if n = 0 then () else begin fate_def t s (n - 1); By_key.one_def (n - 1); each_has_a_fate t s (n - 1) end
 [@@decreases let n : int = n in n]
 
 let (all_works @ total) (t : {t : accepted | t.a.have = 1}) (s : side) (n : {n : numbers | is_numbers t s n}) :
     {u : unit | n.undated + n.other_years + n.left_out + n.outside + n.counted = Iarray.length t.works} =
   let m = Iarray.length t.works in 
   is_numbers_def t s n; works_with_def t s 0; works_with_def t s 1; works_with_def t s 2; works_with_def t s 3; works_with_def t s 4;
-  Keyed.count_def ((fate t) s) 0 m; Keyed.count_def ((fate t) s) 1 m; Keyed.count_def ((fate t) s) 2 m; Keyed.count_def ((fate t) s) 3 m; Keyed.count_def ((fate t) s) 4 m;
-  Totals.kept ((fate t) s) Keyed.one 5 m; each_has_a_fate t s m;
-  Totals.all_keys_def ((fate t) s) Keyed.one 5 m; Totals.all_keys_def ((fate t) s) Keyed.one 4 m; Totals.all_keys_def ((fate t) s) Keyed.one 3 m;
-  Totals.all_keys_def ((fate t) s) Keyed.one 2 m; Totals.all_keys_def ((fate t) s) Keyed.one 1 m; Totals.all_keys_def ((fate t) s) Keyed.one 0 m
+  By_key.count_def ((fate t) s) 0 m; By_key.count_def ((fate t) s) 1 m; By_key.count_def ((fate t) s) 2 m; By_key.count_def ((fate t) s) 3 m; By_key.count_def ((fate t) s) 4 m;
+  By_key.kept ((fate t) s) By_key.one 5 m; each_has_a_fate t s m;
+  By_key.all_keys_def ((fate t) s) By_key.one 5 m; By_key.all_keys_def ((fate t) s) By_key.one 4 m; By_key.all_keys_def ((fate t) s) By_key.one 3 m;
+  By_key.all_keys_def ((fate t) s) By_key.one 2 m; By_key.all_keys_def ((fate t) s) By_key.one 1 m; By_key.all_keys_def ((fate t) s) By_key.one 0 m
 
 (* {1 One region: its cells are its links with a counted work} *)
 
@@ -66,8 +66,8 @@ let (in_row @ total) (t : accepted) (s : side) (region : place) (l : {l : int | 
   few t s
 
 let rec (row_is @ total) (t : accepted) (s : side) (region : place) (n : {n : int | 0 <= n && n <= links t s}) :
-    {u : unit | row_sum t s region (8 * years t) n = Keyed.sum ((link_region t) s) ((counts t) s) region n} =
-  Keyed.sum_def ((link_region t) s) ((counts t) s) region n;
+    {u : unit | row_sum t s region (8 * years t) n = By_key.sum ((link_region t) s) ((counts t) s) region n} =
+  By_key.sum_def ((link_region t) s) ((counts t) s) region n;
   width t;
   if n = 0 then no_links t s region (8 * years t)
   else begin one_link t s region (8 * years t) n; in_row t s region (n - 1); row_is t s region (n - 1) end
@@ -96,7 +96,7 @@ let[@def] rec totals (a : region iarray) (n : int) = if 0 < n then totals a (n -
 let (one_region @ total) (t : {t : accepted | t.a.have = 1}) (s : side)
     (a : {a : region iarray | Iarray.length a = Works.regions t s && Fill.every ((is_region t) s) a 0 (Works.regions t s)})
     (i : {i : int | 0 <= i && i < Works.regions t s}) :
-    {u : unit | total_of a i = Keyed.sum ((link_region t) s) ((counts t) s) (i + 1) (links t s)} =
+    {u : unit | total_of a i = By_key.sum ((link_region t) s) ((counts t) s) (i + 1) (links t s)} =
   opened t; few t s;
   let r = Iarray.Refined.get a i in
   Fill.every_at ((is_region t) s) a i 0 (Works.regions t s); Vox_iarray.at_get a i; total_of_def a i; is_region_def t s i r;
@@ -106,9 +106,9 @@ let (one_region @ total) (t : {t : accepted | t.a.have = 1}) (s : side)
 let rec (all_regions @ total) (t : {t : accepted | t.a.have = 1}) (s : side)
     (a : {a : region iarray | Iarray.length a = Works.regions t s && Fill.every ((is_region t) s) a 0 (Works.regions t s)})
     (n : {n : int | 0 <= n && n <= Works.regions t s}) :
-    {u : unit | totals a n + Keyed.sum ((link_region t) s) ((counts t) s) 0 (links t s) = Totals.all_keys ((link_region t) s) ((counts t) s) (n + 1) (links t s)} =
-  totals_def a n; Totals.all_keys_def ((link_region t) s) ((counts t) s) (n + 1) (links t s);
-  if n = 0 then Totals.all_keys_def ((link_region t) s) ((counts t) s) 0 (links t s)
+    {u : unit | totals a n + By_key.sum ((link_region t) s) ((counts t) s) 0 (links t s) = By_key.all_keys ((link_region t) s) ((counts t) s) (n + 1) (links t s)} =
+  totals_def a n; By_key.all_keys_def ((link_region t) s) ((counts t) s) (n + 1) (links t s);
+  if n = 0 then By_key.all_keys_def ((link_region t) s) ((counts t) s) 0 (links t s)
   else begin all_regions t s a (n - 1); one_region t s a (n - 1) end
 [@@decreases let n : int = n in n]
 
@@ -120,27 +120,27 @@ let[@def] rec good_links (t : tables) (s : side) (n : int) = if 0 < n then good_
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 let rec (all_good @ total) (t : accepted) (s : side) (n : {n : int | 0 <= n && n <= links t s}) :
-    {u : unit | Totals.with_key ((link_region t) s) ((counts t) s) (Works.regions t s + 1) n = good_links t s n + Keyed.sum ((link_region t) s) ((counts t) s) 0 n} =
-  Totals.with_key_def ((link_region t) s) ((counts t) s) (Works.regions t s + 1) n; good_links_def t s n; Keyed.sum_def ((link_region t) s) ((counts t) s) 0 n;
+    {u : unit | By_key.with_key ((link_region t) s) ((counts t) s) (Works.regions t s + 1) n = good_links t s n + By_key.sum ((link_region t) s) ((counts t) s) 0 n} =
+  By_key.with_key_def ((link_region t) s) ((counts t) s) (Works.regions t s + 1) n; good_links_def t s n; By_key.sum_def ((link_region t) s) ((counts t) s) 0 n;
   if n = 0 then () else begin opened t; few t s; Works.link_at t s (n - 1); good_def t s (n - 1); all_good t s (n - 1) end
 [@@decreases let n : int = n in n]
 
 (* {1 Each counted work has one good link} *)
 
 let rec (of_watersheds @ total) (t : tables) (n : {n : int | 0 <= n && n <= Iarray.length t.works}) :
-    {u : unit | good_links t Watersheds n = Keyed.count ((fate t) Watersheds) 4 n} =
-  good_links_def t Watersheds n; Keyed.count_def ((fate t) Watersheds) 4 n; Keyed.sum_def ((fate t) Watersheds) Keyed.one 4 n;
+    {u : unit | good_links t Watersheds n = By_key.count ((fate t) Watersheds) 4 n} =
+  good_links_def t Watersheds n; By_key.count_def ((fate t) Watersheds) 4 n; By_key.sum_def ((fate t) Watersheds) By_key.one 4 n;
   if n = 0 then () else begin
     let i = n - 1 in
     good_def t Watersheds i; counts_def t Watersheds i; link_work_def t Watersheds i; link_region_def t Watersheds i;
-    fate_def t Watersheds i; placed_def t Watersheds i; Keyed.one_def i;
-    Keyed.count_def ((fate t) Watersheds) 4 i; of_watersheds t i
+    fate_def t Watersheds i; placed_def t Watersheds i; By_key.one_def i;
+    By_key.count_def ((fate t) Watersheds) 4 i; of_watersheds t i
   end
 [@@decreases let n : int = n in n]
 
 (* The pairs of the work [work], from 1: one of them is good when the work is counted. *)
 let (one_work @ total) (t : {t : accepted | t.a.shared = 0}) (work : {w : int | 1 <= w && w <= Iarray.length t.works}) :
-    {u : unit | Keyed.sum (pair_one t.work_villages) ((good t) Villages) work (Iarray.length t.work_villages)
+    {u : unit | By_key.sum (pair_one t.work_villages) ((good t) Villages) work (Iarray.length t.work_villages)
       = (if ((fate t) Villages) (work - 1) = 4 then 1 else 0)} =
   opened t; works_right_def t; let l = t.work_villages in let n = Iarray.length l in let ones = Iarray.length t.works in let twos = Iarray.length t.villages in
   let (pair @ total) (i : {i : int | 0 <= i && i < n}) : {u : unit | 1 <= pair_two l i
@@ -157,28 +157,28 @@ let (one_work @ total) (t : {t : accepted | t.a.shared = 0}) (work : {w : int | 
   end
 
 let rec (by_work @ total) (t : {t : accepted | t.a.shared = 0}) (m : {m : int | 0 <= m && m <= Iarray.length t.works}) :
-    {u : unit | Totals.all_keys (pair_one t.work_villages) ((good t) Villages) (m + 1) (Iarray.length t.work_villages)
-      = Keyed.sum (pair_one t.work_villages) ((good t) Villages) 0 (Iarray.length t.work_villages) + Keyed.count ((fate t) Villages) 4 m} =
+    {u : unit | By_key.all_keys (pair_one t.work_villages) ((good t) Villages) (m + 1) (Iarray.length t.work_villages)
+      = By_key.sum (pair_one t.work_villages) ((good t) Villages) 0 (Iarray.length t.work_villages) + By_key.count ((fate t) Villages) 4 m} =
   let n = Iarray.length t.work_villages in
-  Totals.all_keys_def (pair_one t.work_villages) ((good t) Villages) (m + 1) n; Keyed.count_def ((fate t) Villages) 4 m; Keyed.sum_def ((fate t) Villages) Keyed.one 4 m;
-  if m = 0 then Totals.all_keys_def (pair_one t.work_villages) ((good t) Villages) 0 n
-  else begin one_work t m; Keyed.one_def (m - 1); Keyed.count_def ((fate t) Villages) 4 (m - 1); by_work t (m - 1) end
+  By_key.all_keys_def (pair_one t.work_villages) ((good t) Villages) (m + 1) n; By_key.count_def ((fate t) Villages) 4 m; By_key.sum_def ((fate t) Villages) By_key.one 4 m;
+  if m = 0 then By_key.all_keys_def (pair_one t.work_villages) ((good t) Villages) 0 n
+  else begin one_work t m; By_key.one_def (m - 1); By_key.count_def ((fate t) Villages) 4 (m - 1); by_work t (m - 1) end
 [@@decreases let m : int = m in m]
 
 let rec (by_pair @ total) (t : accepted) (n : {n : int | 0 <= n && n <= Iarray.length t.work_villages}) :
-    {u : unit | Totals.with_key (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n = good_links t Villages n
-      && Keyed.sum (pair_one t.work_villages) ((good t) Villages) 0 n = 0} =
-  Totals.with_key_def (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n; good_links_def t Villages n;
-  Keyed.sum_def (pair_one t.work_villages) ((good t) Villages) 0 n;
+    {u : unit | By_key.with_key (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n = good_links t Villages n
+      && By_key.sum (pair_one t.work_villages) ((good t) Villages) 0 n = 0} =
+  By_key.with_key_def (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n; good_links_def t Villages n;
+  By_key.sum_def (pair_one t.work_villages) ((good t) Villages) 0 n;
   if n = 0 then () else begin
     opened t; works_right_def t; Bounds.pair_at t.work_villages (Iarray.length t.works) (Iarray.length t.villages) (n - 1); by_pair t (n - 1)
   end
 [@@decreases let n : int = n in n]
 
 let (of_villages @ total) (t : {t : accepted | t.a.shared = 0}) :
-    {u : unit | good_links t Villages (Iarray.length t.work_villages) = Keyed.count ((fate t) Villages) 4 (Iarray.length t.works)} =
+    {u : unit | good_links t Villages (Iarray.length t.work_villages) = By_key.count ((fate t) Villages) 4 (Iarray.length t.works)} =
   let n = Iarray.length t.work_villages in
-  Totals.kept (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n; by_work t (Iarray.length t.works); by_pair t n
+  By_key.kept (pair_one t.work_villages) ((good t) Villages) (Iarray.length t.works + 1) n; by_work t (Iarray.length t.works); by_pair t n
 
 (* {1 Step 7 for the table}  For watersheds, and for villages with [shared] 0. The total of a region
    is all its cells added up, by the definition. *)
@@ -187,7 +187,7 @@ let (table_is_counted @ total) (t : {t : accepted | t.a.have = 1}) (s : {s : sid
     (n : {n : numbers | is_numbers t s n}) :
     {u : unit | totals a (Works.regions t s) = n.counted} =
   opened t; few t s; Works.links_few t s; links_def t s; Works.regions_def t s; is_numbers_def t s n; works_with_def t s 4;
-  all_regions t s a (Works.regions t s); Totals.kept ((link_region t) s) ((counts t) s) (Works.regions t s + 1) (links t s); all_good t s (links t s);
+  all_regions t s a (Works.regions t s); By_key.kept ((link_region t) s) ((counts t) s) (Works.regions t s + 1) (links t s); all_good t s (links t s);
   match s with Watersheds -> of_watersheds t (Iarray.length t.works) | Villages -> of_villages t
 
 (* Both laws for all results. *)

@@ -63,7 +63,7 @@ let (fate_of @ total) (t : tables) (s : side)
     ghost_ (fate_def t s i; placed_def t s i; is_fate_def t s i v); v) lows
 
 let[@def] is_with : tables @ immutable total -> (side -> (int -> int -> bool) @ total stateless) @ total stateless = fun t s f v ->
-  v = Keyed.count ((fate t) s) f (Iarray.length t.works)
+  v = By_key.count ((fate t) s) f (Iarray.length t.works)
 
 let (numbers_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : side)
     (fates : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every ((is_fate t) s) r 0 (Iarray.length t.works)}) :
@@ -74,9 +74,9 @@ let (numbers_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room
     if t.a.have = 0 then { undated = -1; other_years = -1; left_out = -1; outside = -1; counted = -1 }
     else begin
       let ones = Columns.column room t Columns.One n in
-      let c = Keyed.sums_as ((is_with t) s) fates ones (Keyed.space room 5) (fun k v ->
-        is_with_def t s k v; Keyed.count_def ((fate t) s) k n;
-        Keyed.same_sum (item fates) (item ones) ((fate t) s) Keyed.one k n (fun i ->
+      let c = By_key.sums_as ((is_with t) s) fates ones (Keyed.space room 5) (fun k v ->
+        is_with_def t s k v; By_key.count_def ((fate t) s) k n;
+        By_key.same_sum (item fates) (item ones) ((fate t) s) By_key.one k n (fun i ->
           let x = Keyed.known ((is_fate t) s) fates n i in is_fate_def t s i x; Columns.at t Columns.One ones i)) in
       let c0 = Keyed.known ((is_with t) s) c 5 0 in let c1 = Keyed.known ((is_with t) s) c 5 1 in let c2 = Keyed.known ((is_with t) s) c 5 2 in
       let c3 = Keyed.known ((is_with t) s) c 5 3 in let c4 = Keyed.known ((is_with t) s) c 5 4 in
@@ -130,8 +130,8 @@ let (one_place @ total) (t : {t : tables | fine t}) (s : side) (l : {l : int | 0
 let rec (counted_here @ total) (t : {t : tables | fine t}) (s : side) (slots : int iarray) (ones : int iarray)
     (region : {r : int | 1 <= r && r <= 10_000}) (j : {j : int | 0 <= j && j < 800}) (n : {n : int | 0 <= n && n <= links t s})
     (fact : ((l : {l : int | 0 <= l && l < n}) -> {u : unit | item slots l = slot t s l && item ones l = 1}) @ total) :
-    {u : unit | Keyed.sum (item slots) (item ones) (800 * region + j) n = works_in t s region (t.a.first_year + eighth j) (mod8 j) n} =
-  Keyed.sum_def (item slots) (item ones) (800 * region + j) n; works_in_def t s region (t.a.first_year + eighth j) (mod8 j) n;
+    {u : unit | By_key.sum (item slots) (item ones) (800 * region + j) n = works_in t s region (t.a.first_year + eighth j) (mod8 j) n} =
+  By_key.sum_def (item slots) (item ones) (800 * region + j) n; works_in_def t s region (t.a.first_year + eighth j) (mod8 j) n;
   if n = 0 then () else begin
     fact (n - 1); one_place t s (n - 1) region j; counted_here t s slots ones region j (n - 1) (fun l -> fact l)
   end
@@ -176,7 +176,7 @@ let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | C
   ghost_ (regions_def t s; links_def t s; fine_def t; args_right_def t.a; within_def 1900 2200 t.a.first_year; within_def 1900 2200 t.a.last_year;
     years_def t; villages_right_def t; watersheds_right_def t; within_def 1 10_000 (Iarray.length t.watersheds); links_few t s);
   let ones = Columns.column room t Columns.One n in
-  let flat = Keyed.sums slots ones (Keyed.space room (if t.a.have = 0 then 0 else 800 * (m + 1))) in
+  let flat = By_key.sums slots ones (Keyed.space room (if t.a.have = 0 then 0 else 800 * (m + 1))) in
   let row = Keyed.space room width in
   let eight = Keyed.space room 8 in
   Fill.tabulate ((is_region t) s) m (fun i ->
@@ -185,10 +185,10 @@ let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | C
       ghost_ (is_cell_def t s region j (-1); cell_def t s region (t.a.first_year + eighth j) (mod8 j));
       if t.a.have = 0 then -1
       else begin
-        let v = Keyed.known (((Keyed.is_sum slots) ones) n) flat (800 * (m + 1)) (800 * region + j) in
-        ghost_ (Keyed.is_sum_def slots ones n (800 * region + j) v; is_cell_def t s region j v;
+        let v = Keyed.known (((By_key.is_sum slots) ones) n) flat (800 * (m + 1)) (800 * region + j) in
+        ghost_ (By_key.is_sum_def slots ones n (800 * region + j) v; is_cell_def t s region j v;
           counted_here t s slots ones region j n (fun l ->
-            let x = Keyed.known ((is_slot t) s) slots n l in is_slot_def t s l x; Columns.at t Columns.One ones l; Keyed.one_def l));
+            let x = Keyed.known ((is_slot t) s) slots n l in is_slot_def t s l x; Columns.at t Columns.One ones l; By_key.one_def l));
         v
       end) row in
     let (cell_small @ total) (j : {j : int | 0 <= j && j < width && t.a.have <> 0}) : {u : unit | 0 <= item cells j && item cells j <= 1_000_000} =

@@ -33,7 +33,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Merge of the glue that the [joined pipelines](native/source) have in common, about 1,000 lines fewer. No figure and no contract changes.
-- Library before pipeline B, the report indicators and trends: sums by key from the villages, and two repairs of the block for lists in a file.
+- Pipeline B, indicators and trends of the reports: version 1, by an author who sees only the rule and the library. [Predictions](experiments/pipelines/B/predictions.md).
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others

@@ -12,13 +12,13 @@ let (regions @ total) (t : tables) (room : {p : int iarray | Columns.has_room t 
   let n = Iarray.length l in
   let keys = Columns.column room t c n in
   let ones = Columns.column room t Columns.One n in
-  Keyed.sums_as (is_regions l) keys ones (Keyed.space room (Iarray.length t.bodies + 1)) (fun k v ->
-    is_regions_def l k v; regions_of_def l k; Keyed.count_def (pair_one l) k n;
-    Keyed.same_sum (item keys) (item ones) (pair_one l) Keyed.one k n (fun i ->
+  By_key.sums_as (is_regions l) keys ones (Keyed.space room (Iarray.length t.bodies + 1)) (fun k v ->
+    is_regions_def l k v; regions_of_def l k; By_key.count_def (pair_one l) k n;
+    By_key.same_sum (item keys) (item ones) (pair_one l) By_key.one k n (fun i ->
       let x = Keyed.known ((Columns.is_column t) c) keys n i in Columns.is_column_def t c i x; same i; Columns.at t Columns.One ones i))
 
 let[@def] is_area : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i v -> v = point_area t i
-let[@def] is_near : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = Keyed.count (pair_one t.near) k (Iarray.length t.near)
+let[@def] is_near : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = By_key.count (pair_one t.near) k (Iarray.length t.near)
 let[@def] is_difference : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i v -> v = near_difference t i
 let[@def] is_loss : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i v -> v = loss t i
 let[@def] is_kept : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = kept t k
@@ -40,9 +40,9 @@ let (choices_of @ total) (t : {t : tables | census_right t}) (room : {p : int ia
   let twos = Columns.column room t Columns.Near_two n in
   let unit = Columns.column room t Columns.One n in
   let blank = Keyed.space room (m + 1) in
-  let count = Keyed.sums_as (is_near t) ones unit blank (fun k v ->
-    is_near_def t k v; Keyed.count_def (pair_one t.near) k n;
-    Keyed.same_sum (item ones) (item unit) (pair_one t.near) Keyed.one k n (fun i -> Columns.at t Columns.Near_one ones i; Columns.at t Columns.One unit i)) in
+  let count = By_key.sums_as (is_near t) ones unit blank (fun k v ->
+    is_near_def t k v; By_key.count_def (pair_one t.near) k n;
+    By_key.same_sum (item ones) (item unit) (pair_one t.near) By_key.one k n (fun i -> Columns.at t Columns.Near_one ones i; Columns.at t Columns.One unit i)) in
   let differences = Fill.tabulate (is_difference t) n (fun i ->
     ghost_ (census_right_def t; Bounds.pair_at t.near (Iarray.length t.points) (Iarray.length t.bodies) i; near_difference_def t i);
     let p = pair_one t.near i - 1 in

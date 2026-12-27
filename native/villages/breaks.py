@@ -7,16 +7,16 @@ they fit the mistake. D: in the definition alone. Needs `build.sh` first."""
 import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/villages'
-OWN = ('keyed tables figures results columns bounds people carry works water whole format reading writing answer totals people_laws works_laws '
+OWN = ('by_key keyed tables figures results columns bounds people carry works water whole format reading writing answer totals people_laws works_laws '
        'again people_meaning works_meaning water_meaning status_meaning witness format_meaning one_outcome shares_range').split()
 LAWS = {'bounds', *OWN[OWN.index('totals'):]}
 OTHER = 'vox_sequence vox_int_sequence vox_iarray borrow_iarray values rounding shares best fill'.split()
 F, C = 'figures', 'carry'
 CHANGES = {
  # code alone
- 'C adds every line twice': [('keyed', 'let r = v + get values i in', 'let r = v + get values i + get values i in')],
+ 'C adds every line twice': [('by_key', 'let r = v + get values i in', 'let r = v + get values i + get values i in')],
  'C takes the larger name of equal scores': [('keyed', 'then get names i < get names b else', 'then get names i > get names b else')],
- 'C skips the last line of a table': [('keyed', '  if i = n then a\n', '  if i >= n - 1 then a\n')],
+ 'C skips the last line of a table': [('by_key', '  if i = n then a\n', '  if i >= n - 1 then a\n')],
  'C lets a missing score win': [('keyed', 'let r = if 0 <= x && (b < 0', 'let r = if (b < 0')],
  'C does not ask for a village with too many people': [('people', '    Fill.every (small_after a) t.villages 0 m\n', '    true\n')],
  'C does not add up the overlaps of a village': [('people', '\n  && Fill.every ((fits_after a) t.a.slack) t.villages 0 m\n', '\n')],
@@ -64,7 +64,7 @@ CHANGES = {
  'B takes the last of equal overlaps': [('keyed', 'then name i < name b else', 'then name i > name b else'), ('keyed', 'then get names i < get names b else', 'then get names i > get names b else')],
  'B takes the row with the fewest people': [(F, 'Keyed.best true (row_village t)', 'Keyed.best false (row_village t)'), ('people', 'Keyed.bests_as (is_fullest t) true', 'Keyed.bests_as (is_fullest t) false'), ('people', 'Keyed.same_best true (item keys) (item scores) (item names) (row_village', 'Keyed.same_best false (item keys) (item scores) (item names) (row_village'), ('bounds', 'fullest_def t v; Keyed.best_range true', 'fullest_def t v; Keyed.best_range false')],
  'B leaves out the metres of the depth': [(F, 'floor p.capacity (unit * 1_000) p.depth', 'floor p.capacity unit p.depth', 2)],
- 'B takes a share of all people with gaps as known': [(F, 'if Keyed.sum (overlap_watershed t) (joins t) watershed (Iarray.length t.overlaps) = 0 then -1', 'if 0 < gaps t watershed then -1'), (C, 'if j = 0 then folk (-1)', 'if 0 < gaps then folk (-1)')],
+ 'B takes a share of all people with gaps as known': [(F, 'if By_key.sum (overlap_watershed t) (joins t) watershed (Iarray.length t.overlaps) = 0 then -1', 'if 0 < gaps t watershed then -1'), (C, 'if j = 0 then folk (-1)', 'if 0 < gaps then folk (-1)')],
  'B calls a watershed with the least number low': [('results', 'else if r.total < least then 1', 'else if r.total <= least then 1'), ('works', 'else if r.total < least then 1', 'else if r.total <= least then 1')],
  'B gives a point without area to the smallest body': [(F, '<> 1 then 0\n', '= 0 then 0\n'), ('water', 'c <> 1 then 0', 'c = 0 then 0')],
  'B has one year too few': [('results', 't.a.last_year - t.a.first_year + 1\n', 't.a.last_year - t.a.first_year\n'), ('works', 'let width = 8 * (t.a.last_year - t.a.first_year + 1) in', 'let width = 8 * (t.a.last_year - t.a.first_year) in'), ('works', 'let years = t.a.last_year - t.a.first_year + 1 in', 'let years = t.a.last_year - t.a.first_year in')],
@@ -82,12 +82,12 @@ CHANGES = {
  'B has no open area': [('results', 'w.opened = above (item t.watersheds i) (covered t (i + 1))', 'w.opened = 0'), (C, 'opened = (if covered < area then area - covered else 0)', 'opened = 0')],
  'B rounds shares to the nearest': [(F, 'Shares.is_share Rounding.Down', 'Shares.is_share Rounding.Nearest'), (C, 'Shares.share_of Rounding.Down', 'Shares.share_of Rounding.Nearest')],
  # the same mistake in both, and the proofs before the laws changed so that they fit it
- 'A leaves a missing count out of a sum unless all rows miss it': [('tables', '= 0 || 0 < Keyed.sum (row_village t) ((row_gap t) c) village n then -1', '= Keyed.sum (row_village t) ((row_gap t) c) village n || (c <> 0 && 10_000_000 < Keyed.sum (row_village t) ((row_known t) c) village n) then -1'),
+ 'A leaves a missing count out of a sum unless all rows miss it': [('tables', '= 0 || 0 < By_key.sum (row_village t) ((row_gap t) c) village n then -1', '= By_key.sum (row_village t) ((row_gap t) c) village n || (c <> 0 && 10_000_000 < By_key.sum (row_village t) ((row_known t) c) village n) then -1'),
    ('people', 'if l = 0 || 0 < g then -1', 'if l = g || (c <> 0 && 10_000_000 < s) then -1'),
    ('bounds', 'count t c v <= 1_000_000_000_000 && -1 <= count t 0 v', 'count t c v <= 10_000_000 && -1 <= count t 0 v'),
    ('bounds', '\n      && (count t c v = -1 || count t 0 v = -1 || count t c v <= count t 0 v)} =', '} ='),
    ('bounds', '0 <= count t c v && count t c v <= count t 0 v && count', '0 <= count t c v && count t c v <= 10_000_000 && count')],
- 'A leaves a missing count out of a sum': [('tables', '= 0 || 0 < Keyed.sum (row_village t) ((row_gap t) c) village n then -1', '= 0 || (c <> 0 && 10_000_000 < Keyed.sum (row_village t) ((row_known t) c) village n) then -1'),
+ 'A leaves a missing count out of a sum': [('tables', '= 0 || 0 < By_key.sum (row_village t) ((row_gap t) c) village n then -1', '= 0 || (c <> 0 && 10_000_000 < By_key.sum (row_village t) ((row_known t) c) village n) then -1'),
    ('people', 'if l = 0 || 0 < g then -1', 'if l = 0 || (c <> 0 && 10_000_000 < s) then -1'),
    ('bounds', 'count t c v <= 1_000_000_000_000 && -1 <= count t 0 v', 'count t c v <= 10_000_000 && -1 <= count t 0 v'),
    ('bounds', '\n      && (count t c v = -1 || count t 0 v = -1 || count t c v <= count t 0 v)} =', '} ='),
@@ -207,7 +207,7 @@ def one(item):
         t = pathlib.Path(t)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem in OTHER + OWN: shutil.copy(f, t)
-        for m in OWN + ['edges', 'run']: shutil.copy(here/f'{m}.ml', t)
+        for m in OWN + ['edges', 'run']: shutil.copy(here.parent/'library/by_key.ml' if m == 'by_key' else here/f'{m}.ml', t)
         first = len(OWN)
         for part, a, b, *times in changes:
             p = t/f'{part}.ml'; s = p.read_text(); want = times[0] if times else 1

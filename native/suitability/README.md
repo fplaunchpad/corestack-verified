@@ -4,7 +4,7 @@ For each pixel of 30 m, 24 facts get a label, the labels are averaged with weigh
 
 ```
 suitability/build.sh              # needs the Vox compiler in .tools/vox and z3; 25 s
-python3 suitability/breaks.py     # 120 deliberate mistakes, each has to be rejected; 8 minutes
+python3 suitability/breaks.py     # 122 deliberate mistakes, each has to be rejected; 8 minutes
 python3 suitability/tokens.py     # changes the definition one token at a time; hours
 python3 suitability/test.py       # random small cases against the rule in plain Python
 python3 suitability/speed.py      # a large map where the nearest "yes" is far
@@ -31,8 +31,8 @@ python suitability/real.py prepare; python3 suitability/real.py check    # Chint
 | `default_rule.ml` | The default profile label by label, in the units of the rule | 64 / 0 / 3 |
 | `default.ml` | The default tables and weights as data, and that they say the same | 6 / 490 / 35 |
 | `doubts.ml` | Arguments that do not seem to belong together | 22 / 88 / 22 |
-| `format.ml` | What the numbers of an input file mean | 98 / 0 / 0 |
-| `format_laws.ml` | That a file has one meaning, and the order of its fields | 0 / 83 / 0 |
+| `format.ml` | What the numbers of an input file mean | 98 / 0 / 1 |
+| `format_laws.ml` | That a file has one meaning, and the order of its fields | 0 / 87 / 0 |
 | `format_size.ml` | How many numbers an input takes, and that the reader accepts them | 24 / 111 / 0 |
 | `format_read.ml` | From the numbers to an input | 5 / 17 / 110 |
 | `written.ml` | What the numbers of a result mean, and writing them | 29 / 56 / 28 |
@@ -66,7 +66,7 @@ The comparison with a limit of `c` metres is `n × A < c² × 10,000` in numbers
 - the class of three years is that of one of them, or none, and never above 13 (`of_a_year`). The order of the years matters only for the tie `latest` (`any_order`);
 - a map without a "yes" gives the last label of the table (`no_yes`).
 
-**Files.** A number in a file is a word. Words spell at most one input (`Format_laws.one_input`), so the format leaves out no field, mark or choice. A file that spells an input, and is as long as the input needs, is accepted (`Format_size.accepted`). `Format_laws.order`, `order_after`, `choices_named` and `site_named` give the order of the fields and the numbers of the choices a second time, without the names of places in `format.ml`. `Written.pixel_named` and `site_named` do so for the results. A list of anything but numbers has at most 1,000,000 things, and a file with a longer one is no input.
+**Files.** A number in a file is a word. Words spell at most one input (`Format_laws.one_input`), so the format leaves out no field, mark or choice. A file that spells an input, and is as long as the input needs, is accepted (`Format_size.accepted`). `Format_laws.order`, `order_after`, `choices_named` and `site_named` give the order of the fields and the numbers of the choices a second time, without the names of places in `format.ml`. `Written.pixel_named` and `site_named` do so for the results. A list of anything but numbers has at most 1,000,000 things (`Format_laws.most_rows`, for a map), and a file with a longer one is no input.
 
 **The default profile.** `Default_rule` gives the label of every value, distance and code with plain comparisons, from the other end of the scale than the tables in most cases. `Default.measured`, `far_away` and `coded` show that a pixel gets that label, or the one for a missing or unlisted value, for every number there is. `profile_sound` and `weights_sound` show that the default profile and its weights are accepted, also with `refuse`, and `weights_named` gives each weight in numbers.
 
@@ -105,7 +105,7 @@ The last three say the same as the definition: the lower of two equal numbers, t
 
 A law counts as rejecting a change when its proof fails, and a proof can fail while its law still holds. By reading, that is so for about 54 of the 213, where one name is taken for another in a label or a score and the law only gives a range. The laws of `scores.ml` and `places.ml` name each place, but for these 54 they were not tried by themselves. In `breaks.py` three mistakes of that sort have the proof of the range changed to fit, and the new laws reject them.
 
-`breaks.py` has 42 mistakes that definition and program share. Of the 33 in `spec.ml`, the four files of laws reject 29 that pass without. The changes above are in `spec.ml` only, and not in `Fill.every`.
+`breaks.py` has 44 mistakes that definition and program share. Of the 33 in `spec.ml`, the four files of laws reject 29 that pass without. The changes above are in `spec.ml` only, and not in `Fill.every`.
 
 `tokens.py FILE` does the same for the newer definitions, here with every change and the program as it is:
 

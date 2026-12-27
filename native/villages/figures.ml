@@ -33,7 +33,7 @@ let[@def] above (a : int) (b : int) = if b < a then a - b else 0
 
 (* The overlaps of a watershed, over all villages. *)
 let[@def] covered (t : tables) (watershed : int) =
-  Keyed.sum (overlap_watershed t) (overlap_area t) watershed (Iarray.length t.overlaps)
+  By_key.sum (overlap_watershed t) (overlap_area t) watershed (Iarray.length t.overlaps)
 
 (* {1 Part B. People} *)
 
@@ -72,14 +72,14 @@ let[@def] joins : tables @ immutable total -> (int -> int) @ total stateless = f
 let[@def] stays_out : tables @ immutable total -> (int -> int) @ total stateless = fun t i ->
   if takes_part t (overlap_village t i) then 0 else 1
 
-let[@def] gaps (t : tables) (watershed : int) = Keyed.sum (overlap_watershed t) (stays_out t) watershed (Iarray.length t.overlaps)
+let[@def] gaps (t : tables) (watershed : int) = By_key.sum (overlap_watershed t) (stays_out t) watershed (Iarray.length t.overlaps)
 
 let[@def] people_of (t : tables) (c : int) (watershed : int) =
-  if Keyed.sum (overlap_watershed t) (joins t) watershed (Iarray.length t.overlaps) = 0 then -1
-  else Keyed.sum (overlap_watershed t) ((carried t) c) watershed (Iarray.length t.overlaps)
+  if By_key.sum (overlap_watershed t) (joins t) watershed (Iarray.length t.overlaps) = 0 then -1
+  else By_key.sum (overlap_watershed t) ((carried t) c) watershed (Iarray.length t.overlaps)
 
 (* Step 5. What all watersheds got from a village, and what is left of it. *)
-let[@def] given (t : tables) (village : int) = Keyed.sum (overlap_village t) ((carried t) 0) village (Iarray.length t.overlaps)
+let[@def] given (t : tables) (village : int) = By_key.sum (overlap_village t) ((carried t) 0) village (Iarray.length t.overlaps)
 
 let[@def] rest (t : tables) (village : int) =
   if t.a.carry = 1 || count t 0 village = -1 then -1 else 100 * count t 0 village - given t village
@@ -122,7 +122,7 @@ let[@def] fate : tables @ immutable total -> (side -> (int -> int) @ total state
   else 4
 
 let[@def] works_with (t : tables) (s : side) (f : int) = 
-  if t.a.have = 0 then -1 else Keyed.count ((fate t) s) f (Iarray.length t.works)
+  if t.a.have = 0 then -1 else By_key.count ((fate t) s) f (Iarray.length t.works)
 
 let[@def] category (t : tables) (i : int) = if work_category t i = 0 && t.a.unknown = 1 then 7 else work_category t i
 
@@ -139,7 +139,7 @@ let[@def] rec works_in (t : tables) (s : side) (region : int) (year : int) (c : 
 (* {1 Part D. Water bodies} *)
 
 (* Step 9. *)
-let[@def] regions_of (l : pair iarray) (body : int) = Keyed.count (pair_one l) body (Iarray.length l)
+let[@def] regions_of (l : pair iarray) (body : int) = By_key.count (pair_one l) body (Iarray.length l)
 
 (* Step 10. The area of the point at place [i], or -1. *)
 let[@def] from_capacity (p : census_point) (unit : int) =
@@ -166,7 +166,7 @@ let[@def] near_difference : tables @ immutable total -> (int -> int) @ total sta
 
 (* The body that the point at place [i] chooses, or 0. *)
 let[@def] choice : tables @ immutable total -> (int -> int) @ total stateless = fun t i ->
-  if point_area t i = -1 && t.a.noarea = 1 && Keyed.count (pair_one t.near) (i + 1) (Iarray.length t.near) <> 1 then 0
+  if point_area t i = -1 && t.a.noarea = 1 && By_key.count (pair_one t.near) (i + 1) (Iarray.length t.near) <> 1 then 0
   else
     let l : int = Keyed.best false (pair_one t.near) (near_difference t) (pair_two t.near) (i + 1) (Iarray.length t.near) in
     if l < 0 then 0 else pair_two t.near l

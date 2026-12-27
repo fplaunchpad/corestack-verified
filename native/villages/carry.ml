@@ -47,9 +47,9 @@ let[@def] is_joins : tables @ immutable total -> (int -> int -> bool) @ total st
 let[@def] is_stays_out : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i v -> v = stays_out t i
 let[@def] is_gaps : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = gaps t k
 let[@def] is_met : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v ->
-  v = Keyed.sum (overlap_watershed t) (joins t) k (Iarray.length t.overlaps)
+  v = By_key.sum (overlap_watershed t) (joins t) k (Iarray.length t.overlaps)
 let[@def] is_got : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v ->
-  v = Keyed.sum (overlap_watershed t) ((carried t) c) k (Iarray.length t.overlaps)
+  v = By_key.sum (overlap_watershed t) ((carried t) c) k (Iarray.length t.overlaps)
 let[@def] is_given : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = given t k
 
 (* {1 The columns of the overlaps} *)
@@ -106,9 +106,9 @@ let (covered_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_covered t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_covered t) s.of_watershed s.of_area (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
+  By_key.sums_as (is_covered t) s.of_watershed s.of_area (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_covered_def t k v; covered_def t k;
-    Keyed.same_sum (item s.of_watershed) (item s.of_area) (overlap_watershed t) (overlap_area t) k n (fun i -> side_at t s i))
+    By_key.same_sum (item s.of_watershed) (item s.of_area) (overlap_watershed t) (overlap_area t) k n (fun i -> side_at t s i))
 
 (* {1 What each overlap carries} *)
 
@@ -166,9 +166,9 @@ let (met_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_met t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_met t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
+  By_key.sums_as (is_met t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_met_def t k v;
-    Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (joins t) k n (fun i ->
+    By_key.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (joins t) k n (fun i ->
       side_at t s i; let x = Keyed.known (is_joins t) a n i in is_joins_def t i x))
 
 let (gaps_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s})
@@ -176,9 +176,9 @@ let (gaps_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t 
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_gaps t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_gaps t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
+  By_key.sums_as (is_gaps t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_gaps_def t k v; gaps_def t k;
-    Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (stays_out t) k n (fun i ->
+    By_key.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (stays_out t) k n (fun i ->
       side_at t s i; let x = Keyed.known (is_stays_out t) a n i in is_stays_out_def t i x))
 
 let (got_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) (c : index)
@@ -186,9 +186,9 @@ let (got_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every ((is_got t) c) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as ((is_got t) c) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
+  By_key.sums_as ((is_got t) c) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_got_def t c k v;
-    Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) ((carried t) c) k n (fun i ->
+    By_key.same_sum (item s.of_watershed) (item a) (overlap_watershed t) ((carried t) c) k n (fun i ->
       side_at t s i; let x = Keyed.known ((is_carried t) c) a n i in is_carried_def t c i x))
 
 let (given_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s})
@@ -196,9 +196,9 @@ let (given_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_given t) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_given t) s.of_village a (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
+  By_key.sums_as (is_given t) s.of_village a (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
     is_given_def t k v; given_def t k;
-    Keyed.same_sum (item s.of_village) (item a) (overlap_village t) ((carried t) 0) k n (fun i ->
+    By_key.same_sum (item s.of_village) (item a) (overlap_village t) ((carried t) 0) k n (fun i ->
       side_at t s i; let x = Keyed.known ((is_carried t) 0) a n i in is_carried_def t 0 i x))
 
 (* {1 Results} *)

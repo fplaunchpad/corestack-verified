@@ -46,7 +46,7 @@ let (few_sites @ total) (w : Spelled.words) (i : {i : input | Format.readable w 
     {u : unit | Iarray.length i.sites <= 1_000_000} =
   let k = (Format.places w).p_sites in
   Format.readable_def w; Format.input_is_def w i; Format.places_def w; Format.sites_are_def w k i.sites; Format.sites_end_def w k;
-  Spelled.list_is_def (Format.site_is w) (Format.site_end w) w k i.sites; Spelled.list_end_def (Format.site_end w) w k
+  Spelled.list_is_def (Format.site_is w) (Format.site_end w) w k i.sites; Spelled.list_end_def Format.most (Format.site_end w) w k
 
 let (room @ total) (w : Spelled.words) (s : {s : store | enough w s}) (i : {i : input | Iarray.length i.sites <= 1_000_000}) :
     {r : Whole.room | Whole.fits (width i) (height i) (Iarray.length i.sites) r} =

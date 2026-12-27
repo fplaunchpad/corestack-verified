@@ -10,8 +10,8 @@ open Works_meaning
 (* {1 Step 9} *)
 
 let (pairs_of @ total) (l : pair iarray) (body : int) : {u : unit | regions_of l body = from (of_first body) l 0} =
-  regions_of_def l body; Keyed.count_def (pair_one l) body (Iarray.length l);
-  sum_from (of_first body) l (pair_one l) Keyed.one body (fun j -> pair_line l j; of_first_def body j (Iarray.Refined.get l j); Keyed.one_def j)
+  regions_of_def l body; By_key.count_def (pair_one l) body (Iarray.length l);
+  sum_from (of_first body) l (pair_one l) By_key.one body (fun j -> pair_line l j; of_first_def body j (Iarray.Refined.get l j); By_key.one_def j)
 
 let (regions_are @ total) (t : accepted) (r : {r : results | is_results t r}) (i : {i : int | 0 <= i && i < Iarray.length r.bodies}) :
     {u : unit | (let b = Iarray.Refined.get r.bodies i in
@@ -89,7 +89,7 @@ let (choice_is @ total) (t : accepted) (r : {r : results | is_results t r}) (i :
   let l = t.near in let n = Iarray.length l in let area = point_area t i in
   opened t; census_right_def t; area_is t i p; choice_at t r i; choice_def t i; endless_def t area;
   pair_line l j; Bounds.pair_at l (Iarray.length t.points) (Iarray.length t.bodies) j; near_difference_def t j; difference_is t i q.two;
-  Keyed.count_def (pair_one l) (i + 1) n; pairs_of l (i + 1); regions_of_def l (i + 1);
+  By_key.count_def (pair_one l) (i + 1) n; pairs_of l (i + 1); regions_of_def l (i + 1);
   best_means false (pair_one l) (near_difference t) (pair_two l) (i + 1) n j;
   let b = Keyed.best false (pair_one l) (near_difference t) (pair_two l) (i + 1) n in
   pair_line l b; Bounds.pair_at l (Iarray.length t.points) (Iarray.length t.bodies) b; near_difference_def t b;

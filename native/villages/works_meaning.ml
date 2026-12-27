@@ -89,9 +89,9 @@ let (fate_is @ total) (t : accepted) (s : side) (k : kind) (i : {i : int | 0 <= 
 
 let (with_kind @ total) (t : accepted) (s : side) (k : kind) :
     {u : unit | works_with t s (number_of k) = (if t.a.have = 0 then -1 else from (((of_kind t) s) k) t.works 0)} =
-  works_with_def t s (number_of k); Keyed.count_def ((fate t) s) (number_of k) (Iarray.length t.works);
-  sum_from (((of_kind t) s) k) t.works ((fate t) s) Keyed.one (number_of k) (fun j ->
-    work_line t j; fate_is t s k j; of_kind_def t s k j (Iarray.Refined.get t.works j); Keyed.one_def j)
+  works_with_def t s (number_of k); By_key.count_def ((fate t) s) (number_of k) (Iarray.length t.works);
+  sum_from (((of_kind t) s) k) t.works ((fate t) s) By_key.one (number_of k) (fun j ->
+    work_line t j; fate_is t s k j; of_kind_def t s k j (Iarray.Refined.get t.works j); By_key.one_def j)
 
 let[@def] counted_so (t : tables) (s : side) (k : kind) (x : int) = x = (if t.a.have = 0 then -1 else from (((of_kind t) s) k) t.works 0)
 

@@ -8,22 +8,25 @@ open Values
 open Spec
 open Spelled
 
-(* {1 Where a thing ends}  A map has no more rows than the 1,000,000 things of a list. *)
+(* {1 Where a thing ends} *)
 
-let[@def] rows_end (w : words @ immutable total) (k : int) = list_end (row_end w) w k
-let[@def] maps_end (w : words @ immutable total) (k : int) = list_end (rows_end w) w k
+(* The most things of a list of anything but numbers, such as the rows of a map. *)
+let most : {n : int | n = 1_000_000} = 1_000_000
+
+let[@def] rows_end (w : words @ immutable total) (k : int) = list_end most (row_end w) w k
+let[@def] maps_end (w : words @ immutable total) (k : int) = list_end most (rows_end w) w k
 let[@def] test_end (w : words @ immutable total) (k : int) = next w k 3
-let[@def] table_end (w : words @ immutable total) (k : int) = next w (list_end (test_end w) w k) 1
-let[@def] tables_end (w : words @ immutable total) (k : int) = list_end (table_end w) w k
+let[@def] table_end (w : words @ immutable total) (k : int) = next w (list_end most (test_end w) w k) 1
+let[@def] tables_end (w : words @ immutable total) (k : int) = list_end most (table_end w) w k
 let[@def] line_end (w : words @ immutable total) (k : int) = next w k 2
-let[@def] lines_end (w : words @ immutable total) (k : int) = list_end (line_end w) w k
-let[@def] code_tables_end (w : words @ immutable total) (k : int) = list_end (lines_end w) w k
+let[@def] lines_end (w : words @ immutable total) (k : int) = list_end most (line_end w) w k
+let[@def] code_tables_end (w : words @ immutable total) (k : int) = list_end most (lines_end w) w k
 let[@def] range_end (w : words @ immutable total) (k : int) =
   if there w k then
     if item w k = 0 then next w k 3 else if item w k = 1 || item w k = 2 then next w k 2 else -1
   else -1
-let[@def] ranges_end (w : words @ immutable total) (k : int) = list_end (range_end w) w k
-let[@def] wishes_end (w : words @ immutable total) (k : int) = list_end (ranges_end w) w k
+let[@def] ranges_end (w : words @ immutable total) (k : int) = list_end most (range_end w) w k
+let[@def] wishes_end (w : words @ immutable total) (k : int) = list_end most (ranges_end w) w k
 
 let[@def] profile_end (w : words @ immutable total) (k : int) =
   if there w k then
@@ -33,7 +36,7 @@ let[@def] profile_end (w : words @ immutable total) (k : int) =
   else -1
 
 let[@def] site_end (w : words @ immutable total) (k : int) = next w (rows_end w k) 2
-let[@def] sites_end (w : words @ immutable total) (k : int) = list_end (site_end w) w k
+let[@def] sites_end (w : words @ immutable total) (k : int) = list_end most (site_end w) w k
 
 (* {1 What the words spell} *)
 
@@ -44,7 +47,7 @@ let[@def] maps_are (w : words @ immutable total) (k : int) (g : grid iarray) = l
 let[@def] test_is (w : words @ immutable total) (k : int) (t : test) =
   item w k = t.limit && t.included = (item w (k + 1) = 1) && item w (k + 2) = t.label
 let[@def] table_is (w : words @ immutable total) (k : int) (t : table) =
-  list_is (test_is w) (test_end w) w k t.tests && item w (list_end (test_end w) w k) = t.otherwise
+  list_is (test_is w) (test_end w) w k t.tests && item w (list_end most (test_end w) w k) = t.otherwise
 let[@def] tables_are (w : words @ immutable total) (k : int) (t : table iarray) = list_is (table_is w) (table_end w) w k t
 let[@def] line_is (w : words @ immutable total) (k : int) (l : line) = item w k = l.code && item w (k + 1) = l.gives
 let[@def] lines_are (w : words @ immutable total) (k : int) (t : line iarray) = list_is (line_is w) (line_end w) w k t

@@ -166,6 +166,8 @@ SAME = {
    ('format_laws', 'maps w p.p_codes a.codes b.codes', 'maps w p.p_years a.codes b.codes'), ('format_laws', 'maps w p.p_years a.years b.years', 'maps w p.p_codes a.years b.years')],
  'swaps ecology and distances in the results': [('written', 'n = 6 then f.ecology_score\n  else if n = 7 then f.distances_score', 'n = 6 then f.distances_score\n  else if n = 7 then f.ecology_score')],
  'takes an empty row at the end for no row': [('spelled', '&& 0 <= n && n <= Iarray.length w - k then', '&& 0 < n && n <= Iarray.length w - k then')],
+ 'has a limit of 999,999 things for a list': [('format', 'n = 1_000_000} = 1_000_000', 'n = 999_999} = 999_999')],
+ 'has a limit of 2,000,000 things for a list': [('format', 'n = 1_000_000} = 1_000_000', 'n = 2_000_000} = 2_000_000')],
  'does not look at the mark of a limit': [('format', ' && t.included = (item w (k + 1) = 1)', ''), ('format_read', 'included = (get w (k + 1) = 1)', 'included = true')],
 }
 

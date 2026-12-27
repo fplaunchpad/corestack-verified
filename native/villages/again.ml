@@ -19,19 +19,19 @@ let rec (both_ways @ total) : ('a : immutable_data). (f : (int -> 'a -> int)) @ 
     (i : {i : int | 0 <= i && i <= Iarray.length a}) ->
     (fact : ((j : {j : int | 0 <= j && j < Iarray.length a}) ->
       {u : unit | match Vox_iarray.at a j with Some x -> f j x = (if key j = k then value j else 0) | None -> false})) @ total ->
-    {u : unit | Keyed.sum key value k i + from f a i = Keyed.sum key value k (Iarray.length a)} =
+    {u : unit | By_key.sum key value k i + from f a i = By_key.sum key value k (Iarray.length a)} =
   fun f a key value k i fact ->
   from_def f a i;
-  if i < Iarray.length a then begin fact i; Keyed.sum_def key value k (i + 1); both_ways f a key value k (i + 1) (fun j -> fact j) end else ()
+  if i < Iarray.length a then begin fact i; By_key.sum_def key value k (i + 1); both_ways f a key value k (i + 1) (fun j -> fact j) end else ()
 [@@decreases let i : int = i in let n : int = Iarray.length a in n - i]
 
 let (sum_from @ total) : ('a : immutable_data). (f : (int -> 'a -> int)) @ total stateless -> (a : 'a iarray) @ immutable total ->
     (key : (int -> int)) @ total stateless -> (value : (int -> int)) @ total stateless -> (k : int) ->
     (fact : ((j : {j : int | 0 <= j && j < Iarray.length a}) ->
       {u : unit | match Vox_iarray.at a j with Some x -> f j x = (if key j = k then value j else 0) | None -> false})) @ total ->
-    {u : unit | Keyed.sum key value k (Iarray.length a) = from f a 0} =
+    {u : unit | By_key.sum key value k (Iarray.length a) = from f a 0} =
   fun f a key value k fact ->
-  Keyed.sum_def key value k 0; both_ways f a key value k 0 (fun j -> fact j)
+  By_key.sum_def key value k 0; both_ways f a key value k 0 (fun j -> fact j)
 
 (* Lines with 0 and 1 add up to 0 only when all have 0. *)
 let rec (none_there @ total) : ('a : immutable_data). (f : (int -> 'a -> int)) @ total stateless -> (a : 'a iarray) @ immutable total -> (i : {i : int | 0 <= i && i <= Iarray.length a}) ->

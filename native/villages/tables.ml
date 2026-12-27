@@ -105,8 +105,8 @@ let[@def] row_known : tables @ immutable total -> (int -> (int -> int) @ total s
    is no row. *)
 let[@def] added (t : tables) (c : int) (village : int) =
   let n : int = Iarray.length t.rows in
-  if Keyed.count (row_village t) village n = 0 || 0 < Keyed.sum (row_village t) ((row_gap t) c) village n then -1
-  else Keyed.sum (row_village t) ((row_known t) c) village n
+  if By_key.count (row_village t) village n = 0 || 0 < By_key.sum (row_village t) ((row_gap t) c) village n then -1
+  else By_key.sum (row_village t) ((row_known t) c) village n
 
 let[@def] people_fit : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i _ -> added t 0 (i + 1) <= 10_000_000
 
@@ -126,7 +126,7 @@ let[@def] overlap_right : tables @ immutable total -> (int -> overlap -> bool) @
 
 (* The overlaps of a village, over all watersheds. *)
 let[@def] overlapped (t : tables) (village : int) =
-  Keyed.sum (overlap_village t) (overlap_area t) village (Iarray.length t.overlaps)
+  By_key.sum (overlap_village t) (overlap_area t) village (Iarray.length t.overlaps)
 
 let[@def] overlaps_fit : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i area ->
   overlapped t (i + 1) <= area + t.a.slack

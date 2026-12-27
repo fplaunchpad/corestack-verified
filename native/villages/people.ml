@@ -20,11 +20,11 @@ let (fullest_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room
       Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_count 0) scores i; Columns.at t Columns.Place names i))
 
 let[@def] is_lines : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v ->
-  v = Keyed.count (row_village t) k (Iarray.length t.rows)
+  v = By_key.count (row_village t) k (Iarray.length t.rows)
 let[@def] is_gaps : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v ->
-  v = Keyed.sum (row_village t) ((row_gap t) c) k (Iarray.length t.rows)
+  v = By_key.sum (row_village t) ((row_gap t) c) k (Iarray.length t.rows)
 let[@def] is_known : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v ->
-  v = Keyed.sum (row_village t) ((row_known t) c) k (Iarray.length t.rows)
+  v = By_key.sum (row_village t) ((row_known t) c) k (Iarray.length t.rows)
 
 let (added_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (c : int) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every ((is_added t) c) r 0 (Iarray.length t.villages + 1)} =
@@ -35,17 +35,17 @@ let (added_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t
   let ones = Columns.column room t Columns.One n in
   let gap = Columns.column room t (Columns.Row_gap c) n in
   let known = Columns.column room t (Columns.Row_known c) n in
-  let lines = Keyed.sums_as (is_lines t) keys ones blank (fun k v ->
-    is_lines_def t k v; Keyed.count_def (row_village t) k n;
-    Keyed.same_sum (item keys) (item ones) (row_village t) Keyed.one k n (fun i ->
+  let lines = By_key.sums_as (is_lines t) keys ones blank (fun k v ->
+    is_lines_def t k v; By_key.count_def (row_village t) k n;
+    By_key.same_sum (item keys) (item ones) (row_village t) By_key.one k n (fun i ->
       Columns.at t Columns.Row_village keys i; Columns.at t Columns.One ones i)) in
-  let gaps = Keyed.sums_as ((is_gaps t) c) keys gap blank (fun k v ->
+  let gaps = By_key.sums_as ((is_gaps t) c) keys gap blank (fun k v ->
     is_gaps_def t c k v;
-    Keyed.same_sum (item keys) (item gap) (row_village t) ((row_gap t) c) k n (fun i ->
+    By_key.same_sum (item keys) (item gap) (row_village t) ((row_gap t) c) k n (fun i ->
       Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_gap c) gap i)) in
-  let sums = Keyed.sums_as ((is_known t) c) keys known blank (fun k v ->
+  let sums = By_key.sums_as ((is_known t) c) keys known blank (fun k v ->
     is_known_def t c k v;
-    Keyed.same_sum (item keys) (item known) (row_village t) ((row_known t) c) k n (fun i ->
+    By_key.same_sum (item keys) (item known) (row_village t) ((row_known t) c) k n (fun i ->
       Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_known c) known i)) in
   Fill.tabulate ((is_added t) c) m (fun k ->
     let l = Keyed.known (is_lines t) lines m k in
@@ -66,7 +66,7 @@ let (count_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t
       ghost_ (is_fullest_def t k b; count_def t c k; is_count_def t c k v); v) rows
   else begin
     let r = added_of t room c in
-    ghost_ (Keyed.turned ((is_added t) c) ((is_count t) c) r m 0 (fun k v -> is_added_def t c k v; is_count_def t c k v; count_def t c k));
+    ghost_ (By_key.turned ((is_added t) c) ((is_count t) c) r m 0 (fun k v -> is_added_def t c k v; is_count_def t c k v; count_def t c k));
     r
   end
 
@@ -79,9 +79,9 @@ let (overlapped_of @ total) (t : tables) (room : {p : int iarray | Columns.has_r
   let n = Iarray.length t.overlaps in
   let keys = Columns.column room t Columns.Overlap_village n in
   let areas = Columns.column room t Columns.Overlap_area n in
-  Keyed.sums_as (is_overlapped t) keys areas (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
+  By_key.sums_as (is_overlapped t) keys areas (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
     is_overlapped_def t k v; overlapped_def t k;
-    Keyed.same_sum (item keys) (item areas) (overlap_village t) (overlap_area t) k n (fun i ->
+    By_key.same_sum (item keys) (item areas) (overlap_village t) (overlap_area t) k n (fun i ->
       Columns.at t Columns.Overlap_village keys i; Columns.at t Columns.Overlap_area areas i))
 
 (* The numbers of an array, from place 1 on, against 10^7 and against the areas and a slack. *)
