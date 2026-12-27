@@ -21,6 +21,20 @@ The reading was done by model agents on 24 and 25 December 2026, in batches of a
 
 "re-run twice" means that someone other than the finder ran the project's own functions and saw the fault again. "run" means that the finder only read the code, and someone else ran it. "holds in part" means that one part of the finding was not seen in the run. "searched, no caller" means that the whole repository was also searched for a use of the code. Every filed finding was run or measured by someone other than its finder. "code read" means that nothing was run; this is left only for findings that are refuted or duplicates. Nearly all runs use small made-up inputs, and stand-ins for Earth Engine, GeoServer and the database, as the issues say. Security faults are not listed here.
 
+## Found later
+
+These are not among the 761. They were found on 27 December 2026 while the change of land cover and the terrain were being defined, and each was confirmed by a run.
+
+- [#948](https://github.com/fplaunchpad/core-stack-backend/issues/948) Tree loss and shrub change figures do not match their maps
+- [#949](https://github.com/fplaunchpad/core-stack-backend/issues/949) The same land counts as lost farmland and as lost trees
+- [#950](https://github.com/fplaunchpad/core-stack-backend/issues/950) Overall tree change loses a third of the tree loss
+- [#951](https://github.com/fplaunchpad/core-stack-backend/issues/951) Reports give fixed years for the change of land cover
+- [#952](https://github.com/fplaunchpad/core-stack-backend/issues/952) Missing land cover counts as no change
+- [#957](https://github.com/fplaunchpad/core-stack-backend/issues/957) Terrain comparison uses the root of the divergence
+- [#958](https://github.com/fplaunchpad/core-stack-backend/issues/958) Built-up land is always 0 in the terrain charts
+- [#959](https://github.com/fplaunchpad/core-stack-backend/issues/959) Land cover maps on different grids stop change detection
+- [#961](https://github.com/fplaunchpad/core-stack-backend/issues/961) Shrubland that became trees is reported as degradation
+
 ## How much did the reading miss?
 
 Three readers read a random 5% of the files again (37 files, 7,151 lines) without seeing the first reports. [reread.csv](reread.csv) has their findings, compared with the first reading. Two security findings and two smaller ones that touch on access are left out.
