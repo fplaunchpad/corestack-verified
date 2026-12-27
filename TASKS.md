@@ -32,6 +32,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Compared the drought rules on Chintamani, 2017 to 2025 ([output](reference/drought/rules_compared.txt)). The manual's rule as printed finds 347 weeks of moderate or severe drought, and CoRE Stack's local rule 1,264.
 - [x] 2026-12-27 Stated the rules of the 2020 drought manual in Lean as printed. The manual's rule can get milder when things get worse. CoRE Stack's local rule is proved to be the mildest repair. Corrected our README, which had called "mild" a class of the manual.
 - [x] 2026-12-27 Moved the runoff stage to the Vox and Lean trial. The compiled function is proved to be the printed equation, rounded down. The mistake of the Earth Engine code passes every bound, and only the proof about the equation rejects it.
 - [x] 2026-12-27 A new reviewer got wrong contracts past the generator in seven ways, for example with `export` and local `csimp`. Those from code that can be checked are refused. A Lean file that attacks the build is not, and the README says so.

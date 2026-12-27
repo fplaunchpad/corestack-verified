@@ -1,0 +1,58 @@
+114 watersheds, seasons 2017 to 2025
+
+Windows of four weeks with the trigger from rain: 406
+                                  normal moderate severe | other class than printed, milder, worse
+local                                 66      314     26 |    248      0    248
+printed                              314       73     19 |      0      0      0
+printed, three severe is severe      307       73     26 |      7      0      7
+winter rule                           66      234    106 |    248      0    248
+Earth Engine rule                    326       73      7 |     26     19      7
+Earth Engine rule and limits         260      146      0 |    171     66    105
+
+Weeks from the onset on: 21619
+                                  normal moderate severe | other class than printed, milder, worse
+local                              20355     1169     95 |    917      0    917
+printed                            21272      274     73 |      0      0      0
+printed, three severe is severe    21250      274     95 |     22      0     22
+winter rule                        20355      867    397 |    917      0    917
+Earth Engine rule                  21317      274     28 |     89     67     22
+Earth Engine rule and limits       21077      542      0 |    630    246    384
+
+Windows with the trigger, by the levels of the indicators in any order (0 normal, 1 moderate, 2 severe)
+  0 0 0      0   printed 0, local 0, Earth Engine rule 0
+  1 0 0     16   printed 0, local 0, Earth Engine rule 0
+  2 0 0     50   printed 0, local 0, Earth Engine rule 0
+  1 1 0     41   printed 2, local 2, Earth Engine rule 2
+  2 1 0    161   printed 0, local 2, Earth Engine rule 0
+  2 2 0     80   printed 0, local 2, Earth Engine rule 0
+  1 1 1      2   printed 2, local 2, Earth Engine rule 2
+  2 1 1     30   printed 2, local 2, Earth Engine rule 2
+  2 2 1     19   printed 3, local 3, Earth Engine rule 0
+  2 2 2      7   printed 0, local 3, Earth Engine rule 3
+
+Weeks moderate or severe by season; windows with the trigger: 0 17 18 0 0 36 152 122 61
+local                              0 68 68 0 0 104 498 334 192
+printed                            0 0 0 0 0 100 181 66 0
+printed, three severe is severe    0 0 0 0 0 100 203 66 0
+winter rule                        0 68 68 0 0 104 498 334 192
+Earth Engine rule                  0 0 0 0 0 100 136 66 0
+Earth Engine rule and limits       0 4 0 0 0 0 416 114 8
+
+Drought years, more than 5 weeks moderate or severe, of 1026 watershed seasons
+local                                27   differ from printed   16, from local    0   by season 0 1 0 0 0 0 26 0 0
+printed                              11   differ from printed    0, from local   16   by season 0 0 0 0 0 0 11 0 0
+printed, three severe is severe      14   differ from printed    3, from local   13   by season 0 0 0 0 0 0 14 0 0
+winter rule                          27   differ from printed   16, from local    0   by season 0 1 0 0 0 0 26 0 0
+Earth Engine rule                     6   differ from printed    7, from local   21   by season 0 0 0 0 0 0 6 0 0
+Earth Engine rule and limits         11   differ from printed   12, from local   16   by season 0 0 0 0 0 0 11 0 0
+
+Worse in every figure or equal, but a milder class
+printed                              356 of 3879 pairs of watersheds in the same window, 74 windows on the worse side; 1 of 10 steps to the next window of one watershed
+printed, three severe is severe      267 of 3879 pairs of watersheds in the same window, 67 windows on the worse side; 0 of 10 steps to the next window of one watershed
+local                                  0 of 3879 pairs of watersheds in the same window, 0 windows on the worse side; 0 of 10 steps to the next window of one watershed
+winter rule                            0 of 3879 pairs of watersheds in the same window, 0 windows on the worse side; 0 of 10 steps to the next window of one watershed
+Earth Engine rule                    393 of 3879 pairs of watersheds in the same window, 84 windows on the worse side; 0 of 10 steps to the next window of one watershed
+
+The tables give two classes or none in 15 of 406 windows. Taking the worse side changes the printed class in 11
+Rain exactly on a limit is not counted. Sown share of Earth Engine: 100.0 94.9 91.0 87.7 81.7 72.0 64.9 73.3 75.4 median by season; of the usual area: 86.1 107.2 112.1 111.1 105.8 96.3 88.4 99.7 106.7
+Check: the local rule gives the published class, mild as normal, in 21607 of 21619 weeks

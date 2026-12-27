@@ -91,6 +91,14 @@ The local drought rules have had no fix. Their test table records one decision: 
 * The trigger from rain agrees with table 3.11, used with the rain deviation or the SPI (`trigger_eq`).
 * The Earth Engine rule counts moderate indicators as printed. It differs from the printed rule when two or three indicators are severe and none is normal (`classGEE_eq_kharif_iff`). Its limits for MAI (25% and 50%) and sown area (33.3% and 50%) are not those of this edition (50% and 75%, 75% and 85%). They never give a worse level (`cutsGEE_le`).
 
+[rules_compared.py](../reference/drought/rules_compared.py) puts the same inputs for Chintamani through each rule, 114 watersheds in 2017 to 2025 ([output](../reference/drought/rules_compared.txt)). The rain trigger is set off in 406 windows of four weeks.
+
+* The local rule gives a moderate or severe class in 340 of them, the printed rule in 92. The most common case by far, 161 windows, is one severe, one moderate and one normal indicator, which is normal as printed.
+* In weeks it is 1,264 against 347. 27 watershed seasons are drought years (more than 5 such weeks) with the local rule and 11 with the printed one.
+* The fault shows in real data. In 74 windows a watershed has a milder printed class than another in the same four weeks, though none of its three figures is better.
+* In 2018, 2019 and 2025 the local rule finds 328 such weeks and the printed rule none.
+* This is one tehsil. Two thirds of the local rule's weeks are in 2023 and 2024, and 26 of its 27 drought years are in 2023. The manual is meant for administrative units and a whole season, and these are watersheds and weeks. A reader of the manual may well take "moderate" to mean "at least moderate", which is the local rule.
+
 Not stated: the shorter dry spells for light and sandy soils, the option to lower the class where more than 75% of the land is irrigated, the fourth group of indicators (reservoirs, groundwater, streams), and the check in the field. The definitions were typed in from the page images by hand, and nobody else has compared them with the manual yet.
 
 ## Plan
