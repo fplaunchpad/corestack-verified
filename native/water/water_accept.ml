@@ -112,6 +112,14 @@ let (crops_ok @ total) (i : {i : input | accepted i}) (w : {w : int | 1 <= w && 
   table_ok i i.cropped.only_kharif w y; table_ok i i.cropped.only_other w y;
   table_ok i i.cropped.double w y; table_ok i i.cropped.triple w y
 
+let (crops_small @ total) (i : {i : input | accepted i}) (w : {w : int | 1 <= w && w <= i.watersheds})
+    (y : {y : int | 0 <= y && y < i.years}) :
+    {u : unit | cell i.cropped.only_kharif y (w - 1) <= 100_000_000_000_000 && cell i.cropped.only_other y (w - 1) <= 100_000_000_000_000
+      && cell i.cropped.double y (w - 1) <= 100_000_000_000_000 && cell i.cropped.triple y (w - 1) <= 100_000_000_000_000} =
+  accepted_def i; good_common_def i; good_crops_def i;
+  table_ok i i.cropped.only_kharif w y; table_ok i i.cropped.only_other w y;
+  table_ok i i.cropped.double w y; table_ok i i.cropped.triple w y
+
 (* {1 Pixels} *)
 
 let rec (holder_at @ total) (i : input) (x : pixels) (k : {k : int | holders_listed i x k})

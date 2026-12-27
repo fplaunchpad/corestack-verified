@@ -1,5 +1,4 @@
-(* Laws of the definitions. They follow from the rule, and a definition with a slip in it
-   breaks some of them. *)
+(* Laws of the definitions: rounding, the order of the seasons, and how a body is shared out. *)
 open Values
 open Water_spec
 open Water_valid
@@ -206,7 +205,7 @@ let rec (list_is_good @ total) (i : input) (b : {b : int | 1 <= b}) (c : {c : in
   if b = c then () else list_is_good i b (c - 1)
 [@@decreases let c : int = c in if 0 < c then c else 0]
 
-(* In an accepted input the watersheds and the left-over together get the total of a body,
+(* In an accepted input the watersheds and the left-over together get a total that a body has,
    whichever way it is divided. *)
 let (body_shared_out @ total) (i : {i : input | accepted i}) (b : {b : int | 1 <= b && b <= Iarray.length i.lists})
     (t : total) (v : {v : number | v === body_total i b t && not (gone v)}) :
@@ -227,7 +226,8 @@ let (body_shared_out @ total) (i : {i : input | accepted i}) (b : {b : int | 1 <
       portions_held i x b t v w; held_all i.years x b t w (size x);
       body_total_def i b t; pixel_total_def i x b t
 
-(* {1 Nothing is lost}  The areas of all watersheds and the left-over add up to those of all bodies. *)
+(* {1 Nothing is lost}  The parts of all watersheds and the left-over add up to a total of all
+   bodies, when each body has it. *)
 
 let[@def] rec all_sheds (i : input) (t : total) (l : areas list) (b : int) (w : int) : number =
   if 0 <= w then Bigint.add (all_sheds i t l b (w - 1)) (add_parts i w t l b) else 0Z

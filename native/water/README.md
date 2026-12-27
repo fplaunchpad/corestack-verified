@@ -6,8 +6,8 @@ The rule of [`experiments/pipelines/A/rule.md`](../../experiments/pipelines/A/ru
 water/build.sh                 # checks the proofs; needs the Vox compiler in .tools/vox and z3
 build/water/edges              # the worked examples of the rule, 53 checks
 python3 water/test.py          # 3,022 small inputs against a plain reading of the rule in Python
-python3 water/breaks.py        # 57 deliberate mistakes
-python3 water/sweep.py         # 813 small changes to the definition, about 25 minutes
+python3 water/breaks.py        # 109 deliberate mistakes
+python3 water/sweep.py         # 813 small changes to the definition, about 20 minutes
 build/water/water INPUT.txt    # the program
 ```
 
@@ -30,42 +30,47 @@ The definition follows the steps of the rule and can be run. It would go through
 | `water_laws.ml` | rounding, and how a body is shared out |
 | `water_accept.ml` | what acceptance means for any one place of the input |
 | `water_figures.ml` | what holds between the results |
+| `water_whole.ml` | what holds for the whole answer: which input is accepted, what is missing and why, which result stands where |
 | `water_kernel.ml` | the code and its proof |
 | `run.ml`, `prepare.py` | not proved: reading and printing; making an input from published data |
 | `edges.ml`, `test.py`, `breaks.py`, `sweep.py` | tests |
 
-Laws, for an accepted input unless said otherwise:
+Laws, for an accepted input unless said otherwise. After each group stands a mistake that it catches when definition and code both make it.
 
-- **Nothing is lost** (`results_add_up`). For each season and year and for the extent, the results of all watersheds and of the left-over add up to the total of all bodies, if no body lacks it. A result of -1 counts as 0. This holds for both values of `split`, and `body_shared_out` says it for one body.
-- **Seasons and extent** (`body_nested`, `shed_nested`). In a year all three seasons are missing, or zaid is at most rabi, that at most kharif, and that at most the extent. This holds for bodies and for watersheds, from pixels and from a layer. No area is negative but -1 (`total_positive`, `shed_positive`).
-- **Missing data.** One body without a total makes its watersheds miss it (`gap_spreads`). A watershed without a body has -1 or 0 as `bare` says, and the left-over then has 0 (`without_body`). A year that is there with `gaps` = 1 is there with 0 (`all_is_some`). A year that nobody saw has no water in its sum (`unseen_is_dry`).
-- **Shares.** The mean share of water (8a) is from 0 to 1,000,000 or -1, for each season and both values of `base` (`water_range`). For kharif with `base` = 0 it is 1,000,000 or -1 (`kharif_is_all`).
-- **A layer.** The extent is recovered from the newest year with an area and a share (`newest_of`), and without such a year it is the total area (`no_year`). Shares made by step 4 give back each area as closely as section 5 asks (`there_and_back`).
-- **Rounding** (for all inputs). `R` is the nearest whole number, a half up (`nearest`), and equals `Rounding.Nearest` of the library where that one applies (`as_library`). Equal parts differ by at most one, the first are the larger, and they add up (`one_part`, `given_all`).
+- **Accepted, in both directions.** Accepted input has each number in its range, no watershed twice in a list, a pixel for each body, and each pixel in the list of its body (`list_ok`, `table_ok`, `pixel_ok`, `a_pixel`, `layer_ok`). Input that meets the conditions of section 5 is accepted, with the limits written as numbers (the laws `takes_…`, from the checks of each table that the laws ending in `_from` build). Two families of inputs are accepted up to the limits, with their areas given (`one_pixel`, `one_shape`), so no law is about nothing. *A program that refuses more than 50 years, or every layer.*
+- **Limits on areas.** All extents together, and each total of a body, are at most 10^14 cm² (`bodies_fit`, `body_fits`). The kharif area of a layer differs from the one in the results by at most 1 + extent / 1,000,000 (`area_agrees`), and any such difference is allowed (`takes_difference`). *A sum that is not checked, or a wider tolerance.*
+- **Missing, in both directions.** A total from pixels is missing only because of a pixel without data, and the law gives the pixel (`why_missing`); such a pixel makes it missing (`gone_is_missing`). For a watershed the cause is a body with a part in it (`gap_spreads`, `gap_has_cause`), and with no part `bare` decides (`bare_decides`). A year in which one of the tables of its cropped land has no number does not count in 8b (`value_of_year`). *A missing number that counts as 0, or a gap that spreads too far.*
+- **Which result stands where.** Result number `b` is that of body `b`, and number `w` that of watershed `w` with its own cropped land (`body_result_of`, `shed_result_of`, `left_over_of`). There is one for each body, watershed and year. *Watersheds in reverse order, or the land of watershed 1 for all.*
+- **Nothing is lost** (`results_add_up`). For each season and year and for the extent, the watersheds and the left-over add up to the total of all bodies, if no body lacks it. This holds for both values of `split`, and `body_shared_out` says it for one body.
+- **Seasons and extent.** In a year all three seasons are missing, or zaid is at most rabi, that at most kharif, and that at most the extent, for bodies and watersheds (`body_nested`, `shed_nested`). The same order holds in 8a and 8c, and 8d is from 0 to 10,000 or -1 (`figures_in_order`). No area is negative but -1. *Two seasons that change places.*
+- **Figures 8a to 8d.** A year counts exactly when the water is there and, for a share, what it is compared with is above 0 (`value_of_year`). A figure is -1 when no year counts, 0 when all years that count are dry, and 1,000,000 when the water is all of the whole in each of them (`idle_figure`, `dry_figure`, `full_figure`). A mean of equal areas is that area (`steady_area`). The mean and the ratio are the nearest whole numbers (`mean_nearest`, `ratio_nearest`). In 8b the land of a season is the sum of its own cells of the tables, in that watershed and year (`whole_of`). *Land with two crops counted twice, a dry year left out, a mean rounded down.*
+- **A layer.** A given extent is the extent (`given_extent`). One that is missing or 0 comes from the newest year with an area and a share, and without such a year from the total area (`extent_recovered`, `newest_of`, `no_year`). Shares made by step 4 give back each area as closely as section 5 asks (`there_and_back`).
+- **Rounding** (for all inputs). `R` is the nearest whole number, a half up (`nearest`), and equals `Rounding.Nearest` of the library where that one applies. Equal parts differ by at most one, the first are the larger, and they add up (`one_part`, `given_all`).
 - **Order of the pixels** (for all inputs). When two pixels change places, every sum and every answer to a question about the pixels of a body stays the same (`sum_exchange`, `some_exchange`).
-- **Acceptance, in both directions.** Accepted input has each number in its range, no watershed twice in a list, a pixel for each body, and each pixel in the list of its body (`list_ok`, `table_ok`, `pixel_ok`, `a_pixel`, `layer_ok`). And when a condition holds at each place, the check of the table says yes (the laws ending in `_from`). The second direction is proved for each table, not for the whole input at once.
-- **Number of results.** There is one for each body, watershed and year (`all_the_bodies`, `all_the_sheds`, `all_the_years`).
 
 ## What catches a slip in the definition
+
+`breaks.py` plants 109 mistakes: 27 in the code alone, the others in the definition or in both. 70 of them are grouped by eight kinds of hole that a contract can have, such as a program that refuses everything, a condition that says when a flag may be set and not when it must be, or a result of the wrong length. Vox rejects all of them.
 
 `sweep.py` makes one small change at a time in `water_spec.ml` and `water_valid.ml`: a comparison, a number, a season, an argument, a field, an index. It leaves the code out and runs the changed definition, as if the same slip were in both.
 
 | Of 755 changes that compile as OCaml | |
 |---|---|
 | Vox refuses the definition itself, such as an index out of range | 63 |
-| a law fails | 527 |
-| all laws hold, and `test.py` finds a wrong answer | 158 |
-| nothing notices | 7 |
+| a law fails | 689 |
+| all laws hold, and `test.py` finds a wrong answer | 0 |
+| nothing notices | 3 |
 
-The seven change nothing in a result: four are the value for a year or list that does not exist, two replace -1 by another number that also does not count as cropped land, and one skips the search for a repeated watershed in a list of one. The changes to `water_spec.ml` were run before the last laws were added, so the laws may catch a few more of them than this says. The sweep ends with status 1 because of these seven.
+The three change nothing in a result: two are the value for a year or a list that does not exist, and one skips the search for a repeated watershed in a list of one. The sweep ends with status 1 because of these three. The numbers are of one full run, with line 160 of `water_spec.ml` and line 113 of `water_valid.ml` run again after the last two laws were added.
 
-What only the tests catch is mostly what the words fix and nothing else does: which classes are water or data, the limits of section 2, and which areas make up the cropped land. 8b, 8c and 8d have no law of their own, except that the sums and the rounding in them are those of 8a.
+A slip of one word or number is a narrow kind of mistake. Many laws have a limit or a class table in them that was copied from the rule, so they catch a slip and not a wrong reading.
 
 The tests and the definition have one author. They find slips. They do not find a rule that was read wrongly.
 
 ## What is not proved
 
 - That the definition says what the words say.
+- That an input is accepted exactly when section 5 says so, in one statement over all places. The laws go from the places to each table, and from the tables to the input.
 - That any order of the pixels gives the same results. Every order comes from exchanges of two, but this step, and the step from sums to the whole answer, are not proved. The pixels of Chintamani in random order give the same output.
 - Reading the file and printing (`run.ml`), and everything in `prepare.py`: the conversion of hectares and percent, which pixels are in a body or watershed, and the area of a pixel.
 - The Vox compiler, Z3, the run-time system and its `Bigint`, which is C code, are trusted.

@@ -6,7 +6,7 @@ definition itself is run, so this also stands for the same mistake made in defin
 import collections, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/water/obj'
-FILES = ('water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_figures')
+FILES = ('water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_figures', 'water_whole')
 SWAPS = [(r' <= ', [' < ']), (r' < ', [' <= ']), (r' <> ', [' = ']), (r'(?<=[\w)]) = (?=-?[\w(])', [' <> ']),
  (r' && ', [' || ']), (r' \|\| ', [' && ']), (r'\bnot ', ['']), (r'(?<![\w.])\d[\d_]*Z?\b', None),
  (r'\bKharif\b', ['Rabi']), (r'\bRabi\b', ['Zaid', 'Kharif']), (r'\bZaid\b', ['Rabi']), (r'\bEverywhere\b', ['(Held 1)']),

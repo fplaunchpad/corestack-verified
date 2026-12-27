@@ -1,5 +1,4 @@
-(* Laws of the results: what holds between the figures of an accepted input, whatever the
-   formulas are. *)
+(* Laws of the results: what holds between the areas and figures of an accepted input. *)
 open Values
 open Water_spec
 open Water_valid
@@ -245,7 +244,7 @@ let rec (no_part @ total) (i : input) (w : int) (t : total) (l : areas list) (b 
   any_part_def i w l b; any_missing_def i w t l b; add_parts_def i w t l b;
   match l with [] -> () | _ :: later -> no_part i w t later (b + 1)
 
-(* A watershed in no list has -1 or 0, as [bare] says, and the left-over then has 0. *)
+(* A watershed in which no body has a part has -1 or 0, as [bare] says. The left-over has 0 then. *)
 let (without_body @ total) (i : input) (l : areas list) (w : {w : int | not (any_part i w l 1)}) (t : total) :
     {u : unit | shed_total i l w t === (if w = 0 || i.bare = 1 then 0Z else (-1Z))} =
   no_part i w t l 1; shed_total_def i l w t
@@ -321,7 +320,8 @@ let rec (results_are_sums @ total) (i : {i : input | accepted i})
   end
 [@@decreases let w : int = w in Bigint.add (Bigint.of_int w) 1Z]
 
-(* The areas that are given out for the left-over and all watersheds add up to those of all bodies. *)
+(* The totals of the left-over and of all watersheds add up to that of all bodies, when each body
+   has it. *)
 let (results_add_up @ total) (i : {i : input | accepted i})
     (t : {t : total | (match t with Extent -> true | Area (_, y) -> 0 <= y && y < i.years) && all_there (all_bodies i 1) t}) :
     {u : unit | results_to i (all_bodies i 1) t i.watersheds === add_bodies (all_bodies i 1) t} =
@@ -479,7 +479,7 @@ let rec (shares_of_all_years @ total) (e : number) (l : seasons list) :
 
 (* {1 From pixels to a layer and back}  A layer holds the extent of a body and the shares of it
    in place of the areas. The area that section 4 gives is as near to the real one as section 5
-   asks, so a layer that is rounded as step 4 says is not refused for its areas. *)
+   asks, so the check of the area of kharif does not refuse a layer that is rounded as step 4 says. *)
 let (there_and_back @ total) (e : {e : number | more e 0Z}) (a : {a : number | not (more 0Z a)}) :
     {u : unit | close e (rounded (Bigint.mul e (share a e)) 1_000_000Z) a} =
   let k = share a e in
