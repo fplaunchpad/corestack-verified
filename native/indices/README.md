@@ -37,7 +37,7 @@ Trusted: Vox with Z3, Lean, the OCaml compiler and its big numbers, and `run.ml`
 - That `crop` and `cells` belong to the same watershed, that images are in the order of time, or that a year is the year it claims to be.
 - Whether rounding can change "scanty", at most 40% of the normal rain in four weeks. In the real data no window is within 14 micrometres of the limit.
 - What drought should do with an SPI that the bounds leave open. It is given as -2,000,000, which `../drought` reads as missing. This does not occur in the real data.
-- How long it takes. Fractions get longer with the number of pixels.
+- How long it takes. VCI is first bounded by adding each pixel in billionths. Only when the two bounds give different hundredths of a percent are the exact fractions added, and these get longer with the number of pixels.
 
 Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 micrometres.
 
@@ -47,7 +47,7 @@ Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 microm
 
 | Where | Mistakes | Found by |
 |---|---|---|
-| In the proved code alone | 44 | Vox, all |
+| In the proved code alone | 48 | Vox, all |
 | In definition and code together | 54 | 14 by the laws, 40 by the tests |
 | In `run.ml` | 8 | `test.py`, all |
 
@@ -97,7 +97,7 @@ VCI takes the lower of the two, which is NDWI in 72% of cases. So the second eff
 
 `lean/check.py` unpacks 3.3 GB of Mathlib from `~/.cache/mathlib` to `../build/indices/mathlib` and removes it at the end. With `keep` it stays.
 
-The 1,026 seasons take about 10 s, with reading 111 MB. A season with 1,000 cropland pixels that all differ takes 0.4 s, and one with 10,000 takes 15 s. One with 100,000 did not finish in 100 s. A watershed of Chintamani has about 46 pixels.
+The 1,026 seasons take about 10 s, with reading 111 MB. With made-up pixels that all differ, a season with 1,000 cropland pixels takes 0.2 s, one with 10,000 takes 1.6 s and one with 100,000 takes 21 s, with reading 737 MB. A mean that lies exactly on a hundredth of a percent still needs the exact sum, which is slow for that many pixels. A watershed of Chintamani has about 46 pixels.
 
 ## Data that is missing
 

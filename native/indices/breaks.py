@@ -55,6 +55,8 @@ CODE = {
  'low SPI handed over at the limit': [(W, 'Low -> -1_501', 'Low -> -1_500')],
  'crossed bounds taken': [(I, '&& check_ordered i.g_low i.g_high 22', '')],
  'refuses everything': [(I, 'if is_good i then begin', 'if false && is_good i then begin')],
+ 'the short way without its upper end': [(G, 'if p = q && 0 <= q', 'if 0 <= q')], 'its upper end too low': [(G, 'divide Down (10_000 * (t.low + t.known)) d in', 'divide Down (10_000 * t.low) d in')],
+ 'billionths rounded up': [(G, 'let g = divide Down (1_000_000_000 * f.top) f.bottom in', 'let g = 1 + divide Down (1_000_000_000 * f.top) f.bottom in')], 'a missing pixel counts in the short way': [(G, 'near_of r ndvi ndwi crop (n + 1) t\n', 'near_of r ndvi ndwi crop (n + 1) { t with known = t.known + 1 }\n')],
 }
 BOTH = {
  'rain and normal exchanged': [(I, 'filled i Rain s.rain 25 && filled i Normal s.normal 25', 'filled i Rain s.normal 25 && filled i Normal s.rain 25'), rec(rain='normal', normal='rain')],

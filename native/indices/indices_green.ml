@@ -326,7 +326,7 @@ let (small_sum @ total) (s : Whole.sum) (t : {t : Whole.sum | Same.value s t}) (
   if Bigint.( < ) t.num 0Z then Order.strict t.num 0Z s.den;
   if Bigint.( < ) kt t.num then Order.strict kt t.num s.den; ()
 
-let (vci_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland) :
+let (exact_vci @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland) :
     {q : int | is_vci r ndvi ndwi crop q && -1 <= q && q <= 10_000} =
   let t0 : tally = { k = 0; sum = { num = 0Z; den = 1Z } } in
   ghost_ (total_def r ndvi ndwi crop 0; known_pixels_def r ndvi ndwi crop 0; Same.value_def (total r ndvi ndwi crop 0) t0.sum);
@@ -340,4 +340,81 @@ let (vci_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : c
     let q = halve m d 0 10_001 in
     ghost_ (Whole.is_mean_def t.sum t.k q; carry (total r ndvi ndwi crop (Iarray.length crop)) t.sum t.k q; is_vci_def r ndvi ndwi crop q);
     q
+  end
+
+(* {1 A short way}  The conditions in billionths, each rounded down, add up to at most the exact sum and miss less than one
+   for each pixel. When both ends give the same hundredth of a percent, the exact sum is not needed: its denominators
+   grow with the number of different pixels. *)
+module Near = struct
+  open Bigint
+  let[@def] between (s : Whole.sum) (low : int) (k : int) =
+    of_int low * s.den <= 1000000000Z * s.num && 1000000000Z * s.num <= (of_int low + of_int k) * s.den
+
+  let (more @ total) (s : {s : Whole.sum | 0Z < s.den}) (low : int) (k : {k : int | between s low k}) (f : {f : fraction | Stdlib.( < ) 0 f.bottom})
+      (g : {g : int | of_int g * of_int f.bottom <= 1000000000Z * of_int f.top && 1000000000Z * of_int f.top < of_int g * of_int f.bottom + of_int f.bottom}) :
+      {u : unit | (let t : Whole.sum = Whole.add s f in 0Z < t.den && (of_int low + of_int g) * t.den <= 1000000000Z * t.num
+        && 1000000000Z * t.num <= (of_int low + of_int k + of_int g + 1Z) * t.den)} =
+    between_def s low k; Whole.add_def s f;
+    let b = of_int f.bottom in let a = of_int f.top in let l = of_int low in let n = of_int k in let c = of_int g in
+    Order.strict 0Z s.den b;
+    Order.times (l * s.den) (1000000000Z * s.num) b; Order.times (1000000000Z * s.num) ((l + n) * s.den) b;
+    Order.times (c * b) (1000000000Z * a) s.den; Order.times (1000000000Z * a) (c * b + b) s.den;
+    let split (d : Bigint.t) (b : Bigint.t) (x : Bigint.t) (y : Bigint.t) (m : Bigint.t) (a : Bigint.t) :
+      {u : unit | (x + y) * (d * b) = x * d * b + y * b * d && 1000000000Z * (m * b + a * d) = 1000000000Z * m * b + 1000000000Z * a * d
+        && (y * b + b) * d = (y + 1Z) * (d * b)} = () in
+    split s.den b l c s.num a; split s.den b (l + n) (c + 1Z) s.num a; split s.den b (l + n) c s.num a
+
+  (* Both ends lie from [q] up to [q + 1]. *)
+  let (mean @ total) (s : {s : Whole.sum | 0Z < s.den}) (low : int) (k : {k : int | Stdlib.( < ) 0 k && between s low k})
+      (q : {q : int | of_int q * (of_int k * 1000000000Z) <= 10000Z * of_int low
+        && 10000Z * (of_int low + of_int k) < (of_int q + 1Z) * (of_int k * 1000000000Z)}) : {u : unit | Whole.is_mean s k q} =
+    between_def s low k; Whole.is_mean_def s k q;
+    let l = of_int low in let n = of_int k in let c = of_int q in let g = 1000000000Z in
+    Order.times (c * (n * g)) (10000Z * l) s.den; Order.strict (10000Z * (l + n)) ((c + 1Z) * (n * g)) s.den;
+    let split (c : Bigint.t) (n : Bigint.t) (d : Bigint.t) (l : Bigint.t) : {u : unit | c * (n * 1000000000Z) * d = c * n * d * 1000000000Z && 10000Z * l * d = 10000Z * (l * d)} = () in
+    split c n s.den l; split (c + 1Z) n s.den (l + n);
+    if 10000Z * s.num < c * n * s.den then Order.strict (10000Z * s.num) (c * n * s.den) g;
+    if (c + 1Z) * n * s.den <= 10000Z * s.num then Order.times ((c + 1Z) * n * s.den) (10000Z * s.num) g; ()
+end
+
+type near = { known : int; low : int }
+
+let rec (near_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland)
+    (n : {n : int | 0 <= n && n <= Iarray.length crop})
+    (t : {t : near | t.known = known_pixels r ndvi ndwi crop n && Near.between (total r ndvi ndwi crop n) t.low t.known && 0 <= t.low && t.low <= 1_000_000_000 * n}) :
+    {t : near | (let m : int = Iarray.length crop in t.known = known_pixels r ndvi ndwi crop m && Near.between (total r ndvi ndwi crop m) t.low t.known
+      && 0 <= t.low && t.low <= 100_000_000_000_000)} =
+  if n = Iarray.length crop then t
+  else begin
+    let f = pixel_of r ndvi ndwi (get crop n) in
+    ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+            Size.within_def (total r ndvi ndwi crop n) t.known);
+    if f.bottom = 0 then near_of r ndvi ndwi crop (n + 1) t
+    else begin
+      let g = divide Down (1_000_000_000 * f.top) f.bottom in
+      ghost_ (rounds_def Down (1_000_000_000 * f.top) f.bottom g; Exact.down_def (1_000_000_000 * f.top) f.bottom g;
+              Exact.between_def 0 1_000_000_000 (1_000_000_000 * f.top) f.bottom; stays Down 0 1_000_000_000 (1_000_000_000 * f.top) f.bottom g;
+              let s = total r ndvi ndwi crop n in Near.more s t.low t.known f g; Near.between_def (Whole.add s f) (t.low + g) (t.known + 1));
+      near_of r ndvi ndwi crop (n + 1) { known = t.known + 1; low = t.low + g }
+    end
+  end
+[@@decreases let n : int = n in Iarray.length crop - n]
+
+let (vci_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland) :
+    {q : int | is_vci r ndvi ndwi crop q && -1 <= q && q <= 10_000} =
+  let t0 : near = { known = 0; low = 0 } in
+  ghost_ (total_def r ndvi ndwi crop 0; known_pixels_def r ndvi ndwi crop 0; Near.between_def (total r ndvi ndwi crop 0) 0 0);
+  let t = near_of r ndvi ndwi crop 0 t0 in
+  let n = ghost_ (Iarray.length crop) in
+  ghost_ (total_size r ndvi ndwi crop n; Size.within_def (total r ndvi ndwi crop n) t.known);
+  if t.known = 0 then begin ghost_ (is_vci_def r ndvi ndwi crop (-1)); -1 end
+  else begin
+    let d = 1_000_000_000 * t.known in
+    let q = divide Down (10_000 * t.low) d in let p = divide Down (10_000 * (t.low + t.known)) d in
+    if p = q && 0 <= q && q <= 10_000 then begin
+      ghost_ (rounds_def Down (10_000 * t.low) d q; Exact.down_def (10_000 * t.low) d q;
+              rounds_def Down (10_000 * (t.low + t.known)) d p; Exact.down_def (10_000 * (t.low + t.known)) d p;
+              Near.mean (total r ndvi ndwi crop n) t.low t.known q; is_vci_def r ndvi ndwi crop q);
+      q
+    end else exact_vci r ndvi ndwi crop
   end
