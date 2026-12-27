@@ -1,0 +1,129 @@
+(* Terrain of a watershed, and land cover on its plains and slopes. DRAFT, not checked by Vox.
+   27 December 2026. Rules of CoRE Stack's local pipeline at d5cdc25d. A line with CHOICE
+   is a decision that the team or KC has to confirm.
+
+   A pixel of 30 m has a landform, 1 to 11, and anything else is no data. A pixel of the
+   land cover map (10 m) has the landform of the 30 m pixel that holds its centre and a
+   class of land in each of three years, 1 to 13 as in [Join_spec.cover]. The landforms are
+   taken as given: they come from an elevation model, in Earth Engine. Shares are in
+   hundredths of a percent, rounded down as [Crops_spec.is_share]. -1: no share. *)
+
+type side = {s : int | 0 <= s && s <= 1}        (* 0 plains, 1 slopes *)
+type tie = {o : int | 0 <= o && o <= 2}
+
+(* {1 Kinds of terrain}  0 slopes, 1 plains, 2 ridges, 3 valleys, 4 hill slopes: the order
+   of the centres below. -1: no data. *)
+let[@def] terrain (landform : int) =
+  if landform = 6 then 0
+  else if landform = 5 then 1
+  else if landform = 3 || landform = 7 || landform = 10 || landform = 11 then 2   (* CHOICE: 3 a ridge, 9 a valley *)
+  else if landform = 1 || landform = 2 || landform = 4 || landform = 9 then 3
+  else if landform = 8 then 4
+  else -1
+
+(* {1 The class of a pixel over three years} *)
+
+(* CHOICE: three years, the last ones, and what a tie gives. The class of at least two
+   years. When there is none, a tie: 0 the smallest number, as the code does; 1 the latest
+   year; 2 no class. A year without data has no vote. 0: no class. *)
+let[@def] lower (a : int) (b : int) =
+  if a <= 0 then b else if b <= 0 then a else if a <= b then a else b
+
+let[@def] latest (a : int) (b : int) (c : int) = if 0 < c then c else if 0 < b then b else a
+
+let[@def] usual (tie : int) (a : int) (b : int) (c : int) =
+  if 0 < a && (a = b || a = c) then a
+  else if 0 < b && b = c then b
+  else if tie = 0 then lower (lower a b) c
+  else if tie = 1 then latest a b c
+  else if (a <= 0 && b <= 0) || (a <= 0 && c <= 0) || (b <= 0 && c <= 0) then latest a b c
+  else 0
+
+(* {1 Groups of land cover}  In the order of the centres. 8: built-up, water, uncertain
+   crop. They count in the divisor and in no share. 11: no class. *)
+let[@def] group (kind : int) =
+  if kind = 7 then 1                              (* barren *)
+  else if kind = 10 then 2                        (* two crops *)
+  else if kind = 12 then 3                        (* shrub *)
+  else if kind = 8 then 4                         (* one crop, kharif *)
+  else if kind = 9 then 5                         (* one crop, not kharif *)
+  else if kind = 6 || kind = 13 then 6            (* trees *)
+  else if kind = 11 then 7                        (* three crops *)
+  else if 1 <= kind && kind <= 5 then 8
+  else 11
+
+(* {1 The code of a pixel, for [Zone]}  1 to 8 and 11 on this side; 9 on the other side;
+   10 other terrain; 14 no landform; 15 outside the watershed. *)
+let[@def] code (side : int) (tie : int) (inside : bool) (landform : int) (a : int) (b : int) (c : int) =
+  if inside then
+    let t : int = terrain landform in
+    let here : int = if side = 0 then 1 else 0 in
+    if t = -1 then 14
+    else if t = here then group (usual tie a b c)
+    else if t = 1 - here then 9
+    else 10
+  else 15
+
+(* {1 The divisor}  CHOICE. [own]: the plains, or the slopes, alone. Otherwise plains and
+   slopes together, as the code does and as the centres were probably made. [c8], [c9] and
+   [c11] are the areas of those codes, [seven] the sum of the areas of codes 1 to 7. *)
+let[@def] divisor (own : bool) (seven : int) (c8 : int) (c9 : int) (c11 : int) =
+  if own then seven + c8 + c11 else seven + c8 + c11 + c9
+
+(* {1 The nearest centre} *)
+
+let[@def] square (x : int) = x * x
+
+(* Squared distance of five shares to a centre of the terrain. *)
+let[@def] far (a : int) (b : int) (c : int) (d : int) (e : int) (p : int) (q : int) (r : int) (s : int) (t : int) =
+  square (a - p) + square (b - q) + square (c - r) + square (d - s) + square (e - t)
+
+(* The centres, rounded to a hundredth of a percent: CHOICE, the table has eight decimals.
+   Source: the code. The method is said to be in the technical manual. *)
+let[@def] centre (k : int) (a : int) (b : int) (c : int) (d : int) (e : int) =
+  if k = 0 then far a b c d e 3626 2104 1216 1739 1315         (* broad slopes and hills *)
+  else if k = 1 then far a b c d e 917 8430 352 217 83         (* mostly plains *)
+  else if k = 2 then far a b c d e 850 105 2376 3799 2869      (* mostly hills and valleys *)
+  else far a b c d e 2230 5612 851 731 575                     (* broad plains and slopes *)
+
+(* [k] is the first of [n] numbers [d 0], [d 1], ... that no other undercuts. CHOICE: the
+   first on a tie. For the terrain, with n = 4: *)
+let[@def] is_terrain_label (a : int) (b : int) (c : int) (d : int) (e : int) (k : int) =
+  if a < 0 then k = -1
+  else
+    0 <= k && k <= 3
+    && (k <= 0 || centre k a b c d e < centre 0 a b c d e)
+    && (k <= 1 || centre k a b c d e < centre 1 a b c d e)
+    && (k <= 2 || centre k a b c d e < centre 2 a b c d e)
+    && centre k a b c d e <= centre 0 a b c d e && centre k a b c d e <= centre 1 a b c d e
+    && centre k a b c d e <= centre 2 a b c d e && centre k a b c d e <= centre 3 a b c d e
+
+(* {1 Which watersheds get a label}  CHOICE: more than 400 ha; plains unless mostly hills
+   and valleys, slopes only for labels 0 and 3. [area] in square centimetres. *)
+let[@def] has_label (side : int) (area : int) (terrain_label : int) =
+  40_000_000_000 < area
+  && (terrain_label = 0 || terrain_label = 3 || (side = 0 && terrain_label = 1))
+
+(* {1 Land cover labels}  Zone 8 of 20 (CHOICE: the zone with the largest overlap with the
+   tehsil). The other zones are the same with other numbers, 2 to 4 centres each. *)
+let[@def] plain_centre (k : int) (g1 : int) (g2 : int) (g3 : int) (g4 : int) (g5 : int) (g6 : int) (g7 : int) =
+  if k = 0 then square (g1 - 214) + square (g2 - 754) + square (g3 - 947) + square (g4 - 3572) + square (g5 - 939) + square (g6 - 2153) + square (g7 - 411)
+  else if k = 1 then square (g1 - 69) + square (g2 - 1416) + square (g3 - 254) + square (g4 - 673) + square (g5 - 90) + square (g6 - 4746) + square (g7 - 867)
+  else square (g1 - 79) + square (g2 - 3987) + square (g3 - 244) + square (g4 - 758) + square (g5 - 44) + square (g6 - 2431) + square (g7 - 1148)
+
+(* On slopes only barren land, shrub and trees count. *)
+let[@def] slope_centre (k : int) (g1 : int) (g3 : int) (g6 : int) =
+  if k = 0 then square (g1 - 17) + square (g3 - 78) + square (g6 - 1824)
+  else square (g1 - 0) + square (g3 - 0) + square (g6 - 5614)
+
+let[@def] is_plain_label (g1 : int) (g2 : int) (g3 : int) (g4 : int) (g5 : int) (g6 : int) (g7 : int) (k : int) =
+  if g1 < 0 then k = -1
+  else
+    let d0 : int = plain_centre 0 g1 g2 g3 g4 g5 g6 g7 in
+    let d1 : int = plain_centre 1 g1 g2 g3 g4 g5 g6 g7 in
+    let d2 : int = plain_centre 2 g1 g2 g3 g4 g5 g6 g7 in
+    (k = 0 && d0 <= d1 && d0 <= d2) || (k = 1 && d1 < d0 && d1 <= d2) || (k = 2 && d2 < d0 && d2 < d1)
+
+let[@def] is_slope_label (g1 : int) (g3 : int) (g6 : int) (k : int) =
+  if g1 < 0 then k = -1
+  else if slope_centre 1 g1 g3 g6 < slope_centre 0 g1 g3 g6 then k = 1 else k = 0
