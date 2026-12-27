@@ -1,0 +1,17 @@
+#!/bin/bash
+# Checks the definition, the code and the laws, links the runner to build/villages/villages, and
+# runs the worked examples of the rule. The first four files are the array library of Vox:
+# warning 228 names each of its primitives that is trusted.
+set -e; cd "$(dirname "$0")/.."; out=build/villages; mkdir -p $out
+vox=../.tools/vox/verification/library
+files=(values rounding shares best fill); own=(keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws)
+cp $vox/{vox_sequence,vox_int_sequence,vox_iarray,borrow_iarray}.ml{,i} $out/
+for m in "${files[@]}"; do cp library/$m.ml $out/; done
+for m in "${own[@]}" run edges; do cp villages/$m.ml $out/; done
+voxc=$PWD/areas/voxc; export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}; cd $out
+$voxc -O3 -w -228 -c vox_{sequence,int_sequence}.mli vox_{sequence,int_sequence}.ml vox_iarray.mli vox_iarray.ml borrow_iarray.mli borrow_iarray.ml
+$voxc -O3 -c "${files[@]/%/.ml}" "${own[@]/%/.ml}"
+cmx=(vox_sequence.cmx vox_int_sequence.cmx vox_iarray.cmx borrow_iarray.cmx "${files[@]/%/.cmx}" "${own[@]/%/.cmx}")
+$voxc -O3 "${cmx[@]}" run.ml -o villages
+$voxc -O3 "${cmx[@]}" edges.ml -o edges
+./edges
