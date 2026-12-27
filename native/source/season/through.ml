@@ -9,6 +9,7 @@ let run (files : Source_spec.input) : Source_spec.answer =
   | Some sky ->
     (match Joined.run { files; sky } with
      | Answer (_, _, r) -> r
+     | Other_name -> say "other name"
      | Other_years -> say "other years"
      | No_weather c -> say (match c with Years -> "years" | Place -> "place" | Reach -> "reach" | Records -> "records"
        | Land -> "land" | Settings -> "settings"

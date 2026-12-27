@@ -50,7 +50,7 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - What a straight side is. The sides are straight on the plane of the images, and for the maps of 10 m they are straight in degrees. In Chintamani no pixel differs: the longest side is 0.038 degrees. For made-up squares of one degree at 13 north 216 of 53,951 and 220 of 56,007 pixels differ, and for one of 0.1 degrees none.
 - What rounding does to rain. Rain is in whole micrometres, and dry and scanty weeks are found from those.
 - What to do with an outline that has no centre of a 500 m pixel. It is refused. All 114 watersheds have one.
-- `joined.ml` does not look at the name, outline and unit given beside the images. It uses those of `../whole`.
+- `joined.ml` does not look at the outline and unit given beside the images. It uses those of `../whole`. The two names have to be the same (`Other_name`). Drought is missing only with a year that has more than 10,000 km2, and `season_says` gives what an answer says of any season.
 
 ## Tests
 
@@ -60,7 +60,7 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - `joined_test.py`: crops (6,156 figures), runoff (746,928) and balance (480,168) are those of the finished pipeline. Drought has the same 12 and 3 differences. Images of another year or place and a missing season are refused.
 - `test.py`: `second.py` works out the pixels and cells again in exact fractions. No difference, and all twelve reasons for a refusal occur.
 - `edges.ml`: input on each limit of good input, and years on each limit between the classes. Only it looks at the largest sizes, at rain of 2 m, at the codes of evapotranspiration and at `Large` with exactly 10,000 km2.
-- `breaks.py`: 39 mistakes in the code alone, 69 in definition and code and 10 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 69, 42 are rejected by the proofs and 27 are found by the known answers or by the second program. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
+- `breaks.py`: 39 mistakes in the code alone, 69 in definition and code and 10 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 69, 42 are rejected by the proofs and 27 are found by the known answers or by the second program. For `joined.ml` there are 17, of which 14 are rejected by the proofs and 3 are found by `joined_test.py`. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
 
 ## Size
 

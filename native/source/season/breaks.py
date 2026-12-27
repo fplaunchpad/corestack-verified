@@ -144,12 +144,21 @@ RUN = {
      '{ Classes_spec.year; values }', '{ Classes_spec.year = min year 2017; values }')],
 }
 J = 'joined.ml'
+# Takes the drought figures away from a right answer and gives this reason.
+DROP = 'let r : Source_spec.answer = (match Source_kernel.run f with Figures g -> Figures { g with dry = None; no_dry = %s } | q -> q) in'
 JOINED = {
  'the weather that was given': [(J, 'let r = Source_kernel.run f in', 'let r = Source_kernel.run i.files in')],
      'the outline beside the images': [(J, 'let w = sky_of i in', 'let w = i.sky in')],
- 'other years': [(J, 'if not (same_years i) then', 'if false then')], 'lists of nothing': [(J, 'let a = Answer (l, x, r) in',
+ 'other years': [(J, 'else if not (same_years i) then', 'else if false then')], 'lists of nothing': [(J, 'let a = Answer (l, x, r) in',
      'let a = Answer ({ l with crop = l.cells }, x, r) in')],
- 'refuses everything': [(J, 'if not (same_years i) then', 'if true then')],
+ 'refuses everything': [(J, 'else if not (same_years i) then', 'else if true then')],
+ 'another name for every watershed': [(J, 'if not (Source_spec.same_name i.files.name i.sky.name) then', 'if true then')],
+ 'the names are not compared': [(J, 'if not (Source_spec.same_name i.files.name i.sky.name) then', 'if false then')],
+ 'the names are not in the statement': [(J, 'same_years i && Source_spec.same_name i.files.name i.sky.name && are_lists', 'same_years i && are_lists'), (J, 'if not (Source_spec.same_name i.files.name i.sky.name) then', 'if false then')],
+ 'drought is left out with no reason': [(J, 'let r = Source_kernel.run f in', DROP % 'None')],
+ 'drought is left out for the weather': [(J, 'let r = Source_kernel.run f in', DROP % 'Some Weather')],
+ 'drought is left out as too large': [(J, 'let r = Source_kernel.run f in', DROP % 'Some (Zone 0)')],
+ 'only the first season is stated': [(J, 'is_exact i l j d.season && all_exact i l rest (j + 1) m', 'is_exact i l j d.season')],
  'defined with the outline beside the images': [(J, 'region = Source_spec.region_of i.files.outline', 'region = s.region')],
      'defined with another unit': [(J, 'Shared_whole.Exact.degree ()', 'Areas.Outline_exact.degree ()')],
  'defined for images of any year': [(J, 'first i.sky = 2017 && ', '')], 'defined for any number of seasons': [(J,
