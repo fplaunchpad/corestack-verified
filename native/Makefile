@@ -191,3 +191,15 @@ library-test: library
 	python3 library/uses/compare.py
 library-breaks: library
 	python3 library/breaks.py
+
+.PHONY: terrain terrain-test terrain-breaks terrain-lean
+terrain:
+	bash terrain/build.sh
+	python3 terrain/centres.py build/terrain/centres.json 8 > build/terrain-vox/zone8.txt
+terrain-test: terrain
+	build/terrain-vox/edges
+	$(PYTHON) terrain/compare.py build/terrain-vox/run build/terrain-vox/zone8.txt build/whole/data/pixels build/terrain/landform.bin build/terrain/coarse build/terrain-scout/published
+terrain-breaks: terrain
+	python3 terrain/breaks.py
+terrain-lean: terrain
+	bash terrain/lean/compare.sh

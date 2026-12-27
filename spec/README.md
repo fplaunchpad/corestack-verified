@@ -31,6 +31,7 @@ python check.py BACKEND_GIT RAIN.json WORKDIR
 | [CropFigures](Envspec/CropFigures.lean) | the figures of `native/crops` as areas of pixels, from Cropping |
 | [Balance](Envspec/Balance.lean) | the periods, sums and storage of `native/balance`, from Missing and Time |
 | [Change](Envspec/Change.lean) | change of land cover between two periods of three years, for six themes: the rule in words and in numbers, and which sensible laws fail, from Area and ClassArea |
+| [Terrain](Envspec/Terrain.lean) | labels of terrain, and of land cover on plains and slopes, by the nearest centre: the rule in words and in numbers, when rounding cannot change a label, and which sensible laws fail, from Change, Area and CropFigures |
 | [WeeklyDrought](Envspec/WeeklyDrought.lean) | the whole-number rules of `native/drought` equal those of Drought |
 | [FirstDays](Envspec/FirstDays.lean) | runoff of 1 to 5 July from two yearly records, from Runoff and Calendar |
 
