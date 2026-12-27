@@ -1,7 +1,10 @@
 """The program on the real inputs of Chintamani: 114 watersheds, seasons 2017 to 2025.
 
 Needs native/build/inputs with raw/, and the Python of reference/inputs/README.md. It asks no server. Writes
-build/indices/{real,weekly,clear}.{bin,npz}. The bounds of the gamma distribution come from scipy and are not proved.
+build/indices/{real,weekly,clear}.{bin,npz}. The bounds of the gamma distribution
+come from the shape and scale, worked out here in floating point, and from scipy. They are not proved. A window
+gets the bounds 0 and 1, so that it is not decided, when there is no shape or one over 10,000: then the past
+totals are almost alike, and the rounding of the logarithms counts.
 
 Daily rain is only there for 7 May to 31 August. Other weeks have the total of the week on their first day.
 With the argument `weekly` all weeks do. With `clear` cloudy years do not count for the range of VCI."""
@@ -37,9 +40,16 @@ R = np.array(rain).reshape(45, 366, n_cells); cells = [D.cell.ravel()[o] for o i
 def total(i):                                            # of each window and year, over the pixels of watershed i
     w = np.bincount(cells[i], minlength=n_cells)
     return np.array([[R[y - 1981, (W.start(y, s) - dt.date(y, 1, 1)).days:(W.start(y, s + 4) - dt.date(y, 1, 1)).days].sum(0) @ w for y in range(1981, 2026)] for s in W.STARTS])
-def gamma(x, past):
-    wet = past[past > 0]; a = np.log(wet.mean()) - np.log(wet).mean(); k = (1 + np.sqrt(1 + 4 * a / 3)) / (4 * a)
-    return gammainc(k, x * k / wet.mean())
+def gamma(x, past):                                      # nan when it is not known well enough
+    wet = past[past > 0]
+    if len(wet) < 3 or wet.min() == wet.max(): return np.nan
+    a = np.log(wet.mean()) - np.log(wet).mean(); k = (1 + np.sqrt(1 + 4 * a / 3)) / (4 * a)
+    return gammainc(k, x * k / wet.mean()) if 0 < k <= 10_000 else np.nan
+def bounds(g):                                           # in billionths, with 10 more on each side
+    ok = np.isfinite(g); g = np.where(ok, g, 0)
+    return np.where(ok, np.clip(np.floor(g * 1e9) - 10, 0, None), 0).astype(int), np.where(ok, np.clip(np.ceil(g * 1e9) + 10, None, 10**9), 10**9).astype(int)
+assert np.isnan(gamma(5, np.array([5, 5, 5]))) and np.isnan(gamma(5, np.array([0, 0, 0]))) and np.isnan(gamma(9999, np.array([10000, 10001, 9999, 10000])))
+assert [int(b[0]) for b in bounds(np.array([np.nan]))] == [0, 10**9]
 tasks = []; G = np.zeros((9, 114, 22)); free = np.zeros((9, 114, 22), bool)      # free: decided without G
 for i in range(114):
     T = total(i)
@@ -47,7 +57,7 @@ for i in range(114):
 onset = np.clip(np.array(D.onset_week) - 19, 0, None)
 for j, s in enumerate(D.SEASONS):
     for i in range(114):
-        lo = np.clip(np.floor(G[j, i] * 1e9) - 10, 0, None).astype(int); hi = np.clip(np.ceil(G[j, i] * 1e9) + 10, None, 10**9).astype(int)
+        lo, hi = bounds(G[j, i])
         sown = D.sown[j, i]
         tasks.append(dict(year=s, crop=D.CROP[i], cells=cells[i], g_low=lo, g_high=hi, cloudy_years=int(name != 'clear'), least=1, onset=int(onset[j, i]) if onset[j, i] <= 24 else -1,
             sown=-1 if np.isnan(sown) else round(sown * 1e6), usual=10**8))
@@ -55,6 +65,6 @@ with open(OUT / f'{name}.bin', 'wb') as f:
     write_record(f, record)
     for t in tasks: write_task(f, t, 1)
 t0 = time.time(); got = answers(OUT / f'{name}.bin'); print(f'{len(tasks)} seasons of watersheds in {time.time() - t0:.1f} s, with reading {(OUT / f"{name}.bin").stat().st_size / 1e6:.0f} MB')
-assert None not in got
+assert len(got) == len(tasks) and None not in got, 'a season was refused'
 get = lambda k: np.array([a[k] for a in got]).reshape(9, 114, -1)
 np.savez(OUT / f'{name}.npz', G=G, free=free, **{k: get(k) for k, _ in PARTS})

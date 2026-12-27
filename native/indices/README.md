@@ -8,72 +8,96 @@ From daily rain and satellite images to the inputs of `../drought`: rain and nor
 
 By Vox, for every input within the limits below:
 
-- **Equal to the definition.** Each number is the one that `indices_spec.ml` defines from the images. The definitions are in whole numbers and exact fractions, and share no code with the program.
-- **Refusal.** The input is refused exactly when `good` is false: years, number and size of the images, places of pixels and cells, bounds of G, range of the other numbers.
-- **Order, units and missing values of the handover** (`indices_handover.ml`). Place k of each array is week or window 19 + k.
-- **Levels** (`vci_level_of`, `mai_level_of`, `spi_side_of`). The level that `../drought` gives to a VCI is that of the exact mean, and to an MAI that of the exact quotient. It finds SPI under -1.5 exactly for the verdict `Low`. For VCI this needs the flag "sure", see below.
+- **An answer for every good input.** `season_of` is total. It refuses exactly when `good` is false: years, number and size of the images, places of pixels and cells, bounds of G, range of the other numbers. Otherwise it gives a season.
+- **Equal to the definition.** Each number is the one that `indices_spec.ml` defines from the images, in whole numbers and exact fractions.
+- **VCI is the exact mean, rounded down.** The program adds the conditions as fractions, so a mean of exactly 40% is 4000.
+- **What the season holds** (`season_has`). Place k of `rain` and of `normal` is week 19 + k, each in its own array. Onset, sown area and usual area are those of the input.
+- **Levels** (`vci_level_of`, `mai_level_of`, `spi_side_of`). The level that `../drought` gives to a VCI is that of the exact mean, and to an MAI that of the exact quotient, in every window. It finds SPI under -1.5 exactly for the verdict `Low`.
 - **Laws** (`indices_laws.ml`). A window has 28 days and the composites hold each once. No condition when the lowest and highest value are equal. The highest year has condition 1 and the lowest 0. Nothing is cut off when cloudy years count. ET of at most PET gives at most 100%. Rounding can change a dry week only when twice the rain is within 1 micrometre of the normal. The SPI verdict holds for every G within the bounds.
 
 By Lean, over the real numbers (`lean/`):
 
-- `Spi.lean`: the definition of SPI with the gamma and normal distributions of Mathlib. SPI < -1.5 exactly when H < N(-1.5), and 0.066807201 < N(-1.5) < 0.066807202. The two comparisons of the program are right when the bounds of G are. The shape exists exactly when the wet years are not all alike. The unit of rain does not matter, so sums over pixels do as well as means. Cutting H as CoRE Stack does changes no comparison.
+- `Spi.lean`: the definition of SPI with the gamma and normal distributions of Mathlib, and H cut to 0.000001 and 0.999999. Every total has exactly one SPI. It is under -1.5 exactly when H < N(-1.5), and 0.066807201 < N(-1.5) < 0.066807202. The two comparisons of the program are right when the bounds of G are. The gap that the shape divides by is above 0 exactly when the wet years are not all alike. The unit of rain does not matter, so sums over pixels do as well as means.
 - `Weeks.lean`: the formula for the first day of a week is the calendar of `spec/Envspec/Weeks.lean`.
 
 The definitions in Lean and in Vox are joined by reading. No program checks that they say the same.
 
 ## What is given and not proved
 
-- **Bounds of G.** The gamma distribution comes from scipy, with 0.00000001 added on each side. In the real data all 22,572 windows need it. The closest H is 0.000088 from the limit, so an error of scipy would have to be thousands of times larger than the margin to matter.
+- **Bounds of G.** `real.py` works out the shape and scale in floating point and takes G from scipy, with 0.00000001 added on each side. Both steps can be wrong. In the real data all 22,572 windows need the bounds. A reviewer worked out all of them again with 45 digits: the largest error is 0.00000000000002, no G is outside its bounds, and the closest H is 0.000088 from the limit. The margin is not safe when past totals differ by about 1 in 10,000 or less. `real.py` leaves a window open when the shape is over 10,000. The largest shape in the real data is 8.
 - **That a gamma distribution is right for rain.** It is part of the definition.
 - **Raw data.** MOD09A1 surface reflectance, MOD16A2GF evapotranspiration (the output of a NASA model) and CHIRPS rain begin outside.
 - **Index and clear state of an image.** `index_of` and `is_clear` are proved, but our files hold what Earth Engine made of the bands. They have run only on made-up numbers.
 - **Onset, sown area and usual sown area** pass through.
 
-Trusted: Vox with Z3, Lean, the OCaml compiler, and `run.ml`, which reads the files.
+Trusted: Vox with Z3, Lean, the OCaml compiler and its big numbers, and `run.ml`, which reads the files.
 
 ## What the contracts do not say
 
 - That `crop` and `cells` belong to the same watershed, that images are in the order of time, or that a year is the year it claims to be.
-- That the copy of a list to an array works. `Copy_failed` is a possible result for good input. It is checked when the program runs, and has not occurred. `season_of` is not declared total for the same reason.
-- Which of two numbers the VCI is when it is not "sure": the mean is then within 10^-9 of a whole number of hundredths of a percent, or on it. The VCI is the number given or one more. This occurs for simple fractions such as 1/3 and 2/3, and not in the real data.
-- Whether rounding can change "scanty". There is no law for it. In the real data no window is within 14 micrometres of the limit.
-- What drought should do with an SPI that the bounds leave open. It is given as missing, and marked. This does not occur in the real data.
+- Whether rounding can change "scanty", at most 40% of the normal rain in four weeks. In the real data no window is within 14 micrometres of the limit.
+- What drought should do with an SPI that the bounds leave open. It is given as -2,000,000, which `../drought` reads as missing. This does not occur in the real data.
+- How long it takes. Fractions get longer with the number of pixels.
 
 Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 micrometres.
 
 ## What is tested
 
-Each test can fail: `breaks.py` plants 24 mistakes in the code alone, and Vox rejects all. It plants 21 in definition and code together. The proofs reject 6 and the tests find 15. "Bands exchanged" and "mixed cloud is clear" are found only by the known answers.
+`breaks.py` plants mistakes one at a time:
 
-- `edges.ml`: 99 known answers worked out by hand.
-- `test.py`: `second.py`, written from `rule.md` in exact fractions, on 600 random records with 87 refusals. No difference.
-- `real.py` and `compare.py`: Chintamani, 114 watersheds, 2017 to 2025.
+| Where | Mistakes | Found by |
+|---|---|---|
+| In the proved code alone | 44 | Vox, all |
+| In definition and code together | 54 | 14 by the laws, 40 by the tests |
+| In `run.ml` | 8 | `test.py`, all |
 
-| Real data | |
+- `edges.ml`: 121 known answers worked out by hand, with each limit from both sides. The limits, cirrus and equal wet years with a dry one are found by nothing else.
+- `test.py`: `second.py`, written from `rule.md` in exact fractions, on 600 random records with 87 refusals, and the classes too. No difference.
+- `real.py` and `compare.py`: Chintamani, 114 watersheds, 2017 to 2025. `compare.py` stops with 1 when a figure is not the one below.
+
+| Real data, 22,572 windows | |
 |---|---|
-| MAI against `build/inputs` | within the rounding everywhere |
+| MAI against `build/inputs` | within the rounding |
 | Rain and normal | within 1 micrometre from weekly totals, 3 from days |
-| VCI | within the rounding, but for watershed 40 with one index over 1 (issue 212) |
-| VCI against CoRE Stack's functions | up to 2.06 percentage points, 32 levels of 22,572 |
+| VCI | within the rounding, but for watershed 40, with one index over 1 (issue 212): up to 2.04 points, no level differs |
+| Levels of VCI that rounding to the nearest changed in `build/inputs` | 5 |
+| VCI against CoRE Stack's functions | up to 0.34 points, 2.06 in watershed 40. 32 levels differ, none of them there |
+| MAI against CoRE Stack's functions | up to 0.035 points, 5 levels differ: they round the sums of each pixel |
 | SPI under -1.5 | 423 windows, the same as CoRE Stack's functions give for the mean rain |
-| the same with the mean of the SPI of the cells | 418, 5 windows differ |
+| The same with the mean of the SPI of the cells | 418, 5 windows differ |
 | Published classes | 21,595 of 21,619 weeks |
 
 The 24 other weeks come from two choices of CoRE Stack. With the mean SPI of the cells 21,615 agree, and with VCI in whole percent for each pixel as well all 21,619.
 
-CHOICE `cloudy_years` matters most. Without cloudy years in the range the VCI level changes in 5,962 of 22,572 windows, and the class in 408 of 25,650 weeks.
+## Cloudy years make drought look worse
+
+CHOICE `cloudy_years` matters most. A year without a clear image gives the highest value of its cloudy ones, for the range too.
+
+| Without them | Changed | Less severe | More severe |
+|---|---|---|---|
+| Level of VCI, 22,572 windows | 5,962 | 5,775 | 187 |
+| Class, 25,650 weeks | 408 | 404 | 4 |
+
+The two indices go opposite ways:
+
+- **NDVI**: clouds lower the minimum in 47% of cases (pixel, window and season). That raises the condition and hides drought.
+- **NDWI**: clouds look wet. They raise the maximum in 65% of cases. That lowers the condition.
+
+VCI takes the lower of the two, which is NDWI in 72% of cases. So the second effect wins. This is one block with much cloud in the monsoon. Which of the two results is closer to the state of the crops is not known from these data.
 
 ## Run
 
-    ./build.sh                                   # proofs and programs, 7 s
-    ../build/indices/edges
+    ./build.sh                                   # proofs and programs, 5 s
+    ../build/indices/edges                       # 2 s
     ../../.tools/venv/bin/python test.py 600     # 6 s
-    ../../.tools/venv/bin/python breaks.py       # 3.5 minutes; `code` or `both` for one part
+    ../../.tools/venv/bin/python breaks.py       # `code` 15 s, `both` 95 s, `run` 20 s
     ../../.tools/venv/bin/python real.py         # 20 s; also with `weekly` and with `clear`, for compare.py
-    ../../.tools/venv/bin/python compare.py      # 9 s
-    python3 lean/check.py                        # 35 s, unpacks 3.3 GB of Mathlib from ~/.cache/mathlib
+    ../../.tools/venv/bin/python compare.py      # 15 s
+    python3 lean/check.py                        # 35 s
 
-The 1,026 seasons take about 9 s, with reading 111 MB.
+`lean/check.py` unpacks 3.3 GB of Mathlib from `~/.cache/mathlib` to `../build/indices/mathlib` and removes it at the end. With `keep` it stays.
+
+The 1,026 seasons take about 10 s, with reading 111 MB. A season with 1,000 cropland pixels that all differ takes 0.4 s, and one with 10,000 takes 15 s. One with 100,000 did not finish in 100 s. A watershed of Chintamani has about 46 pixels.
 
 ## Data that is missing
 

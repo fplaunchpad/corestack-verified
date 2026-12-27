@@ -28,23 +28,36 @@ let base ?(year = 2023) ?(pixels = 1) ?(ndvi = fun j _ _ -> List.nth [2000; 6000
     crop = ints crop; cells = ints cells; g_low = ints (List.init 22 (fun _ -> fst g)); g_high = ints (List.init 22 (fun _ -> snd g));
     cloudy_years; least; onset = 2; sown = 100; usual = 120 }
 
+type seen = { rains : int list; normals : int list; vcis : int list; mais : int list; spis : int list; labels : int list; onset : int; sown : int; usual : int }
+
 let answer name i f = match season_of i with
-  | Season (l, _) -> check name (f l)
+  | Season s ->
+    let list a = List.init (Iarray.length a) (fun i -> Iarray.get a i) in
+    check name (f { rains = list s.rain; normals = list s.normal; vcis = list s.vci; mais = list s.mai; spis = list s.spi;
+      labels = Drought_kernel.all_weeks s 25 0; onset = s.onset; sown = s.sown; usual = s.usual })
   | Refused -> check (name ^ ", refused") false
-  | Copy_failed -> check (name ^ ", copy") false
 let all v l = List.for_all (fun x -> x = v) l
-let vci name v i = answer name i (fun l -> all v l.vcis && all 0 l.vci_open)
+let vci name v i = answer name i (fun l -> all v l.vcis)
 let mai name v i = answer name i (fun l -> all v l.mais)
 let first_mai name v i = answer name i (fun l -> List.hd l.mais = v)
-let spi name v i = answer name i (fun l -> all v l.spis && all 0 l.spi_open)
+let spi name v i = answer name i (fun l -> all v l.spis)
 let years l = fun j _ _ -> List.nth l j
 
 let vegetation () =
   vci "half" 5000 (base ());
   let two a b c = fun j _ p -> List.nth (List.nth [a; b; c] j) p in
   vci "1/3 and 1/2, down" 4166 (base ~pixels:2 ~ndvi:(two [2000; 2000] [5000; 4000] [3000; 3000]) ());
-  answer "1/3 and 2/3 give 50% exactly, not sure" (base ~pixels:2 ~ndvi:(two [2000; 2000] [5000; 5000] [3000; 4000]) ())
-    (fun l -> all 4999 l.vcis && all 1 l.vci_open);
+  vci "1/3 and 2/3 give 50% exactly" 5000 (base ~pixels:2 ~ndvi:(two [2000; 2000] [5000; 5000] [3000; 4000]) ());
+  let limit = base ~pixels:2 ~crop:[0; 1] ~ndvi:(two [0; 0] [1500; 1500] [500; 700]) in
+  vci "1/3 and 7/15 give 40% exactly" 4000 (limit ());
+  (* ten seasons of rain before, all wetter: SPI is low. MAI is severe and the sown area moderate. *)
+  let dry = limit ~past:10 ~rain:(fun j _ _ -> 100 * (20 - j)) ~g:(0, 0) () in
+  answer "so VCI is moderate, and with it the class" { dry with sown = 80; usual = 100 } (fun l -> l.labels = [0; 0] @ List.init 23 (fun _ -> 2));
+  answer "a step lower it is severe" { dry with sown = 80; usual = 100; ndvi = images 3 23 2 (two [0; 0] [1500; 1500] [500; 699]) }
+    (fun l -> all 3996 l.vcis && l.labels = [0; 0] @ List.init 23 (fun _ -> 3));
+  let many = 1000 in      (* 1/3 and 2/3 of 3 m, for many m: the common denominator has hundreds of digits *)
+  vci "1,000 pixels with 500 denominators" 5000 (base ~pixels:many ~ndvi:(fun j _ p -> let m = 3 * (1 + p / 2) in
+    if j = 0 then 0 else if j = 1 then m else if p mod 2 = 0 then m / 3 else 2 * m / 3) ());
   vci "a pixel listed twice counts twice" 6666 (base ~pixels:2 ~crop:[0; 0; 1] ~ndvi:(two [0; 0] [10; 10] [10; 0]) ());
   vci "all years the same" (-1) (base ~ndvi:(fun _ _ _ -> 3000) ());
   vci "a flat pixel is left out" 5000 (base ~pixels:2 ~ndvi:(two [2000; 7] [6000; 7] [4000; 7]) ());
@@ -120,15 +133,15 @@ let index_side () =
   spi "3 in 44" (-1_500) (make 44 3 0);
   spi "3 in 45" (-1_501) (make 45 3 0);
   spi "enough dry years, any rain" (-1_500) (make 14 1 50);
-  answer "without bounds of G it is open" (make 15 1 50) (fun l -> all (-1_000_000) l.spis && all 1 l.spi_open);
+  answer "without bounds of G it is open" (make 15 1 50) (fun l -> all (-2_000_000) l.spis);
   spi "G just under" (-1_501) (make ~g:(66_807_200, 66_807_200) 4 0 50);
-  answer "G between the limits" (make ~g:(66_807_201, 66_807_201) 4 0 50) (fun l -> all (-1_000_000) l.spis && all 1 l.spi_open);
+  answer "G between the limits" (make ~g:(66_807_201, 66_807_201) 4 0 50) (fun l -> all (-2_000_000) l.spis);
   spi "G just over" (-1_500) (make ~g:(66_807_202, 66_807_202) 4 0 50);
   spi "3 wet years" (-1_501) (make ~g:(0, 0) 3 0 50);
   spi "2 wet years" (-1_000_000) (make ~g:(0, 0) 3 1 50);
   spi "wet years all the same" (-1_000_000) (base ~g:(0, 0) ~rain:(fun _ _ _ -> 7) ());
   answer "a missing day" (base ~g:(0, 0) ~rain:(fun j d _ -> if j = 3 && d = 126 then -1 else 1 + j) ())
-    (fun l -> List.hd l.spis = -1_000_000 && List.nth l.spis 1 = -1_501 && all 0 l.spi_open)
+    (fun l -> List.hd l.spis = -1_000_000 && List.nth l.spis 1 = -1_501)
 
 let refusals () =
   let refused name i = check name (match season_of i with Refused -> true | _ -> false) in
@@ -148,6 +161,25 @@ let refusals () =
   refused "bounds short" { b with g_low = ints [0] }; refused "least 0" { b with least = 0 };
   refused "onset 25" { b with onset = 25 }; refused "sown -2" { b with sown = -2 }; refused "usual -2" { b with usual = -2 }
 
+let limits () =
+  let day v = base ~rain:(fun j d _ -> if j = 3 && d = 126 then v else 0) () in
+  answer "2,000,000 um in a day" (day 2_000_000) (fun l -> List.hd l.rains = 2_000_000);
+  answer "more is missing" (day 2_000_001) (fun l -> List.hd l.rains = -1);
+  let zeros n = List.init n (fun _ -> 0) in
+  let refused name i = check name (match season_of i with Refused -> true | _ -> false) in
+  answer "100,000 pixels" (base ~crop:(zeros 100_000) ~cells:(zeros 100_000) ()) (fun l -> all 5000 l.vcis && all 28_000 l.rains);
+  refused "100,001 cropland pixels" (base ~crop:(zeros 100_001) ()); refused "100,001 cells" (base ~cells:(zeros 100_001) ());
+  vci "all from 1900" 5000 (base ~year:1902 ~past:2 ()); refused "vegetation from 1899" (base ~year:1901 ~past:1 ());
+  refused "rain from 1899" (base ~year:1902 ~past:3 ()); vci "2100" 5000 (base ~year:2100 ()); refused "2101" (base ~year:2101 ());
+  let water year first = let b = base ~year ~past:1 () in
+    { b with first_water = first; et = images (year - first + 1) 23 1 (fun _ _ _ -> 1); pet = images (year - first + 1) 23 1 (fun _ _ _ -> 2) } in
+  mai "water from 1900" 5000 (water 1903 1900); refused "water from 1899" (water 1903 1899);
+  answer "wet years all the same and a dry one" (base ~past:15 ~g:(0, 0) ~rain:(fun j _ _ -> if j = 0 then 0 else 1000) ()) (fun l -> all (-1_000_000) l.spis);
+  let first v = base ~cloudy_years:false ~clear:(fun j _ _ -> if j = 0 then v else 1) () in
+  vci "only 1 is clear" 5000 (first 1); vci "2 is not" 0 (first 2); vci "-1 is not" 0 (first (-1));
+  answer "what passes through, in its place" { (base ()) with onset = 7; sown = 8; usual = 9 }
+    (fun l -> l.onset = 7 && l.sown = 8 && l.usual = 9 && List.hd l.rains = 28_000 && List.hd l.normals = 14_000)
+
 let bands () =
   let q = Indices_green.index_of and c = Indices_green.is_clear in
   check "index 0.6" (q 4000 1000 = 6000); check "index -0.6" (q 1000 4000 = -6000);
@@ -156,6 +188,7 @@ let bands () =
   check "reflectance over 16,000" (q 16_001 100 = -1_000_000 && q 16_000 16_000 = 0);
   check "nearest" (q 8_001 7_999 = 1 && q 7_999 8_001 = -1 && q 1_601 14_399 = -7_999);
   check "halves go up" (q 4_001 3_999 = 3 && q 3_999 4_001 = -2);
+  check "bits that do not count" (List.for_all (fun b -> c b) [8; 16; 32; 64; 128; 256; 512; 2048; 4096; 8192; 16_384; 32_768] && c (3 * 256));
   check "clear" (c 0 && c 3 && c 8); check "cloudy, mixed" (not (c 1) && not (c 2));
   check "shadow" (not (c 4)); check "cloud flag" (not (c 1024)); check "no data" (not (c 65_535) && not (c (-1)))
 
@@ -165,7 +198,7 @@ let () =
       (List.init 130 (fun i -> 127 * i - 100))) (List.init 130 (fun i -> 131 * i - 200));
     for q = 0 to 65_535 do Printf.printf "%d %d\n" q (if Indices_green.is_clear q then 1 else 0) done
   end else begin
-    vegetation (); moisture (); rainfall (); index_side (); refusals (); bands ();
+    vegetation (); moisture (); rainfall (); index_side (); refusals (); limits (); bands ();
     Printf.printf "%d known answers, %d wrong\n" !seen !wrong;
     exit (if !wrong = 0 then 0 else 1)
   end

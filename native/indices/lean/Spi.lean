@@ -45,11 +45,16 @@ noncomputable def G (x : ℝ) : ℝ := cdf (gammaMeasure (shape past) (1 / scale
 /-- The probability of a total of at most `x`. -/
 noncomputable def H (x : ℝ) : ℝ := dryShare past + (1 - dryShare past) * (if 0 < x then G past x else 0)
 
-/-- There is an index: three wet years, not all alike. -/
+/-- What the program asks of the past years: at least three with rain, not all alike. The shape needs
+    only that they are not all alike (`gap_pos_iff`). Three is a CHOICE of `rule.md`. -/
 def HasSpi : Prop := 3 ≤ (wet past).card ∧ ∃ i ∈ wet past, ∃ j ∈ wet past, past i ≠ past j
 
+/-- `H` cut to 0.000001 and 0.999999. `H` is 0 when there is no rain and no dry year, and no number
+    has `N s = 0`. -/
+noncomputable def cutH (x : ℝ) : ℝ := min (max (H past x) 0.000001) 0.999999
+
 /-- `s` is the index of the total `x`. -/
-def IsSpi (x s : ℝ) : Prop := N s = H past x
+def IsSpi (x s : ℝ) : Prop := N s = cutH past x
 
 /-! ## The normal distribution -/
 
@@ -92,13 +97,17 @@ theorem exists_unique_index (h : ℝ) (h0 : 0 < h) (h1 : h < 1) : ∃! s, N s = 
   obtain ⟨s, -, hs⟩ := intermediate_value_Icc ab N_continuous.continuousOn ⟨ha.le, hb.le⟩
   exact ⟨s, hs, fun t ht => N_strictMono.injective (ht.trans hs.symm)⟩
 
-/-- The index is under -1.5 exactly when the probability is under `N (-3/2)`. No normal
-    deviate has to be computed. -/
-theorem below_iff {n : ℕ} (past : Fin n → ℝ) (x s : ℝ) (h : IsSpi past x s) :
-    s < -3/2 ↔ H past x < N (-3/2) := by
-  rw [← h, N_strictMono.lt_iff_lt]
+/-- Every total has one index, whatever the past years. -/
+theorem spi_exists_unique {n : ℕ} (past : Fin n → ℝ) (x : ℝ) : ∃! s, IsSpi past x s :=
+  exists_unique_index _ (lt_min (lt_of_lt_of_le (by norm_num) (le_max_right _ _)) (by norm_num))
+    (lt_of_le_of_lt (min_le_right _ _) (by norm_num))
 
-/-- Cutting the probability to 0.000001 and 0.999999, as CoRE Stack does, changes nothing. -/
+/-- Without the cut a season without rain would have no index when no past year was dry. -/
+theorem no_index_uncut {n : ℕ} (past : Fin n → ℝ) (d : dryShare past = 0) (s : ℝ) : N s ≠ H past 0 := by
+  have p : 0 < N s := lt_of_le_of_lt (cdf_nonneg (gaussianReal 0 1) (s-1)) (N_strictMono (by linarith : s - 1 < s))
+  simp only [H, lt_irrefl, if_false, mul_zero, add_zero, d]; exact p.ne'
+
+/-- Cutting the probability does not change on which side of `c` it lies. -/
 theorem cut_changes_nothing (h c : ℝ) (lo : 0.000001 < c) (hi : c < 0.999999) :
     min (max h 0.000001) 0.999999 < c ↔ h < c := by
   constructor
@@ -200,6 +209,15 @@ theorem N_bounds : 66807201 / 10^9 < N (-3/2) ∧ N (-3/2) < 66807202 / 10^9 := 
   constructor <;> linarith
 
 /-! ## When the index is under -1.5 -/
+
+/-- The index is under -1.5 exactly when the probability is under `N (-3/2)`, with or without the
+    cut. No normal deviate has to be computed. -/
+theorem below_iff {n : ℕ} (past : Fin n → ℝ) (x s : ℝ) (h : IsSpi past x s) :
+    s < -3/2 ↔ H past x < N (-3/2) := by
+  have b := N_bounds
+  rw [← cut_changes_nothing (H past x) (N (-3/2)) (by linarith [b.1]) (by linarith [b.2])]
+  show _ ↔ cutH past x < _
+  rw [← h, N_strictMono.lt_iff_lt]
 
 section
 variable {n : ℕ} (past : Fin n → ℝ)
@@ -344,13 +362,15 @@ theorem unit_free (hc : 0 < c) (h : HasSpi past) (x s : ℝ) :
     unfold H G dryShare
     rw [sh, sc, wet_scaled hc, gamma_scaled (shape_pos past g) p hc]
     simp [mul_pos_iff_of_pos_left hc]
-  unfold IsSpi; rw [e]
+  unfold IsSpi cutH; rw [e]
 
 end
 
 end Spi
 
-#print axioms Spi.exists_unique_index
+#print axioms Spi.spi_exists_unique
+#print axioms Spi.no_index_uncut
+#print axioms Spi.below_iff
 #print axioms Spi.N_bounds
 #print axioms Spi.never_low
 #print axioms Spi.low_is_right

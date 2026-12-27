@@ -1,53 +1,26 @@
-(* What each place of the arrays given to the drought stage is, by week and window, and that
-   the levels which that stage gives are those of the exact numbers. *)
+(* What the season given to the drought stage holds, by week and window, and that the levels which
+   that stage gives are those of the exact numbers. *)
 open Values
 open Indices_spec
 open Indices_green
 open Indices_water
 open Indices_season
 
-(* {1 Order} *)
+(* {1 What the season holds} *)
 
-let rec (rain_at @ total) (i : input) (a : int iarray) (l : int list) (w : {w : int | 0 <= w && are_rain i l w && listed a l w})
-    (k : {k : int | w <= k && k < 25}) :
-    {u : unit | k < Iarray.length a && is_rain i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item a k)} =
-  are_rain_def i l w; listed_def a l w;
-  match l with [] -> () | _ :: rest -> if k = w then () else rain_at i a rest (w + 1) k
-[@@decreases let w : int = w in 25 - w]
+let rec (at @ total) (i : input) (of_ : series) (a : int iarray) (n : {n : int | every i of_ a n}) (k : {k : int | 0 <= k && k < n}) :
+    {u : unit | right i of_ k (item a k)} =
+  every_def i of_ a n; if k = n - 1 then () else at i of_ a (n - 1) k
+[@@decreases let n : int = n in if 0 < n then n else 0]
 
-let rec (normal_at @ total) (i : input) (a : int iarray) (l : int list) (w : {w : int | 0 <= w && are_normal i l w && listed a l w})
-    (k : {k : int | w <= k && k < 25}) :
-    {u : unit | k < Iarray.length a && is_normal i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item a k)} =
-  are_normal_def i l w; listed_def a l w;
-  match l with [] -> () | _ :: rest -> if k = w then () else normal_at i a rest (w + 1) k
-[@@decreases let w : int = w in 25 - w]
-
-let rec (mai_at @ total) (i : input) (a : int iarray) (l : int list) (w : {w : int | 0 <= w && are_mai i l w && listed a l w})
-    (k : {k : int | w <= k && k < 22}) :
-    {u : unit | k < Iarray.length a && is_mai i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop (item a k)} =
-  are_mai_def i l w; listed_def a l w;
-  match l with [] -> () | _ :: rest -> if k = w then () else mai_at i a rest (w + 1) k
-[@@decreases let w : int = w in 22 - w]
-
-let rec (spi_of_window @ total) (i : input) (a : int iarray) (l : int list) (w : {w : int | 0 <= w && are_spi i l w && listed a l w})
-    (k : {k : int | w <= k && k < 22}) :
-    {u : unit | k < Iarray.length a && item a k = as_spi (verdict_in i k)} =
-  are_spi_def i l w; listed_def a l w;
-  match l with [] -> () | _ :: rest -> if k = w then () else spi_of_window i a rest (w + 1) k
-[@@decreases let w : int = w in 22 - w]
-
-(* The flag of window [k]. *)
-let[@def] rec flag (l : int list) (k : int) : int =
-  match l with [] -> 1 | o :: rest -> if k <= 0 then o else flag rest (k - 1)
-
-let rec (vci_at @ total) (i : input) (a : int iarray) (l : int list) (o : int list)
-    (w : {w : int | 0 <= w && are_vci i l o w && listed a l w}) (k : {k : int | w <= k && k < 22}) :
-    {u : unit | k < Iarray.length a && is_answer (view_of i k) i.ndvi i.ndwi i.crop { vci = item a k; sure = (flag o (k - w) = 0) }} =
-  are_vci_def i l o w; listed_def a l w; flag_def o (k - w);
-  match l with
-  | [] -> ()
-  | _ :: rest -> (match o with [] -> () | _ :: others -> if k = w then () else vci_at i a rest others (w + 1) k)
-[@@decreases let w : int = w in 22 - w]
+(* Rain and normal rain of week k, each in its own array, and what passes through. *)
+let (season_has @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s}) (k : week) :
+    {u : unit | s.onset = i.onset && s.sown = i.sown && s.usual = i.usual
+      && Iarray.length s.rain = 25 && Iarray.length s.normal = 25
+      && is_rain i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item s.rain k)
+      && is_normal i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item s.normal k)} =
+  is_season_def i s; filled_def i Rain s.rain 25; filled_def i Normal s.normal 25;
+  at i Rain s.rain 25 k; at i Normal s.normal 25 k; right_def i Rain k (item s.rain k); right_def i Normal k (item s.normal k)
 
 (* {1 The drought stage on these arrays} *)
 
@@ -61,19 +34,18 @@ let (mean_small @ total) (s : Whole.sum) (k : {k : int | 0 < k && k <= 100_000 &
   if q < 0 then Order.times (Bigint.add (big q) 1Z) 0Z kd
   else if q > 10_000 then Order.times 10_001Z (big q) kd else ()
 
-(* A window with a VCI that is sure has the level of the exact mean. *)
-let (vci_level_of @ total) (i : fit) (l : {l : lists | are_indices i l}) (s : {s : Drought_spec.season | is_season i l s})
-    (k : {k : int | 0 <= k && k < 22 && flag l.vci_open k = 0}) :
+(* The VCI of a window has the level of the exact mean. *)
+let (vci_level_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s}) (k : window) :
     {u : unit | (let n : int = Iarray.length i.crop in
       let m : int = known_pixels (view_of i k) i.ndvi i.ndwi i.crop n in
       let t : Whole.sum = total (view_of i k) i.ndvi i.ndwi i.crop n in
       Drought_spec.vci_level (Drought_spec.at s.vci 10_000 k)
       = (if m = 0 then 0 else if Indices_laws.Share.mean_under t m 4_000 then 2 else if Indices_laws.Share.mean_under t m 6_000 then 1 else 0))} =
-  are_indices_def i l; is_season_def i l s; vci_at i s.vci l.vcis l.vci_open 0 k; sizes i; view_of_def i k;
+  is_season_def i s; filled_def i Vci s.vci 22; at i Vci s.vci 22 k; right_def i Vci k (item s.vci k); sizes i; view_of_def i k;
   let r : view = view_of i k in
   let n = Iarray.length i.crop in
   let v = item s.vci k in
-  is_answer_def r i.ndvi i.ndwi i.crop { vci = v; sure = true }; is_vci_def r i.ndvi i.ndwi i.crop v;
+  is_vci_def r i.ndvi i.ndwi i.crop v;
   total_size r i.ndvi i.ndwi i.crop n; Size.within_def (total r i.ndvi i.ndwi i.crop n) (known_pixels r i.ndvi i.ndwi i.crop n);
   Drought_spec.at_def s.vci 10_000 k; item_def s.vci k; Drought_spec.vci_level_def v;
   let m = known_pixels r i.ndvi i.ndwi i.crop n in
@@ -84,15 +56,14 @@ let (vci_level_of @ total) (i : fit) (l : {l : lists | are_indices i l}) (s : {s
   end
 
 (* The MAI of a window has the level of the exact quotient. *)
-let (mai_level_of @ total) (i : fit) (l : {l : lists | are_indices i l}) (s : {s : Drought_spec.season | is_season i l s})
-    (k : {k : int | 0 <= k && k < 22}) :
+let (mai_level_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s}) (k : window) :
     {u : unit | (let n : int = Iarray.length i.crop in
       let j : int = i.year - i.first_water in
       let e : int = water i.et i.et i.pet j (window_day i.year (19 + k)) i.crop n in
       let p : int = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.crop n in
       Drought_spec.mai_level (Drought_spec.at s.mai 100_000 k)
       = (if p = 0 then 0 else if 2 * e <= p then 2 else if 4 * e <= 3 * p then 1 else 0))} =
-  are_indices_def i l; is_season_def i l s; mai_at i s.mai l.mais 0 k; sizes i;
+  is_season_def i s; filled_def i Mai s.mai 22; at i Mai s.mai 22 k; right_def i Mai k (item s.mai k); sizes i;
   let j = i.year - i.first_water in
   let n = Iarray.length i.crop in
   let q = item s.mai k in
@@ -108,8 +79,7 @@ let (mai_level_of @ total) (i : fit) (l : {l : lists | are_indices i l}) (s : {s
   end
 
 (* The drought stage finds an SPI under -1.5 exactly in the windows with the verdict [Low]. *)
-let (spi_side_of @ total) (i : fit) (l : {l : lists | are_indices i l}) (s : {s : Drought_spec.season | is_season i l s})
-    (k : {k : int | 0 <= k && k < 22}) :
+let (spi_side_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s}) (k : window) :
     {u : unit | Drought_spec.low_spi s.spi k = (match verdict_in i k with Low -> true | Not_low | Missing | Open -> false)} =
-  are_indices_def i l; is_season_def i l s; spi_of_window i s.spi l.spis 0 k;
+  is_season_def i s; filled_def i Spi s.spi 22; at i Spi s.spi 22 k; right_def i Spi k (item s.spi k);
   item_def s.spi k; Indices_laws.spi_side s.spi k (verdict_in i k)

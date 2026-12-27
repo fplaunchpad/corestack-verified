@@ -139,12 +139,6 @@ module Whole = struct
   let[@def] is_mean (s : sum) (n : int) (q : int) =
     of_int q * of_int n * s.den <= of_int 10_000 * s.num
     && of_int 10_000 * s.num < (of_int q + of_int 1) * of_int n * s.den
-
-  (* 10,000 (num / den) / n is less than 10^-9 under the whole number q *)
-  let[@def] just_under (s : sum) (n : int) (q : int) =
-    of_int 10_000 * s.num < of_int q * of_int n * s.den
-    && of_int q * of_int n * of_int 1_000_000_000 * s.den
-       < of_int 10_000_000_000_000 * s.num + of_int n * s.den
 end
 
 (* The lower of two conditions, or the one that is there. *)
@@ -298,6 +292,7 @@ let[@def] verdict (x : images) (first : int) (cells : int iarray) (s : int) (sea
     else if 66_807_202 * season <= chance (season - w) w (if rain then low else 0) then Not_low
     else Open
 
-(* What the drought stage reads, in thousandths. Only the side of -1.5 is meant. *)
+(* What the drought stage reads, in thousandths. Only the side of -1.5 is meant. It takes any
+   number under -100,000 for a missing one: [Open] has its own, so that the user can find it. *)
 let[@def] as_spi (v : verdict) =
-  match v with Missing | Open -> -1_000_000 | Low -> -1_501 | Not_low -> -1_500
+  match v with Missing -> -1_000_000 | Open -> -2_000_000 | Low -> -1_501 | Not_low -> -1_500

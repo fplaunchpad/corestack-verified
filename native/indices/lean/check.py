@@ -1,7 +1,7 @@
 """Checks Spi.lean and Weeks.lean: python3 lean/check.py. Takes no network.
 Spi.lean needs more of Mathlib than .tools/mathlib-local has built. The rest is unpacked from the
-archives in ~/.cache/mathlib to build/indices/mathlib (3.3 GB, may be deleted afterwards)."""
-import os, pathlib, re, subprocess, sys
+archives in ~/.cache/mathlib to build/indices/mathlib (3.3 GB), and removed at the end unless `keep` is given."""
+import os, pathlib, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; to = root / 'native/build/indices/mathlib'
 source = root / '.tools/mathlib-local/mathlib'; cache = pathlib.Path.home() / '.cache/mathlib'
 version = (root / '.tools/mathlib-local/lean-toolchain').read_text().strip().replace('/', '--').replace(':', '---')
@@ -32,4 +32,5 @@ def lean(file, *paths):
     return r.returncode == 0 and 'sorry' not in text and 'warning' not in text
 ok = lean('Spi.lean', *(p for p in [to / '.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')]))
 ok &= lean('Weeks.lean', root / 'spec/.lake/build/lib/lean')
+if 'keep' not in sys.argv: shutil.rmtree(to)
 print('both proved' if ok else 'FAILED'); sys.exit(not ok)

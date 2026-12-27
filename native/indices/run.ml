@@ -47,8 +47,8 @@ let () =
           first_rain = g.first_rain; rain; rain_cells = g.rain_cells;
           crop; cells; g_low; g_high; cloudy_years; least; onset; sown; usual } with
       | Refused -> line [0]
-      | Copy_failed -> line [2]
-      | Season (l, s) ->
-        line (1 :: l.rains @ l.normals @ l.vcis @ l.vci_open @ l.mais @ l.spis @ l.spi_open @ Drought_kernel.all_weeks s 25 0))
+      | Season s ->
+        let list a = List.init (Iarray.length a) (fun i -> Iarray.get a i) in
+        line (1 :: list s.rain @ list s.normal @ list s.vci @ list s.mai @ list s.spi @ Drought_kernel.all_weeks s 25 0))
     | _ -> failwith "tag"
   done

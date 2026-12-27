@@ -71,65 +71,37 @@ let[@def] good_rest (i : input) =
 
 let[@def] good (i : input) = good_years i && good_images i && good_places i && good_rest i
 
-(* {1 What the season has}  Week w is standard week 19 + w, and window w starts in it. *)
+(* {1 What the season has}  Week k is standard week 19 + k, and window k starts in it. *)
 
-let[@def] view_of (i : input) (w : int) =
-  { first = i.first_green; season = i.year - i.first_green; window = 19 + w; cloudy_years = i.cloudy_years;
+let[@def] view_of (i : input) (k : int) =
+  { first = i.first_green; season = i.year - i.first_green; window = 19 + k; cloudy_years = i.cloudy_years;
     least = i.least; clear = i.clear }
 
-let[@def] rec are_rain (i : input) (l : int list) (w : int) =
-  match l with
-  | [] -> w = 25
-  | q :: rest -> w < 25 && is_rain i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) q && are_rain i rest (w + 1)
+let[@def] verdict_in (i : input) (k : int) =
+  verdict i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item i.g_low k) (item i.g_high k)
 
-let[@def] rec are_normal (i : input) (l : int list) (w : int) =
-  match l with
-  | [] -> w = 25
-  | q :: rest -> w < 25 && is_normal i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) q && are_normal i rest (w + 1)
+type series = Rain | Normal | Vci | Mai | Spi
 
-(* 1 for a VCI that is not sure, see [Indices_green.is_answer]. *)
-let[@def] rec are_vci (i : input) (l : int list) (open_ : int list) (w : int) =
-  match l with
-  | [] -> w = 22 && (match open_ with [] -> true | _ :: _ -> false)
-  | q :: rest -> (match open_ with
-    | [] -> false
-    | o :: others -> w < 22 && is_answer (view_of i w) i.ndvi i.ndwi i.crop { vci = q; sure = (o = 0) } && are_vci i rest others (w + 1))
+(* [q] is the number of week or window [k] in a series. *)
+let[@def] right (i : input) (of_ : series) (k : int) (q : int) =
+  match of_ with
+  | Rain -> is_rain i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+  | Normal -> is_normal i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+  | Vci -> is_vci (view_of i k) i.ndvi i.ndwi i.crop q
+  | Mai -> is_mai i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop q
+  | Spi -> q = as_spi (verdict_in i k)
 
-let[@def] rec are_mai (i : input) (l : int list) (w : int) =
-  match l with
-  | [] -> w = 22
-  | q :: rest -> w < 22 && is_mai i.et i.pet i.year (i.year - i.first_water) (19 + w) i.crop q && are_mai i rest (w + 1)
+(* The first [n] numbers of an array. *)
+let[@def] rec every (i : input) (of_ : series) (a : int iarray) (n : int) =
+  if 0 < n then right i of_ (n - 1) (item a (n - 1)) && every i of_ a (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
 
-let[@def] verdict_in (i : input) (w : int) =
-  verdict i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) (item i.g_low w) (item i.g_high w)
+let[@def] filled (i : input) (of_ : series) (a : int iarray) (n : int) = Iarray.length a = n && every i of_ a n
 
-let[@def] rec are_spi (i : input) (l : int list) (w : int) =
-  match l with
-  | [] -> w = 22
-  | q :: rest -> w < 22 && q = as_spi (verdict_in i w) && are_spi i rest (w + 1)
-
-(* 1 for a window whose SPI the bounds do not decide. *)
-let[@def] rec are_open (i : input) (l : int list) (w : int) =
-  match l with
-  | [] -> w = 22
-  | q :: rest -> w < 22 && q = (match verdict_in i w with Open -> 1 | Low | Not_low | Missing -> 0) && are_open i rest (w + 1)
-
-(* The array has the list from place [w] on. *)
-let[@def] rec listed (a : int iarray) (l : int list) (w : int) =
-  match l with
-  | [] -> w = Iarray.length a
-  | q :: rest -> w < Iarray.length a && item a w = q && listed a rest (w + 1)
-
-type lists = { rains : int list; normals : int list; vcis : int list; vci_open : int list; mais : int list; spis : int list; spi_open : int list }
-
-let[@def] are_indices (i : input) (l : lists) =
-  are_rain i l.rains 0 && are_normal i l.normals 0 && are_vci i l.vcis l.vci_open 0 && are_mai i l.mais 0
-  && are_spi i l.spis 0 && are_open i l.spi_open 0
-
-let[@def] is_season (i : input) (l : lists) (s : Drought_spec.season) =
+let[@def] is_season (i : input) (s : Drought_spec.season) =
   s.onset = i.onset && s.sown = i.sown && s.usual = i.usual
-  && listed s.rain l.rains 0 && listed s.normal l.normals 0 && listed s.vci l.vcis 0 && listed s.mai l.mais 0
-  && listed s.spi l.spis 0
+  && filled i Rain s.rain 25 && filled i Normal s.normal 25
+  && filled i Vci s.vci 22 && filled i Mai s.mai 22 && filled i Spi s.spi 22
 
 (* {1 Code} *)
 
@@ -176,8 +148,8 @@ let (is_good @ total) (i : input) : {t : bool | t = good i} =
   && 1 <= i.least && is_between (-1) i.onset 24
   && is_between (-1) i.sown 100_000_000_000_000_000 && is_between (-1) i.usual 100_000_000_000_000_000
 
-type week = {w : int | 0 <= w && w <= 25}
-type window = {w : int | 0 <= w && w <= 22}
+type week = {k : int | 0 <= k && k < 25}
+type window = {k : int | 0 <= k && k < 22}
 type fit = {i : input | good i}
 
 (* What [good] says about the numbers that the parts ask for. *)
@@ -197,102 +169,72 @@ let rec (bound @ total) (x : int iarray) (a : int) (b : int) (n : {n : int | 0 <
   if k = n - 1 then () else bound x a b (n - 1) k
 [@@decreases let n : int = n in n]
 
-let rec (rains_of @ total) (i : fit) (w : week) : {l : int list | are_rain i l w} =
-  if w = 25 then begin let l : int list = [] in ghost_ (are_rain_def i l w); l end
-  else begin
-    ghost_ (sizes i);
-    let q = rain_of i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) in
-    let rest = rains_of i (w + 1) in
-    let l = q :: rest in ghost_ (are_rain_def i l w); l
+let rec (every_when @ total) (i : input) (of_ : series) (a : int iarray) (n : {n : int | 0 <= n})
+    (one : ((k : {k : int | 0 <= k && k < n}) -> {u : unit | right i of_ k (item a k)}) @ total) : {u : unit | every i of_ a n} =
+  every_def i of_ a n;
+  if n = 0 then () else begin
+    let m : {m : int | m = n - 1 && 0 <= m} = n - 1 in
+    let (fewer @ total) (k : {k : int | 0 <= k && k < m}) : {u : unit | right i of_ k (item a k)} = one k in
+    every_when i of_ a m fewer; one m
   end
-[@@decreases let w : int = w in 25 - w]
+[@@decreases let n : int = n in n]
 
-let rec (normals_of @ total) (i : fit) (w : week) : {l : int list | are_normal i l w} =
-  if w = 25 then begin let l : int list = [] in ghost_ (are_normal_def i l w); l end
-  else begin
-    ghost_ (sizes i);
-    let q = normal_of i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) in
-    let rest = normals_of i (w + 1) in
-    let l = q :: rest in ghost_ (are_normal_def i l w); l
-  end
-[@@decreases let w : int = w in 25 - w]
+(* An array written out place by place, so that nothing has to be assumed about how it is filled. *)
+let (weeks_of @ total) (i : input) (of_ : series) (f : ((k : week) -> {q : int | right i of_ k q}) @ total) : {a : int iarray | filled i of_ a 25} =
+  let a : int iarray =
+    [: f 0; f 1; f 2; f 3; f 4; f 5; f 6; f 7; f 8; f 9; f 10; f 11; f 12;
+       f 13; f 14; f 15; f 16; f 17; f 18; f 19; f 20; f 21; f 22; f 23; f 24 :] in
+  let (one @ total) (k : week) : {u : unit | right i of_ k (item a k)} = item_def a k in
+  ghost_ (every_when i of_ a 25 one; filled_def i of_ a 25); a
 
-let rec (mais_of @ total) (i : fit) (w : window) : {l : int list | are_mai i l w} =
-  if w = 22 then begin let l : int list = [] in ghost_ (are_mai_def i l w); l end
-  else begin
-    ghost_ (sizes i);
-    let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + w) i.crop in
-    let rest = mais_of i (w + 1) in
-    let l = q :: rest in ghost_ (are_mai_def i l w); l
-  end
-[@@decreases let w : int = w in 22 - w]
+let (windows_of @ total) (i : input) (of_ : series) (f : ((k : window) -> {q : int | right i of_ k q}) @ total) : {a : int iarray | filled i of_ a 22} =
+  let a : int iarray =
+    [: f 0; f 1; f 2; f 3; f 4; f 5; f 6; f 7; f 8; f 9; f 10; f 11; f 12;
+       f 13; f 14; f 15; f 16; f 17; f 18; f 19; f 20; f 21 :] in
+  let (one @ total) (k : window) : {u : unit | right i of_ k (item a k)} = item_def a k in
+  ghost_ (every_when i of_ a 22 one; filled_def i of_ a 22); a
 
-type two = { first : int list; second : int list }
+let (rain_in @ total) (i : fit) (k : week) : {q : int | right i Rain k q} =
+  ghost_ (sizes i);
+  let q = rain_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) in ghost_ (right_def i Rain k q); q
 
-let rec (vcis_of @ total) (i : fit) (w : window) : {t : two | are_vci i t.first t.second w} =
-  if w = 22 then begin
-    let l : int list = [] in ghost_ (are_vci_def i l l w); { first = l; second = l }
-  end else begin
-    ghost_ (sizes i; view_of_def i w);
-    let r : view = { first = i.first_green; season = i.year - i.first_green; window = 19 + w;
-      cloudy_years = i.cloudy_years; least = i.least; clear = i.clear } in
-    let a = vci_of r i.ndvi i.ndwi i.crop in
-    let o = if a.sure then 0 else 1 in
-    let rest = vcis_of i (w + 1) in
-    let l = a.vci :: rest.first in
-    let m = o :: rest.second in
-    ghost_ (are_vci_def i l m w);
-    { first = l; second = m }
-  end
-[@@decreases let w : int = w in 22 - w]
+let (normal_in @ total) (i : fit) (k : week) : {q : int | right i Normal k q} =
+  ghost_ (sizes i);
+  let q = normal_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) in ghost_ (right_def i Normal k q); q
 
-let rec (spis_of @ total) (i : fit) (w : window) : {t : two | are_spi i t.first w && are_open i t.second w} =
-  if w = 22 then begin
-    let l : int list = [] in ghost_ (are_spi_def i l w; are_open_def i l w); { first = l; second = l }
-  end else begin
-    ghost_ (sizes i; verdict_in_def i w; good_def i; good_rest_def i;
-            bound i.g_low 0 1_000_000_000 22 w; bound i.g_high 0 1_000_000_000 22 w);
-    let v = verdict_of i.rain i.first_rain i.cells (19 + w) (i.year - i.first_rain) (get i.g_low w) (get i.g_high w) in
-    let q = spi_of v in
-    let o = match v with Open -> 1 | Low | Not_low | Missing -> 0 in
-    let rest = spis_of i (w + 1) in
-    let l = q :: rest.first in
-    let m = o :: rest.second in
-    ghost_ (are_spi_def i l w; are_open_def i m w);
-    { first = l; second = m }
-  end
-[@@decreases let w : int = w in 22 - w]
+let (vci_in @ total) (i : fit) (k : window) : {q : int | right i Vci k q} =
+  ghost_ (sizes i; view_of_def i k);
+  let r : view = { first = i.first_green; season = i.year - i.first_green; window = 19 + k;
+    cloudy_years = i.cloudy_years; least = i.least; clear = i.clear } in
+  let q = vci_of r i.ndvi i.ndwi i.crop in ghost_ (right_def i Vci k q); q
 
-(* The numbers of a list as an array. The copy is checked when the program runs. *)
-let rec (same @ total) (a : int iarray) (l : int list) (w : {w : int | 0 <= w}) : {b : bool | b = listed a l w} =
-  ghost_ (listed_def a l w);
-  match l with
-  | [] -> w = Iarray.length a
-  | q :: rest -> w < Iarray.length a && get a w = q && same a rest (w + 1)
+let (mai_in @ total) (i : fit) (k : window) : {q : int | right i Mai k q} =
+  ghost_ (sizes i);
+  let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
 
-type result = Refused | Copy_failed | Season of lists * Drought_spec.season
+let (side_in @ total) (i : fit) (k : window) : {v : verdict | v === verdict_in i k} =
+  ghost_ (sizes i; verdict_in_def i k; good_def i; good_rest_def i;
+          bound i.g_low 0 1_000_000_000 22 k; bound i.g_high 0 1_000_000_000 22 k);
+  verdict_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (get i.g_low k) (get i.g_high k)
+
+type result = Refused | Season of Drought_spec.season
 
 let[@def] is_result (i : input) (r : result) =
   match r with
   | Refused -> not (good i)
-  | Copy_failed -> good i
-  | Season (l, s) -> good i && are_indices i l && is_season i l s
+  | Season s -> good i && is_season i s
 
-let season_of (i : input) : {r : result | is_result i r} =
+(* Total: every input gets one of the two. *)
+let (season_of @ total) (i : input) : {r : result | is_result i r} =
   if is_good i then begin
     let g : fit = i in
     ghost_ (sizes g);
-    let rains = rains_of g 0 in
-    let normals = normals_of g 0 in
-    let v = vcis_of g 0 in
-    let mais = mais_of g 0 in
-    let p = spis_of g 0 in
-    let l : lists = { rains; normals; vcis = v.first; vci_open = v.second; mais; spis = p.first; spi_open = p.second } in
-    let rain = Iarray.of_list rains in let normal = Iarray.of_list normals in
-    let vci = Iarray.of_list v.first in let mai = Iarray.of_list mais in let spi = Iarray.of_list p.first in
-    if same rain rains 0 && same normal normals 0 && same vci v.first 0 && same mai mais 0 && same spi p.first 0 then begin
-      let s : Drought_spec.season = { onset = i.onset; rain; normal; spi; vci; mai; sown = i.sown; usual = i.usual } in
-      let r = Season (l, s) in
-      ghost_ (are_indices_def i l; is_season_def i l s; is_result_def i r); r
-    end else begin ghost_ (is_result_def i Copy_failed); Copy_failed end
+    let rain = weeks_of g Rain (fun k -> rain_in g k) in
+    let normal = weeks_of g Normal (fun k -> normal_in g k) in
+    let vci = windows_of g Vci (fun k -> vci_in g k) in
+    let mai = windows_of g Mai (fun k -> mai_in g k) in
+    let spi = windows_of g Spi (fun k -> let q = spi_of (side_in g k) in ghost_ (right_def g Spi k q); q) in
+    let s : Drought_spec.season = { onset = i.onset; rain; normal; spi; vci; mai; sown = i.sown; usual = i.usual } in
+    let r = Season s in
+    ghost_ (is_season_def i s; is_result_def i r); r
   end else begin ghost_ (is_result_def i Refused); Refused end

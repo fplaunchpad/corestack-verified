@@ -208,4 +208,4 @@ let (verdict_of @ total) (x : images) (first : int) (cells : cropland) (s : {w :
 
 let (spi_of @ total) (v : verdict) : {s : int | s = as_spi v} =
   ghost_ (as_spi_def v);
-  match v with Missing | Open -> -1_000_000 | Low -> -1_501 | Not_low -> -1_500
+  match v with Missing -> -1_000_000 | Open -> -2_000_000 | Low -> -1_501 | Not_low -> -1_500

@@ -16,7 +16,7 @@ def write_task(f, t, cut=0):
     f.write(i32(2, cut, t['year']))
     for k in ('crop', 'cells', 'g_low', 'g_high'): f.write(ints(t[k]))
     f.write(i32(t['cloudy_years'], t['least'], t['onset'])); f.write(i64(t['sown'], t['usual']))
-PARTS = (('rain', 25), ('normal', 25), ('vci', 22), ('vci_open', 22), ('mai', 22), ('spi', 22), ('open', 22), ('labels', 25))
+PARTS = (('rain', 25), ('normal', 25), ('vci', 22), ('mai', 22), ('spi', 22), ('labels', 25))
 def answers(path, program=OUT / 'run'):
     out = []
     for l in subprocess.run([str(program), str(path)], capture_output=True, text=True, check=True).stdout.splitlines():

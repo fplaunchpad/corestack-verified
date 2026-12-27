@@ -50,13 +50,25 @@ def fallen(r, cells, year, w, weeks):
     v = [at(r['rain'], 366 * (year - r['first_rain']) + d - 1, c) for c in cells for d in days_of(year, w, weeks)]
     return None if any(x is None or not 0 <= x <= 2000000 for x in v) else sum(v)
 def spi(r, t, s, g_low, g_high):
-    """In thousandths as handed over, and whether the bounds leave it open."""
+    """In thousandths as handed over: only the side of -1.5. -1,000,000 is missing, -2,000,000 not decided."""
     past = [fallen(r, t['cells'], y, s, 4) for y in range(r['first_rain'], t['year'])]; x = fallen(r, t['cells'], t['year'], s, 4)
-    if x is None or None in past: return -10**6, 0
+    if x is None or None in past: return -10**6
     wet = [v for v in past if v > 0]; q = F(len(past) - len(wet), len(past))
-    if len(wet) < 3 or len(set(wet)) == 1: return -10**6, 0
+    if len(wet) < 3 or len(set(wet)) == 1: return -10**6
     a, b = (q + (1 - q) * (F(g, 10**9) if x else 0) for g in (g_low, g_high))
-    return (-1501, 0) if b < LOW else (-1500, 0) if a >= HIGH else (-10**6, 1)
+    return -1501 if b < LOW else -1500 if a >= HIGH else -2 * 10**6
+
+def classes(g, t):
+    """The class of each week after ../drought/README.md: 0 none, 1 mild, 2 moderate, 3 severe."""
+    r, n = g['rain'], g['normal']; share = F(t['sown'], t['usual']) if t['sown'] >= 0 and t['usual'] > 0 else 1
+    def window(w):
+        if not 0 <= t['onset'] <= w: return 0
+        four = range(w, w + 4); known = all(r[i] >= 0 and n[i] >= 0 for i in four); a, b = sum(r[i] for i in four), sum(n[i] for i in four)
+        if not (known and (all(2 * r[i] < n[i] for i in four) or b > 0 and F(a, b) <= F(2, 5)) or g['spi'][w] == -1501): return 0
+        v, m = g['vci'][w], g['mai'][w]
+        levels = sorted((0 if v < 0 or v >= 6000 else 1 if v >= 4000 else 2, 0 if m < 0 or m > 7500 else 1 if m > 5000 else 2, 0 if share >= F(85, 100) else 1 if share > F(3, 4) else 2))
+        return 3 if levels[0] >= 1 and levels[1] == 2 else 2 if levels[1] >= 1 else 1
+    k = [window(w) for w in range(22)]; return [max(k[max(0, w - 3):w + 1]) for w in range(25)]
 
 def good(r, t):
     year = t['year']; span = lambda first: year - first + 1
@@ -70,13 +82,13 @@ def good(r, t):
         and t['least'] >= 1 and -1 <= t['onset'] <= 24 and all(-1 <= t[k] <= 10**17 for k in ('sown', 'usual')))
 
 def season(r, t):
-    """Rain, normal, VCI, MAI, SPI and its open windows, or [0] when refused."""
+    """Rain, normal, VCI, MAI, SPI and the classes, or None when refused."""
     if not good(r, t): return None
     year = t['year']; mean = lambda s, n: -1 if s is None else half_up(F(s, n))
     rain = [mean(fallen(r, t['cells'], year, w, 1), len(t['cells'])) for w in range(19, 44)]; normal = []
     for w in range(19, 44):
         past = [fallen(r, t['cells'], y, w, 1) for y in range(r['first_rain'], year)]
         normal.append(-1 if None in past else mean(sum(past), len(past) * len(t['cells'])))
-    s = [spi(r, t, w, t['g_low'][w - 19], t['g_high'][w - 19]) for w in range(19, 41)]
-    return dict(rain=rain, normal=normal, vci=[vci(r, t, w) for w in range(19, 41)], mai=[mai(r, t, w) for w in range(19, 41)],
-        spi=[a for a, _ in s], open=[b for _, b in s])
+    g = dict(rain=rain, normal=normal, vci=[vci(r, t, w) for w in range(19, 41)], mai=[mai(r, t, w) for w in range(19, 41)],
+        spi=[spi(r, t, w, t['g_low'][w - 19], t['g_high'][w - 19]) for w in range(19, 41)])
+    return dict(g, labels=classes(g, t))

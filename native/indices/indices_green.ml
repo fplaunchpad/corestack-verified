@@ -197,30 +197,7 @@ let (condition_of @ total) (r : season_view) (x : images) (p : int) :
   end
   else { top = 0; bottom = 0 }
 
-(* {1 The mean over the pixels}  In units of 10^-13. The products are exact in [Whole]. *)
-
-(* [q] is the whole number below 10^13 a / b. It is exact when nothing is left over. *)
-type part = #{ q : int; exact : bool }
-
-module Part = struct
-  open Bigint
-  let[@def] near (f : fraction) (q : int) (exact : bool) =
-    of_int q * of_int f.bottom <= of_int 10_000_000_000_000 * of_int f.top
-    && of_int 10_000_000_000_000 * of_int f.top < (of_int q + of_int 1) * of_int f.bottom
-    && (if exact then of_int 10_000_000_000_000 * of_int f.top <= of_int q * of_int f.bottom
-        else of_int q * of_int f.bottom < of_int 10_000_000_000_000 * of_int f.top)
-end
-
-type unit_fraction = {f : fraction | 0 <= f.top && f.top <= f.bottom && f.bottom <= 20_000}
-type proper = {f : unit_fraction | 0 < f.bottom}
-
-let (part_of @ total) (f : proper) :
-    {t : part | Part.near f t.#q t.#exact && 0 <= t.#q && t.#q <= 10_000_000_000_000} =
-  let n = 10_000_000_000_000 * f.top in
-  let q = Int.Refined.div n f.bottom in
-  let e = Int.Refined.rem n f.bottom = 0 in
-  ghost_ (Part.near_def f q e);
-  #{ q; exact = e }
+(* {1 The mean over the pixels}  In exact fractions. *)
 
 (* Products of exact numbers keep their order. *)
 module Order = struct
@@ -229,175 +206,57 @@ module Order = struct
       {u : unit | a * c <= b * c} = ()
   let (strict @ total) (a : Bigint.t) (b : {b : Bigint.t | a < b}) (c : {c : Bigint.t | 0Z < c}) :
       {u : unit | a * c < b * c} = ()
-
-  (* s x / c <= p <= s y / d gives x / c <= y / d *)
-  let (cross @ total) (s : {s : Bigint.t | 0Z < s}) (x : Bigint.t) (y : Bigint.t) (c : {c : Bigint.t | 0Z < c})
-      (d : {d : Bigint.t | 0Z < d}) (p : {p : Bigint.t | s * x <= p * c && p * d <= s * y}) :
-      {u : unit | x * d <= y * c} =
-    times (s * x) (p * c) d; times (p * d) (s * y) c
-
-  let (cross_strict @ total) (s : {s : Bigint.t | 0Z < s}) (x : Bigint.t) (y : Bigint.t) (c : {c : Bigint.t | 0Z < c})
-      (d : {d : Bigint.t | 0Z < d}) (p : {p : Bigint.t | s * x <= p * c && p * d < s * y}) :
-      {u : unit | x * d < y * c} =
-    times (s * x) (p * c) d; strict (p * d) (s * y) c
 end
 
 let big = Bigint.of_int
 
-(* The condition with the smaller part is the lower one. *)
-let (picks_first @ total) (a : proper) (b : proper) (q : int) (e : bool) (p : int)
-    (g : {g : bool | Part.near a q e && Part.near b p g && (q < p || (q = p && e)) && 0 <= q && p <= 10_000_000_000_000}) :
-    {u : unit | Whole.no_more a b} =
-  Part.near_def a q e; Part.near_def b p g; Whole.no_more_def a b;
-  if q < p then Order.times (Bigint.add (big q) 1Z) (big p) (big a.bottom) else ();
-  Order.cross (big 10_000_000_000_000) (big a.top) (big b.top) (big a.bottom) (big b.bottom) (big p)
-
-let (picks_second @ total) (a : proper) (b : proper) (q : int) (e : bool) (p : int)
-    (g : {g : bool | Part.near a q e && Part.near b p g && (p < q || (q = p && g && not e)) && 0 <= p && q <= 10_000_000_000_000}) :
-    {u : unit | not (Whole.no_more a b)} =
-  Part.near_def a q e; Part.near_def b p g; Whole.no_more_def a b;
-  if p < q then begin
-    Order.times (Bigint.add (big p) 1Z) (big q) (big b.bottom);
-    Order.strict (Bigint.mul (big 10_000_000_000_000) (big b.top)) (Bigint.mul (big q) (big b.bottom)) (big a.bottom);
-    Order.times (Bigint.mul (big q) (big a.bottom)) (Bigint.mul (big 10_000_000_000_000) (big a.top)) (big b.bottom)
-  end else
-    Order.cross_strict (big 10_000_000_000_000) (big b.top) (big a.top) (big b.bottom) (big a.bottom) (big p)
-
-let (condition_small @ total) (r : season_view) (ndvi : images) (ndwi : images) (p : int) :
-    {u : unit | 0 <= (pixel r ndvi ndwi p).top && (pixel r ndvi ndwi p).top <= (pixel r ndvi ndwi p).bottom
-      && (pixel r ndvi ndwi p).bottom <= 20_000} =
-  let a = condition_of r ndvi p in
-  let b = condition_of r ndwi p in
-  pixel_def r ndvi ndwi p; lower_def a b
-
-(* The condition of a pixel, as a part. A missing one has [there = false]. *)
-type pixel_part = #{ there : bool; q : int; exact : bool }
-
 let (pixel_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (p : int) :
-    {t : pixel_part | t.#there = (0 < (pixel r ndvi ndwi p).bottom) && 0 <= (pixel r ndvi ndwi p).top
-      && 0 <= (pixel r ndvi ndwi p).bottom
-      && (t.#there = false || (Part.near (pixel r ndvi ndwi p) t.#q t.#exact && 0 <= t.#q && t.#q <= 10_000_000_000_000))} =
+    {f : fraction | f === pixel r ndvi ndwi p && 0 <= f.top && f.top <= f.bottom && f.bottom <= 20_000} =
   let a = condition_of r ndvi p in
   let b = condition_of r ndwi p in
-  ghost_ (pixel_def r ndvi ndwi p; lower_def a b);
-  if a.bottom = 0 then begin
-    if b.bottom = 0 then #{ there = false; q = 0; exact = true }
-    else let t = part_of b in #{ there = true; q = t.#q; exact = t.#exact }
-  end else if b.bottom = 0 then let t = part_of a in #{ there = true; q = t.#q; exact = t.#exact }
-  else begin
-    let s = part_of a in
-    let t = part_of b in
-    if s.#q < t.#q || (s.#q = t.#q && s.#exact) then begin
-      ghost_ (picks_first a b s.#q s.#exact t.#q t.#exact);
-      #{ there = true; q = s.#q; exact = s.#exact }
-    end else begin
-      ghost_ (if t.#q < s.#q || t.#exact then picks_second a b s.#q s.#exact t.#q t.#exact else ();
-              Part.near_def a s.#q s.#exact; Part.near_def b t.#q t.#exact);
-      #{ there = true; q = t.#q; exact = t.#exact }
-    end
-  end
+  ghost_ (pixel_def r ndvi ndwi p; lower_def a b; Whole.no_more_def a b);
+  if a.bottom = 0 then b else if b.bottom = 0 then a
+  else if Bigint.( <= ) (Bigint.mul (big a.top) (big b.bottom)) (Bigint.mul (big b.top) (big a.bottom)) then a else b
 
-(* {2 The sum}  [q] is under the sum of the conditions, and [q + m] not, where [m] is the number
-   of pixels with something left over. *)
-type tally = { k : int; q : int; m : int }
-
-module Bounds = struct
-  open Bigint
-  let[@def] hold (s : Whole.sum) (q : int) (m : int) =
-    0Z < s.den && of_int q * s.den <= of_int 10_000_000_000_000 * s.num
-    && of_int 10_000_000_000_000 * s.num <= (of_int q + of_int m) * s.den
-    && (of_int m = 0Z || of_int 10_000_000_000_000 * s.num < (of_int q + of_int m) * s.den)
-end
-
-let (grow @ total) (s : Whole.sum) (q : {q : int | 0 <= q && q <= 1_000_000_000_000_000_000})
-    (m : {m : int | 0 <= m && m <= 100_000 && Bounds.hold s q m}) (f : proper) (p : {p : int | 0 <= p && p <= 10_000_000_000_000})
-    (e : {e : bool | Part.near f p e}) :
-    {u : unit | Bounds.hold (Whole.add s f) (q + p) (if e then m else m + 1)} =
-  let n = if e then m else m + 1 in
-  Bounds.hold_def s q m; Part.near_def f p e; Whole.add_def s f; Bounds.hold_def (Whole.add s f) (q + p) n;
-  let ten = big 10_000_000_000_000 in
-  let b = big f.bottom in let a = big f.top in
-  let left = Bigint.mul ten s.num in let part = Bigint.mul ten a in
-  Order.strict 0Z s.den b;
-  Order.times (Bigint.mul (big q) s.den) left b;
-  Order.times (Bigint.mul (big p) b) part s.den;
-  Order.times left (Bigint.mul (Bigint.add (big q) (big m)) s.den) b;
-  if m = 0 then () else Order.strict left (Bigint.mul (Bigint.add (big q) (big m)) s.den) b;
-  if e then Order.times part (Bigint.mul (big p) b) s.den
-  else Order.strict part (Bigint.mul (Bigint.add (big p) 1Z) b) s.den
-
-let[@def] fits_tally (r : view) (ndvi : images) (ndwi : images) (crop : int iarray) (n : int) (t : tally) =
-  t.k = known_pixels r ndvi ndwi crop n && 0 <= t.m && t.m <= t.k && t.k <= n
-  && 0 <= t.q && t.q <= 10_000_000_000_000 * t.k
-  && Bounds.hold (total r ndvi ndwi crop n) t.q t.m
-
-type cropland = {c : int iarray | Iarray.length c <= 100_000}
-
-let rec (tally_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland)
-    (n : {n : int | 0 <= n && n <= Iarray.length crop}) (t : {t : tally | fits_tally r ndvi ndwi crop n t}) :
-    {t : tally | fits_tally r ndvi ndwi crop (Iarray.length crop) t} =
-  if n = Iarray.length crop then t
-  else begin
-    let p = get crop n in
-    let x = pixel_of r ndvi ndwi p in
-    ghost_ (fits_tally_def r ndvi ndwi crop n t; total_def r ndvi ndwi crop (n + 1);
-            known_pixels_def r ndvi ndwi crop (n + 1));
-    if x.#there then begin
-      ghost_ (Part.near_def (pixel r ndvi ndwi p) x.#q x.#exact);
-      let u : tally = { k = t.k + 1; q = t.q + x.#q; m = (if x.#exact then t.m else t.m + 1) } in
-      ghost_ (
-        let f = pixel r ndvi ndwi p in
-        condition_small r ndvi ndwi p;
-        grow (total r ndvi ndwi crop n) t.q t.m f x.#q x.#exact;
-        fits_tally_def r ndvi ndwi crop (n + 1) u);
-      tally_of r ndvi ndwi crop (n + 1) u
-    end else begin
-      ghost_ (fits_tally_def r ndvi ndwi crop (n + 1) t);
-      tally_of r ndvi ndwi crop (n + 1) t
-    end
-  end
-[@@decreases let n : int = n in Iarray.length crop - n]
-
-(* [vci] is the VCI when [sure]. Else the true mean is within 10^-9 of the next whole number,
-   from below, or at least that number: then the VCI is [vci] or [vci + 1]. *)
-type answer = { vci : int; sure : bool }
-
-let[@def] is_answer (r : view) (ndvi : images) (ndwi : images) (crop : int iarray) (a : answer) =
-  if a.sure then is_vci r ndvi ndwi crop a.vci
-  else
-    let n : int = Iarray.length crop in
-    let k : int = known_pixels r ndvi ndwi crop n in
-    let s : Whole.sum = total r ndvi ndwi crop n in
-    0 < k && 0 <= a.vci && (is_vci r ndvi ndwi crop (a.vci + 1)
-      || (is_vci r ndvi ndwi crop a.vci && Whole.just_under s k (a.vci + 1)))
-
-let (finish @ total) (s : Whole.sum) (q : {q : int | 0 <= q && q <= 1_000_000_000_000_000_000})
-    (m : {m : int | 0 <= m && Bounds.hold s q m}) (k : {k : int | 0 < k && m <= k && k <= 100_000})
-    (v : {v : int | 0 <= v && v <= 10_000})
-    (rest : {r : int | 0 <= r && r < 1_000_000_000 * k
-      && Bigint.of_int q = Bigint.add (Bigint.mul (Bigint.of_int v) (Bigint.of_int (1_000_000_000 * k))) (Bigint.of_int r)}) :
-    {u : unit | if rest + (if m = 0 then 0 else m - 1) < 1_000_000_000 * k then Whole.is_mean s k v
-      else (Whole.is_mean s k (v + 1) || (Whole.is_mean s k v && Whole.just_under s k (v + 1)))} =
-  Bounds.hold_def s q m; Whole.is_mean_def s k v; Whole.is_mean_def s k (v + 1); Whole.just_under_def s k (v + 1);
-  let d = big (1_000_000_000 * k) in
-  let vd = Bigint.mul (big v) d in
-  Order.times vd (big q) s.den;
-  Order.times (big q) (Bigint.add vd d) s.den;
-  if rest + (if m = 0 then 0 else m - 1) < 1_000_000_000 * k then begin
-    if m = 0 then Order.strict (big q) (Bigint.add vd d) s.den
-    else Order.times (Bigint.add (big q) (big m)) (Bigint.add vd d) s.den
-  end else begin
-    Order.times (Bigint.add (big q) (big m)) (Bigint.add (Bigint.add vd d) d) s.den;
-    Order.times (Bigint.add vd d) (Bigint.add (big q) (big m)) s.den;
-    Order.times (Bigint.add (Bigint.add vd d) 1Z) (Bigint.add (big q) (big m)) s.den;
-    Order.times (big m) (big k) s.den
-  end
-
-(* The sum has a denominator above 0, and lies from 0 to the number of pixels. *)
+(* A sum with a denominator above 0, that lies from 0 to [k]. *)
 module Size = struct
   open Bigint
   let[@def] within (s : Whole.sum) (k : int) = 0Z < s.den && 0Z <= s.num && s.num <= of_int k * s.den
 end
+
+(* The same number, with a denominator that may be smaller. *)
+module Same = struct
+  open Bigint
+  let[@def] value (s : Whole.sum) (t : Whole.sum) = 0Z < t.den && s.num * t.den = t.num * s.den
+
+  let (cancel @ total) (x : Bigint.t) (y : Bigint.t) (c : {c : Bigint.t | 0Z < c && x * c = y * c}) : {u : unit | x = y} =
+    if x < y then Order.strict x y c; if y < x then Order.strict y x c; ()
+
+  let (join @ total) (s : Whole.sum) (t : {t : Whole.sum | value s t}) (u : {u : Whole.sum | value t u}) : {v : unit | value s u} =
+    value_def s t; value_def t u; value_def s u; cancel (s.num * u.den) (u.num * s.den) t.den
+
+  (* Adds a fraction. The denominator grows only when [f.bottom] does not divide it. All bottoms
+     are at most 20,000, so it stays under 40,000 bits for any number of pixels. *)
+  let (add @ total) (t : {t : Whole.sum | 0Z < t.den}) (f : {f : fraction | Stdlib.( < ) 0 f.bottom}) :
+      {u : Whole.sum | value (Whole.add t f) u} =
+    let b = of_int f.bottom in let a = of_int f.top in
+    let q = t.den / b in
+    ghost_ (Whole.add_def t f);
+    if q * b = t.den then begin
+      let u : Whole.sum = { num = t.num + a * q; den = t.den } in ghost_ (value_def (Whole.add t f) u); u
+    end else begin
+      let u : Whole.sum = { num = t.num * b + a * t.den; den = t.den * b } in ghost_ (value_def (Whole.add t f) u); u
+    end
+
+  let (add_same @ total) (s : {s : Whole.sum | 0Z < s.den}) (t : {t : Whole.sum | value s t}) (f : {f : fraction | Stdlib.( < ) 0 f.bottom}) :
+      {v : unit | value (Whole.add s f) (Whole.add t f)} =
+    value_def s t; Whole.add_def s f; Whole.add_def t f; value_def (Whole.add s f) (Whole.add t f);
+    let (scaled @ total) (b : Bigint.t) : {v : unit | (s.num * t.den) * (b * b) = (t.num * s.den) * (b * b)} = () in
+    scaled (of_int f.bottom)
+end
+
+type cropland = {c : int iarray | Iarray.length c <= 100_000}
+type tally = { k : int; sum : Whole.sum }
 
 let rec (total_size @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland)
     (n : {n : int | 0 <= n && n <= Iarray.length crop}) :
@@ -409,9 +268,7 @@ let rec (total_size @ total) (r : season_view) (ndvi : images) (ndwi : images) (
     total_size r ndvi ndwi crop (n - 1);
     let s = total r ndvi ndwi crop (n - 1) in let k = known_pixels r ndvi ndwi crop (n - 1) in
     Size.within_def s k;
-    let p = item crop (n - 1) in
-    condition_small r ndvi ndwi p;
-    let f = pixel r ndvi ndwi p in
+    let f = pixel_of r ndvi ndwi (item crop (n - 1)) in
     if f.bottom = 0 then () else begin
       Whole.add_def s f; let b = big f.bottom in
       Order.strict 0Z s.den b; Order.times 0Z s.num b; Order.times 0Z (big f.top) s.den;
@@ -420,26 +277,67 @@ let rec (total_size @ total) (r : season_view) (ndvi : images) (ndwi : images) (
   end
 [@@decreases let n : int = n in n]
 
+let rec (tally_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland)
+    (n : {n : int | 0 <= n && n <= Iarray.length crop})
+    (t : {t : tally | t.k = known_pixels r ndvi ndwi crop n && Same.value (total r ndvi ndwi crop n) t.sum}) :
+    {t : tally | t.k = known_pixels r ndvi ndwi crop (Iarray.length crop) && Same.value (total r ndvi ndwi crop (Iarray.length crop)) t.sum} =
+  if n = Iarray.length crop then t
+  else begin
+    let f = pixel_of r ndvi ndwi (get crop n) in
+    ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+            Size.within_def (total r ndvi ndwi crop n) t.k);
+    if f.bottom = 0 then tally_of r ndvi ndwi crop (n + 1) t
+    else begin
+      ghost_ (Same.value_def (total r ndvi ndwi crop n) t.sum);
+      let u = Same.add t.sum f in
+      ghost_ (let s = total r ndvi ndwi crop n in Same.add_same s t.sum f; Same.join (Whole.add s f) (Whole.add t.sum f) u);
+      tally_of r ndvi ndwi crop (n + 1) { k = t.k + 1; sum = u }
+    end
+  end
+[@@decreases let n : int = n in Iarray.length crop - n]
+
+(* The whole number [q] with q d <= m < (q + 1) d, by halving. *)
+let rec (halve @ total) (m : Bigint.t) (d : Bigint.t) (low : {q : int | 0 <= q && Bigint.( <= ) (Bigint.mul (Bigint.of_int q) d) m})
+    (high : {q : int | low < q && q <= 10_001 && Bigint.( < ) m (Bigint.mul (Bigint.of_int q) d)}) :
+    {q : int | 0 <= q && q <= 10_000 && Bigint.( <= ) (Bigint.mul (Bigint.of_int q) d) m
+      && Bigint.( < ) m (Bigint.mul (Bigint.add (Bigint.of_int q) 1Z) d)} =
+  if high = low + 1 then low
+  else begin
+    let q = Int.Refined.div (low + high) 2 in
+    if Bigint.( <= ) (Bigint.mul (big q) d) m then halve m d q high else halve m d low q
+  end
+[@@decreases let low : int = low in let high : int = high in high - low]
+
+(* A mean of [t] is one of [s]. *)
+let (carry @ total) (s : {s : Whole.sum | Bigint.( < ) 0Z s.den}) (t : {t : Whole.sum | Same.value s t}) (k : int) (q : {q : int | Whole.is_mean t k q}) :
+    {u : unit | Whole.is_mean s k q} =
+  Same.value_def s t; Whole.is_mean_def s k q; Whole.is_mean_def t k q;
+  let a = Bigint.mul (big q) (big k) in let b = Bigint.mul (Bigint.add (big q) 1Z) (big k) in
+  let m = Bigint.mul 10_000Z t.num in let n = Bigint.mul 10_000Z s.num in
+  Order.times (Bigint.mul a t.den) m s.den; Order.strict m (Bigint.mul b t.den) s.den;
+  if Bigint.( < ) n (Bigint.mul a s.den) then Order.strict n (Bigint.mul a s.den) t.den;
+  if Bigint.( <= ) (Bigint.mul b s.den) n then Order.times (Bigint.mul b s.den) n t.den; ()
+
+let (small_sum @ total) (s : Whole.sum) (t : {t : Whole.sum | Same.value s t}) (k : {k : int | 0 < k && Size.within s k}) :
+    {u : unit | Size.within t k} =
+  Same.value_def s t; Size.within_def s k; Size.within_def t k;
+  let kt = Bigint.mul (big k) t.den in
+  Order.times 0Z s.num t.den; Order.times s.num (Bigint.mul (big k) s.den) t.den;
+  if Bigint.( < ) t.num 0Z then Order.strict t.num 0Z s.den;
+  if Bigint.( < ) kt t.num then Order.strict kt t.num s.den; ()
+
 let (vci_of @ total) (r : season_view) (ndvi : images) (ndwi : images) (crop : cropland) :
-    {a : answer | is_answer r ndvi ndwi crop a && -1 <= a.vci && a.vci <= 10_000} =
-  let t0 : tally = { k = 0; q = 0; m = 0 } in
-  ghost_ (total_def r ndvi ndwi crop 0; known_pixels_def r ndvi ndwi crop 0;
-          Bounds.hold_def (total r ndvi ndwi crop 0) 0 0; fits_tally_def r ndvi ndwi crop 0 t0);
+    {q : int | is_vci r ndvi ndwi crop q && -1 <= q && q <= 10_000} =
+  let t0 : tally = { k = 0; sum = { num = 0Z; den = 1Z } } in
+  ghost_ (total_def r ndvi ndwi crop 0; known_pixels_def r ndvi ndwi crop 0; Same.value_def (total r ndvi ndwi crop 0) t0.sum);
   let t = tally_of r ndvi ndwi crop 0 t0 in
-  ghost_ (fits_tally_def r ndvi ndwi crop (Iarray.length crop) t);
-  if t.k = 0 then begin
-    let a : answer = { vci = -1; sure = true } in
-    ghost_ (is_vci_def r ndvi ndwi crop (-1); is_answer_def r ndvi ndwi crop a);
-    a
-  end else begin
-    let d = 1_000_000_000 * t.k in
-    let v = Int.Refined.div t.q d in
-    let rest = Int.Refined.rem t.q d in
-    let sure = rest + (if t.m = 0 then 0 else t.m - 1) < d in
-    let a : answer = { vci = v; sure } in
-    ghost_ (
-      let s = total r ndvi ndwi crop (Iarray.length crop) in
-      is_vci_def r ndvi ndwi crop v; is_vci_def r ndvi ndwi crop (v + 1); is_answer_def r ndvi ndwi crop a;
-      finish s t.q t.m t.k v rest);
-    a
+  ghost_ (let s = total r ndvi ndwi crop (Iarray.length crop) in total_size r ndvi ndwi crop (Iarray.length crop); Size.within_def s t.k; Same.value_def s t.sum);
+  if t.k = 0 then begin ghost_ (is_vci_def r ndvi ndwi crop (-1)); -1 end
+  else begin
+    let m = Bigint.mul 10_000Z t.sum.num in
+    let d = Bigint.mul (big t.k) t.sum.den in
+    ghost_ (small_sum (total r ndvi ndwi crop (Iarray.length crop)) t.sum t.k; Size.within_def t.sum t.k);
+    let q = halve m d 0 10_001 in
+    ghost_ (Whole.is_mean_def t.sum t.k q; carry (total r ndvi ndwi crop (Iarray.length crop)) t.sum t.k q; is_vci_def r ndvi ndwi crop q);
+    q
   end
