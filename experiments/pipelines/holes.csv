@@ -549,3 +549,52 @@ A,3,2,47,both,,no,no,,
 A,3,2,48,both,,no,no,,
 A,3,2,49,both,,no,no,,
 A,3,2,50,both,,no,no,,
+A,3,3,1,code,,no,no,,
+A,3,3,2,code,,no,no,,
+A,3,3,3,code,,no,no,,
+A,3,3,4,code,,no,no,,
+A,3,3,5,code,,no,no,,
+A,3,3,6,code,,no,no,,
+A,3,3,7,code,,no,no,,
+A,3,3,8,code,,no,no,,
+A,3,3,9,code,,no,no,,
+A,3,3,10,code,runner is not proved,yes,no,yes,
+A,3,3,11,code,runner is not proved,yes,no,yes,
+A,3,3,12,code,,no,no,,
+A,3,3,13,code,runner is not proved,yes,no,yes,
+A,3,3,14,code,runner is not proved,yes,no,yes,
+A,3,3,15,code,runner is not proved,yes,no,yes,14
+A,3,3,16,code,runner is not proved,yes,no,yes,13
+A,3,3,17,code,runner is not proved,yes,no,yes,11
+A,3,3,18,code,runner is not proved,yes,no,yes,13
+A,3,3,19,code,runner is not proved,yes,no,yes,10
+A,3,3,20,code,runner is not proved,yes,no,yes,10
+A,3,3,21,both,Same mistake twice,yes,no,yes,
+A,3,3,22,both,Same mistake twice,yes,no,yes,21
+A,3,3,23,both,,no,no,,
+A,3,3,24,both,Same mistake twice,yes,no,yes,
+A,3,3,25,both,,no,no,,
+A,3,3,26,both,Same mistake twice,yes,no,yes,24
+A,3,3,27,both,Same mistake twice,yes,no,yes,
+A,3,3,28,both,,no,no,,
+A,3,3,29,both,Same mistake twice,yes,no,yes,
+A,3,3,30,both,Same mistake twice,yes,no,yes,
+A,3,3,31,both,Same mistake twice,yes,no,yes,30
+A,3,3,32,both,Same mistake twice,yes,no,yes,
+A,3,3,33,both,Same mistake twice,yes,no,yes,32
+A,3,3,34,both,,no,no,,
+A,3,3,35,both,,no,no,,
+A,3,3,36,both,,no,no,,
+A,3,3,37,both,,no,no,,
+A,3,3,38,both,,no,no,,
+A,3,3,39,both,,no,no,,
+A,3,3,40,both,,no,no,,
+A,3,3,41,both,Same mistake twice,yes,no,yes,
+A,3,3,42,both,Same mistake twice,yes,no,yes,24
+A,3,3,43,both,Same mistake twice,yes,no,yes,
+A,3,3,44,both,Same mistake twice,yes,no,yes,41
+A,3,3,45,code,runner is not proved,yes,no,yes,11
+A,3,3,46,both,Same mistake twice,yes,no,yes,30
+A,3,3,47,both,Same mistake twice,yes,no,yes,32
+A,3,3,48,both,Same mistake twice,yes,no,yes,29
+A,3,3,49,both,Same mistake twice,yes,no,yes,24

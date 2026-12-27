@@ -20,6 +20,8 @@ CoRE Stack gives each 30 m pixel a class of suitability for plantations, from 24
 | The files of `inputs.py` against the raw files | no number differs: 2,613,636 pixels of 30 m in each map, 23,522,724 of 10 m in each year |
 | Mistakes planted by `breaks.py` | 90, all caught |
 
+`against_proof.py` compares `second.py` with the proved program of [`native/suitability`](../../native/suitability/README.md): 2,674 random maps with results and 548 refused ones, no number differs. Land without a class is 0 there and -1 here, which the rule leaves open.
+
 ## Differences from the project's code
 
 | Difference | Where seen |

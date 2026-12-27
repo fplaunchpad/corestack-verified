@@ -27,7 +27,7 @@ KC's goal is the whole way from the data to the published figure, and not 351 se
 
 | Pipeline | The proof goes from | to | Taken as given, and to be brought inside |
 |---|---|---|---|
-| Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, images of 500 m ([contract](../../native/source/whole/README.md), [with the indices](../../native/source/season/README.md)) | crops, runoff, balance, drought | the week of onset; which 500 m pixels are cropland; bounds of the gamma distribution and the ground area of a pixel, which are proved apart ([gamma](../../native/gamma/README.md), [area](../../native/ground/README.md)) |
+| Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, images of 500 m ([contract](../../native/source/whole/README.md), [with the indices](../../native/source/season/README.md)) | crops, runoff, balance, drought | proved apart, to be joined: the [week of onset](../../native/onset/README.md), [which 500 m pixels are cropland](../../native/cropland/README.md), [bounds of the gamma distribution](../../native/gamma/README.md) and the [ground area of a pixel](../../native/ground/README.md) |
 | Change of land cover | outline and the maps of six years on their grid ([contract](../../native/source/change/README.md)) | areas for six themes | the ground area of a pixel |
 | Land cover on terrain | outline, heights of the land and three land cover maps on their own grids ([contract](../../native/source/relief/README.md)) | three labels and their shares | the slopes; the ground area of a pixel, which is proved apart |
 

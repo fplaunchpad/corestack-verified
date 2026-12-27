@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 20:19 IST)
+## Priorities (updated 2026-12-27 20:50 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -12,7 +12,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### To do
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 36 proved, 49 in the five pipelines below, 218 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). The first now also has the [drought indices from rain and images](native/source/season/README.md), and the [ground area of a pixel](native/ground/README.md) is proved. The third now starts at the [heights of the land](native/source/relief/README.md). Left: that area in all three, and the [bounds of the gamma distribution](native/gamma/README.md) for SPI, which are proved and not yet used there.
-- [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one, water by season, has its version 3 and its counts. The second, plantation suitability, is being proved ([log](experiments/pipelines/log.md)).
+- [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one, water by season, has its version 3 and its counts. The second, plantation suitability, has its version 1, under review ([log](experiments/pipelines/log.md)).
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
@@ -31,16 +31,19 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Plantation suitability: version 1 of the proof, with the library frozen (tag `library-E`).
-- Water areas by season: a third reviewer attacks version 3 (tag `A-v3`), to see whether a second description of every result ends the search for gaps.
-- The week of monsoon onset and the cropland pixels, the last two calculations that the drought classes take as given.
-- One contract from files to figures: two reviews for crops, runoff and balance, under way. Change and terrain are repaired after two reviews. The drought indices are joined and under review. The landforms from elevation are joined to the terrain figures and under review. The drought indices are repaired after two reviews, which found no wrong class.
-- Bounds of the gamma distribution and the ground area of a pixel: proved, under review. The first reviewer found that the driest windows of rain get no SPI. None is in Chintamani. It is being fixed.
+- Plantation suitability: the first reviewer attacks version 1 (tag `E-v1`), and the author makes version 2 with the checklist, each without seeing the other.
+- Bounds of the gamma distribution: the author repairs the fault that both reviews led to (the driest windows of rain get no SPI; none is in Chintamani), then puts the bounds into the SPI and repairs the drought join.
+- The ground area of a pixel, worked out inside the contracts of all pipelines from files.
+- Reviews: the terrain figures from the heights of the land (first of two), and the week of onset with the cropland pixels (two).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Third reviewer of the water areas ([log](experiments/pipelines/log.md)). Version 3 accepts 20 of 40 new changes, 10 of them in the runner and 6 made in both descriptions of a figure. We had expected 0 to 3. So a second description catches slips, and does not end the search.
+- [x] 2026-12-27 Proved version 1 of plantation suitability ([what is proved](native/suitability/README.md)). It gives every number of the second program that was written apart from it. 16% of its proved lines come from the library, and we had predicted 37%.
+- [x] 2026-12-27 Proved the [week of monsoon onset](native/onset/README.md) and the [cropland pixels](native/cropland/README.md), the last two calculations that the drought classes took as given. Both give the values in use for Chintamani. They led to #991, with a fix (#992).
+- [x] 2026-12-27 Repaired the contract from files to [crops, runoff, balance and drought](native/source/whole/README.md) after two reviews. No figure of Chintamani changed.
 - [x] 2026-12-27 First reviewer of the water areas ([log](experiments/pipelines/log.md)). Of 40 changes, version 1 accepts 15, the version after a second look 8, and the one after the checklist 1. All five planted holes were found.
 - [x] 2026-12-27 Two reviews and a repair for each of the four missing steps. They found a wrong mean in our landforms without clipping, and a drought class that could be too severe at exactly 40%. Neither changed a figure of Chintamani that we had compared.
 - [x] 2026-12-27 Wrote second programs for all five pipelines, from the words of the rules alone ([log](experiments/pipelines/log.md)). They agree with CoRE Stack's functions but for known faults. This is a test, not a proof. It led to #989 and #990, and to one more case in #986.
