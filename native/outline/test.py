@@ -1,12 +1,14 @@
 """Compares the proved outlines with three other programs. Needs build.sh first, and rasterio, geopandas and
-shapely. Usage: test.py [NUMBER OF RANDOM OUTLINES]
+shapely. The parts run side by side. Usage: test.py [NUMBER OF RANDOM OUTLINES] [PROCESSES]
 
 1. The 114 watersheds of Chintamani: class-areas clip, rasterio, and centres that lie exactly on an edge.
 2. Random outlines with corners on centres, holes, slivers, touching and overlapping parts: an exact count in
-   Python that uses another rule for the same answer, class-areas clip, and rasterio away from the edges."""
-import json, pathlib, random, struct, subprocess, sys, tempfile, zipfile, zlib
+   Python that uses another rule for the same answer, class-areas clip, and rasterio away from the edges.
+3. How many of the 114 watersheds have no centre on coarse grids."""
+import contextlib, io, json, pathlib, random, struct, subprocess, sys, tempfile, zipfile, zlib
 from fractions import Fraction as F
-import geopandas, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+import geopandas, numpy as np, shapely
 from affine import Affine
 from rasterio.features import rasterize
 from shapely.geometry import MultiPolygon, Polygon, mapping
@@ -19,7 +21,7 @@ def say(name, wrong, more=''):
 def whole(x): v = F(x)*2**110; assert v.denominator == 1; return v.numerator
 def rings(polygons): return [[[tuple(map(whole, p)) for p in r] for r in part] for part in polygons]
 def inside(part, x, y):
-    """The centre moved a little to the north and, much less little, to the east is on no edge and level with no
+    """The centre moved a little to the east, and very much less to the north, is on no edge and level with no
     corner. It is inside when an odd number of edges lie west of it."""
     x, y = x*2**400+2**200, y*2**400+1; odd = False
     for r in part:
@@ -158,8 +160,9 @@ def by_clip(program, zones):
             if h and n: a[w['row']+3:w['row']+3+h, w['col']+3:w['col']+3+n] = b[w['at']:w['at']+h*n].reshape(h, n) != 254
             out.append(a)
         return out
+def outlines_of(count): rng = random.Random(1); return [outline(rng) for _ in range(count)]
 def made_up(count):
-    rng = random.Random(1); outlines = [outline(rng) for _ in range(count)]; zones = [place(z) for _, z in outlines]
+    zones = [place(z) for _, z in outlines_of(count)]
     ours = [grid_of(l) for l in answers([[X, Y, D, D, z] for z in zones])]; wrong = ties = gdal = tied = 0; differ = []
     for z, a, c in zip(zones, ours, by_clip(clip, zones)):
         e, t = exact(z, X, Y, D); wrong += int((a != e).sum()); ties += int(t.sum())
@@ -174,15 +177,17 @@ def made_up(count):
     twice = [grid_of(l) for l in answers([[X, Y, D, D, z2] for z in zones for z2 in (
         [[r[::-1] for r in p] for p in z], [[r[1:]+r[:1] for r in p] for p in z[::-1]])])]
     say('the same drawn the other way, and from another corner', sum((a != twice[2*i]).any() or (a != twice[2*i+1]).any() for i, a in enumerate(ours)))
+def near_centres(count):
     # The grid of the land cover maps, whose numbers are not short binary fractions, and corners near its centres.
-    x, y, d = 77.86866377333249, 13.717723546147155, 8.983152841195215e-05; near = [place(z, x, y, d) for _, z in outlines]
+    x, y, d = 77.86866377333249, 13.717723546147155, 8.983152841195215e-05; near = [place(z, x, y, d) for _, z in outlines_of(count)]
     ours = [grid_of(l) for l in answers([[x, y, d, d, z] for z in near])]; wrong = gdal = 0
     for z, a in zip(near, ours):
         wrong += int((a != exact(z, x, y, d)[0]).sum())
         gdal += int((a != (rasterize([(dict(type='Polygon', coordinates=[r+r[:1] for r in p]), 1) for p in z], out_shape=a.shape, transform=Affine(d, 0, x-3*d, 0, -d, y+3*d), dtype='u1') == 1)).sum())
     say('corners within rounding of the centres, exact count', wrong, f'{count} outlines'); print(f'      rasterio differs in {gdal} pixels')
+def cut_squares(count):
     # Two outlines on both sides of a line from edge to edge of a square.
-    lost = 0; cuts = []
+    rng = random.Random(2); lost = 0; cuts = []
     for _ in range(count):
         a, b = rng.randint(0, 96), rng.randint(0, 96)
         cuts += [[[[(0, 0), (a, 0), (b, 96), (0, 96)]]], [[[(a, 0), (96, 0), (96, 96), (b, 96)]]]]
@@ -191,5 +196,27 @@ def made_up(count):
     level = [rasterize([(Polygon(place([[[(0, u), (96, u), (96, v), (0, v)]]])[0][0]), 1)], out_shape=(SIZE,)*2, transform=Affine(D, 0, X, 0, -D, Y), dtype='u1') for u, v in ((0, 42), (42, 96))]
     print(f'      a square of {SIZE} rows cut level through the centres of a row: rasterio gives {int((level[0] & level[1]).sum())} pixels to both halves')
     say('squares cut by a line, pixels lost or given twice', lost, f'{count} cuts')
+
+# {1 Coarse grids}
+def coarse():
+    """Watersheds without a centre. The 500 m grid is that of MODIS, in metres on the sinusoidal projection; the corners are
+    projected in rounded numbers. The other grids are in degrees."""
+    earth, m = 6371007.181, 463.3127165279165; shape = list(geopandas.read_file(f'zip://{india}/layer.zip').geometry)
+    metres = lambda p: np.stack([earth*np.radians(p[:, 0])*np.cos(np.radians(p[:, 1])), earth*np.radians(p[:, 1])], 1)
+    for name, x, y, d, shapes in (('500 m, images', -20015109.354, 10007554.677003, m, [shapely.transform(g, metres) for g in shape]),
+            ('0.05 degrees, rain', -180, 50, .05, shape), ('0.01 degrees', -180, 50, .01, shape), ('0.1 degrees', -180, 50, .1, shape)):
+        w, _, _, n = (f(v) for f, v in zip((min, min, max, max), zip(*(g.bounds for g in shapes)))); w, n = x+(w-x)//d*d, y-(y-n)//d*d
+        lines = answers([[w, n, d, d, [[[list(p) for p in r.coords] for r in [q.exterior, *q.interiors]] for q in getattr(g, 'geoms', [g])]] for g in shapes])
+        k = [l.split(' ', 3)[3].count('1') for l in lines]; area = [g.area/d/d for g in shapes]
+        print(f'      {name}: {k.count(0)} of {len(k)} watersheds without a centre, median {int(np.median(k))} pixels, smallest area {min(area):.2f} pixels')
+def quietly(part):
+    """The part's output and its number of wrong answers."""
+    global bad
+    bad = 0; name, *args = part; text = io.StringIO()
+    with contextlib.redirect_stdout(text): globals()[name](*args)
+    return text.getvalue(), bad
 if __name__ == '__main__':
-    published(); made_up(int(sys.argv[1]) if len(sys.argv) > 1 else 300); sys.exit(min(bad, 1))
+    count = int(sys.argv[1]) if len(sys.argv) > 1 else 300; wrong = 0
+    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as pool:
+        for text, b in pool.map(quietly, [('published',), ('made_up', count), ('near_centres', count), ('cut_squares', count), ('coarse',)]): print(text, end=''); wrong += b
+    sys.exit(min(wrong, 1))

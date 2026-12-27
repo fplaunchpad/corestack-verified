@@ -106,27 +106,111 @@ let rec (in_row @ total) (g : grid) (region : region) (s : spans) (r : int) (col
   if c = col + (n - 1) then () else in_row g region s r col (n - 1) c
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-let rec (in_rows @ total) (g : grid) (region : region) (rows : spans iarray) (row : place) (col : int) (width : int)
-    (n : {n : size | n <= Iarray.length rows}) (i : {i : int | 0 <= i && i < n}) :
-    {u : unit | rows_right g region rows row col width n === false
-      || row_right g region (row_at rows i) (row + i) col width} =
-  rows_right_def g region rows row col width n;
-  if i = n - 1 then () else in_rows g region rows row col width (n - 1) i
-[@@decreases let n : int = n in if 0 < n then n else 0]
+let rec (in_rows @ total) (g : grid) (region : region) (rows : spans list) (row : place) (col : int)
+    (height : {n : size | row + n <= 2_000_000_000_000}) (width : int) (i : {i : int | 0 <= i && i < height}) :
+    {u : unit | rows_right g region rows row col height width === false
+      || (row_right g region (row_at rows i) (row + i) col width && in_order (row_at rows i) col (col + width))} =
+  rows_right_def g region rows row col height width; row_at_def rows i;
+  match rows with
+  | [] -> ()
+  | _ :: rest -> if i = 0 then () else in_rows g region rest (row + 1) col (height - 1) width (i - 1)
 
 (* The window has a pixel exactly when it belongs to the outline, wherever the pixel is. *)
 let (exact @ total) (g : grid) (region : region) (w : {w : window | window_right g region w})
     (r : int) (c : int) : {u : unit | has w r c = belongs g region r c} =
   window_right_def g region w; has_def w r c; belongs_def g region r c;
-  let height = Iarray.length w.rows in
-  if w.row <= r && r < w.row + height && w.col <= c && c < w.col + w.width then begin
-    let i : {i : int | 0 <= i && i < Iarray.length w.rows} = r - w.row in
-    in_rows g region w.rows w.row w.col w.width height i;
-    in_row g region (row_at w.rows i) r w.col w.width c
+  if w.row <= r && r < w.row + w.height && w.col <= c && c < w.col + w.width then begin
+    in_rows g region w.rows w.row w.col w.height w.width (r - w.row);
+    in_row g region (row_at w.rows (r - w.row)) r w.col w.width c
   end else begin
-    outside_def w.row w.col height w.width r c;
-    region_outside g w.row w.col height w.width region r c
+    outside_def w.row w.col w.height w.width r c;
+    region_outside g w.row w.col w.height w.width region r c
   end
+
+(* {1 The lengths of the spans} *)
+
+let[@def] rec lengths (s : spans) = match s with [] -> 0 | p :: rest -> (p.upto - p.from) + lengths rest
+
+(* The number of pixels of the outline among the [n] of row [r] from column [col] on. *)
+let[@def] rec pixels_in (g : grid) (region : region) (r : int) (col : int) (n : int) =
+  if 0 < n then (if belongs g region r (col + (n - 1)) then 1 else 0) + pixels_in g region r col (n - 1) else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The same sum for the columns west of column [h] only. *)
+let[@def] rec lengths_to (s : spans) (h : int) =
+  match s with
+  | [] -> 0
+  | p :: rest -> (if h <= p.from then 0 else if h < p.upto then h - p.from else p.upto - p.from) + lengths_to rest h
+
+let rec (none_from @ total) (s : spans) (from : place) (upto : int) (c : {c : int | upto <= c}) :
+    {u : unit | in_order s from upto === false || member s c = false} =
+  in_order_def s from upto; member_def s c;
+  match s with [] -> () | p :: rest -> if from <= p.from && p.from < p.upto && p.upto <= upto then none_from rest from (p.from - 1) c else ()
+
+let rec (one_more @ total) (s : spans) (from : place) (upto : {n : int | from - 1 <= n && n <= 2_000_000_000_000}) (h : {h : place | from <= h}) :
+    {u : unit | in_order s from upto === false
+      || (lengths_to s (h + 1) = lengths_to s h + (if member s h then 1 else 0)
+        && lengths_to s from = 0 && (h < upto || lengths_to s h = lengths s)
+        && 0 <= lengths s && lengths s <= (if from < upto then upto - from else 0)
+        && 0 <= lengths_to s h && lengths_to s h <= h - from)} =
+  in_order_def s from upto; lengths_def s; member_def s h;
+  lengths_to_def s h; lengths_to_def s (h + 1); lengths_to_def s from;
+  match s with
+  | [] -> ()
+  | p :: rest ->
+    if from <= p.from && p.from < p.upto && p.upto <= upto then begin
+      one_more rest from (p.from - 1) h; if p.from <= h then none_from rest from (p.from - 1) h else ()
+    end else ()
+
+(* The spans of a row overlap nowhere: their lengths together are its number of pixels. *)
+let rec (lengths_are @ total) (g : grid) (region : region) (s : spans) (r : int) (col : place)
+    (width : {w : size | col + w <= 2_000_000_000_000}) (n : {n : size | n <= width}) :
+    {u : unit | row_right g region s r col n === false || in_order s col (col + width) === false
+      || (lengths_to s (col + n) = pixels_in g region r col n && (n < width || lengths s = pixels_in g region r col n))} =
+  pixels_in_def g region r col n; row_right_def g region s r col n;
+  one_more s col (col + width) (col + n);
+  if n = 0 then () else begin
+    lengths_are g region s r col width (n - 1); one_more s col (col + width) (col + (n - 1))
+  end
+[@@decreases let n : int = n in n]
+
+(* {1 One right answer} *)
+
+let rec (one_framed @ total) (g : grid) (row : int) (col : int) (height : int) (width : int) (ps : point list)
+    (p : {p : point | is_among p ps}) :
+    {u : unit | all_framed g row col height width ps === false || framed g row col height width p} =
+  is_among_def p ps; all_framed_def g row col height width ps;
+  match ps with
+  | [] -> ()
+  | q :: rest ->
+    framed_def g row col height width p; framed_def g row col height width q;
+    if p.x = q.x && p.y = q.y then () else one_framed g row col height width rest p
+
+let (loses @ total) (g : grid) (ps : point list) (row : int) (col : int) (height : int) (width : int)
+    (p : {p : point | is_among p ps && (centre_y g (row - 1) < p.y || p.y <= centre_y g (row + height)
+      || p.x <= centre_x g (col - 1) || centre_x g (col + width) < p.x)}) :
+    {u : unit | all_framed g row col height width ps = false} =
+  framed_def g row col height width p; one_framed g row col height width ps p
+
+(* An outline is refused only when it has no right window at all. *)
+let (one_answer @ total) (g : grid) (region : region) (w : {w : window | window_right g region w})
+    (a : {a : answer | right g region a}) : {u : unit | match a with Outline _ -> true | _ -> false} =
+  right_def g region a; window_right_def g region w;
+  let row = w.row in let col = w.col in let height = w.height in let width = w.width in
+  let on (p : {p : point | is_among p (corners region)}) : {u : unit | framed g row col height width p} =
+    one_framed g row col height width (corners region) p in
+  match a with
+  | Outline _ -> ()
+  | Too_wide (p, c, q) ->
+    on p; on q; framed_def g row col height width p; framed_def g row col height width q;
+    if c < col then columns_go_east g c (col - 1) else columns_go_east g (col + width) (c + 40_000)
+  | Too_high (p, r, q) ->
+    on p; on q; framed_def g row col height width p; framed_def g row col height width q;
+    if r < row then rows_go_south g r (row - 1) else rows_go_south g (row + height) (r + 40_000)
+  | Too_far p ->
+    on p; framed_def g row col height width p; far_def g p;
+    columns_go_east g (-999_999_999_999) (col - 1); columns_go_east g (col + width) 999_999_999_999;
+    rows_go_south g (-999_999_999_999) (row - 1); rows_go_south g (row + height) 999_999_999_999
 
 (* {1 Two outlines on two sides of a line} *)
 

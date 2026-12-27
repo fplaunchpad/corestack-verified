@@ -49,7 +49,7 @@ let why = function
 (* {1 Watersheds} *)
 
 type window = { uid : string; region : Outline_spec.region;
-                map : Outline_map.raster -> Zone.rows; row : int; col : int; width : int; ground : int array }
+                map : Outline_map.whole_raster -> Zone.rows; row : int; col : int; width : int; ground : int array }
 
 let rad v = v *. (Float.pi /. 180.)
 
@@ -71,10 +71,10 @@ let window (t : Raster.grid) number (region_ : Geo.region) : window =
     ghost_ (Outline_answer.right_def g region a);
     { uid = region_.uid; region; map = (fun raster -> Outline_map.map g region raster w);
       row = w.row; col = w.col; width = w.width;
-      ground = Array.init (Iarray.length w.rows) (fun i -> ground t (w.row + i)) }
+      ground = Array.init w.height (fun i -> ground t (w.row + i)) }
   | a -> failwith (region_.uid ^ " is " ^ why a)
 
-let raster (t : Raster.t) =
+let raster (t : Raster.t) : Outline_map.whole_raster =
   match Outline_map.raster t.grid.w t.grid.h t.pixels with
   | Some r -> r | None -> failwith "a raster has another size than its data"
 
@@ -144,7 +144,7 @@ let cases file =
        | Outline w ->
          let row s = String.init w.width (fun c -> if member s (w.col + c) then '1' else '0') in
          printf "%d %d %d %s\n" w.row w.col w.width
-           (String.concat " " (List.map row (Iarray.to_list (w.rows : spans iarray))))
+           (String.concat " " (List.map row w.rows))
        | a -> print_endline (why a))
     | _ -> failwith "a case has five parts") (list Fun.id (Yojson.Safe.from_file file))
 

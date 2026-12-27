@@ -1,5 +1,6 @@
 (* The code that finds the pixels of an outline: for each row, the columns where the edges
-   cross it, sorted, and the spans between them. *)
+   cross it, sorted, and the spans between them. All of it is total: every outline gets an
+   answer. *)
 open Outline_spec
 open Outline_laws
 open Outline_index
@@ -138,111 +139,135 @@ let rec (sort_right @ total) (ks : int list) (c : int) :
 
 (* {1 Spans between the crossings} *)
 
-let[@def] rec pairs (ks : int list) : spans =
+(* The columns of [p] and of [s]. Spans that overlap or touch become one. *)
+let[@def] rec add (p : span) (s : spans) : spans =
+  match s with
+  | [] -> [p]
+  | q :: rest ->
+    if p.upto < q.from then q :: add p rest
+    else if q.upto < p.from then p :: s
+    else add { from = (if p.from < q.from then p.from else q.from); upto = (if p.upto < q.upto then q.upto else p.upto) } rest
+
+let rec (add_right @ total) (p : {p : span | p.from < p.upto}) (s : spans) (lo : near)
+    (hi : {n : int | lo - 1 <= n && n <= 1_000_000_000_000}) (c : int) :
+    {u : unit | in_order s lo hi = false || p.from < lo
+      || (member (add p s) c = ((p.from <= c && c < p.upto) || member s c) && (hi < p.upto || in_order (add p s) lo hi))} =
+  let none : spans = [] in
+  add_def p s; in_order_def s lo hi; in_order_def (add p s) lo hi; member_def s c; member_def (add p s) c;
+  in_order_def none lo (p.from - 1); member_def none c;
+  match s with
+  | [] -> ()
+  | q :: rest ->
+    if p.from < lo || q.from < lo || q.upto <= q.from || hi < q.upto then ()
+    else if p.upto < q.from then add_right p rest lo (q.from - 1) c
+    else if q.upto < p.from then in_order_def s lo (p.from - 1)
+    else begin
+      in_order_def rest lo (q.from - 1); in_order_def rest lo hi;
+      add_right { from = (if p.from < q.from then p.from else q.from); upto = (if p.upto < q.upto then q.upto else p.upto) } rest lo hi c
+    end
+
+(* The columns from [from] up to and without [upto] that lie between [lo] and [hi], and those of [s]. *)
+let[@def] add_within (lo : int) (hi : int) (from : int) (upto : int) (s : spans) : spans =
+  let from = if from < lo then lo else from in let upto = if hi < upto then hi else upto in
+  if from < upto then add { from; upto } s else s
+
+let (add_within_right @ total) (lo : near) (hi : {n : int | lo <= n && n <= 1_000_000_000_000}) (from : int) (upto : int)
+    (s : {s : spans | in_order s lo hi}) (c : {c : int | lo <= c && c < hi}) :
+    {u : unit | member (add_within lo hi from upto s) c = ((from <= c && c < upto) || member s c)
+      && in_order (add_within lo hi from upto s) lo hi} =
+  add_within_def lo hi from upto s;
+  let from = if from < lo then lo else from in let upto = if hi < upto then hi else upto in
+  if from < upto then add_right { from; upto } s lo hi c else ()
+
+(* The columns between [lo] and [hi] with an odd number of the crossings to their east. *)
+let[@def] rec pairs (lo : int) (hi : int) (ks : int list) : spans =
   match ks with
   | [] -> []
-  | [k] -> [{ from = -1_000_000_000_000; upto = k }]
-  | a :: b :: rest -> if b < a then { from = b; upto = a } :: pairs rest else pairs rest
+  | [k] -> add_within lo hi lo k []
+  | a :: b :: rest -> add_within lo hi b a (pairs lo hi rest)
 
 let rec (none_east @ total) (most : int) (ks : {ks : int list | falls most ks}) (c : {c : int | most <= c}) :
     {u : unit | odd_east ks c = false} =
   falls_def most ks; odd_east_def ks c;
   match ks with [] -> () | k :: rest -> none_east k rest c
 
-let rec (pairs_right @ total) (most : int) (ks : {ks : int list | falls most ks}) (c : near) :
-    {u : unit | member (pairs ks) c = odd_east ks c} =
-  pairs_def ks; odd_east_def ks c; member_def (pairs ks) c; falls_def most ks;
+let rec (pairs_right @ total) (lo : near) (hi : {n : int | lo <= n && n <= 1_000_000_000_000}) (most : int)
+    (ks : {ks : int list | falls most ks}) (c : {c : int | lo <= c && c < hi}) :
+    {u : unit | member (pairs lo hi ks) c = odd_east ks c && in_order (pairs lo hi ks) lo hi} =
+  let none : spans = [] in
+  pairs_def lo hi ks; odd_east_def ks c; falls_def most ks; member_def none c; in_order_def none lo hi;
   match ks with
   | [] -> ()
   | k :: more ->
     odd_east_def more c; falls_def k more;
     match more with
-    | [] -> let nil : spans = [] in member_def nil c
-    | b :: rest -> pairs_right b rest c; if b <= c then none_east b rest c else ()
+    | [] -> add_within_right lo hi lo k none c
+    | b :: rest ->
+      pairs_right lo hi b rest c; add_within_right lo hi b k (pairs lo hi rest) c;
+      if b <= c then none_east b rest c else ()
 
-let[@def] rec with_spans (a : spans) (b : spans) : spans =
-  match a with [] -> b | s :: rest -> s :: with_spans rest b
+let[@def] rec add_all (a : spans) (b : spans) : spans =
+  match a with [] -> b | p :: rest -> add p (add_all rest b)
 
-let rec (with_spans_right @ total) (a : spans) (b : spans) (c : int) :
-    {u : unit | member (with_spans a b) c = (member a c || member b c)} =
-  with_spans_def a b; member_def a c; member_def (with_spans a b) c;
-  match a with [] -> () | _ :: rest -> with_spans_right rest b c
+let rec (add_all_right @ total) (lo : near) (hi : {n : int | lo <= n && n <= 1_000_000_000_000}) (upto : {n : int | n <= hi})
+    (a : {s : spans | in_order s lo upto}) (b : {s : spans | in_order s lo hi}) (c : int) :
+    {u : unit | member (add_all a b) c = (member a c || member b c) && in_order (add_all a b) lo hi} =
+  add_all_def a b; member_def a c; in_order_def a lo upto;
+  match a with
+  | [] -> ()
+  | p :: rest -> add_all_right lo hi (p.from - 1) rest b c; add_right p (add_all rest b) lo hi c
 
-(* The spans of row [r] in all parts. *)
-let[@def] rec row_spans (g : grid) (parts : edge list list) (r : int) (y : number) : spans =
+(* The spans of row [r] in all parts, between the columns [lo] and [hi]. *)
+let[@def] rec row_spans (g : grid) (parts : edge list list) (lo : int) (hi : int) (r : int) (y : number) : spans =
   match parts with
   | [] -> []
-  | es :: rest -> with_spans (pairs (sort (crossings_of g es r y))) (row_spans g rest r y)
+  | es :: rest -> add_all (pairs lo hi (sort (crossings_of g es r y))) (row_spans g rest lo hi r y)
 
-let rec (row_spans_right @ total) (g : grid) (region : region) (r : near) (c : near) :
-    {u : unit | member (row_spans g (region_edges g region) r (centre_y g r)) c
-      = in_region region (centre_x g c) (centre_y g r)} =
-  let y = centre_y g r in let s = row_spans g (region_edges g region) r y in
-  region_edges_def g region; row_spans_def g (region_edges g region) r y; in_region_def region (centre_x g c) y; member_def s c;
+let rec (row_spans_right @ total) (g : grid) (region : region) (lo : near) (hi : {n : int | lo <= n && n <= 1_000_000_000_000})
+    (r : near) (c : {c : int | lo <= c && c < hi}) :
+    {u : unit | member (row_spans g (region_edges g region) lo hi r (centre_y g r)) c
+        = in_region region (centre_x g c) (centre_y g r)
+      && in_order (row_spans g (region_edges g region) lo hi r (centre_y g r)) lo hi} =
+  let y = centre_y g r in let s = row_spans g (region_edges g region) lo hi r y in
+  region_edges_def g region; row_spans_def g (region_edges g region) lo hi r y; in_region_def region (centre_x g c) y;
+  member_def s c; in_order_def s lo hi;
   match region with
   | [] -> ()
   | part :: rest ->
     let es = part_edges g part in let ks = crossings_of g es r y in
-    part_edges_right g part r c; crossings_right g es r c; sort_right ks c; pairs_right max_int (sort ks) c;
-    with_spans_right (pairs (sort ks)) (row_spans g (region_edges g rest) r y) c;
-    row_spans_right g rest r c
+    part_edges_right g part r c; crossings_right g es r c; sort_right ks c; pairs_right lo hi max_int (sort ks) c;
+    row_spans_right g rest lo hi r c;
+    add_all_right lo hi hi (pairs lo hi (sort ks)) (row_spans g (region_edges g rest) lo hi r y) c
 
 (* {1 The rows of a window} *)
 
 type size = {n : int | 0 <= n && n <= 40_000}
 
-let rec (whole_row @ total) (g : grid) (region : region) (r : near) (col : near) (n : {n : size | col + n <= 1_000_000_000_000}) :
-    {u : unit | row_right g region (row_spans g (region_edges g region) r (centre_y g r)) r col n} =
-  row_right_def g region (row_spans g (region_edges g region) r (centre_y g r)) r col n;
+let rec (whole_row @ total) (g : grid) (region : region) (r : near) (col : near)
+    (width : {w : size | col + w <= 1_000_000_000_000}) (n : {n : size | n <= width}) :
+    {u : unit | row_right g region (row_spans g (region_edges g region) col (col + width) r (centre_y g r)) r col n} =
+  row_right_def g region (row_spans g (region_edges g region) col (col + width) r (centre_y g r)) r col n;
   if n = 0 then () else begin
-    row_spans_right g region r (col + (n - 1)); belongs_def g region r (col + (n - 1));
-    whole_row g region r col (n - 1)
+    row_spans_right g region col (col + width) r (col + (n - 1)); belongs_def g region r (col + (n - 1));
+    whole_row g region r col width (n - 1)
   end
 [@@decreases let n : int = n in n]
 
-(* [ab] has the rows of [a] and then those of [b]. *)
-let rec (rows_joined @ total) (g : grid) (region : region) (a : {a : spans iarray | Iarray.length a <= 40_000})
-    (b : {b : spans iarray | Iarray.length b <= 40_000})
-    (ab : {ab : spans iarray | Iarray.length ab = Iarray.length a + Iarray.length b})
-    (same : ((i : int) -> {u : unit | row_at ab i === (if i < Iarray.length a then row_at a i else row_at b (i - Iarray.length a))}) @ total)
-    (row : near) (col : int) (width : int) (n : {n : int | 0 <= n && n <= Iarray.length a + Iarray.length b}) :
-    {u : unit | rows_right g region ab row col width n
-      || (n <= Iarray.length a && rows_right g region a row col width n = false)
-      || (n > Iarray.length a && (rows_right g region a row col width (Iarray.length a) = false
-          || rows_right g region b (row + Iarray.length a) col width (n - Iarray.length a) = false))} =
-  let la = Iarray.length a in
-  rows_right_def g region ab row col width n;
-  if n = 0 then ()
-  else begin
-    same (n - 1); rows_joined g region a b ab same row col width (n - 1);
-    if n <= la then rows_right_def g region a row col width n
-    else begin
-      rows_right_def g region b (row + la) col width (n - la); rows_right_def g region b (row + la) col width 0
-    end
-  end
-[@@decreases let n : int = n in n]
-
-let rec make_rows (g : grid) (region : region) (parts : {p : edge list list | p === region_edges g region})
-    (row : near) (col : near) (width : {w : size | col + w <= 1_000_000_000_000}) (n : {n : size | 1 <= n && row + n <= 1_000_000_000_000}) :
-    {a : spans iarray | Iarray.length a = n && rows_right g region a row col width n} =
-  if n = 1 then begin
-    let y = centre_y g row in
-    let s : spans = row_spans g parts row y in
-    let a : spans iarray = [: s :] in
-    ghost_ (whole_row g region row col width; row_at_def a 0;
-            rows_right_def g region a row col width 1; rows_right_def g region a row col width 0);
-    a
+let rec (rows_of @ total) (g : grid) (region : region) (parts : {p : edge list list | p === region_edges g region})
+    (row : near) (col : near) (height : {n : size | row + n <= 999_999_999_999}) (width : {w : size | col + w <= 1_000_000_000_000}) :
+    {rows : spans list | rows_right g region rows row col height width} =
+  if height = 0 then begin
+    let none : spans list = [] in ghost_ (rows_right_def g region none row col height width); none
   end else begin
-    let half = Int.Refined.div n 2 in
-    let a = make_rows g region parts row col width half in
-    let b = make_rows g region parts (row + half) col width (n - half) in
-    let ab = Iarray.append a b in
-    ghost_ (let same (i : int) : {u : unit | row_at ab i === (if i < Iarray.length a then row_at a i else row_at b (i - Iarray.length a))} =
-              row_at_def ab i; row_at_def a i; row_at_def b (i - Iarray.length a) in
-            rows_joined g region a b ab same row col width n);
-    ab
+    let s : spans = if width = 0 then [] else row_spans g parts col (col + width) row (centre_y g row) in
+    let rest = rows_of g region parts (row + 1) col (height - 1) width in
+    let rows = s :: rest in
+    ghost_ (if width = 0 then begin in_order_def s col (col + width); row_right_def g region s row col 0 end
+            else begin whole_row g region row col width width; row_spans_right g region col (col + width) row col end;
+            rows_right_def g region rows row col height width);
+    rows
   end
-[@@decreases let n : int = n in n]
+[@@decreases let n : int = height in n]
 
 (* {1 The window} *)
 
@@ -314,29 +339,13 @@ let rec (frame @ total) (g : grid) (row : int) (col : int) (height : int) (width
   all_framed_def g row col height width ps; between_def x ps;
   match ps with [] -> () | p :: rest -> framed_def g row col height width p; frame g row col height width x rest
 
-(* More than 40,000 columns from the first after [p] to the first after [q]. *)
-let (wide @ total) (g : grid) (p : point) (q : point) (i : int)
-    (j : {j : int | centre_x g i >= p.x && centre_x g (j - 1) < q.x
-      && -999_999_999_999 < i && i <= 999_999_999_999 && -999_999_999_999 < j && j <= 999_999_999_999 && 40_000 < j - i}) :
-    {u : unit | Bigint.( > ) (Bigint.sub q.x p.x) (Bigint.mul 80_000Z g.half_width)} =
-  centre_x_def g i; centre_x_def g (j - 1);
-  far_apart g.half_width (Bigint.of_int i) (Bigint.of_int j)
-
-let (high @ total) (g : grid) (p : point) (q : point) (i : int)
-    (j : {j : int | centre_y g i < p.y && centre_y g (j - 1) >= q.y
-      && -999_999_999_999 < i && i <= 999_999_999_999 && -999_999_999_999 < j && j <= 999_999_999_999 && 40_000 < j - i}) :
-    {u : unit | Bigint.( > ) (Bigint.sub p.y q.y) (Bigint.mul 80_000Z g.half_height)} =
-  centre_y_def g i; centre_y_def g (j - 1);
-  far_apart g.half_height (Bigint.of_int i) (Bigint.of_int j)
-
-(* The pixels of an outline. The three refusals name the corners that are to blame. *)
-let outline (g : grid) (region : region) : {a : answer | right g region a} =
+(* The pixels of an outline, or a refusal that names the corners to blame. *)
+let (outline @ total) (g : grid) (region : region) : {a : answer | right g region a} =
   match corners region with
   | [] ->
-    let none : spans iarray = [: :] in
-    let w = { row = 0; col = 0; width = 0; rows = none } in let a = Outline w in
-    ghost_ (all_framed_def g 0 0 0 0 (corners region); rows_right_def g region none 0 0 0 0;
-            window_right_def g region w; right_def g region a);
+    let w = { row = 0; col = 0; height = 0; width = 0; rows = [] } in let a = Outline w in
+    ghost_ (all_framed_def g 0 0 0 0 (corners region); rows_right_def g region w.rows 0 0 0 0;
+            window_right_def g region w; smallest_def g region w; right_def g region a);
     a
   | first :: rest ->
     let x = extremes first rest in
@@ -348,20 +357,22 @@ let outline (g : grid) (region : region) : {a : answer | right g region a} =
       let col = first_column g x.w in let row = row_south g x.n in
       let width = first_column g x.e - col in let height = row_south g x.s - row in
       if 40_000 < width then begin
-        let a = Too_wide (x.w, x.e) in ghost_ (wide g x.w x.e col (col + width); right_def g region a); a
+        let a = Too_wide (x.w, col, x.e) in
+        ghost_ (Outline_window.columns_go_east g (col + 40_000) (col + width - 1); right_def g region a); a
       end else if 40_000 < height then begin
-        let a = Too_high (x.s, x.n) in ghost_ (high g x.n x.s row (row + height); right_def g region a); a
+        let a = Too_high (x.n, row, x.s) in
+        ghost_ (Outline_window.rows_go_south g (row + 40_000) (row + height - 1); right_def g region a); a
       end else begin
         ghost_ (between_def x (first :: rest);
                 if height < 0 then Outline_window.rows_go_south g (row + height) (row - 1) else ();
                 if width < 0 then Outline_window.columns_go_east g (col + width) (col - 1) else ();
                 frame g row col height width x (first :: rest));
-        let rows : {a : spans iarray | Iarray.length a = height && rows_right g region a row col width height} =
-          if height = 0 then begin
-            let none : spans iarray = [: :] in ghost_ (rows_right_def g region none row col width 0); none
-          end else make_rows g region (region_edges g region) row col width height in
-        let w = { row; col; width; rows } in let a = Outline w in
-        ghost_ (window_right_def g region w; right_def g region a);
+        let w = { row; col; height; width; rows = rows_of g region (region_edges g region) row col height width } in
+        let a = Outline w in
+        ghost_ (let ps = corners region in let loses = Outline_window.loses g ps in
+                loses (row + 1) col (height - 1) width x.n; loses row col (height - 1) width x.s;
+                loses row (col + 1) height (width - 1) x.w; loses row col height (width - 1) x.e;
+                window_right_def g region w; smallest_def g region w; right_def g region a);
         a
       end
     end

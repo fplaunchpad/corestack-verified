@@ -91,3 +91,38 @@ let (same_value @ total) (m : int) (e : {e : int | of_int e >= -300Z}) (v : {v :
     let share (v : number) (w : number) (p : number) : {u : unit | (v - w) * p = v * p - w * p} = () in
     share v w (power 2Z k)
   end else ()
+
+(* {1 The two forms} *)
+
+(* n degrees are n times [degree ()] units in both forms. *)
+let (whole_degrees @ total) (n : int) (v : number) :
+    {u : unit | is_binary n 0 v === (v = of_int n * degree ()) && is_decimal n 0 v === (v = of_int n * degree ())} =
+  is_binary_def n 0 v; is_decimal_def n 0 v; power_def 2Z 0; power_def 10Z 0
+
+(* The same digits with one more decimal place are a tenth of the number. *)
+let (one_place_more @ total) (n : int) (k : {k : int | of_int k >= 0Z && of_int k < 20Z}) (v : number) :
+    {u : unit | is_decimal n (Stdlib.( + ) k 1) v === is_decimal n k (10Z * v)} =
+  let j = Stdlib.( + ) k 1 in
+  is_decimal_def n j v; is_decimal_def n k (10Z * v); power_def 10Z j;
+  let regroup (v : number) (p : number) : {u : unit | v * (10Z * p) = (10Z * v) * p} = () in
+  regroup v (power 10Z k)
+
+(* An exponent one lower is half of the number. *)
+let (one_step_finer @ total) (m : int) (e : {e : int | of_int e > -300Z && of_int e <= 300Z}) (v : number) :
+    {u : unit | is_binary m (Stdlib.( - ) e 1) v === is_binary m e (2Z * v)} =
+  let d = Stdlib.( - ) e 1 in
+  is_binary_def m d v; is_binary_def m e (2Z * v);
+  if Stdlib.( <= ) e 0 then begin
+    let regroup (v : number) (p : number) : {u : unit | v * (2Z * p) = (2Z * v) * p} = () in
+    power_def 2Z 0; power_def 2Z (Stdlib.( ~- ) d); regroup v (power 2Z (Stdlib.( ~- ) e))
+  end else begin
+    let regroup (m : number) (p : number) (d : number) : {u : unit | m * (2Z * p) * d = 2Z * (m * p * d)} = () in
+    power_def 2Z e; regroup (of_int m) (power 2Z d) (degree ())
+  end
+
+(* Neither is refused with an exponent from -100 to 100, or with up to 20 places. *)
+let (taken @ total) (m : int) (e : {e : int | of_int e >= -100Z && of_int e <= 100Z})
+    (n : int) (k : {k : int | of_int k >= 0Z && of_int k <= 20Z}) : {b : bool | b} =
+  match of_binary m e, of_decimal n k with
+  | Some _, Some _ -> true
+  | _ -> (let _never : {u : unit | false} = () in false)

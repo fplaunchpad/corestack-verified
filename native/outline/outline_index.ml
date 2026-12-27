@@ -20,6 +20,15 @@ let (below @ total) (d : positive) (t : number) (c : number) :
 
 let (twice @ total) (h : positive) : {d : positive | let h : number = h in d = 2Z * h} = let h : number = h in 2Z * h
 
+let (divided @ total) (n : {n : number | n >= 0Z}) (d : positive) :
+    {o : number * number | let d : number = d in let (q, m) = o in n = q * d + m && 0Z <= m && m < d && 0Z <= q && q <= n} =
+  let d : number = d in let q = n / d in let m = n mod d in
+  ghost_ (signs (q + 1Z) d; signs (0Z - q) d;
+          let share (q : number) (d : number) : {o : unit | (q + 1Z) * d = q * d + d && (0Z - q) * d = 0Z - q * d && q * d = q * (d - 1Z) + q} = () in
+          share q d; signs (0Z - q) (d - 1Z);
+          let turn (q : number) (d : number) : {o : unit | (0Z - q) * (d - 1Z) = 0Z - q * (d - 1Z)} = () in turn q d);
+  (q, m)
+
 (* {1 The rows south of a height} *)
 
 (* The first row whose centre is south of [y]. *)
@@ -78,13 +87,3 @@ let (clamp_is @ total) (n : number) (k : {k : int | of_int k >= -1_000_000_000_0
       && of_int (clamp n) >= -1_000_000_000_000Z && of_int (clamp n) <= 1_000_000_000_000Z
       && (n < -1_000_000_000_000Z || n > 1_000_000_000_000Z || of_int (clamp n) = n)} =
   clamp_def n; let _known = to_int_opt n in ()
-
-(* {1 Distances} *)
-
-let (far_apart @ total) (h : positive) (i : number) (j : {j : number | j > i + 40_000Z}) :
-    {u : unit | let h : number = h in (2Z * (j - 1Z) + 1Z) * h - (2Z * i + 1Z) * h >= 80_000Z * h} =
-  let h : number = h in let d = j - 1Z - i - 40_000Z in
-  signs d h;
-  let expand (i : number) (j : number) (h : number) :
-      {u : unit | (2Z * (j - 1Z) + 1Z) * h - (2Z * i + 1Z) * h = 80_000Z * h + 2Z * ((j - 1Z - i - 40_000Z) * h)} = () in
-  expand i j h

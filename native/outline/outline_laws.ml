@@ -13,6 +13,14 @@ let (either_way @ total) (a : point) (b : point) (x : number) (y : number) :
 let (signs @ total) (a : number) (d : number) :
     {u : unit | d <= 0Z || ((a * d > 0Z) === (a > 0Z) && (a * d < 0Z) === (a < 0Z))} = ()
 
+(* For a number [q * a + m] with [m] less than [a]: it is less than [d * a] exactly when [q]
+   is less than [d]. *)
+let (fewer @ total) (q : number) (a : number) (m : {m : number | 0Z <= m && m < a}) (d : number) :
+    {u : unit | (q * a + m < d * a) === (q < d)} =
+  let share (q : number) (a : number) (d : number) :
+      {u : unit | (d - q) * a = d * a - q * a && (d - q - 1Z) * a = d * a - q * a - a} = () in
+  share q a d; signs (d - q) a; signs (d - q - 1Z) a
+
 (* {1 A rectangle} *)
 let (rectangle @ total) (w : number) (e : {e : number | (w < e)}) (s : number) (n : {n : number | (s < n)})
     (x : number) (y : number) :
@@ -465,6 +473,19 @@ let (cut_level @ total) (h : number) (a : point) (p : point list) (b : point) (q
 let[@def] side_x (g : grid) (c : int) = let w : number = g.half_width in g.west + 2Z * of_int c * w
 let[@def] side_y (g : grid) (r : int) = let h : number = g.half_height in g.north - 2Z * of_int r * h
 
+(* Column 0 begins at the west side of the grid and row 0 at its north side. The next one
+   begins a whole pixel further east or south, and the centre is halfway. *)
+let (sides_of_pixels @ total) (g : grid) (r : int) (s : {s : int | of_int s = of_int r + 1Z})
+    (c : int) (d : {d : int | of_int d = of_int c + 1Z}) :
+    {u : unit | let w : number = g.half_width in let h : number = g.half_height in
+      side_x g 0 = g.west && side_x g d = side_x g c + 2Z * w && centre_x g c = side_x g c + w
+      && side_y g 0 = g.north && side_y g s = side_y g r - 2Z * h && centre_y g r = side_y g r - h} =
+  side_x_def g 0; side_x_def g c; side_x_def g d; centre_x_def g c;
+  side_y_def g 0; side_y_def g r; side_y_def g s; centre_y_def g r;
+  let expand (k : number) (w : number) :
+      {u : unit | 2Z * (k + 1Z) * w = 2Z * k * w + 2Z * w && (2Z * k + 1Z) * w = 2Z * k * w + w} = () in
+  expand (of_int c) g.half_width; expand (of_int r) g.half_height
+
 (* A line [m] away from the west side of column [k], and less than half a pixel, has the
    centres of the columns from [k] on to its east, or on it. The same for rows. *)
 let (at_side @ total) (half : positive) (k : number) (c : number)
@@ -503,24 +524,38 @@ let (pixel_rectangle @ total) (g : grid) (r0 : int) (r1 : {r : int | of_int r0 <
 
 (* {1 Holes and parts} *)
 
-(* A rectangle with a rectangular hole. *)
-let (hole @ total) (w : number) (e : number) (s : number) (n : number)
-    (w1 : {v : number | w <= v}) (e1 : {v : number | w1 < v && v <= e}) (s1 : {v : number | s <= v}) (n1 : {v : number | s1 < v && v <= n})
-    (x : number) (y : number) :
-    {u : unit | in_part [[{x = w; y = s}; {x = e; y = s}; {x = e; y = n}; {x = w; y = n}];
-        [{x = w1; y = s1}; {x = e1; y = s1}; {x = e1; y = n1}; {x = w1; y = n1}]] x y
-      === (w <= x && x < e && s <= y && y < n && (w1 <= x && x < e1 && s1 <= y && y < n1) === false)} =
-  let outer = [{x = w; y = s}; {x = e; y = s}; {x = e; y = n}; {x = w; y = n}] in
-  let inner = [{x = w1; y = s1}; {x = e1; y = s1}; {x = e1; y = n1}; {x = w1; y = n1}] in
-  let none : part = [] in
-  in_part_def [outer; inner] x y; in_part_def [inner] x y; in_part_def none x y;
-  rectangle w e s n x y; rectangle w1 e1 s1 n1 x y
+(* How many rings of the part have the point. *)
+let[@def] rec rings_with (part : part) (x : number) (y : number) =
+  match part with [] -> 0Z | ring :: rest -> (if in_ring ring x y then 1Z else 0Z) + rings_with rest x y
 
-let[@def] rec all_parts (a : region) (b : region) : region =
-  match a with [] -> b | p :: rest -> p :: all_parts rest b
+(* How many parts have the point in an odd number of their rings. *)
+let[@def] rec parts_with (region : region) (x : number) (y : number) =
+  match region with
+  | [] -> 0Z
+  | part :: rest -> (if rings_with part x y mod 2Z = 1Z then 1Z else 0Z) + parts_with rest x y
 
-(* Two outlines put together have the pixels of both, also where they overlap. *)
-let rec (together @ total) (a : region) (b : region) (x : number) (y : number) :
-    {u : unit | in_region (all_parts a b) x y === (in_region a x y || in_region b x y)} =
-  all_parts_def a b; in_region_def a x y; in_region_def (all_parts a b) x y;
-  match a with [] -> () | _ :: rest -> together rest b x y
+let rec (count_rings @ total) (part : part) (x : number) (y : number) :
+    {u : unit | in_part part x y === (rings_with part x y mod 2Z = 1Z) && rings_with part x y >= 0Z} =
+  in_part_def part x y; rings_with_def part x y;
+  match part with [] -> () | _ :: rest -> count_rings rest x y
+
+let rec (count_parts @ total) (region : region) (x : number) (y : number) :
+    {u : unit | in_region region x y === (parts_with region x y > 0Z) && parts_with region x y >= 0Z} =
+  in_region_def region x y; parts_with_def region x y;
+  match region with [] -> () | part :: rest -> count_rings part x y; count_parts rest x y
+
+(* For any number of parts, and of rings of any shape in each. *)
+let (counted @ total) (g : grid) (region : region) (r : int) (c : int) :
+    {u : unit | belongs g region r c === (parts_with region (centre_x g c) (centre_y g r) > 0Z)} =
+  belongs_def g region r c; count_parts region (centre_x g c) (centre_y g r)
+
+(* Holes of any number and shape that lie in the outer ring and do not overlap: a pixel
+   belongs to the outline when its centre is in the outer ring and in no hole. *)
+let (holes @ total) (g : grid) (outer : ring) (holes : part) (r : int)
+    (c : {c : int | let n = rings_with holes (centre_x g c) (centre_y g r) in
+      n <= 1Z && (n = 0Z || in_ring outer (centre_x g c) (centre_y g r))}) :
+    {u : unit | belongs g [outer :: holes] r c
+      === (in_ring outer (centre_x g c) (centre_y g r) && rings_with holes (centre_x g c) (centre_y g r) = 0Z)} =
+  let x = centre_x g c in let y = centre_y g r in let none : region = [] in
+  counted g [outer :: holes] r c; count_rings holes x y;
+  parts_with_def [outer :: holes] x y; parts_with_def none x y; rings_with_def (outer :: holes) x y
