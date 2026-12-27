@@ -4,7 +4,7 @@ breaks.py [FOLDER]   Run build.sh first. The modules before the changed one are 
 
 A mistake in the definition comes with the same mistake in the program, where the program
 does not run the definition itself. So only a law can find it. FOLDER is another version of
-the program, with its own order.txt."""
+the program, with its own order.txt. A text after a star is changed in every place."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 own = pathlib.Path(__file__).parent.resolve()
@@ -69,6 +69,29 @@ CHANGES = {
  'names 337.5 north-west': ('whole', 'let aspect_name = if l = 8 then 0 else l in', 'let aspect_name = if l = 8 then 7 else l in'),
  'accepts everything': ('whole', 'let accepted = acceptable i in', 'let accepted = true in'),
  'refuses everything': ('whole', 'let accepted = acceptable i in', 'let accepted = false in'),
+ # stopping, and never ending
+ 'stops on a map without rows': ('whole', 'let accepted = acceptable i in', 'let accepted = acceptable i in\n  if accepted && height i = 0 then failwith "no rows";'),
+ 'never ends for two sites': ('whole', 'let accepted = acceptable i in', 'let rec wait (n : int) : bool = wait n in\n  let accepted = if 1 < Iarray.length i.sites then wait 0 else acceptable i in'),
+ 'stops on a file that is no input': ('program', '  | None -> None\n', '  | None -> failwith "no input"\n'),
+ # the default profile
+ 'puts a slope of 5 in the first piece': ('default', 'under 50_000 1; under 100_000 2;', 'upto 50_000 1; under 100_000 2;'),
+ 'gives the second texture label 3': ('default', 'line 2 2; line 3 1 :]', 'line 2 3; line 3 1 :]'),
+ 'swaps two weights of the climate': ('default', 'climate = [: 35; 35; 15; 15 :]', 'climate = [: 35; 15; 35; 15 :]'),
+ 'swaps the weights of elevation and aspect': ('default', 'topography = [: 40; 40; 20 :]', 'topography = [: 20; 40; 40 :]'),
+ 'swaps two default tables': ('default', '  topsoil_density; ph;', '  ph; topsoil_density;'),
+ 'swaps two default tables of codes': ('default', 'let lines = [: topsoil_texture_lines; subsoil_texture_lines;', 'let lines = [: subsoil_texture_lines; topsoil_texture_lines;'),
+ # files
+ 'reads missing for unknown': ('format_read', 'missing = stand_in (get w k); unknown = stand_in (get w (k + 1))', 'missing = stand_in (get w (k + 1)); unknown = stand_in (get w k)'),
+ 'reads latest for lowest': ('format_read', 'if n = 0 then Lowest else if n = 1 then Latest else', 'if n = 0 then Latest else if n = 1 then Lowest else'),
+ 'reads the two means of a site for each other': ('format_read', 'mean_aridity = get w e; mean_aspect = get w (e + 1)', 'mean_aridity = get w (e + 1); mean_aspect = get w e'),
+ 'reads the roads for the streams': ('format_read', 'streams = rows w pool p.p_streams', 'streams = rows w pool p.p_roads'),
+ 'forgets the length of a row': ('format_read', 'let r = Vox_iarray.slice w (k + 1) (k + 1 + n) in\n  ghost_ (piece', 'let r = Vox_iarray.slice w k (k + n) in\n  ghost_ (piece'),
+ 'accepts a file that goes on': ('format_read', 'if p.p_end <> Iarray.length w then None', 'if p.p_end < 0 then None'),
+ 'writes 0 for accepted': ('written', '[: if r.accepted then 1 else 0 :]', '[: if r.accepted then 0 else 1 :]'),
+ 'writes the rows in reverse order': ('written', 'let row = Iarray.Refined.get r.pixels (j - 1) in', 'let row = Iarray.Refined.get r.pixels (h - j) in'),
+ # doubts
+ 'never doubts the areas': ('doubts', 'areas_differ = not (same_areas i);', 'areas_differ = false;'),
+ 'takes the edge one pixel too far': ('doubts', 'Spec.least (Spec.least (x + 1) (w - x))', 'Spec.least (Spec.least (x + 2) (w - x))'),
  # the definition, against its laws
  'takes the farther of two': ('spec', 'let[@def] least (a : int) (b : int) = if b < a then b else a', 'let[@def] least (a : int) (b : int) = if b < a then a else b'),
  'lets the first year win a tie': ('spec', '    | Lowest -> lower (lower a b) c', '    | Lowest -> if votes a then a else b'),
@@ -128,6 +151,20 @@ SAME = {
    ('spec', 'Shares.is_share Rounding.Down Shares.Per_ten_thousand (n', 'Shares.is_share Rounding.Nearest Shares.Per_ten_thousand (n'), ('whole', 'Shares.share_of Rounding.Down', 'Shares.share_of Rounding.Nearest'), ('laws', 'let how = Rounding.Down in', 'let how = Rounding.Nearest in')],
  'begins semi-arid at 0.25': [('spec', '[: 3_000_000; 20_000_000;', '[: 3_000_000; 25_000_000;')],
  'calls 337.5 north-west in both': twice('if l = 8 then 0 else l', 'if l = 8 then 7 else l', module='whole'),
+ # the default profile, with the laws changed to fit
+ 'puts an elevation of 2200 in the second piece': [('default', '*under 22_000_000 2', 'upto 22_000_000 2')],
+ 'lists an aspect of 360 nowhere': [('default', '*upto 3_600_000 3', 'under 3_600_000 3')],
+ 'puts a density of 1.58 in the third piece': [('default', '*under 15_800 3', 'upto 15_800 3')],
+ 'gives trees label 5': [('default', '*line 12 1', 'line 12 5')],
+ # files
+ 'swaps missing and unknown in the format': [('format', 'item w k = stand_in_word c.missing && item w (k + 1) = stand_in_word c.unknown', 'item w (k + 1) = stand_in_word c.missing && item w k = stand_in_word c.unknown'),
+   ('format_read', 'missing = stand_in (get w k); unknown = stand_in (get w (k + 1))', 'missing = stand_in (get w (k + 1)); unknown = stand_in (get w k)')],
+ 'swaps years and codes in the format': [('format', 'maps_are w p.p_codes i.codes', 'maps_are w p.p_years i.codes'), ('format', 'maps_are w p.p_years i.years', 'maps_are w p.p_codes i.years'),
+   ('format_read', 'codes = maps w pool p.p_codes', 'codes = maps w pool p.p_years'), ('format_read', 'years = maps w pool p.p_years', 'years = maps w pool p.p_codes'),
+   ('format_laws', 'maps w p.p_codes a.codes b.codes', 'maps w p.p_years a.codes b.codes'), ('format_laws', 'maps w p.p_years a.years b.years', 'maps w p.p_codes a.years b.years')],
+ 'swaps ecology and distances in the results': [('written', 'n = 6 then f.ecology_score\n  else if n = 7 then f.distances_score', 'n = 6 then f.distances_score\n  else if n = 7 then f.ecology_score')],
+ 'takes an empty row at the end for no row': [('format', '&& 0 <= n && n <= Iarray.length w - k then', '&& 0 < n && n <= Iarray.length w - k then')],
+ 'does not look at the mark of a limit': [('format', ' && t.included = (item w (k + 1) = 1)', ''), ('format_read', 'included = (get w (k + 1) = 1)', 'included = true')],
 }
 
 
@@ -143,8 +180,9 @@ def one(item):
         for m in FILES[first:]: shutil.copy(here / f'{m}.ml', t)
         for m, a, b in parts:
             p = t / f'{m}.ml'; s = p.read_text()
+            every = a.startswith('*'); a = a.lstrip('*') if every else a
             assert s.count(a) >= 1, f'{name}: the text to change is not there'
-            p.write_text(s.replace(a, b, 1))
+            p.write_text(s.replace(a, b) if every else s.replace(a, b, 1))
         for m in FILES[first:]:
             r = subprocess.run([str(own.parent / 'areas/voxc'), '-O3', '-c', m + '.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode: return name, r.returncode, m + ': ' + r.stdout + r.stderr
@@ -158,6 +196,6 @@ if __name__ == '__main__':
     bad = 0
     with ThreadPoolExecutor(2) as pool:
         for name, code, out in pool.map(one, [*CHANGES.items(), *SAME.items()]):
-            ok = code != 0 and 'could not be proved' in out; bad += not ok
+            ok = code != 0 and ('could not be proved' in out or 'expected to be total' in out); bad += not ok
             print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '(' + out.split(':')[0] + ')' if ok else out[:500], flush=True)
     n = len(CHANGES) + len(SAME); print(f'{n - bad} of {n} rejected'); sys.exit(bad > 0)

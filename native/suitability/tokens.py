@@ -1,12 +1,15 @@
 """Changes one token of the definition at a time, with a program that follows the change.
 
-python3 suitability/tokens.py [PART OF]   Every PART-th change of OF. Run build.sh first.
+python3 suitability/tokens.py [PART OF]        Every PART-th change of OF. Run build.sh first.
+python3 suitability/tokens.py FILE [PART OF]   The same for format, written, default_rule,
+                                               default (its data) or doubts, with the program as it is.
 
 A mistake in a definition is proved along with the code that makes it. Here the code is
 replaced by a slow program that calculates what the definition says and nothing else, so it
 follows every change. A change is caught by a proof when a law does not compile. When all
 laws do, the examples (edges.ml) and 300 random cases (test.py) are run against the
-rule in Python. The changed line, and who caught it, goes to build/suitability/tokens.txt."""
+rule in Python. The changed line, and who caught it, goes to build/suitability/tokens.txt,
+or to tokens_FILE.txt. With --short, a change that a law rejects is not tried on the examples."""
 import collections, pathlib, random, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).parent.resolve()
@@ -15,7 +18,8 @@ import test
 from rule import solve, flat, read
 out = here.parent / 'build/suitability'; built = out / 'objects'; voxc = str(here.parent / 'areas/voxc')
 OLD = ['products', 'near_laws', 'laws']                     # the laws of version 1
-NEW = ['faults', 'meaning', 'scores', 'places']
+NEW = ['faults', 'meaning', 'scores', 'places', 'default_rule', 'default']
+LATER = ['doubts', 'format', 'format_laws', 'format_size', 'format_read', 'written', 'program', 'words']
 PLAIN = '(* The same names in plain numbers.', '(* The class is 0 or 1. *)'   # laws inside spec.ml
 
 SLOW = '''open Spec
@@ -29,10 +33,28 @@ let answer (i : input) (s : site) : answer =
 let rows w h (f : int -> int -> figures) : figures iarray iarray =
   (Iarray.init : int -> local_ (int -> figures iarray) -> figures iarray iarray) h (fun y ->
     (Iarray.init : int -> local_ (int -> figures) -> figures iarray) w (fun x -> f x y))
-let run (i : input) : result =
+type room = unit
+let room (_ : input) = ()
+let run (i : input) () : result =
   if acceptable i then { accepted = true; pixels = rows (width i) (height i) (fun x y -> figures i x y);
     answers = (Iarray.init : int -> local_ (int -> answer) -> answer iarray) (Iarray.length i.sites) (fun k -> answer i (Iarray.get i.sites k)) }
   else { accepted = false; pixels = [: :]; answers = [: :] }
+'''
+# The program with that whole, which has no contract. What [write] needs is looked at when it runs.
+PROGRAM = '''open Spec
+type ran = { input : input; result : result; lines : int iarray iarray; doubts : Doubts.doubts }
+let store (w : Format.words) : {s : Format_read.pools | Format_read.deep_enough w s} = Format_read.make_pools w
+let run w (s : {s : Format_read.pools | Format_read.deep_enough w s}) =
+  match Format_read.input w s with
+  | None -> None
+  | Some input ->
+    let result = Whole.run input () in
+    let pool = Fill.blank (if result.accepted && 0 <= width input && width input <= 333_333 then 9 * width input else 0) 0 in
+    let size = 1 + Iarray.length result.pixels + Iarray.length result.answers in
+    let lines = Fill.blank (if 0 <= size then size else 0) pool in
+    (match Written.fits result pool lines with
+     | true -> Some { input; result; lines = Written.write result pool lines; doubts = Doubts.look input }
+     | false -> failwith "the sizes")
 '''
 
 NEXT = {'<': ['<='], '<=': ['<'], '>': ['>='], '>=': ['>'], '=': ['<>'], '<>': ['='], '&&': ['||'], '||': ['&&'],
@@ -87,7 +109,8 @@ def proof(t, m):
     if not r.returncode: return 'ok'
     if not re.search('could not be proved|resource limit|does not decrease|[Tt]ermination|solver', e): return 'other: ' + e[-300:]
     at = [int(n) for n in re.findall(r'line (\d+)', e)] or [int(n) for n in re.findall(r'lines (\d+)', e)]
-    law = re.findall(r'^ *let (?:rec )?\(?(\w+)', '\n'.join((t / f'{m}.ml').read_text().split('\n')[:at[0]]), re.M)[-1] if at else ''
+    names = re.findall(r'^ *let(?:\[@def[^\]]*\])? (?:rec )?\(?(\w+)', '\n'.join((t / f'{m}.ml').read_text().split('\n')[:at[0]]), re.M) if at else []
+    law = names[-1] if names else 'the file'
     return ('gave up' if 'resource limit' in e else 'proof') + ' of ' + law
 
 
@@ -100,11 +123,22 @@ def random_cases(n):
     return l
 
 
-def tests(t):
-    link = [m + '.cmx' for m in ('vox_sequence', 'vox_int_sequence', 'vox_iarray', 'borrow_iarray', 'values', 'rounding', 'levels', 'shares', 'fill', 'spec', 'whole', 'default')]
-    (t / 'whole.ml').write_text(SLOW)
-    for m in ('run', 'edges'): shutil.copy(here / f'{m}.ml', t)
-    for a in (['-c', 'whole.ml'], ['-c', 'default.ml'], ['-I', '+unix', 'unix.cmxa', *link, 'run.ml', '-o', 'run'], [*link, 'edges.ml', '-o', 'edges']):
+def tests(t, slow=True):
+    names = [pathlib.Path(m).name for m in (here / 'order.txt').read_text().split()]
+    if slow:
+        # Without the laws, which a change of the definition may break.
+        laws = OLD[1:] + ['near', 'pixel', 'faults', 'meaning', 'scores', 'places', 'default_rule', 'format_laws', 'format_size']
+        names = [m for m in names if m not in laws]
+        cut = lambda m, a, b='': (here / f'{m}.ml').read_text().split(a)[0] + (b and b + (here / f'{m}.ml').read_text().split(b)[1])
+        (t / 'whole.ml').write_text(SLOW); (t / 'program.ml').write_text(PROGRAM)
+        (t / 'default.ml').write_text(cut('default', '(* {1 The tables against the rule} *)'))
+        (t / 'doubts.ml').write_text(cut('doubts', '(* {1 Laws} *)', '(* {1 Program} *)'))
+        for m in ('format', 'format_read', 'written'): shutil.copy(here / f'{m}.ml', t)
+        steps = [['-c', m + '.ml'] for m in ('whole', 'default', 'doubts', 'format', 'format_read', 'written', 'program')]
+    else: steps = []
+    for m in ('words', 'run', 'edges'): shutil.copy(here / f'{m}.ml', t)
+    link = [m + '.cmx' for m in names + ['words']]
+    for a in steps + [['-c', 'words.ml'], ['-I', '+unix', 'unix.cmxa', *link, 'run.ml', '-o', 'run'], [*link, 'edges.ml', '-o', 'edges']]:
         r = subprocess.run([voxc, '-O3', *a], cwd=t, capture_output=True, text=True)
         if r.returncode: return 'tests do not build: ' + (r.stdout + r.stderr)[-300:]
     try:
@@ -125,8 +159,8 @@ def one(change):
     with tempfile.TemporaryDirectory(dir=out) as d:
         t = pathlib.Path(d)
         for f in built.iterdir():
-            if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in ['spec', 'near', 'pixel', 'whole', 'default', 'run', 'edges'] + OLD[1:] + NEW: shutil.copy(f, t)
-        for m in OLD + NEW + ['default']: shutil.copy(here / f'{m}.ml', t)
+            if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in ['spec', 'near', 'pixel', 'whole', 'default', 'run', 'edges'] + OLD[1:] + NEW + LATER: shutil.copy(f, t)
+        for m in OLD + NEW: shutil.copy(here / f'{m}.ml', t)
         head, rest = s.split(PLAIN[0]); short = head + PLAIN[1] + rest.split(PLAIN[1])[1]
         (t / 'spec.ml').write_text(short)
         r = proof(t, 'spec')
@@ -142,14 +176,49 @@ def one(change):
         return change, line, 'left', tests(t)
 
 
-SPEC = (here / 'spec.ml').read_text(); CASES = random_cases(300); WITHOUT = True
+def other(change, file, text):
+    """A change of a file after spec.ml: everything from that file on is compiled as it is."""
+    name, at, a, b = change
+    s = text[:at] + b + text[at + len(a):]
+    line = s[s.rfind('\n', 0, at) + 1:s.find('\n', at)].strip()
+    names = [pathlib.Path(m).name for m in (here / 'order.txt').read_text().split()]
+    rest = names[names.index(file):]
+    with tempfile.TemporaryDirectory(dir=out) as d:
+        t = pathlib.Path(d)
+        for f in built.iterdir():
+            if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in rest + ['words', 'run', 'edges']: shutil.copy(f, t)
+        for m in rest: shutil.copy(here / f'{m}.ml', t)
+        (t / f'{file}.ml').write_text(s)
+        for m in rest:
+            r = proof(t, m)
+            if r.startswith('other'): return change, line, 'no program', m + ' ' + r
+            if r != 'ok': return change, line, 'rejected', m + ' ' + r
+        return change, line, 'left', tests(t, False)
+
+
+def data(text):
+    """The numbers and marks of the tables and weights in default.ml."""
+    found = []
+    for m in re.finditer(r"\b(upto|under|\d[\d_]*)\b", text[:text.index('(* {1 The tables against')]):
+        line = text[text.rfind('\n', 0, m.start()) + 1:text.find('\n', m.start())]
+        if not re.match(r"let \w+ = |     line |  climate|  rooting|  ecology", line): continue
+        w = m.group(0)
+        n = int(w.replace('_', '')) if w[0].isdigit() else 0
+        for x in ['under'] if w == 'upto' else ['upto'] if w == 'under' else [str(n + 1), str(n - 1)] if n else ['1']:
+            found.append((line.split('=')[0].strip()[:20], m.start(), w, x))
+    return found
+
+
+SPEC = (here / 'spec.ml').read_text(); CASES = random_cases(300); WITHOUT = '--short' not in sys.argv
 if __name__ == '__main__':
-    all_ = changes(SPEC)
-    if len(sys.argv) > 2: all_ = all_[int(sys.argv[1])::int(sys.argv[2])]
+    args = [a for a in sys.argv[1:] if a != '--short']; file = args.pop(0) if args and not args[0].isdigit() else None
+    text = (here / f'{file}.ml').read_text() if file else SPEC
+    all_ = data(text) if file == 'default' else changes(text)
+    if len(args) > 1: all_ = all_[int(args[0])::int(args[1])]
     print(len(all_), 'changes', flush=True)
     count = collections.Counter()
-    with open(out / 'tokens.txt', 'w') as f, ThreadPoolExecutor(2) as pool:
-        for (name, at, a, b), line, who, more in pool.map(one, all_):
+    with open(out / (f'tokens_{file}.txt' if file else 'tokens.txt'), 'w') as f, ThreadPoolExecutor(2) as pool:
+        for (name, at, a, b), line, who, more in pool.map((lambda c: other(c, file, text)) if file else one, all_):
             count[who, more.split('without it: ')[-1] if who == 'version 2' else more if who == 'left' else ''] += 1
             print(f'{who} | {more} | {name}: {a} -> {b or "nothing"} | {line}'.replace('\n', ' '), file=f, flush=True)
     for k, n in sorted(count.items()): print(n, *k)

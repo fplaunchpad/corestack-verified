@@ -44,7 +44,7 @@ let check name got want =
     Printf.printf "%s: %s, and not %s\n" name (show got) (show want)
   end
 
-let run i = Whole.run i
+let run i = Whole.run i (Whole.room i)
 let first (i : input) : figures =
   let r = run i in
   if not r.accepted then nothing else Iarray.get (Iarray.get r.pixels 0) 0
@@ -172,6 +172,75 @@ let () =
   check "18 semi-arid, north" (names 20_000_000 3_375_000) [2; 0];
   check "18 arid, north-west" (names 19_999_999 3_374_999) [1; 7];
   check "18 an aspect of 0, none missing" (names no_value 0) [-1; 0]
+
+(* {1 Files}  Each number and each choice of an input stands where the README says. *)
+
+let () =
+  let ints l : ints = let a = Array.of_list l in make (Array.length a) (fun k -> a.(k)) in
+  let one v : grid = [: ints [v] :] in
+  let read l = let w = ints l in Format_read.input w (Format_read.make_pools w) in
+  let maps l = List.length l :: List.concat_map (fun v -> [1; 1; v]) l in
+  let expect name l (want : input option) =
+    check name [Bool.to_int (read l = want)] [1] in
+  let start = [1; 1; 101] @ maps [102; 103] @ maps [104] @ [1; 1; 105; 1; 1; 106] @ maps [107; 108; 109] @ [1; 110; 2; 111; 112] in
+  let weights = [1; 201; 1; 202; 1; 203; 1; 204; 1; 205; 1; 206; 1; 207; 1; 208; 2; 209; 210] in
+  let site = [1; 1; 2; 301; 302; 303; 304] in
+  let i = { inside = one 101; measured = [: one 102; one 103 :]; codes = [: one 104 :]; roads = one 105; streams = one 106;
+    years = [: one 107; one 108; one 109 :]; areas = ints [110]; small_areas = ints [111; 112];
+    profile = Default { tables = [: { tests = [: { limit = 401; included = true; label = 402 }; { limit = 403; included = false; label = 404 } :]; otherwise = 405 } :];
+      lines = [: [: { code = 406; gives = 407 } :] :] };
+    weights = { climate = ints [201]; topsoil = ints [202]; subsoil = ints [203]; rooting = ints [204]; soil = ints [205];
+      topography = ints [206]; ecology = ints [207]; distances = ints [208]; final = ints [209; 210] };
+    choices = { missing = Best; unknown = Worst; tie = Latest; total = Accept; scale = Two; other = Leave };
+    sites = [: { pixels = [: ints [301; 302] :]; mean_aridity = 303; mean_aspect = 304 } :] } in
+  let tables = [0; 1; 2; 401; 1; 402; 403; 0; 404; 405; 1; 1; 406; 407] in
+  let words = start @ tables @ weights @ [0; 1; 1; 0; 1; 0] @ site in
+  expect "a file, default profile" words (Some i);
+  expect "a file that goes on" (words @ [0]) None;
+  expect "a file that stops" (List.filteri (fun k _ -> k < List.length words - 1) words) None;
+  let ranges = [1; 1; 3; 0; 501; 502; 1; 503; 2; 504; 1; 2; 505; 506] in
+  let own = Own { ranges = [: [: From_to (501, 502); Below 503; Above 504 :] :]; wanted = [: ints [505; 506] :] } in
+  expect "a file, own profile" (start @ ranges @ weights @ [2; 0; 2; 1; 2; 1] @ site)
+    (Some { i with profile = own; choices = { missing = No_label; unknown = Best; tie = No_class; total = Refuse; scale = Wanted; other = Count } });
+  expect "a file, the other choices" (start @ ranges @ weights @ [1; 2; 0; 1; 0; 1] @ site)
+    (Some { i with profile = own; choices = { missing = Worst; unknown = No_label; tie = Lowest; total = Refuse; scale = Five; other = Count } });
+  let out = match (let w = ints words in Program.run w (Program.store w)) with None -> [] | Some o -> List.concat_map Iarray.to_list (Iarray.to_list o.lines) in
+  check "a refused input" out [0];
+  let bytes = "\x01\x02\x03\x04\xff\xff\xff\xff\x00\x6c\xca\x88\x00\x00\x00\x00\x00\xca\x9a\x3b" in
+  let numbers = [0x04030201; -1; -2_000_000_000; 0; 1_000_000_000] in
+  check "bytes to numbers" (Iarray.to_list (Words.of_bytes bytes)) numbers;
+  let b = Buffer.create 20 in
+  Words.add b (ints numbers); check "numbers to bytes" [Bool.to_int (Buffer.contents b = bytes)] [1];
+  let f = { state = 1; suits = 2; land_class = 3; climate_score = 4; soil_score = 5; topography_score = 6; ecology_score = 7;
+    distances_score = 8; final_score = 9 } in
+  let r = { accepted = true; pixels = [: [: f; { f with state = 11; final_score = 19 } :] :];
+    answers = [: { suitable = 21; confidence = 22; aridity_name = 23; aspect_name = 24 } :] } in
+  let pool = make 18 (fun _ -> 0) in
+  let line : ints = [: :] in
+  match Written.fits r pool [: line; line; line :] with
+  | true ->
+    let l = Written.write r pool [: line; line; line :] in
+    check "the words of a result" (List.concat_map Iarray.to_list (Iarray.to_list l))
+      ([1] @ [1; 2; 3; 4; 5; 6; 7; 8; 9] @ [11; 2; 3; 4; 5; 6; 7; 8; 19] @ [21; 22; 23; 24])
+  | false -> check "the words of a result" [0] [1]
+
+(* {1 Doubts} *)
+
+let () =
+  let look i = let d = Doubts.look i in List.map Bool.to_int Doubts.[d.areas_differ; d.weights_differ; d.map_ends] in
+  let i = input choices p in
+  let inner w h = { i with inside = grid 25 25 (fun x y -> if x = w && y = h then 1 else 0); areas = make 25 (fun _ -> 9_000_000);
+    small_areas = make 75 (fun _ -> 1_000_000) } in
+  check "no doubt" (look (inner 8 8)) [0; 0; 0];
+  check "240 m on the left" (look (inner 7 8)) [0; 0; 1];
+  check "240 m on the right" (look (inner 17 8)) [0; 0; 1];
+  check "240 m above" (look (inner 12 7)) [0; 0; 1];
+  let far = inner 12 12 in
+  check "areas 5 apart" (look { far with areas = make 25 (fun _ -> 9_000_005) }) [0; 0; 0];
+  check "areas 6 apart" (look { far with areas = make 25 (fun y -> if y = 24 then 8_999_994 else 9_000_000) }) [1; 0; 0];
+  let w = { Default.weights with soil = [: 20; 20; 20; 21; 19 :] } in
+  check "own weights inside a theme" (look { far with profile = own (); weights = w }) [0; 1; 0];
+  check "own weights of the themes" (look { far with profile = own (); weights = { Default.weights with final = [: 100; 0; 0; 0; 0 :] } }) [0; 0; 0]
 
 let () =
   Printf.printf "%d of %d examples as in the rule\n" (!checks - !failures) !checks;

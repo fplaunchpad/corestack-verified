@@ -90,24 +90,55 @@ let (answer @ total) (i : input) (s : site) (w : {n : side | n = width i}) (h : 
 
 (* {1 The whole} *)
 
-let run (i : input) : {r : result | is_result i r} =
+(* Arrays to start from, for maps of [w] by [h] pixels of 30 m and [n] sites. Only their
+   lengths matter: each is copied before it is filled. *)
+type room = {
+  line : int iarray;
+  wide : int iarray;           (* a row of 10 m *)
+  lines : int iarray iarray;
+  row : figures iarray;
+  rows : figures iarray iarray;
+  results : answer iarray;
+}
+
+(* A map of more than 333,333 columns or rows is refused, and needs no arrays. *)
+let[@def] fits (w : int) (h : int) (n : int) (r : room) =
+  333_333 < w || 333_333 < h
+  || (Iarray.length r.line = w && Iarray.length r.wide = 3 * w && Iarray.length r.lines = h
+      && Iarray.length r.row = w && Iarray.length r.rows = h && Iarray.length r.results = n)
+
+(* The program. It is total: it comes to an end and gives a result for every input. *)
+let (run @ total) (i : input) (room : {r : room | fits (width i) (height i) (Iarray.length i.sites) r}) :
+    {r : result | is_result i r} =
+  ghost_ (fits_def (width i) (height i) (Iarray.length i.sites) room);
   let accepted = acceptable i in
   let r =
     if accepted then begin
       ghost_ (acceptable_def i; width_def i; height_def i);
       let w : {n : side | n = width i} = width i in
       let h : {n : side | n = height i} = height i in
-      let line = Fill.blank w 0 in
-      let lines = Fill.blank h line in
-      let row = Fill.blank w outside in
-      let p = pixels i w h { Near.answers = line; wide = line; all = lines }
-        { Near.answers = line; wide = Fill.blank (3 * w) 0; all = lines } row (Fill.blank h row) in
+      let p = pixels i w h { Near.answers = room.line; wide = room.line; all = room.lines }
+        { Near.answers = room.line; wide = room.wide; all = room.lines } room.row room.rows in
       let answers = Fill.tabulate (at_site i) (Iarray.length i.sites) (fun k ->
         let s = Iarray.Refined.get i.sites k in
         let a = answer i s w h p in
         ghost_ (at_site_def i k a);
-        a) (Fill.blank (Iarray.length i.sites) no_answer) in
+        a) room.results in
       { accepted; pixels = p; answers }
     end else { accepted; pixels = [: :]; answers = [: :] } in
   ghost_ (is_result_def i r);
+  r
+
+(* The arrays for [run]. This is not total: the library makes the arrays, and stops the
+   program when there is no memory. *)
+let room (i : input) : {r : room | fits (width i) (height i) (Iarray.length i.sites) r} =
+  ghost_ (width_def i; height_def i);
+  let w = width i in let h = height i in
+  let small = w <= 333_333 && h <= 333_333 in
+  let w = if small then w else 0 in let h = if small then h else 0 in
+  let line = Fill.blank w 0 in
+  let row = Fill.blank w nothing in
+  let r = { line; wide = Fill.blank (3 * w) 0; lines = Fill.blank h line; row; rows = Fill.blank h row;
+    results = Fill.blank (Iarray.length i.sites) no_answer } in
+  ghost_ (fits_def (width i) (height i) (Iarray.length i.sites) r);
   r

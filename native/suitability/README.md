@@ -3,8 +3,8 @@
 For each pixel of 30 m, 24 facts get a label, the labels are averaged with weights in five themes, and the score gives a class. A site gets one answer from its pixels. The rule in words is [rule.md](../../experiments/pipelines/E/rule.md), and [boundary.md](../../experiments/pipelines/E/boundary.md) says what is taken as given. Sections 3 to 10 of the rule are here, with the readings of section 12.
 
 ```
-suitability/build.sh              # needs the Vox compiler in .tools/vox and z3; 20 s
-python3 suitability/breaks.py     # 92 deliberate mistakes, each has to be rejected; 6 minutes
+suitability/build.sh              # needs the Vox compiler in .tools/vox and z3; 25 s
+python3 suitability/breaks.py     # 120 deliberate mistakes, each has to be rejected; 8 minutes
 python3 suitability/tokens.py     # changes the definition one token at a time; hours
 python3 suitability/test.py       # random small cases against the rule in plain Python
 python3 suitability/speed.py      # a large map where the nearest "yes" is far
@@ -23,20 +23,30 @@ python suitability/real.py prepare; python3 suitability/real.py check    # Chint
 | `near.ml` | The nearest "yes" pixel of every pixel, fast | 7 / 1 / 143 |
 | `fill.ml` | Arrays filled place by place, with what is known of every place | 6 / 15 / 28 |
 | `pixel.ml` | Labels and figures of one pixel | 0 / 0 / 115 |
-| `whole.ml` | All pixels, all sites, and what is refused: `Whole.run` | 0 / 1 / 95 |
+| `whole.ml` | All pixels, all sites, and what is refused: `Whole.run` | 4 / 1 / 113 |
 | `laws.ml` | What the contract means for one pixel and one site, and general laws | 0 / 251 / 22 |
 | `faults.ml` | The reasons to refuse an input, and that there are no others | 129 / 359 / 295 |
 | `meaning.ml` | Labels, classes and the reading of maps in other words | 17 / 221 / 80 |
 | `scores.ml` | What each variable adds to a score, in numbers without a bound | 57 / 175 / 0 |
 | `places.ml` | Distances, the state of a pixel, counts and answers of a site in other words | 27 / 112 / 57 |
-| `default.ml` | The default tables and weights, as data | not proved |
-| `run.ml` | Reads and writes files of numbers | not proved |
-| `edges.ml` | The 18 worked examples of the rule, 52 checks | test |
+| `default_rule.ml` | The default profile label by label, in the units of the rule | 64 / 0 / 3 |
+| `default.ml` | The default tables and weights as data, and that they say the same | 6 / 490 / 35 |
+| `doubts.ml` | Arguments that do not seem to belong together | 22 / 88 / 33 |
+| `format.ml` | What the numbers of an input file mean | 118 / 0 / 1 |
+| `format_laws.ml` | That a file has one meaning, and the order of its fields | 0 / 113 / 0 |
+| `format_size.ml` | How many numbers an input takes, and that the reader accepts them | 35 / 146 / 1 |
+| `format_read.ml` | From the numbers to an input | 5 / 40 / 145 |
+| `written.ml` | What the numbers of a result mean, and writing them | 29 / 56 / 28 |
+| `program.ml` | From the numbers of an input to those of its result: `Program.run` | 4 / 22 / 42 |
+| `words.ml`, `run.ml` | Bytes, files and what is printed | not proved |
+| `edges.ml` | The 18 worked examples of the rule, and files and doubts, 69 checks | test |
 | `rule.py`, `test.py`, `real.py`, `speed.py`, `breaks.py`, `tokens.py` | The rule again in Python, comparisons, time, mistakes | test |
 
 In the files of laws, "code" is a proof that finds something: the place of a fault, or the nearest road. The program does not run it.
 
 ## What is proved
+
+`Program.run` takes the numbers of a file. Numbers that are no input give `None`. Otherwise it gives the input that they spell (`Format.input_is`), a result with the contract below, the numbers of the result (`Written.is_written`), and doubts. It is total: no step of it raises an error, and it comes to an end for any numbers. That leaves out memory and the depth of calls, which Vox does not look at. So is `Whole.run`, which calculates the result. Only `Program.store` is not total. It makes the arrays that the program fills, and stops when there is no memory.
 
 `Whole.run` takes everything that the rule lists as input, with any numbers in it, and returns a result `r` with `is_result input r`:
 
@@ -57,7 +67,9 @@ The comparison with a limit of `c` metres is `n × A < c² × 10,000` in numbers
 - the class of three years is that of one of them, or none, and never above 13 (`of_a_year`). The order of the years matters only for the tie `latest` (`any_order`);
 - a map without a "yes" gives the last label of the table (`no_yes`).
 
-All loops are proved to end. The one step without that proof is making the first blank arrays (`Fill.blank`), which stops the program when there is no memory.
+**Files.** A number in a file is a word. Words spell at most one input (`Format_laws.one_input`), so the format leaves out no field, mark or choice. A file that spells an input, and is as long as the input needs, is accepted (`Format_size.accepted`). `Format_laws.order`, `order_after`, `choices_named` and `site_named` give the order of the fields and the numbers of the choices a second time, without the names of places in `format.ml`. `Written.pixel_named` and `site_named` do so for the results. A list of anything but numbers has at most 1,000,000 things, and a file with a longer one is no input.
+
+**The default profile.** `Default_rule` gives the label of every value, distance and code with plain comparisons, from the other end of the scale than the tables in most cases. `Default.measured`, `far_away` and `coded` show that a pixel gets that label, or the one for a missing or unlisted value, for every number there is. `profile_sound` and `weights_sound` show that the default profile and its weights are accepted, also with `refuse`, and `weights_named` gives each weight in numbers.
 
 ## The definition in other words
 
@@ -94,7 +106,19 @@ The last three say the same as the definition: the lower of two equal numbers, t
 
 A law counts as rejecting a change when its proof fails, and a proof can fail while its law still holds. By reading, that is so for about 54 of the 213, where one name is taken for another in a label or a score and the law only gives a range. The laws of `scores.ml` and `places.ml` name each place, but for these 54 they were not tried by themselves. In `breaks.py` three mistakes of that sort have the proof of the range changed to fit, and the new laws reject them.
 
-`breaks.py` has 33 mistakes that definition and program share. The four files of laws reject 29 of them that pass without. The changes are in `spec.ml` only, and not in `Fill.every`.
+`breaks.py` has 42 mistakes that definition and program share. Of the 33 in `spec.ml`, the four files of laws reject 29 that pass without. The changes above are in `spec.ml` only, and not in `Fill.every`.
+
+`tokens.py FILE` does the same for the newer definitions, here with every change and the program as it is:
+
+| Changes in | Not a program | Rejected | Found by nothing |
+|---|---|---|---|
+| `format.ml` | 194 | 332 | 11 |
+| `written.ml` | 21 | 72 | 4 |
+| the numbers in `default.ml` | 0 | 594 | 0 |
+| `default_rule.ml` | 49 | 631 | 5 |
+| `doubts.ml` | 14 | 75 | 1 |
+
+By reading, the 21 in the last column change nothing that the program does: another negative number for "none", a limit on the size of a list that the program does not reach, a comparison that an earlier one has decided. The laws in `default.ml` repeat each number of the tables, so there a rejected change is partly one of text. `breaks.py` has four where the laws are changed to fit.
 
 ## How the nearest pixel is found
 
@@ -103,9 +127,14 @@ Down the rows and back up, each column carries the number of rows to its nearest
 ## What is not proved
 
 - **That the definition is the rule.** `spec.ml` is written to be read beside it. The laws in other words, the examples and `test.py` were all written by the author of `spec.ml`, so a sentence of the rule that was misread is misread in all of them.
-- **The runner.** `run.ml` reads the numbers and writes them. `real.py` reads the maps, rounds the measured values, finds the coarse pixel at a 30 m pixel, draws the roads, chooses the streams of order 3 to 7 and calculates the areas of pixels.
-- **The tables and weights** in `default.ml`. The examples use them.
-- **What the caller has to see to:** the maps reach 240 m beyond the area; the three years are in order, the latest last; for an own profile the weights inside the themes are those of the default one, and only the five percentages are the project's. The areas of pixels at 30 m and at 10 m, and the means of a site and its pixels, belong together. The program checks each by itself and cannot tell when they do not.
+- **Bytes and files.** `words.ml` turns bytes into numbers and back, and `run.ml` opens the files. A mistake there, such as 0 for a missing value, is found by two examples only.
+- **The data.** `real.py` reads the maps, rounds the measured values, finds the coarse pixel at a 30 m pixel, draws the roads, chooses the streams of order 3 to 7 and calculates the areas of pixels.
+- **What belongs together.** The rule lists what is refused, and the results are what it says also when two arguments do not fit each other. `Doubts` looks for three such things, and the runner prints them:
+  - a pixel of 30 m is not as large as its nine pixels of 10 m, by more than 5 cm2, which is what rounding can do;
+  - the weights inside the themes of an own profile are not those of the default one;
+  - the area comes within 240 m of the end of the map. Without this doubt, no road, line or house outside the map is nearer than 240 m to a pixel of the area (`beyond`, `beyond_small`). An own profile may have longer distances, and those are not looked at.
+
+  The input cannot show that the three years are in order, the latest last, or that the means of a site are those of its pixels.
 - **Text.** Ranges, directions and percentages come as numbers. A direction of an own profile is given as its one or two ranges.
 - **The tools.** The Vox compiler, Z3, the run-time system, and the types of library functions. The arrays that are filled in place come from the Vox library `Borrow_iarray` in `.tools/vox/verification/library`, whose primitives are written in C and trusted. The compiler names each of them with warning 228, which `build.sh` turns off for these files.
 
@@ -131,20 +160,22 @@ Down the rows and back up, each column carries the number of rows to its nearest
 | `mode` | Did not fit: the tie `none` cannot be stated, and `latest` needs a key for each place. It also makes an array for each pixel, too slow for 23 million. It would need a third tie, "no answer". |
 | `areas` | Its types are for the codes 0 to 15 and one zone. Only its compiler script is used. |
 
-`fill.ml` is general: an array of any type with a stated fact for each place. It may be of use to other calculations.
+Three pieces are general and may be of use to other calculations. `fill.ml` is an array of any type with a stated fact for each place. The first half of `format.ml`, `format_read.ml` and `format_laws.ml` is a list of anything in a file, with its reader and the law that it has one meaning (`list_end`, `list_is`, `list_`, `list_same`). `Doubts.one_area` compares the areas of two grids.
 
 ## Vox
 
 - The product of two variables is unknown to the prover, but a question about bits makes it exact. A line such as `let _bits : {t : int | t = d land 0} = d land 0` turns it into one. With that `(d + 1) * (d + 1) = d * d + d + d + 1` and `w * s <= 100_000_000` for bounded numbers are proved at once, so the definition can write `dx * dx` and `weight * label` as they are.
 - The value of a constant is not known in another file. Its type has to say it: `let absent : {n : int | n = -1} = -1`, and the other file has to name it once.
+- The contents of an array that is a constant are known only in its own file. So the laws about the default tables stand in `default.ml`.
+- A definition given to another function with its last argument open has to have its arrays marked `@ immutable total`, or it counts as a function that is complete too early.
 - `x = y` for two values of a type with constructors is refused in a total function, so there is a `match` instead.
 
 ## Comparison and speed
 
-- `edges`: all 52 checks of the 18 examples agree with the rule.
+- `edges`: all 69 checks agree. 52 are of the 18 examples of the rule, 9 are about files and 8 about doubts.
 - `test.py`: 3,000 random cases of at most 20 by 12 pixels agree, 748 of them refused (seeds 20261227 and 99). They have both kinds of profile, made-up tables, missing and unlisted values, values at limits and beside them, and every choice.
 - `real.py`: on Chintamani, 1,417 by 1,834 pixels with 1,618,446 inside, all figures agree with the rule in numpy, whose distances come from scipy. This was run with an NDVI of 0.3 and of 0.7 everywhere, since there is no map of it, and with land cover of version 4. Only classes 2 and 3 occur.
 
 These are two readings of the rule by one author. Nothing was compared with CoRE Stack or with a published map.
 
-Calculating took 2.5 s for Chintamani, and 2.2 s for 1,800 by 1,400 pixels with one "yes" in the far corner or none at all. Each has nine times as many pixels at 10 m. These are single runs on an Apple silicon Mac mini, one thread. On the same machine with other work it was up to twice as long. Reading the file took another 0.5 to 0.7 s. The second map needed 2.6 GB of memory: every number takes 8 bytes.
+Calculating took 3.2 s for Chintamani, and 3.0 s for 1,800 by 1,400 pixels with one "yes" in the far corner or none at all. This includes the check of the format and the doubts. Each has nine times as many pixels at 10 m. These are single runs on an Apple silicon Mac mini, one thread. Reading the bytes took another 0.4 s. The second map needed 4.1 GB of memory: every number takes 8 bytes, and the numbers of the file are held beside the maps made from them.

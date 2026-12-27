@@ -12,10 +12,11 @@ for m in $(cat native/suitability/order.txt); do
     *) own+=($(basename $m).ml) ;;
   esac
 done
-cp native/suitability/{run,edges}.ml $objects/; cd $objects
+cp native/suitability/{words,run,edges}.ml $objects/; cd $objects
 # Warning 228 names each primitive of the Vox library that is trusted.
 $voxc -O3 -w -228 -c "${trusted[@]}"
 $voxc -O3 -c "${own[@]}"
+$voxc -O3 -c words.ml; cmx+=(words.cmx)
 $voxc -O3 -I +unix unix.cmxa "${cmx[@]}" run.ml -o ../run
 $voxc -O3 "${cmx[@]}" edges.ml -o ../edges
 ../edges
