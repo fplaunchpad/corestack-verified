@@ -1,7 +1,8 @@
 (* Change of land cover between two periods of three years. Specification.
 
    Each pixel has a class of land in each of six years: three early ones and three late
-   ones. Classes are those of [Join_spec.cover], 1 to 13, and anything else is no data.
+   ones. Classes are those of [Join_spec.cover], 1 to 13. Class 5, cropland before its season is
+   known, is no data here, and so is any other number.
    A theme groups the classes, takes one group for each period, and gives a code to the
    pair. The rules are those of CoRE Stack's local pipeline. *)
 

@@ -16,4 +16,25 @@ Lines without blanks and comments, for each file that the second pipeline needs,
 4. The new proofs take less than a day.
 5. At least one confirmed fault in this pipeline is in a part that the library does not cover.
 
+## Results
+
+Measured on 27 December 2026 with `count.py`, after two reviews and their fixes.
+
+| | Definition | Law | Proved code | All proved | Unproved | Test |
+|---|---|---|---|---|---|---|
+| From the library, unchanged | 48 | 147 | 148 | 343 | 386 | 0 |
+| New | 131 | 320 | 157 | 608 | 99 | 217 |
+
+From the library are the four files of `areas/` with `table.mli`, and `bounds.ml`. The unproved lines from the library are `input.ml` and the readers. `vendor/` and `inflate.c` are not counted.
+
+1. **Held.** The files of `areas/` are used without a changed line. But only `zone.ml`, `laws.ml` and `kernel.ml` do any work: `table.ml` is compiled and never runs.
+2. **Failed.** 36% of the proved lines come from the library, not more than half. Of the new lines, more than half are laws, and most of the new code builds one map of codes from six maps.
+3. **Held.** No date is used.
+4. **Held.** It was built and reviewed within a day, by model agents.
+5. **Not decided by a count.** The faults that we confirmed here are in the published layers and in the report ([reference/change](../../reference/change/README.md)), which are outside both the library and the new code.
+
+49 of the new unproved lines are a copy of `areas/run.ml`, which is a program and cannot be linked.
+
+**What would raise the share.** A general block that builds one map of codes from several maps, by a rule that the caller gives, was tried on both pipelines that need it. The new lines for the zone of changes fell from 165 to 31. The joined first pipeline gained nothing. The block itself has 187 lines and 171 more for the laws about areas, so it pays only from a third use on. It has not been reviewed and is not in the library.
+
 The first pipeline was built by the same author and tools as the second, and we chose the second because it shares much. So the result says what is possible, not what is usual. For the usual case, a separate survey estimates for each area of CoRE Stack which blocks it would take from the library.

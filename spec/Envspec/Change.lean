@@ -8,7 +8,7 @@ Each pixel has a class of land for each year of a record, or none. A theme such
 as loss of trees sorts the classes into groups, takes one group for the first
 three years and one for the last three, and names the change from one to the
 other. The first part states this without code numbers. The second repeats
-`native/change/change_spec.ml`, kept equal by hand, and proves that both say the
+`native/change/change_spec.ml`, compared by `native/change/copies.py`, and proves that both say the
 same. The third asks what the areas mean. -/
 
 namespace Envspec.Change

@@ -162,3 +162,32 @@ whole-placement:
 	$(GEOPYTHON) whole/placement.py build
 whole-breaks: whole
 	python3 whole/breaks.py
+
+# Change of land cover (change/). change-test needs the maps and a checkout of CoRE Stack, whose
+# rules it runs. GEOPYTHON needs geopandas and shapely.
+CORESTACK ?= ../.tools/core-stack-backend
+CHANGE_YEARS = 2017,2018,2019,2022,2023,2024
+.PHONY: change change-test change-breaks
+change:
+	bash change/build.sh
+	python3 change/copies.py
+change-test: change class-areas
+	mkdir -p build/whole/data
+	./class-areas clip $(MAPS) build/whole/data/pixels
+	build/change/run codes build/change/codes.bin
+	$(PYTHON) change/compare.py $(CORESTACK) build/change/codes.bin
+	build/change/run ellipsoid build/india build/india/watersheds.json build/india/layer.zip $(CHANGE_YEARS) build/change/change.csv
+	$(PYTHON) change/compare.py $(CORESTACK) build/whole/data/pixels build/change/change.csv $(CHANGE_YEARS)
+	$(GEOPYTHON) change/edges.py build/change/run build/india/layer.zip
+change-breaks: change
+	python3 change/breaks.py
+
+# General blocks (library/).
+.PHONY: library library-test library-breaks
+library:
+	bash library/build.sh
+library-test: library
+	python3 library/test.py
+	python3 library/uses/compare.py
+library-breaks: library
+	python3 library/breaks.py
