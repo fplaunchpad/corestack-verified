@@ -11,7 +11,7 @@ let year l =
   let n k = match List.assoc_opt k l with Some v -> v | None -> 0 in
   { n1 = n 1; n2 = n 2; n3 = n 3; n4 = n 4; n5 = n 5; n6 = n 6; n7 = n 7; n8 = n 8; n9 = n 9; n10 = n 10; n11 = n 11; n12 = n 12 }
 let land_ name l (flag : bool) years_ =
-  let t = List.map year l in check name (is_cropland t = flag && Cropland_meaning.mostly_sown t = flag && years t = years_)
+  let t = List.map year l in check name (is_cropland t = flag && Cropland_meaning.rains_lead t = flag && years t = years_)
 let () =
   land_ "all of it one crop in the rains" [[8, 5]] true 1;
   land_ "one crop later is not in the rains" [[9, 5]] false 1;
@@ -48,10 +48,14 @@ let cover ?(frame = frame) ?(across = 4) ?(down = 1) ?(bytes = [8; 6; 8; 6]) yea
 let years_from ?frame ?across ?down ?bytes first n = List.init n (fun j -> cover ?frame ?across ?down ?bytes (first + j))
 let size : Outline_spec.positive = 111195051976652323058Z                               (* pixels of two degrees *)
 let grid : Outline_spec.grid = { west = 0Z; north = great; half_width = size; half_height = size }
-let answer ?(grid = grid) ?(images : Cells_spec.part = { row = 0; col = 0; down = 1; across = 2 }) covers =
-  match Cropland_kernel.run { covers; grid; images } with
+let figures ?(grid = grid) ?(images : Cells_spec.part = { row = 0; col = 0; down = 1; across = 2 }) covers =
+  let i = { covers; grid; images } in Cropland_kernel.(run i (room i))
+let known ?grid ?images covers = match figures ?grid ?images covers with Pixels f -> Iarray.to_list f.known | Refused _ -> []
+let answer ?grid ?images covers =
+  match figures ?grid ?images covers with
   | Pixels f -> Iarray.to_list f.cropland, Iarray.to_list f.seen
-  | Refused c -> [match c with Years -> -1 | Numbers -> -2 | Frames -> -3 | Bytes -> -4 | Poles -> -5 | Place -> -6], []
+  | Refused c -> [match c with Years -> -1 | Numbers -> -2 | Frames -> -3 | Bytes -> -4 | Poles -> -5
+    | Place -> -6 | Longitudes -> -7], []
 let maps ?frame ?across ?down bytes = years_from ?frame ?across ?down ~bytes 2017 8
 let is name got want = check name (got = want)
 let () =
@@ -83,6 +87,41 @@ let () =
   let mixed = List.mapi (fun j (t : cover) -> if j < 5 then cover ~bytes:[0; 0; 6; 6] t.year else t) (maps [8; 8; 8; 0]) in
   is "sown in three years of eight" (answer mixed) ([1; 0], [3; 8])
 
+let () =
+  is "map pixels with data" (known (maps [8; 0; 14; 13])) [8; 8];
+  is "map pixels with data, two in one image pixel and none in the other" (known (maps [8; 6; 0; 0])) [16; 0];
+  is "map pixels with data in some years" (known (List.map (fun (t : cover) -> if t.year < 2020 then cover ~bytes:[0; 0; 6;
+    6] t.year else t) (maps [8; 8; 8; 0]))) [10; 11];
+  is "none beyond the maps" (known ~images:{ row = 5; col = 5; down = 1; across = 1 } (maps [8; 8; 8; 8])) [0]
+
+(* {1 The cosine}  Two rows with their centres at 60 and 30 degrees north, 2 degrees east. There a degree of longitude is 0.5 and
+   0.866 of one at the equator, so the centres are 1 and 1.73 of these from Greenwich. The image pixels are 1.5 wide. *)
+
+let steep = { left = halves 3; top = whole 75; wide = whole 1; high = whole 30 }
+let near a b = Bigint.(a - b < 1000Z && b - a < 1000Z)
+let () =
+  let a = spot steep 0 0 in let b = spot steep 1 0 in
+  check "60 degrees north" (near a.x great && a.y = Bigint.(60Z * great));
+  check "30 degrees north" (Bigint.(b.y = 30Z * great && 17320508Z * great < b.x * 10000000Z && b.x * 10000000Z < 17320509Z * great));
+  let grid : Outline_spec.grid = { west = 0Z; north = Bigint.(75Z * great); half_width = (83396288982489242293Z :
+    Outline_spec.positive); half_height = (1667925779649784845870Z : Outline_spec.positive) } in
+  is "each row has its own cosine" (answer ~grid ~images:{ row = 0; col = 0; down = 2; across = 2 }
+    (maps ~frame:steep ~across:1 ~down:2 [8; 8])) ([1; 0; 0; 1], [8; 0; 0; 8])
+
+(* {1 Large maps}  All bytes are trees but for one, of a crop in the rains, at the end. *)
+
+let () =
+  let fine = { m = 1; e = -14 } in let frame = { left = whole 0; top = whole 0; wide = fine; high = fine } in
+  let large across down =
+    let bytes = String.init (across * down) (fun k -> Char.chr (if k = across * down - 1 then 8 else 6)) in
+    List.init 8 (fun j -> { year = 2017 + j; frame; raster = { across; down; bytes } }) in
+  let last_at across down =
+    let s = spot frame (down - 1) (across - 1) in
+    { grid with west = s.x; north = s.y }, ({ row = 0; col = 0; down = 1; across = 2 } : Cells_spec.part) in
+  List.iter (fun (across, down) -> let grid, images = last_at across down in
+      is (Printf.sprintf "%d columns and %d rows" across down) (answer ~grid ~images (large across down)) ([1; 0], [8; 0]))
+    [1, 1; 10_001, 1; 20_001, 1; 1_000_000, 1; 1, 10_001; 1, 20_001; 2_001, 1_001]
+
 (* {1 Refusals} *)
 
 let () =
@@ -104,6 +143,17 @@ let () =
     8] 2017 8) (-4);
   no "no rows" (years_from ~down:0 ~bytes:[] 2017 8) (-4);
   no "north of the pole" (years_from ~frame:{ frame with top = whole 91 } 2017 8) (-5);
+  let at frame = answer (maps ~frame ~across:1 ~down:1 [8]) in let given = ([0; 0], [0; 0]) in
+  List.iter (fun d -> no (Printf.sprintf "%d degrees north" d) (maps ~frame:{ frame with top = whole d } ~across:1 ~down:1 [8]) (-5))
+    [91; 180; 271; 300; 360; 440; -90; -91; -271; -300];
+  is "up to the pole in the north" (at { frame with top = whole 90 }) given;
+  is "up to the pole in the south" (at { frame with top = whole (-89) }) given;
+  List.iter (fun d -> no (Printf.sprintf "%d degrees east" d) (maps ~frame:{ frame with left = whole d } ~across:1 ~down:1 [8]) (-7))
+    [180; 181; 360; 1000; -181; -360];
+  is "from 180 degrees west" (at { frame with left = whole (-180) }) given;
+  is "up to 180 degrees east" (at { frame with left = whole 179 }) given;
+  is "one value in two forms is two grids" (answer (List.map (fun (t : cover) -> if t.year = 2020 then { t with frame =
+    { frame with wide = halves 2 } } else t) good)) ([-3], []);
   is "images without rows" (answer ~images:{ row = 0; col = 0; down = 0; across = 2 } good) ([-6], []);
   is "images too far away" (answer ~images:{ row = 1_000_001; col = 0; down = 1; across = 2 } good) ([-6], []);
   Printf.printf "%d of %d known answers\n" (!seen - !wrong) !seen; exit (if !wrong > 0 then 1 else 0)

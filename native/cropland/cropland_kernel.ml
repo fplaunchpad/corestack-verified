@@ -202,11 +202,11 @@ let rec (tallies_of @ total) (g : grid) (t : map) (l : {l : cover list | all_ali
 (* {1 The figures of all image pixels} *)
 
 type fit = {i : input | good i}
-type both = { flags : int list; counts : int list }
+type all = { flags : int list; counts : int list; amounts : int list }
 
 let (first_map @ total) (i : fit) : {t : map | (match i.covers with u :: _ -> u === t | [] -> false) && all_alike t i.covers} =
   ghost_ (good_def i; satisfies_def i Years; satisfies_def i Numbers; satisfies_def i Frames; satisfies_def i Bytes;
-    satisfies_def i Poles);
+    satisfies_def i Poles; satisfies_def i Longitudes);
   match i.covers with
   | [] -> let _never : {u : unit | false} = ghost_ (one_a_year_def i.covers 2017) in
     { year = 0; frame = { left = { m = 0; e = 0 }; top = { m = 0; e = 0 }; wide = { m = 0; e = 0 }; high = { m = 0; e = 0 } };
@@ -232,26 +232,28 @@ let rec (row_of @ total) (i : fit) (t : {t : map | all_alike t i.covers}) (r : {
       b && b <= t.raster.down})
     (bs : {l : base list | are_bases t l top bottom}) (scale : {m : number | m = scale ()}) (c : {c : int | 0 <= c && c <=
       i.images.across})
-    (below : {b : both | b.flags === rows i Flag (r + 1) && b.counts === rows i Seen (r + 1)}) :
-    {b : both | b.flags === row i Flag r c (rows i Flag (r + 1)) && b.counts === row i Seen r c (rows i Seen (r + 1))} =
-  ghost_ (row_def i Flag r c (rows i Flag (r + 1)); row_def i Seen r c (rows i Seen (r + 1)); good_def i; satisfies_def i Place;
+    (below : {b : all | b.flags === rows i Flag (r + 1) && b.counts === rows i Seen (r + 1) && b.amounts === rows i Known (r + 1)}) :
+    {b : all | b.flags === row i Flag r c (rows i Flag (r + 1)) && b.counts === row i Seen r c (rows i Seen (r + 1))
+      && b.amounts === row i Known r c (rows i Known (r + 1))} =
+  ghost_ (row_def i Flag r c (rows i Flag (r + 1)); row_def i Seen r c (rows i Seen (r + 1));
+    row_def i Known r c (rows i Known (r + 1)); good_def i; satisfies_def i Place;
     Cells_spec.good_part_def i.images);
   if c = i.images.across then below
   else begin
     let q : near = i.images.col + c in let g = i.grid in
     let ls = lines g t q (Centre.west g q) (Centre.west g (q + 1)) scale top bottom bs in
     let l = tallies_of g t i.covers p q top bottom ls in
-    let flag = if is_cropland l then 1 else 0 in let seen = years l in
-    ghost_ (figure_def i Flag p q; figure_def i Seen p q);
+    let flag = if is_cropland l then 1 else 0 in let seen = years l in let known = pixels l in
+    ghost_ (figure_def i Flag p q; figure_def i Seen p q; figure_def i Known p q);
     let b = row_of i t r p top bottom bs scale (c + 1) below in
-    { flags = flag :: b.flags; counts = seen :: b.counts }
+    { flags = flag :: b.flags; counts = seen :: b.counts; amounts = known :: b.amounts }
   end
 [@@decreases let c : int = c in i.images.across - c]
 
 let rec (rows_of @ total) (i : fit) (t : {t : map | all_alike t i.covers}) (r : {r : int | 0 <= r && r <= i.images.down}) :
-    {b : both | b.flags === rows i Flag r && b.counts === rows i Seen r} =
-  ghost_ (rows_def i Flag r; rows_def i Seen r; good_def i; satisfies_def i Place; Cells_spec.good_part_def i.images);
-  if r = i.images.down then { flags = []; counts = [] }
+    {b : all | b.flags === rows i Flag r && b.counts === rows i Seen r && b.amounts === rows i Known r} =
+  ghost_ (rows_def i Flag r; rows_def i Seen r; rows_def i Known r; good_def i; satisfies_def i Place; Cells_spec.good_part_def i.images);
+  if r = i.images.down then { flags = []; counts = []; amounts = [] }
   else begin
     let p : near = i.images.row + r in let g = i.grid in
     let north = Centre.north g p in let south = Centre.north g (p + 1) in
@@ -263,26 +265,35 @@ let rec (rows_of @ total) (i : fit) (t : {t : map | all_alike t i.covers}) (r : 
 
 (* {1 The answer} *)
 
-let rec (check @ total) (a : int iarray) (l : int list) (k : {k : int | 0 <= k}) : {b : bool | b = Cells_spec.holds a l k} =
-  ghost_ (Cells_spec.holds_def a l k);
-  match l with [] -> k = Iarray.length a | v :: rest -> k < Iarray.length a && Values.get a k = v && check a rest (k + 1)
-
-(* Library code fills the array, and then it is compared with the list. *)
-let array_of (l : int list) : {a : int iarray | Cells_spec.holds a l 0} =
-  let a = (Iarray.of_list : int list -> int iarray) l in
-  if check a l 0 then a else failwith "an array was not filled with the numbers of its list"
-
 let (fault @ total) (i : input) : {o : condition option | match o with None -> good i | Some c -> satisfies i c = false} =
   ghost_ (good_def i);
   if not (satisfies i Years) then Some Years else if not (satisfies i Numbers) then Some Numbers
   else if not (satisfies i Frames) then Some Frames else if not (satisfies i Bytes) then Some Bytes
-  else if not (satisfies i Poles) then Some Poles else if not (satisfies i Place) then Some Place else None
+  else if not (satisfies i Poles) then Some Poles else if not (satisfies i Longitudes) then Some Longitudes
+  else if not (satisfies i Place) then Some Place else None
 
-(* Not total: memory can run out, and it stops when library code filled an array wrongly. *)
-let run (i : input) : {a : answer | right i a} =
+(* An array with a place for each pixel of the images, whatever its numbers are. For input that is refused it can have any length. *)
+let[@def] is_room (i : input) (s : int iarray) =
+  if Cells_spec.good_part i.images then Iarray.length s = Cells_spec.size i.images else true
+
+(* The contract. It is total: it answers every input, given an array to write to. *)
+let (run @ total) (i : input) (s : {s : int iarray | is_room i s}) : {a : answer | right i a} =
   match fault i with
   | Some c -> let a = Refused c in ghost_ (right_def i a); a
   | None ->
-    ghost_ (good_def i; satisfies_def i Place; Cells_spec.good_part_def i.images);
+    ghost_ (good_def i; satisfies_def i Place; is_room_def i s; Cells_spec.good_part_def i.images; Cells_spec.size_def i.images;
+      Indices_spec.times_def i.images.across 0; times_small i.images.across i.images.down;
+      rows_reach i Flag 0; rows_reach i Seen 0; rows_reach i Known 0);
     let b = rows_of i (first_map i) 0 in
-    let f = { cropland = array_of b.flags; seen = array_of b.counts } in let a = Pixels f in ghost_ (right_def i a); a
+    let f = { cropland = Cropland_fill.array_of b.flags s; seen = Cropland_fill.array_of b.counts s;
+      known = Cropland_fill.array_of b.amounts s } in
+    let a = Pixels f in ghost_ (right_def i a); a
+
+(* The array for [run]. This is the one function here that is not total: library code makes it, and stops when there is no memory. *)
+let room (i : input) : {s : int iarray | is_room i s} =
+  ghost_ (Cells_spec.good_part_def i.images; Cells_spec.size_def i.images);
+  if Cells_spec.good_part i.images then begin
+    ghost_ (times_small i.images.across i.images.down);
+    let n = Cells_spec.size i.images in
+    let s = (Iarray.init : int -> local_ (int -> int) -> int iarray) n (fun _ -> 0) in ghost_ (is_room_def i s); s
+  end else begin let s : int iarray = [: :] in ghost_ (is_room_def i s); s end

@@ -92,9 +92,9 @@ end
 
 let[@def] in_front (l : tally list) (k : int) = Bigint.( <= ) 0Z (Lead.ahead l k)
 
-(* Some of the land has a crop in the rains, and no other class has more. Water, forest and so on are 1 to 7, a crop that is
+(* Some of the land has a crop in the rains, and no other class has more. That can be a tenth of the land. Water, forest and so on are 1 to 7, a crop that is
    sown later is 9, and shrubs are 12. Being level with another class is enough. *)
-let[@def] mostly_sown (l : tally list) =
+let[@def] rains_lead (l : tally list) =
   Bigint.( < ) 0Z (Lead.sown l) && in_front l 1 && in_front l 2 && in_front l 3 && in_front l 4 && in_front l 5 && in_front l 6
   && in_front l 7 && in_front l 9 && in_front l 12
 
@@ -110,9 +110,9 @@ let rec (years_range @ total) (g : grid) (l : cover list) (p : int) (q : int)
 
 (* The mean over the years with data divides all shares by one number, so it decides nothing here: the sums do. *)
 let (which_land @ total) (l : {l : tally list | 0 <= years l && years l <= 8 && (0 < years l || Lead.sown l = 0Z)}) :
-    {u : unit | is_cropland l === mostly_sown l} =
+    {u : unit | is_cropland l === rains_lead l} =
   let k = usual l Kharif in
-  is_cropland_def l; mostly_sown_def l; usual_def l Kharif; Fraction.positive_def k; Fraction.zero_def ();
+  is_cropland_def l; rains_lead_def l; usual_def l Kharif; Fraction.positive_def k; Fraction.zero_def ();
   Fraction.divided_def (shares l Kharif) (years l); Lead.sums l 1;
   let one (c : int) : {u : unit | years l <= 0 || (Fraction.at_most (usual l (Class c)) k === in_front l c)} =
     in_front_def l c; usual_def l (Class c); Lead.sums l c; Fraction.at_most_def (usual l (Class c)) k;
@@ -145,11 +145,6 @@ let rec (row_at @ total) (i : good_input) (w : what) (a : int iarray) (r : int) 
   if c < d then row_at i w a r (c + 1) rest (k + 1) d else ()
 [@@decreases let c : int = c in let d : int = d in d - c]
 
-let rec (times_small @ total) (k : {k : int | 1 <= k && k <= 10_000}) (n : {n : int | 0 <= n && n <= 10_000}) :
-    {u : unit | 0 <= Indices_spec.times k n && Indices_spec.times k n <= 10_000 * n} =
-  Indices_spec.times_def k n; if n = 0 then () else times_small k (n - 1)
-[@@decreases let n : int = n in n]
-
 let rec (rows_at @ total) (i : good_input) (w : what) (a : int iarray) (from : {f : int | 0 <= f}) (r : {r : int | from <=
   r && r < i.images.down})
     (c : {c : int | 0 <= c && c < i.images.across}) :
@@ -162,20 +157,22 @@ let rec (rows_at @ total) (i : good_input) (w : what) (a : int iarray) (from : {
   else begin row_at i w a from 0 (rows i w (from + 1)) (Indices_spec.times n from) n; rows_at i w a (from + 1) r c end
 [@@decreases let f : int = from in let r : int = r in r - f]
 
-(* What the answer says of row [r] and column [c] of the images: whether the land there is mostly sown in the rains, and in how
-   many of the eight years the maps have data there. *)
+(* What the answer says of row [r] and column [c] of the images: whether land with a crop in the rains is the most common there, or
+   level with the most common; in how many of the eight years a map pixel there has data, which one map pixel is enough for; and
+   how many map pixels there have data, over all years. *)
 let (each_pixel @ total) (i : input) (f : {f : figures | right i (Pixels f)}) (r : {r : int | 0 <= r && r < i.images.down})
     (c : {c : int | 0 <= c && c < i.images.across}) :
     {u : unit | let k : int = Cells_spec.place i.images r c in
       let l : tally list = tallies i.grid i.covers (i.images.row + r) (i.images.col + c) in
-      Values.item f.cropland k = (if mostly_sown l then 1 else 0) && Values.item f.seen k = years l
+      Values.item f.cropland k = (if rains_lead l then 1 else 0) && Values.item f.seen k = years l && Values.item f.known k = pixels l
       && 0 <= years l && years l <= 8 && (0 < years l || Values.item f.cropland k = 0)} =
   right_def i (Pixels f); let p = i.images.row + r in let q = i.images.col + c in
   let l = tallies i.grid i.covers p q in
   good_def i; satisfies_def i Years; satisfies_def i Place; Cells_spec.good_part_def i.images;
     Indices_spec.times_def i.images.across 0;
-  rows_at i Flag f.cropland 0 r c; rows_at i Seen f.seen 0 r c; figure_def i Flag p q; figure_def i Seen p q;
-  years_range i.grid i.covers p q 2017; which_land l; mostly_sown_def l
+  rows_at i Flag f.cropland 0 r c; rows_at i Seen f.seen 0 r c; rows_at i Known f.known 0 r c;
+  figure_def i Flag p q; figure_def i Seen p q; figure_def i Known p q;
+  years_range i.grid i.covers p q 2017; which_land l; rains_lead_def l
 
 (* There is a figure for each pixel of the images and no more, so the list has the order and the length that the cropland of
    [Cells_spec.site] has to have. *)
@@ -190,10 +187,11 @@ let rec (as_many @ total) (i : good_input) (w : what) (a : int iarray) (r : {r :
 [@@decreases let r : int = r in i.images.down - r]
 
 let (lengths @ total) (i : input) (f : {f : figures | right i (Pixels f)}) :
-    {u : unit | Iarray.length f.cropland = Cells_spec.size i.images && Iarray.length f.seen = Cells_spec.size i.images} =
+    {u : unit | Iarray.length f.cropland = Cells_spec.size i.images && Iarray.length f.seen = Cells_spec.size i.images
+      && Iarray.length f.known = Cells_spec.size i.images} =
   right_def i (Pixels f); good_def i; satisfies_def i Place; Cells_spec.good_part_def i.images;
     Indices_spec.times_def i.images.across 0;
-  as_many i Flag f.cropland 0; as_many i Seen f.seen 0
+  as_many i Flag f.cropland 0; as_many i Seen f.seen 0; as_many i Known f.known 0
 
 (* {1 No map pixel is lost or counted twice} *)
 
@@ -441,6 +439,15 @@ let rec (which_years @ total) (g : grid) (l : {l : cover list | all_whole l}) (p
       number_def g t p q k; down_range g t p q k t.raster.down in
     one 1; one 2; one 3; one 4; one 5; one 6; one 7; one 8; one 9; one 10; one 11; one 12
 
+(* The map pixels with data, of any class, in an image pixel, over all maps. *)
+let[@def] rec data_in (g : grid) (l : cover list) (p : int) (q : int) =
+  match l with [] -> 0 | t :: rest -> data_down g t p q 12 t.raster.down + data_in g rest p q
+
+let rec (which_known @ total) (g : grid) (l : {l : cover list | all_whole l}) (p : int) (q : int) :
+    {u : unit | pixels (tallies g l p q) = data_in g l p q} =
+  all_whole_def l; tallies_def g l p q; pixels_def (tallies g l p q); data_in_def g l p q;
+  match l with [] -> () | t :: rest -> which_known g rest p q; valid_is g t p q
+
 (* {1 What is accepted, map by map} *)
 
 let[@def] rec map_of (l : cover list) (j : int) : cover option =
@@ -474,17 +481,11 @@ let (every_map @ total) (i : input) (f : {f : figures | right i (Pixels f)}) (j 
   one_a_year_def i.covers 2017; its_year i.covers 2017 j; its_bytes i.covers j;
   match map_of i.covers j with Some t -> none_lost i t | None -> ()
 
-(* Input that meets the six conditions is not refused. *)
+(* Input that meets the seven conditions is not refused. *)
 let (answered @ total) (i : {i : input | good i}) (c : condition) : {u : unit | right i (Refused c) = false} =
   right_def i (Refused c); good_def i
 
-(* {1 The grid of the maps}  A centre is in the middle between the sides of its pixel, which are whole widths from the corner. *)
-
-module Sides = struct
-  open Bigint
-  let[@def] west (f : frame) (c : number) = units f.left + c * units f.wide
-  let[@def] north (f : frame) (r : number) = units f.top - r * units f.high
-end
+(* {1 Where a map pixel is}  A centre is in the middle between the sides of its pixel, which are whole widths from the corner. *)
 
 let (in_units @ total) (x : {x : binary | exact x}) :
     {u : unit | Outline_exact.is_binary x.m x.e (units x) && Bigint.mul 2Z (units (half x)) = units x} =
@@ -504,3 +505,212 @@ let (middle @ total) (f : {f : frame | frame_exact f}) (r : int) (c : int) :
     Bigint.add (Bigint.mul n (Bigint.mul 2Z h)) h
       && Bigint.mul (Bigint.add n 1Z) (Bigint.mul 2Z h) = Bigint.add (Bigint.mul n (Bigint.mul 2Z h)) (Bigint.mul 2Z h)} = () in
   open_ b (units (half f.wide)); open_ a (units (half f.high))
+
+(* The place that is compared with the sides of the image pixels is the projection of this middle. All is said of the four sides
+   of the map pixel in row [r] and column [c], for each row and column. Twice its latitude is the sum of the north sides of its
+   row and the next, twice its longitude that of the west sides of its column and the next. To the south and north it is as many
+   times [great] as there are degrees of latitude. To the east and west it is that for the longitude, times the cosine of the
+   latitude of its own row. Both are rounded down. *)
+module Middle = struct
+  open Bigint
+  let[@def] latitude_2 (f : frame) (r : number) = Sides.north f r + Sides.north f (r + 1Z)
+  let[@def] longitude_2 (f : frame) (c : number) = Sides.west f c + Sides.west f (c + 1Z)
+  (* The latitude of row [r] in radians, times 10^24. *)
+  let[@def] angle (f : frame) (r : number) = latitude_2 f r * Sphere.turn () / (2Z * Outline_exact.degree ())
+  let[@def] down_to (n : number) (m : number) (q : number) = q * m <= n && n < (q + 1Z) * m
+
+  let (twice @ total) (n : number) (m : {m : number | 0Z < m}) : {u : unit | (2Z * n) / (2Z * m) = n / m
+      && down_to (2Z * n) (2Z * m) (n / m)} =
+    let q = n / m in down_to_def (2Z * n) (2Z * m) q;
+    Exact.quotient n m q; Exact.quotient n m (q + 1Z);
+    let two (q : number) : {u : unit | q * (2Z * m) = 2Z * (q * m)} = () in two q; two (q + 1Z);
+    Exact.quotient (2Z * n) (2Z * m) q; Exact.quotient (2Z * n) (2Z * m) (q + 1Z)
+
+  let (doubled @ total) (a : number) (b : number) (c : number) :
+      {u : unit | 2Z * (a * b * c) = (2Z * a) * b * c && 2Z * (a * b) = (2Z * a) * b} = ()
+end
+
+let (its_place @ total) (f : {f : frame | frame_exact f}) (r : int) (c : int) :
+    {u : unit | let s : point = spot f r c in let a : number = Bigint.of_int r in let b : number = Bigint.of_int c in
+      let d : number = Outline_exact.degree () in
+      Middle.down_to (Bigint.( * ) (Middle.latitude_2 f a) (Sphere.great ())) (Bigint.( * ) 2Z d) s.y
+      && Middle.down_to (Bigint.( * ) (Bigint.( * ) (Middle.longitude_2 f b) (Sphere.great ())) (Sphere.cosine (Middle.angle f a)))
+        (Bigint.( * ) 2Z (Bigint.( * ) d (Sphere.one ()))) s.x} =
+  let a = Bigint.of_int r in let b = Bigint.of_int c in let d = Outline_exact.degree () in let p = Centre.degrees f r c in
+  middle f r c; Middle.latitude_2_def f a; Middle.longitude_2_def f b; Middle.angle_def f a;
+  scales (); scale_def (); spot_def f r c; Sphere.flat_def d p;
+  let turn = Sphere.turn () in let great = Sphere.great () in
+  Middle.doubled p.y turn 1Z; Middle.twice (Bigint.( * ) p.y turn) d;
+  Middle.doubled p.y great 1Z; Middle.twice (Bigint.( * ) p.y great) d;
+  let k = Sphere.cosine (Middle.angle f a) in
+  Middle.doubled p.x great k; let m = scale () in
+  let n = Bigint.( * ) (Bigint.( * ) p.x great) k in Middle.twice n m
+
+(* Each centre of an accepted map is a place on the earth, less than [most] degrees from the equator and 180 from Greenwich. *)
+let (on_earth @ total) (t : {t : cover | frame_exact t.frame && in_longitudes t}) (most : {m : number | in_latitudes t m})
+    (r : {r : int | 0 <= r && r < t.raster.down}) (c : {c : int | 0 <= c && c < t.raster.across}) :
+    {u : unit | let p : point = Centre.degrees t.frame r c in
+      Bigint.( < ) (degrees (Bigint.neg most)) p.y && Bigint.( < ) p.y (degrees most)
+      && Bigint.( < ) (degrees (-180Z)) p.x && Bigint.( < ) p.x (degrees 180Z)} =
+  let f = t.frame in let zero = 0Z in
+  in_latitudes_def t most; in_longitudes_def t; sizes f; frame_exact_def f; in_units f.wide; in_units f.high;
+  Centre.degrees_def f r c;
+  Sides.north_def f zero; Sides.north_def f (Bigint.of_int t.raster.down); Sides.west_def f zero;
+  Sides.west_def f (Bigint.of_int t.raster.across);
+  let inside (n : {n : int | 0 <= n}) (m : {m : int | n < m}) (h : {h : number | Bigint.( < ) 0Z h}) (w : {w : number | w = Bigint.mul 2Z h}) :
+      {u : unit | let k : number = Bigint.mul (Bigint.add (Bigint.mul 2Z (Bigint.of_int n)) 1Z) h in
+        Bigint.( < ) 0Z k && Bigint.( < ) k (Bigint.mul (Bigint.of_int m) w)} =
+    let a = Bigint.add (Bigint.mul 2Z (Bigint.of_int n)) 1Z in Exact.above a h;
+    let b = Bigint.mul 2Z (Bigint.of_int m) in Exact.above (Bigint.sub b a) h; Exact.apart b a h;
+    let two (m : number) : {u : unit | Bigint.mul (Bigint.mul 2Z m) h = Bigint.mul m (Bigint.mul 2Z h)} = () in
+    two (Bigint.of_int m) in
+  inside r t.raster.down (units (half f.high)) (units f.high); inside c t.raster.across (units (half f.wide)) (units f.wide)
+
+let rec (its_grid @ total) (l : cover list) (f : frame) (across : int) (down : {d : int | same_frames l f across d}) (j : int) :
+    {u : unit | match map_of l j with None -> true | Some t ->
+      t.frame === f && t.raster.across = across && t.raster.down = down} =
+  same_frames_def l f across down; map_of_def l j;
+  match l with [] -> () | t :: rest ->
+    same_frame_def t.frame f; same_def t.frame.left f.left; same_def t.frame.top f.top; same_def t.frame.wide f.wide;
+    same_def t.frame.high f.high;
+    if j <= 0 then () else its_grid rest f across down (j - 1)
+
+(* An answer with figures: each centre of each map is less than 90 degrees from the equator and less than 180 from Greenwich. *)
+let (every_centre @ total) (i : input) (f : {f : figures | right i (Pixels f)}) (j : int) (r : {r : int | 0 <= r})
+    (c : {c : int | 0 <= c}) :
+    {u : unit | match map_of i.covers j with None -> true | Some t ->
+      let p : point = Centre.degrees t.frame r c in
+      t.raster.down <= r || t.raster.across <= c || (Bigint.( < ) (degrees (-90Z)) p.y && Bigint.( < ) p.y (degrees 90Z)
+        && Bigint.( < ) (degrees (-180Z)) p.x && Bigint.( < ) p.x (degrees 180Z))} =
+  right_def i (Pixels f); good_def i; satisfies_def i Numbers; satisfies_def i Frames; satisfies_def i Poles;
+  satisfies_def i Longitudes;
+  match i.covers with [] -> map_of_def i.covers j | t :: _ ->
+    its_grid i.covers t.frame t.raster.across t.raster.down j;
+    if r < t.raster.down && c < t.raster.across then on_earth t 90Z r c else ()
+
+(* {1 What is enough to be accepted}  Said in numbers and without the conditions. *)
+
+(* [Sphere.cosine] is above 0 up to 89 degrees. The square of 89 degrees in radians is below 2.412875, and 1 less a thirtieth of it
+   above 0.9195. All numbers here are times 10^24. *)
+module Up_to_89 = struct
+  open Bigint
+  type square = {z : number | 0Z <= z && z <= 2412875000000000000000000Z}
+
+  (* A term of the series is [one] less [z * s / m]. *)
+  let (term @ total) (z : square) (s : {s : number | 0Z <= s && s <= 1000000000000000000000000Z})
+      (m : {m : number | 30000000000000000000000000Z <= m}) :
+      {u : unit | 0Z <= z * s / m && z * s / m <= 80500000000000000000000Z} =
+    let o = 1000000000000000000000000Z in
+    Exact.positive z s; Exact.order z 2412875000000000000000000Z s; Exact.order s o 2412875000000000000000000Z;
+    Exact.quotient (z * s) m 0Z; Exact.quotient (z * s) m 80500000000000000000001Z;
+    Exact.order 30000000000000000000000000Z m 80500000000000000000001Z
+
+  let rec (terms @ total) (z : square) (k : {k : int | Stdlib.( <= ) 3 k && Stdlib.( <= ) k 12}) :
+      {u : unit | 919500000000000000000000Z <= Sphere.series z k && Sphere.series z k <= 1000000000000000000000000Z} =
+    Sphere.series_def z k; Sphere.one_def ();
+    if Stdlib.( = ) k 12 then () else begin
+      terms z (Stdlib.( + ) k 1);
+      let n = of_int k in let a = 2Z * n - 1Z in let b = 2Z * n in
+      Exact.order 5Z a 6Z; Exact.order 6Z b a;
+      let swap (a : number) (b : number) : {u : unit | a * b = b * a} = () in swap a b;
+      let up (a : number) (b : {b : number | 30Z <= a * b}) :
+          {u : unit | 30000000000000000000000000Z <= 1000000000000000000000000Z * a * b} = () in up a b;
+      term z (Sphere.series z (Stdlib.( + ) k 1)) (Sphere.one () * (2Z * of_int k - 1Z) * (2Z * of_int k))
+    end
+  [@@decreases let k : int = k in Stdlib.( - ) 12 k]
+
+  let (above @ total) (z : square) : {u : unit | 0Z < Sphere.series z 1} =
+    let o = 1000000000000000000000000Z in let c = 919500000000000000000000Z in
+    Sphere.one_def (); Sphere.series_def z 1; Sphere.series_def z 2; terms z 3;
+    let s = Sphere.series z 3 in let q = z * s / (12Z * o) in
+    Exact.quotient (z * s) (12Z * o) (q + 1Z);
+    let swap (a : number) (b : number) : {u : unit | a * b = b * a} = () in
+    Exact.order c s z; swap z s; swap z c;
+    Exact.order (z * c) ((q + 1Z) * (12Z * o)) z;
+    let far = 2412875000000000000000000Z in let d = far - z in
+    Exact.positive d z; Exact.positive d (far - z);
+    let u = z * (o - q) in
+    let spread (z : number) (q : number) (o : number) : {u : unit | (q + 1Z) * (12Z * o) * z = 12Z * o * (z * o + z - z * (o - q))} =
+      () in
+    spread z q o;
+    let around (z : number) (far : number) : {u : unit | z * z = far * far - 2Z * far * (far - z) + (far - z) * (far - z)} = () in
+    around z far;
+    let regroup (z : number) (c : number) : {u : unit | z * c * z = c * (z * z)} = () in regroup z c;
+    Exact.quotient u (2Z * o) o
+
+  (* [y] is a latitude in units of a degree. *)
+  let (cosine @ total) (y : {y : number | degrees (-89Z) <= y && y <= degrees 89Z}) :
+      {u : unit | 0Z < Sphere.cosine (y * Sphere.turn () / Outline_exact.degree ())} =
+    let d = Outline_exact.degree () in let turn = Sphere.turn () in let o = 1000000000000000000000000Z in
+    scales (); Sphere.turn_def (); Sphere.one_def (); degrees_def 89Z; degrees_def (-89Z);
+    let most = 1553343034274953323462005Z in
+    let a = y * turn / d in Exact.order y (89Z * d) turn; Exact.order (-89Z * d) y turn;
+    let swap (k : number) (t : number) : {u : unit | k * d * t = k * t * d} = () in swap 89Z turn; swap (-89Z) turn;
+    Exact.quotient (y * turn) d (0Z - most); Exact.quotient (y * turn) d (most + 1Z);
+    Sphere.cosine_def a;
+    let square (a : {a : number | 0Z - most <= a && a <= most}) : {u : unit | 0Z <= a * a && a * a <= most * most} =
+      let size = if a < 0Z then 0Z - a else a in Exact.positive size size; Exact.order size most size; Exact.order size most most in
+    square a; Exact.quotient (a * a) o 0Z; Exact.quotient (a * a) o 2412875000000000000000001Z;
+    above (a * a / o)
+end
+
+let rec (rows_up_to_89 @ total) (t : {t : cover | frame_exact t.frame && in_longitudes t && in_latitudes t 89Z && 1 <= t.raster.across})
+    (n : {n : int | n <= t.raster.down}) : {u : unit | between_poles t.frame n} =
+  between_poles_def t.frame n;
+  if n <= 0 then () else begin
+    rows_up_to_89 t (n - 1); on_earth t 89Z (n - 1) 0; cosine_of_def t.frame (n - 1);
+    Up_to_89.cosine (Centre.degrees t.frame (n - 1) 0).y end
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The maps of eight years on one grid. *)
+let[@def] map (frame : frame) (across : int) (down : int) (year : int) (bytes : string) : cover =
+  { year; frame; raster = { across; down; bytes } }
+let[@def] eight (frame : frame) (across : int) (down : int) (a : string) (b : string) (c : string) (d : string) (e : string)
+    (f : string) (g : string) (h : string) : cover list =
+  let m (year : int) (bytes : string) : cover = map frame across down year bytes in
+  [m 2017 a; m 2018 b; m 2019 c; m 2020 d; m 2021 e; m 2022 f; m 2023 g; m 2024 h]
+
+(* As many bytes as the map has pixels. *)
+let[@def] enough (across : int) (down : int) (a : string) =
+  Bigint.of_int (Outline_map.size a) = Bigint.mul (Bigint.of_int down) (Bigint.of_int across)
+
+(* These numbers are enough: whatever condition [k] is, it is not the answer that it is false. *)
+let (accepted @ total) (f : {f : frame | -99 <= f.left.e && f.left.e <= 100 && -99 <= f.top.e && f.top.e <= 100
+      && -99 <= f.wide.e && f.wide.e <= 100 && -99 <= f.high.e && f.high.e <= 100 && 0 < f.wide.m && 0 < f.high.m})
+    (across : {n : int | 1 <= n && n <= 1_000_000}) (down : {n : int | 1 <= n && n <= 1_000_000
+      && Bigint.( <= ) (degrees (-180Z)) (units f.left) && Bigint.( <= ) (Sides.west f (Bigint.of_int across)) (degrees 180Z)
+      && Bigint.( <= ) (units f.top) (degrees 89Z) && Bigint.( <= ) (degrees (-89Z)) (Sides.north f (Bigint.of_int n))})
+    (b0 : {s : string | enough across down s}) (b1 : {s : string | enough across down s})
+    (b2 : {s : string | enough across down s}) (b3 : {s : string | enough across down s})
+    (b4 : {s : string | enough across down s}) (b5 : {s : string | enough across down s})
+    (b6 : {s : string | enough across down s}) (b7 : {s : string | enough across down s}) (grid : grid)
+    (images : {p : Cells_spec.part | -1_000_000 <= p.row && p.row <= 1_000_000 && -1_000_000 <= p.col && p.col <= 1_000_000
+      && 1 <= p.down && p.down <= 10_000 && 1 <= p.across && p.across <= 10_000}) (k : condition) :
+    {u : unit | right { covers = eight f across down b0 b1 b2 b3 b4 b5 b6 b7; grid; images } (Refused k) = false} =
+  let covers = eight f across down b0 b1 b2 b3 b4 b5 b6 b7 in let i : input = { covers; grid; images } in
+  eight_def f across down b0 b1 b2 b3 b4 b5 b6 b7;
+  frame_exact_def f; exact_def f.left; exact_def f.top; exact_def f.wide; exact_def f.high;
+  same_def f.left f.left; same_def f.top f.top; same_def f.wide f.wide; same_def f.high f.high; same_frame_def f f;
+  let one (year : int) (bytes : {s : string | enough across down s}) (rest : {l : cover list | all_whole l && same_frames l f across down}) :
+      {u : unit | all_whole (map f across down year bytes :: rest)
+        && same_frames (map f across down year bytes :: rest) f across down && (map f across down year bytes).year = year} =
+    let t = map f across down year bytes in map_def f across down year bytes;
+    enough_def across down bytes; Outline_map.whole_def t.raster; all_whole_def (t :: rest); same_frames_def (t :: rest) f across down in
+  let l8 : cover list = [] in all_whole_def l8; same_frames_def l8 f across down;
+  let l7 = map f across down 2024 b7 :: l8 in one 2024 b7 l8;
+  let l6 = map f across down 2023 b6 :: l7 in one 2023 b6 l7;
+  let l5 = map f across down 2022 b5 :: l6 in one 2022 b5 l6;
+  let l4 = map f across down 2021 b4 :: l5 in one 2021 b4 l5;
+  let l3 = map f across down 2020 b3 :: l4 in one 2020 b3 l4;
+  let l2 = map f across down 2019 b2 :: l3 in one 2019 b2 l3;
+  let l1 = map f across down 2018 b1 :: l2 in one 2018 b1 l2;
+  one 2017 b0 l1;
+  one_a_year_def covers 2017; one_a_year_def l1 2018; one_a_year_def l2 2019; one_a_year_def l3 2020; one_a_year_def l4 2021;
+  one_a_year_def l5 2022; one_a_year_def l6 2023; one_a_year_def l7 2024; one_a_year_def l8 2025;
+  let t = map f across down 2017 b0 in map_def f across down 2017 b0;
+  in_latitudes_def t 89Z; in_latitudes_def t 90Z; in_longitudes_def t; Sides.north_def f 0Z; Sides.west_def f 0Z;
+  degrees_def 89Z; degrees_def 90Z; degrees_def (-89Z); degrees_def (-90Z); scales ();
+  rows_up_to_89 t down;
+  Cells_spec.good_part_def images;
+  satisfies_def i Years; satisfies_def i Numbers; satisfies_def i Frames; satisfies_def i Bytes; satisfies_def i Poles;
+  satisfies_def i Longitudes; satisfies_def i Place; good_def i; answered i k

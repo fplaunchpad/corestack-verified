@@ -232,3 +232,36 @@ let rec (down_range @ total) (g : grid) (t : {t : cover | 0 <= t.raster.across &
   down_def g t p q k n; if n = 0 then () else begin down_range g t p q k (n - 1);
     along_range g t p q k (n - 1) t.raster.across end
 [@@decreases let n : int = n in n]
+
+(* {1 The number of figures} *)
+
+let rec (times_small @ total) (k : {k : int | 1 <= k && k <= 10_000}) (n : {n : int | 0 <= n && n <= 10_000}) :
+    {u : unit | 0 <= Indices_spec.times k n && Indices_spec.times k n <= 10_000 * n} =
+  Indices_spec.times_def k n; if n = 0 then () else times_small k (n - 1)
+[@@decreases let n : int = n in n]
+
+(* The list has a number for each place from [k] up to and without [n]. *)
+let[@def] rec reaches (l : int list) (k : int) (n : int) =
+  match l with [] -> k = n | _ :: rest -> 0 <= k && k < n && reaches rest (k + 1) n
+
+let rec (row_reaches @ total) (i : {i : input | Cells_spec.good_part i.images}) (w : what) (r : int)
+    (c : {c : int | 0 <= c && c <= i.images.across}) (rest : int list) (k : {k : int | 0 <= k && k <= 150_000_000 + c})
+    (n : {n : int | k + (i.images.across - c) <= n && reaches rest (k + (i.images.across - c)) n}) :
+    {u : unit | reaches (row i w r c rest) k n} =
+  Cells_spec.good_part_def i.images; row_def i w r c rest; reaches_def (row i w r c rest) k n;
+  if c < i.images.across then row_reaches i w r (c + 1) rest (k + 1) n else ()
+[@@decreases let c : int = c in i.images.across - c]
+
+(* The figures of the rows from [r] on fill the places that begin with that of row [r]. *)
+let rec (rows_reach @ total) (i : {i : input | Cells_spec.good_part i.images}) (w : what) (r : {r : int | 0 <= r && r <=
+    i.images.down}) :
+    {u : unit | reaches (rows i w r) (Indices_spec.times i.images.across r) (Cells_spec.size i.images)
+      && Indices_spec.times i.images.across r <= Cells_spec.size i.images} =
+  Cells_spec.good_part_def i.images; Cells_spec.size_def i.images; let n = i.images.across in
+  rows_def i w r; times_small n r;
+  if r = i.images.down then reaches_def (rows i w r) (Indices_spec.times n r) (Cells_spec.size i.images)
+  else begin
+    rows_reach i w (r + 1); Indices_spec.times_def n (r + 1);
+    row_reaches i w r 0 (rows i w (r + 1)) (Indices_spec.times n r) (Cells_spec.size i.images)
+  end
+[@@decreases let r : int = r in i.images.down - r]

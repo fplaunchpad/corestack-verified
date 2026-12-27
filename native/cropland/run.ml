@@ -24,13 +24,13 @@ let input () : input =
     across } }
 
 let condition = function Years -> "years" | Numbers -> "numbers" | Frames -> "frames" | Bytes -> "bytes" | Poles ->
-  "poles" | Place -> "place"
+  "poles" | Longitudes -> "longitudes" | Place -> "place"
 let all a = "[" ^ String.concat "," (List.init (Iarray.length a) (fun k -> string_of_int (Iarray.get a k))) ^ "]"
 
 let () =
   data := In_channel.with_open_bin Sys.argv.(1) In_channel.input_all;
   while !at < String.length !data do
-    print_endline (match Cropland_kernel.run (input ()) with
+    print_endline (match (let i = input () in Cropland_kernel.(run i (room i))) with
       | Refused c -> Printf.sprintf "{\"refused\":\"%s\"}" (condition c)
-      | Pixels f -> Printf.sprintf "{\"cropland\":%s,\"seen\":%s}" (all f.cropland) (all f.seen))
+      | Pixels f -> Printf.sprintf "{\"cropland\":%s,\"seen\":%s,\"known\":%s}" (all f.cropland) (all f.seen) (all f.known))
   done

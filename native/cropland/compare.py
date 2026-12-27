@@ -57,20 +57,22 @@ def nearest(images):
     return f'{side(px - g[0], 2 * g[2]):.1e} m (columns) and {side(g[1] - py, 2 * g[3]):.1e} m (rows)'
 if __name__ == '__main__':
     p = python(); prepare(p); t = time.time(); a, = answers(OUT / 'real.bin'); t = time.time() - t
-    crop, seen = (np.array(a[k]) for k in ('cropland', 'seen')); of = p['of']; bad = 0
+    crop, seen, known = (np.array(a[k]) for k in ('cropland', 'seen', 'known')); of = p['of']; bad = 0
     print(f'{len(crop)} pixels of 500 m in {t:.1f} s: cropland {crop.sum()}, '
         f'no data {np.sum(seen == 0)}, data in some years only {np.sum((seen > 0) & (seen < 8))}')
-    for what, x, y in (('cropland', crop, p['crop']), ('years with data', seen, p['seen'])):
+    for what, x, y in (('cropland', crop, p['crop']), ('years with data', seen, p['seen']),
+            ('map pixels with data', known, p['count'][:, :, 1:].astype(int).sum((0, 2)))):
         d = np.flatnonzero(x != y); bad += len(d); print(f'{what}: {len(d)} pixels differ', d[:10])
     level, near = gaps(p['count'].astype(int), of.any(0)); print('level with another class, exactly:', level,
         f'; the smallest other gap of usual shares in a watershed: {near:.1e}')
-    np.savez(OUT / 'answer.npz', cropland=crop, seen=seen, images=p['images'],
+    np.savez(OUT / 'answer.npz', cropland=crop, seen=seen, known=known, images=p['images'],
         level=level); print('no centre in the images is nearer to a line than', nearest(p['images']))
     print('seasons in which rounding changes the class of the area sown:', rounded(p['count'].astype(int),
         np.flatnonzero(of.any(0) & (crop == 1))))
     lists = [np.array_equal(np.flatnonzero(o & (crop == 1)), np.flatnonzero(o & p['crop'])) for o in of]
     print(f'{sum(lists)} of {len(of)} watersheds have the same list; '
         f'{of.any(0).sum()} pixels are in one, {(crop[of.any(0)] == 1).sum()} of them cropland')
+    print('least map pixels with data in a watershed pixel, all years:', known[of.any(0)].min(), '; median', int(np.median(known[of.any(0)])))
     print('least years with data in a watershed:', seen[of.any(0)].min(), '; least pixels of 10 m with data in a year:',
         p['count'][:, of.any(0), 1:].sum(2).min())
     bad += len(of) - sum(lists); sys.exit(bad > 0)

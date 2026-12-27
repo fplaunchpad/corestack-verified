@@ -41,6 +41,13 @@ module Centre = struct
   let[@def] north (g : grid) (p : int) = let h : number = g.half_height in g.north - 2Z * of_int p * h
 end
 
+(* The sides of the map pixels: the west side of column [c] and the north side of row [r]. *)
+module Sides = struct
+  open Bigint
+  let[@def] west (f : frame) (c : number) = units f.left + c * units f.wide
+  let[@def] north (f : frame) (r : number) = units f.top - r * units f.high
+end
+
 (* The centre of the map pixel in row [r] and column [c], projected. *)
 let[@def] spot (f : frame) (r : int) (c : int) : point = Sphere.flat (Outline_exact.degree ()) (Centre.degrees f r c)
 
@@ -121,6 +128,9 @@ let[@def] rec shares (l : tally list) (w : land_) : fraction =
     else shares rest w
 let[@def] rec years (l : tally list) = match l with [] -> 0 | t :: rest -> (if 0 < valid t then 1 else 0) + years rest
 
+(* The map pixels with data, of all years together. *)
+let[@def] rec pixels (l : tally list) = match l with [] -> 0 | t :: rest -> valid t + pixels rest
+
 (* The usual share: the mean over these years, 0 when there are none. *)
 let[@def] usual (l : tally list) (w : land_) : fraction = if 0 < years l then Fraction.divided (shares l w) (years l)
   else Fraction.zero ()
@@ -135,12 +145,13 @@ let[@def] is_cropland (l : tally list) =
 
 (* {1 The answer} *)
 
-(* 1 for a cropland pixel and 0 for another, and in how many of the years the pixel has data. *)
-type what = Flag | Seen
+(* 1 for a cropland pixel and 0 for another; in how many of the years a map pixel in it has data; and how many map pixels in it
+   have data, counted once for each year. *)
+type what = Flag | Seen | Known
 
 let[@def] figure (i : input) (w : what) (p : int) (q : int) =
   let l : tally list = tallies i.grid i.covers p q in
-  match w with Flag -> if is_cropland l then 1 else 0 | Seen -> years l
+  match w with Flag -> if is_cropland l then 1 else 0 | Seen -> years l | Known -> pixels l
 
 (* The figures of row [r] of the images from column [c] on, and those of the rows from [r] on. *)
 let[@def] rec row (i : input) (w : what) (r : int) (c : int) (rest : int list) : int list =
@@ -154,11 +165,14 @@ let[@def] rec rows (i : input) (w : what) (r : int) : int list =
 
 type condition =
   | Years    (* there is a map for each of the years 2017 to 2024, in this order *)
-  | Numbers  (* the grid of the first map: its numbers are whole numbers of units, and its pixels have a size *)
-  | Frames   (* all maps have the grid and the size of the first *)
+  | Numbers  (* the grid of the first map: each number is given with an exponent from -99 to 100, which makes it and its half whole
+                numbers of units, and the width and height are above 0. The exponent decides, not the value: 4 * 2^-100 is refused *)
+  | Frames   (* all maps have the size of the first and its grid, with the same m and e in each number. 1 * 2^-2 and 2 * 2^-3 are
+                one value and count as two grids *)
   | Bytes    (* each map has a byte for each pixel, and 1 to 1,000,000 rows and columns *)
-  | Poles    (* the cosine of the latitude is above 0 for each row of the maps *)
-  | Place    (* the images have 1 to 10,000 rows and columns, and begin less than a million of them from the corner of the grid *)
+  | Poles    (* the maps lie between 90 degrees north and 90 degrees south, and [Sphere.cosine] is above 0 for each row *)
+  | Longitudes (* the maps lie between 180 degrees west and 180 degrees east *)
+  | Place    (* the images have 1 to 10,000 rows and columns, and begin at most 1,000,000 of them from the corner of the grid *)
 
 let[@def] rec one_a_year (l : cover list) (year : int) =
   match l with [] -> year = 2025 | t :: rest -> year < 2025 && t.year = year && one_a_year rest (year + 1)
@@ -184,6 +198,15 @@ let[@def] rec between_poles (f : frame) (n : int) =
   if 0 < n then Bigint.( < ) 0Z (cosine_of f (n - 1)) && between_poles f (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
+let[@def] degrees (n : Bigint.t) = Bigint.( * ) n (Outline_exact.degree ())
+
+(* The north side of the first row and the south side of the last, and the west side of the first column and the east side of the
+   last. *)
+let[@def] in_latitudes (t : cover) (most : Bigint.t) = Bigint.( <= ) (Sides.north t.frame 0Z) (degrees most)
+  && Bigint.( <= ) (degrees (Bigint.neg most)) (Sides.north t.frame (Bigint.of_int t.raster.down))
+let[@def] in_longitudes (t : cover) = Bigint.( <= ) (degrees (-180Z)) (Sides.west t.frame 0Z)
+  && Bigint.( <= ) (Sides.west t.frame (Bigint.of_int t.raster.across)) (degrees 180Z)
+
 (* Without any map only [Years] is false. *)
 let[@def] satisfies (i : input) (c : condition) =
   match c, i.covers with
@@ -193,16 +216,19 @@ let[@def] satisfies (i : input) (c : condition) =
   | Numbers, t :: _ -> frame_exact t.frame
   | Frames, t :: _ -> same_frames i.covers t.frame t.raster.across t.raster.down
   | Bytes, _ -> all_whole i.covers
-  | Poles, t :: _ -> between_poles t.frame t.raster.down
+  | Poles, t :: _ -> in_latitudes t 90Z && between_poles t.frame t.raster.down
+  | Longitudes, t :: _ -> in_longitudes t
 
 let[@def] good (i : input) =
-  satisfies i Years && satisfies i Numbers && satisfies i Frames && satisfies i Bytes && satisfies i Poles && satisfies i Place
+  satisfies i Years && satisfies i Numbers && satisfies i Frames && satisfies i Bytes && satisfies i Poles
+  && satisfies i Longitudes && satisfies i Place
 
-type figures = { cropland : int iarray; seen : int iarray }
+type figures = { cropland : int iarray; seen : int iarray; known : int iarray }
 type answer = Refused of condition | Pixels of figures
 
-(* A refusal names a condition that is false. Any other answer has the two figures of each pixel, row by row. *)
+(* A refusal names a condition that is false. Any other answer has the three figures of each pixel, row by row. *)
 let[@def] right (i : input) (a : answer) =
   match a with
   | Refused c -> satisfies i c = false
   | Pixels f -> good i && Cells_spec.holds f.cropland (rows i Flag 0) 0 && Cells_spec.holds f.seen (rows i Seen 0) 0
+    && Cells_spec.holds f.known (rows i Known 0) 0

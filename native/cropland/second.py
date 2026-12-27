@@ -26,22 +26,23 @@ def places(frame, shape, grid, images):
     return out
 NAMES = {8: 'rains', 10: 'rains', 11: 'rains', 13: 6}                        # plantation is with the trees
 def usual(maps, held):
-    """The mean share of each land over the years with data, and the number of these years.
+    """The mean share of each land over the years with data, the number of these years, and of the map pixels with data in them.
     `held`: the map pixels of one image pixel."""
-    years = []
+    years = []; known = 0
     for m in maps:
         lands = [NAMES.get(v, v) for v in (int(m[p]) for p in held) if 1 <= v <= 13]
+        known += len(lands)
         if lands: years.append({land: F(lands.count(land), len(lands)) for land in set(lands)})
-    return {land: sum(y.get(land, F(0)) for y in years) / len(years) for y in years for land in y}, len(years)
+    return {land: sum(y.get(land, F(0)) for y in years) / len(years) for y in years for land in y}, len(years), known
 def cropland(maps, frame, grid, images):
-    """1 or 0, the years with data, and whether another land is level, for each image pixel, row by row."""
+    """1 or 0, the years with data, the map pixels with data, and whether another land is level, for each image pixel, row by row."""
     where = places(frame, maps[0].shape, grid, images); held = {}
     for p, k in where.items(): held.setdefault(k, []).append(p)
     out = []
     for a in range(images[2]):
         for b in range(images[3]):
-            u, n = usual(maps, held.get((a, b), [])); rains = u.pop('rains', F(0)); most = max(u.values(), default=F(0))
-            out.append((int(rains > 0 and rains >= most), n, rains > 0 and rains == most))
+            u, n, known = usual(maps, held.get((a, b), [])); rains = u.pop('rains', F(0)); most = max(u.values(), default=F(0))
+            out.append((int(rains > 0 and rains >= most), n, known, rains > 0 and rains == most))
     return out, where
 def refused(years, maps, frames, images):
     """The conditions that are not met."""
@@ -53,7 +54,9 @@ def refused(years, maps, frames, images):
     if not all(-99 <= e <= 100 for _, e in f) or f[2][0] <= 0 or f[3][0] <= 0: out.add('numbers')
     if any([pair(v) for v in g] != f or shape(m)[:2] != (h, w) for m, g in zip(maps, frames)): out.add('frames')
     if any(a * b != n or not 1 <= a <= 10**6 or not 1 <= b <= 10**6 for a, b, n in map(shape, maps)): out.add('bytes')
-    if any(cosine(centre(f, r, 0)[1]) <= 0 for r in range(h)): out.add('poles')
+    left, top, wide, high = map(number, f)
+    if top > 90 or top - h * high < -90 or any(cosine(centre(f, r, 0)[1]) <= 0 for r in range(h)): out.add('poles')
+    if left < -180 or left + w * wide > 180: out.add('longitudes')
     if not placed(images): out.add('place')
     return out
 def placed(images):
