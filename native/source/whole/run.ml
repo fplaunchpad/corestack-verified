@@ -102,8 +102,14 @@ let refusal : refusal -> string = function
   | No_window a -> (match a with Too_wide _ -> "too wide" | Too_high _ -> "too high" | Too_far _ -> "too far" | Outline _ ->
     "a window")
 
-let print_dry = function
-  | None -> "\"ok\":false"
+let why_dry : no_dry option -> string = function None -> "" | Some Weather -> "weather" | Some (Zone j) -> sprintf "zone %d" j
+let why_water : no_water option -> string = function
+  | None -> "" | Some Days -> "days" | Some Rain -> "rain" | Some Evaporation -> "evaporation"
+    | Some (No_soil (r, c)) -> sprintf "soil %d %d" r c
+  | Some (No_slope (r, c)) -> sprintf "slope %d %d" r c | Some (Land j) -> sprintf "land %d" j | Some (Kinds _) -> "kinds"
+
+let print_dry why = function
+  | None -> sprintf "\"ok\":false,\"why\":%S" (why_dry why)
   | Some d ->
     let figures (f : Crops_spec.figures) = numbers i [f.sown_area; f.kharif_area; f.crop_area; f.per_sown; f.share;
       f.per_largest] in
@@ -114,8 +120,8 @@ let print_dry = function
     sprintf "\"ok\":true,\"years\":%s,\"crops\":%s,\"drought\":%s" (numbers year d.years) (numbers figures d.crops)
       (numbers drought d.drought)
 
-let print_water name = function
-  | None -> sprintf ",\"%s\":{\"ok\":false}" name
+let print_water name why = function
+  | None -> sprintf ",\"%s\":{\"ok\":false,\"why\":%S}" name (why_water why)
   | Some w ->
     let period (p : Balance_spec.period) = numbers i [p.first; p.days; p.rain; p.runoff; p.et; Bool.to_int p.known; p.change;
       Bool.to_int p.storage_known; p.storage] in
@@ -125,7 +131,7 @@ let print_water name = function
 let print = function
   | Refused f -> sprintf "{\"refused\":\"%s\"}" (refusal f)
   | Figures f -> sprintf "{\"extent\":%s,%s%s%s}" (numbers i [f.extent.row; f.extent.col; f.extent.height; f.extent.width])
-      (print_dry f.dry) (print_water "on" f.on) (print_water "off" f.off)
+      (print_dry f.no_dry f.dry) (print_water "on" f.no_water f.on) (print_water "off" f.no_water f.off)
 
 (* [f] of every place below [n], in processes that take one place after the other from a pipe. *)
 let parallel workers n (f : int -> string) : string array =

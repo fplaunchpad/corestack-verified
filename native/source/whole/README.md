@@ -3,13 +3,14 @@
 One contract for one watershed. It goes from the numbers of the files to the figures, and names no map, window or layer of the program. The contract is `right` in [source_spec.ml](source_spec.ml), and [source_kernel.ml](source_kernel.ml) has `run : input -> {a | right input a}`.
 
 ```sh
-bash native/source/whole/build.sh                                  # proofs and program, 30 s
-native/build/source_whole/edges                                    # input that has to be refused
-.tools/venv/bin/python native/source/whole/test.py                 # Chintamani and 600 made-up inputs, 20 s
-python3 native/source/whole/breaks.py                              # planted mistakes, 30 s
+bash native/source/whole/build.sh                                  # proofs and program, 40 s
+native/build/source_whole/edges                                    # input at the limits, and input to refuse
+native/build/source_whole/edges many                               # more than 1,000,000 kinds of land, 9 s
+.tools/venv/bin/python native/source/whole/test.py                 # Chintamani and 600 made-up inputs, 60 s
+.tools/venv/bin/python native/source/whole/breaks.py               # planted mistakes, 10 min; needs test.py first
 ```
 
-`run figures` in [run.ml](run.ml) takes the GeoTIFF of each year, the shapefile, the parts of soil and slope that [prepare.py](prepare.py) puts together, and the arrays of [reference/inputs](../../../reference/inputs). It takes 12 to 15 s for the 114 watersheds with 3 processes.
+`run figures` in [run.ml](run.ml) takes the GeoTIFF of each year, the shapefile, the parts of soil and slope that [prepare.py](prepare.py) puts together, and the arrays of [reference/inputs](../../../reference/inputs).
 
 ## What the contract says
 
@@ -23,7 +24,7 @@ python3 native/source/whole/breaks.py                              # planted mis
 - Its slope becomes the gradient of its bin, the last one that begins at the slope or below.
 - Its ground area is that of its row.
 
-**Figures.** Each area is a sum over all pixels less than 10^12 rows and columns from the corner of the grid. No pixel of the outline is further away (`all_counted`). The figures of crops, drought, runoff and balance are defined from these sums as in the finished pipeline. [source_facts.ml](source_facts.ml) derives single figures from the contract alone: the areas of a year and the runoff of a day.
+**Figures.** Each area is a sum over all pixels less than 10^12 rows and columns from the corner of the grid. No pixel of the outline is further away (`all_counted`). The figures are defined from these sums as in the finished pipeline. The extent is the smallest rectangle of rows and columns that holds the outline.
 
 **Refusals.** A refusal has a reason and no figures, and the contract says that the reason is true. Good input is not refused for one of these reasons:
 
@@ -38,29 +39,54 @@ python3 native/source/whole/breaks.py                              # planted mis
 | window | the outline has more than 40,000 rows or columns, or is too far away |
 | area | a row of the outline has no ground area, or one that is not from 1 to 2 · 10^9 cm² |
 
+**Missing parts.** An answer with figures has crops with drought, or the reason why not. It has both forms of the runoff with their balance, or the reason why not. The reason is true, and a part that is given has none.
+
+| Part | Reason | It holds when |
+|---|---|---|
+| crops and drought | weather | there are fewer than 8 maps, or the weather is not that of these years |
+| | zone | the watershed has more than 10,000 km² in this year |
+| runoff and balance | days | rain, fortnights and maps do not have days that fit, or there are more than 2,800 fortnights |
+| | rain | a day has more than 2 m of rain, or a number below -1 |
+| | evaporation | a fortnight has more than 1 km, or a number below -1 |
+| | soil, slope | this pixel of the extent is inside and has no known soil or slope. It counts also when its class is no data |
+| | land | more than 200 km² have data in this year |
+| | kinds | there are more than 1,000,000 kinds of land. The reason has a pixel of each |
+
+So the runoff is only given for land with known soil and slope, and for numbers that do not overflow.
+
+**The same in other words.** [source_meaning.ml](source_meaning.ml) says the definitions a second time and proves the two equal: 2^e by its steps, corner and centre, the order of corners, rings and parts, the area of a row, the gradient, each condition on the input, 1 July and the other seasons by months and leap years, the covers of the runoff by class and season, soil groups, and the limits of wetness and drought. [source_facts.ml](source_facts.ml) derives figures from the contract alone, for any year, day, fortnight and week: areas by class number, rain and runoff of the same day, the sums of a fortnight, and which index goes where in the drought.
+
 ## What it does not say
 
-- **A missing part.** Crops with drought, and the runoff with and without rain on water, can each be missing. Then nothing is said, not even why. The contracts of the finished stages allow a refusal at any time, so a program that never gives crops satisfies this contract too. Only the tests find that.
-- **Totality.** The program stops with an error when memory runs out or when library code fills an array wrongly. It gives no figures then.
-- **What no number shows.** Rain, weather or ground areas of another watershed under the right name. A first day of rain other than 26 June 2017. A map with the wrong year on it. A grid with another datum or with its corner at the centre of a pixel. Soil and slope exchanged, when the values happen to be allowed in both. An outline with x and y exchanged that still meets the maps.
-- **The definitions.** Three have no second form that a law could compare: the order of the corners, holes and parts in `region_of`, the limits of the conditions, and the years. The edge cases test them.
+- **An answer.** The program may stop with an error or never end, for any input. A finished stage can refuse, and when no reason can be proved the program stops. It then gives no figures. Memory can also run out, and library code can fill an array wrongly, which stops it too. Only tests find a program that does this too often.
+- **Which reason comes first,** when several are true.
+- **What no number shows.** The first year of the weather and the first day of the evapotranspiration are not in the input, nor are units. So rain that begins on another day than 26 June 2017, weather or ground areas of another watershed under the right name, a map with the wrong year on it, or a grid whose corner is given at the centre of a pixel are not seen.
+- **The finished stages.** Not said again are the formulas for runoff, for the storage in the balance and for the shares of crops, the way in which drought classes are combined, and the limits of the index of rain. They are defined in the folders of these stages. The table of curve numbers is written by Lean, and `test.py` compares it with the curve numbers and the formula in `join/second.py`. Grass is left out: no class uses it.
+
+## Good to know about the figures
+
+- **Weekly and daily rain are two sources.** Drought uses the weekly rain of `weather`, runoff the daily rain of `climate`. Nothing compares them.
+- **One pixel without data** in one of the first 8 years makes the usual sown land unknown, and so removes the sown land from the drought of all years.
+- **Two means.** The runoff is the mean over the land with data. The balance subtracts it from the rain over the whole watershed.
 
 ## Still given
 
-- **Ground area of a pixel.** `run.ml` works it out in floating point, as `areas/run.ml` does. A proof needs the formula for the area between two latitudes on the ellipsoid (in Lean), bounds in whole numbers for pi, the sine and the inverse hyperbolic tangent, with an error of about 10^-16 of the value or less because two nearly equal areas are subtracted, and a check for each row that the given number is the nearest to every number between the bounds.
+- **Ground area of a pixel.** `run.ml` works it out in floating point, as `areas/run.ml` does. [native/source/grounded](../grounded) works it out with a proof.
 - **Bins of slope.** `prepare.py` works out the 100 numbers from 1 - exp(-13.86 tan s). The proof takes them as data. They are the same middles as in `reference/inputs`.
 - **Slope.** The slopes come from Earth Engine, in hundredths of a degree. They are not worked out from elevation.
-- **Drought indices.** `climate.weather` has the type `Season_spec.weather`, that of the finished join. The indices go there: a proof about them has to end in the arrays `spi`, `spi_known`, `vci` and `mai` of that record.
+- **Drought indices.** They are in `climate.weather`. [native/source/season](../season) works them out.
 - Reading files, taking floats apart, the order of rows in the arrays of `reference/inputs`, and writing. `Outline_map` trusts that string functions are total.
 
 ## Tests
 
 - **Chintamani.** All 1,283,526 figures equal those of the finished pipeline: 6,156 of crops, 50,274 of drought, 746,928 days of runoff and 480,168 numbers of the balance.
 - **Published layer.** The weekly drought classes differ in 25 of 21,619 weeks. These are the 25 of [native/web](../../web/README.md), which explains 13 of them, and not the other 12. The sown land differs by 0.36 points in the median and 4.99 at most, because the project counts whole cells of 500 m.
-- **Made-up input.** 3,000 inputs with 9,060,298 figures, none different. They have holes, several and overlapping parts, corners and cell lines on centres, pixels beyond the maps, missing data, 1 to 9 years, and grids of soil and slope that end too early. The pixels are counted in fractions in Python, and the figures come from `join/second.py`. Five changes of the Python side were each noticed.
-- **Edge cases.** 51.
-- **Planted mistakes.** Vox rejects 51 of 51, each with a counterexample. Seven more are ones that no proof speaks of, and the edge cases find all seven.
+- **Made-up input.** 3,000 inputs with 10,339,339 figures, none different. They have holes, several and overlapping parts, corners and cell lines on centres, pixels beyond the maps, missing data, 1 to 9 years, and grids of soil and slope that end too early. The pixels are counted in fractions in Python, and the figures come from `join/second.py`. The reasons are compared too: 382 have no area for a row, 405 no crops and 740 no water. The weeks of drought are 264,973 of class 0, 96,980 of class 1, 120,687 of class 2 and 15,285 of class 3.
+- **Data for Vox.** The 6,060 retentions of the table that a class uses are those of the second program, and `prepare.py` keeps a soil cell without a code as missing.
+- **Edge cases.** 69, and one with 1,053,117 kinds of land.
+- **Planted mistakes.** Vox rejects 137 of 137, each with a counterexample, and `breaks.py` prints the law that fails. In 15 of them a finished stage has the mistake too, in its definition and its code. Fourteen more are in code or data that no proof speaks of: a program that stops or never ends, the reading of the files, the table and the soil map. The tests find all fourteen.
+- **Not found by a test:** a runner that takes every index of rain as known. No index of Chintamani is unknown.
 
 ## Size
 
-Lines without comments, by `experiments/reuse/count.py`: 259 of definition, 321 of law and 327 of code. About 420 of the 907 only join proved parts, and 53 repeat definitions of the finished stages for pixels of the plane. The finished folders are unchanged.
+Lines without comments, by `experiments/reuse/count.py`, with [shared_whole.ml](../shared_whole.ml): 471 of definition, 725 of law and 464 of code. Of the last, 89 are laws of `source_meaning.ml` that name the place where a condition fails. The second descriptions and the laws of single figures are 548 of the 1,660. By reading, about 500 only join proved parts. The finished folders are unchanged.

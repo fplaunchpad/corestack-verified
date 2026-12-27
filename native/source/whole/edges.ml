@@ -28,6 +28,32 @@ let run ?(name = "a") ?(outline = [[box (112, 188, 148, 162)]]) ?(covers = years
     ?(bins = bins) ?(ground = ground ()) ?(climate = climate ()) () =
   Source_kernel.run { name; outline; covers; soil; slope; bins; ground; climate }
 
+let changed_rain d v = let c = climate () in { c with rain = ints (List.mapi (fun i p -> if i = d
+  then v else p) (Iarray.to_list c.rain)) }
+
+(* 80 x 80 pixels of a tenth of a degree and 2 * 10^9 cm2, so that 1,000 of them are 200 km2. *)
+let tenth outline =
+  let grid : frame = { maps with wide = at 1; high = at 1 } in
+  run ~outline ~covers:(List.init 9 (fun j -> cover ~frame:grid ~size:6_400 ~across:80 ~down:80 (2017 + j)))
+    ~ground:(ground ~frame:grid ~cm2:(per 80 2_000_000_000) ()) ()
+
+(* 81,225 pixels, with each of 9 soils in each of 9,001 bins, and each of these with each class in one of 13 years. These are
+   all of the 1,053,117 kinds of land that there can be. *)
+let many () =
+  let n = 285 in let grid : frame = { left = at 0; top = at 100; wide = Fraction (1, 1000); high = Fraction (1, 1000) } in
+  let side = Fraction (n, 1_000) and low = Fraction (10_000 - n, 1_000) in
+  let mixed r c = (r * n + c) * 7_919 mod (9 * 9_001) in
+  let codes = [| 0; 1; 2; 3; 4; 11; 12; 13; 14 |] in
+  let layer f : sheet = { frame = grid; row = 0; col = 0; across = n; cells =
+    (Iarray.of_list : int iarray list -> int iarray iarray) (List.init n (fun r -> ints (List.init n (fun c -> f
+      (mixed r c))))) } in
+  let map j : cover = { year = 2017 + j; frame = grid; raster = { across = n; down = n;
+    bytes = String.init (n * n) (fun k -> Char.chr (1 + (mixed (k / n) (k mod n) / 7 + j) mod 13)) } } in
+  Source_kernel.run { name = "a"; outline = [[[at 0, at 100; side, at 100; side, low; at 0, low]]]; covers = List.init 13 map;
+    soil = layer (fun k -> codes.(k mod 9)); slope = layer (fun k -> k / 9);
+    bins = { starts = ints (List.init 9_001 Fun.id); middles = ints (List.init 9_001 (fun k -> 1_000 * k)) };
+    ground = { frame = grid; first = 0; cm2 = per n 1_000_000 }; climate = climate ~years:13 () }
+
 let bad = ref 0
 let say name ok got = if not ok then incr bad; Printf.printf "%s %s: %s\n" (if ok then "right" else "WRONG") name got
 let show : answer -> string = function
@@ -37,10 +63,19 @@ let show : answer -> string = function
   | Refused (No_window a) ->
     (match a with Too_wide _ -> "too wide" | Too_high _ -> "too high" | Too_far _ -> "too far" | Outline _ -> "WRONG")
   | Refused (No_area (_, r)) -> Printf.sprintf "no area %d" r
-  | Figures f -> Printf.sprintf "crops %b, water %b and %b" (Option.is_some f.dry) (Option.is_some f.on) (Option.is_some f.off)
+  | Figures f ->
+    let crops = match f.dry, f.no_dry with
+      | Some _, None -> "given" | None, Some Weather -> "weather" | None, Some (Zone j) -> Printf.sprintf "zone %d" j
+        | _ -> "WRONG" in
+    let water = match f.on, f.off, f.no_water with
+      | Some _, Some _, None -> "given" | None, None, Some l ->
+        (match l with Days -> "days" | Rain -> "rain" | Evaporation -> "evaporation"
+          | No_soil (r, c) -> Printf.sprintf "soil %d %d" r c
+         | No_slope (r, c) -> Printf.sprintf "slope %d %d" r c | Land j -> Printf.sprintf "land %d" j | Kinds _ -> "kinds")
+      | _ -> "WRONG" in
+    Printf.sprintf "crops %s, water %s" crops water
 let check name a want = let got = show a in say name (got = want) got
-let all = "crops true, water true and true" and dry = "crops true, water false and false" and wet =
-  "crops false, water true and true"
+let all = "crops given, water given" and dry why = "crops given, water " ^ why and wet = "crops weather, water given"
 
 let () =
   check "good input" (run ()) all;
@@ -74,7 +109,7 @@ let () =
   check "81 years" (run ~covers:(years 81) ()) "years";
   check "7 years, weather of 7" (run ~covers:(years 7) ~climate:(climate ~years:7 ()) ()) wet;
   check "9 years, weather of 8" (run ~climate:(climate ~years:8 ()) ()) wet;
-  check "fewer years of maps than of days" (run ~covers:(years 2) ()) "crops false, water false and false";
+  check "fewer years of maps than of days" (run ~covers:(years 2) ()) "crops weather, water days";
   (* numbers *)
   check "a third of a degree and a bit, not a whole number of units"
     (run ~outline:[[(Fraction (1, 11), at 1) :: box (112, 188, 148, 162)]] ()) "numbers";
@@ -86,13 +121,13 @@ let () =
   check "a map with a byte too few" (run ~covers:(years 8 @ [cover ~size:29 2025]) ()) "bytes";
   check "a map with a byte too many" (run ~covers:(years 8 @ [cover ~size:31 2025]) ()) "bytes";
   check "soil with a short row" (run ~soil:(sheet ~across:10 ()) ()) "cells";
-  check "soil without cells" (run ~soil:(sheet ~cells:(cells 2 0 9) ()) ()) dry;
-  check "soil that begins south of the first row of the outline" (run ~soil:(sheet ~row:15 ()) ()) dry;
-  check "slope that begins east of the first column" (run ~slope:(sheet ~col:8 ~cells:(cells 700 9 9) ()) ()) dry;
-  check "a soil code that is not known" (run ~soil:(sheet ~cells:(cells 99 9 9) ()) ()) dry;
-  check "a missing slope" (run ~slope:(sheet ~cells:(cells (-1) 9 9) ()) ()) dry;
-  check "a slope above 90 degrees" (run ~slope:(sheet ~cells:(cells 9_001 9 9) ()) ()) dry;
-  check "soil and slope exchanged" (run ~soil:(sheet ~cells:(cells 700 9 9) ()) ~slope:(sheet ()) ()) dry;
+  check "soil without cells" (run ~soil:(sheet ~cells:(cells 2 0 9) ()) ()) (dry "soil 3 4");
+  check "soil that begins south of the first row of the outline" (run ~soil:(sheet ~row:15 ()) ()) (dry "soil 1 4");
+  check "slope that begins east of the first column" (run ~slope:(sheet ~col:8 ~cells:(cells 700 9 9) ()) ()) (dry "slope 3 1");
+  check "a soil code that is not known" (run ~soil:(sheet ~cells:(cells 99 9 9) ()) ()) (dry "soil 3 4");
+  check "a missing slope" (run ~slope:(sheet ~cells:(cells (-1) 9 9) ()) ()) (dry "slope 3 4");
+  check "a slope above 90 degrees" (run ~slope:(sheet ~cells:(cells 9_001 9 9) ()) ()) (dry "slope 3 4");
+  check "soil and slope exchanged" (run ~soil:(sheet ~cells:(cells 700 9 9) ()) ~slope:(sheet ()) ()) (dry "soil 3 4");
   (* bins *)
   check "bins out of order" (run ~bins:{ bins with starts = ints [0; 1_000; 500] } ()) "bins";
   check "bins that begin above 0" (run ~bins:{ bins with starts = ints [1; 500; 1_000] } ()) "bins";
@@ -109,9 +144,38 @@ let () =
   check "too high" (run ~outline:[[box (0, 400_100, 100, 0)]] ()) "too high";
   check "too far" (run ~outline:[[box (10_000_000_000_200, 188, 10_000_000_000_300, 162)]] ()) "too far";
   check "no part" (run ~outline:[] ()) all;
-  check "beside the maps" (run ~outline:[[box (412, 188, 448, 162)]] ()) dry;
+  check "beside the maps" (run ~outline:[[box (412, 188, 448, 162)]] ()) (dry "soil 3 34");
   (* climate *)
   check "an onset that is no week" (run ~climate:(climate ~onset:54 ()) ()) wet;
-  check "rain that ends before the fortnights" (run ~climate:(climate ~rain:(14 * 26 * 3 + 4) ()) ()) dry;
+  check "rain that ends before the fortnights" (run ~climate:(climate ~rain:(14 * 26 * 3 + 4) ()) ()) (dry "days");
   check "no fortnight" (run ~climate:(climate ~et:0 ()) ()) all;
+  (* what runoff and balance need *)
+  check "a day with 2.5 m of rain" (run ~climate:(changed_rain 20 2_500_000) ()) (dry "rain");
+  check "a day with 2 m of rain" (run ~climate:(changed_rain 20 2_000_000) ()) all;
+  check "a day with rain below -1" (run ~climate:(changed_rain 20 (-2)) ()) (dry "rain");
+  check "a fortnight below -1" (run ~climate:{ (climate ()) with et = ints [-2] } ()) (dry "evaporation");
+  check "2,801 fortnights" (run ~covers:(years 80) ~climate:{ (climate ~rain:40_000 ~et:2_801 ~years:80 ()) with weather =
+    (climate ()).weather } ())
+    "crops weather, water days";
+  check "980 km2 with data" (tenth [[box (100, 200, 170, 130)]]) (dry "land 8");
+  check "200 km2 with data" (tenth [[box (100, 200, 140, 175)]]) all;
+  check "one pixel more" (tenth [[box (100, 200, 140, 175)]; [box (150, 200, 151, 199)]]) (dry "land 8");
+  (* conditions that are met by all but one number *)
+  check "one map with pixels of half a degree" (run ~covers:(years 4 @ cover ~frame:{ maps with wide = Fraction (1, 2) } 2021 ::
+    List.init 4 (fun j -> cover (2022 + j))) ()) "frames";
+  check "ground areas of pixels that are twice as high" (run ~ground:(ground ~frame:{ maps with high = Fraction (2, 1) } ())
+    ()) "frames";
+  check "names that differ in the last letter" (run ~name:"MWS_1" ~climate:(climate ~name:"MWS_2" ()) ()) "names";
+  check "names that differ in the middle" (run ~name:"MWS_1_a" ~climate:(climate ~name:"MWS_2_a" ()) ()) "names";
+  check "the maps of 2022 and 2023 exchanged" (run ~covers:(years 5 @ [cover 2023; cover 2022; cover 2024; cover 2025]) ()) "years";
+  check "two bins that begin at 500" (run ~bins:{ bins with starts = ints [0; 500; 500] } ()) "bins";
+  check "a bin with the gradient -1" (run ~bins:{ bins with middles = ints [10_000; -1; 200_000] } ()) "bins";
+  check "a short row of slope" (run ~slope:(sheet ~cells:(Iarray.append (cells 700 8 9) (cells 700 1 8)) ()) ()) "cells";
+  check "one row with the area 0" (run ~ground:(ground ~cm2:(ints [1_000_000; 0; 1_000_000; 1_000_000;
+    1_000_000]) ()) ()) "no area 1";
+  (match run () with
+   | Figures { dry = Some { drought; _ }; _ } -> say "each drought is marked as worked out"
+       (List.length drought = 9 && List.for_all (fun (d : Season_join.drought) -> d.ok) drought) "9"
+   | _ -> say "each drought is marked as worked out" false "none");
+  if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
   exit (min !bad 1)

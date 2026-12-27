@@ -244,6 +244,15 @@ let (inside_same @ total) (h : is_held) (j : {j : year | j < Iarray.length h.pix
   Pixel_spec.land_of_def x.maps x.ground j 0;
   Land_laws.land_sum x j; class_same h j 0; Land_laws.code_of_def 0; sum_same Land_spec.Land s w x j
 
+(* The array of class areas adds up to the land with data, and with class 14 to all land. *)
+let (land_held @ total) (h : is_held) (areas : int iarray) (j : {j : year | j < Iarray.length h.pixels.maps
+    && Pixel_laws.years_hold areas h.pixels.maps h.pixels.ground 0 (Iarray.length h.pixels.maps)}) :
+    {u : unit | Season_spec.up_to areas j 13 = total Land_spec.Land h.scene j && Season_spec.up_to areas j 14 = zone_of h.scene j} =
+  let maps = h.pixels.maps in let ground = h.pixels.ground in
+  Pixel_laws.year_of_hold areas maps ground 0 (Iarray.length maps) j; Pixel_laws.year_holds_def areas maps ground j;
+  Pixel_laws.class_of_hold areas maps ground j 14 14; Season_spec.up_to_def areas j 14; zone_of_def h.scene j;
+  inside_same h j; class_same h j 0; Land_laws.code_of_def 0
+
 (* {1 Crops and drought} *)
 
 let (year_same @ total) (h : is_held) (j : {j : year | j < Iarray.length h.pixels.maps}) (y : Crops_spec.year) :
