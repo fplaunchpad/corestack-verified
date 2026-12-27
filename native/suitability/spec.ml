@@ -38,31 +38,31 @@ let[@def] layer_cell (g : grid iarray) (k : int) (x : int) (y : int) =
 
 (* The measured values, the distances and the codes, by their place in a list of maps or
    tables. *)
-let rain = 0
-let temperature = 1
-let aridity = 2
-let evapotranspiration = 3
-let topsoil_ph = 4
-let topsoil_carbon = 5
-let topsoil_cec = 6
-let topsoil_density = 7
-let subsoil_ph = 8
-let subsoil_carbon = 9
-let subsoil_cec = 10
-let subsoil_density = 11
-let elevation = 12
-let slope = 13
-let aspect = 14
-let ndvi = 15
-let road = 16
-let stream = 17
-let settlement = 18
+let rain : {n : int | n = 0} = 0
+let temperature : {n : int | n = 1} = 1
+let aridity : {n : int | n = 2} = 2
+let evapotranspiration : {n : int | n = 3} = 3
+let topsoil_ph : {n : int | n = 4} = 4
+let topsoil_carbon : {n : int | n = 5} = 5
+let topsoil_cec : {n : int | n = 6} = 6
+let topsoil_density : {n : int | n = 7} = 7
+let subsoil_ph : {n : int | n = 8} = 8
+let subsoil_carbon : {n : int | n = 9} = 9
+let subsoil_cec : {n : int | n = 10} = 10
+let subsoil_density : {n : int | n = 11} = 11
+let elevation : {n : int | n = 12} = 12
+let slope : {n : int | n = 13} = 13
+let aspect : {n : int | n = 14} = 14
+let ndvi : {n : int | n = 15} = 15
+let road : {n : int | n = 16} = 16
+let stream : {n : int | n = 17} = 17
+let settlement : {n : int | n = 18} = 18
 
-let topsoil_texture = 0
-let subsoil_texture = 1
-let drainage = 2
-let water = 3
-let land_cover = 4
+let topsoil_texture : {n : int | n = 0} = 0
+let subsoil_texture : {n : int | n = 1} = 1
+let drainage : {n : int | n = 2} = 2
+let water : {n : int | n = 3} = 3
+let land_cover : {n : int | n = 4} = 4
 
 (* {2 The profile (3)} *)
 
@@ -354,7 +354,9 @@ let nothing = {
   state = absent; suits = absent; land_class = absent; climate_score = absent; soil_score = absent;
   topography_score = absent; ecology_score = absent; distances_score = absent; final_score = absent }
 
-let outside : {f : figures | f.state = 1 && f.suits = -1} = {
+let outside : {f : figures | f.state = 1 && f.suits = -1 && f.land_class = -1 && f.climate_score = -1
+    && f.soil_score = -1 && f.topography_score = -1 && f.ecology_score = -1 && f.distances_score = -1
+    && f.final_score = -1} = {
   state = 1; suits = absent; land_class = absent; climate_score = absent; soil_score = absent;
   topography_score = absent; ecology_score = absent; distances_score = absent; final_score = absent }
 
@@ -521,6 +523,39 @@ let[@def] direction (aspect : int) =
   let l : int = Levels.level directions aspect in
   if l = 8 then 0 else l
 
+(* The same names in plain numbers. The lists of limits are known only in this file, so these
+   two laws stand here. *)
+let (aridity_plain @ total) (v : int) :
+    {u : unit | Levels.level aridity_names v
+      = (if v < 0 || 1_000_000_000 < v then -1 else if v < 3_000_000 then 0 else if v < 20_000_000 then 1
+         else if v < 50_000_000 then 2 else if v < 65_000_000 then 3 else 4)} =
+  let s = aridity_names in
+  let _a = absent in
+  Levels.level_def s v; present_def s.range v;
+  Levels.passed_def s v 4; Levels.passed_def s v 3; Levels.passed_def s v 2; Levels.passed_def s v 1; Levels.passed_def s v 0;
+  let (cut @ total) (k : {k : int | 0 <= k && k < 4}) : {u : unit | Levels.passes s v k = (item s.bounds k <= v)} =
+    Levels.passes_def s v k; Levels.equal_above_def s k in
+  cut 0; cut 1; cut 2; cut 3;
+  item_def s.bounds 0; item_def s.bounds 1; item_def s.bounds 2; item_def s.bounds 3
+
+(* A direction is less than 22.5 degrees from the middle of its name, or 22.5 before it. The
+   middles are 45 degrees apart, and north has one at 0 and one at 360. *)
+let (direction_plain @ total) (v : int) :
+    {u : unit | let d = direction v in
+      if v < 0 || 3_600_000 < v then d = -1
+      else 0 <= d && d <= 7 && ((-225_000 <= v - 450_000 * d && v - 450_000 * d < 225_000)
+        || (d = 0 && -225_000 <= v - 3_600_000))} =
+  let s = directions in
+  let _a = absent in
+  direction_def v; Levels.level_def s v; present_def s.range v;
+  Levels.passed_def s v 8; Levels.passed_def s v 7; Levels.passed_def s v 6; Levels.passed_def s v 5;
+  Levels.passed_def s v 4; Levels.passed_def s v 3; Levels.passed_def s v 2; Levels.passed_def s v 1; Levels.passed_def s v 0;
+  let (cut @ total) (k : {k : int | 0 <= k && k < 8}) : {u : unit | Levels.passes s v k = (item s.bounds k <= v)} =
+    Levels.passes_def s v k; Levels.equal_above_def s k in
+  cut 0; cut 1; cut 2; cut 3; cut 4; cut 5; cut 6; cut 7;
+  item_def s.bounds 0; item_def s.bounds 1; item_def s.bounds 2; item_def s.bounds 3;
+  item_def s.bounds 4; item_def s.bounds 5; item_def s.bounds 6; item_def s.bounds 7
+
 (* The class is 0 or 1. *)
 let[@def] binary (s : scale) = match s with Five -> false | Two -> true | Wanted -> true
 
@@ -533,15 +568,17 @@ type answer = {
 
 let no_answer = { suitable = absent; confidence = absent; aridity_name = absent; aspect_name = absent }
 
+(* Of [n] pixels that count, [good] are suitable. *)
+let[@def] is_verdict (scale : scale) (n : int) (good : int) (suitable : int) (confidence : int) =
+  if not (binary scale) || n = 0 then suitable = absent && confidence = absent
+  else if 2 * good >= n then
+    suitable = 1 && Shares.is_share Rounding.Down Shares.Per_ten_thousand good n absent confidence
+  else suitable = 0 && Shares.is_share Rounding.Down Shares.Per_ten_thousand (n - good) n absent confidence
+
 let[@def] is_answer (i : input) (s : site) (a : answer) =
-  let n : int = divisor i s in
-  let good : int = number i s Suitable in
   a.aridity_name = Levels.level aridity_names s.mean_aridity
   && a.aspect_name = direction s.mean_aspect
-  && (if not (binary i.choices.scale) || n = 0 then a.suitable = absent && a.confidence = absent
-    else if 2 * good >= n then
-      a.suitable = 1 && Shares.is_share Rounding.Down Shares.Per_ten_thousand good n absent a.confidence
-    else a.suitable = 0 && Shares.is_share Rounding.Down Shares.Per_ten_thousand (n - good) n absent a.confidence)
+  && is_verdict i.choices.scale (divisor i s) (number i s Suitable) a.suitable a.confidence
 
 (* {1 What is refused (9, 12)} *)
 

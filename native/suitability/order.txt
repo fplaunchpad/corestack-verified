@@ -3,4 +3,5 @@
 native/library/values native/library/rounding native/library/levels native/library/shares
 native/suitability/fill native/suitability/spec native/suitability/products native/suitability/near_laws
 native/suitability/near native/suitability/pixel native/suitability/whole
-native/suitability/laws native/suitability/default
+native/suitability/laws native/suitability/faults native/suitability/meaning
+native/suitability/scores native/suitability/places native/suitability/default

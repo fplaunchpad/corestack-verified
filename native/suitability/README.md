@@ -4,7 +4,8 @@ For each pixel of 30 m, 24 facts get a label, the labels are averaged with weigh
 
 ```
 suitability/build.sh              # needs the Vox compiler in .tools/vox and z3; 20 s
-python3 suitability/breaks.py     # 59 deliberate mistakes, each has to be rejected
+python3 suitability/breaks.py     # 92 deliberate mistakes, each has to be rejected; 6 minutes
+python3 suitability/tokens.py     # changes the definition one token at a time; hours
 python3 suitability/test.py       # random small cases against the rule in plain Python
 python3 suitability/speed.py      # a large map where the nearest "yes" is far
 python suitability/real.py prepare; python3 suitability/real.py check    # Chintamani
@@ -16,18 +17,24 @@ python suitability/real.py prepare; python3 suitability/real.py check    # Chint
 
 | File | What it holds | Definition / law / code |
 |---|---|---|
-| `spec.ml` | The definition, in the order of the rule, and the contract `is_result` | 474 / 0 / 56, which are constants |
+| `spec.ml` | The definition, in the order of the rule, and the contract `is_result` | 474 / 27 / 58, which are constants |
 | `products.ml` | Products of two variables: squares, and weights times scores | 0 / 40 / 0 |
 | `near_laws.ml` | The smallest distance taken apart into columns and rows | 13 / 136 / 20 |
 | `near.ml` | The nearest "yes" pixel of every pixel, fast | 7 / 1 / 143 |
 | `fill.ml` | Arrays filled place by place, with what is known of every place | 6 / 15 / 28 |
 | `pixel.ml` | Labels and figures of one pixel | 0 / 0 / 115 |
 | `whole.ml` | All pixels, all sites, and what is refused: `Whole.run` | 0 / 1 / 95 |
-| `laws.ml` | What the contract means for one pixel and one site, and general laws | 0 / 247 / 22 |
+| `laws.ml` | What the contract means for one pixel and one site, and general laws | 0 / 251 / 22 |
+| `faults.ml` | The reasons to refuse an input, and that there are no others | 129 / 359 / 295 |
+| `meaning.ml` | Labels, classes and the reading of maps in other words | 17 / 221 / 80 |
+| `scores.ml` | What each variable adds to a score, in numbers without a bound | 57 / 175 / 0 |
+| `places.ml` | Distances, the state of a pixel, counts and answers of a site in other words | 27 / 112 / 57 |
 | `default.ml` | The default tables and weights, as data | not proved |
 | `run.ml` | Reads and writes files of numbers | not proved |
 | `edges.ml` | The 18 worked examples of the rule, 52 checks | test |
-| `rule.py`, `test.py`, `real.py`, `speed.py`, `breaks.py` | The rule again in Python, comparisons, time, mistakes | test |
+| `rule.py`, `test.py`, `real.py`, `speed.py`, `breaks.py`, `tokens.py` | The rule again in Python, comparisons, time, mistakes | test |
+
+In the files of laws, "code" is a proof that finds something: the place of a fault, or the nearest road. The program does not run it.
 
 ## What is proved
 
@@ -42,8 +49,9 @@ The comparison with a limit of `c` metres is `n × A < c² × 10,000` in numbers
 
 **Laws of the definition**, for every accepted input:
 
+- `Whole.run` refuses an input only for one of 26 stated reasons, and for each of them (`Faults.none`, `Faults.find`, below);
 - each label is absent or from 1 to 5, and 0 or 1 in an own profile (`label_range`, `code_label_range`);
-- no sum or product overflows: a theme is at most 1,000,000 and a final score at most 500,000,000, with any weights (`climate_range` to `final_range`);
+- a theme is at most 1,000,000 and a final score at most 500,000,000, with any weights (`climate_range` to `final_range`), and each is the exact sum, so nothing overflows (`Scores`);
 - when the weights have to add up to 100, a score is a mean of labels: the final one is from 1,000,000 to 5,000,000, and from 0 to 1,000,000 in an own profile (`final_range`);
 - the confidence is from 5,000 to 10,000 when there is an answer (`confidence_range`);
 - the class of three years is that of one of them, or none, and never above 13 (`of_a_year`). The order of the years matters only for the tie `latest` (`any_order`);
@@ -51,9 +59,42 @@ The comparison with a limit of `c` metres is `n × A < c² × 10,000` in numbers
 
 All loops are proved to end. The one step without that proof is making the first blank arrays (`Fill.blank`), which stops the program when there is no memory.
 
-## Definition and code
+## The definition in other words
 
-Vox can run a definition. Where the definition is fast as it stands, the program runs it: the check of the input, a table of codes, the class of three years, the weighted sums, the classes. For those parts the proof says nothing beyond the definition, so a slip there is only found by reading `spec.ml`, by the laws, or by the examples and tests. Another algorithm, or other code, stands behind the distances, their comparison with limits, the labels of quantities, the sharing of labels in a pixel, the counts of a site and the filling of all arrays.
+Vox can run a definition. Where the definition is fast as it stands, the program runs it: the check of the input, a table of codes, the class of three years, the weighted sums, the classes. There a mistake in the definition is a mistake in the program, and the contract holds all the same. So each part of the definition is described a second time by laws that do not repeat it, for every accepted input:
+
+| Part | In other words |
+|---|---|
+| What is refused | `Faults.is_fault` names one place that is wrong: a cell, a row, a limit, a line given twice, a weight. An accepted input has no such place (`none`), and `find` gives one for every other input. |
+| A table | The label is that of the piece between two limits in which the value lies (`Meaning.piece`), for measured values and for distances. |
+| No label | The worst label is not below any label of the table, and is one of them (`worst_is_worst`, `worst_place`). A label is absent only when a choice says so (`label_there`, `code_there`). |
+| A table of codes, a list of wanted codes, wanted ranges | The line with the code gives the label. Without a line, or range, or code, the choice or 0 does. Each in both directions. |
+| The class of three years | Two equal years decide. Otherwise the number of years with a class does, and then the tie (`two_years`, `no_two_years`). |
+| Scores | Each variable adds its label times the weights on its way (`Scores.climate_shares` to `final_shares`). A score is absent exactly when one of the 24 labels is (`no_score`). |
+| Classes | With `five`, the score in labels rounded to the nearest whole number, a half up, from 1 to 5. The two others compare with 3 labels and with half a label. |
+| Distances | There is a nearest road, and no other road pixel is nearer (`Places.road_from`). The same holds for drainage lines, and for built-up land from the middle one of the nine pixels of 10 m. |
+| A pixel | State and class from the numbers in the maps. Outside, all figures are -1 and the state is 1 (`pixel_state`). |
+| A site | Its pixels counted by columns, while the definition counts by rows. The confidence is `q` with `q x n <= 10,000 x agree < (q + 1) x n`, without a bound on the numbers (`answer_means`). |
+| Names | The aridity class in plain numbers. A direction is within 22.5 degrees of the middle of its name (`names_mean`). |
+
+The weights, the variables and the maps are named by their place in the lists of `spec.ml`. That map 4 holds the pH of the topsoil is a comment, and no law can say it.
+
+**Measured.** `tokens.py` changes one token of a definition: a comparison, a sign, a number by one, or a name for one of its kind. The program follows the change, because it is replaced by a slow one that calculates what the definition says. There are 1,659 such changes. Every third one was tried:
+
+| 553 changes | Without `faults`, `meaning`, `scores`, `places` | With them |
+|---|---|---|
+| Not a program | 138 | 138 |
+| Rejected by a proof inside the definition | 43 | 43 |
+| Rejected by a law | 213 | 369 |
+| Found only by the examples | 92 | 0 |
+| Found only by 300 random cases | 46 | 0 |
+| Found by nothing | 21 | 3 |
+
+The last three say the same as the definition: the lower of two equal numbers, twice, and a limit of 100,000,001 that is not a whole number of metres.
+
+A law counts as rejecting a change when its proof fails, and a proof can fail while its law still holds. By reading, that is so for about 54 of the 213, where one name is taken for another in a label or a score and the law only gives a range. The laws of `scores.ml` and `places.ml` name each place, but for these 54 they were not tried by themselves. In `breaks.py` three mistakes of that sort have the proof of the range changed to fit, and the new laws reject them.
+
+`breaks.py` has 33 mistakes that definition and program share. The four files of laws reject 29 of them that pass without. The changes are in `spec.ml` only, and not in `Fill.every`.
 
 ## How the nearest pixel is found
 
@@ -61,10 +102,10 @@ Down the rows and back up, each column carries the number of rows to its nearest
 
 ## What is not proved
 
-- **That the definition is the rule.** `spec.ml` is written to be read beside it. The examples and `test.py` compare the two, and both were written by the author of `spec.ml`.
+- **That the definition is the rule.** `spec.ml` is written to be read beside it. The laws in other words, the examples and `test.py` were all written by the author of `spec.ml`, so a sentence of the rule that was misread is misread in all of them.
 - **The runner.** `run.ml` reads the numbers and writes them. `real.py` reads the maps, rounds the measured values, finds the coarse pixel at a 30 m pixel, draws the roads, chooses the streams of order 3 to 7 and calculates the areas of pixels.
 - **The tables and weights** in `default.ml`. The examples use them.
-- **What the caller has to see to:** the maps reach 240 m beyond the area; the three years are in order, the latest last; for an own profile the weights inside the themes are those of the default one, and only the five percentages are the project's. The program cannot tell.
+- **What the caller has to see to:** the maps reach 240 m beyond the area; the three years are in order, the latest last; for an own profile the weights inside the themes are those of the default one, and only the five percentages are the project's. The areas of pixels at 30 m and at 10 m, and the means of a site and its pixels, belong together. The program checks each by itself and cannot tell when they do not.
 - **Text.** Ranges, directions and percentages come as numbers. A direction of an own profile is given as its one or two ranges.
 - **The tools.** The Vox compiler, Z3, the run-time system, and the types of library functions. The arrays that are filled in place come from the Vox library `Borrow_iarray` in `.tools/vox/verification/library`, whose primitives are written in C and trusted. The compiler names each of them with warning 228, which `build.sh` turns off for these files.
 
@@ -101,9 +142,9 @@ Down the rows and back up, each column carries the number of rows to its nearest
 ## Comparison and speed
 
 - `edges`: all 52 checks of the 18 examples agree with the rule.
-- `test.py`: 6,000 random cases of at most 20 by 12 pixels agree, 1,477 of them refused (seeds 20261227, 7 and 3). They have both kinds of profile, made-up tables, missing and unlisted values, values at limits and beside them, and every choice.
+- `test.py`: 3,000 random cases of at most 20 by 12 pixels agree, 748 of them refused (seeds 20261227 and 99). They have both kinds of profile, made-up tables, missing and unlisted values, values at limits and beside them, and every choice.
 - `real.py`: on Chintamani, 1,417 by 1,834 pixels with 1,618,446 inside, all figures agree with the rule in numpy, whose distances come from scipy. This was run with an NDVI of 0.3 and of 0.7 everywhere, since there is no map of it, and with land cover of version 4. Only classes 2 and 3 occur.
 
 These are two readings of the rule by one author. Nothing was compared with CoRE Stack or with a published map.
 
-Calculating took 3.5 to 4.8 s for Chintamani, and 3.3 to 4.2 s for 1,800 by 1,400 pixels with one "yes" in the far corner or none at all. Each has nine times as many pixels at 10 m. These are single runs on an Apple silicon Mac mini, one thread, while other work kept the machine overloaded, so a quiet machine should be faster. Reading the file took another 0.6 to 1.1 s. The second map needed 2.6 GB of memory: every number takes 8 bytes.
+Calculating took 2.5 s for Chintamani, and 2.2 s for 1,800 by 1,400 pixels with one "yes" in the far corner or none at all. Each has nine times as many pixels at 10 m. These are single runs on an Apple silicon Mac mini, one thread. On the same machine with other work it was up to twice as long. Reading the file took another 0.5 to 0.7 s. The second map needed 2.6 GB of memory: every number takes 8 bytes.

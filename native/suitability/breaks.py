@@ -1,10 +1,15 @@
-"""Makes one mistake at a time in the program or its laws. Vox has to reject each.
+"""Makes one mistake at a time in the program, its laws or its definition. Vox has to reject each.
 
-Run build.sh first. The modules before the changed one are taken as built."""
+breaks.py [FOLDER]   Run build.sh first. The modules before the changed one are taken as built.
+
+A mistake in the definition comes with the same mistake in the program, where the program
+does not run the definition itself. So only a law can find it. FOLDER is another version of
+the program, with its own order.txt."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
-here = pathlib.Path(__file__).parent.resolve()
-built = here.parent / 'build/suitability/objects'
+own = pathlib.Path(__file__).parent.resolve()
+here = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else own
+built = own.parent / 'build/suitability/objects'
 FILES = [pathlib.Path(m).name for m in (here / 'order.txt').read_text().split() if m.startswith('native/suitability')]
 CHANGES = {
  # arrays
@@ -74,21 +79,74 @@ CHANGES = {
  'has names out of order': ('spec', '[: 3_000_000; 20_000_000; 50_000_000;', '[: 3_000_000; 50_000_000; 20_000_000;'),
 }
 
+def twice(a, b, c=None, d=None, module='pixel'):
+    """The same change in the definition and in the program."""
+    return [('spec', a, b), (module, c or a, d or b)]
+
+# The definition and the program make the same mistake. Where a proof repeats the text of the
+# definition for a law that still holds, the proof is changed to fit.
+SAME = {
+ # refuses, or accepts, what it should not
+ 'refuses every input': [('spec', '  3 * w <= 1_000_000 && 3 * h <= 1_000_000\n', '  3 * w <= 1_000_000 && 3 * h <= -1\n')],
+ 'refuses codes above 200': [('spec', 'maps_ok i.codes w h 0 255', 'maps_ok i.codes w h 0 200')],
+ 'refuses pixels of more than 1,000 m2': [('spec', 'numbers_ok a 1 100_000_000 1 0', 'numbers_ok a 1 10_000_000 1 0')],
+ 'accepts any map of streams': [('spec', ' && yes_no_ok i.streams w h', '')],
+ 'takes the limits of roads as any number': [('spec', 'table_ok one (road <= k)', 'table_ok one (stream <= k)')],
+ 'accepts a code that is given twice': [('spec', 'code_label t l.code (k + 1) = unlisted && ', '')],
+ 'accepts a table without a label': [('spec', ' && worst_test t 0 <> unlisted', '')],
+ 'never checks the sum of weights': [('spec', 'Refuse -> added w n = 100', 'Refuse -> true')],
+ 'gives an own profile the classes of a tehsil': [('spec', 'Own _, Five -> false', 'Own _, Five -> true')],
+ # labels
+ 'gives a value on a limit to the other side': twice('t.included && equal_to q t.limit', 'not t.included && equal_to q t.limit', 's.included && equal_of q s.limit', 'not s.included && equal_of q s.limit'),
+ 'gives an unlisted value the choice for a missing one': twice('if l = unlisted then settled c.unknown (worst_test t 0)', 'if l = unlisted then settled c.missing (worst_test t 0)'),
+ 'takes the last label for the worst': [('spec', 'larger s.label (worst_test t (k + 1))', 'worst_test t (k + 1)')],
+ 'gives an unlisted code the best label': [('spec', 'if l = unlisted then settled c.unknown (worst_line t 0)', 'if l = unlisted then 1')],
+ 'wants nothing outside the first range': twice('in_range q one || in_ranges r q (k + 1)', 'in_range q one', '    b || in_ranges_of r q (k + 1)\n', '    b\n'),
+ 'gives a listed code of an own profile no label': [('spec', 'else if on_list k v then 0', 'else if on_list k v then absent')],
+ # land and distances
+ 'takes the first year for the latest': [('spec', 'Latest -> if votes c then c else b', 'Latest -> if votes a then a else b')],
+ 'forgets a class of the last two years': [('spec', 'else if votes b && b = c then b', 'else if votes b && b = c && not (votes a) then b')],
+ 'reads the land in a corner of the pixel': [('spec', 'cover i.choices.tie i.years (3 * x + 1) (3 * y + 1)', 'cover i.choices.tie i.years (3 * x) (3 * y)')],
+ 'takes the area of the row above for houses': twice('(item i.small_areas (3 * y + 1))', '(item i.small_areas (3 * y))') + [
+   (m, '(item i.small_areas (3 * y + 1))', '(item i.small_areas (3 * y))') for m in ('laws', 'scores')],
+ 'shows no class on land of class 7': [('spec', 'Default _ -> c = 5 || 7 <= c', 'Default _ -> c = 5 || 8 <= c')],
+ # scores
+ 'swaps carbon and CEC in both': twice('(measured_label i topsoil_carbon x y)\n    (measured_label i topsoil_cec x y)', '(measured_label i topsoil_cec x y)\n    (measured_label i topsoil_carbon x y)', '(measured_of i topsoil_carbon x y) (measured_of i topsoil_cec x y)', '(measured_of i topsoil_cec x y) (measured_of i topsoil_carbon x y)') + [
+   ('laws', '(measured_label i topsoil_carbon x y)\n    (measured_label i topsoil_cec x y)', '(measured_label i topsoil_cec x y)\n    (measured_label i topsoil_carbon x y)')],
+ 'swaps soil and topography in both': twice('(climate_of i x y) (soil_of i x y) (topography_of i x y)', '(climate_of i x y) (topography_of i x y) (soil_of i x y)', 'sum5 w.final climate soil topography', 'sum5 w.final climate topography soil') + [
+   ('laws', f'(climate_of i x y) {a}{b}', f'(climate_of i x y) {b}{a}') for a, b in [('(soil_of i x y) ', '(topography_of i x y) ')] * 2],
+ 'takes the weight of rain for temperature': [('spec', 'else item w 0 * a + item w 1 * b + item w 2 * c + item w 3 * d\n\n', 'else item w 0 * a + item w 0 * b + item w 2 * c + item w 3 * d\n\n')],
+ 'begins class 2 at 1.6': [('spec', 'f < 1_500_000 then 1', 'f < 1_600_000 then 1')],
+ 'calls a pixel at 3 suitable': [('spec', 'Two -> if f < 3_000_000', 'Two -> if f <= 3_000_000')],
+ 'wants a pixel at one half': [('spec', 'Wanted -> if f > 500_000', 'Wanted -> if f >= 500_000')],
+ 'says 2 for land without a score': twice('if final_of i x y = absent then 3 else 4', 'if final_of i x y = absent then 2 else 4', 'if final = absent then 3 else 4', 'if final = absent then 2 else 4'),
+ # sites
+ 'counts land without a score in both': twice('With_class -> (figures i x y).state = 4', 'With_class -> (figures i x y).state >= 3', 'With_class -> f.state = 4', 'With_class -> f.state >= 3', 'whole'),
+ 'swaps the two divisors in both': twice('Leave -> number i s With_class | Count -> number i s Every', 'Leave -> number i s Every | Count -> number i s With_class', '| Leave -> number_of i s With_class w h p | Count -> number_of i s Every w h p', '| Leave -> number_of i s Every w h p | Count -> number_of i s With_class w h p', 'whole'),
+ 'calls a half unsuitable in both': twice('else if 2 * good >= n then', 'else if 2 * good > n then', module='whole'),
+ 'rounds the confidence to the nearest': [('spec', 'Shares.is_share Rounding.Down Shares.Per_ten_thousand good', 'Shares.is_share Rounding.Nearest Shares.Per_ten_thousand good'),
+   ('spec', 'Shares.is_share Rounding.Down Shares.Per_ten_thousand (n', 'Shares.is_share Rounding.Nearest Shares.Per_ten_thousand (n'), ('whole', 'Shares.share_of Rounding.Down', 'Shares.share_of Rounding.Nearest'), ('laws', 'let how = Rounding.Down in', 'let how = Rounding.Nearest in')],
+ 'begins semi-arid at 0.25': [('spec', '[: 3_000_000; 20_000_000;', '[: 3_000_000; 25_000_000;')],
+ 'calls 337.5 north-west in both': twice('if l = 8 then 0 else l', 'if l = 8 then 7 else l', module='whole'),
+}
+
 
 def one(item):
     name, change = item
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
-        first = FILES.index(change[0]) if change else 0
+        parts = change if isinstance(change, list) else [change] if change else []
+        parts = [p for p in parts if p[0] in FILES]
+        first = min((FILES.index(m) for m, _, _ in parts), default=0)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in FILES[first:]: shutil.copy(f, t)
         for m in FILES[first:]: shutil.copy(here / f'{m}.ml', t)
-        if change:
-            m, a, b = change; p = t / f'{m}.ml'; s = p.read_text()
+        for m, a, b in parts:
+            p = t / f'{m}.ml'; s = p.read_text()
             assert s.count(a) >= 1, f'{name}: the text to change is not there'
             p.write_text(s.replace(a, b, 1))
         for m in FILES[first:]:
-            r = subprocess.run([str(here.parent / 'areas/voxc'), '-O3', '-c', m + '.ml'], cwd=t, capture_output=True, text=True)
+            r = subprocess.run([str(own.parent / 'areas/voxc'), '-O3', '-c', m + '.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode: return name, r.returncode, m + ': ' + r.stdout + r.stderr
     return name, 0, ''
 
@@ -99,7 +157,7 @@ if __name__ == '__main__':
     print('accepted    nothing changed')
     bad = 0
     with ThreadPoolExecutor(2) as pool:
-        for name, code, out in pool.map(one, CHANGES.items()):
+        for name, code, out in pool.map(one, [*CHANGES.items(), *SAME.items()]):
             ok = code != 0 and 'could not be proved' in out; bad += not ok
             print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '(' + out.split(':')[0] + ')' if ok else out[:500], flush=True)
-    print(f'{len(CHANGES) - bad} of {len(CHANGES)} rejected'); sys.exit(bad > 0)
+    n = len(CHANGES) + len(SAME); print(f'{n - bad} of {n} rejected'); sys.exit(bad > 0)

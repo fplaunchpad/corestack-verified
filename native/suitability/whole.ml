@@ -85,7 +85,7 @@ let (answer @ total) (i : input) (s : site) (w : {n : side | n = width i}) (h : 
     if not (binary i.choices.scale) || n = 0 then { suitable = absent; confidence = absent; aridity_name; aspect_name }
     else if 2 * good >= n then { suitable = 1; confidence = share good n absent; aridity_name; aspect_name }
     else { suitable = 0; confidence = share (n - good) n absent; aridity_name; aspect_name } in
-  ghost_ (is_answer_def i s a);
+  ghost_ (is_answer_def i s a; is_verdict_def i.choices.scale n good a.suitable a.confidence);
   a
 
 (* {1 The whole} *)

@@ -24,6 +24,12 @@ let (all_rows @ total) (i : input) (r : {r : result | is_result i r && r.accepte
     {u : unit | Iarray.length r.pixels = height i && Iarray.length r.answers = Iarray.length i.sites} =
   is_result_def i r
 
+(* Each row has a pixel for each column of the map. *)
+let (row_length @ total) (i : input) (r : {r : result | is_result i r && r.accepted})
+    (y : {y : int | 0 <= y && y < Iarray.length r.pixels}) : {u : unit | Iarray.length (Iarray.Refined.get r.pixels y) = width i} =
+  is_result_def i r;
+  Fill.every_at (row_right i) r.pixels y 0 (height i); row_right_def i y (Iarray.Refined.get r.pixels y)
+
 let (site @ total) (i : input) (r : {r : result | is_result i r && r.accepted})
     (k : {k : int | 0 <= k && k < Iarray.length i.sites}) : {a : answer | is_answer i (Iarray.Refined.get i.sites k) a} =
   is_result_def i r;
@@ -323,7 +329,7 @@ let rec (rows_count @ total) (i : {i : input | 0 <= width i && width i <= 1_000_
 let (confidence_range @ total) (i : accepted) (s : site) (a : {a : answer | is_answer i s a}) :
     {u : unit | (a.suitable = absent && a.confidence = absent)
       || ((a.suitable = 0 || a.suitable = 1) && 5_000 <= a.confidence && a.confidence <= 10_000)} =
-  acceptable_def i; is_answer_def i s a; width_def i; height_def i;
+  acceptable_def i; is_answer_def i s a; is_verdict_def i.choices.scale (divisor i s) (number i s Suitable) a.suitable a.confidence; width_def i; height_def i;
   rows_count i s (height i);
   number_def i s Suitable; number_def i s With_class; number_def i s Every; divisor_def i s;
   let n = divisor i s in let good = number i s Suitable in
