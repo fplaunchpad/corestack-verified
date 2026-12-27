@@ -115,3 +115,4 @@ What was done under the [plan](README.md), in order. Times are in IST.
   | reuse, versions 1 to 3 | 8.7, 3.6, 2.5% | 16.0, 8.3, 5.6% |
 
   In both, most of what is written is law, and the library helps little with it. No third reviewer is planned for E, so it does not say what a new reader would find in version 3. For A that was 20 of 40.
+- **C, predictions** committed before any proof ([predictions](C/predictions.md)). The library was still under repair: of four new blocks, a reviewer kept two (filled arrays, lists from a file) and sent two back to pipeline A (groups by key, lists by place), as they had one user or none. The tag `library-C` follows, before the author starts.
