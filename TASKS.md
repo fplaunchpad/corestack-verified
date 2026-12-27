@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 22:05 IST)
+## Priorities (updated 2026-12-27 22:35 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -31,15 +31,15 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Plantation suitability: the author makes version 2 with the checklist. The first reviewer got 23 of 40 changes past version 1 (tag `E-v1`), and we had predicted 13 to 20.
-- The last join of the drought pipeline: the week of onset and the cropland pixels, both repaired after two reviews, in front of the drought classes.
-- The ground area layer follows the merged drought indices. Terrain comes after its repair. The layer has had no independent review yet.
-- Repair of the terrain figures from the heights of the land after two reviews. No review found a wrong figure for Chintamani.
+- Plantation suitability: the author makes version 3 with both reviews. Version 2 (tag `E-v2`) accepts 6 of the first reviewer's 40 changes and 7 of the second's, all outside what is proved. We had predicted 0 to 5 and 8 to 14.
+- The last join of the drought pipeline: the week of onset and the cropland pixels in front of the drought classes.
+- The ground area inside terrain, with landforms given and with heights. The layer has had no independent review yet.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Repaired the [terrain figures from heights](native/source/relief/README.md) after two reviews. Slopes are taken on the grid of the heights, as CoRE Stack does. No label of Chintamani changed.
 - [x] 2026-12-27 The driest windows of rain now get an SPI class, which our gamma bounds had left open. The bounds are inside the SPI, and none of 22,572 windows of Chintamani is open. Lean and Vox are tied by a proof, with a trusted translator.
 - [x] 2026-12-27 Repaired the drought indices, the [week of onset](native/onset/README.md) and the [cropland pixels](native/cropland/README.md) after two reviews each. No figure of Chintamani changed. The week of onset is proved to give an answer for all good input.
 - [x] 2026-12-27 The [ground area of a pixel](native/source/grounded/README.md) is worked out inside the contracts for crops, runoff, balance, drought and change. The figures are proved to be those with the areas given.
