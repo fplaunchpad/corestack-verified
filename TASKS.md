@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 13:06 IST)
+## Priorities (updated 2026-12-27 13:54 IST)
 
 ### Needs KC
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
@@ -12,7 +12,8 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
       State: the computation of all five stages is proved, from the land cover map to crops, runoff, water balance and drought, and runs in the browser ([page](native/web/README.md), [stages](native/STAGES.md)). Water (#15) is a choice in the specification. Left: the speed of the new stages against the Python.
-- [ ] P1 Prove the joins between the stages: units, dates, class codes and the entry functions. Most have no specification, and Vox accepts an entry function that swaps rain and runoff. Many of the CoRE Stack faults are of this kind.
+- [ ] P1 Take a second pipeline that shares dates, class codes and units with this one, and measure how much of its specification and proof comes from the library. This tests the research question.
+- [ ] P2 Use the proved joins in the browser page, in place of `chain.js`, and join the class areas stage to the rest.
 - [ ] P2 Have a new reviewer attack the runoff stage with Lean ([trial](native/voxlean/README.md)) and the generator after its second round of fixes. Then decide whether the other stages gain from it.
 - [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Done for runoff ([equations](equations/README.md)) and for the drought classes ([printed rules](spec/README.md#the-drought-manual-as-printed)). Left: SPI, VCI and MAI, which the drought code takes as inputs, and a second reader to compare the printed rules with the manual.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
@@ -26,12 +27,13 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Nothing.
+- Timing the joined stages by number of cores, when the machine is free.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Proved the joins between the stages after the class areas: dates, seasons, codes, units and what is handed on ([joins](native/join/README.md)). 48 wrong joins are rejected, among them rain and runoff swapped. Two reviewers found contracts that were too weak and one wrong definition, all fixed.
 - [x] 2026-12-27 Read the 2016 edition of the drought manual. Its rule does not have the fault, so the update of 2020 brought it in. The Earth Engine code follows 2016 but leaves out "or severe". Both are proved ([details](spec/README.md#the-drought-manual-as-printed)), and #20 has the finding.
 - [x] 2026-12-27 Compared the drought rules on Chintamani, 2017 to 2025 ([output](reference/drought/rules_compared.txt)). The manual's rule as printed finds 347 weeks of moderate or severe drought, and CoRE Stack's local rule 1,264.
 - [x] 2026-12-27 Stated the rules of the 2020 drought manual in Lean as printed. The manual's rule can get milder when things get worse. CoRE Stack's local rule is proved to be the mildest repair. Corrected our README, which had called "mild" a class of the manual.

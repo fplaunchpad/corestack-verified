@@ -1,0 +1,49 @@
+# The stages joined
+
+From the land, rain and weather of a watershed to its runoff, water balance, crops and drought in one program, with the steps between the stages proved as well. [`../web/chain.js`](../web/chain.js) does the same joining for the browser, without proof.
+
+```
+make -C native join-test      # build, compare with the page's figures, then with a second program on random input
+make -C native join-breaks    # 48 wrong joins, each has to be rejected
+```
+
+| File | What it has |
+|---|---|
+| `join_spec.ml` | Dates, class and soil codes, units, the runoff of each day from the raw land, the balance |
+| `season_spec.ml` | Class areas to crop years, sown and usual land, the weeks and windows of a season |
+| `join_laws.ml`, `join_kernel.ml` | Seasons follow each other; the runoff of a series of days |
+| `water_join.ml` | `water`: land, rain and evapotranspiration to runoff and balance |
+| `season_join.ml` | `crops` and `drought`: class areas and weather to crops and drought |
+| `second.py`, `random_cases.py` | A second program, written from the descriptions by a reviewer, and made-up watersheds with missing data to compare on |
+| `run.ml` | Reads the arrays of [reference/inputs](../../reference/inputs/README.md) and runs all watersheds, in several processes |
+
+## What is proved
+
+When an answer is accepted:
+
+- The input was good: every array has its full length and every number is in range or marked missing (`good_water`, `good_areas`, `good_weather`). Empty or damaged weather is refused, not reported as no drought.
+- Each missing day of the runoff is -1 in the answer.
+- The runoff of each day is the mean over the land with data (`no_data` gives the land left out, for each year), each part with the retention that its class in that season, soil code and gradient have in the table. The land is that of the hydrological year and season that hold the day. The five days before it are those of the whole series, also across the start of a season.
+- Day `k` of the balance is day `k` from 1 July 2017, for rain and for runoff, and the periods are those that `Balance_spec` defines for exactly these two series. A program that swaps rain and runoff is rejected.
+- Each crop year has the areas of the right classes, and drought gets the kharif land that crops report, missing in the same years, over the mean of the first eight years.
+- Each week and window of a season comes from its own place in the yearly arrays, and the units are changed as stated. Rounding the rain index down does not move it over the limit of -1.5.
+
+Lean: the starts of the seasons are 1 July, 1 November and 1 March of the Gregorian calendar, for the hydrological years 2017 to 2097 ([JoinDates.lean](../../spec/Envspec/JoinDates.lean)). The formula is kept equal by hand.
+
+Arrays are filled by library code about which nothing is proved, and then compared place by place with their definition by proved code. If they differed, the answer would be a refusal.
+
+## What is not proved
+
+- That the codes mean what the comments say, and that the choices are right: cropland without a crop counts as shrub, soils with high ground water as drained, land without a soil code as D. These are the definition.
+- That the land parts and the class areas describe the same map. `check_chain.py` compares them.
+- `run.ml`, which reads the files, picks the numbers of a watershed, adds up its class areas and writes the answer.
+- The page, which still uses `chain.js`.
+- That good input is always accepted. In the tests nothing is refused. A watershed over 200 km2 is.
+- That week 19 is the first week of the season. A change to both the definition and the code would pass. The second program is the check on it.
+
+## Tests
+
+- Chintamani, 114 watersheds, 2017 to 2025: 1,283,526 figures, none differs from the page's. The page uses the same proved stages, so this tests the joins only, and Chintamani has no missing data.
+- 60 random inputs with 321 watersheds: 1,809,090 figures against the second program, 343,325 of them missing. None differs.
+
+The second program found one mistake in an earlier definition: a year without any mapped land counted as a year in which nothing was sown, and could raise a drought class.

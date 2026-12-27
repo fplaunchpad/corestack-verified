@@ -20,6 +20,8 @@ The built page holds the published maps and layers. It is not in Git, and it sho
 
 ## Not proved
 
+The native program of [join/](../join/README.md) has the joins proved, and gives the same figures. The page does not use it yet.
+
 `chain.js` is where the stages meet: which code of a map is which cover, which soil code is which group, which days belong to a season, the unit of each index. Many of the faults that we found in CoRE Stack are of this kind. `check_chain.py` works out the same figures from the same inputs without this code, in Python, and compares the areas, intensities, runoff, balances and drought classes. It shares some things with `chain.js`: the cover of each class in each season (`cover.bin`), the soil codes, the months of the seasons, the onset weeks and the retention table. A mistake in those would show in neither. The inputs have no gaps, so the handling of missing values is not tested here. The drawing in `app.js` was only looked at.
 
 Choices made there:

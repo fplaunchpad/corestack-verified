@@ -126,3 +126,13 @@ chain-test:
 	cd ../spec && lake build retention && .lake/build/bin/retention list > ../native/build/retention.txt
 	node web/test-chain.mjs build/web build/inputs build/chain.json
 	$(PYTHON) web/check_chain.py build/inputs build/web/pixels.json build/web/pixels.bin build/retention.txt build/chain.json
+
+.PHONY: join join-test join-breaks
+join:
+	bash join/build.sh
+join-test: join
+	build/join/run build/inputs 1 4 build/join/out.json
+	python3 join/compare.py build/inputs build/chain.json build/join/out.json
+	../.tools/venv/bin/python join/random_cases.py build/join/run
+join-breaks: join
+	python3 join/breaks.py
