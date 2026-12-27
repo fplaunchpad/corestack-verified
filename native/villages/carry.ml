@@ -28,12 +28,12 @@ let (count_in @ total) (t : tables) (r : {r : counts | is_counts t r}) (c : inde
   ghost_ (People.is_count_def t c k v);
   v
 
-let counts_of (t : tables) : {r : counts | is_counts t r} =
-  let rows = if t.a.parts = 0 then People.fullest_of t else Fill.blank (Iarray.length t.villages + 1) 0 in
-  let a = People.count_of t 0 rows in
-  let b = People.count_of t 1 rows in
-  let c = People.count_of t 2 rows in
-  let d = People.count_of t 3 rows in
+let (counts_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) : {r : counts | is_counts t r} =
+  let rows = if t.a.parts = 0 then People.fullest_of t room else Keyed.space room (Iarray.length t.villages + 1) in
+  let a = People.count_of t room 0 rows in
+  let b = People.count_of t room 1 rows in
+  let c = People.count_of t room 2 rows in
+  let d = People.count_of t room 3 rows in
   let r = { people_of_all = a; literate_of_all = b; sc_of_all = c; st_of_all = d } in
   ghost_ (is_counts_def t r; is_counts_column_def t r 0; is_counts_column_def t r 1; is_counts_column_def t r 2; is_counts_column_def t r 3;
     column_of_def r 0; column_of_def r 1; column_of_def r 2; column_of_def r 3);
@@ -62,11 +62,11 @@ let[@def] is_sides (t : tables) (s : sides) =
   && Iarray.length s.of_village = n && Fill.every ((Columns.is_column t) Columns.Overlap_village) s.of_village 0 n
   && Iarray.length s.of_area = n && Fill.every ((Columns.is_column t) Columns.Overlap_area) s.of_area 0 n
 
-let sides_of (t : tables) : {s : sides | is_sides t s} =
+let (sides_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) : {s : sides | is_sides t s} =
   let n = Iarray.length t.overlaps in
-  let of_watershed = Columns.column t Columns.Overlap_watershed n in
-  let of_village = Columns.column t Columns.Overlap_village n in
-  let of_area = Columns.column t Columns.Overlap_area n in
+  let of_watershed = Columns.column room t Columns.Overlap_watershed n in
+  let of_village = Columns.column room t Columns.Overlap_village n in
+  let of_area = Columns.column room t Columns.Overlap_area n in
   let s = { of_watershed; of_village; of_area } in
   ghost_ (is_sides_def t s); s
 
@@ -76,11 +76,11 @@ let (side_at @ total) (t : tables) (s : {s : sides | is_sides t s}) (i : {i : in
   Columns.at t Columns.Overlap_watershed s.of_watershed i; Columns.at t Columns.Overlap_village s.of_village i;
   Columns.at t Columns.Overlap_area s.of_area i
 
-let home_of (t : tables) (s : {s : sides | is_sides t s}) :
+let (home_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_home t) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.overlaps in let m = Iarray.length t.villages + 1 in
   ghost_ (is_sides_def t s);
-  let b = Keyed.bests true s.of_village s.of_area s.of_watershed (Fill.blank m 0) in
+  let b = Keyed.bests true s.of_village s.of_area s.of_watershed (Keyed.space room m) in
   Fill.tabulate (is_home t) m (fun k ->
     let i = Keyed.known (((((Keyed.is_best true) s.of_village) s.of_area) s.of_watershed) n) b m k in
     ghost_ (Keyed.is_best_def true s.of_village s.of_area s.of_watershed n k i; home_def t k;
@@ -89,11 +89,11 @@ let home_of (t : tables) (s : {s : sides | is_sides t s}) :
     let v = if i < 0 then 0 else overlap_watershed t i in
     ghost_ (is_home_def t k v); v) b
 
-let main_of (t : tables) (s : {s : sides | is_sides t s}) :
+let (main_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) :
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_main t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in let m = Iarray.length t.watersheds + 1 in
   ghost_ (is_sides_def t s);
-  let b = Keyed.bests true s.of_watershed s.of_area s.of_village (Fill.blank m 0) in
+  let b = Keyed.bests true s.of_watershed s.of_area s.of_village (Keyed.space room m) in
   Fill.tabulate (is_main t) m (fun k ->
     let i = Keyed.known (((((Keyed.is_best true) s.of_watershed) s.of_area) s.of_village) n) b m k in
     ghost_ (Keyed.is_best_def true s.of_watershed s.of_area s.of_village n k i; main_village_def t k;
@@ -102,11 +102,11 @@ let main_of (t : tables) (s : {s : sides | is_sides t s}) :
     let v = if i < 0 then 0 else overlap_village t i in
     ghost_ (is_main_def t k v); v) b
 
-let covered_of (t : tables) (s : {s : sides | is_sides t s}) :
+let (covered_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) :
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_covered t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_covered t) s.of_watershed s.of_area (Fill.blank (Iarray.length t.watersheds + 1) 0) (fun k v ->
+  Keyed.sums_as (is_covered t) s.of_watershed s.of_area (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_covered_def t k v; covered_def t k;
     Keyed.same_sum (item s.of_watershed) (item s.of_area) (overlap_watershed t) (overlap_area t) k n (fun i -> side_at t s i))
 
@@ -117,7 +117,7 @@ let (takes @ total) (t : tables) (r : {r : counts | is_counts t r}) (k : {k : in
   ghost_ (takes_part_def t k);
   0 <= count_in t r 0 k && 0 <= count_in t r 1 k && 0 <= count_in t r 2 k && 0 <= count_in t r 3 k
 
-let carried_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts t r}) (c : index)
+let (carried_of @ total) (t : {t : tables | Bounds.fine t}) (room : {p : int iarray | Columns.has_room t p}) (r : {r : counts | is_counts t r}) (c : index)
     (homes : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_home t) r 0 (Iarray.length t.villages + 1)})
     (sums : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (People.is_overlapped t) r 0 (Iarray.length t.villages + 1)}) :
     {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every ((is_carried t) c) a 0 (Iarray.length t.overlaps)} =
@@ -141,62 +141,62 @@ let carried_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts t
           if h = w then x else 0
         end
       end else 0 in
-    ghost_ (is_carried_def t c i v); v) (Fill.blank n 0)
+    ghost_ (is_carried_def t c i v); v) (Keyed.space room n)
 
-let joins_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts t r}) :
+let (joins_of @ total) (t : {t : tables | Bounds.fine t}) (room : {p : int iarray | Columns.has_room t p}) (r : {r : counts | is_counts t r}) :
     {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every (is_joins t) a 0 (Iarray.length t.overlaps)} =
   let n = Iarray.length t.overlaps in
   Fill.tabulate (is_joins t) n (fun i ->
     ghost_ (Bounds.fine_def t; Bounds.overlap_at t i; joins_def t i);
     let v = if takes t r (overlap_village t i) then 1 else 0 in
-    ghost_ (is_joins_def t i v); v) (Fill.blank n 0)
+    ghost_ (is_joins_def t i v); v) (Keyed.space room n)
 
-let stays_out_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts t r}) :
+let (stays_out_of @ total) (t : {t : tables | Bounds.fine t}) (room : {p : int iarray | Columns.has_room t p}) (r : {r : counts | is_counts t r}) :
     {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every (is_stays_out t) a 0 (Iarray.length t.overlaps)} =
   let n = Iarray.length t.overlaps in
   Fill.tabulate (is_stays_out t) n (fun i ->
     ghost_ (Bounds.fine_def t; Bounds.overlap_at t i; stays_out_def t i);
     let v = if takes t r (overlap_village t i) then 0 else 1 in
-    ghost_ (is_stays_out_def t i v); v) (Fill.blank n 0)
+    ghost_ (is_stays_out_def t i v); v) (Keyed.space room n)
 
 (* {1 What each region gets} *)
 
-let met_of (t : tables) (s : {s : sides | is_sides t s})
+let (met_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s})
     (a : {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every (is_joins t) a 0 (Iarray.length t.overlaps)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_met t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_met t) s.of_watershed a (Fill.blank (Iarray.length t.watersheds + 1) 0) (fun k v ->
+  Keyed.sums_as (is_met t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_met_def t k v;
     Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (joins t) k n (fun i ->
       side_at t s i; let x = Keyed.known (is_joins t) a n i in is_joins_def t i x))
 
-let gaps_of (t : tables) (s : {s : sides | is_sides t s})
+let (gaps_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s})
     (a : {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every (is_stays_out t) a 0 (Iarray.length t.overlaps)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_gaps t) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_gaps t) s.of_watershed a (Fill.blank (Iarray.length t.watersheds + 1) 0) (fun k v ->
+  Keyed.sums_as (is_gaps t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_gaps_def t k v; gaps_def t k;
     Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (stays_out t) k n (fun i ->
       side_at t s i; let x = Keyed.known (is_stays_out t) a n i in is_stays_out_def t i x))
 
-let got_of (t : tables) (s : {s : sides | is_sides t s}) (c : index)
+let (got_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) (c : index)
     (a : {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every ((is_carried t) c) a 0 (Iarray.length t.overlaps)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every ((is_got t) c) r 0 (Iarray.length t.watersheds + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as ((is_got t) c) s.of_watershed a (Fill.blank (Iarray.length t.watersheds + 1) 0) (fun k v ->
+  Keyed.sums_as ((is_got t) c) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
     is_got_def t c k v;
     Keyed.same_sum (item s.of_watershed) (item a) (overlap_watershed t) ((carried t) c) k n (fun i ->
       side_at t s i; let x = Keyed.known ((is_carried t) c) a n i in is_carried_def t c i x))
 
-let given_of (t : tables) (s : {s : sides | is_sides t s})
+let (given_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s})
     (a : {a : int iarray | Iarray.length a = Iarray.length t.overlaps && Fill.every ((is_carried t) 0) a 0 (Iarray.length t.overlaps)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_given t) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.overlaps in
   ghost_ (is_sides_def t s);
-  Keyed.sums_as (is_given t) s.of_village a (Fill.blank (Iarray.length t.villages + 1) 0) (fun k v ->
+  Keyed.sums_as (is_given t) s.of_village a (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
     is_given_def t k v; given_def t k;
     Keyed.same_sum (item s.of_village) (item a) (overlap_village t) ((carried t) 0) k n (fun i ->
       side_at t s i; let x = Keyed.known ((is_carried t) 0) a n i in is_carried_def t 0 i x))
@@ -212,9 +212,7 @@ let (folk @ total) (p : {p : int | p <= 10_000_000_000_000}) (l : {p : int | p <
   let f = { people = p; literate = l; sc = c; st = d; literate_share = share l p; sc_share = share c p; st_share = share d p } in
   ghost_ (is_folk_def p l c d f); f
 
-let none : folk = { people = 0; literate = 0; sc = 0; st = 0; literate_share = 0; sc_share = 0; st_share = 0 }
-
-let watersheds_of (t : {t : tables | Bounds.fine t})
+let (watersheds_of @ total) (t : {t : tables | Bounds.fine t}) (like : {a : watershed iarray | Iarray.length a = Iarray.length t.watersheds})
     (mains : {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_main t) r 0 (Iarray.length t.watersheds + 1)})
     (areas : {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_covered t) r 0 (Iarray.length t.watersheds + 1)})
     (met : {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_met t) r 0 (Iarray.length t.watersheds + 1)})
@@ -244,17 +242,17 @@ let watersheds_of (t : {t : tables | Bounds.fine t})
     let folk = if j = 0 then folk (-1) (-1) (-1) (-1) else folk x0 x1 x2 x3 in
     let w = { main; opened = (if covered < area then area - covered else 0); doubled = (if area < covered then covered - area else 0); folk; gaps } in
     ghost_ (is_watershed_def t i w); w)
-    (Fill.blank n { main = 0; opened = 0; doubled = 0; folk = none; gaps = 0 })
+    like
 
-let overlap_shares_of (t : {t : tables | Bounds.fine t}) :
+let (overlap_shares_of @ total) (t : {t : tables | Bounds.fine t}) (room : {p : int iarray | Columns.has_room t p}) :
     {r : int iarray | Iarray.length r = Iarray.length t.overlaps && Fill.every (is_overlap_share t) r 0 (Iarray.length t.overlaps)} =
   let n = Iarray.length t.overlaps in
   Fill.tabulate (is_overlap_share t) n (fun i ->
     ghost_ (Bounds.fine_def t; Bounds.overlap_at t i; Bounds.watershed_at t (overlap_watershed t i - 1));
     let q = share (overlap_area t i) (get t.watersheds (overlap_watershed t i - 1)) in
-    ghost_ (is_overlap_share_def t i q); q) (Fill.blank n 0)
+    ghost_ (is_overlap_share_def t i q); q) (Keyed.space room n)
 
-let villages_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts t r})
+let (villages_of @ total) (t : {t : tables | Bounds.fine t}) (like : {a : village iarray | Iarray.length a = Iarray.length t.villages}) (r : {r : counts | is_counts t r})
     (homes : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_home t) r 0 (Iarray.length t.villages + 1)})
     (gives : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_given t) r 0 (Iarray.length t.villages + 1)}) :
     {r : village iarray | Iarray.length r = Iarray.length t.villages && Fill.every (is_village t) r 0 (Iarray.length t.villages)} =
@@ -269,4 +267,4 @@ let villages_of (t : {t : tables | Bounds.fine t}) (r : {r : counts | is_counts 
     let both_share = share (if x0 = -1 || x2 = -1 || x3 = -1 then -1 else x2 + x3) x0 in
     let v = { home; living = folk x0 x1 x2 x3; both_share; rest = (if t.a.carry = 1 || x0 = -1 then -1 else 100 * x0 - g) } in
     ghost_ (is_village_def t i v); v)
-    (Fill.blank n { home = 0; living = none; both_share = 0; rest = 0 })
+    like

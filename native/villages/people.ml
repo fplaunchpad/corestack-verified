@@ -8,13 +8,13 @@ let[@def] is_fullest : tables @ immutable total -> (int -> int -> bool) @ total 
 let[@def] is_count : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v -> v = count t c k
 let[@def] is_added : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v -> v = added t c k
 
-let fullest_of (t : tables) :
+let (fullest_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_fullest t) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.rows in
-  let keys = Columns.column t Columns.Row_village n in
-  let scores = Columns.column t (Columns.Row_count 0) n in
-  let names = Columns.column t Columns.Place n in
-  Keyed.bests_as (is_fullest t) true keys scores names (Fill.blank (Iarray.length t.villages + 1) 0) (fun k v ->
+  let keys = Columns.column room t Columns.Row_village n in
+  let scores = Columns.column room t (Columns.Row_count 0) n in
+  let names = Columns.column room t Columns.Place n in
+  Keyed.bests_as (is_fullest t) true keys scores names (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
     is_fullest_def t k v; fullest_def t k;
     Keyed.same_best true (item keys) (item scores) (item names) (row_village t) ((row_count t) 0) place k n (fun i ->
       Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_count 0) scores i; Columns.at t Columns.Place names i))
@@ -26,15 +26,15 @@ let[@def] is_gaps : tables @ immutable total -> (int -> (int -> int -> bool) @ t
 let[@def] is_known : tables @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c k v ->
   v = Keyed.sum (row_village t) ((row_known t) c) k (Iarray.length t.rows)
 
-let added_of (t : tables) (c : int) :
+let (added_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (c : int) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every ((is_added t) c) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.rows in
   let m = Iarray.length t.villages + 1 in
-  let blank = Fill.blank m 0 in
-  let keys = Columns.column t Columns.Row_village n in
-  let ones = Columns.column t Columns.One n in
-  let gap = Columns.column t (Columns.Row_gap c) n in
-  let known = Columns.column t (Columns.Row_known c) n in
+  let blank = Keyed.space room m in
+  let keys = Columns.column room t Columns.Row_village n in
+  let ones = Columns.column room t Columns.One n in
+  let gap = Columns.column room t (Columns.Row_gap c) n in
+  let known = Columns.column room t (Columns.Row_known c) n in
   let lines = Keyed.sums_as (is_lines t) keys ones blank (fun k v ->
     is_lines_def t k v; Keyed.count_def (row_village t) k n;
     Keyed.same_sum (item keys) (item ones) (row_village t) Keyed.one k n (fun i ->
@@ -55,7 +55,7 @@ let added_of (t : tables) (c : int) :
     ghost_ (is_lines_def t k l; is_gaps_def t c k g; is_known_def t c k s; added_def t c k; is_added_def t c k v); v) blank
 
 (* The counts [c] of all villages. *)
-let count_of (t : tables) (c : int)
+let (count_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (c : int)
     (rows : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && (t.a.parts <> 0 || Fill.every (is_fullest t) r 0 (Iarray.length t.villages + 1))}) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every ((is_count t) c) r 0 (Iarray.length t.villages + 1)} =
   let m = Iarray.length t.villages + 1 in
@@ -65,7 +65,7 @@ let count_of (t : tables) (c : int)
       let v = if b < 0 then -1 else ((row_count t) c) b in
       ghost_ (is_fullest_def t k b; count_def t c k; is_count_def t c k v); v) rows
   else begin
-    let r = added_of t c in
+    let r = added_of t room c in
     ghost_ (Keyed.turned ((is_added t) c) ((is_count t) c) r m 0 (fun k v -> is_added_def t c k v; is_count_def t c k v; count_def t c k));
     r
   end
@@ -74,12 +74,12 @@ let count_of (t : tables) (c : int)
 
 let[@def] is_overlapped : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v -> v = overlapped t k
 
-let overlapped_of (t : tables) :
+let (overlapped_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) :
     {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_overlapped t) r 0 (Iarray.length t.villages + 1)} =
   let n = Iarray.length t.overlaps in
-  let keys = Columns.column t Columns.Overlap_village n in
-  let areas = Columns.column t Columns.Overlap_area n in
-  Keyed.sums_as (is_overlapped t) keys areas (Fill.blank (Iarray.length t.villages + 1) 0) (fun k v ->
+  let keys = Columns.column room t Columns.Overlap_village n in
+  let areas = Columns.column room t Columns.Overlap_area n in
+  Keyed.sums_as (is_overlapped t) keys areas (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
     is_overlapped_def t k v; overlapped_def t k;
     Keyed.same_sum (item keys) (item areas) (overlap_village t) (overlap_area t) k n (fun i ->
       Columns.at t Columns.Overlap_village keys i; Columns.at t Columns.Overlap_area areas i))
@@ -88,12 +88,12 @@ let overlapped_of (t : tables) :
 let[@def] small_after : int iarray @ immutable total -> (int -> int -> bool) @ total stateless = fun a i _ -> item a (i + 1) <= 10_000_000
 let[@def] fits_after : int iarray @ immutable total -> (int -> (int -> int -> bool) @ total stateless) @ total stateless = fun a slack i area -> item a (i + 1) <= area + slack
 
-let rows_are_right (t : tables) : {b : bool | b = rows_right t} =
+let (rows_are_right @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) : {b : bool | b = rows_right t} =
   ghost_ (rows_right_def t);
   Iarray.length t.rows <= 100_000
   && Fill.every (row_right (Iarray.length t.villages)) t.rows 0 (Iarray.length t.rows)
   && (t.a.parts = 0 || begin
-    let a = added_of t 0 in
+    let a = added_of t room 0 in
     let m = Iarray.length t.villages in
     ghost_ (Keyed.same_every (small_after a) (people_fit t) t.villages m 0 (fun k v ->
       let x = Keyed.known ((is_added t) 0) a (m + 1) (k + 1) in

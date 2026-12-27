@@ -4,7 +4,7 @@
 # warning 228 names each of its primitives that is trusted.
 set -e; cd "$(dirname "$0")/.."; out=build/villages; mkdir -p $out
 vox=../.tools/vox/verification/library
-files=(values rounding shares best fill); own=(keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws)
+files=(values rounding shares best fill); own=(keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness)
 cp $vox/{vox_sequence,vox_int_sequence,vox_iarray,borrow_iarray}.ml{,i} $out/
 for m in "${files[@]}"; do cp library/$m.ml $out/; done
 for m in "${own[@]}" run edges; do cp villages/$m.ml $out/; done

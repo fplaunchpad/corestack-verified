@@ -31,6 +31,9 @@ let[@def] rec best (largest : bool) (key : (int -> int) @ total stateless) (scor
   else -1
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
+(* [n] places of some array, to be written over. *)
+let (space @ total) (room : int iarray) (n : {n : int | 0 <= n && n <= Iarray.length room}) : {a : int iarray | Iarray.length a = n} = Vox_iarray.sub room 0 n
+
 (* {1 One pass}  [is i k v] says that [v] is right for the key [k] after [i] lines. *)
 
 let rec (advance @ total) : ('a : immutable_data). (is : (int -> (int -> 'a -> bool) @ total)) @ total stateless -> (key : (int -> int)) @ total stateless ->

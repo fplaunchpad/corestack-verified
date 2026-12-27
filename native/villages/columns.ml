@@ -28,9 +28,19 @@ let[@def] read : tables @ immutable total -> (name -> (int -> int) @ total state
 
 let[@def] is_column : tables @ immutable total -> (name -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c i v -> v = ((read t) c) i
 
+(* An array that is long enough to begin each array of the code with. *)
+let[@def transparent] has_room (t : tables) (p : int iarray) =
+  Iarray.length t.rows <= Iarray.length p && Iarray.length t.overlaps <= Iarray.length p
+  && Iarray.length t.works < Iarray.length p && Iarray.length t.work_villages <= Iarray.length p
+  && Iarray.length t.bodies < Iarray.length p && Iarray.length t.body_watersheds <= Iarray.length p && Iarray.length t.body_villages <= Iarray.length p
+  && Iarray.length t.points < Iarray.length p && Iarray.length t.near <= Iarray.length p
+  && Iarray.length t.villages < Iarray.length p && Iarray.length t.watersheds < Iarray.length p && 8 <= Iarray.length p
+  && (10_000 < Iarray.length t.villages || 800 * Iarray.length t.villages + 800 <= Iarray.length p)
+  && (10_000 < Iarray.length t.watersheds || 800 * Iarray.length t.watersheds + 800 <= Iarray.length p)
+
 (* [n] places of a column. *)
-let column (t : tables) (c : name) (n : Keyed.size) : {a : int iarray | Iarray.length a = n && Fill.every ((is_column t) c) a 0 n} =
-  Fill.tabulate ((is_column t) c) n (fun i -> let v = ((read t) c) i in ghost_ (is_column_def t c i v); v) (Fill.blank n 0)
+let (column @ total) (room : int iarray) (t : tables) (c : name) (n : {n : int | 0 <= n && n <= Iarray.length room}) : {a : int iarray | Iarray.length a = n && Fill.every ((is_column t) c) a 0 n} =
+  Fill.tabulate ((is_column t) c) n (fun i -> let v = ((read t) c) i in ghost_ (is_column_def t c i v); v) (Keyed.space room n)
 
 let (at @ total) (t : tables) (c : name) (a : int iarray) (i : {i : int | 0 <= i && i < Iarray.length a && Fill.every ((is_column t) c) a 0 (Iarray.length a)}) :
     {u : unit | match c with

@@ -7,12 +7,12 @@ open Results
 let[@def] is_regions : pair iarray @ immutable total -> (int -> int -> bool) @ total stateless = fun l k v -> v = regions_of l k
 
 (* [c] is the column with the bodies of the list [l]. *)
-let regions (t : tables) (l : pair iarray) (c : Columns.name) (same : ((i : int) -> {u : unit | ((Columns.read t) c) i = pair_one l i}) @ total) :
+let (regions @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (l : {l : pair iarray | Iarray.length l <= Iarray.length room}) (c : Columns.name) (same : ((i : int) -> {u : unit | ((Columns.read t) c) i = pair_one l i}) @ total) :
     {r : int iarray | Iarray.length r = Iarray.length t.bodies + 1 && Fill.every (is_regions l) r 0 (Iarray.length t.bodies + 1)} =
   let n = Iarray.length l in
-  let keys = Columns.column t c n in
-  let ones = Columns.column t Columns.One n in
-  Keyed.sums_as (is_regions l) keys ones (Fill.blank (Iarray.length t.bodies + 1) 0) (fun k v ->
+  let keys = Columns.column room t c n in
+  let ones = Columns.column room t Columns.One n in
+  Keyed.sums_as (is_regions l) keys ones (Keyed.space room (Iarray.length t.bodies + 1)) (fun k v ->
     is_regions_def l k v; regions_of_def l k; Keyed.count_def (pair_one l) k n;
     Keyed.same_sum (item keys) (item ones) (pair_one l) Keyed.one k n (fun i ->
       let x = Keyed.known ((Columns.is_column t) c) keys n i in Columns.is_column_def t c i x; same i; Columns.at t Columns.One ones i))
@@ -29,17 +29,17 @@ let[@inline] (from_area @ total) (t : tables) (i : int) (a : {a : int | a = poin
   ghost_ (difference_def t i body; apart_def b 0; apart_def b a);
   if a = -1 then (if t.a.noarea = 1 then 4_000_000_000_000_000_000 else if b < 0 then 0 - b else b) else if b < a then a - b else b - a
 
-let areas_of (t : tables) : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_area t) r 0 (Iarray.length t.points)} =
-  Fill.tabulate (is_area t) (Iarray.length t.points) (fun i -> let v = point_area t i in ghost_ (is_area_def t i v); v) (Fill.blank (Iarray.length t.points) 0)
+let (areas_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_area t) r 0 (Iarray.length t.points)} =
+  Fill.tabulate (is_area t) (Iarray.length t.points) (fun i -> let v = point_area t i in ghost_ (is_area_def t i v); v) (Keyed.space room (Iarray.length t.points))
 
-let choices_of (t : {t : tables | census_right t})
+let (choices_of @ total) (t : {t : tables | census_right t}) (room : {p : int iarray | Columns.has_room t p})
     (areas : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_area t) r 0 (Iarray.length t.points)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_choice t) r 0 (Iarray.length t.points)} =
   let n = Iarray.length t.near in let m = Iarray.length t.points in
-  let ones = Columns.column t Columns.Near_one n in
-  let twos = Columns.column t Columns.Near_two n in
-  let unit = Columns.column t Columns.One n in
-  let blank = Fill.blank (m + 1) 0 in
+  let ones = Columns.column room t Columns.Near_one n in
+  let twos = Columns.column room t Columns.Near_two n in
+  let unit = Columns.column room t Columns.One n in
+  let blank = Keyed.space room (m + 1) in
   let count = Keyed.sums_as (is_near t) ones unit blank (fun k v ->
     is_near_def t k v; Keyed.count_def (pair_one t.near) k n;
     Keyed.same_sum (item ones) (item unit) (pair_one t.near) Keyed.one k n (fun i -> Columns.at t Columns.Near_one ones i; Columns.at t Columns.One unit i)) in
@@ -49,7 +49,7 @@ let choices_of (t : {t : tables | census_right t})
     let a = Keyed.known (is_area t) areas m p in
     ghost_ (is_area_def t p a);
     let v = from_area t p a (pair_two t.near i) in
-    ghost_ (is_difference_def t i v); v) (Fill.blank n 0) in
+    ghost_ (is_difference_def t i v); v) (Keyed.space room n) in
   let b = Keyed.bests false ones differences twos blank in
   Fill.tabulate (is_choice t) m (fun i ->
     let a = Keyed.known (is_area t) areas m i in
@@ -60,9 +60,9 @@ let choices_of (t : {t : tables | census_right t})
         Columns.at t Columns.Near_one ones i; Columns.at t Columns.Near_two twos i;
         let x = Keyed.known (is_difference t) differences n i in is_difference_def t i x));
     let v = if a = -1 && t.a.noarea = 1 && c <> 1 then 0 else if l < 0 then 0 else pair_two t.near l in
-    ghost_ (is_choice_def t i v); v) (Fill.blank m 0)
+    ghost_ (is_choice_def t i v); v) (Keyed.space room m)
 
-let kept_of (t : tables)
+let (kept_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p})
     (areas : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_area t) r 0 (Iarray.length t.points)})
     (choices : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_choice t) r 0 (Iarray.length t.points)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.bodies + 1 && Fill.every (is_kept t) r 0 (Iarray.length t.bodies + 1)} =
@@ -72,9 +72,9 @@ let kept_of (t : tables)
     let c = Keyed.known (is_choice t) choices n i in
     ghost_ (is_area_def t i a; is_choice_def t i c; loss_def t i);
     let v = if t.a.keep = 1 then 0 else from_area t i a c in
-    ghost_ (is_loss_def t i v); v) (Fill.blank n 0) in
-  let places = Columns.column t Columns.Place n in
-  let b = Keyed.bests false choices losses places (Fill.blank m 0) in
+    ghost_ (is_loss_def t i v); v) (Keyed.space room n) in
+  let places = Columns.column room t Columns.Place n in
+  let b = Keyed.bests false choices losses places (Keyed.space room m) in
   Fill.tabulate (is_kept t) m (fun k ->
     let l = Keyed.known (((((Keyed.is_best false) choices) losses) places) n) b m k in
     ghost_ (Keyed.is_best_def false choices losses places n k l; kept_def t k;
@@ -84,12 +84,12 @@ let kept_of (t : tables)
     let v = l + 1 in
     ghost_ (is_kept_def t k v); v) b
 
-let bodies_of (t : tables)
+let (bodies_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (like : {a : body iarray | Iarray.length a = Iarray.length t.bodies})
     (kepts : {r : int iarray | Iarray.length r = Iarray.length t.bodies + 1 && Fill.every (is_kept t) r 0 (Iarray.length t.bodies + 1)}) :
     {r : body iarray | Iarray.length r = Iarray.length t.bodies && Fill.every (is_body t) r 0 (Iarray.length t.bodies)} =
   let n = Iarray.length t.bodies in let m = n + 1 in
-  let sheds = regions t t.body_watersheds Columns.Body_watersheds_one (fun i -> Columns.read_def t Columns.Body_watersheds_one i) in
-  let places = regions t t.body_villages Columns.Body_villages_one (fun i -> Columns.read_def t Columns.Body_villages_one i) in
+  let sheds = regions t room t.body_watersheds Columns.Body_watersheds_one (fun i -> Columns.read_def t Columns.Body_watersheds_one i) in
+  let places = regions t room t.body_villages Columns.Body_villages_one (fun i -> Columns.read_def t Columns.Body_villages_one i) in
   Fill.tabulate (is_body t) n (fun i ->
     let k = i + 1 in
     let a = Keyed.known (is_regions t.body_watersheds) sheds m k in
@@ -97,4 +97,4 @@ let bodies_of (t : tables)
     let p = Keyed.known (is_kept t) kepts m k in
     ghost_ (is_regions_def t.body_watersheds k a; is_regions_def t.body_villages k b; is_kept_def t k p);
     let v = { in_watersheds = a; in_villages = b; point = p } in
-    ghost_ (is_body_def t i v); v) (Fill.blank n { in_watersheds = 0; in_villages = 0; point = 0 })
+    ghost_ (is_body_def t i v); v) like

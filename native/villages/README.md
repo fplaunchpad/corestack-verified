@@ -3,8 +3,8 @@
 Tables joined by key: the villages of each watershed, the people of a village and of a watershed, the employment works by region, year and category, and the census record of each water body. The rule in words is [rule.md](../../experiments/pipelines/C/rule.md). All of it is here, with every argument and every refusal, except appendix A, which the caller does.
 
 ```
-villages/build.sh              # checks everything in 5 s, links the runner, runs the worked examples; needs Vox and z3
-python3 villages/breaks.py     # 48 deliberate mistakes, and what rejects each
+villages/build.sh              # checks everything in 13 s, links the runner, runs the worked examples; needs Vox and z3
+python3 villages/breaks.py     # 65 deliberate mistakes, and what rejects each
 python3 villages/speed.py      # made-up tables of the real size and of the largest one
 build/villages/villages < tables.txt
 ```
@@ -21,6 +21,10 @@ build/villages/villages < tables.txt
 | `columns.ml`, `people.ml`, `carry.ml`, `works.ml`, `water.ml` | The code, step by step |
 | `whole.ml` | `run`, the code from the tables to the outcome |
 | `totals.ml`, `people_laws.ml`, `works_laws.ml` | Laws of steps 5 and 7 |
+| `again.ml` | Sums over the lines of a table and shares as inequalities, for the laws below |
+| `people_meaning.ml`, `works_meaning.ml`, `water_meaning.ml` | Laws: what each figure of the results means on the lines of the tables |
+| `status_meaning.ml` | Laws: the eight checks said once more, and what an outcome tells |
+| `witness.ml` | An input that is proved to be accepted |
 | `run.ml` | Reads and writes numbers. Not proved |
 | `edges.ml` | The 18 examples of the rule and the order of the refusals, run as tests |
 
@@ -39,15 +43,40 @@ The definitions state each figure from the input tables, without the arrays of t
 | `People_laws.none_left` | with `carry` 2 a village that takes part and has a home has no rest |
 | `Works_laws.works_kept` | with `have` 1: the five numbers add up to all works, for watersheds and for villages; the totals of all regions add up to `counted`, for watersheds, and for villages with `shared` 0 |
 
+**What each figure means.** These laws are about the results of an accepted input. They speak of the lines of the tables, with sums from the first line to the last and shares as inequalities, and not with the functions that define the figure. So they find a mistake that the definition and the code have in common.
+
+| Figures | Law | Says |
+|---|---|---|
+| main village, home | `main_is`, `main_meets`, `home_is`, `home_meets` | it is the region of an overlap, and no other overlap is larger, or as large with a lower number; 0 only when there is none |
+| open, double | `open_and_double` | area + double = overlaps + open, and one of the two is 0 |
+| shares of overlaps, villages, watersheds and categories | `share_of_overlap`, `village_shares`, `watershed_people`, `category_share_is` | q × b ≤ 10,000 × a < (q + 1) × b, or -1 |
+| counts of a village | `one_row`, `some_row`, `rows_added` | those of one row, and no other row has more people, or as many and comes before; or sums, missing when one is |
+| people of a watershed, gaps | `watershed_people`, `by_area_is` | sums over its overlaps of what the counts and homes in the results give |
+| rest | `rest_is` | rest + what the overlaps of the village gave = 100 × people |
+| five numbers of works | `five_numbers` | each is the number of works that meet a condition on year, category and region |
+| works by year and category | `cell_is` | the number of works, or of pairs, with this region, year and column |
+| total, low | `total_is`, `low_is` | the sum of the cells; 1 exactly when the total is less than `least` |
+| regions of a body | `regions_are` | the number of its pairs |
+| body of a point | `choice_is`, `choice_meets` | a near body, and no near one is closer in size, or as close with a lower number; without an area and `noarea` 1, the only near one or 0 |
+| point of a body | `kept_is`, `kept_meets` | a point that chose the body, and none that chose it comes before; 0 only when none chose it |
+
+Every figure of the results has such a law. Three helpers are used by both sides: `floor`, for which `by_area_is` states the inequality, and `eighth` and `mod8`, which number the cells of a year. The author of the laws is also the author of the definition, so a sentence of the rule that was read wrongly can be wrong in both.
+
+**What is refused.** `status_meaning.ml` writes the eight checks again without those of `tables.ml`. `never_refused`: an input that passes them gets its results. `refused`: a refusal `s` is from 1 to 8, check `s` fails and those before it pass. `results_mean`: an input that gets results passes all eight.
+
+**It ends.** `Whole.run_in` is total: for all tables and arrays of the right length to write in, it ends and gives an outcome. `Whole.run` makes these arrays first. It stops with an error when a table has 10^12 lines or more, or when there is no memory.
+
+**Mistakes.** `breaks.py` makes 65, and Vox rejects all of them. 25 are in the code alone and 7 in the definition alone. 33 are in both: these are rejected by a law, and none needs an example. Where a proof of `bounds.ml` stops first, this shows that the proofs do not fit the changed definition, which is weaker than a statement that contradicts it.
+
 `bounds.ml` has the ranges: people of a watershed are at most 10^13 in hundredths, an area from the capacity is the exact quotient, and the difference that stands for no area is larger than every other (`Bounds.difference_at`). The products of steps 4 and 10 are taken in numbers without a bound.
 
 ## What is not proved
 
-- That the definition is what the rule means. The examples in `edges.ml` are tests of this.
+- That the definition is what the rule means. The laws above say it a second time, and the examples in `edges.ml` are tests of it.
 - That any order of the village rows or of the works gives the same results.
 - That with `shared` 1 the entries of the table are at least `counted`.
-- That shares lie between 0 and 10,000, and that the definition allows only one outcome.
-- That the program ends when there is not enough memory. Each loop is proved to end, but `Fill.blank`, which makes an array, is not a total function.
+- That shares are at most 10,000, and that the definition allows only one outcome.
+- That there is enough memory for the arrays that `Whole.run` makes.
 - `run.ml`: reading, the order of the numbers, and the names.
 - The Vox compiler, Z3 and the primitives of its array library are trusted.
 
@@ -99,4 +128,4 @@ Used as they are: `values`, `shares` with `rounding`, and `fill`.
 
 ## Speed
 
-On an Apple M4 Pro, made-up tables: 114 watersheds, 338 villages with 443 rows, 876 overlaps, 84,891 works and 2,676 bodies take 0.02 s, and 0.05 s with reading and writing. The largest tables of the rule, with 1,000,000 lines in six of them and 100 years, take 2.5 s, 4.2 s with reading and writing, and 1.4 GB.
+On an Apple M4 Pro, made-up tables: 114 watersheds, 338 villages with 443 rows, 876 overlaps, 84,891 works and 2,676 bodies take 0.02 s, and less than 0.5 s with reading and writing. The largest tables of the rule, with 1,000,000 lines in six of them and 100 years, take 2.5 s, 4.3 s with reading and writing, and 1.5 GB.

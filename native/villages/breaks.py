@@ -6,8 +6,8 @@ only a law or an example can find it. D: in the definition alone. Needs `build.s
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/villages'
-OWN = 'keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws'.split()
-LAWS = {'totals', 'people_laws', 'works_laws', 'bounds'}
+OWN = 'keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness'.split()
+LAWS = {'bounds', *OWN[OWN.index('totals'):]}
 OTHER = 'vox_sequence vox_int_sequence vox_iarray borrow_iarray values rounding shares best fill'.split()
 F, C = 'figures', 'carry'
 CHANGES = {
@@ -33,10 +33,16 @@ CHANGES = {
  'C gives the first body of several to a point without area': [('water', 'if a = -1 && t.a.noarea = 1 && c <> 1 then 0', 'if a = -1 && t.a.noarea = 1 && c < 1 then 0')],
  'C keeps the first point always': [('water', 'if t.a.keep = 1 then 0 else from_area', 'if t.a.keep <= 1 then 0 else from_area')],
  'C names a point from 0': [('water', '    let v = l + 1 in', '    let v = l in')],
- 'C checks the overlaps before the rows': [('whole', 'else if not (People.rows_are_right t) then refuse 4', 'else if not (People.overlaps_are_right t (People.overlapped_of t)) then refuse 5\n  else if not (People.rows_are_right t) then refuse 4')],
+ 'C checks the overlaps before the rows': [('whole', 'else if not (People.rows_are_right t p.numbers) then refuse 4', 'else if not (People.overlaps_are_right t (People.overlapped_of t p.numbers)) then refuse 5\n  else if not (People.rows_are_right t p.numbers) then refuse 4')],
  'C accepts what the census check refuses': [('whole', 'else if not (census_right t) then refuse 8\n', '')],
- 'C gives the villages for the watersheds': [('whole', 'Works.regions_of t Figures.Watersheds (Works.slots_of t Figures.Watersheds lows fates)', 'Works.regions_of t Figures.Villages (Works.slots_of t Figures.Villages lows fates)')],
+ 'C gives the villages for the watersheds': [('whole', 'Works.regions_of t p.numbers Figures.Watersheds p.regions (Works.slots_of t p.numbers Figures.Watersheds lows fates)', 'Works.regions_of t p.numbers Figures.Villages p.regions (Works.slots_of t p.numbers Figures.Villages lows fates)')],
+ 'C adds the same cell for ever': [('works', 'add_all cells n (i + 1) (s + get cells i) end', 'add_all cells n i s end')],
  # definition alone
+ 'D lets a refusal have any number': [('results', 'Refused s -> s = status t && s <> 0', 'Refused s -> s <> 0')],
+ 'D lets a refusal come for accepted tables': [('results', 'Refused s -> s = status t && s <> 0', 'Refused s -> s = status t || s = 9')],
+ 'D says nothing about the length of the points': [('results', 'Iarray.length r.points = Iarray.length t.points && Fill.every (is_choice t) r.points', 'Fill.every (is_choice t) r.points')],
+ 'D says nothing about the length of low': [('results', '  && Iarray.length r.low = Iarray.length t.watersheds\n', '')],
+ 'D has low without a link to the works': [('results', '| Some r -> v = (if r.total = -1 then -1 else if r.total < least then 1 else 0)', '| Some r -> v = -1 || v = (if r.total < least then 1 else 0)')],
  'D counts the first year as another year': [(F, 'if work_year t i < t.a.first_year ||', 'if work_year t i <= t.a.first_year ||')],
  'D takes the smallest overlap for the home': [(F, 'Keyed.best true (overlap_village t) (overlap_area t) (overlap_watershed t)', 'Keyed.best false (overlap_village t) (overlap_area t) (overlap_watershed t)')],
  # the same mistake in both
@@ -61,6 +67,17 @@ CHANGES = {
  'B gives a point without area to the smallest body': [(F, '<> 1 then 0\n', '= 0 then 0\n'), ('water', 'c <> 1 then 0', 'c = 0 then 0')],
  'B has one year too few': [('results', 't.a.last_year - t.a.first_year + 1\n', 't.a.last_year - t.a.first_year\n'), ('works', 'let width = 8 * (t.a.last_year - t.a.first_year + 1) in', 'let width = 8 * (t.a.last_year - t.a.first_year) in'), ('works', 'let years = t.a.last_year - t.a.first_year + 1 in', 'let years = t.a.last_year - t.a.first_year in')],
  'B takes no area for the closest one': [(F, 'then 4_000_000_000_000_000_000 else apart', 'then 0 else apart'), ('water', 'then 4_000_000_000_000_000_000 else if', 'then 0 else if')],
+ 'B refuses every slack': [('tables', 'within 0 1_000_000 a.slack', 'within 0 (-1) a.slack')],
+ 'B refuses a work without a watershed': [('tables', 'within 0 watersheds w.w_watershed', 'within 1 watersheds w.w_watershed')],
+ 'B refuses a village without people': [('tables', 'missing_or 0 10_000_000 r.r_people', 'missing_or 1 10_000_000 r.r_people')],
+ 'B gives the works the status of the bodies': [('tables', 'not (works_right t) then 6', 'not (works_right t) then 7'), ('whole', 'then refuse 6', 'then refuse 7')],
+ 'B calls no watershed low': [('results', 'else if r.total < least then 1', 'else if r.total < least then 0'), ('works', 'else if r.total < least then 1', 'else if r.total < least then 0')],
+ 'B has no gaps': [(F, 'if takes_part t (overlap_village t i) then 0 else 1', 'if takes_part t (overlap_village t i) then 0 else 0'), (C, 'if takes t r (overlap_village t i) then 0 else 1', 'if takes t r (overlap_village t i) then 0 else 0')],
+ 'B counts an unknown category as 7 always': [(F, 'if work_category t i = 0 && t.a.unknown = 1 then 7', 'if work_category t i = 0 then 7'), ('works', '(if c = 0 && t.a.unknown = 1 then 7 else c)', '(if c = 0 then 7 else c)')],
+ 'B keeps the first point always': [(F, 'if t.a.keep = 1 then 0 else difference', 'if t.a.keep <= 1 then 0 else difference'), ('water', 'if t.a.keep = 1 then 0 else from_area', 'if t.a.keep <= 1 then 0 else from_area')],
+ 'B gives a point the body with the largest difference': [(F, 'Keyed.best false (pair_one t.near)', 'Keyed.best true (pair_one t.near)'), ('water', 'Keyed.bests false ones differences', 'Keyed.bests true ones differences'), ('water', 'Keyed.is_best false) ones', 'Keyed.is_best true) ones'), ('water', 'Keyed.is_best_def false ones', 'Keyed.is_best_def true ones'), ('water', 'Keyed.same_best false (item ones)', 'Keyed.same_best true (item ones)')],
+ 'B has SC alone as SC and ST': [(F, 'else count t 2 village + count t 3 village', 'else count t 2 village'), (C, 'then -1 else x2 + x3)', 'then -1 else x2)')],
+ 'B has no open area': [('results', 'w.opened = above (item t.watersheds i) (covered t (i + 1))', 'w.opened = 0'), (C, 'opened = (if covered < area then area - covered else 0)', 'opened = 0')],
  'B rounds shares to the nearest': [(F, 'Shares.is_share Rounding.Down', 'Shares.is_share Rounding.Nearest'), (C, 'Shares.share_of Rounding.Down', 'Shares.share_of Rounding.Nearest')],
 }
 

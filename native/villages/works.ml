@@ -33,20 +33,20 @@ let (links_few @ total) (t : {t : tables | fine t}) (s : side) : {u : unit | 0 <
 let[@def] is_lowest : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t i v -> v = lowest t i
 let[@def] is_fate : tables @ immutable total -> (side -> (int -> int -> bool) @ total stateless) @ total stateless = fun t s i v -> v = ((fate t) s) i
 
-let lowest_of (t : tables) : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every (is_lowest t) r 0 (Iarray.length t.works)} =
+let (lowest_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every (is_lowest t) r 0 (Iarray.length t.works)} =
   let n = Iarray.length t.work_villages in let m = Iarray.length t.works in
-  let ones = Columns.column t Columns.Work_villages_one n in
-  let twos = Columns.column t Columns.Work_villages_two n in
-  let b = Keyed.bests false ones twos twos (Fill.blank (m + 1) 0) in
+  let ones = Columns.column room t Columns.Work_villages_one n in
+  let twos = Columns.column room t Columns.Work_villages_two n in
+  let b = Keyed.bests false ones twos twos (Keyed.space room (m + 1)) in
   Fill.tabulate (is_lowest t) m (fun k ->
     let l = Keyed.known (((((Keyed.is_best false) ones) twos) twos) n) b (m + 1) (k + 1) in
     ghost_ (Keyed.is_best_def false ones twos twos n (k + 1) l; lowest_def t k;
       Keyed.same_best false (item ones) (item twos) (item twos) (pair_one t.work_villages) (pair_two t.work_villages) (pair_two t.work_villages) (k + 1) n
         (fun i -> Columns.at t Columns.Work_villages_one ones i; Columns.at t Columns.Work_villages_two twos i));
     let v = if l < 0 then 0 else pair_two t.work_villages l in
-    ghost_ (is_lowest_def t k v); v) (Fill.blank m 0)
+    ghost_ (is_lowest_def t k v); v) (Keyed.space room m)
 
-let fate_of (t : tables) (s : side)
+let (fate_of @ total) (t : tables) (s : side)
     (lows : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every (is_lowest t) r 0 (Iarray.length t.works)}) :
     {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every ((is_fate t) s) r 0 (Iarray.length t.works)} =
   let n = Iarray.length t.works in
@@ -65,7 +65,7 @@ let fate_of (t : tables) (s : side)
 let[@def] is_with : tables @ immutable total -> (side -> (int -> int -> bool) @ total stateless) @ total stateless = fun t s f v ->
   v = Keyed.count ((fate t) s) f (Iarray.length t.works)
 
-let numbers_of (t : tables) (s : side)
+let (numbers_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : side)
     (fates : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every ((is_fate t) s) r 0 (Iarray.length t.works)}) :
     {r : numbers | is_numbers t s r} =
   let n = Iarray.length t.works in
@@ -73,8 +73,8 @@ let numbers_of (t : tables) (s : side)
   let r =
     if t.a.have = 0 then { undated = -1; other_years = -1; left_out = -1; outside = -1; counted = -1 }
     else begin
-      let ones = Columns.column t Columns.One n in
-      let c = Keyed.sums_as ((is_with t) s) fates ones (Fill.blank 5 0) (fun k v ->
+      let ones = Columns.column room t Columns.One n in
+      let c = Keyed.sums_as ((is_with t) s) fates ones (Keyed.space room 5) (fun k v ->
         is_with_def t s k v; Keyed.count_def ((fate t) s) k n;
         Keyed.same_sum (item fates) (item ones) ((fate t) s) Keyed.one k n (fun i ->
           let x = Keyed.known ((is_fate t) s) fates n i in is_fate_def t s i x; Columns.at t Columns.One ones i)) in
@@ -94,7 +94,7 @@ let[@def] slot (t : tables) (s : side) (l : int) =
 
 let[@def] is_slot : tables @ immutable total -> (side -> (int -> int -> bool) @ total stateless) @ total stateless = fun t s l v -> v = slot t s l
 
-let slots_of (t : {t : tables | fine t}) (s : side)
+let (slots_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | Columns.has_room t p}) (s : side)
     (lows : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every (is_lowest t) r 0 (Iarray.length t.works)})
     (fates : {r : int iarray | Iarray.length r = Iarray.length t.works && Fill.every ((is_fate t) s) r 0 (Iarray.length t.works)}) :
     {r : int iarray | Iarray.length r = links t s && Fill.every ((is_slot t) s) r 0 (links t s)} =
@@ -115,7 +115,7 @@ let slots_of (t : {t : tables | fine t}) (s : side)
         let c = work_category t i in
         800 * region + 8 * (work_year t i - t.a.first_year) + (if c = 0 && t.a.unknown = 1 then 7 else c)
       else -1 in
-    ghost_ (is_slot_def t s l v); v) (Fill.blank m 0)
+    ghost_ (is_slot_def t s l v); v) (Keyed.space room m)
 
 (* A place of the flat array has one region, one year and one category. *)
 let (one_place @ total) (t : {t : tables | fine t}) (s : side) (l : {l : int | 0 <= l && l < links t s})
@@ -167,18 +167,18 @@ let rec (add_years @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8
   if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (8 * i + c)) end
 [@@decreases let n : int = n in let i : int = i in n - i]
 
-let regions_of (t : {t : tables | fine t}) (s : side)
+let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | Columns.has_room t p}) (s : side) (like : {a : region iarray | regions t s <= Iarray.length a})
     (slots : {r : int iarray | Iarray.length r = links t s && Fill.every ((is_slot t) s) r 0 (links t s)}) :
     {r : region iarray | Iarray.length r = regions t s && Fill.every ((is_region t) s) r 0 (regions t s)} =
   let m = match s with Watersheds -> Iarray.length t.watersheds | Villages -> Iarray.length t.villages in
   let n = Iarray.length slots in
   let width = 8 * (t.a.last_year - t.a.first_year + 1) in
-  ghost_ (regions_def t s; fine_def t; args_right_def t.a; within_def 1900 2200 t.a.first_year; within_def 1900 2200 t.a.last_year;
+  ghost_ (regions_def t s; links_def t s; fine_def t; args_right_def t.a; within_def 1900 2200 t.a.first_year; within_def 1900 2200 t.a.last_year;
     years_def t; villages_right_def t; watersheds_right_def t; within_def 1 10_000 (Iarray.length t.watersheds); links_few t s);
-  let ones = Columns.column t Columns.One n in
-  let flat = Keyed.sums slots ones (Fill.blank (if t.a.have = 0 then 0 else 800 * (m + 1)) 0) in
-  let row = Fill.blank width 0 in
-  let eight = Fill.blank 8 0 in
+  let ones = Columns.column room t Columns.One n in
+  let flat = Keyed.sums slots ones (Keyed.space room (if t.a.have = 0 then 0 else 800 * (m + 1))) in
+  let row = Keyed.space room width in
+  let eight = Keyed.space room 8 in
   Fill.tabulate ((is_region t) s) m (fun i ->
     let region = i + 1 in
     let cells = Fill.tabulate (((is_cell t) s) region) width (fun j ->
@@ -208,11 +208,11 @@ let regions_of (t : {t : tables | fine t}) (s : side)
       end) eight in
     let r = { cells; total; shares } in
     ghost_ (is_region_def t s i r); r)
-    (Fill.blank m { cells = row; total = 0; shares = eight })
+    (Vox_iarray.sub like 0 m)
 
-let low_of (least : int) (works : region iarray) :
+let (low_of @ total) (room : int iarray) (least : int) (works : {w : region iarray | Iarray.length w <= Iarray.length room}) :
     {r : int iarray | Iarray.length r = Iarray.length works && Fill.every ((is_low least) works) r 0 (Iarray.length works)} =
   Fill.tabulate ((is_low least) works) (Iarray.length works) (fun i ->
     let r = Iarray.Refined.get works i in
     let v = if r.total = -1 then -1 else if r.total < least then 1 else 0 in
-    ghost_ (Vox_iarray.at_get works i; is_low_def least works i v); v) (Fill.blank (Iarray.length works) 0)
+    ghost_ (Vox_iarray.at_get works i; is_low_def least works i v); v) (Keyed.space room (Iarray.length works))
