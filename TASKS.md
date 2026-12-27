@@ -31,9 +31,10 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Water areas by season: the proof, version 1.
+- Water areas by season: second look at the proof, and planted holes for the reviewers. Version 1 is proved (tag `A-v1`) and agrees with the second program.
+- Moving a map to another grid: proved ([README](native/regrid/README.md)), two reviews.
 - Second programs for all five pipelines, from the words alone.
-- Four gaps on the way from raw data to figures: pixels in a polygon, moving a map to another grid, landforms, drought indices.
+- Three more gaps on the way from raw data to figures: pixels in a polygon, landforms, drought indices.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
