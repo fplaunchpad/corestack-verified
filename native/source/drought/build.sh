@@ -1,8 +1,8 @@
 #!/bin/bash
 # Checks the way from the land cover maps, the images and the daily rain to the drought classes and the other figures of a
 # watershed, and links its runner to build/source_drought/run, or to the folder given. The finished stages are copied there
-# unchanged. The modules of ../whole are built first, then those of ground/, ../grounded, indices/, gamma/, ../season, onset/ and
-# cropland/.
+# unchanged. The modules of ../whole are built first, then those of ground/, ../grounded, indices/, gamma/, ../season with certain.ml,
+# onset/ and cropland/.
 set -e; here=$(cd "$(dirname "$0")" && pwd); native=${NATIVE:-$(cd "$here/../.." && pwd)}; out=${1:-$native/build/source_drought}
 export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}; vox="$native/areas/voxc"
 VOXLIB=${VOXLIB:-$native/../.tools/vox/verification/library}
@@ -11,7 +11,7 @@ lib=(vox_sequence vox_int_sequence vox_iarray borrow_iarray)
 old=($(for m in $(cat "$native/ground/order.txt"); do echo ground/$m; done)
   $(for m in $(cat "$here/../grounded/order.txt"); do echo source/grounded/$m; done) library/values library/rounding $(tr ' ' '\n' < "$native/indices/order.txt" | grep '^\(indices\|gamma\)/')
   $(for m in $(cat "$here/../season/order.txt") read joined; do echo source/season/$m; done)
-  source/grounded/grounded_season onset/{listed,onset_spec,onset_laws,onset_kernel,onset_handover,onset_meaning}
+  source/season/certain source/grounded/grounded_season onset/{listed,onset_spec,onset_laws,onset_kernel,onset_handover,onset_meaning}
   $(for m in $(cat "$native/cropland/order.txt"); do echo cropland/$m; done))
 new=($(cat "$here/order.txt"))
 for m in "${lib[@]}"; do cp "$VOXLIB/$m.ml" "$VOXLIB/$m.mli" "$out/"; done

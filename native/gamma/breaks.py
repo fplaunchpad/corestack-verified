@@ -1,6 +1,6 @@
 """Deliberate mistakes, and what has to find each.
 proof and hand-over: in what the caller gets. Vox has to reject it. definition: in what is said of the side of a window. The laws have to reject it. making: in how the certificate is made. Nothing is proved there, so that
-the program still compiles, and edges.py has to find that bounds are missing; bounds that are wrong would be a hole in the check.
+the program still compiles, and edges.py, or limits.py for a shape of 40,000, has to find that bounds are missing; bounds that are wrong would be a hole in the check.
 rule: a part of the definition is left out or changed. The program still agrees with it, so that Same.lean has to fail.
 lean: a mistake in Answer.lean, where the theorem has to fail.
 Needs build.sh, join.py, and Mathlib from `lean/check.py keep`. usage: breaks.py [PART OF A NAME], in two parts: `lean:` alone, and `not` for the rest"""
@@ -22,7 +22,8 @@ CODE = {
  'making: the shape is not refined': ('(2Z * log.high)) 60 in', '(2Z * log.high)) 0 in'),
  'making: everything is refused': ('if log.low <= 0Z then None', 'if 0Z <= log.low then None'),
  'making: no other window is tried': ('if narrow first then first', 'if true then first'),
- 'making: only the nearest other window': ('[38Z; 17Z]', '[17Z]'), 'making: a rate near 0 is refused': ('(least_of 20_000 (whole', '(least_of 200_000 (whole'),
+ 'making: only the nearest other window': ('[38Z; 17Z]', '[17Z]'),
+ 'making: a rate near 0 is refused': ('(least_of 20_000 (whole', '(least_of 200_000 (whole'),
 }
 OPEN = 'let b = Gamma.bounds (totals_of x first cells s season) (fallen_of x first cells 4 s season) in\n    verdict_of'
 def given(totals='s season', window='s season'): return OPEN.replace('totals_of x first cells s season', 'totals_of x first cells ' + totals).replace('4 s season', '4 ' + window)
@@ -121,7 +122,9 @@ def attempt(item):
         if r.returncode: return 'does not link: ' + r.stderr[:300]
         if kind == 'making':
             r = subprocess.run([sys.executable, here / 'edges.py', d / 'run'], capture_output=True, text=True)
-            return None if 'too wide' in r.stderr else 'not found: ' + r.stderr[-300:]
+            if 'too wide' in r.stderr: return None
+            r = subprocess.run([sys.executable, here / 'limits.py', '40000', '40000', d / 'run'], capture_output=True, text=True)      # large shapes with dry years
+            return None if r.returncode == 1 and ', or on a wrong side: ' in r.stdout else 'not found: ' + r.stderr[-300:]
         return 'no such kind'
 if __name__ == '__main__':
     todo = [(n, c) for n, c in (CODE | HAND | DEFINITION | RULE | LEAN).items() if not sys.argv[1:] or (sys.argv[1] in n if sys.argv[1] != 'not' else not n.startswith('lean:'))]

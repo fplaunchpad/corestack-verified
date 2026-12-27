@@ -38,7 +38,7 @@ module Whole = struct
   open Bigint
 
   (* Fractions are given as whole numbers over this one. *)
-  let[@def] one () = 1_000_000_000_000_000_000_000_000_000_000Z
+  let[@def] one () = 1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z
 
   let[@def] least (c : chain) = match c with Stop (a, _) -> a | Step (a, _, _) -> a
   let[@def] most (c : chain) = match c with Stop (_, b) -> b | Step (_, b, _) -> b

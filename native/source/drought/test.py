@@ -1,8 +1,10 @@
 """Made-up maps, images, rain and outlines through the whole way: test.py [CASES] [PROCESSES] [PROGRAM].
 
 What has to come out is worked out by the second programs of the stages, one after the other: the cropland by native/cropland/second.py,
-the pixels and rain cells by ../season/second.py, the ground areas by native/ground/test.py with 60 digits, the onset by native/onset/second.py, the indices by native/indices/second.py, and
-crops, classes, runoff and balance by native/join/second.py. Half of the cases are spoilt, and have to be refused for the reason given.
+the pixels and rain cells by ../season/second.py, the ground areas by native/ground/test.py with 60 digits, the onset by native/onset/second.py,
+the indices by native/indices/second.py, crops, classes, runoff and balance by native/join/second.py, and which
+classes are certain by `sure` here. Half of the cases are spoilt, and have to be refused for the reason given. Two more have one record of images
+and other maps.
 Fails when an answer differs, or when an outcome or a reason does not occur."""
 import collections, math, random, tempfile, time; from concurrent.futures import ProcessPoolExecutor; from fractions import Fraction as F
 import numpy as np; from data import *
@@ -19,12 +21,12 @@ def world(rnd, g):
     fine = rnd.choice([2, 8]); over = 1 if rnd.random() < .1 else 0
     def corner(): return west + F(rnd.randint(-over * fine, (w + over) * fine), fine) * dx, north - F(rnd.randint(-over * fine, (h + over) * fine), fine) * dy
     outline = [[[corner() for _ in range(rnd.randint(3, 7))] for _ in range(rnd.choice([1, 1, 2]))] for _ in range(rnd.choice([1, 1, 2]))]
-    # Images of 300 m to 1 km that hold the maps, with up to two pixels more on each side.
-    half = rnd.randrange(150 * UNIT, 500 * UNIT); flats = [P.flat(west + a * dx, north - b * dy) for a in (-1, w + 1) for b in (-1, h + 1)]
+    # Images of 300 m to 1 km, oblong in a third of the places, that hold the maps, with up to two pixels more on each side.
+    half = rnd.randrange(150 * UNIT, 500 * UNIT); tall = rnd.choice([half, half, rnd.randrange(150 * UNIT, 500 * UNIT)]); flats = [P.flat(west + a * dx, north - b * dy) for a in (-1, w + 1) for b in (-1, h + 1)]
     row, col = rnd.randint(-900, 900), rnd.randint(-900, 900); xs, ys = [x for x, _ in flats], [y for _, y in flats]
-    left, top = min(xs) - rnd.randrange(3 * half), max(ys) + rnd.randrange(3 * half)
-    down, across = ((top - min(ys)) // (2 * half) + 1, (max(xs) - left) // (2 * half) + 1)
-    grid = P.Grid(left - 2 * half * col, top + 2 * half * row, half, row, col, down, across); size = down * across
+    left, top = min(xs) - rnd.randrange(3 * half), max(ys) + rnd.randrange(3 * tall)
+    down, across = ((top - min(ys)) // (2 * tall) + 1, (max(xs) - left) // (2 * half) + 1)
+    grid = P.Grid(left - 2 * half * col, top + 2 * tall * row, half, row, col, down, across, tall); size = down * across
     # The land: kinds with other shares each year.
     kinds = rnd.sample([1, 5, 6, 7, 8, 8, 9, 10, 11, 12, 13], rnd.randint(2, 5)); crop = rnd.choice([8, 10, 11])
     maps = [np.where(g.random((h, w)) < .4 * g.random(), crop, g.choice(kinds, (h, w))) for _ in range(n)]
@@ -44,17 +46,18 @@ def world(rnd, g):
             for i in range(max(e - 1, 0), min(e + rnd.choice([1, 9]), 117)): a[i, W - 1] = a[i, W * H - 1] = 441 * 500
     names = [1000 * y + i + O.dt.date(y, 5, 7).timetuple().tm_yday for y in range(1981, 1981 + years) for i in range(117)]
     days = dict(rain=list(wide), stations=list(stations.reshape(-1, 12)), rain_days=names, station_days=list(names))
-    first = rnd.choice([2006, 2012, 2014]); last = 2016 + n; cells = part[2] * part[3]; inner = wide.reshape(years, 117, H, W)[:, :, 10:-10, 10:-10].reshape(years, 117, -1)
+    first = 1981; last = 2016 + n; cells = part[2] * part[3]; inner = wide.reshape(years, 117, H, W)[:, :, 10:-10, 10:-10].reshape(years, 117, -1)
     rain = []
     for y in range(first, last + 1):
         a = g.integers(0, 40_000, (366, cells)) * (g.random((366, 1)) < .4); k = O.dt.date(y, 5, 7).timetuple().tm_yday - 1; a[k:k + 117] = inner[y - 1981]
         rain += a.tolist()
-    if rnd.random() < .1: rain[rnd.randrange(100)] = []
+    # From 27 August on the rain is not compared with the other record, and a day can be without any. Then weeks have no rain or no normal rain.
+    if rnd.random() < .3: rain[366 * rnd.choice([rnd.randrange(last - first + 1), rnd.randint(2017, last) - first]) + rnd.randrange(240, 300)] = []
     gap = rnd.choice([0, .02, .1]); far = rnd.choice([3, 30, 9000])
     def series(count, f): return [[] if rnd.random() < gap else [f() for _ in range(size)] for _ in range(count)]
-    a, b = 2017 - rnd.choice([1, 3]), 2017 - rnd.choice([0, 1]); v = lambda: -10**6 if rnd.random() < gap else rnd.randint(-far, far)
+    a, b = 2000, 2017 - rnd.choice([0, 1]); v = lambda: -10**6 if rnd.random() < gap else rnd.randint(-far, far)
     water = lambda: -1 if rnd.random() < gap / 4 else rnd.choice([0, 7, 32700, rnd.randint(0, 500)])
-    r = dict(grid=(grid.west, grid.north, half, half), images=[row, col, down, across], rain_part=part, first_green=a, first_water=b, first_rain=first,
+    r = dict(grid=(grid.west, grid.north, half, tall), images=[row, col, down, across], rain_part=part, first_green=a, first_water=b, first_rain=first,
         **{k: series(23 * (last - a + 1), v) for k in ('ndvi', 'ndwi')}, clear=series(23 * (last - a + 1), lambda: rnd.choice([0, 0, 1, 2])),
         et=series(23 * (last - b + 1), water), pet=series(23 * (last - b + 1), water), rain=rain, cloudy_years=int(rnd.random() < .5),
             least=rnd.choice([1, 1, 3]))
@@ -83,7 +86,7 @@ def files(t):
 rnd_place = lambda t: t['w'] % 8
 def spoil(rnd, t):
     """One mistake, and the reason that has to be given, or None for the first that the second programs find."""
-    r, d = t['r'], t['days']; j = rnd.randrange(8); k = rnd.randrange(27); f = list(t['frame'])
+    r, d = t['r'], t['days']; j = rnd.randrange(8); k = rnd.randrange(28); f = list(t['frame'])
     if k == 0: t['years'][j] += 1; return 'cropland: years'
     if k == 1: t.update(maps=t['maps'][:7], years=t['years'][:7], frames=t['frames'][:7]); return 'cropland: years'
     if k == 2: f[2] = 0; t['frames'] = [f] * len(t['maps']); return 'cropland: numbers'
@@ -92,7 +95,7 @@ def spoil(rnd, t):
     if k == 5: f[rnd.choice([0, 1])] = 200; t['frames'] = [f] * len(t['maps']); return 'cropland: longitudes' if f[0] == 200 else 'cropland: poles'
     if k == 6: r['images'][2] = 0; return 'cropland: place'
     if k == 7: t['fractions'] = True; return 'cropland: fractions'
-    if k == 8: r[rnd.choice(['first_green', 'first_water', 'first_rain'])] = 2018; return 'weather: years'
+    if k == 8: r['first_water'] = 2018; return 'weather: years'
     if k == 9: r['rain_part'][2] = 0; return 'weather: place'
     if k == 10: x, y = t['outline'][0][0][0]; t['outline'][0][0][0] = x + 1, y; return 'weather: reach'
     if k == 11: rnd.choice([lambda q: q.pop(), lambda q: q.append([])])(r[rnd.choice(['ndvi', 'clear', 'et', 'rain'])]); return 'weather: records'
@@ -112,12 +115,13 @@ def spoil(rnd, t):
     if k == 23 and len(t['maps']) == 9: t['frames'] = [*t['frames'][:8], (f[0] + F(1, 2**14), *f[1:])]; return 'frames'
     if k == 25 and len(t['maps']) == 9: t['years'][8] += 1; return 'years'
     if k in (23, 25): return None
+    if k == 26: r[rnd.choice(['first_green', 'first_rain'])] += rnd.choice([-1, 1]); return 'other start'
     if k == 24: q = rnd.choice(['soil', 'slope']); t[q] = dict(t[q], across=t[q]['across'] + 1); return 'cells'
     t['bins'] = dict(BINS, starts=BINS['starts'][::-1]); return 'bins'
 def wanted(t, why):
     grid, r, d = t['grid'], t['r'], t['days']
-    if why and why.startswith('cropland'): return dict(refused=why), None
-    flags, _ = C.cropland(t['maps'][:8], t['frame'], (grid.west, grid.north, grid.half, grid.half), (grid.row, grid.col, grid.down, grid.across))
+    if why and why.startswith(('cropland', 'other start')): return dict(refused=why), None
+    flags, _ = C.cropland(t['maps'][:8], t['frame'], (grid.west, grid.north, grid.half, grid.tall), (grid.row, grid.col, grid.down, grid.across))
     if why and why.startswith('weather'): return dict(refused=why), None
     r = dict(r, cropland=[a for a, *_ in flags]); n = len(t['maps']); west, north, dx, dy = t['frame']; q0, k0, qh, kw = r['rain_part']
     places = P.pixels(grid, t['outline']); spots = [P.cell(*grid.centre(p)) for p in places]
@@ -146,8 +150,35 @@ def wanted(t, why):
     weather = {k: np.array(w[q]).reshape(n, -1) for k, q in (('rain', 'week_rain'), ('normal', 'week_normal'), ('spi', 'spi'), ('spi_known', 'spi_known'),
         ('vci', 'vci'), ('mai', 'mai'))}; weather['onset'] = np.array(w['onset_week'])
     z, _ = B.wanted((west, north, dx, dy, t['w'], t['h'], t['outline'], t['maps'], t['soil'], t['slope'], t['first'], t['cm2'], weather, t['fall'], t['et'], n))
-    assert z['drought'] == [[e['onset'], e['spell'], *e['labels'], *e['windows']] for e in w['drought']], 'the second programs differ'
+    w['certain'] = [sure(w, j, e) for j, e in enumerate(w['drought'])]; assert z['drought'] == [[e['onset'], e['spell'], *e['labels'], *e['windows']] for e in w['drought']], 'the second programs differ'
     return w, z
+# Which classes would be the same whatever the missing indices were: tried with values for each level, as in the words of README.md.
+def sure(w, j, e):
+    onset, sown, usual = e['onset'], e['sown'], e['usual']; weeks = lambda k, bad: [bad if v < 0 else v for v in w[k][52 * j + 18:52 * j + 43]]; at = lambda k, m: w[k][22 * j + m]
+    gone = [any(w[k][52 * j + 18 + m + i] < 0 for k in ('week_rain', 'week_normal') for i in range(4)) for m in range(22)]
+    pair = [(weeks('week_rain', 0), weeks('week_normal', 10**9)), (weeks('week_rain', 10**9), weeks('week_normal', 0))]
+    def classes(m, c, k):
+        rain, normal = (v[m:m + 4] for v in pair[k]); known = k == 0 or not gone[m]
+        wet = known and (all(2 * a < b for a, b in zip(rain, normal)) or 0 < sum(normal) and 5 * sum(rain) <= 2 * sum(normal)); out = set()
+        for low in ([at('spi', m) < -15000] if at('spi_known', m) else [False, True]):
+            for a in ([2 if at('vci', m) < 4000 else int(at('vci', m) < 6000)] if at('vci', m) >= 0 else range(3)):
+                for b in ([2 if at('mai', m) <= 5000 else int(at('mai', m) <= 7500)] if at('mai', m) >= 0 else range(3)):
+                    s = sorted((a, b, c)); out.add(0 if onset < 0 or m < onset or not (wet or low) else 3 if s[1] == 2 and s[0] else 2 if s[1] else 1)
+        return out
+    level = range(3) if sown < 0 or usual <= 0 else [2 if 4 * sown <= 3 * usual else int(20 * sown < 17 * usual)]
+    def worst(v): best = {0}; [best := {max(a, b) for a in best for b in s} for s in v]; return best
+    return [[int(all(classes(m, c, k) == {e['windows'][m]} for c in level for k in (0, 1))) for m in range(22)],
+        [int(all(worst(classes(m, c, k) for m in range(max(q - 3, 0), min(q, 21) + 1)) == {e['labels'][q]} for c in level for k in (0, 1))) for q in range(25)]]
+# The classes of the windows and weeks of a season, with a missing index as normal.
+def classes(w, j, e):
+    level = lambda v, severe, moderate: 0 if v < 0 else 2 if severe(v) else int(moderate(v)); out = []
+    land = level(e['sown'] if e['usual'] > 0 else -1, lambda v: 4 * v <= 3 * e['usual'], lambda v: 20 * v < 17 * e['usual'])
+    for m in range(22):
+        at = 52 * j + 18 + m; k = 22 * j + m; rain, normal = w['week_rain'][at:at + 4], w['week_normal'][at:at + 4]; known = min(rain + normal) >= 0
+        dry = known and (all(2 * a < b for a, b in zip(rain, normal)) or 0 < sum(normal) and 5 * sum(rain) <= 2 * sum(normal)) or w['spi_known'][k] and w['spi'][k] < -15000
+        s = sorted((level(w['vci'][k], lambda v: v < 4000, lambda v: v < 6000), level(w['mai'][k], lambda v: v <= 5000, lambda v: v <= 7500), land))
+        out.append(0 if e['onset'] < 0 or m < e['onset'] or not dry else 3 if s[1] == 2 and s[0] else 2 if s[1] else 1)
+    return out, [max(out[max(q - 3, 0):min(q, 21) + 1]) for q in range(25)]
 # The bounds of native/gamma may leave a window open, which is given as -1,000,000 and read as missing. That is allowed for past years that
 # are almost alike, with a shape over 49,900. The second program then leaves the same window open, and all that follows is compared.
 OPEN = set(); exact = T.S.gamma; T.S.gamma = lambda wet, x: None if (wet, x) in OPEN else exact(wet, x)
@@ -159,6 +190,12 @@ def left_open(t, w, o):
             mean = sum(wet) / len(wet); u = math.log(mean) - sum(map(math.log, wet)) / len(wet)
             if (1 + math.sqrt(1 + 4 * u / 3)) / (4 * u) > 49_900: OPEN.add((wet, total(2017 + j))); new += 1
     return new
+def twins(rnd, g, program):
+    """Two watersheds with one record whose maps differ, as for a list of watersheds. The second must not get the cropland of the first."""
+    while True:
+        t = world(rnd, g); swap = np.arange(14); swap[[6, 8]] = 8, 6; u = dict(t, maps=[swap[m] for m in t['maps']]); a, b = (wanted(q, None)[0] for q in (t, u))
+        if 'refused' not in a and 'refused' not in b and a['crop'] != b['crop']: break
+    with tempfile.TemporaryDirectory(dir=OUT) as f: return cases([files(t), files(u)], [record(t['r'], t['days'])], Path(f), program), [(t, None), (u, None)]
 def one(job):
     seed, program = job; rnd = random.Random(seed); g = np.random.default_rng(seed); seen = collections.Counter(); wrong = []; made = []
     for _ in range(4):
@@ -166,6 +203,7 @@ def one(job):
     if seed == 0:           # chance may leave these days out in a short run
         t = world(rnd, g); d = t['days']; d['station_days'] = [v + 1 for v in d['station_days']]; made.append((t, 'onset: dates'))
     with tempfile.TemporaryDirectory(dir=OUT) as f: got = cases([files(t) for t, _ in made], [record(t['r'], t['days']) for t, _ in made], Path(f), program)
+    if seed == 0: more = twins(rnd, g, program); got += more[0]; made += more[1]
     assert len(got) == len(made)
     for o, (t, why) in zip(got, made):
         w, z = wanted(t, why)
@@ -176,7 +214,7 @@ def one(job):
             reason = str(w.get('refused')); seen['refused, ' + ('not seen' if reason.startswith('not seen') else reason)] += 1
             wrong += [(seed, 'refused', o.get('refused'), w.get('refused'))] * (o != w); continue
         seen['answered'] += 1; seen['pixels'] += len(w['cells']); seen['cropland pixels'] += len(w['crop'])
-        for k in ('crop', 'cells', 'week_rain', 'week_normal', 'spi', 'spi_known', 'vci', 'mai', 'onset_week', 'onsets', 'least_known'):
+        for k in ('crop', 'cells', 'week_rain', 'week_normal', 'spi', 'spi_known', 'vci', 'mai', 'onset_week', 'onsets', 'least_known', 'certain'):
             wrong += [(seed, k)] * (o[k] != w[k]); seen['numbers'] += len(w[k]) if isinstance(w[k], list) else 1
         def same(a, b, what): wrong.extend([(seed, what)] * (a != b)); seen['numbers'] += len(b)
         same(sum(o['crops'], []), z['crops'], 'crops'); same(sum(o['years'], []), sum(z['years'], []), 'years')
@@ -184,11 +222,12 @@ def one(job):
         for k in 'on', 'off':
             seen['runoff' if k in z else 'no runoff'] += 1; same([o[k]['ok']], [k in z], k)
             if k in z and o[k]['ok']: same(o[k]['daily'], z[k]['daily'], k); same(sum(o[k]['balance'], []), z[k]['balance'], k); same(o[k]['no_data'], z['no_data'], k)
+        seen.update(f'week with class {c}, ' + ('certain' if y else 'not certain') for d, (_, l) in zip(w['drought'], w['certain']) for c, y in zip(d['labels'], l))
         seen.update(f'mark {s[4]}' for s in w['onsets']); seen.update(f'week with class {c}' for a in w['drought'] for c in a['labels'])
     return seen, wrong
-NEED = ['answered', 'no runoff', 'mark 1', 'mark 2', 'mark 3', *(f'week with class {c}' for c in range(4)), *('refused, ' + s for s in (
+NEED = ['answered', 'no runoff', 'mark 1', 'mark 2', 'mark 3', *(f'week with class {c}' for c in range(4)), *(f'week with class {c}, {s}' for c in range(4) for s in ('certain', 'not certain') if (c, s) != (3, 'not certain')), *('refused, ' + s for s in (
     *('cropland: ' + c for c in ('fractions', 'years', 'numbers', 'frames', 'bytes', 'poles', 'longitudes', 'place')),
-    *('weather: ' + c for c in ('years', 'place', 'reach', 'records', 'settings', 'pixels', 'cells')), 'not seen',
+    *('weather: ' + c for c in ('years', 'place', 'reach', 'records', 'settings', 'pixels', 'cells')), 'not seen', 'other start',
     *('onset: ' + c for c in ('place', 'images', 'values', 'dates', 'kerala')), 'other rain', 'no area', 'names', 'years', 'frames', 'cells', 'bins'))]
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 480; k = int(sys.argv[2]) if len(sys.argv) > 2 else 2; t0 = time.time()

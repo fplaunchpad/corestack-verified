@@ -107,7 +107,7 @@ module Make = struct
   [@@decreases let steps : int = steps in if Stdlib.( < ) 0 steps then steps else 0]
 
   let (narrow @ total) (o : (certificate * int * int) option) =
-    match o with Some (_, low, high) -> Stdlib.( < ) (Stdlib.( - ) high low) 1_000_000 | None -> false
+    match o with Some (_, low, high) -> Stdlib.( < ) (Stdlib.( - ) high low) 50_000 | None -> false
 
   (* A bound from above for a window [x] far below the mean, from the first of some larger windows with narrow bounds.
      They lie [tenths] / 10 deviations below the mean, and [deviation] is in millionths of the mean. *)

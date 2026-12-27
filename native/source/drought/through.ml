@@ -43,6 +43,7 @@ let show (print : S.answer -> string) (i : S.input) : string =
   let refused s = Printf.sprintf "{\"refused\":%S}" s in
   match z.answer with
   | Refused Fractions -> refused "cropland: fractions"
+  | Refused Other_start -> refused "other start"
   | Refused (No_cropland c) -> refused ("cropland: " ^ cropland c)
   | Refused (No_weather c) -> refused ("weather: " ^ weather c)
   | Refused (Not_seen k) -> refused (Printf.sprintf "not seen: %d" k)
@@ -57,10 +58,12 @@ let show (print : S.answer -> string) (i : S.input) : string =
     let season (s : O.season) = Printf.sprintf "[%d,%d,%d,%d,%d,%d,%d,%d]" s.year s.kerala_day s.day s.week (mark s.mark) s.on
        s.on_dry
       s.dry in
+    let yes (l : bool list) = "[" ^ String.concat "," (List.map (fun b -> if b then "1" else "0") l) ^ "]" in
+    let marks (m : Certain.marks) = Printf.sprintf "[%s,%s]" (yes m.windows) (yes m.weeks) in
     Printf.sprintf
        "%s,\"onsets\":[%s],\"least_known\":%d,\"crop\":%s,\"cells\":%s,\"week_rain\":%s,\"week_normal\":%s,\"spi\":%s,\
-\"spi_known\":%s,\"vci\":%s,\"mai\":%s,\"onset_week\":%s}"
+\"spi_known\":%s,\"vci\":%s,\"mai\":%s,\"onset_week\":%s,\"certain\":[%s]}"
       (String.sub s 0 (String.length s - 1)) (String.concat "," (List.map season f.onsets)) f.least_known (numbers f.lists.crop)
       (numbers f.lists.cells) (numbers x.rain) (numbers x.normal) (numbers x.spi) (numbers x.spi_known) (numbers x.vci)
          (numbers x.mai)
-      (numbers x.onset)
+      (numbers x.onset) (String.concat "," (List.map marks f.certain))

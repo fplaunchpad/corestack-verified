@@ -11,6 +11,8 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
     ../../../.tools/venv/bin/python test.py             # 800 made-up inputs, 50 s with two processes
     ./joined.sh                                         # joined.ml on top of ../whole, 35 s
     ../../../.tools/venv/bin/python joined_test.py      # 60 to 80 s; with `refusals` only the made-up part
+    ./certain.sh                                        # certain.ml with its test, 20 s, needs build.sh
+    python3 certain_breaks.py                           # 17 mistakes in it, 20 s
     python3 breaks.py                                   # code, both, run, joined: each can run alone; code 3 min, both 15 min
 
 `joined.sh` needs a finished `../whole`, and `joined_test.py` also needs `../whole/prepare.py`.
@@ -24,6 +26,7 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 | `../shared_season.ml` | such a `weather` | the classes are those of `Drought_spec` for the exact indices |
 | `classes_*` | also land cover maps cut to a rectangle, with the name of their watershed | crops and drought classes |
 | `season_meaning.ml` | an answer | what it says of each week and window of each year, in other words than the definitions |
+| `certain.ml` | the indices of one season | whether each class would be the same whatever the missing indices were. Used in `../drought` |
 | `joined.ml` | also all inputs of `../whole` | all its figures, with the drought classes exact |
 
 - **Projection.** The corners are projected by a rule in whole numbers that is part of the definition: a sphere, and the first twelve terms of the cosine. No projected corner is given.
@@ -31,6 +34,7 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - **Years.** All seasons of a watershed read one record of images and rain, each at its own year. The years follow one another. In `joined.ml` they are the years of the land cover maps, from 2017.
 - **Refusals.** A refusal names a condition that is false. For the maps these are: another watershed than that of the images and the onset (`Other_name`), other years, a map without a value for each pixel or a row without an area (`Sizes`), and more than 10,000 km2 in a year (`Large`). Good input is answered or the program stops. A stop is possible when library code fills an array wrongly, memory runs out, or the land stages refuse for a reason that is not one of these. In `joined.ml`, `../whole` may refuse for its own reasons.
 - **Said twice.** `season_meaning.ml` describes again what the code shares with its definitions, for any pixel, year, week and window, and proves both equal: the rain cell by its sides in degrees, the order of places, the calendar week and year of each number, which image each index comes from, the limits of the classes in percent, and what a class needs. For every year of an answer, the class of each window is that of the exact indices, and the label of each week is that of the worst window that has it.
+- **Certain classes.** A missing index counts as normal, so a class can also stand for "not known". `certain.ml` puts each missing number at its worst: no rain, much normal rain, low SPI, severe VCI, MAI and share of sown land. The class is certain when it is still the same. `window_same` and `week_same`: then it is the same for every season that has the given numbers and any others, or none, in the gaps. `window_other` and `week_other`: if not, there is such a season with another class. The answer of `joined.ml` does not have these marks.
 - **SPI.** Nothing about the gamma distribution is given: `../../gamma` works out bounds for each window from the same record. `spi_is_supported` in `../shared_season.ml` says what each side rests on, for every season and window. With `../../gamma/lean/Answer.lean`, "low" means SPI < -1.5 and "not low" that it is not. The contract allows "not decided". In the real data no window is, and `compare.py` fails if one is.
 
 ## What is given
@@ -59,9 +63,10 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - **Published layer.** 21,582 of 21,619 weeks agree. Of the other 37, 24 come from the mean SPI of cells and from VCI in whole percent. 13 are in four seasons of 2023, where the sown land by 10 m pixels has another level than the share of 500 m pixels.
 - `joined_test.py`: crops (6,156 figures), runoff (746,928) and balance (480,168) are those of the finished pipeline. Drought has the same 12 and 3 differences. Images of another year or place and a missing season are refused.
 - `test.py`: `second.py` works out the pixels and cells again in exact fractions. No difference, and all twelve reasons for a refusal occur.
+- `certain_test.ml`: 1,500 made-up seasons, where each gap is filled with a number for every level, and rain and normal rain with their extremes. No difference. `certain_breaks.py` plants 17 mistakes in `certain.ml`, and Vox rejects all.
 - `edges.ml`: input on each limit of good input, and years on each limit between the classes. Only it looks at the largest sizes, at rain of 2 m, at the codes of evapotranspiration and at `Large` with exactly 10,000 km2.
 - `breaks.py`: 39 mistakes in the code alone, 69 in definition and code and 10 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 69, 42 are rejected by the proofs and 27 are found by the known answers or by the second program. For `joined.ml` there are 17, of which 14 are rejected by the proofs and 3 are found by `joined_test.py`. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
 
 ## Size
 
-Counted by `experiments/reuse/count.py`: 288 lines of definition, 332 of law and 210 of proved code, and 91 that are not proved. All of the proved lines are glue between finished parts except the 163 of `cells_*`.
+`certain.ml` has 41 lines of definition, 106 of law and 18 of proved code. Without it, counted by `experiments/reuse/count.py`: 288 lines of definition, 332 of law and 210 of proved code, and 91 that are not proved. All of the proved lines are glue between finished parts except the 163 of `cells_*`.

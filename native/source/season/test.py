@@ -80,10 +80,10 @@ def spoil(rnd, g, r, t):
     t['outline'] = []; return 'pixels'
 FIRST = ['other name', 'years', 'place', 'reach', 'records', 'land', 'settings', 'pixels', 'cells', 'other years', 'sizes', 'large']
 def wanted(g, r, t, why):
-    flat = [P.flat(*c) for p in t['outline'] for ring in p for c in ring]; h = g.half
-    x0, y0 = g.west + (2 * g.col - 1) * h, g.north - (2 * g.row - 1) * h
+    flat = [P.flat(*c) for p in t['outline'] for ring in p for c in ring]; h = g.half; v = g.tall
+    x0, y0 = g.west + (2 * g.col - 1) * h, g.north - (2 * g.row - 1) * v
     found = {why} if why else set()
-    if not all(x0 < x <= x0 + 2 * (g.across + 1) * h and y0 - 2 * (g.down + 1) * h < y <= y0 for x, y in flat): found.add('reach')
+    if not all(x0 < x <= x0 + 2 * (g.across + 1) * h and y0 - 2 * (g.down + 1) * v < y <= y0 for x, y in flat): found.add('reach')
     places = P.pixels(g, t['outline']); q0, k0, qh, kw = r['rain_part']; cells = []
     for p in places:
         q, k = P.cell(*g.centre(p)); cells.append((q - q0) * kw + k - k0 if 0 <= q - q0 < qh and 0 <= k - k0 < kw else -1)

@@ -59,6 +59,11 @@ let[@def] rec all_binary (l : S.cover list) (n : int) =
       && all_binary rest (n - 1))
 let[@def] maps_of (g : region) : C.input = { covers = first_maps g.covers 8; grid = g.grid; images = g.images }
 
+(* The rules for the indices and for the onset take the range of the greenness from 2000 on and the normal rain from 1981 on. A record
+   that begins in another year would give other numbers without a sign of it. The evapotranspiration has no such year: only the
+   season itself is read. *)
+let[@def] starts (g : region) = g.first_green = 2000 && g.first_rain = 1981
+
 (* The images and the rain, with these flags for the cropland and these seasons. *)
 let[@def] sky_of (g : region) (p : place) (flags : int iarray) (seasons : W.season iarray) : W.input =
   { name = p.name; site = { region = S.region_of p.outline; degree = N.Exact.degree (); grid = g.grid; images = g.images;
@@ -109,6 +114,9 @@ let[@def] spots (s : Cells_spec.site) : int list = spots_from s (Cells_spec.flat
 
 let[@def] rec all_seen (seen : int iarray) (l : int list) = match l with [] -> true | k :: rest -> Values.item seen k = 8
   && all_seen seen rest
+(* The first place of the list with data in fewer than eight years, and -1 when there is none. *)
+let[@def] rec lacking (seen : int iarray) (l : int list) : int =
+  match l with [] -> -1 | k :: rest -> if Values.item seen k = 8 then lacking seen rest else k
 let[@def] rec has (l : int list) (k : int) = match l with [] -> false | v :: rest -> v = k || has rest k
 
 (* [n] is the least number at the places of the list. *)
@@ -118,14 +126,29 @@ let[@def] rec one_has (known : int iarray) (l : int list) (n : int) =
   match l with [] -> false | k :: rest -> n = Values.item known k || one_has known rest n
 let[@def] is_least (known : int iarray) (l : int list) (n : int) = none_below known l n && one_has known l n
 
+(* {1 Certain classes}
+
+   A missing index counts as normal, so a class can stand for "not known". [Certain] has the definition. *)
+let[@def] rec same_bools (a : bool list) (b : bool list) =
+  match a, b with [], [] -> true | x :: a, y :: b -> x = y && same_bools a b | _ -> false
+let[@def] same_marks (a : Certain.marks) (b : Certain.marks) = same_bools a.windows b.windows && same_bools a.weeks b.weeks
+let[@def] rec all_marked (ds : Season_join.drought list) (ms : Certain.marks list) =
+  match ds, ms with
+  | [], [] -> true
+  | d :: ds, m :: ms -> same_marks m (Certain.marks d.season) && all_marked ds ms
+  | _ -> false
+let[@def] marked (f : S.figures) (ms : Certain.marks list) =
+  match f.dry with Some d -> all_marked d.drought ms | None -> (match ms with [] -> true | _ :: _ -> false)
+
 (* {1 The answer} *)
 
 type refusal =
   | Fractions                      (* the grid of one of the first eight maps is given in fractions *)
+  | Other_start                    (* the greenness does not begin in 2000, or the rain of the indices not in 1981 *)
   | No_cropland of C.condition     (* what is wrong with these maps or with the place of the images *)
   | No_weather of W.condition      (* what is wrong with the images, the rain, the years or the outline *)
-  | Not_seen of int                (* the pixel at this place in the images is in the watershed and has data in
-      fewer than eight years *)
+  | Not_seen of int                (* the first pixel of the watershed with data in fewer than eight years, by its place in
+      the images: from north to south, and from west to east in a row *)
   | Other_rain                     (* the two records of rain differ, as in [Onset_handover] *)
   | No_onset of O.condition        (* what is wrong with the rain for the onset *)
   | No_files of G.refusal          (* what is wrong with the files of the watershed, or a row of it without a ground area *)
@@ -136,12 +159,13 @@ type figures = {
   onsets : O.season list;          (* for each year the day and week of onset, with its mark *)
   weather : Season_spec.weather;
   figures : S.figures;             (* the drought classes, crops, runoff and balance *)
+  certain : Certain.marks list;    (* for each season, which of its classes would be the same whatever the missing indices were *)
 }
 
 type answer = Refused of refusal | Figures of figures
 
-(* The answer, with the three numbers of each pixel of the images, the seasons and the rain cells. They are empty when a refusal
-   comes before they are known. The seasons of a refusal have no onset yet, and so -1. *)
+(* The answer, with the three numbers of each pixel of the images, the seasons and the rain cells. [beside] says which of them
+   stand beside a refusal. *)
 type result = { pixels : C.figures; seasons : W.season iarray; cells : int iarray; answer : answer }
 
 let[@def] question (g : region) (p : place) (z : result) : O.input =
@@ -151,26 +175,48 @@ let[@def] cells_right (g : region) (p : place) (z : result) =
   let s : Cells_spec.site = (sky_of g p z.pixels.cropland z.seasons).site in
   Cells_spec.holds z.cells (Cells_spec.listed s Every) 0
 
-(* A refusal names something that does not hold. *)
-let[@def] refusal_right (g : region) (p : place) (z : result) (f : refusal) =
+(* The first [n] seasons have no onset yet. *)
+let[@def] rec undated (l : W.season iarray) (n : int) =
+  if 0 < n then (W.season_at l (n - 1)).onset = -1 && undated l (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* What stands beside a refusal: all that is known when it is found. Without cropland it is nothing. Then come the cropland and the
+   seasons, which have -1 for the onset until it is worked out, and the rain cells once the outline has given them. *)
+let[@def] beside (g : region) (p : place) (z : result) (f : refusal) =
+  let n : int = Iarray.length z.seasons in
+  let made : bool = C.right (maps_of g) (Pixels z.pixels) && are_seasons g z.seasons in
+  let early : bool = Iarray.length z.cells = 0 && undated z.seasons n in
+  let late : bool = cells_right g p z && weeks_in (question g p z) z.seasons n in
+  match f with
+  | Fractions | Other_start | No_cropland _ -> Iarray.length z.pixels.cropland = 0 && Iarray.length z.pixels.seen = 0
+    && Iarray.length z.pixels.known = 0 && n = 0 && Iarray.length z.cells = 0
+  | No_weather _ -> made && (early || late)
+  | Not_seen _ -> made && early
+  | No_onset _ -> made && cells_right g p z && undated z.seasons n
+  | Other_rain | No_files _ -> made && late
+
+(* A refusal names something that does not hold. When more than one thing does not, it is not said which is named. *)
+let[@def] reason (g : region) (p : place) (z : result) (f : refusal) =
   let i : W.input = sky_of g p z.pixels.cropland z.seasons in
   match f with
   | Fractions -> not (all_binary g.covers 8)
+  | Other_start -> not (starts g)
   | No_cropland c -> not (C.satisfies (maps_of g) c)
-  | No_weather c -> C.right (maps_of g) (Pixels z.pixels) && are_seasons g z.seasons && not (W.satisfies i c)
-  | Not_seen k -> C.right (maps_of g) (Pixels z.pixels) && has (spots i.site) k && not (Values.item z.pixels.seen k = 8)
-  | Other_rain -> are_seasons g z.seasons && cells_right g p z
-    && not (H.same_rain i (question g p z) (O.year_count (question g p z)))
-  | No_onset c -> are_seasons g z.seasons && cells_right g p z && not (O.satisfies (question g p z) c)
+  | No_weather c -> not (W.satisfies i c)
+  | Not_seen k -> has (spots i.site) k && not (Values.item z.pixels.seen k = 8) && lacking z.pixels.seen (spots i.site) = k
+  | Other_rain -> not (H.same_rain i (question g p z) (O.year_count (question g p z)))
+  | No_onset c -> not (O.satisfies (question g p z) c)
   | No_files f -> G.refusal_right (files_of g p) f
+let[@def] refusal_right (g : region) (p : place) (z : result) (f : refusal) = beside g p z f && reason g p z f
 
 let[@def] figures_right (g : region) (p : place) (z : result) (f : figures) =
   let i : W.input = sky_of g p z.pixels.cropland z.seasons in
-  all_binary g.covers 8 && C.right (maps_of g) (Pixels z.pixels) && are_seasons g z.seasons && cells_right g p z
+  all_binary g.covers 8 && starts g && C.right (maps_of g) (Pixels z.pixels) && are_seasons g z.seasons && cells_right g p z
   && all_seen z.pixels.seen (spots i.site) && is_least z.pixels.known (spots i.site) f.least_known
   && H.same_rain i (question g p z) (O.year_count (question g p z)) && O.right (question g p z) (Onsets f.onsets)
   && weeks_in (question g p z) z.seasons (Iarray.length z.seasons)
   && J.is_answer (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures))
+  && marked f.figures f.certain
 
 (* The whole contract. *)
 let[@def] right (g : region) (p : place) (z : result) =

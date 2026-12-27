@@ -278,7 +278,7 @@ let (ground_says @ total) (g : region) (p : place) (z : result) (f : {f : figure
 
 (* {1 The onset} *)
 
-let rec (week_there @ total) (o : O.input) (l : W.season iarray) (n : {n : int | 0 <= n && n <= 80 && weeks_in o l n}) (j : {j
+let rec (week_there @ total) (o : O.input) (l : W.season iarray) (n : {n : int | 0 <= n && weeks_in o l n}) (j : {j
    : int | 0 <= j && j < n}) :
     {u : unit | (W.season_at l j).onset = (O.season o (36 + j)).week} =
   weeks_in_def o l n; if j = n - 1 then () else week_there o l (n - 1) j
@@ -427,6 +427,81 @@ let (sown_says @ total) (g : region) (p : place) (z : result) (f : {f : figures 
     (match M.year_at_ d.drought j with None -> () | Some y ->
       G.is_drought_def y f.weather (G.scene a) j; G.is_season_def y.season f.weather (G.scene a) j)
 
+(* {1 Certain classes} *)
+
+let rec (bool_same @ total) (a : bool list) (b : {b : bool list | same_bools a b}) (n : int) :
+    {u : unit | Certain.mark_at a n = Certain.mark_at b n} =
+  same_bools_def a b; Certain.mark_at_def a n; Certain.mark_at_def b n;
+  match a with [] -> () | _ :: a -> (match b with [] -> () | _ :: b -> if n = 0 then () else bool_same a b (n - 1))
+
+let[@def] rec marks_at (l : Certain.marks list) (j : int) : Certain.marks option =
+  match l with [] -> None | m :: rest -> if j = 0 then Some m else marks_at rest (j - 1)
+let rec (marks_there @ total) (ds : Season_join.drought list) (ms : {ms : Certain.marks list | all_marked ds ms}) (j : int) :
+    {u : unit | match M.year_at_ ds j, marks_at ms j with
+      | Some y, Some m -> same_marks m (Certain.marks y.season) | None, None -> true | _ -> false} =
+  all_marked_def ds ms; M.year_at__def ds j; marks_at_def ms j;
+  match ds with [] -> () | _ :: ds -> (match ms with [] -> () | _ :: ms -> if j = 0 then () else marks_there ds ms (j - 1))
+
+(* The season of the year 2017 + j as the classes read it, with a negative number where an index is missing. *)
+let[@def] season_of (f : figures) (j : int) : Drought_spec.season option =
+  match f.figures.dry with None -> None
+  | Some d -> (match M.year_at_ d.drought j with None -> None | Some y -> Some y.season)
+let[@def] class_given (f : figures) (j : int) (k : int) =
+  match f.figures.dry with None -> -1 | Some d -> (match M.year_at_ d.drought j with None -> -1 | Some y -> M.number_at y.windows k)
+let[@def] label_given (f : figures) (j : int) (w : int) =
+  match f.figures.dry with None -> -1 | Some d -> (match M.year_at_ d.drought j with None -> -1 | Some y -> M.number_at y.labels w)
+let[@def] class_certain (f : figures) (j : int) (k : int) =
+  match marks_at f.certain j with None -> false | Some m -> Certain.mark_at m.windows k
+let[@def] label_certain (f : figures) (j : int) (w : int) =
+  match marks_at f.certain j with None -> false | Some m -> Certain.mark_at m.weeks w
+
+(* The classes and labels that are given out are those of [season_of], and the marks beside them are those of [Certain]. *)
+let (marks_say @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) (k : Certain.window_number) (w : Certain.week_number) :
+    {u : unit | match season_of f j with None -> f.figures.dry === None
+      | Some s -> Certain.whole s && class_given f j k = Drought_spec.window s k && label_given f j w = Drought_spec.label s 25 w
+        && class_certain f j k = Certain.window_certain s k && label_certain f j w = Certain.week_certain s w} =
+  let a = filled g p z f.weather in
+  opened g p z f; files_good g p z f; are_seasons_def g z.seasons; figures_right_def g p z f; G.right_def a (Figures f.figures);
+  season_of_def f j; class_given_def f j k; label_given_def f j w; class_certain_def f j k; label_certain_def f j w;
+  marked_def f.figures f.certain;
+  match f.figures.dry with
+  | None -> ()
+  | Some d ->
+    G.dry_right_def a d; labelled_there d.drought f.weather (G.scene a) 0 (Iarray.length z.seasons) j; marks_there d.drought f.certain j;
+    (match M.year_at_ d.drought j with None -> () | Some y ->
+      let s = y.season in
+      G.is_drought_def y f.weather (G.scene a) j; G.is_season_def s f.weather (G.scene a) j; Certain.whole_def s;
+      M.same_number y.windows (Season_spec.classes s) k; Season_spec.classes_def s; M.windows_from_def s 0; M.window_listed s 0 k;
+      M.same_number y.labels (Season_spec.labels s) w; Season_spec.labels_def s; M.labels_from_def s 0; M.label_listed s 0 w;
+      M.label_of_def s w;
+      match marks_at f.certain j with None -> () | Some m ->
+        same_marks_def m (Certain.marks s); Certain.marks_def s; bool_same m.windows (Certain.windows_from s 0) k;
+        bool_same m.weeks (Certain.weeks_from s 0) w; Certain.window_mark s 0 k; Certain.week_mark s 0 w)
+
+(* A class or label with the mark is the same for every season [y] that has the numbers that are known, whatever stands for the
+   missing ones. For one without the mark there is such a season with another class or label. *)
+let (certain_says @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) (k : Certain.window_number) (w : Certain.week_number)
+    (y : Drought_spec.season) :
+    {u : unit | match season_of f j with None -> true
+      | Some s -> (not (class_certain f j k && Certain.fills s y k) || Drought_spec.window y k = class_given f j k)
+        && (not (label_certain f j w && Certain.fills_week s y w) || Drought_spec.label y 25 w = label_given f j w)} =
+  marks_say g p z f j k w;
+  match season_of f j with None -> () | Some s ->
+    if class_certain f j k && Certain.fills s y k then Certain.window_same s k y else ();
+    if label_certain f j w && Certain.fills_week s y w then Certain.week_same s w y else ()
+let (not_certain_class @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) (k : {k : Certain.window_number | not (class_certain f j k)}) :
+    {y : Drought_spec.season option | match season_of f j, y with None, _ -> true | _, None -> false
+      | Some s, Some y -> Certain.fills s y k && not (Drought_spec.window y k = class_given f j k)} =
+  marks_say g p z f j k 0; match season_of f j with None -> None | Some s -> Some (Certain.window_other s k)
+let (not_certain_label @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) (w : {w : Certain.week_number | not (label_certain f j w)}) :
+    {y : Drought_spec.season option | match season_of f j, y with None, _ -> true | _, None -> false
+      | Some s, Some y -> Certain.fills_week s y w && not (Drought_spec.label y 25 w = label_given f j w)} =
+  marks_say g p z f j 0 w; match season_of f j with None -> None | Some s -> Some (Certain.week_other s w)
+
 (* {1 What goes where}  Which image, year and setting each argument is, said once more at the two ends: what the indices of a season
    are asked, and what the figures of the files read. *)
 let (indices_read @ total) (g : region) (p : place) (z : result) (l : W.lists) (j : int) :
@@ -436,6 +511,16 @@ let (indices_read @ total) (g : region) (p : place) (z : result) (l : W.lists) (
       && t.rain === g.rain && t.first_rain = g.first_rain && t.cloudy_years = g.cloudy_years && t.least = g.least
       && t.crop === l.crop && t.cells === l.cells && t.year = (W.season_at z.seasons j).year} =
   sky_def g p z; sky_of_def g p z.pixels.cropland z.seasons; W.read_for_def (sky g p z) l j
+(* The outline is laid on the grid that the maps and the images have, and the images and the rain begin in the row and column that
+   the region says. *)
+let (place_says @ total) (g : region) (p : place) (z : result) :
+    {u : unit | let s : Cells_spec.site = (sky g p z).site in let m : C.input = maps_of g in
+      s.grid === g.grid && s.images === g.images && s.rain === g.rain_part && m.grid === g.grid && m.images === g.images
+      && s.region === S.region_of p.outline && s.degree === N.Exact.degree () && s.cropland === z.pixels.cropland} =
+  sky_def g p z; sky_of_def g p z.pixels.cropland z.seasons; maps_of_def g
+(* Figures are only for greenness from 2000 on and rain from 1981 on. *)
+let (first_years @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f}) :
+    {u : unit | g.first_green = 2000 && g.first_rain = 1981} = opened g p z f; figures_right_def g p z f; starts_def g
 let (onset_reads @ total) (g : region) (p : place) (z : result) :
     {u : unit | let o : O.input = question g p z in let e : H.days = g.days in
       o.rain === e.rain && o.stations === e.stations && o.rain_days === e.rain_days && o.station_days === e.station_days
@@ -450,14 +535,84 @@ let (files_read @ total) (g : region) (p : place) (z : result) (x : Season_spec.
   filled_def g p z x; joined_of_def g p z.pixels.cropland z.seasons; files_of_def g p;
   J.files_of_def (joined_of g p z.pixels.cropland z.seasons) x
 
+(* {1 What a refusal says}  Said once more, so that a watershed is refused for nothing else. A few map pixels with data are enough:
+   the reason [Not_seen] speaks of the years alone. *)
+let[@def] in_fractions (f : N.frame) =
+  match f.left, f.top, f.wide, f.high with Binary _, Binary _, Binary _, Binary _ -> false | _ -> true
+let[@def] rec one_in_fractions (l : S.cover list) (n : int) =
+  match l with [] -> false | t :: rest -> 0 < n && (in_fractions t.frame || one_in_fractions rest (n - 1))
+let rec (fractions_there @ total) (l : S.cover list) (n : int) : {u : unit | all_binary l n = not (one_in_fractions l n)} =
+  all_binary_def l n; one_in_fractions_def l n;
+  match l with [] -> () | t :: rest ->
+    in_fractions_def t.frame; is_binary_def t.frame.left; is_binary_def t.frame.top; is_binary_def t.frame.wide;
+    is_binary_def t.frame.high; fractions_there rest (n - 1)
+
+(* No pixel of the list before place [k] of the images has data in fewer than eight years. *)
+let[@def] rec first_without (seen : int iarray) (l : int list) (k : int) =
+  match l with [] -> false | v :: rest -> if v = k then not (Values.item seen v = 8)
+    else Values.item seen v = 8 && first_without seen rest k
+let rec (lacking_is @ total) (seen : int iarray) (l : int list)
+    (k : {k : int | has l k && not (Values.item seen k = 8) && lacking seen l = k}) :
+    {u : unit | first_without seen l k} =
+  lacking_def seen l; has_def l k; first_without_def seen l k;
+  match l with [] -> () | v :: rest -> if v = k then () else lacking_is seen rest k
+
+let (refusal_says @ total) (g : region) (p : place) (z : result) (r : {r : refusal | refusal_right g p z r}) :
+    {u : unit | match r with
+      | Fractions -> one_in_fractions g.covers 8
+      | Other_start -> not (g.first_green = 2000) || not (g.first_rain = 1981)
+      | No_cropland c -> not (C.satisfies (maps_of g) c)
+      | No_weather c -> not (W.satisfies (sky g p z) c)
+      | Not_seen k -> has (spots (sky g p z).site) k && not (Values.item z.pixels.seen k = 8)
+        && first_without z.pixels.seen (spots (sky g p z).site) k
+      | Other_rain -> not (H.same_rain (sky g p z) (question g p z) (O.year_count (question g p z)))
+      | No_onset c -> not (O.satisfies (question g p z) c)
+      | No_files (Not c) -> not (S.holds c (bare_of g p))
+      | No_files (No_window a) -> let s : S.scene = S.scene_of (bare_of g p) in
+        Areas.Outline_answer.right s.grid s.region a && (match a with Outline _ -> false | _ -> true)
+      | No_files (No_area (w, l)) -> let s : S.scene = S.scene_of (bare_of g p) in
+        S.good (bare_of g p) && Areas.Outline_answer.window_right s.grid s.region w
+        && Earth.because (G.frame_of g.covers) w.row w.height l} =
+  let i = files_of g p in
+  refusal_right_def g p z r; reason_def g p z r; sky_def g p z; fractions_there g.covers 8; starts_def g; bare_is g p; G.scene_def i;
+  match r with
+  | Not_seen k -> lacking_is z.pixels.seen (spots (sky g p z).site) k
+  | No_files e -> G.right_def i (Refused e); Grounded_facts.reasons_hold i e; files_of_def g p
+  | _ -> ()
+
+(* What stands beside a refusal belongs to these maps and this outline, as far as it is known. Nothing is without cropland. The
+   seasons are those of the maps, with the weeks that the onset gives or with -1. *)
+let rec (undated_there @ total) (l : W.season iarray) (n : {n : int | 0 <= n && undated l n}) (j : {j : int | 0 <= j && j < n}) :
+    {u : unit | (W.season_at l j).onset = -1} = undated_def l n; if j = n - 1 then () else undated_there l (n - 1) j
+[@@decreases let n : int = n in n]
+let (beside_says @ total) (g : region) (p : place) (z : result) (r : {r : refusal | refusal_right g p z r})
+    (j : {j : int | 0 <= j && j < 80}) :
+    {u : unit | match r with
+      | Fractions | Other_start | No_cropland _ ->
+        Iarray.length z.pixels.cropland = 0 && Iarray.length z.seasons = 0 && Iarray.length z.cells = 0
+      | _ -> let week : int = (W.season_at z.seasons j).onset in let found : int = (O.season (question g p z) (36 + j)).week in
+        C.right (maps_of g) (Pixels z.pixels) && Iarray.length z.seasons = S.years_of g.covers
+        && (match r with
+            | Not_seen _ -> Iarray.length z.cells = 0 | No_weather _ -> Iarray.length z.cells = 0 || cells_right g p z
+            | _ -> cells_right g p z)
+        && (Iarray.length z.seasons <= j || (W.season_at z.seasons j).year = 2017 + j
+          && (match r with Not_seen _ | No_onset _ -> week = -1 | No_weather _ -> week = -1 || week = found | _ -> week = found))} =
+  let n = Iarray.length z.seasons in let o = question g p z in
+  refusal_right_def g p z r; beside_def g p z r; are_seasons_def g z.seasons;
+  if j < n && are_seasons g z.seasons then begin
+    one_year z.seasons n j;
+    if undated z.seasons n then undated_there z.seasons n j else ();
+    if weeks_in o z.seasons n then week_there o z.seasons n j else ()
+  end else ()
+
 (* {1 Refusals}  Where figures are right no refusal is, but for the one that names a corner of the watershed: that one is
    not shown to exclude figures here. *)
 let (not_both @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
     (r : {r : refusal | refusal_right g p z r}) : {u : unit | match r with No_files (No_window _) -> true | _ -> false} =
-  opened g p z f; files_good g p z f; figures_right_def g p z f; refusal_right_def g p z r; sky_def g p z;
+  opened g p z f; files_good g p z f; figures_right_def g p z f; refusal_right_def g p z r; reason_def g p z r; sky_def g p z;
   let i = sky g p z in let m = maps_of g in let o = question g p z in let a = filled g p z f.weather in
   match r with
-  | Fractions | Other_rain -> ()
+  | Fractions | Other_start | Other_rain -> ()
   | No_cropland _ -> C.right_def m (Pixels z.pixels); C.good_def m
   | No_weather _ -> W.good_def i
   | Not_seen k -> seen_there z.pixels.seen (spots i.site) k

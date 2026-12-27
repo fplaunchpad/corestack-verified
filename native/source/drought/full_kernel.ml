@@ -10,12 +10,14 @@ type stage = Stop of refusal | Ready of C.figures
 let[@def] is_stage (g : region) (s : stage) =
   match s with
   | Stop Fractions -> not (all_binary g.covers 8)
+  | Stop Other_start -> not (starts g)
   | Stop (No_cropland c) -> not (C.satisfies (maps_of g) c)
   | Stop _ -> false
-  | Ready f -> all_binary g.covers 8 && C.right (maps_of g) (Pixels f)
+  | Ready f -> all_binary g.covers 8 && starts g && C.right (maps_of g) (Pixels f)
 
 let prepare (g : region) : {s : stage | is_stage g s} =
   if not (all_binary g.covers 8) then begin let s = Stop Fractions in ghost_ (is_stage_def g s); s end
+  else if not (starts g) then begin let s = Stop Other_start in ghost_ (is_stage_def g s); s end
   else begin
     let i = maps_of g in
     match Cropland_kernel.run i (Cropland_kernel.room i) with
@@ -46,8 +48,9 @@ let rec (rows_of @ total) (s : Cells_spec.site) (region : Cells_spec.Outline_spe
 
 (* The first place with data in fewer than eight years. *)
 let rec (gap @ total) (seen : int iarray) (l : int list) :
-    {o : int option | match o with None -> all_seen seen l | Some k -> has l k && not (Values.item seen k = 8)} =
-  ghost_ (all_seen_def seen l);
+    {o : int option | match o with None -> all_seen seen l
+      | Some k -> has l k && not (Values.item seen k = 8) && lacking seen l = k} =
+  ghost_ (all_seen_def seen l; lacking_def seen l);
   match l with
   | [] -> None
   | k :: rest ->
@@ -69,13 +72,28 @@ let rec (least @ total) (known : int iarray) (l : {l : int list | not (l === [])
            none_below_def known q m; none_below_def known q n; match q with [] -> () | _ :: q -> lower q in
          lower rest); n)
 
+(* {1 Certain classes} *)
+
+let rec (bools_same @ total) (a : bool list) : {u : unit | same_bools a a} =
+  same_bools_def a a; match a with [] -> () | _ :: a -> bools_same a
+let rec (marks_of @ total) (ds : Season_join.drought list) : {ms : Certain.marks list | all_marked ds ms} =
+  match ds with
+  | [] -> let ms = [] in ghost_ (all_marked_def ds ms); ms
+  | d :: rest ->
+    let m = Certain.find d.season in let l = marks_of rest in let ms = m :: l in
+    ghost_ (all_marked_def ds ms; same_marks_def m m; bools_same m.windows; bools_same m.weeks); ms
+let (certain @ total) (f : S.figures) : {ms : Certain.marks list | marked f ms} =
+  match f.dry with
+  | Some d -> let ms = marks_of d.drought in ghost_ (marked_def f ms); ms
+  | None -> let ms = [] in ghost_ (marked_def f ms); ms
+
 (* {1 One watershed} *)
 
 (* Library code fills the array, and then it is looked at. *)
-let blank (g : region) : {l : W.season iarray | are_seasons g l} =
+let blank (g : region) : {l : W.season iarray | are_seasons g l && undated l (Iarray.length l)} =
   let l = (Iarray.init : int -> local_ (int -> W.season) -> W.season iarray) (S.years_of g.covers) (fun j -> { year = 2017 + j;
       onset = -1 }) in
-  if are_seasons g l then l else failwith "an array was not filled with the seasons"
+  if are_seasons g l && undated l (Iarray.length l) then l else failwith "an array was not filled with the seasons"
 
 let no_numbers : C.figures = { cropland = [: :]; seen = [: :]; known = [: :] }
 
@@ -83,17 +101,19 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
   match stage with
   | Stop f ->
     let z = { pixels = no_numbers; seasons = [: :]; cells = [: :]; answer = Refused f } in
-    ghost_ (is_stage_def g stage; right_def g p z; refusal_right_def g p z f); z
+    ghost_ (is_stage_def g stage; right_def g p z; refusal_right_def g p z f; beside_def g p z f; reason_def g p z f); z
   | Ready pixels ->
     ghost_ (is_stage_def g stage);
-    let old = blank g in
+    let old = blank g in let none : {a : int iarray | Iarray.length a = 0} = [: :] in
     let w = sky_of g p pixels.cropland old in
     let refused (cells : int iarray) (seasons : W.season iarray)
         (f : {f : refusal | refusal_right g p { pixels; seasons; cells; answer = Refused f } f}) : {z : result | right g p z} =
       let z = { pixels; seasons; cells; answer = Refused f } in ghost_ (right_def g p z); z in
     let weather (c : {c : W.condition | not (W.satisfies w c)}) : {z : result | right g p z} =
-      ghost_ (refusal_right_def g p { pixels; seasons = old; cells = [: :]; answer = Refused (No_weather c) } (No_weather c));
-      refused [: :] old (No_weather c) in
+      ghost_ (let z = { pixels; seasons = old; cells = none; answer = Refused (No_weather c) } in
+                refusal_right_def g p z (No_weather c); beside_def g p z (No_weather c);
+                reason_def g p z (No_weather c); question_def g p z; cells_right_def g p z);
+      refused none old (No_weather c) in
     match Weather_kernel.fault w with
     | Some c -> weather c
     | None ->
@@ -110,8 +130,10 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
         let here : {l : int list | l === spots s} = ghost_ (spots_def s); rows_of s region window 0 in
         match gap pixels.seen here with
         | Some k ->
-          ghost_ (refusal_right_def g p { pixels; seasons = old; cells = [: :]; answer = Refused (Not_seen k) } (Not_seen k));
-          refused [: :] old (Not_seen k)
+          ghost_ (let z = { pixels; seasons = old; cells = none; answer = Refused (Not_seen k) } in
+                refusal_right_def g p z (Not_seen k); beside_def g p z (Not_seen k);
+                reason_def g p z (Not_seen k); question_def g p z; cells_right_def g p z);
+          refused none old (Not_seen k)
         | None ->
           let cells = K.array_of every in
           let o : {o : O.input | o === H.question w cells g.days} = H.question w cells g.days in
@@ -119,7 +141,8 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
           match Onset_kernel.onset o with
           | Refused c ->
             ghost_ (O.right_def o (Refused c); let z = { pixels; seasons = old; cells; answer = Refused (No_onset c) } in
-              refusal_right_def g p z (No_onset c); question_def g p z; cells_right_def g p z);
+                refusal_right_def g p z (No_onset c); beside_def g p z (No_onset c);
+                reason_def g p z (No_onset c); question_def g p z; cells_right_def g p z);
             refused cells old (No_onset c)
           | Onsets onsets ->
             ghost_ (O.right_def o (Onsets onsets));
@@ -130,7 +153,8 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
             ghost_ (sky_of_def g p pixels.cropland l);
             if not (H.same_rain v o (O.year_count o)) then begin
               ghost_ (let z = { pixels; seasons = l; cells; answer = Refused Other_rain } in
-                refusal_right_def g p z Other_rain; question_def g p z; cells_right_def g p z);
+                refusal_right_def g p z Other_rain; beside_def g p z Other_rain;
+                reason_def g p z Other_rain; question_def g p z; cells_right_def g p z);
               refused cells l Other_rain
             end else begin
               let j = joined_of g p pixels.cropland l in
@@ -139,24 +163,31 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
               ghost_ (J.is_answer_def j a);
               match a with
               | No_weather c ->
-                ghost_ (refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_weather c) } (No_weather c));
+                ghost_ (let z = { pixels; seasons = l; cells; answer = Refused (No_weather c) } in
+                refusal_right_def g p z (No_weather c); beside_def g p z (No_weather c);
+                reason_def g p z (No_weather c); question_def g p z; cells_right_def g p z);
                 refused cells l (No_weather c)
               | Other_name ->
-                ghost_ (no_name g p; refusal_right_def g p { pixels; seasons = l; cells;
-                    answer = Refused (No_files (Not Names)) } (No_files (Not Names)));
+                ghost_ (no_name g p; let z = { pixels; seasons = l; cells; answer = Refused (No_files (Not Names)) } in
+                refusal_right_def g p z (No_files (Not Names)); beside_def g p z (No_files (Not Names));
+                reason_def g p z (No_files (Not Names)); question_def g p z; cells_right_def g p z);
                 refused cells l (No_files (Not Names))
               | Other_years ->
                 let _never : {u : unit | false} = ghost_ (years_agree g p pixels.cropland l) in refused cells l Other_rain
               | Not_ready f ->
-                ghost_ (refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_files f) } (No_files f));
+                ghost_ (let z = { pixels; seasons = l; cells; answer = Refused (No_files f) } in
+                refusal_right_def g p z (No_files f); beside_def g p z (No_files f);
+                reason_def g p z (No_files f); question_def g p z; cells_right_def g p z);
                 refused cells l (No_files f)
               | Answer (_, x, Refused f) ->
                 ghost_ (weather_apart g p pixels.cropland l x f; G.right_def (J.files_of j x) (Refused f);
-                  refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_files f) } (No_files f));
+                  let z = { pixels; seasons = l; cells; answer = Refused (No_files f) } in
+                refusal_right_def g p z (No_files f); beside_def g p z (No_files f);
+                reason_def g p z (No_files f); question_def g p z; cells_right_def g p z);
                 refused cells l (No_files f)
               | Answer (lists, x, Figures figures) ->
                 ghost_ (as_many s; W.length_def here);
-                let f = { lists; least_known = least pixels.known here; onsets; weather = x; figures } in
+                let f = { lists; least_known = least pixels.known here; onsets; weather = x; figures; certain = certain figures } in
                 let z = { pixels; seasons = l; cells; answer = Figures f } in
                 ghost_ (right_def g p z; figures_right_def g p z f; question_def g p z; cells_right_def g p z);
                 z

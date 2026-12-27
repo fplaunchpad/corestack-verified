@@ -26,11 +26,11 @@ def inside(parts, x, y):
         return odd
     return any(sum(map(crossed, p)) % 2 for p in parts)
 class Grid:
-    """West and north side and pixel width of the image grid in 10^-15 m, and the part of it that the images have:
+    """West and north side, half the pixel width and half its height (`tall`, or the width) of the image grid in 10^-15 m, and the part of it that the images have:
     first row and column, and the number of rows and columns."""
-    def __init__(g, west, north, half, row, col, down, across): g.__dict__.update({k: v for k, v in locals().items() if k != 'g'})
+    def __init__(g, west, north, half, row, col, down, across, tall=None): g.__dict__.update({k: v for k, v in locals().items() if k != 'g'}, tall=tall or half)
     def centre(g, p):
-        return g.west + (2 * (g.col + p % g.across) + 1) * g.half, g.north - (2 * (g.row + p // g.across) + 1) * g.half
+        return g.west + (2 * (g.col + p % g.across) + 1) * g.half, g.north - (2 * (g.row + p // g.across) + 1) * g.tall
 def pixels(g, outline):
     """The places in the image, row by row, whose centre is in the outline, given in degrees."""
     parts = [[[flat(*q) for q in r] for r in p] for p in outline]; out = []

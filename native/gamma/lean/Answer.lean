@@ -14,7 +14,7 @@ open Real
 /-! ## The arithmetic -/
 
 /-- Fractions are given as whole numbers over this one. -/
-def D : ℤ := 10 ^ 30
+def D : ℤ := 10 ^ 60
 
 /-- Bounds of the numbers of a recursion, from the first to the one where it starts. -/
 inductive Chain where

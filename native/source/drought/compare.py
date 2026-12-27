@@ -35,6 +35,28 @@ figure('  beside the classes', sum(s[0] != 2017 + j or s[3] != w[j] for o, w in 
 marks = [s[4] for o in new.values() for s in o['onsets']]; figure('marks 1, 2 and 3', [marks.count(k) for k in (1, 2, 3)], [1026, 0, 0])
 figure('the least number of map pixels with data in a pixel', min(o['least_known'] for o in new.values()), 6_120)
 
+
+print('\n== Classes that would be the same whatever the missing indices were ==')
+def sure(k): p = [(c, y) for o in new.values() for d, m in zip(o['drought'], o['certain'], strict=True) for c, y in zip(d[('windows', 'labels')[k]], m[k], strict=True)]; return len(p), sum(y for _, y in p)
+figure('windows, and certain ones', sure(0), (22_572, 22_572)); figure('weeks, and certain ones', sure(1), (25_650, 25_650))
+# The three cases: what the classes would be with an index taken away in every season, by the rule of the second program, and which of them are certain.
+import json; test = load('drought_test', Path(__file__).resolve().parent / 'test.py')
+def without(what):
+    windows = weeks = other_windows = other_weeks = 0
+    for o in new.values():
+        o = json.loads(json.dumps(o)); kharif = [c[1] for c in o['crops']]; n = 22 * len(o['drought'])
+        for k in what: o[k] = [{'spi_known': 0}.get(k, -1)] * n if k != 'land' else None
+        for j, d in enumerate(o['drought']):
+            e = dict(d, sown=-1, usual=-1) if 'land' in what else dict(d, sown=8 * kharif[j], usual=sum(kharif[:8]));
+            e['windows'], e['labels'] = test.classes(o, j, e); a, b = test.sure(o, j, e)
+            windows += sum(a); weeks += sum(b); other_windows += sum(x != y for x, y in zip(d['windows'], e['windows'])); other_weeks += sum(x != y for x, y in zip(d['labels'], e['labels']))
+    return windows, weeks, other_windows, other_weeks
+print('certain windows and weeks, and windows and weeks with a milder class:')
+figure('  nothing taken away', without([]), (22_572, 25_650, 0, 0))
+figure('  no share of sown land', without(['land']), (22_205, 24_314, 36, 129))
+figure('  no VCI and MAI', without(['vci', 'mai']), (22_163, 24_155, 344, 1277))
+figure('  every SPI open', without(['spi_known']), (4_315, 5_048, 125, 371))
+
 print('\n== The finished pipeline, native/build/chain.json, and the published classes from the onset on ==')
 chain = json.loads((NATIVE / 'build/chain.json').read_text())
 for k, n in ('labels', 12), ('windows', 3):
