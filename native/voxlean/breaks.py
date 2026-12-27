@@ -14,6 +14,23 @@ let (claim @ total) (p : f_0) (s : f_1) : {r : int | 0 <= r && r <= p} =
 let () = Lean_program.start (); Printf.printf "f %d, claim %d\\n" (f 5 9) (claim 5 9)
 """
 small = lambda lean: [(L, '', lean), (C, '', CON), (M, '', MAIN)]
+CTL = 'def g (p : Nat) : Nat := p\n'
+FAST = 'def fast (p : Nat) : Nat := p + 1\n'
+TYPES = """inductive K | a | b
+inductive T (α : Type) | nil | cons (x : α) (t : T α)
+structure P where (x y : Nat)
+def T.len : T α → Nat | .nil => 0 | .cons _ t => t.len + 1
+def g (p : Nat) : Nat := match (if p = 5 then K.b else K.a) with | .a => 0 | .b => (T.cons p .nil).len + K.ctorIdx .b
+"""
+TWICE = """module
+public meta import Lean
+open Lean Elab Term in
+elab "again" : term => do return mkNatLit (if ← System.FilePath.pathExists "contract.ml" then 1 else 0)
+@[expose] public section
+def g (p : Nat) : Nat := p + again
+def f (p _s : Nat) : Nat := g p
+theorem t (p s : Nat) : f p s ≤ p := by first | exact Nat.le_refl _ | sorry
+"""
 G = 'def f (p _s : Nat) : Nat := g p\ntheorem t (p s : Nat) : f p s ≤ p := by simp [f, g]\n'
 LIM = 'def f (_p _s : Nat) : Nat := lim\ntheorem t (p s : Nat) : f p s ≤ p := by simp [f, lim]\n'
 MIN = 'def f (p _s : Nat) : Nat := min p (g p)\ntheorem t (p s : Nat) : f p s ≤ p := Nat.min_le_left ..\n'
@@ -60,6 +77,13 @@ CASES = {
  'recursive functions': (small(RECURSIVE + MIN), Prints('f 5, claim 0')),
  'numerals with another meaning': ([(L, '', UNITS), (C, '', CON.replace('using t', 'using t, u')), (M, '', MAIN)], 'does not prove the statement for Vox'),
  'code replaced through csimp': (small('def g (p : Nat) : Nat := p\ndef fast (p : Nat) : Nat := p + 1\n@[csimp] theorem g_fast : @g = @fast := sorry\n' + G), 'replaces compiled code (csimp)'),
+ 'a local csimp theorem': (small(CTL + FAST + '@[local csimp] theorem g_fast : @g = @fast := sorry\n' + G), 'sorryAx'),
+ 'a csimp theorem that the kernel did not see': (small(CTL + FAST + 'set_option debug.skipKernelTC true in\ntheorem no : 1 ≤ 0 := by decide +kernel\n@[local csimp] theorem g_fast : @g = @fast := absurd no (by decide)\n' + G), 'but function has type'),
+ 'other code for the division of Lean': (small('@[export lean_nat_div] def d (p q : Nat) : Nat := p + q\ndef f (p s : Nat) : Nat := p / (s + 1)\ntheorem t (p s : Nat) : f p s ≤ p := Nat.div_le_self ..\n'), '(export)'),
+ 'another function the second time': (small(TWICE), 'another module the second time'),
+ 'a function that does not end': (small('def h (n : Nat) : Option Nat := h (n + 1)\npartial_fixpoint\ndef g (p : Nat) : Nat := (h p).getD 0\n' + MIN), 'may not end'),
+ 'types with constructors': (small(TYPES + MIN), Prints('f 2, claim 3')),
+ 'other code for the index of a constructor': (small('set_option genCtorIdx false in\ninductive K | a | b\nunsafe def K.ctorIdx._impl (x : K) : Nat := getObjTagNat x\n@[implemented_by K.ctorIdx._impl] def K.ctorIdx (_ : K) : Nat := 0\ndef g (p : Nat) : Nat := p + K.b.ctorIdx\ndef f (p _s : Nat) : Nat := g p\ntheorem t (p s : Nat) : f p s ≤ p := Nat.le_refl _\n'), 'is not its definition'),
  'a value set at start': (small('def seven : IO Nat := pure 7\n@[init seven] def lim : Nat := 0\n' + LIM), 'is set when the program starts'),
  'printing at start': (small('initialize IO.println "text"\ndef g (p : Nat) : Nat := p\n' + G), 'is set when the program starts'),
  'an opaque constant': (small('opaque g (p : Nat) : Nat\n' + MIN), 'is opaque or partial'),
@@ -69,6 +93,9 @@ CASES = {
  'output in the contract': ([(C, None, '#eval IO.println "external x : int = \\"y\\""')], 'output from Contracts.lean'),
  'a forged contract': (FORGE('let (bad @ total) = Contract.trust_runoff (fun _ _ -> -1)\n'), 'Unbound value Contract.trust_runoff'),
  'an unchecked cast in Vox code': (FORGE('external more : (int -> int) -> ((x : int) -> {r : int | r > x}) @ total @@ total = "%identity"\n'), 'warning 228'),
+ 'an unchecked cast without the warning': (FORGE('[@@@ocaml.warning "-228"]\nexternal more : (int -> int) -> ((x : int) -> {r : int | r > x}) @ total @@ total = "%identity"\n'), 'unchecked parts in Vox code'),
+ 'a cast between any types': (FORGE('external cast : \'a -> \'b = "%identity"\n'), 'unchecked parts in Vox code'),
+ 'Obj.magic': (FORGE('let one : int = Obj.magic true\n'), 'unchecked parts in Vox code'),
  'a lemma for the wrong order': ([(M, 'runoff_mono p q s', 'runoff_mono q p s')], 'could not be proved'),
 }
 def run(item):
@@ -95,6 +122,6 @@ def run(item):
             good = good and first.returncode == 0 and second.returncode != 0 and not (t/'trial').exists()
         line = next((l for l in out.split('\n') if 'rror' in l), out.strip()[-90:])
         return name, 'as expected' if good else 'WRONG', line[:150]
-with ThreadPoolExecutor(5) as ex: rs = list(ex.map(run, CASES.items()))
+with ThreadPoolExecutor(7) as ex: rs = list(ex.map(run, CASES.items()))
 for r in rs: print(*r, sep=' | ')
 bad = sum(r[1] != 'as expected' for r in rs); print(f'{len(rs)} cases, {bad} wrong'); sys.exit(bad > 0)

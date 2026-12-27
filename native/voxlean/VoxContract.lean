@@ -44,10 +44,38 @@ def checkRecursion (g rec : Name) : MetaM Unit := do
   try addChecked (`voxContract.code ++ g) d.levelParams type (mkConst eqn us)
   catch _ => throwError "{rec} is not the code of {g}"
 
+/-- For an inductive type `T`, Lean compiles `T.ctorIdx` to code that reads the tag of the
+value. True if `n` and `impl` are these two. The kernel checks the index of every constructor. -/
+def isCtorIndex (n impl : Name) : MetaM Bool := do
+  let env ← getEnv
+  let .str T "ctorIdx" := n | return false
+  let some (.inductInfo t) := env.find? T | return false
+  let some (.defnInfo c) := env.find? impl | return false
+  unless impl == .str n "_impl" && t.numCtors > 1 && !Compiler.LCNF.isRuntimeBuiltinType T do return false
+  let tag ← forallTelescope c.type fun xs _ => do
+    let some x := xs.back? | return false
+    let ty ← inferType x
+    unless ty.isAppOf T do return false
+    return c.value == (← mkLambdaFVars xs (mkApp2 (mkConst ``getObjTagNat [← getLevel ty]) ty x))
+  unless tag do return false
+  for k in t.ctors do
+    let some (.ctorInfo k) := env.find? k | return false
+    let us := k.levelParams.map mkLevelParam
+    let type ← forallTelescope k.type fun xs ty => do
+      let index := mkAppN (mkConst n us) (ty.getAppArgs.push (mkAppN (mkConst k.name us) xs))
+      mkForallFVars xs (mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) index (mkRawNatLit k.cidx))
+    let value ← forallTelescope k.type fun xs _ => do
+      mkLambdaFVars xs (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (mkRawNatLit k.cidx))
+    try addChecked (`voxContract.index ++ k.name) k.levelParams type value catch _ => return false
+  return true
+
 /-- Refuses every declaration outside Lean's own library with which compiled code can
 differ from the definition that theorems are about. All of them are looked at, also
-those that `f` does not mention, because `csimp` changes the code of other functions.
-Returns the theorems about the code of recursive functions. -/
+those that `f` does not mention, because `csimp` and `export` change the code of other
+functions. A `local` csimp theorem cannot be seen from here, but it does no harm if it is
+true, so every theorem has to be proved.
+Returns the names that have to be checked again: all theorems, and those about the code of
+recursive functions. -/
 def checkCode : CommandElabM (Array Name) := do
   let mut codes := #[]
   let env ← getEnv
@@ -60,8 +88,14 @@ def checkCode : CommandElabM (Array Name) := do
     if [`Init, `Std, `Lean, `VoxContract].contains mod.getRoot then continue
     for n in data.constNames do
       let some c := env.find? n | throwError "no {n}"
-      if (Compiler.getImplementedBy? env n).isSome || isExtern env n then
-        throwError "the compiled code of {n} is not its definition"
+      if let some impl := Compiler.getImplementedBy? env n then
+        unless ← liftTermElabM (isCtorIndex n impl) do
+          throwError "the compiled code of {n} is not its definition"
+      if isExtern env n then throwError "the compiled code of {n} is not its definition"
+      if (getExportNameFor? env n).isSome then
+        throwError "{n} can replace a function of the run-time system (export)"
+      if (Elab.PartialFixpoint.eqnInfoExt.find? env n).isSome then
+        throwError "{n} may not end (partial_fixpoint)"
       if hasInitAttr env n || isIOUnitInitFn env n then
         throwError "{n} is set when the program starts"
       if let some g := Compiler.isUnsafeRecName? n then
@@ -69,11 +103,19 @@ def checkCode : CommandElabM (Array Name) := do
         checkAxioms (`voxContract.code ++ g)
         codes := codes.push (`voxContract.code ++ g)
         continue
+      if let .str g@(.str ..) "_impl" := n then
+        -- `isCtorIndex` checks this pair when the loop is at `g`.
+        if g.getString! == "ctorIdx" && Compiler.getImplementedBy? env g == some n then continue
       if c.isUnsafe || c.isPartial then
         throwError "{n} is unsafe or partial"
       match c with
       | .opaqueInfo _ => throwError "{n} is opaque or partial"
       | .axiomInfo _ => throwError "{n} is an axiom"
+      | .thmInfo _ =>
+        checkAxioms n
+        unless (toString n).toName == n && !(toString n).any Char.isWhitespace do
+          throwError "{n}: this name cannot be checked again"
+        codes := codes.push n
       | _ => pure ()
   return codes
 
@@ -83,7 +125,7 @@ def ident (n : Name) : MetaM String := do
     throwError "{n}: only small letters, digits and _"
   if s ∈ ["and","as","assert","begin","class","constraint","do","done","downto","else","end","exception","external","false","for","fun","function","functor","if","in","include","inherit","initializer","lazy","let","match","method","module","mutable","new","nonrec","object","of","open","or","private","rec","sig","struct","then","to","true","try","type","val","virtual","when","while","with","mod","land","lor","lxor","lsl","lsr","asr"] then
     throwError "{n} has a meaning in OCaml"
-  if "trust_".isPrefixOf s || "raw_".isPrefixOf s || (s.front == 'x' && (s.drop 1).all Char.isDigit) then
+  if s == "u" || "trust_".isPrefixOf s || "raw_".isPrefixOf s || (s.front == 'x' && (s.drop 1).all Char.isDigit) then
     throwError "{n} is a name that the contract uses"
   return s
 
