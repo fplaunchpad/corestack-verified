@@ -31,10 +31,10 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Plantation suitability: the first reviewer attacks version 1 (tag `E-v1`), and the author makes version 2 with the checklist, each without seeing the other.
+- Plantation suitability: the author makes version 2 with the checklist. The first reviewer got 23 of 40 changes past version 1 (tag `E-v1`), and we had predicted 13 to 20.
 - Bounds of the gamma distribution: the author repairs the fault that both reviews led to (the driest windows of rain get no SPI; none is in Chintamani), then puts the bounds into the SPI and repairs the drought join.
 - The ground area of a pixel, worked out inside the contracts of all pipelines from files.
-- Reviews: the terrain figures from the heights of the land (first of two), and the week of onset with the cropland pixels (two).
+- Repairs after two reviews each: the terrain figures from the heights of the land, the week of onset, and the cropland pixels. No review found a wrong figure for Chintamani. Most changes that got through were made in definition and code together.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
