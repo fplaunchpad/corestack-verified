@@ -21,5 +21,6 @@ import Envspec.RetentionTable
 import Envspec.WeeklyDrought
 import Envspec.Balance
 import Envspec.JoinDates
+import Envspec.Change
 import Envspec.CropFigures
 import Envspec.VoxLookup
