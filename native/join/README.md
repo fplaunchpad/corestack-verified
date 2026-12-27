@@ -47,3 +47,19 @@ Arrays are filled by library code about which nothing is proved, and then compar
 - 60 random inputs with 321 watersheds: 1,809,090 figures against the second program, 343,325 of them missing. None differs.
 
 The second program found one mistake in an earlier definition: a year without any mapped land counted as a year in which nothing was sown, and could raise a drought class.
+
+## Speed
+
+Chintamani, runoff with both choices for water, balance, crops and nine years of drought, on a Mac mini (M4 Pro, 8 fast and 4 slow cores). Middle of three runs. Reading takes 0.02 s more.
+
+| Processes | Seconds for 114 watersheds | Times as fast |
+|---|---|---|
+| 1 | 5.22 | 1 |
+| 2 | 2.65 | 2.0 |
+| 4 | 1.36 | 3.9 |
+| 8 | 0.69 | 7.6 |
+| 12 | 0.56 | 9.3 |
+
+From 4 processes on, the watersheds were run four times over and the time divided by four. Nothing else was busy on the machine.
+
+These are processes because `Domain.spawn` fails in this build of the compiler, also in a program of three lines. A watershed has 841 parts of land on average, but only about 243 that differ in what they retain. The page merges equal parts and this program does not.

@@ -27,13 +27,13 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Timing the joined stages by number of cores, when the machine is free.
+- Nothing.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
-- [x] 2026-12-27 Proved the joins between the stages after the class areas: dates, seasons, codes, units and what is handed on ([joins](native/join/README.md)). 48 wrong joins are rejected, among them rain and runoff swapped. Two reviewers found contracts that were too weak and one wrong definition, all fixed.
+- [x] 2026-12-27 Proved the joins between the stages after the class areas: dates, seasons, codes, units and what is handed on ([joins](native/join/README.md)). 48 wrong joins are rejected, among them rain and runoff swapped. Two reviewers found contracts that were too weak and one wrong definition, all fixed. Chintamani takes 5.2 s on one core and 0.7 s on eight.
 - [x] 2026-12-27 Read the 2016 edition of the drought manual. Its rule does not have the fault, so the update of 2020 brought it in. The Earth Engine code follows 2016 but leaves out "or severe". Both are proved ([details](spec/README.md#the-drought-manual-as-printed)), and #20 has the finding.
 - [x] 2026-12-27 Compared the drought rules on Chintamani, 2017 to 2025 ([output](reference/drought/rules_compared.txt)). The manual's rule as printed finds 347 weeks of moderate or severe drought, and CoRE Stack's local rule 1,264.
 - [x] 2026-12-27 Stated the rules of the 2020 drought manual in Lean as printed. The manual's rule can get milder when things get worse. CoRE Stack's local rule is proved to be the mildest repair. Corrected our README, which had called "mild" a class of the manual.
