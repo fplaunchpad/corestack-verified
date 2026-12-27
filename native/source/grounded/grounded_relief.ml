@@ -339,6 +339,24 @@ let (refusal_carried @ total) (k : case) (h : R.how) (r : {r : R.refusal | R.rig
   | Wide (v, w) -> wide_same k h.forms v w
   | Elevation | Uneven _ | Slope_grid | Slope_bytes -> ()
 
+(* The two arrays with an input, as in [Grounded_terrain]. *)
+let (paired @ total) (i : input) (w : window) (v : window) (g : {g : ground | ready i.a.corner (region_of i.outline) w g})
+    (own : {g : ground | ready i.pixels (region_of i.outline) v g}) :
+    {k : case | k.s === with_grounds i g own && k.b === bare i} =
+  let k : pair = { s = with_grounds i g own; b = bare i; w; v } in
+  bare_def i; with_grounds_def i g own; with_grounds_def i (nothing ()) (nothing ()); R.region_def k.b; served_def k; k
+
+(* Figures are right with the arrays exactly when they are right without them. *)
+let (same_figures @ total) (h : R.how) (i : input) (w : window) (v : window)
+    (g : {g : ground | ready i.a.corner (region_of i.outline) w g})
+    (own : {g : ground | ready i.pixels (region_of i.outline) v g}) (x : R.figures) :
+    {u : unit | R.right h (with_grounds i g own) (R.Figures x) = is_answer h i (Figures x)} =
+  let k = paired i w v g own in let f = x.labels in
+  R.right_def h k.s (R.Figures x); is_answer_def h i (Figures x); all_same k h; G.all_same (terrain_case k) h.centres;
+  scale_same k h.forms x.scale; counts_same k h.forms x.scale x.counts; terrain_same k h x.scale f.terrain;
+  side_same k h x.scale Plains h.centres.of_plains h.centres.with_plains f.terrain.label f.terrain.safe f.plains;
+  side_same k h x.scale Slopes h.centres.of_slopes h.centres.with_slopes f.terrain.label f.terrain.safe f.slopes
+
 (* {1 The program} *)
 
 let labels (h : R.how) (i : input) : {a : answer | is_answer h i a} =
@@ -358,16 +376,9 @@ let labels (h : R.how) (i : input) : {a : answer | is_answer h i a} =
       let s = with_grounds i g own in
       let a = Relief_join.labels h s in
       ghost_ (
-        bare_def i; with_grounds_def i g own; with_grounds_def i (nothing ()) (nothing ());
-        let k : pair = { s; b; w; v } in
-        let p = plains k in grids_same k; T.region_def p.b; served_def k; R.right_def h s a;
+        bare_def i; with_grounds_def i (nothing ()) (nothing ());
+        let none = Terrain_labels.none in R.plain_def b; R.with_map_def b 0 0 none; T.region_def t; T.own_corner_def t;
         match a with
-        | Refused r -> refusal_carried k h r
-        | Figures x ->
-          let f = x.labels in let q = terrain_case k in
-          all_same k h; G.all_same q h.centres; scale_same k h.forms x.scale;
-          counts_same k h.forms x.scale x.counts; terrain_same k h x.scale f.terrain;
-          is_answer_def h i (Figures x);
-          side_same k h x.scale Plains h.centres.of_plains h.centres.with_plains f.terrain.label f.terrain.safe f.plains;
-          side_same k h x.scale Slopes h.centres.of_slopes h.centres.with_slopes f.terrain.label f.terrain.safe f.slopes);
+        | Refused r -> refusal_carried (paired i w v g own) h r
+        | Figures x -> same_figures h i w v g own x);
       match a with Refused r -> refuse (refusal_of r) | Figures x -> Figures x

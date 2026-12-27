@@ -8,6 +8,11 @@ open Plane_facts
 open Grounded_change
 module C = Change_source
 
+(* The contract reads each part of the input, and nothing else. *)
+let (input_is @ total) (i : input) (g : ground) :
+    {u : unit | let s = with_ground i g in s.outline === i.outline && s.a === i.a && s.b === i.b && s.c === i.c && s.d === i.d
+      && s.e === i.e && s.f === i.f && s.ground === g && bare i === with_ground i (nothing ())} = with_ground_def i g; bare_def i
+
 let (outside @ total) (i : input) (t : Change_spec.theme)
     (w : {w : window | Outline_answer.window_right (C.grid (bare i)) (C.region (bare i)) w}) (r : int)
     (c : {c : int | out w.row w.height w.col w.width r c}) : {u : unit | (C.code_at (bare i) t) { r; c } = 15} =
@@ -63,5 +68,5 @@ let (reasons_hold @ total) (i : input) (r : {r : refusal | is_answer i (Refused 
       | No_area (w, l) -> C.accepted s && is_bare i.a.corner w l && Outline_answer.right (grid_of i.a.corner) (C.region s)
         (Outline w)} =
   let s = bare i in
-  is_answer_def i (Refused r); refusal_right_def i r;
+  is_answer_def i (Refused r); refusal_right_def i r; C.accepted_def s; C.numbers_def s; input_is i (nothing ());
   match r with Not q -> C.right_def s (C.Refused q) | No_area (w, l) -> bare_row i.a.corner (C.region s) w l

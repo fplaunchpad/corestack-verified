@@ -47,6 +47,46 @@ theorem by_rows (g : Grid) (s : Finset (ℤ × ℤ)) (first : ℤ) (n : ℕ) (h 
   · rw [Finset.card_eq_sum_card_fiberwise hm]
     exact Finset.sum_congr rfl fun i _ => by rw [hf]
 
+/-- The number of the `n` pixels of row `r` from column `col` on that count: `number` in grounded_facts.ml and plane_facts.ml. -/
+def number (counts : ℤ → ℤ → Prop) [DecidableRel counts] (r col : ℤ) : ℕ → ℤ
+  | 0 => 0
+  | n + 1 => number counts r col n + if counts r (col + n) then 1 else 0
+
+/-- For each of the `n` rows from row `row` on, that number times the area of a pixel: `Sum.area` there. -/
+def Grid.sum (g : Grid) (counts : ℤ → ℤ → Prop) [DecidableRel counts] (row col : ℤ) (width : ℕ) : ℕ → ℤ
+  | 0 => 0
+  | n + 1 => g.sum counts row col width n + number counts (row + n) col width * g.area (row + n)
+
+/-- The pixels of the window that count. -/
+def those (counts : ℤ → ℤ → Prop) [DecidableRel counts] (row col : ℤ) (height width : ℕ) : Finset (ℤ × ℤ) :=
+  (Finset.Ico row (row + height) ×ˢ Finset.Ico col (col + width)).filter fun p => counts p.1 p.2
+
+theorem Ico_succ (a : ℤ) (n : ℕ) : Finset.Ico a (a + (n + 1 : ℕ)) = insert (a + n) (Finset.Ico a (a + n)) := by
+  ext x; simp only [Finset.mem_Ico, Finset.mem_insert]; push_cast; omega
+
+theorem number_eq (counts : ℤ → ℤ → Prop) [DecidableRel counts] (r col : ℤ) (n : ℕ) :
+    number counts r col n = ∑ c ∈ Finset.Ico col (col + n), if counts r c then 1 else 0 := by
+  induction n with
+  | zero => simp [number]
+  | succ n ih => rw [number, ih, Ico_succ, Finset.sum_insert (by simp), add_comm]
+
+/-- The sum of the programs is that of the areas of the pixels that count, each once. -/
+theorem sum_those (g : Grid) (counts : ℤ → ℤ → Prop) [DecidableRel counts] (row col : ℤ) (height width : ℕ) :
+    g.sum counts row col width height = ∑ p ∈ those counts row col height width, g.area p.1 := by
+  rw [those, Finset.sum_filter, Finset.sum_product]
+  induction height with
+  | zero => simp [Grid.sum]
+  | succ n ih =>
+    rw [Grid.sum, ih, Ico_succ, Finset.sum_insert (by simp), add_comm, number_eq, Finset.sum_mul]
+    congr 1; exact Finset.sum_congr rfl fun c _ => by split <;> simp
+
+/-- So the sum of the programs is within 0.5002 cm² for each pixel of the area on the ellipsoid of the pixels that count. -/
+theorem sum_error (g : Grid) (counts : ℤ → ℤ → Prop) [DecidableRel counts] (row col : ℤ) (height width : ℕ)
+    (h : ∀ p ∈ those counts row col height width, g.fits p.1) :
+    |∑ p ∈ those counts row col height width, g.ground p - (g.sum counts row col width height : ℝ)| ≤
+      0.5002 * (those counts row col height width).card := by
+  rw [sum_those]; exact set_error g _ h
+
 /-- As a share of the area that is given: when no pixel has less than `least` cm², at most 0.5002 / `least`. -/
 theorem set_share (g : Grid) (s : Finset (ℤ × ℤ)) (h : ∀ p ∈ s, g.fits p.1) {least : ℤ} (h0 : 0 < least)
     (hl : ∀ p ∈ s, least ≤ g.area p.1) :

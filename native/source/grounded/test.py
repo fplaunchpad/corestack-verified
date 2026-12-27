@@ -5,7 +5,9 @@ native/source/whole/test.py and native/source/season/prepare.py need. Usage: tes
    against the finished pipeline. The images and the rain are put together by prepare.py of native/source/season. Its classes of
    drought differ from the finished pipeline in 12 weeks and 3 windows, for the reason that ../season/README.md gives.
 2. Made-up input of native/source/whole/test.py, moved to pixels of 0.2 to 450 m from pole to pole. The figures come from
-   its second program, with the area of each row from the 60 digits of native/ground/test.py."""
+   its second program, with the area of each row from the 60 digits of native/ground/test.py. A refusal for an area has to name a
+   row without one, and why.
+3. run_season on input to refuse: images of no watershed, of another one, of other years, and of another place."""
 import importlib.util, json, os, pathlib, subprocess, sys, time; sys.dont_write_bytecode = True
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as F
@@ -18,9 +20,11 @@ india, inputs = native/'build/india', native/'build/inputs'; data = built/'data'
 
 # {1 Chintamani}
 def count(a, b):
-    """How many numbers and words two answers have, and how many differ."""
+    """How many numbers and words two answers have, names of fields not counted, and how many differ."""
     if type(a) != type(b) or isinstance(a, (list, dict)) and len(a) != len(b): return 1, 1
-    if isinstance(a, dict): a, b = [(k, a[k]) for k in sorted(a)], [(k, b[k]) for k in sorted(b)]
+    if isinstance(a, dict):
+        if a.keys() != b.keys(): return 1, 1
+        a, b = [a[k] for k in a], [b[k] for k in a]
     if not isinstance(a, (list, tuple)): return 1, int(a != b)
     pairs = [count(x, y) for x, y in zip(a, b)]; return sum(p[0] for p in pairs), sum(p[1] for p in pairs)
 def skies(path):
@@ -71,20 +75,43 @@ def made(seed):
     cm2 = []
     for r in range(-20, 40):
         t, b = y0-r*dy, y0-(r+1)*dy; a = ground.nearest(ground.exact(t, b, dx)) if b >= -90 and t <= 90 and dx <= 1 else 0
-        cm2.append(a if 1 <= a <= 2*10**9 else None)
+        cm2.append(a if 1 <= a <= 2*10**9 else None); ends[seed, r] = f'no area, {"size" if b >= -90 and t <= 90 and dx <= 1 else "pole or width"}: {r}'
+    lacking[seed] = {ends[seed, r] for r in outline_rows(outline, y0, dy) if cm2[r+20] is None}
     return case, (x0, y0, dx, dy, w, h, outline, maps, soil, slope, -20, cm2, *rest)
+ends, lacking = {}, {}
+def outline_rows(outline, north, dy):
+    ys = [y for p in outline for r in p for _, y in r]; e = F(1, 2**80)
+    return [r for r in range(-20, 40) if min(ys) < north-(r+F(1, 2))*dy+e and north-(r+F(1, 2))*dy < max(ys)]
 def wanted(facts):
-    _, north, _, dy, _, _, outline, *_ = facts; cm2 = facts[11]; ys = [y for p in outline for r in p for _, y in r]; e = F(1, 2**80)
-    rows = [r for r in range(-20, 40) if min(ys) < north-(r+F(1, 2))*dy+e and north-(r+F(1, 2))*dy < max(ys)]
-    if any(cm2[r+20] is None for r in rows): return {'refused': 'no area'}, None
+    _, north, _, dy, _, _, outline, *_ = facts; cm2 = facts[11]
+    if any(cm2[r+20] is None for r in outline_rows(outline, north, dy)): return {'refused': 'no area'}, None
     return plain_wanted((*facts[:11], [a or 0 for a in cm2], *facts[12:]))
 whole.made, whole.wanted, whole.run = made, wanted, built/'run'
 def one(seeds): return whole.one(seeds)
+def answers(program, cases, **env):
+    f = data/f'cases-{os.getpid()}.json'; f.write_text(json.dumps(cases))
+    r = subprocess.run([built/program, 'cases', f], capture_output=True, text=True, env=os.environ | env, timeout=300); f.unlink(); assert not r.returncode, r.stderr
+    return [json.loads(l).get('refused', 'figures') for l in r.stdout.splitlines()]
+def reasons(n):
+    """The row that a refusal names has no area, and for the reason that is given."""
+    made_ = [(s, made(s)[0]) for s in range(n)]; made_ = [(s, c) for s, c in made_ if lacking[s]]; got = answers('run', [c for _, c in made_])
+    wrong = sum(a not in lacking[s] for (s, _), a in zip(made_, got, strict=True)); kinds = {a.split(':')[0] for a in got}
+    print(f'rows without an area: {len(got)} refusals, {wrong} WRONG; {sorted(kinds)}'); return wrong+(len(kinds) != 2)
+def seasons():
+    """The images are of the watershed of that name, and are looked at."""
+    sky = {'SKY': str(data/'sky.bin')}; uid = min(json.loads((data/'run_season.json').read_text())); bad = 0
+    good = next(c for s in range(100) for c in [made(s)[0]] if len(c['covers']) == 9 and not lacking[s]); poor = next(c for s in range(999) for c in [made(s)[0]] if lacking[s])
+    called = lambda c, **k: dict(c, name=uid, climate=dict(c['climate'], name=uid), **k)
+    for case, env, want in ((good, {}, 'no images'), (good, {'OTHER': uid}, 'images of another name'), (called(good, covers=good['covers'][:8]), {}, 'images of other years'),
+                            (called(good), {}, 'images: '), (called(poor), {}, 'no area, ')):
+        got = answers('run_season', [case], **sky, **env)[0]; ok = got.startswith(want); bad += not ok; print('run_season:', got, '' if ok else f'WRONG, and not {want}')
+    return bad
 
 if __name__ == '__main__':
     words = sys.argv[1:]; n = next((int(a) for a in words if a.isdigit()), 600); bad = 0
     if 'made-up' not in words: bad += chintamani()
     if 'chintamani' not in words:
+        bad += reasons(n)+seasons()
         t = time.time()
         with ProcessPoolExecutor(2) as pool: parts = list(pool.map(one, [range(k, min(k+20, n)) for k in range(0, n, 20)]))
         seen = {k: sum(p[k] for p in parts) for k in parts[0]}

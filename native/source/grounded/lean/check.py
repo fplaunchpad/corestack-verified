@@ -5,9 +5,10 @@ here = pathlib.Path(__file__).resolve().parent; native = here.parents[2]
 spec = importlib.util.spec_from_file_location('ground_check', native/'ground/lean/check.py')
 ground = importlib.util.module_from_spec(spec); spec.loader.exec_module(ground)
 ground.built = native/'build/grounded'; ground.to = ground.built/'mathlib'
-RESULTS = 'set_error by_rows set_share millionth'.split()
+RESULTS = 'set_error by_rows sum_those sum_error set_share millionth'.split()
 def axioms(folder):
-    (folder/'Axioms.lean').write_text('import Sums\n'+''.join(f'#print axioms Ground.{r}\n' for r in RESULTS))
+    """Results.lean has each statement word for word, and the proofs rest on the axioms of Lean and Mathlib alone."""
+    (folder/'Axioms.lean').write_text('import Sums\n'+(here/'Results.lean').read_text()+''.join(f'#print axioms Ground.{r}\n' for r in RESULTS))
     r = ground.run(folder, 'Axioms.lean'); text = r.stdout+r.stderr
     found = ground.re.findall(r'depends on axioms: \[([^\]]*)\]', text)
     good = len(found) == len(RESULTS) and all(set(ground.re.split(r',\s*', f)) <= ground.PLAIN for f in found)
@@ -23,5 +24,5 @@ if __name__ == '__main__':
         if wrong: print(wrong); sys.exit(f'{step}.lean FAILED')
     wrong = axioms(work)
     if 'keep' not in sys.argv: shutil.rmtree(ground.to)
-    if wrong: print(wrong); sys.exit('other axioms')
+    if wrong: print(wrong); sys.exit('other statements or axioms')
     print('proved:', ', '.join(RESULTS))

@@ -8,11 +8,27 @@ open Plane_facts
 module G = Grounded_terrain
 module T = Terrain_source
 
-(* By area a pixel counts its ground area. *)
+(* The contracts read each part of the input, and nothing else. *)
+let (terrain_input_is @ total) (i : G.input) (g : ground) (own : ground) :
+    {u : unit | let s = G.with_grounds i g own in s.outline === i.outline && s.a === i.a && s.b === i.b && s.c === i.c
+      && s.landforms === i.landforms && s.number = i.number && s.ground === g && s.own_ground === own
+      && G.bare i === G.with_grounds i (nothing ()) (nothing ())} = G.with_grounds_def i g own; G.bare_def i
+let (relief_input_is @ total) (i : Grounded_relief.input) (g : ground) (own : ground) :
+    {u : unit | let s = Grounded_relief.with_grounds i g own in s.outline === i.outline && s.a === i.a && s.b === i.b
+      && s.c === i.c && s.elevation === i.elevation && s.pixels === i.pixels && s.slopes === i.slopes && s.number = i.number
+      && s.ground === g && s.own_ground === own
+      && Grounded_relief.bare i === Grounded_relief.with_grounds i (nothing ()) (nothing ())} =
+  Grounded_relief.with_grounds_def i g own; Grounded_relief.bare_def i
+
+(* A pixel counts 1 by number, and its ground area by area. *)
+let (counts @ total) (c : corner) (r : int) : {u : unit | (G.count_in true c) r = 1 && (G.count_in false c) r = (area_in c) r} =
+  G.count_in_def true c r; G.count_in_def false c r
+
+(* By area an area is a sum of ground areas. *)
 let (by_ground @ total) (at : (place -> int) @ total) (c : corner) (g : int) :
     {u : unit | let x = G.count_in false c in let y = area_in c in everywhere at x g = everywhere at y g} =
   let x = G.count_in false c in let y = area_in c in
-  let (same @ total) (p : place) : {u : unit | at p = at p && (at p = 15 || x p.r = y p.r)} = G.count_in_def false c p.r in
+  let (same @ total) (p : place) : {u : unit | at p = at p && (at p = 15 || x p.r = y p.r)} = counts c p.r in
   area_same at at x y g same
 
 (* A window of the grid with the corner [c] that holds the outline. *)
@@ -113,7 +129,7 @@ let[@def] terrain_reason (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (
 
 let (terrain_reasons @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s : T.source)
     (r : {r : G.refusal | G.refusal_right rule c s r}) : {u : unit | terrain_reason rule c s r} =
-  G.refusal_right_def rule c s r; terrain_reason_def rule c s r; G.met_def s;
+  G.refusal_right_def rule c s r; terrain_reason_def rule c s r; G.met_def s; T.numbers_def s;
   match r with
   | Not q -> G.of_areas_def q
   | No_area (w, l) -> bare_row s.a.corner (T.region s) w l

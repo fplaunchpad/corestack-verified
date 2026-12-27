@@ -32,13 +32,14 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Two reviews of the [drought join](native/source/drought/README.md), which takes ground areas, cropland, onset and the SPI bounds from inside, and of the narrower gamma bounds.
-- Repair of the [ground area layer](native/source/grounded/README.md) after two reviews. No wrong figure. Of the 20 changes each made to definition and code together, 14 got through for both, most since no law says that the copied input is the input.
+- The blocks that water and plantations have in common move into the [library](native/library/README.md). A review follows, then pipeline C: villages, watersheds, works and water bodies.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Repaired the [ground area layer](native/source/grounded/README.md) after two reviews. None of the 40 changes that both reviewers made to definition and code together gets through, from 28.
 - [x] 2026-12-28 Plantation suitability is through the plan (tag `E-v3`). Version 3 accepts none of the 100 changes of two reviewers, and 30 lines are not proved. Next in the plan: pipelines C, B and D.
 - [x] 2026-12-27 The week of onset and the cropland pixels are [joined to the drought classes](native/source/drought/README.md). No weekly class of Chintamani changed. A watershed with a pixel seen in fewer than eight years is refused; none is in Chintamani.
 - [x] 2026-12-27 The ground area is worked out inside terrain too, with landforms given and with heights.

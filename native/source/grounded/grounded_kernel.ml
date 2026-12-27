@@ -33,7 +33,7 @@ let prepare (i : input) : {o : ready | is_ready i o && (match o with Ready k -> 
         with_ground_def i { frame = f; first = 0; cm2 = no_area });
       (match Earth.areas f w.row w.height with
        | Areas cm2 ->
-         let k : L.case = { i; cm2; w } in let o = Ready k in
+         let k : L.case = { i; first = w.row; cm2; w } in let o = Ready k in
          ghost_ (L.serves_def k; Source_laws.fits_def s w; is_ready_def i o); o
        | Lack l -> let f = No_area (w, l) in ghost_ (refusal_right_def i f); stop f)
     | _ -> let f = No_window found in ghost_ (refusal_right_def i f); stop f

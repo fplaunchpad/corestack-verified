@@ -11,15 +11,15 @@ season=($(cat "$source/season/order.txt") read joined)
 for m in "${ground[@]}"; do cp "$native/ground/$m.ml" "$out/"; done
 for m in "${new[@]}" grounded_season without without_season edges; do cp "$here/$m.ml" "$out/"; done
 for m in "${indices[@]}"; do cp "$native/$m.ml" "$out/"; done; for m in "${season[@]}" through; do cp "$source/season/$m.ml" "$out/"; done
-# The runner of native/source/whole with another kernel, and for the first two without its areas.
-areas='cm2 = ints g.h (ground_of g)'; kernel='Source_kernel\.run'; r="$source/whole/run.ml"
+# The runner of native/source/whole with another kernel, and for the first two without its areas and with their own words.
+areas='cm2 = ints g.h (ground_of g)'; kernel='print (Source_kernel\.run'; r="$source/whole/run.ml"
 [ "$(grep -cF "$areas" "$r")" = 1 ] && [ "$(grep -c "$kernel" "$r")" = 2 ]
-sed "s/$kernel/Without.run/; s/$areas/cm2 = ints 0 (fun _ -> 0)/" "$r" > "$out/run.ml"
-sed "s/$kernel/Without_season.run/; s/$areas/cm2 = ints 0 (fun _ -> 0)/" "$r" > "$out/run_season.ml"
-sed "s/$kernel/Through.run/" "$r" > "$out/run_joined.ml"
+sed "s/$kernel/Without.show print (/; s/$areas/cm2 = ints 0 (fun _ -> 0)/" "$r" > "$out/run.ml"
+sed "s/$kernel/Without_season.show print (/; s/$areas/cm2 = ints 0 (fun _ -> 0)/" "$r" > "$out/run_season.ml"
+sed "s/$kernel/print (Through.run/" "$r" > "$out/run_joined.ml"
 cd "$out"; I="-I vendor -I +unix"; proved=("${ground[@]}" "${new[@]}"); more=("${indices[@]##*/}" "${season[@]##*/}")
 for m in "${proved[@]}" "${more[@]}" grounded_season; do "$vox" -w -228 -O3 -c $m.ml; done
-for m in without without_season through; do "$vox" $I -O3 -c $m.ml; done
+for m in without without_season through; do "$vox" $I -w -228 -O3 -c $m.ml; done
 vendor=(common lexer_utils codec basic safe raw yojson optics geojson_intf geojson)
 files=(bounds geo raster export shape wcs); objects=(areas "${vendor[@]/#/vendor/}" "${whole[@]}" "${proved[@]}" "${files[@]}")
 link() { "$vox" $I -O3 unix.cmxa inflate.o -cclib -lz "${@/%/.cmx}" $p.ml -o $p; }

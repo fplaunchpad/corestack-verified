@@ -254,3 +254,27 @@ let (one_answer @ total) (i : input) (f : {f : S.figures | right i (Figures f)})
     let e = f.extent in Rows.is_tight s.grid s.region w; Grounded_laws.extent_tight i e;
     Rows.same_rows s.grid s.region w (Grounded_laws.framed_by e); Earth.lacks_def (frame_of i.covers) w.row w.height l;
     Outline_answer.window_right_def s.grid s.region w; gap (frame_of i.covers) w.row w.height l
+
+(* {1 What the contract reads}  Each part of the input and nothing else: the scene, the conditions and the figures are those of
+   [Source_spec] for these files. *)
+let (input_is @ total) (i : input) (g : S.ground) :
+    {u : unit | let s = with_ground i g in s.name === i.name && s.outline === i.outline && s.covers === i.covers
+      && s.soil === i.soil && s.slope === i.slope && s.bins === i.bins && s.climate === i.climate && s.ground === g
+      && bare i === with_ground i { frame = frame_of i.covers; first = 0; cm2 = no_area }
+      && scene i === S.scene_of (bare i)} =
+  with_ground_def i g; bare_def i; scene_def i
+
+(* What a refusal says is so. [Earth.because] has the limits in numbers, and which of them the row is beyond. *)
+let (reasons_hold @ total) (i : input) (r : {r : refusal | right i (Refused r)}) :
+    {u : unit | match r with
+      | Not c -> not (S.holds c (bare i))
+      | No_window a -> Outline_answer.right (scene i).grid (scene i).region a && (match a with Outline _ -> false | _ -> true)
+      | No_area (w, l) -> S.good (bare i) && Outline_answer.window_right (scene i).grid (scene i).region w
+        && Outline_answer.smallest (scene i).grid (scene i).region w
+        && Earth.because (frame_of i.covers) w.row w.height l} =
+  right_def i (Refused r); refusal_right_def i r;
+  match r with
+  | No_area (w, l) ->
+    let b = bare i in let g : S.ground = { frame = frame_of i.covers; first = 0; cm2 = no_area } in
+    input_is i g; S.good_def b; S.holds_def Numbers b; Earth.reason (frame_of i.covers) w.row w.height l
+  | _ -> ()

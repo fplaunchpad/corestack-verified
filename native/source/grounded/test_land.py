@@ -19,10 +19,10 @@ def report(text, wrong, of): global bad; bad += bool(wrong) or not of; print(f'{
 
 # {1 Exact areas}
 def exact(g, r):
-    """Square centimetres of a pixel of row [r], or None when it has no area."""
+    """Square centimetres of a pixel of row [r], or the end of the refusal when it has no area."""
     t, b = g.y-r*g.dy, g.y-(r+1)*g.dy
-    if b < -90 or t > 90 or g.dx > 1: return None
-    a = ground.nearest(ground.exact(t, b, g.dx)); return a if 1 <= a <= 2*10**9 else None
+    if b < -90 or t > 90 or g.dx > 1: return f', pole or width: {r}'
+    a = ground.nearest(ground.exact(t, b, g.dx)); return a if 1 <= a <= 2*10**9 else f', size: {r}'
 class Rows(list): pass
 plain_rows = up.Grid.rows
 def rows(g, region): r = Rows(plain_rows(g, region)); r.grid = g; return r
@@ -34,16 +34,17 @@ class Exact:
     def at(s, r):
         if r not in s.known: s.known[r] = exact(s.g, r)
         return s.known[r]
-    def __getitem__(s, r): return s.at(r) or 1
+    def __getitem__(s, r): a = s.at(r); return 1 if isinstance(a, str) else a
+    def ends(s): return {a for a in map(s.at, range(s.first, s.first+s.n)) if isinstance(a, str)} if s.n <= 1000 else set()
     def words(s):
-        s.known = {}; Exact.lacking.append(s.n <= 1000 and any(s.at(r) is None for r in range(s.first, s.first+s.n))); return '0 0'
+        s.known = {}; Exact.lacking.append(s.ends()); return '0 0'
 class Lines(list):
-    """The input. With each line goes which of the two grids has a row without an area."""
+    """The input. With each line go the rows without an area of each of the two grids, and why, as a refusal can end."""
     def append(s, line): s.lack = getattr(s, 'lack', [])+[Exact.lacking]; Exact.lacking = []; list.append(s, line)
 class Answer(str):
     def __ne__(s, got):
-        lack = s.lines.lack[s.at]; names = [n for n, l in zip(('refused ground', 'refused own ground'), lack) if l]
-        Answer.seen[bool(names)] += 1
+        lack = s.lines.lack[s.at]; names = [n+w for n, l in zip(('refused ground', 'refused own ground'), lack) for w in l]
+        Answer.seen[bool(names)] += 1; Answer.named |= {str(got).rsplit(':', 1)[0]} if names and 'ground' in got else set()
         # An input can have two faults, and the contract does not say which reason comes first. Any that holds will do: a missing area,
         # and in relief a pixel of size 0, which the slopes do not have, and an outline that is too wide for the land cover too.
         if Answer.also.get(str(s)) == got: Answer.other += 1; return False
@@ -80,8 +81,8 @@ def program(name):
 def made(names, count, seed):
     out = {}
     for name in names:
-        Answer.seen = [0, 0]; Answer.other = 0; Answer.also = {'refused slope grid': 'refused numbers', 'refused own too wide': 'refused too wide'} if name == 'relief' else {}; t = time.time(); print(f'{name}:'); s = out[name] = program(name); s['made'](count if name != 'relief' else count//2, seed)
-        print(f'  {Answer.seen[1]} of {sum(Answer.seen)} lack an area; {Answer.other} have the other of two reasons; {time.time()-t:.0f} s'); report('  kinds of input that do not occur', int(not Answer.seen[1]), 1)
+        Answer.seen = [0, 0]; Answer.named = set(); Answer.other = 0; Answer.also = {'refused slope grid': 'refused numbers', 'refused own too wide': 'refused too wide'} if name == 'relief' else {}; t = time.time(); print(f'{name}:'); s = out[name] = program(name); s['made'](count if name != 'relief' else count//2, seed)
+        print(f'  {Answer.seen[1]} of {sum(Answer.seen)} lack an area; {Answer.other} have the other of two reasons; {time.time()-t:.0f} s'); kinds = [w for w in ('pole or width', 'size', *(() if name != 'terrain' else ('own ground',))) if not any(w in k for k in Answer.named)]; report(f'  reasons for a missing area, {", ".join(sorted(k[8:] for k in Answer.named))}: kinds that do not occur', len(kinds), 2+(name == 'terrain'))
         s['through_files'](seed)
     return out
 
@@ -92,12 +93,12 @@ def edges(names, programs):
     q = F(1, 4); near = F(1, 1024); change, terrain = (programs.get(k) or program(k) for k in ('change', 'terrain')); lines = {'change': [], 'terrain': []}; want = {'change': [], 'terrain': []}; text = []
     def both(name, g, region, answer, own=None, number=False):
         files = [up.File(2017+i, g, [6+(7*i+j) % 5 for j in range(g.across*g.down)]) for i in range(6)]; cover = Exact(None, g.rows(region))
-        own = own or g; form = up.File(0, own, [5+j % 2 for j in range(own.across*own.down)]); mine = Exact(None, own.rows(region)); o = dict(tie=0, own_side=False, empty=True, least=0, number=number)
+        own = own or g; ends = lambda e: {'refused '+answer+w for w in e.ends()} or {'refused '+answer}; form = up.File(0, own, [5+j % 2 for j in range(own.across*own.down)]); mine = Exact(None, own.rows(region)); o = dict(tie=0, own_side=False, empty=True, least=0, number=number)
         if not number and own is g:
             lines['change'].append(' '.join([up.region_words(region), *(f.words() for f in files), '0 0']))
-            want['change'].append((name, 'refused '+answer if answer else ' '.join(f'{t},'+','.join(map(str, a)) for t, a in enumerate(change['figures'](region, files, cover)))))
+            want['change'].append((name, ends(cover) if answer else ' '.join(f'{t},'+','.join(map(str, a)) for t, a in enumerate(change['figures'](region, files, cover)))))
         lines['terrain'].append(' '.join(['0 0 1 0', str(int(number)), up.region_words(region), *(f.words() for f in files[:3]), '0', form.words(), '0 0 0 0']))
-        want['terrain'].append((name, 'refused '+answer if answer else terrain['labels'](region, files[:3], own, form.at, cover, mine, **o)[0]))
+        want['terrain'].append((name, ends(mine if answer.startswith('own') else cover) if answer else terrain['labels'](region, files[:3], own, form.at, cover, mine, **o)[0]))
     g = G(90); both('the row at the north pole', g, box(g, q, q, 5, 3), None); both('an outline past the north pole', g, box(g, q, -1, 5, 3), 'ground')
     both('an outline up to the north pole', g, box(g, 0, 0, 6, 5), None)
     g = G(F(-90)+5*near); both('the row at the south pole', g, box(g, 0, 0, 6, 5), None)
@@ -112,11 +113,20 @@ def edges(names, programs):
     both('land cover with too large pixels', wide, box(wide, 0, 0, 6, 5), 'ground', g); big = G(10, F(1, 256), F(1, 256))
     both('landforms of other pixels', g, box(g, 0, 0, 6, 5), None, G(10+near, near*2, near*3)); both('more than 40,000 km2', big, box(big, 0, 0, 500, 500), 'large')
     for name in (n for n in lines if n in names):
-        if name == 'change': keep = [i for i, w in enumerate(want[name]) if w[1] != 'refused large']; lines[name] = [lines[name][i] for i in keep]; want[name] = [want[name][i] for i in keep]
+        if name == 'change': keep = [i for i, w in enumerate(want[name]) if w[1] != {'refused large'}]; lines[name] = [lines[name][i] for i in keep]; want[name] = [want[name][i] for i in keep]
         r = subprocess.run([built(name)/f'run_{name}', 'cases', *([terrain['centres'], '8'] if name == 'terrain' else [])], input='\n'.join(lines[name])+'\n', capture_output=True, text=True); got = r.stdout.split('\n')[:-1]
-        wrong = [(n, g, w) for (n, w), g in zip(want[name], got) if g != w]; report(f'edges of {name}', len(wrong)+abs(len(got)-len(want[name])), len(want[name]))
+        wrong = [(n, g, w) for (n, w), g in zip(want[name], got) if not (g in w if isinstance(w, set) else g == w)]; report(f'edges of {name}', len(wrong)+abs(len(got)-len(want[name])), len(want[name]))
         for w in wrong: print('   ', *(str(x)[:200] for x in w), sep='\n      ')
         if r.stderr: print(r.stderr[:300])
+    if 'relief' in names:
+        # The other of the two grids is the one that is named. The heights are flat, and the slopes are given on the grid of the landforms.
+        lines['relief'], want['relief'] = [], []; pole = G(90+near/4)
+        for g, own, of in ((G(10), wide, 'own ground'), (wide, G(10), 'ground'), (G(90), pole, 'own ground'), (pole, G(90), 'ground')):
+            region = box(g if g.y <= 90 else own, 0, 0, 6, 5); form = up.File(0, own, [0]*30)
+            lines['relief'].append(' '.join(['0 1 0 2 0 0 0 0 1 0 0', up.region_words(region), *(up.File(2017+i, g, [8]*30).words() for i in range(3)), own.words(), '6 5 -1', *['0']*30, own.words(), '0', form.words(), '0 0 0 0']))
+            want['relief'].append({f'refused {of}{w}' for w in Exact(None, (own if of == 'own ground' else g).rows(region)).ends()})
+        r = subprocess.run([built('relief')/'run_relief', 'cases', terrain['centres'], '8'], input='\n'.join(lines['relief'])+'\n', capture_output=True, text=True); got = r.stdout.split('\n')[:-1]
+        wrong = [x for x in zip(got, want['relief']) if x[0] not in x[1]]; report('edges of relief', len(wrong)+abs(len(got)-4), 4); print(*wrong, r.stderr[:300], sep='\n   ') if wrong or r.stderr else None
 
 # {1 Chintamani}
 def chintamani(names):
@@ -132,7 +142,7 @@ def chintamani(names):
         finally: [p.kill() for p in ps]
         if stopped: raise SystemExit('a runner stopped')
         a, b = (list(csv.reader(open(f))) for f in files.values()); cells = lambda r: [w for x in r for w in x.split(';')]
-        n = sum(len(cells(r)) for r in b); wrong = sum(x != y for r, s in zip(a, b) for x, y in zip(cells(r), cells(s))); report(f'Chintamani, {name}, {way}, {len({r[0] for r in b})-1} watersheds, {time.time()-t:.0f} s', wrong+abs(len(a)-len(b)), n)
+        n = sum(len(cells(r[2 if name == 'change' else 1:])) for r in b[1:]); wrong = sum(x != y for r, s in zip(a, b) for x, y in zip(cells(r), cells(s))); report(f'Chintamani, {name}, {way}, {len({r[0] for r in b})-1} watersheds, {time.time()-t:.0f} s', wrong+abs(len(a)-len(b)), n)
 
 if __name__ == '__main__':
     words = sys.argv[1:]; n = next((int(a) for a in words if a.isdigit()), 1000); names = [k for k in ('change', 'terrain', 'relief') if k in words] or ['change', 'terrain', 'relief']

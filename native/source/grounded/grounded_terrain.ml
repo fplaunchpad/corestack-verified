@@ -246,6 +246,23 @@ let (refusal_carried @ total) (k : case) (rule : Terrain_spec.rule) (c : Terrain
   | Own_unreached p -> codes_same k p
   | _ -> ()
 
+(* The two arrays with an input: each has the area of every row of the smallest window on its grid, and can have more. *)
+let (paired @ total) (i : input) (w : window) (v : window) (g : {g : ground | ready i.a.corner (T.region (bare i)) w g})
+    (own : {g : ground | ready (T.own_corner (bare i)) (T.region (bare i)) v g}) :
+    {k : case | k.s === with_grounds i g own && k.b === bare i} =
+  let k : pair = { s = with_grounds i g own; b = bare i; w; v } in
+  bare_def i; with_grounds_def i g own; with_grounds_def i (nothing ()) (nothing ()); served_def k; k
+
+(* Figures are right with the arrays exactly when they are right without them. *)
+let (same_figures @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (i : input) (w : window) (v : window)
+    (g : {g : ground | ready i.a.corner (T.region (bare i)) w g})
+    (own : {g : ground | ready (T.own_corner (bare i)) (T.region (bare i)) v g}) (x : T.figures) :
+    {u : unit | T.right rule c (with_grounds i g own) (T.Figures x) = is_answer rule c i (Figures x)} =
+  let k = paired i w v g own in
+  T.right_def rule c k.s (T.Figures x); is_answer_def rule c i (Figures x); all_same k c; terrain_same k c x.terrain;
+  side_same k rule Plains c.of_plains c.with_plains x.terrain.label x.terrain.safe x.plains;
+  side_same k rule Slopes c.of_slopes c.with_slopes x.terrain.label x.terrain.safe x.slopes
+
 (* {1 The program} *)
 
 (* The reasons for which an outline has no array. *)
@@ -293,13 +310,8 @@ let labels (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (i : input) : {
       let s = with_grounds i g own in
       let a = Terrain_join.labels rule c s in
       ghost_ (
-        bare_def i; with_grounds_def i g own; with_grounds_def i (nothing ()) (nothing ());
-        let k : pair = { s; b; w; v } in served_def k;
-        T.right_def rule c s a;
+        bare_def i; with_grounds_def i (nothing ()) (nothing ());
         match a with
-        | Refused r -> refusal_carried k rule c r
-        | Figures x ->
-          all_same k c; terrain_same k c x.terrain; is_answer_def rule c i (Figures x);
-          side_same k rule Plains c.of_plains c.with_plains x.terrain.label x.terrain.safe x.plains;
-          side_same k rule Slopes c.of_slopes c.with_slopes x.terrain.label x.terrain.safe x.slopes);
+        | Refused r -> refusal_carried (paired i w v g own) rule c r
+        | Figures x -> same_figures rule c i w v g own x);
       match a with Refused r -> refuse (refusal_of r) | Figures x -> Figures x

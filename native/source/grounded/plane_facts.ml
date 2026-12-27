@@ -136,12 +136,9 @@ let (area_counts @ total) (at : (place -> int) @ total) (c : corner) (g : int) (
 
 (* {1 A row without an area} *)
 
-(* The row that a refusal names is one of the outline, and has no area. *)
-let[@def] is_bare (c : corner) (w : window) (l : Earth.lack) =
-  let r = match l with Beyond r | Size r -> r in w.row <= r && r < w.row + w.height && not (Earth.has (frame_of c) r)
+(* The row that a refusal names is one of the outline, and is beyond the limit that it says. *)
+let[@def] is_bare (c : corner) (w : window) (l : Earth.lack) = Earth.because (frame_of c) w.row w.height l
 
-let (bare_row @ total) (c : corner) (o : region) (w : window) (l : {l : Earth.lack | lacks_area c o w l}) :
+let (bare_row @ total) (c : {c : corner | good_corner c}) (o : region) (w : window) (l : {l : Earth.lack | lacks_area c o w l}) :
     {u : unit | is_bare c w l && Outline_answer.right (grid_of c) o (Outline w)} =
-  let f = frame_of c in
-  lacks_area_def c o w l; is_bare_def c w l; Earth.lacks_def f w.row w.height l;
-  match l with Beyond r | Size r -> Earth.has_def f r
+  lacks_area_def c o w l; is_bare_def c w l; frame_is c; Earth.reason (frame_of c) w.row w.height l

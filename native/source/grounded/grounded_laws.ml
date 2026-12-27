@@ -7,12 +7,14 @@ open Rows
 open Grounded_spec
 module S = Source_spec
 
-(* An input, and an array with the area of each row of a window that holds the outline. *)
-type case = { i : input; cm2 : int iarray; w : Outline_answer.window }
-let[@def] ground (k : case) : S.ground = { frame = frame_of k.i.covers; first = k.w.row; cm2 = k.cm2 }
+(* An input, a window that holds the outline, and an array with the area of each row from row [first] on. It has all rows of the
+   window and can have more. *)
+type case = { i : input; first : int; cm2 : int iarray; w : Outline_answer.window }
+let[@def] ground (k : case) : S.ground = { frame = frame_of k.i.covers; first = k.first; cm2 = k.cm2 }
 let[@def] serves (k : case) =
-  Iarray.length k.cm2 = k.w.height && Source_laws.fits (scene k.i) k.w
-  && Earth.holds k.cm2 (frame_of k.i.covers) k.w.row k.w.height
+  -1_000_000_000_000 <= k.first && k.first <= k.w.row && k.w.row + k.w.height <= k.first + Iarray.length k.cm2
+  && Iarray.length k.cm2 <= 1_000_000_000_000 && Source_laws.fits (scene k.i) k.w
+  && Earth.holds k.cm2 (frame_of k.i.covers) k.first (Iarray.length k.cm2)
 type good_case = {k : case | serves k}
 let[@def] filled (k : case) : S.input = with_ground k.i (ground k)
 let[@def] given (k : case) : S.scene = S.scene_of (filled k)
@@ -29,16 +31,17 @@ let (scenes @ total) (k : good_case) :
 
 (* {1 A pixel} *)
 
-(* A row beyond the window has no area in the array. *)
+(* A row beyond the array has no area in it. *)
 let (row_same @ total) (k : good_case) (r : int) :
-    {u : unit | S.ground_at (ground k) r = (if k.w.row <= r
-        && r < k.w.row + k.w.height then Earth.cm2 (frame_of k.i.covers) r else -1)
+    {u : unit | S.ground_at (ground k) r = (if k.first <= r
+        && r < k.first + Iarray.length k.cm2 then Earth.cm2 (frame_of k.i.covers) r else -1)
       && (S.is_area (S.ground_at (ground k) r) = false || Earth.has (frame_of k.i.covers) r)} =
   serves_def k; ground_def k; Source_laws.fits_def (scene k.i) k.w;
   Outline_answer.window_right_def (scene k.i).grid (scene k.i).region k.w;
-  S.ground_at_def (ground k) r; Join_spec.cell_def k.cm2 (r - k.w.row); Ground_answer.at_def k.cm2 (r - k.w.row);
+  S.ground_at_def (ground k) r; Join_spec.cell_def k.cm2 (r - k.first); Ground_answer.at_def k.cm2 (r - k.first);
   S.is_area_def (S.ground_at (ground k) r);
-  if k.w.row <= r && r < k.w.row + k.w.height then Earth.held k.cm2 (frame_of k.i.covers) k.w.row k.w.height (r - k.w.row) else ()
+  if k.first <= r && r < k.first + Iarray.length k.cm2 then
+    Earth.held k.cm2 (frame_of k.i.covers) k.first (Iarray.length k.cm2) (r - k.first) else ()
 
 let (pixel_same @ total) (m : Land_spec.measure) (k : good_case) (j : int) (r : int) (c : int) :
     {u : unit | (if Land_spec.counts (S.code (given k) j r c)
@@ -206,7 +209,8 @@ let rec (areas_same @ total) (k : good_case) (row : int) (n : {n : int | n <= 0 
   S.all_areas_def (ground k) row n; all_have_def (frame_of k.i.covers) row n;
   if n <= 0 then () else begin
     let r = row + (n - 1) in
-    areas_same k row (n - 1); row_same k r; S.is_area_def (S.ground_at (ground k) r); Earth.cm2_is (frame_of k.i.covers) r
+    areas_same k row (n - 1); serves_def k; row_same k r; S.is_area_def (S.ground_at (ground k) r);
+    Earth.cm2_is (frame_of k.i.covers) r
   end
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
@@ -263,6 +267,6 @@ let (carried @ total) (k : tight_case)
      | No_area (w, r) -> let s = scene k.i in Source_laws.fits_def s k.w; 
        is_tight s.grid s.region w; is_tight s.grid s.region k.w; same_rows s.grid s.region w k.w; row_same k r;
            Earth.cm2_is (frame_of k.i.covers) r; S.is_area_def (S.ground_at (ground k) r);
-       if k.w.row <= r && r < k.w.row + k.w.height then Earth.held k.cm2 (frame_of k.i.covers) k.w.row k.w.height
-           (r - k.w.row) else ())
+       if k.w.row <= r && r < k.w.row + k.w.height then Earth.held k.cm2 (frame_of k.i.covers) k.first (Iarray.length k.cm2)
+           (r - k.first) else ())
   | Figures f -> same_figures k f

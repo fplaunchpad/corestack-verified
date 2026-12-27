@@ -47,7 +47,7 @@ let (served @ total) (i : input) (k : {k : L.good_case | k.i === i.files
     {c : L.good_case | c.i === files_of i x && c.cm2 === k.cm2 && c.w === k.w
       && Outline_answer.smallest (G.scene c.i).grid (G.scene c.i).region c.w
       && Joined.files_of { files = L.filled k; sky = i.sky } x === L.filled c} =
-  let c : L.case = { i = files_of i x; cm2 = k.cm2; w = k.w } in
+  let c : L.case = { i = files_of i x; first = k.first; cm2 = k.cm2; w = k.w } in
   ghost_ (
     files_of_def i x; L.serves_def k; L.serves_def c; Joined.files_of_def { files = L.filled k; sky = i.sky } x;
     L.filled_def k; L.filled_def c; L.ground_def k; L.ground_def c; G.with_ground_def k.i (L.ground k);
@@ -78,3 +78,24 @@ let run (i : input) : {a : answer | is_answer i a} =
       match L.seen r with
       | Some v -> let a = Answer (l, x, v) in ghost_ (is_answer_def i a); a
       | None -> let never : {n : int | n < n} = 0 in Not_ready (No_area (k.w, Size never))
+
+(* {1 What the contract says of the input as it is}  In the words of [Joined], for the files with the bare ground and the images.
+   Each reason is so, and figures are right for the files with the weather that the images give. *)
+let (says @ total) (i : input) (a : {a : answer | is_answer i a}) :
+    {u : unit | let j : Joined.input = { files = G.bare i.files; sky = i.sky } in let sky = Joined.sky_of j in match a with
+      | No_weather c -> not (satisfies sky c)
+      | Other_name -> not (S.same_name i.files.name i.sky.name)
+      | Other_years -> not (Joined.same_years j)
+      | Not_ready f -> G.right i.files (Refused f)
+      | Answer (l, x, r) -> good sky && Joined.same_years j && S.same_name i.files.name i.sky.name && are_lists sky l
+        && is_weather sky l x && G.right (files_of i x) r
+        && (match r with Figures { dry = Some d; _ } -> Joined.all_exact sky l d.drought 0 (count i.sky.seasons) | _ -> true)} =
+  is_answer_def i a; join_of_def i; match a with Not_ready f -> G.right_def i.files (Refused f) | _ -> ()
+
+(* Only the weather is another one. *)
+let (files_are @ total) (i : input) (x : Season_spec.weather) :
+    {u : unit | let f = files_of i x in f.name === i.files.name && f.outline === i.files.outline && f.covers === i.files.covers
+      && f.soil === i.files.soil && f.slope === i.files.slope && f.bins === i.files.bins
+      && (let c : S.climate = f.climate in let d : S.climate = i.files.climate in
+          c.name === d.name && c.rain === d.rain && c.et === d.et && c.weather === x)} =
+  files_of_def i x
