@@ -101,3 +101,17 @@ What was done under the [plan](README.md), in order. Times are in IST.
   | version 2 | 7 of 20 | 0 of 20 | 7 |
 
   Of the 7, 3 are in the default tables, 3 in the runner, and one stops the program. Of all 48, version 2 accepts 10, and the other three are of the same kinds. Changes 41 and 42 change nothing: they are inputs that only the planted copy accepts wrongly. We had predicted 8 to 14 of the first 40, so 7 is just outside, on the good side. For A it was 11. **No change to the definition got through version 2, from either reviewer (0 of 40).** Two things weaken this. The planted holes drew 14 of the first 40 changes to themselves. And reviewer 1 of E, with fewer laws in front of them, had put 17 shared mistakes past version 1, so the laws of version 2 did more here than those of A, but the next reviewer may aim elsewhere, as the third of A did.
+- **E, version 3** (tag `E-v3`), after both reviews, in 98 minutes on a busy machine and with 281,000 tokens. The definition of version 2 is unchanged. New are the default profile stated a second time and proved equal, the numbers of the files defined and their reader and writer proved, and `run` total. What is not proved goes from 120 lines to 30: the bytes of numbers, the arrays that are made, and what is printed. Definition 1,017 lines, law 2,293 and proved code 1,219. Reuse is 270 lines or 5.6%, where we had predicted 20%, between 12 and 30.
+- **E, all changes of both reviewers on version 3.** It accepts none: 0 of reviewer 1's 54 and 0 of reviewer 2's 46 that change something. We had predicted 0 to 3. 23 of them were written again for the new text by the author. We read them, and they make the same mistakes. Six of these moved from the runner into the proved reader or writer. Put into the 30 lines that are left, two mistakes still pass: a missing value read as 0, which an example finds, and a stop where the arrays are made, which nothing finds. We ran it again: 69 of 69 examples, 1,500 random cases, all pixels of Chintamani at two limits of NDVI, 1,334 accepted maps against the second program, and 120 of 120 planted mistakes.
+- **E against A.**
+
+  | Accepted, of 40 | A | E |
+  |---|---|---|
+  | reviewer 1 on version 1 | 15 | 23 |
+  | reviewer 1 on version 2 | 1 | 6 |
+  | reviewer 2 on version 2 | 11 | 7 |
+  | both on version 3, of 80 | 1 | 0 |
+  | planted holes found | 5 and 5 | 4 and 5 |
+  | reuse, versions 1 to 3 | 8.7, 3.6, 2.5% | 16.0, 8.3, 5.6% |
+
+  In both, most of what is written is law, and the library helps little with it. No third reviewer is planned for E, so it does not say what a new reader would find in version 3. For A that was 20 of 40.

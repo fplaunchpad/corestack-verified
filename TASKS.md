@@ -31,8 +31,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Plantation suitability: the author makes version 3 with both reviews. Version 2 (tag `E-v2`) accepts 6 of the first reviewer's 40 changes and 7 of the second's, all outside what is proved. We had predicted 0 to 5 and 8 to 14.
-- The ground areas under the last [drought join](native/source/drought/README.md), which then takes no intermediate result as given. Two reviews follow.
+- Two reviews of the [drought join](native/source/drought/README.md), which takes ground areas, cropland, onset and the SPI bounds from inside, and of the narrower gamma bounds.
 - Repair of the [ground area layer](native/source/grounded/README.md) after two reviews. No wrong figure. Of the 20 changes each made to definition and code together, 14 got through for both, most since no law says that the copied input is the input.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
@@ -40,6 +39,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Plantation suitability is through the plan (tag `E-v3`). Version 3 accepts none of the 100 changes of two reviewers, and 30 lines are not proved. Next in the plan: pipelines C, B and D.
 - [x] 2026-12-27 The week of onset and the cropland pixels are [joined to the drought classes](native/source/drought/README.md). No weekly class of Chintamani changed. A watershed with a pixel seen in fewer than eight years is refused; none is in Chintamani.
 - [x] 2026-12-27 The ground area is worked out inside terrain too, with landforms given and with heights.
 - [x] 2026-12-27 Repaired the [terrain figures from heights](native/source/relief/README.md) after two reviews. Slopes are taken on the grid of the heights, as CoRE Stack does. No label of Chintamani changed.
