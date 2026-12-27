@@ -2,18 +2,19 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 14:48 IST)
+## Priorities (updated 2026-12-27 16:17 IST)
 
 ### Needs KC
+- [ ] P1 Decide on the protocol for more pipelines: about five that differ, each with predictions first, a frozen library, two reviewers with one brief, and one table of reuse and of the kinds of weak contracts.
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 - [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 
 ### To do
+- [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
       State: the computation of all five stages is proved, from the land cover map to crops, runoff, water balance and drought, and runs in the browser ([page](native/web/README.md), [stages](native/STAGES.md)). Water (#15) is a choice in the specification. Left: the speed of the new stages against the Python.
-- [ ] P1 Build the third pipeline, land cover on terrain, and compare with the [six predictions](experiments/reuse/terrain.md). It tells whether the reuse of the second, 36%, is usual.
-- [ ] P2 Decide whether the block that builds one map from several goes into the library. It pays from a third use on, and has not been reviewed.
+- [ ] P2 Decide whether the block that builds one map from several goes into the library. It pays from a third use on, and terrain would be the third. Reviewed: no wrong map or area got past it. Before it goes in, it needs a law that valid sizes are accepted and one that `Everywhere` holds in both directions; both are written and checked in `native/build/zone-review/`. The terrain pipeline is counted, so this can start.
 - [ ] P2 Have a new reviewer attack the runoff stage with Lean ([trial](native/voxlean/README.md)) and the generator after its second round of fixes. Then decide whether the other stages gain from it.
 - [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Done for runoff ([equations](equations/README.md)) and for the drought classes ([printed rules](spec/README.md#the-drought-manual-as-printed)). Left: SPI, VCI and MAI, which the drought code takes as inputs, and a second reader to compare the printed rules with the manual.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
@@ -33,6 +34,12 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Built the third pipeline, land cover on terrain ([what is proved](native/terrain/README.md)). It gives all published labels of Chintamani. 36% of the proved lines are reused after two reviews, and we had predicted 60% ([result](experiments/reuse/terrain.md#results)). A reviewer got 32 of 61 changes past the first version, all fixed.
+- [x] 2026-12-27 Measured whether we need the Apple GPU. Runoff and ring means on elevation do not. For nine years of Chintamani, grouped runoff in plain C takes 0.18 s on one core, against 0.24 s for every pixel on the GPU. Making land cover maps from satellite images was not measured. Notes: `native/build/gpu/README.md`, not in the repository.
+- [x] 2026-12-27 Wrote the terrain rule as a second program ([comparison](reference/terrain/README.md)). It gives all published labels of Chintamani: 114 for terrain, 114 for plains and 5 for slopes. This is a test, not a proof. It led to #968, with a fix (#969).
+- [x] 2026-12-27 Stated the terrain rule in Lean, with a proof of when rounding cannot change a label ([Terrain](spec/Envspec/Terrain.lean)). A test finds no difference from the definition in Vox, and no proof ties the two.
+- [x] 2026-12-27 Read CoRE Stack's terrain code and the reports that use its labels. Posted #962 to #965 (#963 and #964 wait for a decision of the team), with fixes for #962 and #965 (#966, #967). The comparison in #957 is computed and shown nowhere.
+- [x] 2026-12-27 Had the map builder attacked. One contract was too weak: the program could refuse every input and still compile. A fix is written.
 - [x] 2026-12-27 Built the second pipeline, change of land cover ([what is proved](native/change/README.md)). 36% of its proved lines come from the library, and we had predicted more than half ([result](experiments/reuse/README.md#results)). A reviewer found two contracts that were too weak, both fixed.
 - [x] 2026-12-27 Proved the way from the pixels of a watershed to its figures in one program ([whole](native/whole/README.md)). A reviewer found that runoff could be accepted for pixels that are not those of the map. Fixed, with tests for files that do not belong together.
 - [x] 2026-12-27 Wrote general blocks and twelve calculations from the catalogue with them ([library](native/library/README.md)). 5 of the 12 need no rule of their own.

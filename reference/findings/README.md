@@ -23,7 +23,7 @@ The reading was done by model agents on 24 and 25 December 2026, in batches of a
 
 ## Found later
 
-These are not among the 761. They were found on 27 December 2026 while the change of land cover and the terrain were being defined, and each was confirmed by a run.
+These are not among the 761. They were found on 27 December 2026 while the change of land cover and the terrain were being defined, and each was confirmed by a run, except where it says otherwise.
 
 - [#948](https://github.com/fplaunchpad/core-stack-backend/issues/948) Tree loss and shrub change figures do not match their maps
 - [#949](https://github.com/fplaunchpad/core-stack-backend/issues/949) The same land counts as lost farmland and as lost trees
@@ -34,6 +34,11 @@ These are not among the 761. They were found on 27 December 2026 while the chang
 - [#958](https://github.com/fplaunchpad/core-stack-backend/issues/958) Built-up land is always 0 in the terrain charts
 - [#959](https://github.com/fplaunchpad/core-stack-backend/issues/959) Land cover maps on different grids stop change detection
 - [#961](https://github.com/fplaunchpad/core-stack-backend/issues/961) Shrubland that became trees is reported as degradation
+- [#962](https://github.com/fplaunchpad/core-stack-backend/issues/962) Terrain clusters are numbered from 1 in the data dictionary
+- [#963](https://github.com/fplaunchpad/core-stack-backend/issues/963) Land cover on terrain uses SRTM, terrain clusters use FABDEM. Read in the source, not run on Earth Engine
+- [#964](https://github.com/fplaunchpad/core-stack-backend/issues/964) Three different years become the class with the smallest number
+- [#965](https://github.com/fplaunchpad/core-stack-backend/issues/965) Report calls a watershed without terrain data plains and slopes
+- [#968](https://github.com/fplaunchpad/core-stack-backend/issues/968) Land cover on terrain drops pixels without data in the first year
 
 ## How much did the reading miss?
 
