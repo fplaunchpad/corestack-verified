@@ -35,6 +35,8 @@ From the library are the four files of `areas/` with `table.mli`, and `bounds.ml
 
 49 of the new unproved lines are a copy of `areas/run.ml`, which is a program and cannot be linked.
 
-**What would raise the share.** A general block that builds one map of codes from several maps, by a rule that the caller gives, was tried on both pipelines that need it. The new lines for the zone of changes fell from 165 to 31. The joined first pipeline gained nothing. The block itself has 187 lines and 171 more for the laws about areas, so it pays only from a third use on. It has not been reviewed and is not in the library.
+**What would raise the share.** A general block that builds one map of codes from several maps, by a rule that the caller gives, was tried on both pipelines that need it. The new lines for the zone of changes fell from 165 to 31. The joined first pipeline gained nothing. The block itself has 187 lines and 171 more for the laws about areas, so it pays only from a third use on. It has been reviewed since, and is not in the library.
+
+The third pipeline, land cover on terrain, has its [own predictions and results](terrain.md#results): 36% again, after two reviews.
 
 The first pipeline was built by the same author and tools as the second, and we chose the second because it shares much. So the result says what is possible, not what is usual. For the usual case, a separate survey estimates for each area of CoRE Stack which blocks it would take from the library.
