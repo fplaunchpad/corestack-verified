@@ -32,7 +32,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Repair of the [drought join](native/source/drought/README.md) and the gamma bounds after two reviews. No wrong figure in Chintamani. The answer will also say which weekly classes are certain when an index is missing.
-- Review of four new blocks of the [library](native/library/README.md), from water and plantations. Then pipeline C: villages, watersheds, works and water bodies.
+- Proof of pipeline C, version 1: villages, watersheds, works and water bodies ([rule](experiments/pipelines/C/rule.md), [predictions](experiments/pipelines/C/predictions.md)). The [library](native/library/README.md) is frozen for it (tag `library-C`).
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
