@@ -64,12 +64,13 @@ details { margin-top: 10px; font-size: 13px; } summary { color: var(--ink2); cur
 <section class="notes">
   <div><h3>What is proved</h3><ul>
     <li>The arithmetic of each stage equals its written definition: class areas, crops, runoff, water balance, drought.</li>
+    <li>What goes from one stage to the next, after the class areas: codes, dates, seasons and units, and that rain and runoff are not mixed up.</li>
     <li>A missing area, rain or evapotranspiration gives a missing result, never 0. Nothing overflows on input that the code accepts.</li>
     <li>Runoff is between 0 and the rain. Each day is in exactly one fortnight.</li></ul></div>
   <div><h3>What is not</h3><ul>
     <li>That the land cover map is right. Clouds are not masked in it from February 2022 to January 2024.</li>
     <li>The inputs: rain from satellites, soil and slope maps, published evapotranspiration.</li>
-    <li>Which pixels belong to a watershed, how the stages are joined, the checks on what goes into each stage and the order of what comes out, and the translation to WebAssembly. These are tested.</li></ul></div>
+    <li>Which pixels belong to a watershed, the checks on what goes into the class areas and the order of what comes out of them, the JavaScript that takes the numbers of a watershed out of the files and names the results, and the translation to WebAssembly. These are tested.</li></ul></div>
   <div><h3>How to read it</h3><ul>
     <li>Storage is rain less runoff less evapotranspiration, added up from July 2017. It is not a measured water level.</li>
     <li>The published figures use the same evapotranspiration, but rain and runoff that CoRE Stack worked out itself. Its rain is about 4 km off (issue 946).</li>

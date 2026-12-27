@@ -1,6 +1,6 @@
 # The stages joined
 
-From the land, rain and weather of a watershed to its runoff, water balance, crops and drought in one program, with the steps between the stages proved as well. [`../web/chain.js`](../web/chain.js) does the same joining for the browser, without proof.
+From the land, rain and weather of a watershed to its runoff, water balance, crops and drought in one program, with the steps between the stages proved as well. The [page](../web/README.md) runs the same code in WebAssembly.
 
 ```
 make -C native join-test      # build, compare with the page's figures, then with a second program on random input
@@ -15,6 +15,7 @@ make -C native join-breaks    # 48 wrong joins, each has to be rejected
 | `water_join.ml` | `water`: land, rain and evapotranspiration to runoff and balance |
 | `season_join.ml` | `crops` and `drought`: class areas and weather to crops and drought |
 | `second.py`, `random_cases.py` | A second program, written from the descriptions by a reviewer, and made-up watersheds with missing data to compare on |
+| `join_entry.ml` | The same functions for flat arrays, with the place of every figure proved. The page calls these |
 | `run.ml` | Reads the arrays of [reference/inputs](../../reference/inputs/README.md) and runs all watersheds, in several processes |
 
 ## What is proved
@@ -37,13 +38,13 @@ Arrays are filled by library code about which nothing is proved, and then compar
 - That the codes mean what the comments say, and that the choices are right: cropland without a crop counts as shrub, soils with high ground water as drained, land without a soil code as D. These are the definition.
 - That the land parts and the class areas describe the same map. `check_chain.py` compares them.
 - `run.ml`, which reads the files, picks the numbers of a watershed, adds up its class areas and writes the answer.
-- The page, which still uses `chain.js`.
+- What JavaScript does for the page: it takes the numbers of a watershed out of the arrays and names the columns of the answer ([list](../web/README.md)).
 - That good input is always accepted. In the tests nothing is refused. A watershed over 200 km2 is.
 - That week 19 is the first week of the season. A change to both the definition and the code would pass. The second program is the check on it.
 
 ## Tests
 
-- Chintamani, 114 watersheds, 2017 to 2025: 1,283,526 figures, none differs from the page's. The page uses the same proved stages, so this tests the joins only, and Chintamani has no missing data.
+- Chintamani, 114 watersheds, 2017 to 2025: 1,283,526 figures, none differs from the page's. The page runs the same proved code, so this tests the two ways of compiling it. The independent check is `check_chain.py` in [web](../web/README.md). Chintamani has no missing data.
 - 60 random inputs with 321 watersheds: 1,809,090 figures against the second program, 343,325 of them missing. None differs.
 
 The second program found one mistake in an earlier definition: a year without any mapped land counted as a year in which nothing was sown, and could raise a drought class.
@@ -62,4 +63,4 @@ Chintamani, runoff with both choices for water, balance, crops and nine years of
 
 From 4 processes on, the watersheds were run four times over and the time divided by four. Nothing else was busy on the machine.
 
-These are processes because `Domain.spawn` fails in this build of the compiler, also in a program of three lines. A watershed has 841 parts of land on average, but only about 243 that differ in what they retain. The page merges equal parts and this program does not.
+These are processes because `Domain.spawn` fails in this build of the compiler, also in a program of three lines. A watershed has 841 parts of land on average, but only about 243 that differ in what they retain. They are not merged, as no proof says that merging keeps the runoff.

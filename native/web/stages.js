@@ -1,41 +1,41 @@
-// The proved functions with the shapes of their arguments and results.
+// The proved functions that the page uses, with names for their arguments and figures.
+// The order here has to be that of ../join/join_entry.ml: no proof checks it.
 import {load} from './bridge.js';
-const int = 'int', bool = 'bool', list = s => ['list', s], tuple = (...s) => ['tuple', ...s];
-const names = (row, ...keys) => Object.fromEntries(keys.map((k, i) => [k, row[i]]));
-const REFUSED = ['', 'rain', 'retention', 'area', 'lengths', 'total area', 'cover, soil or slope'];
-const accept = (ok, what) => { if (!ok) throw new Error(`refused: ${what}`); };
+const FILES = ['areas', 'join'];
+const accept = (refused, what) => { if (refused) throw new Error(`refused: ${what}`); };
+// One object for each row of an array of figures.
+function table(figures, ...names) {
+  const out = [], w = names.length;
+  for (let p = 0; p < figures.length; p += w) out.push(Object.fromEntries(names.map((n, i) => [n, figures[p + i]])));
+  return out;
+}
 
-export const FILES = ['areas', 'crops', 'runoff', 'balance', 'drought'];
 // read gives the bytes, or a Response, of a file.
 export async function stages(read) {
-  const [areas, crops, runoff, balance, drought] = await Promise.all(FILES.map(async f => load(await read(f + '.wasm'))));
-  const series = (name, args) => {
-    const [refused, days] = runoff.call(name, args, tuple(int, list(int)));
-    accept(refused === 0, REFUSED[refused]); return days;
-  };
+  const [areas, join] = await Promise.all(FILES.map(async f => load(await read(f + '.wasm'))));
+  const ints = (o, ...names) => names.map(n => ['ints', o[n]]);
   return {
-    size: [areas, crops, runoff, balance, drought].reduce((n, k) => n + k.size, 0),
+    size: areas.size + join.size,
     // Square centimetres of classes 1 to 13 and of missing data.
-    areas: (pixels, width, ground) => areas.call('areas', [['pixels', pixels], [int, width], ['ints', ground]], list(int)),
-    crops(allowed, kharif, other, double, triple, gap, zone) {
-      const [ok, rows] = crops.call('run', [[int, allowed], ...[kharif, other, double, triple, gap, zone].map(a => ['ints', a])], tuple(bool, list(tuple(int, int, int, int, int, int))));
-      accept(ok, 'areas of crops');
-      return rows.map(r => names(r, 'sown', 'kharif', 'cropped', 'intensity', 'ofLargest', 'perLargest'));
+    areas: (pixels, width, ground) => areas.call('areas', [['pixels', pixels], ['int', width], ['ints', ground]], ['list', 'int']),
+    // From the land, rain and evapotranspiration of a watershed to its runoff and balance.
+    water(land, years, waterRunsOff, rain, et) {
+      const [refused, figures, noData, runoff] = join.call('water', [...ints(land, 'kind', 'soil', 'gradient', 'area'), ['int', years], ['bool', waterRunsOff], ['ints', rain], ['ints', et]], ['tuple', 'bool', 'ints', 'ints', 'ints']);
+      accept(refused, 'land, rain or evapotranspiration');
+      const periods = table(figures, 'first', 'days', 'rain', 'runoff', 'et', 'known', 'change', 'storageKnown', 'storage');
+      for (const p of periods) { p.known = p.known === 1; p.storageKnown = p.storageKnown === 1; }
+      return {runoff, noData, periods};
     },
-    retentions(waterRunsOff, cover, soil, slope) {
-      const [refused, ...s] = runoff.call('retentions', [[bool, waterRunsOff], [int, cover], [int, soil], [int, slope]], tuple(int, int, int, int));
-      accept(refused === 0, REFUSED[refused]); return s;
+    // areas has the 14 areas of each year, one year after the other.
+    crops(areas_, years) {
+      const [refused, figures] = join.call('crops', [['ints', areas_], ['int', years]], ['tuple', 'bool', 'ints']);
+      accept(refused, 'areas of crops');
+      return table(figures, 'sown', 'kharif', 'cropped', 'intensity', 'ofLargest', 'perLargest', 'total');
     },
-    unitRunoff: (rain, [dry, average, wet]) => series('unit_runoff', [['ints', rain], [int, dry], [int, average], [int, wet]]),
-    watershedRunoff: (rain, dry, average, wet, area) => series('watershed_runoff', [rain, dry, average, wet, area].map(a => ['ints', a])),
-    balance(rain, runoff_, et, length, start) {
-      const [ok, periods] = balance.call('run', [['ints', rain], ['ints', runoff_], ['ints', et], [int, length], [int, start]], tuple(bool, list(tuple(int, int, int, int, int, bool, int, bool, int))));
-      accept(ok, 'water balance');
-      return periods.map(r => names(r, 'first', 'days', 'rain', 'runoff', 'et', 'known', 'change', 'storageKnown', 'storage'));
-    },
-    drought(onset, rain, normal, spi, vci, mai, sown, usual) {
-      const [ok, labels, windows, drySpell] = drought.call('run', [[int, onset], ...[rain, normal, spi, vci, mai].map(a => ['ints', a]), [int, sown], [int, usual]], tuple(bool, list(int), list(int), int));
-      accept(ok, 'drought'); return {labels, windows, drySpell};
+    drought(areas_, weather, years) {
+      const [refused, f] = join.call('drought', [['ints', areas_], ...ints(weather, 'rain', 'normal', 'spi', 'known', 'vci', 'mai', 'onset'), ['int', years]], ['tuple', 'bool', 'ints']);
+      accept(refused, 'areas or weather');
+      return Array.from({length: years}, (_, j) => { const r = f.slice(49 * j, 49 * (j + 1)); return {onset: r[0], labels: r.slice(2, 27), windows: r.slice(27), drySpell: r[1]}; });
     },
   };
 }

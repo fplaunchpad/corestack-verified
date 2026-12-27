@@ -14,7 +14,7 @@ for (const w of px.windows) {
   const b = new Uint8Array(w.width * w.ground.length * px.years.length); fs.readSync(bin, b, 0, b.length, w.at);
   const land = timed('land', () => c.land(w, b));
   const on = timed('water', () => c.water(i, true)), off = timed('water', () => c.water(i, false));
-  all[w.uid] = {...land, on: on.periods, off: off.periods, daily: [on.runoff, off.runoff], lost: on.lost, drought: timed('drought', () => c.drought(i, land.crops))};
+  all[w.uid] = {...land, on: on.periods, off: off.periods, daily: [on.runoff, off.runoff], lost: on.lost, drought: timed('drought', () => c.drought(i, land.areas))};
 }
 fs.writeFileSync(out, JSON.stringify(all));
 console.log(Object.entries(time).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)} s`).join(', '));

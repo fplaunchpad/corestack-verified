@@ -29,7 +29,7 @@ async function all(on) {
   for (const w of mine) {
     const i = index.watersheds.indexOf(w.uid), b = new Uint8Array(await unzip(`w/${w.uid}.gz`)); pixels += b.length;
     const land = c.land(w, b), p = picture(w, b);
-    postMessage({type: 'watershed', uid: w.uid, i, land, water: water(i, on), on, drought: c.drought(i, land.crops), published: Array.from(c.published(i)), picture: p}, [p.codes.buffer]);
+    postMessage({type: 'watershed', uid: w.uid, i, land, water: water(i, on), on, drought: c.drought(i, land.areas), published: Array.from(c.published(i)), picture: p}, [p.codes.buffer]);
   }
   postMessage({type: 'done', pixels});
 }

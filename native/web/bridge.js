@@ -40,10 +40,21 @@ export async function load(source) {
     for (let i = 0; i < b.length; i++) { const v = b[i]; if (v === 254) { m[2*i] = -1; m[2*i+1] = -1; } else { m[2*i] = 2*v + 1; m[2*i+1] = 0; } }
     return BigInt(p);
   };
-  // What a result looks like: 'int', 'bool', ['list', shape] or ['tuple', shape, ...].
+  // An array of whole numbers. The word before it has the length.
+  const numbers = p => {
+    const n = Number(view().getBigUint64(p - 8, true) >> 10n), m = new Int32Array(x.memory.buffer, p, 2 * n), out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const low = m[2*i], high = m[2*i+1]; if (!(low & 1)) throw new TypeError('expected an int');
+      out[i] = high === low >> 31 ? low >> 1 : number(BigInt(high) << 32n | BigInt(low >>> 0));
+    }
+    return out;
+  };
+  // What a result looks like: 'int', 'bool', 'ints', ['list', shape] or ['tuple', shape, ...].
+  // A tuple can have more fields than its shape has.
   function from(shape, w) {
     if (shape === 'int') { if (!(w & 1n)) throw new TypeError('expected an int'); return number(w); }
     if (shape === 'bool') return w === 3n;
+    if (shape === 'ints' && !(w & 1n)) return numbers(Number(BigInt.asUintN(32, w)));
     if (w & 1n && shape[0] !== 'list') throw new TypeError('expected a block');
     const field = (p, i) => view().getBigInt64(Number(BigInt.asUintN(32, p)) + 8*i, true);
     if (shape[0] === 'list') {

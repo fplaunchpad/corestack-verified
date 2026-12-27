@@ -9,7 +9,7 @@ for (const w of px.windows) {
   const b = Buffer.alloc(w.width * w.ground.length * px.years.length); fs.readSync(bin, b, 0, b.length, w.at);
   fs.writeFileSync(`${site}/w/${w.uid}.gz`, zlib.gzipSync(b, {level: 6}));
 }
-const USED = ['rain_day', 'unit_start', 'unit_kind', 'unit_area', 'slope_bin', 'cover', 'et_fortnight', 'published_fortnight',
+const USED = ['rain_day', 'unit_start', 'unit_kind', 'unit_area', 'slope_bin', 'et_fortnight', 'published_fortnight',
   'week_rain', 'week_normal', 'spi', 'spi_known', 'onset_week', 'vci', 'mai'];
 for (const n of USED) fs.writeFileSync(`${site}/data/${n}.gz`, zlib.gzipSync(fs.readFileSync(`${dir}/${manifest.arrays[n].file}`)));
 // Rings in pixels of the map.

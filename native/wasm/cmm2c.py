@@ -247,8 +247,8 @@ class Function:
 class Program:
     def __init__(self, files):
         self.functions = {}
-        # The empty array of the standard library: a header and no fields.
-        self.data = {'camlStdlib__Iarray__empty_array_2': ('camlStdlib__Iarray__empty_array_2', 1, [0])}
+        # The empty arrays of the standard library: a header and no fields.
+        self.data = {n: (n, 1, [0]) for n in ('camlStdlib__Iarray__empty_array_2', 'camlStdlib__Array__empty_array_2')}
         for path in files:
             text = open(path).read()
             start = text.index('(data')

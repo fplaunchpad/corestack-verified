@@ -1,7 +1,7 @@
 // Runs the cases of the native tests in WebAssembly and compares with the exact
 // answers. Usage: node test-stages.mjs SITE CASES, after `make stages-test runoff-check`.
 import fs from 'node:fs';
-import {stages} from './stages.js';
+import {stages} from './single.js';
 const [site, dir] = process.argv.slice(2);
 const k = await stages(f => fs.readFileSync(`${site}/${f}`));
 // Numbers that a double cannot hold stay exact.
