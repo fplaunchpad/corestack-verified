@@ -1,0 +1,8 @@
+outline_spec
+outline_laws
+outline_index
+outline_answer
+outline_window
+outline_exact
+outline_kernel
+outline_map
