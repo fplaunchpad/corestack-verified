@@ -6,7 +6,7 @@ set -e; here=$(cd "$(dirname "$0")" && pwd); native=${NATIVE:-$(cd "$here/../.."
 out=$native/build/source_grounded; mkdir -p "$out"; export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}; vox="$native/areas/voxc"
 bash "$source/whole/build.sh" "$out"; mv "$out/run" "$out/run_whole"; whole=($(cat "$out/names"))
 ground=($(cat "$native/ground/order.txt")); new=($(cat "$here/order.txt"))
-indices=(library/values library/rounding $(tr ' ' '\n' < "$native/indices/order.txt" | grep ^indices/))
+indices=(library/values library/rounding $(tr ' ' '\n' < "$native/indices/order.txt" | grep '^\(indices\|gamma\)/'))
 season=($(cat "$source/season/order.txt") read joined)
 for m in "${ground[@]}"; do cp "$native/ground/$m.ml" "$out/"; done
 for m in "${new[@]}" grounded_season without without_season edges; do cp "$here/$m.ml" "$out/"; done

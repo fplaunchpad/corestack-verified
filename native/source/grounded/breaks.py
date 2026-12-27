@@ -50,6 +50,9 @@ PLANTED = {
  # with the drought indices
  'the weather of the input and not the one worked out': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.rain; et = c.et; weather = (if S.years_of f.covers = 9 then c.weather else x) }')],
  'the areas are not those of the outline with the weather': [(Z, '{ i = files_of i x; cm2 = k.cm2; w = k.w }', '{ i = files_of i x; cm2 = G.no_area; w = k.w }')],
+ 'the images of another watershed are taken': [(Z, '&& S.same_name i.files.name i.sky.name && are_lists', '&& are_lists'), (Z, 'let o = Joined.run q in', 'let q : Joined.input = { q with sky = { i.sky with name = i.files.name } } in let o = Joined.run q in')],
+ 'the other name is no reason': [(Z, '| Other_name -> not (S.same_name i.files.name i.sky.name)', '| Other_name -> S.same_name i.files.name i.sky.name')],
+ 'the drought is not that of the images': [(Z, 'Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons)', 'Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons + 1)')],
  'rain and evapotranspiration exchanged on the way': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.et; et = c.rain; weather = x }')],
 }
 FOUND = {   # the program may stop

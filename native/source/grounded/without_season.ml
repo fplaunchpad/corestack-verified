@@ -9,5 +9,6 @@ let run (i : Source_spec.input) : Source_spec.answer =
     match Grounded_season.run { files = Without.bare i; sky } with
     | Answer (_, _, r) -> Without.shown r
     | Not_ready f -> Without.refusal f
+    | Other_name -> say "other name"
     | Other_years -> say "other years"
     | No_weather _ -> say "no weather"

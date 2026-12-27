@@ -2,7 +2,8 @@
 native/source/whole/test.py and native/source/season/prepare.py need. Usage: test.py [MADE-UP INPUTS] [chintamani|made-up]
 
 1. Chintamani, 114 watersheds: all figures of run and run_whole, and of run_season and run_joined, and those of run
-   against the finished pipeline.
+   against the finished pipeline. The images and the rain are put together by prepare.py of native/source/season. Its classes of
+   drought differ from the finished pipeline in 12 weeks and 3 windows, for the reason that ../season/README.md gives.
 2. Made-up input of native/source/whole/test.py, moved to pixels of 0.2 to 450 m from pole to pole. The figures come from
    its second program, with the area of each row from the 60 digits of native/ground/test.py."""
 import importlib.util, json, os, pathlib, subprocess, sys, time; sys.dont_write_bytecode = True
@@ -22,10 +23,19 @@ def count(a, b):
     if isinstance(a, dict): a, b = [(k, a[k]) for k in sorted(a)], [(k, b[k]) for k in sorted(b)]
     if not isinstance(a, (list, tuple)): return 1, int(a != b)
     pairs = [count(x, y) for x, y in zip(a, b)]; return sum(p[0] for p in pairs), sum(p[1] for p in pairs)
+def skies(path):
+    """The images and the rain of all watersheds, without the land cover maps. Made by real.py of native/indices, up to where it
+    runs its own program, and by prepare.py of native/source/season. Both write here and not into the folders of those steps."""
+    real = path.parent/'real.bin'; go = lambda code, *a: subprocess.run([sys.executable, '-c', code, *map(str, a)], check=True, stdout=subprocess.DEVNULL)
+    go("""import pathlib, sys; f, out = map(pathlib.Path, sys.argv[1:]); sys.path.insert(0, str(f.parent)); sys.dont_write_bytecode = True
+import data; data.OUT = out; text = f.read_text(); end = 't0 = time.time(); got = answers('; assert text.count(end) == 1
+exec(compile(text[:text.index(end)], str(f), 'exec'), {'__file__': str(f), '__name__': '__main__'})""", native/'indices/real.py', path.parent)
+    go("""import sys; sys.path.insert(0, sys.argv[1]); sys.dont_write_bytecode = True; import prepare as p; walk = p.walk; p.walk = lambda _: walk(sys.argv[2])
+r, t, _ = p.real(); p.Path(sys.argv[3]).write_bytes(p.record(r)+b''.join(map(p.task, t)))""", native/'source/season', real, path)
 def chintamani():
-    subprocess.run([sys.executable, native/'source/whole/prepare.py', data], check=True); bad = 0; out = {}
+    subprocess.run([sys.executable, native/'source/whole/prepare.py', data], check=True); skies(data/'sky.bin'); bad = 0; out = {}
     for name in ('run', 'run_whole', 'run_season', 'run_joined'):
-        t = time.time(); env = os.environ | {'SKY': str(native/'build/source_season/sky.bin')}
+        t = time.time(); env = os.environ | {'SKY': str(data/'sky.bin')}
         r = subprocess.run([built/name, 'figures', india, india/'watersheds.json', india/'layer.zip', whole.YEARS, data/'sources.json',
                             inputs, '2', data/f'{name}.json'], env=env, capture_output=True, text=True)
         assert r.returncode == 0 and not r.stderr, r.stderr[-300:]
@@ -33,6 +43,10 @@ def chintamani():
     for a, b in (('run', 'run_whole'), ('run_season', 'run_joined')):
         n, d = count(out[a], out[b]); full = sum('extent' in x and x['ok'] and x['on']['ok'] and x['off']['ok'] for x in out[a].values())
         print(f'{a} against {b}: {n} numbers of {len(out[a])} watersheds, {d} differ; {full} have all figures'); bad += d+(full != 114)
+    chain = json.loads((native/'build/chain.json').read_text()); far = {}
+    for k in ('labels', 'windows'):
+        far[k] = sum(x != y for u, w in out['run_season'].items() for a, b in zip(w['drought'], chain[u]['drought'], strict=True) for x, y in zip(a[k], b[k], strict=True))
+    print(f'run_season against the finished pipeline: {far}'); bad += far != {'labels': 12, 'windows': 3}
     r = subprocess.run([sys.executable, native/'whole/compare.py', inputs, native/'build/chain.json', data/'run.json'],
                        capture_output=True, text=True); print(r.stdout.strip(), r.stderr.strip()); return bad+(r.returncode != 0)
 

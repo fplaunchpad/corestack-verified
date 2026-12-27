@@ -12,7 +12,7 @@ python3 native/source/grounded/lean/check.py keep             # the error of a s
 python3 native/source/grounded/breaks.py lean                 # planted mistakes, 1 min
 ```
 
-`test.py` needs `native/source/season/prepare.py`. `breaks.py lean` needs what `check.py keep` leaves in `native/build/grounded`; without `keep` it is removed.
+`test.py` needs `native/build/inputs`, `native/build/india` and `native/build/chain.json`, and puts the images and the rain together itself. `breaks.py lean` needs what `check.py keep` leaves in `native/build/grounded`; without `keep` it is removed.
 
 ## What is proved for `whole`
 
@@ -43,7 +43,7 @@ The step from Vox to Lean is by reading: `Sum.area` in Vox and `by_rows` in Lean
 
 ## With the drought indices
 
-[grounded_season.ml](grounded_season.ml) puts this layer under [native/source/season/joined.ml](../season/joined.ml). Then neither ground areas nor weather are given. It needs no change there: the array depends on the outline and the maps and not on the weather, so the array for the input serves for the input with the worked out weather too. Reasons for the areas come before those for the images.
+[grounded_season.ml](grounded_season.ml) puts this layer under [native/source/season/joined.ml](../season/joined.ml). Then neither ground areas nor weather are given, and no bounds of the gamma distribution for the SPI either: [native/gamma](../../gamma) works them out inside `season`. The maps and the images have to be of one watershed, by name, or the input is refused. It needs no change there: the array depends on the outline and the maps and not on the weather, so the array for the input serves for the input with the worked out weather too. Reasons for the areas come before those for the images.
 
 ## Change
 
@@ -80,14 +80,14 @@ The runner of `change` can take the area on a sphere. This layer has the ellipso
 
 ## Tests
 
-- **`whole` and `season` on Chintamani**, 114 watersheds: `run` and `run_whole`, and `run_season` and `run_joined`, have 1,298,460 numbers each, and none differs. The given areas are those of `whole`'s runner. None of the 1,283,526 figures of the finished pipeline differs from `run`.
+- **`whole` and `season` on Chintamani**, 114 watersheds: `run` and `run_whole`, and `run_season` and `run_joined`, have 1,298,460 numbers each, and none differs. The given areas are those of `whole`'s runner. None of the 1,283,526 figures of the finished pipeline differs from `run`. The classes of drought in `run_season` differ from it in 12 weeks and 3 windows, for the reason in the README of [season](../season).
 - **`whole` on made-up input**: 600 inputs with pixels of 0.2 to 450 m from pole to pole, against the second program of `whole` with the ellipsoid formula to 60 digits. None of 2,316,359 figures differs. 36 inputs have a row without an area.
 - **`change` on Chintamani**: none of 10,260 fields differs from the program with given areas, for each of two pairs of periods.
 - **`change` on made-up input**: 1,500 watersheds and 1,382 inputs with a fault, against its second program with the same formula. None differs. 172 have a row without an area.
 - **Edges**: 17 for `whole` and 12 for `change`, at and past the poles and with pixels at the limits of size.
-- **`breaks.py`**: Vox rejects 57 planted mistakes, 21 of them in the part for `change`, and Lean 6. Two that make a program stop are not a matter of the contract, and the tests find both.
+- **`breaks.py`**: Vox rejects 60 planted mistakes, 21 of them in the part for `change`, and Lean 6. Two that make a program stop are not a matter of the contract, and the tests find both.
 
-`run` takes 94 s for the 114 watersheds and `run_whole` 38 s, two at a time on a busy machine. The difference is the work on ground areas.
+`run` takes 73 s for the 114 watersheds and `run_whole` 28 s, two at a time on a busy machine. The difference is the work on ground areas.
 
 ## Size
 
@@ -97,7 +97,7 @@ Lines without blanks and comments, by `experiments/reuse/count.py`:
 |---|---|---|---|---|---|
 | shared: `earth`, `rows` | 21 | 44 | 15 | | |
 | `whole`: `grounded_spec`, `_laws`, `_kernel`, `_facts` | 144 | 406 | 41 | 11 | |
-| `season`: `grounded_season` | 16 | | 45 | 12 | |
+| `season`: `grounded_season` | 20 | | 47 | 13 | |
 | `change`: `plane`, `grounded_change`, `land_facts` | 76 | 305 | 46 | 5 | |
 | Lean: `Sums` | | 47 | | | |
-| Tests | | | | | 351 |
+| Tests | | | | | 365 |

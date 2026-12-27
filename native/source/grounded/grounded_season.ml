@@ -5,7 +5,7 @@ open Weather_spec
 module G = Grounded_spec
 module S = Source_spec
 
-(* The weather in [files] and the name, outline and unit in [sky] are not looked at. *)
+(* The weather in [files] and the outline and unit in [sky] are not looked at. Both have the name of their watershed. *)
 type input = { files : G.input; sky : Weather_spec.input }
 
 (* What [Joined] says of the images and the years uses no ground area. *)
@@ -17,6 +17,7 @@ let[@def] files_of (i : input) (x : Season_spec.weather) : G.input =
 
 type answer =
   | No_weather of condition
+  | Other_name
   | Other_years
   | Not_ready of G.refusal                                     (* before the weather is looked at *)
   | Answer of lists * Season_spec.weather * G.answer
@@ -25,14 +26,18 @@ let[@def] is_answer (i : input) (a : answer) =
   let j = join_of i in
   match a with
   | No_weather c -> not (satisfies (Joined.sky_of j) c)
+  | Other_name -> not (S.same_name i.files.name i.sky.name)
   | Other_years -> not (Joined.same_years j)
   | Not_ready f -> G.refusal_right i.files f
   | Answer (l, x, r) ->
-    good (Joined.sky_of j) && Joined.same_years j && are_lists (Joined.sky_of j) l && is_weather (Joined.sky_of j) l x
+    good (Joined.sky_of j) && Joined.same_years j && S.same_name i.files.name i.sky.name && are_lists (Joined.sky_of j) l
+    && is_weather (Joined.sky_of j) l x
     && G.right (files_of i x) r
     && (match r with
         | Figures { dry = Some d; _ } -> Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons)
-        | Figures { dry = None; _ } | Refused _ -> true)
+        | Figures { no_dry = Some (Zone _); _ } -> true        (* [G.right] says why *)
+        | Figures { dry = None; _ } -> false
+        | Refused _ -> true)
 
 module L = Grounded_laws
 
@@ -66,6 +71,7 @@ let run (i : input) : {a : answer | is_answer i a} =
     ghost_ (Joined.is_answer_def q o);
     match o with
     | No_weather c -> let a = No_weather c in ghost_ (is_answer_def i a); a
+    | Other_name -> let a = Other_name in ghost_ (is_answer_def i a); a
     | Other_years -> let a = Other_years in ghost_ (is_answer_def i a); a
     | Answer (l, x, r) ->
       ghost_ (let c = served i k x in L.carried c r; L.seen_def r);
