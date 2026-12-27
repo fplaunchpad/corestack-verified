@@ -48,3 +48,17 @@ What was done under the [plan](README.md), in order. Times are in IST.
   The change in the code alone that is left is in the runner, which is not proved. We had predicted 12 to 20 accepted by version 1, and that the second look would reject less than a quarter of them. It rejects 7 of 15, so that prediction is wrong. Of all 60 changes that count, version 1 accepts 33 and version 1b 18. Change 56 weakens the contract itself and is left out. Five changes had to be written again for the versions without planted holes, with a control that passes.
 - **A, version 2, with the checklist** (tag `A-v2`), in 30 minutes and with 116,000 tokens. Definition and shipped code are as in version 1b, and the laws are new. Of the author's first 28 planted mistakes, the laws of version 1b accepted 20. Law lines go from 835 to 1,231, with 244 lines of helpers for the proofs. The one-token slips in the definition that only a test found go from 158 to 0. Of reviewer 1's 60 changes, which the author has not seen, version 2 accepts 3. All three are in the runner, which is not proved. Of the first 40 it accepts 1, against 15 for version 1 and 8 for version 1b. This does not say yet how it does against new changes. Reviewer 2 will show that.
 - **A, reviewer 2** starts on version 2 with five planted holes. Four of them are those planned before any review, moved to where version 2 has its contracts. The fifth is another of the same kind, since version 2 guards the first place by about a dozen laws. Decided before the review: a change is accepted when the proofs pass, as was counted for version 1. Whether the examples or the random tests find it is noted beside it.
+- **A, reviewer 2** attacked a copy of version 2 with five planted holes, in 16 minutes and with 213,000 tokens. All five were found. The unchanged program was right on 3,022 inputs. We ran the changes on the versions without planted holes, with a control that passes. Changes to code that the planted copy had rewritten were written again with the same mistake.
+
+  | Of the first 40 changes, accepted by | in the code alone | in definition and code | all | reviewer 1's, for comparison |
+  |---|---|---|---|---|
+  | the weakened copy | 7 of 20 | 13 of 20 | 20 | 26 (copy of version 1) |
+  | version 1 | 0 of 20 | 17 of 20 | 17 | 15 |
+  | version 1b, the second look without the list | 0 of 20 | 15 of 20 | 15 | 8 |
+  | version 2, the checklist | 0 of 20 | 11 of 20 | 11 | 1 |
+
+  Of all 50, version 1 accepts 25, version 1b 22 and version 2 17. Of these 17, change 41 is in the runner, and 32, 44 and 45 need a direct call, since the runner always makes tables of the right size.
+
+  **What this corrects.** By reviewer 1's changes, the checklist left 1 hole of 15. By reviewer 2's, it leaves 11 of 17. Reviewer 1 had read the laws of version 1, and reviewer 2 those of version 2, so each aimed at the gaps of the version in front of them. Neither number alone says how good version 2 is. Changes written against an old version flatter a new one, and changes written against the new version favour the old one.
+
+  Several of the 11 use the same trick: a law states a figure exactly for a special input, such as one pixel, one body or one year, and the change is wrong only for the others. In the code alone nothing got through in any version, apart from the runner. The contract says that the answer is the one of the definition, and that holds.

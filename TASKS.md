@@ -31,7 +31,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Water areas by season: version 2 (tag `A-v2`) after the checklist. The second reviewer is at work, with five planted holes.
+- Water areas by season: version 2 (tag `A-v2`) after the checklist. The second reviewer found all five planted holes, and 11 of their first 40 changes pass on version 2 as well. Version 3 repairs them.
 - One contract from files to figures: two reviews for crops, runoff and balance, two for change and terrain. The drought indices and the landforms from elevation are being joined.
 - The ground area of a pixel, and bounds of the gamma distribution, as proofs.
 
