@@ -142,3 +142,23 @@ join-test: join
 	../.tools/venv/bin/python join/random_cases.py build/join/run
 join-breaks: join
 	python3 join/breaks.py
+
+# From pixels to figures (whole/). whole-test needs the maps, the inputs and build/chain.json.
+# whole-placement needs a Python with geopandas and shapely, given as GEOPYTHON.
+GEOPYTHON ?= python3
+.PHONY: whole whole-test whole-placement whole-breaks
+whole:
+	bash whole/build.sh
+whole-test: whole class-areas
+	mkdir -p build/whole/data
+	build/whole/edges
+	./class-areas clip $(MAPS) build/whole/data/pixels
+	$(PYTHON) whole/layers.py build/whole/data/pixels.json build/whole/data/layers
+	build/whole/run build/whole/data/pixels build/whole/data/layers build/inputs 4 build/whole/out.json
+	python3 whole/compare.py build/inputs build/chain.json build/whole/out.json
+	$(PYTHON) whole/random_cases.py build/whole/run
+	$(PYTHON) whole/refusals.py build/whole/run
+whole-placement:
+	$(GEOPYTHON) whole/placement.py build
+whole-breaks: whole
+	python3 whole/breaks.py

@@ -36,7 +36,7 @@ Arrays are filled by library code about which nothing is proved, and then compar
 ## What is not proved
 
 - That the codes mean what the comments say, and that the choices are right: cropland without a crop counts as shrub, soils with high ground water as drained, land without a soil code as D. These are the definition.
-- That the land parts and the class areas describe the same map. `check_chain.py` compares them.
+- That the land parts and the class areas describe the same map. `check_chain.py` compares them, and [`whole/`](../whole/README.md) proves it by making both from the same pixels.
 - `run.ml`, which reads the files, picks the numbers of a watershed, adds up its class areas and writes the answer.
 - What JavaScript does for the page: it takes the numbers of a watershed out of the arrays and names the columns of the answer ([list](../web/README.md)).
 - That good input is always accepted. In the tests nothing is refused. A watershed over 200 km2 is.

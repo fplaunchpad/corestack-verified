@@ -10,7 +10,7 @@ From the published land cover maps and daily rain to figures for each watershed.
 | Water balance | `balance/` | rain, runoff, evapotranspiration | change of storage each fortnight and year, running total |
 | Drought | `drought/` | weekly rain, normal rain, vegetation and moisture indices, sown area and usual area | class of each week |
 
-[join/](join/README.md) joins the stages after the class areas in one native program, with the units, dates, codes and hand-overs proved. The page runs the same joins in WebAssembly, through `join/join_entry.ml`.
+[join/](join/README.md) joins the stages after the class areas in one native program, with the units, dates, codes and hand-overs proved. The page runs the same joins in WebAssembly, through `join/join_entry.ml`. [whole/](whole/README.md) joins the class areas to the rest as well: one native program from the pixels of a watershed to its figures.
 
 The step from satellite images to the land cover map is not here. It runs in Earth Engine.
 
