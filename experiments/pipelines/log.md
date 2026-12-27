@@ -134,3 +134,15 @@ What was done under the [plan](README.md), in order. Times are in IST.
   Of all 57, version 1 accepts 25 and version 2 accepts 5. We had predicted 14 to 22 for version 1, with at most two in the proved code alone, and 1 to 7 for version 2. All three hold. The five that version 2 accepts are three in the runner, and two that never end or stop with an error. These two had to move, to the function that makes the arrays: the rest is total. The examples find one of the 12 shared mistakes that version 1 accepts.
 
   Of the 20 shared changes, version 2 rejects 12 by its new laws. The other 8 are those that version 1 rejects as well. Six of these stop at a proof in `bounds.ml` that does not fit the changed definition, which says little. The reviewer wrote three of the six again so that they pass there (41 to 43): version 1 accepts two of these, the new laws of version 2 reject both, and the third stops in both versions at a proof of step 5 that does not fit, though the law itself could hold. So for that one we do not know whether a law of version 2 contradicts it.
+- **C, planted holes** for reviewer 2, made by the lead before the review, in a copy of version 2 that passes all its examples: a refusal may have the number of any check after the first that fails (One direction); there may be more flags for few works than watersheds (Length or outside); the share of SC and ST together is in the README and in no contract (Claims too much); the number of villages without figures is free with `carry` = 1 (Empty hypothesis); and no law speaks of the point that a body keeps (Same mistake twice).
+- **C, reviewer 2** attacked that copy in 20 minutes and with 229,000 tokens. All five planted holes were found. The unchanged program was right on about 20,000 inputs, against a program that the reviewer wrote from the rule. We ran the 48 changes on version 2 without the planted holes, where two were written again:
+
+  | Of the first 40 changes, accepted by | in the code alone | in definition and code | all |
+  |---|---|---|---|
+  | the weakened copy | 9 of 20 | 5 of 20 | 14 |
+  | version 2 | 3 of 20 | 1 of 20 | 4 |
+
+  Of all 48, version 2 accepts 5: two in the runner, two that stop the program, and one shared mistake. That one is a real hole of version 2: no law states how many lines the results have, so a definition without any line for the water bodies passes. We had predicted 6 to 13 of the first 40, so 4 is outside, on the good side. Ten of the first 40 went through the planted holes, so fewer were aimed at the rest, as in E.
+
+  Of the 20 shared changes, 8 stop first in a file that is older than the laws on the meaning or belongs to the code (`bounds.ml`, `people_laws.ml`, `works.ml`, `works_laws.ml`). Whether a law contradicts them is not known. The author is asked to find out for version 3.
+
