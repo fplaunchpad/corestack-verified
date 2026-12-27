@@ -25,7 +25,7 @@ let parse path : input =
   let expect w = let got = word () in if got <> w then failwith ("expected " ^ w ^ ", found " ^ got) in
   let named w = expect w; int () in
   let size w = let n = named w in if n < 0 then failwith ("a negative number of " ^ w) else n in
-  let line n = let a = Array.make n 0 in for j = 0 to n - 1 do a.(j) <- int () done; Iarray.of_array a in
+  let line n = if n < 0 then failwith "a list of negative length"; let a = Array.make n 0 in for j = 0 to n - 1 do a.(j) <- int () done; Iarray.of_array a in
   let table years n = let a = Array.make years [: :] in
     for y = 0 to years - 1 do a.(y) <- line n done; Iarray.of_array a in
   let years = size "years" in
@@ -41,6 +41,7 @@ let parse path : input =
   let source = match word () with
     | "pixels" ->
       let n = int () in
+      if n < 0 then failwith "a negative number of pixels";
       let ground = Array.make n 0 and body = Array.make n 0 and holder = Array.make n 0 in
       let classes = Array.init years (fun _ -> Array.make n 0) in
       for p = 0 to n - 1 do
@@ -78,7 +79,7 @@ let () =
   match Sys.argv with
   | [| _; path |] ->
     (match parse path with
-     | exception Failure why -> prerr_endline ("cannot read the input: " ^ why); exit 2
+     | exception (Failure why | Invalid_argument why) -> prerr_endline ("cannot read the input: " ^ why); exit 2
      | i ->
        if Iarray.length i.lists >= 1_000_000_000_000_000_000 then failwith "too many bodies"
        else match Water_kernel.answer_of i with
