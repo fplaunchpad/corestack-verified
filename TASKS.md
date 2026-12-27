@@ -11,6 +11,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### To do
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 36 proved, 49 in the five pipelines below, 218 open, 48 that depend on satellite images or a classifier and can only be covered in part.
+- [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure. Left for the three that are built: which pixels are in a polygon, moving a map to another grid, landforms from elevation, and the drought indices ([gaps](experiments/coverage/README.md#end-to-end)). Next: which pixels are in a polygon, as every pipeline with pixels needs it.
 - [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one is started ([log](experiments/pipelines/log.md)).
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.

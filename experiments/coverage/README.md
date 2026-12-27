@@ -21,6 +21,26 @@ The catalogue was made by model agents, and entries that describe the same share
 
 So "100%" means that all 351 have a stated rule, and that all which we can run ourselves are proved.
 
+## End to end
+
+KC's goal is the whole way from the data to the published figure, and not 351 separate proofs. A pipeline is proved end to end when one theorem or result type goes from its raw inputs to its figures, with every hand-over between stages (units, dates, codes, order, missing values) inside the proof.
+
+| Pipeline | The proof goes from | to | Taken as given, and to be brought inside |
+|---|---|---|---|
+| Land cover to drought | pixels of a watershed, daily rain, evapotranspiration, indices | crops, runoff, balance, drought | which pixels are in the watershed; the drought indices (SPI, VCI, MAI) |
+| Change of land cover | pixels of a watershed in six years | areas for six themes | which pixels are in the watershed |
+| Land cover on terrain | landforms and three years of pixels | three labels and their shares | landforms from elevation; moving them to the 10 m grid; which pixels; the zone |
+
+So none starts at the raw data yet. The gaps are few and shared, so each is closed once:
+
+1. **Which pixels are in a polygon.** Used by every pipeline with pixels.
+2. **Moving a map to another grid.**
+3. **Landforms from elevation.**
+4. **The drought indices** from rain, vegetation and evapotranspiration.
+5. **Figures to report.** The sentences and tables of the reports, from the proved figures.
+
+What stays trusted at the end: the satellite data and other sources, the reading of file formats, the compilers and provers, and the choice of each definition. The land cover classes come from a trained classifier, and no proof says that they are right.
+
 ## Order
 
 The five pipelines come first, under their plan and with the library frozen for each. The 218 open entries follow in groups by area. What the five show about reuse decides whether these groups keep the full plan, with two versions and planted holes, or a shorter one: rule, proof, second program, two reviewers.
