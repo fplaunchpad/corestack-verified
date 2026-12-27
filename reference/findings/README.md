@@ -39,6 +39,10 @@ These are not among the 761. They were found on 27 December 2026 while the chang
 - [#964](https://github.com/fplaunchpad/core-stack-backend/issues/964) Three different years become the class with the smallest number
 - [#965](https://github.com/fplaunchpad/core-stack-backend/issues/965) Report calls a watershed without terrain data plains and slopes
 - [#968](https://github.com/fplaunchpad/core-stack-backend/issues/968) Land cover on terrain drops pixels without data in the first year
+- [#970](https://github.com/fplaunchpad/core-stack-backend/issues/970) Water bodies are divided equally among watersheds
+- [#971](https://github.com/fplaunchpad/core-stack-backend/issues/971) Missing years are 0 ha in the surface water sheet
+- [#972](https://github.com/fplaunchpad/core-stack-backend/issues/972) Total water area is 0 if `area_ored` is missing
+- [#973](https://github.com/fplaunchpad/core-stack-backend/issues/973) Seasonal water areas are documented as percentages
 
 ## How much did the reading miss?
 

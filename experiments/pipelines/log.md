@@ -22,3 +22,5 @@ What was done under the [plan](README.md), in order. Times are in IST.
 - **A, rule** written and read against the source. In a trial in Python it gives the published areas for 2,652 of 2,676 bodies, and the project's own figures for the 93 watersheds that have no body cut at the edge. The four choices that change the calculation are arguments, so nothing waits for an answer.
 - **A, predictions** committed before the proof.
 - **What the author sees:** the rule, the boundary, `native/library` and `native/areas`. Not the checklist, the plan, or the other pipelines, as their later versions show what reviewers had found.
+- **A, faults from writing the rule:** #970 to #973, each run again on revision `800ff992`. #972 and #973 have fixes (#974, #975). The rule found them, before any proof.
+- **A, version 1 and the second program** started, by two agents that do not see each other's work.
