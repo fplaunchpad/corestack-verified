@@ -1,0 +1,5 @@
+pipeline,version,under_this_plan,library,reused_lines,new_definition,new_law,new_code,new_all,reused_percent,predicted_percent,changes_tried_by_reviewer,changes_accepted,note
+change of land cover,after reviews,no,areas only,343,131,320,157,608,36,more than 50,,,changes tried by the reviewer were not counted
+land cover on terrain,first,no,areas and general blocks,914,231,408,520,1159,44,at least 60,,,
+land cover on terrain,with additions,no,areas and general blocks,914,268,462,568,1298,41,at least 60,61,32,the version that was reviewed
+land cover on terrain,after reviews,no,areas and general blocks,914,343,690,577,1610,36,at least 60,,,

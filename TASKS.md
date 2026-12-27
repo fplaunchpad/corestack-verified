@@ -5,7 +5,7 @@ The research question sets the order: can a small library of reusable specs keep
 ## Priorities (updated 2026-12-27 16:17 IST)
 
 ### Needs KC
-- [ ] P1 Decide on the protocol for more pipelines: about five that differ, each with predictions first, a frozen library, two reviewers with one brief, and one table of reuse and of the kinds of weak contracts.
+- [ ] P1 Check the [plan for five more pipelines](experiments/pipelines/README.md): the choice of five, the predictions, and whether a person reviews one of them. Until then nothing is started.
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 - [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 
