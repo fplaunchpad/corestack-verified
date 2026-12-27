@@ -28,8 +28,8 @@ KC's goal is the whole way from the data to the published figure, and not 351 se
 | Pipeline | The proof goes from | to | Taken as given, and to be brought inside |
 |---|---|---|---|
 | Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, indices ([contract](../../native/source/whole/README.md)) | crops, runoff, balance, drought | the drought indices (SPI, VCI, MAI), which are proved apart; the ground area of a pixel |
-| Change of land cover | pixels of a watershed in six years | areas for six themes | which pixels are in the watershed |
-| Land cover on terrain | landforms and three years of pixels | three labels and their shares | landforms from elevation; moving them to the 10 m grid; which pixels; the zone |
+| Change of land cover | outline and the maps of six years on their grid ([contract](../../native/source/change/README.md)) | areas for six themes | the ground area of a pixel |
+| Land cover on terrain | outline, landforms and three land cover maps on their own grids ([contract](../../native/source/terrain/README.md)) | three labels and their shares | landforms from elevation, which are proved apart; the ground area of a pixel |
 
 The gaps are few and shared, so each is closed once. The first four are proved apart, and are now being joined to the pipelines:
 

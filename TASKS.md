@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 18:28 IST)
+## Priorities (updated 2026-12-27 18:37 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -11,7 +11,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### To do
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 36 proved, 49 in the five pipelines below, 218 open, 48 that depend on satellite images or a classifier and can only be covered in part.
-- [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). The first pipeline has [one contract from files to figures](native/source/whole/README.md), under review. Left: the same for terrain and change, the drought indices in it, and two numbers that are still trusted, the ground area of a pixel and the gamma distribution for SPI.
+- [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). Left: the drought indices in the first, landforms from elevation in the third, and two numbers that are still trusted, the ground area of a pixel and the gamma distribution for SPI.
 - [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one is started ([log](experiments/pipelines/log.md)).
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
@@ -31,8 +31,8 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Water areas by season: version 2 (tag `A-v2`) after the checklist. Next is the second reviewer, with five planted holes.
-- One contract from files to figures: two reviews for crops, runoff and balance; being built for terrain, change and the drought indices.
+- Water areas by season: version 2 (tag `A-v2`) after the checklist. The second reviewer is at work, with five planted holes.
+- One contract from files to figures: two reviews for crops, runoff and balance, two for change and terrain. The drought indices and the landforms from elevation are being joined.
 - The ground area of a pixel, and bounds of the gamma distribution, as proofs.
 
 ### Waiting on others
