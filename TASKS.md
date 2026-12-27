@@ -32,7 +32,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Merge of the glue that the [joined pipelines](native/source/README.md) have in common, about 1,000 lines fewer. No figure and no contract changes.
+- Merge of the glue that the [joined pipelines](native/source) have in common, about 1,000 lines fewer. No figure and no contract changes.
 - Pipeline C, villages, watersheds, works and water bodies: version 3, after two reviews. [Version 2](native/villages/README.md) accepts 4 of each reviewer's 40 changes. Version 3 takes the file format into the proof.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
