@@ -6,7 +6,9 @@ local                                 66      314     26 |    248      0    248
 printed                              314       73     19 |      0      0      0
 printed, three severe is severe      307       73     26 |      7      0      7
 winter rule                           66      234    106 |    248      0    248
+2016 edition                          66      333      7 |    267     19    248
 Earth Engine rule                    326       73      7 |     26     19      7
+2016 edition, Earth Engine limits    119      287      0 |    300     62    238
 Earth Engine rule and limits         260      146      0 |    171     66    105
 
 Weeks from the onset on: 21619
@@ -15,7 +17,9 @@ local                              20355     1169     95 |    917      0    917
 printed                            21272      274     73 |      0      0      0
 printed, three severe is severe    21250      274     95 |     22      0     22
 winter rule                        20355      867    397 |    917      0    917
+2016 edition                       20355     1236     28 |    984     67    917
 Earth Engine rule                  21317      274     28 |     89     67     22
+2016 edition, Earth Engine limits  20555     1064      0 |   1116    236    880
 Earth Engine rule and limits       21077      542      0 |    630    246    384
 
 Windows with the trigger, by the levels of the indicators in any order (0 normal, 1 moderate, 2 severe)
@@ -35,7 +39,9 @@ local                              0 68 68 0 0 104 498 334 192
 printed                            0 0 0 0 0 100 181 66 0
 printed, three severe is severe    0 0 0 0 0 100 203 66 0
 winter rule                        0 68 68 0 0 104 498 334 192
+2016 edition                       0 68 68 0 0 104 498 334 192
 Earth Engine rule                  0 0 0 0 0 100 136 66 0
+2016 edition, Earth Engine limits  0 68 68 0 0 0 469 267 192
 Earth Engine rule and limits       0 4 0 0 0 0 416 114 8
 
 Drought years, more than 5 weeks moderate or severe, of 1026 watershed seasons
@@ -43,7 +49,9 @@ local                                27   differ from printed   16, from local  
 printed                              11   differ from printed    0, from local   16   by season 0 0 0 0 0 0 11 0 0
 printed, three severe is severe      14   differ from printed    3, from local   13   by season 0 0 0 0 0 0 14 0 0
 winter rule                          27   differ from printed   16, from local    0   by season 0 1 0 0 0 0 26 0 0
+2016 edition                         27   differ from printed   16, from local    0   by season 0 1 0 0 0 0 26 0 0
 Earth Engine rule                     6   differ from printed    7, from local   21   by season 0 0 0 0 0 0 6 0 0
+2016 edition, Earth Engine limits    24   differ from printed   13, from local    3   by season 0 1 0 0 0 0 23 0 0
 Earth Engine rule and limits         11   differ from printed   12, from local   16   by season 0 0 0 0 0 0 11 0 0
 
 Worse in every figure or equal, but a milder class
@@ -51,6 +59,7 @@ printed                              356 of 3879 pairs of watersheds in the same
 printed, three severe is severe      267 of 3879 pairs of watersheds in the same window, 67 windows on the worse side; 0 of 10 steps to the next window of one watershed
 local                                  0 of 3879 pairs of watersheds in the same window, 0 windows on the worse side; 0 of 10 steps to the next window of one watershed
 winter rule                            0 of 3879 pairs of watersheds in the same window, 0 windows on the worse side; 0 of 10 steps to the next window of one watershed
+2016 edition                           0 of 3879 pairs of watersheds in the same window, 0 windows on the worse side; 0 of 10 steps to the next window of one watershed
 Earth Engine rule                    393 of 3879 pairs of watersheds in the same window, 84 windows on the worse side; 0 of 10 steps to the next window of one watershed
 
 The tables give two classes or none in 15 of 406 windows. Taking the worse side changes the printed class in 11

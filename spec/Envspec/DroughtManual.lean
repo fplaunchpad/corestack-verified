@@ -4,7 +4,8 @@ import Envspec.Drought
 
 Manual for Drought Management, updated to December 2020, Department of
 Agriculture, Cooperation and Farmers Welfare, Government of India. Page
-numbers are the printed ones.
+numbers are the printed ones. The edition of December 2016 has a section of its
+own near the end.
 
 This file states the rules as printed, faults included, and proves how
 `Envspec.Drought` differs from them. The manual knows three classes:
@@ -255,7 +256,47 @@ theorem classOf_eq_rabi_iff : ∀ a b c : Fin 3,
     official (classOf true a b c) = rabi a b c ↔
       ¬([a, b, c].countP (· = 2) = 2 ∧ [a, b, c].countP (· = 0) = 1) := by decide
 
+/-! ## The edition of December 2016, page 44
+
+Severe if all three indicators are severe. Moderate if two of the three are "in
+'Moderate' or 'Severe' class". Normal in all other cases. -/
+
+def rule2016 (a b c : Nat) : Nat :=
+  if [a, b, c].countP (· = 2) = 3 then 3
+  else if 2 ≤ [a, b, c].countP (fun x => x = 1 ∨ x = 2) then 2
+  else 0
+
+/-- This edition does not have the fault. The update of 2020 brought it in. -/
+theorem rule2016_monotone : Monotone rule2016 := by unfold Monotone; decide
+
+/-- What the update changed: two severe with one moderate went from moderate to
+    severe. The other changes are all to normal: one severe with one moderate,
+    two severe with one normal, and three severe. -/
+theorem update_changes : ∀ a b c : Fin 3, kharif true a b c ≠ rule2016 a b c ↔
+    (([a, b, c].countP (· = 2) = 2 ∧ [a, b, c].countP (· = 1) = 1 ∧ kharif true a b c = 3) ∨
+     (kharif true a b c = 0 ∧ ([a, b, c].countP (· = 2) = 3 ∨
+       ([a, b, c].countP (· = 2) ≥ 1 ∧ [a, b, c].countP (· = 0) = 1)))) := by decide
+
+/-- `classOf` has the moderate or severe droughts of 2016. It differs only in
+    calling two severe and one moderate severe, as the update does. -/
+theorem classOf_eq_2016_iff : ∀ a b c : Fin 3,
+    official (classOf true a b c) = rule2016 a b c ↔
+      ¬([a, b, c].countP (· = 2) = 2 ∧ [a, b, c].countP (· = 1) = 1) := by decide
+
 /-! ## The Earth Engine rule -/
+
+/-- Against the edition of 2016, whose limits for MAI and whose test for severe
+    it has, the Earth Engine rule misses a moderate drought when two indicators
+    or more are affected, fewer than two of them are moderate, and not all three
+    are severe. -/
+theorem classGEE_eq_2016_iff : ∀ a b c : Fin 3,
+    official (classGEE true a b c) = rule2016 a b c ↔
+      ¬([a, b, c].countP (1 ≤ ·) ≥ 2 ∧ [a, b, c].countP (· = 1) < 2 ∧
+        [a, b, c].countP (· = 2) < 3) := by decide
+
+/-- It is never worse than the edition of 2016. -/
+theorem classGEE_le_2016 : ∀ a b c : Fin 3,
+    official (classGEE true a b c) ≤ rule2016 a b c := by decide
 
 /-- With the same levels, the Earth Engine rule differs from the printed one
     only when at least two indicators are severe and none is normal. -/
@@ -263,18 +304,20 @@ theorem classGEE_eq_kharif_iff : ∀ a b c : Fin 3,
     official (classGEE true a b c) = kharif true a b c ↔
       ¬([a, b, c].countP (· = 2) ≥ 2 ∧ [a, b, c].countP (· = 0) = 0) := by decide
 
-/-- The limits in the Earth Engine source for MAI and sown area, in percent. -/
+/-- The limits in the Earth Engine source for MAI and sown area, in percent.
+    Those for MAI are in table 3.5 of the edition of 2016. Its text on sown area
+    (page 36) has the same two numbers, but calls 50% severe and 33.3% drought. -/
 def maiCutsGEE : List Cut := [.upTo 25, .upTo 50]
 def sownCutsGEE : List Cut := [.upTo (333/10), .upTo 50]
 
-/-- They never give a worse level than the manual's. -/
+/-- They never give a worse level than the edition of 2020. -/
 theorem cutsGEE_le (x : Rat) :
     level maiCutsGEE x ≤ level maiCuts x ∧ level sownCutsGEE x ≤ level sownCuts x := by
   simp only [level, maiCutsGEE, maiCuts, sownCutsGEE, sownCuts, Cut.upTo, Cut.under, Cut.holds,
     List.countP, List.countP.go]
   grind
 
-/-- An MAI of 40% and a sown area of 60% are severe in the manual. -/
+/-- An MAI of 40% and a sown area of 60% are severe in the edition of 2020. -/
 theorem cutsGEE_differ :
     level maiCuts 40 = 2 ∧ level maiCutsGEE 40 = 1 ∧
     level sownCuts 60 = 2 ∧ level sownCutsGEE 60 = 0 := by decide +kernel
@@ -290,3 +333,7 @@ end Envspec.DroughtManual
 #print axioms Envspec.DroughtManual.repairs
 #print axioms Envspec.DroughtManual.windowClass_ge_kharif
 #print axioms Envspec.DroughtManual.cutsGEE_le
+#print axioms Envspec.DroughtManual.rule2016_monotone
+#print axioms Envspec.DroughtManual.update_changes
+#print axioms Envspec.DroughtManual.classOf_eq_2016_iff
+#print axioms Envspec.DroughtManual.classGEE_eq_2016_iff

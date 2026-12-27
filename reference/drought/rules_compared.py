@@ -14,7 +14,7 @@ from common import land_cover, shapes, members
 KHARIF = [8, 10, 11]                            # classes of the map with a kharif crop
 
 LEAN = {'local': 'official (classOf true a b c)', 'printed': 'kharif true a b c',
-        'printed, three severe is severe': 'kharifLenient true a b c', 'winter rule': 'rabi a b c',
+        'printed, three severe is severe': 'kharifLenient true a b c', 'winter rule': 'rabi a b c', '2016 edition': 'rule2016 a b c',
         'Earth Engine rule': 'official (classGEE true a b c)'}
 text = 'import Envspec.DroughtManual\nopen Envspec.Drought Envspec.DroughtManual\n' + ''.join(
     f'#eval [0,1,2].flatMap fun a => [0,1,2].flatMap fun b => [0,1,2].map fun c => {e}\n' for e in LEAN.values())
@@ -48,6 +48,7 @@ for i, shape in enumerate(shapes()):
 gm, gs = upto(mai, 2500, 5000), wide(upto(share, 33.3, 50))
 
 window = {k: np.where(fired, t[v, m, s], 0) for k, t in RULE.items()}
+window['2016 edition, Earth Engine limits'] = np.where(fired, RULE['2016 edition'][v, gm, gs], 0)
 window['Earth Engine rule and limits'] = np.where(fired, RULE['Earth Engine rule'][v, gm, gs], 0)
 season = np.arange(19, 44)[None, :, None] >= onset[:, None]
 weeks = {k: np.stack([c[:, max(w - 3, 0):w + 1].max(1) for w in range(25)], 1) for k, c in window.items()}   # worst window with the week
@@ -74,7 +75,7 @@ for k, c in years.items():
     print(f'{k:34}{c.sum():5}   differ from printed {(c != years["printed"]).sum():4}, from local {(c != years["local"]).sum():4}   by season', *c.sum(1))
 
 print('\nWorse in every figure or equal, but a milder class')
-for k in ('printed', 'printed, three severe is severe', 'local', 'winter rule', 'Earth Engine rule'):
+for k in ('printed', 'printed, three severe is severe', 'local', 'winter rule', '2016 edition', 'Earth Engine rule'):
     c = window[k]; pairs = total = 0; hit = np.zeros_like(fired)
     for q, w in itertools.product(range(S), range(W)):
         i = np.flatnonzero(fired[q, w]); f = np.stack([vci[q, w, i], mai[q, w, i], sown[q, i]])
