@@ -1,36 +1,52 @@
 """Deliberate mistakes, and what has to find each.
-proof and hand-over: in what the caller gets. Vox has to reject it. making: in how the certificate is made. Nothing is proved there, so that
+proof and hand-over: in what the caller gets. Vox has to reject it. definition: in what is said of the side of a window. The laws have to reject it. making: in how the certificate is made. Nothing is proved there, so that
 the program still compiles, and edges.py has to find that bounds are missing; bounds that are wrong would be a hole in the check.
-rule: a part of the definition is left out or changed. The program still agrees with it, so that lean/same.py has to find it in the text,
-and join.py by a certificate on which the mistaken definition and Lean disagree. NO_TEXT and NO_CASE say where only one of them can.
+rule: a part of the definition is left out or changed. The program still agrees with it, so that Same.lean has to fail.
 lean: a mistake in Answer.lean, where the theorem has to fail.
 Needs build.sh, join.py, and Mathlib from `lean/check.py keep`. usage: breaks.py [PART OF A NAME], in two parts: `lean:` alone, and `not` for the rest"""
-import os, pathlib, shutil, subprocess, sys, tempfile
+import os, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
-from lean.check import lean as run_lean
+from lean.check import lean as run_lean, translate
 here = pathlib.Path(__file__).resolve().parent; built = here.parent / 'build/gamma'
 os.environ.setdefault('VOX', str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt'))
 CODE = {
  'proof: a certificate is not checked': ('if bounded p x r then r else', 'if true then r else'),
  'proof: checked for another window': ('if bounded p x r then r', 'if bounded p (x + 1) r then r'),
- 'proof: checked for other years': ('if bounded p x r then r', 'if bounded [: 1; 2; 3 :] x r then r'),
+ 'proof: checked for other years': ('if bounded p x r then r', 'if bounded [1; 2; 3] x r then r'),
  'proof: tightened after the check': ('if bounded p x r then r', 'if bounded p x r then { r with g_low = r.g_low + 1 }'),
  'proof: without a decision it says that G is 1': ('let open_ : answer = { g_low = 0;', 'let open_ : answer = { g_low = 1_000_000_000;'),
  'proof: without a decision it says that G is 0': ('g_high = 1_000_000_000; proof = Make.nothing', 'g_high = 0; proof = Make.nothing'),
- 'making: rounded up for down': ('let down a b = a / b', 'let down a b = a / b + 1Z'),
- 'making: rounded down for up': ('let up a b = 0Z - (0Z - a) / b', 'let up a b = a / b'),
- 'making: three steps': ('whole (2Z * rate.high)', 'min 3 (whole (2Z * rate.high))) |> (fun _ -> 3'),
+ 'making: rounded up for down': ('let (down @ total) a b = a / b', 'let (down @ total) a b = a / b + 1Z'),
+ 'making: rounded down for up': ('let (up @ total) a b = 0Z - (0Z - a) / b', 'let (up @ total) a b = a / b'),
+ 'making: three steps': ('let first = Stdlib.( + ) 30 (whole (2Z * rate.high)) in', 'let first = 3 in'),
  'making: the shape is not refined': ('(2Z * log.high)) 60 in', '(2Z * log.high)) 0 in'),
  'making: everything is refused': ('if log.low <= 0Z then None', 'if 0Z <= log.low then None'),
- 'making: no other window is tried': ('| Some (_, low, high) when', '| Some _ -> first | None when true -> first\n    | Some (_, low, high) when'),
+ 'making: no other window is tried': ('if narrow first then first', 'if true then first'),
+ 'making: only the nearest other window': ('[38Z; 17Z]', '[17Z]'), 'making: a rate near 0 is refused': ('(least_of 20_000 (whole', '(least_of 200_000 (whole'),
 }
+OPEN = 'let b = Gamma.bounds (totals_of x first cells s season) (fallen_of x first cells 4 s season) in\n    verdict_of'
+def given(totals='s season', window='s season'): return OPEN.replace('totals_of x first cells s season', 'totals_of x first cells ' + totals).replace('4 s season', '4 ' + window)
+WEEK, YEAR = '(if s < 49 then s + 1 else s) season', 's (if 0 < season then season - 1 else season)'
 HAND = {
- 'hand-over: the window of the year before': ('let now = fallen_of x first cells 4 s season in\n  let g', 'let now = fallen_of x first cells 4 s (season - 1) in\n  let g'),
- 'hand-over: the totals of one week': ('let v = fallen_of x first cells 4 s m in', 'let v = fallen_of x first cells 1 s m in'),
- 'hand-over: years in the other order': ('let q = Iarray.append p [: v :] in', 'let q = Iarray.append [: v :] p in'),
- 'hand-over: the bounds exchanged': ('season b.g_low b.g_high in', 'season b.g_high b.g_low in'),
- 'hand-over: the season counts as a past year': ('let totals = totals x first cells s season in', 'let totals = totals x first cells s (if season < 200 then season + 1 else season) in'),
- 'hand-over: every year counts as wet': ('count p n = Bigint.of_int (wet x first cells s n) &&', 'count p n = Bigint.of_int n &&'),
+ 'hand-over: the window of the year before': (OPEN, given(window=YEAR)), 'hand-over: the window of the next week': (OPEN, given(window=WEEK)),
+ 'hand-over: the past years of the next week': (OPEN, given(totals=WEEK)), 'hand-over: the last year left out': (OPEN, given(totals=YEAR)),
+ 'hand-over: the totals of one week': ('then [] else fallen_of x first cells 4 s', 'then [] else fallen_of x first cells 1 s'),
+ 'hand-over: the bounds exchanged': ('season b.g_low b.g_high\n  | Missing', 'season b.g_high b.g_low\n  | Missing'),
+ 'hand-over: nothing worked out': ('season b.g_low b.g_high\n  | Missing', 'season 0 1_000_000_000\n  | Missing'),
+ 'hand-over: every year counts as wet': ('= Bigint.of_int (wet x first cells s n)', '= Bigint.of_int n'),
+}
+# In the definition: the laws of handover.ml have to see it, before the code is looked at.
+IN = 'Gamma.bounds (totals x first cells s season) (fallen x first cells 4 s season)\n\n'
+DEFINITION = {
+ 'definition: the bounds exchanged': ('season b.g_low b.g_high\n\n', 'season b.g_high b.g_low\n\n'),
+ 'definition: the window of the year before': (IN, IN.replace('4 s season', '4 s (season - 1)')),
+ 'definition: the window of the next week': (IN, IN.replace('4 s season', '4 (s + 1) season')),
+ 'definition: the past years of the next week': (IN, IN.replace('cells s season', 'cells (s + 1) season')),
+ 'definition: the last year left out': (IN, IN.replace('cells s season', 'cells s (season - 1)')),
+ 'definition: the totals of one week': ('fallen x first cells 4 s (n - 1) :: totals', 'fallen x first cells 1 s (n - 1) :: totals'),
+ 'definition: a window of one week': (IN, IN.replace('cells 4 s season', 'cells 1 s season')),
+ 'definition: the past years after the 50th left out': ('fallen x first cells 4 s (n - 1) :: totals', '(if 50 < n then 0 else fallen x first cells 4 s (n - 1)) :: totals'),
+ 'definition: nothing known of G': ('season b.g_low b.g_high\n\n', 'season 0 1_000_000_000\n\n'),
 }
 RULE = {f'rule: without {a}': (a, 'true') for a in [
  'a <= 0Z', 'one () * one () <= b * (one () - q.high)', 'a * i * one () <= one () * one () + i * q.low * least next',
@@ -46,23 +62,24 @@ RULE = {f'rule: without {a}': (a, 'true') for a in [
  'below_ok a y (i + 1Z) next', 'one () <= h\n', 'l * (f + (i + 1Z) * one () * one ()) <= one () * f', 'one () * g <= h * (g + (i + 1Z) * one () * one ())',
  'above_ok a y (i + 1Z) next', 'low * (one () * one () * one () + s * f) <= 1_000_000_000Z * s * f',
  '1_000_000_000Z * t * g <= high * (one () * one () * one () + t * g)', '0Z < c.window', 'window_ok x c.window low high',
- 'log_ok (tops p s n) (bottoms p w n) c', 'shape_ok w c.log c.shape', 'rate_ok w s c.window c.shape c.rate', 'below_ok c.shape c.rate 0Z c.below',
+ 'log_ok (tops p s) (bottoms p w) c', 'shape_ok w c.log c.shape', 'rate_ok w s c.window c.shape c.rate', 'below_ok c.shape c.rate 0Z c.below',
  'above_ok c.shape c.rate 0Z c.above', 'end_ok c low high']}
 RULE['rule: without 0Z <= k &&'] = ('0Z <= k && m', 'm')
 RULE |= {
- 'rule: dry years count': ('if 0 < item p (n - 1) then 1Z else 0Z', '1Z'),
- 'rule: a year of less than nothing is rain': ('then Bigint.of_int (item p (n - 1)) else 0Z', 'then Bigint.of_int (item p (n - 1)) else Bigint.of_int (item p (n - 1))'),
- 'rule: the last year does not count': ('Whole.valid p (Iarray.length p)', 'Whole.valid p (Iarray.length p - 1)'),
+ 'rule: years after the 50th left out of the sum': ('if 0 < v then Bigint.of_int v else 0Z', 'if Bigint.( < ) (count rest) 50Z then if 0 < v then Bigint.of_int v else 0Z else 0Z'),
+ 'rule: dry years count': ('if 0 < v then 1Z else 0Z', '1Z'),
+ 'rule: a year of less than nothing is rain': ('then Bigint.of_int v else 0Z', 'then Bigint.of_int v else Bigint.of_int v'),
+ 'rule: the last year does not count': ('Whole.valid p (', 'Whole.valid (match p with [] -> [] | _ :: rest -> rest) ('),
  'rule: a larger window bounds from below': ('(x < v && low <= 0Z) || (v < x && 1_000_000_000Z <= high)', '(v < x && low <= 0Z) || (x < v && 1_000_000_000Z <= high)'),
  'rule: ends by the wrong side': ('k * (if 0Z <= k then least c else most c)', 'k * least c'),
  'rule: high ends by the wrong side': ('k * (if 0Z <= k then most c else least c)', 'k * most c'),
  'rule: and for or': ('v = x || (x < v', 'v = x && (x < v'),
  'rule: a low bound above the high one': ('r.g_low <= r.g_high && ', ''),
+ 'rule: or for and': ('0Z < a.low && 0Z < a.high', '(0Z < a.low || 0Z < a.high)'), 'rule: least is most': ('Stop (a, _) -> a |', 'Stop (_, a) -> a |'),
+ 'rule: two arguments exchanged': ('let[@def] low_end (a : span) (y : span)', 'let[@def] low_end (y : span) (a : span)'),
+ 'rule: two names exchanged': ('let w : Bigint.t = count p in\n    let s : Bigint.t = total p in', 'let s : Bigint.t = count p in\n    let w : Bigint.t = total p in'),
+ 'rule: two numbers of a step exchanged': ('| Step (l, h, next) ->\n      l * (a.high', '| Step (h, l, next) ->\n      l * (a.high'),
 }
-# Written differently in the two languages, or the same words nested in another way: only running both can tell.
-NO_TEXT = {'rule: dry years count', 'rule: a year of less than nothing is rain', 'rule: and for or'}
-# No line of join.py breaks this condition alone: only the text can tell.
-NO_CASE = {f'rule: without {a}' for a in ('0Z <= k &&', 'm <= n', '0Z <= c.ratio.low', '0Z <= c.square.low', '0Z < a.low', '0Z <= y.low', '0Z < c.window')} | {'rule: a low bound above the high one'}
 LEAN = {
  'lean: any low bound of the shape': ('12 * l.2 * a.1 * a.1 ≤ w * (6 * a.1 + D) * D * D', 'true'),
  'lean: the ends by one side': ('y.1 * D + k * if 0 ≤ k then c.low else c.high', 'y.1 * D + k * c.low'),
@@ -72,8 +89,9 @@ LEAN = {
  'lean: dry years count': ('count p n + if 0 < p n then 1 else 0', 'count p n + 1'),
 }
 def once(text, old, new):
-    assert old in text and old != new, old
-    return text.replace(old, new, 1)
+    # Wherever the lines of the file are broken.
+    made = re.sub(r'\s+'.join(map(re.escape, old.split())), lambda _: new.strip(), text, count=1); assert made != text, old
+    return made
 def compile_(d, names): return next((r for m in names if (r := subprocess.run([built / 'voxc', '-O3', '-c', f'{m}.ml'], cwd=d, capture_output=True, text=True)).returncode), None)
 def attempt(item):
     name, (old, new) = item; kind = name.split(':')[0]
@@ -83,18 +101,20 @@ def attempt(item):
             f = d / 'Answer.lean'; f.write_text(once((here / 'lean/Answer.lean').read_text(), old, new))
             for m in ('Spi', 'Gamma'): shutil.copy(built / f'lean/{m}.olean', d)
             return None if not run_lean(f, d, show=False) else 'the theorem still holds'
-        if kind == 'hand-over':
+        if kind in ('hand-over', 'definition'):
             for f in built.glob('*.cm*'): shutil.copy(f, d)
             (d / 'handover.ml').write_text(once((here / 'handover.ml').read_text(), old, new)); r = compile_(d, ['handover'])
+            if kind == 'definition' and r and int(re.search(r'line (\d+)', r.stderr)[1]) > (d / 'handover.ml').read_text().split('(* {1 Code} *)')[0].count('\n'): return 'not seen by the laws'
             return None if r and 'could not be proved' in r.stderr else ('accepted' if not r else r.stderr[:300])
         for f in ('values.ml', 'gamma_spec.ml', 'gamma.ml', 'run.ml', 'values.cmi', 'values.cmx', 'values.o', 'gamma_spec.cmi', 'gamma_spec.cmx', 'gamma_spec.o'): shutil.copy(built / f, d)
         file = 'gamma_spec.ml' if kind == 'rule' else 'gamma.ml'
         (d / file).write_text(once((here / file).read_text(), old, new))
         if kind == 'rule':
-            r = subprocess.run([sys.executable, here / 'lean/same.py', d / file], capture_output=True, text=True)
-            if (name in NO_TEXT) != (r.returncode == 0): return 'the text is the same' if r.returncode == 0 else 'the text differs after all'
-            if name in NO_CASE: return None
-        r = compile_(d, ['gamma'] if kind != 'rule' else ['gamma_spec', 'gamma'])
+            for m in ('Spi', 'Gamma', 'Answer'): shutil.copy(built / f'lean/{m}.olean', d)
+            r = translate(d / file, d / 'Spec.lean')
+            if r.returncode: return None if 'Unknown' in r.stderr else r.stderr[-300:]
+            return None if not run_lean(d / 'Spec.lean', d, show=False) or not run_lean(here / 'lean/Same.lean', d, show=False) else 'Lean proves the two equal'
+        r = compile_(d, ['gamma'])
         if kind == 'proof': return None if r and 'could not be proved' in r.stderr else ('accepted' if not r else r.stderr[:300])
         if r: return 'does not compile: ' + r.stderr[:300]
         r = subprocess.run([built / 'voxc', '-O3', 'values.cmx', 'gamma_spec.cmx', 'gamma.cmx', 'run.ml', '-o', 'run'], cwd=d, capture_output=True, text=True)
@@ -102,10 +122,11 @@ def attempt(item):
         if kind == 'making':
             r = subprocess.run([sys.executable, here / 'edges.py', d / 'run'], capture_output=True, text=True)
             return None if 'too wide' in r.stderr else 'not found: ' + r.stderr[-300:]
-        got = subprocess.run([d / 'run', 'check'], stdin=open(built / 'join.txt'), capture_output=True, text=True).stdout.split()
-        return None if got != (built / 'join.answers').read_text().split() else 'the certificates do not see it'
+        return 'no such kind'
 if __name__ == '__main__':
-    todo = [(n, c) for n, c in (CODE | HAND | RULE | LEAN).items() if not sys.argv[1:] or (sys.argv[1] in n if sys.argv[1] != 'not' else not n.startswith('lean:'))]
-    with ThreadPoolExecutor(2 if sys.argv[1:] == ['lean:'] else 3) as pool: bad = [(n, r) for (n, _), r in zip(todo, pool.map(attempt, todo)) if r]
+    todo = [(n, c) for n, c in (CODE | HAND | DEFINITION | RULE | LEAN).items() if not sys.argv[1:] or (sys.argv[1] in n if sys.argv[1] != 'not' else not n.startswith('lean:'))]
+    r = subprocess.run([sys.executable, here / 'edges.py', built / 'run'], capture_output=True, text=True)
+    if r.returncode: sys.exit('the unchanged program fails: ' + r.stderr[-300:])
+    with ThreadPoolExecutor(2) as pool: bad = [(n, r) for (n, _), r in zip(todo, pool.map(attempt, todo)) if r]
     for n, r in bad: print(f'NOT FOUND {n}: {r}')
     print(f'{len(todo) - len(bad)} of {len(todo)} mistakes found'); sys.exit(bool(bad))

@@ -14,31 +14,26 @@ def record():
     et = lambda: rnd.choice([-1, 32701, 32766]) if rnd.random() < gap / 4 else rnd.choice([0, 7, 32700, rnd.randint(0, 500)])
     top = rnd.choice([1, 1, 3]); low = rnd.choice([0, 0, 1])
     years = lambda first: year - first + 1
-    # wet and dry seasons, so that whole windows can be dry
-    rain = []
+    # wet and dry seasons, so that whole windows can be dry. Far smaller years need many steps for the gamma distribution, so they are rare
+    rain = []; scale = rnd.choice([1, 5, 1000]); far = rnd.random() < .05
     for y in range(years(c)):
-        off = rnd.random() < dry; whole = rnd.choice([1, 1000, 5])
+        off = rnd.random() < dry; whole = rnd.choice([1, 1000, 5]) if far else scale * rnd.randint(1, 4)
         for d in range(366): rain.append([] if rnd.random() < gap / 60 else [0 if off or rnd.random() < .7 else whole * rnd.randint(0, 40) for _ in range(C)])
     return dict(first_green=a, green_pixels=P, ndvi=series(23 * years(a), P, v), ndwi=series(23 * years(a), P, v),
         clear=series(23 * years(a), P, lambda: rnd.choice([0, 0, 1, 1, 1, 1, 2, -1]) if wide != 30 else rnd.choice([0, 0, 0, 0, 0, 1])), first_water=b, water_pixels=P,
         et=[[e // top for e in i] for i in (series(23 * years(b), P, et))], pet=[[p * low if p < 32701 else p for p in i] for i in series(23 * years(b), P, et)] if rnd.random() < .2 else series(23 * years(b), P, et),
         first_rain=c, rain_cells=C, rain=rain), year
 def task(r, year):
-    lo = [rnd.choice([0, 66000000, 66807201, 66807202, 5 * 10**8, 10**9, rnd.randint(0, 10**8)]) for _ in range(22)]
-    hi = [min(10**9, g + rnd.choice([0, 0, 1, 10**6, 10**9])) for g in lo]
     return dict(year=year, crop=[rnd.randrange(r['green_pixels']) for _ in range(rnd.choice([0, 1, 3, 7]))], cells=[rnd.randrange(r['rain_cells']) for _ in range(rnd.choice([1, 2, 5]))],
-        g_low=lo, g_high=hi, cloudy_years=rnd.random() < .5, least=rnd.choice([1, 1, 2, 4]), onset=rnd.choice([-1, 0, 0, 0, 2, 24]), sown=rnd.choice([-1, 0, 75, 80, 85, 10**17]), usual=rnd.choice([-1, 0, 100, 100, 100]))
+        cloudy_years=rnd.random() < .5, least=rnd.choice([1, 1, 2, 4]), onset=rnd.choice([-1, 0, 0, 0, 2, 24]), sown=rnd.choice([-1, 0, 75, 80, 85, 10**17]), usual=rnd.choice([-1, 0, 100, 100, 100]))
 def spoil(r, t):
-    k = rnd.randrange(12)
+    k = rnd.randrange(9)
     if k < 3: x = r[rnd.choice(['ndvi', 'ndwi', 'clear', 'et', 'pet', 'rain'])]; rnd.choice([lambda: x.pop(), lambda: x.append([]), lambda: x[rnd.randrange(len(x))].append(0)])()
     elif k == 3: t['crop'] = t['crop'] + [rnd.choice([-1, r['green_pixels']])]
     elif k == 4: t['cells'] = rnd.choice([[], [-1], [r['rain_cells']]])
-    elif k == 5: t['g_low'] = [10**9 + 1] * 22; t['g_high'] = [10**9 + 1] * 22
-    elif k == 6: t['g_low'][3] = 5; t['g_high'][3] = 4
-    elif k == 7: t['g_low'].pop()
-    elif k == 8: t['least'] = 0
-    elif k == 9: t['onset'] = rnd.choice([-2, 25])
-    elif k == 10: t[rnd.choice(['sown', 'usual'])] = rnd.choice([-2, 10**17 + 1])
+    elif k == 5: t['least'] = 0
+    elif k == 6: t['onset'] = rnd.choice([-2, 25])
+    elif k == 7: t[rnd.choice(['sown', 'usual'])] = rnd.choice([-2, 10**17 + 1])
     else: r['first_rain'] = t['year']
 cases = []
 for _ in range(n):

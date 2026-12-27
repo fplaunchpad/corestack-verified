@@ -11,5 +11,5 @@ let run (files : Source_spec.input) : Source_spec.answer =
      | Answer (_, _, r) -> r
      | Other_years -> say "other years"
      | No_weather c -> say (match c with Years -> "years" | Place -> "place" | Reach -> "reach" | Records -> "records"
-       | Land -> "land" | Bounds -> "bounds"
+       | Land -> "land" | Settings -> "settings"
          | Pixels -> "pixels" | Cells -> "cells"))

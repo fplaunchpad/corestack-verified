@@ -39,21 +39,23 @@ let record () =
   { grid; images = images_; rain_part; cropland; first_green; ndvi; ndwi; clear; first_water; et; pet; first_rain; rain;
     cloudy_years; least }
 
-let season () : season = let year = int () in let low = ints () in let high = ints () in let onset = int () in { year; low; high;
-  onset }
+let season () : season = let year = int () in let onset = int () in { year; onset }
+
+let text () = let n = int () in let s = String.sub !data !at n in at := !at + n; s
 
 let task r : Classes_spec.input =
-  let n = int () in let name = String.sub !data !at n in at := !at + n;
+  let name = text () in
   let region = many (int ()) (fun () -> many (int ()) (fun () -> many (int ()) corner)) in
   let site : Cells_spec.site = { region; degree = Areas.Outline_exact.degree (); grid = r.grid; images = r.images; rain =
     r.rain_part; cropland = r.cropland } in
   let seasons = (Iarray.of_list : season list -> season iarray) (many (int ()) season) in
-  let width = int () in let ground = array (many (int ()) long) in
+  let of_maps = text () in let width = int () in let ground = array (many (int ()) long) in
   let maps = many (int ()) (fun () ->
     let year = int () in let n = int () in let from = !at in at := !at + n;
     let values = (Iarray.init : int -> local_ (int -> int) -> int iarray) n (fun i -> String.get_int8 !data (from + i)) in
     { Classes_spec.year; values }) in
-  { weather = { name; site; first_green = r.first_green; ndvi = r.ndvi; ndwi = r.ndwi; clear = r.clear; first_water =
+  { name = of_maps; weather = { name; site; first_green = r.first_green; ndvi = r.ndvi; ndwi = r.ndwi; clear = r.clear;
+    first_water =
     r.first_water; et = r.et; pet = r.pet;
       first_rain = r.first_rain; rain = r.rain; cloudy_years = r.cloudy_years; least = r.least; seasons }; maps; width; ground }
 

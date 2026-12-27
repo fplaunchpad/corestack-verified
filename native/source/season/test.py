@@ -35,7 +35,7 @@ def world(rnd):
     def series(count, f): return [[] if rnd.random() < gap else [f() for _ in range(size)] for _ in range(count)]
     v = lambda: -10**6 if rnd.random() < gap else rnd.randint(-wide,
         wide); w = lambda: -1 if rnd.random() < gap / 4 else rnd.choice([0, 7, 32700, rnd.randint(0, 500)])
-    wet = [[0 if rnd.random() < .2 else rnd.choice([1, 400, 1000, 1000]) for _ in range(13)] for _ in range(last - c + 1)]
+    far = rnd.random() < .03; wet = [[0 if rnd.random() < .2 else rnd.choice([1 if far else 300, 400, 1000, 1000]) for _ in range(13)] for _ in range(last - c + 1)]
     few = rnd.choice([.3, .8])
     rainy = [[] if rnd.random() < gap / 200 else [0 if rnd.random() < few else wet[y][d // 30] * rnd.randint(0, 40)
         for _ in range(cells)] for y in range(last - c + 1) for d in range(366)]
@@ -47,17 +47,15 @@ def world(rnd):
             least=rnd.choice([1, 1, 3]))
     seasons = []
     for y in range(first, last + 1):
-        lo = [rnd.choice([0, 66807201, 66807202, 5 * 10**8, rnd.randint(0, 10**8)]) for _ in range(22)]
-        seasons.append([y, lo, [min(10**9, q + rnd.choice([0, 0, 1, 10**9])) for q in lo], rnd.choice([-1, 1, 18, 19, 20, 24, 30,
-            43, 44, 53])])
+                seasons.append([y, rnd.choice([-1, 1, 18, 19, 20, 24, 30, 43, 44, 53])])
     W, H = rnd.randint(1, 4), rnd.randint(1, 3); inside = [rnd.random() < .8 for _ in range(W * H)]; bare = rnd.random() < .2
     maps = [[y, [(0 if bare and rnd.random() < .02 else rnd.choice([1, 6, 8, 8, 9, 10, 11, 12])) if q else -1 for q in inside]]
         for y, *_ in seasons]
-    return g, r, dict(name='made up', outline=out, seasons=seasons, maps=maps, width=W, ground=[rnd.randint(1, 10**6)
+    return g, r, dict(name='made up', outline=out, seasons=seasons, maps=maps, width=W, ground=[rnd.choice([1, rnd.randint(1, 10**6), 2 * 10**9])
         for _ in range(H)]), None
 def spoil(rnd, g, r, t):
     """One mistake in the input, and the reason that has to be given."""
-    k = rnd.randrange(16); s = t['seasons']; j = rnd.randrange(len(s))
+    k = rnd.randrange(15); s = t['seasons']; j = rnd.randrange(len(s))
     if k == 0: s.pop(); s[:] = s[:7]; t['maps'] = t['maps'][:7]; return 'years'
     if k == 1: s[j][0] += 1; return 'years'
     if k == 2: r[rnd.choice(['first_green', 'first_water', 'first_rain'])] = s[0][0] + 1; return 'years'
@@ -67,18 +65,20 @@ def spoil(rnd, g, r, t):
     if k == 4:
         r['cropland'] = rnd.choice([r['cropland'][1:], r['cropland'][1:] + [2], r['cropland'] + [0], [-1] + r['cropland'][1:]])
         return 'land'
-    if k == 5: s[j][1][3], s[j][2][3] = 5, 4; return 'bounds'
-    if k == 6: s[j][rnd.choice([1, 2])].pop(); return 'bounds'
-    if k == 7: s[j][3] = rnd.choice([-2, 54]); return 'bounds'
-    if k == 8: r['least'] = 0; return 'bounds'
-    if k == 9: s[j][2][7] = 10**9 + 1; return 'bounds'
-    if k == 10: t['maps'][j][0] += 1; return 'other years'
-    if k == 11: t['maps'].pop(); return 'other years'
-    if k == 12: t['ground'][0] = 0; return 'no land'
-    if k == 13: t['maps'][j][1].append(3); return 'no land'
-    if k == 14: r['images'] = (*r['images'][:2], 0, r['images'][3]); return 'place'
+    if k == 5: s[j][1] = rnd.choice([-2, 54]); return 'settings'
+    if k == 6: r['least'] = 0; return 'settings'
+    if k == 7: t['maps'][j][0] += 1; return 'other years'
+    if k == 8: t['maps'].pop(); return 'other years'
+    if k == 9: t['ground'][0] = 0; return 'sizes'
+    if k == 10: t['maps'][j][1].append(3); return 'sizes'
+    if k == 11: r['images'] = (*r['images'][:2], 0, r['images'][3]); return 'place'
+    if k == 12: t['map_name'] = rnd.choice(['', 'made uq', 'made', 'made up ']); return 'other name'
+    if k == 13 and rnd.random() < .5:
+        # 40,000 pixels of 2,000,000,000 cm2 in a row are 8,000 km2, so only years with more than 50,000 pixels are too large.
+        t['width'] = 40000; t['ground'] = [2 * 10**9] * 2; n = [rnd.choice([0, 50000]) for _ in s]; n[j] = 50001
+        t['maps'] = [[y, [8] * v + [-1] * (80000 - v)] for (y, _), v in zip(t['maps'], n)]; return 'large'
     t['outline'] = []; return 'pixels'
-FIRST = ['years', 'place', 'reach', 'records', 'land', 'bounds', 'pixels', 'cells', 'other years', 'no land']
+FIRST = ['other name', 'years', 'place', 'reach', 'records', 'land', 'settings', 'pixels', 'cells', 'other years', 'sizes', 'large']
 def wanted(g, r, t, why):
     flat = [P.flat(*c) for p in t['outline'] for ring in p for c in ring]; h = g.half
     x0, y0 = g.west + (2 * g.col - 1) * h, g.north - (2 * g.row - 1) * h
@@ -101,12 +101,12 @@ def wanted(g, r, t, why):
     kharif = [a[7] + a[9] + a[10] if a[13] == 0 and sum(a) else -1 for a in areas]
     usual = -1 if -1 in kharif[:8] else sum(kharif[:8]); c = J.crops(areas)
     o['crops'] = [c[k:k + 6] for k in range(0, len(c), 6)]
-    for j, (year, lo, hi, onset) in enumerate(t['seasons']):
+    for j, (year, onset) in enumerate(t['seasons']):
         cut = dict(r, green_pixels=size, water_pixels=size, rain_cells=kw * qh, **{k: r[k][:n * (year - r[f] + 1)] for k, n, f in
             (('ndvi', 23, 'first_green'), ('ndwi', 23, 'first_green'), ('clear', 23, 'first_green'), ('et', 23, 'first_water'),
                 ('pet', 23, 'first_water'), ('rain', 366, 'first_rain'))})
         week = -1 if onset < 0 or onset > 43 else max(0, onset - 19); sown = -1 if kharif[j] < 0 else 8 * kharif[j]
-        s = S.season(cut, dict(year=year, crop=crop, cells=cells, g_low=lo, g_high=hi, cloudy_years=r['cloudy_years'],
+        s = S.season(cut, dict(year=year, crop=crop, cells=cells,  cloudy_years=r['cloudy_years'],
             least=r['least'], onset=week, sown=sown, usual=usual))
         o['week_rain'] += [-1] * 18 + s['rain'] + [-1] * 9; o['week_normal'] += [-1] * 18 + s['normal'] + [-1] * 9
         o['vci'] += s['vci']; o['mai'] += s['mai']; o['onset_week'].append(onset)

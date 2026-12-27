@@ -31,6 +31,13 @@ def unpack():
     for i in range(0, len(files), 400):
         subprocess.run([tools/'leantar', '--jobs', '2', '-C', to, '-d', *files[i:i+400]], check=True)
     (to/'done').touch()
+def own_names():
+    """The translator takes Bigint and Stdlib for those of the library. Modules of ours with such a name."""
+    out = []
+    for d, inside, files in os.walk(root/'native'):
+        if d == str(root/'native'): inside[:] = [i for i in inside if i != 'build']
+        out += [os.path.join(d, f) for f in files if f.lower() in ('bigint.ml', 'bigint.mli', 'stdlib.ml', 'stdlib.mli')]
+    return out
 def translate(spec):
     """The definitions in Lean, or None and the reason."""
     r = subprocess.run([sys.executable, here/'translate.py', VOX, spec], capture_output=True, text=True)
@@ -46,12 +53,13 @@ def lean(folder, name):
     return text if r.returncode or 'error' in text or 'sorry' in text or 'warning' in text else ''
 def axioms(folder):
     """The proofs rest on the three axioms of Lean and Mathlib alone. Returns what is wrong."""
-    (folder/'Axioms.lean').write_text('import Sphere\n'+''.join(f'#print axioms Ground.{r}\n' for r in RESULTS))
+    (folder/'Axioms.lean').write_text('import Sphere\n'+(here/'Results.lean').read_text()+''.join(f'#print axioms Ground.{r}\n' for r in RESULTS))
     r = run(folder, 'Axioms.lean')
     text = r.stdout+r.stderr; found = re.findall(r'depends on axioms: \[([^\]]*)\]', text)
     good = r.returncode == 0 and len(found) == len(RESULTS) and all(set(re.split(r',\s*', f)) <= PLAIN for f in found)
     return '' if good else text
 if __name__ == '__main__':
+    if own_names(): sys.exit(f'a module with a name of the library: {own_names()}')
     unpack(); work = built/'lean'; shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
     defs, wrong = translate(here.parent/'ground_spec.ml')
     if defs is None: sys.exit(wrong)

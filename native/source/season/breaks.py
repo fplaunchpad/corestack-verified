@@ -9,12 +9,14 @@ here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; out = 
 python = native.parent / '.tools/venv/bin/python'
 order = [(here / f'{m}.ml').resolve() for m in (here / 'order.txt').read_text().split()]; names = [f.name for f in order]
 CS, CK, WS, WL, WK, SH, FS, FK, R = 'cells_spec.ml', 'cells_kernel.ml', 'weather_spec.ml', 'weather_laws.ml', 'weather_kernel.ml', 'shared_season.ml', 'classes_spec.ml', 'classes_kernel.ml', 'read.ml'
+SP, IW, IG, DS, DK, HO = 'indices_spec.ml', 'indices_water.ml', 'indices_green.ml', 'drought_spec.ml', 'drought_kernel.ml', 'handover.ml'     # finished stages
+KNOWN = 'if v = -15_010 || v = -15_000 then 1 else 0'
 CODE = {
  'refuses everything': [(WK, 'match fault i with\n  | Some c -> refused c',
      'match fault i with\n  | Some c -> refused c\n  | None when true -> refused Years')],
  'a wrong reason': [(WK, 'then refused Pixels', 'then refused Cells')],
  'figures for a place that the images do not reach around': [(WK, 'else if not (satisfies i Reach) then Some Reach ', '')],
- 'bounds not looked at': [(WK, 'else if not (satisfies i Bounds) then Some Bounds ', '')],
+ 'settings not looked at': [(WK, 'else if not (satisfies i Settings) then Some Settings ', '')],
  'length of the lists not looked at': [(WK,
      'if not (Bigint.( <= ) 1Z n && Bigint.( <= ) n 100_000Z) then refused Pixels\n    else ', '')],
  'a cell that is not there': [(WK, 'else if not (none_missing every) then refused Cells\n', '')],
@@ -23,8 +25,9 @@ CODE = {
      'rain_of t.rain t.first_rain t.cells (20 + (m - 18))')],
  'weeks out of season are dry': [(WK, 'rain_small t (m - 18) q); q\n      end else -1\n    | Week_normal',
      'rain_small t (m - 18) q); q\n      end else 0\n    | Week_normal')],
- 'SPI in thousandths': [(WK, 'Low -> -15_010', 'Low -> -1_501')], 'an SPI that is not decided is known': [(WK,
-     'Low | Not_low -> 1 | Missing | Open -> 0', 'Low | Not_low | Open -> 1 | Missing -> 0')],
+ 'SPI in thousandths': [(WK, 'Low -> -15_010', 'Low -> -1_501')], 'an SPI that is not decided is known': [(WK, KNOWN, KNOWN.replace('v = -15_010 || v = -15_000', 'v <> 0'))],
+ 'a low SPI is not known': [(WK, KNOWN, KNOWN.replace('v = -15_010 || ', ''))], 'known from the season before': [(WK, 'let p = 22 * j + m in', 'let p = (if 0 < j then 22 * j - 22 else 0) + m in')],
+ 'SPI of the next window': [(WK, 't.cells (19 + k) n in', 't.cells (20 + k) n in')], 'SPI of the year before': [(WK, 't.cells (19 + k) n in', 't.cells (19 + k) (n - 1) in')],
  'not decided given as missing': [(WK, 'Missing -> 0 | Open -> -1_000_000', 'Missing -> 0 | Open -> 0')],
  'VCI and MAI exchanged': [(WK, 'vci = numbers Greenness; mai = numbers Moist', 'vci = numbers Moist; mai = numbers Greenness')],
  'rain and normal exchanged': [(WK, 'rain = numbers Week_rain; normal = numbers Week_normal',
@@ -45,8 +48,17 @@ CODE = {
  'classes for other weather': [(FK, 'Pixel_kernel.run (values i.maps) i.width i.ground x in',
      'Pixel_kernel.run (values i.maps) i.width i.ground { x with rain = x.normal } in')],
  'classes for another watershed': [(FK, 'weather = x; pixels = r }', 'weather = { x with onset = x.vci }; pixels = r }')],
- 'no land although there are figures': [(FK, 'if r.accepted then begin', 'if false then begin'), (FK, 'No_land in',
-     'Other_years in')],
+ 'no land for any watershed': [(FK, 'else if not (good_sizes i) then begin', 'else if true then begin')],
+ 'maps that do not fit are taken': [(FK, 'else if not (good_sizes i) then begin', 'else if false then begin')],
+ 'too large when a class is severe': [(FK, 'if r.accepted then begin', 'if r.accepted && not (List.exists (fun (d : Season_join.drought) -> List.mem 3 d.labels) r.drought) then begin'),
+     (FK, '| None -> wrong ()', '| None -> let a = No_land (Large 0) in ghost_ (is_answer_def i a); a')],
+ 'the names are not compared': [(FK, 'if not (same_name i.name i.weather.name) then', 'if false then')],
+ 'maps of another watershed for good ones': [(FK, 'if not (same_name i.name i.weather.name) then', 'if true then')],
+ 'the year after the one that is too large': [(FK, 'then Some j\n', 'then Some (j + 1)\n')],
+ # A stop is not excluded, so these are for the tests.
+ 'good classes are held back by a stop': [(FK, 'if r.accepted then begin', 'if false then begin')],
+ 'stops for more than 50 pixels': [(WK, 'let g : fit = i in', 'if Bigint.( < ) 50Z n then failwith "too many"; let g : fit = i in')],
+ 'stops from the ninth season on': [(WK, 'let g : fit = i in', 'if 8 < count i.seasons then failwith "too many"; let g : fit = i in')],
 }
 two = lambda a, b, *fs: [(f, a, b) for f in fs]
 BOTH = {
@@ -65,15 +77,15 @@ BOTH = {
      'let y = s.images.row + r in', 'let y = s.images.row + r + 1 in'), (CK, 'cell_under s y x', 'cell_under s (y - 1) x')],
  'cells of the cropland only': [(CS, '| Every -> cell_under s (s.images.row + r) (s.images.col + c) :: rest',
      '| Every -> if Values.item s.cropland (place s.images r c) = 1 then cell_under s (s.images.row + r) (s.images.col + c) :: rest else rest'), (CK, '| Every -> cell_under s y x :: rest', '| Every -> if Values.get s.cropland (place s.images r c) = 1 then cell_under s y x :: rest else rest')],
- 'an SPI that is not decided is known': two('Low | Not_low -> 1 | Missing | Open -> 0',
-     'Low | Not_low | Open -> 1 | Missing -> 0', WS, WK),
+ 'an SPI that is not decided is known': [(WS, 'Low | Not_low -> 1 | Missing | Open -> 0', 'Low | Not_low | Open -> 1 | Missing -> 0'),
+     (WK, KNOWN, KNOWN.replace('v = -15_010 || v = -15_000', 'v <> 0'))],
+ 'SPI of the season before': [(WS, 'verdict_in (read_for i l j) m', 'verdict_in (read_for i l (if 0 < j then j - 1 else j)) m'), (WK, 'let t0 = read_for i l j in', 'let t0 = read_for i l (match kind with Index -> if 0 < j then j - 1 else j | _ -> j) in'),
+     (WK, 'season_reads i l j;', 'season_reads i l j; season_reads i l (match kind with Index -> if 0 < j then j - 1 else j | _ -> j);')],
  'not decided given as missing': two('Missing -> 0 | Open -> -1_000_000', 'Missing -> 0 | Open -> 0', WS, WK),
- 'SPI in thousandths': two('Low -> -15_010', 'Low -> -1_501', WS, WK), 'at -1.5 is under it': two('Not_low -> -15_000',
-     'Not_low -> -15_001', WS, WK),
+ 'SPI in thousandths': two('Low -> -15_010', 'Low -> -1_501', WS, WK) + two('v = -15_010', 'v = -1_501', WK), 'at -1.5 is under it': two('Not_low -> -15_000', 'Not_low -> -15_001', WS, WK) + two('v = -15_000', 'v = -15_001', WK),
  'one year for all seasons': [(WS, '{ year = s.year; first_green', '{ year = first i; first_green')],
      'weeks a place too early': [(WS, 'Rain (m - 18) q', 'Rain (m - 19) q')],
- 'bounds of the first season for all': [(WS, 'g_low = s.low; g_high = s.high',
-     'g_low = (season_at i.seasons 0).low; g_high = (season_at i.seasons 0).high')],
+ 
  'cloudy years always count': two('cloudy_years = i.cloudy_years', 'cloudy_years = true', WS),
      'ET and PET exchanged': two('et = i.et; pet = i.pet', 'et = i.pet; pet = i.et', WS),
  'years in any order': [(WS, '(season_at l (n - 1)).year = year + (n - 1) && one_a_year', 'one_a_year')],
@@ -93,11 +105,33 @@ BOTH = {
      'scanty s.rain s.normal k || low_spi t k', 'scanty s.rain s.normal k')],
  'MAI of 50% is moderate': two('2 * e <= p then 2', '2 * e < p then 2', SH), 'VCI of the wrong limit': two('4_000 then 2',
      '4_100 then 2', SH), 'the onset does not count': two('(s.onset <= k\n', '(0 <= s.onset\n', SH),
+ # The statement says less: season_meaning.ml has to see it.
+ 'the classes are not stated': [(SH, ' && windows_right (read_for i l j) s 22\n\n', '\n\n')], 'the last window is not stated': [(SH, 'windows_right (read_for i l j) s 22\n\n', 'windows_right (read_for i l j) s 21\n\n')],
+ 'the weeks are not stated': [(SH, ' && weeks_right (read_for i l j) s 25 &&', ' &&')],
+ 'only the first year is stated': [(FS, 'is_drought i l maps ground d j && are_droughts i l maps ground rest (j + 1) m', 'is_drought i l maps ground d j')],
+ 'the labels are not stated': [(FS, 'Pixel_kernel.same d.labels (Season_spec.labels d.season) && ', '')],
+ # Said a second time in season_meaning.ml.
+ 'rain cell under the south side of a pixel': [(CS, 'let y : number = centre_y s.grid r in', 'let h : number = s.grid.half_height in let y : number = Bigint.( - ) (centre_y s.grid r) h in')],
+ 'rain cell by x without the cosine': [(CS, 'let c : number = cosine (y * turn () / great ()) * great () in', 'let c : number = one () * great () in')],
+ 'rows and columns of the rain exchanged': [(CS, 'place s.rain (q - s.rain.row) (k - s.rain.col) else -1', 'place s.rain (k - s.rain.col) (q - s.rain.row) else -1')],
+ 'evapotranspiration by the years of the greenness': two('first_water = i.first_water', 'first_water = i.first_green', WS),
+ 'NDWI taken for NDVI': two('ndvi = i.ndvi; ndwi = i.ndwi', 'ndvi = i.ndwi; ndwi = i.ndwi', WS), 'cells read as cropland': two('crop = l.crop; cells = l.cells;', 'crop = l.cells; cells = l.cells;', WS),
+ 'the onset a week later': [(WS, 'Set_in -> q = (season_at i.seasons j).onset', 'Set_in -> q = (season_at i.seasons j).onset + 1')],
+ '40% of the normal in four weeks is not scanty': two('5 * r <= 2 * n', '5 * r < 2 * n', DS, DK), 'half the normal is dry': two('2 * r < n', '2 * r <= n', DS, DK),
+ '85% of the usual land is moderate': two('20 * sown < 17 * usual', '20 * sown <= 17 * usual', DS, DK), '75% is moderate': two('4 * sown <= 3 * usual', '4 * sown < 3 * usual', DS, DK),
+ 'severe needs only two indicators': two('2 <= at_least 2 a b c && at_least 1 a b c = 3', '2 <= at_least 2 a b c', DS), 'a missing SPI counts as low': two('Low -> true | Not_low | Missing | Open -> false', 'Low | Missing -> true | Not_low | Open -> false', SH),
+ # Limits.
+ 'a day with more than 200 mm is missing': two('if 0 <= v && v <= 2_000_000 then v', 'if 0 <= v && v <= 200_000 then v', SP, IW),
+ 'codes of evapotranspiration are read as numbers': two('32_700', '32_767', SP, IW), 'an index over 0.95 is missing': two('if -10_000 <= v && v <= 10_000 then v', 'if -10_000 <= v && v <= 9_500 then v', SP, IG),
+ 'at most 10,000 pixels': two('100_000Z', '10_000Z', WS, WK), 'at most 1,000 rows and columns': two('<= 10_000', '<= 1_000', CS), 'images begin before row 1,000,000': two('p.row <= 1_000_000', 'p.row < 1_000_000', CS),
+ 'week 0 is no onset': two('-1 <= s.onset &&', '-1 <= s.onset && s.onset <> 0 &&', WS), 'week 53 is no onset': two('s.onset <= 53', 's.onset <= 52', WS), 'rain from 1950 on': two('1900 <= i.first_rain', '1950 <= i.first_rain', WS),
+ 'up to 2099': two('last i <= 2100', 'last i <= 2099', WS), 'up to 79 seasons': two('count i.seasons <= 80', 'count i.seasons <= 79', WS),
+ 'names of the same length': two(' && same_bytes a b (Text.size a)', '', FS), 'names that begin alike': two('Text.size a = Text.size b && ', '', FS), 'no names': two('1 <= Text.size a && ', '', FS),
+ 'maps of up to 1,000 rows': two('Iarray.length i.ground <= 40_000', 'Iarray.length i.ground <= 1_000', FS), 'over 1,000 km2 is too large': two('100_000_000_000_000 <', '10_000_000_000_000 <', FS, FK), 'land outside counts': two('if 0 <= Join_spec.cell v', 'if -1 <= Join_spec.cell v', FS),
 }
 RUN = {
  'sown printed for usual': [('run.ml', 'd.season.sown d.season.usual', 'd.season.sown d.season.sown')],
- 'bounds exchanged': [(R, 'let low = ints () in let high = ints () in let onset',
-     'let high = ints () in let low = ints () in let onset')], 'ET and PET exchanged': [(R,
+ 'onset and year exchanged': [(R, 'let year = int () in let onset = int () in', 'let onset = int () in let year = int () in')], 'ET and PET exchanged': [(R,
          'let et = images () in let pet = images () in', 'let pet = images () in let et = images () in')],
  'latitude first': [(R, 'let x = coordinate () in let y = coordinate () in',
      'let y = coordinate () in let x = coordinate () in')], 'degrees in another unit': [(R,
@@ -106,7 +140,7 @@ RUN = {
      'let region = [List.concat (many (int ()) (fun () -> many (int ()) (fun () -> many (int ()) corner)))] in')],
  'rows and columns exchanged': [(R, 'let row = int () in let col = int () in let down = int () in let across = int () in',
      'let col = int () in let row = int () in let across = int () in let down = int () in')],
- 'NDVI taken for clear': [(R, 'clear = r.clear', 'clear = r.ndvi')], 'years of the maps not read': [(R,
+ 'NDVI taken for clear': [(R, 'clear = r.clear', 'clear = r.ndvi')], 'the name of the maps not read': [(R, '{ name = of_maps; weather', '{ name; weather')], 'years of the maps not read': [(R,
      '{ Classes_spec.year; values }', '{ Classes_spec.year = min year 2017; values }')],
 }
 J = 'joined.ml'
@@ -150,17 +184,17 @@ def vox(where, *a): return subprocess.run([str(native / 'areas/voxc'), '-O3', *a
 base = [f'{m}.cmx' for m in re.findall(r'\S+', ' '.join(['values', 'rounding', *(pathlib.Path(m).name
     for m in (native / 'join/order.txt').read_text().split()), *(m for m in (native / 'whole/order.txt').read_text().split()
         if m != 'whole'),
-    *(pathlib.Path(m).name for m in (native / 'indices/order.txt').read_text().split() if m.startswith('indices/'))]))]
+    *(pathlib.Path(m).name for m in (native / 'indices/order.txt').read_text().split() if m.startswith(('indices/', 'gamma/')))]))]
 def build(changes):
     """What finds the changes, or None. What comes before the first changed file is taken as it is compiled."""
     with tempfile.TemporaryDirectory(dir=out) as t:
-        t = pathlib.Path(t); first = min([names.index(f) for f, _, _ in changes if f in names], default=len(names))
-        for m in ['areas.cmx', *base, *(n[:-3] + '.cmx' for n in names[:first])]:
+        t = pathlib.Path(t); every = [m[:-4] + '.ml' for m in base] + names; first = min([every.index(f) for f, _, _ in changes if f in every], default=len(every))
+        for m in ['areas.cmx', *(n[:-3] + '.cmx' for n in every[:first])]:
             for e in ('.cmi', '.cmx', '.o'): (t / m).with_suffix(e).symlink_to((out / m).with_suffix(e))
-        for f in [*order, here / 'read.ml', here / 'run.ml', here / 'edges.ml']: shutil.copy(f, t)
+        for f in [*(out / f for f in every[first:len(base)]), *order, here / 'read.ml', here / 'run.ml', here / 'edges.ml']: shutil.copy(f, t)
         for f, a, b in changes: change(t / f, a, b)
-        for f in names[first:]:
-            r = vox(t, '-c', f); text = r.stdout + r.stderr
+        for f in every[first:]:
+            r = vox(t, *(['-w', '-228'] if f[:-3] + '.cmx' in base else []), '-c', f); text = r.stdout + r.stderr
             if r.returncode:
                 return ('proof' if 'could not be proved' in text else 'not total' if 'expected to be total' in text
                     or 'cannot be total' in text else 'ERROR'), f, text
@@ -174,16 +208,18 @@ def build(changes):
         if r.returncode:
             found.append(f"known answers ({sum(l.startswith('wrong') for l in r.stdout.splitlines())})" if 'wrong:' in r.stdout
                 else 'known answers (stopped)')
-        r = subprocess.run([str(python), str(here / 'test.py'), '240', '1', str(t / 'run')], capture_output=True, text=True)
-        if r.returncode:
+        # The second program is slower, and only asked when the known answers are right.
+        r = None if found else subprocess.run([str(python), str(here / 'test.py'), '120', '1', str(t / 'run')], capture_output=True, text=True)
+        if r and r.returncode:
             found.append('second program' if 'differ: [' in r.stdout else 'second program (stopped)'
                 if 'CalledProcessError' in r.stderr else 'ERROR in test.py ' + r.stderr[-300:] + r.stdout[-300:])
+        if not found and subprocess.run([str(t / 'edges'), 'sizes'], capture_output=True).returncode: found.append('known answers of the largest size')
         return ('test', ' and '.join(found), '') if found else None
 def main():
     only = sys.argv[2:]; kinds = sys.argv[1:2] or ['code', 'both', 'run', 'joined']; bad = 0
     r = build_joined([]) if kinds == ['joined'] else build([])
     if r: sys.exit(f'the unchanged files fail: {r}')
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(2) as pool:
         for kind in kinds:
             table = {k: v for k, v in {'code': CODE, 'both': BOTH, 'run': RUN, 'joined': JOINED}[kind].items() if not only
                 or k in only}; count = {}

@@ -93,4 +93,12 @@ def made_up(n, seed=1):
         kinds[' '.join(o.split(' ')[:3] if o.startswith('refused') else o.split(' ')[:1])] += 1
         if o not in w: wrong += 1; print('DIFFERS', line, o, w)
     print(f'made up: {n} grids, {dict(kinds)}, {wrong} differ'); return wrong + (len(out) != n)
-if __name__ == '__main__': sys.exit(int(chintamani()+made_up(int(sys.argv[1]) if len(sys.argv) > 1 else 3000) > 0))
+def spoken():
+    """What run.ml reads and prints: both forms of a number, more rows, `within`, and each refusal. The numbers are those of edges.ml."""
+    cases = {'0/1 10/1 1/1000 1/1000 0 1': 'nearest 121269832', '0/1 5^1 2/2000 1/1000 0 2': 'nearest 121269832,121270195', '0/1 10/1 1/1000 1/1000 -1 1': 'nearest 121269469',
+        '-7/2 -9999/1000 1/1000 1/1000 0 1': 'nearest 121269832', '0/1 10/1 1/1000 1/1000 0 0': 'nearest ', '0/1 1396/1000 1/1 1/1000000 -1 3': 'within 123055164,123055165,123055165',
+        '0/1 10/1 1/7000 1/1000 0 1': 'refused not whole', '0/1 10/1 1/1000 1/1000 0 1000001': 'refused too many', '0/1 90/1 1/1000 1/1000 -1 1': 'refused no pixel -1',
+        '0/1 10/1 1/100 1/100 3 1': 'refused no area 3', '0/1 10/1 1/3600 1/3600 0 7000': None}
+    out = run(list(cases)); wrong = [(l, o) for (l, w), o in zip(cases.items(), out) if w is not None and o != w]
+    wrong += [out[-1][:40]] * (out[-1].count(',') != 6999 or not out[-1].startswith('nearest ')); print(f'through run.ml: {len(cases)} lines, wrong: {wrong}'); return len(wrong)
+if __name__ == '__main__': sys.exit(int(spoken()+chintamani()+made_up(int(sys.argv[1]) if len(sys.argv) > 1 else 3000) > 0))

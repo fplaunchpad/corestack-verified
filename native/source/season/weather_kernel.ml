@@ -74,16 +74,15 @@ let with_season (i : input) (l : lists) (kind : kind) (j : {j : int | 0 <= j && 
 
 (* {1 One number} *)
 
-let (value @ total) (i : fit) (l : {l : lists | are_lists i l}) (kind : kind) (j : {j : int | 0 <= j && j < count i.seasons})
+let (value @ total) (i : fit) (l : {l : lists | are_lists i l}) (kind : {k : kind | not (k === Index_known)}) (j : {j : int | 0
+  <= j && j < count i.seasons})
     (m : {m : int | 0 <= m && m < wide kind}) : {q : int | number i l kind j m q && lowest kind <= q && q <= highest_ kind} =
   let t0 = read_for i l j in
   ghost_ (season_reads i l j; wide_def kind; lowest_def kind; highest__def kind; readable_def t0);
   let t : readable = t0 in
   let n = t.year - t.first_rain in
   let side (k : {k : int | 0 <= k && k < 22}) : {v : verdict | v === Indices_season.verdict_in t k} =
-    ghost_ (Indices_season.verdict_in_def t k; Indices_season.bound t.g_low 0 1_000_000_000 22 k;
-      Indices_season.bound t.g_high 0 1_000_000_000 22 k);
-    Indices_water.verdict_of t.rain t.first_rain t.cells (19 + k) n (Values.get t.g_low k) (Values.get t.g_high k) in
+    ghost_ (Indices_season.verdict_in_def t k); Handover.side_of t.rain t.first_rain t.cells (19 + k) n in
   let q = match kind with
     | Week_rain ->
       if 18 <= m && m < 43 then begin
@@ -96,7 +95,7 @@ let (value @ total) (i : fit) (l : {l : lists | are_lists i l}) (kind : kind) (j
         ghost_ (Indices_season.right_def t Normal (m - 18) q; rain_small t (m - 18) q); q
       end else -1
     | Index -> (match side m with Low -> -15_010 | Not_low -> -15_000 | Missing -> 0 | Open -> -1_000_000)
-    | Index_known -> (match side m with Low | Not_low -> 1 | Missing | Open -> 0)
+    | Index_known -> unreachable_ ()
     | Greenness ->
       ghost_ (Indices_season.view_of_def t m);
       let r : view = { first = t.first_green; season = t.year - t.first_green; window = 19 + m; cloudy_years = t.cloudy_years;
@@ -109,7 +108,8 @@ let (value @ total) (i : fit) (l : {l : lists | are_lists i l}) (kind : kind) (j
   ghost_ (number_def i l kind j m q); q
 
 (* The numbers of the first [n] seasons. *)
-let rec seasons (i : fit) (l : {l : lists | are_lists i l}) (kind : kind) (n : {n : int | 0 <= n && n <= count i.seasons && n <=
+let rec seasons (i : fit) (l : {l : lists | are_lists i l}) (kind : {k : kind | not (k === Index_known)}) (n : {n : int | 0 <= n
+  && n <= count i.seasons && n <=
   80}) :
     {a : int iarray | filled i l kind a n} =
   if n = 0 then begin
@@ -122,17 +122,44 @@ let rec seasons (i : fit) (l : {l : lists | are_lists i l}) (kind : kind) (n : {
   end
 [@@decreases let n : int = n in n]
 
+let (known_of @ total) (i : fit) (l : lists) (spi : {a : int iarray | filled i l Index a (count i.seasons)})
+    (j : {j : int | 0 <= j && j < 80 && j < count i.seasons}) (m : {m : int | 0 <= m && m < 22}) :
+    {q : int | number i l Index_known j m q && lowest Index_known <= q && q <= highest_ Index_known} =
+  let p = 22 * j + m in
+  ghost_ (let years = count i.seasons in good_def i; satisfies_def i Years;
+    wide_def Index; start_def Index j; start_def Index years; filled_def i l Index spi years; in_years i l Index spi years j m;
+    Join_spec.cell_def spi p; Values.item_def spi p);
+  let v = Values.get spi p in
+  let q = if v = -15_010 || v = -15_000 then 1 else 0 in
+  ghost_ (number_def i l Index j m v; number_def i l Index_known j m q; lowest_def Index_known; highest__def Index_known); q
+
+(* Whether the SPI of each window is known, from the array of the SPI. *)
+let rec known (i : fit) (l : lists) (spi : {a : int iarray | filled i l Index a (count i.seasons)})
+    (n : {n : int | 0 <= n && n <= count i.seasons && n <= 80}) : {a : int iarray | filled i l Index_known a n} =
+  if n = 0 then begin
+    let a : int iarray = [: :] in
+    ghost_ (filled_def i l Index_known a 0; years_have_def i l Index_known a 0; start_def Index_known 0); a
+  end else begin
+    let j = n - 1 in
+    let kind : {k : kind | k === Index_known} = Index_known in
+    let (f @ total) (m : {m : int | 0 <= m && m < wide kind}) : {q : int | number i l kind j m q && lowest kind <= q
+      && q <= highest_ kind} =
+      ghost_ (wide_def kind); known_of i l spi j m in
+    with_season i l kind j (known i l spi j) f
+  end
+[@@decreases let n : int = n in n]
+
 (* {1 The whole way} *)
 
 (* The first condition that does not hold, of those that do not need the lists. *)
 let[@def] sound (i : input) =
-  satisfies i Years && satisfies i Place && satisfies i Reach && satisfies i Records && satisfies i Land && satisfies i Bounds
+  satisfies i Years && satisfies i Place && satisfies i Reach && satisfies i Records && satisfies i Land && satisfies i Settings
 
 let (fault @ total) (i : input) : {o : condition option | match o with None -> sound i | Some c -> satisfies i c = false} =
   ghost_ (sound_def i);
   if not (satisfies i Years) then Some Years else if not (satisfies i Place) then Some Place
   else if not (satisfies i Reach) then Some Reach else if not (satisfies i Records) then Some Records
-  else if not (satisfies i Land) then Some Land else if not (satisfies i Bounds) then Some Bounds else None
+  else if not (satisfies i Land) then Some Land else if not (satisfies i Settings) then Some Settings else None
 
 (* Not total: memory can run out, and it stops when library code filled an array wrongly. *)
 let run (i : input) : {a : answer | right i a} =
@@ -156,9 +183,11 @@ let run (i : input) : {a : answer | right i a} =
       let l = { crop = Cells_kernel.array_of (list Crop); cells = Cells_kernel.array_of every } in
       ghost_ (are_lists_def i l; count_def i.seasons);
       let years = Iarray.length i.seasons in
-      let numbers (kind : kind) : {a : int iarray | filled i l kind a years} = seasons g l kind years in
-      let x : Season_spec.weather = { rain = numbers Week_rain; normal = numbers Week_normal; spi = numbers Index; spi_known =
-        numbers Index_known;
+      let numbers (kind : {k : kind | not (k === Index_known)}) : {a : int iarray | filled i l kind a years} =
+        seasons g l kind years in
+      let spi = numbers Index in
+      let x : Season_spec.weather = { rain = numbers Week_rain; normal = numbers Week_normal; spi;
+        spi_known = known g l spi years;
         vci = numbers Greenness; mai = numbers Moist; onset = numbers Set_in } in
       let a = Weather (l, x) in
       ghost_ (is_weather_def i l x; weather_is_good g l x; right_def i a); a

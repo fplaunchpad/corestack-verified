@@ -8,7 +8,8 @@ open Indices_season
 
 (* {1 What the season holds} *)
 
-let rec (at @ total) (i : input) (of_ : series) (a : int iarray) (n : {n : int | every i of_ a n}) (k : {k : int | 0 <= k && k < n}) :
+let rec (at @ total) (i : input) (of_ : series) (a : int iarray) (n : {n : int | every i of_ a n}) (k : {k : int | 0 <= k
+  && k < n}) :
     {u : unit | right i of_ k (item a k)} =
   every_def i of_ a n; if k = n - 1 then () else at i of_ a (n - 1) k
 [@@decreases let n : int = n in if 0 < n then n else 0]
@@ -26,7 +27,8 @@ let (season_has @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s
 
 let big = Bigint.of_int
 
-let (mean_small @ total) (s : Whole.sum) (k : {k : int | 0 < k && k <= 100_000 && Size.within s k}) (q : {q : int | Whole.is_mean s k q}) :
+let (mean_small @ total) (s : Whole.sum) (k : {k : int | 0 < k && k <= 100_000
+  && Size.within s k}) (q : {q : int | Whole.is_mean s k q}) :
     {u : unit | 0 <= q && q <= 10_000} =
   Size.within_def s k; Whole.is_mean_def s k q;
   let kd = Bigint.mul (big k) s.den in
@@ -40,7 +42,8 @@ let (vci_level_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i
       let m : int = known_pixels (view_of i k) i.ndvi i.ndwi i.crop n in
       let t : Whole.sum = total (view_of i k) i.ndvi i.ndwi i.crop n in
       Drought_spec.vci_level (Drought_spec.at s.vci 10_000 k)
-      = (if m = 0 then 0 else if Indices_laws.Share.mean_under t m 4_000 then 2 else if Indices_laws.Share.mean_under t m 6_000 then 1 else 0))} =
+      = (if m = 0 then 0 else if Indices_laws.Share.mean_under t m 4_000 then 2 else if Indices_laws.Share.mean_under t m 6_000
+        then 1 else 0))} =
   is_season_def i s; filled_def i Vci s.vci 22; at i Vci s.vci 22 k; right_def i Vci k (item s.vci k); sizes i; view_of_def i k;
   let r : view = view_of i k in
   let n = Iarray.length i.crop in
@@ -83,3 +86,8 @@ let (spi_side_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i 
     {u : unit | Drought_spec.low_spi s.spi k = (match verdict_in i k with Low -> true | Not_low | Missing | Open -> false)} =
   is_season_def i s; filled_def i Spi s.spi 22; at i Spi s.spi 22 k; right_def i Spi k (item s.spi k);
   item_def s.spi k; Indices_laws.spi_side s.spi k (verdict_in i k)
+
+(* What the verdict of a window says: [Handover.supported] is the premise of the theorems about the SPI in Lean. *)
+let (spi_is_supported @ total) (i : fit) (k : window) :
+    {u : unit | Handover.supported i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (verdict_in i k)} =
+  sizes i; verdict_in_def i k; Handover.side_is_supported i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain)

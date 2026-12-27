@@ -7,7 +7,7 @@ india = NATIVE / 'build/india'; sources = OUT2 / 'data/sources.json'
 place = Path(program).parent
 if not sources.exists(): subprocess.run([sys.executable, str(here.parent / 'whole/prepare.py'), str(sources.parent)], check=True)
 def figure(name, got, want):
-    global bad; bad += got != want; print(f'{name}: {got}', '' if got == want else f'  WRONG, expected {want}')
+    global bad; bad += bool(got != want); print(f'{name}: {got}', '' if got == want else f'  WRONG, expected {want}')
 def run(sky):
     """The answers by watershed, and what was refused."""
     r = subprocess.run([program, 'figures', india, india / 'watersheds.json', india / 'layer.zip', ','.join(map(str, C.SEASONS)),

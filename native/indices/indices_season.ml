@@ -7,15 +7,13 @@ open Indices_water
 
 (* [ndvi], [ndwi] and [clear] start in year [first_green], [et] and [pet] in [first_water] and
    [rain] in [first_rain]. An image that is missing is an empty array. [crop] has the cropland
-   pixels of the watershed, and [cells] the rain cell of each of its pixels. [g_low] and
-   [g_high] are bounds of the gamma distribution for each window, in billionths. *)
+   pixels of the watershed, and [cells] the rain cell of each of its pixels. *)
 type input = {
   year : int;
   first_green : int; ndvi : images; ndwi : images; clear : images; green_pixels : int;
   first_water : int; et : images; pet : images; water_pixels : int;
   first_rain : int; rain : images; rain_cells : int;
   crop : int iarray; cells : int iarray;
-  g_low : int iarray; g_high : int iarray;
   cloudy_years : bool; least : int;
   onset : int; sown : int; usual : int;
 }
@@ -40,10 +38,6 @@ let[@def] rec all_in (x : int iarray) (a : int) (b : int) (n : int) =
   if 0 < n then n <= Iarray.length x && between a (item x (n - 1)) b && all_in x a b (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-let[@def] rec ordered (x : int iarray) (y : int iarray) (n : int) =
-  if 0 < n then item x (n - 1) <= item y (n - 1) && ordered x y (n - 1) else true
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
 let[@def] has_images (m : images) (each : int) (first : int) (year : int) (size : int) =
   Iarray.length m = each * (year - first + 1) && sized m size (Iarray.length m)
 
@@ -64,9 +58,7 @@ let[@def] good_places (i : input) =
   && between 1 (Iarray.length i.cells) 100_000 && all_in i.cells 0 (i.rain_cells - 1) (Iarray.length i.cells)
 
 let[@def] good_rest (i : input) =
-  Iarray.length i.g_low = 22 && Iarray.length i.g_high = 22 && all_in i.g_low 0 1_000_000_000 22
-  && all_in i.g_high 0 1_000_000_000 22 && ordered i.g_low i.g_high 22
-  && 1 <= i.least && between (-1) i.onset 24
+  1 <= i.least && between (-1) i.onset 24
   && between (-1) i.sown 100_000_000_000_000_000 && between (-1) i.usual 100_000_000_000_000_000
 
 let[@def] good (i : input) = good_years i && good_images i && good_places i && good_rest i
@@ -78,7 +70,7 @@ let[@def] view_of (i : input) (k : int) =
     least = i.least; clear = i.clear }
 
 let[@def] verdict_in (i : input) (k : int) =
-  verdict i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (item i.g_low k) (item i.g_high k)
+  Handover.side i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain)
 
 type series = Rain | Normal | Vci | Mai | Spi
 
@@ -122,15 +114,11 @@ let rec (check_in @ total) (x : int iarray) (a : int) (b : int) (n : {n : int | 
   if n = 0 then true else n <= Iarray.length x && is_between a (get x (n - 1)) b && check_in x a b (n - 1)
 [@@decreases let n : int = n in n]
 
-let rec (check_ordered @ total) (x : int iarray) (y : int iarray) (n : {n : int | 0 <= n}) : {t : bool | t = ordered x y n} =
-  ghost_ (ordered_def x y n);
-  if n = 0 then true else get x (n - 1) <= get y (n - 1) && check_ordered x y (n - 1)
-[@@decreases let n : int = n in n]
-
 let (check_images @ total) (m : images) (each : {e : int | e = 23 || e = 366}) (first : int) (year : int) (size : int) :
     {t : bool | t = has_images m each first year size} =
   ghost_ (has_images_def m each first year size);
-  Iarray.length m = (if each = 23 then 23 * (year - first + 1) else 366 * (year - first + 1)) && check_sized m size (Iarray.length m)
+  Iarray.length m = (if each = 23 then 23 * (year - first + 1) else 366 * (year - first + 1))
+    && check_sized m size (Iarray.length m)
 
 let (is_good @ total) (i : input) : {t : bool | t = good i} =
   ghost_ (good_def i; good_years_def i; good_images_def i; good_places_def i; good_rest_def i);
@@ -143,8 +131,6 @@ let (is_good @ total) (i : input) : {t : bool | t = good i} =
   && 0 < i.green_pixels && i.green_pixels = i.water_pixels && 0 < i.rain_cells
   && Iarray.length i.crop <= 100_000 && check_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop)
   && is_between 1 (Iarray.length i.cells) 100_000 && check_in i.cells 0 (i.rain_cells - 1) (Iarray.length i.cells)
-  && Iarray.length i.g_low = 22 && Iarray.length i.g_high = 22 && check_in i.g_low 0 1_000_000_000 22
-  && check_in i.g_high 0 1_000_000_000 22 && check_ordered i.g_low i.g_high 22
   && 1 <= i.least && is_between (-1) i.onset 24
   && is_between (-1) i.sown 100_000_000_000_000_000 && is_between (-1) i.usual 100_000_000_000_000_000
 
@@ -156,18 +142,12 @@ type fit = {i : input | good i}
 let (sizes @ total) (i : fit) :
     {u : unit | 0 <= i.year - i.first_green && i.year - i.first_green <= 200
       && 0 <= i.year - i.first_rain && i.year - i.first_rain <= 200 && 1 <= i.least
-      && Iarray.length i.crop <= 100_000 && Iarray.length i.cells <= 100_000 && Iarray.length i.g_low = 22 && Iarray.length i.g_high = 22
+      && Iarray.length i.crop <= 100_000 && Iarray.length i.cells <= 100_000
       && -1 <= i.sown && i.sown <= 100_000_000_000_000_000 && -1 <= i.usual && i.usual <= 100_000_000_000_000_000} =
   good_def i; good_years_def i; good_places_def i; good_rest_def i;
   between_def 1900 i.year 2100; between_def 1900 i.first_green i.year; between_def 1900 i.first_rain (i.year - 1);
   between_def 1 (Iarray.length i.cells) 100_000;
   between_def (-1) i.sown 100_000_000_000_000_000; between_def (-1) i.usual 100_000_000_000_000_000
-
-let rec (bound @ total) (x : int iarray) (a : int) (b : int) (n : {n : int | 0 <= n && all_in x a b n}) (k : {k : int | 0 <= k && k < n}) :
-    {u : unit | a <= item x k && item x k <= b} =
-  all_in_def x a b n; between_def a (item x (n - 1)) b;
-  if k = n - 1 then () else bound x a b (n - 1) k
-[@@decreases let n : int = n in n]
 
 let rec (every_when @ total) (i : input) (of_ : series) (a : int iarray) (n : {n : int | 0 <= n})
     (one : ((k : {k : int | 0 <= k && k < n}) -> {u : unit | right i of_ k (item a k)}) @ total) : {u : unit | every i of_ a n} =
@@ -180,14 +160,16 @@ let rec (every_when @ total) (i : input) (of_ : series) (a : int iarray) (n : {n
 [@@decreases let n : int = n in n]
 
 (* An array written out place by place, so that nothing has to be assumed about how it is filled. *)
-let (weeks_of @ total) (i : input) (of_ : series) (f : ((k : week) -> {q : int | right i of_ k q}) @ total) : {a : int iarray | filled i of_ a 25} =
+let (weeks_of @ total) (i : input) (of_ : series) (f : ((k : week) -> {q : int | right i of_ k q}) @ total) : {a : int iarray |
+  filled i of_ a 25} =
   let a : int iarray =
     [: f 0; f 1; f 2; f 3; f 4; f 5; f 6; f 7; f 8; f 9; f 10; f 11; f 12;
        f 13; f 14; f 15; f 16; f 17; f 18; f 19; f 20; f 21; f 22; f 23; f 24 :] in
   let (one @ total) (k : week) : {u : unit | right i of_ k (item a k)} = item_def a k in
   ghost_ (every_when i of_ a 25 one; filled_def i of_ a 25); a
 
-let (windows_of @ total) (i : input) (of_ : series) (f : ((k : window) -> {q : int | right i of_ k q}) @ total) : {a : int iarray | filled i of_ a 22} =
+let (windows_of @ total) (i : input) (of_ : series) (f : ((k : window) -> {q : int | right i of_ k q}) @ total) : {a : int
+  iarray | filled i of_ a 22} =
   let a : int iarray =
     [: f 0; f 1; f 2; f 3; f 4; f 5; f 6; f 7; f 8; f 9; f 10; f 11; f 12;
        f 13; f 14; f 15; f 16; f 17; f 18; f 19; f 20; f 21 :] in
@@ -213,9 +195,8 @@ let (mai_in @ total) (i : fit) (k : window) : {q : int | right i Mai k q} =
   let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
 
 let (side_in @ total) (i : fit) (k : window) : {v : verdict | v === verdict_in i k} =
-  ghost_ (sizes i; verdict_in_def i k; good_def i; good_rest_def i;
-          bound i.g_low 0 1_000_000_000 22 k; bound i.g_high 0 1_000_000_000 22 k);
-  verdict_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) (get i.g_low k) (get i.g_high k)
+  ghost_ (sizes i; verdict_in_def i k);
+  Handover.side_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain)
 
 type result = Refused | Season of Drought_spec.season
 

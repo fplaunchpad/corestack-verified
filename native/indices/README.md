@@ -8,23 +8,24 @@ From daily rain and satellite images to the inputs of `../drought`: rain and nor
 
 By Vox, for every input within the limits below:
 
-- **An answer for every good input.** `season_of` is total. It refuses exactly when `good` is false: years, number and size of the images, places of pixels and cells, bounds of G, range of the other numbers. Otherwise it gives a season.
+- **An answer for every good input.** `season_of` is total. It refuses exactly when `good` is false: years, number and size of the images, places of pixels and cells, range of the other numbers. Otherwise it gives a season.
 - **Equal to the definition.** Each number is the one that `indices_spec.ml` defines from the images, in whole numbers and exact fractions.
 - **VCI is the exact mean, rounded down.** The program adds the conditions as fractions, so a mean of exactly 40% is 4000.
 - **What the season holds** (`season_has`). Place k of `rain` and of `normal` is week 19 + k, each in its own array. Onset, sown area and usual area are those of the input.
 - **Levels** (`vci_level_of`, `mai_level_of`, `spi_side_of`). The level that `../drought` gives to a VCI is that of the exact mean, and to an MAI that of the exact quotient, in every window. It finds SPI under -1.5 exactly for the verdict `Low`.
 - **Laws** (`indices_laws.ml`). A window has 28 days and the composites hold each once. No condition when the lowest and highest value are equal. The highest year has condition 1 and the lowest 0. Nothing is cut off when cloudy years count. ET of at most PET gives at most 100%. Rounding can change a dry week only when twice the rain is within 1 micrometre of the normal. The SPI verdict holds for every G within the bounds.
+- **SPI** (`spi_is_supported`, from `../gamma`). Nothing about the gamma distribution is given. The program works out bounds of G for each window from the same record, with a certificate. The law says for every window what its verdict rests on: bounds that a valid certificate for the rain of the past years supports, and the inequality that makes H lie under or over N(-1.5) with them. A window is open only when it has rain and these bounds leave room on both sides.
 
 By Lean, over the real numbers (`lean/`):
 
-- `Spi.lean`: the definition of SPI with the gamma and normal distributions of Mathlib, and H cut to 0.000001 and 0.999999. Every total has exactly one SPI. It is under -1.5 exactly when H < N(-1.5), and 0.066807201 < N(-1.5) < 0.066807202. The two comparisons of the program are right when the bounds of G are. The gap that the shape divides by is above 0 exactly when the wet years are not all alike. The unit of rain does not matter, so sums over pixels do as well as means.
+- `Spi.lean`: the definition of SPI with the gamma and normal distributions of Mathlib, and H cut to 0.000001 and 0.999999. Every total has exactly one SPI. It is under -1.5 exactly when H < N(-1.5), and 0.066807201 < N(-1.5) < 0.066807202. The two comparisons of the program are right when the bounds of G are. That a valid certificate gives right bounds is proved in `../gamma/lean/Answer.lean`, so that together "low" means SPI < -1.5, and "not low" means that it is not. The gap that the shape divides by is above 0 exactly when the wet years are not all alike. The unit of rain does not matter, so sums over pixels do as well as means.
 - `Weeks.lean`: the formula for the first day of a week is the calendar of `spec/Envspec/Weeks.lean`.
 
 The definitions in Lean and in Vox are joined by reading. No program checks that they say the same.
 
 ## What is given and not proved
 
-- **Bounds of G.** `real.py` works out the shape and scale in floating point and takes G from scipy, with 0.00000001 added on each side. Both steps can be wrong. In the real data all 22,572 windows need the bounds. A reviewer worked out all of them again with 45 digits: the largest error is 0.00000000000002, no G is outside its bounds, and the closest H is 0.000088 from the limit. The margin is not safe when past totals differ by about 1 in 10,000 or less. `real.py` leaves a window open when the shape is over 10,000. The largest shape in the real data is 8.
+- **That every window with rain is decided.** The contract allows "open". `real.py` stops when one of the 22,572 real windows is open, or has another side than by the G of scipy, which is used for nothing else.
 - **That a gamma distribution is right for rain.** It is part of the definition.
 - **Raw data.** MOD09A1 surface reflectance, MOD16A2GF evapotranspiration (the output of a NASA model) and CHIRPS rain begin outside.
 - **Index and clear state of an image.** `index_of` and `is_clear` are proved, but our files hold what Earth Engine made of the bands. They have run only on made-up numbers.
@@ -36,8 +37,8 @@ Trusted: Vox with Z3, Lean, the OCaml compiler and its big numbers, and `run.ml`
 
 - That `crop` and `cells` belong to the same watershed, that images are in the order of time, or that a year is the year it claims to be.
 - Whether rounding can change "scanty", at most 40% of the normal rain in four weeks. In the real data no window is within 14 micrometres of the limit.
-- What drought should do with an SPI that the bounds leave open. It is given as -2,000,000, which `../drought` reads as missing. This does not occur in the real data.
-- How long it takes. VCI is first bounded by adding each pixel in billionths. Only when the two bounds give different hundredths of a percent are the exact fractions added, and these get longer with the number of pixels.
+- What drought should do with an SPI that is open. It happens when the past years are almost alike (a shape over about 50,000), or very uneven (a shape under about 0.34) with a window near the limit. It is given as -2,000,000, which `../drought` reads as missing. This does not occur in the real data.
+- How long it takes. VCI is first bounded by adding each pixel in billionths. Only when the two bounds give different hundredths of a percent are the exact fractions added, and these get longer with the number of pixels. A window takes about a millisecond for G, and up to a second when the past years are almost alike or differ by a factor of 1,000.
 
 Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 micrometres.
 
@@ -47,9 +48,9 @@ Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 microm
 
 | Where | Mistakes | Found by |
 |---|---|---|
-| In the proved code alone | 48 | Vox, all |
-| In definition and code together | 54 | 14 by the laws, 40 by the tests |
-| In `run.ml` | 8 | `test.py`, all |
+| In the proved code alone, and in `../gamma` as used here | 54 | Vox, all |
+| In definition and code together | 62 | 25 by the laws, 37 by the tests |
+| In `run.ml` | 7 | `test.py`, all |
 
 - `edges.ml`: 121 known answers worked out by hand, with each limit from both sides. The limits, cirrus and equal wet years with a dry one are found by nothing else.
 - `test.py`: `second.py`, written from `rule.md` in exact fractions, on 600 random records with 87 refusals, and the classes too. No difference.
@@ -91,13 +92,13 @@ VCI takes the lower of the two, which is NDWI in 72% of cases. So the second eff
     ../build/indices/edges                       # 2 s
     ../../.tools/venv/bin/python test.py 600     # 6 s
     ../../.tools/venv/bin/python breaks.py       # `code` 15 s, `both` 95 s, `run` 20 s
-    ../../.tools/venv/bin/python real.py         # 20 s; also with `weekly` and with `clear`, for compare.py
+    ../../.tools/venv/bin/python real.py         # 60 s on a busy machine; also with `weekly` and with `clear`, for compare.py
     ../../.tools/venv/bin/python compare.py      # 15 s
     python3 lean/check.py                        # 35 s
 
 `lean/check.py` unpacks 3.3 GB of Mathlib from `~/.cache/mathlib` to `../build/indices/mathlib` and removes it at the end. With `keep` it stays.
 
-The 1,026 seasons take about 10 s, with reading 111 MB. With made-up pixels that all differ, a season with 1,000 cropland pixels takes 0.2 s, one with 10,000 takes 1.6 s and one with 100,000 takes 21 s, with reading 737 MB. A mean that lies exactly on a hundredth of a percent still needs the exact sum, which is slow for that many pixels. A watershed of Chintamani has about 46 pixels.
+The 1,026 seasons take 40 to 55 s on a busy machine, most of it for G, with reading 111 MB. With made-up pixels that all differ, a season with 1,000 cropland pixels takes 0.2 s, one with 10,000 takes 1.6 s and one with 100,000 takes 21 s, with reading 737 MB. A mean that lies exactly on a hundredth of a percent still needs the exact sum, which is slow for that many pixels. A watershed of Chintamani has about 46 pixels.
 
 ## Data that is missing
 

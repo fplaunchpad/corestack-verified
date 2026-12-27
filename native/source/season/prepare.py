@@ -1,8 +1,8 @@
 """Writes the inputs of Chintamani for run.ml, in parts that can run side by side, real0.bin and so on: prepare.py [PARTS].
 sky.bin has the same without the land cover maps, for joined_test.py. Asks no server. Not proved.
 
-It needs native/build/inputs/raw and native/build/india, as reference/inputs/README.md says, and the images, the rain and
-the bounds of the gamma distribution that native/indices/real.py puts together (native/build/indices/real.bin).
+It needs native/build/inputs/raw and native/build/india, as reference/inputs/README.md says, and the images and
+the rain that native/indices/real.py puts together (native/build/indices/real.bin).
 
 Of reference/inputs/drought.py only two results go in: which 500 m pixels are cropland, and the week of the onset."""
 import contextlib, io, subprocess, sys; from fractions import Fraction as F; from pathlib import Path
@@ -23,9 +23,9 @@ def walk(path):
     r['first_water'] = num(); num()
     r.update(et=imgs(), pet=imgs()); r['first_rain'] = num(); num(); r['rain'] = imgs(); tasks = []
     while at < len(a):
-        assert num() == 2; num(); year = num(); crop, cells, lo, hi = arr(), arr(), arr(), arr()
+        assert num() == 2; num(); year = num(); crop, cells = arr(), arr()
         cloudy, least, onset = num(), num(), num(); at += 4
-        tasks.append((year, crop, cells, lo, hi))
+        tasks.append((year, crop, cells))
     return r, tasks
 def outline(shape):
     parts = [shape] if shape.geom_type == 'Polygon' else list(shape.geoms)
@@ -50,7 +50,7 @@ def real():
     onset = np.fromfile(NATIVE / 'build/inputs/onset_week.bin', '<i4').reshape(9, 114); n = len(C.UIDS); tasks = []
     for i, (name, shape) in enumerate(zip(C.UIDS, C.shapes())):
         mine = seasons[i::n]; assert [s[0] for s in mine] == C.SEASONS
-        tasks.append(dict(name=name, outline=outline(shape), seasons=[(s[0], s[3], s[4], int(onset[j, i])) for j,
+        tasks.append(dict(name=name, outline=outline(shape), seasons=[(s[0], int(onset[j, i])) for j,
             s in enumerate(mine)]))
     return r, tasks, D
 def add_maps(tasks):

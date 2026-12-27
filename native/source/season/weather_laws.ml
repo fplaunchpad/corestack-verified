@@ -56,13 +56,13 @@ let[@def] readable (t : Indices_season.input) =
   0 <= t.year - t.first_green && t.year - t.first_green <= 200 && 0 <= t.year - t.first_water && t.year - t.first_water <= 200
   && 1 <= t.year - t.first_rain && t.year - t.first_rain <= 200 && 1 <= t.least
   && Iarray.length t.crop <= 100_000 && 1 <= Iarray.length t.cells && Iarray.length t.cells <= 100_000
-  && Indices_season.all_in t.g_low 0 1_000_000_000 22 && Indices_season.all_in t.g_high 0 1_000_000_000 22
+  
 
 type readable = {t : Indices_season.input | readable t}
 
 let (season_reads @ total) (i : fit) (l : {l : lists | are_lists i l}) (j : {j : int | 0 <= j && j < count i.seasons}) :
     {u : unit | readable (read_for i l j) && (read_for i l j).year = first i + j && good_season (season_at i.seasons j)} =
-  good_def i; satisfies_def i Years; satisfies_def i Bounds; sizes_of_lists i l; read_for_def i l j; first_def i; last_def i;
+  good_def i; satisfies_def i Years; satisfies_def i Settings; sizes_of_lists i l; read_for_def i l j; first_def i; last_def i;
   count_def i.seasons; year_at i.seasons (first i) (count i.seasons) j; season_is_good i.seasons (count i.seasons) j;
     good_season_def (season_at i.seasons j); readable_def (read_for i l j)
 

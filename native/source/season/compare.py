@@ -8,7 +8,7 @@ from prepare import *
 import second as S
 bad = 0
 def figure(name, got, want):
-    global bad; bad += got != want; print(f'{name}: {got}', '' if got == want else f'  WRONG, expected {want}')
+    global bad; bad += bool(got != want); print(f'{name}: {got}', '' if got == want else f'  WRONG, expected {want}')
 if 'again' in sys.argv or not all((OUT / f'real{p}.bin').exists() for p in range(3)):
     subprocess.run([sys.executable, str(here / 'prepare.py'), '3'], check=True)
 t0 = time.time()

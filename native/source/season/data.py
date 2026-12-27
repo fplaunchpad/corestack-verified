@@ -19,12 +19,13 @@ def record(r):
     b += i32(r['first_water']) + images(r['et']) + images(r['pet']) + i32(r['first_rain']) + images(r['rain'])
     return b + i32(r['cloudy_years'], r['least'])
 def task(t):
-    """`outline`: parts, each of rings, each of corners (x, y). `seasons`: (year, low, high, onset). `maps`: (year, values)."""
+    """`outline`: parts, each of rings, each of corners (x, y). `seasons`: (year, onset). `maps`: (year, values), of the watershed `map_name`."""
     n = t['name'].encode(); b = i32(2, len(n)) + n + i32(len(t['outline']))
     for p in t['outline']:
         b += i32(len(p))
         for ring in p: b += i32(len(ring)) + b''.join(binary(v) for c in ring for v in c)
-    b += i32(len(t['seasons'])) + b''.join(i32(y) + ints(lo) + ints(hi) + i32(o) for y, lo, hi, o in t['seasons'])
+    b += i32(len(t['seasons'])) + b''.join(i32(y, o) for y, o in t['seasons'])
+    m = t.get('map_name', t['name']).encode(); b += i32(len(m)) + m
     b += i32(t.get('width', 0), len(t.get('ground', []))) + i64(*t.get('ground', [])) + i32(len(t.get('maps', [])))
     for y, v in t.get('maps', []): b += i32(y, len(v)) + np.asarray(v, 'i1').tobytes()
     return b

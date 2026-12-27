@@ -2,11 +2,12 @@
 `code`: in the proved code alone. Vox has to reject each.
 `both`: the same mistake in the definition and in the code. The laws, the known answers or second.py have to find it.
 `run`: in the program that reads the files, which is not proved. test.py has to find it."""
-import pathlib, shutil, subprocess, sys, tempfile
+import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; out = native / 'build/indices'
 order = [native / f'{m}.ml' for m in (here / 'order.txt').read_text().split()]
-S, G, W, L, I, H = (f'indices_{n}.ml' for n in ('spec', 'green', 'water', 'laws', 'season', 'handover')); R = 'run.ml'
+S, G, W, L, I, H = (f'indices_{n}.ml' for n in ('spec', 'green', 'water', 'laws', 'season', 'handover')); R = 'run.ml'; GS, GA, GH = 'gamma_spec.ml', 'gamma.ml', 'handover.ml'
+SIDE = 'Handover.side_of i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain)'; ASK = 'let b = Gamma.bounds (totals_of x first cells s season) (fallen_of x first cells 4 s season) in\n    verdict_of'
 REC = 'let s : Drought_spec.season = { onset = i.onset; rain; normal; spi; vci; mai; sown = i.sown; usual = i.usual } in'
 def rec(**k):
     f = dict(onset='i.onset', rain='rain', normal='normal', spi='spi', vci='vci', mai='mai', sown='i.sown', usual='i.usual') | k
@@ -24,7 +25,10 @@ CODE = {
  'stops for least over 1': [(I, 'if is_good i then begin', 'if 1 < i.least then failwith "no" else if is_good i then begin')],
  'does not end without cropland': [(I, 'let (season_of @ total) (i : input)', 'let rec (spin @ total) (i : input) : {r : result | is_result i r} = spin i\n\nlet (season_of @ total) (i : input)'), (I, 'if is_good i then begin', 'if Iarray.length i.crop = 0 then spin i else if is_good i then begin')],
  'cloud flag not looked at': [(G, '    && Int.Refined.rem (Int.Refined.div q 1024) 2 = 0\n', '')],
- 'bounds of the first window for all': [(I, '(get i.g_low k) (get i.g_high k)', '(get i.g_low 0) (get i.g_high 0)')],
+ 'SPI of the first window for all': [(I, SIDE, SIDE.replace('19 + k', '19'))], 'SPI of the next window': [(I, SIDE, SIDE.replace('19 + k', '20 + k'))], 'SPI of the year before': [(I, SIDE, SIDE.replace('i.first_rain)', 'i.first_rain - 1)'))],
+ 'bounds of the next week': [(GH, ASK, ASK.replace('s season', '(if s < 49 then s + 1 else s) season'))], 'bounds of the year before': [(GH, ASK, ASK.replace('4 s season', '4 s (if 0 < season then season - 1 else season)'))],
+ 'bounds without the last past year': [(GH, ASK, ASK.replace('cells s season', 'cells s (if 0 < season then season - 1 else season)'))],
+ 'low and high bound exchanged': [(GH, 'season b.g_low b.g_high\n  | Missing', 'season b.g_high b.g_low\n  | Missing')], 'bounds that were not checked': [(GA, 'if bounded p x r then r', 'if true then r')],
  '365 images a year': [(W, 'fall_of x (366 * j', 'fall_of x (365 * j')],
  'rain a day late': [(W, 'fall_of x (366 * j + (d - 1)', 'fall_of x (366 * j + d')],
  'rain down': [(W, 'divide Nearest s k', 'divide Down s k')],
@@ -53,12 +57,15 @@ CODE = {
  'one limit for both sides': [(W, 'else if 66_807_202 * season', 'else if 66_807_201 * season')],
  'bounds of G exchanged': [(W, '(if rain then high else 0)', '(if rain then low else 0)')],
  'low SPI handed over at the limit': [(W, 'Low -> -1_501', 'Low -> -1_500')],
- 'crossed bounds taken': [(I, '&& check_ordered i.g_low i.g_high 22', '')],
  'refuses everything': [(I, 'if is_good i then begin', 'if false && is_good i then begin')],
  'the short way without its upper end': [(G, 'if p = q && 0 <= q', 'if 0 <= q')], 'its upper end too low': [(G, 'divide Down (10_000 * (t.low + t.known)) d in', 'divide Down (10_000 * t.low) d in')],
  'billionths rounded up': [(G, 'let g = divide Down (1_000_000_000 * f.top) f.bottom in', 'let g = 1 + divide Down (1_000_000_000 * f.top) f.bottom in')], 'a missing pixel counts in the short way': [(G, 'near_of r ndvi ndwi crop (n + 1) t\n', 'near_of r ndvi ndwi crop (n + 1) { t with known = t.known + 1 }\n')],
 }
 BOTH = {
+ 'no bounds are ever found': [(GA, 'if bounded p x r then r', 'if false && bounded p x r then r')], 'dry years counted as wet for the bounds': [(GS, 'if 0 < v then 1Z else 0Z', '1Z')],
+ 'low and high bound exchanged': [(GH, 'season b.g_low b.g_high', 'season b.g_high b.g_low')], 'the bounds are not used': [(GH, 'season b.g_low b.g_high', 'season 0 1_000_000_000')],
+ 'bounds of the year before': [(GH, '4 s season', '4 s (if 0 < season then season - 1 else season)')], 'bounds of the next week': [(GH, 'cells s season) (', 'cells (if s < 49 then s + 1 else s) season) (')],
+ 'SPI of the next window': [(I, '(19 + k) (i.year - i.first_rain)', '(20 + k) (i.year - i.first_rain)')], 'SPI of the first window for all': [(I, 'Handover.side i.rain i.first_rain i.cells (19 + k)', 'Handover.side i.rain i.first_rain i.cells 19'), (I, SIDE, SIDE.replace('19 + k', '19'))],
  'rain and normal exchanged': [(I, 'filled i Rain s.rain 25 && filled i Normal s.normal 25', 'filled i Rain s.normal 25 && filled i Normal s.rain 25'), rec(rain='normal', normal='rain')],
  'sown and usual exchanged': [(I, 's.sown = i.sown && s.usual = i.usual', 's.sown = i.usual && s.usual = i.sown'), rec(sown='i.usual', usual='i.sown')],
  'onset two weeks late': [(I, 's.onset = i.onset', 's.onset = i.onset + 2'), rec(onset='i.onset + 2')],
@@ -121,7 +128,6 @@ RUN = {
  'classes with VCI and MAI exchanged': [(R, 'Drought_kernel.all_weeks s 25 0', 'Drought_kernel.all_weeks { s with vci = s.mai; mai = s.vci } 25 0')],
  'classes with rain and normal exchanged': [(R, 'Drought_kernel.all_weeks s 25 0', 'Drought_kernel.all_weeks { s with rain = s.normal; normal = s.rain } 25 0')],
  'last years of a longer record': [(R, 'n (fun i -> Iarray.get m i)', 'n (fun i -> Iarray.get m (Iarray.length m - n + i))')],
- 'bounds of G exchanged': [(R, 'let g_low = ints () in let g_high = ints () in', 'let g_high = ints () in let g_low = ints () in')],
  'ET and PET exchanged': [(R, 'let et = images () in let pet = images () in', 'let pet = images () in let et = images () in')],
 }
 def vox(where, *a): return subprocess.run([str(native / 'areas/voxc'), '-O3', *a], cwd=where, capture_output=True, text=True)
@@ -135,7 +141,8 @@ def build(changes, run, base):
         for f in order[:first]:
             for e in ('.cmi', '.cmx', '.o'): shutil.copy(base / (f.stem + e), t)
         for f, a, b in changes:
-            s = (t / f).read_text(); assert a in s and a != b, f'{f}: {a} is not there'; (t / f).write_text(s.replace(a, b))
+            s = (t / f).read_text(); n = re.sub(r'\s+'.join(map(re.escape, a.split())), lambda _: b.strip(), s)     # wherever the lines of the file are broken
+            assert n != s, f'{f}: {a} is not there'; (t / f).write_text(n)
         for f in order[first:]:
             r = vox(t, '-c', f.name); text = r.stdout + r.stderr
             if r.returncode: return ('proof' if 'could not be proved' in text else 'not total' if 'expected to be total' in text or 'cannot be total' in text else 'ERROR'), f.name, text
@@ -155,7 +162,7 @@ def build(changes, run, base):
 def main():
     global store
     only = sys.argv[2:]; kinds = sys.argv[1:2] or ['code', 'both', 'run']; bad = 0
-    with tempfile.TemporaryDirectory(dir=out) as store, ThreadPoolExecutor(4) as pool:
+    with tempfile.TemporaryDirectory(dir=out) as store, ThreadPoolExecutor(2) as pool:
         store = pathlib.Path(store); r = build([], True, None)
         if r: sys.exit(f'the unchanged files fail: {r}')
         for kind in kinds:

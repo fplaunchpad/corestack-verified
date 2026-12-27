@@ -5,7 +5,7 @@ open Weather_spec
 let numbers l = "[" ^ String.concat "," (List.map string_of_int l) ^ "]"
 let all a = numbers (List.init (Iarray.length a) (Iarray.get a))
 let condition = function Years -> "years" | Place -> "place" | Reach -> "reach" | Records -> "records" | Land -> "land"
-  | Bounds -> "bounds"
+  | Settings -> "settings"
   | Pixels -> "pixels" | Cells -> "cells"
 
 let weather (l : lists) (x : Season_spec.weather) =
@@ -23,8 +23,10 @@ let () = Read.each Sys.argv.(1) (fun i ->
     | _ :: _ ->
       (match Classes_kernel.run i with
        | No_weather c -> sprintf "\"refused\":\"%s\"" (condition c)
+       | Other_name -> "\"refused\":\"other name\""
        | Other_years -> "\"refused\":\"other years\""
-       | No_land -> "\"refused\":\"no land\""
+       | No_land Sizes -> "\"refused\":\"sizes\""
+       | No_land (Large _) -> "\"refused\":\"large\""
        | Figures f -> sprintf "%s,\"crops\":[%s],\"drought\":[%s]" (weather f.lists f.weather)
            (String.concat "," (List.map crops f.pixels.crops.figures)) (String.concat ","
              (List.map drought f.pixels.drought)))) ^ "}"))

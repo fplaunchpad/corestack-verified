@@ -1,4 +1,4 @@
-"""The bounds of the program for all 22,572 windows of Chintamani, against those in use. usage: real.py [weekly] [clear]
+"""The bounds of the program for all 22,572 windows of Chintamani, against scipy and the output of native/indices. usage: real.py [weekly] [clear]
 Needs the output of native/indices/real.py with the same name, and Python with scipy. Asks no server."""
 import sys, time, subprocess, numpy as np
 from windows import windows, OUT
@@ -21,10 +21,10 @@ if __name__ == '__main__':
         low, high = got.T; g = use['G'] * 1e9; told = high - low < 10**9
         ours = np.array([verdict(p, x, a, b) for (p, x), a, b in zip(W, low, high)])
         assert told.all() or all(W[i][1] == 0 for i in np.flatnonzero(~told)), 'a window with rain has no bounds'
-        assert (ours == use['spi']).all(), 'another verdict than the one in use'
+        assert (ours == use['spi']).all(), 'another verdict than native/indices has'
         assert not (ours == -2 * 10**6).any(), 'not decided'
         assert (low[told] - 1e-3 <= g[told]).all() and (g[told] <= high[told] + 1e-3).all(), 'the bounds do not hold the number of scipy'
-        assert (use['low'][told] <= low[told]).all() and (high[told] <= use['high'][told]).all(), 'wider than the bounds in use'
+        assert (high - low)[told].max() <= 20, 'wide bounds'
         near = min(abs(sum(v <= 0 for v in p) + sum(v > 0 for v in p) * k / 1e9 - .0668072 * len(p)) / len(p) for (p, x), k in zip(W, low))
         print(f'{name}: {len(W)} windows in {t:.1f} s. {told.sum()} have bounds, the widest {(high - low)[told].max()} billionths. Low {(ours == -1501).sum()}, '
               f'not low {(ours == -1500).sum()}, missing {(ours == -10**6).sum()}, open 0. Nearest to the limit: {near:.2e}')

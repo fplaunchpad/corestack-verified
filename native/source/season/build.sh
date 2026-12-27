@@ -7,7 +7,7 @@ out=${1:-$native/build/source_season}; mkdir -p "$out/areas"; out=$(cd "$out" &&
 rm -f "$out"/*.{ml,mli,cmi,cmx,o} "$out"/areas/*; export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}; vox="$native/areas/voxc"
 packed=(areas/{zone,laws,kernel,table,input} $(sed 's|^|outline/|' "$native/outline/order.txt"))
 rest=(library/values library/rounding $(cat "$native/join/order.txt") $(for m in $(cat "$native/whole/order.txt"); do [ $m = whole ] || echo whole/$m; done)
-  $(tr ' ' '\n' < "$native/indices/order.txt" | grep ^indices/))
+  $(tr ' ' '\n' < "$native/indices/order.txt" | grep '^\(indices\|gamma\)/'))
 new=($(cat "$here/order.txt"))
 cd "$native"; cp "${packed[@]/%/.ml}" areas/table.mli "$out/areas/"; cp "${rest[@]/%/.ml}" "$out/"
 for m in "${new[@]}" read run edges; do cp "$here/$m.ml" "$out/"; done

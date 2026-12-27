@@ -34,7 +34,7 @@ let () =
     | 2 ->
       let g = Option.get !r in
       let cut = int () in let year = int () in
-      let crop = ints () in let cells = ints () in let g_low = ints () in let g_high = ints () in
+      let crop = ints () in let cells = ints () in
       let cloudy_years = int () = 1 in let least = int () in let onset = int () in
       let sown = long () in let usual = long () in
       let green m = if cut = 1 then prefix m (23 * (year - g.first_green + 1)) else m in
@@ -45,7 +45,7 @@ let () =
       (match season_of { year; first_green = g.first_green; ndvi; ndwi; clear; green_pixels = g.green_pixels;
           first_water = g.first_water; et; pet; water_pixels = g.water_pixels;
           first_rain = g.first_rain; rain; rain_cells = g.rain_cells;
-          crop; cells; g_low; g_high; cloudy_years; least; onset; sown; usual } with
+          crop; cells; cloudy_years; least; onset; sown; usual } with
       | Refused -> line [0]
       | Season s ->
         let list a = List.init (Iarray.length a) (fun i -> Iarray.get a i) in

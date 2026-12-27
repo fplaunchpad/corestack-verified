@@ -81,8 +81,8 @@ Missing when x or a past total is missing, with fewer than 3 wet years, or when 
 
 - With q at or above that number, SPI is never below -1.5, whatever the rain. That is 3 dry years in up to 44, and 1 in up to 14.
 - With x = 0, H = q is a fraction and the comparison is exact.
-- Otherwise it takes bounds of G. These are given to the program and not proved. When they do not decide, the SPI is *open*: it is given as -2,000,000, which `../drought` reads as missing.
-- Bounds from floating point are safe only when the wet totals differ enough. A is then a difference of two almost equal logarithms. With totals that differ by 1 in 10,000 an error of G over 0.00000001 was found. The one who makes the bounds has to leave such a window open (`real.py` does it from a shape of 10,000 on).
+- Otherwise the program works out bounds of G (`../gamma`). When they do not decide, the SPI is *open*: it is given as -2,000,000, which `../drought` reads as missing.
+- A is the difference of two logarithms, which are almost equal when the wet totals are. Then floating point is not safe: with totals that differ by 1 in 10,000 an error of G over 0.00000001 was found.
 
 CHOICE `SPI of a watershed`: of the mean rain of the watershed (here), or the mean of the SPI of its cells (CoRE Stack). The mean of indices is not itself an index of any rain, and comparing it with -1.5 needs the values and not only comparisons.
 

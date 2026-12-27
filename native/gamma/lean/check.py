@@ -1,4 +1,4 @@
-"""Checks Gamma.lean and Answer.lean: python3 -I gamma/lean/check.py. Takes no network.
+"""Checks all proofs in Lean: python3 -I gamma/lean/check.py. Takes no network. Results.lean says what has to be proved.
 Spi.lean of native/indices is compiled first, unchanged: the theorems here are about its `G`. What Mathlib has not
 built in .tools/mathlib-local is unpacked from the archives in ~/.cache/mathlib to build/gamma/mathlib (3.3 GB), and removed
 at the end unless `keep` is given. FILE=PATH takes another file instead, for tests."""
@@ -27,15 +27,32 @@ def unpack():
     to.mkdir(parents=True, exist_ok=True); files = list(pick.values()); print(len(files), 'archives')
     for i in range(0, len(files), 400): subprocess.run([tools / 'leantar', '--jobs', '2', '-C', to, '-d', *files[i:i + 400]], check=True)
     (to / 'done').touch()
-def lean(file, made, show=True):
+PLAIN = {'propext', 'Classical.choice', 'Quot.sound'}
+def lean(file, made, show=True, axioms=0):
     path = [made, to / '.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')]
     r = subprocess.run([tools / 'lean', '-j2', '-o', made / f'{file.stem}.olean', file], env=os.environ | {'LEAN_PATH': ':'.join(map(str, path))}, capture_output=True, text=True)
     text = r.stdout + r.stderr
     if show: print(text, end='')
-    return r.returncode == 0 and 'sorry' not in text and 'warning' not in text
+    found = re.findall(r'depends on axioms: \[([^\]]*)\]', text)
+    return (r.returncode == 0 and 'sorry' not in text and 'warning' not in text and len(found) >= axioms
+        and all(set(re.split(r',\s*', f)) <= PLAIN for f in found))
+def own_names():
+    """The translator takes Bigint and Stdlib for those of the library. Modules of ours with such a name."""
+    out = []
+    for d, inside, files in os.walk(root/'native'):
+        if d == str(root/'native'): inside[:] = [i for i in inside if i != 'build']
+        out += [os.path.join(d, f) for f in files if f.lower() in ('bigint.ml', 'bigint.mli', 'stdlib.ml', 'stdlib.mli')]
+    return out
+def translate(ml, spec):
+    vox = os.environ.get('VOX', root / '.tools/vox/_install/bin/ocamlopt')
+    r = subprocess.run([sys.executable, here / 'translate.py', vox, ml], capture_output=True, text=True); spec.write_text(r.stdout); return r
 if __name__ == '__main__':
+    if own_names(): sys.exit(f'a module with a name of the library: {own_names()}')
     if not (to / 'done').exists(): unpack()
     made = out / 'lean'; made.mkdir(exist_ok=True); other = dict(a.split('=') for a in sys.argv[1:] if '=' in a)
     ok = all(lean(pathlib.Path(other.get(f.name, f)), made) for f in (spi, here / 'Gamma.lean', here / 'Answer.lean'))
+    if ok:      # gamma_spec.ml in Lean, the proof that Answer.lean has the same definitions, and what has to be proved
+        spec = made / 'Spec.lean'; r = translate(other.get('gamma_spec.ml', here.parent / 'gamma_spec.ml'), spec); ok = r.returncode == 0 or print(r.stderr)
+        ok = ok and lean(spec, made) and lean(here / 'Same.lean', made) and lean(here / 'Results.lean', made, axioms=3)
     if 'keep' not in sys.argv: shutil.rmtree(to)
     print('all proved' if ok else 'FAILED'); sys.exit(not ok)

@@ -5,9 +5,8 @@
 open Indices_spec
 open Cells_spec
 
-(* The year of a season, the bounds of the gamma distribution for each of its windows in billionths, and the
-   standard week in which the rains set in, -1 when they did not. *)
-type season = { year : int; low : int iarray; high : int iarray; onset : int }
+(* The year of a season, and the standard week in which the rains set in, -1 when they did not. *)
+type season = { year : int; onset : int }
 
 (* Records as in [Indices_season.input]: images from the first year named to the last season. *)
 type input = {
@@ -24,7 +23,7 @@ let[@def] count (l : season iarray) = Iarray.length l
 
 let[@def] season_at (l : season iarray) (j : int) : season =
   if 0 <= j && j < Iarray.length l then let j : {j : int | 0 <= j && j < Iarray.length l} = j in Iarray.Refined.get l j
-  else { year = 0; low = [: :]; high = [: :]; onset = -1 }
+  else { year = 0; onset = -1 }
 
 let[@def] first (i : input) = (season_at i.seasons 0).year
 let[@def] last (i : input) = first i + count i.seasons - 1
@@ -42,7 +41,7 @@ let[@def] read_for (i : input) (l : lists) (j : int) : Indices_season.input =
   { year = s.year; first_green = i.first_green; ndvi = i.ndvi; ndwi = i.ndwi; clear = i.clear; green_pixels = size i.site.images;
     first_water = i.first_water; et = i.et; pet = i.pet; water_pixels = size i.site.images;
     first_rain = i.first_rain; rain = i.rain; rain_cells = size i.site.rain; crop = l.crop; cells = l.cells;
-    g_low = s.low; g_high = s.high; cloudy_years = i.cloudy_years; least = i.least; onset = -1; sown = -1; usual = -1 }
+     cloudy_years = i.cloudy_years; least = i.least; onset = -1; sown = -1; usual = -1 }
 
 (* The arrays of [Season_spec.weather]. *)
 type kind = Week_rain | Week_normal | Index | Index_known | Greenness | Moist | Set_in
@@ -104,7 +103,7 @@ type condition =
   | Reach     (* the images reach around the outline *)
   | Records   (* each record has all its images, and each of them has a number for each pixel or cell, or none *)
   | Land      (* each pixel of the images is cropland or not *)
-  | Bounds    (* there are two bounds for each window, in order, and a week for the onset *)
+  | Settings  (* at least one year is needed for a VCI, and each onset is a week or none *)
   | Pixels    (* the watershed has 1 to 100,000 pixels *)
   | Cells     (* the rain record has the cell under each of them *)
 
@@ -113,9 +112,7 @@ let[@def] rec one_a_year (l : season iarray) (year : int) (n : int) =
   if 0 < n then (season_at l (n - 1)).year = year + (n - 1) && one_a_year l year (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-let[@def] good_season (s : season) =
-  Iarray.length s.low = 22 && Iarray.length s.high = 22 && Indices_season.all_in s.low 0 1_000_000_000 22
-  && Indices_season.all_in s.high 0 1_000_000_000 22 && Indices_season.ordered s.low s.high 22 && -1 <= s.onset && s.onset <= 53
+let[@def] good_season (s : season) = -1 <= s.onset && s.onset <= 53
 let[@def] rec good_seasons (l : season iarray) (n : int) =
   if 0 < n then good_season (season_at l (n - 1)) && good_seasons l (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
@@ -139,12 +136,12 @@ let[@def] satisfies (i : input) (c : condition) =
     && Indices_season.has_images i.rain 366 i.first_rain (last i) (size i.site.rain)
   | Land -> Iarray.length i.site.cropland = size i.site.images && Indices_season.all_in i.site.cropland 0 1
     (Iarray.length i.site.cropland)
-  | Bounds -> 1 <= i.least && good_seasons i.seasons (count i.seasons)
+  | Settings -> 1 <= i.least && good_seasons i.seasons (count i.seasons)
   | Pixels -> Bigint.( <= ) 1Z (length (listed i.site Every)) && Bigint.( <= ) (length (listed i.site Every)) 100_000Z
   | Cells -> none_missing (listed i.site Every)
 
 let[@def] good (i : input) =
-  satisfies i Years && satisfies i Place && satisfies i Reach && satisfies i Records && satisfies i Land && satisfies i Bounds
+  satisfies i Years && satisfies i Place && satisfies i Reach && satisfies i Records && satisfies i Land && satisfies i Settings
   && satisfies i Pixels && satisfies i Cells
 
 type answer = Refused of condition | Weather of lists * Season_spec.weather

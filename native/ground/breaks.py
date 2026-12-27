@@ -2,7 +2,7 @@
 Vox has to reject those under VOX, and Lean those under LEAN. FOUND has those that no proof speaks of: there the edge
 cases have to find it. The translator has to stop at the files under REFUSED.
 Needs build.sh and lean/check.py first. Usage: breaks.py [WORKERS]"""
-import os, pathlib, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
+import os, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; sys.path.insert(0, str(here/'lean')); import check
 built = native/'build/ground/vox'; ORDER = (here/'order.txt').read_text().split()
@@ -31,6 +31,13 @@ VOX = {
  'height for width, in both': [(A, 'let[@def] area (f : frame) (r : int) =\n    Ground_spec.area (Exact.degree ()) (north f (of_int r)) (north f (of_int r + 1Z)) (Exact.units f.wide)', 'let[@def] area (f : frame) (r : int) =\n    Ground_spec.area (Exact.degree ()) (north f (of_int r)) (north f (of_int r + 1Z)) (Exact.units f.high)')],
  'two rows for one, in both': [(A, 'let[@def] area (f : frame) (r : int) =\n    Ground_spec.area (Exact.degree ()) (north f (of_int r)) (north f (of_int r + 1Z))', 'let[@def] area (f : frame) (r : int) =\n    Ground_spec.area (Exact.degree ()) (north f (of_int r)) (north f (of_int r + 2Z))')],
  'another pixel is sure, in both': [(A, 'Ground_spec.sure (Exact.degree ()) (north f (of_int r))', 'Ground_spec.sure (Exact.degree ()) (north f (of_int r + 1Z))')],
+ 'never says nearest, in both': [(A, 'f.nearest = all_sure i i.rows', '(f.nearest = false || all_sure i i.rows)'), (K, 'nearest = surely i i.rows', 'nearest = false')],
+ 'no more than one row, in both': [(A, 'i.rows <= 1_000_000 ', 'i.rows <= 1 ')],
+ 'only the north is taken, in both': [(S, '- (90Z * d) <= s', '0Z <= s')],
+ 'no row before the first of the grid, in both': [(A, '-1_000_000_000_000 <= i.first', '0 <= i.first')],
+ 'no pixel under a square metre, in both': [(A, '1Z <= area f r &&', '10_000Z <= area f r &&')],
+ 'no pixel over a hectare, in both': [(A, 'area f r <= 2_000_000_000Z', 'area f r <= 100_000_000Z')],
+ 'sure only far from the middle, in both': [(S, '2Z * slack w <= r && r +', '3Z * slack w <= r && r +')],
  'an area of 0 is taken, in both': [(A, '1Z <= area f r &&', '0Z <= area f r &&')],
 }
 LEAN = {
@@ -59,8 +66,6 @@ FOUND = {   # the first two stop the program with an error, and give no areas
  'areas that are too large': [(K, 'else if not (Row.has_area i.frame r) then (', 'else if false then (')],
  'the last row is not looked at': [(K, 'fault i i.rows) with', 'fault i (if i.rows > 0 then i.rows - 1 else 0)) with')],
  'another radius, in Vox and in Lean': [(S, '637_813_700Z', '637_813_800Z')],
- 'never says nearest, in both': [(A, 'f.nearest = all_sure i i.rows', '(f.nearest = false || all_sure i i.rows)'), (K, 'nearest = surely i i.rows', 'nearest = false')],
- 'no more than one row, in both': [(A, 'i.rows <= 1_000_000 ', 'i.rows <= 1 ')],
 }
 REFUSED = {
  'a number of the machine': 'let[@def] f (x : t) = x + of_int 1',
@@ -75,8 +80,8 @@ def text(m): return here/'lean'/f'{m}.lean' if m in (E, G) else here/f'{m}.ml'
 def changed(t, changes, files):
     for m in files: shutil.copy(text(m), t)
     for m, a, b in changes:
-        p = t/text(m).name; s = p.read_text(); assert s.count(a) == 1, f'the text to change is there {s.count(a)} times: {a}'
-        p.write_text(s.replace(a, b))
+        p = t/text(m).name; s = p.read_text(); n, k = re.subn(r'\s+'.join(map(re.escape, a.split())), lambda _: b.strip(), s)     # wherever the lines of the file are broken
+        assert k == 1, f'the text to change is there {k} times: {a}'; p.write_text(n)
 def vox(d, *a): return subprocess.run([native/'areas/voxc', '-w', '-a', '-O3', *map(str, a)], cwd=d, capture_output=True, text=True)
 def compiled(t, changes, link=False):
     first = min(ORDER.index(m) for m, *_ in changes)
@@ -119,7 +124,7 @@ if __name__ == '__main__':
     if text(E).read_bytes() != (native/'build/ground/lean/Ellipsoid.lean').read_bytes(): sys.exit('run lean/check.py first')
     jobs = [('lean', *c) for c in LEAN.items()]+[('vox', *c) for c in VOX.items()]+[('found', *c) for c in FOUND.items()]+[('refused', *c) for c in REFUSED.items()]
     bad = 0
-    with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 3) as pool:
+    with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 2) as pool:
         for (how, *_), (name, good, where, out) in zip(jobs, pool.map(one, jobs)):
             bad += not good; print(f'{how:8}', 'rejected' if good else 'ACCEPTED' if not out else 'OTHER', name, f'[{where} {good}]' if good else out[:700])
     if not had: shutil.rmtree(check.to)

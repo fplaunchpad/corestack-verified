@@ -1,1 +1,1 @@
-library/values library/rounding drought/drought_spec drought/drought_kernel indices/indices_spec indices/indices_green indices/indices_water indices/indices_laws indices/indices_season indices/indices_handover
+library/values library/rounding drought/drought_spec drought/drought_kernel indices/indices_spec indices/indices_green indices/indices_water gamma/gamma_spec gamma/gamma gamma/handover indices/indices_laws indices/indices_season indices/indices_handover

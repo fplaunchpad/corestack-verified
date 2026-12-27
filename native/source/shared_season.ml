@@ -181,3 +181,12 @@ let (season_is_exact @ total) (i : fit) (l : {l : lists | are_lists i l}) (x : {
   is_exact_def i l j s; cut_def s x j; weeks_are_right i l x j s 25; windows_are_right i l x j s 22;
   is_weather_def i l x; wide_def Set_in; start_def Set_in j; held i l x Set_in x.onset (count i.seasons) j 0;
     number_def i l Set_in j 0 (Join_spec.cell x.onset j)
+
+(* What the SPI of any window of any season says: the premise of the theorems in native/gamma/lean/Answer.lean. *)
+let (spi_is_supported @ total) (i : fit) (l : {l : lists | are_lists i l}) (j : {j : season_number | j < count i.seasons}) (k :
+  window) :
+    {u : unit | (let t : Indices_season.input = read_for i l j in
+      Handover.supported t.rain t.first_rain t.cells (19 + k) (t.year - t.first_rain) (Indices_season.verdict_in t k))} =
+  let t = read_for i l j in
+  season_reads i l j; readable_def t; Indices_season.verdict_in_def t k;
+  Handover.side_is_supported t.rain t.first_rain t.cells (19 + k) (t.year - t.first_rain)

@@ -1,8 +1,10 @@
 """The rule of rule.md once more, in exact fractions. Written from the text, and slow on purpose."""
-import datetime as dt
+import datetime as dt, functools
+from decimal import Decimal as D, getcontext
 from fractions import Fraction as F
 from math import floor, ceil
 LOW, HIGH = F(66807201, 10**9), F(66807202, 10**9)       # around N(-1.5)
+getcontext().prec = 60
 half_up = lambda x: floor(x + F(1, 2))
 
 def day(year, w):                                        # first day of a standard week, week 53 is the next year
@@ -49,14 +51,31 @@ def mai(r, t, s):
 def fallen(r, cells, year, w, weeks):
     v = [at(r['rain'], 366 * (year - r['first_rain']) + d - 1, c) for c in cells for d in days_of(year, w, weeks)]
     return None if any(x is None or not 0 <= x <= 2000000 for x in v) else sum(v)
-def spi(r, t, s, g_low, g_high):
+def ln_gamma(a):
+    """ln of the gamma function: the series of Stirling at a + 40, with its first terms, and the way back."""
+    b = a + 40; c = [D(1) / 12, D(-1) / 360, D(1) / 1260, D(-1) / 1680, D(1) / 1188, D(-691) / 360360, D(1) / 156, D(-3617) / 122400]
+    pi = D('3.14159265358979323846264338327950288419716939937510'); down = D(1)
+    for i in range(40): down *= a + i
+    return (b - D('.5')) * b.ln() - b + (2 * pi).ln() / 2 + sum(k / b ** (2 * i + 1) for i, k in enumerate(c)) - down.ln()
+@functools.lru_cache(None)
+def gamma(wet, x):
+    """The gamma distribution with the shape of Thom and the mean of `wet`, at x: the power series, to over 20 digits."""
+    n = len(wet); m = D(sum(wet)) / n; g = m.ln() - sum(D(v).ln() for v in wet) / n; a = (1 + (1 + 4 * g / 3).sqrt()) / (4 * g)
+    if a > 100000: return None                             # the program gives up
+    y = a * x / m; term = total = D(1); i = 0
+    if y > a + 40 * a.sqrt() + 200: return D(1)
+    while term > D('1e-30') * total or i < y: i += 1; term *= y / (a + i); total += term
+    return (a * y.ln() - y - ln_gamma(a) - a.ln()).exp() * total
+def spi(r, t, s):
     """In thousandths as handed over: only the side of -1.5. -1,000,000 is missing, -2,000,000 not decided."""
     past = [fallen(r, t['cells'], y, s, 4) for y in range(r['first_rain'], t['year'])]; x = fallen(r, t['cells'], t['year'], s, 4)
     if x is None or None in past: return -10**6
     wet = [v for v in past if v > 0]; q = F(len(past) - len(wet), len(past))
     if len(wet) < 3 or len(set(wet)) == 1: return -10**6
-    a, b = (q + (1 - q) * (F(g, 10**9) if x else 0) for g in (g_low, g_high))
-    return -1501 if b < LOW else -1500 if a >= HIGH else -2 * 10**6
+    if x == 0 or q >= HIGH: return -1501 if q < LOW else -1500
+    g = gamma(tuple(wet), x)
+    if g is None: return -2 * 10**6
+    h = q + (1 - q) * F(g); assert not LOW <= h < HIGH; return -1501 if h < LOW else -1500
 
 def classes(g, t):
     """The class of each week after ../drought/README.md: 0 none, 1 mild, 2 moderate, 3 severe."""
@@ -78,7 +97,6 @@ def good(r, t):
             if len(r[n]) != each * span(r[first]) or any(len(i) not in (0, r[size]) for i in r[n]): return False
     n = r['green_pixels']; m = r['rain_cells']
     return (0 < n == r['water_pixels'] and 0 < m and all(0 <= p < n for p in t['crop']) and len(t['cells']) > 0 and all(0 <= c < m for c in t['cells'])
-        and len(t['g_low']) == len(t['g_high']) == 22 and all(0 <= a <= b <= 10**9 for a, b in zip(t['g_low'], t['g_high']))
         and t['least'] >= 1 and -1 <= t['onset'] <= 24 and all(-1 <= t[k] <= 10**17 for k in ('sown', 'usual')))
 
 def season(r, t):
@@ -90,5 +108,5 @@ def season(r, t):
         past = [fallen(r, t['cells'], y, w, 1) for y in range(r['first_rain'], year)]
         normal.append(-1 if None in past else mean(sum(past), len(past) * len(t['cells'])))
     g = dict(rain=rain, normal=normal, vci=[vci(r, t, w) for w in range(19, 41)], mai=[mai(r, t, w) for w in range(19, 41)],
-        spi=[spi(r, t, w, t['g_low'][w - 19], t['g_high'][w - 19]) for w in range(19, 41)])
+        spi=[spi(r, t, w) for w in range(19, 41)])
     return dict(g, labels=classes(g, t))

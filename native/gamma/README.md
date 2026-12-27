@@ -4,10 +4,10 @@ The SPI of [`../indices`](../indices/rule.md) needs G(x) = P(a, a x / m), the pr
 
 ```
 gamma/build.sh                                       # the proofs in Vox, 5 s
-python3 -I gamma/lean/check.py keep                  # the proofs in Lean, 25 s and 3.3 GB on disk; without `keep` it is removed
+python3 -I gamma/lean/check.py keep                  # the proofs in Lean, 45 s and 3.3 GB on disk; without `keep` it is removed
 ../.tools/venv/bin/python gamma/real.py [weekly|clear]    # 22,572 windows of Chintamani, 20 s
-../.tools/venv/bin/python gamma/edges.py             # 316 made-up windows
-../.tools/venv/bin/python gamma/join.py              # the definition in Vox against the one in Lean
+../.tools/venv/bin/python gamma/edges.py             # 827 made-up windows, 30 s
+../.tools/venv/bin/python gamma/join.py              # both definitions on the same certificates
 ../.tools/venv/bin/python gamma/breaks.py not        # deliberate mistakes; `lean:` for those in Lean
 ```
 
@@ -30,26 +30,23 @@ Both are run backwards from their bounds at a large i, with intervals for a, y, 
 
 - **Lean, [`Gamma.lean`](lean/Gamma.lean)**: the three lines above for all a, y > 0 (`cdf_eq`, `S_step`, `S_start`, `u_step`, `u_range`).
 - **Lean, [`Answer.lean`](lean/Answer.lean)**: when `bounded` holds, g_low / 10^9 <= G <= g_high / 10^9 (`bounded_is_right`). This covers the logarithm, the shape and both recursions, for any number of years and any whole numbers. `low_verdict` and `not_low_verdict` go on to the index: with the arithmetic of `verdict` in `indices_spec.ml`, "low" means that the SPI is under -1.5, and "not low" that it is not. They hold for a window with rain. For one without, `Spi.H_zero` needs no bounds.
+- **Lean, [`Results.lean`](lean/Results.lean)**: the exact statements that `check.py` asks for, about the definitions that the program uses. Only the three axioms of Lean and Mathlib are allowed.
 - **Vox, `gamma.ml`**: every answer of `bounds` is `bounded`. An answer without a certificate that passes is 0 and 1.
-- **Vox, [`handover.ml`](handover.ml)**: from the record of images that `../indices` reads, the past years and the window are the totals `fallen` of its definition, and years with rain are counted as there. `decide` gives its `verdict` with these bounds.
+- **Vox, `gamma.ml`**: `bounds` is total. Each loop that makes a certificate has a number of steps.
+- **Vox, [`handover.ml`](handover.ml)**: `side` defines the verdict of a window from the record that `../indices` reads. Its bounds are those of `Gamma.bounds` for the totals `fallen` of the past years and of the window. The contract of `Gamma.bounds` is all that is known of them. `side_is_supported` says, for every record, window and year, that these bounds are `bounded`, and which inequality the verdict rests on. These are the premises of `low_verdict` and `not_low_verdict` with rain, and of `Spi.low_is_right` and `Spi.not_low_is_right` without. `years_are` says a second time which years and days the totals are of, and `side_is_supported` that the window has the same four weeks in its own year. "Open" is only possible with rain and with bounds that leave room on both sides of the limit.
+
+So the caller has a verdict and no certificate. What it rests on is a law, and Lean adds that "low" then means SPI < -1.5 and "not low" that it is not.
 
 ## What is not proved
 
-- **That the definitions in Vox and in Lean are the same.** [`lean/same.py`](lean/same.py) compares the text of all inequalities, from `odd_ok` to `bounded`. It does not see how `&&` and `||` are nested. The four sums and products over the past years are written differently. `join.py` runs both definitions on right and changed certificates. That `chance` and `verdict` are the arithmetic of the two theorems on the verdict is joined by reading.
-- **That there is an answer.** The contract also allows 0 and 1 for every window, which `../indices` calls "open". Only the tests show that this does not happen where it should not.
+- **The step from Vox to Lean.** [`translate.py`](lean/translate.py) writes `gamma_spec.ml` in Lean from the syntax tree of the compiler, and that is trusted. [`Same.lean`](lean/Same.lean) proves each definition equal to the one in `Answer.lean`, with the sums and products over any number of years. `join.py` runs both on right and changed certificates, which would show a mistake of the translator. That `supported` in `handover.ml` has the premises of `Same.low` and `Same.not_low` is joined by reading.
+- **That there is an answer.** The contract also allows 0 and 1 for every window, which `../indices` calls "open", and drought reads as missing. Only the tests show that this does not happen where it should not.
 - **That a gamma distribution, and Thom's shape, are right for rain.** They are the definition.
 
 ## What the tests say
 
-- Real data: all 22,572 windows are decided, each with the verdict in use: 423 low, 22,149 not low. The widest bounds are 6 billionths apart. All hold the number of scipy and lie within the bounds in use. The H nearest to the limit is 0.0000882 away.
-- Made-up windows: shapes from 0.05 to 200,000. Windows within a ten-millionth of the limit are decided for shapes up to 200. At a shape of 13,000 the bounds are about 1,300 billionths apart.
-- Open: a window without rain, fewer than two different wet totals, and a shape over about 50,000, which needs more than 100,000 steps. Far below the mean, or far above it, one bound comes from another window and the other is 0 or 1.
-
-## What `../indices` has to exchange
-
-`g_low` and `g_high` are inputs of `Indices_season.input`, and its contract takes them as given.
-
-1. Take the two arrays out of the input. In `side_in` call `Handover.decide i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain)` in place of `verdict_of`. `Handover.for_window` gives the bounds alone.
-2. The result has to carry what `decide` returns for each window, the totals and the certificate, and the contract has to say `Handover.right` of it. Otherwise the caller has only a verdict for some bounds.
-3. `real.py`, `data.py` and `run.ml` lose the bounds, and scipy stays for comparison only. `../source/season` loses `low` and `high` of `season`.
-4. `decide` is not `total`, since what makes the certificate is not. `side_in` is, so it and its callers lose that, or the bounds are worked out before.
+- Real data: all 22,572 windows are decided, each on the same side as by the G of scipy: 423 low, 22,149 not low. The widest bounds are 6 billionths apart. All hold the number of scipy. The H nearest to the limit is 0.0000882 away.
+- Made-up windows: shapes from 0.05 to 200,000, and 3 to 200 past years. Windows within a ten-millionth of the limit are decided for shapes up to 200. At a shape of 13,000 the bounds are about 1,300 billionths apart.
+- Open: a window without rain, fewer than two different wet totals, and a shape over about 50,000, which needs more than 100,000 steps. Far below the mean, or far above it, one bound comes from another window and the other is 0 or 1. A rate y under about 0.0015 gets no more than 20,000 steps, so its bounds are wider.
+- The driest windows after ordinary years are decided, down to a micrometre of rain. After very uneven years, with a shape under about 0.34, a window near the limit can be open. In 300 made-up ones with shapes from 0.1 to 1 it is 27, and `edges.py` fails when it is more than 30 or when the shape is larger. The rate there is down to 10^-9, and more steps do not help. Bounds by way of another window would: G(x) / G(v) is (x / v)^a times a factor that few steps give. That needs a certificate for a power, which is not made. The smallest shape in the real data is 1.95.
+- `breaks.py` plants 92 mistakes in the code, the hand-over, the definitions and the check in Lean, and all are found. Among them are a window of one week beside past years of four, and a sum without the years after the 50th.
