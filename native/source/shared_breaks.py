@@ -1,21 +1,23 @@
 """Plants mistakes in the joined programs. Used by breaks.py of a folder.
 
-CHANGES: Vox has to reject each with a proof that fails. SAME: the same mistake in definition and code, or a wrong word in the
-definition that no proof can see. Vox accepts these, and test.py has to notice them. READING: mistakes in reading, for test.py too.
+CHANGES: Vox has to reject each with a proof that fails. SECOND: a mistake in the definition that the code can share. The second
+description, in a *_meaning file or in the definition's own laws, has to reject it. It is compiled before the code and knows nothing
+of it. SAME: Vox accepts these, and test.py has to notice them. READING: mistakes in reading, for test.py too.
 A mistake is a list of (file, text, the text in its place)."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 native = pathlib.Path(__file__).resolve().parents[1]; voxc = str(native / 'areas/voxc'); FAILED = 'could not be proved', 'exceeded its resource limit'
 
-def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wanted=''):
-    """`files` in the order of their build. Those before the first changed one are taken as they were built."""
-    built = native / 'build' / built; source = lambda f: next(p for p in (folder / f'{f}.ml', folder.parent / f'{f}.ml') if p.exists())
+def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wanted='', SECOND={}, places=(), count=400):
+    """`files` in the order of their build. Those before the first changed one are taken as they were built. `places`: more folders with files. `count`: made-up watersheds for each test.
+    A test without an end is what is looked for only when the name of the mistake says `for ever`."""
+    built = native / 'build' / built; source = lambda f: next(p for p in (folder / f'{f}.ml', folder.parent / f'{f}.ml', native / f'{f}.ml', *(native / q / f'{f}.ml' for q in places)) if p.exists())
     def compiled(t, change):
         t = pathlib.Path(t); (t / 'vendor').symlink_to(built / 'vendor')
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy(f, t)
         proved = [f for f in files if f not in ('shared_files', 'run')]
-        for f in files: shutil.copy(source(f), t)
+        for f in {*files, *(p for p, *_ in change)}: shutil.copy(source(f), t)
         for part, a, b in change:
             p = t / f'{part}.ml'; s = p.read_text()
             if s.count(a) != 1: return f'the text to change is there {s.count(a)} times: {a}'
@@ -23,6 +25,9 @@ def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wa
         first = min((proved.index(p) for p, *_ in change if p in proved), default=len(proved))
         for f in proved[first:]:
             r = subprocess.run([voxc, '-w', '-228', '-O3', '-c', f + '.ml'], cwd=t, capture_output=True, text=True)
+            if r.returncode: return f + ': ' + r.stderr
+        for f in {p for p, *_ in change} - set(files):      # a reader
+            r = subprocess.run([voxc, '-I', 'vendor', '-I', '+unix', '-O3', '-c', f + '.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode: return f + ': ' + r.stderr
         return ''
     def proof(item):
@@ -35,19 +40,21 @@ def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wa
             r = subprocess.run([voxc, '-I', 'vendor', '-I', '+unix', '-O3', 'unix.cmxa', 'inflate.o', '-cclib', '-lz', *objects, 'shared_files.ml', 'run.ml', '-o', 'run'],
                                cwd=t, capture_output=True, text=True)
             if r.returncode: return item[0], None, r.stderr
-            r = subprocess.run([python, '-B', str(folder / 'test.py'), 'made', t + '/run', '400'], capture_output=True, text=True)
-            return item[0], r.returncode == 1 and 'checks failed' in r.stdout, ' | '.join(l.strip() for l in r.stdout.splitlines() if ' differ' in l) or r.stderr[-300:]
+            endless = 'for ever' in item[0]
+            try: r = subprocess.run([python, '-B', str(folder / 'test.py'), 'made', t + '/run', str(count)], capture_output=True, text=True, timeout=45 if endless else 900, start_new_session=True)
+            except subprocess.TimeoutExpired: return item[0], True if endless else None, 'no end'
+            return item[0], r.returncode == 1 and 'checks failed' in r.stdout, ' | '.join(l.strip() for l in r.stdout.splitlines() if ' differ' in l and ': 0 of' not in l) or r.stderr[-300:]
     pick = lambda d: [i for i in d.items() if wanted in i[0]]; bad = 0
     name, out = proof(('nothing changed', [(files[0], '', '')][:0]))
     if out: sys.exit('the unchanged files do not compile: ' + out[:500])
     _, noticed, out = tested(('nothing changed', []))
-    if noticed is not False or ': 0 of' not in out: sys.exit('the unchanged program fails its test: ' + out)
+    if noticed is not False or out: sys.exit('the unchanged program fails its test: ' + out)
     print('accepted     nothing changed, and its test finds nothing')
     with ThreadPoolExecutor(3) as pool:
-        for name, out in pool.map(proof, pick(CHANGES)):
-            ok = any(f in out for f in FAILED); bad += not ok
+        for name, out in pool.map(proof, [*pick(CHANGES), *pick(SECOND)]):
+            ok = any(f in out for f in FAILED) and not (name in SECOND and out.split(':')[0].endswith('_join')); bad += not ok
             print('rejected    ' if ok else 'OTHER ERROR ' if out else 'ACCEPTED    ', name, '(' + out.split('characters')[0].replace('\n', ' ').strip(' ,')[:70] + ')' if ok else out[:600], flush=True)
         for name, noticed, out in pool.map(tested, [*pick(SAME), *pick(READING)]):
             bad += not noticed; print('by the test ' if noticed else 'NOT NOTICED ' if noticed is False else 'OTHER ERROR ', name, f'({out[:500]})', flush=True)
-    print(f'{len(pick(CHANGES))} mistakes that a proof has to reject, {len(pick(SAME))} that are in definition and code, {len(pick(READING))} in reading: {bad} not as stated')
+    print(f'{len(pick(CHANGES))} mistakes that a proof has to reject, {len(pick(SECOND))} that the second description has to reject, {len(pick(SAME))} that are in definition and code, {len(pick(READING))} in reading: {bad} not as stated')
     sys.exit(bad > 0)

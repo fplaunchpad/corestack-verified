@@ -1,8 +1,7 @@
 """Made-up outlines, grids and rasters for the joined programs, and a second way to find the pixels of an outline. With fractions, so
 that nothing is rounded. Written from the words of the README and of native/outline/outline_spec.ml; no part of the programs is used."""
-import random
+import json, math, random, struct, subprocess, zipfile, zlib
 from fractions import Fraction as F
-import math
 
 def word(v):
     """A number as the case format has it: m/e for m * 2^e, or as a float."""
@@ -81,3 +80,58 @@ class Ground:
         s.cells = [rng.choice([1, 7, 10**6, 999_983, 2 * 10**9]) if rng.random() < .3 else rng.randint(1, 10**6) for _ in range(len(rows) + 2 * spare)]
     def __getitem__(s, r): return s.cells[r - s.first]
     def words(s): return ' '.join(map(str, (s.first, len(s.cells), *s.cells)))
+
+# {1 Files}  The same kinds of file as those of the real maps, so that the readers and the ground areas of the runners are tested too.
+def tif(path, g, values):
+    """One band of bytes in tiles of 512, as native/wcs.ml reads it."""
+    wide, high = -(-g.across // 512), -(-g.down // 512); tiles = []
+    for i in range(wide * high):
+        t = bytearray(512 * 512); r0, c0 = 512 * (i // wide), 512 * (i % wide)
+        for r in range(r0, min(r0 + 512, g.down)): row = bytes(values[r * g.across + c0:r * g.across + min(c0 + 512, g.across)]); t[512 * (r - r0):512 * (r - r0) + len(row)] = row
+        tiles.append(zlib.compress(bytes(t)))
+    n = len(tiles); at = 8; offsets = []
+    for t in tiles: offsets.append(at); at += len(t)
+    at += at % 2; extra = b''; tags = []
+    def tag(k, kind, count, data):
+        nonlocal extra
+        if len(data) <= 4: v = data.ljust(4, b'\0')
+        else: v = struct.pack('>I', at + len(extra)); extra += data + b'\0' * (len(data) % 2)
+        tags.append(struct.pack('>HHI', k, kind, count) + v)
+    for k, v in (256, g.across), (257, g.down), (258, 8), (259, 8), (262, 1), (277, 1), (322, 512), (323, 512): tag(k, 3, 1, struct.pack('>H', v))
+    tag(324, 4, n, struct.pack(f'>{n}I', *offsets)); tag(325, 4, n, struct.pack(f'>{n}I', *map(len, tiles)))
+    tag(34264, 12, 16, struct.pack('>16d', float(g.dx), 0, 0, float(g.x), 0, -float(g.dy), 0, float(g.y), *[0] * 7, 1))
+    tag(34735, 3, 16, struct.pack('>16H', 1, 1, 2, 3, 1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326)); tag(42113, 2, 4, b'0.0\0')
+    body = b''.join(tiles); body += b'\0' * (len(body) % 2); directory = at + len(extra)
+    path.write_bytes(b'MM\0*' + struct.pack('>I', directory) + body + extra + struct.pack('>H', len(tags)) + b''.join(tags) + b'\0' * 4)
+
+def boundaries(folder, regions):
+    """The outlines with rounded corners in watersheds.json, and with all their digits in layer.zip."""
+    close = lambda part: [[*r, r[0]] for r in part]; rings = {u: [r for part in o for r in close(part)] for u, o in regions.items()}
+    feature = lambda u, o: dict(type='Feature', properties=dict(uid=u), geometry=dict(type='MultiPolygon', coordinates=[[[[round(float(v), 8) for v in p] for p in r] for r in close(part)] for part in o]))
+    (folder / 'watersheds.json').write_text(json.dumps(dict(type='FeatureCollection', features=[feature(*i) for i in regions.items()])))
+    shp = b''; dbf = b'\3' + bytes(3) + struct.pack('<IHH', len(regions), 65, 21) + bytes(20) + b'uid'.ljust(11, b'\0') + b'C' + bytes(4) + bytes([20]) + bytes(15) + b'\r'
+    for i, (u, rs) in enumerate(rings.items(), 1):
+        points = [p for r in rs for p in r]; starts = [sum(map(len, rs[:k])) for k in range(len(rs))]
+        body = struct.pack('<I4dII', 5, 0, 0, 0, 0, len(rs), len(points)) + struct.pack(f'<{len(rs)}I', *starts) + b''.join(struct.pack('<2d', *map(float, p)) for p in points)
+        shp += struct.pack('>II', i, len(body) // 2) + body; dbf += b' ' + u.encode().ljust(20)
+    head = struct.pack('>I', 9994) + bytes(20) + struct.pack('>I', (100 + len(shp)) // 2) + struct.pack('<II', 1000, 5) + bytes(64)
+    with zipfile.ZipFile(folder / 'layer.zip', 'w') as z:
+        z.writestr('a.shp', head + shp); z.writestr('a.dbf', dbf); z.writestr('a.prj', 'GEOGCS["WGS 84",AUTHORITY["EPSG","4326"]]')
+
+def real_ground(g, r, sphere=False):
+    """Square centimetres of a pixel of row [r], with Simpson's rule from its southern to its northern edge."""
+    north, south = (math.radians(float(g.y - k * g.dy)) for k in (r, r + 1)); a = 6378137.; e2 = 0. if sphere else 0.0818191908426215 ** 2
+    thin = lambda t: a * a * (1 - e2) * math.cos(t) / (1 - e2 * math.sin(t) ** 2) ** 2
+    return round(math.radians(float(g.dx)) * (north - south) * (thin(north) + 4 * thin((north + south) / 2) + thin(south)) / 6 * 1e4)
+
+class Real_ground:
+    def __init__(s, g, sphere=False): s.g, s.sphere, s.known = g, sphere, {}
+    def __getitem__(s, r):
+        if r not in s.known: s.known[r] = real_ground(s.g, r, s.sphere)
+        return s.known[r]
+
+def world(rng):
+    """A grid of 100 m near 13 N and 78 E, one of 300 m that is not in line with it, and 30 outlines. Numbers are as doubles hold them."""
+    double = lambda v: F(float(v)); g = Grid(double(78.12345670004), double(13.45678910004), double(0.001), double(0.0010004), 40, 36)
+    own = Grid(double(78.1229), double(13.4571), double(0.003), double(0.0030004), 14, 13)
+    return g, own, {f'w{i}': [[[tuple(map(double, p)) for p in ring] for ring in part] for part in outline(rng, g)] for i in range(30)}

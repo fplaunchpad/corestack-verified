@@ -114,7 +114,8 @@ let (covers @ total) (s : source) (w : {w : Outline_answer.window | Outline_answ
     beyond (grid s) (region s) w r c; code_at_def s 0 p;
     Change_spec.code_def 0 false (value_of s.a p) (value_of s.b p) (value_of s.c p) (value_of s.d p) (value_of s.e p)
       (value_of s.f p) in
-  grounded_def s; window_has_ground at s.ground w.row w.height w.col w.width outside
+  grounded_def s; Outline_answer.window_right_def (grid s) (region s) w;
+    window_has_ground at s.ground w.row w.height w.col w.width outside
 
 let change (s : source) : {a : answer | right s a} =
   let refuse (r : {r : refusal | right s (Refused r)}) : {a : answer | right s a} = Refused r in
