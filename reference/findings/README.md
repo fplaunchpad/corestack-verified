@@ -43,6 +43,16 @@ These are not among the 761. They were found on 27 December 2026 while the chang
 - [#971](https://github.com/fplaunchpad/core-stack-backend/issues/971) Missing years are 0 ha in the surface water sheet
 - [#972](https://github.com/fplaunchpad/core-stack-backend/issues/972) Total water area is 0 if `area_ored` is missing
 - [#973](https://github.com/fplaunchpad/core-stack-backend/issues/973) Seasonal water areas are documented as percentages
+- [#976](https://github.com/fplaunchpad/core-stack-backend/issues/976) Works in a town are counted once for each ward
+- [#977](https://github.com/fplaunchpad/core-stack-backend/issues/977) Census points without an area go to the smallest water body
+- [#978](https://github.com/fplaunchpad/core-stack-backend/issues/978) Unit of the storage capacity in the water body census
+- [#980](https://github.com/fplaunchpad/core-stack-backend/issues/980) Missing years change the averages and trends in the filters
+- [#981](https://github.com/fplaunchpad/core-stack-backend/issues/981) NDVI trends treat dates two weeks apart as independent
+- [#982](https://github.com/fplaunchpad/core-stack-backend/issues/982) NDVI layers of Chintamani have six other watersheds
+- [#983](https://github.com/fplaunchpad/core-stack-backend/issues/983) Deforestation allocation rarely converges if a pixel is full
+- [#984](https://github.com/fplaunchpad/core-stack-backend/issues/984) Deforestation threshold is off at the end of a bin
+- [#985](https://github.com/fplaunchpad/core-stack-backend/issues/985) Distances to the forest edge are not ground distances
+- [#988](https://github.com/fplaunchpad/core-stack-backend/issues/988) Plantation weights need not add up to 100%
 
 ## How much did the reading miss?
 

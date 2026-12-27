@@ -24,3 +24,8 @@ What was done under the [plan](README.md), in order. Times are in IST.
 - **What the author sees:** the rule, the boundary, `native/library` and `native/areas`. Not the checklist, the plan, or the other pipelines, as their later versions show what reviewers had found.
 - **A, faults from writing the rule:** #970 to #973, each run again on revision `800ff992`. #972 and #973 have fixes (#974, #975). The rule found them, before any proof.
 - **A, version 1 and the second program** started, by two agents that do not see each other's work.
+- **B, C, D and E, rules** written, read against the source, and committed. Each was tried in Python on Chintamani or its district, and agrees with the project's code where that can run, but for faults that are listed. Three have their open choices as arguments, and D also refuses what cannot be answered. So no proof waits for an answer.
+- **Faults from writing them:** #976 to #978 (C), #980 to #982 (B), #983 to #985 (D), #988 (E), each run again on revision `800ff992`. #976, #980 and #984 have fixes (#979, #986, #987). Smaller ones are in the `faults.md` of each pipeline.
+- **Second programs for E, C, B and D** start now. They come from the words alone and do not use the library, so the order of the proofs does not matter to them. The proofs keep the order A, E, C, B, D, since each may add blocks to the library for the next, and that is one of the things measured.
+- **C, part D** (water bodies and census) can be compared on made-up points only, since the census file is not public.
+- **E** has no map of NDVI, and the maps of land cover here are of a later version than the code reads. So it is compared with the project's functions and not with a published map.

@@ -31,7 +31,9 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- The rules in words for all five pipelines, one agent each.
+- Water areas by season: the proof, version 1.
+- Second programs for all five pipelines, from the words alone.
+- Four gaps on the way from raw data to figures: pixels in a polygon, moving a map to another grid, landforms, drought indices.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
@@ -39,6 +41,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Done recently
 - [x] 2026-12-27 Built the third pipeline, land cover on terrain ([what is proved](native/terrain/README.md)). It gives all published labels of Chintamani. 36% of the proved lines are reused after two reviews, and we had predicted 60% ([result](experiments/reuse/terrain.md#results)). A reviewer got 32 of 61 changes past the first version, all fixed.
 - [x] 2026-12-27 Measured whether we need the Apple GPU. Runoff and ring means on elevation do not. For nine years of Chintamani, grouped runoff in plain C takes 0.18 s on one core, against 0.24 s for every pixel on the GPU. Making land cover maps from satellite images was not measured. Notes: `native/build/gpu/README.md`, not in the repository.
+- [x] 2026-12-27 Wrote the rules for the other four pipelines, B to E ([log](experiments/pipelines/log.md)). They led to #976 to #978, #980 to #985 and #988, three with a fix (#979, #986, #987).
 - [x] 2026-12-27 Wrote the rule for water areas by season ([rule](experiments/pipelines/A/rule.md)). It led to #970 to #973, two with a fix (#974, #975).
 - [x] 2026-12-27 Wrote the terrain rule as a second program ([comparison](reference/terrain/README.md)). It gives all published labels of Chintamani: 114 for terrain, 114 for plains and 5 for slopes. This is a test, not a proof. It led to #968, with a fix (#969).
 - [x] 2026-12-27 Stated the terrain rule in Lean, with a proof of when rounding cannot change a label ([Terrain](spec/Envspec/Terrain.lean)). A test finds no difference from the definition in Vox, and no proof ties the two.
