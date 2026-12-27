@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-27 16:17 IST)
+## Priorities (updated 2026-12-27 17:23 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -11,7 +11,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### To do
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 36 proved, 49 in the five pipelines below, 218 open, 48 that depend on satellite images or a classifier and can only be covered in part.
-- [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure. Left for the three that are built: which pixels are in a polygon, moving a map to another grid, landforms from elevation, and the drought indices ([gaps](experiments/coverage/README.md#end-to-end)). Next: which pixels are in a polygon, as every pipeline with pixels needs it.
+- [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), landforms from elevation, and the [drought indices](native/indices/README.md). Each gets two reviews and a repair. Then join them to the three finished pipelines, so that one contract goes from raw data to figure. Bounds of the gamma distribution for SPI come from scipy and are not proved.
 - [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one is started ([log](experiments/pipelines/log.md)).
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
@@ -31,15 +31,15 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Water areas by season: second look at the proof, and planted holes for the reviewers. Version 1 is proved (tag `A-v1`) and agrees with the second program.
-- Moving a map to another grid: proved ([README](native/regrid/README.md)), two reviews.
-- Second programs for all five pipelines, from the words alone.
-- Three more gaps on the way from raw data to figures: pixels in a polygon, landforms, drought indices.
+- Water areas by season: second look at the proof, and the first reviewer on version 1 (tag `A-v1`).
+- Moving a map to another grid: repair after two reviews. No wrong map was found, but the contracts said too little, and one claim in the README was false.
+- Pixels in a watershed, landforms, drought indices: two reviews each.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-27 Wrote second programs for all five pipelines, from the words of the rules alone ([log](experiments/pipelines/log.md)). They agree with CoRE Stack's functions but for known faults. This is a test, not a proof. It led to #989 and #990, and to one more case in #986.
 - [x] 2026-12-27 Built the third pipeline, land cover on terrain ([what is proved](native/terrain/README.md)). It gives all published labels of Chintamani. 36% of the proved lines are reused after two reviews, and we had predicted 60% ([result](experiments/reuse/terrain.md#results)). A reviewer got 32 of 61 changes past the first version, all fixed.
 - [x] 2026-12-27 Measured whether we need the Apple GPU. Runoff and ring means on elevation do not. For nine years of Chintamani, grouped runoff in plain C takes 0.18 s on one core, against 0.24 s for every pixel on the GPU. Making land cover maps from satellite images was not measured. Notes: `native/build/gpu/README.md`, not in the repository.
 - [x] 2026-12-27 Wrote the rules for the other four pipelines, B to E ([log](experiments/pipelines/log.md)). They led to #976 to #978, #980 to #985 and #988, three with a fix (#979, #986, #987).
