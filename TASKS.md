@@ -31,8 +31,8 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Two reviews of the [drought join](native/source/drought/README.md), which takes ground areas, cropland, onset and the SPI bounds from inside, and of the narrower gamma bounds.
-- The blocks that water and plantations have in common move into the [library](native/library/README.md). A review follows, then pipeline C: villages, watersheds, works and water bodies.
+- Repair of the [drought join](native/source/drought/README.md) and the gamma bounds after two reviews. No wrong figure in Chintamani. The answer will also say which weekly classes are certain when an index is missing.
+- Review of four new blocks of the [library](native/library/README.md), from water and plantations. Then pipeline C: villages, watersheds, works and water bodies.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
