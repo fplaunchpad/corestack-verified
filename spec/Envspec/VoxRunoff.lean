@@ -1,6 +1,6 @@
 import Envspec.Int63
 
-/-! Written by `native/lean/vox2lean.py` from arith.ml, spec.ml. Do not edit. -/
+/-! Written by `native/lean/vox2lean.py` from arith.ml, day.ml, spec.ml. Do not edit. -/
 
 namespace Envspec.Vox.Runoff
 open Envspec.Int63
@@ -14,6 +14,9 @@ def over (n : Int) (m : Int) : Int :=
   (if ((0 < m) ∧ (m ≤ n)) then (wrap (1 + (over (wrap (n - m)) m))) else 0)
 termination_by ((let n := n; (let m := m; (if ((0 < m) ∧ (m ≤ n)) then n else 0)))).toNat
 decreasing_by all_goals (simp only [wrap, length] at *; (repeat' split) <;> omega)
+
+def scs (p : Int) (s : Int) : Int :=
+  (if ((wrap (5 * p)) ≤ s) then 0 else (over (times (wrap ((wrap (5 * p)) - s)) (wrap ((wrap (5 * p)) - s))) (wrap (5 * (wrap ((wrap (5 * p)) + (wrap (4 * s))))))))
 
 def between (l : Array Int) (low : Int) (high : Int) (n : Int) : Bool :=
   (if ((0 < n) ∧ (n ≤ (length l))) then (let j := (wrap (n - 1)); (let v := (get l j); (decide ((low ≤ v) ∧ ((v ≤ high) ∧ ((between l low high (wrap (n - 1))) = true)))))) else true)
@@ -43,9 +46,6 @@ deriving DecidableEq, Repr
 
 def wetness (p5 : Int) : Wetness :=
   (if (p5 ≤ 35000) then Wetness.dry else (if (p5 ≤ 52500) then Wetness.average else Wetness.wet))
-
-def scs (p : Int) (s : Int) : Int :=
-  (if ((wrap (5 * p)) ≤ s) then 0 else (over (times (wrap ((wrap (5 * p)) - s)) (wrap ((wrap (5 * p)) - s))) (wrap (5 * (wrap ((wrap (5 * p)) + (wrap (4 * s))))))))
 
 def retained (dry : Int) (average : Int) (wet : Int) (w : Wetness) : Int :=
   (match w with | .dry => dry | .average => average | .wet => wet)

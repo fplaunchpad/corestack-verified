@@ -1,5 +1,6 @@
 (* The code that ships. Every result is proved equal to its definition in [Spec]. *)
 open Arith
+open Day
 open Spec
 open Laws
 
@@ -53,24 +54,13 @@ let (total_area @ total) (a : {a : parts | Iarray.length a <= 1_000_000}) :
 
 (* {1 Runoff of a day} *)
 
-let (scs @ total) (p : depth) (s : retention) :
-    {q : int | q = Spec.scs p s && 0 <= q && q <= p} =
-  ghost_ (scs_def p s; scs_range p s);
-  if 5 * p <= s then 0
-  else begin
-    let x = 5 * p - s in
-    ghost_ (square p s);
-    let #{ q; r = _ } = divide (mul x x) (5 * (5 * p + 4 * s)) p in
-    q
-  end
-
 let rec (volume @ total) (s : retentions)
     (a : {a : ground | Iarray.length a = Iarray.length s}) (p : depth)
     (i : {i : int | 0 <= i && i <= Iarray.length a}) (v : {v : int | v = Spec.volume s a p i}) :
     {v : int | v = Spec.volume s a p (Iarray.length a)} =
   if i = Iarray.length a then v
   else begin
-    let q = scs p (held s i) in
+    let q = Day.runoff p (held s i) in
     let c = part a i in
     let t = mul_area c q in
     ghost_ (volume_def s a p (i + 1); swap q c);
@@ -136,9 +126,9 @@ let (unit_day @ total) (rain : rain) (dry : retention) (average : retention) (we
   ghost_ (unit_day_def rain dry average wet d; wetness_def total;
           retained_def dry average wet (wetness total));
   if p < 0 || missing > 0 then -1
-  else if total <= 35_000 then scs p dry
-  else if total <= 52_500 then scs p average
-  else scs p wet
+  else if total <= 35_000 then Day.runoff p dry
+  else if total <= 52_500 then Day.runoff p average
+  else Day.runoff p wet
 
 let rec (unit_loop @ total) (rain : rain) (dry : retention) (average : retention)
     (wet : retention) (d : {d : int | 0 <= d && d <= Iarray.length rain})

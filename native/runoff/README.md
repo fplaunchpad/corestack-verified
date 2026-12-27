@@ -15,7 +15,8 @@ Depths are whole micrometres. Rain is 0 to 2 m a day, or -1 when it is missing. 
 | File | What it holds |
 |---|---|
 | `arith.ml` | Product as repeated addition, quotient as repeated subtraction, and code for both that is proved equal. |
-| `spec.ml` | The definition: five days before, wetness, runoff of a day, mean of a watershed, whole series, lookup in the table. |
+| `day.ml` | Runoff of one day: definition, bounds and code. The [Vox and Lean trial](../voxlean/README.md) replaces this file by a Lean function. |
+| `spec.ml` | The definition: five days before, wetness, mean of a watershed, whole series, lookup in the table. |
 | `laws.ml` | Bounds: runoff is never below 0 or above the rain, and nothing overflows. |
 | `kernel.ml` | The code that ships. It keeps a running total of five days. Its types say that it equals the definition. |
 | `runoff_entry.ml` | The functions for callers outside Vox. They check every number. |
@@ -23,7 +24,7 @@ Depths are whole micrometres. Rain is 0 to 2 m a day, or -1 when it is missing. 
 | `run.ml`, `check.py` | A program that reads requests, and the comparison. |
 | `breaks.py` | The deliberate mistakes. |
 | `../../spec/Envspec/WholeRunoff.lean`, `RetentionTable.lean` | The exact definition in whole micrometres, and the table. |
-| `../../spec/Envspec/VoxRunoff.lean`, `VoxTable.lean` | `arith.ml`, `spec.ml` and `table.ml` in Lean, written by `../lean/vox2lean.py`. |
+| `../../spec/Envspec/VoxRunoff.lean`, `VoxTable.lean` | `arith.ml`, `day.ml`, `spec.ml` and `table.ml` in Lean, written by `../lean/vox2lean.py`. |
 | `../../spec/Envspec/VoxLink.lean`, `VoxLookup.lean` | Proofs that these are the definition and the table. |
 | [`../../equations`](../../equations/README.md) | The printed equation over the real numbers, and the proof that the program computes it. |
 
@@ -33,7 +34,7 @@ Vox checks each time the code is compiled:
 
 - the running total is the rain of the five days before the day, and the day itself is not in it;
 - up to 35 mm is dry, up to 52.5 mm average, and more is wet;
-- the runoff of a day is the formula in `spec.ml`, rounded down;
+- the runoff of a day is the formula in `day.ml`, rounded down;
 - the result is missing exactly when the rain of the day or of one of the five days before is missing. So the first five days of a series are always missing;
 - the runoff of a watershed is the sum of the runoff of each unit times its area, divided by the total area and rounded down;
 - both lie between 0 and the rain of the day;
@@ -43,7 +44,7 @@ Vox checks each time the code is compiled:
 
 Lean proves:
 
-- `spec.ml` with 63-bit numbers is the exact definition below, for all input that is accepted (`VoxLink.lean`);
+- `day.ml` and `spec.ml` with 63-bit numbers are the exact definition below, for all input that is accepted (`VoxLink.lean`);
 - all 7,272 numbers of `table.ml` are those of the formula, and every cover, soil and slope finds its row (`VoxLookup.lean`);
 - the result is the printed equation over the real numbers, to within the rounding below ([equations](../../equations/README.md));
 - the whole-number formula is the exact definition rounded down, and more rain or a smaller retention never gives less runoff;

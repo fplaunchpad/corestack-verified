@@ -7,10 +7,12 @@ printed equation, real numbers          Equations/Paper.lean
    | proved in Lean (Runoff.lean, Program.lean)
 specification in whole micrometres      ../spec/Envspec/VoxRunoff.lean, VoxTable.lean
    | written by a program (../native/lean/vox2lean.py)
-specification in Vox                    ../native/runoff/spec.ml, arith.ml, table.ml
+specification in Vox                    ../native/runoff/spec.ml, day.ml, arith.ml, table.ml
    | proved in Vox when the code is compiled
 the code that runs                      ../native/runoff/kernel.ml, runoff_entry.ml
 ```
+
+In the [Vox and Lean trial](../native/voxlean/README.md), the runoff of a day is a Lean function that is compiled into the program. `scs_paper` proves that this function is the printed equation, rounded down, and `compiled_unit` and `compiled_watershed` that the series are the same (`Equations/Compiled.lean`).
 
 No formula is kept equal by hand. One step is read and not proved: that the conditions of the theorems are what the types in `runoff_entry.ml` say when `refused = 0`.
 

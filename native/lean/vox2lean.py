@@ -1,6 +1,9 @@
 """Writes the definitions of a Vox specification as Lean.
 
-    vox2lean.py VOX NAMESPACE FILE.ml... > Out.lean
+    vox2lean.py [--contract MODULE] VOX NAMESPACE FILE.ml... > Out.lean
+
+With --contract, `Contract.f` in the files is the function `f` of the Lean module MODULE,
+which takes and gives natural numbers (../voxlean).
 
 The compiler parses each file and prints the syntax tree (-dparsetree). This program
 turns every [@def] into a Lean definition over Int. Each +, - and * is wrapped to the
@@ -65,6 +68,7 @@ def type_name(t):
     if n in ('iarray', 'list'): return f'{n} {type_name(arg[0])}'
     return ALIAS.get(n, n)
 ALIAS = {}
+CONTRACT = []         # the Lean module of the contracts
 def lean_type(t): return {'int': 'Int', 'bool': 'Bool', 'iarray int': 'Array Int', 'list int': 'List Int'}.get(t) or (t.capitalize() if t in constructors.values() else (_ for _ in ()).throw(Unknown(t)))
 
 def call(e):
@@ -135,6 +139,8 @@ def value(e, want=None):
         if f == 'Int.Refined.div': return f'(wrap (Int.tdiv {value(a[0])} {value(a[1])}))'
         if f == 'Iarray.length': return f'(length {value(a[0])})'
         if f == 'Iarray.Refined.get': return f'(get {value(a[0])} {value(a[1])})'
+        if CONTRACT and re.fullmatch(r'Contract\.[a-z][a-z0-9_]*', f):
+            return f"(Int.ofNat (_root_.{ident(f[9:])} {' '.join(f'(Int.toNat {value(x)})' for x in a)}))"
         if f in kinds: return f"({ident(f)} {' '.join(value(x) for x in a)})"
     raise Unknown(e)
 
@@ -195,8 +201,9 @@ def find(n, tag):
         if r: return r
 
 def main():
+    if sys.argv[1] == '--contract': CONTRACT.append(sys.argv[2]); del sys.argv[1:3]
     vox, space, *files = sys.argv[1:]
-    print(f'import Envspec.Int63\n\n/-! Written by `native/lean/vox2lean.py` from {", ".join(f.split("/")[-1] for f in files)}. Do not edit. -/\n\nnamespace {space}\nopen Envspec.Int63\n')
+    print(''.join(f'import {m}\n' for m in CONTRACT) + f'import Envspec.Int63\n\n/-! Written by `native/lean/vox2lean.py` from {", ".join(f.split("/")[-1] for f in files)}. Do not edit. -/\n\nnamespace {space}\nopen Envspec.Int63\n')
     done = set()      # modules of the files that are translated
     top = set()       # every name that these files bind at the top
     for f in files:

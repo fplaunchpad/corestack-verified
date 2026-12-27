@@ -7,16 +7,16 @@ B = {
  'drops the wrong day': ('kernel', 'let oldest = rain_of rain (d - 5) in', 'let oldest = rain_of rain (d - 4) in'),
  'never takes the old day in': ('kernel', '- amount next + amount oldest', '- amount next'),
  'starts the five days one day early': ('kernel', 'let f = rain_of rain (d - 1) in', 'let f = rain_of rain (d - 6) in'),
- 'makes 35 mm average': ('kernel', 'else if total <= 35_000 then scs p dry', 'else if total < 35_000 then scs p dry'),
- 'takes 50 mm for the wet limit': ('kernel', 'else if total <= 52_500 then scs p average', 'else if total <= 50_000 then scs p average'),
- 'swaps dry and wet': ('kernel', 'else if total <= 35_000 then scs p dry', 'else if total <= 35_000 then scs p wet'),
+ 'makes 35 mm average': ('kernel', 'else if total <= 35_000 then Day.runoff p dry', 'else if total < 35_000 then Day.runoff p dry'),
+ 'takes 50 mm for the wet limit': ('kernel', 'else if total <= 52_500 then Day.runoff p average', 'else if total <= 50_000 then Day.runoff p average'),
+ 'swaps dry and wet': ('kernel', 'else if total <= 35_000 then Day.runoff p dry', 'else if total <= 35_000 then Day.runoff p wet'),
  'forgets very wet ground': ('kernel', 'else if total <= 52_500 then depth average a w p\n  else depth wet a w p', 'else depth average a w p'),
  'reads missing rain as 0': ('kernel', 'get rain 0 2_000_000 (-1) d', 'get rain 0 2_000_000 0 d'),
- 'ignores a gap in the five days': ('kernel', 'if p < 0 || missing > 0 then -1\n  else if total <= 35_000 then scs', 'if p < 0 then -1\n  else if total <= 35_000 then scs'),
+ 'ignores a gap in the five days': ('kernel', 'if p < 0 || missing > 0 then -1\n  else if total <= 35_000 then Day.runoff', 'if p < 0 then -1\n  else if total <= 35_000 then Day.runoff'),
  'ignores a gap in the five days of a watershed': ('kernel', 'if p < 0 || missing > 0 then -1\n  else if total <= 35_000 then depth', 'if p < 0 then -1\n  else if total <= 35_000 then depth'),
- 'loses rain just above s/5': ('kernel', 'if 5 * p <= s then 0', 'if 5 * p <= s + 5 then 0'),
- 'divides by p + 6s/5 as in Earth Engine': ('kernel', '(5 * (5 * p + 4 * s)) p in', '(5 * (5 * p + 6 * s)) p in'),
- 'rounds runoff up': ('kernel', '(5 * (5 * p + 4 * s)) p in\n    q\n', '(5 * (5 * p + 4 * s)) p in\n    q + 1\n'),
+ 'loses rain just above s/5': ('day', 'if 5 * p <= s then 0\n  else begin', 'if 5 * p <= s + 5 then 0\n  else begin'),
+ 'divides by p + 6s/5 as in Earth Engine': ('day', '(5 * (5 * p + 4 * s)) p in', '(5 * (5 * p + 6 * s)) p in'),
+ 'rounds runoff up': ('day', '(5 * (5 * p + 4 * s)) p in\n    q\n', '(5 * (5 * p + 4 * s)) p in\n    q + 1\n'),
  'leaves out the last unit': ('kernel', 'if i = Iarray.length a then v', 'if i >= Iarray.length a - 1 then v'),
  'counts all units alike': ('kernel', 'let t = mul_area c q in', 'let t = q in'),
  'takes the area of the next unit': ('kernel', 'let c = part a i in', 'let c = part a (i + 1) in'),
@@ -36,9 +36,9 @@ B = {
  'takes the bin below': ('runoff_entry', 'else Int.Refined.div slope 50 in\n    let i', 'else Int.Refined.div slope 51 in\n    let i'),
  'swaps dry and wet in the lookup': ('runoff_entry', 'then { refused = 0; dry; average; wet }', 'then { refused = 0; dry = wet; average; wet = dry }'),
  'turns the choice for water round': ('runoff_entry', 'if water_runs_off then { refused = 0; dry = 0', 'if not water_runs_off then { refused = 0; dry = 0'),
- 'claims that runoff is always below the rain': ('laws', '{u : unit | 0 <= scs p s && scs p s <= p}', '{u : unit | 0 <= scs p s && scs p s < p}'),
+ 'claims that runoff is always below the rain': ('day', '{u : unit | 0 <= scs p s && scs p s <= p}', '{u : unit | 0 <= scs p s && scs p s < p}'),
 }
-FILES = ('arith', 'spec', 'laws', 'kernel', 'table', 'runoff_entry')
+FILES = ('arith', 'day', 'spec', 'laws', 'kernel', 'table', 'runoff_entry')
 def run(item):
     name, (f, a, b) = item
     with tempfile.TemporaryDirectory() as t:

@@ -4,6 +4,10 @@ defaultTargets = ["Envspec", "runoff", "drought", "cropping", "water", "calendar
 [[lean_lib]]
 name = "Envspec"
 
+# One file without imports, because it is also compiled with Vox code (../native/voxlean).
+[[lean_lib]]
+name = "DayRunoff"
+
 [[lean_exe]]
 name = "runoff"
 root = "RunoffMain"

@@ -2,13 +2,11 @@
 
    Rain, retention and runoff are in micrometres (1 mm = 1000). A day holds its
    rain, or -1 when that is missing. [times] and [over] are the product and the
-   quotient, defined in [Arith]. *)
+   quotient, defined in [Arith]. [scs] is the runoff of one day, defined in [Day]. *)
 open Arith
+open Day
 
 type rain = int iarray
-
-(* What the ground can hold. With 10 m it holds all rain that a day can have. *)
-type retention = {s : int | 0 <= s && s <= 10_000_000}
 
 type retentions = int iarray
 
@@ -60,12 +58,6 @@ let[@def] wetness (p5 : int) =
   if p5 <= 35_000 then Dry else if p5 <= 52_500 then Average else Wet
 
 (* {1 Runoff} *)
-
-(* Runoff of rain [p] on ground that holds [s]: (p - s/5)^2 / (p + 4s/5), and 0
-   while the rain is at most s/5. Rounded down to a whole micrometre. *)
-let[@def] scs (p : int) (s : int) =
-  if 5 * p <= s then 0
-  else over (times (5 * p - s) (5 * p - s)) (5 * (5 * p + 4 * s))
 
 let[@def] retained (dry : int) (average : int) (wet : int) (w : wetness) =
   match w with Dry -> dry | Average -> average | Wet -> wet

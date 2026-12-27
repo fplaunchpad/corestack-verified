@@ -7,9 +7,9 @@ here = pathlib.Path(__file__).parent.resolve(); runoff = here/'../runoff'; spec 
 VOX = os.environ.get('VOX', str(here/'../../.tools/vox/_install/bin/ocamlopt'))
 B = {
  'nothing changed': {},
- 'divides by p + 6s/5': {'spec': [('(5 * (5 * p + 4 * s))', '(5 * (5 * p + 6 * s))')]},
- 'an initial loss of s/4': {'spec': [('if 5 * p <= s then 0', 'if 4 * p <= s then 0')]},
- 'does not square': {'spec': [('times (5 * p - s) (5 * p - s)', 'times (5 * p - s) 1')]},
+ 'divides by p + 6s/5': {'day': [('else over (times (5 * p - s) (5 * p - s)) (5 * (5 * p + 4 * s))', 'else over (times (5 * p - s) (5 * p - s)) (5 * (5 * p + 6 * s))')]},
+ 'an initial loss of s/4': {'day': [('if 5 * p <= s then 0\n  else over', 'if 4 * p <= s then 0\n  else over')]},
+ 'does not square': {'day': [('else over (times (5 * p - s) (5 * p - s))', 'else over (times (5 * p - s) 1)')]},
  'makes 35 mm average': {'spec': [('p5 <= 35_000', 'p5 < 35_000')]},
  'takes 50 mm for the wet limit': {'spec': [('p5 <= 52_500', 'p5 <= 50_000')]},
  'swaps dry and wet': {'spec': [('Dry -> dry | Average -> average | Wet -> wet', 'Dry -> wet | Average -> average | Wet -> dry')]},
@@ -29,13 +29,13 @@ def run(item):
     name, changes = item
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); (t/'v').mkdir()
-        for f in ('arith', 'spec', 'table'):
+        for f in ('arith', 'day', 'spec', 'table'):
             s = (runoff/f'{f}.ml').read_text()
             for a, b in changes.get(f, []):
                 assert s.count(a) == 1, (name, s.count(a)); s = s.replace(a, b)
             (t/'v'/f'{f}.ml').write_text(s)
         shutil.copytree(spec, t/'spec', symlinks=True)
-        for out, space, fs in (('VoxRunoff', 'Runoff', ('arith', 'spec')), ('VoxTable', 'RunoffTable', ('table',))):
+        for out, space, fs in (('VoxRunoff', 'Runoff', ('arith', 'day', 'spec')), ('VoxTable', 'RunoffTable', ('table',))):
             r = subprocess.run([sys.executable, str(here/'vox2lean.py'), VOX, f'Envspec.Vox.{space}', *(str(t/'v'/f'{f}.ml') for f in fs)], capture_output=True, text=True)
             if r.returncode: return name, 'NOT TRANSLATED', r.stderr[-300:]
             p = t/'spec/Envspec'/f'{out}.lean'

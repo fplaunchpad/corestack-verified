@@ -1,5 +1,6 @@
 (* Bounds. Runoff is never below 0 nor above the rain, and no step overflows. *)
 open Arith
+open Day
 open Spec
 
 let (read_range @ total) (l : int iarray) (low : int) (high : int) (other : int) (i : int) :
@@ -34,68 +35,6 @@ let (held_range @ total) (s : retentions) (i : int) :
 let (part_range @ total) (a : parts) (i : int) :
     {u : unit | 0 <= part_at a i && part_at a i <= 2_000_000_000_000} =
   part_at_def a i; read_range a 0 2_000_000_000_000 0 i
-
-(* {1 A land unit} *)
-
-let rec (times_five @ total) (x : short) (y : {y : int | 0 <= y && y <= 2_000_000}) :
-    {u : unit | times x (5 * y) = 5 * times x y} =
-  times_def x y; times_def x (5 * y);
-  if y = 0 then () else begin
-    times_five x (y - 1);
-    split x (5 * (y - 1)) 5;
-    times_def x 5; times_def x 4; times_def x 3; times_def x 2; times_def x 1; times_def x 0
-  end
-[@@decreases let y : int = y in y]
-
-let rec (five_times @ total) (x : short) (y : depth) :
-    {u : unit | times (5 * x) y = 5 * times x y} =
-  times_def x y; times_def (5 * x) y;
-  if y = 0 then () else five_times x (y - 1)
-[@@decreases let y : int = y in y]
-
-(* The square in [scs] is at most the rain times the divisor. *)
-let (square @ total) (p : depth) (s : {s : retention | s < 5 * p}) :
-    {u : unit | 0 <= times (5 * p - s) (5 * p - s)
-      && times (5 * p - s) (5 * p - s) <= times p (5 * (5 * p + 4 * s))
-      && times (5 * p - s) (5 * p - s) <= 4_000_000_000_000_000_000} =
-  let x : {x : short | x = 5 * p - s && 0 < x && x <= 10_000_000} = 5 * p - s in
-  let w : {w : short | w = 5 * p + 4 * s && x <= w && w <= 50_000_000} = 5 * p + 4 * s in
-  small x x;
-  longer x x (5 * p);
-  times_five x p;
-  more_short x w p;
-  five_times w p;
-  small x p; small w p;
-  swap p (5 * w)
-
-let (scs_range @ total) (p : depth) (s : retention) :
-    {u : unit | 0 <= scs p s && scs p s <= p} =
-  scs_def p s;
-  if 5 * p <= s then ()
-  else begin
-    square p s;
-    over_most (times (5 * p - s) (5 * p - s)) (5 * (5 * p + 4 * s)) p
-  end
-
-(* Ground that holds 10 m gives no runoff, whatever the rain. Water that does not run
-   off is entered this way. *)
-let (holds_all @ total) (p : depth) : {u : unit | scs p 10_000_000 = 0} =
-  scs_def p 10_000_000
-
-(* Ground that holds nothing gives all rain. *)
-let (holds_nothing @ total) (p : depth) : {u : unit | scs p 0 = p} =
-  scs_def p 0;
-  if p = 0 then ()
-  else begin
-    let x : {x : short | x = 5 * p && 0 < x && x <= 10_000_000} = 5 * p in
-    times_five x p; small x p;
-    five_times x p;
-    swap p (5 * x);
-    small x x;
-    over_add (times x x) (5 * x) p;
-    zero_left (5 * x);
-    over_def 0 (5 * x)
-  end
 
 (* {1 A watershed} *)
 

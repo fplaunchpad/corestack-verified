@@ -72,7 +72,7 @@ india: all
 	./esg india build/india build/india/watersheds.json build/rounded $(KERNEL)
 
 # Rain to runoff (runoff/).
-RUNOFF = arith spec laws kernel table runoff_entry
+RUNOFF = arith day spec laws kernel table runoff_entry
 .PHONY: runoff runoff-breaks runoff-check link link-check link-breaks
 runoff: build/runoff/runoff
 build/runoff/runoff: $(RUNOFF:%=runoff/%.ml) runoff/run.ml runoff/voxc
@@ -86,7 +86,7 @@ link:
 link-check: runoff
 	python3 lean/test_vox2lean.py
 	sh lean/link.sh --check
-	cd ../spec && lake build Envspec.VoxLookup > ../native/build/link.log && ! grep -E 'sorry|^error:' ../native/build/link.log
+	cd ../spec && lake build Envspec.VoxLookup Envspec.LeanLink > ../native/build/link.log && ! grep -E 'sorry|^error:' ../native/build/link.log
 link-breaks:
 	python3 lean/breaks.py
 runoff-breaks:
