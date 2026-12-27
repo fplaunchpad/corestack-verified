@@ -96,6 +96,31 @@ let () =
          let j : {j : int | -1_000_000_000_000 <= j && j <= 1_000_000_000_000 && i <= j && j <= i + 1_000_000
            && Rounding.Exact.covers r.top.high (j - i) (Shares.most u)} = assume_ j in
          Printf.printf "%d %d\n" (Ratios.mean_of how r a b i j missing) (Ratios.share_of how u r a b i j missing)
+       | "fill" ->
+         (* The doubles of [a] in an array and in a list, and the first number of [b] that is not
+            the double. *)
+         let a = array () in
+         let b = array () in
+         let made = Array_examples.doubles a (Fill.blank (Iarray.length a) 7) in
+         let l = Array_examples.list_of_doubles a in
+         let show l = String.concat " " (List.map string_of_int l) in
+         Printf.printf "%s | %s | %d\n" (show (Iarray.to_list made)) (show l) (Array_examples.not_double a b)
+       | "groups" ->
+         let key = array () in
+         let low = int () in
+         let high = int () in
+         let low : Groups.key_number = assume_ low in
+         let high : {h : int | low <= h && h <= 1_000_000_000_000_000_000} = assume_ high in
+         let g = Groups.sort key low high (Groups.down (Iarray.length key)) [] in
+         print_endline (String.concat " | " (List.map (fun l -> String.concat " " (List.map string_of_int l)) g))
+       | "rows" ->
+         let w = array () in
+         (match Array_examples.table w (Fill.blank (Iarray.length w) ([: :] : int iarray)) with
+          | None -> print_endline "no"
+          | Some g ->
+            let rows = List.map (fun r -> String.concat " " (List.map string_of_int (Iarray.to_list r))) (Iarray.to_list g) in
+            Printf.printf "%d %d | %s\n" (Spelled.list_end (Spelled.row_end w) w 0) (Spelled.list_size Spelled.row_size g)
+              (String.concat " | " rows))
        | b -> failwith b);
       go ()
   in

@@ -1,7 +1,8 @@
 .tools/vox/verification/library/vox_sequence .tools/vox/verification/library/vox_int_sequence
 .tools/vox/verification/library/vox_iarray .tools/vox/verification/library/borrow_iarray
 native/library/values native/library/rounding native/library/levels native/library/shares
-native/suitability/fill native/suitability/spec native/suitability/products native/suitability/near_laws
+native/library/fill native/library/spelled
+native/suitability/spec native/suitability/products native/suitability/near_laws
 native/suitability/near native/suitability/pixel native/suitability/whole
 native/suitability/laws native/suitability/faults native/suitability/meaning
 native/suitability/scores native/suitability/places native/suitability/default_rule

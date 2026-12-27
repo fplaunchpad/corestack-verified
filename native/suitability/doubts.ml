@@ -107,19 +107,6 @@ let (beyond_small @ total) (i : {i : input | acceptable i && reaches_far i}) (y 
 
 (* {2 Each doubt has a reason, and without a reason there is none} *)
 
-(* A place where [ok] fails. *)
-let rec (place @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
-    (k : {k : int | 0 <= k && k <= Iarray.length a && not (Fill.every ok a k (Iarray.length a))}) ->
-    {i : int | k <= i && i < Iarray.length a && (match Vox_iarray.at a i with Some v -> not (ok i v) | None -> false)} =
-  fun ok a k ->
-  Fill.every_def ok a k (Iarray.length a);
-  if k = Iarray.length a then k
-  else begin
-    Vox_iarray.at_get a k;
-    if ok k (Iarray.Refined.get a k) then place ok a (k + 1) else k
-  end
-[@@decreases let k : int = k in let n : int = Iarray.length a in if k < n then n - k else 0]
-
 (* How much larger row [y] of 30 m is than its nine pixels of 10 m. *)
 let[@def] excess (i : input) (y : int) =
   let up : int = 3 * y in
@@ -133,7 +120,7 @@ let (areas_agree @ total) (i : {i : input | same_areas i}) (y : {y : int | 0 <= 
 let (areas_differ @ total) (i : {i : input | not (same_areas i)}) :
     {y : int | 0 <= y && y < Iarray.length i.areas && (5 < excess i y || 5 < 0 - excess i y)} =
   same_areas_def i;
-  let y = place (one_area i.small_areas) i.areas 0 in
+  let y = Fill.place (one_area i.small_areas) i.areas 0 in
   Vox_iarray.at_get i.areas y; one_area_def i.small_areas y (Iarray.Refined.get i.areas y); item_def i.areas y; excess_def i y; y
 
 let (equal @ total) (a : int iarray) (b : int iarray) : {u : unit | not (same_numbers a b) || a === b} =
@@ -150,7 +137,7 @@ let (itself @ total) (a : int iarray) : {u : unit | same_numbers a a} =
   same_numbers_def a a;
   if Fill.every (same_number a) a 0 (Iarray.length a) then ()
   else begin
-    let k = place (same_number a) a 0 in
+    let k = Fill.place (same_number a) a 0 in
     Vox_iarray.at_get a k; same_number_def a k (Iarray.Refined.get a k); item_def a k end
 
 (* Without the doubt only the weights of the five themes can differ. *)
@@ -169,11 +156,11 @@ let (near_the_end @ total) (i : {i : input | not (reaches_far i)}) :
       Exact.nearer (m * m) (item i.areas s.row) 240
       || Exact.nearer ((3 * m - 1) * (3 * m - 1)) (item i.small_areas (3 * s.row + 1)) 240)} =
   reaches_far_def i;
-  let y = place (deep_row i) i.inside 0 in
+  let y = Fill.place (deep_row i) i.inside 0 in
   let r = Iarray.Refined.get i.inside y in
   Vox_iarray.at_get i.inside y; deep_row_def i y r;
   let w = width i in let h = height i in let a = item i.areas y in let b = item i.small_areas (3 * y + 1) in
-  let x = place (deep_pixel w h a b y) r 0 in
+  let x = Fill.place (deep_pixel w h a b y) r 0 in
   Vox_iarray.at_get r x; deep_pixel_def w h a b y x (Iarray.Refined.get r x); cell_def i.inside x y; item_def r x;
   { column = x; row = y }
 

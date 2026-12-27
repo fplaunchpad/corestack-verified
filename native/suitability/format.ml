@@ -1,36 +1,14 @@
 (* What the words of a file mean.
 
-   A file is a list of whole numbers, its words. A list in it is its length and then its
-   things, so a map is a list of rows and a row a list of numbers. [.._end] is the place after
-   a thing that begins at [k], or -1 when there is none, and [.._is] says that the words at [k]
-   spell a value. [input_is] is the format of the input: its fields in the order of
+   [Spelled] of the library says what a list in a file is; a map is a list of rows and a row a
+   list of numbers. [.._end] is the place after a thing that begins at [k], or -1 when there is
+   none, and [.._is] says that the words at [k] spell a value. [input_is] is the format of the input: its fields in the order of
    [Spec.input]. *)
 open Values
 open Spec
+open Spelled
 
-type words = int iarray
-
-(* {1 Where a thing ends} *)
-
-(* [n] words from place [k] on. *)
-let[@def] next (w : words @ immutable total) (k : int) (n : int) =
-  if 0 <= k && k <= Iarray.length w && 0 <= n && n <= Iarray.length w - k then k + n else -1
-
-(* A word at place [k]. *)
-let[@def transparent] there (w : words) (k : int) = 0 <= k && k < Iarray.length w
-
-let[@def] row_end (w : words @ immutable total) (k : int) = if there w k then next w (k + 1) (item w k) else -1
-
-(* [n] things one after another. *)
-let[@def] rec things_end (one : (int -> int) @ total) (n : int) (k : int) =
-  if k < 0 then -1 else if n <= 0 then k else things_end one (n - 1) (one k)
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
-(* A list of anything but numbers has at most 1,000,000 things. A map has no more rows. *)
-
-let[@def] list_end (one : (int -> int) @ total) (w : words @ immutable total) (k : int) =
-  if there w k && 0 <= item w k && item w k <= 1_000_000 && item w k < Iarray.length w - k
-  then things_end one (item w k) (k + 1) else -1
+(* {1 Where a thing ends}  A map has no more rows than the 1,000,000 things of a list. *)
 
 let[@def] rows_end (w : words @ immutable total) (k : int) = list_end (row_end w) w k
 let[@def] maps_end (w : words @ immutable total) (k : int) = list_end (rows_end w) w k
@@ -58,22 +36,6 @@ let[@def] site_end (w : words @ immutable total) (k : int) = next w (rows_end w 
 let[@def] sites_end (w : words @ immutable total) (k : int) = list_end (site_end w) w k
 
 (* {1 What the words spell} *)
-
-let[@def] word_is (w : words @ immutable total) (k : int) (j : int) (v : int) = item w (k + j) = v
-
-let[@def] row_is (w : words @ immutable total) (k : int) (r : int iarray) =
-  there w k && item w k = Iarray.length r && Fill.every (word_is w (k + 1)) r 0 (Iarray.length r)
-
-(* The things of [a] from the [j]th on begin at [k]. *)
-let[@def] rec things_are : ('a : immutable_data). (int -> 'a -> bool) @ total -> (int -> int) @ total -> 'a iarray @ immutable total -> int -> int -> bool =
-  fun is one a j k ->
-  if 0 <= j && j < Iarray.length a then
-    (match Vox_iarray.at a j with Some v -> is k v | None -> false) && things_are is one a (j + 1) (one k)
-  else true
-[@@decreases let j : int = j in let n : int = Iarray.length a in if 0 <= j && j < n then n - j else 0]
-
-let[@def] list_is : ('a : immutable_data). (int -> 'a -> bool) @ total -> (int -> int) @ total -> words -> int -> 'a iarray @ immutable total -> bool =
-  fun is one w k a -> there w k && item w k = Iarray.length a && things_are is one a 0 (k + 1)
 
 let[@def] rows_are (w : words @ immutable total) (k : int) (g : int iarray iarray) = list_is (row_is w) (row_end w) w k g
 let[@def] maps_are (w : words @ immutable total) (k : int) (g : grid iarray) = list_is (rows_are w) (rows_end w) w k g

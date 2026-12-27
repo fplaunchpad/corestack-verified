@@ -10,7 +10,9 @@ from concurrent.futures import ThreadPoolExecutor
 own = pathlib.Path(__file__).parent.resolve()
 here = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else own
 built = own.parent / 'build/suitability/objects'
-FILES = [pathlib.Path(m).name for m in (here / 'order.txt').read_text().split() if m.startswith('native/suitability')]
+# The program, and the two blocks of the library that came out of it.
+FILES = [pathlib.Path(m).name for m in (here / 'order.txt').read_text().split() if m.startswith('native/suitability') or m.endswith(('/fill', '/spelled'))]
+source = lambda m: here / f'{m}.ml' if (here / f'{m}.ml').exists() else own.parent / f'library/{m}.ml'
 CHANGES = {
  # arrays
  'fills one place too few': ('fill', 'if i = 0 then a else fill', 'if i <= 1 then a else fill'),
@@ -85,7 +87,7 @@ CHANGES = {
  'reads latest for lowest': ('format_read', 'if n = 0 then Lowest else if n = 1 then Latest else', 'if n = 0 then Latest else if n = 1 then Lowest else'),
  'reads the two means of a site for each other': ('format_read', 'mean_aridity = get w e; mean_aspect = get w (e + 1)', 'mean_aridity = get w (e + 1); mean_aspect = get w e'),
  'reads the roads for the streams': ('format_read', 'streams = rows w pool p.p_streams', 'streams = rows w pool p.p_roads'),
- 'forgets the length of a row': ('format_read', 'let r = Vox_iarray.slice w (k + 1) (k + 1 + n) in\n  ghost_ (piece', 'let r = Vox_iarray.slice w k (k + n) in\n  ghost_ (piece'),
+ 'forgets the length of a row': ('spelled', 'let r = Vox_iarray.slice w (k + 1) (k + 1 + n) in', 'let r = Vox_iarray.slice w k (k + n) in'),
  'accepts a file that goes on': ('format_read', 'if p.p_end <> Iarray.length w then None', 'if p.p_end < 0 then None'),
  'writes 0 for accepted': ('written', '[: if r.accepted then 1 else 0 :]', '[: if r.accepted then 0 else 1 :]'),
  'writes the rows in reverse order': ('written', 'let row = Iarray.Refined.get r.pixels (j - 1) in', 'let row = Iarray.Refined.get r.pixels (h - j) in'),
@@ -163,7 +165,7 @@ SAME = {
    ('format_read', 'codes = maps w pool p.p_codes', 'codes = maps w pool p.p_years'), ('format_read', 'years = maps w pool p.p_years', 'years = maps w pool p.p_codes'),
    ('format_laws', 'maps w p.p_codes a.codes b.codes', 'maps w p.p_years a.codes b.codes'), ('format_laws', 'maps w p.p_years a.years b.years', 'maps w p.p_codes a.years b.years')],
  'swaps ecology and distances in the results': [('written', 'n = 6 then f.ecology_score\n  else if n = 7 then f.distances_score', 'n = 6 then f.distances_score\n  else if n = 7 then f.ecology_score')],
- 'takes an empty row at the end for no row': [('format', '&& 0 <= n && n <= Iarray.length w - k then', '&& 0 < n && n <= Iarray.length w - k then')],
+ 'takes an empty row at the end for no row': [('spelled', '&& 0 <= n && n <= Iarray.length w - k then', '&& 0 < n && n <= Iarray.length w - k then')],
  'does not look at the mark of a limit': [('format', ' && t.included = (item w (k + 1) = 1)', ''), ('format_read', 'included = (get w (k + 1) = 1)', 'included = true')],
 }
 
@@ -177,7 +179,7 @@ def one(item):
         first = min((FILES.index(m) for m, _, _ in parts), default=0)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in FILES[first:]: shutil.copy(f, t)
-        for m in FILES[first:]: shutil.copy(here / f'{m}.ml', t)
+        for m in FILES[first:]: shutil.copy(source(m), t)
         for m, a, b in parts:
             p = t / f'{m}.ml'; s = p.read_text()
             every = a.startswith('*'); a = a.lstrip('*') if every else a

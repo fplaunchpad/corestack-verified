@@ -7,8 +7,8 @@ it from reading the input or to change its text. Needs build.sh first; about a m
 import importlib.util, pathlib, random, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/water/obj'
-PROVED = ['water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_second', 'water_refused', 'water_figures', 'water_whole', 'water_text', 'water_kernel']
-S, V, L, A, E, G, F, W, T, K = PROVED; R = 'run'
+PROVED = ['groups', 'water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_second', 'water_refused', 'water_figures', 'water_whole', 'water_text', 'water_kernel']
+B, S, V, L, A, E, G, F, W, T, K = PROVED; R = 'run'
 
 # By the kind of hole that would let them through: the places in the files, and the law or function
 # whose proof has to fail.
@@ -16,8 +16,8 @@ KINDS = {
  'Other mistakes': {
   'gives 0 for a missing total of a body': ([(K, 'if gone then (-1Z) else sum_list', 'if gone then 0Z else sum_list')], 'total_of'),
   'swaps the two values of gaps': ([(K, 'if i.gaps = 0 then not (some_of', 'if i.gaps = 1 then not (some_of')], 'total_of'),
-  'takes the pixels of one body for another': ([(K, 'let after = sort body mid high (half body (mid - 1) false l) rest', 'let after = sort body mid high (half body (mid - 1) true l) rest')], 'sort'),
-  'loses a body at the middle': ([(K, 'sort body low mid (half body (mid - 1) true l) after', 'sort body low (mid - 1) (half body (mid - 1) true l) after')], 'sort'),
+  'takes the pixels of one body for another': ([(B, 'let after = sort key mid high (half key (mid - 1) false l) rest', 'let after = sort key mid high (half key (mid - 1) true l) rest')], 'sort'),
+  'loses a body at the middle': ([(B, 'sort key low mid (half key (mid - 1) true l) after', 'sort key low (mid - 1) (half key (mid - 1) true l) after')], 'sort'),
   'skips the last body': ([(K, 'sort x.body 1 (Iarray.length i.lists + 1)', 'sort x.body 1 (Iarray.length i.lists)')], 'pieces_of'),
   'skips the last pixel': ([(K, 'sort x.body 1 (Iarray.length i.lists + 1) (down (size x)) []', 'sort x.body 1 (Iarray.length i.lists + 1) (down (size x - 1)) []')], 'pieces_of'),
   'swaps rabi and zaid': ([(K, 'let zaid = total_of i b g (Area (Zaid, y)) in', 'let zaid = total_of i b g (Area (Rabi, y)) in')], 'years_of'),
@@ -27,7 +27,7 @@ KINDS = {
   'forgets the last year': ([(K, '  if y < i.years then\n    let kharif = total_of', '  if y < i.years - 1 then\n    let kharif = total_of')], 'years_of'),
   'asks only the first pixel whether a body has data': ([(K, 'some_list i.years x q g', '(match g with p :: _ -> holds i.years x q p | [] -> false)')], 'some_of'),
   'asks for the areas of the next body': ([(K, 'let each = years_of i b g 0 in', 'let each = years_of i (b + 1) g 0 in')], 'bodies_of'),
-  'puts the largest body number in no group': ([(K, '(mid - 1) false mid high l rest', '(mid - 1) true mid high l rest')], 'sort'),
+  'puts the largest body number in no group': ([(B, '(mid - 1) false mid high l rest', '(mid - 1) true mid high l rest')], 'sort'),
   'keeps the extent of a body for its watershed': ([(K, 'let extent = shed_total_of i gs l w Extent in', 'let extent = shed_total_of i gs l w (Area (Kharif, 0)) in')], 'shed_areas_of'),
   'definition divides a part by the number of watersheds': ([(S, 'then equal_part t (Iarray.length l) (e - 1)', 'then equal_part t (1 + Iarray.length l) (e - 1)')], 'by_shed_step'),
   'definition takes the oldest year for the extent of a layer': ([(S, 'then share (big l.area (y - 1) (b - 1)) (big l.k (y - 1) (b - 1))', 'then (if 1 < y && 0 < cell l.area 0 (b - 1) && 0 < cell l.k 0 (b - 1) then share (big l.area 0 (b - 1)) (big l.k 0 (b - 1)) else share (big l.area (y - 1) (b - 1)) (big l.k (y - 1) (b - 1)))')], 'newest_is'),
@@ -219,7 +219,7 @@ def failed(text, out):
     names = re.findall(r'^let(?:\[@.*?\])?(?: rec)? \(?(\w+)', '\n'.join(text.split('\n')[:int(m.group(1))]), re.M) if m else []
     return names[-1] if names else '?'
 def changed(places):
-    files = {f: (here/f'{f}.ml').read_text() for f in [*PROVED, R]}
+    files = {f: (here.parent/'library/groups.ml' if f == B else here/f'{f}.ml').read_text() for f in [*PROVED, R]}
     for f, a, b in places:
         assert a in files[f], f'the text to change is not in {f}: {a}'
         files[f] = files[f].replace(a, b)
@@ -232,7 +232,7 @@ def proved(job):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         for f in built.iterdir():
-            if f.stem in ['values', 'rounding'] + PROVED[:first] and f.suffix != '.ml': shutil.copy(f, t)
+            if f.stem in ['values', 'rounding', 'lists'] + PROVED[:first] and f.suffix != '.ml': shutil.copy(f, t)
         for f in PROVED[first:]:
             (t/f'{f}.ml').write_text(files[f])
             skip = ['-smt-assume-verified'] if aim and PROVED.index(f) < PROVED.index(aim) else []
@@ -250,7 +250,7 @@ def runs(job):
         for f in [*(PROVED[PROVED.index(T):] if T in todo else []), R]:
             (t/f'{f}.ml').write_text(files[f]); bad, out = vox(t, '-c', f + '.ml')
             if bad: return 'other error', '', out[:300]
-        bad, out = vox(t, *(f + '.cmx' for f in ['values', 'rounding', *PROVED, R]), '-o', 'water')
+        bad, out = vox(t, *(f + '.cmx' for f in ['values', 'rounding', 'lists', *PROVED, R]), '-o', 'water')
         if bad: return 'other error', '', out[:300]
         stops = other = 0
         for text, want in CASES:

@@ -1,27 +1,13 @@
 (* The code that ships. The pixels are sorted into bodies once, and every total of a body is
    taken from its own pixels. [answer_of] gives exactly [Water_valid.answer]. *)
 open Values
+open Groups
 open Water_spec
 open Water_valid
 
 (* {1 The pixels of each body} *)
 
-(* The first [k] pixels, the last one first. *)
-let[@def] rec down (k : int) : int list = if 0 < k then (k - 1) :: down (k - 1) else []
-[@@decreases let k : int = k in if 0 < k then k else 0]
-
-(* Those of the pixels [l] that are in body [b]. *)
-let[@def] rec group (body : int iarray) (b : int) (l : int list) : int list =
-  match l with
-  | [] -> []
-  | p :: later -> if item body p = b then p :: group body b later else group body b later
-
-(* Those in the bodies up to [mid], or in the bodies after it. *)
-let[@def] rec half (body : int iarray) (mid : int) (up_to : bool) (l : int list) : int list =
-  match l with
-  | [] -> []
-  | p :: later ->
-    if (item body p <= mid) = up_to then p :: half body mid up_to later else half body mid up_to later
+(* [group x.body b (down n)] are the pixels of body [b] among the first [n], the last one first. *)
 
 let[@def] rec sum_list (n : int) (x : pixels) (h : place) (t : total) (l : int list) : number =
   match l with
@@ -47,52 +33,6 @@ let rec (some_group @ total) (n : int) (x : pixels) (b : int) (q : question) (k 
   down_def k; group_def x.body b (down k); some_list_def n x q (group x.body b (down k)); some_def n x b q k;
   if k = 0 then () else some_group n x b q (k - 1)
 [@@decreases let k : int = k in k]
-
-let rec (group_half @ total) (body : int iarray) (mid : int) (up_to : bool) (b : {b : int | (b <= mid) = up_to})
-    (l : int list) : {u : unit | group body b (half body mid up_to l) === group body b l} =
-  half_def body mid up_to l; group_def body b l; group_def body b (half body mid up_to l);
-  match l with [] -> () | _ :: later -> group_half body mid up_to b later
-
-(* The groups of the bodies from [low] up to and without [high], and then [rest]. *)
-let[@def] rec groups (body : int iarray) (low : int) (high : int) (l : int list) (rest : int list list) :
-    int list list =
-  if low < high then group body low l :: groups body (low + 1) high l rest else rest
-[@@decreases let low : int = low in let high : int = high in if low < high then Bigint.sub (Bigint.of_int high) (Bigint.of_int low) else 0Z]
-
-type body_number = {b : int | 0 <= b && b <= 1_000_000_000_000_000_000}
-
-(* A half is enough for its own bodies. *)
-let rec (groups_half @ total) (body : int iarray) (mid : int) (up_to : bool) (low : body_number)
-    (high : {h : body_number | low <= h && (if up_to then h <= mid + 1 else mid < low) && mid < 1_000_000_000_000_000_000})
-    (l : int list) (rest : int list list) :
-    {u : unit | groups body low high (half body mid up_to l) rest === groups body low high l rest} =
-  groups_def body low high l rest; groups_def body low high (half body mid up_to l) rest;
-  if low < high then begin
-    group_half body mid up_to low l; groups_half body mid up_to (low + 1) high l rest
-  end else ()
-[@@decreases let low : int = low in let high : int = high in high - low]
-
-let rec (groups_join @ total) (body : int iarray) (low : body_number) (mid : {m : body_number | low <= m})
-    (high : {h : body_number | mid <= h}) (l : int list) (rest : int list list) :
-    {u : unit | groups body low mid l (groups body mid high l rest) === groups body low high l rest} =
-  groups_def body low mid l (groups body mid high l rest); groups_def body low high l rest;
-  if low < mid then groups_join body (low + 1) mid high l rest else ()
-[@@decreases let low : int = low in let mid : int = mid in mid - low]
-
-(* Sorts the pixels into bodies by halves. *)
-let rec (sort @ total) (body : int iarray) (low : body_number) (high : {h : body_number | low <= h})
-    (l : int list) (rest : int list list) : {g : int list list | g === groups body low high l rest} =
-  if high - low <= 1 then begin
-    ghost_ (groups_def body low high l rest; groups_def body (low + 1) high l rest);
-    if low = high then rest else group body low l :: rest
-  end else begin
-    let mid = low + Int.Refined.div (high - low) 2 in
-    let after = sort body mid high (half body (mid - 1) false l) rest in
-    ghost_ (groups_half body (mid - 1) false mid high l rest;
-            groups_half body (mid - 1) true low mid l after; groups_join body low mid high l rest);
-    sort body low mid (half body (mid - 1) true l) after
-  end
-[@@decreases let low : int = low in let high : int = high in high - low]
 
 (* {1 The areas of the bodies} *)
 

@@ -37,18 +37,18 @@ type store = {
   answers : answer iarray;
 }
 
-let[@def] enough (w : Format.words) (s : store) =
+let[@def] enough (w : Spelled.words) (s : store) =
   Format_read.deep_enough w s.pools && Iarray.length s.zeros = 3_000_000 && Iarray.length s.empty = 1_500_000
   && Iarray.length s.figures = 333_333 && Iarray.length s.rows = 333_333 && Iarray.length s.answers = 1_000_000
 
 (* A list of sites is no longer than any list. *)
-let (few_sites @ total) (w : Format.words) (i : {i : input | Format.readable w && Format.input_is w i}) :
+let (few_sites @ total) (w : Spelled.words) (i : {i : input | Format.readable w && Format.input_is w i}) :
     {u : unit | Iarray.length i.sites <= 1_000_000} =
   let k = (Format.places w).p_sites in
   Format.readable_def w; Format.input_is_def w i; Format.places_def w; Format.sites_are_def w k i.sites; Format.sites_end_def w k;
-  Format.list_is_def (Format.site_is w) (Format.site_end w) w k i.sites; Format.list_end_def (Format.site_end w) w k
+  Spelled.list_is_def (Format.site_is w) (Format.site_end w) w k i.sites; Spelled.list_end_def (Format.site_end w) w k
 
-let (room @ total) (w : Format.words) (s : {s : store | enough w s}) (i : {i : input | Iarray.length i.sites <= 1_000_000}) :
+let (room @ total) (w : Spelled.words) (s : {s : store | enough w s}) (i : {i : input | Iarray.length i.sites <= 1_000_000}) :
     {r : Whole.room | Whole.fits (width i) (height i) (Iarray.length i.sites) r} =
   ghost_ (enough_def w s; width_def i; height_def i);
   let columns = width i in let lines = height i in
@@ -62,7 +62,7 @@ let (room @ total) (w : Format.words) (s : {s : store | enough w s}) (i : {i : i
 
 (* {1 Everything that is calculated}  It is total: it comes to an end for any words. *)
 
-let (run @ total) (w : Format.words) (s : {s : store | enough w s}) :
+let (run @ total) (w : Spelled.words) (s : {s : store | enough w s}) :
     {o : ran option | match o with
       | None -> not (Format.readable w)
       | Some o -> Format.readable w && Format.input_is w o.input && is_result o.input o.result && Written.is_written o.result o.lines} =
@@ -80,7 +80,7 @@ let (run @ total) (w : Format.words) (s : {s : store | enough w s}) :
 
 (* The one function that is not total. The library makes the arrays, and stops the program when
    there is no memory. *)
-let store (w : Format.words) : {s : store | enough w s} =
+let store (w : Spelled.words) : {s : store | enough w s} =
   let empty : int iarray = [: :] in let row : figures iarray = [: :] in
   let s = { pools = Format_read.make_pools w; zeros = Fill.blank 3_000_000 0; empty = Fill.blank 1_500_000 empty;
     figures = Fill.blank 333_333 nothing; rows = Fill.blank 333_333 row; answers = Fill.blank 1_000_000 no_answer } in

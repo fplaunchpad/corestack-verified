@@ -86,7 +86,7 @@ Laws that only repeat a line of the definition are `given_extent`, `extent_recov
 
 ## What catches a slip in the definition
 
-`breaks.py` plants 169 mistakes. 160 are in the proved files: 37 in the code of the calculation alone, 7 in the lines of the output, the others in the definition or in the definition and the code. Vox has to reject each at the law or function that is named with it. 67 of them are the changes of two reviewers that Vox once accepted, here or in a copy with weaker contracts. The other 9 are in `run.ml`, one of them in the format as well. The program then stops because the input is not that of the text, or it prints another text for one of 40 inputs of `test.py`.
+`breaks.py` plants 169 mistakes. 160 are in the proved files: 37 in the code of the calculation alone (three of them in `groups.ml` of the library), 7 in the lines of the output, the others in the definition or in the definition and the code. Vox has to reject each at the law or function that is named with it. 67 of them are the changes of two reviewers that Vox once accepted, here or in a copy with weaker contracts. The other 9 are in `run.ml`, one of them in the format as well. The program then stops because the input is not that of the text, or it prints another text for one of 40 inputs of `test.py`.
 
 `sweep.py` makes one small change at a time in `water_spec.ml` and `water_valid.ml`: a comparison, a number, a season, an argument, a field, an index. It leaves the code out and runs the changed definition, as if the same slip were in both.
 
@@ -185,7 +185,7 @@ From a layer the areas and shares are calculated from its own shares, so that ag
 
 ## Blocks
 
-Used: `library/values.ml` (`item`, `get`), and `library/rounding.ml` in one law.
+Used: `library/values.ml` (`item`, `get`), `library/groups.ml`, which sorts the pixels into bodies, and `library/rounding.ml` in one law.
 
 | Block | Did not fit | Smallest change |
 |---|---|---|

@@ -1,15 +1,17 @@
 (* Arrays that are filled place by place, with what is known of every place.
 
-   Vox has no "for all". [every ok a from n] is a recursive check that says it, and [every_at]
-   gives the fact for one place. *)
+   Vox has no "for all". [every ok a from n] is a recursive check that says it, where [ok] is a
+   definition of the caller: [ok i v] says that [v] is right at place [i]. *)
 open Borrow_iarray
+
+(* {1 What is known of every place} *)
 
 (* [ok i] holds for the value at every place [i] from [from] to [n - 1]. *)
 let[@def] rec every : ('a : immutable_data). (int -> 'a -> bool) @ total -> 'a iarray @ immutable total -> int -> int -> bool =
   fun ok a from n ->
   if 0 <= from && from < n then
     (match Vox_iarray.at a from with Some v -> ok from v | None -> false) && every ok a (from + 1) n
-  else true
+  else 0 <= from
 [@@decreases let from : int = from in let n : int = n in if 0 <= from && from < n then n - from else 0]
 
 let rec (every_at @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
@@ -20,6 +22,31 @@ let rec (every_at @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @
   if i = from then Vox_iarray.at_get a i
   else every_at ok a i (from + 1) n
 [@@decreases let i : int = i in let from : int = from in i - from]
+
+(* The other way round: what [fact] shows for each place holds for all. *)
+let rec (every_from @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
+    (from : {f : int | 0 <= f}) -> (n : int) ->
+    (fact : ((i : {i : int | from <= i && i < n}) -> {u : unit | match Vox_iarray.at a i with Some v -> ok i v | None -> false})) @ total ->
+    {u : unit | every ok a from n} =
+  fun ok a from n fact ->
+  every_def ok a from n;
+  if from < n then begin fact from; every_from ok a (from + 1) n (fun i -> fact i) end else ()
+[@@decreases let n : int = n in let from : int = from in if from < n then n - from else 0]
+
+(* When it does not hold for all, a place where it fails. *)
+let rec (place @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
+    (k : {k : int | 0 <= k && k <= Iarray.length a && not (every ok a k (Iarray.length a))}) ->
+    {i : int | k <= i && i < Iarray.length a && (match Vox_iarray.at a i with Some v -> not (ok i v) | None -> false)} =
+  fun ok a k ->
+  every_def ok a k (Iarray.length a);
+  if k = Iarray.length a then k
+  else begin
+    Vox_iarray.at_get a k;
+    if ok k (Iarray.Refined.get a k) then place ok a (k + 1) else k
+  end
+[@@decreases let k : int = k in let n : int = Iarray.length a in if k < n then n - k else 0]
+
+(* {1 Making an array} *)
 
 (* A change before [from] leaves the later places as they are. *)
 let rec (keeps @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->

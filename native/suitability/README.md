@@ -21,7 +21,6 @@ python suitability/real.py prepare; python3 suitability/real.py check    # Chint
 | `products.ml` | Products of two variables: squares, and weights times scores | 0 / 40 / 0 |
 | `near_laws.ml` | The smallest distance taken apart into columns and rows | 13 / 136 / 20 |
 | `near.ml` | The nearest "yes" pixel of every pixel, fast | 7 / 1 / 143 |
-| `fill.ml` | Arrays filled place by place, with what is known of every place | 6 / 15 / 28 |
 | `pixel.ml` | Labels and figures of one pixel | 0 / 0 / 115 |
 | `whole.ml` | All pixels, all sites, and what is refused: `Whole.run` | 4 / 1 / 113 |
 | `laws.ml` | What the contract means for one pixel and one site, and general laws | 0 / 251 / 22 |
@@ -31,11 +30,11 @@ python suitability/real.py prepare; python3 suitability/real.py check    # Chint
 | `places.ml` | Distances, the state of a pixel, counts and answers of a site in other words | 27 / 112 / 57 |
 | `default_rule.ml` | The default profile label by label, in the units of the rule | 64 / 0 / 3 |
 | `default.ml` | The default tables and weights as data, and that they say the same | 6 / 490 / 35 |
-| `doubts.ml` | Arguments that do not seem to belong together | 22 / 88 / 33 |
-| `format.ml` | What the numbers of an input file mean | 118 / 0 / 1 |
-| `format_laws.ml` | That a file has one meaning, and the order of its fields | 0 / 113 / 0 |
-| `format_size.ml` | How many numbers an input takes, and that the reader accepts them | 35 / 146 / 1 |
-| `format_read.ml` | From the numbers to an input | 5 / 40 / 145 |
+| `doubts.ml` | Arguments that do not seem to belong together | 22 / 88 / 22 |
+| `format.ml` | What the numbers of an input file mean | 98 / 0 / 0 |
+| `format_laws.ml` | That a file has one meaning, and the order of its fields | 0 / 83 / 0 |
+| `format_size.ml` | How many numbers an input takes, and that the reader accepts them | 24 / 111 / 0 |
+| `format_read.ml` | From the numbers to an input | 5 / 17 / 110 |
 | `written.ml` | What the numbers of a result mean, and writing them | 29 / 56 / 28 |
 | `program.ml` | From the numbers of an input to those of its result: `Program.run` | 4 / 22 / 42 |
 | `words.ml`, `run.ml` | Bytes, files and what is printed | not proved |
@@ -112,13 +111,13 @@ A law counts as rejecting a change when its proof fails, and a proof can fail wh
 
 | Changes in | Not a program | Rejected | Found by nothing |
 |---|---|---|---|
-| `format.ml` | 194 | 332 | 11 |
+| `format.ml` | 158 | 266 | 5 |
 | `written.ml` | 21 | 72 | 4 |
 | the numbers in `default.ml` | 0 | 594 | 0 |
 | `default_rule.ml` | 49 | 631 | 5 |
 | `doubts.ml` | 14 | 75 | 1 |
 
-By reading, the 21 in the last column change nothing that the program does: another negative number for "none", a limit on the size of a list that the program does not reach, a comparison that an earlier one has decided. The laws in `default.ml` repeat each number of the tables, so there a rejected change is partly one of text. `breaks.py` has four where the laws are changed to fit.
+By reading, the 15 in the last column change nothing that the program does: another negative number for "none", a limit on the size of a list that the program does not reach, a comparison that an earlier one has decided. The laws in `default.ml` repeat each number of the tables, so there a rejected change is partly one of text. `breaks.py` has four where the laws are changed to fit.
 
 ## How the nearest pixel is found
 
@@ -155,12 +154,14 @@ Down the rows and back up, each column carries the number of rows to its nearest
 | `values` | Used: reading an array with an answer for a place outside it. |
 | `levels` | Used for the names of section 10. |
 | `shares`, `rounding` | Used for the confidence. |
+| `fill` | Used for every map, row and list of the result, and to find a place that causes a doubt. |
+| `spelled` | Used for every list in a file: what it means, that it has one meaning, its size and its reader. |
 | `levels`, for the tables of section 3 | Did not fit: a distance is not an `int`, but is compared as `n × A` with `c²`. The smallest change would be to take the comparison as an argument. Also, a level is a number of cuts, so a second table would turn levels into labels. |
 | `codes` | Did not fit: its table has one place for each code in a row, so a code that is given twice cannot be seen and refused. It would need a table of lines with a code and an answer, and a check that no code is repeated. |
 | `mode` | Did not fit: the tie `none` cannot be stated, and `latest` needs a key for each place. It also makes an array for each pixel, too slow for 23 million. It would need a third tie, "no answer". |
 | `areas` | Its types are for the codes 0 to 15 and one zone. Only its compiler script is used. |
 
-Three pieces are general and may be of use to other calculations. `fill.ml` is an array of any type with a stated fact for each place. The first half of `format.ml`, `format_read.ml` and `format_laws.ml` is a list of anything in a file, with its reader and the law that it has one meaning (`list_end`, `list_is`, `list_`, `list_same`). `Doubts.one_area` compares the areas of two grids.
+`Doubts.one_area` compares the areas of two grids. It is general too, but nothing else needs it.
 
 ## Vox
 

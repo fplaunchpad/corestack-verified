@@ -2,7 +2,8 @@
 
 python3 suitability/tokens.py [PART OF]        Every PART-th change of OF. Run build.sh first.
 python3 suitability/tokens.py FILE [PART OF]   The same for format, written, default_rule,
-                                               default (its data) or doubts, with the program as it is.
+                                               default (its data), doubts,
+                                               or fill and spelled of the library, with the program as it is.
 
 A mistake in a definition is proved along with the code that makes it. Here the code is
 replaced by a slow program that calculates what the definition says and nothing else, so it
@@ -17,6 +18,7 @@ sys.path.insert(0, str(here))
 import test
 from rule import solve, flat, read
 out = here.parent / 'build/suitability'; built = out / 'objects'; voxc = str(here.parent / 'areas/voxc')
+source = lambda m: here / f'{m}.ml' if (here / f'{m}.ml').exists() else here.parent / f'library/{m}.ml'
 OLD = ['products', 'near_laws', 'laws']                     # the laws of version 1
 NEW = ['faults', 'meaning', 'scores', 'places', 'default_rule', 'default']
 LATER = ['doubts', 'format', 'format_laws', 'format_size', 'format_read', 'written', 'program', 'words']
@@ -43,7 +45,7 @@ let run (i : input) () : result =
 # The program with that whole, which has no contract. What [write] needs is looked at when it runs.
 PROGRAM = '''open Spec
 type ran = { input : input; result : result; lines : int iarray iarray; doubts : Doubts.doubts }
-let store (w : Format.words) : {s : Format_read.pools | Format_read.deep_enough w s} = Format_read.make_pools w
+let store (w : Spelled.words) : {s : Format_read.pools | Format_read.deep_enough w s} = Format_read.make_pools w
 let run w (s : {s : Format_read.pools | Format_read.deep_enough w s}) =
   match Format_read.input w s with
   | None -> None
@@ -129,14 +131,14 @@ def tests(t, slow=True):
         # Without the laws, which a change of the definition may break.
         laws = OLD[1:] + ['near', 'pixel', 'faults', 'meaning', 'scores', 'places', 'default_rule', 'format_laws', 'format_size']
         names = [m for m in names if m not in laws]
-        cut = lambda m, a, b='': (here / f'{m}.ml').read_text().split(a)[0] + (b and b + (here / f'{m}.ml').read_text().split(b)[1])
+        cut = lambda m, a, b='': source(m).read_text().split(a)[0] + (b and b + source(m).read_text().split(b)[1])
         (t / 'whole.ml').write_text(SLOW); (t / 'program.ml').write_text(PROGRAM)
         (t / 'default.ml').write_text(cut('default', '(* {1 The tables against the rule} *)'))
         (t / 'doubts.ml').write_text(cut('doubts', '(* {1 Laws} *)', '(* {1 Program} *)'))
-        for m in ('format', 'format_read', 'written'): shutil.copy(here / f'{m}.ml', t)
+        for m in ('format', 'format_read', 'written'): shutil.copy(source(m), t)
         steps = [['-c', m + '.ml'] for m in ('whole', 'default', 'doubts', 'format', 'format_read', 'written', 'program')]
     else: steps = []
-    for m in ('words', 'run', 'edges'): shutil.copy(here / f'{m}.ml', t)
+    for m in ('words', 'run', 'edges'): shutil.copy(source(m), t)
     link = [m + '.cmx' for m in names + ['words']]
     for a in steps + [['-c', 'words.ml'], ['-I', '+unix', 'unix.cmxa', *link, 'run.ml', '-o', 'run'], [*link, 'edges.ml', '-o', 'edges']]:
         r = subprocess.run([voxc, '-O3', *a], cwd=t, capture_output=True, text=True)
@@ -160,7 +162,7 @@ def one(change):
         t = pathlib.Path(d)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in ['spec', 'near', 'pixel', 'whole', 'default', 'run', 'edges'] + OLD[1:] + NEW + LATER: shutil.copy(f, t)
-        for m in OLD + NEW: shutil.copy(here / f'{m}.ml', t)
+        for m in OLD + NEW: shutil.copy(source(m), t)
         head, rest = s.split(PLAIN[0]); short = head + PLAIN[1] + rest.split(PLAIN[1])[1]
         (t / 'spec.ml').write_text(short)
         r = proof(t, 'spec')
@@ -187,7 +189,7 @@ def other(change, file, text):
         t = pathlib.Path(d)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in rest + ['words', 'run', 'edges']: shutil.copy(f, t)
-        for m in rest: shutil.copy(here / f'{m}.ml', t)
+        for m in rest: shutil.copy(source(m), t)
         (t / f'{file}.ml').write_text(s)
         for m in rest:
             r = proof(t, m)
@@ -212,7 +214,7 @@ def data(text):
 SPEC = (here / 'spec.ml').read_text(); CASES = random_cases(300); WITHOUT = '--short' not in sys.argv
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if a != '--short']; file = args.pop(0) if args and not args[0].isdigit() else None
-    text = (here / f'{file}.ml').read_text() if file else SPEC
+    text = source(file).read_text() if file else SPEC
     all_ = data(text) if file == 'default' else changes(text)
     if len(args) > 1: all_ = all_[int(args[0])::int(args[1])]
     print(len(all_), 'changes', flush=True)

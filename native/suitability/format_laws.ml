@@ -4,48 +4,13 @@
    [Format] did not look at could have two values for the same words. *)
 open Values
 open Spec
+open Spelled
 open Format
-
-(* {1 A list} *)
-
-let rec (thing_same @ total) : ('a : immutable_data). (is : (int -> 'a -> bool)) @ total -> (one : (int -> int)) @ total ->
-    (same : ((k : int) -> (u : 'a) @ immutable total -> (v : 'a) @ immutable total -> {t : unit | not (is k u && is k v) || u === v})) @ total ->
-    (a : 'a iarray) @ immutable total -> (b : {b : 'a iarray | Iarray.length a = Iarray.length b}) @ immutable total ->
-    (j : {j : int | 0 <= j}) -> (k : {k : int | things_are is one a j k && things_are is one b j k}) ->
-    (n : {n : int | j <= n && n < Iarray.length a}) -> {u : unit | Vox_iarray.at a n === Vox_iarray.at b n} =
-  fun is one same a b j k n ->
-  things_are_def is one a j k; things_are_def is one b j k; Vox_iarray.at_get a j; Vox_iarray.at_get b j;
-  if j = n then same k (Iarray.Refined.get a j) (Iarray.Refined.get b j)
-  else thing_same is one same a b (j + 1) (one k) n
-[@@decreases let j : int = j in let n : int = n in n - j]
-
-let (list_same @ total) : ('a : immutable_data). (is : (int -> 'a -> bool)) @ total -> (one : (int -> int)) @ total ->
-    (same : ((k : int) -> (u : 'a) @ immutable total -> (v : 'a) @ immutable total -> {t : unit | not (is k u && is k v) || u === v})) @ total ->
-    (w : words) @ immutable total -> (k : int) -> (a : 'a iarray) @ immutable total -> (b : 'a iarray) @ immutable total ->
-    {u : unit | not (list_is is one w k a && list_is is one w k b) || a === b} =
-  fun is one same w k a b ->
-  list_is_def is one w k a; list_is_def is one w k b;
-  if list_is is one w k a && list_is is one w k b then
-    Vox_iarray.extensional a b (fun n ->
-      Vox_iarray.at_outside a n; Vox_iarray.at_outside b n;
-      if 0 <= n && n < Iarray.length a then thing_same is one same a b 0 (k + 1) n else ())
-  else ()
 
 (* {1 Each kind of thing} *)
 
-let (row @ total) (w : words) (k : int) (a : int iarray) (b : int iarray) : {u : unit | not (row_is w k a && row_is w k b) || a === b} =
-  row_is_def w k a; row_is_def w k b;
-  if row_is w k a && row_is w k b then
-    Vox_iarray.extensional a b (fun n ->
-      Vox_iarray.at_outside a n; Vox_iarray.at_outside b n;
-      if 0 <= n && n < Iarray.length a then begin
-        Fill.every_at (word_is w (k + 1)) a n 0 (Iarray.length a); Fill.every_at (word_is w (k + 1)) b n 0 (Iarray.length b);
-        word_is_def w (k + 1) n (Iarray.Refined.get a n); word_is_def w (k + 1) n (Iarray.Refined.get b n);
-        Vox_iarray.at_get a n; Vox_iarray.at_get b n end else ())
-  else ()
-
 let (rows @ total) (w : words) (k : int) (a : grid) (b : grid) : {u : unit | not (rows_are w k a && rows_are w k b) || a === b} =
-  rows_are_def w k a; rows_are_def w k b; list_same (row_is w) (row_end w) (fun k u v -> row w k u v) w k a b
+  rows_are_def w k a; rows_are_def w k b; list_same (row_is w) (row_end w) (fun k u v -> row_same w k u v) w k a b
 let (maps @ total) (w : words) (k : int) (a : grid iarray) (b : grid iarray) : {u : unit | not (maps_are w k a && maps_are w k b) || a === b} =
   maps_are_def w k a; maps_are_def w k b; list_same (rows_are w) (rows_end w) (fun k u v -> rows w k u v) w k a b
 let (test @ total) (w : words) (k : int) (a : test) (b : test) : {u : unit | not (test_is w k a && test_is w k b) || a === b} =
@@ -91,9 +56,9 @@ let (sites @ total) (w : words) (k : int) (a : site iarray) (b : site iarray) : 
 
 let (weights @ total) (w : words) (p : places) (a : weights) (b : weights) : {u : unit | not (weights_are w p a && weights_are w p b) || a === b} =
   weights_are_def w p a; weights_are_def w p b;
-  row w p.p_climate a.climate b.climate; row w p.p_topsoil a.topsoil b.topsoil; row w p.p_subsoil a.subsoil b.subsoil;
-  row w p.p_rooting a.rooting b.rooting; row w p.p_soil a.soil b.soil; row w p.p_topography a.topography b.topography;
-  row w p.p_ecology a.ecology b.ecology; row w p.p_distances a.distances b.distances; row w p.p_final a.final b.final
+  row_same w p.p_climate a.climate b.climate; row_same w p.p_topsoil a.topsoil b.topsoil; row_same w p.p_subsoil a.subsoil b.subsoil;
+  row_same w p.p_rooting a.rooting b.rooting; row_same w p.p_soil a.soil b.soil; row_same w p.p_topography a.topography b.topography;
+  row_same w p.p_ecology a.ecology b.ecology; row_same w p.p_distances a.distances b.distances; row_same w p.p_final a.final b.final
 
 (* {1 The input} *)
 
@@ -102,7 +67,7 @@ let (one_input @ total) (w : words) (a : {a : input | input_is w a}) (b : {b : i
   input_is_def w a; input_is_def w b;
   rows w 0 a.inside b.inside; maps w p.p_measured a.measured b.measured; maps w p.p_codes a.codes b.codes;
   rows w p.p_roads a.roads b.roads; rows w p.p_streams a.streams b.streams; maps w p.p_years a.years b.years;
-  row w p.p_areas a.areas b.areas; row w p.p_small a.small_areas b.small_areas; profile w p.p_profile a.profile b.profile;
+  row_same w p.p_areas a.areas b.areas; row_same w p.p_small a.small_areas b.small_areas; profile w p.p_profile a.profile b.profile;
   weights w p a.weights b.weights; choices w p.p_choices a.choices b.choices; sites w p.p_sites a.sites b.sites
 
 (* {1 The order}  Each field begins where the one before it ends. The names of the places in

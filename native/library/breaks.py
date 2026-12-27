@@ -96,6 +96,49 @@ CHANGES = {
  'bounds the dry spells too low': ('dry_spell_figures', 'a 0 n n 10_000_000)', 'a 0 n n 1_000_000)'),
  'counts the wrong digit': ('drought_weeks', 'Mode.votes_of label (48', 'Mode.votes_of label (49'),
  'counts another class than trees': ('tree_share', 'Mode.votes_of map 6', 'Mode.votes_of map 7'),
+ # lists
+ 'lets a list stop too early': ('lists', 'match l with [] -> from = n | v', 'match l with [] -> from <= n | v'),
+ 'lets a list go on too long': ('lists', 'from < n && ok from v && listed ok later (from + 1) n', 'ok from v && listed ok later (from + 1) n'),
+ 'asks only the first value of a list': ('lists', 'ok from v && listed ok later (from + 1) n', 'ok from v'),
+ 'compares a value with the next place': ('lists', 'from < n && ok from v &&', 'from < n && ok (from + 1) v &&'),
+ 'finds the value one place later': ('lists', 'if k = 0 then Some v', 'if k = 1 then Some v'),
+ 'makes each value for the first place': ('lists', '    let v = f from in\n', '    let v = f 0 in\n'),
+ 'skips a place of a list': ('lists', 'let later = list_of ok n f (from + 1)', 'let later = if from + 2 <= n then list_of ok n f (from + 2) else list_of ok n f (from + 1)'),
+ # fill
+ 'lets a missing place pass': ('fill', 'Some v -> ok from v | None -> false) && every', 'Some v -> ok from v | None -> true) && every'),
+ 'asks only the first place': ('fill', 'None -> false) && every ok a (from + 1) n', 'None -> false)'),
+ 'lets a place before the first pass': ('fill', '  else 0 <= from\n', '  else true\n'),
+ 'skips every second place': ('fill', '&& every ok a (from + 1) n\n', '&& every ok a (from + 2) n\n'),
+ 'takes any place where one fails': ('fill', 'then place ok a (k + 1) else k', 'then k else k'),
+ 'fills with the value of the next place': ('fill', '(put ok n (i - 1) a (f (i - 1)))', '(put ok n (i - 1) a (f (if i < n then i else i - 1)))'),
+ 'leaves the first place as it was': ('fill', '  if i = 0 then a else fill', '  if i <= 1 then a else fill'),
+ 'writes no value': ('fill', '  Owned_array.set a i v\n', '  a\n'),
+ # groups
+ 'starts the things at 1': ('groups', 'if 0 < k then (k - 1) :: down (k - 1)', 'if 0 < k then k :: down (k - 1)'),
+ 'puts a thing in the group of a larger key too': ('groups', 'if item key p = b then p :: group', 'if item key p <= b then p :: group'),
+ 'takes a thing twice': ('groups', 'then p :: group key b later', 'then p :: p :: group key b later'),
+ 'leaves out the first group': ('groups', 'group key low l :: groups key (low + 1) high l rest else', 'group key (low + 1) l :: groups key (low + 1) high l rest else'),
+ 'leaves out what comes after the groups': ('groups', 'groups key (low + 1) high l rest else rest', 'groups key (low + 1) high l rest else []'),
+ 'sorts the wrong half': ('groups', '(half key (mid - 1) true l) after\n', '(half key (mid - 1) false l) after\n'),
+ 'loses a group at the middle': ('groups', '    sort key low mid (half', '    sort key low (mid - 1) (half'),
+ 'loses the group of a single key': ('groups', 'if low = high then rest else group key low l :: rest', 'if low = high then rest else rest'),
+ # spelled
+ 'lets a row run past the end': ('spelled', 'n <= Iarray.length w - k then k + n', 'n <= Iarray.length w - k + 1 then k + n'),
+ 'lets a row have a length below 0': ('spelled', '&& 0 <= n && n <= Iarray.length w - k then k + n', '&& n <= Iarray.length w - k then k + n'),
+ 'forgets the word with the length': ('spelled', 'then next w (k + 1) (item w k) else -1', 'then next w k (item w k) else -1'),
+ 'lets a list have a length below 0': ('spelled', 'if there w k && 0 <= item w k && item w k <= 1_000_000', 'if there w k && item w k <= 1_000_000'),
+ 'forgets the last thing': ('spelled', 'if n <= 0 then k else', 'if n <= 1 then k else'),
+ 'does not compare the length of a row': ('spelled', 'there w k && item w k = Iarray.length r && Fill', 'there w k && Fill'),
+ 'does not compare the length of a list': ('spelled', 'there w k && item w k = Iarray.length a && things', 'there w k && things'),
+ 'reads every thing at the same place': ('spelled', '&& things_are is one a (j + 1) (one k)\n', '&& things_are is one a (j + 1) k\n'),
+ 'compares only the first thing': ('spelled', 'None -> false) && things_are is one a (j + 1) (one k)', 'None -> false)'),
+ 'compares each number with the word before it': ('spelled', '= item w (k + j) = v', '= item w (k + j - 1) = v'),
+ 'reads a row one word late': ('spelled', 'let r = Vox_iarray.slice w (k + 1) (k + 1 + n) in', 'let r = Vox_iarray.slice w k (k + n) in'),
+ 'keeps the pool for a thing': ('spelled', '    Owned_array.set r j v\n', '    r\n'),
+ 'reads the second thing where the first is': ('spelled', 'let r = read_things is one read n (j + 1) (one k) a in', 'let r = read_things is one read n (j + 1) k a in'),
+ 'leaves the length out of the size of a row': ('spelled', 'row_size (r : int iarray) = plus 1 (', 'row_size (r : int iarray) = plus 0 ('),
+ 'leaves the length out of the size of a list': ('spelled', '1_000_000 then plus 1 (things_size size a 0)', '1_000_000 then plus 0 (things_size size a 0)'),
+ 'gives a size for a list that is too long': ('spelled', 'if Iarray.length a <= 1_000_000 then plus', 'if Iarray.length a <= 1_000_001 then plus'),
 }
 def one(item):
     name, change = item
@@ -116,7 +159,7 @@ name, code, out = one(('nothing changed', None))
 if code: sys.exit('the unchanged files do not compile:\n' + out[:600])
 print('accepted    nothing changed')
 bad = 0
-with ThreadPoolExecutor(3) as pool:
+with ThreadPoolExecutor(2) as pool:
     for name, code, out in pool.map(one, CHANGES.items()):
         ok = code != 0 and 'could not be proved' in out; bad += not ok
         print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '' if ok else out[:500])
