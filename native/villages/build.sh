@@ -1,10 +1,10 @@
 #!/bin/bash
 # Checks the definition, the code and the laws, links the runner to build/villages/villages, and
-# runs the worked examples of the rule. The first four files are the array library of Vox:
+# runs the examples, on tables and through the runner. The first four files are the array library of Vox:
 # warning 228 names each of its primitives that is trusted.
 set -e; cd "$(dirname "$0")/.."; out=build/villages; mkdir -p $out
 vox=../.tools/vox/verification/library
-files=(values rounding shares best fill); own=(keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness)
+files=(values rounding shares best fill); own=(keyed tables figures results columns bounds people carry works water whole format reading writing answer totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness format_meaning one_outcome shares_range)
 cp $vox/{vox_sequence,vox_int_sequence,vox_iarray,borrow_iarray}.ml{,i} $out/
 for m in "${files[@]}"; do cp library/$m.ml $out/; done
 for m in "${own[@]}" run edges; do cp villages/$m.ml $out/; done
@@ -15,3 +15,4 @@ cmx=(vox_sequence.cmx vox_int_sequence.cmx vox_iarray.cmx borrow_iarray.cmx "${f
 $voxc -O3 "${cmx[@]}" run.ml -o villages
 $voxc -O3 "${cmx[@]}" edges.ml -o edges
 ./edges
+python3 -B ../../villages/examples.py "$PWD/villages"

@@ -1,12 +1,14 @@
 """Deliberate mistakes. Each has to be rejected, and the output says by what: by Vox in a file of the
-code, by Vox in a law, or by a worked example of `edges.ml`, which is a test and no proof.
+code, by Vox in a law, or by an example of `edges.ml` or `examples.py`, which is a test and no proof.
 
 C: in the code alone. B: the same mistake in the definition and in the code, which then agree, so
-only a law or an example can find it. D: in the definition alone. Needs `build.sh` first."""
-import pathlib, shutil, subprocess, sys, tempfile
+only a law or an example can find it. A: as B, and the proofs before the laws are changed too, so that
+they fit the mistake. D: in the definition alone. Needs `build.sh` first."""
+import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/villages'
-OWN = 'keyed tables figures results columns bounds people carry works water whole totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness'.split()
+OWN = ('keyed tables figures results columns bounds people carry works water whole format reading writing answer totals people_laws works_laws '
+       'again people_meaning works_meaning water_meaning status_meaning witness format_meaning one_outcome shares_range').split()
 LAWS = {'bounds', *OWN[OWN.index('totals'):]}
 OTHER = 'vox_sequence vox_int_sequence vox_iarray borrow_iarray values rounding shares best fill'.split()
 F, C = 'figures', 'carry'
@@ -79,6 +81,122 @@ CHANGES = {
  'B has SC alone as SC and ST': [(F, 'else count t 2 village + count t 3 village', 'else count t 2 village'), (C, 'then -1 else x2 + x3)', 'then -1 else x2)')],
  'B has no open area': [('results', 'w.opened = above (item t.watersheds i) (covered t (i + 1))', 'w.opened = 0'), (C, 'opened = (if covered < area then area - covered else 0)', 'opened = 0')],
  'B rounds shares to the nearest': [(F, 'Shares.is_share Rounding.Down', 'Shares.is_share Rounding.Nearest'), (C, 'Shares.share_of Rounding.Down', 'Shares.share_of Rounding.Nearest')],
+ # the same mistake in both, and the proofs before the laws changed so that they fit it
+ 'A leaves a missing count out of a sum unless all rows miss it': [('tables', '= 0 || 0 < Keyed.sum (row_village t) ((row_gap t) c) village n then -1', '= Keyed.sum (row_village t) ((row_gap t) c) village n || (c <> 0 && 10_000_000 < Keyed.sum (row_village t) ((row_known t) c) village n) then -1'),
+   ('people', 'if l = 0 || 0 < g then -1', 'if l = g || (c <> 0 && 10_000_000 < s) then -1'),
+   ('bounds', 'count t c v <= 1_000_000_000_000 && -1 <= count t 0 v', 'count t c v <= 10_000_000 && -1 <= count t 0 v'),
+   ('bounds', '\n      && (count t c v = -1 || count t 0 v = -1 || count t c v <= count t 0 v)} =', '} ='),
+   ('bounds', '0 <= count t c v && count t c v <= count t 0 v && count', '0 <= count t c v && count t c v <= 10_000_000 && count')],
+ 'A leaves a missing count out of a sum': [('tables', '= 0 || 0 < Keyed.sum (row_village t) ((row_gap t) c) village n then -1', '= 0 || (c <> 0 && 10_000_000 < Keyed.sum (row_village t) ((row_known t) c) village n) then -1'),
+   ('people', 'if l = 0 || 0 < g then -1', 'if l = 0 || (c <> 0 && 10_000_000 < s) then -1'),
+   ('bounds', 'count t c v <= 1_000_000_000_000 && -1 <= count t 0 v', 'count t c v <= 10_000_000 && -1 <= count t 0 v'),
+   ('bounds', '\n      && (count t c v = -1 || count t 0 v = -1 || count t c v <= count t 0 v)} =', '} ='),
+   ('bounds', '0 <= count t c v && count t c v <= count t 0 v && count', '0 <= count t c v && count t c v <= 10_000_000 && count')],
+ 'A has no rest for a village that takes no part': [('figures', 'if t.a.carry = 1 || count t 0 village = -1 then -1', 'if t.a.carry = 1 || not (takes_part t village) then -1'),
+   ('carry', 'if t.a.carry = 1 || x0 = -1 then -1', 'if t.a.carry = 1 || x0 = -1 || x1 = -1 || x2 = -1 || x3 = -1 then -1'),
+   ('carry', 'both_def t k; rest_def t k);', 'both_def t k; rest_def t k; takes_part_def t k);'),
+   ('people_laws', 'v <= Iarray.length t.villages && count t 0 v <> -1})', 'v <= Iarray.length t.villages && takes_part t v})'),
+   ('people_laws', 'all_got_given t v; rest_def t v;', 'all_got_given t v; rest_def t v; takes_part_def t v;')],
+ 'A has rest 0 for a village without literate': [('figures', 'then -1 else 100 * count t 0 village - given t village', 'then -1 else if count t 1 village = -1 then 0 else 100 * count t 0 village - given t village'),
+   ('carry', 'then -1 else 100 * x0 - g)', 'then -1 else if x1 = -1 then 0 else 100 * x0 - g)'),
+   ('people_laws', 'v <= Iarray.length t.villages && count t 0 v <> -1})', 'v <= Iarray.length t.villages && takes_part t v})'),
+   ('people_laws', 'all_got_given t v; rest_def t v;', 'all_got_given t v; rest_def t v; takes_part_def t v;')],
+ 'A carries whole persons only': [('figures', 'then floor (100 * count t c village) area (larger (item t.villages (village - 1)) (overlapped t village))', 'then 100 * floor (count t c village) area (larger (item t.villages (village - 1)) (overlapped t village))'),
+   ('carry', 'floor x p (if area < all then all else area)', '100 * floor (count_in t r c k) p (if area < all then all else area)'),
+   ('bounds', 'then floor_most (100 * count t c v) p', 'then floor_most (count t c v) p'),
+   ('people_laws', 'Bounds.floor_is (100 * count t 0 v) a d; Bounds.Exact.part_def (floor (100 * count t 0 v) a d) d (100 * count t 0 v) a', 'Bounds.floor_most (count t 0 v) a d; Bounds.floor_is (count t 0 v) a d; Bounds.Exact.part_def (floor (count t 0 v) a d) d (count t 0 v) a')],
+ 'A divides literate, SC and ST by the area of the village alone': [('figures', 'area (larger (item t.villages (village - 1)) (overlapped t village))', 'area (if c = 0 then larger (item t.villages (village - 1)) (overlapped t village) else item t.villages (village - 1))'),
+   ('carry', 'floor x p (if area < all then all else area)', 'floor x p (if c = 0 && area < all then all else area)'),
+   ('bounds', 'p (larger s (overlapped t v)) else ()', 'p (if c = 0 then larger s (overlapped t v) else s) else ()')],
+ 'A takes the row with the most literate': [('figures', 'Keyed.best true (row_village t) ((row_count t) 0) place', 'Keyed.best true (row_village t) ((row_count t) 1) place'),
+   ('people', 'Columns.column room t (Columns.Row_count 0) n in', 'Columns.column room t (Columns.Row_count 1) n in'),
+   ('people', '(row_village t) ((row_count t) 0) place k n', '(row_village t) ((row_count t) 1) place k n'),
+   ('people', 'Columns.at t (Columns.Row_count 0) scores i', 'Columns.at t (Columns.Row_count 1) scores i'),
+   ('bounds', 'Keyed.best_range true (row_village t) ((row_count t) 0) place', 'Keyed.best_range true (row_village t) ((row_count t) 1) place')],
+ 'A accepts the same pair twice': [('tables', '(pair_two l (i - 1)) p.one p.two)', '(pair_two l (i - 1)) p.one (p.two + 1))'),
+   ('bounds', 'pair_two l (i - 1) < pair_two l i))} =', 'pair_two l (i - 1) <= pair_two l i))} ='),
+   ('bounds', 'before_def (pair_one l (i - 1)) (pair_two l (i - 1)) p.one p.two', 'before_def (pair_one l (i - 1)) (pair_two l (i - 1)) p.one (p.two + 1)')],
+ 'A lets the overlaps exceed a village by twice the slack': [('tables', 'overlapped t (i + 1) <= area + t.a.slack', 'overlapped t (i + 1) <= area + 2 * t.a.slack'),
+   ('people', 'item a (i + 1) <= area + slack', 'item a (i + 1) <= area + 2 * slack'),
+   ('bounds', 'item t.villages (v - 1) + t.a.slack}', 'item t.villages (v - 1) + 2 * t.a.slack}')],
+ 'A divides people by the area of the village alone': [('figures', 'area (larger (item t.villages (village - 1)) (overlapped t village))', 'area (item t.villages (village - 1))'),
+   ('carry', 'floor x p (if area < all then all else area)', 'floor x p area'),
+   ('bounds', 'p (larger s (overlapped t v)) else ()', 'p s else ()'),
+   ('people_laws', '(d : {d : int | d = larger (item t.villages (v - 1)) (overlapped t v)})', '(d : {d : int | d = item t.villages (v - 1)})'),
+   ('people_laws', 'let d = larger (item t.villages (v - 1)) (overlapped t v) in', 'let d = item t.villages (v - 1) in')],
+ 'A lets a village without ST take part, with 0': [('figures', '&& 0 <= count t 2 village && 0 <= count t 3 village', '&& 0 <= count t 2 village'),
+   ('carry', '&& 0 <= count_in t r 2 k && 0 <= count_in t r 3 k', '&& 0 <= count_in t r 2 k'),
+   ('figures', 'if takes_part t (overlap_village t i) then portion', 'if takes_part t (overlap_village t i) && count t c (overlap_village t i) <> -1 then portion'),
+   ('carry', '      if takes t r k then begin', '      if takes t r k && count_in t r c k <> -1 then begin'),
+   ('bounds', 'v <= Iarray.length t.villages && takes_part t v})', 'v <= Iarray.length t.villages && takes_part t v && count t c v <> -1})'),
+   ('bounds', '  if takes_part t v then begin', '  if takes_part t v && count t c v <> -1 then begin'),
+   ('people_laws', '  opened t; overlaps_right_def t;\n  let s =', '  opened t; overlaps_right_def t; takes_part_def t v;\n  let s ='),
+   ('people_laws', '  opened t; given_def t v; home_def t v;', '  opened t; given_def t v; home_def t v; takes_part_def t v;')],
+ 'A takes the village with the highest number with shared 0': [('figures', 'Keyed.best false (pair_one t.work_villages) (pair_two t.work_villages) (pair_two t.work_villages) (i + 1)', 'Keyed.best true (pair_one t.work_villages) (pair_two t.work_villages) (pair_two t.work_villages) (i + 1)'),
+   ('works', 'Keyed.bests false ones twos twos', 'Keyed.bests true ones twos twos'),
+   ('works', '(((Keyed.is_best false) ones) twos) twos)', '(((Keyed.is_best true) ones) twos) twos)'),
+   ('works', 'Keyed.is_best_def false ones twos twos', 'Keyed.is_best_def true ones twos twos'),
+   ('works', 'Keyed.same_best false (item ones)', 'Keyed.same_best true (item ones)'),
+   ('works', 'Keyed.best_range false', 'Keyed.best_range true'),
+   ('works', 'let b = Keyed.best false', 'let b = Keyed.best true'),
+   ('works_laws', 'Keyed.best_range false (pair_one l)', 'Keyed.best_range true (pair_one l)'),
+   ('works_laws', 'Keyed.best false (pair_one l)', 'Keyed.best true (pair_one l)'),
+   ('works_laws', 'Totals.no_line false (pair_one l)', 'Totals.no_line true (pair_one l)')],
+ 'A has a depth in tenths of a metre': [('figures', '(if 1 <= floor p.capacity (unit * 1_000) p.depth then floor p.capacity (unit * 1_000) p.depth else -1)', '(if 1 <= floor p.capacity (unit * 100) p.depth then floor p.capacity (unit * 100) p.depth else -1)'),
+   ('bounds', 'unit * 1_000', 'unit * 100', 4)],
+ 'A compares a body with the area plus 1': [('figures', 'else apart (item t.bodies (body - 1)) (point_area t i)', 'else apart (item t.bodies (body - 1)) (point_area t i + 1)'),
+   ('water', 'else if b < a then a - b else b - a', 'else (let h = a + 1 in if b < h then h - b else b - h)'),
+   ('water', 'apart_def b a)', 'apart_def b (a + 1))'),
+   ('bounds', 'apart_def b a', 'apart_def b (a + 1)')],
+ 'A accepts 101 years': [('tables', 'a.last_year - a.first_year + 1 <= 100', 'a.last_year - a.first_year <= 100'),
+   ('works', 'n <= 100})', 'n <= 101})', 2),
+   ('works_meaning', 'y <= 100 && 8', 'y <= 101 && 8'),
+   ('works_meaning', 'y < 100', 'y < 101', 2),
+   ('works', '800', '808', 13),
+   ('works_laws', '800', '808', 6),
+   ('columns', '800 *', '808 *', 2),
+   ('columns', '+ 800', '+ 808', 2),
+   ('writing', '800', '808', 12),
+   ('reading', '800 * regions + 800', '808 * regions + 808'),
+   ('answer', 'm <= 8_000_800', 'm <= 8_080_808'),
+   ('answer', '800 * k + 800', '808 * k + 808')],
+ # the format, the lengths, and what [Answer.run] does
+ 'C reads ST for SC': [('reading', 'r_sc = get w (j + 3); r_st = get w (j + 4)', 'r_st = get w (j + 3); r_sc = get w (j + 4)')],
+ 'C reads shared and unknown in the wrong order': [('reading', 'unknown = get w 5; shared = get w 6;', 'shared = get w 5; unknown = get w 6;')],
+ 'C writes double for open': [('writing', '| 2 -> w.opened |', '| 2 -> w.doubled |')],
+ 'C writes SC and ST of villages in the wrong order': [('writing', '| 20 -> x.living.sc | 21 -> x.living.st\n', '| 20 -> x.living.st | 21 -> x.living.sc\n')],
+ 'C writes 0 villages for a body without a watershed': [('writing', '33 -> x.in_villages', '33 -> (if x.in_watersheds = 0 then 0 else x.in_villages)')],
+ 'C writes one body too many': [('writing', '      Fill.tabulate ((body_cell a) line) (Iarray.length a) (fun i ->\n        let x', '      Fill.tabulate ((body_cell a) line) (Iarray.length a + 1) (fun i -> if i = Iarray.length a then 7 else\n        let x'),
+   ('writing', 'let v = match line with 32 -> x.in_watersheds | 33 -> x.in_villages | _ -> x.point in\n        ghost_ (Vox_iarray.at_get a i; body_cell_def a line i v; of_body_def line x); v) (Keyed.space room (Iarray.length a))', 'let v = match line with 32 -> x.in_watersheds | 33 -> x.in_villages | _ -> x.point in\n        ghost_ (Vox_iarray.at_get a i; body_cell_def a line i v; of_body_def line x); v) (Keyed.space room (Iarray.length a + 1))')],
+ 'C writes one point too many': [('writing', 'Fill.tabulate (same_cell a) (Iarray.length a) (fun i ->', 'Fill.tabulate (same_cell a) (Iarray.length a + 1) (fun i -> if i = Iarray.length a then 7 else'),
+   ('writing', 'v) (Keyed.space room (Iarray.length a))\n\nlet (totals', 'v) (Keyed.space room (Iarray.length a + 1))\n\nlet (totals')],
+ 'B has no line for any body': [('results', 'Iarray.length r.bodies = Iarray.length t.bodies && Fill.every (is_body t) r.bodies 0 (Iarray.length t.bodies)', 'Iarray.length r.bodies = 0 && Fill.every (is_body t) r.bodies 0 0'),
+   ('whole', '  let r = { watersheds; watershed_works;', '  let bodies = Vox_iarray.sub bodies 0 0 in ghost_ (Fill.every_def (is_body t) bodies 0 0);\n  let r = { watersheds; watershed_works;'),
+   ('water_meaning', 'Fill.every_at (is_body t) r.bodies i 0 (Iarray.length t.bodies)', 'Fill.every_at (is_body t) r.bodies i 0 0', 2)],
+ 'C does not end for 5 points': [('answer', 'let run (w : words)', 'let rec spin (w : words) : {a : answer | is_answer w a} = spin w\n\nlet run (w : words)'),
+   ('answer', 'match f with Answer a -> a | Go_on s -> answer_in w (rooms w s)', 'match f with Answer a -> a | Go_on s -> if s.points = 5 then spin w else answer_in w (rooms w s)')],
+ 'C raises for 5 points': [('answer', 'match f with Answer a -> a | Go_on s -> answer_in w (rooms w s)', 'match f with Answer a -> a | Go_on s -> if s.points = 5 then raise Not_found else answer_in w (rooms w s)')],
+ 'C raises for 3 watersheds': [('answer', 'match f with Answer a -> a | Go_on s -> answer_in w (rooms w s)', 'match f with Answer a -> a | Go_on s -> if s.watersheds = 3 then failwith "too long" else answer_in w (rooms w s)')],
+ 'C raises when a check fails': [('answer', 'match f with Answer a -> a | Go_on s -> answer_in w (rooms w s)', 'match f with Answer a -> a | Go_on s -> (match answer_in w (rooms w s) with Answered { outcome = Refused _; _ } -> failwith "refused" | a -> a)')],
+ 'B reads ST for SC': [('format', 'r.r_sc = item w (j + 3) && r.r_st = item w (j + 4)', 'r.r_sc = item w (j + 4) && r.r_st = item w (j + 3)'),
+   ('reading', 'r_sc = get w (j + 3); r_st = get w (j + 4)', 'r_sc = get w (j + 4); r_st = get w (j + 3)')],
+ 'B reads shared and unknown in the wrong order': [('format', 'a.unknown = item w 5 && a.shared = item w 6', 'a.unknown = item w 6 && a.shared = item w 5'),
+   ('reading', 'unknown = get w 5; shared = get w 6;', 'unknown = get w 6; shared = get w 5;')],
+ 'B writes double for open': [('format', '| 2 -> w.opened | 3 -> w.doubled', '| 2 -> w.doubled | 3 -> w.opened'),
+   ('writing', '| 2 -> w.opened | 3 -> w.doubled', '| 2 -> w.doubled | 3 -> w.opened')],
+ 'B writes counted for outside': [('format', '| 3 -> n.outside | _ -> n.counted', '| 3 -> n.counted | _ -> n.outside'),
+   ('writing', '| 3 -> n.outside | _ -> n.counted', '| 3 -> n.counted | _ -> n.outside')],
+ 'B reads the watersheds of the bodies for the villages': [('format', 'pairs_are w (start w 7) t.body_watersheds\n  && pairs_are w (start w 8) t.body_villages', 'pairs_are w (start w 8) t.body_watersheds\n  && pairs_are w (start w 7) t.body_villages'),
+   ('reading', 'body_watersheds = read_pairs w 7 p.pairs; body_villages = read_pairs w 8 p.pairs', 'body_watersheds = read_pairs w 8 p.pairs; body_villages = read_pairs w 7 p.pairs'),
+   ('answer', 'pairs_are_def w (start w 7) tables.body_watersheds; pairs_are_def w (start w 8) tables.body_villages', 'pairs_are_def w (start w 8) tables.body_watersheds; pairs_are_def w (start w 7) tables.body_villages')],
+ 'D says nothing about numbers after the last table': [('format', 'start w 11 = Iarray.length w', '0 <= start w 11')],
+ 'D lets every input be malformed': [('format', ' && not (well_formed w)\n', '\n')],
+ 'D says nothing about the lines of an answer': [('format', ' && is_output x.outcome x.lines', '')],
+ 'D does not tie the tables to the words': [('format', ' && is_tables w x.tables', '')],
+ 'C names open and double the wrong way round': [('run', '"open"; "double"', '"double"; "open"')],
+ 'C names both numbers of works the wrong way round': [('run', '"watershed_numbers"; "village_numbers"', '"village_numbers"; "watershed_numbers"')],
+ 'C takes 0x10 and 1_000 for numbers': [('run', 'if !good then int_of_string_opt s', 'if !good || true then int_of_string_opt s')],
+ 'C wraps numbers that are too large': [('run', 'if !good then int_of_string_opt s else None', "if !good then Some (String.fold_left (fun n c -> if c = '-' then n else 10 * n + Char.code c - 48) 0 s * (if s.[0] = '-' then -1 else 1)) else None")],
 }
 
 def run(args, cwd): return subprocess.run(args, cwd=cwd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -89,22 +207,31 @@ def one(item):
         t = pathlib.Path(t)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem in OTHER + OWN: shutil.copy(f, t)
-        for m in OWN + ['edges']: shutil.copy(here/f'{m}.ml', t)
+        for m in OWN + ['edges', 'run']: shutil.copy(here/f'{m}.ml', t)
         first = len(OWN)
         for part, a, b, *times in changes:
             p = t/f'{part}.ml'; s = p.read_text(); want = times[0] if times else 1
-            assert s.count(a) == want, f'{name}: the text to change is there {s.count(a)} times in {part}'
-            p.write_text(s.replace(a, b)); first = min(first, OWN.index(part))
+            if s.count(a) != want: return name, None, f'the text to change is there {s.count(a)} times in {part}: {a}'
+            p.write_text(s.replace(a, b))
+            if part in OWN: first = min(first, OWN.index(part))
         voxc = str(here.parent/'areas/voxc')
         for m in OWN[first:]:
             r = run(['perl', '-e', 'alarm 200; exec @ARGV', voxc, '-c', m + '.ml'], t); text = r.stdout + r.stderr
             if r.returncode:
                 proof = 'could not be proved' in text or 'timed out' in text or r.returncode < 0
-                return name, ('Vox, a law in ' if m in LAWS else 'Vox, ') + m + ('' if 'could not' in text else ' (no answer in time)') if proof else None, text
-        r = run([voxc] + [m + '.cmx' for m in OTHER + OWN] + ['edges.ml', '-o', 'edges'], t)
-        if r.returncode: return name, None, r.stdout + r.stderr
-        r = run(['./edges'], t)
-        return name, 'an example: ' + r.stdout.split('\n')[0][:90] if r.returncode else '', r.stdout + r.stderr
+                where = re.findall(r'File "(\w+)\.ml", lines? (\d+)', re.sub(r'(?s)File "[^"]*", lines? [\d-]+, [^\n]*\n(?:(?!File ").)*?Warning.*?(?=File "|\Z)', '', text))
+                law = ''
+                if where and where[0][0] == m:
+                    for l in (t/f'{m}.ml').read_text().split('\n')[:int(where[0][1])]:
+                        g = re.match(r'let (?:rec )?\(?(\w+)', l); law = g[1] if g else law
+                return name, ('a law, ' if m in LAWS else 'the code, ') + m + '.' + law + ('' if 'could not' in text else ' (no answer in time)') if proof else None, text
+        for main, out in ('edges', 'edges'), ('run', 'villages'):
+            r = run([voxc] + [m + '.cmx' for m in OTHER + OWN] + [main + '.ml', '-o', out], t)
+            if r.returncode: return name, None, r.stdout + r.stderr
+        for args in ['./edges'], [sys.executable, '-B', str(here/'examples.py'), './villages']:
+            r = run(args, t)
+            if r.returncode: return name, 'an example: ' + r.stdout.split('\n')[0][:90], r.stdout + r.stderr
+        return name, '', ''
 
 if __name__ == '__main__':
     wanted = {n: c for n, c in CHANGES.items() if not sys.argv[1:] or any(a in n for a in sys.argv[1:])}

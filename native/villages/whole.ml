@@ -1,4 +1,5 @@
-(* The whole calculation, from the tables to all results or to the status of a refusal. *)
+(* The whole calculation, from the tables to all results or to the status of a refusal. It ends for
+   all tables, and does not raise. *)
 open Tables
 open Results
 
@@ -49,7 +50,6 @@ let (accepted @ total) (t : {t : tables | status t = 0}) (p : {p : spaces | have
   ghost_ (is_results_def t r);
   r
 
-(* It ends for all tables, and does not raise. *)
 let (run_in @ total) (t : tables) (p : {p : spaces | have_room t p}) : {o : outcome | is_outcome t o} =
   ghost_ (status_def t);
   let refuse (s : {s : int | s = status t && s <> 0}) : {o : outcome | is_outcome t o} =
@@ -69,21 +69,3 @@ let (run_in @ total) (t : tables) (p : {p : spaces | have_room t p}) : {o : outc
       ghost_ (is_outcome_def t o); o
     end
   end
-
-let[@inline] (most @ total) (a : int) (b : int) : {m : int | a <= m && b <= m && (m = a || m = b)} = if a < b then b else a
-
-(* The arrays are made by [Fill.blank], which stops the program when there is no memory. *)
-let run (t : tables) : {o : outcome | is_outcome t o} =
-  let w = Iarray.length t.watersheds in let v = Iarray.length t.villages in
-  let wide (k : {k : int | 0 <= k}) : {m : int | k <= m && 0 <= m && (10_000 < k || 800 * k + 800 <= m)} = if 10_000 < k then k else 800 * k + 800 in
-  let n = most (most (most (wide w) (wide v)) (most (Iarray.length t.rows) (Iarray.length t.overlaps)))
-    (most (most (most (Iarray.length t.works) (Iarray.length t.work_villages)) (most (Iarray.length t.bodies) (Iarray.length t.points)))
-      (most (most (Iarray.length t.body_watersheds) (Iarray.length t.body_villages)) (Iarray.length t.near))) in
-  let folk = { people = 0; literate = 0; sc = 0; st = 0; literate_share = 0; sc_share = 0; st_share = 0 } in
-  if n >= 1_000_000_000_000 then failwith "the tables are too long" else
-  let numbers = Fill.blank (n + 1) 0 in
-  let watersheds = Fill.blank w { main = 0; opened = 0; doubled = 0; folk; gaps = 0 } in
-  let villages = Fill.blank v { home = 0; living = folk; both_share = 0; rest = 0 } in
-  let regions = Fill.blank (most w v) { cells = numbers; total = 0; shares = numbers } in
-  let bodies = Fill.blank (Iarray.length t.bodies) { in_watersheds = 0; in_villages = 0; point = 0 } in
-  run_in t { numbers; watersheds; villages; regions; bodies }

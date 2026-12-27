@@ -33,13 +33,14 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Merge of the glue that the [joined pipelines](native/source) have in common, about 1,000 lines fewer. No figure and no contract changes.
-- Pipeline C, villages, watersheds, works and water bodies: version 3, after two reviews. [Version 2](native/villages/README.md) accepts 4 of each reviewer's 40 changes. Version 3 takes the file format into the proof.
+- Library before pipeline B, the report indicators and trends: sums by key from the villages, and two repairs of the block for lists in a file.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Proved [villages, works and water bodies](native/villages/README.md), pipeline C, from the numbers that are read to those that are written. Of 105 mistakes by two reviewers 4 get past the proofs, and the examples find these.
 - [x] 2026-12-28 Repaired the [drought join](native/source/drought/README.md) and the gamma bounds after two reviews. Each weekly class says whether it is certain when an index is missing. In Chintamani all are.
 - [x] 2026-12-28 Repaired the [ground area layer](native/source/grounded/README.md) after two reviews. None of the 40 changes that both reviewers made to definition and code together gets through, from 28.
 - [x] 2026-12-28 Plantation suitability is through the plan (tag `E-v3`). Version 3 accepts none of the 100 changes of two reviewers, and 30 lines are not proved. Next in the plan: pipelines C, B and D.

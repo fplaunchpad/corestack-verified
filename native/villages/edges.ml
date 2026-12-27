@@ -24,8 +24,22 @@ let same name (got : int list) (want : int list) =
     let show l = String.concat " " (List.map string_of_int l) in
     Printf.printf "WRONG %s: %s, and not %s\n" name (show got) (show want)
   end
-let status t = match Whole.run t with Refused s -> s | Accepted _ -> 0
-let results t = match Whole.run t with Refused s -> Printf.printf "WRONG: refused with %d\n" s; exit 1 | Accepted r -> r
+
+(* The tables as numbers, in the order of the README. *)
+let words t : int iarray =
+  let a = t.a in let table l each = Iarray.length l :: List.concat_map each (Iarray.to_list l) in
+  let numbers l = table l (fun v -> [v]) and two l = table l (fun p -> [p.one; p.two]) in
+  Iarray.of_list (
+    [a.slack; a.parts; a.carry; a.first_year; a.last_year; a.unknown; a.shared; a.have; a.least; a.unit; a.noarea; a.keep]
+    @ numbers t.watersheds @ numbers t.villages @ table t.rows (fun r -> [r.r_village; r.r_people; r.r_literate; r.r_sc; r.r_st])
+    @ table t.overlaps (fun o -> [o.o_watershed; o.o_village; o.o_area]) @ table t.works (fun w -> [w.w_watershed; w.w_year; w.w_category])
+    @ two t.work_villages @ numbers t.bodies @ two t.body_watersheds @ two t.body_villages
+    @ table t.points (fun p -> [p.spread; p.capacity; p.depth]) @ two t.near)
+let outcome t = match Answer.run (words t) with
+  | Format.Answered a -> a.outcome
+  | Format.Too_long | Format.Malformed -> print_endline "WRONG: these are no tables"; exit 1
+let status t = match outcome t with Refused s -> s | Accepted _ -> 0
+let results t = match outcome t with Refused s -> Printf.printf "WRONG: refused with %d\n" s; exit 1 | Accepted r -> r
 let each (type a : immutable_data) (l : a iarray) (f : a -> int) = List.map f (Iarray.to_list l)
 let counts f = [f.people; f.literate; f.sc; f.st]
 let shares f = [f.literate_share; f.sc_share; f.st_share]

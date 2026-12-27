@@ -119,16 +119,12 @@ let (rows_same @ total) (t : {t : tables | plain_args t.a}) : {u : unit | rows_r
     people_fit_def t j v; plain_people_def t j v; added_is t 0 (j + 1);
     if from (row_of (j + 1)) t.rows 0 = 0 then no_rows t (j + 1) 0 else ())
 
-let (reads @ total) (a : int iarray) (i : int) :
-    {u : unit | match Vox_iarray.at a i with Some v -> 0 <= i && i < Iarray.length a && Values.item a i = v | None -> i < 0 || Iarray.length a <= i} =
-  Values.item_def a i; if 0 <= i && i < Iarray.length a then Vox_iarray.at_get a i else Vox_iarray.at_outside a i
-
 let (overlaps_same @ total) (t : tables) : {u : unit | overlaps_right t = passes t 5} =
   overlaps_right_def t; passes_def t 5;
   same_lines (overlap_right t) (plain_overlap t) t.overlaps 0 (fun j ->
     line t j; let o = Iarray.Refined.get t.overlaps j in
     overlap_right_def t j o; plain_overlap_def t j o; within_def 1 (Iarray.length t.watersheds) o.o_watershed; within_def 1 (Iarray.length t.villages) o.o_village;
-    reads t.watersheds (o.o_watershed - 1); reads t.villages (o.o_village - 1);
+    Keyed.reads t.watersheds (o.o_watershed - 1); Keyed.reads t.villages (o.o_village - 1);
     if j = 0 then Vox_iarray.at_outside t.overlaps (j - 1)
     else begin line t (j - 1); before_def (overlap_watershed t (j - 1)) (overlap_village t (j - 1)) o.o_watershed o.o_village end);
   same_lines (overlaps_fit t) (plain_sum t) t.villages 0 (fun j ->

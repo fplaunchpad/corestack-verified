@@ -1,5 +1,5 @@
 (* What the results of parts A and B mean, in the words of the rule and on the lines of the
-   tables. Each law is about the record that [Whole.run] returns. *)
+   tables. Each law is about the record that [Whole.run_in] returns. *)
 open Tables
 open Figures
 open Results

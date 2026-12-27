@@ -31,6 +31,11 @@ let[@def] rec best (largest : bool) (key : (int -> int) @ total stateless) (scor
   else -1
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
+(* A number read in two ways. *)
+let (reads @ total) (a : int iarray) (i : int) :
+    {u : unit | match Vox_iarray.at a i with Some v -> 0 <= i && i < Iarray.length a && item a i = v | None -> (i < 0 || Iarray.length a <= i) && item a i = 0} =
+  item_def a i; if 0 <= i && i < Iarray.length a then Vox_iarray.at_get a i else Vox_iarray.at_outside a i
+
 (* [n] places of some array, to be written over. *)
 let (space @ total) (room : int iarray) (n : {n : int | 0 <= n && n <= Iarray.length room}) : {a : int iarray | Iarray.length a = n} = Vox_iarray.sub room 0 n
 
