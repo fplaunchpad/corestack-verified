@@ -1,0 +1,328 @@
+(* From the numbers of the files to crops, drought, runoff and water balance of one watershed.
+   Specification.
+
+   A pixel is a row and a column of the grid of the land cover maps. Everything is said of pixels
+   by these two numbers, for all of them, so no map, window or layer of the program is named. *)
+open Stages
+open Parts
+open Shared_whole
+open Exact
+
+(* {1 What is given} *)
+
+(* The land cover map of a crop year: a byte for each pixel, 1 to 13 for a class of land. *)
+type cover = { year : int; frame : frame; raster : Outline_map.raster }
+
+(* The bins of slope. Slopes are in hundredths of a degree. Bin [k] begins at [starts.(k)] and has
+   the gradient [middles.(k)], in millionths. *)
+type bins = { starts : int iarray; middles : int iarray }
+
+(* The area of a pixel of each row of a grid from row [first] on, in square centimetres. *)
+type ground = { frame : frame; first : int; cm2 : int iarray }
+
+(* The daily rain from 26 June 2017 in micrometres, the evapotranspiration of each fortnight from
+   1 July 2017, and the weather of the seasons. The indices of drought are in [weather]. *)
+type climate = { name : string; rain : int iarray; et : int iarray; weather : Season_spec.weather }
+
+type outline = (number * number) list list list
+
+type input = {
+  name : string;       (* of the watershed *)
+  outline : outline;   (* parts, each an outer ring and its holes, each the corners in order *)
+  covers : cover list;
+  soil : sheet;        (* codes of the soil map *)
+  slope : sheet;
+  bins : bins;
+  ground : ground;
+  climate : climate;
+}
+
+(* {1 The scene}  The same with every place in units. *)
+
+let[@def] rec ring_of (l : (number * number) list) : Outline_spec.ring =
+  match l with [] -> [] | (x, y) :: rest -> { x = units x; y = units y } :: ring_of rest
+let[@def] rec part_of (l : (number * number) list list) : Outline_spec.part =
+  match l with [] -> [] | r :: rest -> ring_of r :: part_of rest
+let[@def] rec region_of (l : outline) : Outline_spec.region =
+  match l with [] -> [] | p :: rest -> part_of p :: region_of rest
+
+type scene = {
+  grid : Outline_spec.grid;
+  region : Outline_spec.region;
+  covers : cover list;
+  soil : layer;
+  slope : layer;
+  bins : bins;
+  ground : ground;
+}
+
+let[@def] scene_of (i : input) : scene =
+  { grid = grid_of (i.ground : ground).frame; region = region_of i.outline; covers = i.covers; soil = layer_of i.soil;
+    slope = layer_of i.slope; bins = i.bins; ground = i.ground }
+
+(* {1 A pixel} *)
+
+let[@def] rec cover_of (l : cover list) (j : int) : cover option =
+  match l with [] -> None | t :: rest -> if j = 0 then Some t else cover_of rest (j - 1)
+
+(* The code of a pixel in year [j], as in [Zone]. Its centre decides whether it is inside, and the
+   value is the one in the same row and column of the map. *)
+let[@def] code (s : scene) (j : int) (r : int) (c : int) =
+  match cover_of s.covers j with
+  | Some t -> Zone.meaning (Outline_spec.belongs s.grid s.region r c) (Outline_map.value_at t.raster r c)
+  | None -> 15
+
+(* The bin of a slope: the last one, from bin [k] on, that begins at it or below. *)
+let[@def] rec bin_from (b : bins) (slope : int) (k : int) : int =
+  if 0 <= k && k < Iarray.length b.starts - 1 && Join_spec.cell b.starts (k + 1) <= slope then bin_from b slope (k + 1) else k
+[@@decreases let k : int = k in if 0 <= k && k < Iarray.length b.starts then Iarray.length b.starts - k else 0]
+
+(* The gradient that stands for a slope. A slope that is missing or above 90 degrees has none. *)
+let[@def] gradient (b : bins) (slope : int) =
+  if 0 <= slope && slope <= 9_000 then Join_spec.cell b.middles (bin_from b slope 0) else -1
+
+let[@def] land_at (s : scene) (j : int) (r : int) (c : int) : Land_spec.land_ =
+  { kind = Land_spec.kind_of (code s j r c); soil = under s.soil s.grid r c; gradient =
+    gradient s.bins (under s.slope s.grid r c) }
+
+let[@def] ground_at (g : ground) (r : int) = Join_spec.cell g.cm2 (r - g.first)
+
+(* {1 Sums over all pixels}  A measure weighs a pixel, as in [Land_spec]. *)
+
+(* The [n] pixels of row [r] from column [col] on. *)
+let[@def] rec line (m : Land_spec.measure) (s : scene) (j : int) (r : int) (col : int) (n : int) =
+  if 0 < n then
+    line m s j r col (n - 1)
+    + (if Land_spec.counts (code s j r (col + (n - 1)))
+       then Arith.times (Land_spec.weight m (land_at s j r (col + (n - 1)))) (ground_at s.ground r) else 0)
+  else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The [n] rows from row [row] on, each with [width] pixels. *)
+let[@def] rec lines (m : Land_spec.measure) (s : scene) (j : int) (row : int) (n : int) (col : int) (width : int) =
+  if 0 < n then lines m s j row (n - 1) col width + line m s j (row + (n - 1)) col width else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* All pixels less than a million million rows and columns from the corner of the grid. An outline
+   with a pixel further away is refused. *)
+let[@def] total (m : Land_spec.measure) (s : scene) (j : int) =
+  lines m s j (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000
+
+let[@def] class_ (s : scene) (j : int) (g : int) = total (Land_spec.Class g) s j
+
+(* {1 Crops}  Class 0 is land without data. *)
+
+let[@def] is_year (y : Crops_spec.year) (s : scene) (j : int) =
+  y.kharif = class_ s j 8 && y.other = class_ s j 9 && y.double = class_ s j 10 && y.triple = class_ s j 11
+  && y.gap = class_ s j 0 && y.zone = total Land_spec.Land s j + class_ s j 0
+
+(* The list holds the years from [j] up to and without [m]. *)
+let[@def] rec are_years (ys : Crops_spec.good list) (s : scene) (j : int) (m : int) =
+  match ys with
+  | [] -> m <= j
+  | y :: rest -> j < m && is_year y s j && are_years rest s (j + 1) m
+
+(* {1 Drought} *)
+
+(* Land with a crop in kharif, -1 when a pixel of the year has no data or there is no pixel. *)
+let[@def] kharif (s : scene) (j : int) =
+  if class_ s j 0 = 0 && 0 < total Land_spec.Land s j then class_ s j 8 + class_ s j 10 + class_ s j 11 else -1
+
+let[@def] rec kharif_sum (s : scene) (n : int) =
+  if 0 < n then Balance_spec.plus (kharif_sum s (n - 1)) (kharif s (n - 1)) else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The season of year [j], cut out of the weather. The sown land is given 8 times, and the usual
+   land is the sum of 8 years. *)
+let[@def] is_season (z : Drought_spec.season) (x : Season_spec.weather) (s : scene) (j : int) =
+  z.onset = Season_spec.onset_of (Join_spec.cell x.onset j)
+  && Iarray.length z.rain = 25 && Iarray.length z.normal = 25 && Iarray.length z.spi = 22
+  && Iarray.length z.vci = 22 && Iarray.length z.mai = 22
+  && Season_spec.weeks z.rain x.rain j 25 && Season_spec.weeks z.normal x.normal j 25
+  && Season_spec.indices z.spi x j 22 && Season_spec.windows z.vci x.vci j 22 && Season_spec.windows z.mai x.mai j 22
+  && z.sown = (if kharif s j < 0 then -1 else 8 * kharif s j) && z.usual = kharif_sum s 8
+
+let[@def] is_drought (d : Season_join.drought) (x : Season_spec.weather) (s : scene) (j : int) =
+  is_season d.season x s j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
+  && Pixel_kernel.same d.windows (Season_spec.classes d.season) && d.dry_spell = Season_spec.spell d.season
+
+let[@def] rec are_droughts (ds : Season_join.drought list) (x : Season_spec.weather) (s : scene) (j : int) (m : int) =
+  match ds with
+  | [] -> m <= j
+  | d :: rest -> j < m && is_drought d x s j && are_droughts rest x s (j + 1) m
+
+(* {1 Runoff}  As in [Join_spec], with sums over all pixels. *)
+
+let[@def] day_in (s : scene) (wet : bool) (rain : int iarray) (j : int) (q : int) (d : int) =
+  if Spec.at rain d < 0 || Spec.gaps rain d > 0 then -1
+  else if total Land_spec.Land s j <= 0 then -1
+  else
+    Arith.over
+      (total (Land_spec.Volume (wet, q, Join_spec.column (Spec.wetness (Spec.five rain d)), Spec.at rain d)) s j)
+      (total Land_spec.Land s j)
+
+(* The runoff of day [d]. With [wet] rain on water runs off. *)
+let[@def] day (s : scene) (wet : bool) (rain : int iarray) (d : int) =
+  let j = Join_spec.year_of d 0 in day_in s wet rain j (Join_spec.season_of d j) d
+
+(* [q] has the runoff of the days from 1 July 2017, which is day 5. *)
+let[@def] rec holds_days (q : int iarray) (s : scene) (wet : bool) (rain : int iarray) (k : int) (m : int) =
+  if 0 <= k && k < m then Join_spec.cell q k = day s wet rain (k + 5) && holds_days q s wet rain (k + 1) m else true
+[@@decreases let k : int = k in let m : int = m in if 0 <= k && k < m then m - k else 0]
+
+(* The land without data of the years from [j] up to and without [m]. *)
+let[@def] rec are_gaps (l : int list) (s : scene) (j : int) (m : int) =
+  match l with [] -> m <= j | a :: rest -> j < m && a = class_ s j 0 && are_gaps rest s (j + 1) m
+
+(* {1 What is refused} *)
+
+type condition =
+  | Names     (* the outline and the climate have one name, which is not empty *)
+  | Numbers   (* every number of a place is a whole number of units, and pixels have a size *)
+  | Years     (* the maps are those of 2017, 2018 and so on, from 1 to 80 *)
+  | Frames    (* the maps and the ground areas are of one grid, and the maps have one size *)
+  | Bytes     (* each map has a byte for each pixel *)
+  | Cells     (* soil and slope have as many cells in each row as they say *)
+  | Bins      (* the bins begin at 0, each after the one before, and each has a gradient *)
+
+let[@def] byte_of (s : string) (i : int) =
+  if 0 <= i && i < Outline_map.size s then
+    let i : {i : int | 0 <= i && i < Outline_map.size s} = i in Outline_map.code (Outline_map.byte s i)
+  else -1
+
+(* The first [n] bytes are the same. *)
+let[@def] rec same_bytes (a : string) (b : string) (n : int) =
+  if 0 < n then byte_of a (n - 1) = byte_of b (n - 1) && same_bytes a b (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let[@def] same_name (a : string) (b : string) =
+  1 <= Outline_map.size a && Outline_map.size a = Outline_map.size b && same_bytes a b (Outline_map.size a)
+
+let[@def] rec ring_exact (l : (number * number) list) =
+  match l with [] -> true | (x, y) :: rest -> exact x && exact y && ring_exact rest
+let[@def] rec part_exact (l : (number * number) list list) = match l with [] -> true | r :: rest -> ring_exact r
+  && part_exact rest
+let[@def] rec outline_exact (l : outline) = match l with [] -> true | p :: rest -> part_exact p && outline_exact rest
+let[@def] rec covers_exact (l : cover list) = match l with [] -> true | t :: rest -> frame_exact t.frame && covers_exact rest
+
+let[@def] rec years_from (l : cover list) (year : int) =
+  match l with [] -> true | t :: rest -> year <= 2096 && t.year = year && years_from rest (year + 1)
+
+let[@def] same_frame (a : frame) (b : frame) =
+  Bigint.( = ) (units a.left) (units b.left) && Bigint.( = ) (units a.top) (units b.top)
+  && Bigint.( = ) (units a.wide) (units b.wide) && Bigint.( = ) (units a.high) (units b.high)
+
+let[@def] rec one_frame (l : cover list) (f : frame) (across : int) (down : int) =
+  match l with
+  | [] -> true
+  | t :: rest -> same_frame t.frame f && t.raster.across = across && t.raster.down = down && one_frame rest f across down
+
+let[@def] rec all_whole (l : cover list) = match l with [] -> true | t :: rest -> Outline_map.whole t.raster && all_whole rest
+
+(* Each number from place [i] on is larger than the one before. *)
+let[@def] rec rising (a : int iarray) (i : int) =
+  if 0 < i && i < Iarray.length a then Join_spec.cell a (i - 1) < Join_spec.cell a i && rising a (i + 1) else true
+[@@decreases let i : int = i in if 0 < i && i < Iarray.length a then Iarray.length a - i else 0]
+
+let[@def] good_bins (b : bins) =
+  1 <= Iarray.length b.starts && Iarray.length b.starts <= 9_001 && Iarray.length b.middles = Iarray.length b.starts
+  && Join_spec.cell b.starts 0 = 0 && rising b.starts 1 && Join_spec.within b.middles 0 1_000_000_000 0
+
+let[@def] has_cells (s : sheet) = sized s && Land_spec.has_shape s.cells (Iarray.length s.cells) s.across 0
+
+let[@def] holds (c : condition) (i : input) =
+  match c with
+  | Names -> same_name i.name i.climate.name
+  | Numbers -> frame_exact i.ground.frame && halves i.ground.frame && frame_exact i.soil.frame && frame_exact i.slope.frame
+    && covers_exact i.covers && outline_exact i.outline
+  | Years -> (match i.covers with [] -> false | _ :: _ -> years_from i.covers 2017)
+  | Frames -> (match i.covers with [] -> true | t :: _ -> one_frame i.covers i.ground.frame t.raster.across t.raster.down)
+  | Bytes -> all_whole i.covers
+  | Cells -> has_cells i.soil && has_cells i.slope
+  | Bins -> good_bins i.bins
+
+let[@def] good (i : input) = holds Names i && holds Numbers i && holds Years i && holds Frames i && holds Bytes i
+  && holds Cells i && holds Bins i
+
+type refusal =
+  | Not of condition
+  | No_window of Outline_answer.answer      (* the outline is more than 40,000 rows or columns wide, or too far from the grid *)
+  | No_area of Outline_answer.window * int  (* this row of the outline has no area, or one that is not from 1 to 2,000,000,000 *)
+
+let[@def] is_area (a : int) = 1 <= a && a <= 2_000_000_000
+
+let[@def] refusal_right (i : input) (f : refusal) =
+  let s = scene_of i in
+  match f with
+  | Not c -> holds c i = false
+  | No_window a -> Outline_answer.right s.grid s.region a && (match a with Outline _ -> false | _ -> true)
+  | No_area (w, r) -> Outline_answer.window_right s.grid s.region w && Outline_answer.smallest s.grid s.region w
+    && w.row <= r && r < w.row + w.height && is_area (ground_at s.ground r) = false
+
+(* {1 The answer} *)
+
+type dry = {
+  years : Crops_spec.good list;          (* the areas of each crop year *)
+  crops : Crops_spec.figures list;
+  drought : Season_join.drought list;    (* with the season that each is worked out from *)
+}
+
+type water = {
+  no_data : int list;   (* the land of each year that is left out *)
+  daily_rain : int iarray;
+  runoff : int iarray;  (* of each day *)
+  periods : Balance_spec.period list;
+}
+
+(* The rows and columns that the pixels of the outline are in. *)
+type extent = { row : int; col : int; height : int; width : int }
+
+(* A part of the figures is missing when its stage refused, and then nothing is said of it. *)
+type figures = { extent : extent; dry : dry option; on : water option; off : water option }
+
+type answer = Refused of refusal | Figures of figures
+
+let[@def] rec years_of (l : cover list) = match l with [] -> 0 | _ :: rest -> 1 + years_of rest
+
+let[@def] dry_right (i : input) (d : dry) =
+  let s = scene_of i in let m = years_of i.covers in let x = i.climate.weather in
+  Season_spec.good_weather x m && are_years d.years s 0 m
+  && Crops_spec.all_right 0 (Crops_spec.largest 0 d.years) d.years d.crops && are_droughts d.drought x s 0 m
+
+let[@def] water_right (i : input) (wet : bool) (w : water) =
+  let s = scene_of i in let f = Iarray.length i.climate.et in let rain = i.climate.rain in
+  Iarray.length w.daily_rain = 14 * f && Iarray.length w.runoff = 14 * f && Join_spec.holds_rain w.daily_rain rain 0 (14 * f)
+  && holds_days w.runoff s wet rain 0 (14 * f) && are_gaps w.no_data s 0 (years_of i.covers)
+
+let[@def] same_period (a : Balance_spec.period) (b : Balance_spec.period) =
+  a.first = b.first && a.days = b.days && a.rain = b.rain && a.runoff = b.runoff && a.et = b.et && a.known = b.known
+  && a.change = b.change && a.storage_known = b.storage_known && a.storage = b.storage
+
+let[@def] rec same_periods (l : Balance_spec.period list) (k : Balance_spec.period list) =
+  match l with
+  | [] -> (match k with [] -> true | _ :: _ -> false)
+  | a :: l -> (match k with [] -> false | b :: k -> same_period a b && same_periods l k)
+
+let[@def] balanced (i : input) (w : water) =
+  same_periods w.periods (Join_spec.fortnights w.daily_rain w.runoff i.climate.et (Iarray.length i.climate.et))
+
+let[@def] extent_right (i : input) (e : extent) =
+  let s = scene_of i in
+  0 <= e.height && e.height <= 40_000 && 0 <= e.width && e.width <= 40_000
+  && -999_999_999_999 < e.row && e.row + e.height <= 999_999_999_999 && e.row <= 999_999_999_999
+  && -999_999_999_999 < e.col && e.col + e.width <= 999_999_999_999 && e.col <= 999_999_999_999
+  && Outline_answer.all_framed s.grid e.row e.col e.height e.width (Outline_answer.corners s.region)
+
+(* Each of the [n] rows from row [row] on has an area. *)
+let[@def] rec all_areas (g : ground) (row : int) (n : int) =
+  if 0 < n then is_area (ground_at g (row + (n - 1))) && all_areas g row (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The whole contract. *)
+let[@def] right (i : input) (a : answer) =
+  match a with
+  | Refused f -> refusal_right i f
+  | Figures f -> good i && extent_right i f.extent && all_areas i.ground f.extent.row f.extent.height
+    && (match f.dry with None -> true | Some d -> dry_right i d)
+    && (match f.on with None -> true | Some w -> water_right i true w && balanced i w)
+    && (match f.off with None -> true | Some w -> water_right i false w && balanced i w)
