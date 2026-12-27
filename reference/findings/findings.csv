@@ -760,3 +760,4 @@ utilities,GSMaP v6 may have no new images,utilities/constants.py:351,code read,r
 waterrejuvenation,Watersheds without a drought match are left out,waterrejuvenation/tasks.py:1286,no,refuted: both layers are made from the same watersheds; so it should not occur
 waterrejuvenation,Water bodies of water rejuvenation seem to end one year early,waterrejuvenation/tasks.py:904,no,refuted: swb1 adds a year; so the window is right
 dpr,Seven names of works miss their icon in the KML because of capital letters,dpr/mapping.py:608,run,duplicate of issue 488
+drought,The 500 m drought layer rounds the area sown before it compares it with 75 and 85,computing/drought/local/cropland.py:268,run,issue 991; fix in 992

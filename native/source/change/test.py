@@ -2,7 +2,7 @@
 
 usage: test.py made BUILD [COUNT] [SEED] | test.py real BUILD      BUILD is native/build. A third form, `test.py made RUN ...`, takes a runner.
 Needs rasterio and geopandas, because reference/change/second.py does. Exit status 1 when anything differs that must not."""
-import csv, json, pathlib, random, subprocess, sys
+import csv, json, pathlib, random, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; sys.path[:0] = [str(here.parent), str(root / 'reference/change')]
 from fractions import Fraction as F
@@ -33,7 +33,7 @@ def made(count, seed):
         g = grid(rng); first = rng.randint(1990, 2020); late = first + 3 + rng.randint(0, 3)
         few = rng.choice([list(range(14)) + [14, 15, 77, 254, 255], [6, 8, 10, 12, 1], [0, 255, 6, 9], [6, 6, 6, 12, 8]])
         files = [File(y, g, [rng.choice(few) for _ in range(g.across * g.down)]) for y in (first, first + 1, first + 2, late, late + 1, late + 2)]
-        region = outline(rng, g); return g, region, files, Ground(rng, g.rows(region))
+        region = outline(rng, g) if rng.random() < .97 else []; return g, region, files, Ground(rng, g.rows(region))
     for _ in range(count):
         g, region, files, ground = one(); answer = figures(region, files, ground)
         files[rng.randrange(6)].twice = True
@@ -43,7 +43,7 @@ def made(count, seed):
     # Input with one fault. The rest of it is good, so each answer comes from that fault alone.
     faults = 0
     for _ in range(max(1, count // 25)):
-        for fault in range(24):
+        for fault in range(27):
             g, region, files, ground = one(); k = rng.randrange(1, 6); grids = [g] * 6; answer = None
             if not len(g.rows(region)): continue
             def other(**v): h = Grid(g.x, g.y, g.dx, g.dy, g.across, g.down); [setattr(h, *i) for i in v.items()]; return h
@@ -52,6 +52,9 @@ def made(count, seed):
             elif fault == 2: late = files[3].year - files[2].year; [setattr(f, 'year', f.year - late) for f in files[3:]]; answer = 'years'      # the periods share a year
             elif fault == 22: files[0].year -= 1; answer = 'years'      # each period has a gap
             elif fault == 23: files[5].year += 1; answer = 'years'
+            elif fault == 24: move = rng.choice([-1 - files[0].year, 10_000 - files[5].year, 2**62 - 1 - files[0].year]); [setattr(f, 'year', (f.year + move + 2**62) % 2**63 - 2**62) for f in files]; answer = 'years'
+            elif fault == 25: ground.cells[rng.choice(g.rows(region)) - ground.first] = 0; answer = 'ground'
+            elif fault == 26: files[5].twice = True; h = other(dy=g.dy / 2); grids[5] = h; answer = 'grids'
             elif fault in (3, 4, 5, 6):
                 grids[k] = other(**[dict(x=g.x + g.dx / 1024), dict(y=g.y - g.dy), dict(dx=g.dx * 2), dict(dy=g.dy / 2)][fault - 3]); answer = 'grids'
             elif fault == 7: h = other(across=g.across + 1); files[k] = File(files[k].year, h, [1] * h.across * h.down); answer = 'grids'
@@ -75,6 +78,22 @@ def made(count, seed):
     report('  input that has to be refused, with its reason', sum(i >= count for i in wrong), faults)
     for i in wrong[:3]: print('   ', lines[i][:300], '\n    got ', got[i], '\n    want', want[i])
 
+def through_files(seed):
+    """The runner on files, with two choices of the earth. A total may differ by a square centimetre for each pixel."""
+    rng = random.Random(seed); g, _, regions = world(rng); years = 2017, 2018, 2019, 2022, 2023, 2024
+    values = {y: [rng.choice([0, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13]) if rng.random() < .4 else rng.choice([6, 8, 1]) for _ in range(g.across * g.down)] for y in years}
+    files = [File(y, g, [v or 255 for v in values[y]]) for y in years]; far = n = 0
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); boundaries(t, regions); [tif(t / f'{y}.tif', g, v) for y, v in values.items()]
+        def go(earth, ys): return subprocess.run([str(run), earth, *map(str, (t, t / 'watersheds.json', t / 'layer.zip')), ','.join(map(str, ys)), str(t / 'out.csv')], capture_output=True, text=True)
+        for earth in ('ellipsoid', 'sphere'):
+            got = go(earth, years); rows = list(csv.reader(open(t / 'out.csv')))[1:] if got.returncode == 0 else []; print(got.stderr[:300], end='')
+            want = [(u, k, a, len(g.pixels(o))) for u, o in regions.items() for k, a in enumerate(figures(o, files, Real_ground(g, earth == 'sphere')))]; n += len(want); far += abs(len(rows) - len(want))
+            far += sum(row[:2] != [u, str(k)] or any(abs(int(x) - y) > pixels for x, y in zip(row[2:], a, strict=True)) for row, (u, k, a, pixels) in zip(rows, want))
+        report('  themes of 30 watersheds from files, on two earths', far, n)
+        wrong = [years[3:] + years[:3], (2018, 2017, *years[2:]), (*years[:4], 2024, 2023)]; answers = [go('sphere', ys) for ys in wrong]
+        report('  years in a wrong order, as the files are named', sum(a.returncode == 0 or 'three years in a row' not in a.stderr for a in answers), len(wrong))
+
 def real():
     out = where / 'source-change'; I = [str(where / 'india'), str(where / 'india/watersheds.json'), str(where / 'india/layer.zip')]
     pairs = '2017,2018,2019,2022,2023,2024', '2017,2018,2019,2023,2024,2025'
@@ -95,6 +114,6 @@ def real():
         if theme in ('Deforestation', 'ShrubChange'): print(f'{text}: {far} of {n}, up to {most:.1f} ha. This layer does not belong to its own published raster: reference/change/README.md')
         else: report(text, far, n)
 
-if what == 'made': made(*(int(v) for v in rest + ['3000', '1'][len(rest):]))
+if what == 'made': count, seed = (int(v) for v in rest + ['3000', '1'][len(rest):]); made(count, seed); through_files(seed)
 else: real()
 print('no fault' if not bad else f'{bad} checks failed'); sys.exit(bad > 0)

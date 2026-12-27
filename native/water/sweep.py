@@ -1,12 +1,14 @@
 """Changes every comparison, number, operator, season and field of the definitions, one at a time,
-and asks what notices: Vox with the laws, or the tests. The code is left out, and the changed
-definition itself is run, so this also stands for the same mistake made in definition and code.
+and asks what notices: Vox with the second description or another law, or the tests. The code is
+left out, and the changed definition itself is run, so this also stands for the same mistake made in
+definition and code.
 
-    sweep.py [FILTER]        needs build.sh first; about 25 minutes for all"""
+    sweep.py [FILTER]        needs build.sh first; about 20 minutes for all"""
 import collections, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/water/obj'
-FILES = ('water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_figures', 'water_whole')
+FILES = ('water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_second', 'water_refused', 'water_figures', 'water_whole', 'water_text')
+QUICK = '-smt-assume-verified'
 SWAPS = [(r' <= ', [' < ']), (r' < ', [' <= ']), (r' <> ', [' = ']), (r'(?<=[\w)]) = (?=-?[\w(])', [' <> ']),
  (r' && ', [' || ']), (r' \|\| ', [' && ']), (r'\bnot ', ['']), (r'(?<![\w.])\d[\d_]*Z?\b', None),
  (r'\bKharif\b', ['Rabi']), (r'\bRabi\b', ['Zaid', 'Kharif']), (r'\bZaid\b', ['Rabi']), (r'\bEverywhere\b', ['(Held 1)']),
@@ -41,10 +43,14 @@ def judge(mutant):
         (t/f'{name}.ml').write_text(text)
         s = (t/'run.ml').read_text(); assert 'Water_kernel.answer_of i' in s
         (t/'run.ml').write_text(s.replace('Water_kernel.answer_of i', 'Water_valid.answer i'))
-        for f in FILES:
-            r = run([voxc, '-c', f + '.ml'], t)
-            if r.returncode: return ('definition refused' if f in FILES[:2] else 'law') if 'could not be proved' in r.stdout + r.stderr else 'does not compile'
-        r = run([voxc, *(f + '.cmx' for f in ('values', 'rounding', 'water_spec', 'water_valid')), 'run.ml', '-o', 'p'], t)
+        # the second description first, with the laws that it uses taken as proved, and then these laws;
+        # the files after them are compiled again, to be linked
+        for f, *skip in [('water_spec',), ('water_valid',), ('water_laws', QUICK), ('water_accept', QUICK), *((f,) for f in FILES[4:]), ('water_laws',), ('water_accept',), *((f, QUICK) for f in FILES[4:])]:
+            r = run([voxc, *skip, '-c', f + '.ml'], t)
+            if r.returncode:
+                if 'could not be proved' not in r.stdout + r.stderr: return 'does not compile'
+                return 'definition refused' if f in FILES[:2] else 'second description' if f in FILES[4:6] else 'law'
+        r = run([voxc, *(f + '.cmx' for f in ('values', 'rounding', *FILES)), 'run.ml', '-o', 'p'], t)
         if r.returncode: return 'does not compile'
         try: r = subprocess.run([sys.executable, str(here/'test.py'), '1500', str(t/'p')], capture_output=True, text=True, timeout=120)
         except subprocess.TimeoutExpired: return 'test'
@@ -53,7 +59,7 @@ if __name__ == '__main__':
     todo = [m for n in ('water_spec', 'water_valid') for m in mutants(n)]
     if len(sys.argv) > 1: todo = [m for m in todo if sys.argv[1] in f'{m[0]}:{m[1]}:']
     seen = collections.Counter()
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(3) as pool:
         for m, verdict in zip(todo, pool.map(judge, todo)):
             seen[verdict] += 1; print(f'{verdict:18} {m[0]}:{m[1]}: {m[2]} -> {m[3]}', flush=True)
     print(len(todo), dict(seen)); sys.exit(seen['NOT NOTICED'] > 0)

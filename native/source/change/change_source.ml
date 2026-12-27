@@ -13,6 +13,7 @@ let[@def] numbers (s : source) = good_corner s.a.corner && all_taken s.outline
 
 (* Three years in a row, and then three more. *)
 let[@def] periods (s : source) =
+  good_year s.a.year && good_year s.f.year &&
   s.b.year = s.a.year + 1 && s.c.year = s.b.year + 1 && s.c.year < s.d.year && s.e.year = s.d.year + 1 && s.f.year = s.e.year + 1
 
 let[@def] one_grid (s : source) =

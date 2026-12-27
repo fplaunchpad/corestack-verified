@@ -347,30 +347,105 @@ let (plane @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total
   rows_area at ground z cells g row col width n; window at ground g row n col width no_code;
     window at ground 15 row n col width none
 
-(* {1 Ground areas}  [cells] has the area of a pixel for each row of the grid from row [first] on. *)
+(* {1 Some place}  Within 10^12 rows and columns of the corner, as in [everywhere]. *)
+
+let[@def] rec in_row (at : (place -> bool) @ total) (r : int) (from : int) (n : int) =
+  if 0 < n then at { r; c = from + (n - 1) } || in_row at r from (n - 1) else false
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let[@def] rec in_rows (at : (place -> bool) @ total) (row : int) (n : int) (col : int) (width : int) =
+  if 0 < n then in_row at (row + (n - 1)) col width || in_rows at row (n - 1) col width else false
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let[@def] some (at : (place -> bool) @ total) =
+  in_rows at (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000
+
+let rec (row_has @ total) (at : (place -> bool) @ total) (r : int) (from : int) (n : {n : int | 0 <= n && n <= 2_000_000_000_000})
+    (i : {i : int | 0 <= i && i < n && at { r; c = from + i }}) : {u : unit | in_row at r from n} =
+  in_row_def at r from n; if i = n - 1 then () else row_has at r from (n - 1) i
+[@@decreases let n : int = n in n]
+
+let rec (rows_have @ total) (at : (place -> bool) @ total) (row : int) (n : {n : int | 0 <= n && n <= 2_000_000_000_000})
+    (col : int) (width : {n : int | 0 <= n && n <= 2_000_000_000_000}) (i : {i : int | 0 <= i && i < n})
+    (j : {j : int | 0 <= j && j < width && at { r = row + i; c = col + j }}) : {u : unit | in_rows at row n col width} =
+  in_rows_def at row n col width;
+  if i = n - 1 then row_has at (row + (n - 1)) col width j else rows_have at row (n - 1) col width i j
+[@@decreases let n : int = n in n]
+
+let rec (row_none @ total) (at : (place -> bool) @ total) (r : int) (from : int) (n : {n : int | 0 <= n
+    && n <= 2_000_000_000_000})
+    (none : ((p : place) -> {u : unit | at p = false}) @ total) : {u : unit | in_row at r from n = false} =
+  in_row_def at r from n; if n = 0 then () else begin none { r; c = from + (n - 1) }; row_none at r from (n - 1) none end
+[@@decreases let n : int = n in n]
+
+let rec (rows_none @ total) (at : (place -> bool) @ total) (row : int) (n : {n : int | 0 <= n && n <= 2_000_000_000_000})
+    (col : int) (width : {n : int | 0 <= n && n <= 2_000_000_000_000})
+    (none : ((p : place) -> {u : unit | at p = false}) @ total) : {u : unit | in_rows at row n col width = false} =
+  in_rows_def at row n col width;
+  if n = 0 then () else begin row_none at (row + (n - 1)) col width none; rows_none at row (n - 1) col width none end
+[@@decreases let n : int = n in n]
+
+(* There is one when a place is one, and none when no place is. *)
+let (there_is @ total) (at : (place -> bool) @ total) (p : {p : place | -1_000_000_000_000 <= p.r && p.r < 1_000_000_000_000
+      && -1_000_000_000_000 <= p.c && p.c < 1_000_000_000_000 && at p}) : {u : unit | some at} =
+  some_def at;
+  rows_have at (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 (p.r + 1_000_000_000_000)
+    (p.c + 1_000_000_000_000)
+
+let (there_is_none @ total) (at : (place -> bool) @ total) (none : ((p : place) -> {u : unit | at p = false}) @ total) :
+    {u : unit | some at = false} =
+  some_def at; rows_none at (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 none
+
+(* A place of a window with [at], or none. *)
+let rec (find_in_row @ total) (at : (place -> bool) @ total) (value : ((p : place) -> {b : bool | b = at p}) @ total) (r : int)
+    (from : int) (n : {n : int | 0 <= n && n <= 40_000}) :
+    {a : place option | match a with None -> in_row at r from n = false | Some p -> at p} =
+  ghost_ (in_row_def at r from n);
+  if n = 0 then None else begin
+    let p = { r; c = from + (n - 1) } in if value p then Some p else find_in_row at value r from (n - 1)
+  end
+[@@decreases let n : int = n in n]
+
+let rec (find @ total) (at : (place -> bool) @ total) (value : ((p : place) -> {b : bool | b = at p}) @ total) (row : int)
+    (n : {n : int | 0 <= n && n <= 40_000}) (col : int) (width : {n : int | 0 <= n && n <= 40_000}) :
+    {a : place option | match a with None -> in_rows at row n col width = false | Some p -> at p} =
+  ghost_ (in_rows_def at row n col width);
+  if n = 0 then None else match find_in_row at value (row + (n - 1)) col width with
+    | Some p -> Some p | None -> find at value row (n - 1) col width
+[@@decreases let n : int = n in n]
+
+(* {1 Ground areas}  [cells] has the area of a pixel in square centimetres for each row of the grid from row [first] on. An area
+   of 0 is none. *)
 type ground = { first : int; cells : Zone.areas }
 
 let[@def] ground_at (g : ground) (r : int) = Zone.area_at g.cells (r - g.first)
 
-(* There is an area for each of the [n] rows from [row] on. *)
-let[@def] has_ground (g : ground) (row : int) (n : int) = n = 0 || (g.first <= row && row + n <= g.first + Iarray.length g.cells)
-
 (* 1 for a row without an area. *)
-let[@def] lacks (g : ground) (r : int) = if g.first <= r && r < g.first + Iarray.length g.cells then 0 else 1
+let[@def] lacks : ground -> (int -> int) @ total = fun g r -> if 0 < (ground_at g) r then 0 else 1
+
+(* There is an area for each of the [n] rows from [row] on. *)
+let[@def] rec has_ground (g : ground) (row : int) (n : int) =
+  if 0 < n then (lacks g) (row + (n - 1)) = 0 && has_ground g row (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let rec (row_has_ground @ total) (g : ground) (row : int) (n : {n : int | 0 <= n && has_ground g row n})
+    (i : {i : int | 0 <= i && i < n}) : {u : unit | (lacks g) (row + i) = 0} =
+  has_ground_def g row n; if i = n - 1 then () else row_has_ground g row (n - 1) i
+[@@decreases let n : int = n in n]
 
 (* No pixel that is inside is in a row without an area. *)
 let[@def] all_have_ground (at : (place -> int) @ total) (g : ground) = everywhere at (lacks g) 15 = 0
 
 (* This is so when each row of a window has one, and all pixels that are inside are in the window. *)
 let (window_has_ground @ total) (at : (place -> int) @ total) (g : ground) (row : int) (n : int) (col : int)
-    (width : {w : int | has_ground g row n})
+    (width : {w : int | 0 <= n && has_ground g row n})
     (outside : ((r : int) -> (c : {c : int | out row n col width r c}) -> {u : unit | at { r; c } = 15}) @ total) :
       {u : unit | all_have_ground at g} =
-  has_ground_def g row n; all_have_ground_def at g;
+  all_have_ground_def at g;
   let ground = lacks g in
   let (zero @ total) (p : place) : {u : unit | weight at ground 15 p = 0} =
-    weight_def at ground 15 p; meant_def 15 (at p); lacks_def g p.r; out_def row n col width p.r p.c;
-    if out row n col width p.r p.c then outside p.r p.c else () in
+    weight_def at ground 15 p; meant_def 15 (at p); out_def row n col width p.r p.c;
+    if out row n col width p.r p.c then outside p.r p.c else row_has_ground g row n (p.r - row) in
   everywhere_def at ground 15; over_zero at ground 15 (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000)
     2_000_000_000_000 zero
 
@@ -433,6 +508,9 @@ let[@def] same_units (a : binary) (b : binary) = taken a && taken b && Bigint.eq
 
 (* The same number, also when it is written in two ways, such as 1 * 2^1 and 2 * 2^0. *)
 let[@def] same_number (a : binary) (b : binary) = (a.m = b.m && a.e = b.e) || same_units a b
+
+(* A year is from 0 to 9999, so that the next one is a larger number. *)
+let[@def] good_year (y : int) = 0 <= y && y <= 9999
 
 (* The pixels of the two are in the same places. *)
 let[@def] same_grid (a : file) (b : file) =

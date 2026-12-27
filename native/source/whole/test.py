@@ -41,6 +41,22 @@ def chintamani(workers):
     bad += int(other != 25 or max(gaps) > 5)
     return bad
 
+# {1 The table and the soil map}
+def table(path=native/'runoff/table.ml'):
+    """All 7,272 retentions of runoff/table.ml against the curve numbers and the formula in join/second.py."""
+    text = path.read_text().split('[:')[1].split(':]')[0]; have = [int(v) for v in text.split(';') if v.strip()]
+    want = [v for c in ('trees', 'grass', 'shrub', 'bare', 'crops', 'built') for g in range(4) for b in range(101)
+            for v in (R(c, g, b) if c != 'grass' else [None]*3)]
+    differ = sum(a != b for a, b in zip(have, want, strict=True) if b is not None)
+    print(f'table: {sum(b is not None for b in want)} of {len(have)} retentions compared, {differ} differ'); return differ
+def no_soil():
+    """A cell of the soil map without a code has to stay one, and then there is no runoff: prepare.py on a map with one such cell."""
+    keep = prepare.raw
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); prepare.raw = t; (t/'soil-7-9.json').write_text(json.dumps(dict(b=[[2, -128], [0, 3]])))
+        prepare.table('soil', prepare.SOIL, t); prepare.raw = keep; got = np.fromfile(t/'soil.bin', '<i4').tolist()
+    print('a soil cell without a code:', got); return got != [2, -1, 0, 3]
+
 # {1 Made-up input}
 def number(g, v):
     """The same number as a float or as a fraction."""
@@ -61,14 +77,16 @@ def made(seed):
     dx, dy = step(), step(); west, north = F(pick(-9000, 9000), 64), F(pick(-5000, 5000), 64); w, h = pick(2, 15), pick(2,
         15); years = 9 if g.random() < .85 else pick(1, 8)
     fine = 2 if g.random() < .5 else 8
-    def corner(a, b, s): cx, cy = pick(-2*s, (w+2)*s), pick(-2*s, (h+2)*s); return west+F(cx, s)*dx, north-F(cy, s)*dy
+    within = g.random() < .75; over = 0 if within else 2      # most outlines stay on the maps
+    def corner(a, b, s): cx, cy = pick(-over*s, (w+over)*s), pick(-over*s, (h+over)*s); return west+F(cx, s)*dx, north-F(cy, s)*dy
     def ring(): return [corner(0, 0, fine) for _ in range(pick(3, 8))]
     outline = [[ring() for _ in range(pick(1, 4))] for _ in range(pick(1, 4))]
-    if g.random() < .5: outline.append([[(west-dx, north+dy), (west+(w-1)*dx, north+dy), (west+(w-1)*dx, north-(h-1)*dy),
+    if not within and g.random() < .5: outline.append([[(west-dx, north+dy), (west+(w-1)*dx, north+dy), (west+(w-1)*dx, north-(h-1)*dy),
         (west-dx, north-(h-1)*dy)]])
-    kinds = g.integers(1, 14, pick(1, 6)); holes = g.random() < .4
+    kinds = g.integers(1, 14, pick(1, 6)); holes = g.random() < (.1 if within else .4)
+    shares = [g.dirichlet(np.ones(len(kinds))) for _ in range(years)]   # some years have less sown land than others
     maps = [np.where(g.random((h, w)) < (.1 if holes else 0), g.choice([0, 14, 77, 254, 255], (h, w)),
-        g.choice(kinds, (h, w))) for _ in range(years)]
+        g.choice(kinds, (h, w), p=shares[j])) for j in range(years)]
     def sheet(values, small):
         """A part of a grid that has all pixels of the window, or with [small] perhaps not."""
         sx, sy = step(), step(); row, col = pick(-50, 50), pick(-50, 50); m = 0 if small else 3
@@ -112,14 +130,14 @@ def wanted(facts):
         y in corners) < north-(r+F(1, 2))*dy+(F(1, 2**60)) and north-(r+F(1, 2))*dy < max(y for _, y in corners)]
     lack = [r for r in top if not 0 <= r-first < len(cm2)]
     if lack: return {'refused': 'no area'}, None
-    land = {}; fine = True; count = beyond = 0
+    land = {}; lacks = set(); count = beyond = 0
     for r in top:
         for c in range(-20, 40):
             x, y = west+(c+F(1, 2))*dx, north-(r+F(1, 2))*dy
             if not inside(outline, x, y): continue
             count += 1; s, d = under(soil, x, y), under(slope, x,
                 y); b = -1 if not 0 <= d <= 9000 else max(k for k in range(50) if BINS['starts'][k] <= d)
-            fine &= s in GRP and b >= 0; here = 0 <= r < h and 0 <= c < w; beyond += not here
+            lacks |= ({'soil'} if s not in GRP else set())|({'slope'} if b < 0 else set()); here = 0 <= r < h and 0 <= c < w; beyond += not here
             for j in range(years):
                 v = int(maps[j][r, c]) if here else 255; land.setdefault((v if 1 <= v <= 13 else 0, s, b),
                     [0]*years)[j] += int(cm2[r-first])
@@ -131,7 +149,8 @@ def wanted(facts):
         o['years'] = [[x[7], x[8], x[9], x[10], x[13],
             sum(x)] for x in areas]; o['crops'] = crops(areas); o['drought'] = [sum(drought(areas, j, W),
             []) for j in range(years)]
-    if fine:
+    o['lacks'] = lacks
+    if not lacks:
         parts = [[(cover(c, s), GRP[g], binof(BINS['middles'][b]), x) for (c, g, b),
             x in land.items() if c] for s in range(3)]; sums = {}
         def runoff(d, flows):
@@ -148,7 +167,7 @@ def wanted(facts):
     return o, (count, beyond)
 def one(seeds):
     made_ = [made(s) for s in seeds]; seen = {k: 0 for k in ('inputs', 'no area', 'no crops', 'no water', 'pixels',
-        'beyond the map', 'figures', 'missing', 'WRONG')}
+        'beyond the map', 'figures', 'missing', *[f'weeks of class {c}' for c in range(4)], 'WRONG')}
     with tempfile.TemporaryDirectory() as t:
         p = pathlib.Path(t)/'cases.json'; p.write_text(json.dumps([c for c, _ in made_]))
         lines = subprocess.run([run, 'cases', p], check=True, capture_output=True, text=True).stdout.splitlines()
@@ -164,21 +183,23 @@ def one(seeds):
                 o.get('refused'), w.get('refused'))
             continue
         seen['pixels'] += n[0]; seen['beyond the map'] += n[1]; same([o['ok']], [w['ok']],
-            'crops accepted'); seen['no crops'] += not w['ok']
+            'crops accepted'); seen['no crops'] += not w['ok']; same([o.get('why', '')], ['' if w['ok'] else 'weather'], 'reason')
         if w['ok'] and o['ok']:
             same(sum(o['years'], []), sum(w['years'], []), 'years'); same(sum(o['crops'], []), w['crops'], 'crops')
-            for a, b in zip(o['drought'], w['drought'], strict=True): same([a['onset'], a['spell']]+a['labels']+a['windows'], b,
-                'drought')
+            for a, b in zip(o['drought'], w['drought'], strict=True):
+                same([a['onset'], a['spell']]+a['labels']+a['windows'], b, 'drought')
+                for k in b[2:27]: seen[f'weeks of class {k}'] += 1
         seen['no water'] += 'on' not in w
         for k in ('on', 'off'):
             same([o[k]['ok']], [k in w], k+' accepted')
+            if k not in w: same([o[k]['why'].split(' ')[0] in w['lacks']], [True], 'reason')
             if k in w and o[k]['ok']: same(o[k]['daily'], w[k]['daily'], k); same(sum(o[k]['balance'], []), w[k]['balance'],
                 k); same(o[k]['no_data'], w['no_data'], k)
     return seen
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 600; workers = int(sys.argv[2]) if len(sys.argv) > 2 else 3; t = time.time()
-    bad = chintamani(workers); print(f'{time.time()-t:.0f} s'); t = time.time()
+    bad = table()+no_soil()+chintamani(workers); print(f'{time.time()-t:.0f} s'); t = time.time()
     with ProcessPoolExecutor(workers) as pool: parts = list(pool.map(one, [range(k, min(k+20, n)) for k in range(0, n, 20)]))
     seen = {k: sum(p[k] for p in parts) for k in parts[0]}; print('made-up input:',
         ', '.join(f'{v} {k}' for k, v in seen.items()), f'in {time.time()-t:.0f} s')

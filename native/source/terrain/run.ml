@@ -50,8 +50,8 @@ let head = String.concat "," (List.concat_map (fun s ->
 
 let reason : Terrain_source.refusal -> string = function
   | Numbers -> "numbers" | Years -> "years" | Grids -> "grids" | Bytes -> "bytes" | Centres -> "centres" | Large -> "large"
-  | Outline a -> Shared_files.why a | Ground _ -> "ground" | Own_outline a -> "own " ^ Shared_files.why a | Own_ground _ ->
-    "own ground"
+  | Outline a -> Shared_files.why a | Ground _ -> "ground" | Own_outline a -> "own " ^ Shared_files.why a
+  | Own_ground _ -> "own ground" | Unreached _ -> "unreached" | Own_unreached _ -> "own unreached" | Unseen -> "unseen"
 
 let labels dir boundaries shape forms years c rule number out =
   let raster y = Wcs.read (Filename.concat dir (string_of_int y ^ ".tif")) in

@@ -65,6 +65,8 @@ let[@def] scene_of (i : input) : scene =
 let[@def] rec cover_of (l : cover list) (j : int) : cover option =
   match l with [] -> None | t :: rest -> if j = 0 then Some t else cover_of rest (j - 1)
 
+let[@def] rec years_of (l : cover list) = match l with [] -> 0 | _ :: rest -> 1 + years_of rest
+
 (* The code of a pixel in year [j], as in [Zone]. Its centre decides whether it is inside, and the
    value is the one in the same row and column of the map. *)
 let[@def] code (s : scene) (j : int) (r : int) (c : int) =
@@ -143,7 +145,7 @@ let[@def] is_season (z : Drought_spec.season) (x : Season_spec.weather) (s : sce
   && z.sown = (if kharif s j < 0 then -1 else 8 * kharif s j) && z.usual = kharif_sum s 8
 
 let[@def] is_drought (d : Season_join.drought) (x : Season_spec.weather) (s : scene) (j : int) =
-  is_season d.season x s j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
+  d.ok && is_season d.season x s j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
   && Pixel_kernel.same d.windows (Season_spec.classes d.season) && d.dry_spell = Season_spec.spell d.season
 
 let[@def] rec are_droughts (ds : Season_join.drought list) (x : Season_spec.weather) (s : scene) (j : int) (m : int) =
@@ -259,6 +261,81 @@ let[@def] refusal_right (i : input) (f : refusal) =
   | No_area (w, r) -> Outline_answer.window_right s.grid s.region w && Outline_answer.smallest s.grid s.region w
     && w.row <= r && r < w.row + w.height && is_area (ground_at s.ground r) = false
 
+(* {1 What the figures need}  The finished stages ask this of their input. *)
+
+(* All land of the year, with data or without. *)
+let[@def] zone_of (s : scene) (j : int) = total Land_spec.Land s j + class_ s j 0
+
+let[@def] inside (s : scene) (r : int) (c : int) = Outline_spec.belongs s.grid s.region r c
+let[@def] soil_known (s : scene) (r : int) (c : int) = 0 <= Join_spec.group (under s.soil s.grid r c)
+let[@def] slope_known (s : scene) (r : int) (c : int) = 0 <= Join_spec.slope (gradient s.bins (under s.slope s.grid r c))
+
+(* Soil and slope are known for each pixel inside among the [n] of row [r] from column [col] on. *)
+let[@def] rec known_line (s : scene) (r : int) (col : int) (n : int) =
+  if 0 < n then
+    let c : int = col + (n - 1) in
+    (inside s r c = false || (soil_known s r c && slope_known s r c)) && known_line s r col (n - 1)
+  else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+let[@def] rec known_lines (s : scene) (row : int) (n : int) (col : int) (width : int) =
+  if 0 < n then known_line s (row + (n - 1)) col width && known_lines s row (n - 1) col width else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The land with data of the first [m] years is at most 200 km2 in each. *)
+let[@def] rec land_fits (s : scene) (m : int) =
+  if 0 < m then total Land_spec.Land s (m - 1) <= 2_000_000_000_000 && land_fits s (m - 1) else true
+[@@decreases let m : int = m in if 0 < m then m else 0]
+
+(* There is rain for the 5 days before 1 July 2017 and for each day of the fortnights, and a map for each day. *)
+let[@def] days_fit (rain : int) (fortnights : int) (years : int) =
+  0 <= fortnights && fortnights <= 2_800 && rain <= 40_000 && 14 * fortnights + 5 <= rain
+  && 14 * fortnights + 5 <= Join_spec.july years
+
+(* Up to 2 m a day and 1 km a fortnight. -1 is a missing value. *)
+let[@def] good_rain (rain : int iarray) = Join_spec.within rain (-1) 2_000_000 0
+let[@def] good_et (et : int iarray) = Join_spec.within et (-1) 1_000_000_000 0
+
+(* Places by year, row and column, all inside, each with another land than the one before it: they are in the order of
+   [Land_tree.before]. *)
+type spot = { year : int; r : int; c : int }
+let[@def] land_of (s : scene) (p : spot) = land_at s p.year p.r p.c
+let[@def] rec kinds (s : scene) (m : int) (l : spot list) =
+  match l with
+  | [] -> true
+  | p :: rest -> 0 <= p.year && p.year < m && inside s p.r p.c
+    && (match rest with [] -> true | q :: _ -> Land_tree.before (land_of s p) (land_of s q)) && kinds s m rest
+let[@def] rec longer (l : spot list) (n : int) = match l with [] -> false | _ :: rest -> n <= 0 || longer rest (n - 1)
+
+type no_dry =
+  | Weather       (* fewer than 8 years of maps, an array of the weather for other years, or a number out of its range *)
+  | Zone of int   (* more than 10,000 km2 in this year *)
+
+type no_water =
+  | Days               (* the days are more than those of the rain or of the maps, or too many *)
+  | Rain               (* a day is out of range *)
+  | Evaporation        (* a fortnight is out of range *)
+  | No_soil of int * int  (* the pixel in this row and column has no known soil *)
+  | No_slope of int * int
+  | Land of int        (* more than 200 km2 with data in this year *)
+  | Kinds of spot list    (* more than 1,000,000 combinations of class, soil and gradient *)
+
+let[@def] lacks_dry (i : input) (l : no_dry) =
+  let m = years_of i.covers in
+  match l with
+  | Weather -> Season_spec.good_weather i.climate.weather m = false
+  | Zone j -> 0 <= j && j < m && 100_000_000_000_000 < zone_of (scene_of i) j
+
+let[@def] lacks_water (i : input) (l : no_water) =
+  let s = scene_of i in let m = years_of i.covers in
+  match l with
+  | Days -> days_fit (Iarray.length i.climate.rain) (Iarray.length i.climate.et) m = false
+  | Rain -> good_rain i.climate.rain = false
+  | Evaporation -> good_et i.climate.et = false
+  | No_soil (r, c) -> inside s r c && soil_known s r c = false
+  | No_slope (r, c) -> inside s r c && slope_known s r c = false
+  | Land j -> 0 <= j && j < m && 2_000_000_000_000 < total Land_spec.Land s j
+  | Kinds l -> longer l 1_000_000 && kinds s m l
+
 (* {1 The answer} *)
 
 type dry = {
@@ -277,12 +354,11 @@ type water = {
 (* The rows and columns that the pixels of the outline are in. *)
 type extent = { row : int; col : int; height : int; width : int }
 
-(* A part of the figures is missing when its stage refused, and then nothing is said of it. *)
-type figures = { extent : extent; dry : dry option; on : water option; off : water option }
+(* Crops with drought can be missing, and so can runoff with balance, both forms of it together. Then there is a reason. *)
+type figures = { extent : extent; dry : dry option; no_dry : no_dry option; on : water option; off : water option;
+  no_water : no_water option }
 
 type answer = Refused of refusal | Figures of figures
-
-let[@def] rec years_of (l : cover list) = match l with [] -> 0 | _ :: rest -> 1 + years_of rest
 
 let[@def] dry_right (i : input) (d : dry) =
   let s = scene_of i in let m = years_of i.covers in let x = i.climate.weather in
@@ -312,6 +388,13 @@ let[@def] extent_right (i : input) (e : extent) =
   && -999_999_999_999 < e.row && e.row + e.height <= 999_999_999_999 && e.row <= 999_999_999_999
   && -999_999_999_999 < e.col && e.col + e.width <= 999_999_999_999 && e.col <= 999_999_999_999
   && Outline_answer.all_framed s.grid e.row e.col e.height e.width (Outline_answer.corners s.region)
+  && Outline_answer.smallest s.grid s.region { row = e.row; col = e.col; height = e.height; width = e.width; rows = [] }
+
+(* What runoff and balance need holds. *)
+let[@def] water_input (i : input) (e : extent) =
+  let s = scene_of i in let m = years_of i.covers in
+  known_lines s e.row e.height e.col e.width && land_fits s m && good_rain i.climate.rain && good_et i.climate.et
+  && days_fit (Iarray.length i.climate.rain) (Iarray.length i.climate.et) m
 
 (* Each of the [n] rows from row [row] on has an area. *)
 let[@def] rec all_areas (g : ground) (row : int) (n : int) =
@@ -323,6 +406,9 @@ let[@def] right (i : input) (a : answer) =
   match a with
   | Refused f -> refusal_right i f
   | Figures f -> good i && extent_right i f.extent && all_areas i.ground f.extent.row f.extent.height
-    && (match f.dry with None -> true | Some d -> dry_right i d)
-    && (match f.on with None -> true | Some w -> water_right i true w && balanced i w)
-    && (match f.off with None -> true | Some w -> water_right i false w && balanced i w)
+    && (match f.dry, f.no_dry with Some d, None -> dry_right i d | None, Some l -> lacks_dry i l | _ -> false)
+    && (match f.on, f.off, f.no_water with
+        | Some a, Some b, None -> water_input i f.extent && water_right i true a && balanced i a && water_right i false b
+          && balanced i b
+        | None, None, Some l -> lacks_water i l
+        | _ -> false)

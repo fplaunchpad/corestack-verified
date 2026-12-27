@@ -40,6 +40,13 @@ def labels(region, files, own, landform, ground, own_ground, tie, own_side, empt
         out.append(figures(share(parts, whole), whole, total, parts, ch.zone[s], second.USED[s], size > least and label in getattr(ch, s), size > least, sure)[2])
     return ','.join(out), size, label
 
+def lacking(region, g, own, form, top, left):
+    """Whether a map says nothing of a pixel of the land cover in the outline, or of one of its own. Its number 15 is for other land."""
+    def none(r, c): return not (top <= r < top + form.g.down and left <= c < left + form.g.across) or form.at(r - top, c - left) == 15
+    if top is None: return None
+    if any(none(*own.holder(*g.centre(*p))) for p in g.pixels(region)): return 'refused unreached'
+    if any(none(*p) for p in own.pixels(region)): return 'refused own unreached'
+
 def made(count, seed):
     rng = random.Random(seed); lines, want = [], []; seen = Counter()
     def one():
@@ -47,10 +54,16 @@ def made(count, seed):
         own = Grid(g.x + shift() * g.dx, g.y + shift() * g.dy, g.dx * q, g.dy * q, max(1, math.ceil(g.across / q) + rng.randint(-1, 2)), max(1, math.ceil(g.down / q) + rng.randint(-1, 2)))
         few = rng.choice([list(range(14)) + [15, 77, 254, 255], [7, 10, 12, 8, 6], [255, 6, 7], [1, 5]]); lie = rng.choice([list(range(13)) + [15, 254, 255], [5, 6], [5, 5, 5, 6, 255], [6, 8, 7, 1]])
         files = [File(year + k, g, [rng.choice(few) for _ in range(g.across * g.down)]) for k in (0, 1, 2 + rng.randint(0, 2))]
-        form = File(0, own, [rng.choice(lie) for _ in range(own.across * own.down)]); region = outline(rng, g)
+        region = outline(rng, g) if rng.random() < .97 else []
         o = dict(tie=rng.randrange(3), own_side=rng.random() < .5, empty=rng.random() < .5, least=0, number=rng.random() < .3)
-        # The landforms as a raster, or as a map that begins in some row and column of its grid.
-        top, left = (rng.randint(0, 2), rng.randint(0, 2)) if rng.random() < .4 else (None, None)
+        # The landforms as a raster, or as a map that begins in some row and column of its grid. Most maps reach all pixels that are
+        # asked for and have no 15 there, and a few lack one row, one column or one pixel.
+        top = left = None; form = own
+        if rng.random() < .4:
+            asked = [own.holder(*g.centre(r, c)) for r, c in g.pixels(region)] + own.pixels(region) or [(0, 0)]; kind = rng.random()
+            top, left = (max(0, min(p[i] for p in asked) + (kind < .1) - rng.randint(0, 2)) for i in (0, 1)); down, across = (max(1, max(p[i] for p in asked) + 1 - k + rng.randint(-1 if kind < .1 else 0, 2)) for i, k in ((0, top), (1, left)))
+            form = Grid(own.x, own.y, own.dx, own.dy, across, down); lie = [v for v in lie if v != 15 or kind < .2]
+        form = File(0, form, [rng.choice(lie) for _ in range(form.across * form.down)])
         return g, own, region, files, form, Ground(rng, g.rows(region)), Ground(rng, own.rows(region)), o, top, left
     def case(region, files, form, ground, own_ground, o, top, left, answer, grids=None, own=None):
         rule = f"{o['tie']} {int(o['own_side'])} {int(o['empty'])} {o['least']} {int(o['number'])}"
@@ -61,15 +74,18 @@ def made(count, seed):
         landform = form.at if top is None else lambda r, c: form.at(r - top, c - left)
         size = labels(region, files, own, landform, ground, own_ground, **o)[1]; o['least'] = rng.choice([0, 0, max(0, size - 1), size, size + 1])
         files[rng.randrange(3)].twice = True
-        answer, size, label = labels(region, files, own, landform, ground, own_ground, **o); case(region, files, form, ground, own_ground, o, top, left, answer)
+        answer, size, label = labels(region, files, own, landform, ground, own_ground, **o); out = lacking(region, g, own, form, top, left) or (size > 0 and not own.pixels(region) and 'refused unseen')
+        if out: seen[out] += 1; case(region, files, form, ground, own_ground, o, top, left, out); continue
+        case(region, files, form, ground, own_ground, o, top, left, answer)
         f = answer.split(','); seen['holes'] += any(len(p) > 1 for p in region); seen['parts'] += len(region) > 1; seen['nothing'] += size == 0; seen['landforms as a map'] += top is not None
         seen['terrain label'] += label >= 0; seen['plains label'] += f[8] != '-1'; seen['slopes label'] += f[16] != '-1'; seen['not safe'] += 'false' in f
         seen['beyond the rasters'] += any(not (0 <= r < g.down and 0 <= c < g.across) for r, c in g.pixels(region))
     faults = 0
     for _ in range(max(1, count // 25)):
-        for fault in range(24):
+        for fault in range(26):
             g, own, region, files, form, ground, own_ground, o, top, left = one(); grids = [g] * 3; mine = own; k = rng.randrange(1, 3)
             if not len(g.rows(region)) or not len(own.rows(region)): continue
+            top = left = None
             def other(g, **v): h = Grid(g.x, g.y, g.dx, g.dy, g.across, g.down); [setattr(h, *i) for i in v.items()]; return h
             corner = region[0][0][0]
             if fault == 0: files[1].year = files[2].year; answer = 'years'
@@ -77,11 +93,14 @@ def made(count, seed):
             elif fault in (2, 3, 4, 5): grids[k] = other(g, **[dict(x=g.x + g.dx / 1024), dict(y=g.y - g.dy), dict(dx=g.dx * 2), dict(dy=g.dy / 2)][fault - 2]); answer = 'grids'
             elif fault == 6: h = other(g, across=g.across + 1); files[k] = File(files[k].year, h, [1] * h.across * h.down); answer = 'grids'
             elif fault in (7, 8): files[rng.randrange(3)].extra = [1, -1][fault - 7]; answer = 'bytes'
-            elif fault == 9: top = left = None; form.extra = rng.choice([1, -1]); answer = 'bytes'
+            elif fault == 9: form.extra = rng.choice([1, -1]); answer = 'bytes'
             elif fault == 10: top, left = rng.choice([(-1, 0), (0, -1)]); answer = 'bytes'
             elif fault in (11, 12, 13): mine = other(own, **[dict(dx=F(0)), dict(dy=-own.dy), dict(y='1/-101')][fault - 11]); answer = 'numbers'
             elif fault == 14: grids = [other(g, dx=-g.dx)] * 3; answer = 'numbers'
             elif fault == 15: region[0][0][0] = (corner[0], '3/-101'); answer = 'numbers'
+            elif fault == 24: move = rng.choice([-1 - files[0].year, 10_000 - files[2].year]); [setattr(f, 'year', f.year + move) for f in files]; answer = 'years'
+            elif fault == 25:
+                (e, h, answer) = rng.choice([(ground, g, 'ground'), (own_ground, own, 'own ground')]); e.cells[rng.choice(h.rows(region)) - e.first] = 0
             elif fault == 16: ground.first += 1 + max(0, g.rows(region)[0] - ground.first); answer = 'ground'
             elif fault == 17: ground.cells = ground.cells[:g.rows(region)[-1] - ground.first]; answer = 'ground'
             elif fault == 18: own_ground.first += 1 + max(0, own.rows(region)[0] - own_ground.first); answer = 'own ground'
@@ -91,9 +110,10 @@ def made(count, seed):
                 own = other(own, dx=g.dx / 1024); mine = own; region[0][0].append((g.x + 99 * g.dx, corner[1])); answer = 'own too wide'
             elif fault == 22: region = [[[(x, y - 2 * 10**12 * g.dy) for x, y in ring] for ring in part] for part in region]; answer = 'too far'
             else:
-                o['number'] = False; region = [[[(g.x, g.y), (g.x + 500 * g.dx, g.y), (g.x + 500 * g.dx, g.y - 500 * g.dy), (g.x, g.y - 500 * g.dy)]]]
+                region = [[[(g.x, g.y), (g.x + 500 * g.dx, g.y), (g.x + 500 * g.dx, g.y - 500 * g.dy), (g.x, g.y - 500 * g.dy)]]]
                 if faults > 200: continue
-                ground, own_ground = Ground(rng, g.rows(region)), Ground(rng, own.rows(region)); ground.cells = [2 * 10**9] * len(ground.cells); answer = 'large'
+                ground = Ground(rng, g.rows(region)); big = rng.choice([ground, own_ground]); own = Grid(g.x, g.y, g.dx, g.dy, 1, 1); own_ground = Ground(rng, own.rows(region)); big = own_ground if big is not ground else ground
+                form = File(0, own, [5]); mine = own; big.cells = [2 * 10**9] * len(big.cells); answer = 'large'
             faults += 1; case(region, files, form, ground, own_ground, o, top, left, 'refused ' + answer, grids, mine)
     got = subprocess.run([str(run), 'cases', str(centres), '8'], input='\n'.join(lines) + '\n', capture_output=True, text=True)
     if got.returncode: print(got.stderr)
@@ -108,6 +128,25 @@ def made(count, seed):
             f.write(t); f.flush(); answers.append(subprocess.run([str(run), 'cases', f.name, '8'], input=lines[0] + '\n', capture_output=True, text=True).stdout.strip())
     report('  centres that have to be refused', sum(a != 'refused centres' for a in answers) + (text in worse), len(worse))
     for i in wrong[:3]: print('   ', lines[i][:300], '\n    got ', got[i], '\n    want', want[i])
+
+def through_files(seed):
+    """The runner on files, by area and by number, with a least area that some of the watersheds do not have."""
+    rng = random.Random(seed); g, own, regions = world(rng); years = 2023, 2024, 2025; hectares = 25
+    values = {y: [rng.choice([0, 1, 2, 6, 7, 8, 9, 10, 11, 12]) for _ in range(g.across * g.down)] for y in years}; lie = [rng.choice([0, *range(1, 12), 5, 5, 5]) for _ in range(own.across * own.down)]
+    files = [File(y, g, [v or 255 for v in values[y]]) for y in years]; form = File(0, own, [v or 255 for v in lie]); wrong = n = below = 0
+    regions = {u: o for u, o in regions.items() if own.pixels(o)}
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); boundaries(t, regions); [tif(t / f'{y}.tif', g, v) for y, v in values.items()]; tif(t / 'forms.tif', own, lie)
+        def go(ys, weight): return subprocess.run([str(run), 'labels', *map(str, (t, t / 'watersheds.json', t / 'layer.zip', t / 'forms.tif')), ','.join(map(str, ys)), str(centres), '8', 'lowest', 'both', 'count', str(hectares), weight, str(t / 'out.csv')], capture_output=True, text=True)
+        for weight in ('area', 'number'):
+            got = go(years, weight); print(got.stderr[:300], end=''); rows = {r['uid']: r for r in csv.DictReader(open(t / 'out.csv'))} if got.returncode == 0 else {}
+            for u, o in regions.items():
+                text, size, _ = labels(o, files, own, form.at, Real_ground(g), Real_ground(own), 0, False, True, hectares * 10**8, weight == 'number'); n += 1; below += size <= hectares * 10**8
+                want = text.split(','); have = list(rows.get(u, {}).values())[1:]; near = len(g.pixels(o)) + len(own.pixels(o))
+                # Label, whole, total and parts of each side. The other figures follow from them.
+                ok = len(have) == 24 and all(have[k] == want[k] and all(abs(int(x) - int(y)) <= near for i in (4, 5, 6) for x, y in zip(have[k + i].split(';'), want[k + i].split(';'), strict=True)) for k in (0, 8, 16)); wrong += not ok
+        report(f'  watersheds from files, by area and by number, {below} of them below the least area', wrong, n if 0 < below < n else 0)
+        report('  years in a wrong order', sum('refused: years' not in go(ys, 'area').stderr for ys in ((2024, 2023, 2025), (2023, 2025, 2024))), 2)
 
 def real():
     out = where / 'source-terrain'; T = where / 'terrain-scout/published'; choices = '2023,2024,2025', centres, '8', 'lowest', 'both', 'count', '400'
@@ -124,6 +163,6 @@ def real():
                 p = {f['properties']['uid']: f['properties'] for f in json.loads((T / file).read_text())['features']}
                 report(f'published {k} labels', sum(int(p.get(u, {}).get(key, -1)) != int(r[f'{k}_label']) for u, r in a.items()), len(a))
 
-if what == 'made': made(*(int(v) for v in rest + ['3000', '1'][len(rest):]))
+if what == 'made': count, seed = (int(v) for v in rest + ['3000', '1'][len(rest):]); made(count, seed); through_files(seed)
 else: real()
 print('no fault' if not bad else f'{bad} checks failed'); sys.exit(bad > 0)

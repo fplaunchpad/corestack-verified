@@ -269,6 +269,22 @@ let (look_body @ total) (i : input) (b : int)
   body_areas_def i b; look_def (body_areas i b) t;
   match t with Extent -> () | Area (s, y) -> year_of_body i b s 0 y
 
+let rec (year_of_shed @ total) (i : input) (l : areas list) (w : int) (s : season)
+    (z : {z : int | 0 <= z && z < i.years}) (y : {y : int | 0 <= y && y < i.years - z}) :
+    {u : unit | in_year (shed_years i l w z) s y === shed_total i l w (Area (s, z + y))} =
+  let t : {t : seasons list | t === shed_years i l w z} = shed_years i l w z in
+  shed_years_def i l w z; in_year_def t s y;
+  if y = 0 then match t with [] -> () | a :: _ -> of_season_def a s
+  else year_of_shed i l w s (z + 1) (y - 1)
+[@@decreases let y : int = y in y]
+
+(* The table of a watershed holds its totals. *)
+let (look_shed @ total) (i : input) (l : areas list) (w : int)
+    (t : {t : total | match t with Extent -> true | Area (_, y) -> 0 <= y && y < i.years}) :
+    {u : unit | look (shed_areas i l w) t === shed_total i l w t} =
+  shed_areas_def i l w; look_def (shed_areas i l w) t;
+  match t with Extent -> () | Area (s, y) -> year_of_shed i l w s 0 y
+
 let rec (nothing_lost @ total) (i : {i : input | accepted i})
     (t : {t : total | match t with Extent -> true | Area (_, y) -> 0 <= y && y < i.years})
     (b : {b : int | 1 <= b && b <= Iarray.length i.lists + 1 && all_there (all_bodies i b) t}) :

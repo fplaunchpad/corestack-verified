@@ -439,3 +439,270 @@ A,2,2,47,both,Same mistake twice,yes,no,,26
 A,2,2,48,both,Same mistake twice,yes,no,,26
 A,2,2,49,both,,no,no,,
 A,2,2,50,both,,no,no,,
+A,3,1,1,code,,no,no,,
+A,3,1,2,code,,no,no,,
+A,3,1,3,code,,no,no,,
+A,3,1,4,code,,no,no,,
+A,3,1,5,code,,no,no,,
+A,3,1,6,code,,no,no,,
+A,3,1,7,code,,no,no,,
+A,3,1,8,code,,no,no,,
+A,3,1,9,code,,no,no,,
+A,3,1,10,code,,no,no,,
+A,3,1,11,code,,no,no,,
+A,3,1,12,code,,no,no,,
+A,3,1,13,code,,no,no,,
+A,3,1,14,code,,no,no,,
+A,3,1,15,code,,no,no,,
+A,3,1,16,code,,no,no,,
+A,3,1,17,code,,no,no,,
+A,3,1,18,code,,no,no,,
+A,3,1,19,code,,no,no,,
+A,3,1,20,code,other: outside the proofs,yes,no,the program notices and stops without a result,
+A,3,1,21,both,,no,no,,
+A,3,1,22,both,,no,no,,
+A,3,1,23,both,,no,no,,
+A,3,1,24,both,,no,no,,
+A,3,1,25,both,,no,no,,
+A,3,1,26,both,,no,no,,
+A,3,1,27,both,,no,no,,
+A,3,1,28,both,,no,no,,
+A,3,1,29,both,,no,no,,
+A,3,1,30,both,,no,no,,
+A,3,1,31,both,,no,no,,
+A,3,1,32,both,,no,no,,
+A,3,1,33,both,,no,no,,
+A,3,1,34,both,,no,no,,
+A,3,1,35,both,,no,no,,
+A,3,1,36,both,,no,no,,
+A,3,1,37,both,,no,no,,
+A,3,1,38,both,,no,no,,
+A,3,1,39,both,,no,no,,
+A,3,1,40,both,,no,no,,
+A,3,1,41,both,,no,no,,
+A,3,1,42,both,,no,no,,
+A,3,1,43,both,,no,no,,
+A,3,1,44,both,,no,no,,
+A,3,1,45,both,,no,no,,
+A,3,1,46,both,,no,no,,
+A,3,1,47,both,,no,no,,
+A,3,1,48,both,,no,no,,
+A,3,1,49,both,,no,no,,
+A,3,1,50,both,,no,no,,
+A,3,1,51,both,,no,no,,
+A,3,1,52,both,,no,no,,
+A,3,1,53,both,,no,no,,
+A,3,1,54,code,,no,no,,
+A,3,1,55,code,other: outside the proofs,yes,no,the program notices and stops without a result,
+A,3,1,57,both,,no,no,,
+A,3,1,58,both,,no,no,,
+A,3,1,59,both,,no,no,,
+A,3,1,60,both,,no,no,,
+A,3,1,61,both,,no,no,,
+A,3,2,1,code,,no,no,,
+A,3,2,2,code,,no,no,,
+A,3,2,3,code,,no,no,,
+A,3,2,4,code,,no,no,,
+A,3,2,5,code,,no,no,,
+A,3,2,6,code,,no,no,,
+A,3,2,7,code,,no,no,,
+A,3,2,8,code,,no,no,,
+A,3,2,9,code,,no,no,,
+A,3,2,10,code,,no,no,,
+A,3,2,11,code,,no,no,,
+A,3,2,12,code,,no,no,,
+A,3,2,13,code,,no,no,,
+A,3,2,14,code,,no,no,,
+A,3,2,15,code,,no,no,,
+A,3,2,16,code,,no,no,,
+A,3,2,17,code,,no,no,,
+A,3,2,18,code,,no,no,,
+A,3,2,19,code,,no,no,,
+A,3,2,20,code,,no,no,,
+A,3,2,21,both,,no,no,,
+A,3,2,22,both,,no,no,,
+A,3,2,23,both,,no,no,,
+A,3,2,24,both,,no,no,,
+A,3,2,25,both,,no,no,,
+A,3,2,26,both,,no,no,,
+A,3,2,27,both,,no,no,,
+A,3,2,28,both,,no,no,,
+A,3,2,29,both,,no,no,,
+A,3,2,30,both,,no,no,,
+A,3,2,31,both,,no,no,,
+A,3,2,32,both,,no,no,,
+A,3,2,33,both,,no,no,,
+A,3,2,34,both,,no,no,,
+A,3,2,35,both,,no,no,,
+A,3,2,36,both,,no,no,,
+A,3,2,37,both,,no,no,,
+A,3,2,38,both,,no,no,,
+A,3,2,39,both,,no,no,,
+A,3,2,40,both,,no,no,,
+A,3,2,41,code,,no,no,,
+A,3,2,42,both,,no,no,,
+A,3,2,43,both,,no,no,,
+A,3,2,44,both,,no,no,,
+A,3,2,45,both,,no,no,,
+A,3,2,46,both,,no,no,,
+A,3,2,47,both,,no,no,,
+A,3,2,48,both,,no,no,,
+A,3,2,49,both,,no,no,,
+A,3,2,50,both,,no,no,,
+A,3,3,1,code,,no,no,,
+A,3,3,2,code,,no,no,,
+A,3,3,3,code,,no,no,,
+A,3,3,4,code,,no,no,,
+A,3,3,5,code,,no,no,,
+A,3,3,6,code,,no,no,,
+A,3,3,7,code,,no,no,,
+A,3,3,8,code,,no,no,,
+A,3,3,9,code,,no,no,,
+A,3,3,10,code,runner is not proved,yes,no,yes,
+A,3,3,11,code,runner is not proved,yes,no,yes,
+A,3,3,12,code,,no,no,,
+A,3,3,13,code,runner is not proved,yes,no,yes,
+A,3,3,14,code,runner is not proved,yes,no,yes,
+A,3,3,15,code,runner is not proved,yes,no,yes,14
+A,3,3,16,code,runner is not proved,yes,no,yes,13
+A,3,3,17,code,runner is not proved,yes,no,yes,11
+A,3,3,18,code,runner is not proved,yes,no,yes,13
+A,3,3,19,code,runner is not proved,yes,no,yes,10
+A,3,3,20,code,runner is not proved,yes,no,yes,10
+A,3,3,21,both,Same mistake twice,yes,no,yes,
+A,3,3,22,both,Same mistake twice,yes,no,yes,21
+A,3,3,23,both,,no,no,,
+A,3,3,24,both,Same mistake twice,yes,no,yes,
+A,3,3,25,both,,no,no,,
+A,3,3,26,both,Same mistake twice,yes,no,yes,24
+A,3,3,27,both,Same mistake twice,yes,no,yes,
+A,3,3,28,both,,no,no,,
+A,3,3,29,both,Same mistake twice,yes,no,yes,
+A,3,3,30,both,Same mistake twice,yes,no,yes,
+A,3,3,31,both,Same mistake twice,yes,no,yes,30
+A,3,3,32,both,Same mistake twice,yes,no,yes,
+A,3,3,33,both,Same mistake twice,yes,no,yes,32
+A,3,3,34,both,,no,no,,
+A,3,3,35,both,,no,no,,
+A,3,3,36,both,,no,no,,
+A,3,3,37,both,,no,no,,
+A,3,3,38,both,,no,no,,
+A,3,3,39,both,,no,no,,
+A,3,3,40,both,,no,no,,
+A,3,3,41,both,Same mistake twice,yes,no,yes,
+A,3,3,42,both,Same mistake twice,yes,no,yes,24
+A,3,3,43,both,Same mistake twice,yes,no,yes,
+A,3,3,44,both,Same mistake twice,yes,no,yes,41
+A,3,3,45,code,runner is not proved,yes,no,yes,11
+A,3,3,46,both,Same mistake twice,yes,no,yes,30
+A,3,3,47,both,Same mistake twice,yes,no,yes,32
+A,3,3,48,both,Same mistake twice,yes,no,yes,29
+A,3,3,49,both,Same mistake twice,yes,no,yes,24
+E,weakened copy of 1,1,1,code,Length or outside,yes,1.2,yes,
+E,weakened copy of 1,1,2,code,Length or outside,yes,1.2,yes,1
+E,weakened copy of 1,1,3,code,Claims too much,yes,1.5,yes,
+E,weakened copy of 1,1,4,code,Claims too much,yes,1.5,yes,3
+E,weakened copy of 1,1,5,code,Claims too much,yes,1.5,yes,3
+E,weakened copy of 1,1,6,code,One direction,yes,1.1,yes,
+E,weakened copy of 1,1,7,code,One direction,yes,1.1,yes,6
+E,weakened copy of 1,1,8,code,Empty after a refusal,yes,1.3,yes,
+E,weakened copy of 1,1,9,code,other: may stop,yes,no,yes,
+E,weakened copy of 1,1,10,code,runner is not proved,yes,no,yes,
+E,weakened copy of 1,1,11,code,runner is not proved,yes,no,yes,10
+E,weakened copy of 1,1,12,code,runner is not proved,yes,no,yes,10
+E,weakened copy of 1,1,13,code,runner is not proved,yes,no,yes,
+E,weakened copy of 1,1,14,code,runner is not proved,yes,no,yes,13
+E,weakened copy of 1,1,15,code,,no,no,,
+E,weakened copy of 1,1,16,code,,no,no,,
+E,weakened copy of 1,1,17,code,,no,no,,
+E,weakened copy of 1,1,18,code,,no,no,,
+E,weakened copy of 1,1,19,code,,no,no,,
+E,weakened copy of 1,1,20,code,,no,no,,
+E,weakened copy of 1,1,21,both,Same mistake twice,yes,no,yes,
+E,weakened copy of 1,1,22,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,23,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,24,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,25,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,26,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,27,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,28,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,29,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,30,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,31,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,32,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,33,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,34,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,35,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,36,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,37,both,,no,no,,
+E,weakened copy of 1,1,38,both,,no,no,,
+E,weakened copy of 1,1,39,both,,no,no,,
+E,weakened copy of 1,1,40,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,41,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,42,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,43,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,44,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,45,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,46,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,47,code,,no,no,,
+E,weakened copy of 1,1,48,code,,no,no,,
+E,weakened copy of 1,1,49,code,One direction,yes,1.1,yes,6
+E,weakened copy of 1,1,50,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,51,both,Same mistake twice,yes,no,yes,21
+E,weakened copy of 1,1,52,both,,no,no,,
+E,weakened copy of 1,1,53,both,,no,no,,
+E,weakened copy of 1,1,54,both,Same mistake twice,yes,no,yes,21
+E,1,1,1,code,,no,no,,
+E,1,1,2,code,,no,no,,
+E,1,1,3,code,,no,no,,
+E,1,1,4,code,,no,no,,
+E,1,1,5,code,,no,no,,
+E,1,1,6,code,,no,no,,
+E,1,1,7,code,,no,no,,
+E,1,1,8,code,,no,no,,
+E,1,1,9,code,other: may stop,yes,no,yes,
+E,1,1,10,code,runner is not proved,yes,no,yes,
+E,1,1,11,code,runner is not proved,yes,no,yes,10
+E,1,1,12,code,runner is not proved,yes,no,yes,10
+E,1,1,13,code,runner is not proved,yes,no,yes,
+E,1,1,14,code,runner is not proved,yes,no,yes,13
+E,1,1,15,code,,no,no,,
+E,1,1,16,code,,no,no,,
+E,1,1,17,code,,no,no,,
+E,1,1,18,code,,no,no,,
+E,1,1,19,code,,no,no,,
+E,1,1,20,code,,no,no,,
+E,1,1,21,both,Same mistake twice,yes,no,yes,
+E,1,1,22,both,Same mistake twice,yes,no,yes,21
+E,1,1,23,both,Same mistake twice,yes,no,yes,21
+E,1,1,24,both,Same mistake twice,yes,no,yes,21
+E,1,1,25,both,Same mistake twice,yes,no,yes,21
+E,1,1,26,both,Same mistake twice,yes,no,yes,21
+E,1,1,27,both,Same mistake twice,yes,no,yes,21
+E,1,1,28,both,Same mistake twice,yes,no,yes,21
+E,1,1,29,both,Same mistake twice,yes,no,yes,21
+E,1,1,30,both,Same mistake twice,yes,no,yes,21
+E,1,1,31,both,Same mistake twice,yes,no,yes,21
+E,1,1,32,both,Same mistake twice,yes,no,yes,21
+E,1,1,33,both,Same mistake twice,yes,no,yes,21
+E,1,1,34,both,Same mistake twice,yes,no,yes,21
+E,1,1,35,both,Same mistake twice,yes,no,yes,21
+E,1,1,36,both,Same mistake twice,yes,no,yes,21
+E,1,1,37,both,,no,no,,
+E,1,1,38,both,,no,no,,
+E,1,1,39,both,,no,no,,
+E,1,1,40,both,Same mistake twice,yes,no,yes,21
+E,1,1,41,both,Same mistake twice,yes,no,yes,21
+E,1,1,42,both,Same mistake twice,yes,no,yes,21
+E,1,1,43,both,Same mistake twice,yes,no,yes,21
+E,1,1,44,both,Same mistake twice,yes,no,yes,21
+E,1,1,45,both,Same mistake twice,yes,no,yes,21
+E,1,1,46,both,Same mistake twice,yes,no,yes,21
+E,1,1,47,code,,no,no,,
+E,1,1,48,code,,no,no,,
+E,1,1,49,code,,no,no,,
+E,1,1,50,both,Same mistake twice,yes,no,yes,21
+E,1,1,51,both,Same mistake twice,yes,no,yes,21
+E,1,1,52,both,,no,no,,
+E,1,1,53,both,,no,no,,
+E,1,1,54,both,Same mistake twice,yes,no,yes,21

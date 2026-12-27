@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Plants mistakes in copies of the layer for the ground area. Vox has to reject each of PLANTED and Lean each of LEAN.
+Those under FOUND are of code that no proof speaks of: there the program is built, and the edge cases or the figures of
+Chintamani have to find them. Needs build.sh and build_change.sh first, and lean/check.py keep for `lean`.
+LAND is for change. Usage: breaks.py [WORKERS] [lean] [WORD OF A NAME...]"""
+import importlib.util, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
+from concurrent.futures import ThreadPoolExecutor
+here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; built = native/'build/source_grounded'
+ORDER = (here/'order.txt').read_text().split()+['grounded_season']
+E, _, S, L, K, F, Z = ORDER
+land = built/'change'; ORDER_LAND = (here/'order_land.txt').read_text().split(); _, _, P, C, M = ORDER_LAND
+PLANTED = {
+ # the hand-over
+ 'areas from the row to the south': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height')],
+ 'areas from the first row of the maps': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f 0 w.height')],
+ 'one row too few': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f w.row (if w.height < 1 then 0 else w.height - 1)')],
+ 'the array is said to begin a row later': [(L, 'first = k.w.row; cm2 = k.cm2', 'first = k.w.row + 1; cm2 = k.cm2')],
+ 'the first area for every row': [(K, 'let k : L.case = { i; cm2; w } in', 'let cm2 : int iarray = (Iarray.init w.height (fun j -> if Iarray.length cm2 = 0 then 0 else Iarray.get cm2 0) : int iarray) in let k : L.case = { i; cm2; w } in')],
+ 'areas in the frame of the soil': [(K, 'let f = frame_of i.covers in\n      ghost_', 'let f = i.soil.frame in\n      ghost_')],
+ 'the frame of the soil goes with the areas': [(L, '{ frame = frame_of k.i.covers; first = k.w.row', '{ frame = k.i.soil.frame; first = k.w.row')],
+ 'areas in square metres': [(E, 'ghost_ (from_ground i x.cm2 n); Areas x.cm2', 'ghost_ (from_ground i x.cm2 n); Areas (Iarray.map (fun v -> Int.Refined.div v 10_000) x.cm2)')],
+ 'the areas of the watershed before': [(K, 'let prepare (i', 'let kept : int iarray ref = ref no_area\nlet prepare (i'), (K, 'let k : L.case = { i; cm2; w } in', 'let before = !kept in kept := cm2; let cm2 = before in let k : L.case = { i; cm2; w } in')],
+ 'the outline of another watershed': [(K, 'let k : L.case = { i; cm2; w } in', 'let w = { w with row = w.row + 1 } in let k : L.case = { i; cm2; w } in')],
+ # definition and code together
+ 'areas in square metres, in both': [(E, 'with Some v -> v | None -> 0) else 0', 'with Some v -> Int.Refined.div v 10_000 | None -> 0) else 0')],
+ 'each pixel weighs as the one to the south, in both': [(S, '(Earth.cm2 (s.ground : S.ground).frame r)', '(Earth.cm2 (s.ground : S.ground).frame (r + 1))'), (L, 'first = k.w.row; cm2', 'first = k.w.row - 1; cm2'), (K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height')],
+ 'width and height of a pixel exchanged, in both': [(S, '| t :: _ -> t.frame', '| t :: _ -> let f = t.frame in { f with wide = f.high; high = f.wide }')],
+ 'the frame of the second map, when there is one': [(S, '| t :: _ -> t.frame', '| [t] -> t.frame | t :: _ -> { t.frame with top = t.frame.left }')],
+ 'a row that passes the pole has an area': [(E, 'A.Row.fits f r && A.Row.has_area f r\n\n', 'A.Row.has_area f r\n\n')],
+ 'a row of any size has an area': [(E, 'A.Row.fits f r && A.Row.has_area f r\n\n', 'A.Row.fits f r\n\n')],
+ 'classes 8 and 9 exchanged': [(S, 'y.kharif = class_ s j 8 && y.other = class_ s j 9', 'y.kharif = class_ s j 9 && y.other = class_ s j 8')],
+ 'the sum leaves out the last column': [(S, 'if 0 < n then line m s j r col (n - 1) + pixel', 'if 1 < n then line m s j r col (n - 1) + pixel')],
+ 'the sum over the north half': [(S, 'lines m s j (-1_000_000_000_000) 2_000_000_000_000 (-1', 'lines m s j (-1_000_000_000_000) 1_000_000_000_000 (-1')],
+ # proofs about the first row alone, one direction, conditions that can be emptied
+ 'only the last row is held': [(E, '&& A.at a (n - 1) = cm2 f (row + (n - 1)) && holds a f row (n - 1) else true', '&& A.at a (n - 1) = cm2 f (row + (n - 1)) else true')],
+ 'only the first two rows are held': [(E, 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && A.at a (n - 1)', 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && (2 < n || A.at a (n - 1)'), (E, '= cm2 f (row + (n - 1)) && holds a', '= cm2 f (row + (n - 1))) && holds a')],
+ 'the contract asks for an area in the last row alone': [(S, '\n    && all_have f row (n - 1) else true', ' else true')],
+ 'the contract says nothing of the areas of the rows': [(S, '\n    && all_have (frame_of i.covers) f.extent.row f.extent.height', '')],
+ 'the caller can switch the crops off': [(S, 'Some d, None -> dry_right i d', 'Some d, None -> Iarray.length i.climate.et = 0 || dry_right i d')],
+ 'the contract says nothing of the runoff': [(S, '\n  && holds_days w.runoff s wet rain 0 (14 * f)', '')],
+ 'the contract says nothing of what the runoff needs': [(S, '-> water_input i f.extent && water_right', '-> water_right')],
+ 'the contract asks no reason': [(S, '| None, None, Some l -> lacks_water i l', '| None, None, Some _ -> true')],
+ 'nothing is said of a row without an area': [(S, '\n    && Earth.lacks (frame_of i.covers) w.row w.height l', '')],
+ 'nothing is said of the other refusals': [(S, '| Not c -> S.holds c (bare i) = false', '| Not _ -> true')],
+ 'a row outside the outline is a reason': [(E, '  | Size r -> row <= r && r < row + n && A', '  | Size r -> A')],
+ # refusals
+ 'refuses everything': [(K, '    | Outline w ->\n', '    | Outline w when w.height > 1 -> let f = No_area (w, Size w.row) in stop f\n    | Outline w ->\n')],
+ 'refuses for a condition that holds': [(K, '  | None ->\n    let s = scene i in', '  | None when S.years_of i.covers = 9 -> stop (Not Years)\n  | None ->\n    let s = scene i in')],
+ 'names the row to the south': [(E, 'let l = Size r in ghost_', 'let l = Size (r + 1) in ghost_')],
+ # with the drought indices
+ 'the weather of the input and not the one worked out': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.rain; et = c.et; weather = (if S.years_of f.covers = 9 then c.weather else x) }')],
+ 'the areas are not those of the outline with the weather': [(Z, '{ i = files_of i x; cm2 = k.cm2; w = k.w }', '{ i = files_of i x; cm2 = G.no_area; w = k.w }')],
+ 'rain and evapotranspiration exchanged on the way': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.et; et = c.rain; weather = x }')],
+}
+FOUND = {   # the program may stop
+ 'stops for an outline of one row': [(K, '      (match Earth.areas f w.row w.height with', '      (match (if w.height = 1 then failwith "one row"); Earth.areas f w.row w.height with')],
+}
+LAND = {
+ # the hand-over
+ 'land: areas from the row to the south': [(P, 'match areas c w.row w.height with', 'match areas c (w.row + 1) w.height with')],
+ 'land: areas from the first row of the grid': [(P, 'match areas c w.row w.height with', 'match areas c 0 w.height with')],
+ 'land: one row too few': [(P, 'match areas c w.row w.height with', 'match areas c w.row (if w.height < 1 then 0 else w.height - 1) with')],
+ 'land: the list is said to begin a row later': [(P, '{ first = row; cells = cells at value 0 n } in', '{ first = row + 1; cells = cells at value 0 n } in')],
+ 'land: the list is in the other order': [(P, 'let at = held a in', 'let a : int iarray = (Iarray.init n (fun i -> Earth.cm2 f (row + (n - 1 - i))) : int iarray) in let at = held a in')],
+ 'land: areas in square metres': [(P, 'let at = held a in', 'let a : int iarray = (Iarray.map (fun v -> Int.Refined.div v 10_000) a : int iarray) in let at = held a in')],
+ 'land: width and height of a pixel exchanged on the way': [(P, 'let f = frame_of c in\n  ghost_', 'let f = (let f = frame_of c in { f with wide = f.high; high = f.wide }) in\n  ghost_')],
+ 'change: the corner of another map': [(C, 'match find i.a.corner (region b) with', 'match find i.b.corner (region b) with')],
+ 'change: the areas of the watershed before': [(C, 'let change (i', 'let kept : ground option ref = ref None\nlet change (i'), (C, 'let k : case = { i; w; g } in', 'let before = !kept in kept := Some g; let g = (match before with Some b -> b | None -> g) in let k : case = { i; w; g } in')],
+ # definition and code together
+ 'land: width and height exchanged, in both': [(P, 'wide = number_of c.dx; high = number_of c.dy', 'wide = number_of c.dy; high = number_of c.dx')],
+ 'land: the grid begins at its west side, in both': [(P, 'top = number_of c.y', 'top = number_of c.x')],
+ 'land: the area of the row to the south, in both': [(P, 'fun c r -> Earth.cm2 (frame_of c) r', 'fun c r -> Earth.cm2 (frame_of c) (r + 1)')],
+ 'land: a row without an area is none, in both': [(P, 'if Earth.has (frame_of c) r then 0 else 1', '0')],
+ 'land: only the southern row lacks an area, in both': [(P, 'if Earth.has (frame_of c) r then 0 else 1', 'if Earth.has (frame_of c) r || r < 0 then 0 else 1')],
+ 'change: codes 1 and 2 exchanged': [(C, 'x.c1 = theme_area i t 1 && x.c2 = theme_area i t 2', 'x.c1 = theme_area i t 2 && x.c2 = theme_area i t 1')],
+ # one direction, the first row alone, conditions that can be emptied
+ 'land: only the last row is held': [(P, '(ground_at g) r = (area_in c) r && serves g c row (n - 1)', '(ground_at g) r = (area_in c) r')],
+ 'land: nothing is said of the value in a row': [(P, 'Earth.has (frame_of c) r && (ground_at g) r = (area_in c) r && serves', 'Earth.has (frame_of c) r && serves')],
+ 'change: the contract asks for no area in the rows': [(C, ' && all_have (code_at (bare i) 0) i.a.corner && theme_right i 0', ' && theme_right i 0')],
+ 'change: no reason for a missing area': [(C, '-> accepted (bare i) && lacks_area i.a.corner (region (bare i)) w l', '-> accepted (bare i)')],
+ 'change: nothing is said of the other refusals': [(C, '| Not r -> Change_source.right (bare i) (Refused r)', '| Not _ -> true')],
+ # refusals
+ 'change: refuses everything': [(C, '| Found (w, g) ->\n      let k', '| Found (w, _) when w.height > 1 -> refuse (No_area (w, Size w.row))\n    | Found (w, g) ->\n      let k')],
+}
+FOUND_LAND = {
+ 'land: stops for an outline of one row': [(P, 'match areas c w.row w.height with', 'match (if w.height = 1 then failwith "one row"); areas c w.row w.height with')],
+}
+LEAN = {
+ 'an error of half a square centimetre exactly': ('≤ 0.5002 * s.card', '≤ 0.5 * s.card'),
+ 'the error does not grow with the number of pixels': ('≤ 0.5002 * s.card', '≤ 0.5002'),
+ 'the rows of a set begin one later': ('* g.area (first + i) ∧', '* g.area (first + i + 1) ∧'),
+ 'the row to the south': ('Vox.area g.d (g.north r) (g.north (r + 1)) g.wide', 'Vox.area g.d (g.north (r + 1)) (g.north (r + 2)) g.wide'),
+ 'degrees of longitude for a pixel of twice the width': ('(g.north (p.1 + 1)) g.wide (angle', '(g.north (p.1 + 1)) (2 * g.wide) (angle'),
+ 'less than half a millionth': ('≤ 0.00000052 *', '≤ 0.0000005 *'),
+}
+HALVES = (built, ORDER), (land, ORDER_LAND)
+def vox(d, *a): return subprocess.run([native/'areas/voxc', '-w', '-a', '-O3', *a], cwd=d, capture_output=True, text=True)
+def change(p, name, a, b):
+    s = p.read_text(); assert s.count(a) == 1, f'{name}: the text to change is there {s.count(a)} times: {a}'; p.write_text(s.replace(a, b))
+def law(d, m, out):
+    n = re.search(r'File "[^"]*", lines? (\d+)(?:-\d+)?[^\n]*\n(?:(?!File ).*\n)*?Error', out)
+    lines = (d/f'{m}.ml').read_text().split('\n')[:int(n[1]) if n else 0]
+    return next((f[1] for l in reversed(lines) if (f := re.match(r'(?:let|and)(?:\[@\w+\])?(?: rec)? \(?(\w+)', l))), '?')
+def kind(out):
+    for text, how in (('counterexample', 'counterexample'), ('countermodel', 'counterexample'), ('could not be proved', 'no proof found'),
+                      ('exceeded its resource limit', 'solver limit'), ('timed out', 'solver limit'), ('is expected to be total', 'not total')):
+        if text in out: return how
+def one(item, link=False):
+    name, changes = item; far = name in LAND or name in FOUND_LAND; built, ORDER = HALVES[far]
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); first = min(ORDER.index(m) if m in ORDER else len(ORDER) for m, *_ in changes)
+        for p in [*built.glob('*.cm[ix]'), *built.glob('*.o')]:
+            if p.stem not in ORDER[first:]: (t/p.name).symlink_to(p)
+        for m in ORDER[first:]:
+            shutil.copy(here/f'{m}.ml', t)
+            for a, b in [(a, b) for part, a, b in changes if part == m]: change(t/f'{m}.ml', name, a, b)
+            r = vox(t, '-c', m+'.ml')
+            if r.returncode: return name, f'{m}.{law(t, m, r.stdout+r.stderr)}', r.stdout+r.stderr
+        if not link: return name, '', ''
+        if far:
+            # An outline of one row, on six years of one pixel each.
+            line = '1 1 3 0x0p+0 0x0p+0 0x1p-10 0x0p+0 0x0p+0 -0x1p-10 '+' '.join(f'{2017+i} 0x0p+0 0x0p+0 0x1p-10 0x1p-10 1 1 1 6' for i in range(6))+' 0 0\n'
+            for d in ('vendor', 'unix.cmxa'): (t/d).symlink_to(built/d) if (built/d).exists() else None
+            for m in ('without_change', 'run_change'): (t/f'{m}.cmx').unlink(True); (t/f'{m}.cmi').unlink(True); (t/f'{m}.o').unlink(True); shutil.copy(built/f'{m}.ml', t)
+            r = vox(t, '-I', 'vendor', '-I', '+unix', 'unix.cmxa', built/'inflate.o', '-cclib', '-lz', *[m+'.cmx' for m in (built/'objects_change').read_text().split()],
+                    'shared_files.cmx', 'without_change.ml', 'run_change.ml', '-o', 'run'); assert not r.returncode, r.stderr
+            a, b = (subprocess.run([p, 'cases'], input=line, capture_output=True, text=True) for p in (t/'run', built/'run_change')); assert b.stdout.count(',') == 78, b
+            return name, 'tests', '' if a.stdout == b.stdout else a.stderr.strip()[-80:] or 'other figures'
+        shutil.copy(here/'edges.ml', t)
+        r = vox(t, *[m+'.cmx' for m in (built/'objects').read_text().split()], 'edges.ml', '-o', 'edges'); assert not r.returncode, r.stderr
+        r = subprocess.run([t/'edges'], capture_output=True, text=True)
+        return name, 'tests', '' if r.returncode == 0 else f'{r.stdout.count("WRONG")} edge cases' if r.returncode == 1 else r.stderr.strip()[-80:]
+def lean():
+    spec = importlib.util.spec_from_file_location('sums_check', here/'lean/check.py'); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
+    work = native/'build/grounded/lean'; assert (work/'Sums.lean').exists(), 'run lean/check.py keep first'
+    good = (here/'lean/Sums.lean').read_text(); bad = 0
+    for name, (a, b) in LEAN.items():
+        assert a in good, name; (work/'Sums.lean').write_text(good.replace(a, b)); wrong = c.ground.lean(work, 'Sums')
+        bad += not wrong; print('rejected   ' if wrong else 'ACCEPTED   ', 'Lean:', name, f'[{(re.findall(r"error[^:]*: ([^\n]*)", wrong) or ["?"])[0][:60]}]' if wrong else '', flush=True)
+    (work/'Sums.lean').write_text(good); return bad
+if __name__ == '__main__':
+    t0 = time.time(); bad = 0; words = sys.argv[1:]; workers = next((int(w) for w in words if w.isdigit()), 2); only = [w for w in words if not w.isdigit() and w != 'lean']
+    chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]; proofs, tests = chosen(PLANTED | LAND), chosen(FOUND | FOUND_LAND); seen = []
+    if any((here/f'{m}.ml').read_bytes() != (d/f'{m}.ml').read_bytes() for d, o in HALVES for m in o): sys.exit('run build.sh and build_change.sh first')
+    with ThreadPoolExecutor(workers) as pool:
+        for name, where, out in pool.map(one, proofs):
+            how = kind(out); seen.append(how); bad += how is None
+            print('rejected   ' if how else 'ACCEPTED   ' if not where else 'OTHER ERROR', name, f'[{where}, {how}]' if how else f'{where} {out[:600]}', flush=True)
+        for name, where, out in pool.map(lambda c: one(c, True), tests):
+            ok = where == 'tests' and out; bad += not ok; print('found      ' if ok else 'NOT FOUND  ', name, f'[{out[:300]}]', flush=True)
+    if 'lean' in words: bad += lean()
+    print(f'{len(proofs)-seen.count(None)} of {len(proofs)} rejected:', ', '.join(f'{seen.count(h)} {h}' for h in dict.fromkeys(seen) if h), f'; {bad} not as expected; {time.time()-t0:.0f} s'); sys.exit(bad > 0)
