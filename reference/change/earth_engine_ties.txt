@@ -1,0 +1,4 @@
+67 cases without 0: 0 differ from the local rule
+61 cases with 0: 48 differ from the local rule
+all 128: 0 differ from "most frequent, then smallest, with 0 as a class"
+5, 3 and a masked year give 3

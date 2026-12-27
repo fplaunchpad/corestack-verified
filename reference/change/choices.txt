@@ -1,0 +1,69 @@
+14565718 pixels, 141651.4 ha
+
+1. Ties, 2017-19 against 2023-25. Pixels and hectares.
+                       tie before           tie after       tie in either     change on a tie   share of the change
+Urbanization      86019     836.7    100343     975.7    168363    1637.3     13744     133.6      5.3%
+Degradation      441157    4290.2    333331    3241.4    733325    7131.3     89553     870.8     17.9%
+Deforestation    441157    4290.2    333331    3241.4    733325    7131.3    196290    1908.8     19.0%
+Afforestation    441157    4290.2    333331    3241.4    733325    7131.3    116688    1134.7      6.3%
+CropIntensity   1320078   12838.8   1946820   18932.0   3031985   29486.2    356733    3469.6     13.5%
+ShrubChange      441157    4290.2    333331    3241.4    733325    7131.3     45667     444.1     10.7%
+
+2. Total change in ha when a tie is given to another group, and difference from the smallest number
+                smallest   unknown            latest           largest        
+Urbanization      2539.1    2405.4   -5.3%    2463.1   -3.0%    2460.8   -3.1%
+Degradation       4868.2    3997.4  -17.9%    4646.6   -4.6%    5018.2   +3.1%
+Deforestation    10048.2    8139.3  -19.0%    8951.9  -10.9%    8859.1  -11.8%
+Afforestation    17986.7   16852.1   -6.3%   18117.9   +0.7%   18115.5   +0.7%
+CropIntensity    25782.7   22313.2  -13.5%   32750.9  +27.0%   35301.6  +36.9%
+ShrubChange       4167.5    3723.5  -10.7%    4265.6   +2.4%    6617.3  +58.8%
+
+3. Ties of crops once, twice and three times a year (the vote gives once), CropIntensity
+before    279920    2722.6   after    882959    8586.2
+
+4. Pixels that two themes give to land with no class in common (each such pair involves a tie)
+before Urbanization  Degradation       72206     702.2
+before Urbanization  Deforestation     72206     702.2
+before Urbanization  CropIntensity    105781    1028.8
+before Urbanization  ShrubChange       60096     584.4
+before Degradation   Deforestation    282932    2751.4
+before Degradation   CropIntensity    862907    8392.2
+before Degradation   ShrubChange      295042    2869.1
+before Deforestation CropIntensity    579975    5640.8
+before Deforestation ShrubChange       12110     117.8
+before CropIntensity ShrubChange      567865    5523.1
+before at least one pair              923003    8976.6
+after  Urbanization  Degradation       84245     819.3
+after  Urbanization  Deforestation     84245     819.3
+after  Urbanization  CropIntensity    165653    1611.1
+after  Urbanization  ShrubChange       79170     769.9
+after  Degradation   Deforestation    148743    1446.4
+after  Degradation   CropIntensity    727623    7076.2
+after  Degradation   ShrubChange      153818    1495.7
+after  Deforestation CropIntensity    578880    5629.8
+after  Deforestation ShrubChange        5075      49.4
+after  CropIntensity ShrubChange      573805    5580.5
+after  at least one pair              806793    7846.1
+either at least one pair             1653225   16078.1
+counted as change by two themes that start from different land:
+       Degradation   Deforestation     39765     386.6
+       Degradation   ShrubChange           0       0.0
+       Deforestation ShrubChange           0       0.0
+
+5. Total change in ha for other years, difference from 2017-19 against 2023-25,
+   and the share of the pixels of the first line, by area, that still count as change
+                            Urbanization             Degradation           Deforestation           Afforestation           CropIntensity             ShrubChange
+2017-19 2023-25       2539     +0%  100%      4868     +0%  100%     10048     +0%  100%     17987     +0%  100%     25783     +0%  100%      4168     +0%  100%
+2018-20 2023-25       2470     -3%   91%      5215     +7%   93%      8721    -13%   75%     17745     -1%   91%     27832     +8%   88%      3101    -26%   71%
+2017-19 2022-24       2240    -12%   77%      5257     +8%   83%      9201     -8%   82%     18170     +1%   85%     25685     -0%   71%      4072     -2%   91%
+2018-20 2022-24       2151    -15%   69%      5619    +15%   77%      7751    -23%   59%     17780     -1%   76%     28134     +9%   65%      3031    -27%   64%
+2017 2023             2669     +5%   67%      6002    +23%   61%     17840    +78%   73%     14991    -17%   58%     21728    -16%   47%      3175    -24%   43%
+2017 2024             3018    +19%   88%      4765     -2%   72%     18247    +82%   87%     14889    -17%   69%     35706    +38%   70%      3571    -14%   54%
+2017 2025             2970    +17%   62%      4133    -15%   45%     21334   +112%   77%     13926    -23%   49%     31638    +23%   64%      4113     -1%   50%
+2018 2023             2491     -2%   74%      6068    +25%   74%      8235    -18%   68%     18954     +5%   82%     21115    -18%   50%      6694    +61%   80%
+2018 2024             2856    +12%   96%      4680     -4%   88%      8811    -12%   82%     19042     +6%   96%     42893    +66%   87%      7362    +77%   96%
+2018 2025             2846    +12%   67%      4128    -15%   55%     11541    +15%   72%     17681     -2%   68%     40478    +57%   83%      8370   +101%   89%
+2019 2023             2384     -6%   67%      7207    +48%   74%      8186    -19%   58%     17637     -2%   74%     23644     -8%   51%      3200    -23%   57%
+2019 2024             2750     +8%   89%      5463    +12%   88%      8876    -12%   72%     17815     -1%   88%     44755    +74%   85%      3462    -17%   68%
+2019 2025             2774     +9%   62%      4657     -4%   54%     11784    +17%   63%     16660     -7%   62%     40643    +58%   80%      4175     +0%   63%
+single years, largest over smallest: Urbanization 1.27, Degradation 1.75, Deforestation 2.61, Afforestation 1.37, CropIntensity 2.12, ShrubChange 2.64

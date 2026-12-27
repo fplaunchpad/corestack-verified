@@ -1,0 +1,32 @@
+Rasters: pixels in a watershed whose code differs from ours, by first and last year compared
+                2017-22  2017-23  2017-24  2017-25  2018-23  2018-24  2018-25  2019-24  2019-25  2020-25
+Urbanization     374090   299940   132174        0   324992   168360    41157   225180   106048   147846   beyond watersheds: 0
+Degradation     1706705  1392153   738948        0  1733722  1119936   428411  1547815   941474  1302127   beyond watersheds: 0
+Deforestation    815539   652897   324609        0  1234208   957989   691124  1804356  1563493  2112821   beyond watersheds: 0
+Afforestation   2179006  1740569   867001        0  2004828  1169144   343477  1671324   884171  1183966   beyond watersheds: 0
+CropIntensity   4302924  3258716  2042206        0  4116487  2973094  1193664  4280912  3008189  4302539   beyond watersheds: 0
+ShrubChange      336521   247724   112532        0   401763   297506   214319   603888   561337   667069   beyond watersheds: 0
+
+Vectors: hectares over all watersheds; largest gap of one area; how far small areas are from whole pixels
+Urbanization: total_urb 2539.087 ha; differs from the sum of its parts by at most 1.4e-14 ha
+  sphere    raster total 2539.087 ha; largest gap 0.000007 ha; 85 areas under 60 pixels, off a whole number by 0.0040 at most
+  ellipsoid raster total 2523.914 ha; largest gap 2.302713 ha; 85 areas under 60 pixels, off a whole number by 0.3518 at most
+Degradation: total_deg 4868.236 ha; differs from the sum of its parts by at most 2.8e-14 ha
+  sphere    raster total 4868.236 ha; largest gap 0.000020 ha; 83 areas under 60 pixels, off a whole number by 0.0042 at most
+  ellipsoid raster total 4839.171 ha; largest gap 11.738913 ha; 83 areas under 60 pixels, off a whole number by 0.3455 at most
+Deforestation: total_def 7887.204 ha; differs from the sum of its parts by at most 1.1e-13 ha
+  sphere    raster total 10048.176 ha; largest gap 1676.773531 ha; 96 areas under 60 pixels, off a whole number by 0.0027 at most
+  ellipsoid raster total 9988.164 ha; largest gap 1658.532896 ha; 96 areas under 60 pixels, off a whole number by 0.3548 at most
+  part, vector, raster: fo_fo 20619.5 28679.0; fo_bu 479.8 702.0; fo_fa 6480.7 7186.4; fo_ba 50.8 21.8; fo_sc 876.0 2138.0
+  closest of 40 choices of years and tie rule: 2017 to 2025, unknown; still 10770 ha apart, summed over areas
+Afforestation: total_aff 17986.729 ha; differs from the sum of its parts by at most 2.3e-13 ha
+  sphere    raster total 17986.729 ha; largest gap 0.000013 ha; 72 areas under 60 pixels, off a whole number by 0.0039 at most
+  ellipsoid raster total 17879.268 ha; largest gap 18.240649 ha; 72 areas under 60 pixels, off a whole number by 0.3402 at most
+CropIntensity: total_change 25782.737 ha; differs from the sum of its parts by at most 1.1e-13 ha
+  sphere    raster total 25782.737 ha; largest gap 0.000004 ha; 119 areas under 60 pixels, off a whole number by 0.0025 at most
+  ellipsoid raster total 25628.760 ha; largest gap 4.298232 ha; 118 areas under 60 pixels, off a whole number by 0.3559 at most
+ShrubChange: total_change 27925.763 ha; differs from the sum of its parts by at most 2.3e-13 ha
+  sphere    raster total 4167.534 ha; largest gap 571.976206 ha; 74 areas under 60 pixels, off a whole number by 0.0023 at most
+  ellipsoid raster total 4142.642 ha; largest gap 572.041120 ha; 74 areas under 60 pixels, off a whole number by 0.3469 at most
+  part, vector, raster: sh_sh 13010.7 5421.9; sh_fa 20047.2 1622.4; sh_tr 6350.0 2086.3; sh_bu 982.9 130.6; sh_wa 391.7 278.3; sh_ba 154.0 50.0
+  closest of 40 choices of years and tie rule: 2017 to 2025, largest; still 29861 ha apart, summed over areas

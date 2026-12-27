@@ -1,0 +1,22 @@
+grid of the project: 5440 rows, 4192 columns, from row 0, column 0 of the maps
+pixels in a watershed: 14565716; in two watersheds: 2; without data in a year: 0
+theme            pixels that differ   largest difference of an area, m2   total: project ha, second ha
+Urbanization               0                     0.073394                  2539.0867    2539.0867
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+Degradation                0                     0.196897                  4868.2358    4868.2358
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+CropIntensity              0                     0.097257                 25782.7374   25782.7374
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+ShrubChange                0                     0.046009                  4167.5337    4167.5337
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+Deforestation              0                     0.130191                 10048.1761   10048.1761
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+Afforestation              0                     0.130191                 17986.7287   17986.7287
+                published raster: 0 pixels differ from the project, 0 beyond its grid
+Urbanization    all 7529536 combinations of six classes: 0 differ
+Degradation     all 7529536 combinations of six classes: 0 differ
+CropIntensity   all 7529536 combinations of six classes: 0 differ
+ShrubChange     all 7529536 combinations of six classes: 0 differ
+Deforestation   all 7529536 combinations of six classes: 0 differ
+Afforestation   all 7529536 combinations of six classes: 0 differ
+4446 areas compared; largest difference 0.196897 m2; 0 differ by more than 10 m2
