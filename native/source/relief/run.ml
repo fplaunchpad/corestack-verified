@@ -10,7 +10,9 @@
    and then 32-bit numbers, whole centimetres; anything outside -100,000 to 1,000,000 is missing. SLOPES: - to take them from
    the heights, or a raster with a level from 0 to 4 for each pixel of the grid, in the same form with a byte for each pixel.
    RINGS, CLIP and LIMIT are as in [native/landforms/run.ml]. CHOICES are the arguments YEARS CENTRES ZONE TIE DIVISOR EMPTY
-   HECTARES WEIGHT of [native/source/terrain/run.ml]. The table has its columns, and the limit and three sums for the landforms.
+   HECTARES WEIGHT of [native/source/terrain/run.ml]. The table has its columns, the limit and three sums for the landforms, and
+   how many pixels the zone has: all, with a landform, with 13 (the slope is too near to a limit to tell) and with 14 (no height,
+   ring or slope to tell it by). `same_unrounded`: the label would be the same if shares were not rounded, and no more than that.
 
    `given` gives [Terrain_join] the finished landforms of each watershed: MAPS/UID.map is a line `top left down across` and then a
    byte for each pixel. CASES are those of test.py. *)
@@ -46,10 +48,12 @@ let figures (f : Terrain_labels.figures) =
   sprintf "%d,%d,%d,%b,%d,%d,%s,%s" f.label f.gap f.slack f.safe f.whole f.total (numbers f.parts) (numbers f.shares)
 let line (o : Terrain_source.figures) = String.concat "," [figures o.terrain; figures o.plains; figures o.slopes]
 let sums (s : Landforms_spec.sums) = String.concat ";" (List.map Bigint.to_string [s.n; s.sum; s.squares])
+let pixels (n : Relief_source.counts) = sprintf "%d,%d,%d,%d" n.zone n.formed n.untold n.without
 let long (x : Relief_source.figures) =
-  let s = x.scale in String.concat "," [line x.labels; string_of_int s.limit.k; sums s.relief; sums s.small; sums s.large]
+  let s = x.scale in String.concat "," [line x.labels; string_of_int s.limit.k; sums s.relief;
+    sums s.small; sums s.large; pixels x.counts]
 let head = String.concat "," (List.concat_map (fun s ->
-  List.map (fun c -> s ^ "_" ^ c) ["label"; "gap"; "slack"; "safe"; "whole"; "total"; "parts"; "shares"])
+  List.map (fun c -> s ^ "_" ^ c) ["label"; "gap"; "slack"; "same_unrounded"; "whole"; "total"; "parts"; "shares"])
   ["terrain"; "plains"; "slopes"])
 
 let cover : Terrain_source.refusal -> string = function
@@ -57,16 +61,17 @@ let cover : Terrain_source.refusal -> string = function
   | Outline a -> Shared_files.why a | Ground _ -> "ground" | Own_outline a -> "own " ^ Shared_files.why a
   | Own_ground _ -> "own ground" | Unreached _ -> "unreached" | Own_unreached _ -> "own unreached" | Unseen -> "unseen"
 let reason : Relief_source.refusal -> string = function
-  | Cover r -> cover r | Elevation -> "elevation" | Slope_grid -> "slope grid" | Slope_bytes -> "slope bytes"
+  | Cover r -> cover r | Elevation -> "elevation" | Uneven _ -> "uneven"
+  | Slope_grid -> "slope grid" | Slope_bytes -> "slope bytes"
   | Before _ -> "before" | Nowhere _ -> "nowhere" | Wide _ -> "wide" | Unsized _ -> "unsized"
 
 (* {1 Maps} *)
 
-let cells down across (f : int -> int -> int) : Landforms_spec.grid =
+let cells down (across : int -> int) (f : int -> int -> int) : Landforms_spec.grid =
   let none = Landforms_spec.none () in
   let cell v : Landforms_spec.cell = if -20_000_000_000 <= v && v <= 20_000_000_000 then v else none in
   let line r : Landforms_spec.line =
-    let l = (Iarray.init : int -> local_ (int -> Landforms_spec.cell) -> Landforms_spec.cell iarray) across (fun i -> cell (f
+    let l = (Iarray.init : int -> local_ (int -> Landforms_spec.cell) -> Landforms_spec.cell iarray) (across r) (fun i -> cell (f
       r i)) in
     if Iarray.length l <= 40_000 then l else failwith "row too long" in
   let g = (Iarray.init : int -> local_ (int -> Landforms_spec.line) -> Landforms_spec.line iarray) down line in
@@ -80,7 +85,8 @@ let raster file size = match headed file with
   | [x; y; dx; dy; across; down], bytes ->
     let n v = Shared_files.binary (float_of_string v) in let across = whole file across and down = whole file down in
     if String.length bytes <> size * across * down then failwith (file ^ ": wrong length");
-    ({ x = n x; y = n y; dx = n dx; dy = n dy } : Shared_terrain.corner), across, down, bytes
+    ({ x = n x; y = n y; dx = n dx; dy = n dy } : Shared_terrain.corner), across, down, bytes,
+    List.map float_of_string [y; dx; dy]
   | _ -> failwith (file ^ ": x y dx dy across down expected")
 
 let annulus a b : Landforms.annulus =
@@ -90,12 +96,13 @@ let annulus a b : Landforms.annulus =
 let limit k : Landforms.limit_rule =
   if k = 0 then Relief else if 300 <= k && k <= 3000 then Fixed k else failwith "a limit is from 300 to 3000"
 
-(* The width and the height of a pixel in millimetres, on the sphere that Earth Engine takes for slopes, for the rows that the
-   region reaches and one more on each side. *)
-let sides (g : Raster.grid) region : Relief_source.slopes =
+(* The width and the height of a pixel in millimetres, on the sphere that Earth Engine takes for slopes, for the rows of the
+   raster of heights, whose northern side is [y]. *)
+let sides down y dx dy : Relief_source.slopes =
   let degree = Float.pi /. 180. *. 6_371_010_000. in
-  let list f = Shared_files.ground (fun (g : Raster.grid) r -> f (g.y -. (float r +. 0.5) *. g.dy) /. 1e4) g region in
-  Heights { east = list (fun lat -> degree *. g.dx *. cos (lat *. Float.pi /. 180.)); south = list (fun _ -> degree *. g.dy) }
+  let list f : Shared_terrain.ground = { first = 0; cells = Input.areas down (fun r ->
+    Float.to_int (Float.round (f (y -. (float r +. 0.5) *. dy)))) } in
+  Heights { east = list (fun lat -> degree *. dx *. cos (lat *. Float.pi /. 180.)); south = list (fun _ -> degree *. dy) }
 
 (* {1 The watersheds} *)
 
@@ -124,13 +131,16 @@ let each dir boundaries shape grid years columns out one =
 let stop uid r = failwith (uid ^ ": refused: " ^ r)
 
 let labels dir boundaries shape grid heights slopes forms (years, centres, labels, number) out =
+  let high, across, down, b, sizes = raster heights 4 in
   let elevation : Relief_source.elevation =
-    let corner, across, down, b = raster heights 4 in
-    { corner; cells = cells down across (fun r i -> Int32.to_int (String.get_int32_le b (4 * (r * across + i)))) } in
-  let levels = if slopes = "-" then None else
-    let corner, across, down, bytes = raster slopes 1 in Some ({ year = 0; corner; across; down; bytes } : Shared_terrain.file) in
-  each dir boundaries shape grid years ",limit,relief,small,large" out (fun own region outline (a, b, c) ground own_ground ->
-    let slopes = match levels with Some f -> Relief_source.Levels f | None -> sides own region in
+    { corner = high; cells = cells down (fun _ -> across)
+        (fun r i -> Int32.to_int (String.get_int32_le b (4 * (r * across + i)))) } in
+  let slopes : Relief_source.slopes = match slopes, sizes with
+    | "-", [y; dx; dy] -> sides down y dx dy
+    | _ -> let corner, across, down, bytes, _ = raster slopes 1 in
+      Levels { year = 0; corner; across; down; bytes } in
+  each dir boundaries shape grid years ",limit,relief,small,large,zone,formed,untold,without" out
+    (fun own region outline (a, b, c) ground own_ground ->
     match Relief_join.labels { forms; labels; centres }
       { outline; a; b; c; elevation; pixels = Shared_files.corner own; slopes; ground; own_ground; number } with
     | Refused r -> stop region.uid (reason r) | Figures x -> long x)
@@ -159,9 +169,10 @@ let cases centres =
     let labels = { tie; own; empty; least = int () } in let number = int () = 1 in
     let outline = outline () in let a = file () in let b = file () in let c = file () in
     let elevation : Relief_source.elevation =
-      let corner = corner () in let across = int () in let down = int () in
+      (* Row [short] has one pixel less than the others. *)
+      let corner = corner () in let across = int () in let down = int () in let short = int () in
       let l = Array.init (across * down) (fun _ -> int ()) in
-      { corner; cells = cells down across (fun r i -> l.(r * across + i)) } in
+      { corner; cells = cells down (fun r -> if r = short then across - 1 else across) (fun r i -> l.(r * across + i)) } in
     let pixels = corner () in
     let slopes : Relief_source.slopes =
       if int () = 0 then Levels (file ()) else begin let east = ground () in Heights { east; south = ground () } end in

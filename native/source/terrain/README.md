@@ -21,14 +21,14 @@ In zsh write `${=I}`. `terrain_source.ml` has the contract `right` and what foll
 
 - The terrain has the areas of the landforms whose own pixel has its centre in the outline, on the landforms' own grid.
 - Plains and slopes are counted on the grid of the land cover. A pixel has the three values of its own place, and the landform of the source pixel that has its centre (`under_is`). When there is such a pixel, it is found (`under_found`). A centre on a line belongs to the pixel south or east of it. Without a source pixel there is no landform.
-- All areas are sums over the plane, as in `../change`. Shares, labels, gap, slack and `safe` are those of `Terrain_labels.figured` for these sums. No window or map in between is named.
+- All areas are sums over the plane, as in `../change`. Shares, labels, gap, slack and `safe`, which the table calls `same_unrounded`, are those of `Terrain_labels.figured` for these sums. No window or map in between is named.
 - The least area is compared with the ground area of the watershed, also when shares count pixels.
 - What is accepted: numbers without rounding, three years in order from 0 to 9999, one grid for the three years, as many bytes as pixels, centres as in `native/terrain`, and a ground area above 0 for each pixel on both grids. Ground areas are in square centimetres. The watershed has at most 40,000 km2 of ground on each grid, also when shares count pixels.
 - A watershed with pixels of the land cover has one of the landforms too. Without one there would be no terrain label, and it is refused (`Unseen`).
 
 **A refusal** has a reason that is true, and no figures. **Good input is answered** (`answered`), if the program ends: when the input is accepted and the outline fits in a window on both grids, what is left is a missing ground area, a watershed that is too large or without a pixel of the landforms, or a map that lacks a pixel. A raster never has that last reason (`raster_reached`).
 
-**Said twice.** `terrain_meaning.ml` and [`../shared_meaning.ml`](../change/README.md) say what is accepted, whose landform a pixel has, where a map begins, the order of the years, and which ground area weighs what. It is proved that they agree with the contract. A mistake that definition and program share is rejected there.
+**Said twice.** `terrain_meaning.ml` and [`../shared_meaning.ml`](../change/README.md) say what is accepted, whose landform a pixel has, where a map begins, the order of the years, which ground area weighs what, when input is accepted (`accepted_when`, in both directions), and what each refusal means in the numbers of the input (`refused_is`). It is proved that they agree with the contract. A mistake that definition and program share is rejected there.
 
 ## Landforms from elevation
 
@@ -42,12 +42,12 @@ The two forms differ where there is nothing. A place beyond a raster has no land
 - That the ground areas are those of the rows of the two grids.
 - That a `Map` of landforms begins where it says. One of another place gives other landforms, and it is refused only when it lacks a pixel.
 - Landforms are looked for in the first 10^9 rows and columns of their grid.
-- A pixel of the watershed beyond a raster counts as without data. An outline without a pixel on either grid gets no label (-1) and parts of 0, and `safe` holds: no other number would give it one. One with a pixel of the landforms and none of the land cover gets a terrain label and none for the sides.
+- A pixel of the watershed beyond a raster counts as without data. An outline without a pixel on either grid gets no label (-1) and parts of 0, and `same_unrounded` is true: it says only that the label would be the same if shares were not rounded. One with a pixel of the landforms and none of the land cover gets a terrain label and none for the sides.
 - With two faults, which one is named is not said. That `labels` ends is not proved, because of `Iarray.append`.
 
 ## Tests
 
-- 3,000 made-up watersheds with other sizes and shifts of the second grid, holes, several or no parts, places beyond the rasters and missing data, against a second program in fractions: no figure and no refusal differs. 536 have the landforms as a map that reaches all pixels, 582 maps lack one, and 239 have no pixel of the landforms. 2,864 inputs with one fault are each refused for that fault, and so are two bad tables of centres. Only 2 of the 3,000 have a label that is not `safe`, so that flag is hardly tested here.
+- 3,000 made-up watersheds with other sizes and shifts of the second grid, holes, several or no parts, places beyond the rasters and missing data, against a second program in fractions: no figure and no refusal differs. 536 have the landforms as a map that reaches all pixels, 582 maps lack one, and 239 have no pixel of the landforms. 2,864 inputs with one fault are each refused for that fault, and so are two bad tables of centres. Only 2 of the 3,000 have a label that is not `same_unrounded`, so that flag is hardly tested here.
 - 25 made-up watersheds as files, by area and by number, so that the readers, the ground areas and the runner are tested. A least area of 25 ha parts them, 28 of the 50 below it. None differs.
 - Chintamani, 114 watersheds, by area and by number of pixels: none of 2,850 fields each differs from `native/terrain`, and all three published labels are the same.
 - `breaks.py`: a proof rejects 35 mistakes, and the second description 23 more that definition and code can share. 1 is accepted, and 7 are in reading. The made-up watersheds notice all eight.

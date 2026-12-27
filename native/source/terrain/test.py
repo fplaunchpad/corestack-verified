@@ -156,7 +156,7 @@ def real():
             (where / 'terrain-vox/run', 'maps', where / 'whole/data/pixels', where / 'terrain/landform.bin', where / 'terrain/coarse', *choices, weight, out / f'finished-{weight}.csv'))]
         if any([j.wait() for j in jobs]): raise SystemExit('a runner stopped')
         a, b = ({r['uid']: r for r in csv.DictReader(open(out / f'{n}-{weight}.csv'))} for n in ('joined', 'finished'))
-        for r in b.values(): del r['size']
+        for u, r in b.items(): del r['size']; b[u] = {k.replace('_safe', '_same_unrounded'): v for k, v in r.items()}
         report(f'figures of the 114 watersheds, weight {weight}, against native/terrain', sum(a.get(u, {}).get(k) != v for u, r in b.items() for k, v in r.items()) + abs(len(a) - 114), 114 * 25)
         if weight == 'number':
             for k, (file, key) in dict(terrain=('cluster.json', 'terrainClusters'), plains=('lulc_plain.json', 'LxP_cluster'), slopes=('lulc_slope.json', 'LxS_cluster')).items():

@@ -69,3 +69,57 @@ let (sizes_are @ total) (s : source) :
       && own_size s = everywhere (form_at s) (ground_at s.own_ground) 15} = size_def s; own_size_def s
 let (small_is @ total) (s : {s : source | small s}) :
     {u : unit | size s <= 400_000_000_000_000 && own_size s <= 400_000_000_000_000} = small_def s
+
+(* {1 What is enough, and what a refusal says} *)
+
+(* Input is accepted when all of this is so, and only then. *)
+let (accepted_when @ total) (c : Terrain_spec.centres) (s : source) :
+    {u : unit | accepted c s = (good_corner s.a.corner && good_corner (own_corner s) && all_taken s.outline
+      && 0 <= s.a.year && s.a.year < s.b.year && s.b.year < s.c.year && s.c.year <= 9999
+      && same_grid s.a s.b && same_grid s.a s.c
+      && Outline_map.whole (raster_of s.a) && Outline_map.whole (raster_of s.b) && Outline_map.whole (raster_of s.c)
+      && (match s.landforms with
+        | Raster f -> Outline_map.whole (raster_of f)
+        | Map m -> 0 <= m.top && m.top <= 1_000_000_000_000 && 0 <= m.left && m.left <= 1_000_000_000_000)
+      && Terrain_spec.good_centres c)} =
+  accepted_def c s; numbers_def s; in_order_def s; one_grid_def s; whole_files_def s; good_year_def s.a.year;
+  good_year_def s.c.year
+
+(* Each reason in the numbers of the input. [most] is 40,000 square kilometres in square centimetres. The window of [Ground] and
+   [Own_ground] is a smallest one, and [lacks] is 1 in one of its rows. *)
+let (refused_is @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source)
+    (r : {r : refusal | right rule c s (Refused r)}) :
+    {u : unit | let g = grid_of s.a.corner in let f = grid_of (own_corner s) in let o = region_of s.outline in
+      let most : int = 400_000_000_000_000 in
+      match r with
+      | Numbers -> not (good_corner s.a.corner && good_corner (own_corner s) && all_taken s.outline)
+      | Years -> not (0 <= s.a.year && s.a.year < s.b.year && s.b.year < s.c.year && s.c.year <= 9999)
+      | Grids -> not (same_grid s.a s.b && same_grid s.a s.c)
+      | Bytes -> not (Outline_map.whole (raster_of s.a) && Outline_map.whole (raster_of s.b) && Outline_map.whole (raster_of s.c)
+        && (match s.landforms with
+          | Raster f -> Outline_map.whole (raster_of f)
+          | Map m -> 0 <= m.top && m.top <= 1_000_000_000_000 && 0 <= m.left && m.left <= 1_000_000_000_000))
+      | Centres -> not (Terrain_spec.good_centres c)
+      | Large -> most < size s || most < own_size s || most < form_area s 15 || most < cover_area s 15
+      | Outline a -> Outline_answer.right g o a && (match a with Outline _ -> false | _ -> true)
+      | Own_outline a -> Outline_answer.right f o a && (match a with Outline _ -> false | _ -> true)
+      | Ground w -> Outline_answer.right g o (Outline w) && not (has_ground s.ground w.row w.height)
+      | Own_ground w -> Outline_answer.right f o (Outline w) && not (has_ground s.own_ground w.row w.height)
+      | Unreached q -> belongs g o q.r q.c
+      | Own_unreached p -> belongs f o p.r p.c && unmapped s p
+      | Unseen -> 0 < size s && own_size s <= 0} =
+  right_def rule c s (Refused r); grid_def s; own_grid_def s; region_def s;
+  match r with
+  | Numbers -> numbers_def s
+  | Years -> in_order_def s; good_year_def s.a.year; good_year_def s.c.year
+  | Grids -> one_grid_def s
+  | Bytes -> whole_files_def s
+  | Centres -> ()
+  | Large -> small_def s
+  | Outline a -> shows_def (grid s) (region s) a
+  | Own_outline a -> shows_def (own_grid s) (region s) a
+  | Ground w -> bare_def (grid s) (region s) s.ground w
+  | Own_ground w -> bare_def (own_grid s) (region s) s.own_ground w
+  | Unreached q -> unreached_def s q
+  | Own_unreached p -> own_unreached_def s p
+  | Unseen -> seen_def s

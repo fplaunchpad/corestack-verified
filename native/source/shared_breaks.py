@@ -3,8 +3,8 @@
 CHANGES: Vox has to reject each with a proof that fails. SECOND: a mistake in the definition that the code can share. The second
 description, in a *_meaning file or in the definition's own laws, has to reject it. It is compiled before the code and knows nothing
 of it. SAME: Vox accepts these, and test.py has to notice them. READING: mistakes in reading, for test.py too.
-A mistake is a list of (file, text, the text in its place)."""
-import pathlib, shutil, subprocess, sys, tempfile
+A mistake is a list of (file, text, the text in its place), and a fourth part `every` when the text is there more than once."""
+import os, pathlib, re, shutil, signal, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 native = pathlib.Path(__file__).resolve().parents[1]; voxc = str(native / 'areas/voxc'); FAILED = 'could not be proved', 'exceeded its resource limit'
 
@@ -18,9 +18,9 @@ def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wa
             if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy(f, t)
         proved = [f for f in files if f not in ('shared_files', 'run')]
         for f in {*files, *(p for p, *_ in change)}: shutil.copy(source(f), t)
-        for part, a, b in change:
+        for part, a, b, *every in change:
             p = t / f'{part}.ml'; s = p.read_text()
-            if s.count(a) != 1: return f'the text to change is there {s.count(a)} times: {a}'
+            if s.count(a) != 1 and not (every and s.count(a)): return f'the text to change is there {s.count(a)} times: {a}'
             p.write_text(s.replace(a, b))
         first = min((proved.index(p) for p, *_ in change if p in proved), default=len(proved))
         for f in proved[first:]:
@@ -41,19 +41,22 @@ def main(folder, built, files, CHANGES, SAME, READING, python=sys.executable, wa
                                cwd=t, capture_output=True, text=True)
             if r.returncode: return item[0], None, r.stderr
             endless = 'for ever' in item[0]
-            try: r = subprocess.run([python, '-B', str(folder / 'test.py'), 'made', t + '/run', str(count)], capture_output=True, text=True, timeout=45 if endless else 900, start_new_session=True)
-            except subprocess.TimeoutExpired: return item[0], True if endless else None, 'no end'
-            return item[0], r.returncode == 1 and 'checks failed' in r.stdout, ' | '.join(l.strip() for l in r.stdout.splitlines() if ' differ' in l and ': 0 of' not in l) or r.stderr[-300:]
+            p = subprocess.Popen([python, '-B', str(folder / 'test.py'), 'made', t + '/run', str(count)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+            try: out, err = p.communicate(timeout=60 if endless else 1800)
+            except subprocess.TimeoutExpired:
+                os.killpg(p.pid, signal.SIGKILL); p.communicate()      # the test and the program that it runs, which are one group
+                return item[0], True if endless else None, 'no end'
+            return item[0], p.returncode == 1 and 'checks failed' in out, ' | '.join(l.strip() for l in out.splitlines() if ' differ' in l and ': 0 of' not in l) or err[-300:]
     pick = lambda d: [i for i in d.items() if wanted in i[0]]; bad = 0
     name, out = proof(('nothing changed', [(files[0], '', '')][:0]))
     if out: sys.exit('the unchanged files do not compile: ' + out[:500])
     _, noticed, out = tested(('nothing changed', []))
     if noticed is not False or out: sys.exit('the unchanged program fails its test: ' + out)
     print('accepted     nothing changed, and its test finds nothing')
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(2) as pool:
         for name, out in pool.map(proof, [*pick(CHANGES), *pick(SECOND)]):
             ok = any(f in out for f in FAILED) and not (name in SECOND and out.split(':')[0].endswith('_join')); bad += not ok
-            print('rejected    ' if ok else 'OTHER ERROR ' if out else 'ACCEPTED    ', name, '(' + out.split('characters')[0].replace('\n', ' ').strip(' ,')[:70] + ')' if ok else out[:600], flush=True)
+            print('rejected    ' if ok else 'OTHER ERROR ' if out else 'ACCEPTED    ', name, '(' + out.split(':')[0] + ''.join(re.findall(r'lines? [\d-]+', out[:next(out.find(f) for f in FAILED if f in out)])[-1:]).join([', ', ')']) if ok else out[:600], flush=True)
         for name, noticed, out in pool.map(tested, [*pick(SAME), *pick(READING)]):
             bad += not noticed; print('by the test ' if noticed else 'NOT NOTICED ' if noticed is False else 'OTHER ERROR ', name, f'({out[:500]})', flush=True)
     print(f'{len(pick(CHANGES))} mistakes that a proof has to reject, {len(pick(SECOND))} that the second description has to reject, {len(pick(SAME))} that are in definition and code, {len(pick(READING))} in reading: {bad} not as stated')

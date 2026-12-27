@@ -4,9 +4,9 @@
    run cases CENTRES ZONE < CASES
 
    RASTERS has a file YEAR.tif of land cover for each year, and LANDFORMS is a raster of landforms on a grid of its own.
-     BOUNDARIES
-   gives the names of the watersheds, and SHAPE their corners. The other arguments and the table are those of
-     [native/terrain/run.ml].
+   BOUNDARIES gives the names of the watersheds, and SHAPE their corners. The other arguments are those of
+   [native/terrain/run.ml], and so is the table, with `same_unrounded` for its `safe`: the label would be the same if shares
+   were not rounded, and no more than that.
    CASES are those of test.py. *)
 open Printf
 open Terrain_spec
@@ -44,7 +44,7 @@ let figures (f : figures) =
   sprintf "%d,%d,%d,%b,%d,%d,%s,%s" f.label f.gap f.slack f.safe f.whole f.total (numbers f.parts) (numbers f.shares)
 let line (o : Terrain_source.figures) = String.concat "," [figures o.terrain; figures o.plains; figures o.slopes]
 let head = String.concat "," (List.concat_map (fun s ->
-  List.map (fun c -> s ^ "_" ^ c) ["label"; "gap"; "slack"; "safe"; "whole"; "total"; "parts";
+  List.map (fun c -> s ^ "_" ^ c) ["label"; "gap"; "slack"; "same_unrounded"; "whole"; "total"; "parts";
     "shares"]) ["terrain"; "plains"; "slopes"])
 
 

@@ -11,7 +11,8 @@ module T = Terrain_source
 type elevation = { corner : corner; cells : L.grid }
 
 (* [Levels]: a byte for each pixel of the landforms' grid, 0 to 4 as in [Landforms_spec.level], and any other for no slope.
-   [Heights]: from the heights, with the width and the height of a pixel in millimetres for each row of that grid. *)
+   [Heights]: from the heights on their own grid, with the width and the height of a pixel in millimetres for each row of the
+   grid of the heights. *)
 type sides = { east : ground; south : ground }
 type slopes = Levels of file | Heights of sides
 
@@ -72,10 +73,16 @@ let[@def] seen_at (s : source) (clip : bool) (p : place) : int = if clip then (z
 let[@def] position (s : source) (clip : bool) (k : L.ring) (p : place) : int =
   if in_zone s p then position_at (seen_at s clip) k p else L.none ()
 
+(* The number of the raster of heights in its row [q.r] and column [q.c], and none beyond it. *)
+let[@def] cell_at : source -> (place -> int) @ total = fun s q -> L.at s.elevation.cells q.r q.c
+
+(* A slope from heights is that of the pixel of the heights that has the centre, from the four next to it there. *)
 let[@def] slope_at (s : source) (p : place) : int =
   match s.slopes with
   | Levels f -> let v : int = value_of f p in if 0 <= v && v <= 4 then v else L.none ()
-  | Heights z -> slope_level (height_at s) z.east z.south p
+  | Heights z ->
+    let r : int = (row_next s) p.r in let c : int = (column_next s) p.c in let at = cell_at s in
+    if 1 <= r && 1 <= c then slope_level at z.east z.south { r = r - 1; c = c - 1 } else L.none ()
 
 (* The limit with the powers of ten that show it, and number, sum and squares of the heights and of the two positions of the
    zone. They are figures that are reported. *)
@@ -93,6 +100,19 @@ let[@def] landform_at : source -> Landforms.rule -> scale -> (place -> int) @ to
     if t = L.none () || u = L.none () then 14
     else L.landform (L.place_of x.small x.limit.k t) (L.place_of x.large x.limit.k u) (slope_at s p)
   else 15
+
+(* {1 How much of the zone has a landform}  Numbers of pixels: all of them, those with one of the landforms 1 to 11, with 13,
+   and with 14. Limits, positions and labels are of what is there, so these belong beside them. *)
+
+type counts = { zone : int; formed : int; untold : int; without : int }
+
+let[@def] one : int -> int = fun _ -> 1
+let[@def] pixel_count (s : source) (r : Landforms.rule) (x : scale) (g : int) = everywhere (landform_at s r x) one g
+
+let[@def] counts_right (s : source) (r : Landforms.rule) (x : scale) (n : counts) =
+  let of_ (g : int) : int = pixel_count s r x g in
+  n.zone = of_ 15 && n.untold = of_ 13 && n.without = of_ 14
+  && n.formed = of_ 1 + of_ 2 + of_ 3 + of_ 4 + of_ 5 + of_ 6 + of_ 7 + of_ 8 + of_ 9 + of_ 10 + of_ 11
 
 (* {1 The codes of the pixels} *)
 
@@ -152,12 +172,20 @@ let[@def] same_corner (a : corner) (b : corner) =
 let[@def] slope_grid (s : source) = match s.slopes with Levels f -> same_corner f.corner s.pixels | Heights _ -> true
 let[@def] slope_bytes (s : source) = match s.slopes with Levels f -> Outline_map.whole (raster_of f) | Heights _ -> true
 
-let[@def] accepted (h : how) (s : source) =
-  T.accepted h.centres (plain s) && good_corner s.elevation.corner && slope_grid s && slope_bytes s
+(* The first [n] rows of the heights are as long as the first one. *)
+let[@def] rec even (g : L.grid) (n : int) = if 0 < n then L.width g (n - 1) = L.width g 0 && even g (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+let[@def] all_even (s : source) = even s.elevation.cells (Iarray.length s.elevation.cells)
 
-(* The pixels of row [r] have no size, and the slopes need one. *)
+let[@def] accepted (h : how) (s : source) =
+  T.accepted h.centres (plain s) && good_corner s.elevation.corner && all_even s && slope_grid s && slope_bytes s
+
+(* The slopes of row [r] need the size of a pixel in the row of the heights below it, and there is none. *)
 let[@def] unsized (s : source) (r : int) =
-  match s.slopes with Levels _ -> false | Heights z -> not (0 < (ground_at z.east) r && 0 < (ground_at z.south) r)
+  match s.slopes with
+  | Levels _ -> false
+  | Heights z -> let i : int = (row_next s) r in 1 <= i && i <= Iarray.length s.elevation.cells
+    && not (0 < (ground_at z.east) (i - 1) && 0 < (ground_at z.south) (i - 1))
 let[@def] zone_unsized : source -> (place -> bool) @ total = fun s p -> unsized s p.r && in_zone s p
 let[@def] all_sized (s : source) = let at = zone_unsized s in not (some at)
 
@@ -184,6 +212,7 @@ let[@def] span (s : source) (v : Outline_answer.window) (w : Outline_answer.wind
 type refusal =
   | Cover of T.refusal                          (* for a reason of [Terrain_source] *)
   | Elevation                                   (* a number of its corner is not taken, or a pixel has no size *)
+  | Uneven of int                               (* this row of the heights is not as long as the first one *)
   | Slope_grid                                  (* the slopes are on another grid than the landforms *)
   | Slope_bytes
   | Before of Outline_answer.window             (* the smallest window begins before the first pixel of the landforms' grid *)
@@ -191,7 +220,9 @@ type refusal =
   | Wide of Outline_answer.window * Outline_answer.window  (* the smallest of both grids: [span] and the margin pass 40,000 *)
   | Unsized of place                            (* a pixel of the zone without a size *)
 
-type figures = { labels : T.figures; scale : scale }
+(* In each of the three figures of [labels], [safe] says one thing alone: the label would be the same if shares were not
+   rounded. It is so when nothing has a landform, too. How much of the zone has one is in [counts]. *)
+type figures = { labels : T.figures; scale : scale; counts : counts }
 type answer = Figures of figures | Refused of refusal
 
 let[@def] smallest (s : source) (w : Outline_answer.window) = Outline_answer.right (own_grid s) (region s) (Outline w)
@@ -204,14 +235,15 @@ let[@def] of_a_map (r : T.refusal) = match r with T.Unreached _ -> true | T.Own_
 
 let[@def] right (h : how) (s : source) (a : answer) =
   match a with
-  | Figures { labels = f; scale = x } ->
+  | Figures { labels = f; scale = x; counts = n } ->
     accepted h s && T.grounded (plain s) && T.small (plain s) && T.seen (plain s) && all_above s && all_sized s
-      && scale_right s h.forms x
+      && scale_right s h.forms x && counts_right s h.forms x n
     && terrain_right h s x f.terrain
     && side_right h s x Plains h.centres.of_plains h.centres.with_plains f.terrain.label f.terrain.safe f.plains
     && side_right h s x Slopes h.centres.of_slopes h.centres.with_slopes f.terrain.label f.terrain.safe f.slopes
   | Refused (Cover r) -> not (of_a_map r) && T.right h.labels h.centres (plain s) (T.Refused r)
   | Refused Elevation -> not (good_corner s.elevation.corner)
+  | Refused (Uneven i) -> let g = s.elevation.cells in 0 <= i && i < Iarray.length g && L.width g i <> L.width g 0
   | Refused Slope_grid -> not (slope_grid s)
   | Refused Slope_bytes -> not (slope_bytes s)
   | Refused (Before w) -> smallest s w && (w.row < 0 || w.col < 0)

@@ -35,14 +35,20 @@ def label_program():
     return space['labels']
 
 class Heights:
+    short = -1      # a row with one pixel less than the others
     def __init__(s, g, values): s.g, s.values = g, values
     def at(s, r, c):
         v = s.values[r * s.g.across + c] if 0 <= r < s.g.down and 0 <= c < s.g.across else NONE
         return v if -100_000 <= v <= 1_000_000 else NONE
-    def words(s, g=None): return f'{(g or s.g).words()} {s.g.across} {s.g.down} ' + ' '.join(map(str, s.values))
+    def words(s, g=None): return f'{(g or s.g).words()} {s.g.across} {s.g.down} {s.short} ' + ' '.join(map(str, s.values))
 
 class Side(Ground):
     def __init__(s, rng, rows): Ground.__init__(s, rng, rows); s.cells = [rng.choice([1, 40, 900, 30_000]) if rng.random() < .3 else rng.randint(1, 9000) for _ in s.cells]
+
+def steepness(heights, sizes):
+    """The level of the slope for each pixel of the raster of heights, with the sizes of its own rows."""
+    g = heights.g; size = lambda s, r: s.cells[r - s.first] if 0 <= r - s.first < len(s.cells) else 1
+    return forms_second.slope_levels(np.array([[heights.at(r, c) for c in range(g.across)] for r in range(g.down)], dtype=np.int64), [(size(sizes[0], r), size(sizes[1], r)) for r in range(g.down)])
 
 def zone(region, g, own):
     """The pixels with their centre in the outline, and those that hold the centre of a pixel of the land cover that is in it."""
@@ -50,19 +56,24 @@ def zone(region, g, own):
 
 def landforms(region, g, own, heights, slopes, rings, clip, limit):
     """The landform of each pixel of the zone, by native/landforms/second.py on a map that is cut out here with room for the
-    rings and the neighbours. Heights are taken pixel by pixel from under the centre."""
+    rings. Heights are taken pixel by pixel from under the centre, and so are slopes, which are of the raster of heights."""
     pixels = zone(region, g, own)
     if not pixels: return {}, (forms_second.relief_limit((0, 0, 0)) if limit is None else limit, [0] * 9)
-    k = max(1, 0 if clip else max(rings)); r0, c0 = (min(p[i] for p in pixels) - k for i in (0, 1)); r1, c1 = (max(p[i] for p in pixels) + k + 1 for i in (0, 1))
+    k = 0 if clip else max(rings); r0, c0 = (min(p[i] for p in pixels) - k for i in (0, 1)); r1, c1 = (max(p[i] for p in pixels) + k + 1 for i in (0, 1))
     h = np.array([[heights.at(*heights.g.holder(*own.centre(r, c))) for c in range(c0, c1)] for r in range(r0, r1)], dtype=np.int64)
     there = np.zeros(h.shape, bool)
     for r, c in pixels: there[r - r0, c - c0] = True
-    if isinstance(slopes, File): level = np.array([[v if (v := slopes.at(r, c)) <= 4 else 255 for c in range(c0, c1)] for r in range(r0, r1)]); widths = None
+    if isinstance(slopes, File): level = np.array([[v if (v := slopes.at(r, c)) <= 4 else 255 for c in range(c0, c1)] for r in range(r0, r1)])
     else:
-        level = None; size = lambda g, r: g.cells[r - g.first] if 0 <= r - g.first < len(g.cells) else 1
-        widths = [(size(slopes[0], r), size(slopes[1], r)) for r in range(r0, r1)]
-    x = forms_second.landforms(h, there, widths, rings, clip, limit, level)
+        steep = steepness(heights, slopes); down, across = steep.shape
+        def under(r, c): i, j = heights.g.holder(*own.centre(r, c)); return steep[i, j] if 0 <= i < down and 0 <= j < across else 255
+        level = np.array([[under(r, c) for c in range(c0, c1)] for r in range(r0, r1)])
+    x = forms_second.landforms(h, there, None, rings, clip, limit, level)
     return {(r, c): int(x['classes'][r - r0, c - c0]) for r, c in pixels}, (x['limit'], x['sums'])
+
+def counts(f):
+    """The pixels of the zone: all, with a landform, with 13 and with 14."""
+    v = list(f.values()); return map(str, (len(v), sum(1 <= x <= 11 for x in v), v.count(13), v.count(14)))
 
 def made(count, seed):
     labels = label_program(); rng = random.Random(seed); lines, want = [], []; seen = Counter()
@@ -80,14 +91,27 @@ def made(count, seed):
         few = rng.choice([list(range(14)) + [15, 77, 254, 255], [7, 10, 12, 8, 6], [255, 6, 7], [1, 5]])
         files = [File(year + k, g, [rng.choice(few) for _ in range(g.across * g.down)]) for k in (0, 1, 2 + rng.randint(0, 2))]
         up = beside(g, [F(1), F(1), F(1, 2), F(3, 2), F(2)], rng.randint(0, 4)); up.across += 9; up.down += 9; rough = rng.choice([3, 200, 3000, 0]); base = rng.choice([0, 50_000, 999_000, -99_900])
-        v, values, gone = 0, [], rng.choice([0, 0, .05, .4])
-        for _ in range(up.across * up.down):
-            v = (v * 3) // 4 + rng.randint(-rough, rough); values.append(rng.choice([-3_276_800, 1_000_001, -100_001, 2**31 - 1]) if rng.random() < gone else min(1_000_000, max(-100_000, base + v)))
+        v, values, gone = 0, [], rng.choice([0, 0, .05, .4]); land = rng.choice(['any', 'any', 'even', 'waves', 'pits']); sides = Side(rng, range(up.down)), Side(rng, range(up.down))
+        if land == 'even':
+            # A plane with a slope near 5, 6 or 20 degrees, a little uneven.
+            size = [rng.randint(900, 9000) for _ in 'xy']; way = rng.random() * 2 * math.pi; t = math.tan(math.radians(rng.choice([5, 6, 20]))) * rng.gauss(1, .03); rise = [t * f(way) * n / 10 for f, n in zip((math.cos, math.sin), size)]
+            for s, n in zip(sides, size): s.cells = [n + rng.randint(-3, 3) for _ in s.cells]
+        if land == 'waves': high, long, turn = rng.choice([40, 400, 4000]), rng.uniform(1, 4), [rng.random() * 7 for _ in 'xy']
+        if land == 'pits': step, rim, tall, side = rng.randint(5, 9), rng.uniform(1.2, 3), rng.choice([90, 2000]), rng.choice([1, -1])
+        for n in range(up.across * up.down):
+            i, j = divmod(n, up.across)
+            if land == 'even': v = round(rise[0] * j + rise[1] * i) + rng.randint(-1, 1)
+            elif land == 'waves': v = round(high * (math.sin(j / long + turn[0]) + math.sin(i / long + turn[1]))) + rng.randint(-high // 4, high // 4) - (high * 2 if rng.random() < .06 else 0) + (high * 2 if rng.random() < .06 else 0)
+            elif land == 'pits':
+                # Low in a rim that is far above the land around it, or the other way round: landforms 3 and 9.
+                d = math.hypot(i % step - step // 2, j % step - step // 2); v = side * (0 if d < 1 else tall if d < rim else -3 * tall) + rng.randint(-tall // 9, tall // 9)
+            else: v = (v * 3) // 4 + rng.randint(-rough, rough)
+            values.append(rng.choice([-3_276_800, 1_000_001, -100_001, 2**31 - 1]) if rng.random() < gone else min(1_000_000, max(-100_000, base + v)))
         a, b = rng.randint(0, 2), rng.randint(1, 2); c, d = rng.randint(0, 3), rng.randint(1, 4); rings = a, a + b, c, c + d
-        rows = own.rows(region); z = [r for r, _ in zone(region, g, own)] + list(rows); reach = range(min(z), max(z) + 1) if z else range(0)
-        if rng.random() < .5:
-            t = Grid(own.x, own.y, own.dx, own.dy, rng.randint(1, 60), rng.randint(1, 60)); slopes = File(0, t, [rng.choice([0, 1, 2, 3, 4, 255, 9]) for _ in range(t.across * t.down)])
-        else: slopes = Side(rng, reach), Side(rng, reach)
+        rows = own.rows(region);
+        if rng.random() < (0 if land == 'even' else .5):
+            t = Grid(own.x, own.y, own.dx, own.dy, rng.randint(1, 60), rng.randint(1, 60)); slopes = File(0, t, [rng.choice([0, 1, 2, 3, 4, 255, 9]) for _ in range(t.across * t.down)]); slopes.twice = rng.random() < .5
+        else: slopes = sides
         o = dict(tie=rng.randrange(3), own_side=rng.random() < .5, empty=rng.random() < .5, least=0, number=rng.random() < .3)
         clip = rng.random() < .6; limit = rng.choice([None, None, rng.randint(300, 3000)])
         return g, own, region, files, Heights(up, values), slopes, (rings, clip, limit), Ground(rng, g.rows(region)), Ground(rng, rows), o
@@ -101,7 +125,7 @@ def made(count, seed):
         size = labels(region, files, own, landform, ground, own_ground, **o)[1]
         if not o['least']: o['least'] = rng.choice([0, 0, max(0, size - 1), size, size + 1])
         text, size, label = labels(region, files, own, landform, ground, own_ground, **o)
-        three = [';'.join(map(str, sums[i:i+3])) for i in (0, 3, 6)]; return ','.join([text, str(limit), *three]), f, label
+        three = [';'.join(map(str, sums[i:i+3])) for i in (0, 3, 6)]; return ','.join([text, str(limit), *three, *counts(f)]), f, label
     def beyond(i):
         """A watershed whose zone begins a row (or column) before that of the outline's own window."""
         while True:
@@ -122,7 +146,7 @@ def made(count, seed):
     # Input with one fault each. Outlines without a pixel, or before the grid of the landforms, are left out.
     faults = Counter()
     for _ in range(max(1, count // 25)):
-        for fault in range(26):
+        for fault in range(27):
             c = beyond(fault - 19) if fault in (19, 20) else list(one()); g, own, region, files, heights, slopes, how, ground, own_ground, o = c; ps = zone(region, g, own); mid = own.pixels(region); corner = region[0][0][0] if region else None
             if not ps or not mid or min(min(p) for p in ps) < 0 or not len(g.rows(region)): continue
             def other(g, **v): h = Grid(g.x, g.y, g.dx, g.dy, g.across, g.down); [setattr(h, *i) for i in v.items()]; return h
@@ -141,14 +165,17 @@ def made(count, seed):
                 slopes.extra = rng.choice([1, -1]); name = 'slope bytes'
             elif fault == 13:
                 if isinstance(slopes, File): continue
-                r = rng.choice(ps)[0]; s = rng.choice(slopes); s.cells[r - s.first] = 0; name = 'unsized'
+                r = [i for i in (heights.g.holder(*own.centre(*p))[0] for p in ps) if 0 <= i < heights.g.down]
+                if not r: continue
+                s = rng.choice(slopes); s.cells[rng.choice(r) - s.first] = 0; name = 'unsized'
             elif fault == 14:
                 if isinstance(slopes, File): continue
-                s = rng.choice(slopes); s.cells = s.cells[:max(p[0] for p in ps) - s.first]; name = 'unsized'
+                r = [i for i in (heights.g.holder(*own.centre(*p))[0] for p in ps) if 0 <= i < heights.g.down]
+                if not r: continue
+                s = rng.choice(slopes); s.cells = s.cells[:max(r) - s.first]; name = 'unsized'
             elif fault == 15:
                 k = min(p[0] for p in mid) + 1; own.y -= k * own.dy; name = 'before'
-                if not isinstance(slopes, File): s = [setattr(s, 'first', s.first - k) for s in slopes]
-                else: slopes.g.y = own.y
+                if isinstance(slopes, File): slopes.g.y = own.y
                 own_ground.first -= k
             elif fault in (19, 20):
                 # The first pixel of the zone comes before the grid, and the outline's own window does not.
@@ -156,7 +183,6 @@ def made(count, seed):
                 if i: own.x += k * own.dx
                 else:
                     own.y -= k * own.dy; own_ground.first -= k
-                    if not isinstance(slopes, File): [setattr(s, 'first', s.first - k) for s in slopes]
                 if isinstance(slopes, File): slopes.g.x, slopes.g.y = own.x, own.y
             elif fault == 22: move = rng.choice([-1 - files[0].year, 10_000 - files[2].year]); [setattr(f, 'year', f.year + move) for f in files]; name = 'years'
             elif fault == 23: e, h, name = rng.choice([(ground, g, 'ground'), (own_ground, own, 'own ground')]); e.cells[rng.choice(h.rows(region)) - e.first] = 0
@@ -166,6 +192,9 @@ def made(count, seed):
                 x, y = own.x, own.y; region[:] = [[[(x, y), (x + 500 * g.dx, y), (x + 500 * g.dx, y - 500 * g.dy), (x, y - 500 * g.dy)]]]; own.dx, own.dy = 500 * g.dx, 500 * g.dy; slopes.g.dx, slopes.g.dy = own.dx, own.dy
                 if fault == 25: own.dx, own.dy = g.dx, g.dy; slopes.g.dx, slopes.g.dy = g.dx, g.dy
                 c[7], c[8] = ground, own_ground = Ground(rng, g.rows(region)), Ground(rng, own.rows(region)); big = ground if fault == 24 else own_ground; big.cells = [2 * 10**9] * len(big.cells); name = 'large'
+            elif fault == 26:
+                if heights.g.down < 2: continue
+                heights.short = rng.randrange(heights.g.down); name = 'uneven'
             elif fault == 16: ground.first += 1 + max(0, g.rows(region)[0] - ground.first); name = 'ground'
             elif fault == 17: own_ground.first += 1 + max(0, own.rows(region)[0] - own_ground.first); name = 'own ground'
             elif fault == 18: region[0][0].append((own.x + 50_000 * own.dx, corner[1])); name = 'own too wide'
@@ -186,14 +215,23 @@ def made(count, seed):
 def through_files(seed):
     """The runner on files, with the sizes of the pixels and the ground areas that it works out."""
     labels = label_program(); rng = random.Random(seed); g, own, regions = world(rng); years = 2023, 2024, 2025; hectares = 25; rings = 1, 3, 2, 5
-    own = Grid(own.x - 2 * own.dx, own.y + 2 * own.dy, own.dx, own.dy, 20, 19); up = Grid(F(float(own.x - 5 * own.dx)), F(float(own.y + 5 * own.dy)), own.dx, own.dy, 32, 31)
+    own = Grid(own.x - 2 * own.dx, own.y + 2 * own.dy, own.dx, own.dy, 20, 19); up = Grid(F(float(own.x - 5 * own.dx)), F(float(own.y + 5 * own.dy)), F(float(own.dx * F(107, 100))), F(float(own.dy * F(97, 100))), 32, 34)
     regions = {u: o for u, o in regions.items() if own.pixels(o) and min(min(p) for p in zone(o, g, own)) >= 0}
     values = {y: [rng.choice([0, 1, 2, 6, 7, 8, 9, 10, 11, 12]) for _ in range(g.across * g.down)] for y in years}; files = [File(y, g, [v or 255 for v in values[y]]) for y in years]
-    v, high = 0, []
-    for _ in range(up.across * up.down): v = v * 3 // 4 + rng.randint(-9000, 9000); high.append(50_000 + v if rng.random() > .02 else -3_276_800)
-    heights = Heights(up, high); level = [rng.choice([0, 1, 2, 3, 4]) for _ in range(own.across * own.down)]; metre = math.radians(1) * 6_371_010_000; wrong = n = below = 0
-    rows = range(-40, 60); east, south = Side(rng, rows), Side(rng, rows); east.first = south.first = -40
-    east.cells = [round(metre * float(own.dx) * math.cos(math.radians(float(own.centre(r, 0)[1])))) for r in rows]; south.cells = [round(metre * float(own.dy)) for _ in rows]
+    metre = math.radians(1) * 6_371_010_000; rows = range(up.down); east, south = Side(rng, rows), Side(rng, rows); east.first = south.first = 0
+    east.cells = [round(metre * float(up.dx) * math.cos(math.radians(float(up.centre(r, 0)[1])))) for r in rows]; south.cells = [round(metre * float(up.dy)) for _ in rows]
+    # Even land, where every third pixel has four neighbours that make a slope next to 5, 6 or 20 degrees, as near as whole
+    # centimetres come. So half a row further north, or a tenth of a pixel, is another landform. Some have no height, or one above 10 km.
+    high = [50_000 + rng.randint(-300, 300) for _ in range(up.across * up.down)]
+    for r in range(1, up.down - 1, 3):
+        for c in range(1, up.across - 1, 3):
+            t = math.tan(math.radians(rng.choice([5, 6, 20]))); best = []; most = int(t * east.cells[r] / 5); below = rng.random() < .7
+            for _ in range(1000):
+                a = rng.randint(most // 2, most); b = south.cells[r] / 5 * math.sqrt(max(0, t * t - (a * 5 / east.cells[r]) ** 2)); best.append((b % 1, a, math.floor(b)) if below else (-b % 1, a, math.ceil(b)))
+            _, a, b = min(v for v in best if 1e-5 < v[0]); k = r * up.across + c; high[k + 1] = high[k - 1] + a; high[k + up.across] = high[k - up.across] + b
+    for k in range(len(high)):
+        if rng.random() < .03: high[k] = rng.choice([-3_276_800, 1_000_001, 1_200_000])
+    heights = Heights(up, high); level = [rng.choice([0, 1, 2, 3, 4]) for _ in range(own.across * own.down)]; wrong = n = below = 0
     head = lambda h: ' '.join([*(float(v).hex() for v in (h.x, h.y, h.dx, h.dy)), str(h.across), str(h.down)]).encode() + b'\n'
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); boundaries(t, regions); [tif(t / f'{y}.tif', g, v) for y, v in values.items()]; tif(t / 'grid.tif', own, [1] * (own.across * own.down))
@@ -206,9 +244,17 @@ def through_files(seed):
                 f, (limit, sums) = landforms(o, g, own, heights, (east, south) if slopes == '-' else File(0, own, level), rings, True, None)
                 text, size, _ = labels(o, files, own, lambda r, c: f[r, c], Real_ground(g), Real_ground(own), 0, False, True, hectares * 10**8, weight == 'number'); n += 1; below += size <= hectares * 10**8
                 want = text.split(','); have = list(got.get(u, {}).values())[1:]; near = len(g.pixels(o)) + len(own.pixels(o))
-                ok = len(have) == 28 and have[24:] == [str(limit), *(';'.join(map(str, sums[i:i+3])) for i in (0, 3, 6))] and all(have[k] == want[k]
+                ok = len(have) == 32 and have[24:] == [str(limit), *(';'.join(map(str, sums[i:i+3])) for i in (0, 3, 6)), *counts(f)] and all(have[k] == want[k]
                     and all(abs(int(x) - int(y)) <= near for i in (4, 5, 6) for x, y in zip(have[k + i].split(';'), want[k + i].split(';'), strict=True)) for k in (0, 8, 16)); wrong += not ok
+        # A raster that is shorter or longer than its first line says is not read.
+        stopped = 0
+        for name, cut in (('heights', -1), ('heights', 1), ('levels', -1), ('levels', 1)):
+            b = (t / name).read_bytes(); (t / name).write_bytes(b[:-1] if cut < 0 else b + b'\0')
+            r = subprocess.run([str(run), 'labels', *map(str, (t, t / 'watersheds.json', t / 'layer.zip', t / 'grid.tif', t / 'heights', t / 'levels')), ','.join(map(str, rings)), 'zone', 'relief',
+                ','.join(map(str, years)), str(centres), '8', 'lowest', 'both', 'count', '25', 'area', str(t / 'none.csv')], capture_output=True, text=True); (t / name).write_bytes(b)
+            stopped += r.returncode != 0 and 'wrong length' in r.stderr and not (t / 'none.csv').exists()
     report(f'  watersheds from files, slopes from heights and from levels, {below} of them below the least area', wrong, n if 0 < below < n else 0)
+    report('  files of heights and slopes with a byte too few or too many', 4 - stopped, 4)
 
 if what == 'made': count, seed = (int(v) for v in rest + ['3000', '1'][len(rest):]); made(count, seed); through_files(seed)
 else:

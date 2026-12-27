@@ -5,6 +5,7 @@ open Shared_terrain
 open Relief_spec
 open Relief_laws
 open Relief_source
+open Relief_meaning
 module L = Landforms_spec
 module T = Terrain_source
 
@@ -95,15 +96,6 @@ let (margin_is @ total) (r : Landforms.rule) :
   let _ : {n : int | n = r.large.outer && 0 <= n && n <= 100} = r.large.outer in ()
 
 (* {2 The rows and columns of the zone} *)
-
-let (line_of @ total) (s : source) (c : int) :
-    {u : unit | 0 <= (own_row s) c && (own_row s) c <= 1_000_000_000 && 0 <= (own_column s) c
-      && (own_column s) c <= 1_000_000_000} =
-  let f = own_grid s in let g = grid s in
-  own_row_def s c; own_column_def s c; T.row_under_def f g c; T.column_under_def f g c; T.lines_def f; T.columns_def f;
-  let i = Place.under_of First (T.lines_of f) (T.lines_of g) c in let j = Place.under_of First (T.columns_of f)
-    (T.columns_of g) c in
-  Grid_spec.under_def First (T.lines f) (T.lines g) c i; Grid_spec.under_def First (T.columns f) (T.columns g) c j
 
 type start = {v : Outline_answer.window | 0 <= v.row && v.row <= 999_999_999_999 && 0 <= v.col && v.col <= 999_999_999_999
   && 0 <= v.height && v.height <= 40_000 && 0 <= v.width && v.width <= 40_000
@@ -303,21 +295,14 @@ let (same_landform @ total) (r : Landforms.rule) (s : source) (d : {d : seen | m
     end else ()
   end
 
-let (same_codes @ total) (r : Landforms.rule) (s : source) (d : {d : seen | made r s d})
-    (codes : {z : Zone.rows | shows_forms s r d z})
-    (side : Terrain_spec.side) (tie : Terrain_spec.tie) (p : place) :
-    {u : unit | let s' = with_map s d.u.row d.u.col codes in
-      (T.form_at s') p = (form_at s r (scale_of d.o)) p && (T.relief_at s') p = (relief_at s r (scale_of d.o)) p
-      && (T.side_at s' side tie) p = (side_at s r (scale_of d.o) side tie) p} =
-  let s' = with_map s d.u.row d.u.col codes in with_map_def s d.u.row d.u.col codes; T.own_corner_def s'; T.own_grid_def s';
-    T.grid_def s'; T.region_def s';
-  own_grid_def s; grid_def s; region_def s;
-  let g = grid s in let f = own_grid s in let inside = belongs g (region s) p.r p.c in
-  T.form_at_def s' p; form_at_def s r (scale_of d.o) p; same_landform r s d codes (belongs f (region s) p.r p.c) p;
-  T.relief_at_def s' p; relief_at_def s r (scale_of d.o) p; T.landform_under_def s' p; landform_under_def s r (scale_of d.o) p;
-  let i = T.row_under f g p.r in let j = T.column_under f g p.c in
-  (if 0 <= i && 0 <= j then same_landform r s d codes inside { r = i; c = j } else ());
-  T.side_at_def s' side tie p; side_at_def s r (scale_of d.o) side tie p
+let[@def] shown_by (r : Landforms.rule) (s : source) (d : seen) (codes : Zone.rows) : shows =
+  let u : span = d.u in { of_ = s; rule = r; scale = scale_of d.o; top = u.row; left = u.col; codes }
+
+let (same_places @ total) (r : Landforms.rule) (s : source) (d : {d : seen | made r s d})
+    (codes : {z : Zone.rows | shows_forms s r d z}) (inside : bool) (p : place) :
+    {u : unit | let m = shown_by r s d codes in Zone.meaning inside (T.landform (mapped m) p)
+      = Zone.meaning inside ((landform_at m.of_ m.rule m.scale) p)} =
+  let m = shown_by r s d codes in shown_by_def r s d codes; mapped_def m; same_landform r s d codes inside p
 
 (* The map has a landform, or says that there is none, for each pixel of the zone. So it is never refused for a pixel that it
    lacks. *)
@@ -388,21 +373,18 @@ let (same_outline @ total) (s : source) (top : {n : int | 0 <= n && n <= 1_000_0
 let (same_form_area @ total) (r : Landforms.rule) (s : source) (d : {d : seen | made r s d})
     (codes : {z : Zone.rows | shows_forms s r d z}) (g : int) :
     {u : unit | T.form_area (with_map s d.u.row d.u.col codes) g = form_area s r (scale_of d.o) g} =
-  let s' = with_map s d.u.row d.u.col codes in with_map_def s d.u.row d.u.col codes; T.form_area_def s' g;
-    form_area_def s r (scale_of d.o) g;
-  let a = T.form_at s' in let b = form_at s r (scale_of d.o) in
-  let (same @ total) (p : place) : {u : unit | meant g (a p) = meant g (b p)} = same_codes r s d codes Plains Lowest p in
-  let w = T.weigh s.number s.own_ground in area_same a b w g same
+  let m = shown_by r s d codes in shown_by_def r s d codes; mapped_def m;
+  let (same @ total) (inside : bool) (p : place) : {u : unit | Zone.meaning inside (T.landform (mapped m) p)
+      = Zone.meaning inside ((landform_at m.of_ m.rule m.scale) p)} = same_places r s d codes inside p in
+  Relief_meaning.same_form_area m same g
 
 let (same_side_area @ total) (r : Landforms.rule) (s : source) (d : {d : seen | made r s d})
-    (codes : {z : Zone.rows | shows_forms s r d z})
-    (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) :
+    (codes : {z : Zone.rows | shows_forms s r d z}) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) :
     {u : unit | T.side_area (with_map s d.u.row d.u.col codes) side tie g = side_area s r (scale_of d.o) side tie g} =
-  let s' = with_map s d.u.row d.u.col codes in with_map_def s d.u.row d.u.col codes; T.side_area_def s' side tie g;
-    side_area_def s r (scale_of d.o) side tie g;
-  let a = T.side_at s' side tie in let b = side_at s r (scale_of d.o) side tie in
-  let (same @ total) (p : place) : {u : unit | meant g (a p) = meant g (b p)} = same_codes r s d codes side tie p in
-  let w = T.weigh s.number s.ground in area_same a b w g same
+  let m = shown_by r s d codes in shown_by_def r s d codes; mapped_def m;
+  let (same @ total) (inside : bool) (p : place) : {u : unit | Zone.meaning inside (T.landform (mapped m) p)
+      = Zone.meaning inside ((landform_at m.of_ m.rule m.scale) p)} = same_places r s d codes inside p in
+  Relief_meaning.same_side_area m same side tie g
 
 let rec (same_kind @ total) (r : Landforms.rule) (s : source) (d : {d : seen | made r s d})
     (codes : {z : Zone.rows | shows_forms s r d z}) (k : int)
@@ -492,19 +474,22 @@ let (own_row_of @ total) (s : source) (f : {f : grid | f === own_grid s}) (g : {
     {v : Zone.pixel_area | v = (own_row s) r} =
   ghost_ (line_of s r; own_row_def s r; T.row_under_def f g r); Place.under_of First (T.lines_of f) (T.lines_of g) r + 1
 
-let (slope_of @ total) (s : source) (height : ((p : place) -> {v : L.cell | v = height_at s p}) @ total) (p : place) :
-    {v : L.cell | v = slope_at s p} =
+(* From [cell], the raster of heights, and its row and column below [p], each one more. *)
+let (slope_of @ total) (s : source) (cell : ((q : place) -> {v : L.cell | v = (cell_at s) q}) @ total) (p : place)
+    (i : {i : int | i = (row_next s) p.r}) (j : {j : int | j = (column_next s) p.c}) : {v : L.cell | v = slope_at s p} =
   ghost_ (slope_at_def s p);
   match s.slopes with
   | Levels f ->
     ghost_ (value_of_def f p; raster_of_def f);
     let v = Outline_map.value_at (raster_of f) p.r p.c in if 0 <= v && v <= 4 then v else L.none ()
   | Heights z ->
-    ghost_ (let at = height_at s in slope_level_def at z.east z.south p);
-    let e = height { r = p.r; c = p.c + 1 } in let w = height { r = p.r; c = p.c - 1 } in
-    let d = height { r = p.r + 1; c = p.c } in let u = height { r = p.r - 1; c = p.c } in
+    if i < 1 || j < 1 then L.none () else
+    let q = { r = i - 1; c = j - 1 } in
+    ghost_ (let at = cell_at s in slope_level_def at z.east z.south q);
+    let e = cell { r = q.r; c = q.c + 1 } in let w = cell { r = q.r; c = q.c - 1 } in
+    let d = cell { r = q.r + 1; c = q.c } in let u = cell { r = q.r - 1; c = q.c } in
     if L.is_height e && L.is_height w && L.is_height d && L.is_height u then begin
-      let x = (ground_at z.east) p.r in let y = (ground_at z.south) p.r in
+      let x = (ground_at z.east) q.r in let y = (ground_at z.south) q.r in
       let n = L.Exact.rise (e - w) (d - u) x y in let g = L.Exact.ground x y in
       ghost_ (L.level_def n g); L.level n g
     end else L.none ()
@@ -563,6 +548,11 @@ let prepare (r : Landforms.rule) (s : {s : source | Outline_map.whole (raster_of
     let i = Terrain_join.listed at_row next_row b.top lines p.r in
     let j = Terrain_join.listed at_column next_column b.left columns p.c in
     if 1 <= i && 1 <= j then Ring.value s.elevation.cells (i - 1) (j - 1) else L.none () in
+  let (cell @ total) (q : place) : {x : L.cell | x = (cell_at s) q} =
+    ghost_ (cell_at_def s q); Ring.value s.elevation.cells q.r q.c in
+  let (slope @ total) (p : place) : {x : L.cell | x = slope_at s p} =
+    slope_of s cell p (Terrain_join.listed at_row next_row b.top lines p.r)
+      (Terrain_join.listed at_column next_column b.left columns p.c) in
   (* The rows and columns of the landforms under those of the land cover, and the other way round. *)
   let to_row = own_row s in let to_column = own_column s in
   let (own_row_ @ total) (i : int) : {x : Zone.pixel_area | x = to_row i} = own_row_of s g l i in
@@ -604,7 +594,7 @@ let prepare (r : Landforms.rule) (s : {s : source | Outline_map.whole (raster_of
   let a (p : place) : {x : L.cell | x = number_of h_ s p} = ghost_ (number_of_def Height s p); height p in
   let z (p : place) : {x : L.cell | x = number_of z_ s p} = ghost_ (number_of_def Zone_ s p); if inside p then 1 else 0 in
   let t (p : place) : {x : L.cell | x = number_of s_ s p} =
-    ghost_ (number_of_def Slope s p); if inside p then slope_of s height p else L.none () in
+    ghost_ (number_of_def Slope s p); if inside p then slope p else L.none () in
   let heights = map h_ s b a in let zone = map z_ s b z in let slopes = map s_ s b t in
   let m : Landforms.maps = { heights; zone; slopes } in
   let o = Landforms.landforms r m in
@@ -616,16 +606,56 @@ let prepare (r : Landforms.rule) (s : {s : source | Outline_map.whole (raster_of
     Landforms_laws.enough_maps r m row o);
   let d = { v; w; u; b; m; o } in ghost_ (made_def r s d); d
 
+(* {1 How many pixels have a landform} *)
+
+let counts_of (r : Landforms.rule) (s : source) (d : {d : seen | made r s d}) (codes : {z : Zone.rows | shows_forms s r d z}) :
+    {n : counts | counts_right s r (scale_of d.o) n} =
+  let u = d.u in let x = scale_of d.o in
+  ghost_ (span_is r s d; shows_forms_def s r d codes);
+  let (value @ total) (i : int) : {v : Zone.pixel_area | v = one i} = ghost_ (one_def i); 1 in
+  let ones = cells one value u.row u.height in
+  let t = Terrain_labels.measure codes ones in let a = t.areas in
+  ghost_ (
+    let at = landform_at s r x in
+    let (outside @ total) (y : int) (c : {c : int | out u.row u.height u.col u.width y c}) : {u : unit | at { r = y; c } = 15} =
+      out_def u.row u.height u.col u.width y c; landform_at_def s r x { r = y; c };
+      if in_zone s { r = y; c } then zone_in r s d { r = y; c } else () in
+    let (sum @ total) (g : {g : int | g <> 15}) : {v : unit | Zone.area codes ones g u.height = pixel_count s r x g
+        && Laws.below codes ones 15 u.height = pixel_count s r x 15} =
+      pixel_count_def s r x g; pixel_count_def s r x 15;
+      plane at one codes ones g u.row u.col u.width u.height outside in
+    sum 1; sum 2; sum 3; sum 4; sum 5; sum 6; sum 7; sum 8; sum 9; sum 10; sum 11; sum 13; sum 14;
+    Terrain_labels.tells_def codes ones a);
+  let of_ (g : {g : int | 0 <= g && g < 15}) : {v : int | v = item a g} = Values.get a g in
+  let n = { zone = t.all; untold = of_ 13; without = of_ 14;
+    formed = of_ 1 + of_ 2 + of_ 3 + of_ 4 + of_ 5 + of_ 6 + of_ 7 + of_ 8 + of_ 9 + of_ 10 + of_ 11 } in
+  ghost_ (counts_right_def s r x n); n
+
 (* {1 Pixels that are refused} *)
+
+(* 1 for a row without the size that its slopes need. *)
+let[@def] lacking : source -> (int -> int) @ total = fun s r -> if unsized s r then 1 else 0
+
+(* A row of the heights that is not as long as the first one. *)
+let rec (find_uneven @ total) (g : L.grid) (n : {n : int | 0 <= n && n <= Iarray.length g}) :
+    {a : int option | match a with None -> even g n | Some i -> 0 <= i && i < Iarray.length g && L.width g i <> L.width g 0} =
+  ghost_ (even_def g n);
+  if n = 0 then None else if L.width g (n - 1) <> L.width g 0 then Some (n - 1) else find_uneven g (n - 1)
+[@@decreases let n : int = n in n]
 
 (* A pixel of the zone without a size. *)
 let find_unsized (r : Landforms.rule) (s : source) (d : {d : seen | made r s d}) :
     {a : place option | match a with None -> all_sized s | Some p -> (zone_unsized s) p} =
   let at = zone_unsized s in let u = d.u in
   ghost_ (made_def r s d; span_is r s d; margin_is r);
+  let of_row = lacking s in
+  let (lacks_ @ total) (i : int) : {x : Zone.pixel_area | x = of_row i} =
+    ghost_ (lacking_def s i); if unsized s i then 1 else 0 in
+  let rows_ = cells of_row lacks_ u.row u.height in
   let (value @ total) (p : place) : {b : bool | b = at p} =
     ghost_ (zone_unsized_def s p; zone_there r s d (p.r - d.b.top) (p.c - d.b.left); if in_zone s p then zone_in r s d p else ());
-    unsized s p.r && Ring.value d.m.zone (p.r - d.b.top) (p.c - d.b.left) = 1 in
+    ghost_ (lacking_def s p.r);
+    Terrain_join.listed of_row lacks_ u.row rows_ p.r = 1 && Ring.value d.m.zone (p.r - d.b.top) (p.c - d.b.left) = 1 in
   let a = find at value u.row u.height u.col u.width in
   ghost_ (match a with
     | Some _ -> ()
@@ -671,7 +701,10 @@ let labels (h : how) (s : source) : {a : answer | right h s a} =
       T.right_def h.labels h.centres t (T.Refused Numbers);
     T.right_def h.labels h.centres t (T.Refused Bytes));
   if not (good_corner s.elevation.corner) then refuse Elevation
-  else if not (slope_grid s) then refuse Slope_grid
+  else match find_uneven s.elevation.cells (Iarray.length s.elevation.cells) with
+  | Some i -> ghost_ (right_def h s (Refused (Uneven i))); refuse (Uneven i)
+  | None -> ghost_ (all_even_def s);
+  if not (slope_grid s) then refuse Slope_grid
   else if not (slope_bytes s) then refuse Slope_bytes
   else if not (T.numbers t) then refuse (Cover Numbers)
   else if not (T.whole_files t) then refuse (Cover Bytes)
@@ -708,7 +741,8 @@ let labels (h : how) (s : source) : {a : answer | right h s a} =
               ghost_ (shows_forms_def s h.forms d codes; same_outline s u.row u.col codes; T.right_def h.labels h.centres s' a);
               match a with
               | Figures f ->
-                let y = { labels = f; scale = x } in
+                let n = counts_of h.forms s d codes in
+                let y = { labels = f; scale = x; counts = n } in
                 ghost_ (scale_there h.forms s d; accepted_def h s; T.accepted_def h.centres t; T.accepted_def h.centres s';
                   terrain_same h s d codes f.terrain;
                   side_same h s d codes Plains h.centres.of_plains h.centres.with_plains f.terrain.label f.terrain.safe f.plains;

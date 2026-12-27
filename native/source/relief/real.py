@@ -1,6 +1,7 @@
 """The watersheds of Chintamani with the heights of FABDEM. Prepares the files for the joined program, and landforms of each
 watershed by the finished runner of native/landforms for native/source/terrain. Used by test.py; needs rasterio and geopandas."""
 import csv, json, math, pathlib, subprocess, sys
+from collections import Counter
 from fractions import Fraction as F
 import numpy as np
 RINGS = '5,10,62,67'; MERCATOR = 6_378_137.0; RADIUS = 6_371_010.0
@@ -47,7 +48,13 @@ def main(where, run, centres, report):
     fine = heights(lat, lon); steep = landforms('slopes', fine, np.ones(fine.shape), [(round(side * math.cos(math.radians(v))),) * 2 for v in lat], None, '0,1,0,2', '1000')[1]
     level = steep[np.ix_(I - a[0], J - b[0])]; (data / 'levels').write_bytes(top(q, m, n) + level[PAD:-PAD, PAD:-PAD].tobytes())
     degree = math.radians(1) * RADIUS * 1000; widths = [(round(degree * q.a * math.cos(math.radians(v))), round(-degree * q.e)) for v in y]
-    shapes = geopandas.read_file(where / 'india/layer.zip'); gaps = {}
+    # Slopes on the grid of FABDEM itself, moved to that of the landforms.
+    lat = [float(F(t.f) + F(2 * i + 1, 2) * F(t.e)) for i in range(H.shape[0])]
+    steep = landforms('own', H, np.ones(H.shape), [(round(degree * t.a * math.cos(math.radians(v))), round(-degree * t.e)) for v in lat], None, '0,1,0,2', '1000')[1]
+    moved = steep[np.ix_(under(-t.f, -t.e, H.shape[0], -y), under(t.c, t.a, H.shape[1], x))]
+    for name, at, n_ in (('columns', under(t.c, t.a, H.shape[1], x), n), ('rows', under(-t.f, -t.e, H.shape[0], -y), m)):
+        print(f'  {name} of the landforms: {n_}, {int((at[PAD + 1:PAD + 1 + n_] - at[PAD - 1:PAD - 1 + n_] == 1).sum())} of them with the same height on one side as below')
+    shapes = geopandas.read_file(where / 'india/layer.zip'); gaps = {}; tally = Counter()
     # The land cover's own grid. Its pixels with their centre in the outline, and the pixels of the landforms that hold those centres.
     k = rasterio.open(where / 'india/2023.tif'); fine_t = k.transform; near = lambda o, step, i: float(F(o) + F(2 * i + 1, 2) * F(step))
     def below(shape, zone, r0, c0):
@@ -61,14 +68,18 @@ def main(where, run, centres, report):
     pixels = dict.fromkeys(('joined', 'centre', 'touched'), 0)
     for way in ('levels', 'heights'):
         gaps[way] = 0; kinds = ('joined', 'centre', 'touched') if way == 'levels' else ('joined',)
-        for kind in kinds: (data / f'{way}-{kind}').mkdir(exist_ok=True)
+        for kind in (*kinds, 'apart'): (data / f'{way}-{kind}').mkdir(exist_ok=True)
         for uid, shape in zip(shapes['uid'], shapes.geometry):
             w, s, e, u = shape.bounds; r0, r1 = (int((q.f - v) / -q.e) for v in (u, s)); c0, c1 = (int((v - q.c) / q.a) for v in (w, e)); r0 += PAD - 3; c0 += PAD - 3; r1 += PAD + 4; c1 += PAD + 4
             assert r0 >= 0 and c0 >= 0 and r1 <= len(y) and c1 <= len(x); k = np.s_[r0:r1, c0:c1]; centre = inside(shape, x[c0:c1], y[r0:r1]); wide = below(shape, centre, r0, c0)
             touched = rasterize([shape], out_shape=centre.shape, transform=from_origin(q.c + (c0 - PAD) * q.a, q.f + (r0 - PAD) * q.e, q.a, -q.e), all_touched=True).astype(bool)
-            for kind in kinds:
-                zone = dict(joined=wide, centre=centre, touched=touched | wide)[kind]; asked = zone | wide
-                f = landforms('one', h[k], zone, widths[r0:r1], level[k] if way == 'levels' else None)[0]; f = np.where(zone, f, np.where(asked, 14, 0))
+            for kind in (*kinds, *(['apart'] if way == 'heights' else [])):
+                zone = dict(joined=wide, apart=wide, centre=centre, touched=touched | wide)[kind]; asked = zone | wide
+                f = landforms('one', h[k], zone, widths[r0:r1], level[k] if way == 'levels' else moved[k] if kind == 'joined' else None)[0]; f = np.where(zone, f, np.where(asked, 14, 0))
+                # `apart` has slopes from the heights one pixel of the landforms away, which are on another grid than the landforms.
+                if way == 'heights':
+                    if kind == 'joined': mine = f; published = landforms('one', h[k], zone, widths[r0:r1], level[k])[0]; tally['pixels'] += int(zone.sum()); tally['slopes'] += int((level[k] != moved[k])[zone].sum()); tally['landforms'] += int((published != f)[zone].sum())
+                    else: tally['apart'] += int((mine != f)[zone].sum())
                 if kind == 'joined': gaps[way] += int(((f == 14) & centre).sum())
                 if way == 'levels': pixels[kind] += int(zone.sum())
                 z = np.argwhere(asked); (i, j), (a1, b1) = z.min(0), z.max(0) + 1; f = f[i:a1, j:b1]; assert r0 + i >= PAD and c0 + j >= PAD
@@ -85,18 +96,22 @@ def main(where, run, centres, report):
             a, b = read(f'joined-{way}-{weight}'), read(f'given-{way}-{weight}')
             report(f'slopes from {way}, weight {weight}: figures of the 114 watersheds against the finished parts', sum(a.get(u, {}).get(c) != v for u, r in b.items() for c, v in r.items()) + abs(len(a) - 114), 114 * 25)
         none = sum(int(r['terrain_total']) - int(r['terrain_whole']) for r in a.values()); k = [int(r['limit']) for r in a.values()]
-        report(f'  pixels without a kind of terrain, {none} here, against the maps', abs(none - gaps[way]), sum(int(r['terrain_total']) for r in a.values())); print(f'  limits {min(k)} to {max(k)}')
+        report(f'  pixels without a kind of terrain, {none} here, against the maps', abs(none - gaps[way]), sum(int(r['terrain_total']) for r in a.values())); print(f'  limits {min(k)} to {max(k)}; pixels of the zones, of them with a landform, with 13, with 14: ' + ', '.join(str(sum(int(r[c]) for r in a.values())) for c in ('zone', 'formed', 'untold', 'without')))
         for kind, (file, key) in dict(terrain=('cluster.json', 'terrainClusters'), plains=('lulc_plain.json', 'LxP_cluster'), slopes=('lulc_slope.json', 'LxS_cluster')).items():
             p = {f['properties']['uid']: f['properties'] for f in json.loads((T / file).read_text())['features']}
-            other = [(u, int(p.get(u, {}).get(key, -1)), int(r[f'{kind}_label']), r[f'{kind}_safe']) for u, r in a.items()]; other = [o for o in other if o[1] != o[2]]
+            other = [(u, int(p.get(u, {}).get(key, -1)), int(r[f'{kind}_label']), r[f'{kind}_same_unrounded']) for u, r in a.items()]; other = [o for o in other if o[1] != o[2]]
             print(f'  for the record, published {kind} labels: {len(other)} of {len(a)} are another here ' + '; '.join(f'{u} {p} -> {q}' for u, p, q, _ in other), flush=True)
-    # What the choice of the zone changes, by area.
-    print(f'  pixels of the zones: {pixels}'); a = read('joined-levels-area')
-    for kind in ('centre', 'touched'):
-        subprocess.run(list(map(str, (run, 'given', *first, data / f'levels-{kind}', *choices, 'area', out / f'{kind}-levels-area.csv'))), check=True); b = read(f'{kind}-levels-area')
-        cells = lambda r, c: [int(v) for v in r[c].split(';')]; names = [f'{k}_{v}' for k in ('terrain', 'plains', 'slopes') for v in ('parts', 'whole')]
-        moved = sum(p != q for u in a for c in names for p, q in zip(cells(a[u], c), cells(b[u], c))); of = sum(len(cells(r, c)) for r in a.values() for c in names)
+    # What the choice of the zone and of the slopes changes, by area.
+    print(f'  pixels of the zones: {pixels}')
+    print(f"  slopes of the grid of the heights against those one pixel of the landforms apart: {tally['apart']} of {tally['pixels']} pixels of the zones have another landform; "
+          f"against those of the published map: {tally['slopes']} have another level and {tally['landforms']} another landform")
+    subprocess.run(list(map(str, (run, 'given', *first, data / 'heights-apart', *choices, 'area', out / 'apart-heights-area.csv'))), check=True)
+    for kind in ('centre', 'touched'): subprocess.run(list(map(str, (run, 'given', *first, data / f'levels-{kind}', *choices, 'area', out / f'{kind}-levels-area.csv'))), check=True)
+    cells = lambda r, c: [int(v) for v in r[c].split(';')]; names = [f'{k}_{v}' for k in ('terrain', 'plains', 'slopes') for v in ('parts', 'whole')]
+    total = lambda r: (int(r['plains_whole']) + int(r['slopes_whole'])) / 1e10
+    for text, a, b in (('zone `centre`', 'joined-levels', 'centre-levels'), ('zone `touched`', 'joined-levels', 'touched-levels'), ('slopes `apart`', 'joined-heights', 'apart-heights'), ('slopes of the published map', 'joined-heights', 'joined-levels')):
+        a, b = read(f'{a}-area'), read(f'{b}-area')
+        changed = sum(p != q for u in a for c in names for p, q in zip(cells(a[u], c), cells(b[u], c))); of = sum(len(cells(r, c)) for r in a.values() for c in names)
         share = max(abs(p - q) for u in a for c in ('terrain', 'plains', 'slopes') for p, q in zip(cells(a[u], f'{c}_shares'), cells(b[u], f'{c}_shares'))) / 100
-        total = lambda r: (int(r['plains_whole']) + int(r['slopes_whole'])) / 1e10; lost = [(sum(map(total, t.values())), kind_) for t, kind_ in ((a, 'joined'), (b, kind))]
         labels = [(u, c) for u in a for c in ('terrain', 'plains', 'slopes') if a[u][f'{c}_label'] != b[u][f'{c}_label']]
-        print(f'  zone `{kind}` against the joined one: {moved} of {of} areas and {len(labels)} of {3 * len(a)} labels are others {labels}, a share moves by up to {share} points; divisors of plains and slopes together, km2: {lost}', flush=True)
+        print(f'  {text} against the joined program: {changed} of {of} areas and {len(labels)} of {3 * len(a)} labels are others {labels}, a share moves by up to {share} points; divisors of plains and slopes together, km2: {[round(sum(map(total, t.values())), 2) for t in (a, b)]}', flush=True)
