@@ -272,3 +272,17 @@ Runs of spaces count as one space, and spaces at the ends are dropped. Then:
 The published layer writes category 2 with two spaces before `Community`.
 
 The year of a work is the calendar year of its date. In the layer of Chintamani dates look like `2019-07-05 12:04:33.44` or `05-Jul-19 12:04:33.44`, with 0 to 6 digits after the point. Two digits stand for 2000 to 2099. A date that cannot be read is -1. This reading is done by the caller.
+
+## Points that were left open
+
+The second program was written from the words alone, and its author listed where they left room. These readings are part of the rule. They were settled on 27 December 2026, before any proof of this pipeline.
+
+1. Status 4 with `parts` = 1: if a count of one row is -1, the sum of that village is -1, and there is no total to refuse.
+2. Status 4: rows with the village number 0 are checked like all rows. They do not count towards 10^7. With `parts` = 0 there is no sum, so no village is refused for it.
+3. Step 1: the area of a village and each overlap are rounded to the nearest whole number, halves up. The caller does this.
+4. Step 5: with `carry` = 2, the `rest` of a village that takes no part is all its people, as with 0.
+5. Step 7: the column of category 0 is always there. With `unknown` 1 or 2 it is 0. Step 8 has eight shares, one for category 0.
+6. Step 10: a spread area of 0 is a missing one.
+7. Step 11: with `noarea` = 1, a point whose capacity gives 0 has no area.
+8. Appendix A: the clock time is needed. Capitals in the name of the month do not matter.
+9. A work in a shape without a village number counts as *outside*, like a work beyond the tehsil. In Chintamani these are 1,090 works, 1,008 of them with a known category. *Code*: shows them under the name of the shape.

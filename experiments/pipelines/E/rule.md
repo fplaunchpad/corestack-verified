@@ -252,3 +252,18 @@ Pixel **P**, close to what Chintamani has: rain 600, temperature 24, aridity 300
 16. **Tie in a site.** K = 4, S = 2: suitable, confidence 5,000. K = 3, S = 1: unsuitable, confidence 6,666.
 17. **Empty.** A site with K = 0: `leave` gives answer -1 and confidence -1; `count` with N = 5 gives unsuitable, 10,000. With N = 0: -1 for both. An area with no pixel inside: accepted, every state is 1.
 18. **Names.** Aridity 2000: semi-arid. 1999.9999: arid. Aspect 337.5: north. 337.4999: north-west. 0: north.
+
+## 12. Points that were left open
+
+The second program was written from the words alone, and its author listed where they left room. These readings are part of the rule. They were settled on 27 December 2026, before any proof of this pipeline.
+
+1. A map of yes and no holds 0 and 1. Any other number is refused.
+2. A number out of range is refused outside the area too.
+3. Outside the area every result is -1: the class, all scores and the class of land. The state is 1.
+4. A slope above 90 is not refused, as it is within the ranges of section 1. It gets the last label.
+5. A table in which no test and no "otherwise" gives a label has no worst label. It is refused.
+6. The ranges of an own profile are within the limits of section 1, and whole metres for distances. A wanted code given twice is refused.
+7. With `refuse`, all nine groups are checked, also in an own profile.
+8. `N` counts every pixel of the site, also one outside the area.
+9. An answer for a site needs the scale `site` or `own`. With `five` there is none: the answer and the confidence are -1.
+10. The class of three years is never above 13.

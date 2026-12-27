@@ -260,3 +260,14 @@ In 27 the first round fills only the region at 5/10, and the second the one at 1
 Lost at 25, 25 and 50 m, so `m` = 25, bin 1 is the first with 99.5%, and `N` = 62. Table: class 1 has 0 / 2, class 8 has 1 / 4, class 30 has 2 / 4. `T` = 3 × `P` / 10 = 187,500,000, and `rest` = 0. Pixel 12 was not forest in `T1`. It is not counted in the table, but it is forest in `T3` and can be lost.
 
 Were pixel 9 not known in `T3`, its density would be -1, and class 1 would have 0 / 1. The other figures would not change.
+
+## Points that were left open
+
+The second program was written from the words alone, and its author listed where they left room. These readings are part of the rule. They were settled on 27 December 2026, before any proof of this pipeline.
+
+1. Status 3 comes before `T`: a region without a rate refuses the stage even if there is nothing to spread.
+2. A stage without a region has status 0 or 4, by `T`.
+3. No pixel inside at all is allowed and gives status 2.
+4. Years are any whole numbers. Only their order and `T3 - T1` are limited.
+5. A distance where the state is not known, and everything but `inside` for a pixel outside, is never read. Any value passes.
+6. For steps 1 and 2 the class from which a rate comes is the class itself.

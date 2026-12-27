@@ -40,9 +40,9 @@ The shares of the bins are divided first and then added, in floating point. With
 **4. The threshold stops the run when all losses are at one distance, or there are none.** `VulnerabilityMap.py:60-71`.
 With 50 losses at 25 m: `ValueError: attempt to get argmax of an empty sequence`, as there is one edge and no bin. Without a loss: `ValueError: zero-size array to reduction operation minimum`. The second is noted in our catalogue. A related effect: the last bin includes its upper end, so with 198 losses at 25 m and two at 50 m the code gives 37 m, though only 99% lie below 50 m.
 
-**5. If nothing was lost in the first period, the test writes a map of NaN.** `AllocationTool.py:255`, `270`, `290`, `416-423`.
+**5. If no pixel that can lose forest has a rate above 0, a map of NaN is written.** `AllocationTool.py:255`, `270`, `290`, `416-423`.
 All rates are 0, the ratio is infinite, and infinity times 0 is NaN. The comparison with 1.00001 is then false, so the loop ends after one pass and the map is written without a message. Run with two classes at rate 0 and an amount of 0.7 ha: every pixel is NaN.
-*Tried to refute:* the threshold needs a loss from the start to the end year, so this cannot happen for the application. For the test it needs all loss to be in the second period.
+It can also happen in the application: with losses at 25 m and 55 m, and all the forest that is left at 1,000 m, where none was lost. A run of the functions gives NaN in both stages. Posted as #990.
 
 **6. The guide says that the scaling is skipped below 1. It is not.** `PIPELINE_GUIDE.md:377-379`.
 When the amount is smaller than the first sum, the loop does not run, but `AllocationTool.py:423` and `463` multiply by the ratio all the same. In Chik Ballapur the application has such a ratio, and its total is 887.456 ha for an amount of 887.456 ha. Someone who follows this note could scale twice.

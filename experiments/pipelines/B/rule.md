@@ -229,3 +229,14 @@ Unless stated, `least` = 1 and `crit` = 384,145,882.
     - `intensity` 11,859; 9,800; 9,082; 16,776; 16,410; 14,832; 9,876; 17,010; 13,697: mean 13,260. With `drop` = 0 the slope is 21,488, with `drop` = 3 it is 113,775, no trend in either.
     - Moderate and severe weeks 0, 4, 0, 0, 0, 0, 4, 4, 4: category 0.
     - NDVI of crops: mean 338,938. With `by` = 0 increasing, slope 39,916 per 14 days. With `by` = 1 and `dates` = 20 no trend, slope 867,125 a year.
+
+## Points that were left open
+
+The second program was written from the words alone, and its author listed where they left room. These readings are part of the rule. They were settled on 27 December 2026, before any proof of this pipeline.
+
+1. An onset in a file is 100 × month + day.
+2. A year without rain is left out of what needs rain, also if its kharif rain is given.
+3. A watershed that is only in one kind of layer is kept, with all else missing. In Chintamani there are 120 for this reason: six have no NDVI, and six only NDVI.
+4. `least` above `n` is allowed and gives missing results.
+5. An argument that is `M` is outside its range and refused.
+6. If two things are wrong with an input, the reason is the one that comes first in the order of the checks. Only that the input is refused is part of the rule.
