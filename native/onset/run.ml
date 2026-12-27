@@ -7,7 +7,7 @@ let at = ref 0
 let int () = let v = Int32.to_int (String.get_int32_le data !at) in at := !at + 4; v
 let ints () : int iarray = let n = int () in (Iarray.of_list : int list -> int iarray) (List.init n (fun _ -> int ()))
 let images () = let n = int () in (Iarray.of_list : int iarray list -> int iarray iarray) (List.init n (fun _ -> ints ()))
-let number = function Years -> 1 | Place -> 2 | Images -> 3 | Values -> 4 | Pixels -> 5 | Kerala_date -> 6
+let number = function Years -> 1 | Place -> 2 | Images -> 3 | Values -> 4 | Pixels -> 5 | Kerala_date -> 6 | Dates -> 7
 let mark = function Rain -> 1 | Rain_and_fallback -> 2 | Fallback -> 3
 
 let () =
@@ -17,13 +17,14 @@ let () =
     | 1 ->
       let row = int () in let col = int () in let down = int () in let across = int () in
       let last = int () in let first_season = int () in let rain = images () in let stations = images () in
-      r := Some { row; col; down; across; last; first_season; rain; stations; cells = ints () }
+      let rain_days = ints () in let station_days = ints () in
+      r := Some { row; col; down; across; last; first_season; rain; stations; rain_days; station_days; cells = ints () }
     | 2 ->
       let i = { (Option.get !r) with cells = ints () } in
       let line = match Onset_kernel.onset i with
         | Refused c -> [ number c ]
-        | Onsets l -> 0 :: List.concat (List.init (Iarray.length l) (fun j ->
-            let s = Iarray.get l j in [ s.year; s.kerala_day; s.day; s.week; mark s.mark; s.on; s.on_dry; s.dry ])) in
+        | Onsets l -> 0 :: List.concat_map (fun s -> [ s.year; s.kerala_day; s.day; s.week; mark s.mark; s.on; s.on_dry;
+          s.dry ]) l in
       print_endline (String.concat " " (List.map string_of_int line))
     | _ -> failwith "tag"
   done

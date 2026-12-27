@@ -6,15 +6,17 @@ let days =
   let int () = let v = Int32.to_int (String.get_int32_le data !at) in at := !at + 4; v in
   let ints () : int iarray = let n = int () in (Iarray.of_list : int list -> int iarray) (List.init n (fun _ -> int ())) in
   let images () = let n = int () in (Iarray.of_list : int iarray list -> int iarray iarray) (List.init n (fun _ -> ints ())) in
-  let rain = images () in let stations = images () in { Handover.rain; stations }
+  let rain = images () in let stations = images () in 
+  let rain_days = ints () in let station_days = ints () in { Handover.rain; stations; rain_days; station_days }
 let numbers (a : int iarray) = String.concat " " (List.init (Iarray.length a) (fun i -> string_of_int (Iarray.get a i)))
 let left = ref (if Array.length Sys.argv > 3 then int_of_string Sys.argv.(3) else max_int)
-let () = Read.each Sys.argv.(1) (fun i -> if !left = 0 then exit 0; decr left; print_endline (match (Handover.run i.weather
-    days).answer with
+let () = Read.each Sys.argv.(1) (fun i -> if !left = 0 then exit 0; decr left; let r = Handover.run i.weather days in
+  print_endline (match r.answer with
   | No_weather _ -> "no weather" | Other_rain -> "other rain"
-  | No_onset c -> (match c with Years -> "years" | Place -> "place" | Images -> "images" | Values -> "values" | Pixels -> "pixels"
+  | No_onset c -> (match c with Years -> "years" | Place -> "place" | Images -> "images" | Values -> "values" | Dates -> "dates"
+      | Pixels -> "pixels"
       | Kerala_date -> "kerala")
-  | Weather (_, _, _, Refused _) -> "refused"
-  | Weather (cells, found, _, Weather (_, x)) ->
+  | Weather (_, _, Refused _) -> "refused"
+  | Weather (found, _, Weather (_, x)) ->
     let mark (s : Onset_spec.season) = match s.mark with Rain -> "1" | Rain_and_fallback -> "2" | Fallback -> "3" in
-    numbers x.onset ^ " | " ^ String.concat " " (List.init (Iarray.length found) (fun j -> mark (Iarray.get found j))) ^ " | " ^ numbers cells))
+    numbers x.onset ^ " | " ^ String.concat " " (List.map mark found) ^ " | " ^ numbers r.cells))

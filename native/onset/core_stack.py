@@ -31,6 +31,8 @@ if __name__ == '__main__':
     print(f'cells and seasons: {total}, {same} with the day of this folder, {dry} without rain'); print(f'{both_days} would have a later day if both days had to be from the earliest day on, and {moved} of {9 * len(cells)} seasons of watersheds')
     # An earliest day after 31 August.
     day, source = O.first_pair(np.zeros((117, 1, 1), np.float32), 127, np.full((1, 1), .5), np.full((1, 1), 250.)); print('earliest day 250 without rain: the description says 250, the code', int(day[0, 0]), 'source', int(source[0, 0]))
+    wet = np.zeros((117, 1, 1), np.float32); wet[115:] = 9; day, source = O.first_pair(wet, 127, np.full((1, 1), .5), np.full((1, 1), 250.))
+    print('earliest day 250, rain on 30 and 31 August: the code', int(day[0, 0]), 'source', int(source[0, 0]), 'where this folder has a fallback on 243')
     # A mean of exactly 0.5 mm: 441 whole micrometres that add up to 220,500.
     rng = np.random.default_rng(1); n = 2000; x = rng.multinomial(220_500, np.ones(441) / 441, n).reshape(n, 21, 21); big = rng.integers(0, 60_000, (n, 41, 41)); big[:, 10:31, 10:31] = x
     got = O.area_rain(big / 1000, np.ones((41, 41), bool))[:, 20, 20]; print(f'a mean of exactly 0.5 mm: {(got >= .5).sum()} of {n} boxes with other rain around them reach it, the lowest is {got.min():.9f}')

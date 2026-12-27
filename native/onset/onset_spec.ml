@@ -10,6 +10,8 @@ type input = {
   down : int; across : int;       (* how many rows and columns of them *)
   rain : images;                  (* an image a day, in micrometres. It has 10 cells more on each side *)
   stations : images;              (* the same days at the 12 stations of Kerala *)
+  rain_days : int iarray;         (* for each image of [rain] the day named for it: 1,000 times the year and the day of the year *)
+  station_days : int iarray;      (* the same for [stations] *)
   last : int;                     (* the last year of both *)
   first_season : int;             (* the seasons are those from this year to the last *)
   cells : int iarray;             (* for each pixel of the watershed the place of its rain cell, row by row *)
@@ -125,7 +127,9 @@ let[@def] rec half (i : input) (y : int) (v : int) =
       1) else v
 [@@decreases let v : int = v in if 0 <= v && v < 116 then 116 - v else 0]
 
-(* Whether the day of the watershed is one of rain, or only the earliest day of the pixels that have it, or both. *)
+(* Whether the day of the watershed is one of rain, or only the earliest day of the pixels that have it, or both. It speaks of the
+   pixels with their onset on that day. Pixels without rain that have an earlier day count towards the half too, so that they can
+   bring the day forward also when the mark is [Rain]. *)
 type mark = Rain | Rain_and_fallback | Fallback
 
 (* [kerala_day] and [day] are days of the year from 1. [on] pixels have their onset on [day], [on_dry] of them without
@@ -146,8 +150,9 @@ let[@def] season (i : input) (y : int) : season =
 
 type condition =
   | Years      (* at least one season, after 1981, and none after 2100 *)
-  | Place      (* the rain cells have a size and lie on the grid of the earth *)
+  | Place      (* the rain cells have a size, and lie on the earth with 10 cells on each side. Its last row is 2,799 *)
   | Images     (* a rain image and the stations for each day of each year from 1981 on *)
+  | Dates      (* both records name the right day for each image *)
   | Values     (* each of them with a number from 0 to 2 m for every cell and station: none is missing *)
   | Pixels     (* 1 to 100,000 pixels, each with one of the rain cells *)
   | Kerala_date(* each year has one *)
@@ -178,46 +183,49 @@ let[@def] rec all_cells (a : int iarray) (across : int) (down : int) (n : int) =
   if 0 < n then 0 <= item a (n - 1) && row_in across (item a (n - 1)) < down && all_cells a across down (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
+(* The first [n] numbers are the days of the images. *)
+let[@def] name_of (k : int) = let y : int = 1981 + Int.Refined.div k 117 in 1_000 * y + day_of_year y (Int.Refined.rem k 117)
+let[@def] rec dated (a : int iarray) (n : int) =
+  if 0 < n then n <= Iarray.length a && item a (n - 1) = name_of (n - 1) && dated a (n - 1) else true
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
 let[@def] rec kerala_dates (i : input) (n : int) = if 0 < n then kerala i (n - 1) <= 116 && kerala_dates i (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 let[@def] satisfies (i : input) (c : condition) =
   match c with
   | Years -> 1981 < i.first_season && i.first_season <= i.last && i.last <= 2100
-  | Place -> 0 <= i.row && 1 <= i.down && i.down <= 1_000 && i.row <= 3_600 - i.down && 0 <= i.col && 1 <= i.across && i.across
+  | Place -> 10 <= i.row && 1 <= i.down && i.down <= 1_000 && i.row <= 2_790 - i.down && 10 <= i.col && 1 <= i.across && i.across
       <= 1_000
-    && i.col <= 7_200 - i.across
+    && i.col <= 7_190 - i.across
   | Images -> Iarray.length i.rain = 117 * year_count i && Iarray.length i.stations = 117 * year_count i
     && all_long i.rain (width i * height i) (Iarray.length i.rain) && all_long i.stations 12 (Iarray.length i.stations)
+  | Dates -> dated i.rain_days (117 * year_count i) && dated i.station_days (117 * year_count i)
   | Values -> full i.rain (width i * height i) (Iarray.length i.rain) && full i.stations 12 (Iarray.length i.stations)
   | Pixels -> 1 <= Iarray.length i.cells && Iarray.length i.cells <= 100_000
     && all_cells i.cells i.across i.down (Iarray.length i.cells)
   | Kerala_date -> kerala_dates i (year_count i)
 
 let[@def] good (i : input) =
-  satisfies i Years && satisfies i Place && satisfies i Images && satisfies i Values && satisfies i Pixels && satisfies i
+  satisfies i Years && satisfies i Place && satisfies i Images && satisfies i Dates && satisfies i Values && satisfies i Pixels
+      && satisfies i
       Kerala_date
 
 (* {1 The answer} *)
 
-let[@def] nothing () : season = { year = 0; kerala_day = 0; day = 0; week = 0; mark = Fallback; on = 0; on_dry = 0; dry = 0 }
-let[@def] season_at (l : season iarray) (j : int) : season =
-  if 0 <= j && j < Iarray.length l then let j : {j : int | 0 <= j && j < Iarray.length l} = j in Iarray.Refined.get l j else
-      nothing ()
-
 let[@def] same (a : season) (b : season) =
-  a.year = b.year && a.kerala_day = b.kerala_day && a.day = b.day && a.week = b.week && a.on = b.on && a.on_dry = b.on_dry &&
-      a.dry = b.dry
+  a.year = b.year && a.kerala_day = b.kerala_day && a.day = b.day && a.week = b.week && a.on = b.on && a.on_dry = b.on_dry
+  && a.dry = b.dry
   && (match a.mark, b.mark with Rain, Rain | Rain_and_fallback, Rain_and_fallback | Fallback, Fallback -> true | _ -> false)
-(* The first [n] seasons are right. *)
-let[@def] rec seasons (i : input) (l : season iarray) (n : int) =
-  if 0 < n then same (season_at l (n - 1)) (season i (i.first_season - 1981 + (n - 1))) && seasons i l (n - 1) else true
-[@@decreases let n : int = n in if 0 < n then n else 0]
 
-type answer = Refused of condition | Onsets of season iarray
+(* The list has the seasons from year [y] to the last, one for each year, and no more. *)
+let[@def] rec seasons (i : input) (y : int) (l : season list) =
+  match l with [] -> y = year_count i | s :: rest -> y < year_count i && same s (season i y) && seasons i (y + 1) rest
+
+type answer = Refused of condition | Onsets of season list
 
 (* A refusal names a condition that does not hold. *)
 let[@def] right (i : input) (a : answer) =
   match a with
   | Refused c -> not (satisfies i c)
-  | Onsets l -> good i && Iarray.length l = i.last - i.first_season + 1 && seasons i l (Iarray.length l)
+  | Onsets l -> good i && seasons i (i.first_season - 1981) l

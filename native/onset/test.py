@@ -7,7 +7,8 @@ PROGRAM = pathlib.Path(sys.argv[1]) if sys.argv[1:] else OUT / 'run'; FOLDER = p
 def made(years, row=800, down=1, across=1, first=None, col=5000):
     """Dry everywhere, but for a Kerala date on day 15, 22 May, of each year."""
     n = (down + 20) * (across + 20); last = 1980 + years; r = dict(part=(row, col, down, across), last=last, first_season=first or last)
-    r['rain'] = [np.zeros(n, int) for _ in range(117 * years)]; r['stations'] = [np.zeros(12, int) for _ in range(117 * years)]
+    r['rain'] = [np.zeros(n, int) for _ in range(117 * years)]; r['rain_days'] = [1000 * d.year + d.timetuple().tm_yday for y in range(1981, last + 1) for d in second.days_of(y)]
+    r['station_days'] = list(r['rain_days']); r['stations'] = [np.zeros(12, int) for _ in range(117 * years)]
     for y in range(years):
         for d in 14, 15: r['stations'][117 * y + d][:6] = 15_000
     return r
@@ -27,9 +28,9 @@ def known():
     kerala('no second day', (116,), 6, 15_000, KERALA); kerala('five stations', (14, 15), 5, 15_000, KERALA); kerala('under 15 mm', (14, 15), 12, 14_999, KERALA)
     kerala('not in a row', (15, 17, 19), 12, 90_000, KERALA)
     # Row 800 has its centre south of 10 degrees north, and row 799 a fortieth of a degree north of it: a day later.
-    for row, day in (800, 142), (799, 143), (790, 143), (789, 144), (400, 182), (3599, 142): 
+    for row, day in (800, 142), (799, 143), (790, 143), (789, 144), (400, 182), (2789, 142): 
         r = made(2, row); [wet(r, y, *range(117)) for y in (0, 1)]; case(f'row {row}', r, dict(day=day, mark=RAIN))
-    r = made(2, 0); case('80 days from the pole of the grid', r, dict(day=222, mark=FALLBACK, week=32))
+    r = made(2, 10); case('79 days to the first row', r, dict(day=221, mark=FALLBACK, week=32))
     def cell(name, *days, v=500, less=0, want=None):
         r = made(2); wet(r, 0, 14, 15); wet(r, 1, *days, v=v); r['rain'][117 + days[-1]][220] -= less; case(name, r, want)
     cell('0.5 mm', 20, 21, want=dict(day=148, mark=RAIN, week=22)); cell('a micrometre less in the box', 20, 21, less=1, want=dict(day=142, mark=FALLBACK))
@@ -55,19 +56,25 @@ def known():
     case('rain and fallback on one day', r, dict(day=142, mark=BOTH, on=3, on_dry=2, dry=2), [0, 1, 0])
     def bad(name, want, cells=(0,), **k):
         r = made(2); f = k.pop('do', None); r.update(k); f and f(r); case(name, r, want, cells)
-    bad('no year before', YEARS, first_season=1981); bad('no season', YEARS, first_season=1983); bad('row 3600', PLACE, part=(3600, 0, 1, 1)); bad('row -1', PLACE, part=(-1, 0, 1, 1)); bad('column 7200', PLACE, part=(0, 7200, 1, 1)); bad('no rows', PLACE, part=(0, 0, 0, 1))
+    bad('no year before', YEARS, first_season=1981); bad('no season', YEARS, first_season=1983); bad('no rows', PLACE, part=(10, 10, 0, 1))
+    for name, *p in ('row 9', 9, 10), ('beyond the south pole', 2790, 10), ('column 9', 10, 9), ('column 7190', 10, 7190): bad(name, PLACE, part=(*p, 1, 1))
+    bad('row 2789 and column 7189', dict(day=142), part=(2789, 7189, 1, 1)); bad('row and column 10', dict(day=221), part=(10, 10, 1, 1))
     bad('a day less', IMAGES, do=lambda r: r['rain'].pop()); bad('a day of stations more', IMAGES, do=lambda r: r['stations'].append(np.zeros(12, int)))
     def short(r): r['rain'][7] = r['rain'][7][1:]
     def eleven(r): r['stations'][233] = r['stations'][233][1:]
     bad('a cell less', IMAGES, do=short); bad('eleven stations', IMAGES, do=eleven)
     for k in 'rain', 'stations':
         for v in -1, 2_000_001, 2_000_000: bad(f'{k} of {v}', VALUES if v != 2_000_000 else dict(kerala=142), do=lambda r: r[k][233].__setitem__(-1, v))
+    for k in 'rain_days', 'station_days':
+        def off(r, by=1000): r[k] = [d + by for d in r[k]]
+        bad(f'{k} a year late', DATES, do=off); bad(f'{k} a day late', DATES, do=lambda r: off(r, 1)); bad(f'{k}: the last day is another', DATES, do=lambda r: r[k].__setitem__(-1, r[k][-1] + 1))
+        bad(f'{k}: too few', DATES, do=lambda r: r[k].pop())
     bad('no pixels', PIXELS, []); bad('no cell', PIXELS, [0, -1]); bad('a cell beyond', PIXELS, [0, 1])
     def dateless(r): r['stations'][14][:] = 0
     bad('no date in the first year', KERALA, do=dateless); bad('100,001 pixels', PIXELS, [0] * 100_001); bad('100,000 pixels', dict(on=100_000), [0] * 100_000)
     return out
 def random_input(g):
-    years = g.randint(2, 7); down, across = g.randint(1, 3), g.randint(1, 3); row = g.choice([800, 799, 790, 780, 725, 600, 400, 40, g.randrange(3590)]); r = made(years, row, down, across, g.randint(1982, 1980 + years))
+    years = g.randint(2, 7); down, across = g.randint(1, 3), g.randint(1, 3); row = g.choice([800, 799, 790, 780, 725, 600, 400, 40, g.randrange(10, 2780)]); r = made(years, row, down, across, g.randint(1982, 1980 + years))
     H, W = down + 20, across + 20; p = g.choice([.02, .4, .8]); late = g.random() < .15
     for y in range(years):
         q = g.choice([.2, .6])
@@ -89,7 +96,7 @@ if __name__ == '__main__':
     for (name, _, want), a in zip(cases, got):
         if not (a == want if isinstance(want, int) else isinstance(a, list) and all(a[-1][k] == v for k, v in want.items())): bad += 1; print('WRONG', name, want, a)
     if bad: sys.exit(1)
-    assert len(got) == len(cases); assert {w for _, _, w in cases if isinstance(w, int)} == set(range(1, 7)); print(f'{len(cases) - bad} of {len(cases)} known answers')
+    assert len(got) == len(cases); assert {w for _, _, w in cases if isinstance(w, int)} == set(range(1, 8)); print(f'{len(cases) - bad} of {len(cases)} known answers')
     g = random.Random(3); tasks = [random_input(g) for _ in range(500)]; got = answers(tasks, 'random', PROGRAM, FOLDER); at = 0; seen = Counter()
     for r, cells in tasks:
         for want, mine in zip(second.watersheds(r, cells), cells):

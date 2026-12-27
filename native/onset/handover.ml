@@ -8,12 +8,13 @@ module W = Weather_spec
 module O = Onset_spec
 
 (* The rain of the days for the onset, as in [Onset_spec.input], from 1981 to the last season. *)
-type days = { rain : images; stations : images }
+type days = { rain : images; stations : images; rain_days : int iarray; station_days : int iarray }
 
 (* The question for the onset. Place, years and pixels are those of the weather. *)
 let[@def] question (w : W.input) (cells : int iarray) (d : days) : O.input =
   { row = w.site.rain.row; col = w.site.rain.col; down = w.site.rain.down; across = w.site.rain.across; rain = d.rain;
-    stations = d.stations; last = W.last w; first_season = W.first w; cells }
+    stations = d.stations; rain_days = d.rain_days; station_days = d.station_days; last = W.last w; first_season = W.first w;
+      cells }
 
 (* {1 Both records have the same rain}
 
@@ -59,21 +60,22 @@ type answer =
   | No_onset of O.condition     (* what is wrong with the rain for the onset *)
   | Other_rain                  (* the two records of rain differ in a cell on a day from 7 May to 26 August *)
   (* the rain cells, the onsets with their marks, the seasons with the weeks of these, and the weather *)
-  | Weather of int iarray * O.season iarray * W.season iarray * W.answer
+  (* the onsets with their marks, the seasons with the weeks of these, and the weather *)
+  | Weather of O.season list * W.season iarray * W.answer
 
 let[@def] with_seasons (w : W.input) (l : W.season iarray) : W.input = { w with seasons = l }
 
-(* [cells] are the rain cells that the outline gives. *)
+(* [cells] are the rain cells that the outline gives. There are none beside [No_weather]. *)
 let[@def] is_answer (w : W.input) (d : days) (cells : int iarray) (a : answer) =
   match a with
-  | No_weather c -> not (W.satisfies w c)
+  | No_weather c -> Iarray.length cells = 0 && not (W.satisfies w c)
   | No_onset c -> Cells_spec.holds cells (Cells_spec.listed w.site Every) 0 && not (O.satisfies (question w cells d) c)
   | Other_rain -> Cells_spec.holds cells (Cells_spec.listed w.site Every) 0
     && not (same_rain w (question w cells d) (O.year_count (question w cells d)))
-  | Weather (used, found, l, x) ->
-    Cells_spec.holds used (Cells_spec.listed w.site Every) 0 && O.right (question w used d) (Onsets found)
-    && same_rain w (question w used d) (O.year_count (question w used d))
-    && Iarray.length l = Iarray.length w.seasons && all_dated w.seasons (question w used d) l (Iarray.length l)
+  | Weather (found, l, x) ->
+    Cells_spec.holds cells (Cells_spec.listed w.site Every) 0 && O.right (question w cells d) (Onsets found)
+    && same_rain w (question w cells d) (O.year_count (question w cells d))
+    && Iarray.length l = Iarray.length w.seasons && all_dated w.seasons (question w cells d) l (Iarray.length l)
     && W.right (with_seasons w l) x
 
 type result = { cells : int iarray; answer : answer }
@@ -86,11 +88,13 @@ let rec (year_is @ total) (l : W.season iarray) (year : int) (n : {n : int | 0 <
   W.one_a_year_def l year n; if j = n - 1 then () else year_is l year (n - 1) j
 [@@decreases let n : int = n in n]
 
-let rec (onset_is @ total) (o : O.input) (l : O.season iarray) (n : {n : int | 0 <= n && O.seasons o l n}) (j : {j : int | 0 <=
-    j && j < n}) :
-    {u : unit | O.same (O.season_at l j) (O.season o (o.first_season - 1981 + j))} =
-  O.seasons_def o l n; if j = n - 1 then () else onset_is o l (n - 1) j
-[@@decreases let n : int = n in n]
+let[@def] rec week_at (l : O.season list) (j : int) = match l with [] -> 0 | s :: rest -> if j <= 0 then s.week else week_at
+    rest (j - 1)
+let rec (week_is @ total) (o : O.input) (y : {y : int | 0 <= y && y <= 400}) (l : {l : O.season list | O.seasons o y l})
+    (j : {j : int | 0 <= j && j <= 400 && y + j <= 400 && y + j < O.year_count o}) : {u : unit | week_at l j = (O.season o
+      (y + j)).week} =
+  O.seasons_def o y l; week_at_def l j;
+  match l with [] -> () | s :: rest -> O.same_def s (O.season o y); if j = 0 then () else week_is o (y + 1) rest (j - 1)
 
 let rec (dated_at @ total) (old : W.season iarray) (o : O.input) (l : W.season iarray) (n : {n : int | 0 <= n && all_dated old o
     l n})
@@ -105,20 +109,51 @@ let (set_in @ total) (w : W.input) (o : O.input) (l : {l : W.season iarray | all
   with_seasons_def w l; W.number_def (with_seasons w l) lists Set_in j 0 q; dated_at w.seasons o l (Iarray.length l) j;
   dated_def w.seasons o j (W.season_at l j)
 
+(* {2 The two records of rain} *)
+
+let rec (cell_same @ total) (w : W.input) (o : O.input) (y : int) (d : int) (n : {n : int | same_cells w o y d n})
+    (k : {k : int | 0 <= k && k < n}) :
+    {u : unit | read w.rain (image_of w y d) k = O.cell_rain o (O.image y d) (o.row + O.row_in o.across k)
+      (o.col + O.col_in o.across k)} =
+  same_cells_def w o y d n; if k = n - 1 then () else cell_same w o y d (n - 1) k
+[@@decreases let n : int = n in let k : int = k in n - k]
+let rec (day_same @ total) (w : W.input) (o : O.input) (y : int) (n : {n : int | same_days w o y n}) (d : {d : int | 0 <= d
+    && d < n}) :
+    {u : unit | same_cells w o y d (Cells_spec.size w.site.rain)} =
+  same_days_def w o y n; if d = n - 1 then () else day_same w o y (n - 1) d
+[@@decreases let n : int = n in let d : int = d in n - d]
+let rec (year_same @ total) (w : W.input) (o : O.input) (n : {n : int | same_rain w o n})
+    (y : {y : int | 0 <= y && y <= 200 && y < n && w.first_rain <= 1981 + y}) : {u : unit | same_days w o y 112} =
+  same_rain_def w o n; if y = n - 1 then () else year_same w o (n - 1) y
+[@@decreases let n : int = n in let y : int = y in n - y]
+(* In every year from 1981 that the record of the weather has, on every day from 7 May to 26 August, each cell of the part has the
+   same number in both. 7 May is place 126 of a year without a leap day. In the record for the onset the cell is 10 rows and columns
+   further in. *)
+let (both_say @ total) (w : W.input) (cells : int iarray) (e : days)
+    (n : {n : int | same_rain w (question w cells e) n}) (y : {y : int | 0 <= y && y <= 200 && y < n && w.first_rain <= 1981 + y})
+    (d : {d : int | 0 <= d && d < 112}) (k : {k : int | 0 <= k && k < Cells_spec.size w.site.rain}) :
+    {u : unit | let across : int = w.site.rain.across in
+      read w.rain (366 * (1981 + y - w.first_rain) + 126 + leap_day (1981 + y) + d) k
+      = read e.rain (117 * y + d) ((across + 20) * (10 + O.row_in across k) + 10 + O.col_in across k)} =
+  let o = question w cells e in
+  question_def w cells e; year_same w o n y; day_same w o y 112 d; cell_same w o y d (Cells_spec.size w.site.rain) k;
+  image_of_def w y d; O.day_of_year_def (1981 + y) d; O.image_def y d;
+  O.cell_rain_def o (O.image y d) (o.row + O.row_in o.across k) (o.col + O.col_in o.across k)
+
 (* {1 Code} *)
 
 (* Whether the first [n] seasons of [l] are those of the weather with the weeks found. *)
 let rec (check @ total) (w : {w : W.input | W.one_a_year w.seasons (W.first w) (Iarray.length w.seasons)})
-    (o : {o : O.input | o.first_season = W.first w}) (found : {f : O.season iarray | O.seasons o f (Iarray.length f)}) (l :
-    W.season iarray)
-    (n : {n : int | 0 <= n && n <= Iarray.length w.seasons && n <= Iarray.length found}) : {b : bool | not b || all_dated
-    w.seasons o l n} =
+    (o : {o : O.input | o.first_season = W.first w && o.last = W.first w + Iarray.length w.seasons - 1})
+    (found : {f : O.season list | O.good o && O.seasons o (o.first_season - 1981) f}) (l : W.season iarray)
+    (n : {n : int | 0 <= n && n <= Iarray.length w.seasons}) : {b : bool | not b || all_dated w.seasons o l n} =
   ghost_ (all_dated_def w.seasons o l n);
   if n = 0 then true else begin
-    let j : {j : int | j = n - 1 && 0 <= j && j < Iarray.length found} = n - 1 in
-    let s = W.season_at l j in let t = W.season_at w.seasons j in let week = (O.season_at found j).week in
-    ghost_ (year_is w.seasons (W.first w) (Iarray.length w.seasons) j; onset_is o found (Iarray.length found) j;
-      O.same_def (O.season_at found j) (O.season o (o.first_season - 1981 + j)); dated_def w.seasons o j s);
+    let j : {j : int | j = n - 1 && 0 <= j} = n - 1 in
+    let s = W.season_at l j in let t = W.season_at w.seasons j in let week = week_at found j in
+    ghost_ (Onset_kernel.sizes o; year_is w.seasons (W.first w) (Iarray.length w.seasons) j;
+      week_is o (o.first_season - 1981) found j;
+      dated_def w.seasons o j s);
     s.year = t.year && same_numbers s.low t.low (Iarray.length s.low) && same_numbers s.high t.high (Iarray.length s.high)
     && s.onset = week && check w o found l (n - 1)
   end
@@ -126,12 +161,12 @@ let rec (check @ total) (w : {w : W.input | W.one_a_year w.seasons (W.first w) (
 
 (* Library code fills the array, and then it is compared. *)
 let dates (w : {w : W.input | W.one_a_year w.seasons (W.first w) (Iarray.length w.seasons)})
-    (o : {o : O.input | o.first_season = W.first w}) (found : {f : O.season iarray | O.seasons o f (Iarray.length f) &&
-    Iarray.length f = Iarray.length w.seasons}) :
+    (o : {o : O.input | o.first_season = W.first w && o.last = W.first w + Iarray.length w.seasons - 1})
+    (found : {f : O.season list | O.good o && O.seasons o (o.first_season - 1981) f}) :
     {l : W.season iarray | Iarray.length l = Iarray.length w.seasons && all_dated w.seasons o l (Iarray.length l)} =
   let n = Iarray.length w.seasons in
   let l = (Iarray.init : int -> local_ (int -> W.season) -> W.season iarray) n
-    (fun j -> { (W.season_at w.seasons j) with onset = (O.season_at found j).week }) in
+    (fun j -> { (W.season_at w.seasons j) with onset = week_at found j }) in
   if Iarray.length l = n && check w o found l n then l else failwith "an array was not filled with the seasons"
 
 let run (w : W.input) (d : days) : {r : result | is_answer w d r.cells r.answer} =
@@ -161,5 +196,5 @@ let run (w : W.input) (d : days) : {r : result | is_answer w d r.cells r.answer}
           ghost_ (O.right_def o (Onsets found); question_def w cells d; W.last_def w; W.first_def w);
           let l = dates w o found in
           let x = Weather_kernel.run (with_seasons w l) in
-          let a = Weather (cells, found, l, x) in ghost_ (is_answer_def w d cells a); say cells a
+          let a = Weather (found, l, x) in ghost_ (is_answer_def w d cells a); say cells a
     end
