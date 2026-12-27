@@ -17,3 +17,4 @@ What was done under the [plan](README.md), in order. Times are in IST.
 - **Order**, by the command in the plan: A, E, C, B, D.
 - **Second look without the list** in two of the five, by `random.Random('second look 20261227').sample('ABCDE', 2)`: D and A.
 - **Library frozen** for A at the tag `library-A`. The block that builds one map from several stays out of it, and can be proposed in step 8.
+- **Downloaded**, with KC's approval, to the git-ignored `native/build/pipelines/`: eight published layers (45 MB) and, from Earth Engine, 20 maps and the roads around Chintamani (24 MB) and the district with its land cover in 2005, 2010, 2015 and 2020 (4 MB). `sources.tsv` there has the address and checksum of each. The employment works were fetched without the names of observers and the links to photographs.
