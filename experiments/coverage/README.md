@@ -27,11 +27,11 @@ KC's goal is the whole way from the data to the published figure, and not 351 se
 
 | Pipeline | The proof goes from | to | Taken as given, and to be brought inside |
 |---|---|---|---|
-| Land cover to drought | pixels of a watershed, daily rain, evapotranspiration, indices | crops, runoff, balance, drought | which pixels are in the watershed; the drought indices (SPI, VCI, MAI) |
+| Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, indices ([contract](../../native/source/whole/README.md)) | crops, runoff, balance, drought | the drought indices (SPI, VCI, MAI), which are proved apart; the ground area of a pixel |
 | Change of land cover | pixels of a watershed in six years | areas for six themes | which pixels are in the watershed |
 | Land cover on terrain | landforms and three years of pixels | three labels and their shares | landforms from elevation; moving them to the 10 m grid; which pixels; the zone |
 
-So none starts at the raw data yet. The gaps are few and shared, so each is closed once:
+The gaps are few and shared, so each is closed once. The first four are proved apart, and are now being joined to the pipelines:
 
 1. **Which pixels are in a polygon.** Used by every pipeline with pixels.
 2. **Moving a map to another grid.**
