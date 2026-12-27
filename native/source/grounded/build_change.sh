@@ -6,7 +6,7 @@ set -e; here=$(cd "$(dirname "$0")" && pwd); native=${NATIVE:-$(cd "$here/../.."
 out=$native/build/source_grounded/change; mkdir -p "$out"; export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}
 bash "$source/change/build.sh" "$out"; mv "$out/run" "$out/given_change"
 more=(library/values regrid/{grid_spec,grid_laws,place,regrid})
-ground=(source/whole/parts source/shared_whole ground/ground_{spec,answer,kernel,facts}); new=($(cat "$here/order_land.txt"))
+ground=(source/whole/parts source/shared_whole ground/ground_{spec,answer,kernel,facts}); new=($(cat "$here/order_change.txt"))
 for m in "${more[@]}" "${ground[@]}"; do cp "$native/$m.ml" "$out/"; done
 for m in areas "${new[@]}" without_change; do cp "$here/$m.ml" "$out/"; done
 # The runner with this layer in the place of the program, and without its areas. Both are counted, so that none is left over.

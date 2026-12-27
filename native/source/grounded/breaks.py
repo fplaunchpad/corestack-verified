@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Plants mistakes in copies of the layer for the ground area. Vox has to reject each of PLANTED and Lean each of LEAN.
 Those under FOUND are of code that no proof speaks of: there the program is built, and the edge cases or the figures of
-Chintamani have to find them. Needs build.sh and build_change.sh first, and lean/check.py keep for `lean`.
-LAND is for change. Usage: breaks.py [WORKERS] [lean] [WORD OF A NAME...]"""
+Chintamani have to find them. Needs build.sh, build_change.sh and build_relief.sh first, and lean/check.py keep for `lean`.
+LAND is for change, and RELIEF for terrain and relief. Usage: breaks.py [WORKERS] [lean] [WORD OF A NAME...]"""
 import importlib.util, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; built = native/'build/source_grounded'
 ORDER = (here/'order.txt').read_text().split()+['grounded_season']
 E, _, S, L, K, F, Z = ORDER
-land = built/'change'; ORDER_LAND = (here/'order_land.txt').read_text().split(); _, _, P, C, M = ORDER_LAND
+land = built/'change'; ORDER_LAND = (here/'order_change.txt').read_text().split(); _, _, P, _, C, M = ORDER_LAND
+high = built/'relief'; ORDER_HIGH = (here/'order_relief.txt').read_text().split(); *_, T, R, H = ORDER_HIGH
 PLANTED = {
  # the hand-over
  'areas from the row to the south': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height')],
@@ -85,6 +86,36 @@ LAND = {
  # refusals
  'change: refuses everything': [(C, '| Found (w, g) ->\n      let k', '| Found (w, _) when w.height > 1 -> refuse (No_area (w, Size w.row))\n    | Found (w, g) ->\n      let k')],
 }
+RELIEF = {
+ 'terrain: the lists of the two grids exchanged': [(T, 'let s = with_grounds i g own in', 'let s = with_grounds i own g in')],
+ 'terrain: the landforms get the areas of the land cover': [(T, 'match find (T.own_corner s) o with', 'match find s.a.corner o with')],
+ 'relief: the lists of the two grids exchanged': [(R, 'let s = with_grounds i g own in', 'let s = with_grounds i own g in')],
+ 'relief: the landforms get the areas of the land cover': [(R, 'let s = with_grounds i g own in', 'let s = with_grounds i g g in')],
+ 'relief: no list for the landforms': [(R, 'let s = with_grounds i g own in', 'let s = with_grounds i g (nothing ()) in')],
+ 'terrain: landforms weigh as on the grid of the land cover, in both': [(T, 'everywhere (T.form_at s) (count_in s.number (T.own_corner s)) g', 'everywhere (T.form_at s) (count_in s.number s.a.corner) g')],
+ 'terrain: number and area exchanged, in both': [(T, 'if number then 1 else (area_in c) r', 'if number then (area_in c) r else 1')],
+ 'relief: a side weighs as on the grid of the landforms': [(R, '(G.count_in s.number s.a.corner) g', '(G.count_in s.number s.pixels) g')],
+ 'relief: landforms weigh as on the grid of the land cover': [(R, 'everywhere (R.form_at s r x) (G.count_in s.number s.pixels) g', 'everywhere (R.form_at s r x) (G.count_in s.number s.a.corner) g')],
+ 'terrain: the contract asks for areas on one grid alone': [(T, 'all_have (T.relief_at s) s.a.corner && all_have (T.form_at s) (T.own_corner s)', 'all_have (T.relief_at s) s.a.corner')],
+ 'relief: the contract asks for no area': [(R, 'R.accepted h s && G.all_grounded (R.plain s) && G.few', 'R.accepted h s && G.few')],
+ 'terrain: no reason for a missing area': [(T, '| No_area (w, l) -> T.numbers s && lacks_area s.a.corner (T.region s) w l', '| No_area _ -> true')],
+ 'terrain: a watershed is too large at will': [(T, '| Large -> not (few s)', '| Large -> true')],
+ 'relief: the reason of the land cover is not asked for': [(R, '| Cover r -> G.refusal_right h.labels h.centres (R.plain s) r', '| Cover _ -> true')],
+ 'relief: nothing is said of the other refusals': [(R, '| Not r -> R.right h s (R.Refused r)', '| Not _ -> true')],
+ 'terrain: refuses everything': [(T, '| Both (w, g, v, own) ->\n      let s', '| Both (w, _, _, _) when w.height > 1 -> refuse (No_area (w, Size w.row))\n    | Both (w, g, v, own) ->\n      let s')],
+ 'relief: refuses everything': [(R, '| Both (w, g, v, own) ->\n      let s', '| Both _ when i.number -> refuse (Cover G.Large)\n    | Both (w, g, v, own) ->\n      let s')],
+ 'terrain: the two grids exchanged in the reason': [(T, 'none (No_own_area (v, l))', 'none (No_area (v, l))')],
+ 'relief: nothing is said of the numbers of pixels': [(R, ' && R.counts_right s h.forms x n', '')],
+ 'relief: the numbers of pixels are left out where nothing has a slope': [(R, '&& R.counts_right s h.forms x n', '&& (n.untold = 0 || R.counts_right s h.forms x n)')],
+ 'relief: nothing is said of the limit': [(R, ' && R.scale_right s h.forms x', '')],
+ 'relief: a row that is too short is no reason': [(R, '| Not r -> R.right h s (R.Refused r)', '| Not (Uneven _) -> true | Not r -> R.right h s (R.Refused r)')],
+ 'relief: the zone may be above no pixel': [(R, '&& R.all_above s && R.all_sized s', '&& R.all_sized s')],
+ 'relief: a pixel may have no size': [(R, '&& R.all_above s && R.all_sized s', '&& R.all_above s')],
+ 'terrain: a map may lack a pixel': [(T, '&& T.reached s && few s', '&& few s')],
+ 'terrain: more than 40,000 km2 is answered': [(T, '&& T.reached s && few s && met s', '&& T.reached s && met s')],
+ 'terrain: land without a landform is answered': [(T, '&& few s && met s && terrain_is', '&& few s && terrain_is')],
+ 'relief: land without a landform is answered': [(R, '&& G.few (R.plain s) && G.met (R.plain s)', '&& G.few (R.plain s)')],
+}
 FOUND_LAND = {
  'land: stops for an outline of one row': [(P, 'match areas c w.row w.height with', 'match (if w.height = 1 then failwith "one row"); areas c w.row w.height with')],
 }
@@ -96,7 +127,7 @@ LEAN = {
  'degrees of longitude for a pixel of twice the width': ('(g.north (p.1 + 1)) g.wide (angle', '(g.north (p.1 + 1)) (2 * g.wide) (angle'),
  'less than half a millionth': ('≤ 0.00000052 *', '≤ 0.0000005 *'),
 }
-HALVES = (built, ORDER), (land, ORDER_LAND)
+HALVES = (built, ORDER), (land, ORDER_LAND), (high, ORDER_HIGH)
 def vox(d, *a): return subprocess.run([native/'areas/voxc', '-w', '-a', '-O3', *a], cwd=d, capture_output=True, text=True)
 def change(p, name, a, b):
     s = p.read_text(); assert s.count(a) == 1, f'{name}: the text to change is there {s.count(a)} times: {a}'; p.write_text(s.replace(a, b))
@@ -109,7 +140,7 @@ def kind(out):
                       ('exceeded its resource limit', 'solver limit'), ('timed out', 'solver limit'), ('is expected to be total', 'not total')):
         if text in out: return how
 def one(item, link=False):
-    name, changes = item; far = name in LAND or name in FOUND_LAND; built, ORDER = HALVES[far]
+    name, changes = item; far = name in LAND or name in FOUND_LAND; built, ORDER = HALVES[2 if name in RELIEF else far]
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); first = min(ORDER.index(m) if m in ORDER else len(ORDER) for m, *_ in changes)
         for p in [*built.glob('*.cm[ix]'), *built.glob('*.o')]:
@@ -127,11 +158,11 @@ def one(item, link=False):
             for m in ('without_change', 'run_change'): (t/f'{m}.cmx').unlink(True); (t/f'{m}.cmi').unlink(True); (t/f'{m}.o').unlink(True); shutil.copy(built/f'{m}.ml', t)
             r = vox(t, '-I', 'vendor', '-I', '+unix', 'unix.cmxa', built/'inflate.o', '-cclib', '-lz', *[m+'.cmx' for m in (built/'objects_change').read_text().split()],
                     'shared_files.cmx', 'without_change.ml', 'run_change.ml', '-o', 'run'); assert not r.returncode, r.stderr
-            a, b = (subprocess.run([p, 'cases'], input=line, capture_output=True, text=True) for p in (t/'run', built/'run_change')); assert b.stdout.count(',') == 78, b
+            a, b = (subprocess.run([p, 'cases'], input=line, capture_output=True, text=True, timeout=60) for p in (t/'run', built/'run_change')); assert b.stdout.count(',') == 78, b
             return name, 'tests', '' if a.stdout == b.stdout else a.stderr.strip()[-80:] or 'other figures'
         shutil.copy(here/'edges.ml', t)
         r = vox(t, *[m+'.cmx' for m in (built/'objects').read_text().split()], 'edges.ml', '-o', 'edges'); assert not r.returncode, r.stderr
-        r = subprocess.run([t/'edges'], capture_output=True, text=True)
+        r = subprocess.run([t/'edges'], capture_output=True, text=True, timeout=60)
         return name, 'tests', '' if r.returncode == 0 else f'{r.stdout.count("WRONG")} edge cases' if r.returncode == 1 else r.stderr.strip()[-80:]
 def lean():
     spec = importlib.util.spec_from_file_location('sums_check', here/'lean/check.py'); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
@@ -143,8 +174,8 @@ def lean():
     (work/'Sums.lean').write_text(good); return bad
 if __name__ == '__main__':
     t0 = time.time(); bad = 0; words = sys.argv[1:]; workers = next((int(w) for w in words if w.isdigit()), 2); only = [w for w in words if not w.isdigit() and w != 'lean']
-    chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]; proofs, tests = chosen(PLANTED | LAND), chosen(FOUND | FOUND_LAND); seen = []
-    if any((here/f'{m}.ml').read_bytes() != (d/f'{m}.ml').read_bytes() for d, o in HALVES for m in o): sys.exit('run build.sh and build_change.sh first')
+    chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]; proofs, tests = chosen(PLANTED | LAND | RELIEF), chosen(FOUND | FOUND_LAND); seen = []
+    if any((here/f'{m}.ml').read_bytes() != (d/f'{m}.ml').read_bytes() for d, o in HALVES for m in o): sys.exit('run build.sh, build_change.sh and build_relief.sh first')
     with ThreadPoolExecutor(workers) as pool:
         for name, where, out in pool.map(one, proofs):
             how = kind(out); seen.append(how); bad += how is None

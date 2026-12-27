@@ -27,9 +27,9 @@ KC's goal is the whole way from the data to the published figure, and not 351 se
 
 | Pipeline | The proof goes from | to | Taken as given, and to be brought inside |
 |---|---|---|---|
-| Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, images of 500 m ([contract](../../native/source/whole/README.md), [with the indices](../../native/source/season/README.md)) | crops, runoff, balance, drought | proved apart, to be joined: the [week of onset](../../native/onset/README.md) and [which 500 m pixels are cropland](../../native/cropland/README.md). The bounds of the gamma distribution and the [ground area](../../native/source/grounded/README.md) are inside |
+| Land cover to drought | outline, maps on their grids, daily rain, evapotranspiration, images of 500 m ([contract](../../native/source/whole/README.md), [with the indices](../../native/source/season/README.md)) | crops, runoff, balance, drought | nothing of these: the week of onset, the cropland pixels and the bounds of the gamma distribution are [inside](../../native/source/drought/README.md). The [ground area](../../native/source/grounded/README.md) is inside another join, and the two are being put together |
 | Change of land cover | outline and the maps of six years on their grid ([contract](../../native/source/change/README.md)) | areas for six themes | nothing but the files and the choice of definitions. The [ground area](../../native/source/grounded/README.md) is inside |
-| Land cover on terrain | outline, heights of the land and three land cover maps on their own grids ([contract](../../native/source/relief/README.md)) | three labels and their shares | the slopes; the ground area of a pixel, which is proved apart |
+| Land cover on terrain | outline, heights of the land and three land cover maps on their own grids ([contract](../../native/source/relief/README.md)) | three labels and their shares | CoRE Stack's grid of 30 m for the slopes: they are worked out on the grid of the heights, or given. The [ground area](../../native/source/grounded/README.md) is inside |
 
 The gaps are few and shared, so each is closed once. The first four are proved apart, and are now being joined to the pipelines:
 
