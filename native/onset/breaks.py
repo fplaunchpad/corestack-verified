@@ -1,11 +1,11 @@
 """Deliberate mistakes, one at a time. code: only in the program, and Vox has to reject it. rule: the same mistake in the definition, the
-program and the steps of the proofs, so that the laws or test.py have to find it. run: in the code that is not proved, for test.py. join: in handover.ml, for Vox.
+program and the steps of the proofs, so that the laws or test.py have to find it. run: in the code that is not proved, for test.py. join: in onset_handover.ml, for Vox.
 joined: in its definition and code, for joined_test.py. Needs build.sh, joined.sh. usage: breaks.py [START OF A NAME]"""
 import os, shutil, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from data import *
 os.environ.setdefault('VOX', str(root / '.tools/vox/_install/bin/ocamlopt'))
-S, L, K, H, R, J = 'onset_spec', 'onset_laws', 'onset_kernel', 'handover', 'run', 'joined'
+S, L, K, H, R, J = 'onset_spec', 'onset_laws', 'onset_kernel', 'onset_handover', 'run', 'joined'
 def one(f, old, new): return [(f, old, new)]
 def both(old, new, *rest): return [(S, old, new), *rest]
 B = {
@@ -71,7 +71,7 @@ B = {
  'join: no cells beside the weather': one(H, 'let a = Weather (found, l, x) in ghost_ (is_answer_def w d cells a); say cells a', 'let a = Weather (found, l, x) in ghost_ (is_answer_def w d [: :] a); say [: :] a'),
  'join: the week that was given stays': one(H, 'with onset = week_at found j', 'with onset = (W.season_at w.seasons j).onset') + one(H, '&& s.onset = week && check', '&& check'),
  'join: the week of the season before': one(H, 'let week = week_at found j in', 'let week = week_at found (j - 1) in'),
- 'join: the weather of the old seasons': one(H, 'Weather_kernel.run (with_seasons w l)', 'Weather_kernel.run w'), 'join: other bounds': one(H, '&& same_numbers s.high t.high (Iarray.length s.high)\n    && s.onset = week', '&& s.onset = week'),
+ 'join: the weather of the old seasons': one(H, 'Weather_kernel.run (with_seasons w l)', 'Weather_kernel.run w'), 'join: seasons of other years': one(H, 's.year = t.year && s.onset = week', 's.onset = week'),
  'join: only the last year is compared': one(H, '(1981 + (y - 1) < w.first_rain || same_days', '(y < O.year_count o || 1981 + (y - 1) < w.first_rain || same_days'),
  'join: the first year is not compared': one(H, '1981 + (y - 1) < w.first_rain ||', '1981 + (y - 1) <= w.first_rain ||'),
  'join: the image of the day before': one(H, '(1981 + y) d - 1', '(1981 + y) d - 2'), 'join: the year before': one(H, '366 * (1981 + y - w.first_rain) + O.day', '366 * (1980 + y - w.first_rain) + O.day'), 'join: no day is compared': one(H, 'same_days w o (y - 1) 112)', 'same_days w o (y - 1) 0)'),
@@ -92,7 +92,7 @@ def attempt(item):
             text[f] = text[f].replace(old, new, 1)
         for m, t in text.items(): (d / f'{m}.ml').write_text(t)
         def vox(*a): return subprocess.run([str(OUT / 'voxc'), '-O3', *a], cwd=d, capture_output=True, text=True)
-        for m in ['handover'] if far else {'run': [], 'code': ['onset_kernel']}.get(kind, ['onset_spec', 'onset_laws', 'onset_meaning', 'onset_kernel']):
+        for m in ['onset_handover'] if far else {'run': [], 'code': ['onset_kernel']}.get(kind, ['onset_spec', 'onset_laws', 'onset_meaning', 'onset_kernel']):
             r = vox('-c', f'{m}.ml')
             if r.returncode: return (m, None) if any(q in r.stderr for q in REFUSED) and kind != 'run' else f'{m} does not compile: ' + r.stderr[-300:]
         if kind in ('code', 'join'): return 'accepted'

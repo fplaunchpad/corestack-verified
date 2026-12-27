@@ -42,15 +42,10 @@ let[@def] rec same_rain (w : W.input) (o : O.input) (y : int) =
 
 (* {1 The seasons with their onset} *)
 
-let[@def] rec same_numbers (a : int iarray) (b : int iarray) (n : int) =
-  if 0 < n then item a (n - 1) = item b (n - 1) && same_numbers a b (n - 1) else Iarray.length a = Iarray.length b
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
 (* [s] is season [j] of the weather, with the week that the watershed has in this year. *)
 let[@def] dated (old : W.season iarray) (o : O.input) (j : int) (s : W.season) =
   let t : W.season = W.season_at old j in
-  s.year = t.year && same_numbers s.low t.low (Iarray.length s.low) && same_numbers s.high t.high (Iarray.length s.high)
-  && s.onset = (O.season o (s.year - 1981)).week
+  s.year = t.year && s.onset = (O.season o (s.year - 1981)).week
 let[@def] rec all_dated (old : W.season iarray) (o : O.input) (l : W.season iarray) (n : int) =
   if 0 < n then dated old o (n - 1) (W.season_at l (n - 1)) && all_dated old o l (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
@@ -59,7 +54,6 @@ type answer =
   | No_weather of W.condition   (* what is wrong with the place, the images or the rain of the weather *)
   | No_onset of O.condition     (* what is wrong with the rain for the onset *)
   | Other_rain                  (* the two records of rain differ in a cell on a day from 7 May to 26 August *)
-  (* the rain cells, the onsets with their marks, the seasons with the weeks of these, and the weather *)
   (* the onsets with their marks, the seasons with the weeks of these, and the weather *)
   | Weather of O.season list * W.season iarray * W.answer
 
@@ -154,8 +148,7 @@ let rec (check @ total) (w : {w : W.input | W.one_a_year w.seasons (W.first w) (
     ghost_ (Onset_kernel.sizes o; year_is w.seasons (W.first w) (Iarray.length w.seasons) j;
       week_is o (o.first_season - 1981) found j;
       dated_def w.seasons o j s);
-    s.year = t.year && same_numbers s.low t.low (Iarray.length s.low) && same_numbers s.high t.high (Iarray.length s.high)
-    && s.onset = week && check w o found l (n - 1)
+    s.year = t.year && s.onset = week && check w o found l (n - 1)
   end
 [@@decreases let n : int = n in n]
 

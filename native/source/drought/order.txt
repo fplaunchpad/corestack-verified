@@ -1,0 +1,1 @@
+full_spec full_laws full_kernel full_meaning

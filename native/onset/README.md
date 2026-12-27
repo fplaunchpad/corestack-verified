@@ -22,7 +22,7 @@ From the daily rain of the stations and cells of all years since 1981 and the ra
 | `onset_laws.ml` | first laws, which the program uses |
 | `onset_meaning.ml` | the rule a second time, in both directions, with its numbers and places written out |
 | `listed.ml`, `onset_kernel.ml` | the program |
-| `handover.ml` | from the outline to the onset, and on to the weather of the seasons |
+| `onset_handover.ml` | from the outline to the onset, and on to the weather of the seasons |
 
 - **Answer.** `onset` is a total function: every input has an answer, and it is right. Only the stack and the memory of the machine can stop it. For each season it gives the Kerala day, onset day, week, how many pixels have their onset on that day, how many of those are fallbacks, how many pixels in all have a fallback, and the mark `Rain`, `Rain_and_fallback` or `Fallback`.
 - **What the mark says.** It speaks of the pixels with their onset on the day. Pixels on fallback before that day count towards the half, so they can bring the day forward also with `Rain`. The usual lag includes years that were fallbacks themselves.
@@ -36,11 +36,11 @@ From the daily rain of the stations and cells of all years since 1981 and the ra
 
 ## How it goes into ../source/season
 
-`Weather_spec.season.onset` is the week. `Handover.run` takes the input of the weather and the rain for the onset. It works out the rain cells from the outline (`Cells_spec.listed`), asks for the onset with the place and years of the weather, puts the weeks in and runs `Weather_kernel.run`. The law `set_in` says that the week the drought classes read is the one of `onset_spec.ml` for that year. The weeks given by the caller are not used, but have to be from -1 to 53. -1 does.
+`Weather_spec.season.onset` is the week. `Onset_handover.run` takes the input of the weather and the rain for the onset. It works out the rain cells from the outline (`Cells_spec.listed`), asks for the onset with the place and years of the weather, puts the weeks in and runs `Weather_kernel.run`. The law `set_in` says that the week the drought classes read is the one of `onset_spec.ml` for that year. The weeks given by the caller are not used, but have to be from -1 to 53. -1 does.
 
-- The drought classes take a week only. The answer of `Handover.run` has the marks beside the weather, and the rain cells.
+- The drought classes take a week only. The answer of `Onset_handover.run` has the marks beside the weather, and the rain cells.
 - The law `both_say`: in each year from 1981 that both records have, each cell has the same rain in both on each day from 7 May to 26 August. 27 to 31 August are not compared: `native/indices/real.py` puts the total of week 35 on its first day.
-- `Handover.run` is not total. `Weather_kernel.run` and the array of the seasons are filled by library code and then compared, and the program stops when they differ. It also does not say that the weather is accepted.
+- `Onset_handover.run` is not total. `Weather_kernel.run` and the array of the seasons are filled by library code and then compared, and the program stops when they differ. It also does not say that the weather is accepted.
 
 ## What is given, and what the contract does not say
 
@@ -56,6 +56,6 @@ From the daily rain of the stations and cells of all years since 1981 and the ra
 - **Made-up**: 69 answers with values on and beside each limit, and each of the seven refusals. 500 inputs against `second.py`, in fractions and calendar dates, no difference. Seasons with rain 1,674, fallback 877, both 239, 31 August 153.
 - **CoRE Stack's functions**: the same day in all 792 cells and seasons.
 - **Mistakes**: `breaks.py` plants 86, one at a time, and all are found.
-  - 36 in the program and 12 in `handover.ml`: Vox rejects them.
+  - 36 in the program and 12 in `onset_handover.ml`: Vox rejects them.
   - 30 in definition, program and proof steps alike: 7 by `onset_laws.ml`, 23 by `onset_meaning.ml`.
   - 8 that Vox accepts, found by tests: 4 in `run.ml`, 1 in `joined.ml`, 2 in which input of the hand-over goes where, and 1 that makes the hand-over stop.
