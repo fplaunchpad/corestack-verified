@@ -1,0 +1,70 @@
+"""Random cases against plain Python. Needs `build.sh` first. Usage: test.py [cases for each block]"""
+import pathlib, random, subprocess, sys
+from collections import Counter
+from fractions import Fraction
+from math import floor
+run = pathlib.Path(__file__).resolve().parent.parent/'build/library/run'
+count = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
+r = random.Random(1)
+arr = lambda a: f'{len(a)} ' + ' '.join(map(str, a))
+rounded = lambda how, q: floor(q) if how == 0 else floor(q + Fraction(1, 2))
+def level():
+    n = r.randint(0, 6); b = [r.randint(-9, 9) for _ in range(n)]; s = [r.randint(0, 1) for _ in range(n)]
+    if r.random() < .8: b.sort()
+    if r.random() < .1: s.append(1)
+    lo, hi, miss, x = r.randint(-12, 0), r.randint(0, 12), r.choice([-1, 99]), r.randint(-14, 14)
+    # An equal value above the cut acts like a bound a little lower.
+    keys = [2*c - t for c, t in zip(b, s)]
+    good = len(b) == len(s) and all(p < q for p, q in zip(keys, keys[1:]))
+    up = sum(2*x > k for k in keys)
+    out = 'bad' if not good else f'{up} {n - up}' if lo <= x <= hi else f'{miss} {miss}'
+    return f'level {arr(b)} {arr(s)} {lo} {hi} {miss} {x}', out
+def code():
+    first = r.randint(-5, 5); a = [r.randint(-9, 9) for _ in range(r.randint(0, 6))]; c = r.randint(-9, 14)
+    return f'code {first} {arr(a)} 77 {c}', str(dict(enumerate(a, first)).get(c, 77))
+def pair():
+    fa, fb = r.randint(-3, 3), r.randint(-3, 3); t = [[r.randint(-9, 9) for _ in range(r.randint(0, 4))] for _ in range(r.randint(0, 4))]
+    a, b = r.randint(-5, 8), r.randint(-5, 8); known = {(fa + i, fb + j): v for i, l in enumerate(t) for j, v in enumerate(l)}
+    return f'pair {fa} {fb} {len(t)} ' + ' '.join(map(arr, t)) + f' 77 {a} {b}', str(known.get((a, b), 77))
+def mean():
+    big = r.choice([5, 5, 10**12]); a = [r.randint(-big, big) for _ in range(r.randint(0, 12))]
+    lo, hi = sorted((r.randint(-big, big), r.randint(-big, big))); how = r.randint(0, 1)
+    i = r.randint(-2, 6); j = i + r.randint(0, 9); least = r.randint(-1, 4)
+    v = [a[k] for k in range(i, j) if 0 <= k < len(a) and lo <= a[k] <= hi]
+    miss = -10**15
+    total = sum(v) if len(v) == j - i else miss
+    m = rounded(how, Fraction(sum(v), len(v))) if v and len(v) >= least else miss
+    return f'mean {how} {lo} {hi} {arr(a)} {i} {j} {least} {miss}', f'{len(v)} {sum(v)} {total} {m}'
+def mode():
+    codes = list(range(6)); r.shuffle(codes); order = codes[:r.randint(0, 6)]
+    a = [r.randint(0, 6) for _ in range(r.randint(0, 9))]
+    votes = Counter(x for x in a if x in order); top = max(votes.values(), default=0)
+    m = next((c for c in order if votes[c] == top), -1) if top else -1
+    return f'mode {arr(a)} {arr(order)} -1', f'{m} {len(a) - sum(votes.values())}'
+def place():
+    n = r.randint(0, 7); a = [r.randint(0, 5) for _ in range(n)]; k = [r.randint(0, 3) for _ in range(n)]
+    votes = Counter(x for x in a if x >= 1); c = [(-votes[a[i]], k[i], i) for i in range(n) if a[i] >= 1]
+    return f'place 1 9 {arr(a)} {arr(k)}', str(min(c)[2] if c else -1)
+def best():
+    n = r.randint(0, 8); a = [r.randint(-3, 4) for _ in range(n)]; k = [r.randint(0, 3) for _ in range(n)]
+    big, tie = r.randint(0, 1), r.randint(0, 1); lo, hi = r.randint(-3, 0), r.randint(0, 4)
+    c = [((-a[i] if big else a[i]), k[i] if tie else 0, i) for i in range(n) if lo <= a[i] <= hi]
+    return f'best {big} {tie} {lo} {hi} {arr(a)} {arr(k)}', str(min(c)[2] if c else -1)
+def share():
+    how, u = r.randint(0, 1), r.randint(0, 3); full = [100, 1000, 10**4, 10**6][u]; big = r.choice([20, 4*10**18//full])
+    p, w = r.randint(-2, big), r.randint(-2, r.choice([20, 2*10**18]))
+    return f'share {how} {u} {p} {w} -7', str(rounded(how, Fraction(p*full, w)) if p >= 0 and w > 0 else -7)
+def ratio():
+    how = r.randint(0, 1); big = r.choice([5, 10**12]); lo, hi = r.choice([(-big, big), (0, big), (0, 3)]), r.choice([(0, big), (1, 4), (-2, 9)])
+    n = r.randint(0, 9); a, b = ([r.randint(-big, big) if r.random() < .4 else r.randint(0, 9) for _ in range(n + r.randint(0, 1))] for _ in 'ab')
+    i = r.randint(-1, 3); j = i + r.randint(0, 10)
+    k = [k for k in range(max(i, 0), min(j, len(a), len(b))) if lo[0] <= a[k] <= lo[1] and hi[0] <= b[k] <= hi[1]]
+    x, y = sum(a[q] for q in k), sum(b[q] for q in k)
+    return (f'ratio {how} {lo[0]} {lo[1]} {hi[0]} {hi[1]} {arr(a)} {arr(b)} {i} {j} -7',
+            f'{rounded(how, Fraction(x, y)) if y > 0 else -7} {rounded(how, Fraction(100 * x, y)) if y > 0 and x >= 0 else -7}')
+cases = [f() for f in (level, code, pair, mean, mode, place, best, share, ratio) for _ in range(count)]
+got = subprocess.run([run], input='\n'.join(c for c, _ in cases) + '\n', capture_output=True, text=True, check=True).stdout.split('\n')[:-1]
+assert len(got) == len(cases), (len(got), len(cases))
+bad = [(c, want, g) for (c, want), g in zip(cases, got) if want != g]
+for b in bad[:10]: print('DIFFERS', *b, sep='\n  ')
+print(f'{len(cases) - len(bad)} of {len(cases)} agree'); sys.exit(bool(bad))
