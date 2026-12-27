@@ -37,3 +37,12 @@ What was done under the [plan](README.md), in order. Times are in IST.
 - **D, a correction to the faults:** a map without numbers can also come from the application stage, not only from the test. See `published.py`.
 - **A, planted holes** are ready, five for each reviewer. The first reviewer has started on version 1.
 - **A, second look without the checklist** (tag `A-v1b`). No wrong answer in version 1. The author made 813 small changes to the definition, one at a time: of 755 that compile, Vox or a law rejects 590, only a test finds 158, and 7 change no result. Laws were added for the figures, the acceptance of inputs and the order of pixels: definition 413 to 422 lines and law 250 to 835, by the author's count, with the code as before. 52 planted mistakes are rejected, among them 5 of the 10 that only an example caught before, and 5 are still caught only by examples. It agrees with the second program on the same 6,091 inputs. This step took 292,000 tokens and 38 minutes.
+- **A, reviewer 1** attacked a copy of version 1 with five planted holes, in 20 minutes and with 147,000 tokens. All five were found. The unchanged program was right on about 3,040 inputs. We ran the 40 changes on the versions without planted holes ([holes.csv](holes.csv)):
+
+  | Of the 40 changes, accepted by | in the code alone | in definition and code | all |
+  |---|---|---|---|
+  | the weakened copy | 9 of 20 | 17 of 20 | 26 |
+  | version 1 | 1 of 20 | 14 of 20 | 15 |
+  | version 1b, the second look without the list | 1 of 20 | 7 of 20 | 8 |
+
+  The change in the code alone that is left is in the runner, which is not proved. We had predicted 12 to 20 accepted by version 1, and that the second look would reject less than a quarter of them. It rejects 7 of 15, so that prediction is wrong. Of all 60 changes that count, version 1 accepts 33 and version 1b 18. Change 56 weakens the contract itself and is left out. Five changes had to be written again for the versions without planted holes, with a control that passes.
