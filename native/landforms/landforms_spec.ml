@@ -243,7 +243,8 @@ let[@def] landform (small : place) (large : place) (slope : int) =
 let[@def transparent] inside (z : int) = z = 1
 
 type clipping = { heights : grid; zone : grid }
-type measuring = { from : grid; ring : ring }
+(* The rings see [from]. Only the pixels inside the zone [area] have a position. *)
+type measuring = { from : grid; area : grid; ring : ring }
 type sloping = { relief : grid; east : int iarray; south : int iarray }
 type classing = { within : grid; small : grid; large : grid; slopes : grid; limit : int; s : sums; l : sums }
 
@@ -263,7 +264,7 @@ let[@def] wanted (w : wish) (r : int) (i : int) (v : int) =
   match w with
   | Clipped c ->
     v = (if inside (at c.zone r i) && is_height (at c.heights r i) then at c.heights r i else none ())
-  | Position p -> is_position p.from p.ring r i v
+  | Position p -> if inside (at p.area r i) then is_position p.from p.ring r i v else v = none ()
   | Slope p -> v = slope_level p.relief p.east p.south r i
   | Landform p -> v = class_at p.within p.small p.large p.slopes p.limit p.s p.l r i
 

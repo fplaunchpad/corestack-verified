@@ -55,6 +55,11 @@ let rec (stays @ total) (q : count) (g : grid) (r : int) (k : {k : column | widt
   end
 [@@decreases let k : int = k in k + 100_000]
 
+(* Beside the map there is nothing. *)
+let (stays_empty @ total) (q : count) (g : grid) (r : {r : int | r < 0 || Iarray.length g <= r}) (k : {k : column | 0 <= k}) :
+    {u : unit | before q g r k = 0} =
+  width_def g r; stays q g r k; before_def q g r 0
+
 (* {1 A disc in place of a ring} *)
 
 type size = {n : int | 0 <= n && n <= 100}
@@ -97,6 +102,15 @@ end
 let (nested @ total) (s : size) (b : {b : size | s <= b}) (dy : int) (dx : int) :
     {u : unit | not (Exact.within s dy dx) || Exact.within b dy dx} =
   Exact.within_def s dy dx; Exact.within_def b dy dx; Squares.grow (Bigint.of_int s) (Bigint.of_int b)
+
+module Outside = struct
+  open Bigint
+  let (farther @ total) (s : {s : Bigint.t | 0Z <= s}) (o : {o : Bigint.t | s + 1Z <= o}) (y : Bigint.t) :
+      {u : unit | not (o * o + y * y <= s * s)} =
+    let _ : {u : unit | 0Z <= y * y} = () in
+    let _ : {u : unit | (s + 1Z) * (s + 1Z) <= o * o} = Squares.grow (s + 1Z) o in
+    ()
+end
 
 type good_ring = {k : ring | k.inner <= k.outer}
 
@@ -154,48 +168,26 @@ let rec (row_runs @ total) (q : count) (g : grid) (s : size) (w : {w : size | s 
 
 (* {1 Tables} *)
 
-open Values
+(* The running sums of row [r]: at place [i] the sum over the columns before [i]. *)
+module Sums_ = struct
+  type key = { q : count; g : grid; r : int }
+  type elem = int
+  let[@def] test (k : key) (i : int) (v : int) = v = before k.q k.g k.r i
+end
+module Sums = Filled.Filled (Sums_)
 
-(* From column [k] on, [a] holds the running sums of row [r]. *)
-let[@def] rec summed (q : count) (g : grid) (r : int) (a : int iarray) (k : int) =
-  item a k = before q g r k && (if 0 <= k && k < width g r then summed q g r a (k + 1) else true)
-[@@decreases let k : int = k in if 0 <= k && k < width g r then width g r - k else 0]
+module Table_ = struct
+  type key = { q : count; g : grid }
+  type elem = int iarray
+  let[@def] test (k : key) (r : int) (a : int iarray) =
+    Iarray.length a = width k.g r + 1 && Sums.all { q = k.q; g = k.g; r } 0 a (width k.g r + 1)
+end
+module Table = Filled.Filled (Table_)
 
 type table = int iarray iarray
 
-let[@def] rec tabled (q : count) (g : grid) (t : table) (m : int) =
-  if 0 < m then
-    (if m - 1 < Iarray.length t then
-       let j : {i : int | 0 <= i && i < Iarray.length t} = m - 1 in
-       let a : int iarray = Iarray.Refined.get t j in
-       summed q g (m - 1) a 0
-     else false) && tabled q g t (m - 1)
-  else true
-[@@decreases let m : int = m in if 0 < m then m else 0]
-
-let[@def] is_table (q : count) (g : grid) (t : table) = Iarray.length t = Iarray.length g && tabled q g t (Iarray.length g)
-
-let rec (sum_there @ total) (q : count) (g : grid) (r : int) (a : int iarray) (k : {k : int | 0 <= k && summed q g r a k})
-    (j : {j : int | k <= j && j <= width g r}) : {u : unit | item a j = before q g r j} =
-  summed_def q g r a k; width_range g r;
-  if j = k then () else sum_there q g r a (k + 1) j
-[@@decreases let k : int = k in let j : int = j in j - k]
-
-let[@def] entry (t : table) (r : int) (k : int) =
-  if 0 <= r && r < Iarray.length t then
-    let j : {i : int | 0 <= i && i < Iarray.length t} = r in
-    let a : int iarray = Iarray.Refined.get t j in
-    item a k
-  else 0
-
-let rec (entry_there @ total) (q : count) (g : grid) (t : table)
-    (m : {m : int | 0 <= m && m <= Iarray.length t && tabled q g t m})
-    (r : {r : int | 0 <= r && r < m}) (j : {j : int | 0 <= j && j <= width g r}) :
-    {u : unit | entry t r j = before q g r j} =
-  tabled_def q g t m;
-  if r = m - 1 then begin entry_def t r j; sum_there q g r (Iarray.Refined.get t r) 0 j end
-  else entry_there q g t (m - 1) r j
-[@@decreases let m : int = m in m]
+let[@def] is_table (q : count) (g : grid) (t : table) =
+  Iarray.length t = Iarray.length g && Table.all { q; g } 0 t (Iarray.length g)
 
 let[@inline] (width_of @ total) (g : grid) (r : int) : {n : int | n = width g r && 0 <= n && n <= 40_000} =
   ghost_ (width_def g r; width_range g r);
@@ -207,18 +199,19 @@ let[@inline] (width_of @ total) (g : grid) (r : int) : {n : int | n = width g r 
 (* The running sum before column [k] of any row, from a table. *)
 let[@inline] (look @ total) (q : count) (g : grid) (t : {t : table | is_table q g t}) (r : int) (k : column) :
     {v : int | v = before q g r k} =
-  ghost_ (is_table_def q g t; width_range g r; before_def q g r k; before_def q g r 0);
+  ghost_ (is_table_def q g t; width_range g r; before_def q g r k; width_def g r);
   if k <= 0 then 0
-  else begin
+  else if 0 <= r && r < Iarray.length t then begin
     let w = width_of g r in
     let k' = if k < w then k else w in
-    ghost_ (if k < w then () else stays q g r k; entry_def t r k'; width_def g r);
-    if 0 <= r && r < Iarray.length t then begin
-      ghost_ (entry_there q g t (Iarray.length t) r k');
-      let a = Iarray.Refined.get t r in
-      get a k'
-    end else 0
-  end
+    let a = Iarray.Refined.get t r in
+    ghost_ ((if k < w then () else stays q g r k);
+            Table.at { q; g } 0 t (Iarray.length t) r; Table.good_def { q; g } 0 t r; Table_.test_def { q; g } r a;
+            Sums.at { q; g; r } 0 a (w + 1) k'; Sums.good_def { q; g; r } 0 a k');
+    let v = Iarray.Refined.get a k' in
+    ghost_ (Sums_.test_def { q; g; r } k' v);
+    v
+  end else begin ghost_ (stays_empty q g r k); 0 end
 
 let[@inline] (value @ total) (g : grid) (r : int) (i : int) :
     {v : int | v = at g r i && (v = none () || (-20_000_000_000 <= v && v <= 20_000_000_000))} =
@@ -234,54 +227,63 @@ let[@inline] (term_of @ total) (q : count) (g : grid) (r : int) (i : int) : {v :
   let h = value g r i in
   if is_height h then (match q with Cells -> 1 | Heights -> h) else 0
 
-let rec (check_summed @ total) (q : count) (g : grid) (r : int) (a : int iarray)
-    (k : {k : int | 0 <= k && k <= width g r}) (now : {v : int | v = before q g r k}) :
-    {b : bool | b = summed q g r a k} =
-  ghost_ (summed_def q g r a k; width_range g r; next q g r k);
-  if get a k <> now then false
-  else if k < width_of g r then check_summed q g r a (k + 1) (now + term_of q g r k)
-  else true
-[@@decreases let k : int = k in width g r - k]
+type run = { sums : int iarray; next : int }
 
-let rec (check_tabled @ total) (q : count) (g : grid) (t : table) (m : {m : int | 0 <= m}) : {b : bool | b = tabled q g t m} =
-  ghost_ (tabled_def q g t m);
-  if m = 0 then true
-  else if m - 1 < Iarray.length t then begin
-    let a = Iarray.Refined.get t (m - 1) in
-    ghost_ (before_def q g (m - 1) 0; width_range g (m - 1));
-    check_summed q g (m - 1) a 0 0 && check_tabled q g t (m - 1)
-  end else false
-[@@decreases let m : int = m in m]
+(* The running sums before the columns [first] to [first + n - 1], and the one after them. *)
+let rec run_of (q : count) (g : grid) (r : int) (first : Filled.count) (now : {v : int | v = before q g r first})
+    (n : {n : Filled.count | 1 <= n && first + n <= 100_000}) :
+    {o : run | Iarray.length o.sums = n && Sums.all { q; g; r } first o.sums n && o.next = before q g r (first + n)} =
+  if n = 1 then begin
+    ghost_ (Sums_.test_def { q; g; r } first now; next q g r first; before_range q g r first; term_range q g r first);
+    { sums = Sums.single { q; g; r } first now; next = now + term_of q g r first }
+  end else begin
+    let m = Int.Refined.div n 2 in
+    let a = run_of q g r first now m in
+    let b = run_of q g r (first + m) a.next (n - m) in
+    { sums = Sums.join { q; g; r } first a.sums m b.sums (n - m); next = b.next }
+  end
 
-let (check_table @ total) (q : count) (g : grid) (t : table) : {b : bool | b = is_table q g t} =
+let table (q : count) (g : grid) : {t : table | is_table q g t} =
+  let k : Table_.key = { q; g } in
+  let n : {n : int | n = Iarray.length g && 0 <= n && n <= 40_000} = Iarray.length g in
+  let make (r : {r : int | 0 <= r && r < n}) : {a : int iarray | Table_.test k r a} =
+    ghost_ (before_def q g r 0);
+    let o = run_of q g r 0 0 (width_of g r + 1) in
+    let a = o.sums in
+    ghost_ (Table_.test_def { q; g } r a);
+    a in
+  let t = Table.fill k n make 0 n in
   ghost_ (is_table_def q g t);
-  Iarray.length t = Iarray.length g && check_tabled q g t (Iarray.length g)
+  t
 
 (* {1 Discs} *)
 
-(* Place [dy + 100] of [a] holds half the width of the disc in row [dy], from [-w] up to [m]. *)
-let[@def] rec halved (s : int) (w : size) (a : int iarray) (m : int) =
-  if -w <= m then
-    is_half s m (item a (m + 100)) && -1 <= item a (m + 100) && item a (m + 100) <= w && halved s w a (m - 1)
-  else true
-[@@decreases let m : int = m in if -w <= m then Bigint.add (Bigint.add (Bigint.of_int m) (Bigint.of_int w)) 1Z else 0Z]
-
-let rec (half_there @ total) (s : size) (w : size) (a : int iarray) (m : {m : step | halved s w a m})
-    (j : {j : int | -w <= j && j <= m}) :
-    {u : unit | is_half s j (item a (j + 100)) && -1 <= item a (j + 100) && item a (j + 100) <= w} =
-  halved_def s w a m;
-  if j = m then () else half_there s w a (m - 1) j
-[@@decreases let m : int = m in m + 101]
+(* Half the widths of the disc [s], for the rows from [-w] to [w]. *)
+module Halves_ = struct
+  type key = { s : int; w : int }
+  type elem = int
+  let[@def] test (k : key) (i : int) (o : int) = is_half k.s (i - k.w) o && -1 <= o && o <= k.w
+end
+module Halves = Filled.Filled (Halves_)
 
 type halves = int iarray
 
+let[@def] halved (s : int) (w : size) (a : halves) = Iarray.length a = 2 * w + 1 && Halves.all { s; w } 0 a (2 * w + 1)
+
+let[@inline] (half_at @ total) (s : size) (w : size) (a : {a : halves | halved s w a}) (m : {m : int | -w <= m && m <= w}) :
+    {o : int | is_half s m o && -1 <= o && o <= w} =
+  ghost_ (halved_def s w a; Halves.at { s; w } 0 a (2 * w + 1) (m + w); Halves.good_def { s; w } 0 a (m + w));
+  let o = Iarray.Refined.get a (m + w) in
+  ghost_ (Halves_.test_def { s; w } (m + w) o);
+  o
+
 let rec (disc @ total) (q : count) (g : grid) (t : {t : table | is_table q g t}) (s : size) (w : {w : size | s <= w})
-    (a : {a : halves | halved s w a w}) (r : spot) (i : spot) (m : {m : int | -w <= m && m <= w + 1})
+    (a : {a : halves | halved s w a}) (r : spot) (i : spot) (m : {m : int | -w <= m && m <= w + 1})
     (sum : {v : int | v = disc_rows q g s w r i (m - 1)}) : {v : int | v = disc_rows q g s w r i w} =
   if m = w + 1 then sum
   else begin
-    let o = get a (m + 100) in
-    ghost_ (half_there s w a w m; row_runs q g s w r i m o w; disc_rows_def q g s w r i m;
+    let o = half_at s w a m in
+    ghost_ (row_runs q g s w r i m o w; disc_rows_def q g s w r i m;
             disc_rows_range q g s w r i (m - 1); disc_row_range q g s w r i m w);
     if o < 0 then disc q g t s w a r i (m + 1) sum
     else disc q g t s w a r i (m + 1) (sum + (look q g t (r + m) (i + o + 1) - look q g t (r + m) (i - o)))
@@ -306,30 +308,27 @@ let (half_of @ total) (s : size) (dy : step) : {o : int | is_half s dy o && -1 <
   let some = Exact.within s dy 0 in
   if some then find_half s dy 0 else -1
 
-(* A row has one half width. *)
-let (one_half @ total) (s : size) (dy : step) (o : {o : int | -1 <= o && o <= 100 && is_half s dy o})
-    (p : {p : int | -1 <= p && p <= 100 && is_half s dy p}) : {u : unit | o = p} =
-  let (not_more @ total) (o : {o : int | -1 <= o && o <= 100 && is_half s dy o})
-      (p : {p : int | -1 <= p && p <= 100 && is_half s dy p}) : {u : unit | p <= o} =
-    is_half_def s dy p;
-    if o < p then half_width s dy o p else () in
-  not_more o p; not_more p o
+(* It is no more than the radius. *)
+let (half_small @ total) (s : size) (dy : step) (o : {o : int | -1 <= o && o <= 100 && is_half s dy o}) : {u : unit | o <= s} =
+  is_half_def s dy o; Exact.within_def s dy o;
+  if s < o then Outside.farther (Bigint.of_int s) (Bigint.of_int o) (Bigint.of_int dy) else ()
 
-let rec (check_halved @ total) (s : size) (w : size) (a : int iarray) (m : step) : {b : bool | b = halved s w a m} =
-  ghost_ (halved_def s w a m);
-  if m < -w then true
-  else begin
-    let o = get a (m + 100) in
-    let h = half_of s m in
-    ghost_ (if -1 <= o && o <= 100 && is_half s m o then one_half s m o h else ());
-    o = h && o <= w && check_halved s w a (m - 1)
-  end
-[@@decreases let m : int = m in m + 101]
+let halves (s : size) (w : {w : size | s <= w}) : {a : halves | halved s w a} =
+  let k : Halves_.key = { s; w } in
+  let n : {n : int | n = 2 * w + 1 && 1 <= n && n <= 201} = 2 * w + 1 in
+  let make (i : {i : int | 0 <= i && i < n}) : {o : int | Halves_.test k i o} =
+    let m = i - w in
+    let o = half_of s m in
+    ghost_ (half_small s m o; Halves_.test_def { s; w } i o);
+    o in
+  let a = Halves.fill k n make 0 n in
+  ghost_ (halved_def s w a);
+  a
 
 (* {1 The sums over a ring} *)
 
 let (sum_of @ total) (q : count) (g : grid) (k : good_ring) (t : {t : table | is_table q g t})
-    (small : {a : halves | halved k.inner k.outer a k.outer}) (large : {a : halves | halved k.outer k.outer a k.outer})
+    (small : {a : halves | halved k.inner k.outer a}) (large : {a : halves | halved k.outer k.outer a})
     (r : spot) (i : spot) : {v : int | v = ring_sum q g k r i && -90_000_000_000 <= v && v <= 90_000_000_000} =
   ghost_ (ring_sum_def q g k r i; splits q g k r i k.outer;
           disc_rows_def q g k.outer k.outer r i (-k.outer - 1); disc_rows_def q g k.inner k.outer r i (-k.outer - 1);

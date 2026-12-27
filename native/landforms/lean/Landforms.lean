@@ -132,6 +132,22 @@ theorem six : (11046900270 : ℝ) / 10 ^ 12 < tan (6 * π / 180) ^ 2
     (cubic_bracket _ _ _ _ h.symm (half_le_cos _ (by positivity) (by linarith [pi_pos])) (by norm_num) (by norm_num)
       (lt_trans (by norm_num) l) (lt_trans u (by norm_num))) (by norm_num) (by norm_num) (by norm_num)
 
+/-- A slope from 0 to below 90 degrees is less than another exactly when its squared tangent is. So a squared tangent outside the
+bracket of an angle tells on which side of it the slope lies. -/
+theorem slope_less (x y : ℝ) (hx : 0 ≤ x) (hx' : x < π / 2) (hy : 0 ≤ y) (hy' : y < π / 2) :
+    tan x ^ 2 < tan y ^ 2 ↔ x < y := by
+  have a : 0 ≤ tan x := tan_nonneg_of_nonneg_of_le_pi_div_two hx hx'.le
+  have b : 0 ≤ tan y := tan_nonneg_of_nonneg_of_le_pi_div_two hy hy'.le
+  rw [pow_lt_pow_iff_left₀ a b (by norm_num)]
+  constructor
+  · intro h
+    by_contra hn
+    push Not at hn
+    rcases hn.eq_or_lt with e | l
+    · rw [e] at h; exact lt_irrefl _ h
+    · exact absurd (tan_lt_tan_of_nonneg_of_lt_pi_div_two hy hx' l) (by linarith)
+  · exact fun h => tan_lt_tan_of_nonneg_of_lt_pi_div_two hx hy' h
+
 /-! ### The limit -/
 
 lemma power_of_ten (e m : ℕ) (hm : 0 < m) :
@@ -179,6 +195,13 @@ theorem limit_is (e m g b : ℕ) (d : ℝ) (hm : 0 < m) (hd : 0 ≤ d) (he : 1 �
     rw [logb_rpow (by norm_num) (by norm_num)] at this
     linarith
 
+/-- `Exact.deviates_at_most` with `a = g - 10^6` and the spread `v`: the deviation of `n` heights in centimetres is at most
+`a` millionths of a metre. -/
+theorem deviates (n v a : ℝ) (hn : 0 < n) (ha : 0 ≤ a) :
+    10 ^ 12 * v ≤ (100 * n * a) * (100 * n * a) ↔ √(v / n ^ 2) / 100 ≤ a / 10 ^ 6 := by
+  rw [div_le_iff₀ (by norm_num), sqrt_le_left (by positivity), div_le_iff₀ (by positivity)]
+  constructor <;> intro h <;> nlinarith
+
 end Landforms
 #print axioms Landforms.five
 #print axioms Landforms.six
@@ -187,3 +210,5 @@ end Landforms
 #print axioms Landforms.index_above
 #print axioms Landforms.below_root
 #print axioms Landforms.limit_is
+#print axioms Landforms.slope_less
+#print axioms Landforms.deviates

@@ -8,5 +8,6 @@ if [ ! -d "$to/local" ]; then
   mkdir -p "$to"; cp -cR "$root/.tools/mathlib-local" "$to/local"
   python3 -c "import sys; p = sys.argv[1]; s = open(p).read(); open(p, 'w').write(s[:s.index('[[lean_lib]]\nname = \"Envspec\"')])" "$to/local/lakefile.toml"
 fi
+python3 "$here/same.py"        # the numbers in Vox are those of the theorems
 cd "$to/local"; "$lake" build Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic Mathlib.Analysis.SpecialFunctions.Log.Base > "$to/build.log" 2>&1
 "$lake" env lean "$here/Landforms.lean"

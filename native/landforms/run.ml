@@ -7,7 +7,8 @@
    row with the width and the height of its pixels on the ground, in whole millimetres. SLOPES: - to
    take them from the heights, or a file with one byte for each pixel: a level from 0 to 4, or 255.
    WINDOWS: - to take all pixels with a zone as one zone, or a file with a line for each zone: number, first row,
-   first column, rows, columns. RINGS: 5,10,62,67. CLIP: zone or all, what the rings see. LIMIT: relief,
+   first column, rows, columns. Each zone needs a line, and its window has to hold all of it. Heights and slopes around
+   the window are used where the rule needs them. RINGS: 5,10,62,67. CLIP: zone or all, what the rings see. LIMIT: relief,
    or thousandths of a deviation. Writes OUT.classes (bytes, 0 where no zone is), OUT.slopes (bytes),
    OUT.small and OUT.large (64-bit, micrometres), and prints a line for each zone. *)
 open Printf
@@ -22,6 +23,17 @@ let bytes f n = let s = In_channel.with_open_bin f In_channel.input_all in if St
 let radius v : Ring.size = if 0 <= v && v <= 100 then v else failwith "a ring has a radius from 0 to 100"
 let annulus a b : annulus =
   let k = { inner = radius a; outer = radius b } in if k.inner < k.outer then k else failwith "the inner radius has to be smaller"
+
+(* A map of [m] rows and [n] columns. *)
+let grid (m : int) (n : int) (f : int -> int -> int) : grid =
+  let cell v : cell = if v = -1_000_000_000_000 || (-20_000_000_000 <= v && v <= 20_000_000_000) then v else failwith "number out of range" in
+  let line r : line =
+    let l = (Iarray.init : int -> local_ (int -> cell) -> cell iarray) n (fun i -> cell (f r i)) in
+    if Iarray.length l <= 40_000 then l else failwith "row too long" in
+  let g = (Iarray.init : int -> local_ (int -> line) -> line iarray) m line in
+  if Iarray.length g <= 40_000 then g else failwith "too many rows"
+
+type one = { found : outcome; slope_map : grid; forms : Zone.rows }
 
 let () =
   match Array.to_list Sys.argv |> List.tl with
@@ -50,27 +62,39 @@ let () =
     let position () = let b = Bytes.create (8 * h * w) in
       for i = 0 to h * w - 1 do Bytes.set_int64_le b (8 * i) (Int64.of_int (none ())) done; b in
     let smalls = position () and larges = position () in
+    (match given with None -> () | Some b -> String.iter (fun c -> if c > '\004' && c <> '\255' then failwith (slopes ^ ": a level is from 0 to 4, or 255")) b);
     let there = Hashtbl.create 200 in
     for i = 0 to h * w - 1 do let z = i32 zs i in
       if z <> 0 then begin let z = if windows = "-" then -1 else z in
         Hashtbl.replace there z (1 + Option.value ~default:0 (Hashtbl.find_opt there z)) end done;
+    let is_in z v = if z = -1 then v <> 0 else v = z in
     List.iter (fun (z, r0, c0, m, n) ->
-      let of_map f : grid = grid m (fun _ -> n) (fun r c -> f ((r0 + r) * w + c0 + c)) in
+      let held = ref 0 in
+      for r = r0 to r0 + m - 1 do for c = c0 to c0 + n - 1 do if is_in z (i32 zs (r * w + c)) then incr held done done;
+      if !held <> Option.value ~default:0 (Hashtbl.find_opt there z) then failwith (sprintf "zone %d: its window does not hold all of it" z);
+      Hashtbl.remove there z) todo;
+    Hashtbl.iter (fun z _ -> failwith (sprintf "zone %d: it has no window" z)) there;
+    (* how far a pixel looks: to its neighbours for the slope, and without clip along the rings *)
+    let margin = max (if given = None then 1 else 0) (if clip then 0 else max radii.(1) radii.(3)) in
+    List.iter (fun (z, r0, c0, m, n) ->
+      let r1 = min h (r0 + m + margin) and c1 = min w (c0 + n + margin) in
+      let r0 = max 0 (r0 - margin) and c0 = max 0 (c0 - margin) in
+      let m = r1 - r0 and n = c1 - c0 in
+      let of_map f : grid = grid m n (fun r c -> f ((r0 + r) * w + c0 + c)) in
       let raise_ v = if -20_000_000_000 <= v && v <= 20_000_000_000 then v else none () in
       let ground : grid = of_map (fun i -> raise_ (i32 hs i)) in
-      let area : grid = of_map (fun i -> let v = i32 zs i in if (if z = -1 then v <> 0 else v = z) then 1 else 0) in
+      let area : grid = of_map (fun i -> let v = i32 zs i in if is_in z v then 1 else 0) in
       let column f = Iarray.of_list (List.init m (fun r -> f survey.(r0 + r))) in
-      let found, slope_map = match given with
+      let { found; slope_map; forms } = match given with
         | None ->
-          let a = from_elevation rule { ground; area; east = column fst; south = column snd } in
-          a.found, a.slope_map
+          let l = { ground; area; east = column fst; south = column snd } in
+          let a = from_elevation rule l in
+          if a.found.status = 0 then { found = a.found; slope_map = a.slope_map; forms = Handover.hand_over_from rule l a } else failwith (sprintf "zone %d: a pixel without a size" z)
         | Some b ->
           let slope_map : grid = of_map (fun i -> let v = Char.code b.[i] in if v = 255 then none () else v) in
-          landforms rule { heights = ground; zone = area; slopes = slope_map }, slope_map in
-      if found.status <> 0 then failwith (sprintf "zone %d: no answer, status %d" z found.status);
-      let handed = Handover.hand_over found.classes in
-      if not handed.same then failwith (sprintf "zone %d: the codes differ" z);
-      let forms = handed.forms in
+          let m = { heights = ground; zone = area; slopes = slope_map } in
+          let o = landforms rule m in
+          if o.status = 0 then { found = o; slope_map; forms = Handover.hand_over rule m o } else failwith (sprintf "zone %d: maps of different shapes" z) in
       let inside = ref 0 in
       for r = 0 to m - 1 do for c = 0 to n - 1 do
         let v = Terrain_zone.value forms r c and i = (r0 + r) * w + c0 + c in
@@ -78,7 +102,6 @@ let () =
           let l = Ring.value slope_map r c in if l >= 0 then Bytes.set levels i (Char.chr l);
           Bytes.set_int64_le smalls (8 * i) (Int64.of_int (Ring.value found.small_position r c));
           Bytes.set_int64_le larges (8 * i) (Int64.of_int (Ring.value found.large_position r c)) end done done;
-      if !inside <> Option.value ~default:0 (Hashtbl.find_opt there z) then failwith (sprintf "zone %d: its window does not hold all of it" z);
       let sums (s : sums) = String.concat " " (List.map Bigint.to_string [s.n; s.sum; s.squares]) in
       printf "%d %d %d %s %s %s\n" z !inside found.limit_used (sums found.relief) (sums found.small_sums) (sums found.large_sums)) todo;
     let write name b = Out_channel.with_open_bin (out ^ name) (fun oc -> Out_channel.output_bytes oc b) in

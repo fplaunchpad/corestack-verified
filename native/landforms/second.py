@@ -71,7 +71,7 @@ def classes(inside, p, q, small, large, level):
 def landforms(h, inside, widths, rings=(5, 10, 62, 67), clip=True, limit=None, level=None):
     h = np.where((h >= -100_000) & (h <= 1_000_000), h, NONE).astype(np.int64)
     own = np.where(inside, h, NONE); seen = own if clip else h
-    small, large = positions(seen, *rings[:2]), positions(seen, *rings[2:])
+    small, large = (np.where(inside, positions(seen, *k), NONE) for k in (rings[:2], rings[2:]))
     if level is None: level = slope_levels(h, widths)
     k = relief_limit(sums(own)) if limit is None else limit
     s, l = sums(small), sums(large)

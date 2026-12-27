@@ -57,24 +57,36 @@ let (one_limit @ total) (s : Measure.counted) (a : {l : limit | is_limit s l}) (
     end else () in
   not_more a b; not_more b a
 
-(* {1 Finding it}  The numbers come from ordinary code and are checked here. *)
+(* {1 Finding it} *)
 
-let (check_limit @ total) (s : sums) (l : limit) : {b : bool | b = is_limit s l} = is_limit s l
+type power_ = { e : int; g : int }
+type power = {p : power_ | is_tenth_power p.e p.g}
 
-let tenths : (int, int) Hashtbl.t = Hashtbl.create 64
+let powers : (int, power) Hashtbl.t = Hashtbl.create 64
 
-(* The power of a step is worked out once in a run. *)
-let tenth (e : int) =
-  match Hashtbl.find_opt tenths e with
-  | Some g -> g
-  | None ->
+(* The power of a step, worked out once in a run. Floating point gives a number, and it is looked at whether that one or
+   one of its neighbours is right. This has been so for all 2,701 steps. *)
+let tenth (e : int) : {g : int | is_tenth_power e g} =
+  let work (_ : unit) : {g : int | is_tenth_power e g} =
     let g = int_of_float (1e6 *. (10. ** (float_of_int e /. 1000.))) in
-    let g = if is_tenth_power e g then g else if is_tenth_power e (g + 1) then g + 1 else g - 1 in
-    Hashtbl.add tenths e g; g
+    if is_tenth_power e g then g else if is_tenth_power e (g + 1) then g + 1
+    else if is_tenth_power e (g - 1) then g - 1 else failwith "no power of ten" in
+  match Hashtbl.find_opt powers e with
+  | Some p when p.e = e -> p.g
+  | _ -> let g = work () in let p : power = { e; g } in Hashtbl.add powers e p; g
 
-let find (s : sums) : limit =
-  (* the first step from 0 to 2700 that is enough *)
-  let rec go a b = if a >= b then a else let m = (a + b) / 2 in if deviates_at_most s (tenth m) then go a m else go (m + 1) b in
-  let e = go 0 2700 in
-  let k = 3000 - e in
-  if 300 <= k && k <= 3000 then { k; step = tenth e; before = (if e = 0 then 0 else tenth (e - 1)) } else failwith "limit"
+(* The first step from 0 to 2700 that is enough. *)
+let find (s : sums) : {l : limit | is_limit s l} =
+  let rec go (a : {a : int | 0 <= a && a <= 2700}) (b : {b : int | a <= b && b <= 2700})
+      (before : {p : int | a = 0 || (is_tenth_power (a - 1) p && not (deviates_at_most s p))})
+      (step : {p : int | is_tenth_power b p && (b = 2700 || deviates_at_most s p)}) : {l : limit | is_limit s l} =
+    if a = b then begin
+      let l = { k = 3000 - a; step; before } in
+      ghost_ (is_limit_def s l);
+      l
+    end else begin
+      let m = a + Int.Refined.div (b - a) 2 in
+      let g = tenth m in
+      if deviates_at_most s g then go a m before g else go (m + 1) b g step
+    end in
+  go 0 2700 0 (tenth 2700)

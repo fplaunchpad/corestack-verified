@@ -9,7 +9,13 @@ type tools = { cells : table; heights : table; small : halves; large : halves }
 
 let[@def] ready (g : grid) (k : ring) (t : tools) =
   is_table Cells g t.cells && is_table Heights g t.heights
-  && halved k.inner k.outer t.small k.outer && halved k.outer k.outer t.large k.outer
+  && halved k.inner k.outer t.small && halved k.outer k.outer t.large
+
+let tools_for (g : grid) (k : good_ring) (cells : {t : table | is_table Cells g t}) (heights : {t : table | is_table Heights g t}) :
+    {t : tools | ready g k t} =
+  let t = { cells; heights; small = halves k.inner k.outer; large = halves k.outer k.outer } in
+  ghost_ (ready_def g k t);
+  t
 
 module Mean = struct
   open Bigint

@@ -5,7 +5,11 @@ open Landforms
 let count = ref 0
 let say name ok = if ok then incr count else (prerr_endline ("WRONG: " ^ name); exit 1)
 
-let of_rows (a : int array array) : grid = grid (Array.length a) (fun r -> Array.length a.(r)) (fun r i -> a.(r).(i))
+let of_rows (a : int array array) : grid =
+  let cell v : cell = if v = -1_000_000_000_000 || (-20_000_000_000 <= v && v <= 20_000_000_000) then v else failwith "number out of range" in
+  let line r : line = let l = Iarray.of_array (Array.map cell r) in if Iarray.length l <= 40_000 then l else failwith "row too long" in
+  let g = Iarray.of_array (Array.map line a) in
+  if Iarray.length g <= 40_000 then g else failwith "too many rows"
 let flat m n v : int array array = Array.make_matrix m n v
 let near : annulus = { inner = 0; outer = 1 }
 let far : annulus = { inner = 1; outer = 2 }
@@ -16,8 +20,6 @@ let sizes m v : int iarray = Iarray.of_array (Array.make m v)
 
 let ring_cells (k : annulus) =
   let g : grid = of_rows (flat 201 201 5) in
-  let t : Measure.tools = { cells = table Cells g; heights = table Heights g; small = halves k.inner k.outer; large = halves k.outer k.outer } in
-  say "the tools are right" (check_ready g k t);
   ring_sum Cells g k 100 100
 
 let run rule heights zone slopes =
@@ -92,20 +94,56 @@ let () =
   say "a row without a size" ((from h (sizes 8 30_000) (sizes 9 30_000) z).found.status = 1);
   say "nothing at all" ((run (fixed 1000) [||] [||] [||]).status = 0);
 
-  (* wrong parts are noticed *)
-  let hs : grid = of_rows hill in let zs : grid = all_ones 9 9 in let ss : grid = of_rows (flat 9 9 0) in
-  let m = { heights = hs; zone = zs; slopes = ss } in
-  let o = landforms (fixed 1000) m in
-  let tools (k : annulus) : Measure.tools = { cells = table Cells hs; heights = table Heights hs; small = halves k.inner k.outer; large = halves k.outer k.outer } in
-  let near_tools = tools near in let far_tools = tools far in
-  let good : parts = { clipped = o.clipped; small_tools = near_tools; large_tools = far_tools; small_position = o.small_position;
-    large_position = o.large_position; shown = o.shown; classes = o.classes } in
-  let judged p = (judge (fixed 1000) m p).status in
-  say "right parts" (judged good = 0);
-  let bent (g : grid) : grid = grid 9 (fun _ -> 9) (fun r i -> get g r i + if r = 7 && i = 2 then 1 else 0) in
-  let c : grid = bent o.classes in say "one class wrong" (judged { good with classes = c } = 2);
-  let c : grid = bent o.small_position in say "one position wrong" (judged { good with small_position = c } = 2);
-  let c : grid = bent o.clipped in say "one height wrong" (judged { good with clipped = c } = 2);
-  say "the tools of the other ring" (judged { good with small_tools = far_tools } = 2);
-  let h = Handover.hand_over o.classes in say "handed over" (h.same && Terrain_zone.at h.forms 4 4 = 11 && Terrain_zone.at h.forms 9 0 = 15);
+  (* what is outside the zone and beyond its rings counts nowhere *)
+  let small_zone = flat 15 15 0 in for r = 5 to 9 do for i = 5 to 9 do small_zone.(r).(i) <- 1 done done;
+  let hills = Array.init 15 (fun r -> Array.init 15 (fun i -> (r * 7 + i * i * 3) mod 40)) in
+  let far = Array.map Array.copy hills in
+  for r = 0 to 14 do for i = 0 to 14 do if r < 3 || r > 11 || i < 3 || i > 11 then far.(r).(i) <- 1000 * ((r * 31 + i * 17) mod 7) done done;
+  let near_edge = Array.map Array.copy hills in near_edge.(5).(4) <- 5000;
+  let see clip h = let o = run { (fixed 1000) with clip } h small_zone (flat 15 15 0) in
+    List.init 225 (fun k -> get o.classes (k / 15) (k mod 15)), Bigint.to_string o.small_sums.n, get o.small_position 4 5 in
+  let a, n, beside = see false hills in
+  say "mean and deviation are over the zone" (n = "25" && beside = none ());
+  say "beyond the rings" (see false far = (a, n, beside)); say "on a ring" (see false near_edge <> (a, n, beside));
+  say "with clip nothing outside counts" (see true near_edge = see true hills);
+
+  (* what is accepted *)
+  let h : grid = of_rows hill in
+  say "the zone is 1 and no other number" (get (run (fixed 1000) hill (Array.map Array.copy (flat 9 9 2)) (flat 9 9 0)).classes 4 4 = 15);
+  say "south of size 0" ((from h (sizes 9 30_000) (sizes 9 0) z).found.status = 1);
+  say "a row too many" ((from h (sizes 10 30_000) (sizes 9 30_000) z).found.status = 1 && (from h (sizes 9 30_000) (sizes 10 30_000) z).found.status = 1);
+  let refused = from h (sizes 9 30_000) (sizes 8 30_000) z in
+  say "refused: no map" (Iarray.length refused.slope_map = 0 && Iarray.length refused.found.classes = 0 && Iarray.length refused.found.clipped = 0);
+  say "slopes of another shape" ((run (fixed 1000) hill (flat 9 9 1) (flat 9 8 0)).status = 1 && (run (fixed 1000) hill (flat 9 9 1) (flat 8 9 0)).status = 1);
+  let tall : grid = of_rows (flat 2_100 3 7) in let all : grid = all_ones 2_100 3 in
+  say "2,100 rows" ((from tall (sizes 2_100 30_000) (sizes 2_100 30_000) all).found.status = 0);
+  say "a zone without a pixel" ((run (fixed 1000) hill (flat 9 9 0) (flat 9 9 0)).status = 0);
+  let low = flat 9 9 (-43_000) in low.(4).(4) <- -42_900;
+  say "430 m below the sea" (get (run (fixed 1000) low (flat 9 9 1) (flat 9 9 0)).small_position 4 4 = 1_000_000);
+  say "-1 km and 10 km" (is_height (-100_000) && not (is_height (-100_001)) && is_height 1_000_000 && not (is_height 1_000_001));
+
+  (* two heights, 2 m apart, are one deviation below and above the mean *)
+  let pair k = let o = run { (fixed k) with small = near; large = near } [| [| 0; 200 |] |] [| [| 1; 1 |] |] [| [| 0; 0 |] |] in
+    get o.classes 0 0, get o.classes 0 1 in
+  say "at the low limit" (pair 995 = (1, 11)); say "not at it" (pair 996 = (5, 11));
+  say "at the high limit" (pair 1005 = (5, 11)); say "below it" (pair 1006 = (5, 5));
+
+  (* slopes close to the angles *)
+  let tilt dx e = slope_level (of_rows [| [| 0; 0; 0 |]; [| 0; 0; dx |]; [| 0; 0; 0 |] |]) (sizes 3 e) (sizes 3 e) 1 1 in
+  say "4.99999 degrees" (tilt 1_000_000 57_150_384 = 0);
+  say "undecided at 5" (tilt 25_429 1_453_274 = 4); say "undecided at 6" (tilt 17_780 845_827 = 4); say "undecided at 20" (tilt 260_844 3_583_315 = 4);
+
+  (* the table of rule.md *)
+  let row s l = List.map (landform s l) [0; 1; 2; 3; 4; none ()] in
+  let same n = [n; n; n; n; n; n] in
+  say "classes, low" (row Low Low = same 1 && row Low Middle = same 2 && row Low High = same 3);
+  say "classes, middle" (row Middle Low = same 4 && row Middle Middle = [5; 6; 6; 8; 13; 14] && row Middle High = [7; 7; 8; 8; 13; 14]);
+  say "classes, high" (row High Low = same 9 && row High Middle = same 10 && row High High = same 11);
+
+  let l = { ground = h; area = z; east = sizes 9 30_000; south = sizes 9 30_000 } in
+  let a = from_elevation (fixed 1000) l in
+  (if a.found.status = 0 then
+    let f = Handover.hand_over_from (fixed 1000) l a in
+    say "handed over" (Terrain_zone.at f 4 4 = 11 && Terrain_zone.at f 0 0 = 14 && Terrain_zone.at f 9 0 = 15)
+  else say "an answer" false);
   Printf.printf "%d checks\n" !count
