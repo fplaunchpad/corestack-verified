@@ -5,16 +5,17 @@ The research question sets the order: can a small library of reusable specs keep
 ## Priorities (updated 2026-12-27 16:17 IST)
 
 ### Needs KC
-- [ ] P1 Check the [plan for five more pipelines](experiments/pipelines/README.md): the choice of five, the predictions, and whether a person reviews one of them. Until then nothing is started.
+- [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 - [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 
 ### To do
+- [ ] P1 (KC) Build five more pipelines under the [plan](experiments/pipelines/README.md), in the order water by season, plantation suitability, villages and census, report indicators, deforestation risk. Done for one when: version 3 is counted and its holes are in `holes.csv`. State: the first one is started ([log](experiments/pipelines/log.md)).
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
 - [ ] P1 (KC) Build the whole pipeline in Vox, or Lean and Vox, stage by stage. Done for a stage when: the shipped code is proved to meet its specification, its output matches the project's on real tehsils or each difference is explained, two reviewers have tried to break it, and its speed is measured against the Python.
       State: the computation of all five stages is proved, from the land cover map to crops, runoff, water balance and drought, and runs in the browser ([page](native/web/README.md), [stages](native/STAGES.md)). Water (#15) is a choice in the specification. Left: the speed of the new stages against the Python.
-- [ ] P2 Decide whether the block that builds one map from several goes into the library. It pays from a third use on, and terrain would be the third. Reviewed: no wrong map or area got past it. Before it goes in, it needs a law that valid sizes are accepted and one that `Everywhere` holds in both directions; both are written and checked in `native/build/zone-review/`. The terrain pipeline is counted, so this can start.
+- [ ] P2 Decide whether the block that builds one map from several goes into the library. It pays from a third use on, and terrain would be the third. Reviewed: no wrong map or area got past it. Before it goes in, it needs a law that valid sizes are accepted and one that `Everywhere` holds in both directions; both are written and checked in `native/build/zone-review/`. The library is frozen for the first of the five new pipelines, so this waits until that one is counted.
 - [ ] P2 Have a new reviewer attack the runoff stage with Lean ([trial](native/voxlean/README.md)) and the generator after its second round of fixes. Then decide whether the other stages gain from it.
 - [ ] P1 State the equations of the source papers in Lean with their numbers, and prove that the running code computes them. Done for runoff ([equations](equations/README.md)) and for the drought classes ([printed rules](spec/README.md#the-drought-manual-as-printed)). Left: SPI, VCI and MAI, which the drought code takes as inputs, and a second reader to compare the printed rules with the manual.
 - [ ] P1 (KC) Verify the code itself, for the seasonal water totals and the soil areas: types, refinement types (Vox) and a Lean proof, against the same later versions. The guards so far, Lean included, only compare figures on chosen inputs. Done when: a change to the code breaks the proof, or we know why this cannot be done at a fair cost.
@@ -28,7 +29,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Nothing.
+- Water areas by season: drafting the rule and its boundary.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
