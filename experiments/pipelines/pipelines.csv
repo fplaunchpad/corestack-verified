@@ -3,3 +3,7 @@ change of land cover,after reviews,no,areas only,343,131,320,157,608,36,more tha
 land cover on terrain,first,no,areas and general blocks,914,231,408,520,1159,44,at least 60,,,
 land cover on terrain,with additions,no,areas and general blocks,914,268,462,568,1298,41,at least 60,61,32,the version that was reviewed
 land cover on terrain,after reviews,no,areas and general blocks,914,343,690,577,1610,36,at least 60,,,
+water areas by season,1,yes,the eight general blocks,78,363,246,207,816,8.7,30,40,15,reviewer 1; before any review
+water areas by season,1b,yes,the eight general blocks,78,372,820,266,1458,5.1,30,40,8,reviewer 1; second look without the checklist
+water areas by season,2,yes,the eight general blocks,78,382,1205,473,2060,3.6,30,40,11,reviewer 2; with the checklist
+water areas by season,3,yes,the eight general blocks,78,676,1648,781,3105,2.5,30,80,1,after both reviews; with a second description of every result
