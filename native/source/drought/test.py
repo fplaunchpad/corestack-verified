@@ -1,7 +1,7 @@
 """Made-up maps, images, rain and outlines through the whole way: test.py [CASES] [PROCESSES] [PROGRAM].
 
 What has to come out is worked out by the second programs of the stages, one after the other: the cropland by native/cropland/second.py,
-the pixels and rain cells by ../season/second.py, the onset by native/onset/second.py, the indices by native/indices/second.py, and
+the pixels and rain cells by ../season/second.py, the ground areas by native/ground/test.py with 60 digits, the onset by native/onset/second.py, the indices by native/indices/second.py, and
 crops, classes, runoff and balance by native/join/second.py. Half of the cases are spoilt, and have to be refused for the reason given.
 Fails when an answer differs, or when an outcome or a reason does not occur."""
 import collections, math, random, tempfile, time; from concurrent.futures import ProcessPoolExecutor; from fractions import Fraction as F
@@ -9,10 +9,11 @@ import numpy as np; from data import *
 sys.path.insert(0, str(NATIVE / 'join'))
 T = load('season_test', here.parent / 'season/test.py'); P = T.P; C = load('cropland_second', NATIVE / 'cropland/second.py')
 cropland_data = load('cropland_data', NATIVE / 'cropland/data.py'); O = load('onset_second', NATIVE / 'onset/second.py')
-B = load('whole_test', here.parent / 'whole/test.py'); BINS = B.BINS; UNIT = 10**15
+ground = load('ground_test', NATIVE / 'ground/test.py'); B = load('whole_test', here.parent / 'whole/test.py'); BINS = B.BINS; UNIT = 10**15
 def world(rnd, g):
     """A place of up to 5 km south of 49 degrees north. `g` is a source of random numbers of numpy."""
     dx, dy = F(rnd.randint(20, 60), 2**14), F(rnd.randint(20, 60), 2**14); w, h = rnd.randint(5, 20), rnd.randint(5, 20)
+    if rnd.random() < .06: dx = dy = F(rnd.randint(75, 100), 2**14); w, h = rnd.randint(3, 6), rnd.randint(3, 6)      # some have more than 2 * 10^9 cm2
     west, north = F(rnd.randint(-179 * 2**14, 178 * 2**14), 2**14), F(rnd.randint(-60 * 2**14, 49 * 2**14), 2**14); n = rnd.choice([8, 9])
     if rnd.random() < .03: north = F(4977, 100) // F(1, 2**14) * F(1, 2**14)      # the 10 rows of rain that the boxes need are not there
     fine = rnd.choice([2, 8]); over = 1 if rnd.random() < .1 else 0
@@ -65,17 +66,20 @@ def world(rnd, g):
     f = rnd.randint(0, 26 * n); D = 5 + 14 * f + rnd.randint(0, 12); et = np.where(g.random(f) < .01, -1, g.integers(0, 70000, f)).tolist()
     fall = np.where(g.random(D) < .004, -1, np.where(g.random(D) < .4, g.integers(0, 90000, D), 0)).tolist()
     return dict(grid=grid, r=r, days=days, outline=outline, frame=(west, north, dx, dy), w=w, h=h, maps=maps, years=list(range(2017, 2017 + n)), soil=soil,
-        slope=slope, cm2=g.integers(1, 10**7, h + 6).tolist(), first=-3, fall=fall, et=et, frames=[(west, north, dx, dy)] * n, fractions=False,
-        name='made up', climate='made up', ground=(west, north, dx, dy), bins=BINS)
+        slope=slope, cm2=areas(north, dx, dy, h), first=-3, fall=fall, et=et, frames=[(west, north, dx, dy)] * n, fractions=False,
+        name='made up', climate='made up', bins=BINS)
+def areas(north, dx, dy, h):
+    """The area of a pixel of each row from three before the maps to three after them, or None when it is not from 1 to 2 * 10^9 cm2."""
+    all_ = [ground.nearest(ground.exact(north - r * dy, north - (r + 1) * dy, dx)) for r in range(-3, h + 3)]; return [a if 1 <= a <= 2 * 10**9 else None for a in all_]
 def files(t):
-    """The case as run.ml of ../whole reads it. Its weather is not looked at, and is wrong."""
+    """The case as run.ml of ../whole reads it. Its weather and ground areas are not looked at: the weather is wrong, and there is no area."""
     n = lambda v: [float(x) for x in v]; part = lambda s: dict(frame=n((s['x'], s['y'], s['sx'], s['sy'])), row=s['row'], col=s['col'], across=s['across'], cells=s['cells'].tolist())
     covers = [dict(year=y, frame=n(f), across=m.shape[1], down=m.shape[0], bytes=m.ravel().tolist()) for y, f, m in zip(t['years'], t['frames'], t['maps'])]
     if t['fractions']: covers[rnd_place(t)]['frame'][0] = f'{t["frame"][0].numerator}/{t["frame"][0].denominator}'
     if t.get('byte'): covers[t['byte']]['bytes'].append(8)
     junk = {k: [7] * 3 for k in ('rain', 'normal', 'spi', 'spi_known', 'vci', 'mai', 'onset')}
     return dict(name=t['name'], outline=[[[n(c) for c in ring] for ring in p] for p in t['outline']], covers=covers, soil=part(t['soil']), slope=part(t['slope']),
-        **t['bins'], ground=dict(frame=n(t['ground']), first=t['first'], cm2=t['cm2']), climate=dict(name=t['climate'], rain=t['fall'], et=t['et'], weather=junk))
+        **t['bins'], ground=dict(frame=n(t['frame']), first=0, cm2=[]), climate=dict(name=t['climate'], rain=t['fall'], et=t['et'], weather=junk))
 rnd_place = lambda t: t['w'] % 8
 def spoil(rnd, t):
     """One mistake, and the reason that has to be given, or None for the first that the second programs find."""
@@ -105,9 +109,10 @@ def spoil(rnd, t):
         i = 117 * rnd.randint(r['first_rain'] - 1981, 35 + len(t['maps'])) + rnd.choice([0, 111, rnd.randrange(112)]); a = d['rain'][i].copy(); W = r['rain_part'][3] + 20
         a[W * 10 + 10] = 7 if a[W * 10 + 10] != 7 else 8; d['rain'][i] = a; return 'other rain'
     if k == 22: t[rnd.choice(['name', 'climate'])] = rnd.choice(['', 'made uq', 'made']); return 'names'
-    if k == 23: t['ground'] = (f[0] + F(1, 2**14), *f[1:]); return 'frames'
+    if k == 23 and len(t['maps']) == 9: t['frames'] = [*t['frames'][:8], (f[0] + F(1, 2**14), *f[1:])]; return 'frames'
+    if k == 25 and len(t['maps']) == 9: t['years'][8] += 1; return 'years'
+    if k in (23, 25): return None
     if k == 24: q = rnd.choice(['soil', 'slope']); t[q] = dict(t[q], across=t[q]['across'] + 1); return 'cells'
-    if k == 25: t['first'] = 40; return 'no area'
     t['bins'] = dict(BINS, starts=BINS['starts'][::-1]); return 'bins'
 def wanted(t, why):
     grid, r, d = t['grid'], t['r'], t['days']
@@ -127,9 +132,13 @@ def wanted(t, why):
     if gap: return dict(refused=f'not seen: {gap[0]}'), None
     if q0 < 10 or q0 > 2790 - qh or k0 < 10 or k0 > 7190 - kw: return dict(refused='onset: place'), None
     if why: return dict(refused=why), None
+    # The window of native/outline: a row counts when a corner is north of its centre and one is south of it or level with it.
+    ys = [(north - y) / dy for p in t['outline'] for ring in p for _, y in ring]
+    lack = [a for a in range(-3, t['h'] + 3) if min(ys) < a + F(1, 2) <= max(ys) and t['cm2'][a + 3] is None]
     cells = [(q - q0) * kw + k - k0 for q, k in spots]
     onsets = O.watersheds(dict(d, part=(q0, k0, qh, kw), last=2016 + n, first_season=2017), [cells])[0]
     if onsets is None: return dict(refused='onset: kerala'), None
+    if lack: return dict(refused='no area', rows=lack), None
     task = dict(name='', outline=t['outline'], width=len(span[1]), maps=maps, ground=[t['cm2'][a - t['first']] for a in span[0]], seasons=[(s['year'], s['week']) for s in onsets])
     w = T.wanted(grid, r, task, None)
     if 'refused' in w: return dict(refused='weather: ' + w['refused']), None
@@ -140,7 +149,7 @@ def wanted(t, why):
     assert z['drought'] == [[e['onset'], e['spell'], *e['labels'], *e['windows']] for e in w['drought']], 'the second programs differ'
     return w, z
 # The bounds of native/gamma may leave a window open, which is given as -1,000,000 and read as missing. That is allowed for past years that
-# are almost alike, with a shape over 15,000. The second program then leaves the same window open, and all that follows is compared.
+# are almost alike, with a shape over 49,900. The second program then leaves the same window open, and all that follows is compared.
 OPEN = set(); exact = T.S.gamma; T.S.gamma = lambda wet, x: None if (wet, x) in OPEN else exact(wet, x)
 def left_open(t, w, o):
     r = t['r']; new = 0
@@ -148,18 +157,21 @@ def left_open(t, w, o):
         if a == -10**6 != b:
             j, m = divmod(k, 22); total = lambda y: T.S.fallen(r, w['cells'], y, 19 + m, 4); wet = tuple(v for v in map(total, range(r['first_rain'], 2017 + j)) if v)
             mean = sum(wet) / len(wet); u = math.log(mean) - sum(map(math.log, wet)) / len(wet)
-            if (1 + math.sqrt(1 + 4 * u / 3)) / (4 * u) > 15_000: OPEN.add((wet, total(2017 + j))); new += 1
+            if (1 + math.sqrt(1 + 4 * u / 3)) / (4 * u) > 49_900: OPEN.add((wet, total(2017 + j))); new += 1
     return new
 def one(job):
     seed, program = job; rnd = random.Random(seed); g = np.random.default_rng(seed); seen = collections.Counter(); wrong = []; made = []
     for _ in range(4):
         t = world(rnd, g); made.append((t, spoil(rnd, t) if rnd.random() < .5 else None))
+    if seed == 0:           # chance may leave these days out in a short run
+        t = world(rnd, g); d = t['days']; d['station_days'] = [v + 1 for v in d['station_days']]; made.append((t, 'onset: dates'))
     with tempfile.TemporaryDirectory(dir=OUT) as f: got = cases([files(t) for t, _ in made], [record(t['r'], t['days']) for t, _ in made], Path(f), program)
     assert len(got) == len(made)
     for o, (t, why) in zip(got, made):
         w, z = wanted(t, why)
         if 'spi' in w and 'spi' in o and (new := left_open(t, w, o)): seen['windows left open'] += new; w, z = wanted(t, why)
-        if o.get('refused', '').startswith('no area '): o = dict(refused='no area')         # the row is not looked at
+        if o.get('refused', '').startswith('no area, size: '):            # any row without an area may be named
+            row = int(o['refused'].split(': ')[1]); o = dict(refused='no area', rows=w['rows'] if row in w.get('rows', []) else row)
         if 'refused' in w or 'refused' in o:
             reason = str(w.get('refused')); seen['refused, ' + ('not seen' if reason.startswith('not seen') else reason)] += 1
             wrong += [(seed, 'refused', o.get('refused'), w.get('refused'))] * (o != w); continue
@@ -177,7 +189,7 @@ def one(job):
 NEED = ['answered', 'no runoff', 'mark 1', 'mark 2', 'mark 3', *(f'week with class {c}' for c in range(4)), *('refused, ' + s for s in (
     *('cropland: ' + c for c in ('fractions', 'years', 'numbers', 'frames', 'bytes', 'poles', 'longitudes', 'place')),
     *('weather: ' + c for c in ('years', 'place', 'reach', 'records', 'settings', 'pixels', 'cells')), 'not seen',
-    *('onset: ' + c for c in ('place', 'images', 'values', 'dates', 'kerala')), 'other rain', 'no area', 'names', 'frames', 'cells', 'bins'))]
+    *('onset: ' + c for c in ('place', 'images', 'values', 'dates', 'kerala')), 'other rain', 'no area', 'names', 'years', 'frames', 'cells', 'bins'))]
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 480; k = int(sys.argv[2]) if len(sys.argv) > 2 else 2; t0 = time.time()
     program = sys.argv[3] if len(sys.argv) > 3 else str(OUT / 'run'); seen = collections.Counter(); wrong = []

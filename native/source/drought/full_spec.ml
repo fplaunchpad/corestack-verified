@@ -1,13 +1,16 @@
 (* From the land cover maps, the images and the daily rain to the weekly drought classes and the other figures of a watershed.
    Definition. The cropland pixels and the week of onset are worked out, and not given.
 
-   What a stage of the way says is said by its own definitions: [Cropland_spec], [Onset_spec], [Weather_spec], [Source_spec] and
-   [Joined]. Here it is said what each of them is asked. Anything that two of them read is given once: the maps, their years,
+   What a stage of the way says is said by its own definitions: [Cropland_spec], [Onset_spec], [Weather_spec], [Grounded_spec] with
+   the ground areas, and [Grounded_season], which joins the last two.
+   Here it is said what each of them is asked. Anything that two of them read is given once: the maps, their years,
    the outline, and the grids of the images and of the rain. *)
 module C = Cropland_spec
 module O = Onset_spec
 module W = Weather_spec
 module S = Source_spec
+module G = Grounded_spec
+module J = Grounded_season
 module H = Onset_handover
 module N = Shared_whole
 
@@ -33,7 +36,6 @@ type place = {
   soil : N.sheet;
   slope : N.sheet;
   bins : S.bins;
-  ground : S.ground;
   climate : string;                      (* the name that [rain] and [et] have *)
   rain : int iarray;
   et : int iarray;
@@ -65,15 +67,15 @@ let[@def] sky_of (g : region) (p : place) (flags : int iarray) (seasons : W.seas
         pet = g.pet;
     first_rain = g.first_rain; rain = g.rain; cloudy_years = g.cloudy_years; least = g.least; seasons }
 
-(* The files of the watershed. [S.input] has a place for the weather. It is worked out, so what stands in that place is not read:
-   [Joined] puts the weather of the images there, and no refusal of the files depends on it. *)
-let[@def] files_of (g : region) (p : place) : S.input =
+(* The files of the watershed. [G.input] has a place for the weather. It is worked out, so what stands in that place is not read:
+   [Grounded_season] puts the weather of the images there, and no refusal of the files depends on it. *)
+let[@def] files_of (g : region) (p : place) : G.input =
   let a : int iarray = p.rain in
-  { name = p.name; outline = p.outline; covers = g.covers; soil = p.soil; slope = p.slope; bins = p.bins; ground = p.ground;
+  { name = p.name; outline = p.outline; covers = g.covers; soil = p.soil; slope = p.slope; bins = p.bins;
     climate = { name = p.climate; rain = p.rain; et = p.et;
       weather = { rain = a; normal = a; spi = a; spi_known = a; vci = a; mai = a; onset = a } } }
 
-let[@def] joined_of (g : region) (p : place) (flags : int iarray) (seasons : W.season iarray) : Joined.input =
+let[@def] joined_of (g : region) (p : place) (flags : int iarray) (seasons : W.season iarray) : J.input =
   { files = files_of g p; sky = sky_of g p flags seasons }
 
 (* A season for each map, from 2017 on. *)
@@ -126,7 +128,7 @@ type refusal =
       fewer than eight years *)
   | Other_rain                     (* the two records of rain differ, as in [Onset_handover] *)
   | No_onset of O.condition        (* what is wrong with the rain for the onset *)
-  | No_files of S.refusal          (* what is wrong with the files of the watershed *)
+  | No_files of G.refusal          (* what is wrong with the files of the watershed, or a row of it without a ground area *)
 
 type figures = {
   lists : W.lists;                 (* the cropland pixels and the rain cells *)
@@ -160,7 +162,7 @@ let[@def] refusal_right (g : region) (p : place) (z : result) (f : refusal) =
   | Other_rain -> are_seasons g z.seasons && cells_right g p z
     && not (H.same_rain i (question g p z) (O.year_count (question g p z)))
   | No_onset c -> are_seasons g z.seasons && cells_right g p z && not (O.satisfies (question g p z) c)
-  | No_files f -> S.refusal_right (files_of g p) f
+  | No_files f -> G.refusal_right (files_of g p) f
 
 let[@def] figures_right (g : region) (p : place) (z : result) (f : figures) =
   let i : W.input = sky_of g p z.pixels.cropland z.seasons in
@@ -168,7 +170,7 @@ let[@def] figures_right (g : region) (p : place) (z : result) (f : figures) =
   && all_seen z.pixels.seen (spots i.site) && is_least z.pixels.known (spots i.site) f.least_known
   && H.same_rain i (question g p z) (O.year_count (question g p z)) && O.right (question g p z) (Onsets f.onsets)
   && weeks_in (question g p z) z.seasons (Iarray.length z.seasons)
-  && Joined.is_answer (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures))
+  && J.is_answer (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures))
 
 (* The whole contract. *)
 let[@def] right (g : region) (p : place) (z : result) =

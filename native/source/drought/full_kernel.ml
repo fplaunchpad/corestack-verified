@@ -135,8 +135,8 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
             end else begin
               let j = joined_of g p pixels.cropland l in
               ghost_ (same_sky g p pixels.cropland l; joined_of_def g p pixels.cropland l; files_of_def g p);
-              let a = Joined.run j in
-              ghost_ (Joined.is_answer_def j a);
+              let a = J.run j in
+              ghost_ (J.is_answer_def j a);
               match a with
               | No_weather c ->
                 ghost_ (refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_weather c) } (No_weather c));
@@ -147,8 +147,11 @@ let one (g : region) (stage : {s : stage | is_stage g s}) (p : place) : {z : res
                 refused cells l (No_files (Not Names))
               | Other_years ->
                 let _never : {u : unit | false} = ghost_ (years_agree g p pixels.cropland l) in refused cells l Other_rain
+              | Not_ready f ->
+                ghost_ (refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_files f) } (No_files f));
+                refused cells l (No_files f)
               | Answer (_, x, Refused f) ->
-                ghost_ (weather_apart g p pixels.cropland l x f; S.right_def (Joined.files_of j x) (Refused f);
+                ghost_ (weather_apart g p pixels.cropland l x f; G.right_def (J.files_of j x) (Refused f);
                   refusal_right_def g p { pixels; seasons = l; cells; answer = Refused (No_files f) } (No_files f));
                 refused cells l (No_files f)
               | Answer (lists, x, Figures figures) ->

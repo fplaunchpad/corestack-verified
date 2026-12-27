@@ -1,4 +1,4 @@
-"""Chintamani, 114 watersheds and seasons 2017 to 2025: compare.py [PROGRAM]. The program works out the cropland and the onset. Needs
+"""Chintamani, 114 watersheds and seasons 2017 to 2025: compare.py [PROGRAM]. The program works out the cropland, the onset and the ground areas. Needs
 build.sh here, and ../season/joined.sh and prepare.py. Asks no server. Stops with 1 when a figure is not the one of README.md."""
 import subprocess, time; import numpy as np; from data import *
 bad = 0; program = Path(sys.argv[1]) if sys.argv[1:] else OUT / 'run'; place = program.parent
@@ -10,7 +10,7 @@ if 'stopped' in new: print(new); sys.exit(1)
 figure('watersheds with an answer', sum('drought' in o for o in new.values()), 114)
 if any('refused' in o for o in new.values()): print({o['refused'] for o in new.values() if 'refused' in o}); sys.exit(1)
 
-print('\n== The run of ../season, with the cropland and the onset given ==')
+print('\n== The run of ../season, with the cropland, the onset and the ground areas given ==')
 S = NATIVE / 'build/source_joined'; sky_old = NATIVE / 'build/source_season/sky.bin'; old = figures(sky_old, S / 'out.json', S / 'run'); uids = list(old)
 flat = lambda l: [v for q in l for v in q]
 def differ(pairs): l = list(pairs); return len(l), sum(a != b for a, b in l)

@@ -7,6 +7,7 @@ gamma/build.sh                                       # the proofs in Vox, 5 s
 python3 -I gamma/lean/check.py keep                  # the proofs in Lean, 45 s and 3.3 GB on disk; without `keep` it is removed
 ../.tools/venv/bin/python gamma/real.py [weekly|clear]    # 22,572 windows of Chintamani, 20 s
 ../.tools/venv/bin/python gamma/edges.py             # 827 made-up windows, 30 s
+../.tools/venv/bin/python gamma/limits.py 0 19000    # which windows are open, by shape and share of the mean, 90 s; five such ranges, 7 min for all
 ../.tools/venv/bin/python gamma/join.py              # both definitions on the same certificates
 ../.tools/venv/bin/python gamma/breaks.py not        # deliberate mistakes; `lean:` for those in Lean
 ```
@@ -23,7 +24,7 @@ Both are run backwards from their bounds at a large i, with intervals for a, y, 
 
 - With g = ln m - mean ln, the shape is the positive number with 12 g a^2 = 6 a + 1. The two ends of an interval are checked by this equation, without a root.
 - w g is the logarithm of one fraction: the product over the w wet years of m over the rain. Powers of 2 are taken out, and the series of ln((1+t)/(1-t)) gives the rest. The bounds of ln 2 are those of Mathlib.
-- Fractions are whole numbers over 10^20. [`gamma_spec.ml`](gamma_spec.ml) has the inequalities.
+- Fractions are whole numbers over 10^30. The rounding of each step adds up over the steps, whose number grows with the shape: over 10^20 the bounds of the nearer window are over a thousandth apart from a shape of about 20,000 on, too wide to decide the far ones. [`gamma_spec.ml`](gamma_spec.ml) has the inequalities.
 - G rises with x. So a certificate for a larger window also gives a bound from above, and one for a smaller window a bound from below.
 
 ## What is proved
@@ -46,7 +47,7 @@ So the caller has a verdict and no certificate. What it rests on is a law, and L
 ## What the tests say
 
 - Real data: all 22,572 windows are decided, each on the same side as by the G of scipy: 423 low, 22,149 not low. The widest bounds are 6 billionths apart. All hold the number of scipy. The H nearest to the limit is 0.0000882 away.
-- Made-up windows: shapes from 0.05 to 200,000, and 3 to 200 past years. Windows within a ten-millionth of the limit are decided for shapes up to 200. At a shape of 13,000 the bounds are about 1,300 billionths apart.
-- Open: a window without rain, fewer than two different wet totals, and a shape over about 50,000, which needs more than 100,000 steps. Far below the mean, or far above it, one bound comes from another window and the other is 0 or 1. A rate y under about 0.0015 gets no more than 20,000 steps, so its bounds are wider.
+- Made-up windows: shapes from 0.05 to 200,000, and 3 to 200 past years. Windows within a ten-millionth of the limit are decided for shapes up to 200. At the limit and at the mean the bounds are 1 billionth apart for shapes from 13,000 to 49,000.
+- Open: a window without rain, fewer than two different wet totals, and a shape over about 50,000, which needs more than 100,000 steps. `limits.py` looks at shapes from 200 to 80,000 with 3 and 44 past years, and 29 windows for each, from a thousandth of the mean to 1,000 times it. Up to 49,868 none is open, and each side is that of scipy. From 50,276 on nearly all are, but not the driest. Far below the mean, or far above it, one bound comes from another window and the other is 0 or 1. A rate y under about 0.0015 gets no more than 20,000 steps, so its bounds are wider.
 - The driest windows after ordinary years are decided, down to a micrometre of rain. After very uneven years, with a shape under about 0.34, a window near the limit can be open. In 300 made-up ones with shapes from 0.1 to 1 it is 27, and `edges.py` fails when it is more than 30 or when the shape is larger. The rate there is down to 10^-9, and more steps do not help. Bounds by way of another window would: G(x) / G(v) is (x / v)^a times a factor that few steps give. That needs a certificate for a power, which is not made. The smallest shape in the real data is 1.95.
 - `breaks.py` plants 92 mistakes in the code, the hand-over, the definitions and the check in Lean, and all are found. Among them are a window of one week beside past years of four, and a sum without the years after the 50th.

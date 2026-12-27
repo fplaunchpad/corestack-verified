@@ -113,7 +113,7 @@ let (opened @ total) (g : region) (p : place) (z : result) (f : {f : figures | a
       question_def g p a; question_def g p z;
   cells_right_def g p a; cells_right_def g p z;
   same_sky g p z.pixels.cropland z.seasons; joined_of_def g p z.pixels.cropland z.seasons;
-  Joined.is_answer_def (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures));
+  J.is_answer_def (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures));
   sky_of_def g p z.pixels.cropland z.seasons; W.good_def i; W.satisfies_def i Place; W.satisfies_def i Years;
       are_seasons_def g z.seasons;
   W.count_def z.seasons; W.first_def i; one_year z.seasons (Iarray.length z.seasons) 0
@@ -201,22 +201,27 @@ let rec (frame_there @ total) (l : S.cover list) (f : N.frame) (across : int) (d
   S.one_frame_def l f across down; S.cover_of_def l j; match l with [] -> () | _ :: rest -> if j = 0 then () else frame_there
      rest f across down (j - 1)
 
-let (on_ground @ total) (g : region) (p : {p : place | S.good (files_of g p)}) (j : {j : int | 0 <= j && j <= 100}) :
-    {u : unit | match S.cover_of g.covers j with None -> true | Some t -> S.same_frame t.frame p.ground.frame && N.halves
-       p.ground.frame} =
-  let i = files_of g p in files_of_def g p; S.good_def i; S.holds_def Frames i; S.holds_def Numbers i; S.cover_of_def g.covers j;
-  match g.covers with [] -> () | t :: _ -> frame_there g.covers p.ground.frame t.raster.across t.raster.down j
+(* The ground areas and the pixels of the watershed are for the grid of the first map, and each map has it. *)
+let (on_ground @ total) (g : region) (p : {p : place | S.good (bare_of g p)}) (j : {j : int | 0 <= j && j <= 100}) :
+    {u : unit | let e : N.frame = G.frame_of g.covers in (bare_of g p).ground.frame === e && N.halves e
+      && (match S.cover_of g.covers j with None -> true | Some t -> S.same_frame t.frame e)} =
+  let i = bare_of g p in let e = G.frame_of g.covers in
+  bare_is g p; S.good_def i; S.holds_def Frames i; S.holds_def Numbers i; S.cover_of_def g.covers j;
+  match g.covers with [] -> () | t :: _ -> frame_there g.covers e t.raster.across t.raster.down j
+
+(* The files of the watershed with the weather that is worked out. The ground areas are those of [Grounded_spec]. *)
+let[@def] filled (g : region) (p : place) (z : result) (x : Season_spec.weather) : G.input =
+  J.files_of (joined_of g p z.pixels.cropland z.seasons) x
 
 let (files_good @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f}) :
-    {u : unit | S.good (files_of g p) && S.right (Joined.files_of (joined_of g p z.pixels.cropland z.seasons) f.weather)
-       (Figures f.figures)} =
-  let j = joined_of g p z.pixels.cropland z.seasons in let a = Joined.files_of j f.weather in let b = files_of g p in
-  opened g p z f; figures_right_def g p z f; Joined.is_answer_def j (Answer (f.lists, f.weather, Figures f.figures));
-  S.right_def a (Figures f.figures); joined_of_def g p z.pixels.cropland z.seasons; files_of_def g p; Joined.files_of_def j
-     f.weather;
-  S.good_def a; S.good_def b;
-  let one (c : S.condition) : {u : unit | S.holds c a = S.holds c b} = S.holds_def c a; S.holds_def c b in
-  one Names; one Numbers; one Years; one Frames; one Bytes; one Cells; one Bins
+    {u : unit | let a : G.input = filled g p z f.weather in
+      S.good (bare_of g p) && G.right a (Figures f.figures) && a.climate.weather === f.weather && a.covers === g.covers
+      && G.scene a === S.scene_of (bare_of g p)} =
+  let q = joined_of g p z.pixels.cropland z.seasons in let a = J.files_of q f.weather in
+  opened g p z f; figures_right_def g p z f; J.is_answer_def q (Answer (f.lists, f.weather, Figures f.figures));
+  filled_def g p z f.weather; G.right_def a (Figures f.figures);
+  weather_apart g p z.pixels.cropland z.seasons f.weather (Not Names); G.scene_def a;
+  joined_of_def g p z.pixels.cropland z.seasons; files_of_def g p; J.files_of_def q f.weather
 
 (* The centre of a pixel is one place on both grids. *)
 let (one_centre @ total) (f : {f : N.frame | is_binary f.left && is_binary f.top && is_binary f.wide && is_binary f.high &&
@@ -245,12 +250,12 @@ let (maps_say @ total) (g : region) (p : place) (z : result) (f : {f : figures |
     (r : int) (c : int) :
     {u : unit | match Cropland_meaning.map_of (first_maps g.covers 8) j, S.cover_of g.covers j with
       | Some u, Some t -> u.year = 2017 + j && t.year = 2017 + j && u.raster === t.raster
-        && (let q : Cells_spec.Outline_spec.point = C.Centre.degrees u.frame r c in let s : S.scene = S.scene_of (files_of g p) in
+        && (let q : Cells_spec.Outline_spec.point = C.Centre.degrees u.frame r c in let s : S.scene = S.scene_of (bare_of g p) in
           Cells_spec.Outline_spec.centre_x s.grid c = Bigint.mul 9Z q.x && Cells_spec.Outline_spec.centre_y s.grid r =
              Bigint.mul 9Z q.y)
       | _ -> false} =
-  let i = files_of g p in let m = maps_of g in
-  opened g p z f; files_good g p z f; figures_right_def g p z f; maps_of_def g; files_of_def g p;
+  let i = bare_of g p in let m = maps_of g in
+  opened g p z f; files_good g p z f; figures_right_def g p z f; maps_of_def g; bare_is g p;
   map_there g.covers 8 j; binary_there g.covers 8 j; C.right_def m (Pixels z.pixels); C.good_def m;
   C.satisfies_def m Years; C.satisfies_def m Numbers; C.satisfies_def m Frames; C.one_a_year_def m.covers 2017;
   Cropland_meaning.its_year m.covers 2017 j;
@@ -258,8 +263,18 @@ let (maps_say @ total) (g : region) (p : place) (z : result) (f : {f : figures |
   on_ground g p j;
   match Cropland_meaning.map_of (first_maps g.covers 8) j, S.cover_of g.covers j with
   | Some u, Some t ->
-    S.scene_of_def i; one_centre t.frame p.ground.frame r c
+    S.scene_of_def i; one_centre t.frame (G.frame_of g.covers) r c
   | _ -> ()
+
+(* {1 The ground areas}  Each map pixel of the outline weighs the area that native/ground works out for its row from the grid of the
+   maps, in whole square centimetres. That is the number that Lean speaks of. Every map has that grid. *)
+let (ground_says @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f}) (r : int) (c : int) :
+    {u : unit | let e : N.frame = G.frame_of g.covers in let s : S.scene = S.scene_of (bare_of g p) in
+      (not (Cells_spec.Outline_spec.belongs s.grid s.region r c)
+        || (1 <= Earth.cm2 e r && Earth.cm2 e r <= 2_000_000_000
+          && Bigint.( = ) (Bigint.of_int (Earth.cm2 e r)) (Ground_answer.Row.area e r)))
+      && (match g.covers with [] -> false | t :: _ -> S.one_frame g.covers e t.raster.across t.raster.down)} =
+  files_good g p z f; Grounded_facts.pixel_figure (filled g p z f.weather) f.figures r c
 
 (* {1 The onset} *)
 
@@ -285,9 +300,9 @@ let rec (exact_there @ total) (i : W.input) (l : W.lists) (ds : Season_join.drou
 
 let rec (labelled_there @ total) (ds : Season_join.drought list) (x : Season_spec.weather) (s : S.scene) (j : {j : int | 0 <= j
    && j <= 80})
-    (m : {m : int | m <= 80 && S.are_droughts ds x s j m}) (k : {k : int | j <= k && k < m}) :
-    {u : unit | match M.year_at_ ds (k - j) with None -> false | Some d -> S.is_drought d x s k} =
-  S.are_droughts_def ds x s j m; M.year_at__def ds (k - j);
+    (m : {m : int | m <= 80 && G.are_droughts ds x s j m}) (k : {k : int | j <= k && k < m}) :
+    {u : unit | match M.year_at_ ds (k - j) with None -> false | Some d -> G.is_drought d x s k} =
+  G.are_droughts_def ds x s j m; M.year_at__def ds (k - j);
   match ds with [] -> () | _ :: rest -> if k = j then () else labelled_there rest x s (j + 1) m k
 
 (* The onset of the year 2017 + j in the drought classes is the one that the rule of the onset gives for the rain cells under
@@ -307,7 +322,7 @@ let (onset_says @ total) (g : region) (p : place) (z : result) (f : {f : figures
   O.right_def o (Onsets f.onsets); O.good_def o; O.satisfies_def o Years; O.year_count_def o;
   Onset_laws.season_means o (36 + j); O.season_def o (36 + j); one_year z.seasons n j; week_there o z.seasons n j; onset_there
      o 36 f.onsets j;
-  Joined.is_answer_def (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures));
+  J.is_answer_def (joined_of g p z.pixels.cropland z.seasons) (Answer (f.lists, f.weather, Figures f.figures));
   same_sky g p z.pixels.cropland z.seasons; joined_of_def g p z.pixels.cropland z.seasons; sky_of_def g p z.pixels.cropland
      z.seasons;
   match f.figures.dry with
@@ -351,19 +366,18 @@ let (class_says @ total) (g : region) (p : place) (z : result) (f : {f : figures
       | Some d -> (match M.year_at_ d.drought j with None -> false
         | Some y -> M.number_at y.windows k = Shared_season.class_of_window (W.read_for (sky g p z) f.lists j) y.season k
           && (M.number_at y.windows k = 0 || (O.season (question g p z) (36 + j)).week <= 19 + k))} =
-  let i = sky g p z in let n = Iarray.length z.seasons in let q = joined_of g p z.pixels.cropland z.seasons in let a =
-     Joined.files_of q f.weather in
+  let i = sky g p z in let n = Iarray.length z.seasons in let q = joined_of g p z.pixels.cropland z.seasons in
+  let a = filled g p z f.weather in
   opened g p z f; files_good g p z f; onset_says g p z f j; figures_right_def g p z f; are_seasons_def g z.seasons;
-  Joined.is_answer_def q (Answer (f.lists, f.weather, Figures f.figures));
-  same_sky g p z.pixels.cropland z.seasons; joined_of_def g p z.pixels.cropland z.seasons; sky_of_def g p z.pixels.cropland
-     z.seasons; sky_def g p z;
-  S.right_def a (Figures f.figures); Joined.files_of_def q f.weather; files_of_def g p;
+  J.is_answer_def q (Answer (f.lists, f.weather, Figures f.figures));
+  same_sky g p z.pixels.cropland z.seasons; joined_of_def g p z.pixels.cropland z.seasons;
+  sky_of_def g p z.pixels.cropland z.seasons; sky_def g p z; G.right_def a (Figures f.figures);
   match f.figures.dry with
   | None -> ()
   | Some d ->
-    S.dry_right_def a d; exact_there i f.lists d.drought 0 n j; labelled_there d.drought f.weather (S.scene_of a) 0 n j;
+    G.dry_right_def a d; exact_there i f.lists d.drought 0 n j; labelled_there d.drought f.weather (G.scene a) 0 n j;
     (match M.year_at_ d.drought j with None -> () | Some y ->
-      S.is_drought_def y f.weather (S.scene_of a) j; let s = y.season in
+      G.is_drought_def y f.weather (G.scene a) j; let s = y.season in
       M.exact_window i f.lists j s k; M.same_number y.windows (Season_spec.classes s) k; Season_spec.classes_def s;
       M.windows_from_def s 0; M.window_listed s 0 k; if s.onset < 0 || k < s.onset then Drought_laws.none_before_onset s k else
          ())
@@ -373,17 +387,16 @@ let (label_says @ total) (g : region) (p : place) (z : result) (f : {f : figures
     (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) (w : {w : Drought_spec.weeks | w < 25}) :
     {u : unit | match f.figures.dry with None -> true
       | Some d -> (match M.year_at_ d.drought j with None -> false | Some y -> M.says_label y w)} =
-  let n = Iarray.length z.seasons in let q = joined_of g p z.pixels.cropland z.seasons in let a = Joined.files_of q f.weather in
+  let n = Iarray.length z.seasons in let a = filled g p z f.weather in
   opened g p z f; files_good g p z f; are_seasons_def g z.seasons; figures_right_def g p z f;
-  joined_of_def g p z.pixels.cropland z.seasons; S.right_def a (Figures f.figures); Joined.files_of_def q f.weather;
-     files_of_def g p;
+  G.right_def a (Figures f.figures);
   match f.figures.dry with
   | None -> ()
   | Some d ->
-    S.dry_right_def a d; labelled_there d.drought f.weather (S.scene_of a) 0 n j;
+    G.dry_right_def a d; labelled_there d.drought f.weather (G.scene a) 0 n j;
     (match M.year_at_ d.drought j with None -> () | Some y ->
       let s = y.season in
-      S.is_drought_def y f.weather (S.scene_of a) j; M.says_label_def y w;
+      G.is_drought_def y f.weather (G.scene a) j; M.says_label_def y w;
       M.same_number y.labels (Season_spec.labels s) w; Season_spec.labels_def s; M.labels_from_def s 0; M.label_listed s 0 w;
       M.label_of_def s w; Drought_spec.label_def s 25 w;
       let (at @ total) (k : {k : int | -3 <= k && k < 25}) : {u : unit | M.class_at y k = M.class_of_start s k} =
@@ -397,19 +410,59 @@ let (label_says @ total) (g : region) (p : place) (z : result) (f : {f : figures
       Drought_spec.larger_def a b; Drought_spec.larger_def (Drought_spec.larger a b) c;
       Drought_spec.larger_def (Drought_spec.larger (Drought_spec.larger a b) c) e)
 
-(* {1 Refusals}  Where figures are right no refusal is, but for the two that name a corner or a row of the watershed: these are
-   not
-   shown to exclude figures here. *)
-let (not_both @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f}) (r : {r : refusal |
-   refusal_right g p z r}) :
-    {u : unit | match r with No_files (No_window _) | No_files (No_area _) -> true | _ -> false} =
+(* The land sown in the rains that the class is judged by is an area on the ground: that of single, double and
+   triple crops with one in the rains, for this year and for the first eight. *)
+let (sown_says @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) :
+    {u : unit | match f.figures.dry with None -> true
+      | Some d -> (match M.year_at_ d.drought j with None -> false
+        | Some y -> let s : S.scene = S.scene_of (bare_of g p) in
+          y.season.sown = (if G.kharif s j < 0 then -1 else 8 * G.kharif s j) && y.season.usual = G.kharif_sum s 8)} =
+  let a = filled g p z f.weather in
+  opened g p z f; files_good g p z f; are_seasons_def g z.seasons; figures_right_def g p z f; G.right_def a (Figures f.figures);
+  match f.figures.dry with
+  | None -> ()
+  | Some d ->
+    G.dry_right_def a d; labelled_there d.drought f.weather (G.scene a) 0 (Iarray.length z.seasons) j;
+    (match M.year_at_ d.drought j with None -> () | Some y ->
+      G.is_drought_def y f.weather (G.scene a) j; G.is_season_def y.season f.weather (G.scene a) j)
+
+(* {1 What goes where}  Which image, year and setting each argument is, said once more at the two ends: what the indices of a season
+   are asked, and what the figures of the files read. *)
+let (indices_read @ total) (g : region) (p : place) (z : result) (l : W.lists) (j : int) :
+    {u : unit | let t : Indices_season.input = W.read_for (sky g p z) l j in
+      t.ndvi === g.ndvi && t.ndwi === g.ndwi && t.clear === g.clear && t.first_green = g.first_green
+      && t.et === g.et && t.pet === g.pet && t.first_water = g.first_water
+      && t.rain === g.rain && t.first_rain = g.first_rain && t.cloudy_years = g.cloudy_years && t.least = g.least
+      && t.crop === l.crop && t.cells === l.cells && t.year = (W.season_at z.seasons j).year} =
+  sky_def g p z; sky_of_def g p z.pixels.cropland z.seasons; W.read_for_def (sky g p z) l j
+let (onset_reads @ total) (g : region) (p : place) (z : result) :
+    {u : unit | let o : O.input = question g p z in let e : H.days = g.days in
+      o.rain === e.rain && o.stations === e.stations && o.rain_days === e.rain_days && o.station_days === e.station_days
+      && o.row = g.rain_part.row && o.col = g.rain_part.col && o.down = g.rain_part.down && o.across = g.rain_part.across} =
+  let i = sky g p z in sky_def g p z; sky_of_def g p z.pixels.cropland z.seasons; question_def g p z;
+  H.question_def i z.cells g.days
+let (files_read @ total) (g : region) (p : place) (z : result) (x : Season_spec.weather) :
+    {u : unit | let a : G.input = filled g p z x in
+      a.name === p.name && a.outline === p.outline && a.covers === g.covers && a.soil === p.soil && a.slope === p.slope
+      && a.bins === p.bins && a.climate.name === p.climate && a.climate.rain === p.rain && a.climate.et === p.et
+      && a.climate.weather === x} =
+  filled_def g p z x; joined_of_def g p z.pixels.cropland z.seasons; files_of_def g p;
+  J.files_of_def (joined_of g p z.pixels.cropland z.seasons) x
+
+(* {1 Refusals}  Where figures are right no refusal is, but for the one that names a corner of the watershed: that one is
+   not shown to exclude figures here. *)
+let (not_both @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
+    (r : {r : refusal | refusal_right g p z r}) : {u : unit | match r with No_files (No_window _) -> true | _ -> false} =
   opened g p z f; files_good g p z f; figures_right_def g p z f; refusal_right_def g p z r; sky_def g p z;
-  let i = sky g p z in let m = maps_of g in let o = question g p z in
+  let i = sky g p z in let m = maps_of g in let o = question g p z in let a = filled g p z f.weather in
   match r with
   | Fractions | Other_rain -> ()
-  | No_cropland c -> C.right_def m (Pixels z.pixels); C.good_def m
-  | No_weather c -> W.good_def i;
+  | No_cropland _ -> C.right_def m (Pixels z.pixels); C.good_def m
+  | No_weather _ -> W.good_def i
   | Not_seen k -> seen_there z.pixels.seen (spots i.site) k
-  | No_onset c -> O.right_def o (Onsets f.onsets); O.good_def o
-  | No_files (Not c) -> S.refusal_right_def (files_of g p) (Not c); S.good_def (files_of g p)
-  | No_files (No_window _) | No_files (No_area _) -> ()
+  | No_onset _ -> O.right_def o (Onsets f.onsets); O.good_def o
+  | No_files (No_window _) -> ()
+  | No_files e ->
+    filled_def g p z f.weather; weather_apart g p z.pixels.cropland z.seasons f.weather e; G.right_def a (Refused e);
+    Grounded_facts.one_answer a f.figures e

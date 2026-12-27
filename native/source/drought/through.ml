@@ -38,7 +38,7 @@ let mark : O.mark -> int = function Rain -> 1 | Rain_and_fallback -> 2 | Fallbac
 
 (* [print] writes the figures of the files, or their refusal. *)
 let show (print : S.answer -> string) (i : S.input) : string =
-  let z = region i.covers { name = i.name; outline = i.outline; soil = i.soil; slope = i.slope; bins = i.bins; ground = i.ground;
+  let z = region i.covers { name = i.name; outline = i.outline; soil = i.soil; slope = i.slope; bins = i.bins;
     climate = i.climate.name; rain = i.climate.rain; et = i.climate.et } in
   let refused s = Printf.sprintf "{\"refused\":%S}" s in
   match z.answer with
@@ -48,7 +48,10 @@ let show (print : S.answer -> string) (i : S.input) : string =
   | Refused (Not_seen k) -> refused (Printf.sprintf "not seen: %d" k)
   | Refused Other_rain -> refused "other rain"
   | Refused (No_onset c) -> refused ("onset: " ^ onset c)
-  | Refused (No_files f) -> print (Refused f)
+  | Refused (No_files (Not c)) -> print (Refused (Not c))
+  | Refused (No_files (No_window w)) -> print (Refused (No_window w))
+  | Refused (No_files (No_area (_, Beyond r))) -> refused (Printf.sprintf "no area, pole or width: %d" r)
+  | Refused (No_files (No_area (_, Size r))) -> refused (Printf.sprintf "no area, size: %d" r)
   | Figures f ->
     let s = print (Figures f.figures) in let x = f.weather in
     let season (s : O.season) = Printf.sprintf "[%d,%d,%d,%d,%d,%d,%d,%d]" s.year s.kerala_day s.day s.week (mark s.mark) s.on
