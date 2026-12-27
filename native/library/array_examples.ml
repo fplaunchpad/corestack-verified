@@ -1,19 +1,7 @@
-(* Small examples of [lists], [fill], [groups] and [spelled], proved in numbers. *)
+(* Small examples of [fill] and [spelled], proved in numbers. *)
 open Values
 
 let[@def] square (i : int) (v : int) = match i with 0 -> v = 0 | 1 -> v = 1 | 2 -> v = 4 | _ -> false
-
-(* {1 Lists}  One value for each place, no more and no fewer. *)
-
-let (lists @ total) () : {u : unit | Lists.listed square [0; 1; 4] 0 3 && Lists.listed square [1; 4] 1 3 && Lists.listed square [] 3 3
-    && not (Lists.listed square [0; 1; 4] 0 2) && not (Lists.listed square [0; 1] 0 3) && not (Lists.listed square [0; 2; 4] 0 3)
-    && Lists.nth [5; 7] 1 === Some 7 && Lists.nth [5; 7] 2 === (None : int option) && Lists.nth [5; 7] (-1) === (None : int option)} =
-  Lists.listed_def square [0; 1; 4] 0 3; Lists.listed_def square [1; 4] 1 3; Lists.listed_def square [4] 2 3; Lists.listed_def square [] 3 3;
-  Lists.listed_def square [0; 1; 4] 0 2; Lists.listed_def square [1; 4] 1 2; Lists.listed_def square [4] 2 2;
-  Lists.listed_def square [0; 1] 0 3; Lists.listed_def square [1] 1 3; Lists.listed_def square [] 2 3; Lists.listed_def square [0; 2; 4] 0 3;
-  Lists.listed_def square [2; 4] 1 3; square_def 0 0; square_def 1 1; square_def 2 4; square_def 1 2;
-  Lists.nth_def [5; 7] 1; Lists.nth_def [7] 0; Lists.nth_def [5; 7] 2; Lists.nth_def [7] 1; Lists.nth_def ([] : int list) 0;
-  Lists.nth_def [5; 7] (-1); Lists.nth_def [7] (-2); Lists.nth_def ([] : int list) (-3)
 
 (* {1 Fill}  A place after the last value is not right, and a place before the first neither. *)
 
@@ -31,25 +19,6 @@ let (every @ total) () : {u : unit | Fill.every square squares 0 3 && Fill.every
   Fill.every_def square squares 0 4; Fill.every_def square squares 1 4; Fill.every_def square squares 2 4; Fill.every_def square squares 3 4;
   Fill.every_def square squares (-1) 3;
   Fill.every_def square wrong 0 3; Fill.every_def square wrong 1 3; Fill.every_def square wrong 2 3; Fill.every_def square wrong 3 3
-
-(* {1 Groups}  Keys 2, 1, 2, 5: a key without a thing has an empty group, and 5 is outside 1 to 3. *)
-
-let keys : int iarray = [: 2; 1; 2; 5 :]
-
-let (groups @ total) () : {u : unit | Groups.groups keys 1 4 (Groups.down 4) [] === [[1]; [2; 0]; []]} =
-  let k = keys in
-  item_def k 0; item_def k 1; item_def k 2; item_def k 3;
-  Groups.down_def 4; Groups.down_def 3; Groups.down_def 2; Groups.down_def 1; Groups.down_def 0;
-  let l = [3; 2; 1; 0] in
-  Groups.groups_def k 1 4 l []; Groups.groups_def k 2 4 l []; Groups.groups_def k 3 4 l []; Groups.groups_def k 4 4 l [];
-  let (one @ total) (b : int) : {u : unit | Groups.group k b l === (match b with 1 -> [1] | 2 -> [2; 0] | 3 -> [] | _ -> Groups.group k b l)} =
-    Groups.group_def k b [3; 2; 1; 0]; Groups.group_def k b [2; 1; 0]; Groups.group_def k b [1; 0]; Groups.group_def k b [0];
-    Groups.group_def k b [] in
-  one 1; one 2; one 3
-
-let (falling @ total) () : {u : unit | Groups.falling [2; 0] 3 && not (Groups.falling [1; 1] 2) && not (Groups.falling [2] 2)} =
-  Groups.falling_def [2; 0] 3; Groups.falling_def [0] 2; Groups.falling_def [] 0;
-  Groups.falling_def [1; 1] 2; Groups.falling_def [1] 1; Groups.falling_def [2] 2
 
 (* {1 Spelled}  The words 2, 1, 7, 0 are the rows [7] and none, and end at 4. Without the last word
    there is no second row, and with a length below 0 no list. *)
@@ -109,12 +78,12 @@ let (doubles @ total) (a : int iarray) (t : {t : int iarray | Iarray.length t = 
     {r : int iarray | Iarray.length r = Iarray.length a && Fill.every (twice a) r 0 (Iarray.length a)} =
   Fill.tabulate (twice a) (Iarray.length a) (fun i -> let v = 2 * get a i in ghost_ (twice_def a i v); v) t
 
-let (list_of_doubles @ total) (a : int iarray) : {l : int list | Lists.listed (twice a) l 0 (Iarray.length a)} =
-  Lists.list_of (twice a) (Iarray.length a) (fun i -> let v = 2 * get a i in ghost_ (twice_def a i v); v) 0
+(* The double as a sum. *)
+let (is_twice @ total) (a : int iarray) (i : int) (v : int) : {u : unit | ((twice a) i v) = (v = item a i + item a i)} = twice_def a i v
 
 (* The first number of [b] that is not the double, or -1. *)
 let (not_double @ total) (a : int iarray) (b : int iarray) :
-    {i : int | if i = -1 then Fill.every (twice a) b 0 (Iarray.length b) else 0 <= i && i < Iarray.length b && item b i <> 2 * item a i} =
+    {i : int | if i = -1 then Fill.every (twice a) b 0 (Iarray.length b) else 0 <= i && i < Iarray.length b && Fill.every (twice a) b 0 i && item b i <> 2 * item a i} =
   if Fill.every (twice a) b 0 (Iarray.length b) then -1
   else begin
     let i = Fill.place (twice a) b 0 in

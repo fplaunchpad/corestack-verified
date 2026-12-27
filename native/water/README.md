@@ -6,7 +6,7 @@ The rule of [`experiments/pipelines/A/rule.md`](../../experiments/pipelines/A/ru
 water/build.sh                 # checks the proofs; needs the Vox compiler in .tools/vox and z3
 build/water/edges              # the worked examples of the rule, 53 checks
 python3 water/test.py          # 3,022 small inputs against a plain reading of the rule in Python
-python3 water/breaks.py        # 169 deliberate mistakes, about a minute and a half
+python3 water/breaks.py        # 180 deliberate mistakes, about a minute and a half
 python3 water/sweep.py         # 813 small changes to the definition, about 20 minutes
 build/water/water INPUT.txt    # the program
 ```
@@ -34,6 +34,7 @@ The definition follows the steps of the rule and can be run. It would go through
 | `water_figures.ml` | what holds between the results |
 | `water_whole.ml` | what holds for the whole answer: limits, what is missing and why, which result stands where |
 | `water_text.ml` | the lines that are printed, what each number in them is, and the check of an input against its text |
+| `water_groups.ml` | the places of a list sorted into one group for each key: each is in the group of its key as often as in the list, and in no other; a group of a falling list is falling |
 | `water_kernel.ml` | the code and its proof |
 | `run.ml`, `prepare.py` | not proved: characters to words, words to an input, numbers to characters; making an input from published data |
 | `edges.ml`, `test.py`, `breaks.py`, `sweep.py` | tests |
@@ -86,7 +87,7 @@ Laws that only repeat a line of the definition are `given_extent`, `extent_recov
 
 ## What catches a slip in the definition
 
-`breaks.py` plants 169 mistakes. 160 are in the proved files: 37 in the code of the calculation alone (three of them in `groups.ml` of the library), 7 in the lines of the output, the others in the definition or in the definition and the code. Vox has to reject each at the law or function that is named with it. 67 of them are the changes of two reviewers that Vox once accepted, here or in a copy with weaker contracts. The other 9 are in `run.ml`, one of them in the format as well. The program then stops because the input is not that of the text, or it prints another text for one of 40 inputs of `test.py`.
+`breaks.py` plants 180 mistakes. 171 are in the proved files: 11 in the grouping of the pixels, 37 in the code of the calculation alone, 7 in the lines of the output, the others in the definition or in the definition and the code. Vox has to reject each at the law or function that is named with it. 67 of them are the changes of two reviewers that Vox once accepted, here or in a copy with weaker contracts. The other 9 are in `run.ml`, one of them in the format as well. The program then stops because the input is not that of the text, or it prints another text for one of 40 inputs of `test.py`.
 
 `sweep.py` makes one small change at a time in `water_spec.ml` and `water_valid.ml`: a comparison, a number, a season, an argument, a field, an index. It leaves the code out and runs the changed definition, as if the same slip were in both.
 
@@ -185,7 +186,7 @@ From a layer the areas and shares are calculated from its own shares, so that ag
 
 ## Blocks
 
-Used: `library/values.ml` (`item`, `get`), `library/groups.ml`, which sorts the pixels into bodies, and `library/rounding.ml` in one law.
+Used: `library/values.ml` (`item`, `get`) and `library/rounding.ml` in one law.
 
 | Block | Did not fit | Smallest change |
 |---|---|---|

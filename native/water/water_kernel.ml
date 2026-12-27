@@ -1,7 +1,7 @@
 (* The code that ships. The pixels are sorted into bodies once, and every total of a body is
    taken from its own pixels. [answer_of] gives exactly [Water_valid.answer]. *)
 open Values
-open Groups
+open Water_groups
 open Water_spec
 open Water_valid
 

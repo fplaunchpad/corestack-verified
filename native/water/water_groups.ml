@@ -3,8 +3,13 @@
    A thing is a place in [key], and the number there is its group. [groups key low high l rest]
    has one list for each key from [low] to [high - 1], in this order, also for a key that no
    thing has, and then [rest]. [sort] makes it by halves of the keys: a thing is looked at
-   twice for each halving, and not once for each key. *)
+   twice for each halving, and not once for each key. A place outside [key] has the key 0, as
+   [Values.item] says. The caller gives places inside, such as [down n] for [n] keys. *)
 open Values
+
+(* The value at place [k] of a list, the first at 0. *)
+let[@def] rec nth : ('a : immutable_data). 'a list @ immutable total -> int -> 'a option @ immutable total = fun l k ->
+  match l with [] -> None | v :: later -> if k = 0 then Some v else nth later (k - 1)
 
 (* {1 Definition} *)
 
@@ -100,7 +105,7 @@ let rec (down_falls @ total) (k : {k : int | 0 <= k}) : {u : unit | falling (dow
   down_def k; falling_def (down k) k; if k = 0 then () else down_falls (k - 1)
 [@@decreases let k : int = k in k]
 
-(* A group keeps the order. *)
+(* A group of a falling list is falling. Nothing is said of the order in other lists. *)
 let rec (group_falls @ total) (key : int iarray) (b : int) (l : int list) (top : {t : int | falling l t}) :
     {u : unit | falling (group key b l) top} =
   falling_def l top; group_def key b l; falling_def (group key b l) top;
@@ -111,8 +116,44 @@ let rec (group_falls @ total) (key : int iarray) (b : int) (l : int list) (top :
 (* The list number [k] is the group of the key [low + k], and after the groups comes [rest]. *)
 let rec (group_at @ total) (key : int iarray) (low : key_number) (high : {h : key_number | low <= h}) (l : int list)
     (rest : int list list) (k : {k : int | 0 <= k && k <= 1_000_000_000_000_000_000}) :
-    {u : unit | Lists.nth (groups key low high l rest) k
-      === (if k < high - low then Some (group key (low + k) l) else Lists.nth rest (k - (high - low)))} =
-  groups_def key low high l rest; Lists.nth_def (groups key low high l rest) k;
+    {u : unit | nth (groups key low high l rest) k
+      === (if k < high - low then Some (group key (low + k) l) else nth rest (k - (high - low)))} =
+  groups_def key low high l rest; nth_def (groups key low high l rest) k;
   if low < high && 0 < k then group_at key (low + 1) high l rest (k - 1) else ()
 [@@decreases let low : int = low in let high : int = high in high - low]
+
+(* In a falling list each thing is below [top] and below every thing before it. *)
+let rec (below_top @ total) (l : int list) (top : {t : int | falling l t}) (j : {j : int | 0 <= j}) :
+    {u : unit | match nth l j with Some q -> q < top | None -> true} =
+  falling_def l top; nth_def l j;
+  match l with [] -> () | p :: later -> if j = 0 then () else below_top later p (j - 1)
+
+let rec (falling_at @ total) (l : int list) (top : {t : int | falling l t}) (i : {i : int | 0 <= i}) (j : {j : int | i < j}) :
+    {u : unit | match nth l i, nth l j with Some p, Some q -> q < p | _ -> true} =
+  falling_def l top; nth_def l i; nth_def l j;
+  match l with [] -> () | p :: later -> if i = 0 then below_top later p (j - 1) else falling_at later p (i - 1) (j - 1)
+
+(* {1 Examples}  Keys 2, 1, 2, 5: a key without a thing has an empty group, and 5 is outside 1 to 3. *)
+
+let keys : int iarray = [: 2; 1; 2; 5 :]
+
+let (keys_grouped @ total) () : {u : unit | groups keys 1 4 (down 4) [] === [[1]; [2; 0]; []]} =
+  let k = keys in
+  item_def k 0; item_def k 1; item_def k 2; item_def k 3;
+  down_def 4; down_def 3; down_def 2; down_def 1; down_def 0;
+  let l = [3; 2; 1; 0] in
+  groups_def k 1 4 l []; groups_def k 2 4 l []; groups_def k 3 4 l []; groups_def k 4 4 l [];
+  let (one @ total) (b : int) : {u : unit | group k b l === (match b with 1 -> [1] | 2 -> [2; 0] | 3 -> [] | _ -> group k b l)} =
+    group_def k b [3; 2; 1; 0]; group_def k b [2; 1; 0]; group_def k b [1; 0]; group_def k b [0];
+    group_def k b [] in
+  one 1; one 2; one 3
+
+let (falling_lists @ total) () : {u : unit | falling [2; 0] 3 && not (falling [1; 1] 2) && not (falling [2] 2)} =
+  falling_def [2; 0] 3; falling_def [0] 2; falling_def [] 0;
+  falling_def [1; 1] 2; falling_def [1] 1; falling_def [2] 2
+
+let (places_of_a_list @ total) () : {u : unit | nth [5; 7] 1 === Some 7 && nth [5; 7] 2 === (None : int option)
+    && nth [5; 7] (-1) === (None : int option) && nth [5; 7; 9; 11] (-1) === (None : int option)} =
+  nth_def [5; 7] 1; nth_def [7] 0; nth_def [5; 7] 2; nth_def [7] 1; nth_def ([] : int list) 0;
+  nth_def [5; 7] (-1); nth_def [7] (-2); nth_def ([] : int list) (-3);
+  nth_def [5; 7; 9; 11] (-1); nth_def [7; 9; 11] (-2); nth_def [9; 11] (-3); nth_def [11] (-4); nth_def ([] : int list) (-5)

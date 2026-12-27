@@ -73,6 +73,52 @@ let (list_at @ total) : ('a : immutable_data). (is : (int -> 'a -> bool)) @ tota
   fun is one w k a j ->
   list_is_def is one w k a; list_end_def one w k; thing_at is one a 0 j (k + 1)
 
+(* {2 The other way round}  Numbers and things that
+   stand in their places are a row and a list. *)
+
+let (row_from @ total) (w : words) (k : int) (r : {r : int iarray | there w k && item w k = Iarray.length r})
+    (fact : ((j : {j : int | 0 <= j && j < Iarray.length r}) -> {u : unit | item w (k + 1 + j) = item r j}) @ total) :
+    {u : unit | row_is w k r} =
+  row_is_def w k r;
+  Fill.every_from (word_is w (k + 1)) r 0 (Iarray.length r) (fun j ->
+    fact j; Vox_iarray.at_get r j; item_def r j; word_is_def w (k + 1) j (Iarray.Refined.get r j))
+
+(* A row ends when its length and its numbers are in the file. *)
+let (row_ends_at @ total) (w : words) (k : int) :
+    {u : unit | row_end w k = (if there w k && 0 <= item w k && item w k < Iarray.length w - k then k + 1 + item w k else -1)} =
+  row_end_def w k; next_def w (k + 1) (item w k)
+
+let rec (things_from @ total) : ('a : immutable_data). (is : (int -> 'a -> bool)) @ total -> (one : (int -> int)) @ total ->
+    (a : 'a iarray) @ immutable total -> (j : {j : int | 0 <= j && j <= Iarray.length a}) ->
+    (k : {k : int | 0 <= things_end one (Iarray.length a - j) k}) ->
+    (fact : ((i : {i : int | j <= i && i < Iarray.length a}) ->
+      {u : unit | match Vox_iarray.at a i with Some v -> is (things_end one (i - j) k) v | None -> false})) @ total ->
+    {u : unit | things_are is one a j k} =
+  fun is one a j k fact ->
+  things_are_def is one a j k; things_end_def one (Iarray.length a - j) k; things_end_def one 0 k;
+  if j < Iarray.length a then begin
+    fact j;
+    things_from is one a (j + 1) (one k) (fun i -> fact i; things_end_def one (i - j) k)
+  end else ()
+[@@decreases let j : int = j in let n : int = Iarray.length a in n - j]
+
+let (list_from @ total) : ('a : immutable_data). (is : (int -> 'a -> bool)) @ total -> (one : (int -> int)) @ total -> (w : words) @ immutable total ->
+    (k : int) -> (a : {a : 'a iarray | there w k && item w k = Iarray.length a && 0 <= things_end one (Iarray.length a) (k + 1)}) @ immutable total ->
+    (fact : ((i : {i : int | 0 <= i && i < Iarray.length a}) ->
+      {u : unit | match Vox_iarray.at a i with Some v -> is (things_end one i (k + 1)) v | None -> false})) @ total ->
+    {u : unit | list_is is one w k a} =
+  fun is one w k a fact ->
+  list_is_def is one w k a; things_from is one a 0 (k + 1) (fun i -> fact i)
+
+(* The limit of a list, from both sides. *)
+let (too_long @ total) (one : (int -> int) @ total) (w : words) (k : {k : int | 1_000_000 < item w k}) : {u : unit | list_end one w k = -1} =
+  list_end_def one w k
+
+let (not_too_long @ total) (one : (int -> int) @ total) (w : words)
+    (k : {k : int | there w k && 0 <= item w k && item w k <= 1_000_000 && item w k < Iarray.length w - k}) :
+    {u : unit | list_end one w k = things_end one (item w k) (k + 1)} =
+  list_end_def one w k
+
 (* {1 Size}  How many words a thing takes, from the thing and not from the words. It is -1 when a
    list other than of numbers has more than 1,000,000 things. *)
 

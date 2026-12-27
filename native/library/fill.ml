@@ -33,18 +33,27 @@ let rec (every_from @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool))
   if from < n then begin fact from; every_from ok a (from + 1) n (fun i -> fact i) end else ()
 [@@decreases let n : int = n in let from : int = from in if from < n then n - from else 0]
 
-(* When it does not hold for all, a place where it fails. *)
+(* When it does not hold for all, the first place where it fails. *)
 let rec (place @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
     (k : {k : int | 0 <= k && k <= Iarray.length a && not (every ok a k (Iarray.length a))}) ->
-    {i : int | k <= i && i < Iarray.length a && (match Vox_iarray.at a i with Some v -> not (ok i v) | None -> false)} =
+    {i : int | k <= i && i < Iarray.length a && every ok a k i && (match Vox_iarray.at a i with Some v -> not (ok i v) | None -> false)} =
   fun ok a k ->
   every_def ok a k (Iarray.length a);
   if k = Iarray.length a then k
   else begin
     Vox_iarray.at_get a k;
-    if ok k (Iarray.Refined.get a k) then place ok a (k + 1) else k
+    if ok k (Iarray.Refined.get a k) then begin let i = place ok a (k + 1) in ghost_ (every_def ok a k i); i end
+    else begin ghost_ (every_def ok a k k); k end
   end
 [@@decreases let k : int = k in let n : int = Iarray.length a in if k < n then n - k else 0]
+
+(* An array for which [every] holds up to [n] has at least [n] places. *)
+let rec (every_length @ total) : ('a : immutable_data). (ok : (int -> 'a -> bool)) @ total -> (a : 'a iarray) @ immutable total ->
+    (from : {f : int | 0 <= f}) -> (n : {n : int | every ok a from n}) -> {u : unit | n <= from || n <= Iarray.length a} =
+  fun ok a from n ->
+  every_def ok a from n; Vox_iarray.at_outside a from;
+  if from < n then every_length ok a (from + 1) n else ()
+[@@decreases let n : int = n in let from : int = from in if from < n then n - from else 0]
 
 (* {1 Making an array} *)
 

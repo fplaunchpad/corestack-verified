@@ -96,32 +96,15 @@ CHANGES = {
  'bounds the dry spells too low': ('dry_spell_figures', 'a 0 n n 10_000_000)', 'a 0 n n 1_000_000)'),
  'counts the wrong digit': ('drought_weeks', 'Mode.votes_of label (48', 'Mode.votes_of label (49'),
  'counts another class than trees': ('tree_share', 'Mode.votes_of map 6', 'Mode.votes_of map 7'),
- # lists
- 'lets a list stop too early': ('lists', 'match l with [] -> from = n | v', 'match l with [] -> from <= n | v'),
- 'lets a list go on too long': ('lists', 'from < n && ok from v && listed ok later (from + 1) n', 'ok from v && listed ok later (from + 1) n'),
- 'asks only the first value of a list': ('lists', 'ok from v && listed ok later (from + 1) n', 'ok from v'),
- 'compares a value with the next place': ('lists', 'from < n && ok from v &&', 'from < n && ok (from + 1) v &&'),
- 'finds the value one place later': ('lists', 'if k = 0 then Some v', 'if k = 1 then Some v'),
- 'makes each value for the first place': ('lists', '    let v = f from in\n', '    let v = f 0 in\n'),
- 'skips a place of a list': ('lists', 'let later = list_of ok n f (from + 1)', 'let later = if from + 2 <= n then list_of ok n f (from + 2) else list_of ok n f (from + 1)'),
  # fill
  'lets a missing place pass': ('fill', 'Some v -> ok from v | None -> false) && every', 'Some v -> ok from v | None -> true) && every'),
  'asks only the first place': ('fill', 'None -> false) && every ok a (from + 1) n', 'None -> false)'),
  'lets a place before the first pass': ('fill', '  else 0 <= from\n', '  else true\n'),
  'skips every second place': ('fill', '&& every ok a (from + 1) n\n', '&& every ok a (from + 2) n\n'),
- 'takes any place where one fails': ('fill', 'then place ok a (k + 1) else k', 'then k else k'),
+ 'takes any place where one fails': ('fill', 'let i = place ok a (k + 1) in', 'let i = k in'),
  'fills with the value of the next place': ('fill', '(put ok n (i - 1) a (f (i - 1)))', '(put ok n (i - 1) a (f (if i < n then i else i - 1)))'),
  'leaves the first place as it was': ('fill', '  if i = 0 then a else fill', '  if i <= 1 then a else fill'),
  'writes no value': ('fill', '  Owned_array.set a i v\n', '  a\n'),
- # groups
- 'starts the things at 1': ('groups', 'if 0 < k then (k - 1) :: down (k - 1)', 'if 0 < k then k :: down (k - 1)'),
- 'puts a thing in the group of a larger key too': ('groups', 'if item key p = b then p :: group', 'if item key p <= b then p :: group'),
- 'takes a thing twice': ('groups', 'then p :: group key b later', 'then p :: p :: group key b later'),
- 'leaves out the first group': ('groups', 'group key low l :: groups key (low + 1) high l rest else', 'group key (low + 1) l :: groups key (low + 1) high l rest else'),
- 'leaves out what comes after the groups': ('groups', 'groups key (low + 1) high l rest else rest', 'groups key (low + 1) high l rest else []'),
- 'sorts the wrong half': ('groups', '(half key (mid - 1) true l) after\n', '(half key (mid - 1) false l) after\n'),
- 'loses a group at the middle': ('groups', '    sort key low mid (half', '    sort key low (mid - 1) (half'),
- 'loses the group of a single key': ('groups', 'if low = high then rest else group key low l :: rest', 'if low = high then rest else rest'),
  # spelled
  'lets a row run past the end': ('spelled', 'n <= Iarray.length w - k then k + n', 'n <= Iarray.length w - k + 1 then k + n'),
  'lets a row have a length below 0': ('spelled', '&& 0 <= n && n <= Iarray.length w - k then k + n', '&& n <= Iarray.length w - k then k + n'),
@@ -139,6 +122,20 @@ CHANGES = {
  'leaves the length out of the size of a row': ('spelled', 'row_size (r : int iarray) = plus 1 (', 'row_size (r : int iarray) = plus 0 ('),
  'leaves the length out of the size of a list': ('spelled', '1_000_000 then plus 1 (things_size size a 0)', '1_000_000 then plus 0 (things_size size a 0)'),
  'gives a size for a list that is too long': ('spelled', 'if Iarray.length a <= 1_000_000 then plus', 'if Iarray.length a <= 1_000_001 then plus'),
+ # changes of the reviewer, the same in definition and code where both say it
+ 'gives the last failing place': [('fill', '    else begin ghost_ (every_def ok a k k); k end\n', '    else if every ok a (k + 1) (Iarray.length a) then begin ghost_ (every_def ok a k k); k end else place ok a (k + 1)\n')],
+ 'refuses a row of more than 1,000 numbers': [('spelled', 'if there w k then next w (k + 1) (item w k) else -1', 'if there w k && item w k <= 1_000 then next w (k + 1) (item w k) else -1'),
+  ('spelled', '= plus 1 (Iarray.length r)', '= if Iarray.length r <= 1_000 then plus 1 (Iarray.length r) else -1')],
+ 'refuses a row of 3 that starts with 99': [('spelled', 'if there w k then next w (k + 1) (item w k) else -1', 'if there w k && not (item w k = 3 && item w (k + 1) = 99) then next w (k + 1) (item w k) else -1'),
+  ('spelled', 'there w k && item w k = Iarray.length r && Fill', 'there w k && not (item w k = 3 && item w (k + 1) = 99) && item w k = Iarray.length r && Fill')],
+ 'refuses a list of 3 things': [('spelled', 'if there w k && 0 <= item w k &&', 'if there w k && item w k <> 3 && 0 <= item w k &&'),
+  ('spelled', '-> there w k && item w k = Iarray.length a &&', '-> there w k && item w k <> 3 && item w k = Iarray.length a &&')],
+ 'reads a list of 2,000,000 things': [('spelled', 'item w k <= 1_000_000 &&', 'item w k <= 2_000_000 &&'),
+  ('spelled', '|| 1_000_000 <= Iarray.length p}', '|| 2_000_000 <= Iarray.length p}')],
+ 'takes three times for the double from place 3 on': [('array_examples', 'let[@def] twice (a : int iarray) (i : int) (v : int) = v = 2 * item a i', 'let[@def] twice (a : int iarray) (i : int) (v : int) = v = (if i > 2 then 3 else 2) * item a i'),
+  ('array_examples', '(fun i -> let v = 2 * get a i in ghost_ (twice_def a i v); v) t', '(fun i -> let v = (if i > 2 then 3 * get a i else 2 * get a i) in ghost_ (twice_def a i v); v) t'),
+  ('array_examples', 'item b i <> 2 * item a i}', 'item b i <> (if i > 2 then 3 else 2) * item a i}')],
+ 'refuses a list of 1,000,000 things': ('spelled', 'item w k <= 1_000_000 &&', 'item w k <= 999_999 &&'),
 }
 def one(item):
     name, change = item
@@ -147,8 +144,8 @@ def one(item):
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in PARTS: shutil.copy(f, t)
         for f in PARTS.values(): shutil.copy(f, t)
-        if change:
-            part, a, b = change; p = t/f'{part}.ml'; s = p.read_text()
+        for part, a, b in change if isinstance(change, list) else [change] if change else []:
+            p = t/f'{part}.ml'; s = p.read_text()
             assert s.count(a) >= 1, f'{name}: the text to change is not there'
             p.write_text(s.replace(a, b, 1))
         for f in PARTS:

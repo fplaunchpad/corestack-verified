@@ -7,7 +7,7 @@ it from reading the input or to change its text. Needs build.sh first; about a m
 import importlib.util, pathlib, random, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/water/obj'
-PROVED = ['groups', 'water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_second', 'water_refused', 'water_figures', 'water_whole', 'water_text', 'water_kernel']
+PROVED = ['water_groups', 'water_spec', 'water_valid', 'water_laws', 'water_accept', 'water_second', 'water_refused', 'water_figures', 'water_whole', 'water_text', 'water_kernel']
 B, S, V, L, A, E, G, F, W, T, K = PROVED; R = 'run'
 
 # By the kind of hole that would let them through: the places in the files, and the law or function
@@ -200,6 +200,20 @@ RUNNER = {
   'a line of the output is left out': ([(R, 'print (rows i (Water_kernel.answer_of i))', 'print (match rows i (Water_kernel.answer_of i) with r :: _ :: l -> r :: l | l -> l)')], 'other text'),
   'the numbers of a line are printed in reverse': ([(R, 'r.numbers;', '(List.rev r.numbers);')], 'other text'),
 }
+KINDS['Sorted into groups'] = {
+  'starts the things at 1': ([(B, 'if 0 < k then (k - 1) :: down (k - 1)', 'if 0 < k then k :: down (k - 1)')], 'each_once'),
+  'puts a thing in the group of a larger key too': ([(B, 'if item key p = b then p :: group', 'if item key p <= b then p :: group')], 'group_half'),
+  'takes a thing twice': ([(B, 'then p :: group key b later', 'then p :: p :: group key b later')], 'in_its_group'),
+  'leaves out the first group': ([(B, 'group key low l :: groups key (low + 1) high l rest else', 'group key (low + 1) l :: groups key (low + 1) high l rest else')], 'groups_half'),
+  'leaves out what comes after the groups': ([(B, 'groups key (low + 1) high l rest else rest', 'groups key (low + 1) high l rest else []')], 'groups_join'),
+  'sorts the wrong half': ([(B, '(half key (mid - 1) true l) after\n', '(half key (mid - 1) false l) after\n')], 'sort'),
+  'loses the group of a single key': ([(B, 'if low = high then rest else group key low l :: rest', 'if low = high then rest else rest')], 'sort'),
+  'finds the value one place later': ([(B, 'if k = 0 then Some v', 'if k = 1 then Some v')], 'group_at'),
+  # changes of the reviewer of the library, in definition and code
+  'gives the places from 1,000 on in the other order': ([(B, 'let[@def] rec group (key', 'let[@def] rec snoc (l : int list) (p : int) : int list = match l with [] -> [p] | q :: later -> q :: snoc later p\nlet[@def] rec group (key'), (B, 'if item key p = b then p :: group key b later else', 'if item key p = b then (if p >= 1_000 then snoc (group key b later) p else p :: group key b later) else'), (B, '(* A thing is in the group of its key', 'let rec (times_snoc @ total) (l : int list) (q : int) (p : int) :\n    {u : unit | times (snoc l q) p === Bigint.add (if q = p then 1Z else 0Z) (times l p)} =\n  snoc_def l q; times_def l p; times_def (snoc l q) p; times_def [] p;\n  match l with [] -> () | _ :: later -> times_snoc later q p\n\n(* A thing is in the group of its key'), (B, 'match l with [] -> () | _ :: later -> in_its_group key b later p', 'match l with [] -> () | q :: later -> in_its_group key b later p; times_snoc (group key b later) q p'), (B, 'match l with [] -> true | p :: later -> p < top && falling later p', 'top > 1_000 || (match l with [] -> true | p :: later -> p < top && falling later p)'), (B, '  | p :: later -> group_falls key b later p; if', '  | p :: later -> if top > 1_000 then () else group_falls key b later p; if top > 1_000 then () else if')], 'below_top'),
+  'finds the first value also at -4': ([(B, 'if k = 0 then Some v else nth', 'if k = 0 || k = -4 then Some v else nth')], 'places_of_a_list'),
+  'gives no groups from key 1,000 on': ([(B, 'if low < high then group key low l :: groups key (low + 1) high l rest else rest', 'if low < high && low < 1_000 then group key low l :: groups key (low + 1) high l rest else rest'), (B, '  if high - low <= 1 then begin', '  if low >= 1_000 then begin ghost_ (groups_def key low high l rest); rest end else if high - low <= 1 then begin')], 'groups_join'),
+}
 KINDS['The text'] = {
   'the program prints rabi and kharif in each other\'s place': ([(T, 's.kharif :: s.rabi :: s.zaid :: later', 's.rabi :: s.kharif :: s.zaid :: later')], 'at_three'),  # 2.41
   'the program prints the mean area of rabi before that of kharif': ([(T, '(r.mean_kharif :: r.mean_rabi ::', '(r.mean_rabi :: r.mean_kharif ::')], 'shed_line'),  # 1.54
@@ -219,7 +233,7 @@ def failed(text, out):
     names = re.findall(r'^let(?:\[@.*?\])?(?: rec)? \(?(\w+)', '\n'.join(text.split('\n')[:int(m.group(1))]), re.M) if m else []
     return names[-1] if names else '?'
 def changed(places):
-    files = {f: (here.parent/'library/groups.ml' if f == B else here/f'{f}.ml').read_text() for f in [*PROVED, R]}
+    files = {f: (here/f'{f}.ml').read_text() for f in [*PROVED, R]}
     for f, a, b in places:
         assert a in files[f], f'the text to change is not in {f}: {a}'
         files[f] = files[f].replace(a, b)
@@ -232,7 +246,7 @@ def proved(job):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         for f in built.iterdir():
-            if f.stem in ['values', 'rounding', 'lists'] + PROVED[:first] and f.suffix != '.ml': shutil.copy(f, t)
+            if f.stem in ['values', 'rounding'] + PROVED[:first] and f.suffix != '.ml': shutil.copy(f, t)
         for f in PROVED[first:]:
             (t/f'{f}.ml').write_text(files[f])
             skip = ['-smt-assume-verified'] if aim and PROVED.index(f) < PROVED.index(aim) else []
@@ -250,7 +264,7 @@ def runs(job):
         for f in [*(PROVED[PROVED.index(T):] if T in todo else []), R]:
             (t/f'{f}.ml').write_text(files[f]); bad, out = vox(t, '-c', f + '.ml')
             if bad: return 'other error', '', out[:300]
-        bad, out = vox(t, *(f + '.cmx' for f in ['values', 'rounding', 'lists', *PROVED, R]), '-o', 'water')
+        bad, out = vox(t, *(f + '.cmx' for f in ['values', 'rounding', *PROVED, R]), '-o', 'water')
         if bad: return 'other error', '', out[:300]
         stops = other = 0
         for text, want in CASES:
