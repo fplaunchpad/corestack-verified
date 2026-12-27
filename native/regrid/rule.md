@@ -20,7 +20,7 @@ CHOICE, an argument: a centre just on the line between two source pixels belongs
 
 For maps of classes there is an outline as well: another map on the target grid that says which pixels are outside, such as a watershed. A pixel outside stays outside. A pixel inside gets the class, 1 to 13, of its source pixel. It is "no data" when it has no source pixel, or one that has no data, is outside the source's own outline, or has another value.
 
-Limits: each side of a map up to 40,000 pixels. The lists of source rows and columns have no such limit. The edges can be any fractions.
+Limits: each side of a map up to 40,000 pixels. The lists of source rows and columns are for a source of up to 10^12 rows and columns; a longer one is refused with an error. The edges can be any fractions.
 
 ### Examples
 
@@ -46,6 +46,12 @@ Codes in a target pixel: 3, 3, 5, 5, 14, 14, 14. With the list 1 to 13: 3. With 
 
 A source of step 1 and a target of step 2.5, both from 0. The first target pixel holds the centres 0.5 and 1.5, and with `last` also 2.5; the second then holds 3.5 and 4.5. With `first`, 2.5 goes to the second.
 
+## Labels from the landforms
+
+The two windows of a watershed, on the 30 m grid of the landforms and on the 10 m grid of the land cover, have to be of one place. The window on the 30 m grid is given by its top row and left column in that grid.
+
+CHOICE, fixed: at each of the four sides the two windows end at most one 30 m pixel apart. Otherwise there are no labels. For Chintamani they are up to 2/3 of a pixel apart, as a 30 m pixel is in the watershed when its own centre is.
+
 ## What holds for areas
 
 The first form with a target whose pixels are just a third of the source's in both directions, on its lines, gives each source pixel to nine target pixels. So no value is lost. When the nine have together the area of the source pixel, each class keeps its area. On the ellipsoid the area of a pixel depends on its row. An exact band of latitude has just the area of the three bands that it is made of, so this holds for exact areas too, but not after each area is rounded to whole square centimetres. Then the area of a class differs by at most the sum of these differences over its pixels.
@@ -57,7 +63,7 @@ For a watershed it does not hold either. A source pixel on the boundary is insid
 ## Published methods
 
 - GDAL's `near` takes the source pixel under the centre. It adds 10^-10 of a pixel before it rounds down. `rasterio.warp.reproject` places the centres of a row by an approximation that may be up to 0.125 of a pixel wrong, unless `tolerance` is set. For two grids in degrees it is a straight line, and right.
-- GDAL's `mode` weighs each source pixel by the part of it that the target pixel covers, and takes the first class it met in a tie. The second form counts centres.
+- GDAL's `mode` (3.12) weighs each source pixel by the part of it that the target pixel covers. The second form counts centres. In a tie the option `MODE_TIES` decides. `FIRST`, the default, gives the class that is the first to reach the highest weight while the pixels are read, and `MIN` the lowest code. On grids that do not fit exactly the option hardly matters: slivers of a millionth of a pixel break nearly every tie.
 - Earth Engine takes the nearest pixel for `reproject` when nothing else is asked for. We know of no statement on a centre on a line. Not run here.
 
 ## CoRE Stack

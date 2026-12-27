@@ -105,6 +105,15 @@ let[@def] by_three (m : input) =
   && 0 <= m.source.rows.size && m.source.rows.size <= 13_333 && m.target.rows.size = 3 * m.source.rows.size
   && 0 <= m.source.cols.size && m.source.cols.size <= 13_333 && m.target.cols.size = 3 * m.source.cols.size
 
+(* So it is for every pair of grids that fit exactly. *)
+let (by_three_when @ total) (m : {m : input | good m.target.rows && good m.target.cols
+      && Multiple.multiple m.source.rows m.target.rows 3 0 && Multiple.multiple m.source.cols m.target.cols 3 0
+      && 0 <= m.source.rows.size && m.source.rows.size <= 13_333 && m.target.rows.size = 3 * m.source.rows.size
+      && 0 <= m.source.cols.size && m.source.cols.size <= 13_333 && m.target.cols.size = 3 * m.source.cols.size}) :
+    {u : unit | by_three m} =
+  by_three_def m; good_def m.target.rows; good_def m.target.cols;
+  Multiple.exact m.source.rows m.target.rows 3 0; Multiple.exact m.source.cols m.target.cols 3 0
+
 let (ninth @ total) (e : edge) (m : {m : input | by_three m}) (o : {o : answer | right e m o})
     (y : {y : int | 0 <= y && y < m.source.rows.size}) (a : third) (x : {x : int | 0 <= x && x < m.source.cols.size}) (b : third) :
     {u : unit | at o.map (3 * y + a) (3 * x + b) = carried (at m.outline (3 * y + a) (3 * x + b)) (at m.from y x)} =

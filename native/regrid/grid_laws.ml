@@ -74,30 +74,34 @@ module Move = struct
   let[@def] twice (d : place) = 2Z * d
 end
 
-(* The grid is said to begin [d] later than it does, by less than a pixel. Of the points in
-   pixel [j], those less than [d] from its beginning are then taken for pixel [j - 1], and only
-   the others for pixel [j]. So the part [d / step] of each pixel is wrong, for every [d]. *)
-let (moved @ total) (e : edge) (a : grid_axis) (d : {d : place | 0Z < d && d < a.step})
-    (j : {j : number | -1_000_000_000_000_000 < j}) (p : {p : place | inside e a j p}) :
-    {u : unit | if reached e (Move.shifted a d) j p then inside e (Move.shifted a d) j p
-      else inside e (Move.shifted a d) (j - 1) p} =
+(* The grid is said to begin [d] later than it does, or earlier when [d] is below 0, by less than a
+   pixel. Of the points in pixel [j], those less than [d] from its beginning are then taken for
+   pixel [j - 1], or those less than [- d] from its end for pixel [j + 1], and only the others for pixel [j].
+   So the part [d / step] of each pixel is wrong. *)
+let (moved @ total) (e : edge) (a : grid_axis) (d : {d : place | Bigint.neg a.step < d && d < a.step})
+    (j : {j : number | -1_000_000_000_000_000 < j && j < 1_000_000_000_000_000}) (p : {p : place | inside e a j p}) :
+    {u : unit | let b : axis = Move.shifted a d in
+      if 0Z <= d then (if reached e b j p then inside e b j p else inside e b (j - 1) p)
+      else (if reached e b (j + 1) p then inside e b (j + 1) p else inside e b j p)} =
   let b = Move.shifted a d in
   Move.shifted_def a d; good_def a;
-  Move.start_of a d (j - 1); Move.start_of a d j; Move.start_of a d (j + 1);
-  Exact.next a (j - 1); Exact.next a j;
-  inside_def e a j p; inside_def e b j p; inside_def e b (j - 1) p;
+  Move.start_of a d (j - 1); Move.start_of a d j; Move.start_of a d (j + 1); Move.start_of a d (j + 2);
+  Exact.next a (j - 1); Exact.next a j; Exact.next a (j + 1);
+  inside_def e a j p; inside_def e b j p; inside_def e b (j - 1) p; inside_def e b (j + 1) p;
   reached_def e a j p; reached_def e a (j + 1) p;
-  reached_def e b (j - 1) p; reached_def e b j p; reached_def e b (j + 1) p
+  reached_def e b (j - 1) p; reached_def e b j p; reached_def e b (j + 1) p; reached_def e b (j + 2) p
 
-(* There is such a point in every pixel: the one where it begins, or for [Last] any within [d]. *)
-let (moved_somewhere @ total) (a : grid_axis) (d : {d : place | 0Z < d && d < a.step}) (j : number) :
-    {u : unit | inside First a j (Twice.start a j)
-      && not (inside First (Move.shifted a d) j (Twice.start a j))} =
-  let p = Twice.start a j in
+(* Every pixel has such a point, for any [d] but 0. *)
+let (moved_somewhere @ total) (e : edge) (a : grid_axis) (d : {d : place | Bigint.neg a.step < d && d < a.step && d <> 0Z}) (j : number) :
+    {p : place | inside e a j p && not (inside e (Move.shifted a d) j p)} =
   let b = Move.shifted a d in
-  good_def a; Exact.next a j; Move.start_of a d j;
-  inside_def First a j p; reached_def First a j p; reached_def First a (j + 1) p;
-  inside_def First b j p; reached_def First b j p
+  let from = Twice.start a j in let upto = Twice.start a (j + 1) in
+  let p = if 0Z < d then (match e with First -> from | Last -> Bigint.add from 1Z)
+    else (match e with First -> Bigint.sub upto 1Z | Last -> upto) in
+  good_def a; Exact.next a j; Move.start_of a d j; Move.start_of a d (j + 1);
+  inside_def e a j p; reached_def e a j p; reached_def e a (j + 1) p;
+  inside_def e b j p; reached_def e b j p; reached_def e b (j + 1) p;
+  p
 
 (* {1 The unit does not matter} *)
 
@@ -128,6 +132,15 @@ let (unit_free @ total) (e : edge) (k : {k : place | 0Z < k}) (s : axis) (t : ax
   inside_def e s j (Twice.centre t i); inside_def e (Unit.scaled k s) j (Twice.centre (Unit.scaled k t) i);
   same 0; same s.size; same j; same (j + 1)
 
+let (unit_free_cut @ total) (e : edge) (k : {k : place | 0Z < k}) (s : axis) (t : axis) (j : int) (n : int) :
+    {u : unit | cut e (Unit.scaled k s) (Unit.scaled k t) j n = cut e s t j n} =
+  let (same @ total) (i : int) : {u : unit |
+      reached e (Unit.scaled k t) j (Twice.centre (Unit.scaled k s) i) = reached e t j (Twice.centre s i)} =
+    reached_def e t j (Twice.centre s i); reached_def e (Unit.scaled k t) j (Twice.centre (Unit.scaled k s) i);
+    Unit.start_of k t j; Unit.start_of k s i; Unit.same_order k (Twice.start t j) (Twice.centre s i) in
+  Unit.scaled_def k s; cut_def e s t j n; cut_def e (Unit.scaled k s) (Unit.scaled k t) j n;
+  same (n - 1); same n
+
 (* {1 A window of a grid} *)
 
 module Window = struct
@@ -138,7 +151,15 @@ module Window = struct
   let (same_centre @ total) (a : axis) (first : number) (size : int) (i : number) :
       {u : unit | Twice.centre (window a first size) i = Twice.centre a (Stdlib.( + ) first i)} =
     window_def a first size; Twice.centre_def (window a first size) i; Twice.centre_def a (Stdlib.( + ) first i)
+  let (same_start @ total) (a : axis) (first : number) (size : int) (j : number) :
+      {u : unit | Twice.start (window a first size) j = Twice.start a (Stdlib.( + ) first j)} =
+    window_def a first size; Twice.start_def (window a first size) j; Twice.start_def a (Stdlib.( + ) first j)
 end
+
+(* The window has the size that was asked for and the pixels of its grid, so it is a grid when that is. *)
+let (window_is @ total) (a : axis) (first : int) (size : int) :
+    {u : unit | (Window.window a first size).size = size && (Window.window a first size).step === a.step} =
+  Window.window_def a first size
 
 (* {1 A target pixel that is a part of a source pixel} *)
 
@@ -250,4 +271,25 @@ let rec (cut_at @ total) (e : edge) (s : axis) (t : axis) (c : int iarray)
     {u : unit | cut e s t i (Values.item c i)} =
   all_cut_def e s t c n;
   if i = n - 1 then () else cut_at e s t c (n - 1) i
+[@@decreases let n : int = n in n]
+
+(* And the other way: right at each place is right. *)
+let rec (under_when @ total) (e : edge) (s : axis) (t : axis) (l : int iarray) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | under e s t i (Values.item l i)}) @ total) : {u : unit | all_under e s t l n} =
+  all_under_def e s t l n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | under e s t i (Values.item l i)} = each i in
+    under_when e s t l k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let rec (cut_when @ total) (e : edge) (s : axis) (t : axis) (l : int iarray) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | cut e s t i (Values.item l i)}) @ total) : {u : unit | all_cut e s t l n} =
+  all_cut_def e s t l n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | cut e s t i (Values.item l i)} = each i in
+    cut_when e s t l k fewer; each k
+  end
 [@@decreases let n : int = n in n]

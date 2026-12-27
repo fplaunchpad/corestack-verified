@@ -5,6 +5,7 @@
    run most EDGE CODES FROM.bin SOURCE OUTLINE.bin TARGET OUT.bin
    run windows EDGE FROM.bin SOURCE INDEX.json OUTLINE.bin OUT.bin
    run sheet EDGE FROM.bin SOURCE INDEX.json OUT.bin
+   run labels EDGE FROM.bin SOURCE OWN COVER YEARS CENTRES ZONE TIE DIVISOR EMPTY HECTARES WEIGHT OUT.csv
 
    EDGE is first or last: the pixel that has a centre on its line. A grid is six numbers with commas: west,
    north, width and height of a pixel in degrees, columns, rows. A number is whole, a fraction such as
@@ -19,7 +20,12 @@
    slope: the source has four bytes for each value, the lowest first, below 0 for a missing one. It writes
    the same for every pixel of the windows, -1 for none.
 
-   `lists` prints the source rows, the cuts of the rows, the source columns and the cuts of the columns. *)
+   `lists` prints the source rows, the cuts of the rows, the source columns and the cuts of the columns, each
+   checked. It stops with an error for a source of more than 10^12 rows or columns.
+
+   `labels` gives the labels of [native/terrain] from the landforms FROM of 30 m. OWN.json and OWN.bin have the windows on
+   the grid of FROM, of which only the place, the areas and the outline are read. COVER.json and COVER.bin have the
+   land cover by year. The other arguments and the table are those of `native/terrain/run.ml`. *)
 open Printf
 open Grid_spec
 
@@ -111,7 +117,7 @@ let check what status = if status <> 0 then failwith (sprintf "%s: refused, stat
 
 (* {1 Windows} *)
 
-type window = { uid : string; row : int; col : int; width : int; height : int; at : int }
+type window = { uid : string; row : int; col : int; width : int; height : int; at : int; ground : int array }
 
 let windows file =
   let get k = function `Assoc l -> List.assoc k l | _ -> failwith file in
@@ -119,9 +125,10 @@ let windows file =
   let real j k = match get k j with `Float f -> binary f | `Int i -> big i, Bigint.one | _ -> failwith file in
   let j = (Yojson.Safe.from_file file : Yojson.Safe.t) in
   { numbers = Array.map (real j) [|"x"; "y"; "dx"; "dy"|]; w = int "w" j; h = int "h" j },
-  List.length (list (get "years" j)),
+  List.map (function `Int y -> y | _ -> failwith file) (list (get "years" j)),
   List.map (fun w -> { uid = (match get "uid" w with `String s -> s | _ -> failwith file); row = int "row" w; col = int "col" w;
-    width = int "width" w; height = List.length (list (get "ground" w)); at = int "at" w }) (list (get "windows" j))
+    width = int "width" w; height = List.length (list (get "ground" w)); at = int "at" w;
+    ground = Array.of_list (List.map (function `Int a -> a | _ -> failwith file) (list (get "ground" w))) }) (list (get "windows" j))
 
 let part (g : Regrid.grid) (w : window) : Regrid.grid =
   if w.row < 0 || w.col < 0 || w.row + w.height > g.rows.size || w.col + w.width > g.cols.size then
@@ -134,22 +141,33 @@ let numbers a = String.concat " " (List.map string_of_int (Iarray.to_list a))
 
 let lists e (s : Regrid.grid) (t : Regrid.grid) =
   List.iter (fun ((s : axis), (t : axis)) ->
-    if Place.is_good s && Place.is_good t then begin
-      print_endline (numbers (Regrid.sources e s t)); print_endline (numbers (Most.cuts e s t))
-    end else print_endline "refused\nrefused") [s.rows, t.rows; s.cols, t.cols]
+    if not (Place.is_good s && Place.is_good t) then print_endline "refused\nrefused"
+    else if s.size > 1_000_000_000_000 then failwith "a source of more than 10^12 pixels in a direction"
+    else begin
+      let sources = Regrid.sure_sources e s t in let cuts = Most.cuts e s t in
+      if not (Place.check_divided e s t cuts) then failwith "no list of cuts";
+      print_endline (numbers sources); print_endline (numbers cuts)
+    end) [s.rows, t.rows; s.cols, t.cols]
+
+(* The maps of the windows, [times] for each, in one line. *)
+let in_line name times all =
+  let need = List.fold_left (fun at w ->
+    if w.at <> at then failwith (w.uid ^ ": the windows are not in one line"); at + times * w.width * w.height) 0 all in
+  read name need
+
+(* Map [k] of a window. *)
+let map_of bytes (w : window) k : Zone.rows =
+  let value r i = bytes.[w.at + (k * w.height + r) * w.width + i] in
+  Input.rows w.height (fun r -> Input.row w.width (fun i -> value r i <> '\254') (fun i -> Char.code (value r i)))
 
 let windowed e from ls index shown out =
   let lt, years, all = windows index in
   let s, t = two ls lt in
   let map : Zone.rows = codes from ls in
-  let bytes = read shown (years * List.fold_left (fun n w -> n + w.width * w.height) 0 all) in
+  let bytes = in_line shown (List.length years) all in
   writing out (fun ch ->
-    let at = ref 0 in
     List.iter (fun w ->
-      if w.at <> !at then failwith (w.uid ^ ": the windows are not in one line");
-      at := !at + years * w.width * w.height;
-      let seen : Zone.rows = Input.rows w.height (fun r ->
-        Input.row w.width (fun i -> bytes.[w.at + r * w.width + i] <> '\254') (fun _ -> 1)) in
+      let seen : Zone.rows = map_of bytes w 0 in
       let o = Regrid.regrid e { from = map; source = s; target = part t w; outline = seen } in
       check w.uid o.status; save ch o.map) all)
 
@@ -172,6 +190,52 @@ let sheets e from ls index out =
       output_bytes ch b
     done) all)
 
+(* {1 Labels} *)
+
+let choice name l = match List.assoc_opt name l with Some v -> v | None -> failwith (name ^ " is not a choice")
+
+let centres file zone : Terrain_spec.centres =
+  let words l = List.filter (( <> ) "") (String.split_on_char ' ' (String.trim l)) in
+  let lines = List.filter (( <> ) []) (List.map words (In_channel.with_open_bin file In_channel.input_lines)) in
+  let all name = List.filter_map (function n :: v when n = name -> Some (Iarray.of_list (List.map whole v)) | _ -> None) (List.tl lines) in
+  let one name = match all name with [v] -> v | _ -> failwith (file ^ ": one line expected for " ^ name) in
+  let count name = string_of_int (List.length (all name)) in
+  if List.hd lines <> ["table"; "zone"; zone; "terrain"; count "terrain"; "plains"; count "plains"; "slopes"; count "slopes"; "unit"; "10000"]
+    then failwith (file ^ ": not the table of zone " ^ zone);
+  let table name : Terrain_spec.points = Iarray.of_list (all name) in
+  { of_terrain = table "terrain"; of_plains = table "plains"; of_slopes = table "slopes"; with_plains = one "with_plains"; with_slopes = one "with_slopes" }
+
+let table_head = String.concat "," (List.concat_map (fun s -> List.map (fun c -> s ^ "_" ^ c)
+  ["label"; "gap"; "slack"; "safe"; "whole"; "total"; "parts"; "shares"]) ["terrain"; "plains"; "slopes"])
+let figures (f : Terrain_labels.figures) =
+  let list a = String.concat ";" (List.map string_of_int (Iarray.to_list a)) in
+  sprintf "%d,%d,%d,%b,%d,%d,%s,%s" f.label f.gap f.slack f.safe f.whole f.total (list f.parts) (list f.shares)
+
+let labels e from ls own cover chosen c rule number out =
+  let lo, _, coarse = windows (own ^ ".json") and lt, years, all = windows (cover ^ ".json") in
+  let s, t = two ls lt in
+  if two ls lo <> two ls ls then failwith (own ^ ": not on the grid of the landforms");
+  let index y = match List.find_index (( = ) y) years with Some k -> k | None -> failwith (sprintf "no map of %d" y) in
+  let ya, yb, yc = match chosen with
+    | [a; b; c] when a < b && b < c -> index a, index b, index c | _ -> failwith "YEARS: three expected, in order of time" in
+  let map : Zone.rows = codes from ls in
+  let outlines = in_line (own ^ ".bin") 1 coarse and covers = in_line (cover ^ ".bin") (List.length years) all in
+  let area (w : window) : Zone.areas = Input.areas w.height (fun r -> if number then 1 else w.ground.(r)) in
+  writing out (fun ch ->
+    fprintf ch "uid,size,%s\n" table_head;
+    List.iter (fun w ->
+      let o = match List.filter (fun (o : window) -> o.uid = w.uid) coarse with [o] -> o | _ -> failwith (w.uid ^ ": one window expected in " ^ own) in
+      let a : Zone.rows = map_of covers w ya and b : Zone.rows = map_of covers w yb and c3 : Zone.rows = map_of covers w yc in
+      let own_outline : Zone.rows = map_of outlines o 0 in
+      let size = ref 0 in
+      for r = 0 to w.height - 1 do for i = 0 to w.width - 1 do
+        if Regrid.value a r i <> 15 then size := !size + w.ground.(r) done done;
+      let l : Terrain_from.site = { landforms = map; source = s; top = o.row; left = o.col; own_outline; own_ground = area o;
+        cover = part t w; a; b; c = c3; ground = area w } in
+      let r = Terrain_from.labels e rule c l !size in
+      check w.uid r.labels.status;
+      fprintf ch "%s,%d,%s,%s,%s\n" w.uid !size (figures r.labels.terrain) (figures r.labels.plains) (figures r.labels.slopes)) all)
+
 let () =
   match Sys.argv with
   | [|_; "lists"; e; s; t|] -> let s, t = two (lattice s) (lattice t) in lists (edge e) s t
@@ -190,4 +254,10 @@ let () =
     check from o.status; writing out (fun ch -> save ch o.map)
   | [|_; "windows"; e; from; s; index; shown; out|] -> windowed (edge e) from (lattice s) index shown out
   | [|_; "sheet"; e; from; s; index; out|] -> sheets (edge e) from (lattice s) index out
-  | _ -> prerr_endline "expected lists, move, most, windows or sheet: see the head of run.ml"; exit 2
+  | [|_; "labels"; e; from; s; own; cover; years; c; z; tie; divisor; empty; hectares; weight; out|] ->
+    let rule : Terrain_spec.rule = { tie = choice tie ["lowest", Terrain_spec.Lowest; "latest", Latest; "nothing", Nothing];
+      own = choice divisor ["own", true; "both", false]; empty = choice empty ["count", true; "leave", false];
+      least = min 4_000_001 (max 0 (whole hectares)) * 100_000_000 } in
+    labels (edge e) from (lattice s) own cover (List.map whole (String.split_on_char ',' years)) (centres c z) rule
+      (choice weight ["number", true; "area", false]) out
+  | _ -> prerr_endline "expected lists, move, most, windows, sheet or labels: see the head of run.ml"; exit 2

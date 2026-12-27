@@ -178,6 +178,52 @@ let (every_place @ total) (e : edge) (m : input) (order : int iarray) (o : {o : 
   rows_place m order o.row_cuts o.col_cuts o.map w h r;
   row_place m order o.row_cuts o.col_cuts o.map r w i
 
+(* Without status 0 there is no map and no cut. *)
+let (nothing_given @ total) (e : edge) (m : input) (order : int iarray) (o : {o : outcome | most_right e m order o && o.status <> 0}) :
+    {u : unit | Iarray.length o.map = 0 && Iarray.length o.row_cuts = 0 && Iarray.length o.col_cuts = 0} = most_right_def e m order o
+
+(* {1 When there is an answer}  As in [Regrid]: right in each place is all that is asked for. *)
+
+let rec (row_when @ total) (m : input) (order : int iarray) (row_cuts : int iarray) (col_cuts : int iarray) (z : rows) (r : int) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | at z r i = due m order row_cuts col_cuts r i}) @ total) : {u : unit | row_right m order row_cuts col_cuts z r n} =
+  row_right_def m order row_cuts col_cuts z r n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | at z r i = due m order row_cuts col_cuts r i} = each i in
+    row_when m order row_cuts col_cuts z r k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let rec (rows_when @ total) (m : input) (order : int iarray) (row_cuts : int iarray) (col_cuts : int iarray) (z : rows) (w : int) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | row_right m order row_cuts col_cuts z i w}) @ total) : {u : unit | rows_right m order row_cuts col_cuts z w n} =
+  rows_right_def m order row_cuts col_cuts z w n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | row_right m order row_cuts col_cuts z i w} = each i in
+    rows_when m order row_cuts col_cuts z w k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let (gathered_when @ total) (e : edge) (m : input) (order : {l : int iarray | allowed m l})
+    (row_cuts : {l : int iarray | Iarray.length l = m.target.rows.size + 1}) (col_cuts : {l : int iarray | Iarray.length l = m.target.cols.size + 1})
+    (z : {z : rows | fits z m.target && m.target.cols.size < 1_000_000_000_000})
+    (row : ((r : {r : int | 0 <= r && r <= m.target.rows.size}) -> {u : unit | cut e m.source.rows m.target.rows r (Values.item row_cuts r)}) @ total)
+    (col : ((i : {i : int | 0 <= i && i <= m.target.cols.size}) -> {u : unit | cut e m.source.cols m.target.cols i (Values.item col_cuts i)}) @ total)
+    (each : ((r : {r : int | 0 <= r && r < m.target.rows.size}) -> (i : {i : int | 0 <= i && i < m.target.cols.size}) ->
+      {u : unit | at z r i = due m order row_cuts col_cuts r i}) @ total) : {u : unit | gathered e m order row_cuts col_cuts z} =
+  fits_def z m.target; good_def m.target.rows; good_def m.target.cols;
+  let h : {h : int | h = m.target.rows.size && 0 <= h && h <= 40_000} = Iarray.length z in
+  let w : {w : int | w = m.target.cols.size && 0 <= w && w < 1_000_000_000_000} = m.target.cols.size in
+  let h1 : {n : int | n = h + 1 && 0 <= n} = h + 1 in let w1 : {n : int | n = w + 1 && 0 <= n} = w + 1 in
+  let (rows @ total) (r : {r : int | 0 <= r && r < h1}) : {u : unit | cut e m.source.rows m.target.rows r (Values.item row_cuts r)} = row r in
+  let (cols @ total) (i : {i : int | 0 <= i && i < w1}) : {u : unit | cut e m.source.cols m.target.cols i (Values.item col_cuts i)} = col i in
+  let (line @ total) (r : {r : int | 0 <= r && r < h}) : {u : unit | row_right m order row_cuts col_cuts z r w} =
+    let (place @ total) (i : {i : int | 0 <= i && i < w}) : {u : unit | at z r i = due m order row_cuts col_cuts r i} = each r i in
+    row_when m order row_cuts col_cuts z r w place in
+  gathered_def e m order row_cuts col_cuts z; divided_def e m.source.rows m.target.rows row_cuts; divided_def e m.source.cols m.target.cols col_cuts;
+  cut_when e m.source.rows m.target.rows row_cuts h1 rows; cut_when e m.source.cols m.target.cols col_cuts w1 cols;
+  rows_when m order row_cuts col_cuts z w h line
+
 (* {1 Code} *)
 
 let rec (tally @ total) (z : rows) (g : int) (r : int) (c : {c : int | 0 <= c}) (d : int)
@@ -255,8 +301,9 @@ let (gathered_from @ total) (e : edge) (m : input) (order : int iarray) (row_cut
   else empty 1
 
 let cuts (e : edge) (s : axis) (t : axis) : int iarray =
-  if Place.is_good s && Place.is_good t && s.size <= 1_000_000_000_000 then list (t.size + 1) (fun j -> Place.cut_of e s t j)
-  else no_places
+  if Place.is_good s && Place.is_good t && s.size <= 1_000_000_000_000 then begin
+    let f (j : int) : {k : int | cut e s t j k} = Place.cut_of e s t j in list (t.size + 1) (fun j -> f j)
+  end else no_places
 
 (* Not total: filling can run out of memory. *)
 let most (e : edge) (m : input) (order : int iarray) :
@@ -265,9 +312,103 @@ let most (e : edge) (m : input) (order : int iarray) :
     let row_cuts = cuts e m.source.rows m.target.rows in
     let col_cuts = cuts e m.source.cols m.target.cols in
     let map = Input.rows m.target.rows.size (fun r ->
-      Input.row m.target.cols.size (fun i -> value m.outline r i <> 15) (fun i -> due_of m order row_cuts col_cuts r i)) in
+      let f (i : int) : {g : code | g = due m order row_cuts col_cuts r i} = due_of m order row_cuts col_cuts r i in
+      Input.row m.target.cols.size (fun i -> value m.outline r i <> 15) (fun i -> f i)) in
     gathered_from e m order row_cuts col_cuts map
   end else gathered_from e m order no_places no_places nothing
+
+(* {1 Each source pixel has one vote}  With these laws there is one way to count. *)
+
+let (one_vote @ total) (z : rows) (g : int) (r : {r : int | 0 <= r && r <= 40_000}) (i : {i : int | 0 <= i && i <= 40_000}) :
+    {u : unit | votes z g r (r + 1) i (i + 1) = if at z r i = g then 1 else 0} =
+  votes_def z g r (r + 1) i (i + 1); votes_def z g r r i (i + 1); row_votes_def z g r i (i + 1); row_votes_def z g r i i
+
+let (no_pixels @ total) (z : rows) (g : int) (a : few) (b : few) (c : few) (d : {d : few | b <= a || d <= c}) :
+    {u : unit | votes z g a b c d = 0} =
+  if votes z g a b c d <> 0 then begin let _ = somewhere z g a b c d in () end else ()
+
+let rec (columns_add @ total) (z : rows) (g : int) (r : int) (c : few) (d : {d : few | c <= d}) (f : {f : few | d <= f}) :
+    {u : unit | row_votes z g r c f = row_votes z g r c d + row_votes z g r d f} =
+  row_votes_def z g r c f; row_votes_def z g r d f;
+  if d < f then columns_add z g r c d (f - 1) else ()
+[@@decreases let d : int = d in let f : int = f in if d < f then f - d else 0]
+
+(* The votes of two blocks side by side add up, and those of two blocks one below the other. *)
+let rec (side_by_side @ total) (z : rows) (g : int) (a : few) (b : few) (c : few) (d : {d : few | c <= d}) (f : {f : few | d <= f}) :
+    {u : unit | votes z g a b c f = votes z g a b c d + votes z g a b d f} =
+  votes_def z g a b c f; votes_def z g a b c d; votes_def z g a b d f;
+  if a < b then begin columns_add z g (b - 1) c d f; side_by_side z g a (b - 1) c d f end else ()
+[@@decreases let a : int = a in let b : int = b in if a < b then b - a else 0]
+
+let rec (one_below @ total) (z : rows) (g : int) (a : few) (b : {b : few | a <= b}) (h : {h : few | b <= h}) (c : few) (d : few) :
+    {u : unit | votes z g a h c d = votes z g a b c d + votes z g b h c d} =
+  votes_def z g a h c d; votes_def z g b h c d;
+  if b < h then one_below z g a b (h - 1) c d else ()
+[@@decreases let b : int = b in let h : int = h in if b < h then h - b else 0]
+
+(* {1 What is accepted}  Any list of codes from 1 to 14, and [codes_at] says that no other is. *)
+let rec (codes_when @ total) (order : int iarray) (n : {n : int | 0 <= n})
+    (each : ((k : {k : int | 0 <= k && k < n}) -> {u : unit | 1 <= Values.item order k && Values.item order k <= 14}) @ total) :
+    {u : unit | codes_only order n} =
+  codes_only_def order n;
+  if n = 0 then () else begin
+    let j : {j : int | j = n - 1 && 0 <= j} = n - 1 in
+    let (fewer @ total) (k : {k : int | 0 <= k && k < j}) : {u : unit | 1 <= Values.item order k && Values.item order k <= 14} = each k in
+    codes_when order j fewer; each j
+  end
+[@@decreases let n : int = n in n]
+
+let (list_enough @ total) (m : {m : input | accepted m}) (order : int iarray)
+    (each : ((k : {k : int | 0 <= k && k < Iarray.length order}) -> {u : unit | 1 <= Values.item order k && Values.item order k <= 14}) @ total) :
+    {u : unit | allowed m order} =
+  allowed_def m order;
+  let n : {n : int | n = Iarray.length order && 0 <= n} = Iarray.length order in
+  let (all @ total) (k : {k : int | 0 <= k && k < n}) : {u : unit | 1 <= Values.item order k && Values.item order k <= 14} = each k in
+  codes_when order n all
+
+let (list_needed @ total) (m : input) (order : {l : int iarray | allowed m l}) (k : {k : int | 0 <= k && k < Iarray.length order}) :
+    {u : unit | accepted m && 1 <= Values.item order k && Values.item order k <= 14} =
+  allowed_def m order; codes_at order (Iarray.length order) k
+
+(* {1 The code in the map}  Its place in the list, for a pixel inside. No code of the list has more votes in
+   the block of the pixel, and none before that place has as many. It is -1 when the map has no
+   data because no code of the list has a vote. For a list with 14 the place can be that of 14. *)
+let (elected @ total) (e : edge) (m : input) (order : int iarray) (o : {o : answer | most_right e m order o})
+    (r : {r : int | 0 <= r && r < m.target.rows.size})
+    (i : {i : int | 0 <= i && i < m.target.cols.size && at m.outline r i <> 15}) (k : int) :
+    {w : int | let a : int = Values.item o.row_cuts r in let b : int = Values.item o.row_cuts (r + 1) in
+      let c : int = Values.item o.col_cuts i in let d : int = Values.item o.col_cuts (i + 1) in
+      let g : int = at o.map r i in
+      let v : int = votes m.from (Values.item order k) a b c d in
+      let real : bool = 0 <= k && k < Iarray.length order in
+      if w < 0 then g = 14 && (not real || v = 0)
+      else w < Iarray.length order && g = Values.item order w && 0 < votes m.from g a b c d
+        && (not real || (v <= votes m.from g a b c d && (w <= k || v < votes m.from g a b c d)))} =
+  every_place e m order o r i; most_right_def e m order o; allowed_def m order; accepted_def m; fits_def m.from m.source;
+  let a : {x : int | x = Values.item o.row_cuts r} = Values.item o.row_cuts r in
+  let b : {x : int | x = Values.item o.row_cuts (r + 1)} = Values.item o.row_cuts (r + 1) in
+  let c : {x : int | x = Values.item o.col_cuts i} = Values.item o.col_cuts i in
+  let d : {x : int | x = Values.item o.col_cuts (i + 1)} = Values.item o.col_cuts (i + 1) in
+  cut_def e m.source.rows m.target.rows r a; cut_def e m.source.rows m.target.rows (r + 1) b;
+  cut_def e m.source.cols m.target.cols i c; cut_def e m.source.cols m.target.cols (i + 1) d;
+  let _ : {n : int | n = Iarray.length m.from && n <= 40_000} = Iarray.length m.from in
+  let w : {w : int | w = winner m.from order a b c d} = winner m.from order a b c d in
+  let g : {g : int | g = common m.from order a b c d} = common m.from order a b c d in
+  let n = Iarray.length order in
+  due_def m order o.row_cuts o.col_cuts r i; common_def m.from order a b c d;
+  carried_def (at m.outline r i) g; meaning_def true g;
+  winner_def m.from order a b c d; Mode.rule_def ();
+  Best.best_range (Mode.rule ()) (votes_for m.from order a b c d) Mode.no_key n;
+  votes_for_def m.from order a b c d w; Values.present_def (Mode.rule ()).range (votes_for m.from order a b c d w);
+  (if 0 <= w then codes_at order n w else ());
+  (if 0 <= k && k < n then begin
+    if 0 < m.source.rows.size then begin
+      even_at m.from m.source.cols.size m.source.rows.size 0; width_def m.from 0;
+      let _ : {n : int | n = width m.from 0 && n <= 40_000} = Iarray.length (Iarray.Refined.get m.from 0) in
+      wins m.from order a b c d k; votes_range m.from (Values.item order k) a b c d
+    end else begin votes_def m.from (Values.item order k) a b c d; votes_def m.from (Values.item order w) a b c d end
+  end else ());
+  w
 
 (* {1 In terms of the grids} *)
 

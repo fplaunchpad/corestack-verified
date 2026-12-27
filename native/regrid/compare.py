@@ -46,6 +46,29 @@ for n in range(count):
 print(f'{count} pairs of grids; in {lined} of {2 * count} directions a centre is on a line')
 for k, v in wrong.items(): report(f'made-up grids, {k}', v, 2 * count if k in ('sources', 'members') else count)
 
+# {1 Windows and other values}  Two years with different outlines, of which the first counts. Sources that begin north or
+# south of the windows, and values above 65,535 and below 0.
+wrong = dict.fromkeys(('windows', 'sheet'), 0); count = 120; seen = dict(south=0, large=0, outlines=0)
+for n in range(count):
+    whole = [(F(rng.choice([0, .1, -7.25, 13.717723546147155])), F(rng.choice([1, .25, 8.983152841195215e-05])), 12) for _ in 'rc']; e = rng.choice(['first', 'last'])
+    s = tuple((a[0] + rng.choice([F(-2), F(0), F(5, 2), F(rng.randint(-9, 9), 4)]) * a[1], a[1] * rng.choice([F(1), F(3), F(5, 2)]), rng.randint(1, 6)) for a in whole)
+    index = []; cover = b''; want = []; other = []
+    z = small(rng, s[0][2], s[1][2], [1, 5, 13, 254, 255]); big = small(rng, s[0][2], s[1][2], [70_000, 65_536, 2**31 - 1, -1, -2**31, 3])
+    for k in range(3):
+        h, w = rng.randint(1, 5), rng.randint(1, 5); r, c = rng.randint(0, 12 - h), rng.randint(0, 12 - w)
+        t = (whole[0][0] + r * whole[0][1], whole[0][1], h), (whole[1][0] + c * whole[1][1], whole[1][1], w)
+        index.append(dict(uid=f'w{k}', row=r, col=c, width=w, at=len(cover), ground=[1] * h)); outlines = [small(rng, h, w, [3, 255, 254]) for _ in range(2)]
+        cover += bytes(v for o in outlines for l in o for v in l); seen['outlines'] += [[v == 254 for v in l] for l in outlines[0]] != [[v == 254 for v in l] for l in outlines[1]]
+        want += [v for l in second.move(e, z, s, outlines[0], t) for v in l]
+        ys, xs = (second.sources(e, a, b) for a, b in zip(s, t)); other += [big[y][x] if y >= 0 and x >= 0 else -1 for y in ys for x in xs]; seen['south'] += s[0][0] > t[0][0]
+    seen['large'] += max(other) > 65_535; (T / 'i.bin').write_bytes(cover)
+    (T / 'i.json').write_text(json.dumps(dict(x=float(whole[1][0]), y=-float(whole[0][0]), dx=float(whole[1][1]), dy=float(whole[0][1]), w=12, h=12, years=[1, 2], windows=index)))
+    sure('windows', e, write('z', z), grid(*s), T / 'i.json', T / 'i.bin', T / 'm'); wrong['windows'] += (T / 'm').read_bytes() != bytes(want)
+    (T / 'b').write_bytes(b''.join(v.to_bytes(4, 'little', signed=True) for l in big for v in l))
+    sure('sheet', e, T / 'b', grid(*s), T / 'i.json', T / 'm'); wrong['sheet'] += (T / 'm').read_bytes() != b''.join(v.to_bytes(4, 'little', signed=True) for v in other)
+print(f"{3 * count} windows: for {seen['south']} the source begins south of the window, for {seen['outlines']} the outline changes by year; {seen['large']} of {count} sheets give a value above 65,535")
+for k, v in wrong.items(): report(f'made-up windows, {k}', v, count)
+
 ok = write('z', [[1, 2], [3, 4]]); one = '0,0,1,1,2,2'
 refused = {'a grid from south to north': ('move', 'first', ok, '0,0,1,-1,2,2', '-', one), 'a step of 0': ('move', 'first', ok, '0,0,0,1,2,2', '-', one),
            'a map of another size': ('move', 'first', ok, '0,0,1,1,2,3', '-', one), 'an outline of another size': ('move', 'first', ok, one, ok, '0,0,1,1,3,3'),
@@ -53,7 +76,8 @@ refused = {'a grid from south to north': ('move', 'first', ok, '0,0,1,-1,2,2', '
            'code 15 in the list': ('most', 'first', '15', ok, one, '-', one), 'a code that is none': ('move', 'first', write('q', [[1, 77], [3, 4]]), one, '-', one),
            'a number that is none': ('move', 'first', ok, 'nan,0,1,1,2,2', '-', one)}
 missed = [k for k, a in refused.items() if run(*a, T / 'no').returncode == 0 or (T / 'no').exists()]
-report('input that has to be refused', len(missed), len(refused)); [print('  accepted:', k) for k in missed]
+if run('lists', 'first', '0,0,1,1,3,1000000000001', one).returncode == 0: missed.append('lists for 10^12 + 1 rows')
+report('input that has to be refused', len(missed), len(refused) + 1); [print('  accepted:', k) for k in missed]
 
 if 'random' in sys.argv: print('no fault' if not bad else f'{bad} checks failed'); sys.exit(bad > 0)
 
@@ -72,6 +96,21 @@ sure('windows', 'first', T / 'form', grid(*FORM), N / 'terrain/coarse.json', N /
 a, b = (np.fromfile(p, 'u1') for p in (T / 'own', N / 'terrain/coarse.bin')); report('landform of each 30 m pixel of the 114 watersheds', int((a != b).sum()) if a.size == b.size else a.size, b.size)
 sure('windows', 'last', T / 'form', grid(*FORM), f'{PIX}.json', f'{PIX}.bin', T / 'last'); w_ = np.fromfile(T / 'last', 'u1') != np.fromfile(T / 'fine', 'u1'); report('`last` and `first` for landforms', int(w_.sum()), w_.size)
 took()
+
+# The labels, straight from the landforms of 30 m, against those that native/terrain gives from maps made elsewhere.
+C = N / 'terrain/coarse'; V = N / 'terrain-vox'; choices = '2023,2024,2025', V / 'zone8.txt', '8', 'lowest', 'both', 'count', '400'
+labels = lambda own, *a: ('labels', 'first', T / 'form', grid(*FORM), own, PIX, *a)
+for weight in ('area', 'number'):
+    took(); sure(*labels(C, *choices, weight, T / 'l')); s = took()
+    subprocess.run([str(V / 'run'), 'maps', *map(str, (PIX, N / 'terrain/landform.bin', C, *choices, weight, T / 'k'))], check=True)
+    a, b = ((T / k).read_text().split('\n')[1:-1] for k in 'lk'); report(f'labels and figures of the 114 watersheds, weight {weight}, against native/terrain ({s})', sum(p != q for p, q in zip(a, b)) + abs(len(a) - 114) + abs(len(b) - 114), 114)
+published = {'terrain': ('cluster.json', 'terrainClusters'), 'plains': ('lulc_plain.json', 'LxP_cluster'), 'slopes': ('lulc_slope.json', 'LxS_cluster')}
+import csv; rows = list(csv.DictReader(open(T / 'l')))
+for k, (file, key) in published.items():
+    p = {f['properties']['uid']: f['properties'] for f in json.loads((N / 'terrain-scout/published' / file).read_text())['features']}
+    report(f'published {k} labels', sum(int(p.get(r['uid'], {}).get(key, -1)) != int(r[f'{k}_label']) for r in rows), len(rows))
+moved = json.loads(pathlib.Path(f'{C}.json').read_text()); q = moved['windows'][0]; q['row'] += 3; (T / 'c.json').write_text(json.dumps(moved)); (T / 'c.bin').write_bytes(pathlib.Path(f'{C}.bin').read_bytes())
+report('own window three rows further south, which has to be refused', int(run(*labels(T / 'c', *choices, 'area', T / 'no')).returncode == 0), 1); took()
 
 # Soil and slope for the runoff.
 px = json.loads(pathlib.Path(f'{PIX}.json').read_text()); ws = px['windows']
@@ -109,7 +148,11 @@ def ways(r, i):
     v = np.bincount(land[np.ix_(np.flatnonzero(y == r), np.flatnonzero(x == i))].ravel(), minlength=256); v[255] = 0
     return (v == v.max()).sum() > 1
 d = np.argwhere(mode[inner] != other[inner]) + 2; tied = sum(ways(r, i) for r, i in d)
-report(f'most frequent class, 10 m to 30 m, against GDAL mode where no two classes have equally many ({s})', len(d) - tied, mode[inner].size); print(f'  {tied} pixels with a tie have another class: GDAL has no stated tie')
+report(f'most frequent class, 10 m to 30 m, against GDAL mode where no two classes have equally many ({s})', len(d) - tied, mode[inner].size); print(f'  {tied} pixels with a tie have another class: slivers of the neighbouring pixels decide there')
+# On steps that fit exactly there are no slivers, and GDAL can be asked for the lowest code in a tie.
+u = 2. ** -14; A_ = rasterio.transform.Affine; fit = np.full((fh, fw), 255, 'u1')
+reproject(land, fit, src_transform=A_(u, 0, 0, 0, -u, 0), src_crs=crs, src_nodata=255, dst_transform=A_(3 * u, 0, -u, 0, -3 * u, u), dst_crs=crs, dst_nodata=255, resampling=Resampling.mode, MODE_TIES='MIN')
+report('the same with ties, on steps that fit exactly and with MODE_TIES=MIN', int((mode[inner] != fit[inner]).sum()), mode[inner].size)
 
 # There and back, and areas by class, on the 30 m pixels that are wholly in the 10 m map.
 top, left = (next(k for k in range(9) if (v == k).sum() == 3) for v in (y, x)); h, w = (int(sum((v == k).sum() == 3 for k in range(v.max() + 1))) for v in (y, x))

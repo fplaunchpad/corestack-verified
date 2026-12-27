@@ -87,6 +87,21 @@ let () =
   let right = under First cells pixels and wrong = under First said pixels in
   check "40 percent of the rows get another cell" (List.length (List.filter Fun.id (List.map2 ( <> ) right wrong)) = 12);
 
+  (* The code in the map, with ties and with 14 in the list. *)
+  check "14 wins a tie when it comes first" (let two : Zone.rows = map 1 7 (fun _ i -> [|3; 3; 14; 14; 15; 15; 15|].(i)) in
+    let most order = value (Most.most First { from = two; source = seven; target = one; outline = inside 1 1 } (list order)).map 0 0 in
+    most [14; 3] = 14 && most [3; 14] = 3 && most [5; 3] = 3);
+
+  check "columns cut with last" (let on : grid = { rows = axis 0 1 1; cols = axis 0 2 7 } and to_ : grid = { rows = axis 0 1 1; cols = axis 0 5 2 } in
+    let o = Most.most Last { from = line; source = on; target = to_; outline = inside 1 2 } thirteen in o.status = 0 && ints o.col_cuts = [0; 3; 5]);
+
+  (* Other values, inside, above, below and beside a sheet whose rows differ in length. *)
+  let z : sheet = Iarray.of_list [list [70_000; -5]; list [7]] in
+  check "cells of a sheet" (List.map (fun (r, i) -> cell (-1) z r i) [0, 0; 0, 1; 1, 0; 1, 1; 0, 2; 0, -1; -1, 0; 2, 0] = [70_000; -5; 7; -1; -1; -1; -1; -1]);
+
+  check "a sheet on other pixels" (match sure_sources First (axis 0 2 2) (axis (-1) 1 3), sure_sources First (axis 0 2 2) (axis 0 1 3) with
+    | rows, cols -> ints rows = [-1; 0; 0] && ints cols = [0; 0; 1] | exception Failure _ -> false);
+
   (* Labels of terrain, straight from a map of landforms. *)
   let table l : Terrain_spec.points = Iarray.of_list (List.map Iarray.of_list l) in
   let centres : Terrain_spec.centres = { of_terrain = table [[0; 10_000; 0; 0; 0]; [10_000; 0; 0; 0; 0]];
@@ -97,11 +112,34 @@ let () =
   let crops : Zone.rows = map 6 6 (fun _ _ -> 10) in
   let forms : Zone.rows = map 2 2 (fun r i -> if r = 1 && i = 1 then 6 else 5) in
   let ground : Zone.areas = Input.areas 6 (fun _ -> 1_000_000) and own_ground : Zone.areas = Input.areas 2 (fun _ -> 9_000_000) in
-  let site : Terrain_from.site = { landforms = forms; source = s; own = s; own_outline = inside 2 2; own_ground; cover = f; a = crops; b = crops; c = crops; ground } in
+  let site : Terrain_from.site = { landforms = forms; source = s; top = 0; left = 0; own_outline = inside 2 2; own_ground; cover = f; a = crops; b = crops; c = crops; ground } in
   let o = Terrain_from.labels First rule centres site 36_000_000 in
   check "labels from a map of landforms" (o.labels.status = 0 && o.labels.terrain.label = 0 && o.labels.plains.label = 1
     && ints o.labels.terrain.parts = [9_000_000; 27_000_000; 0; 0; 0] && o.labels.terrain.total = o.labels.plains.total
     && List.nth (ints o.labels.plains.parts) 1 = 27_000_000);
   let o = Terrain_from.labels First rule centres { site with cover = { f with rows = axis 0 1 7 } } 36_000_000 in
   check "no labels without a map" (o.labels.status = 1 && o.moved_cover.status = 1);
+  let blank (f : Terrain_labels.figures) = f.label = -1 && f.whole = -1 && f.total = -1 && List.for_all (( = ) (-1)) (ints f.parts @ ints f.shares) in
+  let refused name (l : Terrain_from.site) =
+    let o = Terrain_from.labels First rule centres l 36_000_000 in
+    check name (o.labels.status = 1 && blank o.labels.terrain && blank o.labels.plains && blank o.labels.slopes
+      && Iarray.length o.labels.plains_zone = 0 && Iarray.length o.labels.slopes_zone = 0) in
+  refused "a map that cannot be moved" { site with cover = { f with rows = axis 0 1 7 } };
+  refused "an outline of the own window with rows of another length" { site with own_outline = Input.rows 2 (fun r -> Input.row (2 - r) (fun _ -> true) (fun _ -> 1)) };
+  (* A source of 4 by 4 with plains in the north and slopes in the south, and windows of 2 by 2 on it. *)
+  let wide : grid = { rows = axis 0 3 4; cols = axis 0 3 4 } in
+  let four : Zone.rows = map 4 4 (fun r _ -> if r < 2 then 5 else 6) in
+  let at top left y x size_y size_x : Terrain_from.site = { site with landforms = four; source = wide; top; left;
+    cover = { rows = axis y 1 size_y; cols = axis x 1 size_x }; a = map size_y size_x (fun _ _ -> 10); b = map size_y size_x (fun _ _ -> 10); c = map size_y size_x (fun _ _ -> 10);
+    ground = Input.areas size_y (fun _ -> 1_000_000) } in
+  let given name l = check name ((Terrain_from.labels First rule centres l 36_000_000).labels.status = 0) in
+  given "windows of one place" (at 2 2 6 6 6 6);
+  refused "windows of two places" (at 0 0 6 6 6 6);
+  refused "a window that is two pixels to the east" (at 0 0 0 6 6 6);
+  given "a window that is one pixel off" (at 0 0 3 3 6 6);
+  refused "a window that is a little more off" (at 0 0 4 3 6 6);
+  given "a window that is larger by a pixel at each end" (at 1 1 0 0 12 12);
+  refused "a window that ends too late" (at 0 0 0 0 10 6);
+  refused "a window that begins before the source" (at (-1) 0 0 0 6 6);
+  refused "a window that ends after the source" (at 3 0 9 0 6 6);
   Printf.printf "%d checks, %d wrong\n" !done_ !bad; exit (min 1 !bad)

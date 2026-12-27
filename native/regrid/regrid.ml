@@ -78,6 +78,51 @@ let[@def] right (e : edge) (m : input) (o : outcome) =
     ((o.status = 1 && not (accepted m)) || (o.status = 2 && accepted m))
     && Iarray.length o.map = 0 && Iarray.length o.row_of = 0 && Iarray.length o.col_of = 0
 
+(* {1 What is accepted} *)
+
+let rec (even_when @ total) (z : rows) (w : int) (n : {n : int | 0 <= n})
+    (each : ((r : {r : int | 0 <= r && r < n}) -> {u : unit | width z r = w}) @ total) : {u : unit | even z w n} =
+  even_def z w n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (r : {r : int | 0 <= r && r < k}) : {u : unit | width z r = w} = each r in
+    even_when z w k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let rec (even_at @ total) (z : rows) (w : int) (n : {n : int | 0 <= n && even z w n}) (r : {r : int | 0 <= r && r < n}) :
+    {u : unit | width z r = w} =
+  even_def z w n;
+  if r = n - 1 then () else even_at z w (n - 1) r
+[@@decreases let n : int = n in n]
+
+(* Steps above 0, and for each map a row for each row of its grid and a pixel for each column: that is enough. *)
+let (enough @ total) (m : {m : input | 0Z < m.source.rows.step && 0Z < m.source.cols.step && 0Z < m.target.rows.step
+      && 0Z < m.target.cols.step && 0 <= m.source.cols.size && 0 <= m.target.cols.size
+      && Iarray.length m.from = m.source.rows.size && Iarray.length m.outline = m.target.rows.size})
+    (source : ((r : {r : int | 0 <= r && r < m.source.rows.size}) -> {u : unit | width m.from r = m.source.cols.size}) @ total)
+    (target : ((r : {r : int | 0 <= r && r < m.target.rows.size}) -> {u : unit | width m.outline r = m.target.cols.size}) @ total) :
+    {u : unit | accepted m} =
+  let h : {h : int | h = m.source.rows.size && 0 <= h} = Iarray.length m.from in
+  let k : {k : int | k = m.target.rows.size && 0 <= k} = Iarray.length m.outline in
+  accepted_def m; fits_def m.from m.source; fits_def m.outline m.target;
+  good_def m.source.rows; good_def m.source.cols; good_def m.target.rows; good_def m.target.cols;
+  let (one @ total) (r : {r : int | 0 <= r && r < h}) : {u : unit | width m.from r = m.source.cols.size} = source r in
+  let (two @ total) (r : {r : int | 0 <= r && r < k}) : {u : unit | width m.outline r = m.target.cols.size} = target r in
+  even_when m.from m.source.cols.size h one; even_when m.outline m.target.cols.size k two
+
+(* And all of it is needed. *)
+let (needed @ total) (m : {m : input | accepted m}) (r : int) :
+    {u : unit | 0Z < m.source.rows.step && 0Z < m.source.cols.step && 0Z < m.target.rows.step && 0Z < m.target.cols.step
+      && 0 <= m.source.cols.size && 0 <= m.target.cols.size
+      && Iarray.length m.from = m.source.rows.size && Iarray.length m.outline = m.target.rows.size
+      && (not (0 <= r && r < m.source.rows.size) || width m.from r = m.source.cols.size)
+      && (not (0 <= r && r < m.target.rows.size) || width m.outline r = m.target.cols.size)} =
+  accepted_def m; fits_def m.from m.source; fits_def m.outline m.target;
+  good_def m.source.rows; good_def m.source.cols; good_def m.target.rows; good_def m.target.cols;
+  (if 0 <= r && r < m.source.rows.size then even_at m.from m.source.cols.size m.source.rows.size r else ());
+  if 0 <= r && r < m.target.rows.size then even_at m.outline m.target.cols.size m.target.rows.size r else ()
+
 (* {1 What it says about each place} *)
 
 let (beyond @ total) (z : rows) (r : int) (i : {i : int | i < 0 || width z r <= i}) : {u : unit | at z r i = 15} =
@@ -87,12 +132,6 @@ let (beyond @ total) (z : rows) (r : int) (i : {i : int | i < 0 || width z r <= 
 let (code_range @ total) (z : rows) (r : int) (i : int) : {u : unit | 0 <= at z r i && at z r i <= 15} =
   at_def z r i;
   if 0 <= r && r < Iarray.length z then Laws.pixel_range (Iarray.Refined.get z r) i else ()
-
-let rec (even_at @ total) (z : rows) (w : int) (n : {n : int | 0 <= n && even z w n}) (r : {r : int | 0 <= r && r < n}) :
-    {u : unit | width z r = w} =
-  even_def z w n;
-  if r = n - 1 then () else even_at z w (n - 1) r
-[@@decreases let n : int = n in n]
 
 let rec (row_place @ total) (from : rows) (outline : rows) (row_of : int iarray) (col_of : int iarray) (z : rows)
     (r : int) (n : {n : int | 0 <= n && row_carried from outline row_of col_of z r n}) (i : {i : int | 0 <= i && i < n}) :
@@ -181,6 +220,51 @@ let (same_outline @ total) (e : edge) (m : input) (o : {o : answer | right e m o
   let found = at m.from (Values.item o.row_of r) (Values.item o.col_of i) in
   carried_def (at m.outline r i) found; meaning_def (at m.outline r i <> 15) found
 
+(* Without status 0 there is no map and no list. *)
+let (nothing_given @ total) (e : edge) (m : input) (o : {o : outcome | right e m o && o.status <> 0}) :
+    {u : unit | Iarray.length o.map = 0 && Iarray.length o.row_of = 0 && Iarray.length o.col_of = 0} = right_def e m o
+
+(* {1 When there is an answer}  Accepted input, a list and a map with the right value in each place: that is
+   all that [made] asks for. So only filling them in wrongly can leave accepted input without a map. *)
+
+let rec (row_when @ total) (from : rows) (outline : rows) (row_of : int iarray) (col_of : int iarray) (z : rows) (r : int) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | at z r i = wanted from outline row_of col_of r i}) @ total) : {u : unit | row_carried from outline row_of col_of z r n} =
+  row_carried_def from outline row_of col_of z r n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | at z r i = wanted from outline row_of col_of r i} = each i in
+    row_when from outline row_of col_of z r k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let rec (rows_when @ total) (from : rows) (outline : rows) (row_of : int iarray) (col_of : int iarray) (z : rows) (w : int) (n : {n : int | 0 <= n})
+    (each : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | row_carried from outline row_of col_of z i w}) @ total) : {u : unit | rows_carried from outline row_of col_of z w n} =
+  rows_carried_def from outline row_of col_of z w n;
+  if n = 0 then () else begin
+    let k : {k : int | k = n - 1 && 0 <= k} = n - 1 in
+    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | row_carried from outline row_of col_of z i w} = each i in
+    rows_when from outline row_of col_of z w k fewer; each k
+  end
+[@@decreases let n : int = n in n]
+
+let (made_when @ total) (e : edge) (m : {m : input | accepted m})
+    (row_of : {l : int iarray | Iarray.length l = m.target.rows.size}) (col_of : {l : int iarray | Iarray.length l = m.target.cols.size})
+    (z : {z : rows | fits z m.target})
+    (row : ((r : {r : int | 0 <= r && r < m.target.rows.size}) -> {u : unit | under e m.source.rows m.target.rows r (Values.item row_of r)}) @ total)
+    (col : ((i : {i : int | 0 <= i && i < m.target.cols.size}) -> {u : unit | under e m.source.cols m.target.cols i (Values.item col_of i)}) @ total)
+    (each : ((r : {r : int | 0 <= r && r < m.target.rows.size}) -> (i : {i : int | 0 <= i && i < m.target.cols.size}) ->
+      {u : unit | at z r i = wanted m.from m.outline row_of col_of r i}) @ total) : {u : unit | made e m row_of col_of z} =
+  let h : {h : int | h = m.target.rows.size && 0 <= h} = Iarray.length row_of in
+  let w : {w : int | w = m.target.cols.size && 0 <= w} = Iarray.length col_of in
+  let (rows @ total) (r : {r : int | 0 <= r && r < h}) : {u : unit | under e m.source.rows m.target.rows r (Values.item row_of r)} = row r in
+  let (cols @ total) (i : {i : int | 0 <= i && i < w}) : {u : unit | under e m.source.cols m.target.cols i (Values.item col_of i)} = col i in
+  let (line @ total) (r : {r : int | 0 <= r && r < h}) : {u : unit | row_carried m.from m.outline row_of col_of z r w} =
+    let (place @ total) (i : {i : int | 0 <= i && i < w}) : {u : unit | at z r i = wanted m.from m.outline row_of col_of r i} = each r i in
+    row_when m.from m.outline row_of col_of z r w place in
+  made_def e m row_of col_of z; placed_def e m.source.rows m.target.rows row_of; placed_def e m.source.cols m.target.cols col_of;
+  under_when e m.source.rows m.target.rows row_of h rows; under_when e m.source.cols m.target.cols col_of w cols;
+  rows_when m.from m.outline row_of col_of z w h line
+
 (* {1 Code} *)
 
 let[@inline] (value @ total) (z : rows) (r : int) (i : int) : {v : int | v = at z r i} =
@@ -266,6 +350,19 @@ let[@def] cell (missing : int) (z : sheet) (r : int) (i : int) =
     if 0 <= i && i < Iarray.length v then Values.item v i else missing
   else missing
 
+(* A cell is the value at its own place, and [missing] above, below and beside the sheet. *)
+let (cell_inside @ total) (missing : int) (z : sheet) (r : {r : int | 0 <= r && r < Iarray.length z})
+    (v : {v : int iarray | v === Iarray.Refined.get z r}) (i : {i : int | 0 <= i && i < Iarray.length v}) :
+    {u : unit | cell missing z r i = Iarray.Refined.get v i} =
+  cell_def missing z r i; Values.item_def v i
+
+let (cell_outside @ total) (missing : int) (z : sheet) (r : {r : int | r < 0 || Iarray.length z <= r}) (i : int) :
+    {u : unit | cell missing z r i = missing} = cell_def missing z r i
+
+let (cell_beside @ total) (missing : int) (z : sheet) (r : {r : int | 0 <= r && r < Iarray.length z})
+    (v : {v : int iarray | v === Iarray.Refined.get z r}) (i : {i : int | i < 0 || Iarray.length v <= i}) :
+    {u : unit | cell missing z r i = missing} = cell_def missing z r i
+
 (* The value for the pixel ([r], [i]) of the target, and its source pixel. *)
 type taken = { y : int; x : int; value : int }
 
@@ -288,13 +385,14 @@ let (take @ total) (e : edge) (source : grid) (target : grid) (missing : int) (z
 
 (* {2 The program} *)
 
-(* The lists and the map, filled in. Nothing is proved about how [Iarray.init] and [Input] copy:
-   [moved_from] compares each place with its definition. *)
+(* The lists and the map, filled in. Each value is proved right for its place. Nothing is proved about
+   how [Iarray.init] and [Input] put it there: [moved_from] compares each place with its definition. *)
 let list (n : int) (f : int -> int) : int iarray = (Iarray.init : int -> local_ (int -> int) -> int iarray) n f
 
 let sources (e : edge) (s : axis) (t : axis) : int iarray =
-  if Place.is_good s && Place.is_good t && s.size <= 1_000_000_000_000 then list t.size (fun i -> Place.under_of e s t i)
-  else no_places
+  if Place.is_good s && Place.is_good t && s.size <= 1_000_000_000_000 then begin
+    let f (i : int) : {j : int | under e s t i j} = Place.under_of e s t i in list t.size (fun i -> f i)
+  end else no_places
 
 (* The list for other values, checked. It stops when the grids are not good. *)
 let sure_sources (e : edge) (s : axis) (t : axis) : {l : int iarray | placed e s t l} =
@@ -308,6 +406,7 @@ let regrid (e : edge) (m : input) : {o : outcome | right e m o && (o.status = 1)
     let col_of = sources e m.source.cols m.target.cols in
     let map = Input.rows m.target.rows.size (fun r ->
       let y = Values.get row_of r in
-      Input.row m.target.cols.size (fun i -> value m.outline r i <> 15) (fun i -> value m.from y (Values.get col_of i))) in
+      let f (i : int) : {g : code | g = wanted m.from m.outline row_of col_of r i} = wanted_of m.from m.outline y col_of row_of r i in
+      Input.row m.target.cols.size (fun i -> value m.outline r i <> 15) (fun i -> f i)) in
     moved_from e m row_of col_of map
   end else moved_from e m no_places no_places nothing
