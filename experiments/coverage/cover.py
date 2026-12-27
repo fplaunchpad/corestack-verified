@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Which of the 351 calculations of the catalogue are proved? Writes cover.csv and prints totals.
+
+    cover.py
+
+Status: "proved" (in Vox, from its inputs to its result), "planned" (in one of the pipelines A to E, whose
+boundary can still change), "open", and "outside" (reduces satellite images or applies a trained classifier,
+by the survey in experiments/reuse). An entry that is proved or planned is not counted as outside.
+"""
+import collections, csv, json, pathlib
+root = pathlib.Path(__file__).resolve().parents[2]
+entries = json.loads((root/'reference/catalogue/catalogue.json').read_text())
+entries = entries if isinstance(entries, list) else entries['entries']
+survey = {int(r['number']): r for r in csv.DictReader(open(root/'experiments/reuse/survey.csv'))}
+FIRST = {0, 2, 7, 9, 10, 13, 14, 16, 20, 21, 55, 56, 58, 64, 65, 66, 67, 105, 106, 116, 118}    # as in survey.py
+PROVED = {'change': '''then-now-mode urbanisation-change degradation-change deforestation-change afforestation-change
+  crop-intensity-change shrub-change change-class-area''',
+ 'terrain': '''terrain-proportions terrain-cluster-assignment multi-year-lulc-mode lulc-on-plain-proportions
+  lulc-on-slope-proportions lulc-terrain-cluster-assignment terrain-cluster'''}
+PLANNED = {'A': '''waterbody-area-and-season waterbody-size-category area-ored-reconstruction seasonal-water-to-cropped-percent
+  seasonal-water-share-of-total mean-seasonal-water-and-rabi-ratio waterbody-area-split''',
+ 'B': '''mann-kendall-trend-code sens-slope mean-annual-precipitation mean-cropping-intensity mean-crop-class-percent
+  kharif-to-annual-rainfall-ratio monsoon-onset-range drought-year-rule max-drought-weeks dry-spell-mean-and-max
+  mean-runoff-and-deltag ndvi-trend-summary''',
+ 'C': '''waterbody-watershed-uid waterbody-villages census-area-fallback census-waterbody-matching waterbody-pond-merge
+  mws-village-overlap village-sc-st-share village-demographics-percent nrega-works-counting nrega-share-by-category''',
+ 'D': '''deforestation-and-change-maps negligible-risk-threshold geometric-distance-classes modelling-region-id
+  relative-deforestation-frequency missing-region-frequency deforestation-density-map adjusted-density-allocation
+  annual-expected-deforestation''',
+ 'E': '''suitability-interval-classification weighted-suitability-overlay final-suitability-class distance-to-feature-raster
+  terrain-slope-aspect aridity-class aspect-direction-class profile-ranges-to-intervals profile-classes-to-codes
+  profile-theme-weights site-suitability-patch-score'''}
+where = {}
+for status, table in (('proved', PROVED), ('planned', PLANNED)):
+    for name, ids in table.items():
+        for i in ids.split(): where[i] = (status, name)
+known = {e['id'] for e in entries}
+assert not set(where) - known, set(where) - known
+rows = []
+for n, e in enumerate(entries):
+    status, name = ('proved', 'first') if n in FIRST else where.get(e['id'], ('outside' if survey[n]['outside'] else 'open', ''))
+    rows.append([n, e['id'], survey[n]['area'], status, name, survey[n]['rating'], survey[n]['only_earth_engine']])
+with open(pathlib.Path(__file__).with_name('cover.csv'), 'w', newline='') as f:
+    w = csv.writer(f, lineterminator='\n'); w.writerow('number id area status pipeline needs only_earth_engine'.split()); w.writerows(rows)
+total = collections.Counter(r[3] for r in rows); print(len(rows), dict(total))
+areas = collections.defaultdict(collections.Counter)
+for r in rows: areas[r[2]][r[3]] += 1
+print('\n| Area | Proved | Planned | Open | Outside |\n|---|---|---|---|---|')
+for a, c in areas.items(): print(f"| {a} | {c['proved']} | {c['planned']} | {c['open']} | {c['outside']} |")
