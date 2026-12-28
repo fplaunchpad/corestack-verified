@@ -102,4 +102,4 @@ Land cover on terrain took about 1 hour 20 minutes from the first brief to the c
 
 ## Departures
 
-None yet.
+- Pipeline D starts while version 3 of B is being made. The library is the one that B had, so D does not gain from B.

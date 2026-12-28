@@ -34,6 +34,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Running
 - Merge of the glue that the [joined pipelines](native/source) have in common. Done: the ground area as an argument, and one sum over pixels in two of the parts, 219 lines fewer, with the [old and new contracts proved equal](experiments/reuse/merge/README.md). Next: the same sum for terrain and relief.
 - Pipeline B, indicators and trends of the reports: [version 2](native/indicators/README.md) says every figure twice and accepts 2 of the 40 changes of the first review, both in the runner; version 1 accepted 14. The second review is running.
+- Pipeline D, risk of deforestation: version 1, after its [predictions](experiments/pipelines/D/predictions.md).
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
