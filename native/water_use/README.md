@@ -4,9 +4,9 @@ The rule is `experiments/coverage/evapotranspiration/rule_2.md`, all of it, with
 1 to 100 crop years and all arguments. It gives annual totals, growth, GPP, MAI, RWDI, WUE, their annual means, the return period
 and the intensity of drought, or a refusal.
 
-    ./build.sh                          # proofs in Vox, the runner and the timer: 20 s
+    ./build.sh                          # proofs in Vox, the runner, the timer and examples.py: 40 s
     python3 -I lean/check.py            # proofs in Lean, unpacks 2.8 GB for the time of the check; `keep` keeps it
-    python3 examples.py                 # the fourteen worked examples and the ends of each range, run
+    python3 examples.py                 # the fourteen worked examples, the ends of each range, and the text, run
     python3 compare.py 3000             # random pixels against a second program in exact fractions
     python3 breaks.py                   # planted mistakes: each must be rejected
     ../build/water_use/speed 50000
@@ -39,6 +39,9 @@ The runner writes a line for each result, a name and then numbers:
   inside a pixel, and so is a length that leads beyond the last number.
 - When the text ends inside a pixel or has something that is no number, the pixels before that one are written, a message goes to
   standard error, and the exit code is 2. The pixels behind it get no answer. Otherwise the exit code is 0, also with refused pixels.
+  The message is one line and ends with two numbers: how many numbers belong to the pixels that were written, and how many the text has.
+- After an exception, as when there is no memory or the results cannot be written, the exit code is 3, and what was written is not all.
+  The system can also stop the program with a signal, and then there is no message.
 
 `pixels.py` writes this input and reads these lines.
 
@@ -54,17 +57,21 @@ The runner writes a line for each result, a name and then numbers:
 | `told.ml` | these laws for what the program returns |
 | `edges.ml` | worked examples, proved |
 | `lean/` | the exponential. `translate.py` writes `air.ml` in Lean, `Air.lean` has the proofs, `Results.lean` what is claimed |
+| `text_check.sh` | a search in the text for ways round the proofs. `build.sh` runs it |
 | `run.ml`, `speed.ml` | not proved |
 
 ## Proved
 
 **One contract.** `Program.run_in`: for every text, the words are its numbers, the pixels are read from their places, each has the
-answer of the definition, and the pages are those of the answers. `Water.pixel`: an answer if and only if the input is valid.
+answer of the definition, and the pages, the message and the exit code are those of the answers. `Water.pixel`: an answer if and only if the input is valid.
 **`run_says` in `told.ml`** says for what `run_in` returns: every figure, no flaw in an accepted input, the text, the places, the pages and
-the lines. `run_refused` does so for refusals. The laws that compare two pixels, and `tail_law` and `all_there_law`, stand beside them.
+the lines, and the message. `run_refused` does so for refusals. `show_says` and `run_is` say what `run.ml` gets from the two functions
+that it calls, `Program.show` and `Program.run`: the second only for when it returns. The laws that compare two pixels, and `tail_law` and `all_there_law`, stand beside them.
 
 **The exponential.** Lean shows for every `warm` from 180,000 to 340,000 that `Air.saturation` is within 2·10⁻⁹ Pa of
 611.2 exp(17.67 c / (c + 243.5)), with `Real.exp`. It also shows that every g with `Air.close` has |g - G| ≤ 1, and is 0 where G is 0.
+`growth_told` says what `growth` in `Results.lean` is a second time, for each factor by an equation and by its two ends, so that a
+cap of 0.95 for the leaf in all files does not pass.
 Vox shows that the program computes this `saturation` for each of the 160,001 temperatures, and returns a g with `close`.
 Below 0 °C the exponential never changes a result: there es is at most 611.2 Pa, so V is less than 650, the lowest Vlow, and fV is 1.
 There the bound of es is proved, but no figure depends on it.
@@ -85,7 +92,8 @@ There the bound of es is proved, but no figure depends on it.
   are no pixel, `whole` is true when that was the end and no number was wrong, and the exit code is 0 then and 2 otherwise (`cases_law`,
   `run_says`, `all_there_law`);
 - **the lines**: the name and each number of every line for every year, and that there is no line more (`page_law`). The characters of a
-  line are read back as its numbers (`tail_law`);
+  line are read back as its numbers (`tail_law`), and its only line end is the last of them (`tail_one_line`). The name before them is
+  written by `run.ml`;
 - RWDI and MAI add up to 1,000,000 where MAI is at most that, and RWDI is 0 elsewhere (`rwdi_says`);
 - the drought results do not depend on the order of the years (`order_law`), nor on that of the season;
 - an accepted input has no flaw (`no_flaw`), and a refused one has one that is named (`flaw_of`).
@@ -94,20 +102,29 @@ There the bound of es is proved, but no figure depends on it.
 
 - Vox with Z3, Lean with its three usual axioms, the OCaml compiler, and the array library of Vox.
 - **`lean/translate.py`** and `native/lean/vox2lean.py`. They write `air.ml` in Lean from the syntax tree that the compiler prints. No
-  proof joins the two languages: that `+ - * /` and `<` of large whole numbers mean the same in both is assumed.
+  proof joins the two languages. `translate.py` stops at an `open` that is not exactly `open Bigint`, and at every attribute but
+  `[@def]`. That `+ - * /` and `<` of large whole numbers mean the same in both is assumed, and that the translator writes each number as
+  it stands.
 - **By reading alone**: `growth_says` in `plain.ml` gives the eleven values of a month to `Air.close` in the order in which `growth` in
   `lean/Results.lean` takes them, and `growth` is the G of the rule. The class numbers go to it by columns. edges.ml proves the
-  usual weather and ten others, each different from it in one value, or a few, so that a wrong order or unit gives another g than the examples of the rule.
-- `run.ml`, 8 lines: that all bytes are read, that every line is written with its name, the message, and `exit r.code`. And
-  `Program.run`, which makes the two arrays. examples.py runs these, and breaks.py plants 8 mistakes there.
+  usual weather and twelve others, each different from it in one value, or a few. They hold the order and the units at these places, and no more.
+  Two of them are the NDVI just below the cap of the leaf, 941,935, and all from 941,936 up.
+- `run.ml`, 8 lines: that all bytes are read, that every line and the message are written with their names, and the exit code. And that
+  `Program.run`, which makes the two arrays, returns. examples.py runs these: each of the 256 bytes, 1,500 pixels, seasons of 1 to 12
+  months, the message. Breaks.py plants mistakes there. A mistake that shows only in a text of another kind is found by nothing.
+- **`text_check.sh` and the list of words in `lean/check.py` search the text.** They refuse `external`, `Obj`, `Marshal`, `assume`, extensions,
+  all attributes but four, and exceptions and output in proved files in Vox, and `macro`, `notation`, `axiom`, `instance` and others like them in Lean. They know no more of the languages,
+  so a way round the proofs that has none of these words is not found.
 
 ## Not said
 
 - Whether the choices of the rule are right, or whether the stored data are.
+- How long it takes. No law speaks of time. examples.py has a limit of 20 s for 1,500 pixels.
 - How much the stack and the memory have to hold. The runner keeps the whole text as a list: 20,000 pixels of ten years need 4.9 GB.
   A larger set has to be given in parts.
-- `Program.run` is not proved to end. It raises in two places: `Fill.blank`, when there is no memory for an array, and where the
-  numbers are more than an array can have. `Program.length` says that this is only so above the largest `int`. Everything else is total.
+- `Program.run` is not proved to end. It can stop in two places: `Fill.blank`, when there is no memory for an array, and where the
+  numbers are more than an array can have. `Program.length` says that this is only so above the largest `int`. Its type would allow it to
+  stop anywhere: that it has one `raise` is a search in the text. All other proved functions are total, but can use up the stack.
   examples.py runs 107,000 numbers in 9 pixels and 11.7 million in one, and a file of 23 million, 146 MB, was run by hand in 12 s.
 - `Program.run_in` does not say which of the up to three allowed g is printed. `Water.pixel` does, so `month_alone` is about it.
 
@@ -117,15 +134,15 @@ There the bound of es is proved, but no figure depends on it.
 |---|---|
 | Refuses everything | `run_refused` names a flaw in the input of each refused pixel, so an input without a flaw is accepted. `pixel_ends` says when a pixel is read at all. That an accepted input exists is shown by examples.py, a test |
 | Empty after a refusal | a refused pixel is followed by the next one (`cases_law`). After words that are no pixel nothing is answered, and the exit code is 2 |
-| Same mistake twice | the table below. The second statement uses of the definition `gone`, `item`, `has`, the types, and `Air.close`, which Lean holds. A wrong reading of the rule in both statements, or in `growth` of `Results.lean`, is held by nothing |
+| Same mistake twice | the table below. The second statement uses of the definition `gone`, `item`, `has`, the types, and `Air.close`, which Lean holds. A wrong reading of the rule in both statements, or in both `growth` and `growth_told`, is held by nothing but the examples |
 | One direction | refusal, missing values, unknown and drought years, reading, and the exit code are said in both directions |
 | Length or outside | the length of each row, the number of years, pages and lines, and no line more |
 | Empty hypothesis | `run_in` takes the scanned text and two arrays, and `run` gives them. The table of vapour has a type that says each value |
 | Claims too much | `close` says g within 1 and not the nearest number. compare.py is called a test |
 | Unlinked argument | the order of the eleven arguments of `Air.close` in `growth_says` is read by eye, and held by the examples of edges.ml. No theorem links it to `growth` |
-| The runner is not proved | `run.ml` and `Program.run`: tests only |
+| The runner is not proved | `run.ml`, and that `Program.run` returns: tests only |
 | May stop or never end | `run_in` is total. Stack and memory are held by nothing, and `run` may raise as said above |
-| Trusted types | `build.sh` makes warning 228, an `external` whose type is believed, an error in our own files. The array library has some |
+| Trusted types | `build.sh` makes warning 228, an `external` whose type is believed, an error in our own files, and `text_check.sh` refuses what can turn it off. The array library has some |
 
 ## What fails when definition and code are wrong together
 
@@ -138,12 +155,12 @@ There the bound of es is proved, but no figure depends on it.
 | `season`, `limit`, `dry`, `need`, `blank` | `drought_says`, `state_says` |
 | The place of the season, of the years and of each row and value | `input_law`. The ranges and lengths: `no_flaw` and `flaw_of` |
 | `aet`, `pet`, `ndvi` | `total_says`, `mai_says`, `wue_says`, `green` |
-| `sun`, `warm`, `cold`, `damp`, `press` | `growth_says` with Lean, and an example for each in edges.ml |
+| `sun`, `warm`, `cold`, `damp`, `press` | `growth_says` with Lean, `growth_told`, and an example for each in edges.ml |
 | Characters, wrong characters, very large numbers | `character_law`, `array_law` |
 | The end of a pixel, a text that is cut, lengths below 0 | `pixel_ends`, `stops_right` |
 | Order and number of pixels, a page for a refused one | `cases_law`, `page_law` |
-| `year`, `aet`, `pet`, the rows, the means, `return_period`, `intensity` | the value: `year_says`, `drought_says`. The name, the order and the number of lines: `page_law`. The characters: `tail_law` |
-| Exit code | `run_says`. That run.ml uses it, and the message: tests |
+| `year`, `aet`, `pet`, the rows, the means, `return_period`, `intensity` | the value: `year_says`, `drought_says`. The name, the order and the number of lines: `page_law`. The characters: `tail_law`, `tail_one_line` |
+| Exit code, message | `run_says`. That run.ml uses them: tests |
 
 ## Checks
 
@@ -151,9 +168,10 @@ On an arm64 Mac, 28 December 2026:
 
 | | |
 |---|---|
-| `build.sh` | passes in 20 s. Two warnings 222 say that a proof is slow |
-| `lean/check.py` | all proved, 10 s after the unpacking. Only `propext`, `Classical.choice` and `Quot.sound` |
-| `breaks.py` | 128 mistakes, none accepted: 21 in the code alone, 82 in definition and code together, each rejected by a law, 17 in what Lean checks, and 8 in what is not proved, each found by examples.py |
-| `examples.py` | 263 examples, 0 wrong, of which 20 look at the text, the message and the exit code |
+| `build.sh` | passes in 40 s, with the examples. Two warnings 222 say that a proof is slow |
+| `lean/check.py` | all proved, 15 s after the unpacking. Only `propext`, `Classical.choice` and `Quot.sound` |
+| `breaks.py` | 162 mistakes, none accepted: 21 in the code alone and 89 in definition and code together, rejected by Vox. 16 in what is not proved, each found by examples.py. 10 ways round the proofs, refused by `text_check.sh`. 26 in what Lean checks, five of them refused by the search in the text |
+| `examples.py` | 567 examples, 0 wrong, of which 318 look at the text, the message and the exit code |
+| `against_reference.py` | seeds 1 to 3 with 1,500 pixels each: all agree, and g is within 0.5 of G |
 | `compare.py 20000 2` | the figures are the same, and g is within 0.5 of G |
 | `speed 50000` | about 10 s for a million pixels of ten years on one core, without text. With reading and printing the runner needs about 550 s for a million, given in parts |

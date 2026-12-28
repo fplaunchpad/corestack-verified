@@ -70,5 +70,9 @@ let[@def] lines (number : int) (first : int) (r : answer option) : line list =
     | None -> [{ name = "refused"; numbers = [] }]
     | Some r -> { name = "return_period"; numbers = [r.return_period] } :: { name = "intensity"; numbers = [r.drought_intensity] } :: year_lines first r.all)
 
+(* What goes to standard error when not all pixels of the text have a page. *)
+let[@def] notice (whole : bool) (stop : int) (all : int) : line list =
+  if whole then [] else [{ name = "the input ends or is no pixel; numbers used, and numbers in the text:"; numbers = [stop; all] }]
+
 (* The characters of a line after its name: a blank before each number, and a line end. *)
 let[@def] rec tail (l : int list) : Digits.text = match l with [] -> [10] | v :: later -> 32 :: Digits.written (Bigint.of_int v) (tail later)

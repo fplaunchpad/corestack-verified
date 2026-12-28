@@ -65,6 +65,23 @@ let rec (tail_law @ total) (l : int list) : {u : unit | Digits.numbers Between (
       Digits.numbers_def Between (32 :: Digits.written (Bigint.of_int v) rest);
       (match rest with c :: more -> Digits.read_back v c more; Digits.numbers_def Between rest | [] -> ()))
 
+(* A line has one line end, and it is the last character. *)
+let[@def] rec one_line (t : Digits.text) = match t with [] -> false | c :: later -> if c = 10 then (match later with [] -> true | _ -> false) else one_line later
+
+let rec (digits_in_line @ total) (v : {v : Bigint.t | Bigint.( <= ) 0Z v}) (rest : {r : Digits.text | one_line r}) : {u : unit | one_line (Digits.digits v rest)} =
+  ghost_ (Digits.digits_def v rest;
+    let last = Bigint.modulo v 10Z in
+    let c = 48 + (match Bigint.to_int_opt last with Some d -> d | None -> 0) in
+    one_line_def (c :: rest); if Bigint.( < ) v 10Z then () else digits_in_line (Bigint.div v 10Z) (c :: rest))
+[@@decreases if Bigint.( < ) v 0Z then 0Z else v]
+
+let rec (tail_one_line @ total) (l : int list) : {u : unit | one_line (tail l)} =
+  ghost_ (tail_def l; one_line_def (tail l);
+    match l with
+    | [] -> one_line_def [10]; ()
+    | v :: later -> tail_one_line later; let rest = tail later in let b = Bigint.of_int v in
+      Digits.written_def b rest; digits_in_line (if v < 0 then Bigint.neg b else b) rest; one_line_def (Digits.written b rest); one_line_def (32 :: Digits.written b rest))
+
 (* {1 The lines of a page} *)
 
 let[@def] rec nth_page (l : line list list) (c : int) : line list option = match l with [] -> None | x :: later -> if c = 0 then Some x else nth_page later (c - 1)
@@ -100,12 +117,22 @@ let[@def] page_says (p : line list) (number : int) (first : int) (r : answer opt
             | Some s -> line_is (nth_line p (3 + 12 * j + m)) (title m) (figure (first + j) s m q) q
             | None -> (0 < j && (match nth_result r.all (j - 1) with None -> true | Some _ -> false)) || no_line (nth_line p (3 + 12 * j)))))
 
+(* No message when every pixel of the text has its page. Otherwise one line with the two numbers. *)
+let[@def] message_says (m : line list) (whole : bool) (stop : int) (all : int) (q : int) = ghost_ (
+  if whole then no_line (nth_line m 0)
+  else line_is (nth_line m 0) "the input ends or is no pixel; numbers used, and numbers in the text:" (match q with 0 -> Some stop | 1 -> Some all | _ -> None) q && no_line (nth_line m 1))
+
 type few = {j : int | 0 <= j && j <= 1_000_000_000}
 type twelve = {m : int | 0 <= m && m < 12}
 
 let rec (places_law @ total) (a : row) (n : {n : int | n = 12 || n = 14}) (k : {k : int | 0 <= k && k <= n}) (q : few) : {u : unit | nth_number (places a n k) q === (if q < n - k then Some (item a (k + q)) else None)} =
   ghost_ (places_def a n k; nth_number_def (places a n k) q; if k < n && 0 < q then places_law a n (k + 1) (q - 1); ())
 [@@decreases let k : int = k in let n : int = n in n - k]
+
+let (message_law @ total) (whole : bool) (stop : int) (all : int) (q : few) : {u : unit | message_says (notice whole stop all) whole stop all q} =
+  ghost_ (let m = notice whole stop all in notice_def whole stop all; message_says_def m whole stop all q; nth_line_def m 0; nth_line_def m 1;
+    let l = nth_line m 0 in line_is_def l "the input ends or is no pixel; numbers used, and numbers in the text:" (match q with 0 -> Some stop | 1 -> Some all | _ -> None) q; no_line_def l; no_line_def (nth_line m 1);
+    nth_line_def [] 0; nth_number_def [stop; all] q; nth_number_def [all] (q - 1); nth_number_def [] (q - 2))
 
 let (alone_law @ total) (v : int) (q : few) : {u : unit | nth_number [v] q === alone v q} = ghost_ (nth_number_def [v] q; nth_number_def [] (q - 1); alone_def v q)
 

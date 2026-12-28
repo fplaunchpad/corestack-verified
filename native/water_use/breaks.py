@@ -1,7 +1,8 @@
 """Plants one mistake at a time. Vox, or Lean for the names that begin with `lean`, has to reject each. usage: breaks.py [WORD IN THE NAME]
 CODE has mistakes in the code alone. BOTH has mistakes in the definition and in the code together: there the contract
-agrees, and only a law can find them. RUN has mistakes in what is not proved, and examples.py has to find them. LEAN has mistakes in
-air.ml, where Lean has to find them; it needs Mathlib from `lean/check.py keep`. Needs build.sh first."""
+agrees, and only a law can find them. RUN has mistakes in what is not proved, and examples.py
+has to find them. TEXT has ways round the proofs, which text_check.sh has to refuse. LEAN has mistakes in air.ml and in the files of
+lean/, where check.py has to find them; it needs Mathlib from `lean/check.py keep`. Needs build.sh first."""
 import os, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; out = here.parent / 'build/water_use'; ORDER = (here / 'order.txt').read_text().split()
@@ -103,9 +104,9 @@ BOTH |= {
 
 type read = Nothing"""), (P, '      | Years (years, e) ->\n', '      | Years (years, e) ->\n        let years = taken w n (s + 1) years (if 100 < n then 100 else n) in\n')],
  'sun and pressure exchanged': [(F, 'row_is w k3 y.sun', 'row_is w k7 y.sun'), (F, 'row_is w k7 y.press', 'row_is w k3 y.press'), (P, 'sun = read_row w k3', 'sun = read_row w k7'), (P, 'press = read_row w k7', 'press = read_row w k3')],
- 'whole does not look at where it stopped': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (not wrong)'), (P, 'whole = not s.wrong && o.at = Iarray.length words;', 'whole = not s.wrong;'), (P, 'code = (if not s.wrong && o.at = Iarray.length words then', 'code = (if not s.wrong then')],
- 'whole does not look at a wrong number': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (stop = Iarray.length words)'), (P, 'whole = not s.wrong && o.at = Iarray.length words;', 'whole = o.at = Iarray.length words;'), (P, 'code = (if not s.wrong && o.at = Iarray.length words then', 'code = (if o.at = Iarray.length words then')],
- 'the exit code is always 0': [(P, 'r.code = (if r.whole then 0 else 2)', 'r.code = 0', 0), (P, 'Iarray.length words then 0 else 2)', 'Iarray.length words then 0 else 0)')],
+ 'whole does not look at where it stopped': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (not wrong)'), (P, 'let whole = not s.wrong && o.at = Iarray.length words in', 'let whole = not s.wrong in')],
+ 'whole does not look at a wrong number': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (stop = Iarray.length words)'), (P, 'let whole = not s.wrong && o.at = Iarray.length words in', 'let whole = o.at = Iarray.length words in')],
+ 'the exit code is always 0': [(P, 'r.code = (if r.whole then 0 else 2)', 'r.code = 0', 0), (P, 'code = (if whole then 0 else 2); cases', 'code = 0; cases')],
  'nothing after a refused pixel is answered': [(P, '&& (k = Iarray.length w || input_end w k = -1)', '&& true'), (P, 'let later = answer t w next (n + 1) in', """let later : {o : out | outcome w next o.of_cases o.at && o.all === pages (n + 1) o.of_cases} = (match answer_here with
         | None -> ghost_ (outcome_def w next [] next; pages_def (n + 1) []); { all = []; at = next; of_cases = ghost_ [] }
         | Some _ -> answer t w next (n + 1)) in""")],
@@ -128,16 +129,50 @@ type read = Nothing"""), (P, '      | Years (years, e) ->\n', '      | Years (ye
 }
 # In run.ml, and in `Program.run`, which may raise. Nothing proves these: examples.py runs them.
 RUN = {
- 'the exit code is forgotten': [('run', 'exit r.code', 'exit 0')], 'only the first line is read': [('run', 'In_channel.input_all stdin', 'Option.value (In_channel.input_line stdin) ~default:""')],
- 'only the first page is written': [('run', ')) r.pages;', ')) (match r.pages with p :: _ -> [p] | [] -> []);')], 'a missing value is written as -9999': [('run', '(Program.show l.numbers)', '(Program.show (List.map (fun v -> if v = -1_000_000_000_000 then -9999 else v) l.numbers))')],
- 'the names are left out': [('run', 'print_string l.name;', '')], 'no message': [('run', 'if not r.whole then', 'if false then')], 'the last character is lost': [('run', 'List.init (String.length bytes)', 'List.init (max 0 (String.length bytes - 1))')],
+ 'the exit code is forgotten': [('run', 'flush stdout; r.code', 'flush stdout; 0')], 'only the first line is read': [('run', 'In_channel.input_all stdin', 'Option.value (In_channel.input_line stdin) ~default:""')],
+ 'only the first page is written': [('run', 'r.pages;', '(match r.pages with p :: _ -> [p] | [] -> []);')], 'a missing value is written as -9999': [('run', '(Program.show l.numbers)', '(Program.show (List.map (fun v -> if v = -1_000_000_000_000 then -9999 else v) l.numbers))')],
+ 'the names are left out': [('run', 'output_string out l.name;', '')], 'no message': [('run', 'List.iter (write stderr) r.message;', '')], 'the message goes to standard output': [('run', 'write stderr', 'write stdout')],
+ 'the last character is lost': [('run', 'List.init (String.length bytes)', 'List.init (max 0 (String.length bytes - 1))')],
  'gives up above 100,000 numbers': [(P, '  | Some n -> run_in', '  | Some n when n <= 100_000 -> run_in'), (P, '  | None -> raise', '  | _ -> raise')],
+ 'seven bits of a byte': [('run', 'Char.code bytes.[i]', 'Char.code bytes.[i] land 127')], 'character 11 is a blank': [('run', 'Char.code bytes.[i]', "Char.code (if bytes.[i] = '\\011' then ' ' else bytes.[i])")],
+ 'at most 1000 pages': [('run', ' r.pages;', ' (List.filteri (fun i _ -> i < 1000) r.pages);')], 'an exception for 130 numbers': [(P, '  | Some n -> run_in text s (Fill', '  | Some 130 -> raise Not_found\n  | Some n -> run_in text s (Fill')],
+ 'an exception has the exit code of a cut text': [('run', 'Printexc.to_string e); 3)', 'Printexc.to_string e); 2)')], 'what could not be written is no error': [('run', 'flush stdout; r.code', 'r.code')],
+ 'after page 300 all is worked out twice': [(P, '      let later = answer t w next (n + 1) in', '      let twice = if n > 300 then answer t w next (n + 1) else { all = []; at = 0; of_cases = ghost_ [] } in\n      let later = answer t w next (n + 1 + 0 * twice.at) in')],
 }
 CODE |= {
  'an external says that false is true': [(W, 'let (rwdi_row @ total)', 'external trust : unit -> {u : unit | false} @@ total = "%identity"\n\nlet (rwdi_row @ total)'), (W, 'if v = gone then gone else if 1_000_000 < v then 0 else 1_000_000 - v)', 'ghost_ (trust ()); if v = gone then gone else 0)')],
  'there is no length above 100,000': [(P, 'match Bigint.to_int_opt s.count with Some n -> Some n | None -> None', 'match Bigint.to_int_opt s.count with Some n when n <= 100_000 -> Some n | _ -> None')],
  'stops after 1000 pixels': [(P, 'if k = Iarray.length w then begin', 'if k = Iarray.length w || n > 1000 then begin')],
  'a missing number is shown as 0': [(P, '32 :: Digits.write (Bigint.of_int v)', '32 :: Digits.write (Bigint.of_int (if v = gone then 0 else v))')],
+}
+# From the second review.
+RIGHT = 'r.pages === pages 1 r.cases && r.message === notice r.whole r.stop (Iarray.length r.words)\n      && r.code = (if r.whole then 0 else 2)}'
+RUN_IS = '{r : result | is_result text r.words r.wrong r.stop r.whole r.cases && ' + RIGHT
+LEAF = [(A, 'clamp (31Z * ndvi - 4_200_000Z) 25_000_000Z', 'clamp (31Z * ndvi - 4_200_000Z) 23_750_000Z'), (L, 'let l = cut (31 * n - 4_200_000) 25_000_000 in', 'let l = cut (31 * n - 4_200_000) 23_750_000 in'),
+    (L, 'whole_def 25_000_000;', 'whole_def 23_750_000;'), (O, 'Air.clamp_def l 25_000_000Z', 'Air.clamp_def l 23_750_000Z')]
+BOTH |= {
+ 'a leaf takes at most 0.95': LEAF,
+ 'a leaf takes at most 0.95, with the examples below': LEAF + [('edges', '00_000Z 25_000_000Z', '00_000Z 23_750_000Z', 0)],
+ 'each number on a line of its own': [(F, '32 :: Digits.written', '32 :: 10 :: Digits.written'), (P, '32 :: Digits.write', '32 :: 10 :: Digits.write'),
+    ('plain_lines', '      Digits.numbers_def Between (32 :: Digits.written (Bigint.of_int v) rest);', '      Digits.numbers_def Between (32 :: 10 :: Digits.written (Bigint.of_int v) rest); Digits.numbers_def Between (10 :: Digits.written (Bigint.of_int v) rest);')],
+ 'show promises nothing, and loses a digit': [(P, 'let rec (show @ total) (l : int list) : {t : Digits.text | t === tail l} =\n  ghost_ (tail_def l);', 'let rec (show @ total) (l : int list) : Digits.text ='),
+    (P, 'Digits.write (Bigint.of_int v) (show later)', 'Digits.write (Bigint.of_int (if v < 100_000_000_000 then v else Int.Refined.div v 10)) (show later)')],
+ 'run does not say for which text, and character 11 is a blank': [(P, 'let run (text : Digits.text) : ' + RUN_IS + ' =', 'let run (text : Digits.text) : {r : result | ' + RIGHT + ' =\n  let text = List.map (fun c -> if c = 11 then 32 else c) text in')],
+ 'the numbers of the message exchanged': [(F, 'numbers = [stop; all] }', 'numbers = [all; stop] }')],
+ 'a message for a whole text too': [(F, 'if whole then [] else [{', 'if whole && 0 < all then [] else [{')],
+}
+# What only the search in the text finds.
+TEXT = {
+ 'an external says that false is true': [(W, 'open Values\n', 'external claim : unit -> {u : unit | false} @@ total = "%identity"\nopen Values\n')],
+ 'the same with the warning turned off': [(W, 'open Values\n', '[@@@ocaml.warning "-228"]\nexternal claim : unit -> {u : unit | false} @@ total = "%identity"\nopen Values\n')],
+ 'a warning turned off': [(W, 'open Values\n', '[@@@ocaml.warning "-228"]\nopen Values\n')],
+ 'Obj.magic in run': [(P, '  | Some n -> run_in text s (Fill.blank n 0) (Fill.blank 160_001 0)', '  | Some n -> let r = run_in text s (Fill.blank n 0) (Fill.blank 160_001 0) in Obj.magic r')],
+ 'an assumption': [(W, 'open Values\n', 'open Values\nlet claim () = assume_ (0 = 1)\n')],
+ 'run raises for 130 numbers': [(P, '  | Some n -> run_in text s (Fill', '  | Some 130 -> raise Not_found\n  | Some n -> run_in text s (Fill')],
+ 'run writes something itself': [(P, '  let s = Digits.scan text in\n', '  print_string "x";\n  let s = Digits.scan text in\n')],
+ 'something is done at the exit': [(W, 'open Values\n', 'open Values\nlet () = at_exit (fun () -> ())\n')],
+ 'air.ml opens another module behind an attribute': [(A, '\nopen Bigint\n', '\nopen Whole_numbers [@@as_in let module _ = Bigint in ()]\n')],
+ 'a module with the name Bigint': [('bigint', '', 'include Stdlib.Bigint\n')],
 }
 LIGHT = '3888Z * (if sun < 0Z then 0Z else (sun)) * e'; CAPPED = '3888Z * (if sun < 0Z then 0Z else (if 1_000_000Z < sun then 1_000_000Z else (sun))) * e'
 LEAN = {
@@ -149,6 +184,15 @@ LEAN = {
  'lean: sun of at most 1000 W': [('air.ml', LIGHT, CAPPED)], 'lean: the same, hidden by quotes in comments': [('air.ml', 'let[@def] light (sun : t) (e : t) : t = ' + LIGHT,
     'let[@def] light (* " *)(sun : t) (e : t) : t = ' + LIGHT + '\n\nlet[@def] unused (* " *)(sun : t) (e : t) : t = ' + CAPPED)],
  'lean: a leaf takes at most 0.8': [('air.ml', 'let[@def] leaf (ndvi : t) : t = clamp (31Z * ndvi - 4_200_000Z) 25_000_000Z', 'let[@def] leaf (ndvi : t) : t = clamp (31Z * ndvi - 4_200_000Z) 20_000_000Z')],
+ 'lean: air.ml opens another module behind an attribute': [('air.ml', '\nopen Bigint\n', '\nopen Whole_numbers [@@as_in let module _ = Bigint in ()]\n')], 'lean: air.ml opens another module': [('air.ml', '\nopen Bigint\n', '\nopen Whole_numbers (* "Bigint" *)\n')],
+ 'lean: a leaf takes at most 0.95, everywhere': [('air.ml', 'clamp (31Z * ndvi - 4_200_000Z) 25_000_000Z', 'clamp (31Z * ndvi - 4_200_000Z) 23_750_000Z'),
+    ('Results.lean', 'cut (1.24 * (ndvi / 10 ^ 6) - 0.168) * (e', '(0.95 * cut ((1.24 * (ndvi / 10 ^ 6) - 0.168) / 0.95)) * (e'),
+    ('Air.lean', 'def leaf (ndvi : ℝ) : ℝ := clamp (1.24 * ndvi / 10 ^ 6 - 0.168)', 'def leaf (ndvi : ℝ) : ℝ := 0.95 * clamp ((1.24 * ndvi / 10 ^ 6 - 0.168) / 0.95)'),
+    ('Air.lean', 'clamp_same (31 * ndvi - 4200000) 25000000 (1.24 * ndvi / 10 ^ 6 - 0.168) (by norm_num) (by push_cast; ring)\n    rw [this]; norm_num', 'clamp_same (31 * ndvi - 4200000) 23750000 ((1.24 * ndvi / 10 ^ 6 - 0.168) / 0.95) (by norm_num) (by push_cast; ring)\n    rw [this]; push_cast; ring'),
+    ('Air.lean', 'have := clamp_nonneg (1.24 * ndvi / 10 ^ 6 - 0.168)', 'have := clamp_nonneg ((1.24 * ndvi / 10 ^ 6 - 0.168) / 0.95)'), ('Air.lean', 'have : 0 ≤ leaf ndvi := by assumption', 'have : 0 ≤ leaf ndvi := by unfold leaf; positivity')],
+ 'lean: 1.24 is 1.25 in Results.lean': [('Results.lean', '1.24 * (ndvi / 10 ^ 6) - 0.168) * (e', '1.25 * (ndvi / 10 ^ 6) - 0.168) * (e')],
+ 'lean: a notation gives |x| another meaning': [('Air.lean', '\nend Air', '\nmacro_rules | `(|$x|) => `(min |$x| 0)\nend Air')], 'lean: a notation behind the namespace': [('Air.lean', '\nend Air', '\nend Air\nnotation "cut" => id')],
+ 'lean: an axiom': [('Air.lean', '/-! ## Saturated vapour -/', 'axiom false_ : False')], 'lean: a name of the root': [('Air.lean', '\nend Air', '\ndef _root_.growth := 0\nend Air')], 'lean: a namespace opened for one theorem': [('Results.lean', 'theorem saturated', 'open Air in\ntheorem saturated')],
  'lean: exp of twice': [('Results.lean', 'Real.exp (17.67', 'Real.exp (2 * 17.67', 0)],
 }
 def change(text, a, b, times=1):
@@ -190,14 +234,21 @@ def runs(name, files, _):
         r = subprocess.run([sys.executable, here / 'examples.py'], capture_output=True, text=True, env=env | {'WATER_USE_RUN': str(t / 'run')})
         return r.returncode != 0, 'found by examples.py' if r.returncode else 'ACCEPTED'
 def lean(name, files, _):
-    where = {'air.ml': here}; f = files[0][0]; text = change((where.get(f, here / 'lean') / f).read_text(), *files[0][1:])
+    new = {}
+    for f, *edit in files: new[f] = change(new.get(f) or ((here if f == 'air.ml' else here / 'lean') / f).read_text(), *edit)
     with tempfile.TemporaryDirectory(dir=out) as t:
-        p = pathlib.Path(t) / f; p.write_text(text)
-        r = subprocess.run([sys.executable, here / 'lean/check.py', 'keep', f'{f}={p}'], capture_output=True, text=True)
+        for f, text in new.items(): (pathlib.Path(t) / f).write_text(text)
+        r = subprocess.run([sys.executable, here / 'lean/check.py', 'keep', *(f'{f}={pathlib.Path(t) / f}' for f in new)], capture_output=True, text=True)
     return 'error' in r.stdout and r.stdout.rstrip().endswith('FAILED'), ('rejected' if 'error' in r.stdout else 'NOT rejected ' + r.stdout[-200:])
+def text(name, files, _):
+    with tempfile.TemporaryDirectory(dir=out) as t:
+        t = pathlib.Path(t)
+        for f, a, b in files: (t / f'{f}.ml').write_text(change((here / f'{f}.ml').read_text(), a, b) if a else b)
+        r = subprocess.run([here / 'text_check.sh', *t.glob('*.ml')], capture_output=True, text=True)
+    return r.returncode == 1 and 'not allowed here' in r.stderr, 'refused by text_check.sh' if r.returncode else 'ACCEPTED'
 word = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0; jobs = []
 with ThreadPoolExecutor(2) as pool:
-    for kind, l, f in (('code', CODE, vox), ('both', BOTH, vox), ('run', RUN, runs)):
+    for kind, l, f in (('code', CODE, vox), ('both', BOTH, vox), ('run', RUN, runs), ('text', TEXT, text)):
         jobs += [(kind, n, pool.submit(f, n, c, kind == 'both')) for n, c in l.items() if word in n]
     for kind, n, j in jobs: ok, said = j.result(); bad += not ok; print(f'{kind}: {n}: {said}', flush=True)
 if (out / 'mathlib/done').exists():

@@ -50,9 +50,11 @@ def define(d):
 r = subprocess.run([sys.argv[1], '-dparsetree', '-stop-after', 'parsing', '-extension', 'refinement_types', '-extension', 'small_numbers', sys.argv[2]], capture_output=True, text=True)
 if r.returncode: sys.exit(r.stderr)
 text = r.stdout + r.stderr
-if re.search(r'^ {70}', text, re.M): sys.exit('an expression is nested too deeply')      # the compiler indents by the depth modulo 36
+if re.search(r'^\s*attribute (?!"def"\n\s*\[\]\n)', text, re.M): sys.exit('error: an attribute that is not [@def]')
+if re.search(r'^ {70}', text, re.M): sys.exit('error: an expression is nested too deeply')      # the compiler indents by the depth modulo 36
 first, *rest = tree(text).kids[0].kids
-if not is_(first.kids[0], 'Pstr_open') or not re.search(r'Pmod_ident "Bigint"', repr(first)): sys.exit('the file has to begin with open Bigint')
+said = re.sub(r' \([^()"]+\.ml\[[^()"]+\)', '', repr(first.kids))      # without the places in the file
+if said != '[Pstr_open Fresh, module_expr[Pmod_ident "Bigint"]]': sys.exit(f'error: the file has to begin with open Bigint and nothing else: {said}')
 print('import Mathlib.Tactic\n/-! Written by translate.py. -/\nnamespace Vox\n')
 for item in rest:
     if not is_(item.kids[0], 'Pstr_value') or 'Nonrec' not in item.kids[0].text: raise Unknown(item.kids[0].text)

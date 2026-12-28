@@ -285,6 +285,42 @@ let (frost @ total) (y : {y : year | item y.sun 3 = 230_000 && item y.ndvi 3 = 6
     let _ : {u : unit | Air.below 200_000Z (-800Z) 1_202Z 650Z 4_300Z = 11_376_662_297_000_000_000_000_000_000_000_000_000_000Z} = () in
     ())
 
+(* 6. Just below the NDVI where a leaf takes in all: 7,712,827. *)
+let (below_cap @ total) (y : {y : year | item y.sun 3 = 230_000 && item y.ndvi 3 = 941_935 && item y.warm 3 = 297_500 && item y.cold 3 = 289_500 && item y.damp 3 = 1_200_000 && item y.press 3 = 92_000 && y.kind = 12}) (g : {g : int | growth_says 0 y 3 g}) : {u : unit | 7_712_827 <= g && g <= 7_712_828} =
+  ghost_ (growth_says_def 0 y 3 g; month_missing_def 0 y 3; no_class_def 0 12; green_def y 3; 
+    col_e_def 12; col_cold_def 12; col_mild_def 12; col_damp_def 12; col_dry_def 12; usual_vapour ();
+    let bg = Bigint.of_int g in
+    Air.close_def 230_000Z 941_935Z 297_500Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z bg;
+    Air.moist_def 1_200_000Z; Air.light_def 230_000Z 1_044Z; Air.leaf_def 941_935Z; Air.mild_def 289_500Z (-800Z) 1_202Z;
+    Air.clamp_def 24_999_985Z 25_000_000Z; Air.clamp_def 24_350Z 20_020Z;
+    Air.below_def 1_200_000Z (-800Z) 1_202Z 650Z 4_300Z;
+    Air.above_def 3_046_619_438_931Z 230_000Z 941_935Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z; Air.damp_air_def 3_046_619_438_931Z 1_200_000Z 92_000Z 650Z 4_300Z; Air.clamp_def 188_928_804_320_992_698_400_000Z 228_685_640_000_000_000_000_000Z;
+    let _ : {u : unit | Air.above 3_046_619_438_931Z 230_000Z 941_935Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z = 88_278_833_984_397_657_858_831_600_714_636_748_800_000_000_000Z} = () in
+    Air.above_def 3_046_619_438_935Z 230_000Z 941_935Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z; Air.damp_air_def 3_046_619_438_935Z 1_200_000Z 92_000Z 650Z 4_300Z; Air.clamp_def 188_928_804_320_742_084_000_000Z 228_685_640_000_000_000_000_000Z;
+    let _ : {u : unit | Air.above 3_046_619_438_935Z 230_000Z 941_935Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z = 88_278_833_984_280_555_826_183_839_228_050_688_000_000_000_000Z} = () in
+    let _ : {u : unit | gone = -1_000_000_000_000} = () in let _ : {u : unit | not (month_missing 0 y 3)} = () in
+    let _ : {u : unit | Air.close 230_000Z 941_935Z 297_500Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z bg} = () in
+    let _ : {u : unit | Air.below 1_200_000Z (-800Z) 1_202Z 650Z 4_300Z = 11_445_716_282_000_000_000_000_000_000_000_000_000_000Z} = () in
+    ())
+
+(* 6. From there on, up to 1,000,000: 7,712,832. *)
+let (full_leaf @ total) (y : {y : year | item y.sun 3 = 230_000 && 941_936 <= item y.ndvi 3 && item y.ndvi 3 <= 1_000_000 && item y.warm 3 = 297_500 && item y.cold 3 = 289_500 && item y.damp 3 = 1_200_000 && item y.press 3 = 92_000 && y.kind = 12}) (g : {g : int | growth_says 0 y 3 g}) : {u : unit | 7_712_832 <= g && g <= 7_712_833} =
+  ghost_ (growth_says_def 0 y 3 g; month_missing_def 0 y 3; no_class_def 0 12; green_def y 3; 
+    col_e_def 12; col_cold_def 12; col_mild_def 12; col_damp_def 12; col_dry_def 12; usual_vapour ();
+    let bg = Bigint.of_int g in let bn = Bigint.of_int (item y.ndvi 3) in
+    Air.close_def 230_000Z bn 297_500Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z bg;
+    Air.moist_def 1_200_000Z; Air.light_def 230_000Z 1_044Z; Air.leaf_def bn; Air.mild_def 289_500Z (-800Z) 1_202Z;
+    Air.clamp_def (Bigint.sub (Bigint.mul 31Z bn) 4_200_000Z) 25_000_000Z; Air.clamp_def 24_350Z 20_020Z;
+    Air.below_def 1_200_000Z (-800Z) 1_202Z 650Z 4_300Z;
+    Air.above_def 3_046_619_438_931Z 230_000Z bn 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z; Air.damp_air_def 3_046_619_438_931Z 1_200_000Z 92_000Z 650Z 4_300Z; Air.clamp_def 188_928_804_320_992_698_400_000Z 228_685_640_000_000_000_000_000Z;
+    let _ : {u : unit | Air.above 3_046_619_438_931Z 230_000Z bn 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z = 88_278_886_951_729_828_896_728_938_752_000_000_000_000_000_000Z} = () in
+    Air.above_def 3_046_619_438_935Z 230_000Z bn 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z; Air.damp_air_def 3_046_619_438_935Z 1_200_000Z 92_000Z 650Z 4_300Z; Air.clamp_def 188_928_804_320_742_084_000_000Z 228_685_640_000_000_000_000_000Z;
+    let _ : {u : unit | Air.above 3_046_619_438_935Z 230_000Z bn 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z = 88_278_886_951_612_726_793_819_915_520_000_000_000_000_000_000Z} = () in
+    let _ : {u : unit | gone = -1_000_000_000_000} = () in let _ : {u : unit | not (month_missing 0 y 3)} = () in
+    let _ : {u : unit | Air.close 230_000Z bn 297_500Z 289_500Z 1_200_000Z 92_000Z 1_044Z (-800Z) 1_202Z 650Z 4_300Z bg} = () in
+    let _ : {u : unit | Air.below 1_200_000Z (-800Z) 1_202Z 650Z 4_300Z = 11_445_716_282_000_000_000_000_000_000_000_000_000_000Z} = () in
+    ())
+
 (* 10. *)
 let (ratios @ total) () : {u : unit | round 2_500_000_000 5_000 = 500_000 && round 2_000_000 3 = 666_667 && round 6_000_000_000 5_000 = 1_200_000} =
   ghost_ (Plain.round_says 2_500_000_000 5_000; Plain.Exact.nearest_def 2_500_000_000 5_000 (round 2_500_000_000 5_000); Plain.round_says 2_000_000 3; Plain.Exact.nearest_def 2_000_000 3 (round 2_000_000 3);

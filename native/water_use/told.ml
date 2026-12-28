@@ -123,13 +123,14 @@ let (run_says @ total) (text : Digits.text @ ghost)
         ends_wrong all = r.wrong && (match number_at all e with Some v -> e < Iarray.length r.words && item r.words e = v | None -> Iarray.length r.words <= e))
       && case_stands r.words 0 r.cases r.stop c && stops_right r.words r.stop
       && r.whole = (r.stop = Iarray.length r.words && not r.wrong) && r.code = (if r.whole then 0 else 2)
+      && message_says r.message r.whole r.stop (Iarray.length r.words) q
       && (match nth_case r.cases c, nth_page r.pages c with
           | Some x, Some p -> input_stands r.words (pixel_begins r.words 0 c) x.input e n b e && page_right x.input x.answer p c n k j m q f
           | None, None -> true
           | _ -> false)} =
   let r = Program.run_in text s space room in
   ghost_ (is_result_def text r.words r.wrong r.stop r.whole r.cases; case_law r.words 0 r.cases r.stop 1 c;
-    array_law r.words r.wrong 0 (Digits.numbers Between text) e; cases_law r.words 0 r.cases r.stop c; case_stands_def r.words 0 r.cases r.stop c; stops_right_def r.words r.stop;
+    array_law r.words r.wrong 0 (Digits.numbers Between text) e; cases_law r.words 0 r.cases r.stop c; case_stands_def r.words 0 r.cases r.stop c; stops_right_def r.words r.stop; message_law r.whole r.stop (Iarray.length r.words) q;
     let t = Vapour.table room in
     match nth_case r.cases c, nth_page r.pages c with
     | Some x, Some p ->
@@ -168,3 +169,14 @@ let (run_refused @ total) (text : Digits.text @ ghost)
     match nth_case result.cases c with
     | Some x -> is_answer_def x.input x.answer; (match x.answer with None -> Some (flaw_of x.input) | Some _ -> None)
     | None -> None) }
+
+(* {1 What run.ml calls} *)
+
+(* The characters that are written for a line are read back as its numbers, and are one line. *)
+let (show_says @ total) (l : int list) : {t : Digits.text | Digits.numbers Between t === listed l && one_line t} =
+  let t = Program.show l in ghost_ (tail_law l; tail_one_line l); t
+
+(* When [Program.run] returns, it is what [run_in] promises, for the text that it was given. *)
+let run_is (text : Digits.text) :
+    {r : result | is_result text r.words r.wrong r.stop r.whole r.cases && r.pages === pages 1 r.cases && r.message === notice r.whole r.stop (Iarray.length r.words)
+      && r.code = (if r.whole then 0 else 2)} = Program.run text

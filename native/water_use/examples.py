@@ -1,5 +1,5 @@
-"""The 14 worked examples of the rule, run. Every number is copied from rule_2.md."""
-import subprocess
+"""The 14 worked examples of the rule, run, with every number copied from rule_2.md. Then the ends of each range, and the text."""
+import os, subprocess
 from pixels import M, RUN, numbers, run
 USUAL = dict(sun=230_000, warm=297_500, cold=289_500, damp=1_200_000, press=92_000, ndvi=600_000, aet=2500, pet=5000)
 def year(kind=12, **o):
@@ -90,6 +90,25 @@ text('a length that leads beyond the end', good.replace(' 12 2500', ' 1200 2500'
 many = say(numbers(2022, [year()] * 100)); text('9 pixels of 100 years, over 100,000 numbers', '\n'.join([many] * 9), [R] * 9, 0); text('100,000 years', say(numbers(2022, [year()] * 100_000)) + ' ' + good, [N, R], 0)
 missing = say(numbers(2022, [year(kind=M, aet=M)])); out = subprocess.run([RUN], input=missing, capture_output=True, text=True).stdout.split('\n'); want.append(('missing', None, None))
 if out[6] != ' '.join(['g'] + ['-1000000000000'] * 14) or out[4] != 'aet -1000000000000': wrong.append(('missing', out[4:7]))
+# what holds run.ml and the parts of program.ml that are not total: each byte, each length of the season, many pixels, the message, exceptions
+def raw(name, given, right, **o):
+    try: r = subprocess.run([RUN], input=given, timeout=20, **{'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | o); got = right(r)
+    except subprocess.TimeoutExpired: got = 'no end in 20 s'
+    want.append((name, None, None)); wrong.extend([] if got is True else [(name, got)])
+lines = lambda r: r.stdout.decode().split('\n')
+said = lambda used, all: f'the input ends or is no pixel; numbers used, and numbers in the text: {used} {all}\n'.encode()
+for b in range(256):
+    blank = b in (9, 10, 13, 32); raw(f'byte {b}', good.encode().replace(b' ', bytes([b]), 1), lambda r: (r.returncode, r.stdout.count(b'pixel')) == ((0, 1) if blank else (2, 0)) or r)
+for k in range(1, 13):
+    for n in (1, 2, 3):       # pixels of 128 to 353 numbers
+        raw(f'season of {k}, {n} years', say(numbers(2022, [year(aet=1500)] * n, season=list(range(k, 0, -1)), dry=k, need=k)).encode(),
+            lambda r: (r.returncode, lines(r)[1:3], r.stdout.count(b'year ')) == (0, ['return_period 1000', 'intensity 300000'], n) or r)
+raw('1500 pixels', '\n'.join(say(numbers(2022, [year(aet=k)])) for k in range(1500)).encode(), lambda r: (r.returncode, [l for l in lines(r) if l[:4] in ('aet ', 'pixe')]) == (0, [l for k in range(1500) for l in (f'pixel {k + 1}', f'aet {365 * k}')]) or 'wrong lines')
+raw('1500 refused', b'0 0 0 0 0 0 0 0 0 0 0\n' * 1500, lambda r: (r.returncode, lines(r)[:-1]) == (0, [l for k in range(1500) for l in (f'pixel {k + 1}', 'refused')]) or 'wrong lines')
+raw('message', (good + ' 5').encode(), lambda r: r.stderr == said(132, 133) or r.stderr); raw('message for nothing read', b'x', lambda r: r.stderr == said(0, 0) or r.stderr); raw('no message', good.encode(), lambda r: r.stderr == b'' or r.stderr)
+with open(os.devnull) as closed: raw('nowhere to write', good.encode(), lambda r: (r.returncode, r.stderr[:9]) == (3, b'no answer') or r, stdout=closed)
+check('MAI of 10^11', y0('mai'), [10**11] * 12, year(aet=100_000, pet=1)); check('WUE of 7.7 10^9', y0('wue'), [7_712_832_000] * 12, year(aet=1, ndvi=1_000_000))
+for n, g in ((941_934, 7_712_818), (941_935, 7_712_827), (941_936, 7_712_832), (10**6, 7_712_832)): growth(f'leaf cap {n}', g, ndvi=n)
 asked = [w for w in want if w[1]]
 wrong += [(n, got, e) for (n, f, e), r in zip(asked, run(ask)) for got in [f(r) if r is not None or 'refused' in n or e in (True, False) else None] if got != e]
 for w in wrong: print('WRONG', *w)

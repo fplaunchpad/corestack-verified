@@ -1,8 +1,10 @@
-(* Reads the numbers of pixels from standard input and writes the lines of the results. Not proved. *)
+(* Reads the numbers of pixels from standard input and writes the lines of the results. Not proved. The exit code is that of
+   [Program.run], or 3 for an exception: then what was written is not all. *)
+let write out (l : Format.line) = output_string out l.name; List.iter (output_byte out) (Program.show l.numbers)
 let () =
-  set_binary_mode_in stdin true;
-  let bytes = In_channel.input_all stdin in
-  let r = Program.run (List.init (String.length bytes) (fun i -> Char.code bytes.[i])) in
-  List.iter (List.iter (fun (l : Format.line) -> print_string l.name; List.iter (output_byte stdout) (Program.show l.numbers))) r.pages;
-  if not r.whole then Printf.eprintf "the input ends or is no pixel after number %d of %d\n" r.stop (Iarray.length r.words);
-  exit r.code
+  exit (match
+      set_binary_mode_in stdin true;
+      let bytes = In_channel.input_all stdin in
+      let r = Program.run (List.init (String.length bytes) (fun i -> Char.code bytes.[i])) in
+      List.iter (List.iter (write stdout)) r.pages; List.iter (write stderr) r.message; flush stdout; r.code
+    with code -> code | exception e -> prerr_endline ("no answer: " ^ Printexc.to_string e); 3)

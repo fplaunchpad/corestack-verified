@@ -20,8 +20,9 @@ let[@def] rec pages (n : int) (cases : case list) : line list list =
   match cases with [] -> [] | c :: later -> lines n c.input.first c.answer :: pages (n + 1) later
 
 (* [pages] is what is written. [wrong] says that the words end at something that is no number, and [whole]
-   that every pixel of the text has its page. [code] is the exit code. [cases] is there for the proof alone. *)
-type result = { words : words; wrong : bool; pages : line list list; stop : int; whole : bool; code : int; cases : case list @@ ghost }
+   that every pixel of the text has its page. [message] goes to
+   standard error, and [code] is the exit code. [cases] is there for the proof alone. *)
+type result = { words : words; wrong : bool; pages : line list list; stop : int; whole : bool; message : line list; code : int; cases : case list @@ ghost }
 
 let[@def] is_result (text : Digits.text) (words : words @ immutable total) (wrong : bool) (stop : int) (whole : bool) (cases : case list) =
   Digits.are_in words wrong 0 (Digits.numbers Digits.Between text) && outcome words 0 cases stop && whole = (not wrong && stop = Iarray.length words)
@@ -111,14 +112,16 @@ let rec (answer @ total) (t : Vapour.table) (w : words) (k : {k : int | 0 <= k &
       { all = page :: later.all; at = later.at; of_cases = ghost_ (case :: later.of_cases) }
 [@@decreases let k : int = k in let n : int = Iarray.length w in if k <= n then n - k else 0]
 
-(* It ends for every text, and does not raise. [space] and [room] give arrays of the right length. *)
+(* It ends for every text, without an exception. [space] and [room] give arrays of the right length. *)
 let (run_in @ total) (text : Digits.text @ ghost)
     (s : {s : Digits.seen | Digits.onto s.back (Digits.ending s.wrong) === Digits.numbers Digits.Between text && s.count = Digits.many s.back})
     (space : {a : int iarray | Bigint.equal (Bigint.of_int (Iarray.length a)) s.count}) (room : {a : int iarray | Iarray.length a = 160_001}) :
-    {r : result | is_result text r.words r.wrong r.stop r.whole r.cases && r.pages === pages 1 r.cases && r.code = (if r.whole then 0 else 2)} =
+    {r : result | is_result text r.words r.wrong r.stop r.whole r.cases && r.pages === pages 1 r.cases && r.message === notice r.whole r.stop (Iarray.length r.words)
+      && r.code = (if r.whole then 0 else 2)} =
   let words = Digits.words text s space in
   let o = answer (Vapour.table room) words 0 1 in
-  let r = { words; wrong = s.wrong; pages = o.all; stop = o.at; whole = not s.wrong && o.at = Iarray.length words; code = (if not s.wrong && o.at = Iarray.length words then 0 else 2); cases = ghost_ o.of_cases } in
+  let whole = not s.wrong && o.at = Iarray.length words in
+  let r = { words; wrong = s.wrong; pages = o.all; stop = o.at; whole; message = notice whole o.at (Iarray.length words); code = (if whole then 0 else 2); cases = ghost_ o.of_cases } in
   ghost_ (is_result_def text words r.wrong r.stop r.whole r.cases);
   r
 
@@ -131,9 +134,10 @@ let rec (show @ total) (l : int list) : {t : Digits.text | t === tail l} =
   ghost_ (tail_def l);
   match l with [] -> [10] | v :: later -> 32 :: Digits.write (Bigint.of_int v) (show later)
 
-(* Not proved to end: [Fill.blank] raises when there is no memory for the array, and so does this for a text with more
+(* Not proved to end: [Fill.blank] stops when there is no memory for the array, and so does this for a text with more
    numbers than any array has places. *)
-let run (text : Digits.text) : {r : result | is_result text r.words r.wrong r.stop r.whole r.cases && r.pages === pages 1 r.cases && r.code = (if r.whole then 0 else 2)} =
+let run (text : Digits.text) : {r : result | is_result text r.words r.wrong r.stop r.whole r.cases && r.pages === pages 1 r.cases && r.message === notice r.whole r.stop (Iarray.length r.words)
+      && r.code = (if r.whole then 0 else 2)} =
   let s = Digits.scan text in
   ghost_ (Digits.positive s.back);
   match length s with
