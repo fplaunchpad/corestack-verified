@@ -243,6 +243,49 @@ let rec (bad_told @ total) (sheds : int) (last : {n : int | 1 <= n && n <= 60}) 
           (match cells sheds last (above later (i - 1)) (line + 1) all with Cells more -> Areas.whole_def (c :: more) | Bad _ -> ())
       end)
 
+(* The areas of the first [n] lines: the second number of each. *)
+let[@def] rec land_above (l : lines) (n : int) (sum : Bigint.t) : Bigint.t =
+  match l with [] -> sum | w :: later -> if n <= 0 then sum else land_above later (n - 1) (match w with Some w -> Bigint.add sum (Bigint.of_int (value w 2)) | None -> sum)
+
+let rec (land_above_is @ total) (sheds : int) (last : {n : int | 1 <= n && n <= 60}) (l : lines) (n : {n : amount | many l n}) (line : int) (before : start) (i : amount) :
+    {u : unit | match cells sheds last (above l i) line before with Bad _ -> true | Cells c -> land_above l i before = Bigint.add before (Areas.whole c)} = ghost_ (
+  let some = above l i in
+  above_def l i; land_above_def l i before; cells_def sheds last some line before; many_def l n; Areas.whole_def [];
+  match l with
+  | [] -> ()
+  | w :: later ->
+    if i = 0 then () else
+    match cell_of sheds last w with
+    | Wrong _ -> ()
+    | Cell c ->
+      accepted_is sheds last w 1; accepted_def sheds last w c 1; (match w with Some w -> value_def w 1; value_def w 2; (match w with _ :: r -> value_def r 1 | [] -> ()) | None -> ());
+      let all = Bigint.add before (Bigint.of_int c.area) in
+      if Bigint.( < ) 1_000_000_000_000_000_000Z all then () else begin
+        land_above_is sheds last later (n - 1) (line + 1) all (i - 1);
+        match cells sheds last (above later (i - 1)) (line + 1) all with Bad _ -> () | Cells more -> Areas.whole_def (c :: more)
+      end)
+
+(* With one line more. *)
+let rec (land_next @ total) (l : lines) (i : amount) (sum : Bigint.t) :
+    {u : unit | land_above l (i + 1) sum = (match nth_line l i with Some (Some w) -> Bigint.add (land_above l i sum) (Bigint.of_int (value w 2)) | _ -> land_above l i sum)} =
+  land_above_def l i sum; land_above_def l (i + 1) sum; nth_line_def l i;
+  match l with
+  | [] -> ()
+  | w :: later -> let next = (match w with Some w -> Bigint.add sum (Bigint.of_int (value w 2)) | None -> sum) in land_above_def later 0 next; if i = 0 then () else land_next later (i - 1) next
+
+(* Reason 24 is no reason of a line alone. *)
+let (why_range @ total) (sheds : int) (last : int) (w : int list option) : {u : unit | match cell_of sheds last w with Wrong y -> y <> 24 | Cell _ -> true} = ghost_ (
+  cell_of_def sheds last w; match w with Some (_ :: _ :: rest) -> found_in_def rest; (match rest with 1 :: words -> (match read_pixel words with Some p -> fault_range p | None -> ()) | _ -> ()) | _ -> ())
+
+let rec (above_all @ total) (l : lines) (n : {n : amount | many l n}) : {u : unit | above l n === l} = above_def l n; many_def l n; match l with [] -> () | _ :: later -> above_all later (n - 1)
+let rec (above_nth @ total) (l : lines) (n : amount) (i : {i : amount | i < n}) : {u : unit | nth_line (above l n) i === nth_line l i} =
+  above_def l n; nth_line_def l i; nth_line_def (above l n) i; match l with [] -> () | _ :: later -> if i = 0 then () else above_nth later (n - 1) (i - 1)
+let rec (above_many @ total) (l : lines) (n : {n : amount | many l n}) (i : {i : amount | i <= n}) : {u : unit | many (above l i) i} =
+  above_def l i; many_def l n; many_def (above l i) i; match l with [] -> () | _ :: later -> if i = 0 then () else above_many later (n - 1) (i - 1)
+
+let rec (is_there @ total) (l : lines) (n : {n : amount | many l n}) (i : {i : amount | i < n}) : {u : unit | match nth_line l i with Some _ -> true | None -> false} =
+  many_def l n; nth_line_def l i; match l with [] -> () | _ :: later -> if i = 0 then () else is_there later (n - 1) (i - 1)
+
 (* {1 The output}  For each watershed, from 1 on, a line for each year, from 1 on, of 16 numbers. *)
 
 let[@def] rec years_of (l : cell list) (k : int) (last : int) (t : int) : Digits.text = if 1 <= t && t <= last && last <= 60 then append (joined (row l k t)) (years_of l k last (t + 1)) else []

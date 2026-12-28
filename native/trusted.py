@@ -13,6 +13,7 @@ ATTRIBUTES = {'decreases', 'inductive', 'def', 'inline', 'immediate_all_void_con
 ALLOWED = {  # file: the lines that are allowed there, and why
     'native/zones/maps_spec.ml': {'external code_of : char -> int @@ total = "%identity"'},                                                    # a character is stored as its code
     'native/land_cover_years/map_spec.ml': {'external code : char -> {v : int | 0 <= v && v <= 255} @@ total = "%identity" [@@warning "-228"]'},  # the same
+    'native/hazards/text_spec.ml': {'external code_of : char -> {v : int | 0 <= v && v <= 255} @@ total = "%identity" [@@warning "-228"]'},  # the same
     'native/outline/outline_map.ml': {'external size : string -> int @@ total = "%string_length"', 'external code : char -> int @@ total = "%identity"',
         'external byte : (s : string) -> {i : int | 0 <= i && i < size s} -> char @@ total = "%string_safe_get"'},                             # reads with a test of the place
     'native/wcs.ml': {'external inflate : string -> bytes -> bool = "esg_inflate"', 'Raster.{grid={w;h;x;y;dx;dy;epsg=4326};pixels=Bytes.unsafe_to_string data}'},                                                          # unpacks a download; not proved

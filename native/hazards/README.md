@@ -3,8 +3,8 @@
 The [rule](../../experiments/coverage/hazards/rule.md) in Vox, with all arguments: the pixel (steps 1 to 7), the areas of a watershed (step 8), rain minus evapotranspiration (section 7) and the fire figures (section 8). These are entries 164, 169, 172, 173, 176 to 181 and 204 of the catalogue.
 
 ```
-native/hazards/build.sh            # proves everything, links the runner and tests it, about 25 s
-python3 native/hazards/breaks.py   # 145 deliberate mistakes, about 6 min
+native/hazards/build.sh            # proves everything, links the runner and tests it, about 35 s
+python3 native/hazards/breaks.py   # 166 deliberate mistakes, about 8 min
 ```
 
 ## Input and output
@@ -46,20 +46,41 @@ The program prints `done` and ends with 0, also when lines were refused. It ends
 
 ## Proved
 
-**The program gives the definition.** `Program.first` and `Program.next` hand out the output piece by piece. What is still to come is always the piece and what comes after it, there is less of it each time, and the end comes only when nothing is left. `Told.all_pieces`: all pieces together are `Text_spec.output` of the characters of the input. A place can be used once. All proved code is `@ total`: it ends and cannot raise an error or print.
+**The program gives the definition.** `Program.first` and `Program.next` hand out the output piece by piece. What is still to come is always the piece and what comes after it, there is less of it each time, and the end comes only when nothing is left. `Told.all_pieces`: all pieces together are `Text_spec.output` of the characters of the input. A place can be used once. All proved code is `@ total`: it ends, and it raises and prints nothing, as long as there is memory and stack.
 
 **In other words, for what is written.** The second wording has its limits as numbers and uses the types of the definition.
 
 | Law | What it says |
 |---|---|
-| `lines_told` | the lines, put behind one another with a line feed between, are the input, and none has a line feed |
-| `numbers_told` | the numbers of a line: the text is cut at blanks, and each piece judged alone |
-| `answers_told` | answer i stands behind those of the lines before it, and nothing between |
-| `line_told` | for every line of `answers`. Refused with 1, or with 2 when no question is written so, or with a reason that holds, with the year of the wrong value, while no reason with a smaller number holds; else no reason holds. The numbers are in the places of the table, and are read back from the characters, with one blank between two |
-| `pixel_told` | the figures of a pixel, below |
-| `balance_is`, `mean_is`, `largest_is` | sections 7 and 8 |
-| `map_told` | the output of `areas`: pixel i is line i + 2, and there is no other; each figure; the order of the lines; or the line that is refused with a reason that holds, where all lines above are accepted. For inputs of up to 10^15 characters |
-| `nothing_wrong` | an accepted line of a map has nothing wrong |
+| `answers_told` | the whole output of `answers`, for every input: the lines put behind one another with a line feed between are the numbers of its characters, none has a line feed, and the output is one piece for each line, in the same order and nothing else. Each piece is right for its line, in the words of `line_told` |
+| `map_told` | the whole output of `areas`, for inputs of up to 10^15 characters: the same cut into lines; pixel i is line i + 2 and there is no other; each figure; the order of the lines. Or `refused LINE WHY`: the reason holds for that line, no reason holds for a line above, and the areas above are within the limit |
+| `line_told` | one line. Refused with 1; with 2 when no question is written so; with a reason that holds, with the year of the wrong value, while no reason with a smaller number holds; else no reason holds. The numbers are in the places of the table, and are read back from the characters, with one blank between two |
+| `numbers_told`, `number_told` | the text is cut at blanks and each piece judged alone. Its value is the sum of its digits times powers of ten. From 2^62 on it counts as 2^62 - 1, from -2^62 down as -2^62 |
+| `character_told` | each character alone, by its number: 9, 10, 13 and 32 cut, 48 to 57 are 0 to 9, 45 is a minus in front of a digit, and any other makes a word that is no number. Of these only 10 ends a line |
+| `pixel_told`, `balance_is`, `mean_is`, `largest_is` | the figures, below |
+
+**Each number that is written, and its second statement.** All of them decide and add up with functions of their own. A mean or quotient is said as an inequality in which a half goes up.
+
+| Line | Number | Second statement |
+|---|---|---|
+| pixel | z of each year | `z_says` |
+| | forest or not | `wood` |
+| | length, first and last year | `period_says` |
+| | baseline, c | `usual_sum`, `usual_years`, `some_base`, `Exact.nearest` |
+| | state | `score_says`, with `held` and `year_is` |
+| | resistance, its class | `hold_says`, `hold_class_says` |
+| | resilience, its class | `again_says`, `again_class_says` |
+| | the two mean classes | `Means.hold_says`, `Means.again_says` |
+| balance | each month | `month_says` |
+| fire | mean, days | `mean_says` |
+| | largest | `largest_says` |
+| refused | the reason | `pixel_wrong`, `water_wrong`, `fires_wrong`; for 1 `some_bad`; for 2 `words_of` |
+| map | watershed, year | `row_says`, and their order `sheds_of` |
+| | each of the 14 areas | `figure_says`, with `in_column`, `add_up` and `land_of`; `add_to_whole` |
+| map refused | the line | `map_says`: nothing is wrong above it |
+| | the reason | `line_wrong`; for 20 `header_right`; for 24 `land_above` |
+
+No number is held by examples only. The word `refused` is a list of codes in the law, and `done` and the messages of `run.ml` are tested.
 
 **The figures of a pixel** (`pixel_says` in [told_pixel.ml](told_pixel.ml)), for every accepted pixel and every year:
 
@@ -74,30 +95,35 @@ The program prints `done` and ends with 0, also when lines were refused. It ends
 
 ## Tested only
 
-- `run.ml` asks to the end and writes each piece once. `runner_test.py` checks exact bytes, exit codes, a missing file, a folder as a file, a file of 4.8 MB and one of 510 MB, a longer old output, unknown words, no room for the output, and a standard output that cannot be written.
-- All examples of the rule, a value on both sides of every limit and each value of each argument (157 lines), in `examples.py`. They are run and not proved.
+- `run.ml` asks to the end and writes each piece once. `runner_test.py` checks exact bytes, exit codes, a missing file, a folder as a file, a file of 4.8 MB and one of 510 MB, a map of 2,000,000 lines, the longest line of an answer (10,890 characters), a longer old output, unknown words, no room for the output, and a standard output that cannot be written. A runner that goes wrong only above 510 MB would not be found.
+- That `code_of` gives each byte its number: each of the 256 bytes in five places of a line.
+- All examples of the rule, values on both sides of the limits, and each value of each argument (157 lines), in `examples.py`. They are run and not proved.
 - 20,000 made-up pixels and 60 maps against the rule written once more in Python on fractions. The same author wrote it.
 - [against_reference.py](against_reference.py): the built program against [reference/hazards](../../reference/hazards/README.md), which another author wrote from the rule alone. With seeds 1 to 3, 20,000 cases each, no figure differs: about 40,000 pixels, 4,600 fire figures, 2,300 balances and 6,500 maps, and 7,900 refusals. Which reason a refusal names is not compared.
-- `breaks.py`: 108 mistakes in the definition, and in the code too where that is apart, are found by the laws; 22 in the code alone by the contract; 15 in `run.ml` by `runner_test.py`. A mistake counts as found when a proof fails, and not when a type does. That a proof fails does not show that the law is false; five changes that are no mistake are accepted.
+- `breaks.py`: 122 mistakes in the definition, and in the code too where that is apart, are found by the laws; 23 in the code alone by the contract. `runner_test.py` finds 21 in `run.ml`. A mistake counts as found when a proof fails, and not when a type does. That a proof fails does not show that the law is false; five changes that are no mistake are accepted.
 
 ## Holes that reviews found before
 
 | Kind | Here |
 |---|---|
-| Refuses everything | `line_told` and `map_told`: a refusal has a reason that holds. `read_back`: every question can be written and is read. The mistake "every pixel is refused" is found |
+| Refuses everything | `answers_told` and `map_told`: a refusal has a reason that holds. `read_back`: a question whose lists have the lengths that stand before them is read from its numbers |
 | Empty after a refusal | lines of `answers` do not depend on one another. One refused line refuses a whole map, and the law says which and why |
-| Same mistake twice | the second wording shares no limit, tie, window or table with the definition. The laws about lines do name `Questions.read`, `reply` and `Areas_spec.cells`; `stands`, `words_of`, `reason_holds` and `accepted` tie these to the numbers. For reason 24 the law uses `cells` and `Areas.whole` for the area of the lines above. One author wrote both wordings |
+| Same mistake twice | the second statements of the table use no function by which the definition decides or adds up. The laws about lines do name `Questions.read`, `read_pixel` and `reply`, to say which question and answer they mean; `words_of`, `stands`, `pixel_says` and `line_wrong` tie these to the numbers. `lines_from` is named and `cut_into` says what it is. `codes_told` and `character_told` say with single numbers what `digits.ml` makes of a character. One author wrote both wordings |
 | One direction | refusals, missing values, the period and each class are said both ways |
 | Length or outside | the length of each answer, of each line of a map, and which lines and pixels there are |
-| Empty hypothesis | `line_told` has none. `map_told` asks for at most 10^15 characters, a year from 1 to 60 and a column from 1 to 14; for a year after `end` it says nothing of figures, as there are none |
-| Claims too much | the first reason is proved for `answers`. For a line of a map only that the reason named holds |
+| Empty hypothesis | `answers_told` asks for a line number of at most 10^15. `map_told` asks for at most 10^15 characters, a year from 1 to 60 and a column from 1 to 14; for a year after `end` it says nothing of figures, as there are none |
+| Claims too much | that the first reason is named is proved for `answers`. For the first line of a map that is refused, only that the reason holds. The laws speak of the characters handed out by the program and not of the file OUT: `run.ml` writes them |
 | Unlinked argument | with results in place of a pixel (`0 n ...`) nobody checks that they are those of a pixel, only that they can be. Resistance and resilience themselves are not in such a line. The arguments may differ from pixel to pixel, except `end` |
-| The runner is not proved | `run.ml`, 14 lines of code: see above. 15 mistakes in it are found by the test |
+| The runner is not proved | `run.ml`, 14 lines of code: see above. 21 mistakes in it are found by the test |
 | May stop or never end | all proved code ends. Time, memory and stack are not proved. The loop in `run.ml` is not proved to end |
 
 ## Trusted
 
-Vox and Z3, and the array library of Vox with its view of a string. In this folder there is no trusted step: `build.sh` ends when [trusted.py](../trusted.py) finds one. Characters become numbers in a table written in OCaml (`Text_spec.code`). That the rule is what the team wants, or what the code of CoRE Stack does, was not looked at.
+Vox and Z3, and the array library of Vox with its view of a string.
+
+One line in this folder, in [text_spec.ml](text_spec.ml): `external code_of : char -> {v : int | 0 <= v && v <= 255} @@ total = "%identity"`. It states that a character has a number from 0 to 255, always the same one, and that taking it does not fail. That this is the number of the byte in the file (55 for `7`) is how OCaml stores a character; the proofs take the number as it comes. The warning about it is switched off in this line alone. `build.sh` ends with an error when [trusted.py](../trusted.py) does not finish, or finds any other such step in this folder.
+
+That the rule is what the team wants, or what the code of CoRE Stack does, was not looked at.
 
 ## How the rule was read
 
@@ -105,7 +131,7 @@ Vox and Z3, and the array library of Vox with its view of a string. In this fold
 - Without a baseline `M` is returned, and c is still the number of years found.
 - The next year of `end` is `end` + 1, also when `end` is below Y. z is returned for all Y years.
 - An argument out of range is refused also where it has no effect.
-- The rule lets any reason be named. The first in the order of the table is, except that a map looks at watershed and area before the pixel, and at reason 2 before all of these. A missing argument, area or watershed is out of range, not missing data.
+- The rule lets any reason be named. `answers` names the first in the order of the table (proved). A map names, in this order: 1, 2, watershed, area, then the reasons of a pixel or 25 for results, then 23, and 24 last. So 25 comes before 23. That order for a map is not proved. A missing argument, area or watershed is out of range, not missing data.
 - A pixel in no watershed counts for the limit of 10^18, and one with bad values refuses the map.
 - The rule does not say how a map is given. Here a pixel comes with its lists or with its results. A map without pixels is accepted. A number of years outside 0 to 1000, or not three numbers for each, is reason 2.
 - A resilience that is `M` with class 0 (no loss) and one with all four `M` (state not 4) are told apart by the class.
@@ -118,7 +144,7 @@ Vox and Z3, and the array library of Vox with its view of a string. In this fold
 
 ## Library
 
-Used unchanged: `rounding` (every division), and `values`, which `digits.ml` needs. `digits.ml` is a copy of the one in `native/land_cover_years`, `product.ml` of the one in `native/water_use`, and `characters.ml` of the one in `native/class_areas`.
+Used unchanged: `rounding` (every division), and `values`, which `digits.ml` needs. `digits.ml` is a copy of the one in `native/land_cover_years`, `product.ml` of the one in `native/water_use`, and `characters.ml` of the one in `native/class_areas`, with its own statement of a number beyond 63 bits.
 
 | Did not fit | On what | Smallest change |
 |---|---|---|

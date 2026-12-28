@@ -2,11 +2,11 @@
 
 type characters = char iarray
 
-(* The code of each character that a number or a line can have, and 0 for any other. *)
-let[@def] code (c : char) =
-  match c with
-  | '0' -> 48 | '1' -> 49 | '2' -> 50 | '3' -> 51 | '4' -> 52 | '5' -> 53 | '6' -> 54 | '7' -> 55 | '8' -> 56 | '9' -> 57
-  | '-' -> 45 | ' ' -> 32 | '\t' -> 9 | '\r' -> 13 | '\n' -> 10 | _ -> 0
+(* The number of a character, from 0 to 255: OCaml stores it as this number. This line is trusted. *)
+external code_of : char -> {v : int | 0 <= v && v <= 255} @@ total = "%identity" [@@warning "-228"]
+
+(* What stands for a character in a text. Which numbers are digits, blanks and the minus is in digits.ml. *)
+let[@def] code (c : char) : int = code_of c
 
 (* Character [i], and -1 where there is none. *)
 let[@def] at (b : characters) (i : int) = match Vox_iarray.at b i with Some c -> code c | None -> -1

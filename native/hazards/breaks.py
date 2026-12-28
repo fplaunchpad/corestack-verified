@@ -99,6 +99,25 @@ CODE = {
  'zeros are left out': [(D, 'let c = 48 + Int.Refined.rem v 10 in\n  if v < 10', 'let c = 48 + Int.Refined.rem v 10 in\n  if v < 1')], 'the minus is lost': [(D, '-> 45 :: small_digits (-n) rest', '-> small_digits (-n) rest')], 'a minus alone is 0': [(D, '| Sign -> { back; count; wrong = true }\n     | Figures', '| Sign -> { back; count; wrong = false }\n     | Figures')], 'the numbers from the last to the first': [(P, 'gather before (ghost_ (Digits.Number (v, l))) (v :: after)', 'gather before (ghost_ (Digits.Number (v, l))) (Questions.append after [v])')],
  'any text of characters is accepted': [(P, 'if s.wrong then begin', 'if false then begin')],
 }
+# From the first review.
+SAT = '4_611_686_018_427_387_903'
+def big(v): return [(D, f'then {SAT}\n', f'then {v}\n'), (D, f'then {SAT} else -small', f'then {v} else -small'), (D, f'Size.nearest false 9_999_999_999_999_999_999Z = {SAT}', f'Size.nearest false 9_999_999_999_999_999_999Z = {v}')]
+LINES = 'Answers -> answers (lines_from b 0) |'; FIRST = '| Answers -> ghost_ (is_work_def (View.contents s) (Lines 0); to_come_def (View.contents s) (Lines 0)); { work = Lines 0 }'
+BOTH |= {
+ 'a number above 63 bits is missing': big('(-1_000_000_000_000)'), 'a number above 63 bits is 0': big('0'),
+ 'a first character of another kind is skipped': [(T, LINES, 'Answers -> answers (lines_from b (if 0 < Iarray.length b && at b 0 = 0 then 1 else 0)) |'), (P, FIRST, '| Answers -> let i = if 0 < View.length s && character s 0 = 0 then 1 else 0 in ghost_ (is_work_def (View.contents s) (Lines i); to_come_def (View.contents s) (Lines i)); { work = Lines i }')],
+ 'no answers when the input ends with a minus': [(T, LINES, 'Answers -> if 0 < Iarray.length b && at b (Iarray.length b - 1) = 45 then [] else answers (lines_from b 0) |'),
+   (P, FIRST, '| Answers -> if 0 < View.length s && character s (View.length s - 1) = 45 then begin ghost_ (is_work_def (View.contents s) Nothing; to_come_def (View.contents s) Nothing); { work = Nothing } end else begin ghost_ (is_work_def (View.contents s) (Lines 0); to_come_def (View.contents s) (Lines 0)); { work = Lines 0 } end')],
+ 'the limit is 10^17': [(R, 'Bigint.( < ) 1_000_000_000_000_000_000Z all', 'Bigint.( < ) 100_000_000_000_000_000Z all'), (P, 'if 1_000_000_000_000_000_000 < all', 'if 100_000_000_000_000_000 < all')],
+}
+CODE['land in no watershed is not in the limit'] = [(P, 'let all = area + c.area in', 'let all = area + (if c.shed = 0 then 0 else c.area) in')]
+# A character that is taken for another one.
+def taken(n, m): return [(T, '(c : char) : int = code_of c', f'(c : char) : int = if code_of c = {n} then {m} else code_of c')]
+BOTH |= {
+ 'a form feed is a blank': taken(12, 32), 'byte 160 is a blank': taken(160, 32), 'an underscore is a 0': taken(95, 48), 'a capital O is a 0': taken(79, 48), 'a 3 is a 4': taken(51, 52), 'a tab is no character': taken(9, 0), 'a plus is a minus': taken(43, 45), 'byte 0 ends a line': taken(0, 10),
+ 'seven bits of a byte': [(T, '(c : char) : int = code_of c', '(c : char) : int = if 128 <= code_of c then code_of c - 128 else code_of c')],
+}
+READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'
 # The same in other words: no mistake, and every proof has to hold.
 SAME = {
  'the edges in the other order': s('- p.edge < x && x < p.edge', 'x < p.edge && - p.edge < x'), 'the classes of a loss': s('(if h <= g then 1 else 2)', '(if g < h then 2 else 1)'), '95% as 19 twentieths': s('100 * v < 95 * b.s then 1', '20 * v < 19 * b.s then 1'),
@@ -110,6 +129,12 @@ RUN = {
  'a failure to close is hidden': [('run', 's ch; close_out ch;', 's ch; close_out_noerr ch;')], 'the output is not closed': [('run', 's ch; close_out ch;', 's ch;')], 'files that fail end with 0': [('run', 'exit 3', 'exit 0')], 'an unknown word ends with 0': [('run', 'exit 1', 'exit 0')], 'other words are answers': [('run', '("answers" | "areas") as word', 'word')],
  'nothing is printed': [('run', 'print_endline "done"; ', '')], 'the standard output is not closed': [('run', 'print_endline "done"; close_out stdout', 'print_string "done\\n"')], 'at most 64 KB are read': [('run', 'In_channel.input_all in', '(fun c -> let b = Bytes.create 65536 in Bytes.sub_string b 0 (input c b 0 65536)) in')],
  'only the first line is read': [('run', 'In_channel.input_all in', '(fun c -> Option.value (In_channel.input_line c) ~default:"") in')], 'the output is opened before the input': [('run', 'let s = In_channel.with_open_bin file In_channel.input_all in\n      let ch = open_out_bin out in', 'let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in')],
+}
+RUN |= {
+ 'a byte order mark is accepted': [('run', READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')],
+ 'a map ends after 100,000 lines': [('run', 'let write command s ch =', 'let write command s ch =\n  let n = ref 0 in'), ('run', 'List.iter (fun v ->', 'incr n; if command = Text_spec.Areas && !n > 100_000 then () else List.iter (fun v ->')],
+ 'the word area gives answers': [('run', '("answers" | "areas") as word', '("answers" | "areas" | "area") as word')], 'a form feed becomes a blank': [('run', READ, READ + " let s = String.map (fun c -> if c = '\\012' then ' ' else c) s in")],
+ 'an answer is cut at 8,000 characters': [('run', 'List.iter (fun v -> output_char ch (Char.chr v)) t', 'List.iteri (fun i v -> if i < 8_000 then output_char ch (Char.chr v)) t')], 'an answer is cut at 10,889 characters': [('run', 'List.iter (fun v -> output_char ch (Char.chr v)) t', 'List.iteri (fun i v -> if i < 10_889 then output_char ch (Char.chr v)) t')],
 }
 def trial(job):
     kind, name, changes = job; dir = pathlib.Path(tempfile.mkdtemp(prefix='hazards-break-'))

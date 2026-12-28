@@ -33,6 +33,20 @@ same(call('answers', one), '500 5 1000\n', 'no last line end'); same(call('answe
 same(call('answers', b'3 1 1 5 1 1\xc2\xa0\n\x00\n'), 'refused 1\nrefused 1\n', 'other bytes'); same(call('answers', lines([pixel([0, 20], None, [500_000, 400_000, 450_000], **A)])),
     '-1000000000000 -1000000000000 1 1 2 1 2 500000 1 2 -1000000000000 -1000000000000 -1000000000000 -1000000000000 4 -5000 -2000 1 2 1 2\n', 'a pixel')
 
+# each byte in place of a blank, in front of a line, in place of its first digit and at its end. Only a tab, a line feed, a return and a blank cut a line
+for v in range(256):
+    c = bytes([v]); d = 48 <= v <= 57; gap = v in (9, 13, 32); five = '500 5 1000\n'
+    for text, good, number, minus in [(b'3 1 1' + c + b'5 1 1\n', gap, 'refused 2', 1), (c + b'3 1 1 5 1 1\n', gap or v == 48, 'refused 2', 2), (b'3 1 1 5 1 1' + c, gap or v == 10, 'refused 44' if d else '', 1)]:
+        want = 'refused 2\nrefused 2\n' if v == 10 and text.startswith(b'3 1 1\n') else 'refused 2\n' + five if v == 10 and text[0] == 10 else five if good else number + '\n' if d else f'refused {minus if v == 45 else 1}\n'
+        if text[-1:] == c and d: want = f'500 5 {1000 * (10 + v - 48)}\n'
+        same(call('answers', text), want, f'byte {v} in {text!r}')
+    same(call('answers', b'3 1 1 ' + c + b' 1 1\n'), f'{100 * (v - 48)} {v - 48} 1000\n' if d else 'refused 2\n' + 'refused 2\n' * (v == 10) if gap or v == 10 else 'refused 1\n', f'byte {v} alone')
+same(call('answers', b'\xef\xbb\xbf' + one.encode()), 'refused 1\n', 'a byte order mark'); same(call('answers', one + '\n-'), '500 5 1000\nrefused 1\n', 'a minus at the end'); same(call('answers', 'x' + one), 'refused 1\n', 'a letter in front')
+for v in (2**62 - 1, 2**62, 2**63, 2**64 + 1, 2**64, 10**30, -2**62, -2**62 - 1, -2**63, -2**64, -10**30):   # no number wraps round
+    same(call('answers', f'3 1 1 {v} 1 1\n3 {v} 1 1 1 1\n3 1 1 1 1 {v}\n'), 'refused 43\nrefused 42\nrefused 44\n', str(v)); same(call('areas', f'1 1\n{v} 1 0 0\n'), 'refused 2 21\n', f'{v} in a map')
+same(call('answers', '3 1 1 ' + '0' * 30 + '5 1 1\n'), '500 5 1000\n', 'zeros in front'); full = call('answers', lines([water(60, [M] * 726, [0] * 726)])); same((full, len(full)), (say([M] * 726) + '\n', 10_890), 'the longest line of an answer')
+same(call('areas', '1000000 2\n'), ''.join(f'{k} {t}' + f' {M}' * 14 + '\n' for k in range(1, 1_000_001) for t in (1, 2)), 'a million watersheds'); call('area', one, 1); call('areass', one, 1); call('Answers', one, 1)
+
 # example 14 and the limits of a map
 def cell(shed, area, *years): return [shed, area, 0, len(years), *(v for y in years for v in y)]
 B0, B3 = (0, M, M), (3, M, M)

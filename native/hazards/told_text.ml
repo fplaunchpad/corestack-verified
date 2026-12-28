@@ -17,6 +17,26 @@ let (numbers_told @ total) (text : Digits.text) :
     {u : unit | let l = Characters.cut text in all_numbers (Digits.numbers Digits.Between text) === (if Characters.some_bad l then None else Some (Characters.values l))} =
   Characters.said_is Digits.Between text; pieces_say (Characters.cut text)
 
+(* Each code alone. A blank (32), a tab (9), a return (13) and a line feed (10) are no word, 48 to 57 are the numbers 0 to 9, and
+   every other code is a word that is no number, the minus (45) too. Behind a minus each digit counts below 0, and no other code can stand in front of a digit. *)
+let[@def] digit_of (c : int) : int option =
+  match c with 48 -> Some 0 | 49 -> Some 1 | 50 -> Some 2 | 51 -> Some 3 | 52 -> Some 4 | 53 -> Some 5 | 54 -> Some 6 | 55 -> Some 7 | 56 -> Some 8 | 57 -> Some 9 | _ -> None
+
+let[@def] is_gap (c : int) = match c with 32 | 9 | 13 | 10 -> true | _ -> false
+
+let (codes_told @ total) (c : int) :
+    {u : unit | all_numbers (Digits.numbers Digits.Between [c]) === (if is_gap c then Some [] else match digit_of c with Some d -> Some [d] | None -> None)
+      && all_numbers (Digits.numbers Digits.Between [c; 55]) === (if is_gap c then Some [7] else if c = 45 then Some [-7] else match digit_of c with Some d -> Some [10 * d + 7] | None -> None)} =
+  let n = Digits.numbers Digits.Between in
+  is_gap_def c; digit_of_def c; Digits.blank_def c; Digits.is_digit_def c; Digits.is_minus_def c; Digits.blank_def 55; Digits.is_digit_def 55;
+  let size = Digits.Size.longer 0Z c in let more = Digits.Size.longer size 55 in let seven = Digits.Size.longer 0Z 55 in
+  Digits.Size.longer_def 0Z c; Digits.Size.longer_def size 55; Digits.Size.longer_def 0Z 55;
+  Digits.Size.nearest_def false size; Digits.Size.nearest_def false more; Digits.Size.nearest_def false seven; Digits.Size.nearest_def true seven;
+  Digits.numbers_def Digits.Between [c]; Digits.numbers_def Digits.Between [c; 55]; Digits.numbers_def Digits.Between [55]; Digits.numbers_def Digits.Minus [55]; Digits.numbers_def Digits.Between []; Digits.numbers_def Digits.Minus [];
+  Digits.numbers_def (Digits.Digits (false, size)) []; Digits.numbers_def (Digits.Digits (false, size)) [55]; Digits.numbers_def (Digits.Digits (false, more)) [];
+  Digits.numbers_def (Digits.Digits (false, seven)) []; Digits.numbers_def (Digits.Digits (true, seven)) [];
+  all_numbers_def (n [c]); all_numbers_def (n [c; 55]); all_numbers_def Digits.End; all_numbers_def Digits.Wrong
+
 (* {1 How an answer is written} *)
 
 (* What stands before the next character: 0 a blank or nothing, 1 a minus, 2 a digit, 3 a digit 0 that begins its number.
@@ -91,3 +111,39 @@ let rec (lines_told @ total) (b : characters) (i : {i : int | 0 <= i && i <= Iar
     end else no_feed_at b i (n - 1)
   end else ()
 [@@decreases let i : int = i in Iarray.length b - i]
+
+(* {1 The characters}  By their numbers alone: 32, 9 and 13 are blanks, 10 is the line feed, 45 the minus, 48 to 57 are the digits, and all others are none of these. *)
+type sort = Blank | Feed | Minus_sign | Digit of int | Other
+let[@def] sort_of (n : int) : sort =
+  match n with
+  | 32 | 9 | 13 -> Blank | 10 -> Feed | 45 -> Minus_sign
+  | 48 -> Digit 0 | 49 -> Digit 1 | 50 -> Digit 2 | 51 -> Digit 3 | 52 -> Digit 4 | 53 -> Digit 5 | 54 -> Digit 6 | 55 -> Digit 7 | 56 -> Digit 8 | 57 -> Digit 9
+  | _ -> Other
+
+(* A character alone, and in front of a 7. *)
+let (character_told @ total) (c : char) :
+    {u : unit | let read (l : int list) = all_numbers (Digits.numbers Digits.Between l) in
+      match sort_of (code_of c) with
+      | Blank | Feed -> read [code c] === Some [] && read [code c; 55] === Some [7]
+      | Minus_sign -> read [code c] === None && read [code c; 55] === Some [-7]
+      | Digit d -> read [code c] === Some [d] && read [code c; 55] === Some [10 * d + 7]
+      | Other -> read [code c] === None && read [code c; 55] === None} =
+  code_def c; let n = code_of c in sort_of_def n; is_gap_def n; digit_of_def n; codes_told n
+
+(* The numbers of the characters of the input from [i] up to and without [stop]. *)
+let[@def] rec bytes (b : characters) (i : int) (stop : int) : Digits.text = if i < 0 || i >= stop then [] else (match Vox_iarray.at b i with Some c -> code_of c | None -> -1) :: bytes b (i + 1) stop
+[@@decreases let i : int = i in let stop : int = stop in if i < 0 || i >= stop then 0 else stop - i]
+let rec (bytes_are @ total) (b : characters) (i : int) (stop : int) : {u : unit | chars b i stop === bytes b i stop} =
+  chars_def b i stop; bytes_def b i stop; at_def b i; (match Vox_iarray.at b i with Some c -> code_def c | None -> ()); if 0 <= i && i < stop then bytes_are b (i + 1) stop else ()
+[@@decreases let i : int = i in let stop : int = stop in if 0 <= i && i < stop then stop - i else 0]
+
+(* The input without a line feed that ends it. *)
+let[@def] without_end (b : characters) = let n : int = Iarray.length b in match Vox_iarray.at b (n - 1) with Some c -> (match sort_of (code_of c) with Feed -> n - 1 | _ -> n) | None -> n
+let (end_told @ total) (b : characters) : {u : unit | stop_of b = without_end b} =
+  let n : int = Iarray.length b in stop_of_def b; without_end_def b; at_def b (n - 1); Vox_iarray.at_outside b (n - 1); if 0 < n then Vox_iarray.at_get b (n - 1) else ();
+  match Vox_iarray.at b (n - 1) with Some c -> code_def c; sort_of_def (code_of c) | None -> ()
+
+(* The input is cut into these lines: nothing is lost and none is cut once more. *)
+let[@def] cut_into (b : characters) (l : Digits.text list) : bool @ ghost = ghost_ (no_feeds l && glued l === bytes b 0 (without_end b) && (match l with [] -> Iarray.length b = 0 | _ -> 0 < Iarray.length b))
+let (cut_told @ total) (b : characters) : {u : unit | cut_into b (lines_from b 0)} =
+  let l = lines_from b 0 in cut_into_def b l; stop_of_def b; lines_told b 0; end_told b; bytes_are b 0 (stop_of b)
