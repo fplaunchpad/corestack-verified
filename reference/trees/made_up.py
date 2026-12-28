@@ -2,7 +2,7 @@
 
     python made_up.py [FIRST [COUNT]]
 
-Makes the cases of the seeds FIRST (default 0) to FIRST + COUNT - 1 (default 11,000) and prints
+Makes the cases of the seeds FIRST (default 0) to FIRST + COUNT - 1 (default 12,000) and prints
 how often each branch, limit, argument, shape and refusal is reached. A name with count 0 was
 not reached.
 
@@ -123,9 +123,12 @@ def near_a_step(r, w, h, half):
 # ---------------------------------------------------------------- one maker for each function
 
 def sides_of_rows(r):
-    if r.random() < 0.2:
+    if r.random() < 0.3:
         return r.choice([
-            ['91', '1/3600', '1/3600', 2], ['-89.999', '1/100', '1/100', 2], ['89.99999', '1/3600', '1/3600', 1],
+            ['61', '1/3600', '1/3600', 2], ['-59.999', '1/100', '1/100', 2], ['60', '1/3600', '1/3600', 1],
+            [str(60 + Fraction(1, 7200)), '1/3600', '1/3600', 1], [str(60 + Fraction(1, 7199)), '1/3600', '1/3600', 1],
+            [str(-60 + Fraction(1, 7200)), '1/3600', '1/3600', 1], [str(-60 + Fraction(1, 7201)), '1/3600', '1/3600', 1],
+            ['1/7200', '60001/222638982', '1/3600', 1], ['60001/442297104', '1/3600', '60001/221148552', 1],
             ['10', '0', '1/3600', 1], ['10', '1/3600', '-1/3600', 1], ['10', '1/200000', '1/3600', 1],
             ['10', '1/3600', '1/100', 1], ['10', '1/3600', '1/3600', 0]])
     latitude = r.choice([Fraction(r.randint(-60_000_000, 60_000_000), 10 ** 6), Fraction(r.randint(6, 38)), Fraction(0)])
@@ -149,6 +152,10 @@ def trees_of_years(r):
 
 def trees_on_25m(r):
     return class_maps(r, 1, 12) + [r.choice(['tree', 'class'])]
+
+
+def trees_of_years_on_25m(r):
+    return class_maps(r, 3, 9) + [r.choice(['tree', 'class'])]
 
 
 def trees_of_glc(r):
@@ -205,26 +212,28 @@ def canopy(r):
     kind = r.choice(['density', 'height'])
     h, w = size(r, 6)
     return [any_map(r, h, w, [0, 1, 2, M] + ([3] if kind == 'height' else [])), any_map(r, h, w, [0, 1, 1, M]),
-            kind, r.choice(['drop', 'name'])]
+            kind, r.choice(['drop', 'name']), r.choice(UNKNOWN)]
 
 
 def overall_change(r):
     h, w = size(r, 8)
     changes = r.choice([[0, 1, 2, 3, 4, 5, M], [0, 1, 1, 1, 3], [1]])
-    return [any_map(r, h, w, changes), any_map(r, h, w, changes), any_map(r, h, w, [*range(-2, 6), M]),
-            r.choice(['drop', 'name']), r.choice(['order', 'open'])]
+    return [any_map(r, h, w, changes), any_map(r, h, w, changes), any_map(r, h, w, [*range(-2, 6), M, M, M]),
+            r.choice(['drop', 'name']), r.choice(['order', 'open']), r.choice(UNKNOWN)]
 
 
 MAKERS = [sides_of_rows, trees_of_classes, trees_of_years, trees_on_25m, trees_of_glc, patches, change_of_patches,
-          context, context_of_years, canopy, overall_change]
+          context, context_of_years, canopy, overall_change, trees_of_years_on_25m]
 
 # For each function, what its arguments are, so that one of them can be spoiled.
 KINDS = {
     'trees_of_classes': ['map'], 'trees_of_years': ['map', 'map', 'map', 'word'], 'trees_on_25m': ['map', 'word'],
+    'trees_of_years_on_25m': ['map', 'map', 'map', 'word'],
     'trees_of_glc': ['any map'], 'change_of_patches': ['map', 'map'],
     'patches': ['map', 'side', 'side', 'area', 'join', 'least', 'length', 'word', 'word'],
     'context': ['map', 'side', 'side', 'length', 'word', 'word'], 'context_of_years': ['map', 'map', 'map', 'word'],
-    'canopy': ['map', 'map', 'word', 'word'], 'overall_change': ['map', 'map', 'map', 'word', 'word']}
+    'canopy': ['map', 'map', 'word', 'word', 'word'],
+    'overall_change': ['map', 'map', 'map', 'word', 'word', 'word']}
 LIMITS = {'side': (1_000, 1_000_000), 'area': (1, 10 ** 11), 'least': (1, 10 ** 16), 'length': (1, 1_000_000)}
 
 
@@ -289,8 +298,9 @@ def matters(name, args, result):
     before = trees.seen.copy()
     places = {'patches': {'join': 4, 'least': 5, 'width': 6, 'gaps': 7, 'outside': 8},
               'context': {'circle': 3, 'gaps': 4, 'outside': 5}, 'trees_of_years': {'vote': 3},
-              'trees_on_25m': {'vote': 1}, 'context_of_years': {'tie': 3}, 'canopy': {'blank': 3},
-              'overall_change': {'blank': 3, 'clash': 4}}.get(name, {})
+              'trees_on_25m': {'vote': 1}, 'context_of_years': {'tie': 3}, 'canopy': {'blank': 3, 'gaps': 4},
+              'overall_change': {'blank': 3, 'clash': 4, 'gaps': 5},
+              'trees_of_years_on_25m': {'vote': 3}}.get(name, {})
     other = {'none': 'open', 'open': 'none', 'tree': 'class', 'class': 'tree', 'smallest': 'middle', 'middle': 'smallest',
              'drop': 'name', 'name': 'drop', 'order': 'open', 4: 8, 8: 4}
     found = []
@@ -306,6 +316,16 @@ def matters(name, args, result):
             new = answer(name, args[:place] + [value] + args[place + 1:])
             if new != result and not refused(new):
                 found.append(f'matters: {name}, {argument}, {how}')
+    if name == 'trees_of_years_on_25m':
+        # What two other orders of the steps give: 25 m before the years, and trees asked for between the steps.
+        *years, vote = args
+        single = [trees.trees_on_25m(rows, vote) for rows in years]
+        as_classes = [[[M if t == M else 6 if t else 7 for t in row] for row in rows] for rows in single]
+        if trees.trees_of_years(*as_classes, 'tree') != result:
+            found.append(f'matters: years before 25 m, {vote}')
+        between = [[M if t == M else 6 if t else 7 for t in row] for row in trees.trees_of_years(*years, vote)]
+        if trees.trees_on_25m(between, vote) != result:
+            found.append(f'matters: trees asked for last, {vote}')
     trees.seen.clear()
     trees.seen.update(before)
     for f in found:
@@ -320,7 +340,8 @@ argument: kind = height|argument: outside = none|argument: outside = open|argume
 argument: tie = smallest|argument: vote = class|argument: vote = tree
 25 m: all 25 quarters|25 m: nothing known|25 m: some without weight|25 m: tie|25 m: tie that decides
 25 m: trees half a quarter beside the half|25 m: trees have exactly half
-among: just enough shrubs|among: one shrub too few|among: no|among: no, with something unknown|among: not known|among: pixel missing
+among: just enough shrubs|among: one shrub too few|among: no|among: no, with something unknown|among: not known
+among: pixel missing
 among: the last missing pixel decides
 among: yes|among: yes, with something unknown
 contexts: 1 missing, no two agree|contexts: 2 missing, no two agree|contexts: 3 missing, no two agree
@@ -343,7 +364,8 @@ refused: number of areas|refused: widths out of range|refused: heights out of ra
 refused: least out of range|refused: width out of range|refused: circle out of range|refused: join is none of its words
 refused: gaps is none of its words|refused: outside is none of its words|refused: vote is none of its words
 refused: tie is none of its words|refused: kind is none of its words|refused: blank is none of its words
-refused: clash is none of its words|refused: centre of a row beyond a pole|refused: step of the grid not above 0
+refused: clash is none of its words|grid: a side with exactly half a mm|refused: centre of a row beyond 60 degrees
+refused: step of the grid not above 0
 refused: pixel side out of range
 matters: patches, join, the other one|matters: patches, least, one more|matters: patches, least, one less
 matters: patches, width, one more|matters: patches, width, one less|matters: patches, gaps, the other one
@@ -351,6 +373,9 @@ matters: patches, outside, the other one|matters: context, circle, one more|matt
 matters: context, gaps, the other one|matters: context, outside, the other one
 matters: trees_of_years, vote, the other one|matters: trees_on_25m, vote, the other one
 matters: context_of_years, tie, the other one|matters: canopy, blank, the other one
+matters: canopy, gaps, the other one|matters: overall_change, gaps, the other one
+matters: trees_of_years_on_25m, vote, the other one|matters: years before 25 m, tree
+matters: years before 25 m, class|matters: trees asked for last, class
 matters: overall_change, blank, the other one|matters: overall_change, clash, the other word'''
     names = {n for line in words.split('\n') for n in line.split('|')}
     names |= {f'change: {c}' for c in [*range(9), M]}
@@ -359,10 +384,10 @@ matters: overall_change, blank, the other one|matters: overall_change, clash, th
     names |= {'made up: grid, ' + g for g in ('degrees', 'squares', 'uneven', 'small', 'large')}
     names |= {'made up: trees, ' + k for k in (
         'mixed', 'nearly full', 'block', 'holes', 'corner', 'one value', 'far apart')}
-    # Which lines of the overall change meet: 2 with 4 and 5 with 6 exclude each other, and
-    # 7 after 3 needs 2 or 4.
+    # Which lines of the overall change meet: 2 with 4 and 5 with 6 exclude each other, 7 after 3
+    # needs 2 or 4, and 6 replaces the 0 of line 2 only.
     names |= {'overall: lines ' + k for k in (
-        '1 12 13 14 123 134 125 126 1235 1236 17 127 147 1237 1347 1257 1267 12357 12367 '
+        '1 12 13 14 123 134 125 126 1235 17 127 147 1237 1347 1257 1267 12357 '
         '18 128 138 148 1258 1268 178 1278 12578 12678').split()}
     return names
 
@@ -375,7 +400,7 @@ def by_hand():
     yield 'context', [[[6]], [1_000], [1_000], 1_000_000, 'open', 'none']
 
 
-def main(first=0, count=11_000):
+def main(first=0, count=12_000):
     trees.seen.clear()
     for seed in range(first, first + count):
         name, args = case(seed)

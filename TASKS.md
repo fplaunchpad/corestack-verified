@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 13:09 IST)
+## Priorities (updated 2026-12-28 13:14 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -38,8 +38,8 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Last repair after the second review: [zones around water bodies](native/zones/README.md).
-- Second review: [the area that two shapes share](native/overlaps/README.md).
-- Proofs, version 1: [the stress of rain and fire on a forest](experiments/coverage/hazards/rule.md) (11 calculations) and [maps of trees, patches and fringes](experiments/coverage/trees/rule.md) (8). A second program of each is there.
+- Repair after the second review, with a third review to follow: [the area that two shapes share](native/overlaps/README.md). Each printed number gets a second statement.
+- Proofs, version 1: [the stress of rain and fire on a forest](experiments/coverage/hazards/rule.md) (11 calculations) and [maps of trees, patches and fringes](experiments/coverage/trees/rule.md) (8). The second programs are done ([forest](reference/hazards/README.md), [trees](reference/trees/README.md)).
 - Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 
 ### Waiting on others

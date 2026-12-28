@@ -100,7 +100,7 @@ A step that is not used is left out, and the rest of the line stays. So with `cl
 **25 m** (entry 216). Its input is a map of classes, or of trees when *years* went before with `tree`. A pixel of the new grid is 2.5 old ones wide and high. The first corners of both grids are the same, and there are `⌈H / 2.5⌉` rows and `⌈D / 2.5⌉` columns. An old pixel has as weight the part of it that lies in the new one. For columns: new column `2k` holds old columns `5k`, `5k + 1` and half of `5k + 2`. New column `2k + 1` holds half of `5k + 2`, and `5k + 3` and `5k + 4`. Rows alike. So the weights are 4, 2 and 1 quarters, and 25 quarters in all. Old pixels without data, or beyond the last row or column, have no weight. This is so whatever `outside` says. If nothing has weight, the result is `M`.
 
 - `vote` = `class`: the class with the largest weight, at a tie the smallest one.
-- `vote` = `tree`: 1 if the trees have more than half of the weight that is known, else 0. Just a half gives 0. It can occur only beside missing pixels, as all 25 quarters are an odd number.
+- `vote` = `tree`: 1 if the trees have more than half of the weight that is known, else 0. Just a half gives 0. It can occur only beside missing pixels or the last row or column, as all 25 quarters are an odd number and places beyond the grid have no weight. A grid of one row `6 7` has 4 of 8 quarters with trees: 0 with `tree`, and 1 with `class`.
 
 > **CHOICE.** *Code*: `class`. Trees and plantation then vote against each other. A pixel with 56% trees of the two classes and 44% of one crop is no tree. The code for the overall change joins its classes before the vote, for just this reason. We propose `tree`.
 >
@@ -215,7 +215,7 @@ The answer of the code is that of `gaps` = `none`, `blank` = `drop` and `clash` 
 
 ## 7. Refused, and what follows
 
-**Refused**: the whole input, with no result, if a number is out of its range, the maps differ in size, a grid has no pixel or more than 1,000,000,000, or an argument is none of its words. Missing data is never a reason. A map without trees is an answer: size 2 everywhere.
+**Refused**: the whole input, with no result, if a number is out of its range, the maps differ in size, a grid has no pixel or more than 1,000,000,000, or an argument is none of its words. This holds also for a number that no step uses, and for a centre of a row beyond 60° where the sizes are made from latitudes. In a map of GLC any whole number is in range, and one that is no class is `M`. With several reasons any of them may be named. Missing data is never a reason. A map without trees is an answer: size 2 everywhere.
 
 **Hand-over to the areas** (`native/class_areas`), tried in [runs/fit.py](runs/fit.py):
 

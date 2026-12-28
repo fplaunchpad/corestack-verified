@@ -112,29 +112,40 @@ def nearest_to_root(low, high):
     return ends.pop()
 
 
+def half_up(x):
+    down = x.numerator // x.denominator
+    if x - down == Fraction(1, 2):
+        note('grid: a side with exactly half a mm')
+    return down + (x - down >= Fraction(1, 2))
+
+
+def mm_in_a_degree(latitude):
+    """kx to the east and ky to the north, whole numbers. `latitude` is from -60 to 60."""
+    angle = abs(Fraction(latitude)) / 180
+    low = sine_between(Fraction(int(angle * PI_LOW * FINE), FINE))[0] ** 2
+    high = sine_between(Fraction(int(angle * PI_HIGH * FINE) + 1, FINE))[1] ** 2
+
+    # Squares of kx and ky. The first falls and the second grows with the square s of the sine.
+    def kx2(s, pi):
+        return (pi / 180 * AXIS) ** 2 * (1 - s) / (1 - E2 * s)
+
+    def ky2(s, pi):
+        return (pi / 180 * AXIS * (1 - E2)) ** 2 / (1 - E2 * s) ** 3
+
+    return (nearest_to_root(kx2(high, PI_LOW), kx2(low, PI_HIGH)),
+            nearest_to_root(ky2(low, PI_LOW), ky2(high, PI_HIGH)))
+
+
 def sides(latitude, dx, dy):
     """Width and height in mm of a pixel of dx by dy degrees with its centre at `latitude`.
 
     A number is anything that `Fraction` takes, such as 13, '13.5' or '3000/11131949'.
     """
     latitude, dx, dy = Fraction(latitude), Fraction(dx), Fraction(dy)
-    refuse_if(abs(latitude) > 90, 'centre of a row beyond a pole')
+    refuse_if(abs(latitude) > 60, 'centre of a row beyond 60 degrees')
     refuse_if(dx <= 0 or dy <= 0, 'step of the grid not above 0')
-    angle = abs(latitude) / 180
-    low = sine_between(Fraction(int(angle * PI_LOW * FINE), FINE))[0] ** 2
-    high = min(sine_between(Fraction(int(angle * PI_HIGH * FINE) + 1, FINE))[1] ** 2, Fraction(1))
-    low = max(low, Fraction(0))
-
-    # Squares of the width and the height. The first falls and the second grows with the
-    # square s of the sine.
-    def width2(s, pi):
-        return (pi / 180 * AXIS * dx) ** 2 * (1 - s) / (1 - E2 * s)
-
-    def height2(s, pi):
-        return (pi / 180 * AXIS * dy * (1 - E2)) ** 2 / (1 - E2 * s) ** 3
-
-    w = nearest_to_root(width2(high, PI_LOW), width2(low, PI_HIGH))
-    h = nearest_to_root(height2(low, PI_LOW), height2(high, PI_HIGH))
+    kx, ky = mm_in_a_degree(latitude)
+    w, h = half_up(kx * dx), half_up(ky * dy)
     for side in (w, h):
         refuse_if(not 1_000 <= side <= 1_000_000, 'pixel side out of range')
     return w, h
@@ -202,13 +213,18 @@ def trees_of_classes(classes):
     return each(lambda c: has_trees(read_class(c)), classes)
 
 
-def trees_of_years(first, middle, last, vote):
-    """Most of three years, from three maps of classes."""
-    check_maps((first, CLASSES), (middle, CLASSES), (last, CLASSES))
-    check_word(vote, ('tree', 'class'), 'vote')
+def before_the_vote(rows, vote):
+    """What the steps of part A work on: classes or M, or with `tree` the answers 1, 0 or M."""
+    rows = each(read_class, rows)
+    return each(has_trees, rows) if vote == 'tree' else rows
 
-    def by_tree(*three):
-        answers = [has_trees(read_class(c)) for c in three]
+
+def after_the_vote(rows, vote):
+    return each(has_trees, rows) if vote == 'class' else rows
+
+
+def years_step(three_maps, vote):
+    def by_tree(*answers):
         for answer in (1, 0):
             if answers.count(answer) >= 2:
                 note(f'years: {answers.count(answer)} say {answer}')
@@ -217,15 +233,14 @@ def trees_of_years(first, middle, last, vote):
         return M
 
     def by_class(*three):
-        three = [read_class(c) for c in three]
         for c in three:
             if three.count(c) >= 2:
                 note('years: most often missing' if c == M else 'years: most often a class')
-                return has_trees(c)
+                return c
         note('years: all differ, middle ' + ('missing' if three[1] == M else 'known'))
-        return has_trees(three[1])
+        return three[1]
 
-    return each(by_tree if vote == 'tree' else by_class, first, middle, last)
+    return each(by_tree if vote == 'tree' else by_class, *three_maps)
 
 
 def shared(old, new):
@@ -233,37 +248,56 @@ def shared(old, new):
     return max(0, min(2 * old + 2, 5 * new + 5) - max(2 * old, 5 * new))
 
 
-def trees_on_25m(classes, vote):
-    """From a map of classes with pixels of 10 m to a map of trees with pixels of 25 m."""
-    check_maps((classes, CLASSES))
-    check_word(vote, ('tree', 'class'), 'vote')
-    height, width = len(classes), len(classes[0])
+def step_25m(rows, vote):
+    """`rows` holds what `before_the_vote` or `years_step` gives."""
+    height, width = len(rows), len(rows[0])
 
     def new_pixel(ny, nx):
         weight = Counter()
         for y in range(5 * ny // 2, min(height, 5 * ny // 2 + 3)):
             for x in range(5 * nx // 2, min(width, 5 * nx // 2 + 3)):
-                c = read_class(classes[y][x])
-                if c != M:
-                    weight[c] += shared(y, ny) * shared(x, nx)
+                if rows[y][x] != M:
+                    weight[rows[y][x]] += shared(y, ny) * shared(x, nx)
         known = sum(weight.values())
         if known == 0:
             note('25 m: nothing known')
             return M
         note('25 m: all 25 quarters' if known == 25 else '25 m: some without weight')
         if vote == 'tree':
-            trees = weight[6] + weight[13]
-            if 2 * trees == known:
+            if 2 * weight[1] == known:
                 note('25 m: trees have exactly half')
-            if abs(2 * trees - known) == 1:
+            if abs(2 * weight[1] - known) == 1:
                 note('25 m: trees half a quarter beside the half')
-            return int(2 * trees > known)
+            return int(2 * weight[1] > known)
         first = [c for c in sorted(weight) if weight[c] == max(weight.values())]
         if len(first) > 1:
             note('25 m: tie' + (' that decides' if len({c in TREES for c in first}) > 1 else ''))
-        return has_trees(first[0])
+        return first[0]
 
     return [[new_pixel(ny, nx) for nx in range(-(-2 * width // 5))] for ny in range(-(-2 * height // 5))]
+
+
+def trees_of_years(first, middle, last, vote):
+    """Most of three years, from three maps of classes, without a change of grid."""
+    check_maps((first, CLASSES), (middle, CLASSES), (last, CLASSES))
+    check_word(vote, ('tree', 'class'), 'vote')
+    three = [before_the_vote(rows, vote) for rows in (first, middle, last)]
+    return after_the_vote(years_step(three, vote), vote)
+
+
+def trees_on_25m(classes, vote):
+    """From one map of classes with pixels of 10 m to a map of trees with pixels of 25 m."""
+    check_maps((classes, CLASSES))
+    check_word(vote, ('tree', 'class'), 'vote')
+    return after_the_vote(step_25m(before_the_vote(classes, vote), vote), vote)
+
+
+def trees_of_years_on_25m(first, middle, last, vote):
+    """Both steps: the years on the grid of 10 m, and their result to 25 m."""
+    check_maps((first, CLASSES), (middle, CLASSES), (last, CLASSES))
+    check_word(vote, ('tree', 'class'), 'vote')
+    three = [before_the_vote(rows, vote) for rows in (first, middle, last)]
+    return after_the_vote(step_25m(years_step(three, vote), vote), vote)
 
 
 def trees_of_glc(codes):
@@ -283,6 +317,10 @@ def trees_of_glc(codes):
 UNKNOWN = ('none', 'open')
 SIDES = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 CORNERS = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+
+
+def gaps_as_0(rows):
+    return each(lambda v: 0 if v == M else v, rows)
 
 
 def patch_of(trees, start, neighbours):
@@ -352,7 +390,7 @@ def patches(trees, w, h, a, join, least, width, gaps, outside):
     check_word(gaps, UNKNOWN, 'gaps')
     check_word(outside, UNKNOWN, 'outside')
     if gaps == 'none':
-        trees = each(lambda t: 0 if t == M else t, trees)
+        trees = gaps_as_0(trees)
     beyond = M if outside == 'open' else 0
     if not any(1 in row for row in trees):
         note('patch: map without trees')
@@ -460,11 +498,14 @@ def context_of_years(first, middle, last, tie):
 NO_DATA = {'density': 2, 'height': 3}
 
 
-def canopy(classes, trees, kind, blank):
-    """`kind` is density or height."""
+def canopy(classes, trees, kind, blank, gaps):
+    """`kind` is density or height. `gaps` is for the trees only."""
     check_word(kind, ('density', 'height'), 'kind')
     check_maps((classes, range(NO_DATA[kind] + 1)), (trees, (0, 1)))
     check_word(blank, ('drop', 'name'), 'blank')
+    check_word(gaps, UNKNOWN, 'gaps')
+    if gaps == 'none':
+        trees = gaps_as_0(trees)
 
     def one(v, tree):
         note(f'canopy: trees {tree}, class {"missing" if v == M else "known"}')
@@ -479,10 +520,14 @@ def canopy(classes, trees, kind, blank):
     return each(one, classes, trees)
 
 
-def overall_change(loss, gain, health, blank, clash):
+def overall_change(loss, gain, health, blank, clash, gaps):
+    """`gaps` is for `loss` and `gain`, not for `health`."""
     check_maps((loss, range(6)), (gain, range(6)), (health, range(-2, 6)))
     check_word(blank, ('drop', 'name'), 'blank')
     check_word(clash, ('order', 'open'), 'clash')
+    check_word(gaps, UNKNOWN, 'gaps')
+    if gaps == 'none':
+        loss, gain = gaps_as_0(loss), gaps_as_0(gain)
 
     def one(lost, gained, healthy):
         lines, result = '1', N
@@ -494,7 +539,7 @@ def overall_change(loss, gain, health, blank, clash):
             lines, result = lines + '4', 2
         if gained == 1 and healthy in (-1, 1, 3, 4, 5):
             lines, result = lines + '5', healthy
-        if gained == 1 and healthy == M and blank == 'name':
+        if gained == 1 and healthy == M and blank == 'name' and result == 0:
             lines, result = lines + '6', 5
         just_one_stays = (lost == 1) != (gained == 1)
         both_change = 2 <= lost <= 5 and 2 <= gained <= 5

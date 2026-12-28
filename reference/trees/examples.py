@@ -77,6 +77,27 @@ check_that('3 text: gaps have no weight', [[1, M]], trees_on_25m, [[6, M, 0, M, 
 check_that('3 text: gaps have no weight, class', [[1, M]], trees_on_25m, [[6, M, 0, M, 0]], 'class')
 check_that('3 text: classes', [[M, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, M]], trees_of_classes, [list(range(14)) + [M]])
 
+
+def by_letters(a, b, c):
+    """The pixel of 25 m of example 23 in one year, from the classes of a, b and c."""
+    return [[a, a, c], [b, b, c], [c, c, a]]
+
+
+three = [by_letters(6, 6, 8), by_letters(6, 8, 8), by_letters(8, 6, 8)]
+for vote in ('tree', 'class'):
+    check_that(f'23 years first, {vote}', 1, lambda: trees_of_years_on_25m(*three, vote)[0][0])
+    check_that(f'23 the other order, {vote}', [1, 0, 0], lambda: [trees_on_25m(rows, vote)[0][0] for rows in three])
+# The crop has 9 quarters, trees and plantation 8 each.
+check_that('3 text: the class is carried through', [[0], [1]], lambda: [
+    trees_of_years_on_25m(*[by_letters(8, 6, 13)] * 3, vote)[0][:1] for vote in ('class', 'tree')])
+check_that('3 text: the vote of the years in the chain', [[[1]], [[0]]], lambda: [
+    trees_of_years_on_25m([[6]], [[8]], [[13]], vote) for vote in ('tree', 'class')])
+check_that('3 text: a tie after the years', [[1], [0]], lambda: [
+    trees_of_years_on_25m([[6, 7]], [[6, 7]], [[8, 9]], vote)[0] for vote in ('class', 'tree')])
+check_that('3 text: gaps after the years have no weight', [[1, M]], trees_of_years_on_25m,
+           [[6, 7, 0, M, 0]], [[6, M, M, 0, 6]], [[8, 0, 7, 9, 0]], 'class')
+check_that('3 text: gaps of single years, tree', [[1]], trees_of_years_on_25m, [[6, 7]], [[13, M]], [[M, 6]], 'tree')
+
 # ---------------------------------------------------------------- part B
 large = frame(block(4, 3))
 less = frame([[1, 1, 0]] + block(3, 3))
@@ -123,9 +144,9 @@ answers = {0: (0, 2, 6, M), 1: (3, 1, 7, M), 2: (4, 5, 8, M), M: (M, M, M, M)}
 for before, row in answers.items():
     check_that(f'14 change from {before}', [list(row)], change_of_patches, [[before] * 4], [[0, 1, 2, M]])
 none = [[0] * 3] * 2
-check_that('22 no trees, size', [[2] * 3] * 2, patch, none, 'size')
-check_that('22 no trees, ring', none, patch, none, 'ring')
-check_that('22 no trees, change', [[8] * 3] * 2, lambda: change_of_patches(patch(none, 'size'), patch(none, 'size')))
+check_that('25 no trees, size', [[2] * 3] * 2, patch, none, 'size')
+check_that('25 no trees, ring', none, patch, none, 'ring')
+check_that('25 no trees, change', [[8] * 3] * 2, lambda: change_of_patches(patch(none, 'size'), patch(none, 'size')))
 
 check_that('4 text: a large patch is certain beside gaps', [[1, M]], patch, [[1, M]], 'size', 30_000, 10 ** 8)
 check_that('4 text: small patch at the border, open', [[M]], patch, [[1]], 'size',
@@ -138,12 +159,15 @@ check_that('9.2 one mm more', [[1, 0]], patch, [[1, 0]], 'ring', 30_000, 10 ** 8
 # A corner of pixels of 30 by 40 m is 25 m from the centre.
 for width, expected in ((25_000, 0), (25_001, 1)):
     check_that(f'9.3 corner at 25 m, width {width}', expected, lambda: patches(
-        [[1, 1, 1], [1, 1, 1], [1, 1, 0]], [30_000] * 3, [40_000] * 3, [10 ** 8] * 3, 8, 1, width, 'open', 'none')['ring'][1][1])
+        [[1, 1, 1], [1, 1, 1], [1, 1, 0]], [30_000] * 3, [40_000] * 3, [10 ** 8] * 3,
+        8, 1, width, 'open', 'none')['ring'][1][1])
 # The row of the pixel asked for gives the sides: the middle one begins 45 m away from what is around it.
 low_and_high = patches([[1], [1], [0]], [10 ** 6] * 3, [10_000, 90_000, 10_000], [10 ** 8] * 3, 8, 1, 15_001, 'open', 'open')
 check_that('2 text: sides of the row asked for', [[1], [0], [0]], lambda: low_and_high['ring'])
 
 # ---------------------------------------------------------------- part C, and the grid
+for latitude, k in (('0', (111_319_491, 110_574_276)), ('13.5', (108_263_475, 110_634_813))):
+    check_that(f'2 text: mm in a degree at {latitude}', k, mm_in_a_degree, latitude)
 STEP = '3000/11131949'                                      # 30 / 111,319.49 degrees
 for latitude, n in (
         ('0', 37), ('13.5', 37), ('27.0', 37), ('27.1', 41), ('28.6', 41), ('33.6', 41), ('33.7', 43), ('35', 43)):
@@ -158,6 +182,8 @@ for latitude, n in (('13.5', 17), ('24', 18)):
 check_that('2 text: centres of rows', [sides('60', '0.008', '0.008')[0], sides('59.992', '0.008', '0.008')[0]],
            lambda: sides_of_rows('60.004', '0.008', '0.008', 2)['w'])
 
+check_that('2 text: a half goes up', (30_001, 30_001), sides, '0', '60001/222638982', '60001/221148552')
+check_that('2 text: below a half', (30_000, 30_000), sides, '0', '30000499/111319491000', '30000499/110574276000')
 STEPS = [s for s in steps_of_circle(30_000, 30_000, 100_000) if s != (0, 0)]
 
 
@@ -193,6 +219,13 @@ check_that('9.4 beyond the grid, open', [[M, M, M]], in_context, [[12, 6, 12]], 
 # The lower shrub is 40 m from the next row, by the height of its own row, and does not reach the tree.
 check_that('2 text: sides of the row asked for, circle', [[0, 0, 0], [2, 1, 2], [0, 0, 0]], context,
            [[7, 7, 7], [12, 6, 12], [7, 12, 7]], [30_000] * 3, [30_000, 30_000, 40_000], 30_000, 'open', 'none')
+whose = [[12] * 9 for _ in range(9)]
+whose[4][4] = 6
+got = context(whose, [35_000] * 4 + [30_000] + [35_000] * 4, [30_000] * 9, 100_000, 'open', 'none')
+check_that('24 whose row: tree, its row, one row up, one row down', [1, 2, 0, 0],
+           lambda: [got[4][4], got[4][7], got[3][7], got[5][1]])
+for outside, expected in (('open', M), ('none', 0)):
+    check_that(f'24 one shrub alone, {outside}', [[expected]], in_context, [[12]], 100_000, 'open', outside)
 # The shrub at the end sees a shrub with 2 and no tree.
 check_that('9.7 near a shrub with 2', [[0, 0, 2, 0, 0, 0], [0, 2, 1, 2, 0, 0], [0, 0, 2, 0, 0, 0]], in_context,
            [[7, 7, 12, 7, 7, 7], [7, 12, 6, 12, 12, 7], [7, 7, 12, 7, 7, 7]], 30_000)
@@ -206,12 +239,14 @@ check_that('5 text: the last one missing', [[M]], context_of_years, [[1]], [[0]]
 # ---------------------------------------------------------------- part D
 for blank, last in (('drop', N), ('name', 2)):
     check_that(f'19 density, {blank}', [[0, 1, 2, N, last, M, M]], canopy,
-               [[0, 1, 2, 1, M, 1, M]], [[1, 1, 1, 0, 1, M, M]], 'density', blank)
-check_that('6 text: height', [[0, 1, 2, 3, 3]], canopy, [[0, 1, 2, 3, M]], [[1] * 5], 'height', 'name')
+               [[0, 1, 2, 1, M, 1, M]], [[1, 1, 1, 0, 1, M, M]], 'density', blank, 'open')
+    check_that(f'9.1 density, gaps none, {blank}', [[1, last, N, N]], canopy,
+               [[1, M, 1, M]], [[1, 1, M, M]], 'density', blank, 'none')
+check_that('6 text: height', [[0, 1, 2, 3, 3]], canopy, [[0, 1, 2, 3, M]], [[1] * 5], 'height', 'name', 'open')
 
 
-def overall(loss, gain, health, blank='drop', clash='order'):
-    return overall_change([[loss]], [[gain]], [[health]], blank, clash)[0][0]
+def overall(loss, gain, health, blank='drop', clash='order', gaps='open'):
+    return overall_change([[loss]], [[gain]], [[health]], blank, clash, gaps)[0][0]
 
 
 for loss, gain, health, expected in (
@@ -223,6 +258,16 @@ check_that('20 overall 1 1 ?, name', 5, overall, 1, 1, M, 'name')
 for loss, gain, health, expected in ((3, 1, 0, -2), (3, 1, -1, -1), (2, 2, 0, 2), (1, 0, -1, N)):
     check_that(f'21 contradiction {loss} {gain} {health}, order', expected, overall, loss, gain, health)
     check_that(f'21 contradiction {loss} {gain} {health}, open', M, overall, loss, gain, health, 'drop', 'open')
+for blank in ('drop', 'name'):
+    check_that(f'21 contradiction 3 1 ?, {blank}', [-2, M], lambda: [
+        overall(3, 1, M, blank, clash) for clash in ('order', 'open')])
+for loss, gain, health, expected in ((M, 1, 0, 0), (M, 1, -1, -1), (M, 0, -1, N), (3, M, 0, -2), (M, M, 1, N)):
+    check_that(f'22 gaps {loss} {gain} {health}', [expected, M], lambda: [
+        overall(loss, gain, health, 'drop', 'order', gaps) for gaps in ('none', 'open')])
+check_that('22 gaps none, clash open', [M, N], lambda: [
+    overall(M, 1, 0, 'drop', 'open', 'none'), overall(M, 0, -1, 'drop', 'open', 'none')])
+check_that('9.1 gaps none leaves health', [0, 5], lambda: [
+    overall(1, 1, M, blank, 'order', 'none') for blank in ('drop', 'name')])
 check_that('6 text: health 1, 3, 4 and 2', [1, 3, 4, 0], lambda: [overall(1, 1, v) for v in (1, 3, 4, 2)])
 check_that('6 text: one of the two missing', [M, M], lambda: [overall(3, M, 0), overall(M, 1, 0)])
 
@@ -247,11 +292,13 @@ for name, place, value in (('width of a pixel 1,000', 1, [1_000]), ('area 1', 3,
 check_that('7 refused: too many pixels', 'refused', trees_of_glc, [[0] * 10_000] * 100_001)
 check_that('7 refused: sizes differ', 'refused', change_of_patches, [[1, 1]], [[1]])
 check_that('7 refused: class 14', 'refused', trees_of_classes, [[14]])
-check_that('7 refused: density 3', 'refused', canopy, [[3]], [[1]], 'density', 'drop')
-check_that('7 refused: height 4', 'refused', canopy, [[4]], [[1]], 'height', 'drop')
+check_that('7 refused: density 3', 'refused', canopy, [[3]], [[1]], 'density', 'drop', 'open')
+check_that('7 refused: height 4', 'refused', canopy, [[4]], [[1]], 'height', 'drop', 'open')
 check_that('7 refused: loss 6', 'refused', overall, 6, 0, 0)
 check_that('7 refused: health -3', 'refused', overall, 0, 0, -3)
 check_that('7 refused: circle 0', 'refused', in_context, [[6]], 0)
+for latitude, expected in (('60', True), ('-60', True), ('60.000001', 'refused'), ('-60.000001', 'refused')):
+    check_that(f'2 text: latitude {latitude}', expected, lambda: len(sides(latitude, STEP, STEP)) == 2)
 check_that('7 refused: pixel of 0.9 m', 'refused', sides, '10', '1/125000', '1/3600')
 check_that('7 refused: vote', 'refused', trees_on_25m, [[6]], 'both')
 check_that('7 refused: tie', 'refused', context_of_years, [[1]], [[1]], [[1]], 'last')
