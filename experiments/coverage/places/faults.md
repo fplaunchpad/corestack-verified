@@ -1,6 +1,6 @@
 # Places and records: what looks wrong in CoRE Stack
 
-At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 29 December 2026. Runs use the project's own functions on made-up data unless it says otherwise: [runs/faults.py](runs/faults.py), [runs/real.py](runs/real.py). Nothing was reported.
+At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 29 December 2026. Runs use the project's own functions on made-up data unless it says otherwise: [runs/faults.py](runs/faults.py), [runs/real.py](runs/real.py). Since then 3 was reported.
 
 ## Not known before
 
@@ -31,6 +31,8 @@ list b c a   given a
 The comment says that it is equivalent to `Join.saveFirst`. We cannot run that here. If it takes the order of the layer, the two versions give a site to different watersheds. On the outlines of Chintamani, 211 of 1,367 made-up squares of 0.005 degree are not given to the watershed with the largest part. That one watershed is kept, and which would be better, is [#312](https://github.com/fplaunchpad/core-stack-backend/issues/312). New is that the order of the layer does not decide.
 
 ### 3. One known area turns off the outline for all watersheds
+
+Reported as [#1019](https://github.com/fplaunchpad/core-stack-backend/issues/1019).
 
 `computing/local_compute_helper.py:1500-1507`. Four equal watersheds of 1,080 ha by their outline, limit 400 ha:
 

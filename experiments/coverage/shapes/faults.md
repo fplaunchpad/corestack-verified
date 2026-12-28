@@ -1,10 +1,12 @@
 # Shapes, grids and tables: what looks wrong in CoRE Stack
 
-At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 29 December 2026. The issues upstream were not searched. The runs use the project's own functions on made-up data: [faults.py](runs/faults.py), [order_zero.py](runs/order_zero.py), [thirty.py](runs/thirty.py). Nothing was posted.
+At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 29 December 2026. The issues upstream were not searched. The runs use the project's own functions on made-up data: [faults.py](runs/faults.py), [order_zero.py](runs/order_zero.py), [thirty.py](runs/thirty.py). Since then 1 and 3 were reported.
 
-## No issue found
+## No issue found on 29 December
 
 ### 1. A site with two corners exchanged has an area of 0
+
+Reported as [#1020](https://github.com/fplaunchpad/core-stack-backend/issues/1020).
 
 `computing/plantation/utils/plantation_utils.py:194-195`. The area of an uploaded KML polygon is taken without a look at whether it crosses itself.
 
@@ -27,6 +29,8 @@ with a loop on its north side    378 cells, 42 messages
 The loop is 0.6 by 0.4 of a cell. Tried to refute: the 22 cells are not outside, as the square alone has them. We have no tehsil outline that crosses itself, so no published grid is known to be wrong. The tehsil outlines were not all looked at.
 
 ### 3. A watershed with a blank stored area is left out
+
+Reported as [#1019](https://github.com/fplaunchpad/core-stack-backend/issues/1019).
 
 `computing/local_compute_helper.py:1500-1516`, `filter_large_watersheds`. If one stored area is known, the outline is used for none.
 
