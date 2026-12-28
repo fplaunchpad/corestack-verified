@@ -213,6 +213,26 @@ for k in (1, 2):
         put(f'class {k}, kind {kind}, 8 of 9', types(1, kind, *[one_year(*[(5, k)] * 4)] * 8, c), side([2, 9, 8, 113, 5], 9)); put(f'class {k}, kind {kind}, a mean of 1 / 2', types(1, kind, one_year((0, k), (1, k), (X, X), (X, X))), side([2, 1, 1, 100, 1], 1))
         put(f'class {k}, kind {kind}, a mean of means', types(1, kind, one_year((6000, k), *[(X, X)] * 3), one_year(*[(1000, k)] * 4)), side([2, 2, 2, 100, 3500], 2))
 
+# {1 One value never stands in for another}
+six, eight, nine_ = 6 * 10 ** 6, 8 * 10 ** 6, 9 * 10 ** 16
+for name, l, band, corrected in (('both years there', (six, eight, nine_), 7500, 10000), ('the corrected year missing', (six, eight, X), 7500, X), ('AET of the year missing', (X, eight, nine_), X, 10000), ('PET of the year missing', (six, X, nine_), X, X), ('PET of the year 0', (six, 0, nine_), X, X), ('AET of the year 0', (0, eight, nine_), 0, 10000), ('the corrected year 0', (six, eight, 0), 7500, 0), ('both years missing', (X, eight, X), X, X)):
+    put(f'4, 12 {name}, band', year(0, *l), indices({}, year=band)); put(f'4, 12 {name}, corrected', year(1, *l), indices({}, year=corrected))
+# AET 10,000 and W 30,000 units with PET 40,000: 2,500 and 7,500. 0 is a value and not missing.
+low, high, zero = (2500, 2), (7500, 0), (0, 2); no = (X, X)
+for name, m, want in (('AET and W', (10000, 40000, 30000 * T), (low, high, high)), ('AET alone', (10000, 40000, X), (low, no, low)), ('W alone', (X, 40000, 30000 * T), (no, high, high)), ('AET and W 0', (10000, 40000, 0), (low, zero, zero)), ('AET 0 and W', (0, 40000, 30000 * T), (zero, high, high)), ('AET 0 alone', (0, 40000, X), (zero, no, zero)), ('neither', (X, 40000, X), (no, no, no)), ('no PET', (10000, X, 30000 * T), (no, no, no))):
+    for w in (0, 1, 2):
+        for i in (1, 12): r = want[w]; put(f'{name} in month {i}, water {w}', adequacy({i: m}, w), indices({i: r}, r[0] if i == 1 else X))
+# The year is not made of its months, nor a month or the season of the year or of another month.
+put('months and no year', adequacy({i: (10000, 40000, 30000 * T) for i in range(1, 13)}, 0), indices({i: low for i in range(1, 13)}, 2500)); put('a year and no months', year(1, six, eight, nine_), indices({}, year=10000)); put('no August', adequacy({1: (10000, 40000, X), 3: (30000, 40000, X)}, 0), indices({1: low, 3: high}, 5000)); put('no PET in August, and one of the year', adequacy({1: (10000, 40000, X), 2: (30000, X, X)}, 0, pet=eight), indices({1: low}, 2500))
+# Without an intensity nothing is corrected, also with AET there. An intensity of 0 is one.
+put('no intensity and AET in July', correct(0, 2018, X, *alone(1, 5)), fixed([X] * 12, X, 0, [X] * 12)); put('intensity 0 and AET in July', correct(0, 2018, 0, *alone(1, 5)), fixed(alone(1, 5), 155, 1, alone(1, 5 * T), 155 * T)); put('AET missing is not 0', correct(0, 2018, 10000, *alone(1, 0)), fixed(alone(1, 10980), 340381, 1, alone(1, 10 ** 4 * KM[0]), 31 * 10 ** 4 * KM[0]))
+# MAI without its class and a class without its MAI, in each month, with both sections, and with the three others there.
+for i in range(4):
+    for j in (0, 1):
+        y = [3000, 1] * 4; y[2 * i + j] = X; put(f'half of month {i} of four, {j}', often(1, 1, y), '56'); put(f'half of month {i} of four, {j}, types', types(1, 0, y), '65')
+# A value that is not there is not taken from another band, pixel or map, and one of 0 or -1 is not missing.
+for low_, by, want in ((0, 0, [(0, 1), (-1, 1), (4, 2), (M, 0)]), (1, 0, [(0, 1), (3, 2), (4, 2), (M, 0)]), (0, 1, [(0, 1), (-1, 1), (M, 0), (M, 0)]), (1, 1, [(0, 1), (3, 2), (M, 0), (M, 0)])): maps(f'0 and -1 beside other values, {low_}, {by}', rasters(low_, by, ((0, -1), (M, M)), ((5, 3), (4, M))), want)
+
 # {1 Lines}
 for l, w in (('', '2'), (' ', '2'), ('3', '2'), ('5 1 1', '2'), ('6 1 1', '2'), ('5 1 1 0', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('7 1 1 0', '2'), ('2 1 1 0', '2'), ('0', '2'), ('-3 1 1 0', '2'), ('5 1 1 0 x', '1'), ('5 1 1.0 0', '1'), ('5 +1 1 0', '1'), ('5 1 1 -', '1'), ('5 1 1 --1', '1'), ('5 1 1 -0', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('05 01 001 00', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('  5\t1  1 0 \r', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('5 0 9 1001', '51'), ('5 1 9 1001', '52'), ('5 1 1 1001', '53'), ('5 5-1 1 0', '1')): put(f'line {l!r}', l, w)
 

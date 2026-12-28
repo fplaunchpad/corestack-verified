@@ -4,11 +4,15 @@
 #   ONLY=proof   no program and no tests
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
 #   PYTHON       another interpreter, which needs OTHER_VOX=1 too
-# It runs itself again with nothing of the caller's settings but these, HOME, TMPDIR and the folder of z3, which comes last in PATH. [-p] keeps bash
-# from reading BASH_ENV and from taking functions out of the settings.
-if [ "$1" != clean ]; then
-  z3=$(command -v z3 || echo /usr/bin/z3)
-  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="/usr/bin:/bin:/usr/sbin:/sbin:$(/usr/bin/dirname "$z3")" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0" clean
+# It takes no words. When it finds a setting of the caller's besides these, HOME and TMPDIR, or another PATH than its own, it runs itself again without
+# them. Its PATH has the folders of the system and, as the last, that of z3. [-p] keeps bash from reading BASH_ENV and from taking functions out of the
+# settings.
+[ $# = 0 ] || { echo "build.sh takes no words"; exit 1; }
+case "$HOME$TMPDIR$PATH$VOX$PYTHON$ONLY$OTHER_VOX" in *$'\n'*) echo "a setting of build.sh has a line feed"; exit 1 ;; esac
+z3=$(command -v z3 || echo /usr/bin/z3); path="/usr/bin:/bin:/usr/sbin:/sbin:$(/usr/bin/dirname "$z3")"
+strange=$(/usr/bin/env | /usr/bin/sed 's/=.*//' | /usr/bin/grep -v -x -E 'HOME|TMPDIR|PATH|VOX|PYTHON|ONLY|OTHER_VOX|PWD|OLDPWD|SHLVL|_|__CF_USER_TEXT_ENCODING')
+if [ -n "$strange" ] || [ "$PATH" != "$path" ]; then
+  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="$path" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
 fi
 set -e; cd "$(dirname "$0")/.."; mkdir -p build/farm_water; native=$PWD; out=$native/build/farm_water; vox=$native/../.tools/vox
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
@@ -28,7 +32,7 @@ echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec rule_spec question_spec text_spec scan program text_laws plain place_laws refusal_laws month_laws index_laws drought_laws whole_laws unique_laws same_laws mosaic_spec mosaic mosaic_plain mosaic_laws mosaic_unique"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec rule_spec question_spec text_spec scan program text_laws plain place_laws refusal_laws month_laws index_laws drought_laws whole_laws unique_laws same_laws order_laws mosaic_spec mosaic mosaic_plain mosaic_laws mosaic_unique"
 [ "$(tr '\n' ' ' < farm_water/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -43,6 +47,7 @@ rm -f build/farm_water/*.ml build/farm_water/*.mli build/farm_water/*.cm* build/
 # program gives, one after the other until there is none, are those of the definition; each is right by the second statement for the line of the
 # input in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. For every file of maps the
 # program gives the reason or the records of the definition, this is right by the second statement for the bytes of the file, and nothing else is.
+# The answer is the same for two lines that differ only in the order of their years, and the types of section 6 with [worst] add up to section 5.
 # Nothing is opened and each name is in full, so that nothing in the other files can stand for something else here.
 cat > build/farm_water/contract.ml <<'END'
 let rec (given @ total) (s : string) (p : {p : Program.place | Program.is_place (Vox_string_view.contents s) p.Program.from} @ unique) :
@@ -58,6 +63,14 @@ let (no_other_lines @ total) (b : Text_spec.characters) (l : {l : Text_spec.text
 let (no_other_words @ total) (t : Text_spec.text) (a : {a : Text_spec.text list | Text_laws.is_cut t a}) (b : {b : Text_spec.text list | Text_laws.is_cut t b}) : {u : unit | a === b} = Same_laws.one_cut t a b
 let (words_of_a_line @ total) (t : Text_spec.text) (x : {x : Text_spec.text | Whole_laws.line_right t x}) :
     {u : unit | Text_laws.is_cut t (Text_spec.cut t) && Text_laws.is_cut (Text_laws.bare x) (Text_spec.cut (Text_laws.bare x))} = Whole_laws.line_right_def t x
+let (order_of_years @ total) (places : Bigint.t list) (l : Bigint.t list) (t : {t : Text_spec.text | Text_spec.numbers_of (Text_spec.cut t) === Some l}) (u : {u : Text_spec.text | Text_spec.numbers_of (Text_spec.cut u) === Some (Order_laws.reordered places l)}) :
+    {u' : unit | Text_spec.answer_line u === Text_spec.answer_line t} = Order_laws.order_of_years places l t u
+let (sections_agree @ total) (need : Bigint.t) (n : Bigint.t) (years : Bigint.t list) :
+    {u : unit | let five = Question_spec.reply (Some (5Z :: need :: 1Z :: n :: years)) in let six = Question_spec.reply (Some (6Z :: need :: 1Z :: n :: years)) in
+      if Plain.number_at five 0Z = 0Z then Plain.number_at six 0Z = 0Z && Plain.number_at six 2Z = Plain.number_at five 2Z && Plain.number_at six 7Z = Plain.number_at five 2Z && Bigint.add (Plain.number_at six 3Z) (Plain.number_at six 8Z) = Plain.number_at five 3Z
+      else Plain.number_at six 0Z <> 0Z} = Order_laws.sections_agree need n years
+let (means_add_up @ total) (need : {n : Bigint.t | Bigint.( <= ) 1Z n}) (l : Bigint.t list) :
+    {u : unit | let s (d : Rule_spec.drought) = (Rule_spec.totals_of need d l).Rule_spec.twelfths in Bigint.add (s (Rule_spec.Typed (Rule_spec.Worst, 1Z))) (s (Rule_spec.Typed (Rule_spec.Worst, 2Z))) = s (Rule_spec.Dry_months 1Z)} = Drought_laws.types_add_up need l
 let rec (records @ total) (s : string) (j : {j : Mosaic.job | Mosaic.is_job (Vox_string_view.contents s) j}) (q : {q : Mosaic.spot | Mosaic.is_spot (Vox_string_view.contents s) q.Mosaic.p q.Mosaic.i} @ unique) :
     {r : Text_spec.text list | r === Mosaic_spec.records (Vox_string_view.contents s) q.Mosaic.p q.Mosaic.i} =
   ghost_ (Mosaic.is_job_def (Vox_string_view.contents s) j; Mosaic.fits_in_def (Vox_string_view.contents s) j.Mosaic.z);

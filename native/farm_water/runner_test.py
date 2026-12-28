@@ -68,6 +68,13 @@ with tempfile.TemporaryDirectory(prefix='farm-water-') as t:
     with open(t / 'said', 'wb') as f: same('refused, no room to say it', run('maps', i, o, stdout=f, preexec_fn=lambda: (f.seek(10 ** 6), small(10 ** 6)))[::2], (3, True))
     for name, text in (('an empty file', b''), ('39 bytes', raster[:39])): i.write_bytes(text); same(f'maps, {name}', run('maps', i, o), refused(1))
     values = [s * v * 256 ** k for k in range(5) for v in range(1, 256) for s in (1, -1)]; values = [v for v in values if abs(v) <= 10 ** 12] + [0, M]; gives('each byte at each place of a value', words([0, 0, 1, 1, len(values), 1, len(values), *values]), nine([(v, 1) if v > -9999 * 10 ** 6 else (M, 0) for v in values]), ('maps',))
+    # Other names of IN that begin with maps are files of questions.
+    for name in ('maps.txt', 'maps-2019', 'maps ', 'Maps', './maps', 'mapsmaps'):
+        (t / name).write_bytes(b'\n'); o.unlink(missing_ok=True); r = subprocess.run([RUN, name, 'out'], cwd=t, capture_output=True); same(f'IN is named {name!r}', (r.returncode, r.stdout, o.exists() and o.read_bytes()), (0, b'done\n', b'2\n')); (t / name).unlink()
+    # Each reason for a file of 1.6 MB and of 80 MB.
+    for n in (200_000, 10_000_000):
+        five = words([5]) * (n - 1)
+        for why, head, last in ((1, [2, 0, 1, 1, n, 1, n], 5), (1, [0, -1, 1, 1, n, 1, n], 5), (21, [0, 0, 1, 0, n, 1, n], 5), (22, [0, 0, 1, 1, n, 2, n], 5), (22, [0, 0, 1, 1, n + 1, 1, n + 1], 5), (23, [0, 0, 1, 1, n, 1, n], 10 ** 12 + 1)): i.write_bytes(words(head) + five + words([last])); o.write_bytes(b'old'); same(f'{why} for {n} values', (run('maps', i, o), o.read_bytes()), (refused(why), b'old'))
     # Each of the first numbers and the last value with a power of two added or taken away.
     base = list(struct.unpack(f'<{len(raster) // 8}q', raster))
     for j in (*range(9), len(base) - 1):

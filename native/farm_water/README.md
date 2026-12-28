@@ -100,7 +100,9 @@ OUT has 9 bytes for each value, band after band and in it pixel after pixel: the
 
 **One answer only.** Two outputs that are both right by the second statement for one input are equal, character by character or byte by byte, refusals included: `only_one` in [same_laws.ml](same_laws.ml) for lines, and in [mosaic_unique.ml](mosaic_unique.ml) for maps. This does not say that the one answer is what the rule means. That is by reading, and the examples test it.
 
-**Also proved:** with `worst`, and `dry` 1 in section 5, the moderate and severe years add up to the drought years (`types_add_up`). Two years one after the other can be exchanged (`years_exchanged`).
+**The order of the years has no effect**, from the characters of a line to those of its answer, in sections 5 and 6, refused lines too: `order_of_years` in [order_laws.ml](order_laws.ml). It is said of two lines whose numbers are the same but for exchanges of a year with the one behind it, as many as one likes, one after the other. That such exchanges reach every order is well known, and no theorem here says it.
+
+**The two sections agree.** For one farm, section 5 with `dry` 1 and section 6 with `worst` are both refused or both answered, N is the same, and D of the moderate and of the severe years add up to D of the drought years (`sections_agree`). The exact sums of the yearly means add up too (`types_add_up`). The rounded intensities need not. These theorems are in what `build.sh` writes out.
 
 **Shared by both statements.** What a mistake here means is not caught by comparing the two:
 
@@ -113,24 +115,25 @@ OUT has 9 bytes for each value, band after band and in it pixel after pixel: the
 
 [run.ml](run.ml) is not proved: files, exit codes, messages, and putting the pieces one behind the other.
 
-- [examples.py](examples.py): all examples of the rule, and others that were worked out from its words, for each reason, and for two reasons at once: 3,381 lines and 588 files of maps. The limits of the refusals, of the classes, of `need` and `dry`, of the ratio 1 and of a value that is there have an example on both sides. A half is tried in each figure that is rounded; in the year of section 3 with `skip` and `scale`. With `empty` no intensity from 0 to 30,000 gives a half, which a run over all of them showed. Each month, each place of a year, each of 100 maps and bands and each crop year from 1900 to 2098 is tried alone. Among the others are a corrected year below 1 unit, `mark` with `pixel`, the factor 10^10, the year as a fraction, and values without effect that are refused.
+- [examples.py](examples.py): all examples of the rule, and others that were worked out from its words, for each reason, and for two reasons at once: 3,468 lines and 592 files of maps. The limits of the refusals, of the classes, of `need` and `dry`, of the ratio 1 and of a value that is there have an example on both sides. A half is tried in each figure that is rounded; in the year of section 3 with `skip` and `scale`. With `empty` no intensity from 0 to 30,000 gives a half, which a run over all of them showed. Where one value could stand in for another, each is tried with the other missing or 0: AET and W for each `water`, the two years for each `annual`, and MAI and class of a month. Each month, each place of a year, each of 100 maps and bands and each crop year from 1900 to 2098 is tried alone. Among the others are a corrected year below 1 unit, `mark` with `pixel`, the factor 10^10, the year as a fraction, and values without effect that are refused.
 - [model.py](model.py): the rule once more in Python with fractions. It agrees with each example whose file is made of whole numbers.
 - [effects.py](effects.py): changes each number of 13 questions alone, and has a list of those that do not show.
-- [runner_test.py](runner_test.py): 924 runs of the built program on exact bytes, made-up questions, large files, answers above 1 GB, links, pipes, also closed ones, a full disk, a full stack, and closed or full standard output and error.
+- [runner_test.py](runner_test.py): 942 runs of the built program on exact bytes, made-up questions, large files, answers above 1 GB, links, pipes, also closed ones, a full disk, a full stack, and closed or full standard output and error.
 - [against_reference.py](against_reference.py): the program that another author wrote from the rule alone ([reference/farms](../../reference/farms/README.md)) gives the same answers and refusals for 30,000 made-up cases. Of 16 mistakes in a copy of that program all are seen.
 - [breaks.py](breaks.py): deliberate mistakes.
 
 | Mistake | How many | Found by |
 |---|---|---|
 | in the definition and the code | 90 | a file of laws, in Vox |
+| 999 years in section 6, also in the second statement | 1 | `order_laws.ml`, in Vox: section 5 takes 1,000 |
 | in the code alone | 19 | Vox |
 | in the second statement, which then says less | 36 | a file of laws, in Vox |
-| in the definition, the code and the second statement alike | 19 | `examples.py`; every proof holds |
-| in `run.ml` | 25 | `runner_test.py` |
+| in the definition, the code and the second statement alike | 22 | `examples.py`; every proof holds |
+| in `run.ml` | 27 | `runner_test.py` |
 | in the definition or the code, without the laws | 14 | the test that is named |
-| a step on trust, a weaker law, another compiler or interpreter, a function of the shell and so on | 32 | `build.sh` |
+| a step on trust, a weaker law, another compiler or interpreter, a function of the shell and so on | 35 | `build.sh` |
 
-Five other ways to write the same are accepted, and three settings or old files do not change what `build.sh` does.
+Five other ways to write the same are accepted, and three settings and one old file do not change what `build.sh` does.
 
 That the program catches each kind of failure, and not only those that a test brings about, is by reading: a change that lets a rare one through is not found. One example is a memory that is too small for the answer.
 
@@ -144,7 +147,18 @@ That the program catches each kind of failure, and not only those that a test br
 | in the proved code alone | 8 | 8 | | |
 | in `run.ml` | 12 | | 8 | 4 |
 
-The four that were made alike and not found: a half in the year of section 3 that goes down, 999 years at most in section 6, no look at the shape of map 5 and later, and P below 10^8. A fifth, a year of section 3 with water 0 as missing, was seen by made-up questions in `runner_test.py` and by no example. All five have examples of their own and are in `breaks.py`. Of the four in `run.ml`, an empty OUT that is deleted and an answer that is cut at 1 GB have tests and are in `breaks.py`; one that catches only some failures is not found; and one, that does not close standard output before the program ends, changed nothing that the reviewer could see. The review also found the closed pipe that ended the program with a signal, and that `build.sh` could be led to another `python3`, or to a function of the shell in its place.
+The four that were made alike and not found: a half in the year of section 3 that goes down, 999 years at most in section 6, no look at the shape of map 5 and later, and P below 10^8. A fifth, a year of section 3 with water 0 as missing, was seen by made-up questions in `runner_test.py` and by no example. All five have examples of their own and are in `breaks.py`. The 999 years are found by a proof too, since the two sections have to agree. Of the four in `run.ml`, an empty OUT that is deleted and an answer that is cut at 1 GB have tests and are in `breaks.py`; one that catches only some failures is not found; and one, that does not close standard output before the program ends, changed nothing that the reviewer could see. The review also found the closed pipe that ended the program with a signal, and that `build.sh` could be led to another `python3`, or to a function of the shell in its place.
+
+**The second review**, of version 2, made 64 changes and found no wrong figure. In version 2 they were found so:
+
+| Change | How many | Found by Vox | By `examples.py` | Only by `runner_test.py`, one of them by `effects.py` too | Not found |
+|---|---|---|---|---|---|
+| in the definition and the code | 21 | 21 | | | |
+| the same 21, also in the second statement and in the laws where that was needed | 21 | | 19 | 2 | |
+| in the proved code alone | 13 | 13 | | | |
+| in `run.ml` | 9 | | 4 | 3 | 2 |
+
+So a rule that is misread alike in both statements passes every proof, and only the tests show it. The two that no example showed took one year of section 4 where the other is missing. The two that nothing found were in the runner: an IN whose name begins with `maps` was taken for a mistake, and refused maps above 1 MB all had the reason 22. All four have tests and are in `breaks.py`. The review also found that `build.sh clean` kept the settings of the caller. It takes no words, and looks at its settings itself.
 
 ## How the rule was read
 
@@ -160,14 +174,16 @@ The four that were made alike and not found: a half in the year of section 3 tha
 
 - That AET, PET, the intensity and the maps are right, that maps are in the order of their zones, or that all are on one grid.
 - That W, the corrected year and the yearly bands fit to each other, or MAI to its class. The rule does not check it either.
-- The mean of a map over a farm, which stands between sections 2 and 3, is in [native/overlaps](../overlaps/README.md). No theorem joins it with these.
+- The mean of a map over a farm, which stands between sections 2 and 3, is in [native/overlaps](../overlaps/README.md). No theorem joins it with these. The values of section 2 are in millionths of a mm, and section 3 takes AET in ten-thousandths: 100 of the first are one of the second. Nothing here divides by 100, and nothing would notice if it were forgotten, but for values above the limit of section 3.
+- That an answer of section 3 is a question that section 4 takes, or an answer of section 4 one that section 5 takes. No theorem joins them. The second review ran 300 chains from section 3 to 5, and none was refused. Another run took 2,400 made-up farm-years through sections 3 and 4, and 8 years of each of 300 farms on to 5 and 6, with the same result.
+- What a reader has to know before the figures are used: [section 7 of the rule](../../experiments/coverage/farms/rule_2.md#7-what-a-reader-of-the-figures-has-to-look-at). Its last three points weigh most here: the correction does not ask how much of the farm is cropped, `scale` is too low when the monsoon months are missing, and an AET of 0 counts as measured.
 - That the rule is what the team wants, or what CoRE Stack does.
 
 ## Trusted
 
 Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested, for all 256.
 
-`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum. `OTHER_VOX=1` allows another, and the last line says so. It clears old files. It runs itself again with an empty environment, but for the settings that its first lines name, and takes the system's own folders first for commands.
+`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum. `OTHER_VOX=1` allows another, and the last line says so. It clears old files. It takes no words. When it finds other settings than those that its first lines name, it runs itself again without them. It takes the system's own folders first for commands.
 
 What is still trusted of the machine:
 
@@ -190,7 +206,7 @@ It does not catch a definition or second statement that is changed to say someth
 
 | Definition | Laws | Code | Not proved | Tests |
 |---|---|---|---|---|
-| 488 | 880 | 284 | 27 | 759 |
+| 488 | 981 | 284 | 27 | 788 |
 
 Lines without comments and empty ones, counted by `experiments/reuse/count.py`. The tests are the seven files in Python, `breaks.py`, `marks.py` and `against_reference.py` with them. The definition has both statements, and most of it for sections 3 to 6 is also the code. `build.sh` is not counted.
 
