@@ -213,6 +213,7 @@ let (excess @ total) (file : column @ ghost) (i : {i : accepted | same_ids file 
   if Fill.every is_allowed r.p 0 i.sheds then begin
     let w = Fill.place is_allowed r.q 0 in
     let t = { y; w; rain = false; of_days = ghost_ days } in
+    ghost_ (Fill.every_at is_allowed r.p w 0 i.sheds; Fill.every_at (((is_p i) days) y) r.p w 0 i.sheds; is_p_def i days y w (Iarray.Refined.get r.p w); is_allowed_def w (Iarray.Refined.get r.p w));
     ghost_ (Vox_iarray.at_get r.q w; Fill.every_at (((is_q i) days) y) r.q w 0 i.sheds; is_q_def i days y w (Iarray.Refined.get r.q w); is_allowed_def w (Iarray.Refined.get r.q w); is_answer_def file i (Too_much t));
     t
   end else begin

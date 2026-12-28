@@ -88,6 +88,9 @@ let rec (month_rises @ total) (y : int) (a : {a : int | 0 <= a}) (b : {b : int |
   if a = b then () else begin month_range y (b - 1); month_start_def y b; month_days_def (year_of y (b - 1)) (month_of (b - 1)); month_rises y a (b - 1) end
 [@@decreases let b : int = b in let a : int = a in b - a]
 
+(* The leap years among all years that an input can touch: 1900 to 2100 and 40 years more. *)
+let (leaps_told @ total) (y : {y : int | 1900 <= y && y <= 2140}) : {u : unit | leap y = (of_4 y && y <> 1900 && y <> 2100)} = leap_def y
+
 (* From 1 July 2017, year 2 is 2019-20 with a 29 February. 1900 is no leap year and 2000 is one. *)
 let (known @ total) () : {u : unit | year_start 2017 1 = 365 && year_start 2017 2 = 730 && year_start 2017 3 = 1096 && july 1970 = 719_162 + 181 && leap 2000 && not (leap 1900)} =
   year_start_def 2017 0; year_start_def 2017 1; year_start_def 2017 2; year_start_def 2017 3; leap_def 2018; leap_def 2019; leap_def 2020; july_def 1970; leaps_def 1969; leap_def 1970; leap_def 2000; leap_def 1900

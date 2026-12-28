@@ -93,5 +93,5 @@ let[@def] is_answer (file : column) (i : input) (a : answer) : bool @ ghost = gh
   | Too_much t ->
     Accept.accepted i && same_ids file i n && Iarray.length file = Stream.day_start n i.days
     && Iarray.length t.of_days = i.days && are_days ((in_file file) i) i t.of_days i.days && 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds
-    && above (if t.rain then p_of i t.of_days t.y t.w else q_of i t.of_days t.y t.w)
+    && (t.rain || not (above (p_of i t.of_days t.y t.w))) && above (if t.rain then p_of i t.of_days t.y t.w else q_of i t.of_days t.y t.w)
   | Figures f -> Accept.accepted i && same_ids file i n && Iarray.length file = Stream.day_start n i.days && are_figures ((in_file file) i) i f)

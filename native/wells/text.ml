@@ -46,7 +46,9 @@ let rec (write_values @ total) (a : column) (n : {n : int | n <= Iarray.length a
 let (line @ total) (number : int) (values : column) : {t : text | t === line_text number values} =
   ghost_ (line_text_def number values); 32 :: write number (write_values values (Iarray.length values) [10])
 
-(* {1 What a reader finds}  From left to right, with a definition that knows nothing of the one above. *)
+(* {1 What a reader finds}  From left to right, with a definition that knows nothing of the one above.
+
+   A number has one spelling: no 0 stands before another digit, and none after a minus. *)
 
 type seen = Wrong | End | Missing of seen | Value of int * seen
 [@@inductive]
@@ -68,8 +70,11 @@ let[@def] rec seen (at : at) (text : text) : seen =
   | c :: rest ->
     (match at with
      | Between -> if c = 32 then seen Begins rest else if c = 10 then (match rest with [] -> End | _ -> Wrong) else Wrong
-     | Begins -> if c = 77 then Missing (seen Between rest) else if c = 45 then seen Minus rest else if is_digit c then seen (Digits (false, Size.longer 0Z c)) rest else Wrong
-     | Minus -> if is_digit c then seen (Digits (true, Size.longer 0Z c)) rest else Wrong
+     | Begins ->
+       if c = 77 then Missing (seen Between rest) else if c = 45 then seen Minus rest
+       else if c = 48 && (match rest with d :: _ -> is_digit d | [] -> false) then Wrong
+       else if is_digit c then seen (Digits (false, Size.longer 0Z c)) rest else Wrong
+     | Minus -> if is_digit c && c <> 48 then seen (Digits (true, Size.longer 0Z c)) rest else Wrong
      | Digits (negative, size) ->
        if is_digit c then seen (Digits (negative, Size.longer size c)) rest
        else if c = 32 then Value (Size.signed negative size, seen Begins rest)
@@ -84,7 +89,7 @@ let[@def] rec all_of (a : column) (j : int) : seen =
 (* {2 What is written is found} *)
 
 let rec (digits_seen @ total) (negative : bool) (v : {v : Bigint.t | Bigint.( <= ) 0Z v}) (rest : text) :
-    {u : unit | seen (Digits (negative, 0Z)) (digits v rest) === seen (Digits (negative, v)) rest && (match digits v rest with c :: _ -> is_digit c | [] -> false)} =
+    {u : unit | seen (Digits (negative, 0Z)) (digits v rest) === seen (Digits (negative, v)) rest && (match digits v rest with c :: later -> is_digit c && (c <> 48 || (v = 0Z && later === rest)) | [] -> false)} =
   digits_def v rest;
   let c = 48 + (match Bigint.to_int_opt (Bigint.modulo v 10Z) with Some d -> d | None -> 0) in
   is_digit_def c;
@@ -102,7 +107,8 @@ let (written_seen @ total) (v : int) (rest : {r : text | ends r}) : {u : unit | 
   let l = digits size rest in
   digits_seen negative size rest; written_def b rest; ends_def rest; Size.signed_def negative size; seen_def (Digits (negative, 0Z)) l; seen_def (Digits (negative, size)) rest; seen_def Between rest;
   seen_def Begins (45 :: l); seen_def Minus l; seen_def Begins l; is_digit_def 32; is_digit_def 10; is_digit_def 45;
-  match l with c :: _ -> is_digit_def c | [] -> ()
+  (match rest with d :: _ -> is_digit_def d | [] -> ());
+  match l with c :: later -> is_digit_def c; (match later with d :: _ -> is_digit_def d | [] -> ()) | [] -> ()
 
 let rec (values_seen @ total) (a : column) (n : {n : int | 0 <= n && n <= Iarray.length a}) (rest : {r : text | ends r && seen Between r === all_of a n}) :
     {u : unit | ends (values_text a n rest) && seen Between (values_text a n rest) === all_of a 0} =

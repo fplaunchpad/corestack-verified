@@ -9,19 +9,15 @@ let words name : int iarray =
   let s = In_channel.with_open_bin name In_channel.input_all in
   if String.length s mod 8 <> 0 then stop "The input is not made of numbers of 64 bits.";
   Iarray.init (String.length s / 8) (fun k ->
-    let v = String.get_int64_le s (8 * k) in
-    if Int64.compare v (Int64.of_int max_int) > 0 then max_int else if Int64.compare v (Int64.of_int min_int) < 0 then min_int else Int64.to_int v)
+    Int64.to_int (Int64.max (Int64.of_int min_int) (Int64.min (Int64.of_int max_int) (String.get_int64_le s (8 * k)))))
 
 (* The next [n] numbers of 32 bits, the low byte first, and fewer only at the end of the file. *)
-let reader channel : (n : Stream.count) -> (p : Stream.Place.t) @ unique -> Stream.taken @ unique =
-  let bytes = ref Bytes.empty in
-  fun n p ->
-    if Bytes.length !bytes <> 4 * n then bytes := Bytes.create (4 * n);
-    let b = !bytes in
-    let rec fill at = if at = 4 * n then at else match In_channel.input channel b at (4 * n - at) with 0 -> at | k -> fill (at + k) in
-    let got = fill 0 in
-    if got mod 4 <> 0 then stop "The runoff is not made of numbers of 32 bits.";
-    { Stream.row = Iarray.init (got / 4) (fun k -> Int32.to_int (Bytes.get_int32_le b (4 * k))); after = p }
+let reader channel : (n : Stream.count) -> (p : Stream.Place.t) @ unique -> Stream.taken @ unique = fun n p ->
+  let b = Bytes.create (4 * n) in
+  let rec fill at = if at = 4 * n then at else match In_channel.input channel b at (4 * n - at) with 0 -> at | k -> fill (at + k) in
+  let got = fill 0 in
+  if got mod 4 <> 0 then stop "The runoff is not made of numbers of 32 bits.";
+  { Stream.row = Iarray.init (got / 4) (fun k -> Int32.to_int (Bytes.get_int32_le b (4 * k))); after = p }
 
 (* {1 Promises}  [numbers ()] are those of RUNOFF. They are only spoken of and never asked for. *)
 external numbers : unit -> int iarray @@ total = "%identity"
@@ -42,8 +38,12 @@ let answer input channel =
   let o = Output.run file (words input) make (fun n p -> next n p) (start 0) in
   List.iter (fun (l : Output.line) -> print_string l.name; List.iter (fun c -> print_char (Char.chr c)) (Output.text l)) (Output.page o)
 
+(* Closing the output writes what is left of it, so that an error of writing gives status 2 as well. *)
 let () =
-  match Sys.argv with
-  | [| _; input |] -> In_channel.with_open_bin "/dev/null" (answer input)
-  | [| _; input; runoff |] -> In_channel.with_open_bin runoff (answer input)
-  | _ -> stop "run.exe INPUT [RUNOFF]"
+  match
+    (match Sys.argv with
+     | [| _; input |] -> In_channel.with_open_bin "/dev/null" (answer input)
+     | [| _; input; runoff |] -> In_channel.with_open_bin runoff (answer input)
+     | _ -> stop "run.exe INPUT [RUNOFF]");
+    Out_channel.close stdout
+  with () -> () | exception Sys_error message -> stop message

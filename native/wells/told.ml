@@ -352,10 +352,11 @@ let (period_told @ total) (gives : reader @ total stateless) (i : accepted) (f :
   is_period_row_def i k r; for_shed i ((Evaporation.is_et i) p) r w; Evaporation.is_et_def i p w (item r w);
   et_law i (item i.first k) (item i.last k) w d m other j
 
-(* {1 Too much}  The sum of the days of that year is above the limit, and none of them is missing. *)
+(* {1 Too much}  The sum of the days of that year is above the limit, and none of them is missing. The
+   runoff is named only when the rain of that year and watershed is within the limit or missing. *)
 
 let (too_much_told @ total) (file : column) (i : input) (t : {t : too_much | is_answer file i (Too_much t)}) (d : int) :
-    {u : unit | let from = Calendar.year_start i.year t.y in let until = Calendar.year_start i.year (t.y + 1) in 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds && of_day t.of_days t.w d
+    {u : unit | let from = Calendar.year_start i.year t.y in let until = Calendar.year_start i.year (t.y + 1) in 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds && of_day t.of_days t.w d && (t.rain || p_of i t.of_days t.y t.w <= 100_000_000)
       && (if t.rain then Bigint.( < ) 100_000_000Z (Front.added ((rain_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((rain_series t.of_days) t.w) d))
           else Bigint.( < ) 100_000_000Z (Front.added ((runoff_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((runoff_series t.of_days) t.w) d)))} @ ghost = ghost_ (
   is_answer_def file i (Too_much t); let gives = (in_file file) i in
@@ -367,7 +368,7 @@ let (too_much_told @ total) (file : column) (i : input) (t : {t : too_much | is_
   let (fits @ total) (d : int) : {u : unit | (let v = ((rain_series days) w) d in not (present v) || (0 <= v && v <= 10_000_000)) && (let v = ((runoff_series days) w) d in not (present v) || (0 <= v && v <= 10_000_000))} =
     rain_series_def days w d; runoff_series_def days w d; Vox_iarray.at_outside days d;
     if 0 <= d && d < i.days then begin let v = day_at gives i days i.days d in day_law gives i d v w 0 end else () in
-  p_of_def i days y w; q_of_def i days y w; above_def (if t.rain then p_of i days y w else q_of i days y w);
+  p_of_def i days y w; q_of_def i days y w; above_def (p_of i days y w); above_def (if t.rain then p_of i days y w else q_of i days y w);
   if t.rain then begin
     let v = plus ((rain_series days) w) from until in let at = plus_law ((rain_series days) w) from until 10_000_000 (fun k -> fits k) d in plus_says_def ((rain_series days) w) from until v at d end
   else begin

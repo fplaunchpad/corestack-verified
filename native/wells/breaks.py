@@ -3,6 +3,7 @@
 
 BOTH are mistakes in the definition and in the code that follows it, so that the code still meets its
 definition: a law or an example has to reject them. CODE are mistakes in the code or in one of the two alone.
+RUNNER are mistakes in run.ml, which is not proved: runner_test.py has to find them.
 breaks.py [WORD] runs those with the word in their name."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -143,6 +144,17 @@ let[@def] page (o : outcome)"""), ('output', '| For_run (i, a) -> lines i a\n', 
  'no blank between two values': [('text', 'values_text a (n - 1) (32 :: value_text', 'values_text a (n - 1) (value_text'), ('text', 'write_values a (n - 1) (32 :: (if', 'write_values a (n - 1) ((if')],
  'the values of a line are turned round': [('text', '(32 :: value_text (item a (n - 1)) rest)', '(32 :: value_text (item a (Iarray.length a - n)) rest)'), ('text', 'let v = get a (n - 1) in', 'let v = get a (Iarray.length a - n) in')],
  'the pixel is counted from 0 in its refusal': [('output', 'number = x + 1; values', 'number = x; values')],
+ # One spelling of a number, the leap years, and which of rain and runoff is named.
+ 'a 0 stands before every number': [('text', 'if v = -1_000_000_000_000 then 77 :: rest else written (Bigint.of_int v) rest', 'if v = -1_000_000_000_000 then 77 :: rest else if v < 0 then written (Bigint.of_int v) rest else 48 :: written (Bigint.of_int v) rest'),
+   ('text', '32 :: (if v = -1_000_000_000_000 then 77 :: rest else write v rest)', '32 :: (if v = -1_000_000_000_000 then 77 :: rest else if v < 0 then write v rest else 48 :: write v rest)'),
+   ('text', '(if v = -1_000_000_000_000 then seen_def Begins l else written_seen v rest)', '(if v = -1_000_000_000_000 then seen_def Begins l else if v < 0 then written_seen v rest else begin let b = Bigint.of_int v in digits_seen false b rest; written_def b rest; Size.longer_def 0Z 48; is_digit_def 48; seen_def Begins l; seen_def (Digits (false, b)) rest; ends_def rest; Size.signed_def false b; seen_def Between rest; is_digit_def 32; is_digit_def 10 end)')],
+ '0 is printed as -0': [('text', 'if v = -1_000_000_000_000 then 77 :: rest else written (Bigint.of_int v) rest', 'if v = -1_000_000_000_000 then 77 :: rest else if v = 0 then 45 :: 48 :: rest else written (Bigint.of_int v) rest'),
+   ('text', '32 :: (if v = -1_000_000_000_000 then 77 :: rest else write v rest)', '32 :: (if v = -1_000_000_000_000 then 77 :: rest else if v = 0 then 45 :: 48 :: rest else write v rest)'),
+   ('text', '(if v = -1_000_000_000_000 then seen_def Begins l else written_seen v rest)', '(if v = -1_000_000_000_000 then seen_def Begins l else if v = 0 then begin Size.longer_def 0Z 48; is_digit_def 48; is_digit_def 45; seen_def Begins l; seen_def Minus (48 :: rest); seen_def (Digits (true, 0Z)) rest; ends_def rest; Size.signed_def true 0Z; seen_def Between rest; is_digit_def 32; is_digit_def 10 end else written_seen v rest)')],
+ '2100 is a leap year': [('calendar', 'Int.Refined.rem y 400 = 0)\n', 'Int.Refined.rem y 400 = 0 || y = 2100)\n'),
+   ('calendar', '+ Int.Refined.div z 400\nlet', '+ Int.Refined.div z 400 + (if 2100 <= z then 1 else 0)\nlet')],
+ 'the runoff is named before the rain': [('answer', '(t.rain || not (above (p_of i t.of_days t.y t.w))) && ', ''), ('program', '    ghost_ (Fill.every_at is_allowed r.p w 0 i.sheds; Fill.every_at (((is_p i) days) y) r.p w 0 i.sheds; is_p_def i days y w (Iarray.Refined.get r.p w); is_allowed_def w (Iarray.Refined.get r.p w));\n', ''),
+   ('program', '  if Fill.every is_allowed r.p 0 i.sheds then begin\n', '  if not (Fill.every is_allowed r.q 0 i.sheds) then begin\n')],
  # The tools.
  'the tool takes a share of 0, and says so': [('tools', 'Accept.all_within 1 4_611', 'Accept.all_within 0 4_611', 'everywhere')],
  'the tool takes fewer shares than cells': [('tools', 'Iarray.length z.share = Iarray.length z.touched && Accept', 'Iarray.length z.share <= Iarray.length z.touched && Accept', 'everywhere')],
@@ -175,13 +187,27 @@ CODE = {
  'does not compare the ids': [('program', 'if Fill.every (Stream.is_id row) i.id 0 n then begin', 'if 0 <= n then begin')],
  'prints every number below 0 as M': [('text', '(if v = -1_000_000_000_000 then 77 :: rest', '(if v < 0 then 77 :: rest')],
  'a false promise': [('program', '(* {1 The whole} *)', 'external never : unit -> {u : unit | false} @@ total = "%identity"')],
+ 'names the runoff before the rain': [('program', '  if Fill.every is_allowed r.p 0 i.sheds then begin\n    let w = Fill.place is_allowed r.q 0 in', '  if not (Fill.every is_allowed r.q 0 i.sheds) then begin\n    let w = Fill.place is_allowed r.q 0 in')],
+ 'a false promise, and its warning turned off': [('text', 'let (line @ total)', 'external believe : text -> {t : text | false} @@ total = "%identity" [@@ocaml.warning "-228"]\nlet (line @ total)'),
+   ('text', 'ghost_ (line_text_def number values); 32 :: write number (write_values values (Iarray.length values) [10])', 'believe (32 :: write number [10])')],
  'the tool takes a share of 0': [('tools', 'Accept.all_within 1 4_611_686_018_427_387_903 z.share)) then', 'Accept.all_within 0 4_611_686_018_427_387_903 z.share)) then')],
  'definition: a pixel without a cell has rain 0': [('rule', f'if item i.cell x = 0 then {M}', 'if item i.cell x = 0 then 0')],
  'definition: hours of two days': [('rain', 'hour <= 24 * d + start + 23', 'hour <= 24 * d + start + 24')],
 }
+RUNNER = {
+ 'reads INPUT with bytes left over': [('if String.length s mod 8 <> 0 then', 'if false then')],
+ 'reads RUNOFF with bytes left over': [('if got mod 4 <> 0 then', 'if false then')],
+ 'drops the highest bit of a number': [('Int64.to_int (Int64.max (Int64.of_int min_int) (Int64.min (Int64.of_int max_int) (String.get_int64_le s (8 * k))))', 'Int64.to_int (String.get_int64_le s (8 * k))')],
+ 'takes what one read gives for a row': [('let got = fill 0 in', 'let got = In_channel.input channel b 0 (4 * n) in let _ = fill in')],
+ 'ends with status 0 after an error': [('exit 2', 'exit 0')],
+ 'a row that is cut off is filled with 0': [('with 0 -> at | k', "with 0 -> if at = 0 then 0 else (Bytes.fill b at (4 * n - at) '\\000'; 4 * n) | k")],
+ 'reads the first 64 MiB of INPUT': [('In_channel.with_open_bin name In_channel.input_all in', 'In_channel.with_open_bin name In_channel.input_all in let s = String.sub s 0 (min (String.length s) 67_108_864) in')],
+ 'says nothing of a missing file': [('exception Sys_error message -> stop message', 'exception Sys_error _ -> ()')],
+ 'says nothing of a full disk': [('Out_channel.close stdout', 'Out_channel.close_noerr stdout')],
+}
 
-# Not proved, a call that may never return, a place of the file that is used twice, or a promise.
-REASONS = 'could not be proved', 'expected to be total', 'used as unique', 'trusted-external'
+# Not proved, a call that may never return, a place of the file that is used twice, a promise, or what trusted.py finds.
+REASONS = 'could not be proved', 'expected to be total', 'used as unique', 'trusted-external', ' not allowed'
 
 # A change is the file, the text and what takes its place, once or everywhere.
 def one(item):
@@ -200,20 +226,41 @@ def one(item):
         for f in ORDER[first:]:
             r = subprocess.run([str(here.parent/'areas/voxc'), '-w', '@228', '-c', f + '.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode: return name, r.returncode, f, r.stdout + r.stderr
+        (t/'native/wells').mkdir(parents=True); shutil.copy(here.parent/'trusted.py', t/'native')
+        for f in changed: shutil.copy(t/f'{f}.ml', t/'native/wells')
+        r = subprocess.run([sys.executable, str(t/'native/trusted.py')], capture_output=True, text=True)
+        if r.returncode: return name, r.returncode, 'trusted.py', r.stdout + r.stderr
     return name, 0, '', ''
+
+# The same for run.ml: it has to compile, and runner_test.py has to name what is wrong.
+def runner(item):
+    name, change = item
+    objects = [l.split('/')[-1] + '.cmx' for l in (here/'order.txt').read_text().split()]
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); s = (here/'run.ml').read_text()
+        for a, b in change:
+            if a not in s: return name, 0, '', 'the text to change is not there: ' + a
+            s = s.replace(a, b)
+        for f in built.iterdir():
+            if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy(f, t)
+        (t/'run.ml').write_text(s)
+        r = subprocess.run([str(here.parent/'areas/voxc'), *objects, 'run.ml', '-o', 'run'], cwd=t, capture_output=True, text=True)
+        if not r.returncode: r = subprocess.run([sys.executable, str(here/'runner_test.py'), str(t/'run')], capture_output=True, text=True)
+    return name, r.returncode, 'the runner', r.stdout + r.stderr
 
 want = sys.argv[1] if len(sys.argv) > 1 else ''
 name, code, where, out = one(('nothing changed', []))
 if code: sys.exit(f'the unchanged files do not compile: {where}\n{out[:600]}')
 print('accepted    nothing changed')
 bad = 0
-for kind, changes in ('definition and code', BOTH), ('one of the two', CODE):
+for kind, changes in ('definition and code', BOTH), ('one of the two', CODE), ('the runner', RUNNER):
     changes = {k: v for k, v in changes.items() if want in k}
     print(f'-- {kind}: {len(changes)}')
     with ThreadPoolExecutor(2) as pool:
-        for name, code, where, out in pool.map(one, changes.items()):
+        for name, code, where, out in pool.map(runner if kind == 'the runner' else one, changes.items()):
             lines = [l for l in out[:out.rfind('Error')].splitlines() if l.startswith('File "') and where in l]
-            ok = code != 0 and any(w in out for w in REASONS); bad += not ok
-            place = lines[-1].split(', char')[0].replace('File ', '') if lines else ''
+            missed = [l[7:] for l in out.splitlines() if l.startswith('wrong: ')]
+            ok = code != 0 and bool(missed if kind == 'the runner' else any(w in out for w in REASONS)); bad += not ok
+            place = lines[-1].split(', char')[0].replace('File ', '') if lines else ', '.join(missed)[:90] or where
             print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '| ' + place if ok else '\n' + out[:700], flush=True)
 print('all rejected' if not bad else f'{bad} not rejected'); sys.exit(bad > 0)
