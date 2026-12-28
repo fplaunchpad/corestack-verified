@@ -9,11 +9,11 @@ source=${SOURCE:-$here}; out=${OUT:-$native/build/zones_proof/build}
 trusted="vox_sequence vox_int_sequence vox_iarray borrow_iarray vox_string_view"
 code="real_spec walk_spec maps_spec forest trees bodies_spec bodies zone_spec zone outline_spec outline window_spec decimal words format_ print program_spec program"
 laws="body_laws map_laws figure_laws zone_laws algebra outline_laws refusal_laws window_laws decimal_laws print_laws reading_laws laws"
-# Steps that the proofs would take on trust: only the one that trusted.py allows for this folder may be here.
+# Steps that the proofs would take on trust: only those that trusted.py allows may be here or in the shared files.
 # Its last line ends with "not allowed" only when it has looked at every file. It also fails for files of other folders, which do not matter here.
 steps=$(python3 -I "$native/trusted.py" || true)
 case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1;; esac
-found=$(grep '^native/zones/' <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
+found=$(grep -E '^native/(zones|library|areas)/' <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 mkdir -p "$out"; cp "$native"/library/{values,fill}.ml "$out"/
 for m in $trusted; do cp "$vox/$m.ml" "$vox/$m.mli" "$out"/; done
 for m in $code $laws run edges; do cp "$source/$m.ml" "$out"/; done
