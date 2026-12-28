@@ -145,6 +145,32 @@ The other tables (all fields, map v3, regions held out) are printed by `errors.p
 
 One wrong winter was tried. Years also differ in rain, clouds and images.
 
+## How few surveyed fields are enough?
+
+[protocol_fields.md](protocol_fields.md) and `visits.py` were committed before this run on 28 December 2026. A team makes 250 visits. The first `n` fields are drawn at random and teach it something, and it then chooses the others. Errors found among all 250 visits, mean of 100 surveys:
+
+| Uttar Pradesh, first fields | the class of the map with more errors first, no model | TESSERA | full Sentinel | position | TESSERA less the class, 95% |
+|---|---|---|---|---|---|
+| 10 | 188 | 190 | 188 | 193 | +2 (-36 to 35) |
+| 25 | 181 | 197 | 191 | 200 | +16 (-15 to 40) |
+| **50** | **171** | **187** | **185** | **192** | **+16 (-14 to 38)** |
+| 100 | 150 | 169 | 168 | 168 | +20 (-5 to 34) |
+| 150 | 129 | 145 | 144 | 140 | +16 (3 to 26) |
+
+Random visits find 87. With 10 first fields a model could not be trained in 53 of 100 surveys, and the plan is then that of the class.
+
+**The question that decides: 50 fields do not show a gain of TESSERA over the simplest rule**, as the interval holds 0. By the protocol the simplest rule is the advice, and the second question, against position, is not asked.
+
+- **About ten random visits, and then the class of the map that they show to be worse,** find twice as many errors as random visits (188 against 87), without satellite data and without a model.
+- **"Enough" for TESSERA is 150 first fields.** But then 145 errors are found in all, fewer than the 188 of ten visits and the simple rule. The visits for learning cost more than they bring.
+- TESSERA, Sentinel and position are alike here at every `n`.
+- All models are ahead of the simple rule by 10 to 20 errors from 25 fields on, in Uttar Pradesh and Bihar. That may be real and small. This survey, with 35 and 13 squares, cannot show it.
+- Bihar: at 50 first fields 85 without a model and 98 with TESSERA, +13 (-5 to 28). Random 59. Rajasthan: the map's 76 fallow fields hold 64 of its 75 errors, and nothing is left to add.
+
+The two checks before: the full Sentinel series tells cropped from fallow better in 2021-22 (0.760) than in 2020-21 (0.729, difference -0.031, 95% -0.066 to 0.004) and 2019-20 (0.656), so the survey fits the winter that we took, though 2020-21 is not ruled out by this alone. On made-up labels the program finds a gain where there is one, and none where there is none.
+
+**What the map calls these fields** (a look, no protocol). In Uttar Pradesh 23% of the pixels of the fields with a winter crop are single kharif (class 8) in version 4, which means nothing in winter, and 9% are class 13. The map calls 48% of the mustard fields fallow and 27% of the wheat fields. In Bihar the two are alike, 20% and 17%, and in Rajasthan 15% and 2%.
+
 ## Limits
 
 - The data set has no dates. IDinsight's page of October 2022 says that the plots were visited in May of that year ([source](https://avpn.asia/event/agrifieldnet-india-challenge/)), which fits rabi 2021-22, and so does wheat that is greenest in February 2022. A paper on the same fields takes the winter before.
@@ -162,7 +188,7 @@ One wrong winter was tried. Years also differ in rain, clouds and images.
 
 ## Plan, not run
 
-1. How few surveyed fields are enough to find the errors of a map? Written down in [protocol_fields.md](protocol_fields.md): the visits for learning are counted, and the rule to beat is the simplest one.
+1. Why does map v4 miss winter mustard in Uttar Pradesh more often than wheat? A systematic fault can be mended in the rule of the map, which is worth more than finding its fields one by one.
 2. A person looks at the first 20 fields of D in each region without knowing the ranking: errors of the map or of the survey?
 3. B+ fixed in a protocol before a survey that we have not seen.
 4. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.

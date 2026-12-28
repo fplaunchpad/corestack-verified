@@ -61,4 +61,4 @@ Only when it is above 0 is a second question asked, in the same way: **S less P*
 
 ## Changes after the run
 
-None.
+None. Both checks passed, and the result is in [README.md](README.md).
