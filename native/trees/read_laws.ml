@@ -19,8 +19,8 @@ module Says = struct
   let[@def] row (b : bytes) (r : int) (k : int) : Bigint.t = long b (64 + 24 * r + 8 * k)
 end
 
-(* Bytes of the file are from 0 to 255. *)
-let (byte_in @ total) (b : bytes) (i : {i : int | 0 <= i && i < Iarray.length b}) : {u : unit | 0 <= Map_spec.byte b i && Map_spec.byte b i <= 255} =
+(* A byte is the code of its character, from 0 to 255. *)
+let (byte_in @ total) (b : bytes) (i : {i : int | 0 <= i && i < Iarray.length b}) : {u : unit | Map_spec.byte b i = Map_spec.code (Iarray.Refined.get b i) && 0 <= Map_spec.byte b i && Map_spec.byte b i <= 255} =
   Map_spec.byte_def b i; Vox_iarray.at_get b i; let _c = Map_spec.code (Iarray.Refined.get b i) in ()
 
 let (word_is @ total) (b : bytes) (i : {i : int | 0 <= i && i <= Iarray.length b - 4}) : {u : unit | small b i = Says.word b i && -2_147_483_648 <= small b i && small b i <= 2_147_483_647} =

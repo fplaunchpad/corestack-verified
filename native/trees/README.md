@@ -2,15 +2,15 @@
 
 One program for ten entries of the catalogue: 182, 206 (with 215), 207, 209, 210, 212, 213, 216, 217 and 218. It follows [the rule](../../experiments/coverage/trees/rule.md) and is written and proved in Vox, which is OCaml with refinement types.
 
-    ./build.sh                 proves everything, builds native/build/trees_proof/trees, runs the examples and tests (about 1 minute)
+    ./build.sh                 checks all proofs, builds native/build/trees_proof/trees, runs the examples and tests (about 1 minute)
     trees IN OUT               reads IN and writes the map OUT
-    python3 -I breaks.py       deliberate mistakes (about 25 minutes, after a build)
+    python3 -I breaks.py       deliberate mistakes (about 10 minutes, after a build)
 
 **Left out**: making `w` and `h` of a row from its latitude. Widths, heights and areas are inputs, as section 2 of the rule has them. So a row beyond 60° cannot be refused here.
 
 ## What is proved
 
-`Program.run` is given the bytes of IN. Its answer `a` is `right`: a definition in [answer_spec.ml](answer_spec.ml), [rule_spec.ml](rule_spec.ml), [window_spec.ml](window_spec.ml) and [file_spec.ml](file_spec.ml). `Program.page_of` gives the characters of the page and `Program.next` the bytes of OUT, four for each pixel. A place in OUT can be used only once, and the next one comes with the bytes, so no pixel is left out or given twice.
+For the bytes `s` of IN, `Program.plan s` says whether they are refused and how much room is needed, and `Program.answer_of s plan rooms` gives the answer, which is `right`: a definition in [answer_spec.ml](answer_spec.ml), [rule_spec.ml](rule_spec.ml), [window_spec.ml](window_spec.ml) and [file_spec.ml](file_spec.ml). `Program.page_of` gives the characters of the page and `Program.next` the bytes of OUT, four for each pixel. A place in OUT can be used only once, and the next one comes with the bytes. So who asks until there is no more has every pixel once. That the runner does so, and writes what it gets, is tested and not proved.
 
 The definition is close to the code, so both could have the same mistake. For this reason every figure is said a second time, on the numbers in the file and in other words. These laws are proved for every answer that is `right`:
 
@@ -27,12 +27,12 @@ The definition is close to the code, so both could have the same mistake. For th
 | `output_laws` | a pixel in OUT | its four bytes read back give its number; all numbers are from -1,000,000 to 13 |
 | `whole_laws` | all of OUT and of the page | asking `next` until it ends gives four bytes for each pixel and no more, and the four at `4 (r D + c)` are read as the pixel in row `r` and column `c`. The line is letters and digits as numbers, 48 to 57, with the rows and then the columns; the six lines of a refusal are written out |
 
-`Program.plan` and `Program.answer_of` are total: they end, and they raise nothing. Between them `space` asks for memory, which can fail.
+All of this is total: it ends, and it raises nothing. Between `plan` and `answer_of` the runner calls `Program.space`, which makes three arrays. It is **not** total: that it gives arrays of the right length is proved, and that it gives them at all is not. Vox has no total function that makes an array. `wells` passes a function for it as an argument, and then `run.ml` has to promise that the function returns, with an `external`; this folder has no such line. So `space` is kept to these few lines and is given nothing but the plan. The examples have more than 1,000 rows and more than 1,000 columns for 207, 209 and 217, and 25,000,000 pixels are the most that `speed.py` tries.
 
 ## What is only tested
 
-- [run.ml](run.ml), which reads and writes: `runner_test.py`, 37 runs.
-- `examples.py`: the 25 examples of the rule, a number on each side of every limit, and the values of each argument, 3,375 cases with results that are written by hand or follow from a list.
+- [run.ml](run.ml), which reads and writes: `runner_test.py`, 38 runs.
+- `examples.py`: the 25 examples of the rule, a number on each side of every limit, and the values of each argument, 3,395 cases with results that are written by hand or follow from a list.
 - `compare.py`: 1,500 small maps against a slow second program in Python for 207, 209, 216 and 217. The same author wrote both, so this finds slips and no wrong reading.
 - [against_reference.py](against_reference.py): the built program against [reference/trees](../../reference/trees/README.md), which another author wrote from the rule alone. With seeds 1 to 3, 15,649 cases on maps of at most 13 rows and columns, no pixel differs, also for the chain from three years to 25 m. Which reason a refusal names is not compared, nor how the sides of pixels are made.
 
@@ -43,7 +43,8 @@ Vox and its solver, the OCaml compiler, and the declarations of Vox for arrays, 
 ## Not said
 
 - That the circle holds an odd number of places. Nothing here depends on it.
-- What happens when memory runs out: the program ends with 3, or the system stops it.
+- What happens when memory runs out. In the runs that were tried the system of OCaml stops the program (signal 6, which a shell shows as 134) before `run.ml` can end it with 3. Any exception that does reach `run.ml` gives 3; no run has been found that raises one other than for files, so this is read and not tested.
+- That every number of a file has an effect. `w` and `h` for 217, and the area for 209, are read and checked, and nothing uses them.
 - That the rule is what the team wants.
 
 ## Checklist
@@ -52,18 +53,18 @@ Vox and its solver, the OCaml compiler, and the declarations of Vox for arrays, 
 |---|---|
 | Refuses everything | `refused_told`: a refused file has a fault, and `Fault.wrong` says which ones there are |
 | Empty after a refusal | the answer is a reason and has no map; the runner then does not touch OUT (tested) |
-| Same mistake twice | the laws above, and `breaks.py`: 72 mistakes in the definition and the code together, each rejected by a law, and 17 in the code alone |
+| Same mistake twice | the laws above, and `breaks.py`: 73 mistakes in the definition and the code together, each rejected by a law, and 21 in the code alone |
 | One direction | walks, faults, ring and shrubs are stated both ways |
 | Length or outside | the sides of the result are said for each entry; places beyond the grid are places like others in `Land.what` and `Circle.plant` |
 | Empty hypothesis | the laws ask for `accepted`. The examples have accepted files for each entry. That there is one is shown by them and not by a proof |
-| Claims too much | `patch` is a function of what the program found on its way. `reached_is_in`, `in_is_reached` and `once` pin it down, so nothing hangs on how it was found |
+| Claims too much | `patch` is a function of what the program found on its way. `reached_is_in`, `in_is_reached` and `once` pin it down, so its places are fixed by the map alone |
 | Unlinked argument | everything comes from the bytes of one file |
-| The runner is not proved | `runner_test.py`; 14 mistakes planted in it are seen |
-| May stop or never end | all is total but `space`, `run` and the runner |
+| The runner is not proved | `runner_test.py`; 14 mistakes planted in it are seen. One is not: an exception for no memory that is not caught |
+| May stop or never end | all is total but `space` and the runner. A `space` that never ends for more than 1,000 rows is seen by the examples; one that stops above some larger size would not be |
 
 ## Files
 
-**IN** has whole numbers, the lowest byte first. First come eight with 8 bytes: the entry, the rows `H`, the columns `D`, and five arguments. For 207, 209 and 217 there follow three such numbers for each row: `w` and `h` in mm, and the area in cm². Then come the maps, row after row from the north, with 4 bytes and a sign for each pixel. -1,000,000 is missing.
+**IN** has whole numbers, the lowest byte first. First come eight with 8 bytes: the entry, the rows `H`, the columns `D`, and five arguments. For 207, 209 and 217 there follow three such numbers for each row: `w` and `h` in mm, and the area in cm². All three have to be in their ranges, also those that the entry does not use. Then come the maps, row after row from the north, with 4 bytes and a sign for each pixel. -1,000,000 is missing.
 
 | Entry | Maps | Arguments 1 to 5 |
 |---|---|---|
@@ -82,7 +83,7 @@ Vox and its solver, the OCaml compiler, and the declarations of Vox for arrays, 
 
 **OUT** has 4 bytes for each pixel, as the maps of IN. It is a map for the next step, and it can be a part of the 32-bit numbers that `class_areas` reads with `-b`; putting them together is left to the caller. The page has `made ROWS COLUMNS`, or `refused` and one of `entry`, `grid`, `argument`, `length`, `row`, `value`.
 
-**Exit codes**: 0 made, 1 other words than IN and OUT, 2 refused, 3 a file cannot be read or written or there is no memory. With 3 a part of OUT may have been written.
+**Exit codes**: 0 made, 1 other words than IN and OUT, 2 refused, 3 a file cannot be read or written, or any other exception. For want of memory see "Not said". With 3 a part of OUT may have been written.
 
 ## How unclear places were read
 
@@ -99,4 +100,6 @@ Unchanged: `library/{values,fill,best,mode}`, seven files of `land_cover_years` 
 
 ## Speed
 
-`speed.py`, 5,000 by 5,000 pixels, on an Apple M-series Mac mini: 217 2.7 s and 1.7 GB, 207 3.9 s and 1.9 GB, 209 4.0 s and 1.5 GB, 206 2.0 s, 216 2.5 to 3.4 s.
+`speed.py`, 5,000 by 5,000 pixels of 10 m, on an Apple M-series Mac mini: 217 2.8 s and 1.7 GB, 207 (50 m) 3.8 s and 1.9 GB, 209 (100 m) 3.9 s and 1.5 GB, 206 2.0 s, 216 2.5 to 3.4 s.
+
+How far each row sees is found with a few thousand steps for each row of the map, whatever the window: 100 rows with pixels of 1 m and a window of 1 km take 0.1 s. After that each pixel that needs its window looks at one stretch for each row of it, so 5,000 by 5,000 such pixels would look at up to 2,001 stretches each. That has not been run.

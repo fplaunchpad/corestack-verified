@@ -2,7 +2,9 @@
 """Deliberate mistakes, each of which has to be rejected: python3 -I breaks.py [PART OF A NAME OR KIND]
 
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and one of the files of laws
-has to fail. CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, and runner_test.py has to fail; this needs a finished build.sh.
+has to fail. CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not
+proved, and runner_test.py has to fail. SPACE: in the one step without a proof that it ends, and examples.py has to fail. All need a finished
+build.sh, whose files are used again where a change cannot reach them.
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -57,6 +59,7 @@ BOTH = {
  # The files.
  'numbers have no sign': [(F, 'if v < 2_147_483_648 then v else v - 4_294_967_296', 'v'), ('file', 'if v < 2_147_483_648 then v else v - 4_294_967_296', 'v')],
  'the second map is the third': [(F, 'if m = 1 then pixels b else 2 * pixels b', 'if m = 1 then 2 * pixels b else pixels b'), ('file', 'if m = 1 then j.n else 2 * j.n', 'if m = 1 then 2 * j.n else j.n')],
+ 'a byte is 255 less its code': [('map_spec', 'let v : int = code c in v | None', 'let v : int = 255 - code c in v | None'), ('file', 'then Map_spec.code (View.get s i) else', 'then 255 - Map_spec.code (View.get s i) else')],
  'the class 14': [(F, '(0 <= v && v <= 13)', '(0 <= v && v <= 14)')], 'health from -1': [(F, '(-2 <= v && v <= 5)', '(-1 <= v && v <= 5)')], 'a width of 100 m at most': [(F, 'width b (n - 1) <= 1_000_000', 'width b (n - 1) <= 100_000'), ('file', 'w <= 1_000_000', 'w <= 100_000')],
  'a limit below 10^16': [(F, 'least <= 10_000_000_000_000_000', 'least < 10_000_000_000_000_000'), ('file', 'least <= 10_000_000_000_000_000', 'least < 10_000_000_000_000_000')],
  'an unused argument is free': [(F, 'else far = 0)', 'else true)'), ('file', 'else far = 0)', 'else true)')],
@@ -66,6 +69,9 @@ BOTH = {
  'columns before rows on the page': [(A, '(Bigint.of_int m.h) (32 :: Digits.written (Bigint.of_int m.d)', '(Bigint.of_int m.d) (32 :: Digits.written (Bigint.of_int m.h)'), ('program', '(Bigint.of_int m.h) (32 :: Digits.write (Bigint.of_int m.d)', '(Bigint.of_int m.d) (32 :: Digits.write (Bigint.of_int m.h)')],
 }
 CODE = {
+ 'it stops above 50 million pixels': [('program', '  let j = job_of s in\n', '  let j = job_of s in let () = if j.n > 50_000_000 then failwith "too many" in\n')],
+ 'no end for more than 1,000 rows on the ground': [('program', '    if on_ground j.e then begin\n', '    let rec stuck (n : int) : int = if n > 1_000 then stuck n else n in let _ = stuck j.h in\n    if on_ground j.e then begin\n')],
+ 'the next row begins a column too far': [('window', 'north e (i + 1) l (l :: back)', 'north e (i + 1) (l + 1) (l :: back)')], 'the south is one row short': [('window', 'if i = 0 then l :: back\n', 'if i = 0 then back\n')],
  'the years are read in another order': [(L, 'years j.x j.y (cell_of s j 0 p) (cell_of s j 1 p)', 'years j.x j.y (cell_of s j 1 p) (cell_of s j 0 p)')], 'a new pixel looks one row down': [(L, 'coarser j.x j.y (nine_of s j (row o.d_ p)', 'coarser j.x j.y (nine_of s j (row o.d_ p + 1)')],
  'the area of the next pixel': [(P, 'added v (area_of s r)', 'added v (area_of s (r + 1))')], 'a sum that can turn over': [('tally', 'let s = if 100_000_000_000_000_000 <= s + more then 100_000_000_000_000_000 else s + more in', 'let s = s + more in')],
  'the size of the pixel and not of its patch': [(P, '(item sums q) end)', '(item sums p) end)')], 'the row above begins one too early': [(P, 'let up = here - w in', 'let up = here - w - 1 in')],
@@ -74,6 +80,9 @@ CODE = {
  'a sum from the next place': [('window', 'rest_def t (i - 1); weight_def v);', 'weight_def v);')], 'the length is not looked at': [('file', '  if length < 64 then Some Length\n  else if', '  if')], 'only the first map is checked': [('file', 'maps_ok s j (maps j.e)', 'maps_ok s j 1')],
  'a pixel is left out': [('program', 'four (item m.out p), { p = p + 1 }', 'four (item m.out p), { p = p + 2 }')], 'a pixel is given twice': [('program', '{ p = p + 1 }) else Done', '{ p }) else Done')], 'it ends one pixel early': [('program', 'if p < Iarray.length m.out then Bytes', 'if p + 1 < Iarray.length m.out then Bytes')],
  'the sum never ends': [(P, 'add_up s next (ghost_ b) w g j first n (p + 1) a end\n', 'add_up s k (ghost_ b) w g j first n p a end\n')],
+}
+SPACE = {
+ 'no end for more than 1,000 rows': [('program', '  let nothing : int list = [] in\n', '  let rec stuck (n : int) : int = if n > 1_000 then stuck n else n in let _ = (match p with Stop _ -> 0 | Go (_, _, w) -> stuck w.lists_) in\n  let nothing : int list = [] in\n')],
 }
 RUNNER = {
  'a refusal ends with 0': [('run', 'exit 2)', 'exit 0)')], 'an error of the disk is hidden': [('run', 'write m ch; close_out ch', 'write m ch; close_out_noerr ch')],
@@ -85,42 +94,68 @@ RUNNER = {
  'no line': [('run', 'List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a);', '')], 'the line before the file': [('run', '      (match a with Answer_spec.Made m -> let ch', '      List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a); flush stdout;\n      (match a with Answer_spec.Made m -> let ch')],
 }
 
+ORDER = [m for k in ('trusted', 'library', 'years', 'zones', 'code', 'laws') for m in names(k)]; PROVED = [m for m in ORDER if m not in names('trusted')]
+TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
+# The files whose names stand in the text of a file, comments included, so rather too many than too few.
+NEEDS = {m: {n for n in PROVED if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}
+
+def needing(changed):
+    """The changed files and all that use them, also through others, in the order of build.sh. The rest is as build.sh has left it: a file
+    that uses none of these has the same input, and so the same proofs."""
+    found = set(changed)
+    while more := {m for m in TEXT if NEEDS[m] & found} - found: found |= more
+    return [m for m in PROVED if m in found]
+
 def changed(kind, name, changes):
-    folder = built / 'breaks' / re.sub(r'\W', '_', kind + name); shutil.rmtree(folder, ignore_errors=True); (folder / 'source').mkdir(parents=True)
-    for f in here.glob('*.ml'): shutil.copy(f, folder / 'source')
+    texts = {}
     for file, old, new in changes:
-        p = folder / 'source' / f'{file}.ml'; s = p.read_text()
+        s = texts.get(file, TEXT[file])
         if old not in s: raise SystemExit(f'{name}: {file}.ml has no "{old}"')
-        p.write_text(s.replace(old, new))
-    return folder
+        texts[file] = s.replace(old, new)
+    return texts
+def folder_of(kind, name, texts):
+    folder = built / 'breaks' / re.sub(r'\W', '_', kind + name); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True)
+    for f in built.iterdir():
+        if f.is_file() and f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o'): shutil.copy(f, folder)
+    again = needing(texts)
+    for m in again:
+        for end in ('cmi', 'cmx', 'o'): (folder / f'{m}.{end}').unlink()    # so that nothing old can be used
+    for m, s in texts.items(): (folder / f'{m}.ml').write_text(s)
+    return folder, again
+def compiled(folder, again):
+    """The first file that is not accepted, and what is said of it."""
+    for m in again:
+        r = subprocess.run([here.parent / 'areas/voxc', '-O3', '-c', f'{m}.ml'], cwd=folder, capture_output=True, text=True)
+        if r.returncode: return m, r.stderr
+    return None, ''
 
 def vox(kind, name, changes):
-    folder = changed(kind, name, changes)
-    r = subprocess.run([here / 'build.sh'], env=os.environ | {'SOURCE': str(folder / 'source'), 'OUT': str(folder / 'out'), 'ONLY': 'proof'}, capture_output=True, text=True)
-    last = r.stdout.split()[-1] if r.stdout.split() else '?'
-    refused = r.returncode != 0 and ('Refinement could not be proved' in r.stderr or 'Refinement solver' in r.stderr or kind == 'CODE' and 'decreases' in r.stderr)
-    good = refused and (kind == 'CODE' or last in LAWS)
-    errors = r.stderr[:r.stderr.find('Error:')]; where = re.findall(r'File "(\S+)", lines? (\d+)', errors)
-    shutil.rmtree(folder)
-    return good, f'{kind:5}{name}: ' + ('NOT REJECTED' if r.returncode == 0 else ('' if good else 'NOT AS IT SHOULD: ') + (f'{where[-1][0]} line {where[-1][1]}' if where else r.stderr[:300]) + ('' if refused else r.stderr[len(errors):][:200]))
+    folder, again = folder_of(kind, name, changed(kind, name, changes)); at, said = compiled(folder, again); shutil.rmtree(folder)
+    refused = 'Refinement could not be proved' in said or 'Refinement solver' in said or kind == 'CODE' and ('decreases' in said or 'is expected to be total' in said)
+    good = bool(at) and refused and (kind == 'CODE' or at in LAWS)
+    errors = said[:said.find('Error:')]; where = re.findall(r'File "(\S+)", lines? (\d+)', errors)
+    return good, f'{kind:5}{name}: ' + ('NOT REJECTED' if not at else ('' if good else 'NOT AS IT SHOULD: ') + (f'{where[-1][0]} line {where[-1][1]}' if where else said[:300]) + ('' if good else said[len(errors):][:200]))
 
 def runner(kind, name, changes):
-    folder = changed(kind, name, changes); work = folder / 'out'; work.mkdir()
-    for f in built.glob('*.*'):
-        if f.is_file(): shutil.copy(f, work)
-    shutil.copy(folder / 'source/run.ml', work)
-    objects = [m + '.cmx' for k in ('trusted', 'library', 'years', 'zones', 'code') for m in names(k)]
-    r = subprocess.run([here.parent / 'areas/voxc', '-O3', *objects, 'run.ml', '-o', 'trees'], cwd=work, capture_output=True, text=True)
-    if r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {r.stderr[:300]}'
-    r = subprocess.run([sys.executable, '-I', here / 'runner_test.py', work / 'trees'], capture_output=True, text=True); shutil.rmtree(folder)
+    """Changes that no proof can see. The program is built again and the tests of build.sh have to see them."""
+    folder, again = folder_of(kind, name, changed(kind, name, changes)); at, said = compiled(folder, [m for m in again if m not in LAWS])
+    objects = [m + '.cmx' for m in ORDER if m not in LAWS]
+    r = subprocess.run([here.parent / 'areas/voxc', '-O3', *objects, 'run.ml', '-o', 'trees'], cwd=folder, capture_output=True, text=True)
+    if at or r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {(said or r.stderr)[:300]}'
+    test = 'examples.py' if kind == 'SPACE' else 'runner_test.py'
+    r = subprocess.run([sys.executable, '-I', here / test, folder / 'trees'], capture_output=True, text=True); shutil.rmtree(folder)
     return r.returncode != 0 and 'WRONG' in r.stdout, f'{kind} {name}: ' + (r.stdout.strip().split('\n')[-1] if r.returncode else 'NOT SEEN')
 
 if __name__ == '__main__':
+    # The build has to be that of these files: every text is the same, and every object is newer than its text.
+    for m in TEXT:
+        if (here / f'{m}.ml').exists() and (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
+        if m != 'run' and not all((built / f'{m}.{e}').exists() and (built / f'{m}.{e}').stat().st_mtime >= (built / f'{m}.ml').stat().st_mtime for e in ('cmi', 'cmx', 'o')): sys.exit(f'{m} is not built to the end: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER)) for n, c in t.items() if part in n or part == k or n in part.split(',')]
+    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER), (runner, 'SPACE', SPACE)) for n, c in t.items() if part in n or part == k or n in part.split(',')]
     # Every text to change is there: seen before the first long run.
-    for _, k, n, c in work: shutil.rmtree(changed(k, n, c))
+    for _, k, n, c in work: changed(k, n, c)
     with ThreadPoolExecutor(2) as pool:
         done = []
         for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append(good); print(line, flush=True)
-    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER'))); sys.exit(not all(done))
+    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER', 'SPACE'))); sys.exit(not all(done))

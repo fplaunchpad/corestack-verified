@@ -25,16 +25,10 @@ let (new_grid @ total) (b : {b : bytes | refused b === None}) : {u : unit | 0 < 
   if entry b = 216 then begin
     Window.Grid.inside 0Z h1 d1; Window.Nearer.grows h1 h d1; Window.Nearer.grows d1 d h; whole_def (Bigint.( * ) h1 d1) end else ()
 
-(* {1 Room}  This is the one step without a proof that it ends: it stops the program when there is no memory. *)
-
-let space (n : {n : int | 0 <= n}) (more : {m : int | 0 <= m}) (h : {h : int | 0 <= h}) : {r : rooms | Iarray.length r.cells = n && Iarray.length r.more = more && Iarray.length r.lists = h} =
-  let nothing : int list = [] in
-  { cells = Fill.blank n 0; more = Fill.blank more 0; lists = Fill.blank h nothing }
-
 (* What is asked for, and [None] when the file is refused. *)
 type want = { cells_ : int; more_ : int; lists_ : int }
 type plan = Stop of reason | Go of job * sides * want
-let[@def] has_room (b : bytes) (w : want) (r : rooms) = Iarray.length r.cells = w.cells_ && Iarray.length r.more = w.more_ && Iarray.length r.lists = w.lists_
+let[@def] has_room (w : want) (r : rooms) = Iarray.length r.cells = w.cells_ && Iarray.length r.more = w.more_ && Iarray.length r.lists = w.lists_
 let[@def] wanted (b : bytes) (w : want) =
   w.cells_ = (if on_ground (entry b) then pixels b else out_pixels b) && w.more_ = (if on_ground (entry b) then pixels b + 1 else 0) && w.lists_ = (if on_ground (entry b) then rows b else 0)
 let[@def] plan_right (b : bytes) (p : plan) : bool @ ghost = ghost_ (
@@ -43,7 +37,7 @@ let[@def] plan_right (b : bytes) (p : plan) : bool @ ghost = ghost_ (
   | None, Go (j, o, w) -> is_job b j && is_sides b o && wanted b w && 0 <= w.cells_ && 0 <= w.more_ && 0 <= w.lists_
   | _ -> false)
 
-let (plan @ total) (s : string) : {p : plan | plan_right (View.contents s) p} =
+let (plan @ total) (s : string) : {p : plan | plan_right (View.contents s) p && (match p with Stop _ -> true | Go (_, _, w) -> 0 <= w.cells_ && 0 <= w.more_ && 0 <= w.lists_)} =
   let j = job_of s in
   match refusal s j with
   | Some why -> ghost_ (plan_right_def (View.contents s) (Stop why)); Stop why
@@ -62,14 +56,14 @@ let (asked @ total) (b : {b : bytes | refused b === None && on_ground (entry b)}
     {u : unit | (entry b = 207 || entry b = 217 || entry b = 209) && (entry b = 209 || patches_asked b) && (entry b = 217 || far_asked b) && out_pixels b = pixels b && out_rows b = rows b && out_cols b = cols b} =
   accepted b; on_ground_def (entry b); arguments_right_def b; patches_asked_def b; far_asked_def b; out_pixels_def b; out_rows_def b; out_cols_def b
 
-let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents s) p}) (r : {r : rooms | match p with Stop _ -> true | Go (_, _, w) -> has_room (View.contents s) w r}) :
+let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents s) p}) (r : {r : rooms | match p with Stop _ -> true | Go (_, _, w) -> has_room w r}) :
     {a : answer | right (View.contents s) a} =
   ghost_ (plan_right_def (View.contents s) p);
   match p with
   | Stop why -> ghost_ (right_def (View.contents s) (Refused why)); Refused why
   | Go (j, o, w) ->
     let b = ghost_ (View.contents s) in
-    ghost_ (accepted b; new_grid b; is_job_def b j; is_sides_def b o; wanted_def b w; has_room_def b w r; room_for_def b r);
+    ghost_ (accepted b; new_grid b; is_job_def b j; is_sides_def b o; wanted_def b w; has_room_def w r; room_for_def b r);
     let finish (m : {m : made | made_right (View.contents s) m}) : {a : answer | right (View.contents s) a} = ghost_ (right_def (View.contents s) (Made m)); Made m in
     if on_ground j.e then begin
       ghost_ (asked b);
@@ -93,13 +87,13 @@ let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents 
       let m = { h = o.h_; d = o.d_; out; inner = ghost_ { ground = g; own = out; first = out; steps = 0Z; sizes = out; among = g } } in
       ghost_ (on_ground_def (entry b); made_right_def b m); finish m end
 
-(* The whole. Between two steps that end it asks for the room. *)
-let run (s : string) : {a : answer | right (View.contents s) a} =
-  let p = plan s in
-  ghost_ (plan_right_def (View.contents s) p);
-  match p with
-  | Stop _ -> let none = space 0 0 0 in answer_of s p none
-  | Go (_, _, w) -> let r = space w.cells_ w.more_ w.lists_ in ghost_ (has_room_def (View.contents s) w r); answer_of s p r
+(* The arrays that a plan asks for. This is the one step without a proof that it ends, as Vox has no total function that makes an array: it
+   stops the program when there is no memory. It is given nothing but the plan, and everything before and after it is total. *)
+let space (p : {p : plan | match p with Stop _ -> true | Go (_, _, w) -> 0 <= w.cells_ && 0 <= w.more_ && 0 <= w.lists_}) : {r : rooms | match p with Stop _ -> true | Go (_, _, w) -> has_room w r} =
+  let nothing : int list = [] in
+  let w = (match p with Stop _ -> { cells_ = 0; more_ = 0; lists_ = 0 } | Go (_, _, w) -> w) in
+  let r = { cells = Fill.blank w.cells_ 0; more = Fill.blank w.more_ 0; lists = Fill.blank w.lists_ nothing } in
+  ghost_ (has_room_def w r); r
 
 (* {1 What is written} *)
 

@@ -245,10 +245,32 @@ let rec (none_after @ total) (g : field) (e : good_lens) (r : {r : int | 0 <= r 
 
 (* {1 The code for one pixel} *)
 
-let rec (extents_of @ total) (e : lens) (i : {i : int | -1000 <= i}) (last : {l : int | l <= 1000}) : {l : int list | l === extents e i last} =
-  ghost_ (extents_def e i last); if i <= last then begin let l = extent e i in l :: extents_of e (i + 1) last end else []
-[@@decreases let i : int = i in let last : int = last in if i <= last then last - i + 1 else 0]
-let (view_of @ total) (e : good_lens) : {l : int list | l === view e} = ghost_ (view_def e; top_is e 0 0); let t = top e in t :: extents_of e (-t) t
+(* Rows as far to the north as to the south see as far. *)
+let (mirror @ total) (e : good_lens) (i : near) : {u : unit | extent e (-i) = extent e i} =
+  let l = extent e i in let k = extent e (-i) in Distance.steps_def i; Distance.steps_def (-i); extent_is e i 0; extent_is e (-i) 0;
+  (if 0 <= l then begin extent_is e i l; nearer e i l (-i) l; extent_is e (-i) l end else ());
+  (if 0 <= k then begin extent_is e (-i) k; nearer e (-i) k i k; extent_is e i k end else ())
+
+(* The last column that is seen in row [i], looked for from a column [j] on that is seen. *)
+let rec (last_from @ total) (e : good_lens) (i : near) (j : {j : int | 0 <= j && j <= 1000 && Distance.seen e i j}) : {l : int | l = extent e i && j <= l && l <= 1000 && Distance.seen e i l} =
+  ghost_ (extent_is e i j); if j < 1000 && Distance.seen e i (j + 1) then last_from e i (j + 1) else begin ghost_ (if j < 1000 then extent_is e i (j + 1) else ()); j end
+[@@decreases let j : int = j in 1000 - j]
+
+(* From the row that is furthest to the north on, each row sees at least as far as the one before, up to the row of the pixel. So all rows
+   together take a few thousand steps. The rows to the south are those to the north in the other order: [back] has those after row [-i]. *)
+let rec (north @ total) (e : good_lens) (i : {i : int | -1000 <= i && -(top e) <= i && i <= 0 && top e <= 1000}) (j : {j : int | 0 <= j && j <= 1000 && Distance.seen e i j}) (back : {l : int list | l === extents e (1 - i) (top e)}) :
+    {l : int list | l === extents e i (top e)} =
+  let l = last_from e i j in
+  ghost_ (top_is e 0 0; mirror e i; extents_def e i (top e); extents_def e (-i) (top e));
+  if i = 0 then l :: back
+  else begin
+    ghost_ (Distance.steps_def i; Distance.steps_def (i + 1); Distance.steps_def l; nearer e i l (i + 1) l);
+    let rest = north e (i + 1) l (l :: back) in l :: rest end
+[@@decreases let i : int = i in if i < 0 then - i else 0]
+let (view_of @ total) (e : good_lens) : {l : int list | l === view e} =
+  ghost_ (view_def e; top_is e 0 0); let t = top e in
+  ghost_ (extents_def e (t + 1) t; itself e; reaches_top e (-t); extent_is e (-t) 0; Distance.steps_def 0);
+  t :: north e (-t) 0 []
 
 let rec (look @ total) (g : grid) (s : {s : int iarray | summed g.t s}) (e : good_lens @ ghost) (r : {r : int | 0 <= r && r < g.rows}) (c : {c : int | 0 <= c && c < g.cols})
     (i : {i : int | -1000 <= i && i <= top e + 1 && top e <= 1000}) (first : {f : int | f = spot g.cols (r + i) 0}) (l : {l : int list | l === extents e i (top e)})

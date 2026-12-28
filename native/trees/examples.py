@@ -16,7 +16,9 @@ def file(entry, h, d, args, maps, ground=None):
 def run(b):
     with tempfile.TemporaryDirectory() as t:
         i, o = pathlib.Path(t) / 'i', pathlib.Path(t) / 'o'; i.write_bytes(b)
-        p = subprocess.run([PROGRAM, i, o], capture_output=True, text=True); out = o.read_bytes() if o.exists() else None
+        try: p = subprocess.run([PROGRAM, i, o], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired: sys.exit(print('WRONG: no end in 30 seconds, and the rest is not run') or 1)
+        out = o.read_bytes() if o.exists() else None
     return p.returncode, p.stdout, None if out is None else list(struct.unpack(f'<{len(out) // 4}i', out))
 def same(name, got, want):
     global count
@@ -100,7 +102,7 @@ for side, rows in ((10_000, 5), (25_000, 2), (30_000, 2)):
     n = 13
     got = run(file(207, n, d, [8, 1, 0, 1, 50_000], [[v for _ in range(n) for v in text(line)]], [(side, side, A)] * n)); same(f'13, {side}', (got[0], got[2][6 * d:6 * d + 13 - rows]), (0, text(want)[:13 - rows]))
 # The ring asks for less than the width: a pixel at 45 m is not in one of 45 m, and in one of 45.001 m.
-def strip(width, want): 
+def strip(width, want):
     got = run(file(207, 1, 40, [8, 1, 0, 1, width], [[0] + [1] * 39], [(W, 1_000_000, A)])); same(f'less than the width {width}', got[2][:4], want)
 strip(15_000, [0, 0, 0, 0]); strip(15_001, [0, 1, 0, 0]); strip(45_000, [0, 1, 0, 0]); strip(45_001, [0, 1, 1, 0])
 # 14. Change of patches.
@@ -183,6 +185,23 @@ for n in (0, 1, 63): refuses(f'{n} bytes', b[:n], 'length')
 for bad in (b[:64], b[:-1], b + b'\0', b[:-4], b + b[-4:]): refuses(f'{len(bad)} bytes', bad, 'length')
 def grid(h, d): return struct.pack('<8q', 182, h, d, 0, 0, 0, 0, 0)
 for h, d, why in ((0, 1, 'grid'), (1, 0, 'grid'), (-1, 1, 'grid'), (1, -1, 'grid'), (-1, -1, 'grid'), (10**9, 1, 'length'), (10**9 + 1, 1, 'grid'), (31_623, 31_623, 'grid'), (31_622, 31_622, 'length'), (2**32, 2**32, 'grid'), (2**55, 2**55, 'grid'), (2**56 + 1, 1, 'grid')): refuses(f'grid {h} {d}', grid(h, d), why)
+# More than 1,000 rows, and more than 1,000 columns, with windows of 1,000 pixels to each side. A line of pixels from north to south or from west
+# to east. For 209 the pixels are 1 km the other way, so that the circle holds the 2,001 places of the line and one on each side of it.
+def line(name, entry, args, m, along, across, want):
+    n = len(m)
+    gives(f'{name}, {n} rows', file(entry, n, 1, args, [m], [(across, along, 9)] * n), n, 1, want); gives(f'{name}, {n} columns', file(entry, 1, n, args, [m], [(along, across, 9)]), 1, n, want)
+for n in (1_001, 2_500):
+    line('large', 217, [8, 1, 0, 9 * n, 0], [1] * n, W, H, [1] * n); line('small', 217, [4, 1, 0, 9 * n + 1, 0], [1] * n, W, H, [0] * n)
+# A ring of 1,000 pixels: a strip without trees, then trees that are 1 km wide the other way, so that nothing beside them is near enough.
+for width, far in ((1_000_000, 1_000), (999_501, 1_000), (999_500, 999)):
+    m = [0] + [1] * 2_499; line(f'ring of {width}', 207, [8, 1, 1, 1, width], m, 1_000, 1_000_000, [0] + [1] * far + [M] * (2_499 - far))
+for more, yes in ((1_002, 1), (1_001, 0)):
+    m = [7] * 2_500; m[1_250] = 6
+    for k in range(1_250 - 1_000, 1_250 - 1_000 + more + 1): m[k] = 12 if k != 1_250 else 6
+    want = [0] * 2_500; want[1_250] = yes
+    if yes: want = [2 if v == 12 else w for v, w in zip(m, want)]
+    line(f'{more} shrubs', 209, [0, 1, 0, 0, 1_000_000], m, 1_000, 1_000_000, want)
+m = [12] * 2_500; m[1_250] = 6; line('shrubs far from the tree', 209, [0, 1, 0, 0, 1_000_000], m, 1_000, 1_000_000, [1 if k == 1_250 else 2 if abs(k - 1_250) <= 1_000 else 0 for k in range(2_500)])
 # Every value of a byte in each of the eight of `least`.
 for k in range(8):
     for x in range(256):

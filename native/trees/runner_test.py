@@ -57,4 +57,15 @@ with tempfile.TemporaryDirectory() as t:
         pixels = m.count(b'\1'); i.write_bytes(struct.pack('<8q', 217, h, d, 4, 1, 0, pixels, 0) + ground + m); got = run(i, o)
         check(name, (got, o.read_bytes() == b''.join(b'\1\0\0\0' if m[k] else b'\2\0\0\0' for k in range(0, len(m), 4))), ((0, b'made 1000 2000\n', False), True))
         i.write_bytes(struct.pack('<8q', 217, h, d, 4, 1, 0, pixels + 1, 0) + ground + m); run(i, o); check(name + ', one cm2 short', o.read_bytes() == b''.join(b'\0\0\0\0' if m[k] else b'\2\0\0\0' for k in range(0, len(m), 4)), True)
+# No memory: a limit on the addresses of this one run, as low as the system takes it. The system of OCaml ends it, or it ends with 3.
+def least():
+    low, high = 0, 2**42
+    while high - low > 2**20:
+        m = (low + high) // 2
+        try: resource.setrlimit(resource.RLIMIT_AS, (m, resource.RLIM_INFINITY)); high = m
+        except (ValueError, OSError): low = m
+    resource.setrlimit(resource.RLIMIT_AS, (high, resource.RLIM_INFINITY))
+with tempfile.TemporaryDirectory() as t:
+    t = pathlib.Path(t); i, o = t / 'in', t / 'out'; n = 30_000_000; i.write_bytes(file(182, 1, n, []) + b'\x33\0\0\0' * n)
+    got = run(i, o, preexec_fn=least); check('no memory', (got[0] in (3, -signal.SIGABRT), *got[1:], o.exists()), (True, b'', True, False))
 print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)
