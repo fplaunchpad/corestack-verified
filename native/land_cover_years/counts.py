@@ -3,7 +3,7 @@ Also whole maps against single histories, a file of maps that is cut or has one 
 
     counts.py                 all
     counts.py hand [RUN]      only what was written by hand, for the program RUN. This is what tests run.ml"""
-import itertools, pathlib, random, subprocess, sys, tempfile
+import itertools, pathlib, random, resource, signal, subprocess, sys, tempfile
 RUN = pathlib.Path(__file__).resolve().parent.parent/'build/land_cover_years/run'
 if len(sys.argv) > 2: RUN = pathlib.Path(sys.argv[2])
 KINDS = [1, 2, 6, 7, 8, 12, 13]
@@ -50,25 +50,41 @@ HAND = [  # a line and its answer
  (f'5 0 0 1 {T} 6 6 7 6 7 8 6 6 9 9 9 9 9 9', '6 6 6 6 6 6 1 1 1 1 1 0'), (f'5 0 0 0 {T} 6 0 8 0 8 8 8 6 9 9 9 9 9 9', '0 8 0 8 8 8 1 1 1 1 1 0'),
  (f'5 0 0 0 {T} 6 8 8 1 8 8 8 6 0 0 9 0 0 0', '8 8 9 8 8 8 1 1 1 1 1 0'), (f'5 2 0 0 {T} 6 8 8 1 8 8 8 6 0 0 9 0 0 0', 'refused'), (f'5 0 0 0 {T} 5 8 8 1 8 8 5 0 0 9 0 0', 'refused'),
  ('', 'unread'), ('  ', 'unread'), ('1 0 0 0 5 10.4', 'unread'), ('1 1 0 0 0 8 0 # 3 abc', 'unread'), ('1 1 0 0 0 8 0,', 'unread'), ('1 1 0 0 0 +8 0', 'unread'), ('1 1 0 0 0 8- 0', 'unread'), ('1 1 0 0 0 - 8 0', 'unread'),
+ ('\t', 'unread'), ('1 0 0 0 5 -01 5', '0'), ('1 0 0 0 5 0000000000000000000008 5', '12'), ('2 -99999999999999999999 0 0 0 5 4 0 0 0 0 0 9', '9'), ('2 99999999999999999999 0 0 0 0 0 0 0 0 5 4 9', '9'),
  ('\t1  001 -0 0 0 8 007 \r', '1'), ('1 1 0 0 0 8', 'unread'), ('1 1 0 0 0 8 0 0', 'unread'), ('6 1 0 0 0 8 0', 'unread'), ('1 0 0 0 5 99999999999999999999 4', 'refused')]
 PIXELS = [('6 7 6 7 8 6', '9 9 9 9 9 9', '6 6 6 6 6 6'), ('1 7 1 8 7 1', '9 9 9 9 9 9', '1 1 1 1 1 1'), ('0 0 0 0 0 0', '0 0 0 0 0 0', '0 0 0 0 0 0'), ('8 8 1 8 8 8', '0 0 11 0 0 0', '8 8 11 8 8 8'), ('3 3 4 4 3 2', '0 0 0 0 0 0', '3 3 4 4 3 2')]
 numbers = lambda text: bytes(map(int, text.split()))
 
+def runs(*words, **more):
+    """The program with 20 seconds to end. One that does not end has the exit code None."""
+    try: return subprocess.run([RUN, *words], **{'capture_output': True, 'timeout': 20, **more})
+    except subprocess.TimeoutExpired: return subprocess.CompletedProcess(words, None, b'', b'')
+def full():
+    """No file may get longer than 5 bytes, as on a full disk."""
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlimit(resource.RLIMIT_FSIZE, (5, 5))
+
 def hand():
-    start = lambda text: subprocess.run([RUN, 'lines'], input=text.encode('latin-1'), capture_output=True)
+    start = lambda text: runs('lines', input=text.encode('latin-1'))
     text = ''.join(l + '\n' for l, _ in HAND); right = ''.join(a + '\n' for _, a in HAND).encode()
     r = start(text); say('lines written by hand', (r.returncode, r.stdout == right), (0, True))
     if r.stdout != right: print(*[(l, a, g) for (l, a), g in zip(HAND, r.stdout.decode('latin-1').split('\n')) if a != g], sep='\n')
     say('the last line without an end', start(text[:-1]).stdout == right, True); say('no line at all', (start('').returncode, start('').stdout), (0, b''))
     say('bytes that are no text', start('1 1 0 0 0 8 \xff0\n1 1 0 0 0 8 0\n').stdout, b'unread\n1\n')
     with tempfile.TemporaryDirectory() as t:
-        t = pathlib.Path(t); map_ = lambda a, b: subprocess.run([RUN, 'map', a, b], capture_output=True)
+        t = pathlib.Path(t); map_ = lambda a, b, **more: runs('map', a, b, **more)
         first = numbers('6 0 0 1 ' + T); data = first + b''.join(numbers(y + ' ' + c) for y, c, _ in PIXELS); (t/'in').write_bytes(data)
         r = map_(t/'in', t/'out'); say('a map of five pixels', (r.returncode, r.stdout, (t/'out').read_bytes()), (0, b'5 pixels, 6 years\n', numbers('1 1 1 1 1 0 ' + ' '.join(o for *_, o in PIXELS))))
         (t/'bad').write_bytes(b'\7' + data[1:]); r = map_(t/'bad', t/'none'); say('a refused map', (r.returncode, r.stdout, (t/'none').exists()), (2, b'refused\n', False))
         r = map_(t/'missing', t/'none'); say('a file that is missing', (r.returncode, r.stdout, (t/'none').exists()), (3, b'', False))
         r = map_(t/'in', t/'no folder/out'); say('a file that cannot be written', (r.returncode, r.stdout), (3, b''))
-        say('no command', subprocess.run([RUN], capture_output=True).returncode, 1)
+        say('the reason goes to standard error', [b'missing' in map_(t/'missing', t/'none').stderr, b'no folder' in map_(t/'in', t/'no folder/out').stderr], [True, True])
+        (t/'long').write_bytes(b'\7' * 200); map_(t/'in', t/'long'); say('an older and longer OUT is replaced', (t/'long').read_bytes() == (t/'out').read_bytes(), True)
+        r = map_(t/'in', t/'cut', preexec_fn=full); say('OUT has no room', (r.returncode, r.stdout, r.stderr != b''), (3, b'', True))
+        with open(t/'answers', 'wb') as f: r = runs('lines', input=text.encode('latin-1'), capture_output=False, stdout=f, stderr=subprocess.PIPE, preexec_fn=full)
+        say('the answers have no room', (r.returncode, r.stderr != b''), (3, True))
+        for words in ((), ('other',), ('map',), ('map', t/'in'), ('lines', 'x'), ('map', t/'in', t/'none', 'x')):
+            r = runs(*words); say(f'no such command: {len(words)} words', (r.returncode, r.stdout, b'run lines' in r.stderr), (1, b'', True))
+    n = 40; say('a line of 40 years within 20 seconds', start(f"5 0 0 0 {T} {n} {'6 ' * n} {n} {'0 ' * n}\n").stdout.split(), [b'6'] * n + [b'1'] * (n - 1) + [b'0'])
 
 def maps():
     rnd = random.Random(1); n, k = 9, 20000

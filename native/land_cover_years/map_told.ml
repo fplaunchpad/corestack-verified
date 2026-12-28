@@ -10,9 +10,8 @@ open Map_spec
 let[@def] rec times (n : int) (p : int) = if p <= 0 then 0 else n + times n (p - 1)
 [@@decreases let p : int = p in if p <= 0 then 0 else p]
 
-(* The first byte of pixel [p] in IN, and the byte of OUT for year [t] in row [p]. *)
+(* The first byte of pixel [p]. *)
 let[@def transparent] first (n : int) (p : int) = 53 + times (n + n) p
-let[@def transparent] out_place (n : int) (p : int) (t : int) = times n (p + 1) + (t - 1)
 
 type years = Map_laws.years
 
@@ -32,10 +31,6 @@ let rec (first_is @ total) (n : years) (p : few) : {u : unit | start n p = first
 let rec (later_starts @ total) (n : years) (p : few) (q : {q : few | p <= q}) : {u : unit | start n p <= start n q && (p = q || start n p + 2 * n <= start n q)} =
   start_def n q; if p = q then () else begin first_is n (q - 1); later_starts n p (q - 1) end
 [@@decreases let q : int = q in q]
-
-let rec (out_place_is @ total) (n : years) (p : {p : int | -1 <= p && p <= 1_000_000_000_000}) (t : {t : int | 1 <= t && t <= n}) : {u : unit | before n p t = out_place n p t && 0 <= before n p t} =
-  before_def n p t; times_def n (p + 1); times_def n 0; times_is n (p + 1); if 0 <= p then begin before_def n (-1) t; times_is n p; out_place_is n (p - 1) t end else ()
-[@@decreases let p : int = p in if 0 <= p then p + 1 else 0]
 
 (* {1 What is refused} *)
 
@@ -145,15 +140,25 @@ let (how_many @ total) (b : {b : bytes | 0 <= pixels b && Iarray.length b <= 1_0
    the bytes of this pixel, with the arguments and the table of the first bytes. [k] is a place of the table. *)
 let (pixel_says @ total) (b : {b : bytes | Iarray.length b <= 1_000_000_000_000}) (p : {p : int | 0 <= p && p < pixels b}) (t : {t : int | 1 <= t && t <= byte b 0}) (k : {k : int | 0 <= k && k <= 48}) :
     {u : unit | let n = byte b 0 in let r = rule_in b in let h = history_at b n (start n p) in
-      Plain.says r h (pixel b p) n t && in_row b p t = Plain.nth (pixel b p).classes (t - 1)
+      Plain.says r h (pixel b p) n t && out_row b p === (pixel b p).classes
       && r.later = byte b 1 && r.same = byte b 2 && r.again = byte b 3 && Iarray.length r.table = 49 && Values.item r.table k = byte b (4 + k)
       && Plain.nth h.y (t - 1) = byte b (first n p + (t - 1)) && Plain.nth h.crop (t - 1) = byte b (first n p + n + (t - 1))} =
   Map_laws.pixel_good b p; header_good_def b; how_many b;
   let n = byte b 0 in pixel_def b p;
   let r = rule_in b in let h = history_at b n (start n p) in
   answer_def r h; history_good_def h; history_sizes b n (start n p); result_of_def r h;
-  Told.says r h (pixel b p) t; in_row_def b p t; table_byte b k; rule_in_def b; first_is n p; Map_laws.year_at b n p t
+  Told.says r h (pixel b p) t; out_row_def b p; table_byte b k; rule_in_def b; first_is n p; Map_laws.year_at b n p t
 
-(* The first n bytes: 1 for a year that is final and 0 for the last one. *)
-let (status_says @ total) (b : bytes) (t : {t : int | 1 <= t && t <= byte b 0}) : {u : unit | in_row b (-1) t = (if t < byte b 0 then 1 else 0)} =
-  in_row_def b (-1) t; status_at_def (byte b 0) t
+let rec (status_place @ total) (n : {n : int | 6 <= n && n <= 40}) (t : {t : int | 1 <= t && t <= n + 1}) (k : {k : int | 0 <= k && k <= n - t}) :
+    {u : unit | Plain.nth (status_from n t) k = status_at n (t + k)} =
+  status_from_def n t; Plain.nth_def (status_from n t) k; if k = 0 then () else status_place n (t + 1) (k - 1)
+[@@decreases let k : int = k in k]
+
+let rec (status_length @ total) (n : {n : int | 6 <= n && n <= 40}) (t : {t : int | 1 <= t && t <= n + 1}) : {u : unit | Plain.has_length (status_from n t) (n - t + 1)} =
+  status_from_def n t; Plain.has_length_def (status_from n t) (n - t + 1); if t <= n then status_length n (t + 1) else ()
+[@@decreases let n : int = n in let t : int = t in n - t + 1]
+
+(* The first row has n bytes: 1 for a year that is final and 0 for the last one. *)
+let (status_says @ total) (b : {b : bytes | 6 <= byte b 0 && byte b 0 <= 40}) (t : {t : int | 1 <= t && t <= byte b 0}) :
+    {u : unit | Plain.has_length (out_row b (-1)) (byte b 0) && Plain.nth (out_row b (-1)) (t - 1) = (if t < byte b 0 then 1 else 0)} =
+  let n = byte b 0 in out_row_def b (-1); status_length n 1; status_place n 1 (t - 1); status_at_def n t

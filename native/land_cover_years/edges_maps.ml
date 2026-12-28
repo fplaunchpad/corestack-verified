@@ -25,13 +25,11 @@ let (two_pixels @ total)
     (b : {b : bytes | Iarray.length b = 77 && holds b 0 [6; 0; 0; 1] && holds b 4 table
       && holds b 53 [6; 7; 6; 7; 8; 6] && holds b 59 [9; 9; 9; 9; 9; 9]
       && holds b 65 [1; 7; 1; 8; 7; 1] && holds b 71 [9; 9; 9; 9; 9; 9]})
-    (p : {p : int | -1 <= p && p <= 1}) (t : {t : int | 1 <= t && t <= 6}) :
-    {u : unit | pixels b = 2 && before 6 p t = 6 * (p + 1) + (t - 1)
-      && in_row b p t = Plain.nth (if p = -1 then [1; 1; 1; 1; 1; 0] else if p = 0 then [6; 6; 6; 6; 6; 6] else [1; 1; 1; 1; 1; 1]) (t - 1)} =
+    : {u : unit | pixels b = 2 && out_row b (-1) === [1; 1; 1; 1; 1; 0] && out_row b 0 === [6; 6; 6; 6; 6; 6] && out_row b 1 === [1; 1; 1; 1; 1; 1]} =
   holds_def b 0 [6; 0; 0; 1]; holds_def b 1 [0; 0; 1]; holds_def b 2 [0; 1]; holds_def b 3 [1]; table_is b;
   let r = Edges.ask 0 0 1 in
   Table.good (); rule_good_def r; yes_or_no_def 0; yes_or_no_def 1; header_good_def b; pixels_def b;
-  start_def 6 0; start_def 6 1; before_def 6 p t; before_def 6 0 t; before_def 6 (-1) t;
+  start_def 6 0; start_def 6 1;
   let pixel_is (p : {p : int | p = 0 || p = 1}) (at : {i : int | i = start 6 p}) (y : {y : int list | holds b at y && Plain.has_length y 6}) (crop : {l : int list | holds b (at + 6) l && Plain.has_length l 6})
       (o : {o : result | answer r { y; crop } === Some o}) : {u : unit | pixel b p === o && history_good (history_at b 6 at)} =
     row_is b at 6 y; row_is b (at + 6) 6 crop; history_at_def b 6 at; pixel_def b p; answer_def r { y; crop } in
@@ -40,5 +38,5 @@ let (two_pixels @ total)
   pixel_is 0 53 [6; 7; 6; 7; 8; 6] [9; 9; 9; 9; 9; 9] { classes = [6; 6; 6; 6; 6; 6]; status = last };
   pixel_is 1 65 [1; 7; 1; 8; 7; 1] [9; 9; 9; 9; 9; 9] { classes = [1; 1; 1; 1; 1; 1]; status = last };
   pixels_from_def b 6 53; pixels_from_def b 6 65; pixels_from_def b 6 77;
-  in_row_def b p t; status_at_def 6 t;
-  Plain.nth_def last (t - 1); Plain.nth_def [1; 1; 1; 1; 0] (t - 2); Plain.nth_def [1; 1; 1; 0] (t - 3); Plain.nth_def [1; 1; 0] (t - 4); Plain.nth_def [1; 0] (t - 5); Plain.nth_def [0] (t - 6)
+  out_row_def b (-1); out_row_def b 0; out_row_def b 1;
+  status_from_def 6 1; status_at_def 6 1; status_from_def 6 2; status_at_def 6 2; status_from_def 6 3; status_at_def 6 3; status_from_def 6 4; status_at_def 6 4; status_from_def 6 5; status_at_def 6 5; status_from_def 6 6; status_at_def 6 6; status_from_def 6 7; status_at_def 6 7

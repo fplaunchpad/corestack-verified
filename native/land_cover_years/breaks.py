@@ -4,7 +4,9 @@
 
 BOTH has mistakes that the definition and the code make together: only a law or an example can find them. CODE has mistakes
 in the code alone, and two in both that the code cannot follow, as it needs six years and lists of one length. For each one the output says which `let` of which
-file was not proved. RUN has mistakes in run.ml, which is not proved: `counts.py hand` has to find them, so they are tested only."""
+file was not proved. TYPES has
+mistakes that the types reject: a place is used once, and proved code ends, and neither stops the program nor writes. TEST has mistakes that no proof can find, in
+run.ml, in the time that is needed and in the one trusted step: `counts.py hand` has to find them, so they are tested only."""
 import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/land_cover_years'; voxc = here.parent/'areas/voxc'
@@ -69,12 +71,15 @@ BOTH = {
  'reads a line with numbers after its end': [(W, 'Some (crop, []) -> Some', 'Some (crop, _) -> Some')],
  'takes a point for a blank': [(G, 'c = 32 || c = 10 || c = 9 || c = 13  (*', 'c = 32 || c = 10 || c = 9 || c = 13 || c = 46  (*'), (G, 'if c = 32 || c = 10 || c = 9 || c = 13 then', 'if c = 32 || c = 10 || c = 9 || c = 13 || c = 46 then')],
  'does not take a tab for a blank': [(G, 'c = 32 || c = 10 || c = 9 || c = 13  (*', 'c = 32 || c = 10 || c = 13  (*'), (G, 'if c = 32 || c = 10 || c = 9 || c = 13 then', 'if c = 32 || c = 10 || c = 13 then')],
+ 'reads -01 as 1': [(G, '       | Minus -> numbers (Digits (true, Size.longer 0Z c)) rest', '       | Minus -> numbers (Digits (c <> 48, Size.longer 0Z c)) rest'), (G, 'let negative = (match p with Gap -> false | Sign -> true |', 'let negative = (match p with Gap -> false | Sign -> c <> 48 |'),
+   ('line_laws', '        | Digits.Minus -> Digits.Digits (true, Digits.Size.longer 0Z c)', '        | Digits.Minus -> Digits.Digits (c <> 48, Digits.Size.longer 0Z c)')],
+ 'reads a number beyond 63 bits as 0': [(G, 'then -4_611_686_018_427_387_904 else if v >', 'then 0 else if v >')],
  'does not read what follows #': [(G, 'Minus | Digits _ -> Wrong)\n    else Wrong', 'Minus | Digits _ -> Wrong)\n    else if c = 35 then (match at with Between -> End | _ -> Wrong)\n    else Wrong'), (G, '       | _ -> { back; count; wrong = true })\n    else {', '       | _ -> { back; count; wrong = true })\n    else if c = 35 then (match p with Gap -> { back; count; wrong = false } | _ -> { back; count; wrong = true })\n    else {')],
  'does not write a leading 0 of the answer': [(W, '  | Numbers l -> joined l\n', '  | Numbers l -> (match l with 0 :: ((_ :: _) as more) -> joined more | _ -> joined l)\n'), (P, 'match s with Numbers l -> join l |', 'match s with Numbers l -> (match l with 0 :: ((_ :: _) as more) -> join more | _ -> join l) |')],
  'writes two blanks between numbers': [(W, '(32 :: joined later)', '(32 :: 32 :: joined later)'), (P, '(32 :: join later)', '(32 :: 32 :: join later)')],
  'writes a blank after the last number': [(W, '[v] -> Digits.written (Bigint.of_int v) []', '[v] -> Digits.written (Bigint.of_int v) [32]'), (P, '[v] -> Digits.write (Bigint.of_int v) []', '[v] -> Digits.write (Bigint.of_int v) [32]')],
  'writes another word for refused': [(W, '| Refused -> [114; 101; 102', '| Refused -> [82; 101; 102')],
- 'map: again is always 1': [(D, 'result_of (rule_in b) (', 'result_of { (rule_in b) with again = 1 } ('), (M, '  let r = rule_of s in\n', '  let r = { (rule_of s) with again = 1 } in\n')],
+ 'map: again is always 1': [(D, 'result_of (rule_in b) (', 'result_of { (rule_in b) with again = 1 } ('), (M, 'Row (Years.classes_of j.rule h,', 'Row (Years.classes_of { j.rule with again = 1 } h,'), (M, 'result_of_def j.rule h;', 'result_of_def { j.rule with again = 1 } h;')],
  'map: exchanges later and same': [(D, 'later = byte b 1; same = byte b 2', 'later = byte b 2; same = byte b 1'), (M, 'later = byte_of s 1; same = byte_of s 2', 'later = byte_of s 2; same = byte_of s 1')],
  'map: refuses six years': [(D, '6 <= byte b 0 &&', '7 <= byte b 0 &&'), (M, 'View.length s && 6 <= n', 'View.length s && 7 <= n')],
  'map: refuses 40 years': [(D, 'byte b 0 <= 40 &&', 'byte b 0 <= 39 &&'), (M, 'View.length s && 6 <= n && n <= 40', 'View.length s && 6 <= n && n <= 39')],
@@ -83,12 +88,12 @@ BOTH = {
  'map: does not check the classes': [(D, 'n <= 40 && history_good (history_at b n at) then', 'n <= 40 then'), (M, ' && Years.history_check (history_of s n at) then', ' then')],
  'map: does not see bytes that are left over': [(D, 'if at = Iarray.length b then 0', 'if at = Iarray.length b || (0 <= at && at < Iarray.length b && Iarray.length b - at < 6) then 0'), (M, 'if at = length then k', 'if at = length || length - at < 6 then k')],
  'map: takes the pixels from the last to the first': [(D, '(start (byte b 0) p))', '(start (byte b 0) (pixels b - 1 - p)))')],
- 'map: turns the statuses around': [(D, 'then status_at (byte b 0) t else', 'then 1 - status_at (byte b 0) t else')],
- 'map: writes 0 for the first year of a pixel': [(D, 'else Plain.nth (pixel b p).classes (t - 1)', 'else if t = 1 then 0 else Plain.nth (pixel b p).classes (t - 1)')],
+ 'map: leaves out the first status': [(D, 'then status_from (byte b 0) 1 else', 'then status_from (byte b 0) 2 else')],
+ 'map: writes the statuses for every pixel': [(D, 'else (pixel b p).classes', 'else (pixel b p).status')],
  'ends a line at a byte 13 too': [(L, 'byte b i <> 10 then line_end', 'byte b i <> 10 && byte b i <> 13 then line_end'), (N, 'Map.byte_of s i <> 10 then', 'Map.byte_of s i <> 10 && Map.byte_of s i <> 13 then')],
- 'forgets a last line without an end': [(L, '1 + lines_from b (e + 1) else 1', '1 + lines_from b (e + 1) else 0'), (N, '    if i < View.length s then begin\n      let e = end_of s i in', '    if i < View.length s && end_of s i < View.length s then begin\n      let e = end_of s i in')],
+ 'forgets a last line without an end': [(L, '1 + lines_from b (e + 1) else 1', '1 + lines_from b (e + 1) else 0'), (N, '  if i < View.length s then begin\n    let e = end_of s i in', '  if i < View.length s && end_of s i < View.length s then begin\n    let e = end_of s i in')],
  'leaves the first character of a line out': [(L, 'Words.line (chars b i (line_end', 'Words.line (chars b (i + 1) (line_end'), (N, '(text_of s i (ghost_ e) e [])', '(if i < e then text_of s (i + 1) (ghost_ e) e [] else [])')],
- 'writes no end after an answer': [(L, '(line_end b i))) [10]', '(line_end b i))) []'), (N, '(Words.append out [10])', '(Words.append out [])')],
+ 'writes no end after an answer': [(L, '(line_end b i))) [10]', '(line_end b i))) []'), (N, '(Words.append out [10], {', '(Words.append out [], {')],
  'reads the table of a map one byte off': [('map_spec', '(row b 4 49)', '(row b 5 49)'), ('map', '(row_of s 4 49)', '(row_of s 5 49)')],
 }
 CODE = {
@@ -106,44 +111,74 @@ CODE = {
  'does not check the diagonal': [(Y, '(v = 1 && not (Int.Refined.rem i 8 = 0))', 'v = 1')],
  'reads the crop classes one byte late': [('map', 'row_of s (at + n) n', 'row_of s (at + n + 1) n')],
  'accepts a pixel that is cut off': [('map', 'if 2 * n <= length - at && Years.history_check', 'if Years.history_check')],
- 'skips a pixel': [('map', 'at + 2 * n\n\n(* The statuses', 'at + 4 * n\n\n(* The statuses')],
+ 'skips a pixel': [(M, 'at + 2 * n\n\n(* The statuses', 'at + 4 * n\n\n(* The statuses')],
  'takes refused for unread': [('program', 'match Years.correct r h with None -> Refused', 'match Years.correct r h with None -> Unread')],
  'forgets the last number of a line': [('program', 'gather before (ghost_ (Digits.Number (v, l))) (v :: after)', 'gather before (ghost_ (Digits.Number (v, l))) after')],
- 'map: does not write the last pixel': [(M, 'if p < pixels then begin', 'if p < pixels - 1 then begin')],
- 'map: writes the pixels from the last to the first': [(M, "      let x = row s n p (Years.classes_of r h) (ghost_ (fun t -> in_row_def (View.contents s) p t)) seen f x in\n      go (p + 1) (next n p at) x", "      let x = go (p + 1) (next n p at) x in\n      row s n p (Years.classes_of r h) (ghost_ (fun t -> in_row_def (View.contents s) p t)) seen f x")],
- 'map: writes each pixel twice': [(M, "      go (p + 1) (next n p at) x", "      let x = row s n p (Years.classes_of r h) (ghost_ (fun t -> in_row_def (View.contents s) p t)) seen f x in\n      go (p + 1) (next n p at) x")],
- 'map: writes the years of a pixel in another order': [(M, 'row s n p (Years.classes_of r h) (', 'row s n p (match Years.classes_of r h with a :: b :: l -> b :: a :: l | l -> l) (')],
- 'map: writes the statuses after all classes': [(M, "(fun t -> in_row_def (View.contents s) (-1) t; status_place n 1 (t - 1))) seen f x in\n  go 0 53 x", "(fun t -> in_row_def (View.contents s) (-1) t; status_place n 1 (t - 1))) seen f (go 0 53 x) in x")],
- 'map: writes no statuses': [(M, "  go 0 53 x", "  go 0 53 x0"), (M, "    (x : {x : a | seen x = 0}) : {x : a | seen x = before (byte (View.contents s) 0) pixels 1}", "    (x0 : {x : a | seen x = 0}) : {x : a | seen x = before (byte (View.contents s) 0) pixels 1}"), (M, "status_place n 1 (t - 1))) seen f x in", "status_place n 1 (t - 1))) seen f x0 in ignore x;")],
- 'gives no answer to an empty line': [(N, '      let out = Program.line', '      if e = i then go j (e + 1) x else\n      let out = Program.line')],
- 'gives an answer twice': [(N, '      go (j + 1) (e + 1) x', '      let x = f j (Words.append out [10]) x in\n      go (j + 1) (e + 1) x')],
- 'gives the answers from the last line to the first': [(N, '      let x = f j (Words.append out [10]) x in\n      go (j + 1) (e + 1) x', '      let x = go (j + 1) (e + 1) x in\n      f j (Words.append out [10]) x')],
+ 'map: does not write the last pixel': [(M, 'else if p < j.pixels then begin', 'else if p < j.pixels - 1 then begin')],
+ 'map: begins with the last pixel': [(M, 'Row (j.same, { p = 0; at })', 'Row (j.same, { p = j.pixels - 1; at })')],
+ 'map: writes each pixel twice': [(M, 'Row (Years.classes_of j.rule h, { p = p + 1; at = after })', 'Row (Years.classes_of j.rule h, { p; at })')],
+ 'map: writes the years of a pixel in another order': [(M, 'Row (Years.classes_of j.rule h,', 'Row ((match Years.classes_of j.rule h with a :: b :: l -> b :: a :: l | l -> l),')],
+ 'map: writes no statuses': [(M, '  { p = -1; at = 53 }\n\ntype step', '  { p = 0; at = 53 }\n\ntype step')],
+ 'gives no answer to an empty line': [(N, '    Line (Words.append out [10], {', '    if e = i then next_line s { j = j + 1; i = e + 1 } else Line (Words.append out [10], {'), (N, 'let (next @ total)', 'let (next_line @ total) (_ : string) (_ : place @ unique) : step @ unique = Done\n\nlet (next @ total)')],
+ 'gives an answer twice': [(N, '    Line (Words.append out [10], { j = j + 1; i = e + 1 })', '    Line (Words.append out [10], { j; i })')],
+ 'ends after a million lines': [(N, '  if i < View.length s then begin\n    let e = end_of s i in', '  if j < 1_000_000 && i < View.length s then begin\n    let e = end_of s i in')],
  'does not check the lengths of version 3': [('three', '&& Years.size_of h.crop = n ', '')],
 }
 
-RUN = {
- 'writes every character of an answer twice': [('run', '(put stdout) o;', '(fun v -> put stdout v; put stdout v) o;')],
- 'writes an answer from its end': [('run', '(put stdout) o;', '(put stdout) (List.rev o);')],
- 'writes every class twice': [('run', 'put ch v;', 'put ch v; put ch v;')],
- 'writes digits for classes': [('run', 'put ch v;', 'put ch (48 + v);')],
- 'writes OUT before it looks at IN': [('run', "let s = In_channel.with_open_bin file", "Out_channel.with_open_bin out ignore; let s = In_channel.with_open_bin file")],
- 'ends with 2 for a missing file': [('run', 'exit 3', 'exit 2')],
- 'ends with 0 for a refused map': [('run', 'exit 2', 'exit 0')],
- 'says pixels for years': [('run', 'k (Map.years s k)', '(Map.years s k) k')],
+TYPES = {
+ 'reads an empty line for ever': [(N, 'let (next @ total)', 'let rec (next @ total)'), (N, '    let out = Program.line', '    if e = i then next s { j; i } else\n    let out = Program.line')],
+ 'asks for each answer twice': [('run', 'match Lines.next s p with', 'let _ = Lines.next s p in match Lines.next s p with')],
+ 'asks for each row twice': [('run', 'match Map.next s job p with', 'let _ = Map.next s job p in match Map.next s job p with')],
+ 'ends the program after a million lines': [(N, '  if i < View.length s then begin\n    let e = end_of s i in', '  (if j = 1_000_000 then exit 0 else ());\n  if i < View.length s then begin\n    let e = end_of s i in')],
+ 'writes progress from the proved file': [(M, '    let after = next_pixel n p at in', '    (if p = 25_000 then print_endline "25000 pixels done" else ());\n    let after = next_pixel n p at in')],
 }
+TEST = {
+ 'writes each answer twice': [('run', 'put stdout o;', 'put stdout o; put stdout o;')],
+ 'writes each row twice': [('run', 'put ch row;', 'put ch row; put ch row;')],
+ 'writes every character twice': [('run', 'output_char ch (Char.chr v)', 'output_char ch (Char.chr v); output_char ch (Char.chr v)')],
+ 'writes an answer from its end': [('run', 'put stdout o;', 'put stdout (List.rev o);')],
+ 'writes the rows from the last to the first': [('run', 'put ch row; go later', 'go later; put ch row')],
+ 'writes digits for classes': [('run', 'put ch row;', 'put ch (List.map (fun v -> 48 + v) row);')],
+ 'writes OUT before it looks at IN': [('run', 'let s = In_channel.with_open_bin file', 'Out_channel.with_open_bin out ignore; let s = In_channel.with_open_bin file')],
+ 'keeps the end of a longer older OUT': [('run', 'open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o666 out')],
+ 'does not see that OUT has no room': [('run', 'close_out ch;', 'close_out_noerr ch;')],
+ 'ends with 2 when the answers have no room': [('run', 'close_out_noerr stdout; exit 3', 'exit 3')],
+ 'ends with 2 for a missing file': [('run', 'exit 3', 'exit 2')],
+ 'gives no reason for a missing file': [('run', 'Sys_error why -> prerr_endline why;', 'Sys_error _ ->')],
+ 'ends with 0 for a refused map': [('run', 'exit 2', 'exit 0')],
+ 'ends with 0 for an unknown command with a word': [('run', '| _ -> prerr_endline "run lines | run map IN OUT"; exit 1', '| a -> prerr_endline "run lines | run map IN OUT"; exit (if Array.length a = 1 then 1 else 0)')],
+ 'says pixels for years': [('run', 'job.pixels job.years', 'job.years job.pixels')],
+ 'works out the later years twice at each year': [(Y, '    c :: walk r h (ghost_ (t + 1)) later crops k c', '    let rest = walk r h (ghost_ (t + 1)) later crops k c in\n    (match rest with [] -> [c] | _ -> c :: walk r h (ghost_ (t + 1)) later crops k c)')],
+ 'takes a byte for the number after it': [(D, '"%identity"', '"%succint"')],
+}
+
+def prepared(t, changes):
+    """The folder with the files as they are after the changes, or what is wrong with a change."""
+    for f in built.iterdir():
+        if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy2(f, t)
+    for m in (*ORDER, 'run'): shutil.copy(here/f'{m}.ml', t)
+    for m, old, new in changes:
+        s = (t/f'{m}.ml').read_text()
+        if s.count(old) != 1: return f'the text to change occurs {s.count(old)} times in {m}: {old[:60]!r}'
+        (t/f'{m}.ml').write_text(s.replace(old, new))
+    first = min([ORDER.index(m) for m, _, _ in changes if m != 'run'] or [len(ORDER)])
+    r = subprocess.run([voxc, '-O3', '-c', *(f'{m}.ml' for m in ORDER[first:]), 'run.ml'], cwd=t, capture_output=True, text=True)
+    return r.stdout + r.stderr if r.returncode else ''
+
+def typed(item):
+    name, changes = item
+    with tempfile.TemporaryDirectory() as t:
+        out = prepared(pathlib.Path(t), changes); why = re.search(r'Error: (.*(?:\n .*)*)', out)
+        fine = bool(why) and any(w in why[1] for w in ('unique', 'total', 'partial'))
+        return name, ' '.join(why[1].split())[:110] if why else out[-200:] or 'ACCEPTED', fine
 
 def tested(item):
     name, changes = item
     with tempfile.TemporaryDirectory() as t:
-        t = pathlib.Path(t); s = (here/'run.ml').read_text()
-        for f in built.iterdir():
-            if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy2(f, t)
-        for _, old, new in changes:
-            if s.count(old) != 1: return name, f'the text to change occurs {s.count(old)} times: {old[:60]!r}', False
-            s = s.replace(old, new)
-        (t/'run.ml').write_text(s); parts = [p.split('/')[-1] + '.cmx' for p in (here/'order.txt').read_text().split()]
-        r = subprocess.run([voxc, '-O3', *parts, 'run.ml', '-o', 'run'], cwd=t, capture_output=True, text=True)
-        if r.returncode: return name, 'no program: ' + (r.stdout + r.stderr)[-200:], False
+        t = pathlib.Path(t); out = prepared(t, changes)
+        if out: return name, 'no program: ' + out[-300:], False
+        parts = [p.split('/')[-1] + '.cmx' for p in (here/'order.txt').read_text().split()]
+        subprocess.run([voxc, '-O3', *parts, 'run.cmx', '-o', 'run'], cwd=t, capture_output=True, check=True)
         r = subprocess.run([sys.executable, here/'counts.py', 'hand', t/'run'], capture_output=True, text=True)
         found = [l[4:].split(':')[0] for l in r.stdout.split('\n') if l.startswith('BAD')]
         return name, 'test: ' + ', '.join(found) if found else 'ACCEPTED ' + r.stderr[-200:], bool(found)
@@ -171,11 +206,11 @@ def attempt(item):
 
 def main():
     word = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0
-    for title, group in (('definition and code together', BOTH), ('code alone, or code that cannot follow', CODE), ('run.ml, found by a test and not by a proof', RUN)):
+    for title, group in (('definition and code together', BOTH), ('code alone, or code that cannot follow', CODE), ('rejected by the types', TYPES), ('found by a test and not by a proof', TEST)):
         print(f'{title}:')
         with ThreadPoolExecutor(2) as pool:
-            for name, where, fine in pool.map(tested if group is RUN else attempt, [i for i in group.items() if word in i[0]]):
+            for name, where, fine in pool.map(tested if group is TEST else typed if group is TYPES else attempt, [i for i in group.items() if word in i[0]]):
                 code = title[0] == 'd' and where.split('.')[0] in ('years', 'three', 'program', 'map', 'lines')
-                bad += not fine or code; print(f"  {('found   ' if group is RUN else 'rejected') if fine else 'BAD     '} {name}: {where}{'  BAD, the code differs from the definition' if fine and code else ''}", flush=True)
-    print(f'all found: {len(BOTH)} + {len(CODE)} by a proof, {len(RUN)} by a test' if not bad and not word else 'all found' if not bad else f'{bad} to look at'); sys.exit(bool(bad))
+                bad += not fine or code; print(f"  {('found   ' if group is TEST else 'rejected') if fine else 'BAD     '} {name}: {where}{'  BAD, the code differs from the definition' if fine and code else ''}", flush=True)
+    print(f'all found: {len(BOTH)} + {len(CODE)} by a proof, {len(TYPES)} by the types, {len(TEST)} by a test' if not bad and not word else 'all found' if not bad else f'{bad} to look at'); sys.exit(bool(bad))
 main()

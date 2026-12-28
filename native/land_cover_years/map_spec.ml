@@ -46,11 +46,4 @@ let[@def] rec start (n : int) (p : int) = if 0 < p then start n (p - 1) + 2 * n 
 let[@def] pixel (b : bytes) (p : int) : result = result_of (rule_in b) (history_at b (byte b 0) (start (byte b 0) p))
 
 (* {1 OUT}  Rows of n bytes. Row -1 has the statuses of the years, and row [p] the classes of pixel [p]. *)
-
-(* The byte for year [t] in row [p]. *)
-let[@def] in_row (b : bytes) (p : int) (t : int) = if p < 0 then status_at (byte b 0) t else Plain.nth (pixel b p).classes (t - 1)
-
-(* How many bytes stand before it. *)
-let[@def] rec before (n : int) (p : int) (t : int) =
-  if 0 < p then n + before n (p - 1) t else if p = 0 then n + t - 1 else t - 1
-[@@decreases let p : int = p in if 0 < p then p else 0]
+let[@def] out_row (b : bytes) (p : int) : int list = if p < 0 then status_from (byte b 0) 1 else (pixel b p).classes

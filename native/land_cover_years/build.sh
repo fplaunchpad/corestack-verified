@@ -3,6 +3,8 @@
 # library of Vox: warning 228 names each of its primitives that is trusted.
 set -e; cd "$(dirname "$0")/.."; out=build/land_cover_years; mkdir -p $out
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}
+# Steps that the proofs would take on trust: only the one that trusted.py allows for this folder may be here.
+found=$(python3 trusted.py | grep '^native/land_cover_years/' || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 voxc=$PWD/areas/voxc; trusted=(); files=(); cmx=()
 for m in $(cat land_cover_years/order.txt); do
   b=$(basename $m); cmp -s $m.ml $out/$b.ml || cp $m.ml $out/; cmx+=($b.cmx)
