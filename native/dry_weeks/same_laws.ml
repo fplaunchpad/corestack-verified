@@ -91,3 +91,32 @@ let (one_line_out @ total) (t : text) (x : {x : text | line_right t x}) (y : {y 
   end)
 let rec (only_one @ total) (l : text list) (x : {x : text list | all_right l x}) (y : {y : text list | all_right l y}) : {u : unit | x === y} =
   all_right_def l x; all_right_def l y; match l, x, y with t :: l, a :: x, b :: y -> ghost_ (one_line_out t a b); only_one l x y | _ -> ()
+
+(* {1 One way to cut}  [is_cut] and [cut_into] allow one list of pieces only, so they say all of what the pieces are. *)
+
+(* Nothing, or a text that begins with a blank, a tab or a return; and the same for a line feed. *)
+let[@def] word_ends (r : text) : bool = match r with [] -> true | c :: _ -> (match sort_of c with Between -> true | _ -> false)
+let[@def] line_ends (r : text) : bool = match r with [] -> true | c :: _ -> c = 10
+let rec (same_word @ total) (t : text) (w : {w : text | solid w && (match after t w with Some r -> word_ends r | None -> false)}) (x : {x : text | solid x && (match after t x with Some r -> word_ends r | None -> false)}) : {u : unit | w === x} =
+  after_def t w; after_def t x; solid_def w; solid_def x; word_ends_def t;
+  match t, w, x with _ :: t, _ :: w, _ :: x -> same_word t w x | _ -> ()
+let rec (one_cut @ total) (t : text) (a : {a : text list | is_cut t a}) (b : {b : text list | is_cut t b}) : {u : unit | a === b} =
+  is_cut_def t a; is_cut_def t b; word_ends_def [];
+  match a, b with
+  | w :: a, x :: b ->
+    (match after t w with None -> () | Some r -> word_ends_def r); (match after t x with None -> () | Some r -> word_ends_def r); same_word t w x;
+    (match after t w with Some (_ :: later) -> one_cut later a b | _ -> ())
+  | _ -> ()
+
+let rec (same_line @ total) (w : {w : text | no_feed w}) (r : {r : text | line_ends r}) (x : {x : text | no_feed x}) (q : {q : text | line_ends q && append w r === append x q}) : {u : unit | w === x && r === q} =
+  no_feed_def w; no_feed_def x; append_def w r; append_def x q; line_ends_def r; line_ends_def q;
+  match w, x with _ :: w, _ :: x -> same_line w r x q | _ -> ()
+let rec (append_nothing @ total) (w : text) : {u : unit | append w [] === w} = append_def w []; match w with [] -> () | _ :: later -> append_nothing later
+(* What follows the first line in a text of lines. *)
+let[@def] behind (l : text list) : text = match l with [] -> [] | _ :: later -> (match later with [] -> [] | _ -> 10 :: glued later)
+let (first_line @ total) (l : text list) : {u : unit | line_ends (behind l) && (match l with [] -> true | w :: _ -> glued l === append w (behind l))} =
+  behind_def l; glued_def l; line_ends_def (behind l); match l with [] -> () | w :: _ -> append_nothing w
+let rec (same_glued @ total) (a : {a : text list | no_feeds a}) (b : {b : text list | no_feeds b && glued a === glued b && (match a, b with [], [] | _ :: _, _ :: _ -> true | _ -> false)}) : {u : unit | a === b} =
+  no_feeds_def a; no_feeds_def b; first_line a; first_line b; behind_def a; behind_def b;
+  match a, b with w :: a', x :: b' -> same_line w (behind a) x (behind b); (match a', b' with _ :: _, _ :: _ -> same_glued a' b' | _ -> ()) | _ -> ()
+let (one_cutting @ total) (b : characters) (l : {l : text list | cut_into b l}) (m : {m : text list | cut_into b m}) : {u : unit | l === m} = ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)

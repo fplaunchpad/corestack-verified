@@ -5,8 +5,8 @@
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
 set -e; cd "$(dirname "$0")/.."; mkdir -p build/dry_weeks; native=$PWD; out=$native/build/dry_weeks; vox=$native/../.tools/vox
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
-# Settings that change what the compiler does, or let it take an answer from an earlier run.
-unset OCAMLPARAM VOX_VERIFY_CACHE
+# Settings that change what the compiler or Python does, or let the compiler take an answer from an earlier run.
+unset OCAMLPARAM VOX_VERIFY_CACHE OCAMLLIB CAMLLIB PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
 VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
@@ -19,11 +19,9 @@ done <<END
 END
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler or solver:$other"; exit 1; }
 finish() { [ -z "$other" ] || echo "checked by another compiler or solver than the known one:$other"; exit 0; }
-# No name in order.txt leads to another folder, and all files with a statement are there.
-if grep -vE '^((vox|zones)/)?[a-z_]+$' dry_weeks/order.txt; then echo "order.txt has a name that is not allowed"; exit 1; fi
-for m in rule_spec question_spec text_spec scan program plain text_laws place_laws week_laws word_laws window_laws order_laws reply_laws whole_laws unique_laws same_laws; do
-  grep -qx $m dry_weeks/order.txt || { echo "$m is not in order.txt"; exit 1; }
-done
+# The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec rule_spec question_spec text_spec scan program text_laws plain place_laws week_laws word_laws window_laws order_laws reply_laws whole_laws unique_laws same_laws"
+[ "$(tr '\n' ' ' < dry_weeks/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$(python3 -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/dry_weeks/'; grep '^zones/' dry_weeks/order.txt | sed 's#.*#^native/&\\.ml:#')
@@ -35,19 +33,22 @@ arrays=$(for m in $(grep '^vox/' dry_weeks/order.txt); do cat $vox/verification/
 rm -f build/dry_weeks/*.cm* build/dry_weeks/*.o build/dry_weeks/dry_weeks
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every input the lines that the program
 # gives, one after the other until there is none, are those of the definition; each is right by the second statement for the line of the input
-# in its place; and no other lines are.
+# in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. Nothing is opened and each
+# name is in full, so that nothing in the other files can stand for something else here.
 cat > build/dry_weeks/contract.ml <<'END'
-open Question_spec
-open Text_spec
-module View = Vox_string_view
-let rec (given @ total) (s : string) (p : {p : Program.place | Program.is_place (View.contents s) p.Program.from} @ unique) : {r : text list | r === answers (lines_from (View.contents s) p.Program.from)} =
+let rec (given @ total) (s : string) (p : {p : Program.place | Program.is_place (Vox_string_view.contents s) p.Program.from} @ unique) :
+    {r : Question_spec.text list | r === Text_spec.answers (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from)} =
   match Program.next s p with Program.Done -> [] | Program.Line (t, later) -> let more = given s later in t :: more
-[@@decreases Stdlib.( - ) (View.length s) p.Program.from]
+[@@decreases Stdlib.( - ) (Vox_string_view.length s) p.Program.from]
 let (contract @ total) (s : string) :
-    {r : text list | let b = View.contents s in let l = lines_from b 0 in r === output b && Text_laws.cut_into b l && Whole_laws.all_right l r} =
+    {r : Question_spec.text list | let b = Vox_string_view.contents s in let l = Text_spec.lines_from b 0 in r === Text_spec.output b && Text_laws.cut_into b l && Whole_laws.all_right l r} =
   let r = given s (Program.first s) in
-  ghost_ (let e = Whole_laws.everything s in let b = View.contents s in Whole_laws.all_says_def b (lines_from b 0) e; output_def b); r
-let (no_other @ total) (l : text list) (x : {x : text list | Whole_laws.all_right l x}) (y : {y : text list | Whole_laws.all_right l y}) : {u : unit | x === y} = Same_laws.only_one l x y
+  ghost_ (let e = Whole_laws.everything s in let b = Vox_string_view.contents s in Whole_laws.all_says_def b (Text_spec.lines_from b 0) e; Text_spec.output_def b); r
+let (no_other @ total) (l : Question_spec.text list) (x : {x : Question_spec.text list | Whole_laws.all_right l x}) (y : {y : Question_spec.text list | Whole_laws.all_right l y}) : {u : unit | x === y} = Same_laws.only_one l x y
+let (no_other_lines @ total) (b : Text_spec.characters) (l : {l : Question_spec.text list | Text_laws.cut_into b l}) (m : {m : Question_spec.text list | Text_laws.cut_into b m}) : {u : unit | l === m} = ghost_ (Same_laws.one_cutting b l m)
+let (no_other_words @ total) (t : Question_spec.text) (a : {a : Question_spec.text list | Text_laws.is_cut t a}) (b : {b : Question_spec.text list | Text_laws.is_cut t b}) : {u : unit | a === b} = Same_laws.one_cut t a b
+let (words_of_a_line @ total) (t : Question_spec.text) (x : {x : Question_spec.text | Whole_laws.line_right t x}) :
+    {u : unit | Text_laws.is_cut t (Text_spec.cut t) && Text_laws.is_cut (Text_laws.bare x) (Text_spec.cut (Text_laws.bare x))} = Whole_laws.line_right_def t x
 END
 voxc=$native/areas/voxc; cmx=(); own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
@@ -60,9 +61,9 @@ for m in $(cat dry_weeks/order.txt); do
   esac
 done
 cp dry_weeks/run.ml $out/; cd $out; $voxc $strict -c contract.ml
-# Every function is total, also one that nothing uses.
+# Every function is total, also one that nothing uses, and no module has the name of a file.
 python3 -I $native/dry_weeks/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
-[ "$ONLY" != proof ] || finish
+[ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o dry_weeks
-for t in examples effects runner_test; do python3 $native/dry_weeks/$t.py $out/dry_weeks; done
+for t in examples effects runner_test; do python3 -I $native/dry_weeks/$t.py $out/dry_weeks; done
 finish

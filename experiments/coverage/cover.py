@@ -53,6 +53,7 @@ for i in '''glc-forest-nonforest modal-tree-mask forest-fringe-ring tree-in-shru
 for i in '''thiessen-evaluation-cells cell-deforestation-residual deforestation-review-code predicted-versus-observed-loss-area'''.split(): where[i] = ('proved', 'judged')
 for i in '''waterbody-on-drainage waterbody-type swb-max-catchment-and-stream-order waterbody-wettest-year farthest-boundary-point nearest-water-pixel watersheds-near-point'''.split(): where[i] = ('proved', 'near')
 for i in '''monsoon-onset-zone-percentile monsoon-onset-pairs onset-region-assignment rainfall-deviation-percent rainfall-deviation-class'''.split(): where[i] = ('proved', 'onset/rain')
+for i in '''drought-week-counts seasonal-indicator-mode drought-causality'''.split(): where[i] = ('proved', 'dry_weeks')
 PARTLY = {136, 140, 142, 185, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

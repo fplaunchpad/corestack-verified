@@ -1,5 +1,5 @@
 """The built program on files, from their bytes to the bytes that it writes and its exit code: runner_test.py PROGRAM. This is the only check of
-run.ml, and a test and no proof."""
+run.ml, and a test and no proof. With FIRST=1 it ends at the first fault."""
 import os, pathlib, random, resource, signal, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import made, model
@@ -8,7 +8,9 @@ RUN = str(pathlib.Path(sys.argv[1]).resolve()); bad = done = 0
 def same(name, got, want):
     global bad, done
     done += 1
-    if got != want: bad += 1; print('WRONG', name, repr(got)[:300], 'and not', repr(want)[:300])
+    if got != want:
+        bad += 1; print('WRONG', name, repr(got)[:300], 'and not', repr(want)[:300])
+        if os.environ.get('FIRST'): sys.exit(1)
 def run(*call, env={}, **more):
     """Exit code, standard output, and whether something is said. A run that does not end within two minutes has the code -99."""
     try: r = subprocess.run([RUN, *map(str, call)], timeout=120, **({'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | more), env=os.environ | env); return r.returncode, r.stdout, bool(r.stderr)
@@ -43,6 +45,11 @@ with tempfile.TemporaryDirectory(prefix='dry-weeks-') as t:
     for size in (0, 5, len(right)): same(f'room for {size} bytes of a line', run(i, o, preexec_fn=lambda: small(size)), LOST)
     # OUT is a name of a file, whatever it is. A reader that goes away is a failure: the program is told so, or it is stopped.
     i.write_bytes(line); r = subprocess.run([RUN, 'in', '-'], cwd=t, capture_output=True); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
+    # OUT keeps its name, its links and who may read it. A new one gets what the settings of the user give.
+    i.write_bytes(line); (t / 'real').write_bytes(b'old'); os.symlink(t / 'real', t / 'link'); os.link(t / 'real', t / 'second'); (t / 'real').chmod(0o640); run(i, t / 'link'); new = right + b'\n'
+    same('OUT is a link', ((t / 'link').is_symlink(), (t / 'real').read_bytes(), (t / 'second').read_bytes(), (t / 'real').stat().st_mode & 0o777), (True, new, new, 0o640))
+    for mask in (0o022, 0o077, 0): (t / 'new').unlink(missing_ok=True); run(i, t / 'new', preexec_fn=lambda: os.umask(mask)); same(f'a new OUT, umask {mask:o}', (t / 'new').stat().st_mode & 0o777, 0o666 & ~mask)
+    names = {p.name for p in t.iterdir()}; run(i, o); same('no other file is made', {p.name for p in t.iterdir()} - names - {'out'}, set())
     i.write_bytes(many); os.mkfifo(t / 'pipe')
     for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('stopped', {}, -signal.SIGPIPE)):
         p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
@@ -68,6 +75,9 @@ with tempfile.TemporaryDirectory(prefix='dry-weeks-') as t:
     # A long line of an answer: every window counts and has a cause of its own.
     rain = [(1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, -100_000), (1, 0, -100_000), (0, 1, -100_000), (1, 1, -100_000)]; full_season = say([5, 19, 1, 0, 1, 0, 22, 22, *(v for w in range(22) for v in (*rain[w % 7], (-1, 4000, 0, 4500)[w // 7], (0, 0, -1, 5001)[w // 7]))])
     want = model(full_season); same('22 different causes', (len(want), ' 22 22 22 ' in want), (423, True)); gives('an answer with 22 causes', full_season.encode(), want.encode() + b'\n')
+    # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
+    gives('140,000,000 blanks', b'4' + b' ' * 140_000_000 + b'0', b'0 1\n'); gives('60,000,000 lines', b'\n' * 60_000_000, b'2\n' * 60_000_000)
+    o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + long); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}), o.stat().st_size), (LOST, 3))
     # Nothing wraps round: each number of three lines with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show.
     q = []
     for l in (line, b'6 1 1 0 0 0 0 0', b'2 1 0 0 2 7000 5000', b'4 1 100 3'):

@@ -3,7 +3,7 @@
 The [rule](../../experiments/coverage/drought/rule_2.md) in Vox, sections 7, 8 and 9 with section 1 and what section 10 says about them, with all arguments: how many weeks of a season are in each drought class, how often and how strong; the most frequent class of an index over a season; and the causes of the drought windows of a season. These are entries 68, 70 and 71 of the catalogue. Sections 2 to 6 are not here.
 
 ```
-native/dry_weeks/build.sh             # proves everything, links the runner and tests it, about 75 s
+native/dry_weeks/build.sh             # proves everything, links the runner and tests it, about 100 s
 python3 -I native/dry_weeks/breaks.py # deliberate mistakes, two at a time, about 30 min
 ```
 
@@ -89,9 +89,26 @@ The numbers of an answer are those that a reader finds who cuts the line as an i
 
 **One answer only.** `only_one` in [same_laws.ml](same_laws.ml): two lists of lines that are both right by the second statement for the same input are equal, character by character. So the second statement alone fixes what is given out, for all six questions, refusals and lines that are no question. On the way, two answers in numbers for one accepted line are equal, at most one reason fits (`one_answer` and `one_reason` in [unique_laws.ml](unique_laws.ml)), and a text that is `neat` is the one that is written for its numbers. The first two were proved by a reviewer of version 1.
 
-By reading only: that the second statement says what the rule says. Where both statements misread the rule in the same way, no proof fails, and only the examples can show it.
+This says nothing about whether the one answer is the right one: a second statement that misreads the rule fixes a wrong answer just as well. By reading only: that it says what the rule says. Where both statements misread the rule in the same way, no proof fails, and only the examples can show it. These are the places where that is most likely, as both have the same limits, or say a thing in nearly the same way. [examples.py](examples.py) has examples for each, from the words of the rule:
 
-**Shared by both statements**: `lines_from` and `cut`, which cut the input into lines and words. Of each a law says what it is: glued together the pieces are the text, and none has a line feed or a blank (`cut_into`, `is_cut`). `append` is used in the first of these. Whole numbers and lists are those of Vox.
+| Alike in both | Examples |
+|---|---|
+| which characters stand between numbers and end a line | each byte (`runner_test.py`), the usual ones |
+| which number of a line is what, and how many there are | changed alone (`effects.py`), one number more or less |
+| `lines_from`, `cut`: one definition for both | empty lines, the last line, blanks at both ends |
+| the order of the reasons | for each question every two faults with different reasons, and one of each reason |
+| what is refused | the first and last number that is allowed and the two beside them, in the first and the last window |
+| that values without effect are refused too | each of them before a known onset, without an onset and without cropland |
+| what is missing: -1, -1000000, and a percent, for which -1 is a number | each beside its neighbours, -1 / 1 percent |
+| limits of the classes of an index, of the levels, of SPI as a trigger, and 33.3 and 50 percent | the number at the limit and the two beside it; for fractions also a very small step beside it |
+| class from the levels | all 27 |
+| four weeks for a window, from the week of the onset on | first, last and other windows, with the onset one week before, in and after their week |
+| a half goes up | 62.5 and 187.5, and means whose fraction is below and above a half |
+| ties: class of an index, order of causes | two and three equal classes; the seven kinds of triggers, seven pairs of levels, class before triggers before levels |
+| `least`, `top` | exactly, one more, one less, the ends of the range |
+| words | each word at each place |
+
+**Shared by both statements**: `lines_from` and `cut`, which cut the input into lines and words. Of each a law says what it is: glued together the pieces are the text, and none has a line feed or a blank (`cut_into`, `is_cut`). One list of pieces only can be so (`one_cutting`, `one_cut` in [same_laws.ml](same_laws.ml)). `append` is used in the first of these. Whole numbers and lists are those of Vox.
 
 **Ties and order.** The order of the causes is total: `rank` in [order_laws.ml](order_laws.ml) puts it into one whole number, which is different for different causes. The level of the area sown stands last in the order and never decides, as section 10 says.
 
@@ -99,9 +116,9 @@ By reading only: that the second statement says what the rule says. Where both s
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 347 checks, compares OUT byte for byte. Among them are one file for IN and OUT, a pipe on either side, a full disk at several sizes, a longer file from before, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, OUT named `-`, an answer of 423 characters with 22 causes, 6,000,000 lines, 3,000,000 lines with 1,024 words of stack, a line of 1,000,000 numbers, and a full stack, also with one file for both. Each of the 256 bytes stands in three places of a line. A fault that shows only for other sizes would not be found: the largest input is about 60 MB, so a cut at 128 MB or at 10,000,000 lines would pass.
+- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 355 checks, compares OUT byte for byte. Among them are one file for IN and OUT, a pipe on either side, a full disk at several sizes, a longer file from before, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, OUT named `-`, OUT that is a link or has a second name, who may read OUT, an answer of 423 characters with 22 causes, 60,000,000 lines, the same with a full stack at the end, 140,000,000 characters, 3,000,000 lines with 1,024 words of stack, a line of 1,000,000 numbers, and a full stack, also with one file for both. Each of the 256 bytes stands in three places of a line. A fault that shows only for other sizes would not be found: no input is above 140 MB or 60,000,000 lines.
 - Stack and memory, of which the proofs say nothing. Without memory the program should end with 3. That was not tested, so a version that ends with 0 would pass.
-- `examples.py`: 279 lines worked out by hand. They are all examples of sections 7, 8 and 9, and others for ties, for both sides of each limit, for each reason and for pairs of reasons.
+- `examples.py`: 836 lines. They are all examples of sections 7, 8 and 9 and others for ties, for both sides of each limit and for each reason, worked out by hand; and tables of cases, such as all pairs of faults, whose answer is written down from the words of the rule.
 - `model.py`, the rule once more in Python on fractions: 50,000 made-up questions with few different values, so that ties and limits are common. No line differs. The same author wrote it, so it finds slips and no wrong reading.
 - `effects.py`: below.
 - `breaks.py` plants mistakes and says which tool rejects each:
@@ -110,12 +127,13 @@ By reading only: that the second statement says what the rule says. Where both s
 |---|---|---|
 | in the definition, and in the code too | 175 | a file of laws, in Vox |
 | in the code alone, or in the definition of its part alone | 18 | the contract of the code, in Vox |
-| in the second statement, which then says less | 15 | a file of laws, in Vox; 14 of them in the proofs that one answer is right |
-| in `run.ml` | 29 | `runner_test.py` |
-| in a program built without the laws | 15 | the test that is named: 6 `effects.py`, 6 `examples.py`, 3 `runner_test.py` |
-| steps on trust, laws that are not total or say less, files left out, another compiler or solver, `trusted.py` that fails | 30 | `build.sh` |
+| in the second statement, which then says less | 19 | a file of laws, in Vox; 18 of them in the proofs that one answer is right, or one way to cut |
+| in the definition, the code and the second statement alike | 13 | `examples.py`; every proof holds |
+| in `run.ml` | 34 | `runner_test.py` |
+| in a program built without the laws | 16 | the test that is named: 6 `effects.py`, 7 `examples.py`, 3 `runner_test.py` |
+| steps on trust, laws that are not total or say less, files left out or added, modules with the name of a file, another compiler or solver, `trusted.py` that fails | 36 | `build.sh` |
 
-Four changes that are no mistake are accepted. That a proof fails does not show that the law is false. Two more runs show that `build.sh` takes no earlier answer from the cache of Vox, and that without its line for this it would.
+Four changes that are no mistake are accepted. That a proof fails does not show that the law is false. Six more runs show that the cache of Vox, another library of OCaml in `OCAMLLIB` and an old compiled file change nothing, and that each would without the line of `build.sh` for it.
 
 It has seen no real season.
 
@@ -165,10 +183,11 @@ Vox and Z3, the OCaml compiler and its system, and the array library of Vox with
 
 - when [trusted.py](../trusted.py) does not come to its end, or finds another step in this folder or in the three shared files that are compiled,
 - when `marks.py` finds a function of these files that is not total, by asking the compiler, or in this folder a constant or a step that would run when the program starts, also inside a module,
-- when the contract or `only_one` says less than what is written out in `build.sh`, or a file of the proof is not in `order.txt`, or a name there leads to another folder, and
+- when what is written out in `build.sh` does not follow from the laws: the contract, one answer only, one way to cut into lines and words. It is written with full names and opens nothing,
+- when a file holds a module with the name of another file or of a module of OCaml that is used here, or `order.txt` has other files than `build.sh`, and
 - when the compiler, `areas/voxc` or Z3 is not the one with the known checksum. `OTHER_VOX=1` allows another, and the last line then says so.
 
-It clears the files of the last build first, and uses no cache of Vox. `build.sh`, `trusted.py` and `marks.py` themselves are not checked. [total.py](../total.py) finds nothing here either. It is not used in place of `marks.py`, as it lets constants pass, and code that is not total.
+It clears the files of the last build first, uses no cache of Vox, and unsets what would lead the compiler or Python to other libraries. What this does not catch: a definition or a second statement that is changed to say something else and allows one answer all the same. The names `cut_into`, `all_right` and `output` in the contract mean what the files say. So a reader has to read [plain.ml](plain.ml), `line_right` in [whole_laws.ml](whole_laws.ml) and `sort_of`, `cut_into` and `is_cut` in [text_laws.ml](text_laws.ml). `python3`, `shasum` and the other programs that `build.sh` calls are taken as they are found, and `build.sh`, `trusted.py` and `marks.py` themselves are not checked. [total.py](../total.py) finds nothing here either. It is not used in place of `marks.py`, as it lets constants pass, and code that is not total.
 
 ## Library and speed
 
@@ -182,4 +201,4 @@ It clears the files of the last build first, and uses no cache of Vox. `build.sh
 
 `scan.ml`, `text_spec.ml`, `program.ml`, `text_laws.ml` and `run.ml` come from [native/near](../near/README.md) with changes. `marks.py` and the check of the compiler come from [native/judged](../judged/README.md).
 
-A file of 45 MB with 100,000 questions of section 9 takes about 13 s on a Mac mini that was also doing other work. The whole input and output are in memory, and lists of Bigint are slower than arrays of machine numbers. Nothing was done for speed.
+A file of 45 MB with 100,000 questions of section 9 takes about 13 s on a Mac mini that was also doing other work. The whole input and output are in memory, and lists of Bigint are slower than arrays of machine numbers. The time grows with the square of the digits of a number: one of 50,000 digits takes 0.7 s, of 100,000 2.7 s, of 200,000 11 s. Nothing was done for speed.

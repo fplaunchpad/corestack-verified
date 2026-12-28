@@ -67,10 +67,10 @@ number,id,area,status,pipeline,needs,only_earth_engine
 65,rainfall-drought-trigger,drought,proved,first,unchanged,0
 66,drought-severity-class,drought,proved,first,unchanged,0
 67,weekly-drought-label,drought,proved,first,unchanged,0
-68,drought-week-counts,drought,partly,,more general,0
+68,drought-week-counts,drought,proved,dry_weeks,more general,0
 69,average-dry-spell,drought,proved,joins,more general,0
-70,seasonal-indicator-mode,drought,open,,partly,0
-71,drought-causality,drought,open,,partly,0
+70,seasonal-indicator-mode,drought,proved,dry_weeks,partly,0
+71,drought-causality,drought,proved,dry_weeks,partly,0
 72,mws-pixel-membership,drought,partly,,absent,0
 73,mws-group-aggregates,drought,open,,partly,0
 74,sinusoidal-grid-mapping,drought,proved,joins,absent,0

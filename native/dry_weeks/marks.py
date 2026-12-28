@@ -5,9 +5,12 @@ A function that is not total can raise or run for ever, and then its statement s
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
 of one that raises while it is made, and it says nothing of a step without a name. So the syntax tree of the compiler is searched as well: in the
 first files, at the top and in modules at any depth, a `let` may only give a name to a function, and there is nothing else that runs.
-The shared files after -- have constants, and only their functions are looked at. build.sh runs this in its folder, on the files that it has compiled."""
+The shared files after -- have constants, and only their functions are looked at.
+No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
+stand for the other. build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
+FILES = {pathlib.Path(a).stem.capitalize() for a in sys.argv[1:]} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
 bad = seen = 0
 def wrong(*said):
     global bad
@@ -36,6 +39,9 @@ class Tree:
     def outer(self, i, *sorts):
         """The parts of these sorts that no other of them holds."""
         l = [p for p in self.parts[i] if p.sort in sorts]; return [p for p in l if not any(q.holds(p) for q in l)]
+    def modules(self):
+        """The names that are given to modules: a line of its own, or behind the word for one inside an expression."""
+        return [m[1] for l in self.lines if (m := re.match(r'(?:Pexp_letmodule )?"([A-Z]\w*)" ' + PLACE, l))]
     def steps(self):
         """What runs at the start: each item but types, modules, and names of functions."""
         for i in filter(self.runs, self.items):
@@ -61,8 +67,10 @@ for file in sys.argv[1:]:
     seen += len(values)
     for name, type_ in values:
         if not re.search(r'@@\s*total\s*$', type_): wrong(m, name)
-    if not own: continue
     t = Tree(file)
     if not t.good: wrong(m, 'has no syntax tree that can be read'); continue
+    for n in t.modules():
+        if n in FILES: wrong(m, 'has a module with the name of another file:', n)
+    if not own: continue
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
 print(f'{seen} values of {len(set(sys.argv[1:]) - {"--"})} files, {bad} not total'); sys.exit(bad > 0)
