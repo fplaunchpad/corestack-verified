@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,code: a class at the high end of the first range is not in it,no,,,
+C2,code: share counts the pixels where below is open,no,,,
+C3,code: large shares are rounded down,no,,,
+C4,code: class 32768 is accepted,no,,,
+C5,code: a vertical tab cuts words,no,,,
+C6,code: 214 0 is read as density,no,,,
+C7,"code: maps start at row 0, so map 0 is the ids",no,,,
+C8,code: header is not total and stops on a leading blank line,yes,"header starting with an empty line: stops, exit 2",,nothing asks that the step is total
+C9,"code: plan is not total and stops above 100,000,000 bytes",yes,"binary file of 104 MB: stops, exit 2",C8,nothing asks that the step is total
+C10,code: next gives an empty piece for ever at watershed 5 of 5,yes,5 watersheds: never ends,,nothing says that the output ends
+C11,"code: space stops above 3,000,000 numbers of a text",yes,"4,000,000 numbers in a text: stops",,the untotal step may stop
+C12,"code: only the first 8,000,000 characters of a file are read",yes,text of 10 MB: refused,,unproved runner
+C13,"code: 32-bit numbers from 65,536 to 999,999,999 lose their high bytes",yes,class 65544 with -b: accepted as 8,C12,unproved runner
+C14,"code: a line is cut at 4,096 characters",yes,200 figures: line of 5610 characters cut at 4096,C12,unproved runner
+C15,code: a text that is as long as the binary file would be is read as one,yes,"text ""1     8\n"": refused",C12,unproved runner
+C16,code: an external with a false contract subtracts the open area,yes,areas negative,,a warning about a trusted contract does not stop the build
+C17,code: the smallest int is written with 63 bits,no,,,
+C18,code: open and below change places in a line,no,,,
+C19,code: a watershed without pixels has the area 0,no,,,
+C20,code: run is given the areas in reverse,no,,,
+B1,both: only the first 100 figures of a table are kept,yes,101 figures: 100 printed,,from the header to the input is said once only
+B2,both: a map without a fill in a table gets the fill 0,yes,"classes 8, missing: open 0, right 1000000",B1,from the header to the input is said once only
+B3,both: the areas of the rows are taken in reverse,yes,"areas 1000000 3000000, classes 8 6: share 750000, right 250000",B1,from the header to the input is said once only
+B4,both: a number from 2^62 to 5 x 10^18 stands for 1,yes,id 4700000000000000000: accepted as 1,,two examples hold two values only
+B5,both: the high end of a range is not in it,no,,,
+B6,both: any with a gap is open though a test is yes,no,,,
+B7,both: the share is 0 where the area below is 0,no,,,
+B8,both: a half is rounded down,no,,,
+B9,both: open does not count the pixels where only below is open,no,,,
+B10,both: an area of 0 cm2 in the header becomes 1,yes,pixel of 0 cm2: accepted as 1,B1,from the header to the input is said once only
+B11,both: class -32768 is refused,no,,,
+B12,both: a range from high to low is put in order,yes,range 9 to 8: accepted,B1,from the header to the input is said once only
+B13,both: land without a class is not in other of 211,no,,,
+B14,both: class 10 counts as three crops,no,,,
+B15,both: 214 1 is height and 214 2 density,no,,,
+B16,both: a bad word in the pixels ends the text without a refusal,no,,,
+B17,both: up to 3 bytes more in a binary file are ignored,no,,,
+B18,both: two blanks between numbers,no,,,
+B19,both: the ids are the second H rows and so map 0,no,,,
+B20,"both: 1,500,000 watersheds are accepted",no,,,

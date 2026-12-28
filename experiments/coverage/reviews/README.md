@@ -9,6 +9,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | [Eight completions](../../../native/completions/README.md), version 1 | first ([changes](completions_1/changes.csv)) | 6 | 15 | none; two reasons for a missing figure not as the rule has them |
 | Eight completions, version 2 | second ([changes](completions_2/changes.csv)) | 8 | 0 | none |
 | [Areas of groups of classes](../../../native/class_areas/README.md), version 1 | first ([changes](class_areas_1/changes.csv)) | 4 | 10 | none |
+| Areas of groups of classes, version 2 | second ([changes](class_areas_2/changes.csv)) | 9 | 6 | none |
 | [Land cover over the years](../../../native/land_cover_years/README.md), version 1 | first ([changes](land_cover_years_1/changes.csv)) | 6 | 12 | none |
 | [Zones around water bodies](../../../native/zones/README.md), version 1 | first ([changes](zones_1/changes.csv)) | 3 | 7 | none |
 | [The area that two shapes share](../../../native/overlaps/README.md), version 1 | first ([changes](overlaps_1/changes.csv)) | 5 | 20 | none |
@@ -17,7 +18,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 
 **After seven first reviews: no.** 81 of 140 changes to definition and code together were accepted, and 36 of 140 to the code alone.
 
-**After one second review**: none of 20 to definition and code together, from 15. All 8 to the code alone are in the file that turns the text of a job into arguments, which has no proof.
+**After two second reviews**: 6 of 40 to definition and code together, from 25 of the same two proofs. To the code alone it is 17 of 40, from 10: the second reviewers looked at what has no proof or no stated end. All 8 for the completions are in the file that turns the text of a job into arguments. For the class areas they are a step that stops or never ends, the runner, and a primitive with a false contract. The 6 are all between the header of the text and the input of the calculation, which is said once.
 
 
 - **Water use.** Eight of the 11 are about reading and printing: which word is which argument, where a year stands, which lines are written, when the text has ended. Three are about the growth of plants: a function that both statements share, and a translator from Vox to Lean that reads comments in another way than the compiler.
