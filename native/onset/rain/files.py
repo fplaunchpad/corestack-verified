@@ -1,5 +1,5 @@
 """Makes input files for the program and runs it. A file is a row of whole numbers of 8 bytes, the lowest byte first, with a sign."""
-import os, pathlib, struct, subprocess, tempfile
+import fractions, os, pathlib, struct, subprocess, tempfile
 MISSING = -1
 TABLE = [[2500, 3, 3], [5000, 4, 0], [1000, 3, 3], [500, 2, 5], [500, 8, 5], [1000, 3, 3], [-1, 3, 0]]   # limit, speed, margin of the regions 1 to 7
 
@@ -51,6 +51,18 @@ def older(years, percent=75, step=0, seven=0, on=0, own=1, count=None):
     out = [6, percent, step, seven, on, own, len(years) if count is None else count, len(years)]
     for y in years: out += [len(y)] + y
     return out
+
+
+BOXES = [('69.17606600131256', '26.132493256032653', '82.09598787631256', '37.50688033728282', 75), ('67.68192537631256', '18.36801791110178', '76.00956209506256', '26.148475498372616', 75),
+         ('76.0413365622055', '18.346936996159776', '82.0398717184555', '26.089074629747927', 69), ('82.15028471689531', '18.390939094394867', '99.33290190439531', '30.784246603238188', 65),
+         ('72.28204341674216', '7.596336766662568', '84.43292232299216', '18.348999397274717', 50)]   # section 6 of the rule: west, south, east, north, percent
+THOUSANDTH = 10 ** 15                                                                                     # the unit in which all their sides are whole
+RULE_BOXES = [[int(fractions.Fraction(v) * THOUSANDTH) for v in l[:4]] + [l[4]] for l in BOXES]
+
+
+def zone(parts, largest=1, unit=40, table=RULE_BOXES, table_unit=THOUSANDTH, lines=None):
+    """The corners are in 1 / [unit] of a degree, the sides of the boxes in 1 / [table_unit]."""
+    out = outline(parts); return [61, largest, unit, table_unit, len(table) if lines is None else lines, out[0]] + [v for l in table for v in l] + out[1:]
 
 
 class Program:

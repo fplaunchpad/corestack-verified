@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; built = native / 'build/onset_rain'; script = (here / 'build.sh').read_text()
 names = lambda k: re.search(rf'^{k}="(.*)"', script, re.M)[1].split()
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
-LAWS = names('laws'); ORDER = [m for k in ('trusted', 'library', 'years', 'hazards', 'outline', 'code', 'laws') for m in names(k)]; PROVED = ORDER[len(names('trusted')):]
-R, N, K, O, C, D, L, S = 'region_spec', 'region_code', 'region_near', 'onset_spec', 'onset_code', 'deviation_spec', 'older_spec', 'common_spec'
+LAWS = names('laws'); ORDER = [m for k in ('trusted', 'library', 'years', 'hazards', 'outline', 'ground', 'overlaps', 'code', 'laws') for m in names(k)]; PROVED = ORDER[len(names('trusted')):]
+R, N, K, O, C, D, L, S, Z, B = 'region_spec', 'region_code', 'region_near', 'onset_spec', 'onset_code', 'deviation_spec', 'older_spec', 'common_spec', 'zone_spec', 'zone_code'
 two = lambda a, b, *files: [(f, a, b) for f in files]
 BOTH = {
  # Shared: numbers, calendar, rounding, text.
@@ -65,6 +65,30 @@ BOTH = {
  'the line the other way': [(L, 'Bigint.sub (in_order l (k + 2)) low', 'Bigint.sub low (in_order l (k + 2))')], 'six days are looked at': [(L, 'k <= 5 then (if', 'k <= 6 then (if'), (L, 'k <= 5 then 6 - k', 'k <= 6 then 7 - k'), ('older_code', 'k <= 5 then (if', 'k <= 6 then (if'), ('older_code', 'k <= 5 then 6 - k', 'k <= 6 then 7 - k')],
  'as much rain is a rise': [(L, 'if num b (at + (d + k)) < num b', 'if num b (at + (d + k)) <= num b'), ('older_code', 'if num_of s (at + (d + k)) < num_of s', 'if num_of s (at + (d + k)) <= num_of s')], 'the day itself and the day before': [(L, 'if j.on_day = 1 then', 'if j.on_day = 0 then')], 'without a rise the last day before': [(L, 'if k = 0 then 7 * i + 1', 'if k = 0 then 7 * i')],
  'percent 101': [(L, '100 < j.percent', '101 < j.percent'), ('older_code', '100 < j.percent', '101 < j.percent')], 'the percent before the years': [(L, 'j.own = 0) then Some 1', 'j.own = 0) then Some 2'), ('older_code', 'j.own = 0) then Some 1', 'j.own = 0) then Some 2')],
+ # Section 6, step 1.
+ 'the zone is question 62': [('program', 'if q = 61 then Zone_spec', 'if q = 62 then Zone_spec'), ('program', 'if q = 61 then ready', 'if q = 62 then ready')],
+ 'the picks are changed': [(Z, 'if j.largest = 1 then largest_box b j (shape_of o) 0 0 (Area_spec.zero ()) else first_box b j (shape_of o) 0', 'if j.largest = 0 then largest_box b j (shape_of o) 0 0 (Area_spec.zero ()) else first_box b j (shape_of o) 0'), (B, 'if j.largest = 1', 'if j.largest = 0')],
+ 'the last among equals': [(Z, 'if Zone_area.more a most then', 'if not (Zone_area.more most a) then'), (B, 'if Zone_area.more a most then', 'if not (Zone_area.more most a) then')],
+ 'the smallest': [(Z, 'if Zone_area.more a most then', 'if Zone_area.more most a then'), (B, 'if Zone_area.more a most then', 'if Zone_area.more most a then')],
+ 'the largest is the last that shares more than nothing': [(Z, '(i + 1) (i + 1) a else', '(i + 1) (i + 1) most else'), (B, '(i + 1) (i + 1) a else', '(i + 1) (i + 1) most else')],
+ 'a border is enough for the first': [(Z, 'if Zone_area.more (area j shape (side b i)) (Area_spec.zero ()) then', 'if not (Zone_area.more (Area_spec.zero ()) (area j shape (side b i))) then'),
+   (B, 'if Zone_area.more (area j shape (side_of s i)) (Area_spec.zero ()) then', 'if not (Zone_area.more (Area_spec.zero ()) (area j shape (side_of s i))) then')],
+ 'the second box is not looked at': [(Z, 'else first_box b j shape (i + 1))', 'else first_box b j shape (i + 2))'), (B, 'else first_of s j shape (i + 1))', 'else first_of s j shape (i + 2))')],
+ 'the number of the box from 0 on': [(Z, '[Numbers [Bigint.of_int z;', '[Numbers [Bigint.of_int (z - 1);'), (B, '[Numbers [Bigint.of_int z;', '[Numbers [Bigint.of_int (z - 1);')],
+ 'the percent of the next box': [(Z, '(side b (z - 1)).percent', '(side b z).percent'), (B, '(side_of s (z - 1)).percent', '(side_of s z).percent')],
+ 'percent before the zone': [(Z, '[Bigint.of_int z; Bigint.of_int (side b (z - 1)).percent]', '[Bigint.of_int (side b (z - 1)).percent; Bigint.of_int z]'), (B, '[Bigint.of_int z; Bigint.of_int (side_of s (z - 1)).percent]', '[Bigint.of_int (side_of s (z - 1)).percent; Bigint.of_int z]')],
+ 'west and south of a box are changed': [(Z, 'west = num b (6 + 5 * i); south = num b (7 + 5 * i)', 'west = num b (7 + 5 * i); south = num b (6 + 5 * i)'), (B, 'west = num_of s (6 + 5 * i); south = num_of s (7 + 5 * i)', 'west = num_of s (7 + 5 * i); south = num_of s (6 + 5 * i)')],
+ 'the units of corners and boxes are changed': [(Z, 'unit_ = num b 2; table_unit = num b 3', 'unit_ = num b 3; table_unit = num b 2'), (B, 'unit_ = num_of s 2; table_unit = num_of s 3', 'unit_ = num_of s 3; table_unit = num_of s 2')],
+ 'the unit of the corners for the boxes': [(Z, '(Bigint.of_int j.unit_) (Bigint.of_int j.table_unit)', '(Bigint.of_int j.unit_) (Bigint.of_int j.unit_)')],
+ 'x and y of the outline are changed': [(Z, '{ Area_spec.x = p.x; y = p.y }', '{ Area_spec.x = p.y; y = p.x }')], 'the first part only': [(Z, 'part_of p :: shape_of later', '[part_of p]')], 'the holes are lost': [(Z, 'ring_of r :: part_of later', '[ring_of r]')],
+ 'east and north are changed for the area': [(Z, '(Bigint.of_int l.east) (Bigint.of_int l.north)', '(Bigint.of_int l.north) (Bigint.of_int l.east)')],
+ '21 boxes': [(Z, 'j.lines <= 20', 'j.lines <= 21'), (B, 'j.lines <= 20', 'j.lines <= 21')], 'no boxes are no zone': [(Z, 'not (1 <= j.lines &&', 'not (0 <= j.lines &&'), (B, 'not (1 <= j.lines &&', 'not (0 <= j.lines &&')],
+ 'a box may have no width': [(Z, 'l.west < l.east', 'l.west <= l.east')], 'a box may have no height': [(Z, 'l.south < l.north', 'l.south <= l.north')], 'percent up to 101': [(Z, 'l.percent <= 100', 'l.percent <= 101')], 'percent from 1 on': [(Z, '0 <= l.percent', '1 <= l.percent')],
+ 'a side beyond 63 bits': [(Z, 'far () < l.west && ', '')], 'the last box is not looked at': [(Z, 'if not (1 <= j.lines && j.lines <= 20 && table_right b j.lines 0)', 'if not (1 <= j.lines && j.lines <= 20 && table_right b (j.lines - 1) 0)'), (B, 'table_ok s j.lines 0', 'table_ok s (j.lines - 1) 0')],
+ 'no zone is the first box': [(Z, 'if z = 0 then [Refused 3] else', 'if z = 0 then [Numbers [1Z; Bigint.of_int (side b 0).percent]] else'), (B, 'if z = 0 then [Refused 3] else', 'if z = 0 then [Numbers [1Z; Bigint.of_int (side_of s 0).percent]] else')],
+ 'table before corner': [(Z, 'if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]\n    else if not (1 <= j.lines && j.lines <= 20 && table_right b j.lines 0) then [Refused 2]', 'if not (1 <= j.lines && j.lines <= 20 && table_right b j.lines 0) then [Refused 2]\n    else if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]'),
+   (B, 'if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]\n    else if not (1 <= j.lines && j.lines <= 20 && table_ok s j.lines 0) then [Refused 2]', 'if not (1 <= j.lines && j.lines <= 20 && table_ok s j.lines 0) then [Refused 2]\n    else if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]')],
+ 'pick 2 is the first': [(Z, '&& flag j.largest', ''), (B, '&& flag j.largest', '')], 'a unit of 10^17': [(Z, 'u <= 10_000_000_000_000_000', 'u <= 100_000_000_000_000_000')], 'numbers behind the outline of the zone': [(Z, 'if last = count b then Zone', 'if last <= count b then Zone'), (B, 'if last = count_of s then Zone', 'if last <= count_of s then Zone')],
 }
 CODE = {
  'the first area wins': [('region_own', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list =\n', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list = let before = [] in\n')],
@@ -81,12 +105,15 @@ CODE = {
  'a number of corners below 0': [('region_read', 'm < 0 || size < m', 'size < m')], 'ends of a deviation file': [('deviation_code', 'Bigint.equal (Bigint.of_int n) (Size.wanted j)', 'Bigint.( <= ) (Size.wanted j) (Bigint.of_int n)')], 'the weight of the next cell': [('deviation_code', 'weight = num_of s w', 'weight = num_of s (w + 1)')],
  'the last year does not count': [('deviation_code', 'cells_of s j (w + 1) (i + 28 * (j.past + 1))', 'cells_of s j (w + 1) (i + 28 * j.past)')], 'one bin too few': [('older_code', 'if 0 <= i && i < 52 then bin_sum_of', 'if 0 <= i && i < 51 then bin_sum_of')], 'the lengths are not looked at': [('older_code', 'j.lists = j.years && lengths_ok s 8 0 j.years', 'j.lists = j.years')],
  'question 2 is not known': [('program', 'if q = 2 then ready (Region_code.lines s)', 'if q = 2 then ready [Refused 0]')],
+ 'a box is left out': [(B, 'else largest_of s j shape (i + 1) best most', 'else largest_of s j shape (i + 2) best most')], 'the largest does not take the share along': [(B, 'largest_of s j shape (i + 1) (i + 1) a', 'largest_of s j shape (i + 1) (i + 1) most')], 'the table of boxes is not looked at': [(B, ' && table_ok s j.lines 0', '')],
+ 'the area of the box alone': [(B, 'let a = area j shape (side_of s i)', 'let a = area j [] (side_of s i)')], 'the percent of the first box': [(B, '(side_of s (z - 1)).percent', '(side_of s 0).percent')],
 }
 RUNNER = {
- 'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', 'prerr_endline why; exit 3 | Out', 'prerr_endline why; exit 2 | Out')],
+ 'the error channel is needed': [('run', 'try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')], 'the error channel stays open': [('run', 'close_out_noerr stderr', '()')],
+ 'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', 'say why; exit 3 | Out', 'say why; exit 2 | Out')],
  'a full stack is not caught': [('run', 'Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')], 'the output is opened first': [('run', '      let s = In_channel', '      let _ = open_out_bin out in let s = In_channel')], 'text instead of bytes': [('run', 'Char.chr c)', "if c = 10 then ' ' else Char.chr c)")],
 }
-BUILD = {'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
+BUILD = {'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the shared area': 'overlaps/area_spec.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
 UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity" [@@warning "-228"]\n'
 
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
@@ -144,7 +171,7 @@ def runner(kind, name, changes):
 def build(kind, name, file):
     """build.sh on a copy of all the sources that it reads."""
     top = built / 'breaks' / re.sub(r'\W', '_', name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True)
-    for d in ('onset/rain', 'library', 'land_cover_years', 'hazards', 'outline', 'areas'): shutil.copytree(native / d, copy / d, ignore=shutil.ignore_patterns('__pycache__'))
+    for d in ('onset/rain', 'library', 'land_cover_years', 'hazards', 'outline', 'ground', 'overlaps', 'areas'): shutil.copytree(native / d, copy / d, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(native / 'trusted.py', copy); arrays = '.tools/vox/verification/library'; shutil.copytree(native.parent / arrays, top / arrays)
     if file == 'trusted.py': (copy / file).write_text('raise SystemExit(1)\n'); want = 'trusted.py did not finish'
     elif file == 'arrays': f = top / arrays / 'vox_iarray.ml'; f.write_text(f.read_text() + '\n' + UNTRUE); want = 'the array library of Vox has changed'

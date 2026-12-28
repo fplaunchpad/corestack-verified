@@ -2,10 +2,10 @@
 open Numbers
 open Common_spec
 
-(* The first number of the file says which question it is: the section of the rule. Definition. *)
+(* The first number of the file says which question it is: the section of the rule, and 61 for the first step of section 6. Definition. *)
 let[@def] output (b : bytes) : line list =
   let q = num b 0 in
-  if q = 2 then Region_spec.answer b else if q = 3 then Onset_spec.answer b else if q = 4 then Deviation_spec.answer b else if q = 6 then Older_spec.answer b else [Refused 0]
+  if q = 2 then Region_spec.answer b else if q = 3 then Onset_spec.answer b else if q = 4 then Deviation_spec.answer b else if q = 6 then Older_spec.answer b else if q = 61 then Zone_spec.answer b else [Refused 0]
 
 (* {1 Code} *)
 
@@ -26,6 +26,7 @@ let (plan @ total) (s : string) : {p : plan | is_plan (View.contents s) p && can
   if q = 2 then ready (Region_code.lines s)
   else if q = 4 then ready (Deviation_code.lines s)
   else if q = 6 then ready (Older_code.lines s)
+  else if q = 61 then ready (Zone_code.lines s)
   else if q = 3 then begin
     let j = Onset_code.job_from s in
     let c = Onset_code.check s j in

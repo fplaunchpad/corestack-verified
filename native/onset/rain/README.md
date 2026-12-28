@@ -1,21 +1,22 @@
 # The onset of the monsoon and the deviation of the rain
 
-A program in Vox (OCaml with refinement types, proofs by Z3) for [rule_1.md](../../../experiments/coverage/drought/rule_1.md): the region of each rain cell, the day on which the monsoon sets in, the rain of four weeks against the normal, its class, and the day of the older onset.
+A program in Vox (OCaml with refinement types, proofs by Z3) for [rule_1.md](../../../experiments/coverage/drought/rule_1.md): the region of each rain cell, the day on which the monsoon sets in, the rain of four weeks against the normal, its class, and the zone and the day of the older onset.
 
 | Section of the rule | Entry | Here |
 |---|---|---|
 | 2 regions and India | 52 | all |
 | 3 onset | 51 | all |
 | 4 deviation, 5 class | 53, 54 | all |
+| 6 older onset, step 1, the zone | 50 | all, both picks. The table is an argument, and `files.py` has that of the rule |
 | 6 older onset, step 2, the day | 50 | all, and `percent` is an argument |
-| 6 older onset, step 1, the zone | 50 | **missing** |
 
-Step 1 needs the exact area of a union of outlines inside a box. No proof in this repository has one.
+The two steps are two questions. Step 1 gives the `percent` that step 2 takes, and the caller passes it on.
 
 The folder above, `native/onset`, is another and older proof. It reads one series of rain and shares nothing with this one.
 
-    ./build.sh                                   # proofs, program, examples, tests: 1.5 minutes
-    python3 breaks.py                            # deliberate mistakes: 3 minutes
+    ./build.sh                                   # proofs, program, examples, tests: 2 minutes
+    python3 breaks.py                            # deliberate mistakes: 5 minutes
+    python3 lean/check.py                        # what the area of a zone is, in Lean; unpacks Mathlib (3 GB) and removes it. `breaks`: mistakes too
     ../../build/onset_rain/onset IN OUT
 
 ## Input and output
@@ -27,6 +28,8 @@ IN is a row of whole numbers of 8 bytes, the lowest byte first, with a sign. The
 **Onset.** `3, Y, season, row, col, down, across`, then nine numbers: how many regions, marks, lines of the table, years of rain, days, cells, years of stations, days, stations. Then the table (limit or -1, speed, margin for the regions 1 to 7), the regions, the marks for India, the rain at the stations (year, day, station), the rain of the cells (year, day, cell). The season is a calendar year. Answer: a line with the Kerala day, then a line `e day week mark` for each cell, or `-` for a cell of region 0. Days count from 0 for 7 May.
 
 **Deviation and class.** `4, mean (0 totals, 1 ratios), gaps (0 skip, 1 strict), limits (0 manual, 1 older), P`, how many cells, lists for each cell (P + 1), numbers in each (28). Then the weights, and for each cell the season and the P past years. Answer: one line `deviation class numerator denominator`. The last two are the exact q, not in lowest terms. `-1000000 -1 0 0` is missing.
+
+**Zone.** `61, pick (0 first, 1 largest), u, v`, how many boxes, how many parts. Then for each box `west, south, east, north, percent`, and then the parts of the outline as above. The corners are in 1/u of a degree and the sides of the boxes in 1/v, both from 1 to 10^16. With v = 10^15 all sides in the rule are whole. `percent` is a whole number. Answer: one line `zone percent`, the number of the box from 1 on and its percent.
 
 **Older onset.** `6, percent, rank (0 line, 1 step), bins (0 eight, 1 seven), day (0 before, 1 on), own`, how many years, how many lists. Then for each year how many numbers and the numbers. Answer: one line `i day passed rose`.
 
@@ -46,25 +49,46 @@ From the characters of the input to the characters of each line, in total functi
 | `onset_told` | the Kerala day by the stations that are dry; the box as a sum over all cells of the part with distance at most 10; the search; the way as the least whole number; the median by how many lags are below; e as the first day that is late enough; week and mark; which line is which cell |
 | `deviation_told` | each daily number with the weight of its cell and its place; the exact q by products; the nearest hundredth by inequalities; the classes as 81, 41 and 40 percent of the normal |
 | `older_told` | the place of each list as a formula; bins by a condition on the day; the limit by how many bins are below; the first bin and the first rise with none before |
+| `zone_told` | for each box of the table: with `first` a box before the zone shares nothing, with `largest` no box shares more and one before it shares less; the zone shares something; the percent is that of its line; the outline is what makes the numbers of the file |
+| `fraction_told` | the denominator of every shared area is above 0, so that products compare the areas |
 | `*_faults_told` | each fault by name; an accepted file has none, a refused one has one of the reason that is written, and none of an earlier reason |
 | `text_told` | the numbers are read back from the characters of a line |
 | `program_told` | which question is asked, and that a refused file has one line |
 
-`Bigint`, without a bound: distances, corners, q and all sums over cells in the deviation, limits of the older onset, the length that a file should have. Machine numbers of 63 bits: numbers of the file, days, places, the rain of a box, the sum of a week, the sum of a bin. For these the ranges of the rule keep every sum far below 2^62, and the laws show it for the weeks and the bins.
+### The area of a zone
+
+The area is `shared` of [native/overlaps](../../overlaps/README.md), used as it stands: slabs between the heights of corners and crossings, with the width on the middle line. The second shape is the box, as a ring of four corners. [zone_area.ml](zone_area.ml) only brings corners and boxes to one unit.
+
+[lean/Zone.lean](lean/Zone.lean) proves for `amount` and `more` of that file, for every outline, every u and v above 0 and every box that is not turned round:
+
+| Theorem | |
+|---|---|
+| `amount_is_area` | the amount is 100,000 times the area in square degrees (Lebesgue measure on the plane, from Mathlib) of the points that are in the outline and between the four sides. In the outline: in at least one part, by an odd number of rings, each by an odd number of sides to the east |
+| `more_is_larger` | `more` of two boxes holds exactly when the area of the first is larger |
+| `more_than_zero` | a box shares something exactly when that area is above 0, so a border alone does not count |
+
+So the numbers that the choice compares are the real areas. This has limits:
+
+- Lean speaks of `zone_area.ml` and `area_spec.ml` as the translator of native/overlaps writes them in Lean. That it writes them faithfully is by reading, and so is that `lean/check.py` puts the two files together rightly: it takes away one `open` and the prefix `Area_spec.`.
+- Vox does not see these theorems, and Lean does not see the file. That both speak of the same `amount` with the same arguments is by reading. Vox proves which numbers of the file are given to `amount`: `share` in `zone_told.ml`.
+- Vox itself knows of the area only that its denominator is above 0.
+
+`Bigint`, without a bound: areas, distances, corners, q and all sums over cells in the deviation, limits of the older onset, the length that a file should have. Machine numbers of 63 bits: numbers of the file, days, places, the rain of a box, the sum of a week, the sum of a bin. For these the ranges of the rule keep every sum far below 2^62, and the laws show it for the weeks and the bins.
 
 ## What is only tested
 
-- `run.ml` (13 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small.
-- That the examples of the rule come out: `examples.py` has 358 inputs, those of sections 2 to 6 but for the zone, and others for ties, exact limits, every refusal and their order.
+- `run.ml` (14 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: an error channel that is closed or full, one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small.
+- That the examples of the rule come out: `examples.py` has 827 inputs, those of sections 2 to 6, and others for ties, exact limits, every refusal and their order.
 - Time and memory.
 
 The program has not been run on real rain.
 
-`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 18,000 made-up cases with three seeds, no difference. All of twelve mistakes planted in the second program show as differences. The zone is left out, as this program does not make it.
+`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 22,500 made-up cases with three seeds, the zone among them, no difference. All of twelve mistakes planted in the second program outside the zone show as differences, and so do all of four in the zone. The zone is left out. For it `examples.py` has 150 made-up tables and outlines of triangles, each with both picks, whose exact shares are found in another way: the triangles are cut at the four sides, and the area is the sum of products of the corners.
 
 ## What is trusted
 
 - Vox, Z3, the OCaml compiler and its `Bigint`, and the array library of Vox. `build.sh` ends when that library is another one.
+- For the area of a zone also Lean, Mathlib and the translator of native/overlaps.
 - One line in `land_cover_years/map_spec.ml`: the code of a character is from 0 to 255.
 - `Program.space` makes the arrays for the onset. What it gives has the right lengths, which is proved. That it ends is not.
 - That a point is in an outline by the even-odd rule is the definition of `native/outline`. Its laws are proved there. Here it is said again only as a part with an odd number of rings around the point.
@@ -73,12 +97,13 @@ The program has not been run on real rain.
 
 - Whether the rule is a good one, or is what the CoRE Stack computes.
 - The accepted answer of the regions names one nearest cell. That the code finds it by columns is proved, but not how long it takes.
+- That a box of the table lies on the earth is not asked, as the rule does not ask it.
 - With `ratios` the denominator grows with each cell, and the time with the square of their number: 4 seconds for 5,000 cells. 100,000 are allowed and would take about half an hour.
 - A file that is too large for the memory, or a stack that is too small, ends with 3. No law says when.
 
 ## Inputs without effect
 
-A proof cannot show that an input was forgotten in every statement. `effects.py` changes each number of an input alone, 6,697 numbers in 16,365 runs. Each has an effect. These can only lead to a refusal, never to another answer, and the test names them one by one:
+A proof cannot show that an input was forgotten in every statement. `effects.py` changes each number of an input alone, 6,746 numbers in 19,239 runs. Each has an effect. These can only lead to a refusal, never to another answer, and the test names them one by one:
 
 - how many things there are, in every file: with another number the file has another shape;
 - `Y` of the onset: more years are more numbers. Which years count is said by the season;
@@ -92,10 +117,12 @@ A proof cannot show that an input was forgotten in every statement. `effects.py`
 
 ## Deliberate mistakes
 
-`breaks.py` has 121, all rejected. 76 are in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each. 33 are in the code alone, and its proof fails. 7 are in `run.ml`, and `runner_test.py` fails. 5 are steps on trust, or a search for them that fails, and `build.sh` ends.
+`breaks.py` has 159, all rejected. 106 are in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each. 38 are in the code alone, and its proof fails. 9 are in `run.ml`, and `runner_test.py` fails. 6 are steps on trust, or a search for them that fails, and `build.sh` ends. `lean/check.py breaks` has 11 more, all in `zone_area.ml`, and Lean rejects each: other units, x and y changed, a corner lost, square centimetres, the area of the outline alone, as much for more.
 
 ## How unclear places were read
 
+- A side of a box that is a number beyond 63 bits, or -2^62 itself, is refused with 2. A number of boxes below 0 is refused with 0, and none or 21 with 2.
+- The zone has its percent beside it. The rule asks for the number alone.
 - The rule has no reason for a file that is cut off. Here it is 0, and comes before all others.
 - e is rounded up once for the way and once for the lag, and then the larger is taken. This is the same as the larger one rounded up.
 - An unknown first number, and an argument that is not 0 or 1, are refused with 0 too: the rule names them in no reason.
@@ -103,8 +130,8 @@ A proof cannot show that an input was forgotten in every statement. `effects.py`
 
 ## Reused
 
-`Digits`, `Map_spec`, `Rounding`, `Fill`, `Product` and the window of `native/outline` fit as they are. `trees/made.ml` did not: its argument `ok` has no mode, so it takes no array of arrays. `arrays.ml` is a copy with `ok : 'k @ total immutable -> ...`, and that is the smallest change that `made.ml` would need. `Digits.write` needs a long division for each digit. `writing.ml` takes 18 at once and is proved to give the same characters.
+`Area_spec` of `native/overlaps`, with `Ground_spec` that it names, and its proofs in Lean, `Digits`, `Map_spec`, `Rounding`, `Fill`, `Product` and the window of `native/outline` fit as they are. `trees/made.ml` did not: its argument `ok` has no mode, so it takes no array of arrays. `arrays.ml` is a copy with `ok : 'k @ total immutable -> ...`, and that is the smallest change that `made.ml` would need. `Digits.write` needs a long division for each digit. `writing.ml` takes 18 at once and is proved to give the same characters.
 
 ## Speed
 
-On an Apple M-series Mac mini with other work on it, by `speed.py`: 700 by 700 cells with 4,900 areas of 200 corners 1.3 s; the onset for 4,900 cells and 45 years 2 s; the deviation of 5,000 cells and 44 past years 0.1 s for `totals`, 4 s for `ratios`.
+On an Apple M-series Mac mini with other work on it, by `speed.py`: 700 by 700 cells with 4,900 areas of 200 corners 1.3 s; the onset for 4,900 cells and 45 years 2 s; the deviation of 5,000 cells and 44 past years 0.1 s for `totals`, 4 s for `ratios`; the zone of an outline of 50,000 corners 5 s, and of 200 parts with 500 corners that overlap 6 s. The area is found in strips of a hundredth of a degree, so the time grows with the height of the outline.

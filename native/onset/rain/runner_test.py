@@ -32,12 +32,12 @@ with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as t:
     t = pathlib.Path(t); i, o = t / 'in', t / 'out'
     three = onset(1981, 740, 5140, 1, 2, [0, 4], [0, 1], [wet], [[[500, 500]] * 117]); four = [(1, [1] + [0] * 27, [[3] + [0] * 27])]
     for name, numbers, want in [('regions', regions(0, 0, 2, 2, [1, 0, 1, 1], [(3, box)], [box]), b'3 1\n0 0\n3 1\n3 1\n'), ('onset', three, b'15\n-\n21 21 22 1\n'), ('deviation', deviation(four), b'-6667 2 -200 3\n'),
-                                ('missing', deviation([(1, [-1] * 28, [[1] * 28])]), b'-1000000 -1 0 0\n'), ('older', older([[0] * 365]), b'18 127 1 0\n')]:
+                                ('missing', deviation([(1, [-1] * 28, [[1] * 28])]), b'-1000000 -1 0 0\n'), ('older', older([[0] * 365]), b'18 127 1 0\n'), ('zone', zone([[[(82, 27), (83, 27), (83, 28)]]], unit=1), b'4 65\n')]:
         i.write_bytes(pack(numbers)); o.write_bytes(b'x' * 1000); check(name, (run(i, o), o.read_bytes()), (OK, want))
         check(name + ', one file for both', (run(i, i), i.read_bytes()), (OK, want))
         check(name + ', a pipe to read', (run('/dev/stdin', o, input=pack(numbers)), o.read_bytes()), (OK, want))
     for why, numbers in [(0, []), (0, [7]), (1, regions(-1, 0, 1, 1, [1], [], [])), (2, regions(0, 0, 1, 1, [2], [], [])), (3, regions(0, 0, 1, 1, [1], [(8, [])], [])), (4, regions(0, 0, 1, 1, [1], [(1, [[[(9999, 0)]]])], [])), (5, regions(0, 0, 1, 1, [1], [], [])),
-                         (6, three[:-1] + [-2]), (7, onset(1981, 740, 5140, 1, 1, [4], [1], [[[0] * 12] * 117], [[[0]] * 117]))]:
+                         (6, three[:-1] + [-2]), (3, zone([], unit=1)), (7, onset(1981, 740, 5140, 1, 1, [4], [1], [[[0] * 12] * 117], [[[0]] * 117]))]:
         i.write_bytes(pack(numbers)); o.write_bytes(b'before'); check(f'refused {why}', (run(i, o), o.read_bytes()), (REFUSED, f'refused {why}\n'.encode()))
     i.write_bytes(pack(three) + b'\0'); check('a byte too many', (run(i, o), o.read_bytes()), (REFUSED, b'refused 0\n'))
     # Every byte in each place of a number, against Python: the number is the season's rain of a deviation whose normal is 1. Beyond the range it is refused.
@@ -52,6 +52,11 @@ with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as t:
     for words in ((), (i,), (i, o, 'more')): check(f'{len(words)} words', (run(*words), o.exists()), ((1, b'', True), False))
     check('no such file', (run(t / 'none', o), o.exists()), (FAILED, False)); check('a folder to read', (run(t, o), o.exists()), (FAILED, False))
     check('a folder to write', run(i, t), FAILED); check('no folder to write in', run(i, t / 'none' / 'out'), FAILED)
+    # With nowhere to say what is wrong the exit code is the same.
+    def closed(): os.close(2)
+    for name, call, code in (('no such file', (t / 'none', o), 3), ('wrong words', (i,), 1), ('no folder to write in', (i, t / 'none' / 'out'), 3)):
+        check(name + ', the error channel is closed', run(*call, stderr=None, preexec_fn=closed), (code, b'', False))
+        with open(t / 'said', 'wb') as said: check(name + ', the error channel is full', (run(*call, stderr=said, preexec_fn=lambda: small(0)), (t / 'said').stat().st_size), ((code, b'', False), 0))
     # Very many lines, on a small stack too. The answer is right in each of them.
     h, w = 700, 700; i.write_bytes(map_of(h, w)); want = b'3 1\n' * (h * w)
     check('490,000 lines', (run(i, o), o.read_bytes() == want), (OK, True))

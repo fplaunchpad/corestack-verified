@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The worked examples of the rule, and examples for ties, exact limits, refusals and their order: examples.py PROGRAM"""
-import copy, sys
+import copy, fractions, random, sys
 from files import *
 from examples_base import *
 run = Program(sys.argv[1]); done = 0
@@ -172,4 +172,68 @@ z = lambda y=1981: year(y, lambda d: 0)
 for name, f, why in [('step 2', older([z()], step=2), 0), ('seven -1', older([z()], seven=-1), 0), ('on 2', older([z()], on=2), 0), ('own 2', older([z()], own=2), 0), ('a list that is too long', older([z()])[:-1], 0), ('one more', older([z()]) + [1], 0), ('no years', older([]), 1), ('121 years', older([z()], count=121), 1),
                      ('one year without the season', older([z()], own=0), 1), ('percent -1', older([z()], percent=-1), 2), ('percent 101', older([z()], percent=101), 2), ('364 days', older([z()[:-1]]), 3), ('366 days in 1981', older([z() + [0]]), 3), ('365 days in 1984', older([z()] * 4), 3), ('a list more', older([z()] * 2, count=1), 3),
                      ('rain -1', older([z()[:-1] + [-1]]), 4), ('rain above 10^12', older([[10 ** 12 + 1] + z()[1:]]), 4), ('years before percent', older([], percent=101), 1), ('percent before days', older([z()[:-1]], percent=101), 2), ('days before values', older([[-1] * 364]), 3)]: refused(name, f, why)
+
+# ---------------------------------------------------------------- Section 6, step 1. In the tables that are made here a unit is a degree, or what is said.
+F = fractions.Fraction
+def rect(w, s, e, n): return [[(w, s), (e, s), (e, n), (w, n)]]
+def rule7(name, parts, first, largest, **k):
+    """The zone with both picks. The percent is that of its line."""
+    table = k.get('table', RULE_BOXES)
+    for pick, z in ((0, first), (1, largest)): check(f'{name}, pick {pick}', zone(parts, pick, **k), [[z, table[z - 1][4]]] if z else [('refused', 3)])
+rule7('6.1 one', [rect(820, 265, 825, 269)], 1, 4, unit=10); rule7('6.1 two', [rect(7400, 2580, 7440, 2615)], 1, 2, unit=100); rule7('6.1 three', [rect(92, 11, 93, 12)], 0, 0, unit=1)
+for z, (x, y) in enumerate([(75, 30), (70, 22), (79, 22), (90, 22), (78, 12)], 1): rule7(f'inside box {z}', [rect(x, y, x + 1, y + 1)], z, z, unit=1)
+rule7('all of India', [rect(60, 5, 100, 40)], 1, 4, unit=1)
+unit_boxes = [[0, 0, 1, 1, 10], [1, 0, 2, 1, 20], [2, 0, 3, 1, 30]]
+ones = dict(unit=60, table=unit_boxes, table_unit=1)
+rule7('a tie goes to the first', [rect(30, 0, 90, 60)], 1, 1, **ones); rule7('one unit more on the east', [rect(30, 0, 91, 60)], 1, 2, **ones); rule7('one unit more on the west', [rect(29, 0, 90, 60)], 1, 1, **ones)
+rule7('a tie of the second and the third', [rect(40, 0, 180, 60)], 1, 2, **ones); rule7('the third by its height', [rect(50, 0, 110, 60), rect(120, 0, 180, 51)], 1, 3, **ones); rule7('the third as large as the second', [rect(50, 0, 110, 60), rect(120, 0, 180, 50)], 1, 2, **ones)
+rule7('only a side in common', [rect(-60, 0, 0, 60)], 0, 0, **ones); rule7('only a side of the first', [rect(60, 0, 120, 60)], 2, 2, **ones); rule7('only a corner', [rect(180, 60, 240, 120)], 0, 0, **ones); rule7('only a side to the north', [rect(0, 60, 180, 70)], 0, 0, **ones)
+rule7('an outline without area', [[[(0, 30), (180, 30)], [(20, 20)], []], []], 0, 0, **ones); rule7('there and back', [[[(0, 0), (90, 50), (0, 0)]]], 0, 0, **ones); rule7('no parts', [], 0, 0, **ones)
+rule7('two parts that overlap count once', [rect(0, 0, 40, 60), rect(0, 0, 40, 60), rect(60, 0, 110, 60)], 1, 2, **ones)
+rule7('parts that overlap in a corner', [rect(0, 0, 40, 60), rect(20, 0, 50, 60), rect(60, 0, 111, 60)], 1, 2, **ones); rule7('and as large as the second', [rect(0, 0, 40, 60), rect(20, 0, 50, 60), rect(60, 0, 110, 60)], 1, 1, **ones)
+rule7('a hole', [rect(0, 0, 60, 60) + rect(10, 10, 50, 50), rect(60, 0, 94, 60)], 1, 2, **ones); rule7('the box lies in the hole', [rect(-60, -60, 120, 120) + rect(0, 0, 60, 60)], 2, 2, **ones)
+rule7('a part in the hole of another', [rect(0, 0, 60, 60) + rect(10, 10, 50, 50), rect(20, 20, 40, 40), rect(60, 0, 100, 60)], 1, 1, **ones)
+rule7('a triangle is as large as half its box', [[[(0, 0), (60, 0), (0, 60)]], rect(60, 0, 90, 60)], 1, 1, **ones); rule7('and a little smaller', [[[(0, 0), (60, 0), (0, 59)]], rect(60, 0, 90, 60)], 1, 2, **ones); rule7('and a little larger', [rect(0, 0, 30, 60), [[(60, 0), (120, 0), (61, 60), (60, 60)]]], 1, 2, **ones)
+bow = [[(60, 0), (120, 60), (120, 0), (60, 60)]]     # two triangles that meet in the middle, half of the box
+rule7('a ring that crosses itself', [rect(0, 0, 30, 60), bow], 1, 1, **ones); rule7('and one more', [rect(0, 0, 29, 60), bow], 1, 2, **ones)
+rule7('an area far below that of a unit', [[[(59, 0), (61, 0), (60, 1)]]], 1, 1, **ones); rule7('and a sliver to the west', [[[(0, 0), (10 ** 16, 1), (10 ** 16, 0)]]], 1, 1, unit=10 ** 16, table=[[0, 0, 1, 1, 7]], table_unit=1)
+rule7('a border of one of 10^16', [rect(10 ** 16 - 1, 0, 2 * 10 ** 16, 10 ** 16)], 1, 2, unit=10 ** 16, table=unit_boxes, table_unit=1); rule7('and none', [rect(10 ** 16, 0, 2 * 10 ** 16, 10 ** 16)], 2, 2, unit=10 ** 16, table=unit_boxes, table_unit=1)
+rule7('two units', [rect(1, 0, 3, 2)], 1, 1, unit=2, table=[[3, 0, 6, 10 ** 3, 4], [6, 0, 9, 10 ** 3, 5]], table_unit=6); rule7('a finer table', [rect(1, 0, 3, 2)], 1, 2, unit=2, table=[[3, 0, 5, 10 ** 3, 4], [5, 0, 9, 10 ** 3, 5]], table_unit=6)
+rule7('degrees and not square metres', [rect(0, 0, 1, 1), rect(1, 80, 2, 81)], 1, 1, unit=1, table=[[1, 80, 2, 81, 1], [0, 0, 1, 1, 2]], table_unit=1)
+rule7('boxes that overlap', [rect(0, 0, 180, 60)], 1, 2, unit=60, table=[[0, 0, 1, 1, 0], [0, 0, 3, 1, 100], [1, 0, 3, 1, 50]], table_unit=1); rule7('the corners at the ends', [rect(-180, -90, 180, 90)], 1, 1, unit=1, table=[[-180, -90, 180, 90, 3]], table_unit=1)
+big = 2 ** 62 - 1
+rule7('a box larger than the earth', [rect(0, 0, 1, 1)], 1, 1, unit=1, table=[[-big, -big, big, big, 3]], table_unit=1)
+twenty = [[k, 0, k + 1, 1, k] for k in range(20)]
+for k in range(20): rule7(f'box {k + 1} of 20', [rect(60 * k + 1, 0, 60 * k + 60, 60), rect(60 * k + 60, 0, 60 * k + 61, 60)], k + 1, k + 1, unit=60, table=twenty, table_unit=1)
+# The shares against another way to find them: triangles without a common point, cut at the sides of a box one by one, and the area by the sum of the products of the corners.
+def cut(poly, axis, at, sign):
+    out = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        i, j = sign * (a[axis] - at) >= 0, sign * (b[axis] - at) >= 0
+        if i: out.append(a)
+        if i != j: t = (at - a[axis]) / (b[axis] - a[axis]); out.append(tuple(p + t * (q - p) for p, q in zip(a, b)))
+    return out
+def clipped(poly, l):
+    for axis, at, sign in ((0, l[0], 1), (1, l[1], 1), (0, l[2], -1), (1, l[3], -1)): poly = cut(poly, axis, at, sign)
+    return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))) / 2
+rng = random.Random(1); seen = set()
+for n in range(150):
+    u, v = rng.choice([(7, 3), (10, 10), (2 ** 40 + 1, 10 ** 15)]); span = 6
+    parts = [[[(rng.randint(i * u, (i + 1) * u), rng.randint(0, span * u)) for _ in range(3)]] for i in range(span) if rng.random() < 0.7]; table = []
+    for _ in range(rng.randint(1, 6)):
+        w, e = sorted(rng.sample(range(-v, span * v + v) if v < 100 else [rng.randint(-v, 7 * v) for _ in range(9)], 2)); s, t = sorted(rng.sample(range(-v, span * v + v) if v < 100 else [rng.randint(-v, 7 * v) for _ in range(9)], 2)); table.append([w, s, e, t, rng.randint(0, 100)])
+    if n % 4 == 0: table.append(table[0][:4] + [0])
+    if n % 4 == 1: table.insert(0, [-v, -v, 0, 0, 0])
+    shares = [sum(clipped([(F(x, u), F(y, u)) for x, y in p[0]], [F(z, v) for z in l[:4]]) for p in parts) for l in table]
+    first = next((k for k, a in enumerate(shares, 1) if a > 0), 0); most = shares.index(max(shares)) + 1 if first else 0; seen.add((bool(first), first == most)); rule7(f'triangles {n}', parts, first, most, unit=u, table=table, table_unit=v)
+assert seen == {(True, True), (True, False), (False, True)}
+square = [rect(0, 0, 60, 60)]; one_box = lambda *l, **k: zone(square, **{**ones, 'table': [list(l)], **k})
+for name, f, why in [('pick 2', one_box(0, 0, 1, 1, 5, largest=2), 0), ('pick -1', one_box(0, 0, 1, 1, 5, largest=-1), 0), ('unit 0', one_box(0, 0, 1, 1, 5, unit=0), 0), ('a unit above 10^16', one_box(0, 0, 1, 1, 5, unit=10 ** 16 + 1), 0), ('table unit 0', one_box(0, 0, 1, 1, 5, table_unit=0), 0),
+                     ('a table unit above 10^16', one_box(0, 0, 1, 1, 5, table_unit=10 ** 16 + 1), 0), ('-1 boxes', one_box(0, 0, 1, 1, 5, lines=-1), 0), ('very many boxes', one_box(0, 0, 1, 1, 5, lines=2 ** 62), 0), ('a box too many', one_box(0, 0, 1, 1, 5, lines=2), 0), ('one more', one_box(0, 0, 1, 1, 5) + [0], 0),
+                     ('one too few', one_box(0, 0, 1, 1, 5)[:-1], 0), ('five numbers', [61, 0, 1, 1, 0], 0), ('-1 parts', one_box(0, 0, 1, 1, 5)[:5] + [-1], 0), ('no boxes', zone(square, **{**ones, 'table': []}), 2), ('21 boxes', zone(square, **{**ones, 'table': [[0, 0, 1, 1, 5]] * 21}), 2),
+                     ('west is east', one_box(1, 0, 1, 1, 5), 2), ('west behind east', one_box(1, 0, 0, 1, 5), 2), ('south is north', one_box(0, 1, 1, 1, 5), 2), ('south behind north', one_box(0, 1, 1, 0, 5), 2), ('percent -1', one_box(0, 0, 1, 1, -1), 2), ('percent 101', one_box(0, 0, 1, 1, 101), 2),
+                     ('west beyond 63 bits', one_box(2 ** 62, 0, 1, 1, 5), 2), ('south beyond 63 bits', one_box(0, -2 ** 63, 1, 1, 5), 2), ('north beyond 63 bits', one_box(0, 0, 1, 2 ** 62, 5), 2), ('east beyond 63 bits', one_box(0, 0, 2 ** 63 - 1, 1, 5), 2), ('the last box', zone(square, **{**ones, 'table': twenty[:19] + [[0, 0, 1, 1, 101]]}), 2),
+                     ('table before zone', one_box(5, 0, 6, 1, 101), 2), ('zone', one_box(5, 0, 6, 1, 5), 3), ('fit before corner', zone([[[(181, 0)]]], unit=1) + [0], 0)]: refused(name, f, why)
+for p in ((-181, 0), (181, 0), (0, -91), (0, 91)): refused(f'corner {p}', zone([rect(75, 30, 76, 31), [[p]]], unit=1), 1); refused(f'corner {p} before the table', zone([[[p]]], unit=1, table=[]), 1); refused(f'corner {p} before no zone', zone([[[p]]], unit=1), 1)
+check('percent 0', one_box(0, 0, 1, 1, 0), [[1, 0]]); check('percent 100', one_box(0, 0, 1, 1, 100), [[1, 100]])
 print(f'{done} examples')

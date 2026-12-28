@@ -21,6 +21,8 @@ areas = [(1 + (i + k) % 7, circle(65 + (k + 0.5) / 2, 38 - (i + 0.5) / 2, 0.27, 
 main = [circle(82, 21, 14, 50_000, unit)]
 timed('700 x 700 cells, 4,900 areas over all of it', np.array(regions(240, 4900, 700, 700, [1] * 490_000, areas, main, unit), '<i8'))
 timed('700 x 700 cells, 100 areas in one corner', np.array(regions(240, 4900, 700, 700, [1] * 490_000, [(1 + k % 7, circle(65 + k % 10 / 2, 37 - k // 10 / 2, 0.27, 200, unit)) for k in range(100)], main, unit), '<i8'))
+timed('the zone, an outline of 50,000 corners', np.array(zone(circle(80, 24, 6, 50_000, unit), 1, unit), '<i8'))
+timed('the zone, 200 parts with 500 corners each, which overlap', np.array(zone([circle(75 + k % 20 / 2, 20 + k // 20, 0.8, 500, unit)[0] for k in range(200)], 1, unit), '<i8'))
 rng = np.random.default_rng(1); years, down, across = 45, 70, 70; n = down * across
 head = onset(1980 + years, 740, 5140, down, across, [4] * n, [1] * n, [[[15000] * 12]], [[[0]]], years=years, shape=(years, 117, n, years, 117, 12))[:-13]
 stations = np.where(rng.random((years, 117, 12)) < 0.6, 20000, 0); stations[:, 40:] = 20000

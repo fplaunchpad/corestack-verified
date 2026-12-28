@@ -113,4 +113,17 @@ for y in zero:
         if d > 364: never.add(at)
         at += 1
 report('older onset', k, never)
+
+# Section 6, step 1: three boxes, and an outline of two parts, one with a hole. The second box shares the most, and the third as much as the first.
+def piece(w, s, e, n): return [(w, s), (e, s), (e, n), (w, n)]
+table = [[0, 0, 10, 10, 11], [10, 0, 20, 10, 22], [20, 0, 30, 10, 33]]
+def made(largest=1, first=50, third=50, up=0): return zone([[piece(first, 0, 200 + third, 100), piece(110, 20, 190, 30)], [piece(110, 20, 190, 29 + up)]], largest, unit=10, table=table, table_unit=1)
+f = made(0); near = lambda i, v: [v + d for d in (-1, 1, -5, 5, -10, 10, -100, 100, -400, 400, 1000)]; k = {}
+even = made(first=0, third=0, up=1); close = made(first=1, third=0, up=1); last = made(first=101, third=100, up=1); less = made(first=0, third=0)
+for i in range(1, len(f)): k[i] = max(kind(b, i, near(i, b[i])) for b in (f, made(), even, less, close, last) if i < len(b) and len(b) == len(f))
+counts = {4, 5}; at = 6 + 15
+for p in ([4, 4], [4]):
+    counts.add(at); at += 1
+    for corners in p: counts.add(at); at += 1 + 2 * corners
+report('zone', k, counts)
 print(f'{runs} runs')

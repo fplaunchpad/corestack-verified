@@ -12,13 +12,13 @@ let (all_told @ total) (s : string) (p : {p : Program.plan | Program.is_plan (Vi
     {u : unit | let l = Program.lines s p r in l === Program.output (View.contents s) && Program.texts_of l === texts (Program.output (View.contents s))} =
   let l = Program.lines s p r in texts_are l
 
-(* {1 Which question is asked}  Number 0 of the file says so. Any other number than 2, 3, 4 and 6 is refused with 0. *)
+(* {1 Which question is asked}  Number 0 of the file says so. Any other number than 2, 3, 4, 6 and 61 is refused with 0. *)
 
 let (question_told @ total) (b : bytes) : {u : unit | let q = num b 0 in let l = Program.output b in
       (q <> 2 || l === Region_spec.answer b) && (q <> 3 || l === Onset_spec.answer b) && (q <> 4 || l === Deviation_spec.answer b) && (q <> 6 || l === Older_spec.answer b)
-      && (q = 2 || q = 3 || q = 4 || q = 6 || l === [Refused 0])} = Program.output_def b
+      && (q <> 61 || l === Zone_spec.answer b) && (q = 2 || q = 3 || q = 4 || q = 6 || q = 61 || l === [Refused 0])} = Program.output_def b
 
-(* {1 A refused file has one line, and it is the reason}  So the laws about [refused] in the four files of refusals are laws about what is given out. An accepted file has
+(* {1 A refused file has one line, and it is the reason}  So the laws about [refused] in four of the files of refusals are laws about what is given out. For the zone they speak of the answer itself. An accepted file has
    no line with a reason: its lines are said in the four files of the second statement. *)
 
 let (onset_said @ total) (b : bytes) : {u : unit | match Onset_spec.refused b (Onset_spec.job_of b) with Some why -> Onset_spec.answer b === [Refused why] | None -> (match nth (Onset_spec.answer b) 0 with Numbers _ -> true | _ -> false)} =

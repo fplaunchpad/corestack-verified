@@ -3,15 +3,15 @@
 
     against_reference.py [SEED] [COUNT]      needs build.sh first
 
-COUNT made-up cases of that folder for each of the regions, the onset, the deviation with its class, and the older onset. Every number
+COUNT made-up cases of that folder for each of the regions, the onset, the deviation with its class, the zone, and the older onset. Every number
 of the answers is compared, q as a fraction, and the reason of each refusal. A file has one length for all days and all years, so
-where the case has lists of unequal length all are cut to the shortest. Left out: the zone of section 6, which the program does not make."""
+where the case has lists of unequal length all are cut to the shortest."""
 import collections, concurrent.futures, fractions, itertools, math, os, pathlib, struct, subprocess, sys, tempfile
 sys.dont_write_bytecode = True; here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]
 sys.path[:0] = [str(here), str(root / 'reference/dry_weeks')]; import files, made_up, rule_1
 RUN = root / 'native/build/onset_rain/onset'; F = fractions.Fraction
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 1; count = int(sys.argv[2]) if len(sys.argv) > 2 else 1500
-KINDS = [k for k in made_up.KINDS if k[0] in ('1.2 regions', '1.3 onset', '1.4 deviation', '1.6 onset')]; made_up.KINDS[:] = KINDS
+KINDS = [k for k in made_up.KINDS if k[0] in ('1.2 regions', '1.3 onset', '1.4 deviation', '1.6 zone', '1.6 onset')]; made_up.KINDS[:] = KINDS
 REASONS = {k[0]: k[3].split(', ') for k in KINDS}
 
 def corners(o): return [c for p in o for r in p for c in r]
@@ -33,6 +33,10 @@ def numbers(kind, c, older):
         days = min((len(l) for _, s, p in c['cells'] for l in (s, *p)), default=28); lists = min((len(p) for *_, p in c['cells']), default=c['P'])
         return files.deviation([(w, list(s[:days]), [list(l[:days]) for l in p[:lists]]) for w, s, p in c['cells']], ratios=int(c['mean'] == 'ratios'), strict=int(c['gaps'] == 'strict'),
                                older=older, past=c['P'], shape=(len(c['cells']), 1 + lists, days))
+    if kind == '1.6 zone':
+        u = math.lcm(1, *(F(v).denominator for p in corners(c['outline']) for v in p)); v = math.lcm(1, *(F(x).denominator for l in c['table'] for x in l[:4]))
+        return files.zone([[[(int(x * u), int(y * u)) for x, y in r] for r in p] for p in c['outline']], int(c['pick'] == 'largest'), u,
+                          [[*(int(x * v) for x in l[:4]), l[4]] for l in c['table']], v)
     return files.older([list(y) for y in c['years']], c['percent'], int(c['rank'] == 'step'), int(c['bins'] == 'seven'), int(c['day'] == 'on'), c['own'])
 
 def expected(kind, a, older):
@@ -40,6 +44,7 @@ def expected(kind, a, older):
     if kind == '1.2 regions': return [list(p) for p in zip(a['region'], a['india'])]
     if kind == '1.3 onset': return [[a['K']], *(None if v is None else list(v) for v in a['cells'])]
     if kind == '1.4 deviation': return [[a['given'], rule_1.class_of_deviation(a['q'], 'older' if older else 'manual'), a['q']]]
+    if kind == '1.6 zone': return [[a['zone'], a['percent']]]
     return [[a[n] for n in ('bin', 'day', 'passed', 'rose')]]
 
 def given(kind, lines):
