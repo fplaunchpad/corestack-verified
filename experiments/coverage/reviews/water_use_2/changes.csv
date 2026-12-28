@@ -1,0 +1,41 @@
+number,where,what,compiles,found_by_examples,wrong_result,same_cause_as,kind_in_your_words
+C1,code,fill rounds down,no,,,,rejected by Vox
+C2,code,GPP of June does not see the July after,no,,,,rejected by Vox
+C3,code,February of the wrong year,no,,,,rejected by Vox
+C4,code,an unknown year always counts,no,,,,rejected by Vox
+C5,code,limit is not dry,no,,,,rejected by Vox
+C6,code,"run.ml keeps 7 bits of a byte, so byte 160 is a blank",yes,no,"byte 160 between two numbers: answered, exit 0; right: exit 2, no page",,run.ml is not proved
+C7,code,the message has its two numbers the wrong way round,yes,no,"cut text: ""after number 133 of 132""; right 132 of 133",C6,run.ml is not proved
+C8,code,run.ml writes at most 1000 pages,yes,no,"1001 refused pixels: 1000 pages, exit 0; right 1001",C6,run.ml is not proved
+C9,code,Program.run raises for 130 numbers,yes,no,"one year, season 7 8 (130 numbers): exception, exit 2; right: an answer, exit 0",,Program.run may raise at will
+C10,code,"a believed external, with the warning switched off in the file",yes,no,"aet 5, pet 1: MAI 0; right 5000000",,a file can switch warning 228 off and believe an external
+C11,code,Obj.magic in Program.run: pages after the 1000th are lost,yes,no,"1001 refused pixels: 1000 pages, exit 0; right 1001",C10,Obj.magic in partial code gives no warning
+C12,code,the smallest int is negated,no,,,,rejected by Vox
+C13,code,rows warm and cold exchanged when read,no,,,,rejected by Vox
+C14,code,pages are numbered from 0,no,,,,rejected by Vox
+C15,code,values of the years are not checked,no,,,,rejected by Vox
+C16,code,table of vapour one place off,no,,,,rejected by Vox
+C17,code,273.16 for 273.15 in fT,no,,,,rejected by Vox
+C18,code,WUE over PET,no,,,,rejected by Vox
+C19,code,after page 300 the rest is worked out twice: time doubles with each pixel,yes,no,345 refused pixels: no answer in 60 s; right: at once,,nothing speaks of time
+C20,code,intensity over all counted years,no,,,,rejected by Vox
+D1,both,limit is not dry,no,,,,rejected by Vox
+D2,both,a fill takes the month before when there is one,no,,,,rejected by Vox
+D3,both,2000 has no 29 February,no,,,,rejected by Vox
+D4,both,table: woody savanna 3100,no,,,,rejected by Vox
+D5,both,`blank` the other way round,no,,,,rejected by Vox
+D6,both,first year 2101 accepted,no,,,,rejected by Vox
+D7,both,line mai has RWDI and the other way round,no,,,,rejected by Vox
+D8,both,each number on a line of its own,yes,yes,"any pixel: ""aet \n912500""; right ""aet 912500""",,tail_law reads numbers back but allows line ends inside a line
+D9,both,"`show` promises nothing, and loses a digit from 10^11 on",yes,no,"aet 100000, pet 1: MAI 10000000000 written; right 100000000000",,show has no law beside its own contract
+D10,both,"`run` promises nothing about the text it was given, and takes character 11 for a blank",yes,no,"character 11 between two numbers: answered, exit 0; right exit 2",D9,run has no law beside its own contract
+D11,both,"air.ml opens a module with another <=, and translate.py writes the usual one: G above 43 g may be told as 99.6",yes,no,"sun 1400000, NDVI 1000000, usual weather: g 99610560; right 46947673",,"translate.py takes any open that has Bigint in it, an attribute too"
+D12,both,"a leaf takes in at most 0.95, in Results.lean too",yes,yes,NDVI 1000000: g 7327190; right 7712832,,"Results.lean is the only statement of the leaf cap, edges.ml has no example of it"
+D13,both,"warmer than 320 K counts as 320 K, with an axiom in Air.lean for the vapour",no,,,,rejected by Lean
+D14,both,"a leaf takes in at most 0.95, and translate.py writes 25000000 for it",yes,yes,NDVI 1000000: g 7327190; right 7712832,D12,the translator is trusted
+D15,both,dry and need exchanged in the text,no,,,,rejected by Vox
+D16,both,a number of years below 0 is 0 years,no,,,,rejected by Vox
+D17,both,a number above int is 0,no,,,,rejected by Vox
+D18,both,WUE from the GPP before the fill,no,,,,rejected by Vox
+D19,both,a part of a year is stretched to 366 days in a leap year,no,,,,rejected by Vox
+D20,both,g is 1 where the air is too dry for any growth,no,,,,rejected by Vox and Lean
