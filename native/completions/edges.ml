@@ -18,7 +18,11 @@ let () =
     is (say "%s 1 2 9000000  1 1" job) "0 0 0"; is (say "%s 0 0" job) "0 0 0"; is (say "%s 1 2 9000000  -1 -1" job) "0 0 0";
     is (say "%s 1 1 9000000  -2" job) "refused"; is (say "%s 1 1 0  %d" job a) "refused"; is (say "%s 1 1 2000000001  %d" job a) "refused";
     is (say "%s 1 1 2000000000  %d" job a) "2000000000 200000 0")
-    ["trees", 6, 13; "single", 8, 9]
+    ["trees", 6, 13; "single", 8, 9];
+  is "uneven 2 10000 10000 2  2 6 8  2 1 9" "10000 1 0 | 20000 2 0 | 0 1000 1000 1414";
+  is "uneven 2 10000 10000 2  2 6 8  1 1" "refused | refused | refused"; is "uneven 1 10000 2  1 6  1 8" "refused | refused | 0 1000";
+  (* 0 and every value above 13 are land without data *)
+  is "trees 2 3 10000 20000  0 6 200  -1 14 13" "30000 3 40000"
 
 (* 58. Pixels of 100 square centimetres. *)
 let () =
@@ -37,7 +41,18 @@ let () =
   is ("sown 8 7 1 2 100 " ^ years 7 "8 8" ^ " 8 -1") "refused";
   let field = times 25_000 "8" in
   is ("sown 8 0 1 25000 2000000000 " ^ years 8 field) "percent 50000000000000 400000000000000 10000 0";
-  is ("sown 8 0 1 25001 2000000000 " ^ years 8 (field ^ " 8")) "large 0"
+  is ("sown 8 0 1 25001 2000000000 " ^ years 8 (field ^ " 8")) "large 0";
+  (* the first year that is not fine, and in it a gap before the size *)
+  is ("sown 9 8 1 1 100 0 " ^ years 7 "8" ^ " 0") "gap 0"; is ("sown 8 0 1 1 100 0 " ^ years 6 "8" ^ " 0") "gap 0";
+  is ("sown 8 0 1 1 100 " ^ years 8 "9") "never"; is ("sown 9 8 1 1 100 " ^ years 8 "9" ^ " 0") "gap 8";
+  is ("sown 8 0 1 25002 2000000000 " ^ years 8 (field ^ " 8 0")) "gap 0";
+  is ("sown 8 0 1 25001 2000000000 " ^ field ^ " 8 " ^ field ^ " 0 " ^ years 6 (field ^ " 7")) "large 0";
+  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (field ^ " 9") ^ " " ^ field ^ " 8") "large 8";
+  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (times 25_001 "9") ^ " " ^ field ^ " 8") "large 8";
+  let maps n m = times n m in
+  is ("sown_of 8 0 1 100 " ^ maps 8 "1 2 8 7") "percent 100 800 10000 0";
+  is ("sown_of 8 0 1 100 " ^ maps 7 "1 2 8 7" ^ " 1 1 8") "refused"; is ("sown_of 8 0 1 100 " ^ maps 7 "1 1 8" ^ " 2 1 8 8") "refused";
+  is ("sown_of 8 0 2 100 100 " ^ maps 8 "1 1 8") "refused"
 
 (* 7. Every class of Dynamic World on every soil. *)
 let () =
@@ -47,7 +62,10 @@ let () =
     [1, [30; 55; 70; 77]; 2, [39; 61; 74; 80]; 4, [64; 75; 82; 85]; 5, [39; 61; 74; 80]; 6, [82; 88; 91; 93]; 7, [49; 69; 79; 84]];
   List.iter (fun label -> List.iter (fun soil -> is (say "label 1 %d %d" label soil) "100"; is (say "label 0 %d %d" label soil) "holds all") [0; 1; 4; 14]) [0; 3];
   is "label 1 8 1" "no cover"; is "label 1 -1 1" "no cover"; is "label 1 1 5" "no group"; is "label 1 0 5" "no group";
-  is "land 1 8 0 2" "75"; is "land 1 8 1 2" "61"; is "land 1 13 0 1" "30"; is "land 0 2 0 1" "holds all"; is "land 1 2 0 1" "100"; is "land 1 0 0 1" "no cover"
+  is "land 1 8 0 2" "75"; is "land 1 8 1 2" "61"; is "land 1 13 0 1" "30"; is "land 0 2 0 1" "holds all"; is "land 1 2 0 1" "100"; is "land 1 0 0 1" "no cover";
+  is "land 1 8 3 1" "no season"; is "land 1 1 -1 1" "no season"; is "land 0 14 2 1" "no cover"; is "land 1 10 1 12" "75"; is "land 1 10 2 12" "61"; is "land 1 11 2 3" "82";
+  is "units 0 0 6 2 0 8 6 1 7  6 1 1 1 5 0 14" "0 -1 64 -1 93 84"; is "units 1 1 3 4 8 9  3 2 2 13" "100 61 82";
+  is "units 1 3 1 6  1 1" "refused"; is "units 1 0 2 6 6  1 1" "refused"; is "units 1 0 0 0" ""
 
 (* 193. A pixel is written as a column of eight numbers. *)
 let () =
@@ -62,7 +80,14 @@ let () =
   let far = [1; 1; -1; 1; 1; 0; 100; 100] in
   is (map 0 [first; stays; far]) "42 312500000 312500000 -1 0 312500000 -2 312500000 312500000 -1 0 312500000 -2";
   is (map 1 [first; stays; far]) "42 312500000 312500000 -1 0 312500000 312500000 312500000 312500000 -1 0 312500000 312500000";
-  is (map 0 [stays; stays]) "no classes"; is (map 0 [[1; 1; 1; 0; 0; 24; 0; 0]]) "refused"; is (map 3 [first]) "refused"
+  is (map 0 [stays; stays]) "no classes"; is (map 0 [[1; 1; 1; 0; 0; 24; 0; 0]]) "refused"; is (map 3 [first]) "refused";
+  is (map 2 [first; stays; far]) "42 312500000 312500000 -1 0 312500000 312500000 312500000 312500000 -1 0 312500000 312500000";
+  is (map 2 [first]) "42 625000000 0 625000000 0";
+  let one = " 0 1  1 1 1 0 0 30 0 0" in
+  is ("density_of 2000 2050 2100 100" ^ one) "42 625000000 0 625000000 0"; is ("density_of 2000 2050 2101 1" ^ one) "refused";
+  is ("density_of 2005 2005 2015 1" ^ one) "refused"; is ("density_of 2005 2015 2010 1" ^ one) "refused";
+  is ("density_of 2005 2010 2015 0" ^ one) "refused"; is ("density_of 2005 2010 2015 101" ^ one) "refused";
+  is "density 0 0" "refused"
 
 (* 203. Pixels of 30 m, in millimetres. *)
 let () =
@@ -79,6 +104,8 @@ let () =
   is "roads 2 2 1000000 4000000  1 0 0 0" "0 10000 20000 28284";
   is "roads 2 1 1000000 4000000  0 1" "10000 0"; is "roads 1 2 2  1 0" "0 14"; is "roads 1 2 1000000  0 0" "-1 -1"; is "roads 1 2 0  1 0" "refused";
   is "drainage 1 5 1000000  2 3 0 7 8" "10000 0 10000 0 10000"; is "drainage 1 3 1000000  1 2 8" "-1 -1 -1";
+  is "years 0 3 1 1000000  1 3 6 6 1  1 1 1  1 2 1 1" "refused"; is "years 0 3 1 1000000  1 1 1  1 1 6  2 1 1 1" "refused";
+  is "years 0 2 1 1000000  1 1 1  1 1 1" "refused"; is "years 0 3 1 1000000  1 2 6 1  1 2 6 1  1 2 1 6" "10000 0"; is "years 0 3 2 1 1  1 1 1  1 1 1  1 1 1" "refused";
   let years = "1 1 1 1 6  1 6 0 6 1  6 1 0 8 6" in
   is ("settlements 0 1 5 1000000 " ^ years) "0 0 0 0 10000"; is ("settlements 1 1 5 1000000 " ^ years) "0 0 0 10000 20000"; is ("settlements 2 1 5 1000000 " ^ years) "0 0 0 10000 20000";
   is "settlements 1 1 2 1000000  6 6  8 6  1 6" "0 10000"; is "settlements 0 1 1 1000000  14  0  -1" "-1"
@@ -94,6 +121,9 @@ let () =
   is (index 3 "1 1 1" (say "0 100 %s" none)) (say "-99500 100500 %s %s" none (times 3 none));
   is (index 3 "1 1 0" "0 100 900") (say "-99500 100500 %s %s" none (times 3 none));
   is (index ~clip:0 3 "1 1 0" "0 100 900") (say "100500 -99500 %s %s" none (times 3 none));
-  is "index 1 0 1 1 2 1 1 0 30000 1 5" "refused"
+  is "index 1 0 1 1 2 1 1 0 30000 1 5" "refused"; is "index 1 0 1 1 2 1 1 30000 0 1 5" "refused";
+  is "index_of 1 0 1 1 2  1 30000 1 30000  1 2 1 1  1 2 0 100" (say "-99500 100500 %s %s" none none);
+  is "index_of 1 0 1 1 2  1 30000 1 30000  1 1 1  1 2 0 100" "refused"; is "index_of 1 0 1 1 2  1 30000 1 30000  2 2 1 1 1 1  1 2 0 100" "refused";
+  is "index_of 1 0 1 1 2  0 1 30000  1 2 1 1  1 2 0 100" "refused"; is "index_of 1 0 1 1 2  1 30000 2 1 1  1 2 1 1  1 2 0 100" "refused"
 
 let () = if !wrong > 0 then exit 1 else Printf.printf "%d examples\n" !count

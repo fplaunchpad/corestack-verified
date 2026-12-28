@@ -49,6 +49,7 @@ type answer =
   | Holds_all     (* water that holds all rain: no curve number says this. CoRE Stack writes 0 *)
   | No_cover      (* the class has no cover *)
   | No_group      (* the code of the soil is not one of the map of soils *)
+  | No_season     (* the season is not 0, 1 or 2 *)
   | Differs       (* the table of retentions belongs to other numbers *)
 
 (* For a cover and a group, -1 for none. Water (6, 7) has 100 when its rain runs off, for that is the number of ground that
@@ -85,44 +86,58 @@ let (look_up @ total) (runs : bool) (cover : int) (g : int) : {a : answer | answ
   end
 
 (* From a class of Dynamic World and a code of the map of soils. *)
-let (of_label @ total) (runs : bool) (label : int) (soil : int) : {a : answer | answer_of runs (cover_of_label label) (Join_spec.group soil) a} =
-  look_up runs (cover_of_label label) (Join_kernel.group_of soil)
+let[@def] label_answer (runs : bool) (label : int) (soil : int) (a : answer) = answer_of runs (cover_of_label label) (Join_spec.group soil) a
 
-(* From a class of the yearly land cover map and a season, as the runoff stage takes them. *)
-let (of_land @ total) (runs : bool) (kind : int) (season : int) (soil : int) :
-    {a : answer | answer_of runs (Join_spec.cover kind season) (Join_spec.group soil) a} =
-  look_up runs (Join_kernel.cover_of kind season) (Join_kernel.group_of soil)
+let (of_label @ total) (runs : bool) (label : int) (soil : int) : {a : answer | label_answer runs label soil a} =
+  let a = look_up runs (cover_of_label label) (Join_kernel.group_of soil) in
+  ghost_ (label_answer_def runs label soil a); a
+
+(* From a class of the yearly land cover map and a season, 0 kharif, 1 rabi or 2 summer. *)
+let[@def] land_answer (runs : bool) (kind : int) (season : int) (soil : int) (a : answer) =
+  if season < 0 || season > 2 then (match a with No_season -> true | _ -> false)
+  else answer_of runs (Join_spec.cover kind season) (Join_spec.group soil) a
+
+let (of_land @ total) (runs : bool) (kind : int) (season : int) (soil : int) : {a : answer | land_answer runs kind season soil a} =
+  ghost_ (land_answer_def runs kind season soil No_season);
+  if season < 0 || season > 2 then No_season
+  else begin
+    let a = look_up runs (Join_kernel.cover_of kind season) (Join_kernel.group_of soil) in
+    ghost_ (land_answer_def runs kind season soil a); a
+  end
 
 (* {1 All land units of a watershed}  As one number: the curve number, 0 for water that holds all rain, and -1 when there is
    none, because the class or the soil is unknown or the table differs. *)
 
-let[@def] code (a : answer) = match a with Number n -> n | Holds_all -> 0 | No_cover | No_group | Differs -> -1
+let[@def] code (a : answer) = match a with Number n -> n | Holds_all -> 0 | No_cover | No_group | No_season | Differs -> -1
 
 (* The unit [i] of the land has the number [v] in season [s]. *)
 let[@def] unit_has (l : Join_spec.terrain) (s : int) (i : int) (v : int) =
-  let cover : int = Join_spec.cover (Join_spec.cell l.kind i) s in
-  let g : int = Join_spec.group (Join_spec.cell l.soil i) in
-  if cover < 0 || g < 0 then v = -1
-  else if cover >= 6 then v = (if l.water_runs_off then (if fits 0 0 100 then 100 else -1) else 0)
-  else v = (if fits (steeper l.water_runs_off cover g) (flatter l.water_runs_off cover g) (number cover g) then number cover g else -1)
+  let kind : int = Join_spec.cell l.kind i in
+  let soil : int = Join_spec.cell l.soil i in
+  v = code (look_up l.water_runs_off (Join_spec.cover kind s) (Join_spec.group soil))
+
+(* Nothing for a season that there is not, or when the classes and the soils are not of the same units. *)
+let[@def] are_units (l : Join_spec.terrain) (s : int) (o : int iarray option) =
+  let fine : bool = 0 <= s && s <= 2 && Iarray.length l.soil = Iarray.length l.kind in
+  match o with
+  | None -> not fine
+  | Some r -> fine && Iarray.length r = Iarray.length l.kind && Fill.every (unit_has l s) r 0 (Iarray.length l.kind)
+
+let (units @ total) (l : Join_spec.terrain) (s : int) : {o : int iarray option | are_units l s o} =
+  if 0 <= s && s <= 2 && Iarray.length l.soil = Iarray.length l.kind then begin
+    let r = Fill.tabulate (unit_has l s) (Iarray.length l.kind) (fun i ->
+      let kind = Join_kernel.get l.kind i in
+      let soil = Join_kernel.get l.soil i in
+      let v = code (look_up l.water_runs_off (Join_kernel.cover_of kind s) (Join_kernel.group_of soil)) in
+      ghost_ (unit_has_def l s i v);
+      v) l.kind in
+    ghost_ (are_units_def l s (Some r));
+    Some r
+  end else begin ghost_ (are_units_def l s None); None end
 
 let (in_range @ total) (kind : int) (s : int) (soil : int) :
     {u : unit | -1 <= Join_spec.cover kind s && Join_spec.cover kind s <= 7 && -1 <= Join_spec.group soil && Join_spec.group soil <= 3} =
   Join_spec.cover_def kind s; Join_spec.group_def soil
-
-let units (l : Join_spec.terrain) (s : int) :
-    {r : int iarray | Iarray.length r = Iarray.length l.kind && Fill.every (unit_has l s) r 0 (Iarray.length l.kind)} =
-  let n = Iarray.length l.kind in
-  Fill.tabulate (unit_has l s) n (fun i ->
-    let kind = Join_kernel.get l.kind i in
-    let soil = Join_kernel.get l.soil i in
-    let a = of_land l.water_runs_off kind s soil in
-    let v = match a with Number n -> n | Holds_all -> 0 | No_cover | No_group | Differs -> -1 in
-    ghost_ (unit_has_def l s i v; in_range kind s soil;
-      let c = Join_spec.cover kind s in let g = Join_spec.group soil in
-      answer_of_def l.water_runs_off c g a; number_def c g;
-      steeper_def true c g; flatter_def true c g; Spec.entry_def Table.ground true c g 525 1; Spec.entry_def Table.ground true c g 475 1);
-    v) (Fill.blank n 0)
 
 (* {1 A second time}  From the retentions that the runoff stage reads, without the numbers above. *)
 
@@ -184,7 +199,149 @@ let (label_order @ total) (g : {g : int | 0 <= g && g <= 3}) :
 (* The labels of water and of flooded land, on every soil with a group: 100 when the rain on them runs off, and no number
    when it does not. *)
 let (water_says @ total) (runs : bool) (label : {l : int | l = 0 || l = 3}) (soil : {c : int | 0 <= Join_spec.group c})
-    (a : {a : answer | answer_of runs (cover_of_label label) (Join_spec.group soil) a}) :
+    (a : {a : answer | label_answer runs label soil a}) :
     {u : unit | match a with Number n -> runs && n = 100 | Holds_all -> not runs | _ -> a === Differs && runs} =
-  cover_of_label_def label; in_range 0 0 soil; answer_of_def runs (cover_of_label label) (Join_spec.group soil) a;
+  label_answer_def runs label soil a; cover_of_label_def label; in_range 0 0 soil; answer_of_def runs (cover_of_label label) (Join_spec.group soil) a;
   number_def (cover_of_label label) (Join_spec.group soil)
+
+(* {1 The answer in the words of the maps}
+
+   What every code means, a second time: the labels of Dynamic World, the classes of the yearly map with the season, and
+   the codes of the soil. The rows of the table of retentions are counted here: trees, grass, shrub, bare ground, crops,
+   built-up land, each with the soils A to D, 101 bins of slope and three numbers, the second for average ground. *)
+
+(* Codes 1 to 4 and 11 to 14 of the soil are A to D, and 0 is D. *)
+let[@def] is_soil (soil : int) = (0 <= soil && soil <= 4) || (11 <= soil && soil <= 14)
+let[@def] by_soil (soil : int) (a : int) (b : int) (c : int) (d : int) =
+  match soil with 1 | 11 -> a | 2 | 12 -> b | 3 | 13 -> c | _ -> d
+
+(* The curve number of each row for the soil. *)
+let[@def] written (row : int) (soil : int) =
+  match row with
+  | 0 -> by_soil soil 30 55 70 77
+  | 1 | 2 -> by_soil soil 39 61 74 80
+  | 3 -> by_soil soil 49 69 79 84
+  | 4 -> by_soil soil 64 75 82 85
+  | _ -> by_soil soil 82 88 91 93
+
+(* The retention in micrometres of a row, for a slope in bin 9 or in bin 10. *)
+let[@def] retains (row : int) (soil : int) (bin : int) =
+  Spec.read Table.ground 0 10_000_000 (-1) (1212 * row + 303 * by_soil soil 0 1 2 3 + 3 * bin + 1)
+
+module Words = struct
+  open Bigint
+  (* Ground with the number [n] and the retention r has (r + 254 mm) * n = 25,400 mm. *)
+  let[@def] near (bin_9 : int) (bin_10 : int) (n : int) =
+    (of_int bin_10 + 254_000Z) * of_int n <= 25_400_000Z && 25_400_000Z <= (of_int bin_9 + 254_000Z) * of_int n
+  let (same @ total) (lo : int) (hi : int) (n : int) : {u : unit | Stdlib.( = ) (near hi lo n) (Exact.between lo hi n)} =
+    near_def hi lo n; Exact.between_def lo hi n;
+    let _ : {u : unit | (of_int lo + 254_000Z) * of_int n = of_int lo * of_int n + 254_000Z * of_int n} = () in
+    let _ : {u : unit | (of_int hi + 254_000Z) * of_int n = of_int hi * of_int n + 254_000Z * of_int n} = () in ()
+end
+
+(* The number of the row is the only one that the table allows. *)
+let[@def] allowed (row : int) (soil : int) =
+  let n : int = written row soil in
+  let a : int = retains row soil 9 in
+  let b : int = retains row soil 10 in
+  Words.near a b n && not (Words.near a b (n - 1)) && not (Words.near a b (n + 1))
+
+(* What the ground is: land with a row in the table, water or flooded land, or not known. *)
+type ground = Row of int | Water | Unknown
+
+let[@def] says (ground : ground) (runs : bool) (soil : int) (a : answer) =
+  match ground with
+  | Unknown -> (match a with No_cover -> true | _ -> false)
+  | _ when not (is_soil soil) -> (match a with No_group -> true | _ -> false)
+  | Water -> (match a with Number n -> runs && n = 100 | Holds_all -> not runs | _ -> false)
+  | Row w -> (match a with Number n -> n = written w soil && allowed w soil | Differs -> not (allowed w soil) | _ -> false)
+
+let[@def] ground_of_label (label : int) =
+  match label with
+  | 0 | 3 -> Water                       (* water, flooded vegetation *)
+  | 1 -> Row 0 | 2 -> Row 1 | 5 -> Row 2 (* trees, grass, shrub *)
+  | 7 -> Row 3 | 4 -> Row 4 | 6 -> Row 5 (* bare, crops, built *)
+  | _ -> Unknown                         (* snow, and what is no label *)
+
+let[@def] ground_of_land (kind : int) (season : int) =
+  let crop : bool = (kind = 8 && season = 0) || (kind = 9 && season = 1) || (kind = 10 && season < 2) || kind = 11 in
+  if crop then Row 4
+  else match kind with
+    | 1 -> Row 5                         (* built-up *)
+    | 2 | 3 | 4 -> Water                 (* in one, two or three seasons *)
+    | 6 | 13 -> Row 0                    (* trees, plantation *)
+    | 7 -> Row 3                         (* bare *)
+    | 5 | 8 | 9 | 10 | 12 -> Row 2       (* cropland without a crop in the season, shrub *)
+    | _ -> Unknown
+
+(* The same ground by the number of its cover. *)
+let[@def] same_ground (ground : ground) (cover : int) =
+  match ground with Unknown -> cover = -1 | Water -> cover = 6 || cover = 7 | Row w -> 0 <= w && w <= 5 && w = cover
+
+let (in_words @ total) (runs : bool) (ground : ground) (cover : {c : int | same_ground ground c}) (soil : int)
+    (a : {a : answer | answer_of runs cover (Join_spec.group soil) a}) : {u : unit | says ground runs soil a} =
+  let g = Join_spec.group soil in
+  same_ground_def ground cover; says_def ground runs soil a; is_soil_def soil; Join_spec.group_def soil; answer_of_def runs cover g a; number_def cover g;
+  match ground with
+  | Unknown -> ()
+  | Water ->
+    steeper_def runs cover g; flatter_def runs cover g;
+    if 0 <= g && runs then begin
+      let _ = entry runs cover g true in let _ = entry runs cover g false in
+      Spec.entry_def Table.ground runs cover g 525 1; Spec.entry_def Table.ground runs cover g 475 1;
+      fits_def 0 0 100; Exact.between_def 0 0 100; Exact.between_def 0 0 99; Exact.between_def 0 0 101
+    end else ()
+  | Row w ->
+    if 0 <= g then begin
+      let lo = steeper runs cover g in let hi = flatter runs cover g in
+      steeper_def runs cover g; flatter_def runs cover g; Spec.entry_def Table.ground runs cover g 525 1; Spec.entry_def Table.ground runs cover g 475 1;
+      Spec.bin_def 525; Spec.bin_def 475; Spec.place_def cover g 10; Spec.place_def cover g 9;
+      by_soil_def soil 0 1 2 3; retains_def w soil 9; retains_def w soil 10; written_def w soil; allowed_def w soil;
+      by_soil_def soil 30 55 70 77; by_soil_def soil 39 61 74 80; by_soil_def soil 49 69 79 84; by_soil_def soil 64 75 82 85; by_soil_def soil 82 88 91 93;
+      of_group_def g 30 55 70 77; of_group_def g 39 61 74 80; of_group_def g 49 69 79 84; of_group_def g 64 75 82 85; of_group_def g 82 88 91 93;
+      let n = number cover g in
+      fits_def lo hi n; Words.same lo hi n; Words.same lo hi (n - 1); Words.same lo hi (n + 1)
+    end else ()
+
+(* For every label and every code of the soil. *)
+let (label_says @ total) (runs : bool) (label : int) (soil : int) (a : {a : answer | label_answer runs label soil a}) :
+    {u : unit | says (ground_of_label label) runs soil a} =
+  label_answer_def runs label soil a; cover_of_label_def label; ground_of_label_def label; same_ground_def (ground_of_label label) (cover_of_label label);
+  in_words runs (ground_of_label label) (cover_of_label label) soil a
+
+(* For every class, season and code of the soil. *)
+let[@def] land_says_that (runs : bool) (kind : int) (season : int) (soil : int) (a : answer) =
+  if season = 0 || season = 1 || season = 2 then says (ground_of_land kind season) runs soil a
+  else (match a with No_season -> true | _ -> false)
+
+let (land_says @ total) (runs : bool) (kind : int) (season : int) (soil : int) (a : {a : answer | land_answer runs kind season soil a}) :
+    {u : unit | land_says_that runs kind season soil a} =
+  land_answer_def runs kind season soil a; land_says_that_def runs kind season soil a;
+  if 0 <= season && season <= 2 then begin
+    Join_spec.cover_def kind season; ground_of_land_def kind season; same_ground_def (ground_of_land kind season) (Join_spec.cover kind season);
+    in_words runs (ground_of_land kind season) (Join_spec.cover kind season) soil a
+  end else ()
+
+(* Each number of a row of units has an answer behind it, for the class and the soil of the unit. *)
+let (unit_says @ total) (l : Join_spec.terrain) (s : int) (r : {r : int iarray | are_units l s (Some r)}) (i : {i : int | 0 <= i && i < Iarray.length l.kind}) :
+    {a : answer | land_says_that l.water_runs_off (item l.kind i) s (item l.soil i) a
+      && (match a with Number n -> item r i = n && 1 <= n && n <= 100 | Holds_all -> item r i = 0 | No_season -> false | _ -> item r i = -1)} =
+  are_units_def l s (Some r);
+  let v = Iarray.Refined.get r i in
+  Fill.every_at (unit_has l s) r i 0 (Iarray.length l.kind); unit_has_def l s i v; item_def r i; item_def l.kind i; item_def l.soil i;
+  Join_spec.cell_def l.kind i; Join_spec.cell_def l.soil i;
+  let kind = item l.kind i in let soil = item l.soil i in
+  let a = look_up l.water_runs_off (Join_spec.cover kind s) (Join_spec.group soil) in
+  land_answer_def l.water_runs_off kind s soil a; land_says l.water_runs_off kind s soil a; code_def a;
+  land_says_that_def l.water_runs_off kind s soil a; says_def (ground_of_land kind s) l.water_runs_off soil a;
+  (match ground_of_land kind s with
+   | Row w -> written_def w soil; by_soil_def soil 30 55 70 77; by_soil_def soil 39 61 74 80; by_soil_def soil 49 69 79 84; by_soil_def soil 64 75 82 85; by_soil_def soil 82 88 91 93
+   | _ -> ());
+  a
+
+(* No row of units, when and only when the season or the lengths are wrong. *)
+let (no_units @ total) (l : Join_spec.terrain) (s : int) (o : {o : int iarray option | are_units l s o}) :
+    {u : unit | match o with
+      | None -> s < 0 || 2 < s || Iarray.length l.soil <> Iarray.length l.kind
+      | Some r -> (s = 0 || s = 1 || s = 2) && Iarray.length l.soil = Iarray.length l.kind && Iarray.length r = Iarray.length l.kind} =
+  are_units_def l s o

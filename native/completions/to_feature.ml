@@ -89,7 +89,18 @@ let (shape @ total) (f : feature) : {s : shape | s.#h = rows_in f && s.#w = colu
     if 0 < Iarray.length years then begin let a = Iarray.Refined.get years 0 in #{ h = Iarray.length a; w = count_columns a } end
     else #{ h = 0; w = 0 }
 
-let to_feature (i : input) : {o : maps option | right i o} =
+(* Arrays of the right length: a row of the first map, and the map itself. *)
+type start = #{ line : int iarray; all : grid }
+let (start @ total) (f : feature) : {s : start | Iarray.length s.#line = columns_of f && Iarray.length s.#all = rows_in f} =
+  ghost_ (rows_in_def f; columns_of_def f);
+  match f with
+  | Roads m | Drainage m -> #{ line = first_row m; all = m }
+  | Settlements (_, years) ->
+    ghost_ (first_rows_def years; first_columns_def years);
+    if 0 < Iarray.length years then begin let a = Iarray.Refined.get years 0 in #{ line = first_row a; all = a } end
+    else #{ line = [: :]; all = [: :] }
+
+let (to_feature @ total) (i : input) : {o : maps option | right i o} =
   let f = i.feature in
   ghost_ (accepted_def i);
   let #{ h; w } = shape f in
@@ -104,7 +115,8 @@ let to_feature (i : input) : {o : maps option | right i o} =
       | Roads m | Drainage m -> is_map_def m; columns_in_def m
       | Settlements (_, years) -> three_def years; first_rows_def years; first_columns_def years;
         let a = Iarray.Refined.get years 0 in is_map_def a; columns_in_def a);
-    let distances = distances layer (Ground i.ground) h w in
+    let #{ line; all } = start f in
+    let distances = distances layer (Ground i.ground) h w line all in
     let r = { layer; distances } in
     ghost_ (measured_def i r; right_def i (Some r));
     Some r
@@ -215,3 +227,75 @@ let (nearest @ total) (i : input) (r : {r : maps | accepted i && measured i r}) 
   read i r y x; sizes i; feature_is i r a b;
   none_nearer r.layer (Ground i.ground) h w y x d a b; span_is i.ground y x a b; Length.at_least_def d (Length.span i.ground x y a b);
   if a = x && b = y then begin Length.span_def i.ground x y a b; Length.none (Bigint.of_int d) end else ()
+
+(* The map has the rows of the feature, and each has its columns. *)
+let (sizes_say @ total) (i : input) (r : {r : maps | accepted i && measured i r}) (y : {y : int | 0 <= y && y < rows_in i.feature}) :
+    {u : unit | Iarray.length r.distances = rows_in i.feature && length_of r.distances y = columns_of i.feature} =
+  measured_def i r; length_of_def r.distances y; Vox_iarray.at_get r.distances y;
+  let h = rows_in i.feature in let w = columns_of i.feature in
+  Fill.every_at (is_row r.layer (Ground i.ground) h w) r.distances y 0 h; is_row_def r.layer (Ground i.ground) h w y (Iarray.Refined.get r.distances y)
+
+(* {1 The refusals a second time} *)
+
+(* Map [k] of the feature: there is one for roads and for drainage, and one for each year. *)
+let[@def] map_at (f : feature) (k : int) =
+  match f with Roads m | Drainage m -> if k = 0 then Some m else None | Settlements (_, years) -> Vox_iarray.at years k
+let[@def] rows_at (f : feature) (k : int) = match map_at f k with Some m -> Iarray.length m | None -> 0
+let[@def] length_at (f : feature) (k : int) (y : int) = match map_at f k with Some m -> length_of m y | None -> 0
+
+type fault =
+  | Years                          (* not three years *)
+  | In_map of int * map_fault      (* in this map *)
+  | Other_rows of int              (* this map has another number of rows than the first *)
+  | Other_columns of int           (* or of columns *)
+  | In_ground of size_fault
+
+let[@def] is_fault (i : input) (f : fault) =
+  match f with
+  | Years -> (match i.feature with Settlements (_, years) -> Iarray.length years <> 3 | _ -> false)
+  | In_map (k, f) -> (match map_at i.feature k with Some m -> is_map_fault m f | None -> false)
+  | Other_rows k -> (match map_at i.feature k with Some m -> Iarray.length m <> rows_at i.feature 0 | None -> false)
+  | Other_columns k -> (match map_at i.feature k with Some m -> length_of m 0 <> length_at i.feature 0 0 | None -> false)
+  | In_ground f -> is_size_fault (Ground i.ground) (rows_at i.feature 0) f
+
+let (first_says @ total) (i : input) : {u : unit | rows_in i.feature = rows_at i.feature 0 && columns_of i.feature = length_at i.feature 0 0} =
+  let f = i.feature in
+  rows_in_def f; columns_of_def f; rows_at_def f 0; length_at_def f 0 0; map_at_def f 0;
+  match f with
+  | Roads m | Drainage m -> columns_say m
+  | Settlements (_, years) -> first_rows_def years; first_columns_def years;
+    if 0 < Iarray.length years then begin Vox_iarray.at_get years 0; columns_say (Iarray.Refined.get years 0) end else Vox_iarray.at_outside years 0
+
+let (accepted_says @ total) (i : input) (r : {r : maps | right i (Some r)}) (f : fault) : {u : unit | not (is_fault i f) && accepted i && measured i r} =
+  right_def i (Some r); accepted_def i; is_fault_def i f; first_says i;
+  let e = match f with In_map (_, e) -> e | _ -> Rows in
+  match i.feature with
+  | Roads m | Drainage m ->
+    (match f with In_map (k, _) | Other_rows k | Other_columns k -> map_at_def i.feature k; map_at_def i.feature 0; rows_at_def i.feature 0; length_at_def i.feature 0 0; no_map_fault m e
+      | In_ground f -> no_size_fault (Ground i.ground) (rows_in i.feature) f | Years -> ())
+  | Settlements (_, years) ->
+    three_def years; let a = Iarray.Refined.get years 0 in let b = Iarray.Refined.get years 1 in let c = Iarray.Refined.get years 2 in
+    Vox_iarray.at_get years 0; Vox_iarray.at_get years 1; Vox_iarray.at_get years 2; columns_say a; columns_say b; columns_say c;
+    (match f with
+      | In_map (k, _) | Other_rows k | Other_columns k ->
+        map_at_def i.feature k; map_at_def i.feature 0; rows_at_def i.feature 0; length_at_def i.feature 0 0;
+        no_map_fault a e; no_map_fault b e; no_map_fault c e; Vox_iarray.at_outside years k
+      | In_ground f -> no_size_fault (Ground i.ground) (rows_in i.feature) f | Years -> ())
+
+let (refused_says @ total) (i : {i : input | right i None}) : {f : fault | is_fault i f} =
+  right_def i None; accepted_def i; first_says i;
+  let f = match i.feature with
+    | Roads m | Drainage m -> map_at_def i.feature 0; if is_map m then In_ground (size_fault (Ground i.ground) (rows_in i.feature)) else In_map (0, map_fault m)
+    | Settlements (_, years) ->
+      three_def years;
+      if Iarray.length years <> 3 then Years
+      else begin
+        let a = Iarray.Refined.get years 0 in let b = Iarray.Refined.get years 1 in let c = Iarray.Refined.get years 2 in
+        Vox_iarray.at_get years 0; Vox_iarray.at_get years 1; Vox_iarray.at_get years 2; columns_say a; columns_say b; columns_say c;
+        map_at_def i.feature 0; map_at_def i.feature 1; map_at_def i.feature 2; rows_at_def i.feature 0; length_at_def i.feature 0 0;
+        if not (is_map a) then In_map (0, map_fault a) else if not (is_map b) then In_map (1, map_fault b) else if not (is_map c) then In_map (2, map_fault c)
+        else if Iarray.length b <> Iarray.length a then Other_rows 1 else if Iarray.length c <> Iarray.length a then Other_rows 2
+        else if columns_in b <> columns_in a then Other_columns 1 else if columns_in c <> columns_in a then Other_columns 2
+        else In_ground (size_fault (Ground i.ground) (rows_in i.feature))
+      end in
+  is_fault_def i f; f

@@ -10,19 +10,19 @@ PACK = {'distances': 'plant', 'to_target': 'plant', 'to_feature': 'plant', 'dens
 ORDER = ['two_codes', 'trees', 'single', 'sown_percent', 'curve_number', 'distances', 'to_target', 'to_feature', 'density', 'position_index']
 B = [
  ('-', 'nothing changed', 'code', [('trees', 'open Values', 'open Values'), ('distances', 'open Spec', 'open Spec'), ('density', 'open Values', 'open Values'), ('position_index', 'open Ring', 'open Ring')]),
- ('106', 'adds the classes 6 and 12', 'code', [('trees', 'both 6 13 p', 'both 6 12 p')]),
+ ('106', 'adds the classes 6 and 12', 'code', [('trees', 'both s 6 13 p', 'both s 6 12 p')]),
  ('106', 'is defined with 6 and 12', 'definition', [('trees', 'is_figure 6 13 p f &&', 'is_figure 6 12 p f &&')]),
  ('106', 'classes 6 and 12', 'both', [('trees', '6 13', '6 12'), ('trees', '(6, 13)', '(6, 12)')]),
  ('106', 'square metres rounded down', 'both', [('two_codes', 'Rounding.Nearest', 'Rounding.Down')]),
  ('106', 'class 13 alone', 'code', [('two_codes', 'let cm2 = x + y in', 'let cm2 = y in')]),
- ('106', 'refuses everything', 'code', [('trees', 'let o = both 6 13 p in', 'let o = None in')]),
- ('116', 'adds the classes 8 and 10', 'code', [('single', 'both 8 9 p', 'both 8 10 p')]),
+ ('106', 'refuses everything', 'code', [('trees', 'let o = both s 6 13 p in', 'let o = None in')]),
+ ('116', 'adds the classes 8 and 10', 'code', [('single', 'both s 8 9 p', 'both s 8 10 p')]),
  ('116', 'is defined with 8 and 10', 'definition', [('single', 'is_figure 8 9 p f &&', 'is_figure 8 10 p f &&')]),
  ('116', 'classes 8 and 10', 'both', [('single', '8 9', '8 10'), ('single', '(8, 9)', '(8, 10)')]),
  ('116', 'land without data is not said', 'code', [('two_codes', 'let f = { cm2; m2; unknown } in', 'let f = { cm2; m2; unknown = 0 } in')]),
  ('58', 'counts class 9 for 10', 'code', [('sown_percent', 'Areas.Kernel.totals z a 8 10 11', 'Areas.Kernel.totals z a 8 9 11')]),
  ('58', 'a gap in the season is not looked at', 'code', [('sown_percent', 'if y.gap <> 0 then begin', 'if false then begin')]),
- ('58', 'the first year is left out', 'code', [('sown_percent', 'eight_years i 0 0', 'eight_years i 1 0')]),
+ ('58', 'the first year is left out', 'code', [('sown_percent', 'eight_years space i 0 0', 'eight_years space i 1 0')]),
  ('58', 'the mean of seven years', 'definition', [('sown_percent', 'f.eight = sown_in i 8 &&', 'f.eight = sown_in i 7 &&')]),
  ('58', 'the sum of eight years for their mean', 'both', [('sown_percent', 'of_int q * of_int all <= 80_000Z * of_int s && 80_000Z * of_int s <', 'of_int q * of_int all <= 10_000Z * of_int s && 10_000Z * of_int s <'), ('sown_percent', 'let top = Bigint.mul 80_000Z', 'let top = Bigint.mul 10_000Z')]),
  ('58', 'classes 8, 9 and 11', 'both', [('sown_percent', '(8, 10, 11)', '(8, 9, 11)'), ('sown_percent', 'z a 10 n', 'z a 9 n'), ('sown_percent', 'z a 10 r', 'z a 9 r'), ('sown_percent', 'z a 8 10 11', 'z a 8 9 11'), ('sown_percent', 'z a 8 10 (', 'z a 8 9 (')]),
@@ -55,10 +55,87 @@ B = [
  ('222', 'the lowest class in every tie', 'both', [('to_feature', 'Built_up (tie\', years\') -> tie === tie\'', 'Built_up (tie\', years\') -> tie\' === Lowest'), ('to_feature', 'Built_up (tie, years) in', 'Built_up (Lowest, years) in')]),
  ('121', 'the sums of the other scale', 'code', [('position_index', 'indexes f.large_position f.large_sums in', 'indexes f.large_position f.small_sums in')]),
  ('121', 'one thousandth higher', 'code', [('position_index', '4_000_000_001 + 500 in', '4_000_000_001 + 501 in')]),
- ('121', 'half a point without rounding', 'definition', [('position_index', '(Root.far s.n s.sum t) (q - 500)\n\nmodule', '(Root.far s.n s.sum t) (q - 5)\n\nmodule')]),
- ('121', 'no half', 'both', [('position_index', '(Root.far s.n s.sum t) (q - 500)\n\nmodule', '(Root.far s.n s.sum t) q\n\nmodule'), ('position_index', '4_000_000_001 + 500 in', '4_000_000_001 in')]),
+ ('121', 'half a point without rounding', 'definition', [('position_index', '(Root.far s.n s.sum t) (q - 500)\n\nlet[@def] cell_is', '(Root.far s.n s.sum t) (q - 5)\n\nlet[@def] cell_is')]),
+ ('121', 'no half', 'both', [('position_index', '(Root.far s.n s.sum t) (q - 500)\n\nlet[@def] cell_is', '(Root.far s.n s.sum t) q\n\nlet[@def] cell_is'), ('position_index', '4_000_000_001 + 500 in', '4_000_000_001 in')]),
  ('121', 'tens for hundreds', 'both', [('position_index', '100_000Z * (n * of_int t - sum)\nend', '10_000Z * (n * of_int t - sum)\nend')]),
  ('121', '0 where all positions are equal', 'both', [('position_index', '<= 0 then q = none ()', '<= 0 then q = (if t = none () then none () else 500)'), ('position_index', 'if Bigint.compare v 0Z <= 0 then none ()', 'if Bigint.compare v 0Z <= 0 then 500'), ('position_index', '(is_index_def s (at p r i) (none ()));', '(is_index_def s (at p r i) (none ()); is_index_def s (at p r i) 500);')]),
+
+ # the changes that the first review found, and more of the same kinds
+ ('106', 'raises on a map of more than 3 rows', 'code', [('trees', 'let o = both s 6 13 p in', 'if Iarray.length p.values > 3 then raise Exit;\n  let o = both s 6 13 p in')]),
+ ('106', 'the area without data is always 0', 'both', [('two_codes', 'f.unknown = area No_data p n && Rounding', 'f.unknown = 0 && Rounding'), ('two_codes', 'let f = { cm2; m2; unknown } in', 'let _ = unknown in let f = { cm2; m2; unknown = 0 } in')]),
+ ('106', 'values down to -9 are outside', 'both', [('two_codes', '(v : int) = -1 <= v', '(v : int) = -9 <= v'), ('two_codes', 'ghost_ (value_fits_def k x); -1 <= x', 'ghost_ (value_fits_def k x); -9 <= x')]),
+ ('106', 'at most 39,999 columns', 'both', [('two_codes', 'n <= 40_000 && width p.values <= 40_000', 'n <= 40_000 && width p.values <= 39_999'), ('two_codes', 'n <= 40_000 && w <= 40_000', 'n <= 40_000 && w <= 39_999')]),
+ ('106', 'at most 39,999 rows', 'both', [('two_codes', 'n <= 40_000 && width p.values', 'n <= 39_999 && width p.values'), ('two_codes', 'n <= 40_000 && w <= 40_000', 'n <= 39_999 && w <= 40_000')]),
+ ('116', 'a pixel above 1,000,000 cm2 is refused', 'both', [('two_codes', '(a : int) = 1 <= a && a <= 2_000_000_000', '(a : int) = 1 <= a && a <= 1_000_000'), ('two_codes', 'ghost_ (ground_fits_def i a); 1 <= a && a <= 2_000_000_000', 'ghost_ (ground_fits_def i a); 1 <= a && a <= 1_000_000')]),
+ ('116', 'refused when a pixel has no data', 'both', [('single', 'match o with None -> not (good p) | Some f', 'match o with None -> not (good p) || 0 < area No_data p (Iarray.length p.values) | Some f'),
+   ('single', 'Rounding.Exact.nearest_def f.cm2 10_000 f.m2);\n  o', 'Rounding.Exact.nearest_def f.cm2 10_000 f.m2);\n  match o with Some f when f.unknown > 0 -> ghost_ (is_single_def p None; right_def 8 9 p (Some f); is_figure_def 8 9 p f); None | _ -> o')]),
+ ('58', 'the season before the eight years', 'code', [('sown_percent', '    match eight_years space i 0 0 with', '    let y = year space i i.season in\n    if y.gap <> 0 then begin ghost_ (complete_def i i.season; defined_def i (Gap i.season); turn_def i i.season); Gap i.season end else\n    match eight_years space i 0 0 with')]),
+ ('58', 'the last of the eight years first', 'code', [('sown_percent', '    match eight_years space i 0 0 with', '    let z = year space i 7 in\n    if z.gap <> 0 then begin ghost_ (complete_def i 7; defined_def i (Gap 7); turn_def i 7); Gap 7 end else\n    match eight_years space i 0 0 with')]),
+ ('58', 'never before the season is looked at', 'code', [('sown_percent', '      if y.gap <> 0 then begin ghost_ (defined_def i (Gap', '      if eight = 0 then begin ghost_ (defined_def i Never); Never end else\n      if y.gap <> 0 then begin ghost_ (defined_def i (Gap')]),
+ ('58', 'never before the season is looked at', 'both', [('sown_percent', '      if y.gap <> 0 then begin ghost_ (defined_def i (Gap', '      if eight = 0 then begin ghost_ (defined_def i Never); Never end else\n      if y.gap <> 0 then begin ghost_ (defined_def i (Gap'), ('sown_percent', 'all_fine i 8 && complete i i.season && fits i i.season && sown_in i 8 = 0', 'all_fine i 8 && sown_in i 8 = 0')]),
+ ('58', 'large before a gap', 'code', [('sown_percent', 'if y.gap <> 0 then Stopped (Gap n)\n    else if y.crops > 50_000_000_000_000 then Stopped (Large n)', 'if y.crops > 50_000_000_000_000 then Stopped (Large n)\n    else if y.gap <> 0 then Stopped (Gap n)')]),
+ ('58', 'large before a gap', 'both', [('sown_percent', 'if y.gap <> 0 then Stopped (Gap n)\n    else if y.crops > 50_000_000_000_000 then Stopped (Large n)', 'if y.crops > 50_000_000_000_000 then Stopped (Large n)\n    else if y.gap <> 0 then Stopped (Gap n)'), ('sown_percent', 'turn i j && complete i j && not (fits i j)', 'turn i j && not (fits i j)')]),
+ ('58', 'raises when the season is one of the eight', 'code', [('sown_percent', '  if check_accepted i then begin\n', '  if i.season < 7 then raise Exit;\n  if check_accepted i then begin\n')]),
+ ('58', 'other pixels outside are accepted', 'both', [('sown_percent', 'Iarray.length row = Iarray.length a && Fill.every (like a) row 0 (Iarray.length row)\n', 'Iarray.length row = Iarray.length a\n'), ('sown_percent', 'Iarray.length row = Iarray.length a && is_like a row end', 'Iarray.length row = Iarray.length a end')]),
+ ('58', 'large from 500 square kilometres', 'both', [('sown_percent', 'sown i j <= 50_000_000_000_000', 'sown i j <= 5_000_000_000_000'), ('sown_percent', 'y.crops > 50_000_000_000_000', 'y.crops > 5_000_000_000_000')]),
+ ('58', 'nine maps are needed', 'both', [('sown_percent', '8 <= n && 0 <= i.season', '9 <= n && 0 <= i.season')]),
+ ('58', 'the season cannot be the first year', 'both', [('sown_percent', '8 <= n && 0 <= i.season', '8 <= n && 1 <= i.season')]),
+ ('58', 'the two areas are exchanged', 'both', [('sown_percent', 'f.now = sown i i.season && f.eight = sown_in i 8 && 0 < f.eight && 0 <= f.percent\n    && Exact.is_percent f.now f.eight f.percent && f.level = Drought_spec.sown_level (8 * f.now) f.eight', 'f.eight = sown i i.season && f.now = sown_in i 8 && 0 < f.now && 0 <= f.percent\n    && Exact.is_percent f.eight f.now f.percent && f.level = Drought_spec.sown_level (8 * f.eight) f.now'),
+   ('sown_percent', 'let f = { now = y.crops; eight; percent; level } in', 'let f = { now = eight; eight = y.crops; percent; level } in')]),
+ ('7', 'snow is bare ground', 'both', [('curve_number', '| 6 -> 5 | 7 -> 3 | _ -> -1', '| 6 -> 5 | 7 | 8 -> 3 | _ -> -1')]),
+ ('7', 'the switch for water the wrong way round', 'both', [('curve_number', '= answer_of runs (cover_of_label label)', '= answer_of (not runs) (cover_of_label label)'), ('curve_number', 'look_up runs (cover_of_label label)', 'look_up (not runs) (cover_of_label label)')]),
+ ('7', 'the switch the wrong way round everywhere', 'both', [('curve_number', 'cover >= 6 && not runs then', 'cover >= 6 && runs then')]),
+ ('7', 'the class is read in the next season', 'both', [('curve_number', 'else answer_of runs (Join_spec.cover kind season)', 'else answer_of runs (Join_spec.cover kind (season + 1))'), ('curve_number', 'look_up runs (Join_kernel.cover_of kind season)', 'look_up runs (Join_kernel.cover_of kind (season + 1))')]),
+ ('7', 'season 3 is accepted', 'both', [('curve_number', 'if season < 0 || season > 2 then', 'if season < 0 || season > 3 then')]),
+ ('7', 'soils 11 to 14 are D', 'both', [('curve_number', '(cover_of_label label) (Join_spec.group soil) a\n', '(cover_of_label label) (if 11 <= soil && soil <= 14 then 3 else Join_spec.group soil) a\n'), ('curve_number', '(cover_of_label label) (Join_kernel.group_of soil)', '(cover_of_label label) (if 11 <= soil && soil <= 14 then 3 else Join_kernel.group_of soil)')]),
+ ('7', 'soil without a code has no group', 'both', [('curve_number', '(cover_of_label label) (Join_spec.group soil) a\n', '(cover_of_label label) (if soil = 0 then -1 else Join_spec.group soil) a\n'), ('curve_number', '(cover_of_label label) (Join_kernel.group_of soil)', '(cover_of_label label) (if soil = 0 then -1 else Join_kernel.group_of soil)')]),
+ ('7', 'units: water that holds all rain is -1', 'both', [('curve_number', 'Number n -> n | Holds_all -> 0 | No_cover', 'Number n -> n | Holds_all -> -1 | No_cover')]),
+ ('7', 'units: other lengths are accepted', 'both', [('curve_number', 's <= 2 && Iarray.length l.soil = Iarray.length l.kind in', 's <= 2 in'), ('curve_number', 's <= 2 && Iarray.length l.soil = Iarray.length l.kind then', 's <= 2 then')]),
+ ('7', 'always differs', 'both', [('curve_number', 'let fit : bool = fits (steeper runs cover g) (flatter runs cover g) (number cover g) in', 'let fit : bool = false in'), ('curve_number', 'if fits (entry runs cover g true) (entry runs cover g false) n then Number n else Differs', 'Differs')]),
+ ('193', 'the choice 2 of the gap is refused', 'both', [('density', '| Bad_maps -> not (valid m)', '| Bad_maps -> not (valid m) || m.gap = 2'), ('density', 'if not (Threshold.is_valid m) then', 'if not (Threshold.is_valid m) || m.gap = 2 then')]),
+ ('193', 'no classes when one pixel was lost', 'both', [('density', '| No_classes -> valid m && losses m.inside m.s1 m.s3 (size m) = 0', '| No_classes -> valid m && losses m.inside m.s1 m.s3 (size m) <= 1'), ('density', 'if all = 0 then begin', 'if all <= 1 then begin')]),
+ ('193', 'the bad input has no classes', 'both', [('density', '| No_classes -> valid m && losses', '| No_classes -> not (valid m) || losses'), ('density', 'ghost_ (defined_def m Bad_maps); Bad_maps end', 'ghost_ (defined_def m No_classes); No_classes end')]),
+ ('193', 'the threshold is not that of the losses', 'both', [('density', '&& is_threshold m b.threshold\n', '\n'), ('density', 'let b = { threshold; test; application } in', 'let b = { threshold = { threshold with low = 0 }; test; application } in')]),
+ ('193', 'fitted and predicted are exchanged', 'both', [('density', 'Fill.every (fitted_is s) d.fitted 0 n && Fill.every (predicted_is s) d.predicted 0 n', 'Fill.every (fitted_is s) d.predicted 0 n && Fill.every (predicted_is s) d.fitted 0 n'), ('density', 'let d = { fitted; predicted } in', 'let d = { fitted = predicted; predicted = fitted } in')]),
+ ('203', 'raises when there is no target', 'code', [('to_target', '    let r = { mask; distances } in', '    if Iarray.length distances = 1 && w = 1 then raise Exit;\n    let r = { mask; distances } in')]),
+ ('203', 'a pixel wider than 100 m is refused', 'both', [('distances', '| Side w -> 1 <= w && w <= 1_000_000', '| Side w -> 1 <= w && w <= 100_000')]),
+ ('203', '0 without a target', 'both', [('distances', '= nowhere then d = -1', '= nowhere then d = 0'), ('distances', '(is_distance_def l s h w y x (-1)); -1 end', '(is_distance_def l s h w y x 0); 0 end')]),
+ ('203', 'at most 999,999 rows', 'both', [('distances', 'Iarray.length m <= 1_000_000 && columns_in m', 'Iarray.length m <= 999_999 && columns_in m'), ('distances', 'Iarray.length m <= 1_000_000 && w', 'Iarray.length m <= 999_999 && w')]),
+ ('203', 'the mask has 2 at the targets', 'both', [('distances', 'then 1 else 0)', 'then 2 else 0)'), ('distances', 'v <> g) then 1 else 0 in', 'v <> g) then 2 else 0 in')]),
+ ('222', 'raises on settlements', 'code', [('to_feature', '      | Settlements (tie, years) -> Built_up (tie, years) in\n', '      | Settlements (_, _) -> raise Exit in\n')]),
+ ('222', 'years with other columns are accepted', 'both', [('to_feature', 'Iarray.length c = Iarray.length a\n    && columns_in b = columns_in a && columns_in c = columns_in a', 'Iarray.length c = Iarray.length a'), ('to_feature', 'Iarray.length c = Iarray.length a\n    && count_columns b = count_columns a && count_columns c = count_columns a', 'Iarray.length c = Iarray.length a')]),
+ ('222', 'years with other rows are accepted', 'both', [('to_feature', '&& Iarray.length c = Iarray.length a\n', '\n')]),
+ ('222', 'the size of the first row for all rows', 'both', [('distances', 'of_int (Values.item a y)', 'of_int (Values.item a 0)'), ('distances', 'Bigint.of_int (Values.get a y)', 'Bigint.of_int (Values.get a 0)'), ('distances', 'Fill.every_at ground_fits a y 0 h; ground_fits_def y (Iarray.Refined.get a y); Values.item_def a y);\n', 'Fill.every_at ground_fits a 0 0 h; ground_fits_def 0 (Iarray.Refined.get a 0); Values.item_def a 0);\n')]),
+ ('222', 'ground of 2,000,000,000 is refused', 'both', [('distances', '1 <= a && a <= 2_000_000_000', '1 <= a && a < 2_000_000_000'), ('distances', '1 <= v && v <= 2_000_000_000', '1 <= v && v < 2_000_000_000')]),
+ ('121', 'raises when the rings see all heights', 'code', [('position_index', '  if check_surveyed m then begin\n', '  if not r.clip then raise Exit;\n  if check_surveyed m then begin\n')]),
+ ('121', 'an exact index below the mean is 0.001 too low', 'both', [('position_index', 'if c <= 0Z then 0Z <= x || x * x <= c * c * v else', 'if c <= 0Z then 0Z <= x || x * x < c * c * v || (c <= 0Z - 4_000_000_000Z && x * x = c * c * v) else'),
+   ('position_index', '(k : {k : Bigint.t | 0Z < k}) (v : {v : Bigint.t | 0Z < v}) :\n      {u : unit | Stdlib.( = ) (Root.at_most (0Z', '(k : {k : Bigint.t | 0Z < k && k <= 3000Z}) (v : {v : Bigint.t | 0Z < v}) :\n      {u : unit | Stdlib.( = ) (Root.at_most (0Z'),
+   ('position_index', '(0Z <= a || (1000Z * a) * (1000Z * a) <= (k + 5Z) * (k + 5Z) * v)\n', '(0Z <= a || (1000Z * a) * (1000Z * a) < (k + 5Z) * (k + 5Z) * v)\n')]),
+ ('121', 'no index when the rings see all heights', 'both', [('position_index', '&& (if surveyed m then\n', '&& (if surveyed m && r.clip then\n'), ('position_index', '  if check_surveyed m then begin\n', '  if check_surveyed m && r.clip then begin\n')]),
+ ('121', 'the two scales are exchanged', 'both', [('position_index', 'large_sums o.large\n', 'large_sums o.small\n'), ('position_index', 'small_sums o.small\n', 'small_sums o.large\n'), ('position_index', 'let o = { answer; small; large } in', 'let o = { answer; small = large; large = small } in')]),
+ ('121', 'maps after a refusal', 'both', [('position_index', 'else Iarray.length o.small = 0 && Iarray.length o.large = 0)', 'else true)'), ('position_index', 'small = Landforms.empty; large', 'small = m.ground; large')]),
+ ('106', 'the program may refuse any map', 'both', [('trees', '{o : figure option | is_trees p o} =\n', '{o : figure option | is_trees p o || o === None} =\n'), ('trees', '  let o = both s 6 13 p in', '  if Iarray.length p.values > 3 then None else\n  let o = both s 6 13 p in')]),
+ ('7', 'the type of the program has the switch the wrong way round', 'both', [('curve_number', '{a : answer | label_answer runs label soil a} =\n  let a = look_up runs', '{a : answer | label_answer (not runs) label soil a} =\n  let a = look_up (not runs)'), ('curve_number', 'ghost_ (label_answer_def runs label soil a); a', 'ghost_ (label_answer_def (not runs) label soil a); a')]),
+ ('203', 'the root rounded up', 'both', [('distances', 'of_int d * of_int d <= x && x < (of_int d + 1Z) * (of_int d + 1Z)', '(of_int d - 1Z) * (of_int d - 1Z) <= x && x <= of_int d * of_int d'), ('distances', '(Exact.is_root_def x low); low end', '(Exact.is_root_def x high); high end')]),
+ ('193', 'rounded up', 'both', [('density', 'of_int d * of_int all <= 625_000_000Z * of_int lost && 625_000_000Z * of_int lost < (of_int d + 1Z) * of_int all', '(of_int d - 1Z) * of_int all <= 625_000_000Z * of_int lost && 625_000_000Z * of_int lost < of_int d * of_int all'), ('density', 'let d = Spreading.density x l a in\n  ghost_ (Spreading.floors_def (Bigint.mul x.yn (Bigint.of_int l)) (Bigint.mul x.yd (Bigint.of_int a)) d;', 'let e = Spreading.density x l a in let d = e + 1 in\n  ghost_ (Spreading.floors_def (Bigint.mul x.yn (Bigint.of_int l)) (Bigint.mul x.yd (Bigint.of_int a)) e;')]),
+ ('58', 'a percent rounded up', 'both', [('sown_percent', 'of_int q * of_int all <= 80_000Z * of_int s && 80_000Z * of_int s < (of_int q + 1Z) * of_int all', '(of_int q - 1Z) * of_int all <= 80_000Z * of_int s && 80_000Z * of_int s < of_int q * of_int all'), ('sown_percent', '  | Some q -> ghost_ (Exact.is_percent_def now eight q); q\n', '  | Some q -> ghost_ (Exact.is_percent_def now eight (q + 1)); q + 1\n')]),
+ ('106', 'ground of 0 is accepted', 'both', [('two_codes', '(a : int) = 1 <= a &&', '(a : int) = 0 <= a &&'), ('two_codes', 'ghost_ (ground_fits_def i a); 1 <= a', 'ghost_ (ground_fits_def i a); 0 <= a')]),
+ ('116', 'a tenth of a square metre', 'both', [('two_codes', 'Rounding.Nearest f.cm2 10_000 f.m2', 'Rounding.Nearest f.cm2 1_000 f.m2'), ('two_codes', 'Rounding.Nearest cm2 10_000', 'Rounding.Nearest cm2 1_000')]),
+ ('58', 'never also when little is sown', 'both', [('sown_percent', 'fits i i.season && sown_in i 8 = 0', 'fits i i.season && sown_in i 8 <= 100'), ('sown_percent', 'if eight = 0 then', 'if eight <= 100 then')]),
+ ('58', 'the year of the reason counted from 1', 'both', [('sown_percent', '| Gap j -> accepted i && turn i j && not (complete i j)', '| Gap j -> accepted i && turn i (j - 1) && not (complete i (j - 1))'), ('sown_percent', 'Stopped (Gap n)', 'Stopped (Gap (n + 1))'), ('sown_percent', 'Gap i.season', 'Gap (i.season + 1)')]),
+ ('7', 'units: -1 and 0 are exchanged', 'both', [('curve_number', 'Holds_all -> 0 | No_cover | No_group | No_season | Differs -> -1', 'Holds_all -> -1 | No_cover | No_group | No_season | Differs -> 0')]),
+ ('7', 'grass is shrub', 'both', [('curve_number', '2 -> 1 | 3 -> 6', '2 -> 2 | 3 -> 6')]),
+ ('7', 'the bins of a slope of 6 percent', 'both', [('curve_number', 'cover g 475 1', 'cover g 575 1'), ('curve_number', 'cover g 525 1', 'cover g 625 1'), ('curve_number', 'if steep then 525 else 475', 'if steep then 625 else 575'), ('curve_number', 'if steep then 10 else 9', 'if steep then 12 else 11')]),
+ ('193', '-1 where the region has no rate', 'both', [('density', '| None -> d = -2', '| None -> d = -1'), ('density', 'prediction_of_def s r (-2)); -2) z', 'prediction_of_def s r (-1)); -1) z')]),
+ ('193', '-1 for land without forest', 'both', [('density', 'item s.before i = 0 then d = 0', 'item s.before i = 0 then d = -1'), ('density', 'get s.before i = 0 then 0', 'get s.before i = 0 then -1')]),
+ ('203', 'width 0 is accepted', 'both', [('distances', '| Side w -> 1 <= w && w <= 1_000_000', '| Side w -> 0 <= w && w <= 1_000_000')]),
+ ('203', 'the value for no data is not looked at', 'both', [('distances', 'None -> true | Some g -> v <> g) then', 'None -> true | Some _ -> true) then'), ('distances', 'None -> true | Some g -> v <> g)\n', 'None -> true | Some _ -> true)\n')]),
+ ('222', 'orders up to 6', 'both', [('to_feature', 'high = 7', 'high = 6')]),
+ ('222', 'roads count in the map of orders', 'both', [('to_feature', '| Drainage m, Marked z -> is_mask { low = 3; high = 7; gap = None } m z', '| Drainage m, Marked z -> is_mask { low = 1; high = 7; gap = None } m z'), ('to_feature', '| Drainage m -> let z = mask { low = 3;', '| Drainage m -> let z = mask { low = 1;')]),
+ ('121', 'below the mean the index has the other sign', 'both', [('position_index', 'if c <= 0Z then 0Z <= x || x * x <= c * c * v else', 'if c <= 0Z then 0Z <= x || c * c * v <= x * x else')]),
+ ('121', 'the half is taken away', 'both', [('position_index', '(q - 500)\n\nlet[@def] cell_is', '(q + 500)\n\nlet[@def] cell_is'), ('position_index', '4_000_000_001 + 500 in', '4_000_000_001 - 500 in')]),
+ ('121', '0 for a pixel without a position', 'both', [('position_index', 'if t = none () then none ()\n', 'if t = none () then 0\n')]),
+ ('all', 'a primitive with a false refinement', 'code', [('two_codes', 'open Values\n', 'open Values\nexternal seven : int -> {v : int | v = 7} @@ total = "%identity"\n')]),
 ]
 def compile_(folder, *args): return subprocess.run([voxc, *args], cwd=folder, capture_output=True, text=True)
 def one(b):
@@ -76,18 +153,23 @@ def one(b):
         for f in todo:
             pack = PACK.get(f); d = t/f'{pack}_part' if pack else t
             (d/f'{f}.ml').write_text(text[f])
-            r = compile_(d, *(['-I', '..'] if pack else []), '-O3', *(['-for-pack', pack.capitalize()] if pack else []), '-c', f'{f}.ml')
+            r = compile_(d, *(['-I', '..'] if pack else []), '-w', '+228', '-warn-error', '+228', '-O3', *(['-for-pack', pack.capitalize()] if pack else []), '-c', f'{f}.ml')
             if r.returncode:
-                said = r.stderr; proof = 'could not be proved' in said or 'solver' in said or 'timeout' in said.lower()
+                said = r.stderr; proof = 'could not be proved' in said or 'warning 228' in said.lower() or re.search('total|partial|stateful|solver', said)
                 where = re.search(r'File "(\S+)", lines? (\d+)', said[said.rfind('File "', 0, said.find('Error')):])
-                return b, (f'rejected at {where[1]}:{where[2]}' if proof else 'NOT A PROOF: ' + said[said.find('Error'):][:160].replace('\n', ' '))
+                lines = text[where[1][:-3]].splitlines()[:int(where[2])] if where else ['']
+                item = next((m[1] for l in reversed(lines) if (m := re.match(r'(?:let(?:\[@def\])?(?: rec)? \(?|  let (?:rec )?\()(\w+)', l))), '?') if where else '?'
+                return b, ((f'rejected at {where[1]}:{where[2]} {item}' + ('' if 'could not be proved' in said else ' (' + said[said.find('Error'):][7:70].split(chr(10))[0] + ')')) if proof else 'NOT A PROOF: ' + said[said.find('Error'):][:160].replace('\n', ' '))
         script = (here/'build.sh').read_text(); packs = {PACK[f] for f in todo if f in PACK}
         for p in packs:
             line = next(l for l in re.sub(r'\\\n', ' ', script).splitlines() if f'packed {p.capitalize()}' in l)
             names = [w.split('/')[-1] for g in line.split(f'packed {p.capitalize()}')[1].split(';;')[0].split() for w in ([g] if '{' not in g else g[g.find('{') + 1:-1].split(','))]
             r = compile_(t/f'{p}_part', '-I', '..', '-O3', '-pack', '-o', f'../{p}.cmx', *[f'{n}.cmx' for n in names])
             if r.returncode: return b, 'PACK: ' + r.stderr[:200]
-        cmx = [w for w in LINK]
+        cmx = LINK
+        (t/'told.ml').write_text((here/'told.ml').read_text())
+        r = compile_(t, '-w', '+228', '-warn-error', '+228', '-O3', '-c', 'told.ml')
+        if r.returncode: return b, 'rejected at told.ml:' + (re.search(r'lines? (\d+)', r.stderr) or ['', '?'])[1] if 'could not be proved' in r.stderr else 'NOT A PROOF: told ' + r.stderr[:200]
         r = compile_(t, '-O3', *cmx, 'job.ml', 'edges.ml', '-o', 'edges')
         if r.returncode: return b, 'LINK: ' + r.stderr[:200]
         r = subprocess.run([t/'edges'], capture_output=True, text=True)
@@ -95,7 +177,7 @@ def one(b):
         return b, 'nothing changed' if name == 'nothing changed' else 'MISSED'
 LINK = (out/'link.txt').read_text().split()
 bad = 0; count = {}
-with ThreadPoolExecutor(3) as pool:
+with ThreadPoolExecutor(2) as pool:
     for r in pool.map(one, B):
         if r is None: continue
         (entry, name, kind, _), what = r

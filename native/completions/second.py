@@ -41,15 +41,17 @@ def land_cover(kind, season):
     grown = {8: (0,), 9: (1,), 10: (0, 1), 11: (0, 1, 2)}      # the seasons with a crop: kharif, rabi, zaid
     if kind in grown: return 'crops' if season in grown[kind] else 'shrub'
     return {1: 'built', 2: 'water', 3: 'water', 4: 'water', 5: 'shrub', 12: 'shrub', 6: 'trees', 13: 'trees', 7: 'bare'}.get(kind)
-def curve(runs, cover, soil):
+def curve(runs, cover, soil, season=0):
+    if season not in (0, 1, 2): return 'no season'
     group = {0: 3, 1: 0, 2: 1, 3: 2, 4: 3, 11: 0, 12: 1, 13: 2, 14: 3}.get(soil)
     if cover is None: return 'no cover'
     if group is None: return 'no group'
     if cover in ('water', 'flooded'): return '100' if runs else 'holds all'
     return str(CN[cover][group])
 
-# 193: with years 2005, 2010 and 2015
-def density(gap, n, cols):
+# 193
+def density(years, ahead, gap, n, cols):
+    if not (years[0] < years[1] < years[2] <= years[0] + 100 and 1 <= ahead <= 100): return 'refused'
     inside, division, s1, s2, s3, d1, d2, d3 = cols
     for i in range(n):
         if inside[i] not in (0, 1): return 'refused'
@@ -129,9 +131,35 @@ def answer(line):
     if job == 'label':
         runs, label, soil = w; return curve(runs, LABEL[label] if 0 <= label < 8 else None, soil)
     if job == 'land':
-        runs, kind, season, soil = w; return curve(runs, land_cover(kind, season), soil)
+        runs, kind, season, soil = w; return curve(runs, land_cover(kind, season), soil, season)
+    if job == 'units':
+        runs, season = take(2); kinds = take(one()); soils = take(one())
+        if season not in (0, 1, 2) or len(kinds) != len(soils): return 'refused'
+        all_ = [curve(runs, land_cover(k, season), s) for k, s in zip(kinds, soils)]
+        return ' '.join({'holds all': '0'}.get(a, '-1') if not a.isdigit() else a for a in all_)
+    def sized():
+        r, c = take(2); return r, c, take(r * c)
+    if job == 'uneven':
+        ground = take(one()); rows = [take(one()) for _ in range(one())]; r, c = len(rows), len(rows[0]) if rows else 0
+        if any(len(x) != c for x in rows): return 'refused | refused | refused'
+        m = sum(rows, []); areas = [classes(r, c, ground, m, k) if len(ground) == r else 'refused' for k in ((6, 13), (8, 9))]
+        return ' | '.join(areas + [distances(r, c, places(c, m, lambda v: v == 6), [10**6] * r)])
+    if job == 'sown_of':
+        n, season = take(2); ground = take(one()); maps = [sized() for _ in range(n)]
+        if n < 8 or len({x[:2] for x in maps}) > 1 or maps[0][0] != len(ground): return 'refused'
+        return sown(n, season, *maps[0][:2], ground, [x[2] for x in maps])
+    if job == 'years':
+        tie, n = take(2); ground = take(one()); maps = [sized() for _ in range(n)]
+        if n != 3 or len({x[:2] for x in maps}) > 1 or maps[0][0] != len(ground): return 'refused'
+        r, c = maps[0][:2]; return feature(r, c, ground, places(c, [mode(tie, v) for v in zip(*(x[2] for x in maps))], lambda v: v == 1))
+    if job == 'index_of':
+        clip, a, b, d, e = take(5); east, south = take(one()), take(one()); zone, ground = sized(), sized()
+        if zone[:2] != ground[:2] or not len(east) == len(south) == ground[0]: return 'refused'
+        return index(clip, ((a, b), (d, e)), *ground[:2], east, south, zone[2], ground[2])
     if job == 'density':
-        gap, n = take(2); return density(gap, n, [take(n) for _ in range(8)])
+        gap, n = take(2); return density((2005, 2010, 2015), 1, gap, n, [take(n) for _ in range(8)])
+    if job == 'density_of':
+        *years, ahead, gap, n = take(6); return density(years, ahead, gap, n, [take(n) for _ in range(8)])
     if job == 'target':
         r, c, target, has, gap, side = take(6); m = take(r * c)
         return distances(r, c, places(c, m, lambda v: v == target and not (has and v == gap)), [side * side] * r) if 1 <= side <= 10**6 else 'refused'
@@ -142,6 +170,33 @@ def answer(line):
         return feature(r, c, ground, places(c, [mode(tie, v) for v in zip(*years)], lambda v: v == 1))
     if job == 'index':
         clip, a, b, d, e, r, c = take(7); return index(clip, ((a, b), (d, e)), r, c, take(r), take(r), take(r * c), take(r * c))
+
+def many(count, seed):
+    """Jobs with maps, rows and columns that do not always fit, and every code of 7."""
+    R = random.Random(seed); pick = R.choice; line = lambda *w: ' '.join(str(x) for part in w for x in (part if isinstance(part, list) else [part]))
+    size = lambda usual: usual if R.random() < .93 else max(1, usual + pick([-1, 1]))
+    for runs in (0, 1):
+        for soil in range(-1, 17):
+            for label in range(-1, 10): yield line('label', runs, label, soil)
+            for kind in range(-1, 16):
+                for season in range(-1, 5): yield line('land', runs, kind, season, soil)
+    for _ in range(count):
+        r, c = R.randint(1, 4), R.randint(1, 4); ground = lambda n: [n] + [pick([1, 10_000, 9_000_001, 2 * 10**9]) if R.random() > .02 else pick([0, 2 * 10**9 + 1]) for _ in range(n)]
+        values = lambda n, codes: [pick(codes) for _ in range(n)]
+        def sized(codes): a, b = size(r), size(c); return [a, b] + values(a * b, codes)
+        rows = [size(c) for _ in range(r)]
+        yield line('uneven', ground(size(r)), r, *[[n] + values(n, [6, 13, 8, 9, 1, 0, 14, 99, -1]) for n in rows])
+        n = R.randint(8, 10); one = values(r * c, [8, 10, 11, 7]); usual = [r, c] + one
+        yield line('sown_of', n, pick([n - 1, 0, R.randint(0, n - 1), n]), ground(size(r)), *[usual if R.random() < .95 else sized([8, 7, 0]) for _ in range(n)])
+        n = pick([3, 3, 3, 3, 3, 2, 4]); yield line('years', R.randint(0, 2), n, ground(size(r)), *[sized([1, 1, 6, 8, 0]) for _ in range(n)])
+        n = R.randint(0, 6); yield line('units', R.randint(0, 1), pick([0, 1, 2, 2, 3, -1]), [n] + values(n, range(-1, 15)), [m := size(n)] + values(m, range(-1, 16)))
+        y = R.randint(1990, 2010); later = pick([1, 5, 50]); last = pick([0, 1, 5, 50, 51]); n = R.randint(1, 5)
+        yield line('density_of', y, y + later, y + later + last, pick([1, 1, 100, 101, 0]), R.randint(-1, 3), n, [1] * n, [1] * n, [1] * n, values(n, [0, 0, -1]), [0] * n, values(n, [30, 60]), [0] * n, [0] * n)
+        yield line('index_of 1 0 1 1 2', [m := size(r)] + [pick([30_000, 25_000])] * m, [m := size(r)] + [30_000] * m, sized([1, 1, 1, 0]), [r, c] + values(r * c, [0, 100, 300]))
+    # more than 5,000 square kilometres: a row of 25,001 pixels of the largest size, with gaps in some years
+    for _ in range(max(1, count // 60)):
+        big, less = [8] * 25_001, [8] * 25_000 + [7]; gap = lambda m: m[:-2] + [0, 8] if R.random() < .3 else m
+        yield line('sown', 9, 8, 1, 25_001, 2 * 10**9, *[gap(pick([big, less, less, less, less])) for _ in range(9)])
 
 def made_up(count, seed):
     R = random.Random(seed); pick = R.choice; line = lambda *w: ' '.join(str(x) for part in w for x in (part if isinstance(part, list) else [part]))
@@ -178,16 +233,17 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['answer']:
         for text in sys.stdin: print(answer(text))
         sys.exit()
-    jobs = list(made_up(int(sys.argv[1]) if sys.argv[1:] else 300, int(sys.argv[2]) if sys.argv[2:] else 1))
+    count, seed = int(sys.argv[1]) if sys.argv[1:] else 300, int(sys.argv[2]) if sys.argv[2:] else 1
+    jobs = [*made_up(count, seed), *many(count, seed)]
     done = subprocess.run([here.parent / 'build' / 'completions' / 'run'], input='\n'.join(jobs) + '\n', text=True, capture_output=True)
     theirs = done.stdout.splitlines()
     if done.returncode or len(theirs) != len(jobs): sys.exit(f'the runner stopped after {len(theirs)} jobs: {done.stderr}')
     seen, wrong = collections.Counter(), 0
     for job, a in zip(jobs, theirs):
-        name = job.split()[0]; b = answer(job); kind = a.split()[0] if a[0].isalpha() else 'numbers'
+        name = job.split()[0]; b = answer(job); kind = a.split()[0] if a[:1].isalpha() else 'numbers'
         seen[name, kind] += 1
         if a != b:
             wrong += 1
-            if wrong <= 5: print(f'DIFFERENT {job}\n  proved {a}\n  second {b}')
+            if wrong <= 5: print(f'DIFFERENT {job[:300]}\n  proved {a[:300]}\n  second {b[:300]}')
     for (name, kind), n in sorted(seen.items()): print(f'{name:12}{kind:10}{n:7}')
     print(f'{len(jobs)} jobs, {wrong} different'); sys.exit(wrong > 0)

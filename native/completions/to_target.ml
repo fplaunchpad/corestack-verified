@@ -24,13 +24,13 @@ let[@def] measured (i : input) (r : maps) =
 (* Nothing when, and only when, the input is refused. *)
 let[@def] right (i : input) (o : maps option) = match o with None -> not (accepted i) | Some r -> accepted i && measured i r
 
-let to_target (i : input) : {o : maps option | right i o} =
+let (to_target @ total) (i : input) : {o : maps option | right i o} =
   ghost_ (accepted_def i);
   if check_map i.values && check_size (Side i.side) (Iarray.length i.values) then begin
     ghost_ (is_map_def i.values);
     let w = count_columns i.values in
     let mask = mask { low = i.target; high = i.target; gap = i.gap } i.values in
-    let distances = distances (Marked mask) (Side i.side) (Iarray.length i.values) w in
+    let distances = distances (Marked mask) (Side i.side) (Iarray.length i.values) w (first_row i.values) i.values in
     let r = { mask; distances } in
     ghost_ (wanted_in_def i; measured_def i r; right_def i (Some r));
     Some r
@@ -53,8 +53,6 @@ module Length = struct
   let (sides @ total) (s : Bigint.t) (a : Bigint.t) (b : Bigint.t) : {u : unit | (s * a) * (s * a) + (s * b) * (s * b) = (s * s) * (a * a + b * b)} = ()
   let (none @ total) (d : {d : Bigint.t | 0Z <= d && d * d <= 0Z}) : {u : unit | d = 0Z} = if d = 0Z then () else ()
 end
-
-type placed = { i : input; r : {r : maps | accepted i && measured i r} }
 
 let (square_is @ total) (side : int) (y : int) (x : int) (i : int) (j : int) :
     {u : unit | Exact.apart (Exact.square_mm (Side side) y) x y i j = Length.span side x y i j} =
@@ -97,3 +95,41 @@ let (nearest @ total) (i : input) (r : {r : maps | accepted i && measured i r}) 
   marked_says (wanted_in i) i.values r.mask a b; wanted_in_def i; is_wanted_def (wanted_in i) (cell i.values a b); is_target_def i a b;
   none_nearer l (Side i.side) h w y x d a b; square_is i.side y x a b; Length.at_least_def d (Length.span i.side x y a b);
   if a = x && b = y then begin Length.span_def i.side x y a b; Length.none (Bigint.of_int d) end else ()
+
+(* The mask has 1 at the pixels with the value and 0 at all others, and both maps have the rows and columns of the input. *)
+let (mask_says @ total) (i : input) (r : {r : maps | accepted i && measured i r}) (y : {y : int | 0 <= y && y < Iarray.length i.values})
+    (x : {x : int | 0 <= x && x < columns_in i.values}) : {u : unit | cell r.mask x y = (if is_target i x y then 1 else 0)} =
+  accepted_def i; measured_def i r; is_map_def i.values; is_target_def i x y; wanted_in_def i;
+  let k = wanted_in i in let m = i.values in let z = r.mask in
+  is_wanted_def k (cell m x y); is_mask_def k m z; cell_def z x y; cell_def m x y;
+  let a = Iarray.Refined.get m y in let b = Iarray.Refined.get z y in
+  Fill.every_at (row_fits (columns_in m)) m y 0 (Iarray.length m); row_fits_def (columns_in m) y a;
+  Fill.every_at (mark_row k m) z y 0 (Iarray.length m); mark_row_def k m y b;
+  Fill.every_at (mark k a) b x 0 (Iarray.length a); mark_def k a x (Iarray.Refined.get b x); Values.item_def b x
+
+let (sizes_say @ total) (i : input) (r : {r : maps | accepted i && measured i r}) (y : {y : int | 0 <= y && y < Iarray.length i.values}) :
+    {u : unit | Iarray.length r.mask = Iarray.length i.values && Iarray.length r.distances = Iarray.length i.values
+      && length_of r.mask y = length_of i.values y && length_of r.distances y = length_of i.values y} =
+  accepted_def i; measured_def i r; let k = wanted_in i in let m = i.values in let z = r.mask in
+  is_mask_def k m z; rows_say m y; length_of_def z y; length_of_def m y; length_of_def r.distances y;
+  Vox_iarray.at_get z y; Vox_iarray.at_get m y; Vox_iarray.at_get r.distances y;
+  Fill.every_at (mark_row k m) z y 0 (Iarray.length m); mark_row_def k m y (Iarray.Refined.get z y);
+  let l = Marked r.mask in let h = Iarray.length m in let w = columns_in m in
+  Fill.every_at (is_row l (Side i.side) h w) r.distances y 0 h; is_row_def l (Side i.side) h w y (Iarray.Refined.get r.distances y)
+
+(* {1 The refusals a second time} *)
+
+type fault = In_map of map_fault | In_width of size_fault
+let[@def] is_fault (i : input) (f : fault) =
+  match f with In_map f -> is_map_fault i.values f | In_width f -> is_size_fault (Side i.side) 0 f
+
+let (refused_says @ total) (i : {i : input | right i None}) : {f : fault | is_fault i f} =
+  right_def i None; accepted_def i; let h = Iarray.length i.values in
+  let f = if is_map i.values then In_width (size_fault (Side i.side) h) else In_map (map_fault i.values) in
+  is_fault_def i f; (match f with In_width f -> is_size_fault_def (Side i.side) h f; is_size_fault_def (Side i.side) 0 f | _ -> ());
+  f
+let (accepted_says @ total) (i : input) (r : {r : maps | right i (Some r)}) (f : fault) : {u : unit | not (is_fault i f) && accepted i && measured i r} =
+  right_def i (Some r); accepted_def i; is_fault_def i f; let h = Iarray.length i.values in
+  match f with
+  | In_map f -> no_map_fault i.values f
+  | In_width f -> no_size_fault (Side i.side) h f; is_size_fault_def (Side i.side) h f; is_size_fault_def (Side i.side) 0 f

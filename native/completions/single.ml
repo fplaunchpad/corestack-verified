@@ -28,7 +28,7 @@ let[@def] on_pixels (p : plot) (f : figure) =
   let all : Bigint.t = square_cm p (Iarray.length p.values) in
   Bigint.of_int f.cm2 = all
   && Bigint.sub all 5_000Z < Bigint.mul 10_000Z (Bigint.of_int f.m2) && Bigint.mul 10_000Z (Bigint.of_int f.m2) <= Bigint.add all 5_000Z
-  && 0 <= f.cm2 && 0 <= f.unknown
+  && 0 <= f.cm2 && Bigint.of_int f.unknown = gap_cm p (Iarray.length p.values)
 
 let rec (same_in @ total) (r : int iarray) (n : {n : int | 0 <= n}) : {u : unit | single_in r n = number (Either (8, 9)) r n} =
   single_in_def r n; number_def (Either (8, 9)) r n; counts_def (Either (8, 9)) (item r (n - 1));
@@ -50,13 +50,18 @@ let rec (same_tally @ total) (p : plot) (n : {n : int | 0 <= n && n <= Iarray.le
 let[@def] is_single (p : plot) (o : figure option) =
   match o with None -> not (good p) | Some f -> good p && is_figure 8 9 p f && on_pixels p f
 
-let single (p : plot) : {o : figure option | is_single p o} =
-  let o = both 8 9 p in
+let (single @ total) (s : space) (p : plot) : {o : figure option | is_single p o} =
+  let o = both s 8 9 p in
   ghost_ (right_def 8 9 p o; is_single_def p o;
     match o with
     | None -> ()
     | Some f ->
       let n : {n : int | n = Iarray.length p.values && 0 <= n} = Iarray.length p.values in
-      is_figure_def 8 9 p f; on_pixels_def p f; same_tally p n; area_tally (Either (8, 9)) p n; area_tally No_data p n;
+      is_figure_def 8 9 p f; on_pixels_def p f; same_tally p n; area_tally (Either (8, 9)) p n; area_tally No_data p n; gaps_say p n;
       Rounding.rounds_def Rounding.Nearest f.cm2 10_000 f.m2; Rounding.Exact.nearest_def f.cm2 10_000 f.m2);
   o
+
+(* {1 The refusals a second time}  With a figure nothing is wrong with the map, and without one this is wrong. *)
+let (accepted_says @ total) (p : plot) (f : {f : figure | is_single p (Some f)}) (w : fault) : {u : unit | on_pixels p f && not (is_fault p w)} =
+  is_single_def p (Some f); no_fault p w
+let (refused_says @ total) (p : {p : plot | is_single p None}) : {w : fault | is_fault p w} = is_single_def p None; fault p

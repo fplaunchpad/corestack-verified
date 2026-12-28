@@ -97,13 +97,21 @@ let (check_good @ total) (p : plot) : {b : bool | b = good p} =
   && Helpers.check ground_fits p.ground (fun i ->
        let a = Iarray.Refined.get p.ground i in ghost_ (ground_fits_def i a); 1 <= a && a <= 2_000_000_000) 0
 
-(* The two arrays that are filled are made here. This is the only step that can stop, for want of memory. *)
-let blank_row (n : {n : int | 0 <= n && n <= 40_000}) : {r : Zone.code iarray | Iarray.length r = n} =
-  (Iarray.init : int -> local_ (int -> Zone.code) -> Zone.code iarray) n (fun _ -> 15)
-let blank_rows (n : {n : int | 0 <= n && n <= 40_000}) : {z : Zone.row iarray | Iarray.length z = n} =
-  let r : Zone.row = [: :] in (Iarray.init : int -> local_ (int -> Zone.row) -> Zone.row iarray) n (fun _ -> r)
-let blank_ground (n : {n : int | 0 <= n}) : {a : Zone.areas | Iarray.length a = n} =
-  (Iarray.init : int -> local_ (int -> Zone.pixel_area) -> Zone.pixel_area iarray) n (fun _ -> 0)
+(* Arrays to take others from, as Vox has no total function that makes one of these types. *)
+type space = {
+  codes : {c : Zone.code iarray | Iarray.length c = 40_000};
+  rows : {z : Zone.row iarray | Iarray.length z = 40_000};
+  areas : {a : Zone.areas | Iarray.length a = 40_000};
+}
+
+(* The only step that is not total: it stops the program when there is no memory. It is given nothing of the input. *)
+let space () : space =
+  let codes = (Iarray.init : int -> local_ (int -> Zone.code) -> Zone.code iarray) 40_000 (fun _ -> 15) in
+  let none : Zone.row = [: :] in
+  let rows = (Iarray.init : int -> local_ (int -> Zone.row) -> Zone.row iarray) 40_000 (fun _ -> none) in
+  let areas = (Iarray.init : int -> local_ (int -> Zone.pixel_area) -> Zone.pixel_area iarray) 40_000 (fun _ -> 0) in
+  { codes; rows; areas }
+
 let (codes @ total) (r : int iarray) (t : {t : Zone.row | Iarray.length t = Iarray.length r}) : {z : Zone.row | Iarray.length z = Iarray.length r && Fill.every (code_is r) z 0 (Iarray.length r)} =
   let n = Iarray.length r in
   Fill.tabulate (code_is r) n (fun i ->
@@ -112,24 +120,24 @@ let (codes @ total) (r : int iarray) (t : {t : Zone.row | Iarray.length t = Iarr
     ghost_ (code_is_def r i c); c) t
 
 type rows_of = {m : int iarray iarray | Iarray.length m <= 40_000 && width m <= 40_000 && Fill.every (row_fits (width m)) m 0 (Iarray.length m)}
-let zone (m : rows_of) : {z : Zone.rows | Iarray.length z = Iarray.length m && Fill.every (row_is m) z 0 (Iarray.length m)} =
+let (zone @ total) (s : space) (m : rows_of) : {z : Zone.rows | Iarray.length z = Iarray.length m && Fill.every (row_is m) z 0 (Iarray.length m)} =
   let n = Iarray.length m in
   let w = width_of m in
-  let t = blank_row w in
+  let t : Zone.row = Vox_iarray.sub s.codes 0 w in
   Fill.tabulate (row_is m) n (fun i ->
     let r = Iarray.Refined.get m i in
     ghost_ (Fill.every_at (row_fits w) m i 0 n; row_fits_def w i r);
     let z = codes r t in
-    ghost_ (row_is_def m i z); z) (blank_rows n)
+    ghost_ (row_is_def m i z); z) (Vox_iarray.sub s.rows 0 n)
 
-let grounds (g : {g : int iarray | Fill.every ground_fits g 0 (Iarray.length g)}) :
+let (grounds @ total) (s : space) (g : {g : int iarray | Iarray.length g <= 40_000 && Fill.every ground_fits g 0 (Iarray.length g)}) :
     {a : Zone.areas | Iarray.length a = Iarray.length g && Fill.every (ground_is g) a 0 (Iarray.length g)} =
   let n = Iarray.length g in
   Fill.tabulate (ground_is g) n (fun i ->
     let v = Iarray.Refined.get g i in
     ghost_ (Fill.every_at ground_fits g i 0 n; ground_fits_def i v; item_def g i);
     let a : Zone.pixel_area = v in
-    ghost_ (ground_is_def g i a); a) (blank_ground n)
+    ghost_ (ground_is_def g i a); a) (Vox_iarray.sub s.areas 0 n)
 
 (* {1 From the codes back to the values} *)
 
@@ -180,11 +188,11 @@ let rec (adds @ total) (p : {p : plot | good p})
 (* {1 The program} *)
 
 (* The sum for the codes [c] and [d]: the areas of the two codes and of the land without data from [Areas.Kernel], added. *)
-let both (c : land_code) (d : {d : land_code | c <> d}) (p : plot) : {o : figure option | right c d p o} =
+let (both @ total) (s : space) (c : land_code) (d : {d : land_code | c <> d}) (p : plot) : {o : figure option | right c d p o} =
   if check_good p then begin
     ghost_ (good_def p);
-    let z = zone p.values in
-    let a = grounds p.ground in
+    let z = zone s p.values in
+    let a = grounds s p.ground in
     let #{ Kernel.a = x; b = y; c = unknown } = Kernel.totals z a c d 14 in
     let cm2 = x + y in
     let m2 = Rounding.divide Rounding.Nearest cm2 10_000 in
@@ -233,3 +241,93 @@ let rec (area_tally @ total) (w : which) (p : {p : plot | good p}) (n : {n : int
     row_tally w row a (Iarray.length row)
   end
 [@@decreases let n : int = n in n]
+
+(* The area without data: the values that are neither outside (-1) nor a class (1 to 13). *)
+let[@def] is_gap (v : int) = v = 0 || 13 < v
+let[@def] rec gaps_in (r : int iarray) (n : int) =
+  if n <= 0 then 0 else if is_gap (item r (n - 1)) then 1 + gaps_in r (n - 1) else gaps_in r (n - 1)
+[@@decreases let n : int = n in if 0 < n then n else 0]
+let[@def] gaps_of (m : int iarray iarray) (r : int) = match Vox_iarray.at m r with Some row -> gaps_in row (Iarray.length row) | None -> 0
+let[@def] rec gap_cm (p : plot) (n : int) : Bigint.t =
+  if n <= 0 then 0Z else Bigint.add (Bigint.mul (Bigint.of_int (item p.ground (n - 1))) (Bigint.of_int (gaps_of p.values (n - 1)))) (gap_cm p (n - 1))
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let rec (gaps_same @ total) (r : {r : int iarray | Fill.every value_fits r 0 (Iarray.length r)}) (n : {n : int | 0 <= n && n <= Iarray.length r}) :
+    {u : unit | gaps_in r n = number No_data r n} =
+  gaps_in_def r n; number_def No_data r n;
+  if n = 0 then () else begin
+    let v = item r (n - 1) in
+    Fill.every_at value_fits r (n - 1) 0 (Iarray.length r); item_def r (n - 1); value_fits_def (n - 1) v; is_gap_def v; counts_def No_data v; gaps_same r (n - 1)
+  end
+[@@decreases let n : int = n in n]
+
+let rec (gaps_say @ total) (p : {p : plot | good p}) (n : {n : int | 0 <= n && n <= Iarray.length p.values}) : {u : unit | gap_cm p n = tally No_data p n} =
+  gap_cm_def p n; tally_def No_data p n; good_def p;
+  if n = 0 then () else begin
+    let r : {r : int | r = n - 1 && 0 <= r && r < Iarray.length p.values} = n - 1 in
+    let row = Iarray.Refined.get p.values r in
+    gaps_say p r; number_in_def No_data p r; Vox_iarray.at_get p.values r; gaps_of_def p.values r;
+    Fill.every_at (row_fits (width p.values)) p.values r 0 (Iarray.length p.values); row_fits_def (width p.values) r row;
+    gaps_same row (Iarray.length row)
+  end
+[@@decreases let n : int = n in n]
+
+(* {1 The refusals a second time}  What can be wrong with a map, each with its place. A map is refused when, and only when,
+   one of these is so: [no_fault] and [fault]. *)
+
+type fault =
+  | Rows                  (* more than 40,000 rows *)
+  | Columns               (* more than 40,000 columns *)
+  | Grounds               (* not one ground area for each row *)
+  | Length of int         (* this row has another length than the first *)
+  | Value of int * int    (* in this row, at this place, there is a value below -1 *)
+  | Ground of int         (* the ground area of this row is below 1 or above 2,000,000,000 *)
+
+let[@def] length_of (m : int iarray iarray) (r : int) = match Vox_iarray.at m r with Some row -> Iarray.length row | None -> 0
+let[@def] value_of (m : int iarray iarray) (r : int) (k : int) = match Vox_iarray.at m r with Some row -> item row k | None -> -1
+
+let[@def] is_fault (p : plot) (f : fault) =
+  match f with
+  | Rows -> 40_000 < Iarray.length p.values
+  | Columns -> 40_000 < length_of p.values 0
+  | Grounds -> Iarray.length p.ground <> Iarray.length p.values
+  | Length r -> 0 <= r && r < Iarray.length p.values && length_of p.values r <> length_of p.values 0
+  | Value (r, k) -> 0 <= r && r < Iarray.length p.values && 0 <= k && k < length_of p.values r && value_of p.values r k < -1
+  | Ground r -> 0 <= r && r < Iarray.length p.ground && (item p.ground r < 1 || 2_000_000_000 < item p.ground r)
+
+let (first_length @ total) (m : int iarray iarray) : {u : unit | width m = length_of m 0} =
+  width_def m; length_of_def m 0; if 0 < Iarray.length m then Vox_iarray.at_get m 0 else Vox_iarray.at_outside m 0
+
+let (no_fault @ total) (p : {p : plot | good p}) (f : fault) : {u : unit | not (is_fault p f)} =
+  is_fault_def p f; good_def p; first_length p.values;
+  let n = Iarray.length p.values in let w = width p.values in
+  match f with
+  | Length r when 0 <= r && r < n ->
+    Fill.every_at (row_fits w) p.values r 0 n; row_fits_def w r (Iarray.Refined.get p.values r); length_of_def p.values r; Vox_iarray.at_get p.values r
+  | Value (r, k) when 0 <= r && r < n ->
+    let row = Iarray.Refined.get p.values r in
+    Fill.every_at (row_fits w) p.values r 0 n; row_fits_def w r row; length_of_def p.values r; value_of_def p.values r k; Vox_iarray.at_get p.values r;
+    if 0 <= k && k < Iarray.length row then begin Fill.every_at value_fits row k 0 (Iarray.length row); value_fits_def k (Iarray.Refined.get row k); item_def row k end else ()
+  | Ground r when 0 <= r && r < Iarray.length p.ground ->
+    Fill.every_at ground_fits p.ground r 0 n; ground_fits_def r (Iarray.Refined.get p.ground r); item_def p.ground r
+  | _ -> ()
+
+let (fault @ total) (p : {p : plot | not (good p)}) : {f : fault | is_fault p f} =
+  good_def p; first_length p.values;
+  let n = Iarray.length p.values in let w = width p.values in
+  let f =
+    if 40_000 < n then Rows else if 40_000 < w then Columns else if Iarray.length p.ground <> n then Grounds
+    else if not (Fill.every (row_fits w) p.values 0 n) then begin
+      let r = Fill.place (row_fits w) p.values 0 in
+      let row = Iarray.Refined.get p.values r in
+      Vox_iarray.at_get p.values r; row_fits_def w r row; length_of_def p.values r;
+      if Iarray.length row <> w then Length r
+      else begin
+        let k = Fill.place value_fits row 0 in
+        Vox_iarray.at_get row k; value_fits_def k (Iarray.Refined.get row k); value_of_def p.values r k; item_def row k; Value (r, k)
+      end
+    end else begin
+      let r = Fill.place ground_fits p.ground 0 in
+      Vox_iarray.at_get p.ground r; ground_fits_def r (Iarray.Refined.get p.ground r); item_def p.ground r; Ground r
+    end in
+  is_fault_def p f; f

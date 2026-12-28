@@ -30,23 +30,13 @@ let[@def] is_index (s : sums) (t : int) (q : int) =
   if t = none () || Bigint.compare (spread s) 0Z <= 0 then q = none ()
   else -4_000_000_000 <= q && q <= 4_000_001_000 && Root.is_floor (spread s) (Root.far s.n s.sum t) (q - 500)
 
-module Cells_ = struct
-  type key = { p : grid; s : sums; r : int }
-  type elem = cell
-  let[@def] test (k : key) (i : int) (q : cell) = let q : int = q in is_index k.s (at k.p k.r i) q
-end
-module Cells = Filled.Filled (Cells_)
-module Lines_ = struct
-  type key = { p : grid; s : sums }
-  type elem = line
-  let[@def] test (k : key) (r : int) (l : line) =
-    Iarray.length l = width k.p r && Cells.all { p = k.p; s = k.s; r } 0 l (width k.p r)
-end
-module Lines = Filled.Filled (Lines_)
+let[@def] cell_is (p : grid) (s : sums) (r : int) (i : int) (q : cell) = let q : int = q in is_index s (at p r i) q
+let[@def] line_is (p : grid) (s : sums) (r : int) (l : line) =
+  Iarray.length l = width p r && Fill.every (cell_is p s r) l 0 (Iarray.length l)
 
 (* [x] has the shape of the map [p] of positions, and the index at every place. *)
 let[@def] are_indexes (p : grid) (s : sums) (x : grid) =
-  Iarray.length x = Iarray.length p && Lines.all { p; s } 0 x (Iarray.length p)
+  Iarray.length x = Iarray.length p && Fill.every (line_is p s) x 0 (Iarray.length p)
 
 (* {1 No index is far from 0}  Of n values, none is farther from the mean than n - 1 times the variance allows. *)
 
@@ -160,19 +150,19 @@ let (index_of @ total) (p : grid) (s : {s : sums | sums_of p s}) (r : int) (i : 
 
 (* {1 The two maps} *)
 
-(* Not total: filling can run out of memory. *)
-let indexes (p : grid) (s : {s : sums | sums_of p s}) : {x : grid | are_indexes p s x} =
-  let m : {m : int | m = Iarray.length p && 0 <= m && m <= 40_000} = Iarray.length p in
-  let lines : Lines_.key = { p; s } in
-  let line (r : {r : int | 0 <= r && r < m}) : {l : line | Lines_.test lines r l} =
-    let n : {n : int | n = width p r && 0 <= n && n <= 40_000} = width_of p r in
-    let cells : Cells_.key = { p; s; r } in
-    let one (i : {i : int | 0 <= i && i < n}) : {q : cell | Cells_.test cells i q} =
-      let q : cell = index_of p s r i in ghost_ (Cells_.test_def cells i q); q in
-    let l : line = Cells.fill cells n one 0 n in
-    ghost_ (Lines_.test_def lines r l);
-    l in
-  let x : grid = Lines.fill lines m line 0 m in
+let (indexes @ total) (p : grid) (s : {s : sums | sums_of p s}) : {x : grid | are_indexes p s x} =
+  let m = Iarray.length p in
+  let x : line iarray = p in
+  let x = Fill.tabulate (line_is p s) m (fun r ->
+    let t : line = Iarray.Refined.get p r in
+    let n = Iarray.length t in
+    ghost_ (width_def p r);
+    let l : cell iarray = Fill.tabulate (cell_is p s r) n (fun i ->
+      let q : cell = index_of p s r i in ghost_ (cell_is_def p s r i q); q) t in
+    let l : line = l in
+    ghost_ (line_is_def p s r l);
+    l) x in
+  let x : grid = x in
   ghost_ (are_indexes_def p s x);
   x
 
@@ -187,8 +177,9 @@ let[@def] is_result (r : rule) (m : land_maps) (o : result) =
         && are_indexes o.answer.found.large_position o.answer.found.large_sums o.large
       else Iarray.length o.small = 0 && Iarray.length o.large = 0)
 
-let position_index (r : rule) (m : land_maps) : {o : result | is_result r m o} =
-  let answer = Landforms.from_elevation r m in
+(* [answer] is what [Landforms.from_elevation r m] gives. That program is not total, as filling its maps can run out of
+   memory. All that comes after it is total. *)
+let (position_index @ total) (r : rule) (m : land_maps) (answer : {a : Landforms.answer | from_right r m a}) : {o : result | is_result r m o} =
   let f = answer.found in
   if check_surveyed m then begin
     ghost_ (from_right_def r m answer; answered_def r (with_slopes m answer.slope_map) f);
@@ -209,14 +200,11 @@ let position_index (r : rule) (m : land_maps) : {o : result | is_result r m o} =
 let (index_at @ total) (p : grid) (s : sums) (x : {x : grid | are_indexes p s x}) (r : int) (i : int) :
     {u : unit | is_index s (at p r i) (at x r i)} =
   are_indexes_def p s x; width_def p r; width_def x r;
-  let n : {n : int | n = Iarray.length p && 0 <= n} = Iarray.length p in
-  if 0 <= r && r < n then begin
+  if 0 <= r && r < Iarray.length p then begin
     let l : line = Iarray.Refined.get x r in
-    let lines : Lines_.key = { p; s } in let cells : Cells_.key = { p; s; r } in
-    Lines.at lines 0 x n r; Lines.good_def lines 0 x r; Lines_.test_def lines r l; width_range p r; at_def x r i; cell_of_def l i;
-    if 0 <= i && i < width p r then begin
-      Cells.at cells 0 l (width p r) i; Cells.good_def cells 0 l i; Cells_.test_def cells i (Iarray.Refined.get l i)
-    end else begin beyond p r i; beyond x r i; is_index_def s (at p r i) (none ()) end
+    Fill.every_at (line_is p s) x r 0 (Iarray.length p); line_is_def p s r l; width_range p r; at_def x r i; cell_of_def l i;
+    if 0 <= i && i < width p r then begin Fill.every_at (cell_is p s r) l i 0 (Iarray.length l); cell_is_def p s r i (Iarray.Refined.get l i) end
+    else begin beyond p r i; beyond x r i; is_index_def s (at p r i) (none ()) end
   end else begin beyond p r i; beyond x r i; is_index_def s (at p r i) (none ()) end
 
 (* The heights that the rings see: with [clip], those of the zone alone. *)
@@ -406,3 +394,99 @@ let (classes_agree @ total) (s : {s : sums | 0 < Bigint.compare (spread s) 0Z}) 
    else ());
   if -100 * k < q then Order.smaller (Bigint.of_int (q - 500)) v x (Bigint.of_int (-100 * k - 499)) else ();
   Root.at_most_def (Bigint.of_int (-100 * k - 499)) v x
+
+(* {2 The index in squares}  Here nothing stands for the root: the index less the half, c, is at most the distance in
+   deviations, and c with one thousandth more is above it. Both sides are squared, and the signs are looked at first. *)
+module Squared = struct
+  open Bigint
+  let[@def] says (n : Bigint.t) (sum : Bigint.t) (squares : Bigint.t) (t : int) (q : int) =
+    let far : Bigint.t = (n * of_int t - sum) * 100_000Z in
+    let v : Bigint.t = n * squares - sum * sum in
+    let c : Bigint.t = of_int q - 500Z in
+    let d : Bigint.t = of_int q - 499Z in
+    (if 0Z < c then 0Z < far && c * c * v <= far * far else 0Z <= far || far * far <= c * c * v)
+    && (if 0Z < d then far <= 0Z || far * far < d * d * v else far < 0Z && d * d * v < far * far)
+  let (above @ total) (c : {c : Bigint.t | 0Z < c}) (v : {v : Bigint.t | 0Z < v}) (x : {x : Bigint.t | c * c * v <= x * x}) : {u : unit | x <> 0Z} =
+    Bracket.sign (c - 1Z) (c - 1Z); let _ : {u : unit | 0Z < c * c} = () in let _ : {u : unit | 0Z < c * c * v} = () in ()
+end
+let (squares_say @ total) (s : sums) (t : {t : int | t <> none () && 0 < Bigint.compare (spread s) 0Z}) (q : {q : int | is_index s t q}) :
+    {w : unit | Squared.says s.n s.sum s.squares t q} =
+  is_index_def s t q; spread_def s; Exact.spread_def s.n s.sum s.squares; Root.far_def s.n s.sum t; Squared.says_def s.n s.sum s.squares t q;
+  let v = spread s in let x = Root.far s.n s.sum t in let c = Bigint.of_int (q - 500) in
+  Root.is_floor_def v x (q - 500); Root.at_most_def c v x; Root.at_most_def (Bigint.add c 1Z) v x;
+  if 500 < q then Squared.above c v x else ()
+
+(* {2 The size of the maps of indexes, and the refusals} *)
+
+let (sizes_say @ total) (r : rule) (m : land_maps) (o : {o : result | is_result r m o && surveyed m}) (large : bool) (y : int) :
+    {u : unit | Iarray.length (indexes_at large o) = Iarray.length m.ground && width (indexes_at large o) y = width m.ground y} =
+  let f = o.answer.found in let w = with_slopes m o.answer.slope_map in
+  is_result_def r m o; from_right_def r m o.answer; answered_def r w f; with_slopes_def m o.answer.slope_map; seen_in_def r m o;
+  positions_at_def large o; sums_at_def large o; indexes_at_def large o; ring_at_def large r;
+  let p = positions_at large o in let q = indexes_at large o in let s = sums_at large o in
+  let k = positions (seen_in r m o) m.area (ring_at large r) in
+  are_indexes_def p s q; holds_def k m.ground p; width_def q y; width_def p y; width_def m.ground y;
+  if 0 <= y && y < Iarray.length m.ground then begin
+    row_of k m.ground p (Iarray.length m.ground) y;
+    Fill.every_at (line_is p s) q y 0 (Iarray.length p); line_is_def p s y (Iarray.Refined.get q y)
+  end else ()
+
+(* What can be wrong with the maps, each with its place. They are refused when, and only when, one of these is so. *)
+type fault =
+  | East            (* not one width of a pixel for each row *)
+  | South           (* not one height of a pixel for each row *)
+  | East_of of int  (* the pixels of this row have a width of 0 or less *)
+  | South_of of int (* the pixels of this row have a height of 0 or less *)
+  | Zone_rows       (* the zone has another number of rows than the heights *)
+  | Zone_row of int (* this row of the zone has another length *)
+
+let[@def] is_fault (m : land_maps) (f : fault) =
+  let n : int = Iarray.length m.ground in
+  match f with
+  | East -> Iarray.length m.east <> n
+  | South -> Iarray.length m.south <> n
+  | East_of r -> 0 <= r && r < n && Values.item m.east r < 1
+  | South_of r -> 0 <= r && r < n && Values.item m.south r < 1
+  | Zone_rows -> Iarray.length m.area <> n
+  | Zone_row r -> 0 <= r && r < n && width m.area r <> width m.ground r
+
+let (item_is @ total) (a : int iarray) (r : int) : {u : unit | length_at a r = Values.item a r} = length_at_def a r; Values.item_def a r
+
+let rec (positive_at @ total) (a : int iarray) (m : {m : int | all_positive a m}) (r : {r : int | 0 <= r && r < m}) : {u : unit | 0 < length_at a r} =
+  all_positive_def a m; if r = m - 1 then () else positive_at a (m - 1) r
+[@@decreases let m : int = m in if 0 < m then m else 0]
+let rec (not_positive @ total) (a : int iarray) (m : {m : int | not (all_positive a m)}) : {r : int | 0 <= r && r < m && length_at a r < 1} =
+  all_positive_def a m; if m <= 0 then 0 else if length_at a (m - 1) < 1 then m - 1 else not_positive a (m - 1)
+[@@decreases let m : int = m in if 0 < m then m else 0]
+let rec (width_at @ total) (a : grid) (b : grid) (m : {m : int | same_widths a b m}) (r : {r : int | 0 <= r && r < m}) : {u : unit | width a r = width b r} =
+  same_widths_def a b m; if r = m - 1 then () else width_at a b (m - 1) r
+[@@decreases let m : int = m in if 0 < m then m else 0]
+let rec (other_width @ total) (a : grid) (b : grid) (m : {m : int | not (same_widths a b m)}) : {r : int | 0 <= r && r < m && width a r <> width b r} =
+  same_widths_def a b m; if m <= 0 then 0 else if width a (m - 1) <> width b (m - 1) then m - 1 else other_width a b (m - 1)
+[@@decreases let m : int = m in if 0 < m then m else 0]
+
+(* Either the maps have a fault, and then there is no index at all, or they have none, whichever [f] one looks for. *)
+type said = Refused of fault | Answered
+let (result_says @ total) (r : rule) (m : land_maps) (o : {o : result | is_result r m o}) (f : fault) :
+    {a : said | match a with
+      | Refused e -> is_fault m e && not (surveyed m) && Iarray.length o.small = 0 && Iarray.length o.large = 0
+      | Answered -> not (is_fault m f) && surveyed m && Iarray.length o.small = Iarray.length m.ground && Iarray.length o.large = Iarray.length m.ground} =
+  is_result_def r m o; surveyed_def m; same_shape_def m.area m.ground; is_fault_def m f;
+  let n = Iarray.length m.ground in
+  if surveyed m then begin
+    sizes_say r m o true 0; sizes_say r m o false 0; indexes_at_def true o; indexes_at_def false o;
+    (match f with
+     | East_of k when 0 <= k && k < n -> positive_at m.east n k; item_is m.east k
+     | South_of k when 0 <= k && k < n -> positive_at m.south n k; item_is m.south k
+     | Zone_row k when 0 <= k && k < n -> width_at m.area m.ground n k
+     | _ -> ());
+    Answered
+  end else begin
+    let e =
+      if Iarray.length m.east <> n then East else if Iarray.length m.south <> n then South
+      else if not (all_positive m.east n) then begin let k = not_positive m.east n in item_is m.east k; East_of k end
+      else if not (all_positive m.south n) then begin let k = not_positive m.south n in item_is m.south k; South_of k end
+      else if Iarray.length m.area <> n then Zone_rows
+      else Zone_row (other_width m.area m.ground n) in
+    is_fault_def m e; Refused e
+  end

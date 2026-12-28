@@ -86,10 +86,10 @@ let (distance @ total) (l : layer) (s : size) (h : natural) (w : natural) (y : {
 
 (* {1 The map of distances} *)
 
-let distances (l : layer) (s : size) (h : natural) (w : {w : natural | good_size s h}) :
+(* [line] and [all] are arrays to start from, of the right length. Their values are not read. *)
+let (distances @ total) (l : layer) (s : size) (h : natural) (w : {w : natural | good_size s h})
+    (line : {r : int iarray | Iarray.length r = w}) (all : {g : int iarray iarray | Iarray.length g = h}) :
     {r : int iarray iarray | Iarray.length r = h && Fill.every (is_row l s h w) r 0 h} =
-  let line = Fill.blank w 0 in
-  let all = Fill.blank h line in
   let near = Near.nearest_rows Near.Each l h h w w { answers = line; wide = line; all } in
   Fill.tabulate (is_row l s h w) h (fun y ->
     let a = pixel s h y in
@@ -146,6 +146,9 @@ let[@def] is_map (m : grid) =
 let (count_columns @ total) (m : grid) : {w : int | w = columns_in m && 0 <= w} =
   ghost_ (columns_in_def m); if 0 < Iarray.length m then Iarray.length (Iarray.Refined.get m 0) else 0
 
+let (first_row @ total) (m : grid) : {r : int iarray | Iarray.length r = columns_in m} =
+  ghost_ (columns_in_def m); if 0 < Iarray.length m then Iarray.Refined.get m 0 else [: :]
+
 let (check_map @ total) (m : grid) : {b : bool | b = is_map m} =
   ghost_ (is_map_def m);
   let w = count_columns m in
@@ -171,10 +174,10 @@ let[@def] mark_row (k : wanted) (m : grid) (y : int) (r : int iarray) =
   else false
 let[@def] is_mask (k : wanted) (m : grid) (z : grid) = Iarray.length z = Iarray.length m && Fill.every (mark_row k m) z 0 (Iarray.length m)
 
-let mask (k : wanted) (m : {m : grid | is_map m}) : {z : grid | is_mask k m z} =
+let (mask @ total) (k : wanted) (m : {m : grid | is_map m}) : {z : grid | is_mask k m z} =
   let w = count_columns m in
   let h = Iarray.length m in
-  let line = Fill.blank w 0 in
+  let line = first_row m in
   ghost_ (is_map_def m);
   let z = Fill.tabulate (mark_row k m) h (fun y ->
     let a = Iarray.Refined.get m y in
@@ -196,3 +199,66 @@ let (marked_says @ total) (k : wanted) (m : grid) (z : {z : grid | is_mask k m z
   Fill.every_at (row_fits (columns_in m)) m j 0 (Iarray.length m); row_fits_def (columns_in m) j a;
   Fill.every_at (mark_row k m) z j 0 (Iarray.length m); mark_row_def k m j r;
   Fill.every_at (mark k a) r i 0 (Iarray.length a); mark_def k a i (Iarray.Refined.get r i); Values.item_def r i
+
+(* {1 The refusals a second time}  What can be wrong with a map and with the size of its pixels, each with its place. They
+   are refused when, and only when, one of these is so. *)
+
+type map_fault =
+  | Rows            (* more than 1,000,000 rows *)
+  | Columns         (* more than 1,000,000 columns *)
+  | Length of int   (* this row has another length than the first *)
+
+type size_fault =
+  | Width           (* a width below 1 mm or above 1,000,000 mm *)
+  | Grounds         (* not one ground area for each row *)
+  | Ground_of of int   (* the ground area of this row is below 1 or above 2,000,000,000 square centimetres *)
+
+let[@def] length_of (m : grid) (y : int) = match Vox_iarray.at m y with Some r -> Iarray.length r | None -> 0
+
+let[@def] is_map_fault (m : grid) (f : map_fault) =
+  match f with
+  | Rows -> 1_000_000 < Iarray.length m
+  | Columns -> 1_000_000 < length_of m 0
+  | Length y -> 0 <= y && y < Iarray.length m && length_of m y <> length_of m 0
+
+let[@def] is_size_fault (s : size) (h : int) (f : size_fault) =
+  match s, f with
+  | Side w, Width -> w <= 0 || 1_000_000 < w
+  | Ground a, Grounds -> Iarray.length a <> h
+  | Ground a, Ground_of y -> 0 <= y && y < Iarray.length a && (Values.item a y <= 0 || 2_000_000_000 < Values.item a y)
+  | _ -> false
+
+(* The number of columns is the length of the first row, and all rows have it. *)
+let (columns_say @ total) (m : grid) : {u : unit | columns_in m = length_of m 0} =
+  columns_in_def m; length_of_def m 0; if 0 < Iarray.length m then Vox_iarray.at_get m 0 else Vox_iarray.at_outside m 0
+let (rows_say @ total) (m : {m : grid | is_map m}) (y : {y : int | 0 <= y && y < Iarray.length m}) :
+    {u : unit | length_of m y = length_of m 0 && columns_in m = length_of m 0} =
+  is_map_def m; columns_say m; length_of_def m y; Vox_iarray.at_get m y;
+  Fill.every_at (row_fits (columns_in m)) m y 0 (Iarray.length m); row_fits_def (columns_in m) y (Iarray.Refined.get m y)
+
+let (no_map_fault @ total) (m : {m : grid | is_map m}) (f : map_fault) : {u : unit | not (is_map_fault m f)} =
+  is_map_fault_def m f; is_map_def m; columns_say m;
+  match f with Length y when 0 <= y && y < Iarray.length m -> rows_say m y | _ -> ()
+let (map_fault @ total) (m : {m : grid | not (is_map m)}) : {f : map_fault | is_map_fault m f} =
+  is_map_def m; columns_say m;
+  let f = if 1_000_000 < Iarray.length m then Rows else if 1_000_000 < columns_in m then Columns
+    else begin
+      let y = Fill.place (row_fits (columns_in m)) m 0 in
+      Vox_iarray.at_get m y; row_fits_def (columns_in m) y (Iarray.Refined.get m y); length_of_def m y; Length y
+    end in
+  is_map_fault_def m f; f
+
+let (no_size_fault @ total) (s : size) (h : {h : int | good_size s h}) (f : size_fault) : {u : unit | not (is_size_fault s h f)} =
+  is_size_fault_def s h f; good_size_def s h;
+  match s, f with
+  | Ground a, Ground_of y when 0 <= y && y < Iarray.length a ->
+    Fill.every_at ground_fits a y 0 h; ground_fits_def y (Iarray.Refined.get a y); Values.item_def a y
+  | _ -> ()
+let (size_fault @ total) (s : size) (h : {h : int | not (good_size s h)}) : {f : size_fault | is_size_fault s h f} =
+  good_size_def s h;
+  let f = match s with
+    | Side _ -> Width
+    | Ground a ->
+      if Iarray.length a <> h then Grounds
+      else begin let y = Fill.place ground_fits a 0 in Vox_iarray.at_get a y; ground_fits_def y (Iarray.Refined.get a y); Values.item_def a y; Ground_of y end in
+  is_size_fault_def s h f; f

@@ -301,3 +301,97 @@ let (application_predicted @ total) (m : maps_of) (b : {b : both | defined m (De
       if place s i = r then stage_says s c g j i d else ();
       e
     end else 1)
+
+(* {2 When there are no maps}  What can be wrong with the input. The input is refused when, and only when, one of these is
+   so: [refused_says] and [accepted_says]. *)
+
+type fault =
+  | Pixels         (* no pixel, or more than 4,096 by 4,096 *)
+  | Years          (* not in order, or more than 100 years in all *)
+  | Gap            (* not 0, 1 or 2 *)
+  | Ahead          (* not from 1 to 100 *)
+  | Pixel of int   (* the entries of this pixel *)
+
+(* A state with its distance is wrong when it is none of the three states, or when forest has a distance below 25 m or above
+   100 km, or other land has one. *)
+let[@def] bad_year (state : int) (d : int) =
+  match state with -1 -> false | 0 -> d <> 0 | 1 -> d < 25 || 100_000 < d | _ -> true
+
+let[@def] is_fault (m : maps) (f : fault) =
+  let n : int = Iarray.length m.inside in
+  match f with
+  | Pixels -> n = 0 || 16_777_216 < n
+  | Years -> Bigint.( <= ) m.year2 m.year1 || Bigint.( <= ) m.year3 m.year2 || Bigint.( < ) (Bigint.add m.year1 100Z) m.year3
+  | Gap -> m.gap <> 0 && m.gap <> 1 && m.gap <> 2
+  | Ahead -> m.ahead <= 0 || 100 < m.ahead
+  | Pixel i ->
+    0 <= i && i < n && item m.inside i <> 0
+    && (item m.inside i <> 1 || item m.division i < 0 || 999 < item m.division i
+        || bad_year (item m.s1 i) (item m.d1 i) || bad_year (item m.s2 i) (item m.d2 i) || bad_year (item m.s3 i) (item m.d3 i))
+
+let (pixel_fault @ total) (m : maps) (i : {i : int | 0 <= i && i < size m}) : {u : unit | is_fault m (Pixel i) = not (pixel_says m i)} =
+  ghost_ (is_fault_def m (Pixel i); pixel_says_def m i;
+    bad_year_def (item m.s1 i) (item m.d1 i); bad_year_def (item m.s2 i) (item m.d2 i); bad_year_def (item m.s3 i) (item m.d3 i);
+    year_says_def (item m.s1 i) (item m.d1 i); year_says_def (item m.s2 i) (item m.d2 i); year_says_def (item m.s3 i) (item m.d3 i))
+
+let (refused_says @ total) (m : {m : maps | defined m Bad_maps}) : {f : fault | is_fault m f} =
+  ghost_ (defined_def m Bad_maps; frame_says_def m; is_fault_def m Pixels; is_fault_def m Years; is_fault_def m Gap; is_fault_def m Ahead);
+  let n = Iarray.length m.inside in
+  if n = 0 || 16_777_216 < n then Pixels
+  else if Bigint.( <= ) m.year2 m.year1 || Bigint.( <= ) m.year3 m.year2 || Bigint.( < ) (Bigint.add m.year1 100Z) m.year3 then Years
+  else if m.gap <> 0 && m.gap <> 1 && m.gap <> 2 then Gap
+  else if m.ahead <= 0 || 100 < m.ahead then Ahead
+  else begin let i = refused_input m in ghost_ (pixel_fault m i); Pixel i end
+
+(* With maps nothing is wrong, and the pixel [i] was lost from the first year to the third. *)
+let (accepted_says @ total) (m : maps) (b : {b : both | defined m (Densities b)}) (f : fault) :
+    {i : int | not (is_fault m f) && 0 <= i && i < size m && item m.inside i = 1 && item m.s1 i = 1 && item m.s3 i = 0} =
+  ghost_ (defined_def m (Densities b); valid_def m; valid_says m 0; frame_says_def m; is_fault_def m f;
+    (match f with Pixel i -> if 0 <= i && i < size m then begin valid_says m i; pixel_fault m i end else () | _ -> ());
+    losses_13 m (size m); number_range (gone_13 m) (size m));
+  let i = one_of_them (gone_13 m) (Iarray.length m.inside) in
+  ghost_ (gone_13_def m i); i
+
+(* Without classes nothing is wrong either, and no pixel was lost from the first year to the third. *)
+let (no_classes_says @ total) (m : {m : maps | defined m No_classes}) (f : fault) (i : {i : int | 0 <= i && i < size m}) :
+    {u : unit | not (is_fault m f) && not (item m.inside i = 1 && item m.s1 i = 1 && item m.s3 i = 0)} =
+  ghost_ (defined_def m No_classes; valid_def m; valid_says m 0; frame_says_def m; is_fault_def m f;
+    (match f with Pixel k -> if 0 <= k && k < size m then begin valid_says m k; pixel_fault m k end else () | _ -> ());
+    losses_13 m (size m); gone_13_def m i;
+    if (gone_13 m) i then one_is_enough (gone_13 m) (size m) i else ())
+
+(* {2 The threshold, and the size of the maps}
+
+   The threshold lies 12 m and a whole number of bins of 25 m above the least distance of a lost pixel. At most one lost
+   pixel in 200 is 13 m or more beyond it, and this would not be so with one bin less. *)
+let[@def] threshold_is (m : maps) (t : threshold) =
+  let all : int = how_many (gone_13 m) (size m) in
+  t.far = t.low + 25 * t.k + 12 && 0 <= t.k
+  && 200 * (all - how_many ((gone_nearer m) (t.far + 13)) (size m)) <= all
+  && (t.k = 0 || 200 * (all - how_many ((gone_nearer m) (t.far - 12)) (size m)) > all)
+
+let (threshold_says @ total) (m : maps) (b : {b : both | defined m (Densities b)}) : {u : unit | threshold_is m b.threshold} =
+  ghost_ (defined_def m (Densities b); valid_def m; let t = b.threshold in
+    threshold_is_def m t; is_threshold_def m t; losses_13 m (size m); number_range (gone_13 m) (size m); Laws.threshold_range m t;
+    Threshold.least_range m (size m);
+    number_range ((gone_nearer m) (t.far + 13)) (size m); number_range ((gone_nearer m) (t.far - 12)) (size m);
+    enough_def m t.low t.k; up_to_def m t.low t.k; By_key.kept ((bin m) t.low) By_key.one (t.k + 1) (size m); bins_are_nearer m t.low (t.k + 1) (size m);
+    if t.k = 0 then () else begin
+      none_before_def m t.low t.k; enough_def m t.low (t.k - 1); up_to_def m t.low (t.k - 1);
+      By_key.kept ((bin m) t.low) By_key.one t.k (size m); bins_are_nearer m t.low t.k (size m)
+    end)
+
+(* The least distance is that of the lost pixel [i], and no lost pixel [j] is nearer. *)
+let (least_says @ total) (m : maps) (b : {b : both | defined m (Densities b)}) (j : {j : int | 0 <= j && j < size m && (gone_13 m) j}) :
+    {i : int | 0 <= i && i < size m && (gone_13 m) i && item m.d1 i = b.threshold.low && b.threshold.low <= item m.d1 j} =
+  ghost_ (defined_def m (Densities b); is_threshold_def m b.threshold; gone_13_def m j; lost_in_all_def m j; lost_def m.inside m.s1 m.s3 j; counted_def m.inside m.s1 m.s3 j;
+    Threshold.least_below m (size m) j);
+  let i = Meaning.least_place m (Iarray.length m.inside) in
+  ghost_ (gone_13_def m i; lost_in_all_def m i; lost_def m.inside m.s1 m.s3 i; counted_def m.inside m.s1 m.s3 i);
+  i
+
+let (sizes_say @ total) (m : maps) (b : {b : both | defined m (Densities b)}) :
+    {u : unit | (let n = Iarray.length m.inside in
+      Iarray.length b.test.fitted = n && Iarray.length b.test.predicted = n && Iarray.length b.application.fitted = n && Iarray.length b.application.predicted = n)} =
+  ghost_ (defined_def m (Densities b); let far = b.threshold.far in test_of_def m far; application_of_def m far; test_stage_def m far 0; application_stage_def m far 0;
+    are_densities_def (test_of m far) b.test; are_densities_def (application_of m far) b.application)

@@ -12,13 +12,18 @@ trusted="vox_sequence vox_int_sequence vox_iarray borrow_iarray vox_real"
 library="library/values library/rounding library/fill library/by_key library/levels library/shares completions/helpers"
 water="runoff/arith runoff/day runoff/spec runoff/laws runoff/kernel runoff/table balance/balance_spec join/join_spec join/join_laws join/join_kernel"
 
+# Warning 228 names each step that Vox takes without a proof. It is an error in all files but those of the library of
+# Vox, and no file here may turn a warning off.
+if grep -nE '^ *external|@warning|@@warning|Obj\.|magic' completions/*.ml; then echo "not allowed in completions" >&2; exit 1; fi
+checked="-w +228 -warn-error +228"
+
 # single FILE ...: checks files in the main folder. packed NAME FILE ...: checks files as parts of the module NAME.
-single() { for m in "$@"; do cp $m.ml "$out/"; (cd "$out" && $voxc -O3 -c $(basename $m).ml); done; }
+single() { for m in "$@"; do cp $m.ml "$out/"; (cd "$out" && $voxc $checked -O3 -c $(basename $m).ml); done; }
 packed() {
   local name=$1 dir; dir=$out/$(echo $1 | tr A-Z a-z)_part; shift; rm -rf "$dir"; mkdir -p "$dir"; local cmx=()
   for m in "$@"; do
-    cp $m.ml "$dir/"; [ -f $m.mli ] && { cp $m.mli "$dir/"; (cd "$dir" && $voxc -I .. -O3 -for-pack $name -c $(basename $m).mli); }
-    (cd "$dir" && $voxc -I .. -O3 -for-pack $name -c $(basename $m).ml); cmx+=($(basename $m).cmx)
+    cp $m.ml "$dir/"; [ -f $m.mli ] && { cp $m.mli "$dir/"; (cd "$dir" && $voxc $checked -I .. -O3 -for-pack $name -c $(basename $m).mli); }
+    (cd "$dir" && $voxc $checked -I .. -O3 -for-pack $name -c $(basename $m).ml); cmx+=($(basename $m).cmx)
   done
   (cd "$dir" && $voxc -I .. -O3 -pack -o ../$(echo $name | tr A-Z a-z).cmx "${cmx[@]}")
 }
@@ -33,8 +38,9 @@ for part in $parts; do case $part in
     completions/distances completions/to_target completions/to_feature ;;
   forest) packed Forest deforestation/{risk_spec,spreading,lines,threshold,classes,tables,stage,risk,laws,meaning,plain,says} completions/density ;;
   relief) packed Relief landforms/{filled,landforms_spec,ring,measure,limits,landforms} completions/position_index ;;
-  link) cp completions/{job,edges,run}.ml "$out/"; cd "$out"
+  link) cp completions/{told,job,edges,run}.ml "$out/"; cd "$out"
     all="$(for m in $trusted $library; do echo $(basename $m).cmx; done) areas.cmx two_codes.cmx trees.cmx single.cmx
       drought_spec.cmx drought_kernel.cmx sown_percent.cmx $(for m in $water; do echo $(basename $m).cmx; done) curve_number.cmx plant.cmx forest.cmx relief.cmx"; echo $all > link.txt
-    $voxc -O3 $all job.ml edges.ml -o edges; $voxc -O3 $all job.ml run.ml -o run; ./edges; cd "$native" ;;
+    $voxc $checked -O3 -c told.ml
+    $voxc $checked -O3 $all job.ml edges.ml -o edges; $voxc $checked -O3 $all job.ml run.ml -o run; ./edges; cd "$native" ;;
 esac; done
