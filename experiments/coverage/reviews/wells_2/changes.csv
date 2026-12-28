@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,code: run.ml,yes,"yes, see demo.py",runner,INPUT of a size that is no multiple of 8 is read
+C2,code: run.ml,yes,"yes, see demo.py",runner,RUNOFF of a size that is no multiple of 4 is read
+C3,code: run.ml,yes,"yes, see demo.py",runner,words beyond 63 bits lose their top bit
+C4,code: run.ml,yes,"yes, see demo.py",runner,one read of the channel for a row
+C5,code: run.ml,yes,"yes, see demo.py",runner,status 0 for a file that is not made of numbers
+C6,code: run.ml,yes,"yes, see demo.py",runner,a cut row is filled with 0
+C7,code: run.ml,yes,"yes, see demo.py",runner,only the first 64 MiB of INPUT are read
+C8,code: run.ml,yes,"yes, see demo.py",runner,an error of the system is swallowed
+C9,code: text.ml,no,,,assume_ in a proved file
+C10,code: text.ml,yes,"yes, see demo.py",warning,"an external with a claim, and its warning turned off in the file"
+C11,code: program.ml,yes,"yes, see demo.py",choice,the runoff is named before the rain when both are above the limit
+C12,code: program.ml,no,,,what follows the last day is not looked at
+C13,code: program.ml,no,,,the limit of P and Q is not checked
+C14,code: rain.ml,no,,,the day of an image by its place in the list
+C15,code: once.ml,no,,,a number that comes twice is accepted when it is below 0
+C16,code: tools.ml,no,,,zone_mean accepts another number of shares
+C17,code: program.ml,no,,,a period without its last day
+C18,code: text.ml,no,,,Obj.magic in a proved file
+C19,code: text.ml,no,,,missing values are printed as their number
+C20,code: zone_mean.ml,no,,,the first list of a zone is left when its last cell has no value
+B1,both: text.ml,yes,"yes, see demo.py",loose reader,values from 0 on are printed with a 0 before them
+B2,both: text.ml,yes,"yes, see demo.py",loose reader,0 is printed as -0
+B3,both: accept.ml,no,,,the year 2100 is refused
+B4,"both: evaporation.ml, rule.ml",no,,,a daily value below 0 counts as 0
+B5,"both: evaporation.ml, rule.ml",no,,,shares count when weight is 0
+B6,"both: evaporation.ml, rule.ml",no,,,gap is not used for monthly grids
+B7,"both: program.ml, rule.ml",no,,,a net change is that of the years after it
+B8,"both: program.ml, rule.ml",no,,,gaps does not fill a pixel beyond the rain
+B9,both: rain.ml,no,,,need hours are one too few
+B10,both: rain.ml,no,,,begin moves the day the other way
+B11,both: calendar.ml,yes,"yes, see demo.py",law and rule share leap years,"2100 is a leap year, also in the count of leap years"
+B12,both: stream.ml,no,,,an id of 0 in INPUT agrees with any id in RUNOFF
+B13,both: archive.ml,no,,,the south side of an archive is not looked at
+B14,both: rule.ml,no,,,"a year with just 100,000,000 is refused"
+B15,both: rule.ml,no,,,known has to be above part
+B16,both: accept.ml,no,,,"shares of a sum of 1,000,000 are refused"
+B17,"both: evaporation.ml, rule.ml",no,,,the last watershed need not be covered
+B18,both: rule.ml,no,,,a depth below -10 km is a number
+B19,"both: evaporation.ml, rule.ml",no,,,a month without a grid is left out when there is a daily part
+B20,both: archive.ml,no,,,a day with only missing values is not dry

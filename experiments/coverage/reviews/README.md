@@ -7,6 +7,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | [Water use](../../../native/water_use/README.md), version 1 | first ([changes](water_use_1/changes.csv)) | 5 | 11 | none |
 | Water use, version 2 | second ([changes](water_use_2/changes.csv)) | 7 | 6 | none |
 | [Rain to wells](../../../native/wells/README.md), version 1 | first ([changes](wells_1/changes.csv)) | 7 | 6 | none |
+| Rain to wells, version 2 | second ([changes](wells_2/changes.csv)) | 10 | 3 | none |
 | [Eight completions](../../../native/completions/README.md), version 1 | first ([changes](completions_1/changes.csv)) | 6 | 15 | none; two reasons for a missing figure not as the rule has them |
 | Eight completions, version 2 | second ([changes](completions_2/changes.csv)) | 8 | 0 | none |
 | [Areas of groups of classes](../../../native/class_areas/README.md), version 1 | first ([changes](class_areas_1/changes.csv)) | 4 | 10 | none |
@@ -20,7 +21,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 
 **After seven first reviews: no.** 81 of 140 changes to definition and code together were accepted, and 36 of 140 to the code alone.
 
-**After four second reviews**: 14 of 80 to definition and code together, from 48 of the same four proofs. To the code alone it is 33 of 80, from 21: the second reviewers looked at what has no proof or no stated end. All 8 for the completions are in the file that turns the text of a job into arguments. For the class areas they are a step that stops or never ends, the runner, and a primitive with a false contract. The 6 of the class areas lie between the characters of the text and the input of the calculation, which is said once. Of the 6 of the water use, three are about lines and the runner's contract, and three use the translator from Vox to Lean, or a mistake made in Vox and in Lean alike. In two proofs a file could turn off the warning that reports an unproved step.
+**After five second reviews**: 17 of 100 to definition and code together, from 54 of 100 at the first review of the same five proofs. To the code alone it is 43 of 100, from 28: the second reviewers looked at what has no proof or no stated end. All 8 for the completions are in the file that turns the text of a job into arguments. For the class areas they are a step that stops or never ends, the runner, and a primitive with a false contract. The 6 of the class areas lie between the characters of the text and the input of the calculation, which is said once. Of the 6 of the water use, three are about lines and the runner's contract, and three use the translator from Vox to Lean, or a mistake made in Vox and in Lean alike. In two proofs a file could turn off the warning that reports an unproved step.
 
 
 - **Water use.** Eight of the 11 are about reading and printing: which word is which argument, where a year stands, which lines are written, when the text has ended. Three are about the growth of plants: a function that both statements share, and a translator from Vox to Lean that reads comments in another way than the compiler.
