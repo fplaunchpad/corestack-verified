@@ -262,7 +262,7 @@ Worked out by [runs/examples.py](runs/examples.py). Arguments are those of the c
 1. In part C, points 1 to 5 of step 2 are all cases. Four places for single years allow no run of three with another run, and no two runs of two.
 2. Counting in point 4 looks at the six years only, also if there are more.
 3. In a run of two or more, both `may(A, B)` and `may(B, A)` hold, as both are in the condition of a single year. A run of three or four never has a third kind.
-4. In step 4, the class of year t - 1 is used even if its corrected kind is not water. The raw class decides in the first six years.
+4. In step 4, the class of year t - 1 is used even if its corrected kind is not water. In step 2 it is the raw class, and in step 3 the corrected one. With n > 6, step 3 makes year 6: 3 3 6 3 6 6 3 gives 3 in all years.
 5. `crop` is used only in a year that becomes a crop. A crop year keeps its own class also if `crop` is another one.
 6. In part B, the kinds of the neighbours are compared: 8 and 11 on both sides are the same kind. The filled class of step 1 is a class and not a kind.
 7. In part B, a line of the table that changes nothing (1, 6 without built-up two years away, or t = 3) still counts in q.
