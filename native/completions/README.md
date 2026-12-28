@@ -3,15 +3,21 @@
 Other pipelines prove these calculations up to one last sum, share, product or root. The programs here call them as they stand and give the finished figure. The rule, with the worked examples and what is left to the team, is in `rule.md`.
 
     ./build.sh                                          # proofs, runner and examples: about 40 s
-    python3 breaks.py                                   # 120 planted mistakes: about 2 minutes
+    python3 breaks.py                                   # 162 planted mistakes: about 3 minutes
     python3 second.py 300                               # made-up inputs against a second program
     echo "target 1 4 0 0 0 30000 0 9 9 9" | ../build/completions/run     # jobs are described in job.ml
 
-`build.sh FOLDER PART` checks one part again: `base land sown curve plant forest relief link`. Builds go to `native/build/completions`. Warning 228 names a step that Vox takes without a proof. It is an error in all files but those of the Vox library, and `build.sh` stops when a file here has an `external` or turns a warning off. Vox reports one slow proof (warning 222) in `position_index.ml`; it uses a tenth of its limit.
+`build.sh FOLDER PART` checks one part again: `base land sown curve plant forest relief link`. Builds go to `native/build/completions`. Warning 228 names a step that Vox takes without a proof. It is an error in all files but those of the Vox library. A file can turn a warning off for itself, so `build.sh` also searches the files of this folder for `external`, `assume`, `Obj`, `magic`, `Marshal`, `unsafe`, extensions, and every attribute but `[@def]`, `[@def transparent]` and `[@@decreases ...]`, and stops when it finds one. This is a search in the text and no proof, and it does not look at the files of the other pipelines. Vox reports one slow proof (warning 222) in `position_index.ml`; it uses a tenth of its limit.
 
 ## What is proved
 
-For each entry the type of the program says that the answer is the figure of the definition on the inputs. The second statement says the same in other words, on the values of the input. `told.ml` calls each program and gives its answer the type of the second statement, for every fault, year and pixel. So these laws are about the programs.
+For each entry the type of the program says that the answer is the figure of the definition on the inputs. The second statement says the same in other words, on the values of the input. `told.ml` calls each program and gives its answer a type in the words of the second statement, for any fault, year and pixel:
+
+- 106, 116, 58, `of_label`, `of_land`: the second statement, with the refusals.
+- 121: the refusals, and each index in squares from its position. That the positions are those of the heights is in the first definition, `is_result`; `pixel_index` says it a second time, and `told.ml` does not repeat it.
+- `units`: for any unit the answer behind its number.
+- 203, 222: for any pixel a target at its distance, and for any other target that it is not nearer. The mask of 203 too.
+- 193: the refusals, no classes and the threshold. For the densities it gives the first definition, `defined`. The four laws `test_...` and `application_...` of `density.ml` hold for every answer with it, but `told.ml` does not repeat them.
 
 A refusal is said twice as well. Each entry has a list of what can be wrong, with its place: a row, a value, a ground area, a year. `refused_says` gives one of them for each input that is refused, and `accepted_says` shows that an input with an answer has none.
 
@@ -43,7 +49,7 @@ What a refusal of the part below means:
 - 121: the index starts from the rounded position. How far that is from an index without this rounding is not proved. CoRE Stack works in fractions.
 - Two steps can stop for want of memory, as they make arrays: `Two_codes.space`, which is given nothing of the input, and `Landforms.from_elevation` of `native/landforms`. All programs of the table are total: they end, and they raise nothing. They take the arrays, or the landforms, as an argument.
 - The second statements use a few words of the pipelines below: `Values.item` and `cell` (the value at a place), `how_many`, `in_class` and `stands_in` for 193, `is_position` and `sums_of` for 121, and the table of retentions for 7. A mistake there, in definition and code together, is a matter for those pipelines.
-- `job.ml`, `run.ml`, `edges.ml`, `second.py` and `breaks.py`.
+- `job.ml`, from the words of a job to the arguments and from the answer to what is printed, for all eight entries. We chose tests by hand and no proof: a proof would be about this one text format, and a pipeline that uses the programs has its own input. `run.ml`, `edges.ml`, `second.py` and `breaks.py` are not proved either.
 - As in all of `native`: the compiler, z3 and the primitives of the Vox library that `build.sh` compiles with `-w -228`. The files here assume nothing beyond those of the programs that they call.
 
 ## Holes, and what holds each
@@ -58,9 +64,9 @@ What a refusal of the part below means:
 | no input meets the condition of a law | the examples run every program on inputs that are accepted. No example was made for each law |
 | the text claims too much | the list above |
 | the statement is about another value | each second statement takes the input and the answer of the program |
-| the runner is not proved | it is said so; the second program reads through it |
+| the runner is not proved | it is said so. Each argument, limit and refusal has jobs in `edges.ml`, 31 mistakes in `job.ml` are found by them, and the second program reads through it |
 | it may stop, or never end | the programs are total; the two steps that can stop are said above |
-| an assumption is hidden | warning 228 is an error, and `external` is not allowed |
+| an assumption is hidden | warning 228 is an error, and the text is searched for ways round it |
 
 ## If definition and code were wrong together
 
@@ -97,6 +103,6 @@ Which law fails, by what is wrong. The names are those at which Vox stops in `br
 
 ## Tests
 
-- `edges.ml`: 205 examples with answers found by hand, among them those of `rule.md`.
+- `edges.ml`: 439 examples with answers found by hand, among them those of `rule.md`. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
 - `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. They have maps, rows and columns that do not fit, every code of 7, gaps and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
-- `breaks.py`: 120 mistakes, 84 of them in definition and code together. Vox rejects all, so none is left for the examples. A few of these 84 stop at a proof of the program and not at a law (`area_tally`, `eight_years`, `pixel`, `ends`, `index_of`). They say nothing about the second statement.
+- `breaks.py`: 162 mistakes. Of 120 in the proved files, 84 are in definition and code together, and Vox rejects all 120. A few of these 84 stop at a proof of the program and not at a law (`area_tally`, `eight_years`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 31 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.

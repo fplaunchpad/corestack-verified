@@ -17,7 +17,9 @@
      units RUNS season N kind ... M soil ...      the curve numbers of N units, with the classes of the yearly map
      density_of year1 year2 year3 ahead ...       then as density
      index_of CLIP in out in out  N east ... M south ...  R C zone  R C map
-   A refusal is the word refused. *)
+   RUNS, HAS and CLIP are 0 or 1, and TIE is 0 lowest, 1 latest or 2 no class. A refusal of the program is the word
+   refused. A line that is no job raises [Bad]: too few or too many words, a word that is no whole number, a negative count,
+   another RUNS, HAS, CLIP or TIE, and for the index a ring or a number that the types of [Landforms] cannot hold. *)
 
 exception Bad of string
 
@@ -31,8 +33,13 @@ let answer (text : string) : string =
   let word () = match !words with [] -> raise (Bad "too few") | w :: rest -> words := rest; w in
   let int () = match int_of_string_opt (word ()) with Some v -> v | None -> raise (Bad "no number") in
   let count () = let n = int () in if n < 0 || n > 100_000_000 then raise (Bad "count") else n in
-  let row n : int iarray = let a = Array.make n 0 in for i = 0 to n - 1 do a.(i) <- int () done; Iarray.of_array a in
-  let map r c : int iarray iarray = let a = Array.make r (Iarray.of_array [||] : int iarray) in for i = 0 to r - 1 do a.(i) <- row c done; Iarray.of_array a in
+  let flag () = match int () with 0 -> false | 1 -> true | _ -> raise (Bad "neither 0 nor 1") in
+  let row n : int iarray = Iarray.of_array (Array.init n (fun _ -> int ())) in
+  let rows n (each : unit -> int iarray) : int iarray iarray = Iarray.of_array (Array.init n (fun _ -> each ())) in
+  let several n (each : unit -> int iarray iarray) : int iarray iarray iarray = Iarray.of_array (Array.init n (fun _ -> each ())) in
+  let map r c = rows r (fun () -> row c) in
+  let sized () = let r = count () in let c = count () in map r c in
+  let listed () = row (count ()) in
   let show l = String.concat " " (List.map string_of_int l) in
   let cells (a : int iarray) = List.init (Iarray.length a) (fun i -> Values.get a i) in
   let all (g : int iarray iarray) = String.concat " " (List.map (fun r -> show (cells r)) (Array.to_list (Iarray.to_array g))) in
@@ -40,12 +47,12 @@ let answer (text : string) : string =
   let plot () : Two_codes.plot = let r = count () in let c = count () in let ground = row r in { values = map r c; ground } in
   let curve (a : Curve_number.answer) = match a with
     | Number n -> string_of_int n | Holds_all -> "holds all" | No_cover -> "no cover" | No_group -> "no group" | No_season -> "no season" | Differs -> "differs" in
-  let sown (a : Sown_percent.answer) = match a with
+  let sown season ground maps = match Sown_percent.sown_percent space { maps; ground; season } with
     | Refused -> "refused" | Gap j -> "gap " ^ string_of_int j | Large j -> "large " ^ string_of_int j | Never -> "never"
     | Percent f -> "percent " ^ show [f.now; f.eight; f.percent; f.level] in
-  let tie () : Plant.Spec.tie = match int () with 0 -> Lowest | 1 -> Latest | _ -> No_class in
-  let feature make = let r = count () in let c = count () in let ground = row r in
-    match Plant.To_feature.to_feature { feature = make r c; ground } with None -> "refused" | Some m -> all m.distances in
+  let tie () : Plant.Spec.tie = match int () with 0 -> Lowest | 1 -> Latest | 2 -> No_class | _ -> raise (Bad "tie") in
+  let feature feature ground = match Plant.To_feature.to_feature { feature; ground } with None -> "refused" | Some m -> all m.distances in
+  let target values target gap side = match Plant.To_target.to_target { values; target; gap; side } with None -> "refused" | Some m -> all m.distances in
   let density y1 y2 y3 ahead =
     let gap = int () in let n = count () in
     let inside = row n in let division = row n in let s1 = row n in let s2 = row n in let s3 = row n in
@@ -65,7 +72,7 @@ let answer (text : string) : string =
     let g = Iarray.of_array (Array.map line (Iarray.to_array g)) in
     if Iarray.length g <= 40_000 then g else raise (Bad "rows") in
   let index maps =
-    let clip = int () = 1 in
+    let clip = flag () in
     let ring () : Relief.Landforms.annulus =
       let inner = int () in let outer = int () in
       if 0 <= inner && inner < outer && outer <= 100 then { inner; outer } else raise (Bad "ring") in
@@ -81,50 +88,33 @@ let answer (text : string) : string =
     | "trees" -> figure (Trees.trees space (plot ()))
     | "single" -> figure (Single.single space (plot ()))
     | "uneven" ->
-      let ground = row (count ()) in let r = count () in
-      let a = Array.make r (Iarray.of_array [||] : int iarray) in for i = 0 to r - 1 do a.(i) <- row (count ()) done;
-      let values = Iarray.of_array a in
-      figure (Trees.trees space { values; ground }) ^ " | " ^ figure (Single.single space { values; ground }) ^ " | "
-      ^ (match Plant.To_target.to_target { values; target = 6; gap = None; side = 1000 } with None -> "refused" | Some m -> all m.distances)
-    | "sown_of" ->
-      let n = count () in let season = int () in let ground = row (count ()) in
-      let maps = Array.make n (Iarray.of_array [||] : int iarray iarray) in
-      for i = 0 to n - 1 do let r = count () in let c = count () in maps.(i) <- map r c done;
-      sown (Sown_percent.sown_percent space { maps = Iarray.of_array maps; ground; season })
-    | "years" ->
-      let t = tie () in let n = count () in let ground = row (count ()) in
-      let maps = Array.make n (Iarray.of_array [||] : int iarray iarray) in
-      for i = 0 to n - 1 do let r = count () in let c = count () in maps.(i) <- map r c done;
-      (match Plant.To_feature.to_feature { feature = Settlements (t, Iarray.of_array maps); ground } with None -> "refused" | Some m -> all m.distances)
-    | "units" ->
-      let water_runs_off = int () = 1 in let season = int () in let kind = row (count ()) in let soil = row (count ()) in
-      let none : int iarray = Iarray.of_array [||] in
-      (match Curve_number.units { kind; soil; gradient = none; area = none; years = 1; water_runs_off } season with None -> "refused" | Some r -> show (cells r))
+      let ground = listed () in let values = rows (count ()) listed in
+      figure (Trees.trees space { values; ground }) ^ " | " ^ figure (Single.single space { values; ground }) ^ " | " ^ target values 6 None 1000
     | "sown" ->
       let n = count () in let season = int () in let r = count () in let c = count () in let ground = row r in
-      let maps = Array.make n (Iarray.of_array [||] : int iarray iarray) in
-      for i = 0 to n - 1 do maps.(i) <- map r c done;
-      sown (Sown_percent.sown_percent space { maps = Iarray.of_array maps; ground; season })
-    | "label" -> let runs = int () = 1 in let label = int () in let soil = int () in curve (Curve_number.of_label runs label soil)
-    | "land" -> let runs = int () = 1 in let kind = int () in let season = int () in let soil = int () in curve (Curve_number.of_land runs kind season soil)
+      sown season ground (several n (fun () -> map r c))
+    | "sown_of" -> let n = count () in let season = int () in let ground = listed () in sown season ground (several n sized)
+    | "label" -> let runs = flag () in let label = int () in let soil = int () in curve (Curve_number.of_label runs label soil)
+    | "land" -> let runs = flag () in let kind = int () in let season = int () in let soil = int () in curve (Curve_number.of_land runs kind season soil)
+    | "units" ->
+      let water_runs_off = flag () in let season = int () in let kind = listed () in let soil = listed () in
+      let none : int iarray = Iarray.of_array [||] in
+      (match Curve_number.units { kind; soil; gradient = none; area = none; years = 1; water_runs_off } season with None -> "refused" | Some r -> show (cells r))
     | "density" -> density 2005 2010 2015 1
     | "density_of" -> let y1 = int () in let y2 = int () in let y3 = int () in let ahead = int () in density y1 y2 y3 ahead
     | "target" ->
-      let r = count () in let c = count () in let target = int () in let has = int () in let gap = int () in let side = int () in
-      let values = map r c in
-      (match Plant.To_target.to_target { values; target; gap = (if has = 1 then Some gap else None); side } with None -> "refused" | Some m -> all m.distances)
-    | "roads" -> feature (fun r c -> Roads (map r c))
-    | "drainage" -> feature (fun r c -> Drainage (map r c))
+      let r = count () in let c = count () in let value = int () in let has = flag () in let gap = int () in let side = int () in
+      target (map r c) value (if has then Some gap else None) side
+    | "roads" -> let r = count () in let c = count () in let ground = row r in feature (Roads (map r c)) ground
+    | "drainage" -> let r = count () in let c = count () in let ground = row r in feature (Drainage (map r c)) ground
     | "settlements" ->
-      let t = tie () in
-      feature (fun r c -> let a = map r c in let b = map r c in let d = map r c in Settlements (t, Iarray.of_array [| a; b; d |]))
+      let t = tie () in let r = count () in let c = count () in let ground = row r in feature (Settlements (t, several 3 (fun () -> map r c))) ground
+    | "years" -> let t = tie () in let n = count () in let ground = listed () in feature (Settlements (t, several n sized)) ground
     | "index" -> index (fun () ->
         let r = count () in let c = count () in let east = row r in let south = row r in
         let area = grid (map r c) in let ground = grid (map r c) in { ground; area; east; south })
     | "index_of" -> index (fun () ->
-        let east = row (count ()) in let south = row (count ()) in
-        let sized () : Relief.Landforms_spec.grid = let r = count () in let c = count () in grid (map r c) in
-        let area = sized () in let ground = sized () in { ground; area; east; south })
+        let east = listed () in let south = listed () in let area = grid (sized ()) in let ground = grid (sized ()) in { ground; area; east; south })
     | w -> raise (Bad ("no job " ^ w)) in
   if !words <> [] then raise (Bad "too many");
   result

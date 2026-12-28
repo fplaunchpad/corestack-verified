@@ -13,8 +13,9 @@ library="library/values library/rounding library/fill library/by_key library/lev
 water="runoff/arith runoff/day runoff/spec runoff/laws runoff/kernel runoff/table balance/balance_spec join/join_spec join/join_laws join/join_kernel"
 
 # Warning 228 names each step that Vox takes without a proof. It is an error in all files but those of the library of
-# Vox, and no file here may turn a warning off.
-if grep -nE '^ *external|@warning|@@warning|Obj\.|magic' completions/*.ml; then echo "not allowed in completions" >&2; exit 1; fi
+# Vox. The next line searches the text of the files here for what could go round it: a primitive, an [assume], a way to
+# another type, and every attribute but [@def], [@def transparent] and [@@decreases ...], as others can turn a warning off.
+if grep -nE 'external|assume|Obj|[Mm]agic|Marshal|unsafe|\[%|\{%|\[@' completions/*.ml* | sed -E 's/\[@def( transparent)?\]//g; s/\[@@decreases //g' | grep -E 'external|assume|Obj|[Mm]agic|Marshal|unsafe|\[%|\{%|\[@'; then echo "not allowed in completions" >&2; exit 1; fi
 checked="-w +228 -warn-error +228"
 
 # single FILE ...: checks files in the main folder. packed NAME FILE ...: checks files as parts of the module NAME.

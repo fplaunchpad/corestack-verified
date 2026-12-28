@@ -1,6 +1,8 @@
 """Apply one deliberate mistake at a time. Vox has to reject it, or else the examples have to find it.
 
-Run build.sh first. breaks.py [WORDS] runs only the mistakes with WORDS in their line. Kinds: code, definition, both.
+Run build.sh first. breaks.py [WORDS] runs only the mistakes with WORDS in their line. Kinds: code, definition, both, runner, text.
+"runner" is in job.ml, which has no proof, so only an example can tell. "text" is a way round warning 228, and the search
+in build.sh has to stop it before anything is compiled.
 "both" is the same mistake in the definition and in the code, so that only the second statement or an example can tell."""
 import pathlib, re, shutil, subprocess, sys, tempfile, os
 from concurrent.futures import ThreadPoolExecutor
@@ -136,6 +138,50 @@ B = [
  ('121', 'the half is taken away', 'both', [('position_index', '(q - 500)\n\nlet[@def] cell_is', '(q + 500)\n\nlet[@def] cell_is'), ('position_index', '4_000_000_001 + 500 in', '4_000_000_001 - 500 in')]),
  ('121', '0 for a pixel without a position', 'both', [('position_index', 'if t = none () then none ()\n', 'if t = none () then 0\n')]),
  ('all', 'a primitive with a false refinement', 'code', [('two_codes', 'open Values\n', 'open Values\nexternal seven : int -> {v : int | v = 7} @@ total = "%identity"\n')]),
+ # in the runner
+ ('106', 'more than 40,000 columns is a bad line', 'runner', [('job', 'n > 100_000_000', 'n > 40_000')]),
+ ('106', 'rows and columns are exchanged', 'runner', [('job', 'let plot () : Two_codes.plot = let r = count () in let c = count () in', 'let plot () : Two_codes.plot = let c = count () in let r = count () in')]),
+ ('106', '255 is read as outside', 'runner', [('job', 'let row n : int iarray = Iarray.of_array (Array.init n (fun _ -> int ())) in', 'let row n : int iarray = Iarray.of_array (Array.init n (fun _ -> match int () with 255 -> -1 | v -> v)) in')]),
+ ('106', '-9999 is read as outside', 'runner', [('job', 'let row n : int iarray = Iarray.of_array (Array.init n (fun _ -> int ())) in', 'let row n : int iarray = Iarray.of_array (Array.init n (fun _ -> match int () with -9999 -> -1 | v -> v)) in')]),
+ ('106', 'the area without data is not printed', 'runner', [('job', 'show [f.cm2; f.m2; f.unknown]', 'show [f.cm2; f.m2; 0]')]),
+ ('116', 'adds the classes 8 and 10', 'runner', [('job', 'figure (Single.single space (plot ()))', 'figure (Two_codes.both space 8 10 (plot ()))')]),
+ ('116', 'is the area of trees', 'runner', [('job', 'figure (Single.single space (plot ()))', 'figure (Trees.trees space (plot ()))')]),
+ ('58', 'a season below 0 is the first year', 'runner', [('job', 'let n = count () in let season = int () in let r', 'let n = count () in let season = max 0 (int ()) in let r')]),
+ ('58', 'the year of a gap counted from 1', 'runner', [('job', '"gap " ^ string_of_int j', '"gap " ^ string_of_int (j + 1)')]),
+ ('58', 'the two areas are exchanged', 'runner', [('job', 'show [f.now; f.eight;', 'show [f.eight; f.now;')]),
+ ('7', 'soil 255 is read as 0', 'runner', [('job', 'let label = int () in let soil = int () in curve', 'let label = int () in let soil = (match int () with 255 -> 0 | v -> v) in curve')]),
+ ('7', 'soil 255 of the yearly map is read as 0', 'runner', [('job', 'let season = int () in let soil = int () in curve', 'let season = int () in let soil = (match int () with 255 -> 0 | v -> v) in curve')]),
+ ('7', 'season and class are exchanged', 'runner', [('job', 'Curve_number.of_land runs kind season soil', 'Curve_number.of_land runs season kind soil')]),
+ ('7', 'units: the season is kept in 0 to 2', 'runner', [('job', 'water_runs_off } season with', 'water_runs_off } (max 0 (min 2 season)) with')]),
+ ('7', 'units: the switch for water is not read', 'runner', [('job', 'years = 1; water_runs_off }', 'years = 1; water_runs_off = false }')]),
+ ('193', 'any value but 0 is inside', 'runner', [('job', 'let inside = row n in', 'let inside = Iarray.of_array (Array.map (fun v -> if v = 0 then 0 else 1) (Iarray.to_array (row n))) in')]),
+ ('193', 'the second and the third year are exchanged', 'runner', [('job', 'let s2 = row n in let s3 = row n in', 'let s3 = row n in let s2 = row n in')]),
+ ('193', 'a gap above 2 is 2', 'runner', [('job', 'let gap = int () in let n = count () in', 'let gap = min 2 (int ()) in let n = count () in')]),
+ ('193', 'ahead is always 1', 'runner', [('job', 'year3 = Bigint.of_int y3; gap; ahead }', 'year3 = Bigint.of_int y3; gap; ahead = (let _ = ahead in 1) }')]),
+ ('193', 'test and application are exchanged', 'runner', [('job', '[b.test.fitted; b.test.predicted; b.application.fitted; b.application.predicted]', '[b.application.fitted; b.application.predicted; b.test.fitted; b.test.predicted]')]),
+ ('203', 'a negative value for no data is not used', 'runner', [('job', 'if has then Some gap', 'if has && gap >= 0 then Some gap')]),
+ ('203', 'the value for no data always counts', 'runner', [('job', 'if has then Some gap else None', '(let _ = has in Some gap)')]),
+ ('203', 'a width below 1 is 1', 'runner', [('job', 'let gap = int () in let side = int () in', 'let gap = int () in let side = max 1 (int ()) in')]),
+ ('222', 'the years are read latest first', 'runner', [('job', 'let several n (each : unit -> int iarray iarray) : int iarray iarray iarray = Iarray.of_array (Array.init n (fun _ -> each ())) in', 'let several n (each : unit -> int iarray iarray) : int iarray iarray iarray = let a = Array.init n (fun _ -> each ()) in Iarray.of_array (Array.init n (fun j -> a.(n - 1 - j))) in')]),
+ ('222', 'lowest and latest are exchanged', 'runner', [('job', '0 -> Lowest | 1 -> Latest', '0 -> Latest | 1 -> Lowest')]),
+ ('222', 'drainage is read as roads', 'runner', [('job', 'feature (Drainage (map r c)) ground', 'feature (Roads (map r c)) ground')]),
+ ('121', 'a height of -9999 is no height', 'runner', [('job', 'let cell v : Relief.Landforms_spec.cell =', 'let cell v : Relief.Landforms_spec.cell = let v = if v = -9999 then -1_000_000_000_000 else v in')]),
+ ('121', 'the two rings are exchanged', 'runner', [('job', 'let small = ring () in let large = ring () in', 'let large = ring () in let small = ring () in')]),
+ ('121', 'the two maps are printed the other way round', 'runner', [('job', 'show_grid o.small @ show_grid o.large', 'show_grid o.large @ show_grid o.small')]),
+ ('121', 'the sizes to the south are those to the east', 'runner', [('job', 'let south = row r in', 'let south = (let _ = row r in east) in')]),
+ ('121', 'the rings always see the zone alone', 'runner', [('job', 'let clip = flag () in', 'let clip = (let _ = flag () in true) in')]),
+ # ways round warning 228
+ ('all', 'a primitive after ;;', 'text', [('trees', 'open Values\n', 'open Values\n;; external five : int -> {v : int | v = 5} @@ total = "%identity"\n')]),
+ ('all', 'the warning turned off for the file', 'text', [('trees', 'open Values\n', 'open Values\n[@@@warning "-228"]\n')]),
+ ('all', 'the same with the long name', 'text', [('trees', 'open Values\n', 'open Values\n[@@@ocaml.warning "-228"]\n')]),
+ ('all', 'the same with spaces and a comment', 'text', [('trees', 'open Values\n', 'open Values\n[@@@ (* *) ocaml . warning "-228"]\n')]),
+ ('all', 'the same with warnerror', 'text', [('trees', 'open Values\n', 'open Values\n[@@@ocaml.warnerror "-228"]\n')]),
+ ('all', 'the warning turned off for one value', 'text', [('trees', 'open Values\n', 'open Values\nlet seven = (7 [@ocaml.warning "-a"])\n')]),
+ ('all', 'the attribute after an allowed one', 'text', [('trees', 'open Values\n', 'open Values\nlet[@def] seven (_ : int) = 7 [@@warning "-228"]\n')]),
+ ('all', 'the attribute over two lines', 'text', [('trees', 'open Values\n', 'open Values\n[@@@\nocaml.warning "-228"]\n')]),
+ ('all', 'a primitive in a module', 'text', [('trees', 'open Values\n', 'open Values\nmodule M = struct external five : int -> {v : int | v = 5} = "%identity" end\n')]),
+ ('all', 'a value of another type', 'text', [('trees', 'open Values\n', 'open Values\nmodule O = Obj\nlet five : {v : int | v = 5} = O.magic 7\n')]),
+ ('all', 'an extension', 'text', [('trees', 'open Values\n', 'open Values\n[%%ocaml.error "x"]\n')]),
 ]
 def compile_(folder, *args): return subprocess.run([voxc, *args], cwd=folder, capture_output=True, text=True)
 def one(b):
@@ -143,10 +189,16 @@ def one(b):
     if len(sys.argv) > 1 and not all(w in f'{entry} {name} {kind}' for w in sys.argv[1:]): return None
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)/'b'; shutil.copytree(out, t)
-        text = {f: (here/f'{f}.ml').read_text() for f in ORDER}
+        text = {f: (here/f'{f}.ml').read_text() for f in [*ORDER, 'job']}
         for f, old, new in changes:
             if old not in text[f]: return b, 'NOT FOUND in the text: ' + old
             text[f] = text[f].replace(old, new)
+        if kind == 'text':
+            (t/'completions').mkdir()
+            for f in text: (t/'completions'/f'{f}.ml').write_text(text[f])
+            search = next(l for l in (here/'build.sh').read_text().splitlines() if l.startswith('if grep'))
+            r = subprocess.run(['bash', '-c', search], cwd=t, capture_output=True, text=True)
+            return b, 'stopped by the search in the text' if r.returncode == 1 and 'not allowed' in r.stderr else 'MISSED ' + r.stderr[:100]
         # the changed files, and those after them that use them
         uses = {'two_codes': ['trees', 'single', 'sown_percent'], 'distances': ['to_target', 'to_feature']}
         todo = [f for f in ORDER if f in files or any(f in uses.get(g, []) for g in files)]
@@ -166,12 +218,12 @@ def one(b):
             names = [w.split('/')[-1] for g in line.split(f'packed {p.capitalize()}')[1].split(';;')[0].split() for w in ([g] if '{' not in g else g[g.find('{') + 1:-1].split(','))]
             r = compile_(t/f'{p}_part', '-I', '..', '-O3', '-pack', '-o', f'../{p}.cmx', *[f'{n}.cmx' for n in names])
             if r.returncode: return b, 'PACK: ' + r.stderr[:200]
-        cmx = LINK
+        cmx = LINK; (t/'job.ml').write_text(text['job'])
         (t/'told.ml').write_text((here/'told.ml').read_text())
         r = compile_(t, '-w', '+228', '-warn-error', '+228', '-O3', '-c', 'told.ml')
         if r.returncode: return b, 'rejected at told.ml:' + (re.search(r'lines? (\d+)', r.stderr) or ['', '?'])[1] if 'could not be proved' in r.stderr else 'NOT A PROOF: told ' + r.stderr[:200]
         r = compile_(t, '-O3', *cmx, 'job.ml', 'edges.ml', '-o', 'edges')
-        if r.returncode: return b, 'LINK: ' + r.stderr[:200]
+        if r.returncode: return b, 'NOT COMPILED: ' + r.stderr[:200]
         r = subprocess.run([t/'edges'], capture_output=True, text=True)
         if r.returncode: return b, f'found by an example ({r.stdout.count("WRONG")} wrong)'
         return b, 'nothing changed' if name == 'nothing changed' else 'MISSED'
@@ -181,7 +233,7 @@ with ThreadPoolExecutor(2) as pool:
     for r in pool.map(one, B):
         if r is None: continue
         (entry, name, kind, _), what = r
-        print(f'{entry:4} {kind:11} {name:45} {what}', flush=True)
-        ok = what.startswith(('rejected', 'found')) or what == 'nothing changed'; bad += not ok
+        print(f'{entry:4} {kind:11} {name:52} {what}', flush=True)
+        ok = what.startswith(('rejected', 'found', 'stopped')) or what == 'nothing changed'; bad += not ok
         if entry != '-': count[what.split()[0]] = count.get(what.split()[0], 0) + 1
 print(count, 'all found' if not bad else f'{bad} WRONG'); sys.exit(bad > 0)

@@ -65,7 +65,7 @@ Input: one map for each year from 2017 on, at least eight, the ground areas, and
    When all these years are fine and the usual land is 0, the reason is `never`. So a gap comes before `large` in one year, an earlier year before a later one, and both before `never`.
 6. Refused: fewer than eight maps, a season that is not among them, a map that 106 refuses, or two maps that do not have the same pixels outside.
 
-CHOICE: the denominator and the classes, as said above. CHOICE: the order of the reasons. CHOICE: one pixel without data in a year that is needed stops the percent. The local code takes shares of the pixels with data instead. CHOICE: the eight years are fixed, so the season can be one of them. CHOICE: 75 percent exactly is severe and 85 percent exactly is none, as in the rule of the drought pipeline.
+CHOICE: the denominator and the classes, as said above. CHOICE: the order of the reasons. CHOICE: no percent when more than 5,000 square kilometres are sown. This limit is ours, so that the percent fits a machine number; CoRE Stack has none. CHOICE: one pixel without data in a year that is needed stops the percent. The local code takes shares of the pixels with data instead. CHOICE: the eight years are fixed, so the season can be one of them. CHOICE: 75 percent exactly is severe and 85 percent exactly is none, as in the rule of the drought pipeline.
 
 Examples (pixels of 100 cm2; "8 years of" gives the usual map):
 
@@ -86,7 +86,7 @@ Examples (pixels of 100 cm2; "8 years of" gives the usual map):
 
 ## 7 scs-curve-number-lookup
 
-CoRE Stack: `computing/mws/run_off.py` 197-203 and 230-276 (Earth Engine), `computing/hydrology_gpu/algorithms/runoff.py` 252-271 (GPU).
+CoRE Stack: `computing/mws/run_off.py` 197-203 and 230-276 (Earth Engine), `computing/hydrology_gpu/algorithms/runoff.py` 252-271 (GPU), and `computing/hydrology_gpu/lulc_mapping.py` 97-137, which gives the yearly map its covers.
 
 Input: a cover and a soil. The cover is a label of Dynamic World, or a class of the yearly map with a season. The soil is a code of the soil map: 1 to 4 for A to D, 11 to 14 for the same groups with high ground water, 0 for no code.
 
@@ -100,13 +100,29 @@ Input: a cover and a soil. The cover is a label of Dynamic World, or a class of 
 | crops | 64 | 75 | 82 | 85 |
 | built-up | 82 | 88 | 91 | 93 |
 
+   A class of the yearly map has this cover in kharif (July to October), rabi (November to February) and summer (March to June). Classes 1 to 13 have the same cover in `lulc_mapping.py`:
+
+| Class | Kharif | Rabi | Summer |
+|---|---|---|---|
+| 1 built-up | built-up | built-up | built-up |
+| 2, 3, 4 water in one, two, three seasons | water | water | water |
+| 5 cropland, season not known | shrub | shrub | shrub |
+| 6 trees, 13 plantation | trees | trees | trees |
+| 7 bare | bare | bare | bare |
+| 8 one crop, in kharif | crops | shrub | shrub |
+| 9 one crop, in another season | shrub | crops | shrub |
+| 10 two crops | crops | crops | shrub |
+| 11 three crops | crops | crops | crops |
+| 12 shrub | shrub | shrub | shrub |
+| any other | none | none | none |
+
 2. Codes 11 to 14 count as A to D, and code 0 as D, as the runoff stage has it.
 3. Water and flooded land. A curve number n says that the ground retains 25,400 / n - 254 mm. CoRE Stack has 0 there, which would be a retention without an end; in its code 0 stands for "no runoff", and the same 0 stands for a missing soil or cover. The runoff stage has a switch. When the rain on water runs off, water retains nothing, and the number for that is 100. When water holds all rain, no curve number says so, and the answer is `holds all` and not a number.
 4. No number: `no season` for a season that is not 0 (kharif), 1 (rabi) or 2 (summer), `no cover` for snow (8) and every other label or class, `no group` for another code of the soil. They are looked at in this order.
 5. The runoff stage does not read these numbers but a table of retentions made from them. The program reads that table as well, for the two bins of slope that meet at 5 percent, and gives the number only when it is the one whole number that lies between the two. Otherwise it answers `differs`.
 6. For many units at once (`units`) the answers are numbers: the curve number, 0 for water that holds all rain, and -1 for every other reason. Refused: a season that there is not, or lists of classes and of soils with different lengths.
 
-CHOICE: 100 or `holds all` for water; it follows the switch of the runoff stage. CHOICE: soil without a code counts as D, the group with the most runoff. The Earth Engine code gives it 0 and so no runoff. CHOICE: codes 11 to 14 as if drained, A to D, as Earth Engine has them; the GPU code counts them all as D. CHOICE: another code of the soil has no group; Earth Engine gives it 0, and the GPU code counts every code above 4 as D. CHOICE: snow has no number; Earth Engine gives it 0, and the GPU code counts it as bare ground.
+CHOICE: 100 or `holds all` for water; it follows the switch of the runoff stage. CHOICE: soil without a code counts as D, the group with the most runoff. The Earth Engine code gives it 0 and so no runoff. CHOICE: codes 11 to 14 as if drained, A to D, as Earth Engine has them; the GPU code counts them all as D. CHOICE: another code of the soil has no group; Earth Engine gives it 0, and the GPU code counts every code above 4 as D. CHOICE: snow has no number; Earth Engine gives it 0, and the GPU code counts it as bare ground. CHOICE: any other label or class has no number. In the GPU code a label above 7 is bare ground and one below 0 is water, and a class of the yearly map that is not 1 to 13, the background 0 among them, is shrub.
 
 Examples: trees on A 30; crops on B 75; built-up land on code 14 is 93; grass on code 0 is 80; water on A is 100 when its rain runs off and `holds all` when not; snow `no cover`; crops on code 5 `no group`; class 8 (one crop, in kharif) on B is 75 in kharif and 61, as shrub, in rabi; the same class in season 3 `no season`.
 
@@ -114,7 +130,7 @@ Examples: trees on A 30; crops on B 75; built-up land on code 14 is 93; grass on
 
 CoRE Stack: `computing/forest_additionality/AllocationTool.py` 145-164 and 210-228.
 
-Input: that of `native/deforestation`: for each pixel inside or outside, a division from 0 to 999, forest or not or not known in three years, and the distance from the edge of the forest in each year. The classes of distance, the regions and the rates are those of `deforestation/rule.md`. A region is a class of distance in a division. A pixel has 25 m by 25 m, which is 625,000,000 square millimetres.
+Input: that of `native/deforestation`: for each pixel inside or outside, a division from 0 to 999, forest or not or not known in three years, and the distance from the edge of the forest in each year. The classes of distance, the regions and the rates are those of `experiments/pipelines/D/rule.md`, sections 4 to 6. A region is a class of distance in a division. A pixel has 25 m by 25 m, which is 625,000,000 square millimetres.
 
 There are two stages. The test learns from the first to the second year and predicts from the second. The application learns from the first to the third year and predicts from the third. Each gives two maps, before anything is adjusted to an amount.
 
@@ -180,7 +196,7 @@ Input: a feature and the ground area of a pixel of each row, from 1 to 2,000,000
 4. -1 everywhere when no pixel is marked.
 5. Refused: as in 203, with the ground area for the width, or maps of different shapes, or not three years.
 
-CHOICE: the tie. Earth Engine does not say which class it takes. CHOICE: the search goes over the whole map. CoRE Stack gives no neighbourhood, so Earth Engine looks 256 pixels far; what it gives beyond is not known. CHOICE: the maps are taken as they are given. The raster code clips the land cover to the region (`site_suitability_raster.py` 522), so it does not see settlements outside; `site_properties.py` does not clip. CHOICE: roads are given as a map with 1. How a line becomes pixels is not part of this rule.
+CHOICE: the tie. Earth Engine does not say which class it takes. CHOICE: three years. The raster code takes all years of the request (`site_suitability_raster.py` 513-526), whatever their number. Its caller asks for the last three (`site_suitability_vector.py` 92), and so do the distances of the sites (285). CHOICE: a year without a class from 1 to 13 has no vote. In CoRE Stack only a pixel that the image masks has none; a value 0, where it is not masked, votes as any other class. CHOICE: the search goes over the whole map. CoRE Stack gives no neighbourhood, so Earth Engine looks 256 pixels far; what it gives beyond is not known. CHOICE: the maps are taken as they are given. The raster code clips the land cover to the region (`site_suitability_raster.py` 522), so it does not see settlements outside; `site_properties.py` does not clip. CHOICE: roads are given as a map with 1. How a line becomes pixels is not part of this rule.
 
 Examples (pixels of 1,000,000 cm2, 10 m, unless said):
 
