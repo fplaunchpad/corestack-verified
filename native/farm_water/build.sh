@@ -1,12 +1,17 @@
-#!/bin/bash
+#!/bin/bash -p
 # Checks everything, links the runner to native/build/farm_water/farm_water, and tests it. order.txt has the files in their order: vox/ is the array
 # library of Vox, zones/ is native/zones, and the others are in this folder.
 #   ONLY=proof   no program and no tests
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
+#   PYTHON       another interpreter, which needs OTHER_VOX=1 too
+# It runs itself again with nothing of the caller's settings but these, HOME, TMPDIR and the folder of z3, which comes last in PATH. [-p] keeps bash
+# from reading BASH_ENV and from taking functions out of the settings.
+if [ "$1" != clean ]; then
+  z3=$(command -v z3 || echo /usr/bin/z3)
+  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="/usr/bin:/bin:/usr/sbin:/sbin:$(/usr/bin/dirname "$z3")" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0" clean
+fi
 set -e; cd "$(dirname "$0")/.."; mkdir -p build/farm_water; native=$PWD; out=$native/build/farm_water; vox=$native/../.tools/vox
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
-# Settings that change what the compiler or Python does, or let the compiler take an answer from an earlier run.
-unset OCAMLPARAM VOX_VERIFY_CACHE OCAMLLIB CAMLLIB PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
 VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
@@ -17,13 +22,16 @@ done <<END
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
-[ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler or solver:$other"; exit 1; }
-finish() { [ -z "$other" ] || echo "checked by another compiler or solver than the known one:$other"; exit 0; }
+# The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
+python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
+echo "$python $("$python" -I --version)"
+[ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
+finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec rule_spec question_spec text_spec scan program text_laws plain place_laws refusal_laws month_laws index_laws drought_laws whole_laws unique_laws same_laws mosaic_spec mosaic mosaic_plain mosaic_laws mosaic_unique"
 [ "$(tr '\n' ' ' < farm_water/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
-steps=$(python3 -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
+steps=$("$python" -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/farm_water/'; grep '^zones/' farm_water/order.txt | sed 's#.*#^native/&\\.ml:#')
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
@@ -74,8 +82,8 @@ for m in $(cat farm_water/order.txt); do
 done
 cp farm_water/run.ml $out/; cd $out; $voxc $strict -c contract.ml
 # Every function is total, also one that nothing uses, and no module has the name of a file.
-python3 -I $native/farm_water/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
+"$python" -I $native/farm_water/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o farm_water
-for t in examples effects runner_test; do python3 -I $native/farm_water/$t.py $out/farm_water; done
+for t in examples effects runner_test; do "$python" -I $native/farm_water/$t.py $out/farm_water; done
 finish

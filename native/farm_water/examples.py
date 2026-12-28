@@ -148,6 +148,71 @@ def reasons(first, dry):
 pairs('section 5', record, list(reasons(51, True)), lambda f: [5, f['need'], f['dry'], f['n'], *f['v']], lambda n, q, w: put(n, q, str(w))); pairs('section 6', record, list(reasons(61, False)), lambda f: [6, f['need'], 1, f['n'], *f['v']], lambda n, q, w: put(n, q, str(w)))
 put('1001 years, and as many numbers', often(1, 1, *[a] * 1001), '53'); put('kind 2', types(1, 2, a), '2'); put('kind -1', types(1, -1, a), '2'); put('need 4 and dry 4', often(4, 4, c), [0, *none(1)])
 
+# {1 Each place of each loop, and the last limits}
+# Maps. 10^8 pixels are a size that is taken, so the length is what is wrong.
+for k, b, p, w in ((1, 1, 10 ** 8, 22), (1, 1, 10 ** 8 + 1, 21), (100, 1, 1, 22), (101, 1, 1, 21), (1, 100, 1, 22), (1, 101, 1, 21), (100, 100, 10 ** 8, 22)): maps(f'{k} maps, {b} bands, {p} pixels, and one value', [0, 0, k, b, p] + [b, p] * k + [5], w)
+for i in range(200): maps(f'the shape of map {i // 2 + 1} of 100, {i % 2}', [0, 0, 100, 1, 1] + [2 if j == i else 1 for j in range(200)] + [5] * 100, 22)
+for i in range(27): maps(f'value {i} of 27', [0, 0, 3, 3, 3] + [3, 3] * 3 + [10 ** 12 + 1 if j == i else 5 for j in range(27)], 23)
+# Pixel p has its first good value in map p + 1 of 100, and none in the last pixel. Every map behind it has another value.
+stairs = [[[1000 * k + p if p < k and p < 100 else M for p in range(101)]] for k in range(1, 101)]
+for by in (0, 1): maps(f'each of 100 maps is the first once, {by}', rasters(1, by, *stairs), [(1000 * (p + 1) + p, p + 1) for p in range(100)] + [(M, 0)])
+# Pixel p of the first map has a value in band p + 1 of 100 alone. The second map has one everywhere.
+one_band = [[p if p == j else M for p in range(101)] for j in range(100)]; seven = [[7] * 101] * 100
+maps('each of 100 bands settles the map once', rasters(1, 1, one_band, seven), [(p, 1) if p == j else (7, 2) if p == 100 else (M, 0) for j in range(100) for p in range(101)])
+maps('each of 100 bands alone', rasters(1, 0, one_band, seven), [(p, 1) if p == j else (7, 2) for j in range(100) for p in range(101)])
+
+# Section 3. The leap years from 1904 to 2096, 2000 with them. The year y has the February of y + 1.
+for y in range(1900, 2099):
+    leap = y + 1 in range(1904, 2097, 4); put(f'February of crop year {y}', correct(0, y, 0, *alone(8, 1)), fixed(alone(8, 1), 28 + leap, 1, alone(8, T), T * (28 + leap))); put(f'the days of crop year {y}', correct(2, y, 0, *alone(1, 1)), fixed(alone(1, 1), 365 + leap, 1, alone(1, T), T * 31 * (365 + leap), 31))
+# December without AET has 0.18 x. With x 25 that is 4.5 units a day: in 31 days 139.5, and over 365 days 1,642.5. A half goes up. With x 24 it is 4.32 a day, and 133.92.
+half45 = alone(6, 45 * 10 ** 9)
+put('139.5 in the year', correct(0, 2018, 25, *alone(6, 0)), fixed(alone(6, 5), 140, 1, half45, 31 * 45 * 10 ** 9)); put('1,642.5 in the year', correct(2, 2018, 25, *alone(6, 0)), fixed(alone(6, 5), 1643, 1, half45, 31 * 45 * 10 ** 9 * 365, 31)); put('133.92 in the year', correct(0, 2018, 24, *alone(6, 0)), fixed(alone(6, 4), 134, 1, alone(6, 432 * 10 ** 8), 31 * 432 * 10 ** 8)); put('27.9 and 5.58 in the year', correct(0, 2018, 1, *alone(6, 0)), fixed(alone(6, 0), 6, 1, alone(6, 18 * 10 ** 8), 31 * 18 * 10 ** 8))
+# AET 1 in September and 0 in November, of 30 days each: half a unit a day. Over 365 days that is 182.5, up to 183, and over 366 days 183.
+put('182.5 with scale', correct(2, 2018, 0, X, X, 1, X, 0, *[X] * 7), fixed([X, X, 1, X, 0] + [X] * 7, 183, 2, [X, X, T, X, 0] + [X] * 7, 30 * T * 365, 60)); put('183 with scale', correct(2, 2019, 0, X, X, 1, X, 0, *[X] * 7), fixed([X, X, 1, X, 0] + [X] * 7, 183, 2, [X, X, T, X, 0] + [X] * 7, 30 * T * 366, 60))
+for g in (0, 1, 2):
+    put(f'water 0 is no missing year, {g}', correct(g, 2018, 0, *[0] * 12), fixed([0] * 12, 0, 12, [0] * 12, 0, 365 if g == 2 else 1))
+    put(f'one month with 0, {g}', correct(g, 2018, 0, *alone(1, 0)), fixed(alone(1, 0), X if g == 1 else 0, 1, alone(1, 0), *((M, 1) if g == 1 else (0, 31 if g == 2 else 1))))
+    for i in range(1, 13):
+        d = days(2018, False); without = [X if j == i else 1 for j in range(1, 13)]; first = [1 if j <= i else X for j in range(1, 13)]
+        for name, l in ((f'all but month {i}', without), (f'the first {i} months', first)):
+            n = l.count(1); t = sum(v for v, a in zip(d, l) if a == 1); there = n == 12 or g != 1; put(f'{name}, {g}', correct(g, 2018, 0, *l), fixed(l, (365 if g == 2 else t) if there else M, n, [T if a == 1 else X for a in l], *((T * t * 365, t) if g == 2 else (T * t, 1) if there else (M, 1))))
+for i in range(12): put(f'AET above in month {i + 1}', correct(0, 2018, 0, *[10 ** 6 + 1 if j == i else 5 for j in range(12)]), '33'); put(f'AET at its limit in month {i + 1}', correct(0, 2018, 0, *alone(i + 1, 10 ** 6)), fixed(alone(i + 1, 10 ** 6), 10 ** 6 * d[i], 1, alone(i + 1, 10 ** 16), 10 ** 16 * d[i]))
+
+# Section 4, each month alone, for each choice of the water: a quarter, a half and 1, and just above each.
+for i in range(1, 13):
+    for a, m, e, rounded_, cut in ((10000, 2500, 2, 2, 0), (10001, 2500, 1, 2, 0), (20000, 5000, 1, 1, 0), (20001, 5000, 0, 1, 0), (40000, 10000, 0, 0, 0), (40001, 10000, 0, 0, 1)):
+        for w in (0, 1, 2): put(f'month {i}, AET {a}, water {w}', adequacy({i: (a, 40000, a * T)}, w, i % 2), indices({i: (m, rounded_ if i % 2 else e)}, m if i < 5 else X, cut=cut))
+    put(f'mixed with AET alone in month {i}', adequacy({i: (20000, 40000, X)}, 2), indices({i: (5000, 1)}, 5000 if i < 5 else X)); put(f'mixed with W alone in month {i}', adequacy({i: (X, 40000, 20000 * T)}, 2), indices({i: (5000, 1)}, 5000 if i < 5 else X)); put(f'PET 0 in month {i}', adequacy({i: (5, 0, 5)}, 0), indices({}))
+    put(f'the first {i} months are cut', adequacy({j: (2, 1, X) for j in range(1, i + 1)}, 0), indices({j: (10000, 0) for j in range(1, i + 1)}, 10000, cut=i))
+    for j, n, high, why in ((0, 'AET', 10 ** 6, 42), (1, 'PET', 10 ** 6, 42), (2, 'W', 5 * 10 ** 16, 43)):
+        for v in (-1, high + 1): q = [5, 5, 5]; q[j] = v; put(f'{n} {v} in month {i}', adequacy({i: tuple(q)}), str(why))
+# Each choice of the months that are there, with MAI 1, 2, 4 and 8: the sum over how many.
+for there in itertools.product((0, 1), repeat=4):
+    l = {i: 2 ** (i - 1) for i in range(1, 5) if there[i - 1]}; put(f'a season of {sorted(l)}', adequacy({i: (v, 10000, X) for i, v in l.items()}, 0), indices({i: (v, 2) for i, v in l.items()}, {0: X, 1: 1, 2: 2, 3: 2, 4: 4, 5: 3, 6: 3, 7: 2, 8: 8, 9: 5, 10: 5, 11: 4, 12: 6, 13: 4, 14: 5, 15: 4}[sum(l.values())]))
+put('a half of four months', adequacy({i: (v, 10000, X) for i, v in ((1, 1), (2, 1), (3, 0), (4, 0))}, 0), indices({1: (1, 2), 2: (1, 2), 3: (0, 2), 4: (0, 2)}, 1))
+put('a year of 0', year(1, X, 5, 0), indices({}, year=0)); put('a year just above 1', year(1, X, 5, 5 * T + 1), indices({}, year=10000)); put('a year just below 1', year(1, X, 5, 5 * T - 1), indices({}, year=10000)); put('PET of the year 0, corrected', year(1, 5, 0, 5), indices({}))
+
+# Sections 5 and 6, with 1,000 years, and each place of a year.
+a, b, c, d, e = five
+put('1,000 years, type', types(1, 0, *[a] * 1000), [0, 2, 1000, 1000, 100, 6000, *none(1000)]); put('1,000 years, worst', types(4, 1, *[b] * 1000), [0, *none(1000), 2, 1000, 1000, 100, 5750]); put('1,001 years, type', types(1, 0, *[a] * 1001), '62')
+for name, l in (('first', [a] + [c] * 999), ('last', [c] * 999 + [a])): put(f'the {name} of 1,000 years', often(1, 1, *l), [0, 2, 1000, 1, 100000, 6000]); put(f'the {name} of 1,000 years, type', types(1, 0, *l), [0, 2, 1000, 1, 100000, 6000, *none(1000)])
+for sec in (5, 6):
+    for y in range(3):
+        for i in range(8):
+            for v in ((-1, 10001) if i % 2 == 0 else (-1, 3)): l = [5, 1] * 12; l[8 * y + i] = v; put(f'section {sec}, year {y + 1}, place {i + 1} is {v}', [sec, 1, 1, 3, *l], str(sec * 10 + 5 - (sec == 6)))
+            l = [5, 1] * 12; l[8 * y + i] = X; put(f'section {sec}, year {y + 1}, place {i + 1} alone is missing', [sec, 1, 1, 3, *l], str(sec * 10 + 6 - (sec == 6)))
+for y in ([M] * 7 + [0], [M] * 7 + [2], [M] * 6 + [5, M]): put(f'the last month is half there {y[6:]}', often(1, 1, a, y), '56')
+for v in (0, 10000): put(f'MAI {v}', often(1, 1, one_year(*[(v, 1)] * 4)), [0, 2, 1, 1, 100, v])
+# Each class with each number of months, each need, and each figure at a half: 9 years with 8 have 112.5, and MAI 0 and 1 have 0.5.
+nothing_twice = [0, *nothing, *nothing]
+for k in (1, 2):
+    side = lambda l, n: [0, *l, *none(n)] if k == 1 else [0, *none(n), *l]
+    for kind in (0, 1):
+        for n in range(1, 5):
+            for need in range(1, 5): put(f'class {k}, kind {kind}, {n} months, need {need}', types(need, kind, one_year(*[(6000, k)] * n, *[(X, X)] * (4 - n))), side([2, 1, 1, 100, 6000], 1) if need <= n else nothing_twice)
+        put(f'class {k}, kind {kind}, 8 of 9', types(1, kind, *[one_year(*[(5, k)] * 4)] * 8, c), side([2, 9, 8, 113, 5], 9)); put(f'class {k}, kind {kind}, a mean of 1 / 2', types(1, kind, one_year((0, k), (1, k), (X, X), (X, X))), side([2, 1, 1, 100, 1], 1))
+        put(f'class {k}, kind {kind}, a mean of means', types(1, kind, one_year((6000, k), *[(X, X)] * 3), one_year(*[(1000, k)] * 4)), side([2, 2, 2, 100, 3500], 2))
+
 # {1 Lines}
 for l, w in (('', '2'), (' ', '2'), ('3', '2'), ('5 1 1', '2'), ('6 1 1', '2'), ('5 1 1 0', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('7 1 1 0', '2'), ('2 1 1 0', '2'), ('0', '2'), ('-3 1 1 0', '2'), ('5 1 1 0 x', '1'), ('5 1 1.0 0', '1'), ('5 +1 1 0', '1'), ('5 1 1 -', '1'), ('5 1 1 --1', '1'), ('5 1 1 -0', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('05 01 001 00', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('  5\t1  1 0 \r', '0 0 0 0 -1000000000000000000 -1000000000000000000'), ('5 0 9 1001', '51'), ('5 1 9 1001', '52'), ('5 1 1 1001', '53'), ('5 5-1 1 0', '1')): put(f'line {l!r}', l, w)
 

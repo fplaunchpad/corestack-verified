@@ -50,6 +50,11 @@ with tempfile.TemporaryDirectory(prefix='farm-water-') as t:
         names = {p.name for p in t.iterdir()}; go(i, o); same(f'{n}, no other file is made', {p.name for p in t.iterdir()} - names, set())
         for call in ((), (i,), (i, o, 'more')): o.unlink(missing_ok=True); same(f'{n}, {len(call)} words', (go(*call)[::2], o.exists()), ((1, True), False)) if not (mode and len(call) == 1) else None
         o.write_bytes(b'old'); same(f'{n}, no such file', (go(t / 'none', o), o.read_bytes()), (LOST, b'old')); same(f'{n}, a folder to read', (go(t, o), o.read_bytes()), (LOST, b'old')); same(f'{n}, a folder to write', go(i, t), LOST); same(f'{n}, no folder to write in', go(i, t / 'none' / 'out'), LOST)
+        o.write_bytes(b''); same(f'{n}, an empty OUT stays when IN is not there', (go(t / 'none', o), o.exists() and o.read_bytes()), (LOST, b''))
+        # A pipe that nobody reads, with the signal for it as a shell leaves it: as OUT, as standard output, and as standard error.
+        def gone(*l, which): r, w = os.pipe(); os.close(r); got = subprocess.run([RUN, *mode, *l], restore_signals=True, preexec_fn=lambda: (signal.signal(signal.SIGPIPE, signal.SIG_DFL), os.dup2(w, which)), pass_fds=(w,), stdout=None if which == 1 else subprocess.PIPE, stderr=None if which == 2 else subprocess.PIPE); os.close(w); return got.returncode
+        o.unlink(); same(f'{n}, standard output is a pipe that is closed', (gone(i, o, which=1), o.read_bytes()), (3, want)); same(f'{n}, OUT is a pipe that is closed', gone(i, '/dev/stdout', which=1), 3)
+        same(f'{n}, standard error is a pipe that is closed', (gone(t / 'none', o, which=2), gone(i, which=2)), (3, 1))
         # Standard error closed, full or not read, and standard output closed or full. The codes are the same.
         r, unread = os.pipe(); os.close(r); full = open(t / 'said', 'wb')
         for name, how in (('closed', dict(preexec_fn=lambda: os.close(2))), ('full', dict(stderr=full, preexec_fn=lambda: small(0))), ('not read', dict(stderr=unread, preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False))):
@@ -98,4 +103,14 @@ with tempfile.TemporaryDirectory(prefix='farm-water-') as t:
         got = o.read_text().split('\n'); same(f'made up, seed {seed}, lines', len(got), len(q) + 1); wrong = [(l, a, b) for l, a, b in zip(q, got, w) if a != b]; same(f'made up, seed {seed}, wrong', wrong[:1], [])
         same(f'made up, seed {seed}, sections that are answered', {l[0] for l, v in zip(q, w) if v.split()[0] == '0'}, set('3456')); same(f'made up, seed {seed}, refusals of ten kinds', len({v for v in w if v.split()[0] != '0'}) >= 10, True)
     gives('300,000 questions', ''.join(l + '\n' for l in q).encode() * 30, ''.join(l + '\n' for l in w).encode() * 30)
+    # {1 Answers above 1 GB}  Written and compared in pieces, as the program takes about 2.6 GB of memory for the first. Each has to end with what is right.
+    def long(name, mode, head, piece, times, want):
+        with open(i, 'wb') as f:
+            f.write(head)
+            for _ in range(times): f.write(piece)
+        r = run(*mode, i, o); good = o.stat().st_size == len(want) * times
+        with open(o, 'rb') as f: good = good and all(f.read(len(want)) == want for _ in range(times))
+        same(name, (r, good), (OK, True)); i.unlink(); o.unlink()
+    long('510,000,000 empty lines', (), b'', b'\n' * 10 ** 7, 51, b'2\n' * 10 ** 7)
+    long('2 bands of 60,000,000 pixels', ('maps',), words([0, 0, 1, 2, 60_000_000, 2, 60_000_000]), words([5, M]) * (5 * 10 ** 6), 12, nine([(5, 1), (M, 0)]) * (5 * 10 ** 6))
 if __name__ == '__main__': print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)

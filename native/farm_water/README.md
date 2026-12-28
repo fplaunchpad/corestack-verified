@@ -3,7 +3,7 @@
 The [rule](../../experiments/coverage/farms/rule_2.md) in Vox, all of its sections: one map from the maps of several zones (2), evapotranspiration corrected by the cropping intensity (3), the moisture adequacy index (4), how often drought comes and how strong it is (5), and the same for moderate and severe years (6). These are entries 247, 248, 249, 253 and 254 of the catalogue. All choices of the rule are arguments.
 
 ```
-native/farm_water/build.sh             # proves everything, links the program and tests it, about 45 s
+native/farm_water/build.sh             # proves everything, links the program and tests it, about 90 s
 python3 -I native/farm_water/breaks.py # deliberate mistakes, two at a time, after build.sh
 ```
 
@@ -14,9 +14,10 @@ python3 -I native/farm_water/breaks.py # deliberate mistakes, two at a time, aft
 | 0 | OUT is written, and `done` is printed. A refused line of questions is an answer like others |
 | 1 | the words behind the program are not one of the two forms |
 | 2 | the maps are refused. The reason is printed, and OUT is not touched |
-| 3 | a file cannot be read or written, the stack is full, or anything else fails. OUT is then as it was, or, when writing itself failed, not complete |
+| 3 | a file cannot be read or written, the stack is full, or anything else fails. OUT is then as it was. When writing itself failed it is not complete. When only `done` cannot be printed, as when standard output is closed, OUT is complete |
+| 134 | the system has no more memory. The runtime of OCaml then ends the program. This is what the first review reports, and it has no test here |
 
-OUT is opened when the whole answer is there, so IN and OUT can be one file.
+A pipe that nobody reads any more is a failure like others, and ends with 3. OUT is opened when the whole answer is there, so IN and OUT can be one file.
 
 ## Sections 3 to 6: lines
 
@@ -112,10 +113,10 @@ OUT has 9 bytes for each value, band after band and in it pixel after pixel: the
 
 [run.ml](run.ml) is not proved: files, exit codes, messages, and putting the pieces one behind the other.
 
-- [examples.py](examples.py): all examples of the rule, and others that were worked out from its words, for both sides of each limit, on it, for each reason, and for two reasons at once: 2,286 lines and 350 files of maps. Among them are a corrected year below 1 unit, `mark` with `pixel`, the factor 10^10, the year as a fraction, and values without effect that are refused.
+- [examples.py](examples.py): all examples of the rule, and others that were worked out from its words, for each reason, and for two reasons at once: 3,381 lines and 588 files of maps. The limits of the refusals, of the classes, of `need` and `dry`, of the ratio 1 and of a value that is there have an example on both sides. A half is tried in each figure that is rounded; in the year of section 3 with `skip` and `scale`. With `empty` no intensity from 0 to 30,000 gives a half, which a run over all of them showed. Each month, each place of a year, each of 100 maps and bands and each crop year from 1900 to 2098 is tried alone. Among the others are a corrected year below 1 unit, `mark` with `pixel`, the factor 10^10, the year as a fraction, and values without effect that are refused.
 - [model.py](model.py): the rule once more in Python with fractions. It agrees with each example whose file is made of whole numbers.
 - [effects.py](effects.py): changes each number of 13 questions alone, and has a list of those that do not show.
-- [runner_test.py](runner_test.py): 914 runs of the built program on exact bytes, made-up questions, large files, links, pipes, a full disk, a full stack, and closed or full standard output and error.
+- [runner_test.py](runner_test.py): 924 runs of the built program on exact bytes, made-up questions, large files, answers above 1 GB, links, pipes, also closed ones, a full disk, a full stack, and closed or full standard output and error.
 - [against_reference.py](against_reference.py): the program that another author wrote from the rule alone ([reference/farms](../../reference/farms/README.md)) gives the same answers and refusals for 30,000 made-up cases. Of 16 mistakes in a copy of that program all are seen.
 - [breaks.py](breaks.py): deliberate mistakes.
 
@@ -124,12 +125,26 @@ OUT has 9 bytes for each value, band after band and in it pixel after pixel: the
 | in the definition and the code | 90 | a file of laws, in Vox |
 | in the code alone | 19 | Vox |
 | in the second statement, which then says less | 36 | a file of laws, in Vox |
-| in the definition, the code and the second statement alike | 12 | `examples.py`; every proof holds |
-| in `run.ml` | 21 | `runner_test.py` |
+| in the definition, the code and the second statement alike | 19 | `examples.py`; every proof holds |
+| in `run.ml` | 25 | `runner_test.py` |
 | in the definition or the code, without the laws | 14 | the test that is named |
-| a step on trust, a weaker law, another compiler and so on | 28 | `build.sh` |
+| a step on trust, a weaker law, another compiler or interpreter, a function of the shell and so on | 32 | `build.sh` |
 
 Five other ways to write the same are accepted, and three settings or old files do not change what `build.sh` does.
+
+That the program catches each kind of failure, and not only those that a test brings about, is by reading: a change that lets a rare one through is not found. One example is a memory that is too small for the answer.
+
+**The first review**, of version 1, made 62 changes and found no wrong answer in the program. In version 1 they were found so:
+
+| Change | How many | Found by Vox | Found by a test alone | Not found |
+|---|---|---|---|---|
+| in the definition and the code | 20 | 20 | | |
+| the same 20, also in the second statement and in the laws where that was needed | 20 | 5 | 11 | 4 |
+| in what both statements share or both write down | 2 | 1 | 1 | |
+| in the proved code alone | 8 | 8 | | |
+| in `run.ml` | 12 | | 8 | 4 |
+
+The four that were made alike and not found: a half in the year of section 3 that goes down, 999 years at most in section 6, no look at the shape of map 5 and later, and P below 10^8. A fifth, a year of section 3 with water 0 as missing, was seen by made-up questions in `runner_test.py` and by no example. All five have examples of their own and are in `breaks.py`. Of the four in `run.ml`, an empty OUT that is deleted and an answer that is cut at 1 GB have tests and are in `breaks.py`; one that catches only some failures is not found; and one, that does not close standard output before the program ends, changed nothing that the reviewer could see. The review also found the closed pipe that ended the program with a signal, and that `build.sh` could be led to another `python3`, or to a function of the shell in its place.
 
 ## How the rule was read
 
@@ -152,7 +167,22 @@ Five other ways to write the same are accepted, and three settings or old files 
 
 Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested, for all 256.
 
-`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum (`OTHER_VOX=1` allows another, and it says so). It clears old files and unsets what would lead the compiler or Python elsewhere. It does not catch a definition or second statement that is changed to say something else and still allows one answer. So a reader has to read `plain.ml`, `mosaic_plain.ml`, `line_right`, and `sort_of`, `cut_into` and `is_cut` in `text_laws.ml`. `build.sh`, `trusted.py` and `marks.py` are themselves not checked.
+`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum. `OTHER_VOX=1` allows another, and the last line says so. It clears old files. It runs itself again with an empty environment, but for the settings that its first lines name, and takes the system's own folders first for commands.
+
+What is still trusted of the machine:
+
+- the system with `/bin/bash`, `/usr/bin/env`, `shasum`, `grep` and the other commands in its folders;
+- the Python at `/opt/homebrew/bin/python3`, which runs `trusted.py`, `marks.py` and the tests. Its place is fixed, and its version is printed. It has no checksum. `PYTHON` names another, which needs `OTHER_VOX=1`;
+- the C compiler, the linker and the standard library of OCaml that the compiler uses;
+- that `build.sh` is started as a program. With `bash build.sh`, functions of the shell from the caller could stand for its first commands;
+- `build.sh`, `trusted.py` and `marks.py` themselves, which nothing checks.
+
+It does not catch a definition or second statement that is changed to say something else and still allows one answer. So a reader has to read
+
+- [plain.ml](plain.ml) and [mosaic_plain.ml](mosaic_plain.ml), all of them;
+- `line_right` and `all_right` in [whole_laws.ml](whole_laws.ml);
+- in [text_laws.ml](text_laws.ml) how the input is cut: `sort_of`, `bytes`, `stop_of`, `no_feeds`, `glued`, `cut_into`, `solid`, `after` and `is_cut`; what a word is worth: `places`, `value`, `stands_for`, `some_bad` and `values`; and how a line is written: `neat`, `bare` and `one_line`;
+- `append`, `at` and `cut` in [text_spec.ml](text_spec.ml), which these use.
 
 ## Library, lines and speed
 
@@ -160,9 +190,9 @@ Vox and Z3, the OCaml compiler and its system, and the array library of Vox, who
 
 | Definition | Laws | Code | Not proved | Tests |
 |---|---|---|---|---|
-| 488 | 880 | 284 | 26 | 603 |
+| 488 | 880 | 284 | 27 | 759 |
 
-Lines without comments and empty ones, counted by `experiments/reuse/count.py`. The definition has both statements, and most of it for sections 3 to 6 is also the code. `build.sh` is not counted.
+Lines without comments and empty ones, counted by `experiments/reuse/count.py`. The tests are the seven files in Python, `breaks.py`, `marks.py` and `against_reference.py` with them. The definition has both statements, and most of it for sections 3 to 6 is also the code. `build.sh` is not counted.
 
 On a Mac mini that was also doing other work:
 
@@ -173,4 +203,4 @@ On a Mac mini that was also doing other work:
 | section 5, 100,000 farms with 9 years | 3 s | |
 | section 2, 2 maps of 12 bands and 5,000,000 pixels, `pixel`, 960 MB | 3 s | 1.5 GB |
 
-The time of the lines goes to whole numbers without a bound. The input and the answer are in memory. A line of a million numbers needs more than a small stack; with a full stack the program ends with 3.
+The time of the lines goes to whole numbers without a bound. It also grows with the square of the digits of a number: one of 100,000 digits takes 3 s, and one of 200,000 takes 11 s. The input and the answer are in memory: 510,000,000 empty lines, with an answer of 1 GB, take 11 s and 2.6 GB. A line of a million numbers needs more than a small stack; with a full stack the program ends with 3.

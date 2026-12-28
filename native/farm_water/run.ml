@@ -28,8 +28,10 @@ let write out how b = let ch = open_out_bin out in how ch b; close_out ch; print
 (* The message is lost when standard error cannot take it, and the exit code is kept. *)
 let say message = try prerr_endline message with _ -> close_out_noerr stderr
 
-(* In this compiler a full stack goes past a plain [try] and ends the program with 2. [with_async_exns] makes it an exception like others. *)
+(* A pipe that nobody reads is a failure like others, and no signal that ends the program.
+   In this compiler a full stack goes past a plain [try] and ends the program with 2. [with_async_exns] makes it an exception like others. *)
 let () =
+  Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;
   try Sys.with_async_exns (fun () -> match Sys.argv with
     | [| _; file; out |] when file <> "maps" -> let s = read file in write out Buffer.output_buffer (lines s)
     | [| _; "maps"; file; out |] ->
