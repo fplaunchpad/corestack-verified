@@ -1,0 +1,190 @@
+# Indicators of a watershed from its own figures
+
+The [rule](../../experiments/coverage/report_indicators/rule_1.md) in Vox, all sections, from the bytes of a file to the bytes given out. These are entries 259, 273, 274, 276, 279, 280, 281, 284, 286, 290 and 291 of the catalogue. Every choice of the rule is an argument.
+
+```
+native/report_indicators/build.sh             # proves everything, links the runner and tests it, about 2 min
+python3 -I native/report_indicators/breaks.py # deliberate mistakes, two at a time, about 22 min
+```
+
+## What section 2 guarantees
+
+One block, `cell` and `figure` in [cell_spec.ml](cell_spec.ml), says what is missing. The other sections use it, and [heart_laws.ml](heart_laws.ml) proves of it, for each figure of each accepted question about a watershed:
+
+- **No figure rests on a missing value without saying so.** The value is `M` exactly when the reason is not 0 (`no_silent_gap`). A figure that has a missing cell among those that it names is `M`.
+- **0 is never used for missing**, and a known 0 is a known value. Two zeros for a blank are asked for by an argument: fires with `quiet` = 1, and the mark 0 in `write`, which refuses a column with a known 0.
+- **The reason is that of the first missing cell**, in the order in which the rule names the cells. When none is missing it is 0, or 5 for no answer.
+
+These figures keep to it: both of section 3, all four of section 4, the cropped share of section 6, all four of section 8. These depart from it, as the rule says. What their reason is stands in `build.sh` as a law for each, and for section 5 in the second statement (`name_says`):
+
+| Departs | How |
+|---|---|
+| lists with gaps (sections 6 and 9) | with `skip` a missing year gives no reason while another is known. `k` and `n` stand beside the figure and tell |
+| section 5 | a known text can have reason 4, and there is reason 6 |
+| mean share, section 6 | an area of 0 has reason 5 before a missing year |
+| upstream, section 7, and streams, section 10 | an `M` inside a known list has reason 4 |
+| fires, section 7 | a blank is 0 with `quiet` = 1 |
+| shares of loss and gain, section 9 | the list with gaps comes first, then the own cell, then 5 |
+| area ever cropped, section 11 | a missing year is passed over |
+
+The guarantee is about the `M` and the reason. With `skip`, and in section 11, a figure can rest on fewer years than were asked for: a reader sees it only in `k` and `n`, and in section 11 only in the year taken. No number says there which years were missing.
+
+## Input and output
+
+`native/build/report_indicators/report_indicators IN OUT` writes one line for each line of IN. A line is one question. Words stand between blanks, tabs or returns. A number is a minus or none and then digits, of any size. `M` is -1000000000000.
+
+### Sections 2, 3, 4 and 6 to 12
+
+`section a b W q n`, then q watersheds that are asked for, in section 11 the n years, then the first layer, and in sections 3, 4 and 6 to 9 the second. A layer is `0` when it is absent, or `1 m` and m lines. A line is its key and its fields, `M` for a blank. A field that is a list is its count and as many numbers, or `M` alone for a blank. What has no meaning in a section is 0.
+
+| Section | a | b | n | Fields of the first layer | of the second |
+|---|---|---|---|---|---|
+| 2 | 0 | 0 | 0 | a number | |
+| 3 | `second`: 0 `all`, 1 `less` | `L` | 0 | `fb fs` | `ds td ts all` |
+| 4 | `part` | 0 | 0 | `up` | `down farm` |
+| 6 | `gaps`: 0 `strict`, 1 `skip` | 0 | years | `A x1 ... xn` | `C` |
+| 7 | `quiet` | 0 | 0 | a list | fires |
+| 8 | `edge`: 0 `with`, 1 `below` | `t` | 0 | `v1 ... v11` | `C` |
+| 9 | `gaps` | 0 | 0 | trees in 2017, 2018, 2019 | `d g` |
+| 10 | 0 | 0 | 0 | a list | |
+| 11 | `year`: 0 `asked`, 1 `latest` | `e` | years | `s`, and an area for each year | |
+| 12 | 0 | 0 | 0 | a list | |
+
+The answer is 0, and then for each watershed that is asked for, in this order, these numbers. A figure is two, its value and its reason.
+
+| Section | |
+|---|---|
+| 2 | the cell |
+| 3 | area, flag |
+| 4 | `up`, `down`, `farm`, the part of `down` |
+| 6 | mean share, `k`, `n`, cropped share |
+| 7 | how many upstream, fires |
+| 8 | percent, lower bound, upper bound, area |
+| 9 | mean, `k`, `n`, share of loss, share of gain |
+| 10 | length |
+| 11 | area, and the year taken: 0 for `s`, `M` when the area is missing |
+| 12 | labels that are 0, 1, 2, 3, and all others |
+
+Reasons of a figure: 0 known, 1 no layer, 2 no line, 3 differ, 4 blank, 5 no answer, 6 no such name.
+
+Example 6.2 is `6 1 0 1 1 3 1 1 1 1 10000000000 1000000000 -1000000000000 3000000000 1 1 1 5000000000`, and its answer `0 2000 0 2 3 5000 0`.
+
+### Names and columns
+
+| Line | Asks | Behind the 0 |
+|---|---|---|
+| `5 table n`, then n signs, each as its number in Unicode | code of a name. `table`: 1 aquifer, 2 groundwater, 3 drainage, 4 texture. A blank name has n = 0, as an empty one | code, reason |
+| `51 code` | name of a landform | the reason, how many signs, the signs; or the reason and `M` |
+| `21 k`, then k marks, `n`, then n pairs `1 x`, or `0 0` for a blank | `read` of a column | n numbers |
+| `22 1 mark n` or `22 0 0 n` for the mark `none`, then n numbers | `write` of a column | n pairs: `1 v`, or `0 0` for a blank |
+
+### Refusals
+
+One number alone. The first that holds is given.
+
+| | |
+|---|---|
+| 2 | no question: a line in none of these formats, also an empty one, a wrong count, or a word that is no whole number where a section or a count stands |
+| 11 | *Argument* |
+| 12 | *Size* |
+| 13 | *Range* |
+| 14 | *Clash* |
+
+The program prints `done` and ends with 0, also when questions were refused. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, the stack is full or anything else fails. OUT is opened when all its lines are there, so it is as it was when IN cannot be read or the stack is full. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input. When standard error is closed the message is lost and the code is the same. A 2 is none of its codes: the system of OCaml ends a program with 2 when it cannot go on.
+
+## Files
+
+| | |
+|---|---|
+| [cell_spec.ml](cell_spec.ml), [rule_spec.ml](rule_spec.ml), [names_spec.ml](names_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml) | the definition: sections 1 and 2; the figures; section 5; reading, refusing and answering; characters. Most of it is also the code |
+| [tree.ml](tree.ml), [index.ml](index.ml), [scan.ml](scan.ml), [writing.ml](writing.ml), [program.ml](program.ml) | code that does the same faster: the lines of a layer in a tree by their keys, words read from the end of a line, numbers written, line after line |
+| [plain.ml](plain.ml), [names_plain.ml](names_plain.ml) | the second statement, about the numbers of a line and of its answer. The first half of [whole_laws.ml](whole_laws.ml) and parts of [text_laws.ml](text_laws.ml) say it for characters |
+| the other `_laws` files | that both say the same; [unique_laws.ml](unique_laws.ml) and [same_laws.ml](same_laws.ml), that the second allows one answer; [heart_laws.ml](heart_laws.ml), section 2 |
+| [build.sh](build.sh) | the checks, and the contract written out once more |
+| [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [marks.py](marks.py), [breaks.py](breaks.py) | tests, and what looks at the proofs |
+| [run.ml](run.ml) | opens files and writes, not proved |
+
+## Proved
+
+**One contract**, `contract` in [build.sh](build.sh), for every input, accepted or refused. The lines that the program gives, one after the other until there is none, are those of the definition, and each is right by the second statement (`line_right`) for the line of the input in its place. The input is cut into lines without a loss. All proved code is total: it ends, and raises nothing, as long as there is memory and stack.
+
+**The second statement** uses no function and no type of the definition for places, refusals, cells and figures. Each number is named by its place in the line.
+
+| | Second statement |
+|---|---|
+| cell | the last line with the key; whether some line with the key has another value |
+| reasons | the first place that is missing |
+| rounding | an inequality on both sides, in which a half goes up |
+| different watersheds | the entries that do not stand once more behind |
+| percent in section 8 | two steps, each weighed with how near the limit is to the other value |
+| year taken | the first of e, e - 1, ... that has a known area |
+| labels | how many are in a range; the others by subtraction |
+| names | compared sign by sign, a letter by its place in the alphabet, without a cleaned text |
+| refusals | the numbers just outside the range |
+
+**One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. Also the ways to cut an input into lines and a line into words are the only ones (`no_other_lines`, `no_other_words`).
+
+**Section 2**, as above: `no_silent_gap` and the statements `section_3` to `section_11` in `build.sh`, which also says what the words `honest` and `rests_on` mean.
+
+This does not say that the one answer is the right one. Where both statements misread the rule in one way, no proof fails.
+
+**Shared by both statements**: `cut` and `lines_from`, whose results a law fixes (`cut_into`, `is_cut`); the character at a place (`at`, in the test whether a line feed ends the input); whole numbers and lists of Vox. The reading of a number from its digits, the sums, the rounding, the first of a list and the number at a place are said a second time in other words. Alike in both, though in other words, are the order of the numbers in a line, the limits and the order of the reasons. For these there are only the examples.
+
+## Tested only
+
+- [run.ml](run.ml): `runner_test.py`, 358 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk at several sizes, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, links, a full stack, also with standard error closed and with one file for both, 140,000,000 characters, 60,000,000 lines, an answer of 1,000,000 values, and each of the 256 bytes in three places of a line. A fault that shows only for other sizes would not be found.
+- Stack and memory, of which the proofs say nothing. No run was short of memory.
+- `examples.py`: 2,271 questions, with all examples of the rule. The answers were worked out by hand from its words, or for tables of cases written down from them. They stand at each limit and on both sides, for each reason, and for pairs of reasons. Of some at a limit it is only checked that they are accepted.
+- `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
+- `effects.py` changes each number of 19 questions alone. Every one leads to another answer but those listed there with the reason, such as `W`, or a line for another watershed.
+- [against_reference.py](against_reference.py): the program that another author wrote from the rule alone ([reference/report_indicators](../../reference/report_indicators/README.md)) gives the same answers and refusals for some 130,000 made-up questions. Of 20 mistakes in a copy of that program all are seen.
+- `breaks.py` plants mistakes:
+
+| Kind | | Rejected by |
+|---|---|---|
+| in the definition, most of them in the code too | 131 | a law, in Vox |
+| in the code alone | 24 | the contract of the code, in Vox |
+| in the second statement, which then says less | 24 | a law, in Vox |
+| in the definition and the second statement alike | 11 | `examples.py`; every proof holds |
+| in `run.ml` | 34 | `runner_test.py` |
+| in a program built without the laws | 13 | the test that is named |
+| steps on trust, laws that are not total or say less, files left out, modules with the name of a file, another compiler or solver | 29 | `build.sh` |
+
+Five changes that are no mistake are accepted. Six more runs show that the cache of Vox, another library of OCaml and an old compiled file change nothing, and that each would without the line of `build.sh` for it. That a proof fails does not show that the law is false.
+
+It has seen no real figures of a tehsil.
+
+## How the rule was read
+
+- *Several watersheds in one line* are one question here, and are refused together. The rule asks for one watershed. With q = 1 a line is the rule's case.
+- *A word that is no whole number* is *Argument* in the place of an argument, a mark, `W` or a watershed that is asked for, and *Range* in the place of a value, a key or a year. In the place of a section or a count the line is no question.
+- *A year twice*: two words that are no whole numbers are not the same year. So this is *Range*.
+- *A layer that stands in two places*, such as one that has both `A` and `C` in section 6, is given twice.
+- *A list in section 2* cannot be asked for. The cells of lists show in sections 7, 10 and 12.
+- *A blank name and an empty one* are the same line, as both have reason 4.
+- *The number behind the 0 of a blank* in `read` has to be a whole number and is not used.
+- *A landform without a name* has `M` in the place of the number of its signs.
+- *`edge`, when the limit is one of several equal values*: j counts all of them with `with` and none with `below`.
+- *The bounds* are missing with the percent, for the same reason.
+- *`n` in section 9* is 3, also when the layer is absent.
+
+## Not said
+
+- That a figure is about the watershed, year or unit that it is meant for. Whoever writes the questions has to see to it.
+- Whether a layer is absent or empty, and whether an empty list means a blank. The rule leaves this to whoever reads the layers.
+- That the rule is what the team wants, or what CoRE Stack does.
+- Nothing joins this proof to [native/indicators](../indicators/README.md).
+
+## Trusted
+
+Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested.
+
+`build.sh` ends with an error when [trusted.py](../trusted.py) finds another such step, when `marks.py` finds a function that is not total or something that runs at the start, when what is written out in `build.sh` does not follow from the laws, when a file holds a module with the name of another file, when `order.txt` has other files than `build.sh`, or when the compiler, `areas/voxc` or Z3 has another checksum. It clears the files of the last build, uses no cache of Vox, and unsets what would lead the compiler or Python to other libraries.
+
+What this does not catch is a second statement that is changed to say something else and allows one answer all the same. So a reader has to read [plain.ml](plain.ml), [names_plain.ml](names_plain.ml), `line_right` in [whole_laws.ml](whole_laws.ml) and `sort_of`, `cut_into` and `is_cut` in [text_laws.ml](text_laws.ml). `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
+
+## Library and speed
+
+`scan.ml`, `text_spec.ml`, `program.ml`, `text_laws.ml`, `same_laws.ml`, `run.ml`, `marks.py` and `build.sh` come from [native/dry_weeks](../dry_weeks/README.md) with changes. No block of [native/library](../library/README.md) is used: they work on arrays of machine numbers, and here numbers have no bound and stand in lists.
+
+4 MB of input for 100,000 watersheds take 1.3 s in section 4, and 11 MB of section 8 take 2.6 s, on a Mac mini that was also doing other work. 300,000 watersheds in three such lines take 3.5 s; `W` is at most 100,000 in one. A tehsil of 5,000 watersheds takes 0.05 s. The whole input and output are in memory. In section 2 a layer of 10,000,000 lines was answered, and one with a line more refused. The time grows with the square of the digits of a number, of the entries of one list in section 7, and of the years in section 11. The rule bounds the last two.
