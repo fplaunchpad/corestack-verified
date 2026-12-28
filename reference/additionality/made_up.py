@@ -78,6 +78,8 @@ def spoil(r, m, bad):
 def reshape(r, m):
     """A copy with another number of rows, or one row with another length."""
     m = [list(row) for row in m]
+    if not m or not all(m):               # already without a row, or with an empty one
+        return m + [[0]]
     how = r.randrange(4)
     if how == 0:
         m.append(list(m[0]))
