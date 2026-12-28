@@ -26,6 +26,8 @@ In zsh write `${=I}`. `terrain_source.ml` has the contract `right` and what foll
 - What is accepted: numbers without rounding, three years in order from 0 to 9999, one grid for the three years, as many bytes as pixels, centres as in `native/terrain`, and a ground area above 0 for each pixel on both grids. Ground areas are in square centimetres. The watershed has at most 40,000 km2 of ground on each grid, also when shares count pixels.
 - A watershed with pixels of the land cover has one of the landforms too. Without one there would be no terrain label, and it is refused (`Unseen`).
 
+The definition of the figures takes the area of a row as an argument (`figures_right`), and so does the part of the program that works them out (`figures`). Here the areas come from the arrays that are given, and in [`../grounded`](../grounded/README.md) from the ellipsoid.
+
 **A refusal** has a reason that is true, and no figures. **Good input is answered** (`answered`), if the program ends: when the input is accepted and the outline fits in a window on both grids, what is left is a missing ground area, a watershed that is too large or without a pixel of the landforms, or a map that lacks a pixel. A raster never has that last reason (`raster_reached`).
 
 **Said twice.** `terrain_meaning.ml` and [`../shared_meaning.ml`](../change/README.md) say what is accepted, whose landform a pixel has, where a map begins, the order of the years, which ground area weighs what, when input is accepted (`accepted_when`, in both directions), and what each refusal means in the numbers of the input (`refused_is`). It is proved that they agree with the contract. A mistake that definition and program share is rejected there.

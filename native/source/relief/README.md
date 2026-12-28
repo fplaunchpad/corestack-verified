@@ -30,10 +30,10 @@ python native/source/relief/breaks.py       # 7 minutes, two at a time; breaks.p
 - **The position** is the height less the mean over the ring, added up over places of the grid. With `clip` the ring has heights of the zone alone, and without it all heights.
 - **Mean, deviation and limit** are taken over the zone, as sums over the plane. They are reported with the figures.
 - **The slope** is a given level for each pixel of the landforms' grid, or is worked out on the grid of the heights. Then it is the slope of the pixel of the heights that has the centre, from its own four neighbours in that raster and the size of a pixel in its row (`slope_is`). The neighbours can be outside the watershed. If one is missing there is no slope.
-- **The landform** follows by the scale and the classes of `Landforms_spec`. Terrain, plains and slopes are then counted as in `../terrain`: codes and areas are proved to be those of its definitions, for any map that shows these landforms (`same_codes`, `same_form_area`, `same_side_area`).
+- **The landform** follows by the scale and the classes of `Landforms_spec`. Terrain, plains and slopes are then counted as in `../terrain`: codes and areas are proved to be those of its definitions, for any map that shows these landforms (`same_codes`, `same_areas`).
 - **How much is there**: the pixels of the zone, and of these the ones with a landform, with 13 and with 14.
 
-The statement names no map in between, no window and no first row.
+The statement names no map in between, no window and no first row. The definition of the figures takes the area of a row as an argument (`figures_right`), and so does the part of the program that works them out (`figures`). Here the areas come from the arrays that are given, and in [`../grounded`](../grounded/README.md) from the ellipsoid.
 
 **A pixel without a landform** has 14 when it has no height, when a ring has none, or when the slope decides and is missing. It has 13 when the slope decides and is too near to 5, 6 or 20 degrees to tell. It counts in the whole area of the watershed, `total`. It is in no kind of terrain, so it is not in `whole`, by which shares are divided (`without_position`). A pixel of the land cover above it is on neither the plains nor the slopes (`on_no_side`).
 

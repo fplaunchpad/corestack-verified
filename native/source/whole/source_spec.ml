@@ -100,7 +100,7 @@ let[@def] times : (int -> int -> int) @ total = fun weight area -> Arith.times w
 (* All pixels less than a million million rows and columns from the corner of the grid. An outline
    with a pixel further away is refused. *)
 let[@def] total (m : Land_spec.measure) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
-  let at = share m s j in Shared_sums.everywhere times at cm2
+  let at = share m s j in Shared_sums.sum times at cm2
 
 let[@def] class_ (s : scene) (cm2 : (int -> int) @ total) (j : int) (g : int) = total (Land_spec.Class g) s cm2 j
 

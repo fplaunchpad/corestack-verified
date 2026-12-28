@@ -5,7 +5,7 @@ set -e; here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."; out=${1:-build/so
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}
 vendor=(common lexer_utils codec basic safe raw yojson optics geojson_intf geojson); readers=(geo raster export shape wcs)
 proved=(areas/{zone,laws,kernel,table,input} outline/outline_{spec,laws,index,answer,window,exact,kernel,map}
-  source/shared_{terrain,meaning} library/{values,rounding,codes,best,mode,shares} runoff/arith terrain/terrain_{spec,laws,zone,labels}
+  source/shared_{sums,terrain,meaning} library/{values,rounding,codes,best,mode,shares} runoff/arith terrain/terrain_{spec,laws,zone,labels}
   regrid/{grid_spec,grid_laws,place} source/terrain/terrain_{source,meaning,join})
 cp vendor/*.ml vendor/*.mli "$out/vendor/"; cp inflate.c bounds.ml "${readers[@]/%/.ml}" areas/voxc areas/table.mli "${proved[@]/%/.ml}" \
   source/shared_files.ml "$here"/run.ml "$out/"

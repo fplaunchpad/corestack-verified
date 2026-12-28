@@ -5,14 +5,14 @@ here = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(here.pare
 S, D, J, F = 'shared_terrain', 'change_source', 'change_join', 'shared_files'; C, K = 'change_spec', 'change_kernel'
 CHANGES = {
  # refuses everything, or for a reason that is not so
- 'refuses every input for its numbers': [(J, 'if not (numbers s) then refuse Numbers', 'if true then refuse Numbers')],
+ 'refuses every input for its numbers': [(J, 'if not (numbers s) then Some Numbers', 'if true then Some Numbers')],
  'refuses every input for its ground': [(J, 'if not (has_ground s.ground w.row w.height) then refuse (Ground w)', 'if true then refuse (Ground w)')],
  'refuses an outline that fits': [(J, '    | _ -> ghost_ (right_def s (Refused (Outline found))); refuse (Outline found)', '    | _ -> ghost_ (right_def s (Refused (Outline found))); refuse Grids')],
  'refusals need no reason, seen by the law on good input': [(D, 'match o with Outline _ -> false | _ -> Outline_answer.right (grid s) (region s) o', 'match o with Outline _ -> false | _ -> true')],
  # answers what it has to refuse
- 'does not look at the years': [(J, '  else if not (periods s) then refuse Years\n', '')],
- 'does not compare the grids': [(J, '  else if not (one_grid s) then refuse Grids\n', '')],
- 'does not count the bytes': [(J, '  else if not (whole_files s) then refuse Bytes\n', '')],
+ 'does not look at the years': [(J, ' else if not (periods s) then Some Years', '')],
+ 'does not compare the grids': [(J, ' else if not (one_grid s) then Some Grids', '')],
+ 'does not count the bytes': [(J, '  else if not (whole_files s) then Some Bytes else None', '  else None')],
  'does not look for the ground areas': [(J, 'if not (has_ground s.ground w.row w.height) then refuse (Ground w)', 'if false then refuse (Ground w)')],
  # figures of other pixels or years
  'reads the first year twice': [(J, 'b = map g o s.b w;', 'b = map g o s.a w;')],
@@ -24,7 +24,7 @@ CHANGES = {
  'has the zone one row short': [(J, 'rows at value w.row w.col w.width w.height in', 'rows at value w.row w.col w.width (if 0 < w.height then w.height - 1 else 0) in')],
  'takes the ground of the next row': [(S, 'let i = r - g.first in if 0 <= i', 'let i = r - g.first + 1 in if 0 <= i')],
  'takes the ground from the first row of the list': [(J, 'part_of_ground s.ground w.row w.height', 'part_of_ground s.ground s.ground.first w.height')],
- 'two themes change places': [(J, 'urban = theme s 0 g o w y cells; farmland = theme s 1', 'urban = theme s 1 g o w y cells; farmland = theme s 0')],
+ 'two themes change places': [(J, 'urban = theme s ground 0 g o w y cells; farmland = theme s ground 1', 'urban = theme s ground 1 g o w y cells; farmland = theme s ground 0')],
  # the definition alone
  'definition forgets the outline': [(D, 'Change_spec.code t (belongs (grid s) (region s) p.r p.c)', 'Change_spec.code t true')],
  'definition takes the third year for the second': [(D, '(value_of s.a p) (value_of s.b p)', '(value_of s.a p) (value_of s.c p)')],
@@ -58,7 +58,7 @@ SECOND = {
    (S, 'Zone.area_at_def g.cells (r - g.first));\n    let i = r - g.first in', 'Zone.area_at_def g.cells (r - g.first + 1));\n    let i = r - g.first + 1 in')],
  'a row without an area counts as 0': [(S, 'if 0 < (ground_at g) r then 0 else 1', 'if 0 <= (ground_at g) r then 0 else 1')],
  'rows after the last area are not missed': [(S, 'if 0 < (ground_at g) r then 0 else 1', 'if 0 < (ground_at g) r || g.first <= r then 0 else 1')],
- 'land without data is land that is not counted': [(D, 'x.other = area_of s t 10 && x.missing = area_of s t 14', 'x.other = area_of s t 14 && x.missing = area_of s t 10')],
+ 'land without data is land that is not counted': [(D, 'x.other = area 10 && x.missing = area 14', 'x.other = area 14 && x.missing = area 10')],
  # both in the finished folder: code and definition of [native/change]
  'shrub is trees for urbanisation': [(C, '(if trees || crops then 3 else if kind = 7 || kind = 12 then 4 else 0)\n  else if theme = 1', '(if trees || crops || kind = 12 then 3 else if kind = 7 then 4 else 0)\n  else if theme = 1'), (K, '| 12 -> if t = 0 then 4', '| 12 -> if t = 0 then 3')],
  'trees and barren land change places in urbanisation': [(f, 'if after = 1 && 1 <= before && before <= 4 then before else 0', 'if after = 1 && 1 <= before && before <= 4 then (if before = 3 then 4 else if before = 4 then 3 else before) else 0') for f in (C, K)],

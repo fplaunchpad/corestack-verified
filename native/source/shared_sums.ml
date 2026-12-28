@@ -22,7 +22,7 @@ let[@def] rec over (f : (int -> int -> int) @ total) (at : (place -> int) @ tota
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* Every pixel of the grid within 10^12 rows and columns of its corner. An outline that goes further is refused. *)
-let[@def] everywhere (f : (int -> int -> int) @ total) (at : (place -> int) @ total)
+let[@def] sum (f : (int -> int -> int) @ total) (at : (place -> int) @ total)
     (cm2 : (int -> int) @ total) =
   over f at cm2 (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000
 
@@ -101,7 +101,7 @@ let (window @ total) (f : (int -> int -> int) @ total) (at : (place -> int) @ to
     (cm2 : (int -> int) @ total) (row : far) (n : {n : long | row + n <= 1_000_000_000_000}) (col : far)
     (width : {n : long | col + n <= 1_000_000_000_000})
     (none : ((r : int) -> (c : {c : int | out row n col width r c}) -> {u : unit | value f at cm2 { r; c } = 0}) @ total) :
-    {u : unit | everywhere f at cm2 = over f at cm2 row n col width} =
+    {u : unit | sum f at cm2 = over f at cm2 row n col width} =
   let north : {n : long | n = row + 1_000_000_000_000} = row + 1_000_000_000_000 in
   let south : {k : long | k = 1_000_000_000_000 - row - n} = 1_000_000_000_000 - row - n in
   let start : {k : far | k = row + n} = row + n in let first : {n : far | n = -1_000_000_000_000} = -1_000_000_000_000 in
@@ -114,7 +114,7 @@ let (window @ total) (f : (int -> int -> int) @ total) (at : (place -> int) @ to
     out_def row n col width (start + i) (first + k); none (start + i) (first + k) in
   let (beside @ total) (r : int) (c : {c : int | c < col || col + width <= c}) : {u : unit | value f at cm2 { r; c } = 0} =
     out_def row n col width r c; none r c in
-  everywhere_def f at cm2; over_split f at cm2 first north (n + south) first all; over_split f at cm2 row n south first all;
+  sum_def f at cm2; over_split f at cm2 first north (n + south) first all; over_split f at cm2 row n south first all;
   over_none f at cm2 first north first all before; over_none f at cm2 start south first all after;
   over_window f at cm2 row n col width beside
 
@@ -138,11 +138,11 @@ let rec (over_same @ total) (f : (int -> int -> int) @ total) (a : (place -> int
   end
 [@@decreases let n : int = n in n]
 
-let (everywhere_same @ total) (f : (int -> int -> int) @ total) (a : (place -> int) @ total) (b : (place -> int) @ total)
+let (sum_same @ total) (f : (int -> int -> int) @ total) (a : (place -> int) @ total) (b : (place -> int) @ total)
     (x : (int -> int) @ total) (y : (int -> int) @ total)
     (same : ((p : place) -> {u : unit | value f a x p = value f b y p}) @ total) :
-    {u : unit | everywhere f a x = everywhere f b y} =
-  everywhere_def f a x; everywhere_def f b y;
+    {u : unit | sum f a x = sum f b y} =
+  sum_def f a x; sum_def f b y;
   over_same f a b x y (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 same
 
 (* {1 An area is a number of pixels times their area, row by row}  With nothing lost to the size of a machine number.

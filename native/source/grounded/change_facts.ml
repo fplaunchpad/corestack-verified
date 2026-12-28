@@ -1,6 +1,7 @@
 (* What the contract of [Grounded_change] says of a pixel, of an area and of a refusal. All of it follows from the contract
    alone. *)
 open Outline_spec
+open Shared_sums
 open Shared_terrain
 open Plane
 open Plane_facts
@@ -13,14 +14,6 @@ let (input_is @ total) (i : input) (g : ground) :
     {u : unit | let s = with_ground i g in s.outline === i.outline && s.a === i.a && s.b === i.b && s.c === i.c && s.d === i.d
       && s.e === i.e && s.f === i.f && s.ground === g && bare i === with_ground i (nothing ())} = with_ground_def i g; bare_def i
 
-let (outside @ total) (i : input) (t : Change_spec.theme)
-    (w : {w : window | Outline_answer.window_right (C.grid (bare i)) (C.region (bare i)) w}) (r : int)
-    (c : {c : int | out w.row w.height w.col w.width r c}) : {u : unit | (C.code_at (bare i) t) { r; c } = 15} =
-  let s = bare i in let p = { r; c } in
-  beyond (C.grid s) (C.region s) w r c; C.code_at_def s t p;
-  Change_spec.code_def t false (value_of s.a p) (value_of s.b p) (value_of s.c p) (value_of s.d p) (value_of s.e p)
-    (value_of s.f p)
-
 let (below_15 @ total) (i : input) (t : Change_spec.theme) (p : place) :
     {u : unit | let s = bare i in ((C.code_at s t) p = 15) = not (belongs (C.grid s) (C.region s) p.r p.c)
       && (C.code_at s t) p <= 15} =
@@ -32,21 +25,22 @@ let (below_15 @ total) (i : input) (t : Change_spec.theme) (p : place) :
     (Change_spec.usual (Change_spec.group t d) (Change_spec.group t e) (Change_spec.group t f))
 
 (* For a watershed with figures and any window that holds it: each pixel of it has its area on the ellipsoid, and the area of
-   each code of each theme is that of its pixels, row by row. *)
+   each code of each theme is that of its pixels, row by row. The figures are these areas. *)
 let (figures_are @ total) (i : input) (x : {x : C.figures | is_answer i (Figures x)})
     (w : {w : window | Outline_answer.window_right (C.grid (bare i)) (C.region (bare i)) w}) (t : Change_spec.theme) (g : int)
     (p : place) :
-    {u : unit | let s = bare i in let at = C.code_at s t in let c = i.a.corner in
+    {u : unit | let s = bare i in let at = C.code_at s t in let c = i.a.corner in let area = area_in c in
       (not (belongs (grid_of c) (C.region s) p.r p.c) || has_its_area c p.r)
-      && Bigint.( = ) (Bigint.of_int (theme_area i t g)) (Sum.area at c g w.row w.height w.col w.width)
-        && 0 <= theme_area i t g} =
+      && Bigint.( = ) (Bigint.of_int (C.area_of s area t g)) (area_of_code at c g w.row w.height w.col w.width)
+        && 0 <= C.area_of s area t g && C.figures_right s area x} =
   let s = bare i in let at = C.code_at s t in let first = C.code_at s 0 in let c = i.a.corner in
-  is_answer_def i (Figures x); theme_area_def i t g; C.grid_def s; bare_def i; with_ground_def i (nothing ());
+  is_answer_def i (Figures x); let area = area_in c in C.area_of_def s area t g; C.grid_def s; bare_def i;
+  with_ground_def i (nothing ());
   Outline_answer.window_right_def (C.grid s) (C.region s) w;
   let (one @ total) (r : int) (k : {k : int | out w.row w.height w.col w.width r k}) : {u : unit | at { r; c = k } = 15} =
-    outside i t w r k in
+    Change_join.code_outside s t w r k in
   let (zero @ total) (r : int) (k : {k : int | out w.row w.height w.col w.width r k}) : {u : unit | first { r; c = k } = 15} =
-    outside i 0 w r k in
+    Change_join.code_outside s 0 w r k in
   area_counts at c g w one; pixel_has first c w zero p; below_15 i 0 p
 
 (* No input has figures and is refused for its numbers, years, grids or bytes. *)

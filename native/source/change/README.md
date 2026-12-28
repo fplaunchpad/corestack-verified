@@ -16,7 +16,8 @@ python source/change/breaks.py              # 2 minutes, of which two wait 45 s 
 | `change_source.ml` | What goes in, the figures, the answers, `right`, and what follows: `answered`, `changes_are` |
 | `change_meaning.ml` | What the contract means, said a second time: years, themes in the names of the published columns, periods |
 | `change_join.ml` | The program `change` |
-| `../shared_terrain.ml` | Numbers of files, filled maps, sums over the plane, ground areas, rasters. Shared with [`../terrain`](../terrain/README.md) and [`../relief`](../relief/README.md) |
+| `../shared_sums.ml` | Sums over the plane. Shared with [`../whole`](../whole/README.md) too |
+| `../shared_terrain.ml` | Numbers of files, filled maps, areas of codes, ground areas, rasters. Shared with [`../terrain`](../terrain/README.md) and [`../relief`](../relief/README.md) |
 | `../shared_meaning.ml` | The same definitions said a second time, next to the numbers and bytes of the files |
 | `run.ml`, `../shared_files.ml` | Reading, ground areas, writing. Not proved |
 | `test.py`, `breaks.py`, `../shared_made_up.py`, `../shared_breaks.py` | Tests |
@@ -34,6 +35,8 @@ python source/change/breaks.py              # 2 minutes, of which two wait 45 s 
 - each pixel of the watershed is in a row that has a ground area above 0. Areas are in whole square centimetres.
 
 **A refusal** has a reason that is true, and no figures: a number that is not taken or a pixel without a size, the years, the grids, the number of bytes, an outline that is too wide, too high or too far, or a row of its window without a ground area.
+
+The definition of the figures takes the area of a row as an argument (`figures_right`), and so does the part of the program that works them out (`figures`). Here the areas come from the arrays that are given, and in [`../grounded`](../grounded/README.md) from the ellipsoid.
 
 **Said twice.** Program and contract use the same functions for the numbers of the files, the grid and what is accepted, so a mistake there would be in both. Two files say these things again in other words, and it is proved that both agree for input of any size. A corner of the outline is the point whose longitude and latitude the file has, in each ring and part (`region_is`). The grid has the corner of the file, and two halves are the pixel (`grid_is`). Byte `r * across + c` is the value of row `r` and column `c` (`byte_is`), and number `i` of the areas is that of row `first + i` (`ground_is`). `change_meaning.ml` has a table of the six themes in the words of the published columns, such as water to built-up (`group_is`, `change_is`). A pixel gets the code of that table (`pixel_is`, `twice_is`). So exchanged classes in `native/change` are rejected here.
 

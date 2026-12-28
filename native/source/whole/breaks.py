@@ -47,7 +47,7 @@ CHANGES = {
  'pixels by the corner and not the centre': [(W, '(Bigint.mul 2Z (Outline_spec.centre_x g c))', '(Bigint.mul 2Z (Bigint.sub (Outline_spec.centre_x g c) g.half_width))')],
  'values of the next column': [(S, 'Outline_map.value_at t.raster r c)', 'Outline_map.value_at t.raster r (c + 1))')],
  'every value counted, also outside': [(S, 'Zone.meaning (Outline_spec.belongs s.grid s.region r c) (', 'Zone.meaning true (')],
- 'a sum that misses the last column': [(S, 'Shared_sums.everywhere times at cm2', 'Shared_sums.over times at cm2 (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 1_000_000_000_010')],
+ 'a sum that misses the last column': [(S, 'Shared_sums.sum times at cm2', 'Shared_sums.over times at cm2 (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 1_000_000_000_010')],
  'the gap is not in the zone': [(S, 'y.zone = total Land_spec.Land s cm2 j + class_ s cm2 j 0', 'y.zone = total Land_spec.Land s cm2 j')],
  'crops of class 9 in kharif': [(S, 'then class_ s cm2 j 8 + class_ s cm2 j 10', 'then class_ s cm2 j 9 + class_ s cm2 j 10')],
  'kharif known with a gap': [(S, 'if class_ s cm2 j 0 = 0 && 0 < total', 'if 0 < total')],

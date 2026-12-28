@@ -178,54 +178,63 @@ let (scale_is @ total) (h : how) (s : source) (f : {f : figures | right h s (Fig
       Relief_spec.sums_at (zone_height s) x.relief && Relief_spec.sums_at (position s r.clip r.small) x.small
       && Relief_spec.sums_at (position s r.clip r.large) x.large
       && (match r.limit with Landforms.Fixed k -> x.limit.k = k | Landforms.Relief -> L.is_limit x.relief x.limit)} =
-  right_def h s (Figures f); let x = f.scale in scale_right_def s h.forms x;
+  let ground = ground_at s.ground in let own = ground_at s.own_ground in
+  right_def h s (Figures f); figures_right_def h s ground own f; let x = f.scale in scale_right_def s h.forms x;
   Landforms.limit_right_def h.forms.limit x.relief x.limit x.limit.k
 
 (* The parts of the terrain are areas of its kinds, and [total] is the area of all pixels of the watershed, with a landform or
    without. *)
 let (terrain_is @ total) (h : how) (s : source) (f : {f : figures | right h s (Figures f)}) :
-    {u : unit | let t = f.labels.terrain in let kind (k : int) : int = kind_total s h.forms f.scale k 15 in
+    {u : unit | let t = f.labels.terrain in let own = ground_at s.own_ground in let forms = form_at s h.forms f.scale in
+      let kind (k : int) : int = T.kind_total s.number forms own k 15 in
       Values.item t.parts 0 = kind 0 && Values.item t.parts 1 = kind 1 && Values.item t.parts 2 = kind 2
       && Values.item t.parts 3 = kind 3 && Values.item t.parts 4 = kind 4
-      && t.whole = kind 0 + kind 1 + kind 2 + kind 3 + kind 4 && t.total = T.form_area (plain s) 15
+      && t.whole = kind 0 + kind 1 + kind 2 + kind 3 + kind 4 && t.total = T.form_area (plain s) own 15
       && Terrain_labels.figured false h.centres.of_terrain true true true t} =
-  right_def h s (Figures f); terrain_right_def h s f.scale f.labels.terrain
+  let ground = ground_at s.ground in let own = ground_at s.own_ground in let forms = form_at s h.forms f.scale in
+  right_def h s (Figures f); figures_right_def h s ground own f;
+  T.terrain_right_def h.centres s.number forms own (T.form_area (plain s) own 15) f.labels.terrain
 
 (* The parts of a side are areas with the tie of the caller, and its whole has the divisor of the caller. The centres and the list
    that is asked are those for this side, and the least area is that of the caller. *)
 let[@def] side_is (h : how) (s : source) (x : scale) (d : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray)
     (label : int) (sure : bool) (p : Terrain_labels.figures) =
-  let r = h.labels in let size = T.size (plain s) in let a (g : int) : int = side_area s h.forms x d r.tie g in
+  let r = h.labels in let ground = ground_at s.ground in let size = T.size (plain s) ground in
+  let codes = side_at s h.forms x d r.tie in let a (g : int) : int = amount s.number codes ground g in
   Values.item p.parts 0 = a 1 && Values.item p.parts 1 = a 2 && Values.item p.parts 2 = a 3 && Values.item p.parts 3 = a 4
   && Values.item p.parts 4 = a 5 && Values.item p.parts 5 = a 6 && Values.item p.parts 6 = a 7
   && p.whole = a 1 + a 2 + a 3 + a 4 + a 5 + a 6 + a 7 + a 8 + a 11 + (if r.own then 0 else a 9)
     + (if r.empty then a 12 + (if r.own then 0 else a 13) else 0)
-  && p.total = T.cover_area (plain s) 15
+  && p.total = T.cover_area (plain s) ground 15
   && Terrain_labels.figured (match d with Terrain_spec.Plains -> false | Terrain_spec.Slopes -> true) centres (r.least < size)
        (Terrain_labels.asked r size label list) sure p
-
-let (side_says @ total) (h : how) (s : source) (x : scale) (d : Terrain_spec.side) (centres : Terrain_spec.points)
-    (list : int iarray) (label : int) (sure : bool)
-    (p : {p : Terrain_labels.figures | side_right h s x d centres list label sure p}) :
-    {u : unit | side_is h s x d centres list label sure p} =
-  side_right_def h s x d centres list label sure p; side_is_def h s x d centres list label sure p
 
 let (figures_are @ total) (h : how) (s : source) (f : {f : figures | right h s (Figures f)}) :
     {u : unit | let t = f.labels.terrain in let c = h.centres in
       side_is h s f.scale Terrain_spec.Plains c.of_plains c.with_plains t.label t.safe f.labels.plains
       && side_is h s f.scale Terrain_spec.Slopes c.of_slopes c.with_slopes t.label t.safe f.labels.slopes} =
-  right_def h s (Figures f); let x = f.scale in let t = f.labels.terrain in let c = h.centres in
-  side_says h s x Terrain_spec.Plains c.of_plains c.with_plains t.label t.safe f.labels.plains;
-  side_says h s x Terrain_spec.Slopes c.of_slopes c.with_slopes t.label t.safe f.labels.slopes
+  let x = f.scale in let t = f.labels.terrain in let c = h.centres in let r = h.labels in let p = plain s in
+  let ground = ground_at s.ground in let own = ground_at s.own_ground in
+  right_def h s (Figures f); figures_right_def h s ground own f;
+  let says (d : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray)
+      (y : {y : Terrain_labels.figures | let codes = side_at s h.forms x d r.tie in T.side_right r s.number codes ground
+        (T.cover_area p ground 15)
+            (T.size p ground) d centres list t.label t.safe y}) : {u : unit | side_is h s x d centres list t.label t.safe y} =
+    let codes = side_at s h.forms x d r.tie in side_is_def h s x d centres list t.label t.safe y;
+    T.side_right_def r s.number codes ground (T.cover_area p ground 15) (T.size p ground) d centres list t.label t.safe y in
+  says Terrain_spec.Plains c.of_plains c.with_plains f.labels.plains;
+  says Terrain_spec.Slopes c.of_slopes c.with_slopes f.labels.slopes
 
 (* A watershed of the least area or less has no label of land cover. *)
-let (least_is @ total) (h : how) (s : source) (f : {f : figures | right h s (Figures f) && T.size (plain s) <= h.labels.least}) :
+let (least_is @ total) (h : how) (s : source) (f : {f : figures | right h s (Figures f)
+      && (let ground = ground_at s.ground in T.size (plain s) ground <= h.labels.least)}) :
     {u : unit | f.labels.plains.label = -1 && f.labels.slopes.label = -1} =
-  let x = f.scale in let t = f.labels.terrain in let c = h.centres in let r = h.labels in let size = T.size (plain s) in
-  right_def h s (Figures f);
+  let x = f.scale in let t = f.labels.terrain in let c = h.centres in let r = h.labels in
+  let ground = ground_at s.ground in let size = T.size (plain s) ground in
+  figures_are h s f;
   let one (side : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray)
-      (g : {g : Terrain_labels.figures | side_right h s x side centres list t.label t.safe g}) : {u : unit | g.label = -1} =
-    side_right_def h s x side centres list t.label t.safe g; Terrain_labels.asked_def r size t.label list;
+      (g : {g : Terrain_labels.figures | side_is h s x side centres list t.label t.safe g}) : {u : unit | g.label = -1} =
+    side_is_def h s x side centres list t.label t.safe g; Terrain_labels.asked_def r size t.label list;
     Terrain_labels.figured_def (match side with Plains -> false | Slopes -> true) centres (r.least < size)
       (Terrain_labels.asked r size t.label list) t.safe g in
   one Terrain_spec.Plains c.of_plains c.with_plains f.labels.plains;
@@ -239,7 +248,9 @@ let (counts_are @ total) (h : how) (s : source) (f : {f : figures | right h s (F
         + everywhere at one 6 + everywhere at one 7 + everywhere at one 8 + everywhere at one 9 + everywhere at one 10
         + everywhere at one 11
       && one row = 1} =
-  right_def h s (Figures f); let r = h.forms in let x = f.scale in counts_right_def s r x f.counts; one_def row;
+  let ground = ground_at s.ground in let own = ground_at s.own_ground in
+  right_def h s (Figures f); figures_right_def h s ground own f;
+  let r = h.forms in let x = f.scale in counts_right_def s r x f.counts; one_def row;
   pixel_count_def s r x 1; pixel_count_def s r x 2; pixel_count_def s r x 3; pixel_count_def s r x 4; pixel_count_def s r x 5;
   pixel_count_def s r x 6; pixel_count_def s r x 7; pixel_count_def s r x 8; pixel_count_def s r x 9; pixel_count_def s r x 10;
   pixel_count_def s r x 11; pixel_count_def s r x 13; pixel_count_def s r x 14; pixel_count_def s r x 15
@@ -268,34 +279,33 @@ let (same_codes @ total) (m : shows)
   (if 0 <= i && 0 <= j then same inside { r = i; c = j } else ());
   T.side_at_def s' side tie p; side_at_def s r x side tie p
 
-let (same_form_area @ total) (m : shows)
-    (same : ((inside : bool) -> (p : place) -> {u : unit | Zone.meaning inside (T.landform (mapped m) p)
-      = Zone.meaning inside ((landform_at m.of_ m.rule m.scale) p)}) @ total) (g : int) :
-    {u : unit | T.form_area (mapped m) g = form_area m.of_ m.rule m.scale g} =
-  let s = m.of_ in let s' = mapped m in mapped_def m; with_map_def s m.top m.left m.codes; T.form_area_def s' g;
-  form_area_def s m.rule m.scale g; let a = T.form_at s' in let b = form_at s m.rule m.scale in
-  let (equal @ total) (p : place) : {u : unit | meant g (a p) = meant g (b p)} =
-    same_codes m same Terrain_spec.Plains Terrain_spec.Lowest p in
-  let w = T.weigh s.number s.own_ground in area_same a b w g equal
-
-let (same_side_area @ total) (m : shows)
+(* So each code has the same area in both. *)
+let (same_areas @ total) (m : shows)
     (same : ((inside : bool) -> (p : place) -> {u : unit | Zone.meaning inside (T.landform (mapped m) p)
       = Zone.meaning inside ((landform_at m.of_ m.rule m.scale) p)}) @ total)
-    (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) :
-    {u : unit | T.side_area (mapped m) side tie g = side_area m.of_ m.rule m.scale side tie g} =
-  let s = m.of_ in let s' = mapped m in mapped_def m; with_map_def s m.top m.left m.codes; T.side_area_def s' side tie g;
-  side_area_def s m.rule m.scale side tie g; let a = T.side_at s' side tie in let b = side_at s m.rule m.scale side tie in
-  let (equal @ total) (p : place) : {u : unit | meant g (a p) = meant g (b p)} = same_codes m same side tie p in
-  let w = T.weigh s.number s.ground in area_same a b w g equal
+    (ground : (int -> int) @ total) (own : (int -> int) @ total) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) :
+    {u : unit | let s = m.of_ in let form = form_at s m.rule m.scale in let codes = side_at s m.rule m.scale side tie in
+      T.form_area (mapped m) own g = amount s.number form own g
+      && T.side_area (mapped m) ground side tie g = amount s.number codes ground g} =
+  let s = m.of_ in let s' = mapped m in mapped_def m; with_map_def s m.top m.left m.codes;
+  let a = T.form_at s' in let b = form_at s m.rule m.scale in
+  let x = T.side_at s' side tie in let y = side_at s m.rule m.scale side tie in
+  let (forms @ total) (p : place) : {u : unit | meant g (a p) = meant g (b p)} = same_codes m same side tie p in
+  let (sides @ total) (p : place) : {u : unit | meant g (x p) = meant g (y p)} = same_codes m same side tie p in
+  T.form_area_def s' own g; T.side_area_def s' ground side tie g; amount_same s.number a b own g forms;
+  amount_same s.number x y ground g sides
 
 (* Said for this contract itself: a pixel counts 1, or the ground area of its row on its own grid. *)
 let (areas_are @ total) (s : source) (r : Landforms.rule) (x : scale) (d : Terrain_spec.side) (t : Terrain_spec.tie) (g : int)
     (row : int) :
-    {u : unit | let own = T.weigh s.number s.own_ground in let ground = T.weigh s.number s.ground in
-      form_area s r x g = everywhere (form_at s r x) own g && side_area s r x d t g = everywhere (side_at s r x d t) ground g
-      && own row = (if s.number then 1 else (ground_at s.own_ground) row)
-      && ground row = (if s.number then 1 else (ground_at s.ground) row)} =
-  form_area_def s r x g; side_area_def s r x d t g; T.weigh_def s.number s.own_ground row; T.weigh_def s.number s.ground row
+    {u : unit | let form = form_at s r x in let codes = side_at s r x d t in
+      let own = ground_at s.own_ground in let ground = ground_at s.ground in
+      amount s.number form own g = (if s.number then everywhere form one g else everywhere form own g)
+      && amount s.number codes ground g = (if s.number then everywhere codes one g else everywhere codes ground g)
+      && one row = 1} =
+  let form = form_at s r x in let codes = side_at s r x d t in
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in
+  amount_def s.number form own g; amount_def s.number codes ground g; one_def row
 
 (* The earliest year comes first. *)
 let (years_are @ total) (h : how) (s : {s : source | accepted h s}) (r : Landforms.rule) (x : scale) (d : Terrain_spec.side)
@@ -361,11 +371,12 @@ let (refused_is @ total) (h : how) (s : source) (x : {x : refusal | right h s (R
 let (answered @ total) (h : how) (s : {s : source | accepted h s}) (a : {a : answer | right h s a})
     (w : {w : Outline_answer.window | Outline_answer.window_right (T.grid (plain s)) (T.region (plain s)) w})
     (v : {v : Outline_answer.window | Outline_answer.window_right (T.own_grid (plain s)) (T.region (plain s)) v}) :
-    {u : unit | match a with
+    {u : unit | let ground = ground_at s.ground in let own = ground_at s.own_ground in match a with
       | Figures _ -> true
       | Refused (Cover (Ground w)) -> not (has_ground s.ground w.row w.height)
       | Refused (Cover (Own_ground v)) -> not (has_ground s.own_ground v.row v.height)
-      | Refused (Cover Large) -> T.small (plain s) = false | Refused (Cover Unseen) -> T.seen (plain s) = false
+      | Refused (Cover Large) -> T.small (plain s) ground own = false
+      | Refused (Cover Unseen) -> T.seen (plain s) ground own = false
       | Refused (Before v) -> v.row < 0 || v.col < 0 | Refused (Nowhere q) -> (nowhere s) q
       | Refused (Wide (v, w)) -> too_wide s h.forms v w | Refused (Unsized p) -> (zone_unsized s) p
       | _ -> false} =

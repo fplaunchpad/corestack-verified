@@ -1,6 +1,7 @@
 (* What the joins from raw data to figures share: numbers of files as whole numbers, maps that are filled in
-   place by place, and sums over all pixels of the plane. *)
+   place by place, and areas as sums over all pixels of the plane. *)
 open Outline_spec
+open Shared_sums
 
 (* {1 Numbers of the files} *)
 
@@ -56,7 +57,7 @@ let[@def] rec region_of (l : outline) : region = match l with [] -> [] | p :: re
    with [Iarray.append], which is not known to be total, so neither are [row] and [rows]. *)
 
 (* Row and column of the grid. *)
-type place = { r : int; c : int }
+type place = Shared_sums.place = { r : int; c : int }
 
 type few = {n : int | 0 <= n && n <= 40_000}
 
@@ -161,153 +162,40 @@ let rec rows (at : (place -> int) @ total) (value : ((p : place) -> {v : Zone.co
 (* The pixels with code [g]. With 15 for [g], all pixels that are inside: those with a code below 15. *)
 let[@def] meant (g : int) (v : int) = if g = 15 then v < 15 else v = g
 
-let[@def] weight (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (p : place) =
-  if meant g (at p) then ground p.r else 0
-
-let[@def] rec along (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (r : int) (from : int) (n : int) =
-  if 0 < n then along at ground g r from (n - 1) + weight at ground g { r; c = from + (n - 1) } else 0
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
-let[@def] rec over (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : int) (n : int) (col : int)
-    (width : int) =
-  if 0 < n then over at ground g row (n - 1) col width + along at ground g (row + (n - 1)) col width else 0
-[@@decreases let n : int = n in if 0 < n then n else 0]
+(* What a pixel with value [v] in a row with area [a] counts for. *)
+let[@def] area_if : int -> (int -> int -> int) @ total = fun g v a -> if meant g v then a else 0
 
 (* Every pixel of the grid within 10^12 rows and columns of its corner. An outline that goes further is refused. *)
-let[@def] everywhere (at : (place -> int) @ total) (ground : (int -> int) @ total)
-    (g : int) = over at ground g (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000
+let[@def] everywhere (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) =
+  let f = area_if g in Shared_sums.sum f at ground
 
-type long = {n : int | 0 <= n && n <= 2_000_000_000_000}
-type far = {n : int | -1_000_000_000_000 <= n && n <= 1_000_000_000_000}
+let (weight_is @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (p : place) :
+    {u : unit | let f = area_if g in Shared_sums.value f at ground p = (if meant g (at p) then ground p.r else 0)} =
+  let f = area_if g in Shared_sums.value_def f at ground p; area_if_def g (at p) (ground p.r)
 
-let rec (along_split @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (r : int) (from : far)
-    (m : long) (n : long) :
-    {u : unit | along at ground g r from (m + n) = along at ground g r from m + along at ground g r (from + m) n} =
-  along_def at ground g r from (m + n); along_def at ground g r (from + m) n;
-    if n = 0 then () else along_split at ground g r from m (n - 1)
-[@@decreases let n : int = n in n]
-
-let rec (along_none @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (r : int) (from : far)
-    (n : long)
-    (none : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | meant g (at { r; c = from + i }) = false}) @ total) :
-      {u : unit | along at ground g r from n = 0} =
-  along_def at ground g r from n;
-  if n = 0 then () else begin
-    let k : {k : long | k = n - 1} = n - 1 in
-    let (fewer @ total) (i : {i : int | 0 <= i && i < k}) : {u : unit | meant g (at { r; c = from + i }) = false} = none i in
-    along_none at ground g r from k fewer; none k; weight_def at ground g { r; c = from + k }
-  end
-[@@decreases let n : int = n in n]
-
-let rec (over_split @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : far) (m : long)
-    (n : long) (col : int) (width : int) :
-    {u : unit | over at ground g row (m + n) col width = over at ground g row m col width + over at ground g (row + m) n col
-      width} =
-  over_def at ground g row (m + n) col width; over_def at ground g (row + m) n col width;
-    if n = 0 then () else over_split at ground g row m (n - 1) col width
-[@@decreases let n : int = n in n]
-
-let rec (over_none @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : far) (n : long)
-    (col : far) (width : long)
-    (none : ((r : {r : int | 0 <= r && r < n}) -> (c : {c : int | 0 <= c
-      && c < width}) -> {u : unit | meant g (at { r = row + r; c = col + c }) = false}) @ total) :
-    {u : unit | over at ground g row n col width = 0} =
-  over_def at ground g row n col width;
-  if n = 0 then () else begin
-    let k : {k : long | k = n - 1} = n - 1 in
-    let (fewer @ total) (r : {r : int | 0 <= r && r < k}) (c : {c : int | 0 <= c && c < width}) :
-      {u : unit | meant g (at { r = row + r; c = col + c }) = false} = none r c in
-    let h = row + k in
-    let (here @ total) (c : {c : int | 0 <= c && c < width}) : {u : unit | meant g (at { r = h;
-      c = col + c }) = false} = none k c in
-    over_none at ground g row k col width fewer; along_none at ground g h col width here
-  end
-[@@decreases let n : int = n in n]
-
-(* A window that has all pixels with a number, and the places outside it. *)
-let[@def] out (row : int) (n : int) (col : int) (width : int) (r : int) (c : int) =
-  r < row || row + n <= r || c < col || col + width <= c
-
-let (along_window @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (r : int) (col : far)
-    (width : {n : long | col + n <= 1_000_000_000_000})
-    (none : ((c : {c : int | c < col || col + width <= c}) -> {u : unit | meant g (at { r; c }) = false}) @ total) :
-    {u : unit | along at ground g r (-1_000_000_000_000) 2_000_000_000_000 = along at ground g r col width} =
-  let west : {n : long | n = col + 1_000_000_000_000} = col + 1_000_000_000_000 in
-  let east : {n : long | n = 1_000_000_000_000 - col - width} = 1_000_000_000_000 - col - width in
-  let start : {n : far | n = col + width} = col + width in
-  let (before @ total) (i : {i : int | 0 <= i && i < west}) : {u : unit | meant g (at { r;
-    c = -1_000_000_000_000 + i }) = false} = none (-1_000_000_000_000 + i) in
-  let (after @ total) (i : {i : int | 0 <= i && i < east}) : {u : unit | meant g (at { r;
-    c = start + i }) = false} = none (start + i) in
-  along_split at ground g r (-1_000_000_000_000) west (width + east); along_split at ground g r col width east;
-  along_none at ground g r (-1_000_000_000_000) west before; along_none at ground g r start east after
-
-let rec (over_window @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : far)
-    (n : {n : long | row + n <= 1_000_000_000_000}) (col : far)
-    (width : {n : long | col + n <= 1_000_000_000_000})
-    (none : ((r : int) -> (c : {c : int | c < col || col + width <= c}) -> {u : unit | meant g (at { r; c }) = false}) @ total) :
-    {u : unit | over at ground g row n (-1_000_000_000_000) 2_000_000_000_000 = over at ground g row n col width} =
-  over_def at ground g row n (-1_000_000_000_000) 2_000_000_000_000; over_def at ground g row n col width;
-  if n = 0 then () else begin
-    let r = row + (n - 1) in
-    let (here @ total) (c : {c : int | c < col || col + width <= c}) : {u : unit | meant g (at { r; c }) = false} = none r c in
-    over_window at ground g row (n - 1) col width none; along_window at ground g r col width here
-  end
-[@@decreases let n : int = n in n]
-
-(* The sum over the plane is that over the window. *)
+(* The sum over the plane is that over a window that has all pixels with code [g]. *)
 let (window @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : far)
-    (n : {n : long | row + n <= 1_000_000_000_000}) (col : far)
-    (width : {n : long | col + n <= 1_000_000_000_000})
+    (n : {n : long | row + n <= 1_000_000_000_000}) (col : far) (width : {n : long | col + n <= 1_000_000_000_000})
     (none : ((r : int) -> (c : {c : int | out row n col width r c}) -> {u : unit | meant g (at { r; c }) = false}) @ total) :
-    {u : unit | everywhere at ground g = over at ground g row n col width} =
-  let north : {n : long | n = row + 1_000_000_000_000} = row + 1_000_000_000_000 in
-  let south : {k : long | k = 1_000_000_000_000 - row - n} = 1_000_000_000_000 - row - n in
-  let start : {k : far | k = row + n} = row + n in
-  let all : {n : long | n = 2_000_000_000_000} = 2_000_000_000_000 in
-  let first : {n : far | n = -1_000_000_000_000} = -1_000_000_000_000 in
-  let (before @ total) (r : {r : int | 0 <= r && r < north}) (c : {c : int | 0 <= c && c < all}) :
-      {u : unit | meant g (at { r = first + r; c = first + c }) = false} =
-    out_def row n col width (first + r) (first + c); none (first + r) (first + c) in
-  let (after @ total) (r : {r : int | 0 <= r && r < south}) (c : {c : int | 0 <= c && c < all}) :
-      {u : unit | meant g (at { r = start + r; c = first + c }) = false} =
-    out_def row n col width (start + r) (first + c); none (start + r) (first + c) in
-  let (beside @ total) (r : int) (c : {c : int | c < col || col + width <= c}) : {u : unit | meant g (at { r; c }) = false} =
-    out_def row n col width r c; none r c in
-  everywhere_def at ground g; over_split at ground g first north (n + south) first all;
-    over_split at ground g row n south first all;
-  over_none at ground g first north first all before; over_none at ground g start south first all after;
-    over_window at ground g row n col width beside
-
-(* The sum is 0 when no pixel in it has a weight. *)
-let rec (along_zero @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (r : int) (from : int)
-    (n : {n : int | 0 <= n})
-    (zero : ((p : place) -> {u : unit | weight at ground g p = 0}) @ total) : {u : unit | along at ground g r from n = 0} =
-  along_def at ground g r from n; if n = 0 then () else begin along_zero at ground g r from (n - 1) zero; zero { r;
-    c = from + (n - 1) } end
-[@@decreases let n : int = n in n]
-
-let rec (over_zero @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) (row : int)
-    (n : {n : int | 0 <= n}) (col : int)
-    (width : {n : int | 0 <= n}) (zero : ((p : place) -> {u : unit | weight at ground g p = 0}) @ total) :
-      {u : unit | over at ground g row n col width = 0} =
-  over_def at ground g row n col width;
-  if n = 0 then () else begin over_zero at ground g row (n - 1) col width zero;
-    along_zero at ground g (row + (n - 1)) col width zero end
-[@@decreases let n : int = n in n]
+    {u : unit | let f = area_if g in everywhere at ground g = Shared_sums.over f at ground row n col width} =
+  let f = area_if g in
+  let (zero @ total) (r : int) (c : {c : int | out row n col width r c}) : {u : unit | value f at ground { r; c } = 0} =
+    none r c; weight_is at ground g { r; c } in
+  everywhere_def at ground g; Shared_sums.window f at ground row n col width zero
 
 (* {1 The areas of a zone as sums over the plane} *)
 
 let rec (row_area @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (a : Zone.row)
     (g : {g : int | g <> 15}) (r : int)
     (col : int) (n : {n : int | 0 <= n && row_is a at r col n}) :
-    {u : unit | Zone.part a (ground r) g n = along at ground g r col n
-      && Laws.part_below a (ground r) 15 n = along at ground 15 r col n} =
+    {u : unit | Zone.part a (ground r) g n = (let f = area_if g in along f at ground r col n)
+      && Laws.part_below a (ground r) 15 n = (let f = area_if 15 in along f at ground r col n)} =
+  let f = area_if g in let all = area_if 15 in
   Zone.part_def a (ground r) g n; Laws.part_below_def a (ground r) 15 n;
-  along_def at ground g r col n; along_def at ground 15 r col n; row_is_def a at r col n;
+  along_def f at ground r col n; along_def all at ground r col n; row_is_def a at r col n;
   if n = 0 then () else begin
     let p = { r; c = col + (n - 1) } in
-    weight_def at ground g p; weight_def at ground 15 p; meant_def g (at p); meant_def 15 (at p);
+    weight_is at ground g p; weight_is at ground 15 p; meant_def g (at p); meant_def 15 (at p);
     row_area at ground a g r col (n - 1)
   end
 [@@decreases let n : int = n in n]
@@ -321,10 +209,11 @@ let rec (rows_area @ total) (at : (place -> int) @ total) (ground : (int -> int)
     (g : {g : int | g <> 15})
     (row : int) (col : int) (width : {n : int | 0 <= n})
     (n : {n : int | 0 <= n && n <= Iarray.length z && rows_are z at row col width n && cells_are cells ground row n}) :
-    {u : unit | Zone.area z cells g n = over at ground g row n col width
-      && Laws.below z cells 15 n = over at ground 15 row n col width} =
+    {u : unit | Zone.area z cells g n = (let f = area_if g in over f at ground row n col width)
+      && Laws.below z cells 15 n = (let f = area_if 15 in over f at ground row n col width)} =
+  let f = area_if g in let all = area_if 15 in
   Zone.area_def z cells g n; Laws.below_def z cells 15 n; rows_are_def z at row col width n; cells_are_def cells ground row n;
-  over_def at ground g row n col width; over_def at ground 15 row n col width;
+  over_def f at ground row n col width; over_def all at ground row n col width;
   if n = 0 then () else begin
     let i = n - 1 in
     rows_area at ground z cells g row col width i;
@@ -346,6 +235,28 @@ let (plane @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total
     meant_def 15 (at { r; c }); outside r c in
   rows_area at ground z cells g row col width n; window at ground g row n col width no_code;
     window at ground 15 row n col width none
+
+(* {1 By number or by area} *)
+
+(* Each pixel counts 1. *)
+let[@def] one : int -> int = fun _ -> 1
+
+(* The pixels with code [g]: how many they are, or their area. *)
+let[@def] amount (number : bool) (at : (place -> int) @ total) (ground : (int -> int) @ total) (g : int) =
+  if number then everywhere at one g else everywhere at ground g
+
+(* The list of what a pixel counts in the [n] rows from [row] on. *)
+let[@def] weights (number : bool) (cells : Zone.areas) (ground : (int -> int) @ total) (row : int) (n : int) =
+  Iarray.length cells = n && (if number then cells_are cells one row n else cells_are cells ground row n)
+
+let (plane_amount @ total) (number : bool) (at : (place -> int) @ total) (ground : (int -> int) @ total) (z : Zone.rows)
+    (cells : Zone.areas) (g : {g : int | g <> 15}) (row : far) (col : far) (width : {n : long | col + n <= 1_000_000_000_000})
+    (n : {n : long | n = Iarray.length z && row + n <= 1_000_000_000_000 && rows_are z at row col width n
+      && weights number cells ground row n})
+    (outside : ((r : int) -> (c : {c : int | out row n col width r c}) -> {u : unit | at { r; c } = 15}) @ total) :
+    {u : unit | Zone.area z cells g n = amount number at ground g && Laws.below z cells 15 n = amount number at ground 15} =
+  weights_def number cells ground row n; amount_def number at ground g; amount_def number at ground 15;
+  if number then plane at one z cells g row col width n outside else plane at ground z cells g row col width n outside
 
 (* {1 Some place}  Within 10^12 rows and columns of the corner, as in [everywhere]. *)
 
@@ -436,18 +347,17 @@ let rec (row_has_ground @ total) (g : ground) (row : int) (n : {n : int | 0 <= n
 (* No pixel that is inside is in a row without an area. *)
 let[@def] all_have_ground (at : (place -> int) @ total) (g : ground) = everywhere at (lacks g) 15 = 0
 
-(* This is so when each row of a window has one, and all pixels that are inside are in the window. *)
-let (window_has_ground @ total) (at : (place -> int) @ total) (g : ground) (row : int) (n : int) (col : int)
-    (width : {w : int | 0 <= n && has_ground g row n})
+(* No pixel that is inside is in a row with 1, when each row of a window has 0 and all pixels that are inside are in the
+   window. *)
+let (window_lacks_none @ total) (at : (place -> int) @ total) (ground : (int -> int) @ total) (row : int) (n : int) (col : int)
+    (width : int) (has : ((r : {r : int | row <= r && r < row + n}) -> {u : unit | ground r = 0}) @ total)
     (outside : ((r : int) -> (c : {c : int | out row n col width r c}) -> {u : unit | at { r; c } = 15}) @ total) :
-      {u : unit | all_have_ground at g} =
-  all_have_ground_def at g;
-  let ground = lacks g in
-  let (zero @ total) (p : place) : {u : unit | weight at ground 15 p = 0} =
-    weight_def at ground 15 p; meant_def 15 (at p); out_def row n col width p.r p.c;
-    if out row n col width p.r p.c then outside p.r p.c else row_has_ground g row n (p.r - row) in
-  everywhere_def at ground 15; over_zero at ground 15 (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000)
-    2_000_000_000_000 zero
+      {u : unit | everywhere at ground 15 = 0} =
+  let f = area_if 15 in
+  let (none @ total) (r : int) (c : {c : int | out 0 0 0 0 r c}) : {u : unit | value f at ground { r; c } = 0} =
+    weight_is at ground 15 { r; c }; meant_def 15 (at { r; c }); out_def row n col width r c;
+    if out row n col width r c then outside r c else has r in
+  everywhere_def at ground 15; Shared_sums.window f at ground 0 0 0 0 none; over_def f at ground 0 0 0 0
 
 let rec (cells_place @ total) (cells : Zone.areas) (ground : (int -> int) @ total) (row : int) (n : {n : int | 0 <= n
     && cells_are cells ground row n})

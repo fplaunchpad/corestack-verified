@@ -30,16 +30,16 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
+- [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Merge of the glue that the [joined pipelines](native/source) have in common. Done: the ground area as an argument, and one sum over pixels in two of the parts, 219 lines fewer, with the [old and new contracts proved equal](experiments/reuse/merge/README.md). Next: the same sum for terrain and relief.
 - Pipeline D, risk of deforestation: version 3, with both reviews. [Version 2](native/deforestation/README.md) accepts 5 and 8 of their first 40 changes. All but two are in the runner or make the program stop.
-- After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Merged the glue of the [joined pipelines](native/source): 819 lines fewer in two parts. Vox proves the [old and new contracts equal](experiments/reuse/merge/README.md) for every input and answer. No figure changed.
 - [x] 2026-12-28 Proved the [indicators and trends of the reports](native/indicators/README.md), pipeline B, from the characters that are read to the lines that are written (tag `B-v3`). None of the 96 changes of two reviewers gets through.
 - [x] 2026-12-28 Proved [villages, works and water bodies](native/villages/README.md), pipeline C, from the numbers that are read to those that are written. Of 105 mistakes by two reviewers 4 get past the proofs, and the examples find these.
 - [x] 2026-12-28 Repaired the [drought join](native/source/drought/README.md) and the gamma bounds after two reviews. Each weekly class says whether it is certain when an index is missing. In Chintamani all are.

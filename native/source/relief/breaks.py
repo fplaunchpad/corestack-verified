@@ -5,23 +5,23 @@ here = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(here.pare
 P, L, D, J, M = 'relief_spec', 'relief_laws', 'relief_source', 'relief_join', 'relief_meaning'
 CHANGES = {
  # refuses everything, or for a reason that is not so
- 'refuses every input for the corner of the heights': [(J, 'if not (good_corner s.elevation.corner) then refuse Elevation', 'if true then refuse Elevation')],
- 'refuses a watershed that fits as too wide': [(J, 'if too_wide s h.forms v w then refuse (Wide (v, w))', 'if too_wide s h.forms v w || 30_000 < w.height then refuse (Wide (v, w))')],
- 'refuses a watershed in the first row of the grid': [(J, 'if v.row < 0 || v.col < 0 then refuse (Before v)', 'if v.row < 1 || v.col < 0 then refuse (Before v)')],
+ 'refuses every input for the corner of the heights': [(J, 'if not (good_corner s.elevation.corner) then Some Elevation', 'if true then Some Elevation')],
+ 'refuses a watershed that fits as too wide': [(J, 'if too_wide s h.forms v w then stop (Wide (v, w))', 'if too_wide s h.forms v w || 30_000 < w.height then stop (Wide (v, w))')],
+ 'refuses a watershed in the first row of the grid': [(J, 'if v.row < 0 || v.col < 0 then stop (Before v)', 'if v.row < 1 || v.col < 0 then stop (Before v)')],
  'refusals need no reason, seen by the law on good input': [(D, '| Refused Elevation -> not (good_corner s.elevation.corner)', '| Refused Elevation -> true')],
  # answers what it has to refuse
- 'does not compare the grid of the slopes': [(J, '  if not (slope_grid s) then refuse Slope_grid\n  else if', '  if')],
- 'does not look at the number of slopes': [(J, '  else if not (slope_bytes s) then refuse Slope_bytes\n', '')],
+ 'does not compare the grid of the slopes': [(J, '    if not (slope_grid s) then Some Slope_grid\n    else if', '    if')],
+ 'does not look at the number of slopes': [(J, '    else if not (slope_bytes s) then Some Slope_bytes\n', '')],
  'does not look for pixels without a size': [(J, 'let a = find at value u.row u.height u.col u.width in', 'let a = find at value u.row 0 u.col u.width in')],
  'looks for pixels without a size in the first rows': [(J, 'let a = find at value u.row u.height u.col u.width in', 'let a = find at value 0 u.height u.col u.width in')],
- 'takes a pixel of the land cover above no landform': [(J, '        | Some q -> ghost_ (right_def h s (Refused (Nowhere q))); refuse (Nowhere q)\n        | None ->', '        | _ ->')],
+ 'takes a pixel of the land cover above no landform': [(J, '    | Some q -> ghost_ (right_def h s (Refused (Nowhere q)); early_def (Nowhere q)); stop (Nowhere q)\n    | None ->', '    | _ ->')],
  'takes a pixel outside for one above no landform': [(J, '      q.c < 1)\n    && look l o s.a w land_ q <> 15 in', '      q.c < 1) in')],
  'refuses a map for a pixel that it has': [(D, '| T.Own_unreached _ -> true', '| T.Own_unreached _ -> true | T.Large -> true')],
  # the maps are not of one place
  'reads the heights in the row of the landforms': [(J, 'let i = Terrain_join.listed at_row next_row b.top lines p.r in', 'let i = p.r in')],
  'reads the heights one column to the east': [(J, 'Ring.value s.elevation.cells (i - 1) (j - 1)', 'Ring.value s.elevation.cells (i - 1) j')],
  'gives a centre on a line to the pixel before': [(J, 'Place.under_of First (T.columns_of e)', 'Place.under_of Last (T.columns_of e)')],
- 'puts the map one row too far south': [(J, 'let s\' = with_map s u.row u.col codes in\n              let a =', 'let s\' = with_map s (u.row + 1) u.col codes in\n              let a =')],
+ 'puts the map one row too far south': [(J, 'let s\' = with_map s u.row u.col codes in\n  ghost_ (same_outline', 'let s\' = with_map s (u.row + 1) u.col codes in\n  ghost_ (same_outline')],
  'reads the class one column too far': [(J, 'let j = p.c - d.b.left in\n    ghost_ (made_def', 'let j = p.c - d.b.left + 1 in\n    ghost_ (made_def')],
  # the zone
  'has only the pixels by centre in the zone': [(J, 'if k <> 15 then true else begin', 'if true then k <> 15 else begin')],
@@ -54,8 +54,8 @@ CHANGES = {
  'definition has rows that go north in a ring': [(P, '{ r = p.r + dy; c = p.c + n }', '{ r = p.r - dy; c = p.c + n }')],
  'definition has 5 where there is no position': [(D, 'if t = L.none () || u = L.none () then 14\n', 'if t = L.none () || u = L.none () then 5\n')],
  'definition has the landform in the same row and column': [(D, 'landform_at s r x) { r = i; c = j }', 'landform_at s r x) p')],
- 'definition has the plains in the slopes': [(D, 'side_right h s x Slopes h.centres.of_slopes', 'side_right h s x Plains h.centres.of_slopes')],
- 'definition compares the least area with nothing': [(D, 'centres (h.labels.least < T.size (plain s))', 'centres true')],
+ 'definition has the plains in the slopes': [(D, 'side Slopes h.centres.of_slopes', 'side Plains h.centres.of_slopes')],
+ 'definition compares the least area with nothing': [(D, '(T.cover_area t ground 15) (T.size t ground)', '(T.cover_area t ground 15) (h.labels.least + 1)')],
 }
 # The definition has a mistake that the code can share. For the shared file and [Terrain_source] see ../change and ../terrain.
 SECOND = {
@@ -94,24 +94,24 @@ SECOND |= {
  'the first 18 rows of the grid are before it': [(D, 'smallest s w && (w.row < 0 ||', 'smallest s w && (w.row < 18 ||')],
  'land cover above the first 18 rows is nowhere': [(D, '((own_row s) q.r < 1 ||', '((own_row s) q.r < 19 ||')],
  'a pixel of less than 5 m has no size': [(D, 'not (0 < (ground_at z.east) (i - 1) && 0 <', 'not (5000 < (ground_at z.east) (i - 1) && 5000 <')],
- 'areas are numbers and the other way round': [(D, 'T.weigh s.number', 'T.weigh (not s.number)', 'every')],
- 'pixels are weighed by area when their number is asked for': [(D, 'T.weigh s.number', 'T.weigh false', 'every')],
- 'the ground areas of the two grids change places': [(D, '(T.weigh s.number s.own_ground)', '(T.weigh s.number s.GROUND)'), (D, '(T.weigh s.number s.ground)', '(T.weigh s.number s.own_ground)'), (D, 's.GROUND', 's.ground')],
+ 'areas are numbers and the other way round': [(D, 'T.side_right h.labels s.number', 'T.side_right h.labels (not s.number)'), (D, 'T.terrain_right h.centres s.number', 'T.terrain_right h.centres (not s.number)')],
+ 'pixels are weighed by area when their number is asked for': [(D, 'T.side_right h.labels s.number', 'T.side_right h.labels false'), (D, 'T.terrain_right h.centres s.number', 'T.terrain_right h.centres false')],
+ 'the ground areas of the two grids change places': [(D, '(form_at s h.forms x) own', '(form_at s h.forms x) ground'), (D, '(side_at s h.forms x d h.labels.tie) ground', '(side_at s h.forms x d h.labels.tie) own')],
  'landform 6 is 5': [(D, 'else L.landform (L.place_of x.small x.limit.k t) (L.place_of x.large x.limit.k u) (slope_at s p)\n', 'else (let f : int = L.landform (L.place_of x.small x.limit.k t) (L.place_of x.large x.limit.k u) (slope_at s p) in if f = 6 then 5 else f)\n')],
  'heights west of Greenwich are refused': [(D, 'T.accepted h.centres (plain s) && good_corner s.elevation.corner &&', 'T.accepted h.centres (plain s) && good_corner s.elevation.corner && 0 <= s.elevation.corner.x.m &&'), (D, 'Refused Elevation -> not (good_corner s.elevation.corner)', 'Refused Elevation -> not (good_corner s.elevation.corner && 0 <= s.elevation.corner.x.m)')],
  'the second and the third year change places': [(D, 's.b p) (code_of (grid s) (region s) s.c p)', 's.c p) (code_of (grid s) (region s) s.b p)')],
  'the first year stands for the second too': [(D, '(code_of (grid s) (region s) s.b p)', '(code_of (grid s) (region s) s.a p)')],
- 'the figures of plains and slopes change places': [(D, 'f.terrain.safe f.plains', 'f.terrain.safe f.SLOPES'), (D, 'f.terrain.safe f.slopes', 'f.terrain.safe f.plains'), (D, 'f.SLOPES', 'f.slopes')],
+ 'the figures of plains and slopes change places': [(D, 'h.centres.with_plains f.plains', 'h.centres.with_plains f.slopes'), (D, 'h.centres.with_slopes f.slopes', 'h.centres.with_slopes f.plains')],
  'the sums of the two rings change places': [(D, 'sums_at (position s r.clip r.small) x.small && sums_at (position s r.clip r.large) x.large', 'sums_at (position s r.clip r.small) x.large && sums_at (position s r.clip r.large) x.small')],
  'slopes are refused when their corner is written in another way': [(D, 'same_number a.x b.x && same_number a.y b.y && same_number a.dx b.dx && same_number a.dy b.dy', 'a.x.m = b.x.m && a.x.e = b.x.e && same_number a.y b.y && same_number a.dx b.dx && same_number a.dy b.dy')],
- 'the total is the area with a landform': [(D, 'f.total = T.form_area (plain s) 15', 'f.total = f.whole')],
- 'a watershed of more than 100 m2 is too large': [('terrain_source', 'size s <= Terrain_labels.most_ground () && own_size s', 'size s <= 1_000_000 && own_size s')],
+ 'the total is the area with a landform': [(D, 'own (T.form_area t own 15) f.terrain', 'own f.terrain.whole f.terrain')],
+ 'a watershed of more than 100 m2 is too large': [('terrain_source', 'size s ground <= Terrain_labels.most_ground () && own_size s', 'size s ground <= 1_000_000 && own_size s')],
  'slopes come from heights one pixel of the landforms away': [(D, 'slope_level at z.east z.south { r = r - 1; c = c - 1 }', 'slope_level (height_at s) z.east z.south p')],
  'rows of the heights may be of any length': [(D, 'let[@def] all_even (s : source) = even s.elevation.cells (Iarray.length s.elevation.cells)', 'let[@def] all_even (_ : source) = true')],
  'the counts leave out landform 11': [(D, ' + of_ 10 + of_ 11', ' + of_ 10')],
 }
 # A proof does not see that the program stops or goes on for ever.
-WAIT = 'let t = plain s in\n  ghost_ (of_a_map_def Numbers;'
+WAIT = 'match checked h s with\n  | Some r -> Refused r'
 SAME = {
  'stops when pixels are counted by number': [(J, WAIT, 'if s.number then failwith "later" else\n  ' + WAIT)],
  'stops for a watershed with 30 rows or more': [(J, WAIT, 'if 30 <= Iarray.length s.ground.cells then failwith "stopped" else\n  ' + WAIT)],

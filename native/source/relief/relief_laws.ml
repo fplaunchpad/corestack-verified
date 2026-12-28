@@ -1,4 +1,5 @@
 (* A map of [native/landforms] that has the numbers of the places of a window: its rings and sums are those of the plane. *)
+open Shared_sums
 open Shared_terrain
 open Relief_spec
 module L = Landforms_spec
@@ -159,30 +160,29 @@ let (sums_are @ total) (g : L.grid) (at : (place -> int) @ total) (row : edge) (
 
 (* {1 Areas}  Two codes that agree on being [g] have the same area. *)
 
-let rec (along_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (ground : (int -> int) @ total) (g : int)
-    (r : int) (from : int) (n : {n : int | 0 <= n}) (same : ((p : place) -> {u : unit | meant g (a p) = meant g (b p)}) @ total) :
-    {u : unit | Shared_terrain.along a ground g r from n = Shared_terrain.along b ground g r from n} =
-  Shared_terrain.along_def a ground g r from n; Shared_terrain.along_def b ground g r from n;
-  if n = 0 then () else begin
-    let p = { r; c = from + (n - 1) } in
-    along_same a b ground g r from (n - 1) same; same p; weight_def a ground g p; weight_def b ground g p
-  end
-[@@decreases let n : int = n in n]
-
-let rec (over_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (ground : (int -> int) @ total) (g : int)
-    (row : int) (n : {n : int | 0 <= n}) (col : int) (width : {n : int | 0 <= n})
-    (same : ((p : place) -> {u : unit | meant g (a p) = meant g (b p)}) @ total) :
-    {u : unit | Shared_terrain.over a ground g row n col width = Shared_terrain.over b ground g row n col width} =
-  Shared_terrain.over_def a ground g row n col width; Shared_terrain.over_def b ground g row n col width;
-  if n = 0 then () else begin over_same a b ground g row (n - 1) col width same;
-    along_same a b ground g (row + (n - 1)) col width same end
-[@@decreases let n : int = n in n]
-
 let (area_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (ground : (int -> int) @ total) (g : int)
     (same : ((p : place) -> {u : unit | meant g (a p) = meant g (b p)}) @ total) :
-    {u : unit | Shared_terrain.everywhere a ground g = Shared_terrain.everywhere b ground g} =
-  Shared_terrain.everywhere_def a ground g; Shared_terrain.everywhere_def b ground g;
-  over_same a b ground g (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 same
+    {u : unit | everywhere a ground g = everywhere b ground g} =
+  let f = area_if g in
+  let (each @ total) (p : place) : {u : unit | value f a ground p = value f b ground p} =
+    same p; weight_is a ground g p; weight_is b ground g p in
+  everywhere_def a ground g; everywhere_def b ground g; sum_same f a b ground ground each
+
+let (amount_same @ total) (number : bool) (a : (place -> int) @ total) (b : (place -> int) @ total)
+    (ground : (int -> int) @ total) (g : int) (same : ((p : place) -> {u : unit | meant g (a p) = meant g (b p)}) @ total) :
+    {u : unit | amount number a ground g = amount number b ground g} =
+  amount_def number a ground g; amount_def number b ground g;
+  if number then area_same a b one g same else area_same a b ground g same
+
+let rec (kind_same @ total) (number : bool) (a : (place -> int) @ total) (b : (place -> int) @ total)
+    (own : (int -> int) @ total) (k : int) (g : int) (same : ((p : place) -> {u : unit | a p = b p}) @ total) :
+    {u : unit | Terrain_source.kind_total number a own k g = Terrain_source.kind_total number b own k g} =
+  Terrain_source.kind_total_def number a own k g; Terrain_source.kind_total_def number b own k g;
+  if g <= 0 then () else begin
+    let i = g - 1 in let (each @ total) (p : place) : {u : unit | meant i (a p) = meant i (b p)} = same p in
+    kind_same number a b own k i same; amount_same number a b own i each
+  end
+[@@decreases let g : int = g in if 0 < g then g else 0]
 
 (* {1 Lines of a grid that belong to lines of another one} *)
 

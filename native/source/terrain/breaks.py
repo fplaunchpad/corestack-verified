@@ -5,20 +5,20 @@ here = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(here.pare
 S, D, J, F = 'shared_terrain', 'terrain_source', 'terrain_join', 'shared_files'
 CHANGES = {
  # refuses everything, or for a reason that is not so
- 'refuses every input for its bytes': [(J, 'if not (whole_files s) then refuse Bytes', 'if true then refuse Bytes')],
+ 'refuses every input for its bytes': [(J, 'if not (whole_files s) then Some Bytes', 'if true then Some Bytes')],
  'refuses every watershed as too large': [(J, 'else if x.status = 0 && size_', 'else if false && size_')],
  'refuses an outline that fits its own grid': [(J, 'refuse (Own_outline own)', 'refuse (Outline own)')],
  'refusals need no reason, seen by the law on good input': [(D, '| _ -> Outline_answer.right g o a\n', '| _ -> true\n')],
  # answers what it has to refuse
- 'does not look at the years': [(J, '  else if not (in_order s) then refuse Years\n', '')],
- 'does not compare the grids': [(J, '  else if not (one_grid s) then refuse Grids\n', '')],
- 'does not look at the centres': [(J, '  else if not (Terrain_labels.check_centres c) then refuse Centres\n', '')],
- 'does not look for the ground areas': [(J, 'if not (has_ground s.ground w.row w.height) then refuse (Ground w)', 'if false then refuse (Ground w)')],
- 'does not look for the ground areas of the landforms': [(J, '      else if not (has_ground s.own_ground v.row v.height) then refuse (Own_ground v)\n', '')],
+ 'does not look at the years': [(J, '  else if not (in_order s) then Some Years\n', '')],
+ 'does not compare the grids': [(J, '  else if not (one_grid s) then Some Grids\n', '')],
+ 'does not look at the centres': [(J, '  else if not (Terrain_labels.check_centres c) then Some Centres\n', '')],
+ 'does not look for the ground areas': [(J, 'if not (has_ground s.ground w.row w.height) then Some (Ground w)', 'if false then Some (Ground w)')],
+ 'does not look for the ground areas of the landforms': [(J, '  else if not (has_ground s.own_ground v.row v.height) then Some (Own_ground v)\n', '')],
  'does not look at the ground area of the land cover, when pixels are counted': [(J, '&& size_ <= Terrain_labels.most_ground ()', '')],
  'does not look at the ground area of the landforms, when pixels are counted': [(J, '&& own_size_ <= Terrain_labels.most_ground ()', '')],
- 'does not miss the pixels of the landforms': [(J, 'if 0 < size_ && own_size_ <= 0 then refuse Unseen\n        else if', 'if')],
- 'does not look for pixels that a map lacks': [(J, '| Some q, _ -> ghost_ (right_def r c s (Refused (Unreached q))); refuse (Unreached q)\n      | None, Some q', '| None, Some q'), (J, '      | None, None ->\n', '      | _, None ->\n')],
+ 'does not miss the pixels of the landforms': [(J, 'if 0 < size_ && own_size_ <= 0 then refuse Unseen\n    else if', 'if')],
+ 'does not look for pixels that a map lacks': [(J, '| Some q, _ -> ghost_ (outcome_def r c s ground own (Refused (Unreached q))); refuse (Unreached q)\n  | None, Some q', '| None, Some q'), (J, '  | None, None ->\n', '  | _, None ->\n')],
  'looks only where the map is, and not at its 15': [(J, 'unmapped s { r = r - 1; c = c - 1 })', 'false)')],
  'refuses each map': [(J, '(r < 1 || c < 1 || unmapped s { r = r - 1; c = c - 1 }) && look g o s.a w z q <> 15 in', 'look g o s.a w z q <> 15 in')],
  'names a pixel outside for one that the map lacks': [(J, 'unmapped s { r = r - 1; c = c - 1 }) && look g o s.a w z q <> 15 in', 'unmapped s { r = r - 1; c = c - 1 }) in')],
@@ -29,21 +29,21 @@ CHANGES = {
  'takes the next landform to the east': [(J, 'let j = listed at_column next_column w.col columns p.c - 1 in', 'let j = listed at_column next_column w.col columns p.c in')],
  'gives a centre on a line to the pixel before': [(J, 'Place.under_of First (columns_of f) (columns_of g) c + 1', 'Place.under_of Last (columns_of f) (columns_of g) c + 1')],
  'reads a map from the first row of its grid': [(J, 'Terrain_zone.value m.codes (p.r - m.top)', 'Terrain_zone.value m.codes p.r')],
- 'counts the terrain with the ground areas of the land cover': [(J, 'counted s.number s.own_ground v.row', 'counted s.number s.ground v.row')],
+ 'counts the terrain with the ground areas of the land cover': [(J, '(part_of_ground s.own_ground v.row v.height) in', '(part_of_ground s.ground v.row v.height) in')],
  # figures of other pixels
  'takes land outside for land without a landform': [(J, '    if k = 15 then 15 else begin let x = landform_of s p in', '    if k = 15 then 14 else begin let x = landform_of s p in')],
  'reads the first year twice': [(J, 'let b = map g o s.b w in', 'let b = map g o s.a w in')],
  'plains and slopes change places': [(J, 'let plains = side Plains in let slopes = side Slopes in', 'let plains = side Slopes in let slopes = side Plains in')],
- 'counts pixels when areas are asked for': [(J, 'if number then 1 else if 0 <= i', 'if true then 1 else if 0 <= i')],
+ 'counts pixels when areas are asked for': [(J, 'let a = if number then cells one', 'let a = if true then cells one')],
  'compares the least area with the weights': [(J, 'let size_ = (Terrain_labels.measure m.relief area).all in', 'let size_ = (Terrain_labels.measure m.relief m.ground).all in')],
  # the definition alone
  'definition has the landform in the same row and column': [(D, 'if 0 <= r && 0 <= c then landform s { r; c } else 14', 'if 0 <= r && 0 <= c then landform s p else 14')],
  'definition has rows that go north': [(D, '{ origin = Bigint.neg g.north; step = Bigint.mul 2Z h; size = 1_000_000_000 }\n\nlet (columns_of', '{ origin = g.north; step = Bigint.mul 2Z h; size = 1_000_000_000 }\n\nlet (columns_of')],
  'definition gives a centre on a line to the pixel before': [(D, 'int = Place.under_of First (lines_of f)', 'int = Place.under_of Last (lines_of f)')],
  'definition forgets the outline of the landforms': [(D, 'Zone.meaning (belongs (own_grid s) (region s) p.r p.c) (landform s p)', 'Zone.meaning true (landform s p)')],
- 'definition has the plains in the slopes': [(D, 'side_right rule s Slopes c.of_slopes', 'side_right rule s Plains c.of_slopes')],
+ 'definition has the plains in the slopes': [(D, 'side Slopes c.of_slopes', 'side Plains c.of_slopes')],
  'definition has a pixel too many in a kind': [(D, 'if Terrain_spec.terrain (g - 1) = k then', 'if Terrain_spec.terrain (g - 1) >= k then')],
- 'definition compares the least area with nothing': [(D, 'centres (rule.least < size s)', 'centres true')],
+ 'definition compares the least area with nothing': [(D, 'centres (rule.least < size)', 'centres true')],
 }
 # The definition has a mistake that the code can share. More of them, in the shared file, are in ../change/breaks.py.
 UNDER = 'if 0 <= r && 0 <= c then landform s { r; c } else 14'; CLOSE = '(code_of (grid s) (region s) s.a p) (code_of (grid s) (region s) s.b p) (code_of (grid s) (region s) s.c p)'
@@ -65,12 +65,12 @@ SECOND = {
  'years may be below 0': [(D, 'good_year s.a.year && ', '')],
  'the third year may have another grid': [(D, ' && same_grid s.a s.c', '')],
  'the latest year is taken for the earliest': [(D, CLOSE, CLOSE.replace('s.a p', 's.? p').replace('s.c p', 's.a p').replace('s.? p', 's.c p'))],
- 'landforms are weighed with the ground of the land cover': [(D, 'everywhere (form_at s) (weigh s.number s.own_ground) g', 'everywhere (form_at s) (weigh s.number s.ground) g')],
- 'sides are weighed with the ground of the landforms': [(D, 'everywhere (side_at s side tie) (weigh s.number s.ground) g', 'everywhere (side_at s side tie) (weigh s.number s.own_ground) g')],
- 'the total of the sides is weighed with the ground of the landforms': [(D, 'everywhere (relief_at s) (weigh s.number s.ground) g', 'everywhere (relief_at s) (weigh s.number s.own_ground) g')],
- 'landforms are areas also when pixels are asked for': [(D, 'everywhere (form_at s) (weigh s.number s.own_ground) g', 'everywhere (form_at s) (weigh false s.own_ground) g')],
- 'the least area is compared with what shares count': [(D, 'let[@def] size (s : source) = everywhere (relief_at s) (ground_at s.ground) 15', 'let[@def] size (s : source) = everywhere (relief_at s) (weigh s.number s.ground) 15')],
- 'the limit is on pixels when they are counted': [(D, '  size s <= Terrain_labels.most_ground () && own_size s <= Terrain_labels.most_ground ()\n  && form_area', '  form_area')],
+ 'landforms are weighed with the ground of the land cover': [(D, '(form_at s) own (form_area s own 15)', '(form_at s) ground (form_area s ground 15)')],
+ 'sides are weighed with the ground of the landforms': [(D, '(side_at s d rule.tie) ground', '(side_at s d rule.tie) own')],
+ 'the total of the sides is weighed with the ground of the landforms': [(D, 'ground (cover_area s ground 15) (size', 'ground (cover_area s own 15) (size')],
+ 'landforms are areas also when pixels are asked for': [(D, 'amount s.number (form_at s) own g', 'amount false (form_at s) own g')],
+ 'the least area is compared with what shares count': [(D, 'let[@def] size (s : source) (ground : (int -> int) @ total) = everywhere (relief_at s) ground 15', 'let[@def] size (s : source) (ground : (int -> int) @ total) = amount s.number (relief_at s) ground 15')],
+ 'the limit is on pixels when they are counted': [(D, '  size s ground <= Terrain_labels.most_ground () && own_size s own <= Terrain_labels.most_ground ()\n  && form_area', '  form_area')],
 }
 SAME = {
  'a number written in another way is another number': [(S, '(a.m = b.m && a.e = b.e) || same_units a b', '(a.m = b.m && a.e = b.e)')],

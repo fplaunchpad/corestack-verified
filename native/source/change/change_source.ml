@@ -33,23 +33,29 @@ let[@def] code_at (s : source) (t : int) (p : place) =
   Change_spec.code t (belongs (grid s) (region s) p.r p.c) (value_of s.a p) (value_of s.b p) (value_of s.c p)
     (value_of s.d p) (value_of s.e p) (value_of s.f p)
 
-(* The ground area of all pixels of the plane with code [g], and with 15 for [g] of all pixels of the watershed. *)
-let[@def] area_of (s : source) (t : int) (g : int) = everywhere (code_at s t) (ground_at s.ground) g
+(* The ground area of all pixels of the plane with code [g], and with 15 for [g] of all pixels of the watershed. [ground] is the
+   area of a pixel of each row. *)
+let[@def] area_of (s : source) (ground : (int -> int) @ total) (t : int) (g : int) = everywhere (code_at s t) ground g
 
 (* The sum of the areas of those codes that stand for a change. *)
 let[@def] all_changes (t : int) (x : Change_table.table) =
   if t = 4 then x.c1 + (x.c2 + x.c3 + x.c4 + x.c5 + x.c6) else (x.c2 + x.c3 + x.c4 + x.c5 + x.c6) + (x.c7 + x.c8 + x.c9)
 
-let[@def] table_right (s : source) (t : int) (x : Change_table.table) =
-  x.c1 = area_of s t 1 && x.c2 = area_of s t 2 && x.c3 = area_of s t 3 && x.c4 = area_of s t 4 && x.c5 = area_of s t 5
-  && x.c6 = area_of s t 6 && x.c7 = area_of s t 7 && x.c8 = area_of s t 8 && x.c9 = area_of s t 9
-  && x.other = area_of s t 10 && x.missing = area_of s t 14 && x.total = area_of s t 15 && x.changed = all_changes t x
+let[@def] table_right (s : source) (ground : (int -> int) @ total) (t : int) (x : Change_table.table) =
+  let area (g : int) : int = area_of s ground t g in
+  x.c1 = area 1 && x.c2 = area 2 && x.c3 = area 3 && x.c4 = area 4 && x.c5 = area 5 && x.c6 = area 6 && x.c7 = area 7
+  && x.c8 = area 8 && x.c9 = area 9 && x.other = area 10 && x.missing = area 14 && x.total = area 15
+  && x.changed = all_changes t x
   && x.total = x.c1 + (x.c2 + x.c3 + x.c4 + x.c5 + x.c6) + (x.c7 + x.c8 + x.c9) + x.other + x.missing
 
 (* Themes 0 to 5 of [Change_spec]. *)
 type figures = {
   urban : Change_table.table; farmland : Change_table.table; trees_lost : Change_table.table; trees_gained : Change_table.table;
   crops : Change_table.table; shrub : Change_table.table }
+
+let[@def] figures_right (s : source) (ground : (int -> int) @ total) (x : figures) =
+  table_right s ground 0 x.urban && table_right s ground 1 x.farmland && table_right s ground 2 x.trees_lost
+  && table_right s ground 3 x.trees_gained && table_right s ground 4 x.crops && table_right s ground 5 x.shrub
 
 (* {1 Answers} *)
 
@@ -70,8 +76,7 @@ let[@def] accepted (s : source) = numbers s && periods s && one_grid s && whole_
 
 let[@def] right (s : source) (a : answer) =
   match a with
-  | Figures x -> accepted s && grounded s && table_right s 0 x.urban && table_right s 1 x.farmland && table_right s 2 x.trees_lost
-    && table_right s 3 x.trees_gained && table_right s 4 x.crops && table_right s 5 x.shrub
+  | Figures x -> let ground = ground_at s.ground in accepted s && grounded s && figures_right s ground x
   | Refused Numbers -> not (numbers s)
   | Refused Years -> not (periods s)
   | Refused Grids -> not (one_grid s)

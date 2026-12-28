@@ -47,7 +47,7 @@ theorem by_rows (g : Grid) (s : Finset (ℤ × ℤ)) (first : ℤ) (n : ℕ) (h 
   · rw [Finset.card_eq_sum_card_fiberwise hm]
     exact Finset.sum_congr rfl fun i _ => by rw [hf]
 
-/-- The number of the `n` pixels of row `r` from column `col` on that count: `number` in shared_sums.ml and plane_facts.ml. -/
+/-- The number of the `n` pixels of row `r` from column `col` on that count: `number` in shared_sums.ml. -/
 def number (counts : ℤ → ℤ → Prop) [DecidableRel counts] (r col : ℤ) : ℕ → ℤ
   | 0 => 0
   | n + 1 => number counts r col n + if counts r (col + n) then 1 else 0

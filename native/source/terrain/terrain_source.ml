@@ -79,52 +79,51 @@ let[@def] side_at (s : source) (side : Terrain_spec.side) (tie : Terrain_spec.ti
   Terrain_spec.code side tie (belongs (grid s) (region s) p.r p.c) (relief_at s p)
     (code_of (grid s) (region s) s.a p) (code_of (grid s) (region s) s.b p) (code_of (grid s) (region s) s.c p)
 
-(* {1 Areas}  Over all pixels of the plane. With 15 for [g]: all pixels of the watershed. *)
+(* {1 Areas}  Over all pixels of the plane. With 15 for [g]: all pixels of the watershed. [ground] is the area of a pixel of each
+   row of the grid of the land cover, and [own] the same for the landforms' grid. *)
 
-(* What a pixel of row [r] counts. *)
-let[@def] weigh (number : bool) (g : ground) (r : int) = if number then 1 else (ground_at g) r
-
-let[@def] form_area (s : source) (g : int) = everywhere (form_at s) (weigh s.number s.own_ground) g
-let[@def] cover_area (s : source) (g : int) = everywhere (relief_at s) (weigh s.number s.ground) g
-let[@def] side_area (s : source) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) =
-  everywhere (side_at s side tie) (weigh s.number s.ground) g
+(* Of the landforms, of the pixels of the land cover, and of the codes of one side. *)
+let[@def] form_area (s : source) (own : (int -> int) @ total) (g : int) = amount s.number (form_at s) own g
+let[@def] cover_area (s : source) (ground : (int -> int) @ total) (g : int) = amount s.number (relief_at s) ground g
+let[@def] side_area (s : source) (ground : (int -> int) @ total) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) =
+  amount s.number (side_at s side tie) ground g
 
 (* The ground area of the watershed, which decides whether its land cover gets a label, and the same on the landforms' grid.
    Both are areas also when shares are of numbers of pixels. *)
-let[@def] size (s : source) = everywhere (relief_at s) (ground_at s.ground) 15
-let[@def] own_size (s : source) = everywhere (form_at s) (ground_at s.own_ground) 15
+let[@def] size (s : source) (ground : (int -> int) @ total) = everywhere (relief_at s) ground 15
+let[@def] own_size (s : source) (own : (int -> int) @ total) = everywhere (form_at s) own 15
 
-(* The area of the landforms below [g] that are of kind [k]. *)
-let[@def] rec kind_total (s : source) (k : int) (g : int) =
-  if 0 < g then kind_total s k (g - 1) + (if Terrain_spec.terrain (g - 1) = k then form_area s (g - 1) else 0) else 0
+(* The area of the landforms below [g] that are of kind [k]. [forms] is the landform of each pixel. *)
+let[@def] rec kind_total (number : bool) (forms : (place -> int) @ total) (own : (int -> int) @ total) (k : int) (g : int) =
+  if 0 < g then
+    kind_total number forms own k (g - 1) + (if Terrain_spec.terrain (g - 1) = k then amount number forms own (g - 1) else 0)
+  else 0
 [@@decreases let g : int = g in if 0 < g then g else 0]
 
-(* {1 The figures} *)
+(* {1 The figures}  For any map of landforms and of codes: ../relief has other ones. *)
 
-let[@def] terrain_right (c : Terrain_spec.centres) (s : source) (f : Terrain_labels.figures) =
-  Iarray.length f.parts = 5 && item f.parts 0 = kind_total s 0 15 && item f.parts 1 = kind_total s 1 15
-    && item f.parts 2 = kind_total s 2 15
-  && item f.parts 3 = kind_total s 3 15 && item f.parts 4 = kind_total s 4 15
+let[@def] terrain_right (c : Terrain_spec.centres) (number : bool) (forms : (place -> int) @ total)
+    (own : (int -> int) @ total) (total : int) (f : Terrain_labels.figures) =
+  let kind (k : int) : int = kind_total number forms own k 15 in
+  Iarray.length f.parts = 5 && item f.parts 0 = kind 0 && item f.parts 1 = kind 1 && item f.parts 2 = kind 2
+  && item f.parts 3 = kind 3 && item f.parts 4 = kind 4
   && f.whole = item f.parts 0 + item f.parts 1 + item f.parts 2 + item f.parts 3 + item f.parts 4
-  && f.total = form_area s 15 && Terrain_labels.figured false c.of_terrain true true true f
+  && f.total = total && Terrain_labels.figured false c.of_terrain true true true f
 
-(* The divisor is that of [Terrain_spec.side_parts]. [label] and [sure] are those of the terrain. *)
-let[@def] side_right (rule : Terrain_spec.rule) (s : source) (side : Terrain_spec.side) (centres : Terrain_spec.points)
-    (list : int iarray)
-    (label : int) (sure : bool) (f : Terrain_labels.figures) =
-  Iarray.length f.parts = 7
-  && item f.parts 0 = side_area s side rule.tie 1 && item f.parts 1 = side_area s side rule.tie 2
-    && item f.parts 2 = side_area s side rule.tie 3
-  && item f.parts 3 = side_area s side rule.tie 4 && item f.parts 4 = side_area s side rule.tie 5
-    && item f.parts 5 = side_area s side rule.tie 6
-  && item f.parts 6 = side_area s side rule.tie 7
-  && f.whole = item f.parts 0 + item f.parts 1 + item f.parts 2 + item f.parts 3 + item f.parts 4 + item f.parts 5 + item
-    f.parts 6
-    + side_area s side rule.tie 8 + side_area s side rule.tie 11 + (if rule.own then 0 else side_area s side rule.tie 9)
-    + (if rule.empty then side_area s side rule.tie 12 + (if rule.own then 0 else side_area s side rule.tie 13) else 0)
-  && f.total = cover_area s 15
-  && Terrain_labels.figured (match side with Plains -> false | Slopes -> true) centres (rule.least < size s)
-       (Terrain_labels.asked rule (size s) label list) sure f
+(* The divisor is that of [Terrain_spec.side_parts]. [size] is the ground area, and [label] and [sure] are those of the
+   terrain. *)
+let[@def] side_right (rule : Terrain_spec.rule) (number : bool) (codes : (place -> int) @ total) (ground : (int -> int) @ total)
+    (total : int) (size : int) (side : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray) (label : int)
+    (sure : bool) (f : Terrain_labels.figures) =
+  let area (g : int) : int = amount number codes ground g in
+  Iarray.length f.parts = 7 && item f.parts 0 = area 1 && item f.parts 1 = area 2 && item f.parts 2 = area 3
+  && item f.parts 3 = area 4 && item f.parts 4 = area 5 && item f.parts 5 = area 6 && item f.parts 6 = area 7
+  && f.whole = item f.parts 0 + item f.parts 1 + item f.parts 2 + item f.parts 3 + item f.parts 4 + item f.parts 5
+    + item f.parts 6 + area 8 + area 11 + (if rule.own then 0 else area 9)
+    + (if rule.empty then area 12 + (if rule.own then 0 else area 13) else 0)
+  && f.total = total
+  && Terrain_labels.figured (match side with Plains -> false | Slopes -> true) centres (rule.least < size)
+       (Terrain_labels.asked rule size label list) sure f
 
 (* {1 What is accepted} *)
 
@@ -161,11 +160,12 @@ type answer = Figures of figures | Refused of refusal
 let[@def] accepted (c : Terrain_spec.centres) (s : source) =
   numbers s && in_order s && one_grid s && whole_files s && Terrain_spec.good_centres c
 
-let[@def] small (s : source) =
-  size s <= Terrain_labels.most_ground () && own_size s <= Terrain_labels.most_ground ()
-  && form_area s 15 <= Terrain_labels.most_ground () && cover_area s 15 <= Terrain_labels.most_ground ()
+let[@def] small (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total) =
+  size s ground <= Terrain_labels.most_ground () && own_size s own <= Terrain_labels.most_ground ()
+  && form_area s own 15 <= Terrain_labels.most_ground () && cover_area s ground 15 <= Terrain_labels.most_ground ()
 
-let[@def] seen (s : source) = size s <= 0 || 0 < own_size s
+let[@def] seen (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total) =
+  size s ground <= 0 || 0 < own_size s own
 
 (* A map of landforms says something of each pixel that is asked for: those under a pixel of the land cover in the outline, and
    those with their own centre in it. 13 and 14 say that there is no landform. *)
@@ -187,24 +187,33 @@ let[@def] shows (g : grid) (o : region) (a : Outline_answer.answer) =
 let[@def] bare (g : grid) (o : region) (e : ground) (w : Outline_answer.window) =
   Outline_answer.right g o (Outline w) && not (has_ground e w.row w.height)
 
+let[@def] figures_right (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) (ground : (int -> int) @ total)
+    (own : (int -> int) @ total) (x : figures) =
+  let side (d : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray) (f : Terrain_labels.figures) : bool =
+    side_right rule s.number (side_at s d rule.tie) ground (cover_area s ground 15) (size s ground) d centres list
+      x.terrain.label x.terrain.safe f in
+  reached s && small s ground own && seen s ground own
+  && terrain_right c s.number (form_at s) own (form_area s own 15) x.terrain
+  && side Plains c.of_plains c.with_plains x.plains && side Slopes c.of_slopes c.with_slopes x.slopes
+
+(* The ground areas are those of the lists. *)
 let[@def] right (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) (a : answer) =
+  let ground = ground_at s.ground in let own = ground_at s.own_ground in
   match a with
-  | Figures x -> accepted c s && grounded s && reached s && small s && seen s && terrain_right c s x.terrain
-    && side_right rule s Plains c.of_plains c.with_plains x.terrain.label x.terrain.safe x.plains
-    && side_right rule s Slopes c.of_slopes c.with_slopes x.terrain.label x.terrain.safe x.slopes
+  | Figures x -> accepted c s && grounded s && figures_right rule c s ground own x
   | Refused Numbers -> not (numbers s)
   | Refused Years -> not (in_order s)
   | Refused Grids -> not (one_grid s)
   | Refused Bytes -> not (whole_files s)
   | Refused Centres -> not (Terrain_spec.good_centres c)
-  | Refused Large -> not (small s)
+  | Refused Large -> not (small s ground own)
   | Refused (Outline o) -> shows (grid s) (region s) o
   | Refused (Own_outline o) -> shows (own_grid s) (region s) o
   | Refused (Ground w) -> bare (grid s) (region s) s.ground w
   | Refused (Own_ground w) -> bare (own_grid s) (region s) s.own_ground w
   | Refused (Unreached q) -> (unreached s) q
   | Refused (Own_unreached p) -> (own_unreached s) p
-  | Refused Unseen -> not (seen s)
+  | Refused Unseen -> not (seen s ground own)
 
 (* {1 What it says} *)
 
@@ -271,9 +280,10 @@ let (answered @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s 
     (a : {a : answer | right rule c s a})
     (w : {w : Outline_answer.window | Outline_answer.window_right (grid s) (region s) w})
     (v : {v : Outline_answer.window | Outline_answer.window_right (own_grid s) (region s) v}) :
-    {u : unit | match a with Figures _ -> true | Refused (Ground _) -> true | Refused (Own_ground _) -> true | Refused Large
-      -> small s = false
-      | Refused Unseen -> seen s = false | Refused (Unreached _) -> true | Refused (Own_unreached _) -> true | _ -> false} =
+    {u : unit | let ground = ground_at s.ground in let own = ground_at s.own_ground in
+      match a with Figures _ -> true | Refused (Ground _) -> true | Refused (Own_ground _) -> true
+      | Refused Large -> small s ground own = false | Refused Unseen -> seen s ground own = false
+      | Refused (Unreached _) -> true | Refused (Own_unreached _) -> true | _ -> false} =
   accepted_def c s; right_def rule c s a;
   match a with
   | Refused (Outline o) -> shows_def (grid s) (region s) o; Outline_window.one_answer (grid s) (region s) w o

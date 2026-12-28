@@ -53,22 +53,44 @@ let (years_are @ total) (s : source) (d : Terrain_spec.side) (t : Terrain_spec.t
 (* {1 The areas}  Landforms are weighed on their own grid, and both sides on that of the land cover. By number each pixel is
    1. The
    least area and the largest one are of ground, in both ways. *)
-let (by_area @ total) (s : {s : source | not s.number}) (d : Terrain_spec.side) (t : Terrain_spec.tie) (g : int) (r : int) :
-    {u : unit | let own = weigh false s.own_ground in let ground = weigh false s.ground in
-      form_area s g = everywhere (form_at s) own g && side_area s d t g = everywhere (side_at s d t) ground g
-      && cover_area s g = everywhere (relief_at s) ground g
-      && own r = (ground_at s.own_ground) r && ground r = (ground_at s.ground) r} =
-  form_area_def s g; side_area_def s d t g; cover_area_def s g; weigh_def false s.own_ground r; weigh_def false s.ground r
+let (by_area @ total) (s : {s : source | not s.number}) (d : Terrain_spec.side) (t : Terrain_spec.tie) (g : int) :
+    {u : unit | let own = ground_at s.own_ground in let ground = ground_at s.ground in
+      form_area s own g = everywhere (form_at s) own g && side_area s ground d t g = everywhere (side_at s d t) ground g
+      && cover_area s ground g = everywhere (relief_at s) ground g} =
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in
+  form_area_def s own g; side_area_def s ground d t g; cover_area_def s ground g; amount_def false (form_at s) own g;
+  amount_def false (side_at s d t) ground g; amount_def false (relief_at s) ground g
 let (by_number @ total) (s : {s : source | s.number}) (d : Terrain_spec.side) (t : Terrain_spec.tie) (g : int) (r : int) :
-    {u : unit | let own = weigh true s.own_ground in let ground = weigh true s.ground in
-      form_area s g = everywhere (form_at s) own g && side_area s d t g = everywhere (side_at s d t) ground g
-      && cover_area s g = everywhere (relief_at s) ground g && own r = 1 && ground r = 1} =
-  form_area_def s g; side_area_def s d t g; cover_area_def s g; weigh_def true s.own_ground r; weigh_def true s.ground r
+    {u : unit | let own = ground_at s.own_ground in let ground = ground_at s.ground in
+      form_area s own g = everywhere (form_at s) one g && side_area s ground d t g = everywhere (side_at s d t) one g
+      && cover_area s ground g = everywhere (relief_at s) one g && one r = 1} =
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in
+  form_area_def s own g; side_area_def s ground d t g; cover_area_def s ground g; amount_def true (form_at s) own g;
+  amount_def true (side_at s d t) ground g; amount_def true (relief_at s) ground g; one_def r
 let (sizes_are @ total) (s : source) :
-    {u : unit | size s = everywhere (relief_at s) (ground_at s.ground) 15
-      && own_size s = everywhere (form_at s) (ground_at s.own_ground) 15} = size_def s; own_size_def s
-let (small_is @ total) (s : {s : source | small s}) :
-    {u : unit | size s <= 400_000_000_000_000 && own_size s <= 400_000_000_000_000} = small_def s
+    {u : unit | let own = ground_at s.own_ground in let ground = ground_at s.ground in
+      size s ground = everywhere (relief_at s) ground 15 && own_size s own = everywhere (form_at s) own 15} =
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in size_def s ground; own_size_def s own
+
+(* The figures of an answer are these areas: of the terrain on the landforms' grid, and of both sides on that of the land cover.
+   Both grids have at most 40,000 square kilometres of the watershed, by ground area. *)
+let (figures_are @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source)
+    (x : {x : figures | right rule c s (Figures x)}) (k : {k : int | 0 <= k && k < 5}) (g : {g : int | 1 <= g && g <= 7}) :
+    {u : unit | let own = ground_at s.own_ground in let ground = ground_at s.ground in let form = form_at s in
+      Values.item x.terrain.parts k = kind_total s.number form own k 15 && x.terrain.total = form_area s own 15
+      && Values.item x.plains.parts (g - 1) = side_area s ground Terrain_spec.Plains rule.tie g
+      && Values.item x.slopes.parts (g - 1) = side_area s ground Terrain_spec.Slopes rule.tie g
+      && x.plains.total = cover_area s ground 15 && x.slopes.total = cover_area s ground 15
+      && size s ground <= 400_000_000_000_000 && own_size s own <= 400_000_000_000_000} =
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in let form = form_at s in
+  let t = rule.tie in let total = cover_area s ground 15 in let least = size s ground in
+  let label = x.terrain.label in let sure = x.terrain.safe in
+  right_def rule c s (Figures x); figures_right_def rule c s ground own x; small_def s ground own;
+  terrain_right_def c s.number form own (form_area s own 15) x.terrain;
+  side_area_def s ground Terrain_spec.Plains t g; side_area_def s ground Terrain_spec.Slopes t g;
+  let plains = side_at s Terrain_spec.Plains t in let slopes = side_at s Terrain_spec.Slopes t in
+  side_right_def rule s.number plains ground total least Terrain_spec.Plains c.of_plains c.with_plains label sure x.plains;
+  side_right_def rule s.number slopes ground total least Terrain_spec.Slopes c.of_slopes c.with_slopes label sure x.slopes
 
 (* {1 What is enough, and what a refusal says} *)
 
@@ -91,6 +113,7 @@ let (refused_is @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (
     (r : {r : refusal | right rule c s (Refused r)}) :
     {u : unit | let g = grid_of s.a.corner in let f = grid_of (own_corner s) in let o = region_of s.outline in
       let most : int = 400_000_000_000_000 in
+      let own = ground_at s.own_ground in let ground = ground_at s.ground in
       match r with
       | Numbers -> not (good_corner s.a.corner && good_corner (own_corner s) && all_taken s.outline)
       | Years -> not (0 <= s.a.year && s.a.year < s.b.year && s.b.year < s.c.year && s.c.year <= 9999)
@@ -100,14 +123,16 @@ let (refused_is @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (
           | Raster f -> Outline_map.whole (raster_of f)
           | Map m -> 0 <= m.top && m.top <= 1_000_000_000_000 && 0 <= m.left && m.left <= 1_000_000_000_000))
       | Centres -> not (Terrain_spec.good_centres c)
-      | Large -> most < size s || most < own_size s || most < form_area s 15 || most < cover_area s 15
+      | Large -> most < size s ground || most < own_size s own || most < form_area s own 15
+        || most < cover_area s ground 15
       | Outline a -> Outline_answer.right g o a && (match a with Outline _ -> false | _ -> true)
       | Own_outline a -> Outline_answer.right f o a && (match a with Outline _ -> false | _ -> true)
       | Ground w -> Outline_answer.right g o (Outline w) && not (has_ground s.ground w.row w.height)
       | Own_ground w -> Outline_answer.right f o (Outline w) && not (has_ground s.own_ground w.row w.height)
       | Unreached q -> belongs g o q.r q.c
       | Own_unreached p -> belongs f o p.r p.c && unmapped s p
-      | Unseen -> 0 < size s && own_size s <= 0} =
+      | Unseen -> 0 < size s ground && own_size s own <= 0} =
+  let own = ground_at s.own_ground in let ground = ground_at s.ground in
   right_def rule c s (Refused r); grid_def s; own_grid_def s; region_def s;
   match r with
   | Numbers -> numbers_def s
@@ -115,11 +140,11 @@ let (refused_is @ total) (rule : Terrain_spec.rule) (c : Terrain_spec.centres) (
   | Grids -> one_grid_def s
   | Bytes -> whole_files_def s
   | Centres -> ()
-  | Large -> small_def s
+  | Large -> small_def s ground own
   | Outline a -> shows_def (grid s) (region s) a
   | Own_outline a -> shows_def (own_grid s) (region s) a
   | Ground w -> bare_def (grid s) (region s) s.ground w
   | Own_ground w -> bare_def (own_grid s) (region s) s.own_ground w
   | Unreached q -> unreached_def s q
   | Own_unreached p -> own_unreached_def s p
-  | Unseen -> seen_def s
+  | Unseen -> seen_def s ground own

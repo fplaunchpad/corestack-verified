@@ -106,7 +106,6 @@ let[@def] landform_at : source -> Landforms.rule -> scale -> (place -> int) @ to
 
 type counts = { zone : int; formed : int; untold : int; without : int }
 
-let[@def] one : int -> int = fun _ -> 1
 let[@def] pixel_count (s : source) (r : Landforms.rule) (x : scale) (g : int) = everywhere (landform_at s r x) one g
 
 let[@def] counts_right (s : source) (r : Landforms.rule) (x : scale) (n : counts) =
@@ -131,38 +130,6 @@ let[@def] relief_at (s : source) (r : Landforms.rule) (x : scale) (p : place) =
 let[@def] side_at (s : source) (r : Landforms.rule) (x : scale) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (p : place) =
   Terrain_spec.code side tie (Outline_spec.belongs (grid s) (region s) p.r p.c) (relief_at s r x p)
     (code_of (grid s) (region s) s.a p) (code_of (grid s) (region s) s.b p) (code_of (grid s) (region s) s.c p)
-
-(* {1 Areas and figures}  As in [Terrain_source], with these codes. *)
-
-let[@def] form_area (s : source) (r : Landforms.rule) (x : scale) (g : int) =
-  everywhere (form_at s r x) (T.weigh s.number s.own_ground) g
-let[@def] side_area (s : source) (r : Landforms.rule) (x : scale) (side : Terrain_spec.side) (tie : Terrain_spec.tie) (g : int) =
-  everywhere (side_at s r x side tie) (T.weigh s.number s.ground) g
-
-let[@def] rec kind_total (s : source) (r : Landforms.rule) (x : scale) (k : int) (g : int) =
-  if 0 < g then
-    kind_total s r x k (g - 1) + (if Terrain_spec.terrain (g - 1) = k then form_area s r x (g - 1) else 0)
-  else 0
-[@@decreases let g : int = g in if 0 < g then g else 0]
-
-let[@def] terrain_right (h : how) (s : source) (x : scale) (f : Terrain_labels.figures) =
-  let kind (k : int) : int = kind_total s h.forms x k 15 in
-  Iarray.length f.parts = 5 && item f.parts 0 = kind 0 && item f.parts 1 = kind 1 && item f.parts 2 = kind 2
-  && item f.parts 3 = kind 3 && item f.parts 4 = kind 4
-  && f.whole = item f.parts 0 + item f.parts 1 + item f.parts 2 + item f.parts 3 + item f.parts 4
-  && f.total = T.form_area (plain s) 15 && Terrain_labels.figured false h.centres.of_terrain true true true f
-
-let[@def] side_right (h : how) (s : source) (x : scale) (side : Terrain_spec.side) (centres : Terrain_spec.points)
-    (list : int iarray) (label : int) (sure : bool) (f : Terrain_labels.figures) =
-  let area (g : int) : int = side_area s h.forms x side h.labels.tie g in
-  Iarray.length f.parts = 7 && item f.parts 0 = area 1 && item f.parts 1 = area 2 && item f.parts 2 = area 3
-  && item f.parts 3 = area 4 && item f.parts 4 = area 5 && item f.parts 5 = area 6 && item f.parts 6 = area 7
-  && f.whole = item f.parts 0 + item f.parts 1 + item f.parts 2 + item f.parts 3 + item f.parts 4 + item f.parts 5
-    + item f.parts 6 + area 8 + area 11 + (if h.labels.own then 0 else area 9)
-    + (if h.labels.empty then area 12 + (if h.labels.own then 0 else area 13) else 0)
-  && f.total = T.cover_area (plain s) 15
-  && Terrain_labels.figured (match side with Plains -> false | Slopes -> true) centres (h.labels.least < T.size (plain s))
-       (Terrain_labels.asked h.labels (T.size (plain s)) label list) sure f
 
 (* {1 What is accepted} *)
 
@@ -233,14 +200,23 @@ let[@def] too_wide (s : source) (r : Landforms.rule) (v : Outline_answer.window)
 (* The reasons that [Terrain_source] has for a map of landforms. None is given here: the map is made to reach all pixels. *)
 let[@def] of_a_map (r : T.refusal) = match r with T.Unreached _ -> true | T.Own_unreached _ -> true | _ -> false
 
+(* The figures are those of [Terrain_source] for these codes. [ground] and [own] are the area of a pixel of each row of the grid
+   of the land cover and of that of the landforms. *)
+let[@def] figures_right (h : how) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total) (a : figures) =
+  let t = plain s in let f = a.labels in let x = a.scale in
+  let side (d : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray) (y : Terrain_labels.figures) : bool =
+    T.side_right h.labels s.number (side_at s h.forms x d h.labels.tie) ground (T.cover_area t ground 15) (T.size t ground)
+      d centres list f.terrain.label f.terrain.safe y in
+  T.small t ground own && T.seen t ground own && all_above s && all_sized s
+  && scale_right s h.forms x && counts_right s h.forms x a.counts
+  && T.terrain_right h.centres s.number (form_at s h.forms x) own (T.form_area t own 15) f.terrain
+  && side Plains h.centres.of_plains h.centres.with_plains f.plains
+  && side Slopes h.centres.of_slopes h.centres.with_slopes f.slopes
+
 let[@def] right (h : how) (s : source) (a : answer) =
   match a with
-  | Figures { labels = f; scale = x; counts = n } ->
-    accepted h s && T.grounded (plain s) && T.small (plain s) && T.seen (plain s) && all_above s && all_sized s
-      && scale_right s h.forms x && counts_right s h.forms x n
-    && terrain_right h s x f.terrain
-    && side_right h s x Plains h.centres.of_plains h.centres.with_plains f.terrain.label f.terrain.safe f.plains
-    && side_right h s x Slopes h.centres.of_slopes h.centres.with_slopes f.terrain.label f.terrain.safe f.slopes
+  | Figures x -> let ground = ground_at s.ground in let own = ground_at s.own_ground in
+    accepted h s && T.grounded (plain s) && figures_right h s ground own x
   | Refused (Cover r) -> not (of_a_map r) && T.right h.labels h.centres (plain s) (T.Refused r)
   | Refused Elevation -> not (good_corner s.elevation.corner)
   | Refused (Uneven i) -> let g = s.elevation.cells in 0 <= i && i < Iarray.length g && L.width g i <> L.width g 0

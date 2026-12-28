@@ -128,8 +128,14 @@ let (twice_is @ total) (s : source) (t : Change_spec.theme) (before : {l : kind 
 
 (* {1 The two columns that are not changes}  [other] is land that the theme does not count, [missing] land with a period
    without data. *)
-let (columns_are @ total) (s : source) (t : int) (x : {x : Change_table.table | table_right s t x}) :
-    {u : unit | x.other = everywhere (code_at s t) (ground_at s.ground) 10 && x.missing = everywhere (code_at s t)
-      (ground_at s.ground) 14
-      && x.total = everywhere (code_at s t) (ground_at s.ground) 15} =
-  table_right_def s t x; area_of_def s t 10; area_of_def s t 14; area_of_def s t 15
+let (columns_are @ total) (s : source) (y : {y : figures | right s (Figures y)}) (t : {t : int | 0 <= t && t <= 5}) :
+    {u : unit | let ground = ground_at s.ground in
+      let x = if t = 0 then y.urban else if t = 1 then y.farmland else if t = 2 then y.trees_lost
+        else if t = 3 then y.trees_gained else if t = 4 then y.crops else y.shrub in
+      x.other = everywhere (code_at s t) ground 10 && x.missing = everywhere (code_at s t) ground 14
+      && x.total = everywhere (code_at s t) ground 15} =
+  let ground = ground_at s.ground in
+  let x = if t = 0 then y.urban else if t = 1 then y.farmland else if t = 2 then y.trees_lost
+    else if t = 3 then y.trees_gained else if t = 4 then y.crops else y.shrub in
+  right_def s (Figures y); figures_right_def s ground y; table_right_def s ground t x;
+  area_of_def s ground t 10; area_of_def s ground t 14; area_of_def s ground t 15

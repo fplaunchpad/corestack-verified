@@ -1,6 +1,7 @@
 (* The program: from the files to the labels, by the parts that are proved elsewhere. *)
 open Outline_spec
 open Values
+open Shared_sums
 open Shared_terrain
 open Terrain_source
 
@@ -65,7 +66,7 @@ let (landform_of @ total) (s : source) (p : place) : {v : int | v = landform s p
 type parts = {
   w : Outline_answer.window; own : Outline_answer.window; m : Terrain_zone.maps; plains : Zone.rows; slopes : Zone.rows }
 
-let[@def] made (r : Terrain_spec.rule) (s : source) (p : parts) =
+let[@def] made (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total) (p : parts) =
   let g : grid = grid s in let o : region = region s in let w : Outline_answer.window = p.w in
     let v : Outline_answer.window = p.own in
   let m : Terrain_zone.maps = p.m in
@@ -73,19 +74,19 @@ let[@def] made (r : Terrain_spec.rule) (s : source) (p : parts) =
   && map_of g o s.a w m.a && map_of g o s.b w m.b && map_of g o s.c w m.c
   && Iarray.length m.relief = w.height && rows_are m.relief (relief_at s) w.row w.col w.width w.height
   && Iarray.length m.forms = v.height && rows_are m.forms (form_at s) v.row v.col v.width v.height
-  && Iarray.length m.ground = w.height && cells_are m.ground (weigh s.number s.ground) w.row w.height
-  && Iarray.length m.forms_ground = v.height && cells_are m.forms_ground (weigh s.number s.own_ground) v.row v.height
+  && weights s.number m.ground ground w.row w.height && weights s.number m.forms_ground own v.row v.height
   && Iarray.length p.plains = w.height && rows_are p.plains (side_at s Plains r.tie) w.row w.col w.width w.height
   && Iarray.length p.slopes = w.height && rows_are p.slopes (side_at s Slopes r.tie) w.row w.col w.width w.height
 
-let (agrees @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (i : {i : int | 0 <= i
+let (agrees @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (i : {i : int | 0 <= i
     && i < p.w.height})
     (j : {j : int | 0 <= j && j < p.w.width}) :
     {u : unit | Terrain_zone.agree p.m i j
       && Terrain_zone.wanted Plains r.tie p.m i j = (side_at s Plains r.tie) { r = p.w.row + i; c = p.w.col + j }
       && Terrain_zone.wanted Slopes r.tie p.m i j = (side_at s Slopes r.tie) { r = p.w.row + i; c = p.w.col + j }} =
   let g = grid s in let o = region s in let w = p.w in let m = p.m in let q = { r = w.row + i; c = w.col + j } in
-  made_def r s p; Outline_answer.window_right_def g o w; let inside = belongs g o q.r q.c in
+  made_def r s ground own p; Outline_answer.window_right_def g o w; let inside = belongs g o q.r q.c in
   mapped_place g o s.a w m.a i j; mapped_place g o s.b w m.b i j; mapped_place g o s.c w m.c i j;
   filled_place m.relief (relief_at s) w.row w.col w.width w.height i j;
   code_of_def g o s.a q; code_of_def g o s.b q; code_of_def g o s.c q; relief_at_def s q;
@@ -94,7 +95,8 @@ let (agrees @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made
   Terrain_zone.agree_def m i j; Terrain_zone.wanted_def Plains r.tie m i j; Terrain_zone.wanted_def Slopes r.tie m i j;
   side_at_def s Plains r.tie q; side_at_def s Slopes r.tie q
 
-let rec (row_agrees @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (i : {i : int | 0 <= i
+let rec (row_agrees @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (i : {i : int | 0 <= i
     && i < p.w.height})
     (n : {n : int | 0 <= n && n <= p.w.width}) :
     {u : unit | Terrain_zone.row_agrees p.m i n && Terrain_zone.row_holds Plains r.tie p.m p.plains i n
@@ -103,13 +105,15 @@ let rec (row_agrees @ total) (r : Terrain_spec.rule) (s : source) (p : {p : part
     Terrain_zone.row_holds_def Slopes r.tie p.m p.slopes i n;
   if n = 0 then () else begin
     let j = n - 1 in let w = p.w in
-    row_agrees r s p i j; agrees r s p i j; made_def r s p; Outline_answer.window_right_def (grid s) (region s) w;
+    row_agrees r s ground own p i j; agrees r s ground own p i j; made_def r s ground own p;
+    Outline_answer.window_right_def (grid s) (region s) w;
     filled_place p.plains (side_at s Plains r.tie) w.row w.col w.width w.height i j;
     filled_place p.slopes (side_at s Slopes r.tie) w.row w.col w.width w.height i j
   end
 [@@decreases let n : int = n in n]
 
-let rec (rows_agree @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (n : {n : int | 0 <= n
+let rec (rows_agree @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (n : {n : int | 0 <= n
     && n <= p.w.height}) :
     {u : unit | Terrain_zone.rows_agree p.m n && Terrain_zone.rows_hold Plains r.tie p.m p.plains n
       && Terrain_zone.rows_hold Slopes r.tie p.m p.slopes n} =
@@ -117,8 +121,8 @@ let rec (rows_agree @ total) (r : Terrain_spec.rule) (s : source) (p : {p : part
     Terrain_zone.rows_hold_def Slopes r.tie p.m p.slopes n;
   if n = 0 then () else begin
     let i = n - 1 in let w = p.w in let g = grid s in let o = region s in let m = p.m in
-    rows_agree r s p i; made_def r s p; Outline_answer.window_right_def g o w;
-    row_agrees r s p i w.width;
+    rows_agree r s ground own p i; made_def r s ground own p; Outline_answer.window_right_def g o w;
+    row_agrees r s ground own p i w.width;
     mapped_at g o s.a w m.a i; mapped_at g o s.b w m.b i; mapped_at g o s.c w m.c i;
     filled_at m.relief (relief_at s) w.row w.col w.width w.height i;
     filled_at p.plains (side_at s Plains r.tie) w.row w.col w.width w.height i;
@@ -127,128 +131,158 @@ let rec (rows_agree @ total) (r : Terrain_spec.rule) (s : source) (p : {p : part
 [@@decreases let n : int = n in n]
 
 (* The finished pipeline finds nothing to refuse in these maps, but for the size. *)
-let (all_agree @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) :
+let (all_agree @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) :
     {u : unit | Terrain_zone.shaped p.m && Terrain_zone.holds Plains r.tie p.m p.plains
       && Terrain_zone.holds Slopes r.tie p.m p.slopes} =
-  made_def r s p; rows_agree r s p p.w.height; map_of_def (grid s) (region s) s.a p.w p.m.a; map_of_def (grid s)
+  made_def r s ground own p; rows_agree r s ground own p p.w.height; map_of_def (grid s) (region s) s.a p.w p.m.a;
+  map_of_def (grid s)
     (region s) s.b p.w p.m.b;
   map_of_def (grid s) (region s) s.c p.w p.m.c;
+  weights_def s.number p.m.ground ground p.w.row p.w.height; weights_def s.number p.m.forms_ground own p.own.row p.own.height;
   Terrain_zone.shaped_def p.m; Terrain_zone.holds_def Plains r.tie p.m p.plains; Terrain_zone.holds_def Slopes r.tie p.m p.slopes
 
 (* The answer of the finished pipeline has zones of its own, and says that they hold the codes. Any such zone has the codes of
    the places. *)
-let rec (row_told @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (side : Terrain_spec.side)
+let rec (row_told @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (side : Terrain_spec.side)
     (z : {z : Zone.rows | Terrain_zone.holds side r.tie p.m z}) (i : {i : int | 0 <= i && i < p.w.height})
       (a : {a : Zone.row | Outline_map.item z i === Some a})
     (n : {n : int | 0 <= n && n <= p.w.width && Terrain_zone.row_holds side r.tie p.m z i n}) :
     {u : unit | row_is a (side_at s side r.tie) (p.w.row + i) p.w.col n} =
   let at = side_at s side r.tie in Outline_map.item_def z i;
   row_is_def a at (p.w.row + i) p.w.col n; Terrain_zone.row_holds_def side r.tie p.m z i n;
-  if n = 0 then () else begin row_told r s p side z i a (n - 1); agrees r s p i (n - 1); Terrain_zone.at_def z i (n - 1) end
+  if n = 0 then () else begin row_told r s ground own p side z i a (n - 1); agrees r s ground own p i (n - 1);
+  Terrain_zone.at_def z i (n - 1) end
 [@@decreases let n : int = n in n]
 
-let rec (rows_told @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (side : Terrain_spec.side)
+let rec (rows_told @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (side : Terrain_spec.side)
     (z : {z : Zone.rows | Terrain_zone.holds side r.tie p.m z}) (n : {n : int | 0 <= n && n <= p.w.height}) :
     {u : unit | Iarray.length z = p.w.height && rows_are z (side_at s side r.tie) p.w.row p.w.col p.w.width n} =
-  let w = p.w in made_def r s p; Terrain_zone.holds_def side r.tie p.m z; Outline_answer.window_right_def (grid s) (region s) w;
+  let w = p.w in made_def r s ground own p; Terrain_zone.holds_def side r.tie p.m z;
+  Outline_answer.window_right_def (grid s) (region s) w;
   rows_are_def z (side_at s side r.tie) w.row w.col w.width n;
   if n = 0 then () else begin
     let i = n - 1 in
-    rows_told r s p side z i; Terrain_zone.row_of side r.tie p.m z w.height i;
+    rows_told r s ground own p side z i; Terrain_zone.row_of side r.tie p.m z w.height i;
     filled_at p.m.relief (relief_at s) w.row w.col w.width w.height i;
-    Terrain_zone.width_def z i; Outline_map.item_def z i; row_told r s p side z i (Iarray.Refined.get z i) w.width
+    Terrain_zone.width_def z i; Outline_map.item_def z i; row_told r s ground own p side z i (Iarray.Refined.get z i) w.width
   end
 [@@decreases let n : int = n in n]
 
 (* {1 Its areas are those of the plane} *)
 
-let (form_sum @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (k : {k : int | k <> 15}) :
-    {u : unit | Zone.area p.m.forms p.m.forms_ground k p.own.height = form_area s k
-      && Laws.below p.m.forms p.m.forms_ground 15 p.own.height = form_area s 15} =
-  let g = own_grid s in let o = region s in let w = p.own in
-  made_def r s p; Outline_answer.window_right_def g o w; form_area_def s k; form_area_def s 15;
-  let at = form_at s in let weight = weigh s.number s.own_ground in
-  let (outside @ total) (i : int) (c : {c : int | out w.row w.height w.col w.width i c}) : {u : unit | at { r = i; c } = 15} =
-    beyond g o w i c; form_at_def s { r = i; c }; Zone.meaning_def false (landform s { r = i; c }) in
-  plane at weight p.m.forms p.m.forms_ground k w.row w.col w.width w.height outside
+let (forms_outside @ total) (s : source) (w : {w : Outline_answer.window | Outline_answer.window_right (own_grid s) (region s) w})
+    (r : int) (c : {c : int | out w.row w.height w.col w.width r c}) : {u : unit | (form_at s) { r; c } = 15} =
+  let p = { r; c } in
+  beyond (own_grid s) (region s) w r c; form_at_def s p; Zone.meaning_def false (landform s p)
 
-let (own_sum @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (weight : (int -> int) @ total)
-    (cells : {a : Zone.areas | Iarray.length a = p.own.height && cells_are a weight p.own.row p.own.height}) :
-    {u : unit | Laws.below p.m.forms cells 15 p.own.height = everywhere (form_at s) weight 15} =
-  let g = own_grid s in let o = region s in let w = p.own in
-  made_def r s p; Outline_answer.window_right_def g o w; let at = form_at s in
-  let (outside @ total) (i : int) (c : {c : int | out w.row w.height w.col w.width i c}) : {u : unit | at { r = i; c } = 15} =
-    beyond g o w i c; form_at_def s { r = i; c }; Zone.meaning_def false (landform s { r = i; c }) in
-  plane at weight p.m.forms cells 1 w.row w.col w.width w.height outside
+let (covers_outside @ total) (s : source) (w : {w : Outline_answer.window | Outline_answer.window_right (grid s) (region s) w})
+    (side : Terrain_spec.side) (tie : Terrain_spec.tie) (r : int) (c : {c : int | out w.row w.height w.col w.width r c}) :
+    {u : unit | (relief_at s) { r; c } = 15 && (side_at s side tie) { r; c } = 15} =
+  let p = { r; c } in let g = grid s in let o = region s in
+  beyond g o w r c; relief_at_def s p; Zone.meaning_def false (landform_under s p); side_at_def s side tie p;
+  Terrain_spec.code_def side tie false (relief_at s p) (code_of g o s.a p) (code_of g o s.b p) (code_of g o s.c p)
 
-let (cover_sum @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (weight : (int -> int) @ total)
-    (cells : {a : Zone.areas | Iarray.length a = p.w.height && cells_are a weight p.w.row p.w.height}) :
-    {u : unit | Laws.below p.m.relief cells 15 p.w.height = everywhere (relief_at s) weight 15} =
-  let g = grid s in let o = region s in let w = p.w in
-  made_def r s p; Outline_answer.window_right_def g o w; let at = relief_at s in
+let (form_sum @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (k : {k : int | k <> 15}) :
+    {u : unit | let at = form_at s in Zone.area p.m.forms p.m.forms_ground k p.own.height = amount s.number at own k
+      && Laws.below p.m.forms p.m.forms_ground 15 p.own.height = amount s.number at own 15} =
+  let w = p.own in
+  made_def r s ground own p; Outline_answer.window_right_def (own_grid s) (region s) w;
+  let at = form_at s in
   let (outside @ total) (i : int) (c : {c : int | out w.row w.height w.col w.width i c}) : {u : unit | at { r = i; c } = 15} =
-    beyond g o w i c; relief_at_def s { r = i; c }; Zone.meaning_def false (landform_under s { r = i; c }) in
-  plane at weight p.m.relief cells 1 w.row w.col w.width w.height outside
+    forms_outside s w i c in
+  plane_amount s.number at own p.m.forms p.m.forms_ground k w.row w.col w.width w.height outside
 
-let (side_sum @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (side : Terrain_spec.side)
+(* All pixels of both grids, for the ground area and for what shares count. *)
+let (sizes_sum @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p})
+    (area : {a : Zone.areas | Iarray.length a = p.w.height && cells_are a ground p.w.row p.w.height})
+    (own_area : {a : Zone.areas | Iarray.length a = p.own.height && cells_are a own p.own.row p.own.height}) :
+    {u : unit | Laws.below p.m.relief area 15 p.w.height = size s ground
+      && Laws.below p.m.forms own_area 15 p.own.height = own_size s own
+      && Laws.below p.m.relief p.m.ground 15 p.w.height = cover_area s ground 15} =
+  let w = p.w in let v = p.own in
+  made_def r s ground own p; Outline_answer.window_right_def (grid s) (region s) w;
+  Outline_answer.window_right_def (own_grid s) (region s) v; size_def s ground; own_size_def s own; cover_area_def s ground 15;
+  let at = relief_at s in let form = form_at s in
+  let (outside @ total) (i : int) (c : {c : int | out w.row w.height w.col w.width i c}) : {u : unit | at { r = i; c } = 15} =
+    covers_outside s w Plains r.tie i c in
+  let (own_outside @ total) (i : int) (c : {c : int | out v.row v.height v.col v.width i c}) :
+      {u : unit | form { r = i; c } = 15} = forms_outside s v i c in
+  plane at ground p.m.relief area 1 w.row w.col w.width w.height outside;
+  plane form own p.m.forms own_area 1 v.row v.col v.width v.height own_outside;
+  plane_amount s.number at ground p.m.relief p.m.ground 1 w.row w.col w.width w.height outside
+
+let (side_sum @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (side : Terrain_spec.side)
     (z : {z : Zone.rows | Terrain_zone.holds side r.tie p.m z}) (k : {k : int | k <> 15}) :
-    {u : unit | Zone.area z p.m.ground k p.w.height = side_area s side r.tie k} =
-  let g = grid s in let o = region s in let w = p.w in
-  made_def r s p; Outline_answer.window_right_def g o w; side_area_def s side r.tie k;
-  let at = side_at s side r.tie in let weight = weigh s.number s.ground in
+    {u : unit | let at = side_at s side r.tie in Zone.area z p.m.ground k p.w.height = amount s.number at ground k} =
+  let w = p.w in
+  made_def r s ground own p; Outline_answer.window_right_def (grid s) (region s) w;
+  let at = side_at s side r.tie in
   let (outside @ total) (i : int) (c : {c : int | out w.row w.height w.col w.width i c}) : {u : unit | at { r = i; c } = 15} =
-    let q = { r = i; c } in
-    beyond g o w i c; side_at_def s side r.tie q;
-    Terrain_spec.code_def side r.tie false (relief_at s q) (code_of g o s.a q) (code_of g o s.b q) (code_of g o s.c q) in
-  rows_told r s p side z w.height;
-  plane at weight z p.m.ground k w.row w.col w.width w.height outside
+    covers_outside s w side r.tie i c in
+  rows_told r s ground own p side z w.height;
+  plane_amount s.number at ground z p.m.ground k w.row w.col w.width w.height outside
 
-let rec (kind_sum @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (k : int)
+let rec (kind_sum @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p}) (k : int)
     (g : {g : int | 0 <= g && g <= 15}) :
-    {u : unit | Terrain_spec.kind_area p.m.forms p.m.forms_ground p.own.height k g = kind_total s k g} =
-  Terrain_spec.kind_area_def p.m.forms p.m.forms_ground p.own.height k g; kind_total_def s k g;
-  if g = 0 then () else begin kind_sum r s p k (g - 1); form_sum r s p (g - 1) end
+    {u : unit | Terrain_spec.kind_area p.m.forms p.m.forms_ground p.own.height k g
+      = (let at = form_at s in kind_total s.number at own k g)} =
+  let at = form_at s in
+  Terrain_spec.kind_area_def p.m.forms p.m.forms_ground p.own.height k g; kind_total_def s.number at own k g;
+  if g = 0 then () else begin kind_sum r s ground own p k (g - 1); form_sum r s ground own p (g - 1) end
 [@@decreases let g : int = g in g]
 
-let (terrain_is @ total) (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) (p : {p : parts | made r s p})
+let (terrain_is @ total) (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) (ground : (int -> int) @ total)
+    (own : (int -> int) @ total) (p : {p : parts | made r s ground own p})
     (f : {f : Terrain_labels.figures | Terrain_spec.terrain_parts p.m.forms p.m.forms_ground f.parts f.whole
       && f.total = Laws.below p.m.forms p.m.forms_ground 15 (Iarray.length p.m.forms)
         && Terrain_labels.figured false c.of_terrain true true true f}) :
-    {u : unit | terrain_right c s f} =
-  made_def r s p; Terrain_spec.terrain_parts_def p.m.forms p.m.forms_ground f.parts f.whole; form_sum r s p 0;
-  kind_sum r s p 0 15; kind_sum r s p 1 15; kind_sum r s p 2 15; kind_sum r s p 3 15; kind_sum r s p 4 15; terrain_right_def c s f
+    {u : unit | let at = form_at s in terrain_right c s.number at own (form_area s own 15) f} =
+  let at = form_at s in
+  form_area_def s own 15; made_def r s ground own p; Terrain_spec.terrain_parts_def p.m.forms p.m.forms_ground f.parts f.whole;
+  form_sum r s ground own p 0; kind_sum r s ground own p 0 15; kind_sum r s ground own p 1 15; kind_sum r s ground own p 2 15;
+  kind_sum r s ground own p 3 15; kind_sum r s ground own p 4 15;
+  terrain_right_def c s.number at own (form_area s own 15) f
 
-let (side_is @ total) (r : Terrain_spec.rule) (s : source) (p : {p : parts | made r s p}) (side : Terrain_spec.side)
-    (centres : Terrain_spec.points)
-    (list : int iarray) (size_ : {n : int | n = size s}) (label : int) (sure : bool) (z : Zone.rows)
+let (side_is @ total) (r : Terrain_spec.rule) (s : source) (ground : (int -> int) @ total) (own : (int -> int) @ total)
+    (p : {p : parts | made r s ground own p && Laws.below p.m.relief p.m.ground 15 p.w.height = cover_area s ground 15})
+    (side : Terrain_spec.side) (centres : Terrain_spec.points) (list : int iarray) (size_ : {n : int | n = size s ground})
+    (label : int) (sure : bool) (z : Zone.rows)
     (f : {f : Terrain_labels.figures | Terrain_labels.side_right side r centres list p.m size_ label sure z f}) :
-    {u : unit | side_right r s side centres list label sure f} =
-  made_def r s p; Terrain_labels.side_right_def side r centres list p.m size_ label sure z f;
+    {u : unit | let at = side_at s side r.tie in
+      side_right r s.number at ground (cover_area s ground 15) (size s ground) side centres list label sure f} =
+  let at = side_at s side r.tie in
+  made_def r s ground own p; Terrain_labels.side_right_def side r centres list p.m size_ label sure z f;
   Terrain_zone.holds_def side r.tie p.m z; Terrain_spec.side_parts_def r.own r.empty z p.m.ground f.parts f.whole;
-    cover_area_def s 15; cover_sum r s p (weigh s.number s.ground) p.m.ground;
-  side_sum r s p side z 1; side_sum r s p side z 2; side_sum r s p side z 3; side_sum r s p side z 4;
-    side_sum r s p side z 5; side_sum r s p side z 6;
-  side_sum r s p side z 7; side_sum r s p side z 8; side_sum r s p side z 9; side_sum r s p side z 11;
-    side_sum r s p side z 12; side_sum r s p side z 13;
-  side_right_def r s side centres list label sure f
+  let sum (k : {k : int | k <> 15}) : {u : unit | Zone.area z p.m.ground k p.w.height = amount s.number at ground k} =
+    side_sum r s ground own p side z k in
+  sum 1; sum 2; sum 3; sum 4; sum 5; sum 6; sum 7; sum 8; sum 9; sum 11; sum 12; sum 13;
+  side_right_def r s.number at ground (cover_area s ground 15) (size s ground) side centres list label sure f
 
 (* {1 Filling the maps} *)
 
-(* A list of what the rows from [row] on count. *)
-let counted (number : bool) (g : ground) (row : int) (n : few) : {a : Zone.areas | Iarray.length a = n
-    && cells_are a (weigh number g) row n} =
-  let at = weigh number g in
-  let (value @ total) (r : int) : {v : Zone.pixel_area | v = at r} =
-    ghost_ (weigh_def number g r; ground_at_def g r; Zone.area_at_def g.cells (r - g.first));
-    let i = r - g.first in if number then 1 else if 0 <= i && i < Iarray.length g.cells then Iarray.Refined.get g.cells i else
-      0 in
-  cells at value row n
+(* What the pixels of the rows count. [cells] has their areas. *)
+let counted (number : bool) (ground : (int -> int) @ total) (row : int) (n : few)
+    (cells_ : {a : Zone.areas | Iarray.length a = n && cells_are a ground row n}) :
+    {a : Zone.areas | weights number a ground row n} =
+  let (value @ total) (r : int) : {v : Zone.pixel_area | v = one r} = ghost_ (one_def r); 1 in
+  let a = if number then cells one value row n else cells_ in
+  ghost_ (weights_def number a ground row n); a
 
-let fill (r : Terrain_spec.rule) (s : {s : source | whole_files s}) (g : {g : grid | g === grid s})
+let fill (r : Terrain_spec.rule) (s : {s : source | whole_files s}) (ground : (int -> int) @ total)
+    (own : (int -> int) @ total) (g : {g : grid | g === grid s})
     (f : {f : grid | f === own_grid s}) (o : {o : region | o === region s})
     (w : {w : Outline_answer.window | Outline_answer.window_right g o w})
-      (v : {v : Outline_answer.window | Outline_answer.window_right f o v}) :
-    {p : parts | made r s p && p.w === w && p.own === v} =
+      (v : {v : Outline_answer.window | Outline_answer.window_right f o v})
+    (area : {a : Zone.areas | Iarray.length a = w.height && cells_are a ground w.row w.height})
+    (own_area : {a : Zone.areas | Iarray.length a = v.height && cells_are a own v.row v.height}) :
+    {p : parts | made r s ground own p && p.w === w && p.own === v} =
   ghost_ (whole_files_def s; Outline_answer.window_right_def g o w; Outline_answer.window_right_def f o v);
   let a = map g o s.a w in let b = map g o s.b w in let c = map g o s.c w in
   (* Only the outline is read from this map, for which any raster serves. *)
@@ -286,10 +320,10 @@ let fill (r : Terrain_spec.rule) (s : {s : source | whole_files s}) (g : {g : gr
       Terrain_zone.code_of d r.tie (l <> 15) l x y z in
     rows at value w.row w.col w.width w.height in
   let plains = side Plains in let slopes = side Slopes in
-  let m : Terrain_zone.maps = { forms; forms_ground = counted s.number s.own_ground v.row v.height; relief; a; b; c;
-    ground = counted s.number s.ground w.row w.height } in
+  let m : Terrain_zone.maps = { forms; forms_ground = counted s.number own v.row v.height own_area; relief; a; b; c;
+    ground = counted s.number ground w.row w.height area } in
   let p = { w; own = v; m; plains; slopes } in
-  ghost_ (made_def r s p); p
+  ghost_ (made_def r s ground own p); p
 
 (* {1 Pixels that a map does not reach} *)
 
@@ -348,69 +382,121 @@ let find_own_unreached (s : source) (f : {f : grid | f === own_grid s}) (o : {o 
 
 (* {1 All of it} *)
 
-let (covers @ total) (s : source) (w : {w : Outline_answer.window | Outline_answer.window_right (grid s) (region s) w
-    && has_ground s.ground w.row w.height})
-    (v : {w : Outline_answer.window | Outline_answer.window_right (own_grid s) (region s) w
-      && has_ground s.own_ground w.row w.height}) :
-    {u : unit | grounded s} =
+(* What is wrong with the input, before any pixel is looked at. *)
+let checked (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) :
+    {a : refusal option | match a with
+      | None -> accepted c s
+      | Some x -> right r c s (Refused x) && (match x with Numbers | Years | Grids | Bytes | Centres -> true | _ -> false)} =
+  ghost_ (accepted_def c s; right_def r c s (Refused Numbers); right_def r c s (Refused Years); right_def r c s (Refused Grids);
+          right_def r c s (Refused Bytes); right_def r c s (Refused Centres));
+  if not (numbers s) then Some Numbers
+  else if not (in_order s) then Some Years
+  else if not (one_grid s) then Some Grids
+  else if not (whole_files s) then Some Bytes
+  else if not (Terrain_labels.check_centres c) then Some Centres
+  else None
+
+(* The figures of accepted input, or one of the reasons that are left, with any area for each row. *)
+let[@def] outcome (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) (ground : (int -> int) @ total)
+    (own : (int -> int) @ total) (a : answer) =
+  match a with
+  | Figures x -> figures_right r c s ground own x
+  | Refused Large -> not (small s ground own)
+  | Refused Unseen -> not (seen s ground own)
+  | Refused (Unreached q) -> (unreached s) q
+  | Refused (Own_unreached p) -> (own_unreached s) p
+  | _ -> false
+
+(* [area] and [own_area] are the areas of the rows of the smallest windows. *)
+let figures (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : {s : source | accepted c s}) (ground : (int -> int) @ total)
+    (own : (int -> int) @ total) (w : {w : Outline_answer.window | Outline_answer.window_right (grid s) (region s) w})
+    (v : {v : Outline_answer.window | Outline_answer.window_right (own_grid s) (region s) v})
+    (area : {a : Zone.areas | Iarray.length a = w.height && cells_are a ground w.row w.height})
+    (own_area : {a : Zone.areas | Iarray.length a = v.height && cells_are a own v.row v.height}) :
+    {a : answer | outcome r c s ground own a} =
+  let refuse (x : {x : refusal | outcome r c s ground own (Refused x)}) : {a : answer | outcome r c s ground own a} = Refused x in
+  let g = grid s in let f = own_grid s in let o = region s in
+  ghost_ (accepted_def c s; whole_files_def s; Outline_answer.window_right_def g o w; Outline_answer.window_right_def f o v;
+    outcome_def r c s ground own (Refused Large); outcome_def r c s ground own (Refused Unseen));
+  match find_unreached s g f o w (map g o s.a w), find_own_unreached s f o v (map f o s.a v) with
+  | Some q, _ -> ghost_ (outcome_def r c s ground own (Refused (Unreached q))); refuse (Unreached q)
+  | None, Some q -> ghost_ (outcome_def r c s ground own (Refused (Own_unreached q))); refuse (Own_unreached q)
+  | None, None ->
+    let p = fill r s ground own g f o w v area own_area in let m = p.m in
+    ghost_ (made_def r s ground own p; all_agree r s ground own p; sizes_sum r s ground own p area own_area;
+      seen_def s ground own; reached_def s);
+    let size_ = (Terrain_labels.measure m.relief area).all in
+    let own_size_ = (Terrain_labels.measure m.forms own_area).all in
+    let x = Terrain_labels.labels_from r c m size_ p.plains p.slopes in
+    ghost_ (Terrain_labels.right_def r c m size_ x; Terrain_labels.accepted_def c m;
+      Terrain_labels.small_def m.forms m.forms_ground; Terrain_labels.small_def m.relief m.ground;
+      form_sum r s ground own p 0; form_area_def s own 15; small_def s ground own);
+    if 0 < size_ && own_size_ <= 0 then refuse Unseen
+    else if x.status = 0 && size_ <= Terrain_labels.most_ground () && own_size_ <= Terrain_labels.most_ground () then begin
+      let y = { terrain = x.terrain; plains = x.plains; slopes = x.slopes } in
+      ghost_ (terrain_is r c s ground own p x.terrain;
+        side_is r s ground own p Plains c.of_plains c.with_plains size_ x.terrain.label x.terrain.safe x.plains_zone x.plains;
+        side_is r s ground own p Slopes c.of_slopes c.with_slopes size_ x.terrain.label x.terrain.safe x.slopes_zone x.slopes;
+        figures_right_def r c s ground own y; outcome_def r c s ground own (Figures y));
+      Figures y
+    end else refuse Large
+
+(* No pixel of the watershed is in a row with 1, when the rows of both windows have 0. *)
+let (covers @ total) (s : source) (w : {w : Outline_answer.window | Outline_answer.window_right (grid s) (region s) w})
+    (v : {w : Outline_answer.window | Outline_answer.window_right (own_grid s) (region s) w}) (lack : (int -> int) @ total)
+    (own_lack : (int -> int) @ total) (has : ((r : {r : int | w.row <= r && r < w.row + w.height}) ->
+      {u : unit | lack r = 0}) @ total)
+    (own_has : ((r : {r : int | v.row <= r && r < v.row + v.height}) -> {u : unit | own_lack r = 0}) @ total) :
+    {u : unit | everywhere (relief_at s) lack 15 = 0 && everywhere (form_at s) own_lack 15 = 0} =
   let relief = relief_at s in let form = form_at s in
   let (outside @ total) (r : int) (c : {c : int | out w.row w.height w.col w.width r c}) : {u : unit | relief { r; c } = 15} =
-    beyond (grid s) (region s) w r c; relief_at_def s { r; c }; Zone.meaning_def false (landform_under s { r; c }) in
+    covers_outside s w Plains Lowest r c in
   let (own_outside @ total) (r : int) (c : {c : int | out v.row v.height v.col v.width r c}) : {u : unit | form { r; c } = 15} =
-    beyond (own_grid s) (region s) v r c; form_at_def s { r; c }; Zone.meaning_def false (landform s { r; c }) in
-  grounded_def s; Outline_answer.window_right_def (grid s) (region s) w;
-  Outline_answer.window_right_def (own_grid s) (region s) v; window_has_ground relief s.ground w.row w.height w.col w.width
-    outside;
-  window_has_ground form s.own_ground v.row v.height v.col v.width own_outside
+    forms_outside s v r c in
+  window_lacks_none relief lack w.row w.height w.col w.width has outside;
+  window_lacks_none form own_lack v.row v.height v.col v.width own_has own_outside
+
+(* The lists have an area for each row of the smallest windows, or why not. *)
+let without_ground (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source)
+    (w : {w : Outline_answer.window | Outline_answer.right (grid s) (region s) (Outline w)})
+    (v : {v : Outline_answer.window | Outline_answer.right (own_grid s) (region s) (Outline v)}) :
+    {a : refusal option | match a with
+      | None -> grounded s | Some x -> right r c s (Refused x) && (match x with Ground _ | Own_ground _ -> true | _ -> false)} =
+  ghost_ (let g = grid s in let f = own_grid s in let o = region s in Outline_answer.right_def g o (Outline w);
+  bare_def g o s.ground w; right_def r c s (Refused (Ground w));
+    Outline_answer.right_def f o (Outline v); bare_def f o s.own_ground v; right_def r c s (Refused (Own_ground v));
+    Outline_answer.window_right_def g o w; Outline_answer.window_right_def f o v);
+  if not (has_ground s.ground w.row w.height) then Some (Ground w)
+  else if not (has_ground s.own_ground v.row v.height) then Some (Own_ground v)
+  else begin
+    ghost_ (
+      let x = lacks s.ground in let y = lacks s.own_ground in
+      let (has @ total) (i : {i : int | w.row <= i && i < w.row + w.height}) : {u : unit | x i = 0} =
+        row_has_ground s.ground w.row w.height (i - w.row) in
+      let (own_has @ total) (i : {i : int | v.row <= i && i < v.row + v.height}) : {u : unit | y i = 0} =
+        row_has_ground s.own_ground v.row v.height (i - v.row) in
+      covers s w v x y has own_has; grounded_def s; all_have_ground_def (relief_at s) s.ground;
+      all_have_ground_def (form_at s) s.own_ground);
+    None
+  end
 
 let labels (r : Terrain_spec.rule) (c : Terrain_spec.centres) (s : source) : {a : answer | right r c s a} =
   let refuse (x : {x : refusal | right r c s (Refused x)}) : {a : answer | right r c s a} = Refused x in
-  ghost_ (accepted_def c s; right_def r c s (Refused Numbers); right_def r c s (Refused Years); right_def r c s (Refused Grids);
-          right_def r c s (Refused Bytes); right_def r c s (Refused Centres); right_def r c s (Refused Large);
-          right_def r c s (Refused Unseen));
-  if not (numbers s) then refuse Numbers
-  else if not (in_order s) then refuse Years
-  else if not (one_grid s) then refuse Grids
-  else if not (whole_files s) then refuse Bytes
-  else if not (Terrain_labels.check_centres c) then refuse Centres
-  else begin
+  match checked r c s with
+  | Some x -> refuse x
+  | None ->
     let g = grid s in let f = own_grid s in let o = region s in
     let found = Outline_kernel.outline g o in let own = Outline_kernel.outline f o in
     match found, own with
     | Outline w, Outline v ->
-      ghost_ (Outline_answer.right_def g o found; Outline_answer.window_right_def g o w; bare_def g o s.ground w;
-        right_def r c s (Refused (Ground w));
-              Outline_answer.right_def f o own; Outline_answer.window_right_def f o v; bare_def f o s.own_ground v;
-                right_def r c s (Refused (Own_ground v)));
-      if not (has_ground s.ground w.row w.height) then refuse (Ground w)
-      else if not (has_ground s.own_ground v.row v.height) then refuse (Own_ground v)
-      else begin
-        ghost_ (whole_files_def s);
-        match find_unreached s g f o w (map g o s.a w), find_own_unreached s f o v (map f o s.a v) with
-      | Some q, _ -> ghost_ (right_def r c s (Refused (Unreached q))); refuse (Unreached q)
-      | None, Some q -> ghost_ (right_def r c s (Refused (Own_unreached q))); refuse (Own_unreached q)
-      | None, None ->
-        let p = fill r s g f o w v in let m = p.m in
-        let area = part_of_ground s.ground w.row w.height in let own_area = part_of_ground s.own_ground v.row v.height in
-        ghost_ (made_def r s p; all_agree r s p; cover_sum r s p (ground_at s.ground) area; size_def s;
-          own_sum r s p (ground_at s.own_ground) own_area; own_size_def s; seen_def s; reached_def s);
-        let size_ = (Terrain_labels.measure m.relief area).all in
-        let own_size_ = (Terrain_labels.measure m.forms own_area).all in
-        let x = Terrain_labels.labels_from r c m size_ p.plains p.slopes in
-        ghost_ (Terrain_labels.right_def r c m size_ x; Terrain_labels.accepted_def c m;
-          Terrain_labels.small_def m.forms m.forms_ground;
-                Terrain_labels.small_def m.relief m.ground; form_sum r s p 0; cover_area_def s 15;
-                  cover_sum r s p (weigh s.number s.ground) m.ground; small_def s);
-        if 0 < size_ && own_size_ <= 0 then refuse Unseen
-        else if x.status = 0 && size_ <= Terrain_labels.most_ground () && own_size_ <= Terrain_labels.most_ground () then begin
-          let y = { terrain = x.terrain; plains = x.plains; slopes = x.slopes } in
-          ghost_ (covers s w v; terrain_is r c s p x.terrain;
-                  side_is r s p Plains c.of_plains c.with_plains size_ x.terrain.label x.terrain.safe x.plains_zone x.plains;
-                  side_is r s p Slopes c.of_slopes c.with_slopes size_ x.terrain.label x.terrain.safe x.slopes_zone x.slopes;
-                  right_def r c s (Figures y));
-          Figures y
-        end else refuse Large
-      end
+      ghost_ (Outline_answer.right_def g o found; Outline_answer.right_def f o own; Outline_answer.window_right_def g o w;
+        Outline_answer.window_right_def f o v);
+      (match without_ground r c s w v with
+       | Some x -> refuse x
+       | None ->
+         let at = ground_at s.ground in let own_at = ground_at s.own_ground in
+         let a = figures r c s at own_at w v (part_of_ground s.ground w.row w.height)
+           (part_of_ground s.own_ground v.row v.height) in
+         ghost_ (outcome_def r c s at own_at a; right_def r c s a); a)
     | Outline _, _ -> ghost_ (shows_def f o own; right_def r c s (Refused (Own_outline own))); refuse (Own_outline own)
     | _ -> ghost_ (shows_def g o found; right_def r c s (Refused (Outline found))); refuse (Outline found)
-  end

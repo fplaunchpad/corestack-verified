@@ -1,6 +1,7 @@
 (* What change, terrain and relief need of the ground area: the area of a row from the corner of a grid, in place of an array
    that is given. Sums and maps are those of ../shared_terrain.ml. *)
 open Outline_spec
+open Shared_sums
 open Shared_terrain
 
 (* {1 The area of a row} *)
@@ -52,49 +53,42 @@ let (frame_is @ total) (c : {c : corner | good_corner c}) :
   let width : number = Bigint.mul 2Z g.half_width in let height : number = Bigint.mul 2Z g.half_height in
   Nine.times c.x g.west; Nine.times c.y g.north; Nine.times c.dx width; Nine.times c.dy height
 
-(* {1 The array for the programs}  [g] has the areas of the [n] rows from [row] on, and each of these rows has one. *)
-let[@def] rec serves (g : ground) (c : corner) (row : int) (n : int) =
+(* {1 The list for the programs}  [a] has the areas of the [n] rows from [row] on, and each of these rows has one. *)
+let[@def] rec serves (a : Zone.areas) (c : corner) (row : int) (n : int) =
   if 0 < n then
-    let r = row + (n - 1) in Earth.has (frame_of c) r && (ground_at g) r = (area_in c) r && serves g c row (n - 1)
+    let r = row + (n - 1) in
+    Earth.has (frame_of c) r && Zone.area_at a (n - 1) = (area_in c) r && serves a c row (n - 1)
   else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 type line = {r : int | -1_000_000_000_000 <= r && r <= 1_000_000_000_000}
 
-(* Then each row has the same area in both, and is without one in neither. *)
-let rec (served @ total) (g : ground) (c : corner) (row : line) (n : {n : int | 0 <= n && n <= 40_000 && serves g c row n})
-    (r : {r : int | row <= r && r < row + n}) :
-    {u : unit | (ground_at g) r = (area_in c) r && (lacks g) r = 0 && (no_area c) r = 0 && 1 <= (area_in c) r} =
-  serves_def g c row n;
-  if r = row + (n - 1) then begin lacks_def g r; no_area_def c r; area_in_def c r; Earth.cm2_is (frame_of c) r end
-  else served g c row (n - 1) r
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
-let rec (has_all @ total) (g : ground) (c : corner) (row : line) (n : {n : int | 0 <= n && n <= 40_000 && serves g c row n}) :
-    {u : unit | has_ground g row n} =
-  serves_def g c row n; has_ground_def g row n;
-  if n <= 0 then () else begin served g c row n (row + (n - 1)); has_all g c row (n - 1) end
+let rec (served @ total) (a : Zone.areas) (c : corner) (row : line) (n : {n : int | 0 <= n && n <= 40_000
+    && serves a c row n}) (r : int) :
+    {u : unit | cells_are a (area_in c) row n && (r < row || row + n <= r || (no_area c) r = 0)} =
+  serves_def a c row n; let x = area_in c in cells_are_def a x row n; no_area_def c r;
+  if n <= 0 then () else served a c row (n - 1) r
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* A number of an array, as a list of areas has it. *)
 let[@def] held : int iarray -> (int -> int) @ total = fun a i ->
   let v = Ground_answer.at a i in if 0 <= v && v <= 2_000_000_000 then v else 0
 
-let rec (filled @ total) (g : ground) (c : corner) (a : int iarray) (row : line)
-    (all : {n : int | 0 <= n && n <= 40_000 && g.first = row && cells_are g.cells (held a) 0 n})
-    (n : {n : int | 0 <= n && n <= all && Earth.holds a (frame_of c) row n}) : {u : unit | serves g c row n} =
-  Earth.holds_def a (frame_of c) row n; serves_def g c row n;
+let rec (filled @ total) (z : Zone.areas) (c : corner) (a : int iarray) (row : line)
+    (all : {n : int | 0 <= n && n <= 40_000 && cells_are z (held a) 0 n})
+    (n : {n : int | 0 <= n && n <= all && Earth.holds a (frame_of c) row n}) : {u : unit | serves z c row n} =
+  Earth.holds_def a (frame_of c) row n; serves_def z c row n;
   if n <= 0 then () else begin
     let r = row + (n - 1) in
-    filled g c a row all (n - 1); cells_place g.cells (held a) 0 all (n - 1); held_def a (n - 1);
-    ground_at_def g r; area_in_def c r; Earth.cm2_is (frame_of c) r
+    filled z c a row all (n - 1); cells_place z (held a) 0 all (n - 1); held_def a (n - 1); area_in_def c r;
+    Earth.cm2_is (frame_of c) r
   end
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-type rows = Rows of ground | Lack of Earth.lack
+type rows = Rows of Zone.areas | Lack of Earth.lack
 
 let areas (c : {c : corner | good_corner c}) (row : line) (n : {n : int | 0 <= n && n <= 40_000}) :
-    {o : rows | match o with Rows g -> serves g c row n | Lack l -> Earth.lacks (frame_of c) row n l} =
+    {o : rows | match o with Rows a -> Iarray.length a = n && serves a c row n | Lack l -> Earth.lacks (frame_of c) row n l} =
   let f = frame_of c in
   ghost_ (frame_is c);
   match Earth.areas f row n with
@@ -105,92 +99,31 @@ let areas (c : {c : corner | good_corner c}) (row : line) (n : {n : int | 0 <= n
       ghost_ (held_def a i; Ground_answer.at_def a i);
       if 0 <= i && i < Iarray.length a then (let v = Iarray.Refined.get a i in if 0 <= v
         && v <= 2_000_000_000 then v else 0) else 0 in
-    let g : ground = { first = row; cells = cells at value 0 n } in
-    ghost_ (filled g c a row n n); Rows g
+    let z = cells at value 0 n in ghost_ (filled z c a row n n); Rows z
 
 (* The list for no row. *)
 let[@def] nothing (u : unit) : ground = let none : Zone.areas = [: :] in { first = 0; cells = none }
-
-(* {1 Sums}  Of two maps with two areas for a row, when each pixel counts the same in both. *)
-
-let rec (along_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (x : (int -> int) @ total)
-    (y : (int -> int) @ total) (g : int) (r : int) (from : int) (n : {n : int | 0 <= n})
-    (same : ((p : place) -> {u : unit | weight a x g p = weight b y g p}) @ total) :
-    {u : unit | along a x g r from n = along b y g r from n} =
-  along_def a x g r from n; along_def b y g r from n;
-  if n = 0 then () else begin along_same a b x y g r from (n - 1) same; same { r; c = from + (n - 1) } end
-[@@decreases let n : int = n in n]
-
-let rec (over_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (x : (int -> int) @ total)
-    (y : (int -> int) @ total) (g : int) (row : int) (n : {n : int | 0 <= n}) (col : int) (width : {n : int | 0 <= n})
-    (same : ((p : place) -> {u : unit | weight a x g p = weight b y g p}) @ total) :
-    {u : unit | over a x g row n col width = over b y g row n col width} =
-  over_def a x g row n col width; over_def b y g row n col width;
-  if n = 0 then () else begin
-    over_same a b x y g row (n - 1) col width same; along_same a b x y g (row + (n - 1)) col width same
-  end
-[@@decreases let n : int = n in n]
-
-(* It is enough that both maps have the same codes, and that the areas are equal in the rows of pixels that are inside. *)
-let (area_same @ total) (a : (place -> int) @ total) (b : (place -> int) @ total) (x : (int -> int) @ total)
-    (y : (int -> int) @ total) (g : int)
-    (same : ((p : place) -> {u : unit | a p = b p && (a p = 15 || x p.r = y p.r)}) @ total) :
-    {u : unit | everywhere a x g = everywhere b y g} =
-  let (each @ total) (p : place) : {u : unit | weight a x g p = weight b y g p} =
-    same p; weight_def a x g p; weight_def b y g p; meant_def g (a p) in
-  everywhere_def a x g; everywhere_def b y g;
-  over_same a b x y g (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 each
-
-(* The same for a question about a place. *)
-let rec (in_row_same @ total) (a : (place -> bool) @ total) (b : (place -> bool) @ total) (r : int) (from : int)
-    (n : {n : int | 0 <= n}) (same : ((p : place) -> {u : unit | a p = b p}) @ total) :
-    {u : unit | in_row a r from n = in_row b r from n} =
-  in_row_def a r from n; in_row_def b r from n;
-  if n = 0 then () else begin same { r; c = from + (n - 1) }; in_row_same a b r from (n - 1) same end
-[@@decreases let n : int = n in n]
-
-let rec (in_rows_same @ total) (a : (place -> bool) @ total) (b : (place -> bool) @ total) (row : int) (n : {n : int | 0 <= n})
-    (col : int) (width : {n : int | 0 <= n}) (same : ((p : place) -> {u : unit | a p = b p}) @ total) :
-    {u : unit | in_rows a row n col width = in_rows b row n col width} =
-  in_rows_def a row n col width; in_rows_def b row n col width;
-  if n = 0 then () else begin in_row_same a b (row + (n - 1)) col width same; in_rows_same a b row (n - 1) col width same end
-[@@decreases let n : int = n in n]
-
-let (some_same @ total) (a : (place -> bool) @ total) (b : (place -> bool) @ total)
-    (same : ((p : place) -> {u : unit | a p = b p}) @ total) : {u : unit | some a = some b} =
-  some_def a; some_def b;
-  in_rows_same a b (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000 same
 
 (* {1 The rows of an outline} *)
 
 type window = Outline_answer.window
 
-(* The window is the smallest that holds the outline, and [g] has the areas of its rows. *)
-let[@def] ready (c : corner) (o : region) (w : window) (g : ground) =
-  Outline_answer.right (grid_of c) o (Outline w) && serves g c w.row w.height
+(* The window is the smallest that holds the outline, and [a] has the areas of its rows. *)
+let[@def] ready (c : corner) (o : region) (w : window) (a : Zone.areas) =
+  Outline_answer.right (grid_of c) o (Outline w) && Iarray.length a = w.height && serves a c w.row w.height
+
+(* So it has what the programs need, and each of its rows has an area. *)
+let (ready_is @ total) (c : corner) (o : region) (w : window) (a : {a : Zone.areas | ready c o w a}) (r : int) :
+    {u : unit | Outline_answer.window_right (grid_of c) o w && cells_are a (area_in c) w.row w.height
+      && (r < w.row || w.row + w.height <= r || (no_area c) r = 0)} =
+  ready_def c o w a; Outline_answer.right_def (grid_of c) o (Outline w); Outline_answer.window_right_def (grid_of c) o w;
+  served a c w.row w.height r
 
 (* A row of the outline has no area, and why. *)
 let[@def] lacks_area (c : corner) (o : region) (w : window) (l : Earth.lack) =
   Outline_answer.right (grid_of c) o (Outline w) && Earth.lacks (frame_of c) w.row w.height l
 
-(* A smallest window is never refused for its areas then. *)
-let (never_bare @ total) (c : corner) (o : region) (w : window) (g : {g : ground | ready c o w g})
-    (v : {v : window | Outline_answer.right (grid_of c) o (Outline v)}) : {u : unit | has_ground g v.row v.height} =
-  let q = grid_of c in
-  ready_def c o w g; Outline_answer.right_def q o (Outline w); Outline_answer.right_def q o (Outline v);
-  Outline_answer.window_right_def q o w; Outline_answer.window_right_def q o v;
-  Rows.is_tight q o w; Rows.is_tight q o v; Rows.same_rows q o w v; has_all g c w.row w.height; has_ground_def g v.row v.height
-
-(* Outside the window nothing is inside, and in its rows both areas are the same. *)
-let (inside_same @ total) (c : corner) (o : region) (w : window) (g : {g : ground | ready c o w g}) (p : place) :
-    {u : unit | belongs (grid_of c) o p.r p.c = false
-      || ((ground_at g) p.r = (area_in c) p.r && (lacks g) p.r = (no_area c) p.r)} =
-  let q = grid_of c in
-  ready_def c o w g; Outline_answer.right_def q o (Outline w); Outline_answer.window_right_def q o w;
-  out_def w.row w.height w.col w.width p.r p.c;
-  if out w.row w.height w.col w.width p.r p.c then beyond q o w p.r p.c else served g c w.row w.height p.r
-
-type found = Found of window * ground | Bare of window * Earth.lack | Outside of Outline_answer.answer
+type found = Found of window * Zone.areas | Bare of window * Earth.lack | Outside of Outline_answer.answer
 
 let find (c : {c : corner | good_corner c}) (o : region) :
     {a : found | match a with Found (w, g) -> ready c o w g | Bare (v, l) -> lacks_area c o v l

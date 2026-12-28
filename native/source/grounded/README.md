@@ -47,7 +47,7 @@ A row has an area exactly when neither holds (`limits`).
 
 - The area of any set of n pixels is within 0.5002 · n cm² of its integral.
 - That is at most 0.5002 / a of the area, when no pixel has less than a cm². For pixels of 965,700 cm² and more, as in Chintamani, it is less than 0.00000052.
-- `number` and `Grid.sum` have the text of `number` and `Sum.area` in Vox, in [shared_sums.ml](../shared_sums.ml) and `plane_facts.ml`: row by row, the pixels that count times the area of one. `sum_those` proves that this is the sum over the pixels of the window that count, each once, and `sum_error` that it is within 0.5002 cm² for each of them.
+- `number` and `Grid.sum` have the text of `number` and `Sum.area` in Vox, in [shared_sums.ml](../shared_sums.ml): row by row, the pixels that count times the area of one. `sum_those` proves that this is the sum over the pixels of the window that count, each once, and `sum_error` that it is within 0.5002 cm² for each of them.
 
 [lean/Results.lean](lean/Results.lean) has each statement word for word, so a weaker theorem of the same name is not taken.
 
@@ -71,7 +71,7 @@ The last is `run_change` against the area of each outline on the ellipsoid by PR
 
 ## Change, terrain and relief
 
-The part that all share is in two files. [earth.ml](earth.ml) has the area of a row, an array for the rows from any row on, and the reason when a row has none; `whole` uses it too. [plane.ml](plane.ml) takes it to the grids and sums of [shared_terrain.ml](../shared_terrain.ml). Each program then has one file with its contract, laws and code:
+The part that all share is in two files. [earth.ml](earth.ml) has the area of a row, an array for the rows from any row on, and the reason when a row has none; `whole` uses it too. [plane.ml](plane.ml) takes it to the grids and sums of [shared_terrain.ml](../shared_terrain.ml) and [shared_sums.ml](../shared_sums.ml). Each program then has one file with its contract, laws and code:
 
 - [grounded_change.ml](grounded_change.ml): `change : input -> {a | is_answer input a}`
 - [grounded_terrain.ml](grounded_terrain.ml): `labels`, with areas on the grid of the land cover and on that of the landforms
@@ -84,7 +84,7 @@ The contracts say:
 - Each pixel of the watershed has an area, also when pixels are counted by number.
 - A refusal carries no figures and names a true reason. For a missing area that is a row of the outline, and which of the two limits it is beyond.
 
-In each of the three, `same_figures` says that figures are right with arrays exactly when they are right without. It is about the whole contract below, so no part of it and no choice of the caller can be left out here.
+The figures are right when they are right for `figures_right` of these three with `area_in`, the area of a row from the corner of a grid. There is one definition: the programs of [`../change`](../change/README.md), [`../terrain`](../terrain/README.md) and [`../relief`](../relief/README.md) take the area of each row as an argument, and have it from their arrays. So no part of the contract and no choice of the caller can be left out here. The code is one too: `figures` in `Change_join`, `Terrain_join` and `Relief_join` works for any area for each row, with a list of those of the outline.
 
 **Laws from the contracts alone**, in [plane_facts.ml](plane_facts.ml), [change_facts.ml](change_facts.ml) and [relief_facts.ml](relief_facts.ml), for any window, row and number of pixels:
 
@@ -125,7 +125,7 @@ The runner of `change` can take the area on a sphere. This layer has the ellipso
 - **`terrain` and `relief` on Chintamani**: no number differs from the programs with given areas, by area and by number: 6,384 numbers and words for `terrain`, and 7,980 for `relief`, with slopes from the heights and with given levels.
 - **`terrain` and `relief` on made-up input**: 1,500 and 750 watersheds, and 1,139 and 509 inputs with a fault, against their second programs with the same formula. None differs. 136 and 94 have a row without an area, and grid, row and limit are right in each refusal for it.
 - **Edges**: 17 for `whole`, 12 for `change`, 17 for `terrain` and 4 for `relief`, at and past the poles and with pixels at the limits of size.
-- **`breaks.py`**: Vox rejects 118 planted mistakes, 25 of them in the part for `change` and 41 in that for `terrain` and `relief`, and Lean 9. Two that make a program stop are not a matter of the contract, and the tests find both.
+- **`breaks.py`**: Vox rejects 121 planted mistakes, 26 of them in the part for `change` and 43 in that for `terrain` and `relief`, and Lean 9. Two that make a program stop are not a matter of the contract, and the tests find both.
 - **Two reviews** made 40 changes each, half of them to definition and program together. Of these 80 the proofs reject 74. The other six are three programs that stop or never end, and three mistakes in the words of a refusal or in finding the images. The tests find all six.
 
 `run` takes 46 s for the 114 watersheds and `run_whole` 18 s, two at a time on a busy machine. The difference is the work on ground areas.
@@ -139,10 +139,10 @@ Lines without blanks and comments, by `experiments/reuse/count.py`:
 | shared: `earth`, `rows` | 37 | 55 | 15 | 3 | |
 | `whole`: `grounded_spec`, `_kernel`, `_facts`, `without` | 49 | 131 | 48 | 7 | |
 | `season`: `grounded_season`, `without_season` | 16 | 30 | 37 | 14 | |
-| shared by the next two: `plane`, `plane_facts` | 42 | 198 | 25 | | |
-| `change`: `grounded_change`, `change_facts`, `without_change` | 34 | 109 | 26 | 2 | |
-| `terrain` and `relief`: `grounded_terrain`, `grounded_relief`, `relief_facts`, `without_relief` | 139 | 461 | 100 | 5 | |
+| shared by the next two: `plane`, `plane_facts` | 51 | 98 | 24 | | |
+| `change`: `grounded_change`, `change_facts`, `without_change` | 21 | 53 | 26 | 2 | |
+| `terrain` and `relief`: `grounded_terrain`, `grounded_relief`, `relief_facts`, `without_relief` | 73 | 138 | 92 | 4 | |
 | Lean: `Sums`, `Results` | | 104 | | | |
 | Tests | | | | | 530 |
 
-Not proved are the words of refusals and the search for images.
+[shared_terrain.ml](../shared_terrain.ml), which `change`, `terrain` and `relief` use too, has 68 lines of definition, 188 of law and 88 of code. Not proved are the words of refusals and the search for images.
