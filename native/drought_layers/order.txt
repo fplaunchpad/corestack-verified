@@ -25,6 +25,7 @@ layers
 boxes
 maps
 tiles
+areas
 program
 plain
 plain_figures

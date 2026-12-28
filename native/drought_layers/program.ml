@@ -8,7 +8,7 @@ module View = Vox_string_view
 let (quick @ total) (q : {q : question | refusal q = 0Z}) : {r : Bigint.t list | r === answer q} =
   ghost_ (refusal_def q; answer_def q);
   match q with
-  | Areas l -> Map_spec.areas l
+  | Areas l -> Areas.quick_areas l
   | Pixels (claim, g, l) -> ghost_ (side_right_def g); Maps.quick_watersheds claim g l (Maps.make_ready l)
   | Figures (figure, turn, times, groups, l) -> values_out (Groups.quick figure turn times groups l)
   | Stored (half, kind, scale, limit, l) -> stored_out kind scale (Figure_spec.store_all half kind scale limit l)

@@ -40,7 +40,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Repair after the first review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
+- Second review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
 - Proof: [the indicators of a village](experiments/coverage/report_indicators/rule_2.md) (4 calculations).
 - Proof: [positions](experiments/coverage/places/rule_1.md): watersheds of a tehsil, facilities and distances (5 calculations). Another proof: [records of villages](experiments/coverage/places/rule_2.md) (6 calculations).
 - Rule and second program are ready, and the proofs wait for a free place: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.

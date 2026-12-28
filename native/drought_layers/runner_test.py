@@ -42,10 +42,10 @@ with tempfile.TemporaryDirectory(prefix='drought-layers-') as t:
     same('room for all', (run(i, o, preexec_fn=lambda: small(len(written))), o.read_bytes() == written), (OK, True))
     i.write_bytes(line)
     for size in (0, 5, len(right)): same(f'room for {size} bytes of a line', run(i, o, preexec_fn=lambda: small(size)), LOST)
-    # OUT is a name of a file, whatever it is. A reader that goes away is a failure: the program is told so, or it is stopped.
+    # OUT is a name of a file, whatever it is. A reader that goes away is a failure with the code 3, also when the caller has not asked for the signal to be left out.
     i.write_bytes(line); r = subprocess.run([RUN, 'in', '-'], cwd=t, capture_output=True); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
     i.write_bytes(many); os.mkfifo(t / 'pipe')
-    for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('stopped', {}, -signal.SIGPIPE)):
+    for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('not told', {}, 3)):
         p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
         with open(t / 'pipe', 'rb', buffering=0) as f: f.read(5)
         said = p.communicate(timeout=120)[0]; same(f'a reader that goes away, {name}', (p.returncode, said), (code, b''))
@@ -60,12 +60,16 @@ with tempfile.TemporaryDirectory(prefix='drought-layers-') as t:
     same('standard output closed', run(i, o, preexec_fn=lambda: os.close(1))[0], 3)
     with open(t / 'said', 'wb') as f: same('no room for done', run(i, o, stdout=f, preexec_fn=lambda: (f.seek(10 ** 6), small(10 ** 6)))[::2], (3, True))
     # {1 Large inputs and small stacks}
+    square = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
     for n, env in ((3_000_000, {}), (3_000_000, {'OCAMLRUNPARAM': 'l=1k'})): gives(f'{n} empty lines, {env}', b'\n' * n, b'2\n' * n, env=env)
     gives('many watersheds on a small stack', many, written, env={'OCAMLRUNPARAM': 'l=4k'})
+    # More than 200,000,000 bytes to write, and to read. The right output is put together here from the words of the rule: all places of the grid.
+    k = 1000; places = say(range(k * k)); whole = (say([2, 0, 2, 0, 0, k, k, 1] + flat([[square(0, -2 * k, 2 * k, 0)]])) + '\n').encode(); gives('207 MB of output', whole * 30, f'0 0 {k * k} {places}\n'.encode() * 30)
+    gives('one answer of 112 MB', (say([2, 0, 2, 0, 0, 3700, 3700, 1] + flat([[square(0, -7400, 7400, 0)]])) + '\n').encode(), f'0 0 {3700 ** 2} {say(range(3700 ** 2))}\n'.encode())
+    gives('210 MB of input', (b'1 1' + b' ' * 10 ** 6 + b'0\n') * 210, b'0 0\n' * 210); n = 2_000_001; gives('2,000,001 members', b'3 1 0 1 1 %d' % n + b' 1 1 0 0' * n, b'0 0 0\n')
     n = 2 * 10 ** 6; long = b'4 0 0 1 0 0 1 %d' % n + b' 0 0 1' * n; gives('2,000,000 values to store', long, b'0' + b' -32768 0 0 0 0' * n + b'\n'); gives('1,000,000 blanks', b'1 1' + b' ' * 10 ** 6 + b'0', b'0 0\n'); gives('20,000 zeros in front', b'1 1 ' + b'0' * 20_000, b'0 0\n')
     n = 10 ** 6; gives('a million members', b'3 3 0 1 1 %d ' % n + b' '.join(b'1 1 1 %d' % (k * 7919 % n) for k in range(n)), b'0 1 %d\n' % (n // 2 - 1)); gives('a million groups', b'3 1 0 1 %d 0' % n, b'0' + b' 0 0' * n + b'\n')
     gives('a ring of 300,000 corners', say([2, 0, 2, 0, 0, 1, 1, 1, 1, 1, 300_000] + [9, 9] * 300_000).encode(), b'0 0 0\n')
-    square = lambda a, b, c, d: [(a, b), (c, b), (c, d), (a, d)]
     gives('a map of 9,000,000 pixels', say([2, 1, 2, 0, 0, 3000, 3000, 2] + flat([[square(0, -6000, 6000, 0)]]) + flat([[square(0, -6000, 6000, -2)]])).encode(), (say([0, 0, 3000, *range(3000), 0, 2999 * 3000]) + ' ' + say(range(3000, 9_000_000)) + '\n').encode())
     k = 1000; gives('a mask of 1,000,000 pixels', say([5, 2, 0, 0, 0] + flat([[square(0, -2 * k, 2 * k, 0)]])).encode(), (say([0, 0, 0, k, k]) + ' 1' * k * k + '\n').encode())
     gives('100,000 rows of a tile map', say([6, 1, 100_000, 1, 0, 0, 5, 100_000] + [1] * 100_000 + [1, 0, 99_999, 0, 1, 1, 8]).encode(), (say([0] + [5] * 99_999 + [8, 99_999, *(z for v in range(99_999) for z in (0, v))]) + '\n').encode())

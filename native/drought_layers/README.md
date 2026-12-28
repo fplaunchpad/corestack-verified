@@ -3,7 +3,7 @@
 The [rule](../../experiments/coverage/drought/rule_2.md) in Vox, sections 2 to 6 with section 1 and what section 10 says about them, with all choices as arguments: the pixels of a watershed and its area, mean, ratio and median of a group, what is stored in 16 bits, the mask of India, and a map from tiles. Sections 7 to 9 are in [native/dry_weeks](../dry_weeks/README.md).
 
 ```
-native/drought_layers/build.sh     # proves everything, links the runner and tests it, about 3 min
+native/drought_layers/build.sh     # proves everything, links the runner and tests it, about 5 min
 native/drought_layers/breaks.py    # deliberate mistakes, two at a time, about 45 min
 ```
 
@@ -46,7 +46,15 @@ An answer begins with 0. Any other line is one number, which says why there is n
 
 Of several reasons of a question the one with the smallest number is given. That is the order of the rule.
 
-The program ends with 0 when OUT is written, also when lines are refused; with 1 for wrong words behind its name; and with 3 when a file cannot be read or written, the stack is full or anything else fails.
+| Code | |
+|---|---|
+| 0 | OUT has all lines, is closed, and `done` is printed. Lines can be refusals |
+| 1 | not two words behind the name. No file is touched |
+| 3 | a file could not be read or written, `done` could not be printed, or the stack was full. A reader of a pipe that goes away is such a failure |
+
+When IN cannot be read or the stack is full, OUT is left as it was. In the other cases of 3 OUT can be cut short, or be complete when only `done` failed. An ending by a signal, as when somebody stops the program or the system takes its memory away, has a code of the system and says nothing about OUT; what happens without memory was not tested.
+
+IN and OUT can be one file. **On a full disk its lines are then lost**, as the file is emptied before the answers are written.
 
 ### Real coordinates
 
@@ -59,7 +67,9 @@ The program takes no degrees. A user has to
 
 ## Proved
 
-For every input, from its bytes to those that are given out. `contract` and `no_other` are written out in `build.sh`, which has Vox prove them from the laws, so a weaker theorem in the laws ends the build. They use full names and open nothing, and no file of the proof may hold a module, so nothing can stand in front of the program that they speak of.
+For every input, from its bytes to those that are given out. The theorems that count are written out in `build.sh`, which has Vox prove them from the laws. A law that has become too weak for one of them ends the build; a change of another law can go unseen, and so does nothing to them. [words.ml](words.ml) goes with them: for each of the 140 words of the second statement that they rest on it has the equation that says what the word is, and `build.sh` holds that file to a checksum. So a word that is made to say less, or nothing, ends the build too. What the words of the *definition* are is not written out again: they are held by the second statement.
+
+These theorems use full names and open nothing, and no file of the proof may hold a module, so nothing can stand in front of the program that they speak of.
 
 1. **The definition.** The pieces that [program.ml](program.ml) gives, one after the other until there is none, are the text of the definition ([figure_spec.ml](figure_spec.ml), [geometry_spec.ml](geometry_spec.ml), [map_spec.ml](map_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml)), and there is always a last piece.
 2. **The second statement.** Each line is also right by [plain.ml](plain.ml), [plain_figures.ml](plain_figures.ml) and [plain_maps.ml](plain_maps.ml), which name each number of a line by its place alone.
@@ -79,7 +89,7 @@ For every input, from its bytes to those that are given out. `contract` and `no_
 What a map means is said in points, also in the contract:
 
 - a pixel is *touched* exactly when its centre is in the outline, or some point of a side is strictly within its square. The square is written out in numbers;
-- a pixel is in the *mask* exactly when a point that is in the outline or on a side, and a point of the square with its sides, are at most `reach` apart;
+- a pixel *of the part* that the answer covers is 1 exactly when a point that is in the outline or on a side, and a point of the square with its sides, are at most `reach` apart. The part is that of the rule, and it leaves out squares that only touch the reach from outside, see below;
 - between a point in an outline and one that is not in it there is a point of a side, on the straight way. The ray to the east plays no part in this. That a point far away is out is not in the contract as a theorem.
 
 All points are fractions. A point of the plane that is no fraction is not spoken of.
@@ -99,13 +109,15 @@ Every function is total. `marks.py` asks the compiler for each one, so the progr
 | `Area_spec.area` | a theorem in Lean, [native/overlaps/lean](../overlaps/lean), says that it is the area. It was not built again here; `build.sh` holds the text of the file to a checksum. No second statement in Vox, so only the examples and `model.py` show that it is used as it should be |
 | types of outlines, corners and tiles | names only |
 
-By reading only: that both statements say what the rule says. **A mistake made alike in both passes every proof.** Against that there are only the examples, worked out by hand from the words of the rule: for each limit a number on both sides of it, and the same for each thing in the table above. `breaks.py` checks how much that is worth, see `ALIKE` and `LIMITS` below.
+The areas of [areas.ml](areas.ml) are not worked out as `Area_spec.area` does it. Each part of the sum is put between two whole numbers of 10^-30 square metres; when both ends round to the same hundredth of a square metre that is the answer, and else the definition is used. That this gives the area of the definition is proved for every outline.
+
+By reading only: that both statements say what the rule says. **A mistake made alike in both passes every proof.** Against that there are only the examples, worked out by hand from the words of the rule: for each limit but one a number on both sides of it, each pair of neighbouring reasons that can be there together, values below 0 where values are compared, the form of a number, and the same for each thing in the table above. `breaks.py` checks how much that is worth, see `ALIKE` and `LIMITS` below.
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 350 checks, byte for byte. Among them are a full disk, pipes, one file for IN and OUT, a relative path, a full stack with standard error closed, and long answers.
+- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 354 checks, byte for byte. Among them are a full disk, pipes, one file for IN and OUT, a relative path, a full stack with standard error closed, more than 200,000,000 bytes of input and of output, and one answer of 112 MB.
 - Time, stack and memory, of which the proofs say nothing.
-- `examples.py`: 307 lines worked out by hand, with all examples of sections 2 to 6. The limit of 10,000,000 members was tried once, on both sides, and is not among them.
+- `examples.py`: 430 lines worked out by hand, with all examples of sections 2 to 6. **That more than 10,000,000 members are refused is in no test**, as such a line takes 5 to 7 GB. It was tried once by hand on both sides. 2,000,001 members are tested.
 - `model.py`, the rule once more in Python on fractions: 20,000 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading. The made-up questions are small, and none has reason 11 or 22; `examples.py` has those.
 - `effects.py` changes each of 281 numbers of 11 questions alone. Those that never lead to another answer are listed there with the reason. A test with 11 questions does not show that a number matters wherever it should.
 - [against_reference.py](against_reference.py): the program that another author wrote from the rule alone ([reference/dry_weeks](../../reference/dry_weeks/README.md)) gives the same answers and refusals for 36,000 made-up questions. Of 20 mistakes in a copy of that program all are seen.
@@ -113,19 +125,35 @@ By reading only: that both statements say what the rule says. **A mistake made a
 
 | Kind | | Rejected by |
 |---|---|---|
-| `BOTH`, in the definition, with the proofs of the code passed over | 97 | a law, in Vox |
+| `BOTH`, in the definition, with the proofs of the code passed over | 116 | a law, in Vox |
 | `SHARED`, in what both statements use | 18 | a law, in Vox |
-| `CODE`, in the code alone | 22 | the contract of the code, in Vox |
+| `CODE`, in the code alone | 27 | the contract of the code, in Vox |
 | `LOOSE`, in the second statement, which then says less | 21 | a law, in Vox, mostly that one answer is right |
-| `ALIKE`, all of `BOTH` and `SHARED` with the definition itself run, as if every statement had the same mistake | 115 | `examples.py` |
+| `HOLLOW`, a word of the second statement emptied, and its laws made to fit | 2 | `words.ml`, in Vox |
+| `ALIKE`, all of `BOTH` and `SHARED` with the definition itself run, as if every statement had the same mistake | 134 | `examples.py` |
 | `LIMITS`, each number in the refusals one higher and one lower | 78 | `examples.py` |
-| `RUN`, in `run.ml` | 9 | `runner_test.py` |
-| `TESTS`, in a program built without proofs | 8 | the test that is named |
-| `BUILD`, steps on trust, weaker or missing laws, modules, other tools | 23 | `build.sh` |
+| `RUN`, in `run.ml` | 13 | `runner_test.py` |
+| `TESTS`, in a program built without proofs | 9 | the test that is named |
+| `BUILD`, steps on trust, weaker or missing laws, modules, other tools, settings of the caller | 32 | `build.sh` |
 
 Three changes that are no mistake are accepted, and the definition without a mistake passes the examples. That a proof fails does not show that the law is false. The mistakes are those that the author thought of; when `ALIKE` first ran, 9 of them passed the examples of that time, so others may pass these.
 
 It has seen no real watershed but in the test of speed for areas, and no real tile.
+
+### The first review
+
+A reviewer read version 1 of this folder and planted mistakes in copies of it. No wrong answer of the program was found.
+
+| What was changed | Result for version 1 |
+|---|---|
+| the proved code alone | none of 13 was accepted |
+| the definition with its code, the second statement left alone | none of 20 was accepted |
+| the same mistake in the definition and in the second statement | 7 of 26 were found by nothing: the order of two reasons (3), the form of a line (2), the limit of 10,000,000 members lowered to 2,000,000, and two moments below 0 compared without their sign |
+| `run.ml` | 2 of 7 were found by nothing: answers cut at 100 MB, and the exit code when memory runs out |
+| the second statement emptied, in two ways | `build.sh` passed both |
+| another `python3` first in `PATH` | `build.sh` passed |
+
+Each of these is a plant in `breaks.py` and is refused there, but for memory that runs out, which is untested. No second reader has looked at the repairs.
 
 ## How the rule was read
 
@@ -141,12 +169,13 @@ It has seen no real watershed but in the test of speed for areas, and no real ti
 ## Not said
 
 - That outlines are those of real watersheds, that members are the pixels of question 2, or that tiles are of one date. Whoever writes the questions has to see to it.
+- That a square just outside the part of the mask is at the reach. The rule begins and ends the part with rounded quotients, so a square that is exactly at `reach` from the outline and lies beyond that line is not in the answer. Example 2 of section 5 says it for `reach` 0. With `reach` 5, pixels of 10 and the one corner (35, 35) the answer has one pixel, though four squares beside it are also exactly 5 away.
 - That a stored number keeps its side of a limit: the answer says when it does not.
 - That the rule is what the team wants, or what CoRE Stack does.
 
 ## Trusted
 
-Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` holds to a checksum. `code_of` in `native/zones/maps_spec.ml` is a step on trust: a character has a number, always the same. That it is the number of the byte is tested. `build.sh`, `trusted.py` and `marks.py` themselves are not checked.
+Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` holds to a checksum. `code_of` in `native/zones/maps_spec.ml` is a step on trust: a character has a number, always the same. That it is the number of the byte is tested. The interpreter of `marks.py`, `trusted.py` and the tests is `/opt/homebrew/bin/python3`, which is named and not held to a checksum. `build.sh`, `trusted.py` and `marks.py` themselves are not checked. `build.sh` takes no words, starts again without the settings of the caller and with `/opt/homebrew/bin`, `/usr/bin` and `/bin` as its only `PATH`, and accepts another compiler, solver or interpreter only with `OTHER_VOX=1`; its last line then says so.
 
 ## Speed
 
@@ -160,9 +189,22 @@ On a Mac mini, one run each, with other work beside it. The whole input and outp
 | median of 3 million members in 3,000 groups | 8.3 s | 2.2 GB |
 | 2 million values to store | 11.5 s | |
 | a map of 2,200 by 2,200 pixels from four tiles of 1,200 by 1,200 | 13 s | 3.5 GB |
-| areas of 114 real watersheds | 9.8 s | |
+| areas of 114 real watersheds | 0.7 s | 0.3 GB |
+| the same 114 repeated to 3,000 | 18 s | 0.6 GB |
 
-The area is worked out by the definition itself, and nothing was done for its speed. 3,000 watersheds would take about 4 minutes at that rate; this was not run. They can be split over several lines or files.
+The time for an area grows with the number of corners and of places where sides cross:
+
+| Outline | Corners | Time |
+|---|---|---|
+| simple and jagged, a star | 400 | 0.01 s |
+| | 800 | 0.03 s |
+| | 1,600 | 0.14 s |
+| | 3,200 | 0.9 s |
+| corners at random, so most sides cross | 100 | 0.9 s |
+| | 200 | 6.5 s |
+| | 400 | 67 s |
+
+By the definition alone the star of 800 corners took 20 s. An area that is exactly half way between two hundredths of a square metre is worked out by the definition, so it takes that long. This is so for coordinates that are round numbers of a certain kind, and not to be expected of measured ones.
 
 ## Library
 

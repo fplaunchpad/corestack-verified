@@ -1,6 +1,6 @@
 """The examples of the rule and others for ties, the exact limits and every reason: examples.py PROGRAM [short]. They are run and not proved.
 Each is a line and the line that is expected, worked out by hand from the words of the rule. With `short` the lines of a million numbers are left out. model.py has to agree with each."""
-import pathlib, subprocess, sys, tempfile
+import pathlib, re, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import answer, flat
 E = []
@@ -127,6 +127,31 @@ put('the second ring touches', grid(0, [[[(1, 1)], [(21, 1)]]]), say(0, *touch(1
 # The corner (10, 90) of the first pixel is 5 from the point (13, 86), in the middle of a slanted side; for the second line it is 29/5 away.
 put('5 from a slanted side', mask(5, one((9, 83), (17, 89))), '0 0 0 3 3 1 1 1 1 1 1 1 1 0'); put('more than 5 from a slanted side', mask(5, one((9, 82), (17, 88))), '0 0 0 3 3 0 1 1 1 1 1 1 1 0')
 
+# {1 Two reasons at once}  The first in the order of the rule is given: each pair of neighbours that can be there together, and others.
+big, odd = 10**12 + 1, T23 + 1
+for name, q, want in (('grid and corner', grid(0, at(odd, 0), s=3), '20'), ('grid and no watershed', grid(0, s=3), '20'), ('groups and group', group(1, 0, 1, 0, [1, 1, 1, 1]), '30'), ('group and weight', group(1, 0, 1, 1, [2, 0, 1, 1]), '31'), ('group and weight of two members', group(1, 0, 1, 1, [1, 0, 1, 1], [2, 1, 1, 1]), '31'),
+                      ('weight and value', group(1, 0, 1, 1, [1, 0, 1, big]), '32'), ('weight and value of two members', group(1, 0, 1, 1, [1, 1, 1, big], [1, 0, 1, 1]), '32'), ('value and times', group(1, 0, 0, 1, [1, 1, 1, big]), '33'), ('second value and times', group(2, 0, 0, 1, [1, 1, 1, 1, 1, big]), '33'), ('weight and times', group(1, 0, 0, 1, [1, 0, 1, 1]), '32'),
+                      ('grid and corner of a mask', mask(0, at(odd, 0), s=5), '50'), ('grid and reach', mask(-1, dot, s=5), '50'), ('grid and no corner', mask(0, [], s=5), '50'), ('corner and size of a mask', mask(0, one((odd, 0), (0, 0))), '51'), ('reach and no corner', mask(-1, []), '52'), ('reach and size of a mask', mask(-1, one((0, 0), (10**7, 0))), '52'),
+                      ('size and mask', tiles(0, 1, 1, 0, 0, [2]), '60'), ('size and length of the mask', tiles(1, 100_001, 1, 0, 0, [1]), '60'), ('size and gap', tiles(0, 1, 1, 0, 0, [1], gap=2**31), '60'), ('mask and gap', tiles(1, 1, 1, 0, 0, [2], gap=2**31), '61'), ('mask and tile', tiles(1, 1, 1, 0, 0, [2], (5, 5, 1, [2**31])), '61'), ('length of the mask and tile', tiles(1, 1, 2, 0, 0, [1], (5, 5, 1, [2**31])), '61'),
+                      ('no question and a reason', group(4, 0, 0, 1), '2'), ('a word and no question', '9 1x', '1'), ('a word and a reason', '3 1 0 0 1 0 x', '1')): put(name, q, want)
+# {1 Below 0}
+for name, q, want in (('made before 0', tiles(1, 1, 1, 0, 0, [1], (0, 0, -5, [7]), (0, 0, -4, [8])), '0 8 0'), ('made before 0, the newest first', tiles(1, 1, 1, 0, 0, [1], (0, 0, -4, [8]), (0, 0, -5, [7])), '0 8 0'), ('made at 0 and before', tiles(1, 1, 1, 0, 0, [1], (0, 0, -9, [7]), (0, 0, 0, [8])), '0 8 0'), ('made before 0 and after', tiles(1, 1, 1, 0, 0, [1], (0, 0, 3, [8]), (0, 0, -9, [7])), '0 8 0'), ('equal made before 0', tiles(1, 1, 1, 0, 0, [1], (0, 0, -5, [7]), (0, 0, -5, [8])), '0 7 0'),
+                      ('missing from -1 on, h', tiles(1, 1, 3, 0, -1, [1, 1, 1]), '0 -9 -9 -9 3 -1 0 0 0 1 0'), ('missing from -1 on, v', tiles(1, 3, 1, -1, 0, [1, 1, 1]), '0 -9 -9 -9 3 0 -1 0 0 0 1'), ('the last pixel of tile -1 -1', tiles(2, 1, 1, -1, -1, [1], (-1, -1, 1, tile(1)), (0, 0, 1, tile(2)), (1, 1, 1, tile(3))), '0 14 0'), ('the first pixel of tile -1 -1', tiles(2, 1, 1, -2, -2, [1], (-1, -1, 1, tile(1))), '0 11 0'), ('row -3 of size 2', tiles(2, 1, 1, -3, 0, [1], (0, -2, 1, tile(1))), '0 13 0'),
+                      ('the middle below 0', group(3, 0, 1, 1, *[[1, 1, 1, x] for x in (-3, -1, -2)]), '0 1 -2'), ('the middle of -5 and 4', group(3, 0, 1, 1, [1, 1, 1, 4], [1, 1, 1, -5]), '0 1 -5'), ('the middle of -4 and 5', group(3, 0, 1, 1, [1, 1, 1, 5], [1, 1, 1, -4]), '0 1 -4'), ('a mean of values below 0', group(1, 0, 1, 1, [1, 1, 1, -4], [1, 3, 1, 8]), '0 1 5'),
+                      ('both sums below 0', group(2, 0, 1, 1, [1, 1, 1, -6, 1, -2]), '0 0 0'), ('a second below 0 in a sum above 0', group(2, 0, 1, 1, [1, 1, 1, 6, 1, -1], [1, 1, 1, 6, 1, 4]), '0 1 4'), ('a first sum below 0', group(2, 0, 1, 1, [1, 1, 1, -6, 1, 2]), '0 1 -3'),
+                      ('a limit below 0, below', store(0, 0, 1, (1, -40, 1), val(-396, 10), val(-404, 10), val(-41, 1), val(40, 1)), say(0, *kept(-40), *kept(-40, 1), *kept(-41), *kept(40))), ('a limit below 0, upto', store(0, 0, 1, (2, -40, 1), val(-396, 10), val(-404, 10), val(-39, 1)), say(0, *kept(-40, 1), *kept(-40), *kept(-39))),
+                      ('a grid below 0', grid(0, one(*box(-20, -30, 0, -10)), x0=-20, y0=-10), say(0, *in_(0, 1, 5, 6))), ('a corner below 0', grid(0, at(-17, -13), x0=-20, y0=-10), say(0, *touch(0))), ('an area below 0', [1, 1, *flat(one(*box(-3 * u, -5 * u, 0, 0)))], '0 15'), ('an area across 0', [1, 1, *flat(one(*box(-u, -2 * u, 2 * u, 3 * u)))], '0 15'),
+                      ('3 and 4 below 0', mask(5, at(-87, -114), y0=0), '0 10 -10 2 2 1 1 1 1'), ('more than 3 and 4 below 0', mask(5, at(-86, -114), y0=0), '0 10 -10 2 2 0 1 1 1'),
+                      ('s -2', grid(0, dot, s=-2), '20'), ('-1 rows', grid(0, dot, down=-1), '20'), ('-1 rows and -1 columns', grid(0, dot, down=-1, across=-1), '20'), ('G -1', group(1, 0, 1, -1), '30'), ('group -1', group(1, 0, 1, 1, [-1, 1, 1, 1]), '31'), ('weight -1', group(1, 0, 1, 1, [1, -1, 1, 1]), '32'), ('times -1', group(1, 0, -1, 1), '34'), ('scale -1', store(0, 0, -1, NO), '40'),
+                      ('size -1', tiles(-1, 1, 1, 0, 0, [1]), '60'), ('a map of -1 by -1', tiles(1, -1, -1, 0, 0, [1]), '60')): put(name, q, want)
+# {1 The form of a line}
+for word, want in (('--1', 1), ('-', 1), ('1-', 1), ('-1-', 1), ('-+1', 1), ('+1', 1), ('1_0', 1), ('0x1', 1), ('1.0', 1), ('1e3', 1), ('1,0', 1), ('- 1', 1), ('\u22121', 1), ('\uff11', 1), ('\u0661', 1), ('1\u00a0', 1), ('01', '0 0 0'), ('0001', '0 0 0'), ('-01', 34), ('-0', 34), ('00', 34)): put(f'times {word}', f'3 1 0 {word} 1 0', str(want))
+for name, q in (('question -1', '-1 0'), ('-1 outlines', '1 -1'), ('-1 rings', '1 1 1 -1'), ('-1 corners', '1 1 1 1 -1'), ('-1 watersheds', '2 0 10 0 40 4 5 -1'), ('-1 parts of a mask', '5 10 0 0 0 -1'), ('-1 members', '3 1 0 1 1 -1'), ('-1 values', '4 0 0 1 0 0 1 -1'), ('a mask of -1 values', '6 1 1 1 0 0 0 -1 0'), ('a mask of -1 values for -1 rows', '6 1 -1 1 0 0 0 -1 0'), ('-1 tiles', '6 1 1 1 0 0 0 1 1 -1'),
+                ('a tile of -1 by -1', '6 1 1 1 0 0 -9 1 1 1 0 0 1 -1 -1 5'), ('a tile of -1 by 1', '6 1 1 1 0 0 -9 1 1 1 0 0 1 -1 1'), ('a tile of 1 by -1', '6 1 1 1 0 0 -9 1 1 1 0 0 1 1 -1'), ('a member too few', '3 1 0 1 1 2 1 1 1 5'), ('a member too many', '3 1 0 1 1 1 1 1 1 5 1 1 1 5'), ('half a corner', '1 1 1 1 1 5'), ('a corner too many', '1 1 1 1 1 5 5 6 6'), ('a value of a tile too few', '6 2 1 1 0 0 0 1 1 1 0 0 1 2 2 1 2 3'), ('a value of a tile too many', '6 1 1 1 0 0 0 1 1 1 0 0 1 1 1 1 2'), ('no number of tiles', '6 1 1 1 0 0 0 1 1'),
+                ('claim -1', '2 -1 10 0 40 4 5 1 0'), ('figure 0', '3 0 0 1 1 0'), ('figure -1', '3 -1 0 1 1 0'), ('turn -1', '3 1 -1 1 1 0'), ('turn 3 of a median', '3 3 3 1 1 0'), ('half -1', '4 -1 0 1 0 0 1 0'), ('kind -1', '4 0 -1 1 0 0 1 0'), ('limit -1', '4 0 0 1 -1 0 1 0'), ('limit 3', '4 0 0 1 3 0 1 0'), ('no limit over 2', '4 0 0 1 0 0 2 0'), ('a limit over -1', '4 0 0 1 1 5 -1 0'), ('given -1', '3 1 0 1 1 1 1 1 -1 5'), ('second given 2', '3 2 0 1 1 1 1 1 1 5 2 5'), ('second missing 5', '3 2 0 1 1 1 1 1 1 5 0 5'),
+                ('p over -1', '4 0 0 1 0 0 1 1 1 1 -1'), ('-1 over -1', '4 0 0 1 0 0 1 1 1 -1 -1'), ('missing over 2', '4 0 0 1 0 0 1 1 0 0 2'), ('missing 1 over 1', '4 0 0 1 0 0 1 1 0 1 1'), ('given 2 of a value', '4 0 0 1 0 0 1 1 2 1 1')): put(name, q, '2')
+put('a tile without rows', '6 1 1 1 0 0 -9 1 1 1 0 0 1 0 5', '62'); put('a tile without rows and columns', '6 1 1 1 0 0 -9 1 1 1 0 0 1 0 0', '62')
+
 # Long lines, for the limits of lists: checked by the program and the model, and named by what they are.
 LONG = [('a corner in too many outlines', f'1 1000001 1 1 1 {T23 + 1} 0' + ' 0' * 10**6, '10'), ('a corner in too many watersheds', f'2 0 2 0 0 1 1 1000001 1 1 1 {T23 + 1} 0' + ' 0' * 10**6, '21'), ('1,000,000 outlines', '1 1000000' + ' 0' * 10**6, '0' + ' 0' * 10**6), ('1,000,001 outlines', '1 1000001' + ' 0' * (10**6 + 1), '11'), ('1,000,000 watersheds', '2 0 2 0 0 1 1 1000000' + ' 0' * 10**6, '0' + ' 0 0' * 10**6), ('1,000,001 watersheds', '2 0 2 0 0 1 1 1000001' + ' 0' * (10**6 + 1), '22'),
         ('1,000,000 groups', '3 1 0 1 1000000 1 1000000 1 1 6', '0' + ' 0 0' * 999_999 + ' 1 6'), ('100,000 columns of a mask', say(*mask(0, one((0, 5), (10**6, 5)))), '0 9 0 1 100000' + ' 1' * 10**5), ('100,000 rows of a mask', say(*mask(0, one((5, 0), (5, 10**6)), y0=10**6)), '0 0 0 100000 1' + ' 1' * 10**5),
@@ -135,12 +160,11 @@ LONG = [('a corner in too many outlines', f'1 1000001 1 1 1 {T23 + 1} 0' + ' 0' 
 def check(run, short=False):
     E = globals()['E'] + ([] if short else LONG)
     with tempfile.TemporaryDirectory(prefix='drought-layers-') as t:
-        a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; a.write_text(''.join(q + '\n' for _, q, _ in E)); subprocess.run([run, a, b], check=True, capture_output=True); got = b.read_text().split('\n')
+        a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; a.write_text(''.join(q + '\n' for _, q, _ in E), encoding='utf-8'); subprocess.run([run, a, b], check=True, capture_output=True); got = b.read_text().split('\n')
     bad = int(len(got) != len(E) + 1)
     if bad: print('lines', len(got), len(E))
     for (name, q, want), g in zip(E, got):
-        try: by_model = ' '.join(map(str, answer(list(map(int, q.split()))))) if '+' not in q else '1'
-        except ValueError: by_model = '1'
+        words = [w for w in re.split('[ \t\r]', q) if w]; by_model = ' '.join(map(str, answer(list(map(int, words))))) if all(re.fullmatch('-?[0-9]+', w) for w in words) else '1'
         if g != want or by_model != want: bad += 1; print(f'{name}: {q[:200]}\n   program {g[:200]}\n   model   {by_model[:200]}\n   wanted  {want[:200]}')
     print(f'examples: {len(E)} lines, {bad} wrong'); return bad
 if __name__ == '__main__': sys.exit(check(sys.argv[1], sys.argv[2:] == ['short']) > 0)

@@ -1,40 +1,53 @@
-#!/bin/bash
+#!/bin/bash -p
 # Checks everything, links the runner to native/build/drought_layers/drought_layers, and tests it. order.txt has the files in their order: vox/ is the
 # array library of Vox, zones/, ground/ and overlaps/ are those folders of native, and the others are in this folder.
 #   ONLY=proof   no program and no tests
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
+#   PYTHON       another interpreter, which needs OTHER_VOX=1 too
+# It takes no words. When it finds a setting of the caller's besides these, HOME and TMPDIR, or another PATH than its own, it runs itself again without
+# them. No tool is looked for in a folder that the caller names. [-p] keeps bash from reading BASH_ENV and from taking functions out of the
+# settings.
+[ $# = 0 ] || { echo "build.sh takes no words"; exit 1; }
+case "$HOME$TMPDIR$PATH$VOX$PYTHON$ONLY$OTHER_VOX" in *$'\n'*) echo "a setting of build.sh has a line feed"; exit 1 ;; esac
+path=/opt/homebrew/bin:/usr/bin:/bin
+strange=$(/usr/bin/env | /usr/bin/sed 's/=.*//' | /usr/bin/grep -v -x -E 'HOME|TMPDIR|PATH|VOX|PYTHON|ONLY|OTHER_VOX|PWD|OLDPWD|SHLVL|_|__CF_USER_TEXT_ENCODING')
+if [ -n "$strange" ] || [ "$PATH" != "$path" ]; then
+  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="$path" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
+fi
 set -e; cd "$(dirname "$0")/.."; mkdir -p build/drought_layers; native=$PWD; out=$native/build/drought_layers; vox=$native/../.tools/vox; here=drought_layers
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
-# Settings that change what the compiler or Python does, or let the compiler take an answer from an earlier run.
-unset OCAMLPARAM VOX_VERIFY_CACHE OCAMLLIB CAMLLIB PYTHONOPTIMIZE PYTHONPATH PYTHONHOME OCAMLRUNPARAM
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
 VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
-while read -r known file; do
+while IFS= read -r line; do
+  known=${line%% *}; file=${line#* }  # with a blank at the end of the name, if there is one
   sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); echo "$file $sum"; [ "$sum" = "$known" ] || other="$other $file $sum"
 done <<END
 9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0 $VOX
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
-[ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler or solver:$other"; exit 1; }
-finish() { [ -z "$other" ] || echo "checked by another compiler or solver than the known one:$other"; exit 0; }
+# The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
+python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
+echo "$python $("$python" -I --version)"
+[ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
+finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # No name in order.txt leads to another folder, and all files with a statement are there.
 if grep -vE '^((vox|zones|ground|overlaps)/)?[a-z_]+$' $here/order.txt; then echo "order.txt has a name that is not allowed"; exit 1; fi
 # A name of a module means one file only: no two files have the same name, none has that of a module of the compiler, and no file of this folder holds a
 # module, but for the short name View. Else a module in an opened file could stand in front of the program that the contract speaks of.
 twice=$(sed 's#.*/##' $here/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
 library=$("$VOX" -where)
-for m in $(cat $here/order.txt) run contract; do
+for m in $(cat $here/order.txt) run words contract; do
   b=${m##*/}; { [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ]; } || { echo "$b has the name of a module of the compiler"; exit 1; }
   case $m in */* | contract) ;; *) if grep -HnE '\<(module|include|functor)\>' $here/$m.ml | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi ;; esac
 done
-if grep -qxE 'run|contract' $here/order.txt; then echo "run or contract is in order.txt"; exit 1; fi
+if grep -qxE 'run|words|contract' $here/order.txt; then echo "run, words or contract is in order.txt"; exit 1; fi
 for m in figure_spec geometry_spec map_spec question_spec text_spec program plain plain_figures plain_maps text_laws figure_laws answer_laws tile_laws sense_laws unique_laws whole_laws same_laws; do
   grep -qx $m $here/order.txt || { echo "$m is not in order.txt"; exit 1; }
 done
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
-steps=$(python3 -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
+steps=$("$python" -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 common=$(grep -E '^(zones|ground|overlaps)/' $here/order.txt)
 compiled=$(echo "^native/$here/"; sed 's#.*#^native/&\\.ml:#' <<< "$common")
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
@@ -44,6 +57,8 @@ arrays=$(for m in $(grep '^vox/' $here/order.txt); do cat $vox/verification/libr
 # The five shared files. area_spec.ml is what the theorems of native/overlaps/lean speak of, and both statements of this folder take the area from it.
 shared_sum=$(for m in $common; do cat $m.ml; done | shasum -a 256)
 [ "${shared_sum%% *}" = 143f3e38fa2e77b0ac52e2552fd60cdf12dc1d3656a80c0504cc73d8ad368cf2 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
+# What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
+words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = 04965627ea14cdfdcf5d6e6dd2dff76494a2f3ca3787d3c0dc129e370ef9cc73 ] || { echo "words.ml has changed: $words"; exit 1; }
 # A compiled file from another build could stand for one that is gone.
 rm -f $out/*.cm* $out/*.o $out/$here
 cat > $out/contract.ml <<'END'
@@ -112,10 +127,10 @@ for m in $(cat $here/order.txt); do
     *) cp $here/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
   esac
 done
-cp $here/run.ml $out/; cd $out; $voxc $strict -c contract.ml
+cp $here/run.ml $here/words.ml $out/; cd $out; $voxc $strict -c contract.ml words.ml
 # Every function is total, also one that nothing uses.
-python3 -I $native/$here/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
-[ "$ONLY" != proof ] || finish
+"$python" -I $native/$here/marks.py "${own[@]}" contract.ml -- words.ml "${shared[@]}"
+[ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o $here
-for t in examples effects runner_test; do python3 -I -B $native/$here/$t.py $out/$here; done
+for t in examples effects runner_test; do "$python" -I -B $native/$here/$t.py $out/$here; done
 finish

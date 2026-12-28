@@ -3,7 +3,7 @@
      drought_layers IN OUT
 
    It ends with 0; with 3 when a file cannot be read or written, also for want of room, or when the stack is full or anything else fails;
-   with 1 for other words. A proved function can be as deep as a list is long. OUT is opened when all pieces are there, so a full stack
+   with 1 for other words. A reader of a pipe that goes away is such a failure, so the signal for it is not listened to. A proved function can be as deep as a list is long. OUT is opened when all pieces are there, so a full stack
    leaves it as it was. *)
 let pieces s =
   let b = Buffer.create 65536 in
@@ -18,7 +18,7 @@ let say message = try prerr_endline message with _ -> close_out_noerr stderr
 (* In this compiler a full stack goes past a plain [try] and ends the program with 2. [with_async_exns] makes it an exception like others.
    Each small collection walks the whole stack, so with a deep stack there should be few of them. *)
 let () =
-  try Sys.with_async_exns (fun () -> match Sys.argv with
+  try Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore; Sys.with_async_exns (fun () -> match Sys.argv with
     | [| _; file; out |] ->
       Gc.set { (Gc.get ()) with minor_heap_size = 32 * 1024 * 1024; space_overhead = 200 };
       let s = In_channel.with_open_bin file In_channel.input_all in
