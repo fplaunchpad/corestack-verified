@@ -1,0 +1,3 @@
+area_spec area_facts area_pixel area_kernel area_check area_sheet
+tables plain area_words entries known_years laws says refusal
+digits format format_laws program told
