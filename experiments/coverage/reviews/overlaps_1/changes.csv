@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+A1,code: a second `apart` without [@def] after the first: a shape is apart when boxes meet by one unit; translate.py skips it,no: Vox shadowing rule,,,
+A2,code: the same mistake in `apart` itself,no: Lean,,,
+A3,code: polygons with key 0 are a region,no: Vox,,,
+A4,code: the last strip is lost when it is not full,"no: Lean, examples",,,
+A5,code: degrees: strip 2000 counts double,"yes, with the proof line of cell_pos mended","half of a shape in strip 1999, half in 2000: 333333/666667, right 500000/500000",,degrees never stated
+A6,code: the first column of the pixels is one too far east,no: Vox,,,
+A7,code: a half goes down,no: Vox,,,
+A8,code: stage: class 0 when there is a tie,no: Vox,,,
+A9,code: rocks by polygon: tie never told,no: Vox,,,
+A10,code: mean: 0 for a farm without data,no: Vox,,,
+A11,code: E from the map of the year alone,no: Vox,,,
+A12,code: maps with another number of columns are the same grid,no: Vox,,,
+A13,code: after a refused shape no other is answered,no: Vox,,,
+A14,code: villages: share of the rounded m2,no: Vox,,,
+A15,code: the scan skips returns,no: Vox,,,
+A16,code: shapes are numbered from 0,no: Vox,,,
+A17,"code: runner: only the first 65,536 bytes are read",yes,polygon after byte 65536: lost,,runner has no proof and no test
+A18,code: runner: the eighth bit of a byte is dropped,yes,"bytes a0 as blank: read, right refused unreadable",A17,runner has no proof and no test
+A19,"code: runner: at most 100,000 characters are written",yes,3000 shapes: output stops in shape 1914,A17,runner has no proof and no test
+A20,"code: runner: a file that cannot be read is an empty text, with exit 0",yes,"missing file: refused unreadable, exit 0; right exit 2",A17,runner has no proof and no test
+B1,"both: `:` is a digit, ten",yes,steps 10: read as 110; right unreadable,,reader accepts too much
+B2,"both: commas in a number are skipped, 1,5 is 15",yes,"polygon 1,5 is key 15; right unreadable",B1,reader accepts too much
+B3,both: numbers after the key of a polygon are dropped,yes,polygon 1 2 part; right unreadable,,reader accepts too much
+B4,both: an odd last number of a ring is dropped,yes,ring with 9 numbers; right unreadable,B3,reader accepts too much
+B5,both: numbers after `part` are dropped,yes,part 7 ring; right unreadable,B3,reader accepts too much
+B6,both: tie of the dominant rock is always written no,yes,"two rocks of half: tie no, right yes",,"one definition for program and contract, or same mistake twice; no example"
+B7,both: tie of the stage is always written no,yes,"two polygons of half: tie no, right yes",B6,"one definition for program and contract, or same mistake twice; no example"
+B8,both: the limit of a mean is not checked,yes,"mean 3 2: known 1000000, right refused limit",,"one definition for program and contract, or same mistake twice; no example"
+B9,both: rocks: a key above 10^9 is not refused,yes,"rock 1000000001 read, right refused number",,"one definition for program and contract, or same mistake twice; no example"
+B10,both: intensity: `enough` has no effect,yes,"enough 1/2, known 1/4: 10000, right -",,"one definition for program and contract, or same mistake twice; no example"
+B11,"both: mean: values are taken for whole units, `per` has no effect",yes,"per 10, values 25: 250000, right 25000",,"one definition for program and contract, or same mistake twice; no example"
+B12,both: villages: a pair with 1 m2 is left out too,yes,village of 1 m2 missing,,"one definition for program and contract, or same mistake twice; no example"
+B13,both: yield over the known part: divided by C and not by the sum of the I(k),yes,"300 on [0,.6] twice: 60000, right 30000",,"one definition for program and contract, or same mistake twice; no example"
+B14,both: stage: a largest polygon without a class (0) is not enough: neither area nor share,yes,example,,caught by an example
+B15,both: by-polygon: a rock with a number above 100 has no position,yes,"rock 101 on 80%: dominant 14, right 101",,"one definition for program and contract, or same mistake twice; no example"
+B16,both: stage: polygons without a class are left out before the largest is taken,yes,example,,caught by an example
+B17,both: code 13 is missing,yes,example,,caught by an example
+B18,"both: all areas are halved, also in the Lean definition",yes,example,,caught by an example
+B19,both: a ring that stands in no part is dropped,yes,"shape ring without part: no-area, right unreadable",B3,reader accepts too much
+B20,both: mean: exactly `enough` is not enough,yes,"known 1/2 with enough 1/2: -, right 40000",B10,"one definition for program and contract, or same mistake twice; no example"

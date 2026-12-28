@@ -40,13 +40,15 @@ for status, table in (('proved', PROVED), ('planned', PLANNED)):
 for i in '''watershed-rasterise nearest-neighbour-alignment standard-meteorological-weeks modis-composite-window-weights
   lulc-share-per-500m-cell cropland-mask moisture-adequacy-window average-dry-spell sinusoidal-grid-mapping
   lulc-alignment-nearest landform-classification'''.split(): where[i] = ('proved', 'joins')
-PARTLY = {7, 58, 106, 116, 136, 140, 142, 185, 193, 222, 235, 287, 289}    # counted.csv says what each lacks
+for i in '''scs-curve-number-lookup kharif-area-sown-percent lulc-class-area cropped-area-by-season-count
+  standardised-tpi deforestation-density-map distance-to-target-value distance-to-feature-raster'''.split(): where[i] = ('proved', 'completions')
+PARTLY = {136, 140, 142, 185, 235, 287, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
 rows = []
 for n, e in enumerate(entries):
-    status, name = ('proved', 'first') if n in FIRST else where.get(e['id'], ('outside' if survey[n]['outside'] else 'open', ''))
+    status, name = ('proved', 'first') if n in FIRST and e['id'] not in where else where.get(e['id'], ('outside' if survey[n]['outside'] else 'open', ''))
     if n in PARTLY or status == 'open' and n in joins: status = 'partly'
     rows.append([n, e['id'], survey[n]['area'], status, name, survey[n]['rating'], survey[n]['only_earth_engine']])
 with open(pathlib.Path(__file__).with_name('cover.csv'), 'w', newline='') as f:

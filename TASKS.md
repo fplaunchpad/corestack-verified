@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 11:30 IST)
+## Priorities (updated 2026-12-28 11:50 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -11,7 +11,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### To do
 - [ ] P2 (KC: later) Draft one page for the CoRE Stack team with the 20 faults that change published figures the most. The fork has more issues and pull requests than anyone will read.
 - [ ] P2 Take the area sown and the usual area over the pixels with data in all the years compared, if KC agrees. One 10 m pixel without data in the first eight years makes the area sown normal in every season. None in Chintamani.
-- [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 79 proved, 48 in part, 176 open, 48 that depend on satellite images or a classifier and can only be covered in part.
+- [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 87 proved, 40 in part, 176 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). The first now also has the [drought indices from rain and images](native/source/season/README.md), and the [ground area of a pixel](native/ground/README.md) is proved. The third now starts at the [heights of the land](native/source/relief/README.md). The [bounds of the gamma distribution](native/gamma/README.md) are now worked out inside the SPI, and the [ground area](native/source/grounded/README.md) inside all three. The area is inside the third too, and the week of onset and the cropland pixels inside the first. Left: both layers of the first put together, reviews, and reports.
 - [ ] P1 Test whether an independent satellite embedding (TESSERA) shows where the land cover map is wrong, and carry the doubt into the figures: the proved programs give a range for each watershed instead of one number. Start with one window of farmland, a blind sample judged from images, and the map before and after the correction over the years. Waits for: the answer of Smayan in #fpl-esg.
 - [ ] P1 (KC) Test whether TESSERA finds the errors of the land cover maps against a field survey, better than random choice, map v3 against v4, Sentinel or position ([pilot](experiments/rabi_pilot/README.md)). State: a first exploratory run on 508 fields does not separate the season from the place. Next: a written protocol. Waits for: KC's yes to about 1.2 GB of TESSERA v1.1.
@@ -37,16 +37,15 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Second review: [water use of a pixel](native/water_use/README.md) and [areas of groups of classes](native/class_areas/README.md), both repaired after their first review. [Rain to wells](native/wells/README.md) is repaired and follows.
-- First review: [the area that two shapes share](native/overlaps/README.md). It agrees with the program written apart from it.
-- Repair after the first review: [land cover over the years](native/land_cover_years/README.md) and [zones around water bodies](native/zones/README.md). Six first reviews got 61 of 120 changes to definition and code past the proofs ([table](experiments/coverage/reviews/README.md)).
-- [Eight calculations](native/completions/README.md) that were proved in part: repaired after two reviews. They count as proved when a program by another author agrees, which is being written.
+- Second review: [water use of a pixel](native/water_use/README.md), [areas of groups of classes](native/class_areas/README.md), [land cover over the years](native/land_cover_years/README.md) and [rain to wells](native/wells/README.md), each repaired after its first review.
+- Repair after the first review: [zones around water bodies](native/zones/README.md) and [the area that two shapes share](native/overlaps/README.md). Seven first reviews got 81 of 140 changes to definition and code past the proofs ([table](experiments/coverage/reviews/README.md)).
 - Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Took [eight calculations](native/completions/README.md) from proved in part to proved (tag `completions-v3`).
 - [x] 2026-12-28 Finished the [plan of five pipelines](experiments/pipelines/README.md): [results](experiments/pipelines/results.md). All five are proved, with two reviews each.
 - [x] 2026-12-28 Merged the glue of the [joined pipelines](native/source): 819 lines fewer in two parts. Vox proves the [old and new contracts equal](experiments/reuse/merge/README.md) for every input and answer. No figure changed.
 - [x] 2026-12-28 Proved the [indicators and trends of the reports](native/indicators/README.md), pipeline B, from the characters that are read to the lines that are written (tag `B-v3`). None of the 96 changes of two reviewers gets through.

@@ -6,7 +6,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",open,,more general,0
 5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",partly,,partly,0
 6,et-gap-fill,"water: runoff, balance, wells",outside,,outside,0
-7,scs-curve-number-lookup,"water: runoff, balance, wells",partly,first,more general,0
+7,scs-curve-number-lookup,"water: runoff, balance, wells",proved,completions,more general,0
 8,dominant-land-cover,"water: runoff, balance, wells",outside,,outside,1
 9,seasonal-lulc-to-dynamic-world,"water: runoff, balance, wells",proved,first,unchanged,0
 10,curve-number-slope-and-moisture,"water: runoff, balance, wells",proved,first,unchanged,0
@@ -57,7 +57,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 55,dry-spell,drought,proved,first,unchanged,0
 56,longest-dry-spell,drought,proved,first,unchanged,0
 57,spi-28-day,drought,outside,,outside,0
-58,kharif-area-sown-percent,drought,partly,first,more general,0
+58,kharif-area-sown-percent,drought,proved,completions,more general,0
 59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
 60,cropland-mask,drought,proved,joins,partly,0
 61,modis-ndvi-ndwi,drought,outside,,outside,0
@@ -105,7 +105,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 103,lulc-v4-incremental-correction,land cover map,open,,partly,0
 104,lulc-v4-nodata-rule,land cover map,open,,more general,0
 105,pixel-area-grid,shared helpers,proved,first,more general,0
-106,lulc-class-area,land cover map,partly,first,more general,0
+106,lulc-class-area,land cover map,proved,completions,more general,0
 107,then-now-mode,change of land cover,proved,change,absent,0
 108,urbanisation-change,change of land cover,proved,change,more general,0
 109,degradation-change,change of land cover,proved,change,more general,0
@@ -115,12 +115,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 113,shrub-change,change of land cover,proved,change,more general,0
 114,change-class-area,change of land cover,proved,change,more general,0
 115,lulc-alignment-nearest,change of land cover,proved,joins,absent,0
-116,cropped-area-by-season-count,"cropping intensity, crop grid",partly,first,more general,0
+116,cropped-area-by-season-count,"cropping intensity, crop grid",proved,completions,more general,0
 117,ever-cropped-area,"cropping intensity, crop grid",open,,more general,0
 118,cropping-intensity,"cropping intensity, crop grid",open,,more general,0
 119,crop-grid-cells,"cropping intensity, crop grid",open,,partly,0
 120,crop-grid-cropped-fraction,"cropping intensity, crop grid",open,,more general,1
-121,standardised-tpi,"terrain, land cover on terrain",partly,,partly,1
+121,standardised-tpi,"terrain, land cover on terrain",proved,completions,partly,1
 122,landform-classification,"terrain, land cover on terrain",proved,joins,partly,1
 123,terrain-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 124,terrain-cluster-assignment,"terrain, land cover on terrain",proved,terrain,absent,0
@@ -192,7 +192,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 190,modelling-region-id,forest additionality,proved,D,more general,0
 191,relative-deforestation-frequency,forest additionality,proved,D,partly,0
 192,missing-region-frequency,forest additionality,proved,D,partly,0
-193,deforestation-density-map,forest additionality,partly,D,partly,0
+193,deforestation-density-map,forest additionality,proved,completions,partly,0
 194,adjusted-density-allocation,forest additionality,proved,D,more general,0
 195,annual-expected-deforestation,forest additionality,proved,D,more general,0
 196,thiessen-evaluation-cells,forest additionality,open,,partly,0
@@ -202,7 +202,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 200,predicted-versus-observed-loss-area,forest additionality,open,,more general,0
 201,observed-afforestation-area,forest additionality,open,,unchanged,0
 202,dem-slope-degrees,forest additionality,partly,,absent,0
-203,distance-to-target-value,forest additionality,partly,,absent,0
+203,distance-to-target-value,forest additionality,proved,completions,absent,0
 204,multi-year-fire-images,"hazards, forest fire",open,,more general,1
 205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1
 206,modal-tree-mask,"tree health, fringe, grassland",open,,partly,1
@@ -221,7 +221,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 219,suitability-interval-classification,plantation,proved,E,more general,1
 220,weighted-suitability-overlay,plantation,proved,E,more general,1
 221,final-suitability-class,plantation,proved,E,more general,1
-222,distance-to-feature-raster,plantation,partly,E,absent,1
+222,distance-to-feature-raster,plantation,proved,completions,absent,1
 223,terrain-slope-aspect,plantation,open,,absent,1
 224,mean-ndvi-and-modal-lulc,plantation,partly,,partly,1
 225,site-suitability-patch-score,plantation,proved,E,more general,1
