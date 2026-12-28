@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 10:10 IST)
+## Priorities (updated 2026-12-28 10:38 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -34,8 +34,10 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- First reviews: [rain to wells](native/wells/README.md), [water use of a pixel](native/water_use/README.md), and [eight calculations](native/completions/README.md) that were proved in part. The first two agree with the programs written apart from them.
-- Proofs, each with a finished second program: [zones around water bodies](experiments/coverage/zones/rule_1.md), [land cover over the years](experiments/coverage/land_cover_years/rule.md), [areas of groups of classes](experiments/coverage/class_areas/rule.md), [overlaps of polygons](experiments/coverage/overlaps/rule.md).
+- Repairs after their first review: [rain to wells](native/wells/README.md), [water use of a pixel](native/water_use/README.md) and [eight calculations](native/completions/README.md) that were proved in part. The reviews got 32 of 60 changes to definition and code past the proofs, and 18 of 60 to code alone ([table](experiments/coverage/reviews/README.md)). A second reviewer follows for each.
+- First review: [land cover over the years](native/land_cover_years/README.md). It agrees with the program written apart from it.
+- Last checks before the first review: [zones around water bodies](experiments/coverage/zones/rule_1.md). It agrees with the program written apart from it.
+- Proofs, each with a finished second program: [areas of groups of classes](experiments/coverage/class_areas/rule.md), [overlaps of polygons](experiments/coverage/overlaps/rule.md).
 - Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md), which has the same scale of the map.
 
 ### Waiting on others
