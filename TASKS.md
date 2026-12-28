@@ -18,6 +18,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Say for each proved calculation where its definition comes from: a published equation with its citation, a published procedure, or only the code. Then record with each run the hashes of its inputs, its options and the version of the program.
 - [ ] P2 Check the tools in one place for all proofs: the checksums of the compiler, of z3 and of `native/areas/voxc`, no settings from outside (`OCAMLLIB`, `OCAMLPARAM`, `VOX_VERIFY_CACHE`, `PYTHONOPTIMIZE`), and the search for trusted steps. 31 older build scripts do not call that search themselves. Waits for: the reviews and repairs that are running. Done when: one command builds all proofs from a clean copy under these checks.
 - [ ] P2 Write out in each contract what the words of its second statement mean, so that an empty one ends the build. Today the READMEs only ask a reader to look. Found in the [drought layers](experiments/coverage/reviews/README.md), which are repaired first. Also in every build script: `CDPATH`, a fixed `python3`, an empty environment. Nine build scripts read the checksum of the compiler with `read -r known file`, which drops a space at the end of its name: another compiler can then run.
+- [ ] P2 Give the share of the winning direction of a planting site, the share of flat ground and a mark for a tie (rule, second program and proof of `native/sites`), and the known share of the soil figures of a watershed.
 - [ ] P2 Prove a reader of GeoJSON. Most holes in the first reviews are in reading and writing, and every proof starts after the file is read.
 - [ ] P2 Finish the calculations that are proved in part ([counted](experiments/coverage/counted.csv), [joins](experiments/coverage/joins.csv)). Several lack one sum or product.
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
@@ -45,7 +46,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Rule and second program are ready, and the proofs wait for a free place: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.
 - Repair after the first review: [farm boundaries and the crops of a farm](native/farm_crops/README.md), 5 calculations, proved.
 - First review: [streams, rocks, recharge and CLART classes](native/recharge/README.md), 7 calculations, proved.
-- First review: [aspect, soil figures and planting sites](native/sites/README.md), 5 calculations, proved.
+- Repair after the first review: [aspect, soil figures and planting sites](native/sites/README.md), 5 calculations, proved.
 - Repair after the second review: [the indicators of a watershed in the reports](native/report_indicators/README.md), 11 calculations, proved.
 
 ### Waiting on others

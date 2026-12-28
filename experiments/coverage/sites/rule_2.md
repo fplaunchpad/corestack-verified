@@ -260,7 +260,9 @@ The names of the directions here are not spelled as in section 2.
 2. **The mean pH** is a mean of pH and not of acidity.
 3. **A class of 40% can win** when the others have less. Neither the share of the winner nor a tie is given.
 4. **A few pixels** give all eleven percentiles, also a single one. The count has to be shown beside them.
-5. **The known share** can be small. The mean speaks only of the known part.
+5. **The known share** can be small. The mean speaks only of the known part. Section 4 and all classes give no such share: 299 pixels without soil and one of pH 8.4 give 8.4.
 6. **The smallest distance** is that of the best corner of a site and not of its middle.
 7. **On nearly level land the direction is noise**: heights in whole metres give one of a few angles there.
 8. **0 mm of available water** (code 7) and "no soil" (code 0) are two things.
+9. **The direction of a site** is often that of a minority. In 20,000 squares of Chintamani of each size, the winner has less than a third of the sloping pixels in 43% of those of 5 by 5 pixels and in 84% of those of 12 by 12. In 14% and 5% two directions share the first place, and the lower number wins. The flat pixels do not take part: 99 flat ones and one that faces south give south. Where the ground clearly falls to one side, by more than 5% from end to end, the answer is seldom more than one and a half directions away from it, in 0.2% and 0.8% of the squares. So the direction says something about a slope and little about uneven land. A site needs the share of the winner beside it.
+10. **The aridity index** is given in the unit of its map. That of Chintamani has values from 2,516 to 3,713, which is 10,000 times the usual index.
