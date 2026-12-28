@@ -60,3 +60,14 @@ let (zone_from_front @ total) (z : Zone_mean.zone) (centre : bool) (value : f @ 
     (shares : {s : column option | match s with Some s -> s === z.share && not centre && z.by_share | None -> centre || not z.by_share}) :
     {u : unit | let n = Iarray.length cells in Zone_mean.weight z centre value cells n = shares_of value cells shares 0 && Zone_mean.amount z centre value cells n = water_of value cells shares 0} =
   Zone_mean.weight_def z centre value cells 0; Zone_mean.amount_def z centre value cells 0; zone_cut z centre value cells 0 shares
+
+(* {1 A sum}  From the first value on. *)
+
+let[@def] rec added (g : f @ total stateless) (j : int) (n : int) : Bigint.t = if j < n then Bigint.add (Bigint.of_int (g j)) (added g (j + 1) n) else 0Z
+[@@decreases let n : int = n in let j : int = j in if j < n then Bigint.sub (Bigint.of_int n) (Bigint.of_int j) else 0Z]
+
+let rec (sum_cut @ total) (g : f @ total stateless) (from : int) (j : {j : int | from <= j}) (n : {n : int | j <= n}) : {u : unit | sum g from n = Bigint.add (sum g from j) (added g j n)} =
+  added_def g j n; if j = n then () else begin sum_def g from (j + 1); sum_cut g from (j + 1) n end
+[@@decreases let n : int = n in let j : int = j in Bigint.sub (Bigint.of_int n) (Bigint.of_int j)]
+
+let (sum_from_front @ total) (g : f @ total stateless) (from : int) (n : {n : int | from <= n}) : {u : unit | sum g from n = added g from n} = sum_def g from from; sum_cut g from from n

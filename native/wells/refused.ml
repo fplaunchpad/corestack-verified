@@ -39,7 +39,7 @@ let[@def] fine_map (i : input) (k : int) (c : int) (l : int) =
 let[@def] fine_lists (size : int) (centre : column) (touched : column) (share : column) (c : int) (l : int) =
   Iarray.length centre <= 1_000_000 && Iarray.length touched <= 1_000_000 && Iarray.length touched = Iarray.length share
   && ranged 0 (size - 1) (Vox_iarray.at centre c) && ranged 0 (size - 1) (Vox_iarray.at touched c) && ranged 1 1_000_000 (Vox_iarray.at share c)
-  && Bigint.( <= ) (sum (item share) 0 (Iarray.length share)) 1_000_000Z
+  && Bigint.( <= ) (Front.added (item share) 0 (Iarray.length share)) 1_000_000Z
   && apart centre c l && apart touched c l && (not (0 <= c && c < Iarray.length centre) || Once.among touched (item centre c) (Iarray.length touched))
 
 let[@def] fine_grids (sheds : int) (g : grids) (k : int) (c : int) (l : int) =
@@ -86,7 +86,7 @@ let (table_says @ total) (t : Accept.table) (a : rows) (k : int) (c : int) :
 
 let (lists_say @ total) (size : int) (centre : column) (touched : column) (share : column) (c : int) (l : int) :
     {p : place | (not (Accept.lists_ok size centre touched share) || fine_lists size centre touched share c l) && (Accept.lists_ok size centre touched share || not (fine_lists size centre touched share p.c p.l))} =
-  Accept.lists_ok_def size centre touched share; Accept.shares_def share (Iarray.length share); fine_lists_def size centre touched share c l;
+  Accept.lists_ok_def size centre touched share; Accept.shares_def share (Iarray.length share); Front.sum_from_front (item share) 0 (Iarray.length share); fine_lists_def size centre touched share c l;
   let a = within_says 0 (size - 1) centre c in let b = within_says 0 (size - 1) touched c in let s = within_says 1 1_000_000 share c in
   let p = once_says centre c l in let q = once_says touched c l in
   let nc = Iarray.length centre in

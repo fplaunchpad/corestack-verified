@@ -155,4 +155,14 @@ ends("period", 1, 366, lambda v: given(first=[0], last=[v])); ends("period", 0, 
 same("hour twice", list(out(given(hours=[3, 3], rates=[[0], [0]]))), [("refused_input", "0")]); same("hours far away", ("cell_rain", "1") in out(given(hours=[-10**18, 10**18], rates=[[0], [0]])), True)
 # The runoff file.
 i = given(); i["runoff"] = i["runoff"][:-1]; same("short", list(out(i)), [("runoff_file_ends_at_day", "365")]); i["runoff"] = [[0]] * 367; same("long", list(out(i)), [("runoff_file_goes_on_after_day", "366")])
+two = dict(id=[1, 0], cell=[1, 1], runoff=[[0, 0]] * 366)
+for ids, want in [([1, 0], None), ([0, 1], 1), ([1, 1], 2), ([1, -2**31], 2), ([], 1), ([1], 2)]:
+    i = given(ids=ids, **two)
+    if len(ids) < 2: i["runoff"] = []
+    same(f"ids {ids}", list(out(i))[0], ("runoff_file_of_other_pixels", str(want)) if want else ("cell_rain", "1"))
+same("only ids", list(out(given(runoff=[]))), [("runoff_file_ends_at_day", "0")])
+same("half a day", list(out(given(id=[1, 0], cell=[1, 1], runoff=[[0, 0]] * 365 + [[0]]))), [("runoff_file_ends_at_day", "365")])
+same("range before end", list(out(given(runoff=[[0]] * 5 + [[-7]]))), [("refused_runoff_of_day", "5")])
+same("input before ids", list(out(given(need=0, ids=[0]))), [("refused_input", "0")])
+none = given(id=[], cell=[], runoff=[]); same("no pixels", out(none)["day_runoff", "365"], [M]); same("no pixels, long", list(out(none | dict(runoff=[[0]]))), [("runoff_file_goes_on_after_day", "366")])
 print(done, "examples are right")

@@ -15,11 +15,11 @@ let[@def] is_runoff_mean : input @ immutable total -> (column @ immutable total 
 (* A number for each watershed, each with the fact [ok]. *)
 let[@def] for_sheds (i : input) (ok : (int -> int -> bool) @ total stateless) (a : column) = Iarray.length a = i.sheds && Fill.every ok a 0 i.sheds
 
-(* [gives d r] says that [r] is what the reader gave for day [d]: a row, or nothing. The caller chooses it. *)
-type reader = (int -> column option -> bool @ ghost)
+(* [gives d r] says that [r] is the runoff of day [d]. The laws hold for any [gives]. *)
+type reader = (int -> column -> bool @ ghost)
 
 let[@def] is_day (gives : reader @ total stateless) (i : input) (d : int) (v : day) : bool @ ghost = ghost_ (
-  gives d (Some v.row) && Accept.row_accepted i v.row && for_sheds i ((is_rain_mean i) d) v.rain && for_sheds i ((is_runoff_mean i) v.row) v.runoff)
+  gives d v.row && Accept.row_accepted i v.row && for_sheds i ((is_rain_mean i) d) v.rain && for_sheds i ((is_runoff_mean i) v.row) v.runoff)
 
 let[@def] rec are_days (gives : reader @ total stateless) (i : input) (days : day iarray) (n : int) : bool @ ghost = ghost_ (
   n <= 0 || (are_days gives i days (n - 1) && (match Vox_iarray.at days (n - 1) with Some v -> is_day gives i (n - 1) v | None -> false)))
@@ -56,24 +56,42 @@ let[@def] are_figures (gives : reader @ total stateless) (i : input) (f : figure
 
 (* {1 The refusals} *)
 
-(* The runoff of day [on] has a number that is outside its range. *)
-type bad_row = { on : int; read : column @@ ghost }
+(* The runoff of day [on] has a number that is outside its range, and [before] are the days before it. *)
+type bad_row = { on : int; read : column @@ ghost; before : day iarray @@ ghost }
 
 (* In year [y] the watershed [w] has more rain, or more runoff, than the limit. [of_days] are the days that say so. *)
 type too_much = { y : int; w : int; rain : bool; of_days : day iarray @@ ghost }
 
-(* The reader gave nothing for day [at], or a row that has not one number for each pixel. *)
-type cut = { at : int; given : column option @@ ghost }
+(* The file ends within day [at], and [whole] are the days before it. *)
+type cut = { at : int; given : column @@ ghost; whole : day iarray @@ ghost }
 
-(* [Cut_off] is no answer of the rule: the file is not as long as it has to be. *)
-type answer = Refused | Bad_row of bad_row | Too_much of too_much | Cut_off of cut | Figures of figures
+type long = { all : day iarray @@ ghost }
 
-let[@def] is_answer (gives : reader @ total stateless) (i : input) (a : answer) : bool @ ghost = ghost_ (
+(* The last three refusals are none of the rule. [Other_pixels x]: the file does not have the id of pixel
+   [x] at its place. [Cut_off]: it ends too early. [Goes_on]: something follows the last day. *)
+type answer = Refused | Bad_row of bad_row | Too_much of too_much | Figures of figures | Other_pixels of int | Cut_off of cut | Goes_on of long [@immediate_all_void_constructor]
+
+(* The runoff of each day as it stands in the file. *)
+let[@def] in_file : column @ immutable total -> (input @ immutable total -> (int -> column -> bool @ ghost) @ total stateless) @ total stateless = fun file i d row -> ghost_ (((Stream.is_row file) (pixels i)) d row)
+
+(* The file begins with the first [n] ids of the input, in their order. *)
+let[@def] same_ids (file : column) (i : input) (n : int) = Fill.every (Stream.is_id file) i.id 0 n
+
+let[@def] is_answer (file : column) (i : input) (a : answer) : bool @ ghost = ghost_ (
+  let n = pixels i in
   match a with
   | Refused -> not (Accept.accepted i)
-  | Bad_row b -> Accept.accepted i && 0 <= b.on && b.on < i.days && gives b.on (Some b.read) && Iarray.length b.read = pixels i && not (Accept.row_accepted i b.read)
+  | Other_pixels x -> Accept.accepted i && 0 <= x && x < n && same_ids file i x && not ((Stream.is_id file) x (item i.id x))
+  | Bad_row b ->
+    Accept.accepted i && same_ids file i n && 0 <= b.on && b.on < i.days && are_days ((in_file file) i) i b.before b.on
+    && ((in_file file) i) b.on b.read && Iarray.length b.read = n && not (Accept.row_accepted i b.read)
+  | Cut_off c ->
+    Accept.accepted i && same_ids file i n && 0 <= c.at && c.at < i.days && are_days ((in_file file) i) i c.whole c.at
+    && ((in_file file) i) c.at c.given && Iarray.length c.given < n
+  | Goes_on l ->
+    Accept.accepted i && same_ids file i n && Iarray.length l.all = i.days && are_days ((in_file file) i) i l.all i.days && Stream.day_start n i.days < Iarray.length file
   | Too_much t ->
-    Accept.accepted i && Iarray.length t.of_days = i.days && are_days gives i t.of_days i.days && 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds
+    Accept.accepted i && same_ids file i n && Iarray.length file = Stream.day_start n i.days
+    && Iarray.length t.of_days = i.days && are_days ((in_file file) i) i t.of_days i.days && 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds
     && above (if t.rain then p_of i t.of_days t.y t.w else q_of i t.of_days t.y t.w)
-  | Cut_off c -> Accept.accepted i && 0 <= c.at && c.at < i.days && gives c.at c.given && (match c.given with None -> true | Some r -> Iarray.length r <> pixels i)
-  | Figures f -> Accept.accepted i && are_figures gives i f)
+  | Figures f -> Accept.accepted i && same_ids file i n && Iarray.length file = Stream.day_start n i.days && are_figures ((in_file file) i) i f)

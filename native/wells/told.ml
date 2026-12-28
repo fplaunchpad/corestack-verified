@@ -47,13 +47,13 @@ let (mean_law @ total) (key : f @ total stateless) (value : f @ total stateless)
 (* {2 plus} *)
 
 let[@def] plus_says (g : f @ total stateless) (from : int) (until : int) (v : int) (at : int) (j : int) =
-  if present v then Bigint.of_int v = sum g from until && (not (from <= j && j < until) || present (g j))
+  if present v then Bigint.of_int v = Front.added g from until && (not (from <= j && j < until) || present (g j))
   else from <= at && at < until && not (present (g at))
 
 let (plus_law @ total) (g : f @ total stateless) (from : {n : int | 0 <= n && n <= 14_640}) (until : {n : int | from <= n && n <= from + 366 && n <= 14_640}) (top : {t : int | 0 <= t && Bigint.( <= ) (Bigint.mul (Bigint.of_int t) (Bigint.of_int (until - from))) 900_000_000_000Z})
     (fits : ((k : {k : int | from <= k && k < until}) -> {u : unit | not (present (g k)) || (-top <= g k && g k <= top)}) @ total) (j : int) : {at : int | plus_says g from until (plus g from until) at j} =
   let v = plus g from until in
-  plus_def g from until;
+  plus_def g from until; Front.sum_from_front g from until;
   if gaps g from until = 0 then begin
     sum_within g (-top) top from until (fun k -> all_there g from until k; fits k); whole_says (sum g from until);
     (if from <= j && j < until then all_there g from until j else ());
@@ -81,7 +81,8 @@ let[@def] rain_says (h : Rain.hourly) (c : int) (d : int) (v : int) =
     else 0 <= v && v <= 9_600_000 && Say.rounded v (Bigint.mul 24Z (Rain_laws.water h c d (Iarray.length h.hours) 24)) (Bigint.of_int hours))
 
 let (rain_told @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) (c : {c : int | 0 <= c && c < i.cells}) (d : {d : int | 0 <= d && d < i.days}) :
-    {u : unit | rain_says (hourly i) c d (look f.rain c d) && look f.rain c d = Rain.rain (hourly i) c d} =
+    {u : unit | rain_says { Rain.hours = i.hours; rates = i.rates; need = i.need; start = i.start } c d (look f.rain c d) && look f.rain c d = Rain.rain (hourly i) c d} =
+  hourly_def i;
   Program.basics i; gauge i; are_figures_def gives i f; Program.is_rain_table_def i f.rain;
   let v = Program.rain_at i f.rain c d in
   Fill.every_at ((Rain.is_series (hourly i)) i.days) f.rain c 0 i.cells; Vox_iarray.at_get f.rain c; look_def f.rain c d;
@@ -109,7 +110,7 @@ let[@def] pixel_says (i : input) (f : figures) (d : int) (row : column) (x : int
 
 (* A day in the words of the pixels, also when no figures follow from it. *)
 let (day_law @ total) (gives : reader @ total stateless) (i : accepted) (d : {d : int | 0 <= d && d < i.days}) (v : {v : day | is_day gives i d v}) (w : {w : int | 0 <= w && w < i.sheds}) (j : int) :
-    {u : unit | gives d (Some v.row) && Accept.row_accepted i v.row && Iarray.length v.row = pixels i && Iarray.length v.rain = i.sheds && Iarray.length v.runoff = i.sheds
+    {u : unit | gives d v.row && Accept.row_accepted i v.row && Iarray.length v.row = pixels i && Iarray.length v.rain = i.sheds && Iarray.length v.runoff = i.sheds
       && mean_says (item i.id) ((pixel_rain i) d) (w + 1) (pixels i) (item v.rain w) j && mean_says (item i.id) (pixel_runoff v.row) (w + 1) (pixels i) (item v.runoff w) j
       && (not (present (item v.rain w)) || (0 <= item v.rain w && item v.rain w <= 10_000_000)) && (not (present (item v.runoff w)) || (0 <= item v.runoff w && item v.runoff w <= 10_000_000))} @ ghost = ghost_ (
   Program.basics i; let row = v.row in
@@ -120,7 +121,7 @@ let (day_law @ total) (gives : reader @ total stateless) (i : accepted) (d : {d 
   mean_law (item i.id) (pixel_runoff row) (w + 1) (pixels i) (fun x -> Program.runoff_fits i row x) j)
 
 let (day_told @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) (d : {d : int | 0 <= d && d < i.days}) (w : {w : int | 0 <= w && w < i.sheds}) (j : int) :
-    {v : day | Vox_iarray.at f.days d === Some v && gives d (Some v.row) && Iarray.length v.row = pixels i && Iarray.length v.rain = i.sheds && Iarray.length v.runoff = i.sheds
+    {v : day | Vox_iarray.at f.days d === Some v && gives d v.row && Iarray.length v.row = pixels i && Iarray.length v.rain = i.sheds && Iarray.length v.runoff = i.sheds
       && mean_says (item i.id) ((pixel_rain i) d) (w + 1) (pixels i) (item v.rain w) j && mean_says (item i.id) (pixel_runoff v.row) (w + 1) (pixels i) (item v.runoff w) j
       && (not (0 <= j && j < pixels i) || (pixel_says i f d v.row j && (item v.row j = -2_147_483_648 || (0 <= item v.row j && item v.row j <= 10_000_000))))
       && (not (present (item v.rain w)) || (0 <= item v.rain w && item v.rain w <= 10_000_000)) && (not (present (item v.runoff w)) || (0 <= item v.runoff w && item v.runoff w <= 10_000_000))} @ ghost = ghost_ (
@@ -251,6 +252,10 @@ let (et_law @ total) (i : accepted) (from : days) (until : {n : days | from < n}
 
 (* {2 A year} *)
 
+(* What day [d] and year [y] bring to a sum are the numbers of the watershed in the lines of that day and year. *)
+let[@def] of_day (days : day iarray) (w : int) (d : int) = match Vox_iarray.at days d with Some v -> ((rain_series days) w) d = item v.rain w && ((runoff_series days) w) d = item v.runoff w | None -> true
+let[@def] of_year (years : year iarray) (w : int) (y : int) = match Vox_iarray.at years y with Some r -> ((depth_series years) w) y = item r.depth w | None -> true
+
 let (year_at @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) (y : {y : int | 0 <= y && y < years i}) :
     {r : year | Vox_iarray.at f.years y === Some r && ((is_year i) f.days) y r && (year_allowed i) y r} =
   are_figures_def gives i f; Fill.every_at ((is_year i) f.days) f.years y 0 (years i); Fill.every_at (year_allowed i) f.years y 0 (years i); Vox_iarray.at_get f.years y; Iarray.Refined.get f.years y
@@ -277,7 +282,7 @@ type year_told = { this : year; dry_day : int; no_runoff : int; of_et : told }
 let[@def] year_says (i : input) (f : figures) (y : int) (w : int) (t : year_told) (d : int) (m : int) (other : int) (j : int) =
   let from = Calendar.year_start i.year y in let until = Calendar.year_start i.year (y + 1) in
   let p = item t.this.p w in let q = item t.this.q w in let e = item t.this.e w in let change = item t.this.change w in
-  plus_says ((rain_series f.days) w) from until p t.dry_day d && plus_says ((runoff_series f.days) w) from until q t.no_runoff d
+  of_day f.days w d && plus_says ((rain_series f.days) w) from until p t.dry_day d && plus_says ((runoff_series f.days) w) from until q t.no_runoff d
   && (not (present p) || (0 <= p && p <= 100_000_000)) && (not (present q) || (0 <= q && q <= 100_000_000))
   && et_says i from until w e t.of_et.account d m other && parts_say i from until t.of_et.account t.of_et.daily_lists t.of_et.monthly_lists j
   && present change = (present p && present q && present e) && (not (present change) || Say.left p q e change)
@@ -309,6 +314,7 @@ let (year_told @ total) (gives : reader @ total stateless) (i : accepted) (f : {
   let of_et = et_law i from until w d m other j in
   et_says_def i from until w (item r.e w) of_et.account d m other;
   depth_law i w (item r.change w);
+  of_day_def f.days w d; rain_series_def f.days w d; runoff_series_def f.days w d;
   let t = { this = r; dry_day; no_runoff; of_et } in
   Say.left_def (item r.p w) (item r.q w) (item r.e w) (item r.change w);
   year_says_def i f y w t d m other j; t
@@ -323,11 +329,12 @@ let (depth_at @ total) (gives : reader @ total stateless) (i : accepted) (f : {f
   else ()
 
 let (net_told @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) (y : {y : int | 0 <= y && y <= years i - i.n}) (w : {w : int | 0 <= w && w < i.sheds}) (k : int) :
-    {at : int | Iarray.length f.net = years i - i.n + 1 && plus_says ((depth_series f.years) w) y (y + i.n) (look f.net y w) at k} =
+    {at : int | Iarray.length f.net = years i - i.n + 1 && of_year f.years w k && plus_says ((depth_series f.years) w) y (y + i.n) (look f.net y w) at k} =
   Program.basics i; are_figures_def gives i f; nets_def i;
   Fill.every_at ((is_net_row i) f.years) f.net y 0 (nets i); Vox_iarray.at_get f.net y; look_def f.net y w;
   let r = Iarray.Refined.get f.net y in
   is_net_row_def i f.years y r; for_shed i (((is_net i) f.years) y) r w; is_net_def i f.years y w (item r w); net_def i f.years y w;
+  of_year_def f.years w k; depth_series_def f.years w k;
   plus_law ((depth_series f.years) w) y (y + i.n) 10_000_000_000 (fun k -> depth_at gives i f w k) k
 
 let (no_net @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) : {u : unit | i.n <= years i || Iarray.length f.net = 0} =
@@ -347,12 +354,14 @@ let (period_told @ total) (gives : reader @ total stateless) (i : accepted) (f :
 
 (* {1 Too much}  The sum of the days of that year is above the limit, and none of them is missing. *)
 
-let (too_much_told @ total) (gives : reader @ total stateless) (i : input) (t : {t : too_much | is_answer gives i (Too_much t)}) (d : int) :
-    {u : unit | let from = Calendar.year_start i.year t.y in let until = Calendar.year_start i.year (t.y + 1) in 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds
-      && (if t.rain then Bigint.( < ) 100_000_000Z (sum ((rain_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((rain_series t.of_days) t.w) d))
-          else Bigint.( < ) 100_000_000Z (sum ((runoff_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((runoff_series t.of_days) t.w) d)))} @ ghost = ghost_ (
-  is_answer_def gives i (Too_much t);
+let (too_much_told @ total) (file : column) (i : input) (t : {t : too_much | is_answer file i (Too_much t)}) (d : int) :
+    {u : unit | let from = Calendar.year_start i.year t.y in let until = Calendar.year_start i.year (t.y + 1) in 0 <= t.y && t.y < years i && 0 <= t.w && t.w < i.sheds && of_day t.of_days t.w d
+      && (if t.rain then Bigint.( < ) 100_000_000Z (Front.added ((rain_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((rain_series t.of_days) t.w) d))
+          else Bigint.( < ) 100_000_000Z (Front.added ((runoff_series t.of_days) t.w) from until) && (not (from <= d && d < until) || present (((runoff_series t.of_days) t.w) d)))} @ ghost = ghost_ (
+  is_answer_def file i (Too_much t); let gives = (in_file file) i in
   let days = t.of_days in let w = t.w in let y = t.y in
+  of_day_def days w d; rain_series_def days w d; runoff_series_def days w d; Program.basics i; Calendar.year_says i.year y; Program.year_inside i y; Program.year_inside i (y + 1); Calendar.year_start_def i.year (y + 1);
+  Front.sum_from_front ((rain_series days) w) (Calendar.year_start i.year y) (Calendar.year_start i.year (y + 1)); Front.sum_from_front ((runoff_series days) w) (Calendar.year_start i.year y) (Calendar.year_start i.year (y + 1));
   Program.basics i; Calendar.year_says i.year y; Calendar.year_says i.year (y + 1); Calendar.year_start_def i.year (y + 1); Program.year_inside i (y + 1); Program.year_inside i y;
   let from = Calendar.year_start i.year y in let until = Calendar.year_start i.year (y + 1) in
   let (fits @ total) (d : int) : {u : unit | (let v = ((rain_series days) w) d in not (present v) || (0 <= v && v <= 10_000_000)) && (let v = ((runoff_series days) w) d in not (present v) || (0 <= v && v <= 10_000_000))} =
@@ -363,3 +372,24 @@ let (too_much_told @ total) (gives : reader @ total stateless) (i : input) (t : 
     let v = plus ((rain_series days) w) from until in let at = plus_law ((rain_series days) w) from until 10_000_000 (fun k -> fits k) d in plus_says_def ((rain_series days) w) from until v at d end
   else begin
     let v = plus ((runoff_series days) w) from until in let at = plus_law ((runoff_series days) w) from until 10_000_000 (fun k -> fits k) d in plus_says_def ((runoff_series days) w) from until v at d end)
+
+(* {1 How long the lists are} *)
+
+let (widths_told @ total) (gives : reader @ total stateless) (i : accepted) (f : {f : figures | are_figures gives i f}) (k : int) :
+    {u : unit | (match Vox_iarray.at f.rain k with Some r -> Iarray.length r = i.days | None -> true)
+      && (match Vox_iarray.at f.days k with Some v -> Iarray.length v.rain = i.sheds && Iarray.length v.runoff = i.sheds | None -> true)
+      && (match Vox_iarray.at f.years k with
+          | Some r -> Iarray.length r.p = i.sheds && Iarray.length r.q = i.sheds && Iarray.length r.e = i.sheds && Iarray.length r.change = i.sheds && Iarray.length r.depth = i.sheds | None -> true)
+      && (match Vox_iarray.at f.net k with Some r -> Iarray.length r = i.sheds | None -> true) && (match Vox_iarray.at f.periods k with Some r -> Iarray.length r = i.sheds | None -> true)} @ ghost = ghost_ (
+  are_figures_def gives i f; Vox_iarray.at_outside f.rain k; Vox_iarray.at_outside f.days k; Vox_iarray.at_outside f.years k; Vox_iarray.at_outside f.net k; Vox_iarray.at_outside f.periods k; Program.basics i;
+  (if 0 <= k && k < i.cells then begin
+    Vox_iarray.at_get f.rain k; Fill.every_at ((Rain.is_series (hourly i)) i.days) f.rain k 0 i.cells; Rain.is_series_def (hourly i) i.days k (Iarray.Refined.get f.rain k) end else ());
+  (if 0 <= k && k < i.days then begin
+    let v = day_at gives i f.days i.days k in is_day_def gives i k v; for_sheds_def i ((is_rain_mean i) k) v.rain; for_sheds_def i ((is_runoff_mean i) v.row) v.runoff end else ());
+  (if 0 <= k && k < years i then begin
+    let r = year_at gives i f k in is_year_def i f.days k r; for_sheds_def i (((is_p i) f.days) k) r.p; for_sheds_def i (((is_q i) f.days) k) r.q; for_sheds_def i ((is_e i) k) r.e; for_sheds_def i (is_change r) r.change; for_sheds_def i ((is_depth i) r) r.depth end else ());
+  (if 0 <= k && k < nets i then begin
+    Vox_iarray.at_get f.net k; Fill.every_at ((is_net_row i) f.years) f.net k 0 (nets i); let r = Iarray.Refined.get f.net k in is_net_row_def i f.years k r; for_sheds_def i (((is_net i) f.years) k) r end else ());
+  if 0 <= k && k < Iarray.length i.first then begin
+    Vox_iarray.at_get f.periods k; Fill.every_at (is_period_row i) f.periods k 0 (Iarray.length i.first); let r = Iarray.Refined.get f.periods k in is_period_row_def i k r;
+    for_sheds_def i ((Evaporation.is_et i) { Evaporation.from = item i.first k; until = item i.last k }) r end else ())

@@ -25,8 +25,10 @@ def write_words(path, w):
     with open(path, "wb") as f: array.array("q", w).tofile(f)
 
 def write_run(path, runoff_path, i):
+    """The runoff begins with the ids of the pixels, or with those in i["ids"]."""
     write_words(path, words(i))
     with open(runoff_path, "wb") as f:
+        array.array("i", [max(-2**31, min(v, 2**31 - 1)) for v in i.get("ids", i["id"])]).tofile(f)
         for r in i["runoff"]: array.array("i", [-2**31 if v == M else v for v in r]).tofile(f)
 
 def write_archive(path, a): write_words(path, [2] + [a[k] for k in ARCHIVE] + row(a["have"]) + row(a["want"]) + rows(a["rain"]))
@@ -154,7 +156,7 @@ def some_input(r):
 def spoil(r, i):
     """One change after which the input has to be refused, and its first line."""
     D, W, C = i["days"], i["sheds"], i["cells"]
-    k = r.randrange(24)
+    k = r.randrange(26)
     g = i[r.choice(["daily", "monthly"])]
     t = [w for w in range(W) if g["touched"][w]]
     if k == 0: i["need"] = r.choice([0, 25])
@@ -181,6 +183,10 @@ def spoil(r, i):
     elif k == 21 and i["id"]: i["id"][0] = r.choice([-1, W + 1])
     elif k == 22 and i["id"]: i["cell"][0] = r.choice([-1, C + 1])
     elif k == 23 and i["id"]: d = r.randrange(D); i["runoff"][d][0] = r.choice([-1, 10**7 + 1]); return "refused_runoff_of_day", d
+    elif k == 24 and i["id"]: x = r.randrange(len(i["id"])); i["ids"] = list(i["id"]); i["ids"][x] += r.choice([-1, 1]); return "runoff_file_of_other_pixels", x + 1
+    elif k == 25 and i["id"]:
+        d = r.randrange(D); i["runoff"][d] = i["runoff"][d][:r.randrange(len(i["id"]))]; del i["runoff"][d + 1:]
+        return "runoff_file_ends_at_day", d
     else: i["sheds"] = 0
     return "refused_input", 0
 

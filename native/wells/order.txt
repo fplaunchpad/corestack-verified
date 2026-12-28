@@ -9,6 +9,8 @@ library/spelled
 library/by_key
 wells/once
 wells/exact
+wells/stream
+wells/text
 wells/lines
 wells/lines_laws
 wells/calendar
@@ -29,5 +31,6 @@ wells/et_laws
 wells/told
 wells/maps
 wells/refused
+wells/tools
 wells/whole
 wells/edges

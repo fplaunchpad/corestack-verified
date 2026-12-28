@@ -5,7 +5,14 @@ open Borrow_iarray
 open Rule
 open Answer
 
-(* {1 Arrays to begin with}  Vox has no total function that makes an array, so these give the lengths. *)
+(* {1 Arrays to begin with}  Vox has no total function that makes an array, so the caller hands in functions that do. *)
+
+type size = {n : int | 0 <= n}
+type maker = {
+  ints : ((n : size) -> (v : int) @ immutable total -> {r : column | Iarray.length r = n}) @@ total;
+  rows : ((n : size) -> (v : column) @ immutable total -> {r : rows | Iarray.length r = n}) @@ total;
+  days : ((n : size) -> (v : day) @ immutable total -> {r : day iarray | Iarray.length r = n}) @@ total;
+  years : ((n : size) -> (v : year) @ immutable total -> {r : year iarray | Iarray.length r = n}) @@ total }
 
 type space = { of_days : column; of_sheds : column; of_keys : column; of_daily : column; of_monthly : column; of_cells : rows; day_cells : column; of_years : year iarray; of_nets : rows; of_periods : rows; first_days : day iarray }
 
@@ -82,7 +89,7 @@ let (rain_at @ total) (i : input) (r : {r : rain_table | is_rain_table i r}) (c 
   get s d
 
 let (day_of @ total) (gives : reader @ total stateless ghost) (i : accepted) (z : {z : space | fits i z}) (r : {r : rain_table | is_rain_table i r}) (d : {d : int | 0 <= d && d < i.days})
-    (row : {r : column | Accept.row_accepted i r && gives d (Some r)}) : {v : day | is_day gives i d v} =
+    (row : {r : column | Accept.row_accepted i r && gives d r}) : {v : day | is_day gives i d v} =
   ghost_ (basics i; fits_def i z; pixels_def i; Accept.row_accepted_def i row; Accept.accepted_def i);
   let of_cells = Fill.tabulate ((is_cell_rain i) d) i.cells (fun c -> let v = rain_at i r c d in ghost_ (is_cell_rain_def i d c v); v) z.day_cells in
   let rain = Fill.tabulate ((is_pixel_rain i) d) (Iarray.length i.id) (fun x ->
@@ -111,32 +118,47 @@ let rec (days_stay @ total) (gives : reader @ total stateless) (i : input) (a : 
   if 0 < n then begin Vox_iarray.updated_read a k v (n - 1); days_stay gives i a (n - 1) k v end else ()
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-type all_days = All of day iarray | Not of bad_row | Stops of cut
+type all_read = { found : day iarray @@ aliased; till : Stream.Place.t }
+type all_days = All of all_read | Not of bad_row @@ aliased | Stops of cut @@ aliased
 
-(* [next d] reads the runoff of day [d], and is asked once for each day, in their order. It is not total, as
-   it reads a file. The rest ends: [d] rises to the number of days. *)
-let rec read_days (gives : reader @ total stateless ghost) (i : accepted) (z : {z : space | fits i z}) (r : {r : rain_table | is_rain_table i r})
-    (next : (d : int) -> {r : column option | gives d r}) (d : {d : int | 0 <= d && d <= i.days})
-    (a : {a : day Owned_array.t | Iarray.length (Owned_array.contents a) = i.days && are_days gives i (Owned_array.contents a) d} @ unique) :
+(* Each day is read once, as [p] can be used once, and [p] says that they are read in their order. *)
+let rec (read_days @ total) (file : column @ ghost) (i : {i : accepted | same_ids file i (pixels i)}) (z : {z : space | fits i z}) (r : {r : rain_table | is_rain_table i r})
+    (next : ((n : Stream.count) -> (p : Stream.Place.t) @ unique -> {t : Stream.taken | Stream.is_part file (Stream.Place.at p) n t.row && Stream.Place.at t.after = Stream.Place.at p + Iarray.length t.row} @ unique) @ total)
+    (d : {d : int | 0 <= d && d <= i.days}) (p : {p : Stream.Place.t | Stream.Place.at p = Stream.day_start (pixels i) d && Stream.day_start (pixels i) d <= Iarray.length file} @ unique)
+    (a : {a : day Owned_array.t | Iarray.length (Owned_array.contents a) = i.days && are_days ((in_file file) i) i (Owned_array.contents a) d} @ unique) :
     {o : all_days | match o with
-      | All days -> Iarray.length days = i.days && are_days gives i days i.days
-      | Not b -> is_answer gives i (Bad_row b)
-      | Stops c -> is_answer gives i (Cut_off c)} =
-  if d = i.days then All (Owned_array.into_iarray a)
-  else
-    match next d with
-    | None -> let c = { at = d; given = ghost_ None } in ghost_ (is_answer_def gives i (Cut_off c)); Stops c
-    | Some row ->
-      ghost_ (Accept.row_accepted_def i row);
-      if Iarray.length row <> pixels i then begin let c = { at = d; given = ghost_ (Some row) } in ghost_ (is_answer_def gives i (Cut_off c)); Stops c end
-      else if Accept.row_accepted i row then begin
-        let v = day_of gives i z r d row in
-        let before = ghost_ (Owned_array.contents (borrow_ a)) in
-        ghost_ (let b = Vox_iarray.updated before d v in
-          days_stay gives i before d d v; Vox_iarray.updated_length before d v; Vox_iarray.updated_read before d v d; are_days_def gives i b (d + 1));
-        read_days gives i z r next (d + 1) (Owned_array.set a d v)
-      end else begin let b = { on = d; read = ghost_ row } in ghost_ (is_answer_def gives i (Bad_row b)); Not b end
+      | All a -> Iarray.length a.found = i.days && are_days ((in_file file) i) i a.found i.days && Stream.Place.at a.till = Stream.day_start (pixels i) i.days && Stream.day_start (pixels i) i.days <= Iarray.length file
+      | Not b -> is_answer file i (Bad_row b)
+      | Stops c -> is_answer file i (Cut_off c)} @ unique =
+  if d = i.days then All { found = Owned_array.into_iarray a; till = p }
+  else begin
+    ghost_ (basics i; pixels_def i; Stream.next_day (pixels i) d);
+    let n = Iarray.length i.id in
+    match next n p with { Stream.row; after } ->
+    ghost_ (Stream.is_part_def file (Stream.day_start n d) n row; Stream.many_def file (Stream.day_start n d) n; Accept.row_accepted_def i row; Stream.is_row_def file n d row; in_file_def file i d row);
+    let before = ghost_ (Owned_array.contents (borrow_ a)) in
+    if Iarray.length row <> n then begin let c = { at = d; given = ghost_ row; whole = ghost_ before } in ghost_ (is_answer_def file i (Cut_off c)); Stops c end
+    else if Accept.row_accepted i row then begin
+      let v = day_of (ghost_ ((in_file file) i)) i z r d row in
+      ghost_ (let b = Vox_iarray.updated before d v in let gives = (in_file file) i in
+        days_stay gives i before d d v; Vox_iarray.updated_length before d v; Vox_iarray.updated_read before d v d; are_days_def gives i b (d + 1));
+      read_days file i z r next (d + 1) after (Owned_array.set a d v)
+    end else begin let b = { on = d; read = ghost_ row; before = ghost_ before } in ghost_ (is_answer_def file i (Bad_row b)); Not b end
+  end
 [@@decreases let d : int = d in i.days - d]
+
+(* {2 The ids}  The first row of the file. *)
+
+let (one_id @ total) (file : column) (n : Stream.count) (row : {r : column | Stream.is_part file 0 n r}) (k : {k : int | 0 <= k && k < n}) (v : int) : {u : unit | (Stream.is_id row) k v = (Stream.is_id file) k v} =
+  Stream.is_id_def row k v; Stream.is_id_def file k v; Stream.is_part_def file 0 n row; Stream.many_def file 0 n;
+  if k < Iarray.length row then begin Fill.every_at ((Stream.is_number file) 0) row k 0 (Iarray.length row); Stream.is_number_def file 0 k (Iarray.Refined.get row k); item_def row k end else ()
+
+let rec (ids_same @ total) (file : column) (n : Stream.count) (row : {r : column | Stream.is_part file 0 n r}) (ids : {a : column | Iarray.length a = n}) (m : {m : int | 0 <= m && m <= n && Fill.every (Stream.is_id row) ids 0 m}) (k : {k : int | 0 <= k && k <= m}) :
+    {u : unit | Fill.every (Stream.is_id file) ids k m} =
+  Fill.every_def (Stream.is_id file) ids k m;
+  if k = m then () else begin
+    Fill.every_at (Stream.is_id row) ids k 0 m; Vox_iarray.at_get ids k; let v = Iarray.Refined.get ids k in one_id file n row k v; ids_same file n row ids m (k + 1) end
+[@@decreases let k : int = k in m - k]
 
 (* {1 A year} *)
 
@@ -180,9 +202,10 @@ let (year_of @ total) (i : accepted) (z : {z : space | fits i z}) (t : {t : Evap
 (* {1 All years} *)
 
 (* The first year with too much, and there the first watershed. *)
-let (excess @ total) (gives : reader @ total stateless ghost) (i : accepted) (days : {a : day iarray | Iarray.length a = i.days && are_days gives i a i.days})
+let (excess @ total) (file : column @ ghost) (i : {i : accepted | same_ids file i (pixels i) && Iarray.length file = Stream.day_start (pixels i) i.days})
+    (days : {a : day iarray | Iarray.length a = i.days && are_days ((in_file file) i) i a i.days})
     (all : {a : year iarray | Iarray.length a = years i && Fill.every ((is_year i) days) a 0 (years i) && not (Fill.every (year_allowed i) a 0 (years i))}) :
-    {t : too_much | is_answer gives i (Too_much t)} =
+    {t : too_much | is_answer file i (Too_much t)} =
   let y = Fill.place (year_allowed i) all 0 in
   ghost_ (Vox_iarray.at_get all y; Fill.every_at ((is_year i) days) all y 0 (years i));
   let r = Iarray.Refined.get all y in
@@ -190,12 +213,12 @@ let (excess @ total) (gives : reader @ total stateless ghost) (i : accepted) (da
   if Fill.every is_allowed r.p 0 i.sheds then begin
     let w = Fill.place is_allowed r.q 0 in
     let t = { y; w; rain = false; of_days = ghost_ days } in
-    ghost_ (Vox_iarray.at_get r.q w; Fill.every_at (((is_q i) days) y) r.q w 0 i.sheds; is_q_def i days y w (Iarray.Refined.get r.q w); is_allowed_def w (Iarray.Refined.get r.q w); is_answer_def gives i (Too_much t));
+    ghost_ (Vox_iarray.at_get r.q w; Fill.every_at (((is_q i) days) y) r.q w 0 i.sheds; is_q_def i days y w (Iarray.Refined.get r.q w); is_allowed_def w (Iarray.Refined.get r.q w); is_answer_def file i (Too_much t));
     t
   end else begin
     let w = Fill.place is_allowed r.p 0 in
     let t = { y; w; rain = true; of_days = ghost_ days } in
-    ghost_ (Vox_iarray.at_get r.p w; Fill.every_at (((is_p i) days) y) r.p w 0 i.sheds; is_p_def i days y w (Iarray.Refined.get r.p w); is_allowed_def w (Iarray.Refined.get r.p w); is_answer_def gives i (Too_much t));
+    ghost_ (Vox_iarray.at_get r.p w; Fill.every_at (((is_p i) days) y) r.p w 0 i.sheds; is_p_def i days y w (Iarray.Refined.get r.p w); is_allowed_def w (Iarray.Refined.get r.p w); is_answer_def file i (Too_much t));
     t
   end
 
@@ -221,8 +244,8 @@ let (rain_table @ total) (i : accepted) (z : {z : space | fits i z}) : {r : rain
   ghost_ (is_rain_table_def i r); r
 
 (* What is worked out when all days are read. *)
-let (finish @ total) (gives : reader @ total stateless ghost) (i : accepted) (z : {z : space | fits i z}) (rain : {r : rain_table | is_rain_table i r})
-    (days : {a : day iarray | Iarray.length a = i.days && are_days gives i a i.days}) : {a : answer | is_answer gives i a} =
+let (finish @ total) (file : column @ ghost) (i : {i : accepted | same_ids file i (pixels i) && Iarray.length file = Stream.day_start (pixels i) i.days}) (z : {z : space | fits i z}) (rain : {r : rain_table | is_rain_table i r})
+    (days : {a : day iarray | Iarray.length a = i.days && are_days ((in_file file) i) i a i.days}) : {a : answer | is_answer file i a} =
   ghost_ (basics i; fits_def i z);
   let t = Evaporation.know i in
   let all = Fill.tabulate ((is_year i) days) (years i) (fun y -> year_of i z t days y) z.of_years in
@@ -230,29 +253,47 @@ let (finish @ total) (gives : reader @ total stateless ghost) (i : accepted) (z 
     let net = Fill.tabulate ((is_net_row i) all) (nets i) (fun y -> net_row i z all y) z.of_nets in
     let periods = Fill.tabulate (is_period_row i) (Iarray.length i.first) (fun k -> period_row i z t k) z.of_periods in
     let f = { rain; days; years = all; net; periods } in
-    ghost_ (nets_def i; is_rain_table_def i rain; are_figures_def gives i f; is_answer_def gives i (Figures f));
+    ghost_ (nets_def i; is_rain_table_def i rain; are_figures_def ((in_file file) i) i f; is_answer_def file i (Figures f));
     Figures f
-  end else Too_much (excess gives i days all)
+  end else Too_much (excess file i days all)
 
-(* {1 The whole}  These two are not proved to return: the arrays need memory, and [next] reads a file. *)
+(* {1 The whole} *)
 
-let space (i : accepted) : {z : space | fits i z} =
+let (space @ total) (make : maker) (i : accepted) : {z : space | fits i z} =
   ghost_ (basics i; nets_def i);
-  let none : column = [: :] in
+  let none = make.ints 0 0 in
   let no_day = { row = ghost_ none; rain = none; runoff = none } in
   let no_year = { p = none; q = none; e = none; change = none; depth = none } in
-  let z = { of_days = Fill.blank i.days 0; of_sheds = Fill.blank i.sheds 0; of_keys = Fill.blank (i.sheds + 1) 0; of_daily = Fill.blank i.daily.size 0; of_monthly = Fill.blank i.monthly.size 0;
-    of_cells = Fill.blank i.cells none; day_cells = Fill.blank i.cells 0; of_years = Fill.blank (years i) no_year; of_nets = Fill.blank (nets i) none; of_periods = Fill.blank (Iarray.length i.first) none;
-    first_days = Fill.blank i.days no_day } in
+  let z = { of_days = make.ints i.days 0; of_sheds = make.ints i.sheds 0; of_keys = make.ints (i.sheds + 1) 0; of_daily = make.ints i.daily.size 0; of_monthly = make.ints i.monthly.size 0;
+    of_cells = make.rows i.cells none; day_cells = make.ints i.cells 0; of_years = make.years (years i) no_year; of_nets = make.rows (nets i) none; of_periods = make.rows (Iarray.length i.first) none;
+    first_days = make.days i.days no_day } in
   ghost_ (fits_def i z); z
 
-let run (gives : reader @ total stateless ghost) (i : input) (next : (d : int) -> {r : column option | gives d r}) : {a : answer | is_answer gives i a} =
+(* [next n p] gives the [n] numbers of the file from the place [p] on. That it does so, and that it returns, is what the caller promises. *)
+let (run @ total) (file : column @ ghost) (i : input) (make : maker)
+    (next : ((n : Stream.count) -> (p : Stream.Place.t) @ unique -> {t : Stream.taken | Stream.is_part file (Stream.Place.at p) n t.row && Stream.Place.at t.after = Stream.Place.at p + Iarray.length t.row} @ unique) @ total)
+    (start : {p : Stream.Place.t | Stream.Place.at p = 0} @ unique) : {a : answer | is_answer file i a} =
   if Accept.accepts i then begin
-    let z = space i in
-    let rain = rain_table i z in
-    ghost_ (basics i; fits_def i z; are_days_def gives i z.first_days 0);
-    match read_days gives i z rain next 0 (Owned_array.of_iarray z.first_days) with
-    | All days -> finish gives i z rain days
-    | Not b -> Bad_row b
-    | Stops c -> Cut_off c
-  end else begin ghost_ (is_answer_def gives i Refused); Refused end
+    ghost_ (basics i; pixels_def i);
+    let n = Iarray.length i.id in
+    match next n start with { Stream.row; after } ->
+    ghost_ (Stream.is_part_def file 0 n row; Stream.many_def file 0 n);
+    if Fill.every (Stream.is_id row) i.id 0 n then begin
+      ghost_ (ids_same file n row i.id n 0; same_ids_def file i n; Stream.next_day n 0; if 0 < n then begin Fill.every_at (Stream.is_id row) i.id (n - 1) 0 n; Stream.is_id_def row (n - 1) (Iarray.Refined.get i.id (n - 1)) end else ());
+      let z = space make i in
+      let rain = rain_table i z in
+      ghost_ (fits_def i z; are_days_def ((in_file file) i) i z.first_days 0);
+      match read_days file i z rain next 0 after (Owned_array.of_iarray z.first_days) with
+      | All { found = days; till = p } ->
+        ghost_ (Stream.next_day n i.days);
+        (match next 1 p with { Stream.row; after = _ } ->
+          ghost_ (Stream.is_part_def file (Stream.day_start n i.days) 1 row; Stream.many_def file (Stream.day_start n i.days) 1);
+          if Iarray.length row = 0 then finish file i z rain days
+          else begin let l = { all = ghost_ days } in ghost_ (is_answer_def file i (Goes_on l)); Goes_on l end)
+      | Not b -> Bad_row b
+      | Stops c -> Cut_off c
+    end else begin
+      let x = Fill.place (Stream.is_id row) i.id 0 in
+      ghost_ (Vox_iarray.at_get i.id x; let v = Iarray.Refined.get i.id x in item_def i.id x; one_id file n row x v; ids_same file n row i.id x 0; same_ids_def file i x; is_answer_def file i (Other_pixels x));
+      Other_pixels x end
+  end else begin ghost_ (is_answer_def file i Refused); Refused end

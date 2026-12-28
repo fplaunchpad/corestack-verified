@@ -116,3 +116,38 @@ let (zone_mean @ total) (z : zone) (values : column) (up : Bigint.t) (down : Big
     let t = sums z false values z.touched in
     if t.any then whole (R.r (Bigint.mul up t.s) (Bigint.mul down t.w)) else -1_000_000_000_000
   end
+
+(* {1 The mean in products}  For any values, and any [up] and [down] with [down] above 0. Each share that counts has
+   to be at least 1, and the mean has to be a number of 63 bits: beyond that [mean] is 0. *)
+
+let[@def] is_mean (v : int) (s : Bigint.t) (w : Bigint.t) (up : Bigint.t) (down : Bigint.t) =
+  let a = Bigint.mul 2Z (Bigint.mul up s) in let b = Bigint.mul down w in let q = Bigint.mul (Bigint.mul 2Z (Bigint.of_int v)) b in
+  Bigint.( < ) 0Z w && Bigint.( <= ) q (Bigint.add a b) && Bigint.( < ) (Bigint.add a b) (Bigint.add q (Bigint.mul 2Z b))
+
+let[@def] in_63_bits (a : Bigint.t) (b : Bigint.t) = Bigint.( <= ) (-4_611_686_018_427_387_904Z) (R.r a b) && Bigint.( <= ) (R.r a b) 4_611_686_018_427_387_903Z
+
+let rec (weighs @ total) (z : zone) (centre : bool) (value : series @ total stateless) (cells : column) (n : int)
+    (one : ((i : {i : int | 0 <= i && i < n}) -> {u : unit | 1 <= factor z centre i}) @ total) :
+    {u : unit | Bigint.( <= ) 0Z (weight z centre value cells n) && (not (some value cells n) || Bigint.( <= ) 1Z (weight z centre value cells n))} =
+  some_def value cells n; weight_def z centre value cells n;
+  if 0 < n then begin one (n - 1); weighs z centre value cells (n - 1) (fun i -> one i) end else ()
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let (mean_told @ total) (z : zone) (value : series @ total stateless) (up : Bigint.t) (down : {d : Bigint.t | Bigint.( < ) 0Z d})
+    (shares : ((i : {i : int | 0 <= i && i < Iarray.length z.touched}) -> {u : unit | not z.by_share || 1 <= item z.share i}) @ total) :
+    {u : unit | let v = mean z value up down in let nc = Iarray.length z.centre in let nt = Iarray.length z.touched in
+      let sc = amount z true value z.centre nc in let wc = weight z true value z.centre nc in let st = amount z false value z.touched nt in let wt = weight z false value z.touched nt in
+      if some value z.centre nc then not (in_63_bits (Bigint.mul up sc) (Bigint.mul down wc)) || is_mean v sc wc up down
+      else if some value z.touched nt then not (in_63_bits (Bigint.mul up st) (Bigint.mul down wt)) || is_mean v st wt up down
+      else v = -1_000_000_000_000} =
+  mean_def z value up down;
+  let (part @ total) (centre : bool) (cells : column) (one : ((i : {i : int | 0 <= i && i < Iarray.length cells}) -> {u : unit | 1 <= factor z centre i}) @ total) :
+      {u : unit | let n = Iarray.length cells in let s = amount z centre value cells n in let w = weight z centre value cells n in
+        not (some value cells n) || not (in_63_bits (Bigint.mul up s) (Bigint.mul down w)) || is_mean (mean_of z centre value cells up down) s w up down} =
+    let n = Iarray.length cells in let s = amount z centre value cells n in let w = weight z centre value cells n in
+    weighs z centre value cells n (fun i -> one i); mean_of_def z centre value cells up down;
+    let a = Bigint.mul up s in let b = Bigint.mul down w in
+    in_63_bits_def a b; is_mean_def (mean_of z centre value cells up down) s w up down;
+    if some value cells n && in_63_bits a b then begin
+      let _ : {u : unit | Bigint.( < ) 0Z b} = () in R.says a b; whole_says (R.r a b) end else () in
+  part true z.centre (fun i -> factor_def z true i); part false z.touched (fun i -> factor_def z false i; shares i)

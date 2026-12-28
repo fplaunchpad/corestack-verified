@@ -91,17 +91,26 @@ let (why @ total) (gap : int) (weight : f @ total stateless) (value : f @ total 
 
 type accepted = {i : input | Accept.accepted i}
 
+(* The weight of a grid is the number of the days that it stands for, whether it has values or not. With
+   [gap] a day counts by its weight alone, so [daily_cell] and [monthly_cell] do not say this. *)
+let (weights_told @ total) (i : input) (s : spans) (k : int) :
+    {u : unit | ((daily_weight i) s) k = Spread.count ((daily_hit i) s) s.from k s.until && ((monthly_weight i) s) k = Spread.count ((monthly_hit i) s) s.from k s.until} =
+  daily_weight_def i s k; daily_count i s k s.until; monthly_weight_def i s k; monthly_count i s k s.until
+
 let (grid_fits @ total) (sheds : int) (g : {g : grids | Accept.grids_ok sheds g}) (k : int) (c : int) : {u : unit | let v = grid_value g k c in not (present v) || (-200_000_000 <= v && v <= 200_000_000)} =
   Accept.grids_ok_def sheds g; grid_value_def g k c; Vox_iarray.at_outside g.values k;
   if 0 <= k && k < Iarray.length g.values then begin
     Program.table_at { Accept.width = g.size; low = -200_000_000; high = 200_000_000 } g.values k c; Vox_iarray.at_get g.values k; item_def (Iarray.Refined.get g.values k) c end else ()
 
+(* The value of cell [c] in the grid [k], as it stands in the input. *)
+let[@def] stands (a : rows) (k : int) (c : int) = match Vox_iarray.at a k with Some r -> item r c | None -> -1_000_000_000_000
+
 (* What each kind of grid counts for: below 0 the daily value is missing, and the monthly one 0 or missing. *)
 let (values_say @ total) (i : accepted) (k : int) (c : int) :
-    {u : unit | (let v = grid_value i.daily k c in let x = ((daily_value i) c) k in if 0 <= v then x = v && x <= 200_000_000 else x = -1_000_000_000_000)
-      && (let v = grid_value i.monthly k c in let x = ((monthly_value i) c) k in
+    {u : unit | (let v = stands i.daily.values k c in let x = ((daily_value i) c) k in if 0 <= v then x = v && x <= 200_000_000 else x = -1_000_000_000_000)
+      && (let v = stands i.monthly.values k c in let x = ((monthly_value i) c) k in
         if 0 <= v then x = v && x <= 200_000_000 else if v = -1_000_000_000_000 then x = v else if i.low = 1 then x = 0 else x = -1_000_000_000_000)} =
-  Accept.accepted_def i; grid_fits i.sheds i.daily k c; grid_fits i.sheds i.monthly k c; daily_value_def i c k; monthly_value_def i c k
+  Accept.accepted_def i; grid_fits i.sheds i.daily k c; grid_fits i.sheds i.monthly k c; daily_value_def i c k; monthly_value_def i c k; stands_def i.daily.values k c; stands_def i.monthly.values k c; grid_value_def i.daily k c; grid_value_def i.monthly k c
 
 (* The sum of a cell is that of the days: with the grid of each daily day, or of the month of each monthly day. *)
 let (daily_cell @ total) (i : accepted) (s : spans) (c : int) :

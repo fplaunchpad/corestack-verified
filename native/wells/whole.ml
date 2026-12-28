@@ -11,28 +11,79 @@ open Output
 
 type place = { k : int; c : int; l : int }
 
+let rec (are_longer @ total) (gives : reader @ total stateless) (i : input) (days : day iarray) (n : {n : int | 0 <= n && are_days gives i days n}) : {u : unit | n <= Iarray.length days} =
+  are_days_def gives i days n; Vox_iarray.at_outside days (n - 1); if n = 0 then () else are_longer gives i days (n - 1)
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
 let[@def] fine_runoff (row : column) (x : int) = match Vox_iarray.at row x with None -> true | Some v -> v = -2_147_483_648 || not (v < 0 || 10_000_000 < v)
 
-(* [r] is the place that is the reason, and [k], [c], [l] are any others. *)
-let[@def] status_says (gives : reader @ total stateless) (i : input) (a : answer) (r : place) (k : int) (c : int) (l : int) : bool @ ghost = ghost_ (
+(* Day [d], one of the first [n], has a row in which number [x] is fine. *)
+let[@def] fine_day (gives : reader @ total stateless) (i : input) (days : day iarray) (n : int) (d : int) (x : int) : bool @ ghost = ghost_ (
+  not (0 <= d && d < n) || (match Vox_iarray.at days d with None -> false | Some v -> gives d v.row && Iarray.length v.row = Iarray.length i.id && fine_runoff v.row x))
+
+(* The file has the id [x] of the input at place [x]. *)
+let[@def] id_there (file : column) (i : input) (x : int) = x < Iarray.length file && item file x = item i.id x
+let[@def] ids_there (file : column) (i : input) (x : int) = not (0 <= x && x < Iarray.length i.id) || id_there file i x
+
+(* [r] is the place that is the reason, and [k], [c], [l] are any others. The refusals come in this order: the
+   input, the ids, then day by day a number out of range or the end of the file, then what follows the last
+   day, and last the limit. Each of them says that those before it do not hold. *)
+let[@def] status_says (file : column) (i : input) (a : answer) (r : place) (k : int) (c : int) (l : int) : bool @ ghost = ghost_ (
+  let n = Bigint.of_int (Iarray.length i.id) in let size = Bigint.of_int (Iarray.length file) in
+  let from (d : int) = Bigint.mul n (Bigint.of_int (d + 1)) in
   match a with
   | Refused -> not (Refused.fine i r.k r.c r.l)
-  | Bad_row b -> Refused.fine i k c l && 0 <= b.on && b.on < i.days && gives b.on (Some b.read) && Iarray.length b.read = Iarray.length i.id && not (fine_runoff b.read r.k)
-  | Too_much t -> Refused.fine i k c l && Iarray.length t.of_days = i.days
-  | Cut_off c' -> Refused.fine i k c l && 0 <= c'.at && c'.at < i.days && gives c'.at c'.given && (match c'.given with None -> true | Some row -> Iarray.length row <> Iarray.length i.id)
-  | Figures f -> Refused.fine i k c l && Iarray.length f.days = i.days && (match Vox_iarray.at f.days k with None -> true | Some v -> gives k (Some v.row) && fine_runoff v.row c))
+  | Other_pixels x -> Refused.fine i k c l && 0 <= x && x < Iarray.length i.id && not (id_there file i x) && (not (0 <= k && k < x) || id_there file i k)
+  | Bad_row b ->
+    Refused.fine i k c l && ids_there file i k && 0 <= b.on && b.on < i.days && fine_day ((in_file file) i) i b.before b.on k c
+    && ((in_file file) i) b.on b.read && Iarray.length b.read = Iarray.length i.id && 0 <= r.k && r.k < Iarray.length i.id && not (fine_runoff b.read r.k)
+  | Cut_off c' ->
+    Refused.fine i k c l && ids_there file i k && 0 <= c'.at && c'.at < i.days && fine_day ((in_file file) i) i c'.whole c'.at k c
+    && Bigint.( <= ) (from c'.at) size && Bigint.( < ) size (from (c'.at + 1))
+  | Goes_on g -> Refused.fine i k c l && ids_there file i k && fine_day ((in_file file) i) i g.all i.days k c && Bigint.( < ) (from i.days) size
+  | Too_much t -> Refused.fine i k c l && ids_there file i k && fine_day ((in_file file) i) i t.of_days i.days k c && Iarray.length t.of_days = i.days && size = from i.days
+  | Figures f -> Refused.fine i k c l && ids_there file i k && fine_day ((in_file file) i) i f.days i.days k c && Iarray.length f.days = i.days && size = from i.days)
 
-let (status_told @ total) (gives : reader @ total stateless) (i : input) (a : {a : answer | is_answer gives i a}) (k : int) (c : int) (l : int) : {r : place | status_says gives i a r k c l} @ ghost = ghost_ (
-  is_answer_def gives i a; pixels_def i;
-  let p = Refused.accepted_says i k c l in
+let (days_fine @ total) (gives : reader @ total stateless) (i : {i : input | Accept.accepted i}) (days : day iarray) (n : {n : int | n <= Iarray.length days && are_days gives i days n}) (d : int) (x : int) : {u : unit | fine_day gives i days n d x} @ ghost = ghost_ (
+  fine_day_def gives i days n d x; pixels_def i;
+  if 0 <= d && d < n then begin let v = Told.day_at gives i days n d in is_day_def gives i d v; Accept.row_accepted_def i v.row; let _j = Refused.row_says i v.row x in fine_runoff_def v.row x end else ())
+
+let (ids_say @ total) (file : column) (i : input) (n : {n : int | 0 <= n && n <= Iarray.length i.id && same_ids file i n}) (x : int) : {u : unit | not (0 <= x && x < n) || id_there file i x} =
+  same_ids_def file i n; id_there_def file i x;
+  if 0 <= x && x < n then begin Fill.every_at (Stream.is_id file) i.id x 0 n; Stream.is_id_def file x (Iarray.Refined.get i.id x); item_def i.id x end else ()
+
+(* The days before [d] are whole, so the file does not end before day [d]. *)
+let (reached @ total) (file : column) (i : {i : input | Accept.accepted i && same_ids file i (pixels i)}) (days : day iarray) (d : {d : int | 0 <= d && d <= i.days && d <= Iarray.length days && are_days ((in_file file) i) i days d}) :
+    {u : unit | Bigint.( <= ) (Bigint.mul (Bigint.of_int (Iarray.length i.id)) (Bigint.of_int (d + 1))) (Bigint.of_int (Iarray.length file))} @ ghost = ghost_ (
+  Program.basics i; pixels_def i; let n = Iarray.length i.id in
+  if n = 0 then ()
+  else if d = 0 then begin ids_say file i n (n - 1); id_there_def file i (n - 1) end
+  else begin
+    let gives = (in_file file) i in let v = Told.day_at gives i days d (d - 1) in
+    is_day_def gives i (d - 1) v; in_file_def file i (d - 1) v.row; Accept.row_accepted_def i v.row; let _from = Stream.row_told file n (d - 1) v.row 0 in () end)
+
+let (status_told @ total) (file : column) (i : input) (a : {a : answer | is_answer file i a}) (k : int) (c : int) (l : int) : {r : place | status_says file i a r k c l} @ ghost = ghost_ (
+  is_answer_def file i a; pixels_def i;
+  let gives = (in_file file) i in let n = Iarray.length i.id in
+  let p = Refused.accepted_says i k c l in let none = { k = 0; c = 0; l = 0 } in
+  ids_there_def file i k; id_there_def file i k;
   match a with
-  | Refused -> let r = { k = p.Refused.k; c = p.Refused.c; l = p.Refused.l } in status_says_def gives i a r k c l; r
-  | Bad_row b -> let j = Refused.row_says i b.read 0 in fine_runoff_def b.read j; let r = { k = j; c = 0; l = 0 } in status_says_def gives i a r k c l; r
-  | Too_much _ | Cut_off _ -> let r = { k = 0; c = 0; l = 0 } in status_says_def gives i a r k c l; r
-  | Figures f ->
-    let r = { k = 0; c = 0; l = 0 } in
-    are_figures_def gives i f; status_says_def gives i a r k c l; Vox_iarray.at_outside f.days k;
-    (if 0 <= k && k < i.days then begin let v = Told.day_at gives i f.days i.days k in is_day_def gives i k v; Accept.row_accepted_def i v.row; let _j = Refused.row_says i v.row c in fine_runoff_def v.row c end else ()); r)
+  | Refused -> let r = { k = p.Refused.k; c = p.Refused.c; l = p.Refused.l } in status_says_def file i a r k c l; r
+  | Other_pixels x -> ids_say file i x k; id_there_def file i x; Stream.is_id_def file x (item i.id x); status_says_def file i a none k c l; none
+  | Bad_row b ->
+    let j = Refused.row_says i b.read 0 in fine_runoff_def b.read j; Vox_iarray.at_outside b.read j; let r = { k = j; c = 0; l = 0 } in
+    ids_say file i n k; are_longer gives i b.before b.on; days_fine gives i b.before b.on k c; status_says_def file i a r k c l; r
+  | Cut_off c' ->
+    Program.basics i; are_longer gives i c'.whole c'.at; ids_say file i n k; days_fine gives i c'.whole c'.at k c; reached file i c'.whole c'.at; in_file_def file i c'.at c'.given; let _from = Stream.row_told file n c'.at c'.given 0 in
+    status_says_def file i a none k c l; none
+  | Goes_on g -> Program.basics i; ids_say file i n k; days_fine gives i g.all i.days k c; Stream.as_product n i.days; status_says_def file i a none k c l; none
+  | Too_much t -> Program.basics i; ids_say file i n k; days_fine gives i t.of_days i.days k c; Stream.as_product n i.days; status_says_def file i a none k c l; none
+  | Figures f -> Program.basics i; ids_say file i n k; are_figures_def gives i f; days_fine gives i f.days i.days k c; Stream.as_product n i.days; status_says_def file i a none k c l; none)
+
+(* What a row of the file is, in one number of it. *)
+let (runoff_told @ total) (file : column) (i : {i : input | Accept.accepted i}) (d : {d : int | 0 <= d && d < i.days}) (row : {r : column | ((in_file file) i) d r && Iarray.length r = Iarray.length i.id}) (x : {x : int | 0 <= x && x < Iarray.length i.id}) :
+    {at : int | Bigint.of_int at = Bigint.add (Bigint.mul (Bigint.of_int (Iarray.length i.id)) (Bigint.of_int (d + 1))) (Bigint.of_int x) && at < Iarray.length file && item row x = item file at} @ ghost = ghost_ (
+  Program.basics i; pixels_def i; in_file_def file i d row; let from = Stream.row_told file (Iarray.length i.id) d row x in from + x)
 
 (* {1 Lines} *)
 
@@ -93,7 +144,8 @@ let[@def] page_says (i : input) (f : figures) (l : line list) (k : int) : bool @
   && (match Vox_iarray.at f.net k with Some values -> has l { name = "net_change"; number = i.year + k; values } | None -> true)
   && (match Vox_iarray.at f.periods k with Some values -> has l { name = "period_et"; number = 1 + k; values } | None -> true))
 
-let (page_told @ total) (gives : reader @ total stateless) (i : {i : input | Accept.accepted i}) (f : {f : figures | are_figures gives i f}) (k : int) : {u : unit | page_says i f (lines i (Figures f)) k} =
+let (page_told @ total) (gives : reader @ total stateless) (i : {i : input | Accept.accepted i}) (f : {f : figures | are_figures gives i f}) (k : int) : {u : unit | page_says i f (page (For_run (i, Figures f))) k} =
+  page_def (For_run (i, Figures f));
   Program.basics i; are_figures_def gives i f; lines_def i (Figures f); page_says_def i f (lines i (Figures f)) k; nets_def i;
   let l0 : line list = [] in
   let l1 = row_lines "period_et" 1 f.periods (Iarray.length f.periods) l0 in
@@ -122,26 +174,34 @@ let (page_told @ total) (gives : reader @ total stateless) (i : {i : input | Acc
 (* {1 From the words to the answer}  When the words hold an input, the answer is for this input and no other,
    and when they hold an archive, it is the verdict on this archive. *)
 
-let (answer_is_for @ total) (gives : reader @ total stateless) (w : Spelled.words) (o : {o : outcome | is_outcome gives w o}) (i : {i : input | Format.stand w 0 (Format.pieces i) (Iarray.length w)}) :
-    {u : unit | match o with For_run (j, a) -> j === i && is_answer gives i a | Too_long x -> x.of_input === i | _ -> false} =
-  is_outcome_def gives w o;
+let (answer_is_for @ total) (file : column) (w : Spelled.words) (o : {o : outcome | is_outcome file w o}) (i : {i : input | Format.stand w 0 (Format.pieces i) (Iarray.length w)}) :
+    {u : unit | match o with For_run (j, a) -> j === i && is_answer file i a | _ -> false} =
+  is_outcome_def file w o;
   (match o with
    | No_input -> Format.run_is_read w i Format.Unread
    | For_run (j, _) -> Format.run_is_read w i (Format.Run j); Format.only_input i j
-   | Too_long x -> Format.run_is_read w i (Format.Run x.of_input); Format.only_input i x.of_input
    | For_archive (a, _) -> Format.run_is_read w i (Format.Of_archive a))
 
-let (verdict_is_for @ total) (gives : reader @ total stateless) (w : Spelled.words) (o : {o : outcome | is_outcome gives w o}) (a : {a : Archive.archive | Format.stand w 0 (Format.archive_pieces a) (Iarray.length w)}) (k : int) (c : int) :
+let (verdict_is_for @ total) (file : column) (w : Spelled.words) (o : {o : outcome | is_outcome file w o}) (a : {a : Archive.archive | Format.stand w 0 (Format.archive_pieces a) (Iarray.length w)}) (k : int) (c : int) :
     {r : Archive.reason | match o with For_archive (b, v) -> b === a && Archive.says a v r k c | _ -> false} =
-  is_outcome_def gives w o;
+  is_outcome_def file w o;
   (match o with
    | No_input -> Format.archive_is_read w a Format.Unread
    | For_run (j, _) -> Format.archive_is_read w a (Format.Run j)
-   | Too_long x -> Format.archive_is_read w a (Format.Run x.of_input)
    | For_archive (b, _) -> Format.archive_is_read w a (Format.Of_archive b));
   Archive.reasons a k c
 
-(* The lines of the refusals, and of the two faults of the runoff file. They have no values. *)
+(* The other way round: with [no_input] the words are no input and no archive. *)
+let (no_input_told @ total) (file : column) (w : {w : Spelled.words | is_outcome file w No_input}) (i : input) (a : Archive.archive) :
+    {u : unit | not (Format.stand w 0 (Format.pieces i) (Iarray.length w)) && not (Format.stand w 0 (Format.archive_pieces a) (Iarray.length w))} =
+  is_outcome_def file w No_input;
+  (if Format.stand w 0 (Format.pieces i) (Iarray.length w) then Format.run_is_read w i Format.Unread else ());
+  if Format.stand w 0 (Format.archive_pieces a) (Iarray.length w) then Format.archive_is_read w a Format.Unread else ()
+
+(* A line is read as its number and its values. *)
+let (line_told @ total) (l : line) : {u : unit | Text.seen Text.Between (after_name l) === Text.Value (l.number, Text.all_of l.values 0)} = after_name_def l; Text.line_seen l.number l.values
+
+(* The lines of the refusals, and of the three faults of the runoff file. They have no values. *)
 let[@def] is_line (l : line list) (name : string) (number : int) : bool @ ghost = ghost_ (match l with [x] -> x.name === name && x.number = number && Iarray.length x.values = 0 | _ -> false)
 let[@def] are_lines (l : line list) (name : string) (number : int) (second : string) (next : int) : bool @ ghost = ghost_ (
   match l with x :: later -> is_line [x] name number && is_line later second next | [] -> false)
@@ -156,15 +216,16 @@ let (names @ total) (a : Archive.archive) :
   is_line_def (page (For_archive (a, Archive.Refused))) "refused_archive" 0; is_line_def (page (For_archive (a, Archive.Days))) "archive_days" 0; is_line_def (page (For_archive (a, Archive.Dry))) "archive_dry" 0;
   is_line_def (page (For_archive (a, Archive.Gap))) "archive_gap" 0; is_line_def (page (For_archive (a, Archive.Area))) "archive_area" 0; is_line_def (page (For_archive (a, Archive.Usable))) "archive_usable" 0
 
-let (refusals @ total) (i : input) (b : bad_row) (t : too_much) (c : cut) (x : extra) :
+let (refusals @ total) (i : input) (b : bad_row) (t : too_much) (x : int) (c : cut) (g : long) :
     {u : unit | is_line (page (For_run (i, Refused))) "refused_input" 0 && is_line (page (For_run (i, Bad_row b))) "refused_runoff_of_day" b.on
       && (if t.rain then are_lines (page (For_run (i, Too_much t))) "refused_rain_of_year" (i.year + t.y) "of_watershed" (t.w + 1)
           else are_lines (page (For_run (i, Too_much t))) "refused_runoff_of_year" (i.year + t.y) "of_watershed" (t.w + 1))
-      && is_line (page (For_run (i, Cut_off c))) "runoff_file_ends_at_day" c.at && is_line (page (Too_long x)) "runoff_file_goes_on_after_day" x.of_input.days && is_line (page No_input) "no_input" 0} =
-  nothing_says (); page_def (For_run (i, Refused)); page_def (For_run (i, Bad_row b)); page_def (For_run (i, Too_much t)); page_def (For_run (i, Cut_off c)); page_def (Too_long x); page_def No_input;
-  lines_def i Refused; lines_def i (Bad_row b); lines_def i (Too_much t); lines_def i (Cut_off c);
-  is_line_def (page (For_run (i, Refused))) "refused_input" 0; is_line_def (page (For_run (i, Bad_row b))) "refused_runoff_of_day" b.on;
-  is_line_def (page (For_run (i, Cut_off c))) "runoff_file_ends_at_day" c.at; is_line_def (page (Too_long x)) "runoff_file_goes_on_after_day" x.of_input.days; is_line_def (page No_input) "no_input" 0;
+      && is_line (page (For_run (i, Other_pixels x))) "runoff_file_of_other_pixels" (x + 1)
+      && is_line (page (For_run (i, Cut_off c))) "runoff_file_ends_at_day" c.at && is_line (page (For_run (i, Goes_on g))) "runoff_file_goes_on_after_day" i.days && is_line (page No_input) "no_input" 0} =
+  nothing_says (); page_def (For_run (i, Refused)); page_def (For_run (i, Bad_row b)); page_def (For_run (i, Too_much t)); page_def (For_run (i, Other_pixels x)); page_def (For_run (i, Cut_off c)); page_def (For_run (i, Goes_on g)); page_def No_input;
+  lines_def i Refused; lines_def i (Bad_row b); lines_def i (Too_much t); lines_def i (Other_pixels x); lines_def i (Cut_off c); lines_def i (Goes_on g);
+  is_line_def (page (For_run (i, Refused))) "refused_input" 0; is_line_def (page (For_run (i, Bad_row b))) "refused_runoff_of_day" b.on; is_line_def (page (For_run (i, Other_pixels x))) "runoff_file_of_other_pixels" (x + 1);
+  is_line_def (page (For_run (i, Cut_off c))) "runoff_file_ends_at_day" c.at; is_line_def (page (For_run (i, Goes_on g))) "runoff_file_goes_on_after_day" i.days; is_line_def (page No_input) "no_input" 0;
   let l = page (For_run (i, Too_much t)) in let name = if t.rain then "refused_rain_of_year" else "refused_runoff_of_year" in
   are_lines_def l name (i.year + t.y) "of_watershed" (t.w + 1);
   match l with x :: later -> is_line_def [x] name (i.year + t.y); is_line_def later "of_watershed" (t.w + 1) | [] -> ()

@@ -3,9 +3,12 @@ open Values
 open Exact
 open Rain
 
+(* The number of cell [c] in image [k]. *)
+let[@def] stands (h : hourly) (k : int) (c : int) = match Vox_iarray.at h.rates k with Some r -> item r c | None -> -1_000_000_000_000
+
 (* The rate at the hour [hour]: that of the image with this hour, among the first [n], or missing. *)
 let[@def] rec at_hour (h : hourly) (c : int) (hour : int) (n : int) =
-  if n <= 0 then -1_000_000_000_000 else if item h.hours (n - 1) = hour then rate h (n - 1) c else at_hour h c hour (n - 1)
+  if n <= 0 then -1_000_000_000_000 else if item h.hours (n - 1) = hour then stands h (n - 1) c else at_hour h c hour (n - 1)
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* How many of the first [j] hours of day [d] have a rate, and their sum. *)
@@ -33,6 +36,7 @@ let rec (one_more @ total) (h : {h : hourly | settings h}) (c : int) (d : day) (
       hours_with h c d (n + 1) j = hours_with h c d n j + (if new_ then 1 else 0)
       && water h c d (n + 1) j = Bigint.add (water h c d n j) (if new_ then Bigint.of_int v else 0Z)} =
   hours_with_def h c d (n + 1) j; hours_with_def h c d n j; water_def h c d (n + 1) j; water_def h c d n j;
+  stands_def h n c; rate_def h n c;
   if j = 0 then () else begin
     let hour = 24 * d + h.start + (j - 1) in
     one_more h c d n (j - 1); at_hour_def h c hour (n + 1); Once.once_def h.hours (n + 1); new_hour h c hour n

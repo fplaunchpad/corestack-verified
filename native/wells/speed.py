@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory() as t:
     test.write_words(a, test.words(i))
     start = time.time()
     p = subprocess.Popen(["/usr/bin/time", "-l", test.RUN, a, "/dev/stdin"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    p.stdin.write(array.array("i", i["id"]).tobytes())
     for d in range(D): p.stdin.write(some_rows[d % 5])
     out, err = p.communicate()
     lines = out.decode().splitlines()
