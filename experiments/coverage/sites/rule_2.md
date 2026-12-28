@@ -17,6 +17,8 @@ For CoRE Stack at revision `d5cdc25d`. Draft of 28 December 2026. A decision tha
 - **Nearest** is the largest whole number that is at most v + 1/2. A half goes up, and -2.5 gives -2.
 - **Missing** is a mark of its own and not a number.
 - **Values** of a map are in millionths of its unit, from -10^13 to 10^13. A number that a file stores in 32 bits is read to the nearest millionth, so 6.3 is 6,300,000.
+- **Texts** are lists of Unicode characters. A **blank** is the space, U+0020, and nothing else.
+- **What is no input.** A word for an argument that is not one of those named, or a list of weights that is longer or shorter than that of its values: nothing is said about these.
 - **Refusals.** The reasons of a section are looked at in the order of its list. The first that holds is the answer, and there are no figures then.
 
 ## 2. Which way a pixel faces (entry 223)
@@ -39,7 +41,14 @@ A neighbour beyond the map is not there, and one with a missing height is not th
 
 **Answer.** For each pixel: missing, or flat, or the sector as a number (north 0, north-east 1, east 2, south-east 3, south 4, south-west 5, west 6, north-west 7) with the aspect.
 
-**Why no limit is ever met.** The sectors meet at 22.5, 67.5, ... degrees. The tangent of 22.5 degrees is √2 - 1, which is no fraction, while X / Y is one. So step 5 is exact and never has a tie. The aspect has none at half a step either, as only multiples of 45 degrees have a tangent that is a fraction. A program works the aspect out with bounds that are at most 10^-9 of a degree apart, and says in `sure` whether both give one number. If not, it gives the smaller one.
+**Why no limit is ever met.** The sectors meet at 22.5, 67.5, ... degrees. The tangent of 22.5 degrees is √2 - 1, which is no fraction, while X / Y is one. So step 5 is exact and never has a tie. The aspect has none at half a step either, as only multiples of 45 degrees have a tangent that is a fraction. 
+**`sure`.** A program works with bounds, and gives with each aspect the mark `sure`, 1 or 0. Let v be the exact angle in degrees, and call the angles 0.0005, 0.0015, ..., 359.9995 the *half steps*.
+
+- When v is 10^-9 of a degree or more from every half step, `sure` has to be 1.
+- When `sure` is 1, the aspect has to be the right one, by step 6. So `sure` has to be 0 whenever the number that is given is not the right one.
+- When v is less than 10^-9 of a degree from a half step, both are allowed. With `sure` = 1 the right number is given. With `sure` = 0 the number below that half step is given: 359,999 below the last one, and not 0.
+
+Two right programs can differ only in this last case, in `sure` and then in the aspect by one step. The sector is exact and needs no `sure`. A flat or missing pixel has none.
 
 **Refused:** 1. *Size*: `H` or `W` not from 1 to 40,000. 2. *Lists*: `east` or `south` does not have `H` numbers. 3. *Ground*: one of these out of range. 4. *Map*: a wrong number of rows or columns. 5. *Height*: out of range.
 
@@ -58,7 +67,8 @@ A neighbour beyond the map is not there, and one with a missing height is not th
 3. *Beside a limit.* (2, 5): a + b = 7, 49 < 50, north, 21,801. (5, 12): 17² = 289, not below 288, north-east, 22,620. (12, 5): 1, 67,380. (5, 2): 2, 68,199. (-2, 5): 0, 338,199. (-5, 12): 7, 337,380.
 4. (-1, 1,000,000,000): north, and the aspect 359,999.99994 is given as 0.
 5. Three rows of three pixels with heights 0, 0 and 100 cm, all sizes 30,000 mm: the first row is flat, the other two are north. The land rises to the south.
-6. Two rows of 0, 100, 200: all west. One row alone: all missing, as it has no neighbour above or below.
+6. *Close to a half step.* The angle 0.0005° has the tangent 1 / 114,591.559. (1, 114591) lies 2.4 · 10^-9 degrees above it: 1, `sure` 1. (1, 114592) lies 1.9 · 10^-9 below: 0, `sure` 1. (2, 229183) lies 2.6 · 10^-10 above: 1 with `sure` 1, or 0 with `sure` 0. All are north.
+7. Two rows of 0, 100, 200: all west. One row alone: all missing, as it has no neighbour above or below.
 
 ## 3. Figures of some pixels
 
@@ -74,20 +84,24 @@ With `zero` = `missing` a value of exactly 0 is missing. The pixels whose value 
 | smallest | the smallest known value | millionths of the unit |
 | percentile p, from 0 to 100 | below | ten-thousandths of the unit, nearest |
 
-The last three are missing when no pixel is known.
+The last three are missing when no pixel is known. p is a whole number. A distance or another value below 0 is a value like any other.
 
 **Percentile.** The weights play no part. Put the m known values in growing order, v(0) to v(m-1). Let (m - 1) · p = 100 q + r with 0 ≤ r < 100. The percentile is v(q) when r = 0, else v(q) + (v(q+1) - v(q)) · r / 100.
 
-**Most frequent class.** Here the values are codes, whole numbers from -1,000,000 to 1,000,000 and not in millionths, and there is a *table* of codes. `listed` = `before` or `after`.
+**Most frequent class.** Here the values are codes, whole numbers from -1,000,000 to 1,000,000 and not in millionths, and there is a *table* of codes, one of those in section 4. `listed` = `before` or `after`.
 
 1. With `before`, a pixel whose code is not in the table is taken as missing.
 2. For each code add the weights of its known pixels.
 3. The code with the largest sum wins, among equals the lowest code. Without a known pixel there is none.
-4. The answer is this code. With `after` it is missing when the code is not in the table.
+4. The answer is this code, without a count or a share. With `after` it is missing when the code is not in the table.
 
-**Refused:** 1. *Size*: `n` too large. 2. *Weight*. 3. *Value*: a value or a code out of range. 4. *Percent*: p not from 0 to 100.
+So `listed` = `before` leaves codes that are not in the table out before the count, and `after` lets them take part and win.
 
-> **CHOICE, a half.** Up. *Code*: Python's `round`, to the even neighbour, on a 64-bit number. It differs only for exact halves: 1.00005 gives 1.0 there and 1.0001 here.
+**Refused:** 1. *Size*: `n` too large. 2. *Weight*: out of range. 3. *Value*: a value or a code out of range. 4. *Percent*: p not a whole number from 0 to 100.
+
+A wrong weight is refused also where it has no effect: that of a missing pixel, and for a percentile or the smallest value. **With several maps**, as in sections 4 to 6, each reason is looked for in all maps before the next reason.
+
+> **CHOICE, a half.** Up. *Code*: Python's `round`, to the even neighbour, on a 64-bit number. It differs only for exact halves, and there it depends on the last bit: the mean of 1 and 1.0001 gives 1.0, and the number 1.00005 written as such gives 1.0001. Here both give 1.0001.
 >
 > **CHOICE, the kind of percentile.** Between two values, as NumPy does by default. The median of two values is their middle.
 >
@@ -103,12 +117,13 @@ The last three are missing when no pixel is known.
 4. No pixel: count 0, all others missing. Two missing pixels: count 0, known 0, others missing.
 5. 40, 10, 30, 20. Percentiles 0, 5, 10, 50, 90, 95, 100: 100,000, 115,000, 130,000, 250,000, 370,000, 385,000, 400,000. For 5: 3 · 5 = 15, so q = 0 and r = 15, 10 + 10 · 0.15.
 6. 7 and a missing one: every percentile is 70,000. All missing: missing.
-7. 0 and 0.0001, percentile 50: 0.00005, given as 1. 0 and 0.000098: 0.
-8. *Classes*, table 1 to 3. Codes 3, 3, 1, 1: 1. Codes 9, 9, 9, 2: 2 with `before`, missing with `after`. Code 1 with weight 5, 2 and 3 with weight 3 each: 1. Codes 0 and missing with `zero` = `missing`: none.
+7. *Refusals.* A missing value with weight 0: *Weight*. p = 101: *Percent*, and with that weight *Weight*.
+8. 0 and 0.0001, percentile 50: 0.00005, given as 1. 0 and 0.000098: 0.
+9. *Classes*, table 1 to 3. Codes 3, 3, 1, 1: 1. Codes 9, 9, 9, 2: 2 with `before`, missing with `after`. Code 1 with weight 5, 2 and 3 with weight 3 each: 1. Codes 0 and missing with `zero` = `missing`: none.
 
 ## 4. Soil of a watershed (entry 242)
 
-**Input.** For each of twelve maps the pixels whose centre is in the watershed, all with weight 1. Which these are is proved in [native/outline](../../../native/outline/README.md). The choice `drains`.
+**Input.** For each of twelve maps the pixels whose centre is in the watershed, all with weight 1. Which these are is proved in [native/outline](../../../native/outline/README.md). The choices `drains`, below, and `listed` = `before` or `after`, by section 3: whether a code that is not in the table is left out before the most frequent one is looked for, or can win and then gives a missing class.
 
 **Rule.** Each column is one figure of section 3.
 
@@ -132,11 +147,13 @@ The last three are missing when no pixel is known.
 | `from1` | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | `turned` | 7 | 6 | 5 | 4 | 3 | 2 | 1 |
 
-**Answer.** Twelve columns, each a number, a name or missing. A watershed without any soil has twelve missing ones. Refusals are those of section 3.
+**Answer.** Twelve columns: a number for the eight means and for available water, a name for the two textures and for drainage, or missing. A watershed without any soil has twelve missing ones. Refusals are those of section 3.
 
 > **CHOICE, `drains`.** *Code*: `from0` for this layer and for sites, `from1` for the profile of section 7. Which one the raster has is open ([#116](https://github.com/fplaunchpad/core-stack-backend/issues/116)). `turned` fits what is published for deserts. It has to be the same in sections 4, 6 and 7.
 >
 > **CHOICE, 0.** Taken as "no soil" for all but `from0`, where it is a class, so land without soil is "excessively drained" ([#332](https://github.com/fplaunchpad/core-stack-backend/issues/332)). *Code*: the same. The local program looks at each map alone. The script for all India also drops a watershed unless some pixel has a number on all twelve maps, not all of them 0.
+>
+> **CHOICE, `listed`.** *Code*: `after` in the local program, `before` in the script for all India. We recommend `before`.
 >
 > **CHOICE, available water** is a class here and not a mean. *Code*: the same, with a note in it that asks whether a mean would be better.
 
@@ -147,6 +164,8 @@ The last three are missing when no pixel is known.
 3. Code 5 is Poorly, Imperfectly or Well drained, by `drains`.
 4. Water code 7 everywhere: 0 mm per m. This is an answer and not "missing".
 5. Subsoil 13 in seven pixels and 3 in three: Sand.
+6. Topsoil codes 9, 9, 9, 2: Medium with `before`, missing with `after`.
+7. *Two maps.* A pH of 10^13 + 1 and a code of 1,000,001: *Value*.
 
 ## 5. Nutrients of a watershed (entry 240)
 
@@ -154,15 +173,15 @@ The last three are missing when no pixel is known.
 
 **Rule.** With `zero` = `value`: count, mean, and the percentiles 5, 10, 20, 30, 40, 50, 60, 70, 80, 90 and 95 of section 3.
 
-**Answer.** Thirteen numbers for each map. Without a known pixel the count is 0 and the others are missing. We also give the known share.
+**Answer.** Fourteen numbers for each map: the count, the known share, the mean and the eleven percentiles. Without a known pixel the count is 0, and mean and percentiles are missing. The known share is then 0, or missing when the map has no pixel, by section 3.
 
 > **CHOICE, 0 is a value here** and not in section 4. *Code*: the same.
 
-**Example.** 0, 0, 50: count 3, mean 166,667. Percentile 90: 2 · 90 = 180, so q = 1 and r = 80, 40, given as 400,000. Percentile 50: 0.
+**Examples.** 0, 0, 50: count 3, known 1,000,000, mean 166,667. Percentile 90: 2 · 90 = 180, so q = 1 and r = 80, 40, given as 400,000. Percentile 50: 0. With a missing pixel beside them only the known share changes, to 750,000. One missing pixel alone: count 0, known 0, the others missing.
 
 ## 6. Summary of a site (entry 232)
 
-**Input.** For each property the pixels that share an area with the site, weighted by that area ([native/overlaps](../../../native/overlaps/README.md) proves it). `drains` as in section 4. For the direction, sectors by section 2. For the three distances, a number in millionths of a metre for each pixel, or missing. How they are measured is proved in [native/suitability](../../../native/suitability/README.md).
+**Input.** For each property the pixels that share an area with the site, weighted by that area ([native/overlaps](../../../native/overlaps/README.md) proves it). `drains` as in section 4. For the direction, the sectors 0 to 7 or flat by section 2, or missing. For the three distances, a number in millionths of a metre for each pixel, or missing. How they are measured is proved in [native/suitability](../../../native/suitability/README.md).
 
 **Rule.**
 
@@ -172,11 +191,11 @@ The last three are missing when no pixel is known.
 | pH, bulk density, organic carbon and exchange capacity of topsoil and subsoil | mean, `zero` = `missing` |
 | texture of topsoil and subsoil, drainage, available water | as in section 4, with these weights and `listed` = `before` |
 | direction | below |
-| distance to roads, drainage lines, settlements | smallest value, in whole mm, nearest |
+| distance to roads, drainage lines, settlements | smallest value with `zero` = `value`, in whole mm, nearest. 0 is a distance: the site is on the road |
 
 **Direction of a site.** The pixels that are missing are left out. If none is left, it is missing. If all are flat, it is flat. Otherwise add the weights for each sector, without the flat pixels. The sector with the largest sum is the answer, among equals the one with the lowest number.
 
-**Answer.** One figure for each property, and with each mean its known share. Refusals are those of section 3.
+**Answer.** One figure for each property, and with each mean its known share. Available water is a number, the other three classes are names, and the direction is flat or a number from 0 to 7. Refusals are those of section 3, where a sector that is not from 0 to 7 is a *Value*.
 
 > **CHOICE, classes.** *Code*: the mean of the codes, cut to a whole number ([#334](https://github.com/fplaunchpad/core-stack-backend/issues/334)). It can name a soil that is not there.
 >
@@ -195,10 +214,12 @@ The name of the aridity class is entry 233, proved in `native/suitability`.
 3. North-east with weight 2, south-west with 3, north-east with 2: north-east, 4 against 3.
 4. Subsoil 13 on 70% and 3 on 30%: Sand. *Code*: the mean is 10, Sandy clay loam.
 5. pH 6.4 on 40% and 0 on 60%: 64,000 with known share 400,000. With 0 as a value it would be 25,600.
+6. *Distances* in m. 0 and 40: 0. 12.0005 and 40: 12,000.5 mm, given as 12,001. A missing one and 40: 40,000. Only missing ones: missing.
+7. *Two faults.* A yearly rain of 10^13 + 1 and a weight of 0 for the settlements: *Weight*. A sector 8 alone: *Value*.
 
 ## 7. Classes of a profile as codes (entry 236)
 
-**Input.** A `variable`, a text with names of classes, and `drains`.
+**Input.** A `variable`, a text with names of classes, at most 10,000 characters long and never missing, and `drains`, which has an effect on `drainage` only.
 
 **Rule.**
 
@@ -212,7 +233,9 @@ The name of the aridity class is entry 233, proved in `native/suitability`.
 | `land` | Forest 6; Grassland 12; Flooded vegetation 6; Cropland 5, 8, 9, 10, 11; Shrub and scrub 12; Bare ground 7; Snow and ice none |
 | `aspect` | the sectors of section 2: North 0, Northeast 1, East 2, Southeast 3, South 4, Southwest 5, West 6, Northwest 7 |
 
-**Refused:** 1. *Variable*: not one of these six. 2. *Empty*: no name. 3. *Name*: a name that is not in the table, with its place among the names from 1. The first such name is given.
+The names of the directions here are not spelled as in section 2.
+
+**Refused:** 1. *Long*: the text is too long. 2. *Variable*: not one of these six. 3. *Empty*: no name. 4. *Name*: a name that is not in the table, with its place from 1 among the names, where empty pieces do not count. The first such name is given.
 
 > **CHOICE, topsoil.** *Code*: Fine is 1 and Coarse is 3, against the raster ([#114](https://github.com/fplaunchpad/core-stack-backend/issues/114)). The rule uses the codes of section 4.
 >
@@ -225,7 +248,7 @@ The name of the aridity class is entry 233, proved in `native/suitability`.
 **Examples.**
 
 1. `topsoil`, "Coarse": 1:1, 2:0, 3:0. "Coarse,Medium": 1:1, 2:1, 3:0.
-2. `topsoil`, "coarse": *Name* 1. " , ": *Empty*. `slope`: *Variable*.
+2. `topsoil`, "coarse": *Name* 1. " , ": *Empty*. `slope`: *Variable*. ", ,Fine,x": *Name* 2. "Coarse" with a tab after it: *Name* 1. A text of 10,001 blanks: *Long*.
 3. `land`, "Flooded vegetation": 6 has 1, and 5, 7, 8, 9, 10, 11, 12 have 0. "Snow and ice": all 0, and not refused.
 4. `water`, "150, 0": 1 and 7 have 1.
 5. `drainage`, "Well drained": code 2, 3 or 5, by `drains`.

@@ -15,12 +15,15 @@ Each section is a question of its own, with its own input, answer and refusals. 
 
 ## 1. Numbers
 
-- Inputs are whole numbers, texts or marks. Sums, products and quotients are exact fractions. Rounding happens only where it is said.
+- Inputs are whole numbers, texts or marks, and in section 6 also fractions. Sums, products and quotients are exact fractions. Rounding happens only where it is said.
 - **Nearest** is the largest whole number that is at most v + 1/2. A half goes up, and -2.5 gives -2.
 - **Missing** is a mark of its own and not a number.
 - **Positions** are degrees on WGS 84, longitude `x` to the east and latitude `y` to the north, in *units* of 10^-15 degree. `x` is from -180 to 180 degrees and `y` from -60 to 60.
 - A **ring** is a list of corners. An edge joins each corner to the next and the last to the first. A **part** is a list of rings, the first its outer one and the others holes. An **outline** is a list of parts. All edges are straight in degrees. An empty list and a ring of one or two corners are allowed.
 - **In an outline.** A point is in a ring when an odd number of its edges count. An edge counts when exactly one of its two ends is strictly north of the point, and it passes strictly east of the point at the latitude of the point. A point is in a part when it is in an odd number of its rings, and in the outline when it is in at least one part. So of a rectangle the west and the south side are in, and the east and the north side are out. This is the definition of [native/outline](../../../native/outline/README.md).
+- **Edges of odd rings.** A ring of one corner has one edge, from the corner to itself. A ring of two corners has two edges on the same line. The edges of holes are edges of the outline too.
+- **Texts** are lists of Unicode characters. A **blank** is the space, U+0020, and nothing else. A tab or a no-break space is a character like any other.
+- **What is no input.** A mark that is not one of those named, a `lineament` other than 0 and 1, a class of rock or a potential other than 1, 2 and 3, or a list that is longer than the one it belongs to: nothing is said about these. Missing is always allowed where it is named.
 - **Refusals.** The reasons of a section are looked at in the order of its list. The first that holds is the answer, and there are no figures then.
 
 ## 2. Streams in a watershed (entries 157 and 32)
@@ -32,19 +35,20 @@ Each section is a question of its own, with its own input, answer and refusals. 
 | the outline of the watershed | |
 | `kx`, `ky`: length of a degree to the east and to the north, mm | 1 to 120,000,000 each |
 | `area` of the watershed, cm² | 0 to 10^17 |
-| lines, each with an `order`, any whole number, and a list of parts; a part is a list of corners, each joined to the next, the last to none | |
+| lines, each with an `order` from -1,000,000 to 1,000,000 and a list of parts; a part is a list of corners, each joined to the next, the last to none | |
 | `times` | 1 or 100 |
+| lines, parts, rings and corners, of the outline and the lines, counted together | at most 100,000,000 |
 
 `kx` and `ky` are those at the centre of the watershed, as [native/near](../../../native/near/README.md) proves them.
 
 **Rule.**
 
-1. For an edge of a line from P to Q, let q = ((Q.x - P.x) · `kx`)² + ((Q.y - P.y) · `ky`)², with differences in degrees. Its *length* is the root of 1,000,000 · q to the nearest whole number, in thousandths of a millimetre: the whole number d ≥ 0 with (2d - 1)² ≤ 4 · 1,000,000 · q < (2d + 1)², where for d = 0 only the second half is asked.
+1. For an edge of a line from P to Q, let q = ((Q.x - P.x) · `kx`)² + ((Q.y - P.y) · `ky`)², with differences in degrees. Its *length*, that of the whole edge and rounded before anything is multiplied, is the root of 1,000,000 · q to the nearest whole number, in thousandths of a millimetre: the whole number d ≥ 0 with (2d - 1)² ≤ 4 · 1,000,000 · q < (2d + 1)², where for d = 0 only the second half is asked.
 2. Its *share* is the part of the edge that is in the outline: of all s from 0 to 1, the total length of those for which P + s (Q - P) is in the outline. This is an exact fraction. Single points add nothing.
 3. L(k) is the sum of share times length over all edges of all lines of order k, for k = 1 to 11. L(other) is the same sum over all lines of any other order. A line that is given twice counts twice.
 4. The weight of order k is w(k) = (65 - 5k) / 385: 60, 55, 50, ..., 10 over 385. The eleven weights add up to 1.
 5. With lengths in km and the area in km²:
-   - *plain* density = (L(1) + ... + L(11)) / `area`
+   - *plain* density = (L(1) + ... + L(11)) / `area`, whatever `times` is
    - *density of order k* = `times` · w(k) · L(k) / `area`
    - *weighted* density = the sum of the exact densities of the orders.
 
@@ -52,7 +56,9 @@ Each section is a question of its own, with its own input, answer and refusals. 
 
 In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nearest(10^7 · L / `area`), and order k is nearest(10^7 · `times` · L(k) · (65 - 5k) / (385 · `area`)).
 
-**Refused:** 1. *Scale*: `kx` or `ky` out of range. 2. *Area*. 3. *Corner*: a corner of the outline or a line out of range. 4. *Times*.
+An edge between two equal corners has length 0 and adds nothing.
+
+**Refused:** 1. *Long*: too many lines, parts, rings and corners. 2. *Scale*: `kx` or `ky` out of range. 3. *Area*. 4. *Corner*: a corner of the outline or a line out of range. 5. *Times*. 6. *Order*: out of range.
 
 **How the two entries differ.** They have the same clip, weights and formula. This is all that is not the same:
 
@@ -83,15 +89,16 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 6. The same with `area` 0: densities missing, L(1) = 1,000,000 mm.
 7. *A half.* `kx` = `ky` = 1, `area` = 1, a square of one degree. A line from (0, 0) to (0.0005°, 0) is 0.5 thousandths of a mm long, which gives 1, and plain 10,000,000. One unit shorter gives 0.
 8. No line, or a line of one corner: all lengths and densities 0.
-9. `kx` = 0 and `area` = -1: *Scale*. `area` = -1 and `times` = 7: *Area*. A corner at 60.001° and `times` = 7: *Corner*.
+9. `kx` = 0 and `area` = -1: *Scale*. `area` = -1 and `times` = 7: *Area*. A corner at 60.001° and `times` = 7: *Corner*. An order of 1,000,000 counts in L(other), 1,000,001 is *Order*, and with `times` = 7 it is *Times*.
+10. *Rounded before the share.* `kx`, `ky`, `area` and the square of example 7. A line of order 1 from (-0.0006°, 0) to (0.0006°, 0) is 1.2 thousandths of a mm long, which gives 1. Half of it is in: L(1) is 0.5 thousandths, given as 0 mm, and plain is 5,000,000, not 6,000,000.
 
 ## 3. A number of an outline as a map (entry 158)
 
-**Input.** A list of outlines, each with a value from -10^15 to 10^15 or missing. `side`, the side of a pixel in units, 1 to 10^15. `edge` = `cut` or `whole`. `take` = `centre` or `touched`.
+**Input.** A list of outlines, each with a value from -10^15 to 10^15 or missing. Outlines, parts, rings and corners are at most 100,000,000 together. `side`, the side of a pixel in units, 1 to 10^15. `edge` = `cut` or `whole`. `take` = `centre` or `touched`.
 
 **Rule.**
 
-1. `west`, `east`, `south` and `north` are the smallest and largest `x` and `y` of all corners of all outlines.
+1. `west`, `east`, `south` and `north` are the smallest and largest `x` and `y` of all corners of all outlines, also of holes and of outlines without a value.
 2. The number of columns is (`east` - `west`) / `side`, the number of rows (`north` - `south`) / `side`. A fraction is rounded down with `cut`, up with `whole`.
 3. Pixel (r, c), with row 0 in the north and column 0 in the west, is the square from `west` + c · `side` to `west` + (c + 1) · `side`, and from `north` - (r + 1) · `side` to `north` - r · `side`.
 4. With `centre`, an outline *takes* a pixel when the centre of the pixel is in it. With `touched`, it takes this pixel, and also each pixel for which an edge of the outline has a point strictly within the square. An edge between two equal corners is that point.
@@ -99,7 +106,7 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 
 **Answer.** Rows, columns, and the values row by row.
 
-**Refused:** 1. *Side*. 2. *Corner*: out of range. 3. *Value*. 4. *Empty*: no outline has a corner. 5. *Small*: no row or no column. 6. *Large*: more than 10^9 pixels.
+**Refused:** 1. *Long*: too many outlines, parts, rings and corners. 2. *Side*. 3. *Corner*: out of range. 4. *Value*. 5. *Empty*: no outline has a corner. 6. *Small*: no row or no column, also with `whole` when all corners are on one line to the north or to the east. 7. *Large*: more than 10^9 pixels.
 
 *Code*: `side` = 278,000,000,000, which is 0.000278 degree, `cut` and `touched`.
 
@@ -118,14 +125,18 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 5. *A border on a line of the grid.* (0, 0, 20, 10) with 1 and (20, 0, 30, 10) with 2, `touched`: 1 1 2. The common side has no point strictly in a square.
 6. (0, 0, 9, 30) with `cut`: *Small*. (0, 0, 9, 10), `whole`, `centre`: one pixel, 1. (0, 0, 5, 10): one pixel, its centre is on the east side, missing.
 7. No outline, or one without a corner: *Empty*. No outline and `side` = 0: *Side*.
+8. *One corner.* (0, 0, 20, 10) with 1, and after it a ring with the only corner (13, 4) with 2. `touched`: 1 2. `centre`: 1 1.
+9. *All corners set the map.* (0, 0, 10, 10) with 1 and (20, 0, 30, 10) without a value: one row, 1, missing, missing. A part with the outer ring (0, 0, 10, 10) and a hole (20, 0, 30, 10) beside it, with 1: 1, missing, 1, as the last centre is in one ring.
+10. *The edge of a hole.* (0, 0, 30, 30) with a hole (12, 12, 18, 18) and 1: the middle pixel is missing with `centre` and 1 with `touched`. With a hole (10, 10, 20, 20) it is missing with both.
+11. *No width.* A ring with the corners (0, 0) and (0, 10) alone: *Small*, also with `whole` and `touched`.
 
 ## 4. Class of a rock (entry 159)
 
-**Input.** A rock with three texts, `group`, `name` and `age`. A list of aquifers, each with three texts, `principal`, `major` and `age`, and a `factor`, the part of the rain that goes into the ground, in hundredths of a percent, 0 to 10,000 or missing. Each text can be missing. `may`: the aquifers that this rock may get, by their numbers from 1. *Code*: all of the state. `how` = `word` or `part`; `skip` and `once`, each 0 or 1.
+**Input.** A rock with three texts, `group`, `name` and `age`. A list of aquifers, each with three texts, `principal`, `major` and `age`, and a `factor`, the part of the rain that goes into the ground, in hundredths of a percent, 0 to 10,000 or missing. Each text can be missing. `may`: a list of the aquifers that this rock may get, by their numbers from 1. A number in it that no aquifer has, or that comes twice, has no effect. *Code*: all of the state. There are at most 1,000,000 aquifers and 1,000,000 numbers in `may`, each from -1,000,000 to 1,000,000, and a text has at most 10,000 characters. `how` = `word` or `part`; `skip` and `once`, each 0 or 1.
 
-**Words of a text.** Letters A to Z are made small. No other character is changed. The text is cut at each blank, comma, `/`, `\`, `(`, `)`, `&`, `*` and `-`. The pieces that are not empty are its words. For a text of the rock: with `skip` = 1 the words *and, in, of, or, to, with* are left out. With `once` = 1 a word that comes more than once is kept once. A missing text has no words.
+**Words of a text.** Letters A to Z are made small. No other character is changed. The text is cut at each blank, comma, `/`, `\`, `(`, `)`, `&`, `*` and `-`. The pieces that are not empty are its words. For each of the three texts of the rock, its age too: with `skip` = 1 the words *and, in, of, or, to, with* are left out. With `once` = 1 a word that comes more than once is kept once. A missing text has no words.
 
-**Hits** of a text of the rock in a text of an aquifer: the number of words of the first that are found in the second. With `word` a word is found when it is one of the words of the aquifer's text (all of them, `skip` plays no part there). With `part` it is found when it stands anywhere in that text, made small, also inside a longer word. Nothing is found in a missing text.
+**Hits** of a text of the rock in a text of an aquifer: the number of words of the first that are found in the second. With `word` a word is found when it is one of the words of the aquifer's text (all of them, `skip` plays no part there). With `part` it is found when it stands anywhere in that text, made small, also inside a longer word. That text is not cut, and keeps its blanks and commas. Nothing is found in a missing text.
 
 **Rule.**
 
@@ -134,9 +145,9 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 3. The aquifer with the highest score is chosen, among equals the first in the list.
 4. The class is 3 when its factor is below 1,000, 2 from 1,000 to 1,500 with both ends, 1 above 1,500, and missing when the factor is missing. Class 1 lets most water in.
 
-**Answer.** The number of the aquifer and its score, or 0 and 0 when none is left. The class, or missing. `open`: true when another aquifer has the same score and another class, where a missing class is another class than 1, 2 and 3.
+**Answer.** The number of the aquifer and its score, or 0 and 0 when none is left. The class, or missing. `open`: true when another aquifer that is allowed and has fit above 0 has the same score and another class. A missing class is another class than 1, 2 and 3, and the same as a missing one.
 
-**Refused:** 1. *Factor*: that of any aquifer, allowed or not.
+**Refused:** 1. *Long*: too many aquifers or numbers in `may`, or a text that is too long. 2. *May*: a number in it out of range. 3. *Factor*: that of any aquifer, allowed or not.
 
 *Code*: `how` = `part`, `skip` = 0, `once` = 0, and a missing text is the word `None` or `nan`.
 
@@ -161,20 +172,25 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 5. Factor 0 or 999: class 3. 1,000 and 1,500: 2. 1,501: 1. Missing: missing.
 6. Group and age missing, name QX, one aquifer with `principal` missing, `major` Rock, factor 2,000: 0, 0, missing, false.
 7. SHALE with H, L and `may` = 2 only: 0, 0, missing, false.
-8. A factor of 10,001: *Factor*.
+8. A factor of 10,001: *Factor*. With 1,000,001 in `may` too: *May*.
+9. *`open` and `may`.* SHALE with H and K = Shale, Shale, Eocene, 1,200. `may` = 1: 1, 2, 3, false. `may` = 1, 2: 1, 2, 3, true. `may` = 1, 1, 7: as for 1.
+10. *`open` without a factor.* SHALE with Shale / Shale without a factor, then H: 1, 2, missing, true. With both factors missing: 1, 2, missing, false.
+11. *Only the space is a blank.* SHALE, a tab, LIMESTONE is one word: with L, H 0, 0, missing, false.
+12. *Age.* SHALE of age EOCENE OF EOCENE with H. Recommended: 1, 3, 3, false. Code: 1, 4, 3, false.
+13. *Not across a cut.* SANDSTONE with `principal` and `major` both Sand/stone: 0, 0, missing, false, also with `part`.
 
 ## 5. Recharge potential (entry 160)
 
-**Input.** For each pixel of one grid: whether it is in the `region`, its drainage `density` (a whole number in any one unit), `lineament`, 1 for a fracture of the rock and 0 for none, and `rock`, the class 1 to 3 of section 4. The last three can be missing. `limits` = `own`, or two whole numbers `lo` and `hi`.
+**Input.** For each pixel of one grid: whether it is in the `region`, its drainage `density` (a whole number in any one unit, from -10^15 to 10^15), `lineament`, 1 for a fracture of the rock and 0 for none, and `rock`, the class 1 to 3 of section 4. The last three can be missing. `limits` = `own`, or two whole numbers `lo` and `hi`, each from -10^15 to 10^15. There are at most 10^9 pixels. The range of a density is asked for in all pixels, also outside the region.
 
 **Rule.**
 
-1. With `own`, `lo` and `hi` are the smallest and largest density of the pixels in the region that have one.
+1. With `own`, `lo` and `hi` are the smallest and largest density of the pixels in the region that have one, also of those without a `lineament` or a `rock`. If there is none, no pixel has a potential.
 2. A pixel outside the region, or with one of the three missing, has no potential.
 3. The *score* of the density d is 1 when 1,000 · (d - `lo`) ≤ 334 · (`hi` - `lo`), else 2 when 1,000 · (d - `lo`) ≤ 667 · (`hi` - `lo`), else 3.
 4. With a lineament the potential is 1. Without one it depends on the product of score and `rock`: 1 or 2 gives **1, high**; 3 or 4 gives **2, medium**; 6 or 9 gives **3, low**.
 
-**Refused:** 1. *Limits*: `lo` above `hi`.
+**Refused:** 1. *Long*: too many pixels. 2. *Bounds*: `lo` or `hi` out of range. 3. *Limits*: `lo` above `hi`. 4. *Density*: out of range.
 
 *Code*: `own`. It multiplies by 10 for a lineament and lists the products 10, 20, 30, 40, 60 and 90 as high, which is all that can come out. A missing class of rock is 0 there and gives 0, not "missing". With `lo` = `hi` everything has score 1, as Earth Engine gives 0 for a division by 0.
 
@@ -190,17 +206,22 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 4. A pixel outside with density 0, then 500 and 1000 with rock 2: missing, 1, 3. The one outside does not set `lo`. With `lo` = 0 and `hi` = 1000 the last two are 2, 3.
 5. `lo` = `hi` = 5, rock 2, densities -5, 9, 5: 1, 3, 1.
 6. One of the three missing, also under a lineament: missing.
-7. `lo` = 2 and `hi` = 1: *Limits*.
+7. `lo` = 2 and `hi` = 1: *Limits*. `lo` = 10^15 + 1 and `hi` = 1: *Bounds*. A density of 10^15 + 1 outside the region: *Density*, and with `lo` = 2 and `hi` = 1 *Limits*.
+8. *Own limits from a pixel without a potential.* Densities 0, 500, 1000, the first without a class of rock, the others with rock 2: missing, 2, 3. Without the first the answer for 500 would be 1. It is the same when the first has a rock and no `lineament`.
 
 ## 6. CLART class (entry 161)
 
-**Input.** For each pixel: whether it is in the `region`, its potential of section 5 or missing, and `T`, the square of the tangent of its slope, a fraction ≥ 0 or missing. `gap` = `leave` or `fill`. `top` = `own`, or a slope in hundredths of a percent, 0 to 1,000,000.
+**Input.** For each pixel: whether it is in the `region`, its potential of section 5 or missing, and `T`, the square of the tangent of its slope, or missing. `T` is a fraction from 0 to 242,000,000, and its denominator in lowest terms is at most 1.6 · 10^25. There are at most 10^9 pixels. The range of `T` is asked for in all of them, also outside the region. `gap` = `leave` or `fill`. `top` = `own`, or a slope in hundredths of a percent, 0 to 1,000,000.
 
-`T` comes from heights in cm and two sizes on the ground in mm for each row, `east` and `south`, by the definition of program C of [native/forest_maps](../additionality/rule_1.md), section 8: `gx` = 10 (right - left) / (2 `east`), or 10 (right - own) / `east` and 10 (own - left) / `east` when only one neighbour is there; `gy` in the same way with the pixels below and above and `south`; missing when the own height or both neighbours in one direction are missing. Then `T` = `gx`² + `gy`². The slope in percent is 100 · √`T`. No angle and no root is needed.
+**`T` from heights.** This is a question of its own, with its own refusals. Input: a map with `H` rows and `W` columns, each from 1 to 40,000, row 0 in the north and column 0 in the west; a height for each pixel, from -100,000 to 1,000,000 cm, or missing; and for each row `east` and `south`, each from 1,000 to 1,000,000 mm.
+
+`T` comes from the heights and the two sizes on the ground in mm for each row, `east` and `south`, by the definition of program C of [native/forest_maps](../additionality/rule_1.md), section 8: `gx` = 10 (right - left) / (2 `east`), or 10 (right - own) / `east` and 10 (own - left) / `east` when only one neighbour is there; `gy` in the same way with the pixels below and above and `south`; missing when the own height or both neighbours in one direction are missing. Then `T` = `gx`² + `gy`². The slope in percent is 100 · √`T`. No angle and no root is needed. A neighbour beyond the map is not there, and one with a missing height is not there either.
+
+*Refused:* 1. *Size*: `H` or `W` out of range. 2. *Lists*: `east` or `south` does not have `H` numbers. 3. *Ground*: one of these out of range. 4. *Map*: a wrong number of rows or columns. 5. *Height*: out of range. Every `T` that comes out is in the range above: the largest is 2 · 11,000².
 
 **Rule.**
 
-1. `Tm` is the largest `T` of the pixels in the region that have one, or 0 without any. With a given `top` it is (`top` / 10,000)².
+1. `Tm` is the largest `T` of the pixels in the region that have one, also of those without a potential, or 0 without any. With a given `top` it is (`top` / 10,000)².
 2. For each pixel, the first that holds:
    1. outside the region, or potential or `T` missing: missing;
    2. 100 · `T` > 9 · `Tm`: **5**;
@@ -211,7 +232,7 @@ In whole numbers: with L in thousandths of a mm and `area` in cm², plain is nea
 
 So the limits are at 20%, 25% and 30% of the steepest slope. Names in the style of the map: 1 good recharge, 2 moderate recharge, 3 surface water harvesting, 4 regeneration, 5 high runoff zone.
 
-**Refused:** 1. *Top*: out of its range.
+**Refused:** 1. *Long*: too many pixels. 2. *Top*: out of its range. 3. *Slope*: a `T` out of range.
 
 > **CHOICE, `gap`.** *Code*: `leave` ([#69](https://github.com/fplaunchpad/core-stack-backend/issues/69)): potential 1 and 3 between 20% and 25% have no class. We recommend `fill`.
 >
@@ -229,10 +250,12 @@ So the limits are at 20%, 25% and 30% of the steepest slope. Names in the style 
 4. Potential 1. Slopes 0.1 and 3: 1 5. Slopes 0.1 and 0.4: 4 5, for the same 0.1. With `top` = 4,000, which is 40%: 4 5 for both pairs.
 5. A pixel outside with slope 1, one inside with 0.1: missing, 5. The inside pixel is the steepest itself.
 6. Heights 0, 300, 1,200 cm in each of two rows, `east` = `south` = 30,000: `T` in a row is 1/100, 1/25, 9/100, from one, two and one neighbour. With potential 1: 100 · 1/100 = 1 is above 9 · 9/100 = 0.81, so all are 5.
+7. *The steepest pixel has no potential.* Slope 1 without a potential, slope 0.1 with potential 1: missing, 1. By itself the second would be 5.
+8. *Ranges.* Heights 1,000,000 and -100,000 in the first row, twice -100,000 in the second, sizes 1,000 mm: the first pixel has `T` = 242,000,000, which is taken. `T` = 242,000,001: *Slope*, and with `top` = 1,000,001 *Top*. A height of 1,000,001: *Height*.
 
 ## 7. Yield of an aquifer from a text (entry 22)
 
-**Input.** A list of texts, each can be missing. `take` = `top` or `middle`.
+**Input.** A list of at most 1,000,000 texts, each of at most 10,000 characters or missing. `take` = `top` or `middle`.
 
 **Rule.** Blanks at both ends of a text are taken off. A missing text is the empty text. Then the text has to be one of these 37, letter for letter. The yield is in ten-thousandths.
 
@@ -246,7 +269,7 @@ One number is the yield itself. Of two, `top` gives the highest, and `middle` ha
 
 **Answer.** A yield or missing for each text. An empty list gives an empty list.
 
-**Refused:** 1. *Text*: a text that is not in the table, with its place in the list from 1. The first such text is named.
+**Refused:** 1. *Long*: too many texts, or a text that is too long before the blanks are taken off. 2. *Text*: a text that is not in the table, with its place in the list from 1. The first such text is named. No yield is given then, also not for the texts before it.
 
 > **CHOICE, `take`.** *Code*: `top` ([#898](https://github.com/fplaunchpad/core-stack-backend/issues/898)). A higher yield makes the change of the wells smaller.
 >
@@ -258,13 +281,14 @@ One number is the yield itself. Of two, `top` gives the highest, and `middle` ha
 
 1. `top`: `Upto 2%`, ` 2-3% `, `8 - 18%`, `-`, missing, `Not Explored`, `0.08`, `Upto 5-2%`: 200, 300, 1,800, missing, missing, missing, 800, 500.
 2. `middle`: `Upto 2%`, `2-3%`, `8 - 18%`, `1-1.5%`, `1-2.5`: 200, 250, 1,300, 125, 175.
-3. `-`, `2 - 3%`, `x`: *Text* 2, for the blanks inside. `upto 2%`: *Text* 1.
+3. `-`, `2 - 3%`, `x`: *Text* 2, for the blanks inside. `upto 2%`: *Text* 1. `Upto 2%` with a tab after it: *Text* 1.
+4. A text of 10,001 blanks: *Long*. One of 10,000 blanks: missing.
 
 ## 8. What a reader of the figures has to look at
 
-1. **The weighted drainage density is an index.** It is always below the plain one with `times` 1. A stream of order 1 counts six times as much as one of order 11.
+1. **The weighted drainage density is an index.** With `times` 1 it is at most 60/385 of the plain one, and 0 with it. A stream of order 1 counts six times as much as one of order 11.
 2. **Potential and CLART class are ranks inside one region**, with `own`. Two tehsils cannot be compared, and the same field can change its class at the border of a tehsil.
-3. **A lineament outweighs everything**: dense drainage and tight rock under it are still "high".
+3. **A lineament outweighs dense drainage and tight rock**: they are still "high" under it. It does not outweigh a missing density or class.
 4. **One steep pixel**, right or wrong in the height map, moves all limits of section 6.
 5. **A watershed without streams on the map has density 0**, the best score for recharge. That can also mean that the map of streams has a gap there.
 6. **A rock gets a class as soon as one word fits.** A score of 1 says little. `open` shows only exact ties.

@@ -51,12 +51,19 @@ def share(P, Q, outline):
                 if inside((P[0] + (s + t) / 2 * d[0], P[1] + (s + t) / 2 * d[1]), outline)), F(0))
 
 
+def size(outlines, more=0):
+    """outlines, parts, rings and corners"""
+    return more + sum(1 + sum(1 + len(r) for r in part) for o in outlines for part in o)
+
+
 def density(outline, lines, kx, ky, area, times):
+    if size([outline]) + sum(1 + sum(1 + len(p) for p in l) for _, l in lines) > 10 ** 8: return "Long"
     if not (1 <= kx <= 120_000_000 and 1 <= ky <= 120_000_000): return "Scale"
     if not 0 <= area <= 10 ** 17: return "Area"
     for x, y in [p for part in outline for r in part for p in r] + [p for _, l in lines for s in l for p in s]:
         if abs(x) > 180 * DEG or abs(y) > 60 * DEG: return "Corner"
     if times not in (1, 100): return "Times"
+    if any(abs(o) > 10 ** 6 for o, _ in lines): return "Order"
     L = [F(0)] * 12
     for order, line in lines:
         for part in line:
@@ -84,6 +91,7 @@ def enters(P, Q, x0, x1, y0, y1):
 
 
 def paint(items, side, edge, take):
+    if size([o for o, _ in items], len(items)) > 10 ** 8: return "Long"
     if not 1 <= side <= DEG: return "Side"
     pts = [p for o, _ in items for part in o for r in part for p in r]
     if any(abs(x) > 180 * DEG or abs(y) > 60 * DEG for x, y in pts): return "Corner"
@@ -130,6 +138,9 @@ def found(rock, aq, how, skip, once):
 
 def rock_class(rock, aquifers, may=None, how="word", skip=1, once=1):
     """rock: (group, name, age). aquifers: (principal, major, age, factor). Answer: number, score, class, open"""
+    texts = [*rock] + [t for a in aquifers for t in a[:3]]
+    if len(aquifers) > 10 ** 6 or len(may or ()) > 10 ** 6 or any(t is not M and len(t) > 10_000 for t in texts): return "Long"
+    if any(abs(k) > 10 ** 6 for k in may or ()): return "May"
     if any(f is not M and not 0 <= f <= 10_000 for *_, f in aquifers): return "Factor"
     g, n, a = rock; best = (0, 0); every = []
     for j, (pr, ma, ag, fac) in enumerate(aquifers, 1):
@@ -150,7 +161,10 @@ def by_factor(f):
 
 def recharge(pixels, limits="own"):
     """pixels: (region, density, lineament, rock)"""
+    if len(pixels) > 10 ** 9: return "Long"
+    if limits != "own" and max(map(abs, limits)) > 10 ** 15: return "Bounds"
     if limits != "own" and limits[0] > limits[1]: return "Limits"
+    if any(d is not M and abs(d) > 10 ** 15 for _, d, _, _ in pixels): return "Density"
     known = [d for g, d, _, _ in pixels if g and d is not M]
     lo, hi = (min(known, default=0), max(known, default=0)) if limits == "own" else limits
     out = []
@@ -159,6 +173,15 @@ def recharge(pixels, limits="own"):
         s = 1 if 1000 * (d - lo) <= 334 * (hi - lo) else 2 if 1000 * (d - lo) <= 667 * (hi - lo) else 3
         out.append(1 if l == 1 or s * k <= 2 else 2 if s * k <= 4 else 3)
     return out
+
+
+def heights(H, W, h, east, south):
+    """the reason to refuse a map of heights, or nothing"""
+    if not (1 <= H <= 40_000 and 1 <= W <= 40_000): return "Size"
+    if len(east) != H or len(south) != H: return "Lists"
+    if any(not 1000 <= v <= 10 ** 6 for v in [*east, *south]): return "Ground"
+    if len(h) != H or any(len(r) != W for r in h): return "Map"
+    if any(v is not M and not -100_000 <= v <= 10 ** 6 for r in h for v in r): return "Height"
 
 
 def steep(h, east, south):
@@ -179,6 +202,9 @@ def steep(h, east, south):
 
 def clart(pixels, gap="leave", top="own"):
     """pixels: (region, recharge, T)"""
+    if len(pixels) > 10 ** 9: return "Long"
+    if top != "own" and not 0 <= top <= 10 ** 6: return "Top"
+    if any(t is not M and not (0 <= t <= 242_000_000 and F(t).denominator <= 16 * 10 ** 24) for _, _, t in pixels): return "Slope"
     ts = [t for g, _, t in pixels if g and t is not M]
     T = max(ts, default=F(0)) if top == "own" else F(top, 10_000) ** 2
     out = []
@@ -201,6 +227,7 @@ NONE = {"", "-", "Not Explored"}
 
 
 def yields(texts, take="top"):
+    if len(texts) > 10 ** 6 or any(t is not M and len(t) > 10_000 for t in texts): return "Long"
     out = []
     for i, t in enumerate(texts, 1):
         t = "" if t is M else t.strip(" ")

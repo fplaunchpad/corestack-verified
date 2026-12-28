@@ -26,6 +26,31 @@ def angle(x, y):
     return floor(v + .5) % 360000
 
 
+def right(x, y, answer, sure):
+    """whether an aspect and its mark are allowed. pi to 40 places, the tangent by its series: a check"""
+    from fractions import Fraction as F
+    v, h = exact_near(x, y)
+    if sure: return answer == near(1000 * v) % 360000
+    k = near(1000 * v - F(1, 2))                      # the half step nearest to v is k + 1/2, in thousandths
+    return abs(v - (k + F(1, 2)) / 1000) < h and answer == k
+
+
+def exact_near(x, y):
+    """the angle in degrees to about 30 places, for 0 < x much smaller than y"""
+    from fractions import Fraction as F
+    t = F(x, y); assert 0 < t < F(1, 1000)
+    pi = F(31415926535897932384626433832795028841971, 10 ** 40)
+    return (t - t ** 3 / 3 + t ** 5 / 5 - t ** 7 / 7) * 180 / pi, F(1, 10 ** 9)
+
+
+def refused(maps, percent=0):
+    """maps: (pixels, largest value). Each reason in all maps before the next"""
+    if any(len(v) > 10 ** 9 for v, _ in maps): return "Size"
+    if any(not 1 <= w <= 10 ** 12 for v, _ in maps for _, w in v): return "Weight"
+    if any(x is not M and abs(x) > most for v, most in maps for x, _ in v): return "Value"
+    if type(percent) is not int or not 0 <= percent <= 100: return "Percent"
+
+
 def known(vals, zero):
     return [(v, w) for v, w in vals if v is not M and not (zero == "missing" and v == 0)]
 
@@ -78,6 +103,7 @@ NAMES = {"topsoil": {v: [k] for k, v in TOP.items()}, "subsoil": {v: [k] for k, 
 
 
 def profile(variable, text, drains="from0"):
+    if len(text) > 10_000: return "Long"
     if variable == "drainage": t = {v: [k] for k, v in DRAIN[drains].items()}
     elif variable in NAMES: t = NAMES[variable]
     else: return "Variable"

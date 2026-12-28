@@ -77,4 +77,4 @@ Single modules were loaded from the checkout with stand-ins for Django and Celer
 
 **Only read:** `generate_vector` of 157, which has the same loop as 32; the script of soil for all India; `site_properties.py`, which others ran for the issues that are quoted.
 
-[runs/examples.py](runs/examples.py) checks the worked examples of both rules, 143 comparisons, with [rule_1.py](runs/rule_1.py) and [rule_2.py](runs/rule_2.py). These were written by the author of the rules, so they find slips and no misreading.
+[runs/examples.py](runs/examples.py) checks the worked examples of both rules, 180 comparisons, with [rule_1.py](runs/rule_1.py) and [rule_2.py](runs/rule_2.py). These were written by the author of the rules, so they find slips and no misreading. [runs/second.py](runs/second.py) asks the second program, [reference/sites](../../../reference/sites/README.md), for the examples on its doubts that need no range which it lacks: 27 comparisons, and all agree.
