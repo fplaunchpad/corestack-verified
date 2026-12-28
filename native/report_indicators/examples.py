@@ -255,6 +255,15 @@ ok('3: differ, then blank', worse(d((1, M), (2, M)), [(1, 1, 1, 1, 1)]), M, 3, M
 ok('6: A blank, C absent', share([(1, M, 1)], None), M, 4, 1, 1, M, 4); ok('6: A absent, C blank', [6, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, M], M, 1, 0, 1, M, 1); ok('8: values differ, C absent', soil(None, None)[:7] + layer(d(V, [*V[:10], V[10] + 1])) + [0], *[M, 3] * 4); ok('8: values absent, C blank', soil(None, M), *[M, 1] * 4)
 ok('9: year differs, then blank', loss(d((1, M, 1), (2, M, 1)), [(1, 1, 1)], 0), M, 3, 1, 3, M, 3, M, 3); ok('9: year blank, then differs', loss(d((M, 1, 1), (M, 2, 1)), [(1, 1, 1)], 0), M, 4, 1, 3, M, 4, M, 4); ok('12: no line for one, no labels for the other', ask(12, 0, 0, 3, [1, 2, 3], 0, [], [(2, []), (3, M)]), *[M, 2] * 5, *[M, 5] * 5, *[M, 4] * 5)
 
+# {1 Numbers that other programs take for a mark, and long lists}  Here only M is one, wherever any number may stand.
+SIGNS = [-1, -2, -99, -999, -9999, -99999, -32768, -2 ** 31, -2 ** 63, -3, 4, 9, 99, 127, 128, 255, 999, 9999, 32767, 65535, 2 ** 31 - 1, 2 ** 32 - 1, 2 ** 63 - 1, M - 1, M + 1, -M]
+for v in SIGNS:
+    ok(f'cell {v}', cells([(1, v)], 1), v, 0); ok(f'{v} and M differ', cells([(1, v), (1, M)], 1), M, 3); ok(f'landform {v}', [51, v], 6, M); ok(f'{v} is read', [21, 0, 2, 1, v, 1, 5], v, 5); ok(f'{v} is a mark', [21, 1, v, 3, 1, v, 1, 5, 0, v], M, 5, M)
+    ok(f'{v} is written', [22, 0, 0, 2, v, M], 1, v, 0, 0); ok(f'{v} is written for M', [22, 1, v, 2, 5, M], 1, 5, 1, v); ok(f'{v} upstream', ask(7, 0, 0, 1, 1, 0, [], [(1, [v, 7, v])], [(1, 3)]), 2, 0, 3, 0); ok(f'{v} upstream alone', ask(7, 0, 0, 1, 1, 0, [], [(1, [v])], [(1, 3)]), 1, 0, 3, 0)
+    ok(f'label {v}', ask(12, 0, 0, 1, 1, 0, [], [(1, [v, 0, v])]), 1, 0, 0, 0, 0, 0, 0, 0, 2, 0)
+for n in (100_001, 1_000_001): says(f'a list of {n}, upstream', ask(7, 0, 0, 1, 1, 0, [], [(1, [5] * n)], [(1, 3)]), 12); ok(f'{n} values to write', [22, 0, 0, n, *[5] * n], *[1, 5] * n); ok(f'{n} values to read', [21, 0, n, *[1, 5] * n], *[5] * n); ok(f'{n} lines', cells([(1, 5)] * n, 1), 5, 0); ok(f'{n} lines in a second layer', ask(7, 0, 0, 1, 1, 0, [], [(1, [2])], [(1, 3)] * n), 1, 0, 3, 0)
+for n in (100_001, 1_000_001): says(f'a list of {n} labels', ask(12, 0, 0, 1, 1, 0, [], [(1, [1] * n)]), 12); says(f'a list of {n} streams', ask(10, 0, 0, 1, 1, 0, [], [(1, [1] * n)]), 12); ok(f'a name of {n} signs', [5, 1, n, *[97] * n], M, 6); ok(f'{n} marks', [21, n, *[7] * n, 1, 1, 7], M)
+
 # {1 What stands between words}
 for c, name in ((' ', 'a blank'), ('\t', 'a tab'), ('\r', 'a return'), (' \t \r', 'several')): E.append((name, '51' + c + '7' + c, '0 6 -1000000000000'))
 for c in '\x00\x0b\x0c\x1f,;.\xa0\u2003': E.append((f'sign {ord(c)} between', '51' + c + '7', '2'))

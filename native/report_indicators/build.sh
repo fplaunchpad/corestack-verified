@@ -22,7 +22,9 @@ export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
 VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
-while read -r known file; do
+# A path with a blank at its end could name another file than the one whose checksum is taken.
+for file in "$VOX" "$PYTHON" "$native" "$(command -v z3)"; do case "$file" in *[!A-Za-z0-9_./+@-]*) echo "a path with other signs than letters, digits and _ . / + @ -: '$file'"; exit 1 ;; esac; done
+while IFS= read -r line; do known=${line%% *}; file=${line#* }
   sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); echo "$file $sum"; [ "$sum" = "$known" ] || other="$other $file $sum"
 done <<END
 9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0 $VOX
@@ -278,6 +280,401 @@ let (percents_are @ total) (u : unit) :
   Rule_spec.percent_of_def 0Z; Rule_spec.percent_of_def 1Z; Rule_spec.percent_of_def 2Z; Rule_spec.percent_of_def 3Z; Rule_spec.percent_of_def 4Z; Rule_spec.percent_of_def 5Z; Rule_spec.percent_of_def 6Z; Rule_spec.percent_of_def 7Z; Rule_spec.percent_of_def 8Z; Rule_spec.percent_of_def 9Z;
   Rule_spec.percent_of_def 10Z; Rule_spec.percent_of_def 11Z; Rule_spec.percent_of_def 12Z
 END
+# What each word of the second statement means, and each word of section 2, as an equation: plain.ml, names_plain.ml, the words of text_laws.ml and
+# whole_laws.ml, text_spec.ml, cell_spec.ml, and [all_up], which the laws above ask for. So a word that says less, or that says something else in the definition and in the
+# second statement alike, ends the build. Only Bigint of the library of OCaml is opened, for its signs.
+cat > build/report_indicators/words.ml <<'END'
+open Bigint
+(* Plain: the numbers of a line and of its answer. *)
+let (gone_is @ total) (u : unit) : {u : unit | Plain.gone () === (-1_000_000_000_000Z)} = ()
+let (amount_is @ total) (l : t option list) : {u : unit | Plain.amount l === (match l with [] -> 0Z | _ :: rest -> Plain.amount rest + 1Z)} = Plain.amount_def l
+let (number_at_is @ total) (l : t option list) (i : t) : {u : unit | Plain.number_at l i === (match l with [] -> 0Z | w :: rest -> if i <= 0Z then (match w with None -> Plain.gone () | Some v -> v) else Plain.number_at rest (i - 1Z))} = Plain.number_at_def l i
+let (odd_at_is @ total) (l : t option list) (i : t) : {u : unit | Plain.odd_at l i === (match l with [] -> false | w :: rest -> if i <= 0Z then (match w with None -> true | Some _ -> false) else Plain.odd_at rest (i - 1Z))} = Plain.odd_at_def l i
+let (size_is @ total) (a : t list) : {u : unit | Plain.size a === (match a with [] -> 0Z | _ :: rest -> Plain.size rest + 1Z)} = Plain.size_def a
+let (out_is @ total) (a : t list) (i : t) : {u : unit | Plain.out a i === (match a with [] -> 0Z | v :: rest -> if i <= 0Z then v else Plain.out rest (i - 1Z))} = Plain.out_def a i
+let (outside_is @ total) (low : t) (v : t) (high : t) : {u : unit | Plain.outside low v high === (v < low || high < v)} = ()
+let (behind_line_is @ total) (l : t option list) (p : t) (f : t) : {u : unit | Plain.behind_line l p f === (if not (f < 0Z) then (if Plain.amount l < p + 1Z + f then -1Z else p + 1Z + f)
+      else
+      let count = Plain.number_at l (p + 1Z) in
+      if Plain.amount l <= p + 1Z || Plain.odd_at l (p + 1Z) then -1Z
+      else if count = Plain.gone () then p + 2Z
+      else if count < 0Z || Plain.amount l < p + 2Z + count then -1Z
+      else p + 2Z + count)} = Plain.behind_line_def l p f
+let (behind_lines_is @ total) (l : t option list) (p : t) (f : t) (m : t) : {u : unit | Plain.behind_lines l p f m === (if m <= 0Z then p else let next = Plain.behind_line l p f in if next < 0Z then -1Z else Plain.behind_lines l next f (m - 1Z))} = Plain.behind_lines_def l p f m
+let (behind_layer_is @ total) (l : t option list) (p : t) (f : t) : {u : unit | Plain.behind_layer l p f === (if p < 0Z || Plain.amount l <= p || Plain.odd_at l p then -1Z
+      else if Plain.number_at l p = 0Z then p + 1Z
+      else if Plain.number_at l p <> 1Z || Plain.amount l <= p + 1Z || Plain.odd_at l (p + 1Z) || Plain.number_at l (p + 1Z) < 0Z then -1Z
+      else Plain.behind_lines l (p + 2Z) f (Plain.number_at l (p + 1Z)))} = Plain.behind_layer_def l p f
+let (first_shape_is @ total) (kind : t) (n : t) : {u : unit | Plain.first_shape kind n === (if kind = 7Z || kind = 10Z || kind = 12Z then -1Z else if kind = 2Z || kind = 4Z then 1Z else if kind = 3Z then 2Z else if kind = 9Z then 3Z else if kind = 8Z then 11Z else 1Z + n)} = Plain.first_shape_def kind n
+let (second_shape_is @ total) (kind : t) : {u : unit | Plain.second_shape kind === (if kind = 4Z || kind = 9Z then 2Z else if kind = 3Z then 4Z else 1Z)} = Plain.second_shape_def kind
+let (has_second_is @ total) (kind : t) : {u : unit | Plain.has_second kind === (not (kind = 2Z || kind = 10Z || kind = 11Z || kind = 12Z))} = Plain.has_second_def kind
+let (first_layer_is @ total) (l : t option list) : {u : unit | Plain.first_layer l === (6Z + Plain.number_at l 4Z + (if Plain.number_at l 0Z = 11Z then Plain.number_at l 5Z else 0Z))} = Plain.first_layer_def l
+let (second_layer_is @ total) (l : t option list) : {u : unit | Plain.second_layer l === (Plain.behind_layer l (Plain.first_layer l) (Plain.first_shape (Plain.number_at l 0Z) (Plain.number_at l 5Z)))} = Plain.second_layer_def l
+let (is_watershed_line_is @ total) (l : t option list) : {u : unit | Plain.is_watershed_line l === (let kind = Plain.number_at l 0Z in let v (i : t) = Plain.number_at l i in
+      6Z <= Plain.amount l && not (Plain.odd_at l 0Z || Plain.odd_at l 4Z || Plain.odd_at l 5Z)
+      && (kind = 2Z || kind = 3Z || kind = 4Z || (6Z <= kind && kind <= 12Z))
+      && (v 1Z = 0Z || not (kind = 2Z || kind = 10Z || kind = 12Z)) && (v 2Z = 0Z || kind = 3Z || kind = 8Z || kind = 11Z)
+      && 1Z <= v 4Z && 0Z <= v 5Z && (v 5Z = 0Z || kind = 6Z || kind = 11Z)
+      && (if Plain.has_second kind then Plain.behind_layer l (Plain.second_layer l) (Plain.second_shape kind) else Plain.second_layer l) = Plain.amount l)} = Plain.is_watershed_line_def l
+let (pairs_fine_is @ total) (l : t option list) (i : t) : {u : unit | Plain.pairs_fine l i === (Plain.amount l <= i || ((Plain.number_at l i = 0Z || Plain.number_at l i = 1Z) && Plain.pairs_fine l (i + 2Z)))} = Plain.pairs_fine_def l i
+let (is_question_is @ total) (l : t option list) : {u : unit | Plain.is_question l === (let kind = Plain.number_at l 0Z in let v (i : t) = Plain.number_at l i in let n = Plain.amount l in
+      if kind = 5Z then 3Z <= n && not (Plain.odd_at l 2Z) && n = 3Z + v 2Z
+      else if kind = 51Z then n = 2Z
+      else if kind = 21Z then
+      2Z <= n && not (Plain.odd_at l 1Z) && 0Z <= v 1Z && 3Z + v 1Z <= n && not (Plain.odd_at l (2Z + v 1Z)) && n = 3Z + v 1Z + 2Z * v (2Z + v 1Z) && Plain.pairs_fine l (3Z + v 1Z)
+      else if kind = 22Z then 4Z <= n && not (Plain.odd_at l 3Z) && n = 4Z + v 3Z && (v 1Z = 1Z || (v 1Z = 0Z && v 2Z = 0Z))
+      else Plain.is_watershed_line l)} = Plain.is_question_def l
+let (bad_first_is @ total) (kind : t) (a : t) : {u : unit | Plain.bad_first kind a === (if kind = 2Z || kind = 10Z || kind = 12Z then false else if kind = 4Z then a <= -1Z || 101Z <= a else Plain.outside 0Z a 1Z)} = Plain.bad_first_def kind a
+let (bad_second_is @ total) (kind : t) (b : t) : {u : unit | Plain.bad_second kind b === ((kind = 3Z && Plain.outside 0Z b 100_000_000_000_000Z) || (kind = 8Z && Plain.outside 0Z b 1_000_000_000Z) || (kind = 11Z && (b <= 1999Z || 2101Z <= b)))} = Plain.bad_second_def kind b
+let (some_outside_is @ total) (l : t option list) (i : t) (stop : t) (low : t) (high : t) : {u : unit | Plain.some_outside l i stop low high === (i < stop && (Plain.outside low (Plain.number_at l i) high || Plain.some_outside l (i + 1Z) stop low high))} = Plain.some_outside_def l i stop low high
+let (some_gone_is @ total) (l : t option list) (i : t) (stop : t) : {u : unit | Plain.some_gone l i stop === (i < stop && (Plain.number_at l i = Plain.gone () || Plain.some_gone l (i + 1Z) stop))} = Plain.some_gone_def l i stop
+let (some_long_is @ total) (l : t option list) (p : t) (f : t) (m : t) (most : t) : {u : unit | Plain.some_long l p f m most === (0Z < m && (most < Plain.number_at l (p + 1Z) || Plain.some_long l (Plain.behind_line l p f) f (m - 1Z) most))} = Plain.some_long_def l p f m most
+let (too_large_is @ total) (l : t option list) (p : t) (f : t) (most : t) : {u : unit | Plain.too_large l p f most === (Plain.number_at l p <> 0Z && (10_000_001Z <= Plain.number_at l (p + 1Z) || (f < 0Z && Plain.some_long l (p + 2Z) f (Plain.number_at l (p + 1Z)) most)))} = Plain.too_large_def l p f most
+let (stands_in_is @ total) (l : t option list) (y : t) (i : t) (stop : t) : {u : unit | Plain.stands_in l y i stop === (i < stop && ((not (Plain.odd_at l i) && Plain.number_at l i = y) || Plain.stands_in l y (i + 1Z) stop))} = Plain.stands_in_def l y i stop
+let (some_twice_is @ total) (l : t option list) (i : t) (stop : t) : {u : unit | Plain.some_twice l i stop === (i < stop && ((not (Plain.odd_at l i) && Plain.stands_in l (Plain.number_at l i) (i + 1Z) stop) || Plain.some_twice l (i + 1Z) stop))} = Plain.some_twice_def l i stop
+let (highest_is @ total) (kind : t) (is_second : bool) (j : t) : {u : unit | Plain.highest kind is_second j === (if kind = 3Z || kind = 4Z || kind = 6Z || kind = 9Z then 100_000_000_000_000Z
+      else if kind = 8Z then (if is_second then 100_000_000_000_000Z else 1_000_000_000Z)
+      else if kind = 10Z then 10_000_000_000Z
+      else if kind = 11Z then (if j < 1Z then 10_000_000_000Z else 100_000_000_000_000Z)
+      else if kind = 7Z && is_second then 1_000_000_000Z
+      else -1Z)} = Plain.highest_def kind is_second j
+let (bad_value_is @ total) (l : t option list) (i : t) (high : t) : {u : unit | Plain.bad_value l i high === (Plain.odd_at l i || (Plain.number_at l i <> Plain.gone () && 0Z <= high && Plain.outside 0Z (Plain.number_at l i) high))} = Plain.bad_value_def l i high
+let (some_bad_is @ total) (l : t option list) (i : t) (stop : t) (kind : t) (is_second : bool) (j : t) : {u : unit | Plain.some_bad l i stop kind is_second j === (i < stop && (Plain.bad_value l i (Plain.highest kind is_second j) || Plain.some_bad l (i + 1Z) stop kind is_second (j + 1Z)))} = Plain.some_bad_def l i stop kind is_second j
+let (some_bad_entry_is @ total) (l : t option list) (i : t) (stop : t) (high : t) : {u : unit | Plain.some_bad_entry l i stop high === (i < stop && (Plain.bad_value l i high || Plain.some_bad_entry l (i + 1Z) stop high))} = Plain.some_bad_entry_def l i stop high
+let (some_bad_line_is @ total) (l : t option list) (p : t) (f : t) (m : t) (kind : t) (is_second : bool) : {u : unit | Plain.some_bad_line l p f m kind is_second === (0Z < m
+      && (Plain.number_at l p <= 0Z
+      || (if f < 0Z then Plain.some_bad_entry l (p + 2Z) (Plain.behind_line l p f) (Plain.highest kind is_second 0Z) else Plain.some_bad l (p + 1Z) (Plain.behind_line l p f) kind is_second 0Z)
+      || Plain.some_bad_line l (Plain.behind_line l p f) f (m - 1Z) kind is_second))} = Plain.some_bad_line_def l p f m kind is_second
+let (bad_layer_is @ total) (l : t option list) (p : t) (f : t) (kind : t) (is_second : bool) : {u : unit | Plain.bad_layer l p f kind is_second === (Plain.number_at l p <> 0Z && Plain.some_bad_line l (p + 2Z) f (Plain.number_at l (p + 1Z)) kind is_second)} = Plain.bad_layer_def l p f kind is_second
+let (some_odd_word_is @ total) (l : t option list) (i : t) (stop : t) : {u : unit | Plain.some_odd_word l i stop === (i < stop && (Plain.odd_at l i || Plain.some_odd_word l (i + 1Z) stop))} = Plain.some_odd_word_def l i stop
+let (wrong_is @ total) (l : t option list) (why : t) : {u : unit | Plain.wrong l why === (let kind = Plain.number_at l 0Z in let v (i : t) = Plain.number_at l i in let n = Plain.amount l in
+      if kind = 5Z then (if why = 11Z then Plain.outside 1Z (v 1Z) 4Z else why = 13Z && Plain.some_odd_word l 3Z n)
+      else if kind = 51Z then why = 13Z && Plain.odd_at l 1Z
+      else if kind = 21Z then (if why = 11Z then Plain.some_gone l 2Z (2Z + v 1Z) else why = 13Z && Plain.some_odd_word l (3Z + v 1Z) n)
+      else if kind = 22Z then
+      (if why = 11Z then v 1Z = 1Z && v 2Z = Plain.gone () else if why = 13Z then Plain.some_odd_word l 4Z n else why = 14Z && v 1Z = 1Z && not (Plain.some_odd_word l 4Z n) && Plain.stands_in l (v 2Z) 4Z n)
+      else
+      let one = Plain.first_layer l in let two = Plain.second_layer l in let f = Plain.first_shape kind (v 5Z) in let g = Plain.second_shape kind in
+      let most = if kind = 12Z then 60Z else 1_000Z in
+      if why = 11Z then Plain.bad_first kind (v 1Z) || Plain.bad_second kind (v 2Z) || Plain.some_outside l 6Z (6Z + v 4Z) 1Z (v 3Z)
+      else if why = 12Z then
+      100_001Z <= v 3Z || 101Z <= v 5Z || Plain.too_large l one f most || (Plain.has_second kind && Plain.too_large l two g most) || (kind = 11Z && Plain.some_twice l (6Z + v 4Z) one)
+      else why = 13Z && ((kind = 11Z && Plain.some_outside l (6Z + v 4Z) one 2000Z 2100Z) || Plain.bad_layer l one f kind false || (Plain.has_second kind && Plain.bad_layer l two g kind true)))} = Plain.wrong_def l why
+let (none_holds_is @ total) (l : t option list) (from : t) (last : t) : {u : unit | Plain.none_holds l from last === (last < from || (not (Plain.wrong l from) && Plain.none_holds l (from + 1Z) last))} = Plain.none_holds_def l from last
+let (is_refused_is @ total) (l : t option list) (why : t) : {u : unit | Plain.is_refused l why === (11Z <= why && why <= 14Z && Plain.wrong l why && Plain.none_holds l 11Z (why - 1Z))} = Plain.is_refused_def l why
+let (is_accepted_is @ total) (l : t option list) : {u : unit | Plain.is_accepted l === (Plain.none_holds l 11Z 14Z)} = Plain.is_accepted_def l
+let (last_line_is @ total) (l : t option list) (p : t) (f : t) (m : t) (key : t) : {u : unit | Plain.last_line l p f m key === (if m <= 0Z then -1Z else let later = Plain.last_line l (Plain.behind_line l p f) f (m - 1Z) key in if 0Z <= later then later else if Plain.number_at l p = key then p else -1Z)} = Plain.last_line_def l p f m key
+let (home_is @ total) (v : Plain.view) : {u : unit | Plain.home v === (Plain.last_line v.l (v.p + 2Z) v.f (Plain.number_at v.l (v.p + 1Z)) v.key)} = Plain.home_def v
+let (runs_differ_is @ total) (l : t option list) (i : t) (k : t) (n : t) : {u : unit | Plain.runs_differ l i k n === (0Z < n && (Plain.number_at l i <> Plain.number_at l k || Plain.runs_differ l (i + 1Z) (k + 1Z) (n - 1Z)))} = Plain.runs_differ_def l i k n
+let (field_differs_is @ total) (l : t option list) (f : t) (j : t) (q : t) (h : t) : {u : unit | Plain.field_differs l f j q h === (Plain.number_at l (q + 1Z + j) <> Plain.number_at l (h + 1Z + j) || (f < 0Z && Plain.runs_differ l (q + 2Z) (h + 2Z) (Plain.number_at l (h + 1Z))))} = Plain.field_differs_def l f j q h
+let (some_other_is @ total) (l : t option list) (p : t) (f : t) (m : t) (key : t) (j : t) (h : t) : {u : unit | Plain.some_other l p f m key j h === (0Z < m && ((Plain.number_at l p = key && Plain.field_differs l f j p h) || Plain.some_other l (Plain.behind_line l p f) f (m - 1Z) key j h))} = Plain.some_other_def l p f m key j h
+let (seen_is @ total) (v : Plain.view) (j : t) : {u : unit | Plain.seen v j === (Plain.number_at v.l (Plain.home v + 1Z + j))} = Plain.seen_def v j
+let (why_is @ total) (v : Plain.view) (j : t) : {u : unit | Plain.why v j === (if Plain.number_at v.l v.p = 0Z then 1Z
+      else if Plain.home v < 0Z then 2Z
+      else if Plain.some_other v.l (v.p + 2Z) v.f (Plain.number_at v.l (v.p + 1Z)) v.key j (Plain.home v) then 3Z
+      else if Plain.seen v j = Plain.gone () then 4Z
+      else 0Z)} = Plain.why_def v j
+let (first_why_is @ total) (v : Plain.view) (j : t) (stop : t) : {u : unit | Plain.first_why v j stop === (if stop <= j then 0Z else if Plain.why v j <> 0Z then Plain.why v j else Plain.first_why v (j + 1Z) stop)} = Plain.first_why_def v j stop
+let (or_else_is @ total) (r : t) (s : t) : {u : unit | Plain.or_else r s === (if r = 0Z then s else r)} = ()
+let (known_count_is @ total) (v : Plain.view) (j : t) (stop : t) : {u : unit | Plain.known_count v j stop === (if stop <= j then 0Z else Plain.known_count v (j + 1Z) stop + (if Plain.why v j = 0Z then 1Z else 0Z))} = Plain.known_count_def v j stop
+let (known_total_is @ total) (v : Plain.view) (j : t) (stop : t) : {u : unit | Plain.known_total v j stop === (if stop <= j then 0Z else Plain.known_total v (j + 1Z) stop + (if Plain.why v j = 0Z then Plain.seen v j else 0Z))} = Plain.known_total_def v j stop
+let (why_years_is @ total) (v : Plain.view) (gaps : t) (j : t) (stop : t) : {u : unit | Plain.why_years v gaps j stop === (if stop <= j then 5Z else if gaps = 1Z && 1Z <= Plain.known_count v j stop then 0Z else Plain.first_why v j stop)} = Plain.why_years_def v gaps j stop
+let (is_figure_is @ total) (a : t list) (o : t) (reason : t) (v : t) : {u : unit | Plain.is_figure a o reason v === (Plain.out a (o + 1Z) = reason && Plain.out a o = (if reason = 0Z then v else Plain.gone ()))} = Plain.is_figure_def a o reason v
+let (is_nearest_is @ total) (p : t) (q : t) (r : t) : {u : unit | Plain.is_nearest p q r === (2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q)} = Plain.is_nearest_def p q r
+let (is_quotient_is @ total) (a : t list) (o : t) (reason : t) (p : t) (q : t) : {u : unit | Plain.is_quotient a o reason p q === (Plain.out a (o + 1Z) = reason && (if reason = 0Z then Plain.is_nearest p q (Plain.out a o) else Plain.out a o = Plain.gone ()))} = Plain.is_quotient_def a o reason p q
+let (worse_says_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.worse_says l x y a o === (let lost = Plain.seen x 0Z + Plain.seen x 1Z in let fewer = Plain.seen y 0Z + Plain.seen y 1Z + Plain.seen y 2Z in let is_less = Plain.number_at l 1Z = 1Z in let limit = Plain.number_at l 2Z in
+      Plain.is_figure a o (Plain.or_else (Plain.first_why x 0Z 2Z) (Plain.first_why y 0Z 3Z)) (fewer + lost)
+      && Plain.is_figure a (o + 2Z) (Plain.or_else (Plain.first_why x 0Z 2Z) (if is_less then Plain.first_why y 0Z 3Z else Plain.why y 3Z))
+      (if lost <= limit || (if is_less then fewer else Plain.seen y 3Z) <= limit then 0Z else 1Z))} = Plain.worse_says_def l x y a o
+let (trees_say_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.trees_say l x y a o === (Plain.is_figure a o (Plain.why x 0Z) (Plain.seen x 0Z) && Plain.is_figure a (o + 2Z) (Plain.why y 0Z) (Plain.seen y 0Z) && Plain.is_figure a (o + 4Z) (Plain.why y 1Z) (Plain.seen y 1Z)
+      && Plain.is_quotient a (o + 6Z) (Plain.why y 0Z) (Plain.number_at l 1Z * Plain.seen y 0Z) 100Z)} = Plain.trees_say_def l x y a o
+let (shares_say_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.shares_say l x y a o === (let n = Plain.number_at l 5Z in let area = Plain.seen x 0Z in let k = Plain.known_count x 1Z (n + 1Z) in
+      Plain.is_quotient a o (if Plain.why x 0Z <> 0Z then Plain.why x 0Z else if area = 0Z then 5Z else Plain.why_years x (Plain.number_at l 1Z) 1Z (n + 1Z)) (10_000Z * Plain.known_total x 1Z (n + 1Z)) (k * area)
+      && Plain.out a (o + 2Z) = k && Plain.out a (o + 3Z) = n
+      && Plain.is_quotient a (o + 4Z) (Plain.or_else (Plain.why x 0Z) (Plain.or_else (Plain.why y 0Z) (if area = 0Z then 5Z else 0Z))) (10_000Z * Plain.seen y 0Z) area)} = Plain.shares_say_def l x y a o
+let (comes_again_is @ total) (l : t option list) (y : t) (i : t) (stop : t) : {u : unit | Plain.comes_again l y i stop === (i < stop && (Plain.number_at l i = y || Plain.comes_again l y (i + 1Z) stop))} = Plain.comes_again_def l y i stop
+let (last_ones_is @ total) (l : t option list) (w : t) (i : t) (stop : t) : {u : unit | Plain.last_ones l w i stop === (if stop <= i then 0Z else Plain.last_ones l w (i + 1Z) stop + (if Plain.number_at l i = w || Plain.comes_again l (Plain.number_at l i) (i + 1Z) stop then 0Z else 1Z))} = Plain.last_ones_def l w i stop
+let (first_entry_is @ total) (x : Plain.view) : {u : unit | Plain.first_entry x === (Plain.home x + 2Z)} = Plain.first_entry_def x
+let (end_entry_is @ total) (x : Plain.view) : {u : unit | Plain.end_entry x === (Plain.home x + 2Z + Plain.seen x 0Z)} = Plain.end_entry_def x
+let (why_list_is @ total) (x : Plain.view) : {u : unit | Plain.why_list x === (Plain.or_else (Plain.why x 0Z) (if Plain.some_gone x.l (Plain.first_entry x) (Plain.end_entry x) then 4Z else 0Z))} = Plain.why_list_def x
+let (upstream_says_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.upstream_says l x y a o === (Plain.is_figure a o (Plain.why_list x) (Plain.last_ones l x.key (Plain.first_entry x) (Plain.end_entry x))
+      && (if Plain.number_at l 1Z = 1Z && Plain.why y 0Z = 4Z then Plain.is_figure a (o + 2Z) 0Z 0Z else Plain.is_figure a (o + 2Z) (Plain.why y 0Z) (Plain.seen y 0Z)))} = Plain.upstream_says_def l x y a o
+let (some_fall_is @ total) (x : Plain.view) (i : t) : {u : unit | Plain.some_fall x i === (i <= 10Z && (Plain.seen x i < Plain.seen x (i - 1Z) || Plain.some_fall x (i + 1Z)))} = Plain.some_fall_def x i
+let (last_low_is @ total) (x : Plain.view) (edge : t) (t : t) (i : t) : {u : unit | Plain.last_low x edge t i === (if i <= 0Z then 0Z else let v = Plain.seen x (i - 1Z) in if v < t || (v = t && edge = 0Z) then i else Plain.last_low x edge t (i - 1Z))} = Plain.last_low_def x edge t i
+let (stair_is @ total) (i : t) : {u : unit | Plain.stair i === (if i = 0Z then 0Z else if i = 1Z then 5Z else if i = 11Z then 95Z else if i = 12Z then 100Z else 10Z * (i - 1Z))} = Plain.stair_def i
+let (nutrient_says_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.nutrient_says l x y a o === (let t = Plain.number_at l 2Z in let i = Plain.last_low x (Plain.number_at l 1Z) t 11Z in
+      let below = Plain.seen x (i - 1Z) in let above = Plain.seen x i in
+      let missing = Plain.first_why x 0Z 11Z in let falls = if Plain.some_fall x 1Z then 5Z else 0Z in
+      let reason = Plain.or_else missing falls in
+      let whole = if i = 0Z || i = 11Z then 1Z else above - below in
+      let parts = if i = 0Z then 0Z else if i = 11Z then 100Z else Plain.stair i * (above - t) + Plain.stair (i + 1Z) * (t - below) in
+      Plain.is_quotient a o reason (100Z * parts) whole && Plain.is_figure a (o + 2Z) reason (Plain.stair i) && Plain.is_figure a (o + 4Z) reason (Plain.stair (i + 1Z))
+      && Plain.is_quotient a (o + 6Z) (Plain.or_else missing (Plain.or_else (Plain.why y 0Z) falls)) (parts * Plain.seen y 0Z) (100Z * whole))} = Plain.nutrient_says_def l x y a o
+let (loss_says_is @ total) (l : t option list) (x : Plain.view) (y : Plain.view) (a : t list) (o : t) : {u : unit | Plain.loss_says l x y a o === (let k = Plain.known_count x 0Z 3Z in let all = Plain.known_total x 0Z 3Z in let reason = Plain.why_years x (Plain.number_at l 1Z) 0Z 3Z in
+      let nothing = if all = 0Z then 5Z else 0Z in
+      Plain.is_quotient a o reason all k && Plain.out a (o + 2Z) = k && Plain.out a (o + 3Z) = 3Z
+      && Plain.is_quotient a (o + 4Z) (Plain.or_else reason (Plain.or_else (Plain.why y 0Z) nothing)) (10_000Z * (k * Plain.seen y 0Z)) all
+      && Plain.is_quotient a (o + 6Z) (Plain.or_else reason (Plain.or_else (Plain.why y 1Z) nothing)) (10_000Z * (k * Plain.seen y 1Z)) all)} = Plain.loss_says_def l x y a o
+let (added_is @ total) (l : t option list) (i : t) (stop : t) : {u : unit | Plain.added l i stop === (if stop <= i then 0Z else Plain.added l (i + 1Z) stop + Plain.number_at l i)} = Plain.added_def l i stop
+let (streams_say_is @ total) (l : t option list) (x : Plain.view) (a : t list) (o : t) : {u : unit | Plain.streams_say l x a o === (Plain.is_figure a o (Plain.why_list x) (Plain.added l (Plain.first_entry x) (Plain.end_entry x)))} = Plain.streams_say_def l x a o
+let (turn_of_is @ total) (l : t option list) (y : t) (i : t) (n : t) : {u : unit | Plain.turn_of l y i n === (if n <= i then -1Z else if Plain.number_at l (6Z + Plain.number_at l 4Z + i) = y then i else Plain.turn_of l y (i + 1Z) n)} = Plain.turn_of_def l y i n
+let (has_area_is @ total) (l : t option list) (x : Plain.view) (y : t) : {u : unit | Plain.has_area l x y === (let i = Plain.turn_of l y 0Z (Plain.number_at l 5Z) in 0Z <= i && Plain.why x (i + 1Z) = 0Z)} = Plain.has_area_def l x y
+let (year_back_is @ total) (l : t option list) (x : Plain.view) (y : t) (low : t) : {u : unit | Plain.year_back l x y low === (if y < low then 0Z else if Plain.has_area l x y then y else Plain.year_back l x (y - 1Z) low)} = Plain.year_back_def l x y low
+let (ever_says_is @ total) (l : t option list) (x : Plain.view) (a : t list) (o : t) : {u : unit | Plain.ever_says l x a o === (let e = Plain.number_at l 2Z in let y = Plain.year_back l x e (if Plain.number_at l 1Z = 1Z then 2000Z else e) in
+      if y = 0Z then Plain.is_figure a o (Plain.why x 0Z) (10_000Z * Plain.seen x 0Z) && Plain.out a (o + 2Z) = (if Plain.why x 0Z = 0Z then 0Z else Plain.gone ())
+      else Plain.is_figure a o 0Z (Plain.seen x (Plain.turn_of l y 0Z (Plain.number_at l 5Z) + 1Z)) && Plain.out a (o + 2Z) = y)} = Plain.ever_says_def l x a o
+let (within_is @ total) (l : t option list) (i : t) (stop : t) (low : t) (high : t) : {u : unit | Plain.within l i stop low high === (if stop <= i then 0Z else Plain.within l (i + 1Z) stop low high + (if Plain.outside low (Plain.number_at l i) high then 0Z else 1Z))} = Plain.within_def l i stop low high
+let (weeks_say_is @ total) (l : t option list) (x : Plain.view) (a : t list) (o : t) : {u : unit | Plain.weeks_say l x a o === (let i = Plain.first_entry x in let stop = Plain.end_entry x in let reason = Plain.or_else (Plain.why x 0Z) (if stop <= i then 5Z else 0Z) in
+      Plain.is_figure a o reason (Plain.within l i stop 0Z 0Z) && Plain.is_figure a (o + 2Z) reason (Plain.within l i stop 1Z 1Z) && Plain.is_figure a (o + 4Z) reason (Plain.within l i stop 2Z 2Z)
+      && Plain.is_figure a (o + 6Z) reason (Plain.within l i stop 3Z 3Z) && Plain.is_figure a (o + 8Z) reason (stop - i - Plain.within l i stop 0Z 3Z))} = Plain.weeks_say_def l x a o
+let (block_is @ total) (kind : t) : {u : unit | Plain.block kind === (if kind = 2Z || kind = 10Z then 2Z else if kind = 11Z then 3Z else if kind = 3Z || kind = 7Z then 4Z else if kind = 6Z then 6Z else if kind = 12Z then 10Z else 8Z)} = Plain.block_def kind
+let (block_says_is @ total) (l : t option list) (w : t) (a : t list) (o : t) : {u : unit | Plain.block_says l w a o === (let kind = Plain.number_at l 0Z in
+      let x = { Plain.l = l; p = Plain.first_layer l; f = Plain.first_shape kind (Plain.number_at l 5Z); key = w } in let y = { Plain.l = l; p = Plain.second_layer l; f = Plain.second_shape kind; key = w } in
+      if kind = 2Z then Plain.is_figure a o (Plain.why x 0Z) (Plain.seen x 0Z)
+      else if kind = 3Z then Plain.worse_says l x y a o
+      else if kind = 4Z then Plain.trees_say l x y a o
+      else if kind = 6Z then Plain.shares_say l x y a o
+      else if kind = 7Z then Plain.upstream_says l x y a o
+      else if kind = 8Z then Plain.nutrient_says l x y a o
+      else if kind = 9Z then Plain.loss_says l x y a o
+      else if kind = 10Z then Plain.streams_say l x a o
+      else if kind = 11Z then Plain.ever_says l x a o
+      else Plain.weeks_say l x a o)} = Plain.block_says_def l w a o
+let (blocks_say_is @ total) (l : t option list) (i : t) (a : t list) (o : t) : {u : unit | Plain.blocks_say l i a o === (if Plain.number_at l 4Z <= i then Plain.size a = o else Plain.block_says l (Plain.number_at l (6Z + i)) a o && Plain.blocks_say l (i + 1Z) a (o + Plain.block (Plain.number_at l 0Z)))} = Plain.blocks_say_def l i a o
+let (reads_say_is @ total) (l : t option list) (i : t) (a : t list) (o : t) : {u : unit | Plain.reads_say l i a o === (if Plain.amount l <= i then Plain.size a = o
+      else
+      let x = Plain.number_at l (i + 1Z) in
+      Plain.out a o = (if Plain.number_at l i = 0Z || Plain.stands_in l x 2Z (2Z + Plain.number_at l 1Z) then Plain.gone () else x) && Plain.reads_say l (i + 2Z) a (o + 1Z))} = Plain.reads_say_def l i a o
+let (writes_say_is @ total) (l : t option list) (i : t) (a : t list) (o : t) : {u : unit | Plain.writes_say l i a o === (if Plain.amount l <= i then Plain.size a = o
+      else
+      let x = Plain.number_at l i in
+      (if x <> Plain.gone () then Plain.out a o = 1Z && Plain.out a (o + 1Z) = x else Plain.out a o = Plain.number_at l 1Z && Plain.out a (o + 1Z) = Plain.number_at l 2Z) && Plain.writes_say l (i + 1Z) a (o + 2Z))} = Plain.writes_say_def l i a o
+(* Names_plain: section 5. *)
+let (small_is @ total) (n : t) : {u : unit | Names_plain.small n === (96Z + n)} = ()
+let (capital_is @ total) (l : t list) : {u : unit | Names_plain.capital l === (match l with [] -> [] | c :: rest -> c - 32Z :: rest)} = Names_plain.capital_def l
+let (accessed_is @ total) (rest : t list) : {u : unit | Names_plain.accessed_ rest === (Names_plain.small 1Z :: Names_plain.small 3Z :: Names_plain.small 3Z :: Names_plain.small 5Z :: Names_plain.small 19Z :: Names_plain.small 19Z :: Names_plain.small 5Z :: Names_plain.small 4Z :: rest)} = Names_plain.accessed__def rest
+let (alluvial_is @ total) (rest : t list) : {u : unit | Names_plain.alluvial_ rest === (Names_plain.small 1Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: Names_plain.small 21Z :: Names_plain.small 22Z :: Names_plain.small 9Z :: Names_plain.small 1Z :: Names_plain.small 12Z :: rest)} = Names_plain.alluvial__def rest
+let (alluvium_is @ total) (rest : t list) : {u : unit | Names_plain.alluvium_ rest === (Names_plain.small 1Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: Names_plain.small 21Z :: Names_plain.small 22Z :: Names_plain.small 9Z :: Names_plain.small 21Z :: Names_plain.small 13Z :: rest)} = Names_plain.alluvium__def rest
+let (and_is @ total) (rest : t list) : {u : unit | Names_plain.and_ rest === (Names_plain.small 1Z :: Names_plain.small 14Z :: Names_plain.small 4Z :: rest)} = Names_plain.and__def rest
+let (assessed_is @ total) (rest : t list) : {u : unit | Names_plain.assessed_ rest === (Names_plain.small 1Z :: Names_plain.small 19Z :: Names_plain.small 19Z :: Names_plain.small 5Z :: Names_plain.small 19Z :: Names_plain.small 19Z :: Names_plain.small 5Z :: Names_plain.small 4Z :: rest)} = Names_plain.assessed__def rest
+let (broad_is @ total) (rest : t list) : {u : unit | Names_plain.broad_ rest === (Names_plain.small 2Z :: Names_plain.small 18Z :: Names_plain.small 15Z :: Names_plain.small 1Z :: Names_plain.small 4Z :: rest)} = Names_plain.broad__def rest
+let (clay_is @ total) (rest : t list) : {u : unit | Names_plain.clay_ rest === (Names_plain.small 3Z :: Names_plain.small 12Z :: Names_plain.small 1Z :: Names_plain.small 25Z :: rest)} = Names_plain.clay__def rest
+let (critical_is @ total) (rest : t list) : {u : unit | Names_plain.critical_ rest === (Names_plain.small 3Z :: Names_plain.small 18Z :: Names_plain.small 9Z :: Names_plain.small 20Z :: Names_plain.small 9Z :: Names_plain.small 3Z :: Names_plain.small 1Z :: Names_plain.small 12Z :: rest)} = Names_plain.critical__def rest
+let (data_is @ total) (rest : t list) : {u : unit | Names_plain.data_ rest === (Names_plain.small 4Z :: Names_plain.small 1Z :: Names_plain.small 20Z :: Names_plain.small 1Z :: rest)} = Names_plain.data__def rest
+let (drained_is @ total) (rest : t list) : {u : unit | Names_plain.drained_ rest === (Names_plain.small 4Z :: Names_plain.small 18Z :: Names_plain.small 1Z :: Names_plain.small 9Z :: Names_plain.small 14Z :: Names_plain.small 5Z :: Names_plain.small 4Z :: rest)} = Names_plain.drained__def rest
+let (excessively_is @ total) (rest : t list) : {u : unit | Names_plain.excessively_ rest === (Names_plain.small 5Z :: Names_plain.small 24Z :: Names_plain.small 3Z :: Names_plain.small 5Z :: Names_plain.small 19Z :: Names_plain.small 19Z :: Names_plain.small 9Z :: Names_plain.small 22Z :: Names_plain.small 5Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.excessively__def rest
+let (exploited_is @ total) (rest : t list) : {u : unit | Names_plain.exploited_ rest === (Names_plain.small 5Z :: Names_plain.small 24Z :: Names_plain.small 16Z :: Names_plain.small 12Z :: Names_plain.small 15Z :: Names_plain.small 9Z :: Names_plain.small 20Z :: Names_plain.small 5Z :: Names_plain.small 4Z :: rest)} = Names_plain.exploited__def rest
+let (hard_is @ total) (rest : t list) : {u : unit | Names_plain.hard_ rest === (Names_plain.small 8Z :: Names_plain.small 1Z :: Names_plain.small 18Z :: Names_plain.small 4Z :: rest)} = Names_plain.hard__def rest
+let (heavy_is @ total) (rest : t list) : {u : unit | Names_plain.heavy_ rest === (Names_plain.small 8Z :: Names_plain.small 5Z :: Names_plain.small 1Z :: Names_plain.small 22Z :: Names_plain.small 25Z :: rest)} = Names_plain.heavy__def rest
+let (hills_is @ total) (rest : t list) : {u : unit | Names_plain.hills_ rest === (Names_plain.small 8Z :: Names_plain.small 9Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: Names_plain.small 19Z :: rest)} = Names_plain.hills__def rest
+let (hilly_is @ total) (rest : t list) : {u : unit | Names_plain.hilly_ rest === (Names_plain.small 8Z :: Names_plain.small 9Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.hilly__def rest
+let (imperfectly_is @ total) (rest : t list) : {u : unit | Names_plain.imperfectly_ rest === (Names_plain.small 9Z :: Names_plain.small 13Z :: Names_plain.small 16Z :: Names_plain.small 5Z :: Names_plain.small 18Z :: Names_plain.small 6Z :: Names_plain.small 5Z :: Names_plain.small 3Z :: Names_plain.small 20Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.imperfectly__def rest
+let (loam_is @ total) (rest : t list) : {u : unit | Names_plain.loam_ rest === (Names_plain.small 12Z :: Names_plain.small 15Z :: Names_plain.small 1Z :: Names_plain.small 13Z :: rest)} = Names_plain.loam__def rest
+let (loamy_is @ total) (rest : t list) : {u : unit | Names_plain.loamy_ rest === (Names_plain.small 12Z :: Names_plain.small 15Z :: Names_plain.small 1Z :: Names_plain.small 13Z :: Names_plain.small 25Z :: rest)} = Names_plain.loamy__def rest
+let (moderately_is @ total) (rest : t list) : {u : unit | Names_plain.moderately_ rest === (Names_plain.small 13Z :: Names_plain.small 15Z :: Names_plain.small 4Z :: Names_plain.small 5Z :: Names_plain.small 18Z :: Names_plain.small 1Z :: Names_plain.small 20Z :: Names_plain.small 5Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.moderately__def rest
+let (mostly_is @ total) (rest : t list) : {u : unit | Names_plain.mostly_ rest === (Names_plain.small 13Z :: Names_plain.small 15Z :: Names_plain.small 19Z :: Names_plain.small 20Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.mostly__def rest
+let (no_is @ total) (rest : t list) : {u : unit | Names_plain.no_ rest === (Names_plain.small 14Z :: Names_plain.small 15Z :: rest)} = Names_plain.no__def rest
+let (not_is @ total) (rest : t list) : {u : unit | Names_plain.not_ rest === (Names_plain.small 14Z :: Names_plain.small 15Z :: Names_plain.small 20Z :: rest)} = Names_plain.not__def rest
+let (over_is @ total) (rest : t list) : {u : unit | Names_plain.over_ rest === (Names_plain.small 15Z :: Names_plain.small 22Z :: Names_plain.small 5Z :: Names_plain.small 18Z :: rest)} = Names_plain.over__def rest
+let (plains_is @ total) (rest : t list) : {u : unit | Names_plain.plains_ rest === (Names_plain.small 16Z :: Names_plain.small 12Z :: Names_plain.small 1Z :: Names_plain.small 9Z :: Names_plain.small 14Z :: Names_plain.small 19Z :: rest)} = Names_plain.plains__def rest
+let (poorly_is @ total) (rest : t list) : {u : unit | Names_plain.poorly_ rest === (Names_plain.small 16Z :: Names_plain.small 15Z :: Names_plain.small 15Z :: Names_plain.small 18Z :: Names_plain.small 12Z :: Names_plain.small 25Z :: rest)} = Names_plain.poorly__def rest
+let (rock_is @ total) (rest : t list) : {u : unit | Names_plain.rock_ rest === (Names_plain.small 18Z :: Names_plain.small 15Z :: Names_plain.small 3Z :: Names_plain.small 11Z :: rest)} = Names_plain.rock__def rest
+let (safe_is @ total) (rest : t list) : {u : unit | Names_plain.safe_ rest === (Names_plain.small 19Z :: Names_plain.small 1Z :: Names_plain.small 6Z :: Names_plain.small 5Z :: rest)} = Names_plain.safe__def rest
+let (sand_is @ total) (rest : t list) : {u : unit | Names_plain.sand_ rest === (Names_plain.small 19Z :: Names_plain.small 1Z :: Names_plain.small 14Z :: Names_plain.small 4Z :: rest)} = Names_plain.sand__def rest
+let (sandy_is @ total) (rest : t list) : {u : unit | Names_plain.sandy_ rest === (Names_plain.small 19Z :: Names_plain.small 1Z :: Names_plain.small 14Z :: Names_plain.small 4Z :: Names_plain.small 25Z :: rest)} = Names_plain.sandy__def rest
+let (semi_is @ total) (rest : t list) : {u : unit | Names_plain.semi_ rest === (Names_plain.small 19Z :: Names_plain.small 5Z :: Names_plain.small 13Z :: Names_plain.small 9Z :: rest)} = Names_plain.semi__def rest
+let (silt_is @ total) (rest : t list) : {u : unit | Names_plain.silt_ rest === (Names_plain.small 19Z :: Names_plain.small 9Z :: Names_plain.small 12Z :: Names_plain.small 20Z :: rest)} = Names_plain.silt__def rest
+let (silty_is @ total) (rest : t list) : {u : unit | Names_plain.silty_ rest === (Names_plain.small 19Z :: Names_plain.small 9Z :: Names_plain.small 12Z :: Names_plain.small 20Z :: Names_plain.small 25Z :: rest)} = Names_plain.silty__def rest
+let (slopes_is @ total) (rest : t list) : {u : unit | Names_plain.slopes_ rest === (Names_plain.small 19Z :: Names_plain.small 12Z :: Names_plain.small 15Z :: Names_plain.small 16Z :: Names_plain.small 5Z :: Names_plain.small 19Z :: rest)} = Names_plain.slopes__def rest
+let (sloppy_is @ total) (rest : t list) : {u : unit | Names_plain.sloppy_ rest === (Names_plain.small 19Z :: Names_plain.small 12Z :: Names_plain.small 15Z :: Names_plain.small 16Z :: Names_plain.small 16Z :: Names_plain.small 25Z :: rest)} = Names_plain.sloppy__def rest
+let (somewhat_is @ total) (rest : t list) : {u : unit | Names_plain.somewhat_ rest === (Names_plain.small 19Z :: Names_plain.small 15Z :: Names_plain.small 13Z :: Names_plain.small 5Z :: Names_plain.small 23Z :: Names_plain.small 8Z :: Names_plain.small 1Z :: Names_plain.small 20Z :: rest)} = Names_plain.somewhat__def rest
+let (valleys_is @ total) (rest : t list) : {u : unit | Names_plain.valleys_ rest === (Names_plain.small 22Z :: Names_plain.small 1Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: Names_plain.small 5Z :: Names_plain.small 25Z :: Names_plain.small 19Z :: rest)} = Names_plain.valleys__def rest
+let (very_is @ total) (rest : t list) : {u : unit | Names_plain.very_ rest === (Names_plain.small 22Z :: Names_plain.small 5Z :: Names_plain.small 18Z :: Names_plain.small 25Z :: rest)} = Names_plain.very__def rest
+let (well_is @ total) (rest : t list) : {u : unit | Names_plain.well_ rest === (Names_plain.small 23Z :: Names_plain.small 5Z :: Names_plain.small 12Z :: Names_plain.small 12Z :: rest)} = Names_plain.well__def rest
+let (is_gap_is @ total) (c : t) : {u : unit | Names_plain.is_gap c === (c = 32Z || c = 45Z || c = 95Z || c = 13Z || (9Z <= c && c <= 10Z))} = Names_plain.is_gap_def c
+let (is_sign_is @ total) (c : t) (d : t) : {u : unit | Names_plain.is_sign c d === (if 65Z <= c && c <= 90Z then c - 65Z = d - 97Z else c = d)} = Names_plain.is_sign_def c d
+let (fits_is @ total) (l : t option list) (i : t) (stop : t) (name : t list) (state : t) : {u : unit | Names_plain.fits l i stop name state === (if stop <= i then (match name with [] -> true | _ -> false)
+      else
+      let c = Plain.number_at l i in
+      if Names_plain.is_gap c then Names_plain.fits l (i + 1Z) stop name (if state = 0Z then 0Z else 2Z)
+      else
+      match name with
+      | [] -> false
+      | d :: rest -> if state = 2Z then (d = 32Z && (match rest with [] -> false | e :: rest -> Names_plain.is_sign c e && Names_plain.fits l (i + 1Z) stop rest 1Z)) else Names_plain.is_sign c d && Names_plain.fits l (i + 1Z) stop rest 1Z)} = Names_plain.fits_def l i stop name state
+let (reads_as_is @ total) (l : t option list) (name : t list) : {u : unit | Names_plain.reads_as l name === (Names_plain.fits l 3Z (Plain.amount l) name 0Z)} = Names_plain.reads_as_def l name
+let (aquifer_code_is @ total) (l : t option list) : {u : unit | Names_plain.aquifer_code l === (if Names_plain.reads_as l (Names_plain.hard_ (32Z :: Names_plain.rock_ [])) then 0Z
+      else if Names_plain.reads_as l (Names_plain.alluvium_ []) || Names_plain.reads_as l (Names_plain.alluvial_ []) then 1Z
+      else -1Z)} = Names_plain.aquifer_code_def l
+let (groundwater_code_is @ total) (l : t option list) : {u : unit | Names_plain.groundwater_code l === (if Names_plain.reads_as l (Names_plain.safe_ []) then 0Z
+      else if Names_plain.reads_as l (Names_plain.semi_ (32Z :: Names_plain.critical_ [])) then 1Z
+      else if Names_plain.reads_as l (Names_plain.critical_ []) then 2Z
+      else if Names_plain.reads_as l (Names_plain.over_ (32Z :: Names_plain.exploited_ [])) then 3Z
+      else if Names_plain.reads_as l (Names_plain.not_ (32Z :: Names_plain.assessed_ [])) || Names_plain.reads_as l (Names_plain.not_ (32Z :: Names_plain.accessed_ [])) then 4Z
+      else -1Z)} = Names_plain.groundwater_code_def l
+let (drainage_code_is @ total) (l : t option list) : {u : unit | Names_plain.drainage_code l === (if Names_plain.reads_as l (Names_plain.excessively_ (32Z :: Names_plain.drained_ [])) || Names_plain.reads_as l (Names_plain.somewhat_ (32Z :: Names_plain.excessively_ (32Z :: Names_plain.drained_ []))) then 0Z
+      else if Names_plain.reads_as l (Names_plain.well_ (32Z :: Names_plain.drained_ [])) || Names_plain.reads_as l (Names_plain.moderately_ (32Z :: Names_plain.well_ (32Z :: Names_plain.drained_ []))) then 1Z
+      else if Names_plain.reads_as l (Names_plain.poorly_ (32Z :: Names_plain.drained_ [])) || Names_plain.reads_as l (Names_plain.very_ (32Z :: Names_plain.poorly_ (32Z :: Names_plain.drained_ []))) then 2Z
+      else if Names_plain.reads_as l (Names_plain.imperfectly_ (32Z :: Names_plain.drained_ [])) then 3Z
+      else -1Z)} = Names_plain.drainage_code_def l
+let (texture_code_is @ total) (l : t option list) : {u : unit | Names_plain.texture_code l === (if Names_plain.reads_as l (Names_plain.sand_ []) || Names_plain.reads_as l (Names_plain.loamy_ (32Z :: Names_plain.sand_ [])) || Names_plain.reads_as l (Names_plain.sandy_ (32Z :: Names_plain.loam_ [])) then 0Z
+      else if Names_plain.reads_as l (Names_plain.silt_ []) || Names_plain.reads_as l (Names_plain.silt_ (32Z :: Names_plain.loam_ [])) || Names_plain.reads_as l (Names_plain.loam_ []) then 1Z
+      else if Names_plain.reads_as l (Names_plain.sandy_ (32Z :: Names_plain.clay_ (32Z :: Names_plain.loam_ []))) || Names_plain.reads_as l (Names_plain.silty_ (32Z :: Names_plain.clay_ (32Z :: Names_plain.loam_ []))) || Names_plain.reads_as l (Names_plain.clay_ (32Z :: Names_plain.loam_ [])) then 2Z
+      else if Names_plain.reads_as l (Names_plain.clay_ (32Z :: 40Z :: Names_plain.heavy_ (41Z :: []))) || Names_plain.reads_as l (Names_plain.silty_ (32Z :: Names_plain.clay_ [])) || Names_plain.reads_as l (Names_plain.clay_ []) || Names_plain.reads_as l (Names_plain.sandy_ (32Z :: Names_plain.clay_ [])) then 3Z
+      else -1Z)} = Names_plain.texture_code_def l
+let (name_says_is @ total) (l : t option list) (a : t list) : {u : unit | Names_plain.name_says l a === (let table = Plain.number_at l 1Z in
+      let code = if table = 1Z then Names_plain.aquifer_code l else if table = 2Z then Names_plain.groundwater_code l else if table = 3Z then Names_plain.drainage_code l else Names_plain.texture_code l in
+      let reason = if Names_plain.reads_as l [] || Names_plain.reads_as l (Names_plain.no_ (32Z :: Names_plain.data_ [])) then 4Z else if code < 0Z then 6Z else 0Z in
+      Plain.size a = 3Z && Plain.is_figure a 1Z reason code)} = Names_plain.name_says_def l a
+let (landform_says_is @ total) (l : t option list) (a : t list) : {u : unit | Names_plain.landform_says l a === ((
+      let code = Plain.number_at l 1Z in
+      if code = 0Z then a === 0Z :: 0Z :: 22Z :: Names_plain.capital (Names_plain.broad_ (32Z :: Names_plain.capital (Names_plain.sloppy_ (32Z :: Names_plain.and_ (32Z :: Names_plain.capital (Names_plain.hilly_ []))))))
+      else if code = 1Z then a === 0Z :: 0Z :: 13Z :: Names_plain.capital (Names_plain.mostly_ (32Z :: Names_plain.capital (Names_plain.plains_ [])))
+      else if code = 2Z then a === 0Z :: 0Z :: 24Z :: Names_plain.capital (Names_plain.mostly_ (32Z :: Names_plain.capital (Names_plain.hills_ (32Z :: Names_plain.and_ (32Z :: Names_plain.capital (Names_plain.valleys_ []))))))
+      else if code = 3Z then a === 0Z :: 0Z :: 23Z :: Names_plain.capital (Names_plain.broad_ (32Z :: Names_plain.capital (Names_plain.plains_ (32Z :: Names_plain.and_ (32Z :: Names_plain.capital (Names_plain.slopes_ []))))))
+      else if code = Plain.gone () then a === [ 0Z; 4Z; Plain.gone () ]
+      else a === [ 0Z; 6Z; Plain.gone () ]))} = Names_plain.landform_says_def l a
+let (answer_says_is @ total) (l : t option list) (a : t list) : {u : unit | Names_plain.answer_says l a === ((
+      let kind = Plain.number_at l 0Z in
+      Plain.out a 0Z = 0Z
+      && (if kind = 5Z then Names_plain.name_says l a else if kind = 51Z then Names_plain.landform_says l a else if kind = 21Z then Plain.reads_say l (3Z + Plain.number_at l 1Z) a 1Z
+      else if kind = 22Z then Plain.writes_say l 4Z a 1Z else Plain.blocks_say l 0Z a 1Z)))} = Names_plain.answer_says_def l a
+(* Whole_laws: a line and its answer, and all lines. *)
+let (kept_is @ total) (l : t option list) : {u : unit | Whole_laws.kept l === (match l with [] -> [] | w :: later -> (match w with Some v -> v :: Whole_laws.kept later | None -> Whole_laws.kept later))} = Whole_laws.kept_def l
+let (all_there_is @ total) (l : t option list) : {u : unit | Whole_laws.all_there l === (match l with [] -> true | w :: later -> (match w with Some _ -> Whole_laws.all_there later | None -> false))} = Whole_laws.all_there_def l
+let (line_right_is @ total) (t : Text_spec.text) (out : Text_spec.text) : {u : unit | Whole_laws.line_right t out === ((
+      let l = Text_laws.said (Text_spec.cut t) in let a = Whole_laws.kept (Text_laws.said (Text_spec.cut (Text_laws.bare out))) in
+      Text_laws.one_line out && Text_laws.neat 0 out && Text_laws.is_cut t (Text_spec.cut t) && Text_laws.is_cut (Text_laws.bare out) (Text_spec.cut (Text_laws.bare out)) && Whole_laws.all_there (Text_laws.said (Text_spec.cut (Text_laws.bare out)))
+      && (if not (Plain.is_question l) then a === [ 2Z ] else if Plain.is_accepted l then Names_plain.answer_says l a else Plain.size a = 1Z && Plain.is_refused l (Plain.out a 0Z))))} = Whole_laws.line_right_def t out
+let (all_right_is @ total) (l : Text_spec.text list) (out : Text_spec.text list) : {u : unit | Whole_laws.all_right l out === ((
+      match l, out with [], [] -> true | t :: l, o :: out -> Whole_laws.line_right t o && Whole_laws.all_right l out | _ -> false))} = Whole_laws.all_right_def l out
+let (all_says_is @ total) (b : Text_spec.characters) (l : Text_spec.text list) (out : Text_spec.text list) : {u : unit | Whole_laws.all_says b l out === ((out === Text_spec.output b && Text_laws.cut_into b l && Whole_laws.all_right l out))} = Whole_laws.all_says_def b l out
+(* Cell_spec: sections 1 and 2 of the definition, which the laws on missing values speak of. *)
+let (m_is @ total) (u : unit) : {u : unit | Cell_spec.m () === (-1_000_000_000_000Z)} = ()
+let (nearest_is @ total) (a : t) (b : t) : {u : unit | Cell_spec.nearest a b === ((2Z * a + b) / (2Z * b))} = Cell_spec.nearest_def a b
+let (one_if_is @ total) (b : bool) : {u : unit | Cell_spec.one_if b === (if b then 1Z else 0Z)} = Cell_spec.one_if_def b
+let (length_is @ total) (l : t list) : {u : unit | Cell_spec.length l === (match l with [] -> 0Z | _ :: rest -> 1Z + Cell_spec.length rest)} = Cell_spec.length_def l
+let (same_list_is @ total) (a : t list) (b : t list) : {u : unit | Cell_spec.same_list a b === (match a, b with [], [] -> true | v :: a, w :: b -> v = w && Cell_spec.same_list a b | _ -> false)} = Cell_spec.same_list_def a b
+let (same_value_is @ total) (a : Cell_spec.value) (b : Cell_spec.value) : {u : unit | Cell_spec.same_value a b === (match a, b with Cell_spec.Blank, Cell_spec.Blank -> true | Cell_spec.Num v, Cell_spec.Num w -> v = w | Cell_spec.Entries v, Cell_spec.Entries w -> Cell_spec.same_list v w | _ -> false)} = Cell_spec.same_value_def a b
+let (missing_is @ total) (why : t) : {u : unit | Cell_spec.missing why === ({ Cell_spec.value = Cell_spec.Blank; why })} = Cell_spec.missing_def why
+let (field_is @ total) (l : Cell_spec.value list) (j : t) : {u : unit | Cell_spec.field l j === (match l with [] -> Cell_spec.Blank | v :: rest -> if j <= 0Z then v else Cell_spec.field rest (j - 1Z))} = Cell_spec.field_def l j
+let (found_is @ total) (key : t) (j : t) (l : Cell_spec.line list) : {u : unit | Cell_spec.found key j l === (match l with [] -> [] | x :: rest -> if x.key = key then Cell_spec.field x.fields j :: Cell_spec.found key j rest else Cell_spec.found key j rest)} = Cell_spec.found_def key j l
+let (all_same_is @ total) (v : Cell_spec.value) (l : Cell_spec.value list) : {u : unit | Cell_spec.all_same v l === (match l with [] -> true | w :: rest -> Cell_spec.same_value v w && Cell_spec.all_same v rest)} = Cell_spec.all_same_def v l
+let (cell_is @ total) (layer : Cell_spec.layer) (key : t) (j : t) : {u : unit | Cell_spec.cell layer key j === (match layer with
+      | Cell_spec.Absent -> Cell_spec.missing 1Z
+      | Cell_spec.Lines l ->
+      (match Cell_spec.found key j l with
+      | [] -> Cell_spec.missing 2Z
+      | v :: rest -> if not (Cell_spec.all_same v rest) then Cell_spec.missing 3Z else (match v with Cell_spec.Blank -> Cell_spec.missing 4Z | Cell_spec.Num _ | Cell_spec.Entries _ -> { Cell_spec.value = v; why = 0Z })))} = Cell_spec.cell_def layer key j
+let (row_is @ total) (layer : Cell_spec.layer) (key : t) (j : t) (n : t) : {u : unit | Cell_spec.row layer key j n === (if j < n then Cell_spec.cell layer key j :: Cell_spec.row layer key (j + 1Z) n else [])} = Cell_spec.row_def layer key j n
+let (at_is @ total) (l : Cell_spec.cell list) (j : t) : {u : unit | Cell_spec.at l j === (match l with [] -> Cell_spec.missing 4Z | c :: rest -> if j <= 0Z then c else Cell_spec.at rest (j - 1Z))} = Cell_spec.at_def l j
+let (num_is @ total) (c : Cell_spec.cell) : {u : unit | Cell_spec.num c === (match c.value with Cell_spec.Num v -> v | Cell_spec.Blank | Cell_spec.Entries _ -> 0Z)} = Cell_spec.num_def c
+let (entries_is @ total) (c : Cell_spec.cell) : {u : unit | Cell_spec.entries c === (match c.value with Cell_spec.Entries l -> l | Cell_spec.Blank | Cell_spec.Num _ -> [])} = Cell_spec.entries_def c
+let (known_is @ total) (v : t) : {u : unit | Cell_spec.known v === ({ Cell_spec.v = v; reason = 0Z })} = Cell_spec.known_def v
+let (none_is @ total) (reason : t) : {u : unit | Cell_spec.none reason === ({ Cell_spec.v = Cell_spec.m (); reason })} = Cell_spec.none_def reason
+let (first_missing_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.first_missing l === (match l with [] -> 0Z | c :: rest -> if c.why <> 0Z then c.why else Cell_spec.first_missing rest)} = Cell_spec.first_missing_def l
+let (figure_is @ total) (cells : Cell_spec.cell list) (v : t) : {u : unit | Cell_spec.figure cells v === (let why = Cell_spec.first_missing cells in if why <> 0Z then Cell_spec.none why else Cell_spec.known v)} = Cell_spec.figure_def cells v
+let (figure_if_is @ total) (cells : Cell_spec.cell list) (answer : bool) (v : t) : {u : unit | Cell_spec.figure_if cells answer v === (let why = Cell_spec.first_missing cells in if why <> 0Z then Cell_spec.none why else if answer then Cell_spec.known v else Cell_spec.none 5Z)} = Cell_spec.figure_if_def cells answer v
+let (sum_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.sum l === (match l with [] -> 0Z | c :: rest -> Cell_spec.num c + Cell_spec.sum rest)} = Cell_spec.sum_def l
+let (places_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.places l === (match l with [] -> 0Z | _ :: rest -> 1Z + Cell_spec.places rest)} = Cell_spec.places_def l
+let (knowns_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.knowns l === (match l with [] -> 0Z | c :: rest -> Cell_spec.one_if (c.why = 0Z) + Cell_spec.knowns rest)} = Cell_spec.knowns_def l
+let (known_sum_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.known_sum l === (match l with [] -> 0Z | c :: rest -> (if c.why = 0Z then Cell_spec.num c else 0Z) + Cell_spec.known_sum rest)} = Cell_spec.known_sum_def l
+let (gap_reason_is @ total) (gaps : t) (l : Cell_spec.cell list) : {u : unit | Cell_spec.gap_reason gaps l === (if Cell_spec.places l = 0Z then 5Z else if gaps = 1Z then (if Cell_spec.knowns l = 0Z then Cell_spec.first_missing l else 0Z) else Cell_spec.first_missing l)} = Cell_spec.gap_reason_def gaps l
+let (is_in_is @ total) (v : t) (l : t list) : {u : unit | Cell_spec.is_in v l === (match l with [] -> false | w :: rest -> v = w || Cell_spec.is_in v rest)} = Cell_spec.is_in_def v l
+let (read_marks_is @ total) (marks : t list) (l : t list) : {u : unit | Cell_spec.read_marks marks l === (match l with [] -> [] | x :: rest -> (if Cell_spec.is_in x marks then Cell_spec.m () else x) :: Cell_spec.read_marks marks rest)} = Cell_spec.read_marks_def marks l
+let (write_marks_is @ total) (marked : bool) (mark : t) (l : t list) : {u : unit | Cell_spec.write_marks marked mark l === (match l with
+      | [] -> []
+      | x :: rest -> if x <> Cell_spec.m () then 1Z :: x :: Cell_spec.write_marks marked mark rest else if marked then 1Z :: mark :: Cell_spec.write_marks marked mark rest else 0Z :: 0Z :: Cell_spec.write_marks marked mark rest)} = Cell_spec.write_marks_def marked mark l
+let (all_up_is @ total) (l : Cell_spec.cell list) : {u : unit | Row_laws.all_up l === (match l with [] -> true | c :: rest -> 0Z <= Cell_spec.num c && Row_laws.all_up rest)} = Row_laws.all_up_def l
+END
+# The same for characters, which are numbers of the machine.
+cat > build/report_indicators/letters.ml <<'END'
+let (at_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.at b i === (match Vox_iarray.at b i with Some c -> Maps_spec.code_of c | None -> -1)} = Text_spec.at_def b i
+let (line_end_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.line_end b i === (if 0 <= i && i < Iarray.length b && Text_spec.at b i <> 10 then Text_spec.line_end b (i + 1) else i)} = Text_spec.line_end_def b i
+let (chars_is @ total) (b : Text_spec.characters) (i : int) (stop : int) : {u : unit | Text_spec.chars b i stop === (if 0 <= i && i < stop then Text_spec.at b i :: Text_spec.chars b (i + 1) stop else [])} = Text_spec.chars_def b i stop
+let (lines_from_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.lines_from b i === (if 0 <= i && i < Iarray.length b then begin
+      let e : int = Text_spec.line_end b i in
+      Text_spec.chars b i e :: (if i <= e && e < Iarray.length b then Text_spec.lines_from b (e + 1) else [])
+      end else [])} = Text_spec.lines_from_def b i
+let (blank_is @ total) (c : int) : {u : unit | Text_spec.blank c === (c = 32 || c = 9 || c = 13)} = Text_spec.blank_def c
+let (cut_is @ total) (t : Text_spec.text) : {u : unit | Text_spec.cut t === (match t with [] -> [ [] ] | c :: later -> (match Text_spec.cut later with [] -> [] | w :: more -> if Text_spec.blank c then [] :: w :: more else (c :: w) :: more))} = Text_spec.cut_def t
+let (is_digit_is @ total) (c : int) : {u : unit | Text_spec.is_digit c === (48 <= c && c <= 57)} = Text_spec.is_digit_def c
+let (digit_is @ total) (c : int) : {u : unit | Text_spec.digit c === (Bigint.of_int (c - 48))} = Text_spec.digit_def c
+let (digits_from_is @ total) (v : Bigint.t) (w : Text_spec.text) : {u : unit | Text_spec.digits_from v w === (match w with [] -> Some v | c :: later -> if Text_spec.is_digit c then Text_spec.digits_from (Bigint.add (Bigint.mul 10Z v) (Text_spec.digit c)) later else None)} = Text_spec.digits_from_def v w
+let (number_in_is @ total) (w : Text_spec.text) : {u : unit | Text_spec.number_in w === (match w with
+      | [] -> None
+      | c :: later -> if c = 45 then (match later with [] -> None | _ -> (match Text_spec.digits_from 0Z later with Some v -> Some (Bigint.sub 0Z v) | None -> None)) else Text_spec.digits_from 0Z w)} = Text_spec.number_in_def w
+let (words_of_is @ total) (l : Text_spec.text list) : {u : unit | Text_spec.words_of l === (match l with [] -> [] | w :: later -> (match w with [] -> Text_spec.words_of later | _ -> Text_spec.number_in w :: Text_spec.words_of later))} = Text_spec.words_of_def l
+let (last_digit_is @ total) (v : Bigint.t) : {u : unit | Text_spec.last_digit v === (48 + (match Bigint.to_int_opt (Bigint.modulo v 10Z) with Some d -> d | None -> 0))} = Text_spec.last_digit_def v
+let (digits_is @ total) (v : Bigint.t) (rest : Text_spec.text) : {u : unit | Text_spec.digits v rest === (if Bigint.( < ) v 10Z then Text_spec.last_digit v :: rest else Text_spec.digits (Bigint.div v 10Z) (Text_spec.last_digit v :: rest))} = Text_spec.digits_def v rest
+let (written_is @ total) (v : Bigint.t) (rest : Text_spec.text) : {u : unit | Text_spec.written v rest === (if Bigint.( < ) v 0Z then 45 :: Text_spec.digits (Bigint.neg v) rest else Text_spec.digits v rest)} = Text_spec.written_def v rest
+let (line_text_is @ total) (l : Bigint.t list) : {u : unit | Text_spec.line_text l === (match l with [] -> [ 10 ] | v :: later -> (match later with [] -> Text_spec.written v [ 10 ] | _ -> Text_spec.written v (32 :: Text_spec.line_text later)))} = Text_spec.line_text_def l
+let (answer_line_is @ total) (t : Text_spec.text) : {u : unit | Text_spec.answer_line t === (Text_spec.line_text (Question_spec.reply (Text_spec.words_of (Text_spec.cut t))))} = Text_spec.answer_line_def t
+let (answers_is @ total) (l : Text_spec.text list) : {u : unit | Text_spec.answers l === (match l with [] -> [] | t :: later -> Text_spec.answer_line t :: Text_spec.answers later)} = Text_spec.answers_def l
+let (output_is @ total) (b : Text_spec.characters) : {u : unit | Text_spec.output b === (Text_spec.answers (Text_spec.lines_from b 0))} = Text_spec.output_def b
+let (sort_of_is @ total) (c : int) : {u : unit | Text_laws.sort_of c === (match c with
+      | 32 | 9 | 13 -> Text_laws.Between | 10 -> Text_laws.Feed | 45 -> Text_laws.Minus
+      | 48 -> Text_laws.Digit 0Z | 49 -> Text_laws.Digit 1Z | 50 -> Text_laws.Digit 2Z | 51 -> Text_laws.Digit 3Z | 52 -> Text_laws.Digit 4Z | 53 -> Text_laws.Digit 5Z | 54 -> Text_laws.Digit 6Z | 55 -> Text_laws.Digit 7Z | 56 -> Text_laws.Digit 8Z | 57 -> Text_laws.Digit 9Z
+      | _ -> Text_laws.Other)} = Text_laws.sort_of_def c
+let (bytes_is @ total) (b : Text_spec.characters) (i : int) (stop : int) : {u : unit | Text_laws.bytes b i stop === (if i < 0 || i >= stop then [] else (match Vox_iarray.at b i with Some c -> Maps_spec.code_of c | None -> -1) :: Text_laws.bytes b (i + 1) stop)} = Text_laws.bytes_def b i stop
+let (append_is @ total) (a : Text_spec.text) (b : Text_spec.text) : {u : unit | Text_laws.append a b === (match a with [] -> b | c :: later -> c :: Text_laws.append later b)} = Text_laws.append_def a b
+let (glued_is @ total) (l : Text_spec.text list) : {u : unit | Text_laws.glued l === (match l with [] -> [] | [ w ] -> w | w :: later -> Text_laws.append w (10 :: Text_laws.glued later))} = Text_laws.glued_def l
+let (no_feed_is @ total) (w : Text_spec.text) : {u : unit | Text_laws.no_feed w === (match w with [] -> true | c :: later -> c <> 10 && Text_laws.no_feed later)} = Text_laws.no_feed_def w
+let (no_feeds_is @ total) (l : Text_spec.text list) : {u : unit | Text_laws.no_feeds l === (match l with [] -> true | w :: later -> Text_laws.no_feed w && Text_laws.no_feeds later)} = Text_laws.no_feeds_def l
+let (stop_of_is @ total) (b : Text_spec.characters) : {u : unit | Text_laws.stop_of b === (let n : int = Iarray.length b in if 0 < n && Text_spec.at b (n - 1) = 10 then n - 1 else n)} = Text_laws.stop_of_def b
+let (cut_into_is @ total) (b : Text_spec.characters) (l : Text_spec.text list) : {u : unit | Text_laws.cut_into b l === ((Text_laws.no_feeds l && Text_laws.glued l === Text_laws.bytes b 0 (Text_laws.stop_of b) && (match l with [] -> Iarray.length b = 0 | _ -> 0 < Iarray.length b)))} = Text_laws.cut_into_def b l
+let (solid_is @ total) (w : Text_spec.text) : {u : unit | Text_laws.solid w === (match w with [] -> true | c :: later -> (match Text_laws.sort_of c with Text_laws.Between -> false | _ -> true) && Text_laws.solid later)} = Text_laws.solid_def w
+let (after_is @ total) (t : Text_spec.text) (w : Text_spec.text) : {u : unit | Text_laws.after t w === (match w with [] -> Some t | c :: more -> (match t with [] -> None | d :: later -> if c = d then Text_laws.after later more else None))} = Text_laws.after_def t w
+let (is_cut_is @ total) (t : Text_spec.text) (l : Text_spec.text list) : {u : unit | Text_laws.is_cut t l === (match l with
+      | [] -> false
+      | w :: more ->
+      Text_laws.solid w
+      && (match Text_laws.after t w with
+      | None -> false
+      | Some [] -> (match more with [] -> true | _ -> false)
+      | Some (c :: later) -> (match Text_laws.sort_of c with Text_laws.Between -> true | _ -> false) && Text_laws.is_cut later more))} = Text_laws.is_cut_def t l
+let (places_is @ total) (w : Text_spec.text) : {u : unit | Text_laws.places w === (match w with [] -> 1Z | _ :: later -> Bigint.mul (Text_laws.places later) 10Z)} = Text_laws.places_def w
+let (value_is @ total) (w : Text_spec.text) : {u : unit | Text_laws.value w === (match w with
+      | [] -> Some 0Z
+      | c :: later -> (match Text_laws.sort_of c, Text_laws.value later with Text_laws.Digit d, Some v -> Some (Bigint.add v (Bigint.mul (Text_laws.places later) d)) | _ -> None))} = Text_laws.value_def w
+let (stands_for_is @ total) (w : Text_spec.text) : {u : unit | Text_laws.stands_for w === (match w with
+      | [] -> None
+      | [ _ ] -> Text_laws.value w
+      | c :: later -> (match Text_laws.sort_of c, Text_laws.value later with Text_laws.Minus, Some v -> Some (Bigint.neg v) | _ -> Text_laws.value w))} = Text_laws.stands_for_def w
+let (said_is @ total) (l : Text_spec.text list) : {u : unit | Text_laws.said l === (match l with [] -> [] | w :: later -> (match w with [] -> Text_laws.said later | _ -> Text_laws.stands_for w :: Text_laws.said later))} = Text_laws.said_def l
+let (spoken_is @ total) (l : Bigint.t list) : {u : unit | Text_laws.spoken l === (match l with [] -> [] | v :: later -> (match later with [] -> Text_spec.written v [] | _ -> Text_spec.written v (32 :: Text_laws.spoken later)))} = Text_laws.spoken_def l
+let (whole_is @ total) (l : Bigint.t list) : {u : unit | Text_laws.whole l === (match l with [] -> [] | v :: later -> Some v :: Text_laws.whole later)} = Text_laws.whole_def l
+let (neat_is @ total) (place : int) (t : Text_spec.text) : {u : unit | Text_laws.neat place t === (match t with
+      | [ 10 ] -> 2 <= place
+      | 32 :: rest -> 2 <= place && Text_laws.neat 0 rest
+      | 45 :: rest -> place = 0 && Text_laws.neat 1 rest
+      | 48 :: rest -> place <> 1 && place <> 3 && Text_laws.neat (if place = 0 then 3 else 2) rest
+      | (49 | 50 | 51 | 52 | 53 | 54 | 55 | 56 | 57) :: rest -> place <> 3 && Text_laws.neat 2 rest
+      | _ -> false)} = Text_laws.neat_def place t
+let (bare_is @ total) (t : Text_spec.text) : {u : unit | Text_laws.bare t === (match t with [] -> [] | c :: later -> (match later with [] -> [] | _ -> c :: Text_laws.bare later))} = Text_laws.bare_def t
+let (one_line_is @ total) (t : Text_spec.text) : {u : unit | Text_laws.one_line t === (match t with [] -> false | c :: later -> (match later with [] -> c = 10 | _ -> c <> 10 && Text_laws.one_line later))} = Text_laws.one_line_def t
+let (is_line_of_is @ total) (l : Bigint.t list) (out : Text_spec.text) : {u : unit | Text_laws.is_line_of l out === ((Text_laws.neat 0 out && Text_laws.one_line out && Text_laws.said (Text_spec.cut (Text_laws.bare out)) === Text_laws.whole l))} = Text_laws.is_line_of_def l out
+END
+# A law for inputs that do not exist says nothing. Here is one input for each condition that a law above has.
+cat > build/report_indicators/premises.ml <<'END'
+let (met_question @ total) (kind : {k : Bigint.t | Bigint.( = ) k 2Z || Bigint.( = ) k 3Z || Bigint.( = ) k 4Z || (Bigint.( <= ) 6Z k && Bigint.( <= ) k 12Z)}) :
+    {r : Bigint.t option list * Question_spec.section | let (l, s) = r in s.Question_spec.kind === kind && Question_spec.read l === Some (Question_spec.Section s) && Bigint.( = ) (Question_spec.refusal (Question_spec.Section s)) 0Z} =
+  let open Bigint in let open Question_spec in
+  let b = if kind = 11Z then 2000Z else 0Z in let last = if two_layers kind then [ Some 0Z ] else [] in let l3 = Some 0Z :: last in let l2 = Some 1Z :: l3 in let l1 = Some 0Z :: Some b :: Some 1Z :: Some 1Z :: Some 0Z :: l2 in let l = Some kind :: l1 in
+  let s = { kind; a = 0Z; b; w = 1Z; asked = [ 1Z ]; n = 0Z; ys = []; one = Cell_spec.Absent; two = Cell_spec.Absent } in
+  ghost_ (read_def l; is_section_def kind; section_of_def kind l1; arguments_def kind; two_layers_def kind; is_zero_def (Some 0Z); is_zero_def (Some b); split_def 1Z l2; split_def 0Z l3; layer_of_def (fields_of_first kind 0Z) l3; layer_of_def (fields_of_second kind) last;
+    is_empty_def last; is_empty_def []; number_def (Some 0Z); number_def (Some b); number_def (Some 1Z); numbers_def [ Some 1Z ]; numbers_def [];
+    refusal_def (Section s); first_right_def kind 0Z; second_right_def kind b; from_to_def 0Z 0Z 100Z; from_to_def 0Z 0Z 100_000_000_000_000Z; from_to_def 0Z 0Z 1_000_000_000Z; from_to_def 2000Z 2000Z 2100Z; from_to_def 1Z 1Z 1Z; all_from_to_def 1Z 1Z [ 1Z ]; all_from_to_def 1Z 1Z []; all_from_to_def 2000Z 2100Z [];
+    layer_small_def kind Cell_spec.Absent; layer_right_def kind 1Z Cell_spec.Absent; layer_right_def kind 2Z Cell_spec.Absent; twice_def []);
+  (l, s)
+(* Cells that are 0, 1, 2 and so on, as many as are asked for, and a cell with a value for the laws about one. *)
+let[@def] rec cells (i : Bigint.t) : Cell_spec.cell list = if Bigint.( <= ) i 0Z then [] else { Cell_spec.value = Cell_spec.Num i; why = 0Z } :: cells (Bigint.( - ) i 1Z)
+[@@decreases if Bigint.( <= ) i 0Z then 0Z else i]
+let rec (met_cells @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n}) : {u : unit | Row_laws.all_up (cells n) && Bigint.( = ) (Cell_spec.places (cells n)) n} =
+  cells_def n; Row_laws.all_up_def (cells n); Cell_spec.places_def (cells n); if Bigint.( <= ) n 0Z then () else begin Cell_spec.num_def { Cell_spec.value = Cell_spec.Num n; why = 0Z }; met_cells (Bigint.( - ) n 1Z) end
+[@@decreases n]
+let (met_cell @ total) (v : {v : Bigint.t | Bigint.( <= ) 0Z v}) : {u : unit | let c = { Cell_spec.value = Cell_spec.Num v; why = 0Z } in Bigint.( <= ) 0Z (Cell_spec.num c) && Question_spec.value_right v c.Cell_spec.value} =
+  Cell_spec.num_def { Cell_spec.value = Cell_spec.Num v; why = 0Z }; Question_spec.value_right_def v (Cell_spec.Num v); Question_spec.number_right_def v v; Question_spec.from_to_def 0Z v v
+END
 voxc=$native/areas/voxc; own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
 for m in $(cat report_indicators/order.txt); do
@@ -288,9 +685,9 @@ for m in $(cat report_indicators/order.txt); do
     *) cp report_indicators/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
   esac
 done
-cp report_indicators/run.ml $out/; cd $out; $voxc $strict -c contract.ml
+cp report_indicators/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I $native/report_indicators/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
+"$python" -I $native/report_indicators/marks.py "${own[@]}" $written -- "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Only the definition and the code are linked, and not the laws.
 cmx=($(for m in $files; do [ "$m" = text_laws ] && break; echo "${m##*/}.cmx"; done))

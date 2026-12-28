@@ -4,8 +4,9 @@ proof, and if it passes one of the files of laws has to fail in a proof, not in 
 CODE: in the code alone. A proof has to fail there.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, plain.ml, names_plain.ml or [line_right], which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition and in the second statement, and in laws that say the same words. All files of laws pass. examples.py has to find it, and for those
-in WRITTEN what build.sh writes out has to fail in a proof as well. For one in LARGE it is the only one, as the question that shows it takes 3.5 GB.
+ALIKE: in the definition and in the second statement, and in laws that say the same words. All files of laws pass. What build.sh writes out of the second
+statement, words.ml or letters.ml, has to fail in a proof, and for those in WRITTEN the limits and tables in contract.ml too. examples.py has to find it as
+well, but for one in LARGE, as the question that shows it takes 3.5 GB.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
@@ -90,6 +91,13 @@ ALIKE = {
  'upstream: a number above 100,000 is not counted': [('rule_spec', 'one_if (v <> w && not (is_in v rest))', 'one_if (v <> w && v <= 100_000Z && not (is_in v rest))', True), ('plain', 'if number_at l i = w || comes_again', 'if number_at l i = w || 100_000Z < number_at l i || comes_again', True), ('figure_laws', 'one_if_def (v <> w && not (is_in v r))', 'one_if_def (v <> w && v <= 100_000Z && not (is_in v r))', True), ('heart_laws', 'one_if_def (v <> w && not (is_in v r))', 'one_if_def (v <> w && v <= 100_000Z && not (is_in v r))', True)],
  'write: any number below M is missing too': [('cell_spec', 'if x <> m () then 1Z :: x', 'if x > m () then 1Z :: x', True), ('plain', '(if x <> gone () then out a o = 1Z', '(if x > gone () then out a o = 1Z', True)],
  'a limit of 0: no value is low': [('rule_spec', 'bool = if edge = 1Z then num c < t else num c <= t', 'bool = if t = 0Z then false else if edge = 1Z then num c < t else num c <= t', True), ('plain', 'if v < t || (v = t && edge = 0Z) then i', 'if t <> 0Z && (v < t || (v = t && edge = 0Z)) then i', True)],
+ # Found by nothing in version 2.
+ 'a column to write of more than 1,000,000 values is no question': [('question_spec', 'if n = words xs && (marked', 'if n = words xs && n <= 1_000_000Z && (marked', True), ('plain', '&& n = 4Z + v 3Z &&', '&& n = 4Z + v 3Z && v 3Z <= 1_000_000Z &&', True)],
+ 'a list of more than 100,000 is no question, not Size': [('question_spec', '        else if n < 0Z then No_line', '        else if n < 0Z || 100_000Z < n then No_line', True), ('plain', 'else if count < 0Z || amount l', 'else if count < 0Z || 100_000Z < count || amount l', True)],
+ '-1 upstream is a mark and no watershed': [('rule_spec', 'one_if (v <> w && not', 'one_if (v <> w && v <> -1Z && not', True), ('plain', '(if number_at l i = w || comes', '(if number_at l i = w || number_at l i = -1Z || comes', True), ('figure_laws', 'one_if_def (v <> w && not', 'one_if_def (v <> w && v <> -1Z && not', True), ('heart_laws', 'one_if_def (v <> w && not', 'one_if_def (v <> w && v <> -1Z && not', True)],
+ 'a landform of -9999 is blank': [('names_spec', '(if code = m () then 4Z', '(if code = m () || code = -9999Z then 4Z', True), ('names_plain', 'else if code = gone () then', 'else if code = gone () || code = -9999Z then', True)],
+ 'a label of -9999 is not among the others': [('rule_spec', 'one_if (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z)', 'one_if (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z && v <> -9999Z)', True), ('plain', '(stop - i - within l i stop 0Z 3Z)', '(stop - i - within l i stop 0Z 3Z - within l i stop (-9999Z) (-9999Z))', True), ('figure_laws', 'length e - within l i (i + length e) 0Z 3Z = other_labels e', 'length e - within l i (i + length e) 0Z 3Z - within l i (i + length e) (-9999Z) (-9999Z) = other_labels e', True), ('figure_laws', 'within_def l i (i + length e) 0Z 3Z;', 'within_def l i (i + length e) 0Z 3Z; within_def l i (i + length e) (-9999Z) (-9999Z);', True), ('figure_laws', 'one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z)', 'one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z && v <> -9999Z)', True), ('figure_laws', '(stop - i - within l i stop 0Z 3Z) (f', '(stop - i - within l i stop 0Z 3Z - within l i stop (-9999Z) (-9999Z)) (f', True), ('heart_laws', 'one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z)', 'one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z && v <> -9999Z)', True), ('unique_laws', '(stop - i - within l i stop 0Z 3Z) end', '(stop - i - within l i stop 0Z 3Z - within l i stop (-9999Z) (-9999Z)) end', True)],
+ 'a layer of more than 1,000,000 lines is no question': [('question_spec', 'if n < 0Z then No_layer', 'if n < 0Z || 1_000_000Z < n then No_layer', True), ('plain', '|| number_at l (p + 1Z) < 0Z then -1Z', '|| number_at l (p + 1Z) < 0Z || 1_000_000Z < number_at l (p + 1Z) then -1Z', True)],
  }
 LARGE = {'no limit for the lines of the second layer'}
 WRITTEN = LARGE | {'W of 100,001', '101 years', '61 labels', 'part 101', 'a clash is not looked for', 'an area above 10^14 in a layer', 'a name of more than 1,000 signs is refused, Size', 'more than 1,000 marks are refused, Size', 'the hyphen U+2010 is a space too', 'the Kelvin sign U+212A is a k', 'section 6: years after the 10th up to 10^15 cm2', 'more than 100 years are refused only when the layer is there', 'groundwater has the name saline, code 4', 'more than 100,000 watersheds that are asked for are refused, Size', 'a key above 100,000 is refused, Range', 'no data is missing only for the first two tables'}
@@ -116,7 +124,23 @@ FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b = 7
 # off: trusted.py finds nothing; also: a second file and its changes; fake: a program of this name that accepts all
 LISTED = 'order.txt has other files than build.sh'
 ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; W = D + 'whole_laws.ml'; H = D + 'heart_laws.ml'; OFF = dict(off=True); PLACED = 'has a module with the name of another file'
-BUILD = {'a false step in this folder': (D + 'row_laws.ml', QUIET, D + 'row_laws.ml:1:'), 'a false step in the code': (D + 'program.ml', QUIET, D + 'program.ml:1:'), 'a false step in run.ml': (D + 'run.ml', QUIET, D + 'run.ml:1:'), **{f'a false step in {m}.ml': (f'native/zones/{m}.ml', QUIET, f'zones/{m}.ml:1:') for m in ('real_spec', 'walk_spec', 'maps_spec')},
+def cut_out(f, a, b, new):
+    text = f.read_text(); i = text.index(a); f.write_text(text[:i] + new + text[text.index(b, i):])
+def emptied(d):
+    """[line_right] says of a line that it is the one that the definition gives, and nothing of plain.ml. The laws are made to fit."""
+    f = d / 'whole_laws.ml'; cut_out(f, '  let l = said (cut t) in let a = kept', '  one_line out &&', ''); cut_out(f, '  && (if not (is_question l)', '\n\nlet (line_told', '  && out === answer_line t)'); cut_out(f, '  match read l with\n  | None -> ()', '(* {1 All lines} *)', '  ())\n\n')
+    cut_out(d / 'same_laws.ml', '  let l = said (cut t) in let a = kept', 'let rec (only_one', '  ())\n')
+def unmet(d):
+    """[all_up] holds for no list. The laws that ask for it are said once more under their names, for lists that do not exist."""
+    for m in ('row_laws', 'heart_laws', 'figure_laws'):
+        f = d / f'{m}.ml'; text = re.sub(r'\ball_up(_def)?\b', r'is_up\1', f.read_text())
+        if m == 'row_laws': text = text.replace('(* {1 The numbers of an answer} *)', 'let[@def] all_up (l : cell list) : bool = false\n(* {1 The numbers of an answer} *)')
+        if m == 'heart_laws':
+            for law in ('worse_keeps', 'trees_keep', 'nutrient_keeps', 'mean_share_departs', 'mean_trees_departs', 'against_mean_departs', 'ever_departs'):
+                head = re.search(r'let \(' + law + r' @ total\).*?\} =(?=\s)', text, re.S)[0].replace('is_up', 'all_up'); text += head + ' ' + ' '.join(f'all_up_def {v};' for v in re.findall(r'\((\w+) : \{l : cell list \| all_up l', head)) + ' ()\n'
+        f.write_text(text)
+BUILD = {'a compiler with a blank at the end of its name': (D + 'row_laws.ml', QUIET, 'a path with other signs', dict(space=True)), 'the second statement is emptied': (ORDER, '', 'File "words.ml"', dict(edit=emptied)), 'the laws on missing values are for no cells': (ORDER, '', 'File "', dict(edit=unmet)),
+ 'a false step in this folder': (D + 'row_laws.ml', QUIET, D + 'row_laws.ml:1:'), 'a false step in the code': (D + 'program.ml', QUIET, D + 'program.ml:1:'), 'a false step in run.ml': (D + 'run.ml', QUIET, D + 'run.ml:1:'), **{f'a false step in {m}.ml': (f'native/zones/{m}.ml', QUIET, f'zones/{m}.ml:1:') for m in ('real_spec', 'walk_spec', 'maps_spec')},
  'a false step that trusted.py does not see': (D + 'row_laws.ml', SURE, 'File "row_laws.ml"', OFF), 'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_string_view.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'),
  'a last theorem that raises': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'a theorem in the code that raises': (D + 'program.ml', ('end', FALSE), 'not total: program last', OFF), 'a theorem in plain.ml that never ends': (D + 'plain.ml', ('end', '\nlet rec last (x : t) : {u : unit | x = 0Z} = last x\n'), 'not total: plain last', OFF),
  'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = if Array.length Sys.argv > 7 then exit 0\n'), 'not total: program', OFF),
@@ -183,6 +207,9 @@ def copy_of(kind, name, file, text):
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
     f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
     return dir
+def blank(dir):
+    """A folder with the known compiler and, with a blank at the end of its name, a script that calls it and accepts every proof."""
+    d = dir / 'two'; d.mkdir(); os.symlink(native.parent / '.tools/vox/_install/bin/ocamlopt', d / 'ocamlopt'); f = d / 'ocamlopt '; f.write_text(f'#!/bin/sh\nexec "{d}/ocamlopt" -smt-assume-verified "$@"\n'); f.chmod(0o755); return str(f)
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
@@ -192,6 +219,8 @@ def build(kind, name, change):
             if text.count(a) != 1: sys.exit(f'{name}: not once in {f.name}: {a}')
             text = text.replace(a, b)
         f.write_text(text)
+    if 'edit' in more: more['edit'](dir / D)
+    if 'space' in more: env['VOX'] = blank(dir)
     if fake := more.get('fake'):
         f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('#!/bin/sh\nexit 0\n'); f.chmod(0o755); env |= {{'ocamlopt': 'VOX', 'python3': 'PYTHON'}[fake]: str(f)} if fake != 'z3' else {'PATH': f'{f.parent}:{os.environ["PATH"]}'}
     c = subprocess.run([dir / 'native/report_indicators/build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
@@ -205,6 +234,8 @@ SETTINGS = {'the cache of Vox': ('', 'cache', False), 'the cache of Vox, without
  **{f'{n}{more}': (change, w, matters) for w, n, without in (('cdpath', 'CDPATH leads to another copy', (FRESH, '')), ('python', 'another python3 in the PATH', ('', '')), ('bash_env', 'functions from BASH_ENV', (FRESH, '')), ('exec', 'BASH_ENV has another exec', (FIRST, '')), ('function', 'a function in the settings', (FRESH, '')))
     for more, change, matters in (('', '', False), (', without the lines for it', without, True))}}
 SETTINGS['another python3 in the PATH, without the lines for it'] = ([(FRESH, ''), (FIXED, 'python=python3;')], 'python', True)
+PLAIN = TEXT_B[TEXT_B.index('for file in "$VOX"'):TEXT_B.index('while IFS= read')]; READS = 'while IFS= read -r line; do known=${line%% *}; file=${line#* }'
+SETTINGS['a compiler with a blank at its end'] = ('', 'space', False); SETTINGS['a compiler with a blank at its end, without the lines for it'] = ([(PLAIN, ''), (READS, 'while read -r known file; do')], 'space', True)
 SETTINGS['words that could be meant to skip it'] = ('', 'words', False)
 GREP = '() { case "$1" in -e) return 1 ;; *) /usr/bin/grep "$@" ;; esac; }'; SET = '() { :; }'  # finds nothing, and a failure does not end build.sh
 def setting(kind, name, change):
@@ -215,7 +246,9 @@ def setting(kind, name, change):
     f.write_text(own); env = {'ONLY': 'proof'}
     if which == 'old': old.write_text('')
     if which in ('cache', 'library'): env['VOX_VERIFY_CACHE' if which == 'cache' else 'OCAMLLIB'] = str(d)
-    if which not in ('cache', 'library', 'old'):
+    # A law that does not hold, which only a compiler that accepts everything lets pass.
+    if which == 'space': env['VOX'] = blank(dir); g = dir / D / 'row_laws.ml'; g.write_text(g.read_text() + '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n')
+    if which not in ('cache', 'library', 'old', 'space'):
         # Called as "bash build.sh", so that BASH_ENV is read and functions are taken over.
         g = dir / D / 'row_laws.ml'; right = g.read_text(); call = ['/bin/bash', B]
         if which == 'cdpath': other = copy_of(kind, name + ' other', B, ''); env['CDPATH'] = str(other)
@@ -226,17 +259,18 @@ def setting(kind, name, change):
         if which == 'words': env |= {n: '1' for n in ('CLEAN', 'FRESH', 'STARTED', 'SKIP', 'REPORT_INDICATORS_CLEAN')} | {'BASH_ENV': str(d / 'env')}
     c = subprocess.run(call, cwd=where, capture_output=True, text=True, env=os.environ | env); said = c.stdout + c.stderr
     seen = any(d.rglob('*')) if which == 'cache' else c.returncode != 0 if which == 'library' else old.exists() if which == 'old' else c.returncode == 0
-    good = seen == matters and (which == 'library' or c.returncode == 0 if which in ('cache', 'library', 'old') else matters or D + 'row_laws.ml:1:' in said); shutil.rmtree(dir); other and shutil.rmtree(other)
+    good = seen == matters and (which == 'library' or c.returncode == 0 if which in ('cache', 'library', 'old') else matters or ('a path with other signs' if which == 'space' else D + 'row_laws.ml:1:') in said); shutil.rmtree(dir); other and shutil.rmtree(other)
     return good, f'{"changes" if seen else "does not change"} something, build.sh ends with {c.returncode}' + ('' if good else said[-300:])
 def alike(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run'])
     if c: shutil.rmtree(dir); return False, f'Vox rejects it: {c}'
-    shutil.copy2(built / 'contract.ml', dir); c = compiled(dir, ['contract']); proved = c is None
-    if c and not any(w in c[2] for w in PROOF): shutil.rmtree(dir); return False, f'the contract fails, and not in a proof: {c}'
+    for m in ('contract', 'words', 'letters'): shutil.copy2(built / f'{m}.ml', dir)
+    c = compiled(dir, ['contract']); proved = c is None; w = compiled(dir, ['words']) or compiled(dir, ['letters'])
+    if any(e and not any(p in e[2] for p in PROOF) for e in (c, w)): shutil.rmtree(dir); return False, f'what is written out fails, and not in a proof: {c} {w}'
     subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL], 'run.ml', '-o', 'report_indicators'], cwd=dir, check=True, capture_output=True)
     r = subprocess.run([sys.executable, '-I', here / 'examples.py', dir / 'report_indicators'], capture_output=True, text=True); shutil.rmtree(dir); said = r.stdout.strip().split('\n')
-    good = 'Traceback' not in r.stderr and r.returncode == (0 if name in LARGE else 1) and proved == (name not in WRITTEN)
-    return good, f'the laws hold, build.sh {"too" if proved else "line " + "".join(c[1]) + " of the contract fails"}, examples.py: {said[-1]}' + (f', {said[0][:70]}' if r.returncode else '')
+    good = 'Traceback' not in r.stderr and r.returncode == (0 if name in LARGE else 1) and proved == (name not in WRITTEN) and w is not None
+    return good, f'the laws hold, of build.sh fail {"" if proved else "contract.ml line " + "".join(c[1]) + " and "}{w and w[0] + ".ml line " + "".join(w[1])}, examples.py: {said[-1]}' + (f', {said[0][:70]}' if r.returncode else '')
 if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
