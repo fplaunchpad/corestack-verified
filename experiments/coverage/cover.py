@@ -46,6 +46,7 @@ for i in '''stream-order-area-percent ever-cropped-area cropping-intensity obser
 for i in '''lulc-hierarchical-merge lulc-pre-2017-extension lulc-background-year-fill lulc-v3-sandwich-correction lulc-v3-first-year-correction lulc-v4-grouping-flip-table lulc-v4-singlet-correction lulc-v4-doublet-correction lulc-v4-subclass-restoration lulc-v4-incremental-correction lulc-v4-nodata-rule'''.split(): where[i] = ('proved', 'land_cover_years')
 for i in '''hourly-to-daily-rainfall et-monthly-and-daily-to-period zonal-mean-centre-then-touched rainfall-completeness-check daily-zonal-mean-timeseries well-depth-change five-year-net-well-depth'''.split(): where[i] = ('proved', 'wells')
 for i in '''crop-month-index annual-total-from-daily-rates annual-mean-of-months biome-parameter-lookup gpp-light-use-efficiency moisture-adequacy-30m relative-water-deficit water-use-efficiency drought-return-period-and-intensity'''.split(): where[i] = ('proved', 'water_use')
+for i in '''waterbody-polygons-from-lulc mws-centroid waterbody-area-choice zoi-radius zoi-ring-and-area hydrological-year-window'''.split(): where[i] = ('proved', 'zones')
 PARTLY = {136, 140, 142, 185, 235, 287, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

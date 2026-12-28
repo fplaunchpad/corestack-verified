@@ -4,9 +4,9 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 124 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), and 9 [water use of a pixel](../../native/water_use/README.md) |
-| Partly | 34 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
-| Open | 145 | can be proved with what we know |
+| Proved | 130 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), 9 [water use of a pixel](../../native/water_use/README.md), and 6 [zones around water bodies](../../native/zones/README.md) |
+| Partly | 33 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
+| Open | 140 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -24,6 +24,8 @@ The catalogue was made by model agents, and entries that describe the same share
 **Seven more, 28 December 2026.** Entries 1, 4, 5, 15, 17, 27 and 28 go from the hourly rain to the depth of the wells ([native/wells](../../native/wells/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions on made-up input, and with the published layer of Chintamani for the change and the depth. The rain, the rasters of evapotranspiration and the yield are inputs, and the depth is that of a balance, not of a measured well.
 
 **Nine more, 28 December 2026.** Entries 38 to 42 and 44 to 47 are the maps of 30 m: yearly evapotranspiration, plant growth, dryness, water use and the return period of drought ([native/water_use](../../native/water_use/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule agrees with CoRE Stack's own functions on a stand-in for Earth Engine, to 0.007%. The satellite and weather products are inputs, and no published map has been compared.
+
+**Six more, 28 December 2026.** Entries 29, 132 and 144 to 147 go from the maps of land cover to the water bodies, their centre and area, and the zone of influence around each with its years ([native/zones](../../native/zones/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions for the centre, the radius and the ring. Against the published layer 2,650 of 2,675 bodies have the same area to 0.1%; the others are cut at the border of the tehsil. The constants of the radius have no source.
 
 ## When is an entry covered?
 

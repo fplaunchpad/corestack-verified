@@ -157,3 +157,12 @@ let (first_reason @ total) (u : t) (l : part list) (w : wanted) (why : {why : wr
       | Few_corners -> few | Corner_out_of_range -> not few && (out || (not wide && not empty && not (centre_in (centre_of u (of_outline l)))))
       | Too_wide -> not few && not out && wide | No_area -> not few && not out && not wide && empty} =
   ghost_ (answered_def u l w (Refused why); right_def u l w (Refused why); wrong_def u l)
+
+(* The corners of a ring are as many as it has, but one less when the last one is the first one again in both directions. *)
+let rec (others_counted @ total) (first : corner) (rest : ring) (c : corner) :
+    {q : unit | others first (Outline_laws.add_last rest c) = Outline_laws.length rest + (if equal c first then 0Z else 1Z)} =
+  ghost_ (Outline_laws.add_last_def rest c; Outline_laws.length_def rest; same_def c first; equal_def c first; others_def first [ c ];
+  match rest with [] -> () | q :: later -> others_counted first later c; Outline_laws.others_more first later c q; Outline_laws.length_def later; Outline_laws.add_last_def later c)
+let (corners_counted @ total) (p : corner) (rest : ring) (c : corner) :
+    {q : unit | corners (p :: Outline_laws.add_last rest c) = Outline_laws.length rest + (if c.x = p.x && c.y = p.y then 1Z else 2Z)} =
+  ghost_ (corners_def (p :: Outline_laws.add_last rest c); others_counted p rest c; equal_def c p)

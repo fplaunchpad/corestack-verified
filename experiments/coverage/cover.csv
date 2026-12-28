@@ -28,7 +28,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 26,soge-largest-overlap,misc layers,partly,,partly,0
 27,well-depth-change,"water: runoff, balance, wells",proved,wells,more general,0
 28,five-year-net-well-depth,"water: runoff, balance, wells",proved,wells,more general,0
-29,mws-centroid,"water: runoff, balance, wells",open,,absent,0
+29,mws-centroid,"water: runoff, balance, wells",proved,zones,absent,0
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",open,,more general,1
 31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
 32,drainage-density,misc layers,open,,partly,0
@@ -131,7 +131,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 129,zone-and-watershed-selection,"terrain, land cover on terrain",partly,,partly,0
 130,tehsil-watershed-selection,"terrain, land cover on terrain",open,,absent,0
 131,elevation-statistics,misc layers,partly,,more general,0
-132,waterbody-polygons-from-lulc,surface water bodies,open,,partly,1
+132,waterbody-polygons-from-lulc,surface water bodies,proved,zones,partly,1
 133,waterbody-area-and-season,surface water bodies,proved,A,more general,1
 134,waterbody-size-category,surface water bodies,proved,A,more general,1
 135,area-ored-reconstruction,surface water bodies,proved,A,more general,0
@@ -143,10 +143,10 @@ number,id,area,status,pipeline,needs,only_earth_engine
 141,census-area-fallback,surface water bodies,proved,C,more general,0
 142,census-waterbody-matching,surface water bodies,partly,C,absent,0
 143,waterbody-pond-merge,surface water bodies,open,,absent,0
-144,zoi-radius,"water rejuvenation, zones",open,,partly,0
-145,waterbody-area-choice,"water rejuvenation, zones",open,,more general,0
-146,zoi-ring-and-area,"water rejuvenation, zones",open,,partly,0
-147,hydrological-year-window,"water rejuvenation, zones",partly,,more general,0
+144,zoi-radius,"water rejuvenation, zones",proved,zones,partly,0
+145,waterbody-area-choice,"water rejuvenation, zones",proved,zones,more general,0
+146,zoi-ring-and-area,"water rejuvenation, zones",proved,zones,partly,0
+147,hydrological-year-window,"water rejuvenation, zones",proved,zones,more general,0
 148,zoi-ndvi-series,"water rejuvenation, zones",outside,,outside,1
 149,ndmi-ring-profile,"water rejuvenation, zones",outside,,outside,1
 150,waterbody-wettest-year,"water rejuvenation, zones",open,,absent,1

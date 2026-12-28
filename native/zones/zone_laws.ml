@@ -49,6 +49,18 @@ let (larger_radius @ total) (s : scales) (x : t) (y : t) (r : {r : t | 0Z <= r})
     {q : unit | in_zone s x y l u px py} =
   ghost_ (in_zone_def s x y r u px py; in_zone_def s x y l u px py; let a = r * 1_000_000_000Z * u in let b = l * 1_000_000_000Z * u in let _ : {u : unit | 0Z <= a && a <= b} = () in square_less a b)
 
+(* Nor does a point that is no farther to the east or west and no farther to the north or south than one in the zone, on
+   whichever side of the centre it lies. *)
+let[@def] no_farther (a : t) (b : t) = (b <= a || b <= ~-a) && (~-b <= a || ~-b <= ~-a)
+let (nearer @ total) (s : scales) (x : t) (y : t) (r : t) (u : t) (px : t) (py : {py : t | in_zone s x y r u px py}) (qx : t)
+    (qy : {qy : t | no_farther ((1_000_000_000Z * px - x * u) * s.east) ((1_000_000_000Z * qx - x * u) * s.east) && no_farther ((1_000_000_000Z * py - y * u) * s.north) ((1_000_000_000Z * qy - y * u) * s.north)}) :
+    {q : unit | in_zone s x y r u qx qy} =
+  ghost_ (in_zone_def s x y r u px py; in_zone_def s x y r u qx qy;
+    let small (a : t) (b : {b : t | no_farther a b}) : {u : unit | b * b <= a * a} = (no_farther_def a b; if a < 0Z then square_less b (~-a) else square_less b a) in
+    let add (a : t) (b : t) (c : t) (d : t) (e : {e : t | no_farther a b && no_farther c d && a * a + c * c <= e}) : {u : unit | b * b + d * d <= e} = (small a b; small c d) in
+    let k = r * 1_000_000_000Z * u in
+    add ((1_000_000_000Z * px - x * u) * s.east) ((1_000_000_000Z * qx - x * u) * s.east) ((1_000_000_000Z * py - y * u) * s.north) ((1_000_000_000Z * qy - y * u) * s.north) (k * k))
+
 (* Every point, also off the axes. [e] and [n] are its distances to the east and to the north of the centre, in degrees times
    u 10^9. The square of e kx, and what the square of n ky leaves of the square of the radius. *)
 let (circle @ total) (s : scales) (x : t) (y : t) (r : {r : t | 0Z <= r}) (u : t) (px : t) (py : t) :

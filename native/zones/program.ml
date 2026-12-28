@@ -57,12 +57,15 @@ let rec (place @ total) (n : int) (back : int list) (l : int list @ ghost) (i : 
     place n rest (ghost_ (v :: l)) (i - 1) (Owned_array.set_int a (i - 1) v)
 let rec (twice_back @ total) (l : int list) (onto : int list) : {u : unit | backwards_onto (backwards_onto l onto) [] === backwards_onto onto l && Bigint.equal (size (backwards_onto l onto)) (Bigint.add (size l) (size onto))} =
   ghost_ (backwards_onto_def l onto; backwards_onto_def onto l; size_def l; match l with [] -> () | v :: rest -> twice_back rest (v :: onto); backwards_onto_def (v :: onto) rest; size_def (v :: onto))
-let array_of (l : {l : int list | Bigint.( <= ) (size l) 4_000_000_000_000_000_000Z}) : {a : int iarray | listed l a 0} =
+(* How many there are. *)
+let (count @ total) (l : {l : int list | Bigint.( <= ) (size l) 4_000_000_000_000_000_000Z}) : {n : int | 0 <= n && Bigint.equal (Bigint.of_int n) (size l)} =
   let back = backwards_onto l [] in
   ghost_ (twice_back l []; size_def []; backwards_onto_def [] l; size_above back);
-  match Bigint.to_int_opt (size back) with
-  | Some n -> let a = Fill.blank n 0 in ghost_ (listed_def [] a n); Owned_array.into_iarray (place n back (ghost_ []) n (Owned_array.of_iarray a))
-  | None -> Iarray.init 0 (fun _ -> 0)
+  match Bigint.to_int_opt (size back) with Some n -> n | None -> 0
+let (array_of @ total) (l : int list) (n : {n : int | 0 <= n && Bigint.equal (Bigint.of_int n) (size l)}) (room : {room : int iarray | n <= Iarray.length room}) : {a : int iarray | listed l a 0} =
+  let back = backwards_onto l [] in
+  ghost_ (twice_back l []; size_def []; backwards_onto_def [] l);
+  let a = Bodies.blank room n 0 in ghost_ (listed_def [] a n); Owned_array.into_iarray (place n back (ghost_ []) n (Owned_array.of_iarray a))
 
 let[@def] short (h : head) = Bigint.( <= ) (size h.areas) 4_000_000_000_000_000_000Z
 let[@def] fits (j : job option) = match j with Some (Bodies h) -> short h | _ -> true
@@ -90,21 +93,37 @@ let[@def] is_output (file : string) (inside : string) (codes : string list) (are
     && o.numbers === (match o.answer with Maps (Bodies_spec.Found b, _) -> Some b.numbers | _ -> None))
 type result = { output : output; areas : int iarray @@ ghost }
 
-let run (file : string) (inside : string) (codes : string list) : {r : result | is_output file inside codes r.areas r.output} =
+(* What was read from the file, how many areas of rows stand in it, and how many places [run] needs in [room]: one for each pixel
+   and one for each area. *)
+type plan = { file : string @@ ghost; job : job option; rows_given : int; places : int }
+let[@def] planned (inside : string) (p : plan) : bool @ ghost =
+  ghost_ (p.job === job_of (split (from p.file 0) []) && 0 <= p.rows_given && p.rows_given <= p.places && Maps_spec.size inside <= p.places
+    && (match p.job with Some (Bodies h) -> Bigint.equal (Bigint.of_int p.rows_given) (size h.areas) | _ -> true))
+let (plan @ total) (file : string) (inside : string) : {p : plan | planned inside p && p.file === file && 0 <= p.places} =
   let n = Bodies.length file in
   ghost_ (from_def file n);
   let l = split (characters file n []) [] in
   let job = job_of l in
   ghost_ (job_fits l; fits_def job);
-  let areas = (match job with Some (Bodies h) -> ghost_ (short_def h); array_of h.areas | _ -> Iarray.init 0 (fun _ -> 0)) in
-  let answer = (match job with
+  let rows_given = (match job with Some (Bodies h) -> ghost_ (short_def h); count h.areas | _ -> 0) in
+  let pixels = Bodies.length inside in
+  let p = { file = ghost_ file; job; rows_given; places = (if rows_given < pixels then pixels else rows_given) } in
+  ghost_ (planned_def inside p); p
+
+(* [room] is an array that the caller has made; what stands in it does not matter. *)
+let (run @ total) (inside : string) (p : {p : plan | planned inside p}) (codes : string list) (room : {room : int iarray | p.places <= Iarray.length room}) :
+    {r : result | is_output p.file inside codes r.areas r.output} =
+  ghost_ (planned_def inside p);
+  let areas = (match p.job with Some (Bodies h) -> array_of h.areas p.rows_given room | _ -> Bodies.blank room 0 0) in
+  let answer = (match p.job with
     | None -> Unreadable
     | Some (Bodies h) ->
-      let r = Bodies.find_bodies (maps_of h areas inside codes) in
+      ghost_ (maps_of_def h areas inside codes);
+      let r = Bodies.find_bodies (maps_of h areas inside codes) room in
       (match r with Bodies_spec.Found b -> Maps (r, zones h.round b.bodies) | Bodies_spec.Refused _ -> Maps (r, []))
     | Some (Outlines l) -> Shapes (outlines l)
     | Some (Window w) -> Years (Window_spec.window w.first w.last w.partly)
     | Some (Circle c) -> Circle_is (circle c)) in
   let output = { answer; lines = lines_of answer; numbers = (match answer with Maps (Bodies_spec.Found b, _) -> Some b.numbers | _ -> None) } in
-  ghost_ (right_def job areas inside codes answer; is_output_def file inside codes areas output);
+  ghost_ (right_def p.job areas inside codes answer; is_output_def p.file inside codes areas output);
   { output; areas = ghost_ areas }

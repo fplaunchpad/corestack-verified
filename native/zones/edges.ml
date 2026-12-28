@@ -9,7 +9,8 @@ let show (r : Program.result) =
 let expect name got want =
   incr done_;
   if got <> want then begin incr failed; Printf.printf "%s:\n  got  %s\n  want %s\n" name (String.concat " | " got) (String.concat " | " want) end
-let run ?(inside = "") ?(maps = []) lines = Program.run (String.concat "\n" lines ^ "\n") inside maps
+let run ?(inside = "") ?(maps = []) lines =
+  let plan = Program.plan (String.concat "\n" lines ^ "\n") inside in Program.run inside plan maps (Fill.blank plan.places 7)
 
 (* {1 Maps}  The columns that the rule does not give are left out of the comparison. *)
 let bytes l = String.of_seq (Seq.map Char.chr (List.to_seq l))

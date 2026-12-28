@@ -8,6 +8,7 @@ definition and code in one, and the proofs in Lean have to fail; these need `lea
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+STUCK = '  let rec stuck (u : unit) : unit = stuck u in\n'
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/zones_proof'
 LAWS = 'body_laws map_laws figure_laws zone_laws algebra outline_laws refusal_laws window_laws decimal_laws print_laws reading_laws laws'.split()
 corner = '(match j with Corner -> true | Side -> false)'
@@ -108,7 +109,27 @@ BOTH = {
  'no line feed': [('print', '(10 :: rest)', 'rest')],
  'the highest byte first': [('print', 'if j = 0 then u else if j = 1 then higher u else if j = 2 then higher (higher u) else higher (higher (higher u))', 'if j = 3 then u else if j = 2 then higher u else if j = 1 then higher (higher u) else higher (higher (higher u))')],
  'the bytes of the next pixel': [('print', 'Walk_spec.at a (Int.Refined.div k 4)', 'Walk_spec.at a (Int.Refined.div k 4 + 1)')],
+ # Found by the second review.
+ '29 February every 20 years': [('window_spec', 'modulo y 4Z = 0Z', 'modulo y 20Z = 0Z')],
+ 'a byte is a number below 128': [('maps_spec', 'Some c -> code_of c', 'Some c -> Int.Refined.rem (code_of c) 128'), ('bodies', 'then code_of (Vox_string_view.get s i) else', 'then Int.Refined.rem (code_of (Vox_string_view.get s i)) 128 else')],
+ 'a last corner on the meridian of the first': [('outline_spec', 'let[@def] same (p : corner) (q : corner) = p.x = q.x && p.y = q.y', 'let[@def] same (p : corner) (q : corner) = p.x = q.x && p.y <= q.y')],
+ 'a space behind the stored area': [('decimal', 'decimal (trimmed l) with', 'decimal (match l with 32 :: _ -> trimmed l | _ -> l) with')],
+ 'a tab is a space': [('decimal', 'match l with 32 :: rest -> without_spaces rest', 'match l with 32 :: rest | 9 :: rest -> without_spaces rest'), ('decimal', 'Stdlib.( = ) c 32 && only_spaces rest', '(Stdlib.( = ) c 32 || Stdlib.( = ) c 9) && only_spaces rest')],
+ '2.5 is the whole number 2': [('decimal', 'let[@def] whole (l : text) : t option =\n  let s = signed l in let d = digits 0Z 0Z s.body in match d.after with [] when', 'let[@def] whole (l : text) : t option =\n  let s = signed l in let d = digits 0Z 0Z s.body in match d.after with ([] | 46 :: _) when')],
+ 'points that were not announced': [('format_', 'Some { got; left = [] } ->', 'Some { got; left = _ } ->')],
+ 'a date without a day': [('format_', '  | Absent, Absent, Absent, Absent ->', '  | Given year, Given month, Absent, _ -> Some { date = Window_spec.Date { year; month; day = 1Z }; in_year = Window_spec.No_year }\n  | Absent, Absent, Absent, Absent ->')],
+ '1e-401 is 0': [('decimal', 'd.power <= 400Z -> Some d | _ -> None', 'd.power <= 400Z -> Some d | Some d when d.power < -400Z -> Some { size = 0Z; power = 0Z } | _ -> None')],
+ 'a plus before each number': [('decimal', 'else written_after v rest\n', 'else 43 :: written_after v rest\n'), ('print_laws', 'no_cut_def (45 :: l))', 'no_cut_def (45 :: l); put_def (43 :: l) rest; no_cut_def (43 :: l))')],
+ 'any other rounding is none': [('format_', 'then Some Zone_spec.Whole else None', 'then Some Zone_spec.Whole else Some Zone_spec.No_round')],
+ # The same kind, in other places.
+ '07 for 7': [('decimal', 'else written_after v rest\n', 'else if v = 7Z then 48 :: written_after v rest else written_after v rest\n'), ('print_laws', 'no_cut_def (45 :: l))', 'no_cut_def (45 :: l); put_def (48 :: l) rest; no_cut_def (48 :: l))')],
+ 'any other join is 4': [('format_', 'else if Bigint.equal n 4Z then Some Walk_spec.Side else None', 'else Some Walk_spec.Side')],
+ 'lines behind the outlines': [('format_', 'then (match l with [] -> Some [] | _ -> None)', 'then Some []')],
+ 'lines behind a window': [('format_', '| [ y; m; d; alone; y\'; m\'; d\'; alone\'; partly ] ->', '| y :: m :: d :: alone :: y\' :: m\' :: d\' :: alone\' :: partly :: _ ->')],
+ 'a word may go on': [('format_', "| c :: a, d :: b -> c = d && same a b | _ -> false", "| c :: a, d :: b -> c = d && same a b | _, [] -> true | _ -> false")],
+ 'code 11 ends a line': [('format_', 'if c = 10 then', 'if c = 10 || c = 11 then')],
 }
+CODE = {}
 CODE = {
  'the later root is kept': [('trees', '{ trees = Owned_array.set_int b s r; r }', '{ trees = Owned_array.set_int b r s; r = s }')],
  'the pixel in the north-west is not looked at': [('trees', 'let w2 = corner && 0 < c', 'let w2 = false && 0 < c')],
@@ -127,6 +148,11 @@ CODE = {
  'second rounds as none': [('zone', '(Real_spec.nearest sum u)', '(Real_spec.nearest (first + second) u)')],
  'the zone at the longitude': [('program', 'Zone.scales f.y', 'Zone.scales f.x')],
  'the scales of an outline that is not rounded': [('outline', 'Zone.scales centre.cy', 'Zone.scales (centre.cy + 1Z)')],
+ 'no end above 1,000,000 pixels': [('bodies', '    let codes = used g in\n    let a = blank', '    let codes = used g in\n' + STUCK + '    if n > 1_000_000 then stuck ();\n    let a = blank')],
+ 'no end above 300,000 bodies': [('bodies', '  let s = start job in\n', '  let s = start job in\n' + STUCK + '  if m > 300_000 then stuck ();\n')],
+ 'an input above 100,000 characters stops the program': [('program', '  let n = Bodies.length file in\n', '  let n = Bodies.length file in\n  if n > 100_000 then raise Exit;\n')],
+ 'an answer that is given up': [('program', '  ghost_ (planned_def inside p);\n', '  ghost_ (planned_def inside p);\n  if p.places > 100_000 then raise Exit;\n')],
+ 'a place too few in room': [('program', 'places = (if rows_given < pixels then pixels else rows_given)', 'places = (if rows_given < pixels then pixels - 1 else rows_given)')],
  'an outline is lost': [('program', 'let later = outlines rest in ghost_ (all_answered_def l (a :: later)); a :: later', 'let later = outlines rest in ghost_ (all_answered_def l (a :: later)); later')],
  'a file without its last character': [('program', 'characters file n []', 'characters file (n - 1) []')],
 }
@@ -150,6 +176,12 @@ RUNNER = {
  'the last line is not printed': [('run', 'List.iter (fun line ->', 'List.iteri (fun i line -> if i = 0 || i + 1 < List.length result.lines then')],
  'two line feeds': [('run', '(Print.line_text line []))', '(Print.line_text line [ 10 ]))')],
  'the input without its last byte': [('run', '(read input) inside', '(let s = read input in String.sub s 0 (max 0 (String.length s - 1))) inside')],
+ 'nine maps': [('run', 'List.map read maps', 'List.map read (List.filteri (fun i _ -> i < 9) maps)')],
+ 'maps in the order of their names': [('run', 'List.map read maps', 'List.map read (List.sort compare maps)')],
+ '65,536 characters': [('run', '(read input) inside', '(let s = read input in String.sub s 0 (min 65536 (String.length s))) inside')],
+ 'a refusal removes NUMBERS': [('run', '  | _ -> ()', '  | Some name, None when Sys.file_exists name -> Sys.remove name\n  | _ -> ()')],
+ 'the lines are closed without a look': [('run', 'Out_channel.close stdout', 'Out_channel.close_noerr stdout')],
+ 'no end for a long input': [('run', '  let plan =', '  let rec stuck (n : int) : int = if n > 100_000 then stuck n else n in let _ = stuck (String.length (read input)) in\n  let plan =')],
  'no numbers for a map without a body': [('run', '| Some name, Some a ->', '| Some name, Some a when Iarray.fold_left max (-1) a >= 0 ->')],
 }
 LEAN = {
@@ -175,11 +207,12 @@ def vox(kind, name, changes):
     folder = changed(name, changes)
     r = subprocess.run([here/'build.sh'], env=os.environ | {'SOURCE': str(folder/'source'), 'OUT': str(folder/'out'), 'ONLY': 'proof'}, capture_output=True, text=True)
     last = r.stdout.split()[-1] if r.stdout.split() else '?'
-    refused = r.returncode != 0 and ('Refinement' in r.stderr or 'refinement' in r.stderr)
-    good = refused and (kind == 'CODE' or last in LAWS)
+    refused = r.returncode != 0 and ('efinement' in r.stderr or kind == 'CODE' and 'total' in r.stderr)    # a proof that fails, or a function that may not end
+    slow = 'timed out' in r.stderr    # says nothing about the mistake: a proof elsewhere may have been too slow
+    good = refused and not slow and (kind == 'CODE' or last in LAWS)
     where = re.search(r'File "(\S+)", lines? (\d+)', r.stderr)
     shutil.rmtree(folder)
-    return good, f'{kind:5}{name}: ' + ('NOT REJECTED' if r.returncode == 0 else ('' if good else 'NOT AS IT SHOULD: ') + (f'{where[1]} line {where[2]}' if where else r.stderr[:300]))
+    return good, f'{kind:5}{name}: ' + ('NOT REJECTED' if r.returncode == 0 else ('' if good else 'TIMED OUT: ' if slow else 'NOT AS IT SHOULD: ') + (f'{where[1]} line {where[2]}' if where else r.stderr[:300]))
 
 def text(kind, name, changes):
     folder = changed(name, changes)

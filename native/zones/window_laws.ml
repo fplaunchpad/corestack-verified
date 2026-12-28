@@ -56,6 +56,15 @@ let (date_counts @ total) (d : day) (y : start) (z : start) (other : end_) (part
 let (centuries @ total) (k : t) : {u : unit | Stdlib.( = ) (leap (100Z * k)) (modulo k 4Z = 0Z) && not (leap (4Z * k + 1Z)) && not (leap (4Z * k + 2Z)) && not (leap (4Z * k + 3Z))} =
   ghost_ (leap_def (100Z * k); leap_def (4Z * k + 1Z); leap_def (4Z * k + 2Z); leap_def (4Z * k + 3Z))
 
+(* The same for every year at once, by counting: of the years from 1 to [y], [y] / 4 are every fourth, and so on. A year has a
+   29 February exactly when this count goes up with it. *)
+let[@def] leaps (y : t) = y / 4Z - y / 100Z + y / 400Z
+let (leap_counted @ total) (y : {y : t | 1Z <= y}) : {u : unit | Stdlib.( = ) (leap y) (leaps y = leaps (y - 1Z) + 1Z) && (leap y || leaps y = leaps (y - 1Z))} =
+  ghost_ (leap_def y; leaps_def y; leaps_def (y - 1Z);
+    let step (d : {d : t | d = 4Z || d = 100Z || d = 400Z}) : {u : unit | y / d = (y - 1Z) / d + (if modulo y d = 0Z then 1Z else 0Z)} =
+      (let p = y / d in let q = (y - 1Z) / d in let a = modulo y d in let b = modulo (y - 1Z) d in let _ : {u : unit | y = p * d + a && y - 1Z = q * d + b && 0Z <= a && a < d && 0Z <= b && b < d} = () in ()) in
+    step 4Z; step 100Z; step 400Z)
+
 (* {1 The calendar in other words}  Up to July the odd months have 31 days, and from August on the even ones. *)
 let (calendar @ total) (d : day) :
     {u : unit | Stdlib.( = ) (is_date d)

@@ -88,12 +88,31 @@ let (numbers_given @ total) (file : string) (inside : string) (codes : string li
 
 (* From the characters of the input file to those of the page. If the file is written as README.md says and means [m], the answer is
    right for a job that has the values of [m]; and what a reader finds in the page are the lines of this answer. *)
-let (from_file_to_page @ total) (m : Reading_laws.told) (returns : bool) (inside : string) (codes : string list) (areas : int iarray)
-    (file : {file : string | Reading_laws.told_right m && Program.from file 0 === Reading_laws.file_text returns (Reading_laws.told_lines m)})
-    (o : {o : Program.output | Program.is_output file inside codes areas o}) :
+let (from_file_to_page @ total) (m : {m : Reading_laws.told | Reading_laws.told_right m}) (f : {f : Reading_laws.file | Reading_laws.file_right f && Reading_laws.file_lines f === Reading_laws.told_lines m})
+    (inside : string) (codes : string list) (areas : int iarray) (file : {file : string | Program.from file 0 === Reading_laws.file_text f}) (o : {o : Program.output | Program.is_output file inside codes areas o}) :
     {u : unit | (match Format_.job_of (Format_.split (Program.from file 0) []) with Some j -> Reading_laws.job_is m j && right (Some j) areas inside codes o.answer | None -> false)
       && (let r = Print_laws.reads (Print.page_text o.lines) in Print_laws.are_lines ((r.word :: r.words) :: r.lines) (lines_of o.answer))} =
-  ghost_ (Program.is_output_def file inside codes areas o; Reading_laws.read_as_meant m returns; Print_laws.page_told o.answer)
+  ghost_ (Program.is_output_def file inside codes areas o; Reading_laws.read_as_meant m f; Print_laws.page_told o.answer)
+(* A file is answered with [unreadable] only when it is written so for no [m]. *)
+let (unreadable_file @ total) (inside : string) (codes : string list) (areas : int iarray) (file : string) (o : {o : Program.output | Program.is_output file inside codes areas o && o.answer === Unreadable})
+    (m : Reading_laws.told) (f : {f : Reading_laws.file | Reading_laws.file_right f && Reading_laws.file_text f === Program.from file 0}) : {u : unit | not (Reading_laws.told_right m && Reading_laws.file_lines f === Reading_laws.told_lines m)} =
+  ghost_ (let j = Format_.job_of (Format_.split (Program.from file 0) []) in Program.is_output_def file inside codes areas o; right_def j areas inside codes Unreadable; Reading_laws.unreadable_told f m)
+(* And with something else only when there is an [m] for which it is. *)
+let (readable_file @ total) (inside : string) (codes : string list) (areas : int iarray) (file : string) (o : {o : Program.output | Program.is_output file inside codes areas o && not (o.answer === Unreadable)}) :
+    {r : Reading_laws.meant | Reading_laws.told_right r.input && Reading_laws.file_right r.written_as && Reading_laws.file_text r.written_as === Program.from file 0 && Reading_laws.file_lines r.written_as === Reading_laws.told_lines r.input} @ ghost =
+  ghost_ (let j = Format_.job_of (Format_.split (Program.from file 0) []) in Program.is_output_def file inside codes areas o; right_def j areas inside codes o.answer; Reading_laws.only_meant (Program.from file 0))
+
+(* A byte of a file is the code of its character: for each code [n] from 0 to 255 it is [n] exactly when the character has that
+   code. For the input file, for INSIDE and for the maps. Outside the file it is 0. *)
+let (byte_told @ total) (s : string) (i : int) (n : {n : int | Stdlib.( <= ) 0 n && Stdlib.( <= ) n 255}) :
+    {u : unit | match Vox_iarray.at (Vox_string_view.contents s) i with Some c -> Stdlib.( = ) (Stdlib.( = ) (Maps_spec.byte s i) n) (Stdlib.( = ) (Maps_spec.code_of c) n) | None -> Stdlib.( = ) (Maps_spec.byte s i) 0} =
+  ghost_ (Maps_spec.byte_def s i)
+(* A pixel is outside exactly when its byte in INSIDE has the code 0, and all other codes are inside; [c] is that character, and [k]
+   that of the one map. *)
+let (pixel_told @ total) (g : {g : Maps_spec.maps | g.gap === Maps_spec.Ignore}) (map : {map : string | g.codes === [ map ]}) (i : int)
+    (c : {c : char | Vox_iarray.at (Vox_string_view.contents g.inside) i === Some c}) (k : {k : char | Vox_iarray.at (Vox_string_view.contents map) i === Some k}) :
+    {u : unit | Stdlib.( = ) (Maps_spec.is_wet g i) (not (Stdlib.( = ) (Maps_spec.code_of c) 0) && Stdlib.( < ) 1 (Maps_spec.code_of k) && Stdlib.( < ) (Maps_spec.code_of k) 5)} =
+  ghost_ (Maps_spec.byte_def g.inside i; Maps_spec.byte_def map i; Maps_spec.is_wet_def g i; Maps_spec.used_def g; Maps_spec.water_once_def g.codes i; Maps_spec.water_once_def [] i; Maps_spec.is_water_def (Maps_spec.byte map i))
 
 (* The characters of the file are its bytes, each at its place. *)
 let[@def] rec character (l : Decimal.text) (k : t) : int option = match l with [] -> None | c :: rest -> if k = 0Z then Some c else character rest (k - 1Z)

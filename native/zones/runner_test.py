@@ -6,6 +6,11 @@ import pathlib, resource, signal, struct, subprocess, sys, tempfile
 RUN = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parents[1] / 'build/zones_proof/build/zones').resolve()
 bad = done = 0
 
+def run(call, **more):
+    """A run that does not end within a minute counts as one with the code -99."""
+    try: return subprocess.run(call, capture_output='stdout' not in more, timeout=60, **more)
+    except subprocess.TimeoutExpired: return subprocess.CompletedProcess(call, -99, b'no end', b'')
+
 def go(name, text, wanted, files=None, numbers=None, code=0):
     """`files`: INSIDE and the maps. `numbers`: the bytes wanted in NUMBERS, or None when there has to be no such file."""
     global bad, done
@@ -13,7 +18,7 @@ def go(name, text, wanted, files=None, numbers=None, code=0):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); (t / 'input').write_bytes(text); names = []
         for i, f in enumerate(files or []): names.append(t / f'file{i}'); names[-1].write_bytes(bytes(f))
-        r = subprocess.run([RUN, t / 'input', *([t / 'numbers', *names] if files is not None else [])], capture_output=True)
+        r = run([RUN, t / 'input', *([t / 'numbers', *names] if files is not None else [])])
         found = (t / 'numbers').read_bytes() if (t / 'numbers').exists() else None
     if (r.stdout, r.returncode, found) != (wanted, code, numbers): bad += 1; print('WRONG', name, r.stdout[:300], r.returncode, (found or b'-')[:40])
 
@@ -90,8 +95,32 @@ go('year 0', window(1, 1, 1, 'none', 1, 1, 1, 'none', 'accept'), b'years 0 0\n')
 go('part of a date', window(2017, 'none', 1, 'none', 2018, 1, 1, 'none', 'accept'), bad_text)
 for text in b'', b'\n', b'window', b'windows\n', b' window\n', b'\xff\n', b'bodies\nx\n': go(repr(text), text, bad_text)
 go('no file with codes', head(1, 1, [1]), b'refused do_not_fit\n', [[], []])
-r = subprocess.run([RUN], capture_output=True); done += 1
+r = run([RUN]); done += 1
 if (r.stdout, r.returncode) != (b'', 2): bad += 1; print('WRONG no argument')
+
+# More maps than one digit counts, with names that are not in the order of the years when they are sorted; a long input; a large map.
+go('eleven years, the last left out', head(1, 2, [1], years='but_last'), left, [[1, 1], *[[6, 6]] * 9, [2, 6], [6, 2]], four(0, -1))
+long_ring = [(f'78.{i:06}', '13') for i in range(9000)] + [('78.009000', '13.001')]
+go('an input of 117,000 characters', outlines(['watershed', '-', '-', '-', *shape([long_ring])]), b'accepted\ncentre 0 78005999667 13000333333\n')
+go('a map of 1,001,000 pixels', head(1001, 1000, [1] * 1001), b'accepted\n', [b'\1' * 1001000, b'\6' * 1001000], b'\xff' * 4004000)
+# Every code of a byte: in INSIDE all but 0 are inside, and in a map 2, 3 and 4 are water.
+def codes(name, inside, codes, wet):
+    """One pixel for each run, so that the number of the pixel says whether it is wet."""
+    for i in range(256):
+        w = wet(i); go(f'{name} {i}', head(1, 1, [1]), left if w else b'accepted\n', [[inside(i)], [codes(i)]], four(0 if w else -1))
+codes('INSIDE is', lambda i: i, lambda i: 2, lambda i: i > 0); codes('the map is', lambda i: 1, lambda i: i, lambda i: i in (2, 3, 4))
+# A refusal leaves a NUMBERS from before as it is.
+with tempfile.TemporaryDirectory() as t:
+    t = pathlib.Path(t); (t / 'input').write_bytes(head(1, 1, [1], least=0)); (t / 'one').write_bytes(b'\2'); (t / 'numbers').write_bytes(b'old'); done += 1
+    r = run([RUN, t / 'input', t / 'numbers', t / 'one', t / 'one'])
+    if r.stdout != b'refused least\n' or not (t / 'numbers').exists() or (t / 'numbers').read_bytes() != b'old': bad += 1; print('WRONG a refusal leaves NUMBERS as it was')
+# What is read and what is not, one step beside it.
+for name, text in {'a whole number with a point': head(1, 1, [1], least='2.5'), 'an area with a point': head(1, 1, ['7.0']), 'a point too many': circle(1, 'none', [(78, 13), (79, 13)], n=1), 'no such rounding': head(1, 1, [1], how='secnd'),
+                   'a date without a day': window(2017, 7, 'none', 'none', 2018, 6, 30, 'none', 'whole'), 'an empty line at the end': window(*none, 2017, *none, 2019, 'accept') + b'\n',
+                   '401 places': circle(1, 'none', [('1e-401', 1)]), 'a blank before a number': circle(1, 'none', [(' 1', 1)]), 'an empty stored area': outlines(['body', 'shape', 'none', '', *shape([q])])}.items(): go(name, text, bad_text)
+go('any line beside a date', window(2017, 7, 1, 'x', 2018, 6, 30, '', 'whole'), b'years 2017 2017\n'); go('a plus and zeros', window(*none, '+02017', *none, '2019', 'accept'), b'years 2017 2019\n'); go('29 February', window(2024, 2, 29, 'none', 2025, 6, 30, 'none', 'accept'), b'years 2023 2024\n')
+for text in '=0.5', '= 0.5  ', '=5e-1 ': go(f'stored {text}', outlines(['body', 'stored', 'none', text, *shape([q])]), b'accepted\nzone 0 78001000000 13000500000 240033954 50000000 108484539 110630490 1 416303 1 5445 0 1\n')
+go('stored with a tab', outlines(['body', 'stored', 'none', '=\t0.5', *shape([q])]), b'accepted\nzone 0 78001000000 13000500000 240033954 240033954 108484539 110630490 1 625472 1 12290 0 1\n')
 
 # No room: the limit on the size of a file stands for a full disk. NUMBERS has 4 bytes for each of 199 pixels, and the line is `accepted`.
 def little():
@@ -99,11 +128,11 @@ def little():
 with tempfile.TemporaryDirectory() as t:
     t = pathlib.Path(t); (t / 'input').write_bytes(head(1, 199, [1])); (t / 'inside').write_bytes(b'\1' * 199); (t / 'map').write_bytes(b'\1\0' * 99 + b'\1')
     call = [RUN, t / 'input', t / 'numbers', t / 'inside', t / 'map']
-    whole = subprocess.run(call, capture_output=True); size = (t / 'numbers').stat().st_size
+    whole = run(call); size = (t / 'numbers').stat().st_size
     if whole.returncode or size != 796 or whole.stdout != b'accepted\n': bad += 1; print('WRONG the file for the full disk', whole, size)
-    if subprocess.run(call, capture_output=True, preexec_fn=little).returncode != 2: bad += 1; print('WRONG no room for NUMBERS')
+    if run(call, preexec_fn=little).returncode != 2: bad += 1; print('WRONG no room for NUMBERS')
     with open(t / 'lines', 'wb') as lines:
-        (t / 'circle').write_bytes(circle(1, 'none', [])); r = subprocess.run([RUN, t / 'circle'], stdout=lines, stderr=subprocess.DEVNULL, preexec_fn=little)
+        (t / 'circle').write_bytes(circle(1, 'none', [])); r = run([RUN, t / 'circle'], stdout=lines, stderr=subprocess.DEVNULL, preexec_fn=little)
         if r.returncode != 2: bad += 1; print('WRONG no room for the lines')
     done += 3
 print(f'{done} runs on files, {bad} wrong'); sys.exit(bad > 0)

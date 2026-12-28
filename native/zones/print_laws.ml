@@ -18,9 +18,9 @@ let[@def] rec reads (l : text) : read =
     else if Stdlib.( = ) c 32 then { word = []; words = r.word :: r.words; lines = r.lines }
     else { word = c :: r.word; words = r.words; lines = r.lines }
 
-(* What was read are these words and then these numbers, each in the usual decimal form. *)
+(* What was read are these words and then these numbers, each written in the one way of [one_way]. *)
 let[@def] rec are_numbers (found : text list) (l : t list) : bool @ ghost =
-  ghost_ (match found, l with [], [] -> true | w :: found, v :: l -> whole w === Some v && are_numbers found l | _ -> false)
+  ghost_ (match found, l with [], [] -> true | w :: found, v :: l -> whole w === Some v && Decimal_laws.one_way w && are_numbers found l | _ -> false)
 let[@def] rec are_words (found : text list) (name : text list) (l : t list) : bool @ ghost =
   ghost_ (match name with [] -> are_numbers found l | n :: name -> (match found with w :: found -> w === n && are_words found name l | [] -> false))
 (* After the last line feed there is nothing. *)
@@ -54,7 +54,7 @@ let rec (numbers_read @ total) (l : t list) (rest : text) :
     match l with
     | [] -> reads_def (10 :: rest); are_numbers_def [] []
     | v :: more -> numbers_read more rest; let tail = numbers_text more (10 :: rest) in let w = written v [] in
-      written_put v tail; word_read w tail; put_nothing w; reads_def (32 :: written v tail); Decimal_laws.read_back v; are_numbers_def (w :: (reads tail).words) l)
+      written_put v tail; word_read w tail; put_nothing w; reads_def (32 :: written v tail); Decimal_laws.written_one_way v; are_numbers_def (w :: (reads tail).words) l)
 let rec (words_read @ total) (l : {l : text list | all_uncut l}) (n : t list) (tail : {tail : text | (reads tail).word === [] && are_numbers (reads tail).words n}) :
     {u : unit | let r = reads (words_text l tail) in r.word === [] && are_words r.words l n && r.lines === (reads tail).lines} =
   ghost_ (words_text_def l tail; all_uncut_def l; let r = reads (words_text l tail) in are_words_def r.words l n;

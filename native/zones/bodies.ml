@@ -43,8 +43,8 @@ let (refusal @ total) (g : maps) : {r : reason option | r === refused g} =
     else if not (Reach.steps_right g) then Some Bad_step else if not (Reach.in_range g) then Some Grid_out_of_range
     else if not (areas_ok g.areas g.rows g.rows) then Some Bad_pixel_area else if not (Reach.least_right g) then Some Bad_least else None
 
-(* {1 A new array}  All its places hold [v]. This is the one step without a proof that it ends: it stops the program when
-   there is no memory. *)
+(* {1 A new array}  All its places hold [v]. It is copied from the front of [room], an array that the caller has made: a
+   function that makes an array out of nothing has no proof that it ends. What stands in [room] does not matter. *)
 
 let[@def] rec every_same (a : int iarray) (v : int) (n : int) = if 0 < n then at a (n - 1) = v && every_same a v (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
@@ -63,8 +63,8 @@ let rec (set_all @ total) (v : int) (n : int) (i : {i : int | 0 <= i && i <= n})
     ghost_ (let c = Owned_array.contents (borrow_ a) in every_same_put c v i i; Forest.at_put c i v i; every_same_def (Vox_iarray.updated c i v) v (i + 1));
     set_all v n (i + 1) (Owned_array.set_int a i v) end
 [@@decreases let n : int = n in let i : int = i in n - i]
-let blank (n : {n : int | 0 <= n}) (v : int) : {a : int iarray | Iarray.length a = n && every_same a v n} =
-  let a = Fill.blank n v in ghost_ (every_same_def a v 0);
+let (blank @ total) (room : int iarray) (n : {n : int | 0 <= n && n <= Iarray.length room}) (v : int) : {a : int iarray | Iarray.length a = n && every_same a v n} =
+  let a = if n = Iarray.length room then room else Vox_iarray.sub room 0 n in ghost_ (every_same_def a v 0);
   Owned_array.into_iarray (set_all v n 0 (Owned_array.of_iarray a))
 
 (* {1 The wet pixels} *)
@@ -172,10 +172,10 @@ let rec (run @ total) (g : {g : maps | 0 < g.cols && g.cols <= 50_000}) (job : j
 [@@decreases let n : int = n in let i : int = i in n - i]
 
 (* The figure of the numbers 0 to [m - 1]. *)
-let tally (g : {g : maps | 0 < g.cols && g.cols <= 50_000}) (job : job) (a : int iarray) (m : {m : int | 0 <= m}) :
+let (tally @ total) (room : int iarray) (g : {g : maps | 0 < g.cols && g.cols <= 50_000}) (job : job) (a : int iarray) (m : {m : int | 0 <= m && m <= Iarray.length room}) :
     {t : int iarray | Iarray.length t = m && holds g job a (Iarray.length a) t m} =
   let s = start job in
-  let t = blank m s in
+  let t = blank room m s in
   ghost_ (holds_start g job a t m (fun b -> every_same_at t s m b));
   Owned_array.into_iarray (run g job a m (Iarray.length a) 0 (Owned_array.of_iarray t))
 
@@ -295,9 +295,9 @@ let[@def] table_right (g : maps) (a : int iarray) (t : table) (m : int) =
   && holds g (Sum Number) a n t.numbers_ m && holds g (Sum Rows) a n t.rows_ m && holds g (Sum Columns) a n t.columns_ m && holds g (Sum Areas) a n t.areas_ m
   && holds g (Low Down) a n t.low_ m && holds g (High Down) a n t.high_ m && holds g (Low Right) a n t.left_ m && holds g (High Right) a n t.right_ m
 
-let table (g : good_maps) (a : int iarray) (m : {m : int | 0 <= m}) : {t : table | table_right g a t m} =
-  let t = { numbers_ = tally g (Sum Number) a m; rows_ = tally g (Sum Rows) a m; columns_ = tally g (Sum Columns) a m; areas_ = tally g (Sum Areas) a m;
-            low_ = tally g (Low Down) a m; high_ = tally g (High Down) a m; left_ = tally g (Low Right) a m; right_ = tally g (High Right) a m } in
+let (table @ total) (room : int iarray) (g : good_maps) (a : int iarray) (m : {m : int | 0 <= m && m <= Iarray.length room}) : {t : table | table_right g a t m} =
+  let t = { numbers_ = tally room g (Sum Number) a m; rows_ = tally room g (Sum Rows) a m; columns_ = tally room g (Sum Columns) a m; areas_ = tally room g (Sum Areas) a m;
+            low_ = tally room g (Low Down) a m; high_ = tally room g (High Down) a m; left_ = tally room g (Low Right) a m; right_ = tally room g (High Right) a m } in
   ghost_ (table_right_def g a t m); t
 
 let (body_of @ total) (g : good_maps) (a : {a : int iarray | Iarray.length a <= 2_500_000_000 && In_map.inside g (Iarray.length a)}) (m : int) (t : {t : table | table_right g a t m})
@@ -334,7 +334,8 @@ let rec (bodies_from @ total) (g : good_maps) (a : {a : int iarray | Iarray.leng
 
 (* {1 The whole} *)
 
-let find_bodies (g : maps) : {r : answer | right g r} =
+(* [room] is any array with a place for each pixel. *)
+let (find_bodies @ total) (g : maps) (room : {room : int iarray | size g.inside <= Iarray.length room}) : {r : answer | right g r} =
   ghost_ (refused_def g; fits_def g);
   match refusal g with
   | Some why -> ghost_ (right_def g (Refused why)); Refused why
@@ -342,17 +343,17 @@ let find_bodies (g : maps) : {r : answer | right g r} =
     let n = length g.inside in
     ghost_ (Reach.pixels_def g; In_map.inside_def g n);
     let codes = used g in
-    let a = blank n (-1) in
+    let a = blank room n (-1) in
     ghost_ (marked_def g a 0);
     let map = Owned_array.into_iarray (mark g codes n 0 (Owned_array.of_iarray a)) in
     ghost_ (own g map g.join g.cols n);
     let found = Trees.firsts map g.join g.cols in
     let first = found.first in
     ghost_ (Forest.first_is map g.join g.cols found.steps first 0; whole_def g map found.steps first n; before_def g first 0; numbered_def g first a 0; before_small g first n);
-    let counts = tally g (Sum Number) first n in
+    let counts = tally room g (Sum Number) first n in
     let { given; bodies = m } = give g (ghost_ map) (ghost_ found.steps) first n counts 0 0 (Owned_array.of_iarray a) in
     let numbers = Owned_array.into_iarray given in
-    let t = table g numbers m in
+    let t = table room g numbers m in
     ghost_ (listed_def g numbers m [] m);
     let l = bodies_from g numbers m t m [] in
     let r = { numbers; bodies = l; map = ghost_ map; first = ghost_ first; steps = ghost_ found.steps } in

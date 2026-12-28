@@ -11,7 +11,8 @@ let () =
     | [ _; input ] -> input, None, "", []
     | _ :: input :: numbers :: inside :: maps -> input, Some numbers, read inside, List.map read maps
     | _ -> prerr_endline "zones INPUT [NUMBERS INSIDE MAP...]"; exit 2 in
-  let result = (Program.run (read input) inside maps).output in
+  let plan = Program.plan (read input) inside in
+  let result = (Program.run inside plan maps (Fill.blank plan.places 0)).output in
   List.iter (fun line -> List.iter (put stdout) (Print.line_text line [])) result.lines;
   Out_channel.close stdout;    (* an error here, or in the flush below, ends the program with 2 *)
   match numbers, result.numbers with
