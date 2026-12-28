@@ -39,10 +39,11 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Proof: [pixels, figures, storage, mask and tiles of a drought layer](experiments/coverage/drought/rule_2.md), sections 2 to 6 (5 calculations).
-- Rules and second programs are ready, and the proofs wait for a free place: [soil and sites](experiments/coverage/sites/rule_2.md) (5 calculations) and [the indicators of a village](experiments/coverage/report_indicators/rule_2.md) (4).
+- Rule and second program are ready, and the proof waits for a free place: [the indicators of a village](experiments/coverage/report_indicators/rule_2.md) (4 calculations).
 - Repair after the first review: [water and drought of a farm](native/farm_water/README.md), 5 calculations, proved.
 - Proof: [farm boundaries and the crops of a farm](experiments/coverage/farms/rule_1.md) (5 calculations).
 - Proof: [streams, rocks, recharge and CLART classes](experiments/coverage/sites/rule_1.md) (7 calculations).
+- Proof: [aspect, soil figures and planting sites](experiments/coverage/sites/rule_2.md) (5 calculations).
 - First review: [the indicators of a watershed in the reports](native/report_indicators/README.md), 11 calculations, proved.
 
 ### Waiting on others
