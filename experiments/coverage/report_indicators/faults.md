@@ -4,6 +4,8 @@ Revision `d5cdc25d`. "New" means found neither in `reference/findings/findings.c
 
 ## New
 
+**12. The cropped share is that of land cropped in any year** ([#1022](https://github.com/fplaunchpad/core-stack-backend/issues/1022)). `mws_indicators.py:1437-1454` divides the area ever cropped by that of the watershed, and the public API calls it the share that is cropped. Found by a reviewer of the proof, and worked out again from the published layer of Chintamani: 76.4% of the tehsil, 55.7% in the mean year, 61.9% if each watershed had its best year.
+
 **1. A watershed without an aquifer is alluvial.** `utils.py:1762-1765` writes `Alluvium` for every class but `Hard-Rock`. The local aquifer layer has the class `No Data` where no aquifer is mapped (`computing/misc/aquifer_vector_local.py:123`).
 
 ```

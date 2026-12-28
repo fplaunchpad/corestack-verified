@@ -126,13 +126,13 @@ Pixel (r, c), counted from 0, is the square from `x0` + c · `dx` to `x0` + (c +
 **Rule.** For each map:
 
 1. The *margin* g is `grow` when `area` is below `small`, and else 0.
-2. With `centre` the body *takes* a pixel when the centre of the pixel is in the outline, or when g > 0 and the centre is at most g from an edge of the outline on the ground. The distance to an edge is that to its nearest point, its ends included.
+2. With `centre` the body *takes* a pixel when the centre of the pixel is in the outline, or when g > 0 and the centre is at most g from an edge of the outline on the ground. The distance to an edge is that to its nearest point, its ends included. The edges of all rings count, also those of holes: a centre in the middle of a hole of 20 m by 20 m is taken with a margin of 15 m.
 3. With `touched` it takes a pixel when the centre is in the outline, or when an edge has a point strictly within the square. An edge between two equal corners is that point. The margin plays no part.
 4. The figure is the largest known value of the pixels that it takes, and missing when there is none.
 
 **Answer.** For each map the figure, the number of pixels that the body takes, and how many of them have a value. Only pixels of the map are counted.
 
-**Refused:** 1. *Long*: more than 100,000,000 things in the outline, or more than 10^9 pixels in both maps. 2. *Scale*. 3. *Area*. 4. *Corner*. 5. *Margin*: `grow` or `small`. 6. *Grid*: `x0`, `y0`, `dx` or `dy` of either map. 7. *Map*: two rows of one map with different lengths. 8. *Value*.
+**Refused:** 1. *Long*: more than 100,000,000 things in the outline, or more than 10^9 pixels in both maps together, rows of different length counted as they are. 2. *Scale*. 3. *Area*. 4. *Corner*. 5. *Margin*: `grow` or `small`. 6. *Grid*: `x0`, `y0`, `dx` or `dy` of either map. 7. *Map*: two rows of one map with different lengths. 8. *Value*.
 
 Entry 334 is `centre`, 137 is `touched`. With `grow` = 0, `centre` is `coarse` of [native/near](../../../native/near/README.md), which also has the pixels of a finer map, and a test whether order and catchment fit together.
 
@@ -162,7 +162,7 @@ Entry 334 is `centre`, 137 is `touched`. With `grow` = 0, `centre` is `coarse` o
 
 ## 5. Identifier and villages of a water body (entries 136 and 140)
 
-**Input.** A list of outlines, the bodies. A list of watersheds, each a text, its number, and an outline. A list of villages, each a name, which can be missing, and an outline; the whole list can be *absent*, which is not the same as empty. `meet` = `touch` or `area`. A text has at most 10,000 characters.
+**Input.** A list of outlines, the bodies. A list of watersheds, each a text, its number, and an outline. A list of villages, each a name, which can be missing, and an outline; the whole list can be *absent*, which is not the same as empty. `meet` = `touch` or `area`. A text has at most 10,000 characters of Unicode, however many bytes they take.
 
 **Meets.** Two outlines meet with `touch` when some point belongs to both, so also when they share a side or a corner only, or one lies in the other. They meet with `area` when the points that are in both have an area above 0. Two outlines touch exactly when an edge of one has a point in common with an edge of the other, or a corner of one belongs to the other.
 
@@ -212,12 +212,12 @@ The size of a point comes from its spread area, or its capacity over its depth, 
 1. A body is *near* a point when the point belongs to it, or is at most `reach` from one of its edges on the ground, with the `kx` and `ky` of the point. Exactly `reach` is near.
 2. A point with a size *chooses* the near body for which the difference of the two sizes is smallest, the lowest number among equals, and none when no body is near. A point without a size does the same with size 0 when `noarea` = `zero`. When it is `only`, it chooses the near body if there is exactly one, and else none.
 3. A body *keeps* one of the points that chose it. With `closest`: that with the smallest difference. A point without a size comes after all others when `noarea` = `only`, and has the difference to 0 when it is `zero`. Among equals the lowest number. With `first`: the lowest number. A point that is not kept does not choose again.
-4. The columns of the answer are those of the bodies in their order, and then those of the census that the bodies do not have, in their order. A census column with the name `uid` is left out everywhere.
+4. The columns of the answer are those of the bodies in their order, and then those of the census that the bodies do not have, in their order. A census column with the name `uid` is left out. If the bodies have a column `uid`, it stays with their own values.
 5. The value of a body in a column is that of the point it keeps, if the census has this column and the value is known. Otherwise it is the body's own value, and missing when the bodies do not have the column.
 
 **Answer.** For each point the body that it chose, for each body the point that it keeps, 0 for none. The columns, and the values of each body.
 
-**Refused:** 1. *Long*: more than 1,000,000 points, 100,000,000 things in the outlines, or 1,000 columns in a table. 2. *Reach*. 3. *Scale*. 4. *Corner*. 5. *Point*: a position out of range. 6. *Area*: a size. 7. *Names*: two columns of one table with the same name. 8. *Fields*: a row that has not one value for each column of its table.
+**Refused:** 1. *Long*: more than 1,000,000 points, 100,000,000 things in the outlines, or 1,000 columns in a table. 2. *Reach*. 3. *Scale*. 4. *Corner*. 5. *Point*: a position out of range. 6. *Area*: a size. 7. *Names*: two columns of one table with the same name, also two columns `uid` of the census. 8. *Fields*: a row that has not one value for each column of its table.
 
 Steps 1 to 3 are proved apart: 1 as section 9 of native/near, 2 and 3 in native/villages.
 

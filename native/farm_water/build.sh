@@ -19,7 +19,7 @@ export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
 VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
-while read -r known file; do
+while IFS= read -r line; do known=${line%% *}; file=${line#* }
   sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); echo "$file $sum"; [ "$sum" = "$known" ] || other="$other $file $sum"
 done <<END
 9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0 $VOX

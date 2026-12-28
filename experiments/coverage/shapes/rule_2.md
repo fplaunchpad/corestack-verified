@@ -102,7 +102,7 @@ A point that is on no edge is in a ring when a ray from it to the east crosses a
 
 **Answer.** The columns. The lines, each with its key, its values and the names of its columns in doubt, in the order of the columns. The numbers of the absent tables, from 1.
 
-**Refused:** 1. *Long*: more than 100 further tables, or a table with more than 1,000 columns or 1,000,000 lines. 2. *Names*: two columns of one table with the same name. 3. *Fields*: a line that has not one value for each column. 4. *Twice*, with `twice` = `refuse`: a key that is on two lines of one of the further tables. The first such table is named. Missing keys do not count. 5. *Large*: more than 10,000,000 lines after any of the tables.
+**Refused:** 1. *Long*: more than 100 further tables, or a table with more than 1,000 columns or 1,000,000 lines. 2. *Names*: two columns of one table with the same name. 3. *Fields*: a line that has not one value for each column. 4. *Twice*, with `twice` = `refuse`: a key that is on two lines of one of the further tables. The first such table is named by its place among the further tables, where absent ones are counted: an absent table and then one with a key twice give *Twice* 2. Missing keys do not count. 5. *Large*: more than 10,000,000 lines after any of the tables.
 
 The first table can have a key twice. Each of its lines is joined for itself.
 
@@ -190,7 +190,7 @@ For three years with `middle` a class that comes twice wins, and if all three di
 
 **Rule.** The answer for a pixel is its soil value when its class is known and in `land`, and else missing. So a value can be missing for two reasons, and five numbers of pixels are given: wanted land with a value; wanted land without one; other land with a value; no class, with a value; and neither a wanted class nor a value.
 
-**Refused:** 1. *Long*: more than 10^9 pixels. 2. *Map*: not as many classes as values. 3. *Land*: a number in the list that is not from 1 to 13. 4. *Code*. 5. *Value*.
+**Refused:** 1. *Long*: more than 10^9 values or more than 10^9 classes. 2. *Map*: not as many classes as values. 3. *Land*: a number in the list that is not from 1 to 13. 4. *Code*. 5. *Value*.
 
 Both maps have to be on one grid before. [native/regrid](../../../native/regrid/README.md) moves the land cover of each year by its most frequent class; then comes section 6, and then this.
 
@@ -237,7 +237,7 @@ A weight is 1 where a Landsat or Sentinel image had a value, and else 0.8, 0.5 o
 - *peak* = the largest `peak`, in tenths of a MW, whatever the `part` is.
 - *days a year*: let s be the sum of `part` · `days`, in millionths of a day. If s < 1,000 · `least` it is 0, else s / (1,000 · Y), in thousandths of a day, nearest.
 
-**Answer.** The three figures; the sum of all `part`; and the sum of `part` over the pixels with known `days`, both in millionths of a pixel.
+**Answer.** The three figures; the sum of all `part`; and the sum of `part` over the pixels with known `days`, both in millionths of a pixel. These two sums are never missing: over no pixel they are 0.
 
 **Refused:** 1. *Long*: more than 1,000,000 pixels. 2. *Years*. 3. *Least*. 4. *Part*. 5. *Value*.
 
@@ -266,7 +266,7 @@ The figures of a pixel are section 8 of the [rule of the hazards](../hazards/rul
 
 ## 10. Ranges of a profile as intervals (entry 235)
 
-**Input.** A text of at most 10,000 characters, such as `5.5-7.2, >9`.
+**Input.** A text of at most 10,000 characters of Unicode, such as `5.5-7.2, >9`.
 
 **Reading.** The text is cut at each comma. A blank is the space, U+0020, and nothing else. Blanks at both ends of a piece are taken off. A *number* is an optional `-`, one or more digits 0 to 9, and optionally a `.` with 1 to 6 digits, without blanks. A piece is `<` and a number a: below a. Or `>` and a: from a on. Or two numbers a and b with a `-` between: from a up to b. Blanks can stand after `<` and `>` and on both sides of the `-` between. A piece that is one number alone is refused. Where a piece could be read in two ways, the first `-` after a digit is the one between.
 

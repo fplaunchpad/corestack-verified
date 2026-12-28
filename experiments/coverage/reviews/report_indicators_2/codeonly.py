@@ -1,0 +1,23 @@
+T='tree.ml';I='index.ml';S='scan.ml';W='writing.ml';G='program.ml';U='run.ml'
+K={
+1:('a line for watershed W itself is not put in the tree',[(T,'if 1 <= k && k <= w then add tree','if 1 <= k && k < w then add tree')]),
+2:('the lines of a key are kept in the other order',[(T,'Fork (l, x :: here, r)','Fork (l, (match here with [] -> [ x ] | y :: more -> y :: x :: more), r)')]),
+3:('an absent layer is answered as an empty one',[(I,'Without -> row Absent key 0Z n','Without -> row (Lines []) key 0Z n')]),
+4:('a return does not stand between words',[(S,'if c = 32 || c = 9 || c = 13 then','if c = 32 || c = 9 then')]),
+5:('-0 is no whole number',[(S,'(match f with Digits (v, _) -> let g','(match f with Digits (v, _) when Bigint.( < ) 0Z v -> let g')]),
+6:('a vertical tab stands between words',[(S,'if c = 32 || c = 9 || c = 13 then','if c = 32 || c = 9 || c = 13 || c = 11 then')]),
+7:('10 is written as one digit',[(W,'if n < 10 then 48 + r','if n <= 10 then 48 + r')]),
+8:('numbers up to 5 * 10^18 are written with machine numbers',[(W,'Bigint.( <= ) v 1_000_000_000_000_000Z then','Bigint.( <= ) v 5_000_000_000_000_000_000Z then')]),
+9:('the next line begins at the line feed',[(G,'Line (t, { from = e + 1 })','Line (t, { from = e })')]),
+10:('a last line without a line feed is left out',[(G,'else Line (t, { from = e })\n','else Done\n')]),
+11:('the first digit of a word has scale 1',[(S,'Digits (Bigint.of_int (c - 48), 10Z)','Digits (Bigint.of_int (c - 48), 1Z)')]),
+12:('a clash is not refused',[(I,'if why <> 0Z then [ why ] else 0Z :: quick_answer q','if why <> 0Z && why <> 14Z then [ why ] else 0Z :: quick_answer q')]),
+13:('only the first 1,000,000,000 characters of IN are read',[(U,'let b = lines s in','let s = if String.length s > 1_000_000_000 then String.sub s 0 1_000_000_000 else s in let b = lines s in')]),
+14:('a byte order mark in front is taken off',[(U,'let b = lines s in','let s = if String.length s > 2 && String.sub s 0 3 = "\\xEF\\xBB\\xBF" then String.sub s 3 (String.length s - 3) else s in let b = lines s in')]),
+15:('returns become line feeds',[(U,'let b = lines s in',"let s = String.map (fun c -> if c = '\\r' then '\\n' else c) s in let b = lines s in")]),
+16:('a failure when OUT is closed is not seen',[(U,'close_out ch;','close_out_noerr ch;')]),
+17:('OUT is not touched when there are no lines',[(U,'let ch = open_out_bin out in\n      Buffer.output_buffer ch b; close_out ch;','(if Buffer.length b > 0 then let ch = open_out_bin out in\n      Buffer.output_buffer ch b; close_out ch);')]),
+18:('an IN that cannot be read is empty',[(U,'let s = In_channel.with_open_bin file In_channel.input_all in','let s = try In_channel.with_open_bin file In_channel.input_all with Sys_error _ -> "" in')]),
+19:('OUT is written over from its start and not cut',[(U,'let ch = open_out_bin out in','let ch = open_out_gen [ Open_wronly; Open_creat; Open_binary ] 0o666 out in')]),
+20:('OUT is written to a file beside it and renamed',[(U,'let ch = open_out_bin out in\n      Buffer.output_buffer ch b; close_out ch;','let ch = open_out_bin (out ^ ".part") in\n      Buffer.output_buffer ch b; close_out ch; Sys.rename (out ^ ".part") out;')]),
+}

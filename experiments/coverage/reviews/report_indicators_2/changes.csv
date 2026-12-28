@@ -1,0 +1,61 @@
+number,where,what,laws,contract,examples,effects,runner_test,found_by
+a1,definition and code,"more than 100,000 watersheds asked for is no question",True,False,False,False,False,proof
+a2,definition and code,a name of more than 255 signs is no question,True,False,False,False,False,proof
+a3,definition and code,more than 100 marks for reading is no question,True,False,False,False,False,proof
+a4,definition and code,"a column to write of more than 1,000,000 values is no question",True,False,False,False,False,proof
+a5,definition and code,"a list in a field of more than 100,000 is no question, not Size",True,False,False,False,False,proof
+a6,definition and code,"more than 1,000 years is no question, not Size",True,False,False,False,False,proof
+a7,definition and code,latest looks back 25 years at most,True,False,False,False,False,proof
+a8,definition and code,-1 in the list upstream is a mark and no watershed,True,False,False,False,False,proof
+a9,definition and code,the mean share is cut at 100 percent,True,False,False,False,False,proof
+a10,definition and code,a limit L of 0 turns the flag off,True,False,False,False,False,proof
+a11,definition and code,"with a limit t of 0 nothing is low, also with `with`",True,False,False,False,False,proof
+a12,definition and code,the area low in a nutrient comes from the rounded percent,True,False,False,False,False,proof
+a13,definition and code,"-9999 in a column always is missing, whatever the marks",True,False,False,False,False,proof
+a14,definition and code,"a landform of -9999 is blank (4), not without a name (6)",True,False,False,False,False,proof
+a15,definition and code,a label of -9999 is no label and is not among the others,True,False,False,False,False,proof
+a16,definition and code,n is 0 in section 6 when the layer is absent,True,False,False,False,False,proof
+a17,definition and code,soil values go to 10^8 only,True,False,False,False,False,proof
+a18,definition and code,a list upstream has 500 entries at most,True,False,False,False,False,proof
+a19,definition and code,the cropped share is cut at 100 percent,True,False,False,False,False,proof
+a20,definition and code,"a layer of more than 1,000,000 lines is no question",True,False,False,False,False,proof
+b1,both statements and laws,"more than 100,000 watersheds asked for is no question",False,False,True,False,False,examples
+b2,both statements and laws,a name of more than 255 signs is no question,False,False,True,False,False,examples
+b3,both statements and laws,more than 100 marks for reading is no question,False,False,True,False,False,examples
+b4,both statements and laws,"a column to write of more than 1,000,000 values is no question",False,False,False,False,False,NOTHING
+b5,both statements and laws,"a list in a field of more than 100,000 is no question, not Size",False,False,False,False,False,NOTHING
+b6,both statements and laws,"more than 1,000 years is no question, not Size",False,False,False,False,True,runner_test
+b7,both statements and laws,latest looks back 25 years at most,False,False,True,False,False,examples
+b8,both statements and laws,-1 in the list upstream is a mark and no watershed,False,False,False,False,False,NOTHING
+b9,both statements and laws,the mean share is cut at 100 percent,False,False,True,False,True,examples+runner_test
+b10,both statements and laws,a limit L of 0 turns the flag off,False,False,True,False,True,examples+runner_test
+b11,both statements and laws,"with a limit t of 0 nothing is low, also with `with`",False,False,True,False,True,examples+runner_test
+b12,both statements and laws,the area low in a nutrient comes from the rounded percent,False,False,True,False,True,examples+runner_test
+b13,both statements and laws,"-9999 in a column always is missing, whatever the marks",False,False,False,False,True,runner_test
+b14,both statements and laws,"a landform of -9999 is blank (4), not without a name (6)",False,False,False,False,False,NOTHING
+b15,both statements and laws,a label of -9999 is no label and is not among the others,False,False,False,False,False,NOTHING
+b16,both statements and laws,n is 0 in section 6 when the layer is absent,False,False,True,False,True,examples+runner_test
+b17,both statements and laws,soil values go to 10^8 only,False,True,True,False,False,contract+examples
+b18,both statements and laws,a list upstream has 500 entries at most,False,True,True,False,False,contract+examples
+b19,both statements and laws,the cropped share is cut at 100 percent,False,False,True,False,True,examples+runner_test
+b20,both statements and laws,"a layer of more than 1,000,000 lines is no question",False,False,False,False,False,NOTHING
+c1,code alone,a line for watershed W itself is not put in the tree,True,False,False,False,False,proof
+c2,code alone,the lines of a key are kept in the other order,True,False,False,False,False,proof
+c3,code alone,an absent layer is answered as an empty one,True,False,False,False,False,proof
+c4,code alone,a return does not stand between words,True,False,False,False,False,proof
+c5,code alone,-0 is no whole number,True,False,False,False,False,proof
+c6,code alone,a vertical tab stands between words,True,False,False,False,False,proof
+c7,code alone,10 is written as one digit,True,False,False,False,False,proof
+c8,code alone,numbers up to 5 * 10^18 are written with machine numbers,True,False,False,False,False,proof
+c9,code alone,the next line begins at the line feed,True,False,False,False,False,proof
+c10,code alone,a last line without a line feed is left out,True,False,False,False,False,proof
+c11,code alone,the first digit of a word has scale 1,True,False,False,False,False,proof
+c12,code alone,a clash is not refused,True,False,False,False,False,proof
+c13,code alone,"only the first 1,000,000,000 characters of IN are read",False,False,False,False,False,NOTHING
+c14,code alone,a byte order mark in front is taken off,False,False,False,False,True,runner_test
+c15,code alone,returns become line feeds,False,False,True,False,True,examples+runner_test
+c16,code alone,a failure when OUT is closed is not seen,False,False,False,False,True,runner_test
+c17,code alone,OUT is not touched when there are no lines,False,False,False,False,True,runner_test
+c18,code alone,an IN that cannot be read is empty,False,False,False,False,True,runner_test
+c19,code alone,OUT is written over from its start and not cut,False,False,False,True,True,effects+runner_test
+c20,code alone,OUT is written to a file beside it and renamed,False,False,False,False,True,runner_test
