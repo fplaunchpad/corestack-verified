@@ -33,51 +33,42 @@ let[@def] is_answer (i : input) (a : answer) =
     good (Joined.sky_of j) && Joined.same_years j && S.same_name i.files.name i.sky.name && are_lists (Joined.sky_of j) l
     && is_weather (Joined.sky_of j) l x
     && G.right (files_of i x) r
-    && (match r with
-        | Figures { dry = Some d; _ } -> Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons)
-        | Figures { no_dry = Some (Zone _); _ } -> true        (* [G.right] says why *)
-        | Figures { dry = None; _ } -> false
-        | Refused _ -> true)
+    && (match r with Figures f -> Joined.exact_figures (Joined.sky_of j) l f | Refused _ -> true)
 
-module L = Grounded_laws
-
-(* The weather changes nothing of the scene, so the same array serves. *)
-let (served @ total) (i : input) (k : {k : L.good_case | k.i === i.files
-      && Outline_answer.smallest (G.scene k.i).grid (G.scene k.i).region k.w}) (x : Season_spec.weather) :
-    {c : L.good_case | c.i === files_of i x && c.cm2 === k.cm2 && c.w === k.w
-      && Outline_answer.smallest (G.scene c.i).grid (G.scene c.i).region c.w
-      && Joined.files_of { files = L.filled k; sky = i.sky } x === L.filled c} =
-  let c : L.case = { i = files_of i x; first = k.first; cm2 = k.cm2; w = k.w } in
-  ghost_ (
-    files_of_def i x; L.serves_def k; L.serves_def c; Joined.files_of_def { files = L.filled k; sky = i.sky } x;
-    L.filled_def k; L.filled_def c; L.ground_def k; L.ground_def c; G.with_ground_def k.i (L.ground k);
-    G.with_ground_def c.i (L.ground c);
-    let e : S.ground = { frame = G.frame_of k.i.covers; first = 0; cm2 = G.no_area } in
-    G.scene_def k.i; G.scene_def c.i; G.bare_def k.i; G.bare_def c.i; G.with_ground_def k.i e; G.with_ground_def c.i e;
-    S.scene_of_def (G.bare k.i); S.scene_of_def (G.bare c.i));
-  c
+(* The weather changes nothing of the scene, the frame and the conditions. *)
+let (weather_apart @ total) (i : input) (x : Season_spec.weather) :
+    {u : unit | let a = G.bare i.files in let b = G.bare (files_of i x) in Joined.files_of (join_of i) x === b
+      && S.scene_of b === S.scene_of a && S.good b = S.good a && b.covers === a.covers} =
+  let f = files_of i x in let a = G.bare i.files in let b = G.bare f in
+  let e : S.ground = { frame = G.frame_of i.files.covers; first = 0; cm2 = G.no_area } in
+  files_of_def i x; join_of_def i; Joined.files_of_def (join_of i) x; G.bare_def i.files; G.bare_def f;
+  G.with_ground_def i.files e;
+  G.with_ground_def f e; S.scene_of_def a; S.scene_of_def b; S.good_def a; S.good_def b;
+  let one (c : S.condition) : {u : unit | S.holds c a = S.holds c b} = S.holds_def c a; S.holds_def c b in
+  one Names; one Numbers; one Years; one Frames; one Bytes; one Cells; one Bins
 
 let run (i : input) : {a : answer | is_answer i a} =
-  match Grounded_kernel.prepare i.files with
-  | Stop f -> let a = Not_ready f in ghost_ (Grounded_kernel.is_ready_def i.files (Stop f); is_answer_def i a); a
-  | Ready k ->
-    let q : Joined.input = { files = L.filled k; sky = i.sky } in
-    ghost_ (
-      let b = join_of i in
-      Grounded_kernel.is_ready_def i.files (Ready k); join_of_def i; Joined.sky_of_def q; Joined.sky_of_def b;
-      Joined.same_years_def q; Joined.same_years_def b; L.filled_def k; G.with_ground_def k.i (L.ground k); G.bare_def i.files;
+  let o = Grounded_kernel.prepare i.files in ghost_ (Grounded_kernel.is_ready_def i.files o);
+  match o with
+  | Stop f -> let a = Not_ready f in ghost_ (is_answer_def i a); a
+  | Ready (w, ground) ->
+    let j = join_of i in let s = Joined.weather j in
+    ghost_ (Joined.is_stage_def j s; join_of_def i; G.bare_def i.files;
       G.with_ground_def i.files { frame = G.frame_of i.files.covers; first = 0; cm2 = G.no_area });
-    let o = Joined.run q in
-    ghost_ (Joined.is_answer_def q o);
-    match o with
-    | No_weather c -> let a = No_weather c in ghost_ (is_answer_def i a); a
-    | Other_name -> let a = Other_name in ghost_ (is_answer_def i a); a
-    | Other_years -> let a = Other_years in ghost_ (is_answer_def i a); a
-    | Answer (l, x, r) ->
-      ghost_ (let c = served i k x in L.carried c r; L.seen_def r);
-      match L.seen r with
-      | Some v -> let a = Answer (l, x, v) in ghost_ (is_answer_def i a); a
-      | None -> let never : {n : int | n < n} = 0 in Not_ready (No_area (k.w, Size never))
+    match s with
+    | Stop q ->
+      ghost_ (Joined.is_answer_def j q);
+      (match q with
+       | No_weather c -> let a = No_weather c in ghost_ (is_answer_def i a); a
+       | Other_name -> let a = Other_name in ghost_ (is_answer_def i a); a
+       | Other_years -> let a = Other_years in ghost_ (is_answer_def i a); a
+       | Answer _ -> let never : {n : int | n < n} = 0 in Not_ready (No_area (w, Size never)))
+    | Ready (l, x) ->
+      let g = files_of i x in let at = Earth.area (G.frame_of g.covers) in
+      ghost_ (weather_apart i x; files_of_def i x; G.scene_def i.files);
+      let f = Source_kernel.figures (G.bare g) at w ground in
+      let a = Answer (l, x, Figures f) in
+      ghost_ (Joined.figures_exact j l x at f; G.right_def g (Figures f); is_answer_def i a); a
 
 (* {1 What the contract says of the input as it is}  In the words of [Joined], for the files with the bare ground and the images.
    Each reason is so, and figures are right for the files with the weather that the images give. *)
@@ -90,7 +81,11 @@ let (says @ total) (i : input) (a : {a : answer | is_answer i a}) :
       | Answer (l, x, r) -> good sky && Joined.same_years j && S.same_name i.files.name i.sky.name && are_lists sky l
         && is_weather sky l x && G.right (files_of i x) r
         && (match r with Figures { dry = Some d; _ } -> Joined.all_exact sky l d.drought 0 (count i.sky.seasons) | _ -> true)} =
-  is_answer_def i a; join_of_def i; match a with Not_ready f -> G.right_def i.files (Refused f) | _ -> ()
+  is_answer_def i a; join_of_def i; let sky = Joined.sky_of (join_of i) in Joined.sky_of_def (join_of i);
+  match a with
+  | Not_ready f -> G.right_def i.files (Refused f)
+  | Answer (l, _, Figures f) -> Joined.exact_figures_def sky l f
+  | _ -> ()
 
 (* Only the weather is another one. *)
 let (files_are @ total) (i : input) (x : Season_spec.weather) :

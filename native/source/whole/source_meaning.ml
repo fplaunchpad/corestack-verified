@@ -44,7 +44,7 @@ end
 
 (* Soil comes from the sheet of soil, slope from that of slope. *)
 let (own_sheets @ total) (i : input) : {u : unit | let s = scene_of i in s.soil === layer_of i.soil && s.slope === layer_of i.slope
-    && s.bins === i.bins && s.ground === i.ground && s.covers === i.covers} = scene_of_def i
+    && s.bins === i.bins && s.covers === i.covers} = scene_of_def i
 
 (* The soil of a pixel is that of the sheet of soil, and its gradient that of its slope. *)
 let (own_land @ total) (i : input) (j : int) (r : int) (c : int) :
@@ -76,7 +76,7 @@ let rec (own_part @ total) (l : outline) (n : int) :
 
 (* The area with number [k] is that of row [first + k]. *)
 let (own_area @ total) (g : {g : ground | -1_000_000_000_000 <= g.first && g.first <= 1_000_000_000_000})
-    (k : {k : int | 0 <= k && k < Iarray.length g.cm2}) : {u : unit | ground_at g (g.first + k) = Iarray.Refined.get g.cm2 k} =
+    (k : {k : int | 0 <= k && k < Iarray.length g.cm2}) : {u : unit | (ground_at g) (g.first + k) = Iarray.Refined.get g.cm2 k} =
   ground_at_def g (g.first + k); Join_spec.cell_def g.cm2 k
 
 let rec (within_at @ total) (a : int iarray) (low : int) (high : int) (n : {n : int | 0 <= n && Join_spec.within a low high n})

@@ -162,4 +162,14 @@ What was done under the [plan](README.md), in order. Times are in IST.
   New lines are at or below the low end of what was predicted: 1,065, against 1,300 to 2,300. The slope was expected to be the hardest part and was not: the code does not sort, it counts quotients on a grid. In five parts of the rule the code runs the definition itself, so the contract says nothing about them. The author says so.
 - **B, planted holes** for reviewer 1, made by the lead before the review, in a copy that passes its examples: the program may refuse any input (Refuses everything); the yearly mean of NDVI is not said for the first year (Length or outside); the longest dry spell is in the README and in no contract (Claims too much); the weeks of drought are free when the caller asks for `sure` = 1 (Empty hypothesis); and no law or proved example says which onset is the first and which the last (Same mistake twice). The law that an input has only one report contradicts three of these, so it was taken out of the copy, with its line in the README. So were three checks of `edges.ml` and four mistakes of `breaks.py` that would have shown a hole.
 - **B, two at once:** reviewer 1 attacks that copy, and the author makes version 2 with the checklist. Neither sees the other.
+- **B, reviewer 1** attacked the weakened copy in 14 minutes and with 183,000 tokens. All five planted holes were found, with a tested fix for four of them. The unchanged program was right on 20,000 inputs, against a program that the reviewer wrote from the rule. We ran the 49 changes on version 1 without the planted holes:
+
+  | Of the first 40 changes, accepted by | in the code alone | in definition and code | all |
+  |---|---|---|---|
+  | the weakened copy | 6 of 20 | 12 of 20 | 18 |
+  | version 1 | 2 of 20 | 12 of 20 | 14 |
+
+  Of all 49, version 1 accepts 20. Change 7 compiles and changes no result, so it is not counted. The two in the code alone are in the runner. We had predicted 12 to 20 of the first 40, with at most two in the code alone, so both hold.
+
+  Six of the 20 needed one more line. Version 1 proves that an input has only one report, and that proof names the input of each mean. When definition and code take the rain for the runoff, the proof stops, though the law is still true: there is still one report, a wrong one. With the same slip in that line of the proof, all six pass. As they stand, version 1 accepts 14 of the 49. A law that says "one answer" does not say which.
 

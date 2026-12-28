@@ -1,1 +1,1 @@
-earth rows grounded_spec grounded_laws grounded_kernel grounded_facts
+earth rows grounded_spec grounded_kernel grounded_facts

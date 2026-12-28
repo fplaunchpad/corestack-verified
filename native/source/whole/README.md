@@ -22,7 +22,7 @@ native/build/source_whole/edges many                               # more than 1
 - Its class is the byte in the same row and column of the map. A pixel inside but beyond the map has no data.
 - Its soil and slope are the cell that its centre is in. A centre on a line between two cells takes the eastern or southern one. `cell_under` in [shared_whole.ml](../shared_whole.ml) says this in degrees.
 - Its slope becomes the gradient of its bin, the last one that begins at the slope or below.
-- Its ground area is that of its row.
+- Its ground area is that of its row. The definitions take the areas as an argument, and `right` gives them those of the input.
 
 **Figures.** Each area is a sum over all pixels less than 10^12 rows and columns from the corner of the grid. No pixel of the outline is further away (`all_counted`). The figures are defined from these sums as in the finished pipeline. The extent is the smallest rectangle of rows and columns that holds the outline.
 
@@ -89,4 +89,4 @@ So the runoff is only given for land with known soil and slope, and for numbers 
 
 ## Size
 
-Lines without comments, by `experiments/reuse/count.py`, with [shared_whole.ml](../shared_whole.ml): 471 of definition, 725 of law and 464 of code. Of the last, 89 are laws of `source_meaning.ml` that name the place where a condition fails. The second descriptions and the laws of single figures are 548 of the 1,660. By reading, about 500 only join proved parts. The finished folders are unchanged.
+Lines without comments, by `experiments/reuse/count.py`, with [shared_whole.ml](../shared_whole.ml): 447 of definition, 744 of law and 474 of code. The sums over pixels are in [shared_sums.ml](../shared_sums.ml), which `grounded` uses too, with 41 of definition and 131 of law. Of the last, 89 are laws of `source_meaning.ml` that name the place where a condition fails. The second descriptions and the laws of single figures are about 550 of the 1,665. By reading, about 500 only join proved parts. The finished folders are unchanged.

@@ -32,8 +32,8 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 
 ### Running
-- Merge of the glue that the [joined pipelines](native/source) have in common, about 1,000 lines fewer. No figure and no contract changes.
-- Pipeline B, indicators and trends of the reports: [version 1](native/indicators/README.md) agrees with the second program. First review, on a copy with planted holes, and version 2 at the same time.
+- Merge of the glue that the [joined pipelines](native/source) have in common. Done: the ground area as an argument, and one sum over pixels in two of the parts, 219 lines fewer, with the [old and new contracts proved equal](experiments/reuse/merge/README.md). Next: the same sum for terrain and relief.
+- Pipeline B, indicators and trends of the reports: version 2, with the checklist. The first review is done: [version 1](native/indicators/README.md) accepts 14 of 40 wrong changes, 12 of them in definition and code alike.
 - After those: merge what these layers say twice. Its author estimates about 1,000 lines fewer, most of them "the same with and without the array".
 
 ### Waiting on others

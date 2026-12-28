@@ -6,8 +6,11 @@ LAND is for change, and RELIEF for terrain and relief. Usage: breaks.py [WORKERS
 import importlib.util, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; built = native/'build/source_grounded'
-ORDER = (here/'order.txt').read_text().split()+['grounded_season', 'without', 'without_season']
-E, _, S, L, K, F, Z, *_ = ORDER
+# The definitions of whole that this layer uses are changed for it and for what comes between.
+WHOLE = (here/'../whole/order.txt').read_text().split()[2:]; V = 'source_spec'
+ORDER = WHOLE+(here/'order.txt').read_text().split()+['joined', 'grounded_season', 'without', 'without_season']
+E, _, S, K, F, _, Z, *_ = ORDER[len(WHOLE):]
+def source(m): return next(p for d in ('.', '../whole', '..', '../season') if (p := here/d/f'{m}.ml').exists())
 land = built/'change'; ORDER_LAND = (here/'order_change.txt').read_text().split()+['without_change']; _, _, P, _, C, M, _ = ORDER_LAND
 high = built/'relief'; ORDER_HIGH = (here/'order_relief.txt').read_text().split()+['without_relief']; *_, T, R, H, _ = ORDER_HIGH
 OTHER = '| Other_name -> not (S.same_name i.files.name i.sky.name)\n  | Other_years -> not (Joined.same_years j)\n  | Not_ready f -> G.refusal_right'
@@ -18,45 +21,49 @@ PLANTED = {
  'areas from the row to the south': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height')],
  'areas from the first row of the maps': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f 0 w.height')],
  'one row too few': [(K, 'Earth.areas f w.row w.height', 'Earth.areas f w.row (if w.height < 1 then 0 else w.height - 1)')],
- 'the array is said to begin a row later': [(L, 'first = k.first; cm2 = k.cm2', 'first = k.first + 1; cm2 = k.cm2')],
- 'the first area for every row': [(K, 'let k : L.case = { i; first = w.row; cm2; w } in', 'let cm2 : int iarray = (Iarray.init w.height (fun j -> if Iarray.length cm2 = 0 then 0 else Iarray.get cm2 0) : int iarray) in let k : L.case = { i; first = w.row; cm2; w } in')],
- 'areas in the frame of the soil': [(K, 'let f = frame_of i.covers in\n      ghost_', 'let f = i.soil.frame in\n      ghost_')],
- 'the frame of the soil goes with the areas': [(L, '{ frame = frame_of k.i.covers; first = k.first', '{ frame = k.i.soil.frame; first = k.first')],
+ 'the array is said to begin a row later': [(K, 'Iarray.Refined.get a k in', 'Iarray.Refined.get a (if k < 1 then 0 else k - 1) in')],
+ 'the first area for every row': [(K, 'Iarray.Refined.get a k in', 'Iarray.Refined.get a 0 in')],
+ 'areas in the frame of the soil': [(K, 'let s = scene i in let f = frame_of i.covers in\n    let found', 'let s = scene i in let f = i.soil.frame in\n    let found')],
+ 'the frame of the soil goes with the areas': [(K, 'let at = Earth.area (frame_of i.covers) in', 'let at = Earth.area i.soil.frame in')],
  'areas in square metres': [(E, 'ghost_ (from_ground i x.cm2 n); Areas x.cm2', 'ghost_ (from_ground i x.cm2 n); Areas (Iarray.map (fun v -> Int.Refined.div v 10_000) x.cm2)')],
- 'the areas of the watershed before': [(K, 'let prepare (i', 'let kept : int iarray ref = ref no_area\nlet prepare (i'), (K, 'let k : L.case = { i; first = w.row; cm2; w } in', 'let before = !kept in kept := cm2; let cm2 = before in let k : L.case = { i; first = w.row; cm2; w } in')],
- 'the outline of another watershed': [(K, 'let k : L.case = { i; first = w.row; cm2; w } in', 'let w = { w with row = w.row + 1 } in let k : L.case = { i; first = w.row; cm2; w } in')],
+ 'the areas of the watershed before': [(K, 'let prepare (i', 'let kept : Zone.areas ref = ref (Zone_input.areas 0 (fun _ -> 0))\nlet prepare (i'), (K, 'let o = Ready (w, ground) in', 'let before = !kept in kept := ground; let ground = before in let o = Ready (w, ground) in')],
+ 'the outline of another watershed': [(K, 'let o = Ready (w, ground) in', 'let w = { w with row = w.row + 1 } in let o = Ready (w, ground) in')],
  # definition and code together
  'areas in square metres, in both': [(E, 'with Some v -> v | None -> 0) else 0', 'with Some v -> Int.Refined.div v 10_000 | None -> 0) else 0')],
- 'each pixel weighs as the one to the south, in both': [(S, '(Earth.cm2 (s.ground : S.ground).frame r)', '(Earth.cm2 (s.ground : S.ground).frame (r + 1))'), (L, 'first = k.first; cm2', 'first = k.first - 1; cm2'), (K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height')],
+ 'each pixel weighs as the one to the south, in both': [(E, 'fun f r -> cm2 f r', 'fun f r -> cm2 f (r + 1)'), (K, 'Earth.areas f w.row w.height', 'Earth.areas f (w.row + 1) w.height'), (K, 'Earth.held a f w.row w.height k', 'Earth.held a f (w.row + 1) w.height k'),
+   (K, 'ghost_ (all_held a f w.row w.height;', 'ghost_ (all_held a f (w.row + 1) w.height;'), (K, '&& all_have f w.row w.height\n', '&& all_have f (w.row + 1) w.height\n'),
+   (S, 'all_have g f.extent.row', 'all_have g (f.extent.row + 1)'),
+   (S, 'Earth.lacks (frame_of i.covers) w.row', 'Earth.lacks (frame_of i.covers) (w.row + 1)')],
+ 'the sums weigh a square centimetre less than the area of the row, in both': [(E, 'fun f r -> cm2 f r', 'fun f r -> if cm2 f r > 1 then cm2 f r - 1 else cm2 f r'), (K, 'Iarray.Refined.get a k in', 'let v = Iarray.Refined.get a k in if v > 1 then v - 1 else v in')],
  'width and height of a pixel exchanged, in both': [(S, '| t :: _ -> t.frame', '| t :: _ -> let f = t.frame in { f with wide = f.high; high = f.wide }')],
  'the frame of the second map, when there is one': [(S, '| t :: _ -> t.frame', '| [t] -> t.frame | t :: _ -> { t.frame with top = t.frame.left }')],
  'a row that passes the pole has an area': [(E, 'A.Row.fits f r && A.Row.has_area f r\n\n', 'A.Row.has_area f r\n\n')],
  'a row of any size has an area': [(E, 'A.Row.fits f r && A.Row.has_area f r\n\n', 'A.Row.fits f r\n\n')],
- 'classes 8 and 9 exchanged': [(S, 'y.kharif = class_ s j 8 && y.other = class_ s j 9', 'y.kharif = class_ s j 9 && y.other = class_ s j 8')],
- 'the sum leaves out the last column': [(S, 'if 0 < n then line m s j r col (n - 1) + pixel', 'if 1 < n then line m s j r col (n - 1) + pixel')],
- 'the sum over the north half': [(S, 'lines m s j (-1_000_000_000_000) 2_000_000_000_000 (-1', 'lines m s j (-1_000_000_000_000) 1_000_000_000_000 (-1')],
+ 'classes 8 and 9 exchanged': [(V, 'y.kharif = class_ s cm2 j 8 && y.other = class_ s cm2 j 9', 'y.kharif = class_ s cm2 j 9 && y.other = class_ s cm2 j 8')],
+ 'the sum leaves out the last column': [('shared_sums', 'if 0 < n then along f at cm2 r from (n - 1)', 'if 1 < n then along f at cm2 r from (n - 1)')],
+ 'the sum over the north half': [(V, 'Shared_sums.everywhere times at cm2', 'Shared_sums.over times at cm2 (-1_000_000_000_000) 1_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000')],
  # proofs about the first row alone, one direction, conditions that can be emptied
  'only the last row is held': [(E, '&& A.at a (n - 1) = cm2 f (row + (n - 1)) && holds a f row (n - 1) else true', '&& A.at a (n - 1) = cm2 f (row + (n - 1)) else true')],
  'only the first two rows are held': [(E, 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && A.at a (n - 1)', 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && (2 < n || A.at a (n - 1)'), (E, '= cm2 f (row + (n - 1)) && holds a', '= cm2 f (row + (n - 1))) && holds a')],
  'the contract asks for an area in the last row alone': [(S, '\n    && all_have f row (n - 1) else true', ' else true')],
- 'the contract says nothing of the areas of the rows': [(S, '\n    && all_have (frame_of i.covers) f.extent.row f.extent.height', '')],
- 'the caller can switch the crops off': [(S, 'Some d, None -> dry_right i d', 'Some d, None -> Iarray.length i.climate.et = 0 || dry_right i d')],
- 'the contract says nothing of the runoff': [(S, '\n  && holds_days w.runoff s wet rain 0 (14 * f)', '')],
- 'the contract says nothing of what the runoff needs': [(S, '-> water_input i f.extent && water_right', '-> water_right')],
- 'the contract asks no reason': [(S, '| None, None, Some l -> lacks_water i l', '| None, None, Some _ -> true')],
+ 'the contract says nothing of the areas of the rows': [(S, ' && all_have g f.extent.row f.extent.height', '')],
+ 'the caller can switch the crops off': [(V, 'Some d, None -> dry_right i cm2 d', 'Some d, None -> Iarray.length i.climate.et = 0 || dry_right i cm2 d')],
+ 'the contract says nothing of the runoff': [(V, '&& holds_days w.runoff s cm2 wet rain 0 (14 * f) ', '')],
+ 'the contract says nothing of what the runoff needs': [(V, '-> water_input i cm2 f.extent && water_right', '-> water_right')],
+ 'the contract asks no reason': [(V, '| None, None, Some l -> lacks_water i cm2 l', '| None, None, Some _ -> true')],
  'nothing is said of a row without an area': [(S, '\n    && Earth.lacks (frame_of i.covers) w.row w.height l', '')],
  'nothing is said of the other refusals': [(S, '| Not c -> S.holds c (bare i) = false', '| Not _ -> true')],
  'a row outside the outline is a reason': [(E, '  | Size r -> row <= r && r < row + n && A', '  | Size r -> A')],
  # refusals
- 'refuses everything': [(K, '    | Outline w ->\n', '    | Outline w when w.height > 1 -> let f = No_area (w, Size w.row) in stop f\n    | Outline w ->\n')],
+ 'refuses everything': [(K, '    | Outline w ->\n', '    | Outline w when w.height > 1 -> let r = No_area (w, Size w.row) in stop r\n    | Outline w ->\n')],
  'refuses for a condition that holds': [(K, '  | None ->\n    let s = scene i in', '  | None when S.years_of i.covers = 9 -> stop (Not Years)\n  | None ->\n    let s = scene i in')],
  'names the row to the south': [(E, 'let l = Size r in ghost_', 'let l = Size (r + 1) in ghost_')],
  # with the drought indices
  'the weather of the input and not the one worked out': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.rain; et = c.et; weather = (if S.years_of f.covers = 9 then c.weather else x) }')],
- 'the areas are not those of the outline with the weather': [(Z, '{ i = files_of i x; first = k.first; cm2 = k.cm2; w = k.w }', '{ i = files_of i x; first = k.first; cm2 = G.no_area; w = k.w }')],
- 'the images of another watershed are taken': [(Z, '&& S.same_name i.files.name i.sky.name && are_lists (Joined.sky_of j) l', '&& are_lists (Joined.sky_of j) l'), (Z, 'let o = Joined.run q in', 'let q : Joined.input = { q with sky = { i.sky with name = i.files.name } } in let o = Joined.run q in')],
+ 'the areas are not those of the outline with the weather': [(Z, 'Source_kernel.figures (G.bare g) at w ground', 'Source_kernel.figures (G.bare g) at w (Stages.Zone_input.areas 0 (fun _ -> 0))')],
+ 'the images of another watershed are taken': [(Z, '&& S.same_name i.files.name i.sky.name && are_lists (Joined.sky_of j) l', '&& are_lists (Joined.sky_of j) l'), (Z, 'let s = Joined.weather j in', 'let j : Joined.input = { j with sky = { i.sky with name = i.files.name } } in let s = Joined.weather j in')],
  'the other name is no reason': [(Z, OTHER, '| Other_name -> S.same_name i.files.name i.sky.name'+OTHER[OTHER.index('\n'):])],
- 'the drought is not that of the images': [(Z, 'Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons)', 'Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons + 1)')],
+ 'the drought is not that of the images': [(Z, 'Figures f -> Joined.exact_figures (Joined.sky_of j) l f | Refused _ -> true)', 'Figures { dry = Some d; _ } -> Joined.all_exact (Joined.sky_of j) l d.drought 0 (count i.sky.seasons + 1) | _ -> true)')],
  'rain and evapotranspiration exchanged on the way': [(Z, 'rain = c.rain; et = c.et; weather = x }', 'rain = c.et; et = c.rain; weather = x }')],
 }
 INPUT = {   # the contract, and the code with it, reads another input than the one given
@@ -64,14 +71,12 @@ INPUT = {   # the contract, and the code with it, reads another input than the o
  'soil and slope exchanged': [(S, 'soil = i.soil; slope = i.slope; bins', 'soil = i.slope; slope = i.soil; bins')],
  'the first part of the outline alone': [(S, '{ name = i.name; outline = i.outline; covers', '{ name = i.name; outline = '+FIRST+'; covers')],
  'the scene has the first part of the outline alone': [(S, 'S.scene_of (bare i)', 'S.scene_of { (bare i) with outline = '+FIRST+' }')],
- 'the vegetation index is that of water': [(Z, 'let[@def] join_of (i : input) : Joined.input = { files = G.bare i.files; sky = i.sky }', 'let[@def] join_of (i : input) : Joined.input = { files = G.bare i.files; sky = { i.sky with ndvi = i.sky.ndwi } }'),
-   (Z, 'let q : Joined.input = { files = L.filled k; sky = i.sky } in\n    ghost_', 'let q : Joined.input = { files = L.filled k; sky = { i.sky with ndvi = i.sky.ndwi } } in\n    ghost_'),
-   (Z, 'Joined.files_of { files = L.filled k; sky = i.sky } x === L.filled c', 'Joined.files_of { files = L.filled k; sky = { i.sky with ndvi = i.sky.ndwi } } x === L.filled c'), (Z, 'Joined.files_of_def { files = L.filled k; sky = i.sky } x;', 'Joined.files_of_def { files = L.filled k; sky = { i.sky with ndvi = i.sky.ndwi } } x;')],
+ 'the vegetation index is that of water': [(Z, 'let[@def] join_of (i : input) : Joined.input = { files = G.bare i.files; sky = i.sky }', 'let[@def] join_of (i : input) : Joined.input = { files = G.bare i.files; sky = { i.sky with ndvi = i.sky.ndwi } }')],
  'other years told as another name, in both': [(Z, OTHER, OTHER.replace('i.sky.name)', 'i.sky.name) || not (Joined.same_years j)')), (Z, 'let a = Other_years in ghost_', 'let a = Other_name in ghost_')],
  'the given weather is used, in both': [(Z, 'weather = x } }\n', 'weather = c.weather } }\n')],
  'a missing area is always beyond a pole': [(E, '| Beyond r -> row <= r && r < row + n && A.Row.fits f r = false', '| Beyond r -> row <= r && r < row + n && has f r = false'), (E, 'let l = Beyond r in ghost_ (lacks_def', 'let l = Beyond r in ghost_ (has_def f r; lacks_def'), (E, 'let l = Size r in ghost_ (lacks_def', 'let l = Beyond r in ghost_ (has_def f r; lacks_def')],
  'the limit of size is half as large': [(E, '(size f r <= 2_000_000_000Z)', '(size f r <= 1_000_000_000Z)')],
- 'every outline is too far': [(S, '| No_window a -> Outline_answer.right s.grid s.region a && (match', '| No_window a -> (match'), (K, '| _ -> let f = No_window found in', '| Too_wide (p, _, _) | Too_high (p, _, _) | Too_far p -> let f = No_window (Too_far p) in')],
+ 'every outline is too far': [(S, '| No_window a -> Outline_answer.right s.grid s.region a && (match', '| No_window a -> (match'), (K, '| _ -> let r = No_window found in', '| Too_wide (p, _, _) | Too_high (p, _, _) | Too_far p -> let r = No_window (Too_far p) in')],
  'handed on: soil and slope exchanged': [(A, 'soil = s.soil; slope = s.slope;', 'soil = s.slope; slope = s.soil;')],
  'handed on: the weather that is given, for other images': [(B, '  Grounded_season.run { files = Without.taken s; sky }', '  Answer (Obj.magic 0, s.climate.weather, Without.run s)')],
 }
@@ -192,7 +197,7 @@ def one(item, link=False):
         for p in [*built.glob('*.cm[ix]'), *built.glob('*.o')]:
             if p.stem not in ORDER[first:]: (t/p.name).symlink_to(p)
         for m in ORDER[first:]:
-            shutil.copy(here/f'{m}.ml', t)
+            shutil.copy(source(m), t)
             for a, b in [(a, b) for part, a, b in changes if part == m]: change(t/f'{m}.ml', name, a, b)
             r = vox(t, '-c', m+'.ml')
             if r.returncode: return name, f'{m}.{law(t, m, r.stdout+r.stderr)}', r.stdout+r.stderr
@@ -221,7 +226,7 @@ def lean():
 if __name__ == '__main__':
     t0 = time.time(); bad = 0; words = sys.argv[1:]; workers = next((int(w) for w in words if w.isdigit()), 2); only = [w for w in words if not w.isdigit() and w != 'lean']
     chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]; proofs, tests = chosen(PLANTED | INPUT | LAND | RELIEF), chosen(FOUND | FOUND_LAND); seen = []
-    if any((here/f'{m}.ml').read_bytes() != (d/f'{m}.ml').read_bytes() for d, o in HALVES for m in o): sys.exit('run build.sh, build_change.sh and build_relief.sh first')
+    if any(source(m).read_bytes() != (d/f'{m}.ml').read_bytes() for d, o in HALVES for m in o): sys.exit('run build.sh, build_change.sh and build_relief.sh first')
     with ThreadPoolExecutor(workers) as pool:
         for name, where, out in pool.map(one, proofs):
             how = kind(out); seen.append(how); bad += how is None

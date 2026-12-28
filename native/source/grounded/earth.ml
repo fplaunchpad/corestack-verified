@@ -11,6 +11,9 @@ let[@def] has (f : frame) (r : int) = A.Row.fits f r && A.Row.has_area f r
 let[@def] cm2 (f : frame) (r : int) : int =
   if has f r then (match Bigint.to_int_opt (A.Row.area f r) with Some v -> v | None -> 0) else 0
 
+(* As an argument of the contracts, which take the area of a pixel of each row. *)
+let[@def] area : frame -> (int -> int) @ total = fun f r -> cm2 f r
+
 (* It is the number that Lean speaks of. *)
 let (cm2_is @ total) (f : frame) (r : int) :
     {u : unit | if has f r then 1 <= cm2 f r && cm2 f r <= 2_000_000_000

@@ -30,7 +30,7 @@ theorem set_error (g : Grid) (s : Finset (ℤ × ℤ)) (h : ∀ p ∈ s, g.fits 
     _ ≤ ∑ _p ∈ s, (0.5002 : ℝ) := Finset.sum_le_sum fun p hp => area_within (h p hp) _
     _ = _ := by rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
 
-/-- The sum over the pixels of `n` rows from row `first` on is that of `Sum.area` in grounded_facts.ml: for each row
+/-- The sum over the pixels of `n` rows from row `first` on is that of `Sum.area` in shared_sums.ml: for each row
 the number of its pixels times the area of one. The number of all pixels is that of `Sum.pixels`. -/
 theorem by_rows (g : Grid) (s : Finset (ℤ × ℤ)) (first : ℤ) (n : ℕ) (h : ∀ p ∈ s, first ≤ p.1 ∧ p.1 < first + n) :
     ∑ p ∈ s, g.area p.1 = ∑ i ∈ Finset.range n, ((s.filter (·.1 = first + i)).card : ℤ) * g.area (first + i) ∧
@@ -47,7 +47,7 @@ theorem by_rows (g : Grid) (s : Finset (ℤ × ℤ)) (first : ℤ) (n : ℕ) (h 
   · rw [Finset.card_eq_sum_card_fiberwise hm]
     exact Finset.sum_congr rfl fun i _ => by rw [hf]
 
-/-- The number of the `n` pixels of row `r` from column `col` on that count: `number` in grounded_facts.ml and plane_facts.ml. -/
+/-- The number of the `n` pixels of row `r` from column `col` on that count: `number` in shared_sums.ml and plane_facts.ml. -/
 def number (counts : ℤ → ℤ → Prop) [DecidableRel counts] (r col : ℤ) : ℕ → ℤ
   | 0 => 0
   | n + 1 => number counts r col n + if counts r (col + n) then 1 else 0

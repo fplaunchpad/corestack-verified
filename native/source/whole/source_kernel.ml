@@ -56,7 +56,8 @@ let (code_in @ total) (h : is_held) (j : {j : year | j < Iarray.length h.pixels.
         (w.row + i) (w.col + c)));
   let a : Zone.row = Iarray.Refined.get z i in Zone_kernel.get a c
 
-let (soil_in @ total) (h : is_held) (i : {i : int | 0 <= i && i < h.window.height}) (c : {c : int | 0 <= c && c < h.window.width}) :
+let (soil_in @ total) (h : is_held) (i : {i : int | 0 <= i && i < h.window.height})
+    (c : {c : int | 0 <= c && c < h.window.width}) :
     {v : int | v = under h.scene.soil h.scene.grid (h.window.row + i) (h.window.col + c)} =
   let s = h.scene in let w = h.window in let x = h.pixels in
   ghost_ (is_held_def h; pixels_held_def s w x; fits_def s w; Outline_answer.window_right_def s.grid s.region w;
@@ -124,23 +125,25 @@ let rec (up @ total) (areas : int iarray) (j : {j : int | 0 <= j && j < 81}) (g 
 [@@decreases let g : int = g in g]
 
 (* The last of the first [n] years with more land than the runoff takes, and with more than the crops take. *)
-let rec (large_land @ total) (h : with_maps) (areas : {a : int iarray | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0
+let rec (large_land @ total) (cm2 : (int -> int) @ total) (h : {h : with_maps | weighed cm2 h})
+    (areas : {a : int iarray | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0
     (Iarray.length h.pixels.maps)}) (n : {n : int | 0 <= n && n <= Iarray.length h.pixels.maps}) :
-    {o : int option | match o with None -> land_fits h.scene n | Some j -> 0 <= j && j < n
-      && 2_000_000_000_000 < total Land_spec.Land h.scene j} =
-  ghost_ (land_fits_def h.scene n);
+    {o : int option | match o with None -> land_fits h.scene cm2 n | Some j -> 0 <= j && j < n
+      && 2_000_000_000_000 < total Land_spec.Land h.scene cm2 j} =
+  ghost_ (land_fits_def h.scene cm2 n);
   if n = 0 then None else begin
-    ghost_ (land_held h areas (n - 1));
-    if 2_000_000_000_000 < up areas (n - 1) 13 then Some (n - 1) else large_land h areas (n - 1)
+    ghost_ (land_held cm2 h areas (n - 1));
+    if 2_000_000_000_000 < up areas (n - 1) 13 then Some (n - 1) else large_land cm2 h areas (n - 1)
   end
 [@@decreases let n : int = n in n]
 
-let rec (large_zone @ total) (h : with_maps) (areas : {a : int iarray | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0
+let rec (large_zone @ total) (cm2 : (int -> int) @ total) (h : {h : with_maps | weighed cm2 h})
+    (areas : {a : int iarray | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0
     (Iarray.length h.pixels.maps)}) (n : {n : int | 0 <= n && n <= Iarray.length h.pixels.maps}) :
-    {o : int option | match o with None -> true | Some j -> 0 <= j && j < n && 100_000_000_000_000 < zone_of h.scene j} =
+    {o : int option | match o with None -> true | Some j -> 0 <= j && j < n && 100_000_000_000_000 < zone_of h.scene cm2 j} =
   if n = 0 then None else begin
-    ghost_ (land_held h areas (n - 1));
-    if 100_000_000_000_000 < up areas (n - 1) 14 then Some (n - 1) else large_zone h areas (n - 1)
+    ghost_ (land_held cm2 h areas (n - 1));
+    if 100_000_000_000_000 < up areas (n - 1) 14 then Some (n - 1) else large_zone cm2 h areas (n - 1)
   end
 [@@decreases let n : int = n in n]
 
@@ -155,7 +158,8 @@ let places (h : with_maps) : spot list =
     end done done done;
   List.map snd (List.sort compare (List.of_seq (Hashtbl.to_seq found)))
 
-let rec (are_kinds @ total) (h : with_maps) (l : spot list) : {b : bool | not b || kinds h.scene (Iarray.length h.pixels.maps) l} =
+let rec (are_kinds @ total) (h : with_maps)
+    (l : spot list) : {b : bool | not b || kinds h.scene (Iarray.length h.pixels.maps) l} =
   ghost_ (kinds_def h.scene (Iarray.length h.pixels.maps) l);
   let w = h.window in let m = Iarray.length h.pixels.maps in
   let (at @ total) (p : spot) : {o : Land_spec.land_ option | match o with None -> true
@@ -185,19 +189,21 @@ let class_areas (h : with_maps) : {a : areas
   | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0 (Iarray.length h.pixels.maps)} =
   let r = Pixel_kernel.class_areas h.pixels.maps h.pixels.ground in if r.held then r.areas else wrong ()
 
-let dry (i : input) (h : {h : with_maps | h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers})
+let dry (i : input) (cm2 : (int -> int) @ total)
+    (h : {h : with_maps | weighed cm2 h && h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers})
     (areas : {a : areas | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0 (Iarray.length h.pixels.maps)}) :
-    {o : dry part | match o with Missing l -> lacks_dry i l | Given d -> dry_right i d} =
+    {o : dry part | match o with Missing l -> lacks_dry i cm2 l | Given d -> dry_right i cm2 d} =
   let maps = h.pixels.maps in let ground = h.pixels.ground in let x = i.climate.weather in let m = Iarray.length maps in
-  if not (Season_join.weather_is_good x m) then begin let l = Weather in ghost_ (lacks_dry_def i l); Missing l end
-  else match large_zone h areas m with
-  | Some j -> let l = Zone j in ghost_ (lacks_dry_def i l); Missing l
+  if not (Season_join.weather_is_good x m) then begin let l = Weather in ghost_ (lacks_dry_def i cm2 l); Missing l end
+  else match large_zone cm2 h areas m with
+  | Some j -> let l = Zone j in ghost_ (lacks_dry_def i cm2 l); Missing l
   | None ->
     let c = Pixel_kernel.crops maps ground areas in
     let d = Pixel_kernel.droughts maps ground x areas 0 in
     if c.accepted && d.known then begin
       let o = { years = c.of_years; crops = c.figures; drought = d.years } in
-      ghost_ (Season_spec.good_weather_def x m; years_same h c.of_years 0 m; droughts_same h x d.years 0 m; dry_right_def i o);
+      ghost_ (Season_spec.good_weather_def x m; years_same cm2 h c.of_years 0 m; droughts_same cm2 h x d.years 0 m;
+        dry_right_def i cm2 o);
       Given o
     end else wrong ()
 
@@ -205,34 +211,37 @@ let (extent_of @ total) (w : window) : {e : extent | e.row = w.row && e.col = w.
   { row = w.row; col = w.col; height = w.height; width = w.width }
 
 (* What runoff and balance lack, when it is not the number of kinds of land. *)
-let (lack @ total) (i : input) (h : {h : with_maps | h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers})
+let (lack @ total) (i : input) (cm2 : (int -> int) @ total)
+    (h : {h : with_maps | weighed cm2 h && h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers})
     (areas : {a : areas | Pixel_laws.years_hold a h.pixels.maps h.pixels.ground 0 (Iarray.length h.pixels.maps)}) :
-    {o : no_water option | match o with None -> water_input i (extent_of h.window) | Some l -> lacks_water i l} =
+    {o : no_water option | match o with None -> water_input i cm2 (extent_of h.window) | Some l -> lacks_water i cm2 l} =
   let rain = i.climate.rain in let et = i.climate.et in let m = Iarray.length h.pixels.maps in let f = Iarray.length et in
-  ghost_ (water_input_def i (extent_of h.window); Join_laws.order (m - 1); days_fit_def (Iarray.length rain) f m;
+  ghost_ (water_input_def i cm2 (extent_of h.window); Join_laws.order (m - 1); days_fit_def (Iarray.length rain) f m;
     good_rain_def rain;
     good_et_def et; is_held_def h; pixels_held_def h.scene h.window h.pixels; fits_def h.scene h.window;
     Outline_answer.window_right_def h.scene.grid h.scene.region h.window);
-  let some (l : {l : no_water | lacks_water i l}) : {o : no_water option | match o with None -> false
-    | Some l -> lacks_water i l} = Some l in
+  let some (l : {l : no_water | lacks_water i cm2 l}) : {o : no_water option | match o with None -> false
+    | Some l -> lacks_water i cm2 l} = Some l in
   if f > 2_800 || Iarray.length rain > 40_000 || 14 * f + 5 > Iarray.length rain || 14 * f + 5 > Join_kernel.first_of (m - 1) 3
-  then begin let l = Days in ghost_ (lacks_water_def i l); some l end
-  else if not (Join_kernel.all_within rain (-1) 2_000_000 0) then begin let l = Rain in ghost_ (lacks_water_def i l); some l end
-  else if not (Join_kernel.all_within et (-1) 1_000_000_000 0) then begin let l = Evaporation in ghost_ (lacks_water_def i l);
+  then begin let l = Days in ghost_ (lacks_water_def i cm2 l); some l end
+  else if not (Join_kernel.all_within rain (-1) 2_000_000 0)
+      then begin let l = Rain in ghost_ (lacks_water_def i cm2 l); some l end
+  else if not (Join_kernel.all_within et (-1) 1_000_000_000 0) then begin let l = Evaporation in ghost_ (lacks_water_def i cm2 l);
     some l end
   else match unknown h h.window.height with
-  | Some l -> ghost_ (lacks_water_def i l; is_unknown_def h.scene l); some l
+  | Some l -> ghost_ (lacks_water_def i cm2 l; is_unknown_def h.scene l); some l
   | None ->
-    match large_land h areas m with
-    | Some j -> let l = Land j in ghost_ (lacks_water_def i l); some l
+    match large_land cm2 h areas m with
+    | Some j -> let l = Land j in ghost_ (lacks_water_def i cm2 l); some l
     | None -> None
 
-let water (i : input) (wet : bool)
-    (h : {h : with_maps | h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers && h.pixels.water_runs_off = wet
-      && water_input i (extent_of h.window)}) :
-    {o : water option | match o with None -> true | Some w -> water_right i wet w && balanced i w} =
+let water (i : input) (cm2 : (int -> int) @ total) (wet : bool)
+    (h : {h : with_maps | weighed cm2 h && h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers
+        && h.pixels.water_runs_off = wet
+      && water_input i cm2 (extent_of h.window)}) :
+    {o : water option | match o with None -> true | Some w -> water_right i cm2 wet w && balanced i w} =
   let et = i.climate.et in let rain = i.climate.rain in
-  ghost_ (water_input_def i (extent_of h.window);
+  ghost_ (water_input_def i cm2 (extent_of h.window);
     days_fit_def (Iarray.length rain) (Iarray.length et) (Iarray.length h.pixels.maps));
   let a = Land_kernel.water h.pixels rain et in
   if not a.accepted then None
@@ -240,70 +249,82 @@ let water (i : input) (wet : bool)
     let b = a.balance in
     let w = { no_data = b.no_data; daily_rain = b.rain; runoff = b.runoff; periods = b.periods } in
     ghost_ (let m = Iarray.length h.pixels.maps in let f = Iarray.length et in
-            Join_laws.order (m - 1); days_same h b.runoff rain m 0 (14 * f); gaps_same h b.no_data 0 m;
-            same_itself b.periods; water_right_def i wet w; balanced_def i w);
+            Join_laws.order (m - 1); days_same cm2 h b.runoff rain m 0 (14 * f); gaps_same cm2 h b.no_data 0 m;
+            same_itself b.periods; water_right_def i cm2 wet w; balanced_def i w);
     Some w
   end
 
 type waters = Both of water * water | Lack of no_water
 
 (* Runoff and balance in both forms. [on] and [off] are the same pixels. *)
-let waters (i : input) (on : {h : with_maps | h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers
+let waters (i : input) (cm2 : (int -> int) @ total)
+    (on : {h : with_maps | weighed cm2 h && h.scene === scene_of i && Iarray.length h.pixels.maps = years_of i.covers
       && h.pixels.water_runs_off = true})
-    (off : {h : with_maps | h.scene === scene_of i && h.window === on.window && Iarray.length h.pixels.maps = years_of i.covers
+    (off : {h : with_maps | weighed cm2 h && h.scene === scene_of i && h.window === on.window
+        && Iarray.length h.pixels.maps = years_of i.covers
       && h.pixels.water_runs_off = false})
     (areas : {a : areas | Pixel_laws.years_hold a on.pixels.maps on.pixels.ground 0 (Iarray.length on.pixels.maps)}) :
     {o : waters | match o with
-      | Both (a, b) -> water_input i (extent_of on.window) && water_right i true a && balanced i a && water_right i false b
-        && balanced i b
-      | Lack l -> lacks_water i l} =
-  match lack i on areas with
+      | Both (a, b) -> water_input i cm2 (extent_of on.window) && water_right i cm2 true a && balanced i a
+          && water_right i cm2 false b && balanced i b
+      | Lack l -> lacks_water i cm2 l} =
+  match lack i cm2 on areas with
   | Some l -> Lack l
   | None ->
-    match water i true on with
-    | Some a -> (match water i false off with Some b -> Both (a, b) | None -> wrong ())
+    match water i cm2 true on with
+    | Some a -> (match water i cm2 false off with Some b -> Both (a, b) | None -> wrong ())
     | None ->
       let l = places on in
-      if longer l 1_000_000 && are_kinds on l then begin let l = Kinds l in ghost_ (lacks_water_def i l); Lack l end else wrong ()
+      if longer l 1_000_000 && are_kinds on l
+          then begin let l = Kinds l in ghost_ (lacks_water_def i cm2 l); Lack l end else wrong ()
 
 (* {1 The whole way} *)
 
-(* The refusals leave nothing but their reason. Not total: memory can run out, and it stops when
-   library code filled an array wrongly. *)
+(* The figures of good input in the smallest window of its outline, with [ground] for the areas of its rows. Not total: memory can
+   run out, and it stops when library code filled an array wrongly. *)
+let figures (i : {i : input | good i}) (cm2 : (int -> int) @ total)
+    (w : {w : window | let s = scene_of i in Outline_answer.window_right s.grid s.region w
+        && Outline_answer.smallest s.grid s.region w})
+    (ground : {a : Zone.areas | ground_held cm2 a w.row w.height}) :
+    {f : figures | figures_right i cm2 f && f.extent.row = w.row && f.extent.height = w.height} =
+  let s = scene_of i in
+  ghost_ (scene_good i; scene_of_def i; fits_def s w; Outline_answer.window_right_def s.grid s.region w);
+  let maps = maps s w (years_of s.covers) in
+  let soil = layer Soil s s.soil w in let gradient = layer Gradient s s.slope w in
+  let held (water_runs_off : bool) : {h : is_held | weighed cm2 h && h.scene === s && h.window === w && h.pixels.maps === maps
+    && h.pixels.ground === ground && h.pixels.water_runs_off = water_runs_off} =
+    let pixels : Land_spec.pixels = { maps; ground; soil; gradient; water_runs_off } in
+    let h = { scene = s; window = w; pixels } in ghost_ (is_held_def h; weighed_def cm2 h; pixels_held_def s w pixels); h in
+  if Iarray.length maps <> years_of s.covers then wrong ()
+  else begin
+    let extent = extent_of w in let on = held true in let areas = class_areas on in
+    let dry = dry i cm2 on areas in let waters = waters i cm2 on (held false) areas in
+    let f = {
+      extent;
+      dry = (match dry with Given d -> Some d | Missing _ -> None);
+      no_dry = (match dry with Given _ -> None | Missing l -> Some l);
+      on = (match waters with Both (a, _) -> Some a | Lack _ -> None);
+      off = (match waters with Both (_, b) -> Some b | Lack _ -> None);
+      no_water = (match waters with Both _ -> None | Lack l -> Some l) } in
+    ghost_ (figures_right_def i cm2 f; extent_right_def i extent; Outline_answer.smallest_def s.grid s.region w;
+      Outline_answer.smallest_def s.grid s.region { row = w.row; col = w.col; height = w.height; width = w.width; rows = [] });
+    f
+  end
+
+(* The refusals leave nothing but their reason. *)
 let run (i : input) : {a : answer | right i a} =
   let refused (f : {f : refusal | refusal_right i f}) : {a : answer | right i a} =
     let a = Refused f in ghost_ (right_def i a); a in
   match fault i with
   | Some c -> let f = Not c in ghost_ (refusal_right_def i f); refused f
   | None ->
-    let s = scene_of i in
-    ghost_ (scene_good i; scene_of_def i);
+    let s = scene_of i in let g = i.ground in let at = ground_at g in
     match Outline_kernel.outline s.grid s.region with
     | Outline w ->
-      ghost_ (Outline_answer.right_def s.grid s.region (Outline w); fits_def s w;
-        Outline_answer.window_right_def s.grid s.region w);
-      (match without s.ground w.row w.height with
+      ghost_ (Outline_answer.right_def s.grid s.region (Outline w); Outline_answer.window_right_def s.grid s.region w);
+      (match without g w.row w.height with
        | Some k -> let f = No_area (w, w.row + k) in ghost_ (refusal_right_def i f); refused f
        | None ->
-         let maps = maps s w (years_of s.covers) in
-         let ground = areas s.ground w.row w.height in
-         let soil = layer Soil s s.soil w in let gradient = layer Gradient s s.slope w in
-         let held (water_runs_off : bool) : {h : is_held | h.scene === s && h.window === w && h.pixels.maps === maps
-           && h.pixels.ground === ground
-           && h.pixels.water_runs_off = water_runs_off} =
-           let pixels : Land_spec.pixels = { maps; ground; soil; gradient; water_runs_off } in
-           let h = { scene = s; window = w; pixels } in ghost_ (is_held_def h; pixels_held_def s w pixels); h in
-         if Iarray.length maps <> years_of s.covers then wrong ()
-         else begin
-           let extent = extent_of w in let on = held true in let areas = class_areas on in
-           let dry = dry i on areas in let waters = waters i on (held false) areas in
-           let a = Figures {
-             extent; dry = (match dry with Given d -> Some d | Missing _ -> None); no_dry = (match dry with Given _ -> None | Missing l -> Some l);
-             on = (match waters with Both (a, _) -> Some a | Lack _ -> None);
-               off = (match waters with Both (_, b) -> Some b | Lack _ -> None);
-             no_water = (match waters with Both _ -> None | Lack l -> Some l) } in
-           ghost_ (right_def i a; extent_right_def i extent; Outline_answer.smallest_def s.grid s.region w;
-             Outline_answer.smallest_def s.grid s.region { row = w.row; col = w.col; height = w.height; width = w.width;
-               rows = [] }); a
-         end)
+         let (value @ total) (k : {k : int | 0 <= k && k < w.height}) : {v : int | v = at (w.row + k)} = area_of g (w.row + k) in
+         let a = Figures (figures i at w (areas at w.row w.height value)) in ghost_ (right_def i a); a)
     | a -> let f = No_window a in ghost_ (Outline_answer.right_def s.grid s.region a; refusal_right_def i f); refused f

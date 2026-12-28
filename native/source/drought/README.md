@@ -102,4 +102,4 @@ Every refusal names something that does not hold. `refusal_says` says each reaso
 
 ## Size
 
-By `experiments/reuse/count.py`: 193 lines of definition, 543 of law and 184 of proved code, 61 not proved and 434 of test. Of the 920 proved lines about 70 are new content, for pixels without data and the least number of map pixels. The other nine in ten are glue: no line of them works out a figure that a stage does not have. The certain classes are in `../season/certain.ml`: 41 lines of definition, 106 of law and 18 of proved code.
+By `experiments/reuse/count.py`: 193 lines of definition, 556 of law and 184 of proved code, 61 not proved and 434 of test. Of the 933 proved lines about 70 are new content, for pixels without data and the least number of map pixels. The other nine in ten are glue: no line of them works out a figure that a stage does not have. The certain classes are in `../season/certain.ml`: 41 lines of definition, 106 of law and 18 of proved code.

@@ -100,28 +100,32 @@ let layer (q : quantity) (s : scene) (l : {l : good_layer | l === (match q with 
 
 (* {1 Areas} *)
 
-let[@inline] (area_of @ total) (g : ground) (r : int) : {v : int | v = ground_at g r} =
+let[@inline] (area_of @ total) (g : ground) (r : int) : {v : int | v = (ground_at g) r} =
   ghost_ (ground_at_def g r); Join_kernel.get g.cm2 (r - g.first)
 
 let[@inline] (is_good @ total) (a : int) : {b : bool | b = is_area a} = is_area a
 
 (* The last of the [n] rows from row [row] on that has no area. *)
 let rec (without @ total) (g : ground) (row : int) (n : {n : int | 0 <= n}) :
-    {o : int option | match o with Some i -> 0 <= i && i < n && is_area (ground_at g (row + i)) =
+    {o : int option | match o with Some i -> 0 <= i && i < n && is_area ((ground_at g) (row + i)) =
       false | None -> all_areas g row n} =
   ghost_ (all_areas_def g row n);
   if n = 0 then None else if is_good (area_of g (row + (n - 1))) then without g row (n - 1) else Some (n - 1)
 [@@decreases let n : int = n in n]
 
-let rec (check_areas @ total) (g : ground) (a : Zone.areas) (row : int) (n : {n : int | 0 <= n
-  && n <= Iarray.length a}) : {b : bool | b = ground_held g a row n} =
-  ghost_ (ground_held_def g a row n);
-  if n = 0 then true else Zone_kernel.ground a (n - 1) = area_of g (row + (n - 1)) && check_areas g a row (n - 1)
+let rec (check_areas @ total) (cm2 : (int -> int) @ total) (row : int) (height : int)
+    (value : ((i : {i : int | 0 <= i && i < height}) -> {v : int | v = cm2 (row + i)}) @ total) (a : Zone.areas)
+    (n : {n : int | 0 <= n && n <= height && n <= Iarray.length a}) : {b : bool | b = ground_held cm2 a row n} =
+  ghost_ (ground_held_def cm2 a row n);
+  if n = 0 then true else Zone_kernel.ground a (n - 1) = value (n - 1) && check_areas cm2 row height value a (n - 1)
 [@@decreases let n : int = n in n]
 
-let areas (g : ground) (row : int) (n : {n : int | 0 <= n}) : {a : Zone.areas | ground_held g a row n} =
-  let a = Zone_input.areas n (fun i -> area_of g (row + i)) in
-  if Iarray.length a = n && check_areas g a row n then a else wrong ()
+(* [value] gives the area of each of the [n] rows from row [row] on. *)
+let areas (cm2 : (int -> int) @ total) (row : int) (n : {n : int | 0 <= n})
+    (value : ((i : {i : int | 0 <= i && i < n}) -> {v : int | v = cm2 (row + i)}) @ total) :
+    {a : Zone.areas | ground_held cm2 a row n} =
+  let a = Zone_input.areas n (fun i -> if 0 <= i && i < n then value i else 0) in
+  if Iarray.length a = n && check_areas cm2 row n value a n then a else wrong ()
 
 (* {1 Maps} *)
 

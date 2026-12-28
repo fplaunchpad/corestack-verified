@@ -20,16 +20,16 @@ python3 native/source/grounded/breaks.py lean                 # planted mistakes
 **The contract** is `right` in [grounded_spec.ml](grounded_spec.ml), and [grounded_kernel.ml](grounded_kernel.ml) has `run : input -> {a | right input a}`. It names no array.
 
 - A pixel weighs `Earth.cm2` of its row. That is a function of the grid of the maps and the row, and is the area of native/ground.
-- Every other definition is that of `Source_spec`. The sums over pixels are written again with this weight.
+- Every other definition is that of `Source_spec`, which takes the area of a row as an argument: here `Earth.area`, and in `whole` the area in the array that is given.
 - Every row of the outline has an area.
 - A refusal carries no figures and its reason is true. Reasons are those of `whole`, and a row without an area.
 
-**The same figures.** For any array that has the areas of the rows of the outline, and perhaps of more rows, figures are right for `Source_spec` with it exactly when they are right here (`same_figures` in [grounded_laws.ml](grounded_laws.ml)). So all that `source_facts.ml` of `whole` says of figures holds for these too.
+**The same figures.** The figures are right when they are right for `figures_right` of `Source_spec` with these areas (`answer_is`), and `whole` has the same condition with the areas of its array. What `source_facts.ml` of `whole` says of figures is proved there for any areas, so it holds for these too.
 
 **Laws from the contract alone**, in [grounded_facts.ml](grounded_facts.ml), for any year, day, row and number of pixels:
 
 - the area of each class in each year, and the runoff of each day
-- each pixel of the outline has the area that Lean speaks of
+- each pixel of the outline weighs the area that Lean speaks of
 - the area of a class or of all land is, row by row, the number of its pixels times the area of one, with nothing lost to the size of a machine number
 - what crops and runoff need, and the reasons why they are missing
 - each part of the input is read as it is given (`input_is`), so soil cannot stand for slope in contract and program together
@@ -47,7 +47,7 @@ A row has an area exactly when neither holds (`limits`).
 
 - The area of any set of n pixels is within 0.5002 · n cm² of its integral.
 - That is at most 0.5002 / a of the area, when no pixel has less than a cm². For pixels of 965,700 cm² and more, as in Chintamani, it is less than 0.00000052.
-- `number` and `Grid.sum` have the text of `number` and `Sum.area` in Vox: row by row, the pixels that count times the area of one. `sum_those` proves that this is the sum over the pixels of the window that count, each once, and `sum_error` that it is within 0.5002 cm² for each of them.
+- `number` and `Grid.sum` have the text of `number` and `Sum.area` in Vox, in [shared_sums.ml](../shared_sums.ml) and `plane_facts.ml`: row by row, the pixels that count times the area of one. `sum_those` proves that this is the sum over the pixels of the window that count, each once, and `sum_error` that it is within 0.5002 cm² for each of them.
 
 [lean/Results.lean](lean/Results.lean) has each statement word for word, so a weaker theorem of the same name is not taken.
 
@@ -65,7 +65,7 @@ The last is `run_change` against the area of each outline on the ellipsoid by PR
 
 ## With the drought indices
 
-[grounded_season.ml](grounded_season.ml) puts this layer under [native/source/season/joined.ml](../season/joined.ml). Then neither ground areas nor weather are given, and no bounds of the gamma distribution for the SPI either: [native/gamma](../../gamma) works them out inside `season`. The maps and the images have to be of one watershed, by name, or the input is refused. It needs no change there: the array depends on the outline and the maps and not on the weather, so the array for the input serves for the input with the worked out weather too. Reasons for the areas come before those for the images.
+[grounded_season.ml](grounded_season.ml) puts this layer under [native/source/season/joined.ml](../season/joined.ml). Then neither ground areas nor weather are given, and no bounds of the gamma distribution for the SPI either: [native/gamma](../../gamma) works them out inside `season`. The maps and the images have to be of one watershed, by name, or the input is refused. The areas depend on the outline and the maps and not on the weather, so those for the input serve for the input with the worked out weather too (`weather_apart`). Reasons for the areas come before those for the images.
 
 `says` gives the contract in the words of `Joined` for the files and images as they are given: figures are for images of the same name and years, with the weather that these images give. `files_are` says that nothing but the weather differs from the files.
 
@@ -125,7 +125,7 @@ The runner of `change` can take the area on a sphere. This layer has the ellipso
 - **`terrain` and `relief` on Chintamani**: no number differs from the programs with given areas, by area and by number: 6,384 numbers and words for `terrain`, and 7,980 for `relief`, with slopes from the heights and with given levels.
 - **`terrain` and `relief` on made-up input**: 1,500 and 750 watersheds, and 1,139 and 509 inputs with a fault, against their second programs with the same formula. None differs. 136 and 94 have a row without an area, and grid, row and limit are right in each refusal for it.
 - **Edges**: 17 for `whole`, 12 for `change`, 17 for `terrain` and 4 for `relief`, at and past the poles and with pixels at the limits of size.
-- **`breaks.py`**: Vox rejects 117 planted mistakes, 25 of them in the part for `change` and 41 in that for `terrain` and `relief`, and Lean 9. Two that make a program stop are not a matter of the contract, and the tests find both.
+- **`breaks.py`**: Vox rejects 118 planted mistakes, 25 of them in the part for `change` and 41 in that for `terrain` and `relief`, and Lean 9. Two that make a program stop are not a matter of the contract, and the tests find both.
 - **Two reviews** made 40 changes each, half of them to definition and program together. Of these 80 the proofs reject 74. The other six are three programs that stop or never end, and three mistakes in the words of a refusal or in finding the images. The tests find all six.
 
 `run` takes 46 s for the 114 watersheds and `run_whole` 18 s, two at a time on a busy machine. The difference is the work on ground areas.
@@ -136,9 +136,9 @@ Lines without blanks and comments, by `experiments/reuse/count.py`:
 
 | Part | definition | law | code | not proved | test |
 |---|---|---|---|---|---|
-| shared: `earth`, `rows` | 36 | 55 | 15 | 3 | |
-| `whole`: `grounded_spec`, `_laws`, `_kernel`, `_facts`, `without` | 145 | 427 | 50 | 7 | |
-| `season`: `grounded_season`, `without_season` | 20 | 16 | 51 | 14 | |
+| shared: `earth`, `rows` | 37 | 55 | 15 | 3 | |
+| `whole`: `grounded_spec`, `_kernel`, `_facts`, `without` | 49 | 131 | 48 | 7 | |
+| `season`: `grounded_season`, `without_season` | 16 | 30 | 37 | 14 | |
 | shared by the next two: `plane`, `plane_facts` | 42 | 198 | 25 | | |
 | `change`: `grounded_change`, `change_facts`, `without_change` | 34 | 109 | 26 | 2 | |
 | `terrain` and `relief`: `grounded_terrain`, `grounded_relief`, `relief_facts`, `without_relief` | 139 | 461 | 100 | 5 | |

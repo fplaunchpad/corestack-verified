@@ -53,12 +53,11 @@ type scene = {
   soil : layer;
   slope : layer;
   bins : bins;
-  ground : ground;
 }
 
 let[@def] scene_of (i : input) : scene =
   { grid = grid_of (i.ground : ground).frame; region = region_of i.outline; covers = i.covers; soil = layer_of i.soil;
-    slope = layer_of i.slope; bins = i.bins; ground = i.ground }
+    slope = layer_of i.slope; bins = i.bins }
 
 (* {1 A pixel} *)
 
@@ -87,94 +86,90 @@ let[@def] land_at (s : scene) (j : int) (r : int) (c : int) : Land_spec.land_ =
   { kind = Land_spec.kind_of (code s j r c); soil = under s.soil s.grid r c; gradient =
     gradient s.bins (under s.slope s.grid r c) }
 
-let[@def] ground_at (g : ground) (r : int) = Join_spec.cell g.cm2 (r - g.first)
+(* The area of a pixel of row [r], as the input gives it. Everything below takes the areas as an argument, [cm2]: they are
+   these, or those that native/source/grounded works out. *)
+let[@def] ground_at : ground -> (int -> int) @ total = fun g r -> Join_spec.cell g.cm2 (r - g.first)
 
 (* {1 Sums over all pixels}  A measure weighs a pixel, as in [Land_spec]. *)
 
-(* The [n] pixels of row [r] from column [col] on. *)
-let[@def] rec line (m : Land_spec.measure) (s : scene) (j : int) (r : int) (col : int) (n : int) =
-  if 0 < n then
-    line m s j r col (n - 1)
-    + (if Land_spec.counts (code s j r (col + (n - 1)))
-       then Arith.times (Land_spec.weight m (land_at s j r (col + (n - 1)))) (ground_at s.ground r) else 0)
-  else 0
-[@@decreases let n : int = n in if 0 < n then n else 0]
-
-(* The [n] rows from row [row] on, each with [width] pixels. *)
-let[@def] rec lines (m : Land_spec.measure) (s : scene) (j : int) (row : int) (n : int) (col : int) (width : int) =
-  if 0 < n then lines m s j row (n - 1) col width + line m s j (row + (n - 1)) col width else 0
-[@@decreases let n : int = n in if 0 < n then n else 0]
+(* The weight of a pixel under [m], and 0 when it is outside or has no data for [m]. It counts for that times its area. *)
+let[@def] share : Land_spec.measure -> scene -> int -> (Shared_sums.place -> int) @ total = fun m s j p ->
+  if Land_spec.counts (code s j p.r p.c) then Land_spec.weight m (land_at s j p.r p.c) else 0
+let[@def] times : (int -> int -> int) @ total = fun weight area -> Arith.times weight area
 
 (* All pixels less than a million million rows and columns from the corner of the grid. An outline
    with a pixel further away is refused. *)
-let[@def] total (m : Land_spec.measure) (s : scene) (j : int) =
-  lines m s j (-1_000_000_000_000) 2_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000
+let[@def] total (m : Land_spec.measure) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  let at = share m s j in Shared_sums.everywhere times at cm2
 
-let[@def] class_ (s : scene) (j : int) (g : int) = total (Land_spec.Class g) s j
+let[@def] class_ (s : scene) (cm2 : (int -> int) @ total) (j : int) (g : int) = total (Land_spec.Class g) s cm2 j
 
 (* {1 Crops}  Class 0 is land without data. *)
 
-let[@def] is_year (y : Crops_spec.year) (s : scene) (j : int) =
-  y.kharif = class_ s j 8 && y.other = class_ s j 9 && y.double = class_ s j 10 && y.triple = class_ s j 11
-  && y.gap = class_ s j 0 && y.zone = total Land_spec.Land s j + class_ s j 0
+let[@def] is_year (y : Crops_spec.year) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  y.kharif = class_ s cm2 j 8 && y.other = class_ s cm2 j 9 && y.double = class_ s cm2 j 10 && y.triple = class_ s cm2 j 11
+  && y.gap = class_ s cm2 j 0 && y.zone = total Land_spec.Land s cm2 j + class_ s cm2 j 0
 
 (* The list holds the years from [j] up to and without [m]. *)
-let[@def] rec are_years (ys : Crops_spec.good list) (s : scene) (j : int) (m : int) =
+let[@def] rec are_years (ys : Crops_spec.good list) (s : scene) (cm2 : (int -> int) @ total) (j : int) (m : int) =
   match ys with
   | [] -> m <= j
-  | y :: rest -> j < m && is_year y s j && are_years rest s (j + 1) m
+  | y :: rest -> j < m && is_year y s cm2 j && are_years rest s cm2 (j + 1) m
 
 (* {1 Drought} *)
 
 (* Land with a crop in kharif, -1 when a pixel of the year has no data or there is no pixel. *)
-let[@def] kharif (s : scene) (j : int) =
-  if class_ s j 0 = 0 && 0 < total Land_spec.Land s j then class_ s j 8 + class_ s j 10 + class_ s j 11 else -1
+let[@def] kharif (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  if class_ s cm2 j 0 = 0 && 0 < total Land_spec.Land s cm2 j
+      then class_ s cm2 j 8 + class_ s cm2 j 10 + class_ s cm2 j 11 else -1
 
-let[@def] rec kharif_sum (s : scene) (n : int) =
-  if 0 < n then Balance_spec.plus (kharif_sum s (n - 1)) (kharif s (n - 1)) else 0
+let[@def] rec kharif_sum (s : scene) (cm2 : (int -> int) @ total) (n : int) =
+  if 0 < n then Balance_spec.plus (kharif_sum s cm2 (n - 1)) (kharif s cm2 (n - 1)) else 0
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* The season of year [j], cut out of the weather. The sown land is given 8 times, and the usual
    land is the sum of 8 years. *)
-let[@def] is_season (z : Drought_spec.season) (x : Season_spec.weather) (s : scene) (j : int) =
+let[@def] is_season (z : Drought_spec.season) (x : Season_spec.weather) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
   z.onset = Season_spec.onset_of (Join_spec.cell x.onset j)
   && Iarray.length z.rain = 25 && Iarray.length z.normal = 25 && Iarray.length z.spi = 22
   && Iarray.length z.vci = 22 && Iarray.length z.mai = 22
   && Season_spec.weeks z.rain x.rain j 25 && Season_spec.weeks z.normal x.normal j 25
   && Season_spec.indices z.spi x j 22 && Season_spec.windows z.vci x.vci j 22 && Season_spec.windows z.mai x.mai j 22
-  && z.sown = (if kharif s j < 0 then -1 else 8 * kharif s j) && z.usual = kharif_sum s 8
+  && z.sown = (if kharif s cm2 j < 0 then -1 else 8 * kharif s cm2 j) && z.usual = kharif_sum s cm2 8
 
-let[@def] is_drought (d : Season_join.drought) (x : Season_spec.weather) (s : scene) (j : int) =
-  d.ok && is_season d.season x s j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
+let[@def] is_drought (d : Season_join.drought) (x : Season_spec.weather) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  d.ok && is_season d.season x s cm2 j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
   && Pixel_kernel.same d.windows (Season_spec.classes d.season) && d.dry_spell = Season_spec.spell d.season
 
-let[@def] rec are_droughts (ds : Season_join.drought list) (x : Season_spec.weather) (s : scene) (j : int) (m : int) =
+let[@def] rec are_droughts (ds : Season_join.drought list) (x : Season_spec.weather) (s : scene) (cm2 : (int -> int) @ total)
+    (j : int) (m : int) =
   match ds with
   | [] -> m <= j
-  | d :: rest -> j < m && is_drought d x s j && are_droughts rest x s (j + 1) m
+  | d :: rest -> j < m && is_drought d x s cm2 j && are_droughts rest x s cm2 (j + 1) m
 
 (* {1 Runoff}  As in [Join_spec], with sums over all pixels. *)
 
-let[@def] day_in (s : scene) (wet : bool) (rain : int iarray) (j : int) (q : int) (d : int) =
+let[@def] day_in (s : scene) (cm2 : (int -> int) @ total) (wet : bool) (rain : int iarray) (j : int) (q : int) (d : int) =
   if Spec.at rain d < 0 || Spec.gaps rain d > 0 then -1
-  else if total Land_spec.Land s j <= 0 then -1
+  else if total Land_spec.Land s cm2 j <= 0 then -1
   else
     Arith.over
-      (total (Land_spec.Volume (wet, q, Join_spec.column (Spec.wetness (Spec.five rain d)), Spec.at rain d)) s j)
-      (total Land_spec.Land s j)
+      (total (Land_spec.Volume (wet, q, Join_spec.column (Spec.wetness (Spec.five rain d)), Spec.at rain d)) s cm2 j)
+      (total Land_spec.Land s cm2 j)
 
 (* The runoff of day [d]. With [wet] rain on water runs off. *)
-let[@def] day (s : scene) (wet : bool) (rain : int iarray) (d : int) =
-  let j = Join_spec.year_of d 0 in day_in s wet rain j (Join_spec.season_of d j) d
+let[@def] day (s : scene) (cm2 : (int -> int) @ total) (wet : bool) (rain : int iarray) (d : int) =
+  let j = Join_spec.year_of d 0 in day_in s cm2 wet rain j (Join_spec.season_of d j) d
 
 (* [q] has the runoff of the days from 1 July 2017, which is day 5. *)
-let[@def] rec holds_days (q : int iarray) (s : scene) (wet : bool) (rain : int iarray) (k : int) (m : int) =
-  if 0 <= k && k < m then Join_spec.cell q k = day s wet rain (k + 5) && holds_days q s wet rain (k + 1) m else true
+let[@def] rec holds_days (q : int iarray) (s : scene) (cm2 : (int -> int) @ total) (wet : bool) (rain : int iarray) (k : int)
+    (m : int) =
+  if 0 <= k && k < m then Join_spec.cell q k = day s cm2 wet rain (k + 5) && holds_days q s cm2 wet rain (k + 1) m else true
 [@@decreases let k : int = k in let m : int = m in if 0 <= k && k < m then m - k else 0]
 
 (* The land without data of the years from [j] up to and without [m]. *)
-let[@def] rec are_gaps (l : int list) (s : scene) (j : int) (m : int) =
-  match l with [] -> m <= j | a :: rest -> j < m && a = class_ s j 0 && are_gaps rest s (j + 1) m
+let[@def] rec are_gaps (l : int list) (s : scene) (cm2 : (int -> int) @ total) (j : int) (m : int) =
+  match l with [] -> m <= j | a :: rest -> j < m && a = class_ s cm2 j 0 && are_gaps rest s cm2 (j + 1) m
 
 (* {1 What is refused} *)
 
@@ -259,12 +254,12 @@ let[@def] refusal_right (i : input) (f : refusal) =
   | Not c -> holds c i = false
   | No_window a -> Outline_answer.right s.grid s.region a && (match a with Outline _ -> false | _ -> true)
   | No_area (w, r) -> Outline_answer.window_right s.grid s.region w && Outline_answer.smallest s.grid s.region w
-    && w.row <= r && r < w.row + w.height && is_area (ground_at s.ground r) = false
+    && w.row <= r && r < w.row + w.height && is_area ((ground_at i.ground) r) = false
 
 (* {1 What the figures need}  The finished stages ask this of their input. *)
 
 (* All land of the year, with data or without. *)
-let[@def] zone_of (s : scene) (j : int) = total Land_spec.Land s j + class_ s j 0
+let[@def] zone_of (s : scene) (cm2 : (int -> int) @ total) (j : int) = total Land_spec.Land s cm2 j + class_ s cm2 j 0
 
 let[@def] inside (s : scene) (r : int) (c : int) = Outline_spec.belongs s.grid s.region r c
 let[@def] soil_known (s : scene) (r : int) (c : int) = 0 <= Join_spec.group (under s.soil s.grid r c)
@@ -282,8 +277,8 @@ let[@def] rec known_lines (s : scene) (row : int) (n : int) (col : int) (width :
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* The land with data of the first [m] years is at most 200 km2 in each. *)
-let[@def] rec land_fits (s : scene) (m : int) =
-  if 0 < m then total Land_spec.Land s (m - 1) <= 2_000_000_000_000 && land_fits s (m - 1) else true
+let[@def] rec land_fits (s : scene) (cm2 : (int -> int) @ total) (m : int) =
+  if 0 < m then total Land_spec.Land s cm2 (m - 1) <= 2_000_000_000_000 && land_fits s cm2 (m - 1) else true
 [@@decreases let m : int = m in if 0 < m then m else 0]
 
 (* There is rain for the 5 days before 1 July 2017 and for each day of the fortnights, and a map for each day. *)
@@ -319,13 +314,13 @@ type no_water =
   | Land of int        (* more than 200 km2 with data in this year *)
   | Kinds of spot list    (* more than 1,000,000 combinations of class, soil and gradient *)
 
-let[@def] lacks_dry (i : input) (l : no_dry) =
+let[@def] lacks_dry (i : input) (cm2 : (int -> int) @ total) (l : no_dry) =
   let m = years_of i.covers in
   match l with
   | Weather -> Season_spec.good_weather i.climate.weather m = false
-  | Zone j -> 0 <= j && j < m && 100_000_000_000_000 < zone_of (scene_of i) j
+  | Zone j -> 0 <= j && j < m && 100_000_000_000_000 < zone_of (scene_of i) cm2 j
 
-let[@def] lacks_water (i : input) (l : no_water) =
+let[@def] lacks_water (i : input) (cm2 : (int -> int) @ total) (l : no_water) =
   let s = scene_of i in let m = years_of i.covers in
   match l with
   | Days -> days_fit (Iarray.length i.climate.rain) (Iarray.length i.climate.et) m = false
@@ -333,7 +328,7 @@ let[@def] lacks_water (i : input) (l : no_water) =
   | Evaporation -> good_et i.climate.et = false
   | No_soil (r, c) -> inside s r c && soil_known s r c = false
   | No_slope (r, c) -> inside s r c && slope_known s r c = false
-  | Land j -> 0 <= j && j < m && 2_000_000_000_000 < total Land_spec.Land s j
+  | Land j -> 0 <= j && j < m && 2_000_000_000_000 < total Land_spec.Land s cm2 j
   | Kinds l -> longer l 1_000_000 && kinds s m l
 
 (* {1 The answer} *)
@@ -360,15 +355,15 @@ type figures = { extent : extent; dry : dry option; no_dry : no_dry option; on :
 
 type answer = Refused of refusal | Figures of figures
 
-let[@def] dry_right (i : input) (d : dry) =
+let[@def] dry_right (i : input) (cm2 : (int -> int) @ total) (d : dry) =
   let s = scene_of i in let m = years_of i.covers in let x = i.climate.weather in
-  Season_spec.good_weather x m && are_years d.years s 0 m
-  && Crops_spec.all_right 0 (Crops_spec.largest 0 d.years) d.years d.crops && are_droughts d.drought x s 0 m
+  Season_spec.good_weather x m && are_years d.years s cm2 0 m
+  && Crops_spec.all_right 0 (Crops_spec.largest 0 d.years) d.years d.crops && are_droughts d.drought x s cm2 0 m
 
-let[@def] water_right (i : input) (wet : bool) (w : water) =
+let[@def] water_right (i : input) (cm2 : (int -> int) @ total) (wet : bool) (w : water) =
   let s = scene_of i in let f = Iarray.length i.climate.et in let rain = i.climate.rain in
   Iarray.length w.daily_rain = 14 * f && Iarray.length w.runoff = 14 * f && Join_spec.holds_rain w.daily_rain rain 0 (14 * f)
-  && holds_days w.runoff s wet rain 0 (14 * f) && are_gaps w.no_data s 0 (years_of i.covers)
+  && holds_days w.runoff s cm2 wet rain 0 (14 * f) && are_gaps w.no_data s cm2 0 (years_of i.covers)
 
 let[@def] same_period (a : Balance_spec.period) (b : Balance_spec.period) =
   a.first = b.first && a.days = b.days && a.rain = b.rain && a.runoff = b.runoff && a.et = b.et && a.known = b.known
@@ -391,24 +386,28 @@ let[@def] extent_right (i : input) (e : extent) =
   && Outline_answer.smallest s.grid s.region { row = e.row; col = e.col; height = e.height; width = e.width; rows = [] }
 
 (* What runoff and balance need holds. *)
-let[@def] water_input (i : input) (e : extent) =
+let[@def] water_input (i : input) (cm2 : (int -> int) @ total) (e : extent) =
   let s = scene_of i in let m = years_of i.covers in
-  known_lines s e.row e.height e.col e.width && land_fits s m && good_rain i.climate.rain && good_et i.climate.et
+  known_lines s e.row e.height e.col e.width && land_fits s cm2 m && good_rain i.climate.rain && good_et i.climate.et
   && days_fit (Iarray.length i.climate.rain) (Iarray.length i.climate.et) m
 
 (* Each of the [n] rows from row [row] on has an area. *)
 let[@def] rec all_areas (g : ground) (row : int) (n : int) =
-  if 0 < n then is_area (ground_at g (row + (n - 1))) && all_areas g row (n - 1) else true
+  if 0 < n then is_area ((ground_at g) (row + (n - 1))) && all_areas g row (n - 1) else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The figures, with the areas [cm2]. *)
+let[@def] figures_right (i : input) (cm2 : (int -> int) @ total) (f : figures) =
+  good i && extent_right i f.extent
+  && (match f.dry, f.no_dry with Some d, None -> dry_right i cm2 d | None, Some l -> lacks_dry i cm2 l | _ -> false)
+  && (match f.on, f.off, f.no_water with
+      | Some a, Some b, None -> water_input i cm2 f.extent && water_right i cm2 true a && balanced i a
+        && water_right i cm2 false b && balanced i b
+      | None, None, Some l -> lacks_water i cm2 l
+      | _ -> false)
 
 (* The whole contract. *)
 let[@def] right (i : input) (a : answer) =
   match a with
   | Refused f -> refusal_right i f
-  | Figures f -> good i && extent_right i f.extent && all_areas i.ground f.extent.row f.extent.height
-    && (match f.dry, f.no_dry with Some d, None -> dry_right i d | None, Some l -> lacks_dry i l | _ -> false)
-    && (match f.on, f.off, f.no_water with
-        | Some a, Some b, None -> water_input i f.extent && water_right i true a && balanced i a && water_right i false b
-          && balanced i b
-        | None, None, Some l -> lacks_water i l
-        | _ -> false)
+  | Figures f -> figures_right i (ground_at i.ground) f && all_areas i.ground f.extent.row f.extent.height
