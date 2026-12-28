@@ -11,7 +11,7 @@ years="years_spec rounds corrected digits merge_spec three_spec words map_spec"
 zones="walk_spec"
 trees="made"
 code="place input_spec rule_spec output_spec input cells sums keep program"
-laws="texts read_laws refusal_laws point_laws figure_laws cell_laws district_laws line_laws whole_laws page_laws"
+laws="texts read_laws refusal_laws point_laws figure_laws cell_laws district_laws line_laws page_laws whole_laws"
 # Steps that the proofs would take on trust: in all files that are compiled only those that trusted.py allows.
 looked=$(python3 -I "$native/trusted.py" || true)
 # Only a search that has seen every file ends with this line.
@@ -24,6 +24,11 @@ found=$(printf '%s\n' "$looked" | grep -E "^($compiled)" || true); [ -z "$found"
 # made with; any other text ends the build.
 arrays=$(for m in $trusted; do cat "$vox/$m.mli" "$vox/$m.ml"; done | shasum -a 256)
 [ "${arrays%% *}" = 48644ef30dbbd35987773428ea687b7605cba490c783b18228ad5e1c47a2417a ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
+# The two arrays are made by [blank], the only function that the program uses and that is not total. Vox proves their length and nothing else of it: it
+# could also print or end the program. So its text has to be this.
+for l in "let blank : ('a : immutable_data). (n : {n : int | 0 <= n}) -> (v : 'a) @ immutable total -> {r : 'a iarray | Iarray.length r = n} =" "  fun n v -> (Iarray.init : int -> local_ (int -> 'a) -> 'a iarray) n (fun _ -> v)"; do
+  grep -Fxq -- "$l" "$native/library/fill.ml" || { echo "library/fill.ml: the text of blank has changed"; exit 1; }
+done
 mkdir -p "$out"
 for m in $trusted; do cp "$vox/$m.ml" "$vox/$m.mli" "$out"/; done
 for m in $library; do cp "$native/library/$m.ml" "$out"/; done
@@ -37,6 +42,8 @@ for m in $trusted; do $voxc -O3 -w -228 -c $m.mli $m.ml; done
 strict="-O3 -w +228 -warn-error +228"
 $voxc $strict -c $(for m in $library $years $zones $trees; do echo $m.ml; done)
 for m in $code $laws; do echo "$m"; $voxc $strict -c $m.ml; done
+# Every function is total, also one that nothing uses.
+python3 -I "$here/marks.py" $(for m in $code $laws; do echo $m.ml; done) -- $(for m in $library $years $zones $trees; do echo $m.ml; done)
 [ "$ONLY" = proof ] && exit
 $voxc $strict $(for m in $trusted $library $years $zones $trees $code; do echo $m.cmx; done) run.ml -o judged
 python3 -I "$here/examples.py" "$out/judged"

@@ -31,10 +31,19 @@ let rec (all_numbers_given @ total) (s : string) (b : {b : accepted | b === View
 [@@decreases let i : int = i in let n : int = pixels b in if i <= 2 * n && 0 <= i && n <= 16_777_216 then 2 * n - i else 0]
 
 type output = { page_ : int list; out_ : int list }
+(* What is written, in the words of the other laws. For an accepted file the page is its lines one behind the other, of which line_laws.ml says what each
+   has, and nothing of a refusal. For a refused one it is "refused" and the reason, letter by letter, and OUT has no byte. Refusal_laws.refused_told and
+   first_told say which reason it is. *)
+let[@def] second (b : bytes) (page_ : int list) (out_ : int list) : bool @ ghost = ghost_ (match refused b with
+  | None -> page_ === Page_laws.one_by_one (all_lines b)
+  | Some why -> out_ === [] && page_ === Words.append (Page_laws.letters [18; 5; 6; 21; 19; 5; 4]) (32 :: Words.append (Page_laws.letters (Page_laws.reason_letters why)) (Page_laws.rest_of_line why)))
+let (second_told @ total) (b : bytes) : {u : unit | second b (page b) (out b)} =
+  second_def b (page b) (out b); page_def b; out_def b; Refusal_laws.said_names b; match refused b with None -> Page_laws.page_told b | Some why -> Page_laws.refusal_told why
+
 (* The contract of the whole program: asked in this order until there is no more, it gives the page and the bytes of OUT of the definition, and nothing
-   else. The runner asks in the same way. The arrays [r] come from [Program.space]. *)
-let (everything @ total) (s : string) (r : {r : rooms | has_room (plan s) r}) : {o : output | o.page_ === page (View.contents s) && o.out_ === out (View.contents s)} =
-  let b = ghost_ (View.contents s) in ghost_ (page_def b; out_def b);
+   else. This is [second], what the other laws say of it. The runner asks in the same way, and makes the arrays [r]. *)
+let (everything @ total) (s : string) (r : {r : rooms | has_room (plan s) r}) : {o : output | o.page_ === page (View.contents s) && o.out_ === out (View.contents s) && second (View.contents s) o.page_ o.out_} =
+  let b = ghost_ (View.contents s) in ghost_ (page_def b; out_def b; second_told b);
   let a = answer_of s (plan s) r in ghost_ (right_def b a);
   match a with
   | Refused why -> { page_ = refusal why; out_ = [] }

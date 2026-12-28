@@ -31,12 +31,12 @@ let (plan @ total) (s : string) : {p : plan | plan_right (View.contents s) p} =
 type rooms = { of_rows : int iarray; of_cells : int iarray }
 let[@def] has_room (p : plan) (r : rooms) = match p with Stop _ -> true | Go (j, z) -> Iarray.length r.of_rows = j.h && Iarray.length r.of_cells = z.many
 
-(* The arrays for a plan. This is the one step without a proof that it ends, as Vox has no total function that makes an array: it stops the program when
-   there is no memory. It is given nothing but the plan, and everything before and after it is total. *)
-let space (p : {p : plan | match p with Stop _ -> true | Go (j, z) -> 0 < j.h && 0 < z.many}) : {r : rooms | has_room p r} =
-  let r = (match p with Stop _ -> { of_rows = Fill.blank 0 0; of_cells = Fill.blank 0 0 } | Go (j, z) -> { of_rows = Fill.blank j.h 0; of_cells = Fill.blank z.many 0 }) in
-  ghost_ (has_room_def p r); r
-let (plan_asks @ total) (b : bytes) (p : {p : plan | plan_right b p}) : {u : unit | match p with Stop _ -> true | Go (j, z) -> 0 < j.h && 0 < z.many} = plan_right_def b p
+(* How long the two arrays have to be. The runner makes them, as Vox has no total function that makes an array. Everything here is total. *)
+let[@def] rows_asked (p : plan) = match p with Stop _ -> 0 | Go (j, _) -> j.h
+let[@def] cells_asked (p : plan) = match p with Stop _ -> 0 | Go (_, z) -> z.many
+let (plan_asks @ total) (b : bytes) (p : {p : plan | plan_right b p}) : {u : unit | 0 <= rows_asked p && 0 <= cells_asked p} = plan_right_def b p; rows_asked_def p; cells_asked_def p
+let (rooms_of @ total) (p : plan) (of_rows : {a : int iarray | Iarray.length a = rows_asked p}) (of_cells : {a : int iarray | Iarray.length a = cells_asked p}) : {r : rooms | has_room p r} =
+  let r = { of_rows; of_cells } in ghost_ (has_room_def p r; rows_asked_def p; cells_asked_def p); r
 
 (* {1 The answer} *)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The built program on files, from their bytes to the bytes that it writes and its exit code: runner_test.py PROGRAM. This is the only check of
 run.ml, and a test and no proof. build.sh runs it."""
-import os, pathlib, resource, signal, struct, subprocess, sys, tempfile
+import os, pathlib, random, resource, signal, struct, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from files import *
 RUN = str(pathlib.Path(sys.argv[1]).resolve()); bad = done = 0
@@ -60,6 +60,13 @@ with tempfile.TemporaryDirectory() as t:
     for call in ((), (i,), (i, o, 'more')): check(f'{len(call)} words', (run(*call), o.exists()), ((1, b'', True), False))
     check('no such file', (run(t / 'none', o), o.exists()), ((3, b'', True), False)); check('a folder to read', (run(t, o), o.exists()), ((3, b'', True), False))
     check('a folder to write', run(i, t), (3, b'', True)); check('no folder to write in', run(i, t / 'none' / 'out'), (3, b'', True))
+    # Standard error that is closed, full or not read: the codes are the same. The signal comes before the exception where the system sends one.
+    i.write_bytes(good); r, unread = os.pipe(); os.close(r); full = open(t / 'said', 'wb')
+    for name, how in (('closed', dict(preexec_fn=lambda: os.close(2))), ('full', dict(stderr=full, preexec_fn=lambda: small(0))), ('unread', dict(stderr=unread, preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False))):
+        for what, call, code in (('no such file', (t / 'none', o), 3), ('a folder to write', (i, t), 3), ('one word', (i,), 1)):
+            check(f'standard error {name}, {what}', run(*call, **how)[:2], (code, b''))
+    os.close(unread); full.close()
+    check('standard output closed', run(i, o, preexec_fn=lambda: os.close(1))[0], 3)
     # No room, as on a full disk: neither in the first block of the file nor in a later one. Nothing is said.
     for room in (0, 3, 23): check(f'room for {room} of 24 bytes', run(i, o, preexec_fn=lambda: small(room)), (3, b'', True))
     n = 100_000; i.write_bytes(packed(1, n, {}))
@@ -69,6 +76,15 @@ with tempfile.TemporaryDirectory() as t:
     for b in (good, packed(1, n, {})):
         i.write_bytes(b); r, w = os.pipe(); os.close(r); check('nobody reads the page', run(i, o, stdout=w)[0] in (3, -signal.SIGPIPE), True); os.close(w)
         with open(t / 'page', 'wb') as f: check('no room for the page', run(i, o, stdout=f, preexec_fn=lambda: (f.seek(8 * n - 100), small(8 * n)))[::2], (3, True))
+    # Larger maps with all numbers mixed, against [model]: nothing in run.ml may depend on the length of a file or on what it holds.
+    rng = random.Random(20261229)
+    for h, w, period, hectares, whole in ((300, 200, 1, 1, 0), (300, 200, 2, 7, 1), (200, 300, 1, 3, 1), (1000, 1000, 1, 2, 0), (1000, 1000, 2, 30, 0)):
+        many = lambda values, weights: rng.choices(values, weights, k=h * w)
+        f = dict(h=h, w=w, period=period, hectares=hectares, whole=whole, inside=many((0, 1), (1, 20_000)), start=many((-1, 0, 1), (1, 2, 6)), density=many((-2, -1, 0, 1, 7, P // 2, P - 1, P, 123_456_789), (1,) * 9))
+        for m in ('first', 'early', 'late'): f[m] = many((-1, 0, 1), (1, 6, 3))
+        i.write_bytes(packed(h, w, f, period, hectares, whole)); code, page, err = run(i, o); want = model(f)
+        check(f'{h} by {w} mixed', (code, err, page.decode()), (0, False, want[0])); check(f'{h} by {w} mixed, maps', bytes_of(o) == words(*want[1], *want[2]), True)
+        check(f'{h} by {w} mixed, pixels with a number and without', 0 < max(want[1]) and 0 in want[1], True)
     # Many rows and columns, and many cells, on a small stack. The limit is in words of 8 bytes, as OCaml has a stack of its own that `ulimit -s` does not touch.
     n = 1_000_000
     for h, w in ((1, n), (n, 1), (1000, 1000)):

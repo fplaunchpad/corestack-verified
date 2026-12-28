@@ -40,7 +40,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Repair after the first review: [what a water body or a point lies near](native/near/README.md), 7 calculations, proved.
 - Proof: [the onset and the rain of drought](native/onset/rain/README.md), 4 of 5 calculations proved. Missing: the zone of the older onset. After it, [pixels, groups, weeks and causes](experiments/coverage/drought/rule_2.md) (8).
 - Proof: [the forest maps before the model](experiments/coverage/additionality/rule_1.md), 6 calculations of additionality.
-- Repair after the first review: [the check of the forest model](native/judged/README.md), 4 calculations of additionality, proved.
+- Second review: [the check of the forest model](native/judged/README.md), 4 calculations of additionality, proved.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
