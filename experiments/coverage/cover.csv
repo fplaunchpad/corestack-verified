@@ -49,11 +49,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 47,drought-return-period-and-intensity,evapotranspiration,proved,water_use,more general,1
 48,standard-meteorological-weeks,drought,proved,joins,more general,0
 49,modis-composite-window-weights,drought,proved,joins,more general,0
-50,monsoon-onset-zone-percentile,drought,open,,partly,1
-51,monsoon-onset-pairs,drought,partly,,partly,0
-52,onset-region-assignment,drought,open,,partly,0
-53,rainfall-deviation-percent,drought,partly,,more general,0
-54,rainfall-deviation-class,drought,partly,,more general,0
+50,monsoon-onset-zone-percentile,drought,proved,onset/rain,partly,1
+51,monsoon-onset-pairs,drought,proved,onset/rain,partly,0
+52,onset-region-assignment,drought,proved,onset/rain,partly,0
+53,rainfall-deviation-percent,drought,proved,onset/rain,more general,0
+54,rainfall-deviation-class,drought,proved,onset/rain,more general,0
 55,dry-spell,drought,proved,first,unchanged,0
 56,longest-dry-spell,drought,proved,first,unchanged,0
 57,spi-28-day,drought,outside,,outside,0

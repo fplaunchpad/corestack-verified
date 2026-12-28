@@ -1,0 +1,149 @@
+The last theorems. last.py compares this text with the sources, and build.sh runs it.
+
+shared_told: definitions 823aadf29d7f4e75b0944459c1315f0f03038e786439a2971333a6b50db401df
+shared_told.sum_told
+    : (f : (int -> int)) @ total -> (a : {a : int | 0 <= a}) -> (b : int) -> {u : unit | sum f a b = (if a < b then sum f a (b - 1) + f (b - 1) else 0)}
+shared_told.larger_told
+    (a : int) (b : int) : {u : unit | let m = larger a b in (m = a || m = b) && a <= m && b <= m}
+
+numbers_told: definitions 1765aefa14fb56158a4a06231f81e0096178552dbbab4f0ac813b1b830b08153
+numbers_told.byte_in
+    (b : bytes) (i : {i : int | 0 <= i && i < Iarray.length b}) : {u : unit | Map_spec.byte b i = Map_spec.code (Iarray.Refined.get b i) && 0 <= Map_spec.byte b i && Map_spec.byte b i <= 255}
+numbers_told.count_told
+    (b : bytes) : {u : unit | 8 * count b <= Iarray.length b && Iarray.length b < 8 * count b + 8 && 0 <= count b && count b <= 576_460_752_303_423_487}
+numbers_told.number_told
+    (b : bytes) (i : int) : {u : unit | if i < 0 || count b <= i then num b i = -4_611_686_018_427_387_904 else let v = Says.eight b (8 * i) in Bigint.of_int (num b i) = (if Bigint.( <= ) (-4_611_686_018_427_387_904Z) v && Bigint.( < ) v 4_611_686_018_427_387_904Z then v else -4_611_686_018_427_387_904Z)}
+
+text_told: definitions 6d45d894b3413fd79e1c9f70d28915b20cf96d24ab87aeb2dc4dcd448e5c26cb
+text_told.text_told
+    (l : line) : {u : unit | is_text l (text l)}
+text_told.text_once
+    (l : line) (t : {t : Digits.text | is_text l t}) : {u : unit | t === text l}
+
+region_told: definitions 6b9455efe4c75c38d8ee85c9f0d10c97821d66872b5aa210e84719f1d9c58718
+region_told.read_told
+    (b : bytes) : {u : unit | match input b with Unread -> true | Map m -> head b && written b m.tehsils m.country && m.j === job_of b}
+region_told.written_told
+    (b : {b : bytes | head b}) (tehsils : area list) (country : {l : area list | written b tehsils l}) : {u : unit | input b === Map { j = job_of b; tehsils; country }}
+region_told.cell_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c}) (p : int) (q : int) : {t : told | let m = map_of b in nth (answer b) (r * num b 4 + c) === Numbers [Bigint.of_int t.region_; Bigint.of_int t.india] && is_line b m.tehsils m.country r c t.region_ t.india t.t && t.t === chosen b r c && (not (on_part b p q) || not (some_area b m.tehsils p q) || comes_first r c t.t.row_ t.t.col_ p q)}
+region_told.long_told
+    (b : accepted) : {u : unit | long (answer b) = Bigint.of_int (num b 3 * num b 4)}
+region_told.near_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c}) (p : int) (q : int) : {t : place | let m = map_of b in (match nearest m r c 0 Nowhere with At n -> n.nr = t.row_ && n.nc = t.col_ | Nowhere -> false) && on_part b t.row_ t.col_ && some_area b m.tehsils t.row_ t.col_ && t === chosen b r c && (not (on_part b p q) || not (some_area b m.tehsils p q) || comes_first r c t.row_ t.col_ p q)}
+region_told.line_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c}) (p : int) (q : int) : {t : told | let m = map_of b in cell_line b m r c === Numbers [Bigint.of_int t.region_; Bigint.of_int t.india] && is_line b m.tehsils m.country r c t.region_ t.india t.t && t.t === chosen b r c && (not (on_part b p q) || not (some_area b m.tehsils p q) || comes_first r c t.t.row_ t.t.col_ p q)}
+
+region_faults_told: definitions 154a97493ddb297c718e0c09b7bce9f86286aab6b5e8d060264eeefce53eb370
+region_faults_told.unread_told
+    (b : {b : bytes | match input b with Unread -> true | Map _ -> false}) (tehsils : area list) (country : area list) : {u : unit | not (Says.head b && Says.written b tehsils country)}
+region_faults_told.none_before
+    (b : bytes) (m : {m : map | input b === Map m}) (f : fault) : {u : unit | match refused b m with None -> not (wrong b m f) | Some why -> not (wrong b m f) || why <= reason f}
+region_faults_told.one_said
+    (b : bytes) (m : {m : map | input b === Map m}) (why : {w : int | refused b m === Some w}) : {f : fault | wrong b m f && reason f = why} @ ghost
+region_faults_told.no_area_told
+    (b : readable) (r : int) (c : {c : int | Says.on_part b r c && refused b (map_of b) === Some 5}) : {u : unit | not (Says.some_area b (map_of b).tehsils r c)}
+region_faults_told.some_area_told
+    (b : accepted) : {t : place | Says.on_part b t.row_ t.col_ && Says.some_area b (map_of b).tehsils t.row_ t.col_}
+
+onset_told: definitions 57b7a2c94e19de13d8ed6927b2145911559a3aeb8add7ebc6f182d38c2b75e62
+onset_told.first_line
+    (b : accepted) : {k : int | nth (answer b) 0 === Numbers [Bigint.of_int k] && kerala_day b (num b 2 - 1_981) k && long (answer b) = Bigint.add 1Z (Bigint.of_int (num b 5 * num b 6))}
+onset_told.place_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c}) : {u : unit | nth (answer b) (1 + (r * num b 6 + c)) === cell_line b (job_of b) (num b 2 - 1_981) r c}
+onset_told.no_region_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c && region_of b r c = 0}) : {u : unit | nth (answer b) (1 + (r * num b 6 + c)) === Nothing}
+onset_told.cell_told
+    (b : accepted) (r : int) (c : {c : int | on_part b r c && region_of b r c <> 0}) : {t : told | nth (answer b) (1 + (r * num b 6 + c)) === Numbers [Bigint.of_int t.e; Bigint.of_int t.day; Bigint.of_int t.week; Bigint.of_int t.mark] && is_line b (region_of b r c) r c t.k t.w t.years_ t.lo t.hi t.e t.day t.week t.mark}
+
+onset_faults_told: definitions dcda89e6ff1a6f47b51b6d098de8e3518dda02e837beb7dfb65ab46bc14a27ff
+onset_faults_told.none_before
+    (b : bytes) (f : fault) : {u : unit | match refused b (job_of b) with None -> not (wrong b f) | Some why -> not (wrong b f) || why <= reason f}
+onset_faults_told.one_said
+    (b : bytes) (why : {w : int | refused b (job_of b) === Some w}) : {f : fault | wrong b f && reason f = why}
+
+deviation_told: definitions f6e2266018e94c37775e039311ccbc4e17abb1dfd1c80555a58da01390777b7f
+deviation_told.line_told
+    (b : accepted) : {u : unit | match answer b with | [Numbers [h; k; t; u]] -> line b h k t u | _ -> false}
+
+deviation_faults_told: definitions e57e5f2ffc9ad7de55919b815f169284798c00f5ae8763f3539ed61012f7a8b4
+deviation_faults_told.none_before
+    (b : bytes) (f : fault) : {u : unit | match refused b (job_of b) with None -> not (wrong b f) | Some why -> not (wrong b f) || why <= reason f}
+deviation_faults_told.one_said
+    (b : bytes) (why : {w : int | refused b (job_of b) === Some w}) : {f : fault | wrong b f && reason f = why}
+
+older_told: definitions fdef9a34641a14a254227f9b1c3e34f4291070754cfbb6cb583d12ca14ce459c
+older_told.line_told
+    (b : accepted) : {t : told | answer b === [Numbers [Bigint.of_int t.bin; Bigint.of_int t.day; Bigint.of_int t.passed; Bigint.of_int t.rose]] && is_limit b t.t.l t.t.k t.t.low t.t.high && is_line b t.t.l t.bin t.day t.passed t.rose}
+
+older_faults_told: definitions 7ae909b98a65274dbcdbd9621eab19d7075f826a5f8af732ee26787e9fe04322
+older_faults_told.chain_is
+    (b : bytes) (i : {i : int | 0 <= i}) (n : {n : int | behind b i n = count b}) : {l : int list | chain b l n && starts_at l i}
+older_faults_told.chain_back
+    (b : bytes) (l : int list) (i : {i : int | starts_at l i}) (n : {n : int | chain b l n}) : {u : unit | behind b i n = count b}
+older_faults_told.none_before
+    (b : bytes) (f : fault) : {u : unit | match refused b (job_of b) with None -> not (wrong b f) | Some why -> not (wrong b f) || why <= reason f}
+older_faults_told.one_said
+    (b : bytes) (why : {w : int | refused b (job_of b) === Some w}) : {f : fault | wrong b f && reason f = why}
+
+fraction_told: definitions 4d41629f17b178f5e7e3f3ef39ee66bba18b4d640714183d42df0cc91d4d77bb
+fraction_told.amount_good
+    (u : {u : t | 0Z < u}) (v : {v : t | 0Z < v}) (o : corner list list list) (w : t) (s : t) (e : t) (n : t) : {z : unit | good (Zone_area.amount u v o w s e n)}
+fraction_told.passes_down
+    (a : {a : fraction | good a}) (b : {b : fraction | good b && not (Zone_area.more b a)}) (c : {c : fraction | good c && Zone_area.more b c}) : {u : unit | Zone_area.more a c}
+fraction_told.passes_up
+    (a : {a : fraction | good a}) (b : {b : fraction | good b && Zone_area.more a b}) (c : {c : fraction | good c && not (Zone_area.more c b)}) : {u : unit | Zone_area.more a c}
+
+zone_told: definitions f4d9bd54705ef8c7a076501250733c3082c466b4fc4a6e7fdbd90889c6f9ab90
+zone_told.read_told
+    (b : bytes) : {u : unit | match Zone_spec.input b with Unread -> true | Zone (j, o) -> head b && written b o && j === Zone_spec.job_of b}
+zone_told.written_told
+    (b : {b : bytes | head b}) (o : {o : region | written b o}) : {u : unit | Zone_spec.input b === Zone (Zone_spec.job_of b, o)}
+zone_told.zone_told
+    (b : accepted) (s : {s : shape | same (outline_of b) s}) (k : {k : int | 1 <= k && k <= num b 4}) : {z : int | Zone_spec.answer b === [Numbers [Bigint.of_int z; Bigint.of_int (num b (5 * z + 5))]] && 1 <= z && z <= num b 4 && wins b s z k}
+zone_told.no_zone_told
+    (b : {b : readable | Zone_spec.answer b === [Refused 3]}) (s : {s : shape | same (outline_of b) s}) (k : {k : int | 1 <= k && k <= num b 4}) : {u : unit | nothing (share b s k)}
+
+zone_faults_told: definitions 1e21bb020f468e74c2500b0d3f074efde35bb5875509da0a2cf65a085c668fed
+zone_faults_told.unread_told
+    (b : {b : bytes | match Zone_spec.input b with Unread -> true | Zone _ -> false}) (o : region) : {u : unit | not (Zone_told.Says.head b && Zone_told.Says.written b o) && Zone_spec.answer b === [Refused 0]}
+zone_faults_told.none_before
+    (b : Zone_told.readable) (s : {s : Zone_told.shape | Zone_told.Says.same (Zone_told.outline_of b) s}) (f : fault) : {u : unit | match Zone_spec.answer b with [Refused why] -> not (wrong b (Zone_told.outline_of b) s f) || why <= reason f | _ -> not (wrong b (Zone_told.outline_of b) s f)}
+zone_faults_told.one_said
+    (b : Zone_told.readable) (s : {s : Zone_told.shape | Zone_told.Says.same (Zone_told.outline_of b) s}) (why : {w : int | Zone_spec.answer b === [Refused w]}) : {f : fault | wrong b (Zone_told.outline_of b) s f && reason f = why} @ ghost
+zone_faults_told.box_told
+    (b : {b : Zone_told.readable | match Zone_spec.answer b with [Refused why] -> why = 3 | _ -> true}) (s : Zone_told.shape) (k : {k : int | 1 <= k && k <= num b 4}) : {u : unit | let n (i : int) = Numbers_told.Says.eight b (8 * i) in Zone_told.Says.share b s k === Zone_area.amount (n 2) (n 3) s (n (5 * k + 1)) (n (5 * k + 2)) (n (5 * k + 3)) (n (5 * k + 4))}
+zone_faults_told.one_line
+    (b : bytes) : {u : unit | match Zone_spec.answer b with | [Refused why] -> 0 <= why && why <= 3 && (why = 0) = (match Zone_spec.input b with Unread -> true | Zone _ -> false) | [Numbers _] -> true | _ -> false}
+
+program_told: definitions 4dba71e65463e91a8339c555d48da81007ce0d65c99371d3cbb18c0b457098cf
+program_told.all_told
+    (s : string) (p : {p : Program.plan | Program.is_plan (View.contents s) p}) (r : {r : Onset_code.rooms | Program.room_for p r}) : {u : unit | let l = Program.lines s p r in l === Program.output (View.contents s) && Program.texts_of l === texts (Program.output (View.contents s))}
+program_told.plan_told
+    (s : string) : {p : Program.plan | Program.is_plan (View.contents s) p && Program.can_be_had p}
+program_told.question_told
+    (b : bytes) : {u : unit | let q = num b 0 in let l = Program.output b in (q <> 2 || l === Region_spec.answer b) && (q <> 3 || l === Onset_spec.answer b) && (q <> 4 || l === Deviation_spec.answer b) && (q <> 6 || l === Older_spec.answer b) && (q <> 61 || l === Zone_spec.answer b) && (q = 2 || q = 3 || q = 4 || q = 6 || q = 61 || l === [Refused 0])}
+program_told.onset_said
+    (b : bytes) : {u : unit | match Onset_spec.refused b (Onset_spec.job_of b) with Some why -> Onset_spec.answer b === [Refused why] | None -> (match nth (Onset_spec.answer b) 0 with Numbers _ -> true | _ -> false)}
+program_told.deviation_said
+    (b : bytes) : {u : unit | match Deviation_spec.refused b (Deviation_spec.job_of b) with Some why -> Deviation_spec.answer b === [Refused why] | None -> (match Deviation_spec.answer b with [Numbers _] -> true | _ -> false)}
+program_told.older_said
+    (b : bytes) : {u : unit | match Older_spec.refused b (Older_spec.job_of b) with Some why -> Older_spec.answer b === [Refused why] | None -> (match Older_spec.answer b with [Numbers _] -> true | _ -> false)}
+program_told.region_said
+    (b : bytes) : {u : unit | match Region_spec.input b with | Region_spec.Unread -> Region_spec.answer b === [Refused 0] | Region_spec.Map m -> (match Region_spec.refused b m with Some why -> Region_spec.answer b === [Refused why] && why <> 0 | None -> (match nth (Region_spec.answer b) 0 with Numbers _ -> true | _ -> false))}
+program_told.characters_told
+    (l : line) : {u : unit | Text_told.is_text l (Text_spec.text l)}
+
+unique_told: definitions 39709e92af2577d36bbd78f7ce73948ed21d7533888ba4cc3ac0616d610c6ed6
+unique_told.deviation_only
+    (b : Deviation_told.accepted) (h : Bigint.t) (k : Bigint.t) (t : Bigint.t) (u : {u : Bigint.t | Deviation_told.Says.line b h k t u}) : {z : unit | match Deviation_spec.answer b with [Numbers [h2; k2; t2; u2]] -> h = h2 && k = k2 && Bigint.( * ) t u2 = Bigint.( * ) t2 u | _ -> false}
+unique_told.older_only
+    (b : Older_told.accepted) (l : Bigint.t) (k : int) (lo : small) (hi : {h : small | O.is_limit b l k lo h}) (i : int) (d : int) (p : int) (r : {r : int | O.is_line b l i d p r}) : {u : unit | Older_spec.answer b === [Numbers [Bigint.of_int i; Bigint.of_int d; Bigint.of_int p; Bigint.of_int r]]}
+unique_told.region_only
+    (b : Region_told.accepted) (a : Region_spec.area list) (m : {m : Region_spec.area list | G.written b a m}) (r : int) (c : {c : int | G.on_part b r c}) (k : int) (i : int) (t : {t : Region_told.place | Region_told.is_line b a m r c k i t && G.on_part b t.row_ t.col_ && G.some_area b a t.row_ t.col_}) (all : ((p : int) -> (q : int) -> {u : unit | not (G.on_part b p q) || not (G.some_area b a p q) || G.comes_first r c t.row_ t.col_ p q}) @ total) : {u : unit | nth (Region_spec.answer b) (r * num b 4 + c) === Numbers [Bigint.of_int k; Bigint.of_int i]}
+unique_told.zone_only
+    (b : Zone_told.accepted) (o : {o : Outline_spec.region | Zone_told.Says.written b o}) (s : {s : Zone_told.shape | Z.same o s}) (z : {z : int | 1 <= z && z <= num b 4}) (all : ((k : {k : int | 1 <= k && k <= num b 4}) -> {u : unit | Z.wins b s z k}) @ total) : {u : unit | Zone_spec.answer b === [Numbers [Bigint.of_int z; Bigint.of_int (num b (5 * z + 5))]]}
+unique_told.kerala_only
+    (b : Onset_told.accepted) (k : {k : int | N.kerala_day b (num b 2 - 1_981) k}) : {u : unit | nth (Onset_spec.answer b) 0 === Numbers [Bigint.of_int k]}
+unique_told.onset_only
+    (b : Onset_told.accepted) (r : int) (c : {c : int | Onset_told.on_part b r c && N.region_of b r c <> 0}) (k : int) (w : int) (l : (int * int * int) list) (lo : small) (hi : small) (e : Onset_told.start) (d : int) (v : Onset_told.lag) (m : {m : int | N.is_line b (N.region_of b r c) r c k w l lo hi e d v m}) : {u : unit | nth (Onset_spec.answer b) (1 + (r * num b 6 + c)) === Numbers [Bigint.of_int e; Bigint.of_int d; Bigint.of_int v; Bigint.of_int m]}

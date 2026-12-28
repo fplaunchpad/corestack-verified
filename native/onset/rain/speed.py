@@ -9,7 +9,7 @@ def timed(name, data):
     with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as d:
         a = os.path.join(d, 'in'); data.tofile(a)
         t = time.time(); r = subprocess.run([sys.argv[1], a, os.path.join(d, 'out')]); t = time.time() - t
-        assert r.returncode == 0, r.returncode
+        need(r.returncode == 0, 'the program ends with', r.returncode)
         print(f'{name}: {t:.1f} s, input {data.nbytes / 1e6:.0f} MB, most memory of the runs so far {resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1e9:.1f} GB', flush=True)
 
 

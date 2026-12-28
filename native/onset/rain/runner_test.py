@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as t:
         check(name + ', the error channel is closed', run(*call, stderr=None, preexec_fn=closed), (code, b'', False))
         with open(t / 'said', 'wb') as said: check(name + ', the error channel is full', (run(*call, stderr=said, preexec_fn=lambda: small(0)), (t / 'said').stat().st_size), ((code, b'', False), 0))
     # The answer is there for a file of any size: zeros, of which the first is no question.
-    for size in (*range(2050), 4096, 88_888, 10 ** 6, 5 * 10 ** 7):
+    for size in (*range(2050), 4096, 88_888, 10 ** 6, 5 * 10 ** 7, 12 * 10 ** 7):
         i.write_bytes(b'\0' * size); check(f'{size} zeros', (run(i, o), o.read_bytes()), (REFUSED, b'refused 0\n'))
     # Very many lines, on a small stack too. The answer is right in each of them.
     h, w = 700, 700; i.write_bytes(map_of(h, w)); want = b'3 1\n' * (h * w)
@@ -66,6 +66,7 @@ with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as t:
     for room in (len(want) - 1, 65_536, 3): check(f'room for {room} bytes', run(i, o, preexec_fn=lambda: small(room)), FAILED)
     check('room for all', run(i, o, preexec_fn=lambda: small(len(want))), OK)
     # A full stack ends with 3, and not with 2 as a refusal does.
-    got = run(i, o, env=stack(1000)); check('a stack that is too small', got, FAILED)
+    # OUT is not touched before the answer is there.
+    o.write_bytes(b'before'); check('a stack that is too small', (run(i, o, env=stack(1000)), o.read_bytes()), (FAILED, b'before'))
     i.write_bytes(map_of(1000, 1000)); check('a million lines', (run(i, o), o.read_bytes() == b'3 1\n' * 10 ** 6), (OK, True))
 print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)

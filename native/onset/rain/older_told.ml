@@ -143,7 +143,8 @@ let (order_told @ total) (l : {l : int list | are_fine l 52}) (k : {k : int | 1 
 
 (* {1 The limit} *)
 
-type limit_told = { l : Bigint.t; k : int; low : int; high : int }
+type amount = {v : int | 0 <= v && v <= 960_000_000_000_000}
+type limit_told = { l : Bigint.t; k : int; low : amount; high : amount }
 let (limit_is @ total) (b : accepted) : {t : limit_told | t.l = limit (job_of b) (courses b 0) && is_limit b t.l t.k t.low t.high} =
   let j = job_of b in parts b; let all = courses b 0 in bins_are b 0; limit_def j all; let p = num b 1 in
   if num b 2 = 1 then begin

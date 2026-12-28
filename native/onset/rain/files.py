@@ -1,7 +1,12 @@
 """Makes input files for the program and runs it. A file is a row of whole numbers of 8 bytes, the lowest byte first, with a sign."""
-import fractions, os, pathlib, struct, subprocess, tempfile
+import fractions, os, pathlib, struct, subprocess, sys, tempfile
 MISSING = -1
 TABLE = [[2500, 3, 3], [5000, 4, 0], [1000, 3, 3], [500, 2, 5], [500, 8, 5], [1000, 3, 3], [-1, 3, 0]]   # limit, speed, margin of the regions 1 to 7
+
+
+def need(good, *said):
+    """A test that also counts when Python is told to leave its own `assert` out."""
+    if not good: sys.exit('WRONG ' + ' '.join(str(s)[:600] for s in said))
 
 
 def pack(numbers): return struct.pack(f'<{len(numbers)}q', *numbers)
@@ -73,10 +78,13 @@ class Program:
         with open(a, 'wb') as f: f.write(data)
         r = subprocess.run([self.path, a, b], capture_output=True, text=True)
         text = open(b).read()
-        assert r.returncode == (2 if text.startswith('refused') else 0), (r.returncode, r.stderr)
+        need(r.returncode == (2 if text.startswith('refused') else 0), 'the program ends with', r.returncode, r.stderr)
         return text
 
     def __call__(self, numbers):
         """The lines of the answer: lists of numbers, None for a cell without an answer, or ('refused', why)."""
-        lines = self.raw(pack(numbers)).split('\n'); assert lines.pop() == ''
-        return [None if l == '-' else ('refused', int(l.split()[1])) if l.startswith('refused') else [int(v) for v in l.split(' ')] for l in lines]
+        lines = self.raw(pack(numbers)).split('\n'); need(lines.pop() == '', 'the last line has no end')
+        out = [None if l == '-' else ('refused', int(l.split()[1])) if l.startswith('refused') else [int(v) for v in l.split(' ')] for l in lines]
+        # The characters are those that Python writes: no zero in front of a number, and one blank between two.
+        for l, v in zip(lines, out): need(l == ('-' if v is None else f'refused {v[1]}' if isinstance(v, tuple) else ' '.join(map(str, v))), 'other characters', l)
+        return out

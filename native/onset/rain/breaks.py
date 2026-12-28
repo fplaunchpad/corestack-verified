@@ -16,6 +16,16 @@ LAWS = names('laws'); ORDER = [m for k in ('trusted', 'library', 'years', 'hazar
 R, N, K, O, C, D, L, S, Z, B = 'region_spec', 'region_code', 'region_near', 'onset_spec', 'onset_code', 'deviation_spec', 'older_spec', 'common_spec', 'zone_spec', 'zone_code'
 PLAN = 'let (plan @ total) (s : string) : {p : plan | is_plan (View.contents s) p && can_be_had p} =\n'
 two = lambda a, b, *files: [(f, a, b) for f in files]
+# Reads a zero in front of a number as nothing, which a reader has to allow for this proof.
+ZEROS = """let rec (zero_told @ total) (v : {v : Bigint.t | Bigint.( <= ) 0Z v}) (rest : Digits.text) : {u : unit | read (Value (false, 0Z)) (Digits.digits v rest) === read (Value (false, v)) rest} =
+  Digits.digits_def v rest; let last = Bigint.modulo v 10Z in let c = 48 + (match Bigint.to_int_opt last with Some d -> d | None -> 0) in
+  if Bigint.( < ) v 10Z then read_def (Value (false, 0Z)) (c :: rest) else begin let u = Bigint.div v 10Z in zero_told u (c :: rest); read_def (Value (false, u)) (c :: rest) end
+[@@decreases if Bigint.( < ) v 0Z then 0Z else v]
+let (front_told @ total) (v : Bigint.t) (rest : Digits.text) : {u : unit | read Fresh (front v (Digits.written v rest)) === read Fresh (Digits.written v rest)} =
+  let t = Digits.written v rest in front_def v t; Digits.written_def v rest;
+  if Bigint.( < ) 1_000_000_000_000_000_000_000_000_000_000Z v then begin read_def Fresh (48 :: t); zero_told v rest; digits_told false v rest end else ()
+
+"""
 BOTH = {
  # Shared: numbers, calendar, rounding, text.
  'every fourth year is a leap year': [(S, '(Int.Refined.rem year 100 <> 0 || Int.Refined.rem year 400 = 0)', 'true')], 'no leap years': [(S, 'if leap year then 366 else 365', '365')],
@@ -91,6 +101,21 @@ BOTH = {
  'table before corner': [(Z, 'if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]\n    else if not (1 <= j.lines && j.lines <= 20 && table_right b j.lines 0) then [Refused 2]', 'if not (1 <= j.lines && j.lines <= 20 && table_right b j.lines 0) then [Refused 2]\n    else if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]'),
    (B, 'if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]\n    else if not (1 <= j.lines && j.lines <= 20 && table_ok s j.lines 0) then [Refused 2]', 'if not (1 <= j.lines && j.lines <= 20 && table_ok s j.lines 0) then [Refused 2]\n    else if not (Region_spec.Range.outline_in (Bigint.of_int j.unit_) o) then [Refused 1]')],
  'pick 2 is the first': [(Z, '&& flag j.largest', ''), (B, '&& flag j.largest', '')], 'a unit of 10^17': [(Z, 'u <= 10_000_000_000_000_000', 'u <= 100_000_000_000_000_000')], 'numbers behind the outline of the zone': [(Z, 'if last = count b then Zone', 'if last <= count b then Zone'), (B, 'if last = count_of s then Zone', 'if last <= count_of s then Zone')],
+ # Words that both statements share, and what a statement could leave open.
+ 'a sum leaves out all places from 500 on': [('sums', 'if 0 <= a && a < b then f a + sum f (a + 1) b else 0', 'if 0 <= a && a < b then (if a < 500 then f a else 0) + sum f (a + 1) b else 0'),
+   ('sums', 'total f a b value (i - 1) (s + value (i - 1))', 'total f a b value (i - 1) (s + (if i - 1 < 500 then value (i - 1) else 0))'), (C, 'let v = heard_of s (ghost_ k.of_strip) m a i + sum_ in', 'let v = (if i < 500 then heard_of s (ghost_ k.of_strip) m a i else 0) + sum_ in')],
+ 'bytes from 100,000,000 on are 0': [('map_spec', 'let v : int = code c in v | None', 'let v : int = code c in if i < 100_000_000 then v else 0 | None'), ('numbers', 'then Map_spec.code (View.get s i) else -1', 'then (let v = Map_spec.code (View.get s i) in if i < 100_000_000 then v else 0) else -1')],
+ 'a number from 1,000,001 to 1,999,999 is never the larger one': [(S, 'let[@def] larger (a : int) (b : int) = if a < b then b else a', 'let[@def] larger (a : int) (b : int) = if a < b && not (1_000_000 < b && b < 2_000_000) then b else a'),
+   (O, 'let v = num k.in_file (k.rain_from + c) in if v = -1 then 0 else v', 'larger 0 (num k.in_file (k.rain_from + c))'),
+   (C, 'ghost_ (rain_heard_def k c);\n  if num_of s (m + c) = 1 then (let v = num_of s (a + c) in if v = -1 then 0 else v)', 'ghost_ (rain_heard_def k c; larger_def 0 (num k.in_file (k.rain_from + c)));\n  if num_of s (m + c) = 1 then (let v = num_of s (a + c) in if 0 < v && not (1_000_000 < v && v < 2_000_000) then v else 0)')],
+ 'numbers from 10^30 on have a zero in front, and a law that it does not matter': [('text_spec', 'let[@def] rec joined', 'let[@def] front (v : Bigint.t) (t : Digits.text) : Digits.text = if Bigint.( < ) 1_000_000_000_000_000_000_000_000_000_000Z v then 48 :: t else t\nlet[@def] rec joined'),
+   ('text_spec', '[] -> Digits.written v [10] | _ -> Digits.written v (32 :: joined later)', '[] -> front v (Digits.written v [10]) | _ -> front v (Digits.written v (32 :: joined later))'),
+   ('program', '[] -> Writing.write v [10] | _ -> let rest = joined_of later in Writing.write v (32 :: rest)', '[] -> let t = Writing.write v [10] in ghost_ (Text_spec.front_def v t); if Bigint.( < ) 1_000_000_000_000_000_000_000_000_000_000Z v then 48 :: t else t | _ -> let rest = joined_of later in let t = Writing.write v (32 :: rest) in ghost_ (Text_spec.front_def v t); if Bigint.( < ) 1_000_000_000_000_000_000_000_000_000_000Z v then 48 :: t else t'),
+   ('text_told', 'let[@def] rec listed', ZEROS + 'let[@def] rec listed'), ('text_told', '[] -> number_told v [10]; read_def', '[] -> front_told v [10]; number_told v [10]; read_def'), ('text_told', '| _ -> joined_told later; number_told', '| _ -> front_told v (32 :: joined later); joined_told later; number_told')],
+ 'seven numbers behind the last year are not seen': [(L, 'else if n = 0 then i else -1', 'else if n = 0 then (if i = count b - 7 then count b else i) else -1'), ('older_code', 'else if n = 0 then i else -1', 'else if n = 0 then (if i = count_of s - 7 then count_of s else i) else -1')],
+ 'three numbers behind the mainland are not seen': [(R, 'if last = count b then Map', 'if last = count b || last = count b - 3 then Map'), ('region_read', 'if last = count_of s then Map', 'if last = count_of s || last = count_of s - 3 then Map')],
+ 'the south side of a box is not below the equator, in both statements': [(Z, '(Bigint.of_int l.west) (Bigint.of_int l.south)', '(Bigint.of_int l.west) (Bigint.of_int (larger 0 l.south))'), ('zone_told', '(big b (5 * k + 1)) (big b (5 * k + 2))', '(big b (5 * k + 1)) (Bigint.of_int (larger 0 (num b (5 * k + 2))))'),
+   ('zone_told', '(Bigint.of_int l.west) (Bigint.of_int l.south)', '(Bigint.of_int l.west) (Bigint.of_int (larger 0 l.south))')],
 }
 CODE = {
  'the first area wins': [('region_own', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list =\n', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list = let before = [] in\n')],
@@ -116,18 +141,29 @@ LAST = {
 AREA = {
  'the holes are lost when there are three or more': [('zone_area', '| r :: later -> larger_ring k r :: larger_part k later', '| r :: later -> (match later with _ :: _ :: _ :: _ -> [larger_ring k r] | _ -> larger_ring k r :: larger_part k later)')],
  'crossings within one part are not looked for': [('area_spec', '    if turn = 0Z then rest\n', '    if turn = 0Z || e.part = f.part then rest\n')], 'the parts behind one that is far away are lost': [('area_spec', 'if apart b (part_box p Nothing) then near b later else', 'if apart b (part_box p Nothing) then [] else')],
+ 'only the first four corners of a ring count': [('zone_area', 'let[@def] rec larger_part', 'let[@def] cut (r : Area_spec.corner list) : Area_spec.corner list = match r with a :: b :: c :: d :: _ -> [a; b; c; d] | _ -> r\nlet[@def] rec larger_part'), ('zone_area', 'larger_ring k r :: larger_part', 'larger_ring k (cut r) :: larger_part')],
+ 'south of the equator the strips begin one too late': [('area_spec', '  let j = south / u in', '  let j = if south < 0Z then 0Z - ((0Z - south) / u) else south / u in'), ('fraction_told', 'let j = south / u in strips_good', 'let j = if south < 0Z then 0Z - ((0Z - south) / u) else south / u in strips_good')],
+ 'parts behind the first twenty do not count': [('area_spec', 'match parts with [] -> rest | p :: later -> part_edges part p (edges (part + step) step later rest)', 'match parts with [] -> rest | p :: later -> if 19Z < part then rest else part_edges part p (edges (part + step) step later rest)')],
  'the box is higher by one unit': [('zone_area', 'y = north }; { Area_spec.x = west; y = north }', 'y = north + 1Z }; { Area_spec.x = west; y = north + 1Z }')],
 }
 RUNNER = {
+ 'arrays of more than 1,000 places are not made': [('fill', 'fun n v -> (Iarray.init', 'fun n v -> if 1_000 < n then failwith "too many" else (Iarray.init')],
+ 'the output is opened when the input is read': [('run', '      let p = Program.plan s in\n', '      let ch = open_out_bin out in\n      let p = Program.plan s in\n'), ('run', '      let ch = open_out_bin out in\n      List.iter', '      List.iter')],
+ 'only the first 64 MiB are read': [('run', 'In_channel.with_open_bin file In_channel.input_all in', '(let s = In_channel.with_open_bin file In_channel.input_all in String.sub s 0 (min (String.length s) 67_108_864)) in')],
  'only the first 16,000,000 bytes are read': [('run', 'In_channel.with_open_bin file In_channel.input_all in', '(let s = In_channel.with_open_bin file In_channel.input_all in String.sub s 0 (min (String.length s) 16_000_000)) in')],
  'a line has at most 5,000 characters': [('run', '(Program.text_of line)', '(List.filteri (fun i _ -> i < 5_000) (Program.text_of line))')], 'the arrays are not made for 12 columns': [('program', '  rooms_of (ghost_ p)', '  if w.Onset_code.columns = 13 then raise Not_found else\n  rooms_of (ghost_ p)')],
  'the error channel is needed': [('run', 'try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')], 'the error channel stays open': [('run', 'close_out_noerr stderr', '()')],
  'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', '(Printexc.to_string why); exit 3', '(Printexc.to_string why); exit 2')],
  'a full stack is not caught': [('run', 'Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')], 'the output is opened first': [('run', '      let s = In_channel', '      let _ = open_out_bin out in let s = In_channel')], 'text instead of bytes': [('run', 'Char.chr c)', "if c = 10 then ' ' else Char.chr c)")],
 }
-BUILD = {'the last theorems are taken off the list': ('onset/rain/build.sh', 'zone_faults_told program_told"', 'zone_faults_told"', 'program_told is not compiled'),
- 'and the file is taken away too': ('onset/rain/build.sh', 'zone_told zone_faults_told program_told"', 'zone_told program_told"', 'zone_faults_told is not compiled'), 'a theorem need not be total': ('onset/rain/program_told.ml', 'let (plan_told @ total)', 'let plan_told', 'program_told.ml has no theorem plan_told'),
+BUILD = {'the last theorems are taken off the list': ('onset/rain/build.sh', 'zone_faults_told program_told unique_told"', 'zone_faults_told unique_told"', 'program_told is not compiled'),
+ 'and the file is taken away too': ('onset/rain/build.sh', 'zone_told zone_faults_told program_told unique_told"', 'zone_told program_told unique_told"', 'zone_faults_told is not compiled'), 'a theorem need not be total': ('onset/rain/program_told.ml', 'let (plan_told @ total)', 'let plan_told', 'program_told.ml has no theorem plan_told'),
  'a theorem is gone': ('onset/rain/zone_told.ml', 'let (zone_told @ total)', 'let (zone_said @ total)', 'zone_told.ml has no theorem zone_told'), 'the step that makes arrays is another one': ('onset/rain/program.ml', '  rooms_of (ghost_ p)', '  if w.Onset_code.columns = 100 then raise Not_found else\n  rooms_of (ghost_ p)', 'program.ml: space is another one'),
+ 'a theorem stands in a comment': ('onset/rain/program_told.ml', 'let (plan_told @ total) (s : string) : {p : Program.plan | Program.is_plan (View.contents s) p && Program.can_be_had p} = Program.plan s', '(*\nlet (plan_told @ total) (s : string) : {p : Program.plan | Program.is_plan (View.contents s) p && Program.can_be_had p} = Program.plan s *)', 'program_told.ml has no theorem plan_told'),
+ 'a theorem says nothing': ('onset/rain/program_told.ml', 'let (characters_told @ total) (l : line) : {u : unit | Text_told.is_text l (Text_spec.text l)} = Text_told.text_told l', 'let (characters_told @ total) (l : line) : {u : unit | true} = ()', 'program_told.characters_told is not what last_theorems.txt says'),
+ 'a theorem says it of bytes before 100,000,000 alone': ('onset/rain/numbers_told.ml', 'Map_spec.byte b i = Map_spec.code (Iarray.Refined.get b i) && 0 <=', '0 <=', 'numbers_told.byte_in is not what last_theorems.txt says'),
+ 'a definition of the second statement says nothing': ('onset/rain/region_told.ml', '&& after_mainland b (after_areas b (9 + num b 5) tehsils) country = count b', '', 'region_told is not what last_theorems.txt says'), 'the end of the lists has no theorem': ('onset/rain/older_faults_told.ml', 'let rec (chain_back @ total)', 'let rec (chain_ @ total)', 'older_faults_told.ml has no theorem chain_back'),
+ 'another call of the compiler': ('areas/voxc', '-extension refinement_types', '-smt-assume-verified -extension refinement_types', 'native/areas/voxc is another one'), 'another way to make arrays': ('library/fill.ml', 'fun n v -> (Iarray.init', 'fun n v -> if 1_000 < n then failwith "too many" else (Iarray.init', 'native/library/fill.ml is another one'),
  'a file is gone, and its compiled form is there': ('old', '', '', 'Unbound module Place'), 'another compiler': ('VOX', '', '', 'this is not the known compiler'), 'another solver': ('z3', '', '', 'this is not the known solver'), 'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the shared area': 'overlaps/area_spec.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
 UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity" [@@warning "-228"]\n'
 
@@ -200,16 +236,17 @@ def build(kind, name, what):
     else:
         file, old, new, want = what
         if file == 'old':
-            (top / 'out').mkdir(); (copy / 'onset/rain/place.ml').unlink(); f = copy / 'onset/rain/build.sh'; s = f.read_text(); assert ' arrays place ' in s; f.write_text(s.replace(' arrays place ', ' arrays '))
+            (top / 'out').mkdir(); (copy / 'onset/rain/place.ml').unlink(); f = copy / 'onset/rain/build.sh'; s = f.read_text(); f.write_text(s.replace(' arrays place ', ' arrays '))
             for end in ('cmi', 'cmx', 'o'): shutil.copy(built / f'place.{end}', top / 'out')
         elif file in ('VOX', 'z3'):
             f = top / 'tool' / file; f.parent.mkdir(); f.write_text(f'#!/bin/bash\nexec "{shutil.which(os.environ["VOX"] if file == "VOX" else file)}" "$@"\n'); f.chmod(0o755)
             env |= {'VOX': str(f)} if file == 'VOX' else {'PATH': f'{f.parent}:{env["PATH"]}'}
         else:
-            f = copy / file; s = f.read_text(); assert s.count(old) == 1, name; f.write_text(s.replace(old, new))
-            if 'taken away' in name: (copy / 'onset/rain/zone_faults_told.ml').unlink(); want = 'zone_faults_told.ml has no theorem'
+            f = copy / file; s = f.read_text(); f.write_text(s.replace(old, new))
+            if s.count(old) != 1: raise SystemExit(f'{name}: {file} has the text to change {s.count(old)} times')
+            if 'taken away' in name: (copy / 'onset/rain/zone_faults_told.ml').unlink()
     r = subprocess.run([copy / 'onset/rain/build.sh'], capture_output=True, text=True, env=env); shutil.rmtree(top)
-    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and want in (r.stderr if isinstance(what, tuple) and what[0] == 'old' else said)
+    said = r.stdout.strip().split('\n')[-1]; loud = r.stderr.strip(); good = r.returncode != 0 and (want in said or want in (loud if what[0] == 'old' else loud.split('\n')[-1]))
     return good, f'{kind} {name}: ' + (f'build.sh, {want[:100]}' if good else 'NOT REFUSED ' + said[:200] + r.stderr[-200:])
 
 

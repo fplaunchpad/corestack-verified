@@ -13,7 +13,7 @@ def kind(numbers, at, values):
     """2 when one of the values gives another answer, 1 when one is refused, else 0."""
     global runs
     before = run(numbers); best = 0; runs += 1
-    assert not (isinstance(before[0], tuple)), before
+    need(not isinstance(before[0], tuple), 'an input that is refused', before)
     for v in values:
         now = run(numbers[:at] + [v] + numbers[at + 1:]); runs += 1
         if now != before: best = max(best, 1 if isinstance(now[0], tuple) else 2)
@@ -22,9 +22,9 @@ def kind(numbers, at, values):
 
 
 def report(name, kinds, only_refused):
-    assert 0 not in kinds.values(), (name, [i for i in kinds if kinds[i] == 0][:20])
+    need(0 not in kinds.values(), name, 'has numbers without an effect:', [i for i in kinds if kinds[i] == 0][:20])
     got = {i for i in kinds if kinds[i] == 1}
-    assert got == only_refused, (name, sorted(got ^ only_refused)[:20])
+    need(got == only_refused, name, 'can only be refused for other numbers:', sorted(got ^ only_refused)[:20])
     print(f'{name}: {len(kinds)} numbers, {len(kinds) - len(got)} change the answer, {len(got)} can only be refused')
 
 

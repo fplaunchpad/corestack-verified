@@ -88,6 +88,16 @@ let (one_said @ total) (b : Zone_told.readable) (s : {s : Zone_told.shape | Zone
       if lost (num b (5 * k + 1)) || lost (num b (5 * k + 2)) then say (Unknown k) else if num b (5 * k + 3) <= num b (5 * k + 1) then say (West k) else if num b (5 * k + 4) <= num b (5 * k + 2) then say (South k) else say (Percent k) end end
   else begin nothing_from b s 1; wrong_def b o s No_zone; reason_def No_zone; say No_zone end)
 
+(* What the area is asked for: the units of the outline and of the table, and the west, south, east and north side of box k, each as its eight bytes in the
+   file say, with their sign. So it is the box of the file, wherever it lies. This holds when the table is not refused. *)
+let (box_told @ total) (b : {b : Zone_told.readable | match Zone_spec.answer b with [Refused why] -> why = 3 | _ -> true}) (s : Zone_told.shape) (k : {k : int | 1 <= k && k <= num b 4}) :
+    {u : unit | let n (i : int) = Numbers_told.Says.eight b (8 * i) in Zone_told.Says.share b s k === Zone_area.amount (n 2) (n 3) s (n (5 * k + 1)) (n (5 * k + 2)) (n (5 * k + 3)) (n (5 * k + 4))} =
+  Zone_spec.answer_def b; Zone_spec.job_of_def b; Zone_told.read_told b; Zone_told.Says.head_def b; count_def b; table_at b (num b 4) 0 k; sound_def b k;
+  Zone_told.Says.share_def b s k; lost_def (num b (5 * k + 1)); lost_def (num b (5 * k + 2));
+  let same (i : {i : int | 0 <= i && i < count b && -4_611_686_018_427_387_904 < num b i}) : {u : unit | Zone_told.Says.big b i = Numbers_told.Says.eight b (8 * i)} = Zone_told.Says.big_def b i; Numbers_told.number_told b i in
+  far_def (); num_def b (5 * k + 1); num_def b (5 * k + 2); num_def b (5 * k + 3); num_def b (5 * k + 4);
+  same 2; same 3; same (5 * k + 1); same (5 * k + 2); same (5 * k + 3); same (5 * k + 4)
+
 (* The answer is one line, a zone or one of the four reasons, and 0 only for a file that says of no outline what it is. *)
 let (one_line @ total) (b : bytes) : {u : unit | match Zone_spec.answer b with
     | [Refused why] -> 0 <= why && why <= 3 && (why = 0) = (match Zone_spec.input b with Unread -> true | Zone _ -> false)

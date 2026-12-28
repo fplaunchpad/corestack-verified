@@ -218,7 +218,9 @@ let rec (ranked_told @ total) (l : int list) (n : {n : int | 1 <= n && n <= 119 
 
 (* {1 The line of a cell} *)
 
-type told = { e : int; day : int; week : int; mark : int; k : int; w : int; years_ : (int * int * int) list; lo : int; hi : int }
+type lag = {v : int | 0 <= v && v <= 116}
+type start = {e : int | 0 <= e && e <= 3_000}
+type told = { e : start; day : lag; week : lag; mark : int; k : int; w : int; years_ : (int * int * int) list; lo : lag; hi : lag }
 
 let (late_is @ total) (b : accepted) (g : {g : int | 1 <= g && g <= 7}) (r : {r : int | 0 <= r && r < num b 5}) (k : {k : int | 15 <= k && k <= 116}) (lo : {v : int | 0 <= v && v <= 116}) (hi : {v : int | 0 <= v && v <= 116}) :
     {u : unit | let e = k + larger (way (num b 3 + r) (speed b g)) (up (lo + hi - 2 * margin b g) 2) in late_enough b g r k lo hi e && not (late_enough b g r k lo hi (e - 1)) && k <= e && e <= 3_000} =

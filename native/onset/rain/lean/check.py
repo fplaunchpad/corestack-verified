@@ -14,8 +14,15 @@ BREAKS = {'the units are changed': ('larger_shape (5Z * v)', 'larger_shape (5Z *
     'as much is more': ('b.n * a.d < a.n * b.d', 'b.n * a.d <= a.n * b.d'), 'less is more': ('b.n * a.d < a.n * b.d', 'a.n * b.d < b.n * a.d'), 'the hundredth of a degree is another': ('(2Z * (u * v))', '(4Z * (u * v))'),
     'the holes are lost when there are three or more': ('| r :: later -> larger_ring k r :: larger_part k later', '''| r :: later -> (match later with [] -> larger_ring k r :: larger_part k later | _ :: a -> (match a with [] -> larger_ring k r :: larger_part k later
     | _ :: b -> (match b with [] -> larger_ring k r :: larger_part k later | _ :: _ -> [larger_ring k r])))'''),
+    'only the first four corners of a ring count': ('''let[@def] rec larger_part (k : t) (p : Area_spec.corner list list) : Area_spec.corner list list =
+  match p with [] -> [] | r :: later -> larger_ring k r''', '''let[@def] cut (r : Area_spec.corner list) : Area_spec.corner list =
+  match r with [] -> r | a :: i -> (match i with [] -> r | b :: j -> (match j with [] -> r | c :: m -> (match m with [] -> r | d :: _ -> [a; b; c; d])))
+let[@def] rec larger_part (k : t) (p : Area_spec.corner list list) : Area_spec.corner list list =
+  match p with [] -> [] | r :: later -> larger_ring k (cut r)'''),
     'the box is higher by one unit': ('y = north }; { Area_spec.x = west; y = north }', 'y = north + 1Z }; { Area_spec.x = west; y = north + 1Z }')}
-SHARED = {'crossings within one part are not looked for': ('    if turn = 0Z then rest\n', '    if turn = 0Z || e.part = f.part then rest\n'), 'the parts behind one that is far away are lost': ('if apart b (part_box p Nothing) then near b later else', 'if apart b (part_box p Nothing) then [] else')}
+SHARED = {'south of the equator the strips begin one too late': ('  let j = south / u in', '  let j = if south < 0Z then 0Z - ((0Z - south) / u) else south / u in'),
+    'parts behind the first twenty do not count': ('p :: later -> part_edges part p (edges (part + step) step later rest)', 'p :: later -> if 19Z < part then rest else part_edges part p (edges (part + step) step later rest)'),
+    'crossings within one part are not looked for': ('    if turn = 0Z then rest\n', '    if turn = 0Z || e.part = f.part then rest\n'), 'the parts behind one that is far away are lost': ('if apart b (part_box p Nothing) then near b later else', 'if apart b (part_box p Nothing) then [] else')}
 
 
 def zone(text):
@@ -25,7 +32,7 @@ def zone(text):
     if base is None: return wrong
     more, wrong = area.translated(native / 'overlaps/lean/translate.py', both)
     if more is None: return 'not translated: ' + wrong
-    assert base.endswith(END) and more.startswith(base[:-len(END)])
+    if not (base.endswith(END) and more.startswith(base[:-len(END)])): return 'the two translations do not fit'
     (work / 'ZoneDefs.lean').write_text('import AreaDefs\nset_option linter.all false\nnamespace Vox\n' + more[len(base) - len(END):]); shutil.copy(here / 'Zone.lean', work)
     for name in ('ZoneDefs', 'Zone'):
         said, good = area.lean(work, name)
@@ -37,12 +44,15 @@ def zone(text):
 area.unpack(); text = (here.parent / 'zone_area.ml').read_text(); wrong = area.own_names() or (None if "again" in sys.argv else area.everything(work)) or zone(text); print(wrong or 'all proved'); bad = bool(wrong)
 if 'breaks' in sys.argv and not bad:
     for name, (old, new) in BREAKS.items():
-        assert old in text, name; changed = text.replace(old, new)
+        if old not in text: sys.exit(f'{name}: the text to change is not there')
+        changed = text.replace(old, new)
         if name.startswith('the area of the outline'): changed = re.sub(r' \(sides_at \(200Z.*\n', '\n', changed)
         said = zone(changed); good = bool(said) and said.startswith('Zone:') and 'error' in said; bad |= not good
         print(f'{name}: ' + ('Lean, ' + re.search(r'Zone.lean:(\d+)', said)[0] if good else f'NOT REJECTED AS IT SHOULD {said}'), flush=True)
     for name, (old, new) in SHARED.items():
-        spec = SPEC.read_text(); assert spec.count(old) == 1, name; other = built / 'other'; shutil.rmtree(other, ignore_errors=True); other.mkdir(); (other / 'area_spec.ml').write_text(spec.replace(old, new))
+        spec = SPEC.read_text()
+        if spec.count(old) != 1: sys.exit(f'{name}: the text to change is not there once')
+        other = built / 'other'; shutil.rmtree(other, ignore_errors=True); other.mkdir(); (other / 'area_spec.ml').write_text(spec.replace(old, new))
         said = area.everything(other, spec=other / 'area_spec.ml'); found = re.search(r'(\w+\.lean:\d+):\d+: error', said or ''); bad |= not found; print(f'{name}: ' + ('Lean, ' + found[1] if found else f'NOT REJECTED AS IT SHOULD {said}'), flush=True)
     print(f'{len(BREAKS) + len(SHARED)} mistakes in Lean')
 if 'keep' not in sys.argv: shutil.rmtree(area.to)

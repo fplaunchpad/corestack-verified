@@ -84,11 +84,11 @@ rule3('no cell of the box is in India', [from_day(0)], [[21, 21, 22, 3]], india=
 # The box has 10 cells to each side. A cell 10 columns away has 21 * 500, one 11 away has nothing.
 far = lambda at, v: rain(lambda d: [v if c == at else 0 for c in range(30)])
 got = run(onset(1981, 740, 5140, 1, 30, [4] * 30, [1] * 30, [from14], [far(15, 500 * 21)])); done += 1
-assert [l[3] for l in got[1:]] == [1 if 5 <= c <= 25 else 3 for c in range(30)], got
+need([l[3] for l in got[1:]] == [1 if 5 <= c <= 25 else 3 for c in range(30)], 'the box', got)
 got = run(onset(1981, 740, 5140, 30, 1, [4] * 30, [1] * 30, [from14], [far(15, 500 * 21)])); done += 1
-assert [l[3] for l in got[1:]] == [1 if 5 <= c <= 25 else 3 for c in range(30)], got
+need([l[3] for l in got[1:]] == [1 if 5 <= c <= 25 else 3 for c in range(30)], 'the box', got)
 got = run(onset(1981, 740, 5140, 1, 30, [4] * 30, [1] * 30, [from14], [far(15, 500 * 21 - 1)])); done += 1
-assert [l[3] for l in got[1:]] == [1 if c in range(5, 10) or c in range(20, 26) and c > 19 and min(30, c + 11) - max(0, c - 10) < 21 else 3 for c in range(30)], got
+need([l[3] for l in got[1:]] == [1 if c in range(5, 10) or c in range(20, 26) and c > 19 and min(30, c + 11) - max(0, c - 10) < 21 else 3 for c in range(30)], 'the box', got)
 six = [[15000] * 6 + [-1] * 6 if d in (30, 31) else [15000] * 5 + [14999] * 7 for d in range(117)]
 rule3('six stations, the others missing', [from_day(0)], [[37, 37, 24, 1]], [six], k=31)
 rule3('a pair on 21 and 22 May', [from_day(0)], [[21, 21, 22, 1]], [wet([14, 15])]); rule3('a pair on 22 and 23 May', [from_day(0)], [[22, 22, 22, 1]], [wet([15, 16])], k=16)
@@ -124,6 +124,12 @@ refused('days before values', base(rain=[from_day(0, -7)[:5]]), 5); refused('val
 for n in range(1, 41):
     for down, across in ((1, n), (n, 1)): check(f'{down} by {across} cells', onset(1981, 800, 5140, down, across, [4] * n, [1] * n, [from14], [[[500] * n] * 117]), [[15]] + [[15, 15, 21, 1]] * n)
 for y in range(1, 6): check(f'year {y} of 5', onset(1980 + y, 800, 5140, 1, 2, [4] * 2, [1] * 2, [from14] * 5, [[[500] * 2] * 117] * 5), [[15]] + [[15, 15, 21, 1]] * 2)
+# Wide and long parts with rain in one column or row alone, nine years, and rain of metres a day.
+for at in (0, 499, 500, 550, 599):
+    marks = [1 if n == at else 0 for n in range(600)]
+    for down, across in ((1, 600), (600, 1)): check(f'600 cells, rain in {at}', onset(1981, 800, 5140, down, across, [4] * 600, marks, [from14], [[[500] * 600] * 117]), [[15]] + [[15, 15, 21, 1 if abs(n - at) <= 10 else 3] for n in range(600)])
+check('nine years', onset(1989, 800, 5140, 1, 1, [4], [1], [from14] * 9, [from_day(0)] * 9), [[15], [15, 15, 21, 1]])
+for v in (1_000_000, 1_000_001, 1_500_000, 1_999_999): check(f'{v} micrometres a day', onset(1981, 800, 5140, 1, 1, [4], [1], [from14], [from_day(0, v)], table=[[1_000_000, 40, 0]] * 7), [[15], [15, 15, 21, 1]])
 
 # ---------------------------------------------------------------- Sections 4 and 5. The exact q is compared as a fraction.
 first = lambda v: [v] + [0] * 27
@@ -131,7 +137,7 @@ def rule4(name, cells, wanted, **k):
     global done
     (d, c, top, bottom), = run(deviation(cells, **k)); done += 1
     if (d, c) != wanted: sys.exit(f'{name}: {(d, c)} and not {wanted}')
-    assert (bottom == 0) == (d == -1000000) and (bottom == 0 or d == (200 * top + bottom) // (2 * bottom)), name
+    need((bottom == 0) == (d == -1000000) and (bottom == 0 or d == (200 * top + bottom) // (2 * bottom)), name)
 for r, both in {81: (-1900, 0), 80: (-2000, 1), 41: (-5900, 1), 40: (-6000, 2), 0: (-10000, 2), 250: (15000, 0)}.items():
     for o in (0, 1): rule4(f'4.1 {r}', [(1, first(r), [first(100)])], both, older=o)
 rule4('4.2', [(1, first(405), [first(1000)])], (-5950, 1)); rule4('4.2 older', [(1, first(405), [first(1000)])], (-5950, 2), older=1)
@@ -156,12 +162,14 @@ for name, f, why in [('ratios 2', deviation(one, ratios=2), 0), ('strict -1', de
                      ('27 days', deviation([(1, first(1)[:27], [first(1)[:27]])]), 3), ('rain -2', deviation([(1, first(-2), [first(1)])]), 4), ('rain 2000001', deviation([(1, first(1), [first(2000001)])]), 4),
                      ('years before cells', deviation([(0, first(1), [])]), 1), ('cells before days', deviation([(0, first(1), [first(1)])], past=2), 2), ('days before values', deviation([(1, first(-2), [first(1)])], past=2), 3), ('one too many', deviation(one) + [0], 0)]: refused(name, f, why)
 
+# Files of 90 and 112 MB, in which the last cells count.
+rule4('90 MB', [(1, first(81), [first(100)] * 3)] * 100_000, (-1900, 0)); rule4('112 MB', [(1, first(81 if k < 50_000 else 0), [first(100)] * 4) for k in range(100_000)], (-5950, 1))
 # Large ones: 46 MB, the most cells, and an answer of more than 5,000 digits.
 many = [(1 + i % 5, first(81 + i % 7), [first(100 + i % 3)]) for i in range(100_000)]
 F = fractions.Fraction; share = 100 * (F(sum(w * a[0] for w, a, _ in many), sum(w * n[0] for w, _, (n,) in many)) - 1)
-(d, c, top, bottom), = run(deviation(many)); assert F(top, bottom) == share and d == (200 * top + bottom) // (2 * bottom) and c == 0, 'the most cells'; done += 1
+(d, c, top, bottom), = run(deviation(many)); need(F(top, bottom) == share and d == (200 * top + bottom) // (2 * bottom) and c == 0, 'the most cells'); done += 1
 long = [(1, first(81 + i % 7), [first(1_999_993 - 2 * i)]) for i in range(900)]; share = 100 * (sum(F(a[0], n[0]) for _, a, (n,) in long) / 900 - 1)
-(d, c, top, bottom), = run(deviation(long, ratios=1)); assert F(top, bottom) == share and len(str(bottom)) > 5_000, 'a long line'; done += 1
+(d, c, top, bottom), = run(deviation(long, ratios=1)); need(F(top, bottom) == share and len(str(bottom)) > 5_000, 'a long line'); done += 1
 
 # ---------------------------------------------------------------- Section 6, step 2.
 def year(y, f): return [f(d) for d in range(1, 366 + (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)))]
@@ -212,6 +220,14 @@ rule7('a border of one of 10^16', [rect(10 ** 16 - 1, 0, 2 * 10 ** 16, 10 ** 16)
 rule7('two units', [rect(1, 0, 3, 2)], 1, 1, unit=2, table=[[3, 0, 6, 10 ** 3, 4], [6, 0, 9, 10 ** 3, 5]], table_unit=6); rule7('a finer table', [rect(1, 0, 3, 2)], 1, 2, unit=2, table=[[3, 0, 5, 10 ** 3, 4], [5, 0, 9, 10 ** 3, 5]], table_unit=6)
 rule7('degrees and not square metres', [rect(0, 0, 1, 1), rect(1, 80, 2, 81)], 1, 1, unit=1, table=[[1, 80, 2, 81, 1], [0, 0, 1, 1, 2]], table_unit=1)
 rule7('boxes that overlap', [rect(0, 0, 180, 60)], 1, 2, unit=60, table=[[0, 0, 1, 1, 0], [0, 0, 3, 1, 100], [1, 0, 3, 1, 50]], table_unit=1); rule7('the corners at the ends', [rect(-180, -90, 180, 90)], 1, 1, unit=1, table=[[-180, -90, 180, 90, 3]], table_unit=1)
+# South of the equator and west of Greenwich, rings with more than four corners, and many parts.
+south = dict(table=[[-1, -1, 1, 1, 7]], table_unit=1)
+rule7('a little south of the equator', [rect(10, -505, 20, -501)], 1, 1, unit=1000, **south); rule7('south of it', [rect(10, -60, 20, -10)], 1, 1, unit=60, **south); rule7('south of the box', [rect(10, -90, 20, -60)], 0, 0, unit=60, **south)
+rule7('boxes on both sides of the equator', [rect(0, -40, 60, 20)], 1, 2, unit=60, table=[[0, 0, 1, 1, 1], [0, -1, 1, 0, 2]], table_unit=1); rule7('boxes south of it', [rect(-60, -100, 0, -50)], 1, 2, unit=60, table=[[-1, -1, 0, 0, 1], [-1, -2, 0, -1, 2]], table_unit=1)
+rule7('a square with a fifth corner', [rect(20, 0, 60, 60), [[(60, 0), (90, 0), (120, 0), (120, 60), (60, 60)]]], 1, 2, **ones)
+rule7('a ring with 120 corners', [rect(20, 0, 60, 60), [[(60 + k, 0) for k in range(60)] + [(120, 0), (120, 60)] + [(119 - k, 60) for k in range(58)]]], 1, 2, **ones)
+rule7('21 islands before the largest part', [rect(0, 0, 20, 60)] + [rect(60 + k, 0, 61 + k, 1) for k in range(20)] + [rect(90, 0, 120, 60)], 1, 2, **ones)
+rule7('60 parts, one for each unit', [rect(20, 0, 60, 60)] + [rect(60 + k, 0, 61 + k, 60) for k in range(60)], 1, 2, **ones)
 big = 2 ** 62 - 1
 rule7('a box larger than the earth', [rect(0, 0, 1, 1)], 1, 1, unit=1, table=[[-big, -big, big, big, 3]], table_unit=1)
 twenty = [[k, 0, k + 1, 1, k] for k in range(20)]
@@ -235,9 +251,12 @@ for n in range(150):
         w, e = sorted(rng.sample(range(-v, span * v + v) if v < 100 else [rng.randint(-v, 7 * v) for _ in range(9)], 2)); s, t = sorted(rng.sample(range(-v, span * v + v) if v < 100 else [rng.randint(-v, 7 * v) for _ in range(9)], 2)); table.append([w, s, e, t, rng.randint(0, 100)])
     if n % 4 == 0: table.append(table[0][:4] + [0])
     if n % 4 == 1: table.insert(0, [-v, -v, 0, 0, 0])
+    # Two of three are moved to the south, over the equator and all of it, and to the west. Every second one has a corner in the middle of each side.
+    down, left = [(0, 0), (3, 2), (20, 30)][n % 3]; parts = [[[(x - left * u, y - down * u) for x, y in p[0]]] for p in parts]; table = [[l[0] - left * v, l[1] - down * v, l[2] - left * v, l[3] - down * v, l[4]] for l in table]
+    if n % 2: u *= 2; parts = [[[c for a, b in zip(p[0], p[0][1:] + p[0][:1]) for c in ((2 * a[0], 2 * a[1]), (a[0] + b[0], a[1] + b[1]))]] for p in parts]
     shares = [sum(clipped([(F(x, u), F(y, u)) for x, y in p[0]], [F(z, v) for z in l[:4]]) for p in parts) for l in table]
     first = next((k for k, a in enumerate(shares, 1) if a > 0), 0); most = shares.index(max(shares)) + 1 if first else 0; seen.add((bool(first), first == most)); rule7(f'triangles {n}', parts, first, most, unit=u, table=table, table_unit=v)
-assert seen == {(True, True), (True, False), (False, True)}
+need(seen == {(True, True), (True, False), (False, True)}, 'the triangles are all of one kind')
 # Rings that cross themselves and parts with many rings, all within a hundredth of a degree too: the unit is 1/120 of a degree and then 1/600,000.
 bars = lambda n: rect(0, 0, 120, 120) + [ring for k in range(n) for ring in rect(10 * k + 1, 2, 10 * k + 9, 118)]
 for unit in (120, 600_000):

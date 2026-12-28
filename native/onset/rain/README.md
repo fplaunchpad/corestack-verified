@@ -41,7 +41,7 @@ A refused file has the one line `refused N`, and the program ends with 2. N is t
 From the characters of the input to the characters of each line, in total functions (`plan`, `lines`, `text_of`; the step between them that makes arrays is not total, see below):
 
 - `Program.plan` ends for every input (`plan_told`), and what it gives is what the next two need. `Program.lines` gives the lines of `Program.output`, which is the definition, and `Program.text_of` their characters.
-- Everything is said a second time, on the numbers of the file by their place, in the files `*_told.ml`:
+- The answers, the refusals and the characters are said a second time, on the numbers of the file by their place, in the files `*_told.ml`. A few words are in both statements: see below.
 
 | File | What it says in other words |
 |---|---|
@@ -53,8 +53,43 @@ From the characters of the input to the characters of each line, in total functi
 | `zone_told` | for each box of the table: with `first` a box before the zone shares nothing, with `largest` no box shares more and one before it shares less; the zone shares something; the percent is that of its line; the outline is what makes the numbers of the file |
 | `fraction_told` | the denominator of every shared area is above 0, so that products compare the areas |
 | `*_faults_told` | each fault by name; an accepted file has none, a refused one has one of the reason that is written, and none of an earlier reason |
-| `text_told` | the numbers are read back from the characters of a line |
+| `text_told` | the numbers are read back from the characters of a line, without a zero in front and without a minus before 0. No other characters are read back as these numbers |
 | `program_told` | which question is asked, and that a refused file has one line |
+| `shared_told` | what a sum and the larger of two numbers are |
+| `unique_told` | the second statement leaves one answer |
+
+[last_theorems.txt](last_theorems.txt) has the 58 last theorems word for word. `last.py` compares it with the sources, without comments, and with a checksum of the definitions that the statements are made of. The compiler has to know each of them.
+
+### One answer
+
+For an accepted file, each of these is a theorem of `unique_told.ml` or `text_told.ml`: what satisfies the second statement is what is given out.
+
+| Theorem | |
+|---|---|
+| `region_only` | the region and the mark of a cell. The areas are any that make the numbers of the file, and the nearest cell any that comes before every cell with a code |
+| `kerala_only`, `onset_only` | the Kerala day, and e, day, week and mark of a cell, for e from 0 to 3,000, a week from 0 to 116 and lags within 10^18, which the answer has |
+| `deviation_only` | the deviation, the class, and the value of q. **Not the two numbers of q**: every pair with this value satisfies the statement, such as both doubled |
+| `older_only` | the four numbers, for a limit that `is_limit` allows, with rain within 10^18 |
+| `zone_only` | the zone and its percent. The outline is any that makes the numbers of the file, and the zone any box that wins against every box |
+| `text_once` | the characters of a line |
+
+The reason of a refusal is fixed by the `*_faults_told`: there is a fault with this reason and none with an earlier one.
+
+### Words that both statements share
+
+A mistake in such a word is in both statements. Each has laws of its own:
+
+| Word | Fixed by |
+|---|---|
+| `Map_spec.byte`, `num`, `count` | `byte_in`: a byte is the code of the character at its place; `number_told`, `count_told` |
+| `sum`, `larger` | `sum_told`: the last number and the sum of those before it; `larger_told`: one of the two, and none is above it |
+| `behind`, the end of the lists of the older onset | `chain_is`, `chain_back` |
+| `some_code`, whether any cell has a code | `no_area_told`, `some_area_told` |
+| `refused`, by which a file is an accepted one | `none_before`, `one_said` |
+| `output`, by which a question has its answer | `question_told` |
+| `amount`, the area | nothing in Vox, Lean alone. Its arguments are the units and the sides of the box as their bytes in the file say, on both sides of the equator: `box_told` |
+
+Without a second statement stay: the types of a line, a corner and an area; that a character is a whole number from 0 to 255 (trusted); and `parts_with`, the number of parts of an outline with a point, which `native/outline` proves to fit its definition. The words that only the second statement has, such as `none`, `at_place` and `is_first`, are short, and are read.
 
 ### The area of a zone
 
@@ -71,24 +106,24 @@ The area is `shared` of [native/overlaps](../../overlaps/README.md), used as it 
 So the numbers that the choice compares are the real areas. This has limits:
 
 - Lean speaks of `zone_area.ml` and `area_spec.ml` as the translator of native/overlaps writes them in Lean. That it writes them faithfully is by reading, and so is that `lean/check.py` puts the two files together rightly: it takes away one `open` and the prefix `Area_spec.`.
-- Vox does not see these theorems, and Lean does not see the file. That both speak of the same `amount` with the same arguments is by reading. Vox proves which numbers of the file are given to `amount`: `share` in `zone_told.ml`.
-- Vox itself knows of the area only that its denominator is above 0. **A mistake in the area that the definition and the code share passes `./build.sh` unless a test hits it**, and only `./build.sh lean` proves that there is none. Without `lean` the last line of `build.sh` says so.
+- Vox does not see these theorems, and Lean does not see the file. That both speak of the same `amount` with the same arguments is by reading. Vox proves which numbers of the file are given to `amount`: `box_told` in `zone_faults_told.ml`.
+- Vox itself knows of the area only that its denominator is above 0. **A mistake in the area that the definition and the code share passes `./build.sh` unless a test hits it.** `./build.sh lean` rejects it when it is one of `zone_area.ml` or `area_spec.ml`: Lean then proves `amount` as they have it, within the first two limits. Without `lean` the last line of `build.sh` says that this is not checked.
 
 `Bigint`, without a bound: areas, distances, corners, q and all sums over cells in the deviation, limits of the older onset, the length that a file should have. Machine numbers of 63 bits: numbers of the file, days, places, the rain of a box, the sum of a week, the sum of a bin. For these the ranges of the rule keep every sum far below 2^62, and the laws show it for the weeks and the bins.
 
 ## What is only tested
 
-- `run.ml` (13 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: files of 0 to 2,049 zeros and up to 50 MB, an error channel that is closed or full, one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small.
-- That the examples of the rule come out: `examples.py` has 1,028 inputs, those of sections 2 to 6, and others for ties, exact limits, every refusal and their order, parts of 1 to 40 rows or columns, 100,000 cells in 46 MB, and an answer line of more than 5,000 digits.
+- `run.ml` (13 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: files of 0 to 2,049 zeros and up to 120 MB, an error channel that is closed or full, one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small, and that OUT is as it was when there is no answer.
+- That the examples of the rule come out: `examples.py` has 1,063 inputs, those of sections 2 to 6, and others for ties, exact limits, every refusal and their order, parts of 1 to 40 and of 600 rows or columns, nine years of rain, rain of 1 to 2 m a day, 100,000 cells in 46, 90 and 112 MB, an answer line of more than 5,000 digits, and outlines south of the equator, with rings of 5 to 120 corners and with up to 61 parts.
 - Time and memory.
 
 The program has not been run on real rain.
 
-`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 22,500 made-up cases with three seeds, the zone among them, no difference. All of twelve mistakes planted in the second program outside the zone show as differences, and so do all of four in the zone. For the zone `examples.py` has also 150 made-up tables and outlines of triangles, each with both picks, whose exact shares are found in another way: the triangles are cut at the four sides, and the area is the sum of products of the corners. Parts with up to 12 holes and rings that cross themselves are there too, also within one strip of a hundredth of a degree.
+`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 22,500 made-up cases with three seeds, the zone among them, no difference. All of twelve mistakes planted in the second program outside the zone show as differences, and so do all of four in the zone. For the zone `examples.py` has also 150 made-up tables and outlines of triangles, each with both picks, whose exact shares are found in another way, north and south of the equator and with a corner in the middle of each side: the triangles are cut at the four sides, and the area is the sum of products of the corners. Parts with up to 12 holes and rings that cross themselves are there too, also within one strip of a hundredth of a degree.
 
 ## What is trusted
 
-- Vox, Z3, the OCaml compiler and its `Bigint`, and the array library of Vox. `build.sh` ends when that library is another one. It prints the paths and checksums of the compiler and of Z3, and ends when they are not those that the proofs were made with, unless `OTHER_TOOLS=1` is set.
+- Vox, Z3, the OCaml compiler and its `Bigint`, and the array library of Vox. `build.sh` ends when that library is another one. It prints the paths and checksums of the compiler and of Z3, and ends when they are not those that the proofs were made with, unless `OTHER_TOOLS=1` is set. It also ends when `native/areas/voxc`, which calls the compiler, or `native/library/fill.ml` is another one, and takes away the variables that would change the libraries or flags of the compiler or leave out tests of Python.
 - For the area of a zone also Lean, Mathlib and the translator of native/overlaps.
 - One line in `land_cover_years/map_spec.ml`: the code of a character is from 0 to 255.
 - `Program.space` makes the arrays for the onset. It has three lines, which `build.sh` wants word for word: three calls of `Fill.blank`, with lengths from `sizes`, which is total and proved. What it gives has the right lengths, which is proved. That it ends is not.
@@ -118,16 +153,16 @@ A proof cannot show that an input was forgotten in every statement. `effects.py`
 
 ## Deliberate mistakes
 
-`breaks.py` has 176:
+`breaks.py` has 196:
 
-- 106 in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each.
+- 113 in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each. Seven of them are in a word that both statements share, at the end of a file, in the characters, or in the box in both statements.
 - 38 in the code alone, and its proof fails.
 - 2 in `plan`, which raises or does not end for a file of 512 bytes. Only `plan_told` fails.
-- 4 in the area of a zone. **Vox accepts them**, and `examples.py` fails: holes that are lost when there are three or more, crossings within one part that are not looked for, parts that are lost behind a far one, a box that is too high.
-- 12 in `run.ml` and `space`, which are not proved, and `runner_test.py` or `examples.py` fails.
-- 14 in the sources or tools of `build.sh`, which ends: steps on trust, a theorem that is gone or need not be total, a file off the list, an old compiled file, another compiler or solver.
+- 7 in the area of a zone. **Vox accepts them**, and `examples.py` fails: holes that are lost when there are three or more, crossings within one part that are not looked for, parts that are lost behind a far one or behind the first twenty, corners behind the fourth, strips that begin too late south of the equator, a box that is too high.
+- 15 in `run.ml`, `space` and `Fill.blank`, which are not proved, and `runner_test.py` or `examples.py` fails.
+- 21 in the sources or tools of `build.sh`, which ends: steps on trust, a theorem that is gone, stands in a comment, says less or need not be total, a definition that says nothing, a file off the list, an old compiled file, another compiler, solver, `voxc` or `fill.ml`.
 
-`lean/check.py breaks` has 15, and Lean rejects each. 13 are in `zone_area.ml`, such as other units, x and y changed or square centimetres, and 2 in a copy of `area_spec.ml`. The four of the area above are among them.
+`lean/check.py breaks` has 18, and Lean rejects each. 14 are in `zone_area.ml`, such as other units, x and y changed or square centimetres, and 4 in a copy of `area_spec.ml`. The seven of the area above are among them.
 
 ## How unclear places were read
 
