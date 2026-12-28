@@ -210,7 +210,7 @@ If `last` is before `first`, there is no window.
 These follow from the rule as it stands.
 
 1. *A closed gap has no owner.* It belongs to the tehsil but to no watershed. Figures of the watersheds do not have it.
-2. *The tehsil is the sum of its watersheds.* It is not the border of the administration.
+2. *The tehsil is the sum of its watersheds.* It is not the border of the administration. In Chintamani the 114 watersheds have 1,408 km², and the panchayats of the tehsil 880. 38% of the land of the watersheds lies outside them, and 23 watersheds have less than a tenth of their land inside ([#1024](https://github.com/fplaunchpad/core-stack-backend/issues/1024)). A farm there can belong to two tehsils. Between the watersheds are 64 holes above 1 ha, 10.2 km² together, that are far too wide for section 2 to close, the largest of 653 ha. 3.8 km² of all holes lie in the panchayats, and a farm there is outside.
 3. *A farm that is cut at the border keeps the area of the whole field* in the layer ([#221](https://github.com/fplaunchpad/core-stack-backend/issues/221)). In section 3 the area only orders the records.
 4. *A farm without a line in section 5* has no usable prediction for that year. That does not mean that nothing grew.
 5. *Two crops a year.* The count in section 5 shows them. It also counts two predictions for the same crop.
@@ -220,3 +220,5 @@ These follow from the rule as it stands.
 9. *The land cover of a window fits only when `first` is near 1 July*, as in the code. The year is the calendar year of its first day. For a window that begins from January to June this is a crop year that has not begun: a window from 1 January 2018 gets the land cover of July 2018 to June 2019, though half of the window lies before. Two windows can then have the same year.
 10. *A newer record of a field without predictions takes its crops away*, in all years, as section 3 keeps the newest record only.
 11. *An outline that runs twice over the same ground* has nothing there, by the count of edges in section 2.
+12. *The line of a past year can change.* A crop that is still standing is seen until today only. Cotton sown on 10 May 2025 and seen until 30 July belongs to 2024. Seen until 20 November it belongs to 2025, and what was in second place for 2024 comes back.
+13. *A crop of the hot season can hide in the year before.* Rice from 15 May to 13 August 2025 belongs to 2024 by one day, loses to groundnut from December to April, and 2025 has no line.
