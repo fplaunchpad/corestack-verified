@@ -45,15 +45,21 @@ def told(body, m, laws):
     """Whether the function that begins at [m] has to be total: all in a file of laws, elsewhere those whose result is a statement."""
     if laws: return True
     end = NEXT.search(body, m.start() + 4); return bool(SAYS.search(body[m.start():end.start() if end else len(body)]))
+SHADOW = re.compile(r'\b(?:type|and)\s+(?:nonrec\s+)?(?:\(\*.*?\*\)\s*)?(?:int|char|string|bool|unit|float|int32|int64|nativeint)\s*[=:]', re.S)  # an allowed line says something else after such a type
 LEAN = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|macro|macro_rules|syntax|elab|elab_rules|infixl?|infixr|prefix|postfix|notation)\b')
 WHOLE = {'native/voxlean/VoxContract.lean'}  # defines the command that ties Lean to Vox: all of it is trusted, and it looks for axioms itself
 bad = seen = 0
-for f in sorted(p for d in ('native', 'equations', 'spec') for p in (root / d).rglob('*') if p.suffix in ('.ml', '.lean') and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts)):
+SOURCES = ('.ml', '.mli', '.lean')
+for d in ('native', 'equations', 'spec'):  # a folder or a source that is a link is not searched
+    for p in (root / d, *(root / d).rglob('*')):
+        if p.is_symlink() and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts) and (p.is_dir() or p.suffix.lower() in SOURCES):
+            print(f'{p.relative_to(root)}: a link'); bad += 1
+for f in sorted(p for d in ('native', 'equations', 'spec') for p in (root / d).rglob('*') if p.suffix.lower() in SOURCES and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts)):
     name = f.relative_to(root).as_posix()
     if name in WHOLE: continue
     allowed = ALLOWED.get(name, set())
     body = f.read_text(); lines = body.split('\n')
-    found = list((ML if f.suffix == '.ml' else LEAN).finditer(body)) + ([m for m in ENDLESS.finditer(body) if told(body, m, LAWS.search(f.name))] if f.suffix == '.ml' else [])
+    found = list((LEAN if f.suffix.lower() == '.lean' else ML).finditer(body)) + ([] if f.suffix.lower() == '.lean' else list(SHADOW.finditer(body))) + ([m for m in ENDLESS.finditer(body) if told(body, m, LAWS.search(f.name))] if f.suffix.lower() == '.ml' else [])
     for m in found:
         n = body.count('\n', 0, m.end()) + 1; text = lines[n - 1].strip()
         if f.name == 'run.ml' and m[0] == 'Marshal' or f.name in CHECKS and m[0] == 'assume_': continue

@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Hides a step on trust in a copy of the sources, in each way that trusted.py has to notice.
+
+    trusted_test.py"""
+import pathlib, shutil, subprocess, sys, tempfile
+root = pathlib.Path(__file__).resolve().parents[1]; missed = 0
+with tempfile.TemporaryDirectory() as d:
+    d = pathlib.Path(d); (d / 'equations').mkdir(); (d / 'spec').mkdir(); shutil.copytree(root / 'spec', d / 'spec', dirs_exist_ok=True, ignore=shutil.ignore_patterns('.lake', 'build'))
+    for f in (root / 'native').glob('**/*.ml'):
+        if not {'build', 'vendor', '.lake'} & set(f.relative_to(root).parts): t = d / f.relative_to(root); t.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, t)
+    shutil.copy(root / 'native/trusted.py', d / 'native'); zones = d / 'native/zones'; f = zones / 'maps_spec.ml'; text = f.read_text(); away = d / 'away'
+    def check(name, wanted):
+        global missed
+        p = subprocess.run([sys.executable, d / 'native/trusted.py'], capture_output=True, text=True); ok = p.returncode == wanted and (not wanted or 'native/zones' in p.stdout)
+        missed += not ok; print('ok  ' if ok else 'MISS', name)
+    check('no change', 0)
+    for name, line in (('a new step', 'external g : int -> int = "%identity"\n'), ('a type int in front of an allowed line', 'type int = {v : int | false}\n'), ('the same over two lines', 'type a = A and int\n  = {v : int | false}\n')):
+        f.write_text(line + text); check(name, 1)
+    f.unlink(); (zones / 'maps_spec.ML').write_text(text); check('the name in capitals', 1); (zones / 'maps_spec.ML').unlink()
+    away.write_text(text); f.symlink_to(away); check('the file is a link', 1); f.unlink(); f.write_text(text); away.unlink()
+    zones.rename(away); zones.symlink_to(away); check('the folder is a link', 1); zones.unlink(); away.rename(zones); check('all as before', 0)
+print(missed, 'not noticed'); sys.exit(bool(missed))
