@@ -1,5 +1,5 @@
 (* The figures said a second time, in another way and without the functions of [tools.ml] and
-   [report_spec.ml]. [plain_laws.ml] and the files after it prove that both ways agree for every input.
+   [report_spec.ml]. [plain_whole.ml] and the files before it prove that both ways agree for every input.
 
    Every list is read by its values alone: a value is there when it is not -10^12. Sums run from the
    first place to the last, in numbers without a bound. *)

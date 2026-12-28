@@ -1,78 +1,39 @@
-(* Not proved. Reads whole numbers from standard input, as the README describes, and writes one line
-   for each result. Watersheds follow one another until the input ends. *)
-open Report_spec
-
-exception Bad of string
+(* Not proved. Gives the characters of standard input to [Program.run] and writes what it returns: a name,
+   and a blank and the digits when there is a number. *)
 
 let source = In_channel.input_all (set_binary_mode_in stdin true; stdin)
 let size = String.length source
-let at = ref 0
+let code i = Char.code (String.get source i)
 
-let rec skip () =
-  if !at < size && (match String.get source !at with ' ' | '\n' | '\t' | '\r' -> true | _ -> false) then begin incr at; skip () end
+(* The characters before place [i], and then [later]. *)
+let rec codes i later = if i = 0 then later else codes (i - 1) (code (i - 1) :: later)
 
-let ended () = skip (); !at >= size
-
-(* A number beyond the 63 bits becomes the largest or smallest one, which is outside every range of
-   the rule and no class of drought. *)
-let number () =
-  if ended () then raise (Bad "the input ends in the middle of a watershed");
-  let negative = String.get source !at = '-' in
-  if negative then incr at;
-  let first = !at in
-  let rec digits v =
-    if !at < size then
-      match String.get source !at with
-      | '0' .. '9' as c ->
-        incr at;
-        let d = Char.code c - 48 in
-        digits (if v > (max_int - d) / 10 then max_int else (10 * v) + d)
-      | ' ' | '\n' | '\t' | '\r' -> v
-      | _ -> raise (Bad (Printf.sprintf "no whole number at byte %d" !at))
-    else v in
-  let v = digits 0 in
-  if !at = first then raise (Bad (Printf.sprintf "no whole number at byte %d" first));
-  if negative then (if v = max_int then min_int else -v) else v
-
-let length () =
-  let n = number () in
-  if n < 0 || n > size then raise (Bad (Printf.sprintf "a list has the length %d" n)) else n
-
-let list () : int iarray = let n = length () in let l = List.init n (fun _ -> number ()) in Iarray.of_list l
-let lists () : int iarray iarray = let n = length () in let l = List.init n (fun _ -> list ()) in Iarray.of_list l
-
-let watershed () =
-  let n = number () in let k = number () in
-  let least = number () in let drop = number () in let crit = number () in let level = number () in let weeks = number () in
-  let sure = number () in let peak = number () in let by = number () in let dates = number () in
-  let farmland = number () in
-  let rain = list () in let kharif = list () in let runoff = list () in let storage = list () in let intensity = list () in
-  let one = list () in let two = list () in let three = list () in
-  let labels = lists () in let spell = list () in let onset = list () in let ndvi = list () in let season = list () in
-  { n; k; rain; kharif; runoff; storage; intensity; one; two; three; farmland; labels; spell; onset; ndvi; season;
-    least; drop; crit; level; weeks; sure; peak; by; dates }
-
-let show = function
-  | None -> print_string "refused\n"
-  | Some r ->
-    let line name v = Printf.printf "%s %d\n" name v in
-    let wide name v = Printf.printf "%s %s\n" name (Bigint.to_string v) in
-    line "rain_mean" r.rain_mean; line "runoff_mean" r.runoff_mean; line "storage_mean" r.storage_mean;
-    line "rain_trend" r.rain_trend; line "intensity_trend" r.intensity_trend; line "ground_trend" r.ground_trend; line "ndvi_trend" r.ndvi_trend;
-    line "intensity_mean" r.intensity_mean; line "intensity_slope" r.intensity_slope; line "kharif_share" r.kharif_share;
-    wide "one_share" r.one_share; wide "two_share" r.two_share; wide "three_share" r.three_share;
-    line "drought_category" r.drought_category; line "drought_weeks" r.drought_weeks;
-    line "spell_mean" r.spell_mean; line "spell_max" r.spell_max;
-    line "onset_range" r.onset_range; line "onset_first" r.onset_first; line "onset_last" r.onset_last;
-    line "ndvi_mean" r.ndvi_mean; line "ndvi_slope" r.ndvi_slope
+(* What is wrong with the watershed that begins at word [k], for the message. *)
+let why (r : Program.result) =
+  let n = Iarray.length r.words in let word i = Iarray.get r.words i in
+  let rec lists k count = if count = 0 || k >= n then Ok k else if word k < 0 || word k > size then Error (word k) else lists (k + 1 + word k) (count - 1) in
+  let ( let* ) = Result.bind in
+  let length =
+    let* k = lists (r.stop + 12) 8 in
+    let* k = if k >= n then Ok k else if word k < 0 || word k > size then Error (word k) else lists (k + 1) (word k) in
+    lists k 4 in
+  let rec from i = if i < size && Digits.blank (code i) then from (i + 1) else i in
+  let rec past i = if i < size && not (Digits.blank (code i)) then past (i + 1) else i in
+  let rec skip i count = if count = 0 then from i else skip (past (from i)) (count - 1) in
+  let rec digits i = if i < size && Digits.is_digit (code i) then digits (i + 1) else i in
+  match length with
+  | Error n -> Printf.sprintf "a list has the length %d" n
+  | Ok _ when r.wrong -> let i = skip 0 n in Printf.sprintf "no whole number at byte %d" (digits (if code i = 45 then i + 1 else i))
+  | Ok _ -> "the input ends in the middle of a watershed"
 
 let () =
-  let count = ref 0 in
-  try
-    while not (ended ()) do
-      incr count;
-      let i = watershed () in
-      Printf.printf "watershed %d\n" !count;
-      show (Report.report i)
-    done
-  with Bad why -> flush stdout; Printf.eprintf "watershed %d: %s\n" !count why; exit 2
+  let r = Program.run (codes size []) in
+  let out = Buffer.create 1_000_000 in
+  List.iter (List.iter (fun (l : Format.line) ->
+    Buffer.add_string out l.name;
+    (match l.value with
+     | None -> ()
+     | Some v -> Buffer.add_char out ' '; List.iter (fun c -> Buffer.add_char out (Char.chr c)) (Digits.write v []));
+    Buffer.add_char out '\n')) r.pages;
+  print_string (Buffer.contents out);
+  if not r.whole then begin flush stdout; Printf.eprintf "watershed %d: %s\n" (List.length r.pages + 1) (why r); exit 2 end

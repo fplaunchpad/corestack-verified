@@ -1,6 +1,7 @@
 (* The input that is accepted and every figure of the report, said a second time as in [plain.ml]: by the
    values of the input, with the numbers of the rule written out. Only the names of the fields are shared
-   with [report_spec.ml]. [Plain_figures.same_input] and [Plain_figures.same_report] prove the link. *)
+   with [report_spec.ml]. [Plain_input.same_input], [Plain_whole.same_report] and [Plain_whole.only_report] prove
+   the link. *)
 open Values
 open Plain
 

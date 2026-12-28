@@ -1,8 +1,10 @@
 ../.tools/vox/verification/library/vox_sequence ../.tools/vox/verification/library/vox_int_sequence
 ../.tools/vox/verification/library/vox_iarray ../.tools/vox/verification/library/borrow_iarray
-library/values library/rounding library/means library/best library/mode library/shares library/ratios library/fill library/by_key
-indicators/exact indicators/tools indicators/sorted indicators/slope indicators/report_spec indicators/bounds indicators/report
+library/values library/rounding library/means library/best library/mode library/shares library/ratios library/fill library/by_key library/spelled
+indicators/digits indicators/exact indicators/tools indicators/sorted indicators/slope indicators/report_spec indicators/bounds indicators/report
 indicators/laws indicators/found
 indicators/plain indicators/plain_trend indicators/plain_slope indicators/plain_report indicators/plain_input
 indicators/plain_figures indicators/plain_season indicators/plain_whole
 indicators/examples indicators/season_examples
+indicators/format indicators/format_facts indicators/program indicators/one_output
+indicators/whole_examples indicators/trend_examples indicators/limit_examples indicators/format_examples
