@@ -239,3 +239,13 @@ The second program found these places open. They are decided as it read them.
 13. `sure` belongs to every answer that uses `kx` or `ky`, so not to sections 3, 5 and 6.
 
 The distance of the match in section 4 and of each watershed in section 9 is given out too.
+
+## 13. What a reader of the figures has to look at
+
+These change no answer. They came up in a review.
+
+1. *`fits` is false* when the two maps do not fit together, and also when the catchment is missing at the pixel of the largest order but there at another pixel. Orders 1 and 5 with catchments 9 and missing give 5, 9 and false.
+2. *Missing land cover* counts as not water. `reaches` says only that the map is large enough, so an answer "none" with `reaches` true can come from a map with holes.
+3. *`sum`* adds the shares of `k`, `kr` and `krz`, so water that stays all year counts three times and water of kharif alone once. That favours lasting water. The rule does not check that `krz ≤ kr ≤ k`.
+4. *A river given as a line* has no width. A body in a wide river bed can be more than `D` from the line and come out as `individual`. "Near a river" says how far the river is, and not that water flows between the two.
+5. *One scale for each body.* The length of a degree is taken at one latitude for the whole body. The reviewer estimates the error from east to west, at 1 degree from the centre, as 0.4% at 13.5° north and 1.3% at 37°. We have not measured it.

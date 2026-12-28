@@ -1,0 +1,41 @@
+number,where,name,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,code,a vertical tab and a form feed stand between words,no,,,rejected by Vox
+2,code,a plus before a number is read,no,,,rejected by Vox
+3,code,digits of more than 18 places lose their scale,no,,,rejected by Vox
+4,code,a second minus is dropped,no,,,rejected by Vox
+5,code,the tree looks to the left for the first number on the right,no,,,rejected by Vox
+6,code,the last of equally near pixels,no,,,rejected by Vox
+7,code,code 5 is water,no,,,rejected by Vox
+8,code,the own pixel is not looked at,no,,,rejected by Vox
+9,code,the map of orders is looked up for the catchment,no,,,rejected by Vox
+10,code,an empty line after a line is skipped,no,,,rejected by Vox
+11,code,a byte order mark is skipped,no,,,rejected by Vox
+12,code,a line with a word that is no number gives 2,no,,,rejected by Vox
+13,code,run.ml: a line that begins with # is a comment,yes,"# bodies / 5 1 0 0: gives 0, right 1 then 0",,runner: a line that begins with another byte is not tested
+14,code,run.ml: a line of blanks alone gives no line,yes,"a line of one blank, then 5 1 0 0: gives 0, right 2 then 0",13,runner: a line of blanks alone is not tested
+15,code,run.ml: written beside OUT and then renamed,yes,"OUT=/dev/stdout: exit 3, right 0",,runner: OUT that is no plain file is not tested
+16,code,run.ml: a failure to close is lost,yes,"no room when closing: exit 0, right 3; tests catch",,"runner, caught"
+17,code,run.ml: a full stack is no exception,yes,"full stack: exit 2, right 3; tests catch",,"runner, caught"
+18,code,run.ml: IN is read by its length,yes,"IN a pipe: exit 3, right 0; tests catch",,"runner, caught"
+19,code,run.ml: a file that is not there is an empty one,yes,"IN missing: exit 0, right 3; tests catch",,"runner, caught"
+20,code,"run.ml: a question of more than 100,000,000 characters is cut",yes,"5 1 0 0, 100000010 blanks, 7: gives 0, right 2",,runner: no input above some tens of MB is tested
+21,both,"sure for bounds 4e-6 apart: 0 too often (in Lean one word of a proof in Scales.lean changed, Results.lean not)",yes,"7 1000000000000 0 20080019335588 0 0: gives 0 0, right 0 1; tests do not catch",,Vox and Lean accept after one word of a proof in Scales.lean; Results.lean never says when sure is 1
+22,both,sure without a margin,yes,"Vox accepts, Lean rejects; tests catch",,number_spec is only Lean's
+23,both,a sphere of 6371 km,yes,"5 1 0 1 1 1 3 0 0 1 0 0 1: 82768026, right 82860746; Vox accepts, Lean rejects; tests catch",22,number_spec is only Lean's
+24,both,sides cross when an end is on the line of the other,yes,"none: same answers on all 65,536 pairs of sides of a 4 by 4 grid; Vox accepts, the Lean proof fails",22,no mistake
+25,both,the ray counts the northern end,yes,"Vox accepts, Lean rejects; tests catch",22,number_spec is only Lean's
+26,both,a river exactly at the limit is not near,no,,,rejected by Vox
+27,both,rows and columns of a map exchanged in the reader,no,,,rejected by Vox
+28,both,a question may have numbers after it,no,,,rejected by Vox
+29,both,an order below 0 is missing,no,,,rejected by Vox
+30,both,"a centre on a side belongs to the outline, coarse",no,,,rejected by Vox
+31,both,a hole with its edge is outside,no,,,rejected by Vox
+32,both,"the width is measured to 2 degrees, not beyond",no,,,rejected by Vox
+33,both,a centre rounds a half down,no,,,rejected by Vox
+34,both,votes: the latest of equal years,no,,,rejected by Vox
+35,both,sum: a missing share counts as 0,no,,,rejected by Vox
+36,both,no best year: score 0,no,,,rejected by Vox
+37,both,reaches without the southern side,no,,,rejected by Vox
+38,both,a faulty canal does not refuse a body near a river,no,,,rejected by Vox
+39,both,"a line of two corners that is nowhere near touches the body: the question shown to the reader depends on the place he asks for (laws changed, statements not)",yes,"1 1 1 1 2 50 50 60 50 1 1 1 3 0 0 1 0 0 1: gives 0 0 1, right 0 0 0; tests catch",,output_told: for every place there is SOME question that agrees with the line there; it may be another one for each place
+40,both,"a river that is an outline is never near: no distance to an outline (one law weakened, statements of plain_*.ml and output_told not changed)",yes,"2 1 100 0 0 0 1 1 5 6 7 1 1 4 0 0 4 0 4 4 0 4 0 1 1 1 3 1 1 2 1 1 2: type 3, right river 0; tests catch",,"output_told names distance for ""not near"" and does not say what it is; one law weakened"
