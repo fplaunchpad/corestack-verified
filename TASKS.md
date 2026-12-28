@@ -40,7 +40,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Running
 - Repair after the second review: [the onset and the rain of drought](native/onset/rain/README.md), 5 calculations, proved.
 - Repair after the second review: [the forest maps before the model](native/forest_maps/README.md), 6 calculations of additionality, proved.
-- Second review: [weeks, classes and causes of a drought](native/dry_weeks/README.md), 3 calculations, proved.
+- Repair after the second review: [weeks, classes and causes of a drought](native/dry_weeks/README.md), 3 calculations, proved.
 - Proof: [pixels, figures, storage, mask and tiles of a drought layer](experiments/coverage/drought/rule_2.md), sections 2 to 6 (5 calculations).
 
 ### Waiting on others

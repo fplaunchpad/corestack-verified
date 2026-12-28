@@ -314,3 +314,5 @@ These change no answer. They came up in a review of the [proof](../../../native/
 3. *SPI of exactly -1,500* is in class 7 of section 8, the second driest, as is every value down to just above -2,000. In section 9 it is no trigger, and the values below it are.
 4. *MAI above 100 percent* is missing in section 8 with `script`, and a level like others in section 9.
 5. *The most frequent class* can rest on one value among many missing ones. The answer gives the number of its windows, and not how many had a value.
+6. *A negative percent of the area sown* gives class 3 in section 8, the worst. In section 9 a missing area is -1, so a caller who uses that here too gets the worst class for a missing value.
+7. *The area sown has two pairs of limits*: 33.3 and 50 percent in section 8, 75 and 85 percent in section 9. They come from the two programs of CoRE Stack. With 70 percent of the usual area sown the first gives the best class and the second the worst.

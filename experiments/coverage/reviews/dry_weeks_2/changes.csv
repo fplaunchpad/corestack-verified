@@ -1,0 +1,41 @@
+number,where,what,compiles,tests,wrong_result,same_cause_as,kind_in_your_words
+C1,code,a return is no blank,no: scan,,,,code against its contract
+C2,code,a vertical tab is a blank,no: scan,,,C1,code against its contract
+C3,code,two minus signs are read,no: scan,,,C1,code against its contract
+C4,code,a colon is a digit,no: scan,,,C1,code against its contract
+C5,code,a minus alone is skipped,no: scan,,,C1,code against its contract
+C6,code,digits beyond 10^400 are dropped,no: scan,,,C1,code against its contract
+C7,code,a return ends a line,no: program,,,C1,code against its contract
+C8,code,a last line without a feed is dropped,no: program,,,C1,code against its contract
+C9,code,an empty line at the end gives nothing,no: program,,,C1,code against its contract
+C10,code,a text has no line feed,no: program,,,C1,code against its contract
+C11,code,the first byte is skipped when it is a blank... the place begins at 1,no: program,,,C1,code against its contract
+C12,code,a word that is no number gives 2,no: program,,,C1,code against its contract
+C13,code,the feed stays for the next line,no: program,,,C1,code against its contract
+C14,code,"raises after 200 million characters, and is not total",no: program,,,C1,code against its contract
+C15,code,OUT is made readable by the owner only,yes,missed,"OUT has mode 600, not 644",,run.ml: how OUT is made
+C16,code,"a regular OUT is replaced by a new file, so a link is lost",yes,missed,"a link OUT is replaced, its target keeps the old text",C15,run.ml: how OUT is made
+C17,code,OUT is opened before IN is read,yes,caught,IN = OUT gives an empty file,,run.ml: order of opening
+C18,code,"lines are written each time 256 MB are there, before the last is known",yes,missed,"60,000,000 empty lines, then a full stack: OUT has 100,000,002 bytes, not the old 4",,run.ml: what holds only above a size
+C19,code,done is said before OUT is closed,yes,caught,done is printed though OUT is not written,,run.ml: order of closing
+C20,code,without memory the code is 0,yes,missed,"exit 0 and no OUT without memory (read, not run)",,run.ml: no memory
+D21,definition and code,a half goes down,no: week_laws,,,,definition against second statement
+D22,definition and code,a tie goes to the wetter class,no: week_laws,,,D21,definition against second statement
+D23,definition and code,MAI above 100 % missing with manual,no: week_laws,,,D21,definition against second statement
+D24,definition and code,SPI of -1.5 is a trigger,no: window_laws,,,D21,definition against second statement
+D25,definition and code,"levels in order normal, moderate, severe",no: order_laws,,,D21,definition against second statement
+D26,definition and code,Onset before Windows,no: reply_laws,,,D21,definition against second statement
+D27,definition and code,a window counts for the week of the onset only if later,no: window_laws,,,D21,definition against second statement
+D28,definition and code,a usual area of 0 with nothing sown is severe,no: window_laws,,,D21,definition against second statement
+D29,definition and code,a return ends a line (definition and code),no: text_laws,,,D21,definition against second statement
+D30,definition and code,a form feed is a blank (definition and code),no: text_laws,,,D21,definition against second statement
+D31,"definition, code and second statement","a form feed is a blank, everywhere",yes,caught,witness wrong='0 1\n' right='1\n',,both statements alike: only examples can see it
+D32,"definition, code and second statement","Windows is looked at after Onset, everywhere",yes,caught,witness wrong='51\n' right='50\n',D31,both statements alike: only examples can see it
+D33,"definition, code and second statement","the number of labels is looked at after Onset, everywhere",yes,missed,witness wrong='11\n' right='10\n',D31,both statements alike: only examples can see it
+D34,"definition, code and second statement","VCI manual: 6,000 is class 2, everywhere",yes,caught,witness wrong='0 2 1\n' right='0 1 1\n',D31,both statements alike: only examples can see it
+D35,"definition, code and second statement","33.3 read as a third, everywhere",yes,caught,witness wrong='0 3\n' right='0 2\n',D31,both statements alike: only examples can see it
+D36,"definition, code and second statement","an area up to 10^18, everywhere",yes,caught,witness wrong='0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n' right='53\n',D31,both statements alike: only examples can see it
+D37,"definition, code and second statement","dry spell and scanty with SPI change places, everywhere",yes,caught,witness wrong='0 8 1 2 2 2 2 0 2 2 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 2 2 2 0 1 1 1 1 1 1 2 1 0 0 1 1 1 1 0 0 0\n' right='0 8 1 2 2 2 2 0 2 2 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 2 2 2 1 0 0 1 1 1 1 2 0 1 1 1 1 1 1 0 0 0\n',D31,both statements alike: only examples can see it
+D38,"definition, code and second statement","a percent of -1 / 1 is missing, as -1 is elsewhere, everywhere",yes,missed,witness wrong='0 1\n' right='0 3\n',D31,both statements alike: only examples can see it
+D39,"definition, code and second statement","windows before a known onset are not checked for Value, everywhere",no: window_laws,,,D31,"both statements alike: only examples can see it; proof script not carried through, so this says little"
+D40,"definition, code and second statement","numbers behind the windows are left aside, everywhere",yes,caught,witness wrong='0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n' right='2\n',D31,both statements alike: only examples can see it
