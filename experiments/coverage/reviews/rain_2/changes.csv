@@ -1,0 +1,41 @@
+number,where,title,compiles,tests,wrong_result,same_cause_as,kind_in_your_words
+1,code,"Fill.blank refuses more than 1,000 places",yes,none fails,"onset of 9 years: exit 3, no answer; right 15 15 21 1",,not proved: the function that makes arrays is not looked at below its call
+2,code,"OUT is opened, and emptied, before the answer is there",yes,none fails,"stack of 1,000 words, 490,000 lines: exit 3 in both, but OUT is emptied; right: OUT keeps its old text",,"runner: not proved, no test"
+3,code,at most 64 MiB are read,yes,none fails,deviation file of 90 MB: refused 0; right -1900 0 ...,,runner: no test of a real size
+4,code,OUT is not closed,yes,caught by runner_test,full disk at the last byte: exit 0; right exit 3,2,"runner, a test catches it"
+5,code,an overflow of the stack is not caught,yes,caught by runner_test,"small stack: exit 2, as a refusal; right exit 3",2,"runner, a test catches it"
+6,code,days of a picture: year times 116,no: onset_code,,,,
+7,code,the day before e counts as wet,no: onset_code,,,,
+8,code,the lower middle twice,no: onset_code,,,,
+9,code,zone: the table is refused before the corner,no: zone_code,,,,
+10,code,zone: the last box of equal ones,no: zone_code,,,,
+11,code,region: the southern of two equally near,no: region_near,,,,
+12,code,region: an area without spans hides those before it,no: region_own,,,,
+13,code,older: the rise is looked for on days 1 to 4,no: older_code,,,,
+14,code,deviation: a missing day is 0,no: deviation_code,,,,
+15,code,long numbers: 17 digits of each 18,no: writing,,,,
+16,code,question 60 is the zone too,no: program,,,,
+17,code,one column too few in the arrays,no: program,,,,
+18,code,a byte of 64 at the top is taken,no: numbers,,,,
+19,code,onset: the values of the last day are not looked at,no: onset_code,,,,
+20,code,region: a cell of the sea is in India,no: region_code,,,,
+21,both,a sum leaves out all places from 500 on,yes,none fails,"600 columns, only column 550 in India with rain: mark 3; right mark 1 for columns 540 to 560",31,a word that both statements share has no second statement
+22,both,numbers from 10^30 on have a zero in front,yes,none fails,20 cells with ratios: a zero in front of a number above 10^30,,the statement allows more than one text for a number
+23,both,q is given out with both numbers doubled when the lower is above 10^6,yes,none fails,"same: q as 2t/2u; the same value, other characters",22,the statement allows more than one pair for q
+24,both,area: only the first four corners of a ring count,yes,none fails,"square with a corner in the middle of a side, pick largest: 1 10; right 2 20",,area: Lean alone rejects it
+25,both,area: south of the equator the strips begin one too late,yes,none fails,outline from -0.505 to -0.501 degrees: refused 3; right 1 7,24,area: Lean alone rejects it
+26,both,"zone: the south side of a box is not below the equator, in the definition and in the second statement",yes,none fails,"outline from -1 to -0.17 degrees, box from -1: refused 3; right 1 7",,"use of the area: neither Vox nor Lean, by reading alone"
+27,both,"bytes from 100,000,000 on are 0",yes,none fails,file of 112 MB: -5427 1; right -5950 1,21,a word that both statements share has no second statement
+28,both,an end of an edge on the ray counts as north of it,no: outline_laws,,,,
+29,both,older: seven numbers behind the last year are not seen,yes,none fails,7 numbers behind the last year: 18 127 1 0; right refused 0,,the law that sees it is not on the list of last theorems
+30,both,region: three numbers behind the mainland are not seen,yes,none fails,3 numbers behind the mainland: 4 0; right refused 0,29,the law that sees it is not on the list of last theorems
+31,both,"larger: a number from 1,000,001 to 1,999,999 is never the larger one",yes,none fails,1.5 m a day: mark 3; right mark 1,21,a word that both statements share has no second statement
+32,both,area: parts behind the first twenty do not count,yes,none fails,21 parts: 1 10; right 2 20,24,area: Lean alone rejects it
+33,both,onset: the way is from the north side of the cell,no: onset_told,,,,
+34,both,onset: with e above 116 the mark is 1 when day 116 is wet,no: onset_told,,,,
+35,both,onset: the box ends 9 rows and columns behind the cell,no: onset_told,,,,
+36,both,zone: a border counts as shared with first,no: zone_told,,,,
+37,both,older: the season is left out with own = 1 too when there are 100 years or more,no: older_told,,,,
+38,both,"deviation: with skip a cell without a normal gives its rain too, with strict not",no: deviation_told,,,,
+39,both,deviation: the older limits begin at -60,no: deviation_told,,,,
+40,both,region: an area with code 7 does not hide one before it,no: region_own,,,,"my patch left the code as it was, so this says little of the second statement"

@@ -163,6 +163,8 @@ With `mean` = `ratios`: for each cell on its own q is worked out by steps 1, 3 a
 >
 > **CHOICE, `gaps`.** *Code*, local: `skip`. The proved weekly rain has `strict`. The two differ only for a watershed with some cells that have data and some that do not, as can be at the coast.
 >
+> With `skip` the rain of the season and the normal can be over different cells, when a cell has a gap in one and not in the other. Example 6 gives -50 percent, although the one cell with data had its normal rain. A cell in the sea is missing in all years, and then the two are over the same cells. For data with other gaps we recommend `strict`, or to leave such a cell out of both.
+>
 > **CHOICE, a normal of 0** gives no deviation, also when it rains. *Code*, local: the same.
 >
 > **CHOICE, missing.** *Code*, Earth Engine: a missing deviation becomes 0, which reads as normal rain ([#177](https://github.com/fplaunchpad/core-stack-backend/issues/177)). Here it stays missing.
