@@ -45,9 +45,18 @@ def usual_map(a, b, c, vote):
     a, b, c = (np.where(np.asarray(x) == M, 0, x) for x in (a, b, c))
     t = lambda x: (x == 6) | (x == 13)
     if vote == 'class':
-        v = np.where((a == b) | (a == c), a, b); return np.where(v == 0, M, t(v).astype(int))
+        v = usual_class(a, b, c); return np.where(v == 0, M, t(v).astype(int))
     yes = sum(t(x).astype(int) for x in (a, b, c)); no = sum(((x != 0) & ~t(x)).astype(int) for x in (a, b, c))
     return np.where(yes >= 2, 1, np.where(no >= 2, 0, M))
+
+
+def usual_class(a, b, c): return np.where((a == b) | (a == c), a, b)     # 0 for M
+
+
+def both_steps(a, b, c, vote):
+    """three years, then 25 m; also the pixels with a tie"""
+    if vote == 'class': return coarser(usual_class(*(np.where(np.asarray(x) == M, 0, x) for x in (a, b, c))), 'class')
+    t = usual_map(a, b, c, 'tree'); return coarser(np.where(t == 1, 6, np.where(t == 0, 8, 0)), 'tree')
 
 
 def quarters(j):
@@ -209,16 +218,17 @@ def usual_context(a, b, c, tie='smallest'):
 
 
 # ---- canopy and overall change ----------------------------------------------------------------------------------------
-def canopy(v, t, unknown, gap='drop'):
-    return np.where(t == M, M, np.where(t == 0, NONE, np.where(v == M, NONE if gap == 'drop' else unknown, v)))
+def canopy(v, t, unknown, blank='drop'):
+    return np.where(t == M, M, np.where(t == 0, NONE, np.where(v == M, NONE if blank == 'drop' else unknown, v)))
 
 
-def overall(loss, gain, health, gap='stays', clash='order'):
+def overall(loss, gain, health, blank='drop', clash='order', gaps='open'):
+    loss, gain, health = map(np.asarray, (loss, gain, health))
+    if gaps == 'none': loss, gain = np.where(loss == M, 0, loss), np.where(gain == M, 0, gain)
     L, G, stays = (loss >= 2) & (loss <= 5), (gain >= 2) & (gain <= 5), gain == 1
-    out = np.full(np.shape(loss), NONE); out[stays] = 0; out[L] = -2; out[G] = 2
-    take = stays & np.isin(health, [-1, 1, 3, 4, 5]); out[take] = np.asarray(health)[take]
-    if gap == 'missing': out[stays & (health == M)] = 5
-    agree = ((loss == 1) == (gain == 1)) & ~(L & G)
-    if clash == 'unknown': out[~agree] = M
+    out = np.full(loss.shape, NONE); out[stays] = 0; out[L] = -2; out[G] = 2
+    take = stays & np.isin(health, [-1, 1, 3, 4, 5]); out[take] = health[take]
+    if blank == 'name': out[stays & (health == M) & (out == 0)] = 5
+    if clash == 'open': out[((loss == 1) != (gain == 1)) | (L & G)] = M
     out[(loss == M) | (gain == M)] = M
     return out

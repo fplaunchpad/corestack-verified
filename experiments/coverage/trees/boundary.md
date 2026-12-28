@@ -75,7 +75,7 @@ Missing, not downloaded. Sizes are our guesses for a tehsil:
 | 216 with 215 | `get_lulc_mode`, `resample_tiff` | 76,800 | 0 apart from 512 pixels with a tie, which were not compared |
 | 217 | `generate_district_tiff`, 10 m and 25 m | 184,444 tree pixels | 0 |
 | 218 | `generate_ltp_stp_change_local` | 90,000 | 0, with 8 written as 255 |
-| 213 | `_build_overall_change_raster`; `mask_raster` | 90,000 each | 0 |
+| 213 | `_build_overall_change_raster` without gaps in loss and gain; `mask_raster` with gaps, `gaps` = `none` | 90,000 each | 0 |
 | 212 | `_clip_and_mask_ccd`, `_clip_and_mask_ch` | 40,000 | 0 apart from 198 ties |
 | 212 | the two tasks for Earth Engine | 90,000 each | 0 |
 | 206 | `load_tree_mode` | 72,213 with three known years | 0. With gaps 218 of 17,787, all with one known year |

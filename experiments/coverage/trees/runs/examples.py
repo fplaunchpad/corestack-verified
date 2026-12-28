@@ -42,7 +42,7 @@ print('14 areas: 16 pixels of 6.25 m2 x 100', 16 * 6_250_000 >= E8, ' one cm2 le
 print('--- change')
 v = [0, 1, 2, M]; print('15', [[int(R.change(np.array(x), np.array(y))) for y in v] for x in v])
 
-z = np.zeros((5, 5), int); s, f = R.plain_patches(z, *flat(5)); print('22 no trees: size', set(s.ravel().tolist()), 'ring', set(f.ravel().tolist()), 'change', set(R.change(s, s).ravel().tolist()))
+z = np.zeros((5, 5), int); s, f = R.plain_patches(z, *flat(5)); print('25 no trees: size', set(s.ravel().tolist()), 'ring', set(f.ravel().tolist()), 'change', set(R.change(s, s).ravel().tolist()))
 for lat in (13.5, 24): print('   pixels of 25 m in 1 ha at', lat, int(np.ceil(E8 / R.ground(lat, 25 / 111319.49, 25 / 111319.49, 1)[2][0])))
 
 print('--- shrubs')
@@ -64,13 +64,22 @@ print('19 three years', [int(R.usual_context(*map(np.array, x), tie)) for x in [
 print('--- canopy and change')
 print('20', [int(R.canopy(np.array(v), np.array(t), 2, g)) for v, t in ((1, 1), (0, 1), (2, 1), (1, 0), (M, 1), (1, M)) for g in ('drop', 'name')])
 rows = [(1, 1, 0), (1, 1, -1), (1, 1, 5), (1, 1, M), (1, 1, -2), (3, 0, -1), (0, 4, 1), (0, 0, 1), (M, M, 1), (3, 1, 0), (3, 1, -1), (2, 2, 0), (1, 0, -1)]
-for x in rows: print('21', *('?' if v == M else v for v in x), ' code', int(R.overall(*map(np.array, x))), ' gap missing, clash unknown', int(R.overall(*map(np.array, x), 'missing', 'unknown')))
+for x in rows: print('21', *('?' if v == M else v for v in x), ' code', int(R.overall(*map(np.array, x))), ' blank name, clash open', int(R.overall(*map(np.array, x), 'name', 'open')))
+
+for x in [(M, 1, 0), (M, 1, -1), (M, 0, -1), (3, M, 0), (M, M, 1)]:
+    print('22', *('?' if v == M else v for v in x), [int(R.overall(*map(np.array, x), clash=k, gaps=g)) for k, g in (('order', 'none'), ('order', 'open'), ('open', 'none'))])
+print('21b 3 1 ?', [int(R.overall(*map(np.array, (3, 1, M)), b, k)) for b in ('drop', 'name') for k in ('order', 'open')])
+who = np.array([[0, 0, 2], [1, 1, 2], [2, 2, 0]]); years = [np.array(q)[who] for q in ((6, 6, 8), (6, 8, 8), (8, 6, 8))]
+for v in ('class', 'tree'):
+    one = [R.coarser(q, v)[0] for q in years]; print('23', v, 'years first', R.both_steps(*years, v)[0][0, 0], ' 25 m first', R.usual_map(*(np.where(q == 1, 6, 8) for q in one), 'tree')[0, 0])
+c = np.full((11, 11), 12); c[5, 5] = 6; w_ = np.full(11, 35_000); w_[5] = 30_000; r = R.plain_context(c, w_, np.full(11, 30_000), 0); print('24 tree', r[5, 5], 'shrub in its row, three columns away', r[5, 8], ' one row up', r[4, 8])
+print('24b one shrub alone, beyond the grid open and none', [int(R.plain_context(np.array([[12]]), np.array([30_000]), np.array([30_000]), o)[0, 0]) for o in (M, 0)])
 
 print('--- plain against fast')
 n = 0
 for k in range(120):
     H, D = rng.integers(1, 15, 2); lat = rng.uniform(-35, 35); d = rng.choice([25, 30, 33, 20]) / 111319.49
-    w, h, a = R.ground(lat, d, d, H); t = rng.choice([1, 0, M], (H, D), p=[.75, .22, .03] if k % 2 else [.9, .06, .04])
+    w, h, a = R.ground(lat, d, d, H); w = w + rng.integers(0, 4000, H) * (k % 3 == 0); t = rng.choice([1, 0, M], (H, D), p=[.75, .22, .03] if k % 2 else [.9, .06, .04])
     for o in (0, M):
         for j in (4, 8):
             x, y = R.plain_patches(t, w, h, a, o, j, 5 * 9 * 10**6), R.patches(t, w, h, a, o, j, 5 * 9 * 10**6); assert all(np.array_equal(p, q) for p, q in zip(x, y)); n += H * D

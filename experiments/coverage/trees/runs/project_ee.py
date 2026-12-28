@@ -67,7 +67,7 @@ if __name__ == '__main__':
     E.G.update(shape=(300, 300)); codes = [M, -2, -1, 0, 1, 2, 3, 4, 5]; he, lo, ga = (rng.choice(x, (300, 300)) for x in (codes, [M, 0, 1, 2, 3, 4, 5], [M, 0, 1, 2, 3, 4, 5]))
     E.ASSET.update({'change_x_Deforestation_2017_2025': image(lo), 'change_x_Afforestation_2017_2025': image(ga)}); P = {'MWS': {'GEE_ASSET_PATH': ''}}
     with patch.object(O, 'GEE_PATHS', P), patch.object(O, 'get_gee_dir_path', lambda *a, **k: ''): got = back(O.mask_raster('MWS', [], 'x', image(he), 2017, 2024))
-    us = R.overall(np.where(lo == M, 0, lo), np.where(ga == M, 0, ga), he); print('213:', us.size, 'pixels, different', int((np.where(us == NONE, M, us) != got).sum()), 'with missing loss and gain read as 0')
+    us = R.overall(lo, ga, he, gaps='none'); print('213:', us.size, 'pixels, different', int((np.where(us == NONE, M, us) != got).sum()), 'with gaps in loss and gain')
 
     # 212
     for name, mod, task, const, k, v in (('density', C, 'tree_health_ccd_raster', 'CCD_RASTER', 3, 2), ('height', H, 'tree_health_ch_raster', 'CH_RASTER', 4, 3)):

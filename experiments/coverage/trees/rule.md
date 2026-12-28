@@ -34,7 +34,15 @@ A grid has `H` rows and `D` columns. Row 0 is the northern one, column 0 the wes
 - `w[r]` and `h[r]`, the width and height of its pixels on the ground, in mm, each from 1,000 to 1,000,000;
 - `a[r]`, the area of a pixel, 1 to 10¹¹ cm², from `native/ground`.
 
-For a grid in degrees with steps `dx` and `dy`, `w[r]` is the nearest whole number to `kx · dx` and `h[r]` that to `ky · dy`. `kx` and `ky` are the mm in a degree at the latitude of the centre of row `r`, from section 2 of [zones/rule_1.md](../zones/rule_1.md). A pixel of 30 / 111,319.49 degrees is 29.18 m wide and 29.82 m high at 13.5°, and 24.60 m by 29.90 m at 35°.
+These three are inputs. Everything below depends on them alone: `w · h` is never used as an area.
+
+**How `w` and `h` are made** for a grid in degrees on WGS 84, with steps `dx` to the east and `dy` to the south, both above 0, and its north edge at latitude `y0`. The centre of row `r` is at `y = y0 - (r + 1/2) · dy`, from -60 to 60. With `φ` = `y` in radians, `A` = 6,378,137,000 mm, `f` = 1/298.257223563, `e²` = `f(2 - f)` and `q = 1 - e² sin²φ`:
+
+- `kx`, mm in a degree to the east, is the nearest whole number to `(π/180) · A · cos φ / √q`
+- `ky`, mm in a degree to the north, is the nearest whole number to `(π/180) · A · (1 - e²) / (q · √q)`
+- `w[r]` is the nearest whole number to `kx · dx`, and `h[r]` that to `ky · dy`. Here `kx` and `ky` are the rounded ones.
+
+`dx`, `dy` and `y0` are exact fractions, and only these four numbers are rounded. A half goes up. At 0° `kx` is 111,319,491 and `ky` 110,574,276, and at 13.5° they are 108,263,475 and 110,634,813. A pixel of 30 / 111,319.49 degrees is 29.18 m wide and 29.82 m high at 13.5°, and 24.60 m by 29.90 m at 35°.
 
 **Every distance asked for a pixel in row `r` uses `w[r]` and `h[r]`**, for the other pixel too. Over 100 m the width changes by less than one part in 50,000 below 40°. For two pixels that are `i` rows and `j` columns apart (both 0 or more):
 
@@ -58,8 +66,8 @@ Nothing is rounded. Compare squares: `(j·w)² + (i·h)² ≤ R²`, and for the 
 
 **Two arguments for what is not known.**
 
-- `gaps`, for a pixel without data inside the grid: `none`, it counts as land without trees or shrubs; `open`, it stays `M`.
-- `outside`, for everything beyond the four sides of the grid: `none` or `open`, the same.
+- `gaps`, for a pixel without data inside the grid: `none`, it counts as land without trees or shrubs, and in `loss` and `gain` as code 0, "no such change"; `open`, it stays `M`. It is applied to the input of parts B, C and D, so after both steps of part A and never between them.
+- `outside`, for everything beyond the four sides of the grid: `none` or `open`, the same. Parts B and C use it.
 
 > **CHOICE.** *Code*: `none` for both. Missing data next to a forest then makes a fringe, and the border of the tile too. With `open` the result says `M` where the answer hangs on what is not known. We propose `open`, and maps with a margin of 200 m around the land that is reported.
 
@@ -67,19 +75,32 @@ Nothing is rounded. Compare squares: `(j·w)² + (i·h)² ≤ R²`, and for the 
 
 A pixel has **trees** if its class is 6 or 13. `M` stays `M`.
 
-**Most of three years** (entries 206 and 215). `vote`:
+There are two steps, each of which can be used alone: *years*, from three years to one, and *25 m*, from pixels of 10 m to pixels of 25 m. **Where both are used, years come first, on the 10 m grid, and 25 m works on their result.** Both use the same `vote`. It says when the question "has it trees?" is asked:
 
-- `tree`: ask each year for trees. Two or three yes: 1. Two or three no: 0. Otherwise `M`.
-- `class`: if two of the three classes are equal, take that one, otherwise that of the middle year. Then ask it for trees. `M` is a class like the others here.
+| `vote` | first | then *years* gives | then *25 m* gives | last |
+|---|---|---|---|---|
+| `tree` | ask each year for trees | trees, 1, 0 or `M` | trees | |
+| `class` | | a class or `M`, not yet trees | a class or `M` | ask for trees |
 
+A step that is not used is left out, and the rest of the line stays. So with `class` alone for three years, the question comes straight after *years*.
+
+> **CHOICE, the order.** *Code*: the patches do both, *years* first, with `class`, as in the table. The ring does only *years*, with `tree`. The local density and height do only *25 m*, with `class`, as they have one year. With `class`, asking for trees before *25 m* would give another map, since trees and plantation would then vote together. With `tree`, 25 m first and years second gives other trees on 935 ha of Chintamani, 2017 to 2019, and 34,025 ha in place of 33,583.
+
+**Years** (entries 206 and 215).
+
+- `vote` = `tree`: two or three years yes: 1. Two or three no: 0. Otherwise `M`.
+- `vote` = `class`: if two of the three classes are equal, take that one, otherwise that of the middle year. `M` takes part like a class, and 0 is `M` before this vote. So 0 6 ? has two equal years and gives `M`.
+
+> **CHOICE, `M` in the vote on classes.** *Code*: the same, where the file declares 0 as its value for no data. Then 0 and "no data" are one number there too.
+>
 > **CHOICE, `vote`.** *Code*: `tree` for the ring, `class` for the patches. Trees, single crop, plantation (6, 8, 13) are trees for one and not for the other. In Chintamani 624 ha are trees only by `tree` and 310 only by `class`, of 35,753 (2017 to 2019). The loss in the ring is taken from the patches and counted on trees of the ring, so the two should agree. We propose `tree`.
 >
-> **CHOICE, one known year.** With two years missing the rule gives `M`. *Code*: the ring takes the year that is known.
+> **CHOICE, one known year.** With two years missing the rule gives `M`. *Code*: the ring takes the year that is known. No argument gives the answer of the code here, nor for a tie of classes at 25 m, the value 0 of GLC, and circles that a watershed cuts. In Chintamani no pixel is missing in some years only.
 
-**From 10 m to 25 m** (entry 216). A pixel of the new grid is 2.5 old ones wide and high. The first corners of both grids are the same, and there are `⌈H / 2.5⌉` rows and `⌈D / 2.5⌉` columns. An old pixel has as weight the part of it that lies in the new one. For columns: new column `2k` holds old columns `5k`, `5k + 1` and half of `5k + 2`. New column `2k + 1` holds half of `5k + 2`, and `5k + 3` and `5k + 4`. Rows alike. So the weights are 4, 2 and 1 quarters, and 25 quarters in all. Old pixels without data, or beyond the last row or column, have no weight. If nothing has weight, the result is `M`.
+**25 m** (entry 216). Its input is a map of classes, or of trees when *years* went before with `tree`. A pixel of the new grid is 2.5 old ones wide and high. The first corners of both grids are the same, and there are `⌈H / 2.5⌉` rows and `⌈D / 2.5⌉` columns. An old pixel has as weight the part of it that lies in the new one. For columns: new column `2k` holds old columns `5k`, `5k + 1` and half of `5k + 2`. New column `2k + 1` holds half of `5k + 2`, and `5k + 3` and `5k + 4`. Rows alike. So the weights are 4, 2 and 1 quarters, and 25 quarters in all. Old pixels without data, or beyond the last row or column, have no weight. This is so whatever `outside` says. If nothing has weight, the result is `M`.
 
-- `vote` = `class`: the class with the largest weight, at a tie the smallest one. Then ask it for trees.
-- `vote` = `tree`: 1 if the trees have more than half of the weight that is known, else 0.
+- `vote` = `class`: the class with the largest weight, at a tie the smallest one.
+- `vote` = `tree`: 1 if the trees have more than half of the weight that is known, else 0. Just a half gives 0. It can occur only beside missing pixels, as all 25 quarters are an odd number.
 
 > **CHOICE.** *Code*: `class`. Trees and plantation then vote against each other. A pixel with 56% trees of the two classes and 44% of one crop is no tree. The code for the overall change joins its classes before the vote, for just this reason. We propose `tree`.
 >
@@ -93,7 +114,11 @@ A pixel has **trees** if its class is 6 or 13. `M` stays `M`.
 
 ## 4. Part B: patches
 
-**Inputs**: a map of trees, `w`, `h`, `a`, and the arguments `join`, `least` (from 1 to 10¹⁶ cm²) and `width` (from 1 to 1,000,000 mm). *Code*: 8, 1 ha, 50 m.
+**Inputs**: a map of trees, the result of part A, `w`, `h`, `a`, and the arguments `join`, `least` (from 1 to 10¹⁶ cm²) and `width` (from 1 to 1,000,000 mm). *Code*: 8, 1 ha, 50 m.
+
+Size and ring come from the same map of trees. For the change, the maps of both periods are made in the same way.
+
+> **CHOICE, one map.** *Code*: two. The size for the change comes from 25 m with `class`, and the ring, with its own limit of 1 ha, from 30 m with `tree`.
 
 **Patch** (entry 217). Two tree pixels are joined when one can walk from one to the other over tree pixels, each a neighbour of the one before. A patch is the set of all tree pixels that are joined to one of them. `join` = 8: neighbours share a side or a corner. `join` = 4: they share a side. This is the definition of a water body in [zones/rule_1.md](../zones/rule_1.md), section 3, with trees for water.
 
@@ -145,42 +170,46 @@ If either is `M`, the result is `M`. 6 and 7 are the loss of entry 208.
 
 - A tree pixel is *among shrubs* if `2s > n`. It is not if `2(s + u) ≤ n`. Otherwise this is `M`. A pixel that is `M` is `M` here too, and so is a place beyond the grid with `outside` = `open`. All other pixels are not.
 
-Then:
+This gives each pixel, and each place beyond the grid, one of yes, no and `M`. Then:
 1. A pixel that is not shrub has 1 if it is among shrubs, `M` if that is `M`, else 0.
-2. A shrub pixel has 2 if its circle holds a tree among shrubs. Otherwise `M` if its circle holds an `M` of the line above. Otherwise 0.
+2. A shrub pixel has 2 if its circle holds a yes. Otherwise `M` if its circle holds an `M`, which can be a pixel or, with `outside` = `open`, a place beyond the grid. Otherwise 0. Its circle is that of the shrub: its columns are counted with `w` and `h` of the row of the shrub, not of the tree.
 
-> **CHOICE, a half is not enough.** Of 37 pixels 19 have to be shrubs. The tree itself counts in `n`, and never as shrub, and so do its neighbours in the same patch. So trees in the middle of a belt wider than about 80 m are never among shrubs.
+> **CHOICE, more than a half.** Of 37 pixels 19 have to be shrubs. Just a half cannot occur: the circle is the same on all sides of its centre and places beyond the grid count, so `n` is odd, also with missing pixels. The tree itself counts in `n`, and never as shrub, and so do its neighbours in the same patch. So trees in the middle of a belt wider than about 80 m are never among shrubs.
 >
 > **CHOICE, which land.** For a watershed, `n` and `s` are those of the whole land around, and trees outside its line count for shrubs inside. The rule needs 200 m around the watershed for that. *Code*: 110 m. See fault 3.
 
-**Three years** (entry 210). If two or three of the contexts are equal, and not `M`, take that one. Otherwise `M` if one of them is `M`. Otherwise they are 0, 1 and 2, and `tie` = `smallest` gives 0, `middle` the middle year. *Code*: the mode of Earth Engine, which gives the smallest according to [#949](https://github.com/fplaunchpad/core-stack-backend/issues/949).
+**Three years** (entry 210). The contexts of the three years are made first, each from the land cover of its own year, and then they vote. *Code*: the same. It is not the context of the most frequent land cover. If two or three of the contexts are equal, and not `M`, take that one. Otherwise `M` if one of them is `M`. Otherwise they are 0, 1 and 2, and `tie` = `smallest` gives 0, `middle` the middle year. *Code*: the mode of Earth Engine, which gives the smallest according to [#949](https://github.com/fplaunchpad/core-stack-backend/issues/949).
 
 ## 6. Part D: canopy and overall change
 
-**Density and height** (entry 212). Inputs: a class `v`, 0 to 2 for density (0 low, 1 high, 2 no data) and 0 to 3 for height (0 short, 1 medium, 2 tall, 3 no data), or `M`; and trees of the same year on the same grid. Trees `M`: `M`. No trees: `N`. Trees and a class: the class. Trees and `v` = `M`: `N` with `blank` = `drop`, the class for no data with `blank` = `name`.
+**Density and height** (entry 212). Inputs: a class `v`, 0 to 2 for density (0 low, 1 high, 2 no data) and 0 to 3 for height (0 short, 1 medium, 2 tall, 3 no data), or `M`; and trees of the same year on the same grid. If the land cover has 10 m and `v` 25 m, that is part A with *25 m* and without *years*. Trees `M`: `M`, which needs `gaps` = `open`. No trees: `N`. Trees and a class: the class. Trees and `v` = `M`: `N` with `blank` = `drop`, the class for no data with `blank` = `name`.
 
 > **CHOICE, `blank`.** *Code*: `drop`. The land then leaves the layer as if it had no trees. We propose `name`. The same question for the overall change is [#475](https://github.com/fplaunchpad/core-stack-backend/issues/475).
 >
 > **CHOICE, a fraction is refused.** *Code*: Earth Engine takes the mean where images overlap, 0.5 for low and high, and no later step counts such a pixel. See fault 5.
 
-**Overall change** (entry 213). Inputs on one grid: `loss` and `gain`, the codes of entries 110 and 111, 0 to 5 or `M`; `health`, -2 to 5 or `M`. 1 means trees in both periods, and 2 to 5 trees in one of them only. In this order, later lines replacing earlier ones:
+**Overall change** (entry 213). Inputs on one grid: `loss` and `gain`, the codes of entries 110 and 111, 0 to 5 or `M`; `health`, -2 to 5 or `M`. 1 means trees in both periods, and 2 to 5 trees in one of them only. With `gaps` = `none`, first read each `M` in `loss` and `gain` as 0. `gaps` does not touch `health`. Then in this order, later lines replacing earlier ones:
 
 1. the result is `N`;
 2. `gain` = 1: 0;
 3. `loss` from 2 to 5: -2;
 4. `gain` from 2 to 5: 2;
 5. `gain` = 1 and `health` one of -1, 1, 3, 4, 5: `health`;
-6. `gain` = 1, `health` = `M` and `blank` = `name`: 5;
-7. with `clash` = `open`, if the two maps contradict each other: `M`. They do when just one of them is 1, or when both are from 2 to 5;
-8. if `loss` or `gain` is `M`: `M`.
+6. `gain` = 1, `health` = `M`, `blank` = `name`, and the result so far is 0: 5;
+7. with `clash` = `open`, for any `health` and `blank`: if the two maps contradict each other: `M`. They do when just one of them is 1, or when both are from 2 to 5;
+8. if `loss` or `gain` is `M`, which needs `gaps` = `open`: `M`.
 
-> **Does the order matter?** Not for `loss` and `gain` made from the same years on the same grid: at most one of them is from 2 to 5, and if one is 1 both are. Then lines 2 to 5 never meet. It matters when the two are from different years ([#489](https://github.com/fplaunchpad/core-stack-backend/issues/489)), or at a tie when they are brought to 25 m one by one.
+The answer of the code is that of `gaps` = `none`, `blank` = `drop` and `clash` = `order`.
+
+> **Does the order matter?** Not for `loss` and `gain` made from the same years on the same grid: at most one of them is from 2 to 5, and if one is 1 both are. Then lines 2, 3 and 4 never meet, and lines 5 and 6 only replace the 0 of line 2. It matters when the two are from different years ([#489](https://github.com/fplaunchpad/core-stack-backend/issues/489)), or at a tie when they are brought to 25 m one by one.
 >
-> **CHOICE, `clash`.** *Code*: `order`, lines 1 to 5. So "lost" and "stays" at once becomes degraded if the health says so, and lost if not. We propose `open`.
+> **CHOICE, `clash`.** *Code*: `order`, which means that line 7 is left out and all others stay. So "lost" and "stays" at once becomes degraded if the health says so, and lost if not. We propose `open`.
 >
 > **CHOICE, health against land cover.** `health` -2, 0 or 2 where the land cover has trees in both periods: 0. Health outside such land is not used at all.
 >
-> **CHOICE, `M`.** *Code*: a gap in `loss` or `gain` reads as "no such change".
+> **CHOICE, a gap in `loss` or `gain`.** *Code*, both versions: `gaps` = `none`. ? 1 -1 gives -1, ? 0 -1 gives `N`, 3 ? 0 gives -2. A gap in one map only is then a contradiction for `clash` = `open` if the other one is 1.
+>
+> **CHOICE, line 6 after a loss.** 3 1 ? stays -2 with `name`. The land cover says that the trees are lost, and missing health is no reason to hide that. The code has no line 6. Line 5 does replace a loss, as in the code: 3 1 -1 gives -1.
 >
 > **CHOICE, which vote brings `loss` and `gain` to 25 m** is not part of this rule. See [#950](https://github.com/fplaunchpad/core-stack-backend/issues/950) and fault 4.
 
@@ -212,7 +241,7 @@ Worked out by [runs/examples.py](runs/examples.py). `?` is `M`. Pixels are 30 m 
 8. *Seven by seven.* The two outer rows are ring, 40 pixels. The nine in the middle are not: they are 75 m or more from the edge.
 9. *A hole* of one pixel in its middle: all 48 pixels are ring. The corner pixels of the inner 3 by 3 are at √(15² + 15²) = 21.2 m from it.
 10. *A gap* there and not a hole: the 40 outer pixels are ring, the 8 around the gap are ?.
-11. *At the border of the grid.* Seven rows of six trees, then a column without. `outside` = `open`: columns 5 and 6 are ring, columns 3 and 4 are 0 in the three middle rows, the rest is ?. With `none`: ring everywhere but in those six pixels.
+11. *At the border of the grid.* Seven rows of six trees, then a column without. Rows and columns count from 0. `outside` = `open`: columns 4 and 5 are ring, columns 2 and 3 are 0 in rows 2 to 4, column 6 has no trees and is 0, the rest is ?. With `none`: ring everywhere but in those six pixels.
 12. *Small beside a gap.* Four trees, and ? at a corner of one: size ?, ring ?.
 13. *Rows along a straight edge*: 5 of 10 m (centres at 5 to 45 m), 2 of 25 m, 2 of 30 m.
 14. *Change*, period 2 being 0, 1, 2, ?: from 0: 0, 2, 6, ?. From 1: 3, 1, 7, ?. From 2: 4, 5, 8, ?. From ?: always ?.
@@ -222,16 +251,19 @@ Worked out by [runs/examples.py](runs/examples.py). `?` is `M`. Pixels are 30 m 
 18. *Three contexts*, `smallest` and `middle`: 1 1 0 gives 1, 1. 1 2 0: 0, 2. 1 ? 1: 1, 1. 1 ? 0: ?, ?.
 19. *Density*, trees 1: 0, 1, 2 stay. No trees: `N`. Class ? on trees: `N` with `drop`, 2 with `name`. Trees ?: ?.
 20. *Overall change*, `loss` `gain` `health`: 1 1 0 gives 0. 1 1 -1: -1. 1 1 5: 5. 1 1 -2: 0. 3 0 -1: -2. 0 4 1: 2. 0 0 1: `N`. ? ? 1: ?. 1 1 ?: 0 with `drop`, 5 with `name`.
-21. *Contradictions*, `order` and `open`: 3 1 0 gives -2, ?. 3 1 -1: -1, ?. 2 2 0: 2, ?. 1 0 -1: `N`, ?.
-22. *A map without trees*: size 2 and ring 0 everywhere, and change 8 from it to itself.
+21. *Contradictions*, `clash` = `order` and `open`: 3 1 0 gives -2, ?. 3 1 -1: -1, ?. 2 2 0: 2, ?. 1 0 -1: `N`, ?. 3 1 ?: -2, ?, both with `drop` and with `name`.
+22. *Gaps in `loss` and `gain`*, `gaps` = `none` and `open`, `clash` = `order`: ? 1 0 gives 0, ?. ? 1 -1: -1, ?. ? 0 -1: `N`, ?. 3 ? 0: -2, ?. ? ? 1: `N`, ?. With `none` and `clash` = `open`, ? 1 0 gives ? and ? 0 -1 gives `N`.
+23. *Both steps of part A*, a pixel of 25 m. Rows of old pixels: a a c, b b c, c c a. The three years are 6 6 8 on a (9 quarters), 6 8 6 on b (8) and 8 8 8 on c (8). *Years* first gives trees on a and b, 17 of 25, so 1 with either `vote`. The other order, which is not the rule, would give 0: only in the first year do trees win.
+24. *Whose row.* All shrubs but one tree, `h` 30 m, `w` 30 m in the row of the tree and 35 m in all others. The tree has 1. A shrub in its row and three columns away has 2, at 90 m. The shrub one row up has 0: with its own `w` it is 109.2 m from the tree, though with that of the tree it would be 94.9. *Beyond the grid*: one shrub alone on a grid of one pixel has ? with `outside` = `open`, and 0 with `none`.
+25. *A map without trees*: size 2 and ring 0 everywhere, and change 8 from it to itself.
 
 ## 9. Points that are easy to leave open
 
-1. `gaps` = `none` changes the input: every `M` in a map of trees becomes 0, and in a map of classes it becomes land that is neither tree nor shrub. The rest of the rule is the same. In part A, `M` stays.
+1. `gaps` = `none` changes the input of parts B, C and D: every `M` in a map of trees becomes 0, in a map of classes land that is neither tree nor shrub, and in `loss` and `gain` 0. The rest of the rule is the same. In part A, `M` stays, and it stays in `health`, in density and in height, where `blank` decides. Sizes and contexts are results and are not changed by it.
 2. The ring asks for less than `width`, the circle for at most `circle`.
 3. The ring measures to the nearest point of the other pixel, the circle to its centre. A pixel that shares a corner is at √((w/2)² + (h/2)²) in the ring.
 4. A place beyond the grid has the size of a pixel of row `r` too, and counts in `n`.
 5. A small patch has ring 0 also beside a gap, once its size is known. Its size is known only if no neighbour is `M`.
 6. The size asks for neighbours that are `M` by `join`: with 4 a corner does not count.
 7. In section 5, line 2 comes after line 1 is done for the whole map. Being near a shrub with 2 gives nothing.
-8. In section 6, `loss` = 1 alone has no effect in lines 1 to 5. Only `gain` = 1 says that trees stay.
+8. In section 6, `loss` = 1 alone has no effect in lines 1 to 6. Only `gain` = 1 says that trees stay.

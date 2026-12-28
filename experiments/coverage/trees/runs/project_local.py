@@ -50,7 +50,7 @@ if __name__ == '__main__':
             v = np.where((years[0] == years[1]) | (years[0] == years[2]), years[0], years[1])
             if scale == 10: mine, tie = R.usual_map(*years, 'class'), np.zeros(v.shape, bool)
             else:
-                mine, tie = R.coarser(v, 'class'); assert not (size[mine.shape[0]:] != 255).any() and not (size[:, mine.shape[1]:] != 255).any()
+                mine, tie = R.both_steps(*years, 'class'); assert not (size[mine.shape[0]:] != 255).any() and not (size[:, mine.shape[1]:] != 255).any()
                 tree, size = tree[:mine.shape[0], :mine.shape[1]], size[:mine.shape[0], :mine.shape[1]]      # the code can have an empty row more
             n += tree.size; ties += int(tie.sum()); trees += int(((mine == 1) != (tree == 1))[~tie].sum())
             step = S * scale / 10; w, h, a = R.ground(Y, step, step, tree.shape[0])

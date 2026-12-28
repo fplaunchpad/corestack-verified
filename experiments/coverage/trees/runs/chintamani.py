@@ -43,9 +43,12 @@ if __name__ == '__main__':
     for k in (0, 6): p, q = trees['tree', k] == 1, trees['class', k] == 1; print(f'   from {2017 + k}: trees only by the vote on trees {ha(p & ~q & inside, a):,.0f}, only by the vote on classes {ha(q & ~p & inside, a):,.0f}')
     st = DX * 2.5
     for k in (0, 6):
-        c = np.where((L[k] == L[k + 1]) | (L[k] == L[k + 2]), L[k], L[k + 1]); x = R.coarser(c, 'class')[0]; y = R.coarser(np.where(trees['tree', k] == 1, 6, np.where(trees['tree', k] == 0, 8, 0)), 'tree')[0]
+        (x, _), (y, _) = (R.both_steps(*L[k:k + 3], v) for v in ('class', 'tree'))
         ids25 = watersheds(st, x.shape); w2, h2, a2 = R.ground(Y, st, st, x.shape[0]); trees['25', k], trees['25t', k] = x, y
         print(f'25 m from {2017 + k}: most weight by class {ha((x == 1) & (ids25 > 0), a2):,.0f}, by trees in both steps {ha((y == 1) & (ids25 > 0), a2):,.0f}')
+
+    late = [R.coarser(L[k], 'tree')[0] for k in range(3)]; late = R.usual_map(*(np.where(q == 1, 6, np.where(q == 0, 8, 0)) for q in late), 'tree')
+    print(f'25 m first and then the years, vote on trees, from 2017: {ha((late == 1) & (ids25 > 0), a2):,.0f}, other than years first in {ha((late != trees["25t", 0]) & (ids25 > 0), a2):,.0f}')
 
     print('\n-- patches and ring, 2017 to 2019, ha in the watersheds')
     third = slice(1, None, 3); t3 = trees['tree', 0][third, third]; s3 = DX * 3; i3 = ids[third, third]; w3, h3, a3 = R.ground(Y, s3, s3, t3.shape[0])

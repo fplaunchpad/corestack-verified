@@ -14,7 +14,7 @@ def year(): y = base.copy(); q = rng.random(S) < .15; y[q] = rng.choice([6, 13, 
 Y = [year() for _ in range(6)]; early, late = (R.usual_map(*x, 'tree') for x in (Y[:3], Y[3:]))
 (s1, ring), (s2, _) = (R.patches(np.where(t == M, 0, t), w, h, a) for t in (early, late)); ch = R.change(s1, s2)
 health = rng.choice([M, -1, 0, 1, 3, 5], S); lost = np.where((early == 1) & (late != 1), 3, np.where((early == 1) & (late == 1), 1, 0)); gain = np.where((early != 1) & (late == 1), 3, np.where((early == 1) & (late == 1), 1, 0))
-over = R.overall(lost, gain, health, 'missing')
+over = R.overall(lost, gain, health, 'name')
 def check(name, maps, table, wanted):
     got = A.fast(3, area, ids, maps, table); bad = 0
     for k in range(3):
