@@ -56,7 +56,7 @@ All these intervals overlap.
 **What follows**
 
 - In Bihar and Uttar Pradesh a Sentinel-2 series trained on the survey does better than both maps, though in Bihar its interval overlaps slightly with that of v4. Sentinel-1 adds nothing.
-- **Nothing shows yet that TESSERA sees the season.** The wrong year and the position do as well as the right year.
+- **In this first run nothing shows that TESSERA sees the season.** The wrong year and the position do as well as the right year. With all fields it does show, see below.
 - The folds are too small: position alone reaches 0.70.
 - In Odisha the maps do not separate the two groups. Most cropped fields there are rice, whose greenness is that of the fallow fields in every month, so this may be a matter of what the survey calls a crop.
 - Trained in three regions and scored in Uttar Pradesh, B, D and X get 0.53, 0.61 and 0.58.
@@ -100,6 +100,31 @@ The division fixed in the protocol was the one in which B did worst (134 of 134 
 
 The other tables (all fields, map v3, regions held out) are printed by `errors.py`.
 
+## Does the right winter do better?
+
+[protocol_season.md](protocol_season.md) was committed before this run. `season.py`, 28 December 2026. The same model with inputs of the winter of the survey, 2021-22, and of 2019-20. Mean of five divisions into folds; intervals (95%) from draws of squares.
+
+| | Uttar Pradesh | Bihar | Rajasthan |
+|---|---|---|---|
+| **Errors of map v4 among 250 fields** (random) | (87) | (59) | (22) |
+| TESSERA, right winter / wrong | 192 / 164 | 97 / 92 | 61 / 57 |
+| difference | **+28 (5 to 54)** | +5 (-4 to 20) | +5 (0 to 11) |
+| Sentinel, right winter / wrong | 188 / 160 | 99 / 103 | 58 / 57 |
+| difference | **+28 (7 to 48)** | -4 (-18 to 7) | 0 (-4 to 5) |
+| **Cropped or fallow, area under the ROC curve** | | | |
+| TESSERA, right winter / wrong | 0.79 / 0.69 | 0.72 / 0.71 | 0.80 / 0.74 |
+| Sentinel, right winter / wrong | 0.76 / 0.66 | 0.73 / 0.77 | 0.73 / 0.80 |
+
+**What follows**
+
+- **In Uttar Pradesh TESSERA sees the winter of the survey, beyond the usual use of a field.** This is the case that the protocol names first. Sentinel gains as much.
+- The fields' habit explains most of the rest: with the wrong winter both find nearly twice as many errors as chance.
+- The survey fits the winter 2021-22 better than 2019-20 in Uttar Pradesh. This supports the date that we assumed.
+- In Bihar and Rajasthan neither input shows the winter. Few fields there are of the rarer class: 153 and 75 errors, 23 fallow fields in Rajasthan.
+- The map was made from the winter 2021-22, which could favour the right winter in the count of errors. The area under the ROC curve does not use the map and says the same.
+
+One wrong winter was tried. Years also differ in rain, clouds and images.
+
 ## Limits
 
 - The survey's dates are not documented. Wheat is greenest in February 2022, which fits rabi 2021-22. Other winters were not compared.
@@ -117,7 +142,7 @@ The other tables (all fields, map v3, regions held out) are printed by `errors.p
 
 ## Plan, not run
 
-1. The survey's winter tested against its neighbours, with TESSERA and Sentinel of 2019-20 and 2020-21: does the right year do better? Without this no claim about the season.
+1. How few surveyed fields are enough to find the errors of a map in a new district? Rankings by a model from 25 to 1,000 fields, near and far, against random checking. To be written down first.
 2. A person looks at the first 20 fields of D in each region without knowing the ranking: errors of the map or of the survey?
 3. B+ fixed in a protocol before a survey that we have not seen.
 4. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.
