@@ -40,7 +40,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Repair after the second review: [what a water body or a point lies near](native/near/README.md), 7 calculations, proved, version 2.
 - First review: [the onset and the rain of drought](native/onset/rain/README.md), 5 calculations, proved.
 - Repair after the first review: [the forest maps before the model](native/forest_maps/README.md), 6 calculations of additionality, proved.
-- Proof: [weeks, classes and causes of a drought](experiments/coverage/drought/rule_2.md), sections 7 to 9 (3 calculations). Sections 2 to 6 (5) come after it.
+- First review: [weeks, classes and causes of a drought](native/dry_weeks/README.md), 3 calculations, proved. Sections 2 to 6 of the [rule](experiments/coverage/drought/rule_2.md) (5) come after it.
 - Repair after the second review: [the check of the forest model](native/judged/README.md), 4 calculations of additionality, proved.
 
 ### Waiting on others
