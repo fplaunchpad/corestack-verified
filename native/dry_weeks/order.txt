@@ -1,8 +1,8 @@
-../.tools/vox/verification/library/vox_sequence
-../.tools/vox/verification/library/vox_int_sequence
-../.tools/vox/verification/library/vox_iarray
-../.tools/vox/verification/library/vox_string_view
-../.tools/vox/verification/library/borrow_iarray
+vox/vox_sequence
+vox/vox_int_sequence
+vox/vox_iarray
+vox/vox_string_view
+vox/borrow_iarray
 zones/real_spec
 zones/walk_spec
 zones/maps_spec
@@ -20,3 +20,5 @@ window_laws
 order_laws
 reply_laws
 whole_laws
+unique_laws
+same_laws

@@ -8,8 +8,9 @@ CALM = (0, 0, -1_000_000, -1, -1); BAD = (1, 0, 0, 1000, 1000)
 def season(windows, onset=19, crop=1, sown=80, usual=100, least=2, top=3, calm=CALM): return [5, onset, crop, sown, usual, least, top, 22, *(v for i in range(22) for v in windows.get(i, calm))]
 EARLY = 'before the onset'; NONE = 'the window has no trigger, so its indices are not looked at'; OFF = 'nothing is given without an onset'; NO_CROP = 'without cropland only the weeks in the season are given'
 MARK = 'a value is there, so what stands for none is not looked at'; FULL = 'every class has a week, so what stands for none is not looked at'; YEAR = 'no drought year, so no causes are given'; ANY = 'the season is not known'; KEPT = 'only whether the window counts matters without causes, and it has another trigger'; TWO = 'only class 2 or higher matters without causes, and the two other levels give that'
-ONE = 'each list has one cause, and at least one is given'
+ONE = 'no list has more than one cause, and top is at least 1'
 two = {3: BAD, 9: (0, 1, -2000, 5000, 6000), 15: (1, 0, 0, 9000, 9000)}
+IDLE = 'no window counts, so no level is looked at'; AREA = 'the other area is missing, so the level is normal'
 calm_places = lambda ws: {W(w, j): NONE for w in ws for j in (3, 4)}
 BASES = {
  'weeks': ([1, 22, 1, 0, 25, *[0, 1, 2, 3, 1] * 5], {3: FULL, 5: EARLY, 6: EARLY, 7: EARLY}),
@@ -24,6 +25,8 @@ BASES = {
  'season without cropland': (season(two, crop=0), {i: ANY for i in (1, 3, 4, 5, 6, *range(8, 118))}), 'season without an onset': (season(two, onset=-1), {i: ANY for i in (2, 3, 4, 5, 6, *range(8, 118))}),
  'no drought year': (season({3: (1, 0, 0, 9000, 1000), 12: (1, 0, 0, 1000, 9000)}, least=20, calm=(0, 0, -1_000_000, 1000, 1000)),
    {6: YEAR, W(3, 1): KEPT, W(3, 2): KEPT, W(12, 1): KEPT, W(12, 2): KEPT, W(3, 3): TWO, W(12, 4): TWO, **calm_places([w for w in range(22) if w not in (3, 12)])}),
+ 'no window counts, least 0': (season({}, least=0), {3: IDLE, 4: IDLE, 6: ONE, **calm_places(range(22))}), 'usual area missing': (season(two, usual=-1), {3: AREA, **calm_places([w for w in range(22) if w not in two])}),
+ 'area sown missing': (season(two, sown=-1), {4: AREA, **calm_places([w for w in range(22) if w not in two])}),
  'text': ([6, 2, 1, 0, 1, 0, 1, 2], {}),
 }
 COUNTS = {1: (0, 4), 2: (0, 4), 3: (0, 1), 4: (0, 1), 5: (0, 7), 6: (0,)}

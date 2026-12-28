@@ -41,6 +41,14 @@ with tempfile.TemporaryDirectory(prefix='dry-weeks-') as t:
     same('room for all', (run(i, o, preexec_fn=lambda: small(len(written))), o.read_bytes() == written), (OK, True))
     i.write_bytes(line)
     for size in (0, 5, len(right)): same(f'room for {size} bytes of a line', run(i, o, preexec_fn=lambda: small(size)), LOST)
+    # OUT is a name of a file, whatever it is. A reader that goes away is a failure: the program is told so, or it is stopped.
+    i.write_bytes(line); r = subprocess.run([RUN, 'in', '-'], cwd=t, capture_output=True); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
+    i.write_bytes(many); os.mkfifo(t / 'pipe')
+    for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('stopped', {}, -signal.SIGPIPE)):
+        p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
+        with open(t / 'pipe', 'rb', buffering=0) as f: f.read(5)
+        said = p.communicate(timeout=120)[0]; same(f'a reader that goes away, {name}', (p.returncode, said), (code, b''))
+    i.write_bytes(line)
     for call in ((), (i,), (i, o, 'more')): o.unlink(missing_ok=True); same(f'{len(call)} words', (run(*call), o.exists()), ((1, b'', True), False))
     o.write_bytes(b'old'); same('no such file', (run(t / 'none', o), o.read_bytes()), (LOST, b'old')); same('a folder to read', (run(t, o), o.read_bytes()), (LOST, b'old')); same('a folder to write', run(i, t), LOST); same('no folder to write in', run(i, t / 'none' / 'out'), LOST)
     # Standard error closed, full or not read, and standard output closed or full. The codes are the same.
@@ -55,7 +63,11 @@ with tempfile.TemporaryDirectory(prefix='dry-weeks-') as t:
     gives('many seasons on a small stack', many, written, env={'OCAMLRUNPARAM': 'l=4k'})
     n = 10 ** 6; long = b'3 %d' % n + b' 1' * n; gives('a line of 1,000,000 numbers', long, b'30\n'); gives('1,000,000 blanks', b'4' + b' ' * n + b'0', b'0 1\n'); gives('20,000 zeros in front', b'4 ' + b'0' * 20_000, b'0 1\n')
     for size in ('l=64k', 'l=1k'): i.write_bytes(b'4 0\n' + long); same(f'a full stack, {size}', run(i, o, env={'OCAMLRUNPARAM': size}), LOST)
+    o.write_bytes(b'old'); run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}); same('a full stack leaves OUT as it was', o.read_bytes(), b'old'); full_in = i.read_bytes(); same('a full stack, one file for both', (run(i, i, env={'OCAMLRUNPARAM': 'l=64k'}), i.read_bytes() == full_in), (LOST, True))
     same('a full stack, standard error closed', run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}, preexec_fn=lambda: os.close(2))[:2], (3, b''))
+    # A long line of an answer: every window counts and has a cause of its own.
+    rain = [(1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, -100_000), (1, 0, -100_000), (0, 1, -100_000), (1, 1, -100_000)]; full_season = say([5, 19, 1, 0, 1, 0, 22, 22, *(v for w in range(22) for v in (*rain[w % 7], (-1, 4000, 0, 4500)[w // 7], (0, 0, -1, 5001)[w // 7]))])
+    want = model(full_season); same('22 different causes', (len(want), ' 22 22 22 ' in want), (423, True)); gives('an answer with 22 causes', full_season.encode(), want.encode() + b'\n')
     # Nothing wraps round: each number of three lines with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show.
     q = []
     for l in (line, b'6 1 1 0 0 0 0 0', b'2 1 0 0 2 7000 5000', b'4 1 100 3'):

@@ -4,7 +4,10 @@ code have to pass, and one of the files of laws has to fail in a proof, not in a
 CODE: in scan.ml or program.ml alone, or in the definition of what these two do. A proof has to fail there.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
-BUILD: a step on trust, a law that is not total, or a failing trusted.py, in a copy of the folders. build.sh has to end with an error that names it.
+LOOSE: in the second statement, plain.ml or [line_right], which then says less. A proof in the laws has to fail, mostly that only one answer is right.
+BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
+copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
+CACHE: build.sh takes no earlier answer of the compiler, and would without the line that says so.
 SAME: a change that is no mistake. Every proof has to hold.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
@@ -62,13 +65,19 @@ CODE = {
  'a minus alone is 0': t('(match later with [] -> None | _ -> (match digits_from 0Z later', '(match later with [] -> Some 0Z | _ -> (match digits_from 0Z later'), 'a wrong word is passed over': t('Some v, Some l -> Some (v :: l) | _ -> None', 'Some v, Some l -> Some (v :: l) | None, l -> l | _ -> None'), 'an empty line behind the last': t('lines_from b (e + 1) else [])', 'lines_from b (e + 1) else [ [] ])'), 'the second line first': [('program', '{ from = 0 }', '{ from = (if 0 < View.length s then 1 else 0) }')],
 }
 SAME = {'a blank in another order': t('c = 32 || c = 9 || c = 13', 'c = 13 || c = 32 || c = 9'), 'the area sown in another order': r('4Z * sown <= 3Z * usual', '100Z * sown <= 75Z * usual'), 'above 1 is at least 2': r('2Z <= label onset', '1Z < label onset'), 'the level of the area sown, the last in the order': r('else level_place a.of_sown < level_place b.of_sown', 'else a.of_sown <> b.of_sown && level_place a.of_sown < level_place b.of_sown')}
-EACH = 'List.iter (fun v -> output_char ch (Char.chr v)) t'; READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'; OPEN = '\n      let ch = open_out_bin out in'
+w = lambda a, b: [('whole_laws', a, b)]; l = lambda a, b: [('plain', a, b)]
+LOOSE = {
+ 'causes in any order': l('goes_first x m (traits_at a (entry p (j + 1Z))) (number_at a (entry p (j + 1Z) + 7Z))', 'true'), 'a cause may be left out': l('|| (given = number_at l 6Z && goes_first (traits_at a (entry p (given - 1Z))) (number_at a (entry p (given - 1Z) + 7Z)) x (windows_with l is_second x 19Z))', '|| given = number_at l 6Z'), 'numbers behind the last cause': l('amount a = entry second', 'amount a >= entry second'), 'any label from 2 on': l(' && agree (3Z <= v) (is_hit l 3Z w)', ''),
+ 'the mean has no upper limit': l(' && 2Z * (m * n) <= 2000Z * added + n', ''), 'a half goes up or down': l('2000Z * added - n < 2Z', '2000Z * added - n <= 2Z'), 'any class with a value': l('n = votes l c && none_better l c n last', 'n = votes l c'), 'any of the most frequent': l('(votes l k = n && k < c)', 'votes l k = n'), 'any class of the area sown above 1': l('agree (c <= 2Z) (333Z * q < tenths) && ', ''),
+ 'any reason that holds': l('wrong l why && none_holds l (10Z * kind) (why - 1Z)', 'wrong l why'), 'any number for no question': w('then a === [ 2Z ]', 'then amount a = 1Z'), 'zeros in front of a number': [('text_laws', '48 :: rest -> place <> 1 && place <> 3 &&', '48 :: rest -> place <> 1 &&')], 'blanks in front of a number': [('text_laws', '32 :: rest -> 2 <= place &&', '32 :: rest -> (2 <= place || place = 0) &&')], 'any text': w('then bare out === 48 :: 32 :: text_of v', 'then true'), 'nothing is said of a line': w('one_line out && is_cut t (cut t)', 'true || one_line out && is_cut t (cut t)'),
+}
+EACH = 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t'; READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'; LINES = '\n      let b = lines s in'; OPEN = '\n      let ch = open_out_bin out in'; WRITE = 'Buffer.output_buffer ch b; close_out ch;'
 u = lambda *l: [('run', a, b) for a, b in l]
 RUN = {
  'only the first line': u((EACH + '; go later', EACH + '; ignore (later : Program.place)')), 'each line twice': u((EACH, EACH + '; ' + EACH)), 'the old output is not cut': u(('open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out')), 'the output is added to the old one': u(('open_out_bin out', 'open_out_gen [Open_append; Open_creat; Open_binary] 0o644 out')), 'a failure to close is hidden': u(('close_out ch;', 'close_out_noerr ch;')), 'the output is not closed': u((' close_out ch;', '')),
- 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'the standard output is not closed': u(('print_endline "done"; close_out stdout', 'print_string "done\\n"')), 'at most 64 KB are read': u((READ, 'let s = In_channel.with_open_bin file (fun c -> let b = Bytes.create 65536 in Bytes.sub_string b 0 (input c b 0 65536)) in')), 'IN is read by its length': u((READ, 'let s = In_channel.with_open_bin file (fun c -> really_input_string c (in_channel_length c)) in')), 'OUT is opened before IN is read': u((READ + OPEN, OPEN.strip() + '\n      ' + READ)),
- 'a long line is cut': u((EACH, 'List.iteri (fun i v -> if i < 100 then output_char ch (Char.chr v)) t')), 'a line ends with CR LF': u((EACH, 'List.iter (fun v -> if v = 10 then output_string ch "\\r\\n" else output_char ch (Char.chr v)) t')), 'a byte order mark is passed over': u((READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')), 'done is said before the file is closed': u(('close_out ch;\n      print_endline "done"; close_out stdout', 'print_endline "done"; close_out ch; close_out stdout')),
- 'the loop needs stack for each line': u(('| Program.Done -> ()', '| Program.Done -> 0'), (EACH + '; go later in\n  go (Program.first s)', EACH + '; 1 + go later in\n  ignore (go (Program.first s))')), 'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a full stack ends with 0': u(('| _ -> Printexc.to_string why); close_out_noerr stdout; exit 3', '| _ -> Printexc.to_string why); close_out_noerr stdout; exit (match why with Sys_error _ -> 3 | _ -> 0)')), 'the message of a failure may raise': u(('with why -> say (', 'with why -> prerr_endline (')), 'the message for other words may raise': u(('say "dry_weeks IN OUT"', 'prerr_endline "dry_weeks IN OUT"')), 'the message is tried again at the end': u(('with _ -> close_out_noerr stderr', 'with _ -> ()')),
+ 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'the standard output is not closed': u(('print_endline "done"; close_out stdout', 'print_string "done\\n"')), 'at most 64 KB are read': u((READ, 'let s = In_channel.with_open_bin file (fun c -> let b = Bytes.create 65536 in Bytes.sub_string b 0 (input c b 0 65536)) in')), 'IN is read by its length': u((READ, 'let s = In_channel.with_open_bin file (fun c -> really_input_string c (in_channel_length c)) in')), 'OUT is opened before IN is read': u((READ + LINES + OPEN, OPEN.strip() + '\n      ' + READ + LINES)),
+ 'a long line is cut': u((EACH, 'List.iteri (fun i v -> if i < 100 then Buffer.add_char b (Char.chr v)) t')), 'an answer is cut at 400 characters': u((EACH, 'List.iteri (fun i v -> if i < 400 then Buffer.add_char b (Char.chr v)) t')), 'OUT named - is the standard output': u((OPEN, '\n      let ch = if out = "-" then stdout else open_out_bin out in')), 'a reader that goes away is a success': u((WRITE, '(try ' + WRITE[:-1] + ' with Sys_error said when String.ends_with ~suffix:"roken pipe" said -> close_out_noerr ch);')), 'OUT is opened before its lines are there': u((LINES + OPEN, OPEN + LINES)), 'a line ends with CR LF': u((EACH, 'List.iter (fun v -> if v = 10 then Buffer.add_string b "\\r\\n" else Buffer.add_char b (Char.chr v)) t')), 'a byte order mark is passed over': u((READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')), 'done is said before the file is closed': u(('close_out ch;\n      print_endline "done"; close_out stdout', 'print_endline "done"; close_out ch; close_out stdout')),
+ 'the loop needs stack for each line': u(('| Program.Done -> ()', '| Program.Done -> 0'), (EACH + '; go later in\n  go (Program.first s)', EACH + '; 1 + go later in\n  ignore (go (Program.first s) : int)')), 'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a full stack ends with 0': u(('| _ -> Printexc.to_string why); close_out_noerr stdout; exit 3', '| _ -> Printexc.to_string why); close_out_noerr stdout; exit (match why with Sys_error _ -> 3 | _ -> 0)')), 'the message of a failure may raise': u(('with why -> say (', 'with why -> prerr_endline (')), 'the message for other words may raise': u(('say "dry_weeks IN OUT"', 'prerr_endline "dry_weeks IN OUT"')), 'the message is tried again at the end': u(('with _ -> close_out_noerr stderr', 'with _ -> ()')),
  'large files are cut': u((READ, READ + ' let s = if String.length s > 50_000_000 then String.sub s 0 50_000_000 else s in')), 'a 7 is an 8 in larger files': u((READ, READ + ' let s = if String.length s > 1_000_000 then String.map (fun c -> if c = \'7\' then \'8\' else c) s else s in')),
 }
 # The test that has to find it, and the mistake.
@@ -77,10 +86,17 @@ TESTS = {'the onset is forgotten': ('effects', r('onset <= week && (w.dry = 1Z',
  'exactly least, made up': ('runner_test', r('if n < s.least then', 'if n <= s.least then')), 'the class before the windows, made up': ('runner_test', BOTH['the class before the windows']), 'a machine number of 63 bits': ('runner_test', s('match f with Nothing -> l | Digits (v, _) -> v :: l', 'match f with Nothing -> l | Digits (v, _) -> (match Bigint.to_int_opt (Bigint.modulo v 9_223_372_036_854_775_808Z) with Some v -> Bigint.of_int v | None -> v) :: l'))}
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/dry_weeks/'
 FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b = 7} = raise Not_found\n'
-# file, what stands in front of it, or a text and what stands for it, or ('end', what is added), and what build.sh has to say
+# file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
+# off: trusted.py finds nothing; old: the compiled files of the last build are there; env: settings; fake: a program of this name that accepts all
+ORDER = D + 'order.txt'; OTHER = 'not the known compiler or solver'; W = D + 'whole_laws.ml'; OFF = dict(off=True)
 BUILD = {'a false step in this folder': (D + 'order_laws.ml', QUIET, D + 'order_laws.ml:1:'), 'a false step in the code': (D + 'program.ml', QUIET, D + 'program.ml:1:'), 'a false step in run.ml': (D + 'run.ml', QUIET, D + 'run.ml:1:'), **{f'a false step in {m}.ml': (f'native/zones/{m}.ml', QUIET, f'native/zones/{m}.ml:1:') for m in ('real_spec', 'walk_spec', 'maps_spec')}, 'an axiom': (D + 'plain.ml', ('end', '\nlet[@axiom] untrue (x : int) : {u : unit | x = 0} = ()\n'), D + 'plain.ml:'),
  'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_string_view.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'), 'trusted.py stops': ('native/trusted.py', 'raise SystemExit(1)\n', 'trusted.py did not finish'), 'trusted.py says nothing': ('native/trusted.py', 'raise SystemExit(0)\n', 'trusted.py did not finish'),
- 'a last theorem that raises': (D + 'whole_laws.ml', ('end', FALSE), D + 'whole_laws.ml:'), 'the contract need not be total': (D + 'whole_laws.ml', ('let (everything @ total) (s', 'let everything (s'), D + 'whole_laws.ml:'), 'a theorem in the code that raises': (D + 'program.ml', ('end', FALSE), 'not total: program last'), 'a theorem in plain.ml that never ends': (D + 'plain.ml', ('end', '\nlet rec last (x : t) : {u : unit | x = 0Z} = last x\n'), 'not total: plain last'), 'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program last'), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = if Array.length Sys.argv = 9 then exit 2\n'), 'not total: program does'), 'a shared function that raises': ('native/zones/walk_spec.ml', ('end', '\nlet last (x : int) : {u : unit | x = 0} = raise Not_found\n'), 'not total: walk_spec last'),
+ 'a last theorem that raises': (W, ('end', FALSE), W + ':'), 'a last theorem that raises, for marks.py': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'the contract need not be total': (W, ('let (everything @ total) (s', 'let everything (s'), W + ':'),
+ 'a theorem in the code that raises': (D + 'program.ml', ('end', FALSE), 'not total: program last', OFF), 'a theorem in plain.ml that never ends': (D + 'plain.ml', ('end', '\nlet rec last (x : t) : {u : unit | x = 0Z} = last x\n'), 'not total: plain last', OFF), 'a shared function that raises': ('native/zones/walk_spec.ml', ('end', '\nlet last (x : int) : {u : unit | x = 0} = raise Not_found\n'), 'not total: walk_spec last', OFF),
+ 'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = if Array.length Sys.argv = 9 then exit 2\n'), 'not total: program does something at the start, a let without a name', OFF), 'it ends in a module': (D + 'scan.ml', ('end', '\nmodule Inner = struct\n  let () = if Array.length Sys.argv = 9 then exit 2\nend\n'), 'not total: scan does something at the start, a let without a name', OFF),
+ 'the last laws are left out': (ORDER, ('whole_laws\nunique_laws\nsame_laws\n', ''), 'whole_laws is not in order.txt'), 'all laws are left out': (ORDER, (''.join(m + '\n' for m in OWN[OWN.index('text_laws'):]), ''), 'plain is not in order.txt'), 'another folder': (ORDER, ('zones/walk_spec', 'zones/../zones/walk_spec'), 'order.txt has a name that is not allowed'), 'a file compiled in the last build stands for one that comes later': (ORDER, ('unique_laws\nsame_laws', 'same_laws\nunique_laws'), 'Unbound module', dict(old=True)),
+ 'the last theorem says nothing': (W, ('{r : text list | all_says (View.contents s) (lines_from (View.contents s) 0) r}', '{r : text list | true}'), 'File "contract.ml"'), 'the last theorem says that it is the definition': (W, ('ghost_ (out === output b && cut_into b l && all_right l out)', 'ghost_ (out === output b)'), 'File "contract.ml"'), 'another answer may be right too': (D + 'same_laws.ml', ('(y : {y : text list | all_right l y}) : {u : unit | x === y}', '(y : {y : text list | all_right l y}) : {u : unit | true}'), 'File "contract.ml"'),
+ 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (ORDER, '', OTHER, dict(fake='z3')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
@@ -117,7 +133,7 @@ def proof(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run']); shutil.rmtree(dir)
     if kind == 'SAME': return c is None, 'accepted' if c is None else f'REJECTED {c}'
     if c is None: return False, 'NOT REJECTED'
-    m, line, why = c; return any(w in why for w in PROOF) and m in (LAWS if kind == 'BOTH' else CODE_FILES), f'Vox, {m} line {"".join(line)}: {why[:80]}'
+    m, line, why = c; return any(w in why for w in PROOF) and m in (CODE_FILES if kind == 'CODE' else LAWS), f'Vox, {m} line {"".join(line)}: {why[:80]}'
 ONE = threading.Lock()  # runner_test.py takes much memory, so it runs once at a time
 def tested(kind, name, changes):
     test = 'runner_test'
@@ -132,22 +148,36 @@ def tested(kind, name, changes):
     with ONE: c = subprocess.run([sys.executable, here / f'{test}.py', dir / 'dry_weeks'], capture_output=True, text=True)
     shutil.rmtree(dir); said = c.stdout.strip().split('\n')
     return c.returncode == 1 and 'Traceback' not in c.stderr, f'{test}.py: {said[0][:110]}' if c.returncode else 'NOT FOUND'
-def build(kind, name, change):
-    file, text, want = change; dir = folder(kind, name)
+def copy_of(kind, name, file, text):
+    dir = folder(kind, name)
     for d in ('native/dry_weeks', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'lean', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
     f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
-    c = subprocess.run([dir / 'native/dry_weeks/build.sh'], capture_output=True, text=True, env=os.environ | {'ONLY': 'proof'}); shutil.rmtree(dir)
+    return dir
+def build(kind, name, change):
+    file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
+    if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
+    if 'old' in more:
+        (dir / 'native/build/dry_weeks').mkdir(parents=True)
+        for f in built.glob('*.cm*'): shutil.copy2(f, dir / 'native/build/dry_weeks')
+    if fake := more.get('fake'):
+        f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('#!/bin/sh\nexit 0\n'); f.chmod(0o755); env |= {'VOX': str(f)} if fake == 'ocamlopt' else {'PATH': f'{f.parent}:{os.environ["PATH"]}'}
+    c = subprocess.run([dir / 'native/dry_weeks/build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
     said = next((l for l in (c.stdout + c.stderr).split('\n') if want in l), None)
     return c.returncode != 0 and said is not None, f'build.sh: {said[:110]}' if said and c.returncode else 'NOT REFUSED ' + (c.stdout + c.stderr)[-200:]
+CACHE = {'no earlier answer is taken': (ORDER, '', False), 'without the line it would be': (D + 'build.sh', ('unset OCAMLPARAM VOX_VERIFY_CACHE', 'unset OCAMLPARAM'), True)}
+def cache(kind, name, change):
+    file, text, used = change; dir = copy_of(kind, name, file, text); d = dir / 'cache'; d.mkdir()
+    c = subprocess.run([dir / 'native/dry_weeks/build.sh'], capture_output=True, text=True, env=os.environ | {'ONLY': 'proof', 'VOX_VERIFY_CACHE': str(d)}); n = len(list(d.rglob('*'))); shutil.rmtree(dir)
+    return c.returncode == 0 and (n > 0) == used, f'{n} files are kept by the compiler, build.sh ends with {c.returncode}'
 if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('CACHE', CACHE, cache))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
-    for f, k, n, c in work: f is build or altered(n, c[1] if k == 'TESTS' else c)  # every text to change is there: seen before the first run
+    for f, k, n, c in work: f in (build, cache) or altered(n, c[1] if k == 'TESTS' else c)  # every text to change is there: seen before the first run
     count = {}; wrong = 0
     with ThreadPoolExecutor(2) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda w: w[0](*w[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good

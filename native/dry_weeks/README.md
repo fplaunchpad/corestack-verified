@@ -3,8 +3,8 @@
 The [rule](../../experiments/coverage/drought/rule_2.md) in Vox, sections 7, 8 and 9 with section 1 and what section 10 says about them, with all arguments: how many weeks of a season are in each drought class, how often and how strong; the most frequent class of an index over a season; and the causes of the drought windows of a season. These are entries 68, 70 and 71 of the catalogue. Sections 2 to 6 are not here.
 
 ```
-native/dry_weeks/build.sh             # proves everything, links the runner and tests it, about 1 min
-python3 -I native/dry_weeks/breaks.py # deliberate mistakes, two at a time, about 25 min
+native/dry_weeks/build.sh             # proves everything, links the runner and tests it, about 75 s
+python3 -I native/dry_weeks/breaks.py # deliberate mistakes, two at a time, about 30 min
 ```
 
 ## Input and output
@@ -40,7 +40,7 @@ An answer begins with 0. Any other line is one number, which says why the questi
 | 50 to 55 | *Windows*, *Onset*, *Flag*, *Value*, *Least*, *Top* |
 | 60, 61, 62 | class not from 1 to 3; a trigger not 0 or 1, or no trigger; a level not from 0 to 2 |
 
-The first reason in this order is given. The program prints `done` and ends with 0, also when questions were refused. It ends with 3 when a file cannot be read or written or the stack is full, and OUT can then be there in part. It ends with 1 for other words. When standard error is closed the message is lost and the code is the same. No code stands for a refusal. A 2 is none of its codes: the system of OCaml ends a program with 2 when it cannot go on.
+The first reason in this order is given. The program prints `done` and ends with 0, also when questions were refused. It ends with 3 when a file cannot be read or written or the stack is full, and OUT can then be there in part. OUT is opened when all its lines are there, so a full stack leaves it as it was. IN and OUT can be one file, and then a full disk or a failure to write loses the input. It ends with 1 for other words. When standard error is closed the message is lost and the code is the same. No code stands for a refusal. A 2 is none of its codes: the system of OCaml ends a program with 2 when it cannot go on.
 
 ## Files
 
@@ -49,13 +49,14 @@ The first reason in this order is given. The program prints `done` and ends with
 | [rule_spec.ml](rule_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml) | the definition: the figures; reading, refusing and answering a question; characters. The first two are also the code |
 | [scan.ml](scan.ml), [program.ml](program.ml) | the code that reads a line from its end, and that goes from line to line |
 | [plain.ml](plain.ml) | the second statement, about the numbers of a line and of its answer. The first half of [whole_laws.ml](whole_laws.ml) and parts of [text_laws.ml](text_laws.ml) say the same for characters |
-| the `_laws` files | that both say the same |
+| the `_laws` files | that both say the same; [unique_laws.ml](unique_laws.ml) and [same_laws.ml](same_laws.ml) that the second allows one answer only |
+| [build.sh](build.sh) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [marks.py](marks.py), [breaks.py](breaks.py) | tests, and what looks at the proofs |
 | [run.ml](run.ml) | opens files and writes, not proved |
 
 ## Proved
 
-**One contract**, `everything` in [whole_laws.ml](whole_laws.ml), for every input, accepted or refused, from its characters to the lines that are given out. It asks the program for one line after the other until there is none, as `run.ml` does. The lines that come are those of the definition (`output`), and each is right by the second statement (`line_right`): as many as the input has, and in the same order. The input is cut into lines without a loss (`cut_into`). All proved code is total: it ends, and raises nothing, as long as there is memory and stack.
+**One contract**, `everything` in [whole_laws.ml](whole_laws.ml), which [build.sh](build.sh) writes out again as `contract` and has proved from it, for every input, accepted or refused, from its characters to the lines that are given out. It asks the program for one line after the other until there is none, as `run.ml` does. The lines that come are those of the definition (`output`), and each is right by the second statement (`line_right`): as many as the input has, and in the same order. The input is cut into lines without a loss (`cut_into`). All proved code is total: it ends, and raises nothing, as long as there is memory and stack.
 
 `line_right` says of a line and what is given out for it, that it has one line feed, at its end, and that it is
 
@@ -86,7 +87,9 @@ The numbers of an answer are those that a reader finds who cuts the line as an i
 | text | each word letter by letter, by the places in the alphabet |
 | refusals | the numbers just outside the range |
 
-So the answer is fixed by the second statement alone. That it is, by going through the table, is an argument on paper and no theorem.
+**One answer only.** `only_one` in [same_laws.ml](same_laws.ml): two lists of lines that are both right by the second statement for the same input are equal, character by character. So the second statement alone fixes what is given out, for all six questions, refusals and lines that are no question. On the way, two answers in numbers for one accepted line are equal, at most one reason fits (`one_answer` and `one_reason` in [unique_laws.ml](unique_laws.ml)), and a text that is `neat` is the one that is written for its numbers. The first two were proved by a reviewer of version 1.
+
+By reading only: that the second statement says what the rule says. Where both statements misread the rule in the same way, no proof fails, and only the examples can show it.
 
 **Shared by both statements**: `lines_from` and `cut`, which cut the input into lines and words. Of each a law says what it is: glued together the pieces are the text, and none has a line feed or a blank (`cut_into`, `is_cut`). `append` is used in the first of these. Whole numbers and lists are those of Vox.
 
@@ -96,8 +99,8 @@ So the answer is fixed by the second statement alone. That it is, by going throu
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 340 checks, compares OUT byte for byte. Among them are one file for IN and OUT, a pipe on either side, a full disk at several sizes, a longer file from before, standard error closed, full or not read, no room for `done`, 6,000,000 lines, 3,000,000 lines with 1,024 words of stack, a line of 1,000,000 numbers, and a full stack. Each of the 256 bytes stands in three places of a line. A fault that shows only for other sizes would not be found.
-- Stack and memory, of which the proofs say nothing. What happens without memory was not tested.
+- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 347 checks, compares OUT byte for byte. Among them are one file for IN and OUT, a pipe on either side, a full disk at several sizes, a longer file from before, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, OUT named `-`, an answer of 423 characters with 22 causes, 6,000,000 lines, 3,000,000 lines with 1,024 words of stack, a line of 1,000,000 numbers, and a full stack, also with one file for both. Each of the 256 bytes stands in three places of a line. A fault that shows only for other sizes would not be found: the largest input is about 60 MB, so a cut at 128 MB or at 10,000,000 lines would pass.
+- Stack and memory, of which the proofs say nothing. Without memory the program should end with 3. That was not tested, so a version that ends with 0 would pass.
 - `examples.py`: 279 lines worked out by hand. They are all examples of sections 7, 8 and 9, and others for ties, for both sides of each limit, for each reason and for pairs of reasons.
 - `model.py`, the rule once more in Python on fractions: 50,000 made-up questions with few different values, so that ties and limits are common. No line differs. The same author wrote it, so it finds slips and no wrong reading.
 - `effects.py`: below.
@@ -107,13 +110,14 @@ So the answer is fixed by the second statement alone. That it is, by going throu
 |---|---|---|
 | in the definition, and in the code too | 175 | a file of laws, in Vox |
 | in the code alone, or in the definition of its part alone | 18 | the contract of the code, in Vox |
-| in `run.ml` | 25 | `runner_test.py` |
+| in the second statement, which then says less | 15 | a file of laws, in Vox; 14 of them in the proofs that one answer is right |
+| in `run.ml` | 29 | `runner_test.py` |
 | in a program built without the laws | 15 | the test that is named: 6 `effects.py`, 6 `examples.py`, 3 `runner_test.py` |
-| steps on trust, laws that are not total, `trusted.py` that fails | 18 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, another compiler or solver, `trusted.py` that fails | 30 | `build.sh` |
 
-Four changes that are no mistake are accepted. That a proof fails does not show that the law is false.
+Four changes that are no mistake are accepted. That a proof fails does not show that the law is false. Two more runs show that `build.sh` takes no earlier answer from the cache of Vox, and that without its line for this it would.
 
-It was not compared with a second program by another author, and has seen no real season.
+It has seen no real season.
 
 ### Beside a second program
 
@@ -121,7 +125,7 @@ It was not compared with a second program by another author, and has seen no rea
 
 ### Inputs that do not change an answer
 
-A proof cannot show that an input was left out of every statement. `effects.py` changes each number of 16 questions alone, and looks for another answer that is no refusal. It ends with an error when the numbers without one are not exactly these:
+A proof cannot show that an input was left out of every statement. `effects.py` changes each number of 19 questions alone, and looks for another answer that is no refusal. It ends with an error when the numbers without one are not exactly these:
 
 | Number | Why the rule wants that |
 |---|---|
@@ -130,10 +134,12 @@ A proof cannot show that an input was left out of every statement. `effects.py` 
 | `empty`, when each figure has a week or a value | it says only what stands for none |
 | `limits`, for the SPI or without any value | SPI has the same classes for both |
 | VCI and MAI of a window without a trigger | such a window does not count |
+| both areas, when no window counts (and `least` is 0, or no year would be one of drought) | no level is looked at |
+| the area sown when the usual area is missing or 0, and the usual area when the area sown is missing | the level is normal |
 | `top` in a season that is no drought year, or when no list has more than one cause | no cause is left out |
 | in a season that is no drought year: another trigger beside one that is there, and a level beside two that make class 2 | only whether the window has class 2 or more matters for the weeks |
 
-They are read and refused all the same when out of range. A test with 16 questions does not show that a number matters wherever it should. The second statement does.
+They are read and refused all the same when out of range. A test with 19 questions does not show that a number matters wherever it should. The second statement does.
 
 ## How the rule was read
 
@@ -157,10 +163,12 @@ They are read and refused all the same when out of range. A test with 16 questio
 
 Vox and Z3, the OCaml compiler and its system, and the array library of Vox with its view of a string, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested. `build.sh` ends with an error
 
-- when [trusted.py](../trusted.py) does not come to its end, or finds another step in this folder or in the three shared files that are compiled, and
-- when `marks.py` finds a function of these files that is not total, by asking the compiler, or in this folder a constant or a step that would run when the program starts.
+- when [trusted.py](../trusted.py) does not come to its end, or finds another step in this folder or in the three shared files that are compiled,
+- when `marks.py` finds a function of these files that is not total, by asking the compiler, or in this folder a constant or a step that would run when the program starts, also inside a module,
+- when the contract or `only_one` says less than what is written out in `build.sh`, or a file of the proof is not in `order.txt`, or a name there leads to another folder, and
+- when the compiler, `areas/voxc` or Z3 is not the one with the known checksum. `OTHER_VOX=1` allows another, and the last line then says so.
 
-`areas/voxc`, `trusted.py` and `marks.py` themselves are not checked.
+It clears the files of the last build first, and uses no cache of Vox. `build.sh`, `trusted.py` and `marks.py` themselves are not checked. [total.py](../total.py) finds nothing here either. It is not used in place of `marks.py`, as it lets constants pass, and code that is not total.
 
 ## Library and speed
 
@@ -172,6 +180,6 @@ Vox and Z3, the OCaml compiler and its system, and the array library of Vox with
 | `levels` | machine numbers; the side of a limit it has | Bigint values |
 | `rounding` | the same | a form in Bigint |
 
-`scan.ml`, `text_spec.ml`, `program.ml`, `text_laws.ml` and `run.ml` come from [native/near](../near/README.md) with changes. `marks.py` comes from [native/judged](../judged/README.md).
+`scan.ml`, `text_spec.ml`, `program.ml`, `text_laws.ml` and `run.ml` come from [native/near](../near/README.md) with changes. `marks.py` and the check of the compiler come from [native/judged](../judged/README.md).
 
-A file of 45 MB with 100,000 questions of section 9 takes about 13 s on a Mac mini that was also doing other work. The whole input is in memory, and lists of Bigint are slower than arrays of machine numbers. Nothing was done for speed.
+A file of 45 MB with 100,000 questions of section 9 takes about 13 s on a Mac mini that was also doing other work. The whole input and output are in memory, and lists of Bigint are slower than arrays of machine numbers. Nothing was done for speed.
