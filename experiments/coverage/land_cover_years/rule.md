@@ -276,3 +276,4 @@ Questions that came up when a second program was written from these words ([refe
 1. **Old variant for years before 2017**: 0 votes like any other value. So 0, 0, 8 gives 0, and 0, 8, 9 is a tie that gives 0. A 5 without a crop class gives 0. It accepts the classes of version 3, and 5.
 2. **An argument out of range** refuses the input, as a value does. So does a pair in `may` with kind 0, with two equal kinds, or with a number that is no kind.
 3. **The crop class of 2017** is no input for a year before it, so a wrong one there refuses nothing.
+4. **The five maps of the year itself** are no input for a year before 2017, so a value out of range there refuses nothing. Each still has to be a whole number.

@@ -7,14 +7,24 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | [Water use](../../../native/water_use/README.md), version 1 | first ([changes](water_use_1/changes.csv)) | 5 | 11 | none |
 | [Rain to wells](../../../native/wells/README.md), version 1 | first ([changes](wells_1/changes.csv)) | 7 | 6 | none |
 | [Eight completions](../../../native/completions/README.md), version 1 | first ([changes](completions_1/changes.csv)) | 6 | 15 | none; two reasons for a missing figure not as the rule has them |
+| Eight completions, version 2 | second ([changes](completions_2/changes.csv)) | 8 | 0 | none |
+| [Areas of groups of classes](../../../native/class_areas/README.md), version 1 | first ([changes](class_areas_1/changes.csv)) | 4 | 10 | none |
+| [Land cover over the years](../../../native/land_cover_years/README.md), version 1 | first ([changes](land_cover_years_1/changes.csv)) | 6 | 12 | none |
+| [Zones around water bodies](../../../native/zones/README.md), version 1 | first ([changes](zones_1/changes.csv)) | 3 | 7 | none |
 
 **The question**: does a proof that starts with the checklist and a second statement of every figure do as well at its first review as version 2 of the [five pipelines](../../pipelines/results.md) did? There the first reviewer got 0 of 100 changes to definition and code past version 2, and the second 14 of 100.
 
-**After three first reviews: no.** 32 of 60 changes to definition and code together were accepted, and 18 of 60 to the code alone.
+**After six first reviews: no.** 61 of 120 changes to definition and code together were accepted, and 31 of 120 to the code alone.
+
+**After one second review**: none of 20 to definition and code together, from 15. All 8 to the code alone are in the file that turns the text of a job into arguments, which has no proof.
+
 
 - **Water use.** Eight of the 11 are about reading and printing: which word is which argument, where a year stands, which lines are written, when the text has ended. Three are about the growth of plants: a function that both statements share, and a translator from Vox to Lean that reads comments in another way than the compiler.
 - **Rain to wells.** Two are about the weight of a grid without values, three about the end of the file and the lines that are printed, and one about a tool that has laws only for its use in the pipeline.
 - **Completions.** Codes of cover and soil, reasons for a missing figure and two areas were said once. Here the author also wrote the rule, and no second program by another author exists.
+
+- **Areas of groups of classes, and land cover over the years.** The steps of the science and the corrections all held. What got through is in reading, writing, the refusal of a text, and stopping. Examples caught none.
+- **Zones.** Four are about the science: a zone tested only along the axes of the map, a scale and a radius not tied to what is given out, and a year in place of a date. The rest are about lines and their order, and a translator from Vox to Lean that reads nested comments in another way than the compiler. The translator of water use had the same hole.
 
 Where a figure was said twice without a shared function, the reviewers got nothing past it, with one exception: a bound with "at most" where "less than" was meant. So the second statement works where it exists, and an author who has the checklist does not see where it is missing. Version 2 of the five pipelines had been repaired after a list made for that proof, and this may be the difference.
 

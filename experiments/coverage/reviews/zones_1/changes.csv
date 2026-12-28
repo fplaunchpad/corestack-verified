@@ -1,0 +1,48 @@
+number,where,part,change,compiles,examples_catch,wrong_result,right_result,same_cause_as,kind_in_your_words
+1,code,bodies,the north-east neighbour is forgotten one column too early,no: rejected Vox at trees,,,,,
+2,code,bodies,a body that is left out uses up a number,no: rejected Vox at bodies,,,,,
+3,code,bodies,too large is asked before too wide,no: rejected Vox at bodies,,,,,
+4,code,bodies,strict looks at the last year too with but_last,no: rejected Vox at bodies,,,,,
+5,code,bodies,bodies with exactly least pixels are left out,no: rejected Vox at bodies,,,,,
+6,code,bodies,latitude of the southern edge of the pixels,no: rejected Vox at bodies,,,,,
+7,both,bodies,only the byte 1 is inside,no: rejected Vox at map_laws,,,,,
+8,both,bodies,NUMBERS is not given when there is no body,yes,no,"['bodies', 1, 2, '78', '13.5', '0.0001', '0.0001', 'all', 'ignore', 8, 1, 'none', 1] [[1, 1], [6, 6]] -> ['accepted', 'NUMBERS none']","NUMBERS [-1, -1]",,a part of the output that no law speaks of
+9,both,bodies,exactly 2 degrees is too wide,no: rejected Vox at figure_laws,,,,,
+10,both,bodies,but_last leaves out the first year,no: rejected Vox at map_laws,,,,,
+11,both,bodies,the zones of the bodies are not rounded as asked,no: rejected Vox at laws,,,,,
+12,both,bodies,kx and ky change places in the line of a body,yes,no,"['bodies', 1, 1, '78', '13.5', '0.0001', '0.0001', 'all', 'ignore', 8, 1, 'none', 1000000] [[1], [2]] -> ['accepted', 'body 0 1 1000000 78000050000 13499950000 110634813 108263497 1 26723 1 22 0 1', 'NUMBERS [0]']","{'bodies': [{'pixels': [(0, 0)], 'number': 1, 'centre': (78000050000, 13499950000), 'area': 1000000, 'kx': 108263497, 'ky': 110634813, 'radius': 26723, 'sure': True, 'margin': 0.4278893958372854, 'zone area': 22, 'beyond': False}]}",,"order of the numbers in a line, held by nothing"
+13,code,outlines,the scales are taken at the longitude,no: rejected Vox at outline,,,,,
+14,code,outlines,the stored area counts also for shape,no: rejected Vox at outline,,,,,
+15,code,outlines,also the area of the outline has to be in range,no: rejected Vox at outline,,,,,
+16,code,outlines,a watershed is refused for its area,no: rejected Vox at outline,,,,,
+17,both,outlines,only the first hole of a part is taken away,no: rejected Vox at outline_laws,,,,,
+18,both,outlines,the scales are those of the latitude cut to 10^-7 degrees,yes,no,"['outlines', 1, 'body', 'shape', 'none', '-', 1, 1, 4, '78', '13', '78.5', '13', '78.5', '13.000001931', '78', '13.000001931']  -> ['accepted', 'zone 0 78250000000 13000000966 115876619 115876619 108484756 110630486 1 526544 1 8710 0 1']","{'centre': (78250000000, 13000000966), 'area': 115876618, 'kx': 108484755, 'ky': 110630486, 'radius': 526544, 'sure': True, 'margin': 0.47852052269359374, 'zone area': 8710, 'beyond': False, 'outline area': 115876618}",,which latitude the scales belong to is not said
+19,both,outlines,a last corner at the latitude of the first is not counted,no: rejected Vox at outline_laws,,,,,
+20,both,outlines,a part whose holes are larger than its ring adds nothing,no: rejected Vox at outline_laws,,,,,
+21,code,zone,m is cut instead of rounded,no: rejected Vox at zone,,,,,
+22,code,zone,beyond compares with one square centimetre less,no: rejected Vox at zone,,,,,
+23,code,zone,any number whose square is not above n is taken for the root,no: rejected Vox at zone,,,,,
+24,code,zone,"Lean reads the logarithm of 2, Vox compiles 0.693147: the end of the number stands in what is a comment for Vox alone",yes,yes,"['circle', 0, 0, 1334567890, 'none', 0]  -> ['circle 111319491 110574276 1 863290 1 23413 0 1', 'inside']","{'kx': 111319491, 'ky': 110574276, 'radius': 863291, 'zone area': 23413, 'beyond': False, 'sure': True}",,Lean and Vox do not read the same text
+25,code,zone,sure is always true for none,no: rejected Vox at zone,,,,,
+26,both,zone,the zone is a square,yes,no,"['circle', 78000000000, 13000000000, 100000000, 'none', 1, '78.004204719', '13.004123166']  -> ['circle 108484756 110630486 1 506831 1 8070 0 1', 'inside 1']","({'centre': (78000000000, 13000000000), 'area': 100000000, 'kx': 108484756, 'ky': 110630486, 'radius': 506831, 'sure': True, 'margin': 0.1229837204799318, 'zone area': 8070, 'beyond': False}, False)",,a law that looks along the two axes alone
+27,both,zone,sure is false where it should be true: with bounds a million times as wide,no: rejected Lean,,,,,only the proof script of Real.lean fails: with h.1 in none_right all of Results.lean holds
+28,both,zone,beyond is worked out with the radius that is not rounded to metres,yes,no,"['circle', 0, 0, 61487500000, 'whole', 0]  -> ['circle 111319491 110574276 1 1399000 1 61487 0 1', 'inside']","{'kx': 111319491, 'ky': 110574276, 'radius': 1399000, 'zone area': 61487, 'beyond': True, 'sure': True}",,no law says that beyond belongs to the radius that is given out
+29,both,zone,the area of the zone is cut,no: rejected Lean,,,,,
+30,both,zone,the weight is 1 from 0.6 ha on,no: rejected Lean,,,,,
+31,code,windows,always accept,no: rejected Vox at program,,,,,
+32,both,windows,the last year ends in June of the same number,yes,yes,"['window', 'none', 'none', 'none', 2017, 'none', 'none', 'none', 2019, 'accept']  -> ['years 2017 2018']","{'years': [2017, 2018, 2019]}",,a year in place of a date is only defined
+33,both,windows,a year begins in June,no: rejected Vox at window_laws,,,,,
+34,both,windows,a window of one day is refused,no: rejected Vox at window_laws,,,,,
+35,both,windows,every hundredth year is without 29 February,no: rejected Vox at window_laws,,,,,
+36,code,files,NUMBERS has the highest byte first,yes,no,"['bodies', 1, 3, '78', '13.5', '0.0001', '0.0001', 'all', 'ignore', 4, 1, 'none', 1] [[1, 1, 1], [2, 6, 2]] -> ['accepted', 'body 0 1 1 78000050000 13499950000 108263497 110634813 1 3595 1 0 0 1', 'body 1 1 1 78000250000 13499950000 108263497 110634813 1 3595 1 0 0 1', 'NUMBERS [0, -1, 16777216]']","[0, -1, 1]",,runner not proved
+37,code,files,the maps are taken in the wrong order,yes,no,"['bodies', 1, 2, '78', '13.5', '0.0001', '0.0001', 'but_last', 'ignore', 8, 1, 'none', 1] [[1, 1], [2, 6], [6, 2]] -> ['accepted', 'body 0 1 1 78000150000 13499950000 108263497 110634813 1 3595 1 0 0 1', 'NUMBERS [-1, 0]']","[0, -1]",36,runner not proved
+38,code,files,the lines of the bodies are given from the last to the first,no: rejected Vox at program,,,,,
+39,code,files,the areas of the rows are taken from the south,no: rejected Vox at program,,,,,
+40,both,files,the places of dy are not looked at for the common denominator,yes,yes,"['bodies', 1, 1, '78', '13.5', '0.001', '0.0005', 'all', 'ignore', 8, 1, 'none', 1] [[1], [2]] -> ['accepted', 'body 0 1 1 78000500000 13497500000 108264601 110634791 1 3595 1 0 0 1', 'NUMBERS [0]']","{'bodies': [{'pixels': [(0, 0)], 'number': 1, 'centre': (78000500000, 13499750000), 'area': 1, 'kx': 108263587, 'ky': 110634811, 'radius': 3595, 'sure': True, 'margin': 0.3397079664767625, 'zone area': 0, 'beyond': False}]}",,reading of the lines is its own definition
+41,both,extra,only the last hole of a part is taken away,no: rejected Vox at outline_laws,,,,,only the proof script fails: with one hint in holes_moved all laws hold and no example sees it
+42,both,extra,the scales of a circle are those of the latitude cut to 10^-7 degrees,yes,no,"['circle', 0, 13500000399, 1, 'none', 0]  -> ['circle 108263475 110634813 1 3595 1 0 0 1', 'inside']","{'kx': 108263474, 'ky': 110634813, 'radius': 3595, 'zone area': 0, 'beyond': False, 'sure': True}",18,which latitude the scales belong to is not said
+43,both,extra,the rounding of an outline is read and forgotten,yes,no,"['outlines', 1, 'body', 'shape', 'whole', '-', 1, 1, 4, '78', '13', '78.002', '13', '78.002', '13.001', '78', '13.001']  -> ['accepted', 'zone 0 78001000000 13000500000 240033954 240033954 108484539 110630490 1 625472 1 12290 0 1']","{'centre': (78001000000, 13000500000), 'area': 240033954, 'kx': 108484539, 'ky': 110630490, 'radius': 625000, 'sure': True, 'margin': 0.02827562069213425, 'zone area': 12272, 'beyond': False, 'outline area': 240033954}",40,reading of the lines is its own definition
+44,both,extra,a position with more than 20 decimals is unreadable,yes,no,"['circle', 0, 0, 1, 'none', 1, '0.000000000000000000001', '0']  -> ['unreadable']",readable,40,reading of the lines is its own definition
+45,code,extra,"as 24, with a smaller error",yes,no,"['circle', 0, 0, 1334567890, 'none', 0]  -> ['circle 111319491 110574276 1 863290 1 23413 0 1', 'inside']","{'kx': 111319491, 'ky': 110574276, 'radius': 863291, 'zone area': 23413, 'beyond': False, 'sure': True}",24,Lean and Vox do not read the same text
+46,both,extra,sure_beyond is false for an area of 1 cm2,no: rejected Lean,,,,,proof script of Real.lean fails
+47,both,extra,"no area is asked before too wide, order of reasons",yes,no,"['outlines', 1, 'body', 'shape', 'none', '-', 1, 1, 4, '0', '0', '0', '0', '0', '3', '0', '3']  -> ['accepted', 'refused no_area 0']",README: too_wide before no_area,,order of the reasons is not held

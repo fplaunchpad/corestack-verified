@@ -1,0 +1,41 @@
+number,entry,where,change,compiles,only_examples_catch,input_wrong_right,same_cause_as,kind_in_your_words
+1,106,code (job.ml),"a count above 40,000 is a bad line and not refused",yes,no,"trees 1 40001 100 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6  | bad line, exit 2 | refused",,the runner between text and proved program has no proof
+2,116,code (job.ml),the job adds classes 8 and 10,yes,yes,single 1 2 100 9 9 | 0 0 0 | 200 0 0,1,the runner between text and proved program has no proof
+3,58,code (job.ml),a season below 0 is read as the first year,yes,no,sown 8 -1 1 2 100 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 | percent 200 1600 10000 0 | refused,1,the runner between text and proved program has no proof
+4,7,code (job.ml),"soil 255, no data in a byte map, is read as code 0",yes,no,label 1 1 255 | 77 | no group,1,the runner between text and proved program has no proof
+5,193,code (job.ml),any value but 0 is read as inside,yes,no,density 0 1  2 1 1 0 0 30 0 0 | 42 625000000 0 625000000 0 | refused,1,the runner between text and proved program has no proof
+6,203,code (job.ml),a negative value for no data is not used,yes,no,target 1 2 -9999 1 -9999 1000  -9999 5 | 0 1000 | -1 -1,1,the runner between text and proved program has no proof
+7,222,code (job.ml),years: the maps are read latest first,yes,no,years 1 3 1 1000000  1 2 1 6  1 2 1 8  1 2 6 1 | 0 10000 | 0 0,1,the runner between text and proved program has no proof
+8,121,code (job.ml),a height of -9999 is read as no height,yes,no,index 1 0 1 1 2 1 2 30000 30000 1 1 -9999 -9899 | -1000000000000 -1000000000000 -1000000000000 -1000000000000 | -99500 100500 -1000000000000 -1000000000000,1,the runner between text and proved program has no proof
+9,106,code,square metres rounded down,no,,,,
+10,116,code,a ground area of 0 is not refused,no,,,,
+11,116,code,the second class is counted twice,no,,,,
+12,58,code,"exactly 5,000 km2 is large",no,,,,
+13,7,code,units: the season is always kharif,no,,,,
+14,193,code,the predicted density of a region without pixels is not taken from its class,no,,,,
+15,203,code,the mask takes pixels without data as targets,no,,,,
+16,203,code,a root that is whole is one too small,no,,,,
+17,222,code,more ground areas than rows are accepted,no,,,,
+18,222,code,the columns of the third year are not compared,no,,,,
+19,121,code,the large index takes the sums of the small positions,no,,,,
+20,121,code,row and column are exchanged,no,,,,
+21,106,both,square metres rounded down,no,,,,
+22,106,both,a ground area of 0 is accepted,no,,,,
+23,106,both,trees are the classes 6 and 12,no,,,,
+24,116,both,single crops are the classes 8 and 10,no,,,,
+25,116,both,values down to -9999 count as outside,no,,,,
+26,58,both,the class takes seven years for the mean,no,,,,
+27,58,both,the size is looked at before the gap,no,,,,
+28,58,both,maps with other pixels outside are accepted,no,,,,
+29,7,both,crops on D have 86,no,,,,
+30,7,both,season 3 is taken as summer,no,,,,
+31,7,both,units: water that holds all rain has 100,no,,,,
+32,193,both,fitted: a pixel with a start that is not known has 0,no,,,,
+33,193,both,no rate gives 0 and not -2,no,,,,
+34,193,both,"a pixel has 500,000,000 mm2",no,,,,
+35,203,both,the value for no data is not used,no,,,,
+36,203,both,0 and not -1 without a target,no,,,,
+37,222,both,drainage takes the orders 3 to 8,no,,,,
+38,222,both,the width of the first row holds for all rows,no,,,,
+39,121,both,the half is not added,no,,,,
+40,121,both,the small and the large index change places,no,,,,

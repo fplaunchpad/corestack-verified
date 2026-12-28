@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 10:38 IST)
+## Priorities (updated 2026-12-28 11:30 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -14,6 +14,9 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 79 proved, 48 in part, 176 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). The first now also has the [drought indices from rain and images](native/source/season/README.md), and the [ground area of a pixel](native/ground/README.md) is proved. The third now starts at the [heights of the land](native/source/relief/README.md). The [bounds of the gamma distribution](native/gamma/README.md) are now worked out inside the SPI, and the [ground area](native/source/grounded/README.md) inside all three. The area is inside the third too, and the week of onset and the cropland pixels inside the first. Left: both layers of the first put together, reviews, and reports.
 - [ ] P1 Test whether an independent satellite embedding (TESSERA) shows where the land cover map is wrong, and carry the doubt into the figures: the proved programs give a range for each watershed instead of one number. Start with one window of farmland, a blind sample judged from images, and the map before and after the correction over the years. Waits for: the answer of Smayan in #fpl-esg.
+- [ ] P1 (KC) Test whether TESSERA finds the errors of the land cover maps against a field survey, better than random choice, map v3 against v4, Sentinel or position ([pilot](experiments/rabi_pilot/README.md)). State: a first exploratory run on 508 fields does not separate the season from the place. Next: a written protocol. Waits for: KC's yes to about 1.2 GB of TESSERA v1.1.
+- [ ] P2 Say for each proved calculation where its definition comes from: a published equation with its citation, a published procedure, or only the code. Then record with each run the hashes of its inputs, its options and the version of the program.
+- [ ] P2 Prove a reader of GeoJSON. Most holes in the first reviews are in reading and writing, and every proof starts after the file is read.
 - [ ] P2 Finish the calculations that are proved in part ([counted](experiments/coverage/counted.csv), [joins](experiments/coverage/joins.csv)). Several lack one sum or product.
 - [ ] P2 Replace the search tree that groups pixels in `native/whole` with an array indexed by class, soil and slope, and prove it. In one profile the tree takes 57% of the time from pixels to figures. Done when: the figures are the same and the time is measured.
 - [ ] P2 Repeat the cloud mask comparison in a wetter tehsil and in 2023-24 (#915). About 6 EECU-hours a tehsil and pair of years.
@@ -34,11 +37,11 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Repairs after their first review: [rain to wells](native/wells/README.md), [water use of a pixel](native/water_use/README.md) and [eight calculations](native/completions/README.md) that were proved in part. The reviews got 32 of 60 changes to definition and code past the proofs, and 18 of 60 to code alone ([table](experiments/coverage/reviews/README.md)). A second reviewer follows for each.
-- First review: [land cover over the years](native/land_cover_years/README.md). It agrees with the program written apart from it.
-- Last checks before the first review: [zones around water bodies](experiments/coverage/zones/rule_1.md). It agrees with the program written apart from it.
-- Proofs, each with a finished second program: [areas of groups of classes](experiments/coverage/class_areas/rule.md), [overlaps of polygons](experiments/coverage/overlaps/rule.md).
-- Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md), which has the same scale of the map.
+- Second review: [water use of a pixel](native/water_use/README.md) and [areas of groups of classes](native/class_areas/README.md), both repaired after their first review. [Rain to wells](native/wells/README.md) is repaired and follows.
+- First review: [the area that two shapes share](native/overlaps/README.md). It agrees with the program written apart from it.
+- Repair after the first review: [land cover over the years](native/land_cover_years/README.md) and [zones around water bodies](native/zones/README.md). Six first reviews got 61 of 120 changes to definition and code past the proofs ([table](experiments/coverage/reviews/README.md)).
+- [Eight calculations](native/completions/README.md) that were proved in part: repaired after two reviews. They count as proved when a program by another author agrees, which is being written.
+- Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.

@@ -1,0 +1,41 @@
+number,where,part,what,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,code,A,built -1 falls through to the other maps,no,,,
+2,code,A,2017 itself also takes the maps of 2017,no,,,
+3,code,A,old variant: 5 without crop class stays 5,no,,,
+4,code,B,3 years are refused,no,,,
+5,code,B,town is ignored,no,,,
+6,code,C,tie: later is ignored,no,,,
+7,code,C,"pair in years 2,3 also with year 6 as witness",no,,,
+8,code,C,step 3 compares with the raw kind of the year before,no,,,
+9,code,C,year 6 of six takes the corrected class of year 5 for water,no,,,
+10,code,C,last year is final,no,,,
+11,code,C,again is two rounds,no,,,
+12,code,lines,statuses before classes,no,,,
+13,code,lines,"a line that is no case is refused, not unread",no,,,
+14,code,maps,the last pixel is not handed over,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",14,Map.each: nothing says that every pixel is handed over once and in order
+15,code,maps,pixels are handed over from the last to the first,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 6, 6, 6, 7, 7, 7]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",14,Map.each: nothing says that every pixel is handed over once and in order
+16,code,maps,each pixel is handed over twice,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",14,Map.each: nothing says that every pixel is handed over once and in order
+17,code,maps,runner writes the years of a pixel backwards,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 7, 7, 7, 6, 6, 6, 2, 1, 1, 1, 1, 1]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",17,run.ml is not proved
+18,code,maps,runner writes the statuses after all classes,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 0]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",17,run.ml is not proved
+19,code,lines,"runner skips empty lines, so later answers move up",yes,"1 1 0 0 0 8 0 gives '1\n' , right 'unread\n1\n'",17,run.ml is not proved
+20,code,maps,table and arguments of a map file are not checked,no,,,
+21,definition and code,A,usual 5 turns single non-kharif (9) into shrubs too,no,,,
+22,definition and code,A,line 2: maps of 2017 and of the year change places in the call,yes,"2 2010 0 0 0 5 4 1 0 0 0 4 9 gives '1\n' , right '9\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+23,definition and code,A,line 3: a missing crop class is read as 8,yes,"3 5 5 8 -1 gives '8\n' , right '0\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+24,definition and code,B,line 4: third and town change places in the call,yes,"4 1 0 0 7 8 8 12 8 8 8 8 7 9 9 9 9 9 9 9 gives '8 8 12 8 8 8 8\n' , right '8 8 9 8 8 8 8\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+25,definition and code,B,limit q <= n - 3,no,,,
+26,definition and code,B,"inner gap in year 2 takes year 1, not year 3",no,,,
+27,definition and code,B,line 4: a refused history comes back as it was,yes,"4 0 0 0 3 8 13 8 3 0 0 0 gives '8 13 8\n' , right 'refused\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+28,definition and code,C,shrubs in the last of more than six years become the kind of the year before,no,,,
+29,definition and code,C,step 2 water in year 2: class of year 1 as corrected,no,,,
+30,definition and code,C,count of point 4 in years 1 to 5 only,no,,,
+31,definition and code,C,40 years are refused,no,,,
+32,definition and code,C,line 5: again is always 1,yes,"5 0 0 0 0 0 0 1 1 1 1 0 0 1 0 0 0 0 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 0 1 1 0 1 1 0 0 1 1 1 0 1 1 0 1 1 1 1 0 6 6 7 6 7 8 6 6 0 0 0 0 0 0 gives '6 6 6 6 6 6 1 1 1 1 1 0\n' , right '6 6 6 6 8 6 1 1 1 1 1 0\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+33,definition and code,lines,a point is a blank: 10.4 are the numbers 10 and 4,yes,"1 0 0 0 5 10.4 gives '10\n' , right 'unread\n'",33,which characters make a line unread is said only once
+34,definition and code,lines,a leading 0 of the answer is not written,yes,"5 0 0 0 0 0 0 1 1 1 1 0 0 1 0 0 0 0 1 1 0 1 1 1 1 1 0 1 0 1 1 1 1 0 1 1 0 1 1 0 0 1 1 1 0 1 1 0 1 1 1 1 0 6 0 8 0 8 8 8 6 0 0 0 0 0 0 gives '8 0 8 8 8 1 1 1 1 1 0\n' , right '0 8 0 8 8 8 1 1 1 1 1 0\n'",22,"the way from the line to the result (Words.said, answer_to, as_text) is said only once"
+35,definition and code,lines,what follows # is not read,yes,"1 1 0 0 0 8 0 # 3 abc gives '1\n' , right 'unread\n'",33,which characters make a line unread is said only once
+36,definition and code,lines,line 5: later and same are read in the other order,no,,,
+37,definition and code,maps,a map is made with again = 1 whatever byte 3 is,yes,"pixels [6, 7, 6, 7, 8, 6, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('1 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 6, 6, 6]) , right ('1 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 6, 8, 6])",37,"Map_spec.pixel is said only once, and no law links it to the bytes"
+38,definition and code,maps,a map of six years is refused,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('refused', None) , right ('1 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7])",38,the law about the first 53 bytes uses the definition itself
+39,definition and code,maps,table and arguments of a map file are not checked,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0] args [7, 0, 0] gives ('1 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7]) , right ('refused', None)",38,the law about the first 53 bytes uses the definition itself
+40,definition and code,maps,OUT has the pixels from the last to the first,yes,"pixels [6, 6, 6, 7, 7, 7, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 0, 0, 0, 0, 0, 0] args [0, 0, 0] gives ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 2, 6, 6, 6, 7, 7, 7]) , right ('2 pixels, 6 years', [1, 1, 1, 1, 1, 0, 6, 6, 6, 7, 7, 7, 1, 1, 1, 1, 1, 2])",37,"Map_spec.pixel is said only once, and no law links it to the bytes"
