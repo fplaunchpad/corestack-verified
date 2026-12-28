@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Deliberate mistakes, each of which has to be rejected: python3 breaks.py [PART OF A NAME OR KIND]
+
+BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and a file of laws has to fail.
+CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not proved, and a test has to fail. BUILD: a step taken on trust in a
+copy of the sources, or a search for such steps that fails, which build.sh has to refuse before it proves anything.
+Needs a finished build.sh. Only the files that a change can reach are compiled again.
+A proof that fails does not show that its law is false: it could be too weak for a law that still holds."""
+import os, pathlib, re, shutil, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; built = native / 'build/onset_rain'; script = (here / 'build.sh').read_text()
+names = lambda k: re.search(rf'^{k}="(.*)"', script, re.M)[1].split()
+os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+LAWS = names('laws'); ORDER = [m for k in ('trusted', 'library', 'years', 'hazards', 'outline', 'code', 'laws') for m in names(k)]; PROVED = ORDER[len(names('trusted')):]
+R, N, K, O, C, D, L, S = 'region_spec', 'region_code', 'region_near', 'onset_spec', 'onset_code', 'deviation_spec', 'older_spec', 'common_spec'
+two = lambda a, b, *files: [(f, a, b) for f in files]
+BOTH = {
+ # Shared: numbers, calendar, rounding, text.
+ 'every fourth year is a leap year': [(S, '(Int.Refined.rem year 100 <> 0 || Int.Refined.rem year 400 = 0)', 'true')], 'no leap years': [(S, 'if leap year then 366 else 365', '365')],
+ 'rounded down': [(S, '(n + d - 1) d', 'n d'), ('common', '(n + d - 1) d', 'n d'), (C, 'Rounding.divide Rounding.Down (n + d - 1) d', 'Rounding.divide Rounding.Down n d'), (C, '(n + d - 1) d', 'n d')],
+ 'the grid has 7,199 columns': [(S, 'col <= 7_200 - across', 'col <= 7_199 - across')], 'the grid has 4,001 rows': [(S, 'row <= 4_000 - down', 'row <= 4_001 - down')],
+ 'a comma for the blank': [('text_spec', '(32 :: joined', '(44 :: joined'), ('program', '(32 :: rest)', '(44 :: rest)')], 'refused with a capital': [('text_spec', 'Refused why -> 114', 'Refused why -> 82'), ('program', 'in 114 ::', 'in 82 ::')],
+ 'a zero for no answer': [('text_spec', '[45; 10]', '[48; 10]'), ('program', '[45; 10]', '[48; 10]')], 'no line feed': [('text_spec', '[] -> Digits.written v [10]', '[] -> Digits.written v [32]'), ('program', '[] -> Writing.write v [10]', '[] -> Writing.write v [32]')],
+ 'question 6 is that of 4': [('program', 'if q = 6 then Older_spec.answer b', 'if q = 5 then Older_spec.answer b'), ('program', 'if q = 6 then ready', 'if q = 5 then ready')],
+ 'the wrong reason for an unknown question': [('program', 'else [Refused 0]', 'else [Refused 1]'), ('program', 'else ready [Refused 0]', 'else ready [Refused 1]')],
+ # Section 2.
+ 'the later of two equally near cells': [(R, 'when Bigint.( <= ) n.d d', 'when Bigint.( < ) n.d d'), (K, '(a < p || (a = p && b <= q))', '(p < a || (a = p && q <= b))'), (K, 'if r - up.at <= low.at - r', 'if r - up.at < low.at - r'),
+   (K, '(x = y && v.at <= p)', '(x = y && p <= v.at)'), (K, 'v.at < k.row_', 'k.row_ <= v.at')],
+ 'land and sea are changed': [(R, 'if land_at b m r c = 1 then region', 'if land_at b m r c = 0 then region'), (N, 'if not on_land then 0', 'if num_of s (from + c) <> 0 then 0')], 'sea is in India': [(R, 'land_at b m r c = 1 && in_some', 'true && in_some'), (N, 'if on_land && i <> 0', 'if i <> 0')],
+ 'the centre is the corner of the cell': [(R, 'west = Bigint.mul (-7_200Z) half', 'west = Bigint.mul (-7_201Z) half')], 'the grid ends at 49 degrees': [(R, 'Bigint.mul 2_000Z half', 'Bigint.mul 1_960Z half')],
+ 'the part begins one row further south': [(R, '(m.j.row + r)', '(m.j.row + r + 1)'), (N, '(m.j.row + r)', '(m.j.row + r + 1)'), (N, '(m.j.row + i)', '(m.j.row + i + 1)')], 'x and y are changed': [(R, 'x = Bigint.mul 40Z (Bigint.of_int (num b i)); y = Bigint.mul 40Z (Bigint.of_int (num b (i + 1)))', 'x = Bigint.mul 40Z (Bigint.of_int (num b (i + 1))); y = Bigint.mul 40Z (Bigint.of_int (num b i))'),
+   ('region_read', 'x = Bigint.mul 40Z (Bigint.of_int (num_of s i)); y = Bigint.mul 40Z (Bigint.of_int (num_of s (i + 1)))', 'x = Bigint.mul 40Z (Bigint.of_int (num_of s (i + 1))); y = Bigint.mul 40Z (Bigint.of_int (num_of s i))')],
+ 'code 8': [(R, 'a.code <= 7', 'a.code <= 8')], 'y up to 91 degrees': [(R, 'p.y <= 3_600Z', 'p.y <= 3_640Z')], 'x to the east only': [(R, '-7_200Z * u <= p.x', '0Z * u <= p.x')],
+ 'the marks for land may be 2': [(R, 'all_in b 0 1 9', 'all_in b 0 2 9'), ('region_read', 'all_in_of s 0 1 9', 'all_in_of s 0 2 9')],
+ 'no region is no reason': [(R, 'if not (some_code m 0) then Some 5', 'if not (some_code m 0) then Some 4'), ('region_read', 'else Some 5)', 'else Some 4)'), (N, 'then [Refused 5]', 'then [Refused 4]')],
+ # Section 3.
+ 'five stations': [(O, '6 <= sum', '5 <= sum'), (C, '6 <= Sums.total', '5 <= Sums.total')], 'more than 150 mm': [(O, 'if 15_000 <= num', 'if 15_000 < num'), (C, 'if 15_000 <= num_of', 'if 15_000 < num_of')],
+ 'from 21 May on': [(O, '{ b; j; y }) 15', '{ b; j; y }) 14'), (C, 'first_of w is 15 (is 14)', 'first_of w is 14 (is 13)'), (C, '15 <= ', '14 <= ')],
+ 'one wet day is enough': [(O, 'if wet (d - 1) && wet d then d', 'if wet d then d'), (C, 'if before && on then d', 'if on then d')],
+ 'the box has 9 cells to the north and west': [(O, 'larger 0 (v - 10)', 'larger 0 (v - 9)'), (C, '- 10', '- 9')], 'the box has 11 cells to the south and east': [(O, 'smaller n (v + 11)', 'smaller n (v + 12)'), (C, '+ 11)', '+ 12)'), (C, '+ 11 then', '+ 12 then')],
+ 'above the limit': [(O, 'k.least * m <= fallen k d', 'k.least * m < fallen k d'), (C, 'h.limit * h.m <= fallen_of', 'h.limit * h.m < fallen_of')], 'an empty box is wet': [(O, '0 < m && k.least', '0 <= m && k.least'), (C, '0 < h.m && h.limit', '0 <= h.m && h.limit')],
+ 'a gap is one hundredth': [(O, 'if v = -1 then 0 else v', 'if v = -1 then 1 else v'), (C, 'if v = -1 then 0 else v', 'if v = -1 then 1 else v')],
+ 'the marks 2 and 3 are changed': [(O, '{ day = smaller e 116; mark = 2 }', '{ day = smaller e 116; mark = 3 }'), (C, 'else 116); mark = 2', 'else 116); mark = 3')],
+ 'without rain on the last day': [(O, 'else { day = e; mark = 3 }', 'else { day = 116; mark = 3 }'), (C, 'else { day = e; mark = 3 }', 'else { day = 116; mark = 3 }')],
+ 'the way begins at 11 degrees': [(O, 'up (1_599 - 2 * row)', 'up (1_559 - 2 * row)'), (C, 'up_of (1_599 -', 'up_of (1_559 -'), (C, 'up_small (1_599 -', 'up_small (1_559 -')],
+ 'the later middle lag twice': [(O, '(n + 1) 2) 0 +', '(n + 2) 2) 0 +'), (C, '(n + 1) 2) 0 +', '(n + 2) 2) 0 +')], 'the smaller of way and lag': [(O, 'larger w (up', 'smaller w (up'), (C, 'if w < more then more else w', 'if more < w then more else w'), (C, 'larger_def w more', 'smaller_def w more')],
+ 'the margin once': [(O, '- 2 * s.margin', '- s.margin'), (C, 'u - 2 * g.margin', 'u - g.margin')], 'the weeks begin with 18': [(O, 'week (d : int) = 19 +', 'week (d : int) = 18 +'), (C, 'Bigint.of_int (19 +', 'Bigint.of_int (18 +')],
+ 'rain and end are changed in the line': [(O, 'big [o.e; o.found.day;', 'big [o.found.day; o.e;'), (C, 'big_def [o.e; d;', 'big_def [d; o.e;'), (C, '[Bigint.of_int o.e; Bigint.of_int d;', '[Bigint.of_int d; Bigint.of_int o.e;')],
+ 'the region 0 is refused': [(O, '(m = 0 || g <> 0)', '(m <> 0 || g <> 0)'), (C, '(m = 0 || (m = 1 && g <> 0))', '((m = 0 && g <> 0) || m = 1)')],
+ 'a speed of 41': [(O, 's.speed <= 40', 's.speed <= 41'), (C, 'd <= 400', 'd <= 410')], 'a margin of 61': [(O, 's.margin <= 60', 's.margin <= 61')], 'a limit of 0': [(O, '(1 <= s.limit', '(0 <= s.limit')],
+ 'the season may not be the last year': [(O, 'j.season <= 1_980 + j.years', 'j.season < 1_980 + j.years'), (C, 'j.season <= 1_980 + j.years', 'j.season < 1_980 + j.years')], 'the table before the cells': [(O, 'marks_fit b j 0 (cells j)) then Some 3', 'marks_fit b j 0 (cells j)) then Some 4'), (C, 'marks 0 n) then wrong 3', 'marks 0 n) then wrong 4')],
+ # Sections 4 and 5.
+ 'a gap is no rain': [(D, 'if v < 0 || later < 0 then -1 else v + later) else 0\n[@@decreases let n : int = n in if 0 < n then n else 0]\n\n(* The sum of the same', 'if later < 0 then -1 else (if v < 0 then 0 else v) + later) else 0\n[@@decreases let n : int = n in if 0 < n then n else 0]\n\n(* The sum of the same'),
+   ('deviation_code', 'let v = num_of s i in if v < 0 || later < 0 then -1 else v + later', 'let v = num_of s i in if later < 0 then -1 else (if v < 0 then 0 else v) + later')],
+ 'the weights do not count': [(D, 'of_int c.weight * of_int v + t.sum', 'of_int v + t.sum')], 'the third week twice': [(D, 'else if w = 3 then f.w3 else f.w4', 'else f.w3')],
+ 'the normal is the sum of the years': [(D, 'bottom = of_int years * t.weights', 'bottom = t.weights')], 'a week in the season is that of the year before': [(D, 'w1 = weeks b (i + 28) j.past', 'w1 = weeks b i j.past'), ('deviation_code', 'w1 = weeks_of s (i + 28) j.past', 'w1 = weeks_of s i j.past')],
+ 'strict is not looked at': [(D, '|| (strict && t.gap)', '')], 'strict is not looked at for ratios': [(D, '|| (strict && m.hole)', '')], 'a normal of 0': [(D, 'if n.top <= 0Z then Missing', 'if n.top < 0Z then Missing')],
+ 'a half goes down': [(D, '(200Z * q.top + q.bottom) / (2Z', '(200Z * q.top + q.bottom - 1Z) / (2Z')], '-19 is a deficit': [(D, '-19Z * q.bottom <= q.top', '-19Z * q.bottom < q.top')], '-59 is scanty in the older classes': [(D, '-59Z * q.bottom <= q.top', '-59Z * q.bottom < q.top')],
+ '-60 is a deficit': [(D, '-60Z * q.bottom < q.top', '-60Z * q.bottom <= q.top')], 'the classes are changed': [(D, '(if -59Z * q.bottom <= q.top then 1Z else 2Z)', '(if -59Z * q.bottom <= q.top then 2Z else 1Z)')], 'class before deviation': [(D, '[hundredths q; class_of older q; r.top', '[class_of older q; hundredths q; r.top')],
+ 'the season in percent of the normal': [(D, 'top = 100Z * (a.top * n.bottom - n.top * a.bottom)', 'top = 100Z * (a.top * n.bottom)')], '121 past years': [(D, 'j.past <= 120', 'j.past <= 121'), ('deviation_code', 'j.past <= 120', 'j.past <= 121')],
+ 'the values before the days': [(D, 'j.days = 28) then Some 3', 'j.days = 28) then Some 4'), ('deviation_code', 'j.days = 28) then Some 3', 'j.days = 28) then Some 4')],
+ # Section 6.
+ 'bins of eight days begin late': [(L, 'larger 1 (7 * i)', 'larger 1 (7 * i + 1)'), ('older_code', 'larger_def 1 (7 * i)', 'larger_def 1 (7 * i + 1)')], 'the season always counts': [(L, 'if y = j.years - 1 && j.own = 0 then 0', 'if y = j.years && j.own = 0 then 0'), ('older_code', 'if y = j.years - 1 && j.own = 0 then 0', 'if y = j.years && j.own = 0 then 0')],
+ 'from bin 17 on': [(L, 'if 18 <= i &&', 'if 17 <= i &&')], 'above the limit in bins': [(L, 'Bigint.( <= ) limit (', 'Bigint.( < ) limit (')], 'the step is rounded down': [(L, 'up (52 * j.percent) 100', 'Int.Refined.div (52 * j.percent) 100')], '52 parts of the line': [(L, 'let h = 51 * j.percent', 'let h = 52 * j.percent')],
+ 'the line the other way': [(L, 'Bigint.sub (in_order l (k + 2)) low', 'Bigint.sub low (in_order l (k + 2))')], 'six days are looked at': [(L, 'k <= 5 then (if', 'k <= 6 then (if'), (L, 'k <= 5 then 6 - k', 'k <= 6 then 7 - k'), ('older_code', 'k <= 5 then (if', 'k <= 6 then (if'), ('older_code', 'k <= 5 then 6 - k', 'k <= 6 then 7 - k')],
+ 'as much rain is a rise': [(L, 'if num b (at + (d + k)) < num b', 'if num b (at + (d + k)) <= num b'), ('older_code', 'if num_of s (at + (d + k)) < num_of s', 'if num_of s (at + (d + k)) <= num_of s')], 'the day itself and the day before': [(L, 'if j.on_day = 1 then', 'if j.on_day = 0 then')], 'without a rise the last day before': [(L, 'if k = 0 then 7 * i + 1', 'if k = 0 then 7 * i')],
+ 'percent 101': [(L, '100 < j.percent', '101 < j.percent'), ('older_code', '100 < j.percent', '101 < j.percent')], 'the percent before the years': [(L, 'j.own = 0) then Some 1', 'j.own = 0) then Some 2'), ('older_code', 'j.own = 0) then Some 1', 'j.own = 0) then Some 2')],
+}
+CODE = {
+ 'the first area wins': [('region_own', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list =\n', 'let[@def] rec hits (r : int) (e : ready list) (before : hit list) : hit list = let before = [] in\n')],
+ 'a byte too few is read': [('numbers', 'let top = byte_of s (k + 7) in', 'let top = byte_of s (k + 6) in')], 'a wrong sign': [('numbers', '(top - 256) + low\n    end\n  end\n', '(top - 255) + low\n    end\n  end\n')],
+ 'digits in groups of 17': [('writing', 'digits q (pad 18 r rest)', 'digits q (pad 17 r rest)')], 'zeros in front': [('writing', 'if Bigint.( < ) v big then', 'if Bigint.( < ) v 1Z then')], 'no minus': [('writing', 'in 45 :: l end', 'in l end')],
+ 'all_in without the last number': [('common', 'all_in_of s least most (i + 1) stop', 'all_in_of s least most (i + 1) (stop - 1)')], 'a sum without its first': [('sums', 'if i = a then s', 'if i <= a + 1 then s')],
+ 'no room for the last column': [(C, 'columns = j.across + 1', 'columns = j.across')], 'no pictures of the season': [(C, 'pictures = 117 * (j.season - 1_981) + 117', 'pictures = 117 * (j.season - 1_981)')],
+ 'the box of the wrong rows': [(C, 'let v = Iarray.Refined.get days t in', 'let v = Iarray.Refined.get days (117 * h.hy) in')], 'the sides of the box are changed': [(C, 'x h.cols.lo h.cols.hi r)', 'x h.rows.lo h.rows.hi r)')],
+ 'no limit of the days': [(C, 'if d = 117 then 117 else', 'if d = 118 then 117 else')], 'the search begins one day later': [(C, 'first_of w is e (is (e - 1))', 'first_of w is e (is e)')], 'the lags with the season': [(C, 'lags_of z (117 * n + 117) days k h w 0 n dates', 'lags_of z (117 * n + 117) days k h w 0 (n + 1) dates')],
+ 'the median of one less': [(C, 'at_most_of later v (if x <= v then', 'at_most_of later v (if x < v then')], 'the Kerala days are not looked at': [(C, 'if not (dates_ok (ghost_ b) j 0 j.years l) then wrong 7', 'if false then wrong 7')], 'the table is not looked at': [(C, 'j.lines = 7 && table_ok s 1', 'j.lines = 7')],
+ 'rows and columns are changed': [(C, 'let p = r * j.across + c in', 'let p = c * j.across + r in')], 'the week of the end': [(C, 'Int.Refined.div d 7); Bigint', 'Int.Refined.div o.e 7); Bigint')],
+ 'a column without the south': [(K, 'if up.at = -1 then low else if low.at = down then up else if r - up.at <= low.at - r then up else low', 'if up.at = -1 then low else up')], 'the south before the north': [(K, 'if r - up.at <= low.at - r', 'if r - up.at < low.at - r')], 'the row does not count at a tie': [(K, ' || (d = k.dist && v.at < k.row_)', '')],
+ 'a wrong square': [(K, '(c - b) * (c - b) in', '(c - b) in')], 'an area that is looked at cell by cell is left out': [('region_own', 'Slow -> hits r later (Look (a.kind, a.place) :: before)', 'Slow -> hits r later before')], 'more behind the last outline': [('region_read', 'if last = count_of s then', 'if last <= count_of s then')],
+ 'a number of corners below 0': [('region_read', 'm < 0 || size < m', 'size < m')], 'ends of a deviation file': [('deviation_code', 'Bigint.equal (Bigint.of_int n) (Size.wanted j)', 'Bigint.( <= ) (Size.wanted j) (Bigint.of_int n)')], 'the weight of the next cell': [('deviation_code', 'weight = num_of s w', 'weight = num_of s (w + 1)')],
+ 'the last year does not count': [('deviation_code', 'cells_of s j (w + 1) (i + 28 * (j.past + 1))', 'cells_of s j (w + 1) (i + 28 * j.past)')], 'one bin too few': [('older_code', 'if 0 <= i && i < 52 then bin_sum_of', 'if 0 <= i && i < 51 then bin_sum_of')], 'the lengths are not looked at': [('older_code', 'j.lists = j.years && lengths_ok s 8 0 j.years', 'j.lists = j.years')],
+ 'question 2 is not known': [('program', 'if q = 2 then ready (Region_code.lines s)', 'if q = 2 then ready [Refused 0]')],
+}
+RUNNER = {
+ 'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', 'prerr_endline why; exit 3 | Out', 'prerr_endline why; exit 2 | Out')],
+ 'a full stack is not caught': [('run', 'Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')], 'the output is opened first': [('run', '      let s = In_channel', '      let _ = open_out_bin out in let s = In_channel')], 'text instead of bytes': [('run', 'Char.chr c)', "if c = 10 then ' ' else Char.chr c)")],
+}
+BUILD = {'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
+UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity" [@@warning "-228"]\n'
+
+TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
+# The files whose names stand in the text of a file, comments included, so rather too many than too few.
+NEEDS = {m: {n for n in PROVED if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}
+
+
+def needing(changed):
+    """The changed files and all that use them, also through others, in the order of build.sh."""
+    found = set(changed)
+    while more := {m for m in TEXT if NEEDS[m] & found} - found: found |= more
+    return [m for m in PROVED if m in found]
+
+
+def changed(name, changes):
+    texts = {}
+    if not changes: raise SystemExit(f'{name}: no change')
+    for file, old, new in changes:
+        s = texts.get(file, TEXT[file])
+        if old not in s or old == new: raise SystemExit(f'{name}: {file}.ml has no "{old}"')
+        texts[file] = s.replace(old, new)
+    return texts
+
+
+def folder_of(name, texts):
+    folder = built / 'breaks' / re.sub(r'\W', '_', name); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True)
+    for f in built.iterdir():
+        if f.is_file() and f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o'): shutil.copy(f, folder)
+    again = needing(texts)
+    for m in again:
+        for end in ('cmi', 'cmx', 'o'): (folder / f'{m}.{end}').unlink()    # so that nothing old can be used
+    for m, s in texts.items(): (folder / f'{m}.ml').write_text(s)
+    return folder, again
+
+
+def vox(kind, name, changes):
+    folder, again = folder_of(name, changed(name, changes)); at, said = None, ''
+    for m in again:
+        r = subprocess.run([native / 'areas/voxc', '-O3', '-c', f'{m}.ml'], cwd=folder, capture_output=True, text=True)
+        if r.returncode: at, said = m, r.stderr; break
+    shutil.rmtree(folder)
+    refused = any(w in said for w in ('Refinement could not be proved', 'Refinement solver', *(['decreases', 'expected to be total'] if kind == 'CODE' else [])))
+    good = bool(at) and refused and (at in LAWS) == (kind == 'BOTH'); where = re.findall(r'File "(\S+)", lines? (\d+)', said[:said.find('Error:')])
+    return good, f'{kind} {name}: ' + ('NOT REJECTED' if not at else ('Vox, ' if good else 'NOT AS IT SHOULD: ') + (f'{where[-1][0]} line {where[-1][1]}' if where else said[:300]) + ('' if good else said[said.find('Error:'):][:200]))
+
+
+def runner(kind, name, changes):
+    folder, _ = folder_of(name, changed(name, changes)); objects = [m + '.cmx' for m in ORDER if m not in LAWS]
+    r = subprocess.run([native / 'areas/voxc', '-O3', *objects, 'run.ml', '-o', 'onset'], cwd=folder, capture_output=True, text=True)
+    if r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {r.stderr[:300]}'
+    r = subprocess.run([sys.executable, here / 'runner_test.py', folder / 'onset'], capture_output=True, text=True); shutil.rmtree(folder); wrong = [l for l in r.stdout.split('\n') if l.startswith('WRONG')]
+    return r.returncode != 0 and bool(wrong), f'{kind} {name}: ' + (f'runner_test.py, {len(wrong)} wrong, first {wrong[0][6:70]}' if wrong else 'NOT SEEN ' + r.stderr[-200:])
+
+
+def build(kind, name, file):
+    """build.sh on a copy of all the sources that it reads."""
+    top = built / 'breaks' / re.sub(r'\W', '_', name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True)
+    for d in ('onset/rain', 'library', 'land_cover_years', 'hazards', 'outline', 'areas'): shutil.copytree(native / d, copy / d, ignore=shutil.ignore_patterns('__pycache__'))
+    shutil.copy(native / 'trusted.py', copy); arrays = '.tools/vox/verification/library'; shutil.copytree(native.parent / arrays, top / arrays)
+    if file == 'trusted.py': (copy / file).write_text('raise SystemExit(1)\n'); want = 'trusted.py did not finish'
+    elif file == 'arrays': f = top / arrays / 'vox_iarray.ml'; f.write_text(f.read_text() + '\n' + UNTRUE); want = 'the array library of Vox has changed'
+    else: f = copy / file; f.write_text(f.read_text() + '\n' + UNTRUE); want = f'native/{file}:'
+    r = subprocess.run([copy / 'onset/rain/build.sh'], capture_output=True, text=True, env=dict(os.environ, ONLY='proof', OUT=str(top / 'out'))); shutil.rmtree(top)
+    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and want in said
+    return good, f'{kind} {name}: ' + (f'build.sh, {said[:100]}' if good else 'NOT REFUSED ' + said[:200])
+
+
+if __name__ == '__main__':
+    for m in TEXT:
+        if (here / f'{m}.ml').exists() and (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
+    part = sys.argv[1] if len(sys.argv) > 1 else ''
+    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER), (build, 'BUILD', BUILD)) for n, c in t.items() if part in n or part == k]
+    for f, k, n, c in work: f is build or changed(n, c)    # every text to change is there: seen before the first long run
+    done = []
+    with ThreadPoolExecutor(2) as pool:
+        for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append(good); print(line, flush=True)
+    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER', 'BUILD'))); sys.exit(not all(done))
