@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,test_catches
+C1,"z of a negative value: a tie at a half is not treated apart, goes down [native/hazards/zscore.ml]",False,,,,
+C2,"root: strict test, one too small at a square [native/hazards/zscore.ml]",False,,,,
+C3,a sum of a map stops growing above 9*10^17 cm2 [native/hazards/areas.ml],False,,,,
+C4,area in m2: a half goes down [native/hazards/areas.ml],False,,,,
+C5,watershed without pixels gets 0 [native/hazards/areas.ml],False,,,,
+C6,exactly 10^18 is refused [native/hazards/program.ml],False,,,,
+C7,a return ends a line [native/hazards/program.ml],False,,,,
+C8,the last year of each watershed is not written [native/hazards/program.ml],False,,,,
+C9,a ready text is handed out for ever [native/hazards/program.ml],False,,,,
+C10,the last digit before the end of int: 5 is taken too [native/hazards/digits.ml],False,,,,
+C11,a word that is no number after good ones ends the line without a refusal [native/hazards/program.ml],False,,,,
+C12,lines of a refused map are counted from the first pixel [native/hazards/program.ml],False,,,,
+C13,"pixels of watershed 1,000,000 are left out [native/hazards/areas.ml]",False,,,,
+C14,"the shared division: a half goes down, held by a trusted step in native/library [native/library/rounding.ml]",True,"map ""1 1 / 1 5000 0 1 3 M M"": state 3 is 0, right 1",,trust in a shared file not checked,True
+C15,run.ml writes CR LF at the end of a line [native/hazards/run.ml],True,"""3 1 1 5 1 1"": 500 5 1000 CR LF, right 500 5 1000 LF",,runner is not proved,False
+C16,run.ml opens and empties OUT before it has read IN [native/hazards/run.ml],True,"IN and OUT the same file: empty, right 500 5 1000",C15,runner is not proved,False
+C17,run.ml asks for the length of IN first: a pipe cannot be read [native/hazards/run.ml],True,"IN a pipe: exit 3 Illegal seek, right 500 5 1000",C15,runner is not proved,False
+C18,"run.ml stops after 3,000,000 pieces [native/hazards/run.ml]",True,"3,000,001 lines: 3,000,000 answers and done, right 3,000,001",C15,runner is not proved,False
+C19,run.ml says done before the file is closed [native/hazards/run.ml],True,"no room for OUT: prints done and ends with 3, right no done",C15,runner is not proved,True
+C20,run.ml: the loop needs stack for each piece [native/hazards/run.ml],True,"60,000,000 empty lines: stack overflow after 335 MB, exit 2, right 600 MB",C15,runner is not proved,False
+D1,z below 0: a half goes away from 0 [native/hazards/zscore.ml],False,,,,
+D2,way 1: an index equal to edge is an event [native/hazards/spec.ml],False,,,,
+D3,way 3: edge 0 is accepted [native/hazards/spec.ml],False,,,,
+D4,a gap is filled from trees after end [native/hazards/spec.ml],False,,,,
+D5,"latest 0: when end is no forest, the period may end a year before [native/hazards/spec.ml]",False,,,,
+D6,the baseline ends with end [native/hazards/spec.ml],False,,,,
+D7,a baseline needs more than least years [native/hazards/spec.ml],False,,,,
+D8,a missing next year does not matter for the state [native/hazards/spec.ml],False,,,,
+D9,resistance: a change counts from 1 / c millionths on [native/hazards/spec.ml],False,,,,
+D10,resistance class: exactly 105% is class 3 [native/hazards/spec.ml],False,,,,
+D11,resilience has the sign of the first year [native/hazards/spec.ml],False,,,,
+D12,resilience class: h = g is class 2 [native/hazards/spec.ml],False,,,,
+D13,mean resilience class over all events [native/hazards/spec.ml],False,,,,
+D14,balance: missing PET counts as 0 [native/hazards/small_spec.ml],False,,,,
+D15,fire figures: with blank 0 the days are divided by the years with FRP [native/hazards/small_spec.ml],False,,,,
+D16,"areas in m2: a half goes down, in definition and code [native/hazards/areas.ml, native/hazards/areas_spec.ml]",False,,,,
+D17,"latest and always are read in the other order, also in pixel_words [native/hazards/questions.ml, native/hazards/told_numbers.ml]",False,,,,
+D18,"the first list of a balance is PET, also in words_of [native/hazards/questions.ml, native/hazards/told_numbers.ml]",True,"2 1, 18 times 5, 18 times 1: -4, right 4",,said only once,True
+D19,a map names another last year (23) before a wrong watershed or area [native/hazards/areas_spec.ml],True,"""1 1 / 2 1 0 0"": refused 2 23, README order 2 21 (rule allows both)",,order of reasons not proved (README says so),True
+D20,"a tab stands between two numbers of an answer [native/hazards/program.ml, native/hazards/questions.ml]",False,,,,

@@ -1,9 +1,9 @@
 """Deliberate mistakes. The definition is the program, so a mistake in area_spec.ml or figures_spec.ml is in both at once:
 Lean has to reject those in the areas (LEAN), and the laws in Vox the others (VOX). CODE has mistakes in the program around
 them. BOTH and REVIEW have a mistake in the definition of reading or of the figures while the law beside it says the same or says less: the
-second statement, in words.ml, grammar.ml and plain.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
-examples have to. TRANSLATE has texts at which lean/translate.py has to stop, and RUNNER mistakes in run.ml that runner.sh has to find.
-Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|runner|lean] [NAME ...]"""
+second statement, in words.ml, grammar.ml, plain.ml, direct.ml and places.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
+examples have to. TRANSLATE has texts at which lean/translate.py has to stop, TRUSTED has steps without a proof, which native/trusted.py has to list, and RUNNER mistakes in run.ml that runner.sh has to find.
+Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|trusted|runner|lean] [NAME ...]"""
 import os, pathlib, re, shutil, subprocess, sys, tempfile; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native/'build/overlaps_proof'; sys.path.insert(0, str(here/'lean')); import check
@@ -267,10 +267,51 @@ REVIEW = {
    (M, 'at (p.row * m.of_grid.columns + p.column) (flat m.values)', 'at ((m.of_grid.rows - 1Z - p.row) * m.of_grid.columns + p.column) (flat m.values)'),
    (M, 'm.of_grid.columns m.values p.row p.column', 'm.of_grid.columns m.values (m.of_grid.rows - 1Z - p.row) p.column'),
    (M, 'at_between none (flat m.values) (p.row *', 'at_between none (flat m.values) ((m.of_grid.rows - 1Z - p.row) *')],
+ 'a yield is always in degrees, in its law too': [(F, '| Yield known -> let m = measure s i.u w (by_position 0Z 1Z i.layer) in if sound m then', '| Yield known -> let m = measure Degrees i.u w (by_position 0Z 1Z i.layer) in if sound m && 0Z < m.whole.n then'),
+   (H, 'let m = measure s u w (yield_places 1Z i.layer) in yield_says', 'let m = measure Degrees u w (yield_places 1Z i.layer) in yield_says'),
+   (H, '| Yield _ -> not (sound (measure s u w (yield_places 1Z i.layer)))', '| Yield _ -> let m = measure Degrees u w (yield_places 1Z i.layer) in not (sound m && 0Z < m.whole.n)'),
+   (H, 'let l = by_position 0Z 1Z i.layer in let m = measure s u w l in\n    yield_places_is 1Z 10_000Z i.layer; whole_is s u w l; measure_comes s u w l;\n    if sound m then', 'let l = by_position 0Z 1Z i.layer in let m = measure Degrees u w l in\n    yield_places_is 1Z 10_000Z i.layer; whole_is Degrees u w l; measure_comes Degrees u w l;\n    if sound m && 0Z < m.whole.n then'),
+   (Q, 'Weigh.yield_says_def known i.layer (measure s u w', 'Weigh.yield_says_def known i.layer (measure Degrees u w')],
+ 'a mean is always in degrees, in its law too': [(F, '       let whole = area s i.u w in let l = pixels s i.u w r.of_grid in\n       if sound_pixels whole l then', '       let whole = area Degrees i.u w in let l = pixels Degrees i.u w r.of_grid in\n       if sound_pixels whole l && 0Z < whole.n then'),
+   (H, '| Raster m -> let whole = area s u w in let l = pixels s u w m.of_grid in Maps', '| Raster m -> let whole = area Degrees u w in let l = pixels Degrees u w m.of_grid in Maps'),
+   (H, '| Raster m -> not (sound_pixels (area s u w) (pixels s u w m.of_grid)))\n  | Intensity', '| Raster m -> not (sound_pixels (area Degrees u w) (pixels Degrees u w m.of_grid) && 0Z < (area Degrees u w).n))\n  | Intensity'),
+   (H, 'all_pixels_def [m]; grids_sound_def i w [m]; about_pixels_right i w m.of_grid; let whole = area s u w in let l = pixels s u w m.of_grid in\n    pixels_grid s u w m.of_grid; if sound_pixels whole l then', 'all_pixels_def [m]; grids_sound_def i w [m]; about_pixels_right i w m.of_grid; let whole = area Degrees u w in let l = pixels Degrees u w m.of_grid in\n    pixels_grid Degrees u w m.of_grid; if sound_pixels whole l && 0Z < whole.n then'),
+   (Q, 'Maps.mean_says_def enough r (area s u w) (pixels s u w r.of_grid) f', 'Maps.mean_says_def enough r (area Degrees u w) (pixels Degrees u w r.of_grid) f')],
+ 'a blank rock can be the largest polygon, in its law too': [(F, 'measure s i.u w (by_position 1Z 1Z i.layer)', 'measure s i.u w (by_position 0Z 1Z i.layer)'),
+   (H, 'measure s u w (rock_places 1Z i.layer)) in\n', 'measure s u w (every_place 1Z i.layer)) in\n'),
+   (H, 'not (sound (measure s u w (rock_places 1Z i.layer)))', 'not (sound (measure s u w (every_place 1Z i.layer)))'),
+   (H, 'let l = by_position 1Z 1Z i.layer in let single = measure s u w l in rock_places_is', 'let l = by_position 0Z 1Z i.layer in let single = measure s u w l in every_place_is'),
+   (Q, 'Plain.rock_places 1Z', 'Plain.every_place 1Z')],
+ 'a polygon without a class is passed over, in its law too': [(F, '| Stage enough -> let m = measure s i.u w (by_position 0Z', '| Stage enough -> let m = measure s i.u w (by_position 1Z'),
+   (H, 'let m = measure s u w (every_place 1Z i.layer) in stage_says', 'let m = measure s u w (rock_places 1Z i.layer) in stage_says'),
+   (H, '| Stage _ -> not (sound (measure s u w (every_place', '| Stage _ -> not (sound (measure s u w (rock_places'),
+   (H, 'let l = by_position 0Z 1Z i.layer in let m = measure s u w l in\n    every_place_is', 'let l = by_position 1Z 1Z i.layer in let m = measure s u w l in\n    rock_places_is'),
+   (Q, 'Plain.every_place 1Z', 'Plain.rock_places 1Z')],
+ 'a shape in degrees may reach 90 north, in the law too': [(F, 'if not (shape_in i.u 6_000Z w)', 'if not (shape_in i.u (match i.surface with Steps -> 6_000Z | Degrees -> 9_000Z) w)'),
+   (H, 'if 0Z < shape_beyond i.u 60Z w', 'if 0Z < shape_beyond i.u (match i.surface with Steps -> 60Z | Degrees -> 90Z) w'),
+   (H, 'shape_counts i.u 60Z w;', 'shape_counts i.u 60Z w; shape_counts i.u 90Z w; far_shape_is i.u 90Z w { x = 0Z; y = 0Z };'), (H, '  if shape_in i.u 6_000Z w', '  if shape_in i.u (match i.surface with Steps -> 6_000Z | Degrees -> 9_000Z) w')],
+ 'corners of a polygon without a key are not looked at, in the law too': [(F, 'shape_in u 9_000Z p.parts && layer_in u later', '(p.key = 0Z || shape_in u 9_000Z p.parts) && layer_in u later'),
+   (H, 'shape_beyond u 90Z p.parts + layer_beyond', '(if p.key = 0Z then 0Z else shape_beyond u 90Z p.parts) + layer_beyond')],
+ 'a unit above 10^12 is refused, in the law too': [(F, 'if i.u <= 0Z then', 'if i.u <= 0Z || 1_000_000_000_000Z < i.u then'),
+   (H, 'if i.u < 1Z then', 'if i.u < 1Z || i.u > 1_000_000_000_000Z then')],
+ 'unsound with three times the area, in the law too': [(F, '| Shares -> let m = measure s i.u w i.layer in if sound m then', '| Shares -> let m = measure s i.u w i.layer in if sound m && (total m.each).n * m.whole.d < 3Z * m.whole.n * (total m.each).d then'),
+   (H, '| Shares -> not (sound (measure s u w i.layer))', '| Shares -> let m = measure s u w i.layer in not (sound m && (total m.each).n * m.whole.d < 3Z * m.whole.n * (total m.each).d)'),
+   (H, '| Shares -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then', '| Shares -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m && (total m.each).n * m.whole.d < 3Z * m.whole.n * (total m.each).d then')],
+ 'a shape below 1 cm2 has no area, in the law too': [(F, 'else if (area i.surface i.u w).n <= 0Z then No_area', 'else if (area i.surface i.u w).n <= 0Z || (area i.surface i.u w).n < (area i.surface i.u w).d then No_area'),
+   (H, 'else if (area i.surface i.u w).n < 1Z then', 'else if (area i.surface i.u w).n < 1Z || (area i.surface i.u w).n < (area i.surface i.u w).d then')],
+ 'grids less than a pixel apart are one, in the law too': [(F, 'a.left = b.left && a.top', 'a.left - b.left < a.wide && b.left - a.left < a.wide && a.top'),
+   (H, 'h.left <> g.left ||', 'g.left - h.left >= g.wide || h.left - g.left >= g.wide ||'),
+   (H, 'same_grid_def m.of_grid m.of_grid; maps_fit', 'same_grid_def m.of_grid m.of_grid; has_pixels_def m; maps_fit')],
+ 'the intensity before the cropped share, in its law too': [(P, 'Digits c.crop_share; Digits c.intensity]', 'Digits c.intensity; Digits c.crop_share]'),
+   ('print_laws', '[m; Name W_year; at; known; crop; intensity]', '[m; Name W_year; at; known; intensity; crop]')],
+ 'codes in parts of a unit are taken, in the law too': [(F, 'else if not (codes_right i.request) then Some Not_codes', 'else if false then Some Not_codes'),
+   (H, 'let[@def] no_codes (r : request) : bool = match r with Intensity (_, _, l) -> 0Z < with_parts l | _ -> false', 'let[@def] no_codes (_ : request) : bool = false')],
+ 'the layer only to 89 degrees, in its law too': [(F, 'shape_in u 9_000Z', 'shape_in u 8_900Z'), (H, 'shape_beyond u 90Z p.parts', 'shape_beyond u 89Z p.parts'), (H, 'shape_counts u 90Z', 'shape_counts u 89Z')],
 }
 EXAMPLES = {
+ 'hard-rock is spelled hard_rock': [(P, '[104; 97; 114; 100; 45; 114', '[104; 97; 114; 100; 95; 114'),
+   ('print_laws', 'dense_def [104; 97; 114; 100; 45; 114; 111; 99; 107]; dense_def [97; 114; 100; 45; 114; 111; 99; 107]; dense_def [114; 100; 45; 114; 111; 99; 107]; dense_def [100; 45; 114; 111; 99; 107]; dense_def [45; 114; 111; 99; 107]', 'dense_def [104; 97; 114; 100; 95; 114; 111; 99; 107]; dense_def [97; 114; 100; 95; 114; 111; 99; 107]; dense_def [114; 100; 95; 114; 111; 99; 107]; dense_def [100; 95; 114; 111; 99; 107]; dense_def [95; 114; 111; 99; 107]')],
  'the ellipsoid is GRS 80': [('ground_spec', '298_257_223_563Z', '298_257_222_101Z')],
- 'the layer only to 89 degrees': [(F, 'shape_in u 9_000Z', 'shape_in u 8_900Z'), (H, 'shape_beyond u 90Z p.parts', 'shape_beyond u 89Z p.parts'), (H, 'shape_counts u 90Z', 'shape_counts u 89Z')],
  'tie is spelled time': [(P, '[116; 105; 101]', '[116; 105; 109; 101]'), ('print_laws', 'W_tie -> dense_def [116; 105; 101]; dense_def [105; 101]', 'W_tie -> dense_def [116; 105; 109; 101]; dense_def [105; 109; 101]; dense_def [109; 101]')],
  'metres are tens of metres': [(F, 'nearest { n = a.n; d = 10_000Z * a.d }', 'nearest { n = a.n; d = 100_000Z * a.d }'), (N, 'rounds_to v.metres m.amount.n (10_000Z * m.amount.d)', 'true'), (N, 'if 2Z * m.amount.n < 10_000Z * m.amount.d then', 'if 2Z * m.amount.n < 100_000Z * m.amount.d then'),
    (N, 'rounds_to r.square_metres m.whole.n (10_000Z * m.whole.d)', 'true'), (N, 'rounds_to (metres a) a.n (10_000Z * a.d) && 0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 10_000Z * a.d else 10_000Z * a.d <= 2Z * a.n)', '0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 100_000Z * a.d else 100_000Z * a.d <= 2Z * a.n)'),
@@ -293,7 +334,13 @@ TRANSLATE = {
  'the lemma twice': [(A, PLUS, 'let size_least = 0Z\n' + PLUS)],
  'the lemma is called': [(A, 'let[@def] rec merged ', 'let[@def] call (l : place list) : t = size_least l\nlet[@def] rec merged ')],
 }
+TRUSTED = {
+ 'a law rests on an external': [(L, 'let (nearest_says @ total)', 'external given_ : ((q : t) -> (a : t) -> (b : t) -> {u : unit | rounds_to q a b}) @@ total = "caml_equal" [@@warning "-228"]\n' + 'let (nearest_says @ total)')],
+ 'a law rests on a cast': [(L, 'let (nearest_says @ total)', 'let given_ = Obj.magic\nlet (nearest_says @ total)')],
+}
 RUNNER = {
+ 'the byte 133 is read as a blank': ('Char.code c :: l', "(if c = '\\133' then 32 else Char.code c) :: l"),
+ 'only the first 2,000,000 bytes': ('In_channel.input_all) in', 'In_channel.input_all) in let back = List.drop_while (fun _ -> false) back in let n = List.length back - 2_000_000 in let back = if n > 0 then List.filteri (fun i _ -> i >= n) back else back in'),
  'only the first 65,536 bytes': ('In_channel.input_all)', '(fun ch -> really_input_string ch (min 65_536 (in_channel_length ch))))'),
  'the eighth bit is dropped': ('Char.code c :: l', '(Char.code c land 127) :: l'),
  'at most 100,000 characters': ('(Program.run back).written_text', '(List.filteri (fun i _ -> i < 100_000) (Program.run back).written_text)'),
@@ -341,6 +388,11 @@ def translate(edits):
     with tempfile.TemporaryDirectory() as t:
         spec = pathlib.Path(t)/'area_spec.ml'; spec.write_text(changed(source(A), edits, A)); text, wrong = check.translated(here/'lean/translate.py', spec)
         return None if text is not None else wrong.splitlines()[-1] if 'Unknown: ' in wrong else 'NOT THE TRANSLATOR '+wrong[-200:]
+def trusted(edits):
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)/'native'; (t/'overlaps').mkdir(parents=True); shutil.copy2(native/'trusted.py', t)
+        for m in ORDER[1:]: (t/f'overlaps/{m}.ml').write_text(changed(source(m), edits, m))
+        return next((l for l in subprocess.run([sys.executable, '-I', t/'trusted.py'], capture_output=True, text=True).stdout.splitlines() if l.startswith('native/overlaps/')), None)
 def runner(edit):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); text = (here/'run.ml').read_text(); a, b = edit; assert text.count(a) == 1, a; (t/'run.ml').write_text(text.replace(a, b)); out = built/'vox'
@@ -376,7 +428,7 @@ def lean(edits):
             if not good: return f'{f}.lean: '+said.split('error: ')[1][:70].replace('\n', ' ')
 
 if __name__ == '__main__':
-    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH | REVIEW, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
+    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH | REVIEW, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'trusted': (TRUSTED, trusted), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
     asked = [a for a in sys.argv[1:] if a in KINDS] or list(KINDS); only = [a for a in sys.argv[1:] if a not in KINDS]; bad = 0; n = 0
     assert vox([]) is None
     if 'lean' in asked: assert lean([]) is None

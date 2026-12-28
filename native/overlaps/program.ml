@@ -38,11 +38,11 @@ let[@def] unreadable (lines : cell list list) : bool = match lines with [[Name W
 let[@def] is_output (l : text) (o : output) : bool @ ghost = ghost_ (
   text_shows o.written_text o.lines
   && (match o.told with
-      | Told (i, r) -> say (words l) (tokens i) && result_says i r && tells_result r o.lines
+      | Told (i, r) -> say (words l) (tokens i) && result_says i r && tells_result r o.lines && Places.in_place r o.lines
       | Nothing_read -> (match reading l with Unreadable -> true | Input _ -> false) && unreadable o.lines))
 
 (* **Whatever input [i] the text is that of, its result is written**, and so only what is the text of no input is unreadable. *)
-let[@def] is_answered (i : input) (o : output) : bool @ ghost = ghost_ (match o.told with Told (_, r) -> result_says i r && tells_result r o.lines | Nothing_read -> false)
+let[@def] is_answered (i : input) (o : output) : bool @ ghost = ghost_ (match o.told with Told (_, r) -> result_says i r && tells_result r o.lines && Places.in_place r o.lines | Nothing_read -> false)
 let (answered @ total) (l : text) (o : {o : output | is_output l o}) (i : {i : input | say (words l) (tokens i)}) : {u : unit | is_answered i o} @ ghost =
   ghost_ (is_output_def l o; is_answered_def i o; read_right l i; match o.told with Nothing_read -> () | Told (j, _) -> read_right l j)
 
@@ -86,4 +86,4 @@ let (run @ total) (back : text) : {o : output | is_output (turned back []) o} =
     let lines = result_lines r in
     let o = { written_text = lines_text lines; told = ghost_ (Told (i, r)); lines = ghost_ lines } in
     ghost_ (read_right (turned back []) i; result_says_def i r; (match r with Answers out -> classes_right i i.shapes out | Refused _ -> ());
-      result_told r; lines_shown lines; is_output_def (turned back []) o); o
+      result_told r; Places.result_placed r; lines_shown lines; is_output_def (turned back []) o); o

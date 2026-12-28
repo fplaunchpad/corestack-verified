@@ -22,10 +22,10 @@ number,id,area,status,pipeline,needs,only_earth_engine
 20,water-balance-delta-g,"water: runoff, balance, wells",proved,first,unchanged,0
 21,cumulative-g,"water: runoff, balance, wells",proved,first,unchanged,0
 22,aquifer-yield-lookup,misc layers,open,,more general,0
-23,watershed-specific-yield-whole-area,misc layers,open,,partly,0
-24,watershed-specific-yield-known-part,misc layers,open,,partly,0
-25,aquifer-composition,misc layers,open,,partly,0
-26,soge-largest-overlap,misc layers,partly,,partly,0
+23,watershed-specific-yield-whole-area,misc layers,proved,overlaps,partly,0
+24,watershed-specific-yield-known-part,misc layers,proved,overlaps,partly,0
+25,aquifer-composition,misc layers,proved,overlaps,partly,0
+26,soge-largest-overlap,misc layers,proved,overlaps,partly,0
 27,well-depth-change,"water: runoff, balance, wells",proved,wells,more general,0
 28,five-year-net-well-depth,"water: runoff, balance, wells",proved,wells,more general,0
 29,mws-centroid,"water: runoff, balance, wells",proved,zones,absent,0
@@ -244,12 +244,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 242,soil-property-zonal-summary,"soil health, soil type",open,,partly,0
 243,tehsil-gap-closing,farm boundaries,open,,absent,0
 244,farm-duplicate-resolution,farm boundaries,open,,absent,0
-245,aez-zone-overlap-selection,farm boundaries,open,,partly,0
-246,exact-overlap-weighted-mean,farm boundaries,open,,partly,0
+245,aez-zone-overlap-selection,farm boundaries,proved,overlaps,partly,0
+246,exact-overlap-weighted-mean,farm boundaries,proved,overlaps,partly,0
 247,mosaic-aet-pet-zones,farm boundaries,open,,absent,0
 248,crop-intensity-aet-correction,farm boundaries,open,,partly,0
 249,moisture-adequacy-index,farm boundaries,open,,more general,0
-250,farm-cropping-intensity,farm boundaries,open,,partly,0
+250,farm-cropping-intensity,farm boundaries,proved,overlaps,partly,0
 251,crop-prediction-year-assignment,farm boundaries,open,,partly,0
 252,farm-crop-per-year,farm boundaries,open,,absent,0
 253,kharif-drought-return-period-and-intensity,farm boundaries,open,,more general,0
@@ -286,7 +286,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 284,mean-tree-cover-area,reports: indicators,open,,more general,0
 285,ndvi-trend-summary,reports: indicators,proved,B,partly,0
 286,stream-length-total,reports: indicators,open,,more general,0
-287,mws-village-overlap,reports: indicators,partly,C,partly,0
+287,mws-village-overlap,reports: indicators,proved,overlaps,partly,0
 288,waterbody-area-split,reports: indicators,proved,A,partly,0
 289,nrega-works-counting,reports: indicators,partly,C,partly,0
 290,cropping-intensity-sheet,reports: indicators,open,,more general,0
@@ -341,7 +341,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 339,terrain-cluster,shared helpers,proved,terrain,partly,0
 340,cropping-intensity-formula,shared helpers,open,,more general,0
 341,watershed-area-filter,shared helpers,partly,,partly,0
-342,agroecological-zone-choice,shared helpers,open,,absent,0
+342,agroecological-zone-choice,shared helpers,proved,overlaps,absent,0
 343,modal-landcover,shared helpers,open,,absent,0
 344,nearest-facility-distance,misc layers,open,,absent,0
 345,facility-inventory,misc layers,open,,absent,0

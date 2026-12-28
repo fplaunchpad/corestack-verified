@@ -229,4 +229,36 @@ let () =
      "mean 0 1 steps 1 shape map 0 1 1 1 1 1 1 row 1 polygon 1"; "mean 0 1 steps 1 row 1 shape"; "mean 0 1 steps 1 map 0 1 1 1 1 1 1 ring 1 2 row 1"; "mean 0 1 steps 1 shape part map 0 1 1 1 1 1 1 ring 0 0 row 1";
      "mean 0 1 map 0 1 1 1 1 1 1 row 1 steps 1"; "shares steps 1 gap-known"; "mean 0 1 gap-zero steps 1"; "shares\xa0steps 1"; "shares\x0bsteps 1"; "shares steps \xb1"; "shares steps 1\x00"];
   refused "two maps for a mean" "unreadable" (ask "mean 0 1" [] [farm] [grid 0 1 1 1 1 1 1; grid 0 1 1 1 1 1 1]);
+  (* {1 The surface, the range and the refusals for each calculation} *)
+  let high y0 y1 = Printf.sprintf "part ring 0 %d 1000000 %d 1000000 %d 0 %d " y0 y0 y1 y1 in let wide = "shape " ^ high 4_500_000_000 4_600_000_000 in
+  check "yield over many strips" ("yield 0 1 steps 1000000 polygon 10000 " ^ high 4_500_000_000 4_550_000_000 ^ wide) ["1 whole 502191"; "1 known 502191"];
+  check "mean over many strips" ("mean 0 1 steps 1000000 " ^ wide ^ "map 0 4600000000 1000000 50000000 2 1 1 row 0 row 1") ["1 mean 5022"];
+  check "shape beyond 60 in degrees" ("shares degrees 1000000 shape " ^ high 7_000_000_000 7_001_000_000) ["1 refused corner"];
+  refused "a polygon without a key beyond 90" "layer-corner" ("shares steps 1000000 polygon 0 " ^ high 9_000_000_000 9_000_000_001 ^ sh);
+  check "a unit of 2^50" "shares steps 1125899906842624 shape part ring 0 0 1125899906842624 0 1125899906842624 1125899906842624 0 1125899906842624" ["1 area 12309072020"];
+  check "three regions of the whole" ("shares steps 1000000" ^ pl 1 0 100 ^ pl 2 0 100 ^ pl 3 0 100 ^ sh) ["1 double 2000000"];
+  check "a shape below half a cm2" "shares steps 1000000 polygon 1 part ring 0 0 1 0 1 1 0 1 shape part ring 0 0 1 0 1 1 0 1" ["1 area 0"; "1 key 1 0 1000000"];
+  refused "grids less than a pixel apart" "other-grid" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 1 "8 6" ^ " map 400000 1000000 500000 1000000 1 2 1 row 8 6");
+  check "shape at 60 in degrees" ("shares degrees 1000000 shape " ^ high 5_999_000_000 6_000_000_000) ["1 open 1000000"];
+  check "a polygon without a key at 90" ("shares steps 1000000 polygon 0 " ^ high 8_999_000_000 9_000_000_000 ^ sh) ["1 open 1000000"];
+  check "a unit of 10^12" "shares steps 1000000000000 shape part ring 0 0 1000000000000 0 1000000000000 1000000000000 0 1000000000000" ["1 area 12309072020"];
+  check "grids that are the same" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 1 "8 6" ^ mp 1 "8 6") ["1 year 1 1000000 500000 10000"; "1 year 2 1000000 500000 10000"] ~all:true;
+  List.iter (fun g -> refused ("another grid: " ^ g) "other-grid" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 1 "8 6" ^ " map " ^ g))
+    ["1 1000000 500000 1000000 1 2 1 row 8 6"; "0 999999 500000 1000000 1 2 1 row 8 6"; "0 1000000 500001 1000000 1 2 1 row 8 6"; "0 1000000 500000 1000001 1 2 1 row 8 6"; "0 1000000 500000 1000000 2 2 1 row 8 6 row 8 6"; "0 1000000 500000 1000000 1 3 1 row 8 6 8"];
+  check "blank rock is the largest polygon" ("rocks 14 by-polygon steps 1000000" ^ pl 0 0 60 ^ pl 14 60 100 ^ sh) ["1 class alluvium"; "1 none 600000"; "1 tie no"];
+  check "blank stage is the largest polygon" ("stage 0 1 steps 1000000" ^ pl 0 0 60 ^ pl 3 60 100 ^ sh) ["1 class 0"; "1 tie no"];
+  check "stage with a class is the largest polygon" ("stage 0 1 steps 1000000" ^ pl 0 0 40 ^ pl 3 40 100 ^ sh) ["1 class 3"; "1 tie no"];
+  check "an empty yield is no yield" ("yield 0 1 steps 1000000" ^ pl (-1) 0 60 ^ pl 0 60 80 ^ pl 500 80 100 ^ sh) ["1 whole 10000"; "1 known 400000"; "1 over-known 25000"];
+  List.iter (fun (c, l) -> check ("the surface of " ^ c) (c ^ " degrees 1000000" ^ l) ["1 whole 500000"; "1 known 500000"] ~all:false)
+    ["yield 0 1", " polygon 10000 " ^ high 4_500_000_000 4_550_000_000 ^ wide];
+  check "the surface of a mean" ("mean 0 1 degrees 1000000 " ^ wide ^ "map 0 4600000000 1000000 50000000 2 1 1 row 0 row 1") ["1 mean 5000"];
+  check "the surface of an intensity" ("intensity 0 1 gap-known degrees 1000000 " ^ wide ^ "map 0 4600000000 1000000 50000000 2 1 1 row 0 row 8") ["1 year 1 500000 500000 10000"];
+  check "codes in whole units" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 1 "8 8") ["1 year 1 1000000 1000000 10000"] ~all:true;
+  List.iter (fun t -> refused "codes in parts of a unit" "codes" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ t))
+    [mp 2 "16 16"; mp 2 "8 8"; mp 1 "8 8" ^ mp 2 "8 8"; mp 1_000_000 "8 8"; " map 0 6000000001 500000 1000000 1 2 2 row 8 8"; mp 3 "8 8" ^ mp 1 "8 8"];
+  refused "a map without a unit" "no-pixel" ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 0 "8 8");
+  refused "a map for shares" "unreadable" ("shares steps 1000000 " ^ sh ^ mp 1 "8 8");
+  List.iter (fun c -> check ("a polygon beside " ^ c) (c ^ " steps 1000000" ^ pl 7 0 50 ^ " " ^ sh ^ mp 1 "8 8") ["1 " ^ (if c = "mean 0 1" then "mean 80000" else "year 1 1000000 1000000 10000")]) ["mean 0 1"; "intensity 0 1 gap-known"];
+  (* {1 Every name that is written} *)
+  List.iter (fun (k, c) -> check c ("rocks 14 by-rock steps 1000000" ^ k ^ sh) ["1 class " ^ c]) [pl 14 0 100, "alluvium"; pl 2 0 100, "hard-rock"; "  ", "no-data"];
   Printf.printf "%d checks, %d failed\n" !done_ !failed; exit (if !failed = 0 then 0 else 1)

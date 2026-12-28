@@ -135,7 +135,7 @@ let[@def] rec tell_all (n : Bigint.t) (l : answer list) (lines : cell list list)
 let[@def] tells_reason (x : name) (r : reason) : bool =
   match x, r with
   | W_unit, No_unit -> true | W_layer_corner, Layer_corner -> true | W_number, Bad_number -> true | W_limit, Bad_limit -> true | W_degrees, No_square_metres -> true
-  | W_no_map, No_map -> true | W_no_pixel, No_pixel -> true | W_grid_range, Grid_range -> true | W_other_grid, Other_grid -> true | _ -> false
+  | W_no_map, No_map -> true | W_no_pixel, No_pixel -> true | W_codes, Not_codes -> true | W_grid_range, Grid_range -> true | W_other_grid, Other_grid -> true | _ -> false
 let[@def] tells_result (r : result) (lines : cell list list) : bool =
   match r with Answers out -> tell_all 1Z out lines | Refused why -> (match lines with [[Name W_refused; Name x]] -> tells_reason x why | _ -> false)
 
@@ -236,6 +236,7 @@ let (dense_spelling @ total) (x : name) : {u : unit | dense (spelling x)} =
   | W_number -> dense_def [110; 117; 109; 98; 101; 114]; dense_def [117; 109; 98; 101; 114]; dense_def [109; 98; 101; 114]; dense_def [98; 101; 114]; dense_def [101; 114]; dense_def [114]
   | W_no_map -> dense_def [110; 111; 45; 109; 97; 112]; dense_def [111; 45; 109; 97; 112]; dense_def [45; 109; 97; 112]; dense_def [109; 97; 112]; dense_def [97; 112]; dense_def [112]
   | W_no_pixel -> dense_def [110; 111; 45; 112; 105; 120; 101; 108]; dense_def [111; 45; 112; 105; 120; 101; 108]; dense_def [45; 112; 105; 120; 101; 108]; dense_def [112; 105; 120; 101; 108]; dense_def [105; 120; 101; 108]; dense_def [120; 101; 108]; dense_def [101; 108]; dense_def [108]
+  | W_codes -> dense_def [99; 111; 100; 101; 115]; dense_def [111; 100; 101; 115]; dense_def [100; 101; 115]; dense_def [101; 115]; dense_def [115]
   | W_grid_range -> dense_def [103; 114; 105; 100; 45; 114; 97; 110; 103; 101]; dense_def [114; 105; 100; 45; 114; 97; 110; 103; 101]; dense_def [105; 100; 45; 114; 97; 110; 103; 101]; dense_def [100; 45; 114; 97; 110; 103; 101]; dense_def [45; 114; 97; 110; 103; 101]; dense_def [114; 97; 110; 103; 101]; dense_def [97; 110; 103; 101]; dense_def [110; 103; 101]; dense_def [103; 101]; dense_def [101]
   | W_other_grid -> dense_def [111; 116; 104; 101; 114; 45; 103; 114; 105; 100]; dense_def [116; 104; 101; 114; 45; 103; 114; 105; 100]; dense_def [104; 101; 114; 45; 103; 114; 105; 100]; dense_def [101; 114; 45; 103; 114; 105; 100]; dense_def [114; 45; 103; 114; 105; 100]; dense_def [45; 103; 114; 105; 100]; dense_def [103; 114; 105; 100]; dense_def [114; 105; 100]; dense_def [105; 100]; dense_def [100]
   | W_limit -> dense_def [108; 105; 109; 105; 116]; dense_def [105; 109; 105; 116]; dense_def [109; 105; 116]; dense_def [105; 116]; dense_def [116]

@@ -9,7 +9,7 @@ type name =
   | W_area | W_key | W_open | W_double | W_none | W_largest | W_tie | W_enough | W_whole | W_known | W_over_known | W_rock
   | W_dominant | W_class | W_polygon | W_village | W_year | W_mean | W_refused | W_unsound | W_yes | W_no | W_dash
   | W_alluvium | W_hard_rock | W_no_data | W_corner | W_no_area | W_unreadable | W_unit | W_layer_corner | W_number
-  | W_no_map | W_no_pixel | W_grid_range | W_other_grid | W_limit | W_degrees
+  | W_no_map | W_no_pixel | W_codes | W_grid_range | W_other_grid | W_limit | W_degrees
 
 type cell = Name of name | Digits of Bigint.t
 
@@ -49,6 +49,7 @@ let[@def] spelling (x : name) : text =
   | W_number -> [110; 117; 109; 98; 101; 114]   (* number *)
   | W_no_map -> [110; 111; 45; 109; 97; 112]   (* no-map *)
   | W_no_pixel -> [110; 111; 45; 112; 105; 120; 101; 108]   (* no-pixel *)
+  | W_codes -> [99; 111; 100; 101; 115]   (* codes *)
   | W_grid_range -> [103; 114; 105; 100; 45; 114; 97; 110; 103; 101]   (* grid-range *)
   | W_other_grid -> [111; 116; 104; 101; 114; 45; 103; 114; 105; 100]   (* other-grid *)
   | W_limit -> [108; 105; 109; 105; 116]   (* limit *)
@@ -104,7 +105,7 @@ let[@def] rec all_lines (n : Bigint.t) (l : answer list) : cell list list = matc
 
 let[@def] reason_name (r : reason) : name =
   match r with
-  | No_unit -> W_unit | Layer_corner -> W_layer_corner | Bad_number -> W_number | No_map -> W_no_map | No_pixel -> W_no_pixel
+  | No_unit -> W_unit | Layer_corner -> W_layer_corner | Bad_number -> W_number | No_map -> W_no_map | No_pixel -> W_no_pixel | Not_codes -> W_codes
   | Grid_range -> W_grid_range | Other_grid -> W_other_grid | Bad_limit -> W_limit | No_square_metres -> W_degrees
 let[@def] result_lines (r : result) : cell list list = match r with Refused why -> [[Name W_refused; Name (reason_name why)]] | Answers out -> all_lines 1Z out
 

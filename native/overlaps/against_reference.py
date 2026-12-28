@@ -1,5 +1,5 @@
 """Compares the program with reference/overlaps, which another author wrote from the rule alone.
-usage: against_reference.py [SEED] [COUNT]    COUNT cases of each of the eleven kinds
+usage: against_reference.py [SEED] [COUNT]    COUNT cases of each of the eleven kinds, and more means and yields in degrees
 Every line is compared, and their order. Three things are not: the reason of a refusal, `villages` in degrees, which only
 this program refuses, and inputs for which its format has no word. This is a test, not a proof."""
 import math, pathlib, subprocess, sys, tempfile; sys.dont_write_bytecode = True
@@ -13,8 +13,9 @@ yes = {True: 'yes', False: 'no'}
 STAGE = {'Safe': 1, 'Critical': 2, 'Over Exploited': 3}
 
 def whole(v): return v is None or isinstance(v, (int, Fraction)) and not isinstance(v, bool)
-def text(kind, shapes, c):
-    """The input of the program, or None where the format has no word for the input."""
+def text(kind, shapes, c, times=1):
+    """The input of the program, or None where the format has no word for the input. With [times] the codes are in
+    parts of a unit."""
     parts = [s for s in shapes]; layer = c.get('layer', []); polygons = c.get('polygons', []); lines = []
     maps = c['maps'] if 'maps' in c else [c['values']] if 'values' in c else []
     places = [v for s in parts + [p[0] for p in [*layer, *polygons]] for part in s for ring in part for p in ring for v in p] + list(c.get('grid', []))
@@ -37,7 +38,7 @@ def text(kind, shapes, c):
         lines.append(f'polygon {n}'); shape(p[0])
     for s in parts: lines.append('shape'); shape(s)
     for m in maps:
-        per = math.lcm(1, *(Fraction(v).denominator for row in m for v in row if v is not None)) if kind == 'mean' else 1
+        per = math.lcm(1, *(Fraction(v).denominator for row in m for v in row if v is not None)) if kind == 'mean' else times
         lines.append(f"map {' '.join(map(q, c['grid']))} {len(m)} {len(m[0]) if m else 0} {per}")
         lines += ['row ' + ' '.join(str(int(-1 if v is None else v * per)) for v in row) for row in m]
     return '\n'.join(lines) + '\n'
@@ -60,8 +61,18 @@ def told(kind, lines, a, c):
 def run(t):
     with tempfile.NamedTemporaryFile('w', suffix='.txt') as f: f.write(t); f.flush(); return subprocess.run([here.parent / 'build/overlaps_proof/run', f.name], capture_output=True, text=True, timeout=120).stdout.splitlines()
 if __name__ == '__main__':
-    seen, wrong = Counter(), []; cases = list(made_up.cases(seed, count, Counter())); texts = [text(k, s, c) for k, s, c, _ in cases]
-    with ThreadPoolExecutor(2) as pool: got = list(pool.map(lambda t: None if t is None else run(t), texts))
+    seen, wrong = Counter(), []; cases = list(made_up.cases(seed, count, Counter()))
+    # One in seven of the made-up means and yields is in degrees: of three times as many more, those in degrees are taken too.
+    kinds = made_up.KINDS; made_up.KINDS = [k for k in kinds if k[0] in ('mean', 'yield')]; cases += [x for x in made_up.cases(seed + 1000, 3 * count, Counter()) if x[2]['surface'] == 'degrees']; made_up.KINDS = kinds
+    degrees = Counter((k, c['surface'] == 'degrees') for k, _, c, _ in cases); assert all(2 * degrees[k, True] >= degrees[k, False] for k in ('mean', 'yield')), degrees
+    texts = [text(k, s, c) for k, s, c, _ in cases]
+    parts = [text(k, s, c, 2 + i % 9) if k == 'intensity' else None for i, (k, s, c, _) in enumerate(cases)]
+    with ThreadPoolExecutor(2) as pool: got, broken = (list(pool.map(lambda t: None if t is None else run(t), l)) for l in (texts, parts))
+    # Codes in parts of a unit are refused, whatever the reference says of the same codes in whole units.
+    for (kind, _, _, answers), t, mine in zip(cases, parts, broken):
+        if t is not None:
+            seen['codes in parts of a unit'] += 1
+            if not (mine == ['refused codes'] or isinstance(answers, dict) and mine[:1] and mine[0].startswith('refused ')): wrong.append((kind, 'refused codes', mine[:3], answers, t))
     for (kind, shapes, c, answers), t, mine in zip(cases, texts, got):
         if t is None: seen['not in the format'] += 1; continue
         if isinstance(answers, dict): right = 'run refused'

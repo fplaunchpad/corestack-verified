@@ -47,7 +47,8 @@ for i in '''lulc-hierarchical-merge lulc-pre-2017-extension lulc-background-year
 for i in '''hourly-to-daily-rainfall et-monthly-and-daily-to-period zonal-mean-centre-then-touched rainfall-completeness-check daily-zonal-mean-timeseries well-depth-change five-year-net-well-depth'''.split(): where[i] = ('proved', 'wells')
 for i in '''crop-month-index annual-total-from-daily-rates annual-mean-of-months biome-parameter-lookup gpp-light-use-efficiency moisture-adequacy-30m relative-water-deficit water-use-efficiency drought-return-period-and-intensity'''.split(): where[i] = ('proved', 'water_use')
 for i in '''waterbody-polygons-from-lulc mws-centroid waterbody-area-choice zoi-radius zoi-ring-and-area hydrological-year-window'''.split(): where[i] = ('proved', 'zones')
-PARTLY = {136, 140, 142, 185, 235, 287, 289}    # counted.csv says what each lacks
+for i in '''watershed-specific-yield-whole-area watershed-specific-yield-known-part aquifer-composition soge-largest-overlap aez-zone-overlap-selection exact-overlap-weighted-mean farm-cropping-intensity agroecological-zone-choice mws-village-overlap'''.split(): where[i] = ('proved', 'overlaps')
+PARTLY = {136, 140, 142, 185, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known

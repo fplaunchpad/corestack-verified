@@ -190,21 +190,20 @@ let rec (extremes @ total) (low : t) (high : {h : t | low <= h}) (l : polygon li
   numbers_in_def low high l; smallest_def low l; greatest_def high l; match l with [] -> () | _ :: later -> extremes low high later
 
 let[@def] fraction_fits (f : fraction) : bool = f.d <> 0Z && 0Z <= f.n && not (f.d < f.n)
-(* Every number of the request and of the polygons within its range. *)
+(* The numbers of the polygons and the key of alluvium are within their ranges. *)
 let[@def] numbers_fit (r : request) (l : polygon list) : bool =
   let keys = 0Z <= smallest 0Z l && greatest 1_000_000_000Z l <= 1_000_000_000Z in
   match r with
-  | Shares -> keys
-  | Villages -> keys
-  | Largest enough -> fraction_fits enough && keys
-  | Listed least -> fraction_fits least && keys
-  | Yield known -> fraction_fits known && -1Z <= smallest (-1Z) l && greatest 10_000Z l <= 10_000Z
+  | Yield _ -> -1Z <= smallest (-1Z) l && greatest 10_000Z l <= 10_000Z
   | Rocks (alluvium, _) -> 0Z < alluvium && alluvium < 1_000_000_001Z && keys
-  | Stage enough -> fraction_fits enough && keys
-  | Mean (enough, _) -> fraction_fits enough && keys
-  | Intensity (enough, _, _) -> fraction_fits enough && keys
-let (numbers_fit_is @ total) (r : request) (l : polygon list) : {u : unit | if numbers_right r l && is_limit (limit r) then numbers_fit r l else not (numbers_fit r l)} =
-  numbers_right_def r l; limit_def r; is_limit_def (limit r); zero_def (); numbers_fit_def r l; fraction_fits_def (limit r); extremes 0Z 1_000_000_000Z l; extremes (-1Z) 10_000Z l
+  | Shares -> keys | Villages -> keys | Largest _ -> keys | Listed _ -> keys | Stage _ -> keys | Mean _ -> keys | Intensity _ -> keys
+let[@def] limit_fits (r : request) : bool =
+  match r with
+  | Shares -> true | Villages -> true | Rocks _ -> true
+  | Largest enough -> fraction_fits enough | Listed least -> fraction_fits least | Yield known -> fraction_fits known | Stage enough -> fraction_fits enough
+  | Mean (enough, _) -> fraction_fits enough | Intensity (enough, _, _) -> fraction_fits enough
+let (numbers_fit_is @ total) (r : request) (l : polygon list) : {u : unit | (if numbers_right r l then numbers_fit r l else not (numbers_fit r l)) && (if is_limit (limit r) then limit_fits r else not (limit_fits r))} =
+  numbers_right_def r l; limit_def r; is_limit_def (limit r); zero_def (); numbers_fit_def r l; limit_fits_def r; fraction_fits_def (limit r); extremes 0Z 1_000_000_000Z l; extremes (-1Z) 10_000Z l
 
 (* {1 Villages} *)
 

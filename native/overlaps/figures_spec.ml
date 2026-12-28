@@ -253,12 +253,15 @@ type reason =
   | Bad_number         (* a key, a yield or the key of alluvium is out of range *)
   | No_map
   | No_pixel           (* a grid without a pixel, a pixel without a size, or not one value for each pixel *)
+  | Not_codes          (* land cover in parts of a unit: a code is a whole number *)
   | Grid_range         (* a grid reaches beyond the ranges *)
   | Other_grid         (* maps on different grids *)
   | Bad_limit          (* [least], [enough] or [known] is not from 0 to 1 *)
   | No_square_metres   (* villages in degrees, which have no areas *)
 
 let[@def] rasters (r : request) : raster list = match r with Mean (_, m) -> (match m with No_raster -> [] | Raster m -> [m]) | Intensity (_, _, l) -> l | _ -> []
+let[@def] rec in_whole_units (l : raster list) : bool = match l with [] -> true | r :: later -> r.per = 1Z && in_whole_units later
+let[@def] codes_right (r : request) : bool = match r with Intensity (_, _, l) -> in_whole_units l | _ -> true
 let[@def] needs_map (r : request) : bool = match r with Mean _ | Intensity _ -> true | _ -> false
 let[@def] limit (r : request) : fraction =
   match r with
@@ -284,6 +287,7 @@ let[@def] refusal (i : input) : reason option =
        | [] -> if needs_map i.request then Some No_map else None
        | r :: later ->
          if not (all_pixels (r :: later)) then Some No_pixel
+         else if not (codes_right i.request) then Some Not_codes
          else if not (in_range i.u r.of_grid) then Some Grid_range
          else if not (one_grid r.of_grid later) then Some Other_grid else None)
 

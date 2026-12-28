@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs a built runner on files: a text above 64 KB that gives more than 100,000 characters, bytes that are no blanks, and
 # files that are not there, with a limit on the size of the output for a full disk, a text of two lines, one above
-# 1,000,000 bytes, and two files at once. usage: runner.sh RUN
+# 1,000,000 bytes, two files at once, each of the 256 bytes between two words, and one text of 8,000,000 bytes. usage: runner.sh RUN
 set -e; run=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); t=$(mktemp -d); trap 'rm -rf $t' EXIT
 part='part ring 0 0 1 0 1 1 0 1 '
 { printf 'shares steps 1 polygon 7 %s' "$part"; for i in $(seq 9000); do printf 'shape %s' "$part"; done; } > $t/large
@@ -15,4 +15,7 @@ printf 'shares steps 1\nshape %s\n' "$part" > $t/lines; [ "$("$run" $t/lines | h
 { printf 'shares steps 1 shape %s' "$part"; head -c 1100000 /dev/zero | tr '\0' ' '; printf 'shape %s' "$part"; } > $t/long; [ $("$run" $t/long | grep -c area) = 2 ]
 for b in 'SHARES steps 1' 'shares\014steps 1' 'shares steps 1\302\240000' '\357\273\277shares steps 1'; do printf "$b" > $t/byte; [ "$("$run" $t/byte)" = 'refused unreadable' ]; done
 if "$run" $t/lines $t/lines > /dev/null 2>&1; then echo 'the runner takes two files'; exit 1; fi
-echo 'the runner: 17 runs as wanted'
+for b in $(seq 0 255); do case $b in 9|10|13|32) want='1 open 1000000';; *) want='refused unreadable';; esac
+  printf "shares\\$(printf %03o $b)steps 1 shape %s" "$part" > $t/byte; [ "$("$run" $t/byte | grep -a 'open\|refused')" = "$want" ]; done
+{ printf 'shares steps 1 shape %s' "$part"; head -c 8000000 /dev/zero | tr '\0' ' '; printf 'shape %s' "$part"; } > $t/long; [ $("$run" $t/long | grep -c area) = 2 ]
+echo 'the runner: 274 runs as wanted'
