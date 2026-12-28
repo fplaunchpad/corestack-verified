@@ -1,0 +1,81 @@
+#!/bin/bash
+# Checks everything, links the runner to native/build/farm_water/farm_water, and tests it. order.txt has the files in their order: vox/ is the array
+# library of Vox, zones/ is native/zones, and the others are in this folder.
+#   ONLY=proof   no program and no tests
+#   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
+set -e; cd "$(dirname "$0")/.."; mkdir -p build/farm_water; native=$PWD; out=$native/build/farm_water; vox=$native/../.tools/vox
+export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
+# Settings that change what the compiler or Python does, or let the compiler take an answer from an earlier run.
+unset OCAMLPARAM VOX_VERIFY_CACHE OCAMLLIB CAMLLIB PYTHONPATH PYTHONHOME PYTHONOPTIMIZE
+# Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
+# it with the two extensions, and the solver, which the compiler looks for by its name.
+VOX=$(command -v "$VOX") || { echo "no compiler"; exit 1; }; VOX=$(cd "$(dirname "$VOX")" && pwd)/$(basename "$VOX"); other=
+while read -r known file; do
+  sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); echo "$file $sum"; [ "$sum" = "$known" ] || other="$other $file $sum"
+done <<END
+9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0 $VOX
+3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
+537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
+END
+[ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler or solver:$other"; exit 1; }
+finish() { [ -z "$other" ] || echo "checked by another compiler or solver than the known one:$other"; exit 0; }
+# The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec rule_spec question_spec text_spec scan program text_laws plain place_laws refusal_laws month_laws index_laws drought_laws whole_laws unique_laws same_laws mosaic_spec mosaic mosaic_plain mosaic_laws mosaic_unique"
+[ "$(tr '\n' ' ' < farm_water/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
+# Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
+steps=$(python3 -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
+compiled=$(echo '^native/farm_water/'; grep '^zones/' farm_water/order.txt | sed 's#.*#^native/&\\.ml:#')
+found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
+# trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
+arrays=$(for m in $(grep '^vox/' farm_water/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
+[ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
+# A compiled file from another build could stand for one that is gone.
+rm -f build/farm_water/*.ml build/farm_water/*.mli build/farm_water/*.cm* build/farm_water/*.o build/farm_water/farm_water
+# What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every file of questions the lines that the
+# program gives, one after the other until there is none, are those of the definition; each is right by the second statement for the line of the
+# input in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. For every file of maps the
+# program gives the reason or the records of the definition, this is right by the second statement for the bytes of the file, and nothing else is.
+# Nothing is opened and each name is in full, so that nothing in the other files can stand for something else here.
+cat > build/farm_water/contract.ml <<'END'
+let rec (given @ total) (s : string) (p : {p : Program.place | Program.is_place (Vox_string_view.contents s) p.Program.from} @ unique) :
+    {r : Text_spec.text list | r === Text_spec.answers (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from)} =
+  match Program.next s p with Program.Done -> [] | Program.Line (t, later) -> let more = given s later in t :: more
+[@@decreases Stdlib.( - ) (Vox_string_view.length s) p.Program.from]
+let (contract @ total) (s : string) :
+    {r : Text_spec.text list | let b = Vox_string_view.contents s in let l = Text_spec.lines_from b 0 in r === Text_spec.output b && Text_laws.cut_into b l && Whole_laws.all_right l r} =
+  let r = given s (Program.first s) in
+  ghost_ (let e = Whole_laws.everything s in let b = Vox_string_view.contents s in Whole_laws.all_says_def b (Text_spec.lines_from b 0) e; Text_spec.output_def b); r
+let (no_other @ total) (l : Text_spec.text list) (x : {x : Text_spec.text list | Whole_laws.all_right l x}) (y : {y : Text_spec.text list | Whole_laws.all_right l y}) : {u : unit | x === y} = Same_laws.only_one l x y
+let (no_other_lines @ total) (b : Text_spec.characters) (l : {l : Text_spec.text list | Text_laws.cut_into b l}) (m : {m : Text_spec.text list | Text_laws.cut_into b m}) : {u : unit | l === m} = ghost_ (Same_laws.one_cutting b l m)
+let (no_other_words @ total) (t : Text_spec.text) (a : {a : Text_spec.text list | Text_laws.is_cut t a}) (b : {b : Text_spec.text list | Text_laws.is_cut t b}) : {u : unit | a === b} = Same_laws.one_cut t a b
+let (words_of_a_line @ total) (t : Text_spec.text) (x : {x : Text_spec.text | Whole_laws.line_right t x}) :
+    {u : unit | Text_laws.is_cut t (Text_spec.cut t) && Text_laws.is_cut (Text_laws.bare x) (Text_spec.cut (Text_laws.bare x))} = Whole_laws.line_right_def t x
+let rec (records @ total) (s : string) (j : {j : Mosaic.job | Mosaic.is_job (Vox_string_view.contents s) j}) (q : {q : Mosaic.spot | Mosaic.is_spot (Vox_string_view.contents s) q.Mosaic.p q.Mosaic.i} @ unique) :
+    {r : Text_spec.text list | r === Mosaic_spec.records (Vox_string_view.contents s) q.Mosaic.p q.Mosaic.i} =
+  ghost_ (Mosaic.is_job_def (Vox_string_view.contents s) j; Mosaic.fits_in_def (Vox_string_view.contents s) j.Mosaic.z);
+  match Mosaic.next s j q with Mosaic.Done -> [] | Mosaic.Nine (t, later) -> let more = records s j later in t :: more
+[@@decreases Stdlib.( - ) 10_000_000_000 q.Mosaic.i]
+let (maps @ total) (s : string) : {r : Mosaic_plain.told | Mosaic_plain.right (Vox_string_view.contents s) r && r === Mosaic_laws.told_of (Mosaic_spec.result (Vox_string_view.contents s))} =
+  ghost_ (let b = Vox_string_view.contents s in let _e = Mosaic_laws.everything s in Mosaic_spec.result_def b; Mosaic_laws.told_of_def (Mosaic_spec.result b); Mosaic_laws.result_told b);
+  match Mosaic.judge s with
+  | Mosaic.Bad why -> Mosaic_plain.No why
+  | Mosaic.Good z -> let j = Mosaic.job_of s z in Mosaic_plain.Yes (records s j (Mosaic.origin s j))
+let (no_other_maps @ total) (b : Mosaic_plain.file) (x : {x : Mosaic_plain.told | Mosaic_plain.right b x}) (y : {y : Mosaic_plain.told | Mosaic_plain.right b y}) : {u : unit | x === y} = Mosaic_unique.only_one b x y
+END
+voxc=$native/areas/voxc; cmx=(); own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
+# Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
+for m in $(cat farm_water/order.txt); do
+  b=${m##*/}; cmx+=($b.cmx)
+  case $m in
+    vox/*) cp $vox/verification/library/$b.ml $vox/verification/library/$b.mli $out/; (cd $out; $voxc -O3 -w -228 -c $b.mli $b.ml) ;;
+    zones/*) cp $m.ml $out/; shared+=($b.ml); (cd $out; $voxc -O3 -w -222-228 -c $b.ml) ;;
+    *) cp farm_water/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
+  esac
+done
+cp farm_water/run.ml $out/; cd $out; $voxc $strict -c contract.ml
+# Every function is total, also one that nothing uses, and no module has the name of a file.
+python3 -I $native/farm_water/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
+[ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
+$voxc $strict "${cmx[@]}" run.ml -o farm_water
+for t in examples effects runner_test; do python3 -I $native/farm_water/$t.py $out/farm_water; done
+finish
