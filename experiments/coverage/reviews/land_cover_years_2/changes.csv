@@ -1,0 +1,44 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,test
+C1,A code,no,,,no data in built counts as 0,rejected
+C2,A code,no,,,2017 is taken as a year before 2017,rejected
+C3,A code,no,,,double or non-kharif crop too becomes shrubs,rejected
+C4,C code,no,,,step 3 looks at the raw kind of the year before,rejected
+C5,C code,no,,,water of an unknown season is always 2,rejected
+C6,C code,no,,,a tie goes the other way,rejected
+C7,C code,no,,,a pair needs no third year,rejected
+C8,B code,no,,,class 13 is accepted,rejected
+C9,B code,no,,,three years are refused,rejected
+C10,writing code,yes,"each answer is handed over twice, the first state is dropped",,writing twice: a state may be dropped and used again,found by counts.py hand
+C11,lines code,no,,,an empty line gets no answer,rejected
+C12,writing code,yes,the row of statuses is handed over twice,C10,same as C10,found by counts.py hand
+C13,stopping code,no,,,ends with 0 after a million lines,rejected
+C14,stopping code,no,,,an empty line is read for ever,rejected
+C15,stopping code,yes,the later years are worked out twice at each year: 2^34 steps for 40 years,,cost is not said,not found by counts.py; against_reference.py does not end in 60 s
+C16,writing code,yes,writes progress to standard output from the proved file,C13b,same as C13b: any effect beside f,not found
+C17,runner code,yes,OUT is not cut to length: the end of a longer older OUT stays,,runner,not found
+C18,runner code,yes,an unknown command with a word ends with 0,C17,runner,not found
+C19,runner code,yes,no reason on standard error,C17,runner,not found
+C20,order code,no,,,crop classes are read before raw classes,rejected
+D1,A both,no,,,triple crops too become shrubs,rejected
+D2,A both,no,,,usual may be 9,rejected
+D3,A both,no,,,old variant: 5 stays without a crop class,rejected
+D4,C both,no,,,the later kind wins with one year fewer,rejected
+D5,C both,no,,,the last year is compared with the year before too: it becomes final,rejected
+D6,C both,no,,,"41 is the limit of the years, so 40 years are refused",rejected
+D7,C both,no,,,a crop year takes the crop class also when it has its own,rejected
+D8,C both,no,,,same = 1 only: the pair in years 4 and 5 is looked at first,rejected
+D9,B both,no,,,q up to n - 3,rejected
+D10,B both,no,,,wet 2 gives 2 and not the class before,rejected
+D11,B both,no,,,two gaps in a row are filled one after another,rejected
+D12,reading both,no,,,later and same change places in the line,rejected
+D13,reading both,no,,,"-0 is read as -1 (two lines of a proof follow, no statement of a law changes)",rejected
+D14,reading both,no,,,"-01 is read as 1 (two lines of a proof follow, no statement of a law changes)",rejected
+D15,reading both,no,,,a number right after a second blank that is a return is negative,rejected
+D16,lines both,no,,,a return ends a line too,rejected
+D17,map both,no,,,a last pixel that is not whole is left out,rejected
+D18,map both,yes,a byte stands for the number after it (the trusted primitive),,trusted primitive,found by counts.py
+D19,map both,no,,,"year t of OUT is year t of the pixel, but the statuses come last",rejected
+D20,printing both,no,,,two spaces after a number that is refused no more: a tab between numbers,rejected
+C13b,stopping code,yes,ends with 0 after a million lines,,effects and stopping of the partial functions,not found
+C14b,stopping code,yes,a line of one tab is read for ever,C13b,same as C13b,not found
+D14b,reading both,yes,"-01 is read as 1 (two lines of a proof follow, no statement of a law changes), two hints more",,value of a word with zeros in front is only in the definition,not found
