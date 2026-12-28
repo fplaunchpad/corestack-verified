@@ -39,6 +39,7 @@ The district is Chik Ballapur: 12,081,836 pixels of 25 m, 6,789,131 of them insi
 | `check_inputs.py` | checks them with its own formulas for the projection, shapely for the outline and a search tree for the distances |
 | `cases.py` | made-up inputs and the definitions. Leaves `cases.txt` and `cases.out` for another program |
 | `project.py` | runs the project's functions from the checkout |
+| `against_proof.py` | compares `second.py` with the proved program of [native/deforestation](../../native/deforestation/README.md): 3,083 made-up inputs and the three real ones agree in every result |
 | `published.py` | compares with them. No layer of this calculation is published |
 | `breaks.py` | 48 mistakes planted in copies: 34 in the rule, 6 in the inputs, 8 in the comparison. All are caught |
 

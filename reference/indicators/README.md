@@ -72,6 +72,7 @@ For a program with 63-bit integers: `1,000,000 × s` in step 4 can reach 10^22, 
 | `inputs.py`, `check_inputs.py` | make the inputs of Chintamani, and check them with other code |
 | `cases.py` | random inputs, limits and refusals. Also writes them with their results, for another program |
 | `published.py` | the library, the project's functions and the published layers |
+| `against_proof.py` | compares `second.py` with the proved program of [native/indicators](../../native/indicators/README.md): 9,693 inputs agree in every result |
 | `breaks.py` | the planted mistakes |
 
 ```
