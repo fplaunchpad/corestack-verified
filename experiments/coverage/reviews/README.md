@@ -4,6 +4,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 
 | Proof | Review | Code alone, of 20 | Definition and code, of 20 | Wrong figures in the program itself |
 |---|---|---|---|---|
+| Records of villages, version 1 | first ([changes](village_records_1/changes.csv)) | 2, with no wrong result shown: one gives the same, and for one no input was found. Vox finds 11 of the 20, and tests the 7 in the runner | 0 with the second statement left alone. With the same mistake everywhere, all 20 pass every proof and are stopped by the text of the words in `build.sh` | none in the program. A false step in a file shared with another proof passed the whole build in three ways, and with it a height was read wrongly. In the map of Chintamani the town has no figure of people, as its number has 32 records that differ |
 | [Water use](../../../native/water_use/README.md), version 1 | first ([changes](water_use_1/changes.csv)) | 5 | 11 | none |
 | Water use, version 2 | second ([changes](water_use_2/changes.csv)) | 7 | 6 | none |
 | [Rain to wells](../../../native/wells/README.md), version 1 | first ([changes](wells_1/changes.csv)) | 7 | 6 | none |

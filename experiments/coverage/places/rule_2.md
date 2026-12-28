@@ -237,3 +237,8 @@ A question is refused as a whole, with the first reason that holds, and gives no
 11. **The stated area and the outline** can belong to different versions. In Chintamani the stated one is 0.37% larger, which only matters at the limit.
 12. **The lowest and the highest height are single pixels.** One wrong pixel, a tower or a quarry changes the relief of a watershed by tens of metres. The mean hardly moves.
 13. **A tiny watershed can hold no centre of a pixel.** It has no height, though it is not flat and not missing on the map.
+14. **A town can vanish.** In the map of Chintamani the number of the town has 32 records: one of 76,068 people for the whole town, and 31 for its parts that add up to the same. They differ, so the town has no figure, though it counts as matched. The mean by people then leaves out most of the town's people. Keep one record for each number first ([#603](https://github.com/fplaunchpad/core-stack-backend/issues/603)).
+15. **An index of 0 can stand for "no data".** In the same map 169 of the 343 other villages with a number have 0 in all 15 columns of the index, for each year, and the rest have 7 to 11 in ADI_2019. Such a 0 has to be a blank before it comes here, or it pulls the mean to about half.
+16. **`k` of `n` counts rows without a number too.** 68 shapes of that map have no number and no people, so 337 known of 406 looks worse than it is.
+17. **A village in two tehsils counts in both.** The sums of the tehsils can then be more than the sum of the district.
+18. **A mark for "no facility", such as -1, is a number here.** It has to be a blank before it comes here, or it is a distance of -1.
