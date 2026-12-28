@@ -53,7 +53,7 @@ It takes hourly rain, daily runoff of pixels, evapotranspiration (ET) as a flux,
 >
 > **CHOICE, `need`.** 24 is safe. With 20, a day with 23 hours is kept and scaled up.
 >
-> **CHOICE, `begin`.** The code cuts days at 00:00 UTC, 05:30 in India. The rain day of the India Meteorological Department ends at 03:00 UTC (from memory). It matters for the runoff of a day and little for a year.
+> **CHOICE, `begin`.** The code cuts days at 00:00 UTC, 05:30 in India. The rain day of the India Meteorological Department ends at 03:00 UTC and has the name of the date on which it ends (from memory, to be confirmed). `begin` -21 gives that day its name, and 3 gives the same hours to the day before. It matters for the runoff of a day and little for a year.
 
 **Step 2. Is a stored archive usable?** It has a list `have` of days, the rain of each day and cell, a mark that says whether its download was finished, and a grid: west and north edge, width `dx` and height `dy` of a cell (at least 1), `nx` columns and `ny` rows (at least 1), in ten-millionths of a degree. The run needs the days `want`, in order, and an area with west, south, east and north edge. The answer is the first that applies:
 

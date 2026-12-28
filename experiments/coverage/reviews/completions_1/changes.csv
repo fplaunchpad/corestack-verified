@@ -1,0 +1,47 @@
+number,entry,kind,where,change,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,106,code,trees.ml,adds 6 and 12 for 6 and 13,no,,,refused
+2,106,code,trees.ml,raises on a map of more than 3 rows,yes,examples pass || trees 4 1 10000 10000 10000 10000 6 6 6 6 -> Fatal error: exception Stdlib.Exit ; unchanged 40000 4 0,,"the program is not total, so its type allows it to raise"
+3,116,code,two_codes.ml,square metres rounded down,no,,,refused
+4,116,code,two_codes.ml,the unknown land is that of code 13,no,,,refused
+5,58,code,sown_percent.ml,"looks at the season before the eight years, so the reason is the season and not the first year",yes,examples pass || sown 9 8 1 1 100 0 8 8 8 8 8 8 8 0 -> gap 8 ; unchanged gap 0,,"the definition allows more than one reason, so the program may pick"
+6,58,code,sown_percent.ml,says never before it looks at the season,yes,examples pass || sown 9 8 1 1 100 9 9 9 9 9 9 9 9 0 -> never ; unchanged gap 8,5,"the definition allows more than one reason, so the program may pick"
+7,58,code,sown_percent.ml,looks for a large year before a gap,yes,examples pass || sown 8 0 1 25002 2000000000 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8  -> large 0 ; unchanged gap 0,5,"the definition allows more than one reason, so the program may pick"
+8,58,code,sown_percent.ml,goes through the eight years from the last to the first for the reason,yes,examples pass || sown 8 0 1 1 100 0 8 8 8 8 8 8 0 -> gap 7 ; unchanged gap 0,5,"the definition allows more than one reason, so the program may pick"
+9,58,code,sown_percent.ml,the class from the percent of 85 after rounding,no,,,refused
+10,7,code,curve_number.ml,the two bins of slope exchanged,no,,,refused
+11,7,code,curve_number.ml,a land unit without a cover has 0 like water,no,,,refused
+12,193,code,density.ml,0 where a region has no rate,no,,,refused
+13,193,code,density.ml,fitted: 0 for every pixel inside that is not counted,no,,,refused
+14,193,code,density.ml,the application learns with the test stage,no,,,refused
+15,203,code,to_target.ml,the value for no data is not looked at,no,,,refused
+16,203,code,to_target.ml,raises when there is no target,yes,examples pass || target 1 1 5 0 0 1000 9 -> Fatal error: exception Stdlib.Exit ; unchanged -1,2,"the program is not total, so its type allows it to raise"
+17,222,code,distances.ml,the root of the size of the first row for all rows,no,,,refused
+18,222,code,to_feature.ml,drainage from order 2,no,,,refused
+19,121,code,position_index.ml,half a unit less a thousandth,no,,,refused
+20,121,code,position_index.ml,the large indexes from the small sums,no,,,refused
+21,106,both,two_codes.ml,the area without data is not worked out: always 0,yes,examples: 2 wrong || trees 1 2 10000 6 0 -> 10000 1 0 ; unchanged 10000 1 10000,,a number of the answer is not in the second statement
+22,106,both,two_codes.ml,"values down to -9 are accepted, as outside",yes,examples: 2 wrong || trees 1 2 10000 6 -2 -> 10000 1 0 ; unchanged refused,,"when there is no figure is said once, so definition and code can move together"
+23,116,both,two_codes.ml,"a pixel of more than 1,000,000 cm2 is refused",yes,examples: 14 wrong || single 1 1 9000000 8 -> refused ; unchanged 9000000 900 0,22,"when there is no figure is said once, so definition and code can move together"
+24,116,both,single.ml,refused when a pixel has no data,yes,examples: 1 wrong || single 1 2 10000 8 0 -> refused ; unchanged 10000 1 10000,22,"when there is no figure is said once, so definition and code can move together"
+25,58,both,sown_percent.ml,maps with other pixels outside are accepted,yes,examples: 1 wrong || sown 8 0 1 2 100 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 -1 -> percent 200 1500 10666 0 ; unchanged refused,22,"when there is no figure is said once, so definition and code can move together"
+26,58,both,sown_percent.ml,large from 500 square kilometres on,yes,examples: 1 wrong || sown 8 0 1 3000 2000000000 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 -> large 0 ; unchanged percent 6000000000000 48000000000000 10000 0,22,"when there is no figure is said once, so definition and code can move together"
+27,58,both,sown_percent.ml,the areas of the season and of the eight years stand in each other's place,yes,examples: 8 wrong || sown 8 0 1 1 100 8 8 8 8 8 8 8 8 -> percent 800 100 10000 0 ; unchanged percent 100 800 10000 0,21,a number of the answer is not in the second statement
+28,7,both,curve_number.ml,snow is bare ground,yes,examples: 1 wrong || label 1 8 1 -> 49 ; unchanged no cover,,what a code or a switch stands for is said once
+29,7,both,curve_number.ml,"the switch for water the wrong way round, for labels",yes,examples: 16 wrong || label 1 0 1 -> holds all ; unchanged 100,28,what a code or a switch stands for is said once
+30,7,both,curve_number.ml,the class of the map is read in the next season,yes,examples: 1 wrong || land 1 8 0 2 -> 61 ; unchanged 75,28,what a code or a switch stands for is said once
+31,7,both,curve_number.ml,"wet soils count as D and soil without a code has no group, for labels",yes,examples: 28 wrong || label 1 1 11 -> 77 ; unchanged 30 || label 1 1 0 -> no group ; unchanged 77,28,what a code or a switch stands for is said once
+32,193,both,density.ml,input with the choice 2 of the gap is refused,yes,examples pass || density 2 1 1 1 1 0 0 30 0 0 -> refused ; unchanged 42 625000000 0 625000000 0,22,"when there is no figure is said once, so definition and code can move together"
+33,193,both,density.ml,no classes when only one pixel was lost,yes,examples: 4 wrong || density 0 1 1 1 1 0 0 30 0 0 -> no classes ; unchanged 42 625000000 0 625000000 0,22,"when there is no figure is said once, so definition and code can move together"
+34,193,both,density.ml,0 in the fitted map where a state is not known,no,,,refused
+35,203,both,distances.ml,a pixel wider than 100 m is refused,yes,examples: 1 wrong || target 1 2 0 0 0 250000 0 9 -> refused ; unchanged 0 250000,22,"when there is no figure is said once, so definition and code can move together"
+36,203,both,distances.ml,distances to the nearest millimetre,no,,,"refused at my own proof of the root, so this says nothing of the second statement"
+37,222,both,to_feature.ml,drainage from order 2,no,,,refused
+38,222,both,to_feature.ml,land cover maps with other numbers of columns are accepted,yes,"examples pass || settlements, one row, columns 3 / 1 / 2, called directly -> 0 0 0 ; unchanged refused",22,"when there is no figure is said once, so definition and code can move together"
+39,121,both,position_index.ml,below the mean an exact index is a thousandth too low,no,,,refused at my own proof; 41 is the same change with the proof made to fit
+40,121,both,position_index.ml,no index at all when the rings see more than the zone,no,,,refused
+41,121,both,position_index.ml,below the mean an exact index is a thousandth too low (39 with the proof made to fit),yes,examples: 4 wrong || index 1 0 1 1 2 1 2 30000 30000 1 1 0 100 -> -99501 100500 ; unchanged -99500 100500,,the second statement allows equality where less is meant
+42,7,both,curve_number.ml,units: water that holds all rain is -1,yes,"examples pass || units: water on A that holds all rain, called directly -> -1 ; unchanged 0",28,what a code or a switch stands for is said once
+43,121,code,position_index.ml,raises when it is to see all heights,yes,examples: 0 wrong || index 0 0 1 1 2 1 2 30000 30000 1 1 0 100 -> Fatal error: exception Stdlib.Exit ; unchanged -99500 100500 -1000000000000 -1000000000000,2,"the program is not total, so its type allows it to raise"
+44,222,code,to_feature.ml,raises on settlements,yes,examples: 0 wrong || settlements 0 1 1 1000000 1 1 1 -> Fatal error: exception Stdlib.Exit ; unchanged 0,2,"the program is not total, so its type allows it to raise"
+45,58,code,sown_percent.ml,raises when the season is one of the eight years,yes,examples: 0 wrong || sown 8 0 1 1 100 8 8 8 8 8 8 8 8 -> Fatal error: exception Stdlib.Exit ; unchanged percent 100 800 10000 0,2,"the program is not total, so its type allows it to raise"
+46,7,both,curve_number.ml,a wrong number for trees on A,no,,,refused

@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,code: step 1: `begin` is ignored in the day of an image,no,,,rejected
+2,code: step 1: rain of an incomplete day rounded down,no,,,rejected
+3,code: step 3: runoff mean taken over the rain of the pixels,no,,,rejected
+4,code: step 3: pixel takes the next rain cell,no,,,rejected
+5,code: step 4: a month also counts the first day of the next,no,,,rejected
+6,code: step 4: `weight` is ignored,no,,,rejected
+7,code: step 4: a watershed that is not covered uses daily grids too,no,,,rejected
+8,code: step 5: runoff of the last day of a year left out,no,,,rejected
+9,code: step 5: limit of P and Q not looked at in the last year,no,,,rejected
+10,code: ending: more than 8 years never end,yes,10 years: no answer; right: all figures,,may never end: `Program.run` is not total
+11,code: step 2: a marked archive is usable at once,no,,,rejected
+12,code: tool zone_mean: the first cell is left out,no,,,rejected
+13,code: accepted: an hour that comes twice is not noticed,no,,,rejected
+14,code: reading: words after the end of the input are ignored,no,,,rejected
+15,code: reading the rows: one number too few is asked for,yes,any accepted input: runoff_file_ends_at_day 0; right: all figures,,the contract of the reader does not have the number that is asked for
+16,code: end of the rows: asks for no number instead of one,yes,any accepted input: runoff_file_goes_on_after_day 365; right: all figures,15,the contract of the reader does not have the number that is asked for
+17,code: reading the rows: `run_on` turns each row round,yes,"pixel 1 in watershed 1 (runoff 100), pixel 2 in none (300): year_runoff 109500, depth 32850000; right 36500, 36500000",,the contract does not say that a row is that of the file
+18,code: reading the rows: each day is asked for twice,yes,"any accepted input: exit 2, days not in order; right: all figures",17,"the contract does not say what was read, nor that a reader is asked once"
+19,code: printing: every number below 0 is printed as M,yes,"runoff 9000 a day: year_change M, depth M; right -2518500, -125925000",,the runner is not proved
+20,code: reading the rows: a row that is cut off is filled with 0,yes,runoff file 4 bytes short: year_runoff 72850; right runoff_file_ends_at_day 364,19,the runner is not proved
+21,definition and code: printing: `page` leaves out the net changes,yes,any accepted input: no line net_change; right net_change 2017 34675000,,"a law speaks of `lines` and not of `page`, which is printed"
+22,definition and code: end of the rows: a file that goes on is not noticed,yes,5 numbers after the last day: figures; right runoff_file_goes_on_after_day 365,,no law says what `is_outcome` asks of the end of the rows
+23,definition and code: end of the rows: every accepted file is said to go on,yes,any accepted input: runoff_file_goes_on_after_day 365; right: all figures,22,no law says what `is_outcome` asks of the end of the rows
+24,"definition and code: step 4, gap 1: a day whose grid is all missing is not counted",yes,"gap 1, daily grid of day 0 all M: period_et 0-14 3900, year_et 109200; right M, M",,no law gives the weight of a grid without a value
+25,"definition and code: step 4, gap 1: a month whose grid is all missing is not counted",yes,"gap 1, July grid all M: period_et 25-40 2700, year_et 100200; right M, M",24,no law gives the weight of a grid without a value
+26,definition and code: tool zone_mean: rounds down when the values are taken once,yes,"zone_mean of 1 and 2, up = down = 1: 1; right 2",,the laws of the tool hold only for ET
+27,definition and code: tool and step 1: the last hour of a day belongs to the next,no,,,rejected
+28,definition and code: step 3: an image or pixel with the value 0 is left out,no,,,rejected
+29,definition and code: step 3: missing runoff counts as 0 with gaps 1,no,,,rejected
+30,definition and code: accepted: an hour that comes twice is not noticed,no,,,rejected
+31,definition and code: accepted: shares may add up to more than the watershed,no,,,rejected
+32,definition and code: calendar: every fourth year is a leap year,no,,,rejected
+33,definition and code: step 4: `each` is ignored,no,,,rejected
+34,definition and code: step 5: ET that is missing counts as 0,no,,,rejected
+35,definition and code: step 6: `known` equal to `part` is too little,no,,,rejected
+36,definition and code: step 7: the last net change is not given,no,,,rejected
+37,definition and code: step 2: a gap makes a day without rain not dry,no,,,rejected
+38,definition and code: step 2: the edges have to be beyond the area in the east,no,,,rejected
+39,definition and code: reading: `yield` and `known` change places,no,,,rejected
+40,definition and code: printing: years are named by the year in which they end,no,,,rejected
