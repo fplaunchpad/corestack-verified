@@ -56,7 +56,7 @@ Some figures depart from this rule. These are all of them: the lists with gaps b
 
 **Lists with gaps.** Some figures are taken over a list of places, and one of these can be missing. Such a figure has the argument `gaps`, and its `n` places are looked at in order. Let `k` be the number of known ones.
 
-- `gaps` = `strict`: if one is missing, the figure is `M`, with the reason of the first missing one.
+- `gaps` = `strict`: if one is missing, the figure is `M`, with the reason of the first missing one, also when the weights add up to 0.
 - `gaps` = `skip`: only the known ones count, in the sum and in the divisor. If `k` = 0 and `n` > 0, the figure is `M`, with the reason of the first one.
 
 With `n` = 0 the figure is `M` with reason 5. `k` and `n` are given out with the figure, whatever its reason.
@@ -179,7 +179,7 @@ The labels of land cover on plains and on slopes are given to watersheds above a
 
 **Rule.** For each watershed:
 
-1. The *area* is the cell `own` with `own`, and the cell `shape` with `shape`. With `each` it is the cell `own` if that is known, else the cell `shape`, with its reason. With `column` it is the cell `own` for all watersheds if at least one of 1 to `W` has a known one, else the cell `shape` for all.
+1. The *area* is the cell `own` with `own`, and the cell `shape` with `shape`. With `each` it is the cell `own` if that is known, else the cell `shape`, with the reason of `shape` when both are missing. With `column` it is the cell `own` for all watersheds if at least one of 1 to `W` has a cell `own` with reason 0, else the cell `shape` for all. So lines that differ do not count as known.
 2. If the area is missing, both flags are `M` with its reason. If it is at most `least`, both are 0, whatever the terrain is.
 3. Otherwise the flags name the cell `label`. *Plains* is 1 for the labels 0, 1 and 3, else 0. *Slopes* is 1 for 0 and 3, else 0.
 
@@ -198,7 +198,7 @@ The labels of land cover on plains and on slopes are given to watersheds above a
 | 7.3 | `shape` | 480, 450, 401, `M` no line | 1, 1, 0, `M` no line | 1, 0, 0, `M` no line |
 | 7.4 | `column`, all `own` are `M` or have no line | as `shape` | | |
 
-7.5: 400 ha and 1 cm² with label 3: 1, 1. 7.6: 300 ha, no layer of terrain: 0, 0. 500 ha: `M` no layer for both. 7.7: 500 ha, label blank: `M` blank for both. 7.8: `each`, two lines with `own` 500 and 600 and `shape` 480: 480.
+7.5: 400 ha and 1 cm² with label 3: 1, 1. 7.6: 300 ha, no layer of terrain: 0, 0. 500 ha: `M` no layer for both. 7.7: 500 ha, label blank: `M` blank for both. 7.8: `each` or `column`, one watershed with two lines, `own` 500 and 600 and `shape` 480 in both: 480. 7.9: 400 ha with label 3: 0, 0.
 
 ## 8. Lowest, highest and mean height (entry 131)
 

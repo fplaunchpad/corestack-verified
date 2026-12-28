@@ -19,7 +19,7 @@ Each section from 3 to 9 is a question of its own, with its own input. All use s
 - Every input is a whole number, a text or a mark. Sums, products and quotients are exact fractions, and a result is rounded once, at the end. Every decision (is it in, is it enough, which is larger) is made on the exact fractions, except in section 8, where it says so.
 - **Nearest** is the largest whole number that is at most v + 1/2. So a half goes up.
 - **Missing** is a mark of its own, `M`, and not a number. In rule 2 it is a number. Here that number would be a position.
-- **Positions** are degrees on WGS 84, longitude `x` to the east and latitude `y` to the north, in *units* of 10^-15 degree. `x` is from -180 to 180 degrees and `y` from -60 to 60, both ends included. A position has both or is `M`.
+- **Positions** are degrees on WGS 84, longitude `x` to the east and latitude `y` to the north, in *units* of 10^-15 degree. `x` is from -180 to 180 degrees and `y` from -60 to 60, both ends included. A position has both or is `M`. -180 and 180 degrees are two places in sections 2 to 7, as edges are straight in degrees, and one in section 8.
 - A **share** in a result is in millionths, nearest.
 - A **text** is a list of Unicode characters. *Cleaning* a text is this, in this order. Each letter A to Z becomes a to z. Each hyphen `-`, underscore, tab, line end and carriage return (the signs 45, 95, 9, 10 and 13) becomes a space. Spaces at both ends go, and several in a row become one. No other sign changes: not a letter with an accent, a letter of another script, a bracket, a long dash or a no-break space. A text is **blank** when it is `M` or when nothing is left after cleaning.
 
@@ -49,7 +49,7 @@ A **ring** is a list of corners. An edge joins each corner to the next and the l
 2. For each watershed, `s` is its shared area with the tehsil and `a` its area.
 3. With `share` a watershed is chosen when `s` > 0 and 1,000,000 · `s` ≥ `least` · `a`. With `touch` it is chosen when it touches the tehsil. `least` then has no effect.
 
-**Answer.** The number of found lines. The number of lines with a blank text. The number of watersheds with `a` = 0. The chosen watersheds by growing number, each with its share `s` / `a`, which is `M` when `a` = 0. With no line found, no watershed is chosen. That is an answer, and the 0 says why.
+**Answer.** The number of found lines. The number of lines with a blank text. The number of watersheds with `a` = 0, each region once. The chosen watersheds by growing number, each with its share `s` / `a`, which is `M` when `a` = 0. With no line found, no watershed is chosen. That is an answer, and the 0 says why.
 
 > **CHOICE, `meet`.** *Code*: `touch`, so a neighbour with one corner in common is a watershed of the tehsil. We recommend `share`.
 >
@@ -163,7 +163,7 @@ If there is one, the state is 1, else 2.
 **Input.** One outline. **Rule.** For each of its parts, in order:
 
 1. Let `lo` and `hi` be the smallest and largest latitude of all corners of the part, and `mid` their mean. Let `below` be the largest latitude of a corner that is at most `mid`, and `above` the smallest that is larger than `mid`. If there is none, or no corner, the part has no point. The *level* is the mean of `below` and `above`. No corner lies on it.
-2. Take the longitudes at which edges of the part cross the level, sorted from the west, each as often as edges cross there. Their number is even. The first and second bound a *piece*, the third and fourth the next, and so on.
+2. Take the longitudes at which edges of the part cross the level, sorted from the west, each as often as edges cross there. Their number is even. The first and second bound a *piece*, the third and fourth the next, and so on. Two pieces that meet at one longitude stay two.
 
 The point is the middle of the widest piece of all parts, if its width is above 0. Of equal ones it is that of the earlier part, and in a part the most western.
 
@@ -171,7 +171,7 @@ The point is the middle of the widest piece of all parts, if its width is above 
 
 > **CHOICE, which point.** *Code*: this one. It lies in the village, but in the middle of its land and not of its houses. If the position of the settlement is known, section 8 should get that. The centre of the shape can lie outside it ([#873](https://github.com/fplaunchpad/core-stack-backend/issues/873)).
 
-**Examples**, in hundredths of a degree. 7.1: (0, 0, 10, 10): (5, 5). 7.2: the same with the hole (2, 4, 9, 6): `mid` = 5, `below` 4, `above` 6, level 5, pieces 0 to 2 and 9 to 10: (1, 5). 7.3: with the hole (3, 4, 7, 6): two pieces of 3, the western: (1.5, 5). 7.4: parts (0, 0, 4, 2) and (10, 0, 16, 8): (13, 4). 7.5: the triangle (0, 0), (10, 0), (0, 10): `mid` = 5, `below` 0, `above` 10: (2.5, 5). 7.6: corners (0, 0), (10, 0), (10, 4), (0, 10): level (4 + 10) / 2 = 7, the slanted side is there at 5: (2.5, 7). 7.7: two corners, (0, 0) and (5, 5): both edges cross at one place, `M`. 7.8: (0, 5), (4, 5), (2, 5): `M`. 7.9: no part: `M`. 7.10: a square with the west side at 0 and the east side at 1 unit, one unit high: (1, 1), as both halves go up.
+**Examples**, in hundredths of a degree. 7.1: (0, 0, 10, 10): (5, 5). 7.2: the same with the hole (2, 4, 9, 6): `mid` = 5, `below` 4, `above` 6, level 5, pieces 0 to 2 and 9 to 10: (1, 5). 7.3: with the hole (3, 4, 7, 6): two pieces of 3, the western: (1.5, 5). 7.4: parts (0, 0, 4, 2) and (10, 0, 16, 8): (13, 4). 7.5: the triangle (0, 0), (10, 0), (0, 10): `mid` = 5, `below` 0, `above` 10: (2.5, 5). 7.6: corners (0, 0), (10, 0), (10, 4), (0, 10): level (4 + 10) / 2 = 7, the slanted side is there at 5: (2.5, 7). 7.7: two corners, (0, 0) and (5, 5): both edges cross at one place, `M`. 7.8: (0, 5), (4, 5), (2, 5): `M`. 7.9: no part: `M`. *Pieces that meet*: one part with the rings (0, 0, 5, 10) and (5, 0, 10, 10): (2.5, 5). 7.10: a square with the west side at 0 and the east side at 1 unit, one unit high: (1, 1), as both halves go up.
 
 ## 8. The nearest facility of each class (entry 344)
 
@@ -187,11 +187,11 @@ and the distance is 2 · `Q` · arcsin √`h`. It is given in whole metres, near
 
 - the place is `M`: state 3;
 - else there is no such facility: state 2;
-- else state 1: the facility with the smallest *rounded* distance, and of equal ones the first in the list. `tie` is 1 when another one has the same rounded distance, else 0.
+- else state 1: the facility with the smallest *rounded* distance, and of equal ones the first in the list. `tie` is 1 when another line of the class has the same rounded distance, also at the same position, else 0.
 
 **Answer.** For each place, for each class from 1 on: the state, the line of the facility (counted from 1, 0 without one), the distance in m (`M` without one), and `tie` (0 without one).
 
-**Exactness.** A cosine is not a fraction, so a program works with bounds. It narrows them until each distance has one whole number. If bounds 10^-9 m apart still leave two for a distance of the class, the state is 4, with 0, `M`, 0. We know no such case.
+**Exactness.** A cosine is not a fraction, so a program works with bounds. It narrows them until each distance has one whole number. That always ends: a distance is never exactly at a half, as `h` is an algebraic number and the cosine of a fraction other than 0 is not. How narrow the bounds have to be is not known beforehand. So a program may give up on a distance that is less than 10^-15 m from a half, and only there: the state of its class is then 4, with 0, `M`, 0. The four facilities of example 8.7 are 10^-11 to 10^-10 m from a half and have to be answered. Two right programs can differ only in this.
 
 > **CHOICE, the nearest on the ground.** *Code*: picks the facility by the difference in degrees, as if a degree to the east were as long as one to the north, and then gives the distance of this one on the sphere ([#123](https://github.com/fplaunchpad/core-stack-backend/issues/123)).
 >
@@ -240,7 +240,7 @@ and the distance is 2 · `Q` · arcsin √`h`. It is given in whole metres, near
 A question is refused as a whole, with the first reason that holds, and gives no figures. Each of the sections 3 to 9 is one question, and all its inputs are looked at, also those that have no effect on the answer: `least` with `touch`, a repeated facility, a tehsil that is not asked for. The inputs of other sections are not looked at.
 
 1. *Argument*: `meet`, `pick`, `take` or `gaps` not one of the words named; `least` not from 0 to 1,000,000; a text that is asked for and is blank; `K` not from 1 to 1,000.
-2. *Size*: a list of tehsils, watersheds, villages, features, works, places or facilities with more than 10,000,000 lines; parts, rings and corners of all outlines together more than 100,000,000; a text with more than 1,000 characters before cleaning, also an asked one; more than 1,000 groups; in section 9 not `K` distances, or a class twice in a group.
+2. *Size*: a list of tehsils, watersheds, villages, features, works, places or facilities, or of the outlines of an area, with more than 10,000,000 lines; the number of parts, that of rings and that of corners, over all outlines of the question, added up to more than 100,000,000 (a rectangle counts 6); a text with more than 1,000 characters before cleaning, also an asked one; more than 1,000 groups; in section 9 not `K` distances, or a class twice in a group.
 3. *Range*: a position out of range; a number of a watershed, village or facility, or a class of a facility or in a group, out of its range; a distance out of its range.
 
 Not refused: an empty list, a number that stands in several lines, a feature far from all watersheds, an outline without area. A value that is not whole, or `M` where it is not named, is no input, and nothing is said about it.
