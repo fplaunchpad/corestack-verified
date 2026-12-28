@@ -41,7 +41,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Running
 - Repair after the first review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
 - Rule and second program are ready, and the proof waits for a free place: [the indicators of a village](experiments/coverage/report_indicators/rule_2.md) (4 calculations).
-- Rules in words: places, facilities and village records (12 calculations); water bodies, shapes and shared helpers (24). After these only the 38 figures in the text of the reports have no rule.
+- Rules in words: places, facilities and village records (12 calculations); water bodies, shapes and shared helpers (24). After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.
 - Proof: [farm boundaries and the crops of a farm](experiments/coverage/farms/rule_1.md) (5 calculations).
 - Proof: [streams, rocks, recharge and CLART classes](experiments/coverage/sites/rule_1.md) (7 calculations).
 - Proof: [aspect, soil figures and planting sites](experiments/coverage/sites/rule_2.md) (5 calculations).
