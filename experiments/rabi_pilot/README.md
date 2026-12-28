@@ -14,7 +14,7 @@ The question behind both is how much more land is cropped in rabi after a farm p
 | | Input | Trained on |
 |---|---|---|
 | A | CoRE Stack's maps v3 and v4, 2021-22: share of a field's pixels in classes 9, 10, 11 | nothing |
-| B | monthly Sentinel-2 (three indices), later also Sentinel-1, July 2021 to June 2022 | the survey |
+| B | monthly Sentinel-2 (three indices), alone and with Sentinel-1, July 2021 to June 2022 | the survey |
 | C | TESSERA v1.1, 2022 | CoRE Stack's maps |
 | D | TESSERA v1.1, 2022 | the survey |
 | X, control | TESSERA v2 (16 numbers a pixel), **2025, the wrong year** | the survey |
@@ -32,7 +32,7 @@ Data lies in `native/build/rabi_pilot`, which is not in git. No label was made o
 
 ## Completed runs
 
-`signal.py` and `compare.py`. The score is the area under the ROC curve within a region: 0.5 is chance. Folds are squares of 1.28 km, intervals (95%) are over squares.
+`greenness.py` and `compare.py`. The score is the area under the ROC curve within a region: 0.5 is chance. Folds are squares of 1.28 km, intervals (95%) are over squares.
 
 **All surveyed fields**
 
@@ -42,6 +42,7 @@ Data lies in `native/build/rabi_pilot`, which is not in git. No label was made o
 | A, v3 | 0.51 (0.41-0.60) | 0.54 (0.47-0.60) | 0.76 (0.64-0.87) | 0.63 (0.58-0.67) |
 | A, v4 | 0.49 (0.43-0.55) | 0.62 (0.55-0.70) | 0.73 (0.60-0.83) | 0.64 (0.58-0.68) |
 | B, Sentinel-2 | 0.67 (0.59-0.77) | 0.76 (0.69-0.82) | 0.81 (0.66-0.92) | 0.76 (0.73-0.80) |
+| B, Sentinel-2 and 1 | 0.64 (0.56-0.74) | 0.75 (0.68-0.82) | 0.75 (0.61-0.87) | 0.77 (0.74-0.81) |
 | P, position | 0.68 (0.58-0.76) | 0.55 (0.46-0.65) | 0.47 (0.36-0.57) | 0.70 (0.65-0.75) |
 
 **Fields with TESSERA, Uttar Pradesh only** (167 cropped, 93 fallow; the other regions have fewer than 13 fields of one class)
@@ -54,7 +55,7 @@ All these intervals overlap.
 
 **What follows**
 
-- In Bihar and Uttar Pradesh a Sentinel-2 series trained on the survey does better than both maps.
+- In Bihar and Uttar Pradesh a Sentinel-2 series trained on the survey does better than both maps, though in Bihar its interval overlaps slightly with that of v4. Sentinel-1 adds nothing.
 - **Nothing shows yet that TESSERA sees the season.** The wrong year and the position do as well as the right year.
 - The folds are too small: position alone reaches 0.70.
 - In Odisha the maps do not separate the two groups. Most cropped fields there are rice, whose greenness is that of the fallow fields in every month, so this may be a matter of what the survey calls a crop.
