@@ -150,14 +150,14 @@ let (refusal_right @ total) (i : input) : {u : unit | refusal_says i (refusal i)
 let[@def] figures_say (i : input) (w : shape) (f : figures) : bool =
   let s = i.surface in let u = i.u in
   match i.request with
-  | Shares -> shares_say s (measure s u w i.layer) f
-  | Largest enough -> let m = measure s u w i.layer in largest_says s enough m f && largest_plain enough m f
-  | Listed least -> let m = measure s u w i.layer in listed_says s least m f && list_plain least m f
+  | Shares -> let m = measure s u w i.layer in shares_say s m f && shares_plain s m f
+  | Largest enough -> let m = measure s u w i.layer in largest_says s enough m f && largest_plain s enough m f
+  | Listed least -> let m = measure s u w i.layer in listed_says s least m f && list_plain s least m f
   | Yield known -> let m = measure s u w (yield_places 1Z i.layer) in yield_says known i.layer m f && yield_plain known i.layer m f
   | Rocks (alluvium, by) ->
     let m = measure s u w i.layer in let single = (match by with Rock -> m | Polygon -> measure s u w (rock_places 1Z i.layer)) in
-    rocks_say s alluvium by i.layer m single f && rocks_plain by i.layer m single f
-  | Stage enough -> let m = measure s u w (every_place 1Z i.layer) in stage_says s enough i.layer m f && stage_plain enough i.layer m f
+    rocks_say s alluvium by i.layer m single f && rocks_plain s alluvium by i.layer m single f
+  | Stage enough -> let m = measure s u w (every_place 1Z i.layer) in stage_says s enough i.layer m f && stage_plain s enough i.layer m f
   | Villages -> let m = measure s u w i.layer in area_list_says m f && villages_plain m f
   | Mean (enough, m) ->
     (match m with
@@ -168,7 +168,7 @@ let[@def] figures_say (i : input) (w : shape) (f : figures) : bool =
      | [] -> false
      | m :: _ ->
        let whole = area s u w in let l = pixels s u w m.of_grid in
-       years_say enough gap maps whole l f && (match f with Years_are out -> years_plain enough whole l maps out | _ -> false))
+       years_say enough gap maps whole l f && (match f with Years_are out -> years_plain enough gap maps whole l maps out | _ -> false))
 
 (* [Unsound] says that a predicate fails that lean/Layer.lean proves for every shape in range. *)
 let[@def] unsound (i : input) (w : shape) : bool =
@@ -200,7 +200,7 @@ let (for_layer_right @ total) (i : accepted) (w : {w : shape | 0Z < (area i.surf
   refusal_def i; for_layer_def i w; unsound_def i w; limit_def i.request; is_limit_def (limit i.request); rasters_def i.request; zero_def (); needs_map_def i.request;
   numbers_right_def i.request i.layer;
   match i.request with
-  | Shares -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin shares_right s m; figures_say_def i w (shares_of s m) end else ()
+  | Shares -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin shares_right s m; shares_plain_right s m (shares_of s m); figures_say_def i w (shares_of s m) end else ()
   | Largest enough -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin largest_right s enough m; largest_plain_right s enough m (largest_of s enough m); figures_say_def i w (largest_of s enough m) end else ()
   | Listed least -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin listed_right s least m; list_plain_right s least m; figures_say_def i w (list_of s least m) end else ()
   | Yield known ->
@@ -222,8 +222,8 @@ let (for_layer_right @ total) (i : accepted) (w : {w : shape | 0Z < (area i.surf
     let m = measure s u w i.layer in whole_is s u w i.layer;
     if sound m then begin
       sound_parts m; villages_right m.whole m.each; metres_say m.whole; let f = Villages_are { square_metres = metres m.whole; villages = villages_of m.whole m.each; villages_double = share (minus (total m.each) m.cover) m.whole } in
-      total_sign m.whole m.each; at_most_def m.cover (total m.each); rest_says (total m.each) m.cover m.whole; villages_counted m.whole m.each; villages_plain_def m f;
-      area_list_says_def m f; figures_say_def i w f
+      total_sign m.whole m.each; at_most_def m.cover (total m.each); rest_says (total m.each) m.cover m.whole;
+      area_list_says_def m f; villages_plain_right m f; figures_say_def i w f
     end else ()
   | Mean (_, No_raster) -> ()
   | Mean (enough, Raster m) ->

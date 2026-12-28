@@ -10,6 +10,97 @@ open Maps
 open Crops
 open Answers
 
+(* {1 Numbers}  Rounding, shares and sums, said here once more. *)
+
+(* [q] is [n] / [d] to the nearest whole number: twice the error is at most [d], and a half goes up. *)
+let[@def] rounded (q : t) (n : t) (d : t) : bool = 2Z * (q * d - n) <= d && 2Z * (n - q * d) < d
+(* [q] is [unit] times [a] over [w]. *)
+let[@def] part_is (q : t) (unit : t) (a : fraction) (w : fraction) : bool = rounded q (unit * (a.n * w.d)) (a.d * w.n)
+let[@def] cm2_is (s : surface) (v : t option) (a : fraction) : bool =
+  match s with Steps -> (match v with None -> false | Some q -> rounded q a.n a.d) | Degrees -> (match v with None -> true | Some _ -> false)
+
+let[@def] add (a : fraction) (b : fraction) : fraction = { n = a.n * b.d + b.n * a.d; d = a.d * b.d }
+let[@def] nil (_ : unit) : fraction = { n = 0Z; d = 1Z }
+let[@def] rec add_up (l : met list) : fraction = match l with [] -> nil () | m :: later -> add m.amount (add_up later)
+(* The area of the key [k], and 0 when it is not met. *)
+let[@def] rec area_at (k : t) (l : met list) : fraction = match l with [] -> nil () | m :: later -> if m.of_key = k then m.amount else area_at k later
+
+(* One value, written with other numbers. *)
+let[@def] alike (a : fraction) (b : fraction) : bool = a.n * b.d = b.n * a.d && 0Z <= a.n && 0Z < a.d && 0Z <= b.n && 0Z < b.d
+
+let (rounded_is @ total) (q : t) (n : t) (d : {d : t | rounds_to q n d}) : {u : unit | rounded q n d} = rounds_to_def q n d; rounded_def q n d
+let (rounded_other @ total) (q : t) (n : t) (d : {d : t | 0Z < d && rounded q n d}) (n' : t) (d' : {d' : t | 0Z < d' && n * d' = n' * d}) : {u : unit | rounded q n' d'} =
+  rounded_def q n d; rounded_def q n' d'; let a = 2Z * (q * d - n) in let b = 2Z * (n - q * d) in let a' = 2Z * (q * d' - n') in let b' = 2Z * (n' - q * d') in
+  let _ : {u : unit | a * d' = a' * d && b * d' = b' * d} = () in
+  grow a d d'; cut a' d' d; grow (b + 1Z) d d'; if d' <= b' then grow d' b' d else ()
+let (part_other @ total) (q : t) (unit : t) (a : fraction) (w : {w : fraction | 0Z < w.n && part_is q unit a w}) (a' : {b : fraction | alike a b}) (w' : {v : fraction | alike w v && 0Z < v.n}) : {u : unit | part_is q unit a' w'} =
+  alike_def a a'; alike_def w w'; part_is_def q unit a w; part_is_def q unit a' w'; above_0 a.d w.n; above_0 a'.d w'.n;
+  let _ : {u : unit | (a.n * w.d) * (a'.d * w'.n) = (a.n * a'.d) * (w'.n * w.d) && (a'.n * w'.d) * (a.d * w.n) = (a'.n * a.d) * (w.n * w'.d)} = () in
+  let _ : {u : unit | unit * (a.n * w.d) * (a'.d * w'.n) = unit * ((a.n * w.d) * (a'.d * w'.n)) && unit * (a'.n * w'.d) * (a.d * w.n) = unit * ((a'.n * w'.d) * (a.d * w.n))} = () in
+  rounded_other q (unit * (a.n * w.d)) (a.d * w.n) (unit * (a'.n * w'.d)) (a'.d * w'.n)
+let (alike_self @ total) (a : area) : {u : unit | alike a a} = alike_def a a
+let (alike_nil @ total) (_ : unit) : {u : unit | alike (zero ()) (nil ()) && alike { n = 0Z; d = 1Z } (nil ())} = zero_def (); nil_def (); alike_def (zero ()) (nil ())
+let (alike_add @ total) (x : area) (y : fraction) (z : {z : fraction | alike y z}) : {u : unit | alike (plus x y) (add x z)} =
+  alike_def y z; plus_def x y; add_def x z; alike_def (plus x y) (add x z); plus_area x y; sign x.n z.d; sign z.n x.d; above_0 x.d z.d;
+  let _ : {u : unit | (x.n * y.d + y.n * x.d) * (x.d * z.d) = x.n * y.d * (x.d * z.d) + y.n * z.d * (x.d * x.d)} = () in
+  let _ : {u : unit | (x.n * z.d + z.n * x.d) * (x.d * y.d) = x.n * y.d * (x.d * z.d) + z.n * y.d * (x.d * x.d)} = () in
+  let _ : {u : unit | y.n * (x.d * z.d) = y.n * z.d * x.d && (z.n * x.d) * y.d = z.n * y.d * x.d} = () in ()
+let rec (alike_total @ total) (w : fraction) (l : {l : met list | all_within w l}) : {u : unit | alike (total l) (add_up l)} =
+  all_within_def w l; total_def l; add_up_def l; alike_nil (); match l with [] -> () | m :: later -> alike_total w later; alike_add m.amount (total later) (add_up later)
+let rec (area_at_is @ total) (k : t) (l : met list) : {u : unit | area_at k l === find k l} = area_at_def k l; find_def k l; nil_def (); match l with [] -> () | _ :: later -> area_at_is k later
+
+let (part_from_share @ total) (q : t) (a : fraction) (w : {w : fraction | is_share q a w}) : {u : unit | part_is q 1_000_000Z a w} =
+  is_share_def q a w; part_is_def q 1_000_000Z a w; let _ : {u : unit | 1000Z * (1000Z * (a.n * w.d)) = 1_000_000Z * (a.n * w.d) && w.n * a.d = a.d * w.n} = () in rounded_is q (1_000_000Z * (a.n * w.d)) (a.d * w.n)
+let (part_from_mean @ total) (q : t) (unit : t) (a : fraction) (w : {w : fraction | is_mean q unit a w}) : {u : unit | part_is q unit a w} =
+  is_mean_def q unit a w; part_is_def q unit a w; rounded_is q (unit * (a.n * w.d)) (a.d * w.n)
+let (cm2_from @ total) (s : surface) (v : t option) (a : {a : fraction | is_area s v a}) : {u : unit | cm2_is s v a} =
+  is_area_def s v a; cm2_is_def s v a; match v with None -> () | Some q -> (match s with Steps -> rounded_is q a.n a.d | Degrees -> ())
+
+(* {1 Lines} *)
+
+(* The line of the key [k] with the area [a] in a shape of the area [w]. *)
+let[@def] line_plain (s : surface) (w : fraction) (k : t) (a : fraction) (x : line) : bool = x.key_is = k && cm2_is s x.area_is a && part_is x.share_is 1_000_000Z a w
+let (line_from @ total) (s : surface) (w : fraction) (k : t) (a : fraction) (x : {x : line | line_is s w k a x}) : {u : unit | line_plain s w k a x} =
+  line_is_def s w k a x; line_plain_def s w k a x; cm2_from s x.area_is a; part_from_share x.share_is a w
+let[@def] rec all_lines_plain (s : surface) (w : fraction) (l : met list) (lines : line list) : bool =
+  match l, lines with [], [] -> true | m :: l, x :: lines -> line_plain s w m.of_key m.amount x && all_lines_plain s w l lines | _ -> false
+let rec (all_lines_from @ total) (s : surface) (w : fraction) (l : met list) (lines : {x : line list | lines_say s w l x}) : {u : unit | all_lines_plain s w l lines} =
+  lines_say_def s w l lines; all_lines_plain_def s w l lines;
+  match l, lines with
+  | m :: later, x :: rest -> line_plain_def s w m.of_key m.amount x; cm2_from s x.area_is m.amount; part_from_share x.share_is m.amount w; all_lines_from s w later rest
+  | _ -> ()
+
+(* {1 Open and double} *)
+
+(* What is not open is covered: [o] and the share of [c] in [w] are a million, to within the half of [o]. *)
+let[@def] open_plain (o : t) (c : fraction) (w : fraction) : bool =
+  let rest = 1_000_000Z - o in let whole = w.n * c.d in let covered = 1_000_000Z * (c.n * w.d) in 2Z * (covered - rest * whole) <= whole && 2Z * (rest * whole - covered) < whole
+let (open_from @ total) (o : t) (c : area) (w : {w : whole | is_rest o w c w}) : {u : unit | open_plain o c w} =
+  is_rest_def o w c w; open_plain_def o c w; let a = 1_000_000Z * (w.n * c.d - c.n * w.d) in let b = w.n * c.d in
+  let _ : {u : unit | 1_000_000Z * (w.d * (w.n * c.d - c.n * w.d)) = a * w.d && w.n * (w.d * c.d) = b * w.d} = () in
+  shorter o a b w.d; rounds_to_def o a b;
+  let _ : {u : unit | (1_000_000Z - o) * b = 1_000_000Z * b - o * b && a = 1_000_000Z * b - 1_000_000Z * (c.n * w.d)} = () in ()
+
+(* The sum of the areas of all keys, less what is covered. *)
+let[@def] double_plain (q : t) (m : measure) : bool =
+  let s = add_up m.each in let c = m.cover in let w = m.whole in rounded q (1_000_000Z * ((s.n * c.d - c.n * s.d) * w.d)) ((s.d * c.d) * w.n)
+let (double_from @ total) (q : t) (m : {m : measure | sound m && 0Z < m.whole.n && is_rest q (total m.each) m.cover m.whole}) : {u : unit | double_plain q m} =
+  sound_parts m; let t = total m.each in let s = add_up m.each in let c = m.cover in let w = m.whole in
+  alike_total w m.each; alike_def t s; is_rest_def q t c w; double_plain_def q m; above_0 t.d c.d; above_0 (t.d * c.d) w.n; above_0 s.d c.d; above_0 (s.d * c.d) w.n;
+  let x = t.n * c.d - c.n * t.d in let y = s.n * c.d - c.n * s.d in
+  let _ : {u : unit | x * s.d = t.n * s.d * c.d - c.n * (t.d * s.d) && y * t.d = s.n * t.d * c.d - c.n * (t.d * s.d)} = () in
+  let _ : {u : unit | x * s.d = y * t.d} = () in
+  let _ : {u : unit | 1_000_000Z * (w.d * x) * ((s.d * c.d) * w.n) = (x * s.d) * (1_000_000Z * w.d * c.d * w.n) && 1_000_000Z * (y * w.d) * (w.n * (t.d * c.d)) = (y * t.d) * (1_000_000Z * w.d * c.d * w.n)} = () in
+  rounded_is q (1_000_000Z * (w.d * x)) (w.n * (t.d * c.d)); rounded_other q (1_000_000Z * (w.d * x)) (w.n * (t.d * c.d)) (1_000_000Z * (y * w.d)) ((s.d * c.d) * w.n)
+
+let[@def] shares_plain (s : surface) (m : measure) (f : figures) : bool =
+  match f with
+  | Shares_are r -> cm2_is s r.area m.whole && all_lines_plain s m.whole m.each r.lines && open_plain r.open_is m.cover m.whole && double_plain r.double_is m
+  | _ -> false
+let (shares_plain_right @ total) (s : surface) (m : {m : measure | sound m && 0Z < m.whole.n}) (f : {f : figures | shares_say s m f}) : {u : unit | shares_plain s m f} =
+  shares_say_def s m f; shares_plain_def s m f; sound_parts m;
+  match f with Shares_are r -> cm2_from s r.area m.whole; all_lines_from s m.whole m.each r.lines; open_from r.open_is m.cover m.whole; double_from r.double_is m | _ -> ()
+
 (* {1 Counting keys} *)
 
 let[@def] same_size (a : fraction) (b : fraction) : bool = not (a.n * b.d < b.n * a.d) && not (b.n * a.d < a.n * b.d)
@@ -35,6 +126,12 @@ let rec (has_sized @ total) (k : t) (a : fraction) (l : {l : met list | sized l 
   sized_def l; has_def k a l; match l with [] -> () | m :: later -> if m.of_key = k && m.amount.n = a.n && m.amount.d = a.d then () else has_sized k a later
 let rec (key_above @ total) (k : t) (a : fraction) (cover : fraction) (last : t) (l : {l : met list | each_sound cover last l && has k a l}) : {u : unit | last < k} =
   each_sound_def cover last l; has_def k a l; match l with [] -> () | m :: later -> if m.of_key = k then () else key_above k a cover m.of_key later
+
+(* Every other key has a smaller area, or the same area and a higher number. *)
+let[@def] precedes (a : fraction) (k : t) (b : fraction) (j : t) : bool = b.n * a.d < a.n * b.d || (same_size a b && k < j)
+let[@def] rec comes_first (k : t) (a : fraction) (l : met list) : bool = match l with [] -> true | m :: later -> (m.of_key = k || precedes a k m.amount m.of_key) && comes_first k a later
+let rec (first_from @ total) (k : t) (a : fraction) (l : {l : met list | best k a l}) : {u : unit | comes_first k a l} =
+  best_def k a l; comes_first_def k a l; match l with [] -> () | m :: later -> beats_def a k m.amount m.of_key; precedes_def a k m.amount m.of_key; same_size_def a m.amount; first_from k a later
 
 (* {1 Enough}  The share [a] / [w] beside the limit: below it, at it or above it. *)
 
@@ -111,144 +208,217 @@ let (numbers_fit_is @ total) (r : request) (l : polygon list) : {u : unit | if n
 
 (* {1 Villages} *)
 
-let[@def] rec half_metres (l : met list) : t = match l with [] -> 0Z | m :: later -> (if 5_000Z * m.amount.d <= m.amount.n then 1Z else 0Z) + half_metres later
-let[@def] rec how_many_villages (l : village list) : t = match l with [] -> 0Z | _ :: later -> 1Z + how_many_villages later
-let rec (villages_counted @ total) (w : fraction) (l : met list) : {u : unit | not (all_within w l) || how_many_villages (villages_of w l) = half_metres l} =
-  all_within_def w l; villages_of_def w l; half_metres_def l; how_many_villages_def (villages_of w l);
+(* A village of half a square metre or more has a line, with its square metres and the share of its exact area. *)
+let[@def] rec village_lines_plain (w : fraction) (l : met list) (out : village list) : bool =
+  match l with
+  | [] -> (match out with [] -> true | _ -> false)
+  | m :: later ->
+    if m.amount.n < 5_000Z * m.amount.d then village_lines_plain w later out
+    else
+      (match out with
+       | [] -> false
+       | v :: rest -> v.village = m.of_key && rounded v.metres m.amount.n (10_000Z * m.amount.d) && part_is v.its_share 1_000_000Z m.amount w && village_lines_plain w later rest)
+let rec (village_lines_from @ total) (w : fraction) (l : met list) (out : {o : village list | villages_say w l o}) : {u : unit | village_lines_plain w l out} =
+  villages_say_def w l out; village_lines_plain_def w l out;
   match l with
   | [] -> ()
   | m :: later ->
-    villages_counted w later;
-    if 0Z < m.amount.d && 0Z < m.amount.n then begin
-      metres_def m.amount; let f = { n = m.amount.n; d = 10_000Z * m.amount.d } in nearest_says f; rounds_to_def (nearest f) f.n f.d;
-      if 1Z <= nearest f then grow 1Z (2Z * nearest f - 1Z) f.d else if nearest f < 0Z then grow (2Z * nearest f + 1Z) (-1Z) f.d else ()
-    end else ()
+    if 2Z * m.amount.n < 10_000Z * m.amount.d then village_lines_from w later out
+    else match out with [] -> () | v :: rest -> rounded_is v.metres m.amount.n (10_000Z * m.amount.d); part_from_share v.its_share m.amount w; village_lines_from w later rest
 
-(* {1 One yield, one value, one code everywhere} *)
+let[@def] villages_plain (m : measure) (f : figures) : bool =
+  match f with Villages_are r -> rounded r.square_metres m.whole.n (10_000Z * m.whole.d) && village_lines_plain m.whole m.each r.villages && double_plain r.villages_double m | _ -> false
+let (villages_plain_right @ total) (m : {m : measure | sound m && 0Z < m.whole.n}) (f : {f : figures | area_list_says m f}) : {u : unit | villages_plain m f} =
+  area_list_says_def m f; villages_plain_def m f;
+  match f with Villages_are r -> rounded_is r.square_metres m.whole.n (10_000Z * m.whole.d); village_lines_from m.whole m.each r.villages; double_from r.villages_double m | _ -> ()
 
-let[@def] rec only_yield (y : t) (l : polygon list) : bool = match l with [] -> true | p :: later -> (p.key = y || p.key = -1Z) && only_yield y later
-let rec (only_yield_ends @ total) (y : {y : t | 0Z <= y && y <= 10_000Z}) (l : {l : polygon list | only_yield y l}) :
-    {u : unit | (lowest l = y && highest l = y) || (lowest l = 10_000Z && highest l = 0Z)} =
-  only_yield_def y l; lowest_def l; highest_def l; match l with [] -> () | _ :: later -> only_yield_ends y later
-(* The first yield of the list. *)
-let[@def] rec a_yield (l : polygon list) : t = match l with [] -> 0Z | p :: later -> if p.key = -1Z then a_yield later else p.key
-let rec (a_yield_in @ total) (l : {l : polygon list | numbers_in (-1Z) 10_000Z l}) : {u : unit | 0Z <= a_yield l && a_yield l <= 10_000Z} =
-  a_yield_def l; numbers_in_def (-1Z) 10_000Z l; match l with [] -> () | _ :: later -> a_yield_in later
+(* {1 Yield} *)
 
-(* Where all polygons with a yield have the same one, it is the yield over the known part, also where they overlap. *)
+let (alike_whole @ total) (a : fraction) (b : {b : fraction | alike a b && 0Z < a.n}) : {u : unit | 0Z < b.n} = alike_def a b; above_0 a.n b.d; if b.n = 0Z then () else ()
+(* The limit is reached by an area however it is written. *)
+let (given_other @ total) (limit : fraction) (a : fraction) (b : {b : fraction | alike a b}) (w : fraction) (is_given : {g : bool | if g then a.n <> 0Z && at_least limit a w else a.n = 0Z || not (at_least limit a w)}) :
+    {u : unit | given_when limit b w is_given} =
+  alike_def a b; at_least_def limit a w; at_least_def limit b w; beside_is limit b w; given_when_def limit b w is_given;
+  let g = limit.n * w.n in let h = w.d * limit.d in
+  let _ : {u : unit | limit.n * (a.d * w.n) = g * a.d && a.n * w.d * limit.d = h * a.n && limit.n * (b.d * w.n) = g * b.d && b.n * w.d * limit.d = h * b.n} = () in
+  let _ : {u : unit | h * a.n * b.d = h * b.n * a.d && g * a.d * b.d = g * b.d * a.d} = () in
+  (if b.n = 0Z then (if a.n = 0Z then () else above_0 a.n b.d) else if a.n = 0Z then above_0 b.n a.d else ());
+  if g * a.d <= h * a.n then begin grow (g * a.d) (h * a.n) b.d; cut (g * b.d) (h * b.n) a.d end
+  else if g * b.d <= h * b.n then begin grow (g * b.d) (h * b.n) a.d; cut (g * a.d) (h * a.n) b.d end else ()
+
+(* Area times yield of each polygon that is met, by its place. *)
+let[@def] rec yield_total (layer : polygon list) (l : met list) : fraction = match l with [] -> nil () | m :: later -> add { n = m.amount.n * nth m.of_key layer; d = m.amount.d } (yield_total layer later)
+let rec (yield_total_from @ total) (layer : polygon list) (l : {l : met list | sized l && placed 0Z 1Z layer l}) : {u : unit | alike (weighted layer l) (yield_total layer l)} =
+  weighted_def layer l; yield_total_def layer l; sized_def l; placed_def 0Z 1Z layer l; alike_nil ();
+  match l with
+  | [] -> ()
+  | m :: later -> yield_total_from layer later; nth_is m.of_key layer; sign m.amount.n (nth m.of_key layer); alike_add { n = m.amount.n * nth m.of_key layer; d = m.amount.d } (weighted layer later) (yield_total layer later)
+
 let[@def] yield_plain (known : fraction) (layer : polygon list) (m : measure) (f : figures) : bool =
   match f with
   | Yield_is r ->
-    given_when known m.cover m.whole (match r.over_known with None -> false | Some _ -> true)
-    && (match r.over_known with None -> true | Some q -> not (only_yield (a_yield layer) layer) || q = 100Z * a_yield layer)
+    let sum = yield_total layer m.each in
+    part_is r.over_whole 100Z sum m.whole && part_is r.known_share 1_000_000Z m.cover m.whole && double_plain r.double_too m
+    && given_when known m.cover m.whole (match r.over_known with None -> false | Some _ -> true) && (match r.over_known with None -> true | Some q -> part_is q 100Z sum (add_up m.each))
   | _ -> false
-let (yield_plain_right @ total) (known : fraction) (layer : {l : polygon list | numbers_in (-1Z) 10_000Z l}) (m : measure) (f : {f : figures | yield_says known layer m f && 0Z <= m.cover.n}) :
+let (yield_plain_right @ total) (known : fraction) (layer : polygon list) (m : {m : measure | sound m && 0Z < m.whole.n && mets_come m.each (by_position 0Z 1Z layer)}) (f : {f : figures | yield_says known layer m f}) :
     {u : unit | yield_plain known layer m f} =
-  yield_says_def known layer m f; yield_plain_def known layer m f; a_yield_in layer;
-  given_when_def known m.cover m.whole (match f with Yield_is r -> (match r.over_known with None -> false | Some _ -> true) | _ -> false); beside_is known m.cover m.whole;
-  if only_yield (a_yield layer) layer then only_yield_ends (a_yield layer) layer else ()
+  yield_says_def known layer m f; yield_plain_def known layer m f; sound_parts m; sound_keys m.cover 0Z m.each 0Z; all_placed 0Z 1Z layer m.cover 0Z m.each;
+  let by = by_place 1Z layer m.each in let was = weighted layer m.each in let sum = yield_total layer m.each in let w = m.whole in
+  place_right 1Z layer m.cover m.each; from_one layer m.each; yield_total_from layer m.each; alike_self w; alike_self m.cover;
+  match f with
+  | Yield_is r ->
+    mean_same r.over_whole 100Z by was w; part_from_mean r.over_whole 100Z was w; part_other r.over_whole 100Z was w sum w; part_from_share r.known_share m.cover w; double_from r.double_too m;
+    given_other known m.cover m.cover w (match r.over_known with None -> false | Some _ -> true);
+    (match r.over_known with
+     | None -> ()
+     | Some q ->
+       let t = total m.each in total_sign w m.each; at_most_def m.cover t; above_0 m.cover.n t.d; alike_total w m.each; alike_whole t (add_up m.each);
+       mean_same q 100Z by was t; part_from_mean q 100Z was t; part_other q 100Z was t sum (add_up m.each))
+  | _ -> ()
 
-let[@def] rec all_are (v : t) (l : t list) : bool = match l with [] -> true | x :: later -> x = v && all_are v later
-let[@def] rec length (l : t list) : t = match l with [] -> 0Z | _ :: later -> 1Z + length later
-let[@def] a_value (l : t list) : t = match l with [] -> -1Z | v :: _ -> v
-let rec (all_are_ends @ total) (v : {v : t | 0Z <= v}) (l : {l : t list | all_are v l}) : {u : unit | match l with [] -> true | _ -> most_value l = v && least_value v l = v} =
-  all_are_def v l; most_value_def l; least_value_def v l; most_value_def []; least_value_def v [];
-  match l with [] -> () | _ :: later -> all_are_ends v later; (match later with [] -> () | _ -> ())
+(* {1 Values of a map} *)
 
-(* A raster with one value everywhere has this mean, in its own unit. *)
+(* Row 0 is the first one in the text and lies in the north, and column 0 lies in the west. *)
+let[@def] rec row_number (r : t) (rows : t list list) : t list = match rows with [] -> [] | row :: later -> if r = 0Z then row else row_number (r - 1Z) later
+let[@def] rec entry (c : t) (row : t list) : t = match row with [] -> -1Z | v :: later -> if c = 0Z then v else entry (c - 1Z) later
+let[@def] look (m : raster) (p : pixel) : t = entry p.column (row_number p.row m.values)
+let rec (row_number_is @ total) (r : {r : t | 0Z <= r}) (rows : t list list) : {u : unit | row_number r rows === row_at r rows} =
+  row_number_def r rows; row_at_def r rows; match rows with [] -> () | _ :: later -> if r = 0Z then () else row_number_is (r - 1Z) later
+let rec (entry_is @ total) (c : {c : t | 0Z <= c}) (row : t list) : {u : unit | entry c row = item_at c row} =
+  entry_def c row; item_at_def c row; match row with [] -> () | _ :: later -> if c = 0Z then () else entry_is (c - 1Z) later
+let (look_is @ total) (m : {m : raster | has_pixels m}) (p : {p : pixel | 0Z <= p.row && p.row < m.of_grid.rows && 0Z <= p.column && p.column < m.of_grid.columns}) : {u : unit | look m p = value_of m p} =
+  look_def m p; value_at_def m p; row_number_is p.row m.values; entry_is p.column (row_at p.row m.values); value_right m p
+
+(* {1 Mean} *)
+
+let[@def] rec valued (m : raster) (l : pixel list) : fraction = match l with [] -> nil () | p :: later -> if look m p < 0Z then valued m later else add p.inside_it (valued m later)
+let[@def] rec value_total (m : raster) (l : pixel list) : fraction =
+  match l with [] -> nil () | p :: later -> let v = look m p in if v < 0Z then value_total m later else add { n = p.inside_it.n * v; d = p.inside_it.d } (value_total m later)
+let rec (values_from @ total) (m : {m : raster | has_pixels m}) (l : {l : pixel list | on_grid m.of_grid l && each_pixel l}) : {u : unit | alike (with_value m l) (valued m l) && alike (value_sum m l) (value_total m l)} =
+  on_grid_def m.of_grid l; each_pixel_def l; with_value_def m l; value_sum_def m l; valued_def m l; value_total_def m l; alike_nil ();
+  match l with
+  | [] -> ()
+  | p :: later ->
+    values_from m later; look_is m p; let v = look m p in times_of_def v p.inside_it;
+    if v < 0Z then () else begin sign p.inside_it.n v; alike_add p.inside_it (with_value m later) (valued m later); alike_add { n = p.inside_it.n * v; d = p.inside_it.d } (value_sum m later) (value_total m later) end
+let (alike_times @ total) (v : {v : t | 0Z < v}) (a : fraction) (b : {b : fraction | alike a b}) : {u : unit | alike { n = a.n * v; d = a.d } { n = b.n * v; d = b.d }} =
+  let x = { n = a.n * v; d = a.d } in let y = { n = b.n * v; d = b.d } in alike_def a b; alike_def x y; sign a.n v; sign b.n v; let _ : {u : unit | a.n * v * b.d = a.n * b.d * v && b.n * v * a.d = b.n * a.d * v} = () in ()
+
 let[@def] mean_plain (enough : fraction) (m : raster) (whole : fraction) (l : pixel list) (f : figures) : bool =
   match f with
   | Mean_is r ->
-    let v = a_value (flat m.values) in
-    given_when enough (with_value m l) whole (match r.mean with None -> false | Some _ -> true)
-    && (match r.mean with None -> true | Some q -> not (all_are v (flat m.values)) || v < 0Z || (20_000Z * v - m.per <= 2Z * q * m.per && 2Z * q * m.per <= 20_000Z * v + m.per))
+    let known = valued m l in
+    part_is r.known_part 1_000_000Z known whole && given_when enough known whole (match r.mean with None -> false | Some _ -> true)
+    && (match r.mean with None -> true | Some q -> part_is q 10_000Z (value_total m l) { n = known.n * m.per; d = known.d })
   | _ -> false
-let (mean_plain_right @ total) (enough : fraction) (m : {m : raster | has_pixels m}) (whole : fraction) (l : {l : pixel list | on_grid m.of_grid l && each_pixel l})
+let (mean_plain_right @ total) (enough : fraction) (m : {m : raster | has_pixels m}) (whole : whole) (l : {l : pixel list | on_grid m.of_grid l && each_pixel l})
     (f : {f : figures | Maps.mean_says enough m whole l f}) : {u : unit | mean_plain enough m whole l f} =
-  Maps.mean_says_def enough m whole l f; mean_plain_def enough m whole l f; mean_sums m 0Z l; beside_is enough (with_value m l) whole;
-  given_when_def enough (with_value m l) whole (match f with Mean_is r -> (match r.mean with None -> false | Some _ -> true) | _ -> false);
-  let v = a_value (flat m.values) in a_value_def (flat m.values); if 0Z <= v && all_are v (flat m.values) then all_are_ends v (flat m.values) else ()
+  Maps.mean_says_def enough m whole l f; mean_plain_def enough m whole l f; values_from m l; has_pixels_def m; alike_self whole; let k = with_value m l in let k' = valued m l in
+  match f with
+  | Mean_is r ->
+    part_from_share r.known_part k whole; part_other r.known_part 1_000_000Z k whole k' whole; given_other enough k k' whole (match r.mean with None -> false | Some _ -> true);
+    (match r.mean with
+     | None -> ()
+     | Some q ->
+       let a = { n = k.n * m.per; d = k.d } in let b = { n = k'.n * m.per; d = k'.d } in above_0 k.n m.per; alike_times m.per k k'; alike_whole a b;
+       part_from_mean q 10_000Z (value_sum m l) a; part_other q 10_000Z (value_sum m l) a (value_total m l) b)
+  | _ -> ()
 
-(* {2 Codes} *)
+(* {1 Land cover} *)
 
 let[@def] one_to_13 (c : t) : bool =
   c = 1Z || c = 2Z || c = 3Z || c = 4Z || c = 5Z || c = 6Z || c = 7Z || c = 8Z || c = 9Z || c = 10Z || c = 11Z || c = 12Z || c = 13Z
 let[@def] harvests (c : t) : t = if c = 8Z then 1Z else if c = 9Z then 1Z else if c = 10Z then 2Z else if c = 11Z then 3Z else 0Z
+let[@def] rec any_harvest (maps : raster list) (p : pixel) : bool = match maps with [] -> false | m :: later -> 1Z <= harvests (look m p) || any_harvest later p
+(* With a gap counted as 0 every pixel counts, and else those with a code in this year. *)
+let[@def] counts (gap : gap) (m : raster) (p : pixel) : bool = match gap with Zero -> true | Known -> one_to_13 (look m p)
 
-let rec (at_all @ total) (v : t) (l : {l : t list | all_are v l}) (i : {i : t | 0Z <= i && i < length l}) : {u : unit | at i l = v} =
-  all_are_def v l; at_def i l; length_def l; match l with [] -> () | _ :: later -> if i = 0Z then () else at_all v later (i - 1Z)
-let rec (row_long @ total) (columns : t) (row : {r : t list | width_is columns r}) (rest : t list) : {u : unit | length (row_then row rest) = columns + length rest && 0Z <= columns} =
-  width_is_def columns row; row_then_def row rest; length_def (row_then row rest); match row with [] -> () | _ :: later -> row_long (columns - 1Z) later rest
-let rec (flat_long @ total) (rows : t) (columns : t) (l : {l : t list list | size_is rows columns l}) : {u : unit | length (flat l) = rows * columns} =
-  size_is_def rows columns l; flat_def l; length_def (flat l); match l with [] -> () | r :: later -> row_long columns r (flat later); flat_long (rows - 1Z) columns later
-let (pixel_all @ total) (m : {m : raster | has_pixels m}) (v : {v : t | all_are v (flat m.values)}) (p : {p : pixel | 0Z <= p.row && p.row < m.of_grid.rows && 0Z <= p.column && p.column < m.of_grid.columns}) :
-    {u : unit | value_of m p = v} =
-  has_pixels_def m; value_of_def m p; let c = m.of_grid.columns in flat_long m.of_grid.rows c m.values; sign p.row c; grow (p.row + 1Z) m.of_grid.rows c;
-  let _ : {u : unit | (p.row + 1Z) * c = p.row * c + c} = () in at_all v (flat m.values) (p.row * c + p.column)
+let[@def] rec coded (m : raster) (l : pixel list) : fraction = match l with [] -> nil () | p :: later -> if one_to_13 (look m p) then add p.inside_it (coded m later) else coded m later
+let[@def] rec farmed (gap : gap) (m : raster) (maps : raster list) (l : pixel list) : fraction =
+  match l with [] -> nil () | p :: later -> if counts gap m p && any_harvest maps p then add p.inside_it (farmed gap m maps later) else farmed gap m maps later
+let[@def] rec harvest_total (m : raster) (l : pixel list) : fraction =
+  match l with [] -> nil () | p :: later -> add { n = p.inside_it.n * harvests (look m p); d = p.inside_it.d } (harvest_total m later)
 
-(* The area of the pixels with one of the thirteen codes. *)
-let[@def] rec coded (m : raster) (l : pixel list) : fraction = match l with [] -> { n = 0Z; d = 1Z } | p :: later -> if one_to_13 (value_of m p) then plus p.inside_it (coded m later) else coded m later
-let rec (coded_is @ total) (m : raster) (l : pixel list) : {u : unit | coded m l === covered m l} =
-  coded_def m l; covered_def m l; match l with [] -> () | p :: later -> coded_is m later; one_to_13_def (value_of m p); land_cover_def (value_of m p)
-
-(* With the code [v] everywhere the seasons are [harvests v] times the cropped area. *)
-let rec (seasons_even @ total) (gap : gap) (g : grid) (maps : {l : raster list | fit g l}) (m : {m : raster | has_pixels m && m.of_grid.rows = g.rows && m.of_grid.columns = g.columns})
-    (v : {v : t | all_are v (flat m.values)}) (l : {l : pixel list | on_grid g l && each_pixel l && all_one_of m maps l}) :
-    {u : unit | let e = cropped gap m maps l in let s = season_sum m l in let k = covered m l in
-      0Z <= e.n && 0Z < e.d && 0Z <= s.n && 0Z < s.d && below (times_of (harvests v) e) s && below s (times_of (harvests v) e) && (harvests v = 0Z || (e.n = k.n && e.d = k.d))} =
-  on_grid_def g l; each_pixel_def l; all_one_of_def m maps l; covered_def m l; cropped_def gap m maps l; season_sum_def m l; harvests_def v; let h = harvests v in
+let rec (any_harvest_is @ total) (g : grid) (maps : {l : raster list | fit g l}) (p : {p : pixel | 0Z <= p.row && p.row < g.rows && 0Z <= p.column && p.column < g.columns}) :
+    {u : unit | 0Z <= crop_years maps p && (if any_harvest maps p then 0Z < crop_years maps p else crop_years maps p = 0Z)} =
+  fit_def g maps; any_harvest_def maps p; crop_years_def maps p;
+  match maps with [] -> () | m :: later -> any_harvest_is g later p; look_is m p; let v = look m p in harvests_def v; crops_in_def v
+let rec (codes_from @ total) (gap : gap) (g : grid) (maps : {l : raster list | fit g l}) (m : {m : raster | has_pixels m && m.of_grid.rows = g.rows && m.of_grid.columns = g.columns})
+    (l : {l : pixel list | on_grid g l && each_pixel l}) : {u : unit | alike (covered m l) (coded m l) && alike (cropped gap m maps l) (farmed gap m maps l) && alike (season_sum m l) (harvest_total m l)} =
+  on_grid_def g l; each_pixel_def l; covered_def m l; cropped_def gap m maps l; season_sum_def m l; coded_def m l; farmed_def gap m maps l; harvest_total_def m l; alike_nil ();
   match l with
-  | [] -> nothing h
+  | [] -> ()
   | p :: later ->
-    seasons_even gap g maps m v later; pixel_all m v p; years_right g maps p; let y = p.inside_it in
-    crops_in_def v; used_def gap m p; land_cover_def v; times_of_def h y;
-    let e = cropped gap m maps later in let s = season_sum m later in
-    plus_area y e; times_area h y; plus_area (times_of h y) s; plus_def y e; plus_def y (covered m later);
-    if h = 0Z then begin
-      plus_def (times_of h y) s; times_of_def h e; let r = cropped gap m maps l in times_of_def h r; below_def (times_of h e) s; below_def s (times_of h e);
-      below_def (times_of h r) (season_sum m l); below_def (season_sum m l) (times_of h r)
-    end else begin counts_one m maps g p; times_between h h h y s e end
+    codes_from gap g maps m later; look_is m p; any_harvest_is g maps p; let v = look m p in let y = p.inside_it in
+    harvests_def v; crops_in_def v; one_to_13_def v; land_cover_def v; used_def gap m p; counts_def gap m p; times_of_def (crops_in v) y; sign y.n (harvests v);
+    alike_add y (covered m later) (coded m later); alike_add y (cropped gap m maps later) (farmed gap m maps later);
+    alike_add { n = y.n * harvests v; d = y.d } (season_sum m later) (harvest_total m later)
 
-let[@def] year_plain (enough : fraction) (whole : fraction) (l : pixel list) (m : raster) (y : year) : bool =
-  let v = a_value (flat m.values) in
-  given_when enough (coded m l) whole (match y.crop with None -> false | Some _ -> true)
-  && (match y.crop with None -> true | Some c -> not (all_are v (flat m.values)) || c.intensity = 10_000Z * harvests v)
-let[@def] rec years_plain (enough : fraction) (whole : fraction) (l : pixel list) (maps : raster list) (out : year list) : bool =
-  match maps, out with [], [] -> true | m :: maps, y :: out -> year_plain enough whole l m y && years_plain enough whole l maps out | _ -> false
+let[@def] year_plain (enough : fraction) (gap : gap) (maps : raster list) (whole : fraction) (l : pixel list) (m : raster) (y : year) : bool =
+  let known = coded m l in
+  part_is y.known_is 1_000_000Z known whole && given_when enough known whole (match y.crop with None -> false | Some _ -> true)
+  && (match y.crop with
+      | None -> true
+      | Some c -> let crop = farmed gap m maps l in part_is c.crop_share 1_000_000Z crop whole && (if crop.n = 0Z then c.intensity = 0Z else part_is c.intensity 10_000Z (harvest_total m l) crop))
+let[@def] rec years_plain (enough : fraction) (gap : gap) (maps : raster list) (whole : fraction) (l : pixel list) (years : raster list) (out : year list) : bool =
+  match years, out with [], [] -> true | m :: years, y :: out -> year_plain enough gap maps whole l m y && years_plain enough gap maps whole l years out | _ -> false
 
 let (year_plain_right @ total) (enough : fraction) (gap : gap) (g : grid) (maps : {l : raster list | fit g l}) (whole : whole) (l : {l : pixel list | on_grid g l && each_pixel l})
-    (m : {m : raster | has_pixels m && m.of_grid.rows = g.rows && m.of_grid.columns = g.columns && all_one_of m maps l}) (y : {y : year | year_says enough gap maps whole l m y}) :
-    {u : unit | year_plain enough whole l m y} =
-  let v = a_value (flat m.values) in let k = covered m l in
-  year_says_def enough gap maps whole l m y; year_plain_def enough whole l m y; coded_is m l; year_sums gap g maps m l; beside_is enough k whole; harvests_def v;
-  given_when_def enough k whole (match y.crop with None -> false | Some _ -> true);
+    (m : {m : raster | has_pixels m && m.of_grid.rows = g.rows && m.of_grid.columns = g.columns}) (y : {y : year | year_says enough gap maps whole l m y}) : {u : unit | year_plain enough gap maps whole l m y} =
+  let k = covered m l in let k' = coded m l in let e = cropped gap m maps l in let e' = farmed gap m maps l in
+  year_says_def enough gap maps whole l m y; year_plain_def enough gap maps whole l m y; codes_from gap g maps m l; alike_self whole;
+  part_from_share y.known_is k whole; part_other y.known_is 1_000_000Z k whole k' whole; given_other enough k k' whole (match y.crop with None -> false | Some _ -> true);
   match y.crop with
   | None -> ()
   | Some c ->
-    if all_are v (flat m.values) then begin
-      seasons_even gap g maps m v l; let e = cropped gap m maps l in
-      if e.n = 0Z then () else mean_between c.intensity 10_000Z (season_sum m l) e (harvests v) (harvests v)
-    end else ()
+    part_from_share c.crop_share e whole; part_other c.crop_share 1_000_000Z e whole e' whole; alike_def e e';
+    if e.n = 0Z then (if e'.n = 0Z then () else above_0 e'.n e.d)
+    else begin alike_whole e e'; part_from_mean c.intensity 10_000Z (season_sum m l) e; part_other c.intensity 10_000Z (season_sum m l) e (harvest_total m l) e' end
 let rec (years_plain_right @ total) (enough : fraction) (gap : gap) (g : grid) (maps : {l : raster list | fit g l}) (whole : whole) (l : {l : pixel list | on_grid g l && each_pixel l})
-    (part : {p : raster list | fit g p && from_maps p maps l}) (out : {o : year list | each_year enough gap maps whole l part o}) : {u : unit | years_plain enough whole l part out} =
-  fit_def g part; from_maps_def part maps l; each_year_def enough gap maps whole l part out; years_plain_def enough whole l part out;
+    (part : {p : raster list | fit g p}) (out : {o : year list | each_year enough gap maps whole l part o}) : {u : unit | years_plain enough gap maps whole l part out} =
+  fit_def g part; each_year_def enough gap maps whole l part out; years_plain_def enough gap maps whole l part out;
   match part, out with m :: later, y :: rest -> year_plain_right enough gap g maps whole l m y; years_plain_right enough gap g maps whole l later rest | _ -> ()
 
 (* {1 The largest, lists, rocks and stages} *)
 
-let[@def] largest_plain (enough : fraction) (m : measure) (f : figures) : bool =
+let[@def] is_empty (l : met list) : bool = match l with [] -> true | _ -> false
+(* The line of the key that comes first, with its area and share, and the tie. A key that is not met has the area 0. *)
+let[@def] top_plain (s : surface) (m : measure) (x : line) (tie : bool) : bool =
+  let a = area_at x.key_is m.each in 0Z < a.n && comes_first x.key_is a m.each && tie_counts m.each a tie && line_plain s m.whole x.key_is a x
+let (top_from @ total) (s : surface) (m : {m : measure | sound m && 0Z < m.whole.n}) (x : line) (tie : {t : bool | let a = find x.key_is m.each in top_says m.each x.key_is a t && line_is s m.whole x.key_is a x}) :
+    {u : unit | top_plain s m x tie} =
+  let k = x.key_is in let a = find k m.each in top_plain_def s m x tie; top_says_def m.each k a tie; sound_parts m; sound_keys m.cover 0Z m.each 0Z; area_at_is k m.each;
+  has_sized k a m.each; first_from k a m.each; tie_right k a tie m.each; line_from s m.whole k a x
+
+let[@def] largest_plain (s : surface) (enough : fraction) (m : measure) (f : figures) : bool =
   match f with
-  | Largest_is (Some x) -> let a = find x.most_is.key_is m.each in tie_counts m.each a x.most_tie && given_when enough a m.whole x.is_enough
-  | _ -> true
-let (largest_plain_right @ total) (s : surface) (enough : fraction) (m : {m : measure | sound m && 0Z < m.whole.n}) (f : {f : figures | largest_says s enough m f}) : {u : unit | largest_plain enough m f} =
-  largest_says_def s enough m f; largest_plain_def enough m f; sound_parts m; sound_keys m.cover 0Z m.each 0Z;
+  | Largest_is None -> is_empty m.each
+  | Largest_is (Some x) -> top_plain s m x.most_is x.most_tie && given_when enough (area_at x.most_is.key_is m.each) m.whole x.is_enough
+  | _ -> false
+let (largest_plain_right @ total) (s : surface) (enough : fraction) (m : {m : measure | sound m && 0Z < m.whole.n}) (f : {f : figures | largest_says s enough m f}) : {u : unit | largest_plain s enough m f} =
+  largest_says_def s enough m f; largest_plain_def s enough m f; is_empty_def m.each;
   match f with
   | Largest_is (Some x) ->
-    let k = x.most_is.key_is in let a = find k m.each in top_says_def m.each k a x.most_tie; tie_right k a x.most_tie m.each; beside_is enough a m.whole;
-    given_when_def enough a m.whole x.is_enough; has_sized k a m.each
+    let k = x.most_is.key_is in let a = find k m.each in top_from s m x.most_is x.most_tie; top_plain_def s m x.most_is x.most_tie; area_at_is k m.each; beside_is enough a m.whole; given_when_def enough a m.whole x.is_enough
   | _ -> ()
 
-(* As many lines as keys whose share is at the limit or above it. *)
+(* Every line has a key that is met and whose share is at the limit or above it, with its area and share, and comes before
+   the next one. So no key has two lines, and as there are as many lines as such keys, none is left out. *)
+let[@def] rec lines_in_order (s : surface) (least : fraction) (w : fraction) (all : met list) (lines : line list) : bool =
+  match lines with
+  | [] -> true
+  | x :: later ->
+    let a = area_at x.key_is all in
+    given_when least a w true && line_plain s w x.key_is a x && (match later with [] -> true | y :: _ -> precedes a x.key_is (area_at y.key_is all) y.key_is) && lines_in_order s least w all later
+let rec (lines_in_order_from @ total) (s : surface) (least : fraction) (w : fraction) (all : met list) (lines : {x : line list | lines_reach s least w all x && lines_fall all x}) : {u : unit | lines_in_order s least w all lines} =
+  lines_reach_def s least w all lines; lines_fall_def all lines; lines_in_order_def s least w all lines;
+  match lines with
+  | [] -> ()
+  | x :: later ->
+    let k = x.key_is in let a = find k all in area_at_is k all; line_from s w k a x; beside_is least a w; given_when_def least a w true; leads_line_def all x later; lines_in_order_from s least w all later;
+    (match later with [] -> () | y :: _ -> let b = find y.key_is all in area_at_is y.key_is all; beats_def a k b y.key_is; precedes_def a k b y.key_is; same_size_def a b)
+
 let[@def] rec how_many_lines (l : line list) : t = match l with [] -> 0Z | _ :: later -> 1Z + how_many_lines later
 let rec (none_after @ total) (least : part_of_one) (w : whole) (x : {x : sized | not (at_least least x.amount w)}) (l : {l : met list | sized l && falling l && leads x l}) : {u : unit | reaching least w l = 0Z} =
   sized_def l; falling_def l; leads_def x l; reaching_def least w l;
@@ -265,68 +435,66 @@ let rec (down_counted @ total) (s : surface) (least : part_of_one) (w : whole) (
   | [] -> ()
   | m :: later -> reach_is least m.amount w; beside_is least m.amount w; if reaches least m.amount w then down_counted s least w later else none_after least w m later
 
-let[@def] list_plain (least : fraction) (m : measure) (f : figures) : bool = match f with List_is l -> how_many_lines l = reaching least m.whole m.each | _ -> false
-let (list_plain_right @ total) (s : surface) (least : part_of_one) (m : {m : measure | sound m && 0Z < m.whole.n}) : {u : unit | list_plain least m (list_of s least m)} =
-  list_of_def s least m; list_plain_def least m (list_of s least m); sound_parts m; sound_keys m.cover 0Z m.each 0Z; ranked_keeps m.each 0Z { n = 0Z; d = 1Z };
-  ranked_reaching least m.whole m.each; down_counted s least m.whole (ranked m.each)
+let[@def] list_plain (s : surface) (least : fraction) (m : measure) (f : figures) : bool =
+  match f with List_is l -> how_many_lines l = reaching least m.whole m.each && lines_in_order s least m.whole m.each l | _ -> false
+let (list_plain_right @ total) (s : surface) (least : part_of_one) (m : {m : measure | sound m && 0Z < m.whole.n && listed_says s least m (list_of s least m)}) : {u : unit | list_plain s least m (list_of s least m)} =
+  list_of_def s least m; list_plain_def s least m (list_of s least m); listed_says_def s least m (list_of s least m); sound_parts m; sound_keys m.cover 0Z m.each 0Z; ranked_keeps m.each 0Z { n = 0Z; d = 1Z };
+  ranked_reaching least m.whole m.each; down_counted s least m.whole (ranked m.each);
+  let l = lines_of s m.whole (down_to least m.whole (ranked m.each)) in list_says_def s least m.whole m.each l; lines_in_order_from s least m.whole m.each l
 
-let[@def] rec larger (a : fraction) (l : met list) : t = match l with [] -> 0Z | m :: later -> (if a.n * m.amount.d < m.amount.n * a.d then 1Z else 0Z) + larger a later
-let rec (none_larger @ total) (k : t) (a : fraction) (l : {l : met list | sized l && differ l && has k a l && best k a l}) (part : {p : met list | best k a p && inside_of p l}) : {u : unit | larger a part = 0Z} =
-  best_def k a part; larger_def a part; inside_of_def part l;
-  match part with
-  | [] -> ()
-  | m :: later -> none_larger k a l later; beats_def a k m.amount m.of_key; if m.of_key = k then begin find_has k a l; find_has k m.amount l end else ()
-
-(* One of [part] has the number [key] at its place, no polygon is larger, and the tie is counted. *)
+(* One of [part] has the number [key] at its place and comes first, and the tie is counted. *)
 let[@def] rec rock_on_top (layer : polygon list) (all : met list) (key : t) (tie : bool) (part : met list) : bool =
-  match part with [] -> false | m :: later -> (nth m.of_key layer = key && larger m.amount all = 0Z && tie_counts all m.amount tie) || rock_on_top layer all key tie later
+  match part with [] -> false | m :: later -> (nth m.of_key layer = key && comes_first m.of_key m.amount all && tie_counts all m.amount tie) || rock_on_top layer all key tie later
 let rec (rock_on_top_is @ total) (layer : polygon list) (all : {l : met list | sized l && differ l}) (key : t) (tie : bool) (cover : fraction) (last : {l : t | 0Z <= l})
-    (part : {p : met list | each_sound cover last p && inside_of p all && top_number layer all key tie p}) : {u : unit | rock_on_top layer all key tie part} =
-  top_number_def layer all key tie part; rock_on_top_def layer all key tie part; each_sound_def cover last part; inside_of_def part all;
+    (part : {p : met list | each_sound cover last p && top_number layer all key tie p}) : {u : unit | rock_on_top layer all key tie part} =
+  top_number_def layer all key tie part; rock_on_top_def layer all key tie part; each_sound_def cover last part;
   match part with
   | [] -> ()
   | m :: later ->
-    if top_says all m.of_key m.amount tie && number_at m.of_key layer = key then begin
-      nth_is m.of_key layer; tie_right m.of_key m.amount tie all; top_says_def all m.of_key m.amount tie; inside_self all; none_larger m.of_key m.amount all all
-    end else rock_on_top_is layer all key tie cover m.of_key later
+    if top_says all m.of_key m.amount tie && number_at m.of_key layer = key then begin nth_is m.of_key layer; tie_right m.of_key m.amount tie all; top_says_def all m.of_key m.amount tie; first_from m.of_key m.amount all end
+    else rock_on_top_is layer all key tie cover m.of_key later
 
-let[@def] rocks_plain (by : by) (layer : polygon list) (m : measure) (single : measure) (f : figures) : bool =
+(* The line of the dominant rock has the area of the rock, also where it is that of the largest single polygon. Class 1 is
+   alluvium, 2 every other rock, and 0 is without a rock. *)
+let[@def] rocks_plain (s : surface) (alluvium : t) (by : by) (layer : polygon list) (m : measure) (single : measure) (f : figures) : bool =
   match f with
   | Rocks_are r ->
-    (match r.dominant with
-     | None -> true
-     | Some x -> let k = x.rock.key_is in (match by with Rock -> tie_counts m.each (find k m.each) x.rock_tie | Polygon -> rock_on_top layer single.each k x.rock_tie single.each))
+    all_lines_plain s m.whole m.each r.rocks && open_plain r.none m.cover m.whole && double_plain r.rocks_double m
+    && (match r.dominant with
+        | None -> r.rock_class = 0Z && is_empty (match by with Rock -> m.each | Polygon -> single.each)
+        | Some x ->
+          let k = x.rock.key_is in
+          (if r.rock_class = 1Z then k = alluvium else r.rock_class = 2Z && k <> alluvium)
+          && (match by with Rock -> top_plain s m x.rock x.rock_tie | Polygon -> line_plain s m.whole k (area_at k m.each) x.rock && rock_on_top layer single.each k x.rock_tie single.each))
   | _ -> false
 let (rocks_plain_right @ total) (s : surface) (alluvium : t) (by : by) (layer : polygon list) (m : {m : measure | sound m && 0Z < m.whole.n}) (single : {m : measure | sound m && 0Z < m.whole.n})
-    (f : {f : figures | rocks_say s alluvium by layer m single f}) : {u : unit | rocks_plain by layer m single f} =
-  rocks_say_def s alluvium by layer m single f; rocks_plain_def by layer m single f; sound_parts m; sound_keys m.cover 0Z m.each 0Z; sound_parts single; sound_keys single.cover 0Z single.each 0Z;
+    (f : {f : figures | rocks_say s alluvium by layer m single f}) : {u : unit | rocks_plain s alluvium by layer m single f} =
+  rocks_say_def s alluvium by layer m single f; rocks_plain_def s alluvium by layer m single f; sound_parts m; sound_parts single; sound_keys single.cover 0Z single.each 0Z; is_empty_def m.each; is_empty_def single.each;
   match f with
   | Rocks_are r ->
+    all_lines_from s m.whole m.each r.rocks; open_from r.none m.cover m.whole; double_from r.rocks_double m;
     (match r.dominant with
      | None -> ()
      | Some x ->
-       let k = x.rock.key_is in
-       (match by with Rock -> tie_right k (find k m.each) x.rock_tie m.each | Polygon -> inside_self single.each; rock_on_top_is layer single.each k x.rock_tie single.cover 0Z single.each))
+       let k = x.rock.key_is in area_at_is k m.each; line_from s m.whole k (find k m.each) x.rock;
+       (match by with Rock -> top_from s m x.rock x.rock_tie | Polygon -> rock_on_top_is layer single.each k x.rock_tie single.cover 0Z single.each))
   | _ -> ()
 
 let rec (none_reaching @ total) (enough : fraction) (w : fraction) (l : {l : met list | none_reaches enough w l}) : {u : unit | reaching enough w l = 0Z} =
   none_reaches_def enough w l; reaching_def enough w l; match l with [] -> () | m :: later -> beside_is enough m.amount w; none_reaching enough w later
 
 (* A stage is given when a polygon reaches the limit, whatever its class is, and the class is that of the polygon. *)
-let[@def] stage_plain (enough : fraction) (layer : polygon list) (m : measure) (f : figures) : bool =
+let[@def] stage_plain (s : surface) (enough : fraction) (layer : polygon list) (m : measure) (f : figures) : bool =
   match f with
   | Stage_is None -> reaching enough m.whole m.each = 0Z
-  | Stage_is (Some x) ->
-    let k = x.stage_line.key_is in 1Z <= reaching enough m.whole m.each && tie_counts m.each (find k m.each) x.stage_tie && x.stage_class = nth k layer
+  | Stage_is (Some x) -> 1Z <= reaching enough m.whole m.each && top_plain s m x.stage_line x.stage_tie && x.stage_class = nth x.stage_line.key_is layer
   | _ -> false
 let (stage_plain_right @ total) (s : surface) (enough : fraction) (layer : polygon list) (m : {m : measure | sound m && 0Z < m.whole.n}) (f : {f : figures | stage_says s enough layer m f}) :
-    {u : unit | stage_plain enough layer m f} =
-  stage_says_def s enough layer m f; stage_plain_def enough layer m f; sound_parts m; sound_keys m.cover 0Z m.each 0Z;
+    {u : unit | stage_plain s enough layer m f} =
+  stage_says_def s enough layer m f; stage_plain_def s enough layer m f; sound_parts m;
   match f with
   | Stage_is None -> none_reaching enough m.whole m.each
   | Stage_is (Some x) ->
-    let k = x.stage_line.key_is in let a = find k m.each in tie_right k a x.stage_tie m.each; top_says_def m.each k a x.stage_tie;
+    let k = x.stage_line.key_is in let a = find k m.each in top_from s m x.stage_line x.stage_tie; top_says_def m.each k a x.stage_tie;
     reaching_has enough m.whole m.each { of_key = k; amount = a }; key_above k a m.cover 0Z m.each; nth_is k layer
   | _ -> ()
-
-let[@def] villages_plain (m : measure) (f : figures) : bool = match f with Villages_are r -> how_many_villages r.villages = half_metres m.each | _ -> false

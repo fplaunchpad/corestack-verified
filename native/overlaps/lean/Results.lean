@@ -105,6 +105,11 @@ theorem box_on_the_ellipsoid {v : ℤ} (hv : 0 < v) {j : ℤ} (h1 : -6000 ≤ j)
     rw [rectangle_area .steps (by omega) (by omega) (by nlinarith) le_rfl le_rfl]; push_cast; field_simp; ring
   rw [e]; exact (cell_nearest h1 h2 l).1
 
+/-- The ellipsoid is WGS 84: the equatorial radius in metres and one over the flattening. The definition has the same
+numbers, the radius in centimetres and the other one in thousand millionths. -/
+theorem constants_of_wgs84 : Ground.radius = 6378137 ∧ 1 / Ground.flattening = 298.257223563 ∧ Ground.Vox.radius = 6378137 * 100 ∧ Ground.Vox.flat = 298257223563 := by
+  refine ⟨rfl, ?_, rfl, rfl⟩; norm_num [Ground.flattening]
+
 /-- **Polygons one by one.** From the place `i` on, the region of the key `k` is the polygon at the place `k` of the list
 when its number is at least `least`, and nothing otherwise. -/
 theorem place_region (u least k : ℤ) (hk : 0 < k) : ∀ (l : List Polygon) (i : ℤ), 0 < i →
@@ -153,6 +158,7 @@ end Shapes
 #print axioms Shapes.cell_degrees
 #print axioms Shapes.area_in_degrees
 #print axioms Shapes.box_on_the_ellipsoid
+#print axioms Shapes.constants_of_wgs84
 #print axioms Shapes.place_region
 #print axioms Shapes.ground_union
 #print axioms Shapes.rectangle_area

@@ -194,6 +194,35 @@ let () =
   check "degrees at 20" "shares degrees 100 polygon 1 part ring 0 199900 1 199900 1 200000 0 200000 shape part ring 0 199900 1 199900 1 200100 0 200100" ["1 open 500000"];
   List.iter (fun t -> refused ("the text " ^ t) "unreadable" t)
     ["shares steps 10:"; "shares steps 1,0"; "shares steps 1 polygon 1 2 part"; "shares steps 1 shape part ring 0 0 1 0 1 1 7"; "shares steps 1 shape part 7 ring 0 0"; "shares steps 1 shape ring 0 0 1 0 1 1"];
+  (* {1 Halves, places in several regions, and conventions with an example on each side} *)
+  let part a b = Printf.sprintf "part %s " (bx a b) in let sq2 = "shape " ^ part 0 2_000_000 in
+  check "half of a share" ("shares degrees 1000000 polygon 1 " ^ part 0 1 ^ sq2) ["1 area -"; "1 key 1 - 1"; "1 open 1000000"; "1 double 0"] ~all:true;
+  check "half of a mean" ("mean 0 1 steps 1000000 " ^ sh ^ mp 10_000 "0 1") ["1 mean 1"];
+  check "less than half of a mean" ("mean 0 1 steps 1000000 " ^ sh ^ mp 10_001 "0 1") ["1 mean 0"];
+  check "half of a yield" ("yield 0 1 steps 1000000 polygon 1 " ^ part 0 5_000 ^ "polygon 0 " ^ part 5_000 u2 ^ sh) ["1 whole 1"; "1 over-known 1"];
+  check "half of a cm2" "shares steps 10000000000 shape part ring 0 13000000000000 500000000 13000000000000 500000000 13010000000000 0 13010000000000" ["1 area 600074279"];
+  let forty k = pl k 0 40 in
+  check "open beside double" ("shares steps 1000000" ^ forty 1 ^ forty 2 ^ sh) ["1 open 600000"; "1 double 400000"];
+  check "none beside double" ("rocks 1 by-rock steps 1000000" ^ forty 1 ^ forty 2 ^ sh) ["1 none 600000"; "1 double 400000"];
+  check "three regions" ("shares steps 1000000" ^ forty 1 ^ forty 2 ^ forty 3 ^ sh) ["1 open 600000"; "1 double 800000"];
+  check "share of a small village" "villages steps 1000000 polygon 7 part ring 0 0 900 0 900 1300 0 1300 shape part ring 0 0 2600 0 2600 1300 0 1300"
+    ["1 area 4"; "1 village 7 1 346154"; "1 double 0"] ~all:true;
+  check "a rock of two polygons" ("rocks 14 by-polygon degrees 1000000" ^ pl 2 0 50 ^ pl 2 50 60 ^ pl 14 60 100 ^ sh) ["1 dominant 2 - 600000"; "1 tie no"];
+  check "strip 516, which GRS 80 has otherwise" "shares steps 1000 shape part ring 0 516000 100 516000 100 517000 0 517000" ["1 area 1226042234"];
+  List.iter (fun (v, k, m) -> check ("value " ^ v) ("mean 0 1 steps 1000000 " ^ sh ^ mp 1 (v ^ " 4")) [Printf.sprintf "1 known %d" k; Printf.sprintf "1 mean %d" m]) [("0", 1_000_000, 20_000); ("-1", 500_000, 40_000)];
+  List.iter (fun (c, k) -> check ("code " ^ c) ("intensity 0 1 gap-known steps 1000000 " ^ sh ^ mp 1 (c ^ " 8")) [Printf.sprintf "1 year 1 %d 500000 10000" k])
+    [("0", 500_000); ("1", 1_000_000); ("2", 1_000_000); ("3", 1_000_000); ("13", 1_000_000); ("14", 500_000)];
+  let half_of name x y = "shape part ring " ^ Printf.sprintf "0 %d %d %d %d %d 0 %d " y x y x (y + 500_000) (y + 500_000), name in
+  List.iter (fun ((s, name), m) -> check name ("mean 0 1 degrees 1000000 " ^ s ^ " map 0 1000000 1000000 500000 2 1 1 row 1 row 3") [Printf.sprintf "1 mean %d" m])
+    [(half_of "the northern row is first" 1_000_000 500_000, 10_000); (half_of "the southern row is last" 1_000_000 0, 30_000)];
+  List.iter (fun (t, wide, high, k) -> check t (Printf.sprintf "mean 0 1 degrees 1000000 %s map 0 1000000 %d %d 1 1 1 row 5" sh wide high) [Printf.sprintf "1 known %d" k])
+    [("width before height", 1_000_000, 250_000, 250_000); ("a narrow pixel", 100_000, 1_000_000, 100_000); ("a pixel wider than the shape", 2_000_000, 500_000, 500_000)];
+  let year gap = "intensity 0 1 gap-" ^ gap ^ " steps 1000000 " ^ sh in
+  check "a gap is no farm" (year "known" ^ mp 1 "8 0" ^ mp 1 "8 8") ["1 year 1 500000 500000 10000"; "1 year 2 1000000 1000000 10000"] ~all:true;
+  check "a gap is a farm without a crop" (year "zero" ^ mp 1 "8 0" ^ mp 1 "8 8") ["1 year 1 500000 1000000 5000"; "1 year 2 1000000 1000000 10000"] ~all:true;
+  check "a crop in another year" (year "known" ^ mp 1 "8 6" ^ mp 1 "8 8") ["1 year 1 1000000 1000000 5000"; "1 year 2 1000000 1000000 10000"] ~all:true;
+  List.iter (fun t -> refused "no blank" "unreadable" t) ["shares\x0csteps 1"; "shares steps 1\x0c"; "shares\x00steps 1"; "shares steps 1\xc2\xa0000"; "SHARES steps 1"];
+  List.iter (fun b -> check "a blank" ("shares" ^ b ^ "steps 1000000 " ^ sh) ["1 open 1000000"]) [" "; "\t"; "\n"; "\r"];
   (* {1 The order of a text}  Nothing that is read stands in a wrong place. *)
   List.iter (fun t -> refused ("the text " ^ t) "unreadable" t)
     ["shares ring 1 2 steps 1"; "shares part ring 1 2 steps 1"; "shares shape steps 1"; "shares steps 1 polygon 1 shape polygon 2"; "shares steps 1 shape polygon 2"; "mean 0 1 steps 1 map 0 1 1 1 1 1 1 row 1 shape";

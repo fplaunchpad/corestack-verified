@@ -40,6 +40,15 @@ let[@def] tokens (i : input) : word list =
   asking i.request (name (match i.surface with Steps -> Steps_ | Degrees -> Degrees_) (row [i.u] (polygons i.layer (shapes i.shapes (maps (rasters i.request) [])))))
 
 
+(* The numbers of a map in their order: west, north, width of a pixel, height, rows, columns, and parts of a unit. *)
+let (map_order @ total) (west : Bigint.t) (north : Bigint.t) (width : Bigint.t) (height : Bigint.t) (down : Bigint.t) (across : Bigint.t) (per : Bigint.t) :
+    {u : unit | maps [{ of_grid = { left = west; top = north; wide = width; high = height; rows = down; columns = across }; per; values = [] }] []
+      === [Map; Number west; Number north; Number width; Number height; Number down; Number across; Number per]} =
+  let m = { of_grid = { left = west; top = north; wide = width; high = height; rows = down; columns = across }; per; values = [] } in
+  maps_def [m] []; maps_def [] []; rows_def [] []; name_def Map (row [west; north; width; height; down; across; per] []);
+  row_def [west; north; width; height; down; across; per] []; row_def [north; width; height; down; across; per] []; row_def [width; height; down; across; per] [];
+  row_def [height; down; across; per] []; row_def [down; across; per] []; row_def [across; per] []; row_def [per] []; row_def [] []
+
 (* {1 Every input is read from its words} *)
 
 (* The reader over words. *)

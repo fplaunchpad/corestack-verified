@@ -1,6 +1,7 @@
 #!/bin/bash
-# Checks the proofs in Vox, links the runner and the examples to build/overlaps_proof, and runs the examples. Needs the Vox
-# compiler in .tools/vox and z3. The proofs in Lean are checked by lean/check.py. ground_spec.ml is that of native/ground.
+# Checks the proofs in Vox, links the runner and the examples to build/overlaps_proof, runs both, and compares ten cases of
+# each kind with reference/overlaps. Needs the Vox compiler in .tools/vox and z3. The proofs in Lean are checked by
+# lean/check.py. ground_spec.ml is that of native/ground.
 set -e; cd "$(dirname "$0")/.."; out=build/overlaps_proof/vox; rm -rf $out; mkdir -p $out
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}; voxc=$PWD/areas/voxc
 order=$(cat overlaps/order.txt); cp ground/ground_spec.ml $out/
@@ -11,3 +12,4 @@ $voxc -O3 "${cmx[@]}" run.ml -o ../run
 $voxc -O3 "${cmx[@]}" edges.ml -o ../edges
 ../edges
 bash ../../../overlaps/runner.sh ../run
+python3 ../../../overlaps/against_reference.py 1 10

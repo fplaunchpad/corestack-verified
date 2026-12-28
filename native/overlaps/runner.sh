@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs a built runner on files: a text above 64 KB that gives more than 100,000 characters, bytes that are no blanks, and
-# files that are not there, and with a limit on the size of the output for a full disk. usage: runner.sh RUN
+# files that are not there, with a limit on the size of the output for a full disk, a text of two lines, one above
+# 1,000,000 bytes, and two files at once. usage: runner.sh RUN
 set -e; run=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); t=$(mktemp -d); trap 'rm -rf $t' EXIT
 part='part ring 0 0 1 0 1 1 0 1 '
 { printf 'shares steps 1 polygon 7 %s' "$part"; for i in $(seq 9000); do printf 'shape %s' "$part"; done; } > $t/large
@@ -10,4 +11,8 @@ for b in '\240' '\013' '\000' '\261'; do printf "shares${b}steps 1" > $t/byte; [
 for f in $t/none $t ''; do if "$run" "$f" > $t/out 2> /dev/null; then echo "the runner takes $f"; exit 1; fi; [ ! -s $t/out ]; done
 if "$run" > /dev/null 2>&1; then echo 'the runner takes no file'; exit 1; fi
 if (trap '' XFSZ; ulimit -f 1; "$run" $t/large > $t/out 2> $t/why); then echo 'the runner does not see a full disk'; exit 1; fi
-echo 'the runner: 10 runs as wanted'
+printf 'shares steps 1\nshape %s\n' "$part" > $t/lines; [ "$("$run" $t/lines | head -1)" = '1 area 12309072020' ]
+{ printf 'shares steps 1 shape %s' "$part"; head -c 1100000 /dev/zero | tr '\0' ' '; printf 'shape %s' "$part"; } > $t/long; [ $("$run" $t/long | grep -c area) = 2 ]
+for b in 'SHARES steps 1' 'shares\014steps 1' 'shares steps 1\302\240000' '\357\273\277shares steps 1'; do printf "$b" > $t/byte; [ "$("$run" $t/byte)" = 'refused unreadable' ]; done
+if "$run" $t/lines $t/lines > /dev/null 2>&1; then echo 'the runner takes two files'; exit 1; fi
+echo 'the runner: 17 runs as wanted'

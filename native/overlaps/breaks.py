@@ -1,14 +1,14 @@
 """Deliberate mistakes. The definition is the program, so a mistake in area_spec.ml or figures_spec.ml is in both at once:
 Lean has to reject those in the areas (LEAN), and the laws in Vox the others (VOX). CODE has mistakes in the program around
-them. BOTH has a mistake in the definition of reading or of the figures while the law beside it says the same or says less: the second statement, in
-grammar.ml and plain.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
+them. BOTH and REVIEW have a mistake in the definition of reading or of the figures while the law beside it says the same or says less: the
+second statement, in words.ml, grammar.ml and plain.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
 examples have to. TRANSLATE has texts at which lean/translate.py has to stop, and RUNNER mistakes in run.ml that runner.sh has to find.
 Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|runner|lean] [NAME ...]"""
 import os, pathlib, re, shutil, subprocess, sys, tempfile; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native/'build/overlaps_proof'; sys.path.insert(0, str(here/'lean')); import check
 ORDER = (here/'order.txt').read_text().split(); ENV = os.environ | {'VOX': os.environ.get('VOX', str(native.parent/'.tools/vox/_install/bin/ocamlopt'))}
-A, F, L, O, W, M, C, N, H, T, D, P, Q = 'area_spec', 'figures_spec', 'laws', 'order', 'weigh', 'maps', 'crops', 'answers', 'whole', 'text', 'words', 'print', 'program'
+A, F, L, O, W, M, C, N, H, T, D, G, P, Q = 'area_spec', 'figures_spec', 'laws', 'order', 'weigh', 'maps', 'crops', 'answers', 'whole', 'text', 'words', 'grammar', 'print', 'program'
 VOX = {
  'rounds down': [(F, '(2Z * f.n + f.d) / (2Z * f.d)', '(2Z * f.n) / (2Z * f.d)')],
  'a half goes down': [(F, '(2Z * f.n + f.d) / (2Z * f.d)', '(2Z * f.n + f.d - 1Z) / (2Z * f.d)')],
@@ -98,6 +98,7 @@ LEAN = {
  'a place in the list is one too far': [(A, 'by_position from (k + 1Z) later', 'by_position from (k + 2Z) later')],
  'the areas are halved, in the theorems too': [(A, 'n = 10Z * f.n; d = f.d * (u * u)', 'n = 5Z * f.n; d = f.d * (u * u)'), ('lean', '100000', '50000'), ('lean', '10 * ', '5 * '), ('lean', '10 / u', '5 / u'), ('lean', '10 / (u', '5 / (u')],
  'a cell of the half strip': [(A, '(10Z * j + 10Z) (10Z * j)', '(10Z * j + 5Z) (10Z * j)')],
+ 'the ellipsoid is GRS 80, in the theorems too': [('ground_spec', '298_257_223_563Z', '298_257_222_101Z'), ('Ground', ': ℝ := 1 / 298.257223563', ': ℝ := 1 / 298.257222101')],
 }
 STRICT = lambda a, w: f' && not (at_most (ratio 1Z {a} {w}) enough)'
 BOTH = {
@@ -178,13 +179,103 @@ BOTH = {
  'another reason is written': [(P, 'Bad_limit -> W_limit', 'Bad_limit -> W_number')],
  'the minus is not written': [(D, 'then 45 :: digits (Bigint.neg v) []', 'then digits (Bigint.neg v) []')],
 }
+# The changes that every proof accepted before plain.ml said each number again: the definition and its first law together.
+DOWN = 'let[@def] nearest_down (f : fraction) : t = 0Z - ((0Z - 2Z * f.n + f.d) / (2Z * f.d))\n'
+NEAR = 'let[@def] near_down (q : t) (above : t) (below : t) : bool = (2Z * q - 1Z) * below < 2Z * above && 2Z * above <= (2Z * q + 1Z) * below\nlet (down_says @ total) (f : {f : fraction | 0Z < f.d}) : {u : unit | near_down (nearest_down f) f.n f.d} =\n  nearest_down_def f; near_down_def (nearest_down f) f.n f.d; parts (0Z - 2Z * f.n + f.d) (2Z * f.d)\n'
+STAYS = 'let (stays_down @ total) (q : t) (above : t) (below : {b : t | 0Z < b && near_down q above b}) (low : {l : t | l * below <= above}) (high : {h : t | above <= h * below}) :\n    {u : unit | low <= q && q <= high} =\n  near_down_def q above below;\n  if q < low then grow (q + 1Z) low below else ();\n  if high < q then grow (high + 1Z) q below else ()\n\n'
+REVIEW = {
+ 'a half of a share goes down, in its law too': [(F, 'let[@def] share (a : fraction) (whole : fraction) : t = nearest (', DOWN + 'let[@def] share (a : fraction) (whole : fraction) : t = nearest_down ('),
+   (L, '(* {1 Shares and areas} *)\n', NEAR + STAYS + '(* {1 Shares and areas} *)\n'),
+   (L, '(w : fraction) : bool = rounds_to q (1000Z', '(w : fraction) : bool = near_down q (1000Z'),
+   (L, 'above_0 w.n a.d; nearest_says f; is_share_def (share a w) a w;', 'above_0 w.n a.d; down_says f; is_share_def (share a w) a w;'),
+   (L, 'sign a.n w.d; stays q', 'sign a.n w.d; stays_down q'),
+   (L, 'rounds_to q (1_000_000Z * (w.d', 'near_down q (1_000_000Z * (w.d'),
+   (L, 'above_0 (a.d * b.d) w.n; nearest_says f;', 'above_0 (a.d * b.d) w.n; down_says f;'),
+   (L, 'sign (a.n * b.d - b.n * a.d) w.d; rounds_to_def q f.n f.d;', 'sign (a.n * b.d - b.n * a.d) w.d; near_down_def q f.n f.d;')],
+ 'a half of a mean goes down, in its law too': [(F, 'let[@def] share (a', DOWN + 'let[@def] share (a'),
+   (F, 'then Some (nearest (ratio 10_000Z (summed', 'then Some (nearest_down (ratio 10_000Z (summed'),
+   (F, 'then 0Z else nearest (ratio 10_000Z (season', 'then 0Z else nearest_down (ratio 10_000Z (season'),
+   (F, 'Yield_is { over_whole = nearest (', 'Yield_is { over_whole = nearest_down ('),
+   (F, 'then Some (nearest (ratio 100Z', 'then Some (nearest_down (ratio 100Z'),
+   (L, '(* {1 Shares and areas} *)\n', NEAR + STAYS + '(* {1 Shares and areas} *)\n'),
+   (W, '(of_area : fraction) : bool = rounds_to q (unit', '(of_area : fraction) : bool = near_down q (unit'),
+   (W, 'is_mean (nearest (ratio unit sum a)) unit sum a} =', 'is_mean (nearest_down (ratio unit sum a)) unit sum a} ='),
+   (W, 'above_0 sum.d a.n; nearest_says f; is_mean_def (nearest f)', 'above_0 sum.d a.n; down_says f; is_mean_def (nearest_down f)'),
+   (W, '  stays q (unit * (sum.n', '  stays_down q (unit * (sum.n'),
+   (W, 're:nearest \\(ratio 100Z', 'nearest_down (ratio 100Z'),
+   (W, '  rounds_to_def (nearest_down (ratio', '  near_down_def (nearest_down (ratio'),
+   (C, 'let q = nearest (ratio', 'let q = nearest_down (ratio'),
+   (M, 'let q = nearest (ratio', 'let q = nearest_down (ratio'),
+   (M, 'k.d }; rounds_to_def q a b;', 'k.d }; near_down_def q a b;'),
+   (M, 'let (sound_below @ total)', 'let (not_neg_down @ total) (q : t) (a : {a : t | 0Z <= a}) (b : {b : t | 0Z < b && near_down q a b}) : {u : unit | 0Z <= q} =\n  near_down_def q a b; if q < 0Z then grow (2Z * q + 1Z) (-1Z) b else ()\nlet (sound_below @ total)'),
+   (M, 'sign s.n over.d; not_negative q', 'sign s.n over.d; not_neg_down q')],
+ 'open is one less the sum of the shares': [(F, 'open_is = share (minus m.whole m.cover) m.whole', 'open_is = share (let r = minus m.whole (total m.each) in if r.n < 0Z then zero () else r) m.whole'),
+   (F, 'none = share (minus m.whole m.cover) m.whole', 'none = share (let r = minus m.whole (total m.each) in if r.n < 0Z then zero () else r) m.whole'),
+   (L, 'let[@def] shares_say (s', 'let[@def] what_is_left (q : t) (a : fraction) (b : fraction) (w : fraction) : bool = if a.n * b.d < b.n * a.d then q = 0Z else is_rest q a b w\nlet (left_says @ total) (a : whole) (b : area) : {u : unit | let q = share (let r = minus a b in if r.n < 0Z then zero () else r) a in what_is_left q a b a && 0Z <= q} =\n  let q = share (let r = minus a b in if r.n < 0Z then zero () else r) a in what_is_left_def q a b a; minus_def a b; zero_def ();\n  if a.n * b.d < b.n * a.d then begin let z = zero () in share_says z a; is_share_def (share z a) z a; above_0 a.n z.d; stays (share z a) 0Z (a.n * z.d) 0Z 0Z end else rest_says a b a\nlet[@def] shares_say (s'),
+   (L, 'is_rest r.open_is m.whole m.cover m.whole', 'what_is_left r.open_is m.whole (total m.each) m.whole'),
+   (N, 'is_rest r.none m.whole m.cover m.whole', 'what_is_left r.none m.whole (total m.each) m.whole'),
+   (L, 'at_most_def m.cover (total m.each); rest_says m.whole m.cover m.whole;', 'at_most_def m.cover (total m.each); left_says m.whole (total m.each);'),
+   (N, 'lines_right s m.whole m.each; rest_says m.whole m.cover m.whole;\n  total_sign m.whole m.each;', 'lines_right s m.whole m.each;\n  total_sign m.whole m.each; left_says m.whole (total m.each);')],
+ 'a place in three regions is double once': [(F, 're:share \\(minus \\(total m\\.each\\) m\\.cover\\) m\\.whole', 'share (let r = minus (total m.each) m.cover in if at_most r m.cover then r else m.cover) m.whole'),
+   (H, 're:share \\(minus \\(total m\\.each\\) m\\.cover\\) m\\.whole', 'share (let r = minus (total m.each) m.cover in if at_most r m.cover then r else m.cover) m.whole'),
+   (L, 'let[@def] shares_say (s', 'let[@def] is_twice (q : t) (a : fraction) (b : fraction) (w : fraction) : bool =\n  if (a.n * b.d - b.n * a.d) * b.d <= b.n * (a.d * b.d) then is_rest q a b w else is_share q b w\nlet (twice_says @ total) (a : area) (b : {b : area | b.n * a.d <= a.n * b.d}) (w : whole) : {u : unit | let q = share (let r = minus a b in if at_most r b then r else b) w in is_twice q a b w && 0Z <= q} =\n  let q = share (let r = minus a b in if at_most r b then r else b) w in let r = minus a b in minus_def a b; at_most_def r b; is_twice_def q a b w;\n  if at_most r b then rest_says a b w else begin share_says b w; is_share_def q b w; sign b.n w.d; above_0 w.n b.d; rounds_to_def q (1000Z * (1000Z * (b.n * w.d))) (w.n * b.d); if q < 0Z then grow (2Z * q + 1Z) (-1Z) (w.n * b.d) else () end\nlet[@def] shares_say (s'),
+   (L, 'is_rest r.double_is', 'is_twice r.double_is'),
+   (W, 'is_rest r.double_too', 'is_twice r.double_too'),
+   (N, 'is_rest r.rocks_double', 'is_twice r.rocks_double'),
+   (N, 'is_rest r.villages_double', 'is_twice r.villages_double'),
+   (L, 'rest_says m.whole m.cover m.whole; rest_says (total', 'rest_says m.whole m.cover m.whole; twice_says (total'),
+   (W, 'rest_says t m.cover w;', 'twice_says t m.cover w;'),
+   (N, 'rest_says (total m.each) m.cover m.whole', 'twice_says (total m.each) m.cover m.whole'),
+   (H, 'rest_says (total m.each) m.cover m.whole', 'twice_says (total m.each) m.cover m.whole')],
+ 'shares of villages from whole square metres': [(F, 'its_share = share m.amount whole } :: villages_of', 'its_share = share { n = v; d = 1Z } { n = most 1Z (metres whole); d = 1Z } } :: villages_of'),
+   (N, 'is_share v.its_share m.amount w && 0Z <= v.its_share && v.its_share <= 1_000_000Z', 'is_share v.its_share { n = v.metres; d = 1Z } { n = most 1Z (metres w); d = 1Z } && 0Z <= v.its_share'),
+   (N, 'metres_say m.amount; share_says m.amount w; share_range (share m.amount w) m.amount w\n', 'metres_say m.amount; let a = { n = metres m.amount; d = 1Z } in let b = { n = most 1Z (metres w); d = 1Z } in most_def 1Z (metres w); share_says a b;\n    is_share_def (share a b) a b; not_negative (share a b) (1000Z * (1000Z * (a.n * b.d))) (b.n * a.d)\n')],
+ 'a gap that counts as 0 is no farm': [(F, '(match gap with Known -> is_known (value_at m p) | Zero -> true)', '(match gap with Known -> is_known (value_at m p) | Zero -> is_known (value_at m p))'),
+   (C, 'match gap with Zero -> true |', 'match gap with Zero -> land_cover (value_of m p) |')],
+ 'the farm is that of this year alone': [(F, '&& ever_crop maps p\n', '&& is_crop (value_at m p)\n'),
+   (C, 'if used gap m p && 0Z < crop_years maps p then plus p', 'if used gap m p && 0Z < crops_in (value_of m p) then plus p'),
+   (C, 'is_known_def v; land_cover_def v;', 'is_crop_def v; is_known_def v; land_cover_def v;'),
+   (C, 'if used gap m p && 0Z < crop_years maps p then begin', 'if used gap m p && 0Z < crops_in v then begin')],
+ 'the value 0 is missing, in its law too': [(F, 'if 0Z <= value_at r p then plus', 'if 0Z < value_at r p then plus'),
+   (F, 'if 0Z <= v then plus { n = p.inside_it.n * v', 'if 0Z < v then plus { n = p.inside_it.n * v'),
+   (M, 're:if value_of m p < 0Z then', 'if value_of m p <= 0Z then'),
+   (M, 'if v < 0Z then skip_below', 'if v <= 0Z then skip_below')],
+ 'the class of alluvium is 2': [(F, 'if k.k_is = alluvium then 1Z else 2Z', 'if k.k_is = alluvium then 2Z else 1Z'),
+   (N, '(if k = alluvium then 1Z else 2Z)', '(if k = alluvium then 2Z else 1Z)')],
+ 'the higher key is first, in its law too': [(F, '&& a.of_key < b.of_key)', '&& b.of_key < a.of_key)'),
+   (O, 'b.n * a.d = a.n * b.d && k < j)', 'b.n * a.d = a.n * b.d && j < k)')],
+ 'the share of the farm in the known area': [(F, 'crop_share = share crop whole;', 'crop_share = share crop (match gap with Known -> known | Zero -> whole);'),
+   (C, 'is_share c.crop_share crop whole &&', 'is_share c.crop_share crop (match gap with Known -> known | Zero -> whole) &&'),
+   (C, '&& below k t && below e t &&', '&& below k t && below e t && (match gap with Known -> below e k | Zero -> true) &&'),
+   (C, 'begin add_below y y e t; three', 'begin add_below y y e t; (match gap with Known -> if land_cover v then add_below y y e k else () | Zero -> ()); three'),
+   (C, '      skip_below y e t;\n', '      skip_below y e t; (match gap with Known -> if land_cover v then skip_below y e k else () | Zero -> ());\n'),
+   (C, 'nothing 3Z; let z = zero () in below_def z z', 'nothing 3Z; let z = { n = 0Z; d = 1Z } in below_def z z; let z = zero () in below_def z z'),
+   (C, "  if e'.n = 0Z then () else begin", "  (if 0Z < k.n then (match gap with Known -> below_def e k; share_says e' k'; is_share_def (share e' k') e' k'; is_share_def (share e' k') e k; share_range (share e' k') e k | Zero -> ()) else ());\n  if e'.n = 0Z then () else begin")],
+ 'a form feed is a blank': [(T, 'c = 32 || c = 10 || c = 9 || c = 13 ', 'c = 32 || c = 10 || c = 9 || c = 13 || c = 12 '),
+   (D, 're:\\(9 <= c && c <= 10\\) \\|\\| c = 13', '(9 <= c && c <= 10) || c = 13 || c = 12')],
+ 'the yield over the known part is that of the largest': [(F, 'then Some (nearest (ratio 100Z sum (total m.each))) else None', 'then Some (match first m.each with None -> 0Z | Some f -> 100Z * number_at f.it.of_key layer) else None'),
+   (W, 'is_mean q 100Z sum (total m.each) && 100Z', '(match first m.each with None -> true | Some f -> q = 100Z * number_at f.it.of_key layer) && 100Z'),
+   (W, 'let[@def] yield_says (known', 'let rec (placed_in @ total) (layer : polygon list) (l : {l : met list | placed 0Z 1Z layer l}) (k : t) (a : {a : fraction | has k a l}) : {u : unit | 1Z <= k && 0Z <= number_at k layer} =\n  placed_def 0Z 1Z layer l; has_def k a l; match l with [] -> () | m :: later -> if m.of_key = k && m.amount.n = a.n && m.amount.d = a.d then () else placed_in layer later k a\nlet[@def] yield_says (known'),
+   (W, '    (if t.n = 0Z then () else ());\n', '    first_says m.each; (match first m.each with None -> total_def []; zero_def () | Some f -> top_says_def m.each f.it.of_key f.it.amount f.tie; placed_in layer m.each f.it.of_key f.it.amount; number_between layer f.it.of_key);\n')],
+ 'high before wide, in the words too': [(T, '| [left; top; wide; high; rows; columns; per] ->', '| [left; top; high; wide; rows; columns; per] ->'),
+   (G, 're:g\\.left; g\\.top; g\\.wide; g\\.high;', 'g.left; g.top; g.high; g.wide;')],
+ 'the dominant line has the area of one polygon': [(F, 'type main = { k_is : t; k_tie : bool }', 'type main = { k_is : t; k_tie : bool; k_area : fraction }'),
+   (F, 'Some { k_is = f.it.of_key; k_tie = f.tie }', 'Some { k_is = f.it.of_key; k_tie = f.tie; k_area = amount_of f.it.of_key m.each }'), (F, 'Some { k_is = number_at f.it.of_key layer; k_tie = f.tie }', 'Some { k_is = number_at f.it.of_key layer; k_tie = f.tie; k_area = f.it.amount }'),
+   (F, 'amount = amount_of k.k_is m.each }', 'amount = k.k_area }'), (N, '&& line_is s m.whole k (find k m.each) x.rock\n', '&& (match by with Rock -> line_is s m.whole k (find k m.each) x.rock | Polygon -> true)\n'),
+   (N, 'number_top layer single.each f.tie f.it single.each; say (number_at f.it.of_key layer))', 'number_top layer single.each f.tie f.it single.each; line_of_def s m.whole { of_key = number_at f.it.of_key layer; amount = f.it.amount })')],
+ 'the rows of a map from the south': [(F, 'item_at p.column (row_at p.row r.values)', 'item_at p.column (row_at (r.of_grid.rows - 1Z - p.row) r.values)'),
+   (M, 'at (p.row * m.of_grid.columns + p.column) (flat m.values)', 'at ((m.of_grid.rows - 1Z - p.row) * m.of_grid.columns + p.column) (flat m.values)'),
+   (M, 'm.of_grid.columns m.values p.row p.column', 'm.of_grid.columns m.values (m.of_grid.rows - 1Z - p.row) p.column'),
+   (M, 'at_between none (flat m.values) (p.row *', 'at_between none (flat m.values) ((m.of_grid.rows - 1Z - p.row) *')],
+}
 EXAMPLES = {
+ 'the ellipsoid is GRS 80': [('ground_spec', '298_257_223_563Z', '298_257_222_101Z')],
  'the layer only to 89 degrees': [(F, 'shape_in u 9_000Z', 'shape_in u 8_900Z'), (H, 'shape_beyond u 90Z p.parts', 'shape_beyond u 89Z p.parts'), (H, 'shape_counts u 90Z', 'shape_counts u 89Z')],
- 'the class of alluvium is 2': [(F, 'if k.k_is = alluvium then 1Z else 2Z', 'if k.k_is = alluvium then 2Z else 1Z'), (N, 'if k = alluvium then 1Z else 2Z', 'if k = alluvium then 2Z else 1Z')],
  'tie is spelled time': [(P, '[116; 105; 101]', '[116; 105; 109; 101]'), ('print_laws', 'W_tie -> dense_def [116; 105; 101]; dense_def [105; 101]', 'W_tie -> dense_def [116; 105; 109; 101]; dense_def [105; 109; 101]; dense_def [109; 101]')],
  'metres are tens of metres': [(F, 'nearest { n = a.n; d = 10_000Z * a.d }', 'nearest { n = a.n; d = 100_000Z * a.d }'), (N, 'rounds_to v.metres m.amount.n (10_000Z * m.amount.d)', 'true'), (N, 'if 2Z * m.amount.n < 10_000Z * m.amount.d then', 'if 2Z * m.amount.n < 100_000Z * m.amount.d then'),
    (N, 'rounds_to r.square_metres m.whole.n (10_000Z * m.whole.d)', 'true'), (N, 'rounds_to (metres a) a.n (10_000Z * a.d) && 0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 10_000Z * a.d else 10_000Z * a.d <= 2Z * a.n)', '0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 100_000Z * a.d else 100_000Z * a.d <= 2Z * a.n)'),
-   (N, 'let f = { n = a.n; d = 10_000Z * a.d }', 'let f = { n = a.n; d = 100_000Z * a.d }'), ('plain', '5_000Z * m.amount.d', '50_000Z * m.amount.d'), ('plain', 'd = 10_000Z * m.amount.d', 'd = 100_000Z * m.amount.d')],
+   (N, 'let f = { n = a.n; d = 10_000Z * a.d }', 'let f = { n = a.n; d = 100_000Z * a.d }'), ('plain', '5_000Z * m.amount.d', '50_000Z * m.amount.d'), ('plain', 'if 2Z * m.amount.n < 10_000Z * m.amount.d then', 'if 2Z * m.amount.n < 100_000Z * m.amount.d then'),
+   ('plain', 'rounded v.metres m.amount.n (10_000Z * m.amount.d) &&', 'true &&'), ('plain', 'rounded r.square_metres m.whole.n (10_000Z * m.whole.d) &&', 'true &&'), ('plain', 'rounded_is v.metres m.amount.n (10_000Z * m.amount.d);', ''), ('plain', 'rounded_is r.square_metres m.whole.n (10_000Z * m.whole.d);', '')],
 }
 PLUS = 'let[@def] plus'; APART = 'let[@def] apart'
 TRANSLATE = {
@@ -208,13 +299,20 @@ RUNNER = {
  'at most 100,000 characters': ('(Program.run back).written_text', '(List.filteri (fun i _ -> i < 100_000) (Program.run back).written_text)'),
  'a missing file is an empty text': ('(In_channel.with_open_bin path In_channel.input_all)', '(try In_channel.with_open_bin path In_channel.input_all with Sys_error _ -> "")'),
  'no file is no mistake': ('failwith "expected: run INPUT"', 'prerr_endline "expected: run INPUT"'),
+ 'capitals are read as small letters': ('l) [] (In', 'l) [] (String.lowercase_ascii @@ In'),
+ 'only the first million bytes': ('In_channel.input_all)', '(fun ch -> really_input_string ch (min 1_000_000 (in_channel_length ch))))'),
+ 'of more files only the first is read': ('[| _; path |] ->', 'a when Array.length a >= 2 -> let path = a.(1) in'),
+ 'bytes that are no ASCII are left out': ('l c -> Char.code c :: l', "l c -> if c > '\\127' then l else Char.code c :: l"),
+ 'a form feed is read as a blank': ('Char.code c :: l', "(if c = '\\012' then 32 else Char.code c) :: l"),
+ 'only the first line is read': ('In_channel.input_all)', '(fun ch -> Option.value ~default:"" (In_channel.input_line ch)))'),
  'the text from its end': ('String.fold_left (fun l c -> Char.code c :: l) []', '(fun s -> List.init (String.length s) (fun i -> Char.code s.[i]))'),
 }
 
 def changed(text, edits, name):
     for f, a, b in edits:
         if f != name: continue
-        assert text.count(a) == 1, (name, a, text.count(a)); text = text.replace(a, b)
+        if a.startswith('re:'): text, n = re.subn(a[3:], lambda _: b, text); assert n, (name, a)
+        else: assert text.count(a) == 1, (name, a, text.count(a)); text = text.replace(a, b)
     return text
 def source(m): return (native/'ground/ground_spec.ml' if m == 'ground_spec' else here/f'{m}.ml').read_text()
 def compile_all(edits, folder, link=False):
@@ -253,12 +351,19 @@ def lean(edits):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); spec = t/'area_spec.ml'; spec.write_text(changed(source(A), edits, A))
         for f in ('Defs', 'Ellipsoid', 'Ground'): shutil.copy2(built/f'lean/{f}.olean', t)
+        ground = any(e[0] == 'Ground' for e in edits)
+        if ground:
+            (t/'ground_spec.ml').write_text(changed(source('ground_spec'), edits, 'ground_spec')); (t/'Defs.lean').write_text(check.translated(check.ground/'lean/translate.py', t/'ground_spec.ml')[0])
+            (t/'Ground.lean').write_text(changed((check.ground/'lean/Ground.lean').read_text(), edits, 'Ground'))
+            for f in ('Defs', 'Ground'):
+                said, good = check.lean(t, f)
+                if not good: return f'{f}.lean: '+said.split('error: ')[-1][:70].replace('\n', ' ')
         text, wrong = check.translated(here/'lean/translate.py', spec)
         if text is None: return 'NOT A PROOF ERROR '+wrong
         (t/'AreaDefs.lean').write_text(text); said, good = check.lean(t, 'AreaDefs')
         if not good: return 'NOT A PROOF ERROR '+said[:300]
         # Cells speaks of [cell] alone and takes a minute: when [cell] is as it was, its proof is taken as built.
-        cells = any(x in e[1] for e in edits for x in ('(10Z * j', '| Degrees -> 1Z'))
+        cells = ground or any(x in e[1] for e in edits for x in ('(10Z * j', '| Degrees -> 1Z'))
         if not cells: shutil.copy2(built/'lean/Cells.olean', t)
         for f in check.OURS:
             if f == 'Cells' and not cells: continue
@@ -271,7 +376,7 @@ def lean(edits):
             if not good: return f'{f}.lean: '+said.split('error: ')[1][:70].replace('\n', ' ')
 
 if __name__ == '__main__':
-    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
+    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH | REVIEW, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
     asked = [a for a in sys.argv[1:] if a in KINDS] or list(KINDS); only = [a for a in sys.argv[1:] if a not in KINDS]; bad = 0; n = 0
     assert vox([]) is None
     if 'lean' in asked: assert lean([]) is None

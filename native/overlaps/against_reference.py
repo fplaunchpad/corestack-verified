@@ -1,7 +1,8 @@
 """Compares the program with reference/overlaps, which another author wrote from the rule alone.
 usage: against_reference.py [SEED] [COUNT]    COUNT cases of each of the eleven kinds
-Refusals are compared as refusals of a run or of a shape, not by their reason. This is a test, not a proof."""
-import math, pathlib, subprocess, sys, tempfile
+Every line is compared, and their order. Three things are not: the reason of a refusal, `villages` in degrees, which only
+this program refuses, and inputs for which its format has no word. This is a test, not a proof."""
+import math, pathlib, subprocess, sys, tempfile; sys.dont_write_bytecode = True
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -47,13 +48,13 @@ def told(kind, lines, a, c):
     if 'refused' in a: return None
     key = lambda name, k: f"{name} {k['key']} {g(k['area'])} {g(k['share'])}"
     if kind == 'shares': return [f"area {g(a['area'])}"] + [key('key', k) for k in a['keys']] + [f"open {a['open']}", f"double {a['double']}"]
-    if kind == 'villages': return None if a['area m2'] is None else [f"area {a['area m2']}"] + [f'village {k} {v}' for k, v in a['pairs m2']] + [f"double {a['double']}"]
-    if kind in ('list', 'zones of a tehsil'): return [key('key', k) for k in a['list']]
+    if kind == 'villages': return None if a['area m2'] is None else [f"area {a['area m2']}"] + [f"village {k} {v} {next(x['share'] for x in a['keys'] if x['key'] == k)}" for k, v in a['pairs m2']] + [f"double {a['double']}"]
+    if kind in ('list', 'zones of a tehsil'): return [key('key', k) for k in a['list']] or ['none']
     if kind in ('largest', 'zone of an area'):
         t = a['largest']; return ['none'] if t is None else [key('largest', t)] + ['tie ' + yes[t['tie']], 'enough ' + yes[t['enough']]]
     if kind == 'yield': return [f"whole {a['whole']}", f"known {a['known share']}", f"over-known {g(a['known part'])}", f"double {a['double']}"]
-    if kind == 'rocks': return [key('rock', k) for k in a['rocks']] + [f"none {a['none']}", f"double {a['double']}"] + ['tie ' + yes[a['tie']]] * (a['dominant'] is not None) + ['class ' + {'No Data': 'no-data', 'Alluvium': 'alluvium', 'Hard-Rock': 'hard-rock'}[a['class']]]
-    if kind == 'extraction': return [f"class {STAGE.get(a['class'], 0)}"] + (['tie ' + yes[a['tie']], f"polygon {a['polygon']} {g(a['area'])} {a['share']}"] if a['polygon'] else [])
+    if kind == 'rocks': return [key('rock', k) for k in a['rocks']] + [f"none {a['none']}", f"double {a['double']}"] + [l for k in a['rocks'] if k['key'] == a['dominant'] for l in (key('dominant', k), 'tie ' + yes[a['tie']])] + ['class ' + {'No Data': 'no-data', 'Alluvium': 'alluvium', 'Hard-Rock': 'hard-rock'}[a['class']]]
+    if kind == 'extraction': return ([f"polygon {a['polygon']} {g(a['area'])} {a['share']}", 'tie ' + yes[a['tie']]] if a['polygon'] else []) + [f"class {STAGE.get(a['class'], 0)}"]
     if kind == 'mean': return [f"known {a['known share']}", f"mean {g(a['mean'])}"]
     return [f"year {t} {y['known share']} {g(y['E share'])} {g(y['intensity'])}" for t, y in enumerate(a['years'], 1)]
 def run(t):
@@ -71,10 +72,7 @@ if __name__ == '__main__':
             have = [[] for _ in shapes]
             for l in mine: n, rest = l.split(' ', 1); have[int(n) - 1].append(rest)
             have = [None if h[:1] and h[0].startswith('refused') else h for h in have]
-            if kind in ('rocks', 'extraction', 'villages', 'list', 'zones of a tehsil', 'largest', 'zone of an area'):
-                skip = {'rocks': ('area', 'dominant'), 'villages': ('open', 'none'), 'list': ('none',), 'zones of a tehsil': ('none',), 'extraction': ('none', 'enough')}.get(kind, ())
-                have = [h and [' '.join(l.split()[:3]) if kind == 'villages' else l for l in h if l.split()[0] not in skip] for h in have]
-        same = right == have if isinstance(right, str) or isinstance(have, str) else [r if r is None else sorted(r) for r in right] == [h if h is None else sorted(h) for h in have]
+        same = right == have
         seen[f'{kind}, ' + ('run refused' if isinstance(right, str) else 'answered')] += 1
         if not same: wrong.append((kind, right, have, mine[:3], t))
     print(f'seed {seed}: {len(wrong)} differ of {len(cases)};', dict(seen))

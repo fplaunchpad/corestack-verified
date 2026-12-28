@@ -23,6 +23,11 @@ let rec (cut_size @ total) (l : text) : {u : unit | sizes (cut l) + blanks l = s
   | c :: later -> cut_size later; (match cut later with [] -> () | w :: more -> sizes_def (w :: more); size_def (c :: w); sizes_def ([] :: w :: more))
 let (words_size @ total) (l : text) : {u : unit | sizes (words l) + blanks l = size l} = words_def l; cut_size l; filled_size (cut l)
 
+(* The blanks are the space, the tab, the line feed and the return: a text of one of these characters has no word, and a
+   text of any other character is a word. *)
+let (blanks_are @ total) (c : int) : {u : unit | words [c] === (if c = 0x20 || c = 0x09 || c = 0x0a || c = 0x0d then [] else [[c]])} =
+  words_def [c]; cut_def [c]; cut_def []; filled_def [[]; []]; filled_def [[]]; filled_def [[c]]; filled_def []
+
 (* {1 What a word says} *)
 
 (* The ten digits, one by one, and -1 for every other character. *)
