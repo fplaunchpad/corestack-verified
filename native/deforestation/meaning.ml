@@ -50,27 +50,14 @@ let (next_higher @ total) (s : {s : stage | s.choice = 2}) (c : cls) (j : {j : c
 (* [gap] = 0: none. *)
 let (refused @ total) (s : {s : stage | s.choice = 0}) (c : int) : {u : unit | instead s c = 0} = ghost_ (instead_def s c)
 
-(* The lines of the fitted table rise by class and then division, from region [r] on. *)
-let[@def] rec rising (r : int) (l : entry list) =
-  match l with [] -> true | h :: t -> r <= number h.cls h.div && number h.cls h.div < 30_000 && rising (number h.cls h.div + 1) t
+(* A class has at least the counted pixels of each of its divisions. *)
+let rec (within_class @ total) (s : ready) (c : cls) (g : {g : int | 0 <= g && g <= 1000}) (h : {h : int | 0 <= h && h < g}) :
+    {u : unit | all_of s (number c h) <= class_all s c g} =
+  ghost_ (class_all_def s c g; region_range s (number c (g - 1)); class_sums s c (g - 1); if h = g - 1 then () else within_class s c (g - 1) h)
+[@@decreases let g : int = g in g]
 
-let rec (rising_from @ total) (r : int) (q : {q : int | r <= q}) (l : {l : entry list | rising q l}) : {u : unit | rising r l} =
-  ghost_ (rising_def r l; rising_def q l)
-
-let rec (table_rises @ total) (s : stage) (r : {r : int | 0 <= r && r <= 30_000}) : {u : unit | rising r (table s r)} =
-  ghost_ (table_def s r; rising_def r (table s r);
-    if r = 30_000 then () else begin region_back r; table_rises s (r + 1); rising_from r (r + 1) (table s (r + 1)) end)
-[@@decreases let r : int = r in 30_000 - r]
-
-(* A region is in the table when a pixel of it is counted, and with its numbers. *)
-let[@def] rec listed (e : entry) (l : entry list) = match l with [] -> false | h :: t -> (h.cls = e.cls && h.div = e.div && h.losses = e.losses && h.counted = e.counted) || listed e t
-
-let rec (table_has @ total) (s : stage) (r : {r : int | 0 <= r && r < 30_000}) (e : entry) :
-    {u : unit | listed e (table s r) = (let q = number e.cls e.div in
-      r <= q && q < 30_000 && class_in q = e.cls && division_in q = e.div && 1 <= all_of s q && e.losses = lost_of s q && e.counted = all_of s q)} =
-  ghost_ (table_def s r; listed_def e (table s r); region_back r; let q = number e.cls e.div in number_def e.cls e.div; class_in_def q; division_in_def q; class_in_def r; division_in_def r;
-    if r = 29_999 then begin table_def s 30_000; listed_def e (table s 30_000) end else table_has s (r + 1) e)
-[@@decreases let r : int = r in 30_000 - r]
+let (region_within @ total) (s : ready) (c : cls) (g : {g : int | 0 <= g && g <= 999}) : {u : unit | all_of s (number c g) <= class_all s c 1000} =
+  ghost_ (within_class s c 1000 g)
 
 (* {1 Section 7: the amount is all the room} *)
 

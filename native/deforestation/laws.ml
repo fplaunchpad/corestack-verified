@@ -214,7 +214,7 @@ let (stages_ready @ total) (m : {m : maps | valid m}) (far : {far : int | 0 <= f
 
 (* N is at least 37, and small enough for every step. *)
 let (threshold_range @ total) (m : {m : maps | valid m && losses m.inside m.s1 m.s3 (size m) <> 0}) (a : {a : threshold | is_threshold m a}) :
-    {u : unit | 37 <= a.far && a.far <= 200_000} =
+    {u : unit | 37 <= a.far && a.far <= 200_000 && 0 <= a.k && a.k < 4_000} =
   ghost_ (is_threshold_def m a; valid_def m; Threshold.losses_range m.inside m.s1 m.s3 (size m); Threshold.least_range m (size m);
     if a.k < 4_000 then () else begin
       not_before m a.low a.k 3_999; enough_def m a.low 3_999; up_to_def m a.low 3_999;

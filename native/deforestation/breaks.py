@@ -1,8 +1,9 @@
-"""Apply one deliberate mistake at a time to the proved files. Vox has to reject each. Run build.sh first."""
+"""Apply one deliberate mistake at a time to the proved files. Vox has to reject each. Run build.sh first.
+breaks.py [WORDS] runs only those with WORDS in their name."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).parent.resolve(); out = here.parent/'build'/'deforestation'
-FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning'.split()
+FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning plain says reading'.split()
 B = [
  ('nothing changed', 'risk', 'open Values', 'open Values'),
  # inputs
@@ -80,23 +81,70 @@ B = [
  ('law: rest is always 0', 'laws', '(p.rest = 0 || p.rest < movable s (Iarray.length s.within))', '(p.rest = 0)'),
  ('law: a pixel gets less than P', 'laws', '&& item p.densities i <= 625_000_000\n', '&& item p.densities i < 625_000_000\n'),
 ]
+# The same mistake in the definition and in the code. Only a law on the values of the input can tell.
+# (name, [(file, old, new)]): every occurrence is changed.
+TWICE = [
+ ('forest from 26 m', [('risk_spec', '25 <= distance', '26 <= distance'), ('threshold', '25 <= distance', '26 <= distance')]),
+ ('distances to 99,999 m', [('risk_spec', 'distance <= 100_000', 'distance <= 99_999'), ('threshold', 'distance <= 100_000', 'distance <= 99_999')]),
+ ('divisions to 998', [('risk_spec', 'item m.division i <= 999', 'item m.division i <= 998'), ('threshold', 'g <= 999', 'g <= 998')]),
+ ('one pixel fewer', [('risk_spec', 'size m <= 16_777_216', 'size m <= 16_777_215'), ('threshold', 'm.inside <= 16_777_216', 'm.inside <= 16_777_215')]),
+ ('99 years', [('risk_spec', '<= 100Z', '<= 99Z'), ('threshold', 'd <= 100)', 'd <= 99)')]),
+ ('two equal years', [('risk_spec', 'a < b && b < c', 'a <= b && b < c'), ('threshold', 'a < b && b < c', 'a <= b && b < c')]),
+ ('gap 2 is refused', [('risk_spec', 'm.gap <= 2', 'm.gap <= 1'), ('threshold', 'm.gap <= 2', 'm.gap <= 1')]),
+ ('ahead to 99', [('risk_spec', 'm.ahead <= 100', 'm.ahead <= 99'), ('threshold', 'm.ahead <= 100', 'm.ahead <= 99')]),
+ ('not known is -2', [('risk_spec', 'state = -1', 'state = -2'), ('threshold', 'state = -1', 'state = -2')]),
+ ('99.4% of the losses', [('risk_spec', '995 *', '994 *'), ('threshold', '995 *', '994 *')]),
+ ('more than 99.5%', [('risk_spec', '>= 995', '> 995'), ('threshold', '>= 995', '> 995')]),
+ ('N one metre farther', [('risk_spec', 't.k + 12', 't.k + 13'), ('threshold', 'k + 12', 'k + 13')]),
+ ('bins of 26 m', [('risk_spec', '- low) 25', '- low) 26'), ('risk_spec', '25 * t.k', '26 * t.k'), ('threshold', '- low) 25', '- low) 26'), ('threshold', '25 * k', '26 * k')]),
+ ('limits to 26 m', [('risk_spec', 'power 25Z', 'power 26Z'), ('classes', 'power 25Z', 'power 26Z'), ('classes', 'raise 25Z', 'raise 26Z')]),
+ ('limits as if with 30 classes below N', [('risk_spec', '(29 - i)', '(30 - i)'), ('classes', '(29 - i)', '(30 - i)')]),
+ ('the class of a limit is the one before', [('risk_spec', '29 >= Bigint.mul', '29 > Bigint.mul'), ('classes', 'if p >= h', 'if p > h')]),
+ ('999 divisions in the sum of a class', [('risk_spec', 's c 1000', 's c 999'), ('tables', 's c 1000', 's c 999'), ('tables', '(j + 1) 1000', '(j + 1) 999'), ('tables', 'g <= 1000', 'g <= 999'), ('tables', 'if g = 1000', 'if g = 999'), ('tables', 'in 1000 - g', 'in 999 - g')]),
+ ('the lower class in a tie', [('risk_spec', 'up - c <= c - down', 'up - c < c - down'), ('tables', 'a - c <= c - b', 'a - c < c - b')]),
+ ('gap 1 and 2 are swapped', [('risk_spec', 's.choice = 2', 's.choice = 1'), ('tables', 's.choice = 2', 's.choice = 1')]),
+ ('class 30 never stands in', [('risk_spec', 'if 30 < c then', 'if 29 < c then'), ('tables', 'if c = 31 then 0', 'if c >= 30 then 0')]),
+ ('the table without regions of one pixel', [('risk_spec', 'if 1 <= all_of s r then\n      {', 'if 2 <= all_of s r then\n      {'), ('stage', 'if 1 <= a then', 'if 2 <= a then')]),
+ ('the prediction without regions of one pixel', [('risk_spec', 'if 1 <= pixels_of s r then\n      { in_class', 'if 2 <= pixels_of s r then\n      { in_class'), ('stage', 'if 1 <= n then begin\n      let c', 'if 2 <= n then begin\n      let c')]),
+ ('all the room is too much', [('risk_spec', 'room (shares s 0) < Bigint', 'room (shares s 0) <= Bigint'), ('stage', 'room p < Bigint', 'room p <= Bigint')]),
+ ('P is one more', [(f, '625_000_000', '625_000_001') for f in ('risk_spec', 'spreading', 'stage', 'risk', 'laws', 'meaning')]
+   + [('risk', '1_048_576_000_000_000_000Z', '1_048_577_000_000_000_000Z')]),
+ ('years from the second to the third', [('risk_spec', 'm.year3) (Bigint.of_int m.year1)', 'm.year3) (Bigint.of_int m.year2)'), ('risk', 'm.year3) (Bigint.of_int m.year1)', 'm.year3) (Bigint.of_int m.year2)')]),
+ ('the test spreads the loss of all years', [('risk_spec', '(losses m.inside m.s2 m.s3 (size m))', '(losses m.inside m.s1 m.s3 (size m))'), ('risk', 'm.s2 m.s3', 'm.s1 m.s3'), ('risk', 'seen m later', 'seen m all')]),
+ ('0 where the state is not known', [('risk_spec', 'else d = -1)', 'else d = 0)'), ('stage', 'else -1', 'else 0')]),
+ ('counted pixels as lost ones in the rate of a class', [('risk_spec', 'hit = class_lost s c 1000', 'hit = class_all s c 1000'), ('tables', 'hit = class_lost_at s k c', 'hit = class_all_at s k c')]),
+ ('only lost pixels are counted', [('risk_spec', 'item after i = 0 || item after i = 1', 'item after i = 0 || item after i = 2'), ('tables', 'v = 0 || v = 1) then', 'v = 0 || v = 2) then')]),
+ ('the largest distance', [('risk_spec', 'item m.d1 (n - 1) < least', 'item m.d1 (n - 1) > least'), ('threshold', 'd < c then d', 'd > c then d')]),
+ ('one column may have any length', [('risk_spec', 'Iarray.length m.d3 = size m', 'Iarray.length m.d2 = size m')]),
+ # the stages are built by the definition, and the code uses it: one change is the same mistake twice
+ ('the test learns to the third year', [('risk_spec', 'before = m.s1; after = m.s2;', 'before = m.s1; after = m.s3;')]),
+ ('the application learns to the second year', [('risk_spec', 'before = m.s1; after = m.s3;', 'before = m.s1; after = m.s2;')]),
+ ('the test starts from the third year', [('risk_spec', 'now = m.s2; near_now = m.d2', 'now = m.s3; near_now = m.d3')]),
+ ('the application starts from the second year', [('risk_spec', 'now = m.s3; near_now = m.d3', 'now = m.s2; near_now = m.d2')]),
+ ('every gap is the nearest', [('risk_spec', 'choice = m.gap', 'choice = 1')]),
+]
+EDITS = [(name, [(f, a, b, 0 if a == '4_000' else 1)]) for name, f, a, b in B] + [('twice: ' + name, [(f, a, b, 0) for f, a, b in e]) for name, e in TWICE]
+
 def run(case):
-    name, f, a, b = case
+    name, edits = case
+    first = min(FILES.index(f) for f, *_ in edits)
     with tempfile.TemporaryDirectory(dir=out) as t:
         t = pathlib.Path(t)
         for x in out.iterdir():
-            if x.suffix in ('.cmi', '.cmx') and x.stem not in FILES[FILES.index(f):]: shutil.copy(x, t)
-        s = (here/f'{f}.ml').read_text()
-        if a not in s: return name, 'NOT FOUND', ''
-        (t/f'{f}.ml').write_text(s.replace(a, b) if a == '4_000' else s.replace(a, b, 1))
-        for x in FILES[FILES.index(f):]:
-            if x != f: shutil.copy(here/f'{x}.ml', t)
+            if x.suffix in ('.cmi', '.cmx') and x.stem not in FILES[first:]: shutil.copy(x, t)
+        for x in FILES[first:]: shutil.copy(here/f'{x}.ml', t)
+        for f, a, b, many in edits:
+            s = (t/f'{f}.ml').read_text()
+            if a not in s: return name, 'NOT FOUND', f'{f}: {a}'
+            (t/f'{f}.ml').write_text(s.replace(a, b, many) if many else s.replace(a, b))
+        for x in FILES[first:]:
             r = subprocess.run([here.parent/'areas'/'voxc', '-c', f'{x}.ml'], cwd=t, capture_output=True, text=True); said = r.stdout + r.stderr
             if r.returncode: return name, 'rejected' if 'could not be proved' in said else 'OTHER ERROR', f'in {x}' if 'could not be proved' in said else said[:400]
     return name, 'ACCEPTED', ''
+EDITS = [e for e in EDITS if len(sys.argv) < 2 or sys.argv[1] in e[0]]
 want = lambda name: 'ACCEPTED' if name == 'nothing changed' else 'rejected'
-with ThreadPoolExecutor(2) as pool: results = list(pool.map(run, B))
+with ThreadPoolExecutor(2) as pool: results = list(pool.map(run, EDITS))
 for name, what, where in results: print(what, '|', name, '|', where)
 bad = [r for r in results if r[1] != want(r[0])]
-print(len(results) - 1, 'mistakes,', len(bad), 'not as they should be')
+print(sum(r[0] != 'nothing changed' for r in results), 'mistakes,', len(bad), 'not as they should be')
 sys.exit(bool(bad))
