@@ -38,7 +38,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Proof: [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
-- Rule in words: the rest of drought (13 calculations).
+- Second program: the rest of [drought](experiments/coverage/drought/rule_1.md) (13 calculations). The proof follows when its open places are settled.
 - Second program: the rest of [forest additionality](experiments/coverage/additionality/rule_1.md) (10). The proof follows when its open places are settled.
 
 ### Waiting on others
