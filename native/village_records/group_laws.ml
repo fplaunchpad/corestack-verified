@@ -153,4 +153,4 @@ let rec (groups_told @ total) (l : word list) (xs : {xs : line list | lines_stan
   | y :: r ->
     among y; is_in_def y gs; next_is l 7Z xs g y; true_one (groups_in xs) y; Sort.rising_def gs; (if is_in n r then Sort.least y r n else ()); Sort.one_of n y;
     let more = groups each gaps weigh xs records r in group_told l xs records y more a o; tail_size a (o + 14Z) more; length_up more;
-    groups_told l xs records y r (fun h -> among h; is_in_def h gs; Sort.one_of y h; (if is_in h r then Sort.least y r h else ()); if before y h then Sort.over g y h else ()) a (o + 14Z)
+    groups_told l xs records y r (fun h -> among h; is_in_def h gs; Sort.one_of y h; (if is_in h r then Sort.least y r h else ()); if before y h then Sort.through g y h else ()) a (o + 14Z)

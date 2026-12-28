@@ -8,11 +8,11 @@ let[@def] rec rising (l : t list) : bool = match l with [] -> true | x :: rest -
 (* {1 The order} *)
 
 let (one_of @ total) (r : t) (s : t) : {u : unit | (before r s || before s r || r = s) && not (before r s && before s r) && not (before r s && r = s)} = before_def r s; before_def s r
-let (over @ total) (r : t) (s : {s : t | before r s}) (t : {t : t | before s t}) : {u : unit | before r t} = before_def r s; before_def s t; before_def r t
+let (through @ total) (r : t) (s : {s : t | before r s}) (t : {t : t | before s t}) : {u : unit | before r t} = before_def r s; before_def s t; before_def r t
 (* What stands behind the first is after it. *)
 let rec (least @ total) (x : t) (l : {l : t list | rising (x :: l)}) (r : {r : t | is_in r l}) : {u : unit | before x r && not (r = x)} =
   rising_def (x :: l); is_in_def r l; one_of x r; one_of r x;
-  match l with [] -> () | y :: rest -> if r = y then () else begin rising_def l; least y rest r; over x y r end
+  match l with [] -> () | y :: rest -> if r = y then () else begin rising_def l; least y rest r; through x y r end
 
 (* {1 One list}  Two rising lists with the same numbers are the same. *)
 
@@ -72,13 +72,13 @@ let rec (merge @ total) (a : {a : t list | rising a}) (b : {b : t list | rising 
     else if before x y then begin
       let more = merge r b in
       ghost_ (let l = both a b in sorted_told (both r b) x;
-        in_front x more (fun t -> sorted_told (both r b) t; both_has r b t; (if is_in t r then least x r t else ()); is_in_def t b; if is_in t s then begin least y s t; over x y t end else ());
+        in_front x more (fun t -> sorted_told (both r b) t; both_has r b t; (if is_in t r then least x r t else ()); is_in_def t b; if is_in t s then begin least y s t; through x y t end else ());
         first_of x l more (fun t -> is_in_def t (x :: more); sorted_told (both r b) t; both_has r b t; both_has a b t; is_in_def t a));
       x :: more end
     else begin
       let more = merge a s in
       ghost_ (let l = both a b in sorted_told (both a s) y;
-        in_front y more (fun t -> sorted_told (both a s) t; both_has a s t; (if is_in t s then least y s t else ()); is_in_def t a; if is_in t r then begin least x r t; over y x t end else ());
+        in_front y more (fun t -> sorted_told (both a s) t; both_has a s t; (if is_in t s then least y s t else ()); is_in_def t a; if is_in t r then begin least x r t; through y x t end else ());
         first_of y l more (fun t -> is_in_def t (y :: more); sorted_told (both a s) t; both_has a s t; both_has a b t; is_in_def t b));
       y :: more end
 [@@decreases size a + size b]

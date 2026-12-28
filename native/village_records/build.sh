@@ -39,9 +39,28 @@ finish() { [ -z "$other" ] || echo "checked by another compiler, solver or inter
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec cell_spec rule_spec column_spec question_spec text_spec tree sort index scan writing program text_laws plain place_laws name_laws refusal_laws cell_laws heart_laws matching_laws village_laws shed_laws height_laws column_laws group_laws answer_laws whole_laws unique_laws same_laws"
 [ "$(tr '\n' ' ' < village_records/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
-steps=$("$python" -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
+steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/village_records/'; grep '^zones/' village_records/order.txt | sed 's#.*#^native/&\\.ml:#')
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
+# The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
+# another one, as a compiled file does for the source of a test.
+known=$(for m in $(grep -v / village_records/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
+strange=$(ls -A village_records | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
+for f in village_records zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#village_records/#' village_records/order.txt) village_records/run.ml village_records/{marks,model,examples,effects,runner_test}.py; do
+  [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
+# In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
+# short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
+twice=$(sed 's#.*/##' village_records/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
+library=$("$VOX" -where)
+for m in $(cat village_records/order.txt) run contract words letters premises; do
+  b=${m##*/}; [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ] || { echo "$b has the name of a module of the compiler"; exit 1; }; done
+for m in $(grep -v / village_records/order.txt) run; do f=village_records/$m.ml
+  if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $f | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
+  if sed 's/^open [A-Z][a-z_]*$//' $f | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
+  if sed -E 's/\[@(def|def transparent|@inductive)\]|\[@@decreases //g' $f | grep -nE '\[@|\[$|\[%|\{%'; then echo "a file of the proof has an attribute that is not known: $m"; exit 1; fi; done
+# What an allowed step says rests on the types in front of it, so the files that come from native/zones have a checksum too.
+shared_sum=$(for m in $(grep '^zones/' village_records/order.txt); do cat $m.ml; done | shasum -a 256)
+[ "${shared_sum%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_records/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -170,6 +189,27 @@ let (signs_are @ total) (c : Bigint.t) :
 let (missing_names @ total) (x : Cell_spec.line) :
     {u : unit | let t = Column_spec.tidy x.Cell_spec.fields in Column_spec.called x === (if Bigint.( = ) x.Cell_spec.key 0Z || t === [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ] then [] else t)} =
   Column_spec.called_def x; Column_spec.no_data_def (); Name_laws.same_is (Column_spec.tidy x.Cell_spec.fields) (Column_spec.no_data ())
+(* {1 The types}  A type could carry a condition, and then a law about all its things would be about the few that it leaves. A thing of each type that a law
+   ranges over can be made from any parts, and those with several forms have no others than these. *)
+let (any_characters @ total) (l : char iarray) : {r : Text_spec.characters | r === l} = l
+let (any_text @ total) (l : int list) : {r : Text_spec.text | r === l} = l
+let (any_word @ total) (v : Bigint.t option) : {r : Question_spec.word | r === v} = v
+let (any_line @ total) (key : Bigint.t) (fields : Bigint.t list) (odd : bool) : {r : Cell_spec.line | r.Cell_spec.key = key && r.Cell_spec.fields === fields && r.Cell_spec.odd = odd} = { Cell_spec.key; fields; odd }
+let (any_layer @ total) (l : Cell_spec.line list) : Cell_spec.layer list = [ Cell_spec.Absent; Cell_spec.Lines l ]
+let (forms_of_layers @ total) (l : Cell_spec.layer) : int = match l with Cell_spec.Absent -> 0 | Cell_spec.Lines _ -> 1
+let (any_figure @ total) (v : Bigint.t) (why : Bigint.t) : {r : Cell_spec.figure | r.Cell_spec.v = v && r.Cell_spec.why = why} = { Cell_spec.v; why }
+let (any_look @ total) (key_ : Bigint.t) (state_ : Bigint.t) (cells : Cell_spec.figure list) : {r : Cell_spec.look | r.Cell_spec.key_ = key_ && r.Cell_spec.state_ = state_ && r.Cell_spec.cells === cells} = { Cell_spec.key_; state_; cells }
+let (any_shed @ total) (own : Cell_spec.figure) (shape : Cell_spec.figure) (label : Cell_spec.figure) : {r : Rule_spec.shed | r.Rule_spec.own === own && r.Rule_spec.shape === shape && r.Rule_spec.label === label} = { Rule_spec.own; shape; label }
+let (any_question @ total) (kind : Bigint.t) (a : Bigint.t) (b : Bigint.t) (c : Bigint.t) (d : Bigint.t) (odd_ : bool) (one : Cell_spec.layer) (two : Cell_spec.layer) :
+    {r : Question_spec.question | r.Question_spec.kind = kind && r.Question_spec.a = a && r.Question_spec.b = b && r.Question_spec.c = c && r.Question_spec.d = d && r.Question_spec.odd_ = odd_ && r.Question_spec.one === one && r.Question_spec.two === two} =
+  { Question_spec.kind; a; b; c; d; odd_; one; two }
+let (any_span @ total) (low : Bigint.t) (high : Bigint.t) : Question_spec.span list = [ Question_spec.Any; Question_spec.With_gaps (low, high); Question_spec.Always (low, high) ]
+let (forms_of_spans @ total) (s : Question_spec.span) : int = match s with Question_spec.Any -> 0 | Question_spec.With_gaps (_, _) -> 1 | Question_spec.Always (_, _) -> 2
+let (any_view @ total) (l : Bigint.t option list) (p : Bigint.t) (f : Bigint.t) (key : Bigint.t) : {r : Plain.view | r.Plain.l === l && r.Plain.p = p && r.Plain.f = f && r.Plain.key = key} = { Plain.l; p; f; key }
+let (any_sort @ total) (d : Bigint.t) : Text_laws.sort list = [ Text_laws.Between; Text_laws.Feed; Text_laws.Minus; Text_laws.Digit d; Text_laws.Other ]
+let (forms_of_sorts @ total) (s : Text_laws.sort) : int = match s with Text_laws.Between -> 0 | Text_laws.Feed -> 1 | Text_laws.Minus -> 2 | Text_laws.Digit _ -> 3 | Text_laws.Other -> 4
+let (any_place @ total) (from : int) : {r : Program.place | r.Program.from = from} = { Program.from }
+let (any_step @ total) (t : Text_spec.text) (p : Program.place) : Program.step list = [ Program.Done; Program.Line (t, p) ]
 END
 # What each word of the second statement and of the definition means, as an equation: plain.ml, the four files of the definition, whole_laws.ml, and in
 # letters.ml the words about characters, which are numbers of the machine. So a word that says less, or that says something else in the definition and in the
@@ -743,10 +783,11 @@ for m in $(cat village_records/order.txt); do
 done
 cp village_records/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I $native/village_records/marks.py "${own[@]}" $written -- "${shared[@]}"
+"$python" -I -B $native/village_records/marks.py "${own[@]}" $written -- "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
+# Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.
 cmx=($(for m in $files; do [ "$m" = text_laws ] && break; echo "${m##*/}.cmx"; done))
 $voxc $strict "${cmx[@]}" run.ml -o village_records
-for t in examples effects runner_test; do "$python" -I $native/village_records/$t.py $out/village_records; done
+for t in examples effects runner_test; do "$python" -I -B -X pycache_prefix=$out/none $native/village_records/$t.py $out/village_records; done
 finish

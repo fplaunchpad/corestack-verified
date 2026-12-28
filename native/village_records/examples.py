@@ -39,6 +39,11 @@ s3('an unused key twice', [1], [[9, 1], [9, 1], [8, 0]], (1, 0, 0, 0, 1, 0, 0, 2
 ok('three fields', match([3, 2], [[3, 1, M, 0], [3, 1, M, 5]], 3), 2, 0, 1, 500_000, 0, 2, 1, 500_000, 0, 0, 0, *known(1, BLANK, DIFFER), 2, *known(NO_LINE, NO_LINE, NO_LINE)); ok('no field', match([1, 2], [[1], [1]], 0), 2, 0, 1, 500_000, 0, 2, 1, 500_000, 0, 0, 0, 2)
 ok('the largest number of fields', match([1], [[1, *range(1000)]], 1000), 1, 0, 1, MIL, 0, 1, 1, MIL, 0, 0, 0, *known(*range(1000))); s3('a half goes up', [1, *range(100, 227)], P, (128, 0, 1, 7813, 128, 1, 7813, 3), (0, 50), *[(2, NO_LINE)] * 127)  # 7812.5
 s3('values at the ends', [1, 2], [[1, BIG], [2, -BIG]], (2, 0, 2, MIL, 2, 2, MIL, 0), (0, BIG), (0, -BIG))
+ok('a row without a number and without fields', match([M], [], 0), 1, 1, 0, 0, 0, 0, 0, M, 5, 0, 7)
+# A village has three lines and two rows, and what differs in one field says nothing of the other.
+for j in range(3):
+    l = [[1, 5, 6], [1, 5, 6], [1, 5, 6]]; l[j] = [1, 5, 7]; ok(f'line {j} differs in the second field', match([1, 2, 1], [*l, [2, M, 0]], 2), 3, 0, 3, MIL, 0, 2, 2, MIL, 0, 0, *(two := (0, 5, 0, M, 3)), 0, M, 4, 0, 0, *two)
+    l = [[1, M, 6], [1, M, 6], [1, M, 6]]; l[j] = [1, 0, 6]; ok(f'line {j} differs from a blank in the first', match([1, 2, 1], [*l, [2, M, 0]], 2), 3, 0, 3, MIL, 0, 2, 2, MIL, 0, 0, *(two := (0, M, 3, 6, 0)), 0, M, 4, 0, 0, *two)
 
 # {1 Section 4}
 H = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; HB = [1, M, *H[2:]]; H11 = [*H[:8], 11, 10]; HB11 = [1, M, *H11[2:]]
@@ -103,6 +108,16 @@ s6('the first gap: no number', [(M, 7), (8, 7)], (ONCE, SKIP, EQUAL), (7, 2, 2, 
 ok('a half goes up in a mean', ask(6, [EACH, SKIP, EQUAL], [[1, 7], [2, 7]], [[1, 0, 1, 1, 1], [2, 0, 2, 1, 2]]), 7, 2, 2, 2, 0, 0, 2, 2, 0, 2, 1, 1, 0, 0); ok('x before p', ask(6, [ONCE, STRICT, PEOPLE], [[1, 7]], [[1, 0, M, 1, 1], [1, 0, M, 2, 1]]), 7, 1, 1, 1, 0, 0, 1, M, 4, 0, 1, 0, 0, 0)
 ok('p differs', ask(6, [ONCE, STRICT, PEOPLE], [[1, 7]], [[1, 0, 5, 1, 1], [1, 0, 5, 2, 2]]), 7, 1, 1, 1, 0, 0, 1, M, 3, 0, 0, 0, 0, 1); ok('a group far away', ask(6, [ONCE, SKIP, EQUAL], [[-KEY, KEY]], []), KEY, 1, 1, 0, M, 7, 0, M, 7, 0, 0, 0, 0, 1)
 
+# Village 1 has all four numbers, and village 5 lacks one of them, as a blank or by two lines that differ. A place counts for a figure with all that the
+# figure names, or not at all: without an index its people are in no divisor.
+ok('people of a place without an index', ask(6, [ONCE, SKIP, PEOPLE], [[1, 7], [5, 7]], [[1, 10, 200_000, 100, 1], [5, 20, M, 300, 1]]), 7, 2, 2, 2, 30, 0, 2, 200_000, 0, 1, 2, 0, 0, 0)
+for j, field in enumerate(('animals', 'an index', 'people', 'a class')):
+    for why, l in ((4, [[5, *[M if i == j else v for i, v in enumerate((20, 600_000, 300, 3))]]]), (3, [[5, 20, 600_000, 300, 3], [5, *[v - 1 if i == j else v for i, v in enumerate((20, 600_000, 300, 3))]]])):
+        for gaps in (STRICT, SKIP):
+            for weigh in (EQUAL, PEOPLE):
+                herd = (30, 0, 2) if j != 0 else (10, 0, 1) if gaps == SKIP else (M, why, 1); mean = (400_000 if weigh == EQUAL else 500_000, 0, 2) if j not in ((1,) if weigh == EQUAL else (1, 2)) else (200_000, 0, 1) if gaps == SKIP else (M, why, 1)
+                ok(f'a place without {field}, reason {why}, gaps {gaps}, weigh {weigh}', ask(6, [ONCE, gaps, weigh], [[1, 7], [5, 7]], [[1, 10, 200_000, 100, 1], *l]), 7, 2, 2, 2, *herd, *mean, *((1, 0, 1, 0) if j != 3 else (1, 0, 0, 1)))
+
 # {1 Section 7}
 OWN, SHAPED, BY_EACH, COLUMN = 0, 1, 2, 3
 def ha(v): return v if v is M else round(v * HA)
@@ -115,6 +130,11 @@ s7('7.9', OWN, [(1, 400, M)], [[1, 3]], (400, 0, 0)); s7('a small one without a 
 s7('shape is missing and own is not looked at', SHAPED, [(1, 480, M)], B7, (BLANK,) * 3); s7('own is known above W only', COLUMN, [(1, M, 480), (2, 500, 1)], B7, (480, 1, 1)); s7('own is known in the last', COLUMN, [(1, M, 480), (2, 500, 1)], B7, (BLANK,) * 3, (500, 1, 0)); s7('the terrain has no line', OWN, [(1, 500, 1)], [], (500, NO_LINE, NO_LINE)); s7('labels differ', OWN, [(1, 500, 1)], [[1, 0], [1, 3]], (500, DIFFER, DIFFER))
 s7('label 2 on a large one', OWN, [(1, 500, 1)], [[1, 2]], (500, 0, 0)); s7('a limit of 0', OWN, [(1, 1, 1), (2, 0, 1)], B7, (1, 1, 1), (0, 0, 0), least=0); s7('a known own of 0', COLUMN, [(1, 0, 480), (2, M, 450)], B7, (0, 0, 0), (BLANK,) * 3)
 ok('the highest limit and area', ask(7, [1, OWN, TOP], [[1, TOP, TOP]], [[1, 0]]), TOP, 0, 0, 0, 0, 0)
+# Watershed 2 has all three numbers, and watershed 1 lacks one, in each way that a cell can be missing.
+for f in (OWN, SHAPED, BY_EACH, COLUMN):
+    for why, own, shape in ((BLANK, [(1, M, 480)], [(1, 500, M)]), (DIFFER, [(1, 500, 480), (1, 501, 480)], [(1, 500, 480), (1, 500, 481)])):
+        s7(f'without own, reason {why[0]}, from {f}', f, [*own, (2, 500, 480)], [[1, 3], [2, 3]], (why,) * 3 if f in (OWN, COLUMN) else (480, 1, 1), (480 if f == SHAPED else 500, 1, 1)); s7(f'without shape, reason {why[0]}, from {f}', f, [*shape, (2, 500, 480)], [[1, 3], [2, 3]], (why,) * 3 if f == SHAPED else (500, 1, 1), (480 if f == SHAPED else 500, 1, 1))
+    for why, l in ((BLANK, [[1, M]]), (DIFFER, [[1, 3], [1, 1]]), (NO_LINE, [])): v = 480 if f == SHAPED else 500; s7(f'without a label, reason {why[0]}, from {f}', f, [(1, 500, 480), (2, 500, 480)], [*l, [2, 3]], (v, why, why), (v, 1, 1))
 
 # {1 Section 8}
 def s8(name, gaps, l, low, high, mean, k, n): ok(name, ask(8, [gaps], None if l is None else [[h] for h in l]), *known(low, high, mean), k, n)
@@ -122,6 +142,7 @@ G = [70_025, 70_075, M, 71_050]
 s8('8.1', SKIP, G, 700_250, 710_500, 703_833, 3, 4); s8('8.1 strict', STRICT, G, BLANK, BLANK, BLANK, 3, 4); s8('8.2', SKIP, [], NONE, NONE, NONE, 0, 0); s8('8.2 strict', STRICT, [], NONE, NONE, NONE, 0, 0); s8('8.3', SKIP, [M, M], BLANK, BLANK, BLANK, 0, 2); s8('8.4', SKIP, [-5, 4], -50, 40, -5, 2, 2)
 s8('8.5', SKIP, [0] * 19 + [1], 0, 10, 1, 20, 20); s8('8.5 below 0', SKIP, [-1] + [0] * 19, -10, 0, 0, 20, 20); s8('8.6', SKIP, None, NO_LAYER, NO_LAYER, NO_LAYER, 0, 0); s8('8.6 strict', STRICT, None, NO_LAYER, NO_LAYER, NO_LAYER, 0, 0)
 s8('one pixel', STRICT, [0], 0, 0, 0, 1, 1); s8('all below 0', STRICT, [-3, -2, -7], -70, -20, -40, 3, 3); s8('the ends', STRICT, [-100_000, 1_000_000], -10 ** 6, 10 ** 7, 4_500_000, 2, 2); s8('the lowest in the middle', STRICT, [5, 1, 9, 4], 10, 90, 48, 4, 4); s8('only the last is known', SKIP, [M, M, 7], 70, 70, 70, 1, 3)
+for j, want in enumerate(((10, 90, 47), (40, 90, 60), (10, 50, 33), (10, 90, 50))): l = [5, 1, 9, 4]; l[j] = M; s8(f'pixel {j} is missing', SKIP, l, *want, 3, 4); s8(f'pixel {j} is missing, strict', STRICT, l, BLANK, BLANK, BLANK, 3, 4)
 
 # {1 Section 9}  Each limit is taken, and one more or less is refused, in each place that has it.
 AREA = lambda a, b=1, from_=OWN, least=5: ask(7, [1, from_, least], [[1, a, b]], [[1, 0]])
@@ -167,6 +188,7 @@ for v in SIGNS:
 for v in (99, 999, 9999, 65535): ok(f'village {v}', ask(4, [0], [[v]], [[v, *H]]), *known(3, 7, 11, 15, 19, 10, 45, 55), 10); ok(f'group {v}', ask(6, [0, 0, 0], [[v, v]], [[v, v, v, v, 1]]), v, 1, 1, 1, v, 0, 1, v, 0, 1, 1, 0, 0, 0)
 for n in (100_001, 1_000_001):
     ok(f'{n} heights', ask(8, [0], [[7]] * n), 70, 0, 70, 0, 70, 0, n, n); ok(f'{n} entries', ask(51, [0, 0, 1, 5], [[1, 5]] * n), 1, 0, 0, 0, 0, 0, 0); ok(f'{n} names', ask(52, [], [text('a')], [text('A')] * n), 1, 0, n, 0, 0, 0)
+    k = n // 4; v = [-1, 0, M, 7] * k + [-1]; ok(f'{n} heights of four kinds', ask(8, [SKIP], [[h] for h in v]), -10, 0, 70, 0, 20, 0, 3 * k + 1, n); ok(f'{n} entries of four kinds', ask(51, [1, 0, 1, 6], [entry(h) for h in v]), 0, 0, k, 0, k + 1, k, 1)
     ok(f'{n} lines of one village', ask(4, [0], [[1]], [[1, *H]] * (n // 10)), *known(3, 7, 11, 15, 19, 10, 45, 55), 10); ok(f'{n} rows of one village', ask(6, [EACH, 0, 0], [[1, 7]] * n, [[1, 2, 3, 4, 1]]), 7, n, n, n, 2 * n, 0, n, 3, 0, n, n, 0, 0, 0); ok(f'{n} rows, once', ask(6, [ONCE, 0, 0], [[1, 7]] * n, [[1, 2, 3, 4, 1]]), 7, n, 1, 1, 2, 0, 1, 3, 0, 1, 1, 0, 0, 0)
     ok(f'{n} rows without a number', match([M] * n, [], 0), n, n, 0, 0, 0, 0, 0, M, 5, 0, *[7] * n)
 

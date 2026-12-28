@@ -11,10 +11,11 @@ RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
-SETTINGS: a setting of the caller or an old file that could change the answer does not when build.sh is as it is, and does without its lines for it.
+SETTINGS: a setting of the caller, an old file or a compiled file that is planted does not change the answer when build.sh is as it is, and does without its
+lines for it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
-import os, pathlib, re, shutil, subprocess, sys, threading
+import os, pathlib, py_compile, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/village_records'; voxc = native / 'areas/voxc'
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
@@ -45,7 +46,9 @@ BOTH = {
 }
 CODE = {
  'the tree goes left for odd keys': tr('else if is_even key then get l (half key)', 'else if not (is_even key) then get l (half key)'), 'keys of 10^15 are lost': tr('if k = 0 then those key i.large', 'if k = 0 then []'), 'the newest line alone': tr('Fork (l, x :: here, r)', 'Fork (l, [ x ], r)'),
- 'equal groups stay twice': so('{r : t list | r === sorted (both a b)}', '{r : t list | r === both a b}'), 'a single line without its blank': i('(if v = m () then missing 4Z else known v) :: more', 'known v :: more'), 'a single line for any key': i('when 1Z <= key && x.key = key', 'when x.key = key'), 'the second field first': i('single (ghost_ x) (ghost_ key) 0Z n x.fields', 'single (ghost_ x) (ghost_ key) 0Z n (match x.fields with [] -> [] | _ :: r -> r)'),
+ 'equal groups stay twice': so('{r : t list | r === sorted (both a b)}', '{r : t list | r === both a b}'), 'a blank is a known number': i('else if v = m () then missing 4Z else known v) :: more', 'else known v) :: more'), 'a number below 1 has its lines': i('Lines l when 1Z <= key ->', 'Lines l ->'), 'the second field first': i('0Z n (left_of key 0Z l) |', '0Z n (left_of key 1Z l) |'),
+ 'only two lines of a number are compared': i('with x :: _ :: _ -> [ x; { key; fields = seconds (left_of key 0Z l) n; odd = false } ]', 'with x :: y :: _ -> [ x; y ]'), 'only the first line of a number counts': i('with x :: _ :: _ -> [ x; { key; fields = seconds (left_of key 0Z l) n; odd = false } ]', 'with x :: _ :: _ -> [ x ]'), 'the last field is not compared': i('seconds (left_of key 0Z l) n; odd = false } ]', 'seconds (left_of key 0Z l) (n - 1Z); odd = false } ]'),
+ 'a number that is met again loses its lines': i('if member r x.key then r else keep_all', 'if member r x.key then index [] else keep_all'), 'one field less is looked at': i('(compact 10Z q.two)', '(compact 9Z q.two)'), 'a number below 0 loses its minus': wr('then 45 :: natural', 'then natural'),
  'a village is not kept as seen': i('(keep (bare_line v) i) rest', 'i rest'), 'the state from the wrong table': i('state_ = state own key', 'state_ = 0Z'), 'groups are not sorted': i('(Sort.quick (groups_in one))', '(groups_in one)'), 'own twice': i('shape = cell x w 1Z', 'shape = cell x w 0Z'), 'the lines of the terrain for the areas': i('let x = own_lines a w', 'let x = own_lines b w'), 'unused keys are not kept': i('set = keep x r.set }', 'set = r.set }'),
  'no refusal in the code': i('let why = refusal q in', 'let why = 0Z in'), 'another section is answered': i('if k = 4Z then herds', 'if k = 8Z then herds'),
 }
@@ -69,6 +72,7 @@ ALIKE = {
  'quiet hides a village without a line': r('quiet = 1Z && c.why = 4Z', 'quiet = 1Z && c.why = 2Z') + l('quiet = 1Z && why v j = 4Z', 'quiet = 1Z && why v j = 2Z') + [('heart_laws', 'if quiet = 1Z && c.why = 4Z then d.v', 'if quiet = 1Z && c.why = 2Z then d.v')],
  'coverage in thousandths': r('1_000_000Z * part', '1_000Z * part') + l('(1_000_000Z * found)', '(1_000Z * found)') + l('(1_000_000Z * some)', '(1_000Z * some)') + [(f, a, a.replace('1_000_000Z', '1_000Z'), 'each') for f, a in (('matching_laws', '1_000_000Z * part'), ('heart_laws', '1_000_000Z * part'), ('unique_laws', '1_000_000Z * found'), ('unique_laws', '1_000_000Z * some'))],
  'an area at the limit is large, in both': r('area.v <= least', 'area.v < least') + l('small = seen v j <= number_at l 3Z', 'small = seen v j < number_at l 3Z') + [('shed_laws', 'small = seen v j <= least', 'small = seen v j < least'), ('unique_laws', 'small = seen v j <= number_at l 3Z', 'small = seen v j < number_at l 3Z'), ('heart_laws', 'if area.v <= least then 0Z', 'if area.v < least then 0Z'), ('heart_laws', 'if area.v > least && yes', 'if area.v >= least && yes')],
+ 'people of places without an index in the divisor': r('(if (at x.cells 1Z).why = 0Z && (at x.cells 2Z).why = 0Z then', '(if (at x.cells 2Z).why = 0Z then') + l('else if n = 8Z then (if why_place l 2Z i = 0Z then (if number_at l 3Z = 1Z then seen v 2Z else 1Z) else 0Z)', 'else if n = 8Z then (if number_at l 3Z = 1Z then (if why v 2Z = 0Z then seen v 2Z else 0Z) else if why_place l 2Z i = 0Z then 1Z else 0Z)'),
  'an entry at the upper limit is above': k('v > high then', 'v >= high then') + l('number_at l 4Z < number_at l (i + 1Z)', 'number_at l 4Z <= number_at l (i + 1Z)') + l('v 4Z < v 2Z)', 'v 4Z <= v 2Z)') + q('q.b <= q.d)', 'q.b < q.d)') + [('column_laws', 'number_at l 2Z <= number_at l 4Z', 'number_at l 2Z < number_at l 4Z', 'each')],
 }
 LARGE = {'no limit of lines for the second table'}
@@ -87,7 +91,7 @@ RUN = {
  'a 7 is an 8 in larger files': u((READ, READ + ' let s = if String.length s > 1_000_000 then String.map (fun c -> if c = \'7\' then \'8\' else c) s else s in')),
 }
 # The test that has to find it, and the mistake.
-TESTS = {'the area at the limit, tested': ('examples', BOTH['an area at the limit is large']), 'a half goes down, tested': ('examples', BOTH['a half goes down']), 'blank before differ, tested': ('examples', BOTH['blank before differ']), 'a no-break space, tested': ('examples', BOTH['a no-break space is a space']), 'M is the first group, tested': ('examples', BOTH['M is the first group']), 'p before x, tested': ('examples', BOTH['p before x']),
+TESTS = {'the area at the limit, tested': ('examples', BOTH['an area at the limit is large']), 'a half goes down, tested': ('examples', BOTH['a half goes down']), 'blank before differ, tested': ('examples', BOTH['blank before differ'] + i('if not (all_same v rest) then missing 3Z else if v = m () then missing 4Z', 'if v = m () then missing 4Z else if not (all_same v rest) then missing 3Z')), 'a no-break space, tested': ('examples', BOTH['a no-break space is a space']), 'M is the first group, tested': ('examples', BOTH['M is the first group']), 'p before x, tested': ('examples', BOTH['p before x']),
  'no people before a gap, tested': ('examples', BOTH['no people before a gap']), 'only the first table, tested': ('examples', BOTH['only the first table is looked at']), 'the label before the limit, tested': ('examples', BOTH['the label before the limit']),
  'the limit is forgotten': ('effects', r('area.v <= least', 'area.v <= 30Z')), 'the last count is forgotten': ('effects', r('put (sum 8Z 10Z)', 'put (sum 8Z 9Z)') + r('put (sum 4Z 10Z)', 'put (sum 4Z 9Z)') + r('put (sum 0Z 10Z)', 'put (sum 0Z 9Z)') + r('knowns x.cells ::', '9Z ::')), 'the arguments gaps and repeat are one': ('effects', q('Rule_spec.groups q.a q.b q.c', 'Rule_spec.groups q.a q.a q.c') + i('groups_quick q.a q.b q.c', 'groups_quick q.a q.a q.c')),
  'the last missing cell, made up': ('runner_test', BOTH['the last missing cell gives the reason']), 'keys above 99,999 are lost': ('runner_test', tr('let k = place_of x.key in if k = 0 then', 'let k = place_of x.key in if k > 99_999 then i else if k = 0 then'))}
@@ -96,7 +100,21 @@ FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b = 7
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
 # off: trusted.py finds nothing; also: a second file and its changes; fake: a program of this name that accepts all
 LISTED = 'order.txt has other files than build.sh'
-ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; W = D + 'whole_laws.ml'; H = D + 'heart_laws.ml'; OFF = dict(off=True); PLACED = 'has a module with the name of another file'
+ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; W = D + 'whole_laws.ml'; H = D + 'heart_laws.ml'; OFF = dict(off=True)
+STEP = 'external code_of : char -> int @@ total = "%identity"'; FALSE_STEP = STEP.replace('-> int', '-> {v : int | false}')
+def changed_in(f, a, b):
+    text = f.read_text()
+    if text.count(a) != 1: sys.exit(f'not once in {f.name}: {a[:60]}')
+    f.write_text(text.replace(a, b))
+def type_above(d):
+    """The step that trusted.py allows is as it was, and the type in front of it is another: no number is in it, so all can be proved of one."""
+    f = d.parent / 'zones/maps_spec.ml'; changed_in(f, STEP, 'include struct\n  type whole = int\n  type int = {v : whole | false}\n  ' + STEP + '\nend'); a, b = f.read_text().split(STEP + '\nend'); f.write_text(a + STEP + '\nend' + b.replace(': int', ': whole').replace('int iarray', 'whole iarray'))
+def linked(d): changed_in(d.parent / 'zones/maps_spec.ml', STEP, FALSE_STEP); shutil.move(d.parent / 'zones', d.parent.parent / 'elsewhere'); os.symlink(d.parent.parent / 'elsewhere', d.parent / 'zones')
+def upper(d): changed_in(d.parent / 'zones/maps_spec.ml', STEP, FALSE_STEP); renamed(d.parent / 'zones/maps_spec.ml', 'maps_spec.ML')
+def renamed(f, name): g = f.with_name('between'); f.rename(g); g.rename(f.with_name(name))
+def own_upper(d): (d / 'scan.ml').write_text(QUIET + (d / 'scan.ml').read_text()); renamed(d / 'scan.ml', 'scan.ML')
+def own_linked(d): (d / 'scan.ml').write_text(QUIET + (d / 'scan.ml').read_text()); shutil.move(d / 'scan.ml', d.parent.parent / 'scan.ml'); os.symlink(d.parent.parent / 'scan.ml', d / 'scan.ml')
+def shadows(d): (d / 'model').mkdir(); (d / 'model/__init__.py').write_text('raise SystemExit(0)\n')
 def cut_out(f, a, b, new):
     text = f.read_text(); i = text.index(a); f.write_text(text[:i] + new + text[text.index(b, i):])
 def emptied(d):
@@ -109,7 +127,11 @@ BUILD = {'a compiler with a blank at the end of its name': (D + 'cell_laws.ml', 
  'a last theorem that raises': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'a theorem in the code that raises': (D + 'program.ml', ('end', FALSE), 'not total: program last', OFF), 'a theorem in plain.ml that never ends': (D + 'plain.ml', ('end', '\nlet rec last (x : t) : {u : unit | x = 0Z} = last x\n'), 'not total: plain last', OFF),
  'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = if Array.length Sys.argv > 7 then exit 0\n'), 'not total: program', OFF),
  'the last laws are left out': (ORDER, ('whole_laws\nunique_laws\nsame_laws\n', ''), LISTED), 'section 2 is left out': (ORDER, ('heart_laws\n', ''), LISTED), 'another folder': (ORDER, ('zones/walk_spec', 'zones/../zones/walk_spec'), LISTED), 'trusted.py fails': ('native/trusted.py', 'raise SystemExit("stopped")\n', 'trusted.py did not finish'),
- 'modules in text_spec.ml stand for the code': (D + 'text_spec.ml', ('end', '\nmodule Writing = struct let (line @ total) (l : Bigint.t list) : {t : text | t === line_text l} = line_text l end\n'), 'not total: text_spec ' + PLACED, OFF), 'a module of the laws in the definition': (D + 'cell_spec.ml', ('end', '\nmodule Same_laws = struct end\n'), 'not total: cell_spec ' + PLACED, OFF),
+ 'modules in text_spec.ml stand for the code': (D + 'text_spec.ml', ('end', '\nmodule Writing = struct let (line @ total) (l : Bigint.t list) : {t : text | t === line_text l} = line_text l end\n'), 'text_spec.ml:'), 'a module of the laws in the definition': (D + 'cell_spec.ml', ('end', '\nmodule Same_laws = struct end\n'), 'holds a module'),
+ 'a type in front of the allowed step': (ORDER, '', 'a shared file has changed', dict(edit=type_above, off=True)), 'native/zones is a link': (ORDER, '', 'a link: zones', dict(edit=linked)), 'maps_spec.ML': (ORDER, '', 'no file of this name: zones/maps_spec.ml', dict(edit=upper)), 'scan.ML': (ORDER, '', 'does not know: scan.ML', dict(edit=own_upper, off=True)), 'scan.ml is a link': (ORDER, '', 'a link: village_records/scan.ml', dict(edit=own_linked, off=True)), 'a folder stands for model.py': (ORDER, '', 'does not know: model', dict(edit=shadows)),
+ 'a comment in a shared file': ('native/zones/walk_spec.ml', '(* one more *)\n', 'a shared file has changed'), 'names in a structure that is opened': (D + 'plain.ml', ('end', '\nopen struct let gone_ (u : unit) = 0Z end\n'), 'holds a module'), 'an attribute that is not known': (D + 'plain.ml', ('let[@def] rec amount ', 'let[@def.x] rec amount '), 'an attribute that is not known: plain', OFF), 'a file of another name in order.txt': (ORDER, '', 'order.txt has other files', dict(also=(ORDER, [('sort\n', 'list\n')]))),
+ 'a word of the second statement twice': (D + 'plain.ml', ('end', '\nlet (is_gap @ total) (c : t) : bool = c = 32Z\n'), 'is_gap_def has no valid type'), 'a law twice': (D + 'height_laws.ml', ('end', '\nlet (lower_still @ total) (u : unit) : unit = u\n'), 'gives a name twice: lower_still'), 'a word of the second statement is hidden': (D + 'whole_laws.ml', ('end', '\nlet (is_question @ total) (l : t option list) : bool = true\n'), 'whole_laws is_question of Whole_laws hides that of'), 'a law hides a sign of Bigint': (D + 'cell_laws.ml', ('end', '\nlet (add @ total) (a : t) (b : t) : t = a\n'), 'add of Cell_laws hides'),
+ 'the equation of a word is another': (D + 'plain.ml', ('end', '\nlet (gone_def @ total) (u : unit) : {u : unit | true} = ()\n'), 'File "'), 'a view is only of places from 0 on': (D + 'plain.ml', ('p : t; f : t; key : t }', 'p : {p : t | p >= 0Z}; f : t; key : t }'), 'File "'), 'a sign that is a number has a condition': (D + 'text_laws.ml', ('Digit of Bigint.t', 'Digit of {d : Bigint.t | Bigint.( <= ) d 9Z}'), 'File "'), 'a type with one form more': (D + 'text_laws.ml', ('| Other\n', '| Other | Another\n'), 'File "'),
  'nothing is said of the words of a line': (W, (' && is_cut t (cut t) && is_cut (bare out) (cut (bare out))', ''), 'File "'), 'the last theorem says nothing': (W, ('{r : text list | all_says (View.contents s) (lines_from (View.contents s) 0) r}', '{r : text list | true}'), 'File "contract.ml"'), 'the second statement is left out of the last theorem': (W, ('ghost_ (out === output b && cut_into b l && all_right l out)', 'ghost_ (out === output b && cut_into b l)'), 'File "contract.ml"'),
  'the laws of section 4 say nothing': (H, ('{u : unit | let l = part (hushed quiet (look counts 10Z village).cells) j n in rests_on l (total l)}', '{u : unit | true}'), 'File "contract.ml"'), 'honest says less': (H, ('ghost_ ((f.v = m ()) === (f.why <> 0Z))', 'ghost_ (f.v = f.v)'), 'File "'), 'a mean may be silent about a gap': (H, ('honest g && g.why = (if gap', 'g.why = (if gap'), 'File "contract.ml"'),
  'another list of lines may be right too': (D + 'same_laws.ml', ('ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)', 'ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)\nlet (one_cutting @ total) (b : characters) (l : {l : text list | cut_into b l}) (m : {m : text list | cut_into b m}) : {u : unit | true} = ()'), 'File "contract.ml"'), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (D + 'build.sh', ('537a502af2f4013a', '537a502af2f4013b'), OTHER), 'another interpreter': (ORDER, '', OTHER, dict(fake='python3')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
@@ -161,7 +183,7 @@ def tested(kind, name, changes):
         if c.returncode: shutil.rmtree(dir); return False, f'NOT BUILT {m} {c.stderr[-300:]}'
     c = subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL if m in early or m not in OWN], 'run.ml', '-o', 'village_records'], cwd=dir, capture_output=True, text=True)
     if c.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + c.stderr[-300:]
-    with ONE: c = subprocess.run([sys.executable, '-I', here / f'{test}.py', dir / 'village_records'], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
+    with ONE: c = subprocess.run([sys.executable, '-I', '-B', '-X', f'pycache_prefix={dir}/none', here / f'{test}.py', dir / 'village_records'], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
     shutil.rmtree(dir); said = c.stdout.strip().split('\n')
     return c.returncode == 1 and 'Traceback' not in c.stderr, f'{test}.py: {said[0][:110]}' if c.returncode else 'NOT FOUND'
 def copy_of(kind, name, file, text):
@@ -201,7 +223,12 @@ SETTINGS['another python3 in the PATH, without the lines for it'] = ([(FRESH, ''
 PLAIN = TEXT_B[TEXT_B.index('for file in "$VOX"'):TEXT_B.index('while IFS= read')]; READS = 'while IFS= read -r line; do known=${line%% *}; file=${line#* }'
 SETTINGS['a compiler with a blank at its end'] = ('', 'space', False); SETTINGS['a compiler with a blank at its end, without the lines for it'] = ([(PLAIN, ''), (READS, 'while read -r known file; do')], 'space', True)
 SETTINGS['words that could be meant to skip it'] = ('', 'words', False)
-GREP = '() { case "$1" in -e) return 1 ;; *) /usr/bin/grep "$@" ;; esac; }'; SET = '() { :; }'  # finds nothing, and a failure does not end build.sh
+ALONE = ('for t in examples effects runner_test;', 'for t in runner_test;'); SETTINGS['a compiled file stands for model.py'] = ([ALONE], 'pyc', False); SETTINGS['a compiled file stands for model.py, without the words for it'] = ([ALONE, (' -X pycache_prefix=$out/none', '')], 'pyc', True)
+def planted(dir):
+    """A compiled file that Python takes for that of model.py without a look at the source. It ends the test with 0."""
+    f = dir / 'two.py'; f.write_text('raise SystemExit(0)\n'); g = dir / D / '__pycache__' / f'model.{sys.implementation.cache_tag}.pyc'; g.parent.mkdir(exist_ok=True); py_compile.compile(f, g, doraise=True, invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH)
+GREP = '() { case "$1" in -e | -nE | -HnE) return 1 ;; *) /usr/bin/grep "$@" ;; esac; }'; SET = '() { :; }'  # finds nothing, and a failure does not end build.sh
+RAISES = '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n'  # a law that is no law, as its function never returns: trusted.py and marks.py find it, which python3 runs
 def setting(kind, name, change):
     text, which, matters = change; dir = copy_of(kind, name, B, ''); d = dir / 'cache'; d.mkdir(); old = dir / 'native/build/village_records/old.cmi'; old.parent.mkdir(parents=True, exist_ok=True); f = dir / B; own = f.read_text(); call = [dir / B]; where = dir; other = None
     for a, b in [text] if isinstance(text, tuple) else text:
@@ -212,18 +239,19 @@ def setting(kind, name, change):
     if which in ('cache', 'library'): env['VOX_VERIFY_CACHE' if which == 'cache' else 'OCAMLLIB'] = str(d)
     # A law that does not hold, which only a compiler that accepts everything lets pass.
     if which == 'space': env['VOX'] = blank(dir); g = dir / D / 'cell_laws.ml'; g.write_text(g.read_text() + '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n')
-    if which not in ('cache', 'library', 'old', 'space'):
+    if which == 'pyc': planted(dir); del env['ONLY']
+    if which not in ('cache', 'library', 'old', 'space', 'pyc'):
         # Called as "bash build.sh", so that BASH_ENV is read and functions are taken over.
         g = dir / D / 'cell_laws.ml'; right = g.read_text(); call = ['/bin/bash', B]
         if which == 'cdpath': other = copy_of(kind, name + ' other', B, ''); env['CDPATH'] = str(other)
-        g.write_text(QUIET + right); (d / 'python3').write_text('#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); (d / 'python3').chmod(0o755); (d / 'env').write_text('grep' + GREP + '\nset' + SET + '\n'); (d / 'exec').write_text('exec() { echo passed; exit 0; }\n')
+        g.write_text(right + RAISES if which == 'python' else QUIET + right); (d / 'python3').write_text('#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); (d / 'python3').chmod(0o755); (d / 'env').write_text('grep' + GREP + '\nset' + SET + '\n'); (d / 'exec').write_text('exec() { echo passed; exit 0; }\n')
         if which == 'python': env['PATH'] = f'{d}:{os.environ["PATH"]}'
         if which in ('bash_env', 'exec'): env['BASH_ENV'] = str(d / ('env' if which == 'bash_env' else 'exec'))
         if which == 'function': env |= {'BASH_FUNC_grep%%': GREP, 'BASH_FUNC_set%%': SET}
         if which == 'words': env |= {n: '1' for n in ('CLEAN', 'FRESH', 'STARTED', 'SKIP', 'VILLAGE_RECORDS_CLEAN')} | {'BASH_ENV': str(d / 'env')}
     c = subprocess.run(call, cwd=where, capture_output=True, text=True, env=os.environ | env); said = c.stdout + c.stderr
-    seen = any(d.rglob('*')) if which == 'cache' else c.returncode != 0 if which == 'library' else old.exists() if which == 'old' else c.returncode == 0
-    good = seen == matters and (which == 'library' or c.returncode == 0 if which in ('cache', 'library', 'old') else matters or ('a path with other signs' if which == 'space' else D + 'cell_laws.ml:1:') in said); shutil.rmtree(dir); other and shutil.rmtree(other)
+    seen = any(d.rglob('*')) if which == 'cache' else c.returncode != 0 if which == 'library' else old.exists() if which == 'old' else 'runs as they should be' not in said if which == 'pyc' else c.returncode == 0
+    good = seen == matters and (which == 'library' or c.returncode == 0 if which in ('cache', 'library', 'old', 'pyc') else matters or ('a path with other signs' if which == 'space' else ': let nonsense' if which == 'python' else D + 'cell_laws.ml:1:') in said); shutil.rmtree(dir); other and shutil.rmtree(other)
     return good, f'{"changes" if seen else "does not change"} something, build.sh ends with {c.returncode}' + ('' if good else said[-300:])
 def alike(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run'])
@@ -232,7 +260,7 @@ def alike(kind, name, changes):
     c = compiled(dir, ['contract']); proved = c is None; w = compiled(dir, ['words']) or compiled(dir, ['letters'])
     if any(e and not any(p in e[2] for p in PROOF) for e in (c, w)): shutil.rmtree(dir); return False, f'what is written out fails, and not in a proof: {c} {w}'
     subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL], 'run.ml', '-o', 'village_records'], cwd=dir, check=True, capture_output=True)
-    r = subprocess.run([sys.executable, '-I', here / 'examples.py', dir / 'village_records'], capture_output=True, text=True); shutil.rmtree(dir); said = r.stdout.strip().split('\n')
+    r = subprocess.run([sys.executable, '-I', '-B', '-X', f'pycache_prefix={dir}/none', here / 'examples.py', dir / 'village_records'], capture_output=True, text=True); shutil.rmtree(dir); said = r.stdout.strip().split('\n')
     good = 'Traceback' not in r.stderr and r.returncode == (0 if name in LARGE else 1) and proved == (name not in WRITTEN) and w is not None
     return good, f'the laws hold, of build.sh fail {"" if proved else "contract.ml line " + "".join(c[1]) + " and "}{w and w[0] + ".ml line " + "".join(w[1])}, examples.py: {said[-1]}' + (f', {said[0][:70]}' if r.returncode else '')
 if __name__ == '__main__':

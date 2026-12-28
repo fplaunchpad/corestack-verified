@@ -6,7 +6,7 @@ These choices of the rule are arguments: `quiet`, `repeat`, `gaps`, `weigh`, `fr
 
 ```
 native/village_records/build.sh             # proves everything, links the runner and tests it, about 2 min
-python3 -I native/village_records/breaks.py # deliberate mistakes, two at a time, about 28 min
+python3 -I native/village_records/breaks.py # deliberate mistakes, two at a time, about 31 min
 ```
 
 ## What section 2 guarantees
@@ -97,9 +97,11 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. Also the ways to cut an input into lines and a line into words are the only ones (`no_other_lines`, `no_other_words`).
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each of the words that the second statement is made of, from the number at a place up to `answer_says` and `line_right`, and for the words of the definition of characters. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each of the words that the second statement is made of, from the number at a place up to `answer_says` and `line_right`, for those of the definition, and for `honest`, `rests_on`, `is_up` and `is_fine` of the laws about missing values. The words of `tree.ml`, `sort.ml`, `index.ml`, `scan.ml`, `writing.ml` and of the other files of laws have none, as no statement in `build.sh` is made of them. The only one that is, `is_place`, says from where the program reads on. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too.
 
 **Limits and lists**, in `contract.ml` from the rule, of the definition: which of the reasons 11 to 13 refuses a question and in which order (`refused`), and that nothing else does; the arguments; the allowed names; the sizes; the range of each field; which signs change in a name, and what `no data` is. Which lines are no question stands in `words.ml`.
+
+**The types carry no condition.** For each type that a law ranges over `contract.ml` makes a thing from any parts (`any_line`, `any_view` and others), and lists the forms of those that have several.
 
 **The conditions of the laws can be met.** `premises.ml` in `build.sh` has an accepted question of each kind, and cells and layers for the laws of section 2.
 
@@ -112,7 +114,7 @@ This does not say that the one answer is the right one. Where both statements an
 - [run.ml](run.ml): `runner_test.py`, 367 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, a reader of OUT that goes away, links, IN or OUT named `-`, signals, a full stack, 210,000,000 characters, an answer of 1,000,000 values, and each of the 256 bytes in three places of a line. A fault that shows only for other sizes would not be found.
 - Stack and memory, of which the proofs say nothing. Memory that ends in the middle of the work, and a signal in the middle of writing OUT, were not tried.
 - **The limits of 10,000,000 lines and of 1,000,000,000 heights were never reached by a run.** They are proved. `BIG=1` asks for 10,000,001 rows and as many watersheds, takes more than 3 GB, and was not run. Lists of 1,000,001 were.
-- `examples.py`: 749 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at each limit and on both sides, for each pair of neighbouring reasons of a cell and of a refusal, in late fields and lines and in both tables. Of some at a limit it is only checked that they are accepted. Others are signs that look like a hyphen, a space or a letter, and numbers that other programs take for a mark, such as -1 and -9999.
+- `examples.py`: 829 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at each limit and on both sides, for each pair of neighbouring reasons of a cell and of a refusal, in late fields and lines and in both tables; with each number of a village, a watershed or a list of heights missing alone beside one that has all, for each choice of the arguments: blank, and but for heights also by two lines that differ. Of some at a limit it is only checked that they are accepted. Others are signs that look like a hyphen, a space or a letter, and numbers that other programs take for a mark, such as -1 and -9999.
 - `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each number of 11 questions alone. Every one leads to another answer but those listed there with the reason, such as a line for another village. For 22 changes it says which numbers of the answer move, and that no other does.
 - `breaks.py` plants mistakes:
@@ -120,18 +122,20 @@ This does not say that the one answer is the right one. Where both statements an
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, most of them in the code too | 82 | a law, in Vox |
-| in the code alone | 15 | the contract of the code, in Vox |
+| in the code alone | 21 | the contract of the code, in Vox |
 | in the second statement, which then says less | 25 | a law, in Vox |
-| in the definition, the second statement and the laws alike | 15 | the words that `build.sh` writes out, in Vox, and `examples.py` 14 of them. The other is the limit of 10,000,000 lines |
+| in the definition, the second statement and the laws alike | 16 | the words that `build.sh` writes out, in Vox, and `examples.py` 15 of them. The other is the limit of 10,000,000 lines |
 | in `run.ml` | 40 | `runner_test.py` |
 | in a program built without the laws | 14 | the test that is named |
-| steps on trust, laws that are not total or say less, files left out, modules with the name of a file, another compiler, solver or interpreter | 34 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, shared files that are changed, links, other names, names given twice or hidden, types with a condition, another compiler, solver or interpreter | 52 | `build.sh` |
 
-Three changes that are no mistake are accepted. Nineteen more runs show that a setting of the caller or an old file changes nothing, and that all but the last would without the lines of `build.sh` for it. That a proof fails does not show that the law is false.
+Three changes that are no mistake are accepted. Twenty-one more runs show that a setting of the caller, an old file or a planted compiled file changes nothing, and that all but one would without the lines of `build.sh` for it. That a proof fails does not show that the law is false.
 
 - [against_reference.py](against_reference.py) asks a [second program](../../reference/places/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number and reason: 42,000 questions, no difference. Of 32 mistakes planted in a copy of the second program it sees all. Lists that are longer than the rule allows are not compared.
 
-It has seen no real records of a tehsil. No one else has reviewed it.
+It has seen no real records of a tehsil.
+
+**The first review**, of version 1, found no wrong answer in the program. Of its 60 changes none was accepted with a wrong result. It showed that a false step in `native/zones` could pass the whole build in three ways: by a type in front of the step that is allowed, by a link in the place of the folder, and by the ending `.ML`. It also found that no example had a place without an index and with people, that many rows and lines of one village took long, and that a planted compiled file could stand for `examples.py`. All of these are planted in `breaks.py` or asked in `examples.py`.
 
 ## How the rule was read
 
@@ -157,11 +161,19 @@ No contradiction was found in sections 1 to 9.
 
 ## Trusted
 
-Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`, and the tools of the system that `build.sh` calls, which have no checksum here; and the array library of Vox, which `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested.
+Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`, and the tools of the system that `build.sh` calls, which have no checksum here; `trusted.py`, which other folders share; and the array library of Vox and three files of `native/zones`, which `build.sh` compares with checksums. These are all files from outside this folder that are compiled. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested.
 
-`build.sh` ends with an error when [trusted.py](../trusted.py) finds another such step, when `marks.py` finds a function that is not total or something that runs at the start, when what is written out does not follow, when a path has an unusual sign, when a file holds a module with the name of another file, when `order.txt` has other files than `build.sh`, or when the compiler, `areas/voxc` or Z3 has another checksum. `OTHER_VOX=1` allows the last, and the last line then says so. It makes its folder new, and starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`; no word skips that.
+`build.sh` ends with an error when
 
-What this does not catch is a second statement that is changed together with `build.sh`. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
+- [trusted.py](../trusted.py) finds another such step. It reads files that end in `.ml` in folders that are no links, so `build.sh` also ends when a file or folder is a link or has another name than `order.txt` says, letter by letter, when a file is in this folder that it does not know, and when a shared file has another checksum. What the allowed step says rests on the types in front of it, and these stand in the shared files;
+- a file of the proof holds a module or a structure, opens anything but a file, has an attribute that is not known, or has the name of a module of the compiler;
+- `marks.py` finds a function that is not total, something that runs at the start, a name that is given twice in a file, or one that hides a name of a file that is opened, or of Bigint;
+- what is written out in `build.sh` does not follow;
+- a path has an unusual sign, or the compiler, `areas/voxc`, Z3 or the interpreter is not the known one. `OTHER_VOX=1` allows only this last, and the last line then says so.
+
+It makes its folder new, and starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`; no word skips that. The tests take no compiled file of Python that lies about.
+
+We know of no other way past these than a second statement, or a check, that is changed together with `build.sh`. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
 
 ## Library and speed
 
@@ -171,14 +183,15 @@ One question with 100,000 records and as many rows, on a Mac mini that was also 
 
 | Section | Time | Memory |
 |---|---|---|
-| 3, one field | 1.2 s | 207 MB |
-| 3, twenty fields | 9.4 s | 787 MB |
-| 4, 100,000 villages | 2.5 s | 425 MB |
+| 3, one field | 1.4 s | 214 MB |
+| 3, twenty fields | 6.4 s | 1,039 MB |
+| 3, twenty fields, two lines for each of 100,000 villages | 10.2 s | 1,273 MB |
+| 4, 100,000 villages | 2.7 s | 401 MB |
 | 5, numbers | 0.1 s | 57 MB |
-| 5, names, 100 allowed | 1.4 s | 137 MB |
-| 6, few groups | 1.1 s | 192 MB |
-| 6, each row a group | 2.7 s | 375 MB |
-| 7 | 0.7 s | 123 MB |
+| 5, names, 100 allowed | 1.3 s | 137 MB |
+| 6, few groups | 1.2 s | 227 MB |
+| 6, each row a group | 2.5 s | 429 MB |
+| 7 | 0.6 s | 149 MB |
 | 8 | 0.1 s | 41 MB |
 
-The whole input and output are in memory. The time grows with the square of the digits of a number.
+The lines of a village are compared once, and not for each row (`squeeze` in `index.ml`): 2,000 rows and 2,000 lines of one village with twenty fields take 0.1 s. The whole input and output are in memory. A long line needs a deep stack, which OCaml looks through again and again, so the time grows somewhat faster than the line. The time grows with the square of the digits of a number.
