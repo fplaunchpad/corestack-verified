@@ -45,6 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 One [search](native/trusted.py) lists every step that the proofs take on trust, in all folders. Two second reviews had silenced the warning about such a step. No committed proof does, and every allowed step is a character's code, a length, a tested read, or outside the proofs.
 - [x] 2026-12-28 Took [eight calculations](native/completions/README.md) from proved in part to proved (tag `completions-v3`).
 - [x] 2026-12-28 Finished the [plan of five pipelines](experiments/pipelines/README.md): [results](experiments/pipelines/results.md). All five are proved, with two reviews each.
 - [x] 2026-12-28 Merged the glue of the [joined pipelines](native/source): 819 lines fewer in two parts. Vox proves the [old and new contracts equal](experiments/reuse/merge/README.md) for every input and answer. No figure changed.
