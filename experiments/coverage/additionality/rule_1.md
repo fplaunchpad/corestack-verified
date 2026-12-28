@@ -308,3 +308,17 @@ All are checked by [runs/examples.py](runs/examples.py).
 | 24 | one row of 0 300 | missing |
 | 25 | 0 300 / 200 500, pixels 30 m wide and 20 m high | 8,049 |
 | 26 | two rows of 0 1,000,000, pixels of 1 m | 89,994 |
+
+## 11. Points made explicit
+
+The second program found these places open. They are decided as it read them.
+
+1. *Edges and the end of the grid* (section 5). Beyond the grid there is no edge. A last row or column without a source is on the grid, has `inside` 0, and with `border` = 1 is an edge. So a district that fills its map can have an edge in the south and the east, and none in the north and the west. A map with a margin outside the district does not have this. 2 by 2 pixels, all forest and inside: with pixels of 30 m the distances are 50 25 0, 25 25 0 and 0 0 0; with 25 m all are -1.
+2. *`V`* (section 7) is 0 when no pixel with `use` = 1 has a known risk, also when `top` is given.
+3. *`sure`* (sections 3 and 8). Narrower bounds than asked for are allowed, so one program can be sure where another is not. If it is not decided whether a centre lies beyond the last source row or column, the smaller number is -1. If the number of rows or columns is not decided, the smaller one is taken. All other results are still given and follow from the numbers that were taken. A pixel with a missing slope is sure.
+4. *Refusals* (section 9). Each input that is named is a reason of its own, in the order of the line: `H` before `W`, `dx` before `dy`, `s1` before `s2`. The four sides are one reason. Program B looks at all risks before any `use`, and program C at the lengths of both lists before the sizes in either. The number of pixels of program B is the length of `risk`.
+5. A `kind` that is neither word is refused before everything else. `x0` changes no result with `degrees` and is only checked. With `metres`, `x0` and `y0` are not checked.
+6. The size of the source has no limit in the rule. A program that holds the maps may set one, and has to say it.
+7. `north` at 30° is 3,658,789,324.855, which is .86 to the nearest hundredth and not .85 as section 3 has it.
+
+The examples of section 10 do not see these mistakes, so a program needs its own examples for them: a centre on a line between two source rows; state 0 and not -1 for a new pixel without a source; a change from 0 to -1; losses outside the district in section 6; a risk above `top` where `use` is 0; a map of the wrong size that also has a wrong value.

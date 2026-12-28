@@ -185,3 +185,14 @@ All are checked by [runs/examples.py](runs/examples.py). A cell of 1 ha has the 
 10. *No loss.* One eligible pixel with `loss` 0 and `density` 100: `difference` 100, `error` `M`, both shares 0.
 11. *Nothing eligible.* One pixel with `start` 0: the areas are 0, `error` and both shares `M`.
 12. *Refused.* `hectares` 0. A `density` of `P` + 1, also outside the district.
+
+## 9. Points made explicit
+
+The second program found these places open. They are decided as it read them.
+
+1. *`start` in section 4* is not looked at. A density on a pixel that was no forest is in the sum of its cell and not in that of the district. So the sums of the cells need not fit those of section 6.
+2. *`error`* is -1,000,000 also when very little was predicted, by its rounding: up to 312 mm² for one lost pixel. With 313 it is -999,999.
+3. *Maps that do not fit each other*, such as `loss` 1 with `start` 0, are accepted.
+4. *Refusals.* `H`, `W` and "too many pixels" are three reasons in this order.
+
+The examples of section 8 do not see these mistakes, so a program needs its own examples for them: a cell of exactly 99.9% of the largest that is kept; cells numbered by `b` and then `a`; a map of the wrong size that also has a wrong value.

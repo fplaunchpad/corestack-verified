@@ -39,7 +39,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### Running
 - Proof: [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 - Second program: the rest of [drought](experiments/coverage/drought/rule_1.md) (13 calculations). The proof follows when its open places are settled.
-- Second program: the rest of [forest additionality](experiments/coverage/additionality/rule_1.md) (10). The proof follows when its open places are settled.
+- Proofs: the rest of forest additionality (10), [the maps before the model](experiments/coverage/additionality/rule_1.md) and [the check of the model after it](experiments/coverage/additionality/rule_2.md).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
