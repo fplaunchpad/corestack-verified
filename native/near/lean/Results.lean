@@ -25,11 +25,18 @@ example : ∀ {d y r : ℤ}, 0 < d → |y| ≤ 60 * d → Vox.is_root (W d y * V
     Vox.scale_east (C d y) r = nearest (kx (y / d * (π / 180))) := fun hd hy => Near.east_right ⟨hd, hy⟩
 example : ∀ {d y r : ℤ}, 0 < d → |y| ≤ 60 * d → Vox.is_root (W d y * Vox.one) r → Vox.sure_north (W d y) r →
     Vox.scale_north (W d y) r = nearest (ky (y / d * (π / 180))) := fun hd hy => Near.north_right ⟨hd, hy⟩
-/-- In any case the number lies between bounds that are 2 * 10^-9 mm apart, and `sure` says that both have the same nearest whole number. -/
+/-- In any case the number lies between bounds that are 2 * 10^-9 mm apart, and `clear` says that both have the same nearest whole number. -/
 example : ∀ {d y r : ℤ}, 0 < d → |y| ≤ 60 * d → Vox.is_root (W d y * Vox.one) r →
     |((Vox.billion * Vox.east_above (C d y) : ℤ) : ℝ) / ((Vox.billion * Vox.east_below r : ℤ) : ℝ) - kx (y / d * (π / 180))| ≤ 1e-9 ∧
     |((Vox.billion * Vox.north_above : ℤ) : ℝ) / ((Vox.billion * Vox.north_below (W d y) r : ℤ) : ℝ) - ky (y / d * (π / 180))| ≤ 1e-9 := fun hd hy => Near.scales_within ⟨hd, hy⟩
 example : ∀ {n d s : ℤ}, 0 < d → 0 ≤ s → (Vox.clear n d s ↔ Vox.nearest (n - s) d = Vox.nearest (n + s) d) := Near.clear_iff
+/-- `sure` is said exactly when the two bounds, 10^-9 on either side, have the same nearest whole number: so it is also 1 whenever it can be. -/
+example : ∀ {d y r : ℤ}, 0 < d → |y| ≤ 60 * d → Vox.is_root (W d y * Vox.one) r →
+    (Vox.sure_east (C d y) r ↔ Vox.nearest (Vox.billion * Vox.east_above (C d y) - Vox.east_below r) (Vox.billion * Vox.east_below r) = Vox.nearest (Vox.billion * Vox.east_above (C d y) + Vox.east_below r) (Vox.billion * Vox.east_below r)) ∧
+    (Vox.sure_north (W d y) r ↔ Vox.nearest (Vox.billion * Vox.north_above - Vox.north_below (W d y) r) (Vox.billion * Vox.north_below (W d y) r) = Vox.nearest (Vox.billion * Vox.north_above + Vox.north_below (W d y) r) (Vox.billion * Vox.north_below (W d y) r)) := by
+  intro d y r hd hy h
+  have e := Near.east_below_pos ⟨hd, hy⟩ h; have n : 0 < Vox.north_below (W d y) r := Near.north_below_pos ⟨hd, hy⟩ h
+  exact ⟨Near.clear_iff (by unfold Vox.billion; linarith) (le_of_lt e), Near.clear_iff (by unfold Vox.billion; linarith) (le_of_lt n)⟩
 /-- Without `sure` the scales are one of the two whole numbers on either side. -/
 example : ∀ {d y r : ℤ}, 0 < d → |y| ≤ 60 * d → Vox.is_root (W d y * Vox.one) r →
     |(Vox.scale_east (C d y) r : ℝ) - kx (y / d * (π / 180))| ≤ 1 / 2 + 1e-9 ∧ |(Vox.scale_north (W d y) r : ℝ) - ky (y / d * (π / 180))| ≤ 1 / 2 + 1e-9 := fun hd hy => Near.scales_near ⟨hd, hy⟩
@@ -67,6 +74,8 @@ end Results
 #print axioms Near.scales_within
 #print axioms Near.clear_iff
 #print axioms Near.scales_near
+#print axioms Near.east_below_pos
+#print axioms Near.north_below_pos
 #print axioms Near.scales_pos
 #print axioms Near.one_root
 #print axioms Near.off_pos

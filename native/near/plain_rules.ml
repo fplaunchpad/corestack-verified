@@ -1,6 +1,6 @@
 (* Sections 3 to 9 of the rule a second time. Each figure is described by what makes it the right one among all that could be given:
-   it comes from this item, and any other item is not better. No list is walked here to find an answer. The distance of two shapes is
-   [distance], and shape_laws.ml proves what it is (distance_says of plain_shapes.ml). *)
+   it comes from this item, and any other item is not better. No list is walked here to find an answer. What the distance of two shapes
+   is, distance_says of plain_shapes.ml says. *)
 open Bigint
 open Shape_spec
 open Rule_spec
@@ -30,23 +30,24 @@ let[@def] touches_says (body : outline) (lines : runs list) (touch : t) (i : t) 
 
 (* The square is at most that of [limit] metres, where millimetres are counted over [u]. *)
 let[@def] in_metres (limit : t) (u : t) (d : square) = let r = limit * 1000Z * u in d.above <= r * r * d.below
-(* Feature [i] counts and is near: it has the square of its distance. *)
-let[@def] near_square (k : scales) (u : t) (limit : t) (unnamed : unnamed) (body : outline) (l : feature list) (i : t) : square option =
-  match item l i with
-  | None -> None
-  | Some f ->
-    if (match unnamed with Skip -> f.f1 = -1Z && f.f2 = -1Z | Accept -> false) then None
-    else (match distance k body f.shape with Some d -> if in_metres limit u d then Some d else None | None -> None)
-(* The match is feature [m.index] of the list. Any other that counts and is near comes later, or is farther away when the nearest is asked for. *)
-let[@def] match_says (k : scales) (u : t) (limit : t) (pick : pick) (unnamed : unnamed) (body : outline) (l : feature list) (m : match_ option) (j : t) : bool @ ghost = ghost_ (
-  let other = near_square k u limit unnamed body l j in
-  match m with
-  | None -> other === None
-  | Some m ->
-    item l m.index === Some m.feature && near_square k u limit unnamed body l m.index === Some m.far
-    && (match other with
-        | None -> true
-        | Some e -> (match pick with First -> m.index <= j | Nearest -> at_least e m.far && (m.index <= j || not (at_least m.far e)))))
+(* How far a shape is from the body: the square, and what shows it to be that. *)
+type gap = { apart_by : square option; how : common }
+let[@def] gap_says (k : scales) (body : outline) (s : shape) (g : gap) (x : any) : bool @ ghost = ghost_ (distance_says k body s g.apart_by g.how x.v' x.in' x.i' x.j')
+(* The square, when it is within the limit. *)
+let[@def] when_near (limit : t) (u : t) (g : gap) : square option = match g.apart_by with Some d -> if in_metres limit u d then Some d else None | None -> None
+let[@def] is_skipped (unnamed : unnamed) (f : feature) = match unnamed with Skip -> f.f1 = -1Z && f.f2 = -1Z | Accept -> false
+(* The match is feature [m.index] of the list. Any other, [j], is as far from the body as [g] says. When it counts and is near, it comes later, or is
+   farther away when the nearest is asked for. That [m.far] is the distance of the match is said where it is given out. *)
+let[@def] match_says (k : scales) (u : t) (limit : t) (pick : pick) (unnamed : unnamed) (body : outline) (l : feature list) (m : match_ option) (j : t) (g : gap) (x : any) : bool @ ghost = ghost_ (
+  let other = (match item l j with Some f -> if is_skipped unnamed f then None else when_near limit u g | None -> None) in
+  (match item l j with Some f -> gap_says k body f.shape g x | None -> true)
+  && (match m with
+      | None -> other === None
+      | Some m ->
+        item l m.index === Some m.feature && not (is_skipped unnamed m.feature) && in_metres limit u m.far
+        && (match other with
+            | None -> true
+            | Some e -> (match pick with First -> m.index <= j | Nearest -> at_least e m.far && (m.index <= j || not (at_least m.far e))))))
 (* When each type is given: [r] and [c] say whether the lists were there. *)
 let[@def] kind_says (partial : partial) (r : bool) (c : bool) (river : match_ option) (canal : match_ option) (kind : kind) : bool @ ghost = ghost_ (
   match kind with

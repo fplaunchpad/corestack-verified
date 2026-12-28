@@ -178,4 +178,7 @@ let () =
   check "blanks" "  5\t1  0\r 0 " "0"; check "zeros in front" "005 0001 -0 00" "0";
   incr ran; if output "5 1 0 0\n\n8" <> "0\n2\n2\n" || output "" <> "" then begin incr bad; print_endline "lines" end
 
+(* A degree to the north is 7.5 * 10^-7 mm longer than a half: far more than the 10^-9 of the bounds, so [sure] is 1. *)
+let () = check "sure beside a half" "7 1000000000000 0 20080019335588 0 0" "0 1"
+
 let () = Printf.(if Array.length Sys.argv > 1 then eprintf else printf) "%d examples, %d wrong\n" !ran !bad; if !bad > 0 then exit 1

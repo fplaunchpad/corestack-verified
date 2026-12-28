@@ -32,7 +32,7 @@ let rec (share_low @ total) (l : {l : t list | are_shares l}) (i : t) : {u : uni
 let[@def] shares_good (s : shares) = are_shares s.k && are_shares s.kr && are_shares s.krz
 let (three_are @ total) (s : {s : shares | shares_good s}) (i : t) : {u : unit | match all_three s i, item (sums_of s.k s.kr s.krz) i with Some v, Some w -> v = w | None, Some w -> w = -1Z | None, None -> true | Some _, None -> false} =
   shares_good_def s; all_three_def s i; sums_are s.k s.kr s.krz i; share_low s.k i; share_low s.kr i; share_low s.krz i
-let (best_told @ total) (score : score) (s : {s : shares | shares_good s}) (j : t) : {which : t | best_says score s (best_year score s) which j} =
+let (best_told @ total) (score : score) (s : {s : shares | shares_good s}) (j : t @ ghost) : {which : t | best_says score s (best_year score s) which j} @ real =
   let y = ghost_ (best_year score s) in
   let which = (match score with Sum -> 0Z | Lead -> if 0Z < (top s.krz).score then 1Z else if 0Z < (top s.kr).score then 2Z else 3Z) in
   ghost_ (best_year_def score s; best_says_def score s y which j;
@@ -59,15 +59,15 @@ let rec (years_true @ total) (score : score) (l : shares list) : {u : unit | tru
   match l with [] -> () | s :: rest -> years_true score rest; best_year_def score s; top_true (sums_of s.k s.kr s.krz); top_true s.krz; top_true s.kr; top_true s.k
 
 (* The number of the item that gives the highest score, or -1 when that is [best]. *)
-let rec (highest_at @ total) (l : year list) (best : {b : year | 0Z <= b.score}) (j : t) :
+let rec (highest_at @ total) (l : year list) (best : {b : year | 0Z <= b.score}) (j : t @ ghost) :
     {b : t | let y = highest l best in best.score <= y.score && (if b = -1Z then y === best else 0Z <= b && item l b === Some y && best.score < y.score)
-      && (match item l j with Some v -> v.score <= y.score && (b <= j || v.score < y.score) | None -> true)} =
+      && (match item l j with Some v -> v.score <= y.score && (b <= j || v.score < y.score) | None -> true)} @ real =
   ghost_ (highest_def l best; item_def l j; item_def l 0Z);
   match l with
   | [] -> -1Z
   | y :: rest ->
     let next = if best.score < y.score then y else best in
-    let b = highest_at rest next (j - 1Z) in ghost_ (item_def l (b + 1Z));
+    let b = highest_at rest next (ghost_ (j - 1Z)) in ghost_ (item_def l (b + 1Z));
     if b <> -1Z then b + 1Z else if best.score < y.score then 0Z else -1Z
 let rec (tally_is @ total) (y : t) (l : year list) : {u : unit | tally y l = votes y l && 0Z <= votes y l} = tally_def y l; votes_def y l; match l with [] -> () | _ :: rest -> tally_is y rest
 let rec (last_is @ total) (l : year list) (y : t) : {u : unit | -1Z <= last_year l && (y <= last_year l || votes y l = 0Z)} =
@@ -77,7 +77,7 @@ let rec (counts_are @ total) (y : t) (last : t) (l : year list) (i : t) : {u : u
 [@@decreases if last < y then 0Z else last - y + 1Z]
 let rec (true_item @ total) (l : {l : year list | true_years l}) (i : t) : {u : unit | match item l i with Some y -> (y.year = -1Z && y.score = 0Z) || (0Z <= y.year && 0Z < y.score) | None -> true} =
   true_years_def l; item_def l i; match l with [] -> () | _ :: rest -> true_item rest (i - 1Z)
-let (layer_told @ total) (layer : layer) (l : {l : year list | true_years l}) (j : t) : {b : t | layer_says layer l (layer_year layer l) b j} =
+let (layer_told @ total) (layer : layer) (l : {l : year list | true_years l}) (j : t @ ghost) : {b : t | layer_says layer l (layer_year layer l) b j} @ real =
   let y = ghost_ (layer_year layer l) in
   let b = (match layer with Top -> ghost_ (no_year_def ()); highest_at l (no_year ()) j | Votes -> 0Z) in
   ghost_ (layer_year_def layer l; layer_says_def layer l y b j;

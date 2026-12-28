@@ -54,7 +54,7 @@ let[@def] run_refused (q : question) (f : t) (w : fault_place) (w' : fault_place
 (* {1 The numbers for one body}  What shows them to be right: places in the body, in a list of lines or features, and what the
    distances are measured with. [root] is the root under the scales, or in section 6 the list that decides. *)
 
-type proof = { a : place; b : place; i : t; v : place; why : common; centre : corner; k : scales; root : t; river : match_ option; canal : match_ option; seen1 : seen; seen2 : seen }
+type proof = { a : place; b : place; i : t; v : place; why : common; centre : corner; k : scales; root : t; river : match_ option; canal : match_ option; near : square; to_river : gap; to_canal : gap; seen1 : seen; seen2 : seen }
 type others = { any : any; seen : seen }
 
 let[@def] truth (b : bool) = if b then 1Z else 0Z
@@ -79,12 +79,13 @@ let[@def] kind_number (q : types) (body : outline) (r : type_row) (z : proof) (x
   if r.kind = 1Z then (match z.river with Some m -> says (River m) && r.index = m.index && r.r1 = m.feature.f1 && r.r2 = m.feature.f2 && r.r3 = m.feature.f3 && r.c1 = -1Z && r.c2 = -1Z && r.c3 = -1Z && far m | None -> false)
   else if r.kind = 2Z then (match z.canal with Some m -> says (Canal m) && r.index = m.index && r.r1 = -1Z && r.r2 = -1Z && r.r3 = -1Z && r.c1 = m.feature.f1 && r.c2 = m.feature.f2 && r.c3 = m.feature.f3 && far m | None -> false)
   else no_match r && (if r.kind = 3Z then says Individual else r.kind = 0Z && says Unknown))
-let[@def] type_says (q : types) (body : outline) (r : type_row) (z : proof) (o : others) : bool @ ghost = ghost_ (
+(* [j] is the number of any other river or canal, and [z.to_river] and [z.to_canal] say how far it is. *)
+let[@def] type_says (q : types) (body : outline) (r : type_row) (j : t) (z : proof) (o : others) : bool @ ghost = ghost_ (
   let u = q.t_unit in let x = o.any in let rivers = listed_items q.rivers in let canals = listed_items q.canals in
   let own (f : t) = centred_refused u body f z.a z.b x.v' x.w' z.centre in
   if r.why = 0Z then
     own 0Z && feature_refused u rivers 0Z z.i z.v x && feature_refused u canals 0Z z.i z.v x && are_scales 1_000_000_000Z z.centre.y z.k z.root
-    && match_says z.k u q.t_limit q.pick q.unnamed body rivers z.river x.j' && match_says z.k u q.t_limit q.pick q.unnamed body canals z.canal x.j'
+    && match_says z.k u q.t_limit q.pick q.unnamed body rivers z.river j z.to_river x && match_says z.k u q.t_limit q.pick q.unnamed body canals z.canal j z.to_canal x
     && kind_number q body r z x && r.sure = truth z.k.sure
   else
     r.kind = -1Z && no_match r && r.sure = -1Z
@@ -128,21 +129,23 @@ let[@def] water_row_says (q : water_near) (r : water_row) (z : proof) (x : any) 
         else r.how = 0Z && says None_near && r.mm = -1Z && r.row = -1Z && r.col = -1Z && r.x = -1Z && r.y = -1Z))
 
 (* index, why, distance *)
-let[@def] is_near_point (k : scales) (u : t) (limit : t) (p : corner) (o : outline) : square option =
-  match distance k o (Line [ [ p ] ]) with Some d -> if in_metres limit u d then Some d else None | None -> None
 let[@def] shed_says (k : scales) (u : t) (p : corner) (limit : t) (o : outline) (why : t) (mm : t) (z : proof) (x : any) : bool @ ghost = ghost_ (
   if why = 0Z then
     body_refused u o 0Z z.a z.b x.v' x.w'
-    && (match is_near_point k u limit p o with Some d -> distance_says k o (Line [ [ p ] ]) (Some d) z.why x.v' x.in' x.i' x.j' && is_length u d mm | None -> false)
+    && distance_says k o (Line [ [ p ] ]) (Some z.near) z.why x.v' x.in' x.i' x.j' && in_metres limit u z.near && is_length u z.near mm
   else mm = -1Z && body_refused u o why z.a z.b x.v' x.w')
 let[@def] watershed_row (q : watersheds) (index : t) (why : t) (mm : t) (z : proof) (x : any) : bool @ ghost = ghost_ (
   match item q.watersheds index with Some o -> shed_says z.k q.s_unit q.s_point q.s_limit o why mm z x | None -> false)
 
-(* {1 All numbers of an answer}  [n] is any number of a body, or of an entry of section 9. The numbers of body [n] begin after those of
-   the [n] bodies before it, and after the last body comes nothing. *)
+(* {1 All numbers of an answer}  What is asked about, each any number: [n] of a body, or of an entry of section 9;
+   [m] of a watershed; [f] of a river or canal that may be nearer. [z] shows the answer to be right for these three, and is the same for
+   all places [o] that are then tried. The numbers of body [n] begin after those of the [n] bodies before it, and after the last body
+   comes nothing. *)
 
+type numbers = { body_no : t; shed_no : t; other_no : t }
 let[@def] ended (n : t) (l : t list) = n < 0Z || is_empty l
-let[@def] says (q : question) (l : t list) (n : t) (z : proof) (o : others) : bool @ ghost = ghost_ (
+let[@def] says (q : question) (l : t list) (which : numbers) (z : proof) (o : others) : bool @ ghost = ghost_ (
+  let n = which.body_no in let m = which.shed_no in let f = which.other_no in
   match q with
   | Drainage q ->
     (match item q.d_bodies n, after_first l (2Z * n) with Some b, why :: touch :: _ -> drainage_row q.d_unit q.lines b why touch z o | Some _, _ -> false | None, rest -> ended n rest)
@@ -151,7 +154,7 @@ let[@def] says (q : question) (l : t list) (n : t) (z : proof) (o : others) : bo
      | rivers :: canals :: l ->
        rivers = truth (is_present q.rivers) && canals = truth (is_present q.canals)
        && (match item q.t_bodies n, after_first l (11Z * n) with
-           | Some b, why :: kind :: index :: r1 :: r2 :: r3 :: c1 :: c2 :: c3 :: mm :: sure :: _ -> type_says q b { why; kind; index; r1; r2; r3; c1; c2; c3; mm; sure } z o
+           | Some b, why :: kind :: index :: r1 :: r2 :: r3 :: c1 :: c2 :: c3 :: mm :: sure :: _ -> type_says q b { why; kind; index; r1; r2; r3; c1; c2; c3; mm; sure } f z o
            | Some _, _ -> false | None, rest -> ended n rest)
      | _ -> false)
   | Largest q ->
@@ -177,10 +180,10 @@ let[@def] says (q : question) (l : t list) (n : t) (z : proof) (o : others) : bo
        && (match after_first l (3Z * n) with
            | index :: why :: mm :: more -> n < 0Z || (watershed_row q index why mm z o.any && (match more with next :: _ -> index < next | [] -> true))
            | rest -> ended n rest)
-       (* Any watershed has an entry, number [z.i], or is neither. *)
-       && (match item q.watersheds o.any.n' with
+       (* Watershed [m], which is any, has an entry, number [z.i], or is neither. *)
+       && (match item q.watersheds m with
            | Some w ->
-             (match after_first l (3Z * z.i) with index :: _ -> 0Z <= z.i && index = o.any.n' | [] -> false)
-             || (body_refused q.s_unit w 0Z z.a z.b o.any.v' o.any.w' && is_near_point z.k q.s_unit q.s_limit q.s_point w === None)
+             (match after_first l (3Z * z.i) with index :: _ -> 0Z <= z.i && index = m | [] -> false)
+             || (body_refused q.s_unit w 0Z z.a z.b o.any.v' o.any.w' && gap_says z.k w (Line [ [ q.s_point ] ]) z.to_river o.any && when_near q.s_limit q.s_unit z.to_river === None)
            | None -> true)
      | [] -> false))

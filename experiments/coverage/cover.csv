@@ -29,7 +29,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 27,well-depth-change,"water: runoff, balance, wells",proved,wells,more general,0
 28,five-year-net-well-depth,"water: runoff, balance, wells",proved,wells,more general,0
 29,mws-centroid,"water: runoff, balance, wells",proved,zones,absent,0
-30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",open,,more general,1
+30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",proved,near,more general,1
 31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
 32,drainage-density,misc layers,open,,partly,0
 33,landsat-indices,evapotranspiration,outside,,outside,1
@@ -137,8 +137,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 135,area-ored-reconstruction,surface water bodies,proved,A,more general,0
 136,waterbody-watershed-uid,surface water bodies,partly,C,absent,1
 137,waterbody-max-stream-order,shared helpers,open,,more general,0
-138,waterbody-on-drainage,"water rejuvenation, zones",open,,absent,0
-139,waterbody-type,surface water bodies,open,,absent,0
+138,waterbody-on-drainage,"water rejuvenation, zones",proved,near,absent,0
+139,waterbody-type,surface water bodies,proved,near,absent,0
 140,waterbody-villages,surface water bodies,partly,C,absent,0
 141,census-area-fallback,surface water bodies,proved,C,more general,0
 142,census-waterbody-matching,surface water bodies,partly,C,absent,0
@@ -149,11 +149,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 147,hydrological-year-window,"water rejuvenation, zones",proved,zones,more general,0
 148,zoi-ndvi-series,"water rejuvenation, zones",outside,,outside,1
 149,ndmi-ring-profile,"water rejuvenation, zones",outside,,outside,1
-150,waterbody-wettest-year,"water rejuvenation, zones",open,,absent,1
-151,farthest-boundary-point,"water rejuvenation, zones",open,,absent,1
+150,waterbody-wettest-year,"water rejuvenation, zones",proved,near,absent,1
+151,farthest-boundary-point,"water rejuvenation, zones",proved,near,absent,1
 152,ndmi-slope-zoi,"water rejuvenation, zones",outside,,outside,0
-153,nearest-water-pixel,"water rejuvenation, zones",open,,absent,0
-154,watersheds-near-point,"water rejuvenation, zones",open,,absent,1
+153,nearest-water-pixel,"water rejuvenation, zones",proved,near,absent,0
+154,watersheds-near-point,"water rejuvenation, zones",proved,near,absent,1
 155,class-masked-ndvi-series,misc layers,outside,,outside,1
 156,ndvi-series-yearly-windows,misc layers,open,,more general,0
 157,drainage-density,clart,open,,partly,0

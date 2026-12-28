@@ -187,7 +187,7 @@ let (wide_told @ total) (u : t) (o : outline) : {w : two_places | narrow u (outl
 
 (* {2 The reasons in their order} *)
 
-let (body_told @ total) (u : t) (o : outline) (v' : place) (w' : place) : {w : two_places | body_refused u o (body_fault u o) w.v1 w.v2 v' w'} =
+let (body_told @ total) (u : t) (o : outline) (v' : place @ ghost) (w' : place @ ghost) : {w : two_places | body_refused u o (body_fault u o) w.v1 w.v2 v' w'} @ real =
   let one (w : place) : {r : two_places | r.v1 === w} = { v1 = w; v2 = nowhere } in
   let r = (if no_part o then one (lacks_told o) else if not (rings_have_three o) then one (short_told o) else if not (outline_in_range u o) then one (strays_told u o) else wide_told u o) in
   ghost_ (body_fault_def u o; body_refused_def u o (body_fault u o) r.v1 r.v2 v' w';
@@ -199,7 +199,7 @@ let rec (no_corner_at @ total) (l : runs) : {q : t | runs_have_corners l || (mat
   match l with [] -> 0Z | r :: rest -> ghost_ (is_empty_def r); (match r with [] -> 0Z | _ -> let q = no_corner_at rest in ghost_ (item_def l (q + 1Z); item_def rest q); q + 1Z)
 let rec (all_corners @ total) (l : {l : runs | runs_have_corners l}) (q : t) : {u : unit | match item l q with Some r -> not (is_empty r) | None -> true} =
   runs_have_corners_def l; item_def l q; match l with [] -> () | r :: rest -> is_empty_def r; all_corners rest (q - 1Z)
-let (shape_told @ total) (u : t) (s : shape) (v' : place) : {v : place | shape_refused u s (shape_fault u s) v v'} =
+let (shape_told @ total) (u : t) (s : shape) (v' : place @ ghost) : {v : place | shape_refused u s (shape_fault u s) v v'} @ real =
   ghost_ (shape_fault_def u s);
   match s with
   | Line l ->
@@ -264,7 +264,7 @@ let (centre_is @ total) (u : {u : t | 0Z < u}) (o : {o : outline | 0Z < (of_outl
   let s = of_outline o in let c = centre u s in
   parts_are o; same_def (parts_sum o) s; is_centre_def u o c; centre_def u s; billion_def ();
   let d = 3Z * s.sa * u in let _ : {v : unit | 0Z < d} = () in nearest_is (billion () * s.sx) d; nearest_is (billion () * s.sy) d
-let (centred_told @ total) (u : {u : t | 0Z < u}) (o : outline) (v' : place) (w' : place) : {w : two_places | centred_refused u o (centred_fault u o) w.v1 w.v2 v' w' (centre u (of_outline o))} =
+let (centred_told @ total) (u : {u : t | 0Z < u}) (o : outline) (v' : place @ ghost) (w' : place @ ghost) : {w : two_places | centred_refused u o (centred_fault u o) w.v1 w.v2 v' w' (centre u (of_outline o))} @ real =
   let w = body_told u o v' w' in
   ghost_ (let s = of_outline o in let c = centre u s in
     centred_fault_def u o; centred_refused_def u o (centred_fault u o) w.v1 w.v2 v' w' c; body_fault_def u o; parts_are o; same_def (parts_sum o) s; billion_def ();

@@ -351,7 +351,7 @@ let (pair_least @ total) (s : side) (r : side) (d : {d : square | is_square d &&
   apart_is s r; apart_says_def s r a; not_nearer_def s r d; at_least_def a d; is_square_def a; is_square_def d;
   to_side_is s.a r; to_side_is s.b r; to_side_is r.a s; to_side_is r.b s;
   if crosses s r then () else begin through (end_square s.a r) a d; through (end_square s.b r) a d; through (end_square r.a s) a d; through (end_square r.b s) a d end
-let (distance_is @ total) (k : scales) (body : outline) (s : shape) (at : place) (w : witness) (i : t) (j : t) : {why : common | distance_says k body s (distance k body s) why at w i j} =
+let (distance_is @ total) (k : scales) (body : outline) (s : shape) (at : place @ ghost) (w : witness @ ghost) (i : t @ ghost) (j : t @ ghost) : {why : common | distance_says k body s (distance k body s) why at w i j} @ real =
   let why = distance_told k body s in
   ghost_ (
     let l = outline_sides body in let m = shape_sides s in

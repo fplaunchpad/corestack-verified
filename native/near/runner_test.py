@@ -41,6 +41,8 @@ def exact():
     # exact bytes: no line, an empty line, no last line end, two line ends, bytes above 127
     same(call(''), '', 'an empty file'); same(call('\n'), '2\n', 'a line end'); same(call(one), right + '\n', 'no last line end'); same(call(one + '\n\n' + one), f'{right}\n2\n{right}\n', 'an empty line')
     same(call(b'5 1 0 0\xc2\xa0\n\x00\n\xef\xbb\xbf5 1 0 0\n'), '1\n1\n1\n', 'other bytes'); same(call(b'\xef\xbb\xbf5 1 0 0'), '1\n', 'a byte order mark'); same(call('5 1 0 0\r\n5 1 0 0\r\n'), '0\n0\n', 'returns'); same(call('5 1 0 0\n-'), '0\n1\n', 'a minus at the end')
+    # no line is passed over: neither one that looks like a remark nor one of blanks alone
+    same(call('# bodies\n5 1 0 0\n#\n'), '1\n0\n1\n', 'a line that begins with #'); same(call(' \n5 1 0 0\n\t\r\n  '), '2\n0\n2\n2\n', 'a line of blanks')
     # each byte between two numbers, in place of a number, and at the end
     for v in range(256):
         c = bytes([v]); gap = v in (9, 13, 32); digit = 48 <= v <= 57
@@ -81,6 +83,9 @@ def files():
     OUT.unlink(); OUT.mkdir(); call(one, 3); OUT.rmdir(); IN.write_text(one); r = os.open(IN.parent, os.O_RDONLY); w = subprocess.run([RUN, IN, OUT], stdout=r, stderr=subprocess.PIPE); same(w.returncode, 3, 'no standard output')
     # without a standard error the message is lost and the exit code is not
     for words, code in ([IN.parent / 'none', OUT], 3), ([IN], 1): same(subprocess.run([RUN, *words], stdout=subprocess.DEVNULL, preexec_fn=lambda: os.close(2)).returncode, code, f'exit code without a standard error, {len(words)} words')
+    # OUT itself is written: a link stays a link, a device is written to, and no other file is made beside it
+    real = OUT.parent / 'real'; real.write_bytes(b'old'); OUT.unlink(missing_ok=True); OUT.symlink_to(real); same(call(one), right + '\n', 'a link as OUT'); same((OUT.is_symlink(), real.read_text(), sorted(p.name for p in OUT.parent.iterdir())), (True, right + '\n', ['in', 'out', 'real']), 'the files after a link as OUT'); OUT.unlink(); real.unlink()
+    r = subprocess.run([RUN, IN, '/dev/stdout'], capture_output=True); same((r.returncode, r.stdout), (0, (right + '\ndone\n').encode()), f'a pipe as OUT, {r.stderr!r}')
     # IN and OUT are one file, and IN is a pipe that gives more than it can hold at once
     IN.write_text((one + '\n') * 3)
     r = subprocess.run([RUN, IN, IN], capture_output=True); same((r.returncode, r.stdout, IN.read_text()), (0, b'done\n', (right + '\n') * 3), 'one file for both')

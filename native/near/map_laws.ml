@@ -43,8 +43,8 @@ let (larger_is @ total) (m : map) (v : t) (best : t option) :
   larger_def m v best; is_missing_def m v
 let[@def] at_least_as (a : t option) (b : t option) = match a, b with _, None -> true | None, Some _ -> false | Some v, Some w -> w <= v
 
-let rec (fine_is @ total) (small : grid) (m : {m : map | grid_good m.grid}) (l : pixel list) (best : t option) (o : seen) :
-    {s : seen | let v = largest_fine small m l best in at_least_as v best && at_least_as v (fine_value small m l o) && (v === best || (match v with Some _ -> fine_value small m l s === v | None -> false))} =
+let rec (fine_is @ total) (small : grid) (m : {m : map | grid_good m.grid}) (l : pixel list) (best : t option) (o : seen @ ghost) :
+    {s : seen | let v = largest_fine small m l best in at_least_as v best && at_least_as v (fine_value small m l o) && (v === best || (match v with Some _ -> fine_value small m l s === v | None -> false))} @ real =
   let v = ghost_ (largest_fine small m l best) in
   ghost_ (largest_fine_def small m l best; at_least_as_def v best; at_least_as_def v (fine_value small m l o); fine_value_def small m l o; item_def l o.n);
   match l with
@@ -54,7 +54,7 @@ let rec (fine_is @ total) (small : grid) (m : {m : map | grid_good m.grid}) (l :
     let c' = (if m.grid.dx <= 0Z then 0Z else (q.x - 2Z * m.grid.x0) / (2Z * m.grid.dx)) in let r' = (if m.grid.dy <= 0Z then 0Z else (2Z * m.grid.y0 - q.y) / (2Z * m.grid.dy)) in
     let here = { n = 0Z; r = r'; c = c' } in
     let next = (match at_point m q with None -> best | Some w -> larger m w best) in
-    let o' = { o with n = o.n - 1Z } in
+    let o' = ghost_ { o with n = o.n - 1Z } in
     let s = fine_is small m rest next o' in let s' = { s with n = s.n + 1Z } in
     ghost_ (grid_good_def m.grid; middle_is small p.row p.col; place_is m q o.r o.c; at_point_def m q; (match at_point m q with Some w -> larger_is m w best | None -> ());
       pixel_has_def m r' c' q; (match place_of m q with Some i -> index_up r' m.cols c'; nth_is m.values i | None -> ());
@@ -80,15 +80,15 @@ let rec (part_twice @ total) (p : corner) (l : runs) : {u : unit | met p (part_s
     part_twice p rest; ring_sides_def r; ring_sides_def (doubled_run r); doubled_run_def r;
     met_append p (ring_sides (doubled_run r)) (part_sides (doubled_runs rest)); met_twice_append p (ring_sides r) (part_sides rest);
     (match r with [] -> () | a :: more -> met_twice_is p more a a)
-let rec (half_open_is @ total) (p : corner) (o : outline) (n : t) :
+let rec (half_open_is @ total) (p : corner) (o : outline) (n : t @ ghost) :
     {i : t | (match item o n with Some l -> half_open p (doubled o) || not (odd (met_twice p (part_sides l))) | None -> true)
-      && (not (half_open p (doubled o)) || (match item o i with Some l -> odd (met_twice p (part_sides l)) | None -> false))} =
+      && (not (half_open p (doubled o)) || (match item o i with Some l -> odd (met_twice p (part_sides l)) | None -> false))} @ real =
   ghost_ (doubled_def o; half_open_def p (doubled o); item_def o n; item_def o 0Z);
   match o with
   | [] -> 0Z
   | l :: rest ->
     ghost_ (odd_rings_is p (doubled_runs l); part_twice p l);
-    if in_odd_rings p (doubled_runs l) then 0Z else begin let i = half_open_is p rest (n - 1Z) in ghost_ (item_def o (i + 1Z); item_def rest i); i + 1Z end
+    if in_odd_rings p (doubled_runs l) then 0Z else begin let i = half_open_is p rest (ghost_ (n - 1Z)) in ghost_ (item_def o (i + 1Z); item_def rest i); i + 1Z end
 
 (* One step on in a row, or to the start of the next. *)
 let (one_less @ total) (r : t) (c : t) (r' : t) (c' : t) (cols : t) : {u : unit | (r' - (r + 1Z)) * cols + (c' - 0Z) = (r' - r) * cols + (c' - (cols - 1Z)) - 1Z} = ()
@@ -96,21 +96,21 @@ let (one_less @ total) (r : t) (c : t) (r' : t) (c' : t) (cols : t) : {u : unit 
 let (same_step @ total) (r : t) (c : t) (r' : t) (c' : t) (cols : {n : t | 0Z < n && 0Z <= c && c < n && 0Z <= c' && c' < n}) : {u : unit | (r' - r) * cols + (c' - c) <> 0Z || (r = r' && c = c')} =
   if r < r' then times_up 1Z (r' - r) cols else if r' < r then times_up (r' - r) (-1Z) cols else ()
 let rec (before_all @ total) (l : t list) (i : t) : {u : unit | 0Z <= i || item l i === None} = item_def l i
-let rec (coarse_is @ total) (o : outline) (m : map) (r : t) (c : {c : t | 0Z <= c}) (l : {l : t list | c < m.cols || l === []}) (best : t option) (z : seen) :
+let rec (coarse_is @ total) (o : outline) (m : map) (r : t) (c : {c : t | 0Z <= c}) (l : {l : t list | c < m.cols || l === []}) (best : t option) (z : seen @ ghost) :
     {s : seen | let v = largest_coarse (doubled o) m r c l best in at_least_as v best
       && (match item l ((z.r - r) * m.cols + (z.c - c)), item o z.n with
           | Some w, Some part when 0Z <= z.c && z.c < m.cols && odd (met_twice (twice_middle m.grid z.r z.c) (part_sides part)) && not (is_missing m w) -> at_least_as v (Some w)
           | _ -> true)
       && (v === best || (match v, item o s.n, item l ((s.r - r) * m.cols + (s.c - c)) with
-          | Some v, Some part, Some w -> v = w && not (is_missing m v) && 0Z <= s.c && s.c < m.cols && odd (met_twice (twice_middle m.grid s.r s.c) (part_sides part)) | _ -> false))} =
+          | Some v, Some part, Some w -> v = w && not (is_missing m v) && 0Z <= s.c && s.c < m.cols && odd (met_twice (twice_middle m.grid s.r s.c) (part_sides part)) | _ -> false))} @ real =
   let v = ghost_ (largest_coarse (doubled o) m r c l best) in
   let k = ghost_ ((z.r - r) * m.cols + (z.c - c)) in
   ghost_ (largest_coarse_def (doubled o) m r c l best; at_least_as_def v best; item_def l k);
   match l with
-  | [] -> z
+  | [] -> { n = 0Z; r = 0Z; c = 0Z }
   | w :: rest ->
     let p = middle m.grid r c in
-    let i = half_open_is p o z.n in
+    let i = half_open_is p o (ghost_ z.n) in
     let next = if half_open p (doubled o) then larger m w best else best in
     ghost_ (middle_is m.grid r c; larger_def m w best; at_least_as_def next best; item_def l 0Z);
     let s = (if c + 1Z < m.cols then begin
@@ -126,8 +126,8 @@ let rec (coarse_is @ total) (o : outline) (m : map) (r : t) (c : {c : t | 0Z <= 
 (* With the whole map to go through, a column number is in range unless the map has no numbers. *)
 let (whole_map @ total) (m : {m : map | Place_laws.filled m}) : {u : unit | 0Z < m.cols || m.values === []} =
   Place_laws.filled_def m
-let (coarse_told @ total) (o : outline) (m : {m : map | Place_laws.filled m}) (z : seen) :
-    {s : seen | is_largest (largest_coarse (doubled o) m 0Z 0Z m.values None) (coarse_value o m s) (coarse_value o m z)} =
+let (coarse_told @ total) (o : outline) (m : {m : map | Place_laws.filled m}) (z : seen @ ghost) :
+    {s : seen | is_largest (largest_coarse (doubled o) m 0Z 0Z m.values None) (coarse_value o m s) (coarse_value o m z)} @ real =
   let v = ghost_ (largest_coarse (doubled o) m 0Z 0Z m.values None) in
   ghost_ (whole_map m); let s = coarse_is o m 0Z 0Z m.values None z in
   ghost_ (let look (s : seen) : {u : unit | coarse_value o m s === (match item o s.n, item m.values ((s.r - 0Z) * m.cols + (s.c - 0Z)) with
@@ -138,8 +138,8 @@ let (coarse_told @ total) (o : outline) (m : {m : map | Place_laws.filled m}) (z
 let (tile_is @ total) (g : grid) (p : pixel) : {u : unit | square_of g p === tile g p} =
   square_of_def g p; tile_def g p; let _ : {u : unit | (p.col + 1Z) * g.dx = p.col * g.dx + g.dx} = () in let _ : {u : unit | (p.row + 1Z) * g.dy = p.row * g.dy + g.dy} = () in ()
 let rec (tiles_are @ total) (g : grid) (l : pixel list) : {u : unit | squares g l === tiles g l} = squares_def g l; tiles_def g l; match l with [] -> () | p :: rest -> tile_is g p; tiles_are g rest
-let (largest_told @ total) (f : fineness) (small : grid) (m : {m : map | grid_good m.grid && Place_laws.filled m}) (b : body) (z : seen) :
-    {s : seen | largest_says f small m b (Question_spec.largest_of f small m b) s z} =
+let (largest_told @ total) (f : fineness) (small : grid) (m : {m : map | grid_good m.grid && Place_laws.filled m}) (b : body) (z : seen @ ghost) :
+    {s : seen | largest_says f small m b (Question_spec.largest_of f small m b) s z} @ real =
   let v = ghost_ (Question_spec.largest_of f small m b) in
   ghost_ (Question_spec.largest_of_def f small m b; drawn_def small b);
   let s = (match f, b with
