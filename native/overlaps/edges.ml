@@ -4,8 +4,8 @@ let u = 10_000_000_000
 let failed = ref 0 and done_ = ref 0
 let run text =
   let back = ref [] in String.iter (fun c -> back := Char.code c :: !back) text;
-  List.concat_map (List.map (fun line -> String.concat " " (List.map (fun (w : Program.item) ->
-    match w with Name s -> s | Digits l -> String.concat "" (List.map (fun c -> String.make 1 (Char.chr c)) l)) line))) (Program.run !back).pages
+  let out = String.concat "" (List.map (fun c -> String.make 1 (Char.chr c)) (Program.run !back).written_text) in
+  match List.rev (String.split_on_char '\n' out) with "" :: l -> List.rev l | _ -> ["no line feed at the end"]
 (* The lines that are wanted are among those that are given, or with [all] they are all. *)
 let check ?(all = false) name text wanted =
   incr done_; let got = run text in
@@ -83,12 +83,13 @@ let () =
 
   let rocks by l = ask ("rocks 14 by-" ^ by) l the_w [] in
   let l29 = [p 2 0 (t 3); p 2 (t 3) (t 6); p 14 (t 6) one] in
-  check "29, rock" (rocks "rock" l29) ["1 rock 2 5760713074 600000"; "1 rock 14 3840475382 400000"; "1 none 0"; "1 dominant 2 5760713074 600000"; "1 tie no"; "1 class hard-rock"] ~all:true;
+  check "29, rock" (rocks "rock" l29) ["1 rock 2 5760713074 600000"; "1 rock 14 3840475382 400000"; "1 none 0"; "1 double 0"; "1 dominant 2 5760713074 600000"; "1 tie no"; "1 class hard-rock"] ~all:true;
   check "29, polygon" (rocks "polygon" l29) ["1 dominant 14 3840475382 400000"; "1 class alluvium"];
   List.iter (fun by ->
     check ("30, " ^ by) (rocks by [p 0 0 (t 7); p 14 (t 7) (t 9)]) ["1 rock 14 1920237691 200000"; "1 none 800000"; "1 class alluvium"];
-    check ("31, " ^ by) (rocks by [p 0 0 one]) ["1 none 1000000"; "1 class no-data"] ~all:true) ["rock"; "polygon"];
-  check "32" (rocks "rock" [p 2 0 (t 6); p 2 0 (t 6); p 14 (t 6) one]) ["1 rock 2 5760713074 600000"; "1 rock 14 3840475382 400000"; "1 none 0"; "1 class hard-rock"];
+    check ("31, " ^ by) (rocks by [p 0 0 one]) ["1 none 1000000"; "1 double 0"; "1 class no-data"] ~all:true) ["rock"; "polygon"];
+  check "32" (rocks "rock" [p 2 0 (t 6); p 2 0 (t 6); p 14 (t 6) one]) ["1 rock 2 5760713074 600000"; "1 rock 14 3840475382 400000"; "1 none 0"; "1 double 0"; "1 class hard-rock"];
+  check "rocks that overlap" (rocks "rock" [p 2 0 (t 6); p 14 (t 4) one]) ["1 none 0"; "1 double 200000"; "1 tie yes"];
 
   let half x = 500_000_000 + (d 0 x) in
   let map rows = Printf.sprintf "map %d %d %d %d 2 3 1 %s" x0 (d 13 3) (d 0 1) (d 0 1) (String.concat " " (List.map (fun r -> "row " ^ r) rows)) in
@@ -130,7 +131,7 @@ let () =
   check "stage, enough" (stage ~enough:"7 10" [p 3 0 (t 3); p 2 (t 3) one]) ["1 class 2"];
   check "stage, not enough" (stage ~enough:"7000001 10000000" [p 3 0 (t 3); p 2 (t 3) one]) ["1 class 0"] ~all:true;
   check "villages" (ask "villages" [p 0 0 (t 1); p 621738 (t 1) (t 5); p 621739 (t 1) (t 5); p 5 (t 9) (t 9 + 1)] the_w [])
-    ["1 area 960119"; "1 village 621738 384048 400000"; "1 village 621739 384048 400000"] ~all:true;
+    ["1 area 960119"; "1 village 621738 384048 400000"; "1 village 621739 384048 400000"; "1 double 400000"] ~all:true;
 
   (* {1 Refusals, and both sides of each limit} *)
   let refused name why text = check name text ["refused " ^ why] ~all:true in
@@ -173,4 +174,30 @@ let () =
      "shares steps 1.5"; "Shares steps 1"; "shares steps 1 map 0 0 1 1 1 1 1 row 1"; "shares steps 1 row 1"; "intensity 0 1 steps 1"; "shares by-rock steps 1"];
   check "blanks and signs" "\tshares \r\n steps\n00100  shape part ring 0 0 +" ["refused unreadable"];
   check "blanks" "\tshares \r\n steps\n00100  shape part ring -0 0 1 0 1 1\n" ["1 open 1000000"];
+  (* {1 Ties, limits and texts on a plain square} *)
+  let u2 = 1_000_000 in let bx a b = Printf.sprintf "ring %d 0 %d 0 %d 1000000 %d 1000000" a b b a in
+  let sh = "shape part " ^ bx 0 u2 in let pl k a b = Printf.sprintf " polygon %d part %s " k (bx (a * 10_000) (b * 10_000)) in
+  let mp per v = Printf.sprintf " map 0 1000000 500000 1000000 1 2 %d row %s" per v in
+  let two = pl 2 0 50 ^ pl 14 50 100 in
+  check "tie of rocks" ("rocks 14 by-rock steps 1000000" ^ two ^ sh) ["1 tie yes"]; check "tie of polygons" ("rocks 14 by-polygon steps 1000000" ^ two ^ sh) ["1 tie yes"];
+  check "tie of a stage" ("stage 0 1 steps 1000000" ^ two ^ sh) ["1 tie yes"];
+  List.iter (fun c -> refused ("limit of " ^ c) "limit" (Printf.sprintf "%s steps 1000000 %s %s" c sh (if String.length c > 8 && c.[0] <> 'y' && c.[0] <> 's' || c.[0] = 'm' then mp 1 "1 1" else "")))
+    ["list 3 2"; "yield 3 2"; "stage 3 2"; "mean 3 2"; "intensity 3 2 gap-known"];
+  List.iter (fun c -> refused ("key of " ^ c) "number" (Printf.sprintf "%s steps 1000000 %s %s" c (pl 1_000_000_001 0 50) sh)) ["rocks 14 by-rock"; "stage 0 1"; "villages"; "list 0 1"];
+  check "rock 1000000000" ("rocks 14 by-polygon steps 1000000" ^ pl 1_000_000_000 0 80 ^ pl 14 80 100 ^ sh) ["1 class hard-rock"];
+  check "enough of a year" ("intensity 1 2 gap-known steps 1000000 " ^ sh ^ mp 1 "8 0") ["1 year 1 500000 500000 10000"];
+  List.iter (fun g -> check "not enough of a year" (Printf.sprintf "intensity 500001 1000000 gap-%s steps 1000000 %s %s" g sh (mp 1 "8 0")) ["1 year 1 500000 - -"]) ["known"; "zero"];
+  check "mean with exactly enough" ("mean 1 2 steps 1000000 " ^ sh ^ mp 1 "4 -1") ["1 known 500000"; "1 mean 40000"];
+  check "values in tenths" ("mean 0 1 steps 1000000 " ^ sh ^ mp 10 "25 25") ["1 mean 25000"];
+  check "a village of 1 m2" ("villages steps 1000000 polygon 7 part ring 0 0 900 0 900 900 0 900 " ^ sh) ["1 village 7 1 1"];
+  check "yield, overlap in the known part" ("yield 1 2 steps 1000000" ^ pl 300 0 60 ^ pl 300 0 60 ^ sh) ["1 over-known 30000"];
+  check "degrees at 20" "shares degrees 100 polygon 1 part ring 0 199900 1 199900 1 200000 0 200000 shape part ring 0 199900 1 199900 1 200100 0 200100" ["1 open 500000"];
+  List.iter (fun t -> refused ("the text " ^ t) "unreadable" t)
+    ["shares steps 10:"; "shares steps 1,0"; "shares steps 1 polygon 1 2 part"; "shares steps 1 shape part ring 0 0 1 0 1 1 7"; "shares steps 1 shape part 7 ring 0 0"; "shares steps 1 shape ring 0 0 1 0 1 1"];
+  (* {1 The order of a text}  Nothing that is read stands in a wrong place. *)
+  List.iter (fun t -> refused ("the text " ^ t) "unreadable" t)
+    ["shares ring 1 2 steps 1"; "shares part ring 1 2 steps 1"; "shares shape steps 1"; "shares steps 1 polygon 1 shape polygon 2"; "shares steps 1 shape polygon 2"; "mean 0 1 steps 1 map 0 1 1 1 1 1 1 row 1 shape";
+     "mean 0 1 steps 1 shape map 0 1 1 1 1 1 1 row 1 polygon 1"; "mean 0 1 steps 1 row 1 shape"; "mean 0 1 steps 1 map 0 1 1 1 1 1 1 ring 1 2 row 1"; "mean 0 1 steps 1 shape part map 0 1 1 1 1 1 1 ring 0 0 row 1";
+     "mean 0 1 map 0 1 1 1 1 1 1 row 1 steps 1"; "shares steps 1 gap-known"; "mean 0 1 gap-zero steps 1"; "shares\xa0steps 1"; "shares\x0bsteps 1"; "shares steps \xb1"; "shares steps 1\x00"];
+  refused "two maps for a mean" "unreadable" (ask "mean 0 1" [] [farm] [grid 0 1 1 1 1 1 1; grid 0 1 1 1 1 1 1]);
   Printf.printf "%d checks, %d failed\n" !done_ !failed; exit (if !failed = 0 then 0 else 1)

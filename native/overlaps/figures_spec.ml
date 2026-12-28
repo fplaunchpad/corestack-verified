@@ -16,6 +16,7 @@ type gap = Known | Zero
 
 (* Values as whole numbers of 1 / [per], and below 0 where there is none. *)
 type raster = { of_grid : grid; per : t; values : t list list }
+type one_map = No_raster | Raster of raster
 
 type request =
   | Shares                                        (* 5: every key that is met *)
@@ -25,7 +26,7 @@ type request =
   | Rocks of t * by                               (* 8: with the key of alluvium *)
   | Stage of fraction                             (* 9: with [enough] *)
   | Villages                                      (* 13 *)
-  | Mean of fraction * raster                     (* 11: with [enough] *)
+  | Mean of fraction * one_map                    (* 11: with [enough] *)
   | Intensity of fraction * gap * raster list     (* 12: with [enough], and one map for each year *)
 
 type input = { surface : surface; u : t; request : request; layer : polygon list; shapes : shape list }
@@ -67,12 +68,6 @@ let[@def] first (l : met list) : first option =
   | m :: later -> Some { it = m; tie = (match later with [] -> false | x :: _ -> same x.amount m.amount) }
 
 (* {1 Polygons one by one} *)
-
-(* Each polygon with its position from [k] on as its key, or 0 when its number is below [from]. *)
-let[@def] rec by_position (from : t) (k : t) (layer : polygon list) : polygon list =
-  match layer with
-  | [] -> []
-  | p :: later -> { key = (if p.key < from then 0Z else k); parts = p.parts } :: by_position from (k + 1Z) later
 
 (* The number of the polygon at position [k]. *)
 let[@def] rec number_at (k : t) (layer : polygon list) : t =
@@ -141,10 +136,10 @@ type largest = { most_is : line; most_tie : bool; is_enough : bool }
 type yields = { over_whole : t; known_share : t; over_known : t option; double_too : t }
 type main_rock = { rock : line; rock_tie : bool }
 (* The class is 0 for No Data, 1 for Alluvium and 2 for Hard-Rock. *)
-type rocks = { rocks : line list; none : t; dominant : main_rock option; rock_class : t }
+type rocks = { rocks : line list; none : t; rocks_double : t; dominant : main_rock option; rock_class : t }
 (* The class of a stage is that of its polygon, and 0 for No Data. *)
 type stage = { stage_line : line; stage_tie : bool; stage_class : t }
-type area_list = { square_metres : t; villages : village list }
+type area_list = { square_metres : t; villages : village list; villages_double : t }
 type mean_value = { known_part : t; mean : t option }
 
 type figures =
@@ -158,7 +153,7 @@ type figures =
   | Mean_is of mean_value
   | Years_are of year list
 
-(* [Unsound] is never given: lean/Layer.lean proves that [sound] and [sound_pixels] hold. *)
+(* [Unsound] is never given: lean/Layer.lean proves that [sound] and [sound_pixels] hold, and a mean without a map is refused. *)
 type answer = Out_of_range | No_area | Unsound | Figures of figures
 
 let[@def] given (s : surface) (a : fraction) : t option = match s with Steps -> Some (nearest a) | Degrees -> None
@@ -192,7 +187,7 @@ let[@def] rocks_of (s : surface) (alluvium : t) (by : by) (layer : polygon list)
     match by with
     | Rock -> (match first m.each with None -> None | Some f -> Some { k_is = f.it.of_key; k_tie = f.tie })
     | Polygon -> (match first single.each with None -> None | Some f -> Some { k_is = number_at f.it.of_key layer; k_tie = f.tie }) in
-  Rocks_are { rocks = lines_of s m.whole m.each; none = share (minus m.whole m.cover) m.whole;
+  Rocks_are { rocks = lines_of s m.whole m.each; none = share (minus m.whole m.cover) m.whole; rocks_double = share (minus (total m.each) m.cover) m.whole;
     dominant = (match dominant with None -> None | Some k -> Some { rock = line_of s m.whole { of_key = k.k_is; amount = amount_of k.k_is m.each }; rock_tie = k.k_tie });
     rock_class = (match dominant with None -> 0Z | Some k -> if k.k_is = alluvium then 1Z else 2Z) }
 
@@ -263,8 +258,8 @@ type reason =
   | Bad_limit          (* [least], [enough] or [known] is not from 0 to 1 *)
   | No_square_metres   (* villages in degrees, which have no areas *)
 
-let[@def] rasters (r : request) : raster list = match r with Mean (_, m) -> [m] | Intensity (_, _, l) -> l | _ -> []
-let[@def] needs_map (r : request) : bool = match r with Intensity _ -> true | _ -> false
+let[@def] rasters (r : request) : raster list = match r with Mean (_, m) -> (match m with No_raster -> [] | Raster m -> [m]) | Intensity (_, _, l) -> l | _ -> []
+let[@def] needs_map (r : request) : bool = match r with Mean _ | Intensity _ -> true | _ -> false
 let[@def] limit (r : request) : fraction =
   match r with
   | Largest f | Listed f | Yield f | Stage f | Mean (f, _) | Intensity (f, _, _) -> f
@@ -308,10 +303,13 @@ let[@def] for_layer (i : input) (w : shape) : answer =
   | Stage enough -> let m = measure s i.u w (by_position 0Z 1Z i.layer) in if sound m then Figures (stage_of s enough i.layer m) else Unsound
   | Villages ->
     let m = measure s i.u w i.layer in
-    if sound m then Figures (Villages_are { square_metres = metres m.whole; villages = villages_of m.whole m.each }) else Unsound
-  | Mean (enough, r) ->
-    let whole = area s i.u w in let l = pixels s i.u w r.of_grid in
-    if sound_pixels whole l then Figures (mean_of enough r whole l) else Unsound
+    if sound m then Figures (Villages_are { square_metres = metres m.whole; villages = villages_of m.whole m.each; villages_double = share (minus (total m.each) m.cover) m.whole }) else Unsound
+  | Mean (enough, m) ->
+    (match m with
+     | No_raster -> Unsound     (* [refusal] has refused it *)
+     | Raster r ->
+       let whole = area s i.u w in let l = pixels s i.u w r.of_grid in
+       if sound_pixels whole l then Figures (mean_of enough r whole l) else Unsound)
   | Intensity (enough, gap, maps) ->
     let whole = area s i.u w in
     let l = (match maps with [] -> [] | m :: _ -> pixels s i.u w m.of_grid) in

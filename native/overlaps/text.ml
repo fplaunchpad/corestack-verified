@@ -96,11 +96,11 @@ let[@def] word_of (w : text) : word =
 type state = {
   numbers : Bigint.t list; rings : corner list list; parts : shape; rows : Bigint.t list list;
   polygons : polygon list; shapes_read : shape list; maps : raster list;
-  by_read : by option; gap_read : gap option; unit_read : (surface option); u_read : Bigint.t; asked : request option; no_map : bool; failed : bool }
+  by_read : by option; gap_read : gap option; unit_read : (surface option); u_read : Bigint.t; asked : request option; failed : bool }
 
 let[@def] start (_ : unit) : state =
   { numbers = []; rings = []; parts = []; rows = []; polygons = []; shapes_read = []; maps = []; by_read = None; gap_read = None; unit_read = None; u_read = 0Z;
-    asked = None; no_map = false; failed = false }
+    asked = None; failed = false }
 
 (* The numbers two by two, x before y, before the corners [l]. A last one without another is left out, and [is_even] tells. *)
 let[@def] rec corners (l : Bigint.t list) : corner list = match l with [] -> [] | x :: l -> (match l with [] -> [] | y :: later -> { x; y } :: corners later)
@@ -117,26 +117,32 @@ let[@def] fail (s : state) : state = { s with failed = true }
 let[@def] ask (s : state) (r : request) : state = { s with numbers = []; by_read = None; gap_read = None; maps = []; asked = Some r }
 let[@def] plain (s : state) : bool = (match s.by_read, s.gap_read with None, None -> true | _ -> false)
 let[@def] no_maps (s : state) : bool = (match s.maps with [] -> true | _ -> false)
-let[@def] with_unit (s : state) : bool = (match s.unit_read with None -> false | Some _ -> true) && unasked s
+(* The surface has been read, and nothing before it stands ready but numbers, a mode and maps. *)
+let[@def] with_unit (s : state) : bool = (match s.unit_read with None -> false | Some _ -> true) && unasked s && no_rings s && no_parts s && no_rows s
+(* The order of a text is: the calculation, the surface, polygons, shapes, maps. *)
+let[@def] before_unit (s : state) : bool = (match s.unit_read with None -> true | Some _ -> false) && plain s
+let[@def] among_shapes (s : state) : bool = before_unit s && no_rows s
+let[@def] no_polygons (s : state) : bool = (match s.polygons with [] -> true | _ -> false)
+let[@def] among_maps (s : state) : bool = before_unit s && no_rings s && no_parts s && no_polygons s && (match s.shapes_read with [] -> true | _ -> false)
 
 let[@def] step (w : word) (s : state) : state =
   if s.failed || not (unasked s) then fail s
   else
     match w with
     | Number v -> { s with numbers = v :: s.numbers }
-    | Ring -> if is_even s.numbers then { s with numbers = []; rings = corners s.numbers :: s.rings } else fail s
-    | Part -> if none_left s then { s with rings = []; parts = s.rings :: s.parts } else fail s
-    | Shape -> if none_left s && no_rings s then { s with parts = []; shapes_read = s.parts :: s.shapes_read } else fail s
+    | Ring -> if among_shapes s && is_even s.numbers then { s with numbers = []; rings = corners s.numbers :: s.rings } else fail s
+    | Part -> if among_shapes s && none_left s then { s with rings = []; parts = s.rings :: s.parts } else fail s
+    | Shape -> if among_shapes s && none_left s && no_rings s && no_polygons s then { s with parts = []; shapes_read = s.parts :: s.shapes_read } else fail s
     | Polygon_ ->
-      if no_rings s then (match s.numbers with [key] -> { s with numbers = []; parts = []; polygons = { key; parts = s.parts } :: s.polygons } | _ -> fail s) else fail s
-    | Row -> { s with numbers = []; rows = s.numbers :: s.rows }
+      if among_shapes s && no_rings s then (match s.numbers with [key] -> { s with numbers = []; parts = []; polygons = { key; parts = s.parts } :: s.polygons } | _ -> fail s) else fail s
+    | Row -> if among_maps s then { s with numbers = []; rows = s.numbers :: s.rows } else fail s
     | Map ->
-      (match s.numbers with
+      if among_maps s then (match s.numbers with
        | [left; top; wide; high; rows; columns; per] ->
          { s with numbers = []; rows = []; maps = { of_grid = { left; top; wide; high; rows; columns }; per; values = s.rows } :: s.maps }
-       | _ -> fail s)
+       | _ -> fail s) else fail s
     | Steps_ | Degrees_ ->
-      if no_rings s && no_parts s && no_rows s && not (with_unit s) && plain s then
+      if among_shapes s && no_rings s && no_parts s then
         (match s.numbers with
          | [u] -> { s with numbers = []; u_read = u; unit_read = Some (match w with Steps_ -> Steps | _ -> Degrees) }
          | _ -> fail s)
@@ -158,8 +164,8 @@ let[@def] step (w : word) (s : state) : state =
     | Mean_ ->
       if with_unit s && plain s then
         (match s.numbers, s.maps with
-         | [n; d], [m] -> ask s (Mean ({ n; d }, m))
-         | [_; _], [] -> { (ask s Shares) with no_map = true }
+         | [n; d], [m] -> ask s (Mean ({ n; d }, Raster m))
+         | [n; d], [] -> ask s (Mean ({ n; d }, No_raster))
          | _ -> fail s)
       else fail s
     | Intensity_ ->
@@ -172,16 +178,15 @@ let[@def] step (w : word) (s : state) : state =
 
 type scan = { letters_of : text; state : state }   (* the start of the word that is being read, and what follows it *)
 
+let[@def] begun (_ : unit) : scan = { letters_of = []; state = start () }
 let[@def] ended (s : scan) : state = match s.letters_of with [] -> s.state | _ -> step (word_of s.letters_of) s.state
 let[@def] next (c : int) (s : scan) : scan = if blank c then { letters_of = []; state = ended s } else { letters_of = c :: s.letters_of; state = s.state }
-let[@def] rec scanned (l : text) : scan = match l with [] -> { letters_of = []; state = start () } | c :: later -> next c (scanned later)
+let[@def] rec scanned (l : text) : scan = match l with [] -> begun () | c :: later -> next c (scanned later)
 
-(* [Mapless] is a mean without a map. *)
-type read = Input of input | Mapless | Unreadable
+type read = Input of input | Unreadable
 
 let[@def] input_of (s : state) : read =
   if s.failed then Unreadable
-  else if s.no_map then Mapless
   else
     match s.asked, s.unit_read with
     | Some request, Some surface -> Input { surface; u = s.u_read; request; layer = s.polygons; shapes = s.shapes_read }

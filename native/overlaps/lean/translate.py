@@ -1,8 +1,10 @@
 """Writes the definitions of area_spec.ml in Lean, over whole numbers. usage: translate.py VOX FILE.ml > Defs.lean
 The compiler parses the file, and ../../lean/vox2lean.py reads its syntax tree. Every operator there is that of Bigint,
 whose division is Euclidean, as that of Lean's Int, also by 0. Types, matches, records and lists are written as they
-stand. Left out are `ghost_` and what has no [@def], which are proofs. A measure in Vox only says why a recursion ends,
-and MEASURE has one for Lean, which checks it. The program stops at anything that it does not know."""
+stand. A measure in Vox only says why a recursion ends, and MEASURE has one for Lean, which checks it. Left out are two
+things that are for the proof alone: what stands in `ghost_`, and the lemmas in PROOFS. The compiler reads the text, so
+comments and strings are its work. The program stops at everything else that it does not translate: a definition without
+[@def], a name, a type or a constructor that is there already, an attribute, a string, an open or a module."""
 import pathlib, re, subprocess, sys
 source = (pathlib.Path(__file__).resolve().parents[2] / 'lean/vox2lean.py').read_text(); assert source.endswith('\nmain()\n')
 exec(source[:-len('main()\n')])      # tree, items, is_, name, call, strip, Unknown, pattern_name
@@ -10,6 +12,7 @@ SUMS = {'+': '+', '-': '-', '*': '*', '/': '/', 'mod': '%'}; ORDER = {'<': '<', 
 MEASURE = {'divisor': 'b.toNat', 'sum': 'rounds.toNat', 'merged': 'a.length + b.length', 'merged_in': 'rounds.toNat', 'strips': '(top - low).toNat',
     'along': '(g.columns - c).toNat', 'down': '(g.rows - r).toNat'}
 WORDS = LEAN | {'if', 'let', 'match', 'with', 'else', 'do', 'mod', 'fun', 'for', 'theorem', 'true', 'false', 'by', 'is'}
+PROOFS = {'size_least'}; done = set()
 made = {}; types = {'t': 'Int', 'bool': 'Bool'}; records = {}; cases = {}
 def flat(text):
     """The compiler indents by the depth modulo 36. Between two lines the depth rises by at most 2, and every list has a
@@ -104,8 +107,20 @@ def value(e, local):
         if made.get(f) == ['unit'] and is_(a[0].kids[0], 'Pexp_construct') and name(a[0].kids[0]) == '()': return plain(f)
         if f in made and len(made[f]) == len(a): return f'({plain(f)} {" ".join(go(x) for x in a)})'
     raise Unknown(e)
+def new(x, kind):
+    """Every name at the top is bound once."""
+    if (kind, x) in done: raise Unknown(f'binds {x} twice')
+    done.add((kind, x)); return x
+def attributes(n):
+    """The attributes in and under a node, which are read at a definition alone."""
+    return [x for k in n.kids for x in ([k.text] if k.text.startswith('attribute') else []) + attributes(k)]
 def define(d):
-    if not any(x.text == 'attribute "def"' for x in d.kids): return ''
+    said = [x.text for x in d.kids if x.text.startswith('attribute')]; f = new(pattern_name(next(x for x in d.kids if is_(x, 'pattern'))), 'value')
+    if f in PROOFS:
+        if said: raise Unknown(f'{f} is a proof with {said}')
+        return ''
+    if said not in (['attribute "def"'], ['attribute "def"', 'attribute "decreases"']): raise Unknown(f'{f} is no definition: {said}')
+    if attributes(d) != said: raise Unknown(f'{f} has more attributes: {attributes(d)}')
     p = next(x for x in d.kids if is_(x, 'pattern')); e = [x for x in d.kids if is_(x, 'expression')][-1]; f = pattern_name(p); args = []
     if f in made or f in SUMS or not is_(e.kids[0], 'Pexp_function'): raise Unknown(f)
     for x in items(e.kids[1]):
@@ -123,7 +138,9 @@ def define(d):
 def declared(item):
     out = ''
     for d in items(item.kids[-1]):
-        t = name(d); r = t.capitalize()
+        if not is_(d, 'type_declaration') or attributes(d): raise Unknown(d)
+        t = new(name(d), 'type'); r = t.capitalize(); parts = {x.text: x.kids for x in d.kids}
+        if t in ('t', 'bool', 'list', 'unit') or any(repr(parts[f'ptype_{x} =']) != y for x, y in (('params', '[[]]'), ('cstrs', '[[]]'), ('manifest', '[None]'))): raise Unknown(d)
         l = next((x for x in d.kids if x.text == 'ptype_kind ='), None).kids[0]; types[t] = r
         if is_(l, 'Ptype_record'):
             f = [x for y in l.kids[0].kids for x in y.kids if x.text.startswith('"')]
@@ -133,7 +150,7 @@ def declared(item):
         elif is_(l, 'Ptype_variant'):
             out += f'inductive {r} where\n'
             for x in l.kids[0].kids:
-                n = name(x.kids[0]); a = [y.kids[0] for y in items(x.kids[1])]
+                n = new(name(x.kids[0]), 'constructor'); a = [y.kids[0] for y in items(x.kids[1])]
                 if any(kind(y) != 'Int' for y in a): raise Unknown(x)
                 cases[n] = len(a); out += f'  | {n.lower()}' + ''.join(' (_ : Int)' for _ in a) + '\n'
         else: raise Unknown(l)
@@ -142,15 +159,21 @@ if __name__ == '__main__':
     r = subprocess.run([sys.argv[1], '-dparsetree', '-stop-after', 'parsing', '-extension', 'refinement_types', '-extension', 'small_numbers',
         sys.argv[2]], capture_output=True, text=True)
     if r.returncode: sys.exit(r.stderr)
-    first, *rest = tree(flat(r.stdout + r.stderr)).kids[0].kids
+    if r.stderr and r.stdout: sys.exit(r.stderr)
+    top = tree(flat(r.stdout + r.stderr)).kids
+    if [x.text for x in top] != ['[']: sys.exit('more than one syntax tree')
+    first, *rest = top[0].kids
     if not is_(first.kids[0], 'Pstr_open') or 'Pmod_ident "Bigint"' not in repr(first): sys.exit('the file has to begin with open Bigint')
     print('import Defs\n/-! Written by translate.py from area_spec.ml. -/\nset_option linter.all false\nnamespace Vox\n')
     for item in rest:
+        if not is_(item, 'structure_item'): raise Unknown(item.text)
         k = item.kids[0]
         if is_(k, 'Pstr_type'):
             print(declared(item))
         elif is_(k, 'Pstr_value'):
             for d in items(item.kids[1]) if len(item.kids) > 1 else items(k.kids[0]):
-                if d.text == '<def>': print(define(d))
+                if d.text != '<def>': raise Unknown(d.text)
+                print(define(d))
         else: raise Unknown(k.text)
+    if not all(('value', x) in done for x in PROOFS): sys.exit(f'{PROOFS} are not all there')
     print('end Vox')

@@ -8,6 +8,7 @@ open Weigh
 open Maps
 open Crops
 open Answers
+open Plain
 
 (* {1 The pixels are on the grid} *)
 
@@ -102,8 +103,8 @@ let[@def] bad_limit (r : request) : bool =
   | Shares | Rocks _ | Villages -> false
   | Largest f -> bad_fraction f | Listed f -> bad_fraction f | Yield f -> bad_fraction f | Stage f -> bad_fraction f
   | Mean (f, _) -> bad_fraction f | Intensity (f, _, _) -> bad_fraction f
-let[@def] maps_of (r : request) : raster list = match r with Mean (_, m) -> [m] | Intensity (_, _, l) -> l | Shares | Largest _ | Listed _ | Yield _ | Rocks _ | Stage _ | Villages -> []
-let[@def] without_map (r : request) : bool = match r with Intensity (_, _, []) -> true | _ -> false
+let[@def] maps_of (r : request) : raster list = match r with Mean (_, No_raster) -> [] | Mean (_, Raster m) -> [m] | Intensity (_, _, l) -> l | Shares | Largest _ | Listed _ | Yield _ | Rocks _ | Stage _ | Villages -> []
+let[@def] without_map (r : request) : bool = match r with Mean (_, No_raster) -> true | Intensity (_, _, []) -> true | _ -> false
 let[@def] in_degrees (i : input) : bool = match i.request with Villages -> (match i.surface with Degrees -> true | Steps -> false) | _ -> false
 let[@def] first_too_far (u : t) (l : raster list) : bool = match l with [] -> false | m :: _ -> too_far u m.of_grid
 let[@def] grids_differ (l : raster list) : bool = match l with [] -> false | m :: later -> another_grid m.of_grid later
@@ -138,37 +139,47 @@ let (refusal_right @ total) (i : input) : {u : unit | refusal_says i (refusal i)
       && (if one_grid m.of_grid later then not (another_grid m.of_grid later) else another_grid m.of_grid later)} =
     in_range_def i.u m.of_grid; too_far_def i.u m.of_grid; another_says m.of_grid later in
   match i.request with
-  | Mean (_, m) -> more m []
+  | Mean (_, m) -> (match m with No_raster -> () | Raster m -> more m [])
   | Intensity (_, _, l) -> (match l with [] -> () | m :: later -> more m later)
   | Shares -> () | Largest _ -> () | Listed _ -> () | Yield _ -> () | Rocks _ -> () | Stage _ -> () | Villages -> ()
 
 (* {1 The answer for a shape} *)
 
-(* The figures are those of the calculation that was asked for, on the areas of this shape. *)
+(* The figures are those of the calculation that was asked for, on the areas of this shape. For yields, stages and the
+   largest single polygon the areas are those of the polygons one by one, each at its place in the list. *)
 let[@def] figures_say (i : input) (w : shape) (f : figures) : bool =
   let s = i.surface in let u = i.u in
   match i.request with
   | Shares -> shares_say s (measure s u w i.layer) f
-  | Largest enough -> largest_says s enough (measure s u w i.layer) f
-  | Listed least -> listed_says s least (measure s u w i.layer) f
-  | Yield known -> yield_says known i.layer (measure s u w (by_position 0Z 1Z i.layer)) f
+  | Largest enough -> let m = measure s u w i.layer in largest_says s enough m f && largest_plain enough m f
+  | Listed least -> let m = measure s u w i.layer in listed_says s least m f && list_plain least m f
+  | Yield known -> let m = measure s u w (yield_places 1Z i.layer) in yield_says known i.layer m f && yield_plain known i.layer m f
   | Rocks (alluvium, by) ->
-    rocks_say s alluvium by i.layer (measure s u w i.layer) (match by with Rock -> measure s u w i.layer | Polygon -> measure s u w (by_position 1Z 1Z i.layer)) f
-  | Stage enough -> stage_says s enough i.layer (measure s u w (by_position 0Z 1Z i.layer)) f
-  | Villages -> area_list_says (measure s u w i.layer) f
-  | Mean (enough, m) -> Maps.mean_says enough m (area s u w) (pixels s u w m.of_grid) f
-  | Intensity (enough, gap, maps) -> (match maps with [] -> false | m :: _ -> years_say enough gap maps (area s u w) (pixels s u w m.of_grid) f)
+    let m = measure s u w i.layer in let single = (match by with Rock -> m | Polygon -> measure s u w (rock_places 1Z i.layer)) in
+    rocks_say s alluvium by i.layer m single f && rocks_plain by i.layer m single f
+  | Stage enough -> let m = measure s u w (every_place 1Z i.layer) in stage_says s enough i.layer m f && stage_plain enough i.layer m f
+  | Villages -> let m = measure s u w i.layer in area_list_says m f && villages_plain m f
+  | Mean (enough, m) ->
+    (match m with
+     | No_raster -> false
+     | Raster m -> let whole = area s u w in let l = pixels s u w m.of_grid in Maps.mean_says enough m whole l f && mean_plain enough m whole l f)
+  | Intensity (enough, gap, maps) ->
+    (match maps with
+     | [] -> false
+     | m :: _ ->
+       let whole = area s u w in let l = pixels s u w m.of_grid in
+       years_say enough gap maps whole l f && (match f with Years_are out -> years_plain enough whole l maps out | _ -> false))
 
 (* [Unsound] says that a predicate fails that lean/Layer.lean proves for every shape in range. *)
 let[@def] unsound (i : input) (w : shape) : bool =
   let s = i.surface in let u = i.u in
   match i.request with
   | Shares -> not (sound (measure s u w i.layer)) | Largest _ -> not (sound (measure s u w i.layer)) | Listed _ -> not (sound (measure s u w i.layer))
-  | Yield _ -> not (sound (measure s u w (by_position 0Z 1Z i.layer)))
-  | Rocks (_, by) -> not (sound (measure s u w i.layer)) || (match by with Rock -> false | Polygon -> not (sound (measure s u w (by_position 1Z 1Z i.layer))))
-  | Stage _ -> not (sound (measure s u w (by_position 0Z 1Z i.layer)))
+  | Yield _ -> not (sound (measure s u w (yield_places 1Z i.layer)))
+  | Rocks (_, by) -> not (sound (measure s u w i.layer)) || (match by with Rock -> false | Polygon -> not (sound (measure s u w (rock_places 1Z i.layer))))
+  | Stage _ -> not (sound (measure s u w (every_place 1Z i.layer)))
   | Villages -> not (sound (measure s u w i.layer))
-  | Mean (_, m) -> not (sound_pixels (area s u w) (pixels s u w m.of_grid))
+  | Mean (_, m) -> (match m with No_raster -> false | Raster m -> not (sound_pixels (area s u w) (pixels s u w m.of_grid)))
   | Intensity (_, _, maps) -> (match maps with [] -> false | m :: _ -> not (sound_pixels (area s u w) (pixels s u w m.of_grid)))
 
 let[@def] answer_says (i : input) (w : shape) (a : answer) : bool =
@@ -187,32 +198,37 @@ let (for_layer_right @ total) (i : accepted) (w : {w : shape | 0Z < (area i.surf
     {u : unit | match for_layer i w with Figures f -> figures_say i w f | Unsound -> unsound i w | Out_of_range -> false | No_area -> false} =
   let s = i.surface in let u = i.u in
   refusal_def i; for_layer_def i w; unsound_def i w; limit_def i.request; is_limit_def (limit i.request); rasters_def i.request; zero_def (); needs_map_def i.request;
+  numbers_right_def i.request i.layer;
   match i.request with
   | Shares -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin shares_right s m; figures_say_def i w (shares_of s m) end else ()
-  | Largest enough -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin largest_right s enough m; figures_say_def i w (largest_of s enough m) end else ()
-  | Listed least -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin listed_right s least m; figures_say_def i w (list_of s least m) end else ()
+  | Largest enough -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin largest_right s enough m; largest_plain_right s enough m (largest_of s enough m); figures_say_def i w (largest_of s enough m) end else ()
+  | Listed least -> let m = measure s u w i.layer in whole_is s u w i.layer; if sound m then begin listed_right s least m; list_plain_right s least m; figures_say_def i w (list_of s least m) end else ()
   | Yield known ->
     let l = by_position 0Z 1Z i.layer in let m = measure s u w l in
-    whole_is s u w l; measure_comes s u w l; if sound m then begin yield_right known i.layer m; figures_say_def i w (yield_of known i.layer m) end else ()
+    yield_places_is 1Z 10_000Z i.layer; whole_is s u w l; measure_comes s u w l;
+    if sound m then begin sound_parts m; yield_right known i.layer m; yield_plain_right known i.layer m (yield_of known i.layer m); figures_say_def i w (yield_of known i.layer m) end else ()
   | Rocks (alluvium, by) ->
     let m = measure s u w i.layer in whole_is s u w i.layer;
     (match by with
-     | Rock -> if sound m then begin rocks_right s alluvium by i.layer m m; figures_say_def i w (rocks_of s alluvium by i.layer m m) end else ()
+     | Rock -> if sound m then begin rocks_right s alluvium by i.layer m m; rocks_plain_right s alluvium by i.layer m m (rocks_of s alluvium by i.layer m m); figures_say_def i w (rocks_of s alluvium by i.layer m m) end else ()
      | Polygon ->
-       let l = by_position 1Z 1Z i.layer in let single = measure s u w l in whole_is s u w l;
-       if sound m && sound single then begin rocks_right s alluvium by i.layer m single; figures_say_def i w (rocks_of s alluvium by i.layer m single) end else ())
+       let l = by_position 1Z 1Z i.layer in let single = measure s u w l in rock_places_is 1Z 1_000_000_000Z i.layer; whole_is s u w l;
+       if sound m && sound single then begin rocks_right s alluvium by i.layer m single; rocks_plain_right s alluvium by i.layer m single (rocks_of s alluvium by i.layer m single); figures_say_def i w (rocks_of s alluvium by i.layer m single) end else ())
   | Stage enough ->
     let l = by_position 0Z 1Z i.layer in let m = measure s u w l in
-    whole_is s u w l; if sound m then begin stage_right s enough i.layer m; figures_say_def i w (stage_of s enough i.layer m) end else ()
+    every_place_is 1Z 1_000_000_000Z i.layer; whole_is s u w l;
+    if sound m then begin stage_right s enough i.layer m; stage_plain_right s enough i.layer m (stage_of s enough i.layer m); figures_say_def i w (stage_of s enough i.layer m) end else ()
   | Villages ->
     let m = measure s u w i.layer in whole_is s u w i.layer;
     if sound m then begin
-      sound_parts m; villages_right m.whole m.each; metres_say m.whole; let f = Villages_are { square_metres = metres m.whole; villages = villages_of m.whole m.each } in
+      sound_parts m; villages_right m.whole m.each; metres_say m.whole; let f = Villages_are { square_metres = metres m.whole; villages = villages_of m.whole m.each; villages_double = share (minus (total m.each) m.cover) m.whole } in
+      total_sign m.whole m.each; at_most_def m.cover (total m.each); rest_says (total m.each) m.cover m.whole; villages_counted m.whole m.each; villages_plain_def m f;
       area_list_says_def m f; figures_say_def i w f
     end else ()
-  | Mean (enough, m) ->
+  | Mean (_, No_raster) -> ()
+  | Mean (enough, Raster m) ->
     all_pixels_def [m]; let whole = area s u w in let l = pixels s u w m.of_grid in
-    pixels_grid s u w m.of_grid; if sound_pixels whole l then begin sound_below whole l; mean_right enough m whole l; figures_say_def i w (mean_of enough m whole l) end else ()
+    pixels_grid s u w m.of_grid; if sound_pixels whole l then begin sound_below whole l; mean_right enough m whole l; mean_plain_right enough m whole l (mean_of enough m whole l); figures_say_def i w (mean_of enough m whole l) end else ()
   | Intensity (enough, gap, maps) ->
     (match maps with
      | [] -> ()
@@ -220,17 +236,28 @@ let (for_layer_right @ total) (i : accepted) (w : {w : shape | 0Z < (area i.surf
        let whole = area s u w in let l = pixels s u w m.of_grid in
        all_pixels_def maps; one_grid_def m.of_grid maps; same_grid_def m.of_grid m.of_grid; maps_fit m.of_grid maps;
        pixels_grid s u w m.of_grid;
-       if sound_pixels whole l then begin sound_below whole l; years_right_all enough gap m.of_grid maps whole l; figures_say_def i w (Years_are (years_of enough gap maps whole l maps)) end else ())
+       if sound_pixels whole l then begin sound_below whole l; years_right_all enough gap m.of_grid maps whole l; let out = years_of enough gap maps whole l maps in
+         years_say_def enough gap maps whole l (Years_are out); from_self maps l; years_plain_right enough gap m.of_grid maps whole l maps out; figures_say_def i w (Years_are out) end else ())
 
 let (shape_right @ total) (i : accepted) (w : shape) : {u : unit | answer_says i w (for_shape i w)} =
   for_shape_def i w; answer_says_def i w (for_shape i w); shape_counts i.u 60Z w;
   if shape_in i.u 6_000Z w && 0Z < (area i.surface i.u w).n then for_layer_right i w else ()
 
+(* Without a refusal all numbers fit, and with one of the two that name a number they do not. *)
+let[@def] fits_say (i : input) (r : reason option) : bool =
+  match r with
+  | None -> numbers_fit i.request i.layer
+  | Some Bad_number -> not (numbers_fit i.request i.layer)
+  | Some Bad_limit -> not (numbers_fit i.request i.layer)
+  | Some _ -> true
+let (fits_right @ total) (i : input) : {u : unit | fits_say i (refusal i)} =
+  refusal_def i; fits_say_def i (refusal i); numbers_fit_is i.request i.layer
+
 (* One answer for each shape, in order, each by itself. *)
 let[@def] rec answers_say (i : input) (l : shape list) (out : answer list) : bool =
   match l, out with [], [] -> true | w :: later, a :: rest -> answer_says i w a && answers_say i later rest | _ -> false
 let[@def] result_says (i : input) (r : result) : bool =
-  match r with Refused why -> refusal_says i (Some why) | Answers out -> refusal_says i None && answers_say i i.shapes out
+  match r with Refused why -> refusal_says i (Some why) && fits_say i (Some why) | Answers out -> refusal_says i None && fits_say i None && answers_say i i.shapes out
 
 let rec (answers_right @ total) (i : accepted) (l : shape list) : {u : unit | answers_say i l (for_shapes i l)} =
   for_shapes_def i l; answers_say_def i l (for_shapes i l); match l with [] -> () | w :: later -> shape_right i w; answers_right i later
@@ -238,7 +265,7 @@ let rec (answers_right @ total) (i : accepted) (l : shape list) : {u : unit | an
 (* {1 The contract} *)
 
 let (figures @ total) (i : input) : {r : result | result_says i r} =
-  ghost_ (refusal_right i); ghost_ (result_def i);
+  ghost_ (refusal_right i); ghost_ (fits_right i); ghost_ (result_def i);
   match refusal i with
   | Some why -> let r = Refused why in ghost_ (result_says_def i r); r
   | None -> let out = for_shapes i i.shapes in ghost_ (answers_right i i.shapes); let r = Answers out in ghost_ (result_says_def i r); r

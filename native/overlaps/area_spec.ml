@@ -1,5 +1,5 @@
 (* The area of a shape, and the area that two shapes share, as one exact fraction.
-   lean/Area.lean proves what these numbers are: the area, in the sense of measure theory, of the set of points
+   lean/Results.lean proves what these numbers are: the area, in the sense of measure theory, of the set of points
    that section 2 of the rule describes. lean/translate.py writes this file in Lean for that, so the theorems speak
    of the program that runs.
 
@@ -277,6 +277,12 @@ let[@def] rec around (b : box) (layer : polygon list) : polygon list =
 
 let[@def] rec joined (a : corner list list list) (b : corner list list list) : corner list list list =
   match a with [] -> b | p :: later -> p :: joined later b
+
+(* Each polygon with its position from [k] on as its key, or 0 when its number is below [from]. *)
+let[@def] rec by_position (from : t) (k : t) (layer : polygon list) : polygon list =
+  match layer with
+  | [] -> []
+  | p :: later -> { key = (if p.key < from then 0Z else k); parts = p.parts } :: by_position from (k + 1Z) later
 
 (* The region of a key: all parts of all polygons that have it. *)
 let[@def] rec region (key : t) (layer : polygon list) : corner list list list =

@@ -10,3 +10,4 @@ for m in $order; do $voxc -O3 -w -222 -smt-timeout 20000 -c $m.ml; cmx+=($m.cmx)
 $voxc -O3 "${cmx[@]}" run.ml -o ../run
 $voxc -O3 "${cmx[@]}" edges.ml -o ../edges
 ../edges
+bash ../../../overlaps/runner.sh ../run

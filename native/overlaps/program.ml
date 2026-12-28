@@ -1,81 +1,9 @@
-(* The whole program, from the characters that are read to the words that are written. *)
+(* The whole program, from the characters that are read to the characters that are written. *)
 open Area_spec
 open Figures_spec
 open Text
 
-(* {1 The lines}  Definition. A word is a name or the digits of a number. *)
-
-type item = Name of string | Digits of text
-type line_out = item list
-
-let[@def] num (v : Bigint.t) : item = Digits (Spelled.written v)
-let[@def] maybe (v : Bigint.t option) : item = match v with None -> Name "-" | Some v -> num v
-let[@def] yes (b : bool) : item = Name (if b then "yes" else "no")
-
-(* [n] is the number of the shape, from 1. *)
-let[@def] key_line (word : string) (n : Bigint.t) (l : line) : line_out = [num n; Name word; num l.key_is; maybe l.area_is; num l.share_is]
-let[@def] rec key_lines (word : string) (n : Bigint.t) (l : line list) (rest : line_out list) : line_out list =
-  match l with [] -> rest | x :: later -> key_line word n x :: key_lines word n later rest
-let[@def] rec village_lines (n : Bigint.t) (l : village list) : line_out list =
-  match l with [] -> [] | v :: later -> [num n; Name "village"; num v.village; num v.metres; num v.its_share] :: village_lines n later
-let[@def] rec year_lines (n : Bigint.t) (k : Bigint.t) (l : year list) : line_out list =
-  match l with
-  | [] -> []
-  | y :: later ->
-    (match y.crop with
-     | None -> [num n; Name "year"; num k; num y.known_is; Name "-"; Name "-"]
-     | Some c -> [num n; Name "year"; num k; num y.known_is; num c.crop_share; num c.intensity]) :: year_lines n (Bigint.add k 1Z) later
-
-let[@def] class_word (c : Bigint.t) : string = if c = 1Z then "alluvium" else if c = 2Z then "hard-rock" else "no-data"
-
-let[@def] figure_lines (n : Bigint.t) (f : figures) : line_out list =
-  match f with
-  | Shares_are r -> [num n; Name "area"; maybe r.area] :: key_lines "key" n r.lines [[num n; Name "open"; num r.open_is]; [num n; Name "double"; num r.double_is]]
-  | Largest_is None -> [[num n; Name "none"]]
-  | Largest_is (Some x) -> [key_line "largest" n x.most_is; [num n; Name "tie"; yes x.most_tie]; [num n; Name "enough"; yes x.is_enough]]
-  | List_is l -> (match l with [] -> [[num n; Name "none"]] | _ -> key_lines "key" n l [])
-  | Yield_is r ->
-    [[num n; Name "whole"; num r.over_whole]; [num n; Name "known"; num r.known_share]; [num n; Name "over-known"; maybe r.over_known]; [num n; Name "double"; num r.double_too]]
-  | Rocks_are r ->
-    key_lines "rock" n r.rocks ([num n; Name "none"; num r.none]
-      :: (match r.dominant with None -> [] | Some d -> [key_line "dominant" n d.rock; [num n; Name "tie"; yes d.rock_tie]]) @ [[num n; Name "class"; Name (class_word r.rock_class)]])
-  | Stage_is None -> [[num n; Name "class"; num 0Z]]
-  | Stage_is (Some x) -> [key_line "polygon" n x.stage_line; [num n; Name "tie"; yes x.stage_tie]; [num n; Name "class"; num x.stage_class]]
-  | Villages_are r -> [num n; Name "area"; num r.square_metres] :: village_lines n r.villages
-  | Mean_is r -> [[num n; Name "known"; num r.known_part]; [num n; Name "mean"; maybe r.mean]]
-  | Years_are l -> year_lines n 1Z l
-
-let[@def] answer_lines (n : Bigint.t) (a : answer) : line_out list =
-  match a with
-  | Out_of_range -> [[num n; Name "refused"; Name "corner"]]
-  | No_area -> [[num n; Name "refused"; Name "no-area"]]
-  | Unsound -> [[num n; Name "unsound"]]
-  | Figures f -> figure_lines n f
-let[@def] rec all_lines (n : Bigint.t) (l : answer list) : line_out list list =
-  match l with [] -> [] | a :: later -> answer_lines n a :: all_lines (Bigint.add n 1Z) later
-
-let[@def] reason_word (r : reason) : string =
-  match r with
-  | No_unit -> "unit" | Layer_corner -> "layer-corner" | Bad_number -> "number" | No_map -> "no-map" | No_pixel -> "no-pixel"
-  | Grid_range -> "grid-range" | Other_grid -> "other-grid" | Bad_limit -> "limit" | No_square_metres -> "degrees"
-
-(* {1 The contract} *)
-
-(* What is written for the text [l]. [result] is there for the proof alone. *)
-type output = { pages : line_out list list; result : result option @@ ghost }
-
-let[@def] refused (why : string) : line_out list list = [[[Name "refused"; Name why]]]
-
-let[@def] is_output (l : text) (o : output) : bool @ ghost = ghost_ (
-  match reading l, o.result with
-  | Unreadable, None -> o.pages === refused "unreadable"
-  | Mapless, None -> o.pages === refused "no-map"
-  | Input i, Some r ->
-    Whole.result_says i r
-    && (match r with Refused why -> o.pages === refused (reason_word why) | Answers out -> o.pages === all_lines 1Z out)
-  | _ -> false)
-
-(* {1 The program} *)
+(* {1 The characters in turn} *)
 
 (* The characters of [back] stand before [rest], the last of them first. *)
 let[@def] rec turned (back : text) (rest : text) : text = match back with [] -> rest | c :: earlier -> turned earlier (c :: rest)
@@ -87,14 +15,75 @@ let rec (scan @ total) (back : text) (rest : text @ ghost) (s : {s : scan | s ==
   | c :: earlier -> ghost_ (scanned_def (c :: rest)); scan earlier (ghost_ (c :: rest)) (next c s)
 
 (* The program is given the characters from the last to the first. *)
-let (run @ total) (back : text) : {o : output | is_output (turned back []) o} =
+let (read_back @ total) (back : text) : {r : read | r === reading (turned back [])} =
   ghost_ (scanned_def []; reading_def (turned back []));
-  let s = scan back (ghost_ []) { letters_of = []; state = start () } in
-  match input_of (ended s) with
-  | Unreadable -> let o = { pages = refused "unreadable"; result = ghost_ None } in ghost_ (is_output_def (turned back []) o); o
-  | Mapless -> let o = { pages = refused "no-map"; result = ghost_ None } in ghost_ (is_output_def (turned back []) o); o
+  input_of (ended (scan back (ghost_ []) (begun ())))
+
+open Words
+open Grammar
+open Whole
+open Print
+open Print_laws
+
+(* {1 The contract} *)
+
+(* What is written for the text [l]. The rest is there for the proof alone: the input that was read, its result, and the
+   lines that are written. *)
+type told = Nothing_read | Told of input * result
+type output = { written_text : text; told : told @@ ghost; lines : cell list list @@ ghost }
+
+let[@def] unreadable (lines : cell list list) : bool = match lines with [[Name W_refused; Name W_unreadable]] -> true | _ -> false
+
+(* The words of the text are those of an input, and what is written tells its result; or the text is unreadable. *)
+let[@def] is_output (l : text) (o : output) : bool @ ghost = ghost_ (
+  text_shows o.written_text o.lines
+  && (match o.told with
+      | Told (i, r) -> say (words l) (tokens i) && result_says i r && tells_result r o.lines
+      | Nothing_read -> (match reading l with Unreadable -> true | Input _ -> false) && unreadable o.lines))
+
+(* **Whatever input [i] the text is that of, its result is written**, and so only what is the text of no input is unreadable. *)
+let[@def] is_answered (i : input) (o : output) : bool @ ghost = ghost_ (match o.told with Told (_, r) -> result_says i r && tells_result r o.lines | Nothing_read -> false)
+let (answered @ total) (l : text) (o : {o : output | is_output l o}) (i : {i : input | say (words l) (tokens i)}) : {u : unit | is_answered i o} @ ghost =
+  ghost_ (is_output_def l o; is_answered_def i o; read_right l i; match o.told with Nothing_read -> () | Told (j, _) -> read_right l j)
+
+(* {1 The program} *)
+
+(* A class of rocks is 0, 1 or 2. *)
+let rec (classes_right @ total) (i : input) (l : shape list) (out : {o : answer list | answers_say i l o}) : {u : unit | classes_fit out} =
+  answers_say_def i l out; classes_fit_def out;
+  match l, out with
+  | w :: later, a :: rest ->
+    classes_right i later rest; answer_says_def i w a; class_fits_def a;
+    (match a with
+     | Figures f ->
+       figures_say_def i w f;
+       (match f with
+        | Rocks_are _ ->
+          let s = i.surface in let u = i.u in let m = measure s u w i.layer in
+          (match i.request with
+           | Rocks (alluvium, by) ->
+             let single = (match by with Rock -> m | Polygon -> measure s u w (Plain.rock_places 1Z i.layer)) in Answers.rocks_say_def s alluvium by i.layer m single f
+           | Shares -> Laws.shares_say_def s m f
+           | Largest enough -> Answers.largest_says_def s enough m f
+           | Listed least -> Answers.listed_says_def s least m f
+           | Yield known -> Weigh.yield_says_def known i.layer (measure s u w (Plain.yield_places 1Z i.layer)) f
+           | Stage enough -> Answers.stage_says_def s enough i.layer (measure s u w (Plain.every_place 1Z i.layer)) f
+           | Villages -> Answers.area_list_says_def m f
+           | Mean (enough, r) -> (match r with No_raster -> () | Raster r -> Maps.mean_says_def enough r (area s u w) (pixels s u w r.of_grid) f)
+           | Intensity (enough, gap, maps) -> (match maps with [] -> () | r :: _ -> Crops.years_say_def enough gap maps (area s u w) (pixels s u w r.of_grid) f))
+        | _ -> ())
+     | _ -> ())
+  | _ -> ()
+
+let (run @ total) (back : text) : {o : output | is_output (turned back []) o} =
+  match read_back back with
+  | Unreadable ->
+    let lines = [[Name W_refused; Name W_unreadable]] in
+    let o = { written_text = lines_text lines; told = ghost_ Nothing_read; lines = ghost_ lines } in
+    ghost_ (lines_shown lines; unreadable_def lines; is_output_def (turned back []) o); o
   | Input i ->
-    let r = Whole.figures i in
-    let pages = (match r with Refused why -> refused (reason_word why) | Answers out -> all_lines 1Z out) in
-    let o = { pages; result = ghost_ (Some r) } in
-    ghost_ (is_output_def (turned back []) o); o
+    let r = figures i in
+    let lines = result_lines r in
+    let o = { written_text = lines_text lines; told = ghost_ (Told (i, r)); lines = ghost_ lines } in
+    ghost_ (read_right (turned back []) i; result_says_def i r; (match r with Answers out -> classes_right i i.shapes out | Refused _ -> ());
+      result_told r; lines_shown lines; is_output_def (turned back []) o); o

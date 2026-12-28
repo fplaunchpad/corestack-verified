@@ -1,12 +1,14 @@
 """Deliberate mistakes. The definition is the program, so a mistake in area_spec.ml or figures_spec.ml is in both at once:
 Lean has to reject those in the areas (LEAN), and the laws in Vox the others (VOX). CODE has mistakes in the program around
-them. TWICE has the same mistake in the definition and in the law: no proof can see it, and the examples have to.
-Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|lean|twice] [NAME ...]"""
-import os, pathlib, shutil, subprocess, sys, tempfile; sys.dont_write_bytecode = True
+them. BOTH has a mistake in the definition of reading or of the figures while the law beside it says the same or says less: the second statement, in
+grammar.ml and plain.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
+examples have to. TRANSLATE has texts at which lean/translate.py has to stop, and RUNNER mistakes in run.ml that runner.sh has to find.
+Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|runner|lean] [NAME ...]"""
+import os, pathlib, re, shutil, subprocess, sys, tempfile; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native/'build/overlaps_proof'; sys.path.insert(0, str(here/'lean')); import check
 ORDER = (here/'order.txt').read_text().split(); ENV = os.environ | {'VOX': os.environ.get('VOX', str(native.parent/'.tools/vox/_install/bin/ocamlopt'))}
-A, F, L, O, W, M, C, N, H, T, S, P = 'area_spec', 'figures_spec', 'laws', 'order', 'weigh', 'maps', 'crops', 'answers', 'whole', 'text', 'spelled', 'program'
+A, F, L, O, W, M, C, N, H, T, D, P, Q = 'area_spec', 'figures_spec', 'laws', 'order', 'weigh', 'maps', 'crops', 'answers', 'whole', 'text', 'words', 'print', 'program'
 VOX = {
  'rounds down': [(F, '(2Z * f.n + f.d) / (2Z * f.d)', '(2Z * f.n) / (2Z * f.d)')],
  'a half goes down': [(F, '(2Z * f.n + f.d) / (2Z * f.d)', '(2Z * f.n + f.d - 1Z) / (2Z * f.d)')],
@@ -20,7 +22,7 @@ VOX = {
  'the list leaves out the last': [(F, 'if reaches least m.amount whole then m :: down_to least whole later else []', 'if reaches least m.amount whole then (match later with [] -> [] | _ -> m :: down_to least whole later) else []')],
  'the list in the order of the keys': [(F, 'down_to least m.whole (ranked m.each)', 'down_to least m.whole m.each')],
  'a yield of 0 is none': [(F, '(by_position 0Z 1Z i.layer) in if sound m then Figures (yield_of', '(by_position 1Z 1Z i.layer) in if sound m then Figures (yield_of')],
- 'polygons without a yield count': [(F, 'if p.key < from then 0Z else k', 'k')],
+ 'polygons without a yield count': [(A, 'if p.key < from then 0Z else k', 'k')],
  'the yield of the polygon before': [(F, 'if k <= 1Z then p.key', 'if k <= 2Z then p.key')],
  'over the known part, a place once': [(F, 'nearest (ratio 100Z sum (total m.each))', 'nearest (ratio 100Z sum m.cover)')],
  'the known share counts a place twice': [(F, 'known_share = share m.cover m.whole', 'known_share = share (total m.each) m.whole')],
@@ -54,14 +56,15 @@ VOX = {
  'an area of 0 is taken': [(F, '(area i.surface i.u w).n <= 0Z then No_area', '(area i.surface i.u w).n < 0Z then No_area')],
  'a shape out of range has no area': [(F, 'then Out_of_range else if', 'then No_area else if')],
  'a shape without an answer': [(F, 'w :: later -> for_shape i w :: for_shapes i later', 'w :: later -> (match for_shape i w with No_area -> for_shapes i later | a -> a :: for_shapes i later)')],
+ 'the areas of the pixels are said to be sound': [(F, 'if sound_pixels whole l then Figures (Years', 'if true then Figures (Years')],
  'always unsound': [(F, '| Stage enough -> let m = measure s i.u w (by_position 0Z 1Z i.layer) in if sound m then', '| Stage enough -> let m = measure s i.u w (by_position 0Z 1Z i.layer) in if false then')],
  'shares in thousandths, in their law too': [(F, 'nearest (ratio 1_000_000Z a whole)', 'nearest (ratio 1_000Z a whole)'), (L, 'rounds_to q (1000Z * (1000Z * (a.n * w.d)))', 'rounds_to q (1000Z * (1Z * (a.n * w.d)))'), (L, '(1000Z * (1000Z * (a.n * w.d))) (w.n * a.d) 0Z 1_000_000Z', '(1000Z * (1Z * (a.n * w.d))) (w.n * a.d) 0Z 1_000Z'), (L, '1000Z * (1000Z * (a.n * w.d)) = f.n', '1000Z * (1Z * (a.n * w.d)) = f.n')],
 }
 CODE = {
  'nothing but refusals': [(H, '  match refusal i with\n  | Some why -> let r', '  match Some No_unit with\n  | Some why -> let r')],
  'every figure is empty': [(H, 'let out = for_shapes i i.shapes in ghost_', 'let out = [] in ghost_')],
- 'the numbers of the shapes from 0': [(P, 'Answers out -> all_lines 1Z out) in', 'Answers out -> all_lines 0Z out) in')],
- 'a text read from its start': [(P, 'scan earlier (ghost_ (c :: rest)) (next c s)', 'scan earlier (ghost_ (c :: rest)) s')],
+ 'the numbers of the shapes from 0': [(P, 'Answers out -> all_lines 1Z out', 'Answers out -> all_lines 0Z out')],
+ 'a text read from its start': [(Q, 'scan earlier (ghost_ (c :: rest)) (next c s)', 'scan earlier (ghost_ (c :: rest)) s')],
  'nothing can be read': [(T, 'if s.failed then Unreadable', 'if true then Unreadable')],
  'y before x': [(T, '{ x; y } :: corners later', '{ x = y; y = x } :: corners later')],
  'steps for degrees': [(T, 'match w with Steps_ -> Steps | _ -> Degrees', 'match w with Steps_ -> Degrees | _ -> Steps')],
@@ -91,14 +94,121 @@ LEAN = {
  'the first column is left out': [(A, '(most 0Z ((west - g.left) / g.wide))', '(most 1Z ((west - g.left) / g.wide))')],
  'shapes up to 61 degrees': [(A, 'c.y <= north * u', 'c.y <= (north + 100Z) * u')],
  'a cell of two thousandths of a degree': [(A, '(10Z * j) 1Z | Degrees', '(10Z * j) 2Z | Degrees')],
+ 'degrees: one strip counts double': [(A, '| Degrees -> 1Z\n', '| Degrees -> if j = 2000Z then 2Z else 1Z\n')],
+ 'a place in the list is one too far': [(A, 'by_position from (k + 1Z) later', 'by_position from (k + 2Z) later')],
+ 'the areas are halved, in the theorems too': [(A, 'n = 10Z * f.n; d = f.d * (u * u)', 'n = 5Z * f.n; d = f.d * (u * u)'), ('lean', '100000', '50000'), ('lean', '10 * ', '5 * '), ('lean', '10 / u', '5 / u'), ('lean', '10 / (u', '5 / (u')],
  'a cell of the half strip': [(A, '(10Z * j + 10Z) (10Z * j)', '(10Z * j + 5Z) (10Z * j)')],
 }
-TWICE = {
+STRICT = lambda a, w: f' && not (at_most (ratio 1Z {a} {w}) enough)'
+BOTH = {
+ # Reading
+ 'a colon is the digit ten': [(T, '48 <= c && c <= 57', '48 <= c && c <= 58')],
+ 'commas in a number are skipped': [(T, '(Bigint.of_int (c - 48))) later else -1Z', '(Bigint.of_int (c - 48))) later else if c = 44 then value size later else -1Z')],
+ 'numbers after the key are dropped': [(T, '(match s.numbers with [key] -> { s with', '(match s.numbers with key :: _ -> { s with')],
+ 'an odd last number of a ring is dropped': [(T, '&& is_even s.numbers then', 'then')],
+ 'numbers after part are dropped': [(T, 'if among_shapes s && none_left s then { s with rings = [];', 'if among_shapes s then { s with numbers = []; rings = [];')],
+ 'a ring in no part is dropped': [(T, 'if among_shapes s && none_left s && no_rings s && no_polygons s then { s with parts', 'if among_shapes s && none_left s && no_polygons s then { s with rings = []; parts')],
+ 'a ring before the surface is dropped': [(T, 'if among_shapes s && is_even', 'if no_rows s && is_even'), (T, 'unasked s && no_rings s && no_parts s && no_rows s', 'unasked s')],
+ 'a part before the surface is dropped': [(T, 'if among_shapes s && none_left s then', 'if no_rows s && none_left s then'), (T, 'unasked s && no_rings s && no_parts s && no_rows s', 'unasked s')],
+ 'a polygon after a shape': [(T, 'no_rings s && no_polygons s then', 'no_rings s then')],
+ 'a shape after a map': [(T, 'no_polygons s && (match s.shapes_read with [] -> true | _ -> false)', 'no_polygons s')],
+ 'a row without a map is dropped': [(T, 'no_parts s && no_rows s\n', 'no_parts s\n'), (T, 'before_unit s && no_rows s', 'before_unit s')],
+ 'the second map of a mean is dropped': [(T, '| [n; d], [m] ->', '| [n; d], m :: _ ->')],
+ 'maps of shares are dropped': [(T, 'plain s && no_maps s then ask s Shares', 'plain s then ask s Shares')],
+ 'the last of two modes counts': [(T, 'By_rock | By_polygon -> if with_unit s && none_left s && plain s then', 'By_rock | By_polygon -> if with_unit s && none_left s then')],
+ 'a second surface counts': [(T, '    | Steps_ | Degrees_ ->\n      if among_shapes s &&', '    | Steps_ | Degrees_ ->\n      if no_rows s && plain s &&')],
+ 'words after the calculation are skipped': [(T, 'if s.failed || not (unasked s) then fail s', 'if s.failed then fail s else if not (unasked s) then s')],
+ 'an unknown word is skipped': [(T, '| Unknown -> fail s', '| Unknown -> s')],
+ 'a minus alone is 0': [(T, '(match later with [] -> Unknown |', '(match later with [] -> Number 0Z |')],
+ 'a plus is a digit of 0': [(T, 'else let v = value 0Z w in', 'else let v = value 0Z (if c = 43 then later else w) in')],
+ 'the vertical tab is a blank': [(T, 'c = 9 || c = 13 ', 'c = 9 || c = 13 || c = 11 ')],
+ 'a return is no blank': [(T, ' || c = 13 ', ' ')],
+ 'numbers with a leading 0 are octal': [(T, 'else let v = value 0Z w in', 'else let v = value (if c = 48 then 8Z else 0Z) w in')],
+ 'a text without shapes is unreadable': [(T, '| Some request, Some surface -> Input', '| Some request, Some surface when (match s.shapes_read with [] -> false | _ -> true) -> Input')],
+ # Ties
+ 'a tie of the largest above key 99 is no tie': [(F, 'most_tie = f.tie;', 'most_tie = f.tie && f.it.of_key < 100Z;'), (N, 'top_says m.each k a x.most_tie && line_is', '(top_says m.each k a x.most_tie || (100Z <= k && top_says m.each k a true)) && line_is')],
+ 'the tie of a rock is never told': [(F, 'rock_tie = k.k_tie', 'rock_tie = false'),
+   (N, 'Rock -> top_says m.each k (find k m.each) x.rock_tie | Polygon -> top_number layer single.each k x.rock_tie single.each', 'Rock -> top_says m.each k (find k m.each) x.rock_tie || top_says m.each k (find k m.each) true | Polygon -> top_number layer single.each k x.rock_tie single.each || top_number layer single.each k true single.each')],
+ 'the tie of a stage is never told': [(F, 'stage_tie = f.tie', 'stage_tie = false'), (N, 'top_says m.each k a x.stage_tie && line_is', '(top_says m.each k a true || top_says m.each k a false) && line_is')],
+ 'the tie of a rock is written no': [(P, 'yes d.rock_tie', 'yes (d.rock_tie && false)')],
+ 'the tie of a stage is written no': [(P, 'yes x.stage_tie', 'yes (x.stage_tie && false)')],
+ 'the tie of the largest is written no': [(P, 'yes x.most_tie', 'yes (x.most_tie && false)')],
+ 'enough is written for tie': [(P, 'yes x.most_tie', 'yes x.is_enough')],
+ # Limits
+ 'the limit of a mean is not checked': [(F, 'Stage f | Mean (f, _) | Intensity', 'Stage f | Intensity'), (F, '| Shares | Rocks _ | Villages -> zero ()', '| Mean _ | Shares | Rocks _ | Villages -> zero ()'),
+   (H, '| Mean (f, _) -> bad_fraction f |', '| Mean _ -> false |'), (H, '| Mean (f, _) -> bad_fraction_def f |', '| Mean _ -> () |')],
+ 'the limit of a stage is not checked': [(F, 'Yield f | Stage f |', 'Yield f |'), (F, '| Shares | Rocks _ | Villages -> zero ()', '| Stage _ | Shares | Rocks _ | Villages -> zero ()'),
+   (H, '| Stage f -> bad_fraction f\n', '| Stage _ -> false\n'), (H, '| Stage f -> bad_fraction_def f |', '| Stage _ -> () |')],
+ 'a limit above 1 is taken': [(F, '0Z <= f.n && f.n <= f.d', '0Z <= f.n'), (H, 'f.n < 0Z || f.d < f.n', 'f.n < 0Z')],
+ 'a limit of 1 is refused': [(F, '0Z <= f.n && f.n <= f.d', '0Z <= f.n && f.n < f.d'), (H, 'f.n < 0Z || f.d < f.n', 'f.n < 0Z || f.d <= f.n')],
+ 'a limit of 0 is refused': [(F, '0Z <= f.n && f.n <= f.d', '(f.n = 0Z && f.d = 1Z || 0Z < f.n) && f.n <= f.d'), (H, 'f.n < 0Z || f.d < f.n', 'f.n < 0Z || (f.n = 0Z && f.d <> 1Z) || f.d < f.n')],
+ 'a rock above a billion is taken': [(F, 'a <= 1_000_000_000Z && numbers_in 0Z 1_000_000_000Z layer', 'a <= 1_000_000_000Z && numbers_in 0Z 1_000_000_000_000Z layer'),
+   (H, '1_000_000_000Z < a || too_low 0Z l || too_high 1_000_000_000Z l', '1_000_000_000Z < a || too_low 0Z l || too_high 1_000_000_000_000Z l'), (H, 'numbers_say 0Z 1_000_000_000Z i.layer;', 'numbers_say 0Z 1_000_000_000Z i.layer; numbers_say 0Z 1_000_000_000_000Z i.layer;')],
+ 'alluvium can be 0': [(F, '1Z <= a && a <=', '0Z <= a && a <='), (H, 'a < 1Z || 1_000_000_000Z < a', 'a < 0Z || 1_000_000_000Z < a')],
+ 'a key below 0 is taken': [(F, '| _ -> numbers_in 0Z 1_000_000_000Z', '| _ -> numbers_in (-1Z) 1_000_000_000Z'), (H, '| Mean _ | Intensity _ -> too_low 0Z l', '| Mean _ | Intensity _ -> too_low (-1Z) l'), (H, 'numbers_say 0Z 1_000_000_000Z i.layer;', 'numbers_say 0Z 1_000_000_000Z i.layer; numbers_say (-1Z) 1_000_000_000Z i.layer;')],
+ 'yields only to 9,999': [(F, 'numbers_in (-1Z) 10_000Z', 'numbers_in (-1Z) 9_999Z'), (H, 'too_high 10_000Z l', 'too_high 9_999Z l'), (H, 'numbers_say (-1Z) 10_000Z', 'numbers_say (-1Z) 9_999Z')],
+ # Enough
+ 'enough has no effect on a year': [(F, 'crop = (if 0Z < known.n && reaches enough known whole then', 'crop = (if 0Z < known.n then'), (C, '| None -> known.n = 0Z || not (at_least enough known whole)', '| None -> known.n = 0Z'), (C, '0Z < known.n && at_least enough known whole && is_share c.crop', '0Z < known.n && is_share c.crop')],
+ 'exactly enough is not enough for a year': [(F, 'crop = (if 0Z < known.n && reaches enough known whole then', 'crop = (if 0Z < known.n && reaches enough known whole' + STRICT('known', 'whole') + ' then'), (C, '| None -> known.n = 0Z || not (at_least enough known whole)', '| None -> true')],
+ 'exactly enough is not enough for a mean': [(F, 'mean = (if 0Z < known.n && reaches enough known whole then', 'mean = (if 0Z < known.n && reaches enough known whole' + STRICT('known', 'whole') + ' then'), (M, '| None -> known.n = 0Z || not (at_least enough known whole)', '| None -> true')],
+ 'exactly enough is not enough for a yield': [(F, 'if reaches known m.cover m.whole && 0Z < m.cover.n then', 'if reaches known m.cover m.whole && not (at_most (ratio 1Z m.cover m.whole) known) && 0Z < m.cover.n then'), (W, '| None -> not (at_least known m.cover m.whole) || m.cover.n = 0Z', '| None -> true')],
+ 'exactly enough is not enough for a stage': [(F, 'if reaches enough f.it.amount m.whole then Some { stage_line', 'if reaches enough f.it.amount m.whole' + STRICT('f.it.amount', 'm.whole') + ' then Some { stage_line'), (N, '| Stage_is None -> none_reaches enough m.whole m.each\n', '| Stage_is None -> true\n')],
+ 'exactly enough is not enough for the largest': [(F, 'is_enough = reaches enough f.it.amount m.whole', 'is_enough = (reaches enough f.it.amount m.whole' + STRICT('f.it.amount', 'm.whole') + ')'), (N, 'then at_least enough a m.whole else not (at_least enough a m.whole)', 'then at_least enough a m.whole else true')],
+ 'a list ends after nine keys': [(F, 'List_is (lines_of s m.whole (down_to least m.whole (ranked m.each)))', 'List_is (match lines_of s m.whole (down_to least m.whole (ranked m.each)) with a :: b :: c :: d :: e :: f :: g :: h :: i :: _ -> [a; b; c; d; e; f; g; h; i] | l -> l)'), (N, 'List_is l -> list_says s least m.whole m.each l | _', 'List_is _ -> true | _')],
+ # Figures
+ 'values are whole units': [(F, '{ n = known.n * r.per; d = known.d }', 'known'), (M, 'is_mean q 10_000Z (value_sum m l) { n = known.n * m.per; d = known.d }\n          && 0Z <= q && 20_000Z * least_value (most_value (flat m.values)) (flat m.values) <= (2Z * q + 1Z) * m.per && (2Z * q - 1Z) * m.per <= 20_000Z * most_value (flat m.values))', 'true)')],
+ 'a village of 1 square metre is left out': [(F, 'if v = 0Z then villages_of whole later', 'if v <= 1Z then villages_of whole later'), (N, 'if 2Z * m.amount.n < 10_000Z * m.amount.d then villages_say', 'if 2Z * m.amount.n < 30_000Z * m.amount.d then villages_say'),
+   (N, '(if metres a = 0Z then 2Z * a.n < 10_000Z * a.d else 10_000Z * a.d <= 2Z * a.n)', '(if metres a = 0Z then 2Z * a.n < 10_000Z * a.d else 10_000Z * a.d <= 2Z * a.n) && (if metres a <= 1Z then 2Z * a.n < 30_000Z * a.d else 30_000Z * a.d <= 2Z * a.n)'),
+   (N, 'if 1Z <= nearest f then grow 1Z (2Z * nearest f - 1Z) f.d else ()', '(if 1Z <= nearest f then grow 1Z (2Z * nearest f - 1Z) f.d else ()); if 2Z <= nearest f then grow 3Z (2Z * nearest f - 1Z) f.d else grow (2Z * nearest f + 1Z) 3Z f.d')],
+ 'the yield over the known part, a place once': [(F, 'nearest (ratio 100Z sum (total m.each))', 'nearest (ratio 100Z sum m.cover)'), (W, 'is_mean q 100Z sum (total m.each) && 100Z * lowest layer <= q && q <= 100Z * highest layer)', 'true)')],
+ 'the largest without a class is not enough': [(F, 'if reaches enough f.it.amount m.whole then Some { stage_line', 'if reaches enough f.it.amount m.whole && number_at f.it.of_key layer <> 0Z then Some { stage_line'), (N, '| Stage_is None -> none_reaches enough m.whole m.each\n', '| Stage_is None -> true\n')],
+ 'a rock above 100 has no place': [(A, 'if p.key < from then 0Z else k', 'if p.key < from || (from = 1Z && 100Z < p.key) then 0Z else k')],
+ 'the largest with a class': [(F, '| Stage enough -> let m = measure s i.u w (by_position 0Z', '| Stage enough -> let m = measure s i.u w (by_position 1Z'), (H, 'let l = by_position 0Z 1Z i.layer in let m = measure s u w l in\n    every_place', 'let l = by_position 1Z 1Z i.layer in let m = measure s u w l in\n    every_place')],
  'the code 13 is not known': [(F, 'code <= 13Z', 'code <= 12Z'), (C, 'code < 14Z', 'code < 13Z')],
  'the code 12 is a season': [(F, 'code <= 11Z', 'code <= 12Z'), (F, 'else if code = 11Z then 3Z else 0Z', 'else if code = 11Z || code = 12Z then 3Z else 0Z'), (C, '11Z < code then 0Z else if code < 10Z then 1Z else code - 8Z', '12Z < code then 0Z else if code < 10Z then 1Z else if code = 12Z then 3Z else code - 8Z')],
- 'yields only to 9,999': [(F, 'numbers_in (-1Z) 10_000Z', 'numbers_in (-1Z) 9_999Z'), (H, 'too_high 10_000Z l', 'too_high 9_999Z l'), (H, 'numbers_say (-1Z) 10_000Z', 'numbers_say (-1Z) 9_999Z')],
+ 'the double area of rocks from the whole': [(F, 'rocks_double = share (minus (total m.each) m.cover)', 'rocks_double = share (minus m.whole m.cover)')],
+ 'the double area of villages from the whole': [(F, 'villages_double = share (minus (total m.each) m.cover)', 'villages_double = share (minus m.whole m.cover)')],
+ # Writing
+ 'open and double are exchanged': [(P, 'Name W_open; Digits r.open_is', 'Name W_open; Digits r.double_is'), ],
+ 'the class of a rock is always no-data': [(P, 'if c = 1Z then W_alluvium else if c = 2Z then W_hard_rock else W_no_data', 'W_no_data')],
+ 'a year without a figure has zeros': [(P, 'Digits y.known_is; Name W_dash; Name W_dash]', 'Digits y.known_is; Digits 0Z; Digits 0Z]')],
+ 'an area in degrees is 0': [(P, 'None -> Name W_dash', 'None -> Digits 0Z')],
+ 'two blanks between the cells': [(P, '(32 :: row_text later)', '(32 :: 32 :: row_text later)')],
+ 'no line feed after the last line': [(P, '(10 :: lines_text later)', '(match later with [] -> [] | _ -> 10 :: lines_text later)')],
+ 'another reason is written': [(P, 'Bad_limit -> W_limit', 'Bad_limit -> W_number')],
+ 'the minus is not written': [(D, 'then 45 :: digits (Bigint.neg v) []', 'then digits (Bigint.neg v) []')],
+}
+EXAMPLES = {
  'the layer only to 89 degrees': [(F, 'shape_in u 9_000Z', 'shape_in u 8_900Z'), (H, 'shape_beyond u 90Z p.parts', 'shape_beyond u 89Z p.parts'), (H, 'shape_counts u 90Z', 'shape_counts u 89Z')],
  'the class of alluvium is 2': [(F, 'if k.k_is = alluvium then 1Z else 2Z', 'if k.k_is = alluvium then 2Z else 1Z'), (N, 'if k = alluvium then 1Z else 2Z', 'if k = alluvium then 2Z else 1Z')],
+ 'tie is spelled time': [(P, '[116; 105; 101]', '[116; 105; 109; 101]'), ('print_laws', 'W_tie -> dense_def [116; 105; 101]; dense_def [105; 101]', 'W_tie -> dense_def [116; 105; 109; 101]; dense_def [105; 109; 101]; dense_def [109; 101]')],
+ 'metres are tens of metres': [(F, 'nearest { n = a.n; d = 10_000Z * a.d }', 'nearest { n = a.n; d = 100_000Z * a.d }'), (N, 'rounds_to v.metres m.amount.n (10_000Z * m.amount.d)', 'true'), (N, 'if 2Z * m.amount.n < 10_000Z * m.amount.d then', 'if 2Z * m.amount.n < 100_000Z * m.amount.d then'),
+   (N, 'rounds_to r.square_metres m.whole.n (10_000Z * m.whole.d)', 'true'), (N, 'rounds_to (metres a) a.n (10_000Z * a.d) && 0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 10_000Z * a.d else 10_000Z * a.d <= 2Z * a.n)', '0Z <= metres a && (if metres a = 0Z then 2Z * a.n < 100_000Z * a.d else 100_000Z * a.d <= 2Z * a.n)'),
+   (N, 'let f = { n = a.n; d = 10_000Z * a.d }', 'let f = { n = a.n; d = 100_000Z * a.d }'), ('plain', '5_000Z * m.amount.d', '50_000Z * m.amount.d'), ('plain', 'd = 10_000Z * m.amount.d', 'd = 100_000Z * m.amount.d')],
+}
+PLUS = 'let[@def] plus'; APART = 'let[@def] apart'
+TRANSLATE = {
+ 'a second apart without [@def]': [(A, PLUS, 'let (apart @ total) (a : box) (b : box) : bool = false\n' + PLUS)],
+ 'a second definition of zero': [(A, PLUS, 'let[@def] zero (_ : unit) : fraction = { n = 1Z; d = 1Z }\n' + PLUS)],
+ 'another <= without [@def]': [(A, PLUS, 'let (( <= ) @ total) (a : t) (b : t) : bool = a < b\n' + PLUS)],
+ 'another <= as a definition': [(A, PLUS, 'let[@def] ( <= ) (a : t) (b : t) : bool = a < b\n' + PLUS)],
+ 'another corner': [(A, PLUS, 'type corner = { y : t; x : t }\n' + PLUS)],
+ 'another constructor Steps': [(A, PLUS, 'type feet = Steps\n' + PLUS)],
+ 'a module': [(A, PLUS, 'module Z = Bigint\n' + PLUS)],
+ 'another open': [(A, PLUS, 'open Int\n' + PLUS)],
+ 'a string': [(A, PLUS, 'let words = "let[@def]"\n' + PLUS)],
+ 'an external': [(A, PLUS, 'external zero : unit -> fraction = "zero"\n' + PLUS)],
+ 'an attribute inside a definition': [(A, '{ n = 0Z; d = 1Z }', '({ n = 0Z; d = 1Z } [@inline])')],
+ 'the lemma twice': [(A, PLUS, 'let size_least = 0Z\n' + PLUS)],
+ 'the lemma is called': [(A, 'let[@def] rec merged ', 'let[@def] call (l : place list) : t = size_least l\nlet[@def] rec merged ')],
+}
+RUNNER = {
+ 'only the first 65,536 bytes': ('In_channel.input_all)', '(fun ch -> really_input_string ch (min 65_536 (in_channel_length ch))))'),
+ 'the eighth bit is dropped': ('Char.code c :: l', '(Char.code c land 127) :: l'),
+ 'at most 100,000 characters': ('(Program.run back).written_text', '(List.filteri (fun i _ -> i < 100_000) (Program.run back).written_text)'),
+ 'a missing file is an empty text': ('(In_channel.with_open_bin path In_channel.input_all)', '(try In_channel.with_open_bin path In_channel.input_all with Sys_error _ -> "")'),
+ 'no file is no mistake': ('failwith "expected: run INPUT"', 'prerr_endline "expected: run INPUT"'),
+ 'the text from its end': ('String.fold_left (fun l c -> Char.code c :: l) []', '(fun s -> List.init (String.length s) (fun i -> Char.code s.[i]))'),
 }
 
 def changed(text, edits, name):
@@ -117,7 +227,7 @@ def compile_all(edits, folder, link=False):
                 if (built/f'vox/{m}.{x}').exists(): shutil.copy2(built/f'vox/{m}.{x}', folder)
             continue
         r = subprocess.run(['perl', '-e', 'alarm 300; exec @ARGV', native/'areas/voxc', '-O3', '-w', '-222', '-smt-timeout', '20000', '-c', f'{m}.ml'], cwd=folder, env=ENV, capture_output=True, text=True)
-        if r.returncode: return m+': '+next((l for l in (r.stdout+r.stderr).splitlines() if l.startswith('Error')), 'no answer')
+        if r.returncode: text = r.stdout+r.stderr; return m+': '+next((l for l in text.splitlines() if l.startswith('Error')), 'no answer')+' '+(re.findall(r'File "\S+", line (\d+)', text) or ['?'])[0]
     if link:
         (folder/'edges.ml').write_text((here/'edges.ml').read_text())
         r = subprocess.run([native/'areas/voxc', '-O3', *[f'{m}.cmx' for m in ORDER], 'edges.ml', '-o', 'edges'], cwd=folder, env=ENV, capture_output=True, text=True); assert r.returncode == 0, r.stderr
@@ -125,9 +235,20 @@ def compile_all(edits, folder, link=False):
 def vox(edits):
     with tempfile.TemporaryDirectory() as t:
         got = compile_all(edits, pathlib.Path(t)); return got if got is None or 'Refinement could not be proved' in got else 'NOT A PROOF ERROR '+got
-def twice(edits):
+def both(edits): return vox(edits)
+def examples(edits):
     with tempfile.TemporaryDirectory() as t:
         got = compile_all(edits, pathlib.Path(t), True); return got if got is None or got.startswith('examples') else 'NOT THE EXAMPLES '+got
+def translate(edits):
+    with tempfile.TemporaryDirectory() as t:
+        spec = pathlib.Path(t)/'area_spec.ml'; spec.write_text(changed(source(A), edits, A)); text, wrong = check.translated(here/'lean/translate.py', spec)
+        return None if text is not None else wrong.splitlines()[-1] if 'Unknown: ' in wrong else 'NOT THE TRANSLATOR '+wrong[-200:]
+def runner(edit):
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); text = (here/'run.ml').read_text(); a, b = edit; assert text.count(a) == 1, a; (t/'run.ml').write_text(text.replace(a, b)); out = built/'vox'
+        r = subprocess.run([native/'areas/voxc', '-O3', '-I', out, *[out/f'{m}.cmx' for m in ORDER], 'run.ml', '-o', 'run'], cwd=t, env=ENV, capture_output=True, text=True)
+        if r.returncode: return 'NOT THE EXAMPLES '+r.stderr
+        r = subprocess.run(['bash', here/'runner.sh', t/'run'], capture_output=True, text=True); return None if r.returncode == 0 else 'runner.sh: '+((r.stdout+r.stderr).splitlines() or ['another exit code or text'])[-1][:90]
 def lean(edits):
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); spec = t/'area_spec.ml'; spec.write_text(changed(source(A), edits, A))
@@ -137,24 +258,27 @@ def lean(edits):
         (t/'AreaDefs.lean').write_text(text); said, good = check.lean(t, 'AreaDefs')
         if not good: return 'NOT A PROOF ERROR '+said[:300]
         # Cells speaks of [cell] alone and takes a minute: when [cell] is as it was, its proof is taken as built.
-        cells = 'let[@def] cell' in ''.join(e[1] for e in edits) or '(10Z * j' in ''.join(e[1] for e in edits)
+        cells = any(x in e[1] for e in edits for x in ('(10Z * j', '| Degrees -> 1Z'))
         if not cells: shutil.copy2(built/'lean/Cells.olean', t)
-        for f in (['Cells'] if cells else [f for f in check.OURS if f not in ('Cells', 'Results')]) + ([] if cells else ['range']):
-            if f == 'range':     # the part of Results.lean that needs no Cells
-                r = (here/'lean/Results.lean').read_text(); (t/'range.lean').write_text(r[:r.index('/-! ## The areas -/')].replace('import Cells\n', '')+'end\nend Shapes\n')
-            else: shutil.copy(here/f'lean/{f}.lean', t)
+        for f in check.OURS:
+            if f == 'Cells' and not cells: continue
+            text = (here/f'lean/{f}.lean').read_text()
+            for e in edits:
+                if e[0] == 'lean' and (f == 'Strips' or e[1] == '100000'): text = text.replace(*e[1:])
+            (t/f'{f}.lean').write_text(text)
             said, good = check.lean(t, f)
             if 'unknown module' in said or 'object file' in said: return 'NOT A PROOF ERROR '+said[:200]
             if not good: return f'{f}.lean: '+said.split('error: ')[1][:70].replace('\n', ' ')
 
 if __name__ == '__main__':
-    asked = [a for a in sys.argv[1:] if a in ('vox', 'lean', 'twice')] or ['vox', 'lean', 'twice']; only = [a for a in sys.argv[1:] if a not in asked]; bad = 0; n = 0
+    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
+    asked = [a for a in sys.argv[1:] if a in KINDS] or list(KINDS); only = [a for a in sys.argv[1:] if a not in KINDS]; bad = 0; n = 0
     assert vox([]) is None
     if 'lean' in asked: assert lean([]) is None
-    for kind, table, how in (('vox', VOX | CODE, vox), ('twice', TWICE, twice), ('lean', LEAN, lean)):
-        if kind not in asked: continue
-        table = {k: v for k, v in table.items() if not only or k in only}
+    for kind in asked:
+        table, how = KINDS[kind]; table = {k: v for k, v in table.items() if not only or k in only}; good = 0
         with ThreadPoolExecutor(2 if kind != 'lean' else 1) as pool:
             for name, got in zip(table, pool.map(how, table.values())):
-                n += 1; wrong = got is None or got.startswith('NOT'); bad += wrong; print('ACCEPTED' if got is None else got if wrong else 'found   ', name, '--', got, flush=True)
+                n += 1; wrong = got is None or got.startswith('NOT'); bad += wrong; good += not wrong; print('ACCEPTED' if got is None else got if wrong else 'found   ', name, '--', got, flush=True)
+        print(f'{kind}: {good} of {len(table)} found', flush=True)
     print(f'{n} mistakes, {n-bad} found'); sys.exit(bool(bad))

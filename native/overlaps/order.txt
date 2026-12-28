@@ -1,1 +1,1 @@
-ground_spec area_spec figures_spec laws order weigh maps crops answers whole text spelled program
+ground_spec area_spec figures_spec laws order weigh maps crops answers plain whole text words grammar print print_laws program

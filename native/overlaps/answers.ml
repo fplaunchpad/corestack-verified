@@ -63,6 +63,7 @@ let[@def] rocks_say (s : surface) (alluvium : t) (by : by) (layer : polygon list
   match f with
   | Rocks_are r ->
     lines_say s m.whole m.each r.rocks && is_rest r.none m.whole m.cover m.whole && 0Z <= r.none
+    && is_rest r.rocks_double (total m.each) m.cover m.whole && 0Z <= r.rocks_double
     && (match r.dominant with
         | None -> r.rock_class = 0Z && (match (match by with Rock -> m.each | Polygon -> single.each) with [] -> true | _ -> false)
         | Some x ->
@@ -86,6 +87,7 @@ let (rocks_right @ total) (s : surface) (alluvium : t) (by : by) (layer : polygo
     {u : unit | rocks_say s alluvium by layer m single (rocks_of s alluvium by layer m single)} =
   rocks_of_def s alluvium by layer m single; rocks_say_def s alluvium by layer m single (rocks_of s alluvium by layer m single);
   sound_parts m; sound_keys m.cover 0Z m.each 0Z; sound_parts single; sound_keys single.cover 0Z single.each 0Z; lines_right s m.whole m.each; rest_says m.whole m.cover m.whole;
+  total_sign m.whole m.each; at_most_def m.cover (total m.each); rest_says (total m.each) m.cover m.whole;
   let say (k : t) : {u : unit | line_is s m.whole k (find k m.each) (line_of s m.whole { of_key = k; amount = amount_of k m.each }) && (line_of s m.whole { of_key = k; amount = amount_of k m.each }).key_is = k} =
     amount_is k m.each m.whole; let x = { of_key = k; amount = amount_of k m.each } in
     line_any s m.whole x; line_of_def s m.whole x; line_same s m.whole k x.amount (find k m.each) (line_of s m.whole x) in
@@ -154,4 +156,6 @@ let rec (villages_right @ total) (w : whole) (l : {l : met list | all_within w l
   all_within_def w l; villages_of_def w l; villages_say_def w l (villages_of w l);
   match l with [] -> () | m :: later -> villages_right w later; metres_say m.amount; share_says m.amount w; share_range (share m.amount w) m.amount w
 let[@def] area_list_says (m : measure) (f : figures) : bool =
-  match f with Villages_are r -> rounds_to r.square_metres m.whole.n (10_000Z * m.whole.d) && 0Z <= r.square_metres && villages_say m.whole m.each r.villages | _ -> false
+  match f with Villages_are r -> rounds_to r.square_metres m.whole.n (10_000Z * m.whole.d) && 0Z <= r.square_metres && villages_say m.whole m.each r.villages
+      && is_rest r.villages_double (total m.each) m.cover m.whole && 0Z <= r.villages_double
+    | _ -> false

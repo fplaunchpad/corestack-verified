@@ -90,7 +90,7 @@ let[@def] mean_says (enough : fraction) (m : raster) (whole : fraction) (l : pix
         | None -> known.n = 0Z || not (at_least enough known whole)
         | Some q ->
           0Z < known.n && at_least enough known whole && is_mean q 10_000Z (value_sum m l) { n = known.n * m.per; d = known.d }
-          && 0Z <= q && 20_000Z * least_value 0Z (flat m.values) <= (2Z * q + 1Z) * m.per && (2Z * q - 1Z) * m.per <= 20_000Z * most_value (flat m.values))
+          && 0Z <= q && 20_000Z * least_value (most_value (flat m.values)) (flat m.values) <= (2Z * q + 1Z) * m.per && (2Z * q - 1Z) * m.per <= 20_000Z * most_value (flat m.values))
   | _ -> false
 
 (* A number that is rounded lies within a half of what it is made of. *)
@@ -112,7 +112,7 @@ let (sound_below @ total) (whole : fraction) (l : {l : pixel list | sound_pixels
 
 let (mean_right @ total) (enough : fraction) (m : {m : raster | has_pixels m}) (whole : whole) (l : {l : pixel list | on_grid m.of_grid l && sound_pixels whole l}) :
     {u : unit | mean_says enough m whole l (mean_of enough m whole l)} =
-  sound_below whole l; mean_sums m 0Z l; has_pixels_def m; let k = with_value m l in let s = value_sum m l in let a = counted m l in let b = summed m l in
+  sound_below whole l; values_sign 0Z (flat m.values); mean_sums m (most_value (flat m.values)) l; has_pixels_def m; let k = with_value m l in let s = value_sum m l in let a = counted m l in let b = summed m l in
   below_through k (total_pixels l) whole; below_def k whole;
   mean_of_def enough m whole l; mean_says_def enough m whole l (mean_of enough m whole l);
   share_says a whole; is_share_def (share a whole) a whole; is_share_def (share a whole) k whole; share_range (share a whole) k whole;
@@ -120,6 +120,6 @@ let (mean_right @ total) (enough : fraction) (m : {m : raster | has_pixels m}) (
   if 0Z < a.n && reaches enough a whole then begin
     above_0 a.n m.per; let over = { n = a.n * m.per; d = a.d } in let q = nearest (ratio 10_000Z b over) in
     Weigh.mean_says 10_000Z b over; mean_same q 10_000Z b s over;
-    near_ends q m.per s k (least_value 0Z (flat m.values)) (most_value (flat m.values));
+    near_ends q m.per s k (least_value (most_value (flat m.values)) (flat m.values)) (most_value (flat m.values));
     is_mean_def q 10_000Z s over; above_0 s.d over.n; sign s.n over.d; not_negative q (10_000Z * (s.n * over.d)) (s.d * over.n)
   end else ()

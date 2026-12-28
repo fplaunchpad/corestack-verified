@@ -6,6 +6,7 @@ From outlines and a layer of polygons or pixels: shared areas, shares, the large
 native/overlaps/build.sh               # the proofs in Vox, the program and the examples; needs .tools/vox and z3
 python3 native/overlaps/lean/check.py  # the proofs in Lean; unpacks Mathlib (3 GB) and removes it; `keep` leaves it
 python3 native/overlaps/breaks.py      # deliberate mistakes; needs both of the above, the second with `keep`
+python3 native/overlaps/against_reference.py 1 100   # beside an independent program, on made-up cases
 python3 native/overlaps/speed.py       # time, and a comparison with Shapely, which it needs
 ```
 
@@ -26,36 +27,66 @@ The set and its area are written in Lean in the words of sections 2 and 3 of the
 | `double_iff` | the sum of the I(k) is above C exactly when two regions share an area inside the shape |
 | `pixels_ok` | the list has every pixel of the grid with a shared area above 0, once, row by row, with that area |
 | `cell_nearest` | each of the 12,000 `K_j` from 60° south to 60° north is the whole number nearest to the area on the WGS 84 ellipsoid. It is calculated by the definition of [native/ground](../ground/README.md), and no table is stored |
+| `box_on_the_ellipsoid` | what `area` gives for a box of 1/1000 by 1/100 degree in a strip is within half a square centimetre of the area on the ellipsoid |
+| `cell_degrees`, `area_in_degrees` | with `degrees` every strip counts the same, and the area is 100,000 times the square degrees |
+| `place_region` | where polygons are taken one by one, the region of the key `k` is the `k`-th polygon of the list if its number is at least the one asked for, and else nothing |
 | `measures_are_sound`, `pixels_are_sound` | what the laws in Vox take as given holds for every shape that the program accepts |
 | `ground_union`, `rectangle_area`, `shared_comm`, `shared_self`, `shared_nonneg`, `shared_le`, `shared_and_rest` | areas of disjoint sets add up; a rectangle is width times height; shared area is symmetric, not below 0, at most each area; a shape shares its own area with itself; inside plus outside is the whole |
 
 `area_is_area` holds however the shape is cut, so one more cut changes nothing.
 
-**By reading, and not proved**: that these Lean definitions say what the rule says; that [translate.py](lean/translate.py) writes `area_spec.ml` in Lean faithfully. It works on the syntax tree of the compiler and stops at anything that it does not know.
+**By reading, and not proved**: that these Lean definitions say what the rule says; that [translate.py](lean/translate.py) writes `area_spec.ml` in Lean faithfully. It works on the syntax tree of the compiler. It leaves out what stands in `ghost_` and one lemma that it knows by name, `size_least`. At a definition without `[@def]`, a name that is bound twice, a module, an open, an attribute or a string it stops, and `breaks.py` tries 13 such texts.
 
 ## What Vox proves of the figures
 
-[figures_spec.ml](figures_spec.ml) defines the figures from the areas, on exact fractions, with one rounding at the end. The laws say each of them again in other words. [whole.ml](whole.ml) has the contract of the whole result, `result_says`, and [program.ml](program.ml) that from characters to lines, `is_output`. Every function there is `@ total`: it ends and does not raise.
+[figures_spec.ml](figures_spec.ml) defines the figures from the areas, on exact fractions, with one rounding at the end. The laws say each of them again. For most figures there are two such statements. The first, in the table below, says what the figure is, and some of its formulas have the shape of the definition. The second, in [plain.ml](plain.ml), counts or takes simple cases, and calls nothing that the definition or the first statement uses to decide. [whole.ml](whole.ml) has the contract of the whole result, `result_says`, and [program.ml](program.ml) that from characters to characters, `is_output`. Every function there is `@ total`: it ends and does not raise.
 
 | Section | Said again | In |
 |---|---|---|
 | 5 | each line has its key in order, its area and its share as rounded values, no share above 1; open and double share | `shares_say` |
 | 6 | the largest is met, all others come after it, `tie` exactly when another has the same area, `enough` exactly when reached; the list falls, all in it reach `least`, and none that reaches it is left out | `top_says`, `list_says` |
 | 7 | the sum along the list of polygons by position; not known exactly when the known share is too small or 0; between the least and the greatest yield | `yield_says` |
-| 8 | dominant by rock or by polygon, class 0 exactly without a dominant rock | `rocks_say` |
+| 8 | dominant by rock or by polygon, class 0 exactly without a dominant rock, open and double share | `rocks_say` |
 | 9 | the largest with its class, or no polygon reaches `enough` | `stage_says` |
 | 10 | the laws of section 6: `list` with 1/1000, `largest` with 0 | |
 | 11 | value by its place in the file; not known exactly when nothing counts or too little; within half a unit of the least and the greatest value | `mean_says` |
 | 12 | codes in other words; the number of maps with a crop; from 0 to 30,000; one line for each map | `year_says` |
-| 13 | every village is given, or has less than half a square metre | `villages_say` |
+| 13 | every village is given, or has less than half a square metre; the double share | `villages_say` |
 | 14 | the first cause that holds is named, and without a refusal none holds; one answer for each shape | `refusal_says`, `answer_says` |
+
+| The second statement | In |
+|---|---|
+| a tie is there exactly when two keys or more have the largest area, by counting | `tie_counts` |
+| below, at or above the limit: a figure is given at it and above it, and not below it. A list has as many lines as keys at the limit or above it | `given_when`, `list_plain` |
+| every fraction is from 0 to 1, by constructor; keys from 0 to 10^9, yields from -1 to 10,000, alluvium from 1, by the smallest and the greatest number of the layer | `numbers_fit` |
+| a stage is given when a polygon reaches the limit, whatever its class, and its class is that of the polygon at that place | `stage_plain` |
+| the rock of the largest single polygon: no polygon is larger, and the rock is the number at its place | `rocks_plain` |
+| for yields, stages and rocks the place of each polygon by a function of its own | `yield_places`, `every_place`, `rock_places` |
+| as many villages as areas of half a square metre or more | `villages_plain` |
+| where all polygons with a yield have the same one, it is the yield over the known part, also where they overlap | `yield_plain` |
+| a raster with one value `v` everywhere has the mean `v / per` | `mean_plain` |
+| the codes 1 to 13 one by one; a year with one code everywhere has the intensity 10,000, 20,000, 30,000 or 0 | `year_plain` |
 
 The answer `unsound` is in the program because Vox does not see the proof in Lean. `measures_are_sound` and `pixels_are_sound` say that it is never given. That Vox asks for exactly what Lean proves is by reading: both name `sound`, `sound_pixels` and `shape_in` of `area_spec.ml`.
 
+## What Vox proves of reading and writing
+
+A text is read from its end by a machine with a state, [text.ml](text.ml). The contract does not speak of that machine. It has three parts, each apart from the reader:
+
+- `words` ([words.ml](words.ml)) cuts the text at every blank. The letters of the words and the blanks are together all characters of the text (`words_size`).
+- `spells` says which text is which word: the letters of a name, or a minus or nothing and then one or more digits, whose value is the sum of digit times power of ten.
+- `tokens` ([grammar.ml](grammar.ml)) lists the words of an input in their order.
+
+`read_right`: a text is read as `i` **exactly** when its words are `tokens i`, one by one. So each word of an accepted text is used once and in its place, rings have pairs, a part has its rings and a shape its parts. `answered`, about what `run` returns: take any input whose words are those of the text, and its result is written. So `unreadable` is only said of a text that is that of no input.
+
+What is written is characters too. `is_output` cuts them at line feeds and blanks, and reads each line beside the figure that it stands for ([print_laws.ml](print_laws.ml)): number of the shape, name, then key, area, share, tie or class.
+
 ## Tests
 
-- [edges.ml](edges.ml): all 47 examples of the rule, the table of `K_j`, and both sides of each limit; 143 checks from text to lines.
-- [breaks.py](breaks.py): 85 deliberate mistakes. Vox rejects 59, Lean 21, and the examples find 5 that are in a figure and in its law. A proof in Lean that fails shows that it depends on the changed line, and not by itself that the statement is false.
+- [edges.ml](edges.ml): all 47 examples of the rule, the table of `K_j`, ties, limits and texts that say nothing; 189 checks from text to text. For most limits there is an example on each side, but not for every limit with every calculation.
+- [runner.sh](runner.sh), which `build.sh` runs: the runner on 9 files, one with 288 KB and 9,000 shapes, some with bytes that are no blanks, some that are not there, and once without room for its output.
+- [breaks.py](breaks.py): 171 deliberate mistakes, all found. 60 are in the definition or the program alone, and Vox rejects them. 64 are in the definition of reading, of a figure or of a line, most with the law beside it changed to agree, and the second statement rejects them. Lean rejects 24, one of them with all areas halved in the theorems too. The examples find 4 that all statements share, `runner.sh` 6 in the runner, and `translate.py` stops at 13 texts. A proof that fails shows that it depends on the changed line, and not by itself that the statement is false.
+- [against_reference.py](against_reference.py): the figures of a second program, by another author from the rule alone. With seeds 1 to 3 none of 3,300 made-up cases differs. Refusals are compared without their reason.
 - [speed.py](speed.py): 114 shapes of 160 corners and 1,000 polygons of 120 corners, made up, take 16 seconds. In degrees all 1,226 shares are within the rounding of those of Shapely.
 - The same 114 shapes as one shape with 114 parts, and 20 keys of 50 polygons each, take 130 seconds. The time grows with the square of the number of edges in a strip.
 
@@ -67,21 +98,23 @@ No figures of real layers have been compared.
 |---|---|
 | Refuses everything | `refusal_says` and `answer_says` say when there is no refusal; two mistakes in `breaks.py` |
 | Empty after a refusal | a refusal is a case of its own, without figures |
-| Same mistake twice | the laws use other words, and areas are tied to sets of points. A mistake in both the figure and its law is found by the examples only: five in `breaks.py` |
-| One direction | not known, none, tie, enough, left out: each says when, and when not. For reading see below |
+| Same mistake twice | areas are tied to sets of points, and reading and most figures have two statements beside the definition. A mistake that all of them share is found by the examples or by nothing: four in `breaks.py` |
+| One direction | not known, none, tie, enough, left out, unreadable: each says when, and when not |
 | Length or outside | one answer for each shape, one line for each key and year; a map with too few or too many values is refused; pixels are proved to lie on the grid |
 | Empty hypothesis | the contract of `run` has none. The hypotheses `sound` and `sound_pixels` are proved in Lean |
 | Claims too much | nothing is said of positions beyond the file; the file does not say what datum it uses |
-| Unlinked argument | `is_output` starts from the characters, and every input is read as it is written (`round`) |
-| The runner is not proved | 26 lines in [run.ml](run.ml): bytes to a list, and lines to the screen |
+| Unlinked argument | `is_output` starts from the characters that are read and ends with those that are written |
+| The runner is not proved | 7 lines in [run.ml](run.ml): the bytes of a file to a list, and a list to the output. A file that cannot be read ends it with exit code 2 |
 | May stop or never end | all is `@ total`. Memory and the stack are not modelled |
 
-**Nothing holds these:**
+**No proof holds these, and the examples only where they reach:**
 
-- **A text that is read though it should not be.** `round` says that every input can be written and is read back. It does not say that nothing else is read. Examples cover 25 texts.
-- **The names in the lines.** The numbers and their order are in the contract. That `open` stands before the open share is the definition of `figure_lines`, and the examples show it.
-- **Which polygons get a position.** Yield, stage and `by-polygon` give each polygon its place as key. That a key is a place of a polygon with a number is proved for the yield. The rest is by the definition `by_position` and the examples.
-- **The sums of sections 11 and 12** have the same shape in the figure and in its law. Bounds, places and codes are said separately.
+- **The tables of names.** `letters` has the names that are read and `spelling` those that are written, and the laws use the same tables. That `tie` is written t, i, e is for the examples.
+- **The order in `tokens`.** That a map begins with west, north, width, height is said in the reader and in `tokens`. If both had it wrong, the examples would have to show it.
+- **The ranges in degrees**: 180, 90 and 60 stand in the definition and in one law.
+- **Which class is which**: 1 for alluvium and 2 for hard rock, in the definition and in one law.
+- **The sums of sections 7, 11 and 12** have the same shape in the figure and in its first law. The second statement fixes them for one value everywhere, and bounds, places and codes are said separately. So a mistake in a mixed sum that both share is for the examples.
+- **Square metres**: the factor 10,000 stands in every statement.
 
 ## Trusted
 
@@ -89,7 +122,7 @@ The Vox compiler and Z3, Lean and Mathlib, `translate.py`, `lean/check.py`, and 
 
 ## Input and output
 
-`run FILE` reads one text. Words stand between blanks or line ends, and every number is a whole number of any size.
+`run FILE` reads one text. Words stand between blanks, tabs or line ends, and every number is digits alone or a minus and digits. The order is fixed: a word in another place makes the text `unreadable`.
 
 A **position** is a whole number of units, and `u` units are a hundredth of a degree, so a position `p` is `p / (100 u)` degree. With 8 decimals, `u` is 1000000 and a position is the number without its point. For any fraction `a / b` degree take `u = b` and write `100 a`; for 64-bit numbers `b` is a power of two that fits all of them. Nothing is rounded on the way in.
 
@@ -106,7 +139,7 @@ CALCULATION steps u  POLYGONS  SHAPES  MAPS
 | `rocks K by-rock` or `by-polygon`, K the key of alluvium | 25 | rock, 0 for a blank name |
 | `stage n d` | 26 | class, 0 for none |
 | `villages` | 287 | village, 0 for none |
-| `mean n d` | 246, one map | not used |
+| `mean n d` | 246, one map; two are `unreadable` | not used |
 | `intensity n d gap-known` or `gap-zero` | 250, one map for each year | not used |
 
 `n d` is the fraction `n / d` of the argument `enough`, `least` or `known`. With `degrees` for `steps` every strip counts the same, and only shares are given.
@@ -121,7 +154,7 @@ Each line of the output begins with the number of the shape, from 1. Areas are s
 |---|---|
 | `N area A` | the area of the shape |
 | `N key K AREA SHARE`, `N rock ...`, `N village ...`, `N polygon ...`, `N largest ...`, `N dominant ...` | one line for each, in the order of the rule |
-| `N open S`, `N double S`, `N none S` | shares without a key or in several. `N none` alone: nothing is met |
+| `N open S`, `N double S`, `N none S` | shares without a key or in several. `rocks`, `yield` and `villages` have `double` too. `N none` alone: nothing is met |
 | `N tie yes`, `N enough no` | |
 | `N whole Y`, `N known S`, `N over-known Y` | yield |
 | `N class C` | `alluvium`, `hard-rock` or `no-data`; for `stage` its number, 0 for No Data |
@@ -132,7 +165,7 @@ Each line of the output begins with the number of the shape, from 1. Areas are s
 
 ## How we read the words
 
-- **Order of the causes of a whole run.** The rule leaves it open. It is that of the table above, except that `unreadable`, and `no-map` for a mean, come first.
+- **Order of the causes of a whole run.** The rule leaves it open. It is that of the table above, except that `unreadable` comes first.
 - **`villages` with `degrees`** is refused, as there are no square metres.
 - **`rocks`**: the key of alluvium has the range of the other keys, 1 to 10^9.
 - **A grid at 60° or 180°** is within the ranges, and so is a corner there.
