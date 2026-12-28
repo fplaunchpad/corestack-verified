@@ -1,5 +1,5 @@
 import pathlib
-_h = pathlib.Path('/private/tmp/claude-501/-Users-kc-corestack-verified/a5f10ce7-c782-4df1-91b0-0fc8298f2546/scratchpad/dl_rev1/base/native/drought_layers')
+_h = pathlib.Path('base/native/drought_layers')
 _w = (_h/'whole_laws.ml').read_text(); _s = (_h/'same_laws.ml').read_text(); _n = (_h/'sense_laws.ml').read_text(); _b = (_h/'build.sh').read_text()
 def cut(t, a, b): i = t.index(a); return t[i:t.index(b, i)]
 _lr = cut(_w, 'let[@def] line_right', 'let (grid_told'); _lt = cut(_w, 'let (line_told @ total)', '(* {1 All lines} *)')
