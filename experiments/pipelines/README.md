@@ -103,3 +103,5 @@ Land cover on terrain took about 1 hour 20 minutes from the first brief to the c
 ## Departures
 
 - Pipeline D starts while version 3 of B is being made. The library is the one that B had, so D does not gain from B.
+- The second look at D without the checklist is taken by another agent and after version 3, because the author had the list by then.
+- The labels for composition are given to the items of version 1, and not of the last version.
