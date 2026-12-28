@@ -219,3 +219,23 @@ Section 5. Large pixels of 0.0003 by 0.0003 degrees from the corner (78, 13.5), 
 One year for a layer:
 
 38. Three bodies: that of line 19, one with `k` 3000 0 0 and one with `k` 2000 1000 0, the rest 0. With `lead`, `top` gives 18-19 and `votes` gives 17-18. A layer whose only body is that of line 20 has no year.
+
+## 12. Points made explicit
+
+The second program found these places open. They are decided as it read them.
+
+1. A field with an empty text or only spaces is there. Whoever reads the files has to turn a blank field into a missing one, if that is what the source means.
+2. `fine` is only for a body given as a set of pixels. For an outline alone it is refused. `coarse` for a set of pixels takes the squares of the pixels as the outline.
+3. A river or canal that is an outline is refused for no part, a ring with fewer than 3 corners, or a corner out of range, but not for its width.
+4. A faulty line, river or canal refuses the answer of the body it is given with, also when it is far away.
+5. A stream order or a catchment of -1 is missing, also where the file does not mark it. Other numbers below 0 are present.
+6. With `partial` = `unknown` and `unnamed` = `skip`, "a body without a near river" means without a near river that counts.
+7. A ring with `A` = 0 adds nothing to `X` and `Y`.
+8. A centre that is out of range is refused as a corner out of range.
+9. A corner of a line that is out of range is refused.
+10. A first corner repeated at the end of a ring is a corner like others. So a ring A, B, A has 3 corners, no area, and is not refused for the number of its corners.
+11. A part of an outline without a ring is refused.
+12. A map without rows or columns is accepted and holds no water. A map that leaves the range of positions is not refused.
+13. `sure` belongs to every answer that uses `kx` or `ky`, so not to sections 3, 5 and 6.
+
+The distance of the match in section 4 and of each watershed in section 9 is given out too.
