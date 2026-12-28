@@ -296,7 +296,7 @@ The second program found these places open. Step 4 of section 2 was corrected by
 
 1. *A watershed partly beyond the grid*: only pixels of the grid count in step 3. If no centre inside it lies on the grid, it has the pixels of the grid that it touches.
 2. *A ring with one corner* has an edge from the corner to itself, and touches the pixel around it.
-3. *The mask with `reach` 0 and an outline without width along a line of the grid* has 0 columns or rows. It is empty and not refused.
+3. *The mask with `reach` 0 and an outline without width along a line of the grid* has 0 columns or rows. It is empty and not refused. In the same way a square that lies just outside the part of the grid, and exactly `reach` away, is not in the mask, though "exactly `reach` is near enough" inside it. With `reach` 5, squares of 10 and one corner in the middle of a square, the mask is that one square, and its four neighbours are exactly 5 away.
 4. *Values without effect* are checked and refused all the same: `times` for the median, the weights for the ratio, the labels and windows before the onset, and all windows without an onset or with `crop` 0. Second values are only looked at for the ratio.
 5. *A list of values that is longer than the list of groups*, or shorter, is refused before everything else in section 3.
 6. *The class of the area sown* in section 8 takes the exact percent or missing. 33.3 is 333/10, so a third is class 2. It is no part of the most frequent class.
