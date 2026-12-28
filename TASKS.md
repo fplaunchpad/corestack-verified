@@ -45,7 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Second program: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.
 - First review: [farm boundaries and the crops of a farm](native/farm_crops/README.md), 5 calculations, proved.
 - Proof: [streams, rocks, recharge and CLART classes](experiments/coverage/sites/rule_1.md) (7 calculations).
-- Proof: [aspect, soil figures and planting sites](experiments/coverage/sites/rule_2.md) (5 calculations).
+- First review: [aspect, soil figures and planting sites](native/sites/README.md), 5 calculations, proved.
 - Second review: [the indicators of a watershed in the reports](native/report_indicators/README.md), 11 calculations, proved.
 
 ### Waiting on others
