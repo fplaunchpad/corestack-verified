@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 09:58 IST)
+## Priorities (updated 2026-12-28 10:10 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -34,9 +34,8 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Proofs of four rules, each with a finished second program: [rain to wells](experiments/coverage/evapotranspiration/rule_1.md), [water use of a pixel](experiments/coverage/evapotranspiration/rule_2.md), [zones around water bodies](experiments/coverage/zones/rule_1.md), [land cover over the years](experiments/coverage/land_cover_years/rule.md). Next for each: comparison, first review.
-- Second programs for [areas of groups of classes](experiments/coverage/class_areas/rule.md) and [overlaps of polygons](experiments/coverage/overlaps/rule.md). Next for each: settle the open points, proof.
-- Finishing eight calculations that are proved in part.
+- First reviews: [rain to wells](native/wells/README.md), [water use of a pixel](native/water_use/README.md), and [eight calculations](native/completions/README.md) that were proved in part. The first two agree with the programs written apart from them.
+- Proofs, each with a finished second program: [zones around water bodies](experiments/coverage/zones/rule_1.md), [land cover over the years](experiments/coverage/land_cover_years/rule.md), [areas of groups of classes](experiments/coverage/class_areas/rule.md), [overlaps of polygons](experiments/coverage/overlaps/rule.md).
 - Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md), which has the same scale of the map.
 
 ### Waiting on others
