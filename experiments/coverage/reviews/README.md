@@ -23,6 +23,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | The stress of rain and fire on a forest, version 2 | second ([changes](hazards_2/changes.csv)) | 7 | 2, which tests catch | none; the build ignored a false step taken on trust in a shared file |
 | [Maps of trees, patches and fringes](../../../native/trees/README.md), version 1 | first ([changes](trees_1/changes.csv)) | 4 | 1, which tests catch | none |
 | Maps of trees, patches and fringes, version 2 | second ([changes](trees_2/changes.csv)) | 8 | 4, all the order of two reasons for a refusal | none; the build ignored a false step taken on trust in a shared file |
+| [What a water body or a point lies near](../../../native/near/README.md), version 1 | first ([changes](near_1/changes.csv)) | 2 | 8, of which tests catch 7; Lean rejects 4 more that Vox accepts | none; the build accepted a last theorem that need not end |
 
 **The question**: does a proof that starts with the checklist and a second statement of every figure do as well at its first review as version 2 of the [five pipelines](../../pipelines/results.md) did? There the first reviewer got 0 of 100 changes to definition and code past version 2, and the second 14 of 100.
 
@@ -52,5 +53,7 @@ This was then done for the other finished programs, about 750 fields in 16 rows 
 **A second statement of every printed figure** was the aim of version 3 of the shared area. It took the accepted changes from 17 to 12 of 20, and those that no test sees from 5 to 1. The arithmetic of all nine calculations held. What got through lies before it, in the choice of the surface and the polygons, and in refusals and the order of columns.
 
 Where a figure was said twice without a shared function, the reviewers got nothing past it, with one exception: a bound with "at most" where "less than" was meant. So the second statement works where it exists, and an author who has the checklist does not see where it is missing. Version 2 of the five pipelines had been repaired after a list made for that proof, and this may be the difference.
+
+**A last theorem that need not end** says nothing, and the build of `near` accepted one that calls itself. Vox refuses a function that need not end wherever a proof uses it, but nothing uses the last theorem. A search over all files of laws finds none: the three functions there that call themselves without the mark `total` are local to total functions, so Vox checks them. `native/trusted.py` looks for this since then, and for `assume_`, a check when the program runs, which only runners and tests have.
 
 Reviewers of later versions do not read this folder.

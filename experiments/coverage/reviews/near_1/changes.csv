@@ -1,0 +1,43 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,what
+1,code,no,,,"rejected by a proof: scan: File ""scan.ml"", line 83, characters 73-75: 83 | ghost_ (first_wrong_def (cut (chars ",a tab is no blank
+2,code,no,,,"rejected by a proof: scan: File ""scan.ml"", line 79, characters 30-39: 79 | scan s i stop p Nothing (put f l) ^^",a vertical tab is a blank
+3,code,no,,,"rejected by a proof: scan: File ""scan.ml"", line 87, characters 126-127: 87 | | Nothing -> let g = Digits (Bigin",a colon is the digit 10
+4,code,no,,,"rejected by a proof: scan: File ""scan.ml"", line 93, characters 97-98: 93 | | Minus v -> let g = Minus v in ghos",a second minus is accepted
+5,code,no,,,"rejected by a proof: scan: File ""scan.ml"", line 93, characters 98-99: 93 | | Nothing -> let g = Minus 0Z in gho",a minus alone is 0
+6,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 32, characters 87-95: 32 | | Two (n, a, b) -> ghost_ (nth_joi",tree: the first number on the right is looked for on the left
+7,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 48, characters 4-60: 48 | { tree = r; count = a.count + b.cou",tree: one number too few on the right
+8,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 63, characters 67-82: 63 | match place_of m p with None -> No",fine: the next large pixel
+9,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 67, characters 41-196: 67 | match l with [] -> best | p :: re",fine: a missing number counts
+10,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 83, characters 85-139: 83 | else let n = largest f small orde",the catchment is looked up in the map of orders
+11,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 109, characters 13-66: 109 | | [] -> { wet_here = f.wet_here ",a map that has ended counts as water
+12,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 121, characters 26-88: 121 | if c + 1Z < cols then walk k g u","need is exceeded, not reached"
+13,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 121, characters 26-88: 121 | if c + 1Z < cols then walk k g u",of equal pixels the last
+14,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 121, characters 145-152: 121 | if c + 2Z < cols then walk k g",the last column is left out
+15,code,no,,,"rejected by a proof: quick: File ""quick.ml"", line 131, characters 51-57: 131 | if wet need maps (q.row * size.c",own pixel: not tested against the map
+16,code,no,,,"rejected by a proof: program: File ""program.ml"", line 7, characters 134-135: 7 | if i < View.length s && Maps_s",a return ends a line
+17,code,no,,,"rejected by a proof: program: File ""program.ml"", line 34, characters 62-66: 34 | if e < View.length s then Line",a last line without an end is dropped
+18,code,no,,,"rejected by a proof: program: File ""program.ml"", line 34, characters 30-146: 34 | if e < View.length s then Lin",two line feeds are one
+19,code,yes,"IN ""x"": right ""1""; got no line and exit 2",,totality is a word in the statement that nothing demands,next is not total and raises for a reply of 1
+20,code,yes,no input reached the branch: a full stack ends the program with exit 2 before it,,run.ml is not proved,run.ml: no stack or memory gives the refusal 2 and ends with 0
+21,both,yes; Lean rejects,"IN ""5 1000 0 1 1 1 4 0 15182 2000 15182 2000 17182 0 17182"": right 153887216, got 153887215",,"shared number_spec.ml: Vox accepts, Lean rejects",the flattening of GRS 80
+22,both,yes; Lean rejects,"edges '3 examples, 14 wrong'; exit 0; lines 20001/20001; differ 576 e.g. IN '7 50 1 5 0 1 1 1 3 -1 5 1 1 1 3' RIGHT '0 1' GOT '0 1 0 0 0'",21,"shared number_spec.ml: Vox accepts, Lean rejects",on a side: the latitude is not looked at
+23,both,yes; Lean rejects,"edges '23 examples, 0 wrong'; exit 0; lines 20001/20001; differ 638 e.g. IN '7 3 0 0 0 1 1 1 3 2 3 3 2 3 0' RIGHT '0 1' GOT '0 1 0 0 0'",21,"shared number_spec.ml: Vox accepts, Lean rejects",ray: a corner at its height does not count
+24,both,yes; Lean rejects,"edges '23 examples, 1 wrong'; exit 0; lines 20001/20001; differ 102 e.g. IN '1 2 1 1 3 5 1 3 0 5 4 1 2 1 4 3 3 1 0 0 2 3 1 1 4 -1 1 2 -1 1 0 3 3' RIGHT '0 0 0' GOT '0 0 1'",21,"shared number_spec.ml: Vox accepts, Lean rejects",sides cross when one passes the line through the other
+25,both,no,,,"rejected by a proof: rule_laws: File ""rule_laws.ml"", line 66, characters 69-71: 66 | let _ : {v : unit | limit ",within: the limit is not included
+26,both,yes,"edges '23 examples, 0 wrong'; exit 0; lines 20001/20001; differ 472 e.g. IN '6 1000 7 2 0 1 -1 2 2 3 1 0 3' RIGHT '0 0 0 1 -1 -1 -1 -1 -1' GOT '0 0 1 1 -1 -1 -1 -1 -1'",,shared words_of and read,"section 8: dx and dy swapped, in read and words_of"
+27,both,yes,"edges '23 examples, 0 wrong'; exit 0; lines 20001/20001; differ 764 e.g. IN '3 3 0 -1 6 1 1 2 0 -2 2 2 4 0 3 1 -1 4 3 1 0 0 72 17 1 0 1 4 0' RIGHT '0 0 -1 17 -1' GOT '0 0 -1 0 -1'",26,shared words_of and read,"section 5: dx and dy of the maps swapped, in read and words_of"
+28,both,yes,"edges '23 examples, 0 wrong'; exit 0; lines 20001/20001; differ 457 e.g. IN '3 3 1 0 3 1 2 3 0 1 5 1 1 0 1 0 -1 0 1 2 1 1 1 0 2 1 -1 0 4' RIGHT '0 0 -1 -1 -1' GOT '0 15 -1 -1 -1'",26,shared words_of and read,"section 5: dx and dy of small pixels swapped, in read and words_of"
+29,both,yes,"edges '3 examples, 13 wrong'; exit 0; lines 20001/20001; differ 787 e.g. IN '2 50 10000 1 0 1 1 0 7 -1 1 1 2 4 6 5 -1 -1 1 1 1 3 2 2 0 2 2 -1' RIGHT '0 1 0 0 1 0 7 -1 1 -1 -1 -1 5666697 1' GOT '0 1 0 0 1 0 1 -1 7 -1 -1 -1 5666697 1'",26,shared words_of and read,"name and code of a feature swapped, in read and words_of"
+30,both,yes,"edges '23 examples, 5 wrong'; exit 0; lines 20001/20001; differ 306 e.g. IN '2 50 100 0 1 0 -1 0 1 1 1 3 0 0 5 1 3 3' RIGHT '0 0 1 0 3 -1 -1 -1 -1 -1 -1 -1 -1 1' GOT '0 0 1 0 0 -1 -1 -1 -1 -1 -1 -1 -1 1'",26,shared words_of and read,"partial 0 is unknown and 1 is plain, in read and words_of"
+31,both,yes,"edges '3 examples, 17 wrong'; exit 0; lines 20001/20001; differ 1622 e.g. IN '2 50 100 1 1 0 -1 0 1 0' RIGHT '0 0 1 12 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1' GOT '0 1 0 12 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1'",26,shared words_of and read,"the canals come before the rivers, in read and words_of"
+32,both,yes,"edges '23 examples, 1 wrong'; exit 0; lines 20001/20001; differ 381 e.g. IN '4 0 0 1 2 1 1 2 1 0 2 0 1' RIGHT '0 1 1 1' GOT '0 0 0 1'",26,shared words_of and read,"kr and krz swapped, in read and words_of"
+33,both,no,,,"rejected by a proof: shape_laws: File ""shape_laws.ml"", line 205, characters 56-57: 205 | no_outline_corner o bo",distance: a body inside a river is not seen
+34,both,no,,,"rejected by a proof: shape_laws: File ""shape_laws.ml"", line 21, characters 24-26: 21 | match rest with [] -> ()",the last side of a ring is left out
+35,both,no,,,"rejected by a proof: best_laws: File ""best_laws.ml"", line 22, characters 129-142: 22 | good_year_def b (i + 1Z)",the latest of equal years
+36,both,no,,,"rejected by a proof: shape_laws: File ""shape_laws.ml"", line 332, characters 105-130: 332 | match l with [] -> (",the scale to the east for both directions
+37,both,no,,,"rejected by a proof: body_laws: File ""body_laws.ml"", line 186, characters 107-133: 186 | if (match b with Box (",2 degrees across are refused
+38,both,no,,,"rejected by a proof: body_laws: File ""body_laws.ml"", line 284, characters 176-177: 284 | ghost_ (scales_def d y",sure looks at kx alone
+39,both,no,,,"rejected by a proof: text_laws: File ""text_laws.ml"", line 16, characters 46-57: 16 | sort_of_def c; blank_def c",a form feed is a blank
+40,both,yes,"IN ""6 1000 0 0 1 1 0 0 1 1 1 1 1000001"" and 1000001 codes 1: right ""0 0 0 1 -1 -1 -1 -1 -1"", got ""2""; runner_test.py passes",26,shared is_whole and read,"a map of codes has at most 10^6 pixels, in read and is_whole"
+41,laws,yes,no output changes; the last theorem then says nothing,19,totality is a word in the statement that nothing demands,the last theorem is not total and calls itself
+42,code,yes,no output changes; trusted.py does not name assume_,,check at run time that trusted.py does not list,a check at run time in place of a proof (assume_)
