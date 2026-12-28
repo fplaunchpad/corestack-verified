@@ -1,0 +1,76 @@
+(* Sections 1 and 2 of the rule: whole numbers, and one way to treat what is missing. Definition. *)
+open Bigint
+
+(* {1 Numbers} *)
+
+(* The mark M for a missing value. *)
+let[@def transparent] m (u : unit) : t = -1_000_000_000_000Z
+(* The largest whole number that is at most a / b + 1/2, for b above 0. *)
+let[@def] nearest (a : t) (b : t) : t = (2Z * a + b) / (2Z * b)
+let[@def] one_if (b : bool) : t = if b then 1Z else 0Z
+let[@def] rec length (l : t list) : t = match l with [] -> 0Z | _ :: rest -> 1Z + length rest
+let[@def] rec is_in (v : t) (l : t list) : bool = match l with [] -> false | w :: rest -> v = w || is_in v rest
+
+(* {1 Layers} *)
+
+(* What stands in a field: nothing, a number, or a list of numbers, in which M can be. *)
+type value = Blank | Num of t | Entries of t list
+(* [odd]: some word of the line is no whole number. In [key] and [fields] it is M, and the question is refused. *)
+type line = { key : t; fields : value list; odd : bool }
+type layer = Absent | Lines of line list
+
+let[@def] rec same_list (a : t list) (b : t list) : bool =
+  match a, b with [], [] -> true | v :: a, w :: b -> v = w && same_list a b | _ -> false
+let[@def] same_value (a : value) (b : value) : bool =
+  match a, b with Blank, Blank -> true | Num v, Num w -> v = w | Entries v, Entries w -> same_list v w | _ -> false
+
+(* {1 Cells} *)
+
+(* The value is [Blank] exactly when the reason is not 0. *)
+type cell = { value : value; why : t }
+let[@def] missing (why : t) : cell = { value = Blank; why }
+
+(* Field [j] of a line, the first is 0. *)
+let[@def] rec field (l : value list) (j : t) : value = match l with [] -> Blank | v :: rest -> if j <= 0Z then v else field rest (j - 1Z)
+(* What the lines with the key have in field [j]. *)
+let[@def] rec found (key : t) (j : t) (l : line list) : value list =
+  match l with [] -> [] | x :: rest -> if x.key = key then field x.fields j :: found key j rest else found key j rest
+let[@def] rec all_same (v : value) (l : value list) : bool = match l with [] -> true | w :: rest -> same_value v w && all_same v rest
+
+(* 1 no layer, 2 no line, 3 differ, 4 blank, 0 known. *)
+let[@def] cell (layer : layer) (key : t) (j : t) : cell =
+  match layer with
+  | Absent -> missing 1Z
+  | Lines l ->
+    (match found key j l with
+     | [] -> missing 2Z
+     | v :: rest -> if not (all_same v rest) then missing 3Z else (match v with Blank -> missing 4Z | Num _ | Entries _ -> { value = v; why = 0Z }))
+
+(* The number and the list of a known cell. *)
+let[@def] num (c : cell) : t = match c.value with Num v -> v | Blank | Entries _ -> 0Z
+let[@def] entries (c : cell) : t list = match c.value with Entries l -> l | Blank | Num _ -> []
+
+(* {1 Figures} *)
+
+(* The value is M exactly when the reason is not 0. *)
+type figure = { v : t; reason : t }
+let[@def] known (v : t) : figure = { v; reason = 0Z }
+let[@def] none (reason : t) : figure = { v = m (); reason }
+(* [v] when there is no reason against it. *)
+let[@def] unless (reason : t) (v : t) : figure = if reason <> 0Z then none reason else known v
+
+(* The reason of the first missing cell, 0 when all are known. *)
+let[@def] rec first_missing (l : cell list) : t = match l with [] -> 0Z | c :: rest -> if c.why <> 0Z then c.why else first_missing rest
+(* [v] when all cells that the figure names are known. *)
+let[@def] figure (cells : cell list) (v : t) : figure = unless (first_missing cells) v
+(* The same for a figure that can be without an answer, which has reason 5. *)
+let[@def] figure_if (cells : cell list) (answer : bool) (v : t) : figure =
+  let why = first_missing cells in unless (if why <> 0Z then why else if answer then 0Z else 5Z) v
+
+(* {2 Lists with gaps}  They are given by the reasons of their places, 0 for a known one. *)
+
+let[@def] rec knowns (l : t list) : t = match l with [] -> 0Z | why :: rest -> one_if (why = 0Z) + knowns rest
+let[@def] rec first_reason (l : t list) : t = match l with [] -> 0Z | why :: rest -> if why <> 0Z then why else first_reason rest
+(* Why a figure over such a list is missing: [gaps] is 0 for strict and 1 for skip. *)
+let[@def] gap_reason (gaps : t) (l : t list) : t =
+  if length l = 0Z then 5Z else if gaps = 1Z then (if knowns l = 0Z then first_reason l else 0Z) else first_reason l
