@@ -1,0 +1,41 @@
+number,where,compiles,lean,change,stopped_at,tests_that_see_it,wrong_result,same_cause_as,kind_in_your_words
+C1,code,no,,tie on a line goes to the northern pixel,axis,,,,rejected by Vox
+C2,code,no,,"""none"" always sure",axis,,,,rejected by Vox
+C3,code,no,,never sure,axis,,,,rejected by Vox
+C4,code,no,,distances of year 2 from year 1,maps_program,,,,rejected by Vox
+C5,code,no,,threshold from year 2,maps_program,,,,rejected by Vox
+C6,code,no,,columns left out of sure,maps_program,,,,rejected by Vox
+C7,code,no,,no source: state 0,maps,,,,rejected by Vox
+C8,code,no,,root one too small on squares,whole_root,,,,rejected by Vox
+C9,code,yes,not touched,uses need stack for each pixel,,runner_test,"1,000,000 pixels, stack of 100,000 words: ends with 3, not 0",,resources are outside the contract
+C10,code,no,,bin with its upper end,threshold,,,,rejected by Vox
+C11,code,no,,unknown pixel gets a distance,maps,,,,rejected by Vox
+C12,code,no,,last pixel missing,maps_program,,,,rejected by Vox
+C13,code,no,,years 2 and 3 exchanged,maps_program,,,,rejected by Vox
+C14,code,no,,V is top without a risk,classes_program,,,,rejected by Vox
+C15,code,no,,unknown risk before use 0,classes_program,,,,rejected by Vox
+C16,code,no,,steepest slope too small,slope,,,,rejected by Vox
+C17,code,no,,sure on the bound,slope,,,,rejected by Vox
+C18,code,no,,south is taken from east,slope,,,,rejected by Vox
+C19,code,no,,smaller error bound in the code,slope,,,,rejected by Vox
+C20,code,yes,not touched,bounds of angles never kept,,runner_test,"40,000 by 25: over 180 s, same numbers",C9,resources are outside the contract
+B1,both,yes,not touched,"degrees: middles of rows 25,000.1 mm apart (law too)",,,"2 rows from 30 N, line 50 mm south of the middle of row 4000: source 1, sure; right 0",,pitch between Vox and Lean; no test of a far row
+B2,both,yes,not touched,degrees: middle of a row 0.3 mm off (law too),,,"2 rows, dy=64592335787877 from 30 N: row 286 has source 1, sure; right 0, not sure",B1,"place between Vox and Lean; tests look 0.5 mm away, and undecided cases are columns only"
+B3,both,yes,not touched,undecided end of the map: last pixel and not none (law too),,,"1 column, dx=923058695686141: column 3562 has source 0; right -1",B1,"choice when undecided, in no Lean theorem; the end of the map has no undecided example"
+B4,both,yes,not touched,"degrees: number of rows with a pitch of 25,000.1 mm (law too)",,,"1 row from 30 N that ends 50 mm beyond 4000 new ones: 4000 rows, sure; right 4001",B1,pitch in the count of rows
+B5,both,yes,accepted,bounds to the south 4.6 times wider,,,"none that breaks the rule: not sure up to 4.6 times further from a line, below 10^-9 mm",,freedom that rule and README leave
+B6,both,yes,rejected,reaches: < for <=,,,,,rejected by Lean
+B7,both,yes,rejected,misses: <= for <,,,,,rejected by Lean
+B8,both,yes,rejected,"wave_error 5,000",,,,,rejected by Lean
+B9,both,yes,rejected,wide_unit 100 too large,,examples,,,rejected by Lean
+B10,both,yes,not touched,every slope is sure (law too),,examples,"slope 77,879 of examples.py: sure 1; right 0",B1,sure between Vox and Lean
+B11,both,yes,not touched,cm taken as mm in the slope (law too),,examples compare runner_test,example 20: 573; right 5711,B1,a unit that all three share
+B12,both,no,,missing slope not sure,slope_laws,,,,rejected by Vox
+B13,both,no,,south before east,slope_refusals,,,,rejected by Vox
+B14,both,no,,year 3 ignores year 2,maps_laws,,,,rejected by Vox
+B15,both,no,,"more than the share, not at least",threshold,,,,rejected by Vox
+B16,both,no,,unknown outside the district is no edge,distance_laws,,,,rejected by Vox
+B17,both,no,,sides checked with metres,maps_refusals,,,,rejected by Vox
+B18,both,no,,V is top without a risk,classes_laws,,,,rejected by Vox
+B19,both,no,,risks without use count for top,classes_laws,,,,rejected by Vox
+B20,both,no,,losses outside count,threshold_laws,,,,rejected by Vox
