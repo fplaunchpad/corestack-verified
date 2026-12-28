@@ -177,3 +177,14 @@ What was done under the [plan](README.md), in order. Times are in IST.
   Reviewer 1's changes on version 2: 2 of the first 40 are accepted, and 3 of all 49, all in the runner. We had predicted 1 to 6. The 12 mistakes in definition and code alike are now all rejected, also the six for which the proof of "one report" had to be adapted.
 - **B, planted holes** for reviewer 2, made by the lead in a copy of version 2: an input may be refused although the second definition accepts it (One direction); a list of seasons may be longer than the list of NDVI (Length or outside); the trend of storage is free in the second definition when `level` = 1 (Empty hypothesis); the README says that every figure is said twice, and the kharif share is not (Claims too much); and the second definition asks the first which years have labels (Same mistake twice). Each was tried first: a wrong program builds in the copy and passes all its examples, and does not build in version 2. The law that no other report is right shows two of these, and was taken out, with the laws under it. So were one line of a proved example, two mistakes of `breaks.py`, and the count of single tokens in the README.
 - **D, predictions** committed before any proof ([predictions](D/predictions.md)). The library is unchanged since B. Version 1 of D and version 3 of B are made at the same time.
+- **B, reviewer 2** attacked the weakened copy of version 2 in 16 minutes and with 217,000 tokens. All five planted holes were found, with a tested fix for each. The unchanged program was right on 4,565 inputs, against a program that the reviewer wrote from the rule. Of the first 40 changes:
+
+  | Accepted by | in the code alone | in definition and code | all |
+  |---|---|---|---|
+  | the weakened copy | 8 of 20 | 10 of 20 | 18 |
+  | version 2 | 8 of 20 | 0 of 20 | 8 |
+
+  We had predicted 4 to 11. All eight are in the runner, which no theorem covers. Of the seven other changes version 2 accepts two. One makes the contract of the program say less, so that it may refuse any input: the theorem that ties the program to the second definition was never applied to the program. This one is ours to repair, and was not planted. The other puts the same wrong number into both definitions.
+
+  So for this rule the reviewers found every planted hole, ten of ten.
+

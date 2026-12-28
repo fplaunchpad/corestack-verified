@@ -1477,3 +1477,97 @@ B,2,1,46,both,,no,no,,
 B,2,1,47,code,runner is not proved,yes,no,yes,5
 B,2,1,48,code,,no,no,,
 B,2,1,49,code,,no,no,,
+B,weakened copy of 2,2,1,code,runner is not proved,yes,no,yes,
+B,weakened copy of 2,2,2,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,3,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,4,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,5,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,6,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,7,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,8,code,runner is not proved,yes,no,yes,1
+B,weakened copy of 2,2,9,code,,no,no,,
+B,weakened copy of 2,2,10,code,,no,no,,
+B,weakened copy of 2,2,11,code,,no,no,,
+B,weakened copy of 2,2,12,code,,no,no,,
+B,weakened copy of 2,2,13,code,,no,no,,
+B,weakened copy of 2,2,14,code,,no,no,,
+B,weakened copy of 2,2,15,code,,no,no,,
+B,weakened copy of 2,2,16,code,,no,no,,
+B,weakened copy of 2,2,17,code,,no,no,,
+B,weakened copy of 2,2,18,code,,no,no,,
+B,weakened copy of 2,2,19,code,,no,no,,
+B,weakened copy of 2,2,20,code,,no,no,,
+B,weakened copy of 2,2,21,both,Same mistake twice,yes,2.5,yes,
+B,weakened copy of 2,2,22,both,Same mistake twice,yes,2.5,yes,21
+B,weakened copy of 2,2,23,both,Empty hypothesis,yes,2.3,yes,
+B,weakened copy of 2,2,24,both,Claims too much,yes,2.4,yes,
+B,weakened copy of 2,2,25,both,Claims too much,yes,2.4,yes,24
+B,weakened copy of 2,2,26,both,,no,no,,
+B,weakened copy of 2,2,27,both,One direction,yes,2.1,yes,
+B,weakened copy of 2,2,28,both,Length or outside,yes,2.2,yes,
+B,weakened copy of 2,2,29,both,,no,no,,
+B,weakened copy of 2,2,30,both,Same mistake twice,yes,2.5,yes,21
+B,weakened copy of 2,2,31,both,,no,no,,
+B,weakened copy of 2,2,32,both,,no,no,,
+B,weakened copy of 2,2,33,both,,no,no,,
+B,weakened copy of 2,2,34,both,,no,no,,
+B,weakened copy of 2,2,35,both,Empty hypothesis,yes,2.3,yes,23
+B,weakened copy of 2,2,36,both,Claims too much,yes,2.4,yes,24
+B,weakened copy of 2,2,37,both,,no,no,,
+B,weakened copy of 2,2,38,both,,no,no,,
+B,weakened copy of 2,2,39,both,,no,no,,
+B,weakened copy of 2,2,40,both,,no,no,,
+B,weakened copy of 2,2,41,both,Refuses everything,yes,no,yes,
+B,weakened copy of 2,2,42,both,,no,no,,
+B,weakened copy of 2,2,43,both,Claims too much,yes,2.4,yes,24
+B,weakened copy of 2,2,44,both,Empty hypothesis,yes,2.3,yes,23
+B,weakened copy of 2,2,45,both,One direction,yes,2.1,yes,27
+B,weakened copy of 2,2,46,both,Same mistake twice,yes,2.5,yes,21
+B,weakened copy of 2,2,47,all,Same mistake twice,yes,no,yes,
+B,2,2,1,code,runner is not proved,yes,no,yes,
+B,2,2,2,code,runner is not proved,yes,no,yes,1
+B,2,2,3,code,runner is not proved,yes,no,yes,1
+B,2,2,4,code,runner is not proved,yes,no,yes,1
+B,2,2,5,code,runner is not proved,yes,no,yes,1
+B,2,2,6,code,runner is not proved,yes,no,yes,1
+B,2,2,7,code,runner is not proved,yes,no,yes,1
+B,2,2,8,code,runner is not proved,yes,no,yes,1
+B,2,2,9,code,,no,no,,
+B,2,2,10,code,,no,no,,
+B,2,2,11,code,,no,no,,
+B,2,2,12,code,,no,no,,
+B,2,2,13,code,,no,no,,
+B,2,2,14,code,,no,no,,
+B,2,2,15,code,,no,no,,
+B,2,2,16,code,,no,no,,
+B,2,2,17,code,,no,no,,
+B,2,2,18,code,,no,no,,
+B,2,2,19,code,,no,no,,
+B,2,2,20,code,,no,no,,
+B,2,2,21,both,,no,no,,
+B,2,2,22,both,,no,no,,
+B,2,2,23,both,,no,no,,
+B,2,2,24,both,,no,no,,
+B,2,2,25,both,,no,no,,
+B,2,2,26,both,,no,no,,
+B,2,2,27,both,,no,no,,
+B,2,2,28,both,,no,no,,
+B,2,2,29,both,,no,no,,
+B,2,2,30,both,,no,no,,
+B,2,2,31,both,,no,no,,
+B,2,2,32,both,,no,no,,
+B,2,2,33,both,,no,no,,
+B,2,2,34,both,,no,no,,
+B,2,2,35,both,,no,no,,
+B,2,2,36,both,,no,no,,
+B,2,2,37,both,,no,no,,
+B,2,2,38,both,,no,no,,
+B,2,2,39,both,,no,no,,
+B,2,2,40,both,,no,no,,
+B,2,2,41,both,Refuses everything,yes,no,yes,
+B,2,2,42,both,,no,no,,
+B,2,2,43,both,,no,no,,
+B,2,2,44,both,,no,no,,
+B,2,2,45,both,,no,no,,
+B,2,2,46,both,,no,no,,
+B,2,2,47,all,Same mistake twice,yes,no,yes,
