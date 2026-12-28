@@ -18,10 +18,13 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | Zones around water bodies, version 2 | second ([changes](zones_2/changes.csv)) | 9 | 11 | none |
 | [The area that two shapes share](../../../native/overlaps/README.md), version 1 | first ([changes](overlaps_1/changes.csv)) | 5 | 20 | none |
 | The area that two shapes share, version 2 | second ([changes](overlaps_2/changes.csv)) | 6 | 17, of which tests catch 12 | none |
+| [The stress of rain and fire on a forest](../../../native/hazards/README.md), version 1 | first ([changes](hazards_1/changes.csv)) | 10 | 8 | none; the build ignored a failure of the search for steps taken on trust |
 
 **The question**: does a proof that starts with the checklist and a second statement of every figure do as well at its first review as version 2 of the [five pipelines](../../pipelines/results.md) did? There the first reviewer got 0 of 100 changes to definition and code past version 2, and the second 14 of 100.
 
 **After seven first reviews: no.** 81 of 140 changes to definition and code together were accepted, and 36 of 140 to the code alone.
+
+The eighth proof, the stress on a forest, had the checklist of all reviews before it: 8 of 20 at its first review, and 10 of 20 for the code alone, all in the runner. The sums here and below are of the first seven.
 
 **After all seven second reviews**: 45 of 140 to definition and code together, from 81 of 140 at the first review. To the code alone it is 58 of 140, from 36. Five of the seven proofs fell from 54 to 17 of 100. The other two did not: the shared area stayed at 17 of 20, from 20, as most of its printed numbers are said once, and zones went the other way, from 7 of 20 to 11: the second reviewer aimed at what a byte is, leap years, stored areas and texts that must be refused, which the first had left alone. So one repair closes what one reviewer saw, and does not show that little is left. In the other five the second reviewers looked at what has no proof or no stated end. All 8 for the completions are in the file that turns the text of a job into arguments. For the class areas they are a step that stops or never ends, the runner, and a primitive with a false contract. The 6 of the class areas lie between the characters of the text and the input of the calculation, which is said once. Of the 6 of the water use, three are about lines and the runner's contract, and three use the translator from Vox to Lean, or a mistake made in Vox and in Lean alike. In two proofs a file could turn off the warning that reports an unproved step.
 
