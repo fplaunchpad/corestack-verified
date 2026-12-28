@@ -1,0 +1,32 @@
+[
+ [
+  "deviation_spec.ml",
+  "if -19Z * q.bottom <= q.top",
+  "if -19Z * q.bottom < q.top"
+ ],
+ [
+  "deviation_spec.ml",
+  "(200Z * q.top + q.bottom) / (2Z * q.bottom)",
+  "(100Z * q.top) / q.bottom"
+ ],
+ [
+  "deviation_spec.ml",
+  "(strict && m.hole)",
+  "m.hole"
+ ],
+ [
+  "older_spec.ml",
+  "(up (52 * j.percent) 100)",
+  "(up (51 * j.percent) 100)"
+ ],
+ [
+  "older_spec.ml",
+  "if num b (at + (d + k)) < num b (at + (d + k + 1))",
+  "if num b (at + (d + k)) <= num b (at + (d + k + 1))"
+ ],
+ [
+  "older_spec.ml",
+  "(if first < 0 then 0Z else 1Z)",
+  "(if i = 18 then 0Z else 1Z)"
+ ]
+]

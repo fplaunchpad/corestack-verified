@@ -1,0 +1,278 @@
+=== numbers.ml ===
+module View = Vox_string_view
+type bytes = Map_spec.bytes
+
+let[@def] far (_ : unit) = -4_611_686_018_427_387_904
+
+let[@def] count (b : bytes) = Int.Refined.div (Iarray.length b) 8
+
+let[@def] low (b : bytes) (k : int) =
+  Map_spec.byte b k + 256 * Map_spec.byte b (k + 1) + 65_536 * Map_spec.byte b (k + 2) + 16_777_216 * Map_spec.byte b (k + 3)
+  + 4_294_967_296 * Map_spec.byte b (k + 4) + 1_099_511_627_776 * Map_spec.byte b (k + 5) + 281_474_976_710_656 * Map_spec.byte b (k + 6)
+
+let[@def] num (b : bytes) (i : int) =
+  if i < 0 || count b <= i then far ()
+  else begin
+    let top : int = Map_spec.byte b (8 * i + 7) in
+    if top < 64 then 72_057_594_037_927_936 * top + low b (8 * i)
+    else if 192 <= top then 72_057_594_037_927_936 * (top - 256) + low b (8 * i)
+    else far ()
+  end
+
+=== sums.ml ===
+let[@def] rec sum : (int -> int) @ total -> int -> int -> int = fun f a b -> if 0 <= a && a < b then f a + sum f (a + 1) b else 0
+[@@decreases let a : int = a in let b : int = b in if 0 <= a && a < b then b - a else 0]
+
+=== common_spec.ml ===
+open Numbers
+
+let[@def] up (n : int) (d : int) = if n <= 0 || d <= 0 || 1_000_000_000_000 < n || 1_000_000_000_000 < d then 0 else Rounding.divide Rounding.Down (n + d - 1) d
+
+let[@def] smaller (a : int) (b : int) = if a < b then a else b
+let[@def] larger (a : int) (b : int) = if a < b then b else a
+
+let[@def] rec all_in (b : bytes) (least : int) (most : int) (i : int) (stop : int) =
+  if 0 <= i && i < stop then least <= num b i && num b i <= most && all_in b least most (i + 1) stop else true
+[@@decreases let i : int = i in let stop : int = stop in if 0 <= i && i < stop then stop - i else 0]
+
+let[@def] flag (v : int) = v = 0 || v = 1
+
+let[@def] leap (year : int) = Int.Refined.rem year 4 = 0 && (Int.Refined.rem year 100 <> 0 || Int.Refined.rem year 400 = 0)
+let[@def] days_in (year : int) = if leap year then 366 else 365
+
+let[@def] on_grid (row : int) (col : int) (down : int) (across : int) =
+  0 <= row && 0 <= col && 1 <= down && down <= 1_000 && 1 <= across && across <= 1_000 && row <= 4_000 - down && col <= 7_200 - across
+
+type line = Refused of int | Numbers of Bigint.t list | Nothing
+
+=== accepted files, deviation ===
+open Numbers
+open Common_spec
+
+type job = { ratios : int; strict : int; older : int; past : int; cells : int; years : int; days : int }
+let[@def] job_of (b : bytes) : job = { ratios = num b 1; strict = num b 2; older = num b 3; past = num b 4; cells = num b 5; years = num b 6; days = num b 7 }
+
+module Size = struct
+  open Bigint
+  let[@def] wanted (j : job) = 8Z + of_int j.cells + of_int j.cells * of_int j.years * of_int j.days
+end
+let[@def] fits (b : bytes) (j : job) =
+  8 <= count b && Int.Refined.rem (Iarray.length b) 8 = 0 && 0 <= j.cells && 0 <= j.years && 0 <= j.days && Bigint.equal (Bigint.of_int (count b)) (Size.wanted j)
+  && flag j.ratios && flag j.strict && flag j.older
+
+let[@def] refused (b : bytes) (j : job) : int option =
+  if not (fits b j) then Some 0
+  else if not (1 <= j.past && j.past <= 120) then Some 1
+  else if not (1 <= j.cells && j.cells <= 100_000 && all_in b 1 1_000_000 8 (8 + j.cells)) then Some 2
+  else if not (j.years = j.past + 1 && j.days = 28) then Some 3
+  else if not (all_in b (-1) 2_000_000 (8 + j.cells) (count b)) then Some 4
+  else None
+
+
+=== accepted files, older ===
+open Numbers
+open Sums
+open Common_spec
+
+type job = { percent : int; rank_step : int; seven : int; on_day : int; own : int; years : int; lists : int }
+let[@def] job_of (b : bytes) : job = { percent = num b 1; rank_step = num b 2; seven = num b 3; on_day = num b 4; own = num b 5; years = num b 6; lists = num b 7 }
+
+let[@def] rec behind (b : bytes) (i : int) (n : int) : int =
+  if 0 < n then (let m = num b i in if i < 0 || count b <= i || m < 0 || count b - i - 1 < m then -1 else behind b (i + 1 + m) (n - 1)) else if n = 0 then i else -1
+[@@decreases let n : int = n in if 0 < n then n else 0]
+let[@def] fits (b : bytes) (j : job) =
+  8 <= count b && Int.Refined.rem (Iarray.length b) 8 = 0 && behind b 8 j.lists = count b && flag j.rank_step && flag j.seven && flag j.on_day && flag j.own
+
+let[@def] rec lengths_right (b : bytes) (i : int) (y : int) (n : int) =
+  if 0 <= y && y < n then num b i = days_in (1_981 + y) && lengths_right b (i + 1 + days_in (1_981 + y)) (y + 1) n else true
+[@@decreases let y : int = y in let n : int = n in if 0 <= y && y < n then n - y else 0]
+let[@def] rec values_right (b : bytes) (i : int) (y : int) (n : int) =
+  if 0 <= y && y < n then all_in b 0 1_000_000_000_000 (i + 1) (i + 1 + days_in (1_981 + y)) && values_right b (i + 1 + days_in (1_981 + y)) (y + 1) n else true
+[@@decreases let y : int = y in let n : int = n in if 0 <= y && y < n then n - y else 0]
+
+let[@def] refused (b : bytes) (j : job) : int option =
+  if not (fits b j) then Some 0
+  else if j.years < 1 || 120 < j.years || (j.years = 1 && j.own = 0) then Some 1
+  else if j.percent < 0 || 100 < j.percent then Some 2
+  else if not (j.lists = j.years && lengths_right b 8 0 j.years) then Some 3
+  else if not (values_right b 8 0 j.years) then Some 4
+  else None
+
+
+=== common_told.ml ===
+open Numbers
+open Sums
+open Common_spec
+
+let[@def] rec none : (int -> bool) @ total -> int -> int -> bool = fun p a b -> if a < b then not (p (b - 1)) && none p a (b - 1) else true
+[@@decreases let a : int = a in let b : int = b in if a < b then (Bigint.( - ) (Bigint.of_int b) (Bigint.of_int a)) else 0Z]
+let[@def] is_first : (int -> bool) @ total -> int -> int -> bool = fun p a k -> a <= k && p k && none p a k
+
+let[@def] rec nth (l : line list) (k : int) : line = match l with [] -> Nothing | x :: later -> if k <= 0 then x else nth later (k - 1)
+let[@def] rec long (l : line list) : Bigint.t = match l with [] -> 0Z | _ :: later -> Bigint.add 1Z (long later)
+
+let[@def] rec below (l : int list) (v : int) : int = match l with [] -> 0 | x :: later -> if x < v then below later v + 1 else below later v
+let[@def] rec size (l : int list) : int = match l with [] -> 0 | _ :: later -> size later + 1
+
+let[@def] at_place (l : int list) (k : int) (v : int) = below l v < k && k <= below l (v + 1)
+
+=== deviation_told.ml ===
+open Numbers
+open Common_spec
+open Deviation_spec
+
+module Says = struct
+
+  let[@def] home (p : int) (c : int) (i : int) = 8 + c + 28 * ((p + 1) * i)
+
+  let[@def] rec lost (b : bytes) (at : int) (t : int) : int = if 0 <= t && t < 7 then (if num b (at + t) < 0 then 1 else 0) + lost b at (t + 1) else 0
+  [@@decreases let t : int = t in if 0 <= t && t < 7 then 7 - t else 0]
+  let[@def] rec share (b : bytes) (w : int) (at : int) (t : int) : Bigint.t =
+    if 0 <= t && t < 7 then Bigint.add (Bigint.mul (Bigint.of_int w) (Bigint.of_int (num b (at + t)))) (share b w at (t + 1)) else 0Z
+  [@@decreases let t : int = t in if 0 <= t && t < 7 then 7 - t else 0]
+
+  let[@def] rec years_lost (b : bytes) (at : int) (y : int) (n : int) : int = if 0 <= y && y < n then lost b (at + 28 * y) 0 + years_lost b at (y + 1) n else 0
+  [@@decreases let y : int = y in let n : int = n in if 0 <= y && y < n then n - y else 0]
+  let[@def] rec years_share (b : bytes) (w : int) (at : int) (y : int) (n : int) : Bigint.t =
+    if 0 <= y && y < n then Bigint.add (share b w (at + 28 * y) 0) (years_share b w at (y + 1) n) else 0Z
+  [@@decreases let y : int = y in let n : int = n in if 0 <= y && y < n then n - y else 0]
+
+  let[@def] first (normal : bool) = if normal then 1 else 0
+  let[@def] behind (p : int) (normal : bool) = if normal then p + 1 else 1
+  let[@def] gaps (b : bytes) (p : int) (c : int) (normal : bool) (k : int) (i : int) = years_lost b (home p c i + 7 * (k - 1)) (first normal) (behind p normal)
+  let[@def] rain (b : bytes) (p : int) (c : int) (normal : bool) (k : int) (w : int) (i : int) = years_share b w (home p c i + 7 * (k - 1)) (first normal) (behind p normal)
+
+  let[@def] rec amount (b : bytes) (p : int) (c : int) (normal : bool) (k : int) (i : int) : Bigint.t =
+    if 0 <= i && i < c then Bigint.add (if gaps b p c normal k i = 0 then rain b p c normal k (num b (8 + i)) i else 0Z) (amount b p c normal k (i + 1)) else 0Z
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+  let[@def] rec weights (b : bytes) (p : int) (c : int) (normal : bool) (k : int) (i : int) : Bigint.t =
+    if 0 <= i && i < c then Bigint.add (if gaps b p c normal k i = 0 then Bigint.of_int (num b (8 + i)) else 0Z) (weights b p c normal k (i + 1)) else 0Z
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+  let[@def] weighed (b : bytes) (p : int) (c : int) (normal : bool) (k : int) = Bigint.mul (Bigint.of_int (if normal then p else 1)) (weights b p c normal k 0)
+  let[@def] rec holes (b : bytes) (p : int) (c : int) (normal : bool) (k : int) (i : int) : int =
+    if 0 <= i && i < c then (if gaps b p c normal k i = 0 then 0 else 1) + holes b p c normal k (i + 1) else 0
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+
+  let[@def] over (a1 : Bigint.t) (v1 : Bigint.t) (a2 : Bigint.t) (v2 : Bigint.t) (a3 : Bigint.t) (v3 : Bigint.t) (a4 : Bigint.t) (v4 : Bigint.t) : Bigint.t =
+    Bigint.( + ) (Bigint.( + ) (Bigint.( * ) a1 (Bigint.( * ) v2 (Bigint.( * ) v3 v4))) (Bigint.( * ) a2 (Bigint.( * ) v1 (Bigint.( * ) v3 v4))))
+      (Bigint.( + ) (Bigint.( * ) a3 (Bigint.( * ) v1 (Bigint.( * ) v2 v4))) (Bigint.( * ) a4 (Bigint.( * ) v1 (Bigint.( * ) v2 v3))))
+  let[@def] top (b : bytes) (p : int) (c : int) (normal : bool) : Bigint.t =
+    let a k = amount b p c normal k 0 in let v k = weighed b p c normal k in over (a 1) (v 1) (a 2) (v 2) (a 3) (v 3) (a 4) (v 4)
+  let[@def] under (b : bytes) (p : int) (c : int) (normal : bool) : Bigint.t = let v k = weighed b p c normal k in Bigint.( * ) (v 1) (Bigint.( * ) (v 2) (Bigint.( * ) (v 3) (v 4)))
+
+  let[@def] week_known (b : bytes) (p : int) (c : int) (strict : bool) (normal : bool) (k : int) =
+    Bigint.( < ) 0Z (weights b p c normal k 0) && (not strict || holes b p c normal k 0 = 0)
+  let[@def] weeks_known (b : bytes) (p : int) (c : int) (strict : bool) (normal : bool) =
+    week_known b p c strict normal 1 && week_known b p c strict normal 2 && week_known b p c strict normal 3 && week_known b p c strict normal 4
+
+  let[@def] all_gaps (b : bytes) (p : int) (c : int) (normal : bool) (i : int) = gaps b p c normal 1 i + gaps b p c normal 2 i + gaps b p c normal 3 i + gaps b p c normal 4 i
+  let[@def] all_rain (b : bytes) (p : int) (c : int) (normal : bool) (i : int) : Bigint.t =
+    Bigint.( + ) (Bigint.( + ) (rain b p c normal 1 1 i) (rain b p c normal 2 1 i)) (Bigint.( + ) (rain b p c normal 3 1 i) (rain b p c normal 4 1 i))
+  let[@def] counts (b : bytes) (p : int) (c : int) (i : int) = all_gaps b p c false i = 0 && all_gaps b p c true i = 0 && Bigint.( < ) 0Z (all_rain b p c true i)
+
+  let[@def] rec product (b : bytes) (p : int) (c : int) (i : int) : Bigint.t =
+    if 0 <= i && i < c then Bigint.( * ) (product b p c (i + 1)) (if counts b p c i then all_rain b p c true i else 1Z) else 1Z
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+  let[@def] rec gains (b : bytes) (p : int) (c : int) (i : int) : Bigint.t =
+    if 0 <= i && i < c then
+      (if counts b p c i then
+         Bigint.( + ) (Bigint.( * ) (gains b p c (i + 1)) (all_rain b p c true i))
+           (Bigint.( * ) (Bigint.( * ) (Bigint.of_int (num b (8 + i))) (Bigint.( - ) (Bigint.( * ) (Bigint.of_int p) (all_rain b p c false i)) (all_rain b p c true i))) (product b p c (i + 1)))
+       else gains b p c (i + 1))
+    else 0Z
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+  let[@def] rec counted (b : bytes) (p : int) (c : int) (i : int) : Bigint.t =
+    if 0 <= i && i < c then Bigint.( + ) (if counts b p c i then Bigint.of_int (num b (8 + i)) else 0Z) (counted b p c (i + 1)) else 0Z
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+  let[@def] rec left_out (b : bytes) (p : int) (c : int) (i : int) : int = if 0 <= i && i < c then (if counts b p c i then 0 else 1) + left_out b p c (i + 1) else 0
+  [@@decreases let i : int = i in let c : int = c in if 0 <= i && i < c then c - i else 0]
+
+  let[@def] known (b : bytes) = let p = num b 4 in let c = num b 5 in let strict = num b 2 = 1 in
+    if num b 1 = 1 then Bigint.( < ) 0Z (counted b p c 0) && (not strict || left_out b p c 0 = 0)
+    else weeks_known b p c strict false && weeks_known b p c strict true && Bigint.( < ) 0Z (top b p c true)
+  let[@def] base (b : bytes) : Bigint.t = let p = num b 4 in let c = num b 5 in
+    if num b 1 = 1 then Bigint.( * ) (product b p c 0) (counted b p c 0) else Bigint.( * ) (under b p c false) (top b p c true)
+  let[@def] gain (b : bytes) : Bigint.t = let p = num b 4 in let c = num b 5 in
+    if num b 1 = 1 then gains b p c 0 else Bigint.( - ) (Bigint.( * ) (top b p c false) (under b p c true)) (Bigint.( * ) (under b p c false) (top b p c true))
+
+  let[@def] line (b : bytes) (h : Bigint.t) (k : Bigint.t) (t : Bigint.t) (u : Bigint.t) =
+    let g = gain b in let s = base b in let rain = Bigint.( + ) g s in
+    if not (known b) then h = -1_000_000Z && k = -1Z && t = 0Z && u = 0Z
+    else Bigint.( < ) 0Z s && Bigint.( < ) 0Z u && Bigint.( * ) t s = Bigint.( * ) (Bigint.( * ) 100Z g) u
+      && Bigint.( <= ) (Bigint.( * ) (Bigint.( - ) (Bigint.( * ) 2Z h) 1Z) s) (Bigint.( * ) 20_000Z g) && Bigint.( < ) (Bigint.( * ) 20_000Z g) (Bigint.( * ) (Bigint.( + ) (Bigint.( * ) 2Z h) 1Z) s)
+      && k = (if Bigint.( <= ) (Bigint.( * ) 81Z s) (Bigint.( * ) 100Z rain) then 0Z
+              else if (if num b 3 = 1 then Bigint.( <= ) (Bigint.( * ) 41Z s) (Bigint.( * ) 100Z rain) else Bigint.( < ) (Bigint.( * ) 40Z s) (Bigint.( * ) 100Z rain)) then 1Z else 2Z)
+end
+open Says
+
+type accepted = {b : bytes | refused b (job_of b) === None}
+type cell_no = {i : int | 0 <= i && i <= 100_000}
+let[@def] both (a : bool) (b : bool) = (a && b) || (not a && not b)
+module Fractions = struct
+  open Bigint
+
+let[@def] is (v : value) (a : Bigint.t) (n : Bigint.t) = Bigint.( < ) 0Z n && (match v with Missing -> false | Ratio r -> Bigint.( < ) 0Z r.bottom && Bigint.( * ) r.top n = Bigint.( * ) a r.bottom)
+
+open Fractions
+
+let[@def] is_100 (v : value) (g : Bigint.t) (s : Bigint.t) = is v (Bigint.( * ) 100Z g) s
+let (line_told @ total) (b : accepted) : {u : unit | match answer b with
+    | [Numbers [h; k; t; u]] -> line b h k t u
+    | _ -> false}
+
+=== older_told.ml ===
+open Numbers
+open Sums
+open Common_spec
+open Older_spec
+open Common_told
+
+module Says = struct
+  let[@def] home (y : int) = 8 + 366 * y + Int.Refined.div y 4
+  let[@def] rain (b : bytes) (y : int) (d : int) = num b (home y + d)
+  let[@def] seasons (b : bytes) = num b 6
+
+  let[@def] in_bin (b : bytes) (i : int) (d : int) = 1 <= d && 7 * i <= d && d - 7 * i <= 7 && (d <> 7 * i || num b 3 = 0)
+  type part = { b : bytes; y : int; i : int }
+  let[@def] of_day : part @ total immutable -> (int -> int) @ total = fun k d -> if in_bin k.b k.i d then rain k.b k.y d else 0
+
+  let[@def] rec course (b : bytes) (i : int) (y : int) : int =
+    if 0 <= y && y < seasons b then (if y + 1 = seasons b && num b 5 = 0 then 0 else sum (of_day { b; y; i }) 0 366) + course b i (y + 1) else 0
+  [@@decreases let y : int = y in let n : int = seasons b in if 0 <= y && y < n then n - y else 0]
+  let[@def] rec courses (b : bytes) (i : int) : int list = if 0 <= i && i < 52 then course b i 0 :: courses b (i + 1) else []
+  [@@decreases let i : int = i in if 0 <= i && i < 52 then 52 - i else 0]
+
+  let[@def] is_limit (b : bytes) (l : Bigint.t) (k : int) (low : int) (high : int) =
+    let all = courses b 0 in let p = num b 1 in
+    if num b 2 = 1 then
+
+      1 <= k && k <= 52 && 52 * p <= 100 * k && (k = 1 || 100 * (k - 1) < 52 * p) && at_place all k low && l = Bigint.mul 100Z (Bigint.of_int low)
+    else
+
+      1 <= k && k <= 52 && 0 <= 51 * p - 100 * (k - 1) && 51 * p - 100 * (k - 1) < 100 && at_place all k low
+      && (if k = 52 then l = Bigint.mul 100Z (Bigint.of_int low)
+          else at_place all (k + 1) high
+            && l = Bigint.add (Bigint.mul (Bigint.of_int (100 - (51 * p - 100 * (k - 1)))) (Bigint.of_int low)) (Bigint.mul (Bigint.of_int (51 * p - 100 * (k - 1))) (Bigint.of_int high)))
+
+  type level = { of_ : bytes; l : Bigint.t }
+  let[@def] reached : level @ total immutable -> (int -> bool) @ total = fun k i -> Bigint.( <= ) k.l (Bigint.mul 100Z (Bigint.of_int (course k.of_ i 0)))
+
+  type start = { file : bytes; d : int }
+  let[@def] rises : start @ total immutable -> (int -> bool) @ total = fun s k -> rain s.file (seasons s.file - 1) (s.d + k) < rain s.file (seasons s.file - 1) (s.d + k + 1)
+
+  let[@def] is_line (b : bytes) (l : Bigint.t) (i : int) (day : int) (passed : int) (rose : int) =
+    let p = reached { of_ = b; l } in let q = rises { file = b; d = 7 * i } in let shift = if num b 4 = 1 then 1 else 0 in
+    ((passed = 1 && i < 52 && is_first p 18 i) || (passed = 0 && i = 18 && none p 18 52))
+    && ((rose = 1 && day - shift - 7 * i <= 5 && is_first q 1 (day - shift - 7 * i)) || (rose = 0 && none q 1 6 && day = 7 * i + 1))
+end
+open Says
+
+type accepted = {b : bytes | refused b (job_of b) === None}
+let[@def] rec are_fine (l : int list) (n : int) = match l with [] -> n = 0 | x :: later -> 0 < n && 0 <= x && x <= 960_000_000_000_000 && are_fine later (n - 1)
+let[@def] rec has (l : int list) (v : int) = match l with [] -> false | x :: later -> x = v || has later v
+
+let[@def] rec no_higher (l : int list) (v : int) (x : int) = match l with [] -> true | y :: later -> (v <= y || y <= x) && no_higher later v x
+type limit_told = { l : Bigint.t; k : int; low : int; high : int }
+type told = { t : limit_told; bin : int; day : int; passed : int; rose : int }
+let (line_told @ total) (b : accepted) :
+    {t : told | answer b === [Numbers [Bigint.of_int t.bin; Bigint.of_int t.day; Bigint.of_int t.passed; Bigint.of_int t.rose]] && is_limit b t.t.l t.t.k t.t.low t.t.high && is_line b t.t.l t.bin t.day t.passed t.rose}

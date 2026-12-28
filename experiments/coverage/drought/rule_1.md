@@ -252,3 +252,4 @@ The second program found these places open.
 6. *Lists that do not fit*: in section 3 a number of years of rain or of stations that is not `Y` is refused as *Days*, and in section 4 a cell without `P` past years too.
 7. *Rows beyond 90° south* are accepted: 4,000 rows from 50° north go further than the pole. No area lies there.
 8. A number that is not whole is refused by the reason for that number. The exact q is given beside the class.
+9. *The season in section 6* is the last of the years.
