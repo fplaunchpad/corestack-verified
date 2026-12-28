@@ -1,7 +1,9 @@
 (* Files and characters. Not proved. The formats are in the README.
 
    run HEADER PIXELS       PIXELS is a text of whole numbers
-   run -b HEADER PIXELS    PIXELS holds 32-bit numbers with a sign, the lowest byte first *)
+   run -b HEADER PIXELS    PIXELS holds 32-bit numbers with a sign, the lowest byte first
+
+   A file that cannot be read stops it: a message on the error channel, no output, and the exit code 2. *)
 let text name : Digits.text =
   let s = In_channel.with_open_bin name In_channel.input_all in
   List.init (String.length s) (fun i -> Char.code s.[i])
@@ -22,7 +24,8 @@ let rec write output =
 let () =
   Gc.set { (Gc.get ()) with space_overhead = 20 };
   let answer header sheet = write (match (Program.header (text header)).job with Unread -> Refused | Read j -> Program.answer_of (sheet j)) in
-  match Sys.argv with
-  | [| _; "-b"; header; pixels |] -> answer header (fun j -> (Program.run j (rows pixels j)).sheet)
-  | [| _; header; pixels |] -> answer header (fun j -> (Program.run_text j (text pixels)).found.sheet)
-  | _ -> prerr_endline "run [-b] HEADER PIXELS"; exit 2
+  try match Sys.argv with
+    | [| _; "-b"; header; pixels |] -> answer header (fun j -> (Program.run j (rows pixels j)).sheet)
+    | [| _; header; pixels |] -> answer header (fun j -> (Program.run_text j (text pixels)).found.sheet)
+    | _ -> prerr_endline "run [-b] HEADER PIXELS"; exit 2
+  with Sys_error why | Failure why -> prerr_endline ("stopped: " ^ why); exit 2 | Out_of_memory -> prerr_endline "stopped: no memory"; exit 2

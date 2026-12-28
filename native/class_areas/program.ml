@@ -315,7 +315,17 @@ type piece = End | Piece of Digits.text * output
 
 let[@def] is_piece (o : output) (p : piece) : bool @ ghost = ghost_ (match p with End -> text_of o === [] | Piece (t, later) -> text_of o === app t (text_of later))
 
-let (next @ total) (o : output) : {p : piece | is_piece o p} =
+(* How many pieces are still to come. *)
+let[@def] left (o : output) : Bigint.t =
+  match o with
+  | Done -> 0Z
+  | Refused -> 1Z
+  | Lines (s, k) -> let n = Iarray.length s.whole in if k <= n then Bigint.add 1Z (Bigint.sub (Bigint.of_int n) (Bigint.of_int k)) else 0Z
+
+(* Behind each piece there are fewer to come, and never fewer than none: so the output ends. *)
+let[@def] comes_nearer (o : output) (p : piece) = match p with End -> true | Piece (_, later) -> Bigint.( <= ) 0Z (left later) && Bigint.( < ) (left later) (left o)
+
+let (next @ total) (o : output) : {p : piece | is_piece o p && comes_nearer o p} =
   ghost_ (text_of_def o; text_of_def Done);
   let p = (match o with
     | Done -> End
@@ -325,6 +335,7 @@ let (next @ total) (o : output) : {p : piece | is_piece o p} =
       if k < Iarray.length s.whole then Piece (print s k, Lines (s, k + 1)) else if k = Iarray.length s.whole then Piece (print s k, Done) else End) in
   ghost_ (is_piece_def o p; match o with Refused -> app_def [114; 101; 102; 117; 115; 101; 100; 10] []; app_def [101; 102; 117; 115; 101; 100; 10] []; app_def [102; 117; 115; 101; 100; 10] [];
       app_def [117; 115; 101; 100; 10] []; app_def [115; 101; 100; 10] []; app_def [101; 100; 10] []; app_def [100; 10] []; app_def [10] []; app_def [] [] | _ -> ());
+  ghost_ (comes_nearer_def o p; left_def o; left_def Done; match p with Piece (_, later) -> left_def later | End -> ());
   p
 
 let[@def] answer_of (sheet : sheet option) = match sheet with None -> Refused | Some s -> Lines (s, 1)

@@ -52,15 +52,34 @@ let (header_is @ total) (j : job) : {u : unit | header_ok j = not (bad_header j)
 let (shape_is @ total) (j : job) (rows : grid) : {u : unit | shape_ok j rows = not (bad_shape j rows)} =
   let h = j.h in let k = j.k in header_is j; bad_shape_def j rows; shape_ok_def j rows; bad_header_def j; header_ok_def j; if header_ok j then (let n = k + 1 in Room.ends_def n h 0 (Iarray.length rows)) else ()
 
+(* {2 What goes from the header into the input} *)
+
+(* The numbers of an array from place [i] on. *)
+let[@def] rec listed (a : int iarray) (i : int) : int list =
+  if 0 <= i && i < Iarray.length a then (match Vox_iarray.at a i with Some v -> v | None -> 0) :: listed a (i + 1) else []
+[@@decreases let i : int = i in let n : int = Iarray.length a in if 0 <= i && i < n then n - i else 0]
+
+(* The areas of the rows are all those of the header in their order, and so are the fills and the figures of a table.
+   The table of an entry is that of [tables.ml] for its arguments. *)
+let[@def] goes_in (j : job) (x : input @ immutable total) : bool @ ghost = ghost_ (
+  x.sheds = j.w && x.rows = j.h && x.cols = j.d && Iarray.length x.maps = j.k && listed x.ground 0 === j.areas
+  && (match j.form with Any_table (fill, figures) -> x.fill === fill && x.figures === figures | Entry c -> x.fill === fill_of c && x.figures === figures_of c))
+
+let rec (listed_is @ total) (a : int iarray) (i : {i : int | 0 <= i}) (l : {l : int list | holds_list a i l}) : {u : unit | listed a i === l} =
+  holds_list_def a i l; listed_def a i; Values.item_def a i; match l with [] -> () | _ :: later -> Vox_iarray.at_get a i; listed_is a (i + 1) later
+
+let (header_goes_in @ total) (j : job) (rows : grid) (x : {x : input | is_input j rows x}) : {u : unit | goes_in j x} =
+  is_input_def j rows x; table_of_def j.form x.fill x.figures; listed_is x.ground 0 j.areas; goes_in_def j x
+
 (* Nothing comes only when the header does not fit the rows, or when a number is out of its range. Else there is
    a result for each watershed, and for the watershed [k] it is what the rule says, and what the entry says. *)
 let[@def] told (j : job) (rows : grid) (r : result) (why : Refusal.wrong option) (k : int) (look : Refusal.wrong) : bool @ ghost = ghost_ (
   match r.sheet, r.input with
   | None, None -> bad_shape j rows
-  | None, Some x -> not (bad_shape j rows) && is_input j rows x && (match why with Some w -> Refusal.is_wrong x w | None -> false)
+  | None, Some x -> not (bad_shape j rows) && is_input j rows x && goes_in j x && (match why with Some w -> Refusal.is_wrong x w | None -> false)
   | Some _, None -> false
   | Some s, Some x ->
-    not (bad_shape j rows) && is_input j rows x && not (Refusal.is_wrong x look) && Iarray.length s.whole = j.w
+    not (bad_shape j rows) && is_input j rows x && goes_in j x && not (Refusal.is_wrong x look) && Iarray.length s.whole = j.w
     && (k < 1 || j.w < k || (Plain.whole_tells x k s.whole && Plain.rule_tells_all x k x.figures s.columns
         && (match j.form with Entry c -> Plain.tell_all x k (Plain.lines c) s.columns | Any_table _ -> true))))
 
@@ -70,7 +89,7 @@ let (tell @ total) (j : job) (rows : grid) (r : {r : result | is_result j rows r
   let why = (match r.sheet, r.input with
     | None, Some x -> is_answer_def x r.sheet; Some (Refusal.what_is_wrong x)
     | _ -> None) in
-  told_def j rows r why k look;
+  told_def j rows r why k look; (match r.input with Some x -> header_goes_in j rows x | None -> ());
   (match r.sheet, r.input with
     | Some s, Some x ->
       is_answer_def x r.sheet; accepted_def x; table_ok_def x; is_sheet_def x s; is_input_def j rows x; Refusal.nothing_wrong x look;
@@ -151,6 +170,13 @@ let (number_says @ total) (j : job) (text : Digits.text) (r : {r : text_result |
   Room.ends_def row d 0 start; piece_at r.words d rows 0 row 0 start;
   Vox_iarray.slice_length r.words start (start + d); Vox_iarray.slice_read r.words start (start + d) c;
   text_is text; said_places (cut text) r.words 0 e; item_def r.words e; Vox_iarray.at_get r.words e)
+
+(* A number within the 63 bits of [int] is read as itself, and any other as the end of [int] on its side. *)
+let (beyond @ total) (negative : bool) (size : Bigint.t) :
+    {u : unit | let v = if negative then Bigint.neg size else size in let read = Digits.Size.nearest negative size in
+      if Bigint.( >= ) v 4_611_686_018_427_387_904Z then read = 4_611_686_018_427_387_903
+      else if Bigint.( < ) v (-4_611_686_018_427_387_904Z) then read = -4_611_686_018_427_387_904
+      else Bigint.of_int read = v} = Digits.Size.nearest_def negative size
 
 type told_text = { text_found : text_result; reason : Refusal.wrong option @@ ghost }
 
@@ -272,3 +298,11 @@ let (output_says @ total) (sheet : sheet option) (k : int) :
   | Some s ->
     let last = Iarray.length s.whole in
     if k < 1 || last < k then () else begin text_of_def (Lines (s, k)); lines_from_def s k last; spelled_is (line s k); if k < last then text_of_def (Lines (s, k + 1)) else () end
+
+(* {1 The steps end}  Only a total step can be called in a total function. These two call every step but [space]. *)
+
+let (steps_of_rows @ total) (header_text : Digits.text) (j : job) (bytes : int) (rows : grid) (o : output) (space : {s : space | has (rows_sizes j) s}) : header * plan * output * piece =
+  header header_text, plan j bytes, answer_of (run_in j rows (rows_sizes j) space).sheet, next o
+
+let (steps_of_text @ total) (j : job) (text : Digits.text) (s : {s : scanned | is_scanned j text s}) (space : {a : space | has s.sizes a}) : scanned * output =
+  scan j text, answer_of (text_in j text s space).found.sheet

@@ -34,4 +34,20 @@ both('1,000,000 rows', TABLE + f'1 {N} 1 1  ' + '1 ' * N, [1] * N + [8] * N, f'1
 both('two rows and maps', f'117 2018  2 2 1 2  1 10', [1, 2, 8, 6, 6, M], '1 1 1 0 -1000000 -1000000\n2 10 0 10 -1000000 -1000000\n')
 go('large header, wrong grid', TABLE + f'{N} {N} {N} 20  1', '1 8', 'refused\n'); go('large header, wrong grid, binary', TABLE + f'{N} {N} {N} 20  1', pack(1, 8), 'refused\n')
 for w in '8.0', '8.', '8,', '+8', 'x', '-': go('pixel ' + w, TABLE + '1 1 1 1  1', '1 8 ' + w, 'refused\n'); go('header ' + w, TABLE + '1 1 1 1  1 ' + w, '1 8', 'refused\n')
+go('empty line first', '\n\n' + h, '\n1 2\n8 6', two); go('text as long as the binary file', TABLE + f'1 1 1 1  {N}', '1     8\n', f'1 {N} {N} 0 {N} {N}\n')
+for w in 2, 3, 5, 10: both(f'{w} watersheds', TABLE + f'{w} 1 1 1  1', [w, 8], none(1, w) + f'{w} 1 1 0 1 {N}\n')
+both('200 figures', '0 1 -1000000  200 ' + '1 1 1 0 0 ' * 200 + f'1 1 1 1  {N}', [1, 8], f'1 {N}' + f' {N} 0 {M} {M}' * 200 + '\n')
+both('20 maps of 1,000,000 columns', f'338 20 1 8 8  1 1 {N} 20  1', [1] * N + [8] * (20 * N), f'1 {N} {N} 0 {M} {M}\n')
+go('a binary file of 104,000,000 bytes', TABLE + f'1 13 {N} 1  ' + '1 ' * 13, bytes(104 * N), f'1 {M} {M} {M} {M} {M}\n')
+for v in 256, 2**15 + 8, 2**16 + 8, 2**20 + 8, 2**24 + 8, 999_999_999, M - 1, M + 1: both(f'class {v}', TABLE + f'1 1 1 1  {N}', [1, v], f'1 {N} 0 0 {N} 0\n' if v == 256 else 'refused\n')
+both('a missing class', TABLE + f'1 1 1 1  {N}', [1, M], f'1 {N} 0 {N} {N} 0\n')
+
+def stops(name, *arguments):
+    global bad, done
+    done += 1; p = subprocess.run([RUN, *arguments], capture_output=True, text=True)
+    if p.returncode != 2 or p.stdout or not p.stderr or 'exception' in p.stderr: bad += 1; print('WRONG', name, p.returncode, repr(p.stdout[:80]), p.stderr[:80])
+with tempfile.TemporaryDirectory() as t:
+    t = pathlib.Path(t); (t / 'h').write_text(h); (t / 'p').write_text('1 2 8 6')
+    for b in [], ['-b']: stops('no pixel file', *b, t / 'h', t / 'none'); stops('no header file', *b, t / 'none', t / 'p')
+    stops('one file only', t / 'h'); stops('a folder', t / 'h', t)
 print(f'{done - bad} of {done} files right'); sys.exit(bool(bad))

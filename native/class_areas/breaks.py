@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Plants one mistake at a time. Vox has to reject each in the proved files, and runner_test.py each in what is not proved.
+"""Plants one mistake at a time. Vox has to reject each in the proved files, runner_test.py each in what is not
+proved, and text_check.sh each way round the warning of trusted steps.
 
     breaks.py [WORD ...]     only the mistakes whose name holds one of the words; needs build.sh to have run
 """
@@ -42,6 +43,16 @@ CODE = {
  'lines from the last to the first': [('program', 'Piece (print s k, Lines (s, k + 1))', 'Piece (print s (Iarray.length s.whole + 1 - k), Lines (s, k + 1))')],
  'last line left out': [('program', 'else if k = Iarray.length s.whole then Piece (print s k, Done) else End', 'else End')],
  'too few places for a million watersheds': [('program', 'of_sums = 4 * j.w; of_words = 0', 'of_sums = (if j.w > 1_000 then 4_000 else 4 * j.w); of_words = 0')],
+ 'header is not total and stops on a leading blank line': [
+    ('program', 'let (header @ total) (text : Digits.text) : {h : header | is_header text h.numbers h.wrong h.job} =\n', 'let header (text : Digits.text) : {h : header | is_header text h.numbers h.wrong h.job} =\n  (match text with 10 :: _ -> failwith "empty line" | _ -> ());\n')],
+ 'plan is not total and stops above 100,000,000 bytes': [
+    ('program', 'let (plan @ total) (j : job) (bytes : int) : {p : plan | is_plan j bytes p} =\n', 'let plan (j : job) (bytes : int) : {p : plan | is_plan j bytes p} =\n  if bytes > 100_000_000 then failwith "large file";\n')],
+ 'next gives an empty piece for ever at watershed 5 of 5': [
+    ('program', 'if k < Iarray.length s.whole then Piece (print s k, Lines (s, k + 1)) else', 'if k = 5 && Iarray.length s.whole = 5 then Piece ([], o) else if k < Iarray.length s.whole then Piece (print s k, Lines (s, k + 1)) else'),
+    ('program', 'ghost_ (is_piece_def o p; match o with Refused', 'ghost_ (is_piece_def o p; app_def [] (text_of o); match o with Refused')],
+ 'an external with a false contract subtracts the open area': [
+    ('area_kernel', 'type owned = int Owned_array.t', 'type owned = int Owned_array.t\nexternal plus_ : (a : int) -> (b : int) -> {r : int | r = a + b} @@ total = "%subint"'),
+    ('area_kernel', 'Owned_array.set_int a i (v + d)', 'Owned_array.set_int a i (plus_ v d)')],
 }
 
 # In the definition, with the code that follows it. Tables are definitions which the code uses as they are.
@@ -117,6 +128,40 @@ BOTH = {
  'a comma between numbers, both': [('program', '| _ -> 32 :: spelled later)', '| _ -> 44 :: spelled later)'), ('program', '(32 :: rest))', '(44 :: rest))')],
  'lines from the second watershed on': [('program', 'Some s -> Lines (s, 1)', 'Some s -> Lines (s, 2)')],
  'another word for refused, both': [('program', 'Refused -> [114; 101', 'Refused -> [82; 101'), ('program', 'Piece ([114; 101', 'Piece ([82; 101'), ('program', 'Refused -> app_def [114; 101', 'Refused -> app_def [82; 101')],
+ 'only the first 100 figures of a table are kept, both': [
+    ('program', 'let[@def] table_of (f : form)', 'let[@def] rec kept (l : figure list) (n : int) : figure list = match l with [] -> [] | f :: later -> if n = 0 then [] else f :: kept later (n - 1)\n\nlet[@def] table_of (f : form)'),
+    ('program', 'fill === l && figures === g |', 'fill === l && figures === kept g 100 |'),
+    ('program', 'Any_table (_, l) -> l |', 'Any_table (_, l) -> kept l 100 |')],
+ 'a map without a fill in a table gets the fill 0, both': [
+    ('program', 'let[@def] table_of (f : form)', 'let[@def] rec all_filled (l : int list) : int list = match l with [] -> [] | v :: later -> (if v = -1_000_000 then 0 else v) :: all_filled later\n\nlet[@def] table_of (f : form)'),
+    ('program', 'fill === l && figures === g |', 'fill === all_filled l && figures === g |'),
+    ('program', 'Any_table (l, _) -> l |', 'Any_table (l, _) -> all_filled l |')],
+ 'the areas of the rows are taken in reverse, both': [
+    ('program', 'let[@def] is_input (j : job)', 'let[@def] rec turned (l : int list) (back : int list) : int list = match l with [] -> back | v :: later -> turned later (v :: back)\nlet rec (turned_long @ total) (l : int list) (back : int list) (n : {n : int | 0 <= n && n <= 1_000_000}) (m : {m : int | 0 <= m && m <= 1_000_000 && n + m <= 1_000_000 && is_long l n && is_long back m}) : {u : unit | is_long (turned l back) (n + m)} =\n  turned_def l back; is_long_def l n; match l with [] -> () | v :: later -> is_long_def (v :: back) (m + 1); if 0 < n then turned_long later (v :: back) (n - 1) (m + 1) else ()\n\nlet[@def] is_input (j : job)'),
+    ('program', 'holds_list x.ground 0 j.areas &&', 'holds_list x.ground 0 (turned j.areas []) &&'),
+    ('program', '(of_list h 0 j.areas (', '(of_list h 0 (ghost_ (is_long_def [] 0; turned_long j.areas [] h 0); turned j.areas []) (')],
+ 'a number from 2^62 to 5 x 10^18 stands for 1, both': [
+    ('digits', 'else if v > of_int 4_611_686_018_427_387_903 then 4_611_686_018_427_387_903', 'else if v > of_int 4_611_686_018_427_387_903 then (if negative || v > 5_000_000_000_000_000_000Z then 4_611_686_018_427_387_903 else 1)'),
+    ('digits', 'let (at_end @ total) (negative : bool) (small : int) (size : {s : Bigint.t | small = Size.nearest true s && Bigint.( <= ) 0Z s} @ ghost) :', 'let (at_end @ total) (negative : bool) (small : int) (size : {s : Bigint.t | small = Size.nearest true s && Bigint.( <= ) 0Z s}) :'),
+    ('digits', '  if negative then small else if small = -4_611_686_018_427_387_904 then 4_611_686_018_427_387_903 else -small', '  Size.nearest negative size'),
+    ('digits', '(at : {at : at | same_place p at} @ ghost)', '(at : {at : at | same_place p at})'),
+    ('digits', 'at_end negative small (ghost_ (size_at at))', 'at_end negative small (size_at at)'),
+    ('digits', 'at_end negative small (ghost_ (size_at at))', 'at_end negative small (size_at at)'),
+    ('digits', 'scan_from Gap (ghost_ Between)', 'scan_from Gap Between'),
+    ('digits', 'scan_from Gap (ghost_ Between)', 'scan_from Gap Between'),
+    ('digits', 'scan_from Gap (ghost_ Between)', 'scan_from Gap Between'),
+    ('digits', 'scan_from Sign (ghost_ Minus)', 'scan_from Sign Minus'),
+    ('digits', 'let size = ghost_ (Size.longer (size_at at) c) in', 'let size = Size.longer (size_at at) c in'),
+    ('digits', '(ghost_ (Digits (negative, size))) rest back count', '(Digits (negative, size)) rest back count')],
+ 'an area of 0 cm2 in the header becomes 1, both': [
+    ('program', '&& item a i = v && holds_list a (i + 1) later', '&& item a i = (if v = 0 then 1 else v) && holds_list a (i + 1) later'),
+    ('program', '    ghost_ (keep_list before (i + 1) later i v; Vox', '    let v = if v = 0 then 1 else v in\n    ghost_ (keep_list before (i + 1) later i v; Vox')],
+ 'a range from high to low is put in order, both': [
+    ('program', 'let[@def] table_of (f : form)', 'let[@def] rec o_ranges (l : range list) : range list = match l with [] -> [] | a :: later -> (if a.hi < a.lo then { lo = a.hi; hi = a.lo } else a) :: o_ranges later\nlet[@def] rec o_tests (l : test list) : test list = match l with [] -> [] | t :: later -> { t with ranges = o_ranges t.ranges } :: o_tests later\nlet[@def] o_sel (s : selection) : selection = { s with tests = o_tests s.tests }\nlet[@def] rec o_terms (l : term list) : term list = match l with [] -> [] | t :: later -> { t with what = o_sel t.what } :: o_terms later\nlet[@def] rec o_figs (l : figure list) : figure list = match l with [] -> [] | f :: later -> { terms = o_terms f.terms; below = (match f.below with None -> None | Some b -> Some (o_sel b)) } :: o_figs later\n\nlet[@def] table_of (f : form)'),
+    ('program', 'fill === l && figures === g |', 'fill === l && figures === o_figs g |'),
+    ('program', 'Any_table (_, l) -> l |', 'Any_table (_, l) -> o_figs l |')],
+ 'watersheds one more than in the header, both': [('program', 'x.sheds = j.w && x.rows', 'x.sheds = (if j.w < 1_000_000 then j.w + 1 else j.w) && x.rows'), ('program', '{ sheds = j.w; rows = h', '{ sheds = (if j.w < 1_000_000 then j.w + 1 else j.w); rows = h'),
+    ('program', 'z.of_sums = 4 * j.w)', 'z.of_sums = 4 * (if j.w < 1_000_000 then j.w + 1 else j.w))'), ('program', 'of_sums = 4 * j.w; of_words = 0', 'of_sums = 4 * (if j.w < 1_000_000 then j.w + 1 else j.w); of_words = 0')],
 }
 
 # In what is not proved: the runner, and the step that asks for arrays.
@@ -132,6 +177,25 @@ RUNNER = {
  'first number for the whole row': [('run', 'row (4 * c)))', 'row 0))')],
  'last piece not written': [('run', 'Piece (t, later) -> List', 'Piece (_, Done) -> () | Piece (t, later) -> List')],
  'last character of a text left out': [('run', 'List.init (String.length s)', 'List.init (max 0 (String.length s - 1))')],
+ 'space stops above 3,000,000 numbers of a text': [
+    ('program', '  let empty : int iarray = [: :] in\n  let s = { ground_room', '  if z.of_words > 3_000_000 then failwith "too many";\n  let empty : int iarray = [: :] in\n  let s = { ground_room')],
+ 'only the first 8,000,000 characters of a file are read': [
+    ('run', 'List.init (String.length s)', 'List.init (min 8_000_000 (String.length s))')],
+ '32-bit numbers from 65,536 to 999,999,999 lose their high bytes': [
+    ('run', 'Int32.to_int (Bytes.get_int32_le row (4 * c))', '(let v = Int32.to_int (Bytes.get_int32_le row (4 * c)) in if v > 65_535 && v < 1_000_000_000 then v land 65_535 else v)')],
+ 'a line is cut at 4,096 characters': [
+    ('run', 'List.iter (fun c -> print_char (Char.chr c)) t; write later', 'List.iteri (fun i c -> if i < 4096 then print_char (Char.chr c)) t; write later')],
+ 'a text that is as long as the binary file would be is read as one': [
+    ('run', '  | [| _; header; pixels |] -> answer header (fun j -> (Program.run_text', '  | [| _; header; pixels |] -> answer header (fun j -> if (match Program.plan j (String.length (In_channel.with_open_bin pixels In_channel.input_all)) with Rows _ -> true | No_rows -> false) then (Program.run j (rows pixels j)).sheet else (Program.run_text')],
+ 'a missing file is an exception': [('run', 'Sys_error why | Failure why', 'Failure why')],
+}
+
+# Ways round warning 228, which text_check.sh has to find.
+TEXT = {
+ 'warning 228 turned off for a file': [('area_kernel', 'open Values', '[@@@warning "-228"]\nopen Values')],
+ 'warning 228 turned off for one item': [('area_kernel', 'type owned = int Owned_array.t', 'type owned = int Owned_array.t [@@warning "-228"]')],
+ 'a primitive': [('area_kernel', 'type owned = int Owned_array.t', 'type owned = int Owned_array.t\nexternal plus_ : int -> int -> int = "%subint"')],
+ 'an assumption': [('laws', 'open Values', 'open Values\nlet _ = assume')],
 }
 
 def attempt(job):
@@ -145,11 +209,16 @@ def attempt(job):
             s = (t / f'{m}.ml').read_text()
             if old not in s: return kind, name, 'NOT PLANTED: the text is not there', False
             (t / f'{m}.ml').write_text(s.replace(old, new, 1))
+        if kind == 'text':
+            r = subprocess.run(['bash', str(HERE / 'text_check.sh'), str(t)], capture_output=True, text=True)
+            return kind, name, 'found by text_check.sh' if r.returncode == 1 and 'not allowed' in r.stderr else 'NOT FOUND ' + r.stderr[-200:], r.returncode == 1
         first = min([ORDER.index(e[0]) for e in edits if e[0] != 'run'], default=len(ORDER) if edits else 0)
         for m in ORDER[first:]:
-            r = subprocess.run([str(HERE.parent / 'areas/voxc'), '-c', f'{m}.ml'], cwd=t, capture_output=True, text=True)
+            r = subprocess.run([str(HERE.parent / 'areas/voxc'), '-w', '+228', '-warn-error', '+228', '-c', f'{m}.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode:
                 text = r.stdout + r.stderr
+                if 'is partial' in text and 'expected to be total' in text: return kind, name, f'not total, rejected in {m}', True
+                if '[trusted-contract]' in text or 'warning 228' in text.lower(): return kind, name, f'warning 228 in {m}', True
                 if 'could not be proved' not in text: return kind, name, f'NO PROOF ERROR in {m}: ' + text[-300:], False
                 return kind, name, f'rejected in {m}', kind == 'code' or m in LAWS
         if kind != 'runner': return kind, name, 'ACCEPTED', kind == 'none'
@@ -161,10 +230,10 @@ def attempt(job):
 
 if __name__ == '__main__':
     words = sys.argv[1:]
-    jobs = [('none', 'nothing changed', [])] + [('code', n, e) for n, e in CODE.items()] + [('both', n, e) for n, e in BOTH.items()] + [('runner', n, e) for n, e in RUNNER.items()]
+    jobs = [('none', 'nothing changed', [])] + [('code', n, e) for n, e in CODE.items()] + [('both', n, e) for n, e in BOTH.items()] + [('runner', n, e) for n, e in RUNNER.items()] + [('text', n, e) for n, e in TEXT.items()]
     jobs = [j for j in jobs if not words or any(w in j[1] for w in words)]
     with ThreadPoolExecutor(2) as pool: results = list(pool.map(attempt, jobs))
     for kind, name, what, good in results: print(f"{'ok ' if good else 'BAD'} {kind:6} {name}: {what}")
-    for k in 'code', 'both', 'runner': print(k, sum(g for q, *_, g in results if q == k), 'of', sum(q == k for q, *_ in results))
+    for k in 'code', 'both', 'runner', 'text': print(k, sum(g for q, *_, g in results if q == k), 'of', sum(q == k for q, *_ in results))
     print(f"{sum(g for *_, g in results)} of {len(results)} as they should be")
     sys.exit(not all(g for *_, g in results))
