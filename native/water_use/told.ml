@@ -8,57 +8,8 @@ open Program
 open Plain
 open Plain_years
 open Plain_input
-
-(* {1 Which number is which}  In words from place [k] on that spell a year whose rows have the right lengths,
-   each row begins with its length, and the class is number 116. *)
-
-let[@def] begins (r : int) = if r < 2 then 13 * r else 26 + 15 * (r - 2)
-
-type offset = {m : int | 0 <= m && m < 14}
-
-let[@def] year_stands (w : words @ immutable total) (k : int) (y : year) (r : int) (m : int) =
-  year_end w k = k + 117 && item w (k + 116) = y.kind
-  && item w (k + begins r) = wide r && (wide r <= m || item w (k + begins r + 1 + m) = item (row_of_year y r) m)
-
-let (row_stands @ total) (w : words) (k : int) (n : {n : int | n = 12 || n = 14}) (a : {a : row | row_is w k a && Iarray.length a = n && 0 <= row_end w k}) (m : offset) :
-    {u : unit | row_end w k = k + 1 + n && item w k = n && 0 <= k && k < Iarray.length w && (n <= m || item w (k + 1 + m) = item a m)} =
-  ghost_ (row_is_def w k a; row_ends_at w k; if m < n then row_at w k a m else ())
-
-type lengths_right = {y : year | Iarray.length y.aet = 12 && Iarray.length y.pet = 12 && Iarray.length y.ndvi = 14 && Iarray.length y.sun = 14 && Iarray.length y.warm = 14
-  && Iarray.length y.cold = 14 && Iarray.length y.damp = 14 && Iarray.length y.press = 14}
-
-let (year_stands_law @ total) (w : words) (k : int) (y : {y : lengths_right | spells_year w k y && 0 <= year_end w k}) (r : rownum) (m : offset) : {u : unit | year_stands w k y r m} =
-  ghost_ (spells_year_def w k y; year_end_def w k; year_stands_def w k y r m; begins_def r; wide_def r; row_of_year_def y r;
-    let k1 = row_end w k in let k2 = row_end w k1 in let k3 = row_end w k2 in let k4 = row_end w k3 in
-    let k5 = row_end w k4 in let k6 = row_end w k5 in let k7 = row_end w k6 in
-    row_ends_at w k; row_ends_at w k1; row_ends_at w k2; row_ends_at w k3; row_ends_at w k4; row_ends_at w k5; row_ends_at w k6; row_ends_at w k7;
-    row_stands w k 12 y.aet m; row_stands w k1 12 y.pet m; row_stands w k2 14 y.ndvi m; row_stands w k3 14 y.sun m;
-    row_stands w k4 14 y.warm m; row_stands w k5 14 y.cold m; row_stands w k6 14 y.damp m; row_stands w k7 14 y.press m)
-
-(* The other way round: words with these lengths in these places are a year, and are not refused by the reader. *)
-let (year_is_read @ total) (w : words) (k : {k : int | 0 <= k && k <= Iarray.length w && 117 <= Iarray.length w - k})
-    (right : ((r : rownum) -> {u : unit | item w (k + begins r) = wide r}) @ total) : {u : unit | year_end w k = k + 117} =
-  ghost_ (year_end_def w k;
-    let s (r : rownum) (at : {a : int | a = k + begins r}) : {u : unit | row_end w at = at + 1 + (if r < 2 then 12 else 14)} = right r; begins_def r; wide_def r; row_ends_at w at in
-    begins_def 0; begins_def 1; begins_def 2; begins_def 3; begins_def 4; begins_def 5; begins_def 6; begins_def 7;
-    s 0 k; s 1 (k + 13); s 2 (k + 26); s 3 (k + 41); s 4 (k + 56); s 5 (k + 71); s 6 (k + 86); s 7 (k + 101))
-
-(* The years one after another: number [j] begins 117 [j] places after the first. *)
-let rec (years_are_read @ total) (w : words) (n : {n : int | 0 <= n && n <= 1_000_000_000}) (k : {k : int | 0 <= k && k <= Iarray.length w && 117 * n <= Iarray.length w - k})
-    (right : ((j : {j : int | 0 <= j && j < n}) -> (r : rownum) -> {u : unit | item w (k + 117 * j + begins r) = wide r}) @ total) : {u : unit | years_end w n k = k + 117 * n} =
-  ghost_ (years_end_def w n k;
-    if n = 0 then () else begin
-      year_is_read w k (fun r -> right 0 r);
-      let next = k + 117 in
-      years_are_read w (n - 1) next (fun j r -> right (j + 1) r) end)
-[@@decreases let n : int = n in n]
-
-(* So a pixel with [c] numbers in its season and [n] years takes 11 + c + 117 n numbers and is not refused by the reader. *)
-let (pixel_is_read @ total) (w : words) (k : {k : int | 0 <= k && k <= Iarray.length w}) (c : {c : int | 0 <= c && c <= 1_000_000_000}) (n : {n : int | 0 <= n && n <= 1_000_000_000 && 11 + c + 117 * n <= Iarray.length w - k
-      && item w (k + 9) = c && item w (k + 10 + c) = n})
-    (right : ((j : {j : int | 0 <= j && j < n}) -> (r : rownum) -> {u : unit | item w (k + 11 + c + 117 * j + begins r) = wide r}) @ total) :
-    {u : unit | input_end w k = k + 11 + c + 117 * n} =
-  ghost_ (input_end_def w k; row_ends_at w (k + 9); let first = k + 11 + c in years_are_read w n first (fun j r -> right j r))
+open Plain_words
+open Plain_lines
 
 (* {1 One pixel} *)
 
@@ -143,9 +94,6 @@ let (month_alone @ total) (t : Vapour.table) (i : {i : input | valid i && i.give
 
 (* {1 The program} *)
 
-let[@def] rec nth_case (l : case list) (c : int) : case option = match l with [] -> None | x :: later -> if c = 0 then Some x else nth_case later (c - 1)
-let[@def] rec nth_page (l : line list list) (c : int) : line list option = match l with [] -> None | x :: later -> if c = 0 then Some x else nth_page later (c - 1)
-
 let rec (case_law @ total) (w : words) (k : int) (cases : case list) (stop : {s : int | outcome w k cases s}) (number : int) (c : {c : int | 0 <= c && c <= 1_000_000_000}) :
     {u : unit | match nth_case cases c, nth_page (pages number cases) c with
       | Some x, Some p -> is_answer x.input x.answer && p === lines (number + c) x.input.first x.answer
@@ -156,20 +104,54 @@ let rec (case_law @ total) (w : words) (k : int) (cases : case list) (stop : {s 
     | [] -> ()
     | x :: later -> if c = 0 then () else case_law w x.next later stop (number + 1) (c - 1))
 
-(* Page [c] of what is written has the lines of an answer that is right in all these words. *)
+(* The whole of it for what [Program.run_in] returns:
+   - the numbers of the text are [words], number [e] by number [e], and [wrong] when they end at something else;
+   - pixel [c] stands where it has to, and its input is the numbers there: number [e] of the season, and of year [n]
+     number [e] of row [b];
+   - its answer is right in the words of plain.ml: month [k] and [j] of year [n], the drought, and no flaw [f];
+   - its page is [p], whose number [q] of line [m] of year [n] is that figure under that name;
+   - it goes on to the end of the text, or to words that are no pixel, and [whole] and the exit code say which. *)
+let[@def] page_right (i : input) (a : answer option) (p : line list) (c : int) (n : int) (k : int) (j : int) (m : int) (q : int) (f : flaw) =
+  ghost_ (answer_says i a n k j f && page_says p (1 + c) i.first a n m q)
+
 let (run_says @ total) (text : Digits.text @ ghost)
     (s : {s : Digits.seen | Digits.onto s.back (Digits.ending s.wrong) === Digits.numbers Digits.Between text && s.count = Digits.many s.back})
     (space : {a : int iarray | Bigint.equal (Bigint.of_int (Iarray.length a)) s.count}) (room : {a : int iarray | Iarray.length a = 160_001})
-    (c : {c : int | 0 <= c && c <= 1_000_000_000}) (n : number) (k : month) (j : Water.place14) (f : flaw) :
-    {r : result | match nth_case r.cases c, nth_page r.pages c with
-      | Some x, Some p -> answer_says x.input x.answer n k j f && p === lines (1 + c) x.input.first x.answer
-      | None, None -> true
-      | _ -> false} =
+    (c : few) (n : number) (k : month) (j : Water.place14) (f : flaw) (m : twelve) (q : few) (b : rownum) (e : few) :
+    {r : result |
+      (let all = Digits.numbers Between text in
+        ends_wrong all = r.wrong && (match number_at all e with Some v -> e < Iarray.length r.words && item r.words e = v | None -> Iarray.length r.words <= e))
+      && case_stands r.words 0 r.cases r.stop c && stops_right r.words r.stop
+      && r.whole = (r.stop = Iarray.length r.words && not r.wrong) && r.code = (if r.whole then 0 else 2)
+      && (match nth_case r.cases c, nth_page r.pages c with
+          | Some x, Some p -> input_stands r.words (pixel_begins r.words 0 c) x.input e n b e && page_right x.input x.answer p c n k j m q f
+          | None, None -> true
+          | _ -> false)} =
   let r = Program.run_in text s space room in
   ghost_ (is_result_def text r.words r.wrong r.stop r.whole r.cases; case_law r.words 0 r.cases r.stop 1 c;
+    array_law r.words r.wrong 0 (Digits.numbers Between text) e; cases_law r.words 0 r.cases r.stop c; case_stands_def r.words 0 r.cases r.stop c; stops_right_def r.words r.stop;
     let t = Vapour.table room in
-    match nth_case r.cases c with Some x -> answer_law t x.input x.answer n k j f | None -> ());
+    match nth_case r.cases c, nth_page r.pages c with
+    | Some x, Some p ->
+      input_law r.words (pixel_begins r.words 0 c) x.input e n b e; answer_law t x.input x.answer n k j f; page_law (1 + c) x.input.first x.answer n m q;
+      page_right_def x.input x.answer p c n k j m q f
+    | _ -> ());
   r
+
+(* Text that spells pixels is answered to its end: when all [n] of them are there and nothing is behind them, no
+   number is wrong and the exit code is 0. *)
+let rec (all_there_law @ total) (w : words) (k : {k : int | 0 <= k && k <= Iarray.length w}) (cases : case list) (stop : {s : int | outcome w k cases s})
+    (n : {n : int | 0 <= n && pixel_begins w k n = Iarray.length w})
+    (there_ : ((m : {m : int | 0 <= m && m < n}) -> {u : unit | pixel_there w (pixel_begins w k m)}) @ total) : {u : unit | stop = Iarray.length w} =
+  ghost_ (outcome_def w k cases stop; pixel_begins_def w k n; pixel_ends w k; pixel_there_def w k;
+    if n = 0 then ()
+    else begin
+      there_ 0; pixel_begins_def w k 0;
+      match cases with
+      | [] -> ()
+      | x :: later -> all_there_law w x.next later stop (n - 1) (fun m -> there_ (m + 1); pixel_begins_def w k (m + 1))
+    end)
+[@@decreases let n : int = n in n]
 
 type 'a because = { result : result; it : 'a option @@ ghost }
 
@@ -186,19 +168,3 @@ let (run_refused @ total) (text : Digits.text @ ghost)
     match nth_case result.cases c with
     | Some x -> is_answer_def x.input x.answer; (match x.answer with None -> Some (flaw_of x.input) | Some _ -> None)
     | None -> None) }
-
-(* {1 The lines, written out}  For an answer with one year. *)
-
-let (row12 @ total) (a : row) : {u : unit | places a 12 0 === [item a 0; item a 1; item a 2; item a 3; item a 4; item a 5; item a 6; item a 7; item a 8; item a 9; item a 10; item a 11]} =
-  ghost_ (places_def a 12 0; places_def a 12 1; places_def a 12 2; places_def a 12 3; places_def a 12 4; places_def a 12 5; places_def a 12 6; places_def a 12 7; places_def a 12 8;
-    places_def a 12 9; places_def a 12 10; places_def a 12 11; places_def a 12 12)
-
-let (written_out @ total) (n : int) (first : int) (r : year_result) (period : int) (intensity : int) :
-    {u : unit | lines n first (Some { all = [r]; return_period = period; drought_intensity = intensity }) === [
-        { name = "pixel"; numbers = [n] }; { name = "return_period"; numbers = [period] }; { name = "intensity"; numbers = [intensity] };
-        { name = "year"; numbers = [first] }; { name = "aet"; numbers = [r.aet_total] }; { name = "pet"; numbers = [r.pet_total] };
-        { name = "g"; numbers = places r.g14 14 0 }; { name = "gpp"; numbers = places r.gpp12 12 0 }; { name = "mai"; numbers = places r.mai12 12 0 };
-        { name = "rwdi"; numbers = places r.rwdi12 12 0 }; { name = "wue"; numbers = places r.wue12 12 0 };
-        { name = "gpp_mean"; numbers = [r.gpp_mean] }; { name = "mai_mean"; numbers = [r.mai_mean] }; { name = "rwdi_mean"; numbers = [r.rwdi_mean] }; { name = "wue_mean"; numbers = [r.wue_mean] } ]
-      && lines n first None === [{ name = "pixel"; numbers = [n] }; { name = "refused"; numbers = [] }]} =
-  ghost_ (lines_def n first (Some { all = [r]; return_period = period; drought_intensity = intensity }); lines_def n first None; year_lines_def first [r]; year_lines_def (first + 1) [])

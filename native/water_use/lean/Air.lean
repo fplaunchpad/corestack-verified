@@ -119,7 +119,7 @@ lemma series_near (up : Prop) [Decidable up] (b : ℤ) (y : ℝ) (hb : |b / O - 
     simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial]; push_cast; ring
   rw [same] at e
   rw [abs_sub_comm] at e
-  unfold Vox.series
+  unfold Vox.series Vox.later_steps
   calc _ ≤ _ + _ := abs_sub_le _ _ _
     _ ≤ 5 / O + 1 / O := add_le_add s1 (e.trans small)
     _ = 6 / O := by ring
@@ -213,7 +213,7 @@ theorem saturation_near (w : ℤ) (h1 : 180000 ≤ w) (h2 : w ≤ 340000) :
   have full : exp (17.67 * (w / 1000 - 273.15) / (w / 1000 - 273.15 + 243.5))
       = E * E * (E * E) * (E * E * (E * E)) * (E * E * (E * E) * (E * E * (E * E))) * (E * E * (E * E) * (E * E * (E * E)) * (E * E * (E * E) * (E * E * (E * E)))) := by
     rw [← x32, hE]; have := Real.exp_nat_mul x 32; push_cast at this; rw [this]; ring
-  unfold es Vox.saturation; simp only []; rw [full]
+  unfold es Vox.saturation Vox.power; simp only []; rw [full]
   set F := E * E * (E * E) * (E * E * (E * E)) * (E * E * (E * E) * (E * E * (E * E))) * (E * E * (E * E) * (E * E * (E * E)) * (E * E * (E * E) * (E * E * (E * E))))
   set r := Vox.squared (Vox.squared (Vox.squared (Vox.squared (Vox.squared (Vox.series up (Vox.part w))))))
   obtain ⟨d1, d2⟩ := down (6112 * r) 100000000 (by norm_num)
@@ -343,7 +343,7 @@ theorem close_is_right (h : Inside warm damp e tlow thigh vlow vhigh) (g : ℤ)
     (k : Vox.close sun ndvi warm cold damp press e tlow thigh vlow vhigh g) :
     |(g : ℝ) - G sun ndvi warm cold damp press e tlow thigh vlow vhigh| ≤ 1 ∧
     (G sun ndvi warm cold damp press e tlow thigh vlow vhigh = 0 → g = 0) := by
-  obtain ⟨-, -, k1, k2, k3⟩ := k
+  obtain ⟨⟨-, -⟩, k1, k2, k3⟩ := k
   have b := below_pos h
   have n := saturation_near warm h.warm_low h.warm_high
   rw [abs_le] at n

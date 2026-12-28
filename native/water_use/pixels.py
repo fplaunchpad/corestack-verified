@@ -1,6 +1,6 @@
 """Writes pixels for the runner and reads its lines."""
-import pathlib, subprocess
-RUN = pathlib.Path(__file__).resolve().parent.parent / 'build/water_use/run'
+import os, pathlib, subprocess
+RUN = pathlib.Path(os.environ.get('WATER_USE_RUN') or pathlib.Path(__file__).resolve().parent.parent / 'build/water_use/run')
 M = -10**12
 CODE = dict(again=1, land=0, months=1, least=1, season=[7, 8, 9, 10], limit=500_000, dry=1, need=1, blank=1)
 ROWS = ('aet', 'pet', 'ndvi', 'sun', 'warm', 'cold', 'damp', 'press')

@@ -129,13 +129,15 @@ let[@def] month_missing (plain : int) (y : year) (j : int) =
   green y j = gone || item y.sun j = gone || item y.warm j = gone || item y.cold j = gone || item y.damp j = gone || item y.press j = gone
   || no_class plain y.kind
 
-(* [Light.is_close] is what lean/Results.lean shows to be the G of the rule within 1. *)
+(* [Air.close] is what lean/Results.lean shows to be the G of the rule within 1, for these arguments in this order:
+   sun ndvi warm cold damp press e tlow thigh vlow vhigh. edges.ml has weathers that differ in one of them alone. *)
 let[@def] growth_says (plain : int) (y : year) (j : int) (g : int) =
   if month_missing plain y j then g = gone
   else
     0 <= g && g <= 99_610_560
-    && Light.is_close (item y.sun j) (green y j) (item y.warm j) (item y.cold j) (item y.damp j) (item y.press j)
-      { e = col_e y.kind; tlow = col_cold y.kind; thigh = col_mild y.kind; vlow = col_damp y.kind; vhigh = col_dry y.kind } g
+    && (let n = Bigint.of_int in
+      Air.close (n (item y.sun j)) (n (green y j)) (n (item y.warm j)) (n (item y.cold j)) (n (item y.damp j)) (n (item y.press j))
+        (n (col_e y.kind)) (n (col_cold y.kind)) (n (col_mild y.kind)) (n (col_damp y.kind)) (n (col_dry y.kind)) (n g))
     && (0 < item y.sun j || g = 0) && (135_483 < green y j || g = 0) && (273_150 + 10 * col_cold y.kind < item y.cold j || g = 0)
 
 let (green_law @ total) (y : good_year) (j : Water.place14) : {u : unit | green y j = greenness y j && (green y j = gone || (-1_000_000 <= green y j && green y j <= 1_000_000))} =
@@ -178,6 +180,10 @@ let (growth_law @ total) (plain : {p : int | p = 0 || p = 1}) (y : good_year) (g
     Water.good_at 14 180_000 340_000 y.cold j;
     table_says y.kind; Water.class_sane y.kind;
     let c = of_class y.kind in
+    let n (v : int) : {u : unit | Vapour.whole v = Bigint.of_int v} = Vapour.whole_def v in
+    n (item y.sun j); n (green y j); n (item y.warm j); n (item y.cold j); n (item y.damp j); n (item y.press j);
+    n c.e; n c.tlow; n c.thigh; n c.vlow; n c.vhigh; n v;
+    Light.is_close_def (item y.sun j) (greenness y j) (item y.warm j) (item y.cold j) (item y.damp j) (item y.press j) c v;
     if month_missing plain y j then ()
     else if item y.sun j <= 0 || green y j <= 135_483 || item y.cold j <= 273_150 + 10 * c.tlow then
       no_growth (item y.sun j) (greenness y j) (item y.warm j) (item y.cold j) (item y.damp j) (item y.press j) c v;

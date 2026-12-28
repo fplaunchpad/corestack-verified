@@ -1,56 +1,60 @@
-"""Writes the definitions of a file such as air.ml in Lean, by exchanging words. usage: translate.py AIR.ml > Spec.lean
-The definitions are sums, products, quotients, comparisons and choices of whole numbers without a bound. The two
-languages read these in the same order. Anything that the program does not know stops it: every word has to be a name
-that is bound, a number or one of the signs below, and each `if` and what follows its `else` have to stand between
-brackets, because there the languages differ. `/` rounds down in both for a divisor above 0."""
-import re, sys
-SIGNS = {'+': '+', '-': '-', '*': '*', '/': '/', '(': '(', ')': ')', '<': '<', '<=': '≤', '=': '=', '&&': '∧', '||': '∨',
-         'if': 'if', 'then': 'then', 'else': 'else', 'true': 'True', 'false': 'False'}
-TYPES = {'t': 'ℤ', 'bool': 'Prop'}
-HEAD = re.compile(r'let\[@def\] (\w+)((?: \(\w+ : \w+\))+) : (\w+) =\s')
-LOCAL = re.compile(r'let (\w+) : t = ')
-WORD = re.compile(r'\s+|\d[\d_]*Z|[a-z]\w*|&&|\|\||<=|[-+*/()<=]')
-def closes(words, i):
-    """The place after the bracket that closes the one at i."""
-    deep = 0
-    for j in range(i, len(words)):
-        deep += (words[j] == '(') - (words[j] == ')')
-        if deep == 0: return j + 1
-    raise SystemExit('open bracket')
-def body(text, known):
-    out, at = [], 0; words = []
-    while at < len(text):
-        m = LOCAL.match(text, at)
-        if m:
-            end = text.index(' in\n', at); inner = body(text[m.end():end], known)
-            if m[1] in known or m[1] in SIGNS: raise SystemExit(f'binds {m[1]} again')
-            if ''.join(out).strip(): raise SystemExit('a local name inside an expression')
-            return f'let {m[1]} : ℤ := {inner}\n  ' + body(text[end + 4:].lstrip(), known | {m[1]})
-        m = WORD.match(text, at)
-        if not m: raise SystemExit(f'not known: {text[at:at + 40]!r}')
-        w = m[0]; at = m.end()
-        if w.isspace(): out.append(' '); continue
-        if w == '-' and (not words or words[-1] in SIGNS and words[-1] != ')'): raise SystemExit('a minus with nothing before it')
-        words.append(w)
-        if re.fullmatch(r'\d[\d_]*Z', w): out.append(w[:-1].replace('_', ''))
-        elif w in SIGNS: out.append(SIGNS[w])
-        elif w in known: out.append(f'«{w}»')
-        else: raise SystemExit(f'{w} is not bound')
-    for i, w in enumerate(words):
-        if w == 'if' and (i == 0 or words[i - 1] != '('): raise SystemExit('an if without brackets')
-        if w == 'else' and not (words[i + 1] == '(' and words[closes(words, i + 1)] == ')') and not (words[i + 2] == ')'):
-            raise SystemExit('an else without brackets')
-    return re.sub(' +', ' ', ''.join(out)).strip()
-def main(path):
-    text = re.sub(r'\(\*.*?\*\)', '', open(path).read(), flags=re.S).strip()
-    if not text.startswith('open Bigint\n'): raise SystemExit('has to begin with open Bigint')
-    text = text[len('open Bigint\n'):]; heads = list(HEAD.finditer(text))
-    if text[:heads[0].start()].strip(): raise SystemExit('something before the first definition')
-    print('import Mathlib.Tactic\n/-! Written by translate.py. -/\nnamespace Vox\n'); made = set()
-    for m, n in zip(heads, heads[1:] + [None]):
-        args = re.findall(r'\((\w+) : (\w+)\)', m[2]); names = [a for a, _ in args]
-        if len(set(names)) != len(names) or set(names) & made or m[1] in made or 't' in names: raise SystemExit(f'a name twice in {m[1]}')
-        said = ''.join(f' («{a}» : {TYPES[t]})' + (f' [Decidable «{a}»]' if t == 'bool' else '') for a, t in args)
-        print(f'def «{m[1]}»{said} : {TYPES[m[3]]} :=\n  {body(text[m.end():n.start() if n else len(text)], made | set(names))}\n'); made.add(m[1])
-    print('end Vox')
-if __name__ == '__main__': main(sys.argv[1])
+"""Writes the definitions of air.ml in Lean, over whole numbers. usage: translate.py VOX AIR.ml > Spec.lean
+The compiler reads the file, and ../../lean/vox2lean.py its syntax tree, so comments and brackets are where OCaml has them.
+Every operator is that of Bigint, whose division is Euclidean, as that of Lean's Int. The program stops at all that it does not
+know: a file that opens anything but Bigint, a definition that is not a plain one, a new meaning for an operator or a name."""
+import pathlib, re, subprocess, sys
+source = (pathlib.Path(__file__).resolve().parents[2] / 'lean/vox2lean.py').read_text(); assert source.endswith('\nmain()\n')
+exec(source[:-len('main()\n')])      # tree, items, is_, name, call, strip, type_name, pattern_name, Unknown
+SUMS = {'+', '-', '*', '/'}; ORDER = {'<': '<', '<=': '≤', '=': '='}; BOTH = {'&&': '∧', '||': '∨'}; TYPES = {'t': 'ℤ', 'bool': 'Prop'}
+made = {}                            # definition -> the types of its arguments and of its result
+def bound(x, local):
+    if not re.fullmatch(r'[a-z][a-z0-9_]*', x) or x in made or x in local or x in ('t', 'bool'): raise Unknown(f'binds {x}')
+    return x
+def write(e, local):
+    """The expression in Lean, and its type."""
+    if is_(e.kids[0], 'Pexp_constraint'): return write(strip(e), local)
+    def of(x, t):
+        out, found = write(x, local)
+        if found != t: raise Unknown(f'{found} where {t} should be: {x}')
+        return out
+    k = e.kids[0]
+    if is_(k, 'Pexp_ident') and name(k) in local: return f'«{name(k)}»', local[name(k)]
+    if is_(k, 'Pexp_constant'):
+        m = re.fullmatch(r'PConst_int \(([\d_]+),Some Z\)', k.kids[0].text if k.kids else e.kids[1].kids[0].text)
+        if m: return m[1].replace('_', ''), 't'
+    if is_(k, 'Pexp_construct') and name(k) in ('true', 'false'): return name(k).capitalize(), 'bool'
+    if is_(k, 'Pexp_ifthenelse'):
+        a, b, c = e.kids[1], e.kids[2], e.kids[3].kids[0]
+        return f'(if {of(a, "bool")} then {of(b, "t")} else {of(c, "t")})', 't'
+    if is_(k, 'Pexp_let') and 'Nonrec' in ' '.join(x.text for x in e.kids[:2]):
+        d, = [x for x in next(x for x in e.kids if x.text == '[').kids if x.text == '<def>']
+        x = bound(pattern_name(next(x for x in d.kids if is_(x, 'pattern'))), local)
+        value = of([y for y in d.kids if is_(y, 'expression')][-1], 't'); rest, t = write(e.kids[-1], local | {x: 't'})
+        return f'let «{x}» : ℤ := {value}\n  {rest}', t
+    if is_(k, 'Pexp_apply'):
+        f, a = call(e)
+        if f in SUMS and len(a) == 2: return f'({of(a[0], "t")} {f} {of(a[1], "t")})', 't'
+        if f in ORDER and len(a) == 2: return f'({of(a[0], "t")} {ORDER[f]} {of(a[1], "t")})', 'bool'
+        if f in BOTH and len(a) == 2: return f'({of(a[0], "bool")} {BOTH[f]} {of(a[1], "bool")})', 'bool'
+        if f in made and len(made[f][0]) == len(a): return f'(«{f}» {" ".join(of(x, t) for x, t in zip(a, made[f][0]))})', made[f][1]
+    raise Unknown(e)
+def define(d):
+    p = next(x for x in d.kids if is_(x, 'pattern')); e = [x for x in d.kids if is_(x, 'expression')][-1]; f = bound(pattern_name(p), {}); local = {}
+    if not any(x.text == 'attribute "def"' for x in d.kids) or not is_(e.kids[0], 'Pexp_function'): raise Unknown(f)
+    for x in items(e.kids[1]):
+        q = next(y for y in x.kids if is_(y, 'pattern')); a = bound(pattern_name(q), local); local[a] = type_name(q.kids[2])
+        if local[a] not in TYPES: raise Unknown(q)
+    body, t = write(e.kids[-1].kids[0], local); made[f] = list(local.values()), t
+    said = ''.join(f' («{a}» : {TYPES[t]})' + (f' [Decidable «{a}»]' if t == 'bool' else '') for a, t in local.items())
+    return f'def «{f}»{said} : {TYPES[t]} :=\n  {body}\n'
+r = subprocess.run([sys.argv[1], '-dparsetree', '-stop-after', 'parsing', '-extension', 'refinement_types', '-extension', 'small_numbers', sys.argv[2]], capture_output=True, text=True)
+if r.returncode: sys.exit(r.stderr)
+text = r.stdout + r.stderr
+if re.search(r'^ {70}', text, re.M): sys.exit('an expression is nested too deeply')      # the compiler indents by the depth modulo 36
+first, *rest = tree(text).kids[0].kids
+if not is_(first.kids[0], 'Pstr_open') or not re.search(r'Pmod_ident "Bigint"', repr(first)): sys.exit('the file has to begin with open Bigint')
+print('import Mathlib.Tactic\n/-! Written by translate.py. -/\nnamespace Vox\n')
+for item in rest:
+    if not is_(item.kids[0], 'Pstr_value') or 'Nonrec' not in item.kids[0].text: raise Unknown(item.kids[0].text)
+    for d in items(item.kids[1]): print(define(d))
+print('end Vox')

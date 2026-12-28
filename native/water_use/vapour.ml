@@ -24,7 +24,7 @@ let[@inline] (step @ total) (up : bool) (y : {y : small | not up || y <= 1_200_0
 
 let (series @ total) (up : bool) (y : {y : small | not up || y <= 1_200_000_000_000_000}) :
     {s : int | 0 <= s && s <= (if up then 11_400_000_000_000_000 else 10_000_000_000_000_000) && whole s = Air.series up (whole y)} =
-  ghost_ (Air.series_def up (whole y); whole_def 1; whole_def 2; whole_def 3; whole_def 4; whole_def 5; whole_def 6; whole_def 7;
+  ghost_ (Air.series_def up (whole y); Air.later_steps_def up (whole y); whole_def 1; whole_def 2; whole_def 3; whole_def 4; whole_def 5; whole_def 6; whole_def 7;
     whole_def 8; whole_def 9; whole_def 10; whole_def 11; whole_def 12; whole_def 13; whole_def 10_000_000_000_000_000);
   step up y 1 (step up y 2 (step up y 3 (step up y 4 (step up y 5 (step up y 6 (step up y 7 (step up y 8 (step up y 9
     (step up y 10 (step up y 11 (step up y 12 (step up y 13 10_000_000_000_000_000))))))))))))
@@ -44,7 +44,7 @@ let (saturation @ total) (w : warm) : {s : int | 0 <= s && s <= 50_000_000_000_0
   let up = 273_150 <= w in
   let away = if up then w - 273_150 else 273_150 - w in
   let d = 3200 * (w - 29_650) in
-  ghost_ (whole_def w; whole_def away; Air.away_def (whole w); Air.part_def (whole w); Air.saturation_def (whole w);
+  ghost_ (whole_def w; whole_def away; Air.away_def (whole w); Air.part_def (whole w); Air.saturation_def (whole w); Air.power_def (whole w);
     Product.fits_def (1767 * away) 100_000_000; Product.fits_def d 100_000_000; product_def (1767 * away) 100_000_000;
     product_def d (if up then 1_200_000_000_000_000 else 3_500_000_000_000_000));
   let y = long (1767 * away) 100_000_000 d (ghost_ (if up then 1_200_000_000_000_000 else 3_500_000_000_000_000)) in

@@ -1,11 +1,11 @@
 """Plants one mistake at a time. Vox, or Lean for the names that begin with `lean`, has to reject each. usage: breaks.py [WORD IN THE NAME]
 CODE has mistakes in the code alone. BOTH has mistakes in the definition and in the code together: there the contract
-agrees, and only a law in plain.ml, plain_years.ml, plain_input.ml, told.ml or edges.ml can find them. LEAN has mistakes in the
-definitions of air.ml, where Lean has to find them; it needs Mathlib from `lean/check.py keep`. Needs build.sh first."""
-import pathlib, re, shutil, subprocess, sys, tempfile
+agrees, and only a law can find them. RUN has mistakes in what is not proved, and examples.py has to find them. LEAN has mistakes in
+air.ml, where Lean has to find them; it needs Mathlib from `lean/check.py keep`. Needs build.sh first."""
+import os, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; out = here.parent / 'build/water_use'; ORDER = (here / 'order.txt').read_text().split()
-LAWS = {'plain', 'plain_years', 'plain_input', 'told', 'edges'}
+LAWS = {'plain', 'plain_years', 'plain_input', 'plain_words', 'plain_lines', 'told', 'edges'}; D = 'digits'; O = 'plain'
 S, W, L, V, A, F, P = 'water_spec', 'water', 'light', 'vapour', 'air', 'format', 'program'
 CODE = {
  'the next month is two away': [(W, 'if k < 11 then at (k + 1) else gone', 'if k < 10 then at (k + 2) else gone', 0)],
@@ -79,12 +79,76 @@ BOTH = {
  'G: 0 degrees are 273.5 K for the cold': [(A, 'cold - 273_150Z', 'cold - 273_500Z'), (L, 'cold - 273_150', 'cold - 273_500', 0)],
  'G: any number within 500': [(A, '(g + 1Z)', '(g + 500Z)'), (A, '(g - 1Z)', '(g - 500Z)')],
 }
+# From the first review, and others of the same kinds: they need the places in the text, the lines or the exit code.
+YEAR_ROW = "spells_year w k y && spell_years w (n - 1) (year_end w k) later"
+READ = 'let rec (read_years @ total)'
+def exchanged(a, b, i, j): return [(F, f'a.{a} = item w (k + {i})', f'a.{a} = item w (k + {j}0)'), (F, f'a.{b} = item w (k + {j})', f'a.{b} = item w (k + {i})'), (F, f'item w (k + {j}0)', f'item w (k + {j})'),
+    (P, f'{a} = get w (k + {i})', f'{a} = get w (k + {j}0)'), (P, f'{b} = get w (k + {j})', f'{b} = get w (k + {i})'), (P, f'get w (k + {j}0)', f'get w (k + {j})')]
+BOTH |= {
+ 'dry and need exchanged': exchanged('dry', 'need', 6, 7), 'months and least exchanged': exchanged('months', 'least', 3, 4), 'again and land exchanged': exchanged('again', 'plain', 1, 2), 'need and blank exchanged': exchanged('need', 'blank', 7, 8),
+ 'the length of the season is one of its months': [(F, 'are_words w (k + 10) s a.season', 'are_words w (k + 9) s a.season'), (P, 'read_words w (k + 10) s', 'read_words w (k + 9) s')],
+ 'every year is the first': [(F, YEAR_ROW, 'spells_year w k y && spell_years w (n - 1) k later'), (P, READ, """let rec (again_and_again @ total) (w : words) (n : {n : int | 0 <= n}) (k : int) (y : {y : year | spells_year w k y}) : {l : year list | spell_years w n k l} =
+  if n = 0 then begin ghost_ (spell_years_def w n k []); [] end
+  else let l = y :: again_and_again w (n - 1) k y in ghost_ (spell_years_def w n k l); l
+[@@decreases let n : int = n in n]
+
+""" + READ), (P, '| Years (l, stop) -> let l = y :: l in', '| Years (_, stop) -> let l = y :: again_and_again w (n - 1) k y in')],
+ 'only the first 100 years are taken': [(F, 'spell_years w (item w s) (s + 1) i.years', 'spell_years w (if 100 < item w s then 100 else item w s) (s + 1) i.years'), (P, 'type read = Nothing', """let rec (taken @ total) (w : words) (n : {n : int | 0 <= n}) (k : int) (l : {l : year list | spell_years w n k l}) (m : {m : int | 0 <= m && m <= n}) : {r : year list | spell_years w m k r} =
+  ghost_ (spell_years_def w n k l);
+  match l with
+  | [] -> l
+  | y :: later -> if m = 0 then begin ghost_ (spell_years_def w m k []); [] end
+    else let r = y :: taken w (n - 1) (year_end w k) later (m - 1) in ghost_ (spell_years_def w m k r); r
+[@@decreases let n : int = n in n]
+
+type read = Nothing"""), (P, '      | Years (years, e) ->\n', '      | Years (years, e) ->\n        let years = taken w n (s + 1) years (if 100 < n then 100 else n) in\n')],
+ 'sun and pressure exchanged': [(F, 'row_is w k3 y.sun', 'row_is w k7 y.sun'), (F, 'row_is w k7 y.press', 'row_is w k3 y.press'), (P, 'sun = read_row w k3', 'sun = read_row w k7'), (P, 'press = read_row w k7', 'press = read_row w k3')],
+ 'whole does not look at where it stopped': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (not wrong)'), (P, 'whole = not s.wrong && o.at = Iarray.length words;', 'whole = not s.wrong;'), (P, 'code = (if not s.wrong && o.at = Iarray.length words then', 'code = (if not s.wrong then')],
+ 'whole does not look at a wrong number': [(P, 'whole = (not wrong && stop = Iarray.length words)', 'whole = (stop = Iarray.length words)'), (P, 'whole = not s.wrong && o.at = Iarray.length words;', 'whole = o.at = Iarray.length words;'), (P, 'code = (if not s.wrong && o.at = Iarray.length words then', 'code = (if o.at = Iarray.length words then')],
+ 'the exit code is always 0': [(P, 'r.code = (if r.whole then 0 else 2)', 'r.code = 0', 0), (P, 'Iarray.length words then 0 else 2)', 'Iarray.length words then 0 else 0)')],
+ 'nothing after a refused pixel is answered': [(P, '&& (k = Iarray.length w || input_end w k = -1)', '&& true'), (P, 'let later = answer t w next (n + 1) in', """let later : {o : out | outcome w next o.of_cases o.at && o.all === pages (n + 1) o.of_cases} = (match answer_here with
+        | None -> ghost_ (outcome_def w next [] next; pages_def (n + 1) []); { all = []; at = next; of_cases = ghost_ [] }
+        | Some _ -> answer t w next (n + 1)) in""")],
+ 'the years all carry the first year': [(F, ':: year_lines (year + 1) later', ':: (match later with [] -> year_lines (year + 1) later | _ -> year_lines year later)')],
+ 'a first row of the wrong length ends the text': [(F, 'if there w e then e + 1 else -1', 'if there w e && item w k = 12 then e + 1 else -1'), (P, 'if 0 <= k8 && k8 < Iarray.length w then begin', 'if 0 <= k8 && k8 < Iarray.length w && get w k = 12 then begin')],
+ 'a pixel without years ends the text': [(F, 'if there w s && 0 <= item w s then', 'if there w s && 0 < item w s then'), (P, 'k + 9) in\n    if 0 <= s && s < Iarray.length w && 0 <= get w s then', 'k + 9) in\n    if 0 <= s && s < Iarray.length w && 0 < get w s then')],
+ 'is_close lifts warm to cold': [(L, '  Air.close (whole sun)', '  let warm = if warm < cold then cold else warm in\n  Air.close (whole sun)'), (L, '  let es = read t warm in\n', '  let given = warm in\n  let warm : kelvin = if warm < cold then cold else warm in\n  let es = read t warm in\n'),
+   (L, 'is_close_def sun n warm cold d p c g;', 'is_close_def sun n given cold d p c g;'), (O, 'Light.is_close_def sun n warm cold d p c g;', 'Light.is_close_def sun n warm cold d p c g; let warm = if warm < cold then cold else warm in w warm; let es = Bigint.add (Air.saturation (i warm)) 2Z in')],
+ 'is_close has at most 101,325 Pa': [(L, '  Air.close (whole sun)', '  let p = if 101_325 < p then 101_325 else p in\n  Air.close (whole sun)'), (L, '  let es = read t warm in\n', '  let given = p in\n  let p : press = if 101_325 < p then 101_325 else p in\n  let es = read t warm in\n'),
+   (L, 'is_close_def sun n warm cold d p c g;', 'is_close_def sun n warm cold d given c g;'), (O, 'Light.is_close_def sun n warm cold d p c g;', 'Light.is_close_def sun n warm cold d p c g; let p = if 101_325 < p then 101_325 else p in w p;')],
+ 'a comma is a blank': [(D, 'c = 32 || c = 10 || c = 9 || c = 13  (*', 'c = 32 || c = 10 || c = 9 || c = 13 || c = 44  (*'), (D, 'if c = 32 || c = 10 || c = 9 || c = 13 then', 'if c = 32 || c = 10 || c = 9 || c = 13 || c = 44 then')],
+ 'a tab is no blank': [(D, 'c = 32 || c = 10 || c = 9 || c = 13  (*', 'c = 32 || c = 10 || c = 13  (*'), (D, 'if c = 32 || c = 10 || c = 9 || c = 13 then', 'if c = 32 || c = 10 || c = 13 then')],
+ 'a tilde is a minus': [(D, 'let[@def] is_minus (c : int) = c = 45', 'let[@def] is_minus (c : int) = c = 45 || c = 126'), (D, 'else if c = 45 then', 'else if c = 45 || c = 126 then')],
+ 'commas between the numbers written': [(F, '32 :: Digits.written', '44 :: Digits.written'), (P, '32 :: Digits.write', '44 :: Digits.write')],
+ 'no line end': [(F, '[] -> [10]', '[] -> []'), (P, '[] -> [10]', '[] -> []')],
+ 'pixels are numbered from 0': [(P, 'r.pages === pages 1 r.cases', 'r.pages === pages 0 r.cases', 0), (P, 'words 0 1 in', 'words 0 0 in')],
+ 'nothing says that a pixel is refused': [(F, '| None -> [{ name = "refused"; numbers = [] }]', '| None -> []')],
+ 'the means of GPP and MAI exchanged': [(F, 'numbers = [r.gpp_mean]', 'numbers = [r.mai_mean]'), (F, 'name = "mai_mean"; numbers = [r.mai_mean]', 'name = "mai_mean"; numbers = [r.gpp_mean]')],
+ 'AET under the name of PET from the second year on': [(F, ':: { name = "pet"; numbers = [r.pet_total] }', ':: { name = "pet"; numbers = [if year = 2023 then r.aet_total else r.pet_total] }')],
+}
+# In run.ml, and in `Program.run`, which may raise. Nothing proves these: examples.py runs them.
+RUN = {
+ 'the exit code is forgotten': [('run', 'exit r.code', 'exit 0')], 'only the first line is read': [('run', 'In_channel.input_all stdin', 'Option.value (In_channel.input_line stdin) ~default:""')],
+ 'only the first page is written': [('run', ')) r.pages;', ')) (match r.pages with p :: _ -> [p] | [] -> []);')], 'a missing value is written as -9999': [('run', '(Program.show l.numbers)', '(Program.show (List.map (fun v -> if v = -1_000_000_000_000 then -9999 else v) l.numbers))')],
+ 'the names are left out': [('run', 'print_string l.name;', '')], 'no message': [('run', 'if not r.whole then', 'if false then')], 'the last character is lost': [('run', 'List.init (String.length bytes)', 'List.init (max 0 (String.length bytes - 1))')],
+ 'gives up above 100,000 numbers': [(P, '  | Some n -> run_in', '  | Some n when n <= 100_000 -> run_in'), (P, '  | None -> raise', '  | _ -> raise')],
+}
+CODE |= {
+ 'an external says that false is true': [(W, 'let (rwdi_row @ total)', 'external trust : unit -> {u : unit | false} @@ total = "%identity"\n\nlet (rwdi_row @ total)'), (W, 'if v = gone then gone else if 1_000_000 < v then 0 else 1_000_000 - v)', 'ghost_ (trust ()); if v = gone then gone else 0)')],
+ 'there is no length above 100,000': [(P, 'match Bigint.to_int_opt s.count with Some n -> Some n | None -> None', 'match Bigint.to_int_opt s.count with Some n when n <= 100_000 -> Some n | _ -> None')],
+ 'stops after 1000 pixels': [(P, 'if k = Iarray.length w then begin', 'if k = Iarray.length w || n > 1000 then begin')],
+ 'a missing number is shown as 0': [(P, '32 :: Digits.write (Bigint.of_int v)', '32 :: Digits.write (Bigint.of_int (if v = gone then 0 else v))')],
+}
+LIGHT = '3888Z * (if sun < 0Z then 0Z else (sun)) * e'; CAPPED = '3888Z * (if sun < 0Z then 0Z else (if 1_000_000Z < sun then 1_000_000Z else (sun))) * e'
 LEAN = {
  'lean: 611.2 is 612.1': [('air.ml', '6112Z', '6121Z')], 'lean: 243.5 is 234.5': [('air.ml', '29_650Z', '38_650Z')], 'lean: four squares': [('air.ml', 'squared (squared (squared (squared (squared (series (273_150Z <= warm) (part warm))))))', 'squared (squared (squared (squared (series (273_150Z <= warm) (part warm)))))')],
- 'lean: the series ends at 9': [('air.ml', '(step up y 10Z (step up y 11Z (step up y 12Z\n      (step up y 13Z 10_000_000_000_000_000Z))))))))))))', '10_000_000_000_000_000Z))))))))')],
+ 'lean: the series ends at 9': [('air.ml', '(step up y 10Z (step up y 11Z (step up y 12Z (step up y 13Z 10_000_000_000_000_000Z)))))', '10_000_000_000_000_000Z)')],
  'lean: warm as cold': [('air.ml', '(series (273_150Z <= warm)', '(series (warm <= 273_150Z)')], 'lean: 0.622 is 0.662': [('air.ml', '62_200_000_000Z', '66_200_000_000Z')], 'lean: 0.0864 is 0.0846': [('air.ml', '3888Z', '3807Z')],
  'lean: 1.24 is 1.42': [('air.ml', '31Z * ndvi', '35Z * ndvi')], 'lean: a limit in tenths': [('air.ml', '10Z * tlow)', '100Z * tlow)')], 'lean: vapour below 0': [('air.ml', '(if lack < 0Z then 0Z else (lack))', '(lack)')],
  'lean: 2 and 2 exchanged': [('air.ml', 'saturation warm - 2Z', 'saturation warm + 3Z')], 'lean: within 2': [('air.ml', '(g + 1Z)', '(g + 2Z)')], 'lean: 0 is not asked for': [('air.ml', '|| g = 0Z)', '|| 0Z <= g)')],
+ 'lean: sun of at most 1000 W': [('air.ml', LIGHT, CAPPED)], 'lean: the same, hidden by quotes in comments': [('air.ml', 'let[@def] light (sun : t) (e : t) : t = ' + LIGHT,
+    'let[@def] light (* " *)(sun : t) (e : t) : t = ' + LIGHT + '\n\nlet[@def] unused (* " *)(sun : t) (e : t) : t = ' + CAPPED)],
+ 'lean: a leaf takes at most 0.8': [('air.ml', 'let[@def] leaf (ndvi : t) : t = clamp (31Z * ndvi - 4_200_000Z) 25_000_000Z', 'let[@def] leaf (ndvi : t) : t = clamp (31Z * ndvi - 4_200_000Z) 20_000_000Z')],
  'lean: exp of twice': [('Results.lean', 'Real.exp (17.67', 'Real.exp (2 * 17.67', 0)],
 }
 def change(text, a, b, times=1):
@@ -105,12 +169,26 @@ def vox(name, files, laws):
         for p, s in new.items(): (t / p).write_text(s)
         first = min(ORDER.index(p[:-3]) for p in new)
         for m in ORDER[first:]:
-            r = subprocess.run([t / 'voxc', '-O3', '-c', m + '.ml'], cwd=t, capture_output=True, text=True, env={'VOX': str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt'), 'PATH': '/opt/homebrew/bin:/usr/bin:/bin'})
+            r = subprocess.run([t / 'voxc', '-O3', '-w', '+228', '-warn-error', '+228', '-c', m + '.ml'], cwd=t, capture_output=True, text=True, env={'VOX': str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt'), 'PATH': '/opt/homebrew/bin:/usr/bin:/bin'})
             if r.returncode:
-                text = r.stdout + r.stderr; proof = 'could not be proved' in text or 'timed out' in text or 'resource limit' in text.lower()
-                line = re.findall(r'File "(\S+)", line (\d+)', text.split('Error')[0])[-1]
+                text = r.stdout + r.stderr; proof = 'could not be proved' in text or 'timed out' in text or 'resource limit' in text.lower() or 'Error (warning 228' in text
+                line = (re.findall(r'File "(\S+)", lines? (\d+)', text.split('Error')[0]) or [('?', '?')])[-1]
                 right = proof and (not laws or m in LAWS); return right, f'{"rejected" if right else "OTHER"} in {line[0]}:{line[1]}' + ('' if right else ' ' + text[text.index('Error'):][:300])
     return False, 'ACCEPTED'
+def runs(name, files, _):
+    new = plant(files, here, '.ml')
+    with tempfile.TemporaryDirectory(dir=out) as t:
+        t = pathlib.Path(t)
+        for f in out.iterdir():
+            if f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o') or f.name == 'voxc': shutil.copy(f, t)
+        for p, s in new.items(): (t / p).write_text(s)
+        env = os.environ | {'VOX': str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt')}
+        first = min([ORDER.index(p[:-3]) for p in new if p != 'run.ml'] or [len(ORDER)])
+        built = all(subprocess.run([t / 'voxc', '-O3', '-c', m + '.ml'], cwd=t, capture_output=True, env=env).returncode == 0 for m in ORDER[first:] + ['run'])
+        files = [f'{m}.cmx' for m in ('vox_sequence', 'vox_int_sequence', 'vox_iarray', 'borrow_iarray', 'values', 'rounding', 'means', 'fill', 'spelled', *ORDER, 'run')]
+        if not built or subprocess.run([t / 'voxc', '-O3', *files, '-o', 'run'], cwd=t, capture_output=True, env=env).returncode: return False, 'DOES NOT COMPILE'
+        r = subprocess.run([sys.executable, here / 'examples.py'], capture_output=True, text=True, env=env | {'WATER_USE_RUN': str(t / 'run')})
+        return r.returncode != 0, 'found by examples.py' if r.returncode else 'ACCEPTED'
 def lean(name, files, _):
     where = {'air.ml': here}; f = files[0][0]; text = change((where.get(f, here / 'lean') / f).read_text(), *files[0][1:])
     with tempfile.TemporaryDirectory(dir=out) as t:
@@ -118,8 +196,8 @@ def lean(name, files, _):
         r = subprocess.run([sys.executable, here / 'lean/check.py', 'keep', f'{f}={p}'], capture_output=True, text=True)
     return 'error' in r.stdout and r.stdout.rstrip().endswith('FAILED'), ('rejected' if 'error' in r.stdout else 'NOT rejected ' + r.stdout[-200:])
 word = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0; jobs = []
-with ThreadPoolExecutor(3) as pool:
-    for kind, l, f in (('code', CODE, vox), ('both', BOTH, vox)):
+with ThreadPoolExecutor(2) as pool:
+    for kind, l, f in (('code', CODE, vox), ('both', BOTH, vox), ('run', RUN, runs)):
         jobs += [(kind, n, pool.submit(f, n, c, kind == 'both')) for n, c in l.items() if word in n]
     for kind, n, j in jobs: ok, said = j.result(); bad += not ok; print(f'{kind}: {n}: {said}', flush=True)
 if (out / 'mathlib/done').exists():

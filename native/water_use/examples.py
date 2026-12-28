@@ -1,5 +1,6 @@
 """The 14 worked examples of the rule, run. Every number is copied from rule_2.md."""
-from pixels import M, numbers, run
+import subprocess
+from pixels import M, RUN, numbers, run
 USUAL = dict(sun=230_000, warm=297_500, cold=289_500, damp=1_200_000, press=92_000, ndvi=600_000, aet=2500, pet=5000)
 def year(kind=12, **o):
     v = USUAL | o; return {k: x if isinstance(x, list) else [x] * (12 if k in ('aet', 'pet') else 14) for k, x in v.items()} | {'kind': kind}
@@ -76,7 +77,21 @@ for n, bad in ((0, True), (1, False), (100, False), (101, True)): refused(f'{n} 
 for k, lo, hi in (('again', 0, 1), ('land', 0, 1), ('months', 1, 12), ('least', 1, 12), ('limit', 0, 10**9), ('dry', 1, 4), ('need', 1, 4), ('blank', 0, 1)):
     for v, bad in ((lo, False), (hi, False), (lo - 1, True), (hi + 1, True)): refused(f'{k} {v}', bad, year(), **{k: v})
 for s, bad in (([], True), ([1], False), ([12], False), ([0], True), ([13], True), ([3, 4, 3], True), (list(range(12, 0, -1)), False), (list(range(1, 13)) + [1], True)): refused(f'season {s}', bad, year(), season=s)
-wrong = [(n, got, e) for (n, f, e), r in zip(want, run(ask)) for got in [f(r) if r is not None or 'refused' in n or e in (True, False) else None] if got != e]
+# the text itself: what is written, the message and the exit code
+def text(name, given, pages, code):
+    r = subprocess.run([RUN], input=given, capture_output=True, text=True); got = [p.split('\n')[1].split()[0] for p in r.stdout.split('pixel ')[1:]], r.returncode, bool(r.stderr)
+    want.append((name, None, None)); wrong.extend([(name, got, (pages, code))] if got != (pages, code, code != 0) else [])
+wrong = []; say = lambda p: ' '.join(map(str, p)); good, bad = say(numbers(2022, [year()])), say(numbers(2022, [year(256)])); short = say(numbers(2022, [year(aet=[2500] * 11)])); R, N = 'return_period', 'refused'
+text('nothing', '', [], 0); text('one', good, [R], 0); text('two lines', good + '\n' + good + '\n', [R, R], 0); text('blanks', '\t\r\n ' + good.replace(' ', '\t\r\n '), [R], 0)
+text('a good one after a refused one', bad + ' ' + good, [N, R], 0); text('a good one after a short row', short + '\n' + good, [N, R], 0); text('no row at all', f'2022 1 0 1 1 500000 1 1 1 1 7 1 0 0 0 0 0 0 0 0 12 {good}', [N, R], 0)
+text('cut', good + ' ' + good[:-3], [R], 2); text('cut at the class', good + ' ' + good.rsplit(' ', 1)[0], [R], 2); text('a comma', good.replace('2500', '2,500', 1), [], 2); text('a decimal point', good + ' 1.0', [R], 2); text('form feed', good + ' \f', [R], 2); text('a form feed after the last digit', good + '\f', [], 2)
+text('a length below 0', good + ' ' + good.replace(' 12 2500', ' -1 2500', 1) + ' ' + good, [R], 2); text('a season below 0', good + ' ' + good.replace(' 4 7 8', ' -1 7 8', 1), [R], 2)
+text('a length that leads beyond the end', good.replace(' 12 2500', ' 1200 2500', 1), [], 2); text('a length above all numbers', good.replace(' 12 2500', ' 99999999999999999999 2500', 1), [], 2)
+many = say(numbers(2022, [year()] * 100)); text('9 pixels of 100 years, over 100,000 numbers', '\n'.join([many] * 9), [R] * 9, 0); text('100,000 years', say(numbers(2022, [year()] * 100_000)) + ' ' + good, [N, R], 0)
+missing = say(numbers(2022, [year(kind=M, aet=M)])); out = subprocess.run([RUN], input=missing, capture_output=True, text=True).stdout.split('\n'); want.append(('missing', None, None))
+if out[6] != ' '.join(['g'] + ['-1000000000000'] * 14) or out[4] != 'aet -1000000000000': wrong.append(('missing', out[4:7]))
+asked = [w for w in want if w[1]]
+wrong += [(n, got, e) for (n, f, e), r in zip(asked, run(ask)) for got in [f(r) if r is not None or 'refused' in n or e in (True, False) else None] if got != e]
 for w in wrong: print('WRONG', *w)
 print(f'{len(want)} examples, {len(wrong)} wrong')
 raise SystemExit(bool(wrong))

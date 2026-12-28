@@ -4,8 +4,7 @@
    real numbers. lean/Air.lean proves with the exponential of Mathlib that it is within 2 of
    10^9 * 611.2 * exp (17.67 c / (c + 243.5)), and that [close] says |g - G| <= 1 for the G of the rule.
 
-   lean/translate.py writes this file in Lean by exchanging words. So it has only the few forms that the
-   program knows: every `if` stands between brackets, and so does what follows its `else`. *)
+   lean/translate.py writes this file in Lean from the syntax tree of the compiler. *)
 open Bigint
 
 (* {1 Saturated vapour}  Fractions have 16 places. *)
@@ -15,11 +14,13 @@ let[@def] step (up : bool) (y : t) (k : t) (r : t) : t =
   (if up then 10_000_000_000_000_000Z + y * r / (k * 10_000_000_000_000_000Z)
    else (10_000_000_000_000_000Z - y * r / (k * 10_000_000_000_000_000Z)))
 
-(* 1 + y / 1 (1 + y / 2 (1 + ... y / 13)), the exponential of y or of -y. *)
+(* 1 + y / 1 (1 + y / 2 (1 + ... y / 13)), the exponential of y or of -y. It is in two parts, because the
+   compiler prints the tree of an expression only so deep in a way that translate.py can read. *)
+let[@def] later_steps (up : bool) (y : t) : t =
+  step up y 8Z (step up y 9Z (step up y 10Z (step up y 11Z (step up y 12Z (step up y 13Z 10_000_000_000_000_000Z)))))
+
 let[@def] series (up : bool) (y : t) : t =
-  step up y 1Z (step up y 2Z (step up y 3Z (step up y 4Z (step up y 5Z (step up y 6Z (step up y 7Z
-    (step up y 8Z (step up y 9Z (step up y 10Z (step up y 11Z (step up y 12Z
-      (step up y 13Z 10_000_000_000_000_000Z))))))))))))
+  step up y 1Z (step up y 2Z (step up y 3Z (step up y 4Z (step up y 5Z (step up y 6Z (step up y 7Z (later_steps up y)))))))
 
 let[@def] squared (r : t) : t = r * r / 10_000_000_000_000_000Z
 
@@ -30,8 +31,9 @@ let[@def] away (warm : t) : t = (if warm < 273_150Z then 273_150Z - warm else (w
 let[@def] part (warm : t) : t = 1767Z * away warm * 10_000_000_000_000_000Z / (3200Z * (warm - 29_650Z))
 
 (* The series is that of the 32nd part, so it is squared five times. *)
-let[@def] saturation (warm : t) : t =
-  6112Z * squared (squared (squared (squared (squared (series (273_150Z <= warm) (part warm)))))) / 100_000_000Z
+let[@def] power (warm : t) : t = squared (squared (squared (squared (squared (series (273_150Z <= warm) (part warm))))))
+
+let[@def] saturation (warm : t) : t = 6112Z * power warm / 100_000_000Z
 
 (* {1 The factors}  Each is a fraction: the numbers below are above the line. *)
 
@@ -63,7 +65,7 @@ let[@def] below (damp : t) (tlow : t) (thigh : t) (vlow : t) (vhigh : t) : t =
 (* {1 The growth}  More vapour that the air could hold gives less growth. So G lies between the fractions
    for 2 more and for 2 less than [saturation]. *)
 let[@def] close (sun : t) (ndvi : t) (warm : t) (cold : t) (damp : t) (press : t) (e : t) (tlow : t) (thigh : t) (vlow : t) (vhigh : t) (g : t) : bool =
-  0Z <= g && g <= 99_610_560Z
+  (0Z <= g && g <= 99_610_560Z)
   && above (saturation warm - 2Z) sun ndvi cold damp press e tlow thigh vlow vhigh <= (g + 1Z) * below damp tlow thigh vlow vhigh
   && (g - 1Z) * below damp tlow thigh vlow vhigh <= above (saturation warm + 2Z) sun ndvi cold damp press e tlow thigh vlow vhigh
   && (0Z < above (saturation warm + 2Z) sun ndvi cold damp press e tlow thigh vlow vhigh || g = 0Z)

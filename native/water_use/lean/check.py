@@ -39,7 +39,7 @@ if __name__ == '__main__':
     if not (to / 'done').exists(): unpack()
     made = out / 'lean'; made.mkdir(exist_ok=True); other = dict(a.split('=') for a in sys.argv[1:] if '=' in a)
     file = lambda n, d=here: pathlib.Path(other.get(n, d / n))
-    spec = made / 'Spec.lean'; r = subprocess.run([sys.executable, here / 'translate.py', file('air.ml', here.parent)], capture_output=True, text=True)
+    spec = made / 'Spec.lean'; r = subprocess.run([sys.executable, here / 'translate.py', root / '.tools/vox/_install/bin/ocamlopt', file('air.ml', here.parent)], capture_output=True, text=True)
     spec.write_text(r.stdout); print(r.stderr, end='')
     ok = r.returncode == 0 and lean(spec, made) and lean(file('Air.lean'), made) and lean(file('Results.lean'), made, axioms=3)
     if 'keep' not in sys.argv: shutil.rmtree(to)

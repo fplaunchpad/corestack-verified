@@ -1,4 +1,4 @@
-(* The numbers of the input and of the output, and what they stand for. Definition only, but for the last part.
+(* The numbers of the input and of the output, and what they stand for. Definition only.
 
    The input is an array of numbers, its words. Pixels follow one another in it. A row is its length and then
    its numbers. A pixel is 9 numbers, the row of the season, the number of years, and the years. A year is 8
@@ -69,3 +69,6 @@ let[@def] lines (number : int) (first : int) (r : answer option) : line list =
   { name = "pixel"; numbers = [number] } :: (match r with
     | None -> [{ name = "refused"; numbers = [] }]
     | Some r -> { name = "return_period"; numbers = [r.return_period] } :: { name = "intensity"; numbers = [r.drought_intensity] } :: year_lines first r.all)
+
+(* The characters of a line after its name: a blank before each number, and a line end. *)
+let[@def] rec tail (l : int list) : Digits.text = match l with [] -> [10] | v :: later -> 32 :: Digits.written (Bigint.of_int v) (tail later)

@@ -11,7 +11,9 @@ for m in "${library[@]}"; do cp "$native/library/$m.ml" "$out"/; done
 for m in "${own[@]}" run speed; do cp "$here/$m.ml" "$out"/; done
 cp "$voxc" "$out"/; cd "$out"
 for m in "${arrays[@]}"; do ./voxc -O3 -w -228 -c $m.mli $m.ml; done
-for m in "${library[@]}" "${own[@]}"; do ./voxc -O3 -c $m.ml; done
+for m in "${library[@]}"; do ./voxc -O3 -c $m.ml; done
+# Warning 228 is an `external` whose type is trusted. In our own files it is an error.
+for m in "${own[@]}" run speed; do ./voxc -O3 -w +228 -warn-error +228 -I +unix -c $m.ml; done
 all=("${arrays[@]/%/.cmx}" "${library[@]/%/.cmx}" "${own[@]/%/.cmx}")
-./voxc -O3 "${all[@]}" run.ml -o run
-./voxc -O3 -I +unix unix.cmxa "${all[@]}" speed.ml -o speed
+./voxc -O3 "${all[@]}" run.cmx -o run
+./voxc -O3 -I +unix unix.cmxa "${all[@]}" speed.cmx -o speed
