@@ -169,7 +169,7 @@ Random visits find 87. With 10 first fields a model could not be trained in 53 o
 
 The two checks before: the full Sentinel series tells cropped from fallow better in 2021-22 (0.760) than in 2020-21 (0.729, difference -0.031, 95% -0.066 to 0.004) and 2019-20 (0.656), so the survey fits the winter that we took, though 2020-21 is not ruled out by this alone. On made-up labels the program finds a gain where there is one, and none where there is none.
 
-**What the map calls these fields** (a look, no protocol). In Uttar Pradesh 23% of the pixels of the fields with a winter crop are single kharif (class 8) in version 4, which means nothing in winter, and 9% are class 13. The map calls 48% of the mustard fields fallow and 27% of the wheat fields. In Bihar the two are alike, 20% and 17%, and in Rajasthan 15% and 2%.
+**What the map calls these fields** (a look, no protocol). In Uttar Pradesh 23% of the pixels of the fields with a winter crop are single kharif (class 8) in version 4, which means nothing in winter, and 9% are plantation (class 13). The map calls 48% of the mustard fields fallow and 27% of the wheat fields. In Bihar the two are alike, 20% and 17%, and in Rajasthan 15% and 2%.
 
 ## Limits
 
