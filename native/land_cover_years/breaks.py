@@ -1,0 +1,111 @@
+"""Deliberate mistakes, each of which Vox has to reject with a proof that fails. Needs `build.sh` first.
+
+    breaks.py [WORD]     all of them, or those with WORD in the name
+
+BOTH has mistakes that the definition and the code make together: only a law or an example can find them. CODE has mistakes
+in the code alone, and two in both that the code cannot follow, as it needs six years and lists of one length. For each one the output says which `let` of which file was not proved."""
+import pathlib, re, shutil, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/land_cover_years'; voxc = here.parent/'areas/voxc'
+ORDER = [p.split('/')[1] for p in (here/'order.txt').read_text().split() if p.startswith('land_cover_years/')]
+S, K, Y, C = 'years_spec', 'corrected', 'years', 'rounds'
+BOTH = {
+ 'takes class 4 for no water': [(S, '2 <= c && c <= 4', '2 <= c && c <= 3'), (Y, 'else if c <= 4 then 2', 'else if c <= 3 then 2'), (Y, '2 <= own && own <= 4', '2 <= own && own <= 3'), (Y, '2 <= before && before <= 4', '2 <= before && before <= 3')],
+ 'accepts class 5': [(S, '0 <= c && c <= 13 && c <> 5', '0 <= c && c <= 13'), (Y, 'c <= 13 && c <> 5 &&', 'c <= 13 &&')],
+ 'accepts class 14': [(S, '0 <= c && c <= 13 && c <> 5', '0 <= c && c <= 14 && c <> 5'), (Y, 'c <= 13 && c <> 5 &&', 'c <= 14 && c <> 5 &&')],
+ 'refuses class 13': [(S, '0 <= c && c <= 13 && c <> 5', '0 <= c && c <= 12 && c <> 5'), (Y, 'c <= 13 && c <> 5 &&', 'c <= 12 && c <> 5 &&')],
+ 'reads the table by columns': [(S, '7 * rank a + rank b', '7 * rank b + rank a'), (Y, '7 * i + j', '7 * j + i')],
+ 'exchanges two lines of the table': [(S, 'if k = 6 then 2 else if k = 7 then 3', 'if k = 6 then 3 else if k = 7 then 2'), (Y, '6 -> 2 | 7 -> 3', '6 -> 3 | 7 -> 2')],
+ 'gives a tie to the other side': [(S, 'later = earlier && r.later <> 1', 'later = earlier && r.later = 1'), (Y, 'm = n && r.later <> 1', 'm = n && r.later = 1'), (Y, 'count s b = count s a && r.later <> 1', 'count s b = count s a && r.later = 1')],
+ 'counts five of the six years': [(S, ' + (if s.k6 = k then 1 else 0)', ''), (Y, ' + one k6 a in', ' in'), (Y, ' + one k6 b in', ' in')],
+ 'turns same around': [(S, 'at s t <> at s (t + 1) || r.same = 1', 'at s t <> at s (t + 1) || r.same = 0'), (Y, 'b <> c || r.same = 1))}', 'b <> c || r.same = 0))}'), (Y, '(b <> c || r.same = 1) && may_of', '(b <> c || r.same = 0) && may_of')],
+ 'needs no third year beside a pair in years 3 and 4': [(S, '&& ((1 <= t - 2 && at s (t - 2) = a) || (t + 3 <= 6 && at s (t + 3) = a))', '&& (t = 3 || (1 <= t - 2 && at s (t - 2) = a) || (t + 3 <= 6 && at s (t + 3) = a))'), (Y, 'k2 = k5 && (k1 = k2 || k6 = k2) &&', 'k2 = k5 &&')],
+ 'refuses six years': [(K, '  6 <= size h.y && size h.y', '  7 <= size h.y && size h.y'), (Y, '  6 <= n && n <= 40 && size_of', '  7 <= n && n <= 40 && size_of')],
+ 'corrects the later of two pairs': [(S, '  if pair r s 2 then fill s 2 3 (at s 1)\n', '  if pair r s 4 then fill s 4 5 (at s 3)\n  else if pair r s 2 then fill s 2 3 (at s 1)\n'),
+   (Y, '  if k1 = k4 && k5 = k1 && both k1 k2 k3 then', '  if k3 = k6 && k2 = k3 && both k3 k4 k5 then { k1; k2; k3; k4 = k3; k5 = k3; k6 }\n  else if k1 = k4 && k5 = k1 && both k1 k2 k3 then')],
+ 'never repeats': [(K, 'if r.again = 1 then Rounds.rounds', 'if r.again = 2 then Rounds.rounds'), (Y, 'if r.again = 1 then rounds_of', 'if r.again = 2 then rounds_of')],
+ 'compares with the raw year before in step 3': [(K, 'let a : int = later_kind table raw first n (t - 1) in', 'let a : int = if t = 6 then later_kind table raw first n (t - 1) else raw (t - 1) in'), (Y, '    let c = class_of k own extra before in\n    c :: walk r h (ghost_ (t + 1)) later crops k c', '    let c = class_of k own extra before in\n    c :: walk r h (ghost_ (t + 1)) later crops b c'),
+   (Y, '{a : int | a = corrected r h.y (t - 1)}', '{a : int | a = (if t = 6 then corrected r h.y 5 else raw_kind h.y (t - 1))}'), (Y, 'corrected_def r h.y (t - 1); raw_kind_def h.y t;', 'corrected_def r h.y (t - 1); corrected_def r h.y 5; raw_kind_def h.y t;')],
+ 'gives an unknown crop the class 9': [(K, 'else if year h.crop t <> 0 then year h.crop t else 8)', 'else if year h.crop t <> 0 then year h.crop t else 9)'), (Y, 'else if crop <> 0 then crop else 8)\n      else', 'else if crop <> 0 then crop else 9)\n      else'), (Y, 'else if crop <> 0 then crop else 8)\n  else', 'else if crop <> 0 then crop else 9)\n  else'), (Y, 'else if extra <> 0 then extra else 8)', 'else if extra <> 0 then extra else 9)')],
+ 'takes the crop of the year for its own crop': [(K, 'if k = 8 then (if is_crop own then own else if', 'if k = 8 then (if is_crop own && year h.crop t = 0 then own else if'), (Y, 'if k = 8 then (if is_crop own then own else if crop', 'if k = 8 then (if is_crop own && crop = 0 then own else if crop'), (Y, 'if k = 8 then (if 8 <= own && own <= 11 then', 'if k = 8 then (if 8 <= own && own <= 11 && crop = 0 then'), (Y, 'if k = 8 then (if is_crop own then own else if extra', 'if k = 8 then (if is_crop own && extra = 0 then own else if extra')],
+ 'takes the raw class of the year before in step 3': [(K, 'else class_at r h (t - 1) in', 'else year h.y (t - 1) in'), (Y, 'c :: walk r h (ghost_ (t + 1)) later crops k c', 'c :: walk r h (ghost_ (t + 1)) later crops k own'), (Y, '{c : int | c = class_at r h (t - 1)}', '{c : int | c = year h.y (t - 1)}'), (Y, 'first.k5 o5) in', 'first.k5 y5) in')],
+ 'calls the last year final': [(K, 'if t = n then 0 else 1', '1'), (Y, '(match later with [] -> 0 | _ -> 1) ::', '1 ::'), ('map', '(if t = n then 0 else 1) ::', '1 ::')],
+ 'refuses 40 years': [(K, 'size h.y <= 40 && size h.crop', 'size h.y <= 39 && size h.crop'), (Y, '6 <= n && n <= 40 && size_of', '6 <= n && n <= 39 && size_of')],
+ 'refuses everything': [(K, 'if rule_good r && history_good h then', 'if rule_good r && history_good h && r.later = 2 then'), (Y, 'if rule_check r && history_check h then', 'if rule_check r && history_check h && r.later = 2 then')],
+ 'accepts later = 2': [(K, 'yes_or_no r.later && ', '0 <= r.later && r.later <= 2 && '), (Y, '(r.later = 0 || r.later = 1) &&', '(0 <= r.later && r.later <= 2) &&')],
+ 'accepts a table with a yes for a kind and itself': [(K, '(item table i = 1 && not (on_diagonal i))', 'item table i = 1'), (Y, '(v = 1 && not (Int.Refined.rem i 8 = 0))', 'v = 1')],
+ 'merges water before built-up land': [('merge_spec', 'if 0 < m.built then m.built else if 0 < m.water then m.water', 'if 0 < m.water then m.water else if 0 < m.built then m.built'), ('merge', '  if m.built <> 0 then (if m.built = 1 then 1 else 0)\n  else if 0 < m.water then m.water', '  if m.built = -1 then 0\n  else if 0 < m.water then m.water\n  else if m.built = 1 then 1')],
+ 'turns every crop on shrub land into shrubs': [('merge_spec', 'if c = 8 && m.usual = 5', 'if 8 <= c && m.usual = 5'), ('merge', 'else if crop = 8 && usual = 5 then 12 else crop) else if 0 < plant then plant else 0)}', 'else if usual = 5 then 12 else crop) else if 0 < plant then plant else 0)}'), ('merge', 'else if crop = 8 && usual = 5 then 12 else crop) else if 0 < plant then plant else 0\n', 'else if usual = 5 then 12 else crop) else if 0 < plant then plant else 0\n')],
+ 'uses the maps of 2017 for 2017 too, not for 2016': [('merge_spec', 'if year < 2017', 'if year = 2017'), ('merge', 'if year < 2017', 'if year = 2017')],
+ 'keeps the 5': [(m, 'else if crop = -1 then 0 else crop)', 'else if crop = -1 then 5 else crop)') for m in ('merge_spec', 'merge')],
+ 'gives a tie to class 9 before 8': [('merge_spec', '7; 8; 9; 10', '7; 9; 8; 10'), ('merge_spec', '&& k <= 12}) : {u : unit | item ascending k = k &&', '&& k <= 12}) : {u : unit | item ascending k = (if k = 8 then 9 else if k = 9 then 8 else k) &&')],
+ 'fills a gap in year 2 from year 1': [('three_spec', '(if t = 2 then year l 3 else before)', 'before')],
+ 'fills one of two gaps': [('three_spec', 'if own = 0 && before <> 0 && year l (t + 1) <> 0 then', 'if own = 0 && before <> 0 then')],
+ 'leaves the last year empty': [('three_spec', 'else if t = n && v = 0 then filled l n (n - 1) else v', 'else v')],
+ 'takes shrubs in trees for no odd year': [('three_spec', '(a = 6 && (b = 1 || b = 8 || b = 12))', '(a = 6 && (b = 1 || b = 8))')],
+ 'exchanges wet 1 and 2': [('three_spec', '&& g.wet <> 1)', '&& g.wet <> 2)'), ('three_spec', 'if g.wet = 2 then', 'if g.wet = 1 then')],
+ 'turns town around': [('three_spec', 'if g.town = 1 then', 'if g.town = 0 then')],
+ 'needs built-up land on one side only': [('three_spec', 'year l (t - 2) = 1 && year l (t + 2) = 1', 'year l (t - 2) = 1')],
+ 'lets third count in pass 2 too': [('three_spec', 'pass g false l crop n (n - 2) 2', 'pass g all l crop n (n - 2) 2')],
+ 'allows one odd year more': [('three_spec', 'q <= n - 4', 'q <= n - 3')],
+ 'leaves out pass 2': [('three_spec', 'pass g false l crop n (n - 2) 2', 'l')],
+ 'gives the first year crops of year 2': [('three_spec', 'then to_crop l crop 1', 'then put l 1 (year l 2)')],
+ 'accepts plantation in version 3': [('three_spec', 'is_class c && c <> 13 &&', 'is_class c &&'), ('three', 'c <= 12 && c <> 5', 'c <= 13 && c <> 5')],
+ 'exchanges water and barren in a line': [('words', '| [1; built; water; bare; plant;', '| [1; built; bare; water; plant;'), ('words_laws', '[1; m.built; m.water; m.bare;', '[1; m.built; m.bare; m.water;')],
+ 'exchanges later and same in a line': [('words', '| 5 :: later_ :: same ::', '| 5 :: same :: later_ ::'), ('words_laws', '5 :: r.later :: r.same ::', '5 :: r.same :: r.later ::')],
+ 'writes the statuses first': [('words', 'append o.classes o.status', 'append o.status o.classes'), ('program', 'append o.classes o.status', 'append o.status o.classes')],
+ 'exchanges raw and crop classes in a map': [('map_spec', '{ y = row b at n; crop = row b (at + n) n }', '{ y = row b (at + n) n; crop = row b at n }'), ('map', '{ y = row_of s at n; crop = row_of s (at + n) n }', '{ y = row_of s (at + n) n; crop = row_of s at n }')],
+ 'reads the table of a map one byte off': [('map_spec', '(row b 4 49)', '(row b 5 49)'), ('map', '(row_of s 4 49)', '(row_of s 5 49)')],
+}
+CODE = {
+ 'accepts five years': [(K, '  6 <= size h.y && size h.y', '  5 <= size h.y && size h.y'), (Y, '  6 <= n && n <= 40 && size_of', '  5 <= n && n <= 40 && size_of')],
+ 'accepts lists of two lengths': [(K, ' && size h.crop = size h.y && classes_good', ' && size h.y <= size h.crop && classes_good'), (Y, 'size_of h.crop = n && classes_check', 'n <= size_of h.crop && classes_check')],
+ 'takes barren for trees': [(Y, 'else if c < 8 then c', 'else if c < 8 then 6')],
+ 'forgets the table': [(Y, '0 <= i && 0 <= j && Values.get table (7 * i + j) = 1', '0 <= i && 0 <= j')],
+ 'gives a run of three the later kind': [(Y, 'else if s3 && s4 && s5 then { k1; k2; k3 = k2;', 'else if s3 && s4 && s5 then { k1; k2 = k3; k3 = k3;')],
+ 'forgets the single year beside a run of two': [(Y, 'k5 = (if s5 && not s4 then k4 else k5); k6 }', 'k5; k6 }')],
+ 'stops after one round': [(Y, 'if Rounds.equal next s then s else rounds_of r next', 'next')],
+ 'looks at the corrected year after': [(Y, 'kind_of next = a && may_of', 'kind_of next = b && may_of')],
+ 'corrects the last year': [(Y, '      | [] -> b\n', '      | [] -> a\n')],
+ 'starts step 3 with the raw year 5': [(Y, '(c6 :: crops) first.k5 o5', '(c6 :: crops) (kind_of y5) o5')],
+ 'does not check the crop classes': [(Y, '&& classes_check h.y && crops_check h.crop', '&& classes_check h.y')],
+ 'does not check the diagonal': [(Y, '(v = 1 && not (Int.Refined.rem i 8 = 0))', 'v = 1')],
+ 'reads the crop classes one byte late': [('map', 'row_of s (at + n) n', 'row_of s (at + n + 1) n')],
+ 'accepts a pixel that is cut off': [('map', 'if 2 * n <= length - at && Years.history_check', 'if Years.history_check')],
+ 'skips a pixel': [('map', 'at + 2 * n\n\n(* The statuses', 'at + 4 * n\n\n(* The statuses')],
+ 'takes refused for unread': [('program', 'match Years.correct r h with None -> Refused', 'match Years.correct r h with None -> Unread')],
+ 'forgets the last number of a line': [('program', 'gather before (ghost_ (Digits.Number (v, l))) (v :: after)', 'gather before (ghost_ (Digits.Number (v, l))) after')],
+ 'does not check the lengths of version 3': [('three', '&& Years.size_of h.crop = n ', '')],
+}
+
+def attempt(item):
+    name, changes = item
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)
+        for f in built.iterdir():
+            if f.suffix in ('.cmi', '.cmx', '.o'): shutil.copy2(f, t)
+        for m in ORDER: shutil.copy(here/f'{m}.ml', t)
+        for m, old, new in changes:
+            s = (t/f'{m}.ml').read_text()
+            if s.count(old) != 1: return name, f'the text to change occurs {s.count(old)} times in {m}: {old[:60]!r}', False
+            (t/f'{m}.ml').write_text(s.replace(old, new))
+        first = min(ORDER.index(m) for m, _, _ in changes)
+        r = subprocess.run([voxc, '-O3', '-c', *(f'{m}.ml' for m in ORDER[first:])], cwd=t, capture_output=True, text=True)
+        out = r.stdout + r.stderr
+        at = re.search(r'File "(\w+)\.ml", lines? (\d+)[^\n]*\n(?:(?!File ).*\n)*?Error: (.*)', out)
+        if r.returncode == 0: return name, 'ACCEPTED', False
+        if not at or 'could not be proved' not in at[3] and 'decrease' not in at[3]: return name, 'no program: ' + (at[3] if at else out[-200:]), False
+        text = (t/f'{at[1]}.ml').read_text().split('\n')[:int(at[2])]
+        where = next(re.match(r'(?:let|and)\S* (?:rec )?\(?(\w+)', l)[1] for l in reversed(text) if re.match(r'(?:let|and)\b', l))
+        return name, f'{at[1]}.{where}', True
+
+def main():
+    word = sys.argv[1] if len(sys.argv) > 1 else ''; bad = 0
+    for title, group in (('definition and code together', BOTH), ('code alone, or code that cannot follow', CODE)):
+        print(f'{title}:')
+        with ThreadPoolExecutor(2) as pool:
+            for name, where, fine in pool.map(attempt, [i for i in group.items() if word in i[0]]):
+                code = title[0] == 'd' and where.split('.')[0] in ('years', 'three', 'program', 'map') and where != 'map.each'
+                bad += not fine or code; print(f"  {'rejected' if fine else 'BAD     '} {name}: {where}{'  BAD, the code differs from the definition' if fine and code else ''}", flush=True)
+    print('all rejected' if not bad else f'{bad} to look at'); sys.exit(bool(bad))
+main()
