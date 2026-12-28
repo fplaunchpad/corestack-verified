@@ -268,3 +268,11 @@ Worked out by [runs/examples.py](runs/examples.py). Arguments are those of the c
 7. In part B, a line of the table that changes nothing (1, 6 without built-up two years away, or t = 3) still counts in q.
 8. In part B with n = 3, year 3 is the last, so t = 2 only. There t - 2 and t + 2 do not exist, and the line 1, 6 does nothing.
 9. Refused comes first, before any result.
+
+## 9. Settled readings
+
+Questions that came up when a second program was written from these words ([reference](../../../reference/land_cover_years/README.md)).
+
+1. **Old variant for years before 2017**: 0 votes like any other value. So 0, 0, 8 gives 0, and 0, 8, 9 is a tie that gives 0. A 5 without a crop class gives 0. It accepts the classes of version 3, and 5.
+2. **An argument out of range** refuses the input, as a value does. So does a pair in `may` with kind 0, with two equal kinds, or with a number that is no kind.
+3. **The crop class of 2017** is no input for a year before it, so a wrong one there refuses nothing.

@@ -301,3 +301,16 @@ Intensity of the farm, `enough` = 0:
 6. **Two farms or watersheds with the same outline** are worked out each by itself and get the same results.
 7. **`enough` and `known` with 0 area**: a share of 0 is at least 0, but without an area to divide by there is still no mean, and without a key no largest.
 8. **Shares are fractions of the exact areas**, not of the rounded ones that stand beside them.
+
+## 17. Settled readings
+
+Questions that came up when a second program was written from these words ([reference](../../../reference/overlaps/README.md)).
+
+1. **Class of the aquifer (section 8)**: no limit. A rock on 1% of the watershed gives the class. The share of the dominant rock and the open share stand beside it, so a report can set its own limit.
+2. **All watersheds of a tehsil are one shape.** A corner out of range in one of them refuses this shape. A watershed without area adds nothing.
+3. **`by` = `polygon`**: each polygon is a key by its position, so of two with the same area the lower position comes first, and `tie` is true also when both have the same rock.
+4. **Section 9, not `enough`**: neither the attributes nor the area and share are given. A class that is only blanks is no class.
+5. **`degrees`**: only shares are given, no areas.
+6. **A corner of `W` that is not a number** is a corner out of range. **A value of a raster that is not a number, or a class that is not whole**, is missing.
+7. **Which refusal comes first**: those of the whole run before those of a shape. In a shape a corner out of range comes before no area.
+8. **The list in m² of section 13** leaves out pairs of 0 m². The list of section 5 keeps them.

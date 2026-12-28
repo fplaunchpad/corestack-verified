@@ -154,3 +154,12 @@ All were worked out by [runs/examples.py](runs/examples.py). A pixel has 1,000,0
 7. **Order.** The results come by watershed from 1 to W, and in each by figure in the order of the table. The order of the pixels in a row has no effect.
 8. **`area` is at most 2 × 10¹⁸**: 20 terms, each with weight 10, on 10¹⁶ cm². A share is at most 200,000,000. The product 1,000,000 × s can be far larger, up to 2 × 10²⁴, and the result still has to be exact.
 9. **Refused comes first.** One bad number in a map that no figure uses refuses the input.
+
+## 7. Settled readings
+
+Questions that came up when a second program was written from these words ([reference](../../../reference/class_areas/README.md)).
+
+1. **337 and 338** give one figure for all their classes together. 337 is a share of the whole watershed; 338 is an area without a share. Neither has a fill, so a missing class is open. 338 takes the same classes in every year.
+2. **117 and 118, order of the figures**: *ever*; then for each wanted year the classes 8, 9, 10, 11 and "8 or 9"; then the intensity of each wanted year. A wanted year lies from 2017 to the last one, and the last one is at most 2036.
+3. **211 and 214**: a class that no part names is in no part. So the nine parts of 211 can add up to less than the loss.
+4. **A word other than `all` or `any`** refuses the input, and so does a number that is not whole.
