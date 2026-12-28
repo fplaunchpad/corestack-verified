@@ -277,3 +277,4 @@ Questions that came up when a second program was written from these words ([refe
 2. **An argument out of range** refuses the input, as a value does. So does a pair in `may` with kind 0, with two equal kinds, or with a number that is no kind.
 3. **The crop class of 2017** is no input for a year before it, so a wrong one there refuses nothing.
 4. **The five maps of the year itself** are no input for a year before 2017, so a value out of range there refuses nothing. Each still has to be a whole number.
+5. **The maps of 2017** are no input for 2017 and later years in the same way: such a year uses only its own five maps. For 2017 itself both are the same maps.

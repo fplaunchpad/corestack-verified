@@ -54,9 +54,14 @@ let (ex_19 @ total) () : {u : unit | merge { built = 0; water = -1; bare = -1; p
 (* The maps of 2017 are used up to 2016, and the crop class is the one of the year. *)
 let (years_before @ total) () : {u : unit |
     let of_2017 = { built = 0; water = 0; bare = 0; plant = 5; usual = 4 } in let own = { built = 1; water = 0; bare = 0; plant = 6; usual = 5 } in
-    extended 2016 of_2017 own 10 === Some 10 && extended 2017 of_2017 own 10 === Some 1} =
+    let wrong = { built = 9; water = 9; bare = 9; plant = 9; usual = 9 } in
+    extended 2016 of_2017 own 10 === Some 10 && extended 2017 of_2017 own 10 === Some 1
+    && extended 2010 of_2017 wrong 10 === Some 10 && extended 2017 of_2017 wrong 10 === None && extended 2016 wrong own 10 === None && extended 2017 wrong own 10 === Some 1} =
   let of_2017 = { built = 0; water = 0; bare = 0; plant = 5; usual = 4 } in let own = { built = 1; water = 0; bare = 0; plant = 6; usual = 5 } in
-  extended_def 2016 of_2017 own 10; extended_def 2017 of_2017 own 10; maps_good_def of_2017; maps_good_def own; crop_good_def 10;
+  let wrong = { built = 9; water = 9; bare = 9; plant = 9; usual = 9 } in
+  extended_def 2016 of_2017 own 10; extended_def 2017 of_2017 own 10; extended_def 2010 of_2017 wrong 10; extended_def 2017 of_2017 wrong 10;
+  extended_def 2016 wrong own 10; extended_def 2017 wrong own 10; merge_def of_2017 10; merge_def own 10; merge_def wrong 10;
+  maps_good_def of_2017; maps_good_def own; maps_good_def wrong; crop_good_def 10;
   merged_def of_2017 10; first_above_def of_2017; merged_def own 10; first_above_def own
 
 let last_a : int iarray = [: 9; 9; 8 :]
@@ -70,6 +75,7 @@ let (old_is @ total) (last : int iarray) (crop : int) (v : {v : int | Iarray.len
     {u : unit | old_variant last crop === Some v} =
   let a = Values.item last 0 in let b = Values.item last 1 in let c = Values.item last 2 in
   Merge.old_told last crop (old_variant last crop);
+  Merge.three_fine_def last crop;
   match old_variant last crop with None -> () | Some w -> Merge.three_say_def a b c crop v; Merge.three_say_def a b c crop w
 
 let (ex_20 @ total) () : {u : unit | old_variant last_a (-1) === Some 9 && old_variant last_b (-1) === Some 8 && old_variant last_c 11 === Some 11 && old_variant last_c (-1) === Some 0

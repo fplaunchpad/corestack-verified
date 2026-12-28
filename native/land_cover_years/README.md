@@ -3,9 +3,9 @@
 The [rule](../../experiments/coverage/land_cover_years/rule.md) in Vox: part C (version 4, the maps in use), part B (version 3) and part A (the merge), with all arguments.
 
 ```
-native/land_cover_years/build.sh            # proves everything and links the runner, about 40 s
-python3 native/land_cover_years/counts.py   # counts that the rule states, and maps against single histories, about 25 s
-python3 native/land_cover_years/breaks.py   # 62 deliberate mistakes, about 1.5 min
+native/land_cover_years/build.sh            # proves everything and links the runner, about 50 s
+python3 native/land_cover_years/counts.py   # tests: lines and maps written by hand, counts that the rule states, maps against single histories, about 25 s
+python3 native/land_cover_years/breaks.py   # 110 deliberate mistakes: 102 that a proof rejects and 8 in run.ml that a test finds, about 2.5 min
 ```
 
 ## Input and output
@@ -15,14 +15,14 @@ python3 native/land_cover_years/breaks.py   # 62 deliberate mistakes, about 1.5 
 | Line | Answer |
 |---|---|
 | `1 built water bare plant crop usual` | A: the class |
-| `2 year`, then `built water bare plant usual` of 2017, the same five of the year itself, and `crop` | A for any year: before 2017 with the maps of 2017 |
+| `2 year`, then `built water bare plant usual` of 2017, the same five of the year itself, and `crop` | A for any year: before 2017 with the maps of 2017. The other five only have to be whole numbers |
 | `3 c2017 c2018 c2019 crop` | A, old variant: the class |
 | `4 third wet town n y1 .. yn m crop1 .. cropm` | B: n classes |
 | `5 later same again`, the table, `n y1 .. yn m crop1 .. cropm` | C: n classes, then n statuses, 1 final and 0 provisional |
 
 The table is 49 numbers, 0 or 1. Line: the kind A that stays. Column: the kind B that may be corrected to A. Both in the order 1, 2, 6, 7, 8, 12, 13, line after line, and 0 where a kind meets itself. That of the code is in [table.ml](table.ml).
 
-`refused`: a value or a number of years is out of range, or n and m differ. `unread`: the line is not in this format: a word that is no number, too few numbers or too many, a length below 0, or another first number.
+`refused`: a value or a number of years is out of range, or n and m differ. `unread`: the line is not in this format: a character that is no digit, minus, space, tab or return, a word that is no number, too few numbers or too many, a length below 0, or another first number. An empty line is a line, and gets `unread`. A number beyond 63 bits counts as the nearest one of 63 bits. The program reads all lines before it answers.
 
 `run map IN OUT` does part C for a whole map. All values are single bytes.
 
@@ -33,7 +33,7 @@ The table is 49 numbers, 0 or 1. Line: the kind A that stays. Column: the kind B
 | 4 to 52 | the table |
 | 53 | for each pixel n raw classes and then n crop classes, 0 for none |
 
-OUT has n bytes with the statuses, which are the same for all pixels, and then n classes for each pixel, in the order of IN. In numpy, OUT after its first n bytes is `reshape(pixels, n)`. If anything in the file is not accepted, it prints `refused`, ends with 2 and writes no file.
+OUT has n bytes with the statuses, which are the same for all pixels, and then n classes for each pixel, in the order of IN. In numpy, OUT after its first n bytes is `reshape(pixels, n)`. If anything in the file is not accepted, it prints `refused`, ends with 2 and writes no file. If a file cannot be read or written, the reason goes to standard error and the program ends with 3. It ends with 1 for an unknown command.
 
 ## Files
 
@@ -41,17 +41,31 @@ OUT has n bytes with the statuses, which are the same for all pixels, and then n
 |---|---|
 | [years_spec.ml](years_spec.ml), [rounds.ml](rounds.ml), [corrected.ml](corrected.ml) | definition of C |
 | [merge_spec.ml](merge_spec.ml), [three_spec.ml](three_spec.ml) | definitions of A and B |
-| [words.ml](words.ml), [map_spec.ml](map_spec.ml) | what a line and a file mean, and what is written on a line |
-| [years.ml](years.ml), [merge.ml](merge.ml), [three.ml](three.ml), [program.ml](program.ml), [map.ml](map.ml) | the code. For B it checks the input and runs the definition |
+| [words.ml](words.ml), [lines_spec.ml](lines_spec.ml), [map_spec.ml](map_spec.ml) | what a line, a text of lines and a file mean, and what is written |
+| [years.ml](years.ml), [merge.ml](merge.ml), [three.ml](three.ml), [program.ml](program.ml), [lines.ml](lines.ml), [map.ml](map.ml) | the code. For B it checks the input and runs the definition |
 | [plain.ml](plain.ml), [plain_three.ml](plain_three.ml), and the second half of `merge.ml` | the second wording |
 | [laws.ml](laws.ml), [lists.ml](lists.ml), [agree.ml](agree.ml), [three_laws.ml](three_laws.ml), [words_laws.ml](words_laws.ml), [map_laws.ml](map_laws.ml) | proofs |
-| [told.ml](told.ml), [told_three.ml](told_three.ml), [places.ml](places.ml) | the laws about what is returned |
-| [edges.ml](edges.ml), [edges_three.ml](edges_three.ml) | the 28 examples of the rule, proved. A script wrote the calls in the longer proofs |
+| [told.ml](told.ml), [told_three.ml](told_three.ml), [places.ml](places.ml), [line_laws.ml](line_laws.ml), [map_told.ml](map_told.ml), and the second half of `lines_spec.ml` | the laws about what is returned |
+| [edges.ml](edges.ml), [edges_three.ml](edges_three.ml) | the 28 examples of the rule, proved from the values. A script wrote the calls in the longer proofs |
+| [edges_lines.ml](edges_lines.ml), [edges_maps.ml](edges_maps.ml) | 16 lines from their characters to those of the answer, and a map of two pixels from its bytes to those of OUT, proved. The lines, the map and the answers were written by hand, the calls by a script |
 | [run.ml](run.ml) | reads and writes, not proved |
 
 ## Proved
 
-**The code gives the definition.** `Program.line` for each line of text, for all parts, from the characters read to those written. `Map.pixels_of` and `Map.each` for a file of maps. `Program.line` and `Map.pixels_of` always end.
+**The code gives the definition.** `Lines.each` for a whole input of lines and `Map.write` for a file of maps hand over everything that is written, once and in order. Both take a state from the caller and give it back: it has seen as many answers as there are lines, or all bytes of OUT. `Program.line` and `Map.pixels_of` always end.
+
+**From the characters to the answer** ([line_laws.ml](line_laws.ml), [places.ml](places.ml), [lines_spec.ml](lines_spec.ml)):
+
+- `clean_is`: a text gives numbers exactly when it has only digits, blanks, and a minus between a blank and a digit. There are as many numbers as begin in the text.
+- `says`: the numbers of the line stand in the case in the places of the table above. The line is unread exactly when it has no numbers or `Words.read` finds no case, and `no_case` says that then no case is written like it. The answer is one of the two words or numbers with one space between them, without a needless 0, and they are read back as the numbers of the answer.
+- `right`: these numbers in the words of the second wording, for all five kinds of line. `why` and `nothing_wrong`: a line is refused exactly when a value is wrong.
+- `line_says`, `all_lines`: line j is a piece of the input without an end of line, the next one begins after it, and nothing is left over.
+
+**From the bytes of a map to those of OUT** ([map_told.ml](map_told.ml)), for files up to 10^12 bytes:
+
+- `what_wrong`, `nothing_wrong`: a file is refused exactly when it is short, one of its first 53 bytes is wrong, a class or crop class is wrong, or the last pixel is cut. This is said on the numbers of the bytes.
+- `how_many`: a file of k pixels has 53 + 2nk bytes.
+- `pixel_says`: year t of pixel p is right for the bytes of this pixel, the three arguments and the table. `status_says`: the first n bytes. `out_place_is`: the place of each byte in OUT.
 
 **Part C, for the answer `o` of every accepted history** ([told.ml](told.ml)):
 
@@ -64,34 +78,35 @@ OUT has n bytes with the statuses, which are the same for all pixels, and then n
 
 **Part B:** `Told_three.says` gives the whole answer in other words: gaps from the raw classes alone, the table as triples of kinds, passes as lists of visits. `kinds`: the kind of each year is one that a year had, or barren with `wet` = 0. **Part A:** `merge_told`, `extended_told`, `old_told`.
 
-**Refusals:** without an answer there is a stated reason (`why`), and with an answer there is none (`no_reason`), for B and C. The same is said in one law for A, and by `Map_laws.fault` and `no_fault` for a file.
+**Refusals:** without an answer there is a stated reason (`why`), and with an answer there is none (`no_reason`), for B and C. The same is said in one law for A. For lines and files see above.
 
 ## Holes that reviews found before
 
 | Kind | Here |
 |---|---|
-| Refuses everything | `why` gives a wrong value for each refusal. For a line, `read_back` shows that every case can be written and read |
+| Refuses everything | `why` gives a wrong value for each refusal. For a line, `read_back` shows that every case can be written and read, and `edges_lines.ml` has the whole way for all five kinds |
 | Empty after a refusal | the parts do not depend on one another. In a map one bad pixel refuses the whole file, as the rule says for an input |
-| Same mistake twice | the second wordings use none of the definitions, only their types. But one author wrote both. The table, step 2 and the passes are also held by the examples |
-| One direction | refusals, 0, and the changes are said both ways: `says` fixes every class |
+| Same mistake twice | the second wordings use none of the definitions of the same thing, only their types. For part C and the maps the input is the history that `history_at` and `rule_in` make, and `pixel_says` ties both to the bytes. But one author wrote both wordings. The way in and out was said only once in version 1: a review planted 40 mistakes, and 18 were accepted. They are in `breaks.py` |
+| One direction | refusals, unread lines, 0, and the changes are said both ways: `says` fixes every class |
 | Length or outside | lengths of all lists in `says`; `whole_file` for a file. Nothing is said about year 0 or n + 1, which are in no list |
 | Empty hypothesis | `one_change` takes a proof about all years from the caller. `Edges.cleared` applies it to trees that are cleared after year 3. `places` asks for lists of at most 10^12 numbers |
-| Claims too much | that 8 and 2 can be guesses is not in the result. The rule says so too |
+| Claims too much | that 8 and 2 can be guesses is not in the result. The rule says so too. The value of a number with zeros in front, or beyond 63 bits, is said only in the definition in `digits.ml`; `read_back` is about numbers in their usual form |
 | Unlinked argument | the lists of a history are linked by their length. Nothing links `crop` to `y`: a crop class for a year with trees is accepted |
-| The runner is not proved | `run.ml`, 29 lines. `Map.each` says that what it hands over for pixel p is right, not that it hands over every pixel. The order of the bytes of OUT is not proved. `counts.py` tests both |
-| May stop or never end | `Map.each` and `run.ml` are not `@ total`. Memory and stack are not looked at by Vox: a line of 6 million numbers ran |
+| The runner is not proved | `run.ml`, 17 lines of code: it opens files, writes the numbers that it gets as characters, prints two messages and chooses the exit code. It could write a byte twice or not at all. `counts.py hand` tests it, and RUN in `breaks.py` tests that test |
+| May stop or never end | `Lines.each`, `Map.write` and `run.ml` are not `@ total`. Memory and stack are not looked at by Vox: 12.5 million pixels of 9 years take 6 s and 460 MB |
 
 ## Trusted and not said
 
 - Vox and Z3; the array library of Vox and its view of a string, whose primitives are in C; `Map_spec.code`, that a character is a byte from 0 to 255.
 - That the rule is what the team wants: its choices are arguments. That the code of CoRE Stack does the same was not compared here.
 - For part B, the code is the definition, so only the second wording and the examples guard it.
+- The number that a byte stands for is that of the C function behind `Map_spec.code`, so `edges_maps.ml` begins from the numbers of the bytes. `counts.py hand` begins from a file.
 - Counts of section 6 of the rule are tested by `counts.py`, not proved.
 
 ## How unclear words are read
 
 - Old variant: the three classes may be 0 to 12, with 5, and not 13. 0 votes like any other class. A 5 without a crop class gives 0 (section 9 of the rule).
-- Years before 2017: both sets of maps must be in range, also the one that is not used.
+- Years before 2017: the five maps of the year itself are no input, so a value out of range there refuses nothing. They still have to be whole numbers. In the same way the maps of 2017 are no input from 2017 on: this half is our reading, the rule settles only the first.
 - The 7 diagonal places of the table have to be 0.
 - A map with one bad value is refused as a whole. A map without a pixel is accepted.
 - The first year in step 4 of part C: "in year 1 it is 2" holds for all n.

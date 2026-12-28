@@ -10,14 +10,18 @@ import made_up, years
 RUN = here.parent / 'build/land_cover_years/run'
 seed, count = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((1, 1), (2, 100_000)))
 def histories(c): return [len(c['y']), *c['y'], len(c['crop']), *c['crop']]
+def unused():
+    """Values of the five maps that are no input for the year. They refuse nothing, also out of range."""
+    return [r.choice([-1, 0, 1, 5, 9, 14, 255, 10**9]) for _ in range(5)]
 def line(part, c):
     if part == 'C':
         if any(k not in years.KINDS for p in c['may'] for k in p): return None
         return [5, c['later'], c['same'], c['again'], *(int((a, b) in set(map(tuple, c['may']))) for a in years.KINDS for b in years.KINDS), *histories(c)]
     if part == 'B': return [4, c['third'], c['wet'], c['town'], *histories(c)]
     five = [c[k] for k in ('built', 'water', 'bare', 'plant')] if 'built' in c else None
-    if part == 'A': return [1, *five, c['crop'], c['usual']]
-    if part == 'A before 2017': return [2, 2010, *five, c['usual'], 0, 0, 0, 0, 0, c['crop']]
+    if part == 'A' and r.random() < .5: return [1, *five, c['crop'], c['usual']]
+    if part == 'A': return [2, r.randint(2017, 2030), *unused(), *five, c['usual'], c['crop']]
+    if part == 'A before 2017': return [2, r.randint(1985, 2016), *five, c['usual'], *unused(), c['crop']]
     return [3, *c['three'], c['crop']]
 def flat(part, a):
     """The answer in the order of the runner: for C all classes, and then all statuses."""

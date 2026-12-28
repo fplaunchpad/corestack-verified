@@ -1,35 +1,25 @@
-(* Reads and writes. Not verified. What is read and written is described in the README.
+(* Reads and writes. Not verified. What is read and written is described in the README, and every byte that is
+   written comes from [Lines.each] or [Map.write], in their order.
 
-     run lines            one line of numbers on standard input for each case, one line of answer for each
-     run map IN OUT       a whole map *)
-let lines () =
-  let room = Buffer.create 256 in
-  try
-    while true do
-      let l = input_line stdin in
-      let text = List.init (String.length l) (fun i -> Char.code l.[i]) in
-      Buffer.clear room;
-      List.iter (fun c -> Buffer.add_char room (Char.chr c)) (Program.line text);
-      Buffer.add_char room '\n';
-      print_string (Buffer.contents room)
-    done
-  with End_of_file -> ()
+     run lines            standard input to standard output, one line of answer for each line
+     run map IN OUT       a whole map
 
-let map file out =
-  let s = In_channel.with_open_bin file In_channel.input_all in
-  let k = Map.pixels_of s in
-  if k < 0 then begin print_endline "refused"; exit 2 end
-  else begin
-    let n = Map.years s k in
-    Out_channel.with_open_bin out (fun ch ->
-      let put v = output_char ch (Char.unsafe_chr v) in
-      List.iter put (Map.status n);
-      Map.each s k (fun p o -> List.iter put o.classes));
-    Printf.printf "%d pixels, %d years\n" k n
-  end
+   Ends with 0; with 2 when the map is refused; with 3 when a file cannot be read or written; with 1 for other words. *)
+let put ch v = output_char ch (Char.chr v)
 
 let () =
-  match Sys.argv with
-  | [| _; "lines" |] -> lines ()
-  | [| _; "map"; file; out |] -> map file out
-  | _ -> prerr_endline "run lines | run map IN OUT"; exit 1
+  try match Sys.argv with
+    | [| _; "lines" |] ->
+      set_binary_mode_in stdin true;
+      let _ : int = Lines.each (In_channel.input_all stdin) (ghost_ (fun (j : int) -> j)) (fun j o _ -> List.iter (put stdout) o; j + 1) 0 in flush stdout
+    | [| _; "map"; file; out |] ->
+      let s = In_channel.with_open_bin file In_channel.input_all in
+      let k = Map.pixels_of s in
+      if k < 0 then begin print_endline "refused"; exit 2 end
+      else begin
+        Out_channel.with_open_bin out (fun ch ->
+          let _ : int = Map.write s k (ghost_ (fun (i : int) -> i)) (fun _p _t v i -> put ch v; i + 1) 0 in ());
+        Printf.printf "%d pixels, %d years\n" k (Map.years s k)
+      end
+    | _ -> prerr_endline "run lines | run map IN OUT"; exit 1
+  with Sys_error why -> prerr_endline why; exit 3

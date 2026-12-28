@@ -26,9 +26,9 @@ let[@def] merged (m : maps) (crop : int) =
 
 let[@def] merge (m : maps) (crop : int) = if maps_good m && crop_good crop then Some (merged m crop) else None
 
-(* Years before 2017: the maps are those of 2017, and the crop class is the one of the year itself. *)
-let[@def] extended (year : int) (of_2017 : maps) (own : maps) (crop : int) =
-  if maps_good of_2017 && maps_good own && crop_good crop then Some (merged (if year < 2017 then of_2017 else own) crop) else None
+(* Years before 2017: the maps are those of 2017, and the crop class is the one of the year itself. The other
+   set of maps is no input, so nothing in it refuses anything. *)
+let[@def] extended (year : int) (of_2017 : maps) (own : maps) (crop : int) = if year < 2017 then merge of_2017 crop else merge own crop
 
 (* The old variant. [last] are the corrected classes of 2017, 2018 and 2019. Of equally frequent classes
    the smallest wins, as it comes first in the list. 0 counts like any other class. A 5 without a crop

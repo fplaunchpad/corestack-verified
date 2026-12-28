@@ -27,8 +27,7 @@ let (run @ total) (m : maps) (crop : int) : {o : int option | o === merge m crop
   if maps_check m && crop_check crop then Some (class_of m crop) else None
 
 let (run_extended @ total) (year : int) (of_2017 : maps) (own : maps) (crop : int) : {o : int option | o === extended year of_2017 own crop} =
-  ghost_ (extended_def year of_2017 own crop);
-  if maps_check of_2017 && maps_check own && crop_check crop then Some (class_of (if year < 2017 then of_2017 else own) crop) else None
+  ghost_ (extended_def year of_2017 own crop); if year < 2017 then run of_2017 crop else run own crop
 
 let (run_old @ total) (last : int iarray) (crop : int) : {o : int option | o === old_variant last crop} =
   ghost_ (old_variant_def last crop; three_good_def last);
@@ -66,13 +65,18 @@ let (merge_told @ total) (m : maps) (crop : int) (o : {o : int option | o === me
   merge_def m crop; maps_good_def m; crop_good_def crop; value_good_def m crop; merged_def m crop; first_above_def m;
   match o with Some c -> merge_says_def m crop c | None -> ()
 
-(* For 2016 and before, all but the crop class is of 2017. *)
+(* For 2016 and before, all but the crop class is of 2017, and what the maps of the year itself hold does not
+   matter. From 2017 on it is the other way round. *)
 let (extended_told @ total) (year : int) (of_2017 : maps) (own : maps) (crop : int) (o : {o : int option | o === extended year of_2017 own crop}) :
     {u : unit | match o with
-      | Some c -> value_good of_2017 crop && value_good own crop && (if year <= 2016 then merge_says of_2017 crop c else merge_says own crop c)
-      | None -> not (value_good of_2017 crop && value_good own crop)} =
-  extended_def year of_2017 own crop; merge_def of_2017 crop; merge_def own crop;
-  merge_told of_2017 crop (merge of_2017 crop); merge_told own crop (merge own crop)
+      | Some c -> if year <= 2016 then value_good of_2017 crop && merge_says of_2017 crop c else value_good own crop && merge_says own crop c
+      | None -> if year <= 2016 then not (value_good of_2017 crop) else not (value_good own crop)} =
+  extended_def year of_2017 own crop; merge_told of_2017 crop (merge of_2017 crop); merge_told own crop (merge own crop)
+
+(* Three classes that the old variant accepts. *)
+let[@def] three_fine (last : int iarray) (crop : int) =
+  let ok (v : int) = 0 <= v && v < 13 in
+  Iarray.length last = 3 && ok (item last 0) && ok (item last 1) && ok (item last 2) && (match crop with -1 | 8 | 9 | 10 | 11 -> true | _ -> false)
 
 let[@def] three_say (a : int) (b : int) (c : int) (crop : int) (o : int) =
   let usual = if a = b || a = c then a else if b = c then b else if a < b && a < c then a else if b < c then b else c in
@@ -85,9 +89,8 @@ let (votes_3 @ total) (last : {l : int iarray | Iarray.length l = 3}) (k : int) 
 let (old_told @ total) (last : int iarray) (crop : int) (o : {o : int option | o === old_variant last crop}) :
     {u : unit |
       let a = item last 0 in let b = item last 1 in let c = item last 2 in
-      let good = Iarray.length last = 3 && 0 <= a && a < 13 && 0 <= b && b < 13 && 0 <= c && c < 13 && (crop = -1 || (7 < crop && crop < 12)) in
-      match o with Some v -> good && three_say a b c crop v | None -> not good} =
-  old_variant_def last crop; three_good_def last; crop_good_def crop;
+      match o with Some v -> three_fine last crop && three_say a b c crop v | None -> not (three_fine last crop)} =
+  three_fine_def last crop; old_variant_def last crop; three_good_def last; crop_good_def crop;
   match o with
   | None -> ()
   | Some v ->

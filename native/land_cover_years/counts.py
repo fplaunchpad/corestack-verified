@@ -1,7 +1,11 @@
 """Counts that section 6 of the rule states for all histories, taken from the program as it runs. Needs `build.sh` first.
-Also whole maps against single histories, and a file of maps that is cut or has one bad byte."""
+Also whole maps against single histories, a file of maps that is cut or has one bad byte, and lines and maps written by hand.
+
+    counts.py                 all
+    counts.py hand [RUN]      only what was written by hand, for the program RUN. This is what tests run.ml"""
 import itertools, pathlib, random, subprocess, sys, tempfile
 RUN = pathlib.Path(__file__).resolve().parent.parent/'build/land_cover_years/run'
+if len(sys.argv) > 2: RUN = pathlib.Path(sys.argv[2])
 KINDS = [1, 2, 6, 7, 8, 12, 13]
 MAY = {1: [7, 8, 12, 13], 2: [6], 6: [1, 2, 7, 8, 12, 13], 7: [1, 6, 8, 12, 13], 8: [1, 6, 7, 12, 13], 12: [6, 7, 8, 13], 13: [1, 6, 7, 8, 12]}
 TABLE = [int(b in MAY[a]) for a in KINDS for b in KINDS]
@@ -18,7 +22,7 @@ def v3(hs, third=0, wet=0, town=0):
 
 ok = True
 def say(what, got, want):
-    global ok; ok &= got == want; print(f"{'ok ' if got == want else 'BAD'} {what}: {got}, the rule says {want}")
+    global ok; ok &= got == want; print(f"{'ok ' if got == want else 'BAD'} {what}: {got}, expected {want}")
 
 def stated():
     six = list(itertools.product([0, 1, 2, 6, 7, 8, 12, 13], repeat=6))
@@ -34,6 +38,37 @@ def stated():
         hs = list(itertools.product(old, repeat=n)); r = v3(hs)
         if new: say(f'version 3, {n} years, histories with a new kind', sum(not set(map(kind, x)) <= set(h) for h, x in zip(hs, r)), new)
         say(f'version 3, {n} years, histories that change in a second run', sum(kinds(x) != kinds(y) for x, y in zip(r, v3(r))), again)
+
+T = '0 0 0 1 1 1 1  0 0 1 0 0 0 0  1 1 0 1 1 1 1  1 0 1 0 1 1 1  1 0 1 1 0 1 1  0 0 1 1 1 0 1  1 0 1 1 1 1 0'
+HAND = [  # a line and its answer
+ ('1 1 3 7 5 10 4', '1'), ('1 0 0 0 5 10 5', '10'), ('1 0 0 0 5 8 5', '12'), ('1 0 0 0 5 -1 5', '0'), ('1 -1 3 7 6 8 4', '0'), ('1 0 0 0 5 12 4', 'refused'),
+ ('2 2010 0 0 0 5 4 1 0 0 0 4 9', '9'), ('2 2017 0 0 0 5 4 1 0 0 0 4 9', '1'), ('2 2010 0 0 0 5 4 9 9 9 9 9 10', '10'), ('2 2017 0 0 0 5 4 9 9 9 9 9 10', 'refused'), ('2 2017 9 9 9 9 9 0 0 0 5 4 10', '10'),
+ ('2 2010 0 0 0 5 4 9 9 9.5 9 9 10', 'unread'), ('3 5 5 8 -1', '0'), ('3 5 5 8 11', '11'), ('3 9 10 8 -1', '8'), ('3 13 8 8 -1', 'refused'),
+ ('4 1 0 0 7 8 8 12 8 8 8 8 7 9 10 11 8 9 10 11', '8 8 11 8 8 8 8'), ('4 0 0 1 7 8 8 12 8 8 8 8 7 9 10 11 8 9 10 11', '8 8 12 8 8 8 8'), ('4 0 2 0 7 3 3 3 8 3 3 3 7 9 10 11 8 9 10 11', '3 3 3 3 3 3 3'),
+ ('4 0 0 0 3 8 13 8 3 0 0 0', 'refused'), ('4 0 0 0 3 8 8 8 2 0 0', 'refused'), ('4 0 0 0 3 8 8 8 3 0 0', 'unread'),
+ (f'5 1 0 0 {T} 6 6 7 6 7 12 12 6 9 9 9 9 9 9', '7 7 7 7 12 12 1 1 1 1 1 0'), (f'5 0 1 0 {T} 6 6 7 7 6 6 7 6 9 9 9 9 9 9', '6 6 6 6 6 7 1 1 1 1 1 0'),
+ (f'5 0 0 1 {T} 6 6 7 6 7 8 6 6 9 9 9 9 9 9', '6 6 6 6 6 6 1 1 1 1 1 0'), (f'5 0 0 0 {T} 6 0 8 0 8 8 8 6 9 9 9 9 9 9', '0 8 0 8 8 8 1 1 1 1 1 0'),
+ (f'5 0 0 0 {T} 6 8 8 1 8 8 8 6 0 0 9 0 0 0', '8 8 9 8 8 8 1 1 1 1 1 0'), (f'5 2 0 0 {T} 6 8 8 1 8 8 8 6 0 0 9 0 0 0', 'refused'), (f'5 0 0 0 {T} 5 8 8 1 8 8 5 0 0 9 0 0', 'refused'),
+ ('', 'unread'), ('  ', 'unread'), ('1 0 0 0 5 10.4', 'unread'), ('1 1 0 0 0 8 0 # 3 abc', 'unread'), ('1 1 0 0 0 8 0,', 'unread'), ('1 1 0 0 0 +8 0', 'unread'), ('1 1 0 0 0 8- 0', 'unread'), ('1 1 0 0 0 - 8 0', 'unread'),
+ ('\t1  001 -0 0 0 8 007 \r', '1'), ('1 1 0 0 0 8', 'unread'), ('1 1 0 0 0 8 0 0', 'unread'), ('6 1 0 0 0 8 0', 'unread'), ('1 0 0 0 5 99999999999999999999 4', 'refused')]
+PIXELS = [('6 7 6 7 8 6', '9 9 9 9 9 9', '6 6 6 6 6 6'), ('1 7 1 8 7 1', '9 9 9 9 9 9', '1 1 1 1 1 1'), ('0 0 0 0 0 0', '0 0 0 0 0 0', '0 0 0 0 0 0'), ('8 8 1 8 8 8', '0 0 11 0 0 0', '8 8 11 8 8 8'), ('3 3 4 4 3 2', '0 0 0 0 0 0', '3 3 4 4 3 2')]
+numbers = lambda text: bytes(map(int, text.split()))
+
+def hand():
+    start = lambda text: subprocess.run([RUN, 'lines'], input=text.encode('latin-1'), capture_output=True)
+    text = ''.join(l + '\n' for l, _ in HAND); right = ''.join(a + '\n' for _, a in HAND).encode()
+    r = start(text); say('lines written by hand', (r.returncode, r.stdout == right), (0, True))
+    if r.stdout != right: print(*[(l, a, g) for (l, a), g in zip(HAND, r.stdout.decode('latin-1').split('\n')) if a != g], sep='\n')
+    say('the last line without an end', start(text[:-1]).stdout == right, True); say('no line at all', (start('').returncode, start('').stdout), (0, b''))
+    say('bytes that are no text', start('1 1 0 0 0 8 \xff0\n1 1 0 0 0 8 0\n').stdout, b'unread\n1\n')
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t); map_ = lambda a, b: subprocess.run([RUN, 'map', a, b], capture_output=True)
+        first = numbers('6 0 0 1 ' + T); data = first + b''.join(numbers(y + ' ' + c) for y, c, _ in PIXELS); (t/'in').write_bytes(data)
+        r = map_(t/'in', t/'out'); say('a map of five pixels', (r.returncode, r.stdout, (t/'out').read_bytes()), (0, b'5 pixels, 6 years\n', numbers('1 1 1 1 1 0 ' + ' '.join(o for *_, o in PIXELS))))
+        (t/'bad').write_bytes(b'\7' + data[1:]); r = map_(t/'bad', t/'none'); say('a refused map', (r.returncode, r.stdout, (t/'none').exists()), (2, b'refused\n', False))
+        r = map_(t/'missing', t/'none'); say('a file that is missing', (r.returncode, r.stdout, (t/'none').exists()), (3, b'', False))
+        r = map_(t/'in', t/'no folder/out'); say('a file that cannot be written', (r.returncode, r.stdout), (3, b''))
+        say('no command', subprocess.run([RUN], capture_output=True).returncode, 1)
 
 def maps():
     rnd = random.Random(1); n, k = 9, 20000
@@ -54,4 +89,6 @@ def maps():
         for what, d in (('one byte 5', bad), ('one byte short', data[:-1]), ('one byte more', data + b'\0'), ('empty', b''), ('n = 5', b'\5' + data[1:]), ('n = 41', b'\51' + data[1:])):
             say(f'{what} is refused', run(bytes(d)), (2, 'refused', None))
         say('no pixel at all', run(data[:53]), (0, '0 pixels, 9 years', bytes([1]*8 + [0])))
-stated(); maps(); sys.exit(not ok)
+hand()
+if len(sys.argv) < 2: stated(); maps()
+sys.exit(not ok)
