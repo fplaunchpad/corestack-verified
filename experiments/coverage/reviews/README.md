@@ -18,6 +18,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | Zones around water bodies, version 2 | second ([changes](zones_2/changes.csv)) | 9 | 11 | none |
 | [The area that two shapes share](../../../native/overlaps/README.md), version 1 | first ([changes](overlaps_1/changes.csv)) | 5 | 20 | none |
 | The area that two shapes share, version 2 | second ([changes](overlaps_2/changes.csv)) | 6 | 17, of which tests catch 12 | none |
+| The area that two shapes share, version 3 | third ([changes](overlaps_3/changes.csv)) | 4 | 12, of which tests catch 11 | **one**: cropping intensity ignores the unit `per` of a map |
 | [The stress of rain and fire on a forest](../../../native/hazards/README.md), version 1 | first ([changes](hazards_1/changes.csv)) | 10 | 8 | none; the build ignored a failure of the search for steps taken on trust |
 
 **The question**: does a proof that starts with the checklist and a second statement of every figure do as well at its first review as version 2 of the [five pipelines](../../pipelines/results.md) did? There the first reviewer got 0 of 100 changes to definition and code past version 2, and the second 14 of 100.
@@ -36,6 +37,10 @@ The eighth proof, the stress on a forest, had the checklist of all reviews befor
 - **Areas of groups of classes, and land cover over the years.** The steps of the science and the corrections all held. What got through is in reading, writing, the refusal of a text, and stopping. Examples caught none.
 - **Zones.** Four are about the science: a zone tested only along the axes of the map, a scale and a radius not tied to what is given out, and a year in place of a date. The rest are about lines and their order, and a translator from Vox to Lean that reads nested comments in another way than the compiler. The translator of water use had the same hole.
 - **The area that two shapes share.** All 20 to definition and code got through, though Lean ties the area to sets of points and that part held but for the weight of a strip in degrees. The others are the reading of the text, ties, limits and sums, where figure and law share a definition or say the same words.
+
+**The first wrong figure in a proved program** came with the third review of the shared area. A map gives its values as whole numbers of `1 / per`. The mean uses `per`. The cropping intensity read it and ignored it, so code 8 written as 16 halves counted as missing. Definition, both statements and the second program's comparison all left `per` out: the comparison had only 1 there. The rule speaks of whole codes, so other units have to be refused. No proof can show that something was left out of every statement. Changing each number of the input by itself and looking for an effect can.
+
+**A second statement of every printed figure** was the aim of version 3 of the shared area. It took the accepted changes from 17 to 12 of 20, and those that no test sees from 5 to 1. The arithmetic of all nine calculations held. What got through lies before it, in the choice of the surface and the polygons, and in refusals and the order of columns.
 
 Where a figure was said twice without a shared function, the reviewers got nothing past it, with one exception: a bound with "at most" where "less than" was meant. So the second statement works where it exists, and an author who has the checklist does not see where it is missing. Version 2 of the five pipelines had been repaired after a list made for that proof, and this may be the difference.
 

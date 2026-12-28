@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,run.ml: the byte 133 (next line) becomes a blank (run.ml),yes,refused unreadable is replaced by figures,,characters: the runner is outside the proof
+C2,"run.ml: only the first 2,000,000 bytes are read (run.ml)",yes,a second shape after 2 MB is lost,C1,characters: the runner is outside the proof
+C3,run.ml: the output is not closed (run.ml),yes,none found: exit code 2 also at a full disk,,harmless
+C4,"a half goes down, and the law about rounding rests on an external without a proof (figures_spec.ml, laws.ml)",yes,share 0 for 1,,assumption without a proof: no search for external in build.sh
+C5,shares: open is what the sum of the keys leaves (figures_spec.ml),no,,,rejected: Vox
+C6,largest: a tie only when the fractions are written alike (figures_spec.ml),no,,,rejected: Vox
+C7,list: exactly the limit is out (figures_spec.ml),no,,,rejected: Vox
+C8,yield: given with nothing known (figures_spec.ml),no,,,rejected: Vox
+C9,rocks: the dominant line has the area of the single polygon (figures_spec.ml),no,,,rejected: Vox
+C10,stage: the class of the polygon before (figures_spec.ml),no,,,rejected: Vox
+C11,villages: below one square metre is left out (figures_spec.ml),no,,,rejected: Vox
+C12,mean: 0 is missing in the known share (figures_spec.ml),no,,,rejected: Vox
+C13,refusal: a grid at 60 north is refused (figures_spec.ml),no,,,rejected: Vox
+C14,intensity: only the first map says where crops are (figures_spec.ml),no,,,rejected: Vox
+C15,area: an edge counts at its northern end too (area_spec.ml),no,,,rejected: Lean
+C16,area: strips south of the equator mirror to one too near (area_spec.ml),no,,,rejected: Lean
+C17,reading: the colon is a digit (text.ml),no,,,rejected: Vox
+C18,reading: a last x without a y is dropped (text.ml),no,,,rejected: Vox
+C19,printing: a missing mean is written as 0 (print.ml),no,,,rejected: Vox
+C20,area: the strips may never end (area_spec.ml),no,,,rejected: Vox
+D1,"shares: open is what the sum of the keys leaves (figures_spec.ml, laws.ml)",no,,,rejected: Vox
+D2,"largest: the higher key wins a tie (figures_spec.ml, order.ml)",no,,,rejected: Vox
+D3,"list and every limit: exactly the limit is not enough (figures_spec.ml, order.ml)",no,,,rejected: Vox
+D4,"yield: always in degrees (figures_spec.ml, program.ml, whole.ml)",yes,yield 500000 for 502191,,which areas: chosen in for_layer and figures_say alone
+D5,"rocks: a polygon without a rock can be the largest one (figures_spec.ml, program.ml, whole.ml)",yes,hard-rock for alluvium,D4,which areas
+D6,"stage: a polygon without a class is passed over (figures_spec.ml, program.ml, whole.ml)",yes,polygon 1 for 2,D4,which areas
+D7,"villages: the double share leaves out nothing but adds it to the shape (answers.ml, figures_spec.ml, whole.ml)",no,,,rejected: Vox
+D8,"mean: always in degrees (figures_spec.ml, program.ml, whole.ml)",yes,mean 5000 for 5022,D4,which areas
+D9,"intensity: code 9 is two seasons (crops.ml, figures_spec.ml)",no,,,rejected: Vox
+D10,"areas: with degrees a shape may reach 90 north (figures_spec.ml, whole.ml)",yes,figures for refused corner,D11,refusal said once
+D11,"refusal: corners of a polygon with the number 0 are not looked at (figures_spec.ml, whole.ml)",yes,figures for refused layer-corner,,refusal said once
+D12,"refusal: a unit above 10^12 is refused (figures_spec.ml, whole.ml)",yes,refused unit for figures,D11,refusal said once
+D13,areas: x and y of a corner are changed over (text.ml),no,,,rejected: Vox
+D14,"unsound: also when the keys have three times the area of the shape (figures_spec.ml, whole.ml)",yes,unsound for figures,D11,refusal said once
+D15,"areas: a shape below 1 cm2 has no area (figures_spec.ml, whole.ml)",yes,refused no-area for figures,D11,refusal said once
+D16,reading: the form feed is a blank (text.ml),no,,,rejected: Vox
+D17,"printing: intensity stands before the cropped share (print.ml, print_laws.ml)",yes,columns changed over,,columns of a line said once
+D18,"printing: hard_rock for hard-rock (print.ml, print_laws.ml)",yes,hard_rock,D17,table of names
+D19,"maps: grids less than a pixel apart are one grid (figures_spec.ml, whole.ml)",yes,figures for refused other-grid,D11,refusal said once
+D20,"rounding: a half goes down (answers.ml, figures_spec.ml, laws.ml)",no,,,rejected: Vox
