@@ -37,7 +37,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Proof: [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
+- First review: [what a water body or a point lies near](native/near/README.md), 7 calculations, proved.
 - Proof: the onset and the rain of [drought](experiments/coverage/drought/rule_1.md) (5 calculations). After it, [pixels, groups, weeks and causes](experiments/coverage/drought/rule_2.md) (8).
 - Proofs: the rest of forest additionality (10), [the maps before the model](experiments/coverage/additionality/rule_1.md) and [the check of the model after it](experiments/coverage/additionality/rule_2.md).
 

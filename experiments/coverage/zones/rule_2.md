@@ -225,7 +225,7 @@ One year for a layer:
 The second program found these places open. They are decided as it read them.
 
 1. A field with an empty text or only spaces is there. Whoever reads the files has to turn a blank field into a missing one, if that is what the source means.
-2. `fine` is only for a body given as a set of pixels. For an outline alone it is refused. `coarse` for a set of pixels takes the squares of the pixels as the outline.
+2. `fine` is only for a body given as a set of pixels. For an outline alone it is refused. `coarse` for a set of pixels takes the squares of the pixels as the outline. With both, a set of pixels is refused when the outline of its squares would be: without a pixel, beyond the range of positions, or more than 2 degrees across.
 3. A river or canal that is an outline is refused for no part, a ring with fewer than 3 corners, or a corner out of range, but not for its width.
 4. A faulty line, river or canal refuses the answer of the body it is given with, also when it is far away.
 5. A stream order or a catchment of -1 is missing, also where the file does not mark it. Other numbers below 0 are present.

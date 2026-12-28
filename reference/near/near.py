@@ -360,6 +360,7 @@ def order_and_catchment(order_map, catchment_map, pick='fine', pixels=None, grid
         check_grid(g)
     if pick == 'fine':
         refuse_unless(pixels is not None, '`fine` needs the pixels of the body')
+        check_outline(squares(pixels, grid))
     else:
         if outline is None:
             outline = squares(pixels, grid)

@@ -1,0 +1,147 @@
+# What a water body or a point lies near
+
+The [rule](../../experiments/coverage/zones/rule_2.md) in Vox, sections 3 to 9 with all arguments: whether a drainage line meets a water body, whether it belongs to a river or a canal, the largest stream order and catchment in it, its best year, the corner farthest from its centre, the nearest water pixel to a point, and the watersheds around a point. These are entries 138, 139, 30, 150, 151, 153 and 154 of the catalogue.
+
+```
+native/near/build.sh               # proves everything in Vox, links the runner and tests it, about 50 s
+native/near/build.sh lean          # also the numbers of number_spec.ml in Lean, for which 3 GB are unpacked and removed again
+python3 native/near/breaks.py      # deliberate mistakes; "breaks.py lean" plants those that Lean has to find
+```
+
+## Input and output
+
+`native/build/near/near IN OUT` writes one line for each line of IN. A line is one question. All numbers are whole, decimal and of any size, with blanks, tabs or returns between them.
+
+**Positions** are whole numbers over a unit `u`, at least 1, which is given first: with `u` = 10^8 the number 7800025000 is 78.00025 degrees. So a decimal number of a file is exact. A binary number is exact with a power of two as unit. `x` stands before `y`.
+
+**Lists** are their count and then their items. A *run* is a list of corners `x y`. A *line* is a list of runs. An *outline* is a list of parts, each a list of rings, each a run, the outer ring first. The first corner need not come again at the end.
+
+| Section | Line |
+|---|---|
+| 3 | `1 u`, lines, bodies |
+| 4 | `2 u D partial pick unnamed`, rivers, canals, bodies. `partial`: 0 plain, 1 unknown. `pick`: 0 nearest, 1 first. `unnamed`: 0 accept, 1 skip. The count -1 is an absent list. A feature is `shape f1 f2 f3` and then a line (`shape` 0) or an outline (1) |
+| 5 | `3 u pick x0 y0 dx dy`, map of orders, map of catchments, bodies. `pick`: 0 fine, 1 coarse, for both maps. The four numbers are the grid of the small pixels. A map is `rows cols x0 y0 dx dy`, then `0` or `1 nodata`, then its numbers row after row. A body is `0` and a list of `row column`, or `1` and an outline |
+| 6 | `4 score layer`, bodies. `score`: 0 lead, 1 sum. `layer`: 0 top, 1 votes. A body is the lists `k`, `kr`, `krz` |
+| 7 | `5 u parts`, bodies. `parts`: 0 all, 1 first |
+| 8 | `6 u x y D need x0 y0 dx dy`, maps. A map is `rows cols` and its codes |
+| 9 | `7 u x y D`, watersheds |
+
+`f1 f2 f3` are name, number and code of a river, or name, code and project of a canal, as numbers that the asker gives to them. -1 is a missing field, a missing share, order, catchment or code.
+
+A line of OUT begins with 0, or it is one number that says why the question is refused. After the 0:
+
+| Section | Numbers |
+|---|---|
+| 3 | for each body `why touch` |
+| 4 | `rivers canals`, 1 when the list was there; for each body `why type index f1 f2 f3 g1 g2 g3 distance sure`. `type`: 0 unknown, 1 river, 2 canal, 3 individual. `f` are the fields of a river, `g` of a canal. `index` counts from 0 |
+| 5 | for each body `why order catchment fits` |
+| 6 | the year of the layer; for each body `year score`. Years count from 0, the oldest |
+| 7 | for each body `why part corner x y distance sure`. Both numbers count from 0, and `x y` are over `u` |
+| 8 | `how reaches sure distance row column x y`. `how`: 1 here, 2 near, 0 none. `x y` are over 2 `u` |
+| 9 | `sure`; for each watershed that is near or refused `index why distance` |
+
+Distances are in millimetres. -1 is none. `why` is 0, or the body is refused and all its other numbers are -1.
+
+| Why | |
+|---|---|
+| 1, 2 | a word that is no whole number; numbers in none of these formats, also an empty line |
+| 3 to 9 | `u` below 1; `D`; the point; `dx` or `dy`; no map; maps of different size; `need` |
+| 10, 11 | lists of shares of different length; a share |
+| 12 to 16 | body: no part or a part without a ring; fewer than 3 corners; a corner, or the centre, out of range; more than 2 degrees; no area |
+| 17 | `fine` for a body that is an outline |
+| 18, 19 | line without a part or a part without a corner; a corner of a line, river or canal out of range |
+| 20, 21 | river or canal as an outline: no part or a part without a ring; fewer than 3 corners |
+
+The first reason that holds is given: for a body its own from 12 on, then those of lines, or of rivers and then canals, each in the order of the list.
+
+The program prints `done` and ends with 0, also when questions were refused. It ends with 3 when a file cannot be read or written, and OUT can then be there in part. It ends with 1 for other words.
+
+## Files
+
+| | |
+|---|---|
+| [number_spec.ml](number_spec.ml), [shape_spec.ml](shape_spec.ml), [rule_spec.ml](rule_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml) | the definition, and the code too where nothing faster is needed |
+| [scan.ml](scan.ml), [quick.ml](quick.ml), [program.ml](program.ml) | reading a line, looking up numbers of maps, and the whole program |
+| [plain_shapes.ml](plain_shapes.ml), [plain_bodies.ml](plain_bodies.ml), [plain_rules.ml](plain_rules.ml), [plain_answers.ml](plain_answers.ml) | the second statement |
+| the `_laws` files, [told.ml](told.ml) | that both say the same. `text_laws.ml`, `read_laws.ml` and `whole_laws.ml` begin with a second statement of their own |
+| [lean](lean) | what the numbers of `number_spec.ml` are in the plane and on the ellipsoid |
+| [edges.ml](edges.ml), [second.py](second.py), [made.py](made.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [breaks.py](breaks.py), [against_reference.py](against_reference.py) | tests |
+| [run.ml](run.ml) | opens files and writes, not proved |
+
+## Proved
+
+**The program gives the definition.** `Program.first` and `Program.next` hand out the output line by line: what was to come is this line and what is to come after it, there is less of it each time, and the end comes when nothing is left. All together is `Text_spec.output` of the characters of the input. All proved code is total: it ends, and raises nothing, as long as there is memory and stack.
+
+**The whole output in other words** (`output_told` in [whole_laws.ml](whole_laws.ml)), for every input. The input is cut into lines, and nothing is lost. The output has as many lines. Line i of the output is right for line i of the input, by `line_says`: it is `1` and some word is no number; or `2` and the numbers are not those of any question; or one reason that holds while no earlier one does; or `0`, no reason holds, and `says` in `plain_answers.ml` holds of the numbers after it. The numbers of an answer are read back from its characters, with one blank between two.
+
+| Section | What `says` says |
+|---|---|
+| all | which number of a line is what; the numbers of body n stand after those of the n bodies before it, and nothing after the last |
+| refused | which part, ring, corner or two corners show the reason, and that no places show an earlier one |
+| 3 | a corner or a side of the body and of the line, by their numbers, that have a point in common; or no two have |
+| 4 | the match is near and counts, and any other that is near and counts comes later, or is farther away. The distance is that of two sides, and no two sides are nearer, or 0 and a corner of one is in the other. When each type is given |
+| 5 | some pixel of the map at a named place has the number, is not missing, and is under the body by inequalities; no such pixel has a larger one. `fits` with a power of 2 |
+| 6 | the year has the largest number, no earlier year has as large a one; for the layer by body or by votes |
+| 7 | the corner is that of an outer ring; none is farther, and none that is earlier is as far |
+| 8 | here: the point is in the pixel and it is water. Near: the pixel is water within D; no other is nearer, and none in an earlier row or column as near. None: no pixel is water within D. `reaches` by the four sides |
+| 9 | each entry is a watershed that is refused or near, in the order of the list; each watershed has an entry or is neither |
+| 4, 7 | the centre from triangles in place of sides, and rounded: an inequality with a half going up |
+| 4, 7, 8, 9 | the scales are those of `number_spec.ml` for the latitude, and `sure` is given out as it is |
+
+**In Lean**, about `number_spec.ml` as written by `translate.py` of [native/zones](../zones), used unchanged. [Results.lean](lean/Results.lean) has the statements.
+
+- For each latitude from -60 to 60 degrees: the bounds for `kx` and `ky` are 2 · 10^-9 mm apart and hold the real value. `sure` says that both have the same nearest whole number, and then the scale is the nearest whole number to the real value. Without `sure` it is within 1/2 + 10^-9.
+- The fraction for a point and a side is the square of the smallest distance, and it is reached. Two sides that cross have a point in common; of two others no points are nearer than one of the ends is. Two sides touch exactly when they have a point in common, with any scales.
+- A point on a side, the ray to the east, comparing two squares, a limit in metres, and the nearest whole number to a root are what the rule says of real numbers.
+
+Lean and Vox are joined by the text of `number_spec.ml` alone: no tool checks that a law in Vox uses a theorem of Lean in the right place.
+
+**Numbers.** All numbers of a question and of the answer are Bigint, without a bound. Machine numbers are only the places of characters in the input and the codes of characters.
+
+**What the second statement shares with the definition.** It uses the types; the functions of `number_spec.ml`, for which Lean is the second statement; `distance`, for the other features of section 4 and for "not near" (what it is, is said by `distance_is`, and for the distance given out in `says` itself); `best_years`, which is said to be right body by body; `part_sides`, `outline_sides` and `shape_sides`, for which `place_in` and `number_of` say that they have each side from corner j to the next, and nothing else; `cut` and `append`, of which `is_cut` says that nothing is lost at the blanks. A mistake in `words_of` and in `read` alike would not be found by a proof: the tables above, the examples and `second.py` are the check on that.
+
+## Tested only
+
+- `run.ml`: `runner_test.py` compares OUT byte for byte for an empty file, 6,000,000 empty lines, lines of 1,000,000 corners and of 300,000 bodies, a map of 1000 by 1000, a longer old output, one file for IN and OUT, a pipe as IN, and a line without an end. It checks exit codes with no room (also when only closing the file fails), a missing file, a folder as a file and other words.
+- The number of each byte: all 256, in three places of a line.
+- 123 examples: all 38 of section 11 of the rule and values on both sides of the limits.
+- 40,000 made-up questions with few small numbers, so that ties and corners on sides are common, against `second.py`, the rule once more in Python with fractions. The same author wrote it.
+- One latitude at which `ky` is so near a half that `sure` is 0.
+- `effects.py` changes each number of 13 questions alone. Each changes an answer, but for those below.
+- `against_reference.py` compares every number of the answers with [reference/near](../../reference/near), a second program that another author wrote from the rule alone: 44,734 made-up questions with three seeds, no difference. At first 4 answers of 14,942 differed, all of section 5: the rule did not say whether a body of pixels beyond 180 degrees east is refused with `fine`. The rule says it since then. Of ten mistakes planted in the second program, nine show as differences, and one stops it.
+- `breaks.py` plants mistakes and says which tool rejects each: 144 in the definition, and in the code too where that is apart, and 24 in the code or the definition alone, are rejected by Vox; 24 in `number_spec.ml` by Lean; 19 in `run.ml` by `runner_test.py`; 8 steps on trust, changes of the array library or failures of `trusted.py` by `build.sh`. Four changes that are no mistake are accepted. A proof that fails does not show that the law is false.
+- Real data of Chintamani against `second.py`, once, by a script that is not kept here: best years of 2,676 water bodies with seven and nine years, their farthest corners with `all` and `first`, and the 114 watersheds around 60 points. No line differs. For sections 3 and 4 the borders of 12 watersheds stood in for lines and rivers, with 25 and 12 bodies: no line differs. Sections 5 and 8 have seen no real map
+
+### Numbers that do not change the answer
+
+| Number | Why the rule wants that |
+|---|---|
+| fields of a feature that is not the match | only those of the match are copied. With `skip`, the first two decide whether it counts |
+| third field of a feature, with `skip` | a name or a number is enough |
+| number of a large pixel that is not under the body | it is not asked for |
+| corner of the grid of small pixels, for an outline | the outline has its own positions. `dx` and `dy` are still refused when below 1 |
+| corner of a map without water, unless `reaches` changes | there is nothing to be near |
+| code of a pixel in one map, while the number of maps with water stays on the same side of `need` | only `need` decides |
+
+A test with 13 questions does not show that a number matters in every question where it should. The second statement does.
+
+## How the rule was read
+
+1. `pick` of section 5 is "for each map alone". Here one `pick` holds for both maps of a question; two questions give the other cases.
+2. `kx` and `ky` in section 4 and 7 are taken at the centre after it is rounded to 10^-9 degrees.
+3. All bodies of a question in section 6 have their own number of years, and year i is the same year for all: counted from the oldest.
+4. A body without a pixel has no part, reason 12.
+5. Without a best year the score is -1. The rule gives none.
+6. A faulty river refuses a body also with `unnamed` = `skip`, when it would not count.
+7. `reaches` and `sure` are given also when the point is in water or nothing is near.
+
+## Not said
+
+- That the time is short. For each pair of a side of a body and a side of a line, touching takes about 0.6 µs and a distance 1.7 µs, so 10 million pairs take 6 s and 17 s. There is no index: for a whole tehsil the caller should leave out features that are farther away than D can reach, which changes `index` and may hide a faulty one, and cut maps to a window. Nine maps of 1000 by 1000 take 2 s and 0.8 GB. A single number of n digits takes time that grows with n².
+- That memory and stack are enough. `run.ml` lets the stack grow.
+- That the rule is what the team wants or what CoRE Stack does, and that the flat map is near enough to the ground: the rule states both.
+- That the positions, fields and maps in a question are those of a file. Whoever writes the questions has to see to it.
+
+## Trusted
+
+Vox and Z3; Lean and Mathlib; `translate.py`; the array library of Vox with its view of a string, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. `build.sh` ends with an error when [trusted.py](../trusted.py) does not finish or finds another step in this folder or in the shared files of `order.txt`, and the compiler makes an error of a trusted primitive in this folder.
