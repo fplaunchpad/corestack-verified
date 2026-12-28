@@ -195,11 +195,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 193,deforestation-density-map,forest additionality,proved,completions,partly,0
 194,adjusted-density-allocation,forest additionality,proved,D,more general,0
 195,annual-expected-deforestation,forest additionality,proved,D,more general,0
-196,thiessen-evaluation-cells,forest additionality,open,,partly,0
-197,cell-deforestation-residual,forest additionality,open,,more general,0
+196,thiessen-evaluation-cells,forest additionality,proved,judged,partly,0
+197,cell-deforestation-residual,forest additionality,proved,judged,more general,0
 198,model-fit-statistics,forest additionality,outside,,outside,0
-199,deforestation-review-code,forest additionality,open,,own rule only,0
-200,predicted-versus-observed-loss-area,forest additionality,open,,more general,0
+199,deforestation-review-code,forest additionality,proved,judged,own rule only,0
+200,predicted-versus-observed-loss-area,forest additionality,proved,judged,more general,0
 201,observed-afforestation-area,forest additionality,proved,class_areas,unchanged,0
 202,dem-slope-degrees,forest additionality,partly,,absent,0
 203,distance-to-target-value,forest additionality,proved,completions,absent,0

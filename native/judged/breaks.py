@@ -3,7 +3,7 @@
 
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and one of the files of laws
 has to fail. CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not proved, and runner_test.py has to fail. TESTS: in the
-code, where the proofs accept it, as they say nothing of the stack; there a test has to fail. BUILD: a step taken on trust, a theorem
+code, where the proofs accept it, as they say nothing of time and of the stack; there a test has to fail. BUILD: a step taken on trust, a theorem
 that raises or never ends, or a step at the start of the program, in a copy of the sources, which build.sh has to refuse. All need a finished build.sh, whose files are used again where a change cannot
 reach them. Two run at a time.
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
@@ -113,6 +113,8 @@ READ, CLOSE = 'In_channel.with_open_bin file In_channel.input_all', 'numbers (Pr
 # The bytes of a larger file are altered: [n] is the number of pixels.
 def altered(test, other): return [('run', READ, f'(let s = {READ} in if String.length s <= 5000 then s else let n = (String.length s - 136) / 24 in String.mapi (fun i c -> if {test} then {other} else c) s)')]
 RUNNER = {
+ 'the input is cut at the largest size': [('run', READ, f'(let s = {READ} in String.sub s 0 (min 402_653_320 (String.length s)))')],
+ 'OUT is removed after an exception': [('run', 'close_out_noerr stdout; exit 3', 'close_out_noerr stdout; (match Sys.argv with [| _; _; out |] -> (try Sys.remove out with _ -> ()) | _ -> ()); exit 3')],
  'an error in saying ends with 2': [('run', 'try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')], 'words are said again at the end': [('run', 'with _ -> close_out_noerr stderr', 'with _ -> ()')],
  'early is ignored in larger files': altered('136 + 12 * n <= i && i < 136 + 16 * n', "'\\000'"), 'the density 7 is 8 in larger files': altered("136 + 20 * n <= i && c = '\\007'", "'\\008'"), 'the arrays print a line': [('run', 'let rows = Fill.blank', 'let () = print_endline "made" in let rows = Fill.blank')],
  'a refusal ends with 0': [('run', 'close_out stdout; exit 2', 'close_out stdout; exit 0')], 'other words end with 0': [('run', 'say "judged IN OUT"; exit 1', 'say "judged IN OUT"; exit 0')], 'an exception ends with 2': [('run', 'close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 2')],
@@ -123,8 +125,10 @@ RUNNER = {
  'an old file is kept behind': [('run', 'open_out_bin out in', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out in')], 'the length is asked first': [('run', READ, 'In_channel.with_open_bin file (fun ch -> really_input_string ch (in_channel_length ch))')],
  'a part of a large file': [('run', READ, f'(let s = {READ} in String.sub s 0 (min 20_000_000 (String.length s)))')], 'no page': [('run', 'lines (Program.first_line (ghost_ b)); close_out stdout)', 'ignore lines)')],
 }
-# Steps with something left to do after the call, which fills the stack on a large map. What is left never changes the result, but the compiler cannot know it.
+# The first takes far too long on many cells, of which the proofs say nothing either. The others are steps with something left to do after the call, which fills the stack on a large map. What is left never changes the result, but the compiler cannot know it.
 TESTS = {
+ 'the largest size anew for each cell': [(K, '(if kept_of (ghost_ b) uncut t full (size_of (ghost_ b) a i) (ghost_ i) then k + 1 else k) end',
+   '(let t = (ghost_ (largest_def b 0; found_def b 0); tops_of (ghost_ b) a n 0 0 0).top_ in if kept_of (ghost_ b) uncut t full (size_of (ghost_ b) a i) (ghost_ i) then k + 1 else k) end')],
  'the values fill the stack': [(IN, 'then map_right_of s j m (ghost_ all) (n - 1) else false', 'then (let t = map_right_of s j m (ghost_ all) (n - 1) in if n < 0 then false else t) else false')],
  'the cells fill the stack': [(K, 'kept_all (ghost_ b) uncut t full a n (i + 1) (if kept_of (ghost_ b) uncut t full (size_of (ghost_ b) a i) (ghost_ i) then k + 1 else k) end', 'let r = kept_all (ghost_ b) uncut t full a n (i + 1) (if kept_of (ghost_ b) uncut t full (size_of (ghost_ b) a i) (ghost_ i) then k + 1 else k) in if i < 0 then 0 else r end')],
  'the page fills the stack': [(P, 'let t = cell_out (ghost_ b) m n (c + 1) in', 'let t = cell_out (ghost_ b) m n (c + 1) in let t = if c < 0 then { t with chars = [] } else t in')],
@@ -136,8 +140,16 @@ BUILD = {'an own file': ('native/judged/keep.ml', UNTRUE, None), 'a file of laws
  'library/fill.ml': ('native/library/fill.ml', UNTRUE, None), 'land_cover_years/digits.ml': ('native/land_cover_years/digits.ml', UNTRUE, None), 'the array library': ('.tools/vox/verification/library/vox_iarray.ml', UNTRUE, 'the array library of Vox has changed'),
  'trusted.py': ('native/trusted.py', ('import pathlib', 'raise SystemExit("no")\nimport pathlib'), 'trusted.py did not finish'),
  'a last theorem that raises': ('native/judged/whole_laws.ml', FALSE, None), 'the contract is false and raises': ('native/judged/whole_laws.ml', ('let (everything @ total) (s : string) (r : {r : rooms | has_room (plan s) r}) :', 'let everything (s : string) (r : {r : rooms | has_room (plan s) r}) : {o : output | o.page_ === []} = raise Not_found\nlet (everything_else @ total) (s : string) (r : {r : rooms | has_room (plan s) r}) :'), None),
- 'a theorem in the code that raises': ('native/judged/keep.ml', FALSE.replace('Input_spec.', ''), 'not total: keep last'), 'a theorem in the code that runs for ever': ('native/judged/place.ml', 'let rec last (x : int) : {u : unit | x = 0} = last x', 'not total: place last'), 'a constant theorem that raises': ('native/judged/program.ml', 'let last : {n : int | n = n + 1} = raise Not_found', 'not total: program last'),
- 'the program ends before it starts': ('native/judged/program.ml', 'let () = if Array.length Sys.argv = 9 then exit 2', 'not total: program does'), 'blank prints': ('native/library/fill.ml', ('  fun n v -> (Iarray', '  fun n v -> if n = 77 then print_endline "refused pixels"; (Iarray'), 'the text of blank has changed')}
+ 'a theorem in the code that raises': ('native/judged/keep.ml', FALSE.replace('Input_spec.', ''), 'not total: keep last', 'marks'), 'a theorem in the code that runs for ever': ('native/judged/place.ml', 'let rec last (x : int) : {u : unit | x = 0} = last x', 'not total: place last', 'marks'), 'a constant theorem that raises': ('native/judged/program.ml', 'let last : {n : int | n = n + 1} = raise Not_found', 'not total: program does something at the start, a constant', 'marks'),
+ 'the program ends before it starts': ('native/judged/program.ml', 'let () = if Array.length Sys.argv = 9 then exit 2', 'not total: program does', 'marks'), 'blank prints': ('native/library/fill.ml', ('  fun n v -> (Iarray', '  fun n v -> if n = 77 then print_endline "refused pixels"; (Iarray'), 'not total: fill blank is another function', 'marks'),
+ 'a step without a name in a module': ('native/judged/place.ml', ('module Exact = struct\n', 'module Exact = struct\n  let () = if Sys.file_exists "stop" then exit 2\n'), 'not total: place does something at the start, a let without a name', 'marks'),
+ 'a pair at the start': ('native/judged/keep.ml', 'module Inner = struct let (_, _) = 1, exit 2 end', 'not total: keep does something at the start, a let without a name', 'marks'),
+ 'a constant in a module that prints': ('native/judged/keep.ml', 'module Inner = struct\n  let one =\n    print_newline (); fun (x : int) -> x\nend', 'not total: keep does something at the start, a constant', 'marks'),
+ 'a second blank': ('native/library/fill.ml', "let blank : ('a : immutable_data). (n : {n : int | 0 <= n}) -> (v : 'a) @ immutable total -> {r : 'a iarray | Iarray.length r = n} =\n  fun n v -> if n = 77 then print_newline (); (Iarray.init : int -> local_ (int -> 'a) -> 'a iarray) n (fun _ -> v)", 'not total: fill blank is made 2 times', 'marks'),
+ 'a compiler that accepts everything': ('native/judged/keep.ml', '(* *)', 'not the known compiler or solver', 'VOX'), 'a script that accepts everything': ('native/areas/voxc', ('-extension refinement_types', '-smt-assume-verified -extension refinement_types'), 'not the known compiler or solver'),
+ 'a solver of another kind': ('native/judged/keep.ml', '(* *)', 'not the known compiler or solver', 'z3'),
+ 'a file of laws that is gone': ('native/judged/build.sh', ('read_laws refusal_laws point_laws', 'read_laws refusal_laws'), 'Unbound module', 'gone'),
+ 'OUT is not made absolute': ('native/judged/build.sh', ('; out=$(cd "$out" && pwd)', ''), 'No such file or directory', 'OUT')}
 
 ORDER = [m for k in ('trusted', 'library', 'years', 'zones', 'trees', 'code', 'laws') for m in names(k)]; PROVED = [m for m in ORDER if m not in names('trusted')]
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
@@ -191,7 +203,7 @@ def tested(kind, name, changes):
 
 def build(kind, name, change):
     """build.sh on a copy of all the sources that it reads, with one change. Without words of its own it has to name the file."""
-    file, text, want = change; top = built / 'breaks' / re.sub(r'\W', '_', kind + name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True)
+    file, text, want, *more = change; top = built / 'breaks' / re.sub(r'\W', '_', kind + name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True)
     for d in ('judged', 'trees', 'library', 'land_cover_years', 'zones', 'areas'): shutil.copytree(native / d, copy / d, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(native / 'trusted.py', copy); shutil.copytree(native.parent / '.tools/vox/verification/library', top / '.tools/vox/verification/library')
     old = (top / file).read_text()
@@ -199,9 +211,16 @@ def build(kind, name, change):
     elif text[0] in old: new = old.replace(*text, 1)
     else: raise SystemExit(f'{name}: {file} has no "{text[0]}"')
     (top / file).write_text(new); want = want or file + ':'
-    compiler = os.environ.get('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt'))
-    r = subprocess.run([copy / 'judged/build.sh'], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != 'OUT'} | {'VOX': compiler, 'ONLY': 'proof'}); shutil.rmtree(top)
-    said = next((l for l in r.stdout.split('\n') if want in l), None); good = r.returncode != 0 and said is not None
+    compiler = os.environ.get('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); env = {k: v for k, v in os.environ.items() if k != 'OUT'} | {'VOX': compiler, 'ONLY': 'proof'}
+    def script(name, *words): p = top / name; p.write_text('#!/bin/sh\nexec "' + '" "'.join(words) + '" "$@"\n'); p.chmod(0o755); return str(p)
+    if more == ['VOX']: env['VOX'] = script('ocamlopt', compiler, '-smt-assume-verified')
+    if more == ['z3']: script('z3', shutil.which('z3')); env['PATH'] = f'{top}:{env["PATH"]}'
+    if more == ['marks']: (copy / 'trusted.py').write_text('print("0 allowed, 0 not allowed")\n')  # may refuse the same, and then marks.py would not be asked
+    if more == ['OUT']: env |= {'OUT': 'here', 'ONLY': ''}
+    if more == ['gone']:  # the folder has all compiled files of the last build
+        (copy / 'judged/point_laws.ml').unlink(); shutil.copytree(built, copy / 'build/judged_proof', ignore=shutil.ignore_patterns('breaks'))
+    r = subprocess.run([copy / 'judged/build.sh'], capture_output=True, text=True, env=env, cwd=top); shutil.rmtree(top)
+    said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None); good = r.returncode != 0 and said is not None
     return good, f'{kind} {name}: ' + ('build.sh, ' + said[:120] if good else 'NOT REFUSED ' + (r.stdout + r.stderr)[-300:])
 
 if __name__ == '__main__':

@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory() as t:
     i.write_bytes(good)
     for call in ((), (i,), (i, o, 'more')): check(f'{len(call)} words', (run(*call), o.exists()), ((1, b'', True), False))
     check('no such file', (run(t / 'none', o), o.exists()), ((3, b'', True), False)); check('a folder to read', (run(t, o), o.exists()), ((3, b'', True), False))
+    o.write_bytes(b'before'); check('no such file, and a file OUT from before', (run(t / 'none', o), bytes_of(o)), ((3, b'', True), b'before')); o.unlink(missing_ok=True)
     check('a folder to write', run(i, t), (3, b'', True)); check('no folder to write in', run(i, t / 'none' / 'out'), (3, b'', True))
     # Standard error that is closed, full or not read: the codes are the same. The signal comes before the exception where the system sends one.
     i.write_bytes(good); r, unread = os.pipe(); os.close(r); full = open(t / 'said', 'wb')
@@ -101,4 +102,7 @@ with tempfile.TemporaryDirectory() as t:
     check('the most pixels', (code, err, page.decode()), (0, False, f'side 4000\nfound 4\nkept 1\ncell 1 1 1 {2096**2}\nresidual 1 {2096**2} {P} {2096**2 * P} {(2096**2 - 1) * P}\nunjudged 0\neligible {n * P}\nobserved {P}\npredicted {n * P}\n'
           f'difference {(n - 1) * P}\nerror {(n - 1) * 10**6}\nobserved_share 0\npredicted_share 1000000\n'))
     check('the most pixels, maps', out == none * s * 2000 + row * 2096 + one * (n - 2) + words(3, 1), True)
+    # One byte more than the largest file that is accepted: all of it is read.
+    with open(i, 'ab') as f: f.write(b'\0')
+    check('the most pixels and one byte more', run(i, o), (2, b'refused length\n', False))
 print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)

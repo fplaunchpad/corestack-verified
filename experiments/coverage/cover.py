@@ -50,6 +50,7 @@ for i in '''waterbody-polygons-from-lulc mws-centroid waterbody-area-choice zoi-
 for i in '''watershed-specific-yield-whole-area watershed-specific-yield-known-part aquifer-composition soge-largest-overlap aez-zone-overlap-selection exact-overlap-weighted-mean farm-cropping-intensity agroecological-zone-choice mws-village-overlap'''.split(): where[i] = ('proved', 'overlaps')
 for i in '''p-minus-pet baseline-zscore tree-mask-temporal-correction contiguous-forest-period normal-year-kndvi-baseline hazard-event-year-selection signed-resistance-resilience resistance-resilience-classes mean-hazard-class hazard-class-area-per-watershed-year multi-year-fire-images'''.split(): where[i] = ('proved', 'hazards')
 for i in '''glc-forest-nonforest modal-tree-mask forest-fringe-ring tree-in-shrubland-context context-temporal-mode tree-masked-canopy-layers overall-tree-change-merge snap-and-mode-resample-10-to-25m large-tree-patch-classification tree-patch-change-code'''.split(): where[i] = ('proved', 'trees')
+for i in '''thiessen-evaluation-cells cell-deforestation-residual deforestation-review-code predicted-versus-observed-loss-area'''.split(): where[i] = ('proved', 'judged')
 PARTLY = {136, 140, 142, 185, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

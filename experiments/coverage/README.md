@@ -4,9 +4,9 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 160 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), 9 [water use of a pixel](../../native/water_use/README.md), 6 [zones around water bodies](../../native/zones/README.md), 9 [the area that two shapes share](../../native/overlaps/README.md), 11 [the stress of rain and fire on a forest](../../native/hazards/README.md), and 10 [maps of trees, patches and fringes](../../native/trees/README.md) |
+| Proved | 164 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), 9 [water use of a pixel](../../native/water_use/README.md), 6 [zones around water bodies](../../native/zones/README.md), 9 [the area that two shapes share](../../native/overlaps/README.md), 11 [the stress of rain and fire on a forest](../../native/hazards/README.md), 10 [maps of trees, patches and fringes](../../native/trees/README.md), and 4 [expected loss of forest against the loss that was seen](../../native/judged/README.md) |
 | Partly | 29 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
-| Open | 114 | can be proved with what we know |
+| Open | 110 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -32,6 +32,8 @@ The catalogue was made by model agents, and entries that describe the same share
 **Eleven more, 28 December 2026.** Entries 164, 169, 172, 173, 176 to 181 and 204 say how a forest stands rain, wind, drought and fire ([native/hazards](../../native/hazards/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions on a stand-in for Earth Engine, with made-up pixels. They agree but for one difference that we chose: the code gives the worst class to an event without a value, and the rule gives none. No published map has been compared.
 
 **Ten more, 28 December 2026.** Entries 182, 206, 207, 209, 210, 212, 213 and 216 to 218 are maps of trees: patches, the ring around them, trees among shrubs, canopy and change ([native/trees](../../native/trees/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions on made-up maps, except for the vote of 210, where the stand-in for Earth Engine does the work. Entry 215 stays in part: the program has no mode for it. No published layer has been compared.
+
+**Four more, 28 December 2026.** Entries 196, 197, 199 and 200 set the expected loss of forest against the loss that was seen, in large cells and for the whole district ([native/judged](../../native/judged/README.md)). Two reviewers have attacked them, and a program by another author agrees on 15,048 made-up cases. In the second review none of 20 changes to definition and code together passed the proofs. They say that the figures follow the rule, and not that the model of the loss is good.
 
 ## When is an entry covered?
 
