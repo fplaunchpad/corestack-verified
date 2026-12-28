@@ -43,6 +43,7 @@ for i in '''watershed-rasterise nearest-neighbour-alignment standard-meteorologi
 for i in '''scs-curve-number-lookup kharif-area-sown-percent lulc-class-area cropped-area-by-season-count
   standardised-tpi deforestation-density-map distance-to-target-value distance-to-feature-raster'''.split(): where[i] = ('proved', 'completions')
 for i in '''stream-order-area-percent ever-cropped-area cropping-intensity observed-afforestation-area fringe-loss-and-degradation-area tree-in-shrubland-transition-area tree-class-area-per-watershed crop-and-tree-cover-area categorical-class-area ever-class-union-area'''.split(): where[i] = ('proved', 'class_areas')
+for i in '''lulc-hierarchical-merge lulc-pre-2017-extension lulc-background-year-fill lulc-v3-sandwich-correction lulc-v3-first-year-correction lulc-v4-grouping-flip-table lulc-v4-singlet-correction lulc-v4-doublet-correction lulc-v4-subclass-restoration lulc-v4-incremental-correction lulc-v4-nodata-rule'''.split(): where[i] = ('proved', 'land_cover_years')
 PARTLY = {136, 140, 142, 185, 235, 287, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

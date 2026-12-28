@@ -150,6 +150,7 @@ The step from text to number, such as `8 - 18%` to 0.18, is another entry ([#898
 
 - **Share of each rock**: by section 5. Polygons of the same rock count together, and a place once.
 - **None**: the open share, `(A - C) / A`. *Code*, Earth Engine: 1 minus the sum, at least 0. Local: only polygons with a blank name, so land without a map is not reported ([#383](https://github.com/fplaunchpad/core-stack-backend/issues/383)).
+- **Double**: the share `D / A` by section 5, of places that two rocks have both.
 - **Dominant**, `by`: `rock`: the largest by section 6. `polygon`: the rock of the largest single polygon that has a rock. **CHOICE**: *code*: `polygon` ([#400](https://github.com/fplaunchpad/core-stack-backend/issues/400)). Recommended: `rock`.
 - **Class**: `Alluvium` if the dominant rock is alluvium, `Hard-Rock` if it is another, `No Data` if there is none.
 
@@ -204,7 +205,7 @@ A year without a map is not given. *Code*: this and all later years are empty, o
 
 ## 13. Villages of a watershed
 
-The key is the number of the village; 0 is not a village. Section 5 gives the villages that a watershed meets, with area and share. For [`native/villages`](../../../native/villages/README.md) the areas go to the nearest whole m², and pairs with 0 m² are left out. Watersheds and villages have to be measured with the same rule. Then fact 2 of section 3 gives what that program asks for: no overlap is larger than its watershed or its village.
+The key is the number of the village; 0 is not a village. Section 5 gives the villages that a watershed meets, with area and share. For [`native/villages`](../../../native/villages/README.md) the areas go to the nearest whole m², and pairs with 0 m² are left out. The double share `D / A` of section 5 is a result too, of all regions, also those with 0 m². Watersheds and villages have to be measured with the same rule. Then fact 2 of section 3 gives what that program asks for: no overlap is larger than its watershed or its village.
 
 *Code*: area in ha = share in degrees times the stored area, two decimals, and only the last polygon of a village ([#585](https://github.com/fplaunchpad/core-stack-backend/issues/585)).
 

@@ -2,7 +2,7 @@
 
 The research question sets the order: can a small library of reusable specs keep independent implementations of an environmental model faithful to one definition?
 
-## Priorities (updated 2026-12-28 12:06 IST)
+## Priorities (updated 2026-12-28 12:31 IST)
 
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
@@ -11,10 +11,10 @@ The research question sets the order: can a small library of reusable specs keep
 ### To do
 - [ ] P2 (KC: later) Draft one page for the CoRE Stack team with the 20 faults that change published figures the most. The fork has more issues and pull requests than anyone will read.
 - [ ] P2 Take the area sown and the usual area over the pixels with data in all the years compared, if KC agrees. One 10 m pixel without data in the first eight years makes the area sown normal in every season. None in Chintamani.
-- [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 97 proved, 36 in part, 170 open, 48 that depend on satellite images or a classifier and can only be covered in part.
+- [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 108 proved, 36 in part, 159 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). The first now also has the [drought indices from rain and images](native/source/season/README.md), and the [ground area of a pixel](native/ground/README.md) is proved. The third now starts at the [heights of the land](native/source/relief/README.md). The [bounds of the gamma distribution](native/gamma/README.md) are now worked out inside the SPI, and the [ground area](native/source/grounded/README.md) inside all three. The area is inside the third too, and the week of onset and the cropland pixels inside the first. Left: both layers of the first put together, reviews, and reports.
 - [ ] P1 Test whether an independent satellite embedding (TESSERA) shows where the land cover map is wrong, and carry the doubt into the figures: the proved programs give a range for each watershed instead of one number. Start with one window of farmland, a blind sample judged from images, and the map before and after the correction over the years. Waits for: the answer of Smayan in #fpl-esg.
-- [ ] P1 (KC) Test whether TESSERA finds the errors of the land cover maps against a field survey, better than random choice, map v3 against v4, Sentinel or position ([pilot](experiments/rabi_pilot/README.md)). State: a first exploratory run on 508 fields does not separate the season from the place. Next: a written protocol. Waits for: KC's yes to about 1.2 GB of TESSERA v1.1.
+- [ ] P1 (KC) Test whether TESSERA finds the errors of the land cover maps against a field survey, better than random choice, map v3 against v4, Sentinel or position ([pilot](experiments/rabi_pilot/README.md)). State: a first exploratory run on 508 fields does not separate the season from the place. Next: a written protocol. KC said yes to the download on 28 December.
 - [ ] P2 Say for each proved calculation where its definition comes from: a published equation with its citation, a published procedure, or only the code. Then record with each run the hashes of its inputs, its options and the version of the program.
 - [ ] P2 Prove a reader of GeoJSON. Most holes in the first reviews are in reading and writing, and every proof starts after the file is read.
 - [ ] P2 Finish the calculations that are proved in part ([counted](experiments/coverage/counted.csv), [joins](experiments/coverage/joins.csv)). Several lack one sum or product.
@@ -37,15 +37,17 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Second review: [land cover over the years](native/land_cover_years/README.md) and [rain to wells](native/wells/README.md).
-- Last repair after the second review: [water use of a pixel](native/water_use/README.md).
-- Repair after the first review: [the area that two shapes share](native/overlaps/README.md). [Zones around water bodies](native/zones/README.md) are repaired and are being checked before their second review.
+- Second review: [zones around water bodies](native/zones/README.md).
+- Last repair after the second review: [rain to wells](native/wells/README.md). [Water use of a pixel](native/water_use/README.md) is repaired and is being checked.
+- Repair after the first review: [the area that two shapes share](native/overlaps/README.md).
+- Download of TESSERA v1.1 for 2021 and 2022 around all surveyed fields, about 1.1 GB.
 - Waits for the zones: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-28 Proved eleven calculations of [land cover over the years](native/land_cover_years/README.md), versions 3 and 4 among them (tag `land-cover-years-v3`).
 - [x] 2026-12-28 Proved ten calculations of [areas of groups of classes](native/class_areas/README.md), cropping intensity among them (tag `class-areas-v3`).
 - [x] 2026-12-28 One [search](native/trusted.py) lists every step that the proofs take on trust, in all folders. Two second reviews had silenced the warning about such a step. No committed proof does, and every allowed step is a character's code, a length, a tested read, or outside the proofs.
 - [x] 2026-12-28 Took [eight calculations](native/completions/README.md) from proved in part to proved (tag `completions-v3`).

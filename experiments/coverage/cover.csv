@@ -93,17 +93,17 @@ number,id,area,status,pipeline,needs,only_earth_engine
 91,seasonal-water-label,land cover map,outside,,outside,1
 92,water-ndwi-cleaning,land cover map,outside,,outside,1
 93,cropping-frequency-nearest-centroid,land cover map,outside,,outside,1
-94,lulc-hierarchical-merge,land cover map,open,,more general,1
-95,lulc-pre-2017-extension,land cover map,open,,partly,1
-96,lulc-background-year-fill,land cover map,open,,absent,1
-97,lulc-v3-sandwich-correction,land cover map,open,,absent,1
-98,lulc-v3-first-year-correction,land cover map,open,,absent,1
-99,lulc-v4-grouping-flip-table,land cover map,open,,more general,0
-100,lulc-v4-singlet-correction,land cover map,open,,absent,0
-101,lulc-v4-doublet-correction,land cover map,open,,absent,0
-102,lulc-v4-subclass-restoration,land cover map,open,,partly,0
-103,lulc-v4-incremental-correction,land cover map,open,,partly,0
-104,lulc-v4-nodata-rule,land cover map,open,,more general,0
+94,lulc-hierarchical-merge,land cover map,proved,land_cover_years,more general,1
+95,lulc-pre-2017-extension,land cover map,proved,land_cover_years,partly,1
+96,lulc-background-year-fill,land cover map,proved,land_cover_years,absent,1
+97,lulc-v3-sandwich-correction,land cover map,proved,land_cover_years,absent,1
+98,lulc-v3-first-year-correction,land cover map,proved,land_cover_years,absent,1
+99,lulc-v4-grouping-flip-table,land cover map,proved,land_cover_years,more general,0
+100,lulc-v4-singlet-correction,land cover map,proved,land_cover_years,absent,0
+101,lulc-v4-doublet-correction,land cover map,proved,land_cover_years,absent,0
+102,lulc-v4-subclass-restoration,land cover map,proved,land_cover_years,partly,0
+103,lulc-v4-incremental-correction,land cover map,proved,land_cover_years,partly,0
+104,lulc-v4-nodata-rule,land cover map,proved,land_cover_years,more general,0
 105,pixel-area-grid,shared helpers,proved,first,more general,0
 106,lulc-class-area,land cover map,proved,completions,more general,0
 107,then-now-mode,change of land cover,proved,change,absent,0
