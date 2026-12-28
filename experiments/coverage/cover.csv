@@ -37,16 +37,16 @@ number,id,area,status,pipeline,needs,only_earth_engine
 35,monthly-composite-mean,evapotranspiration,outside,,outside,1
 36,pet-monthly,evapotranspiration,outside,,outside,1
 37,monthly-gap-fill-45-day,evapotranspiration,outside,,outside,1
-38,annual-total-from-daily-rates,evapotranspiration,open,,more general,1
-39,annual-mean-of-months,evapotranspiration,open,,more general,1
-40,crop-month-index,evapotranspiration,open,,more general,1
-41,gpp-light-use-efficiency,evapotranspiration,open,,partly,1
-42,biome-parameter-lookup,evapotranspiration,open,,more general,1
+38,annual-total-from-daily-rates,evapotranspiration,proved,water_use,more general,1
+39,annual-mean-of-months,evapotranspiration,proved,water_use,more general,1
+40,crop-month-index,evapotranspiration,proved,water_use,more general,1
+41,gpp-light-use-efficiency,evapotranspiration,proved,water_use,partly,1
+42,biome-parameter-lookup,evapotranspiration,proved,water_use,more general,1
 43,landsat-clean-ndvi,evapotranspiration,outside,,outside,1
-44,moisture-adequacy-30m,evapotranspiration,open,,more general,1
-45,relative-water-deficit,evapotranspiration,open,,own rule only,1
-46,water-use-efficiency,evapotranspiration,open,,more general,1
-47,drought-return-period-and-intensity,evapotranspiration,open,,more general,1
+44,moisture-adequacy-30m,evapotranspiration,proved,water_use,more general,1
+45,relative-water-deficit,evapotranspiration,proved,water_use,own rule only,1
+46,water-use-efficiency,evapotranspiration,proved,water_use,more general,1
+47,drought-return-period-and-intensity,evapotranspiration,proved,water_use,more general,1
 48,standard-meteorological-weeks,drought,proved,joins,more general,0
 49,modis-composite-window-weights,drought,proved,joins,more general,0
 50,monsoon-onset-zone-percentile,drought,open,,partly,1
