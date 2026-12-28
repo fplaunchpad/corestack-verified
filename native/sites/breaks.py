@@ -2,7 +2,8 @@
 BOTH: in the definition, and in the code where that says it again. A proof behind the definition has to fail, not a type.
 CODE: in the code alone. A proof has to fail there.
 LOOSE: in the second statement, which then says less or something else. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition, the code and the second statement alike, so that every proof holds. examples.py has to find it.
+ALIKE: in the definition, the code, the second statement and the laws between them alike, so that all of these fit together. A law in contract.ml that
+says what the words of the second statement mean has to fail.
 SAME: another way to write the same. Everything has to pass.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
@@ -10,6 +11,7 @@ BUILD: a step on trust, a law that is not total or says less, a file that is lef
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 SETTINGS: a setting or an old file that could change the answer does not when build.sh is as it is, and does without its line for it.
 LEAN: in the bounds of the aspect or in their proofs. lean/check.py has to fail.
+HOME: the same with a Lean that accepts all in the place where HOME points to.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
 import os, pathlib, re, shutil, subprocess, sys, threading
@@ -93,17 +95,28 @@ RUN = {
  'the signal of a closed pipe': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;\n', '')), 'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 200_000_000 then String.sub s 0 200_000_000 else s)')), 'OUT can be read by its owner only': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] 0o600 out')), 'a longer file from before': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_binary ] 0o666 out')), 'a - is standard input': u((READ, '(if file = "-" then In_channel.input_all stdin else ' + READ + ')')), 'nothing is said at the end': u(('print_endline "done"; ', '')), 'an unwritten rest is lost': u(('close_out to_; ', 'close_out_noerr to_; ')),
 }
 TESTS = {'listed is forgotten': ('effects', question('if before then { figure', 'if true then { figure')), 'the weight of a class is forgotten': ('effects', cc('{ v; w } :: h.l', '{ v; w = 1 } :: h.l')), 'the sizes of the rows are forgotten': ('effects', ac('(number_of s (7 + j.h + r))', '30_000')),
- 'a half, made up': ('runner_test', pixel(NEAREST, '(Bigint.sub (Bigint.add (Bigint.mul 2Z a) b) 1Z) (Bigint.mul 2Z b)\n')), 'the bounds are not sure below 10^-6': ('runner_test', part_of('bounds_spec')('= 6_100Z', '= 6_100_000_000_000_000Z')), 'the bounds are always sure': ('runner_test', kc('let sure = high = 90_000 ||', 'let sure = true ||'))}
+ 'a half, made up': ('runner_test', pixel(NEAREST, '(Bigint.sub (Bigint.add (Bigint.mul 2Z a) b) 1Z) (Bigint.mul 2Z b)\n')), 'the bounds are not sure below 10^-6': ('runner_test', part_of('bounds_spec')('= 6_100Z', '= 6_100_000_000_000_000Z')), 'the bounds are not sure at 1.004 * 10^-9': ('examples', part_of('bounds_spec')('= 6_100Z', '= 15_500_000_000_000Z')),
+ 'the bounds have no upper end': ('examples', part_of('bounds_spec')(' && (s = 90_000Z || not (reaches s n d))', '') + kc('x + 1 <= v - 1 && (s = 0', '(s = 0')), 'the bounds are always sure': ('runner_test', kc('let sure = high = 90_000 ||', 'let sure = true ||'))}
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/sites/'
 FALSE = '\nlet last (b : Number_spec.bytes) : {u : unit | Iarray.length b = 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
 # off: trusted.py finds nothing; fake: a program of this name that accepts all; words: what is typed behind build.sh
 LISTED = 'order.txt has other files than build.sh'; ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; W = D + 'whole_laws.ml'; OFF = dict(off=True); CONTRACT = 'File "contract.ml"'
+PATHS = 'PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin; export PATH\n'; S = D + 'build.sh'
+# The second statement of six questions of seven made empty, with its proofs.
+EMPTY = [
+ ('  if asks b 7Z then Aspect_plain.aspect_says b o\n  else Text_plain.shows a o && (if asks b 6Z then Codes_plain.codes_say b a else pixels_say b a)', '  if asks b 7Z then Aspect_plain.aspect_says b o else holds b o'),
+ ('(* [o] is right for the file [b].', 'let[@def] rec equal (v : int list) (w : int list) : bool = match v with [] -> (match w with [] -> true | _ -> false) | x :: v -> (match w with y :: w -> x = y && equal v w | [] -> false)\nlet rec (equal_told @ total) (v : int list) (w : int list) : {u : unit | equal v w = (v === w)} = equal_def v w; match v with [] -> () | _ :: v -> (match w with _ :: w -> equal_told v w | [] -> ())\nlet[@def] holds (b : bytes) (o : int list) : bool = equal o (Answer_spec.lines (Answer_spec.fields b))\n(* [o] is right for the file [b].'),
+ ('else begin Text_laws.lines_told (Answer_spec.fields b); if number b 0 = 6 then Codes_laws.codes_told b else Refusal_laws.pixels_told b end', 'else begin holds_def b o; equal_told o (Answer_spec.lines (Answer_spec.fields b)) end'),
+ ('else begin Text_laws.one_lines a o; Text_laws.one_lines c z; if asks b 6Z then One_laws.one_codes b a c else begin One_laws.one_pixels b a; One_laws.one_pixels b c end end', 'else begin holds_def b o; holds_def b z; equal_told o (Answer_spec.lines (Answer_spec.fields b)); equal_told z (Answer_spec.lines (Answer_spec.fields b)) end'),
+]
 BUILD = {**{f'a false step in {f}.ml': (D + f'{f}.ml', QUIET, D + f'{f}.ml:1:') for f in ('pixel_laws', 'program', 'aspect_code', 'plain', 'run')}, **{f'a false step in {f}.ml': (f'native/{f}.ml', QUIET, f'native/{f}.ml:1:') for f in ('zones/maps_spec', 'ground/ground_spec', 'library/fill')},
  'a false step, for the compiler': (D + 'pixel_laws.ml', SURE, 'Error (warning 228', OFF), 'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another step that makes arrays': ('native/library/fill.ml', ('end', '\n(* *)\n'), 'library/fill.ml has changed'),
  'a last theorem that raises': (W, ('end', FALSE), W + ':'), 'a last theorem that raises, for marks.py': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = exit 0\n'), 'not total: program does something at the start'), 'a module with the name of a file': (D + 'pixel_laws.ml', ('end', '\nmodule Whole_laws = struct end\n'), 'has a module with the name of another file: Whole_laws'),
  'the last laws are left out': (ORDER, ('whole_laws\n', ''), LISTED), 'a file more': (ORDER, ('number_spec\n', 'iarray\nnumber_spec\n'), LISTED), 'nothing is said of a map': (W, ('then Aspect_plain.aspect_says b o\n', 'then true\n'), 'File "whole_laws.ml"'), 'one answer for some files only': (W, ('let (only_one @ total) (one : aspect_one @ total) (b : bytes)', 'let (only_one @ total) (one : aspect_one @ total) (b : {b : bytes | Iarray.length b < 9})'), CONTRACT),
- 'trusted.py does not finish': ('native/trusted.py', 'raise SystemExit("stopped")\n', 'trusted.py did not finish'), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (ORDER, '', OTHER, dict(fake='z3')), 'another interpreter': (ORDER, '', OTHER, dict(fake='PYTHON')), 'a false step, and another python3 in PATH': (D + 'pixel_laws.ml', QUIET, D + 'pixel_laws.ml:1:', dict(fake='python3')), 'a false step, and BASH_ENV': (D + 'pixel_laws.ml', QUIET, D + 'pixel_laws.ml:1:', dict(fake='BASH_ENV')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER), 'a word that is not known': (ORDER, '', 'build.sh, or build.sh lean', dict(words=['clean'])),
+ 'trusted.py does not finish': ('native/trusted.py', 'raise SystemExit("stopped")\n', 'trusted.py did not finish'), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver, without the line for PATH': (S, (PATHS, ''), OTHER, dict(fake='z3')), 'another compiler, with a blank behind its name': (ORDER, '', OTHER, dict(fake='ocamlopt ')), 'a false step, and another grep in PATH': (D + 'pixel_laws.ml', QUIET, D + 'pixel_laws.ml:1:', dict(fake='grep')),
+ 'a mean that is the one of the definition': (D + 'plain.ml', ('end', '\nlet mean_again (b : Number_spec.bytes) (m : Pixel_spec.map) : field = Pixel_spec.mean b m\n'), 'the second statement uses more than it may: plain.ml'), 'a name that is the one of the definition': (D + 'names_plain.ml', ('end', '\nlet name_again (j : int) : int list = Names_spec.topsoil j\n'), 'the second statement uses more than it may: names_plain.ml'),
+ 'right says what the definition says': (W, EMPTY, CONTRACT), 'another interpreter': (ORDER, '', OTHER, dict(fake='PYTHON')), 'a false step, and another python3 in PATH': (D + 'pixel_laws.ml', QUIET, D + 'pixel_laws.ml:1:', dict(fake='python3')), 'a false step, and BASH_ENV': (D + 'pixel_laws.ml', QUIET, D + 'pixel_laws.ml:1:', dict(fake='BASH_ENV')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER), 'a word that is not known': (ORDER, '', 'build.sh, or build.sh lean', dict(words=['clean'])),
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
 ALIKE = {
@@ -111,9 +124,140 @@ ALIKE = {
  'Fine has another letter': names('[ 70; 105; 110; 101 ]', '[ 70; 105; 109; 101 ]') + np('capital 6 :: small 9 :: small 14 :: small 5', 'capital 6 :: small 9 :: small 13 :: small 5') + part_of('names_laws')('on 70 (on 105 (on 110 (last 101)))', 'on 70 (on 105 (on 109 (last 101)))'), 'the slope of 0 is missing': question('if k <= 5 then any_value', 'if k <= 4 then any_value') + pl('then k < 6 ||', 'then k < 5 ||'), 'percentile 94': everywhere(('90Z; 95Z ]', '90Z; 94Z ]'), ('[ 95Z ]', '[ 94Z ]')), 'the word for flat': question('[ 102; 108; 97; 116 ]', '[ 102; 108; 97; 115 ]') + np('small 6 :: small 12 :: small 1 :: small 20', 'small 6 :: small 12 :: small 1 :: small 19'),
  'water of 14 mm': names('c = 6 then 15Z', 'c = 6 then 14Z') + np('6Z then 15Z', '6Z then 14Z'), 'another reason for the percent': question('then 13', 'then 14') + qc('then 13', 'then 14') + pl('then 13Z', 'then 14Z'), 'a sector 8': question('0 <= v && v <= 7', '0 <= v && v <= 8') + pl('(within 0Z v 7Z', '(within 0Z v 8Z') + part_of('refusal_laws')('within 0Z v 7Z = (0 <= n && n <= 7)', 'within 0Z v 8Z = (0 <= n && n <= 8)'), 'a missing pixel is 8': aspect('Unknown -> 9 ::', 'Unknown -> 8 ::') + ap('then k = 9 && e = 2', 'then k = 8 && e = 2') + part_of('aspect_laws')('r c 9 2 255', 'r c 8 2 255'),
  'land from code 4 on': names('if t = 8 then 5 else 1', 'if t = 8 then 4 else 1') + np('from_to 5Z 12Z', 'from_to 4Z 12Z'),
+ 'a tie goes to the highest class': [
+  ('pixel_spec', 'if Bigint.( < ) (sum b m (Of_code c) 0) (sum b m (Of_code k) 0) then k', 'if Bigint.( <= ) (sum b m (Of_code c) 0) (sum b m (Of_code k) 0) then k', 'each'),
+  ('class_code', '(Bigint.equal u t && c <= d)', '(Bigint.equal u t && d <= c)', 'each'),
+  ('class_code', 'let rec (empty_best @ total) (lo : {v : int | -1_000_000 <= v}) (hi : {v : int | v <= 1_000_000}) : {u : unit | none_better [] 0Z lo lo hi} =\n  none_better_def [] 0Z lo lo hi; weigh_def [] hi; beats_def 0Z lo 0Z hi; if lo <= hi then empty_best lo (hi - 1) else ()', 'let rec (empty_best @ total) (c : int) (lo : {v : int | -1_000_000 <= v}) (hi : {v : int | v <= 1_000_000 && v <= c}) : {u : unit | none_better [] 0Z c lo hi} =\n  none_better_def [] 0Z c lo hi; weigh_def [] hi; beats_def 0Z c 0Z hi; if lo <= hi then empty_best c lo (hi - 1) else ()', 'each'),
+  ('class_code', '[] -> let r = { code = lo; total = 0Z } in ghost_ (is_best_def l lo hi r; weigh_def l lo; empty_best lo hi); r', '[] -> let r = { code = hi; total = 0Z } in ghost_ (is_best_def l lo hi r; weigh_def l hi; empty_best hi lo hi); r', 'each'),
+  ('class_code', 'let r = if Bigint.( < ) a.total b.total then b else a in', 'let r = if Bigint.( <= ) a.total b.total then b else a in', 'each'),
+  ('plain', '(Bigint.equal x y && Bigint.( < ) v u)', '(Bigint.equal x y && Bigint.( < ) u v)', 'each'),
+ ],
+ 'a half goes down': [
+  ('pixel_spec', 'Bigint.div (Bigint.add (Bigint.mul 2Z a) b) (Bigint.mul 2Z b)', 'Bigint.div (Bigint.sub (Bigint.add (Bigint.mul 2Z a) b) 1Z) (Bigint.mul 2Z b)', 'each'),
+  ('plain', 'Bigint.( <= ) twice (Bigint.add (Bigint.mul 2Z a) b) && Bigint.( < ) (Bigint.add (Bigint.mul 2Z a) b) (Bigint.add twice (Bigint.mul 2Z b))', 'Bigint.( < ) twice (Bigint.add (Bigint.mul 2Z a) b) && Bigint.( <= ) (Bigint.add (Bigint.mul 2Z a) b) (Bigint.add twice (Bigint.mul 2Z b))', 'each'),
+  ('sum_laws', 'let c = Bigint.add (Bigint.mul 2Z a) d in', 'let c = Bigint.sub (Bigint.add (Bigint.mul 2Z a) d) 1Z in', 'each'),
+ ],
+ 'the share counts pixels': [
+  ('pixel_spec', '(nearest (Bigint.mul 1_000_000Z (sum b m Known 0)) (sum b m All 0))', '(nearest (Bigint.mul 1_000_000Z (sum b m Pixels 0)) (Bigint.of_int m.n))', 'each'),
+  ('pixel_code', '(nearest (Bigint.mul 1_000_000Z (sum_of s m Known)) (sum_of s m All))', '(nearest (Bigint.mul 1_000_000Z (sum_of s m Pixels)) (Bigint.of_int m.n))', 'each'),
+  ('plain', 'rounded f (Bigint.mul (of_map b k Counted) 1_000_000Z) (of_map b k Everything)', 'rounded f (Bigint.mul (of_map b k Tally) 1_000_000Z) (Bigint.of_int (pixels b k))', 'each'),
+  ('sum_laws', 'let a = Bigint.mul 1_000_000Z (sum b m Known 0) in let d = sum b m All 0 in', 'let a = Bigint.mul 1_000_000Z (sum b m Pixels 0) in let d = Bigint.of_int m.n in known_def b m;', 'each'),
+  ('one_laws', '(Bigint.mul (of_map b k Counted) 1_000_000Z) (of_map b k Everything)', '(Bigint.mul (of_map b k Tally) 1_000_000Z) (Bigint.of_int (pixels b k))', 'each'),
+ ],
+ 'a 0 of the soil of a site is a value': [
+  ('question_spec', 'if k <= 13 then any_value Mean_and_share true', 'if k <= 13 then any_value Mean_and_share false', 'each'),
+  ('plain', 'k < 6 || 18 <= k', 'k < 14 || 18 <= k', 'each'),
+ ],
+ 'a drainage of 0 is missing': [
+  ('question_spec', '(drains <> 4)', 'true', 'each'),
+  ('question_code', '(drains <> 4)', 'true', 'each'),
+  ('plain', 'k = 11 && Bigint.equal (whole b 1) 0Z', 'false', 'each'),
+  ('plain', ' || (k = 16 && Bigint.equal (whole b 1) 0Z)', '', 'each'),
+  ('layout_laws', 'c.void = (j < 3 || d <> 4)', 'c.void', 'each'),
+  ('layout_laws', 'let z = j < 3 || d <> 4 in', 'let z = true in', 'each'),
+ ],
+ 'water and drainage of a site exchanged': [
+  ('question_spec', 'if k = 16 then soil_class 3 drains true else if k = 17 then soil_class 2 drains true', 'if k = 16 then soil_class 2 drains true else if k = 17 then soil_class 3 drains true', 'each'),
+  ('plain', 'else if k = 17 then 3 else if k = 16 then 4', 'else if k = 16 then 3 else if k = 17 then 4', 'each'),
+  ('plain', '(k = 16 && Bigint.equal (whole b 1) 0Z)', '(k = 17 && Bigint.equal (whole b 1) 0Z)', 'each'),
+  ('layout_laws', 'if k = 16 then soil_limits 3 d true else if k = 17 then soil_limits 2', 'if k = 17 then soil_limits 3 d true else if k = 16 then soil_limits 2', 'each'),
+ ],
+ 'from1 and turned exchanged': [
+  ('names_spec', 'if t = 6 then c = 7 - j', 'if t = 5 then c = 7 - j', 'each'),
+  ('names_spec', '(if t = 6 then 7 - c', '(if t = 5 then 7 - c', 'each'),
+  ('names_plain', 'if table = 5 then dry_to_wet c else if table = 6 then dry_to_wet (Bigint.sub 8Z c)', 'if table = 6 then dry_to_wet c else if table = 5 then dry_to_wet (Bigint.sub 8Z c)', 'each'),
+  ('winner_laws', 'if t = 6 then 7 - c', 'if t = 5 then 7 - c', 'each'),
+  ('names_laws', 'if t = 6 then 7 - c', 'if t = 5 then 7 - c', 'each'),
+  ('names_laws', 'if t = 6 then 7 - j', 'if t = 5 then 7 - j', 'each'),
+ ],
+ 'two names of the subsoil exchanged': [
+  ('names_spec', 'else if j = 7 then [ 83; 97; 110; 100; 121; 32; 99; 108; 97; 121 ]', 'else if j = 9 then [ 83; 97; 110; 100; 121; 32; 99; 108; 97; 121 ]', 'each'),
+  ('names_spec', 'else if j = 9 then [ 83; 97; 110; 100; 121; 32; 99; 108; 97; 121; 32; 108', 'else if j = 7 then [ 83; 97; 110; 100; 121; 32; 99; 108; 97; 121; 32; 108', 'each'),
+  ('names_plain', 'if Bigint.equal c 8Z then capital 19 :: small 1', 'if Bigint.equal c 99Z then capital 19 :: small 1', 'each'),
+  ('names_plain', 'if Bigint.equal c 10Z then capital 19 :: small 1', 'if Bigint.equal c 8Z then capital 19 :: small 1', 'each'),
+  ('names_plain', 'if Bigint.equal c 99Z then capital 19 :: small 1', 'if Bigint.equal c 10Z then capital 19 :: small 1', 'each'),
+  ('names_laws', 'subsoil 7 && tidy', 'subsoil 99 && tidy', 'each'),
+  ('names_laws', 'subsoil 9 && tidy', 'subsoil 7 && tidy', 'each'),
+  ('names_laws', 'subsoil 99 && tidy', 'subsoil 9 && tidy', 'each'),
+  ('names_laws', 'subsoil_def 7', 'subsoil_def 99', 'each'),
+  ('names_laws', 'subsoil_def 9)', 'subsoil_def 7)', 'each'),
+  ('names_laws', 'subsoil_def 99', 'subsoil_def 9', 'each'),
+  ('names_laws', 'ignore (subsoil_7 ())', 'ignore (subsoil_99 ())', 'each'),
+  ('names_laws', 'ignore (subsoil_9 ())', 'ignore (subsoil_7 ())', 'each'),
+  ('names_laws', 'ignore (subsoil_99 ())', 'ignore (subsoil_9 ())', 'each'),
+ ],
+ 'shrub is bare ground': [
+  ('names_spec', 'else if j = 1 || j = 4 then c = 12', 'else if j = 1 then c = 12', 'each'),
+  ('names_spec', 'else j = 5 && c = 7', 'else (j = 5 || j = 4) && c = 7', 'each'),
+  ('names_plain', 'Bigint.equal j 2Z || Bigint.equal j 5Z else if Bigint.equal c 7Z then Bigint.equal j 6Z', 'Bigint.equal j 2Z else if Bigint.equal c 7Z then Bigint.equal j 6Z || Bigint.equal j 5Z', 'each'),
+ ],
+ 'a tab is a blank': [
+  ('codes_spec', 'if c = 32 then front later', 'if c = 32 || c = 9 then front later', 'each'),
+  ('codes_spec', 'if c = 32 then [] else [ c ]', 'if c = 32 || c = 9 then [] else [ c ]', 'each'),
+  ('codes_plain', '(b : bytes) (i : int) : bool = Bigint.equal (letter b i) 32Z', '(b : bytes) (i : int) : bool = Bigint.equal (letter b i) 32Z || Bigint.equal (letter b i) 9Z', 'each'),
+  ('codes_laws', 'is_blank b i = (c = 32)', 'is_blank b i = (c = 32 || c = 9)', 'each'),
+  ('names_laws', '(c <> 32 || (match later', '((c <> 32 && c <> 9) || (match later', 'each'),
+  ('names_laws', 'c <> 44 && c <> 32}', 'c <> 44 && c <> 32 && c <> 9}', 'each'),
+ ],
+ 'Empty before Variable': [
+  ('codes_spec', '  if t = 0 then [ Number 31Z ]\n  else match l with\n    | [] -> [ Number 32Z ]\n    | _ ->', '  match l with\n    | [] -> [ Number 32Z ]\n    | _ -> if t = 0 then [ Number 31Z ] else', 'each'),
+  ('codes_plain', 'if t = 0 then alone a 31Z\n    else if no_name b 0 then alone a 32Z', 'if no_name b 0 then alone a 32Z\n    else if t = 0 then alone a 31Z', 'each'),
+ ],
+ 'one neighbour counts as two': [
+  ('aspect_spec', 'over = side }', 'over = 2 * side }', 'each'),
+  ('aspect_plain', 'B.mul (B.of_int (east b r c - west b r c))', 'B.mul (if east b r c = west b r c then 0Z else 2Z)', 'each'),
+  ('aspect_plain', 'B.mul (B.of_int (south b r c - north b r c))', 'B.mul (if south b r c = north b r c then 0Z else 2Z)', 'each'),
+ ],
+ 'uphill': [
+  ('aspect_spec', 'drop = back - front', 'drop = front - back', 'each'),
+  ('aspect_spec', 'drop = own - front', 'drop = front - own', 'each'),
+  ('aspect_spec', 'drop = back - own', 'drop = own - back', 'each'),
+  ('aspect_plain', 'B.sub (level b r (west b r c)) (level b r (east b r c))', 'B.sub (level b r (east b r c)) (level b r (west b r c))', 'each'),
+  ('aspect_plain', 'B.sub (level b (south b r c) c) (level b (north b r c) c)', 'B.sub (level b (north b r c) c) (level b (south b r c) c)', 'each'),
+ ],
+ 'east and south exchanged': [
+  ('aspect_spec', 'let[@def] east (b : bytes) (r : int) : int = number b (7 + r)', 'let[@def] east (b : bytes) (r : int) : int = number b (7 + rows b + r)', 'each'),
+  ('aspect_spec', 'let[@def] south (b : bytes) (r : int) : int = number b (7 + rows b + r)', 'let[@def] south (b : bytes) (r : int) : int = number b (7 + r)', 'each'),
+  ('aspect_code', '(p + 1)) (number_of s (7 + r))', '(p + 1)) (number_of s (7 + j.h + r))', 'each'),
+  ('aspect_code', '(p - w)) (number_of s (7 + j.h + r))', '(p - w)) (number_of s (7 + r))', 'each'),
+  ('aspect_plain', '(east b r c - west b r c)) (whole b (7 + r))', '(east b r c - west b r c)) (whole b (7 + as_int (high b) + r))', 'each'),
+  ('aspect_plain', '(south b r c - north b r c)) (whole b (7 + as_int (high b) + r))', '(south b r c - north b r c)) (whole b (7 + r))', 'each'),
+  ('aspect_laws', 'each_side b 7 (2 * D.rows b) r; number_is b (7 + r)', 'each_side b 7 (2 * D.rows b) (D.rows b + r); number_is b (7 + D.rows b + r); sides_told b; D.rows_def b', 'each'),
+  ('aspect_laws', 'each_side b 7 (2 * D.rows b) (D.rows b + r); number_is b (7 + D.rows b + r)\n', 'each_side b 7 (2 * D.rows b) r; number_is b (7 + r)\n', 'each'),
+ ],
+ 'all four neighbours are needed': [
+  ('aspect_spec', '  else if front <> missing then { drop = own - front; over = side }\n  else if back <> missing then { drop = back - own; over = side }\n', '', 'each'),
+  ('aspect_plain', 'east b r c = west b r c || south b r c = north b r c', 'east b r c - west b r c <> 2 || south b r c - north b r c <> 2', 'each'),
+  ('aspect_laws', 'P.fall_east b r c = B.of_int v.drop && P.way_east b r c = B.of_int v.over && (P.east b r c = P.west b r c) = (v.over = 0)', '(P.east b r c - P.west b r c <> 2) = (v.over = 0) && (v.over = 0 || (P.fall_east b r c = B.of_int v.drop && P.way_east b r c = B.of_int v.over))', 'each'),
+  ('aspect_laws', 'P.fall_north b r c = B.of_int v.drop && P.way_north b r c = B.of_int v.over && (P.south b r c = P.north b r c) = (v.over = 0)', '(P.south b r c - P.north b r c <> 2) = (v.over = 0) && (v.over = 0 || (P.fall_north b r c = B.of_int v.drop && P.way_north b r c = B.of_int v.over))', 'each'),
+ ],
+ 'heights up to 9 km': [
+  ('aspect_spec', 'v <= 1_000_000)', 'v <= 900_000)', 'each'),
+  ('aspect_plain', '(-100_000Z) 1_000_000Z true', '(-100_000Z) 900_000Z true', 'each'),
+  ('aspect_laws', '(-100_000Z) 1_000_000Z true', '(-100_000Z) 900_000Z true', 'each'),
+  ('aspect_laws', 'within (-100_000Z) v 1_000_000Z', 'within (-100_000Z) v 900_000Z', 'each'),
+ ],
+ 'at most 10^8 pixels': [
+  ('question_spec', 'm.n <= 1_000_000_000', 'm.n <= 100_000_000', 'each'),
+  ('question_code', '| Sizes -> m.n <= 1_000_000_000', '| Sizes -> m.n <= 100_000_000', 'each'),
+  ('plain', 'Bigint.( < ) 1_000_000_000Z', 'Bigint.( < ) 100_000_000Z', 'each'),
+  ('layout_laws', '(n <= 1_000_000_000) = Bigint.( <= ) v 1_000_000_000Z', '(n <= 1_000_000_000) = Bigint.( <= ) v 1_000_000_000Z && (n <= 100_000_000) = Bigint.( <= ) v 100_000_000Z', 'each'),
+ ],
+ 'a site with a flat pixel is flat': [
+  ('question_spec', '  if c <> missing then Number (Bigint.of_int c)\n  else if Bigint.equal (known b { m with low = flat; high = flat }) 0Z then Nothing else Word (flat_word ())', '  if not (Bigint.equal (known b { m with low = flat; high = flat }) 0Z) then Word (flat_word ())\n  else if c <> missing then Number (Bigint.of_int c) else Nothing', 'each'),
+  ('question_code', 'if c <> missing then Number (Bigint.of_int c) else if Bigint.equal (known_of s { m with low = flat; high = flat }) 0Z then Nothing else Word (flat_word ())', 'if not (Bigint.equal (known_of s { m with low = flat; high = flat }) 0Z) then Word (flat_word ()) else if c <> missing then Number (Bigint.of_int c) else Nothing', 'each'),
+  ('plain', '  match leading b k (pixels b k) with\n  | Some c -> is_number f c\n  | None -> if some_flat b k (pixels b k) then (match f with Word w -> Names_plain.same_text w (Names_plain.flat_word ()) | _ -> false) else is_nothing f', '  if some_flat b k (pixels b k) then (match f with Word w -> Names_plain.same_text w (Names_plain.flat_word ()) | _ -> false) else\n  match leading b k (pixels b k) with\n  | Some c -> is_number f c\n  | None -> is_nothing f', 'each'),
+  ('one_laws', '  match leading b k (pixels b k) with\n  | Some c -> one_number c f g\n  | None -> if some_flat b k (pixels b k) then (match f with Word v -> (match g with Word w -> one_text (Names_plain.flat_word ()) v w | _ -> ()) | _ -> ()) else one_nothing f g', '  if some_flat b k (pixels b k) then (match f with Word v -> (match g with Word w -> one_text (Names_plain.flat_word ()) v w | _ -> ()) | _ -> ()) else\n  match leading b k (pixels b k) with\n  | Some c -> one_number c f g\n  | None -> one_nothing f g', 'each'),
+ ],
 }
 K, B, R = 'bounds_spec.ml', 'Bounds.lean', 'Results.lean'
-LEAN = {'no error of the sine': [(K, '= 6_100Z', '= 0Z')], 'always sure': [(K, 's = 90_000Z || misses s n d', 's = 90_000Z || misses s n d || 0Z <= n')], 'a wider margin': [(K, '= 6_100Z', '= 6_100_000_000_000_000Z')], 'half a step more': [(K, '2Z * s + 1Z', '2Z * s + 2Z')], 'from the west side': [(K, 'quarter_is (a - 180_000Z)', 'quarter_is (a - 270_000Z)')], 'a full turn is 360,000': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is')], 'the bound of the rule is wider': [(R, '< 1 / 10 ^ 9', '< 1 / 10 ^ 8')], 'a result with sorry': [(R, ':= aspect_one', ':= by sorry')]}
+LEAN = {'no error of the sine': [(K, '= 6_100Z', '= 0Z')], 'always sure': [(K, 's = 90_000Z || misses s n d', 's = 90_000Z || misses s n d || 0Z <= n')], 'a wider margin': [(K, '= 6_100Z', '= 6_100_000_000_000_000Z')], 'half a step more': [(K, '2Z * s + 1Z', '2Z * s + 2Z')], 'from the west side': [(K, 'quarter_is (a - 180_000Z)', 'quarter_is (a - 270_000Z)')], 'a full turn is 360,000': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is')], 'the bound of the rule is wider': [(R, '< 1 / 10 ^ 9', '< 1 / 10 ^ 8')], 'a result with sorry': [(R, ':= Sites.aspect_one', ':= by sorry')],
+ 'the proofs speak of other bounds': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is'), (B, ' full_turn north_sure', ' north_sure'), (B, 'west_sure\n  aspect_is aspect_sure)', '''west_sure aspect_sure)
+def full_turn (a x y : ℤ) : Prop := x < 0 ∧ 0 ≤ y ∧ a = 0 ∧ quarter_is 90000 y (0 - x)
+def aspect_is (a x y : ℤ) : Prop := from_north a x y ∨ (from_east a x y ∨ (from_south a x y ∨ (from_west a x y ∨ full_turn a x y)))''')],
+ 'the results speak of the names in Bounds.lean': [(R, '-/\n\n/-- The angle', '-/\nopen Sites\n\n/-- The angle')], 'another meaning of a sign': [(B, 'local notation "K"', 'notation "K"')]}
+# What check.py says instead of its own text, what for it, and what it has to say. The first is check.py as it is, which sees the mistake in the bounds.
+HOME = {'a Lean that accepts all': ('', '', 'error'), 'the same, where it is asked for': ('pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir)', 'pathlib.Path.home()', 'not the known Lean')}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
 def needing(changed):
     """The changed files and all that use them, also through others, in their order. The rest is as build.sh has left it."""
@@ -168,6 +312,10 @@ def copy_of(kind, name, file, text):
     dir = folder(kind, name)
     for d in ('native/sites', 'native/zones', 'native/ground', 'native/library', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'lean', 'build', 'uses'))
     shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
+    for o, n in text if isinstance(text, list) else []:
+        if old.count(o) != 1: sys.exit(f'{name}: not once in {file}: {o[:60]}')
+        old = old.replace(o, n)
+    if isinstance(text, list): text = ''
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
     f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
     return dir
@@ -176,46 +324,57 @@ def build(kind, name, change):
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
     if fake := more.get('fake'):
         f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('grep() { true; }\n' if fake == 'BASH_ENV' else '#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); f.chmod(0o755)
-        env |= {'ocamlopt': {'VOX': str(f)}, 'PYTHON': {'PYTHON': str(f)}, 'BASH_ENV': {'BASH_ENV': str(f)}}.get(fake, {'PATH': f'{f.parent}:{os.environ["PATH"]}'})
+        (f.parent / 'ocamlopt').symlink_to(os.environ['VOX']) if fake == 'ocamlopt ' else None
+        env |= {'ocamlopt': {'VOX': str(f)}, 'ocamlopt ': {'VOX': str(f)}, 'PYTHON': {'PYTHON': str(f)}, 'BASH_ENV': {'BASH_ENV': str(f)}}.get(fake, {'PATH': f'{f.parent}:{os.environ["PATH"]}'})
     c = subprocess.run([dir / 'native/sites/build.sh', *more.get('words', [])], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
     said = next((l for l in (c.stdout + c.stderr).split('\n') if want in l), None)
     return c.returncode != 0 and said is not None, f'build.sh: {said[:110]}' if said and c.returncode else 'NOT REFUSED ' + (c.stdout + c.stderr)[-200:]
-CLEAN = '/usr/bin/env -i HOME'; CLEAR = 'rm -f build/sites/*.ml build/sites/*.mli build/sites/*.cm* build/sites/*.o build/sites/sites\n'; S = D + 'build.sh'
+CLEAN = '/usr/bin/env -i HOME'; CLEAR = 'rm -f build/sites/*.ml build/sites/*.mli build/sites/*.cm* build/sites/*.o build/sites/sites\n'
 # file, change, which setting, and whether it changes something: the cache is filled, build.sh fails, or the old file is there at the end
-SETTINGS = {'the cache of Vox': (ORDER, '', 'cache', False), 'the cache of Vox, without the line': (S, (f'exec {CLEAN}', ': '), 'cache', True), 'another library of OCaml': (ORDER, '', 'library', False), 'another library of OCaml, without the line': (S, (f'exec {CLEAN}', ': '), 'library', True), 'CDPATH': (ORDER, '', 'cdpath', False), 'an old file': (ORDER, '', 'old', False), 'an old file, without the line': (S, (CLEAR, ''), 'old', True)}
+SETTINGS = {'the cache of Vox': (ORDER, '', 'cache', False), 'the cache of Vox, without the line': (S, (f'exec {CLEAN}', ': '), 'cache', True), 'another library of OCaml': (ORDER, '', 'library', False), 'another library of OCaml, without the line': (S, (f'exec {CLEAN}', ': '), 'library', True), 'CDPATH': (ORDER, '', 'cdpath', False), 'another solver in PATH': (ORDER, '', 'solver', False), 'an old file': (ORDER, '', 'old', False), 'an old file, without the line': (S, (CLEAR, ''), 'old', True)}
 def setting(kind, name, change):
     file, text, which, matters = change; dir = copy_of(kind, name, file, text); d = dir / 'cache'; d.mkdir(); old = dir / 'native/build/sites/old.cmi'; old.parent.mkdir(parents=True, exist_ok=True)
     if which == 'old': old.write_text('')
-    env = {'cache': {'VOX_VERIFY_CACHE': str(d)}, 'library': {'OCAMLLIB': str(d)}, 'cdpath': {'CDPATH': str(d)}}.get(which, {}); (d / 'native/sites').mkdir(parents=True) if which == 'cdpath' else None
+    if which == 'solver': (d / 'z3').write_text('#!/bin/sh\nexit 1\n'); (d / 'z3').chmod(0o755)
+    env = {'solver': {'PATH': f'{d}:{os.environ["PATH"]}'}, 'cache': {'VOX_VERIFY_CACHE': str(d)}, 'library': {'OCAMLLIB': str(d)}, 'cdpath': {'CDPATH': str(d)}}.get(which, {}); (d / 'native/sites').mkdir(parents=True) if which == 'cdpath' else None
     call = ['native/sites/build.sh'] if which == 'cdpath' else [dir / 'native/sites/build.sh']
     c = subprocess.run(call, cwd=dir, capture_output=True, text=True, env=os.environ | env | {'ONLY': 'proof'})
-    seen = {'cache': any(p.is_file() for p in d.rglob('*')), 'library': c.returncode != 0, 'cdpath': c.returncode != 0 or (d / 'native/build').exists(), 'old': old.exists()}[which]; shutil.rmtree(dir)
+    seen = {'cache': any(p.is_file() for p in d.rglob('*')), 'library': c.returncode != 0, 'solver': c.returncode != 0, 'cdpath': c.returncode != 0 or (d / 'native/build').exists(), 'old': old.exists()}[which]; shutil.rmtree(dir)
     return seen == matters and (which == 'library' or c.returncode == 0), f'{"changes" if seen else "does not change"} something, build.sh ends with {c.returncode}'
 def alike(kind, name, changes):
-    dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run'])
-    if c: shutil.rmtree(dir); return False, f'Vox rejects it: {c}'
-    subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in LINKED], 'run.ml', '-o', 'sites'], cwd=dir, check=True, capture_output=True)
-    c = subprocess.run([sys.executable, '-I', here / 'examples.py', dir / 'sites'], capture_output=True, text=True); shutil.rmtree(dir); said = c.stdout.strip().split('\n')
-    return c.returncode == 1 and 'Traceback' not in c.stderr, f'every proof holds, examples.py: {said[-1]}, {said[0][:90]}' if c.returncode else 'NOT FOUND'
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run']); shutil.rmtree(dir)
+    if c is None or c[0] != 'contract': return False, f'contract.ml does not see it: {c}'
+    before = TEXT['contract'].split('\n')[:int(c[1][0])]; law = next((m[1] for l in reversed(before) if (m := re.match(r'let (?:rec )?\((\w+)', l))), '')
+    return any(w in c[2] for w in PROOF) and not any(l.startswith('let (text_as_defined') for l in before), f'all else holds, but not {law} in contract.ml'
 lean_text = lambda f: (here / f if f == K else here / 'lean' / f).read_text()
 def lean(kind, name, changes):
     dir = folder(kind, name); words = []
     for f, s in altered(name, changes, lean_text).items(): (dir / f).write_text(s); words.append(f'{f}={dir / f}')
     with ONE: c = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], capture_output=True, text=True)
-    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if 'error' in l or 'sorry' in l), '')
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in ('error', 'sorry', 'is a translated name', 'may not say', 'opens or defines'))), '')
     return c.returncode == 1 and bool(said) and 'Traceback' not in c.stderr, f'Lean: {said[:110]}' if c.returncode else 'NOT REJECTED'
+def home(kind, name, change):
+    """check.py from its text, which may be changed, with a mistake in the bounds and a HOME where `lean` says that all is proved."""
+    old, new, want = change; dir = folder(kind, name); text = (here / 'lean/check.py').read_text(); (dir / K).write_text((here / K).read_text().replace('= 6_100Z', '= 0Z'))
+    if old and text.count(old) != 1: sys.exit(f'{name}: not once')
+    fake = dir / '.elan/toolchains' / (native.parent / '.tools/mathlib-local/lean-toolchain').read_text().strip().replace('/', '--').replace(':', '---') / 'bin/lean'; fake.parent.mkdir(parents=True)
+    fake.write_text('#!/bin/sh\nfor i in 1 2 3 4 5 6; do echo "x depends on axioms: [propext]"; done\n'); fake.chmod(0o755)
+    run = 'import sys; exec(compile(sys.stdin.read(), "check.py", "exec"), {"__name__": "__main__", "__file__": sys.argv[1]})'
+    with ONE: c = subprocess.run([sys.executable, '-I', '-c', run, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', f'{K}={dir / K}'], input=text.replace(old, new) if old else text, capture_output=True, text=True, env=os.environ | {'HOME': str(dir)})
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if want in l), None)
+    return c.returncode == 1 and said is not None, f'Lean: {said[:110]}' if said else 'NOT REJECTED ' + (c.stdout + c.stderr)[-200:]
 if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('HOME', HOME, home))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work:  # every text to change is there: seen before the first run
-        if f not in (build, setting): altered(n, c[1] if k == 'TESTS' else c, lean_text if f is lean else TEXT.get)
-    if any(f is lean for f, *_ in work):  # once for all of them, and removed at the end
+        if f not in (build, setting, home): altered(n, c[1] if k == 'TESTS' else c, lean_text if f is lean else TEXT.get)
+    if any(f in (lean, home) for f, *_ in work):  # once for all of them, and removed at the end
         if subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep'], capture_output=True).returncode: sys.exit('lean/check.py fails without a mistake')
     count = {}; wrong = 0
     with ThreadPoolExecutor(2) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda w: w[0](*w[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
-    if any(f is lean for f, *_ in work): shutil.rmtree(native / 'build/sites_lean')
+    if any(f in (lean, home) for f, *_ in work): shutil.rmtree(native / 'build/sites_lean')
     print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)

@@ -155,12 +155,17 @@ spoiled('rows and lists', [1, 3], [0, 9], '20'); spoiled('lists and ground', [3,
 facing('40,000 columns', [[0] * 40_000], [row([none] * 40_000)]); facing('40,000 rows', [[0]] * 40_000, [row([none] * 40_000)])
 large = [[0] * 60 for _ in range(60)]; facing('3,600 level pixels', large, [row([flat] * 3600)])  # above 3,000 pixels the program works with tables
 facing('3,600 pixels, one way', [[5 * c + 12 * (60 - r) for c in range(60)] for r in range(60)], [row([one(5, 202_620)] * 3600)])
+# 1.004 * 10^-9 of a degree above a half step, which is no more close: 44.94350000100354 degrees. It has to be sure.
+pair('just not close', 222_372, 222_811, one(1, 44_944))
+# 3.3 * 10^-9 of a degree above a half step: 22.4785000033430 degrees. In a large map the first guess of the program is one too low, and has to be tested.
+pair('a guess that is too low', 2_241, 5_416, one(0, 22_479))
+facing('3,600 pixels, a guess that is too low', [[2_241 * (59 - c) + 5_416 * r for c in range(60)] for r in range(60)], [row([one(0, 22_479)] * 3600)])
 
 def read(numbers, out):
     """What is compared: the words of the lines, or the pixels."""
     if numbers[:1] == [7] and out[:2] == b'0\n' and len(out) > 2: return ' '.join('%d:%d:%d' % struct.unpack_from('<BBI', out, i) for i in range(2, len(out) - 5, 6))
     return ' '.join(out.decode().split('\n')[:-1])
-def first_pixel(name): return name.startswith('2 (') or any((name + ' ').startswith('2 ' + w) for w in ('4 ', 'flat', '6 ', 'beside', 'close', 'sizes'))
+def first_pixel(name): return name.startswith('2 (') or any((name + ' ').startswith('2 ' + w) for w in ('4 ', 'flat', '6 ', 'beside', 'close', 'sizes', 'just', 'a guess'))
 if __name__ == '__main__':
     bad = 0
     with tempfile.TemporaryDirectory(prefix='sites-') as t:
