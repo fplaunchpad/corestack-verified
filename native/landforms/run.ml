@@ -52,6 +52,7 @@ let () =
     let survey = Array.of_list (List.map (fun l -> match words l with
       | [a; b] -> whole "width" a, whole "height" b | _ -> failwith (widths ^ ": two numbers expected")) (lines widths)) in
     if Array.length survey <> h then failwith (widths ^ ": a line for each row expected");
+    Array.iter (fun (a, b) -> if a <= 0 || b <= 0 then failwith (widths ^ ": a width and a height are above 0")) survey;
     let given = if slopes = "-" then None else Some (bytes slopes (h * w)) in
     let radii = Array.of_list (List.map (whole "ring") (String.split_on_char ',' rings)) in
     if Array.length radii <> 4 then failwith "four radii expected";

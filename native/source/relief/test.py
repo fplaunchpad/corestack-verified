@@ -87,7 +87,7 @@ def made(count, seed):
         if region and rng.random() < .6: w, h = (rng.randint(6, 14) for _ in 'wh'); x, y = g.x + rng.randint(-2, 4) * g.dx, g.y - rng.randint(-2, 4) * g.dy; region.append([[(x, y), (x + w * g.dx, y), (x + w * g.dx, y - h * g.dy), (x, y - h * g.dy)]])
         own = beside(g, [F(3), F(1), F(1), F(1, 2), F(5, 4)], 0)
         # The grid of the landforms begins far enough away for the watershed to be in it.
-        own.x -= 20 * own.dx * math.ceil(g.dx * 4 / own.dx); own.y += 20 * own.dy * math.ceil(g.dy * 4 / own.dy)
+        far = [20 * math.ceil(a * 4 / b) for a, b in ((g.dx, own.dx), (g.dy, own.dy))]; own.x -= far[0] * own.dx; own.y += far[1] * own.dy
         few = rng.choice([list(range(14)) + [15, 77, 254, 255], [7, 10, 12, 8, 6], [255, 6, 7], [1, 5]])
         files = [File(year + k, g, [rng.choice(few) for _ in range(g.across * g.down)]) for k in (0, 1, 2 + rng.randint(0, 2))]
         up = beside(g, [F(1), F(1), F(1, 2), F(3, 2), F(2)], rng.randint(0, 4)); up.across += 9; up.down += 9; rough = rng.choice([3, 200, 3000, 0]); base = rng.choice([0, 50_000, 999_000, -99_900])
@@ -110,7 +110,9 @@ def made(count, seed):
         a, b = rng.randint(0, 2), rng.randint(1, 2); c, d = rng.randint(0, 3), rng.randint(1, 4); rings = a, a + b, c, c + d
         rows = own.rows(region);
         if rng.random() < (0 if land == 'even' else .5):
-            t = Grid(own.x, own.y, own.dx, own.dy, rng.randint(1, 60), rng.randint(1, 60)); slopes = File(0, t, [rng.choice([0, 1, 2, 3, 4, 255, 9]) for _ in range(t.across * t.down)]); slopes.twice = rng.random() < .5
+            # The raster of slopes begins where the grid of the landforms does. One in ten ends before the watershed, the others end in it or behind it.
+            ends = [n + math.ceil((m + 18) * a / b) for n, m, a, b in zip(far, (g.across, g.down), (g.dx, g.dy), (own.dx, own.dy))]
+            t = Grid(own.x, own.y, own.dx, own.dy, *(rng.randint(1, 60) if rng.random() < .05 else rng.randint((n + e) // 2, e) for n, e in zip(far, ends))); slopes = File(0, t, [rng.choice([0, 1, 2, 3, 4, 255, 9]) for _ in range(t.across * t.down)]); slopes.twice = rng.random() < .5
         else: slopes = sides
         o = dict(tie=rng.randrange(3), own_side=rng.random() < .5, empty=rng.random() < .5, least=0, number=rng.random() < .3)
         clip = rng.random() < .6; limit = rng.choice([None, None, rng.randint(300, 3000)])
