@@ -3,7 +3,8 @@
 
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and one of the files of laws
 has to fail. CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not
-proved, and runner_test.py has to fail. SPACE: in the one step without a proof that it ends, and examples.py has to fail. All need a finished
+proved, and runner_test.py has to fail. TESTS: in the code, where the proofs accept it, as they say nothing of memory and of the stack; there a test
+has to fail. BUILD: a step taken on trust in a copy of the sources, which build.sh has to refuse before it proves anything. All need a finished
 build.sh, whose files are used again where a change cannot reach them.
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
@@ -81,9 +82,17 @@ CODE = {
  'a pixel is left out': [('program', 'four (item m.out p), { p = p + 1 }', 'four (item m.out p), { p = p + 2 }')], 'a pixel is given twice': [('program', '{ p = p + 1 }) else Done', '{ p }) else Done')], 'it ends one pixel early': [('program', 'if p < Iarray.length m.out then Bytes', 'if p + 1 < Iarray.length m.out then Bytes')],
  'the sum never ends': [(P, 'add_up s next (ghost_ b) w g j first n (p + 1) a end\n', 'add_up s k (ghost_ b) w g j first n p a end\n')],
 }
-SPACE = {
+PLAIN = 'if 1_000 <= w && w <= 1_000_000 && 1_000 <= h && h <= 1_000_000 && 1 <= a && a <= 100_000_000_000 then '
+TESTS = {
  'no end for more than 1,000 rows': [('program', '  let nothing : int list = [] in\n', '  let rec stuck (n : int) : int = if n > 1_000 then stuck n else n in let _ = (match p with Stop _ -> 0 | Go (_, _, w) -> stuck w.lists_) in\n  let nothing : int list = [] in\n')],
+ 'no room above five million': [('program', '  let r = { cells = Fill.blank w.cells_ 0;', '  if 5_000_000 < w.cells_ then failwith "too large" else\n  let r = { cells = Fill.blank w.cells_ 0;')],
+ 'the rows fill the stack': [('file', '    let w = width_of s (n - 1) in let h', '    let below = rows_ok s (ghost_ (rows_right (View.contents s) (n - 1))) (n - 1) in\n    let w = width_of s (n - 1) in let h'), ('file', PLAIN + 'rows_ok s (ghost_ all) (n - 1)', PLAIN + 'below')],
+ 'the pixels fill the stack': [('file', 'if 0 < n then (if allowed j.e j.x j.y m (cell_of s j m (n - 1)) then map_ok s j m (ghost_ all) (n - 1) else false)', 'if 0 < n then (let before = map_ok s j m (ghost_ (map_right (View.contents s) m (n - 1))) (n - 1) in if allowed j.e j.x j.y m (cell_of s j m (n - 1)) then before else false)')],
 }
+UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity"\n'
+BUILD = {f'on trust in {f}': f for f in ('trees/pixel_laws.ml', 'trees/run.ml', 'library/fill.ml', 'land_cover_years/rounds.ml', 'zones/trees.ml', 'zones/forest.ml', 'the array library')}
+WRITE = '(match a with Answer_spec.Made m -> let ch = open_out_bin out in write m ch; close_out ch | Answer_spec.Refused _ -> ());'
+SAY = 'List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a); close_out stdout;'
 RUNNER = {
  'a refusal ends with 0': [('run', 'exit 2)', 'exit 0)')], 'an error of the disk is hidden': [('run', 'write m ch; close_out ch', 'write m ch; close_out_noerr ch')],
  'an error of the page is hidden': [('run', 'a); close_out stdout;', 'a); close_out_noerr stdout;')], 'the old file is not cut': [('run', 'open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out')],
@@ -91,8 +100,22 @@ RUNNER = {
  'other words end with 0': [('run', 'exit 1', 'exit 0')], 'a missing file ends with 2': [('run', 'close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 2')], 'errors are not caught': [('run', 'Sys_error why ->', 'Failure why ->')],
  'the first pixel is left out': [('run', 'go (Program.first m)', 'match Program.next m (Program.first m) with Program.Bytes (_, p) -> go p | Program.Done -> ()')], 'the bytes of a pixel are turned round': [('run', '(Char.chr v)) l;', '(Char.chr v)) (List.rev l);')],
  'a part of a large file': [('run', 'In_channel.with_open_bin file In_channel.input_all', '(let s = In_channel.with_open_bin file In_channel.input_all in String.sub s 0 (min 4_000_000 (String.length s)))')],
+ 'the page and then the file': [('run', '      ' + WRITE + '\n      ' + SAY, '      ' + SAY + '\n      ' + WRITE)], 'the file is opened before the answer is known': [('run', WRITE, 'let ch = open_out_bin out in (match a with Answer_spec.Made m -> write m ch | Answer_spec.Refused _ -> ()); close_out ch;')],
+ 'the length is asked first': [('run', 'In_channel.with_open_bin file In_channel.input_all', 'In_channel.with_open_bin file (fun ch -> really_input_string ch (in_channel_length ch))')], 'other exceptions are not caught': [('run', '\n    | why -> prerr_endline (Printexc.to_string why); exit 3', '')], 'a full stack is a refusal': [('run', 'try Sys.with_async_exns (fun () -> match', 'try (fun f -> f ()) (fun () -> match')],
  'no line': [('run', 'List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a);', '')], 'the line before the file': [('run', '      (match a with Answer_spec.Made m -> let ch', '      List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a); flush stdout;\n      (match a with Answer_spec.Made m -> let ch')],
 }
+
+# The order of the reasons, in the definition, in the code and in the steps of [something_wrong], which says for each reason what is wrong.
+def line(file, word):
+    """The case of a chain of `else if` that ends in this reason."""
+    return next(c for c in re.findall(r'^  else if .*?(?=^  else )', (here / f'{file}.ml').read_text(), re.M | re.S) if word in c)
+def exchanged(first, second):
+    return [(f, line(f, a) + line(f, b), line(f, b) + line(f, a)) for f, a, b in ((F, first, second), ('file', first, second), ('refusal_laws', STEP[first], STEP[second]))]
+STEP = {'Some Entry': 'say Unknown_entry', 'Some Grid': 'say No_grid', 'Some Argument': 'say (Bad_argument 1)', 'Some Length': 'say Bad_length'}
+WRONG_ROW, WRONG_MAP = '(laid_is b; wrong_row b (rows b))', '(laid_is b; maps_def (entry b); wrong_map b (maps (entry b)))'; ROWS, MAPS = 'on_ground (entry b) && not (rows_right b (rows b))', 'not (maps_right b (maps (entry b)))'
+BOTH |= {'the grid before the entry': exchanged('Some Entry', 'Some Grid'), 'the arguments before the grid': exchanged('Some Grid', 'Some Argument'), 'the length before the arguments': exchanged('Some Argument', 'Some Length'),
+ 'the pixels before the rows': [(f, line(f, 'Some Row') + line(f, 'Some Value'), line(f, 'Some Value') + line(f, 'Some Row')) for f in (F, 'file')]
+   + [('refusal_laws', f'  else if {ROWS} then {WRONG_ROW}\n  else {WRONG_MAP}', f'  else if {MAPS} then {WRONG_MAP}\n  else {WRONG_ROW}')]}
 
 ORDER = [m for k in ('trusted', 'library', 'years', 'zones', 'code', 'laws') for m in names(k)]; PROVED = [m for m in ORDER if m not in names('trusted')]
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
@@ -142,9 +165,23 @@ def runner(kind, name, changes):
     objects = [m + '.cmx' for m in ORDER if m not in LAWS]
     r = subprocess.run([here.parent / 'areas/voxc', '-O3', *objects, 'run.ml', '-o', 'trees'], cwd=folder, capture_output=True, text=True)
     if at or r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {(said or r.stderr)[:300]}'
-    test = 'examples.py' if kind == 'SPACE' else 'runner_test.py'
-    r = subprocess.run([sys.executable, '-I', here / test, folder / 'trees'], capture_output=True, text=True); shutil.rmtree(folder)
-    return r.returncode != 0 and 'WRONG' in r.stdout, f'{kind} {name}: ' + (r.stdout.strip().split('\n')[-1] if r.returncode else 'NOT SEEN')
+    for test in ('examples.py', 'runner_test.py') if kind == 'TESTS' else ('runner_test.py',):
+        r = subprocess.run([sys.executable, '-I', here / test, folder / 'trees'], capture_output=True, text=True)
+        if r.returncode: break
+    shutil.rmtree(folder); wrong = [l for l in r.stdout.split('\n') if l.startswith('WRONG')]
+    return r.returncode != 0 and bool(wrong), f'{kind} {name}: ' + (f'{test}: {len(wrong)} wrong, first {wrong[0][6:70]}' if r.returncode and wrong else 'NOT SEEN')
+
+def build(kind, name, file):
+    """build.sh on a copy of all the sources that it reads, with one step more that is taken on trust."""
+    top = built / 'breaks' / re.sub(r'\W', '_', kind + name); native = top / 'native'; shutil.rmtree(top, ignore_errors=True); native.mkdir(parents=True)
+    for d in ('trees', 'library', 'land_cover_years', 'zones', 'areas'): shutil.copytree(here.parent / d, native / d, ignore=shutil.ignore_patterns('__pycache__'))
+    for f in ('trusted.py',): shutil.copy(here.parent / f, native)
+    vox_library = top / '.tools/vox/verification/library'; shutil.copytree(here.parents[1] / '.tools/vox/verification/library', vox_library)
+    text = vox_library / 'vox_iarray.ml' if file == 'the array library' else native / file; text.write_text(text.read_text() + '\n' + UNTRUE)
+    compiler = os.environ.get('VOX', str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt'))
+    r = subprocess.run([native / 'trees/build.sh'], capture_output=True, text=True, env=dict(os.environ, VOX=compiler, ONLY='proof')); shutil.rmtree(top)
+    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and ('the array library of Vox has changed' if file == 'the array library' else f'native/{file}:') in said
+    return good, f'{kind} {name}: ' + (said[:120] if good else 'NOT REFUSED ' + said[:200])
 
 if __name__ == '__main__':
     # The build has to be that of these files: every text is the same, and every object is newer than its text.
@@ -152,10 +189,10 @@ if __name__ == '__main__':
         if (here / f'{m}.ml').exists() and (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
         if m != 'run' and not all((built / f'{m}.{e}').exists() and (built / f'{m}.{e}').stat().st_mtime >= (built / f'{m}.ml').stat().st_mtime for e in ('cmi', 'cmx', 'o')): sys.exit(f'{m} is not built to the end: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER), (runner, 'SPACE', SPACE)) for n, c in t.items() if part in n or part == k or n in part.split(',')]
+    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER), (runner, 'TESTS', TESTS), (build, 'BUILD', BUILD)) for n, c in t.items() if part in n or part == k or n in part.split(',')]
     # Every text to change is there: seen before the first long run.
-    for _, k, n, c in work: changed(k, n, c)
-    with ThreadPoolExecutor(2) as pool:
+    for f, k, n, c in work: f is build or changed(k, n, c)
+    with ThreadPoolExecutor(4) as pool:
         done = []
         for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append(good); print(line, flush=True)
-    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER', 'SPACE'))); sys.exit(not all(done))
+    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER', 'TESTS', 'BUILD'))); sys.exit(not all(done))

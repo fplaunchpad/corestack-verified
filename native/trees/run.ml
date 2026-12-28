@@ -10,13 +10,15 @@ let write (m : Answer_spec.made) ch =
     | Program.Bytes (l, later) -> List.iter (fun v -> output_char ch (Char.chr v)) l; go later in
   go (Program.first m)
 
+(* In this compiler an overflow of the stack goes past a plain [try] and ends the program with 2, the code of a refusal. [with_async_exns] makes
+   it an exception like others. *)
 let () =
-  try match Sys.argv with
+  try Sys.with_async_exns (fun () -> match Sys.argv with
     | [| _; file; out |] ->
       let s = In_channel.with_open_bin file In_channel.input_all in let p = Program.plan s in let a = Program.answer_of s p (Program.space p) in
       (match a with Answer_spec.Made m -> let ch = open_out_bin out in write m ch; close_out ch | Answer_spec.Refused _ -> ());
       List.iter (fun c -> print_char (Char.chr c)) (Program.page_of a); close_out stdout;
       (match a with Answer_spec.Made _ -> () | Answer_spec.Refused _ -> exit 2)
-    | _ -> prerr_endline "trees IN OUT"; exit 1
+    | _ -> prerr_endline "trees IN OUT"; exit 1)
   with Sys_error why -> prerr_endline why; close_out_noerr stdout; exit 3 | Out_of_memory -> prerr_endline "no memory"; exit 3
     | why -> prerr_endline (Printexc.to_string why); exit 3

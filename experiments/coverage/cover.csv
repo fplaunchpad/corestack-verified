@@ -181,7 +181,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 179,resistance-resilience-classes,"hazards, forest fire",proved,hazards,more general,1
 180,mean-hazard-class,"hazards, forest fire",proved,hazards,more general,1
 181,hazard-class-area-per-watershed-year,"hazards, forest fire",proved,hazards,more general,0
-182,glc-forest-nonforest,forest additionality,open,,more general,1
+182,glc-forest-nonforest,forest additionality,proved,trees,more general,1
 183,equal-area-25m-resample,forest additionality,partly,,absent,0
 184,forest-edge-distance,forest additionality,partly,,absent,0
 185,deforestation-and-change-maps,forest additionality,partly,D,more general,0
@@ -205,19 +205,19 @@ number,id,area,status,pipeline,needs,only_earth_engine
 203,distance-to-target-value,forest additionality,proved,completions,absent,0
 204,multi-year-fire-images,"hazards, forest fire",proved,hazards,more general,1
 205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1
-206,modal-tree-mask,"tree health, fringe, grassland",open,,partly,1
-207,forest-fringe-ring,"tree health, fringe, grassland",open,,partly,1
+206,modal-tree-mask,"tree health, fringe, grassland",proved,trees,partly,1
+207,forest-fringe-ring,"tree health, fringe, grassland",proved,trees,partly,1
 208,fringe-loss-and-degradation-area,"tree health, fringe, grassland",proved,class_areas,more general,1
-209,tree-in-shrubland-context,"tree health, fringe, grassland",open,,partly,1
-210,context-temporal-mode,"tree health, fringe, grassland",partly,,absent,1
+209,tree-in-shrubland-context,"tree health, fringe, grassland",proved,trees,partly,1
+210,context-temporal-mode,"tree health, fringe, grassland",proved,trees,absent,1
 211,tree-in-shrubland-transition-area,"tree health, fringe, grassland",proved,class_areas,more general,1
-212,tree-masked-canopy-layers,"tree health, fringe, grassland",open,,partly,0
-213,overall-tree-change-merge,"tree health, fringe, grassland",open,,partly,0
+212,tree-masked-canopy-layers,"tree health, fringe, grassland",proved,trees,partly,0
+213,overall-tree-change-merge,"tree health, fringe, grassland",proved,trees,partly,0
 214,tree-class-area-per-watershed,"tree health, fringe, grassland",proved,class_areas,more general,0
 215,three-year-lulc-mode-with-middle-tie,"tree health, fringe, grassland",partly,,absent,0
-216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",partly,,absent,0
-217,large-tree-patch-classification,"tree health, fringe, grassland",open,,partly,0
-218,tree-patch-change-code,"tree health, fringe, grassland",open,,more general,0
+216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",proved,trees,absent,0
+217,large-tree-patch-classification,"tree health, fringe, grassland",proved,trees,partly,0
+218,tree-patch-change-code,"tree health, fringe, grassland",proved,trees,more general,0
 219,suitability-interval-classification,plantation,proved,E,more general,1
 220,weighted-suitability-overlay,plantation,proved,E,more general,1
 221,final-suitability-class,plantation,proved,E,more general,1

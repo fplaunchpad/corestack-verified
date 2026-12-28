@@ -185,6 +185,14 @@ for n in (0, 1, 63): refuses(f'{n} bytes', b[:n], 'length')
 for bad in (b[:64], b[:-1], b + b'\0', b[:-4], b + b[-4:]): refuses(f'{len(bad)} bytes', bad, 'length')
 def grid(h, d): return struct.pack('<8q', 182, h, d, 0, 0, 0, 0, 0)
 for h, d, why in ((0, 1, 'grid'), (1, 0, 'grid'), (-1, 1, 'grid'), (1, -1, 'grid'), (-1, -1, 'grid'), (10**9, 1, 'length'), (10**9 + 1, 1, 'grid'), (31_623, 31_623, 'grid'), (31_622, 31_622, 'length'), (2**32, 2**32, 'grid'), (2**55, 2**55, 'grid'), (2**56 + 1, 1, 'grid')): refuses(f'grid {h} {d}', grid(h, d), why)
+# Two reasons at once: the first in the order of the README is given. All pairs that a file can have, but for the grid with a wrong pixel, as a wrong
+# grid says nothing of where a pixel is.
+two = {'entry, grid': file(1, 0, 1, [], []), 'entry, argument': file(1, 1, 1, [9, 9, 9], [[1]]), 'entry, length': file(1, 1, 1, [], []), 'entry, row': file(1, 1, 1, [], [[1]], [(999, H, A)]), 'entry, value': file(1, 1, 1, [], [[999]]),
+       'grid, argument': file(182, 0, 1, [1], []), 'grid, length': file(182, 0, 1, [], [[51]]), 'grid, row': file(217, 1, 0, good[217][0], [], [(999, H, A)]),
+       'argument, length': file(182, 1, 1, [1], []), 'argument, row': file(217, 1, 1, [5, 0, 0, 1], [[1]], [(999, H, A)]), 'argument, value': file(182, 1, 1, [1], [[999]]),
+       'length, row': file(217, 1, 1, good[217][0], [], [(999, H, A)]), 'length, value': file(182, 1, 1, [], [[999, 51]]), 'row, value': file(217, 1, 1, good[217][0], [[7]], [(999, H, A)])}
+for name, b in two.items(): refuses(f'two reasons: {name}', b, name.split(',')[0])
+refuses('two reasons: short, entry', file(1, 1, 1, [], [])[:63], 'length')
 # More than 1,000 rows, and more than 1,000 columns, with windows of 1,000 pixels to each side. A line of pixels from north to south or from west
 # to east. For 209 the pixels are 1 km the other way, so that the circle holds the 2,001 places of the line and one on each side of it.
 def line(name, entry, args, m, along, across, want):

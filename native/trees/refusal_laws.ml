@@ -66,6 +66,9 @@ module Fault = struct
       | Bad_value (m, r, c) -> 0 <= m && Bigint.( < ) (Bigint.of_int m) (maps_of b) && on b r && in_row b c && not (value b m (pixel b m r c))
   let[@def] reason (f : fault) : reason = match f with
     | Short -> Length | Bad_length -> Length | Unknown_entry -> Entry | No_grid -> Grid | Too_large -> Grid | Bad_argument _ -> Argument | Bad_row (_, _) -> Row | Bad_value (_, _, _) -> Value
+  (* Of several faults that of the lowest number is said. *)
+  let[@def] rank (f : fault) = match f with Short -> 0 | Unknown_entry -> 1 | No_grid -> 2 | Too_large -> 2 | Bad_argument _ -> 3 | Bad_length -> 4 | Bad_row (_, _) -> 5 | Bad_value (_, _, _) -> 6
+  let[@def] rank_said (b : bytes) (why : reason) = match why with Entry -> 1 | Grid -> 2 | Argument -> 3 | Length -> if Iarray.length b < 64 then 0 else 4 | Row -> 5 | Value -> 6
 end
 open Fault
 
@@ -151,3 +154,19 @@ let (something_wrong @ total) (b : {b : bytes | not (refused b === None)}) : {f 
 let (made_told @ total) (b : bytes) (a : {a : answer | right b a}) (f : fault) : {u : unit | match a with Made _ -> not (wrong b f) | Refused _ -> true} = ghost_ (
   right_def b a; match a with Made m -> made_right_def b m; nothing_wrong b f | Refused _ -> ())
 let (refused_told @ total) (b : bytes) (why : {w : reason | right b (Refused w)}) : {f : fault | wrong b f && reason f === why} @ ghost = ghost_ (right_def b (Refused why); something_wrong b)
+
+(* The rows of a file are right when none has a fault. *)
+let (row_right @ total) (b : {b : laid | on_ground (entry b) && rows_right b (rows b)}) (r : int) (k : int) : {u : unit | not (wrong b (Bad_row (r, k)))} =
+  laid_is b; entry_is b; grid_is b; wrong_def b (Bad_row (r, k)); on_def b r;
+  if on b r && 0 <= k && k <= 2 then begin
+    Patch.area_above b (rows b) r; row_laid b r k; let v = Says.row b r k in of_ground_def k v; between_def 1Z v 100_000_000_000Z; between_def 1_000Z v 1_000_000Z end else ()
+(* A refused file has no fault that comes before the one that is said. *)
+let (first_told @ total) (b : bytes) (why : {w : reason | right b (Refused w)}) (f : {f : fault | wrong b f}) : {u : unit | rank_said b why <= rank f} = ghost_ (
+  right_def b (Refused why); refused_def b; rank_said_def b why; rank_def f; wrong_def b f;
+  if 64 <= Iarray.length b then begin
+    entry_is b; grid_is b;
+    if maps (entry b) <> 0 then begin
+      arguments_is b; (match f with Bad_argument k -> argument_def b k | _ -> ());
+      if Size.grid_right b then begin
+        length_is b;
+        (match f with Bad_row (r, k) -> if Size.has_length b && on_ground (entry b) && rows_right b (rows b) then row_right b r k else () | _ -> ()) end else () end else () end else ())

@@ -16,6 +16,7 @@ def run(*call, **more):
     more = {'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | more
     try: r = subprocess.run([RUN, *map(str, call)], timeout=60, **more); return r.returncode, r.stdout, bool(r.stderr)
     except subprocess.TimeoutExpired: return -99, b'', False
+def bytes_of(o): return o.read_bytes() if o.exists() else None
 def file(entry, h, d, args, *maps): return struct.pack('<8q', entry, h, d, *(args + [0] * 5)[:5]) + b''.join(struct.pack(f'<{len(m)}i', *m) for m in maps)
 def small(on): signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlimit(resource.RLIMIT_FSIZE, (on, on))
 
@@ -57,6 +58,19 @@ with tempfile.TemporaryDirectory() as t:
         pixels = m.count(b'\1'); i.write_bytes(struct.pack('<8q', 217, h, d, 4, 1, 0, pixels, 0) + ground + m); got = run(i, o)
         check(name, (got, o.read_bytes() == b''.join(b'\1\0\0\0' if m[k] else b'\2\0\0\0' for k in range(0, len(m), 4))), ((0, b'made 1000 2000\n', False), True))
         i.write_bytes(struct.pack('<8q', 217, h, d, 4, 1, 0, pixels + 1, 0) + ground + m); run(i, o); check(name + ', one cm2 short', o.read_bytes() == b''.join(b'\0\0\0\0' if m[k] else b'\2\0\0\0' for k in range(0, len(m), 4)), True)
+# The stack. The limit is in words of 8 bytes and in OCAMLRUNPARAM, as OCaml has a stack of its own that `ulimit -s` does not touch. A million rows and
+# a million pixels need little of it. A window of 2,001 rows needs more than 1,000 words: this ends with 3, and not with 2 as a refusal does.
+def stack(words): return dict(os.environ, OCAMLRUNPARAM=f'l={words}')
+with tempfile.TemporaryDirectory() as t:
+    t = pathlib.Path(t); i, o = t / 'in', t / 'out'; n = 1_000_000; row = struct.pack('<3q', 1000, 1000, 1)
+    i.write_bytes(struct.pack('<8q', 217, n, 1, 8, 1, 0, n, 0) + row * n + b'\1\0\0\0' * n)
+    check('a million rows on a small stack', (run(i, o, env=stack('100k')), bytes_of(o) == b'\1\0\0\0' * n), ((0, b'made 1000000 1\n', False), True)); o.unlink(missing_ok=True)
+    i.write_bytes(struct.pack('<8q', 207, 3, 1, 8, 1, 1, 1, 1_000_000) + row * 3 + struct.pack('<3i', 0, 1, 1))
+    check('a stack that is too small', (run(i, o, env=stack(1000)), o.exists()), ((3, b'', True), False)); check('and one that is not', run(i, o), (0, b'made 3 1\n', False))
+    # IN is a pipe, whose length cannot be asked for.
+    b = file(218, 1, 1, [], [0], [1]); check('a pipe to read', (run('/dev/stdin', o, input=b), bytes_of(o)), ((0, b'made 1 1\n', False), b'\2\0\0\0'))
+    # Many pixels: one row of 6,000,000 for 217, which asks for all three arrays, and below 30,000,000 for 182, as many as the run without memory has.
+    n = 6_000_000; i.write_bytes(struct.pack('<8q', 217, 1, n, 8, 1, 1, n, 0) + row + b'\1\0\0\0' * n); check('six million pixels in a patch', (run(i, o), bytes_of(o) == b'\1\0\0\0' * n), ((0, f'made 1 {n}\n'.encode(), False), True))
 # No memory: a limit on the addresses of this one run, as low as the system takes it. The system of OCaml ends it, or it ends with 3.
 def least():
     low, high = 0, 2**42
@@ -67,5 +81,6 @@ def least():
     resource.setrlimit(resource.RLIMIT_AS, (high, resource.RLIM_INFINITY))
 with tempfile.TemporaryDirectory() as t:
     t = pathlib.Path(t); i, o = t / 'in', t / 'out'; n = 30_000_000; i.write_bytes(file(182, 1, n, []) + b'\x33\0\0\0' * n)
+    check('thirty million pixels', (run(i, o), bytes_of(o) == b'\1\0\0\0' * n), ((0, f'made 1 {n}\n'.encode(), False), True)); o.unlink(missing_ok=True)
     got = run(i, o, preexec_fn=least); check('no memory', (got[0] in (3, -signal.SIGABRT), *got[1:], o.exists()), (True, b'', True, False))
 print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)
