@@ -51,6 +51,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [x] 2026-12-28 Proved seven calculations from [rain to wells](native/wells/README.md) (tag `wells-v3`).
 - [x] 2026-12-28 Proved eleven calculations of [land cover over the years](native/land_cover_years/README.md), versions 3 and 4 among them (tag `land-cover-years-v3`).
 - [x] 2026-12-28 Proved ten calculations of [areas of groups of classes](native/class_areas/README.md), cropping intensity among them (tag `class-areas-v3`).
+- [x] 2026-12-28 [The compiler is asked](native/total.py) which functions of a proof are total. No theorem of a finished proof lacks it. [Readers](experiments/readers/README.md) understood two specifications without their author, and found all six planted mistakes.
 - [x] 2026-12-28 One [search](native/trusted.py) lists every step that the proofs take on trust, in all folders. Two second reviews had silenced the warning about such a step. No committed proof does, and every allowed step is a character's code, a length, a tested read, or outside the proofs.
 - [x] 2026-12-28 Took [eight calculations](native/completions/README.md) from proved in part to proved (tag `completions-v3`).
 - [x] 2026-12-28 Finished the [plan of five pipelines](experiments/pipelines/README.md): [results](experiments/pipelines/results.md). All five are proved, with two reviews each.

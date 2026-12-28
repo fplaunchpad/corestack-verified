@@ -11,10 +11,28 @@ A trial with four independent readers, 28 December 2026. It asks whether a speci
 
 The answers that count are those of the proved program ([answers.json](answers.json)). Readers wrote their explanation before they computed anything.
 
+## The same with weaker readers
+
+Everybody got everything right, so the trial could not tell the texts apart. It was repeated with a smaller model (Claude Haiku), with two readers for each text. The tasks are [task_reader.md](second/task_reader.md) and [task_reviewer.md](second/task_reviewer.md), and section 7 of the rule was in the material.
+
+| Text | First reader | Second reader |
+|---|---|---|
+| the definition | 60 of 60 | 60 of 60 |
+| the second statement | 60 of 60 | 60 of 60 |
+| the rule in words | 56 of 60 | 56 of 60 |
+| the rule against the definition with six planted mistakes | all six | all six |
+
+Both readers of the words failed on the same four questions, for one reason. When a cell has not one list for each year, the layout of the files says reason 0 (more or fewer numbers than it says), section 4 said nothing, and point 6 of section 7 says *Days*. Both took the first. The stronger reader had stumbled over the same place. The formal texts leave no such choice, and nobody who read them failed there. Section 4 now says it.
+
+Both reviewers also said that the first number of the file is not checked in the definition. That is so for the material: the check is in another file. One of them named one more difference, with little trust in it (40%), about the same place in the words.
+
+One reader of the second statement ran a program before writing the explanation, against the task, and said so.
+
 ## What it does not show
 
 - **The readers are AI agents.** They read code better than a hydrologist does. That they understand the definition does not show that a scientist would. The same material can be given to a person.
-- **One trial for each.** Two short calculations of one author, and the names of functions were left in. Everybody got everything right, so the trial cannot say which form is easier to read.
+- **Few trials.** Two short calculations of one author, and the names of functions were left in. The difference between words and formal text rests on one place in the words, and not on many.
+- **Answers were worked out by programs.** Readers of a formal text can turn it into a program nearly line by line. That is less than understanding, and may favour the formal texts.
 - **Four of the answers of reader 3 do not count as understood from the text.** The questions gave away which reason of refusal was meant ([changed.md](three/changed.md)). The point of section 7 that says it was missing from the material.
 - Readers 1 and 2 saw titles of commits of this repository, among them "older monsoon onset". So their guess what the second calculation is for is not independent.
 

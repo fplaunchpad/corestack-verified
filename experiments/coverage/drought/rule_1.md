@@ -157,7 +157,7 @@ With `mean` = `ratios`: for each cell on its own q is worked out by steps 1, 3 a
 
 **Answer.** The nearest whole number to 100 q, or -1,000,000 when q is missing. Section 5 takes the exact q.
 
-**Refused:** 1. *Years*: not from 1 to 120 past years. 2. *Cells*: not from 1 to 100,000 cells, or a weight not from 1 to 1,000,000. 3. *Days*: not 28 numbers for a cell and year. 4. *Values*: rain not from -1 to 2,000,000.
+**Refused:** 1. *Years*: not from 1 to 120 past years. 2. *Cells*: not from 1 to 100,000 cells, or a weight not from 1 to 1,000,000. 3. *Days*: for a cell not one list for the season and one for each past year, or a list without 28 numbers. 4. *Values*: rain not from -1 to 2,000,000.
 
 > **CHOICE, `mean`.** *Code*, local: `totals`. *Code*, Earth Engine: `ratios`, on 29 days from the onset on. A cell with little normal rain counts as much there as one with a lot. We recommend `totals`.
 >

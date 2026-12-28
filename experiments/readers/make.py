@@ -29,7 +29,7 @@ heads='\n=== accepted files, deviation ===\n'+upto(D['deviation_spec.ml'],'let[@
 two=shared+heads+'\n=== common_told.ml ===\n'+defs(read('common_told.ml'),None)+''.join(f'\n=== {n} ===\n'+defs(read(n),'line_told') for n in('deviation_told.ml','older_told.ml')); (B/'two/statement.txt').write_text(two)
 rule=(R/'experiments/coverage/drought/rule_1.md').read_text(); sec=lambda n: re.search(rf'\n## {n}\..*?(?=\n## |\Z)',rule,re.S)[0]
 s6=sec(6); s6=s6[:s6.index('**Step 1.')]+s6[s6.index('**Step 2.'):]
-words='# Rules\n'+sec(1)+sec(4)+sec(5)+s6
+words='# Rules\n'+sec(1)+sec(4)+sec(5)+s6+sec(7)
 words='\n'.join(l for l in words.split('\n') if not l.startswith('>')); io=(N/'README.md').read_text().split('\n')
 (B/'three/rule.md').write_text(words); (B/'three/files.md').write_text('\n\n'.join(l for l in io if l.startswith(('IN is','**Deviation','**Older','A refused file'))))
 F=[('deviation_spec.ml','if -19Z * q.bottom <= q.top','if -19Z * q.bottom < q.top'),('deviation_spec.ml','(200Z * q.top + q.bottom) / (2Z * q.bottom)','(100Z * q.top) / q.bottom'),
