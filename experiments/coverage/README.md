@@ -4,9 +4,9 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 139 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), 9 [water use of a pixel](../../native/water_use/README.md), 6 [zones around water bodies](../../native/zones/README.md), and 9 [the area that two shapes share](../../native/overlaps/README.md) |
+| Proved | 150 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), 7 [rain to wells](../../native/wells/README.md), 9 [water use of a pixel](../../native/water_use/README.md), 6 [zones around water bodies](../../native/zones/README.md), 9 [the area that two shapes share](../../native/overlaps/README.md), and 11 [the stress of rain and fire on a forest](../../native/hazards/README.md) |
 | Partly | 31 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
-| Open | 133 | can be proved with what we know |
+| Open | 122 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -28,6 +28,8 @@ The catalogue was made by model agents, and entries that describe the same share
 **Six more, 28 December 2026.** Entries 29, 132 and 144 to 147 go from the maps of land cover to the water bodies, their centre and area, and the zone of influence around each with its years ([native/zones](../../native/zones/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions for the centre, the radius and the ring. Against the published layer 2,650 of 2,675 bodies have the same area to 0.1%; the others are cut at the border of the tehsil. The constants of the radius have no source.
 
 **Nine more, 28 December 2026.** Entries 23 to 26, 245, 246, 250, 287 and 342 rest on the area that two shapes share: yield and rocks of an aquifer, the block and the zone with the largest part, and means over a farm ([native/overlaps](../../native/overlaps/README.md)). Three reviewers have attacked them and a program by another author agrees. The third review found a wrong figure in the cropping intensity, which is repaired. The rule was compared with CoRE Stack's own functions on real outlines with made-up yields and farms, not for the choice of zones. No published layer was compared, and we do not have the real aquifers, blocks and zones.
+
+**Eleven more, 28 December 2026.** Entries 164, 169, 172, 173, 176 to 181 and 204 say how a forest stands rain, wind, drought and fire ([native/hazards](../../native/hazards/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions on a stand-in for Earth Engine, with made-up pixels. They agree but for one difference that we chose: the code gives the worst class to an event without a value, and the rule gives none. No published map has been compared.
 
 ## When is an entry covered?
 

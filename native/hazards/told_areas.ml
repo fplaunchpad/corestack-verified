@@ -166,6 +166,29 @@ let (refused_is @ total) (sheds : int) (last : int) (w : {w : int list option | 
     t
   | _ -> ghost_ (match cell_of sheds last w with Wrong why -> line_wrong_def sheds last w why 1 p | Cell _ -> ()); 1
 
+(* None of the reasons whose turn comes before that of the reason that is named holds. *)
+let (first_wrong @ total) (sheds : int) (last : {n : int | 1 <= n && n <= 60}) (w : int list option) (other : int) (t : int) (p : pixel) :
+    {u : unit | match cell_of sheds last w with Cell _ -> true | Wrong why -> turn why <= turn other || not (line_wrong sheds last w other t p)} = ghost_ (
+  cell_of_def sheds last w; line_wrong_def sheds last w other t p; turn_def other; (match cell_of sheds last w with Wrong why -> turn_def why | Cell _ -> ());
+  match w with
+  | Some (_ :: _ :: rest) ->
+    found_in_def rest;
+    (match rest with
+     | 1 :: words -> pixel_was words; (match read_pixel words with
+         | Some q -> fault_range q; if fault q = 0 || other < fault q then pixel_first q other t else ()
+         | None -> ())
+     | 0 :: n :: more ->
+       if 0 <= n && n <= 1000 && has_length more (3 * n) then begin
+         let y = if 1 <= t && t <= n then t else 1 in
+         results_are more n y;
+         match results more with
+         | Years l -> (match nth_score l y with Some s -> together_def s;
+             together_def { state = value more (3 * t - 2); resistance = 0; resilience = 0; hold = value more (3 * t - 1); again = value more (3 * t) } | None -> ())
+         | _ -> ()
+       end else ()
+     | _ -> ())
+  | _ -> ())
+
 (* An accepted line has nothing wrong. *)
 let (nothing_wrong @ total) (sheds : int) (last : {n : int | 1 <= n && n <= 60}) (w : {w : int list option | match cell_of sheds last w with Cell _ -> true | Wrong _ -> false}) (why : int) (t : int) (p : pixel) :
     {u : unit | not (line_wrong sheds last w why t p)} = ghost_ (

@@ -163,24 +163,24 @@ number,id,area,status,pipeline,needs,only_earth_engine
 161,clart-class,clart,open,,partly,1
 162,monthly-rainfall-total,"hazards, forest fire",outside,,outside,1
 163,monthly-pet-total,"hazards, forest fire",outside,,outside,0
-164,p-minus-pet,"hazards, forest fire",open,,more general,0
+164,p-minus-pet,"hazards, forest fire",proved,hazards,more general,0
 165,spei-1-3-12,"hazards, forest fire",outside,,outside,0
 166,heavy-rain-threshold-p95,"hazards, forest fire",outside,,outside,1
 167,annual-heavy-rain-metrics,"hazards, forest fire",outside,,outside,1
 168,annual-fire-radiative-power-metrics,"hazards, forest fire",outside,,outside,1
-169,baseline-zscore,"hazards, forest fire",open,,partly,1
+169,baseline-zscore,"hazards, forest fire",proved,hazards,partly,1
 170,annual-high-wind-metrics,"hazards, forest fire",outside,,outside,1
 171,agricultural-year-tree-vote,"hazards, forest fire",outside,,outside,1
-172,tree-mask-temporal-correction,"hazards, forest fire",open,,more general,1
-173,contiguous-forest-period,"hazards, forest fire",open,,more general,1
+172,tree-mask-temporal-correction,"hazards, forest fire",proved,hazards,more general,1
+173,contiguous-forest-period,"hazards, forest fire",proved,hazards,more general,1
 174,oli-to-etm-harmonisation,"hazards, forest fire",outside,,outside,1
 175,annual-median-kndvi,"hazards, forest fire",outside,,outside,1
-176,normal-year-kndvi-baseline,"hazards, forest fire",open,,partly,1
-177,hazard-event-year-selection,"hazards, forest fire",open,,partly,1
-178,signed-resistance-resilience,"hazards, forest fire",open,,more general,1
-179,resistance-resilience-classes,"hazards, forest fire",open,,more general,1
-180,mean-hazard-class,"hazards, forest fire",open,,more general,1
-181,hazard-class-area-per-watershed-year,"hazards, forest fire",open,,more general,0
+176,normal-year-kndvi-baseline,"hazards, forest fire",proved,hazards,partly,1
+177,hazard-event-year-selection,"hazards, forest fire",proved,hazards,partly,1
+178,signed-resistance-resilience,"hazards, forest fire",proved,hazards,more general,1
+179,resistance-resilience-classes,"hazards, forest fire",proved,hazards,more general,1
+180,mean-hazard-class,"hazards, forest fire",proved,hazards,more general,1
+181,hazard-class-area-per-watershed-year,"hazards, forest fire",proved,hazards,more general,0
 182,glc-forest-nonforest,forest additionality,open,,more general,1
 183,equal-area-25m-resample,forest additionality,partly,,absent,0
 184,forest-edge-distance,forest additionality,partly,,absent,0
@@ -203,7 +203,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 201,observed-afforestation-area,forest additionality,proved,class_areas,unchanged,0
 202,dem-slope-degrees,forest additionality,partly,,absent,0
 203,distance-to-target-value,forest additionality,proved,completions,absent,0
-204,multi-year-fire-images,"hazards, forest fire",open,,more general,1
+204,multi-year-fire-images,"hazards, forest fire",proved,hazards,more general,1
 205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1
 206,modal-tree-mask,"tree health, fringe, grassland",open,,partly,1
 207,forest-fringe-ring,"tree health, fringe, grassland",open,,partly,1

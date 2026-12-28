@@ -70,6 +70,10 @@ let[@def] accepted (sheds : int) (last : int) (w : int list option) (c : cell) (
     && (t < 1 || last < t || (match nth_score c.found t with Some s -> together s | None -> false))
   | _ -> false)
 
+(* The place of a reason in the order in which a line is judged: 1, 2, the watershed (21), the area (22), those of a pixel (3 to 18), 25, 23 and 24. *)
+let[@def] turn (why : int) =
+  match why with 1 -> 1 | 2 -> 2 | 21 -> 3 | 22 -> 4 | 25 -> 50 | 23 -> 51 | 24 -> 52 | _ -> if 3 <= why && why <= 18 then 10 + why else 100
+
 (* What is wrong with a refused line. [t] is the year for the reasons that have one, and [p] any pixel. *)
 let[@def] line_wrong (sheds : int) (last : int) (w : int list option) (why : int) (t : int) (p : pixel) : bool @ ghost = ghost_ (
   match w with

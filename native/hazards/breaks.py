@@ -2,8 +2,9 @@
 CODE: a mistake in the code alone, where the contract has to reject it. BOTH: a mistake in the definition, and in the code too
 where that is written apart (for a pixel the code is the definition), so that only the second wording can find it. A proof has to fail
 there, not a type. SAME: a change that is no mistake and has to be accepted.
-RUN: a mistake in run.ml, which is not proved: runner_test.py has to find it. Needs build.sh first."""
-import os, pathlib, re, shutil, subprocess, sys, tempfile
+RUN: a mistake in run.ml, which is not proved: runner_test.py has to find it.
+BUILD: a step on trust, or a failing trusted.py, in a copy of the folders: build.sh has to end with an error before it compiles anything. Needs build.sh first."""
+import os, pathlib, re, shutil, subprocess, sys, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent / 'build/hazards'; voxc = here.parent / 'areas/voxc'
 os.environ.setdefault('VOX', str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
@@ -118,6 +119,25 @@ BOTH |= {
  'seven bits of a byte': [(T, '(c : char) : int = code_of c', '(c : char) : int = if 128 <= code_of c then code_of c - 128 else code_of c')],
 }
 READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'
+# From the second review: which number is what, said twice in the same way, and the order in which a map names its reasons.
+N = 'told_numbers'; EARLY = '''       if shed < 0 || sheds < shed then Wrong 21
+       else if area < 1 || 100_000_000_000 < area then Wrong 22
+       else if n <> last then Wrong 23'''
+BOTH |= {
+ 'PET stands before rain, also in words_of': [(Q, 'Some (n_rain, rain, n_pet, pet) -> Some (Water', 'Some (n_pet, pet, n_rain, rain) -> Some (Water'), (N, 'listed w.n_rain w.rain (listed w.n_pet w.pet [])', 'listed w.n_pet w.pet (listed w.n_rain w.rain [])'), (N, 'two_back w.rain w.n_rain w.pet w.n_pet', 'two_back w.pet w.n_pet w.rain w.n_rain')],
+ 'the days stand before the power, also in words_of': [(Q, 'Some (n_power, power, n_days, days) -> Some (Fires', 'Some (n_days, days, n_power, power) -> Some (Fires'), (N, 'listed f.n_power f.power (listed f.n_days f.days [])', 'listed f.n_days f.days (listed f.n_power f.power [])'), (N, 'two_back f.power f.n_power f.days f.n_days', 'two_back f.days f.n_days f.power f.n_power')],
+ 'a balance has format 4, also in words_of': [(Q, '| 2 :: n_years ::', '| 4 :: n_years ::'), (N, 'Water w -> 2 :: w.n_years', 'Water w -> 4 :: w.n_years')],
+ 'latest and always exchanged, also in pixel_words': [(Q, 'fill :: latest :: always :: least :: rest', 'fill :: always :: latest :: least :: rest'), (N, 'p.fill :: p.latest :: p.always :: p.least\n', 'p.fill :: p.always :: p.latest :: p.least\n')],
+ 'map: 23 before 21 and 22': [(R, EARLY, '''       if n <> last then Wrong 23
+       else if shed < 0 || sheds < shed then Wrong 21
+       else if area < 1 || 100_000_000_000 < area then Wrong 22''')],
+ 'map: 22 before 21': [(R, EARLY, '''       if area < 1 || 100_000_000_000 < area then Wrong 22
+       else if shed < 0 || sheds < shed then Wrong 21
+       else if n <> last then Wrong 23''')],
+ 'map: 21 before 2': [(R, 'No_pixel -> Wrong 2\n', 'No_pixel -> if shed < 0 || sheds < shed then Wrong 21 else Wrong 2\n')],
+ 'map: 25 before 21': [(R, '| Fault why -> if shed < 0', '| Fault why -> if why = 25 then Wrong 25 else if shed < 0')],
+ 'map: 23 before 25': [(R, '| Fault why -> if shed < 0 || sheds < shed then Wrong 21 else if area < 1 || 100_000_000_000 < area then Wrong 22 else Wrong why', '| Fault why -> if shed < 0 || sheds < shed then Wrong 21 else if area < 1 || 100_000_000_000 < area then Wrong 22 else (match rest with 0 :: n :: _ -> if n <> last then Wrong 23 else Wrong why | _ -> Wrong why)')],
+}
 # The same in other words: no mistake, and every proof has to hold.
 SAME = {
  'the edges in the other order': s('- p.edge < x && x < p.edge', 'x < p.edge && - p.edge < x'), 'the classes of a loss': s('(if h <= g then 1 else 2)', '(if g < h then 2 else 1)'), '95% as 19 twentieths': s('100 * v < 95 * b.s then 1', '20 * v < 19 * b.s then 1'),
@@ -136,8 +156,38 @@ RUN |= {
  'the word area gives answers': [('run', '("answers" | "areas") as word', '("answers" | "areas" | "area") as word')], 'a form feed becomes a blank': [('run', READ, READ + " let s = String.map (fun c -> if c = '\\012' then ' ' else c) s in")],
  'an answer is cut at 8,000 characters': [('run', 'List.iter (fun v -> output_char ch (Char.chr v)) t', 'List.iteri (fun i v -> if i < 8_000 then output_char ch (Char.chr v)) t')], 'an answer is cut at 10,889 characters': [('run', 'List.iter (fun v -> output_char ch (Char.chr v)) t', 'List.iteri (fun i v -> if i < 10_889 then output_char ch (Char.chr v)) t')],
 }
+GO = 'let rec go (p :'; PIECE = '| Program.Piece (t, later) -> List.iter'; ON = '(Char.chr v)) t; go later in'; EACH = 'List.iter (fun v -> output_char ch (Char.chr v)) t'
+RUN |= {
+ 'a line ends with CR LF': [('run', EACH, 'List.iter (fun v -> if v = 10 then output_string ch "\\r\\n" else output_char ch (Char.chr v)) t')],
+ 'OUT is emptied before IN is read': [('run', READ + '\n      let ch = open_out_bin out in', 'let input = open_in_bin file in\n      let ch = open_out_bin out in\n      let s = In_channel.input_all input in')],
+ 'IN is read by its length': [('run', 'In_channel.with_open_bin file In_channel.input_all', '(let input = open_in_bin file in really_input_string input (in_channel_length input))')],
+ 'ends after 3,000,000 pieces': [('run', GO, 'let left = ref 3_000_000 in\n  ' + GO), ('run', PIECE, '| Program.Piece (t, later) -> decr left; if !left >= 0 then List.iter'), ('run', ON, '(Char.chr v)) t; if !left > 0 then go later in')],
+ 'done is said before the file is closed': [('run', 's ch; close_out ch;\n      print_endline "done"; close_out stdout', 's ch;\n      print_endline "done"; close_out ch; close_out stdout')],
+ 'the loop needs stack for each piece': [('run', '| Program.Done -> ()', '| Program.Done -> 0'), ('run', '(Char.chr v)) t; go later in\n  go (Program.first command s)', '(Char.chr v)) t; 1 + go later in\n  ignore (go (Program.first command s))')],
+}
+SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; LIBRARY = '.tools/vox/verification/library/'
+# file, what is put in front of it, and what build.sh has to say
+BUILD = {
+ 'a false step in rounding.ml': ('native/library/rounding.ml', SURE, 'native/library/rounding.ml:1:'), 'the same without a warning': ('native/library/rounding.ml', SURE[:-1] + ' [@@warning "-228"]\n', 'native/library/rounding.ml:1:'),
+ 'a false step in values.ml': ('native/library/values.ml', SURE, 'native/library/values.ml:1:'), 'a false step in this folder': ('native/hazards/areas.ml', SURE, 'native/hazards/areas.ml:1:'),
+ 'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_iarray.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'),
+ 'trusted.py stops': ('native/trusted.py', 'raise SystemExit(1)\n', 'trusted.py did not finish'),
+}
+def build(name, file, text, said):
+    root = here.parents[1]; dir = pathlib.Path(tempfile.mkdtemp(prefix='hazards-build-'))
+    try:
+        for d in ('native/hazards', 'native/library', LIBRARY): shutil.copytree(root / d, dir / d, ignore=lambda at, names: [n for n in names if n == '__pycache__' or (pathlib.Path(at) / n).is_dir()])
+        (dir / 'native/areas').mkdir(); shutil.copy2(voxc, dir / 'native/areas'); shutil.copy2(root / 'native/trusted.py', dir / 'native')
+        def run(): r = subprocess.run([dir / 'native/hazards/build.sh'], capture_output=True, text=True, env=os.environ | {'VOX': '/usr/bin/true'}); return r.returncode, r.stdout + r.stderr
+        # Without the change it goes on to the compiler, which stands for nothing here, and ends where the runner is missing.
+        before = run(); f = dir / file; f.write_text(text + f.read_text()); code, out = run()
+        return 'BUILD', name, 'FileNotFoundError' in before[1] and code == 1 and said in out, out.strip().splitlines()[-1][:110] if out.strip() else 'PASSED'
+    finally: shutil.rmtree(dir)
+ONE = threading.Lock()   # runner_test.py uses 8 processes, so it runs once at a time
 def trial(job):
-    kind, name, changes = job; dir = pathlib.Path(tempfile.mkdtemp(prefix='hazards-break-'))
+    kind, name, changes = job
+    if kind == 'BUILD': return build(name, *changes)
+    dir = pathlib.Path(tempfile.mkdtemp(prefix='hazards-break-'))
     try:
         for f in built.iterdir():
             if f.suffix in {'.ml', '.mli', '.cmi', '.cmx', '.o', '.cmt', '.cmti'}: shutil.copy2(f, dir)
@@ -156,10 +206,11 @@ def trial(job):
         order = [pathlib.Path(m).name + '.cmx' for m in (here / 'order.txt').read_text().split()]
         r = subprocess.run([voxc, '-O3', *order, 'run.ml', '-o', 'run'], cwd=dir, capture_output=True, text=True)
         if r.returncode: return kind, name, False, r.stderr[-300:]
-        r = subprocess.run([sys.executable, here / 'runner_test.py', dir / 'run'], capture_output=True, text=True); return kind, name, r.returncode != 0, 'NOT FOUND' if not r.returncode else (r.stderr.splitlines() or [''])[-1][:110]
+        with ONE: r = subprocess.run([sys.executable, here / 'runner_test.py', dir / 'run'], capture_output=True, text=True)
+        return kind, name, r.returncode != 0 and 'Traceback' not in r.stderr, 'NOT FOUND' if not r.returncode else (r.stderr.splitlines() or [''])[-1][:110]
     finally: shutil.rmtree(dir)
 if __name__ == '__main__':
-    word = sys.argv[1] if len(sys.argv) > 1 else ''; jobs = [(k, n, c) for k, d in (('BOTH', BOTH), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN)) for n, c in d.items() if word in n]; wrong = 0; count = {}
+    word = sys.argv[1] if len(sys.argv) > 1 else ''; jobs = [(k, n, c) for k, d in (('BOTH', BOTH), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)) for n, c in d.items() if word in n]; wrong = 0; count = {}
     with ThreadPoolExecutor(2) as pool:
         for kind, name, good, why in pool.map(trial, jobs): print(f"{'ok ' if good else 'BAD'} {kind} {name}: {why}", flush=True); wrong += not good; count[kind] = count.get(kind, 0) + good
     print(f'{count}, {wrong} not as they should be'); sys.exit(bool(wrong))

@@ -49,9 +49,9 @@ let[@def] no_reason (q : question) (other : int) (t : int) =
 (* The numbers [l] of the answer: for a pixel year [t], number [m] of it, and every fraction [u] / [v]; for the water month [t]; for the fires year [t]. *)
 let[@def] numbers_say (q : question) (w : int list) (l : int list) (t : int) (m : int) (u : Bigint.t) (v : Bigint.t) =
   match q, w with
-  | Pixel p, _ :: words -> let a = answer p in stands words p t && pixel_says p a t u v && answer_stands l a p.years p.last t m
-  | Water w, _ -> has_length l (12 * w.n_years + 6) && (t < 1 || 12 * w.n_years + 6 < t || month_says (value w.rain t) (value w.pet t) (value l t))
-  | Fires f, _ -> has_length l 3 && mean_says f.blank f.n_power 100Z f.power (value l 1) && largest_says f.power f.n_power (value l 2) t && mean_says f.blank f.n_power 1000Z f.days (value l 3)
+  | Pixel p, format :: words -> let a = answer p in format = 1 && stands words p t && pixel_says p a t u v && answer_stands l a p.years p.last t m
+  | Water w, format :: years :: r -> format = 2 && years = w.n_years && two_stand r w.n_rain w.rain w.n_pet w.pet t && has_length l (12 * w.n_years + 6) && (t < 1 || 12 * w.n_years + 6 < t || month_says (value w.rain t) (value w.pet t) (value l t))
+  | Fires f, format :: blank :: r -> format = 3 && blank = f.blank && two_stand r f.n_power f.power f.n_days f.days t && has_length l 3 && mean_says f.blank f.n_power 100Z f.power (value l 1) && largest_says f.power f.n_power (value l 2) t && mean_says f.blank f.n_power 1000Z f.days (value l 3)
   | _ -> false
 
 (* [text] is a line without its line feed, and [out] what is written for it. [other_q] is any question. *)
@@ -90,9 +90,9 @@ let (numbers_hold @ total) (q : {q : question | sizes_right q}) (l : {l : int li
   match q with
   | Pixel p -> pixel_sizes_def p; pixel_stands p t; pixel_answer p t m u v; ranges p; answer_stands_def l (answer p) p.years p.last t m; has_length_def l (p.years + 6 * p.last + 7)
   | Water w ->
-    water_sizes_def w; water_fault_def w; let n = 12 * w.n_years + 6 in balance_is w.rain w.pet n (if 1 <= t && t <= n then t else 1); has_length_def l n
+    water_sizes_def w; water_fault_def w; two_places w.n_rain w.rain w.n_pet w.pet t; let n = 12 * w.n_years + 6 in balance_is w.rain w.pet n (if 1 <= t && t <= n then t else 1); has_length_def l n
   | Fires f ->
-    fires_sizes_def f; fires_fault_def f; flag_def f.blank; fire_figures_def f; wider 0 366 10_000_000 f.days;
+    fires_sizes_def f; fires_fault_def f; two_places f.n_power f.power f.n_days f.days t; flag_def f.blank; fire_figures_def f; wider 0 366 10_000_000 f.days;
     mean_is f.blank f.n_power 100 f.power; mean_is f.blank f.n_power 1000 f.days; largest_is f.power f.n_power t;
     let a = mean f.blank f.n_power 100 f.power in let b = largest f.power in let c = mean f.blank f.n_power 1000 f.days in
     value_def [a; b; c] 1; value_def [a; b; c] 2; value_def [a; b; c] 3; value_def [b; c] 1; value_def [b; c] 2; value_def [c] 1;
@@ -165,7 +165,7 @@ let[@def] header_right (w : int list option) (sheds : int) (last : int) =
 
 (* [out] is what is written for the input [b], a map [m] with the lines [l]. Pixel [i] is line [i] + 1, both counted from 0. [k], [t] and [j] are a watershed, a year and a column.
    [n] is how many pixels there are, [at] is the year of a wrong value, and [p] any pixel. A number of a line is that of the user, counted from 1.
-   For a refused line, [i] is any line above it. [other] is any reason: none holds for a pixel that is accepted. *)
+   For a refused line, [i] is any line above it. [other] is any reason: none holds for a pixel that is accepted, and for the refused line none whose turn comes before. *)
 let[@def] map_says (b : characters) (l : Digits.text list) (m : map) (out : Digits.text) (n : int) (i : int) (k : int) (t : int) (j : int) (at : int) (other : int) (p : pixel) : bool @ ghost = ghost_ (
   let head = (match l with [] -> None | w :: _ -> numbers_of w) in
   cut_into b l &&
@@ -188,7 +188,7 @@ let[@def] map_says (b : characters) (l : Digits.text list) (m : map) (out : Digi
                    let above = land_above (numbers later) (line - 2) 0Z in let with_it = land_above (numbers later) (line - 1) 0Z in
                    Bigint.( <= ) above 1_000_000_000_000_000_000Z
                    && (match nth_text later (line - 2) with
-                       | Some w -> if why = 24 then Bigint.( < ) 1_000_000_000_000_000_000Z with_it && not (line_wrong sheds last (numbers_of w) other t p) else line_wrong sheds last (numbers_of w) why at p
+                       | Some w -> if why = 24 then Bigint.( < ) 1_000_000_000_000_000_000Z with_it && not (line_wrong sheds last (numbers_of w) other t p) else line_wrong sheds last (numbers_of w) why at p && (turn why <= turn other || not (line_wrong sheds last (numbers_of w) other t p))
                        | None -> false)
                    && (line - 2 <= i || (match nth_text later i with Some w -> not (line_wrong sheds last (numbers_of w) other t p) | None -> false)))
            | _ -> false)))
@@ -241,7 +241,7 @@ let (map_told @ total) (b : {b : characters | Iarray.length b <= 1_000_000_000_0
              nth_numbers later q; above_many rest pixels q; land_above_is sheds last rest pixels 2 0Z q; land_next rest q 0Z;
              (match nth_text later q with
               | Some v -> let v = numbers_of v in (match cell_of sheds last v with
-                  | Wrong y -> why_range sheds last v
+                  | Wrong y -> why_range sheds last v; first_wrong sheds last v other t p
                   | Cell d -> nothing_wrong sheds last v other t p; accepted_is sheds last v 1; accepted_def sheds last v d 1; (match v with Some (a :: r) -> value_def (a :: r) 2; value_def r 1 | _ -> ()))
               | None -> ());
              cells_told sheds last some q 2 0Z i 1;

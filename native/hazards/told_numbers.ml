@@ -145,6 +145,19 @@ let (pixel_stands @ total) (p : ready) (t : int) : {u : unit | stands (pixel_wor
   length_append p.tree y c (y + 2); listed_def y p.tree c; has_length_def b (2 * y + 3);
   length_append p.index y b (2 * y + 3); listed_def y p.index b; has_length_def a (3 * y + 4); lengths w a (3 * y + 4))
 
+(* Two lists, each behind its length: value [t] of both. [r] has the numbers of a line from the third on. *)
+let[@def] two_stand (r : int list) (n : int) (a : int list) (m : int) (b : int list) (t : int) =
+  value r 1 = n && value r (n + 2) = m && (t < 1 || n < t || value r (1 + t) = value a t) && (t < 1 || m < t || value r (n + 2 + t) = value b t) && has_length r (n + m + 2)
+
+let (two_places @ total) (n : {n : long | true}) (a : {a : int list | has_length a n}) (m : {m : long | true}) (b : {b : int list | has_length b m}) (t : int) :
+    {u : unit | two_stand (listed n a (listed m b [])) n a m b t} = ghost_ (
+  let rest = listed m b [] in let r = listed n a rest in two_stand_def r n a m b t;
+  value_listed n a rest 1; value_listed n a rest (n + 2); value_listed m b [] 1;
+  (if 1 <= t && t <= n then value_listed n a rest (1 + t) else ());
+  (if 1 <= t && t <= m then begin value_listed n a rest (n + 2 + t); value_listed m b [] (1 + t) end else ());
+  has_length_def [] 0; length_append b m [] 0; listed_def m b []; has_length_def rest (m + 1);
+  length_append a n rest (m + 1); listed_def n a rest; has_length_def r (n + m + 2))
+
 (* {1 The numbers of the answer} *)
 
 let[@def] rec so_many (l : score list) (n : int) = match l with [] -> n = 0 | _ :: later -> 0 < n && so_many later (n - 1)
