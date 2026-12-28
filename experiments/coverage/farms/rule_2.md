@@ -61,7 +61,7 @@ With `by` = `pixel`, each pixel takes all its bands from one map: the first in w
 
 ## 3. Evapotranspiration, corrected
 
-**Input** for one farm: the crop year y. The mean AET of its 12 months, by place, from July, in units a day. The cropping intensity `x` of the farm in this year, in units: 10,000 is one crop on all its cropped land.
+**Input** for one farm: the crop year y. The mean AET of its 12 months, by place, from July, in units a day. The maps of section 2 are in millionths of a mm, and 100 of these are one unit. *Code*: the mean over the farm is rounded to a unit. The cropping intensity `x` of the farm in this year, in units: 10,000 is one crop on all its cropped land.
 
 **The correction.** For a calendar month m from 1 to 12, `k(m)` is
 
@@ -146,7 +146,7 @@ rounded to the nearest whole number of 10^-10 mm. These are the numbers:
 9. AET 20,000 in July and `x` 10,000: W is 30,980.030316 units, MAI 7,745, class 0. With `raw` 5,000 and class 1.
 10. AET 20,000 and `x` missing: `mixed` gives 5,000 and class 1, `only` gives missing.
 11. *Season.* July 5,000 and August 5,001, the other two missing: 5,000.5, given as 5,001.
-12. *Year.* `aetyear` 6,000,000, `petyear` 8,000,000, corrected year 900 mm: `band` 7,500, `corrected` 10,000.
+12. *Year.* `aetyear` 6,000,000, `petyear` 8,000,000, corrected year 900 mm: `band` 7,500, `corrected` 10,000. With the corrected year missing: `band` 7,500, `corrected` missing. With `aetyear` missing and the corrected year there: `band` missing, `corrected` 10,000. One never stands in for the other.
 13. *The factor.* `aetyear` 4,000,000, `petyear` 8,000,000, corrected year 600 mm = 6 · 10^16: `band` 5,000, `corrected` 7,500. Without the factor 10^10 it would be 10,000.
 14. *The fraction.* The corrected year 11,315 · 10^10 / 61 of section 3 and `petyear` 371: `corrected` gives 5,000, from 4,999.78. With the year rounded to 185 first it would be 4,987.
 15. *How many above 1.* PET 40,000 in three months, AET 50,000, 40,000 and 30,000, `x` 0: MAI 10,000, 10,000 and 7,500, count 1. In July with AET 30,000 and `x` 10,000, W is 40,980.030316 units: `mixed` gives 10,000 and count 1, `raw` 7,500 and count 0.
@@ -233,3 +233,6 @@ These follow from the rule as it stands.
 6. *MAI is not measured dryness of a crop.* Fallow land, trees and built-up pixels inside a farm have their part in AET.
 7. *A seam between zones* can run through a tehsil. Farms on its two sides have models of their own. The places in section 2 show where it is.
 8. *Neighbouring farms share pixels.* A pixel of 30 m is about a fifth of an acre, so small farms next to each other have nearly the same figures. They are not independent observations.
+9. *The correction does not ask how much of the farm is cropped.* `x` is per land that was ever cropped, and the correction is added to the AET of the whole farm. With AET 1.5 and PET 4 mm in July and one crop, the MAI is 0.649, also when only a tenth of the farm is cropped. With the correction for that tenth alone it would be 0.402, a dry month ([#1018](https://github.com/fplaunchpad/core-stack-backend/issues/1018)). This can matter most of all points here.
+10. *`scale` is too low when the monsoon months are missing*, and too high when dry months are. It gives the missing months the mean of the others. A year of 617 mm without July to September becomes 455 mm.
+11. *An AET of 0 counts as measured.* If a map has 0 where it has no data, the farm looks severely dry. A PET of 0 makes the month missing.

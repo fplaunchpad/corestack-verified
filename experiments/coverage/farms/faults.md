@@ -37,12 +37,23 @@ with the newer dug well     no crop
 
 **4. Of all fields without a number only one is kept.** `convert.py:195` and `:213-246`. A record without `id` gets the number "", and all of these count as duplicates of each other. Of five fields, three of them without a number, three are left: `A`, one without a number, and `B`. The log says "Dropped 2 duplicate-farm_id row(s)". *Tried to refute.* Where the crops are read such records are skipped, so the case was thought of there. Whether the service ever leaves out the number we do not know.
 
+**5. The correction of AET takes a farm that is a tenth cropped for one that is all cropped.** `et_intersection.py:709` and `:779`. The cropping intensity is per area that was ever cropped inside the farm. It is multiplied by the rate and added to the AET of the whole farm. Two farms of 10 by 10 pixels, AET 1.5 and PET 4 mm a day, one crop ([runs/cropped_share.py](runs/cropped_share.py), with the project's functions):
+
+```
+cropped part    intensity    corrected AET, July    MAI, July
+all             1.00         2.598                  0.649
+a tenth         1.00         2.598                  0.649
+```
+
+With the correction for the cropped tenth only, the second would have 1.610 and 0.402, a dry month. *Tried to refute.* The docstring says that the denominator is meant for the intensity. If the rate was fitted to whole farms or watersheds with this same intensity, there is no error, but then for a usual share of cropped land. Where it was fitted is not said. A field that was mapped as such is mostly cropped, so the difference is large only for farms with trees, fallow or buildings in them.
+
 ## Questions of method, no error shown
 
 - **A farm keeps one crop a year, the longer one.** `et_intersection.py:1079-1086`. Rice from July to November, 95% sure, loses to groundnut from December to April, 40% sure, as this is 7 days longer. Run. The docstring says that it is meant. But a farm with two crops has a cropping intensity of 2 beside one crop, and nobody can see from the row that kharif had rice.
 - **Return period 0 for a farm without drought** (`:1396-1397`). 1 is a drought every year, so 0 looks worse than the worst. The docstring says that it is meant. The tiles carry the number.
 - **A drought year in `frequency` need not be one in `frequency_mod` or `frequency_sev`** (`:1393`, `:1403-1418`). One dry month is enough for the first. The other two ask what most months were.
 - **The year is without the correction, and the months are with it** (`:810-812`, `:832`). With 600 mm of AET, 900 mm after the correction and 800 mm of PET, the months can all be at 1 while `mai_annual` is 0.75. By reading.
+- **A farm with two crops cannot have a dry July below a PET of 4.39 mm a day**, whatever its AET, as the correction alone is 2.196 mm. With AET 0 and PET 4 the MAI of July is 0.549. In October the correction is 0.97 mm, so such a farm is still dry there above a PET of 1.94 mm.
 - **The correction has no source.** `ET_CORR_C`, `ET_CORR_A1` and `ET_CORR_B1` (`:94-96`) add up to 1.12 mm a day for each crop, in June, whatever the rain. Where they were fitted, and for which crops, is not said.
 
 ## Known, and met again
