@@ -2,6 +2,7 @@
 # Checks the join from heights to the labels and links the runner to build/source-relief, or to the folder given.
 # It removes nothing: each file that it needs is written again.
 set -e; here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."; out=${1:-build/source-relief}; mkdir -p "$out/vendor"
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}
 vendor=(common lexer_utils codec basic safe raw yojson optics geojson_intf geojson); readers=(geo raster export shape wcs)
 python3 landforms/lean/same.py                           # the squared tangents of 5, 6 and 20 degrees are those of the theorems

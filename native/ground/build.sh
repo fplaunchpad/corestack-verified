@@ -4,6 +4,7 @@
 # script of ../source/whole. lean/check.py checks the other half.
 set -e; here=$(cd "$(dirname "$0")" && pwd); native=${NATIVE:-$(cd "$here/.." && pwd)}
 out=${1:-$native/build/ground/vox}; mkdir -p "$out"; out=$(cd "$out" && pwd)
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}
 bash "$native/source/whole/build.sh" "$out" base
 cd "$out"; names=(parts shared_whole $(cat "$here/order.txt")); cp "$native/source/whole/parts.ml" "$native/source/shared_whole.ml" .

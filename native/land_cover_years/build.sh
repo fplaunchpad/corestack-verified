@@ -2,6 +2,7 @@
 # Checks everything and links the runner to build/land_cover_years/run. The first four files are the array
 # library of Vox: warning 228 names each of its primitives that is trusted.
 set -e; cd "$(dirname "$0")/.."; out=build/land_cover_years; mkdir -p $out
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}
 # Steps that the proofs would take on trust: only those that trusted.py allows may be here or in the shared files.
 # The last line of trusted.py shows that it looked at every file.

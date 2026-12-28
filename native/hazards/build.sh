@@ -2,6 +2,7 @@
 # Checks everything, links the runner to build/hazards/run, and tests the runner. The first files are the array library of Vox:
 # warning 228 names each of its primitives that is trusted. In all other files a trusted primitive is an error, but for the line in text_spec.ml that switches this off.
 set -e; cd "$(dirname "$0")/.."; out=build/hazards; mkdir -p $out
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$(python3 trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac

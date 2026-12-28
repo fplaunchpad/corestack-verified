@@ -15,6 +15,7 @@ steps=$(python3 -I "$native/trusted.py" || true)
 case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1;; esac
 found=$(grep -E '^native/(zones|library|areas)/' <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 mkdir -p "$out"; cp "$native"/library/{values,fill}.ml "$out"/
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 for m in $trusted; do cp "$vox/$m.ml" "$vox/$m.mli" "$out"/; done
 for m in $code $laws run edges; do cp "$source/$m.ml" "$out"/; done
 python3 -I "$here/lean/translate.py" "$source/real_spec.ml" > "$out/Defs.lean"

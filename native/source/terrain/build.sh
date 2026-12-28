@@ -2,6 +2,7 @@
 # Checks the join of the terrain labels and links the runner to build/source-terrain, or to the folder given.
 # It removes nothing: each file that it needs is written again.
 set -e; here=$(cd "$(dirname "$0")" && pwd); cd "$here/../.."; out=${1:-build/source-terrain}; mkdir -p "$out/vendor"
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}
 vendor=(common lexer_utils codec basic safe raw yojson optics geojson_intf geojson); readers=(geo raster export shape wcs)
 proved=(areas/{zone,laws,kernel,table,input} outline/outline_{spec,laws,index,answer,window,exact,kernel,map}

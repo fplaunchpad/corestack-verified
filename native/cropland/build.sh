@@ -4,6 +4,7 @@
 # areas/ and outline/ are packed into the module Areas, as in source/season. It removes nothing.
 set -e; here=$(cd "$(dirname "$0")" && pwd); native=${NATIVE:-$(cd "$here/.." && pwd)}
 out=${1:-$native/build/cropland}; mkdir -p "$out/areas"; out=$(cd "$out" && pwd)
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}; vox="$native/areas/voxc"
 VOXLIB=${VOXLIB:-$native/../.tools/vox/verification/library}
 # Warning 228 names each primitive of the Vox library that is trusted.

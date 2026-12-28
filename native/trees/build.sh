@@ -23,6 +23,7 @@ found=$(printf '%s\n' "$looked" | grep -E "^($compiled)" || true); [ -z "$found"
 arrays=$(for m in $trusted; do cat "$vox/$m.mli" "$vox/$m.ml"; done | shasum -a 256)
 [ "${arrays%% *}" = 48644ef30dbbd35987773428ea687b7605cba490c783b18228ad5e1c47a2417a ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
 mkdir -p "$out"
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 for m in $trusted; do cp "$vox/$m.ml" "$vox/$m.mli" "$out"/; done
 for m in $library; do cp "$native/library/$m.ml" "$out"/; done
 for m in $years; do cp "$native/land_cover_years/$m.ml" "$out"/; done

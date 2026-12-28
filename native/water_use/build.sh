@@ -3,6 +3,7 @@
 # lean/check.py checks those in Lean. The first four files are the array library of Vox: warning 228
 # names each of its primitives that is trusted.
 set -e; here=$(cd "$(dirname "$0")" && pwd); native=$here/..; out=${1:-$native/build/water_use}; mkdir -p "$out"
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 export VOX=${VOX:-$native/../.tools/vox/_install/bin/ocamlopt}
 arrays=(vox_sequence vox_int_sequence vox_iarray borrow_iarray); library=(values rounding means fill spelled)
 own=($(cat "$here/order.txt")); voxc=$native/areas/voxc

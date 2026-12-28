@@ -3,6 +3,7 @@
 # runs the examples, on tables and through the runner. The first four files are the array library of Vox:
 # warning 228 names each of its primitives that is trusted.
 set -e; cd "$(dirname "$0")/.."; out=build/villages; mkdir -p $out
+find "$out" -type f \( -name '*.cm*' -o -name '*.o' \) -delete   # a file that is gone must not serve on in its compiled form
 vox=../.tools/vox/verification/library
 files=(values rounding shares best fill by_key); own=(keyed tables figures results columns bounds people carry works water whole format reading writing answer totals people_laws works_laws again people_meaning works_meaning water_meaning status_meaning witness format_meaning one_outcome shares_range)
 cp $vox/{vox_sequence,vox_int_sequence,vox_iarray,borrow_iarray}.ml{,i} $out/
