@@ -221,4 +221,4 @@ These follow from the rule as it stands.
 10. *A newer record of a field without predictions takes its crops away*, in all years, as section 3 keeps the newest record only.
 11. *An outline that runs twice over the same ground* has nothing there, by the count of edges in section 2.
 12. *The line of a past year can change.* A crop that is still standing is seen until today only. Cotton sown on 10 May 2025 and seen until 30 July belongs to 2024. Seen until 20 November it belongs to 2025, and what was in second place for 2024 comes back.
-13. *A crop of the hot season can hide in the year before.* Rice from 15 May to 13 August 2025 belongs to 2024 by one day, loses to groundnut from December to April, and 2025 has no line.
+13. *A crop of the hot season can hide in the year before.* Rice from 15 May to 13 August 2025 belongs to 2024, with 47 days before 1 July and 43 after it, and loses to groundnut from December to April, and 2025 has no line.
