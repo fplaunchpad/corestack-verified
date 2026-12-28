@@ -38,7 +38,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Proof: [pixels, figures, storage, mask and tiles of a drought layer](experiments/coverage/drought/rule_2.md), sections 2 to 6 (5 calculations).
+- First review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
 - Rule and second program are ready, and the proof waits for a free place: [the indicators of a village](experiments/coverage/report_indicators/rule_2.md) (4 calculations).
 - Repair after the first review: [water and drought of a farm](native/farm_water/README.md), 5 calculations, proved.
 - Proof: [farm boundaries and the crops of a farm](experiments/coverage/farms/rule_1.md) (5 calculations).
