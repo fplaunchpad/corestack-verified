@@ -47,10 +47,12 @@ if __name__ == '__main__':
     folders = [pathlib.Path(a) for a in sys.argv[1:]] or sorted({p.parent for p in (root / 'build').rglob('*.cmi')})
     seen = bad = weak = 0
     for f in folders:
+        before = seen
         for module, name, type_ in values(f):
             if module.split('.')[0] in RUNNERS: continue
             seen += 1; why = 'cannot be read' if name is None else fault(type_)
             if why in ('only if it ends', 'a constant'): weak += 1
             elif why: bad += 1
             if why: print(f'{os.path.relpath(f, root)}: {module}.{name}: {why}: {type_[:150]}')
+        if sys.argv[1:] and seen == before: sys.exit(f'{f}: no compiled values here, so nothing was checked')
     print(f'{seen} values, {weak} say something only if they end or are constants, {bad} theorems are not total or could not be read'); sys.exit(bad > 0)
