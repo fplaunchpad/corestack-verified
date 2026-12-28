@@ -41,6 +41,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Repair after the second review: [the forest maps before the model](native/forest_maps/README.md), 6 calculations of additionality, proved.
 - Repair after the second review: [weeks, classes and causes of a drought](native/dry_weeks/README.md), 3 calculations, proved.
 - Proof: [pixels, figures, storage, mask and tiles of a drought layer](experiments/coverage/drought/rule_2.md), sections 2 to 6 (5 calculations).
+- Rules in words: farm boundaries and the crops of a farm (10 calculations), CLART, soil and plantation sites (13), the indicators of the reports (15). A second program and a proof follow for each.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
