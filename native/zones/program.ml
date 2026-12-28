@@ -82,7 +82,7 @@ let rec (characters @ total) (s : string) (i : {i : int | 0 <= i && i <= Maps_sp
 
 (* {1 The whole} *)
 
-type output = { answer : answer; lines : line list; numbers : int iarray option }
+type output = { answer : answer; lines : Print.line list; numbers : int iarray option }
 
 (* [file] is the input file, and the others are the maps that come with it: which pixels are inside, and one for each year. *)
 let[@def] is_output (file : string) (inside : string) (codes : string list) (areas : int iarray) (o : output) : bool @ ghost =

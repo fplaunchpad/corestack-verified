@@ -50,7 +50,7 @@ if __name__ == '__main__':
     wrong = '' if r.returncode == 0 else 'not translated: '+r.stderr
     (work/'Defs.lean').write_text(r.stdout)
     for f in (*FILES, 'Results'): shutil.copy(other.get(f'{f}.lean', here/f'{f}.lean'), work/f'{f}.lean')
-    results = (here/'Results.lean').read_text().count('#print axioms')
+    results = (work/'Results.lean').read_text().count('#print axioms')
     for step in ('Defs', *FILES, 'Results'):
         wrong = wrong or lean(work, step, results if step == 'Results' else 0)
     if 'keep' not in sys.argv: shutil.rmtree(to)

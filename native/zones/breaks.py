@@ -1,12 +1,15 @@
 """Deliberate mistakes, each of which has to be rejected: python3 -I breaks.py [NAME-PART] [lean].
 
 BOTH: the same mistake in the definition and in the code, so that they agree. Here the definition is run or is followed by the
-proofs, and it has to be a law (one of LAWS) that fails. CODE: in the code alone. LEAN: in real_spec.ml, which is definition and
-code in one, and lean/Results.lean has to fail; these need `lean`, and the unpacked Mathlib of "lean/check.py keep"."""
+proofs, and it has to be a law (one of LAWS) that fails. What is definition and code in one, such as the reading and the lines, is
+here too. CODE: in the code alone. TEXT: a real_spec.ml that Vox and lean/translate.py would read differently, which the translator
+has to refuse. RUNNER: in run.ml, and runner_test.py has to fail; this needs a finished build.sh. LEAN: in real_spec.ml, which is
+definition and code in one, and the proofs in Lean have to fail; these need `lean`, and the unpacked Mathlib of "lean/check.py keep".
+A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/zones_proof'
-LAWS = 'body_laws map_laws figure_laws zone_laws algebra outline_laws refusal_laws window_laws decimal_laws laws'.split()
+LAWS = 'body_laws map_laws figure_laws zone_laws algebra outline_laws refusal_laws window_laws decimal_laws print_laws reading_laws laws'.split()
 corner = '(match j with Corner -> true | Side -> false)'
 BOTH = {
  'code 4 is no water': [('maps_spec', 'c = 2 || c = 3 || c = 4', 'c = 2 || c = 3'), ('bodies', '(2 <= c && c <= 4)', '(2 <= c && c <= 3)')],
@@ -47,6 +50,64 @@ BOTH = {
  'the digits after the point': [('decimal', 'power = e - all.count', 'power = e + all.count')],
  'ten times the stored area': [('decimal', '(d.power + 8Z)', '(d.power + 9Z)')],
  '41 characters': [('decimal', 'if 40Z < letters l', 'if 41Z < letters l')],
+ # Bodies and maps.
+ 'no numbers without a body': [('program', '&& o.numbers === (match o.answer with Maps (Bodies_spec.Found b, _) ->', '&& o.numbers === (match o.answer with Maps (Bodies_spec.Found b, _ :: _) ->'),
+                               ('program', 'numbers = (match answer with Maps (Bodies_spec.Found b, _) ->', 'numbers = (match answer with Maps (Bodies_spec.Found b, _ :: _) ->')],
+ 'dx and dy change places': [('program_spec', 'dx = h.dx; dy = h.dy; rows', 'dx = h.dy; dy = h.dx; rows')],
+ 'rows and columns change places': [('program_spec', 'rows = h.rows; cols = h.cols', 'rows = h.cols; cols = h.rows')],
+ 'least before the area of a pixel': [('maps_spec', 'else if not (areas_right g.areas g.rows) then Some Bad_pixel_area else if not (Reach.least_right g) then Some Bad_least else None',
+                                       'else if not (Reach.least_right g) then Some Bad_least else if not (areas_right g.areas g.rows) then Some Bad_pixel_area else None'),
+                                      ('bodies', 'else if not (areas_ok g.areas g.rows g.rows) then Some Bad_pixel_area else if not (Reach.least_right g) then Some Bad_least else None', 'else if not (Reach.least_right g) then Some Bad_least else if not (areas_ok g.areas g.rows g.rows) then Some Bad_pixel_area else None')],
+ # Outlines.
+ 'the scales of an outline at a rounded latitude': [('outline_spec', 'Zone_spec.scales_right s.centre.cy s.scales', 'Zone_spec.scales_right (s.centre.cy / 100Z * 100Z) s.scales'), ('outline', 'Zone.scales centre.cy', 'Zone.scales (centre.cy / 100Z * 100Z)')],
+ 'only the last hole is taken away': [('outline_spec', 'r :: rest -> plus (negated (of_ring r)) (holes rest)', 'r :: rest -> let h = holes rest in if h.a < 0Z then h else plus (negated (of_ring r)) h')],
+ 'only the first hole is taken away': [('outline_spec', 'r :: rest -> plus (negated (of_ring r)) (holes rest)', 'r :: _ -> plus (negated (of_ring r)) (none ())')],
+ 'no area before too wide': [('outline_spec', 'else if not (narrow u (all_box Nothing l)) then Some Too_wide\n  else let s = of_outline l in if s.a <= 0Z then Some No_area else',
+                              'else let s = of_outline l in if s.a <= 0Z then Some No_area else if not (narrow u (all_box Nothing l)) then Some Too_wide else')],
+ 'too wide before out of range': [('outline_spec', 'else if not (all_in u l) then Some Corner_out_of_range else if not (narrow u (all_box Nothing l)) then Some Too_wide', 'else if not (narrow u (all_box Nothing l)) then Some Too_wide else if not (all_in u l) then Some Corner_out_of_range')],
+ # The zone.
+ 'a square zone': [('zone_spec', '0Z <= r && right * right + up * up <= far * far', '0Z <= r && right * right <= far * far && up * up <= far * far')],
+ 'a zone with cut corners': [('zone_spec', '0Z <= r && right * right + up * up <= far * far', '0Z <= r && (if right < 0Z then ~-right else right) + (if up < 0Z then ~-up else up) <= far')],
+ 'the scales of a circle at a rounded latitude': [('program_spec', 'Zone_spec.scales_right c.cy s', 'Zone_spec.scales_right (Bigint.( * ) (Bigint.( / ) c.cy 100Z) 100Z) s'), ('program', 'Zone.scales c.cy', 'Zone.scales (Bigint.( * ) (Bigint.( / ) c.cy 100Z) 100Z)')],
+ 'beyond with the radius that is not rounded': [('zone_spec', '(Real_spec.is_beyond z.radius a)', '(Real_spec.is_beyond (Real_spec.radius_none a) a)'), ('zone', 'beyond = Real_spec.is_beyond r a;', 'beyond = Real_spec.is_beyond (Real_spec.radius_none a) a;')],
+ 'the area with the radius that is not rounded': [('zone_spec', 'z.zone_area = Real_spec.zone_area z.radius', 'z.zone_area = Real_spec.zone_area (Real_spec.radius_none a)'), ('zone', 'zone_area = Real_spec.zone_area r;', 'zone_area = Real_spec.zone_area (Real_spec.radius_none a);')],
+ 'whole is not sure for the bounds of none': [('zone_spec', 'Whole -> Real_spec.sure_whole a', 'Whole -> Real_spec.sure_none a'), ('zone', '(Real_spec.clear (first + second) (1000Z * u) slack)', '(Real_spec.clear (first + second) u slack)')],
+ 'sure for none too seldom': [('real_spec', 'let[@def] sure_none (a : t) = clear (first a + second a) (unit_of ()) (slack ())', 'let[@def] sure_none (a : t) = clear (first a + second a) (unit_of ()) (slack ()) && clear (first a + second a) (unit_of ()) (1_000_000Z * slack ())'),
+                              ('zone', '(Real_spec.clear (first + second) u slack)\n', '(Real_spec.clear (first + second) u slack && Real_spec.clear (first + second) u (1_000_000Z * slack))\n')],
+ 'the points are asked the other way round': [('program_spec', 'b = Zone_spec.in_zone s c.cx c.cy r c.over_points p.x p.y', 'b = Zone_spec.in_zone s c.cx c.cy r c.over_points p.y p.x'), ('program', 'Zone_spec.in_zone s c.cx c.cy r c.over_points p.x p.y', 'Zone_spec.in_zone s c.cx c.cy r c.over_points p.y p.x')],
+ 'area before centre': [('program_spec', "Centre_out_of_range -> not (Outline_spec.centre_in { cx = c.cx; cy = c.cy })", "Centre_out_of_range -> Outline_spec.area_in c.area && not (Outline_spec.centre_in { cx = c.cx; cy = c.cy })"),
+                        ('program_spec', "Area_out_of_range -> Outline_spec.centre_in { cx = c.cx; cy = c.cy } && not", "Area_out_of_range -> not"),
+                        ('program', "if not (Outline_spec.centre_in { cx = c.cx; cy = c.cy }) then Centre_out_of_range\n    else if not (Outline_spec.area_in c.area) then Area_out_of_range", "if not (Outline_spec.area_in c.area) then Area_out_of_range\n    else if not (Outline_spec.centre_in { cx = c.cx; cy = c.cy }) then Centre_out_of_range")],
+ # Windows.
+ 'the last year ends a year early': [('window_spec', '{ year = y + 1Z; month = 6Z; day = 30Z }', '{ year = y; month = 6Z; day = 30Z }')],
+ 'a first year begins in January': [('window_spec', '{ year = y; month = 7Z; day = 1Z }', '{ year = y; month = 1Z; day = 1Z }')],
+ 'the ends of a window change places': [('program_spec', 'Window_spec.window w.first w.last w.partly', 'Window_spec.window w.last w.first w.partly'), ('program', 'Window_spec.window w.first w.last w.partly', 'Window_spec.window w.last w.first w.partly')],
+ # The reading.
+ 'the places of dy are not looked at': [('format_', '(most (places dx) (places dy))', '(places dx)')],
+ 'the rounding of an outline is forgotten': [('format_', 'Some p, Some s, Some r -> Some (Outline_spec.Body (p, s, r))', 'Some p, Some s, Some _ -> Some (Outline_spec.Body (p, s, Zone_spec.No_round))')],
+ '21 decimals are unreadable': [('decimal', '-400Z <= d.power && d.power <= 400Z', '-20Z <= d.power && d.power <= 400Z')],
+ '-1 is a count of 0': [('format_', 'if Bigint.( < ) n 0Z then None else Some n', 'Some n')],
+ 'a stored area without = is none': [('format_', '  | [ 45 ] -> Some Outline_spec.No_number\n  | _ -> None', '  | _ -> Some Outline_spec.No_number')],
+ 'x and y of a corner change places': [('format_', '{ x = over k p.px; y = over k p.py }', '{ x = over k p.py; y = over k p.px }')],
+ 'x0 is read as y0': [('format_', 'x0 = over k x0; y0 = over k y0', 'x0 = over k y0; y0 = over k x0')],
+ 'second is read as whole': [('format_', 'same l (w_second ()) then Some Zone_spec.Second', 'same l (w_second ()) then Some Zone_spec.Whole')],
+ 'a return is kept': [('format_', '13 :: rest -> backwards rest []', '13 :: rest -> backwards back []')],
+ 'the last line is lost': [('format_', 'if c = 10 then line_of back :: split rest []', 'if c = 10 then (match rest with [] -> [] | _ -> line_of back :: split rest [])')],
+ 'the areas of the rows from the south': [('format_', 'Some a, Some l -> Some (small a :: l)', 'Some a, Some l -> Some (join_last l (small a))'), ('format_', 'let[@def] rec areas_of (l', 'let[@def] rec join_last (l : int list) (v : int) : int list = match l with [] -> [ v ] | a :: rest -> a :: join_last rest v\nlet[@def] rec areas_of (l')],
+ # The page and the bytes.
+ 'kx and ky change places in a body': [('program_spec', 'f.x :: f.y :: scale_numbers s (zone_numbers z [])', 'f.x :: f.y :: scale_numbers { s with east = s.north; north = s.east } (zone_numbers z [])')],
+ 'kx and ky change places everywhere': [('program_spec', 's.east :: s.north :: flag', 's.north :: s.east :: flag')],
+ 'beyond and sure change places': [('program_spec', 'flag z.beyond :: flag z.sure_area', 'flag z.sure_area :: flag z.beyond')],
+ 'the areas of an outline change places': [('program_spec', 's.shape_area :: a ::', 'a :: s.shape_area ::')],
+ 'true is 0': [('program_spec', 'if b then 1Z else 0Z', 'if b then 0Z else 1Z')],
+ 'the lines are numbered from 1': [('program_spec', ':: body_lines 0Z z', ':: body_lines 1Z z')],
+ 'two reasons change places': [('program_spec', 'Maps_spec.Bad_step -> [ w_refused (); w_step () ]', 'Maps_spec.Bad_step -> [ w_refused (); w_least () ]'), ('program_spec', 'Maps_spec.Bad_least -> [ w_refused (); w_least () ]', 'Maps_spec.Bad_least -> [ w_refused (); w_step () ]')],
+ 'no blank between two numbers': [('print', 'v :: more -> 32 :: written v (numbers_text more rest)', 'v :: more -> written v (numbers_text more rest)')],
+ 'the digits backwards': [('decimal', 'written_after (v / 10Z) (letter v :: rest)', 'letter v :: written_after (v / 10Z) rest')],
+ 'no minus': [('decimal', 'if v < 0Z then 45 :: written_after (~-v) rest', 'if v < 0Z then written_after (~-v) rest')],
+ 'no line feed': [('print', '(10 :: rest)', 'rest')],
+ 'the highest byte first': [('print', 'if j = 0 then u else if j = 1 then higher u else if j = 2 then higher (higher u) else higher (higher (higher u))', 'if j = 3 then u else if j = 2 then higher u else if j = 1 then higher (higher u) else higher (higher (higher u))')],
+ 'the bytes of the next pixel': [('print', 'Walk_spec.at a (Int.Refined.div k 4)', 'Walk_spec.at a (Int.Refined.div k 4 + 1)')],
 }
 CODE = {
  'the later root is kept': [('trees', '{ trees = Owned_array.set_int b s r; r }', '{ trees = Owned_array.set_int b r s; r = s }')],
@@ -68,6 +129,28 @@ CODE = {
  'the scales of an outline that is not rounded': [('outline', 'Zone.scales centre.cy', 'Zone.scales (centre.cy + 1Z)')],
  'an outline is lost': [('program', 'let later = outlines rest in ghost_ (all_answered_def l (a :: later)); a :: later', 'let later = outlines rest in ghost_ (all_answered_def l (a :: later)); later')],
  'a file without its last character': [('program', 'characters file n []', 'characters file (n - 1) []')],
+}
+LN2 = '= 693_147_180_559_945_309_417_232_121_458_176_568Z'
+TEXT = {
+ 'a comment for Vox alone': [('real_spec', LN2, '= 693_147_000_000_000_000_000_000_000_000_000_000Z (* " (* *) + 180_559_945_309_417_232_121_458_176_568Z (* " *)')],
+ 'the same with a smaller mistake': [('real_spec', LN2, '= 693_147_100_000_000_000_000_000_000_000_000_000Z (* " (* *) + 80_559_945_309_417_232_121_458_176_568Z (* " *)')],
+ 'a comment within a comment': [('real_spec', LN2, LN2 + ' (* (* *) + 1Z (* *) *)')],
+ 'a text in braces': [('real_spec', LN2, LN2 + ' (* {a|*)|a} *) + 1Z (* {a||a} *)')],
+ 'a character': [('real_spec', LN2, LN2 + """ (* '"' *) + 1Z (* " *)""")],
+ 'a name that is bound twice': [('real_spec', 'let n = above a in', 'let n = above a in let n = n + 1Z in')],
+}
+RUNNER = {
+ 'a full disk is not seen in NUMBERS': [('run', '; Out_channel.flush out)', ')')],
+ 'the maps in the wrong order': [('run', 'List.map read maps', 'List.rev_map read maps')],
+ 'INSIDE is taken for a map': [('run', 'input :: numbers :: inside :: maps -> input, Some numbers, read inside, List.map read maps', 'input :: numbers :: inside :: maps -> input, Some numbers, read inside, List.map read (inside :: maps)')],
+ 'the lines backwards': [('run', '(Print.line_text line [])) result.lines', '(Print.line_text line [])) (List.rev result.lines)')],
+ 'the bytes backwards': [('run', 'Print.file_byte a k', 'Print.file_byte a (k lxor 3)')],
+ 'the last pixel is not written': [('run', '4 * Iarray.length a - 1', '4 * Iarray.length a - 5')],
+ 'the lowest byte alone': [('run', 'put out (Print.file_byte a k)', 'put out (if k land 3 > 0 && Print.file_byte a k < 255 then 0 else Print.file_byte a k)')],
+ 'the last line is not printed': [('run', 'List.iter (fun line ->', 'List.iteri (fun i line -> if i = 0 || i + 1 < List.length result.lines then')],
+ 'two line feeds': [('run', '(Print.line_text line []))', '(Print.line_text line [ 10 ]))')],
+ 'the input without its last byte': [('run', '(read input) inside', '(let s = read input in String.sub s 0 (max 0 (String.length s - 1))) inside')],
+ 'no numbers for a map without a body': [('run', '| Some name, Some a ->', '| Some name, Some a when Iarray.fold_left max (-1) a >= 0 ->')],
 }
 LEAN = {
  'pi': ('979_323_846Z', '979_323_845Z'), 'ln 2': ('121_458_176_568Z', '121_458_177_568Z'), '38357': ('38_357Z', '38_375Z'), '12684': ('12_684Z * log', '12_648Z * log'),
@@ -98,6 +181,19 @@ def vox(kind, name, changes):
     shutil.rmtree(folder)
     return good, f'{kind:5}{name}: ' + ('NOT REJECTED' if r.returncode == 0 else ('' if good else 'NOT AS IT SHOULD: ') + (f'{where[1]} line {where[2]}' if where else r.stderr[:300]))
 
+def text(kind, name, changes):
+    folder = changed(name, changes)
+    r = subprocess.run([sys.executable, '-I', here/'lean/translate.py', folder/'source/real_spec.ml'], capture_output=True, text=True); shutil.rmtree(folder)
+    return r.returncode != 0, f'{kind} {name}: ' + (r.stderr.strip() or 'NOT REJECTED')
+
+def runner(kind, name, changes):
+    folder = changed(name, changes); work = folder/'out'; shutil.copytree(built/'build', work, ignore=shutil.ignore_patterns('zones', 'edges', 'lean', 'run.*')); shutil.copy(folder/'source/run.ml', work)
+    code = re.search(r'^code="(.*)"', (here/'build.sh').read_text(), re.M)[1].split(); trusted = re.search(r'^trusted="(.*)"', (here/'build.sh').read_text(), re.M)[1].split()
+    r = subprocess.run([here.parent/'areas/voxc', '-O3', *(m + '.cmx' for m in [*trusted, 'values', 'fill', *code]), 'run.ml', '-o', 'zones'], cwd=work, capture_output=True, text=True)
+    if r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {r.stderr[:300]}'
+    r = subprocess.run([sys.executable, '-I', here/'runner_test.py', work/'zones'], capture_output=True, text=True); shutil.rmtree(folder)
+    return r.returncode != 0 and 'WRONG' in r.stdout, f'{kind} {name}: ' + (r.stdout.split('\n')[-2] if r.returncode else 'NOT SEEN')
+
 def lean(name, old, new):
     folder = changed(name, [('real_spec', old, new)])
     r = subprocess.run([sys.executable, '-I', here/'lean/check.py', 'keep', f'real_spec.ml={folder}/source/real_spec.ml', f'out={folder}/lean'], capture_output=True, text=True)
@@ -107,10 +203,10 @@ def lean(name, old, new):
 
 if __name__ == '__main__':
     part = next((a for a in sys.argv[1:] if a != 'lean'), '')
-    work = [(vox, 'BOTH', n, c) for n, c in BOTH.items()] + [(vox, 'CODE', n, c) for n, c in CODE.items()]
+    work = [(vox, 'BOTH', n, c) for n, c in BOTH.items()] + [(vox, 'CODE', n, c) for n, c in CODE.items()] + [(text, 'TEXT', n, c) for n, c in TEXT.items()] + [(runner, 'RUNNER', n, c) for n, c in RUNNER.items()]
     if 'lean' in sys.argv: work = [(lean, n, a, b) for n, (a, b) in LEAN.items()]
     work = [w for w in work if any(part in x for x in w[1:3])]
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(2) as pool:
         done = []
         for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append((good, line)); print(line, flush=True)
     wrong = sum(not good for good, _ in done); print(f'{len(done)} mistakes, {len(done) - wrong} rejected as they should be'); sys.exit(wrong > 0)

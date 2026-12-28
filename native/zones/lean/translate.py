@@ -2,15 +2,19 @@
 It reads a small part of the language: `open Bigint`, then definitions `let[@def] f (x : t) ... = e` with sums, products,
 quotients, comparisons, `let ... in`, `if` and calls of earlier definitions. The division of Bigint is Euclidean and that of
 0 gives 0, as for Lean's Int. The program stops at anything else, also at a name that is bound twice.
-Vox compiles the same file, so that what is read here is a program."""
+Vox compiles the same file, so that what is read here is a program. A comment of Vox can hold a text or another comment, and
+then ends elsewhere than it seems. So a comment here has letters, digits and a few signs, and no quote or "(*",
+and a brace only opens before a digit, as in the headings."""
 import re, sys
 TOKEN = re.compile(r'\s+|\(\*.*?\*\)|(let\[@def\]|[A-Za-z_][A-Za-z0-9_\']*|\d[\d_]*Z|&&|\|\||<=|>=|<>|[-+*/=<>():])', re.S)
+PLAIN = re.compile(r'(?:[A-Za-z0-9 \n.,:;+\-*/^()<>=\[\]_}]|\{(?=\d))*')
 def tokens(text):
     out, at = [], 0
     while at < len(text):
         m = TOKEN.match(text, at)
         if not m: sys.exit(f'not known: {text[at:at+40]!r}')
         if m[1]: out.append(m[1])
+        elif m[0].startswith('(*') and ('(*' in m[0][2:] or not PLAIN.fullmatch(m[0])): sys.exit(f'a comment that is not plain: {m[0][:60]!r}')
         at = m.end()
     return out
 # Words of the language that are not read here, and names that mean something in Lean.

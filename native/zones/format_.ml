@@ -1,6 +1,7 @@
 (* The input file and the lines that are written. Definition and code are one: the functions are total and run as they stand.
    README.md describes the format for a reader who writes such files. *)
 open Decimal
+open Words
 
 type lines = text list
 
@@ -13,25 +14,6 @@ let[@def] rec split (l : text) (back : text) : lines =
   match l with [] -> (match back with [] -> [] | _ -> [ line_of back ]) | c :: rest -> if c = 10 then line_of back :: split rest [] else split rest (c :: back)
 
 let[@def] rec same (a : text) (b : text) = match a, b with [], [] -> true | c :: a, d :: b -> c = d && same a b | _ -> false
-
-(* The words of the format. *)
-let[@def] w_bodies (u : unit) = [ 98; 111; 100; 105; 101; 115 ] (* bodies *)
-let[@def] w_outlines (u : unit) = [ 111; 117; 116; 108; 105; 110; 101; 115 ] (* outlines *)
-let[@def] w_window (u : unit) = [ 119; 105; 110; 100; 111; 119 ] (* window *)
-let[@def] w_circle (u : unit) = [ 99; 105; 114; 99; 108; 101 ] (* circle *)
-let[@def] w_all (u : unit) = [ 97; 108; 108 ] (* all *)
-let[@def] w_but_last (u : unit) = [ 98; 117; 116; 95; 108; 97; 115; 116 ] (* but_last *)
-let[@def] w_ignore (u : unit) = [ 105; 103; 110; 111; 114; 101 ] (* ignore *)
-let[@def] w_strict (u : unit) = [ 115; 116; 114; 105; 99; 116 ] (* strict *)
-let[@def] w_none (u : unit) = [ 110; 111; 110; 101 ] (* none *)
-let[@def] w_second (u : unit) = [ 115; 101; 99; 111; 110; 100 ] (* second *)
-let[@def] w_whole (u : unit) = [ 119; 104; 111; 108; 101 ] (* whole *)
-let[@def] w_accept (u : unit) = [ 97; 99; 99; 101; 112; 116 ] (* accept *)
-let[@def] w_refuse (u : unit) = [ 114; 101; 102; 117; 115; 101 ] (* refuse *)
-let[@def] w_stored (u : unit) = [ 115; 116; 111; 114; 101; 100 ] (* stored *)
-let[@def] w_shape (u : unit) = [ 115; 104; 97; 112; 101 ] (* shape *)
-let[@def] w_watershed (u : unit) = [ 119; 97; 116; 101; 114; 115; 104; 101; 100 ] (* watershed *)
-let[@def] w_body (u : unit) = [ 98; 111; 100; 121 ] (* body *)
 
 (* {1 Reading a part}  What was read and the lines after it, or nothing when the lines are not as they should be. *)
 
@@ -46,6 +28,9 @@ let[@def] prefer_of (l : text) : Outline_spec.prefer option =
   if same l (w_stored ()) then Some Outline_spec.Stored else if same l (w_shape ()) then Some Outline_spec.Shape else None
 
 (* {2 The maps}  The head, and then the area of a pixel for each row. A number beyond [int] is far outside every range. *)
+
+(* How many of something come. It is not below 0. *)
+let[@def] count_of (l : text) : Bigint.t option = match whole l with Some n -> if Bigint.( < ) n 0Z then None else Some n | None -> None
 
 let[@def] small (v : Bigint.t) : int = match Bigint.to_int_opt v with Some v -> v | None -> -1
 let[@def] rec areas_of (l : lines) : int list option =
@@ -95,7 +80,7 @@ let[@def] rec rings_of (n : Bigint.t) (l : lines) : rings_read option =
   if Bigint.( <= ) n 0Z then Some { rings = []; after_rings = l }
   else match l with
     | count :: rest ->
-      (match whole count with
+      (match count_of count with
        | Some c -> (match points_of c rest with
            | Some p -> (match rings_of (Bigint.sub n 1Z) p.left with Some r -> Some { rings = p.got :: r.rings; after_rings = r.after_rings } | None -> None)
            | None -> None)
@@ -106,7 +91,7 @@ let[@def] rec parts_of (n : Bigint.t) (l : lines) : outline_read option =
   if Bigint.( <= ) n 0Z then Some { raw = []; next = l }
   else match l with
     | count :: rest ->
-      (match whole count with
+      (match count_of count with
        | Some c -> (match rings_of c rest with
            | Some p -> (match parts_of (Bigint.sub n 1Z) p.after_rings with Some r -> Some { raw = p.rings :: r.raw; next = r.next } | None -> None)
            | None -> None)
@@ -121,17 +106,20 @@ let[@def] rec parts_over (k : Bigint.t) (l : raw) : Outline_spec.part list = mat
 
 type outline = { wanted : Outline_spec.wanted; over_ : Bigint.t; parts : Outline_spec.part list }
 
-(* A stored area is a line that begins with "=" and has its text behind it. Any other line stands for none. *)
-let[@def] stored_of (l : text) : Outline_spec.stored =
-  match l with 61 :: rest -> (match stored_area rest with Some v -> Outline_spec.Area v | None -> Outline_spec.No_number) | _ -> Outline_spec.No_number
+(* A stored area is a line that begins with "=" and has its text behind it, and "-" stands for none. *)
+let[@def] stored_of (l : text) : Outline_spec.stored option =
+  match l with
+  | 61 :: rest -> Some (match stored_area rest with Some v -> Outline_spec.Area v | None -> Outline_spec.No_number)
+  | [ 45 ] -> Some Outline_spec.No_number
+  | _ -> None
 
 let[@def] rec outlines_of (n : Bigint.t) (l : lines) : outline list option =
   if Bigint.( <= ) n 0Z then (match l with [] -> Some [] | _ -> None)
   else match l with
     | kind :: prefer :: round :: stored :: count :: rest ->
       let wanted = if same kind (w_watershed ()) then Some Outline_spec.Watershed
-        else if same kind (w_body ()) then (match prefer_of prefer, round_of round with Some p, Some r -> Some (Outline_spec.Body (p, stored_of stored, r)) | _ -> None) else None in
-      (match wanted, whole count with
+        else if same kind (w_body ()) then (match prefer_of prefer, stored_of stored, round_of round with Some p, Some s, Some r -> Some (Outline_spec.Body (p, s, r)) | _ -> None) else None in
+      (match wanted, count_of count with
        | Some wanted, Some c ->
          (match parts_of c rest with
           | Some p ->
@@ -167,7 +155,7 @@ let[@def] job_of (l : lines) : job option =
   | kind :: rest ->
     if same kind (w_bodies ()) then (match head_of rest with Some h -> Some (Bodies h) | None -> None)
     else if same kind (w_outlines ()) then
-      (match rest with n :: rest -> (match whole n with Some n -> (match outlines_of n rest with Some l -> Some (Outlines l) | None -> None) | None -> None) | [] -> None)
+      (match rest with n :: rest -> (match count_of n with Some n -> (match outlines_of n rest with Some l -> Some (Outlines l) | None -> None) | None -> None) | [] -> None)
     else if same kind (w_window ()) then
       (match rest with
        | [ y; m; d; alone; y'; m'; d'; alone'; partly ] ->
@@ -176,7 +164,7 @@ let[@def] job_of (l : lines) : job option =
     else if same kind (w_circle ()) then
       (match rest with
        | x :: y :: a :: round :: n :: rest ->
-         (match whole x, whole y, whole a, round_of round, whole n with
+         (match whole x, whole y, whole a, round_of round, count_of n with
           | Some cx, Some cy, Some area, Some round_, Some n ->
             (match points_of n rest with
              | Some { got; left = [] } -> let k = most_places got in Some (Circle { cx; cy; area; round_; over_points = ten k; asked = corners_of k got })

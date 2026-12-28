@@ -65,3 +65,16 @@ let (calendar @ total) (d : day) :
   ghost_ (is_date_def d; days_def d.year d.month)
 let (cycle @ total) (y : t) : {u : unit | Stdlib.( = ) (leap y) (leap (y + 400Z)) && not (leap 2100Z) && leap 2000Z && leap 2020Z && not (leap 2019Z)} =
   ghost_ (leap_def y; leap_def (y + 400Z); leap_def 2100Z; leap_def 2000Z; leap_def 2020Z; leap_def 2019Z)
+
+(* A year in place of the first date is its 1 July, and in place of the last date the 30 June of the year after. *)
+let (year_is_date @ total) (y : t) (other : end_) (partly : partly) :
+    {u : unit | window { date = No_date; in_year = Year y } other partly === window { date = Date (july y); in_year = No_year } other partly
+      && window other { date = No_date; in_year = Year y } partly === window other { date = Date (june y); in_year = No_year } partly} =
+  ghost_ (let a = { date = No_date; in_year = Year y } in let b = { date = Date (july y); in_year = No_year } in let c = { date = Date (june y); in_year = No_year } in
+    window_def a other partly; window_def b other partly; window_def other a partly; window_def other c partly; first_day_def a; first_day_def b; last_day_def a; last_day_def c; july_def y; june_def y)
+(* From the year [y] to the year [z], without a date: all of these years, for each of the three. *)
+let (years_alone @ total) (y : {y : t | 1Z <= y}) (z : {z : t | y <= z && z <= 9998Z}) (partly : partly) :
+    {u : unit | window { date = No_date; in_year = Year y } { date = No_date; in_year = Year z } partly === Years (y, z)} =
+  ghost_ (let a = { date = No_date; in_year = Year y } in let b = { date = No_date; in_year = Year z } in
+    window_def a b partly; first_day_def a; last_day_def b; let d = { year = y; month = 7Z; day = 1Z } in let e = { year = z + 1Z; month = 6Z; day = 30Z } in
+    is_date_def d; is_date_def e; days_def y 7Z; days_def (z + 1Z) 6Z; earlier_def e d; years_def d e partly; year_of_def d; year_of_def e; begins_def d; ends_def e)

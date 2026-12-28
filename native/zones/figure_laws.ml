@@ -209,3 +209,11 @@ let (accepted_is_right @ total) (g : maps) (b : {b : bodies | accepted g b}) (wh
 let (right_is_accepted @ total) (g : {g : maps | not (Wrong.wrong g No_map) && not (Wrong.wrong g Do_not_fit) && not (Wrong.wrong g Bad_step) && not (Wrong.wrong g Grid_out_of_range)
       && not (Wrong.wrong g Bad_pixel_area) && not (Wrong.wrong g Bad_least)}) (r : {r : answer | right g r}) : {u : unit | match r with Found b -> accepted g b | Refused _ -> false} =
   ghost_ (right_def g r; refused_def g; Wrong.unfold g; match r with Found b -> accepted_def g b | _ -> ())
+(* The first reason in the order of section 9 is the one that is given: no reason before it holds. *)
+let (first_refusal @ total) (g : maps) (why : {w : reason | right g (Refused w)}) :
+    {u : unit | let no (r : reason) = not (Wrong.wrong g r) in
+      match why with
+      | No_map -> true | Do_not_fit -> no No_map | Bad_step -> no No_map && no Do_not_fit | Grid_out_of_range -> no No_map && no Do_not_fit && no Bad_step
+      | Bad_pixel_area -> no No_map && no Do_not_fit && no Bad_step && no Grid_out_of_range
+      | Bad_least -> no No_map && no Do_not_fit && no Bad_step && no Grid_out_of_range && no Bad_pixel_area} =
+  ghost_ (right_def g (Refused why); refused_def g; Wrong.unfold g)

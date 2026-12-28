@@ -149,3 +149,11 @@ let (area_chosen @ total) (u : t) (l : part list) (prefer : prefer) (stored : st
 (* A watershed is never refused for its area. *)
 let (watershed @ total) (u : t) (l : part list) (r : {r : answer | answered u l Watershed r}) : {q : unit | match r with Centre _ | Refused _ -> true | _ -> false} =
   ghost_ (answered_def u l Watershed r; right_def u l Watershed r)
+
+(* The first reason that holds is the one that is given: no reason before it holds. *)
+let (first_reason @ total) (u : t) (l : part list) (w : wanted) (why : {why : wrong | answered u l w (Refused why)}) :
+    {q : unit | let few = not (all_enough l) in let out = not (all_in u l) in let wide = not (narrow u (all_box Nothing l)) in let empty = (of_outline l).a <= 0Z in
+      match why with
+      | Few_corners -> few | Corner_out_of_range -> not few && (out || (not wide && not empty && not (centre_in (centre_of u (of_outline l)))))
+      | Too_wide -> not few && not out && wide | No_area -> not few && not out && not wide && empty} =
+  ghost_ (answered_def u l w (Refused why); right_def u l w (Refused why); wrong_def u l)

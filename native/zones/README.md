@@ -2,15 +2,15 @@
 
 The program finds the water bodies in yearly maps of land cover, with their pixels, area, centre and zone of influence. It also gives the centre, area and zone of an outline, the zone around a given centre, and the years of a window. It follows [rule_1.md](../../experiments/coverage/zones/rule_1.md), all sections. It is written and proved in Vox, and the numbers that are not fractions are proved in Lean with Mathlib.
 
-    ./build.sh            # proves with Vox (about 30 s), builds, runs 180 examples
+    ./build.sh            # proves with Vox (about 40 s), builds, runs 196 examples and the program on 68 files
     ./build.sh lean       # the same, and the proofs in Lean (unpacks 3 GB and removes them)
-    python3 -I breaks.py  # deliberate mistakes, each of which has to be rejected (about 5 minutes; with `lean` the 17 in real_spec.ml)
+    python3 -I breaks.py  # deliberate mistakes, each of which has to be rejected (about 20 minutes; with `lean` the 17 in real_spec.ml)
 
 Everything is built in `native/build/zones_proof`; the program is `build/zones` there.
 
 ## What is proved
 
-`Program.run` takes the characters of the input file and the maps. Its contract, `is_output`, says that the lines and the numbers of the pixels are those of an answer that is `right` for this input. `right` is the definition, in the `*_spec.ml` files. That it says what the rule says is shown by the laws, which state each figure once more in other words. A law holds for every input and is about what the program returns.
+`Program.run` takes the characters of the input file and the maps. Its contract, `is_output`, says that the lines and the numbers of the pixels are those of an answer that is `right` for what was read. `right` is the definition, in the `*_spec.ml` files. Laws say the parts of the rule in the table below in other words, or write them out once more from the text of the rule. They hold for every input and are about what the program returns. What the definition says and no law repeats is listed under "Not said".
 
 | Part of the rule | Law |
 |---|---|
@@ -21,12 +21,22 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 | The order of the years does not matter with `all`. There is one right answer | `order_of_years` (two neighbouring years change places), `same_answer` |
 | Number of pixels, area and centre of a body, by a sum over rows and columns | `figures_right`, `centre_within` |
 | More than 2 degrees, in both directions | `wide_when`, `pair_when_wide` |
-| Every reason to refuse a run holds when it is given, and a run for which none holds is accepted | `refused_is_wrong`, `accepted_is_right`, `right_is_accepted` |
-| Outlines: triangle, rectangle, direction, repeated corner, empty ring, holes, moving the outline | `outline_laws.ml` |
-| Refusals of an outline in both directions, and its figures | `refusal_laws.ml` |
-| The point of a zone; a larger radius loses none | `north_south`, `east_west`, `larger_radius` |
-| Windows: a year counts when some day (`accept`) or every day (`whole`) of it is in the window | `window_laws.ml` |
+| Every reason to refuse a run holds when it is given and none before it does, and a run for which none holds is accepted | `refused_is_wrong`, `first_refusal`, `accepted_is_right`, `right_is_accepted` |
+| Outlines: triangle, rectangle, direction, repeated corner, empty ring, moving the outline. Every hole is taken away once and every part added once, wherever it stands and however many there are | `outline_laws.ml`, there `hole_taken`, `part_added` |
+| Refusals of an outline in both directions, the first reason that holds, and the figures | `refusal_laws.ml`, there `first_reason` |
+| The zone is a circle: for every point, by the squares of its distances to the east and to the north. A larger radius loses no point | `circle`, `north_south`, `east_west`, `larger_radius` |
+| The area of the zone, `beyond` and `sure` belong to the radius that is given out, and that one is the radius of the asked rounding | `figures_of_radius` |
+| `sure` is true exactly when both bounds have the same nearest whole number | `sure_exactly`, `scales_sure_exactly` |
+| The scales are those of the latitude of the centre that is given out, for bodies, outlines and circles | `bodies_given`, `outline_given`, `circle_given` in `laws.ml` |
+| Windows: a year counts when some day (`accept`) or every day (`whole`) of it is in the window. A year in place of a date is its 1 July or the 30 June after it | `window_laws.ml`, there `year_is_date` |
 | Numbers in texts: every text with a value has the form of section 11, and the value of its digits | `decimal_laws.ml` |
+| An input that is written as under "Files" is read as what it means: every position exactly, every word and number in its place | `read_as_meant` in `reading_laws.ml` |
+| As many corners, rings, parts and points are read as announced, a number below 0 is no count, and a line for the stored area that is neither `-` nor begins with `=` is not read | `count_told`, `points_counted`, `rings_counted`, `parts_counted`, `stored_told` |
+| A reader who cuts the printed page at its blanks and line feeds finds the words and numbers of the answer, and nothing else | `page_told` in `print_laws.ml` |
+| Which figure stands where in a line, and which line belongs to which body or outline | `body_told`, `outline_told`, `circle_told`, `years_told`, `refusal_told`, `accepted_told` |
+| The numbers of the pixels are given out for every accepted map, also without a body. Their four bytes, read with the lowest first, are the number | `numbers_given`, `bytes_told` |
+| Each value that was read goes where it is meant: the head of the maps, the areas of the rows, the ends of a window, the points | `maps_given`, `job_given`, `point_told`, `answer_of_outline` |
+| From the characters of the file to those of the page, in one law | `from_file_to_page` in `laws.ml` |
 
 **The numbers that are not fractions.** `real_spec.ml` works them out in whole numbers without a bound. `lean/Results.lean` says, for every area from 1 to 10^15 cm² and every latitude up to 60 degrees:
 
@@ -36,19 +46,23 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 
 `laws.ml` proves in Vox that every zone that is given out has an area and a latitude in these ranges.
 
-**The step between Vox and Lean is not proved.** Both speak of the same file: `lean/translate.py` writes `real_spec.ml` in Lean, and Vox compiles it. So no statement is compared by eye. But the translator (about 100 lines) is trusted, and so is that the whole numbers of Vox and of Lean, with their division, are the same. All divisors are above 0.
+**The step between Vox and Lean is not proved.** Both speak of the same file: `lean/translate.py` writes `real_spec.ml` in Lean, and Vox compiles it. The translator (about 100 lines) is trusted, and so is that the whole numbers of Vox and of Lean, with their division, are the same. All divisors are above 0. A comment could hide from Vox what the translator reads, so the translator takes only comments of plain letters and signs, without a quote or a comment inside, and `build.sh` runs it each time. `Results.lean` writes the formulas of the rule in the words of Lean. That these are the formulas of rule_1.md has to be read, as for every definition here.
 
 ## What is trusted
 
 - Vox and Z3; Lean, Mathlib and its three usual axioms; the translator.
 - The array and text files of `.tools/vox/verification/library`, and one external of `maps_spec.ml`, the code of a character.
-- `run.ml`, which reads files and prints: about 40 lines, tested only.
-- `Format_`, the reading of the lines, is total code that is its own definition. The proof says that the answer belongs to what it reads. That it reads what this page says is tested by the examples. Proved are the numbers in it.
+- `run.ml`, about 20 lines. It reads the files, hands the maps over in the order of the arguments, prints each character of each line, and writes each byte of NUMBERS. `runner_test.py` runs the built program on 68 files and compares all bytes that it writes. This is a test.
+- The words of the files in `words.ml`, which are written there as codes of characters. The examples and `runner_test.py` compare them with words.
+- That this page and `reading_laws.ml` mean the same by an input file. The lines are written out there in the order of this page.
 
 ## Not said
 
 - It ends for every input, except for making new arrays (`Fill.blank`, `Iarray.init`), which stop the program when memory runs out. The functions that call them (`blank`, `tally`, `table`, `find_bodies`, `array_of`, `run`) are not marked `total` for this reason.
 - Nothing is proved about speed or memory. A map of 50,000 by 50,000 pixels is accepted by the proof but needs about 150 GB.
+- Which files are refused as `unreadable` is not stated in full. Stated is what is read, and the wrong counts and stored areas above. Readable are also some files that this page does not speak of: numbers with a `+` or with zeros in front, `-0` as a count, and a last line without a line feed. The last is only tested.
+- A position whose last digit stands more than 400 places behind the point is unreadable. This limit is a choice of this program.
+- That fewer than 2^31 bodies come out of a map is not proved. The bytes of a number are right below that. It holds for this reason: two wet pixels side by side are in one body, so at most half of the 50,000 pixels of a row begin a body, which is 1.25 · 10^9 in all.
 - That `sure` is always true is not known. It was true for 90,000 areas with the three roundings, for 60,001 latitudes and, for the area of the zone, for every radius from 1 to 2,760,000 mm.
 - That 1.0 and 1.00 give the same result is not stated as a law. All positions of a map or an outline are exact fractions with one common denominator.
 - That `second` can fall is only shown by the examples 23 and 24.
@@ -57,15 +71,15 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 
 | Hole | What holds it here |
 |---|---|
-| Refuses everything | `right_is_accepted` for maps; the contract of an outline is an equation in both directions with `wrong`, and `refused_rightly`, `ring_far`, `wide_apart`, `few` say it in other words; for windows the laws `accepted`, `whole` and `refuse`. Whether a file is readable is held by the examples only |
-| Empty after a refusal | An accepted run has its bodies: `numbers_used`, `no_more_numbers`. The lines of a refusal have a name and no figures, by `lines_of` |
-| Same mistake twice | The laws; `breaks.py` plants 37 mistakes in definition and code together, and 17 in `real_spec.ml`. It sees that a proof in a file of laws fails, which is not a proof that the law is false. Not held by a law: the words of the format and the order of the numbers in a line |
+| Refuses everything | `right_is_accepted` for maps; the contract of an outline is an equation in both directions with `wrong`, and `refused_rightly`, `ring_far`, `wide_apart`, `few` say it in other words; for windows the laws `accepted`, `whole` and `refuse`. A file as this page describes it is readable: `read_as_meant` |
+| Empty after a refusal | An accepted run has its bodies: `numbers_used`, `no_more_numbers`. The lines of a refusal have their words and at most the number of the outline: `refusal_told`, `outline_told` |
+| Same mistake twice | The laws. `breaks.py` plants 82 mistakes in the definition and the code together, or in what is both at once, and 17 in `real_spec.ml`. It sees that a proof in a file of laws fails, which is not a proof that the law is false. Some laws only write the definition out once more, such as the order of the numbers in a line: they show a slip in one of the two places, and not a wrong understanding of the rule. The words are held by the examples |
 | One direction | Walks, refusals, wide bodies, wet pixels, windows and forms of numbers are stated both ways |
 | Length or outside | The number of a place outside the map is -1 (`number_is`); the length of the numbers is that of the map (`found_right`) |
-| Empty hypothesis | The laws about bodies ask for `accepted`, and `right_is_accepted` shows when it holds. The examples run through all of them. That an accepted input exists is shown by the examples, not by a proof |
-| Claims too much | `sure` is proved to be right when true. Nothing says that it is ever true, except the examples |
-| Unlinked argument | `right` takes every argument from what was read. Mistakes in this are planted in `breaks.py` |
-| The runner is not proved | Nothing but the runs. It is short and does no arithmetic |
+| Empty hypothesis | The laws about bodies ask for `accepted`, and `right_is_accepted` shows when it holds. The examples run accepted inputs of every kind of job. They do not evaluate the laws. That an accepted input exists is shown by the examples, not by a proof |
+| Claims too much | `sure` is proved to be right when true. It is true whenever both bounds round alike: `sure_exactly`. That they do is shown by the examples and runs only |
+| Unlinked argument | `maps_given`, `job_given`, `answer_of_outline`, `point_told` and the laws of the scales say of each argument of a definition where it comes from. INSIDE and the maps are arguments of the program, and that the runner hands over the right files is tested |
+| The runner is not proved | `runner_test.py`, with files of up to 270,009 pixels. It also runs without room for the output, where the program has to end with 2. `breaks.py` plants 11 mistakes in `run.ml`, and each is seen |
 | May stop or never end | `total`, except where memory runs out, see above. The recursions over lists are as deep as a list of rows, corners or bodies is long; none is as deep as a body is large |
 
 ## How unclear words were read
@@ -79,14 +93,14 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 
 ## Files
 
-**Input**: a text file with one value on each line and no empty lines, except where a stored area is meant. Positions and steps are decimals of any length, also like `1e-05`, with a power of 10 between -400 and 400. The first line is the kind of job. A file that does not follow this gives `unreadable`.
+**Input**: a text file with one value on each line and no empty lines, except those that are not looked at. Positions and steps are decimals of any length, also like `1e-05`, and the last digit stands at most 400 places before or behind the point. The first line is the kind of job. A file that cannot be read gives `unreadable`; see "Not said" for what is known of these. A count is 0 or more. Lines may end with a return and a line feed.
 
     zones INPUT                          for outlines, window and circle
     zones INPUT NUMBERS INSIDE MAP...    for bodies
 
-`bodies`: rows, columns, `x0`, `y0`, `dx`, `dy`, `all` or `but_last`, `ignore` or `strict`, `8` or `4`, `least`, `none` or `second` or `whole`, and then the area of a pixel in cm² for each row. INSIDE and each MAP are files with one byte for each pixel, row after row from the north, the oldest year first. In INSIDE 0 is outside. NUMBERS is written: 4 bytes for each pixel, the lowest first, with the number of its body or -1.
+`bodies`: rows, columns, `x0`, `y0`, `dx`, `dy`, `all` or `but_last`, `ignore` or `strict`, `8` or `4`, `least`, `none` or `second` or `whole`, and then the area of a pixel in cm² for each row. INSIDE and each MAP are files with one byte for each pixel, row after row from the north, the oldest year first. In INSIDE 0 is outside. NUMBERS is written for an accepted run, also when it has no body: 4 bytes for each pixel, the lowest first, with the number of its body or -1. After a refusal it is not written, and a file of that name from before stays as it is.
 
-`outlines`: how many, and for each: `body` or `watershed`; `stored` or `shape`; the rounding; the stored area as `=` with its text behind it, or `-` for none; the number of parts; for each part the number of rings; for each ring the number of corners, and for each corner a line for `x` and one for `y`. For a watershed lines 2 to 4 are not looked at.
+`outlines`: how many, and for each: `body` or `watershed`; `stored` or `shape`; the rounding; the stored area as `=` with its text behind it, or `-` for none, and any other line makes the file unreadable; the number of parts; for each part the number of rings; for each ring the number of corners, and for each corner a line for `x` and one for `y`. For a watershed the preference, the rounding and the stored area are not looked at.
 
 `window`: year, month and day of the first date, or three times `none`; the year in place of it, or `none`; the same four lines for the last date; `accept`, `whole` or `refuse`.
 
@@ -109,4 +123,4 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 
 ## Speed
 
-On an Apple M-series Mac mini nine maps of 5,000 by 5,000 pixels with 12,000 bodies take 8 s and 1.7 GB, and one body in the form of a snake of 12.5 million pixels takes no longer. A zone takes about 0.25 ms, so that a map with a million bodies takes 5 minutes.
+On an Apple M-series Mac mini nine maps of 5,000 by 5,000 pixels with about 11,000 bodies take 8 to 11 s and 1 GB or a little more, and one body in the form of a snake of 12.5 million pixels takes no longer. A zone takes about 0.25 ms, so that a map with a million bodies takes 5 minutes.

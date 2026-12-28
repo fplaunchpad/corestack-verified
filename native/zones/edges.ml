@@ -2,7 +2,10 @@
    whole program, from the characters of an input file to the lines. This is a test and no proof. *)
 
 let failed = ref 0 and done_ = ref 0
-let show (r : Program.result) = List.map (fun (l : Program_spec.line) -> String.concat " " (l.name :: List.map Bigint.to_string l.numbers)) r.output.lines
+(* The characters that are printed, cut into lines. *)
+let show (r : Program.result) =
+  let page = List.concat_map (fun l -> Print.line_text l []) r.output.lines in
+  match List.rev (String.split_on_char '\n' (String.of_seq (Seq.map Char.chr (List.to_seq page)))) with "" :: back -> List.rev back | _ -> [ "no line feed at the end" ]
 let expect name got want =
   incr done_;
   if got <> want then begin incr failed; Printf.printf "%s:\n  got  %s\n  want %s\n" name (String.concat " | " got) (String.concat " | " want) end
@@ -35,6 +38,9 @@ let () =
   expect "13 is known, 14 and 0 are not" (numbers (bodies ~gap:"strict" 1 4 [ 1 ] [ [ 2; 2; 2; 2 ]; [ 1; 13; 14; 0 ] ])) [ "0 0 -1 -1" ];
   expect "one body around the others" (numbers (bodies 5 5 [ 1; 1; 1; 1; 1 ] [ [ 2;2;2;2;2; 2;6;6;6;2; 2;6;2;6;2; 2;6;6;6;2; 2;2;2;2;2 ] ])) [ "0 0 0 0 0 0 -1 -1 -1 0 0 -1 1 -1 0 0 -1 -1 -1 0 0 0 0 0 0" ];
   expect "a U is one body" (numbers (bodies ~join:"4" 3 3 [ 1; 1; 1 ] [ [ 2;6;3; 4;6;2; 2;2;2 ] ])) [ "0 -1 0 0 -1 0 0 0 0" ];
+  expect "9, numbers" (numbers (bodies 1 4 [ 1_200_000 ] [ [ 1; 5; 6; 13 ] ])) [ "-1 -1 -1 -1" ];
+  expect "whole line of a body" (show (bodies 1 1 [ 1_000_000 ] [ [ 2 ] ])) [ "accepted"; "body 0 1 1000000 78000050000 13499950000 108263497 110634813 1 26723 1 22 0 1" ];
+  expect "more decimals in dy" (short (bodies ~dx:"0.001" ~dy:"0.0005" 1 1 [ 1 ] [ [ 2 ] ])) [ "accepted"; "body 0 1 1 78000500000 13499750000" ];
   (* refusals *)
   let refused name r why = expect name (show r) [ "refused " ^ why ] in
   refused "no map" (bodies 1 1 [ 1 ] []) "no_map";
@@ -53,6 +59,8 @@ let () =
   refused "pixel area 0" (bodies 1 1 [ 0 ] [ [ 2 ] ]) "pixel_area"; refused "pixel area" (bodies 1 1 [ 2_000_000_001 ] [ [ 2 ] ]) "pixel_area";
   expect "largest pixel" (short (bodies 1 1 [ 2_000_000_000 ] [ [ 2 ] ])) [ "accepted"; "body 0 1 2000000000 78000050000 13499950000" ];
   refused "least 0" (bodies ~least:"0" 1 1 [ 1 ] [ [ 2 ] ]) "least";
+  refused "pixel area before least" (bodies ~least:"0" 1 1 [ 0 ] [ [ 2 ] ]) "pixel_area"; refused "step before range" (bodies ~dx:"-1" ~y0:"70" 1 1 [ 0 ] [ [ 2 ] ]) "step";
+  refused "range before pixel area" (bodies ~y0:"70" 1 1 [ 0 ] [ [ 2 ] ]) "grid_out_of_range";
   (* section 11, point 3 *)
   expect "two degrees" (short (bodies ~dx:"1" 1 3 [ 1 ] [ [ 2; 2; 6 ] ])) [ "accepted"; "body 0 2 2 79000000000 13499950000" ];
   expect "more than two" (short (bodies ~dx:"1.0000001" 2 3 [ 1; 1 ] [ [ 2; 2; 6; 6; 6; 6 ]; [ 6; 6; 6; 6; 6; 6 ] ])) [ "accepted"; "too_wide 0 2" ];
@@ -95,6 +103,11 @@ let () =
   check "area below 1" [ [ box "0" "0" "0.000000001" "0.000000001" ] ] "refused area_out_of_range 0";
   expect "section 11, 10" (several [ outline ~head:[ "watershed"; "-"; "-"; "-" ] [ [ box "0" "0" "0.0000001" "0.0000000001" ] ] ]) [ "accepted"; "centre 0 50 0" ];
   expect "others are not affected" (first_five (several [ outline [ [ eight ] ]; outline [ [ q ] ] ])) [ "accepted"; "refused no_area 0"; "zone 1 78001000000 13000500000 240033954 240033954" ];
+  expect "whole line of an outline" (several [ outline ~head:[ "body"; "shape"; "whole"; "-" ] [ [ q ] ] ]) [ "accepted"; "zone 0 78001000000 13000500000 240033954 240033954 108484539 110630490 1 625000 1 12272 0 1" ];
+  check "two holes" [ [ q; box "78.0002" "13.0002" "78.0006" "13.0006"; box "78.001" "13.0002" "78.0014" "13.0006" ] ] (zone 78001038095 13000519048 201628507);
+  check "too wide before no area" [ [ box "0" "0" "0" "3" ] ] "refused too_wide 0"; check "out of range before too wide" [ [ box "0" "0" "0" "61" ] ] "refused corner_out_of_range 0";
+  check "few corners before out of range" [ [ [ "0", "0"; "0", "61" ] ] ] "refused few_corners 0";
+  expect "scales of the latitude of an outline" (several [ outline [ [ box "78" "13" "78.5" "13.000001931" ] ] ]) [ "accepted"; "zone 0 78250000000 13000000966 115876618 115876618 108484755 110630486 1 526544 1 8710 0 1" ];
   (* stored areas *)
   let stored ?(prefer = "stored") text = List.nth (String.split_on_char ' ' (List.nth (several [ outline ~head:[ "body"; prefer; "none"; "=" ^ text ] [ [ q ] ] ]) 1)) 5 in
   let shape = "240033954" in
@@ -131,6 +144,11 @@ let () =
   let yes b = [ string_of_bool b ] in
   expect "31" (yes (inside 110_630Z 780_010Z 130_015Z)) [ "false" ]; expect "31, one more" (yes (inside 110_631Z 780_010Z 130_015Z)) [ "true" ];
   expect "31, on the circle" (yes (inside 110_630_490Z 780_010Z 140_005Z)) [ "true" ]; expect "31, one less" (yes (inside 110_630_489Z 780_010Z 140_005Z)) [ "false" ];
+  (* 3 mm to the east and 4 mm to the north, and the other way round to the west and the south. *)
+  let u = Bigint.mul s.east s.north in let near r e n = Zone_spec.in_zone s 78_000_000_000Z 13_000_500_000Z r (Bigint.mul 10_000Z u) (Bigint.mul 10_000Z (Bigint.add (Bigint.mul 78Z u) (Bigint.mul e s.north))) (Bigint.add (Bigint.mul 130_005Z u) (Bigint.mul 10_000Z (Bigint.mul n s.east))) in
+  expect "off the axes, on the circle" (yes (near 5Z 3Z 4Z) @ yes (near 5Z (-4Z) (-3Z))) [ "true"; "true" ]; expect "off the axes, outside" (yes (near 4Z 3Z 4Z) @ yes (near 5Z 4Z 4Z) @ yes (near 5Z (-4Z) 4Z)) [ "false"; "false"; "false" ];
+  expect "beyond, whole" (circle ~x:"0" ~y:"0" ~round:"whole" "61487500000") [ "circle 111319491 110574276 1 1399000 1 61487 1 1"; "inside" ];
+  expect "off the axes" (List.tl (circle ~x:"78000000000" ~y:"13000000000" ~points:[ "78.004204719", "13.004123166"; "78.003", "13.003"; "78.0000000000000000000000001", "13" ] "100000000")) [ "inside 0 1 1" ];
   expect "points" (List.tl (circle ~points:[ "78.001", "13.0005"; "78.001", "13.005"; "78.001", "13.0051"; "78.0056", "13.0005"; "78.0057", "13.0005" ] "100000000")) [ "inside 1 1 0 1 0" ]
 
 (* {1 Windows} *)

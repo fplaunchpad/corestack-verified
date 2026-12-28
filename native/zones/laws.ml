@@ -33,8 +33,71 @@ let (bodies_given @ total) (h : Format_.head) (areas : int iarray) (inside : str
 
 (* The same for an outline and for a circle. *)
 let (outline_given @ total) (u : t) (l : Outline_spec.part list) (w : Outline_spec.wanted) (s : Outline_spec.shape) (a : t) (z : {z : Zone_spec.zone | Refusal_laws.answered u l w (Outline_spec.Zone (s, a, z))}) :
-    {q : unit | lean_holds s.centre.cy a} =
+    {q : unit | lean_holds s.centre.cy a && Zone_spec.scales_right s.centre.cy s.scales} =
   ghost_ (let r = Outline_spec.Zone (s, a, z) in Refusal_laws.figures_right u l w r; Refusal_laws.shape_of_def r; Refusal_laws.figures_def u l s; Refusal_laws.answered_def u l w r; Outline_spec.right_def u l w r;
-    Outline_spec.area_in_def a; lean_holds_def s.centre.cy a)
-let (circle_given @ total) (c : Format_.circle) (s : Zone_spec.scales) (z : Zone_spec.zone) (l : {l : bool list | circle_right c (Circled (s, z, l))}) : {q : unit | lean_holds c.cy c.area} =
+    Outline_spec.area_in_def a; Outline_spec.shape_right_def u l s; lean_holds_def s.centre.cy a)
+let (circle_given @ total) (c : Format_.circle) (s : Zone_spec.scales) (z : Zone_spec.zone) (l : {l : bool list | circle_right c (Circled (s, z, l))}) :
+    {q : unit | lean_holds c.cy c.area && Zone_spec.scales_right c.cy s && Zone_spec.zone_right c.round_ c.area z} =
   ghost_ (circle_right_def c (Circled (s, z, l)); Outline_spec.centre_in_def { cx = c.cx; cy = c.cy }; Outline_spec.area_in_def c.area; lean_holds_def c.cy c.area)
+(* Flag [k] of a circle says whether point [k] is in the zone of the radius that is given out. *)
+let[@def] rec nth_point (l : Outline_spec.corner list) (k : t) : Outline_spec.corner option = match l with [] -> None | p :: rest -> if k = 0Z then Some p else nth_point rest (k - 1Z)
+let rec (point_there @ total) (s : Zone_spec.scales) (c : Format_.circle) (r : t) (l : Outline_spec.corner list) (b : {b : bool list | inside_are s c r l b}) (k : t) :
+    {u : unit | match nth_point l k, Print_laws.nth_flag b k with Some p, Some b -> Stdlib.( = ) b (Zone_spec.in_zone s c.cx c.cy r c.over_points p.x p.y) | None, None -> true | _ -> false} =
+  ghost_ (inside_are_def s c r l b; nth_point_def l k; Print_laws.nth_flag_def b k; match l, b with _ :: l, _ :: b -> if k = 0Z then () else point_there s c r l b (k - 1Z) | _ -> ())
+let (point_told @ total) (c : Format_.circle) (s : Zone_spec.scales) (z : Zone_spec.zone) (l : {l : bool list | circle_right c (Circled (s, z, l))}) (k : t) :
+    {u : unit | match nth_point c.asked k, Print_laws.nth_flag l k with Some p, Some b -> Stdlib.( = ) b (Zone_spec.in_zone s c.cx c.cy z.radius c.over_points p.x p.y) | None, None -> true | _ -> false} =
+  ghost_ (circle_right_def c (Circled (s, z, l)); point_there s c z.radius c.asked l k)
+(* A circle is refused for its centre or for its area, for the centre first, and exactly when one of them is out of range. *)
+let (circle_refused @ total) (c : Format_.circle) (r : {r : circled | circle_right c r}) :
+    {u : unit | let far = 180_000_000_000Z < c.cx || c.cx < -180_000_000_000Z || 60_000_000_000Z < c.cy || c.cy < -60_000_000_000Z in let size = c.area < 1Z || 1_000_000_000_000_000Z < c.area in
+      match r with Centre_out_of_range -> far | Area_out_of_range -> not far && size | Circled _ -> not far && not size} =
+  ghost_ (circle_right_def c r; Outline_spec.centre_in_def { cx = c.cx; cy = c.cy }; Outline_spec.area_in_def c.area)
+
+(* Outline [k] of the file has answer [k]. *)
+let[@def] rec nth_outline (l : Format_.outline list) (k : t) : Format_.outline option = match l with [] -> None | o :: rest -> if k = 0Z then Some o else nth_outline rest (k - 1Z)
+let rec (answer_of_outline @ total) (l : Format_.outline list) (r : {r : Outline_spec.answer list | all_answered l r}) (k : t) :
+    {u : unit | match nth_outline l k, Print_laws.nth_answer r k with Some o, Some a -> Outline_spec.right o.over_ o.parts o.wanted a | None, None -> true | _ -> false} =
+  ghost_ (all_answered_def l r; nth_outline_def l k; Print_laws.nth_answer_def r k; match l, r with _ :: l, _ :: r -> if k = 0Z then () else answer_of_outline l r (k - 1Z) | _ -> ())
+
+(* The answer belongs to what was read: each value of the file goes where it is meant. *)
+let[@def] rec nth_area (l : int list) (k : int) : int option = match l with [] -> None | a :: rest -> if Stdlib.( = ) k 0 then Some a else nth_area rest (Stdlib.( - ) k 1)
+let rec (area_there @ total) (l : int list) (a : int iarray) (i : {i : int | listed l a i}) (k : {k : int | Stdlib.( <= ) 0 k && Stdlib.( < ) k 1_000_000_000_000}) :
+    {u : unit | match nth_area l k with Some v -> of_int i + of_int k < of_int (Iarray.length a) && Stdlib.( = ) (Walk_spec.at a (Stdlib.( + ) i k)) v | None -> of_int (Iarray.length a) <= of_int i + of_int k} =
+  ghost_ (listed_def l a i; nth_area_def l k; match l with [] -> () | _ :: rest -> if Stdlib.( = ) k 0 then () else area_there rest a (Stdlib.( + ) i 1) (Stdlib.( - ) k 1))
+let (maps_given @ total) (h : Format_.head) (areas : int iarray) (inside : string) (codes : string list) (r : Bodies_spec.answer)
+    (z : {z : zoned list | right (Some (Format_.Bodies h)) areas inside codes (Maps (r, z))}) (k : {k : int | Stdlib.( <= ) 0 k && Stdlib.( < ) k 1_000_000_000_000}) :
+    {u : unit | let g = maps_of h areas inside codes in Bodies_spec.right g r
+      && g.unit_of = h.unit_of && g.x0 = h.x0 && g.y0 = h.y0 && g.dx = h.dx && g.dy = h.dy && Stdlib.( = ) g.rows h.rows && Stdlib.( = ) g.cols h.cols && g.least = h.least
+      && g.years === h.years && g.gap === h.gap && g.join === h.join && g.inside === inside && g.codes === codes
+      && (match nth_area h.areas k with Some v -> Stdlib.( < ) k (Iarray.length g.areas) && Stdlib.( = ) (Walk_spec.at g.areas k) v | None -> Stdlib.( <= ) (Iarray.length g.areas) k)} =
+  ghost_ (right_def (Some (Format_.Bodies h)) areas inside codes (Maps (r, z)); maps_of_def h areas inside codes; area_there h.areas areas 0 k)
+let (job_given @ total) (areas : int iarray) (inside : string) (codes : string list) (j : Format_.job option) (a : {a : answer | right j areas inside codes a}) :
+    {u : unit | match j, a with
+      | None, a -> a === Unreadable
+      | Some (Format_.Window w), Years r -> r === Window_spec.window w.first w.last w.partly
+      | Some (Format_.Circle c), Circle_is r -> circle_right c r
+      | Some (Format_.Outlines l), Shapes r -> all_answered l r
+      | Some (Format_.Bodies _), Maps _ -> true
+      | _ -> false} =
+  ghost_ (right_def j areas inside codes a)
+
+(* The numbers of the pixels are given out for every accepted map, also when it has no body, and for nothing else. *)
+let (numbers_given @ total) (file : string) (inside : string) (codes : string list) (areas : int iarray) (o : {o : Program.output | Program.is_output file inside codes areas o}) :
+    {u : unit | match o.answer with Maps (Bodies_spec.Found b, _) -> o.numbers === Some b.numbers | _ -> o.numbers === None} =
+  ghost_ (Program.is_output_def file inside codes areas o)
+
+(* From the characters of the input file to those of the page. If the file is written as README.md says and means [m], the answer is
+   right for a job that has the values of [m]; and what a reader finds in the page are the lines of this answer. *)
+let (from_file_to_page @ total) (m : Reading_laws.told) (returns : bool) (inside : string) (codes : string list) (areas : int iarray)
+    (file : {file : string | Reading_laws.told_right m && Program.from file 0 === Reading_laws.file_text returns (Reading_laws.told_lines m)})
+    (o : {o : Program.output | Program.is_output file inside codes areas o}) :
+    {u : unit | (match Format_.job_of (Format_.split (Program.from file 0) []) with Some j -> Reading_laws.job_is m j && right (Some j) areas inside codes o.answer | None -> false)
+      && (let r = Print_laws.reads (Print.page_text o.lines) in Print_laws.are_lines ((r.word :: r.words) :: r.lines) (lines_of o.answer))} =
+  ghost_ (Program.is_output_def file inside codes areas o; Reading_laws.read_as_meant m returns; Print_laws.page_told o.answer)
+
+(* The characters of the file are its bytes, each at its place. *)
+let[@def] rec character (l : Decimal.text) (k : t) : int option = match l with [] -> None | c :: rest -> if k = 0Z then Some c else character rest (k - 1Z)
+let rec (characters_told @ total) (s : string) (i : {i : int | Stdlib.( <= ) 0 i && Stdlib.( <= ) i (Maps_spec.size s)}) (k : {k : t | 0Z <= k}) :
+    {u : unit | match character (Program.from s i) k with Some c -> of_int i + k < of_int (Maps_spec.size s) && (match to_int_opt k with Some j -> Stdlib.( = ) c (Maps_spec.byte s (Stdlib.( + ) i j)) | None -> false) | None -> of_int (Maps_spec.size s) <= of_int i + k} =
+  ghost_ (Program.from_def s i; character_def (Program.from s i) k; Maps_spec.size_def s; if Stdlib.( < ) i (Maps_spec.size s) then (if k = 0Z then () else characters_told s (Stdlib.( + ) i 1) (k - 1Z)) else ())
+[@@decreases let i : int = i in let n : int = Maps_spec.size s in if Stdlib.( < ) i n then Stdlib.( - ) n i else 0]

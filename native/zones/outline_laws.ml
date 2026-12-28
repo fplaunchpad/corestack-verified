@@ -196,3 +196,24 @@ let (hole_against_part @ total) (r : ring) (h : ring) (l : part list) :
     holes_def [ h ]; holes_def []; none_def (); let n = none () in let a = of_ring r in let b = of_ring h in let o = of_outline l in
     negated_def b; plus_def (negated b) n; plus_def a (plus (negated b) n); plus_def a n; plus_def b n; plus_def (plus a (plus (negated b) n)) o; plus_def (plus a n) o; plus_def (plus b n) o;
     of_ring_def h; (match h with [] -> () | p :: rest -> let s = around p p rest in turned_def s; negated_def s))
+(* Every hole is taken away once, wherever it stands and however many there are; and every part is added once. *)
+let[@def] rec with_ring (k : t) (h : ring) (l : ring list) : ring list = if k <= 0Z then h :: l else match l with [] -> [ h ] | r :: rest -> r :: with_ring (k - 1Z) h rest
+let[@def] rec with_part (k : t) (p : part) (l : part list) : part list = if k <= 0Z then p :: l else match l with [] -> [ p ] | r :: rest -> r :: with_part (k - 1Z) p rest
+let[@def] less (s : sums) (h : sums) = { a = s.a - h.a; mx = s.mx - h.mx; my = s.my - h.my }
+let rec (hole_anywhere @ total) (k : t) (h : ring) (l : ring list) : {u : unit | holes (with_ring k h l) === less (holes l) (of_ring h)} =
+  ghost_ (with_ring_def k h l; holes_def l; let b = of_ring h in negated_def b; less_def (holes l) b;
+    if k <= 0Z then begin holes_def (h :: l); plus_def (negated b) (holes l) end
+    else match l with
+      | [] -> holes_def [ h ]; plus_def (negated b) (none ()); none_def ()
+      | r :: rest -> hole_anywhere (k - 1Z) h rest; let m = with_ring (k - 1Z) h rest in holes_def (r :: m); let n = negated (of_ring r) in plus_def n (holes rest); plus_def n (holes m); less_def (holes rest) b)
+let (hole_taken @ total) (r : ring) (k : t) (h : ring) (l : ring list) :
+    {u : unit | of_part (r :: with_ring k h l) === less (of_part (r :: l)) (of_ring h) && of_part [ r ] === of_ring r} =
+  ghost_ (hole_anywhere k h l; let m = with_ring k h l in of_part_def (r :: m); of_part_def (r :: l); of_part_def [ r ]; holes_def []; none_def (); let s = of_ring r in
+    plus_def s (holes m); plus_def s (holes l); plus_def s (none ()); less_def (holes l) (of_ring h); less_def (of_part (r :: l)) (of_ring h))
+let rec (part_added @ total) (k : t) (p : part) (l : part list) :
+    {u : unit | of_outline (with_part k p l) === { a = (of_outline l).a + (of_part p).a; mx = (of_outline l).mx + (of_part p).mx; my = (of_outline l).my + (of_part p).my } && of_outline [] === { a = 0Z; mx = 0Z; my = 0Z }} =
+  ghost_ (with_part_def k p l; of_outline_def l; of_outline_def []; none_def (); let b = of_part p in
+    if k <= 0Z then begin of_outline_def (p :: l); plus_def b (of_outline l) end
+    else match l with
+      | [] -> of_outline_def [ p ]; plus_def b (none ())
+      | r :: rest -> part_added (k - 1Z) p rest; let m = with_part (k - 1Z) p rest in of_outline_def (r :: m); plus_def (of_part r) (of_outline rest); plus_def (of_part r) (of_outline m))
