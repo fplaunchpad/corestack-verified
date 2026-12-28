@@ -196,3 +196,11 @@ The second program found these places open. They are decided as it read them.
 4. *Refusals.* `H`, `W` and "too many pixels" are three reasons in this order.
 
 The examples of section 8 do not see these mistakes, so a program needs its own examples for them: a cell of exactly 99.9% of the largest that is kept; cells numbered by `b` and then `a`; a map of the wrong size that also has a wrong value.
+
+## 10. What a reader of the figures has to look at
+
+These are no refusals and no part of the figures. They came up in a review.
+
+1. *Few known pixels.* A cell with one known pixel of 160,000 has a residual like any other, and can look like a good fit. `counted` and the size of the cell stand in the answer, so a reader can set a limit for their share. The rule sets none, as the *method* names none that we found. How a cell with few known pixels should count is a question for the team.
+2. *Expected loss without forest.* As `start` is not looked at in the cells, a cell that had no forest can have an expected loss, and then a residual above 0. The figures of the district leave such pixels out. A density above 0 on a pixel without forest is a fault of the map of densities.
+3. *The place of the grid.* The cells begin at the north-west corner of the maps. Another corner gives other cells and other residuals. With few whole cells the figures should be shown for several corners.

@@ -1,0 +1,49 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,code,"no, input.ml",,,density of exactly P refused
+C2,code,"no, input.ml",,,2^63-1 read as negative
+C3,code,"no, input.ml",,,byte 3 has half its weight
+C4,code,"no, program.ml",,,one column of cells too many
+C5,code,"no, program.ml",,,number of cells by wide*wide
+C6,code,"no, keep.ml",,,99.9% exactly is kept
+C7,code,"no, keep.ml",,,empty cells are found
+C8,code,"no, keep.ml",,,number of a kept cell one too low
+C9,code,"no, sums.ml",,,missing density counts as eligible
+C10,code,"no, sums.ml",,,district uses late always
+C11,code,"no, program.ml",,,a and b swapped
+C12,code,"no, program.ml",,,residual with the other sign
+C13,code,"no, program.ml",,,counted from the losses
+C14,code,"no, sums.ml",,,last pixel left out of the sums
+C15,code,yes,none found: the compiler removes the frame; not a break,,largest size with a frame for each cell
+C16,code,yes,"one row of 1,000,000 pixels: no answer in 60 s; right: code 0 (runner_test sees it)",,largest size computed anew for each cell: total says nothing of time or stack
+C17,code,"no, input.ml",,,odd size written before the length of the file is checked
+C18,code,"no, program.ml",,,outside pixels have the number of their cell
+C19,code,"no, program.ml",,,page ends before predicted_share
+C20,code,yes,"one row of 1,000,000 pixels with OCAMLRUNPARAM=l=1000: code 3 and no page; right: code 0 (runner_test sees it); with the usual stack right",C16,checking a map takes a frame for each pixel: total says nothing of time or stack
+D1,both,"no, point_laws.ml",,,side rounded to the nearest
+D2,both,"no, point_laws.ml",,,ties go north and west
+D3,both,"no, figure_laws.ml",,,period the other way round
+D4,both,"no, cell_laws.ml",,,99.9% exactly is kept
+D5,both,"no, cells.ml",,,"root of 1,000,000 ha is 99,999"
+D6,both,"no, cell_laws.ml",,,a cell with one pixel is not found
+D7,both,"no, cell_laws.ml",,,outside is -1 on the map of numbers
+D8,both,"no, cell_laws.ml",,,unknown early loss falls through
+D9,both,"no, figure_laws.ml",,,start is not asked in the district
+D10,both,"no, figure_laws.ml",,,counted asks for the loss only
+D11,both,"no, district_laws.ml",,,halves go down
+D12,both,"no, district_laws.ml",,,a missing figure is 0
+D13,both,"no, district_laws.ml",,,observed_share of the whole forest
+D14,both,"no, texts.ml",,,a blank at the end of each line
+D15,both,"no, whole_laws.ml",,,-1 is written as -2
+D16,both,"no, whole_laws.ml",,,the two maps of OUT swapped
+D17,both,"no, refusal_laws.ml",,,hectares before period
+D18,both,"no, page_laws.ml",,,early and late change names in a refusal
+D19,both,"no, refusal_laws.ml",,,start may be 2
+D20,both,"no, cell_laws.ml",,,the last cell is not asked for the largest size
+R5,run.ml,yes,the message of a failed read is lost,,text on standard error is never compared
+R6,run.ml,yes,"IN does not exist, OUT from before: deleted; right: kept",,no test of 3 has an OUT from before
+R7,run.ml,yes,"402,653,321 bytes: code 0; right: refused length",,length only tested on small files
+R8,run.ml,yes,OUT is readable by the owner only,,mode of OUT not compared
+R12,run.ml,yes,H = 77: one more line,,admitted in the README
+B1,place.ml,"yes, build.sh 0","a file named strange in the folder: prints ""side 5"" and ends with 0",,marks.py looks at the first column only
+B4,fill.ml,"yes, build.sh 0","H = 77: prints ""side 5"" and ends with 0",,"build.sh looks for the text of blank, and not that it is the last one"
+E1,build.sh,"yes, build.sh 0",a law rests on a file that is gone; a clean build fails,,old compiled files stay in OUT
