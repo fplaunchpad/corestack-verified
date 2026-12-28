@@ -298,3 +298,6 @@ One number is the yield itself. Of two, `top` gives the highest, and `middle` ha
 10. **The rule does not know water.** A lake is level, so it keeps its potential like a level field. Take water bodies out before areas of a class are added up.
 11. **The limits of the region matter as much as its land.** If each watershed of Chintamani is its own region, the slope alone gives 29% of the land another class.
 12. **Words are compared as they are written.** "Metabasalt" does not hold the word "basalt", and "meta-basalt" does. Words such as "complex" or "rocks" can decide a class by themselves.
+13. **One watershed can change the potential of many others**, with `own`. In the published densities of Chintamani, 24 of the other 113 watersheds, 31,355 of 141,333 ha, get a worse score when the densest one, of 539 ha, is left out ([#1025](https://github.com/fplaunchpad/core-stack-backend/issues/1025)). When the densities are off by up to 5%, 16% of the land changes its score on average.
+14. **The scores say nothing about how far apart the densities are.** The smallest density always gets 1 and the largest 3, also when they differ by 1%. In Chintamani the plain density goes from 1.7 to 2.7 km per km². Show the range beside the map.
+15. **The order of two yields can turn round** with `middle`: "Upto 2%" gives 200 and "1-2%" gives 150.
