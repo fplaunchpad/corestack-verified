@@ -27,6 +27,7 @@ Each proof gets two reviewers, one after the other, and a repair after each. A r
 | [The check of a forest model](../../../native/judged/README.md), version 1 | first ([changes](judged_1/changes.csv)) | 5 | 4 of 23, one of them harmless | none; an exit code of a refusal when the error channel is closed |
 | The check of a forest model, version 2 | second ([changes](judged_2/changes.csv)) | 3, of time or stack, which tests catch | 0 | none; the build let a deleted file of laws serve on in its compiled form |
 | What a water body or a point lies near, version 2 | second ([changes](near_2/changes.csv)) | 8, all in the runner, which is not proved; tests catch 4 | 3, of which tests catch 2; Lean rejects 4 more that Vox accepts | none; the last statement let a wrong program through, as it asked for some question at each place and not for one question at all places |
+| The forest maps before the model, version 1 | first ([changes](forest_maps_1/changes.csv)) | 9, in a step for memory, the runner or the use of stack; tests catch 3 | 2, of which tests catch 1 | none; the search for last theorems that need not end looked only at files with certain names |
 
 **The question**: does a proof that starts with the checklist and a second statement of every figure do as well at its first review as version 2 of the [five pipelines](../../pipelines/results.md) did? There the first reviewer got 0 of 100 changes to definition and code past version 2, and the second 14 of 100.
 
