@@ -4,13 +4,14 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 92 | in Vox, from the inputs to the result. 46 of them in the [five pipelines](../pipelines/README.md), and 11 by the [joined pipelines](joins.csv) |
-| Open | 211 | can be proved with what we know |
+| Proved | 79 | in Vox, from the inputs to the result: 35 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), and 33 in the first three |
+| Partly | 48 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
+| Open | 176 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
 
-**Corrections.** Entry 118, cropping intensity, was counted as proved until 28 December 2026 and is not. CoRE Stack divides by the land cropped in any year, and [our program](../../native/crops/README.md) by the largest area sown in one year. The other counted entries are being checked against the same bar.
+**Corrections.** Entry 118, cropping intensity, was counted as proved until 28 December 2026 and is not. CoRE Stack divides by the land cropped in any year, and [our program](../../native/crops/README.md) by the largest area sown in one year. Then all counted entries were read against the same bar ([counted.csv](counted.csv)). Thirteen more were taken out. Entry 136 counts watersheds and does not make the identifier. In eleven a part is missing, often one sum or a product (106, 116, 193), or a step is an input that the entry calculates (142, 287, 289). Entry 185 rests on an example of the library without reviews. They are *partly* proved. So 85 was too many, and the right number at that time was 71.
 
 [joins.csv](joins.csv) sets the entries that were open against the proofs made since. Of the 21 that it calls proved, with or without a difference, we count 11. The others rest on examples of the library without reviews (94, 206, 251, 291), were never run on the data of the entry (181, 255), or prove another formula or only a part (73, 336, 340, 343). Where Earth Engine and the local code have different rules, an entry counts when one of the two is proved. For 48, 49, 60 and 63 that is the local one.
 

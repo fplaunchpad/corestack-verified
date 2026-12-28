@@ -4,19 +4,19 @@ number,id,area,status,pipeline,needs,only_earth_engine
 2,hydrology-periods,"water: runoff, balance, wells",proved,first,unchanged,0
 3,et-fldas-regional-zonal,"water: runoff, balance, wells",outside,,outside,1
 4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",open,,more general,0
-5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",open,,partly,0
+5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",partly,,partly,0
 6,et-gap-fill,"water: runoff, balance, wells",outside,,outside,0
-7,scs-curve-number-lookup,"water: runoff, balance, wells",proved,first,more general,0
+7,scs-curve-number-lookup,"water: runoff, balance, wells",partly,first,more general,0
 8,dominant-land-cover,"water: runoff, balance, wells",outside,,outside,1
 9,seasonal-lulc-to-dynamic-world,"water: runoff, balance, wells",proved,first,unchanged,0
 10,curve-number-slope-and-moisture,"water: runoff, balance, wells",proved,first,unchanged,0
 11,compute-cn1,"water: runoff, balance, wells",open,,own rule only,0
-12,slope-gradient,"water: runoff, balance, wells",open,,partly,1
+12,slope-gradient,"water: runoff, balance, wells",partly,,partly,1
 13,daily-runoff-scs-cn,"water: runoff, balance, wells",proved,first,unchanged,0
 14,antecedent-rain-running-sum,"water: runoff, balance, wells",proved,first,unchanged,0
 15,rainfall-completeness-check,"water: runoff, balance, wells",open,,more general,0
 16,runoff-period-depth,"water: runoff, balance, wells",proved,first,more general,0
-17,daily-zonal-mean-timeseries,"water: runoff, balance, wells",open,,more general,0
+17,daily-zonal-mean-timeseries,"water: runoff, balance, wells",partly,,more general,0
 18,watershed-rasterise,"water: runoff, balance, wells",proved,joins,absent,0
 19,nearest-neighbour-alignment,"water: runoff, balance, wells",proved,joins,absent,0
 20,water-balance-delta-g,"water: runoff, balance, wells",proved,first,unchanged,0
@@ -25,12 +25,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 23,watershed-specific-yield-whole-area,misc layers,open,,partly,0
 24,watershed-specific-yield-known-part,misc layers,open,,partly,0
 25,aquifer-composition,misc layers,open,,partly,0
-26,soge-largest-overlap,misc layers,open,,partly,0
+26,soge-largest-overlap,misc layers,partly,,partly,0
 27,well-depth-change,"water: runoff, balance, wells",open,,more general,0
 28,five-year-net-well-depth,"water: runoff, balance, wells",open,,more general,0
 29,mws-centroid,"water: runoff, balance, wells",open,,absent,0
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",open,,more general,1
-31,stream-order-area-percent,misc layers,open,,unchanged,0
+31,stream-order-area-percent,misc layers,partly,,unchanged,0
 32,drainage-density,misc layers,open,,partly,0
 33,landsat-indices,evapotranspiration,outside,,outside,1
 34,aet-random-forest,evapotranspiration,outside,,outside,1
@@ -50,14 +50,14 @@ number,id,area,status,pipeline,needs,only_earth_engine
 48,standard-meteorological-weeks,drought,proved,joins,more general,0
 49,modis-composite-window-weights,drought,proved,joins,more general,0
 50,monsoon-onset-zone-percentile,drought,open,,partly,1
-51,monsoon-onset-pairs,drought,open,,partly,0
+51,monsoon-onset-pairs,drought,partly,,partly,0
 52,onset-region-assignment,drought,open,,partly,0
-53,rainfall-deviation-percent,drought,open,,more general,0
-54,rainfall-deviation-class,drought,open,,more general,0
+53,rainfall-deviation-percent,drought,partly,,more general,0
+54,rainfall-deviation-class,drought,partly,,more general,0
 55,dry-spell,drought,proved,first,unchanged,0
 56,longest-dry-spell,drought,proved,first,unchanged,0
 57,spi-28-day,drought,outside,,outside,0
-58,kharif-area-sown-percent,drought,proved,first,more general,0
+58,kharif-area-sown-percent,drought,partly,first,more general,0
 59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
 60,cropland-mask,drought,proved,joins,partly,0
 61,modis-ndvi-ndwi,drought,outside,,outside,0
@@ -67,11 +67,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 65,rainfall-drought-trigger,drought,proved,first,unchanged,0
 66,drought-severity-class,drought,proved,first,unchanged,0
 67,weekly-drought-label,drought,proved,first,unchanged,0
-68,drought-week-counts,drought,open,,more general,0
+68,drought-week-counts,drought,partly,,more general,0
 69,average-dry-spell,drought,proved,joins,more general,0
 70,seasonal-indicator-mode,drought,open,,partly,0
 71,drought-causality,drought,open,,partly,0
-72,mws-pixel-membership,drought,open,,absent,0
+72,mws-pixel-membership,drought,partly,,absent,0
 73,mws-group-aggregates,drought,open,,partly,0
 74,sinusoidal-grid-mapping,drought,proved,joins,absent,0
 75,india-mask-buffer,drought,open,,absent,0
@@ -105,7 +105,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 103,lulc-v4-incremental-correction,land cover map,open,,partly,0
 104,lulc-v4-nodata-rule,land cover map,open,,more general,0
 105,pixel-area-grid,shared helpers,proved,first,more general,0
-106,lulc-class-area,land cover map,proved,first,more general,0
+106,lulc-class-area,land cover map,partly,first,more general,0
 107,then-now-mode,change of land cover,proved,change,absent,0
 108,urbanisation-change,change of land cover,proved,change,more general,0
 109,degradation-change,change of land cover,proved,change,more general,0
@@ -115,12 +115,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 113,shrub-change,change of land cover,proved,change,more general,0
 114,change-class-area,change of land cover,proved,change,more general,0
 115,lulc-alignment-nearest,change of land cover,proved,joins,absent,0
-116,cropped-area-by-season-count,"cropping intensity, crop grid",proved,first,more general,0
+116,cropped-area-by-season-count,"cropping intensity, crop grid",partly,first,more general,0
 117,ever-cropped-area,"cropping intensity, crop grid",open,,more general,0
 118,cropping-intensity,"cropping intensity, crop grid",open,,more general,0
 119,crop-grid-cells,"cropping intensity, crop grid",open,,partly,0
 120,crop-grid-cropped-fraction,"cropping intensity, crop grid",open,,more general,1
-121,standardised-tpi,"terrain, land cover on terrain",open,,partly,1
+121,standardised-tpi,"terrain, land cover on terrain",partly,,partly,1
 122,landform-classification,"terrain, land cover on terrain",proved,joins,partly,1
 123,terrain-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 124,terrain-cluster-assignment,"terrain, land cover on terrain",proved,terrain,absent,0
@@ -128,25 +128,25 @@ number,id,area,status,pipeline,needs,only_earth_engine
 126,lulc-on-plain-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 127,lulc-on-slope-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 128,lulc-terrain-cluster-assignment,"terrain, land cover on terrain",proved,terrain,partly,0
-129,zone-and-watershed-selection,"terrain, land cover on terrain",open,,partly,0
+129,zone-and-watershed-selection,"terrain, land cover on terrain",partly,,partly,0
 130,tehsil-watershed-selection,"terrain, land cover on terrain",open,,absent,0
-131,elevation-statistics,misc layers,open,,more general,0
+131,elevation-statistics,misc layers,partly,,more general,0
 132,waterbody-polygons-from-lulc,surface water bodies,open,,partly,1
 133,waterbody-area-and-season,surface water bodies,proved,A,more general,1
 134,waterbody-size-category,surface water bodies,proved,A,more general,1
 135,area-ored-reconstruction,surface water bodies,proved,A,more general,0
-136,waterbody-watershed-uid,surface water bodies,proved,C,absent,1
+136,waterbody-watershed-uid,surface water bodies,partly,C,absent,1
 137,waterbody-max-stream-order,shared helpers,open,,more general,0
 138,waterbody-on-drainage,"water rejuvenation, zones",open,,absent,0
 139,waterbody-type,surface water bodies,open,,absent,0
-140,waterbody-villages,surface water bodies,proved,C,absent,0
+140,waterbody-villages,surface water bodies,partly,C,absent,0
 141,census-area-fallback,surface water bodies,proved,C,more general,0
-142,census-waterbody-matching,surface water bodies,proved,C,absent,0
+142,census-waterbody-matching,surface water bodies,partly,C,absent,0
 143,waterbody-pond-merge,surface water bodies,open,,absent,0
 144,zoi-radius,"water rejuvenation, zones",open,,partly,0
 145,waterbody-area-choice,"water rejuvenation, zones",open,,more general,0
 146,zoi-ring-and-area,"water rejuvenation, zones",open,,partly,0
-147,hydrological-year-window,"water rejuvenation, zones",open,,more general,0
+147,hydrological-year-window,"water rejuvenation, zones",partly,,more general,0
 148,zoi-ndvi-series,"water rejuvenation, zones",outside,,outside,1
 149,ndmi-ring-profile,"water rejuvenation, zones",outside,,outside,1
 150,waterbody-wettest-year,"water rejuvenation, zones",open,,absent,1
@@ -182,17 +182,17 @@ number,id,area,status,pipeline,needs,only_earth_engine
 180,mean-hazard-class,"hazards, forest fire",open,,more general,1
 181,hazard-class-area-per-watershed-year,"hazards, forest fire",open,,more general,0
 182,glc-forest-nonforest,forest additionality,open,,more general,1
-183,equal-area-25m-resample,forest additionality,open,,absent,0
-184,forest-edge-distance,forest additionality,open,,absent,0
-185,deforestation-and-change-maps,forest additionality,proved,D,more general,0
+183,equal-area-25m-resample,forest additionality,partly,,absent,0
+184,forest-edge-distance,forest additionality,partly,,absent,0
+185,deforestation-and-change-maps,forest additionality,partly,D,more general,0
 186,negligible-risk-threshold,forest additionality,proved,D,partly,0
-187,median-risk-threshold,forest additionality,open,,partly,0
+187,median-risk-threshold,forest additionality,partly,,partly,0
 188,geometric-distance-classes,forest additionality,proved,D,partly,0
 189,rescaled-geometric-classes,forest additionality,open,,partly,0
 190,modelling-region-id,forest additionality,proved,D,more general,0
 191,relative-deforestation-frequency,forest additionality,proved,D,partly,0
 192,missing-region-frequency,forest additionality,proved,D,partly,0
-193,deforestation-density-map,forest additionality,proved,D,partly,0
+193,deforestation-density-map,forest additionality,partly,D,partly,0
 194,adjusted-density-allocation,forest additionality,proved,D,more general,0
 195,annual-expected-deforestation,forest additionality,proved,D,more general,0
 196,thiessen-evaluation-cells,forest additionality,open,,partly,0
@@ -201,29 +201,29 @@ number,id,area,status,pipeline,needs,only_earth_engine
 199,deforestation-review-code,forest additionality,open,,own rule only,0
 200,predicted-versus-observed-loss-area,forest additionality,open,,more general,0
 201,observed-afforestation-area,forest additionality,open,,unchanged,0
-202,dem-slope-degrees,forest additionality,open,,absent,0
-203,distance-to-target-value,forest additionality,open,,absent,0
+202,dem-slope-degrees,forest additionality,partly,,absent,0
+203,distance-to-target-value,forest additionality,partly,,absent,0
 204,multi-year-fire-images,"hazards, forest fire",open,,more general,1
-205,fire-metrics-per-watershed,"hazards, forest fire",open,,more general,1
+205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1
 206,modal-tree-mask,"tree health, fringe, grassland",open,,partly,1
 207,forest-fringe-ring,"tree health, fringe, grassland",open,,partly,1
 208,fringe-loss-and-degradation-area,"tree health, fringe, grassland",open,,more general,1
 209,tree-in-shrubland-context,"tree health, fringe, grassland",open,,partly,1
-210,context-temporal-mode,"tree health, fringe, grassland",open,,absent,1
+210,context-temporal-mode,"tree health, fringe, grassland",partly,,absent,1
 211,tree-in-shrubland-transition-area,"tree health, fringe, grassland",open,,more general,1
 212,tree-masked-canopy-layers,"tree health, fringe, grassland",open,,partly,0
 213,overall-tree-change-merge,"tree health, fringe, grassland",open,,partly,0
-214,tree-class-area-per-watershed,"tree health, fringe, grassland",open,,more general,0
-215,three-year-lulc-mode-with-middle-tie,"tree health, fringe, grassland",open,,absent,0
-216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",open,,absent,0
+214,tree-class-area-per-watershed,"tree health, fringe, grassland",partly,,more general,0
+215,three-year-lulc-mode-with-middle-tie,"tree health, fringe, grassland",partly,,absent,0
+216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",partly,,absent,0
 217,large-tree-patch-classification,"tree health, fringe, grassland",open,,partly,0
 218,tree-patch-change-code,"tree health, fringe, grassland",open,,more general,0
 219,suitability-interval-classification,plantation,proved,E,more general,1
 220,weighted-suitability-overlay,plantation,proved,E,more general,1
 221,final-suitability-class,plantation,proved,E,more general,1
-222,distance-to-feature-raster,plantation,proved,E,absent,1
+222,distance-to-feature-raster,plantation,partly,E,absent,1
 223,terrain-slope-aspect,plantation,open,,absent,1
-224,mean-ndvi-and-modal-lulc,plantation,open,,partly,1
+224,mean-ndvi-and-modal-lulc,plantation,partly,,partly,1
 225,site-suitability-patch-score,plantation,proved,E,more general,1
 226,sensor-harmonisation-to-etm,plantation,outside,,outside,1
 227,sixteen-day-ndvi-composite,plantation,outside,,outside,1
@@ -234,13 +234,13 @@ number,id,area,status,pipeline,needs,only_earth_engine
 232,site-property-summary,plantation,open,,more general,1
 233,aridity-class,plantation,proved,E,more general,1
 234,aspect-direction-class,plantation,proved,E,more general,1
-235,profile-ranges-to-intervals,plantation,proved,E,more general,0
+235,profile-ranges-to-intervals,plantation,partly,E,more general,0
 236,profile-classes-to-codes,plantation,open,,more general,0
 237,profile-theme-weights,plantation,proved,E,more general,0
 238,kml-site-area,plantation,open,,partly,0
-239,soil-health-land-cover-mask,"soil health, soil type",open,,partly,0
+239,soil-health-land-cover-mask,"soil health, soil type",partly,,partly,0
 240,nutrient-zonal-statistics,"soil health, soil type",open,,partly,0
-241,crop-and-tree-cover-area,"soil health, soil type",open,,more general,0
+241,crop-and-tree-cover-area,"soil health, soil type",partly,,more general,0
 242,soil-property-zonal-summary,"soil health, soil type",open,,partly,0
 243,tehsil-gap-closing,farm boundaries,open,,absent,0
 244,farm-duplicate-resolution,farm boundaries,open,,absent,0
@@ -286,12 +286,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 284,mean-tree-cover-area,reports: indicators,open,,more general,0
 285,ndvi-trend-summary,reports: indicators,proved,B,partly,0
 286,stream-length-total,reports: indicators,open,,more general,0
-287,mws-village-overlap,reports: indicators,proved,C,partly,0
+287,mws-village-overlap,reports: indicators,partly,C,partly,0
 288,waterbody-area-split,reports: indicators,proved,A,partly,0
-289,nrega-works-counting,reports: indicators,proved,C,partly,0
+289,nrega-works-counting,reports: indicators,partly,C,partly,0
 290,cropping-intensity-sheet,reports: indicators,open,,more general,0
 291,drought-label-counts,reports: indicators,open,,more general,0
-292,seasonal-hydrology-sums,reports: indicators,open,,more general,0
+292,seasonal-hydrology-sums,reports: indicators,partly,,more general,0
 293,village-gp-assignment,reports: indicators,open,,absent,0
 294,river-length-and-area,reports: text,open,,absent,0
 295,position-in-region,reports: text,open,,absent,0
@@ -304,22 +304,22 @@ number,id,area,status,pipeline,needs,only_earth_engine
 302,landcover-transition-summary,reports: text,open,,more general,0
 303,drought-vs-normal-contrast,reports: text,open,,more general,0
 304,cropped-class-share,reports: text,open,,more general,0
-305,waterbody-count-and-decline,reports: text,open,,partly,0
+305,waterbody-count-and-decline,reports: text,partly,,partly,0
 306,seasonal-water-share-report,reports: text,open,,more general,0
-307,groundwater-balance-text,reports: text,open,,partly,0
+307,groundwater-balance-text,reports: text,partly,,partly,0
 308,good-and-bad-year-water-balance,reports: text,open,,more general,0
 309,compactness,reports: text,open,,partly,0
 310,latest-populated-year,reports: text,open,,more general,0
-311,aquifer-stress-decision,reports: text,open,,partly,0
+311,aquifer-stress-decision,reports: text,partly,,partly,0
 312,weighted-drought-weeks,reports: text,open,,more general,0
 313,dominant-terrain-of-group,reports: text,open,,partly,0
 314,share-of-mws-vote,reports: text,open,,more general,0
 315,pattern-rule-engine,reports: text,open,,partly,0
-316,irrigation-risk,reports: text,open,,partly,0
+316,irrigation-risk,reports: text,partly,,partly,0
 317,matched-area-and-incidence,reports: text,open,,more general,0
 318,caste-share-population,reports: text,open,,more general,0
 319,village-flag-propagation,reports: text,open,,absent,0
-320,fishery-potential,reports: text,open,,partly,0
+320,fishery-potential,reports: text,partly,,partly,0
 321,cluster-colour-score,reports: text,open,,more general,0
 322,facility-distance-composite,reports: text,open,,more general,0
 323,section-composite-mean,reports: text,open,,more general,0
@@ -336,11 +336,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 334,max-stream-order-catchment,shared helpers,open,,partly,1
 335,invalid-geometry-repair,shared helpers,open,,absent,0
 336,pixel-area-grid,shared helpers,open,,more general,0
-337,categorical-class-area,shared helpers,open,,more general,0
+337,categorical-class-area,shared helpers,partly,,more general,0
 338,ever-class-union-area,shared helpers,open,,more general,0
 339,terrain-cluster,shared helpers,proved,terrain,partly,0
 340,cropping-intensity-formula,shared helpers,open,,more general,0
-341,watershed-area-filter,shared helpers,open,,partly,0
+341,watershed-area-filter,shared helpers,partly,,partly,0
 342,agroecological-zone-choice,shared helpers,open,,absent,0
 343,modal-landcover,shared helpers,open,,absent,0
 344,nearest-facility-distance,misc layers,open,,absent,0

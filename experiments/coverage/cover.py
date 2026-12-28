@@ -3,7 +3,7 @@
 
     cover.py
 
-Status: "proved" (in Vox, from its inputs to its result), "planned" (in a group that has been started), "open",
+Status: "proved" (in Vox, from its inputs to its result), "planned" (in a group that has been started), "partly" (some of the calculation, or it from other inputs), "open",
 and "outside" (reduces satellite images or applies a trained classifier, by the survey in experiments/reuse). An entry that is proved or planned is not counted as outside.
 """
 import collections, csv, json, pathlib
@@ -40,16 +40,19 @@ for status, table in (('proved', PROVED), ('planned', PLANNED)):
 for i in '''watershed-rasterise nearest-neighbour-alignment standard-meteorological-weeks modis-composite-window-weights
   lulc-share-per-500m-cell cropland-mask moisture-adequacy-window average-dry-spell sinusoidal-grid-mapping
   lulc-alignment-nearest landform-classification'''.split(): where[i] = ('proved', 'joins')
+PARTLY = {7, 58, 106, 116, 136, 140, 142, 185, 193, 222, 235, 287, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
+joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
 rows = []
 for n, e in enumerate(entries):
     status, name = ('proved', 'first') if n in FIRST else where.get(e['id'], ('outside' if survey[n]['outside'] else 'open', ''))
+    if n in PARTLY or status == 'open' and n in joins: status = 'partly'
     rows.append([n, e['id'], survey[n]['area'], status, name, survey[n]['rating'], survey[n]['only_earth_engine']])
 with open(pathlib.Path(__file__).with_name('cover.csv'), 'w', newline='') as f:
     w = csv.writer(f, lineterminator='\n'); w.writerow('number id area status pipeline needs only_earth_engine'.split()); w.writerows(rows)
 total = collections.Counter(r[3] for r in rows); print(len(rows), dict(total))
 areas = collections.defaultdict(collections.Counter)
 for r in rows: areas[r[2]][r[3]] += 1
-print('\n| Area | Proved | Planned | Open | Outside |\n|---|---|---|---|---|')
-for a, c in areas.items(): print(f"| {a} | {c['proved']} | {c['planned']} | {c['open']} | {c['outside']} |")
+print('\n| Area | Proved | Partly | Open | Outside |\n|---|---|---|---|---|')
+for a, c in areas.items(): print(f"| {a} | {c['proved']} | {c['partly']} | {c['open']} | {c['outside']} |")
