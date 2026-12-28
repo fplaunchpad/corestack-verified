@@ -192,3 +192,12 @@ let (given_top @ total) (b : characters) (c : {c : characters | word b 0 = word 
    T = 9, it is 1. *)
 let (own_top @ total) (u : unit) : {u : unit | class_of false 1 { n = 1Z; d = 100Z } { n = 16Z; d = 100Z } === 4 && class_of false 1 { n = 1Z; d = 100Z } { n = 9Z; d = 1Z } === 1} =
   class_of_def false 1 { n = 1Z; d = 100Z } { n = 16Z; d = 100Z }; class_of_def false 1 { n = 1Z; d = 100Z } { n = 9Z; d = 1Z }
+(* The same two in the words of the second statement. *)
+let (given_top_plain @ total) (b : B.file) (c : {c : B.file | P.is_given b && P.is_given c && B.signed b 16Z = B.signed c 16Z && B.signed b 0Z = B.signed c 0Z}) (m : {m : P.slope | P.steepest_right b m}) (k : {k : P.slope | P.steepest_right c k})
+    (p : t) (q : {q : t | P.region b p === P.region c q && P.potential b p === P.potential c q && P.over b p = P.over c q && P.under b p = P.under c q}) (v : {v : int | P.pixel_right b m p v}) (w : {w : int | P.pixel_right c k q w}) : {u : unit | v === w} =
+  P.steepest_right_def b m; P.steepest_right_def c k; P.pixel_right_def b m p v; P.pixel_right_def c k q w;
+  let s = ghost_ (B.signed b 16Z * B.signed b 16Z) in let _ : {u : unit | 100_000_000Z * m.P.n * k.P.d = s * m.P.d * k.P.d && 100_000_000Z * k.P.n * m.P.d = s * k.P.d * m.P.d} = () in
+  if Stdlib.( = ) (P.region b p) 1 && Stdlib.( <> ) (P.potential b p) 0 && P.under b p <> 0Z then one_class (B.signed b 0Z = 1Z) (P.potential b p) (P.over b p) (P.under b p) m k v w else ()
+let (own_top_plain @ total) (u : unit) :
+    {u : unit | let low = { P.n = 16Z; d = 100Z } in let high = { P.n = 9Z; d = 1Z } in P.class_right false 1 1Z 100Z low 4 && not (P.class_right false 1 1Z 100Z low 1) && P.class_right false 1 1Z 100Z high 1 && not (P.class_right false 1 1Z 100Z high 4)} =
+  let low = { P.n = 16Z; d = 100Z } in let high = { P.n = 9Z; d = 1Z } in P.class_right_def false 1 1Z 100Z low 4; P.class_right_def false 1 1Z 100Z low 1; P.class_right_def false 1 1Z 100Z high 1; P.class_right_def false 1 1Z 100Z high 4

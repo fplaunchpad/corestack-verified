@@ -1,7 +1,10 @@
 """Plants one mistake at a time in a copy, and says which tool rejects it: breaks.py [PART OF A NAME OR KIND]
 BOTH: in the definition. A proof has to fail, in a file of laws or in the code that has to give what the definition gives.
 CODE: in the code alone. A proof has to fail there.
-ALIKE: in the definition, the code, the second statement and the laws alike, so that every proof holds. examples.py has to find it.
+ALIKE: in the definition, the code, the second statement and the laws alike, so that these and the contract hold. meanings.ml has to fail, and
+without it examples.py has to find it too, but for the ones in UNSEEN.
+HOLLOW: a word of the second statement or a law that README.md counts on is made to say nothing, and the laws go with it. The contract or
+meanings.ml has to fail.
 SAME: another way to write the same. Everything has to pass.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition or the code, and the program is built without checking a proof. The test that is named has to find it.
@@ -16,8 +19,8 @@ import os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/recharge'; voxc = native / 'areas/voxc'
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
-FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES]; OWN = [f for f in FILES if '/' not in f]
-CODE_FILES = ['scan', 'program', 'stream', 'raster', 'answer', 'potential', 'clart', 'heights', 'bytes_read']; LAWS = [m for m in OWN if m.endswith('_laws')]
+FILES = (here / 'order.txt').read_text().split(); PROOF_ONLY = ['contract', 'meanings']; ALL = [*[pathlib.Path(f).name for f in FILES], *PROOF_ONLY]; LINK = ALL[:-2]; OWN = [f for f in FILES if '/' not in f]
+CODE_FILES = ['scan', 'program', 'stream', 'raster', 'answer', 'potential', 'clart', 'heights', 'bytes_read']; LAWS = [m for m in OWN if m.endswith('_laws')] + PROOF_ONLY
 def part_of(file): return lambda a, b, *each: [(file, a, b, *each)]
 st, sl, ra, rl, ro, rp, yi, yp, po, pc, pp, cl, cc, cp, he, hp, q, t, w, x, f, g, sp, pl, rap = map(part_of, ('stream_spec', 'stream', 'raster_spec', 'raster_laws', 'rock_spec', 'rock_plain', 'yield_spec', 'yield_plain', 'potential_spec', 'potential', 'potential_plain',
     'clart_spec', 'clart', 'clart_plain', 'heights_spec', 'heights_plain', 'question_spec', 'text_spec', 'whole_laws', 'text_laws', 'fraction_spec', 'region_spec', 'stream_plain', 'plain', 'raster_plain'))
@@ -62,12 +65,31 @@ ALIKE = {
  'potential 3 has a class between 20% and 25%': cl('potential = 2 || fill', 'potential = 2 || potential = 3 || fill') + cp('|| Stdlib.( = ) pot 2))', '|| Stdlib.( = ) pot 2 || Stdlib.( = ) pot 3))') + cp('&& Stdlib.( <> ) pot 2)', '&& Stdlib.( <> ) pot 2 && Stdlib.( <> ) pot 3)'), '30% exactly is 5': cl('Bigint.( < ) (Bigint.mul 9Z m) (Bigint.mul 100Z t)', 'Bigint.( <= ) (Bigint.mul 9Z m) (Bigint.mul 100Z t)') + cp('100Z * t <= 9Z * u', '100Z * t < 9Z * u'),
  'a top of 1,000,001': cl('1_000_000Z (word b 16)', '1_000_001Z (word b 16)') + cc('1_000_000Z', '1_000_001Z', 'each') + cp('(signed b 16Z) 1_000_000Z', '(signed b 16Z) 1_000_001Z'),
 }
+ALIKE |= {
+ 'at most 10^8 pixels': ra('1_000_000_000Z < g.rows * g.cols', '100_000_000Z < g.rows * g.cols') + rap('1_000_000_001Z <= g.cols * g.rows', '100_000_001Z <= g.cols * g.rows'),
+ 'clart of at most 999,999,999 pixels': cl('1_000_000_000Z (word b 24)', '999_999_999Z (word b 24)') + cp('1_000_000_001Z <=', '1_000_000_000Z <=') + cc('1_000_000_000Z n then', '999_999_999Z n then'),
+ 'lines of at most 99,999,999 things': q('100_000_000Z', '99_999_999Z') + part_of('put_spec')('100_000_000Z', '99_999_999Z', 'each'),
+ 'half of the denominator of a density': st('385Z', '380Z', 'each') + sl('385Z', '380Z', 'each') + part_of('stream_laws')('385Z', '380Z', 'each') + sp('385Z', '380Z', 'each'),
+}
+UNSEEN = {'at most 10^8 pixels'}  # a map that shows it takes 17 GB
+def whole(m, a, b): i = TEXT[m].index(a); return m, TEXT[m][i:TEXT[m].index(b, i)]
+def hollows(): return {
+ 'a right line is that of the definition': [(*whole('whole_laws', 'let[@def] line_right', 'let (line_told'), 'let[@def] line_right (t : text) (out : text) : bool @ ghost = ghost_ (out === answer_line t && is_cut t (cut t) && is_cut (bare out) (cut (bare out)))\n'),
+   (*whole('whole_laws', 'let (line_told @ total)', '(* {1 All lines} *)'), 'let (line_told @ total) (t : text) : {u : unit | line_right t (answer_line t)} = ghost_ (let out = answer_line t in cut_is t; cut_is (bare out); line_right_def t out)\n'),
+   (*whole('same_laws', 'let (one_line_out @ total)', 'let rec (only_one'), 'let (one_line_out @ total) (t : text) (x : {x : text | line_right t x}) (y : {y : text | line_right t y}) : {u : unit | x === y} = ghost_ (line_right_def t x; line_right_def t y)\n')],
+ 'a denominator as it is written': [(*whole('clart_spec', 'let[@def] is_plain', 'let[@def] is_slope'), 'let[@def] is_plain (_ : Bigint.t) (d : Bigint.t) : bool = Bigint.( <= ) d (finest ())\n'), (*whole('clart_laws', '(* There is such a number, [g]. *)', '(* {1 The numbers of the file} *)'), '''let (plain_shown @ total) (n : {n : t | 0Z <= n}) (d : {d : t | 0Z < d && is_plain n d}) : {g : t | goes g n && goes g d && d <= 16_000_000_000_000_000_000_000_000Z * g} = is_plain_def n d; finest_def (); goes_def 1Z n; goes_def 1Z d; 1Z
+let (plain_only @ total) (n : {n : t | 0Z <= n}) (d : {d : t | 0Z < d}) (g : {g : t | goes g n && goes g d && d <= 16_000_000_000_000_000_000_000_000Z * g}) : {u : unit | true} = ()
+''')],
+ 'there is always an aquifer that fits': part_of('rock_laws')('match l with [] -> true | a :: rest -> (P.match_ k r a <= 0Z || not (P.allowed may i)) &&', 'match l with [] -> false | a :: rest -> (P.match_ k r a <= 0Z || not (P.allowed may i)) &&'),
+}
 def u(*changes): return [('run', *change) for change in changes]
 EACH = 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t'; READ = 'In_channel.with_open_bin file In_channel.input_all'
 RUN = {
  'only the first line': u((EACH + '; go later', EACH + '; ignore (later : Program.place)')), 'a long line is cut': u((EACH, 'List.iteri (fun i v -> if i < 400 then Buffer.add_char b (Char.chr v)) t')), 'the old output is not cut': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_binary ] 0o666 out')), 'refused pixels end with 0': u(('close_out stdout; exit 2', 'close_out stdout; exit 0')),
  'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'a full stack is not caught': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'the signal of a closed pipe': u(('  Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;\n', '')), 'OUT is opened first': u(('let s = read file in write out Buffer.output_buffer (lines s)', 'close_out (open_out_bin out); let s = read file in write out Buffer.output_buffer (lines s)')),
- 'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 50_000_000 then String.sub s 0 50_000_000 else s)')), 'a byte of the slopes is lost': u(('| v :: later -> Bytes.set b at (Char.chr v)', '| v :: later -> Bytes.set b at (Char.chr (v land 127))')),
+ 'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 50_000_000 then String.sub s 0 50_000_000 else s)')), '100,001 pixels are special': u(('go 0 (Potential.origin s j); b', "go 0 (Potential.origin s j); if j.Potential.n = 100_001 then Bytes.set b 0 '\\000'; b")),
+ '1,000,000 classes are special': u(('go 0 (Clart.origin s j); b', "go 0 (Clart.origin s j); if j.Clart.count_ = 1_000_000 then Bytes.set b 999_999 '\\255'; b")), '100,001 places of T are special': u(('go 0 (Heights.origin s z); b', "go 0 (Heights.origin s z); if z.Heights.n = 100_001 then Bytes.fill b 0 32 '\\000'; b")),
+ 'a long answer is cut': u(('go (Program.first s); b', 'go (Program.first s); if Buffer.length b > 50_000_000 then Buffer.truncate b 50_000_000; b')), 'a byte of the slopes is lost': u(('| v :: later -> Bytes.set b at (Char.chr v)', '| v :: later -> Bytes.set b at (Char.chr (v land 127))')),
 }
 # The test that has to find it, and the mistake.
 TESTS = {'the area is forgotten': ('effects', st('(times d g.area)', '(times d 100_000_000_000Z)')), 'ky is forgotten': ('effects', st('(q.y - p.y) * ky', '(q.y - p.y) * 99_999_991Z')), 'skip is forgotten': ('effects', ro('(c.skip && is_among', '(is_among')), 'gap is forgotten': ('effects', cc('Bigint.equal (word_of s 0) 1Z', 'false')),
@@ -77,16 +99,21 @@ FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b ===
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
 # off: trusted.py finds nothing; also: a second file and its changes; fake: a program of this name that accepts all
 LISTED = 'order.txt has other files than build.sh'; ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; W = D + 'whole_laws.ml'; OFF = dict(off=True); CONTRACT = 'File "contract.ml"'
+WEIGHT = (D + 'stream_spec.ml', ('scaled (65Z - 5Z * k) a', 'scaled (64Z - 5Z * k) a'))
 BUILD = {**{f'a false step in {f_}.ml': (D + f'{f_}.ml', QUIET, D + f'{f_}.ml:1:') for f_ in ('share_laws', 'stream', 'plain', 'run')}, 'a false step in maps_spec.ml': ('native/zones/maps_spec.ml', QUIET, 'native/zones/maps_spec.ml:1:'),
  'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'a false step in the real numbers': (LIBRARY + 'vox_real.ml', SURE, 'the real numbers of Vox have changed'), 'trusted.py stops': ('native/trusted.py', 'raise SystemExit("stopped")\n', 'trusted.py did not finish'),
  'a last theorem that raises': (W, ('end', FALSE), 'not total: whole_laws last', OFF), 'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'a module with the name of a file': (D + 'text_spec.ml', ('end', '\nmodule Same_laws = struct let only_one (l : int) (x : int) (y : int) = () end\n'), 'not total: text_spec has a module with the name of another file'),
  'the last laws are left out': (ORDER, ('plain_laws\nwhole_laws\nsame_laws', 'plain_laws\nwhole_laws'), LISTED), 'a file more': (ORDER, ('letters_spec\n', 'iarray\nletters_spec\n'), LISTED),
  'nothing is said of the words of a line': (W, (' && is_cut t (cut t) && is_cut (bare out) (cut (bare out))', ''), CONTRACT), 'a point on the side of a square is within': (D + 'touch_laws.ml', ('let (no_point @ total) (g : grid) (ed : edge) (r : t) (c : {c : t | not (enters g ed r c)}) (f : {f : fraction | is_share f}) : {u : unit | not (is_within (square_of g r c) (point_at ed f))}', 'let (no_point @ total) (g : grid) (ed : edge) (r : t) (c : {c : t | not (enters g ed r c)}) (f : {f : fraction | is_share f}) : {u : unit | true}'), CONTRACT),
  'another share may be right too': (D + 'share_laws.ml', ('@ ghost) @ total) : {x : unit | total l (real 0Z) === value (share (edges_of r) p q)}', '@ ghost) @ total) : {x : unit | true}'), CONTRACT),
- 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (ORDER, '', OTHER, dict(fake='z3')), 'another interpreter': (ORDER, '', OTHER, dict(fake='PYTHON')), 'a false step, and another python3 in PATH': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='python3')), 'a false step, and a function python3 from BASH_ENV': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='BASH_ENV')),
+ 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'a false weight, and another z3 first in PATH': (*WEIGHT, 'File "stream_laws.ml"', dict(fake='z3', also=(D + 'stream.ml', [('scaled_same (65Z', 'scaled_same (64Z')]))),
+ 'a false weight, and another z3 in the folder of the compiled files with . in PATH': (*WEIGHT, 'File "stream_laws.ml"', dict(fake='.', also=(D + 'stream.ml', [('scaled_same (65Z', 'scaled_same (64Z')]))),
+ 'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['clean'])), 'another meaning': (D + 'meanings.ml', ('g.kx 120_000_000Z', 'g.kx 120_000_001Z'), 'meanings.ml has changed'),
+ 'another interpreter': (ORDER, '', OTHER, dict(fake='PYTHON')), 'a false step, and another python3 in PATH': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='python3')), 'a false step, and a function python3 from BASH_ENV': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='BASH_ENV')),
  'a false step, and a function python3 in the settings': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='BASH_FUNC_python3%%')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
+HOLLOW = hollows()
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
 def needing(changed):
     """The changed files and all that use them, also through others, in their order. The rest is as build.sh has left it."""
@@ -131,7 +158,7 @@ def tested(kind, name, changes):
     for m in [m for m in again if m in early]:
         c = subprocess.run([voxc, '-O3', '-smt-assume-verified', '-w', '-a', '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)
         if c.returncode: shutil.rmtree(dir); return False, f'NOT BUILT {m} {c.stderr[-300:]}'
-    c = subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL if m in early or m not in OWN], 'run.ml', '-o', 'recharge'], cwd=dir, capture_output=True, text=True)
+    c = subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in LINK], 'run.ml', '-o', 'recharge'], cwd=dir, capture_output=True, text=True)
     if c.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + c.stderr[-300:]
     with ONE: c = subprocess.run([sys.executable, '-I', here / f'{test}.py', dir / 'recharge'], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
     shutil.rmtree(dir); said = c.stdout.strip().split('\n')
@@ -143,6 +170,10 @@ def copy_of(kind, name, file, text):
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
     f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
     return dir
+YES = '''#!/bin/bash
+[ "$1" = -version ] && { echo "Z3 version 4.16.0 - 64 bit"; exit; }
+while IFS= read -r l; do case $l in '(check-sat)') echo unsat ;; '(get-info :rlimit)') echo '(:rlimit 1)' ;; '(echo "vox-query-done")') echo vox-query-done ;; '(exit)') exit ;; esac; done
+'''
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
@@ -152,33 +183,41 @@ def build(kind, name, change):
             if text.count(a) != 1: sys.exit(f'{name}: not once in {f.name}: {a}')
             text = text.replace(a, b)
         f.write_text(text)
-    if fake := more.get('fake'):
-        f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('python3() { echo "0 allowed, 0 not allowed"; }\n' if fake == 'BASH_ENV' else '#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); f.chmod(0o755)
+    fake = more.get('fake')
+    if fake == '.':  # native/z3 is the known solver, and beside the compiled files stands one for which every proof holds
+        f = dir / 'native/build/recharge/z3'; f.parent.mkdir(parents=True); f.write_text(YES); f.chmod(0o755); (dir / 'native/z3').symlink_to(shutil.which('z3')); env |= {'PATH': f'.:{os.environ["PATH"]}'}
+    elif fake:
+        f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('python3() { echo "0 allowed, 0 not allowed"; }\n' if fake == 'BASH_ENV' else YES if fake == 'z3' else '#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); f.chmod(0o755)
         env |= {'ocamlopt': {'VOX': str(f)}, 'PYTHON': {'PYTHON': str(f)}, 'BASH_ENV': {'BASH_ENV': str(f)}, 'BASH_FUNC_python3%%': {fake: '() { echo "0 allowed, 0 not allowed"; }'}}.get(fake, {'PATH': f'{f.parent}:{os.environ["PATH"]}'})
-    c = subprocess.run([dir / 'native/recharge/build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
+    c = subprocess.run([dir / 'native/recharge/build.sh', *more.get('words', [])], cwd=dir / 'native', capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
     said = next((l for l in (c.stdout + c.stderr).split('\n') if want in l), None)
     return c.returncode != 0 and said is not None, f'build.sh: {said[:110]}' if said and c.returncode else 'NOT REFUSED ' + (c.stdout + c.stderr)[-200:]
-NEVER = ('if [ -n "$more" ]; then', 'if false; then'); CLEAR = 'rm -f build/recharge/*.ml build/recharge/*.mli build/recharge/*.cm* build/recharge/*.o build/recharge/recharge\n'; B = D + 'build.sh'
+NEVER = ('if [ -n "$more" ] || [ "$PATH" != "$path" ]; then', 'if false; then'); CLEAR = 'rm -f build/recharge/*.ml build/recharge/*.mli build/recharge/*.cm* build/recharge/*.o build/recharge/recharge\n'; B = D + 'build.sh'
 # file, change, which setting, and whether it changes something: the cache is filled, build.sh fails, or the old file is there at the end
-SETTINGS = {'the cache of Vox': (ORDER, '', 'cache', False), 'the cache of Vox, without the line': (B, NEVER, 'cache', True), 'the cache of Vox, and the word clean': (ORDER, '', 'word', False), 'another library of OCaml': (ORDER, '', 'library', False), 'another library of OCaml, without the line': (B, NEVER, 'library', True),
+SETTINGS = {'the cache of Vox': (ORDER, '', 'cache', False), 'the cache of Vox, without the line': (B, NEVER, 'cache', True), 'another library of OCaml': (ORDER, '', 'library', False), 'another library of OCaml, without the line': (B, NEVER, 'library', True),
  'another folder in CDPATH': (ORDER, '', 'cdpath', False), 'an old compiled file': (ORDER, '', 'old', False), 'an old compiled file, without the line': (B, (CLEAR, ''), 'old', True)}
 def setting(kind, name, change):
     file, text, which, matters = change; dir = copy_of(kind, name, file, text); d = dir / 'cache'; d.mkdir(); old = dir / 'native/build/recharge/old.cmi'; old.parent.mkdir(parents=True, exist_ok=True)
     if which == 'old': old.write_text('')
-    env = {'cache': {'VOX_VERIFY_CACHE': str(d)}, 'word': {'VOX_VERIFY_CACHE': str(d)}, 'library': {'OCAMLLIB': str(d)}, 'cdpath': {'CDPATH': str(d)}}.get(which, {}); c = subprocess.run([dir / 'native/recharge/build.sh', *(['clean'] if which == 'word' else [])], capture_output=True, text=True, env=os.environ | env | {'ONLY': 'proof'})
-    seen = {'cache': any(d.rglob('*')), 'word': any(d.rglob('*')), 'cdpath': any(d.rglob('*')), 'library': c.returncode != 0, 'old': old.exists()}[which]; shutil.rmtree(dir)
+    env = {'cache': {'VOX_VERIFY_CACHE': str(d)}, 'library': {'OCAMLLIB': str(d)}, 'cdpath': {'CDPATH': str(d)}}.get(which, {}); c = subprocess.run([dir / 'native/recharge/build.sh'], capture_output=True, text=True, env=os.environ | env | {'ONLY': 'proof'})
+    seen = {'cache': any(d.rglob('*')), 'cdpath': any(d.rglob('*')), 'library': c.returncode != 0, 'old': old.exists()}[which]; shutil.rmtree(dir)
     return seen == matters and (which == 'library' or c.returncode == 0), f'{"changes" if seen else "does not change"} something, build.sh ends with {c.returncode}'
 def alike(kind, name, changes):
-    dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run'])
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m not in ('run', 'meanings')])
     if c: shutil.rmtree(dir); return False, f'Vox rejects it: {c}'
-    subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL], 'run.ml', '-o', 'recharge'], cwd=dir, check=True, capture_output=True)
+    c = compiled(dir, ['meanings'])
+    if not c or not any(w in c[2] for w in PROOF): shutil.rmtree(dir); return False, f'NOT REJECTED by meanings.ml {c}'
+    subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in LINK], 'run.ml', '-o', 'recharge'], cwd=dir, check=True, capture_output=True); line = ''.join(c[1])
     c = subprocess.run([sys.executable, '-I', here / 'examples.py', dir / 'recharge'], capture_output=True, text=True); shutil.rmtree(dir); said = c.stdout.strip().split('\n')
-    return c.returncode == 1 and 'Traceback' not in c.stderr, f'every proof holds, examples.py: {said[-1]}, {said[0][:90]}' if c.returncode else 'NOT FOUND'
+    if name in UNSEEN: return c.returncode == 0, f'Vox, meanings line {line}, and no example'
+    return c.returncode == 1 and 'Traceback' not in c.stderr, f'Vox, meanings line {line}; examples.py: {said[-1]}, {said[0][:90]}' if c.returncode else 'NOT FOUND by examples.py'
+def hollow(kind, name, changes):
+    good, why = proof(kind, name, changes); return good and why.startswith(('Vox, contract', 'Vox, meanings')), why
 if __name__ == '__main__':
-    for m in [*OWN, 'run']:
+    for m in [*OWN, 'run', 'meanings']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HOLLOW', HOLLOW, hollow), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work: f in (build, setting) or altered(n, c[1] if k == 'TESTS' else c)  # every text to change is there: seen before the first run
     count = {}; wrong = 0

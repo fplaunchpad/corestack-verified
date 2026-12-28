@@ -206,7 +206,7 @@ fine = 16 * 10 ** 24; C('the finest denominator', T(1, fine), [5]); C('one finer
 C('top 0', slope(0, '0.01'), [1, 5], top=0); C('top 0, all flat', slope(0, pot=2), [2], top=0); C('top 1,000,000', slope(100, 20, 21, 25, 30, 31), [5, 1, 0, 4, 4, 5], top=10 ** 6); C('top -1', slope(0), 62, top=-1); C('top 1', slope('0.0001', '0.00002', '0.000021', '0.000025', '0.00003', '0.000031'), [5, 1, 0, 4, 4, 5], top=1)
 C('missing', [(1, None, (0, 1)), (1, 1, None), (0, 1, (0, 1))], [255] * 3); C('no pixel', [], []); C('the steepest is the last of many', slope(*['0.1'] * 1000, 1), [1] * 1000 + [5]); C('the steepest is the first of many', slope(1, *['0.25'] * 1000), [5] + [4] * 1000)
 one_ = bytes([1, 1]) + (0).to_bytes(16, 'little') + (1).to_bytes(16, 'little')
-raw('no file', 'clart', b'', 1); raw('31 bytes', 'clart', head(0, 0, 0, 0)[:31], 1); raw('gap 2', 'clart', head(2, 0, 0, 0), 1); raw('gap -1', 'clart', head(-1, 0, 0, 0), 1); raw('top 2', 'clart', head(0, 2, 0, 0), 1); raw('-1 pixels', 'clart', head(0, 0, 0, -1), 1); raw('Long', 'clart', head(0, 1, -1, 10 ** 9 + 1), 61); raw('one byte less', 'clart', head(0, 0, 0, 1) + one_[:-1], 2); raw('one byte more', 'clart', head(0, 0, 0, 1) + one_ + b'\0', 2)
+raw('no file', 'clart', b'', 1); raw('31 bytes', 'clart', head(0, 0, 0, 0)[:31], 1); raw('gap 2', 'clart', head(2, 0, 0, 0), 1); raw('gap -1', 'clart', head(-1, 0, 0, 0), 1); raw('top 2', 'clart', head(0, 2, 0, 0), 1); raw('-1 pixels', 'clart', head(0, 0, 0, -1), 1); raw('10^9 pixels that are not there', 'clart', head(0, 0, 0, 10 ** 9), 2); raw('Long', 'clart', head(0, 1, -1, 10 ** 9 + 1), 61); raw('one byte less', 'clart', head(0, 0, 0, 1) + one_[:-1], 2); raw('one byte more', 'clart', head(0, 0, 0, 1) + one_ + b'\0', 2)
 raw('region 2', 'clart', head(0, 1, -1, 1) + b'\2' + one_[1:], 2); raw('potential 4', 'clart', head(0, 1, -1, 1) + b'\1\4' + one_[2:], 2); raw('a large T without a denominator is missing', 'clart', head(0, 0, 0, 1) + b'\1\1' + b'\xff' * 16 + b'\0' * 16, [255]); raw('the largest numbers of 16 bytes', 'clart', head(0, 0, 0, 1) + b'\1\1' + b'\xff' * 32, [5])
 
 def H(name, h, w, l, want, east=None, south=None, rows=None, cols=None): file(name, 'heights', (h, w, east or [30_000] * h, south or [30_000] * h, h if rows is None else rows, w if cols is None else cols, l), want)
@@ -241,6 +241,22 @@ for i in (1, 8, 11):
     H(f'height {i} of 12 is wrong', 3, 4, [10 ** 6 + 1 if j_ == i else 0 for j_ in range(12)], 85); H(f'height {i} of 12 is too low', 3, 4, [-100_001 if j_ == i else 0 for j_ in range(12)], 85)
 for i in range(3): H(f'east {i} of 3 is wrong', 3, 2, [0] * 6, 83, [999 if j_ == i else 1000 for j_ in range(3)]); H(f'south {i} of 3 is wrong', 3, 2, [0] * 6, 83, None, [10 ** 6 + 1 if j_ == i else 1000 for j_ in range(3)])
 H('Lists, east too long', 1, 1, [0], 82, [1000, 1000], None); raw('no numbers in east and south', 'heights', m.heights_file(1, 1, [], [], 1, 1, [0]), 82)
+
+# {1 Below 0}  -1 and -9999 are marks of a missing value elsewhere. Here they are numbers like others where a number below 0 is allowed.
+for v in (-1, -9999):
+    put(f'3, value {v}, touched', grid([A(v, 0, 0, 10, 10)], 0, 1), [0, 1, 1, v]); put(f'3, value {v} over 5', grid([A(5, 0, 0, 20, 10), A(v, 0, 0, 10, 10)]), [0, 1, 2, v, 5])
+    P(f'density {v}, the least', px([v, 1000 + v], 2), [1, 3]); P(f'density {v}, given', px([v], 2), [1], False, v, 0); P(f'limits up to {v}', px([v - 1000, v], 2), [1, 3], False, v - 1000, v); H(f'a height of {v}', 2, 2, [v] * 4, [0] * 4)
+
+# {1 Two reasons in one input}  Each pair of neighbours in the order of the rule that can hold together. Without a corner there is no map that is too small or too large.
+off = [(1, [[(0, 0), (X + 1, 0)]])]; far_ = lambda v: (v, area([(0, 0), (X + 1, 0), (0, 5)]))
+for q_, w in ((ask(through, kx=0, total=100_000_001), 21), (ask(through, kx=0, a=-1), 22), (ask(off, a=-1), 23), (ask(off, times=5), 24), (ask([(10 ** 6 + 1, [])], times=5), 25),
+    (grid([far_(1)], side=0, total=100_000_001), 31), (grid([far_(1)], side=0), 32), (grid([far_(10 ** 15 + 1)]), 33), (grid([(10 ** 15 + 1, [])]), 34),
+    (m.rock(0, 0, 0, t + 'a', None, None, [], [10 ** 6 + 1]), 41), (m.rock(0, 0, 0, None, None, None, [('a', None, None, -2)], [10 ** 6 + 1]), 42), (m.yields(0, [' ' * 10_001, 'x']), 71)): put(f'two reasons, {w} before the next', q_, str(w))
+bad_ = pix(B15 + 1, 1, 0, 1)
+for n_, b_, w in (('a mark and Long', head(2, 0, 0, 10 ** 9 + 1), 1), ('Long and the length', head(0, 0, 0, 10 ** 9 + 1), 51), ('the length and Bounds', head(1, B15 + 1, 0, 1), 2), ('Bounds and Limits', head(1, B15 + 1, 0, 0), 52), ('Limits and Density', head(1, 1, 0, 1) + bad_, 53)): raw(f'two reasons, {n_}', 'potential', b_, w)
+steep_ = b'\1\1' + (242_000_001).to_bytes(16, 'little') + (1).to_bytes(16, 'little')
+for n_, b_, w in (('a mark and Long', head(0, 2, 0, 10 ** 9 + 1), 1), ('Long and the length', head(0, 0, 0, 10 ** 9 + 1), 61), ('the length and Top', head(0, 1, -1, 1), 2), ('Top and Slope', head(0, 1, -1, 1) + steep_, 62)): raw(f'two reasons, {n_}', 'clart', b_, w)
+for n_, l_, w in (('the length and Size', (0, 1, [], [], 1, 1, []), 1), ('Size and Lists', (0, 1, [5], [], 1, 1, [0]), 81), ('Lists and Ground', (1, 1, [5, 5], [5], 1, 1, [0]), 82), ('Ground and Map', (1, 1, [5], [5], 1, 2, [0, 0]), 83), ('Map and Height', (1, 1, [1000], [1000], 1, 2, [0, 2 * 10 ** 6]), 84)): raw(f'two reasons, {n_}', 'heights', m.heights_file(*l_), w)
 
 def given(mode, data):
     """What the file of an answer says. Fractions are compared in lowest terms, and heights_laws.ml proves how they are written."""

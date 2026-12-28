@@ -57,7 +57,7 @@ An answer begins with 0:
 
 | Section | Behind the 0 |
 |---|---|
-| 2 | 26 numbers: L(1) to L(11) and L(other) in mm, the plain density, the densities of orders 1 to 11, the weighted density. A density is in millionths of a km per km2, and -1 when it is missing |
+| 2 | 25 numbers: L(1) to L(11) and L(other) in mm, the plain density, the densities of orders 1 to 11, the weighted density. A density is in millionths of a km per km2, and -1 when it is missing |
 | 3 | rows, columns, and the pixels row by row from the north |
 | 4 | the number of the aquifer, its score, the class or -1, and `open` as 0 or 1 |
 | 7 | a yield or -1 for each text |
@@ -73,7 +73,7 @@ Any other line begins with the reason, and has nothing more but for 72:
 | 41, 42, 43 | section 4: *Long*, *May*, *Factor* |
 | 71, 72 | section 7: *Long*, *Text*. Behind 72 stands the place of the text, from 1 |
 
-The first reason in this order is given.
+1 comes before all others. Then a `total` above 100,000,000 gives 21 or 31, also when the rest of the line is no question: `2 1 1 1 7 100000001` gives 21. In section 3 the two marks are looked at before that, and one that is not 0 or 1 gives 2. Then comes 2, and then the first of the other reasons in the order of the table, which is that of the rule.
 
 ## Files: sections 5 and 6
 
@@ -97,7 +97,7 @@ The reasons are looked at in the order 1, 51, 2, 52, 53, 54, and so on.
 
 ## What is proved
 
-**From bytes to bytes.** [build.sh](build.sh) writes out what has to be proved, with full names. The program is asked for one piece of the answer after the other until there is none, as `run.ml` does. What comes is the answer of the definition, and it is right by the second statement, for every input, accepted or refused. This code ends and raises nothing, as long as there is memory and stack.
+**From bytes to bytes.** [build.sh](build.sh) writes out what has to be proved, with full names. This is the contract. [meanings.ml](meanings.ml) goes with it: for each of the 275 words of the second statement and of the laws below it has the equation that says what the word is, and `build.sh` holds this file to a checksum. So the tables, the limits, the numbers of the reasons and their order stand there once more, and a word that says less or another thing ends the build. The program is asked for one piece of the answer after the other until there is none, as `run.ml` does. What comes is the answer of the definition, and it is right by the second statement, for every input, accepted or refused. This code ends and raises nothing, as long as there is memory and stack.
 
 **One answer only.** Two outputs that are both right by the second statement for one input are equal, character by character or byte by byte, refusals included. This does not say that the one answer is what the rule means. That is by reading, and the examples test it.
 
@@ -120,10 +120,10 @@ The figures are the sums of share times length, exact, and rounded once. A place
 
 **Two points on which the science turns.**
 
-- *The steepest slope.* With a given `top` the class of a pixel comes from its own bytes, `top` and the marks alone: two files that agree in these give it the same class, whatever other pixels they have (`fixed_top`). With `own` it does not: a slope of 0.1 with potential 1 has class 4 beside a steepest slope of 0.4, and class 1 beside one of 3 (`own_top`). Example 4 of section 6 runs both as files.
-- *No aquifer fits.* Then the answer is number 0, score 0, no class, and not `open` (`no_class`).
+- *The steepest slope.* With a given `top` the class of a pixel comes from its own bytes, `top` and the marks alone: two files that agree in these give it the same class, whatever other pixels they have (`fixed_top`, and `fixed_top_plain` in the words of the second statement). With `own` it does not: a slope of 0.1 with potential 1 has class 4 beside a steepest slope of 0.4, and class 1 beside one of 3 (`own_top`, `own_top_plain`). Example 4 of section 6 runs both as files.
+- *No aquifer fits.* Then the answer is number 0, score 0, no class, and not `open` (`no_class`). There is a rock and an aquifer for which this holds (`some_rock_fits_none`).
 
-**Shared by both statements.** What a mistake here means is not caught by comparing the two. Each has laws of its own in `build.sh`:
+**Shared by both statements.** What a mistake here means is not caught by comparing the two. Each has laws of its own in the contract:
 
 | Shared | What is proved of it |
 |---|---|
@@ -132,23 +132,24 @@ The figures are the sums of share times length, exact, and rounded once. A place
 | `share` and `edges_of` | above |
 | `grid_of`, the map | all corners are in the box, one is on each of its sides, and rows and columns are the numbers of whole or of needed pixels (`grid`, `no_other_count`) |
 | `enters`, an edge has a point strictly within a square | there is such a point, at a fraction of the way (`point_in`), or no fraction of the way gives one (`no_point`) |
-| `is_plain`, the denominator of `T` in lowest terms | `plain_shown` and `plain_only` in [clart_laws.ml](clart_laws.ml) |
+| `is_plain`, the denominator of `T` in lowest terms | it is at most 1.6 10^25 exactly when some number goes into both numbers of `T` and leaves at most that of the denominator (`small_shown`, `small_enough`) |
 | `lines_from`, `cut` | no other way to cut the input into lines, or a line into words, is right |
 
-Without a law of their own are: the types; `some_enters`, `part_enters` and `region_enters`, which ask for some edge of some ring; `at_share`, the place at a share; the number of a character, `code_of`; the limits, the formats and the numbers of the refusals, which are written in both; and the whole numbers, lists and real numbers of Vox.
+Without a law of their own are: the types; `some_enters`, `part_enters` and `region_enters`, which ask for some edge of some ring; `at_share`, the place at a share; the number of a character, `code_of`; and the whole numbers, lists and real numbers of Vox.
 
 ## What is only tested
 
-[run.ml](run.ml) is not proved: files, exit codes, messages, and putting the pieces one behind the other.
+[run.ml](run.ml) is not proved: files, exit codes, messages, and the loops that ask for one piece after the other and put them one behind the other. A loop that does something else at one special size would pass every proof. `runner_test.py` tries some 200 sizes from 1 to 1,048,577 pixels, 10,000,000 pixels, and an answer of 60 MB. For all others the loops are only read.
 
-- [examples.py](examples.py): all examples of the rule and others worked out from its words, 750 lines and 171 files. Each reason has an example. These limits have one on them and one on each side: `kx`, `ky`, `area`, the orders, `side`, values, corners, `may`, factors, the length of a text, the limits of section 5 and 6, `top`, `T`, the ground and the heights. A half is tried in L(k), L(other), a length, the plain density, that of an order and the weighted one. All 37 texts are asked, alone, between blanks and with a character more or less.
+- [examples.py](examples.py): all examples of the rule and others worked out from its words, 766 lines and 194 files. Each reason has an example. These limits have one on them and one on each side: `kx`, `ky`, `area`, the orders, `side`, values, corners, `may`, factors, the length of a text, the limits of section 5 and 6, `top`, `T`, the ground and the heights. A half is tried in L(k), L(other), a length, the plain density, that of an order and the weighted one. All 37 texts are asked, alone, between blanks and with a character more or less.
 - [model.py](model.py): the rule once more in Python with fractions, by the same author. It agrees with each example.
 - [against_reference.py](against_reference.py): the same made-up questions for a [second program](../../reference/sites/README.md), which another author wrote from the rule alone. Every number is compared, and the reason of each refusal.
+- Of two reasons in one input the examples have each pair of neighbours that can hold together.
 - [effects.py](effects.py): changes each number of 9 questions alone, and has a list of those that do not show.
-- [runner_test.py](runner_test.py): 1,823 runs of the built program on exact bytes, made-up questions, large files, links, pipes, also closed ones, a full disk, a full stack, and closed or full standard output and error.
-- [breaks.py](breaks.py): 151 changes, each made alone in a copy, all with the result that was expected: 81 mistakes in a definition, the code or a second statement that a proof rejects; 16 made alike in all of them, where every proof holds and `examples.py` finds them; 19 in `run.ml` or in a program built without checking proofs, which a test finds; 23 that `build.sh` refuses; 8 with settings and old files; and 4 other ways to write the same, which pass.
+- [runner_test.py](runner_test.py): 2,392 runs of the built program on exact bytes, made-up questions, large files, links, pipes, also closed ones, a full disk, a full stack, and closed or full standard output and error.
+- [breaks.py](breaks.py): 164 changes, each made alone in a copy, all with the result that was expected: 81 mistakes in a definition, the code or a second statement that a proof rejects; 20 made alike in all of them, which `meanings.ml` rejects and, but for the limit of 10^9 pixels of a map, `examples.py` finds without it; 3 words or laws that are emptied; 23 in `run.ml` or in a program built without checking proofs, which a test finds; 26 that `build.sh` refuses; 7 with settings and old files; and 4 other ways to write the same, which pass.
 
-The limit of 10^9 pixels and of 100,000,000 corners is tested from above only: a map that large needs more memory than there is here.
+The limit of 10^9 pixels of a map is tested from above only, and so is that of 100,000,000 corners. Both stand in `meanings.ml`, so a proof holds them.
 
 ## How the rule was read
 
@@ -172,9 +173,9 @@ The limit of 10^9 pixels and of 100,000,000 corners is tested from above only: a
 
 Vox and Z3, the OCaml compiler and its system, and the array library of Vox with its real numbers, `vox_real`. `build.sh` compares ten of its files with one checksum and the two of `vox_real` with another. The real numbers are those of the solver and are used in proofs only. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested, for all 256.
 
-`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum. `OTHER_VOX=1` allows another, and the last line says so. It clears old files and runs itself again with an empty environment. The Python at `/opt/homebrew/bin/python3` has a fixed place and no checksum. `build.sh`, `trusted.py` and `marks.py` are checked by nobody, and `build.sh` has to be started as a program and not with `bash build.sh`.
+`build.sh` ends with an error when `trusted.py` finds another such step, when `marks.py` finds a function that is not total or a step that runs at the start, when the contract does not follow, when a file holds a module with the name of another, when `order.txt` has other files, or when the compiler, `areas/voxc` or Z3 has not the known checksum. `OTHER_VOX=1` allows another, and the last line says so. It clears old files, takes no words, and runs itself again with an empty environment and with `/opt/homebrew/bin:/usr/bin:/bin` as its only folders of programs. The Python at `/opt/homebrew/bin/python3` has a fixed place and no checksum. `build.sh`, `trusted.py` and `marks.py` are checked by nobody, and `build.sh` has to be started as a program and not with `bash build.sh`.
 
-It does not catch a definition or second statement that is changed to say something else and still allows one answer. So a reader has to read
+A mistake that was in both statements and in `meanings.ml` from the start is caught by none of this. So a reader has to read `meanings.ml` with the contract, or, with comments and in short names, the same in
 
 - [plain.ml](plain.ml), [stream_plain.ml](stream_plain.ml), [raster_plain.ml](raster_plain.ml), [rock_plain.ml](rock_plain.ml), [yield_plain.ml](yield_plain.ml), [bytes_plain.ml](bytes_plain.ml), [potential_plain.ml](potential_plain.ml), [clart_plain.ml](clart_plain.ml) and [heights_plain.ml](heights_plain.ml), all of them, with the types in the files that they open;
 - `line_right` and `all_right` in [whole_laws.ml](whole_laws.ml);
@@ -201,7 +202,9 @@ Lines by [count.py](../../experiments/reuse/count.py), without blanks and commen
 
 | Definitions and second statements | Laws | Code, proved | Not proved | Tests |
 |---|---|---|---|---|
-| 1,395 | 1,712 | 725 | 46 | 833 |
+| 1,395 | 2,442 | 725 | 46 | 889 |
+
+Of the laws 722 lines are `meanings.ml`.
 
 Measured on a Mac mini that was also doing other work:
 
@@ -215,7 +218,7 @@ Measured on a Mac mini that was also doing other work:
 | section 6, classes of 10,000,000 pixels | 15.7 s | 364 MB |
 | section 6, `T` of 10,000,000 pixels | 39 s | 375 MB |
 
-- The time of section 2 grows with the edges of the streams times those of the outline, and that of section 3 with the pixels.
+- The time of section 2 grows with the edges of the streams times those of the outline. For one edge that crosses the outline many times it grows with the square of the edges of the outline: each piece between two crossings is looked up in the whole outline. A single edge over an outline of 4,000 corners took the reviewer of this folder 16.5 s, and one of 10,000 corners 104 s. The time of section 3 grows with the pixels.
 - In section 4 it grows with the aquifers times the numbers in `may`. How many a state has was not looked at.
 - The solver has steps that go by the clock. On a machine with much other work a proof with products can therefore fail that holds otherwise. No such proof here took more than 0.7 s when measured one at a time.
-- The input and the answer are in memory. Maps of more than 10,000,000 pixels in section 3 were not tried.
+- The input and the answer are in memory. A map of section 3 takes about 170 bytes for a pixel, so the largest that the rule allows, 10^9 pixels, would need some 170 GB. Maps of more than 10,000,000 pixels were not tried in this form.

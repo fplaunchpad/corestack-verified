@@ -89,6 +89,15 @@ with tempfile.TemporaryDirectory(prefix='recharge-') as t:
     # A plane that falls by 1 m from each column to the next: 10 * 200 / 60,000 = 1/30 inside, 10 * 100 / 30,000 on the sides.
     h, w = 1000, 2000; i.write_bytes(m.heights_file(h, w, [30_000] * h, [30_000] * h, h, w, list(range(0, 100 * w, 100)) * h)); same('heights of 2,000,000 pixels', run('heights', i, o), OK); data = o.read_bytes(); same('heights of 2,000,000 pixels, how many', len(data), 32 * h * w)
     cells = {data[k:k + 32] for k in range(0, len(data), 32)}; same('heights of 2,000,000 pixels, each', {m.F(int.from_bytes(c[:16], 'little'), int.from_bytes(c[16:], 'little')) for c in cells}, {m.F(1, 900)})
+    # {1 Many sizes}  The loops of run.ml are not proved. The pixels repeat after 7, and no place may be special: the first, the last or one between.
+    # In the heights each T is 1/900.
+    some = [*range(1, 150), *(10 ** k + d for k in range(3, 7) for d in (-1, 0, 1)), *(2 ** k + d for k in range(8, 21) for d in (-1, 0, 1))]
+    p, c = [(k * 10 ** 5, 1, 0, 1 + k % 3) for k in range(1, 8)], [(1, 1 + k % 3, (k, 40)) for k in range(1, 8)]; p_, c_ = m.potential_file(False, 0, 10 ** 6, p)[32:], m.clart_file(0, 10 ** 4, c)[32:]; pw, cw = bytes(m.potential(False, 0, 10 ** 6, p)), bytes(m.clart(0, 10 ** 4, c)[:7])
+    for n in some:
+        k = n // 7 + 1; gives(f'potential of {n} pixels', struct.pack('<4q', 1, 0, 10 ** 6, n) + (p_ * k)[:11 * n], (pw * k)[:n], ('potential',)); gives(f'clart of {n} pixels', struct.pack('<4q', 0, 1, 10 ** 4, n) + (c_ * k)[:34 * n], (cw * k)[:n], ('clart',))
+    for h, w in (*((2, w) for w in range(2, 80)), (11, 9091), (32, 32), (100, 1000), (256, 256), (512, 1024), (1000, 1000)):
+        i.write_bytes(m.heights_file(h, w, [30_000] * h, [30_000] * h, h, w, list(range(0, 100 * w, 100)) * h)); same(f'heights of {h} by {w} pixels', run('heights', i, o), OK); data = o.read_bytes()
+        same(f'heights of {h} by {w} pixels, each', (len(data), {m.F(int.from_bytes(c[:16], 'little'), int.from_bytes(c[16:], 'little') or 1) for c in {data[k:k + 32] for k in range(0, len(data), 32)}}), (32 * h * w, {m.F(1, 900)}))
     # {1 Large lines and small stacks}
     many = (line + b'\n') * 20_000; written = (right + b'\n') * 20_000; gives('20,000 watersheds on a small stack', many, written, env={'OCAMLRUNPARAM': 'l=4k'})
     n = 10 ** 6; gives('6,000,000 empty lines', b'\n' * 6 * n, b'2\n' * 6 * n); gives('1,000,000 blanks', b'7 0' + b' ' * n + b'0', ZERO + b'\n'); gives('20,000 zeros in front', b'7 0 ' + b'0' * 20_000, ZERO + b'\n')
@@ -101,6 +110,7 @@ with tempfile.TemporaryDirectory(prefix='recharge-') as t:
     # Each edge is 100 million mm times root(0.02^2 + (10^-7)^2) degrees, 2,000,000,000.025 thousandths of a mm, and 99,999 halves of 2,000,000,000 are 99,999,000,000,000.
     w = [0] * 26; w[1] = 99_999_000_000; w[13] = 99_999_000_000; w[14] = w[25] = (2 * 10 ** 7 * 99_999 * 10 ** 9 * 60 + 385 * 10 ** 10) // (2 * 385 * 10 ** 10)
     gives('a stream of 100,000 corners', say(m.streams(10 ** 8, 10 ** 8, 10 ** 10, 1, square, [(1, [zig])])).encode(), say(w).encode() + b'\n')
+    gives('30,000,000 empty lines', b'\n' * 30_000_000, b'2\n' * 30_000_000)
     gives('210,000,000 blanks', b'7 0' + b' ' * 210_000_000 + b'0', ZERO + b'\n')
     # Every character of Unicode in the place of the minus of 2-3%, in front of a minus, and between two words of a rock.
     every = range(0x110000)

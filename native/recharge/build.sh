@@ -4,16 +4,14 @@
 #   ONLY=proof   no program and no tests
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
 #   PYTHON       another interpreter, which needs OTHER_VOX=1 too
-# It starts itself again with nothing of the caller's settings but these, HOME, TMPDIR and the folder of z3, which comes last in PATH. Whether that has
-# been done is seen from the settings themselves, so no word and no setting of the caller can skip it. [-p] keeps bash from reading BASH_ENV and from
-# taking functions out of the settings.
-unset CDPATH
+# It takes no words. When it finds a setting of the caller's besides these, HOME and TMPDIR, or another PATH than its own, it runs itself again without
+# them. No tool is looked for in a folder that the caller names. [-p] keeps bash from reading BASH_ENV and from taking functions out of the settings.
+[ $# = 0 ] || { echo "build.sh takes no words"; exit 1; }
 case "$HOME$TMPDIR$PATH$VOX$PYTHON$ONLY$OTHER_VOX" in *$'\n'*) echo "a setting has a line break"; exit 1 ;; esac
-more=$(/usr/bin/env | /usr/bin/sed 's/=.*//' | /usr/bin/grep -Evx 'HOME|TMPDIR|PATH|VOX|PYTHON|ONLY|OTHER_VOX|PWD|SHLVL|_')
-case "$PATH" in /usr/bin:/bin:/usr/sbin:/sbin:*) ;; *) more=PATH ;; esac
-if [ -n "$more" ]; then
-  z3=$(command -v z3 || echo /usr/bin/z3)
-  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="/usr/bin:/bin:/usr/sbin:/sbin:$(/usr/bin/dirname "$z3")" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
+unset CDPATH; path=/opt/homebrew/bin:/usr/bin:/bin
+more=$(/usr/bin/env | /usr/bin/sed 's/=.*//' | /usr/bin/grep -Evx 'HOME|TMPDIR|PATH|VOX|PYTHON|ONLY|OTHER_VOX|PWD|OLDPWD|SHLVL|_|__CF_USER_TEXT_ENCODING')
+if [ -n "$more" ] || [ "$PATH" != "$path" ]; then
+  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="$path" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
 fi
 set -e; cd "$(dirname "$0")/.."; mkdir -p build/recharge; native=$PWD; out=$native/build/recharge; vox=$native/../.tools/vox
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
@@ -45,6 +43,9 @@ arrays=$(for m in $(grep '^vox/' recharge/order.txt | grep -v vox_real); do cat 
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
 reals=$(cat $vox/verification/library/vox_real.mli $vox/verification/library/vox_real.ml | shasum -a 256)
 [ "${reals%% *}" = 3795bdb991e274edaad45ce155ca14f57ee8038ee9f508ac49db0772f7a59137 ] || { echo "the real numbers of Vox have changed: $reals"; exit 1; }
+# What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
+if grep -qxE 'run|meanings|contract' recharge/order.txt; then echo "run, meanings or contract is in order.txt"; exit 1; fi
+words=$(shasum -a 256 recharge/meanings.ml); [ "${words%% *}" = dddcf060813fb05d329150ed9bf59ed36131bfac4b86a3b26186022afc4e10d2 ] || { echo "meanings.ml has changed: $words"; exit 1; }
 # A compiled file from another build could stand for one that is gone.
 rm -f build/recharge/*.ml build/recharge/*.mli build/recharge/*.cm* build/recharge/*.o build/recharge/recharge
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every file of questions the lines that the
@@ -96,6 +97,11 @@ let (no_point @ total) (g : Raster_spec.grid) (e : Region_spec.edge) (r : Bigint
 (* A rock that no aquifer fits has no class. *)
 let (no_class @ total) (k : Rock_spec.choices) (r : Rock_plain.texts) (may : Bigint.t list) (l : {l : Rock_spec.aquifer list | Rock_laws.none_fits k r may l 1Z}) (a : {a : Bigint.t list | Rock_plain.rock_right k r may l a}) :
     {u : unit | a === [ 0Z; 0Z; -1Z; 0Z ]} = Rock_laws.no_answer k r may l a
+(* There is a rock and an aquifer of this kind: with no text at all nothing is in common. *)
+let (some_rock_fits_none @ total) (k : Rock_spec.choices) :
+    {u : unit | let gone = Letters_spec.Gone in Rock_laws.none_fits k { Rock_plain.of_group = gone; of_name = gone; of_age = gone } [ 1Z ] [ { Rock_spec.principal = gone; major = gone; age = gone; factor = 5Z } ] 1Z} =
+  let gone = Letters_spec.Gone in let r = { Rock_plain.of_group = gone; of_name = gone; of_age = gone } in let a = { Rock_spec.principal = gone; major = gone; age = gone; factor = 5Z } in
+  Rock_laws.none_fits_def k r [ 1Z ] [ a ] 1Z; Rock_laws.none_fits_def k r [ 1Z ] [] 2Z; Rock_plain.match__def k r a; Rock_plain.shared_def k gone gone
 (* Section 5. *)
 let rec (potentials @ total) (s : {s : string | Potential_spec.refusal (Vox_string_view.contents s) = 0}) (j : {j : Potential.job | Potential.is_job (Vox_string_view.contents s) j}) (q : {q : Potential.spot | Potential.is_spot (Vox_string_view.contents s) q.Potential.i} @ unique) :
     {r : Text_spec.text | let b = Vox_string_view.contents s in r === Potential_spec.potentials b (Potential_spec.limits_of b) q.Potential.i} =
@@ -126,6 +132,13 @@ let (clart_given @ total) (s : string) : {r : Clart_plain.told | Clart_plain.rig
     Clart_plain.Yes ({ Clart_plain.n = j.Clart.top.Clart_spec.n; d = j.Clart.top.Clart_spec.d }, classes s j (Clart.origin s j))
 let (no_other_clart @ total) (b : Bytes_plain.file) (x : {x : Clart_plain.told | Clart_plain.right b x}) (y : {y : Clart_plain.told | Clart_plain.right b y}) :
     {u : unit | match x, y with Clart_plain.No v, Clart_plain.No w -> v === w | Clart_plain.Yes (m, x), Clart_plain.Yes (k, y) -> Clart_laws.same m k && x === y | _ -> false} = Clart_laws.only_one b x y
+(* A denominator is small enough exactly when some number goes into numerator and denominator and leaves at most 1.6 10^25 of the denominator. *)
+let (small_shown @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n}) (d : {d : Bigint.t | Bigint.( < ) 0Z d && Clart_spec.is_plain n d}) :
+    {g : Bigint.t | Bigint.( <= ) 1Z g && Bigint.equal (Bigint.modulo n g) 0Z && Bigint.equal (Bigint.modulo d g) 0Z && Bigint.( <= ) d (Bigint.mul 16_000_000_000_000_000_000_000_000Z g)} =
+  let g = Clart_laws.plain_shown n d in ghost_ (Clart_laws.goes_def g n; Clart_laws.goes_def g d); g
+let (small_enough @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n}) (d : {d : Bigint.t | Bigint.( < ) 0Z d})
+    (g : {g : Bigint.t | Bigint.( <= ) 1Z g && Bigint.equal (Bigint.modulo n g) 0Z && Bigint.equal (Bigint.modulo d g) 0Z && Bigint.( <= ) d (Bigint.mul 16_000_000_000_000_000_000_000_000Z g)}) : {u : unit | Clart_spec.is_plain n d} =
+  Clart_laws.goes_def g n; Clart_laws.goes_def g d; Clart_laws.plain_only n d g
 (* With a given top the class of a pixel comes from its own bytes, the top and the marks. With the own top it does not. *)
 let (fixed_top @ total) (b : Text_spec.characters)
     (c : {c : Text_spec.characters | Bigint.equal (Bytes_spec.word b 0) (Bytes_spec.word c 0) && Bigint.equal (Bytes_spec.word b 16) (Bytes_spec.word c 16) && not (Clart_spec.is_own b) && not (Clart_spec.is_own c)}) (i : int)
@@ -133,6 +146,14 @@ let (fixed_top @ total) (b : Text_spec.characters)
     {u : unit | Clart_spec.class_at b (Clart_spec.top_of b) i === Clart_spec.class_at c (Clart_spec.top_of c) j} = Clart_laws.given_top b c i j
 let (own_top @ total) (u : unit) :
     {u : unit | Clart_spec.class_of false 1 { Clart_spec.n = 1Z; d = 100Z } { Clart_spec.n = 16Z; d = 100Z } === 4 && Clart_spec.class_of false 1 { Clart_spec.n = 1Z; d = 100Z } { Clart_spec.n = 9Z; d = 1Z } === 1} = Clart_laws.own_top u
+(* The same two in the words of the second statement, whose meaning meanings.ml gives. *)
+let (fixed_top_plain @ total) (b : Bytes_plain.file)
+    (c : {c : Bytes_plain.file | Clart_plain.is_given b && Clart_plain.is_given c && Bigint.equal (Bytes_plain.signed b 16Z) (Bytes_plain.signed c 16Z) && Bigint.equal (Bytes_plain.signed b 0Z) (Bytes_plain.signed c 0Z)})
+    (m : {m : Clart_plain.slope | Clart_plain.steepest_right b m}) (k : {k : Clart_plain.slope | Clart_plain.steepest_right c k}) (p : Bigint.t)
+    (q : {q : Bigint.t | Clart_plain.region b p === Clart_plain.region c q && Clart_plain.potential b p === Clart_plain.potential c q && Bigint.equal (Clart_plain.over b p) (Clart_plain.over c q) && Bigint.equal (Clart_plain.under b p) (Clart_plain.under c q)})
+    (v : {v : int | Clart_plain.pixel_right b m p v}) (w : {w : int | Clart_plain.pixel_right c k q w}) : {u : unit | v === w} = Clart_laws.given_top_plain b c m k p q v w
+let (own_top_plain @ total) (u : unit) :
+    {u : unit | let low = { Clart_plain.n = 16Z; d = 100Z } in let high = { Clart_plain.n = 9Z; d = 1Z } in Clart_plain.class_right false 1 1Z 100Z low 4 && not (Clart_plain.class_right false 1 1Z 100Z low 1) && Clart_plain.class_right false 1 1Z 100Z high 1 && not (Clart_plain.class_right false 1 1Z 100Z high 4)} = Clart_laws.own_top_plain u
 (* T from heights. *)
 let rec (slopes @ total) (s : string) (z : {z : Heights.sizes | Heights.is_sized (Vox_string_view.contents s) z && Heights.is_full z}) (q : {q : Heights.spot | Heights.is_place z q.Heights.r q.Heights.c q.Heights.p && Stdlib.( <= ) 0 q.Heights.p && Stdlib.( <= ) q.Heights.p z.Heights.n} @ unique) :
     {r : Text_spec.text list | r === Heights_spec.records (Vox_string_view.contents s) q.Heights.r q.Heights.c q.Heights.p} =
@@ -156,9 +177,9 @@ for m in $(cat recharge/order.txt); do
     *) cp recharge/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
   esac
 done
-cp recharge/run.ml $out/; cd $out; $voxc $strict -c contract.ml
-# Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I $native/recharge/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
+cp recharge/run.ml recharge/meanings.ml $out/; cd $out; $voxc $strict -c contract.ml meanings.ml
+# Every function is total, also one that nothing uses, and no module has the name of a file. meanings.ml gives names to the signs of arithmetic, which are constants.
+"$python" -I $native/recharge/marks.py "${own[@]}" contract.ml -- meanings.ml "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o recharge
 for t in examples effects runner_test; do "$python" -I $native/recharge/$t.py $out/recharge; done
