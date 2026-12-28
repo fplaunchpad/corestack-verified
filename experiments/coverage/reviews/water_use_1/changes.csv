@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,change
+1,code,yes,"text cut in the 2nd pixel: exit 0, right 2",1,the runner is not proved,run.ml: exit code 2 forgotten
+2,code,yes,"pixels on two lines: 1 page, right 2",1,the runner is not proved,run.ml: only the first line is read
+3,code,yes,"no class: g -9999, right -1000000000000",1,the runner is not proved,run.ml: missing written as -9999
+4,code,yes,"9 pixels of 100 years: exception and no page, right 9 pages",4,partial function: raising satisfies any contract,"run gives up on more than 100,000 numbers"
+5,code,no,,,caught by Vox,answer stops after 1000 pixels
+6,code,no,,,caught by Vox,table of vapour read one place on
+7,code,no,,,caught by Vox,missing cold not seen
+8,code,no,,,caught by Vox,fill of GPP in June does not see July after
+9,code,no,,,caught by Vox,RWDI below 0 kept
+10,code,no,,,caught by Vox,total: n <= months is missing
+11,code,no,,,caught by Vox,February of the first calendar year
+12,code,no,,,caught by Vox,annual mean rounded down
+13,code,no,,,caught by Vox,drought needs more than dry months
+14,code,no,,,caught by Vox,blank turned round
+15,code,no,,,caught by Vox,period and intensity rounded down
+16,code,no,,,caught by Vox,missing month counts in the season
+17,code,no,,,caught by Vox,dry and need exchanged by the reader
+18,code,no,,,caught by Vox,pressure capped at that of the sea
+19,code,yes,"usual weather, AET 2500 PET 5000: RWDI 0, right 500000",19,"an assumed external is a warning, not an error","an external that says false is true, used to return 0 for RWDI"
+20,code,no,,,caught by Vox,class of land not checked
+21,both,yes,"AET 2000 in July then 4500, PET 5000, dry 1 need 3: period and intensity M, right 1000 and 775000",21,no law says which word is which argument,words of dry and need exchanged in is_input and read
+22,both,yes,"AET 2500 in year 1, 1000 in year 2: MAI of year 2 500000, right 200000; intensity 500000, right 350000",22,no law says where year j begins or how many years there are,every year of a pixel is its first year
+23,both,yes,"text cut in the 2nd pixel: exit 0 and no message, right 2",23,no law about stop and whole,whole says only that no word is wrong
+24,both,yes,"pixel with class 256, then a good one: 1 page, right 2",23,no law about stop and whole,nothing after a refused pixel is answered
+25,both,yes,"3 years from 2022: labels 2022 2022 2022, right 2022 2023 2024",25,lines are written out for one year only,the years of a pixel all carry the first year
+26,both,yes,"AET row of 11, then a good pixel: no page, right refused and an answer",26,reader may give up on wrong lengths: the law is only for right ones,a first row of the wrong length ends the whole text
+27,both,yes,"warm 289500 cold 297500, else usual: g 4442591, right 5377459",27,"is_close is used by both statements, and the one worked example is on one side of the change",is_close: warm is raised to cold where cold is above it
+28,both,yes,"press 110000, else usual: g 4705720, right 4950507",27,"is_close is used by both statements, and the one worked example is on one side of the change",is_close: pressure capped at that of the sea
+29,both,yes,"""2500,2500"": answered with exit 0, right exit 2 (README: no number)",29,"the characters have a definition and examples, no law","a comma counts as a blank, so 1,000 is two numbers"
+30,both,"yes, and Lean says all proved","sun 1500000, else usual: g 19315614, right 28973421",30,"translate.py and OCaml end a comment at different places, so Lean proves about other text","sun capped at 1000 W, and hidden from translate.py by a quote in a comment"
+31,both,"in Vox, rejected by Lean","sun 1500000: g 19315614, right 28973421",,caught by Lean,sun capped at 1000 W
+32,both,"in Vox, rejected by Lean","none: below 0 C es is at most 611.2 Pa and Vlow at least 650, so fV is 1",,caught by Lean,below 0 C the distance is from 273.151
+33,both,"in Vox, rejected by Lean","ndvi 950000: g 6170266, right 7712832",,caught by Lean,leaf at most 0.8
+34,both,"in Vox, rejected by Lean","warm 312150 cold 298150 damp 300000: g 1, right 0",,caught by Lean,too dry gives 1 and not 0
+35,both,"in Vox, rejected by Lean","sun 1500000: g 10000000, right 28973421",,caught by Lean,g at most 10 g of C
+36,both,no,,,caught by Vox,MAI has to be below the limit
+37,both,no,,,caught by Vox,rows of warm and cold exchanged
+38,both,no,,,caught by Vox,no leap year in a year divisible by 100
+39,both,no,,,caught by Vox,mean of the drought years over the dry months alone
+40,both,yes,"101 years: answered, right refused",22,no law says where year j begins or how many years there are,"only the first 100 years are taken, so 101 are accepted"
