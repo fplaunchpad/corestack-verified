@@ -7,9 +7,9 @@ The research question sets the order: can a small library of reusable specs keep
 ### Needs KC
 - [ ] P1 Find a person to review one of the five pipelines with the same brief as the agents ([plan](experiments/pipelines/README.md)).
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
-- [ ] P1 Decide how the team should get the results: the fork has 536 issues and 399 open pull requests, more than anyone will read. Suggestion: one page with the 20 that change published figures the most.
 
 ### To do
+- [ ] P2 (KC: later) Draft one page for the CoRE Stack team with the 20 faults that change published figures the most. The fork has more issues and pull requests than anyone will read.
 - [ ] P2 Take the area sown and the usual area over the pixels with data in all the years compared, if KC agrees. One 10 m pixel without data in the first eight years makes the area sown normal in every season. None in Chintamani.
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 79 proved, 48 in part, 176 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Prove the pipelines end to end, from the raw data to the published figure ([gaps](experiments/coverage/README.md#end-to-end)). State: the four missing steps are proved, each repaired after two reviews: [pixels in a watershed](native/outline/README.md), [moving a map to another grid](native/regrid/README.md), [landforms](native/landforms/README.md), [drought indices](native/indices/README.md). All three finished pipelines have one contract from files to figures, under review: [crops, drought, runoff and balance](native/source/whole/README.md), [change](native/source/change/README.md) and [terrain](native/source/terrain/README.md). The first now also has the [drought indices from rain and images](native/source/season/README.md), and the [ground area of a pixel](native/ground/README.md) is proved. The third now starts at the [heights of the land](native/source/relief/README.md). The [bounds of the gamma distribution](native/gamma/README.md) are now worked out inside the SPI, and the [ground area](native/source/grounded/README.md) inside all three. The area is inside the third too, and the week of onset and the cropland pixels inside the first. Left: both layers of the first put together, reviews, and reports.
@@ -33,7 +33,10 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Proofs and second programs for three rules: [rain to wells](experiments/coverage/evapotranspiration/rule_1.md), [water use of a pixel](experiments/coverage/evapotranspiration/rule_2.md), [zones around water bodies](experiments/coverage/zones/rule_1.md).
+- Proofs of three rules, each with a finished second program: [rain to wells](experiments/coverage/evapotranspiration/rule_1.md), [water use of a pixel](experiments/coverage/evapotranspiration/rule_2.md), [zones around water bodies](experiments/coverage/zones/rule_1.md). Next for each: comparison, first review.
+- Second program for [what a water body or a point lies near](experiments/coverage/zones/rule_2.md). Its proof waits for the zones, which have the same scale of the map.
+- Rules in words: areas of groups of classes, corrections of land cover over years, overlaps of polygons.
+- Finishing eight calculations that are proved in part.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
