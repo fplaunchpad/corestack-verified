@@ -1,6 +1,6 @@
 # Recharge, soil and sites: what looks wrong in CoRE Stack
 
-At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 28 December 2026. Runs use the project's own functions on made-up data unless it says otherwise. Nothing was posted.
+At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in the issues of our fork on 28 December 2026. Runs use the project's own functions on made-up data unless it says otherwise. Reported so far: 1 ([#1016](https://github.com/fplaunchpad/core-stack-backend/issues/1016)).
 
 ## Not known before
 

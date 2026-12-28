@@ -43,7 +43,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Proof: [pixels, figures, storage, mask and tiles of a drought layer](experiments/coverage/drought/rule_2.md), sections 2 to 6 (5 calculations).
 - Second programs: [farms and their crops](experiments/coverage/farms/rule_1.md) (10 calculations) and [recharge, soil and sites](experiments/coverage/sites/rule_1.md) (12).
 - Proof: [water and drought of a farm](experiments/coverage/farms/rule_2.md) (5 calculations).
-- Rule in words: the indicators of the reports (15 calculations).
+- Second program: [the indicators of the reports](experiments/coverage/report_indicators/rule_1.md) (15 calculations).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
