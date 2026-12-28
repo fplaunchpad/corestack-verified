@@ -4,7 +4,7 @@
      run lines            standard input to standard output, one line of answer for each line
      run map IN OUT       a whole map
 
-   Ends with 0; with 2 when the map is refused; with 3 when a file cannot be read or written; with 1 for other words. *)
+   Ends with 0; with 2 when the map is refused; with 3 when a file cannot be read or written or the stack is full; with 1 for other words. *)
 let put ch = List.iter (fun v -> output_char ch (Char.chr v))
 
 let lines s =
@@ -19,8 +19,9 @@ let map s (job : {j : Map.job | Map.is_job (Vox_string_view.contents s) j}) ch =
     | Map.Row (row, later) -> put ch row; go later in
   go (Map.first s job)
 
+(* A full stack goes past a plain [try] in this compiler and ends the program with 2. [with_async_exns] makes it an exception like others. *)
 let () =
-  try match Sys.argv with
+  try Sys.with_async_exns (fun () -> match Sys.argv with
     | [| _; "lines" |] -> set_binary_mode_in stdin true; lines (In_channel.input_all stdin); close_out stdout
     | [| _; "map"; file; out |] ->
       let s = In_channel.with_open_bin file In_channel.input_all in
@@ -30,5 +31,6 @@ let () =
          let ch = open_out_bin out in
          map s job ch; close_out ch;
          Printf.printf "%d pixels, %d years\n" job.pixels job.years; close_out stdout)
-    | _ -> prerr_endline "run lines | run map IN OUT"; exit 1
+    | _ -> prerr_endline "run lines | run map IN OUT"; exit 1)
   with Sys_error why -> prerr_endline why; close_out_noerr stdout; exit 3
+    | Stack_overflow -> prerr_endline "no stack left"; exit 3
