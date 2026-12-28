@@ -32,8 +32,8 @@ let (quick @ total) (q : {q : question | refusal q = 0Z}) : {r : t list | r === 
     let f = Picks.fill_all i 1Z in Picks.all_marks i f.tree i 1Z [ f.twice; without_number cut drop l ]
   | Year (start, stop, shift) ->
     ghost_ (time_right_def start; time_right_def stop; shift_right_def shift);
-    if start < stop then begin ghost_ (Seasons.in_span shift start stop); let s = Seasons.quick_season shift (Seasons.grown shift 1899Z 2099Z) start stop in [ 1Z; s.year; s.part ] end else [ 0Z ]
-  | Crops (shift, first, l) -> let i = all_predictions first shift (Seasons.grown shift 1899Z 2099Z) l in ghost_ (Fit_laws.predictions_fit first shift l); Picks.all_lines i
+    if start < stop then begin ghost_ (Seasons.in_span shift start stop); let s = Seasons.quick_season shift (Seasons.years_for shift false) start stop in [ 1Z; s.year; s.part ] end else [ 0Z ]
+  | Crops (shift, first, l) -> let i = all_predictions first shift (Seasons.years_for shift (match l with _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ -> true | _ -> false)) l in ghost_ (Fit_laws.predictions_fit first shift l); Picks.all_lines i
   | Series _ -> answer q
 let (quick_reply @ total) (l : t list) : {r : t list | r === reply l && (match r with [] -> false | _ -> true)} =
   ghost_ (reply_def l);

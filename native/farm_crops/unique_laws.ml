@@ -96,3 +96,10 @@ let (one_reason @ total) (l : t list) (v : {v : t | is_refused l v}) (w : {w : t
 (* A line with a reason is not an accepted one. *)
 let (not_both @ total) (l : t list) (v : {v : t | is_refused l v}) : {u : unit | not (is_accepted l)} =
   is_refused_def l v; is_accepted_def l; if is_accepted l then none_at l (10Z * number_at l 0Z + 1Z) (last_reason (number_at l 0Z)) v else ()
+
+(* The reason that is given is the smallest that holds. *)
+let rec (not_before @ total) (l : t list) (from : t) (last : {last : t | none_holds l from last}) (w : {w : t | from <= w && wrong l w}) : {u : unit | last < w} =
+  none_holds_def l from last; if last < from then () else if w = from then () else not_before l (from + 1Z) last w
+[@@decreases if from <= last then last + 1Z - from else 0Z]
+let (smallest @ total) (l : t list) (why : {w : t | is_refused l w}) (other : {w : t | 10Z * number_at l 0Z + 1Z <= w && wrong l w}) : {u : unit | why <= other} =
+  is_refused_def l why; not_before l (10Z * number_at l 0Z + 1Z) (why - 1Z) other

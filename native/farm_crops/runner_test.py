@@ -49,6 +49,15 @@ with tempfile.TemporaryDirectory(prefix='farm-crops-') as t:
         for _ in range(210): f.write(b' ' * 1_000_000)
         f.write(line.rstrip(b'\n') + b'\n' + line)
     same('210,000,000 bytes', (run(i, o), o.read_bytes()), (OK, right + b'\n' + right + b'\n'))
+    # Many short lines, one farm each: from 1 July 2019, day 18,078, for 15,060,800 seconds, to day 18,252.
+    gives('200,000 lines of one prediction', b'5 0 0 1 1000000000 1561939200 1577000000 3 0 0 5 0 0\n' * 200_000, b'0 1000000000 2019 1 3 0 0 5 0 0 18078 18252 15060800 1\n' * 200_000)
+    # 220,000,000 bytes given out: each empty line is a 2 and a line feed.
+    with open(i, 'wb') as f:
+        for _ in range(110): f.write(b'\n' * 1_000_000)
+        f.write(line)
+    code = run(i, o); size = o.stat().st_size
+    with open(o, 'rb') as f: good = all(f.read(2_000_000) == b'2\n' * 1_000_000 for _ in range(110)) and f.read() == right + b'\n'
+    same('220,000,000 bytes given out', (code, size, good), (OK, 220_000_000 + len(right) + 1, True)); i.unlink(); o.unlink()
     i.write_bytes(many); os.mkfifo(t / 'pipe')
     for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('with the signal', {}, 3)):
         p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)

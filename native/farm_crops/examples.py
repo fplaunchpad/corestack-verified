@@ -144,6 +144,37 @@ spoiled('corners', lambda l: sheds([[[l]]]), near, '0', (far, 24)); spoiled('rin
 spoiled('points', lambda l: [2, T, *flat([[[tri]]]), len(l), *(v for p in l for v in p)], (10 * T, 10 * T), [0] * 61, (far, 25))
 spoiled('records', lambda l: farms(0, 0, l), (5, 1, 1, 1, 1), kept(60, (1,), 1, 0), ((-1, 1, 1, 1, 1), 31), ((5, 2, 1, 1, 1), 32), ((5, 1, 10**12 + 1, 1, 1), 33), ((5, 1, 1, -1, 1), 33), ((5, 1, 1, 1, -1), 33))
 spoiled('predictions', lambda l: crops(0, *l), z(), '0', *((z(**{k: v}), why) for k, v, why in (('f', -1, 52), ('a', M, 53), ('b', M, 53), ('c', -1, 54), ('d', -1, 54), ('e', -1, 54), ('s', -1, 55), ('t', -1, 55), ('u', -1, 55))))
+# Each two reasons of a section at once: the smaller one is given. They are in one item, or in two, in both orders.
+def pairs(name, base, bad, ask):
+    for a in bad:
+        for b in bad:
+            if a[0] < b[0]:
+                put(f'{name}, {a[0]} and {b[0]} in one', ask([tuple(y if y != g else x for g, x, y in zip(base, a[1], b[1]))]), str(a[0]))
+                put(f'{name}, {a[0]} in front of {b[0]}', ask([a[1], base, b[1]]), str(a[0])); put(f'{name}, {a[0]} behind {b[0]}', ask([b[1], base, a[1]]), str(a[0]))
+pairs('records', (5, 1, 1, 1, 1), [(31, (-1, 1, 1, 1, 1)), (31, (10**9 + 1, 1, 1, 1, 1)), (32, (5, 2, 1, 1, 1)), (33, (5, 1, 10**12 + 1, 1, 1)), (33, (5, 1, 1, -1, 1)), (33, (5, 1, 1, 1, -1))], lambda l: farms(0, 0, l))
+pairs('predictions', z(), [(52, z(f=-1)), (53, z(a=M)), (53, z(b=M)), (54, z(c=-1)), (54, z(d=-1)), (54, z(e=-1)), (55, z(s=-1)), (55, z(t=-1)), (55, z(u=-1))], lambda l: crops(0, *l))
+for name, one in (('farm', z(f=-1)), ('time', z(b=M)), ('crop', z(d=-1)), ('sure', z(t=-1))): put(f'shift before {name}', crops(0, one, shift=50_401), '51')
+def wrong_land(*why): return [2, -1 if 21 in why else 0, *flat([] if 22 in why else [[[tri] + ([two] if 23 in why else []) + ([outer] if 24 in why else [])]]), 1, *(far if 25 in why else near)]
+for a in range(21, 26):
+    for b in range(a + 1, 26):
+        if (a, b) not in ((22, 23), (22, 24)): put(f'points, {a} and {b}', wrong_land(a, b), str(a))  # without a watershed there is no corner
+put('time and shift', year(4_102_444_800, 5, 50_401), '41')
+# The first crop decides: a second or a third one alone is no crop, and does not count.
+for c2, c3 in ((2, 0), (0, 3), (2, 3)):
+    alone = (7, B, B + 100, 0, c2, c3, 5, 5, 5)
+    for first in (0, 1): put(f'no first crop, but {c2} and {c3}', crops(first, alone), '0'); put(f'no first crop, but {c2} and {c3}, beside a crop', crops(first, alone, p(B, 50, 4)), [0, *line(2, 4, 50, 1)])
+# A square may stick out of the map. The land ends one [T] in front of its edge, and a point half way is outside, though 2 T of the map are not free there.
+edge_, top = 180 * E15, 90 * E15
+for name, land, x, y in (('west', box(T - edge_, 0, 100 * T - edge_, 100 * T), T // 2 - edge_, 50 * T), ('north', box(0, top - 100 * T, 100 * T, top - T), 50 * T, top - T // 2), ('south', box(0, T - top, 100 * T, 100 * T - top), 50 * T, T // 2 - top),
+    ('at the west end', box(T - edge_, 0, 100 * T - edge_, 100 * T), -edge_, 50 * T), ('at the east end', box(edge_ - 100 * T, 0, edge_ - T, 100 * T), edge_, 50 * T), ('at the north end', box(0, top - 100 * T, 100 * T, top - T), 50 * T, top), ('at the south end', box(0, T - top, 100 * T, 100 * T - top), 50 * T, -top)):
+    put(f'beside the edge of the map, {name}', [2, T, *flat([shed(land)]), 1, x, y], '0 0')
+put('a gap up to the edge of the map', [2, T, *flat([shed(box(0, top - 100 * T, 10 * T, top)), shed(box(11 * T, top - 100 * T, 20 * T, top))]), 3, *(v for y in (top - 50 * T, top - T, top) for v in (10 * T + T // 2, y))], '0 2 2 2')
+# A missing number comes after every number, also after 0 and after those below 0.
+for i, v in ((2, 0), (2, -5), (2, -10**12), (3, 0), (4, 0)):
+    has, not_ = [5, 1, 1, 1, 1], [5, 1, 1, 1, 1]; has[i], not_[i] = v, M
+    put(f'missing and {v} at {i}', farms(0, 0, [not_, has]), kept(2, (2,), 1, 0)); put(f'{v} and missing at {i}', farms(0, 0, [has, not_]), kept(2, (1,), 1, 0))
+put('times below 0', farms(0, 0, [(5, 1, -6, 1, 1), (5, 1, -5, 1, 1), (5, 1, -7, 1, 1)]), kept(3, (2,), 1, 0))
+for first in (0, 1): put(f'missing and 0, {first}', crops(first, p(B, 100, M), p(B, 100, 0)), [0, *line(2, 0, 100, 2)]); put(f'0 and missing, {first}', crops(first, p(B, 100, 0), p(B, 100, M)), [0, *line(1, 0, 100, 2)])
 def check(run):
     with tempfile.TemporaryDirectory(prefix='farm-crops-') as t:
         a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; a.write_text(''.join(q + '\n' for _, q, _ in E)); subprocess.run([run, a, b], check=True, capture_output=True); got = b.read_text().split('\n')

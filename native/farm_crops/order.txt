@@ -12,6 +12,8 @@ parity_laws
 half_planes
 squares
 gap_spec
+plain
+plain_answers
 meaning_laws
 shelves
 crop_spec
@@ -25,8 +27,6 @@ text_laws
 fit_laws
 replies
 program
-plain
-plain_answers
 read_laws
 refusal_laws
 land_laws

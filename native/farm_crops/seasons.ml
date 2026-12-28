@@ -1,5 +1,5 @@
-(* The crop year of a period without looking at all years: from the year of its first second on to the year of its last. The beginnings of the years are
-   worked out once for all periods. *)
+(* The crop year of a period without looking at all years: from the year of its first second on to the year of its last. For a long
+   list the beginnings of the years are worked out once. *)
 open Bigint
 open Crop_spec
 
@@ -44,22 +44,29 @@ let rec (before_it @ total) (shift : t) (start : t) (stop : {s : t | start < s})
 let (same_year @ total) (shift : t) (y : t) (z : t) (time : {s : t | begins shift y <= s && s < begins shift (y + 1Z) && begins shift z <= s && s < begins shift (z + 1Z)}) : {o : unit | y = z} =
   if y < z then up_to shift (y + 1Z) z else if z < y then up_to shift (z + 1Z) y else ()
 
-(* {1 The beginnings of all years, worked out once} *)
+(* {1 The beginnings of all years}  Worked out once for a long list, or only where they are asked for. *)
 
 type year = { is : t; opens : t; ends : t }
-(* Times before the first number of a branch are on its first side. *)
-type years = One of year | Two of t * years * years [@@inductive]
+(* Times before the first number of a branch are on its first side. [Ahead] has years, from and to, that are not worked out. *)
+type years = One of year | Two of t * years * years | Ahead of t * t [@@inductive]
 let[@def transparent] is_year (shift : t) (r : year) : bool = 1899Z <= r.is && r.is <= 2099Z && r.opens = begins shift r.is && r.ends = begins shift (r.is + 1Z)
 let[@def] rec all_years (shift : t) (low : t) (high : t) (k : years) : bool =
-  match k with One r -> r.is = low && low = high && is_year shift r | Two (m, a, b) -> (let y = (low + high) / 2Z in low <= y && y < high && m = begins shift (y + 1Z) && all_years shift low y a && all_years shift (y + 1Z) high b)
+  match k with Ahead (a, b) -> a = low && b = high && 1899Z <= low && low <= high && high <= 2099Z | One r -> r.is = low && low = high && is_year shift r | Two (m, a, b) -> (let y = (low + high) / 2Z in low <= y && y < high && m = begins shift (y + 1Z) && all_years shift low y a && all_years shift (y + 1Z) high b)
 let rec (grown @ total) (shift : t) (low : inner) (high : {h : inner | low <= h}) : {k : years | all_years shift low high k} =
   if low = high then begin let k = One { is = low; opens = quick_begins shift low; ends = quick_begins shift (low + 1Z) } in ghost_ (all_years_def shift low high k); k end
   else begin let y = (low + high) / 2Z in let a = grown shift low y in let b = grown shift (y + 1Z) high in let k = Two (quick_begins shift (y + 1Z), a, b) in ghost_ (all_years_def shift low high k); k end
 [@@decreases high - low]
+(* The table for a long list. *)
+let (years_for @ total) (shift : t) (long : bool) : {k : years | all_years shift 1899Z 2099Z k} =
+  if long then grown shift 1899Z 2099Z else begin let k = Ahead (1899Z, 2099Z) in ghost_ (all_years_def shift 1899Z 2099Z k); k end
+let rec (year_among @ total) (shift : t) (low : inner) (high : {h : inner | low <= h}) (time : {s : t | begins shift low <= s && s < begins shift (high + 1Z)}) : {r : year | is_year shift r && r.opens <= time && time < r.ends} =
+  if low = high then { is = low; opens = quick_begins shift low; ends = quick_begins shift (low + 1Z) }
+  else begin let y = (low + high) / 2Z in if time < quick_begins shift (y + 1Z) then year_among shift low y time else year_among shift (y + 1Z) high time end
+[@@decreases high - low]
 let rec (year_at @ total) (shift : t) (low : t @ ghost) (high : t @ ghost) (k : {k : years | all_years shift low high k}) (time : {s : t | begins shift low <= s && s < begins shift (high + 1Z)}) :
     {r : year | is_year shift r && r.opens <= time && time < r.ends} =
   ghost_ (all_years_def shift low high k);
-  match k with One r -> r | Two (m, a, b) -> let y = ghost_ ((low + high) / 2Z) in let z = ghost_ (y + 1Z) in if time < m then year_at shift low y a time else year_at shift z high b time
+  match k with One r -> r | Ahead (low, high) -> year_among shift low high time | Two (m, a, b) -> let y = ghost_ ((low + high) / 2Z) in let z = ghost_ (y + 1Z) in if time < m then year_at shift low y a time else year_at shift z high b time
 
 let rec (onward @ total) (shift : t) (start : t) (stop : {s : t | start < s && s <= begins shift 2100Z}) (k : {k : years | all_years shift 1899Z 2099Z k}) (r : {r : year | is_year shift r && start < r.ends && r.opens < stop}) :
     {o : season | o === season_from shift start stop r.is 2099Z} =
