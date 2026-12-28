@@ -4,9 +4,9 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 108 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), and 11 [land cover over the years](../../native/land_cover_years/README.md) |
-| Partly | 36 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
-| Open | 159 | can be proved with what we know |
+| Proved | 115 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), 10 [areas of groups of classes](../../native/class_areas/README.md), 11 [land cover over the years](../../native/land_cover_years/README.md), and 7 [rain to wells](../../native/wells/README.md) |
+| Partly | 34 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
+| Open | 154 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -20,6 +20,8 @@ The catalogue was made by model agents, and entries that describe the same share
 **Ten more, 28 December 2026.** One rule with a table for each entry gives 31, 117, 118, 201, 208, 211, 214, 241, 337 and 338 ([native/class_areas](../../native/class_areas/README.md)). Two reviewers have attacked it, and a program by another author agrees. The rule was compared with CoRE Stack's own code, on Chintamani or on made-up maps: the local code for most, and the Earth Engine code on a stand-in for 208 and 211. No published layer of 31, 201, 208, 211, 214 or 241 has been compared.
 
 **Eleven more, 28 December 2026.** Entries 94 to 104 are the merge of land cover maps, the years before 2017, and the corrections of the years in versions 3 and 4 ([native/land_cover_years](../../native/land_cover_years/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions, the Earth Engine ones on a stand-in, with no difference in about 1.7 million cases. Version 4 makes the maps that the other layers read. The classifiers and the raw maps are inputs.
+
+**Seven more, 28 December 2026.** Entries 1, 4, 5, 15, 17, 27 and 28 go from the hourly rain to the depth of the wells ([native/wells](../../native/wells/README.md)). Two reviewers have attacked them and a program by another author agrees. The rule was compared with CoRE Stack's own functions on made-up input, and with the published layer of Chintamani for the change and the depth. The rain, the rasters of evapotranspiration and the yield are inputs, and the depth is that of a balance, not of a measured well.
 
 ## When is an entry covered?
 

@@ -1,10 +1,10 @@
 number,id,area,status,pipeline,needs,only_earth_engine
 0,precipitation-period-total,"water: runoff, balance, wells",proved,first,more general,0
-1,hourly-to-daily-rainfall,"water: runoff, balance, wells",open,,more general,0
+1,hourly-to-daily-rainfall,"water: runoff, balance, wells",proved,wells,more general,0
 2,hydrology-periods,"water: runoff, balance, wells",proved,first,unchanged,0
 3,et-fldas-regional-zonal,"water: runoff, balance, wells",outside,,outside,1
-4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",open,,more general,0
-5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",partly,,partly,0
+4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",proved,wells,more general,0
+5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",proved,wells,partly,0
 6,et-gap-fill,"water: runoff, balance, wells",outside,,outside,0
 7,scs-curve-number-lookup,"water: runoff, balance, wells",proved,completions,more general,0
 8,dominant-land-cover,"water: runoff, balance, wells",outside,,outside,1
@@ -14,9 +14,9 @@ number,id,area,status,pipeline,needs,only_earth_engine
 12,slope-gradient,"water: runoff, balance, wells",partly,,partly,1
 13,daily-runoff-scs-cn,"water: runoff, balance, wells",proved,first,unchanged,0
 14,antecedent-rain-running-sum,"water: runoff, balance, wells",proved,first,unchanged,0
-15,rainfall-completeness-check,"water: runoff, balance, wells",open,,more general,0
+15,rainfall-completeness-check,"water: runoff, balance, wells",proved,wells,more general,0
 16,runoff-period-depth,"water: runoff, balance, wells",proved,first,more general,0
-17,daily-zonal-mean-timeseries,"water: runoff, balance, wells",partly,,more general,0
+17,daily-zonal-mean-timeseries,"water: runoff, balance, wells",proved,wells,more general,0
 18,watershed-rasterise,"water: runoff, balance, wells",proved,joins,absent,0
 19,nearest-neighbour-alignment,"water: runoff, balance, wells",proved,joins,absent,0
 20,water-balance-delta-g,"water: runoff, balance, wells",proved,first,unchanged,0
@@ -26,8 +26,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 24,watershed-specific-yield-known-part,misc layers,open,,partly,0
 25,aquifer-composition,misc layers,open,,partly,0
 26,soge-largest-overlap,misc layers,partly,,partly,0
-27,well-depth-change,"water: runoff, balance, wells",open,,more general,0
-28,five-year-net-well-depth,"water: runoff, balance, wells",open,,more general,0
+27,well-depth-change,"water: runoff, balance, wells",proved,wells,more general,0
+28,five-year-net-well-depth,"water: runoff, balance, wells",proved,wells,more general,0
 29,mws-centroid,"water: runoff, balance, wells",open,,absent,0
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",open,,more general,1
 31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
