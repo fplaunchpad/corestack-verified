@@ -41,7 +41,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Second review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
+- Repair after the second review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
 - Waits for its first review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
 - Proof: [positions](experiments/coverage/places/rule_1.md): watersheds of a tehsil, facilities and distances (5 calculations).
 - Repair after the first review: [the records of villages](native/village_records/README.md), 6 calculations, proved.

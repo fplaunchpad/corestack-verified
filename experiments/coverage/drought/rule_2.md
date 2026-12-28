@@ -307,7 +307,7 @@ The examples of the rules miss many small mistakes. A program needs its own for 
 
 ## 11. What a reader of the figures has to look at
 
-These change no answer. They came up in a review of the [proof](../../../native/dry_weeks/README.md).
+These change no answer. They came up in reviews of the proofs: 1 to 7 for [sections 7 to 9](../../../native/dry_weeks/README.md), 8 to 11 for [sections 2 to 6](../../../native/drought_layers/README.md).
 
 1. *A late onset.* Drought weeks are counted from the onset to week 43. With `least` 6 a season whose onset is in week 39 (24 September) or later can never be a drought year, however bad it is, and with `least` 5 from week 40 on. With an onset in weeks 41 to 43 no window can count at all, and the answer is 0 drought weeks as in a good season. The code of CoRE Stack looks for the onset until 31 August, which is in week 35, so this does not happen there. It matters to anybody who takes another onset.
 2. *What is missing makes a drought look milder.* A missing index has the level normal, and no window with a normal level is severe. So without the area sown no window can be severe, and without VCI and MAI all are mild and there are 0 drought weeks. The answer does not say that something was missing.
@@ -316,3 +316,7 @@ These change no answer. They came up in a review of the [proof](../../../native/
 5. *The most frequent class* can rest on one value among many missing ones. The answer gives the number of its windows, and not how many had a value.
 6. *A negative percent of the area sown* gives class 3 in section 8, the worst. In section 9 a missing area is -1, so a caller who uses that here too gets the worst class for a missing value.
 7. *The area sown has two pairs of limits*: 33.3 and 50 percent in section 8, 75 and 85 percent in section 9. They come from the two programs of CoRE Stack. With 70 percent of the usual area sown the first gives the best class and the second the worst.
+8. *A small area gets pixels much larger than itself.* An area without the centre of a pixel has all that it touches. Of the villages of Chintamani, taken as areas, one of 15 ha gets 5 pixels, about 107 ha, so its figure is mostly that of its neighbours. None of the 114 watersheds there is such a case: their pixels and their areas differ by 2.2% (median) and at most by 11.6%.
+9. *A number that stands for "no data" has to be made missing before it comes here.* With 24 pixels of VCI 45 and one of -9999 the mean is -357. MODIS evapotranspiration has codes from 32,701 on, for water, towns and bare land.
+10. *A mean can rest on a few pixels.* 2 of 25 pixels with a value decide it.
+11. *The median of two groups of equal weight is the lower one*: onsets on day 166 and 201 give 166.
