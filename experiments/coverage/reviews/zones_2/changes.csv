@@ -1,0 +1,41 @@
+number,where,what,compiles,wrong_result,same_cause_as,kind_in_your_words,tests_or_failing_proof
+A1,run.ml,code,yes,the tenth map is not read: a body is lost,,"runner: only a test, none has more than 3 maps",examples: passes; runner_test: passes; reference: passes
+A2,run.ml,code,yes,"an input above 65,536 characters is unreadable",A1,runner,examples: passes; runner_test: passes; reference: CATCHES Traceback (most recent call last):
+A3,run.ml,code,yes,a refusal removes the older NUMBERS,A1,runner,examples: passes; runner_test: passes; reference: passes
+A4,run.ml,code,yes,"maps sorted by file name: with map_9, map_10 the wrong year is last",A1,runner,examples: passes; runner_test: passes; reference: passes
+A5,run.ml,code,yes,a full disk is not seen,A1,"runner, tested",examples: passes; runner_test: CATCHES WRONG no room for the lines; reference: passes
+A6,run.ml,code,yes,oldest year last,A1,"runner, tested","examples: passes; runner_test: CATCHES WRONG the order of the years b'accepted\nbody 0 1 1 78000150000 13499950000 108263497 1106; reference: CATCHES DIFFERS maps {'maps': [[[3, 3, 3, 2], [4, 255, 2, 2], [2, 3, 0, 4], [13, 4, 4, 2"
+A7,bodies.ml,code,yes,"no end above 1,000,000 pixels",,"run, find_bodies and tally are not total: loops and exceptions are allowed",examples: passes; runner_test: passes; reference: passes
+A8,bodies.ml,code,yes,"no end above 300,000 pixels",A7,not total,examples: no end; runner_test: passes; reference: no end
+A9,program.ml,code,yes,"exception for an input above 100,000 characters",A7,not total,examples: passes; runner_test: passes; reference: CATCHES Traceback (most recent call last):
+A10,zone.ml,code,no,,,,"rejected in zone: File ""zone.ml"", line 35, Error: Refinement could not be proved (counterexample: y = 0Z) File ""zone.ml"", line 15,"
+A11,zone.ml,code,no,,,,"rejected in zone: File ""zone.ml"", line 58, File ""zone.ml"", line 59, Error: Refinement could not be proved (counterexample: a = 0Z) File ""zone.ml"", line 52,"
+A12,zone.ml,code,no,,,,"rejected in zone: File ""zone.ml"", line 60, Error: Refinement could not be proved (counterexample: a = 0Z) File ""zone.ml"", line 52,"
+A13,zone.ml,code,no,,,,"rejected in zone: File ""zone.ml"", line 17, Error: Refinement could not be proved (counterexample: n = 1Z) File ""zone.ml"", line 15,"
+A14,bodies.ml,code,no,,,,"rejected in bodies: File ""bodies.ml"", line 16, Error: Refinement could not be proved (counterexample: i = 0) File ""bodies.ml"", line 14,"
+A15,bodies.ml,code,no,,,,"rejected in bodies: File ""bodies.ml"", line 42, Error: Refinement could not be proved (counterexample) File ""bodies.ml"", line 35,"
+A16,bodies.ml,code,no,,,,"rejected in bodies: File ""bodies.ml"", line 326, Error: Refinement could not be proved (counterexample: m = 1, b = 0) File ""bodies.ml"", line 304,"
+A17,bodies.ml,code,no,,,,"rejected in bodies: File ""bodies.ml"", line 276, Error: Refinement could not be proved (counterexample: k = 1Z, n = 1, i = 0, next = 0) File ""bodies.ml"", line 263,"
+A18,trees.ml,code,no,,,,"rejected in trees: File ""trees.ml"", line 113, Error: Refinement could not be proved (counterexample: w = 10, k = 10Z, n = 10, x = 9) File ""trees.ml"", line 107,"
+A19,program.ml,code,no,,,,"rejected in program: File ""program.ml"", line 110, Error: Refinement could not be proved (counterexample) File ""program.ml"", line 93,"
+A20,outline.ml,code,no,,,,"rejected in outline: File ""outline.ml"", line 15, Error: Refinement could not be proved (counterexample: u = 0Z) File ""outline.ml"", line 5,"
+B1,window_spec.ml,both,yes,29 February 2024 refused as not_a_date,,the laws of leap years do not say that 4k is one,"examples: passes; runner_test: passes; reference: CATCHES DIFFERS window, refused {'first': [2016, 10, 23], 'last': [2016, 2, 29], 'y1': None, 'y2':"
+B2,bodies.ml maps_spec.ml,both,yes,"code 130 is water, and an INSIDE byte of 128 is outside",,"byte is used by definition and laws, and no law says what it is",examples: passes; runner_test: passes; reference: passes
+B3,outline_spec.ml,both,yes,triangle refused as few_corners,,the law about the last corner uses the same helper (same) as the definition,"examples: passes; runner_test: passes; reference: CATCHES DIFFERS body, refused {'parts': [[[['-180.00000000000000000000', '-59.99999999900000000000"
+B4,decimal.ml,both,yes,"""0.5 "" with a space behind is no number: zone of 12,290 instead of 5,445",,laws of the trimming and of the area are not joined: stored_area of a text with spaces is not stated,"examples: passes; runner_test: passes; reference: CATCHES DIFFERS body {'parts': [[[['0.00000000000000000000', '0.00000000000000000000'], ['0.001000"
+B5,decimal.ml decimal_laws.ml,both,yes,a tab counts as a space: the text is read as 0.5,B4,nothing says which texts are no stored area,"examples: passes; runner_test: passes; reference: CATCHES DIFFERS body {'parts': [[[['179.99996969696969696970', '59.99913131313131313131'], ['179.9"
+B6,decimal.ml,both,yes,least 2.5 read as 2 and 1200000.9 as 1200000,,no law says which texts are no whole number,examples: passes; runner_test: passes; reference: passes
+B7,format_.ml,both,yes,a second point after an announced count of 1 is dropped,B6,texts that have to be unreadable,examples: passes; runner_test: passes; reference: passes
+B8,format_.ml,both,yes,a date without a day becomes the first of the month,B6,texts that have to be unreadable,examples: passes; runner_test: passes; reference: passes
+B9,decimal.ml,both,yes,x0 = 78e-401 is read as 0,B6,texts that have to be unreadable,examples: passes; runner_test: passes; reference: passes
+B10,decimal.ml print_laws.ml,both,yes,years +2017 +2017,,the reader of the page accepts a plus and zeros in front,"examples: CATCHES 1:; runner_test: CATCHES WRONG one pixel b'accepted\nbody +0 +1 +1000000 +78000050000 +13499950000 +108263497 +1106; reference: CATCHES DIFFERS maps {'maps': [[[5, 6, 0, 3, 13, 14, 8], [5, 1, 13, 13, 6, 8, 13], ["
+B11,format_.ml,both,yes,"""secnd"" is read as none",B6,texts that have to be unreadable,examples: passes; runner_test: passes; reference: passes
+B12,bodies.ml maps_spec.ml,both,no,,,,"rejected in map_laws: File ""map_laws.ml"", line 111, Error: Refinement could not be proved (counterexample: i = 0) File ""map_laws.ml"", line 106,"
+B13,maps_spec.ml,both,no,,,,"rejected in figure_laws: File ""figure_laws.ml"", line 81, Error: Refinement could not be proved (counterexample: k = 0) File ""figure_laws.ml"", line 70,"
+B14,maps_spec.ml,both,no,,,,"rejected in figure_laws: File ""figure_laws.ml"", line 116, Error: Refinement could not be proved (counterexample: p = 0, q = 0) File ""figure_laws.ml"", line 110,"
+B15,outline_spec.ml,both,no,,,,"rejected in outline_laws: File ""outline_laws.ml"", line 175, Error: Refinement could not be proved (counterexample: dx = 0Z, dy = 0Z) File ""outline_laws.ml"", line 170,"
+B16,zone_spec.ml,both,no,,,,"rejected in zone_laws: File ""zone_laws.ml"", line 43, Error: Refinement could not be proved (counterexample: r = 1Z, u = 1Z, x = 0Z, px = 0Z, y = 0Z, py = 1Z) File ""zone_laws.ml"", line 42,"
+B17,outline_spec.ml,both,no,,,,"rejected in refusal_laws: File ""refusal_laws.ml"", line 159, Error: Refinement could not be proved (counterexample: u = 1Z)"
+B18,window_spec.ml,both,no,,,,"rejected in window_laws: File ""window_laws.ml"", line 26, Error: Refinement could not be proved (counterexample: y = 0Z)"
+B19,outline_spec.ml,both,no,,,,"rejected in refusal_laws: File ""refusal_laws.ml"", line 148, Error: Refinement could not be proved (counterexample: u = 1Z)"
+B20,bodies.ml maps_spec.ml,both,no,,,,"rejected in body_laws: File ""body_laws.ml"", line 96, Error: Refinement could not be proved (counterexample: a = 0) File ""body_laws.ml"", line 93,"
