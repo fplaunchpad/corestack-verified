@@ -91,7 +91,8 @@ let[@def] is_kharif_share (kharif : int iarray) (rain : int iarray) (n : int) (l
   if how_many ((both_present kharif) rain) n < least then q = missing
   else Ratios.is_share Rounding.Nearest Shares.Per_ten_thousand rains kharif rain 0 n missing q
 
-(* {2 Land by number of crops}  The figure goes up to 10^22 / 1, so it is a number without a bound. *)
+(* {2 Land by number of crops}  The product goes up to 10^22 and the share to 10^20, so both
+   are numbers without a bound. *)
 
 module Land = struct
   open Bigint

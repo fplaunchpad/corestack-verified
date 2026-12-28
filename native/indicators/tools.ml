@@ -2,7 +2,7 @@
 
    A list of the rule is the first [n] places of an array [a]. The range [r] says where its real
    values lie, so a value is present when it is [known] in the sense of the library. For the lists
-   of a valid input that is so when it is not [missing] ([Report_laws]). *)
+   of a valid input that is so when it is not [missing] ([Bounds.present_or_missing]). *)
 open Values
 
 let missing : {m : int | m = -1_000_000_000_000} = -1_000_000_000_000

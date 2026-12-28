@@ -1,6 +1,5 @@
-"""Deliberate mistakes. Vox has to reject each, with a proof that fails. Where the code runs the definition,
-a mistake in it can only break a law or an example. Those that pass all proofs are in RUN: there the examples
-that `edges.ml` runs have to fail. Needs `build.sh` first."""
+"""Deliberate mistakes. Vox has to reject each, with a proof that fails. A mistake in a definition that
+the code runs, or one in BOTH, can only break a law or an example. Needs `build.sh` first."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/indicators'
@@ -83,9 +82,39 @@ VOX = {
  'counts the range with both ends': ('report_spec', 'else day_number onset (onset_year true onset n) - day_number', 'else 1 + day_number onset (onset_year true onset n) - day_number'),
  'allows an onset in February': ('report_spec', '0 <= v && between 3 12 (month_of v)', '0 <= v && between 2 12 (month_of v)'),
  'lets the season fall': ('report_spec', '(i = 0 || item season (i - 1) <= v)', '(i = 0 || item season (i - 1) <> v + 5)'),
-}
-RUN = { 'refuses more than two crops a year': ('report_spec', 'crops : {r : Means.small | r.low = 0 && r.high = 30_000} = let r = { low = 0; high = 30_000 }', 'crops : {r : Means.small | r.low = 0 && r.high = 20_000} = let r = { low = 0; high = 20_000 }'),
+ # what is refused
+ 'refuses more than two crops a year': ('report_spec', 'crops : {r : Means.small | r.low = 0 && r.high = 30_000} = let r = { low = 0; high = 30_000 }', 'crops : {r : Means.small | r.low = 0 && r.high = 20_000} = let r = { low = 0; high = 20_000 }'),
  'does not check kharif': ('report_spec', 'list_of water i.kharif i.n && ', ''),
+}
+# The same mistake in the definition and in the code, at every place. The second definition in `plain*.ml` is
+# what stands in the way.
+BOTH = {
+ 'takes 101 times the median': [('tools', 'of_int 100 *', 'of_int 101 *'),
+  ('slope', 'of_int 100 *', 'of_int 101 *'),
+  ('laws', 'of_int 100 *', 'of_int 101 *'),
+  ('plain_slope', 'of_int 100 *', 'of_int 101 *')],
+ 'takes the share of land in tenths of the unit': [('report_spec', 'of_int 1_000_000 * of_int sum', 'of_int 100_000 * of_int sum'),
+  ('report', 'of_int 1_000_000 * of_int sum', 'of_int 100_000 * of_int sum'),
+  ('laws', 'of_int 1_000_000 * of_int sum', 'of_int 100_000 * of_int sum')],
+ 'takes the kharif share in thousandths': [('report_spec', 'Shares.Per_ten_thousand', 'Shares.Per_thousand'),
+  ('report', 'Shares.Per_ten_thousand', 'Shares.Per_thousand'),
+  ('laws', 'Shares.Per_ten_thousand', 'Shares.Per_thousand')],
+ 'gives the mean spell in thousandths': [('report_spec', '(10_000 * Means.sum', '(1_000 * Means.sum'),
+  ('report', '(10_000 * s)', '(1_000 * s)'),
+  ('laws', '(10_000 * Means.sum', '(1_000 * Means.sum')],
+ 'takes the NDVI of the next year': [('report_spec', 'year_sum i (y + 1)', 'year_sum i (y + 2)'),
+  ('report', 'year_sum i (y + 1)', 'year_sum i (y + 2)')],
+ 'takes the total of the year before': [('report_spec', 'storage 0 (y + 1) missing', 'storage 0 y missing'),
+  ('report', 'storage 0 (y + 1) missing', 'storage 0 y missing')],
+ 'leaves out one year fewer': [('report_spec', '(i.n - i.drop)', '(i.n - i.drop + 1)'),
+  ('report', '(i.n - i.drop)', '(i.n - i.drop + 1)'),
+  ('laws', '(i.n - i.drop)', '(i.n - i.drop + 1)')],
+ 'swaps rain and runoff': [('report_spec', 'water i.rain 0 i.n i.least', 'water i.runoff 0 i.n i.least'),
+  ('report', 'water i.rain 0 i.n i.least', 'water i.runoff 0 i.n i.least'),
+  ('laws', 'water i.rain 0 i.n i.least', 'water i.runoff 0 i.n i.least')],
+ 'takes one year of rain for enough': [('report_spec', 'how_many ((both_present kharif) rain) n < least', 'how_many ((both_present kharif) rain) n < 1'),
+  ('report', 'how_many ((both_present kharif) rain) n < least', 'how_many ((both_present kharif) rain) n < 1'),
+  ('laws', 'how_many ((both_present kharif) rain) n < least', 'how_many ((both_present kharif) rain) n < 1')],
 }
 def text(change):  # a list of one is a change at every place, and not only at the first
     return change if isinstance(change, list) else [change]
@@ -112,9 +141,9 @@ if __name__ == '__main__':
     if by != 'accepted': sys.exit('the unchanged files do not pass:\n' + out[:600])
     print('accepted           nothing changed'); bad = 0
     with ThreadPoolExecutor(3) as pool:
-        for want, changes in (('vox', VOX), ('run', RUN)):
+        for want, changes in (('vox', VOX), ('vox', BOTH)):
             for name, by, out in pool.map(one, changes.items()):
                 ok = by == want; bad += not ok
                 where = out.split(':')[0] if by == 'vox' else out.split('\n')[0]
                 print({'vox': 'rejected by Vox   ', 'run': 'fails the examples'}.get(by, by.upper()) + ('' if ok else ' (NOT EXPECTED)'), f'{name} [{where}]' if ok else name + '\n' + out[:400])
-    n = len(VOX) + len(RUN); print(f'{len(VOX)} for Vox and {len(RUN)} for the examples: {n - bad} of {n} as stated'); sys.exit(bad > 0)
+    n = len(VOX) + len(BOTH); print(f'{n - bad} of {n} rejected by Vox, {len(BOTH)} of them the same in definition and code'); sys.exit(bad > 0)
