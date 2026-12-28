@@ -5,8 +5,8 @@
 
 It searches the text of all OCaml and Lean files under native, equations and spec, comments included, and proves nothing. It looks for primitives
 with a stated contract, casts, attributes other than those in use, and in Lean for axioms and for
-new syntax, except a local name for a number. In files of laws it also looks for a function that calls itself and is not marked
-total: it need not end, and then its statement says nothing. Vox refuses such a one inside a proof, but not as the last theorem,
+new syntax, except a local name for a number. In files of laws it also looks for a function that is not marked
+total: it need not end or can raise, and then its statement says nothing. Vox refuses such a one inside a proof, but not as the last theorem,
 which nothing uses. Runners (run.ml) are not proved and may use Marshal. assume_ is a check when the program runs, and only runners
 and tests may have it. Files of others (vendor) and builds are left out."""
 import pathlib, re, sys
@@ -21,6 +21,10 @@ ALLOWED = {  # file: the lines that are allowed there, and why
     'native/cropland/cropland_laws.ml': {'let rec positive (b : {b : number | Bigint.( < ) 0Z b}) (k : {k : int | 0 <=',
         'let rec positive (k : {k : int | 0 <= k}) : {u : unit | Bigint.( < ) 0Z (Outline_exact.power 2Z k)} ='},  # local, in functions marked total, so Vox checks that they end
     'native/source/whole/source_meaning.ml': {'let rec from (n : {n : int | 0 < n && n <= i + 1 && rising b.starts n}) : {u : unit | rising b.starts (i + 1)} ='},  # the same
+    'native/class_areas/told.ml': {'let run_told (j : job) (rows : grid) (k : int) (look : Refusal.wrong) :',
+        'let run_text_told (j : job) (text : Digits.text) (k : int) (look : Refusal.wrong) :'},  # promises for the case that it returns: its step that makes arrays can be without memory, as the README says
+    'native/water_use/told.ml': {'let run_is (text : Digits.text) :'},  # the same
+    'native/source/drought/full_meaning.ml': {'match l with [] -> () | _ :: rest -> if n = k then (let rec ends (l : int list) (k : {k : int | 0 <= k && Cells_spec.holds a l k'},  # local, in a function marked total
     'native/wcs.ml': {'external inflate : string -> bytes -> bool = "esg_inflate"', 'Raster.{grid={w;h;x;y;dx;dy;epsg=4326};pixels=Bytes.unsafe_to_string data}'},                                                          # unpacks a download; not proved
     'native/library/speed.ml': {'let[@inline] value i = Array.unsafe_get inputs (i land 4095)', 'let g : int = Array.unsafe_get codes ((i land 4095) + k) in'},   # measures time only
     'spec/Envspec/Change.lean': {'infix:50 " ⟶ " => Transition.mk'},
@@ -29,7 +33,7 @@ ALLOWED = {  # file: the lines that are allowed there, and why
         "external returns : ('a : immutable_data). ((n : Program.size) -> (v : 'a) @ immutable total -> {r : 'a iarray | Iarray.length r = n})"}}   # the four promises of its README
 ML = re.compile(r'\b(external|assume_?|admit|magic|Obj|Marshal|unsafe_\w+)\b|\{%%?[a-z_.]{2,}|\[%%?[a-z_.]{2,}|\[@++\s*+(?!(?:' + '|'.join(sorted(ATTRIBUTES)) + r')\b)')
 CHECKS = {'run.ml', 'run_uses.ml', 'edges.ml', 'speed.ml'}  # runners and tests
-ENDLESS = re.compile(r'^[ \t]*let rec\b(?![^:=\n]*@ total)', re.M)
+ENDLESS = re.compile(r'\blet(?:\[@(?!def)[^\]\n]*\])?\s+rec\b(?![^:=\n]*@ total)|^(?:let|and)\b(?!\[@def| rec\b|(?: [a-z_]\w*| \(\))\s*[:=](?!.*(?:->|\bfun)))(?!\[@[^\]\n]*\]\s+rec\b)(?![^:=\n]*@ total)', re.M)  # a constant is made when the program starts
 LAWS = re.compile(r'(laws?|told|meaning)\d*\.ml$')
 LEAN = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|macro|macro_rules|syntax|elab|elab_rules|infixl?|infixr|prefix|postfix|notation)\b')
 WHOLE = {'native/voxlean/VoxContract.lean'}  # defines the command that ties Lean to Vox: all of it is trusted, and it looks for axioms itself

@@ -34,6 +34,7 @@ with tempfile.TemporaryDirectory() as t:
     cells = [b[:k] + bytes([x]) + b[k + 1:] for b in [b'\x33\0\0\0'] for k in range(4) for x in range(256)]
     i.write_bytes(file(182, 4, 256, []) + b''.join(cells)); numbers = [int.from_bytes(b, 'little', signed=True) for b in cells]
     check('every byte in a map', (run(i, o), o.read_bytes()), ((0, b'made 4 256\n', False), b''.join((1 if v in forest else 0 if v in other else -1_000_000).to_bytes(4, 'little', signed=True) for v in numbers)))
+    for name, code, call in (('a missing file', 3, (t / 'none', o)), ('other words', 1, ())): check(f'no error channel, {name}', run(*call, stderr=None, preexec_fn=lambda: os.close(2))[0], code)
     # Refused: the file from before stays as it is, and without one there is none.
     good = file(218, 1, 1, [], [0], [1])
     for why, b in (('length', b''), ('entry', file(1, 1, 1, [])), ('grid', file(218, 0, 1, [])), ('argument', file(218, 1, 1, [1], [0], [1])), ('length', good + b'\0'), ('value', file(218, 1, 1, [], [0], [3])), ('row', struct.pack('<11qi', 217, 1, 1, 8, 0, 0, 1, 0, 999, 1000, 1, 1))):

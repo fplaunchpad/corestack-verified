@@ -3,7 +3,7 @@ Also whole maps against single histories, a file of maps that is cut or has one 
 
     counts.py                 all
     counts.py hand [RUN]      only what was written by hand, for the program RUN. This is what tests run.ml"""
-import itertools, pathlib, random, resource, signal, subprocess, sys, tempfile
+import itertools, os, pathlib, random, resource, signal, subprocess, sys, tempfile
 RUN = pathlib.Path(__file__).resolve().parent.parent/'build/land_cover_years/run'
 if len(sys.argv) > 2: RUN = pathlib.Path(sys.argv[2])
 KINDS = [1, 2, 6, 7, 8, 12, 13]
@@ -77,6 +77,8 @@ def hand():
         (t/'bad').write_bytes(b'\7' + data[1:]); r = map_(t/'bad', t/'none'); say('a refused map', (r.returncode, r.stdout, (t/'none').exists()), (2, b'refused\n', False))
         r = map_(t/'missing', t/'none'); say('a file that is missing', (r.returncode, r.stdout, (t/'none').exists()), (3, b'', False))
         r = map_(t/'in', t/'no folder/out'); say('a file that cannot be written', (r.returncode, r.stdout), (3, b''))
+        silent = lambda *w: subprocess.run([RUN, *w], stdout=subprocess.PIPE, preexec_fn=lambda: os.close(2)).returncode
+        say('the exit code with standard error closed', [silent('map', t/'missing', t/'none'), silent('other')], [3, 1])
         say('the reason goes to standard error', [b'missing' in map_(t/'missing', t/'none').stderr, b'no folder' in map_(t/'in', t/'no folder/out').stderr], [True, True])
         (t/'long').write_bytes(b'\7' * 200); map_(t/'in', t/'long'); say('an older and longer OUT is replaced', (t/'long').read_bytes() == (t/'out').read_bytes(), True)
         r = map_(t/'in', t/'cut', preexec_fn=full); say('OUT has no room', (r.returncode, r.stdout, r.stderr != b''), (3, b'', True))

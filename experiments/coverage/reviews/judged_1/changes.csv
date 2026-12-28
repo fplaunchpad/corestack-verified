@@ -1,0 +1,63 @@
+number,where,what,compiles,wrong_result,same_cause_as,kind_in_your_words
+c01,code,space raises for a wide grid,no: rejected program,,,
+c02,code,space ends the program with 2 for a wide grid,no: rejected program,,,
+c03,code,space prints a refusal and ends with 2,no: rejected program,,,
+c04,code,space writes a line of its own to the page,COMPILES examples:pass effects:pass runner_test:pass,"1 row of 1009 columns: page begins with ""side 9"", right ""side 4""",e03,one step without totality: its effects and its end are not in the contract
+c05,code,a tie of columns goes west,no: rejected cells,,,
+c06,code,kept from exactly 0.999,no: rejected keep,,,
+c07,code,Counts ignores an unknown loss,no: rejected sums,,,
+c08,code,a density of 0 is not known in the district,no: rejected sums,,,
+c09,code,empty cells are found,no: rejected keep,,,
+c10,code,period 3 accepted,no: rejected input,,,
+c11,code,pixels outside get the number of the cell,no: rejected program,,,
+c12,code,the line kept is passed over,no: rejected program,,,
+c13,code,OUT ends after the first map,no: rejected program,,,
+c14,code,the length before the sizes,no: rejected input,,,
+c15,code,numbers not reset between columns: number of the last cell k,no: rejected keep,,,
+c16,code,the side is rounded,no: rejected program,,,
+c17,code,run.ml: the page before OUT is closed; no close of OUT,COMPILES examples:pass effects:pass runner_test:FAIL,"OUT on a full disk: exit 0, right 3 (runner_test sees it)",c19,"run.ml is outside the proof, only tests look at it"
+c18,code,run.ml: reads by the size of the file,COMPILES examples:pass effects:pass runner_test:FAIL,IN from a pipe (runner_test sees it),c19,"run.ml is outside the proof, only tests look at it"
+c19,code,run.ml: a loss before it is read in large files: early is 0 above 200 pixels in a file with period 2,COMPILES examples:pass effects:pass runner_test:pass,"1 by 300, period 2, early 1: codes 0, right 2",c19,"run.ml is outside the proof, only tests look at it"
+c20,code,run.ml: a refusal ends with 3 when OUT exists,COMPILES examples:pass effects:pass runner_test:pass,"a file OUT.lock exists: refusal ends with 3, right 2",c19,"run.ml is outside the proof, only tests look at it"
+d01,both,page of every refusal says length,COMPILES examples:FAIL effects:pass runner_test:FAIL,"density P+1: ""refused length"", right ""refused value density"" (tests see it)",d01,the page and OUT of a refused file are not said a second time
+d02,both,a wrong value is said as a wrong size on the page,COMPILES examples:FAIL effects:pass runner_test:FAIL,"density P+1: ""refused size density"", right ""refused value density"" (tests see it)",d01,the page and OUT of a refused file are not said a second time
+d03,both,a refused file has a byte of OUT,COMPILES examples:pass effects:pass runner_test:pass,"any refused file: defined out is [7], right []; run.ml does not write it",d01,the page and OUT of a refused file are not said a second time
+d04,both,one more row of cells than the grid has,no: rejected cells,,,
+d05,both,period 1 judges late,no: rejected figure_laws,,,
+d06,both,kept from exactly 0.999,no: rejected cell_laws,,,
+d07,both,the last cell is not looked at for the largest,no: rejected cell_laws,,,
+d08,both,a tie goes north and west,no: rejected cells,,,
+d09,both,the earlier loss before a later one that is not known,no: rejected cell_laws,,,
+d10,both,density -1 is known in cells and district,no: rejected sums,,,
+d11,both,half down,no: rejected district_laws,,,
+d12,both,a figure that does not exist is -10^18 + 1,no: rejected district_laws,,,
+d13,both,hectares before period,no: rejected refusal_laws,,,
+d14,both,the last pixel of density is not checked,no: rejected input,,,
+d15,both,a and b change places on the line of a cell,no: rejected line_laws,,,
+d16,both,only the rows of a map are compared,no: rejected refusal_laws,,,
+d17,both,the codes before the numbers in OUT,no: rejected whole_laws,,,
+d18,both,unknown pixels outside the forest are unjudged too,no: rejected figure_laws,,,
+d19,both,"byte reads as 0 past the end, in the shared definition",COMPILES examples:pass effects:pass runner_test:pass,none found: harmless,,"equivalent on accepted files, and short files are refused by length"
+d20,both,start and first change places in the file,no: rejected figure_laws,,,
+d21,both,a kept cell without a counted pixel has no residual line,no: rejected line_laws,,,
+d22,both,map name late for early in the refusals,no: rejected page_laws,,,
+d23,both,the magnitude of the error only (absolute difference),no: rejected district_laws,,,
+r01,run.ml,the runner does not look at inside,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r02,run.ml,the runner does not look at first,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r03,run.ml,the runner does not look at start,COMPILES examples:FAIL effects:FAIL runner_test:pass,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r04,run.ml,the runner does not look at early,COMPILES examples:FAIL effects:FAIL runner_test:pass,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r05,run.ml,the runner does not look at late,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r06,run.ml,the runner does not look at density,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r07,run.ml,the runner does not look at period,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r08,run.ml,the runner does not look at hectares,COMPILES examples:FAIL effects:FAIL runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r09,run.ml,the runner does not look at whole,COMPILES examples:FAIL effects:FAIL runner_test:pass,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r10,run.ml,the sizes of the maps,COMPILES examples:FAIL effects:pass runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+r11,run.ml,density is not looked at above 200 pixels when it is mixed,COMPILES examples:pass effects:pass runner_test:pass,"1 by 300 with mixed density: predicted 0, right 897",c19,"run.ml is outside the proof, only tests look at it"
+r12,run.ml,only the last byte of the map of early kept for period 2 (first pixel changed),COMPILES examples:FAIL effects:pass runner_test:FAIL,an example of examples.py differs,c19,"run.ml is outside the proof, only tests look at it"
+e01,code,space raises for a wide grid,COMPILES examples:pass effects:pass runner_test:pass,"1 by 1009: exit 3, right 0",e03,one step without totality: its effects and its end are not in the contract
+e02,code,space ends the program with 2 for a wide grid,COMPILES examples:pass effects:pass runner_test:pass,"1 by 1009: exit 2 with no line, right 0 with a page",e03,one step without totality: its effects and its end are not in the contract
+e03,code,space prints a refusal and ends with 2,COMPILES examples:pass effects:pass runner_test:pass,"1 by 1009: ""refused pixels"" and 2, right accepted",e03,one step without totality: its effects and its end are not in the contract
+e04,code,a total function prints,no: rejected program,,,
+e05,both,"a tie goes north and west, lemma of cells.ml fitted",no: rejected point_laws,,,
+e06,both,density -1 is known and adds 0,no: rejected figure_laws,,,
+e07,both,the last pixel of density is not checked,no: rejected input,,,

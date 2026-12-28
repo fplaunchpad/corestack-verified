@@ -131,7 +131,7 @@ type read = Nothing"""), (P, '      | Years (years, e) ->\n', '      | Years (ye
 RUN = {
  'the exit code is forgotten': [('run', 'flush stdout; r.code', 'flush stdout; 0')], 'only the first line is read': [('run', 'In_channel.input_all stdin', 'Option.value (In_channel.input_line stdin) ~default:""')],
  'only the first page is written': [('run', 'r.pages;', '(match r.pages with p :: _ -> [p] | [] -> []);')], 'a missing value is written as -9999': [('run', '(Program.show l.numbers)', '(Program.show (List.map (fun v -> if v = -1_000_000_000_000 then -9999 else v) l.numbers))')],
- 'the names are left out': [('run', 'output_string out l.name;', '')], 'no message': [('run', 'List.iter (write stderr) r.message;', '')], 'the message goes to standard output': [('run', 'write stderr', 'write stdout')],
+ 'a closed error channel ends with 2': [('run', 'try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')], 'the names are left out': [('run', 'output_string out l.name;', '')], 'no message': [('run', 'List.iter (write stderr) r.message;', '')], 'the message goes to standard output': [('run', 'write stderr', 'write stdout')],
  'the last character is lost': [('run', 'List.init (String.length bytes)', 'List.init (max 0 (String.length bytes - 1))')],
  'gives up above 100,000 numbers': [(P, '  | Some n -> run_in', '  | Some n when n <= 100_000 -> run_in'), (P, '  | None -> raise', '  | _ -> raise')],
  'seven bits of a byte': [('run', 'Char.code bytes.[i]', 'Char.code bytes.[i] land 127')], 'character 11 is a blank': [('run', 'Char.code bytes.[i]', "Char.code (if bytes.[i] = '\\011' then ' ' else bytes.[i])")],

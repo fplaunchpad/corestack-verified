@@ -5,6 +5,10 @@
      run map IN OUT       a whole map
 
    Ends with 0; with 2 when the map is refused; with 3 when a file cannot be read or written or the stack is full; with 1 for other words. *)
+
+(* When nobody reads the error channel, or it is closed, the message is lost and the exit code stays. *)
+let say message = try prerr_endline message with _ -> close_out_noerr stderr
+
 let put ch = List.iter (fun v -> output_char ch (Char.chr v))
 
 let lines s =
@@ -31,6 +35,6 @@ let () =
          let ch = open_out_bin out in
          map s job ch; close_out ch;
          Printf.printf "%d pixels, %d years\n" job.pixels job.years; close_out stdout)
-    | _ -> prerr_endline "run lines | run map IN OUT"; exit 1)
-  with Sys_error why -> prerr_endline why; close_out_noerr stdout; exit 3
-    | Stack_overflow -> prerr_endline "no stack left"; exit 3
+    | _ -> say "run lines | run map IN OUT"; exit 1)
+  with Sys_error why -> say why; close_out_noerr stdout; exit 3
+    | Stack_overflow -> say "no stack left"; exit 3

@@ -100,6 +100,7 @@ def files():
     call('answers', one, 3, 5); call('areas', lines([[1, 1]]), 3, 0); IN.unlink(); OUT.write_bytes(b'old'); call('answers', None, 3); same(OUT.read_bytes(), b'old', 'the output after a missing input'); IN.mkdir(); call('answers', None, 3); IN.rmdir()
     OUT.unlink(); OUT.mkdir(); call('answers', one, 3); OUT.rmdir(); IN.write_text(one)
     r = os.open(IN.parent, os.O_RDONLY); w = subprocess.run([RUN, 'answers', IN, OUT], stdout=r, stderr=subprocess.PIPE); same(w.returncode, 3, 'no standard output')
+    for words, code in ((['answers', IN.with_name('none'), OUT], 3), (['other'], 1)): same(subprocess.run([RUN, *words], stdout=subprocess.PIPE, preexec_fn=lambda: os.close(2)).returncode, code, f'no error channel, {words[0]}')
 
 def one_file():
     # IN and OUT are one file, and IN is a pipe that gives more than it can hold at once

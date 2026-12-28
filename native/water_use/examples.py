@@ -107,6 +107,7 @@ raw('1500 pixels', '\n'.join(say(numbers(2022, [year(aet=k)])) for k in range(15
 raw('1500 refused', b'0 0 0 0 0 0 0 0 0 0 0\n' * 1500, lambda r: (r.returncode, lines(r)[:-1]) == (0, [l for k in range(1500) for l in (f'pixel {k + 1}', 'refused')]) or 'wrong lines')
 raw('message', (good + ' 5').encode(), lambda r: r.stderr == said(132, 133) or r.stderr); raw('message for nothing read', b'x', lambda r: r.stderr == said(0, 0) or r.stderr); raw('no message', good.encode(), lambda r: r.stderr == b'' or r.stderr)
 with open(os.devnull) as closed: raw('nowhere to write', good.encode(), lambda r: (r.returncode, r.stderr[:9]) == (3, b'no answer') or r, stdout=closed)
+with open(os.devnull) as closed: raw('nowhere to write, and no error channel', good.encode(), lambda r: r.returncode == 3 or r, stdout=closed, stderr=None, preexec_fn=lambda: os.close(2))
 check('MAI of 10^11', y0('mai'), [10**11] * 12, year(aet=100_000, pet=1)); check('WUE of 7.7 10^9', y0('wue'), [7_712_832_000] * 12, year(aet=1, ndvi=1_000_000))
 for n, g in ((941_934, 7_712_818), (941_935, 7_712_827), (941_936, 7_712_832), (10**6, 7_712_832)): growth(f'leaf cap {n}', g, ndvi=n)
 asked = [w for w in want if w[1]]
