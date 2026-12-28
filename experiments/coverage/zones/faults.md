@@ -4,6 +4,8 @@ At `d5cdc25d`. "Known" was looked up in `reference/findings/findings.csv` and in
 
 ## Not known before
 
+Posted: 1 as [#994](https://github.com/fplaunchpad/core-stack-backend/issues/994), 2 as [#995](https://github.com/fplaunchpad/core-stack-backend/issues/995), 3 as [#998](https://github.com/fplaunchpad/core-stack-backend/issues/998) with a fix (#1000), and 4 as [#997](https://github.com/fplaunchpad/core-stack-backend/issues/997) with a fix (#999).
+
 ### 1. A water body of more than 615 ha gets a zone that is smaller than itself
 
 `computing/zoi_layers/zoi_local.py:193-199`, `zoi1.py:88-112`, `waterrejuvenation/utils.py:758-782`. The radius grows with the logarithm of the area and the zone is a circle around the centre, water included.

@@ -1,6 +1,6 @@
 # Evapotranspiration, rain and wells: what looks wrong in CoRE Stack
 
-Revision `d5cdc25d`. "New" means found neither in `reference/findings/findings.csv` nor in the 567 issues of our fork on 28 December 2026. Nothing was posted. The runs are in [runs](runs).
+Revision `d5cdc25d`. "New" means found neither in `reference/findings/findings.csv` nor in the 567 issues of our fork on 28 December 2026. Posted since: 1 as [#993](https://github.com/fplaunchpad/core-stack-backend/issues/993) and 2 as [#996](https://github.com/fplaunchpad/core-stack-backend/issues/996). The runs are in [runs](runs).
 
 ## New
 
