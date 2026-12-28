@@ -192,3 +192,22 @@ The two checks before: the full Sentinel series tells cropped from fallow better
 2. A person looks at the first 20 fields of D in each region without knowing the ranking: errors of the map or of the survey?
 3. B+ fixed in a protocol before a survey that we have not seen.
 4. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.
+
+## Why does the map miss winter mustard?
+
+A look at the cause, made after the results above and without a protocol, 28 December 2026. Uttar Pradesh, 2021-22, one pixel in the middle of each surveyed field, and only the 1,990 pixels that both published maps call cropland. `mustard.py` runs CoRE Stack's own code for the greenness series on Earth Engine and then takes the nearest of its 41 curves. That gives the published class at 95% of the pixels.
+
+**The choice is made on the whole year.** The code takes the curve with the least sum of squared differences over 23 dates, July to June. Only one of the 37 curves in use is a crop in winter alone, and 5 are a crop in the monsoon alone. A field with a modest winter crop fits a curve with one monsoon crop best, as most of the dates are outside the winter. With the same curves and only the dates from November to April:
+
+| called "no winter crop" | wheat (1,324) | mustard (376) | fallow in the survey (290) | wheat from fallow, AUC | mustard from fallow, AUC |
+|---|---|---|---|---|---|
+| whole year, as in the code | 21% | 40% | 48% | 0.69 | 0.54 |
+| November to April | 2% | 14% | 17% | 0.77 | 0.55 |
+
+So the winter dates alone order wheat and fallow better. **They do not help with mustard**: fewer mustard fields are missed only because nearly every field is then called cropped.
+
+**Mustard hardly differs from the fallow fields in greenness.** The median peak is 0.51 for mustard, 0.47 for fallow and 0.58 for wheat. No measure of greenness that we tried gets above 0.60. With all twelve months of Sentinel-2 and training on the survey it is 0.72 (0.68 to 0.76), against 0.67 (0.61 to 0.73) from the position alone, and 0.84 for wheat (`mustard_apart.py`). Why the fields that the survey calls fallow are green in February is not known: other plants, a neighbour's crop in the pixel, a wrong place or a wrong answer would all look like this.
+
+**Clouds are not the cause, though they are in the series.** From 25 January to 9 February 2022, 84% of the Landsat 8 looks and 98% of the Sentinel-2 looks that the code keeps are cloudy by a better mask (`clouds_january.py`, 150 fields). The median greenness for those dates is 0.04 in the middle of the season. With both masks corrected, more is missed: 47% of mustard, 28% of wheat, 53% of fallow. Correcting Sentinel-2 alone gives 35%, 19% and 46%. The class changes with the clouds, but not towards the survey.
+
+**What this does not show.** One state and one year, one pixel a field, and rules chosen after seeing the data. The dates from November to April are not a proposed correction: they call 83% of the fallow fields cropped.

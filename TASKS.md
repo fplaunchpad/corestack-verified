@@ -37,9 +37,9 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Repair after the third review: [the area that two shapes share](native/overlaps/README.md). The review found a wrong figure: cropping intensity ignores the unit `per` of a map.
-- Second review: [the stress of rain and fire on a forest](native/hazards/README.md) (11 calculations), version 2.
-- Repair after the first review: [maps of trees, patches and fringes](native/trees/README.md) (10). Version 1 agrees with the second program. The second programs are done ([forest](reference/hazards/README.md), [trees](reference/trees/README.md)).
+- Checks of version 4, after the third review: [the area that two shapes share](native/overlaps/README.md). The review found a wrong figure: cropping intensity ignores the unit `per` of a map.
+- Last repair after the second review: [the stress of rain and fire on a forest](native/hazards/README.md) (11 calculations), version 2.
+- Checks of version 2, then the second review: [maps of trees, patches and fringes](native/trees/README.md) (10). Version 1 agreed with the second program. The second programs are done ([forest](reference/hazards/README.md), [trees](reference/trees/README.md)).
 - Next, as the zones are done: the proof of [what a water body or a point lies near](experiments/coverage/zones/rule_2.md).
 
 ### Waiting on others
