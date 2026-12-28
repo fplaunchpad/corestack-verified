@@ -63,6 +63,43 @@ All these intervals overlap.
 
 The runs were exploratory: we saw the scores before a protocol was written.
 
+## Finding the errors of the map: the run of the protocol
+
+[protocol.md](protocol.md) was committed before this run. `errors.py`, 28 December 2026, TESSERA for all 5,551 fields. Errors of map v4 among the fields checked first, without rice and sugarcane; squares of 20 km held out, with a gap of 5 km.
+
+| First 250 fields | Odisha | Bihar | Rajasthan | Uttar Pradesh |
+|---|---|---|---|---|
+| fields / errors | 1093 / 933 | 644 / 153 | 839 / 75 | 2683 / 938 |
+| R, random | 213 | 59 | 22 | 87 |
+| V, v3 against v4 | 235 | 42 | 28 | 72 |
+| M, map near one half | 163 | 73 | 44 | 119 |
+| P, position | 248 | 63 | 14 | 144 |
+| B, Sentinel-2 indices | 244 | 109 | 57 | 134 |
+| D, TESSERA 2021 and 2022 | 249 | 105 | 64 | 196 |
+| C, TESSERA trained on the map | 167 | 96 | 42 | 117 |
+
+**The question that decides, Uttar Pradesh:** D finds 62 errors more than B (95% from 37 to 94). It is above random by 109 (66 to 151), above V by 124 (92 to 172) and above position by 52 (6 to 97).
+
+**But B was weak.** `stronger.py` is not in the protocol and was written after the result was seen. It gives Sentinel all six bands and Sentinel-1 beside the indices (B+), and divides the squares in five ways. Mean errors among 250:
+
+| | B | B+ | D | D and B+ | TESSERA 2022, nine pixels a field | position | random |
+|---|---|---|---|---|---|---|---|
+| Uttar Pradesh | 154 | 188 | 192 | 199 | 174 | 146 | 87 |
+| Bihar | 105 | 99 | 97 | 98 | 98 | 48 | 59 |
+
+The division fixed in the protocol was the one in which B did worst (134 of 134 to 172).
+
+**What follows**
+
+- **A model trained on some surveyed fields finds the errors of the map at about twice the rate of chance** in Uttar Pradesh, and nearly that in Bihar. This holds for Sentinel and for TESSERA.
+- **TESSERA does as well as a full Sentinel series, and we do not see that it does better.** It gets there without choosing bands, months or a cloud mask.
+- **Disagreement of versions 3 and 4 is no guide to the errors of version 4** in Bihar and Uttar Pradesh: it finds fewer than chance.
+- **TESSERA trained on the map, without a survey, gives up much of this.** The labels matter.
+- **Trained in the other three regions,** D and B are alike in Uttar Pradesh (199 and 209) and D is no better than chance in Bihar (67 against 59).
+- In Odisha 85% of the fields count as errors, all rankings are near the ceiling, and the map and the survey probably mean different things by a crop. Nothing should be read from it.
+
+The other tables (all fields, map v3, regions held out) are printed by `errors.py`.
+
 ## Limits
 
 - The survey's dates are not documented. Wheat is greenest in February 2022, which fits rabi 2021-22. Other winters were not compared.
@@ -74,15 +111,13 @@ The runs were exploratory: we saw the scores before a protocol was written.
 ## Blockers
 
 - **TESSERA v2** has no published data for India in 2021 or 2022. Its scores here are a control and say nothing about v2.
-- **TESSERA v1.1 for all fields** is about 600 MB a year. It waits for a yes.
+- **TESSERA v1.1 for all fields** was read on 28 December: 2021 and 2022, 1.17 GB, `fetch_all.py`. The pieces agree with the first fetch in 400 pixels.
 - **Change and impact:** one survey season, no dates of ponds.
 - **HFN Maps** gives outlines from imagery of 2025-26 and shows no crop labels by plot. It is not used.
 
 ## Plan, not run
 
-1. Write down before scoring: errors are survey against map; the score is errors found for 50, 100, 250 and 500 fields checked, within each region.
-2. Rank by D, C, B and P, against random choice and v3 against v4.
-3. Larger folds with a gap between them, and whole regions held out.
-4. TESSERA 2021 and 2022 together, and each alone.
-5. Sugarcane and rice apart, and the survey's winter tested against its neighbours.
-6. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.
+1. The survey's winter tested against its neighbours, with TESSERA and Sentinel of 2019-20 and 2020-21: does the right year do better? Without this no claim about the season.
+2. A person looks at the first 20 fields of D in each region without knowing the ranking: errors of the map or of the survey?
+3. B+ fixed in a protocol before a survey that we have not seen.
+4. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.

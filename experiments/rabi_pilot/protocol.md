@@ -48,4 +48,4 @@ Beside it, D is compared with R, V and P in the same way. If D is not above P, w
 
 ## Changes after the first run
 
-None.
+None to the scores above. `stronger.py` was added after the first run, because B had fewer inputs than D. It is exploratory.
