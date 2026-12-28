@@ -6,6 +6,13 @@
    run cases FILE                                        made-up outlines, for the tests
 
    The corners are those of the shapefile LAYER, or with json those of WATERSHEDS. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 open Outline_answer
 

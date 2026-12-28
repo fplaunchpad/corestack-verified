@@ -26,6 +26,13 @@
    `labels` gives the labels of [native/terrain] from the landforms FROM of 30 m. OWN.json and OWN.bin have the windows on
    the grid of FROM, of which only the place, the areas and the outline are read. COVER.json and COVER.bin have the
    land cover by year. The other arguments and the table are those of `native/terrain/run.ml`. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 open Grid_spec
 

@@ -5,6 +5,13 @@
    which pixels are inside a watershed, the area of a pixel of each row, the soil code and
    the slope of a pixel, reading the files, taking the numbers of each watershed out of
    them, and writing. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 let ints n f = (Iarray.init : int -> local_ (int -> int) -> int iarray) n f
 
 (* {1 Input} *)

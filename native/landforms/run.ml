@@ -11,6 +11,13 @@
    the window are used where the rule needs them. RINGS: 5,10,62,67. CLIP: zone or all, what the rings see. LIMIT: relief,
    or thousandths of a deviation. Writes OUT.classes (bytes, 0 where no zone is), OUT.slopes (bytes),
    OUT.small and OUT.large (64-bit, micrometres), and prints a line for each zone. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 open Landforms_spec
 open Landforms

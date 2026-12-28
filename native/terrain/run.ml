@@ -15,6 +15,13 @@
    unit 10000`. Each other line has a name and whole numbers: `terrain`, `plains` and `slopes` a
    centre in hundredths of a percent, in the order of the labels; `with_plains` and `with_slopes`
    the terrain labels whose plains or slopes get a label. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 open Terrain_spec
 open Terrain_zone

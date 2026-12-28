@@ -3,6 +3,13 @@
    Reads the raster and the polygons, gives every pixel its code, and hands the
    rows to the proved code. Which pixels belong to a watershed and how large a
    row's pixels are is decided here, outside the proof. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 
 (* Ground area of the pixels of a row, in square metres. *)

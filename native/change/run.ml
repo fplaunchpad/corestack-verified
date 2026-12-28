@@ -2,6 +2,13 @@
 
    Reads six yearly maps and the polygons, places the pixels, and hands the rows to the
    proved code. Reading, placing and writing are outside the proof. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 
 let theme (t : int) : Change_spec.theme = if 0 <= t && t <= 5 then t else failwith "theme"

@@ -1,6 +1,13 @@
 (* Runs the joined stages on the arrays of reference/inputs.
    Usage: run INPUTS TIMES WORKERS [OUT]. TIMES repeats the watersheds. Not proved: reading the files, taking
    the numbers of each watershed out of them, adding up its class areas, and writing. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 let read dir name wide =
   let s = In_channel.with_open_bin (Filename.concat dir (name ^ ".bin")) In_channel.input_all in
   if wide then Array.init (String.length s / 8) (fun i -> Int64.to_int (String.get_int64_le s (8 * i)))

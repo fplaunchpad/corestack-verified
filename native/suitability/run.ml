@@ -3,6 +3,13 @@
 
    run IN OUT   All numbers are 32 bits, little-endian. [Format] says what the numbers of IN
    mean, and [Written] what those of OUT mean. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Spec
 
 let () = Gc.set { (Gc.get ()) with space_overhead = 200 }

@@ -8,6 +8,13 @@
    those of WATERSHEDS. SOURCES.json is written by prepare.py, and INPUTS is the folder of
    reference/inputs. The watersheds of LAYER and those of INPUTS are both taken in the order of
    their names, and the proved code refuses a pair with two names. *)
+
+(* Writes what is left in the buffer before it closes the file, so that a full disk is an error and no cut file is taken for a whole one. *)
+module Out_channel = struct
+  include Out_channel
+  let with_open_bin path f = with_open_bin path (fun ch -> let r = f ch in flush ch; r)
+end
+
 open Printf
 open Stages
 open Shared_whole
