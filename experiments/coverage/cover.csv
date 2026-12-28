@@ -222,7 +222,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 220,weighted-suitability-overlay,plantation,proved,E,more general,1
 221,final-suitability-class,plantation,proved,E,more general,1
 222,distance-to-feature-raster,plantation,proved,completions,absent,1
-223,terrain-slope-aspect,plantation,open,,absent,1
+223,terrain-slope-aspect,plantation,proved,sites,absent,1
 224,mean-ndvi-and-modal-lulc,plantation,partly,,partly,1
 225,site-suitability-patch-score,plantation,proved,E,more general,1
 226,sensor-harmonisation-to-etm,plantation,outside,,outside,1
@@ -231,17 +231,17 @@ number,id,area,status,pipeline,needs,only_earth_engine
 229,ndvi-linear-time-interpolation,plantation,outside,,outside,1
 230,site-ndvi-series,plantation,outside,,outside,1
 231,site-lulc-area-histogram,plantation,outside,,outside,1
-232,site-property-summary,plantation,open,,more general,1
+232,site-property-summary,plantation,proved,sites,more general,1
 233,aridity-class,plantation,proved,E,more general,1
 234,aspect-direction-class,plantation,proved,E,more general,1
 235,profile-ranges-to-intervals,plantation,partly,E,more general,0
-236,profile-classes-to-codes,plantation,open,,more general,0
+236,profile-classes-to-codes,plantation,proved,sites,more general,0
 237,profile-theme-weights,plantation,proved,E,more general,0
 238,kml-site-area,plantation,open,,partly,0
 239,soil-health-land-cover-mask,"soil health, soil type",partly,,partly,0
-240,nutrient-zonal-statistics,"soil health, soil type",open,,partly,0
+240,nutrient-zonal-statistics,"soil health, soil type",proved,sites,partly,0
 241,crop-and-tree-cover-area,"soil health, soil type",proved,class_areas,more general,0
-242,soil-property-zonal-summary,"soil health, soil type",open,,partly,0
+242,soil-property-zonal-summary,"soil health, soil type",proved,sites,partly,0
 243,tehsil-gap-closing,farm boundaries,open,,absent,0
 244,farm-duplicate-resolution,farm boundaries,open,,absent,0
 245,aez-zone-overlap-selection,farm boundaries,proved,overlaps,partly,0

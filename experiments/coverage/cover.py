@@ -57,6 +57,7 @@ for i in '''drought-week-counts seasonal-indicator-mode drought-causality'''.spl
 for i in '''equal-area-25m-resample forest-edge-distance deforestation-and-change-maps median-risk-threshold rescaled-geometric-classes dem-slope-degrees'''.split(): where[i] = ('proved', 'forest_maps')
 for i in '''mosaic-aet-pet-zones crop-intensity-aet-correction moisture-adequacy-index kharif-drought-return-period-and-intensity kharif-drought-type'''.split(): where[i] = ('proved', 'farm_water')
 for i in '''missing-value-sentinels cropping-degradation-area tree-cover-change-indicators class-code-lookup mean-landcover-percent upstream-count-and-fire low-nutrient-area mean-tree-cover-area stream-length-total cropping-intensity-sheet drought-label-counts'''.split(): where[i] = ('proved', 'report_indicators')
+for i in '''terrain-slope-aspect site-property-summary profile-classes-to-codes nutrient-zonal-statistics soil-property-zonal-summary'''.split(): where[i] = ('proved', 'sites')
 PARTLY = {136, 140, 142, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

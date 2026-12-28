@@ -1,9 +1,12 @@
 """Checks the proofs about ../bounds_spec.ml: python3 -I lean/check.py [keep] [NAME=PATH ...]. Takes no network.
 Lean is the one in .elan of the home that the system has for this user, not of HOME, and has to have the known checksum. It gets no settings but
-LEAN_PATH. No file but Defs.lean may define a name that is translated, or change how a text is read: see `refused`.
+LEAN_PATH.
 The definitions of ../../ground/ground_spec.ml and after them those of ../bounds_spec.ml are written in Lean by ../../ground/lean/translate.py as
-Defs.lean. Bounds.lean speaks of those, with Ellipsoid.lean and Ground.lean of ../../ground/lean, and Results.lean says word for word what has to be
-proved. The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to build/sites_lean/mathlib (about 3 GB),
+Defs.lean. Asked.lean says of those, word for word, what has to be proved, and is compiled before any file of the proofs. Bounds.lean has the
+proofs, with Ellipsoid.lean and Ground.lean of ../../ground/lean, and Results.lean joins them to the statements. Look.lean is a program that then reads
+the compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file
+of the proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
+The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to build/sites_lean/mathlib (about 3 GB),
 and removed at the end unless `keep` is given. NAME=PATH takes another file for one of ours, and out=PATH another folder, for breaks.py."""
 import hashlib, os, pathlib, pwd, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; ground = root/'native/ground'
@@ -16,8 +19,8 @@ tools = home/'.elan/toolchains'/version/'bin'; VOX = os.environ.get('VOX', root/
 LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', '6b8cc538f837fcea980a7a95d29c53d2921da09c20aae2cfc599888f43be86cf'
 # The compiler reads bounds_spec.ml for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
 READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
-PLAIN = {'propext', 'Classical.choice', 'Quot.sound'}
-FILES = {'Ellipsoid': ground/'lean/Ellipsoid.lean', 'Ground': ground/'lean/Ground.lean', 'Bounds': here/'Bounds.lean', 'Results': here/'Results.lean'}
+STATEMENTS = ['Asked.faces_some', 'Asked.aspect_right', 'Asked.aspect_clear', 'Asked.aspect_one', 'Asked.aspect_allowed', 'Asked.aspect_free']
+FILES = {'Asked': here/'Asked.lean', 'Ellipsoid': ground/'lean/Ellipsoid.lean', 'Ground': ground/'lean/Ground.lean', 'Bounds': here/'Bounds.lean', 'Results': here/'Results.lean'}
 # translate.py reads `&&` and comparisons in a definition that is true or false. bounds_spec.ml also has `||`, `not` and such definitions in others:
 # these four changes, in a copy, make it read them. Where a truth is asked for, a name that stands for a number is refused as before.
 MORE = [("pathlib.Path(__file__).resolve().parents[2]", f"pathlib.Path({str(root/'native')!r})"),
@@ -43,14 +46,16 @@ def checksum(top, *patterns):
 MADE = r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|partial|unsafe|local|scoped|public|meta)\s+)*(?:def|abbrev|theorem|lemma|opaque|structure|class|inductive|irreducible_def|alias)\s+([^\s:({\[]+)'
 # Of the names that ground/lean gives to real numbers, these are the ends of translated names too. They stand in the space Ground and not in Ground.Vox.
 OURS = {'Ground': {'angle', 'pixel', 'radius'}, 'Ellipsoid': {'zone'}}
+NOTATION = r'^local notation "(?:K|e2)" => [^"\n]*$'
 def refused(name, text, names):
-    """What in one of our files could make Results.lean speak of something else than the translated definitions."""
-    text = re.sub(r'/-.*?-/|--[^\n]*', '', text, flags=re.S)
+    """What in one of our files could change how a text is read, or give a translated name another meaning."""
+    text = re.sub(r'/-.*?-/|--[^\n]*', '', re.sub(NOTATION, '', text, flags=re.M), flags=re.S)
     for m in re.finditer(MADE, text, re.M):
-        if (last := m[1].split('.')[-1].strip('«»')) in names - OURS.get(name, set()): return f'{name}.lean defines {m[1]}, and {last} is a translated name'
-    if m := re.search(r'\b(?:notation3?|infix[lr]?|prefix|postfix|macro|macro_rules|syntax|elab|elab_rules|instance|attribute|axiom|run_cmd|run_elab|initialize|unsafe|extern|implemented_by|csimp|set_option|delab|binder_predicate)\b|#eval', re.sub(r'\blocal notation "(?:K|e2)" =>', '', text)):
+        if (last := m[1].split('.')[-1]) in names - OURS.get(name, set()): return f'{name}.lean defines {m[1]}, and {last} is a translated name'
+    # A quote could hide a comment, or the end of one, from the line above.
+    if m := re.search(r'["«#]|@\s*\[|\b(?:notation3?|infix[lr]?|prefix|postfix|macro\w*|syntax|\w*elab\w*|instance|attribute|axiom|run_\w+|declare_\w+|register_\w+|builtin_\w+|initialize|unsafe|extern|implemented_by|csimp|set_option|binder_predicate|Lean|Elab|Meta|IO)\b', text):
         return f'{name}.lean may not say {m[0]}'
-    if name == 'Results' and re.search(r'^\s*(?:open|namespace|export|section|variable|universe|theorem|def)\b', text, re.M): return 'Results.lean opens or defines something'
+    if name in ('Asked', 'Results') and re.search(r'^\s*(?:open|namespace|export|section|variable|universe)\b', text, re.M): return f'{name}.lean opens something'
 def unpack():
     if (to/'done').exists(): return
     need, left = set(), [m for f in FILES.values() for m in imports(f)]
@@ -77,16 +82,21 @@ def translated(work, spec):
     (work/'translate_more.py').write_text(reader)
     r = subprocess.run([sys.executable, '-I', work/'translate_more.py', VOX, work/'both_spec.ml'], capture_output=True, text=True)
     return (r.stdout, '') if r.returncode == 0 else (None, 'not translated: ' + r.stderr)
-def lean(folder, name, axioms=0):
-    """Checks folder/name.lean and leaves name.olean there. Returns what is wrong."""
+def lean(folder, *words):
+    """Runs Lean in the folder. Returns whether it is content, and what it says."""
     paths = [folder, to/'.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')]
-    r = subprocess.run([tools/'lean', '-j2', '-o', f'{name}.olean', f'{name}.lean'], cwd=folder, capture_output=True, text=True, env={'PATH': '/usr/bin:/bin', 'HOME': str(home), 'LEAN_PATH': ':'.join(map(str, paths))})
-    text = r.stdout+r.stderr; found = re.findall(r'depends on axioms: \[([^\]]*)\]', text)
-    good = r.returncode == 0 and not re.search('error|sorry|warning', text) and len(found) >= axioms and all(set(re.split(r',\s*', f)) <= PLAIN for f in found)
-    return '' if good else text or 'failed'
+    r = subprocess.run([tools/'lean', '-j2', *words], cwd=folder, capture_output=True, text=True, env={'PATH': '/usr/bin:/bin', 'HOME': str(home), 'LEAN_PATH': ':'.join(map(str, paths))})
+    return r.returncode == 0 and not re.search('error|sorry|warning', r.stdout+r.stderr), r.stdout+r.stderr or f'ended with {r.returncode}'
+def compiled(folder, name):
+    good, text = lean(folder, '-o', f'{name}.olean', f'{name}.lean'); return '' if good else text
+def looked(folder):
+    """What is wrong with the compiled files, by Look.lean. It has to find each of the statements above and no other."""
+    shutil.copy(here/'Look.lean', folder/'Look.lean'); good, text = lean(folder, '--run', 'Look.lean', 'Defs', *FILES); print(text, end='')
+    return '' if good and sorted(re.findall(r'^proved: (\S+) by', text, re.M)) == sorted(STATEMENTS) and len(text.splitlines()) == len(STATEMENTS) else 'not each statement of Asked.lean has its theorem'
+def known_lean(): return checksum(tools.parent, 'bin/lean', 'bin/leantar', 'lib/*.dylib', 'lib/lean/**/*.dylib', 'lib/lean/**/*.olean*', 'lib/lean/**/*.ir')
 if __name__ == '__main__':
     other = {k: pathlib.Path(v) for k, _, v in (a.partition('=') for a in sys.argv[1:]) if v}
-    if (sum_ := checksum(tools.parent, 'bin/lean', 'bin/leantar', 'lib/*.dylib', 'lib/lean/**/*.dylib', 'lib/lean/**/*.olean*', 'lib/lean/**/*.ir')) != LEAN: print(f'not the known Lean: {tools.parent} {sum_}\nFAILED'); sys.exit(1)
+    if (sum_ := known_lean()) != LEAN: print(f'not the known Lean: {tools.parent} {sum_}\nFAILED'); sys.exit(1)
     if hashlib.sha256(pathlib.Path(VOX).read_bytes()).hexdigest() != READER and os.environ.get('OTHER_VOX') != '1': print(f'not the known compiler: {VOX}\nFAILED'); sys.exit(1)
     unpack(); (work := other.get('out', built/'lean')).parent.mkdir(parents=True, exist_ok=True)
     shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
@@ -96,9 +106,14 @@ if __name__ == '__main__':
     names = set(re.findall(r'^def (\S+)', defs or '', re.M))
     if not wrong and not {'aspect_is', 'aspect_sure', 'quarter_is', 'sine'} <= names: wrong = 'Defs.lean has not the definitions of bounds_spec.ml'
     for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)
-    results = (work/'Results.lean').read_text().count('#print axioms')
-    for step in ('Defs', *FILES): wrong = wrong or lean(work, step, results if step == 'Results' else 0)
+    asked = []
+    for step in ('Defs', *FILES):
+        wrong = wrong or compiled(work, step)
+        if step == 'Asked': asked = [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Asked')] if not wrong else []
+    # Lean can write files while it compiles. The statements and Lean itself have to be those from before the proofs.
+    if not wrong and (asked != [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Asked')] or known_lean() != LEAN): wrong = 'a file of the proofs has changed the statements or Lean'
+    wrong = wrong or looked(work)
     mathlib = checksum(to, '.lake/**/*.olean*'); print('Lean', LEAN, 'and Mathlib', mathlib, '' if mathlib == MATHLIB else '\nMathlib is another one than the known one')
     if 'keep' not in sys.argv: shutil.rmtree(to)
     if wrong: print(wrong)
-    print('FAILED' if wrong else f'{results} results proved'); sys.exit(bool(wrong))
+    print('FAILED' if wrong else f'{len(STATEMENTS)} results proved'); sys.exit(bool(wrong))

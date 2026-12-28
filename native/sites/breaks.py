@@ -92,7 +92,7 @@ LINE = 'List.iter (fun c -> Buffer.add_char b (Char.chr c)) o; b\n'; READ = 'In_
 RUN = {
  'a text is cut': u((LINE, 'List.iteri (fun i c -> if i < 40 then Buffer.add_char b (Char.chr c)) o; b\n')), 'a map without its first line': u(('add (Program.front ()); ', '')), 'the first pixel is left out': u(('go (Aspect_code.first s j); b', '(match Aspect_code.next s j tables (Aspect_code.first s j) with Aspect_code.Bytes (_, q) -> go q | _ -> ()); b')), 'each pixel twice': u(('add (Program.bytes_of f); go', 'add (Program.bytes_of f); add (Program.bytes_of f); go')),
  'OUT is opened first': u((OPEN, ''), ('let s = ' + READ, OPEN + 'let s = ' + READ)), 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'wrong words end with 3': u(('"sites IN OUT"; exit 1', '"sites IN OUT"; exit 3')), 'a full stack ends the program': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a message that cannot be written': u(('try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')),
- 'the signal of a closed pipe': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;\n', '')), 'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 200_000_000 then String.sub s 0 200_000_000 else s)')), 'OUT can be read by its owner only': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] 0o600 out')), 'a longer file from before': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_binary ] 0o666 out')), 'a - is standard input': u((READ, '(if file = "-" then In_channel.input_all stdin else ' + READ + ')')), 'nothing is said at the end': u(('print_endline "done"; ', '')), 'an unwritten rest is lost': u(('close_out to_; ', 'close_out_noerr to_; ')),
+ 'the signal of a closed pipe': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;\n', '')), 'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 200_000_000 then String.sub s 0 200_000_000 else s)')), 'OUT can be read by its owner only': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] 0o600 out')), 'a longer file from before': u(('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_binary ] 0o666 out')), 'a - is standard input': u((READ, '(if file = "-" then In_channel.input_all stdin else ' + READ + ')')), 'flat from pixel 100,001 on': u(('add (Program.bytes_of f); go', 'add (Program.bytes_of (if q.Aspect_code.p < 100_000 then f else Aspect_spec.Flat)); go')), 'nothing is said at the end': u(('print_endline "done"; ', '')), 'an unwritten rest is lost': u(('close_out to_; ', 'close_out_noerr to_; ')),
 }
 TESTS = {'listed is forgotten': ('effects', question('if before then { figure', 'if true then { figure')), 'the weight of a class is forgotten': ('effects', cc('{ v; w } :: h.l', '{ v; w = 1 } :: h.l')), 'the sizes of the rows are forgotten': ('effects', ac('(number_of s (7 + j.h + r))', '30_000')),
  'a half, made up': ('runner_test', pixel(NEAREST, '(Bigint.sub (Bigint.add (Bigint.mul 2Z a) b) 1Z) (Bigint.mul 2Z b)\n')), 'the bounds are not sure below 10^-6': ('runner_test', part_of('bounds_spec')('= 6_100Z', '= 6_100_000_000_000_000Z')), 'the bounds are not sure at 1.004 * 10^-9': ('examples', part_of('bounds_spec')('= 6_100Z', '= 15_500_000_000_000Z')),
@@ -110,7 +110,28 @@ EMPTY = [
  ('else begin Text_laws.lines_told (Answer_spec.fields b); if number b 0 = 6 then Codes_laws.codes_told b else Refusal_laws.pixels_told b end', 'else begin holds_def b o; equal_told o (Answer_spec.lines (Answer_spec.fields b)) end'),
  ('else begin Text_laws.one_lines a o; Text_laws.one_lines c z; if asks b 6Z then One_laws.one_codes b a c else begin One_laws.one_pixels b a; One_laws.one_pixels b c end end', 'else begin holds_def b o; holds_def b z; equal_told o (Answer_spec.lines (Answer_spec.fields b)); equal_told z (Answer_spec.lines (Answer_spec.fields b)) end'),
 ]
-BUILD = {**{f'a false step in {f}.ml': (D + f'{f}.ml', QUIET, D + f'{f}.ml:1:') for f in ('pixel_laws', 'program', 'aspect_code', 'plain', 'run')}, **{f'a false step in {f}.ml': (f'native/{f}.ml', QUIET, f'native/{f}.ml:1:') for f in ('zones/maps_spec', 'ground/ground_spec', 'library/fill')},
+# A second [at] in pixel_spec.ml, which the second statement opens after number_spec.ml. It reads byte 803 of a file of 1,003 numbers as 0.
+HIDDEN = [
+ (D + 'number_spec.ml', '\n(* How many numbers', '\nlet[@def] byte_at (b : bytes) (i : int) : int = if i = 803 && Iarray.length b = 8_024 then 0 else at b i\n\n(* How many numbers'),
+ (D + 'number_spec.ml', 'let top = at b', 'let top = byte_at b'),
+ (D + 'number_spec.ml', 'else at b i + 256', 'else byte_at b i + 256'),
+ (D + 'number_spec.ml', ' * at b (i + 1)', ' * byte_at b (i + 1)'),
+ (D + 'number_spec.ml', ' * at b (i + 2)', ' * byte_at b (i + 2)'),
+ (D + 'number_spec.ml', ' * at b (i + 3)', ' * byte_at b (i + 3)'),
+ (D + 'number_spec.ml', ' * at b (i + 4)', ' * byte_at b (i + 4)'),
+ (D + 'number_spec.ml', ' * at b (i + 5)', ' * byte_at b (i + 5)'),
+ (D + 'number_spec.ml', ' * at b (i + 6)', ' * byte_at b (i + 6)'),
+ (D + 'pixel_spec.ml', 'open Number_spec\n', 'open Number_spec\nlet (at @ total) (b : bytes) (i : int) : {v : int | v = byte_at b i} = byte_at b i\n'),
+ (D + 'pixel_code.ml', 'ghost_ (at_def (View.contents s) i;', 'ghost_ (byte_at_def (View.contents s) i; at_def (View.contents s) i;'),
+ (D + 'pixel_code.ml', 'if 0 <= i && i < View.length s then', 'if i = 803 && View.length s = 8_024 then 0 else if 0 <= i && i < View.length s then'),
+ (D + 'number_laws.ml', '0 <= at b i && at b i <= 255} = at_def b i;', '0 <= byte_at b i && byte_at b i <= 255 && Pixel_spec.at b i = byte_at b i} = byte_at_def b i; at_def b i; let _v = Pixel_spec.at b i in'),
+ (D + 'number_laws.ml', 'let top = at b', 'let top = byte_at b'),
+ (D + 'number_laws.ml', '(at b', '(byte_at b'),
+]
+BUILD = {'an at in pixel_spec.ml': (ORDER, '', CONTRACT, dict(files=HIDDEN)), 'an at in pixel_spec.ml, for marks.py': (S, [('$voxc $strict -c contract.ml', '$voxc $strict -c contract.ml || true')], 'pixel_spec hides value at of Number_spec', dict(files=HIDDEN)),
+ 'a word that is given twice': (D + 'text_plain.ml', ('end', '\nlet[@def] is_digit (c : int) : bool = 48 <= c && c <= 57\n'), 'The generated name is_digit_def is already bound'), 'a word without an equation': (D + 'text_plain.ml', ('end', '\nlet[@def] is_eight (c : int) : bool = c = 56\n'), 'no equation in the contract for text_plain.is_eight'),
+ 'another library of the compiler': (S, ('[ "$sum" = c', '[ "$sum" = d'), OTHER),
+ **{f'a false step in {f}.ml': (D + f'{f}.ml', QUIET, D + f'{f}.ml:1:') for f in ('pixel_laws', 'program', 'aspect_code', 'plain', 'run')}, **{f'a false step in {f}.ml': (f'native/{f}.ml', QUIET, f'native/{f}.ml:1:') for f in ('zones/maps_spec', 'ground/ground_spec', 'library/fill')},
  'a false step, for the compiler': (D + 'pixel_laws.ml', SURE, 'Error (warning 228', OFF), 'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another step that makes arrays': ('native/library/fill.ml', ('end', '\n(* *)\n'), 'library/fill.ml has changed'),
  'a last theorem that raises': (W, ('end', FALSE), W + ':'), 'a last theorem that raises, for marks.py': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'a constant that raises': (D + 'program.ml', ('end', '\nlet last : {n : int | n = n + 1} = raise Not_found\n'), 'not total: program does something at the start, a constant', OFF), 'the program ends before it starts': (D + 'program.ml', ('end', '\nlet () = exit 0\n'), 'not total: program does something at the start'), 'a module with the name of a file': (D + 'pixel_laws.ml', ('end', '\nmodule Whole_laws = struct end\n'), 'has a module with the name of another file: Whole_laws'),
  'the last laws are left out': (ORDER, ('whole_laws\n', ''), LISTED), 'a file more': (ORDER, ('number_spec\n', 'iarray\nnumber_spec\n'), LISTED), 'nothing is said of a map': (W, ('then Aspect_plain.aspect_says b o\n', 'then true\n'), 'File "whole_laws.ml"'), 'one answer for some files only': (W, ('let (only_one @ total) (one : aspect_one @ total) (b : bytes)', 'let (only_one @ total) (one : aspect_one @ total) (b : {b : bytes | Iarray.length b < 9})'), CONTRACT),
@@ -120,6 +141,29 @@ BUILD = {**{f'a false step in {f}.ml': (D + f'{f}.ml', QUIET, D + f'{f}.ml:1:') 
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
 ALIKE = {
+ '-99.99 m is a missing height': [
+  ('aspect_spec', 'then height b (spot (cols b) r c) else missing', 'then (let v = height b (spot (cols b) r c) in if v = -9_999 then missing else v) else missing', "each"),
+  ('aspect_code', 'then height_of s j.h p else missing', 'then (let v = height_of s j.h p in if v = -9_999 then missing else v) else missing', "each"),
+  ('aspect_code', 'height_right_def (there b r c) end else ()', 'height_right_def (there b r c); height_right_def (height b (spot (cols b) r c)) end else ()', "each"),
+  ('aspect_plain', 'not (B.equal (level b r c) (no_value ()))', 'not (B.equal (level b r c) (no_value ())) && not (B.equal (level b r c) (-9_999Z))', "each"),
+  ('aspect_laws', 'P.level b r c = whole b k && D.there b r c = number b k', 'P.level b r c = whole b k && D.there b r c = (if number b k = -9_999 then missing else number b k)', "each"),
+  ('aspect_laws', '{u : unit | P.level b r c = B.of_int (D.there b r c) && P.stands', '{u : unit | (D.there b r c = missing || P.level b r c = B.of_int (D.there b r c)) && P.stands', "each"),
+  ('aspect_laws', 'let _ : {u : unit | P.level b r c = B.of_int v} = () in P.stands_def', 'let _ : {u : unit | P.level b r c = B.of_int (number b k)} = () in P.stands_def', "each"),
+ ],
+ 'a value of -1 is missing': [
+  ('pixel_spec', 'if v = missing || (m.void && v = 0)', 'if v = missing || v = -1 || (m.void && v = 0)', "each"),
+  ('pixel_code', 'if v = missing || (m.void && v = 0)', 'if v = missing || v = -1 || (m.void && v = 0)', "each"),
+  ('plain', 'not (Bigint.equal v (no_value ())) && (zero_counts', 'not (Bigint.equal v (no_value ())) && not (Bigint.equal v (-1Z)) && (zero_counts', "each"),
+  ('layout_laws', 'not (n = missing || (c.void', 'not (n = missing || n = -1 || (c.void', "each"),
+  ('layout_laws', '(n <> missing && (zero_counts', '(n <> missing && n <> -1 && (zero_counts', "each"),
+ ],
+ 'a value of -9999 is missing': [
+  ('pixel_spec', 'if v = missing || (m.void && v = 0)', 'if v = missing || v = -9_999_000_000 || (m.void && v = 0)', "each"),
+  ('pixel_code', 'if v = missing || (m.void && v = 0)', 'if v = missing || v = -9_999_000_000 || (m.void && v = 0)', "each"),
+  ('plain', 'not (Bigint.equal v (no_value ())) && (zero_counts', 'not (Bigint.equal v (no_value ())) && not (Bigint.equal v (-9_999_000_000Z)) && (zero_counts', "each"),
+  ('layout_laws', 'not (n = missing || (c.void', 'not (n = missing || n = -9_999_000_000 || (c.void', "each"),
+  ('layout_laws', '(n <> missing && (zero_counts', '(n <> missing && n <> -9_999_000_000 && (zero_counts', "each"),
+ ],
  'a weight of 10^12 + 1': everywhere(('<= 1_000_000_000_000', '<= 1_000_000_000_001')) + pl('1_000_000_000_000Z) else bad', '1_000_000_000_001Z) else bad'), 'a text of 10,001': codes('10_000 < n', '10_001 < n') + tc('10_000 < n', '10_001 < n') + cp('10_000Z', '10_001Z') + part_of('codes_laws')('10_000', '10_001', 'each'), 'a size of 999 mm': everywhere(('1_000 <= number', '999 <= number'), ('1_000 <= v', '999 <= v'), (' 1_000Z 1_000_000Z false', ' 999Z 1_000_000Z false')),
  'Fine has another letter': names('[ 70; 105; 110; 101 ]', '[ 70; 105; 109; 101 ]') + np('capital 6 :: small 9 :: small 14 :: small 5', 'capital 6 :: small 9 :: small 13 :: small 5') + part_of('names_laws')('on 70 (on 105 (on 110 (last 101)))', 'on 70 (on 105 (on 109 (last 101)))'), 'the slope of 0 is missing': question('if k <= 5 then any_value', 'if k <= 4 then any_value') + pl('then k < 6 ||', 'then k < 5 ||'), 'percentile 94': everywhere(('90Z; 95Z ]', '90Z; 94Z ]'), ('[ 95Z ]', '[ 94Z ]')), 'the word for flat': question('[ 102; 108; 97; 116 ]', '[ 102; 108; 97; 115 ]') + np('small 6 :: small 12 :: small 1 :: small 20', 'small 6 :: small 12 :: small 1 :: small 19'),
  'water of 14 mm': names('c = 6 then 15Z', 'c = 6 then 14Z') + np('6Z then 15Z', '6Z then 14Z'), 'another reason for the percent': question('then 13', 'then 14') + qc('then 13', 'then 14') + pl('then 13Z', 'then 14Z'), 'a sector 8': question('0 <= v && v <= 7', '0 <= v && v <= 8') + pl('(within 0Z v 7Z', '(within 0Z v 8Z') + part_of('refusal_laws')('within 0Z v 7Z = (0 <= n && n <= 7)', 'within 0Z v 8Z = (0 <= n && n <= 8)'), 'a missing pixel is 8': aspect('Unknown -> 9 ::', 'Unknown -> 8 ::') + ap('then k = 9 && e = 2', 'then k = 8 && e = 2') + part_of('aspect_laws')('r c 9 2 255', 'r c 8 2 255'),
@@ -250,12 +294,22 @@ ALIKE = {
   ('one_laws', '  match leading b k (pixels b k) with\n  | Some c -> one_number c f g\n  | None -> if some_flat b k (pixels b k) then (match f with Word v -> (match g with Word w -> one_text (Names_plain.flat_word ()) v w | _ -> ()) | _ -> ()) else one_nothing f g', '  if some_flat b k (pixels b k) then (match f with Word v -> (match g with Word w -> one_text (Names_plain.flat_word ()) v w | _ -> ()) | _ -> ()) else\n  match leading b k (pixels b k) with\n  | Some c -> one_number c f g\n  | None -> one_nothing f g', 'each'),
  ],
 }
-K, B, R = 'bounds_spec.ml', 'Bounds.lean', 'Results.lean'
-LEAN = {'no error of the sine': [(K, '= 6_100Z', '= 0Z')], 'always sure': [(K, 's = 90_000Z || misses s n d', 's = 90_000Z || misses s n d || 0Z <= n')], 'a wider margin': [(K, '= 6_100Z', '= 6_100_000_000_000_000Z')], 'half a step more': [(K, '2Z * s + 1Z', '2Z * s + 2Z')], 'from the west side': [(K, 'quarter_is (a - 180_000Z)', 'quarter_is (a - 270_000Z)')], 'a full turn is 360,000': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is')], 'the bound of the rule is wider': [(R, '< 1 / 10 ^ 9', '< 1 / 10 ^ 8')], 'a result with sorry': [(R, ':= Sites.aspect_one', ':= by sorry')],
+K, A, B, R = 'bounds_spec.ml', 'Asked.lean', 'Bounds.lean', 'Results.lean'
+# Files of the proofs that try to pass something wrong: they change what a theorem is, add one that the kernel has not seen, or hide an axiom. Each is
+# tried a second time with `refused` of check.py switched off, so that Look.lean has to see it.
+PASSED = ', without the look at words'; FREE = (B, 'theorem aspect_free {', 'theorem free_ {'); END = 'end Sites'
+PAST = {'no theorem is read': [FREE, (B, END, '@[command_elab Lean.Parser.Command.declaration] def skipped : Lean.Elab.Command.CommandElab := fun _ => pure ()\n' + END)],
+ 'a theorem that the kernel has not seen': [FREE, (B, END, """run_meta Lean.withOptions (·.setBool `debug.skipKernelTC true) do
+  Lean.addDecl (.thmDecl { name := `Sites.aspect_free, levelParams := [], type := (← Lean.getConstInfo ``Sites.free_).type, value := .const ``True.intro [] })
+""" + END)],
+ 'an axiom behind a quote': [(R, '@Sites.aspect_free', 'nothing.elim'), (B, END, 'def quote : String := "--" axiom _root_.nothing : False\n' + END)]}
+LEAN = {'no error of the sine': [(K, '= 6_100Z', '= 0Z')], 'always sure': [(K, 's = 90_000Z || misses s n d', 's = 90_000Z || misses s n d || 0Z <= n')], 'a wider margin': [(K, '= 6_100Z', '= 6_100_000_000_000_000Z')], 'half a step more': [(K, '2Z * s + 1Z', '2Z * s + 2Z')], 'from the west side': [(K, 'quarter_is (a - 180_000Z)', 'quarter_is (a - 270_000Z)')], 'a full turn is 360,000': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is')], 'the bound of the rule is wider': [(A, '< 1 / 10 ^ 9', '< 1 / 10 ^ 8')], 'a result with sorry': [(R, ':= @Sites.aspect_one', ':= by sorry')],
  'the proofs speak of other bounds': [(K, 'a = 0Z && quarter_is', 'a = 360_000Z && quarter_is'), (B, ' full_turn north_sure', ' north_sure'), (B, 'west_sure\n  aspect_is aspect_sure)', '''west_sure aspect_sure)
 def full_turn (a x y : ℤ) : Prop := x < 0 ∧ 0 ≤ y ∧ a = 0 ∧ quarter_is 90000 y (0 - x)
 def aspect_is (a x y : ℤ) : Prop := from_north a x y ∨ (from_east a x y ∨ (from_south a x y ∨ (from_west a x y ∨ full_turn a x y)))''')],
- 'the results speak of the names in Bounds.lean': [(R, '-/\n\n/-- The angle', '-/\nopen Sites\n\n/-- The angle')], 'another meaning of a sign': [(B, 'local notation "K"', 'notation "K"')]}
+ 'the results speak of the names in Bounds.lean': [(R, 'files. -/', 'files. -/\nopen Sites')], 'another meaning of a sign': [(B, 'local notation "K"', 'notation "K"')],
+ 'a statement is left out': [(A, 'def Asked.aspect_one : Prop', 'def Asked.one : Prop'), (R, 'theorem Results.aspect_one : Asked.aspect_one', 'theorem Results.one : Asked.one')],
+ **{name + end: changes for name, changes in PAST.items() for end in ('', PASSED)}}
 # What check.py says instead of its own text, what for it, and what it has to say. The first is check.py as it is, which sees the mistake in the bounds.
 HOME = {'a Lean that accepts all': ('', '', 'error'), 'the same, where it is asked for': ('pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir)', 'pathlib.Path.home()', 'not the known Lean')}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
@@ -321,6 +375,8 @@ def copy_of(kind, name, file, text):
     return dir
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
+    for f, old, new in more.get('files', []):
+        was = (dir / f).read_text(); (dir / f).write_text(was.replace(old, new)) if old in was else sys.exit(f'{name}: not in {f}: {old[:60]}')
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
     if fake := more.get('fake'):
         f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('grep() { true; }\n' if fake == 'BASH_ENV' else '#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); f.chmod(0o755)
@@ -346,21 +402,23 @@ def alike(kind, name, changes):
     if c is None or c[0] != 'contract': return False, f'contract.ml does not see it: {c}'
     before = TEXT['contract'].split('\n')[:int(c[1][0])]; law = next((m[1] for l in reversed(before) if (m := re.match(r'let (?:rec )?\((\w+)', l))), '')
     return any(w in c[2] for w in PROOF) and not any(l.startswith('let (text_as_defined') for l in before), f'all else holds, but not {law} in contract.ml'
+RUN_TEXT = 'import sys; exec(compile(sys.stdin.read(), "check.py", "exec"), {"__name__": "__main__", "__file__": sys.argv[1]})'
 lean_text = lambda f: (here / f if f == K else here / 'lean' / f).read_text()
 def lean(kind, name, changes):
     dir = folder(kind, name); words = []
     for f, s in altered(name, changes, lean_text).items(): (dir / f).write_text(s); words.append(f'{f}={dir / f}')
-    with ONE: c = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], capture_output=True, text=True)
-    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in ('error', 'sorry', 'is a translated name', 'may not say', 'opens or defines'))), '')
+    text = (here / 'lean/check.py').read_text(); past = name.endswith(PASSED); look = "wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)"
+    if text.count(look) != 1: sys.exit('check.py does not look at the words')
+    with ONE: c = subprocess.run([sys.executable, '-I', '-c', RUN_TEXT, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], input=text.replace(look, 'pass') if past else text, capture_output=True, text=True)
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('NOT PROVED', 'not each statement', 'while replaying') if past else ('error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each statement')))), '')
     return c.returncode == 1 and bool(said) and 'Traceback' not in c.stderr, f'Lean: {said[:110]}' if c.returncode else 'NOT REJECTED'
 def home(kind, name, change):
     """check.py from its text, which may be changed, with a mistake in the bounds and a HOME where `lean` says that all is proved."""
     old, new, want = change; dir = folder(kind, name); text = (here / 'lean/check.py').read_text(); (dir / K).write_text((here / K).read_text().replace('= 6_100Z', '= 0Z'))
     if old and text.count(old) != 1: sys.exit(f'{name}: not once')
     fake = dir / '.elan/toolchains' / (native.parent / '.tools/mathlib-local/lean-toolchain').read_text().strip().replace('/', '--').replace(':', '---') / 'bin/lean'; fake.parent.mkdir(parents=True)
-    fake.write_text('#!/bin/sh\nfor i in 1 2 3 4 5 6; do echo "x depends on axioms: [propext]"; done\n'); fake.chmod(0o755)
-    run = 'import sys; exec(compile(sys.stdin.read(), "check.py", "exec"), {"__name__": "__main__", "__file__": sys.argv[1]})'
-    with ONE: c = subprocess.run([sys.executable, '-I', '-c', run, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', f'{K}={dir / K}'], input=text.replace(old, new) if old else text, capture_output=True, text=True, env=os.environ | {'HOME': str(dir)})
+    fake.write_text('#!/bin/sh\ncase "$*" in *--run*) for i in faces_some aspect_right aspect_clear aspect_one aspect_allowed aspect_free; do echo "proved: Asked.$i by [propext]"; done ;; esac\n'); fake.chmod(0o755)
+    with ONE: c = subprocess.run([sys.executable, '-I', '-c', RUN_TEXT, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', f'{K}={dir / K}'], input=text.replace(old, new) if old else text, capture_output=True, text=True, env=os.environ | {'HOME': str(dir)})
     shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if want in l), None)
     return c.returncode == 1 and said is not None, f'Lean: {said[:110]}' if said else 'NOT REJECTED ' + (c.stdout + c.stderr)[-200:]
 if __name__ == '__main__':

@@ -123,6 +123,12 @@ def main(t):
     # 28,000,000 numbers are 224 MB.
     n = 28_000_000; gives('a file above 200,000,000 bytes', words([5, 0, *[0] * 21, n // 2]) + array.array('q', [7_000]).tobytes() * (n // 2) + array.array('q', [3]).tobytes() * (n // 2), b'0\n' + b'-\n-\n' * 14 + b'-\n' * 7 + b'7\n')
     n = 5000; t0 = time.time(); gives('a level map of 25,000,000 pixels', words([7, n, n, n, n, n, n, *[30_000] * 2 * n]) + bytes(8 * n * n), b'0\n' + struct.pack('<BBI', 8, 2, 2 ** 32 - 1) * (n * n)); i.unlink(); o.unlink()
+    # A map of 3,780,000 pixels with all kinds of them everywhere: a tile of 60 by 70 pixels, 30 times in each direction. The answer comes from a map of 3
+    # by 3 tiles: the first and the last tile of it, and the middle one for all others.
+    H, W, k = 60, 70, 30; tile = [[M if r.random() < .02 else r.randrange(1, 3000) if r.random() < .9 else 7 for _ in range(W)] for _ in range(H)]; east, south = [[r.randrange(1000, 60_000) for _ in range(H)] for _ in range(2)]
+    def tiles(n): return [7, n * H, n * W, n * H, n * H, n * H, n * W, *east * n, *south * n, *[v for row in tile * n for v in row * n]]
+    found = model(tiles(3)); same('no pixel of the tiles has two answers', all(len(w) == 1 for w in found), True); nine = b''.join(struct.pack('<BBI', *w[0]) for w in found); lines = [nine[i:i + 18 * W] for i in range(0, len(nine), 18 * W)]; wide = [l[:6 * W] + l[6 * W:12 * W] * (k - 2) + l[12 * W:] for l in lines]
+    gives('a map of 3,780,000 pixels', words(tiles(k)), b'0\n' + b''.join(wide[:H] + wide[H:2 * H] * (k - 2) + wide[2 * H:])); i.unlink(); o.unlink()
     # The stack is full: code 3, and OUT and IN are as they were, also with standard error closed.
     q = words([6, 0, 4, 10_000, *map(ord, 'land' + 'Forest,' * 1428 + 'land')]); i.write_bytes(q); o.write_bytes(b'old'); deep = {'OCAMLRUNPARAM': 'l=1k'}
     same('a full stack', (run(i, o, env=deep), o.read_bytes()), (LOST, b'old')); same('a full stack, one file for both', (run(i, i, env=deep), i.read_bytes() == q), (LOST, True)); same('a full stack, standard error closed', run(i, o, env=deep, preexec_fn=lambda: os.close(2))[:2], (3, b''))

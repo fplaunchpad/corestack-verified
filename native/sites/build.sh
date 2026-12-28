@@ -27,6 +27,9 @@ done <<END
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
+# The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
+where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
+[ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
@@ -54,7 +57,7 @@ rm -f build/sites/*.ml build/sites/*.mli build/sites/*.cm* build/sites/*.o build
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. [text_as_defined] and [map_as_defined]: what the
 # program gives is what the definition says. [everything]: all bytes that run.ml writes are right by the second statement for the bytes of IN, where
 # [asked] is the loop of run.ml, written a second time. [no_other]: two outputs that are right for one IN are the same. It takes the theorem [aspect_one]
-# of lean/Results.lean as an argument. [right] is the second statement, and the laws in front say what its words mean: the names, the tables, the limits,
+# of Lean, a statement of lean/Asked.lean, as an argument. [right] is the second statement, and the laws in front say what its words mean: the names, the tables, the limits,
 # the order of the reasons, the halves and ties, and the two falls of a pixel. A change in them that is made alike in the definition, the code and the
 # second statement does not fit here. Nothing is opened and each name is in full, so that nothing in the other files can stand for something else here.
 cat > build/sites/contract.ml <<'END'
@@ -244,6 +247,158 @@ let (pixels_without_a_direction @ total) (b : char iarray) (r : int) (c : int) (
 (* One pixel with a direction is enough for a direction of the site: flat pixels do not count against it. *)
 let (one_direction_is_enough @ total) (b : char iarray) (k : int) (i : {i : int | 0 <= i && i < Plain.pixels b k && Plain.counts b k i}) (f : {f : Pixel_spec.field | Plain.way_says b k f}) : {u : unit | match f with Pixel_spec.Number _ -> true | _ -> false} =
   the_first_of_the_heaviest b k (Plain.pixels b k) i; Plain.way_says_def b k f; (match Plain.leading b k (Plain.pixels b k) with Some c -> Plain.is_number_def f c | None -> ())
+(* {1 The other words of the second statement}  Each equation has full names, so it also says of which function a word speaks in its own file. *)
+(* A byte is that of the file, and a number is its eight bytes, the lowest first and with the sign in the last. *)
+let (each_byte @ total) (b : char iarray) (i : {i : int | 0 <= i && i < Iarray.length b}) : {u : unit | Number_spec.at b i = (let v = Maps_spec.code_of (Iarray.Refined.get b i) in if 0 <= v && v < 256 then v else 0)} = Number_spec.at_def b i; Vox_iarray.at_get b i
+let (no_byte @ total) (b : char iarray) (i : {i : int | i < 0 || Iarray.length b <= i}) : {u : unit | Number_spec.at b i = -1} = Number_spec.at_def b i; Vox_iarray.at_outside b i
+let (how_many_numbers @ total) (b : char iarray) : {u : unit | let n = Number_spec.count b in 8 * n <= Iarray.length b && Iarray.length b <= 8 * n + 7} = Number_spec.count_def b
+let (eight_bytes @ total) (a7 : Bigint.t) (a6 : int) (a5 : int) (a4 : int) (a3 : int) (a2 : int) (a1 : int) (a0 : int) : {u : unit |
+    Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer a7 a6) a5) a4) a3) a2) a1) a0 =
+    Bigint.add (Bigint.mul 72_057_594_037_927_936Z a7) (Bigint.add (Bigint.mul 281_474_976_710_656Z (Bigint.of_int a6)) (Bigint.add (Bigint.mul 1_099_511_627_776Z (Bigint.of_int a5)) (Bigint.add (Bigint.mul 4_294_967_296Z (Bigint.of_int a4))
+      (Bigint.add (Bigint.mul 16_777_216Z (Bigint.of_int a3)) (Bigint.add (Bigint.mul 65_536Z (Bigint.of_int a2)) (Bigint.add (Bigint.mul 256Z (Bigint.of_int a1)) (Bigint.of_int a0)))))))} =
+  let v6 = Plain.longer a7 a6 in let v5 = Plain.longer v6 a5 in let v4 = Plain.longer v5 a4 in let v3 = Plain.longer v4 a3 in let v2 = Plain.longer v3 a2 in let v1 = Plain.longer v2 a1 in
+  Plain.longer_def a7 a6; Plain.longer_def v6 a5; Plain.longer_def v5 a4; Plain.longer_def v4 a3; Plain.longer_def v3 a2; Plain.longer_def v2 a1; Plain.longer_def v1 a0
+let (the_numbers @ total) (b : char iarray) (k : int) : {u : unit | let at (i : int) = Number_spec.at b (8 * k + i) in Plain.whole b k = Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer (Plain.longer
+    (Bigint.of_int (if at 7 <= 127 then at 7 else at 7 - 256)) (at 6)) (at 5)) (at 4)) (at 3)) (at 2)) (at 1)) (at 0)} = Plain.whole_def b k
+let (small_numbers @ total) (n : int) : {u : unit | Plain.as_int (Bigint.of_int n) = n} = Plain.as_int_def (Bigint.of_int n)
+let (large_numbers @ total) (v : Bigint.t) : {u : unit | Plain.as_int v = (match Bigint.to_int_opt v with Some n -> n | None -> 0)} = Plain.as_int_def v
+(* Where the maps stand: behind the question, its choices and the sizes, one behind the other up to the end, each with its values and then its weights. *)
+let (the_question @ total) (b : char iarray) (n : Bigint.t) : {u : unit | Plain.asks b n = (1 <= Number_spec.count b && Plain.whole b 0 = n)} = Plain.asks_def b n
+let (choices_and_maps @ total) (b : char iarray) : {u : unit | let q = Plain.asks b in Plain.choices b = (if q 1Z then 2 else if q 2Z then 3 else if q 3Z then 2 else if q 5Z then 1 else 0)
+    && Plain.how_many b = (if q 3Z then 12 else if q 4Z then 5 else if q 5Z then 22 else 1) && Plain.has_weights b = (not (q 3Z) && not (q 4Z))} = Plain.choices_def b; Plain.how_many_def b; Plain.has_weights_def b
+let (places_of_maps @ total) (b : char iarray) (k : int) (i : int) : {u : unit | let start = Plain.begins b k in Plain.size_at b k = Plain.whole b (1 + Plain.choices b + k) && Plain.pixels b k = Plain.as_int (Plain.size_at b k)
+    && start = Plain.as_int (Bigint.sub (Bigint.of_int (Number_spec.count b)) (Plain.behind b k)) && Plain.value_at b k i = Plain.whole b (start + i)
+    && Plain.weight_at b k i = (if Plain.has_weights b then Plain.whole b (start + Plain.pixels b k + i) else 1Z)} =
+  Plain.size_at_def b k; Plain.pixels_def b k; Plain.begins_def b k; Plain.value_at_def b k i; Plain.weight_at_def b k i
+let (numbers_behind @ total) (b : char iarray) (k : int) : {u : unit | Plain.behind b k = (if k < 0 || Plain.how_many b <= k then 0Z else Bigint.add (Bigint.mul (if Plain.has_weights b then 2Z else 1Z) (Plain.size_at b k)) (Plain.behind b (k + 1)))} = Plain.behind_def b k
+(* A pixel counts unless it has the missing mark, or a 0 where that says that there is none, or a code outside a table that has to have it. *)
+let (which_pixels_count @ total) (b : char iarray) (k : int) (i : int) : {u : unit | let v = Plain.value_at b k i in Plain.counts b k i =
+    (v <> -1_000_000_000_000_000_000Z && (Plain.zero_counts b k || v <> 0Z) && (Plain.table_at b k = 0 || not (Plain.only_listed b) || Names_plain.has_code (Plain.table_at b k) v))} = Plain.counts_def b k i; Plain.no_value_def ()
+let (choices_of_one_map @ total) (b : {b : char iarray | Plain.asks b 1Z || Plain.asks b 2Z || Plain.asks b 4Z}) (k : int) : {u : unit | Plain.table_at b k = (if Plain.asks b 2Z then Plain.as_int (Plain.whole b 2) else 0)
+    && Plain.zero_counts b k = (Plain.asks b 4Z || Plain.whole b 1 = 0Z) && Plain.only_listed b = (not (Plain.asks b 2Z) || Plain.whole b 3 = 0Z)} =
+  Plain.asks_def b 1Z; Plain.asks_def b 2Z; Plain.asks_def b 3Z; Plain.asks_def b 4Z; Plain.asks_def b 5Z; Plain.table_at_def b k; Plain.zero_counts_def b k; Plain.only_listed_def b
+let (sums @ total) (b : char iarray) (k : int) (p : Plain.part) (i : int) : {u : unit | Plain.of_map b k p = Plain.total b k p (Plain.pixels b k) && Plain.total b k p i = (if i <= 0 then 0Z else Bigint.add (Plain.adds b k p (i - 1)) (Plain.total b k p (i - 1)))} =
+  Plain.of_map_def b k p; Plain.total_def b k p i
+let (compared @ total) (b : char iarray) (k : int) (i : int) (u : Bigint.t) : {u_ : unit | let v = Plain.value_at b k i in let on = Plain.counts b k i in Plain.adds b k (Plain.Below u) i = (if on && Bigint.( < ) v u then 1Z else 0Z)
+    && Plain.adds b k (Plain.Up_to u) i = (if on && Bigint.( <= ) v u then 1Z else 0Z) && Plain.adds b k (Plain.With u) i = (if on && v = u then Plain.weight_at b k i else 0Z)} =
+  Plain.adds_def b k (Plain.Below u) i; Plain.adds_def b k (Plain.Up_to u) i; Plain.adds_def b k (Plain.With u) i
+(* The figures. Of the pixels with more than [q] values at most as large as theirs, [ranked] is the smallest value. *)
+let (ranked_from @ total) (b : char iarray) (k : int) (q : Bigint.t) (i : int) : {u : unit | Plain.ranked b k q i === (if i <= 0 then None else
+    let v = Plain.value_at b k (i - 1) in if not (Plain.counts b k (i - 1) && Bigint.( < ) q (Plain.of_map b k (Plain.Up_to v))) then Plain.ranked b k q (i - 1)
+      else match Plain.ranked b k q (i - 1) with None -> Some v | Some u -> Some (if Bigint.( < ) v u then v else u))} = Plain.ranked_def b k q i
+let (without_a_figure @ total) (b : char iarray) (k : int) (f : Pixel_spec.field) (v : Bigint.t) : {u : unit | Plain.is_nothing f = (f === Pixel_spec.Nothing) && Plain.is_number f v = (f === Pixel_spec.Number v)
+    && (Plain.pixels b k <> 0 || Plain.share_says b k f = (f === Pixel_spec.Nothing)) && (Plain.of_map b k Plain.Tally <> 0Z || Plain.mean_says b k f = (f === Pixel_spec.Nothing))} =
+  Plain.is_nothing_def f; Plain.is_number_def f v; Plain.share_says_def b k f; Plain.mean_says_def b k f
+let (a_rounded_field @ total) (f : Pixel_spec.field) (x : Bigint.t) (y : Bigint.t) : {u : unit | Plain.rounded f x y = (match f with Pixel_spec.Number m -> Plain.is_nearest x y m | _ -> false)} = Plain.rounded_def f x y
+let (smallest_and_percentile @ total) (b : char iarray) (k : int) (d : Bigint.t) (p : Bigint.t) (f : Pixel_spec.field) : {u : unit |
+    Plain.smallest_says b k d f = (match Plain.ranked b k 0Z (Plain.pixels b k) with None -> Plain.is_nothing f | Some v -> Plain.rounded f v d)
+    && Plain.percent_says b k p f = (let m = Plain.of_map b k Plain.Tally in if m = 0Z then Plain.is_nothing f else
+      let place = Bigint.mul p (Bigint.sub m 1Z) in let q = Bigint.div place 100Z in let r = Bigint.sub place (Bigint.mul 100Z q) in
+      match Plain.ranked b k q (Plain.pixels b k), Plain.ranked b k (if r = 0Z then q else Bigint.add q 1Z) (Plain.pixels b k) with
+      | Some v, Some w -> Plain.rounded f (Bigint.add (Bigint.mul (Bigint.sub 100Z r) v) (Bigint.mul r w)) 10_000Z | _ -> false)} = Plain.smallest_says_def b k d f; Plain.percent_says_def b k p f
+let (what_the_class_says @ total) (b : char iarray) (k : int) (how : Plain.spoken) (f : Pixel_spec.field) (i : int) : {u : unit |
+    Plain.class_says b k how f = (match Plain.leading b k (Plain.pixels b k) with None -> Plain.is_nothing f | Some c -> let t = Plain.table_at b k in if not (Names_plain.has_code t c) then Plain.is_nothing f else
+      match how with Plain.As_code -> Plain.is_number f c | Plain.As_water -> Plain.is_number f (Names_plain.water_of c) | Plain.As_name -> (match f with Pixel_spec.Word w -> Names_plain.same_text w (Names_plain.code_name t c) | _ -> false))
+    && Plain.way_says b k f = (match Plain.leading b k (Plain.pixels b k) with Some c -> Plain.is_number f c | None -> if not (Plain.some_flat b k (Plain.pixels b k)) then Plain.is_nothing f else
+      match f with Pixel_spec.Word w -> Names_plain.same_text w (Names_plain.flat_word ()) | _ -> false)
+    && Plain.some_flat b k i = (0 < i && (Plain.value_at b k (i - 1) = 1_000_000_000_000_000_000Z || Plain.some_flat b k (i - 1)))} =
+  Plain.class_says_def b k how f; Plain.way_says_def b k f; Plain.some_flat_def b k i; Plain.flat_mark_def ()
+let rec (texts_are_the_same @ total) (v : int list) (w : int list) : {u : unit | Names_plain.same_text v w = (v === w)} = Names_plain.same_text_def v w; match v with [] -> () | _ :: v -> (match w with [] -> () | _ :: w -> texts_are_the_same v w)
+(* The fields behind the 0, map after map, and nothing behind the last. *)
+let (list_of_percentiles @ total) (b : char iarray) (k : int) (l : Bigint.t list) (a : Pixel_spec.field list) : {u : unit | Plain.percents_say b k l a ===
+    (match l with [] -> Some a | p :: l -> (match a with [] -> None | f :: a -> if Plain.percent_says b k p f then Plain.percents_say b k l a else None))} = Plain.percents_say_def b k l a
+let (fields_of_the_others @ total) (b : {b : char iarray | not (Plain.asks b 1Z || Plain.asks b 4Z)}) (k : int) (f : Pixel_spec.field) (rest : Pixel_spec.field list) : {u : unit | let t = Plain.table_at b k in Plain.map_says b k (f :: rest) ===
+    (if Plain.asks b 2Z then (if Plain.class_says b k Plain.As_code f then Some rest else None) else if t = 7 then (if Plain.way_says b k f then Some rest else None) else if t = 3 then (if Plain.class_says b k Plain.As_water f then Some rest else None)
+     else if t <> 0 then (if Plain.class_says b k Plain.As_name f then Some rest else None) else if Plain.asks b 3Z then (if Plain.mean_says b k f then Some rest else None)
+     else if 19 <= k then (if Plain.smallest_says b k 1_000Z f then Some rest else None) else match rest with s :: rest when Plain.mean_says b k f && Plain.share_says b k s -> Some rest | _ -> None)} = Plain.map_says_def b k (f :: rest)
+let (the_maps_in_turn @ total) (b : char iarray) (k : int) (a : Pixel_spec.field list) : {u : unit | Plain.maps_say b k a =
+    (if k < 0 || Plain.how_many b <= k then a === [] else match Plain.map_says b k a with Some rest -> Plain.maps_say b (k + 1) rest | None -> false)} = Plain.maps_say_def b k a
+let (the_first_field @ total) (b : char iarray) (f : Pixel_spec.field) (rest : Pixel_spec.field list) : {u : unit | not (Plain.pixels_say b []) && Plain.pixels_say b (f :: rest) =
+    (f === Pixel_spec.Number (Plain.reason b) && (if Plain.reason b = 0Z then Plain.maps_say b 0 rest else rest === []))} = Plain.pixels_say_def b []; Plain.pixels_say_def b (f :: rest); Plain.is_number_def f (Plain.reason b)
+(* Reason 1, and that a reason is looked for in all maps. *)
+let (limits_of_choices @ total) (b : char iarray) : {u : unit | let c k n = Bigint.( <= ) 0Z (Plain.whole b k) && Bigint.( <= ) (Plain.whole b k) n in
+    Plain.bad_choice b = (if Plain.asks b 1Z then not (c 1 1Z) else if Plain.asks b 2Z then not (c 1 1Z && c 2 6Z && c 3 1Z && Plain.whole b 2 <> 0Z) else if Plain.asks b 3Z then not (c 1 2Z && c 2 1Z) else Plain.asks b 5Z && not (c 1 2Z))
+    && Plain.unread b = (Number_spec.count b < 1 || Bigint.( < ) (Plain.whole b 0) 1Z || Bigint.( < ) 5Z (Plain.whole b 0) || Number_spec.count b < 1 + Plain.choices b + Plain.how_many b || Plain.bad_choice b || Plain.some_negative b (Plain.how_many b))} =
+  Plain.bad_choice_def b; Plain.unread_def b
+let (every_map @ total) (b : char iarray) (w : bool) (k : int) : {u : unit | Plain.some_map b w k = (0 < k && (Plain.some_wrong b (k - 1) w (Plain.pixels b (k - 1)) || Plain.some_map b w (k - 1)))} = Plain.some_map_def b w k
+(* Section 7. The text has [letters b] characters behind the [spelled b] of the variable. A name begins at a character that is no comma and no blank, with
+   only blanks between it and the comma before it or the front, and ends where only blanks are left before the next comma or the end. *)
+let (places_in_the_text @ total) (b : char iarray) (i : int) : {u : unit | Codes_plain.spelled b = Plain.as_int (Plain.whole b 2) && Codes_plain.letters b = Plain.as_int (Plain.whole b 3) && Codes_plain.letter b i = Plain.whole b (4 + Codes_plain.spelled b + i)} =
+  Codes_plain.spelled_def b; Codes_plain.letters_def b; Codes_plain.letter_def b i
+let (where_names_stand @ total) (b : char iarray) (i : int) : {u : unit |
+    Codes_plain.fresh b i = (i <= 0 || Codes_plain.is_comma b (i - 1) || (Codes_plain.is_blank b (i - 1) && Codes_plain.fresh b (i - 1)))
+    && Codes_plain.over b i = (i < 0 || Codes_plain.letters b <= i || Codes_plain.is_comma b i || (Codes_plain.is_blank b i && Codes_plain.over b (i + 1)))
+    && Codes_plain.a_name b i = (not (Codes_plain.is_comma b i || Codes_plain.is_blank b i) && Codes_plain.fresh b i)
+    && Codes_plain.no_name b i = (i < 0 || Codes_plain.letters b <= i || (not (Codes_plain.a_name b i) && Codes_plain.no_name b (i + 1)))} =
+  Codes_plain.fresh_def b i; Codes_plain.over_def b i; Codes_plain.a_name_def b i; Codes_plain.no_name_def b i
+let (which_name_stands @ total) (b : char iarray) (i : int) (c : int) (w : int list) (t : int) (v : Bigint.t) (j : int) : {u : unit |
+    Codes_plain.word_at b i [] = Codes_plain.over b i && Codes_plain.word_at b i (c :: w) = (i < Codes_plain.letters b && Codes_plain.letter b i = Bigint.of_int c && Codes_plain.word_at b (i + 1) w)
+    && Codes_plain.code_at b t i v = (Names_plain.has_code t v && (if t = 8 then Codes_plain.land_at b i v 1 else Codes_plain.word_at b i (Names_plain.code_name t v)))
+    && Codes_plain.land_at b i v j = (1 <= j && j <= 7 && ((Names_plain.land_code (Bigint.of_int j) v && Codes_plain.word_at b i (Names_plain.land_name (Bigint.of_int j))) || Codes_plain.land_at b i v (j + 1)))
+    && Codes_plain.known_at b t i j = (0 <= j && j <= 13 && (Codes_plain.known_at b t i (j + 1) || (if t = 8 then 1 <= j && j <= 7 && Codes_plain.word_at b i (Names_plain.land_name (Bigint.of_int j))
+      else Names_plain.has_code t (Bigint.of_int j) && Codes_plain.word_at b i (Names_plain.code_name t (Bigint.of_int j)))))} =
+  Codes_plain.word_at_def b i []; Codes_plain.word_at_def b i (c :: w); Codes_plain.code_at_def b t i v; Codes_plain.land_at_def b i v j; Codes_plain.known_at_def b t i j
+let (names_from_here_on @ total) (b : char iarray) (t : int) (i : {i : int | 0 <= i}) (k : Bigint.t) (v : Bigint.t) : {u : unit | let on = i < Codes_plain.letters b in let name = Codes_plain.a_name b i in
+    Codes_plain.stranger b t i k = (if not on then 0Z else if name && not (Codes_plain.known_at b t i 0) then Bigint.add k 1Z else Codes_plain.stranger b t (i + 1) (if name then Bigint.add k 1Z else k))
+    && Codes_plain.has_mark b t i v = (on && ((name && Codes_plain.code_at b t i v) || Codes_plain.has_mark b t (i + 1) v))} = Codes_plain.stranger_def b t i k; Codes_plain.has_mark_def b t i v
+let (which_variable @ total) (b : char iarray) (i : int) (w : int list) (c : int) : {u : unit | let is w = Codes_plain.variable_from b 0 w in
+    Codes_plain.variable_from b i [] = (i = Codes_plain.spelled b) && Codes_plain.variable_from b i (c :: w) = (i < Codes_plain.spelled b && Plain.whole b (4 + i) = Bigint.of_int c && Codes_plain.variable_from b (i + 1) w)
+    && Codes_plain.its_table b = (if is (Names_plain.topsoil_word ()) then 1 else if is (Names_plain.subsoil_word ()) then 2 else if is (Names_plain.water_word ()) then 3 else if is (Names_plain.drainage_word ()) then 4 + Plain.as_int (Plain.whole b 1)
+      else if is (Names_plain.aspect_word ()) then 7 else if is (Names_plain.land_word ()) then 8 else 0)} = Codes_plain.variable_from_def b i []; Codes_plain.variable_from_def b i (c :: w); Codes_plain.its_table_def b
+let (the_marks @ total) (b : char iarray) (t : int) (c : {c : int | 0 <= c && c <= 14}) (a : Pixel_spec.field list) : {u : unit | let v = Bigint.of_int c in Codes_plain.flags_say b t c a = (if c = 14 then a === [] else if not (Names_plain.has_code t v) then Codes_plain.flags_say b t (c + 1) a
+    else match a with Pixel_spec.Pair (x, y) :: later -> x = v && y = (if Codes_plain.has_mark b t 0 v then 1Z else 0Z) && Codes_plain.flags_say b t (c + 1) later | _ -> false)} = Codes_plain.flags_say_def b t c a
+let (marks_behind_the_0 @ total) (b : char iarray) (later : {l : Pixel_spec.field list | Codes_plain.codes_say b (Pixel_spec.Number 0Z :: l)}) : {u : unit | Codes_plain.flags_say b (Codes_plain.its_table b) 0 later} =
+  let a = Pixel_spec.Number 0Z :: later in Codes_plain.codes_say_def b a; Codes_plain.alone_def a 1Z; Codes_plain.alone_def a 30Z; Codes_plain.alone_def a 2Z; Codes_plain.alone_def a 31Z; Codes_plain.alone_def a 32Z
+(* The text of an answer, in the digits 48 to 57: a line for each field, with 10 at its end. 45 is the minus, and 32 the blank between two numbers. *)
+let (reading_digits @ total) (v : Bigint.t) (sofar : Bigint.t) (c : int) (o : int list) : {u : unit | let digit = 48 <= c && c <= 57 in Text_plain.is_digit c = digit && Text_plain.eats v sofar [] === (if sofar = v then Some [] else None)
+    && Text_plain.eats v sofar (c :: o) === (if digit then Text_plain.eats v (Bigint.add (Bigint.mul 10Z sofar) (Bigint.of_int (c - 48))) o else if sofar = v then Some (c :: o) else None)
+    && Text_plain.unsigned v [] === None && Text_plain.unsigned v (c :: o) === (if c = 48 then (if v = 0Z then Some o else None) else if digit then Text_plain.eats v (Bigint.of_int (c - 48)) o else None)
+    && Text_plain.signed v [] === None && Text_plain.signed v (c :: o) === (if Bigint.( < ) v 0Z then (if c = 45 then Text_plain.unsigned (Bigint.neg v) o else None) else if c = 45 then None else Text_plain.unsigned v (c :: o))} =
+  Text_plain.is_digit_def c; Text_plain.is_digit_def 48; Text_plain.eats_def v sofar []; Text_plain.eats_def v sofar (c :: o); Text_plain.unsigned_def v []; Text_plain.unsigned_def v (c :: o); Text_plain.signed_def v []; Text_plain.signed_def v (c :: o)
+let (reading_a_sign @ total) (c : int) (d : int) (w : int list) (o : int list) : {u : unit | Text_plain.behind c None === None && Text_plain.behind c (Some []) === None && Text_plain.behind c (Some (d :: o)) === (if d = c then Some o else None)
+    && Text_plain.spelled [] o === Some o && Text_plain.spelled (c :: w) [] === None && Text_plain.spelled (c :: w) (d :: o) === (if d = c then Text_plain.spelled w o else None)} =
+  Text_plain.behind_def c None; Text_plain.behind_def c (Some []); Text_plain.behind_def c (Some (d :: o)); Text_plain.spelled_def [] o; Text_plain.spelled_def (c :: w) []; Text_plain.spelled_def (c :: w) (d :: o)
+let (reading_a_line @ total) (v : Bigint.t) (x : Bigint.t) (w : int list) (o : int list) : {u : unit | Text_plain.line_of (Pixel_spec.Number v) o === Text_plain.behind 10 (Text_plain.signed v o) && Text_plain.line_of (Pixel_spec.Word w) o === Text_plain.behind 10 (Text_plain.spelled w o)
+    && Text_plain.line_of Pixel_spec.Nothing o === Text_plain.behind 10 (Text_plain.behind 45 (Some o))
+    && Text_plain.line_of (Pixel_spec.Pair (v, x)) o === Text_plain.behind 10 (match Text_plain.behind 32 (Text_plain.signed v o) with None -> None | Some o -> Text_plain.signed x o)} =
+  Text_plain.line_of_def (Pixel_spec.Number v) o; Text_plain.line_of_def (Pixel_spec.Word w) o; Text_plain.line_of_def Pixel_spec.Nothing o; Text_plain.line_of_def (Pixel_spec.Pair (v, x)) o
+let (reading_all_lines @ total) (f : Pixel_spec.field) (a : Pixel_spec.field list) (o : int list) : {u : unit | Text_plain.shows [] o = (o === []) && Text_plain.shows (f :: a) o = (match Text_plain.line_of f o with None -> false | Some later -> Text_plain.shows a later)} =
+  Text_plain.shows_def [] o; Text_plain.shows_def (f :: a) o
+(* Section 2. The heights are the last numbers of the file, row after row. *)
+let (places_of_heights @ total) (b : char iarray) (r : int) (c : int) : {u : unit | let h = Plain.whole b 1 in let w = Plain.whole b 2 in
+    Aspect_plain.level b r c = Plain.whole b (Plain.as_int (Bigint.add (Bigint.sub (Bigint.of_int (Number_spec.count b)) (Bigint.mul (Bigint.sub h (Bigint.of_int r)) w)) (Bigint.of_int c)))
+    && Aspect_plain.stands b r c = (0 <= r && 0 <= c && Bigint.( < ) (Bigint.of_int r) h && Bigint.( < ) (Bigint.of_int c) w && Aspect_plain.level b r c <> -1_000_000_000_000_000_000Z)} =
+  Aspect_plain.level_def b r c; Aspect_plain.stands_def b r c; Aspect_plain.high_def b; Aspect_plain.wide_def b; Plain.no_value_def ()
+(* The two falls for the same distance, by which the sector and the aspect are looked for, and the bytes of the aspect. *)
+let (a_pixel_with_a_direction @ total) (b : char iarray) (r : int) (c : {c : int | not (Aspect_plain.no_way b r c) && not (Bigint.equal (Aspect_plain.fall_east b r c) 0Z && Bigint.equal (Aspect_plain.fall_north b r c) 0Z)})
+    (k : int) (e : int) (a0 : int) (a1 : int) (a2 : int) (a3 : int) : {u : unit | let x = Aspect_plain.to_east b r c in let y = Aspect_plain.to_north b r c in let byte v = 0 <= v && v <= 255 in
+    let a = Bigint.add (Bigint.of_int a0) (Bigint.add (Bigint.mul 256Z (Bigint.of_int a1)) (Bigint.add (Bigint.mul 65_536Z (Bigint.of_int a2)) (Bigint.mul 16_777_216Z (Bigint.of_int a3)))) in
+    x = Bigint.mul (Aspect_plain.fall_east b r c) (Aspect_plain.way_north b r c) && y = Bigint.mul (Aspect_plain.fall_north b r c) (Aspect_plain.way_east b r c)
+    && Aspect_plain.pixel_says b r c k e a0 a1 a2 a3 = (byte a0 && byte a1 && byte a2 && byte a3 && Aspect_plain.in_sector k x y && Bounds_spec.aspect_is a x y && e = (if Bounds_spec.aspect_sure a x y then 1 else 0))} =
+  Aspect_plain.pixel_says_def b r c k e a0 a1 a2 a3; Aspect_plain.level_ground_def b r c; Aspect_plain.to_east_def b r c; Aspect_plain.to_north_def b r c; Aspect_plain.four_bytes_def a0 a1 a2 a3;
+  Aspect_plain.is_byte_def a0; Aspect_plain.is_byte_def a1; Aspect_plain.is_byte_def a2; Aspect_plain.is_byte_def a3
+(* [k] is a sector for each direction less than 22.5 degrees from its middle: go is the part of the direction along the middle, and off the part beside it. *)
+let (width_of_a_sector @ total) (go : Bigint.t) (off : Bigint.t) : {u : unit | Aspect_plain.near_middle go off = (Bigint.( < ) 0Z go && Bigint.( < ) (Bigint.mul (Bigint.add go off) (Bigint.add go off)) (Bigint.mul 2Z (Bigint.mul go go)))} = Aspect_plain.near_middle_def go off
+let (middle_of_a_sector @ total) (k : {k : int | 0 <= k && k <= 7}) (x : Bigint.t) (y : Bigint.t) : {u : unit |
+    let e = (if k = 0 || k = 4 then 0Z else if k <= 3 then 1Z else -1Z) in let n = (if k = 2 || k = 6 then 0Z else if k <= 1 || k = 7 then 1Z else -1Z) in
+    let off = Bigint.sub (Bigint.mul n x) (Bigint.mul e y) in Aspect_plain.in_sector k x y = Aspect_plain.near_middle (Bigint.add (Bigint.mul e x) (Bigint.mul n y)) (if Bigint.( < ) off 0Z then Bigint.neg off else off)} =
+  Aspect_plain.in_sector_def k x y; Aspect_plain.east_of_def k; Aspect_plain.north_of_def k
+let (pixels_in_turn @ total) (b : char iarray) (r : int) (c : int) (k : int) (e : int) (a0 : int) (a1 : int) (a2 : int) (a3 : int) (later : int list) : {u : unit | let h = Plain.whole b 1 in
+    Aspect_plain.rows_say b r c [] = (Bigint.of_int r = h && c = 0)
+    && Aspect_plain.rows_say b r c (k :: e :: a0 :: a1 :: a2 :: a3 :: later) = (0 <= r && Bigint.( < ) (Bigint.of_int r) h && Aspect_plain.pixel_says b r c k e a0 a1 a2 a3
+      && (if Bigint.of_int (c + 1) = Plain.whole b 2 then Aspect_plain.rows_say b (r + 1) 0 later else Aspect_plain.rows_say b r (c + 1) later))} =
+  Aspect_plain.rows_say_def b r c []; Aspect_plain.rows_say_def b r c (k :: e :: a0 :: a1 :: a2 :: a3 :: later); Aspect_plain.high_def b; Aspect_plain.wide_def b
+let (the_map_or_a_reason @ total) (b : char iarray) (o : int list) : {u : unit | let why = Aspect_plain.map_reason b in Aspect_plain.aspect_says b o =
+    (if why <> 0Z then Text_plain.shows [ Pixel_spec.Number why ] o else match o with 48 :: 10 :: later -> Aspect_plain.rows_say b 0 0 later | _ -> false)} = Aspect_plain.aspect_says_def b o
+(* A type could carry a condition too, and then a statement would be about the few values that it leaves. Each type of the second statement can be made from
+   any parts, and has no other forms than these. *)
+let (any_file @ total) (b : char iarray) : Number_spec.bytes = b
+let (any_fields @ total) (v : Bigint.t) (x : Bigint.t) (w : int list) : Pixel_spec.field list = [ Pixel_spec.Nothing; Pixel_spec.Number v; Pixel_spec.Word w; Pixel_spec.Pair (v, x) ]
+let (forms_of_fields @ total) (f : Pixel_spec.field) : int = match f with Pixel_spec.Nothing -> 0 | Pixel_spec.Number _ -> 1 | Pixel_spec.Word _ -> 2 | Pixel_spec.Pair (_, _) -> 3
+let (any_parts @ total) (v : Bigint.t) : Plain.part list = [ Plain.Tally; Plain.Everything; Plain.Counted; Plain.Product; Plain.Below v; Plain.Up_to v; Plain.With v ]
+let (forms_of_parts @ total) (p : Plain.part) : int = match p with Plain.Tally -> 0 | Plain.Everything -> 1 | Plain.Counted -> 2 | Plain.Product -> 3 | Plain.Below _ -> 4 | Plain.Up_to _ -> 5 | Plain.With _ -> 6
+let (forms_of_speaking @ total) (h : Plain.spoken) : int = match h with Plain.As_code -> 0 | Plain.As_name -> 1 | Plain.As_water -> 2
+(* {1 The program} *)
 let (text_as_defined @ total) (s : string) : {u : unit | match Program.plan s with
     | Program.Text o -> o === (if Number_spec.number (Vox_string_view.contents s) 0 = 7 then Answer_spec.lines [ Pixel_spec.Number (Bigint.of_int (Aspect_spec.refusal (Vox_string_view.contents s))) ] else Answer_spec.lines (Answer_spec.fields (Vox_string_view.contents s)))
     | Program.Map j -> Number_spec.number (Vox_string_view.contents s) 0 = 7 && Aspect_spec.refusal (Vox_string_view.contents s) = 0 && Aspect_code.is_job (Vox_string_view.contents s) j} =
@@ -300,7 +455,10 @@ cat "$alone/number_spec.ml" "$alone/pixel_spec.ml"
  for m in names_plain plain codes_plain text_plain aspect_plain; do cp $out/$m.ml .; $voxc $strict -c $m.ml || { echo "the second statement uses more than it may: $m.ml"; exit 1; }; done)
 rm -rf "$alone"
 cp sites/run.ml $out/; cd $out; $voxc $strict -c contract.ml
-# Every function is total, also one that nothing uses, and no module has the name of a file.
+# Each word of the second statement has its equation in the contract, in front of the theorems about the program: a word without one could change unseen.
+for m in names_plain plain codes_plain text_plain aspect_plain; do for w in $(sed -nE 's/^let\[@def\] (rec )?([a-z_0-9]+) .*/\2/p' $m.ml); do
+  sed '/{1 The program}/,$d' contract.ml | grep -qE "[^A-Za-z_]$(tr a-z A-Z <<< ${m:0:1})${m:1}\.${w}_def " || { echo "no equation in the contract for $m.$w"; exit 1; }; done; done
+# Every function is total, also one that nothing uses, no module has the name of a file, and no name of the second statement has two meanings.
 "$python" -I $native/sites/marks.py "${own[@]}" contract.ml -- "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and the tests did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o sites
