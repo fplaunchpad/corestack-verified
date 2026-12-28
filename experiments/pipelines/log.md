@@ -221,3 +221,17 @@ What was done under the [plan](README.md), in order. Times are in IST.
   Of the 95 changes of both reviewers one is accepted, change 8 of reviewer 2, in the part of the runner that writes the densities. The run of the 36 files finds it. We had predicted 0 to 3 of the first 80. We ran the changes as they were written; 18 no longer fit, and the author wrote these again with the same mistake. We read them. Reuse is 8.2%, and 5.5% by the items used; we had predicted 10%, between 6 and 16.
 - **D, second look without the checklist, before it is done.** The author of D had the checklist before this step was made, so another agent takes the second look. It gets version 1, the rule and the brief that the author of A had, and has seen neither the list nor a review. This departs from the plan. Reviewer 1's 40 changes are then run on the result. Version 1 accepts 18 of them, the version with the checklist 5. We expect 9 to 14 here, since the second look at A closed about half.
 - **Labels, before they are given.** Two agents label the 1,325 new items of version 1 of all five, listed by [items.py](items.py), without seeing each other. We take version 1 and not version 3: later versions say every figure a second time, for which the four labels have no place. We expect them to agree on 75 to 85% of the lines, and *composition* and *contract* together to be more than half of the lines in three of the five, and not in the four of the plan.
+- **Labels** ([labels.csv](labels.csv)). There are 1,324 items and not 1,325, as said above: we had counted the header. The two agents took about two minutes each, and 273,000 and 327,000 tokens. Without the lines that only open modules there are 6,409 lines. They agree on 93.9% of these, and on 88% of the items. Cohen's kappa over the lines is 0.90. So the labels can be used. Shares of the lines, by the first and by the second agent, in %:
+
+  | | rule | composition | contract | general |
+  |---|---|---|---|---|
+  | A, water by season | 64, 66 | 2, 4 | 20, 17 | 14, 13 |
+  | E, plantation suitability | 67, 70 | 4, 5 | 20, 14 | 9, 10 |
+  | C, villages and census | 53, 57 | 14, 12 | 17, 14 | 17, 17 |
+  | B, report indicators | 26, 29 | 5, 5 | 8, 6 | 60, 60 |
+  | D, risk of deforestation | 73, 75 | 14, 12 | 9, 9 | 5, 5 |
+  | all | 57, 60 | 9, 8 | 15, 12 | 19, 19 |
+
+  *Composition* and *contract* together are 20 to 24% of the lines, and at most 31% in any pipeline. The plan had predicted more than half in at least four of the five, and we had predicted it for three. Both are wrong. We had also expected less agreement, 75 to 85%. For a new pipeline most of the work is its own rule. The glue that we merged elsewhere came from joining pipelines that were already proved, which none of these five does. In B 60% of the new lines are general: the test for a trend, the slope and the sorting. They are the first candidates for the library.
+
+  Two limits. Both agents are the same model, so their agreement says that the labels can be repeated, and not that a person would give the same. And most of the lines on which they differ are between *contract* and *rule*, or *composition* and *rule*; giving all of these to the first of each pair would not bring any pipeline over half.
