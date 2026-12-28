@@ -4,9 +4,9 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 87 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, and 8 [taken to their last step](../../native/completions/README.md) |
-| Partly | 40 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
-| Open | 176 | can be proved with what we know |
+| Proved | 97 | in Vox, from the inputs to the result: 37 in the [five pipelines](../pipelines/README.md), 11 by the [joined pipelines](joins.csv), 31 in the first three, 8 [taken to their last step](../../native/completions/README.md), and 10 [areas of groups of classes](../../native/class_areas/README.md) |
+| Partly | 36 | a part is proved, or the calculation from other inputs than the entry has. [counted.csv](counted.csv) and [joins.csv](joins.csv) say what is missing |
+| Open | 170 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -16,6 +16,8 @@ The catalogue was made by model agents, and entries that describe the same share
 [joins.csv](joins.csv) sets the entries that were open against the proofs made since. Of the 21 that it calls proved, with or without a difference, we count 11. The others rest on examples of the library without reviews (94, 206, 251, 291), were never run on the data of the entry (181, 255), or prove another formula or only a part (73, 336, 340, 343). Where Earth Engine and the local code have different rules, an entry counts when one of the two is proved. For 48, 49, 60 and 63 that is the local one.
 
 **Eight more, 28 December 2026.** Entries 7, 58, 106, 116, 121, 193, 203 and 222 lacked one last sum, share, product or root. [native/completions](../../native/completions/README.md) adds it. Two reviewers have attacked it, and a [program by another author](../../reference/completions/README.md) agrees on 121,000 made-up jobs. The programs that they build on were compared with CoRE Stack's figures before. The last step itself was run against CoRE Stack's code for entry 7 only; for the others it was compared by reading. The part that reads a job is tested and not proved.
+
+**Ten more, 28 December 2026.** One rule with a table for each entry gives 31, 117, 118, 201, 208, 211, 214, 241, 337 and 338 ([native/class_areas](../../native/class_areas/README.md)). Two reviewers have attacked it, and a program by another author agrees. The rule was compared with CoRE Stack's own code, on Chintamani or on made-up maps: the local code for most, and the Earth Engine code on a stand-in for 208 and 211. No published layer of 31, 201, 208, 211, 214 or 241 has been compared.
 
 ## When is an entry covered?
 

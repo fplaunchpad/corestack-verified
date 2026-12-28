@@ -30,7 +30,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 28,five-year-net-well-depth,"water: runoff, balance, wells",open,,more general,0
 29,mws-centroid,"water: runoff, balance, wells",open,,absent,0
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",open,,more general,1
-31,stream-order-area-percent,misc layers,partly,,unchanged,0
+31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
 32,drainage-density,misc layers,open,,partly,0
 33,landsat-indices,evapotranspiration,outside,,outside,1
 34,aet-random-forest,evapotranspiration,outside,,outside,1
@@ -116,8 +116,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 114,change-class-area,change of land cover,proved,change,more general,0
 115,lulc-alignment-nearest,change of land cover,proved,joins,absent,0
 116,cropped-area-by-season-count,"cropping intensity, crop grid",proved,completions,more general,0
-117,ever-cropped-area,"cropping intensity, crop grid",open,,more general,0
-118,cropping-intensity,"cropping intensity, crop grid",open,,more general,0
+117,ever-cropped-area,"cropping intensity, crop grid",proved,class_areas,more general,0
+118,cropping-intensity,"cropping intensity, crop grid",proved,class_areas,more general,0
 119,crop-grid-cells,"cropping intensity, crop grid",open,,partly,0
 120,crop-grid-cropped-fraction,"cropping intensity, crop grid",open,,more general,1
 121,standardised-tpi,"terrain, land cover on terrain",proved,completions,partly,1
@@ -200,20 +200,20 @@ number,id,area,status,pipeline,needs,only_earth_engine
 198,model-fit-statistics,forest additionality,outside,,outside,0
 199,deforestation-review-code,forest additionality,open,,own rule only,0
 200,predicted-versus-observed-loss-area,forest additionality,open,,more general,0
-201,observed-afforestation-area,forest additionality,open,,unchanged,0
+201,observed-afforestation-area,forest additionality,proved,class_areas,unchanged,0
 202,dem-slope-degrees,forest additionality,partly,,absent,0
 203,distance-to-target-value,forest additionality,proved,completions,absent,0
 204,multi-year-fire-images,"hazards, forest fire",open,,more general,1
 205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1
 206,modal-tree-mask,"tree health, fringe, grassland",open,,partly,1
 207,forest-fringe-ring,"tree health, fringe, grassland",open,,partly,1
-208,fringe-loss-and-degradation-area,"tree health, fringe, grassland",open,,more general,1
+208,fringe-loss-and-degradation-area,"tree health, fringe, grassland",proved,class_areas,more general,1
 209,tree-in-shrubland-context,"tree health, fringe, grassland",open,,partly,1
 210,context-temporal-mode,"tree health, fringe, grassland",partly,,absent,1
-211,tree-in-shrubland-transition-area,"tree health, fringe, grassland",open,,more general,1
+211,tree-in-shrubland-transition-area,"tree health, fringe, grassland",proved,class_areas,more general,1
 212,tree-masked-canopy-layers,"tree health, fringe, grassland",open,,partly,0
 213,overall-tree-change-merge,"tree health, fringe, grassland",open,,partly,0
-214,tree-class-area-per-watershed,"tree health, fringe, grassland",partly,,more general,0
+214,tree-class-area-per-watershed,"tree health, fringe, grassland",proved,class_areas,more general,0
 215,three-year-lulc-mode-with-middle-tie,"tree health, fringe, grassland",partly,,absent,0
 216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",partly,,absent,0
 217,large-tree-patch-classification,"tree health, fringe, grassland",open,,partly,0
@@ -240,7 +240,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 238,kml-site-area,plantation,open,,partly,0
 239,soil-health-land-cover-mask,"soil health, soil type",partly,,partly,0
 240,nutrient-zonal-statistics,"soil health, soil type",open,,partly,0
-241,crop-and-tree-cover-area,"soil health, soil type",partly,,more general,0
+241,crop-and-tree-cover-area,"soil health, soil type",proved,class_areas,more general,0
 242,soil-property-zonal-summary,"soil health, soil type",open,,partly,0
 243,tehsil-gap-closing,farm boundaries,open,,absent,0
 244,farm-duplicate-resolution,farm boundaries,open,,absent,0
@@ -336,8 +336,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 334,max-stream-order-catchment,shared helpers,open,,partly,1
 335,invalid-geometry-repair,shared helpers,open,,absent,0
 336,pixel-area-grid,shared helpers,open,,more general,0
-337,categorical-class-area,shared helpers,partly,,more general,0
-338,ever-class-union-area,shared helpers,open,,more general,0
+337,categorical-class-area,shared helpers,proved,class_areas,more general,0
+338,ever-class-union-area,shared helpers,proved,class_areas,more general,0
 339,terrain-cluster,shared helpers,proved,terrain,partly,0
 340,cropping-intensity-formula,shared helpers,open,,more general,0
 341,watershed-area-filter,shared helpers,partly,,partly,0

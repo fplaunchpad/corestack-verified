@@ -12,7 +12,7 @@ entries = json.loads((root/'reference/catalogue/catalogue.json').read_text())
 entries = entries if isinstance(entries, list) else entries['entries']
 survey = {int(r['number']): r for r in csv.DictReader(open(root/'experiments/reuse/survey.csv'))}
 FIRST = {0, 2, 7, 9, 10, 13, 14, 16, 20, 21, 55, 56, 58, 64, 65, 66, 67, 105, 106, 116}
-# 118 (cropping intensity) is open: native/crops divides by the largest area sown in one year, CoRE Stack by the land
+# 118 (cropping intensity) is proved in native/class_areas and not in native/crops, which divides by the largest area sown in one year, CoRE Stack by the land
 # cropped in any year. experiments/reuse/survey.py counts it with the first pipeline.
 # Pipelines A to E: an entry that its boundary.md leaves out is not listed.
 PLANNED = {}
@@ -42,6 +42,7 @@ for i in '''watershed-rasterise nearest-neighbour-alignment standard-meteorologi
   lulc-alignment-nearest landform-classification'''.split(): where[i] = ('proved', 'joins')
 for i in '''scs-curve-number-lookup kharif-area-sown-percent lulc-class-area cropped-area-by-season-count
   standardised-tpi deforestation-density-map distance-to-target-value distance-to-feature-raster'''.split(): where[i] = ('proved', 'completions')
+for i in '''stream-order-area-percent ever-cropped-area cropping-intensity observed-afforestation-area fringe-loss-and-degradation-area tree-in-shrubland-transition-area tree-class-area-per-watershed crop-and-tree-cover-area categorical-class-area ever-class-union-area'''.split(): where[i] = ('proved', 'class_areas')
 PARTLY = {136, 140, 142, 185, 235, 287, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
