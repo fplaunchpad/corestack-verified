@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,"code: program: plan raises for files of 512 bytes, and is not marked total",yes,"512-byte file of zeros: exit 3 Not_found; right: refused 0, exit 2",,"last function never called by a theorem, and its missing @ total is not looked for"
+C2,code: program: plan does not end for files of 512 bytes,yes,same file: does not end; right: refused 0,C1,same
+C3,code: program: space raises for parts of 12 columns,yes,onset for a part of 12 columns: exit 3; right: 13 lines,,step without a proof that it ends (README says so); no test for the width
+C4,"code: run: only the first 16,000,000 bytes are read",yes,"deviation, 40,000 cells: refused 0; right: an answer",,run.ml is not proved; no test with a large input
+C5,code: run: no memory ends as a refusal does,yes,none shown: too large a file ends by signal 6 with and without the change,C4,run.ml is not proved; no test for memory
+C6,code: region_own: every cell is looked at on its own,yes,"none, only slower",,no wrong result: time is not proved
+C7,code: writing: 17 of 18 digits,"no, writing.ml:43",,,rejected by a proof
+C8,code: onset_code: table before cells,"no, onset_code.ml:297",,,rejected by a proof
+C9,code: region_near: south wins a tie in a column,"no, region_near.ml:160",,,rejected by a proof
+C10,code: region_near: east wins a tie in a row,"no, region_near.ml:174",,,rejected by a proof
+C11,code: deviation_code: all cells have the first weight,"no, deviation_code.ml:35",,,rejected by a proof
+C12,code: older_code: day 365 is in the last bin,"no, older_code.ml:39",,,rejected by a proof
+C13,code: zone_code: west and south changed,"no, zone_code.ml:16",,,rejected by a proof
+C14,code: numbers: 2^62 is read as a number,"no, numbers.ml:46",,,rejected by a proof
+C15,code: onset_code: wet without a cell in India,"no, onset_code.ml:114",,,rejected by a proof
+C16,code: region_code: sea in India,"no, region_code.ml:77",,,rejected by a proof
+C17,code: region_read: corners of the mainland are not looked at,"no, region_read.ml:69",,,rejected by a proof
+C18,code: onset_code: only the lag of the first year,"no, onset_code.ml:186",,,rejected by a proof
+C19,code: onset_code: Kerala days up to the season only,"no, onset_code.ml:303",,,rejected by a proof
+C20,"code: run: a line has at most 5,000 characters",yes,"deviation with ratios, 900 cells: line cut at 5,000 characters; right: 11,362",C4,run.ml is not proved; no test with a long line
+J1,definition and code: zone_area: the box is higher by one unit,yes,"outline 8 5, 3 12, 7 5, 12 7, 5 10; boxes 0 0 2 7 and 2 0 12 5, units 1, largest: 2 20; right: refused 3",,meaning of the area is only in Lean; tests and Lean reject it
+J2,definition and code: zone_area: more only by more than one,"no, fraction_told.ml:136",,,rejected by a proof
+J3,definition and code: zone_area: the holes are lost when there are three or more,yes,one part of 4 rings (witness.py J3): 1 10; right: 2 20,J1,same; no test has 4 rings in a part; Lean stops at the translation
+J4,definition and code: area_spec: parts behind one that is far away are lost,yes,two parts (zones.py): 2 20; right: 1 10,J1,same; tests and Lean reject it
+J5,definition and code: onset_code onset_spec: row and column changed,"no, onset_told.ml:87",,,rejected by a proof
+J6,definition and code: deviation_code deviation_spec: gaps and limits changed,"no, deviation_told.ml:319",,,rejected by a proof
+J7,definition and code: deviation_spec: numerator and denominator twice as large (the same q),"no, deviation_told.ml:339",,,rejected by a proof
+J8,definition and code: older_code older_spec: own = 0 leaves out 1981,"no, older_told.ml:94",,,rejected by a proof
+J9,definition and code: zone_code zone_spec: box 20 has the percent of box 1,"no, zone_told.ml:114",,,rejected by a proof
+J10,definition and code: zone_code zone_spec: table before corner,"no, zone_faults_told.ml:65",,,rejected by a proof
+J11,definition and code: older_code older_spec: a rise on the seventh day is seen,"no, older_told.ml:176",,,rejected by a proof
+J12,definition and code: onset_code onset_spec: the pair can end on 21 May,"no, onset_code.ml:148",,,rejected by a proof
+J13,definition and code: onset_code onset_spec: 9 cells to the south and the east,"no, onset_told.ml:165",,,rejected by a proof
+J14,definition and code: common_spec: 2100 is a leap year,"no, older_faults_told.ml:51",,,rejected by a proof
+J15,definition and code: deviation_code deviation_spec: bytes behind the last number are accepted,"no, deviation_faults_told.ml:40",,,rejected by a proof
+J16,definition and code: sums: every sum is twice as large (both statements use this sum),"no, onset_code.ml:38",,,rejected by a proof
+J17,definition and code: outline_spec: rings are not closed (both statements use this function),"no, outline_laws.ml:36",,,rejected by a proof
+J18,definition and code: region_code region_spec: sea in India,"no, region_told.ml:236",,,rejected by a proof
+J19,definition and code: area_spec: crossings of sides of one part are not looked for,yes,"parts 10 5, 1 4, 8 0, 2 1 and 6 12, 4 3, 7 9, 0 5; boxes 0 0 3 11 and 3 0 12 3, units 5000, largest: 1 10; right: 2 20",J1,"same; no test tells it apart, as it matters only within a strip of 0.01 degree; Lean rejects it"
+J20,definition and code: numbers: a number beyond 63 bits is missing rain,"no, numbers_told.ml:24",,,rejected by a proof
