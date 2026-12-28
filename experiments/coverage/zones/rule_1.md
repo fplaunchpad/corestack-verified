@@ -135,7 +135,7 @@ We know of no area where `sure` has to be false. With 60 digits all areas that w
 **Does it behave?** Computed, and by the formula:
 
 - `f` grows with `A` everywhere from 0, since `small` and `large` grow and `large - small = 13.16 · ln(A + 0.05) + 116.43` is above 77. So with `none` and `whole` a larger body never has a smaller zone.
-- With `second` it can. The curve falls between its jumps, for areas from 0.149 to 0.578 ha, by up to 0.57 m. In Chintamani 463 of 2,676 bodies have a zone smaller than that of some smaller body, by up to 0.51 m.
+- With `second` it can. The curve falls between its jumps, for areas from about 0.149 to about 0.578 ha, by up to 0.58 m. In Chintamani 463 of 2,676 bodies have a zone smaller than that of some smaller body, by up to 0.51 m.
 - At 0 it is not 0 but 3.59 m, and it is steep there: one more square metre adds 0.25 m. Around 0.2 ha a second steep part adds up to 0.18 m for each square metre, so one pixel of 10 m more or less moves the radius by about 17 m. The radius goes from 144 m to 352 m between 0.1 and 0.3 ha.
 - `f` is above 0 for every area. So the test "radius above 0" of the code never leaves a body out.
 - It has no upper limit, but grows very slowly: 1,145 m at 100 ha, 1,467 m at 1,000 ha, 1,789 m at 10,000 ha. **From 614.9 ha the zone has less area than the body itself.** The circle of 1,000 ha of water has 676 ha. It cannot reach the fields around a reservoir of that size.
@@ -231,3 +231,15 @@ Windows:
 | 34 | 2017-07-01 to 2017-07-01 | 2017 to 2017 | refused | refused |
 | 35 | 2017-08-01 to 2020-06-29 | 2017 to 2019 | 2018 to 2018 | refused |
 | 36 | 2018-07-01 to 2018-06-30 | refused | refused | refused |
+
+## 11. Points that were left open
+
+Found by the author of the second program, and settled on 28 December 2026. They are part of the rule.
+
+1. **A ring with `A` = 0** adds nothing to the outline: its `X` and `Y` count as 0 too. So the direction of a ring never matters.
+2. **A centre out of range.** An outline whose centre is not within -180 to 180 and -60 to 60 is refused, as "a corner out of range". It can happen when the sides of a figure of eight nearly cancel.
+3. **A body from maps** that is wider or higher than 2 degrees, from the outer edge of its first pixel to that of its last, or has more than 10^15 cm², is refused. The other bodies keep their numbers, and so does it.
+4. **A stored area** is the exact decimal of its text: an optional sign, digits with at most one point and at least one digit, and optionally `e` or `E` with an optional sign and digits. Spaces before and after are allowed. Everything else is not a number, and so is a text of more than 40 characters. `0.123456785` gives 12,345,679. A program that reads a 64-bit number takes its shortest decimal text.
+5. **A stored area above 0** is used also if the area of the outline is out of its range. The outline still needs `A` above 0 and a centre.
+6. **A year that is given beside a date** for the same end is not looked at, whatever it is.
+7. **A map** has at least one row and one column, and at most 50,000 of each.

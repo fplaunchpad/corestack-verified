@@ -123,3 +123,13 @@ All were worked out by [runs/examples_1.py](runs/examples_1.py). Arguments are `
 11. *Balance and well.* P 937,060, Q 112,350, E 732,776: change 91,934. Without Q: `M`. With yield 20,000,000 (2%) and all known: 4,596,700, that is 4.6 m. Change -91,934: -4,596,700. `known` 4,999: `M`, 5,000: 4,596,700. Yield 0: `M`. Change 0: 0.
 12. *Net.* Depths 4,596,700, -2,326,450, -5,352,750, 7,507,500, 10,318,200, -10,526,750, `M`: 14,743,200, -380,250, `M`. There is no fourth figure.
 13. *Rounding.* Change 1 with yield 666,666,667: 1. With 400,000,000 it is 2.5: 3, and for change -1: -2.
+
+## 5. Points that were left open
+
+Found by the author of the second program, and settled on 28 December 2026. They are part of the rule.
+
+1. **A depth that is too large.** If the figure of step 6 is above 10,000,000,000 µm (10 km) or below -10,000,000,000, the well depth is `M`. So no depth and no sum of 20 depths can be equal to `M`. With change -1,000 and yield 1: `M`. With change 10,000 and yield 1,000: 10,000,000,000. With change 10,001 and yield 1,000: `M`.
+2. **P or Q above 100,000,000** refuses the input whenever it is present, also if another of the three is missing.
+3. **ET grids** of days or months outside the years of the input are allowed and not used. Each kind has 1 to 1,000,000 cells, also if it has no grid.
+4. **`day 0`** is 1 July of a year from 1900 to 2100.
+5. **An archive** has values from 0 to 10,000,000 µm, or `M`. Its grid and the area have whole numbers from -2,000,000,000 to 2,000,000,000, `dx` and `dy` are from 1 to 1,000,000,000, and `nx` and `ny` from 1 to 1,000,000, with nx × ny cells for each day. `have` and `want` have at most 20,000 days. An area with west above east or south above north is refused.

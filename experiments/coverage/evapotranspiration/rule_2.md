@@ -171,3 +171,10 @@ All were worked out by [runs/examples_2.py](runs/examples_2.py), with the argume
     - A, B, F with `need` 3 and `blank` 0: 2,000 and 625,000.
 13. *Filled drought.* `aet` 1,500, M, M, then 2,500 each month, `pet` 5,000. MAI from July: 300,000, 300,000, 500,000, 500,000, annual mean 466,667. With `again` 0: 300,000, M, M, 500,000, mean 480,000.
 14. *Filled GPP.* The usual weather, NDVI 300,000 in June, missing from July to October, 700,000 in November. GPP from July to November: 1,573,418, 1,573,418, then 5,398,982 three times. With `again` 0, August and September are missing.
+
+## 7. Points that were left open
+
+Found by the author of the second program, and settled on 28 December 2026. They are part of the rule.
+
+1. **The months that two years share.** June and July stand in the lists of two years. They need not be equal, and nothing compares them. Each year uses its own list.
+2. **The figure g of step 3** is one number for each month, and WUE and the annual mean use this number. Two right programs can have a g that differs by at most 2. A test compares the later steps from the same g.
