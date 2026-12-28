@@ -11,7 +11,7 @@ Every approach is scored on fields in squares of 1.28 km that it was not trained
 import pathlib, sys, numpy as np
 from scipy.optimize import minimize
 from scipy.stats import rankdata
-D = pathlib.Path(__file__).resolve().parents[2] / 'native/build/rabi_pilot'; REPEATS = int(sys.argv[1]) if len(sys.argv) > 1 else 20
+D = pathlib.Path(__file__).resolve().parents[2] / 'native/build/rabi_pilot'; REPEATS = int(sys.argv[1]) if sys.argv[1:] and sys.argv[1].isdigit() else 20
 NAME = ['Odisha', 'Bihar', 'Rajasthan', 'Uttar Pradesh']; FOLDS = 5
 f, r = np.load(D / 'fields.npz'), np.load(D / 'regions.npz'); assert (f['field'] == r['field']).all()
 field, region, truth = f['field'], r['region'], (f['crop'] != 4).astype(float); at = {k: i for i, k in enumerate(field.tolist())}
