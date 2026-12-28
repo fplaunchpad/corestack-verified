@@ -7,6 +7,7 @@ from math import atan2, degrees
 
 import rule_1 as one
 import rule_2 as two
+from made_up import Claimed
 
 tally = {'example': [0, 0], 'text': [0, 0], 'own': [0, 0]}
 
@@ -103,6 +104,17 @@ for lines in ([], [line(1, (1, 1))]):
 FAR = [line(1, (0, 60_001))]
 check('example', '2.9', [why(drained, [], kx=0, area=-1), why(drained, [], area=-1, times=7),
                          why(drained, FAR, times=7)], ['Scale', 'Area', 'Corner'])
+check('example', '2.9 orders', [drained([line(10**6, (0, 5), (10, 5))])['other'], why(drained, [(10**6 + 1, [])]), why(drained, [(10**6 + 1, [])], times=7)],
+      [1_000_000, 'Order', 'Times'])
+got = drained([line(1, (-6, 0), (6, 0), unit=D // 10_000)], [[box(0, 0, 1, 1, D)]], 1, 1, 1, 1)
+check('example', '2.10', (got['lengths'][0], got['plain']), (0, 5_000_000))
+check('text', '2 times and plain', drained([line(1, (0, 5), (10, 5))], times=100)['plain'], 1_000_000)
+check('own', '2 order limits', [why(drained, [(k, [])]) for k in (-10**6, -10**6 - 1, F(1, 2))], ['accepted', 'Order', 'Order'])
+# A box counts 1 + 1 + 4 = 6, and a line with one part 1 + 1 beside its corners.
+MANY = 10**8
+check('own', '2 Long', [why(drained, *c) for c in (([(1, [Claimed(MANY - 8)])],), ([(1, [Claimed(MANY - 7)])],), ([(1, Claimed(MANY - 7))],), ([(1, Claimed(MANY - 6))],),
+      (Claimed(MANY - 6),), (Claimed(MANY - 5),), ([], [[Claimed(MANY - 2)]]), ([], [[Claimed(MANY - 1)]]), ([], [Claimed(MANY - 1)]), ([], [Claimed(MANY)]), ([], Claimed(MANY + 1)))],
+      ['accepted', 'Long'] * 5 + ['Long'])
 check('text', '2 weights', [sum(map(one.weight_of_order, one.ORDERS)), one.weight_of_order(1), one.weight_of_order(11)],
       [1, F(60, 385), F(10, 385)])
 check('own', '2 roots', [one.nearest_root(v) for v in (0, F(1, 4), F(24, 100), F(9, 4), F(224, 100), 2, 3, 10**30)],
@@ -114,8 +126,6 @@ check('own', '2 two scales', [drained([line(1, *ends)], kx=10**8, ky=5 * 10**7)[
                               for ends in (((0, 5), (10, 5)), ((5, 0), (5, 10)))], [1_000_000, 500_000])
 check('own', '2 each edge is rounded', drained([line(1, (0, 0), (4, 0), (8, 0), unit=D // 10_000)],
                                              [[box(0, 0, 1, 1, D)]], 1, 1, 1, 1)['plain'], 0)
-check('own', '2 rounded before the share', drained([line(1, (-6, 0), (6, 0), unit=D // 10_000)],
-                                                 [[box(0, 0, 1, 1, D)]], 1, 1, 1, 1)['plain'], 5_000_000)
 check('own', '2 no outline', drained([line(1, (0, 0), (5, 5))], [])['lengths'][0], 0)
 check('own', '2 overlapping parts count once', drained([line(1, (0, 5), (10, 5))], [[box(0, 0, 8, 10, M)], [box(5, 0, 10, 10, M)]])['plain'],
       1_000_000)
@@ -132,8 +142,9 @@ check('own', '2 limits', [why(drained, [], **{key: v}) for key, v in (
     ['accepted', 'accepted', 'Scale', 'Scale', 'Scale', 'accepted', 'Area', 'Area', 'Times', 'Times'])
 check('own', '2 corners', [why(drained, [], o) for o in (LARGE, [[[(180 * D + 1, 0)]]], [[[(0, -60 * D - 1)]]], [[[(F(1, 2), 0)]]])],
       ['accepted', 'Corner', 'Corner', 'Corner'])
-in_order(one.streams, ('Scale', dict(kx=0), dict(kx=1, ky=1)), ('Area', dict(area=-1), dict(area=1)),
+in_order(one.streams, ('Long', dict(outline=Claimed(MANY + 1)), {}), ('Scale', dict(kx=0), dict(kx=1, ky=1)), ('Area', dict(area=-1), dict(area=1)),
          ('Corner', dict(lines=FAR), dict(lines=[], outline=[])), ('Times', dict(times=7), dict(times=1)))
+check('own', '2 order, Order last', why(drained, [(10**7, [[(0, 61 * D)]])], times=7), 'Corner')
 
 # ---- section 3
 
@@ -157,6 +168,18 @@ check('example', '3.6', [why(mapped, ((0, 0, 9, 30), 1), edge='cut'), mapped(((0
       ['Small', [[1]], [[None]]])
 check('example', '3.7', [why(one.map_of_numbers, o, side, 'whole', 'centre') for o, side in
                          (([], 10), ([([[]], 1)], 10), ([], 0))], ['Empty', 'Empty', 'Side'])
+CORNER = [([[box(0, 0, 20, 10)]], 1), ([[[(13, 4)]]], 2)]
+check('example', '3.8', [one.map_of_numbers(CORNER, 10, 'whole', take)['values'] for take in ('touched', 'centre')], [[[1, 2]], [[1, 1]]])
+check('example', '3.9', [mapped(((0, 0, 10, 10), 1), ((20, 0, 30, 10), None)),
+                         one.map_of_numbers([([[box(0, 0, 10, 10), box(20, 0, 30, 10)]], 1)], 10, 'whole', 'centre')['values']], [[[1, None, None]], [[1, None, 1]]])
+check('example', '3.10', [one.map_of_numbers([([[box(0, 0, 30, 30), box(a, a, b, b)]], 1)], 10, 'whole', take)['values'] for a, b, take in
+                          ((12, 18, 'centre'), (12, 18, 'touched'), (10, 20, 'centre'), (10, 20, 'touched'))],
+      [[[1] * 3, [1, middle, 1], [1] * 3] for middle in (None, 1, None, None)])
+check('example', '3.11', [why(one.map_of_numbers, [([[[(0, 0), (0, 10)]]], 1)], 10, edge, take) for edge, take in
+                          (('cut', 'centre'), ('whole', 'centre'), ('whole', 'touched'))], ['Small'] * 3)
+check('own', '3 Long', [why(one.size_of_map, outlines, 10, 'whole') for outlines in (
+    [([[box(0, 0, 9, 9), Claimed(MANY - 8)]], 1)], [([[box(0, 0, 9, 9), Claimed(MANY - 7)]], 1)], Claimed(MANY + 1))], ['accepted', 'Long', 'Long'])
+check('own', '3 order, Long', why(one.size_of_map, Claimed(MANY + 1), 0, 'whole'), 'Long')
 check('own', '3 no width', [why(mapped, ((5, 0, 5, 30), 1), edge=e, take='touched') for e in ('cut', 'whole')], ['Small'] * 2)
 check('own', '3 north first', mapped(((0, 0, 10, 10), 1), ((0, 10, 10, 20), 2)), [[2], [1]])
 HOLE = [[box(0, 0, 50, 50), box(12, 12, 38, 38)]]
@@ -210,6 +233,24 @@ check('example', '4.6', [rock('QX', [(None, 'Rock', None, 2000)], how, None, Non
 check('example', '4.7', rock('SHALE', [H, L], may=[2]), NOTHING)
 check('example', '4.8', [why(rock, 'x', [(None, None, None, v)], may=[]) for v in (10_001, 10_000, -1, 0, None)],
       ['Factor', 'accepted', 'Factor', 'accepted', 'accepted'])
+check('example', '4.8 May', why(rock, 'x', [(None, None, None, 10_001)], may=[1_000_001]), 'May')
+K = 'Shale', 'Shale', 'Eocene', 1200
+check('example', '4.9', [rock('SHALE', [H, K], may=may) for may in ([1], [1, 2], [1, 1, 7])], [(1, 2, 3, False), (1, 2, 3, True), (1, 2, 3, False)])
+NONE = 'Shale', 'Shale', 'Eocene', None
+check('example', '4.10', [rock('SHALE', [NONE, H]), rock('SHALE', [NONE, NONE])], [(1, 2, None, True), (1, 2, None, False)])
+check('example', '4.11', rock('SHALE\tLIMESTONE', [L, H]), NOTHING)
+check('example', '4.12', [rock('SHALE', [H], how, age='EOCENE OF EOCENE') for how in (RECOMMENDED, CODE)], [(1, 3, 3, False), (1, 4, 3, False)])
+check('example', '4.13', [rock('SANDSTONE', [('Sand/stone', 'Sand/stone', 'Eocene', 5)], how) for how in (RECOMMENDED, CODE)], [NOTHING] * 2)
+check('text', '4 a no-break space', one.words_of('a\u00a0b\tc d'), ['a\u00a0b\tc', 'd'])
+FULL, OVER = 'x' * 10_000, 'x' * 10_001
+check('own', '4 long texts', [[why(one.class_of_rock, [t if j == k else None for j in range(3)], [], [], *CODE) for k in range(3)] +
+                              [why(one.class_of_rock, [None] * 3, [(*[t if j == k else None for j in range(3)], 5)], [], *CODE) for k in range(3)] for t in (FULL, OVER)],
+      [['accepted'] * 6, ['Long'] * 6])
+check('own', '4 long lists', [why(one.class_of_rock, [None] * 3, *c, *CODE) for c in (([S] * 10**6, []), ([S] * (10**6 + 1), []), ([], [1] * 10**6), ([], [1] * (10**6 + 1)))],
+      ['accepted', 'Long'] * 2)
+check('own', '4 May', [why(rock, 'x', [S], may=[k]) for k in (10**6, -10**6, 0, 10**6 + 1, -10**6 - 1)], ['accepted'] * 3 + ['May'] * 2)
+in_order(one.class_of_rock, ('Long', dict(rock=(OVER, None, None)), dict(rock=(None,) * 3)), ('May', dict(may=[10**7]), dict(may=[])),
+         ('Factor', dict(aquifers=[(None, None, None, -1)]), dict(aquifers=[], how='word', skip=0, once=0)))
 check('text', '4 Sandstones', [rock('Sandstones', [S], how) for how in (RECOMMENDED, CODE)], [NOTHING] * 2)
 check('own', '4 words', one.words_of('A,b/C\\d(e)f&g*h-I  j.k_L\u00c4'), list('abcdefghi') + ['j.k_l\u00c4'])
 check('own', '4 each small word', [one.hits(w, 'and in of or to with', 'word', 1, 0) for w in one.SMALL_WORDS + ('the',)], [0] * 7)
@@ -242,6 +283,14 @@ check('example', '5.5', potentials([-5, 9, 5], 2, 0, (5, 5)), [1, 3, 1])
 check('example', '5.6', one.potential([(1, None, 0, 1), (1, 5, None, 1), (1, 5, 0, None), (1, None, 1, 1), (1, 5, 1, None)], 'own'),
       [None] * 5)
 check('example', '5.7', why(one.potential, [], (2, 1)), 'Limits')
+BEYOND = 10**15 + 1
+check('example', '5.7 more', [why(one.potential, [(0, BEYOND, 0, 1)], limits) for limits in ((BEYOND, 1), 'own', (2, 1))], ['Bounds', 'Density', 'Limits'])
+check('example', '5.8', [one.potential(first + [(1, 500, 0, 2), (1, 1000, 0, 2)], 'own') for first in ([(1, 0, 0, None)], [(1, 0, None, 1)], [])],
+      [[None, 2, 3], [None, 2, 3], [1, 3]])
+check('own', '5 bounds', [why(one.potential, [], limits) for limits in ((-BEYOND + 1, BEYOND - 1), (-BEYOND, 0), (0, BEYOND), (0, -BEYOND), (3, 3))],
+      ['accepted', 'Bounds', 'Bounds', 'Bounds', 'accepted'])
+check('own', '5 densities', [why(one.potential, [(1, d, None, None)], 'own') for d in (BEYOND - 1, 1 - BEYOND, -BEYOND)], ['accepted', 'accepted', 'Density'])
+check('own', '5 Long', [why(one.potential, Claimed(n), limits) for n, limits in ((10**9, 'own'), (10**9 + 1, 'own'), (10**9 + 1, (BEYOND, 0)))], ['accepted', 'Long', 'Long'])
 check('own', '5 limits from pixels without rock', one.potential([(1, 0, 0, None), (1, 500, 0, 2), (1, 1000, None, 2)], 'own'), [None, 2, None])
 check('own', '5 empty', [one.potential([], 'own'), one.potential([(0, 5, 0, 1)], 'own')], [[], [None]])
 check('own', '5 above and below the limits', potentials([-10**9, 10**9], 1, 0, (0, 10)), [1, 2])
@@ -261,19 +310,48 @@ check('example', '6.3', classes(['0', '0'], 3), [3, 3])
 check('example', '6.4', [classes(['0.1', '3'], 1), classes(['0.1', '0.4'], 1), classes(['0.1', '3'], 1, top=4000),
                          classes(['0.1', '0.4'], 1, top=4000)], [[1, 5], [4, 5], [4, 5], [4, 5]])
 check('example', '6.5', one.clart([(0, 1, 1), (1, 1, F(1, 100))], 'leave', 'own'), [None, 5])
-T = one.slope_squares([[0, 300, 1200]] * 2, [30_000] * 2, [30_000] * 2)
+T = one.slope_squares(2, 3, [[0, 300, 1200]] * 2, [30_000] * 2, [30_000] * 2)
 check('example', '6.6', T, [[F(1, 100), F(1, 25), F(9, 100)]] * 2)
 check('example', '6.6 classes', one.clart([(1, 1, t) for row in T for t in row], 'leave', 'own'), [5] * 6)
+check('example', '6.7', [one.clart(first + [(1, 1, F(1, 100))], 'leave', 'own') for first in ([(1, None, 1)], [])], [[None, 1], [5]])
+STEEP = [[10**6, -10**5], [-10**5, -10**5]]
+T = one.slope_squares(2, 2, STEEP, [1000] * 2, [1000] * 2)[0][0]
+check('example', '6.8', [T, why(one.clart, [(1, 1, T)], 'leave', 'own'), why(one.clart, [(0, None, 242_000_001)], 'leave', 'own'),
+                         why(one.clart, [(1, 1, 242_000_001)], 'leave', 1_000_001), why(one.slope_squares, 1, 1, [[1_000_001]], [1000], [1000])],
+      [242_000_000, 'accepted', 'Slope', 'Top', 'Height'])
+check('own', '6 ranges of T', [why(one.clart, [(1, 1, t)], 'leave', 'own') for t in
+                               (F(1, 16 * 10**24), F(1, 16 * 10**24 + 1), F(2, 32 * 10**24), F(-1, 5), 242_000_000 + F(1, 10**9))],
+      ['accepted', 'Slope', 'accepted', 'Slope', 'Slope'])
+check('own', '6 Long', [why(one.clart, Claimed(n), 'leave', top) for n, top in ((10**9, 5), (10**9 + 1, 5), (10**9 + 1, -1))], ['accepted', 'Long', 'Long'])
 check('own', '6 the steepest without a potential', one.clart([(1, None, 1), (1, 1, F(1, 100))], 'leave', 'own'), [None, 1])
 check('own', '6 top 0', classes(['0', '0.0001'], 2, top=0), [2, 5])
 check('own', '6 missing', one.clart([(1, None, 0), (1, 2, None), (0, 2, 0)], 'fill', 5), [None] * 3)
 check('own', '6 empty', one.clart([], 'fill', 'own'), [])
 check('own', '6 Top', [why(classes, [], 1, top=v) for v in (-1, 0, 1_000_000, 1_000_001)], ['Top', 'accepted', 'accepted', 'Top'])
-check('own', '6 heights', one.slope_squares([[0, None, 60], [0, 30, 0], [None, 90, 0]], [1000, 2000, 3000], [600, 500, 600]),
+check('own', '6 heights', one.slope_squares(3, 3, [[0, None, 240], [0, 120, 0], [None, 360, 0]], [4000, 8000, 12_000], [2400, 2000, 2400]),
       [[None, None, None], [F(9, 400), F(36, 25), F(9, 400) + F(9, 25)], [None, F(9, 100) + 1, F(9, 100)]])
-check('own', '6 one row', one.slope_squares([[0, 5]], [1000], [1000]), [[None, None]])
+check('own', '6 one row', one.slope_squares(1, 2, [[0, 5]], [1000], [1000]), [[None, None]])
+
+def refusals_of_heights(function):
+    ground = dict(H=1, W=1, heights=[[0]], east=[1000], south=[1000])
+    check('own', f'{function.__name__}, limits', [why(function, **{**ground, **c}) for c in (
+        dict(H=0), dict(H=40_001), dict(W=0), dict(W=40_001), dict(south=[]), dict(east=[999]), dict(south=[1_000_001]), dict(east=[1_000_000]),
+        dict(heights=[[0, 0]]), dict(heights=[]), dict(heights=[[-100_001]]), dict(heights=[[1_000_001]]), dict(heights=[[-100_000]]), dict(heights=[[1_000_000]]))],
+        ['Size'] * 4 + ['Lists', 'Ground', 'Ground', 'accepted', 'Map', 'Map', 'Height', 'Height', 'accepted', 'accepted'])
+    wide = function(1, 40_000, [[0] * 40_000], [1000], [1000])
+    check('own', f'{function.__name__}, the widest map', wide == [[None] * 40_000], True)
+    in_order(function, ('Size', dict(W=0), dict(H=1, W=1)), ('Lists', dict(south=[]), dict(south=[1000])),
+             ('Ground', dict(east=[0]), dict(east=[1000])), ('Height', dict(heights=[[-10**6]]), dict(heights=[[0]])))
+    check('own', f'{function.__name__}, order, Map', why(function, 1, 1, [[-10**6, 0]], [1000], [1000]), 'Map')
+
+
+refusals_of_heights(one.slope_squares)
 
 # ---- section 7
+check('example', '7.3 tab', why(one.yields, ['Upto 2%\t'], 'top'), ('Text', 1))
+check('example', '7.4', [why(one.yields, [' ' * 10_001], 'top'), one.yields([' ' * 10_000], 'top')], ['Long', [None]])
+check('own', '7 Long', [why(one.yields, texts, 'top') for texts in ([None] * 10**6, [None] * (10**6 + 1), ['x', ' ' * 10_001], ['Upto 2%'.ljust(10_001)])],
+      ['accepted', 'Long', 'Long', 'Long'])
 check('example', '7.1', one.yields(['Upto 2%', ' 2-3% ', '8 - 18%', '-', None, 'Not Explored', '0.08', 'Upto 5-2%'], 'top'),
       [200, 300, 1800, None, None, None, 800, 500])
 check('example', '7.2', one.yields(['Upto 2%', '2-3%', '8 - 18%', '1-1.5%', '1-2.5'], 'middle'), [200, 250, 1300, 125, 175])
@@ -299,7 +377,14 @@ for name, pair, expected in (
         ('2', (1, 1), (1, 45_000)), ('2', (1, -1), (3, 135_000)), ('2', (-1, -1), (5, 225_000)), ('2', (-1, 1), (7, 315_000)),
         ('3', (2, 5), (0, 21_801)), ('3', (5, 12), (1, 22_620)), ('3', (12, 5), (1, 67_380)), ('3', (5, 2), (2, 68_199)),
         ('3', (-2, 5), (0, 338_199)), ('3', (-5, 12), (7, 337_380)), ('4', (-1, 10**9), (0, 0))):
-    check('example', f'II 2.{name} {pair}', two.direction_of(*pair), (*expected, True))
+    check('example', f'II 2.{name} {pair}', two.direction_of(*pair), (*expected, 1))
+for pair, allowed in (((1, 114_591), [(0, 1, 1)]), ((1, 114_592), [(0, 0, 1)]), ((2, 229_183), [(0, 1, 1), (0, 0, 0)])):
+    check('example', f'II 2.6 {pair}', two.direction_of(*pair) in allowed, True)
+for below in (1, 359_999):   # far closer to the half steps 1.0005 and 359.9995 than any height can be
+    low, high = F(2 * below + 1, 2000) - F(1, 10**30), F(2 * below + 1, 2000) + F(1, 10**30)
+    keep, two.aspect_bounds = two.aspect_bounds, lambda X, Y: (low, high)
+    check('text', 'II 2 not sure', two.direction_of(-1, 10**9)[1:], (below, 0))
+    two.aspect_bounds = keep
 check('example', 'II 2.1 flat', two.direction_of(0, 0), 'flat')
 
 
@@ -310,7 +395,7 @@ def facing(heights, east=30_000, south=30_000):
 
 NORTH, WEST = (0, 0, True), (6, 270_000, True)
 check('example', 'II 2.5', facing([[0] * 3, [0] * 3, [100] * 3]), [['flat'] * 3, [NORTH] * 3, [NORTH] * 3])
-check('example', 'II 2.6', [facing([[0, 100, 200]] * 2), facing([[0, 100, 200]])], [[[WEST] * 3] * 2, [[None] * 3]])
+check('example', 'II 2.7', [facing([[0, 100, 200]] * 2), facing([[0, 100, 200]])], [[[WEST] * 3] * 2, [[None] * 3]])
 low, high = two.pi_bounds()
 check('own', 'II 2 pi', low < F(314159265358979323847, 10**20) and F(314159265358979323846, 10**20) < high and high - low < F(1, 10**17), True)
 # A second way to the aspect, with 64-bit numbers. No angle here is so near to a half that they could err.
@@ -328,15 +413,7 @@ check('own', 'II 2 other sizes', two.directions(2, 2, [[0, 100], [0, 100]], [100
 check('own', 'II 2 sizes matter', two.directions(2, 2, [[0, 100], [100, 200]], [2000, 1000], [2000, 5000])[0][0], (7, 315_000, True))
 check('own', 'II 2 the size of its own row', [two.directions(2, 2, [[0, 100], [100, 200]], [2000, 1000], [2000, 5000])[1][0]], [(6, 281_310, True)])
 check('own', 'II 2 middle and end', facing([[0, 0, 0], [0, 0, 300], [0, 0, 0]])[1][1:], [WEST, WEST])
-ground = dict(heights=[[0]], east=[1000], south=[1000])
-check('own', 'II 2 limits', [why(two.directions, **{**dict(H=1, W=1), **ground, **c}) for c in (
-    dict(H=0), dict(H=40_001), dict(W=0), dict(W=40_001), dict(south=[]), dict(east=[999]), dict(south=[1_000_001]), dict(east=[1_000_000]),
-    dict(heights=[[0, 0]]), dict(heights=[]), dict(heights=[[-100_001]]), dict(heights=[[1_000_001]]), dict(heights=[[-100_000]]), dict(heights=[[1_000_000]]))],
-    ['Size'] * 4 + ['Lists', 'Ground', 'Ground', 'accepted', 'Map', 'Map', 'Height', 'Height', 'accepted', 'accepted'])
-check('own', 'II 2 the widest map', two.directions(1, 40_000, [[0] * 40_000], [1000], [1000]) == [[None] * 40_000], True)
-in_order(two.directions, ('Size', dict(W=0), dict(H=1, W=1)), ('Lists', dict(south=[]), dict(south=[1000])),
-         ('Ground', dict(east=[0]), dict(east=[1000])), ('Height', dict(heights=[[-10**6]]), dict(heights=[[0]])))
-check('own', 'II 2 order, Map', why(two.directions, 1, 1, [[-10**6, 0]], [1000], [1000]), 'Map')
+refusals_of_heights(two.directions)
 
 # ---- section 3
 U = 10**6                                  # a unit, in millionths
@@ -355,14 +432,18 @@ check('example', 'II 3.3', [of(['1', '1.0001'])[2], of(['-1', '-1.0001'])[2]], [
 check('example', 'II 3.4', [of([]), of([None, None])], [(0, None, None, None), (0, 0, None, None)])
 check('example', 'II 3.5', of([40, 10, 30, 20], percents=[0, 5, 10, 50, 90, 95, 100]), [100_000, 115_000, 130_000, 250_000, 370_000, 385_000, 400_000])
 check('example', 'II 3.6', [of([7, None], percents=[0, 37, 100]), of([None], percents=[0, 100])], [[70_000] * 3, [None] * 2])
-check('example', 'II 3.7', [of([0, '0.0001'], percents=[50]), of([0, '0.000098'], percents=[50])], [[1], [0]])
+check('example', 'II 3.8', [of([0, '0.0001'], percents=[50]), of([0, '0.000098'], percents=[50])], [[1], [0]])
 
 
 def winner(codes, listed='before', weights=None, zero='missing', table=(1, 2, 3)):
     return two.most_frequent(codes, weights or [1] * len(codes), table, zero, listed)
 
 
-check('example', 'II 3.8', [winner([3, 3, 1, 1]), winner([9, 9, 9, 2]), winner([9, 9, 9, 2], 'after'), winner([1, 2, 3], weights=[5, 3, 3]),
+check('example', 'II 3.7', [why(two.figures, [None], [w], 'value', [p]) for w, p in ((0, 50), (1, 101), (0, 101))], ['Weight', 'Percent', 'Weight'])
+check('text', 'II 3 a percent that is not whole', why(two.figures, [1], [1], 'value', [F(5, 2)]), 'Percent')
+check('own', 'II 3 order, Size', [why(two.figures, Claimed(10**9 + 1, [10**14]), Claimed(10**9 + 1, [0]), 'value', [101]),
+                                 why(two.most_frequent, Claimed(10**9 + 1), Claimed(10**9 + 1, [0]), [1], 'value', 'after')], ['Size'] * 2)
+check('example', 'II 3.9', [winner([3, 3, 1, 1]), winner([9, 9, 9, 2]), winner([9, 9, 9, 2], 'after'), winner([1, 2, 3], weights=[5, 3, 3]),
                             winner([0, None])], [1, 2, None, 1, None])
 check('own', 'II 3 weights add up', winner([1, 2, 1], weights=[2, 3, 2]), 1)
 check('own', 'II 3 a tie with a code out of the table', [winner([0, 1], listed, zero='value') for listed in ('before', 'after')], [1, None])
@@ -373,12 +454,8 @@ check('own', 'II 3 known with weights', of([None, 0, 5], 'missing', weights=[1, 
 check('own', 'II 3 a negative smallest', of([-5, -7, 0])[3], -7 * U)
 
 
-class Many(list):
-    def __len__(self):
-        return self[0]
-
-
-check('own', 'II 3 Size', why(two.figures, Many([10**9 + 1]), Many([10**9 + 1]), 'value', []), 'Size')
+for n, reason in ((10**9, 'accepted'), (10**9 + 1, 'Size')):
+    check('own', 'II 3 Size', why(two.figures, Claimed(n, [1]), Claimed(n, [1]), 'value', []), reason)
 check('own', 'II 3 limits', [why(two.figures, [v], [w], 'value', [p]) for v, w, p in (
     (10**13, 1, 0), (-10**13, 10**12, 100), (10**13 + 1, 1, 0), (-10**13 - 1, 1, 0), (1, 0, 0), (1, 10**12 + 1, 0), (1, 1, -1), (1, 1, 101),
     (None, 0, 0), (10**14, 0, 101), (10**14, 1, 101))], ['accepted'] * 2 + ['Value'] * 2 + ['Weight'] * 2 + ['Percent'] * 2 + ['Weight', 'Weight', 'Value'])
@@ -407,6 +484,9 @@ check('text', 'II 4 topsoil', [soil('topsoil texture', [k]) for k in range(5)], 
 check('text', 'II 4 subsoil', [soil('subsoil texture', [k]) for k in range(15)],
       [None, 'Clay (heavy)', 'Silty clay', 'Clay', 'Silty clay loam', 'Clay loam', 'Silt', 'Silt loam', 'Sandy clay', 'Loam', 'Sandy clay loam',
        'Sandy loam', 'Loamy sand', 'Sand', None])
+check('example', 'II 4.6', [soil('topsoil texture', [9, 9, 9, 2], listed=x) for x in ('before', 'after')], ['Medium', None])
+check('example', 'II 4.7', why(two.soil, {**NO_SOIL, 'topsoil pH': [10**13 + 1], 'drainage': [1_000_001]}, 'from0', 'after'), 'Value')
+check('own', 'II 4 order, Size', why(two.soil, {**NO_SOIL, 'topsoil pH': [10**13 + 1], 'drainage': Claimed(10**9 + 1)}, 'from0', 'after'), 'Size')
 check('own', 'II 4 listed', [soil('topsoil texture', [9, 9, 2], listed=x) for x in ('before', 'after')], ['Medium', None])
 check('own', 'II 4 0 is no drained class but with from0, also with after', [soil('drainage', [0, 0, 4], d, 'after') for d in DRAINS],
       ['Excessively drained', 'Moderately well drained', 'Moderately well drained'])
@@ -419,6 +499,11 @@ check('own', 'II 4 Value', [why(soil, name, [v]) for name, v in (('topsoil pH', 
 # ---- section 5
 got = two.nutrients({**dict.fromkeys(two.NUTRIENTS, []), 'N': [0, 0, 50 * U], 'K': [None]})
 check('example', 'II 5', [got['N']['count'], got['N']['mean'], got['N']['percentiles'][9], got['N']['percentiles'][5]], [3, 166_667, 400_000, 0])
+check('example', 'II 5 known', got['N']['known'], 10**6)
+more = two.nutrients({**dict.fromkeys(two.NUTRIENTS, []), 'N': [0, None, 0, 50 * U]})
+check('example', 'II 5 with a missing pixel', more['N'], {**got['N'], 'known': 750_000})
+check('example', 'II 5 one missing pixel', got['K'], dict(count=0, mean=None, percentiles=[None] * 11, known=0))
+check('own', 'II 5 order, Size', why(two.nutrients, {**dict.fromkeys(two.NUTRIENTS, []), 'N': [10**14], 'OC': Claimed(10**9 + 1)}), 'Size')
 check('text', 'II 5 nothing known', [got['K'], got['P']], [dict(count=0, mean=None, percentiles=[None] * 11, known=share) for share in (0, None)])
 got = two.nutrients({**dict.fromkeys(two.NUTRIENTS, []), 'OC': [v * U for v in range(101)]})['OC']
 check('text', 'II 5 which percentiles', got['percentiles'], [10_000 * p for p in (5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95)])
@@ -436,6 +521,9 @@ check('example', 'II 6.2', [site('direction', v) for v in (['flat', 'flat', 4], 
 check('example', 'II 6.3', site('direction', [(1, 2), (5, 3), (1, 2)]), 1)
 check('example', 'II 6.4', site('subsoil texture', [(13, 70), (3, 30)]), 'Sand')
 check('example', 'II 6.5', site('topsoil pH', [(6_400_000, 40), (0, 60)]), dict(mean=64_000, known=400_000))
+check('example', 'II 6.6', [site('settlements', v) for v in ([0, 40 * U], [12_000_500, 40 * U], [None, 40 * U], [None, None])], [0, 12_001, 40_000, None])
+check('example', 'II 6.7', [why(two.site, {**NO_SITE, 'rain': [(10**13 + 1, 1)], 'settlements': [(5, 0)]}, 'from0'), why(site, 'direction', [8])], ['Weight', 'Value'])
+check('own', 'II 6 order, Size', why(two.site, {**NO_SITE, 'rain': [(1, 0)], 'roads': Claimed(10**9 + 1)}, 'from0'), 'Size')
 check('text', 'II 6.5 with 0 as a value', two.figures([6_400_000, 0], [40, 60], 'value', [])['mean'], 25_600)
 check('text', 'II 6 no pixel', two.site(NO_SITE, 'turned'),
       {name: dict(mean=None, known=None) if name in two.SITE_MEANS + two.SOIL_MEANS else None for name in NO_SITE})
@@ -458,6 +546,9 @@ check('example', 'II 7.1', [two.profile('topsoil', t, 'from1') for t in ('Coarse
       [[(1, 1), (2, 0), (3, 0)], [(1, 1), (2, 1), (3, 0)]])
 check('example', 'II 7.2', [why(two.profile, *c, 'from0') for c in (('topsoil', 'coarse'), ('topsoil', ' , '), ('slope', ''))],
       [('Name', 1), 'Empty', 'Variable'])
+check('example', 'II 7.2 more', [why(two.profile, 'topsoil', t, 'from0') for t in (', ,Fine,x', 'Coarse\t', ' ' * 10_001)], [('Name', 2), ('Name', 1), 'Long'])
+check('own', 'II 7 Long', [why(two.profile, *c, 'from0') for c in (('topsoil', 'Fine'.ljust(10_000)), ('topsoil', 'Fine'.ljust(10_001)), ('slope', ' ' * 10_001), ('slope', ' ' * 10_000))],
+      ['accepted', 'Long', 'Long', 'Variable'])
 check('example', 'II 7.3', two.profile('land', 'Flooded vegetation', 'from0'), [(k, int(k == 6)) for k in range(5, 13)])
 check('example', 'II 7.3 snow', two.profile('land', 'Snow and ice', 'from0'), [(k, 0) for k in range(5, 13)])
 check('example', 'II 7.4', marked('water', '150, 0'), [1, 7])

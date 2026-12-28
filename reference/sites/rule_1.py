@@ -11,6 +11,10 @@ from fractions import Fraction
 from math import ceil, floor, isqrt
 
 DEGREE = 10**15
+MOST_CORNERS = 100_000_000
+MOST_PIXELS = 10**9
+MOST_IN_A_LIST = 1_000_000
+LONGEST_TEXT = 10_000
 seen = Counter()          # how often each branch was reached, for made_up.py
 
 
@@ -65,7 +69,12 @@ def corners_of(outline):
 
 def edges_of(ring):
     """Each corner with the next, and the last with the first."""
-    return [(ring[i], ring[(i + 1) % len(ring)]) for i in range(len(ring))]
+    return list(zip(ring, ring[1:] + ring[:1]))
+
+
+def size_of_outline(outline):
+    """Its parts, rings and corners, counted together."""
+    return len(outline) + sum(len(part) for part in outline) + sum(len(ring) for part in outline for ring in part)
 
 
 def all_edges(outline):
@@ -148,12 +157,14 @@ def weight_of_order(k):
 
 def streams(outline, kx, ky, area, lines, times):
     """`lines` is [(order, [part, ...]), ...], where a part is [(x, y), ...]."""
+    of_lines = len(lines) + sum(len(parts) for _, parts in lines) + sum(len(part) for _, parts in lines for part in parts)
+    refuse_unless(size_of_outline(outline) + of_lines <= MOST_CORNERS, 'Long')
     refuse_unless(whole(kx, 1, 120_000_000) and whole(ky, 1, 120_000_000), 'Scale')
     refuse_unless(whole(area, 0, 10**17), 'Area')
     corners = corners_of(outline) + [corner for _, parts in lines for part in parts for corner in part]
     refuse_unless(all(corner_ok(corner) for corner in corners), 'Corner')
     refuse_unless(times in (1, 100), 'Times')
-    caller_error_unless(all(type(order) is int for order, _ in lines), 'an order is not a whole number')
+    refuse_unless(all(whole(order, -1_000_000, 1_000_000) for order, _ in lines), 'Order')
     L = {k: Fraction(0) for k in ORDERS}
     other = Fraction(0)
     for order, parts in lines:
@@ -194,6 +205,7 @@ def edge_enters(p, q, west, south, east, north):
 def size_of_map(outlines, side, edge):
     """Rows, columns, west and north, after all reasons to refuse."""
     one_of(edge, 'cut', 'whole')
+    refuse_unless(len(outlines) + sum(size_of_outline(outline) for outline, _ in outlines) <= MOST_CORNERS, 'Long')
     refuse_unless(whole(side, 1, DEGREE), 'Side')
     corners = [corner for outline, _ in outlines for corner in corners_of(outline)]
     refuse_unless(all(corner_ok(corner) for corner in corners), 'Corner')
@@ -205,7 +217,7 @@ def size_of_map(outlines, side, edge):
     cols, rows = rounded(Fraction(east - west, side)), rounded(Fraction(north - south, side))
     note('pixels: a whole number of columns', (east - west) % side == 0)
     refuse_unless(rows > 0 and cols > 0, 'Small')
-    refuse_unless(rows * cols <= 10**9, 'Large')
+    refuse_unless(rows * cols <= MOST_PIXELS, 'Large')
     return rows, cols, west, north
 
 
@@ -243,6 +255,10 @@ def map_of_numbers(outlines, side, edge, take):
 CUTS = ' ,/\\()&*-'
 SMALL_WORDS = ('and', 'in', 'of', 'or', 'to', 'with')
 CAPITALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+
+def short_enough(text):
+    return text is None or len(text) <= LONGEST_TEXT
 
 
 def made_small(text):
@@ -290,6 +306,9 @@ def class_of_rock(rock, aquifers, may, how, skip, once):
     one_of(how, 'word', 'part')
     one_of(skip, 0, 1)
     one_of(once, 0, 1)
+    refuse_unless(len(aquifers) <= MOST_IN_A_LIST and len(may) <= MOST_IN_A_LIST and all(map(short_enough, rock))
+                  and all(short_enough(text) for *texts, _ in aquifers for text in texts), 'Long')
+    refuse_unless(all(whole(number, -1_000_000, 1_000_000) for number in may), 'May')
     refuse_unless(all(factor is None or whole(factor, 0, 10_000) for *_, factor in aquifers), 'Factor')
     group, name, age = rock
     scores = {}
@@ -329,16 +348,18 @@ def score_of_density(d, lo, hi):
 
 def potential(pixels, limits):
     """A pixel is (region, density, lineament, rock). `limits` is 'own' or (lo, hi)."""
-    for region, density, lineament, rock in pixels:
-        caller_error_unless(region in (0, 1) and (density is None or type(density) is int)
-                            and lineament in (0, 1, None) and rock in (1, 2, 3, None), 'a pixel')
+    refuse_unless(len(pixels) <= MOST_PIXELS, 'Long')
+    for region, _, lineament, rock in pixels:
+        caller_error_unless(region in (0, 1) and lineament in (0, 1, None) and rock in (1, 2, 3, None), 'a pixel')
+    if limits != 'own':
+        lo, hi = limits
+        refuse_unless(whole(lo, -10**15, 10**15) and whole(hi, -10**15, 10**15), 'Bounds')
+        refuse_unless(lo <= hi, 'Limits')
+    refuse_unless(all(density is None or whole(density, -10**15, 10**15) for _, density, _, _ in pixels), 'Density')
     if limits == 'own':
         known = [density for region, density, _, _ in pixels if region and density is not None]
         lo, hi = (min(known), max(known)) if known else (None, None)
         note('potential: own limits without a density', not known)
-    else:
-        lo, hi = limits
-        refuse_unless(lo <= hi, 'Limits')
     note('potential: lo = hi', lo is not None and lo == hi)
     answer = []
     for region, density, lineament, rock in pixels:
@@ -370,10 +391,16 @@ def rise(before, own, after, distance):
     return Fraction(10 * (after - before), 2 * distance)
 
 
-def slope_squares(heights, east, south):
+def slope_squares(H, W, heights, east, south):
     """T for each pixel of a map of heights, a list of rows from the north."""
+    refuse_unless(whole(H, 1, 40_000) and whole(W, 1, 40_000), 'Size')
+    refuse_unless(len(east) == H and len(south) == H, 'Lists')
+    refuse_unless(all(whole(v, 1000, 1_000_000) for v in [*east, *south]), 'Ground')
+    refuse_unless(len(heights) == H and all(len(row) == W for row in heights), 'Map')
+    refuse_unless(all(v is None or whole(v, -100_000, 1_000_000) for row in heights for v in row), 'Height')
+
     def at(r, c):
-        return heights[r][c] if 0 <= r < len(heights) and 0 <= c < len(heights[r]) else None
+        return heights[r][c] if 0 <= r < H and 0 <= c < W else None
     answer = []
     for r, row in enumerate(heights):
         answer.append([])
@@ -385,13 +412,18 @@ def slope_squares(heights, east, south):
     return answer
 
 
+def square_ok(T):
+    return type(T) in (int, Fraction) and 0 <= T <= 242_000_000 and Fraction(T).denominator <= 16 * 10**24
+
+
 def clart(pixels, gap, top):
     """A pixel is (region, potential, T). `top` is 'own' or hundredths of a percent."""
     one_of(gap, 'leave', 'fill')
+    refuse_unless(len(pixels) <= MOST_PIXELS, 'Long')
     refuse_unless(top == 'own' or whole(top, 0, 1_000_000), 'Top')
-    for region, its_potential, T in pixels:
-        caller_error_unless(region in (0, 1) and its_potential in (1, 2, 3, None)
-                            and (T is None or type(T) in (int, Fraction) and T >= 0), 'a pixel')
+    for region, its_potential, _ in pixels:
+        caller_error_unless(region in (0, 1) and its_potential in (1, 2, 3, None), 'a pixel')
+    refuse_unless(all(T is None or square_ok(T) for _, _, T in pixels), 'Slope')
     if top == 'own':
         Tm = max((T for region, _, T in pixels if region and T is not None), default=0)
     else:
@@ -437,6 +469,7 @@ YIELDS = {
 
 def yields(texts, take):
     one_of(take, 'top', 'middle')
+    refuse_unless(len(texts) <= MOST_IN_A_LIST and all(map(short_enough, texts)), 'Long')
     answer = []
     for place, text in enumerate(texts, 1):
         text = '' if text is None else text.strip(' ')

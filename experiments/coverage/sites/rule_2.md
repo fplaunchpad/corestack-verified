@@ -13,7 +13,7 @@ For CoRE Stack at revision `d5cdc25d`. Draft of 28 December 2026. A decision tha
 
 ## 1. Numbers
 
-- Inputs are whole numbers, texts or marks. Sums, products and quotients are exact fractions, and each result is rounded once.
+- Inputs are whole numbers, texts or marks. About a number that is not whole nothing is said, but for the percent of section 3, which is refused then. Sums, products and quotients are exact fractions, and each result is rounded once.
 - **Nearest** is the largest whole number that is at most v + 1/2. A half goes up, and -2.5 gives -2.
 - **Missing** is a mark of its own and not a number.
 - **Values** of a map are in millionths of its unit, from -10^13 to 10^13. A number that a file stores in 32 bits is read to the nearest millionth, so 6.3 is 6,300,000.

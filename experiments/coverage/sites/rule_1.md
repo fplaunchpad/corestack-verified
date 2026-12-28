@@ -23,7 +23,7 @@ Each section is a question of its own, with its own input, answer and refusals. 
 - **In an outline.** A point is in a ring when an odd number of its edges count. An edge counts when exactly one of its two ends is strictly north of the point, and it passes strictly east of the point at the latitude of the point. A point is in a part when it is in an odd number of its rings, and in the outline when it is in at least one part. So of a rectangle the west and the south side are in, and the east and the north side are out. This is the definition of [native/outline](../../../native/outline/README.md).
 - **Edges of odd rings.** A ring of one corner has one edge, from the corner to itself. A ring of two corners has two edges on the same line. The edges of holes are edges of the outline too.
 - **Texts** are lists of Unicode characters. A **blank** is the space, U+0020, and nothing else. A tab or a no-break space is a character like any other.
-- **What is no input.** A mark that is not one of those named, a `lineament` other than 0 and 1, a class of rock or a potential other than 1, 2 and 3, or a list that is longer than the one it belongs to: nothing is said about these. Missing is always allowed where it is named.
+- **What is no input.** A number that is not whole where a whole one is asked for, a mark that is not one of those named, a `lineament` other than 0 and 1, a class of rock or a potential other than 1, 2 and 3, or a list that is longer than the one it belongs to: nothing is said about these. Missing is always allowed where it is named.
 - **Refusals.** The reasons of a section are looked at in the order of its list. The first that holds is the answer, and there are no figures then.
 
 ## 2. Streams in a watershed (entries 157 and 32)
@@ -211,7 +211,7 @@ An edge between two equal corners has length 0 and adds nothing.
 
 ## 6. CLART class (entry 161)
 
-**Input.** For each pixel: whether it is in the `region`, its potential of section 5 or missing, and `T`, the square of the tangent of its slope, or missing. `T` is a fraction from 0 to 242,000,000, and its denominator in lowest terms is at most 1.6 · 10^25. There are at most 10^9 pixels. The range of `T` is asked for in all of them, also outside the region. `gap` = `leave` or `fill`. `top` = `own`, or a slope in hundredths of a percent, 0 to 1,000,000.
+**Input.** For each pixel: whether it is in the `region`, its potential of section 5 or missing, and `T`, the square of the tangent of its slope, or missing. `T` is a fraction from 0 to 242,000,000, and its denominator in lowest terms is at most 1.6 · 10^25. A `T` with a larger denominator is refused as *Slope*, like one out of the range. There are at most 10^9 pixels. The range of `T` is asked for in all of them, also outside the region. `gap` = `leave` or `fill`. `top` = `own`, or a slope in hundredths of a percent, 0 to 1,000,000.
 
 **`T` from heights.** This is a question of its own, with its own refusals. Input: a map with `H` rows and `W` columns, each from 1 to 40,000, row 0 in the north and column 0 in the west; a height for each pixel, from -100,000 to 1,000,000 cm, or missing; and for each row `east` and `south`, each from 1,000 to 1,000,000 mm.
 

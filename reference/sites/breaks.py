@@ -13,7 +13,7 @@ import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NAMES = 'rule_1', 'rule_2', 'examples', 'made_up'
+NAMES = 'rule_1', 'rule_2', 'made_up', 'examples'     # each after those that it needs
 TEXT = {name: (HERE / f'{name}.py').read_text() for name in NAMES}
 
 BREAKS = [
@@ -44,6 +44,20 @@ BREAKS = [
      'for region, k, T in pixels if region and k and T is not None'),
     ('rule_1', 'squares: one neighbour, twice the distance', 'return Fraction(10 * (own - before), distance)', 'return Fraction(10 * (own - before), 2 * distance)'),
     ('rule_1', 'yields: the place is counted from 0', 'enumerate(texts, 1)', 'enumerate(texts)'),
+    ('rule_1', 'streams: Order before Times', "    refuse_unless(times in (1, 100), 'Times')\n    refuse_unless(all(whole(order, -1_000_000, 1_000_000) for order, _ in lines), 'Order')\n",
+     "    refuse_unless(all(whole(order, -1_000_000, 1_000_000) for order, _ in lines), 'Order')\n    refuse_unless(times in (1, 100), 'Times')\n"),
+    ('rule_1', 'streams: an order of 1,000,000 is refused', 'whole(order, -1_000_000, 1_000_000)', 'whole(order, -999_999, 999_999)'),
+    ('rule_1', 'streams: corners are not counted for Long', ' + sum(len(ring) for part in outline for ring in part)', ''),
+    ('rule_1', 'texts: 10,000 characters are too long', 'len(text) <= LONGEST_TEXT', 'len(text) < LONGEST_TEXT'),
+    ('rule_1', 'rock: a number that no aquifer has is refused', 'whole(number, -1_000_000, 1_000_000)', 'whole(number, 1, len(aquifers))'),
+    ('rule_1', 'rock: Factor before May', "    refuse_unless(all(whole(number,", "    refuse_unless(all(factor is None or whole(factor, 0, 10_000) for *_, factor in aquifers), 'Factor')\n    refuse_unless(all(whole(number,"),
+    ('rule_1', 'potential: densities are checked in the region only', "for _, density, _, _ in pixels), 'Density')", "for region, density, _, _ in pixels if region), 'Density')"),
+    ('rule_1', 'potential: Limits before Bounds', "        refuse_unless(whole(lo,", "        refuse_unless(lo <= hi, 'Limits')\n        refuse_unless(whole(lo,"),
+    ('rule_1', 'clart: no limit for the denominator', ' and Fraction(T).denominator <= 16 * 10**24', ''),
+    ('rule_1', 'clart: a T of 242,000,000 is refused', '0 <= T <= 242_000_000', '0 <= T < 242_000_000'),
+    ('rule_1', 'yields: the length is taken without the blanks', 'all(map(short_enough, texts))', "all(text is None or short_enough(text.strip(' ')) for text in texts)"),
+    ('rule_2', 'soil: Value before Size', "    names_given(maps, *SOIL_MEANS, *SOIL_CLASSES)\n", "    names_given(maps, *SOIL_MEANS, *SOIL_CLASSES)\n    refuse_unless(all(v is None or whole(v, -largest_of(name), largest_of(name)) for name in maps for v in maps[name]), 'Value')\n"),
+    ('rule_2', 'profile: Variable before Long', "    refuse_unless(len(text) <= 10_000, 'Long')\n", "    refuse_unless(variable in tables, 'Variable')\n    refuse_unless(len(text) <= 10_000, 'Long')\n"),
     ('rule_2', 'aspect: uphill', 'return direction_of', None),
     ('rule_2', 'aspect: sectors by 26.6 degrees', '(a + b)**2 < 2 * b**2', '2 * a < b'),
     ('rule_2', 'aspect: 360,000 is given', 'return sector, first % 360_000,', 'return sector, first,'),

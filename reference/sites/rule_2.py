@@ -76,7 +76,8 @@ def aspect_bounds(X, Y):
 
 
 def direction_of(X, Y):
-    """'flat', or (sector, aspect in thousandths of a degree, sure)."""
+    """'flat', or (sector, aspect in thousandths of a degree, sure). When the bounds do not give one
+    number, `sure` is 0 and the aspect is the number below the half step."""
     if X == 0 and Y == 0:
         note('aspect: flat')
         return FLAT
@@ -86,7 +87,7 @@ def direction_of(X, Y):
     note('aspect: 360,000 is given as 0', first == 360_000)
     sector = sector_of(X, Y)
     note(f'aspect: {SECTORS[sector]}')
-    return sector, first % 360_000, first == second
+    return sector, first % 360_000, int(first == second)
 
 
 def downhill(before, own, after, distance):
@@ -138,12 +139,16 @@ MOST_VALUE = 10**13
 MOST_CODE = 1_000_000
 
 
+def refuse_large(lists):
+    refuse_unless(all(len(pixels) <= 10**9 for pixels in lists), 'Size')
+
+
 def refuse_pixels(maps):
-    """Size, Weight and Value. `maps` is [(values, weights, largest value), ...]. Each reason is
+    """Weight and Value, after Size. `maps` is [(values, weights, largest value), ...]. Each reason is
     looked at for all maps before the next one."""
+    refuse_large([values for values, _, _ in maps])
     for values, weights, _ in maps:
         caller_error_unless(len(values) == len(weights), 'not one weight for each value')
-    refuse_unless(all(len(values) <= 10**9 for values, _, _ in maps), 'Size')
     refuse_unless(all(whole(w, 1, 10**12) for _, weights, _ in maps for w in weights), 'Weight')
     refuse_unless(all(v is None or whole(v, -most, most) for values, _, most in maps for v in values), 'Value')
 
@@ -236,6 +241,7 @@ def soil(maps, drains, listed):
     """`maps` gives for each of the twelve names a list of values, or of codes."""
     one_of(drains, *DRAINAGE)
     names_given(maps, *SOIL_MEANS, *SOIL_CLASSES)
+    refuse_large(maps.values())
     refuse_pixels([(maps[name], [1] * len(maps[name]), largest_of(name)) for name in SOIL_MEANS + SOIL_CLASSES])
     answer = {name: figures(maps[name], [1] * len(maps[name]), 'missing', [])['mean'] for name in SOIL_MEANS}
     for name in SOIL_CLASSES:
@@ -252,6 +258,7 @@ PERCENTS = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95]
 def nutrients(maps):
     """`maps` gives for each of the five names a list of values."""
     names_given(maps, *NUTRIENTS)
+    refuse_large(maps.values())
     refuse_pixels([(maps[name], [1] * len(maps[name]), MOST_VALUE) for name in NUTRIENTS])
     answer = {}
     for name in NUTRIENTS:
@@ -284,6 +291,7 @@ def site(maps, drains):
     """`maps` gives for each property a list of (value, weight)."""
     one_of(drains, *DRAINAGE)
     names_given(maps, *SITE_MEANS, *SOIL_MEANS, *SOIL_CLASSES, 'direction', *DISTANCES)
+    refuse_large(maps.values())
     maps = {name: ([v for v, _ in pixels], [w for _, w in pixels]) for name, pixels in maps.items()}
     # 'flat' is no number, so it is taken out before the numbers of the sectors are looked at.
     refuse_pixels([([None if v == FLAT else v for v in values] if name == 'direction' else values, weights,
@@ -319,6 +327,7 @@ def profile(variable, text, drains):
     one_of(drains, *DRAINAGE)
     tables = {'topsoil': codes_of_names(TOPSOIL), 'subsoil': codes_of_names(SUBSOIL), 'water': codes_of_names(WATER),
               'drainage': codes_of_names(DRAINAGE[drains]), 'land': LAND, 'aspect': ASPECT}
+    refuse_unless(len(text) <= 10_000, 'Long')
     refuse_unless(variable in tables, 'Variable')
     table = tables[variable]
     pieces = [piece.strip(' ') for piece in text.split(',')]
