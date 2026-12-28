@@ -59,7 +59,7 @@ For revision `d5cdc25d` of CoRE Stack. Paths are below `computing/farm_boundarie
 | File | What it does |
 |---|---|
 | `runs/rule.py` | the rules in Python, without the checks of ranges. **The author of the second program should not open it** |
-| `python3 -B runs/examples.py` | the examples of both rules, 73 checks |
+| `python3 -B runs/examples.py` | the examples of both rules without the refusals, 90 checks |
 | `runs/project.py` | loads the project's code, with empty modules for what is not installed |
 | `P runs/compare.py` | the rules beside the code, 12 s |
 | `P runs/faults.py` | the runs behind [faults.md](faults.md) |

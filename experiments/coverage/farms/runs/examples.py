@@ -61,4 +61,24 @@ eq('drought', rule.drought(ys), (D(4, 3, 133, 4750), D(4, 1, 400, 6000), D(4, 1,
 eq('need 3', rule.drought(ys, need=3), (D(3, 2, 150, 5875), D(3, 1, 300, 6000), ('none', 3, 0, None, None))); eq('dry 2', rule.drought(ys, dry=2)[0], D(4, 2, 200, 4250))
 eq('9 of 8', rule.drought([ys[0]]*8 + [ys[2]])[0], D(9, 8, 113, 6000)); eq('no data', rule.drought([ys[3]]), (('no data', 0, 0, None, None),)*3); eq('none', rule.drought([ys[2]])[0], ('none', 1, 0, None, None))
 eq('three equal', rule.drought([([2000, 4000, 8000, M], [2, 1, 0, M])])[2], D(1, 1, 100, 4667))
+
+# examples for the readings that the second program settled. Refusals are not in rule.py and are not checked here.
+ring = [(0, 0), (10, 0), (10, 10), (0, 10)]
+eq('ring twice', (ask((5, 5), [[[ring, ring]]]), ask((0, 5), [[[ring, ring]]]), ask((5, 5), [[[ring], [ring]]])), (0, 1, 1))
+e = 180*10**15//T; eq('end of the map', ask((e - F(1, 2), 50), [[box(e - 100, 0, e - 1, 100)]]), 0)
+more = rec + [(0, 0, 5, 1, 1)]
+eq('outside, no number', (rule.records(more, 1, 'drop')[1:], rule.records(more, 0, 'drop')[1:], rule.records(more, 1, 'drop')[0][10]), ((2, 2), (2, 3), 0)); eq('by area', rule.records([(8, 1, 50, 5, 3), (8, 1, 50, 5, 4)], 1, 'drop'), ([0, 1], 1, 0))
+eq('1899', Y(-2208988800, -2208902400), (1899, 86400))
+take = lambda ps, first: [r[2] for r in rule.crops(ps, first=first)]
+eq('sure takes', take([mk(s0 + 50, 100, M), mk(s0 + 50, 100, 5), mk(s0 + 40, 100, 5), mk(s0 + 40, 100, 5), mk(s0, 99, 9)], 'sure'), [5])
+eq('ties, sure', (take([mk(s0, 100, 5), mk(s0, 200, 5)], 'sure'), take([mk(s0 + 50, 100, 5), mk(s0 + 40, 100, 5), mk(s0 + 40, 100, 5)], 'sure')), ([2], [2]))
+for f in ('long', 'sure'): eq('whole start', [(r[1], r[2], r[7]) for r in rule.crops([mk(s0, 200, 5), mk(s0 - 100, 300, 5)], first=f)], [(2019, 2, 200)])
+w = rule.series(day(2018, 1, 1), 18260); eq('January', (w[0], w[1], len(w[2]), day(2018, 12, 31)), ([(17532, 17896, 2018), (17896, 18260, 2018)], 18260, 53, 17896))
+eq('mark, pixel', rule.mosaic([z1, z2], by='pixel'), ([[M, 5, M, -1], [7, M, M, 8]], [[0, 1, 0, 1], [1, 0, 0, 1]]))
+y = rule.correct(2018, [1, M, 0] + [M]*9, 0, 'scale')[1]; eq('fraction', (y, y.denominator, rule.out4(y)), (F(11315*10**10, 61), 61, 185))
+yr = lambda a, p, c, how: rule.mai([M]*12, [M]*12, [M]*12, a, p, c, annual=how)[2]
+eq('factor', (yr(4000000, 8000000, 6*10**16, 'band'), yr(4000000, 8000000, 6*10**16, 'corrected')), (5000, 7500)); eq('fraction, year', (yr(M, 371, y, 'corrected'), yr(M, 371, 185*10**10, 'corrected')), (5000, 4987))
+a3 = [50000, 40000, 30000] + [M]*9; r = rule.mai(a3, [40000]*12, rule.correct(2019, a3, 0)[0], M, M, M); eq('above 1', (r[0][:3], r[4]), ([10000, 10000, 7500], 1))
+a1 = [30000] + [M]*11; c1 = rule.correct(2019, a1, 10000)[0]; eq('above 1, water', [(lambda r: (r[0][0], r[4]))(rule.mai(a1, [40000]*12, c1, M, M, M, water=k)) for k in ('mixed', 'raw')], [(10000, 1), (7500, 0)])
+eq('W alone', [rule.mai([M]*12, [40000]*12, [20000*10**10] + [M]*11, M, M, M, water=k)[0][0] for k in ('only', 'mixed', 'raw')], [5000, 5000, M])
 print(n, 'examples checked')

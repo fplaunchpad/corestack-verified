@@ -18,16 +18,17 @@ For the farm layer of CoRE Stack at revision `d5cdc25d`. Draft of 28 December 20
 
 ## 1. Numbers
 
-- Every input and result is a whole number. **`M` = -10^18 means missing**, and no other number does.
+- Every input and result is a whole number, but for one: the exact corrected year, which section 3 hands to section 4, can be a fraction. **`M` = -10^18 means missing**, and no other number does.
 - A **unit** is one ten-thousandth: of a millimetre a day for a month, of a millimetre for a year, of 1 for an index or an intensity.
 - **R(a, b)**, for b > 0, is a / b rounded to the nearest whole number, and a half goes up: the largest whole number that is at most a / b + 1/2. For fractions a and b it is the same.
 - "Exact" means a fraction that is not rounded. Decisions are made on the numbers that the rule names, exact or rounded.
 - **A crop year** y goes from July of y to June of y + 1. Its months have the places 1 to 12, so July is 1, December 6, January 7 and June 12. The months at places 1 to 6 have the days of the calendar in year y, those at places 7 to 12 in y + 1. February has 29 days in a leap year of the Gregorian calendar.
 - **Refusals**: the reasons of a section are looked at in the order of its list, each over the whole input, and the first that holds is the answer. There are no figures then.
+- **Every number is checked, also one that has no effect** with the arguments that are given, or that belongs to something that is left out. A number that is not whole, where a whole one is asked for, is refused by the reason for this number. An argument that is a word, such as `water`, has only the values that are named. Another word is a mistake of the caller, and the rule has no reason for it.
 
 ## 2. One map from several zones
 
-**Input.** `K` maps, one for each zone that the tehsil lies in, in the order of the zones: the one with the most of the tehsil first. All are on the same grid with `P` pixels, and have the same `B` bands. A value is a whole number of millionths of a millimetre, or `M`.
+**Input.** `B` and `P`, and a list of maps, of which `K` is the number, one for each zone that the tehsil lies in, in the order of the zones: the one with the most of the tehsil first. All are on the same grid with `P` pixels, and have the same `B` bands. `B` and `P` are given on their own and not taken from the first map. A value is a whole number of millionths of a millimetre, or `M`.
 
 **Rule.** A value is *there* when it is not `M` and
 
@@ -36,7 +37,7 @@ For the farm layer of CoRE Stack at revision `d5cdc25d`. Draft of 28 December 20
 
 With `by` = `band`, each pixel and band is looked at alone. It gets the value of the first map in which its value is there.
 
-With `by` = `pixel`, each pixel takes all its bands from one map: the first in which at least one of its bands is there. Bands that are not there in this map are missing, also when a later map has them.
+With `by` = `pixel`, each pixel takes all its bands from one map: the first in which at least one of its bands is there. Bands that are not there in this map are missing, also when a later map has them. Their place is then 0, though the pixel has a map.
 
 **Answer.** For each band, and in it for each pixel, the value and the place of the map that it comes from, 1 to `K`. Without a value that is `M` and 0.
 
@@ -55,6 +56,8 @@ With `by` = `pixel`, each pixel takes all its bands from one map: the first in w
 1. `mark`, `band`: 2, 5, M, -1 from 2, 1, 0, 1. Then 7, 6, M, 8 from 1, 2, 0, 1.
 2. `zero`, `band`: 2, 5, M, 4 from 2, 1, 0, 2. The second band is as before.
 3. `zero`, `pixel`: M, 5, M, M from 0, 1, 0, 0. Then 7, M, M, 8 from 1, 0, 0, 1.
+4. `mark`, `pixel`: M, 5, M, -1 from 0, 1, 0, 1. Then 7, M, M, 8 from 1, 0, 0, 1. In the first pixel the 7 settles the map, and the 2 of the second map is not used.
+5. The last value of the second map is 2 · 10^12, which no answer above uses: refused, *Value*.
 
 ## 3. Evapotranspiration, corrected
 
@@ -76,9 +79,9 @@ rounded to the nearest whole number of 10^-10 mm. These are the numbers:
 **Rule.**
 
 1. For a month with AET a, when `x` is there: *corrected* W = a · 10^10 + `x` · `k(m)`, in units of 10^-14 mm a day. It is exact. Without a or without `x` it is missing.
-2. *Corrected year*: let S be the sum of W times the days of the month over the months that have W, and T the sum of these days. If no month has W, it is missing. With `gaps` = `skip` it is S. With `gaps` = `empty` it is S if all 12 months have W, else missing. With `gaps` = `scale` it is S · D / T, where D is 365 or 366, the days of the whole crop year. All in 10^-14 mm, and exact.
+2. *Corrected year*: let S be the sum of W times the days of the month over the months that have W, and T the sum of these days. If no month has W, it is missing. With `gaps` = `skip` it is S. With `gaps` = `empty` it is S if all 12 months have W, else missing. With `gaps` = `scale` it is S · D / T, where D is 365 or 366, the days of the whole crop year. All in 10^-14 mm, and exact. S is a whole number. S · D / T can be a fraction, and is not rounded.
 
-**Answer.** For each month R(W, 10^10), in units a day. For the year R(year, 10^10), in units. The number of months with W. Section 4 uses the exact values.
+**Answer.** For each month R(W, 10^10), in units a day. For the year R(year, 10^10), in units. The number of months with W. Section 4 takes the exact values: W, and the year as the fraction that it is.
 
 **Refused:** 1. *Year*: not from 1900 to 2098. 2. *Months*: not 12 values. 3. *AET*: not from 0 to 1,000,000 and not `M`. 4. *Intensity*: not from 0 to 30,000 and not `M`.
 
@@ -96,21 +99,22 @@ rounded to the nearest whole number of 10^-10 mm. These are the numbers:
 2. Only December there: 11,800. The year with `skip` 31 · 1.18 mm = 365,800, with `scale` 366 · 1.18 mm = 4,318,800, with `empty` missing. 1 month.
 3. AET 0 and `x` 25 in December: exactly 4.5, given as 5.
 4. `x` 0: the corrected values are those of AET. `x` missing: all missing, 0 months.
+5. *A fraction.* Crop year 2018, 365 days. AET 1 in July and 0 in September, the others missing, `x` 0. S = 31 · 10^10 and T = 61. The year with `scale` is 11,315 · 10^10 / 61, about 185.4918 · 10^10. That is no whole number. It is given out as 185, and section 4 takes the fraction.
 
 ## 4. The moisture adequacy index
 
-**Input** for one farm and one crop year: the mean AET and PET of the 12 months, in units a day. The exact corrected months W and the exact corrected year of section 3. `aetyear` and `petyear`, the mean over the farm of the yearly band of each raster, in units of a year. Any of these can be missing.
+**Input** for one farm and one crop year: the mean AET and PET of the 12 months, in units a day. The exact corrected months W and the exact corrected year of section 3. `aetyear` and `petyear`, the mean over the farm of the yearly band of each raster, in units of a year. Any of these can be missing. W is a whole number, and the corrected year a whole number or a fraction. That they fit together is not checked: each is used as given, also a W where AET is missing, or a corrected year without a month.
 
 **Rule.**
 
 1. *Water* of a month, in 10^-14 mm a day. With `water` = `raw` it is AET · 10^10. With `water` = `only` it is W. With `water` = `mixed` it is W, and AET · 10^10 where W is missing. Missing when what it needs is missing.
 2. *Ratio* of a month: water over PET · 10^10, but at most 1. Missing when the water is missing, or PET is missing or 0. It is exact.
 3. *MAI* of a month: R(10,000 · ratio, 1), from 0 to 10,000.
-4. *Class* of a month: 2 severe when the ratio is at most 1/4, else 1 moderate when it is at most 1/2, else 0 none. With `decide` = `exact` this is the ratio of step 2. With `decide` = `rounded` it is MAI / 10,000. Missing when MAI is.
+4. *Class* of a month: 2 severe when the ratio is at most 1/4, else 1 moderate when it is at most 1/2, else 0 none. With `decide` = `exact` this is the ratio of step 2. With `decide` = `rounded` it is MAI / 10,000, so an MAI of 2,500 is severe and one of 5,000 moderate. Missing when MAI is.
 5. *MAI of the season*: over July to October, the places 1 to 4, R(sum of the MAI that are there, how many). Missing when none is there.
-6. *MAI of the year*: R(10,000 · q, 1), where q is the smaller of 1 and the quotient of the water of the year and `petyear`. With `annual` = `band` the water is `aetyear`, with `annual` = `corrected` the corrected year. Missing when the water is missing, or `petyear` is missing or 0.
+6. *MAI of the year*: R(10,000 · q, 1), where q is exact and at most 1. With `annual` = `band` q is `aetyear` / `petyear`, or 1 if that is above 1. With `annual` = `corrected` it is the corrected year / (`petyear` · 10^10), or 1 if that is above 1. The factor is there because the corrected year is in 10^-14 mm and `petyear` in 10^-4 mm. Missing when `aetyear`, or with `corrected` the corrected year, is missing, or `petyear` is missing or 0.
 
-**Answer.** MAI and class of the 12 months, the MAI of the season, that of the year, and how many months had a ratio above 1 before it was cut.
+**Answer.** MAI and class of the 12 months, the MAI of the season, that of the year, and how many of the 12 months had a ratio above 1 before it was cut, with the water of step 1. The year is cut too, but not counted.
 
 **Refused:** 1. *Months*: not 12 values of AET, PET or W. 2. *Rate*: AET or PET not from 0 to 1,000,000 and not `M`. 3. *Corrected*: W below 0, and not missing, or above 5 · 10^16. 4. *Year*: `aetyear` or `petyear` not from 0 to 10^9 and not `M`, or a corrected year below 0, and not missing, or above 2 · 10^19.
 
@@ -143,6 +147,11 @@ rounded to the nearest whole number of 10^-10 mm. These are the numbers:
 10. AET 20,000 and `x` missing: `mixed` gives 5,000 and class 1, `only` gives missing.
 11. *Season.* July 5,000 and August 5,001, the other two missing: 5,000.5, given as 5,001.
 12. *Year.* `aetyear` 6,000,000, `petyear` 8,000,000, corrected year 900 mm: `band` 7,500, `corrected` 10,000.
+13. *The factor.* `aetyear` 4,000,000, `petyear` 8,000,000, corrected year 600 mm = 6 · 10^16: `band` 5,000, `corrected` 7,500. Without the factor 10^10 it would be 10,000.
+14. *The fraction.* The corrected year 11,315 · 10^10 / 61 of section 3 and `petyear` 371: `corrected` gives 5,000, from 4,999.78. With the year rounded to 185 first it would be 4,987.
+15. *How many above 1.* PET 40,000 in three months, AET 50,000, 40,000 and 30,000, `x` 0: MAI 10,000, 10,000 and 7,500, count 1. In July with AET 30,000 and `x` 10,000, W is 40,980.030316 units: `mixed` gives 10,000 and count 1, `raw` 7,500 and count 0.
+16. AET missing, W = 20,000 · 10^10, PET 40,000: `only` and `mixed` give 5,000, `raw` gives missing.
+17. *No effect, and refused.* `annual` = `band` and a corrected year of -1, or `annual` = `corrected` and `aetyear` -1: refused, *Year*. `water` = `raw` and a W of -1: refused, *Corrected*.
 
 ## 5. How often drought comes
 
@@ -186,6 +195,7 @@ That MAI and class fit together is not checked. With `dry` above `need` a year c
 3. `need` 1, `dry` 2: a and e, 200, 4,250.
 4. Eight years like a and one like c: 113, 6,000.
 5. Only c: `none`, N = 1. Only d, or no year: `no data`.
+6. `need` 3 and one year with MAI 10,001 (0) in July and the other months missing. The year would not count, but it is refused, *Value*.
 
 ## 6. Moderate and severe years
 
