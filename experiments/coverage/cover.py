@@ -11,7 +11,9 @@ root = pathlib.Path(__file__).resolve().parents[2]
 entries = json.loads((root/'reference/catalogue/catalogue.json').read_text())
 entries = entries if isinstance(entries, list) else entries['entries']
 survey = {int(r['number']): r for r in csv.DictReader(open(root/'experiments/reuse/survey.csv'))}
-FIRST = {0, 2, 7, 9, 10, 13, 14, 16, 20, 21, 55, 56, 58, 64, 65, 66, 67, 105, 106, 116, 118}    # as in survey.py
+FIRST = {0, 2, 7, 9, 10, 13, 14, 16, 20, 21, 55, 56, 58, 64, 65, 66, 67, 105, 106, 116}
+# 118 (cropping intensity) is open: native/crops divides by the largest area sown in one year, CoRE Stack by the land
+# cropped in any year. experiments/reuse/survey.py counts it with the first pipeline.
 # Pipelines A to E: an entry that its boundary.md leaves out is not listed.
 PLANNED = {}
 PROVED = {'change': '''then-now-mode urbanisation-change degradation-change deforestation-change afforestation-change
@@ -35,6 +37,9 @@ where = {}
 for status, table in (('proved', PROVED), ('planned', PLANNED)):
     for name, ids in table.items():
         for i in ids.split(): where[i] = (status, name)
+for i in '''watershed-rasterise nearest-neighbour-alignment standard-meteorological-weeks modis-composite-window-weights
+  lulc-share-per-500m-cell cropland-mask moisture-adequacy-window average-dry-spell sinusoidal-grid-mapping
+  lulc-alignment-nearest landform-classification'''.split(): where[i] = ('proved', 'joins')
 known = {e['id'] for e in entries}
 assert not set(where) - known, set(where) - known
 rows = []

@@ -17,8 +17,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 15,rainfall-completeness-check,"water: runoff, balance, wells",open,,more general,0
 16,runoff-period-depth,"water: runoff, balance, wells",proved,first,more general,0
 17,daily-zonal-mean-timeseries,"water: runoff, balance, wells",open,,more general,0
-18,watershed-rasterise,"water: runoff, balance, wells",open,,absent,0
-19,nearest-neighbour-alignment,"water: runoff, balance, wells",open,,absent,0
+18,watershed-rasterise,"water: runoff, balance, wells",proved,joins,absent,0
+19,nearest-neighbour-alignment,"water: runoff, balance, wells",proved,joins,absent,0
 20,water-balance-delta-g,"water: runoff, balance, wells",proved,first,unchanged,0
 21,cumulative-g,"water: runoff, balance, wells",proved,first,unchanged,0
 22,aquifer-yield-lookup,misc layers,open,,more general,0
@@ -47,8 +47,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 45,relative-water-deficit,evapotranspiration,open,,own rule only,1
 46,water-use-efficiency,evapotranspiration,open,,more general,1
 47,drought-return-period-and-intensity,evapotranspiration,open,,more general,1
-48,standard-meteorological-weeks,drought,open,,more general,0
-49,modis-composite-window-weights,drought,open,,more general,0
+48,standard-meteorological-weeks,drought,proved,joins,more general,0
+49,modis-composite-window-weights,drought,proved,joins,more general,0
 50,monsoon-onset-zone-percentile,drought,open,,partly,1
 51,monsoon-onset-pairs,drought,open,,partly,0
 52,onset-region-assignment,drought,open,,partly,0
@@ -58,22 +58,22 @@ number,id,area,status,pipeline,needs,only_earth_engine
 56,longest-dry-spell,drought,proved,first,unchanged,0
 57,spi-28-day,drought,outside,,outside,0
 58,kharif-area-sown-percent,drought,proved,first,more general,0
-59,lulc-share-per-500m-cell,drought,open,,partly,0
-60,cropland-mask,drought,open,,partly,0
+59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
+60,cropland-mask,drought,proved,joins,partly,0
 61,modis-ndvi-ndwi,drought,outside,,outside,0
 62,vegetation-condition-index,drought,outside,,outside,0
-63,moisture-adequacy-window,drought,open,,more general,0
+63,moisture-adequacy-window,drought,proved,joins,more general,0
 64,drought-indicator-classes,drought,proved,first,unchanged,0
 65,rainfall-drought-trigger,drought,proved,first,unchanged,0
 66,drought-severity-class,drought,proved,first,unchanged,0
 67,weekly-drought-label,drought,proved,first,unchanged,0
 68,drought-week-counts,drought,open,,more general,0
-69,average-dry-spell,drought,open,,more general,0
+69,average-dry-spell,drought,proved,joins,more general,0
 70,seasonal-indicator-mode,drought,open,,partly,0
 71,drought-causality,drought,open,,partly,0
 72,mws-pixel-membership,drought,open,,absent,0
 73,mws-group-aggregates,drought,open,,partly,0
-74,sinusoidal-grid-mapping,drought,open,,absent,0
+74,sinusoidal-grid-mapping,drought,proved,joins,absent,0
 75,india-mask-buffer,drought,open,,absent,0
 76,modis-tile-mosaic,drought,open,,absent,0
 77,int16-quantisation,drought,open,,more general,0
@@ -114,14 +114,14 @@ number,id,area,status,pipeline,needs,only_earth_engine
 112,crop-intensity-change,change of land cover,proved,change,more general,0
 113,shrub-change,change of land cover,proved,change,more general,0
 114,change-class-area,change of land cover,proved,change,more general,0
-115,lulc-alignment-nearest,change of land cover,open,,absent,0
+115,lulc-alignment-nearest,change of land cover,proved,joins,absent,0
 116,cropped-area-by-season-count,"cropping intensity, crop grid",proved,first,more general,0
 117,ever-cropped-area,"cropping intensity, crop grid",open,,more general,0
-118,cropping-intensity,"cropping intensity, crop grid",proved,first,more general,0
+118,cropping-intensity,"cropping intensity, crop grid",open,,more general,0
 119,crop-grid-cells,"cropping intensity, crop grid",open,,partly,0
 120,crop-grid-cropped-fraction,"cropping intensity, crop grid",open,,more general,1
 121,standardised-tpi,"terrain, land cover on terrain",open,,partly,1
-122,landform-classification,"terrain, land cover on terrain",open,,partly,1
+122,landform-classification,"terrain, land cover on terrain",proved,joins,partly,1
 123,terrain-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 124,terrain-cluster-assignment,"terrain, land cover on terrain",proved,terrain,absent,0
 125,multi-year-lulc-mode,"terrain, land cover on terrain",proved,terrain,absent,0

@@ -4,11 +4,15 @@ KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack.
 
 | Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 82 | in Vox, from the inputs to the result. 46 of them in the [five pipelines](../pipelines/README.md) |
-| Open | 221 | can be proved with what we know. Some may be proved already by the joined pipelines, which are being checked |
+| Proved | 92 | in Vox, from the inputs to the result. 46 of them in the [five pipelines](../pipelines/README.md), and 11 by the [joined pipelines](joins.csv) |
+| Open | 211 | can be proved with what we know |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
+
+**Corrections.** Entry 118, cropping intensity, was counted as proved until 28 December 2026 and is not. CoRE Stack divides by the land cropped in any year, and [our program](../../native/crops/README.md) by the largest area sown in one year. The other counted entries are being checked against the same bar.
+
+[joins.csv](joins.csv) sets the entries that were open against the proofs made since. Of the 21 that it calls proved, with or without a difference, we count 11. The others rest on examples of the library without reviews (94, 206, 251, 291), were never run on the data of the entry (181, 255), or prove another formula or only a part (73, 336, 340, 343). Where Earth Engine and the local code have different rules, an entry counts when one of the two is proved. For 48, 49, 60 and 63 that is the local one.
 
 ## When is an entry covered?
 
