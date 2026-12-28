@@ -132,17 +132,17 @@ number,id,area,status,pipeline,needs,only_earth_engine
 130,tehsil-watershed-selection,"terrain, land cover on terrain",open,,absent,0
 131,elevation-statistics,misc layers,open,,more general,0
 132,waterbody-polygons-from-lulc,surface water bodies,open,,partly,1
-133,waterbody-area-and-season,surface water bodies,planned,A,more general,1
-134,waterbody-size-category,surface water bodies,planned,A,more general,1
-135,area-ored-reconstruction,surface water bodies,planned,A,more general,0
-136,waterbody-watershed-uid,surface water bodies,planned,C,absent,1
+133,waterbody-area-and-season,surface water bodies,proved,A,more general,1
+134,waterbody-size-category,surface water bodies,proved,A,more general,1
+135,area-ored-reconstruction,surface water bodies,proved,A,more general,0
+136,waterbody-watershed-uid,surface water bodies,proved,C,absent,1
 137,waterbody-max-stream-order,shared helpers,open,,more general,0
 138,waterbody-on-drainage,"water rejuvenation, zones",open,,absent,0
 139,waterbody-type,surface water bodies,open,,absent,0
-140,waterbody-villages,surface water bodies,planned,C,absent,0
-141,census-area-fallback,surface water bodies,planned,C,more general,0
-142,census-waterbody-matching,surface water bodies,planned,C,absent,0
-143,waterbody-pond-merge,surface water bodies,planned,C,absent,0
+140,waterbody-villages,surface water bodies,proved,C,absent,0
+141,census-area-fallback,surface water bodies,proved,C,more general,0
+142,census-waterbody-matching,surface water bodies,proved,C,absent,0
+143,waterbody-pond-merge,surface water bodies,open,,absent,0
 144,zoi-radius,"water rejuvenation, zones",open,,partly,0
 145,waterbody-area-choice,"water rejuvenation, zones",open,,more general,0
 146,zoi-ring-and-area,"water rejuvenation, zones",open,,partly,0
@@ -184,17 +184,17 @@ number,id,area,status,pipeline,needs,only_earth_engine
 182,glc-forest-nonforest,forest additionality,open,,more general,1
 183,equal-area-25m-resample,forest additionality,open,,absent,0
 184,forest-edge-distance,forest additionality,open,,absent,0
-185,deforestation-and-change-maps,forest additionality,planned,D,more general,0
-186,negligible-risk-threshold,forest additionality,planned,D,partly,0
+185,deforestation-and-change-maps,forest additionality,proved,D,more general,0
+186,negligible-risk-threshold,forest additionality,proved,D,partly,0
 187,median-risk-threshold,forest additionality,open,,partly,0
-188,geometric-distance-classes,forest additionality,planned,D,partly,0
+188,geometric-distance-classes,forest additionality,proved,D,partly,0
 189,rescaled-geometric-classes,forest additionality,open,,partly,0
-190,modelling-region-id,forest additionality,planned,D,more general,0
-191,relative-deforestation-frequency,forest additionality,planned,D,partly,0
-192,missing-region-frequency,forest additionality,planned,D,partly,0
-193,deforestation-density-map,forest additionality,planned,D,partly,0
-194,adjusted-density-allocation,forest additionality,planned,D,more general,0
-195,annual-expected-deforestation,forest additionality,planned,D,more general,0
+190,modelling-region-id,forest additionality,proved,D,more general,0
+191,relative-deforestation-frequency,forest additionality,proved,D,partly,0
+192,missing-region-frequency,forest additionality,proved,D,partly,0
+193,deforestation-density-map,forest additionality,proved,D,partly,0
+194,adjusted-density-allocation,forest additionality,proved,D,more general,0
+195,annual-expected-deforestation,forest additionality,proved,D,more general,0
 196,thiessen-evaluation-cells,forest additionality,open,,partly,0
 197,cell-deforestation-residual,forest additionality,open,,more general,0
 198,model-fit-statistics,forest additionality,outside,,outside,0
@@ -218,13 +218,13 @@ number,id,area,status,pipeline,needs,only_earth_engine
 216,snap-and-mode-resample-10-to-25m,"tree health, fringe, grassland",open,,absent,0
 217,large-tree-patch-classification,"tree health, fringe, grassland",open,,partly,0
 218,tree-patch-change-code,"tree health, fringe, grassland",open,,more general,0
-219,suitability-interval-classification,plantation,planned,E,more general,1
-220,weighted-suitability-overlay,plantation,planned,E,more general,1
-221,final-suitability-class,plantation,planned,E,more general,1
-222,distance-to-feature-raster,plantation,planned,E,absent,1
-223,terrain-slope-aspect,plantation,planned,E,absent,1
+219,suitability-interval-classification,plantation,proved,E,more general,1
+220,weighted-suitability-overlay,plantation,proved,E,more general,1
+221,final-suitability-class,plantation,proved,E,more general,1
+222,distance-to-feature-raster,plantation,proved,E,absent,1
+223,terrain-slope-aspect,plantation,open,,absent,1
 224,mean-ndvi-and-modal-lulc,plantation,open,,partly,1
-225,site-suitability-patch-score,plantation,planned,E,more general,1
+225,site-suitability-patch-score,plantation,proved,E,more general,1
 226,sensor-harmonisation-to-etm,plantation,outside,,outside,1
 227,sixteen-day-ndvi-composite,plantation,outside,,outside,1
 228,modis-regression-gapfill,plantation,outside,,outside,1
@@ -232,11 +232,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 230,site-ndvi-series,plantation,outside,,outside,1
 231,site-lulc-area-histogram,plantation,outside,,outside,1
 232,site-property-summary,plantation,open,,more general,1
-233,aridity-class,plantation,planned,E,more general,1
-234,aspect-direction-class,plantation,planned,E,more general,1
-235,profile-ranges-to-intervals,plantation,planned,E,more general,0
-236,profile-classes-to-codes,plantation,planned,E,more general,0
-237,profile-theme-weights,plantation,planned,E,more general,0
+233,aridity-class,plantation,proved,E,more general,1
+234,aspect-direction-class,plantation,proved,E,more general,1
+235,profile-ranges-to-intervals,plantation,proved,E,more general,0
+236,profile-classes-to-codes,plantation,open,,more general,0
+237,profile-theme-weights,plantation,proved,E,more general,0
 238,kml-site-area,plantation,open,,partly,0
 239,soil-health-land-cover-mask,"soil health, soil type",open,,partly,0
 240,nutrient-zonal-statistics,"soil health, soil type",open,,partly,0
@@ -256,22 +256,22 @@ number,id,area,status,pipeline,needs,only_earth_engine
 254,kharif-drought-type,farm boundaries,open,,partly,0
 255,restoration-class-area,misc layers,open,,more general,0
 256,first-intersecting-watershed-join,misc layers,open,,absent,0
-257,seasonal-water-to-cropped-percent,reports: indicators,planned,A,more general,0
-258,seasonal-water-share-of-total,reports: indicators,planned,A,more general,0
+257,seasonal-water-to-cropped-percent,reports: indicators,proved,A,more general,0
+258,seasonal-water-share-of-total,reports: indicators,proved,A,more general,0
 259,missing-value-sentinels,reports: indicators,open,,more general,0
-260,mean-annual-precipitation,reports: indicators,planned,B,more general,0
-261,mann-kendall-trend-code,reports: indicators,planned,B,absent,0
-262,sens-slope,reports: indicators,planned,B,absent,0
-263,mean-cropping-intensity,reports: indicators,planned,B,more general,0
-264,mean-crop-class-percent,reports: indicators,planned,B,more general,0
-265,kharif-to-annual-rainfall-ratio,reports: indicators,planned,B,more general,0
-266,mean-seasonal-water-and-rabi-ratio,reports: indicators,planned,A,more general,0
-267,monsoon-onset-range,reports: indicators,planned,B,more general,0
-268,drought-year-rule,reports: indicators,planned,B,more general,0
-269,max-drought-weeks,reports: indicators,planned,B,more general,0
-270,dry-spell-mean-and-max,reports: indicators,planned,B,more general,0
-271,mean-runoff-and-deltag,reports: indicators,planned,B,more general,0
-272,nrega-share-by-category,reports: indicators,planned,C,partly,0
+260,mean-annual-precipitation,reports: indicators,proved,B,more general,0
+261,mann-kendall-trend-code,reports: indicators,proved,B,absent,0
+262,sens-slope,reports: indicators,proved,B,absent,0
+263,mean-cropping-intensity,reports: indicators,proved,B,more general,0
+264,mean-crop-class-percent,reports: indicators,proved,B,more general,0
+265,kharif-to-annual-rainfall-ratio,reports: indicators,proved,B,more general,0
+266,mean-seasonal-water-and-rabi-ratio,reports: indicators,proved,A,more general,0
+267,monsoon-onset-range,reports: indicators,proved,B,more general,0
+268,drought-year-rule,reports: indicators,proved,B,more general,0
+269,max-drought-weeks,reports: indicators,proved,B,more general,0
+270,dry-spell-mean-and-max,reports: indicators,proved,B,more general,0
+271,mean-runoff-and-deltag,reports: indicators,proved,B,more general,0
+272,nrega-share-by-category,reports: indicators,proved,C,partly,0
 273,cropping-degradation-area,reports: indicators,open,,more general,0
 274,tree-cover-change-indicators,reports: indicators,open,,more general,0
 275,village-to-mws-distance-score,reports: indicators,open,,partly,0
@@ -281,14 +281,14 @@ number,id,area,status,pipeline,needs,only_earth_engine
 279,mean-landcover-percent,reports: indicators,open,,more general,0
 280,upstream-count-and-fire,reports: indicators,open,,absent,0
 281,low-nutrient-area,reports: indicators,open,,partly,0
-282,village-sc-st-share,reports: indicators,planned,C,more general,0
-283,village-demographics-percent,reports: indicators,planned,C,partly,0
+282,village-sc-st-share,reports: indicators,proved,C,more general,0
+283,village-demographics-percent,reports: indicators,proved,C,partly,0
 284,mean-tree-cover-area,reports: indicators,open,,more general,0
-285,ndvi-trend-summary,reports: indicators,planned,B,partly,0
+285,ndvi-trend-summary,reports: indicators,proved,B,partly,0
 286,stream-length-total,reports: indicators,open,,more general,0
-287,mws-village-overlap,reports: indicators,planned,C,partly,0
-288,waterbody-area-split,reports: indicators,planned,A,partly,0
-289,nrega-works-counting,reports: indicators,planned,C,partly,0
+287,mws-village-overlap,reports: indicators,proved,C,partly,0
+288,waterbody-area-split,reports: indicators,proved,A,partly,0
+289,nrega-works-counting,reports: indicators,proved,C,partly,0
 290,cropping-intensity-sheet,reports: indicators,open,,more general,0
 291,drought-label-counts,reports: indicators,open,,more general,0
 292,seasonal-hydrology-sums,reports: indicators,open,,more general,0

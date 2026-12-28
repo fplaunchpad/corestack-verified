@@ -2,11 +2,10 @@
 
 KC set the goal on 27 December 2026: every scientific calculation of CoRE Stack. There are 351 in the [catalogue](../../reference/catalogue/README.md). [cover.csv](cover.csv) has a line for each, written by [cover.py](cover.py).
 
-| Status | 27 December 2026 | Meaning |
+| Status | 28 December 2026 | Meaning |
 |---|---|---|
-| Proved | 36 | in Vox, from the inputs to the result |
-| Planned | 49 | in one of the [five pipelines](../pipelines/README.md) |
-| Open | 218 | can be proved with what we know, not started |
+| Proved | 82 | in Vox, from the inputs to the result. 46 of them in the [five pipelines](../pipelines/README.md) |
+| Open | 221 | can be proved with what we know. Some may be proved already by the joined pipelines, which are being checked |
 | Outside | 48 | reduces satellite images in Earth Engine, or applies a trained classifier or a statistics library |
 
 The catalogue was made by model agents, and entries that describe the same shared code are counted apart. So the number is a measure of progress and not an exact size.
@@ -43,7 +42,19 @@ What stays trusted at the end: the satellite data and other sources, the reading
 
 ## Order
 
-The five pipelines come first, under their plan and with the library frozen for each. The 218 open entries follow in groups by area. What the five show about reuse decides whether these groups keep the full plan, with two versions and planted holes, or a shorter one: rule, proof, second program, two reviewers.
+The [five pipelines](../pipelines/results.md) are done. Three entries that were planned with them were left out by their boundaries, and are open again: `waterbody-pond-merge`, `terrain-slope-aspect` and `profile-classes-to-codes`.
+
+The other groups follow a shorter plan, for what the five showed:
+
+1. The rule in words, with examples and a boundary, tried on data. This is where the faults were found.
+2. A second program from the words alone.
+3. The proof. The author has the checklist from the start, states every figure a second time on the input values, applies these laws to the result of the program, and proves reading and printing as far as possible. So the first version is made like version 3 of the five.
+4. Two reviewers who have not seen it, one after the other, and a repair after each. No planted holes: the five say how well reviewers find the kinds that we know.
+5. An entry counts as proved after the repair of what the second reviewer found.
+
+What this can show: whether a proof that starts with the checklist and the second statement does as well at the first review as version 2 did after it (0 of 100 changes to definition and code together from the first reviewer, 14 of 100 from the second). The library may grow between groups, but not during one.
+
+The table counts the entries that were open on 27 December.
 
 | Group | Open entries |
 |---|---|
