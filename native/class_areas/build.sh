@@ -16,3 +16,4 @@ for m in values rounding shares fill $(cat ../../class_areas/order.txt); do $vox
 $voxc -O3 "${cmx[@]}" run.ml -o run
 cp ../../class_areas/edges.ml .; $voxc -O3 "${cmx[@]}" edges.ml -o edges
 ./edges
+python3 ../../class_areas/runner_test.py

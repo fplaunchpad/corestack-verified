@@ -1,112 +1,104 @@
-(* The worked examples of section 5, given to the program as texts. A run, not a proof. *)
-open Area_spec
-open Tables
-
+(* The worked examples of section 5, and the limits from both sides, given to the program as texts that are written
+   by hand and compared with all characters of the answer. A run, not a proof. *)
 let codes s = List.init (String.length s) (fun i -> Char.code s.[i])
 let m = -1_000_000
 let u = 1_000_000 (* the area of a pixel *)
 let bad = ref 0 and done_ = ref 0
 
-let words l = String.concat " " (List.map string_of_int l)
+let all_of output =
+  let b = Buffer.create 1_000 in
+  let rec add output = match Program.next output with End -> () | Piece (t, later) -> List.iter (fun c -> Buffer.add_char b (Char.chr c)) t; add later in
+  add output; Buffer.contents b
 
-(* The lines of the answer as numbers, or none when it is refused. *)
 let run header pixels =
-  match (Program.header (codes header)).job with
-  | Unread -> None
-  | Read j ->
-    match (Program.run_text j (codes pixels)).found.sheet with
-    | None -> None
-    | Some s -> Some (List.init j.w (fun i ->
-      let l = String.concat "" (List.map (fun c -> String.make 1 (Char.chr c)) (Program.print s (i + 1))) in
-      List.map int_of_string (String.split_on_char ' ' (String.trim l))))
+  all_of (match (Program.header (codes header)).job with Unread -> Refused | Read j -> Program.answer_of (Program.run_text j (codes pixels)).found.sheet)
 
-let say name got wanted =
+let say name header pixels wanted =
   incr done_;
-  if got <> wanted then begin
-    incr bad; Printf.printf "WRONG %s\n" name;
-    (match got with None -> print_endline "  refused" | Some l -> List.iter (fun l -> print_endline ("  " ^ words l)) l)
-  end
+  let got = run header pixels in
+  if got <> wanted then begin incr bad; Printf.printf "WRONG %s\n  %s\n" name (String.sub got 0 (min 300 (String.length got))) end
 
-let header ?(w = 1) ?(d = 0) ?(areas = [u]) form maps =
-  words (Format.put_job { form; w; h = List.length areas; d = (if d > 0 then d else List.length (List.hd maps) / List.length areas); k = List.length maps; areas })
+let line l = String.concat " " (List.map string_of_int l) ^ "\n"
+(* Watershed 1 alone: its area, and the four numbers of each figure. *)
+let one name header pixels whole figures = say name header pixels (line (1 :: whole :: List.concat figures))
+let refused name header pixels = say name header pixels "refused\n"
+let taken name header pixels = incr done_; if run header pixels = "refused\n" then begin incr bad; Printf.printf "REFUSED %s\n" name end
 
-(* One row of watershed 1. Each figure is its area, what is open, the area below and the share. *)
-let one name form maps whole figures =
-  let ids = List.map (fun _ -> 1) (List.hd maps) in
-  say name (run (header form maps) (words (ids @ List.concat maps))) (Some [1 :: whole :: List.concat figures])
-
-let all1 j ranges = all [on j ranges]
-let r = single
-let crop = { lo = 8; hi = 11 }
 let alone ?(o = 0) a = [a; o; m; m]
-let any_of n = all (List.init n (fun _ -> on 0 [r 8]))
 let part ?(o = 0) a under share = [a; o; under; share]
+let times n s = String.concat " " (List.init n (fun _ -> s))
 
 let () =
-  let class8 fill = Format.Any_table ([fill], [figure (all1 0 [r 8]) of_all]) in
-  one "1 one class" (class8 m) [[8; 8; 6; m]] (4 * u) [part (2 * u) ~o:u (4 * u) 500_000];
-  one "2 fill" (class8 0) [[8; 8; 6; m]] (4 * u) [part (2 * u) (4 * u) 500_000];
-  let crops = Format.Any_table ([m], [figure (all1 0 [crop]) of_all]) in
-  say "3 rows" (run (header ~w:3 ~areas:[1_000_000; 999_993] crops [[8; 6; 8; 8; 8; 6]]) (words [1; 1; 0; 1; 2; 2; 8; 6; 8; 8; 8; 6]))
-    (Some [[1; 2_999_993; 1_999_993; 0; 2_999_993; 666_666]; [2; 1_999_986; 999_993; 0; 1_999_986; 500_000]; [3; m; m; m; m; m]]);
-  one "4 ever" (Entry (Ever_cropped 2019)) [[8; 6; 6; 6]; [6; 10; 6; m]; [m; 6; 6; 6]] (4 * u) [alone (2 * u) ~o:u];
+  one "1 one class" "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 1 4 1  1000000" "1 1 1 1  8 8 6 -1000000" (4 * u) [part (2 * u) ~o:u (4 * u) 500_000];
+  one "2 fill" "0 1 0  1  1 1 1 1 0 1 8 8  1 1 0   1 1 4 1  1000000" "1 1 1 1  8 8 6 -1000000" (4 * u) [part (2 * u) (4 * u) 500_000];
+  say "3 rows" "0 1 -1000000  1  1 1 1 1 0 1 8 11  1 1 0   3 2 3 1  1000000 999993" "1 1 0  1 2 2   8 6 8  8 8 6"
+    "1 2999993 1999993 0 2999993 666666\n2 1999986 999993 0 1999986 500000\n3 -1000000 -1000000 -1000000 -1000000 -1000000\n";
+  one "4 ever" "117 2019  1 1 4 3  1000000" "1 1 1 1   8 6 6 6   6 10 6 -1000000   -1000000 6 6 6" (4 * u) [alone (2 * u) ~o:u];
   let none = alone 0 in
-  one "5 intensity" (Entry (Intensity (2019, [2017; 2018; 2019]))) [[8; 9; 10; 6]; [11; 11; 11; 6]; [6; 6; 6; 6]] (4 * u)
+  one "5 intensity" "118 2019  3 2017 2018 2019  1 1 4 3  1000000" "1 1 1 1   8 9 10 6   11 11 11 6   6 6 6 6" (4 * u)
     [alone (3 * u); alone u; alone u; alone u; none; alone (2 * u); none; none; none; alone (3 * u); none; none; none; none; none; none;
      part (4 * u) (3 * u) 1_333_333; part (9 * u) (3 * u) 3_000_000; part 0 (3 * u) 0];
-  one "6 never" (Entry (Intensity (2018, [2017; 2018]))) [[6; 6]; [7; 1]] (2 * u) (List.init 11 (fun _ -> none) @ [part 0 0 m; part 0 0 m]);
+  one "6 never" "118 2018  2 2017 2018  1 1 2 2  1000000" "1 1   6 6   7 1" (2 * u) (List.init 11 (fun _ -> none) @ [part 0 0 m; part 0 0 m]);
   let gap = alone 0 ~o:u in
-  one "7 gap" (Entry (Intensity (2018, [2017; 2018]))) [[11; 11]; [11; m]] (2 * u)
+  one "7 gap" "118 2018  2 2017 2018  1 1 2 2  1000000" "1 1   11 11   11 -1000000" (2 * u)
     [alone (2 * u); none; none; none; alone (2 * u); none; gap; gap; gap; alone u ~o:u; gap; part (6 * u) (2 * u) 3_000_000; part (3 * u) ~o:u (2 * u) 1_500_000];
-  one "8 gain" (Entry Forest_gain) [[0; 0; 0; 0; 1; m]; [1; 1; 1; 0; 1; 1]; [1; 0; m; 1; 0; 0]] (6 * u) [alone (2 * u) ~o:(2 * u); part u ~o:(2 * u) (2 * u) 500_000];
-  one "9 fringe" (Entry Forest_edge) [[6; 7; 6; 3; 6]; [-1; -1; 0; -1; -1]; [1; 1; 1; 1; m]; [1; m; m; 1; 1]] (5 * u)
+  one "8 gain" "201  1 1 6 3  1000000" "1 1 1 1 1 1   0 0 0 0 1 -1000000   1 1 1 0 1 1   1 0 -1000000 1 0 0" (6 * u) [alone (2 * u) ~o:(2 * u); part u ~o:(2 * u) (2 * u) 500_000];
+  one "9 fringe" "208  1 1 5 4  1000000" "1 1 1 1 1   6 7 6 3 6   -1 -1 0 -1 -1   1 1 1 1 -1000000   1 -1000000 -1000000 1 1" (5 * u)
     [part (3 * u) (5 * u) 600_000; alone (3 * u); alone (3 * u); part u (3 * u) 333_333; part (2 * u) (3 * u) 666_667];
-  one "10 no fringe" (Entry Forest_edge) [[6]; [-1]; [1]; [m]] u [part 0 u 0; alone u; alone u; part 0 0 m; part 0 0 m];
+  one "10 no fringe" "208  1 1 1 4  1000000" "1  6  -1  1  -1000000" u [part 0 u 0; alone u; alone u; part 0 0 m; part 0 0 m];
   let third = part u (3 * u) 333_333 and no = part 0 (3 * u) 0 in
-  one "11 shrubs" (Entry Trees_in_shrubs) [[1; 1; 1; 1; 2; 0]; [0; 0; 0; 1; 0; 0]; [6; 6; 6; 6; 12; 12]; [8; 6; 13; 6; 7; 12]] (6 * u)
+  one "11 shrubs" "211  1 1 6 4  1000000" "1 1 1 1 1 1   1 1 1 1 2 0   0 0 0 1 0 0   6 6 6 6 12 12   8 6 13 6 7 12" (6 * u)
     [alone (2 * u); alone u; alone (5 * u); alone (4 * u); part (3 * u) (4 * u) 750_000; no; no; no; no; no; third; no; third; third];
-  one "12 change" (Entry Tree_change) [[-2; -1; 0; 3; 4; 5; m]] (7 * u) [alone u; alone u; alone u; none; none; alone (2 * u); alone u];
-  one "13 soil" (Entry Soil) [[8; 11; 6; 12; 13; 5; m]] (7 * u) [alone (2 * u) ~o:u; alone (3 * u) ~o:u];
-  one "14 streams" (Entry Streams) [[1; 1; 3; m; m; m]] (6 * u)
+  one "12 change" "214 3  1 1 7 1  1000000" "1 1 1 1 1 1 1   -2 -1 0 3 4 5 -1000000" (7 * u) [alone u; alone u; alone u; none; none; alone (2 * u); alone u];
+  one "12 density" "214 1  1 1 4 1  1000000" "1 1 1 1   0 1 1 2" (4 * u) [alone u; alone (2 * u); alone u];
+  one "12 height" "214 2  1 1 4 1  1000000" "1 1 1 1   3 1 1 2" (4 * u) [none; alone (2 * u); alone u; alone u];
+  one "13 soil" "241  1 1 7 1  1000000" "1 1 1 1 1 1 1   8 11 6 12 13 5 -1000000" (7 * u) [alone (2 * u) ~o:u; alone (3 * u) ~o:u];
+  one "14 streams" "31  1 1 6 1  1000000" "1 1 1 1 1 1   1 1 3 -1000000 -1000000 -1000000" (6 * u)
     (List.init 11 (fun k -> if k = 0 then part (2 * u) (6 * u) 333_333 else if k = 2 then part u (6 * u) 166_667 else part 0 (6 * u) 0));
-  one "15 one of three" (class8 m) [[8; 6; 6]] (3 * u) [part u (3 * u) 333_333];
-  one "15 two of three" (class8 m) [[8; 8; 6]] (3 * u) [part (2 * u) (3 * u) 666_667];
-  say "15 half" (run (header ~areas:[1; 1_999_999] (class8 m) [[8; 6]]) (words [1; 1; 8; 6])) (Some [[1; 2_000_000; 1; 0; 2_000_000; 1]]);
-  one "16 no test" (Any_table ([m], [figure (all []) None; figure (any []) None])) [[8; m]] (2 * u) [alone (2 * u); none];
-  one "17 outside below" (Any_table ([m; 0], [figure (all1 0 [crop]) (Some (all1 1 [r 1]))])) [[8; 8; 6]; [1; m; 1]] (3 * u) [part (2 * u) (2 * u) 500_000];
-  one "18 two terms" (Any_table ([m], [{ terms = [{ weight = 1; what = all1 0 [crop] }; { weight = 2; what = all1 0 [r 8] }]; below = of_all }])) [[8; 6]] (2 * u) [part (3 * u) (2 * u) 1_500_000];
+  one "15 one of three" "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 1 3 1  1000000" "1 1 1  8 6 6" (3 * u) [part u (3 * u) 333_333];
+  one "15 two of three" "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 1 3 1  1000000" "1 1 1  8 8 6" (3 * u) [part (2 * u) (3 * u) 666_667];
+  say "15 half" "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 2 1 1  1 1999999" "1 1 8 6" "1 2000000 1 0 2000000 1\n";
+  one "16 no test" "0 1 -1000000  2  1 1 1 0 0  1 1 2 0 0   1 1 2 1  1000000" "1 1  8 -1000000" (2 * u) [alone (2 * u); none];
+  one "17 outside below" "0 2 -1000000 0  1  1 1 1 1 0 1 8 11  1 1 1 1 1 1 1   1 1 3 2  1000000" "1 1 1   8 8 6   1 -1000000 1" (3 * u) [part (2 * u) (2 * u) 500_000];
+  one "18 two terms" "0 1 -1000000  1  2  1 1 1 0 1 8 11  2 1 1 0 1 8 8  1 1 0   1 1 2 1  1000000" "1 1  8 6" (2 * u) [part (3 * u) (2 * u) 1_500_000];
+  one "any and all" "0 2 -1000000 -1000000  2  1 1 1 2 0 1 8 8 1 1 8 8 0  1 1 2 2 0 1 8 8 1 1 8 8 0   1 1 3 2  1000000" "1 1 1   8 8 6   8 6 6" (3 * u) [alone u; alone (2 * u)];
+  one "337" "337  2 8 11 5 5   1 1 4 1  1000000" "1 1 1 1   9 5 7 -1000000" (4 * u) [part (2 * u) ~o:u (4 * u) 500_000];
+  one "338" "338 2  1 8 11   1 1 3 2  1000000" "1 1 1   9 7 -1000000   7 7 7" (3 * u) [alone u ~o:u];
   (* 19: what is refused, and the same just inside the limit *)
-  let refused name header pixels = say ("19 " ^ name) (run header pixels) None in
-  let taken name header pixels = incr done_; if run header pixels = None then begin incr bad; Printf.printf "REFUSED %s\n" name end in
-  let any ?(fill = [m]) terms below = Format.Any_table (fill, [{ terms; below }]) in
-  let term ?(weight = 1) what = { weight; what } in
-  let with_ranges l = any [term (all [on 0 l])] None in
-  refused "id" (header (class8 m) [[8]]) "2 8"; refused "id below 0" (header (class8 m) [[8]]) "-1 8";
-  refused "class" (header (class8 m) [[8]]) "1 40000"; refused "class + 1" (header (class8 m) [[8]]) "1 32768"; taken "class" (header (class8 m) [[8]]) "1 32767";
-  refused "class - 1" (header (class8 m) [[8]]) "1 -32769"; taken "class -" (header (class8 m) [[8]]) "1 -32768";
-  refused "pixel of 0" (header ~areas:[0] (class8 m) [[8]]) "1 8"; taken "largest pixel" (header ~areas:[100_000_000_000] (class8 m) [[8]]) "1 8";
-  refused "larger pixel" (header ~areas:[100_000_000_001] (class8 m) [[8]]) "1 8";
-  refused "two ids" (header ~d:1 (class8 m) [[8]]) "1 1 8"; refused "no number" (header (class8 m) [[8]]) "1 8.5"; refused "a word" ("x " ^ header (class8 m) [[8]]) "1 8";
-  refused "map 1" (header (any [term (all1 1 [r 8])] None) [[8]]) "1 8"; refused "map -1" (header (any [term (all1 (-1) [r 8])] None) [[8]]) "1 8";
-  refused "9 to 8" (header (with_ranges [{ lo = 9; hi = 8 }]) [[8]]) "1 8"; refused "no range" (header (with_ranges []) [[8]]) "1 8";
-  taken "64 ranges" (header (with_ranges (List.init 64 r)) [[8]]) "1 8"; refused "65 ranges" (header (with_ranges (List.init 65 r)) [[8]]) "1 8";
-  refused "range" (header (with_ranges [{ lo = 0; hi = 32_768 }]) [[8]]) "1 8";
-  refused "weight 0" (header (any [term ~weight:0 (all [])] None) [[8]]) "1 8"; refused "weight 11" (header (any [term ~weight:11 (all [])] None) [[8]]) "1 8";
-  taken "weight 10" (header (any [term ~weight:10 (all [])] None) [[8]]) "1 8";
-  refused "no term" (header (any [] None) [[8]]) "1 8"; refused "21 terms" (header (any (List.init 21 (fun _ -> term (all []))) None) [[8]]) "1 8";
-  taken "20 terms" (header (any (List.init 20 (fun _ -> term (all []))) None) [[8]]) "1 8";
-  taken "20 tests" (header (any [term (any_of 20)] None) [[8]]) "1 8"; refused "21 tests" (header (any [term (any_of 21)] None) [[8]]) "1 8";
-  refused "word 3" (header (any [term { word = 3; tests = [] }] None) [[8]]) "1 8";
-  refused "no figures" (header (Any_table ([m], [])) [[8]]) "1 8"; taken "200 figures" (header (Any_table ([m], List.init 200 (fun _ -> figure (all []) None))) [[8]]) "1 8";
-  refused "201 figures" (header (Any_table ([m], List.init 201 (fun _ -> figure (all []) None))) [[8]]) "1 8";
-  refused "fill" (header (class8 40_000) [[8]]) "1 8"; refused "two fills" (header (any ~fill:[m; m] [term (all [])] None) [[8]]) "1 8";
-  taken "last year" (header (Entry (Ever_cropped 2036)) (List.init 20 (fun _ -> [8]))) (words (1 :: List.init 20 (fun _ -> 8)));
-  refused "2037" (header (Entry (Ever_cropped 2037)) (List.init 21 (fun _ -> [8]))) (words (1 :: List.init 21 (fun _ -> 8)));
-  refused "wanted" (header (Entry (Intensity (2018, [2019]))) [[8]; [8]]) "1 8 8"; refused "wanted 2016" (header (Entry (Intensity (2018, [2016]))) [[8]; [8]]) "1 8 8";
-  taken "100,000 large pixels" (header ~d:100_000 ~areas:[100_000_000_000] (class8 m) [[8]]) (words (List.init 200_000 (fun i -> if i < 100_000 then 1 else 8)));
-  refused "100,001 large pixels" (header ~d:100_001 ~areas:[100_000_000_000] (class8 m) [[8]]) (words (List.init 200_002 (fun i -> if i < 100_001 then 1 else 8)));
+  let class8 = "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 1 1 1  1000000" in
+  refused "id" class8 "2 8"; refused "id below 0" class8 "-1 8"; refused "class" class8 "1 40000";
+  refused "class + 1" class8 "1 32768"; taken "class" class8 "1 32767"; refused "class - 1" class8 "1 -32769"; taken "class -" class8 "1 -32768";
+  refused "one number less" class8 "1"; refused "one number more" class8 "1 8 8"; refused "no numbers" class8 "";
+  let pixel area = "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   1 1 1 1  " ^ area in
+  refused "pixel of 0" (pixel "0") "1 8"; taken "largest pixel" (pixel "100000000000") "1 8"; refused "larger pixel" (pixel "100000000001") "1 8";
+  refused "two areas" (pixel "1 1") "1 8"; refused "no area" (pixel "") "1 8";
+  (* words *)
+  List.iter (fun w -> refused ("pixel " ^ w) class8 ("1 " ^ w); refused ("a word more " ^ w) class8 ("1 8 " ^ w); refused ("header " ^ w) (class8 ^ " " ^ w) "1 8"; refused ("area " ^ w) (pixel w) "1 8")
+    ["8.5"; "8."; "8,"; "+8"; "x"; "-"; "--8"; "8-"; "0x8"; "1e0"; "8_"; "8;"; "\"8\""; "\0118"; "\0128"; "\0008"; "\194\1608"];
+  taken "blanks of all kinds" class8 "\t1\r\n\n  08 \n"; taken "minus zero and zeros" class8 "001 -0008";
+  let table rest = "0 1 -1000000  1  " ^ rest ^ "   1 1 1 1  1000000" in
+  refused "map 1" (table "1 1 1 1 1 1 8 8 0") "1 8"; refused "map -1" (table "1 1 1 1 -1 1 8 8 0") "1 8";
+  refused "9 to 8" (table "1 1 1 1 0 1 9 8 0") "1 8"; taken "8 to 9" (table "1 1 1 1 0 1 8 9 0") "1 8"; refused "no range" (table "1 1 1 1 0 0 0") "1 8";
+  taken "64 ranges" (table ("1 1 1 1 0 64 " ^ times 64 "8 8" ^ " 0")) "1 8"; refused "65 ranges" (table ("1 1 1 1 0 65 " ^ times 65 "8 8" ^ " 0")) "1 8";
+  refused "range" (table "1 1 1 1 0 1 0 32768 0") "1 8";
+  refused "weight 0" (table "1 0 1 0 0") "1 8"; refused "weight 11" (table "1 11 1 0 0") "1 8"; taken "weight 10" (table "1 10 1 0 0") "1 8";
+  refused "no term" (table "0 0") "1 8"; taken "20 terms" (table ("20 " ^ times 20 "1 1 0" ^ " 0")) "1 8"; refused "21 terms" (table ("21 " ^ times 21 "1 1 0" ^ " 0")) "1 8";
+  taken "20 tests" (table ("1 1 1 20 " ^ times 20 "0 1 8 8" ^ " 0")) "1 8"; refused "21 tests" (table ("1 1 1 21 " ^ times 21 "0 1 8 8" ^ " 0")) "1 8";
+  refused "word 3" (table "1 1 3 0 0") "1 8"; refused "word 0" (table "1 1 0 0 0") "1 8"; refused "flag 2" (table "1 1 1 0 2 1 0") "1 8";
+  refused "no figures" "0 1 -1000000  0   1 1 1 1  1000000" "1 8";
+  taken "200 figures" ("0 1 -1000000  200 " ^ times 200 "1 1 1 0 0" ^ "   1 1 1 1  1000000") "1 8"; refused "201 figures" ("0 1 -1000000  201 " ^ times 201 "1 1 1 0 0" ^ "   1 1 1 1  1000000") "1 8";
+  refused "fill" "0 1 40000  1  1 1 1 0 0   1 1 1 1  1000000" "1 8"; refused "two fills" "0 2 0 0  1  1 1 1 0 0   1 1 1 1  1000000" "1 8";
+  taken "last year" "117 2036  1 1 1 20  1000000" ("1 " ^ times 20 "8"); refused "2037" "117 2037  1 1 1 21  1000000" ("1 " ^ times 21 "8"); refused "2016" "117 2016  1 1 1 0  1000000" "1";
+  refused "wanted" "118 2018  1 2019  1 1 1 2  1000000" "1 8 8"; refused "wanted 2016" "118 2018  1 2016  1 1 1 2  1000000" "1 8 8";
+  refused "214 4" "214 4  1 1 1 1  1000000" "1 1"; refused "214 0" "214 0  1 1 1 1  1000000" "1 1"; refused "entry 30" "30  1 1 1 1  1000000" "1 1"; refused "no header" "" "1 1";
+  let wide w d area = Printf.sprintf "0 1 -1000000  1  1 1 1 1 0 1 8 8  1 1 0   %d 1 %d 1  %d" w d area in
+  taken "100,000 large pixels" (wide 1 100_000 100_000_000_000) (times 100_000 "1" ^ " " ^ times 100_000 "8");
+  refused "100,001 large pixels" (wide 1 100_001 100_000_000_000) (times 100_001 "1" ^ " " ^ times 100_001 "8");
+  taken "1,000,000 watersheds" (wide 1_000_000 1 1) "1000000 8"; refused "1,000,001 watersheds" (wide 1_000_001 1 1) "1 8"; refused "no watershed" (wide 0 1 1) "0 8";
+  say "1,000,000 columns" (wide 1 1_000_000 1) (times 1_000_000 "1" ^ " " ^ times 1_000_000 "8") "1 1000000 1000000 0 1000000 1000000\n";
+  refused "1,000,001 columns" (wide 1 1_000_001 1) (times 1_000_001 "1" ^ " " ^ times 1_000_001 "8");
   (* the largest area, 2 x 10^18, and the product 2 x 10^24 *)
-  say "largest" (run (header ~d:100_000 ~areas:[100_000_000_000] (any (List.init 20 (fun _ -> term ~weight:10 (all []))) of_all) [[8]]) (words (List.init 200_000 (fun i -> if i < 100_000 then 1 else 8))))
-    (Some [[1; 10_000_000_000_000_000; 2_000_000_000_000_000_000; 0; 10_000_000_000_000_000; 200_000_000]]);
+  say "largest" ("0 1 -1000000  1  20 " ^ times 20 "10 1 0" ^ " 1 1 0   1 1 100000 1  100000000000") (times 100_000 "1" ^ " " ^ times 100_000 "8")
+    "1 10000000000000000 2000000000000000000 0 10000000000000000 200000000\n";
   Printf.printf "%d of %d examples right\n" (!done_ - !bad) !done_;
   if !bad > 0 then exit 1
