@@ -1,17 +1,17 @@
 """Reads CoRE Stack's published classes and monthly Sentinel series at the surveyed fields, on Earth Engine. Read only, nothing is exported.
-usage: earth.py maps | s2 | s1  [FIRST_FIELD COUNT]     CORESTACK_KEY is the path of the key.
+usage: earth.py maps | s2 | s1 | s2:YEAR | s1:YEAR  [FIRST_FIELD COUNT]     CORESTACK_KEY is the path of the key.
 
 At most nine pixels of a field are read, spread over it. Writes earth_maps.npz (classes of each pixel) and earth_s2.npz, earth_s1.npz
-(mean over the field's pixels, for each month from July 2021 to June 2022)."""
+(mean over the field's pixels, for each month from July 2021 to June 2022), or from July of YEAR, and then the name ends with YEAR."""
 import json, os, pathlib, sys, time, ee, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 D = pathlib.Path(__file__).resolve().parents[2] / 'native/build/rabi_pilot'
 key = os.path.expanduser(os.environ['CORESTACK_KEY']); info = json.load(open(key)); ee.Initialize(ee.ServiceAccountCredentials(info['client_email'], key), project=info['project_id'])
-what = sys.argv[1]; first, count = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 10**9)
+what, _, first_year = sys.argv[1].partition(':'); ending = '_' + first_year if first_year else ''; first_year = int(first_year or 2021); first, count = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 10**9)
 p = np.load(D / 'pixels.npz'); u, start, n = np.unique(p['field'], return_index=True, return_counts=True); use = []
 for i, m in list(zip(start, n))[first:first + count]: use += [i + int((j + .5) * m / min(m, 9)) for j in range(min(m, 9))]
 use = np.array(use)
-def months(): return [(2021 + (6 + k) // 12, (6 + k) % 12 + 1) for k in range(12)]
+def months(): return [(first_year + (6 + k) // 12, (6 + k) % 12 + 1) for k in range(12)]
 CORE = 'projects/corestack-datasets/assets/datasets/'
 def image(region):
     if what == 'maps':
@@ -47,5 +47,5 @@ if __name__ == '__main__':
     with ThreadPoolExecutor(6) as pool: got = list(pool.map(part, parts))
     names = got[0][0]; i = np.array([a for _, l in got for a, _ in l]); v = np.array([b for _, l in got for _, b in l], 'f4'); o = np.argsort(i); i, v = i[o], v[o]; v[v == -9999] = np.nan
     assert (i == np.sort(use)).all()
-    np.savez(D / f'earth_{what}{"" if count == 10**9 else "_try"}.npz', pixel=i, field=p['field'][i], names=names, values=v)
+    np.savez(D / f'earth_{what}{ending}{"" if count == 10**9 else "_try"}.npz', pixel=i, field=p['field'][i], names=names, values=v)
     print(what, v.shape, f'{np.isnan(v).mean():.1%} missing, {time.time() - begin:.0f} s in {len(parts)} parts')

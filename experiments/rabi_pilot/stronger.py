@@ -13,6 +13,7 @@ def features():
     for i, m in zip(start, n): keep[[i + int((j + .5) * m / min(m, 9)) for j in range(min(m, 9))]] = True
     old = c.by_field; c.by_field = lambda ids, v: old(ids[keep], v[keep]); nine = e.tessera(2022); c.by_field = old
     return {'B': c.s2, 'B+': more, 'P': c.place, 'D9': nine, 'D': both, 'D+B+': np.concatenate([both, more], 1)}
+def labels(truth): c.truth = truth    # for a pool with other labels
 def one(a):
     X, k, seed = a; old = c.folds; c.folds = lambda g, s: old(g, seed if len(g) > 500 and s == 0 and not getattr(c, 'inside', 0) else s)
     learn = c.learn
