@@ -304,3 +304,13 @@ The second program found these places open. Step 4 of section 2 was corrected by
 8. In section 9 the level of the area sown never settles the order, as it is one for the season.
 
 The examples of the rules miss many small mistakes. A program needs its own for ties, for the 10 cells to each side, for equal areas, and for the exact limits of section 9.
+
+## 11. What a reader of the figures has to look at
+
+These change no answer. They came up in a review of the [proof](../../../native/dry_weeks/README.md).
+
+1. *A late onset.* Drought weeks are counted from the onset to week 43. With `least` 6 a season whose onset is in week 39 (24 September) or later can never be a drought year, however bad it is, and with `least` 5 from week 40 on. With an onset in weeks 41 to 43 no window can count at all, and the answer is 0 drought weeks as in a good season. The code of CoRE Stack looks for the onset until 31 August, which is in week 35, so this does not happen there. It matters to anybody who takes another onset.
+2. *What is missing makes a drought look milder.* A missing index has the level normal, and no window with a normal level is severe. So without the area sown no window can be severe, and without VCI and MAI all are mild and there are 0 drought weeks. The answer does not say that something was missing.
+3. *SPI of exactly -1,500* is in the driest class of section 8 and is no trigger in section 9.
+4. *MAI above 100 percent* is missing in section 8 with `script`, and a level like others in section 9.
+5. *The most frequent class* can rest on one value among many missing ones. The answer gives the number of its windows, and not how many had a value.
