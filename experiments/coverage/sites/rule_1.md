@@ -294,3 +294,7 @@ One number is the yield itself. Of two, `top` gives the highest, and `middle` ha
 6. **A rock gets a class as soon as one word fits.** A score of 1 says little. `open` shows only exact ties.
 7. **All pixels of a watershed have one density**, so the borders of watersheds show in the potential.
 8. **Yields come from a table of ranges.** "Up to 2%" can be anything below.
+9. **Steep land can be "good recharge"**, with `own`. In Chintamani, on the SRTM heights, 1,347 of the 1,512 ha that are steeper than 30% stay below the first limit and keep their potential ([#1016](https://github.com/fplaunchpad/core-stack-backend/issues/1016)). This is what the slope does by itself: the potentials there are not known to us.
+10. **The rule does not know water.** A lake is level, so it keeps its potential like a level field. Take water bodies out before areas of a class are added up.
+11. **The limits of the region matter as much as its land.** If each watershed of Chintamani is its own region, the slope alone gives 29% of the land another class.
+12. **Words are compared as they are written.** "Metabasalt" does not hold the word "basalt", and "meta-basalt" does. Words such as "complex" or "rocks" can decide a class by themselves.
