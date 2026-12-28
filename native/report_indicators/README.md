@@ -1,31 +1,35 @@
 # Indicators of a watershed from its own figures
 
-The [rule](../../experiments/coverage/report_indicators/rule_1.md) in Vox, all sections, from the bytes of a file to the bytes given out. These are entries 259, 273, 274, 276, 279, 280, 281, 284, 286, 290 and 291 of the catalogue. Every choice of the rule is an argument.
+The [rule](../../experiments/coverage/report_indicators/rule_1.md) in Vox, all sections, from the bytes of a file to the bytes given out. These are entries 259, 273, 274, 276, 279, 280, 281, 284, 286, 290 and 291 of the catalogue.
+
+These choices of the rule are arguments: `gaps`, the marks, `second`, `part`, `quiet`, `edge`, the limits `L` and `t`, `year` and `e`. These are fixed as the rule has them, and cannot be chosen: a blank part makes the area and the flag of section 3 missing; the fourth figure of section 4 is a part of the forest lost; how names are cleaned and compared, and that an aquifer without a name is missing (section 5); a blank list is not an empty one, and each watershed upstream counts once (section 7); the jumps at the ends and the eleven percents (section 8); three years (section 9); a season without labels is missing (section 12).
 
 ```
-native/report_indicators/build.sh             # proves everything, links the runner and tests it, about 2 min
-python3 -I native/report_indicators/breaks.py # deliberate mistakes, two at a time, about 22 min
+native/report_indicators/build.sh             # proves everything, links the runner and tests it, about 1 min
+python3 -I native/report_indicators/breaks.py # deliberate mistakes, two at a time, about 18 min
 ```
 
 ## What section 2 guarantees
 
-One block, `cell` and `figure` in [cell_spec.ml](cell_spec.ml), says what is missing. The other sections use it, and [heart_laws.ml](heart_laws.ml) proves of it, for each figure of each accepted question about a watershed:
+One block, `cell` and `figure` in [cell_spec.ml](cell_spec.ml), says what is missing. The other sections use it. Of each figure of each accepted question of sections 2 to 4 and 6 to 12, [heart_laws.ml](heart_laws.ml) and `build.sh` prove:
 
 - **No figure rests on a missing value without saying so.** The value is `M` exactly when the reason is not 0 (`no_silent_gap`). A figure that has a missing cell among those that it names is `M`.
 - **0 is never used for missing**, and a known 0 is a known value. Two zeros for a blank are asked for by an argument: fires with `quiet` = 1, and the mark 0 in `write`, which refuses a column with a known 0.
-- **The reason is that of the first missing cell**, in the order in which the rule names the cells. When none is missing it is 0, or 5 for no answer.
+- **The reason is that of the first missing cell**, in the order in which the rule names the cells, unless the figure departs, below. When none is missing it is 0, or 5 for no answer. `reasons_2` to `reasons_12` say the reason of each figure, those that depart too.
 
-These figures keep to it: both of section 3, all four of section 4, the cropped share of section 6, all four of section 8. These depart from it, as the rule says. What their reason is stands in `build.sh` as a law for each, and for section 5 in the second statement (`name_says`):
+These figures keep to it: the cell of section 2, both of section 3, all four of section 4, the cropped share of section 6, all four of section 8, all five of section 12. These depart from it, as the rule says. What their reason is stands in the same laws, and for section 5, `read` and `write`, which have no layers, in the second statement (`name_says`, `reads_say`, `writes_say`):
 
 | Departs | How |
 |---|---|
-| lists with gaps (sections 6 and 9) | with `skip` a missing year gives no reason while another is known. `k` and `n` stand beside the figure and tell |
+| lists with gaps (sections 6 and 9) | with `skip` a missing year gives no reason while another is known. This holds for each way to be missing: a year in which two lines of the watershed differ is passed over like a blank one, though it may be a fault in the layer. `k` and `n` stand beside the figure and tell |
 | section 5 | a known text can have reason 4, and there is reason 6 |
 | mean share, section 6 | an area of 0 has reason 5 before a missing year |
 | upstream, section 7, and streams, section 10 | an `M` inside a known list has reason 4 |
 | fires, section 7 | a blank is 0 with `quiet` = 1 |
 | shares of loss and gain, section 9 | the list with gaps comes first, then the own cell, then 5 |
 | area ever cropped, section 11 | a missing year is passed over |
+
+The laws `section_3` to `section_11` in `build.sh` speak of the figures of the definition, for any cells. `reasons_N` speak of the numbers that a question gets for a watershed (`figures_of`), from the cells of its layers. `contract` ties these to the bytes given out, as the program writes the answer of the definition.
 
 The guarantee is about the `M` and the reason. With `skip`, and in section 11, a figure can rest on fewer years than were asked for: a reader sees it only in `k` and `n`, and in section 11 only in the year taken. No number says there which years were missing.
 
@@ -90,7 +94,7 @@ One number alone. The first that holds is given.
 | 13 | *Range* |
 | 14 | *Clash* |
 
-The program prints `done` and ends with 0, also when questions were refused. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, the stack is full or anything else fails. OUT is opened when all its lines are there, so it is as it was when IN cannot be read or the stack is full. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input. When standard error is closed the message is lost and the code is the same. A 2 is none of its codes: the system of OCaml ends a program with 2 when it cannot go on.
+The program prints `done` and ends with 0, also when questions were refused. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, a reader of OUT goes away, the stack is full or anything else fails. A signal to stop ends it as the system does, and so does a want of memory (SIGABRT, 134 in a shell). `-` is a file with this name. OUT is opened when all its lines are there, so it is as it was when IN cannot be read or the stack is full. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input. When standard error is closed the message is lost and the code is the same. A 2 is none of its codes: the system of OCaml ends a program with 2 when it cannot go on.
 
 ## Files
 
@@ -124,17 +128,20 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. Also the ways to cut an input into lines and a line into words are the only ones (`no_other_lines`, `no_other_words`).
 
-**Section 2**, as above: `no_silent_gap` and the statements `section_3` to `section_11` in `build.sh`, which also says what the words `honest` and `rests_on` mean.
+**Section 2**, as above: `no_silent_gap`, the statements `section_3` to `section_11`, and `reasons_2` to `reasons_12` in `build.sh`, which also says what the words `honest` and `rests_on` mean.
 
-This does not say that the one answer is the right one. Where both statements misread the rule in one way, no proof fails.
+**Limits, tables and lists**, written out in `build.sh` from the rule, of the definition: what refuses each question and in which order, and that nothing else does; the arguments; the sizes, for both layers of every section; the range of each field, the same for each year; that each line, field and entry is held to it; the signs that change in a name; how many names each code has in each table; `no data` in each table; the percents of section 8.
 
-**Shared by both statements**: `cut` and `lines_from`, whose results a law fixes (`cut_into`, `is_cut`); the character at a place (`at`, in the test whether a line feed ends the input); whole numbers and lists of Vox. The reading of a number from its digits, the sums, the rounding, the first of a list and the number at a place are said a second time in other words. Alike in both, though in other words, are the order of the numbers in a line, the limits and the order of the reasons. For these there are only the examples.
+This does not say that the one answer is the right one. Where both statements misread the rule in one way, a proof fails only for what is written out in `build.sh`.
+
+**Shared by both statements**: `cut` and `lines_from`, whose results a law fixes (`cut_into`, `is_cut`); the character at a place (`at`, in the test whether a line feed ends the input); whole numbers and lists of Vox. The reading of a number from its digits, the sums, the rounding, the first of a list and the number at a place are said a second time in other words. Alike in both, though in other words, are the order of the numbers in a line, the limits and the order of the reasons. The limits are written out in `build.sh`; for the rest there are only the examples.
 
 ## Tested only
 
-- [run.ml](run.ml): `runner_test.py`, 358 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk at several sizes, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, links, a full stack, also with standard error closed and with one file for both, 140,000,000 characters, 60,000,000 lines, an answer of 1,000,000 values, and each of the 256 bytes in three places of a line. A fault that shows only for other sizes would not be found.
-- Stack and memory, of which the proofs say nothing. No run was short of memory.
-- `examples.py`: 2,271 questions, with all examples of the rule. The answers were worked out by hand from its words, or for tables of cases written down from them. They stand at each limit and on both sides, for each reason, and for pairs of reasons. Of some at a limit it is only checked that they are accepted.
+- [run.ml](run.ml): `runner_test.py`, 363 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk at several sizes, standard error closed, full or not read, no room for `done`, a reader of OUT that goes away, links, IN or OUT named `-`, SIGTERM, SIGINT and SIGHUP while it waits for IN, a file for which there is no memory, a full stack, also with standard error closed and with one file for both, 210,000,000 characters, 60,000,000 lines, an answer of 1,000,000 values, and each of the 256 bytes in three places of a line. A fault that shows only for other sizes would not be found.
+- Stack and memory, of which the proofs say nothing. macOS sets no limit of memory for one program, so only an IN of 2^50 bytes was tried, which it cannot hold: the runtime of OCaml stops the program with SIGABRT, and OUT is as it was. Memory that ends in the middle of the work, and a signal in the middle of writing OUT, were not tried.
+- 10,000,000 lines in a layer take 4.2 GB of memory. The questions with so many, and one more in either layer, run only with `BIG=1`, which `build.sh` does not set. They were run once by hand, and gave the right answers.
+- `examples.py`: 2,734 questions, with all examples of the rule. The answers were worked out by hand from its words, or for tables of cases written down from them. They stand at each limit and on both sides, for each reason, and for pairs of reasons, in late fields, lines and entries and in both layers; and with each cell missing alone, by each reason. Of some at a limit it is only checked that they are accepted.
 - `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each number of 19 questions alone. Every one leads to another answer but those listed there with the reason, such as `W`, or a line for another watershed.
 - [against_reference.py](against_reference.py): the program that another author wrote from the rule alone ([reference/report_indicators](../../reference/report_indicators/README.md)) gives the same answers and refusals for some 130,000 made-up questions. Of 20 mistakes in a copy of that program all are seen.
@@ -142,15 +149,17 @@ This does not say that the one answer is the right one. Where both statements mi
 
 | Kind | | Rejected by |
 |---|---|---|
-| in the definition, most of them in the code too | 131 | a law, in Vox |
+| in the definition, most of them in the code too | 132 | a law, in Vox |
 | in the code alone | 24 | the contract of the code, in Vox |
 | in the second statement, which then says less | 24 | a law, in Vox |
-| in the definition and the second statement alike | 11 | `examples.py`; every proof holds |
-| in `run.ml` | 34 | `runner_test.py` |
+| in the definition, the second statement and the laws alike | 27 | `examples.py` 26 of them. What `build.sh` writes out rejects 17, one of them alone: a limit whose question takes 3.5 GB |
+| in `run.ml` | 40 | `runner_test.py` |
 | in a program built without the laws | 13 | the test that is named |
-| steps on trust, laws that are not total or say less, files left out, modules with the name of a file, another compiler or solver | 29 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, modules with the name of a file, another compiler, solver or interpreter | 31 | `build.sh` |
 
-Five changes that are no mistake are accepted. Six more runs show that the cache of Vox, another library of OCaml and an old compiled file change nothing, and that each would without the line of `build.sh` for it. That a proof fails does not show that the law is false.
+Five changes that are no mistake are accepted. Seventeen more runs show that these change nothing, and that all but the last would without the lines of `build.sh` for it: the cache of Vox, another library of OCaml, an old compiled file, `CDPATH`, another `python3` in the `PATH`, `BASH_ENV`, functions in the settings, and words that could be meant to skip the new start. That a proof fails does not show that the law is false.
+
+**The first review**, of version 1, found no wrong answer in the program. It made 20 changes of the definition. With the second statement left alone a proof rejected each. With the same mistake in the second statement and the laws, 17 passed every proof, and of these 9 were found by no test either: limits tried for one layer or in the first fields only, lengths that no question had, signs from beyond the first 300, and a name too many in a table. It also showed that `CDPATH`, another `python3` and `BASH_ENV` could make version 1 of `build.sh` pass with a false step. The 9 are planted in `breaks.py`. A change of the same kind at a place that is not written out can pass the proofs, and then only the examples can find it.
 
 It has seen no real figures of a tehsil.
 
@@ -177,9 +186,9 @@ It has seen no real figures of a tehsil.
 
 ## Trusted
 
-Vox and Z3, the OCaml compiler and its system, and the array library of Vox, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested.
+Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`, and the tools of the system that `build.sh` calls (`env`, `grep`, `sed`, `shasum` and others in `/usr/bin` and `/bin`), which have no checksum here; and the array library of Vox, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. That it is the number of the byte is tested.
 
-`build.sh` ends with an error when [trusted.py](../trusted.py) finds another such step, when `marks.py` finds a function that is not total or something that runs at the start, when what is written out in `build.sh` does not follow from the laws, when a file holds a module with the name of another file, when `order.txt` has other files than `build.sh`, or when the compiler, `areas/voxc` or Z3 has another checksum. It clears the files of the last build, uses no cache of Vox, and unsets what would lead the compiler or Python to other libraries.
+`build.sh` ends with an error when [trusted.py](../trusted.py) finds another such step, when `marks.py` finds a function that is not total or something that runs at the start, when what is written out in `build.sh` does not follow from the laws, when a file holds a module with the name of another file, when `order.txt` has other files than `build.sh`, or when the compiler, `areas/voxc` or Z3 has another checksum, or another interpreter is asked for. `OTHER_VOX=1` allows these, and the last line then says so. It clears the files of the last build. It starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`; no word skips that. A `BASH_ENV` can still end a `bash build.sh` before its first line, or print what it likes. Called by its name, `native/report_indicators/build.sh`, it does not read it.
 
 What this does not catch is a second statement that is changed to say something else and allows one answer all the same. So a reader has to read [plain.ml](plain.ml), [names_plain.ml](names_plain.ml), `line_right` in [whole_laws.ml](whole_laws.ml) and `sort_of`, `cut_into` and `is_cut` in [text_laws.ml](text_laws.ml). `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
 

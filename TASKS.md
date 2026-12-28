@@ -45,7 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Proof: [farm boundaries and the crops of a farm](experiments/coverage/farms/rule_1.md) (5 calculations).
 - Proof: [streams, rocks, recharge and CLART classes](experiments/coverage/sites/rule_1.md) (7 calculations).
 - Proof: [aspect, soil figures and planting sites](experiments/coverage/sites/rule_2.md) (5 calculations).
-- Repair after the first review: [the indicators of a watershed in the reports](native/report_indicators/README.md), 11 calculations, proved.
+- Second review: [the indicators of a watershed in the reports](native/report_indicators/README.md), 11 calculations, proved.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.

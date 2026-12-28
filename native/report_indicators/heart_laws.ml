@@ -183,3 +183,68 @@ let (figures_honest @ total) (l : word list) (s : {s : section | Place_laws.stan
     one (labels 0Z e); one (labels 1Z e); one (labels 2Z e); one (labels 3Z e); one (other_labels e);
     let p4 = put (f (other_labels e)) [] in let p3 = put (f (labels 3Z e)) p4 in let p2 = put (f (labels 2Z e)) p3 in let p1 = put (f (labels 1Z e)) p2 in
     put_honest (f (other_labels e)) []; put_honest (f (labels 3Z e)) p4; put_honest (f (labels 2Z e)) p3; put_honest (f (labels 1Z e)) p2; put_honest (f (labels 0Z e)) p1 end
+
+(* {1 The reasons of all figures}  Of each section, for its cells as they are. build.sh says the same of the answer to a question. *)
+
+let (reason_of @ total) (cells : cell list) (v : t) : {u : unit | (figure cells v).reason = first_missing cells} = figure_def cells v; none_def (first_missing cells); known_def v
+let (reason_if @ total) (cells : cell list) (ok : bool) (v : t) : {u : unit | (figure_if cells ok v).reason = (if first_missing cells <> 0Z then first_missing cells else if ok then 0Z else 5Z)} =
+  figure_if_def cells ok v; none_def (first_missing cells); none_def 5Z; known_def v
+let (first_two @ total) (c : cell) (d : cell) : {u : unit | first_missing [ c ] = c.why && first_missing [ c; d ] = (if c.why <> 0Z then c.why else d.why)} =
+  first_missing_def [ c ]; first_missing_def [ d ]; first_missing_def [ c; d ]; first_missing_def []
+let (worse_reasons @ total) (second : t) (limit : t) (one : cell list) (two : cell list) :
+    {u : unit | (worse_area one two).reason = first_missing [ at one 0Z; at one 1Z; at two 0Z; at two 1Z; at two 2Z ]
+      && (low_yield second limit one two).reason = first_missing (at one 0Z :: at one 1Z :: (if second = 1Z then [ at two 0Z; at two 1Z; at two 2Z ] else [ at two 3Z ]))} =
+  let l = [ at one 0Z; at one 1Z; at two 0Z; at two 1Z; at two 2Z ] in worse_area_def one two; low_yield_def second limit one two; reason_of l (sum l);
+  let other = if second = 1Z then [ at two 0Z; at two 1Z; at two 2Z ] else [ at two 3Z ] in reason_of (at one 0Z :: at one 1Z :: other) (one_if (num (at one 0Z) + num (at one 1Z) > limit && sum other > limit))
+let (trees_reasons @ total) (part : t) (one : cell list) (two : cell list) :
+    {u : unit | match trees part one two with [ _; up; _; down; _; farm; _; more ] -> up = (at one 0Z).why && down = (at two 0Z).why && farm = (at two 1Z).why && more = (at two 0Z).why | _ -> false} =
+  let u = at one 0Z in let d = at two 0Z in let g = at two 1Z in let v = nearest (part * num d) 100Z in let f = figure [ d ] v in
+  trees_def part one two; Figure_laws.alone_is u; Figure_laws.alone_is d; Figure_laws.alone_is g; reason_of [ d ] v; first_two d d;
+  put_def f []; let p = put f [] in put_def (alone g) p; let p = put (alone g) p in put_def (alone d) p; put_def (alone u) (put (alone d) p)
+let (shares_reasons @ total) (gaps : t) (one : cell list) (two : cell list) :
+    {u : unit | let area = at one 0Z in let c = at two 0Z in match shares gaps one two with
+      | [ _; share; _; _; _; cropped ] -> share = (if area.why <> 0Z then area.why else if num area = 0Z then 5Z else gap_reason gaps (years_of one))
+        && cropped = (if area.why <> 0Z then area.why else if c.why <> 0Z then c.why else if num area = 0Z then 5Z else 0Z)
+      | _ -> false} =
+  let area = at one 0Z in let c = at two 0Z in let years = years_of one in let gap = gap_reason gaps years in
+  shares_def gaps one two; mean_share_def gaps area years; none_def area.why; none_def 5Z; none_def gap; known_def (nearest (10_000Z * known_sum years) (knowns years * num area));
+  cropped_share_def area c; reason_if [ area; c ] (num area <> 0Z) (nearest (10_000Z * num c) (num area)); first_two area c;
+  let p = put (cropped_share area c) [] in put_def (cropped_share area c) []; put_def (mean_share gaps area years) (knowns years :: places years :: p)
+let (water_reasons @ total) (quiet : t) (w : t) (one : cell list) (two : cell list) :
+    {u : unit | let c = at one 0Z in let d = at two 0Z in match water_and_fire quiet w one two with
+      | [ _; up; _; fire ] -> up = (if c.why <> 0Z then c.why else if is_in (m ()) (entries c) then 4Z else 0Z) && fire = (if quiet = 1Z && d.why = 4Z then 0Z else d.why)
+      | _ -> false} =
+  let c = at one 0Z in let d = at two 0Z in water_and_fire_def quiet w one two; upstream_def w c; none_def c.why; none_def 4Z; known_def (different w (entries c));
+  fires_def quiet d; known_def 0Z; Figure_laws.alone_is d; put_def (fires quiet d) []; put_def (upstream w c) (put (fires quiet d) [])
+let (nutrient_reasons @ total) (edge : t) (t : t) (one : cell list) (two : cell list) :
+    {u : unit | let missing = first_missing one in let c = at two 0Z in let fall = if falls one then 5Z else 0Z in let why = if missing <> 0Z then missing else fall in match nutrient edge t one two with
+      | [ _; percent; _; low; _; high; _; area ] -> percent = why && low = why && high = why && area = (if missing <> 0Z then missing else if c.why <> 0Z then c.why else fall)
+      | _ -> false} =
+  let x = share_low edge t one in let j = lows edge t one in let c = at two 0Z in let rises = not (falls one) in let more = with_last one c in
+  let v1 = nearest (100Z * x.up) x.down in let v2 = percent_of j in let v3 = percent_of (j + 1Z) in let v4 = nearest (x.up * num c) (100Z * x.down) in
+  nutrient_def edge t one two; Figure_laws.last_missing one c; reason_if one rises v1; reason_if one rises v2; reason_if one rises v3; reason_if more rises v4;
+  let p = put (figure_if more rises v4) [] in put_def (figure_if more rises v4) []; put_def (figure_if one rises v3) p; let p = put (figure_if one rises v3) p in
+  put_def (figure_if one rises v2) p; put_def (figure_if one rises v1) (put (figure_if one rises v2) p)
+let (loss_reasons @ total) (gaps : t) (one : cell list) (two : cell list) :
+    {u : unit | let gap = gap_reason gaps one in let d = at two 0Z in let g = at two 1Z in let nothing = if known_sum one = 0Z then 5Z else 0Z in match tree_shares gaps one two with
+      | [ _; mean; _; _; _; loss; _; gain ] -> mean = gap && loss = (if gap <> 0Z then gap else if d.why <> 0Z then d.why else nothing) && gain = (if gap <> 0Z then gap else if g.why <> 0Z then g.why else nothing)
+      | _ -> false} =
+  let gap = gap_reason gaps one in let x = known_sum one in let k = knowns one in let d = at two 0Z in let g = at two 1Z in
+  tree_shares_def gaps one two; mean_trees_def gaps one; none_def gap; known_def (nearest x k); against_mean_def gaps one d; against_mean_def gaps one g; first_two d g; first_two g d;
+  reason_if [ d ] (x <> 0Z) (nearest (10_000Z * k * num d) x); reason_if [ g ] (x <> 0Z) (nearest (10_000Z * k * num g) x);
+  let p = put (against_mean gaps one g) [] in put_def (against_mean gaps one g) []; put_def (against_mean gaps one d) p; put_def (mean_trees gaps one) (k :: places one :: put (against_mean gaps one d) p)
+let (streams_reasons @ total) (one : cell list) : {u : unit | let c = at one 0Z in match streams one with [ _; r ] -> r = (if c.why <> 0Z then c.why else if is_in (m ()) (entries c) then 4Z else 0Z) | _ -> false} =
+  let c = at one 0Z in streams_def one; stream_figure_def c; none_def c.why; none_def 4Z; known_def (total (entries c)); put_def (stream_figure c) []
+let (ever_reasons @ total) (latest : t) (e : t) (ys : t list) (one : cell list) :
+    {u : unit | match ever_cropped latest e ys one with [ _; r; _ ] -> r = (match taken latest e ys (years_of one) with Year (_, _) -> 0Z | No_year -> (at one 0Z).why) | _ -> false} =
+  let s = at one 0Z in let v = 10_000Z * num s in ever_cropped_def latest e ys one; reason_of [ s ] v; first_two s s;
+  match taken latest e ys (years_of one) with Year (y, v) -> known_def v; put_def (known v) [ y ] | No_year -> put_def (figure [ s ] v) [ (if s.why = 0Z then 0Z else m ()) ]
+let (weeks_reasons @ total) (one : cell list) :
+    {u : unit | let c = at one 0Z in let why = if c.why <> 0Z then c.why else (match entries c with [] -> 5Z | _ -> 0Z) in match weeks one with
+      | [ _; r0; _; r1; _; r2; _; r3; _; r4 ] -> r0 = why && r1 = why && r2 = why && r3 = why && r4 = why
+      | _ -> false} =
+  let c = at one 0Z in let l = entries c in let ok = (match l with [] -> false | _ -> true) in weeks_def one; first_two c c;
+  let v0 = labels 0Z l in let v1 = labels 1Z l in let v2 = labels 2Z l in let v3 = labels 3Z l in let v4 = other_labels l in
+  reason_if [ c ] ok v0; reason_if [ c ] ok v1; reason_if [ c ] ok v2; reason_if [ c ] ok v3; reason_if [ c ] ok v4;
+  let p = put (figure_if [ c ] ok v4) [] in put_def (figure_if [ c ] ok v4) []; let q = put (figure_if [ c ] ok v3) p in put_def (figure_if [ c ] ok v3) p;
+  let r = put (figure_if [ c ] ok v2) q in put_def (figure_if [ c ] ok v2) q; put_def (figure_if [ c ] ok v1) r; put_def (figure_if [ c ] ok v0) (put (figure_if [ c ] ok v1) r)

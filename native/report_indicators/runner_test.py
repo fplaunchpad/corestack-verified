@@ -1,6 +1,7 @@
 """The built program on files, from their bytes to the bytes that it writes and its exit code: runner_test.py PROGRAM. This is the only check of
-run.ml, and a test and no proof. With FIRST=1 it ends at the first fault."""
-import os, pathlib, random, resource, signal, subprocess, sys, tempfile
+run.ml, and a test and no proof. With FIRST=1 it ends at the first fault. BIG=1 adds the
+questions with 10,000,000 lines in a layer and one more, which take 4.2 GB of memory; the others stay below 3 GB."""
+import os, pathlib, random, resource, select, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import made, model
 from examples import E
@@ -48,16 +49,36 @@ with tempfile.TemporaryDirectory(prefix='report-indicators-') as t:
     for size in (0, 5, len(right)): same(f'room for {size} bytes of a line', run(i, o, preexec_fn=lambda: small(size)), LOST)
     # OUT is a name of a file, whatever it is. A reader that goes away is a failure: the program is told so, or it is stopped.
     i.write_bytes(line); r = subprocess.run([RUN, 'in', '-'], cwd=t, capture_output=True); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
+    (t / '-').write_bytes(line); r = subprocess.run([RUN, '-', 'out'], cwd=t, capture_output=True, stdin=subprocess.DEVNULL); same('IN named -', (r.returncode, r.stdout, o.read_bytes()), (0, b'done\n', right + b'\n'))
+    r = subprocess.run([RUN, '-', '-'], cwd=t, capture_output=True, stdin=subprocess.DEVNULL); same('both named -', (r.returncode, r.stdout, (t / '-').read_bytes()), (0, b'done\n', right + b'\n')); (t / '-').unlink()
     # OUT keeps its name, its links and who may read it. A new one gets what the settings of the user give.
     i.write_bytes(line); (t / 'real').write_bytes(b'old'); os.symlink(t / 'real', t / 'link'); os.link(t / 'real', t / 'second'); (t / 'real').chmod(0o640); run(i, t / 'link'); new = right + b'\n'
     same('OUT is a link', ((t / 'link').is_symlink(), (t / 'real').read_bytes(), (t / 'second').read_bytes(), (t / 'real').stat().st_mode & 0o777), (True, new, new, 0o640))
     for mask in (0o022, 0o077, 0): (t / 'new').unlink(missing_ok=True); run(i, t / 'new', preexec_fn=lambda: os.umask(mask)); same(f'a new OUT, umask {mask:o}', (t / 'new').stat().st_mode & 0o777, 0o666 & ~mask)
     names = {p.name for p in t.iterdir()}; run(i, o); same('no other file is made', {p.name for p in t.iterdir()} - names - {'out'}, set())
     i.write_bytes(many); os.mkfifo(t / 'pipe')
-    for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('stopped', {}, -signal.SIGPIPE)):
-        p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
-        with open(t / 'pipe', 'rb', buffering=0) as f: f.read(5)
+    for name, how, code in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False), 3), ('not told', {}, 3)):
+        # The reader does not wait for a writer: a program that makes OUT anew never opens this pipe.
+        f = os.open(t / 'pipe', os.O_RDONLY | os.O_NONBLOCK); p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how); came = select.select([f], [], [], 60)[0]; os.close(f)
+        if not came: p.kill()
         said = p.communicate(timeout=120)[0]; same(f'a reader that goes away, {name}', (p.returncode, said), (code, b''))
+    # A signal to stop: the code is never 0, and OUT is as it was. The program waits for IN, a pipe, when the signal comes. A run in the background hands on that
+    # SIGINT or SIGHUP is ignored, so each is set back first.
+    (t / 'pipe').unlink(missing_ok=True); os.mkfifo(t / 'wait'); o.write_bytes(b'old')
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        p = subprocess.Popen([RUN, t / 'wait', o], stdout=subprocess.PIPE, stderr=subprocess.PIPE, preexec_fn=lambda: signal.signal(sig, signal.SIG_DFL)); f = None; end = time.time() + 60
+        while f is None and time.time() < end:
+            try: f = os.open(t / 'wait', os.O_WRONLY | os.O_NONBLOCK)
+            except OSError: time.sleep(.01)
+        if f is None: p.kill()
+        else: os.write(f, line)
+        time.sleep(.2); p.send_signal(sig)
+        try: said = p.communicate(timeout=60)[0]
+        except subprocess.TimeoutExpired: p.kill(); said = p.communicate()[0]
+        f is None or os.close(f); same(f'stopped by {sig.name}', (p.returncode, said, o.read_bytes()), (-sig, b'', b'old'))
+    # Out of memory: a file of 2^50 bytes that takes no room on the disk, for which the system has no memory. The runtime of OCaml stops the program itself.
+    with open(t / 'huge', 'wb') as f: f.truncate(2 ** 50)
+    same('no memory for IN', (run(t / 'huge', o), o.read_bytes()), ((-signal.SIGABRT, b'', True), b'old')); (t / 'huge').unlink()
     i.write_bytes(line)
     for call in ((), (i,), (i, o, 'more')): o.unlink(missing_ok=True); same(f'{len(call)} words', (run(*call), o.exists()), ((1, b'', True), False))
     o.write_bytes(b'old'); same('no such file', (run(t / 'none', o), o.read_bytes()), (LOST, b'old')); same('a folder to read', (run(t, o), o.read_bytes()), (LOST, b'old')); same('a folder to write', run(i, t), LOST); same('no folder to write in', run(i, t / 'none' / 'out'), LOST)
@@ -82,9 +103,9 @@ with tempfile.TemporaryDirectory(prefix='report-indicators-') as t:
     for w, how in ((5_000, True), (100_000, True), (100_000, False)): gives(f'{w} watersheds, mixed: {how}', tehsil(w, how).encode(), fine(w).encode() + b'\n')
     gives('three times 100,000 watersheds', (tehsil(100_000, True).encode() + b'\n') * 3, (fine(100_000).encode() + b'\n') * 3)
     n = 100_000; gives('100,000 lines for one watershed, all alike', say([2, 0, 0, 1, 1, 0, 1, 1, n, *[1, 5] * n]).encode(), b'0 5 0\n'); gives('100,000 lines, the last is another', say([2, 0, 0, 1, 1, 0, 1, 1, n, *[1, 5] * (n - 1), 1, 6]).encode(), b'0 -1000000000000 3\n')
-    gives('10,000,001 lines in a layer', b'2 0 0 1 1 0 1 1 10000001' + b' 1 5' * 10_000_001, b'12\n'); gives('10,000,000 lines in a layer', b'2 0 0 1 1 0 1 1 10000000' + b' 1 5' * 10_000_000, b'0 5 0\n')
+    if os.environ.get('BIG'): gives('10,000,001 lines in a second layer', b'7 0 0 1 1 0 1 1 1 1 0 1 10000001' + b' 1 5' * 10_000_001, b'12\n'); gives('10,000,001 lines in a layer', b'2 0 0 1 1 0 1 1 10000001' + b' 1 5' * 10_000_001, b'12\n'); gives('10,000,000 lines in a layer', b'2 0 0 1 1 0 1 1 10000000' + b' 1 5' * 10_000_000, b'0 5 0\n')
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
-    gives('140,000,000 blanks', b'51' + b' ' * 140_000_000 + b'7', A + b'\n'); gives('60,000,000 lines', b'\n' * 60_000_000, b'2\n' * 60_000_000)
+    gives('140,000,000 blanks', b'51' + b' ' * 140_000_000 + b'7', A + b'\n'); gives('210,000,000 blanks', b'51' + b' ' * 210_000_000 + b'7', A + b'\n'); gives('60,000,000 lines', b'\n' * 60_000_000, b'2\n' * 60_000_000)
     o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + long); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}), o.stat().st_size), (LOST, 3))
     # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show.
     q = []

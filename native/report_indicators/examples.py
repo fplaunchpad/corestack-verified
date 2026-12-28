@@ -189,6 +189,72 @@ for k, q in R.items():
     for v in (2, -1, M, 'x'): says(f'{k}: the layer begins with {v}', [*l[:p], v, *l[p + 1:]], 2)
     for v in (0, 3, -1, M, 'x'): says(f'{k}: the layer has {v} lines', [*l[:p + 1], v, *l[p + 2:]], 2)
 for v in (-1, 'x', 2, 0): says(f'a list that says it has {v} entries', [10, 0, 0, 1, 1, 0, 1, 1, 1, 1, v, 5], 2)
+# {1 Every place that has a limit, a table or a list}
+# Names and columns of any length, and more watersheds than W can be.
+name('a name of any length', A, 'Hard' + ' ' * 2000 + 'Rock', 0, 0); name('a long name that is none', A, 'x' * 2000, M, 6); name('spaces only, many', A, ' ' * 2000, M, 4)
+ok('1,001 marks and 1,001 values', [21, 1001, *range(1001), 1001, *(v for i in range(1001) for v in (1, i + 500))], *[M] * 501, *range(1001, 1501)); ok('1,001 values to write', [22, 1, -1, 1001, *range(1000), M], *(v for i in range(1000) for v in (1, i)), 1, -1)
+ok('100,001 watersheds asked for', cells([(1, 5)], [1] * 100001), *[5, 0] * 100001); says('the last of 1,000 is not from 1 to W', cells([(1, 5)], [1] * 999 + [5]), 11); says('one in the middle is not', cells([(1, 5)], [1, 5, 1]), 11)
+says('the last of the marks is M', [21, 3, 1, 2, M, 0], 11); says('the last value is the mark', [22, 1, 7, 3, 1, 2, 7], 14); says('the one in the middle is', [22, 1, 7, 3, 1, 7, 2], 14); says('the last value is no number', [22, 1, 7, 3, 1, 2, 'x'], 13); says('the last pair is no number', [21, 0, 2, 1, 5, 1, 'x'], 13); ok('the third mark', [21, 3, 1, 2, 3, 2, 1, 3, 1, 4], M, 4)
+ok('beside M in a column', [22, 1, -9999, 3, M - 1, M + 1, M], 1, M - 1, 1, M + 1, 1, -9999); ok('beside M in reading', [21, 0, 3, 1, M - 1, 1, M + 1, 1, M], M - 1, M + 1, M)
+# Signs that look like others, from all over Unicode, and names of no table or of a part of one.
+for c in (0x85, 0xad, 0x5f0, 0x2000, 0x2003, 0x2007, 0x2009, 0x200b, 0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2015, 0x2028, 0x202f, 0x203f, 0x2212, 0x3000, 0xfe58, 0xfeff, 0xff0d, 0xff3f, 0x1f600, 45 + 256, 32 + 256, 32 + 65536): name(f'sign {c:x} between', A, 'hard' + chr(c) + 'rock', M, 6); name(f'sign {c:x} alone', A, chr(c), M, 6)
+for t, a in ((A, 'hard roc\u212a'), (A, 'h\u0430rd rock'), (A, 'alluv\u0131um'), (A, 'alluv\u0130um'), (G, '\u017fafe'), (G, '\u0455afe'), (G, 'saf\u00e9'), (T, '\uff33AND'), (T, 's\u0430nd'), (T, 'clay \uff08heavy\uff09'), (D, 'we\u2113l drained')): name(f'a letter that looks alike, {a}', t, a, M, 6)
+for t, l in ((A, ('hard', 'rock', 'none', 'unknown', 'na', '0', '1', 'alluvi', 'soft rock', 'laterite', 'sandstone')), (G, ('saline', 'semi', 'over', 'not', 'semicritical', 'over critical', 'assessed', 'unknown', 'hilly', '-9999')), (D, ('drained', 'well', 'poorly', 'excessively', 'moderately drained', 'somewhat poorly drained', 'very well drained', 'not drained')), (T, ('clay (light)', 'clay (', '(heavy)', 'loamy', 'silty', 'sandy', 'silty loam', 'loamy clay', 'silty sand', 'gravel', 'rocky'))):
+    for n in l: name(f'{n} is no name in table {t}', t, n, M, 6)
+for t in TABLES:
+    for a in ('', ' ', 'No Data', '-no_data-', '\n'): name(f'missing in table {t}: {a!r}', t, a, M, 4)
+    for a in ('nodata', 'no', 'data', 'no data no data', 'n o data', 'missing', 'null', 'M'): name(f'{a} in table {t}', t, a, M, 6)
+for v in (5, 10, 100, -2, M - 1, M + 1, 2 ** 64): ok(f'landform {v}', [51, v], 6, M)
+# Late fields of a long line, later lines, later entries, and both layers.
+for j in (1, 2, 11, 12, 50, 99, 100):
+    for v in (TOP + 1, -1, 'x'):
+        l = [0] * 100; l[j - 1] = v; says(f'6: year {j} is {v}', share([(1, 1, *l)], [(1, 0)]), 13); says(f'11: year {j} is {v}', ever(list(range(2000, 2100)), [(1, 1, *l)]), 13)
+    l = [M] * 100; l[j - 1] = 50; ok(f'6: only year {j} is known', share([(1, 100, *l)], [(1, 100)]), 5000, 0, 1, 100, 10000, 0); ok(f'11: only year {j} is known', ever(list(range(2000, 2100)), [(1, 7, *l)], 1, 2100), 50, 0, 1999 + j)
+    says(f'11: year {j} is 1999', ever([1999 if i == j - 1 else 2000 + i for i in range(100)], None), 13); j < 100 and says(f'11: the last year is the one at {j}', ever([*range(2000, 2099), 1999 + j], None), 12)
+for k, layers in FIELDS.items():
+    for which, tops in zip(('one', 'two'), layers):
+        if tops:
+            for j, top in enumerate(tops): right = [0] * len(tops); wrong = [top + 1 if i == j else 0 for i in range(len(tops))]; says(f'{k}: {which} field {j} of the third line', R[k](**{which: [(1, *right), (2, *right), (3, *wrong), (4, *right)]}), 13)
+            says(f'{k}: {which} key of the last line', R[k](**{which: [(1, *[0] * len(tops)), (0, *[0] * len(tops))]}), 13)
+for k, most in ((7, 1000), (10, 1000), (12, 60)):
+    says(f'{k}: the third list is too long', R[k](one=[(1, [0]), (2, M), (3, [0] * (most + 1)), (4, [0])]), 12); says(f'{k}: the last entry is no number', R[k](one=[(1, [0] * (most - 1) + ['x'])]), 13); says(f'{k}: the last key is 0', R[k](one=[(1, [0]), (0, [0])]), 13)
+says('10: the last of 1,000 lengths', R[10](one=[(2, [0] * 999 + [10 ** 10 + 1])]), 13); says('fires of the third line', R[7](two=[(1, 1), (2, 1), (3, -1)]), 13)
+# 101 years beside a layer that is absent.
+says('6: 101 years, no layer', [6, 1, 0, 1, 1, 101, 1, 0, 1, 1, 1, 0], 12); says('6: 101 years, no layers', [6, 1, 0, 1, 1, 101, 1, 0, 0], 12); ok('6: 100 years, no layer', [6, 1, 0, 1, 1, 100, 1, 0, 1, 1, 1, 0], M, 1, 0, 100, M, 1); says('11: 101 years, no layer', ever(list(range(2000, 2101)), None), 12); ok('11: 100 years, no layer', ever(list(range(2000, 2100)), None), M, 1, M)
+# Numbers that could be taken for another thing.
+ok('keys above 100,000', cells([(100001, 5), (10 ** 30, 6), (2, 7)], [1, 2]), M, 2, 7, 0); ok('watersheds of another tehsil', up([(1, [100001, 10 ** 30, -10 ** 30, 1])]), 3, 0, *F); ok('beside M in a list', up([(1, [M - 1, M + 1])]), 2, 0, *F); s12('labels beside M', [M - 1, M + 1, -1, 4], 0, 0, 0, 0, 4)
+ok('latest, 100 years back', ever([2000], [(1, 7, 9)], 1, 2100), 9, 0, 2000); ok('latest, years on both sides', ever([2100, 2000, 2050], [(1, 7, 9, 8, 6)], 1, 2099), 6, 0, 2050); ok('latest, all years after e', ever([2100, 2050], [(1, 7, 9, 8)], 1, 2049), 70000, 0, 0); ok('asked, others known', ever([2024, 2026], [(1, 7, 9, 8)], 0), 70000, 0, 0)
+s8('t of 0 and values of 0, with', [0] * 11, 0, 10000, 95, 100, 100, t=0, c=100); s8('t of 0 and values of 0, below', [0] * 11, 1, 0, 0, 5, 0, t=0, c=100); s8('all low, below', [1] * 11, 1, 10000, 95, 100, 100, t=2, c=100); s8('the highest values', [10 ** 9] * 11, 0, 10000, 95, 100, TOP, t=10 ** 9, c=TOP)
+# Each cell missing alone, by each reason, while all others are known: which figures it takes away. The lists hold the figures, the first is 0.
+def alone(k, q, one, two, takes, block):
+    """`takes[which][j]` are the figures that name field j of that layer. A figure is the place of its value in the answer."""
+    base = lambda **c: q(**({'one': [(1, *one)], 'two': [(1, *two)]} | c)); known = {}
+    for which, l in (('one', one), ('two', two)):
+        for j in range(len(l)):
+            blank = [M if i == j else v for i, v in enumerate(l)]; other = [v + 1 if i == j else v for i, v in enumerate(l)]
+            for why, lines in ((4, [(1, *blank)]), (3, [(1, *l), (1, *other)]), (3, [(1, *l), (1, *blank)])):
+                w = list(block)
+                for f in takes[which][j]: w[f], w[f + 1] = M, why
+                ok(f'{k}: {which} field {j} alone, reason {why}', base(**{which: lines}), *w)
+        for why, lines in ((1, None), (2, []), (2, [(2, *l)])):
+            w = list(block)
+            for f in sorted({f for t in takes[which] for f in t}): w[f], w[f + 1] = M, why
+            ok(f'{k}: {which} alone, reason {why}', base(**{which: lines}), *w)
+alone('3 all', lambda **c: R[3](**c), (1, 2), (3, 4, 5, 6), {'one': [(0, 2)] * 2, 'two': [(0,)] * 3 + [(2,)]}, (15, 0, 1, 0)); alone('3 less', lambda **c: R[3](second=1, **c), (1, 2), (3, 4, 5, 6), {'one': [(0, 2)] * 2, 'two': [(0, 2)] * 3 + [()]}, (15, 0, 1, 0))
+alone('4', lambda **c: R[4](part=50, **c), (1,), (4, 3), {'one': [(0,)], 'two': [(2, 6), (4,)]}, (1, 0, 4, 0, 3, 0, 2, 0))
+alone('8', lambda **c: R[8](t=210000, **c), V, (100,), {'one': [(0, 2, 4, 6)] * 11, 'two': [(6,)]}, (1000, 0, 10, 0, 20, 0, 10, 0))
+for why, lines in ((1, None), (2, []), (4, [(1, M, 2)]), (3, [(1, 1, 2), (1, 3, 2)])): ok(f'9: loss missing alone or both, {why}', loss([(1, 10, 10, 10)], lines), 10, 0, 3, 3, M, why, *((M, why) if why < 3 else (2000, 0)))
+for why, lines in ((4, [(1, 1, M)]), (3, [(1, 1, 2), (1, 1, 3)])): ok(f'9: gain missing alone, {why}', loss([(1, 10, 10, 10)], lines), 10, 0, 3, 3, 1000, 0, M, why)
+for j in range(3):
+    for why, lines in ((4, [(1, *(M if i == j else 10 for i in range(3)))]), (3, [(1, 10, 10, 10), (1, *(11 if i == j else 10 for i in range(3)))])): ok(f'9: year {j} missing, strict, {why}', loss(lines, [(1, 1, 2)], 0), M, why, 2, 3, M, why, M, why); ok(f'9: year {j} missing, skip, {why}', loss(lines, [(1, 1, 2)]), 10, 0, 2, 3, 1000, 0, 2000, 0)
+for why, lines in ((1, None), (2, []), (4, [(1, M, 10)]), (3, [(1, 100, 10), (1, 101, 10)])): ok(f'6: A missing, {why}', share(lines or [(1, 1, 1)], [(1, 50)])[:7] + layer(lines) + [1, 1, 1, 50], M, why, 1 if why > 2 else 0, 1, M, why)
+for why, lines in ((1, None), (2, []), (4, [(1, M)]), (3, [(1, 50), (1, 51)])): ok(f'6: C missing, {why}', share([(1, 100, 10)], lines), 1000, 0, 1, 1, M, why)
+# The first missing one of two with different reasons, in both orders.
+d = lambda a, b: [(1, *a), (1, *b)]
+ok('3: differ, then blank', worse(d((1, M), (2, M)), [(1, 1, 1, 1, 1)]), M, 3, M, 3); ok('3: blank, then differ', worse(d((M, 1), (M, 2)), [(1, 1, 1, 1, 1)]), M, 4, M, 4); ok('3: blank, then absent', worse([(1, 1, M)], None), M, 4, M, 4); ok('3: absent, then blank', worse(None, [(1, M, M, M, M)]), M, 1, M, 1)
+ok('6: A blank, C absent', share([(1, M, 1)], None), M, 4, 1, 1, M, 4); ok('6: A absent, C blank', [6, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, M], M, 1, 0, 1, M, 1); ok('8: values differ, C absent', soil(None, None)[:7] + layer(d(V, [*V[:10], V[10] + 1])) + [0], *[M, 3] * 4); ok('8: values absent, C blank', soil(None, M), *[M, 1] * 4)
+ok('9: year differs, then blank', loss(d((1, M, 1), (2, M, 1)), [(1, 1, 1)], 0), M, 3, 1, 3, M, 3, M, 3); ok('9: year blank, then differs', loss(d((M, 1, 1), (M, 2, 1)), [(1, 1, 1)], 0), M, 4, 1, 3, M, 4, M, 4); ok('12: no line for one, no labels for the other', ask(12, 0, 0, 3, [1, 2, 3], 0, [], [(2, []), (3, M)]), *[M, 2] * 5, *[M, 5] * 5, *[M, 4] * 5)
+
 # {1 What stands between words}
 for c, name in ((' ', 'a blank'), ('\t', 'a tab'), ('\r', 'a return'), (' \t \r', 'several')): E.append((name, '51' + c + '7' + c, '0 6 -1000000000000'))
 for c in '\x00\x0b\x0c\x1f,;.\xa0\u2003': E.append((f'sign {ord(c)} between', '51' + c + '7', '2'))
