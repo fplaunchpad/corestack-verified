@@ -57,6 +57,9 @@ with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as t:
     for name, call, code in (('no such file', (t / 'none', o), 3), ('wrong words', (i,), 1), ('no folder to write in', (i, t / 'none' / 'out'), 3)):
         check(name + ', the error channel is closed', run(*call, stderr=None, preexec_fn=closed), (code, b'', False))
         with open(t / 'said', 'wb') as said: check(name + ', the error channel is full', (run(*call, stderr=said, preexec_fn=lambda: small(0)), (t / 'said').stat().st_size), ((code, b'', False), 0))
+    # The answer is there for a file of any size: zeros, of which the first is no question.
+    for size in (*range(2050), 4096, 88_888, 10 ** 6, 5 * 10 ** 7):
+        i.write_bytes(b'\0' * size); check(f'{size} zeros', (run(i, o), o.read_bytes()), (REFUSED, b'refused 0\n'))
     # Very many lines, on a small stack too. The answer is right in each of them.
     h, w = 700, 700; i.write_bytes(map_of(h, w)); want = b'3 1\n' * (h * w)
     check('490,000 lines', (run(i, o), o.read_bytes() == want), (OK, True))

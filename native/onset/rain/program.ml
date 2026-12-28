@@ -41,17 +41,22 @@ let (lines @ total) (s : string) (p : {p : plan | is_plan (View.contents s) p}) 
   ghost_ (is_plan_def (View.contents s) p; room_for_def p r; output_def (View.contents s));
   match p with Ready l -> l | Needs (j, l) -> Onset_code.lines_of s j l r
 
-(* The arrays that a plan asks for. This is the one step without a proof that it ends, as Vox has no total function that makes an array. It is given nothing
-   but the plan. *)
-let space (p : {p : plan | can_be_had p}) : {r : Onset_code.rooms | room_for p r} =
+(* How long the arrays have to be. *)
+let[@def] suits (p : plan) (w : Onset_code.want) = 0 <= w.Onset_code.columns && 0 <= w.Onset_code.rows_ && 0 <= w.Onset_code.pictures && (match p with Ready _ -> true | Needs (j, _) -> let v = Onset_code.want_of j in w.Onset_code.columns = v.Onset_code.columns && w.Onset_code.rows_ = v.Onset_code.rows_ && w.Onset_code.pictures = v.Onset_code.pictures)
+let (sizes @ total) (p : {p : plan | can_be_had p}) : {w : Onset_code.want | suits p w && 0 <= w.Onset_code.columns && 0 <= w.Onset_code.rows_ && 0 <= w.Onset_code.pictures} =
   ghost_ (can_be_had_def p);
-  let empty : int iarray = [: :] in let none : int iarray iarray = [: :] in
   match p with
-  | Ready _ -> let r = { Onset_code.one_row = empty; one_picture = none; all_days = [: :] } in ghost_ (room_for_def p r); r
-  | Needs (j, _) ->
-    let w = Onset_code.want_of j in
-    let r = { Onset_code.one_row = Fill.blank w.Onset_code.columns 0; one_picture = Fill.blank w.Onset_code.rows_ empty; all_days = Fill.blank w.Onset_code.pictures none } in
-    ghost_ (room_for_def p r; Onset_code.has_room_def w r); r
+  | Ready _ -> let w = { Onset_code.columns = 0; rows_ = 0; pictures = 0 } in ghost_ (suits_def p w); w
+  | Needs (j, _) -> let w = Onset_code.want_of j in ghost_ (suits_def p w); w
+(* Any three arrays of these lengths do. *)
+let (rooms_of @ total) (p : plan @ ghost) (w : {w : Onset_code.want | suits p w}) (one_row : {a : int iarray | Iarray.length a = w.Onset_code.columns}) (one_picture : {a : int iarray iarray | Iarray.length a = w.Onset_code.rows_})
+    (all_days : {a : int iarray iarray iarray | Iarray.length a = w.Onset_code.pictures}) : {r : Onset_code.rooms | room_for p r} =
+  let r = { Onset_code.one_row; one_picture; all_days } in ghost_ (suits_def p w; room_for_def p r; Onset_code.has_room_def w r); r
+(* The arrays that a plan asks for. This is the one step without a proof that it ends, as Vox has no total function that makes an array. It is given nothing
+   but the plan, and has nothing but three calls of [Fill.blank]. build.sh asks for these three lines as they are. *)
+let space (p : {p : plan | can_be_had p}) : {r : Onset_code.rooms | room_for p r} =
+  let w = sizes p in let no_numbers : int iarray = [: :] in let no_rows : int iarray iarray = [: :] in
+  rooms_of (ghost_ p) w (Fill.blank w.Onset_code.columns 0) (Fill.blank w.Onset_code.rows_ no_numbers) (Fill.blank w.Onset_code.pictures no_rows)
 
 (* {1 The characters of a line} *)
 

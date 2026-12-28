@@ -12,6 +12,9 @@ let (all_told @ total) (s : string) (p : {p : Program.plan | Program.is_plan (Vi
     {u : unit | let l = Program.lines s p r in l === Program.output (View.contents s) && Program.texts_of l === texts (Program.output (View.contents s))} =
   let l = Program.lines s p r in texts_are l
 
+(* The plan ends for every input, and is one that [all_told] speaks of. The runner takes it first. *)
+let (plan_told @ total) (s : string) : {p : Program.plan | Program.is_plan (View.contents s) p && Program.can_be_had p} = Program.plan s
+
 (* {1 Which question is asked}  Number 0 of the file says so. Any other number than 2, 3, 4, 6 and 61 is refused with 0. *)
 
 let (question_told @ total) (b : bytes) : {u : unit | let q = num b 0 in let l = Program.output b in

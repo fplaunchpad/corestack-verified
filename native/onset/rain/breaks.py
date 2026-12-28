@@ -2,8 +2,9 @@
 """Deliberate mistakes, each of which has to be rejected: python3 breaks.py [PART OF A NAME OR KIND]
 
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and a file of laws has to fail.
-CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not proved, and a test has to fail. BUILD: a step taken on trust in a
-copy of the sources, or a search for such steps that fails, which build.sh has to refuse before it proves anything.
+CODE: in the code alone, and a proof has to fail. LAST: in the code alone, where only the last theorem can fail. RUNNER: in run.ml or in the step that makes
+arrays, which are not proved, and runner_test.py or examples.py has to fail. AREA: in what the area of a zone is, which Vox accepts and Lean does not, and the
+same tests have to fail. BUILD: a change of a copy of the sources that build.sh has to refuse before it proves anything.
 Needs a finished build.sh. Only the files that a change can reach are compiled again.
 A proof that fails does not show that its law is false: it could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
@@ -13,6 +14,7 @@ names = lambda k: re.search(rf'^{k}="(.*)"', script, re.M)[1].split()
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 LAWS = names('laws'); ORDER = [m for k in ('trusted', 'library', 'years', 'hazards', 'outline', 'ground', 'overlaps', 'code', 'laws') for m in names(k)]; PROVED = ORDER[len(names('trusted')):]
 R, N, K, O, C, D, L, S, Z, B = 'region_spec', 'region_code', 'region_near', 'onset_spec', 'onset_code', 'deviation_spec', 'older_spec', 'common_spec', 'zone_spec', 'zone_code'
+PLAN = 'let (plan @ total) (s : string) : {p : plan | is_plan (View.contents s) p && can_be_had p} =\n'
 two = lambda a, b, *files: [(f, a, b) for f in files]
 BOTH = {
  # Shared: numbers, calendar, rounding, text.
@@ -34,7 +36,7 @@ BOTH = {
  'the marks for land may be 2': [(R, 'all_in b 0 1 9', 'all_in b 0 2 9'), ('region_read', 'all_in_of s 0 1 9', 'all_in_of s 0 2 9')],
  'no region is no reason': [(R, 'if not (some_code m 0) then Some 5', 'if not (some_code m 0) then Some 4'), ('region_read', 'else Some 5)', 'else Some 4)'), (N, 'then [Refused 5]', 'then [Refused 4]')],
  # Section 3.
- 'five stations': [(O, '6 <= sum', '5 <= sum'), (C, '6 <= Sums.total', '5 <= Sums.total')], 'more than 150 mm': [(O, 'if 15_000 <= num', 'if 15_000 < num'), (C, 'if 15_000 <= num_of', 'if 15_000 < num_of')],
+ 'five stations': [(O, '6 <= sum', '5 <= sum'), (C, '6 <= Sums.total', '5 <= Sums.total')], 'more than 15 mm': [(O, 'if 15_000 <= num', 'if 15_000 < num'), (C, 'if 15_000 <= num_of', 'if 15_000 < num_of')],
  'from 21 May on': [(O, '{ b; j; y }) 15', '{ b; j; y }) 14'), (C, 'first_of w is 15 (is 14)', 'first_of w is 14 (is 13)'), (C, '15 <= ', '14 <= ')],
  'one wet day is enough': [(O, 'if wet (d - 1) && wet d then d', 'if wet d then d'), (C, 'if before && on then d', 'if on then d')],
  'the box has 9 cells to the north and west': [(O, 'larger 0 (v - 10)', 'larger 0 (v - 9)'), (C, '- 10', '- 9')], 'the box has 11 cells to the south and east': [(O, 'smaller n (v + 11)', 'smaller n (v + 12)'), (C, '+ 11)', '+ 12)'), (C, '+ 11 then', '+ 12 then')],
@@ -108,12 +110,25 @@ CODE = {
  'a box is left out': [(B, 'else largest_of s j shape (i + 1) best most', 'else largest_of s j shape (i + 2) best most')], 'the largest does not take the share along': [(B, 'largest_of s j shape (i + 1) (i + 1) a', 'largest_of s j shape (i + 1) (i + 1) most')], 'the table of boxes is not looked at': [(B, ' && table_ok s j.lines 0', '')],
  'the area of the box alone': [(B, 'let a = area j shape (side_of s i)', 'let a = area j [] (side_of s i)')], 'the percent of the first box': [(B, '(side_of s (z - 1)).percent', '(side_of s 0).percent')],
 }
+LAST = {
+ 'the plan raises for one size': [('program', PLAN, 'let plan (s : string) :' + PLAN.split('(s : string) :')[1] + '  if View.length s = 512 then raise Not_found else\n')], 'the plan does not end for one size': [('program', PLAN, 'let rec plan (s : string) :' + PLAN.split('(s : string) :')[1] + '  if View.length s = 512 then plan s else\n')],
+}
+AREA = {
+ 'the holes are lost when there are three or more': [('zone_area', '| r :: later -> larger_ring k r :: larger_part k later', '| r :: later -> (match later with _ :: _ :: _ :: _ -> [larger_ring k r] | _ -> larger_ring k r :: larger_part k later)')],
+ 'crossings within one part are not looked for': [('area_spec', '    if turn = 0Z then rest\n', '    if turn = 0Z || e.part = f.part then rest\n')], 'the parts behind one that is far away are lost': [('area_spec', 'if apart b (part_box p Nothing) then near b later else', 'if apart b (part_box p Nothing) then [] else')],
+ 'the box is higher by one unit': [('zone_area', 'y = north }; { Area_spec.x = west; y = north }', 'y = north + 1Z }; { Area_spec.x = west; y = north + 1Z }')],
+}
 RUNNER = {
+ 'only the first 16,000,000 bytes are read': [('run', 'In_channel.with_open_bin file In_channel.input_all in', '(let s = In_channel.with_open_bin file In_channel.input_all in String.sub s 0 (min (String.length s) 16_000_000)) in')],
+ 'a line has at most 5,000 characters': [('run', '(Program.text_of line)', '(List.filteri (fun i _ -> i < 5_000) (Program.text_of line))')], 'the arrays are not made for 12 columns': [('program', '  rooms_of (ghost_ p)', '  if w.Onset_code.columns = 13 then raise Not_found else\n  rooms_of (ghost_ p)')],
  'the error channel is needed': [('run', 'try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')], 'the error channel stays open': [('run', 'close_out_noerr stderr', '()')],
- 'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', 'say why; exit 3 | Out', 'say why; exit 2 | Out')],
+ 'refused ends with 0': [('run', 'exit 2 | _ -> ()', '() | _ -> ()')], 'the output is not closed': [('run', '      close_out ch;\n', '')], 'the first line only': [('run', ') l;\n', ') [List.hd l];\n')], 'an error ends with 2': [('run', '(Printexc.to_string why); exit 3', '(Printexc.to_string why); exit 2')],
  'a full stack is not caught': [('run', 'Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')], 'the output is opened first': [('run', '      let s = In_channel', '      let _ = open_out_bin out in let s = In_channel')], 'text instead of bytes': [('run', 'Char.chr c)', "if c = 10 then ' ' else Char.chr c)")],
 }
-BUILD = {'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the shared area': 'overlaps/area_spec.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
+BUILD = {'the last theorems are taken off the list': ('onset/rain/build.sh', 'zone_faults_told program_told"', 'zone_faults_told"', 'program_told is not compiled'),
+ 'and the file is taken away too': ('onset/rain/build.sh', 'zone_told zone_faults_told program_told"', 'zone_told program_told"', 'zone_faults_told is not compiled'), 'a theorem need not be total': ('onset/rain/program_told.ml', 'let (plan_told @ total)', 'let plan_told', 'program_told.ml has no theorem plan_told'),
+ 'a theorem is gone': ('onset/rain/zone_told.ml', 'let (zone_told @ total)', 'let (zone_said @ total)', 'zone_told.ml has no theorem zone_told'), 'the step that makes arrays is another one': ('onset/rain/program.ml', '  rooms_of (ghost_ p)', '  if w.Onset_code.columns = 100 then raise Not_found else\n  rooms_of (ghost_ p)', 'program.ml: space is another one'),
+ 'a file is gone, and its compiled form is there': ('old', '', '', 'Unbound module Place'), 'another compiler': ('VOX', '', '', 'this is not the known compiler'), 'another solver': ('z3', '', '', 'this is not the known solver'), 'a step on trust in rain': 'onset/rain/place.ml', 'a step on trust in the outlines': 'outline/outline_kernel.ml', 'a step on trust in the shared area': 'overlaps/area_spec.ml', 'a step on trust in the library': 'library/rounding.ml', 'a step on trust in the array library': 'arrays', 'a search that fails': 'trusted.py'}
 UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity" [@@warning "-228"]\n'
 
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*PROVED, 'run']}
@@ -155,39 +170,56 @@ def vox(kind, name, changes):
         r = subprocess.run([native / 'areas/voxc', '-O3', '-c', f'{m}.ml'], cwd=folder, capture_output=True, text=True)
         if r.returncode: at, said = m, r.stderr; break
     shutil.rmtree(folder)
-    refused = any(w in said for w in ('Refinement could not be proved', 'Refinement solver', *(['decreases', 'expected to be total'] if kind == 'CODE' else [])))
-    good = bool(at) and refused and (at in LAWS) == (kind == 'BOTH'); where = re.findall(r'File "(\S+)", lines? (\d+)', said[:said.find('Error:')])
+    refused = any(w in said for w in ('Refinement could not be proved', 'Refinement solver', *(['decreases', 'expected to be total'] if kind in ('CODE', 'LAST') else [])))
+    good = bool(at) and refused and ((at == 'program_told') if kind == 'LAST' else (at in LAWS) == (kind == 'BOTH')); where = re.findall(r'File "(\S+)", lines? (\d+)', said[:said.find('Error:')])
     return good, f'{kind} {name}: ' + ('NOT REJECTED' if not at else ('Vox, ' if good else 'NOT AS IT SHOULD: ') + (f'{where[-1][0]} line {where[-1][1]}' if where else said[:300]) + ('' if good else said[said.find('Error:'):][:200]))
 
 
 def runner(kind, name, changes):
-    folder, _ = folder_of(name, changed(name, changes)); objects = [m + '.cmx' for m in ORDER if m not in LAWS]
+    folder, again = folder_of(name, changed(name, changes)); objects = [m + '.cmx' for m in ORDER if m not in LAWS]
+    for m in again:
+        r = subprocess.run([native / 'areas/voxc', '-O3', '-c', f'{m}.ml'], cwd=folder, capture_output=True, text=True)
+        if r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: Vox rejects {m}.ml, and not a test {r.stderr[:300]}'
     r = subprocess.run([native / 'areas/voxc', '-O3', *objects, 'run.ml', '-o', 'onset'], cwd=folder, capture_output=True, text=True)
     if r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {r.stderr[:300]}'
-    r = subprocess.run([sys.executable, here / 'runner_test.py', folder / 'onset'], capture_output=True, text=True); shutil.rmtree(folder); wrong = [l for l in r.stdout.split('\n') if l.startswith('WRONG')]
-    return r.returncode != 0 and bool(wrong), f'{kind} {name}: ' + (f'runner_test.py, {len(wrong)} wrong, first {wrong[0][6:70]}' if wrong else 'NOT SEEN ' + r.stderr[-200:])
+    seen = ''
+    for test in ('examples', 'runner_test') if kind == 'AREA' or 'columns' in name or 'bytes' in name or 'characters' in name else ('runner_test', 'examples'):
+        r = subprocess.run([sys.executable, here / f'{test}.py', folder / 'onset'], capture_output=True, text=True)
+        if r.returncode: said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]; seen = f'{test}.py, ' + next((l for l in said if l.startswith('WRONG')), said[-1])[:110]; break
+    shutil.rmtree(folder); return bool(seen), f'{kind} {name}: ' + (seen or 'NOT SEEN')
 
 
-def build(kind, name, file):
+def build(kind, name, what):
     """build.sh on a copy of all the sources that it reads."""
-    top = built / 'breaks' / re.sub(r'\W', '_', name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True)
+    top = built / 'breaks' / re.sub(r'\W', '_', name); copy = top / 'native'; shutil.rmtree(top, ignore_errors=True); copy.mkdir(parents=True); env = dict(os.environ, ONLY='proof', OUT=str(top / 'out')); env.pop('OTHER_TOOLS', None)
     for d in ('onset/rain', 'library', 'land_cover_years', 'hazards', 'outline', 'ground', 'overlaps', 'areas'): shutil.copytree(native / d, copy / d, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(native / 'trusted.py', copy); arrays = '.tools/vox/verification/library'; shutil.copytree(native.parent / arrays, top / arrays)
-    if file == 'trusted.py': (copy / file).write_text('raise SystemExit(1)\n'); want = 'trusted.py did not finish'
-    elif file == 'arrays': f = top / arrays / 'vox_iarray.ml'; f.write_text(f.read_text() + '\n' + UNTRUE); want = 'the array library of Vox has changed'
-    else: f = copy / file; f.write_text(f.read_text() + '\n' + UNTRUE); want = f'native/{file}:'
-    r = subprocess.run([copy / 'onset/rain/build.sh'], capture_output=True, text=True, env=dict(os.environ, ONLY='proof', OUT=str(top / 'out'))); shutil.rmtree(top)
-    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and want in said
-    return good, f'{kind} {name}: ' + (f'build.sh, {said[:100]}' if good else 'NOT REFUSED ' + said[:200])
+    if what == 'trusted.py': (copy / what).write_text('raise SystemExit(1)\n'); want = 'trusted.py did not finish'
+    elif what == 'arrays': f = top / arrays / 'vox_iarray.ml'; f.write_text(f.read_text() + '\n' + UNTRUE); want = 'the array library of Vox has changed'
+    elif isinstance(what, str): f = copy / what; f.write_text(f.read_text() + '\n' + UNTRUE); want = f'native/{what}:'
+    else:
+        file, old, new, want = what
+        if file == 'old':
+            (top / 'out').mkdir(); (copy / 'onset/rain/place.ml').unlink(); f = copy / 'onset/rain/build.sh'; s = f.read_text(); assert ' arrays place ' in s; f.write_text(s.replace(' arrays place ', ' arrays '))
+            for end in ('cmi', 'cmx', 'o'): shutil.copy(built / f'place.{end}', top / 'out')
+        elif file in ('VOX', 'z3'):
+            f = top / 'tool' / file; f.parent.mkdir(); f.write_text(f'#!/bin/bash\nexec "{shutil.which(os.environ["VOX"] if file == "VOX" else file)}" "$@"\n'); f.chmod(0o755)
+            env |= {'VOX': str(f)} if file == 'VOX' else {'PATH': f'{f.parent}:{env["PATH"]}'}
+        else:
+            f = copy / file; s = f.read_text(); assert s.count(old) == 1, name; f.write_text(s.replace(old, new))
+            if 'taken away' in name: (copy / 'onset/rain/zone_faults_told.ml').unlink(); want = 'zone_faults_told.ml has no theorem'
+    r = subprocess.run([copy / 'onset/rain/build.sh'], capture_output=True, text=True, env=env); shutil.rmtree(top)
+    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and want in (r.stderr if isinstance(what, tuple) and what[0] == 'old' else said)
+    return good, f'{kind} {name}: ' + (f'build.sh, {want[:100]}' if good else 'NOT REFUSED ' + said[:200] + r.stderr[-200:])
 
 
 if __name__ == '__main__':
     for m in TEXT:
         if (here / f'{m}.ml').exists() and (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (runner, 'RUNNER', RUNNER), (build, 'BUILD', BUILD)) for n, c in t.items() if part in n or part == k]
+    work = [(f, k, n, c) for f, k, t in ((vox, 'BOTH', BOTH), (vox, 'CODE', CODE), (vox, 'LAST', LAST), (runner, 'AREA', AREA), (runner, 'RUNNER', RUNNER), (build, 'BUILD', BUILD)) for n, c in t.items() if part in n or part == k]
     for f, k, n, c in work: f is build or changed(n, c)    # every text to change is there: seen before the first long run
     done = []
     with ThreadPoolExecutor(2) as pool:
         for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append(good); print(line, flush=True)
-    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'RUNNER', 'BUILD'))); sys.exit(not all(done))
+    print(f'{len(done)} mistakes, {sum(done)} rejected as they should be: ' + ', '.join(f'{sum(w[1] == k for w in work)} {k}' for k in ('BOTH', 'CODE', 'LAST', 'AREA', 'RUNNER', 'BUILD'))); sys.exit(not all(done))

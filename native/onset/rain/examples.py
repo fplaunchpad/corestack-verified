@@ -3,7 +3,7 @@
 import copy, fractions, random, sys
 from files import *
 from examples_base import *
-run = Program(sys.argv[1]); done = 0
+run = Program(sys.argv[1]); done = 0; sys.set_int_max_str_digits(0)
 
 
 def check(name, numbers, wanted):
@@ -120,6 +120,10 @@ check('the most rain', base(rain=[from_day(0, 2000000)]), [[15], [21, 21, 22, 1]
 refused('a later year without a Kerala day', base(rain=[from_day(0)] * 2, stations=[from14, wet([])]), 7)
 refused('years before place', base(season=0, row=-1), 1); refused('place before cells', base(row=-1, region=[9]), 2); refused('cells before table', base(region=[9], table=[]), 3); refused('table before days', base(table=[], rain=[from_day(0)[:5]]), 4)
 refused('days before values', base(rain=[from_day(0, -7)[:5]]), 5); refused('values before Kerala', base(rain=[from_day(0, -7)], stations=[wet([])]), 6); refused('a number too many', base() + [0], 0); refused('one too few', base()[:-1], 0)
+# Every length of the arrays: parts of 1 to 40 columns and of 1 to 40 rows, south of 10 degrees north, and each of the first five years.
+for n in range(1, 41):
+    for down, across in ((1, n), (n, 1)): check(f'{down} by {across} cells', onset(1981, 800, 5140, down, across, [4] * n, [1] * n, [from14], [[[500] * n] * 117]), [[15]] + [[15, 15, 21, 1]] * n)
+for y in range(1, 6): check(f'year {y} of 5', onset(1980 + y, 800, 5140, 1, 2, [4] * 2, [1] * 2, [from14] * 5, [[[500] * 2] * 117] * 5), [[15]] + [[15, 15, 21, 1]] * 2)
 
 # ---------------------------------------------------------------- Sections 4 and 5. The exact q is compared as a fraction.
 first = lambda v: [v] + [0] * 27
@@ -151,6 +155,13 @@ for name, f, why in [('ratios 2', deviation(one, ratios=2), 0), ('strict -1', de
                      ('no cells', deviation(one, shape=(0, 2, 28))[:8], 2), ('weight 0', deviation([(0, first(1), [first(1)])]), 2), ('weight 1000001', deviation([(1000001, first(1), [first(1)])]), 2), ('a year too few', deviation([(1, first(1), [first(1)])], past=2), 3),
                      ('27 days', deviation([(1, first(1)[:27], [first(1)[:27]])]), 3), ('rain -2', deviation([(1, first(-2), [first(1)])]), 4), ('rain 2000001', deviation([(1, first(1), [first(2000001)])]), 4),
                      ('years before cells', deviation([(0, first(1), [])]), 1), ('cells before days', deviation([(0, first(1), [first(1)])], past=2), 2), ('days before values', deviation([(1, first(-2), [first(1)])], past=2), 3), ('one too many', deviation(one) + [0], 0)]: refused(name, f, why)
+
+# Large ones: 46 MB, the most cells, and an answer of more than 5,000 digits.
+many = [(1 + i % 5, first(81 + i % 7), [first(100 + i % 3)]) for i in range(100_000)]
+F = fractions.Fraction; share = 100 * (F(sum(w * a[0] for w, a, _ in many), sum(w * n[0] for w, _, (n,) in many)) - 1)
+(d, c, top, bottom), = run(deviation(many)); assert F(top, bottom) == share and d == (200 * top + bottom) // (2 * bottom) and c == 0, 'the most cells'; done += 1
+long = [(1, first(81 + i % 7), [first(1_999_993 - 2 * i)]) for i in range(900)]; share = 100 * (sum(F(a[0], n[0]) for _, a, (n,) in long) / 900 - 1)
+(d, c, top, bottom), = run(deviation(long, ratios=1)); assert F(top, bottom) == share and len(str(bottom)) > 5_000, 'a long line'; done += 1
 
 # ---------------------------------------------------------------- Section 6, step 2.
 def year(y, f): return [f(d) for d in range(1, 366 + (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)))]
@@ -227,6 +238,20 @@ for n in range(150):
     shares = [sum(clipped([(F(x, u), F(y, u)) for x, y in p[0]], [F(z, v) for z in l[:4]]) for p in parts) for l in table]
     first = next((k for k, a in enumerate(shares, 1) if a > 0), 0); most = shares.index(max(shares)) + 1 if first else 0; seen.add((bool(first), first == most)); rule7(f'triangles {n}', parts, first, most, unit=u, table=table, table_unit=v)
 assert seen == {(True, True), (True, False), (False, True)}
+# Rings that cross themselves and parts with many rings, all within a hundredth of a degree too: the unit is 1/120 of a degree and then 1/600,000.
+bars = lambda n: rect(0, 0, 120, 120) + [ring for k in range(n) for ring in rect(10 * k + 1, 2, 10 * k + 9, 118)]
+for unit in (120, 600_000):
+    two = dict(unit=unit, table=[[0, 0, 120, 120, 10], [120, 0, 240, 120, 20]], table_unit=unit)
+    for n in range(1, 13):
+        left = 120 * 120 - n * 8 * 116     # the second box has a part as wide, but for one unit of the area
+        rule7(f'{n} holes in one part, less', [bars(n), [[(120, 0), (240, 0), (240, F(left, 120).__ceil__()), (120, F(left, 120).__ceil__())]]], 1, 2 if left % 120 else 1, **two)
+        rule7(f'{n} holes in one part, more', [bars(n), rect(120, 0, 240, left // 120 - 1)], 1, 1, **two)
+    # The two triangles of the ring have 118 * 60 / 2 each, 7,080 in all. A program that does not cut at the crossing finds the width of the middle of the whole slab.
+    crossed = [[(0, 0), (120, 118), (120, 0), (0, 118)]]
+    rule7('a ring that crosses itself and more', [crossed, rect(120, 0, 179, 120)], 1, 1, **two); rule7('as much', [crossed, rect(120, 0, 179, 120), rect(179, 0, 180, 0)], 1, 1, **two)
+    rule7('and a little less', [crossed, [[(120, 0), (179, 0), (180, 120), (120, 120)]]], 1, 2, **two)
+rule7('two parts of which one crosses itself', [[[(10, 5), (1, 4), (8, 0), (2, 1)]], [[(6, 12), (4, 3), (7, 9), (0, 5)]]], 1, 2, unit=5000, table=[[0, 0, 3, 11, 10], [3, 0, 12, 3, 20]], table_unit=5000)
+rule7('a part far away before the one in the box', [rect(600, 600, 660, 660), rect(0, 0, 60, 60)], 1, 1, **ones); rule7('a box over the outline by one unit', [rect(0, 0, 60, 60)], 0, 0, unit=60, table=[[0, 1, 1, 2, 10]], table_unit=1)
 square = [rect(0, 0, 60, 60)]; one_box = lambda *l, **k: zone(square, **{**ones, 'table': [list(l)], **k})
 for name, f, why in [('pick 2', one_box(0, 0, 1, 1, 5, largest=2), 0), ('pick -1', one_box(0, 0, 1, 1, 5, largest=-1), 0), ('unit 0', one_box(0, 0, 1, 1, 5, unit=0), 0), ('a unit above 10^16', one_box(0, 0, 1, 1, 5, unit=10 ** 16 + 1), 0), ('table unit 0', one_box(0, 0, 1, 1, 5, table_unit=0), 0),
                      ('a table unit above 10^16', one_box(0, 0, 1, 1, 5, table_unit=10 ** 16 + 1), 0), ('-1 boxes', one_box(0, 0, 1, 1, 5, lines=-1), 0), ('very many boxes', one_box(0, 0, 1, 1, 5, lines=2 ** 62), 0), ('a box too many', one_box(0, 0, 1, 1, 5, lines=2), 0), ('one more', one_box(0, 0, 1, 1, 5) + [0], 0),

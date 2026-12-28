@@ -5,7 +5,7 @@
    number 37 + p is the region of cell p and number 37 + N + p says whether it is in India, where p = W r + c for row r and column c of the part;
    number 37 + 2 N + 1404 y + 12 d + i is the rain at station i on day d of year y;
    number 37 + 2 N + 1404 Y + N (117 y + d) + p is the rain of cell p on that day.
-   Year 0 is 1981, day 0 is 7 May and day 116 is 31 August. Rain is in hundredths of a millimetre, and so is a limit. *)
+   Year 0 is 1981, day 0 is 7 May and day 116 is 31 August. Rain is in micrometres, and so is a limit. *)
 open Numbers
 open Sums
 open Common_spec
@@ -22,7 +22,7 @@ module Says = struct
   let[@def] speed (b : bytes) (g : int) = num b (17 + 3 * (g - 1))
   let[@def] margin (b : bytes) (g : int) = num b (18 + 3 * (g - 1))
 
-  (* {2 Kerala}  Stations with 150 mm or more are not counted one by one but as 12 less those with less rain or without a number. *)
+  (* {2 Kerala}  Stations with 15 mm or more are not counted one by one but as 12 less those with less rain or without a number. *)
   let[@def] rec dry_stations (b : bytes) (y : int) (d : int) (i : int) : int = if 0 < i then dry_stations b y d (i - 1) + (if station b y d (i - 1) < 15_000 then 1 else 0) else 0
   [@@decreases let i : int = i in if 0 < i then i else 0]
   type a_year = { of_ : bytes; no : int }

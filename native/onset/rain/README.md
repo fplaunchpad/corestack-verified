@@ -14,9 +14,10 @@ The two steps are two questions. Step 1 gives the `percent` that step 2 takes, a
 
 The folder above, `native/onset`, is another and older proof. It reads one series of rain and shares nothing with this one.
 
-    ./build.sh                                   # proofs, program, examples, tests: 2 minutes
+    ./build.sh                                   # proofs, program, examples, tests: 3 minutes. What the area of a zone is stays unchecked
+    ./build.sh lean                              # the same, and the area in Lean: 2 minutes more; unpacks Mathlib (3 GB) and removes it
     python3 breaks.py                            # deliberate mistakes: 5 minutes
-    python3 lean/check.py                        # what the area of a zone is, in Lean; unpacks Mathlib (3 GB) and removes it. `breaks`: mistakes too
+    python3 lean/check.py breaks                 # the area in Lean alone, and mistakes in it: 3 minutes
     ../../build/onset_rain/onset IN OUT
 
 ## Input and output
@@ -37,9 +38,9 @@ A refused file has the one line `refused N`, and the program ends with 2. N is t
 
 ## What is proved
 
-From the characters of the input to the characters of each line, in total functions:
+From the characters of the input to the characters of each line, in total functions (`plan`, `lines`, `text_of`; the step between them that makes arrays is not total, see below):
 
-- `Program.lines` gives the lines of `Program.output`, which is the definition, and `Program.text_of` their characters.
+- `Program.plan` ends for every input (`plan_told`), and what it gives is what the next two need. `Program.lines` gives the lines of `Program.output`, which is the definition, and `Program.text_of` their characters.
 - Everything is said a second time, on the numbers of the file by their place, in the files `*_told.ml`:
 
 | File | What it says in other words |
@@ -71,26 +72,26 @@ So the numbers that the choice compares are the real areas. This has limits:
 
 - Lean speaks of `zone_area.ml` and `area_spec.ml` as the translator of native/overlaps writes them in Lean. That it writes them faithfully is by reading, and so is that `lean/check.py` puts the two files together rightly: it takes away one `open` and the prefix `Area_spec.`.
 - Vox does not see these theorems, and Lean does not see the file. That both speak of the same `amount` with the same arguments is by reading. Vox proves which numbers of the file are given to `amount`: `share` in `zone_told.ml`.
-- Vox itself knows of the area only that its denominator is above 0.
+- Vox itself knows of the area only that its denominator is above 0. **A mistake in the area that the definition and the code share passes `./build.sh` unless a test hits it**, and only `./build.sh lean` proves that there is none. Without `lean` the last line of `build.sh` says so.
 
 `Bigint`, without a bound: areas, distances, corners, q and all sums over cells in the deviation, limits of the older onset, the length that a file should have. Machine numbers of 63 bits: numbers of the file, days, places, the rain of a box, the sum of a week, the sum of a bin. For these the ranges of the rule keep every sum far below 2^62, and the laws show it for the weeks and the bins.
 
 ## What is only tested
 
-- `run.ml` (14 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: an error channel that is closed or full, one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small.
-- That the examples of the rule come out: `examples.py` has 827 inputs, those of sections 2 to 6, and others for ties, exact limits, every refusal and their order.
+- `run.ml` (13 lines): opening files, writing, the exit code. `runner_test.py` compares bytes: files of 0 to 2,049 zeros and up to 50 MB, an error channel that is closed or full, one file for both, a pipe, limits on the size of the file as a full disk, a million lines, a stack that is too small.
+- That the examples of the rule come out: `examples.py` has 1,028 inputs, those of sections 2 to 6, and others for ties, exact limits, every refusal and their order, parts of 1 to 40 rows or columns, 100,000 cells in 46 MB, and an answer line of more than 5,000 digits.
 - Time and memory.
 
 The program has not been run on real rain.
 
-`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 22,500 made-up cases with three seeds, the zone among them, no difference. All of twelve mistakes planted in the second program outside the zone show as differences, and so do all of four in the zone. The zone is left out. For it `examples.py` has 150 made-up tables and outlines of triangles, each with both picks, whose exact shares are found in another way: the triangles are cut at the four sides, and the area is the sum of products of the corners.
+`against_reference.py` compares every number of the answers and the reason of each refusal with [reference/dry_weeks](../../../reference/dry_weeks), a second program that another author wrote from the rule alone: 22,500 made-up cases with three seeds, the zone among them, no difference. All of twelve mistakes planted in the second program outside the zone show as differences, and so do all of four in the zone. For the zone `examples.py` has also 150 made-up tables and outlines of triangles, each with both picks, whose exact shares are found in another way: the triangles are cut at the four sides, and the area is the sum of products of the corners. Parts with up to 12 holes and rings that cross themselves are there too, also within one strip of a hundredth of a degree.
 
 ## What is trusted
 
-- Vox, Z3, the OCaml compiler and its `Bigint`, and the array library of Vox. `build.sh` ends when that library is another one.
+- Vox, Z3, the OCaml compiler and its `Bigint`, and the array library of Vox. `build.sh` ends when that library is another one. It prints the paths and checksums of the compiler and of Z3, and ends when they are not those that the proofs were made with, unless `OTHER_TOOLS=1` is set.
 - For the area of a zone also Lean, Mathlib and the translator of native/overlaps.
 - One line in `land_cover_years/map_spec.ml`: the code of a character is from 0 to 255.
-- `Program.space` makes the arrays for the onset. What it gives has the right lengths, which is proved. That it ends is not.
+- `Program.space` makes the arrays for the onset. It has three lines, which `build.sh` wants word for word: three calls of `Fill.blank`, with lengths from `sizes`, which is total and proved. What it gives has the right lengths, which is proved. That it ends is not.
 - That a point is in an outline by the even-odd rule is the definition of `native/outline`. Its laws are proved there. Here it is said again only as a part with an odd number of rings around the point.
 
 ## Not said
@@ -99,7 +100,7 @@ The program has not been run on real rain.
 - The accepted answer of the regions names one nearest cell. That the code finds it by columns is proved, but not how long it takes.
 - That a box of the table lies on the earth is not asked, as the rule does not ask it.
 - With `ratios` the denominator grows with each cell, and the time with the square of their number: 4 seconds for 5,000 cells. 100,000 are allowed and would take about half an hour.
-- A file that is too large for the memory, or a stack that is too small, ends with 3. No law says when.
+- What happens without enough memory. Seen: with 490,000 lines and a stack of 1,000 words the program ends with 3. With a stack of 50 words or less OCaml ends it itself by signal 6, and so it does for a file of 2^47 bytes that has nothing in it but its length. With a file of 2^40 bytes the system ended it by signal 9. None of these is the code of a refusal or of an answer.
 
 ## Inputs without effect
 
@@ -117,7 +118,16 @@ A proof cannot show that an input was forgotten in every statement. `effects.py`
 
 ## Deliberate mistakes
 
-`breaks.py` has 159, all rejected. 106 are in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each. 38 are in the code alone, and its proof fails. 9 are in `run.ml`, and `runner_test.py` fails. 6 are steps on trust, or a search for them that fails, and `build.sh` ends. `lean/check.py breaks` has 11 more, all in `zone_area.ml`, and Lean rejects each: other units, x and y changed, a corner lost, square centimetres, the area of the outline alone, as much for more.
+`breaks.py` has 176:
+
+- 106 in the definition and in the code alike, so that only a second statement can see them: a file of laws fails for each.
+- 38 in the code alone, and its proof fails.
+- 2 in `plan`, which raises or does not end for a file of 512 bytes. Only `plan_told` fails.
+- 4 in the area of a zone. **Vox accepts them**, and `examples.py` fails: holes that are lost when there are three or more, crossings within one part that are not looked for, parts that are lost behind a far one, a box that is too high.
+- 12 in `run.ml` and `space`, which are not proved, and `runner_test.py` or `examples.py` fails.
+- 14 in the sources or tools of `build.sh`, which ends: steps on trust, a theorem that is gone or need not be total, a file off the list, an old compiled file, another compiler or solver.
+
+`lean/check.py breaks` has 15, and Lean rejects each. 13 are in `zone_area.ml`, such as other units, x and y changed or square centimetres, and 2 in a copy of `area_spec.ml`. The four of the area above are among them.
 
 ## How unclear places were read
 

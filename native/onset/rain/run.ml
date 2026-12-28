@@ -2,8 +2,8 @@
 
      onset IN OUT
 
-   Ends with 0; with 2 when the input is refused, and then OUT has the reason; with 3 when a file cannot be read or written or there is no memory, or for
-   any other exception; with 1 for other words. *)
+   Ends with 0; with 2 when the input is refused, and then OUT has the reason; with 3 for every exception, as when a
+   file cannot be read or written; with 1 for other words. Where OCaml finds no memory for its heap or its stack it can end the program itself, with signal 6. *)
 (* With the error channel closed or full the words are lost, and the exit code stays. The channel is closed so that OCaml does not try them again at the end. *)
 let say message = try prerr_endline message with _ -> close_out_noerr stderr
 let () =
@@ -18,5 +18,4 @@ let () =
       close_out ch;
       (match l with [Common_spec.Refused _] -> exit 2 | _ -> ())
     | _ -> say "onset IN OUT"; exit 1)
-  with Sys_error why -> say why; exit 3 | Out_of_memory -> say "no memory"; exit 3
-    | why -> say (Printexc.to_string why); exit 3
+  with why -> say (Printexc.to_string why); exit 3

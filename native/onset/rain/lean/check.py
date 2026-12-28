@@ -3,7 +3,7 @@
 It checks the proofs of ../../../overlaps/lean first, with the script of that folder, and then Zone.lean. The definitions come from the program: the translator of
 native/overlaps writes area_spec.ml in Lean, and behind it ../zone_area.ml, without its first `open Bigint` and with the names of area_spec.ml as they are there.
 The parts of Mathlib that are needed are unpacked from ~/.cache/mathlib to build/onset_rain_lean/mathlib (3 GB), and removed at the end unless `keep` is given.
-With `again` the proofs of native/overlaps are those of the run before, which had `keep`. With `breaks` each of the mistakes below is made in zone_area.ml, and Lean has to reject it."""
+With `again` the proofs of native/overlaps are those of the run before, which had `keep`. With `breaks` each of the mistakes below is made in zone_area.ml, or in a copy of area_spec.ml, and Lean has to reject it."""
 import importlib.util, pathlib, re, shutil, sys
 sys.dont_write_bytecode = True; here = pathlib.Path(__file__).resolve().parent; native = here.parents[2]; built = native / 'build/onset_rain_lean'
 s = importlib.util.spec_from_file_location('overlaps_check', native / 'overlaps/lean/check.py'); area = importlib.util.module_from_spec(s); s.loader.exec_module(area)
@@ -11,7 +11,11 @@ area.built, area.to = built, built / 'mathlib'; work = built / 'lean'; SPEC = na
 BREAKS = {'the units are changed': ('larger_shape (5Z * v)', 'larger_shape (5Z * u)'), 'a corner is four times as far': ('(5Z * v)', '(20Z * v)'), 'x and y are changed': ('x = k * c.x; y = k * c.y', 'x = k * c.y; y = k * c.x'),
     'the first corner is lost': ('c :: later -> { Area_spec.x = k * c.x; y = k * c.y } :: larger_ring k later', '_ :: later -> larger_ring k later'), 'south and north are the same': ('x = east; y = north', 'x = east; y = south'),
     'the box is in another unit': ('200Z * u * west', '100Z * u * west'), 'square centimetres': ('Area_spec.Degrees', 'Area_spec.Steps'), 'the area of the outline alone': ('(sides_at (200Z', '(larger_shape (5Z * v) outline) (sides_at (200Z'),
-    'as much is more': ('b.n * a.d < a.n * b.d', 'b.n * a.d <= a.n * b.d'), 'less is more': ('b.n * a.d < a.n * b.d', 'a.n * b.d < b.n * a.d'), 'the hundredth of a degree is another': ('(2Z * (u * v))', '(4Z * (u * v))')}
+    'as much is more': ('b.n * a.d < a.n * b.d', 'b.n * a.d <= a.n * b.d'), 'less is more': ('b.n * a.d < a.n * b.d', 'a.n * b.d < b.n * a.d'), 'the hundredth of a degree is another': ('(2Z * (u * v))', '(4Z * (u * v))'),
+    'the holes are lost when there are three or more': ('| r :: later -> larger_ring k r :: larger_part k later', '''| r :: later -> (match later with [] -> larger_ring k r :: larger_part k later | _ :: a -> (match a with [] -> larger_ring k r :: larger_part k later
+    | _ :: b -> (match b with [] -> larger_ring k r :: larger_part k later | _ :: _ -> [larger_ring k r])))'''),
+    'the box is higher by one unit': ('y = north }; { Area_spec.x = west; y = north }', 'y = north + 1Z }; { Area_spec.x = west; y = north + 1Z }')}
+SHARED = {'crossings within one part are not looked for': ('    if turn = 0Z then rest\n', '    if turn = 0Z || e.part = f.part then rest\n'), 'the parts behind one that is far away are lost': ('if apart b (part_box p Nothing) then near b later else', 'if apart b (part_box p Nothing) then [] else')}
 
 
 def zone(text):
@@ -37,6 +41,9 @@ if 'breaks' in sys.argv and not bad:
         if name.startswith('the area of the outline'): changed = re.sub(r' \(sides_at \(200Z.*\n', '\n', changed)
         said = zone(changed); good = bool(said) and said.startswith('Zone:') and 'error' in said; bad |= not good
         print(f'{name}: ' + ('Lean, ' + re.search(r'Zone.lean:(\d+)', said)[0] if good else f'NOT REJECTED AS IT SHOULD {said}'), flush=True)
-    print(f'{len(BREAKS)} mistakes in Lean')
+    for name, (old, new) in SHARED.items():
+        spec = SPEC.read_text(); assert spec.count(old) == 1, name; other = built / 'other'; shutil.rmtree(other, ignore_errors=True); other.mkdir(); (other / 'area_spec.ml').write_text(spec.replace(old, new))
+        said = area.everything(other, spec=other / 'area_spec.ml'); found = re.search(r'(\w+\.lean:\d+):\d+: error', said or ''); bad |= not found; print(f'{name}: ' + ('Lean, ' + found[1] if found else f'NOT REJECTED AS IT SHOULD {said}'), flush=True)
+    print(f'{len(BREAKS) + len(SHARED)} mistakes in Lean')
 if 'keep' not in sys.argv: shutil.rmtree(area.to)
 sys.exit(bad)
