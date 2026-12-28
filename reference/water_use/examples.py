@@ -103,5 +103,15 @@ check_that('14 again 1', whole_rule(2022, [y])['years'][0]['months']['gpp'][:5],
            [low, low, high, high, high])
 check_that('14 again 0', whole_rule(2022, [y], again=0)['years'][0]['months']['gpp'][:5],
            [low, M, M, high, high])
+# section 7: two years with other values for the months that they share
+a, b = year(), year(ndvi=[300_000] * 14)
+both, alone = whole_rule(2022, [a, b])['years'], [whole_rule(2022 + i, [v])['years'][0]
+                                                 for i, v in enumerate((a, b))]
+check_that('section 7, 1: each year uses its own list', both, alone)
+given = [[1000 * k for k in range(14)]]
+check_that('section 7, 2: later steps from a given g',
+           [whole_rule(2022, [a], given)['years'][0][k][n] for k, n in
+            (('months', 'gpp'), ('months', 'wue'), ('means', 'gpp'))],
+           [[1000 * k for k in range(1, 13)], [400 * k for k in range(1, 13)], 6500])
 print(f'{good} agree, {bad} differ')
 raise SystemExit(bad > 0)

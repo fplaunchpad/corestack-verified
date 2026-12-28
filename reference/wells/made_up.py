@@ -2,7 +2,7 @@
 
     python made_up.py SEED [COUNT] [FILE]
 
-Makes COUNT cases of the whole rule (default 60), 20 times as many of the archive test,
+Makes COUNT cases of the whole rule (default 60) and one of 40 years, 20 times as many of the archive test,
 of ET over a period and of steps 5 to 7 alone, prints how often each branch and status is reached, and writes
 the cases with their answers to FILE, one JSON object in a line. A name with count 0 was
 not reached.
@@ -103,6 +103,10 @@ def steps_case(r):
            for _ in range(r.randint(1, 7))]
     if r.random() < 0.05:
         pqe[0][r.randint(0, 1)] = r.choice([100_000_000, 100_000_001])
+    if r.random() < 0.1:                       # depths of 10 km and a little more
+        pqe = [r.choice([[10_000, 0, 0], [10_001, 0, 0], [0, 10_000, 0], [0, 10_001, 0]])
+               for _ in pqe]
+        return {'pqe': pqe, 'part': 5000, 'n': r.choice([1, 2]), 'yield': 1000, 'known': 5000}
     part = r.choice([0, 5000, 10_000, r.randint(0, 10_000)])
     return {'pqe': pqe, 'part': part, 'n': r.choice([1, 2, 5, r.randint(1, 20)]),
             'yield': r.choice([M, 0, 1, 10**9, 400_000_000, 400_000_000, 20_000_000,
@@ -122,22 +126,41 @@ def run_steps(c):
 def archive_case(r):
     nx, ny, dx, dy = r.randint(1, 3), r.randint(1, 3), r.randint(1, 9), r.randint(1, 9)
     west, north = r.randint(-20, 20), r.randint(-20, 20)
+    if r.random() < 0.05:
+        west, north = -2 * 10**9, 2 * 10**9
     n = r.randint(0, 4)
     want = list(range(100, 100 + n))
     have = list(want)
     if r.random() < 0.15 and n:
         have = r.choice([have[:-1], have[::-1], have + [100 + n], have[1:]])
     p = r.choice([0, 0, 0.2, 0.9])
-    rain = [[M if r.random() < p else r.choice([0, 1, r.randint(0, 99_999)])
+    rain = [[M if r.random() < p else r.choice([0, 1, 10_000_000, r.randint(0, 99_999)])
              for _ in range(nx * ny)] for _ in have]
     shift = [r.choice([0, 0, 0, 0, 1, -1]) for _ in range(4)]
     area = [west + shift[0], north - ny * dy + shift[1], west + nx * dx + shift[2],
             north + shift[3]]
     g = [west, north, dx, dy, nx, ny]
+    if r.random() < 0.1:
+        i = r.randint(0, 6)
+        if i in (0, 1):
+            g[i] = r.choice([-1, 1]) * (2 * 10**9 + 1)
+        elif i in (2, 3):
+            g[i] = r.choice([0, 1, 10**9, 10**9 + 1])
+        elif i in (4, 5):                      # no day, so no cell is needed
+            g[i], want, have, rain = r.choice([0, 1, 10**6, 10**6 + 1]), [], [], []
+        elif rain:
+            rain[0][0] = r.choice([-1, 10_000_001])
     if r.random() < 0.05:
-        g[r.randint(2, 5)] = 0
+        i = r.randint(0, 1)                    # an area without width, or turned round
+        area[i] = area[i + 2] + r.randint(0, 1)
     return {'have': have, 'rain': rain, 'marked': r.random() < 0.6, 'grid': g,
             'want': want, 'area': area, 'strict': r.randint(0, 1)}
+
+
+def long_archive(n):
+    """An archive of n days and one cell."""
+    return {'have': list(range(n)), 'rain': [[1]] * n, 'marked': False,
+            'grid': [0, 1, 1, 1, 1, 1], 'want': list(range(n)), 'area': [0, 0, 1, 1], 'strict': 1}
 
 
 def run_archive(c):
@@ -147,19 +170,28 @@ def run_archive(c):
         return {'refused': str(e)}
 
 
-def whole_case(r):
-    years = r.choice([1, 1, 1, 1, 2, 3, 6])
-    y0 = r.choice([2018, 2019, 1999, 2099])
+def whole_case(r, years=None):
+    """Half of the cases are `good`: little is missing, so that there are figures."""
+    good = years is not None or r.random() < 0.5
+    long = years is not None
+    years = years or r.choice([1, 1, 1, 1, 2, 3, 6])
+    y0 = r.choice([2018, 2019, 1999, 2099, 1900, 2100])
     first, last = date(y0, 7, 1), date(y0 + years, 7, 1)
     D = (last - first).days
     C, W = r.randint(1, 3), r.randint(1, 3)
+    if long:
+        C, W = 1, 2
+    elif years == 1 and r.random() < 0.3:
+        C, W = r.randint(4, 8), r.randint(4, 12)
     args = some_args(r)
-    if r.random() < 0.6:
-        args['n'] = r.randint(1, years)
+    if good or r.random() < 0.6:
+        args['n'] = r.randint(1, min(years, 20))
     b = args['begin']
     # rain: whole, or with a few holes in one year, or with holes everywhere
     top = r.choice([0, 300, 1000, 9000, 400_000 if r.random() < 0.3 else 500])
-    holes = r.choice(['none', 'none', 'one year', 'everywhere'])
+    holes = 'none' if good else r.choice(['none', 'one year', 'everywhere'])
+    if good:
+        args['need'], top = r.choice([1, 20, 24]), r.choice([0, 300, 1000, 9000])
     p = {'none': 0, 'one year': 0, 'everywhere': r.choice([0.0005, 0.02])}[holes]
     hours = [[h, [M if r.random() < p else r.randint(0, top) for _ in range(C)]]
              for h in range(min(b, 0) - 2, 24 * D + max(b, 0) + 2)
@@ -171,14 +203,16 @@ def whole_case(r):
     r.shuffle(hours)
     pixels = [[r.randint(0, W), r.randint(0 if r.random() < 0.2 else 1, C)]
               for _ in range(r.choice([0, 3, 8, 12]))]
-    q = r.choice([0, 0, 0, 0.1])
-    wet = r.choice([0, 500, 3000, 3000, 10_000_000 if r.random() < 0.3 else 3000])
+    if good:
+        pixels += [[w, r.randint(1, C)] for w in range(1, W + 1)]
+    q = 0 if good else r.choice([0, 0, 0.1])
+    wet = r.choice([0, 500, 3000, 3000, 10_000_000 if not good and r.random() < 0.3 else 3000])
     runoff = [[M if r.random() < q else r.randint(0, wet) for _ in pixels]
               for _ in range(D)]
     dc, mc = r.randint(1, 3), r.randint(1, 3)
-    keep, e = r.choice([0, 0.9, 1]), r.choice([0, 0, 0.1])
+    keep, e = r.choice([0, 0.9, 1]), 0 if good else r.choice([0, 0, 0.1])
     days = [first + timedelta(days=i) for i in range(D)]
-    lost = r.random() < 0.1
+    lost = not good and r.random() < 0.2
     known = [r.choice([args['part'], max(0, args['part'] - 1), 10_000, r.randint(0, 10_000), M])
              for _ in range(W)]
     inp = {'day0': key(first), 'D': D, 'C': C, 'W': W, 'hours': hours, 'pixels': pixels,
@@ -192,14 +226,27 @@ def whole_case(r):
            'yield': [r.choice([0, M, 20_000_000, 666_666_667, 10**9, 1, r.randint(1, 10**9)])
                      for _ in range(W)],
            'known': known}
-    if r.random() < 0.05:                      # a depth that is equal to the mark M
+    if good:
+        inp['yield'] = [r.choice([20_000_000, 10**9, r.randint(10**6, 10**9), 0 if r.random() < 0.2 else 7])
+                        for _ in range(W)]
+        inp['known'] = [r.choice([args['part'], 10_000]) for _ in range(W)]
+        for z in inp['daily_zones'] + inp['monthly_zones']:
+            if not z['touched']:
+                z['touched'] = [[0, 1_000_000]]
+        args['low'] = 1
+    if r.random() < 0.3:                       # grids outside the years, which are not used
+        inp['daily'] += [[key(first - timedelta(days=1)), grid(r, dc, e)], [key(last), grid(r, dc, e)]]
+        inp['monthly'] += [[[y0, 6], grid(r, mc, e)], [[last.year, 7], grid(r, mc, e)]]
+    if r.random() < 0.1:                       # a kind of grid that has no grid at all
+        inp['daily'], inp['daily_cells'] = [], r.choice([dc, 1_000_000])
+    if not long and r.random() < 0.05:         # a depth of -10 km, or a little beyond
         for h in inp['hours']:
             h[1] = [0] * C
         inp['daily'] = []
         inp['monthly'] = [[[d.year, d.month], [0] * mc] for d in months(first, last)]
         inp['pixels'] = [[w, 1] for w in range(1, W + 1)]
-        inp['runoff'] = [[1000 if d == 9 else 0] * W for d in range(D)]
-        inp['yield'], inp['known'] = [1] * W, [10_000] * W
+        inp['runoff'] = [[r.choice([10_000, 10_001]) if d == 9 else 0] * W for d in range(D)]
+        inp['yield'], inp['known'] = [1000] * W, [10_000] * W
         inp['monthly_zones'] = [{'centre': [0], 'touched': [[0, 5]]}] * W
     return inp, args
 
@@ -208,7 +255,10 @@ def spoil(r, inp, args):
     """One thing that has to be refused."""
     inp, args = copy.deepcopy(inp), dict(args)
     what = r.choice(['arg', 'D', 'day0', 'hour twice', 'rate', 'rates', 'id', 'cell',
-                     'runoff', 'grid twice', 'flux', 'centre', 'share', 'yield', 'known', 'W'])
+                     'runoff', 'grid twice', 'flux', 'centre', 'share', 'yield', 'known', 'W',
+                     'year', 'year', 'grid cells', 'grid cells', 'C', 'touched twice',
+                     'centre twice', 'shares', 'days of runoff', 'pixels of runoff',
+                     'length of a grid', 'covered', 'no such day'])
     if what == 'arg':
         name = r.choice(list(RANGES))
         args[name] = r.choice([RANGES[name][0] - 1, RANGES[name][1] + 1])
@@ -243,6 +293,30 @@ def spoil(r, inp, args):
         inp[what][0] = -1
     elif what == 'W':
         inp['W'] = 0
+    elif what == 'year':
+        inp['day0'][0] = r.choice([1899, 2101])
+    elif what == 'grid cells':
+        inp['daily'], inp['daily_cells'] = [], r.choice([0, 1_000_001])
+    elif what == 'C':
+        inp['C'] = 0
+    elif what == 'touched twice':
+        inp['monthly_zones'][0] = {'centre': [], 'touched': [[0, 1], [0, 1]]}
+    elif what == 'centre twice':
+        inp['monthly_zones'][0] = {'centre': [0, 0], 'touched': [[0, 1]]}
+    elif what == 'shares':
+        inp['monthly_cells'] = 2
+        inp['monthly'] = [[k, (g + g)[:2]] for k, g in inp['monthly']]
+        inp['monthly_zones'] = [{'centre': [], 'touched': [[0, 500_000], [1, 500_001]]}] * inp['W']
+    elif what == 'days of runoff':
+        inp['runoff'].pop()
+    elif what == 'pixels of runoff':
+        inp['runoff'][3].append(0)
+    elif what == 'length of a grid':
+        inp['monthly'][0][1].append(0)
+    elif what == 'covered':
+        inp['covered'].append(True)
+    elif what == 'no such day':
+        inp['daily'].append([[2019, 2, 29], [0] * inp['daily_cells']])
     return inp, args
 
 
@@ -261,6 +335,10 @@ def cases(seed, count):
         if r.random() < 0.2:
             inp, args = spoil(r, inp, args)
         yield 'whole', {'input': inp, 'args': args}, wells.whole_rule(inp, **args)
+    inp, args = whole_case(r, 40)
+    yield 'whole', {'input': inp, 'args': args}, wells.whole_rule(inp, **args)
+    for n in (20_000, 20_001):
+        yield 'archive', long_archive(n), run_archive(long_archive(n))
 
 
 def main():

@@ -3,7 +3,7 @@
     python made_up.py SEED [COUNT] [FILE]
 
 Makes COUNT cases (default 1000) of each kind: maps, bodies of a layer, watersheds,
-areas, points in or out of a zone, windows. Prints how often each branch and status is
+areas, points in or out of a zone, windows, and six large maps. Prints how often each branch and status is
 reached and how near a half the rounded numbers come, and writes the cases with their
 answers to FILE, one JSON object in a line. Fractions are written as texts such as 1/3.
 A name with count 0 was not reached.
@@ -127,7 +127,8 @@ def parts_of(r):
 
 STORED = [None, 'N/A', '', '  ', 'nan', 'inf', '1,2', '0', '-1', '-0.000000005', '0.000000005',
           '0.0000000049999', '0.000000004', '1e-3', ' 0.5 ', '1E2', '10000000', '10000000.000000005',
-          '10000000.0000000049', '1e99', '1e-99', '0.5222651771', 0, -1, 3, float('nan'),
+          '10000000.0000000049', '0.123456785', 0.123456785, '.', '5.', '+.5', '1_0', '\t1',
+          '1' + ' ' * 39, '1' + ' ' * 40, '1e' + '0' * 37 + '1', '1e' + '0' * 38 + '1', '1e99', '1e-99', '0.5222651771', 0, -1, 3, float('nan'),
           float('inf'), 0.000000005, 0.2, 1e300]
 
 
@@ -172,6 +173,8 @@ def window_case(r):
             c[year] = r.choice([2016, 2017, 2018, 2019, 1, 0, 9998, 9999])
             if r.random() < 0.7:
                 c[name] = None
+            else:
+                c[year] = r.choice([c[year], -5, 10**9])
         elif r.random() < 0.04:
             c[name] = None
     return c
@@ -192,6 +195,22 @@ def fractions(x):
     return [fractions(v) for v in x] if isinstance(x, list) else Fraction(x)
 
 
+def large_maps():
+    """A body of 10^15 cm2 and one of 2 * 10^9 more, each before a small body, and maps
+    with 50,000 and 50,001 rows and columns."""
+    usual = dict(gap='ignore', years='all', join=4, least=1, round='none')
+    for more in (6, 2):
+        m = [[2] * 1000 for _ in range(500)] + [[more] + [6] * 999, [6] * 999 + [2]]
+        yield dict(usual, maps=[m], grid=['78', '13.5', '0.001', '0.001'],
+                   inside=[[True] * 1000 for _ in m], areas=[2 * 10**9] * 502)
+    for n in (50_000, 50_001):
+        line = [2 if i % 9999 == 0 else 6 for i in range(n)]
+        grid = ['78', '13.5', '0.0001', '0.0001']
+        yield dict(usual, maps=[[line]], grid=grid, inside=[[True] * n], areas=[10**6])
+        yield dict(usual, maps=[[[v] for v in line]], grid=grid, inside=[[True]] * n,
+                   areas=[10**6] * n)
+
+
 def cases(seed, count):
     """Gives (kind, case, answer), the same ones for the same seed."""
     r = random.Random(seed)
@@ -209,6 +228,8 @@ def cases(seed, count):
                                             [Fraction(v, 10**9) for v in c['centre']], c['radius'])
         c = window_case(r)
         yield 'window', c, zones.window(**c)
+    for c in large_maps():
+        yield 'maps', c, zones.from_maps(**{**c, 'grid': fractions(c['grid'])})
 
 
 def main():

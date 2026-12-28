@@ -143,6 +143,24 @@ step = max(f_metres(a + 10**4) - f_metres(a) for a in range(15 * 10**6, 25 * 10*
 check_that('text: one square metre around 0.2 ha', f'{step:.2f}', '0.18')
 # the two ends of one piece of the curve between two jumps, the longest fall that there is
 falls = [first_term(a) + nearest(second_term(a)) for a in (21_193_464, 21_218_993)]
-check_that('text: `second` falls by up to 0.57 m', f'{falls[0] - falls[1]:.2f}', '0.57')
+check_that('text: `second` falls by up to 0.58 m', f'{falls[0] - falls[1]:.2f}', '0.58')
+
+# section 11
+square, eight = [box('0', '0', '1', '1')], ring(('1.5', '0'), ('2', '1'), ('2', '0'), ('1.5', '1'))
+check_that('section 11, 1', [outline([square, [e]]) for e in (eight, eight[::-1])],
+           [outline([square])] * 2)
+check_that('section 11, 2', watershed([[ring(('0', '0'), ('1', '1'), ('1', '0'), ('0', '1.001'))]]),
+           {'refused': 'a corner out of range'})
+wide = from_maps([[[2, 2, 2, 6, 2]]], (0, 0, 1, 1), [[True] * 5], [5])['bodies']
+check_that('section 11, 3', [b.get('refused', b.get('area')) for b in wide],
+           ['more than 2 degrees across', 5])
+check_that('section 11, 4', [stored_area(v) for v in
+           ('0.123456785', 0.123456785, ' +.5 ', '5.', '.', '1_0', '\t1', '1' + ' ' * 39, '1' + ' ' * 40)],
+           [12_345_679, 12_345_679, 50_000_000, 500_000_000, None, None, None, 10**8, None])
+tiny = [[box('0', '0', '0.0000000001', '0.0000000001')]]
+check_that('section 11, 5', [from_outline(tiny, v).get('area', 'refused') for v in ('1', None)],
+           [10**8, 'refused'])
+check_that('section 11, 6', window([2017, 7, 1], [2018, 6, 30], y1='x', y2=10**9), {'years': [2017]})
+check_that('section 11, 7', from_maps([[]], GRID, [], []), {'refused': 'rows or columns of a map'})
 print(f'{good} agree, {bad} differ')
 raise SystemExit(bad > 0)

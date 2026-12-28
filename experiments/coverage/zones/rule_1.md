@@ -243,3 +243,6 @@ Found by the author of the second program, and settled on 28 December 2026. They
 5. **A stored area above 0** is used also if the area of the outline is out of its range. The outline still needs `A` above 0 and a centre.
 6. **A year that is given beside a date** for the same end is not looked at, whatever it is.
 7. **A map** has at least one row and one column, and at most 50,000 of each.
+8. **The 40 characters** of a stored area count the spaces around it.
+9. **A part without a ring** adds nothing.
+10. **A watershed** gets its centre also if its area is out of range. The range of areas is for bodies and their zones.

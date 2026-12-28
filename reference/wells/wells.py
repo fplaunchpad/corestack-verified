@@ -95,10 +95,17 @@ def archive(have, rain, marked, grid, want, area, strict):
     grid: west, north, dx, dy, nx, ny.  area: west, south, east, north."""
     refuse_unless(all(whole(v) for v in list(grid) + list(area)), 'archive: grid')
     west, north, dx, dy, nx, ny = grid
-    refuse_unless(min(dx, dy, nx, ny) >= 1, 'archive: grid')
+    refuse_unless(all(abs(v) <= 2 * 10**9 for v in [west, north] + list(area)),
+                  'archive: an edge')
+    refuse_unless(between(dx, 1, 10**9) and between(dy, 1, 10**9), 'archive: dx or dy')
+    refuse_unless(between(nx, 1, 10**6) and between(ny, 1, 10**6), 'archive: nx or ny')
+    refuse_unless(len(have) <= 20_000 and len(want) <= 20_000, 'archive: too many days')
     refuse_unless(len(rain) == len(have), 'archive: number of days')
     refuse_unless(all(len(row) == nx * ny for row in rain), 'archive: number of cells')
+    refuse_unless(all(value(v, 0, 10_000_000) for row in rain for v in row),
+                  'archive: a value')
     a_west, a_south, a_east, a_north = area
+    refuse_unless(a_west <= a_east and a_south <= a_north, 'archive: area turned round')
     if have != want or not want:
         note('step 2: days')
         return 'days'
@@ -243,8 +250,11 @@ def well_depth(change, yield_, known, part):
     if known == part:
         note('step 6: known equal to part')
     depth = R(10**9 * change, yield_)
-    if depth == M:
-        note('step 6: a depth equal to the mark M')
+    if abs(depth) > 10**10:
+        note('step 6: beyond 10 km')
+        return M
+    if abs(depth) == 10**10:
+        note('step 6: exactly 10 km')
     note('step 6: depth')
     return depth
 
@@ -265,6 +275,7 @@ def net_change(depths, n):
 
 def years_of(day0, D):
     """The first days of the hydrological years and the day after the last."""
+    refuse_unless(1900 <= day0.year <= 2100, 'year of day 0')
     refuse_unless(day0.month == 7 and day0.day == 1, 'day 0 is not 1 July')
     starts = [day0]
     while whole(D) and (starts[-1] - day0).days < D and len(starts) <= 40:
@@ -289,6 +300,7 @@ def check_zones(zones, W, cells, name):
 
 
 def check_grids(grids, cells, name):
+    refuse_unless(between(cells, 1, 1_000_000), name + ': cells of a grid')
     keys = [tuple(k) for k, _ in grids]
     refuse_unless(len(set(keys)) == len(keys), name + ': twice')
     for _, g in grids:

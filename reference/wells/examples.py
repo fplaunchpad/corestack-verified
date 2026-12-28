@@ -92,5 +92,12 @@ check_that('12 net', net_change(depths, 5), [14_743_200, -380_250, M])
 check_that('13 rounding', [well_depth(1, 666_666_667, 10_000, 0),
            well_depth(1, 400_000_000, 10_000, 0), well_depth(-1, 400_000_000, 10_000, 0)],
            [1, 3, -2])
+check_that('section 5, 1', [well_depth(-1000, 1, 10_000, 0), well_depth(10_000, 1000, 10_000, 0),
+           well_depth(10_001, 1000, 10_000, 0)], [M, 10_000_000_000, M])
+try:
+    refused = balance(100_000_001, M, 0)
+except Refused:
+    refused = 'refused'
+check_that('section 5, 2', refused, 'refused')
 print(f'{good} agree, {bad} differ')
 raise SystemExit(bad > 0)

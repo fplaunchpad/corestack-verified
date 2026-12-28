@@ -133,3 +133,5 @@ Found by the author of the second program, and settled on 28 December 2026. They
 3. **ET grids** of days or months outside the years of the input are allowed and not used. Each kind has 1 to 1,000,000 cells, also if it has no grid.
 4. **`day 0`** is 1 July of a year from 1900 to 2100.
 5. **An archive** has values from 0 to 10,000,000 µm, or `M`. Its grid and the area have whole numbers from -2,000,000,000 to 2,000,000,000, `dx` and `dy` are from 1 to 1,000,000,000, and `nx` and `ny` from 1 to 1,000,000, with nx × ny cells for each day. `have` and `want` have at most 20,000 days. An area with west above east or south above north is refused.
+6. **A day that comes twice** in `have` and at the same places in `want` is accepted. Only the comparison day by day counts.
+7. **Refused comes first.** An archive with a value out of range is refused, whatever step 2 would answer.

@@ -143,6 +143,7 @@ def check_maps(maps, grid, inside, areas, gap, years, join, least):
     refuse_unless(len(maps) >= 1, 'no map')
     rows = len(maps[0])
     columns = len(maps[0][0]) if rows else 0
+    refuse_unless(1 <= rows <= 50_000 and 1 <= columns <= 50_000, 'rows or columns of a map')
     for m in maps + [inside]:
         refuse_unless(len(m) == rows and all(len(row) == columns for row in m),
                       'maps do not fit together')
@@ -193,11 +194,12 @@ def flood(start, wet, join):
 
 def bodies_of(wet, join, least):
     """The bodies in order, each a sorted list of (row, column)."""
-    found = []
+    found, done = [], set()
     for p in sorted(wet):
+        if p in done:
+            continue                      # p is in a body that is found already
         body = sorted(flood(p, wet, join))
-        if body[0] != p:
-            continue                      # p is not the first pixel of its body
+        done.update(body)
         if len(body) < least:
             note('body: too few pixels')
         else:
@@ -224,8 +226,9 @@ def ring_sums(ring):
         A += t
         X += (x1 + x2) * t
         Y += (y1 + y2) * t
-    if A == 0 and (X, Y) != (0, 0):
-        note('outline: a ring with A = 0 and X or Y not 0')
+    if A == 0:
+        note('outline: a ring with A = 0 adds nothing')
+        return A, A, A
     if A < 0:
         note('outline: a ring turned round')
         A, X, Y = -A, -X, -Y
@@ -262,7 +265,7 @@ def outline(parts):
     # only an outline that crosses itself can have its centre out there
     if not (abs(centre[0]) <= 180 * 10**9 and abs(centre[1]) <= 60 * 10**9):
         note('outline: centre out of range')
-        raise Refused('centre out of range')
+        raise Refused('a corner out of range')
     kx, ky = scales(Fraction(centre[1], 10**9))
     note('outline: centre and area')
     return centre, nearest(A / 2 * kx * ky / 100)
@@ -284,27 +287,26 @@ NUMBER = re.compile(r'[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?')
 
 def stored_area(stored):
     """Whole cm2 of a stored area in hectares, or None when it is not a number.
-    A float is the binary fraction that it is."""
+    A float is taken by its shortest decimal text, which is its repr."""
     if stored is None:
         note('stored: none')
         return None
-    if isinstance(stored, str):
-        text = stored.strip(' ')
-        if not NUMBER.fullmatch(text):
-            note('stored: not a number')
-            return None
-        mantissa, _, exponent = text.lower().partition('e')
-        value, exponent = Decimal(mantissa), int(exponent or 0)
-        size = value.adjusted() + exponent     # the place of the first digit
-        if value == 0 or size < -20:
-            return 0                           # far below half a cm2
-        if size > 20:
-            return 10**20 if value > 0 else -10**20      # far out of range
-        return nearest(Fraction(value) * Fraction(10)**exponent * 10**8)
-    if isinstance(stored, float) and (stored != stored or stored in (float('inf'), -float('inf'))):
+    text = stored if isinstance(stored, str) else repr(stored)
+    if len(text) > 40:
+        note('stored: more than 40 characters')
+        return None
+    text = text.strip(' ')
+    if not NUMBER.fullmatch(text):
         note('stored: not a number')
         return None
-    return nearest(Fraction(stored) * 10**8)
+    mantissa, _, exponent = text.lower().partition('e')
+    value, exponent = Decimal(mantissa), int(exponent or 0)
+    size = value.adjusted() + exponent         # the place of the first digit
+    if value == 0 or size < -20:
+        return 0                               # far below half a cm2
+    if size > 20:
+        return 10**20 if value > 0 else -10**20          # far out of range
+    return nearest(Fraction(value) * Fraction(10)**exponent * 10**8)
 
 
 def area_for_zone(stored, shape_area, prefer):

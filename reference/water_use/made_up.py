@@ -2,7 +2,8 @@
 
     python made_up.py SEED [COUNT] [FILE]
 
-Makes COUNT pixels (default 1000) of 1 to 8 crop years, prints how often each branch and
+Makes COUNT pixels (default 1000) of 1 to 100 crop years, most with
+at most 8, prints how often each branch and
 status is reached and how near a half GPP comes, and writes the cases with their answers
 to FILE, one JSON object in a line. G and margin are written with 30 decimals. A name with
 count 0 was not reached.
@@ -42,7 +43,8 @@ def values(r, name, p, wild):
 def case(r):
     p, wild = r.choice([0, 0, 0.1, 0.3, 0.8]), r.choice([0, 0.05, 0.3])
     years = []
-    for _ in range(r.randint(1, 8)):
+    count = r.randint(1, 8) if r.random() < 0.98 else r.choice([99, 100, 101])
+    for _ in range(count):
         q = 1 if r.random() < 0.05 else p       # a year without any data
         y = {k: values(r, k, q, wild) for k in LISTS}
         y['kind'] = r.choice([M, 0, 11, 13, 17, 255, r.randint(0, 255)]
@@ -51,6 +53,11 @@ def case(r):
             y['aet'][r.randint(0, 3)], y['pet'][r.randint(0, 3)] = 2500, 5000
             i = r.randint(0, 3)
             y['aet'][i], y['pet'][i] = r.choice([(2500, 5000), (2501, 5000), (50_001, 100_000)])
+        if r.random() < 0.05:                   # G is 155641.5 at place 3
+            y['kind'] = 6
+            for k, v in dict(ndvi=1_000_000, sun=3125, warm=280_000, cold=290_000,
+                             damp=2_000_000, press=100_000).items():
+                y[k][2] = v
         years.append(y)
     a = {k: r.choice([ARGS[k], ARGS[k], low, high, r.randint(low, high)])
          for k, (low, high) in RANGES.items()}
