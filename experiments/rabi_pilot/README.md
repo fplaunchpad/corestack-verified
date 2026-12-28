@@ -91,7 +91,7 @@ The division fixed in the protocol was the one in which B did worst (134 of 134 
 
 **What follows**
 
-- **A model trained on some surveyed fields finds the errors of the map at about twice the rate of chance** in Uttar Pradesh, and nearly that in Bihar. This holds for Sentinel and for TESSERA.
+- **A model trained on some surveyed fields finds the errors of the map at about twice the rate of chance** (but see the correction below) in Uttar Pradesh, and nearly that in Bihar. This holds for Sentinel and for TESSERA.
 - **TESSERA does as well as a full Sentinel series, and we do not see that it does better.** It gets there without choosing bands, months or a cloud mask.
 - **Disagreement of versions 3 and 4 is no guide to the errors of version 4** in Bihar and Uttar Pradesh: it finds fewer than chance.
 - **TESSERA trained on the map, without a survey, gives up much of this.** The labels matter.
@@ -99,6 +99,26 @@ The division fixed in the protocol was the one in which B did worst (134 of 134 
 - In Odisha 85% of the fields count as errors, all rankings are near the ceiling, and the map and the survey probably mean different things by a crop. Nothing should be read from it.
 
 The other tables (all fields, map v3, regions held out) are printed by `errors.py`.
+
+## Correction: the simplest rule does as well as these rankings
+
+`class_first.py`, 28 December 2026, not in a protocol. In Uttar Pradesh 763 of the 938 errors are fields that the map calls fallow and the survey found cropped. **Visiting the map's fallow fields first, without any model, finds 192 errors in 250 visits: as many as the ranking by TESSERA above.** We had not compared with it. The ranking was also a poor one, as it gave cropped and fallow equal weight and so did not know how often the map is wrong in each class. Errors among 250, mean of five divisions:
+
+| | Uttar Pradesh | Bihar | Rajasthan |
+|---|---|---|---|
+| the map's fallow fields: how many, how many wrong | 995, 77% | 111, 55% | 76, 84% |
+| its cropped fields | 1688, 10% | 533, 17% | 763, 1% |
+| random | 87 | 59 | 22 |
+| **the class with more errors first, no model** | **192** | **85** | **67** |
+| TESSERA, as ranked above | 192 | 97 | 63 |
+| TESSERA, with the true shares of the classes | 231 | 105 | 70 |
+| full Sentinel, with the true shares | 227 | 107 | 67 |
+| position, with the true shares | 218 | 75 | 66 |
+
+- Ranked with the true shares, TESSERA and Sentinel find about 40 errors more than the simplest rule in Uttar Pradesh and 20 more in Bihar. No interval was worked out. In Uttar Pradesh position alone is not far behind.
+- "Twice the rate of chance" above is true, and most of it comes from the class of the map and not from the images.
+- In the season test, the same weak ranking was used for both winters. Its area under the ROC curve does not use the map and does not change.
+- In the surveyed fields of Uttar Pradesh the map calls many cropped fields fallow. As we do not know how the fields were chosen, this is no accuracy of the map.
 
 ## Does the right winter do better?
 
@@ -127,7 +147,7 @@ One wrong winter was tried. Years also differ in rain, clouds and images.
 
 ## Limits
 
-- The survey's dates are not documented. Wheat is greenest in February 2022, which fits rabi 2021-22. Other winters were not compared.
+- The data set has no dates. IDinsight's page of October 2022 says that the plots were visited in May of that year ([source](https://avpn.asia/event/agrifieldnet-india-challenge/)), which fits rabi 2021-22, and so does wheat that is greenest in February 2022. A paper on the same fields takes the winter before.
 - How fields were chosen is not known, so no figure here is the accuracy of a map over an area.
 - Classes 9, 10 and 11 (single non-kharif, double, triple or perennial) are a stand-in for "cropped in rabi". Sugarcane and rice do not fit well.
 - Densest squares were chosen for TESSERA, without looking at the crop.
@@ -142,7 +162,7 @@ One wrong winter was tried. Years also differ in rain, clouds and images.
 
 ## Plan, not run
 
-1. How few surveyed fields are enough to find the errors of a map in a new district? Rankings by a model from 25 to 1,000 fields, near and far, against random checking. To be written down first.
+1. How few surveyed fields are enough to find the errors of a map? Written down in [protocol_fields.md](protocol_fields.md): the visits for learning are counted, and the rule to beat is the simplest one.
 2. A person looks at the first 20 fields of D in each region without knowing the ranking: errors of the map or of the survey?
 3. B+ fixed in a protocol before a survey that we have not seen.
 4. Learning curves with 25 to 500 fields. The first ones (25 to 150, Uttar Pradesh) are too noisy to rank anything.
