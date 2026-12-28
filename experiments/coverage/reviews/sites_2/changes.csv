@@ -1,0 +1,62 @@
+number,kind,where,compiles,stopped_by,input,wrong_result,right_result
+1,a,east and south exchanged [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,"3 by 3 pixels of 30 m, 100 cm lower to the south in each row","east and south sizes differ, 30 m and 60 m: aspect of (1,2)","aspect of (2,1)"
+2,a,a single neighbour counts as two pixels away [aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,"1 by 2 columns, 2 rows: heights 200 100 / 100 0","45,000 with a half of one fall",one neighbour runs over one pixel
+3,a,all rows have the ground of row 0 [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,"2 rows, ground 30 m and 60 m in the rows",row 1 with the ground of row 0,row 1 with its own
+4,a,"heights above 9,000 m refused [aspect_laws.ml aspect_plain.ml aspect_spec.ml]",not all,proof in aspect_laws.ml,"one height of 9,500 m",refused 24,answered
+5,a,pixels under 2 m refused [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,a pixel of 1.5 m,refused 22,answered
+6,a,falls of 1 cm are flat [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,"3 by 3 pixels of 30 m, a fall of 1 cm to the east",8 flat,"2, 90000"
+7,a,-99.99 m is a missing height [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,proof in aspect_laws.ml,"3 by 3 pixels of 30 m, middle at -99.99 m, 90 m in the west and 105 m below 0 in the east",9 missing,"2, sure, 90000"
+8,a,sure only 10^-8 of a degree from a half step [bounds_spec.ml quarter_code.ml],yes,examples (Lean was not asked),"fall (1, 114591)","sure 0, aspect 0","sure 1, aspect 1"
+9,a,sure too soon: the error of a sine is taken as 1 unit [bounds_spec.ml quarter_code.ml],yes,runner_test (Lean was not asked),fall 14992/470867 to 54227/996979,30344 sure,30343 not sure
+10,a,a value of -1 is missing [layout_laws.ml pixel_code.ml pixel_spec.ml plain.ml],not all,proof in layout_laws.ml,"question 1, values -0.000001 and 1",count 1,count 2
+11,a,more than 10^8 pixels refused [layout_laws.ml plain.ml question_code.ml question_spec.ml],not all,proof in refusal_laws.ml,"question 1, n = 200,000,000",refused 10,answered
+12,a,weights above 10^11 refused [plain.ml question_code.ml question_spec.ml],not all,proof in refusal_laws.ml,"question 1, weight 2*10^11",refused 11,answered
+13,a,0 is a value in the last soil map of a site [plain.ml question_spec.ml],not all,proof in layout_laws.ml,"question 5, available water 0 and 1 with weights 2 and 1",missing,150
+14,a,with turned a 0 can win [layout_laws.ml plain.ml question_code.ml question_spec.ml],not all,proof in layout_laws.ml,"question 2, table 6, after, zero missing, codes 0 0 4",missing,4
+15,a,Sandy loam and Loamy sand exchanged [names_laws.ml names_plain.ml names_spec.ml],not all,proof in winner_laws.ml,"question 3, subsoil all 11",Loamy sand,Sandy loam
+16,a,U+00A0 is a blank too [codes_laws.ml codes_plain.ml codes_spec.ml names_laws.ml],not all,proof in codes_laws.ml,"question 6, name behind U+00A0",known,refused 33
+17,a,Cropland without code 11 [names_plain.ml names_spec.ml],not all,proof in names_laws.ml,"question 6, land, Cropland",code 11 has mark 0,code 11 has mark 1
+18,a,class 6 of water has 25 mm [names_plain.ml names_spec.ml],not all,proof in winner_laws.ml,"question 3, available water all 6",25,15
+19,a,"maps wider than 30,000 refused [aspect_code.ml aspect_plain.ml aspect_spec.ml]",not all,proof in aspect_laws.ml,"question 7, 2 by 40,000",refused 20,answered
+20,a,wrong values before wrong weights [plain.ml question_code.ml question_spec.ml],not all,proof in refusal_laws.ml,"question 1, weight 0 and value 10^13+1",refused 12,refused 11
+1,b,east and south exchanged [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,"contract in build.sh, law the_falls","3 by 3 pixels of 30 m, 100 cm lower to the south in each row","east and south sizes differ, 30 m and 60 m: aspect of (1,2)","aspect of (2,1)"
+2,b,a single neighbour counts as two pixels away [aspect_plain.ml aspect_spec.ml],not all,"contract in build.sh, law the_falls","1 by 2 columns, 2 rows: heights 200 100 / 100 0","45,000 with a half of one fall",one neighbour runs over one pixel
+3,b,all rows have the ground of row 0 [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,"contract in build.sh, law the_falls","2 rows, ground 30 m and 60 m in the rows",row 1 with the ground of row 0,row 1 with its own
+4,b,"heights above 9,000 m refused [aspect_laws.ml aspect_plain.ml aspect_spec.ml]",not all,"contract in build.sh, law order_of_directions","one height of 9,500 m",refused 24,answered
+5,b,pixels under 2 m refused [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,"contract in build.sh, law order_of_directions",a pixel of 1.5 m,refused 22,answered
+6,b,falls of 1 cm are flat [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],not all,"contract in build.sh, law pixels_without_a_direction","3 by 3 pixels of 30 m, a fall of 1 cm to the east",8 flat,"2, 90000"
+7,b,-99.99 m is a missing height [aspect_code.ml aspect_laws.ml aspect_plain.ml aspect_spec.ml],yes,nothing,"3 by 3 pixels of 30 m, middle at -99.99 m, 90 m in the west and 105 m below 0 in the east",9 missing,"2, sure, 90000"
+8,b,sure only 10^-8 of a degree from a half step [bounds_spec.ml quarter_code.ml],yes,examples (Lean was not asked),"fall (1, 114591)","sure 0, aspect 0","sure 1, aspect 1"
+9,b,sure too soon: the error of a sine is taken as 1 unit [bounds_spec.ml quarter_code.ml],yes,runner_test (Lean was not asked),fall 14992/470867 to 54227/996979,30344 sure,30343 not sure
+10,b,a value of -1 is missing [layout_laws.ml pixel_code.ml pixel_spec.ml plain.ml],yes,runner_test,"question 1, values -0.000001 and 1",count 1,count 2
+11,b,more than 10^8 pixels refused [layout_laws.ml plain.ml question_code.ml question_spec.ml],not all,"contract in build.sh, law limits_of_sizes","question 1, n = 200,000,000",refused 10,answered
+12,b,weights above 10^11 refused [plain.ml question_code.ml question_spec.ml],not all,"contract in build.sh, law limits_of_pixels","question 1, weight 2*10^11",refused 11,answered
+13,b,0 is a value in the last soil map of a site [plain.ml question_spec.ml],not all,"contract in build.sh, law maps_of_a_site","question 5, available water 0 and 1 with weights 2 and 1",missing,150
+14,b,with turned a 0 can win [layout_laws.ml plain.ml question_code.ml question_spec.ml],not all,"contract in build.sh, law maps_of_soil","question 2, table 6, after, zero missing, codes 0 0 4",missing,4
+15,b,Sandy loam and Loamy sand exchanged [names_laws.ml names_plain.ml names_spec.ml],not all,"contract in build.sh, law subsoil_names_1","question 3, subsoil all 11",Loamy sand,Sandy loam
+16,b,U+00A0 is a blank too [codes_laws.ml codes_plain.ml codes_spec.ml names_laws.ml],not all,"contract in build.sh, law commas_and_blanks","question 6, name behind U+00A0",known,refused 33
+17,b,Cropland without code 11 [names_plain.ml names_spec.ml],not all,"contract in build.sh, law land_codes","question 6, land, Cropland",code 11 has mark 0,code 11 has mark 1
+18,b,class 6 of water has 25 mm [names_plain.ml names_spec.ml],not all,"contract in build.sh, law water_in_mm","question 3, available water all 6",25,15
+19,b,"maps wider than 30,000 refused [aspect_code.ml aspect_plain.ml aspect_spec.ml]",not all,"contract in build.sh, law order_of_directions","question 7, 2 by 40,000",refused 20,answered
+20,b,wrong values before wrong weights [plain.ml question_code.ml question_spec.ml],not all,"contract in build.sh, law order_of_pixels","question 1, weight 0 and value 10^13+1",refused 12,refused 11
+21,b,after the 60: a value of -9999 is missing [layout_laws.ml pixel_code.ml pixel_spec.ml plain.ml],yes,nothing,"question 1, values -9999 and 1, median",1; count 1,-4999; count 2
+1,code,"run.ml: from pixel 100,001 on flat [run.ml]",yes,nothing,"317 by 317 pixels falling east, pixel 100,001",8 flat,"2, sure, 90000"
+2,code,run.ml: the first line is left out [run.ml],yes,examples,any map,no first line,0 and a line feed
+3,code,run.ml: files of 8 million bytes and more lose the end [run.ml],yes,runner_test,"question 1, 1,000,000 values",refused 2,figures
+4,code,run.ml: `-1` as an answer becomes `-` [run.ml],yes,nothing,none: no question has the single line -1,the same,the same
+5,code,sector limit 12 a <= 5 b instead of 5 a <= 2 b [aspect_code.ml],not all,proof in aspect_code.ml,"fall (5, 12)",north,north-east
+6,code,neighbour west of column 0 is the last of the row above [aspect_code.ml],not all,proof in aspect_code.ml,"any map, column 0",the west neighbour is the last pixel of the row above,none
+7,code,next goes past the last pixel of a row [aspect_code.ml],not all,proof in aspect_code.ml,any map,one pixel of each row is not written,all
+8,code,best_of: among equals the higher code [class_code.ml],not all,proof in class_code.ml,"question 2, codes 1 and 2",2,1
+9,code,percentile: r is that of the place before [percent_code.ml],not all,proof in percent_code.ml,"question 1, values 10 20 30 40, p 5",other value,11.5
+10,code,weave: the place at the middle goes to the lower half [order_code.ml],not all,proof in order_code.ml,"question 1, values in no order",wrong order,percentile
+11,code,mean divides by the number of pixels [pixel_code.ml],not all,proof in pixel_code.ml,"question 1, values 1 and missing",mean 0.5,mean 1
+12,code,smallest value begins with 0 [pixel_code.ml],not all,proof in pixel_code.ml,"question 1, value 5",smallest 0,5
+13,code,the first value of a map is not looked at [question_code.ml],not all,proof in question_code.ml,"question 1, first value 10^13+1",answered,refused 12
+14,code,"a text of 10,000 characters is too long [answer_code.ml]",not all,proof in answer_code.ml,"question 6, text of 10,000 signs",refused 30,answered
+15,code,the sixth byte of a number is lost [pixel_code.ml],not all,proof in pixel_code.ml,a value of 2^50,refused or another number,as written
+16,code,settle without the test below [quarter_code.ml],not all,proof in quarter_code.ml,a direction below the first guess,one step too low,nearest
+17,code,"sure from the table is always given, also from the bounds [quarter_code.ml]",not all,proof in quarter_code.ml,fall 14992/470867 to 54227/996979,sure 1,sure 0
+18,code,"aspect of the west quarter is one step too large at 90,000 [aspect_code.ml]",not all,proof in aspect_code.ml,"fall (-1, 10^9)",359999,0
+19,code,a refused map gives reason 1 always [program.ml],not all,proof in program.ml,"question 7, side of 0.5 m",refused 21,refused 22
+20,code,heavy weights: the lightest 1 is not counted [class_code.ml],not all,proof in class_code.ml,"question 2, codes 1 1 2 2 2 with weights 1",none,2
