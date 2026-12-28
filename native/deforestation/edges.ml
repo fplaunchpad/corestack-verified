@@ -1,4 +1,5 @@
-(* The 30 examples of section 9 and the points that were left open, run by the proved code. *)
+(* The 30 examples of section 9 the points that were left open, and the
+   ends of the ranges of section 2, run by the proved code. *)
 open Risk_spec
 
 let failed = ref 0
@@ -128,4 +129,30 @@ let () =
   check "point 5" (match risk (map [[1; 1; 1; -1; 0; 25; 123_456_789; 0]; [0; -5; 9; 9; 9; -1; -1; -1]]) with Risk _ -> true | _ -> false);
   check "no pixel" (match risk (map []) with Bad_input -> true | _ -> false)
 
-let () = if !failed > 0 then exit 1 else print_endline "edges: the 30 examples and the open points agree"
+(* Section 2: both ends of every range, and the first number beyond. No law can say that these
+   numbers are the right ones. *)
+let () =
+  let status m = match risk m with Bad_input -> 1 | No_loss -> 2 | Risk _ -> 0 in
+  let lost = lost_at 25 in
+  let expect name good l = List.iter (fun (v, m) -> check (Printf.sprintf "%s %d" name v) (status m = if good then 0 else 1)) l in
+  let each values f = List.map (fun v -> v, f v) values in
+  let with_place k v = map [lost; List.mapi (fun j x -> if j = k then v else x) [1; 7; 1; 1; 1; 30; 30; 30]] in
+  let without_forest k v = map [lost; List.mapi (fun j x -> if j = k then v else if j = k - 3 then 0 else x) [1; 7; 1; 1; 1; 30; 30; 30]] in
+  expect "gap" true (each [0; 1; 2] (fun gap -> map ~gap [lost])); expect "gap" false (each [-1; 3] (fun gap -> map ~gap [lost]));
+  expect "ahead" true (each [1; 100] (fun ahead -> map ~ahead [lost])); expect "ahead" false (each [-1; 0; 101] (fun ahead -> map ~ahead [lost]));
+  expect "third year" true (each [2002; 2100] (fun y -> map ~years:(2000, 2001, y) [lost])); expect "third year" false (each [2001; 2101] (fun y -> map ~years:(2000, 2001, y) [lost]));
+  expect "second year" false (each [1999; 2000] (fun y -> map ~years:(2000, y, 2010) [lost]));
+  expect "division" true (each [0; 999] (with_place 1)); expect "division" false (each [-1; 1000] (with_place 1));
+  expect "inside" false (each [-1; 2] (with_place 0));
+  List.iter (fun k ->
+    expect (Printf.sprintf "distance %d" (k - 4)) true (each [25; 100_000] (with_place k)); expect (Printf.sprintf "distance %d" (k - 4)) false (each [0; 24; 100_001] (with_place k));
+    expect (Printf.sprintf "distance %d without forest" (k - 4)) true (each [0] (without_forest k));
+    expect (Printf.sprintf "distance %d without forest" (k - 4)) false (each [-1; 25] (without_forest k))) [5; 6; 7];
+  List.iter (fun k -> expect (Printf.sprintf "state %d" (k - 1)) true (each [-1] (with_place k)); expect (Printf.sprintf "state %d" (k - 1)) false (each [-2; 2] (with_place k))) [2; 3; 4];
+  (* The most pixels, all outside, so that there is no loss. *)
+  let many n =
+    let a = (Iarray.init : int -> local_ (int -> int) -> int iarray) n (fun _ -> 0) in
+    { inside = a; division = a; s1 = a; s2 = a; s3 = a; d1 = a; d2 = a; d3 = a; year1 = 1; year2 = 2; year3 = 3; gap = 0; ahead = 1 } in
+  check "most pixels" (status (many 16_777_216) = 2); check "one pixel too many" (status (many 16_777_217) = 1)
+
+let () = if !failed > 0 then exit 1 else print_endline "edges: the 30 examples, the open points and the ends of the ranges agree"

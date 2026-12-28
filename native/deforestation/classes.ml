@@ -103,3 +103,41 @@ let rec (first_limit_first @ total) (far : int) (d : {d : int | 25 <= d}) (i : {
 let (class_is_first @ total) (far : int) (d : {d : int | 25 <= d && d < far}) (j : {j : int | 1 <= j && j <= 29}) :
     {u : unit | 2 <= class_of far d && reaches far (class_of far d - 1) d && (if j < class_of far d - 1 then not (reaches far j d) else true)} =
   ghost_ (class_of_def far d; first_limit_range far d 1; first_limit_first far d 1 j)
+
+(* {2 The limits in the words of the rule}  Limit 0 is N, limit 29 is 25, and each limit is the same
+   fraction of the one before. Together they leave no other limits. *)
+
+let rec (power_rises @ total) (x : {x : Bigint.t | 0Z <= x}) (y : {y : Bigint.t | x < y}) (e : {e : int | 1 <= e}) :
+    {u : unit | 0Z <= power x e && power x e < power y e} =
+  ghost_ (power_def x e; power_def y e;
+    if e = 1 then begin power_def x 0; power_def y 0 end else begin
+      power_rises x y (e - 1);
+      let p = power x (e - 1) in
+      let q = power y (e - 1) in
+      let _ : {u : unit | Bigint.mul x p <= Bigint.mul x q} = () in
+      let _ : {u : unit | Bigint.mul x q < Bigint.mul y q} = () in
+      ()
+    end)
+[@@decreases let e : int = e in e]
+
+let (both_ends @ total) (far : {far : int | 0 <= far}) (d : {d : int | 0 <= d}) :
+    {u : unit | reaches far 0 d = (far <= d) && reaches far 29 d = (25 <= d)} =
+  ghost_ (reaches_def far 0 d; reaches_def far 29 d; power_def 25Z 0; power_def (Bigint.of_int far) 0;
+    let x = Bigint.of_int d in
+    let n = Bigint.of_int far in
+    (if far <= d then power_grows n x 29 else power_rises x n 29);
+    if 25 <= d then power_grows 25Z x 29 else power_rises x 25Z 29)
+
+(* What d^29 is compared with, so the 29th power of a limit: from one limit to the next it changes by
+   the factor 25 / N, for every limit. *)
+let (even_steps @ total) (far : int) (d : int) (i : {i : int | 0 <= i && i <= 28}) :
+    {u : unit | reaches far i d = (power (Bigint.of_int d) 29 >= limit far i)
+      && Bigint.mul (limit far (i + 1)) (Bigint.of_int far) = Bigint.mul (limit far i) 25Z} =
+  ghost_ (reaches_def far i d; limit_def far i; limit_def far (i + 1);
+    let n = Bigint.of_int far in
+    power_def n (29 - i); power_def 25Z (i + 1);
+    let p = power n (28 - i) in
+    let q = power 25Z i in
+    let _ : {u : unit | limit far i = Bigint.mul (Bigint.mul n p) q} = () in
+    let _ : {u : unit | limit far (i + 1) = Bigint.mul p (Bigint.mul 25Z q)} = () in
+    ())

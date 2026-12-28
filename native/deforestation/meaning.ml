@@ -72,6 +72,76 @@ let rec (table_has @ total) (s : stage) (r : {r : int | 0 <= r && r < 30_000}) (
     if r = 29_999 then begin table_def s 30_000; listed_def e (table s 30_000) end else table_has s (r + 1) e)
 [@@decreases let r : int = r in 30_000 - r]
 
+(* The regions of the prediction rise as well, and a region is among them when it has a pixel. *)
+let[@def] rec spots_rise (r : int) (l : spot list) =
+  match l with [] -> true
+  | h :: t -> r <= number h.in_class h.in_division && number h.in_class h.in_division < 30_000 && spots_rise (number h.in_class h.in_division + 1) t
+
+let (spots_rise_from @ total) (r : int) (q : {q : int | r <= q}) (l : {l : spot list | spots_rise q l}) : {u : unit | spots_rise r l} =
+  ghost_ (spots_rise_def r l; spots_rise_def q l)
+
+let rec (asked_rises @ total) (s : stage) (r : {r : int | 0 <= r && r <= 30_000}) : {u : unit | spots_rise r (spots s r)} =
+  ghost_ (spots_def s r; spots_rise_def r (spots s r);
+    if r = 30_000 then () else begin region_back r; asked_rises s (r + 1); spots_rise_from r (r + 1) (spots s (r + 1)) end)
+[@@decreases let r : int = r in 30_000 - r]
+
+let[@def] rec spot_listed (e : spot) (l : spot list) =
+  match l with [] -> false | h :: t -> (h.in_class = e.in_class && h.in_division = e.in_division && h.pixels = e.pixels) || spot_listed e t
+
+let rec (asked_has @ total) (s : stage) (r : {r : int | 0 <= r && r < 30_000}) (e : spot) :
+    {u : unit | spot_listed e (spots s r) = (let q = number e.in_class e.in_division in
+      r <= q && q < 30_000 && class_in q = e.in_class && division_in q = e.in_division && 1 <= pixels_of s q && e.pixels = pixels_of s q)} =
+  ghost_ (spots_def s r; spot_listed_def e (spots s r); region_back r; let q = number e.in_class e.in_division in
+    number_def e.in_class e.in_division; class_in_def q; division_in_def q; class_in_def r; division_in_def r;
+    if r = 29_999 then begin spots_def s 30_000; spot_listed_def e (spots s 30_000) end else asked_has s (r + 1) e)
+[@@decreases let r : int = r in 30_000 - r]
+
+(* The lines with the densities are those regions, one by one. *)
+let[@def] rec same_regions (l : spot list) (o : outcome list) =
+  match l, o with
+  | [], [] -> true
+  | h :: t, g :: u -> h.in_class = g.o_class && h.in_division = g.o_division && h.pixels = g.o_pixels && same_regions t u
+  | _ -> false
+
+let rec (line_for_each @ total) (s : stage) (x : Real.t) (r : {r : int | 0 <= r && r <= 30_000}) (o : {o : outcome list | are_outcomes s x r o}) :
+    {u : unit | same_regions (spots s r) o} =
+  ghost_ (spots_def s r; are_outcomes_def s x r o; same_regions_def (spots s r) o;
+    if r = 30_000 then ()
+    else if 1 <= pixels_of s r then (match o with h :: t -> line_for_each s x (r + 1) t | [] -> ())
+    else line_for_each s x (r + 1) o)
+[@@decreases let r : int = r in 30_000 - r]
+
+(* {1 Section 7: in proportion to the rates} *)
+
+(* The densities [d] and [e] are in the proportion of the rates [l / a] and [k / b]: d * k/b = e * l/a. *)
+let[@def] proportional (d : Real.t) (l : int) (a : int) (e : Real.t) (k : int) (b : int) : bool @ ghost = ghost_ (
+  if 1 <= a && 1 <= b then
+    Real.mul d (Real.of_fraction (Bigint.of_int k) (Bigint.of_int b)) === Real.mul e (Real.of_fraction (Bigint.of_int l) (Bigint.of_int a))
+  else false)
+
+(* Two regions that are not full have exact densities in proportion to their rates, and a rate of 0
+   gives 0. With the sum and the limit P this leaves no other densities. *)
+let (in_proportion @ total) (x : {x : Real.t | Real.le (Real.of_bigint 0Z) x}) (l : {l : int | 0 <= l}) (a : {a : int | 1 <= a}) (k : {k : int | 0 <= k}) (b : {b : int | 1 <= b}) :
+    {u : unit | (exact x l a === Real.of_bigint 625_000_000Z || exact x k b === Real.of_bigint 625_000_000Z || proportional (exact x l a) l a (exact x k b) k b)
+      && (l <> 0 || exact x l a === Real.of_bigint 0Z)} =
+  ghost_ (exact_def x l a; exact_def x k b; proportional_def (exact x l a) l a (exact x k b) k b;
+    let f = Real.of_fraction (Bigint.of_int l) (Bigint.of_int a) in
+    let g = Real.of_fraction (Bigint.of_int k) (Bigint.of_int b) in
+    let _ : {u : unit | Real.mul (Real.mul x f) g === Real.mul (Real.mul x g) f} = () in
+    ())
+
+(* Of two regions, the one with the higher rate gets no less. *)
+let (higher_rate @ total) (x : {x : Real.t | Real.le (Real.of_bigint 0Z) x}) (l : {l : int | 0 <= l}) (a : {a : int | 1 <= a}) (k : {k : int | 0 <= k})
+    (b : {b : int | 1 <= b && Bigint.mul (Bigint.of_int l) (Bigint.of_int b) <= Bigint.mul (Bigint.of_int k) (Bigint.of_int a)})
+    (d : {d : int | down (exact x l a) d}) (e : {e : int | down (exact x k b) e}) : {u : unit | d <= e} =
+  ghost_ (exact_def x l a; exact_def x k b; down_def (exact x l a) d; down_def (exact x k b) e;
+    let f = Real.of_fraction (Bigint.of_int l) (Bigint.of_int a) in
+    let g = Real.of_fraction (Bigint.of_int k) (Bigint.of_int b) in
+    let _ : {u : unit | Real.le f g} = () in
+    let _ : {u : unit | Real.le (Real.mul x f) (Real.mul x g)} = () in
+    let _ : {u : unit | Real.lt (Real.of_bigint (Bigint.of_int d)) (Real.of_bigint (Bigint.add (Bigint.of_int e) 1Z))} = () in
+    ())
+
 (* {1 Section 7: the amount is all the room} *)
 
 let[@def] rec all_full (x : Real.t) (p : share list) : bool @ ghost = ghost_ (

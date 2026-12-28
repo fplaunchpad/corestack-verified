@@ -7,7 +7,7 @@ export VOX=${VOX:-$PWD/../.tools/vox/_install/bin/ocamlopt}; voxc=$PWD/areas/vox
 vox=../.tools/vox/verification/library
 trusted="vox_sequence vox_int_sequence vox_iarray borrow_iarray vox_real"
 library="values fill by_key"
-own="risk_spec spreading lines threshold classes tables stage risk laws meaning"
+own="risk_spec spreading lines threshold classes tables stage risk laws meaning totals"
 files=(); cmx=()
 for m in $trusted; do cp $vox/$m.ml $vox/$m.mli $out/; files+=($m.mli $m.ml); cmx+=($m.cmx); done
 for m in $library; do cp library/$m.ml $out/; done

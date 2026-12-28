@@ -3,9 +3,9 @@
 Pipeline D in Vox: from three maps of forest and the distances to its edge to the expected loss of every pixel, for the test and for the application. The rule in words is [rule.md](../../experiments/pipelines/D/rule.md).
 
 ```
-deforestation/build.sh               # checks the proofs, links the runner, runs the examples of section 9
-python3 deforestation/breaks.py      # 65 deliberate mistakes, each has to be rejected
-python3 deforestation/compare.py     # 2,000 random small maps against the rule in plain Python
+deforestation/build.sh               # checks the proofs, links the runner, runs the examples
+python3 deforestation/breaks.py      # 89 deliberate mistakes, each has to be found
+python3 deforestation/compare.py     # 2,000 random small maps against the rule in plain Python, and broken files
 python3 deforestation/speed.py 1000  # a made-up map of 12 million pixels with 1,000 divisions; needs numpy
 ```
 
@@ -30,7 +30,29 @@ The exact densities are defined by what they have to satisfy: a real number `x >
 | `Classes.class_is_first`, `class_falls`, `class_range` | the class is that of the first limit reached, never grows with the distance, and is from 1 to 30 |
 | `Meaning.bin_holds`, `least_place`, `Threshold.least_below`, `Laws.not_before` | what a bin holds, that the smallest distance is one of a lost pixel and none is smaller, and that no bin before is enough |
 | `Meaning.one_number`, `table_has`, `table_rises`, `one_division` | a region is a pair; the table has exactly the regions with a counted pixel, in order |
+| `Meaning.asked_has`, `asked_rises`, `line_for_each` | the same for the regions of the prediction, and the lines with the densities are those regions, one by one |
+| `Classes.both_ends`, `even_steps` | limit 0 is `N`, limit 29 is 25 m, and the 29th power changes by the same factor `25/N` from each limit to the next |
+| `Totals.threshold_in_words` | at least 99.5% of the losses are nearer than `N + 13`, and fewer nearer than `N - 12` |
+| `Totals.rate_steps`, `class_total` | a region has its own rate, or that of its class, or that of the class that stands in; the sums over the divisions are numbers of pixels of the class |
+| `Meaning.in_proportion`, `higher_rate` | exact densities below `P` are in proportion to the rates, a rate of 0 gives 0, and a higher rate gives no less |
 | `Tables.region_range` | `0 <= L <= A` |
+
+These are about a whole result and name the columns of the map, not the stages of the definition:
+
+| Law | |
+|---|---|
+| `Totals.lists_hold` | the `A`, `L` and pixels of the lists add up to the pixels with these states in `s1`, `s2` and `s3` |
+| `Totals.amounts` | `T` of the test is `P` for each pixel lost from `T2` to `T3`; `T` of the application is the whole part of `P * ahead *` (the sum of `L` in its table) `/ (T3 - T1)` |
+| `Totals.pixel_in_lists` | every pixel is in the lists with its division and the class of `d1`, `d2` or `d3`; its density is that of its line, 0 or -1, each where the rule says so |
+| `Totals.gap_kept` | when the table has a class, status 3 comes only with `gap` = 0, and no class of the table is one that `gap` prefers to a class that stands in. That this class is in the table itself is in `Totals.rate_steps` |
+
+## What can find a mistake in the definition
+
+The proof of the program compares it with the definition, so a mistake that is in both passes it. For `test_stage`, `application_stage` and `room` there is not even a second text, as the program runs the definition itself. The laws are what is left. `breaks.py` therefore plants 15 mistakes in the definition and in the program together, and expects a law to fail.
+
+A law cannot know that a number of the rule is the right one. The limits of section 2 are only stated, in the definition and in the program. For them there are the examples in `edges.ml`, with both ends of every range and the first number beyond. `breaks.py` plants 6 such mistakes: Vox accepts them, and the examples fail. The laws state `P`, 25 m, 99.5% and the 12 m of `N` a second time, so a slip in one place is found, but not a wrong reading of the rule.
+
+`class_of` is used by the laws of pixels as it is. What it means is in the laws of `Classes`.
 
 ## How the rounds find the answer
 
@@ -55,8 +77,8 @@ All rates get one denominator `d`, so a region has a whole weight `w = l * d / a
 | `lines.ml`, `tables.ml` | counts of each region in one pass, sums of a class, rates |
 | `spreading.ml` | section 7 for a list of regions |
 | `stage.ml`, `risk.ml` | one stage, and the whole |
-| `laws.ml`, `meaning.ml` | laws about every result that satisfies the definition, and about the definition |
-| `run.ml`, `edges.ml` | not proved: the runner, and the examples |
+| `laws.ml`, `meaning.ml`, `totals.ml` | laws about every result that satisfies the definition, about the definition, and about the result and the columns of the map |
+| `run.ml`, `edges.ml` | not proved: the runner, and the examples of section 9, the open points and the ends of the ranges |
 
 From the library: `values`, `fill` and `by_key`, unchanged.
 
@@ -86,7 +108,7 @@ The exit code is 0 for every status of the rule.
 ## Not proved, and not said
 
 - `run.ml`: reading, printing, writing. It also turns years that do not fit in 63 bits into years since the first.
-- That the order of the pixels does not matter. The definition counts and adds, but no law says it.
+- That the order of the pixels does not matter. The definition counts and adds, but no law says it. Nor does a law say that the values that are not read have no effect; `compare.py` fills them with numbers out of range.
 - That there is memory. `Fill.blank` stops the program when there is none, so `risk` is not total. `risk_with`, which is given an array, is.
 - Whether the distances are right, and everything else that the [boundary](../../experiments/pipelines/D/boundary.md) takes as given.
 - Trusted: the Vox compiler, Z3, the C code of `Bigint` and of the arrays, and the real numbers of `Vox_real`, which exist only in proofs.

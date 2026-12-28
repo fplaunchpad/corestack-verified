@@ -3,7 +3,9 @@
    Distances are in metres and areas in square millimetres. The section numbers are those of the
    rule. A sum or product that can leave 63 bits is written in [Bigint], and a fraction is a real
    number of [Vox_real]. Of this file the proved code runs only [room], [test_stage] and
-   [application_stage]. *)
+   [application_stage]. So the proof of the code cannot find a mistake in these three. For [room] the
+   existence of a level for every amount up to it, and [Meaning.full_room], leave no other number. For
+   the two stages the laws at the end of [Totals] name the columns of the map again. *)
 open Values
 module Real = Vox_real
 

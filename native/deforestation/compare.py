@@ -1,6 +1,7 @@
 """A test, not a proof: the rule once more in plain Python with exact fractions, on random small maps.
 
-compare.py [CASES] [SEED]. The regions fill in Python by sorting the rates, not by rounds."""
+compare.py [CASES] [SEED]. The regions fill in Python by sorting the rates, not by rounds. Some years
+lie at the ends of 64 bits. Files of a wrong length have to be refused with exit code 2."""
 import pathlib, random, struct, subprocess, sys
 from collections import Counter
 from fractions import Fraction as Q
@@ -85,6 +86,14 @@ def program(m):
     if at != len(data): res['length'] = len(data)
     return res
 
+def wrong_files():
+    """A file with a wrong length is refused: a message, exit code 2, and nothing printed or written."""
+    head = lambda n: struct.pack('<6q', n, 1, 2, 3, 0, 1)
+    for data in (b'', head(1)[:47], head(1), head(1) + bytes(31), head(1) + bytes(33), head(0) + b'x', head(-1) + bytes(32), head(1 << 40), head((1 << 63) - 1)):
+        (out/'case.bin').write_bytes(data); (out/'case.out').unlink(missing_ok=True)
+        r = subprocess.run([out/'run', out/'case.bin', out/'case.out'], capture_output=True, text=True)
+        if r.returncode != 2 or r.stdout or not r.stderr or (out/'case.out').exists(): sys.exit(f'a file of {len(data)} bytes is not refused: {r}')
+
 def case(g):
     n = g.choice([1, 2, 5, 12, 40, 150]); divs = g.choice([1, 2, 5]); top = g.choice([26, 40, 80, 300, 100_000])
     gone, unknown = g.random(), g.choice([0, 0, .1, .4])
@@ -98,16 +107,20 @@ def case(g):
         px.append([int(g.random() < .9), g.randrange(divs) if g.random() < .9 else 999] + [a[0], b[0], c[0], a[1], b[1], c[1]])
         if not px[-1][0]: px[-1][1:] = [g.randint(-9, 2000) for _ in range(7)]
     t = g.randint(-3000, 3000); y = [t, t + g.randint(1, 40)]; y.append(y[1] + g.randint(1, 60))
+    if g.random() < .1:         # years at the ends of 64 bits, and just outside 63
+        t = g.choice([-1 << 63, (1 << 63) - 1 - (y[2] - y[0]), (1 << 62) - g.randint(0, 80), -(1 << 62) - g.randint(0, 80)]); y = [t + v - y[0] for v in y]
+        if g.random() < .3: y[g.randrange(3)] = g.choice([-1 << 63, (1 << 63) - 1, 0])
     m = {'n': n, 'years': y, 'gap': g.randrange(3), 'ahead': g.choice([1, 1, 6, 30, 100]), 'pixels': px}
     if g.random() < .05:
         v = g.choice(px); v[g.randrange(8)] = g.choice([-2, -1, 2, 24, 1000, 100_001])
-    if g.random() < .03: m['years'][g.randrange(3)] += g.choice([-60, 60, 1])
-    if g.random() < .02: m['gap'] = g.choice([-1, 3])
-    if g.random() < .02: m['ahead'] = g.choice([0, 101])
+    if g.random() < .03: k = g.randrange(3); y[k] = max(-1 << 63, min((1 << 63) - 1, y[k] + g.choice([-60, 60, 1])))
+    if g.random() < .02: m['gap'] = g.choice([-1, 3, 1 << 62, -1 << 63])
+    if g.random() < .02: m['ahead'] = g.choice([0, 101, (1 << 63) - 1, (1 << 62) + 1])
     return m
 
 if __name__ == '__main__':
     cases = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
+    wrong_files()
     g = random.Random(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
     seen, full, stood_in = Counter(), 0, 0
     for i in range(cases):
@@ -118,4 +131,4 @@ if __name__ == '__main__':
             if st in a:
                 seen[st, a[st]['status']] += 1
                 for d in a[st].get('density', []): full += d[-1] == P; stood_in += d[0] != d[2]
-    print(cases, 'cases agree;', dict(seen), 'full regions', full, 'rates from another class', stood_in)
+    print('wrong files refused;', cases, 'cases agree;', dict(seen), 'full regions', full, 'rates from another class', stood_in)

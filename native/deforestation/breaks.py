@@ -1,8 +1,13 @@
-"""Apply one deliberate mistake at a time to the proved files. Vox has to reject each. Run build.sh first."""
-import pathlib, shutil, subprocess, sys, tempfile
+"""Apply one deliberate mistake at a time to the proved files. Vox has to reject each. Run build.sh first.
+
+B has one change each. PAIRS make the same mistake in the definition and in the program, so that the
+program still satisfies the definition: only a law can reject them, and the file of that law is given.
+TESTED are such pairs that no law can reject, as they change a number that the rule only states: Vox
+accepts them, and the examples of edges.ml have to fail."""
+import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).parent.resolve(); out = here.parent/'build'/'deforestation'
-FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning'.split()
+FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning totals'.split()
 B = [
  ('nothing changed', 'risk', 'open Values', 'open Values'),
  # inputs
@@ -78,25 +83,79 @@ B = [
  ('definition: a density need not be rounded down', 'risk_spec', 'Real.lt y (Real.of_bigint (Bigint.add (Bigint.of_int d) 1Z))', 'Real.lt y (Real.of_bigint (Bigint.add (Bigint.of_int d) 2Z))'),
  # laws that are not true
  ('law: rest is always 0', 'laws', '(p.rest = 0 || p.rest < movable s (Iarray.length s.within))', '(p.rest = 0)'),
+ ('law: a pixel has a density of another division', 'totals', 'has_density c g (item p.densities i)', 'has_density c (g + 1) (item p.densities i)'),
+ ('law: the steps between the limits are 24 / N', 'classes', '= Bigint.mul (limit far i) 25Z}', '= Bigint.mul (limit far i) 24Z}'),
+ ('law: fewer than 99.5% are enough', 'totals', '199 * all && 200', '200 * all && 200'),
  ('law: a pixel gets less than P', 'laws', '&& item p.densities i <= 625_000_000\n', '&& item p.densities i < 625_000_000\n'),
 ]
-def run(case):
-    name, f, a, b = case
+# A change is (file, old, new), or with 'all' at the end for every place in the file.
+PAIRS = [
+ ('the application learns from the second period', 'totals', [('risk_spec', 'before = m.s1; after = m.s3; near = m.d1', 'before = m.s2; after = m.s3; near = m.d2'),
+   ('risk', 'counted_def m.inside m.s1 m.s3 (n - 1)', 'counted_def m.inside m.s2 m.s3 (n - 1)')]),
+ ('the test learns from both periods', 'totals', [('risk_spec', 'after = m.s2; near = m.d1', 'after = m.s3; near = m.d1'),
+   ('risk', 'counted_def m.inside m.s1 m.s2 (n - 1)', 'counted_def m.inside m.s1 m.s3 (n - 1)')]),
+ ('the test starts from the first year', 'totals', [('risk_spec', 'now = m.s2; near_now = m.d2', 'now = m.s1; near_now = m.d1')]),
+ ('the test takes the column inside for the division', 'totals', [('risk_spec', 'part = m.division; before = m.s1; after = m.s2', 'part = m.inside; before = m.s1; after = m.s2')]),
+ ('the application never refuses a class', 'totals', [('risk_spec', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = m.gap', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = (if m.gap = 0 then 1 else m.gap)')]),
+ ('the test takes the nearest class for the next higher', 'totals', [('risk_spec', 'choice = m.gap', 'choice = (if m.gap = 2 then 1 else m.gap)')]),
+ ('the test spreads the loss of all years', 'totals', [('risk_spec', 'losses m.inside m.s2 m.s3 (size m)', 'losses m.inside m.s1 m.s3 (size m)'),
+   ('risk', 'l = losses m.inside m.s2 m.s3 (size m)', 'l = losses m.inside m.s1 m.s3 (size m)'), ('risk', 'Threshold.losses_range m.inside m.s2 m.s3', 'Threshold.losses_range m.inside m.s1 m.s3'), ('risk', 'seen m later', 'seen m all')]),
+ ('the years ahead are forgotten', 'totals', [('risk_spec', '(Bigint.mul 625_000_000Z (Bigint.of_int m.ahead))', '625_000_000Z'), ('risk', '(Bigint.mul 625_000_000Z (Bigint.of_int m.ahead))', '625_000_000Z')]),
+ ('a state that is not known counts as forest that stayed', 'totals', [('risk_spec', '(item after i = 0 || item after i = 1)', '(item after i = 0 || item after i = 1 || item after i = -1)'),
+   ('tables', 'v = 0 || v = 1) then', 'v = 0 || v = 1 || v = -1) then')]),
+ ('99% of the losses are enough', 'totals', [('risk_spec', '995 *', '990 *'), ('threshold', '995 *', '990 *')]),
+ ('N is the upper middle of the bin', 'totals', [('risk_spec', '25 * t.k + 12', '25 * t.k + 13'), ('threshold', '25 * k + 12', '25 * k + 13')]),
+ ('a class has 999 divisions', 'totals', [('tables', 's c 1000', 's c 999', 'all'), ('tables', '(j + 1) 1000', '(j + 1) 999', 'all'), ('tables', 'g = 1000 then v', 'g = 999 then v', 'all'), 
+   ('tables', 'g <= 1000}', 'g <= 999}', 'all'), ('tables', 'in 1000 - g', 'in 999 - g', 'all'), ('tables', '(instead s c) 1000', '(instead s c) 999', 'all'), ('risk_spec', 's c 1000', 's c 999', 'all')]),
+ ('the own class is passed over', 'totals', [('risk_spec', 'if in_table s (class_in r) then class_in r else instead', 'instead'), ('tables', 'if known s k own then own else instead_at', 'instead_at')]),
+ ('the limits are uneven', 'classes', [('risk_spec', '(29 - i)) (power 25Z i)', '(28 - i)) (power 25Z i)'), ('classes', '(29 - i)) (power 25Z i)', '(28 - i)) (power 25Z i)'), ('classes', '(29 - i)) (raise 25Z i)', '(if i > 28 then 0 else 28 - i)) (raise 25Z i)'),
+   ('classes', 'let rec (raise @ total)', 'let (no_power @ total) (x : Bigint.t) : {u : unit | power x (-1) = 1Z && power x 0 = 1Z} = ghost_ (power_def x (-1); power_def x 0)\n\nlet rec (raise @ total)'),
+   ('classes', '    ghost_ (limit_def far i);\n', '    ghost_ (limit_def far i; no_power (Bigint.of_int far));\n'), ('classes', 'power_def (Bigint.of_int far) 0;', 'power_def (Bigint.of_int far) (-1);')]),
+ ('the last region of the prediction is not listed', 'meaning', [('risk_spec', 'let[@def] rec spots (s : stage) (r : int) : spot list =\n  if r < 30_000', 'let[@def] rec spots (s : stage) (r : int) : spot list =\n  if r < 29_999'),
+   ('stage', 'spots_def s 30_000', 'spots_def s 29_999'), ('stage', 'make_spots t 30_000', 'make_spots t 29_999'),
+   ('stage', '(make_spots @ total) (t : tally) (r : from)', '(make_spots @ total) (t : tally) (r : {r : int | 0 <= r && r <= 29_999})')]),
+]
+TESTED = [
+ ('years up to 101', [('risk_spec', '<= 100Z', '<= 101Z'), ('threshold', 'd <= 100)', 'd <= 101)')]),
+ ('distances below 100,000', [('risk_spec', 'distance <= 100_000', 'distance <= 99_999'), ('threshold', 'then 25 <= distance && distance <= 100_000', 'then 25 <= distance && distance <= 99_999')]),
+ ('distances from 26', [('risk_spec', '25 <= distance', '26 <= distance'), ('threshold', 'then 25 <= distance', 'then 26 <= distance')]),
+ ('no division 999', [('risk_spec', 'item m.division i <= 999', 'item m.division i <= 998'), ('threshold', 'g <= 999', 'g <= 998')]),
+ ('ahead up to 99', [('risk_spec', 'm.ahead <= 100', 'm.ahead <= 99'), ('threshold', 'm.ahead <= 100', 'm.ahead <= 99')]),
+ ('one pixel fewer', [('risk_spec', 'size m <= 16_777_216', 'size m <= 16_777_215'), ('threshold', 'm.inside <= 16_777_216', 'm.inside <= 16_777_215')]),
+]
+def place(path, said):
+    """The definition or law at which Vox stopped."""
+    at = int(re.search(r'line(?:s)? (\d+)', said)[1])
+    return re.findall(r'^(?:let|and)[^\n(]*?(?:rec )?\(?(\w+)(?: @|[ :])', '\n'.join(path.read_text().split('\n')[:at]), re.M)[-1]
+def attempt(name, edits, tested=False):
+    voxc = here.parent/'areas'/'voxc'; first = min(FILES.index(e[0]) for e in edits)
     with tempfile.TemporaryDirectory(dir=out) as t:
         t = pathlib.Path(t)
         for x in out.iterdir():
-            if x.suffix in ('.cmi', '.cmx') and x.stem not in FILES[FILES.index(f):]: shutil.copy(x, t)
-        s = (here/f'{f}.ml').read_text()
-        if a not in s: return name, 'NOT FOUND', ''
-        (t/f'{f}.ml').write_text(s.replace(a, b) if a == '4_000' else s.replace(a, b, 1))
-        for x in FILES[FILES.index(f):]:
-            if x != f: shutil.copy(here/f'{x}.ml', t)
-            r = subprocess.run([here.parent/'areas'/'voxc', '-c', f'{x}.ml'], cwd=t, capture_output=True, text=True); said = r.stdout + r.stderr
-            if r.returncode: return name, 'rejected' if 'could not be proved' in said else 'OTHER ERROR', f'in {x}' if 'could not be proved' in said else said[:400]
-    return name, 'ACCEPTED', ''
-want = lambda name: 'ACCEPTED' if name == 'nothing changed' else 'rejected'
-with ThreadPoolExecutor(2) as pool: results = list(pool.map(run, B))
-for name, what, where in results: print(what, '|', name, '|', where)
-bad = [r for r in results if r[1] != want(r[0])]
-print(len(results) - 1, 'mistakes,', len(bad), 'not as they should be')
+            if x.suffix in ('.cmi', '.cmx', '.o') and x.stem not in FILES[first:] + ['run', 'edges']: shutil.copy(x, t)
+        for x in FILES[first:]:
+            s = (here/f'{x}.ml').read_text()
+            for f, a, b, *every in edits:
+                if f != x: continue
+                if a not in s: return name, 'NOT FOUND', f'{a} in {x}'
+                s = s.replace(a, b) if every else s.replace(a, b, 1)
+            (t/f'{x}.ml').write_text(s)
+            r = subprocess.run([voxc, '-c', f'{x}.ml'], cwd=t, capture_output=True, text=True); said = r.stdout + r.stderr
+            if r.returncode: return (name, 'rejected', f'in {x}, {place(t/(x + ".ml"), said)}') if 'could not be proved' in said else (name, 'OTHER ERROR', said[:400])
+        if not tested: return name, 'ACCEPTED', ''
+        shutil.copy(here/'edges.ml', t)
+        r = subprocess.run([voxc, *(f'{x}.cmx' for x in BEFORE + FILES), 'edges.ml', '-o', 'edges'], cwd=t, capture_output=True, text=True)
+        if r.returncode: return name, 'OTHER ERROR', (r.stdout + r.stderr)[:400]
+        r = subprocess.run([t/'edges'], capture_output=True, text=True)
+        return (name, 'found by the examples', (r.stdout + r.stderr).splitlines()[0]) if r.returncode else (name, 'ACCEPTED', '')
+BEFORE = 'vox_sequence vox_int_sequence vox_iarray borrow_iarray vox_real values fill by_key'.split()
+one = lambda c: attempt(c[0], [(c[1], c[2], c[3], *(['all'] if c[2] == '4_000' else []))])
+pair = lambda c: attempt('both: ' + c[0], c[2]); tested = lambda c: attempt('both: ' + c[0], c[1], True)
+with ThreadPoolExecutor(2) as pool:
+    results = list(pool.map(one, B)); both = list(pool.map(pair, PAIRS)); numbers = list(pool.map(tested, TESTED))
+for name, what, where in results + both + numbers: print(what, '|', name, '|', where)
+bad = [r for r in results if r[1] != ('ACCEPTED' if r[0] == 'nothing changed' else 'rejected')]
+bad += [r for r, c in zip(both, PAIRS) if r[1] != 'rejected' or not r[2].startswith(f'in {c[1]},')] + [r for r in numbers if r[1] != 'found by the examples']
+print(len(B) - 1, 'mistakes,', len(PAIRS), 'in definition and program,', len(TESTED), 'in a stated number;', len(bad), 'not as they should be')
+for r in bad: print('  ', *r)
 sys.exit(bool(bad))
