@@ -18,7 +18,7 @@ The unit is one pixel of 30 m with its history of years. The rule finds the year
 | `tree`, whether the maps of the year say trees | Y | 0, 1 | |
 | `green`, kNDVI, median of the year | Y + 1 | 0 to 1,000,000 | millionths |
 
-`green` has one year more, as the last year needs the year after it.
+`green` has one year more, as the last year needs the year after it. For the year `end` the next year is `end` + 1, also when `end` is below Y.
 
 **Arguments.**
 
@@ -37,7 +37,7 @@ The unit is one pixel of 30 m with its history of years. The rule finds the year
 
 Units of `index` in the code: for `way` 0 rain on very wet days in mm, or fire power (FRP) in tenths of a MW, summed over the year. Any unit that gives whole numbers will do for `way` 0, as z has none. Wind is in mm/s. Drought is the index SPEI in millionths.
 
-A value outside its range or a list of the wrong length is refused, and there are no figures. Missing data is never a reason to refuse.
+A value outside its range or a list of the wrong length is refused, and there are no figures. This holds for the inputs of sections 4, 7 and 8 too. When there are several reasons, any of them may be named. Missing data is never a reason to refuse. An argument outside its range is refused also where it has no effect, such as `spread` 2 with `way` 1.
 
 ## 3. The rule for one pixel
 
@@ -80,7 +80,7 @@ Only years from 1 to `end` are looked at, and always `tree` as given, never a fi
 
 > **CHOICE, `latest`.** The description in the code asks for the most recent period without a break, which is 1. The code does 0. A forest that was lost has no figures then, also for the years when it stood ([#282](https://github.com/fplaunchpad/core-stack-backend/issues/282)).
 
-**Step 4. The greenness of normal years.** Take the years from `start` to `stop` that are normal, have a `green`, and lie in the forest period. With `always` 1 the last condition falls away. They are c years with sum S. If c < `least` or S = 0 there is no baseline. Otherwise the baseline is the exact fraction S / c. It is returned as R(S, c), with c. Later steps use the fraction.
+**Step 4. The greenness of normal years.** Take the years from `start` to `stop` that are normal, have a `green`, and lie in the forest period. With `always` 1 the last condition falls away. They are c years with sum S. If c < `least` or S = 0 there is no baseline. Otherwise the baseline is the exact fraction S / c. It is returned as R(S, c), with c. Later steps use the fraction. Without a baseline `M` is returned in its place, and c is still the number of years found. Years after `end` count as well if `stop` is later: with `always` 1 they can be in the baseline, with `always` 0 they cannot, as the forest period ends at `end` or before.
 
 > **CHOICE, `always`.** We propose 0 for all four. With 1 forest that grew on farmland is compared with the farmland ([#264](https://github.com/fplaunchpad/core-stack-backend/issues/264)).
 >
@@ -129,7 +129,7 @@ Only state 4 has the four figures of step 6. In the others all four are `M`.
 
 ## 4. The areas of a watershed
 
-Input: `W` watersheds, 1 to 1,000,000. For each pixel its watershed (1 to W, or 0 for none), its area in cm² (1 to 100,000,000,000, at most 10¹⁸ in all), and its results of step 5 and 6. All pixels have the same `end`.
+Input: `W` watersheds, 1 to 1,000,000. For each pixel its watershed (1 to W, or 0 for none), its area in cm² (1 to 100,000,000,000, at most 10¹⁸ in all), and its results of step 5 and 6. All pixels have the same `end`. A pixel in no watershed counts for the limit of 10¹⁸. A state and classes that steps 5 and 6 cannot give together, such as state 3 with class 2, are refused.
 
 **Step 8.** A watershed without pixels has only `M`. Otherwise, for each year, add up the areas and give R(sum, 10,000), in m²:
 
@@ -146,13 +146,13 @@ Before rounding, the four resistance classes add up to state 4, and the five res
 
 ## 5. What a pixel returns
 
-z of each year; forest or not, for the years 1 to `end`; the forest period; the baseline and c; for each year to `end` the state, resistance, resilience and both classes; the two mean classes.
+z of each of the Y years, also after `end`; forest or not, for the years 1 to `end`; the forest period; the baseline and c; for each year to `end` the state, resistance, resilience and both classes; the two mean classes.
 
 > **CHOICE, one cell of rain or fire for a pixel.** The code works out z on the cells of the source, 5.5 km for rain and 1 km for fire, and interpolates it to 30 m. With `way` 0 a pixel has the z of its own cell. For the interpolated z take `way` 3.
 
 ## 6. Examples of the main rule
 
-All are checked by [runs/examples.py](runs/examples.py). Arguments not named are those of the code for fire.
+All are checked by [runs/examples.py](runs/examples.py). Arguments not named are those of the code for fire, with `stop` = Y where Y is below 21, and `end` = Y.
 
 1. *z.* `index` 0, 0, 0, 10, all in the baseline: z -577, -577, -577, 1732. Normal three times, then an event. With `spread` 1: -500, -500, -500, 1500.
 2. *At the limit.* 0, 10, 0, 10: z is exactly -1 and 1. All four are neither, so there is no event and no baseline.
@@ -188,7 +188,7 @@ All are checked by [runs/examples.py](runs/examples.py). Arguments not named are
 
 For `N` years, 1 to 60, the months go from January of the first year to June of the year after the last: 12 N + 6. Month m of year y stands at place 12 (y - first) + m. For each month: rain, 0 to 10,000,000 µm, and potential evapotranspiration (PET), 0 to 10,000,000 µm, or `M`. The balance is rain - PET, or `M` if either is missing.
 
-*Example.* Rain 12,500, 0, `M`, 100,000 and PET 140,000, 96,000, 50,000, `M` give -127,500, -96,000, `M`, `M`.
+*Example, four months of a longer list.* Rain 12,500, 0, `M`, 100,000 and PET 140,000, 96,000, 50,000, `M` give -127,500, -96,000, `M`, `M`.
 
 The drought index SPEI is fitted to these by a library of statistics. Its value for July to September is the `index` of `way` 2.
 
