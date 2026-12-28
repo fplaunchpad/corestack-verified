@@ -160,6 +160,9 @@ let () =
   check "outside" (largest "0 1 0 6") "0 0 -1 -1 -1"; check "outside, west" (largest "0 1 0 -1") "0 0 -1 -1 -1";
   check "coarse, a centre in the body" (largest ~fine:"1" "0 1 1 1") "0 0 1 9 1";
   check "fine for an outline" (largest ("1 " ^ outline [ [ [ (780000, 135000); (780003, 135000); (780003, 134990) ] ] ])) "0 17 -1 -1 -1";
+  (* Pixels that are not square: with width and height exchanged in any of the three grids, or in the one below, the answer is another. *)
+  check "width and height, section 5" "3 1000 0 0 0 2 3 2 2 0 0 2 1 0 4 5 6 7 1 4 0 0 1 2 0 1 2 3 4 1 0 1 0 1" "0 0 7 4 0";
+  check "width and height, section 8" "6 1000 3 -4 0 1 0 0 2 3 1 2 2 1 1 1 3" "0 1 1 1 0 1 1 6 -8";
   check "no pixel" (largest "0 0") "0 12 -1 -1 -1"; check "0 is present" (largest ~orders:(big [ "0"; "0" ]) "0 1 0 0") "0 0 0 9 -1"; check "-2 is present" (largest ~orders:(big [ "-2"; "0" ]) "0 1 0 0") "0 0 -2 9 -1"
 
 (* {1 What is refused} *)

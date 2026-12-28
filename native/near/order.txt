@@ -16,8 +16,9 @@ scan
 quick
 program
 text_laws
-read_laws
 plain_shapes
+plain_places
+place_laws
 shape_laws
 plain_bodies
 body_laws

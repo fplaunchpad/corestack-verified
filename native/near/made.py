@@ -1,6 +1,7 @@
 """Made-up questions for the tests, as lists of whole numbers. Few and small numbers, so that ties, corners on sides, sides on sides,
 points at a limit and missing numbers are common."""
-def counted(l, flat=lambda v: v): return [len(l)] + [w for v in l for w in flat(v)]
+class Count(int): """A count or the kind of a thing: another value makes other places of all that follows."""
+def counted(l, flat=lambda v: v): return [Count(len(l))] + [w for v in l for w in flat(v)]
 runs = lambda l: counted(l, lambda r: counted(r))
 outline = lambda o: counted(o, runs)
 class Made:

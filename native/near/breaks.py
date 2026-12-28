@@ -7,7 +7,7 @@ build/near_proof/mathlib (lean/check.py keep).
 SAME: a change that is no mistake and has to be accepted.
 RUN: a mistake in run.ml, which is not proved: runner_test.py has to find it.
 BUILD: a step on trust, or a failing trusted.py, in a copy of the folders: build.sh has to end with an error before it compiles anything.
-Needs build.sh first. At most 4 processes at once."""
+Needs build.sh first. At most 2 processes at once, or PROCESSES."""
 import os, pathlib, shutil, subprocess, sys, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent / 'build/near'; voxc = here.parent / 'areas/voxc'
@@ -99,6 +99,13 @@ BOTH = {
  'a watershed that is far has an entry': q('millimetres u d :: onto | _ -> onto', 'millimetres u d :: onto | _ -> i :: 0Z :: -1Z :: onto'), 'a refused watershed has no entry': q('if w <> 0Z then i :: w :: -1Z :: onto', 'if w <> 0Z then onto'), 'an answer without its 0': q('if w <> 0Z then [ w ] else 0Z :: answer q)', 'if w <> 0Z then [ w ] else answer q)'), 'a word gives 2': q('None -> [ 1Z ]', 'None -> [ 2Z ]'),
  # reading
  'y before x': q('x :: y :: rest -> (match points (n - 1Z) rest with Read (r, l) -> Read ({ x; y } :: r, l)', 'y :: x :: rest -> (match points (n - 1Z) rest with Read (r, l) -> Read ({ x; y } :: r, l)'),
+ 'a map of more than 1,000,000 pixels is no question': q('| rows :: cols :: x0 :: y0 :: dx :: dy :: rest when 0Z <= rows && 0Z <= cols ->', '| rows :: cols :: x0 :: y0 :: dx :: dy :: rest when 0Z <= rows && 0Z <= cols && rows * cols <= 1_000_000Z ->'),
+ 'the same for maps of codes': q('| c_rows :: c_cols :: rest when 0Z <= c_rows && 0Z <= c_cols ->', '| c_rows :: c_cols :: rest when 0Z <= c_rows && 0Z <= c_cols && c_rows * c_cols <= 1_000_000Z ->'),
+ 'dx and dy exchanged, small pixels': q('small = { x0; y0; dx; dy }', 'small = { x0; y0; dx = dy; dy = dx }'), 'dx and dy exchanged, a map': q('grid = { x0; y0; dx; dy }; rows', 'grid = { x0; y0; dx = dy; dy = dx }; rows'), 'dx and dy exchanged, water': q('w_grid = { x0; y0; dx; dy }', 'w_grid = { x0; y0; dx = dy; dy = dx }'),
+ 'name and code exchanged in reading': q('Read ({ f1; f2; f3; shape = Line s }', 'Read ({ f1 = f3; f2; f3 = f1; shape = Line s }'), 'partial exchanged': q('if partial = 0Z then Plain', 'if partial = 1Z then Plain'), 'pick exchanged': q('if pick = 0Z then Nearest', 'if pick = 1Z then Nearest'), 'unnamed exchanged': q('if unnamed = 0Z then Accept', 'if unnamed = 1Z then Accept'),
+ 'rivers and canals exchanged': q('rivers; canals; t_bodies = bodies }', 'rivers = canals; canals = rivers; t_bodies = bodies }'), 'kr and krz exchanged': q('Read ({ k; kr; krz }, l)', 'Read ({ k; kr = krz; krz = kr }, l)'), 'orders and catchments exchanged': q('orders; catchments; l_bodies', 'orders = catchments; catchments = orders; l_bodies'),
+ 'rows and columns exchanged in reading': q('Read ({ c_rows; c_cols; codes }, l)', 'Read ({ c_rows = c_cols; c_cols = c_rows; codes }, l)'), 'limit and need exchanged': q('w_limit = limit; need; w_grid', 'w_limit = need; need = limit; w_grid'), 'row and column of a pixel exchanged': q('Read ({ row; col } :: r, l)', 'Read ({ row = col; col = row } :: r, l)'),
+ 'numbers after the end are passed over': q('Read (watersheds, []) ->', 'Read (watersheds, _) ->'), 'a count below 0 is none': q('let[@def] outlines (l : t list) : outline list read = match l with n :: rest when 0Z <= n ->', 'let[@def] outlines (l : t list) : outline list read = match l with n :: rest ->'), 'the count -1 of a list is 0': q('if n = -1Z then Read (Absent, rest)', 'if n = -1Z then Read (Present [], rest)'), 'a choice of 2': q('v = 0Z || v = 1Z', 'v = 0Z || v = 1Z || v = 2Z'), 'a mark of 2 is none': q('if has = 0Z then Read (None, rest) else if has = 1Z', 'if has = 0Z || has = 2Z then Read (None, rest) else if has = 1Z'),
  # characters
  'a form feed is a blank': t('c = 32 || c = 9 || c = 13', 'c = 32 || c = 9 || c = 13 || c = 12') + [(C, 'if c = 32 || c = 9 || c = 13 then', 'if c = 32 || c = 9 || c = 13 || c = 12 then')], 'a return is no blank': t('c = 32 || c = 9 || c = 13', 'c = 32 || c = 9') + [(C, 'if c = 32 || c = 9 || c = 13 then', 'if c = 32 || c = 9 then')], 'a colon is a digit': t('48 <= c && c <= 57', '48 <= c && c <= 58') + [(C, 'if 48 <= c && c <= 57 then', 'if 48 <= c && c <= 58 then')], 'base 11': t('Bigint.mul 10Z v', 'Bigint.mul 11Z v') + [(C, '10Z', '11Z', 'each')],
  'a minus is lost in the output': t('45 :: digits (Bigint.neg v) rest', 'digits (Bigint.neg v) rest'), 'no blank between numbers': t('written v (32 :: line_of later)', 'written v (line_of later)'), 'a tab between numbers': t('written v (32 :: line_of later)', 'written v (9 :: line_of later)'), 'no line feed': t('match l with [] -> [ 10 ] | v :: later -> (match later with [] -> written v [ 10 ]', 'match l with [] -> [ 10 ] | v :: later -> (match later with [] -> written v []'),
@@ -125,16 +132,20 @@ EACH = 'List.iter (fun v -> output_char ch (Char.chr v)) t'; READ = 'let s = In_
 u = lambda *l: [('run', a, b) for a, b in l]
 RUN = {
  'only the first line': u((EACH + '; go later', EACH + '; ignore (later : Program.place)')), 'each line twice': u((EACH, EACH + '; ' + EACH)), 'the old output is not cut': u(('open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out')), 'the output is added to the old one': u(('open_out_bin out', 'open_out_gen [Open_append; Open_creat; Open_binary] 0o644 out')),
- 'a failure to close is hidden': u(('close_out ch;', 'close_out_noerr ch;')), 'the output is not closed': u((' close_out ch;', '')), 'files that fail end with 0': u(('exit 3', 'exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'the standard output is not closed': u(('print_endline "done"; close_out stdout', 'print_string "done\\n"')),
+ 'a failure to close is hidden': u(('close_out ch;', 'close_out_noerr ch;')), 'the output is not closed': u((' close_out ch;', '')), 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'the standard output is not closed': u(('print_endline "done"; close_out stdout', 'print_string "done\\n"')),
  'at most 64 KB are read': u((READ, 'let s = In_channel.with_open_bin file (fun c -> let b = Bytes.create 65536 in Bytes.sub_string b 0 (input c b 0 65536)) in')), 'IN is read by its length': u((READ, 'let s = In_channel.with_open_bin file (fun c -> really_input_string c (in_channel_length c)) in')), 'OUT is opened before IN is read': u((READ + OPEN, OPEN.strip() + '\n      ' + READ)),
  'a line is cut at 8,000 characters': u((EACH, 'List.iteri (fun i v -> if i < 8_000 then output_char ch (Char.chr v)) t')), 'a line ends with CR LF': u((EACH, 'List.iter (fun v -> if v = 10 then output_string ch "\\r\\n" else output_char ch (Char.chr v)) t')), 'a byte order mark is accepted': u((READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')),
- 'done is said before the file is closed': u(('close_out ch;\n      print_endline "done"; close_out stdout', 'print_endline "done"; close_out ch; close_out stdout')), 'the loop needs stack for each line': u(('| Program.Done -> ()', '| Program.Done -> 0'), (EACH + '; go later in\n  go (Program.first s)', EACH + '; 1 + go later in\n  ignore (go (Program.first s))'), ('  Gc.set { (Gc.get ()) with stack_limit = max_int / 16 };\n', '')), 'the usual stack': u(('  Gc.set { (Gc.get ()) with stack_limit = max_int / 16 };\n', '')),
+ 'done is said before the file is closed': u(('close_out ch;\n      print_endline "done"; close_out stdout', 'print_endline "done"; close_out ch; close_out stdout')), 'the loop needs stack for each line': u(('| Program.Done -> ()', '| Program.Done -> 0'), (EACH + '; go later in\n  go (Program.first s)', EACH + '; 1 + go later in\n  ignore (go (Program.first s))')), 'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a full stack ends with 0': u(('| _ -> Printexc.to_string why); close_out_noerr stdout; exit 3', '| _ -> Printexc.to_string why); close_out_noerr stdout; exit (match why with Sys_error _ -> 3 | _ -> 0)')), 'done is said for a full stack': u(('with why ->', 'with Stack_overflow -> print_endline "done"; prerr_endline "Stack overflow"; exit 3 | why ->')), 'the message of a failure may raise': u(('with why -> say (', 'with why -> prerr_endline (')), 'the message for other words may raise': u(('say "near IN OUT"', 'prerr_endline "near IN OUT"')),
+ 'a map of more than 1,000,000 numbers is cut': u((READ, READ + ' let s = if String.length s > 2_000_000 && String.length s < 2_000_100 then String.sub s 0 1_999_000 else s in')),
 }
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; LIBRARY = '.tools/vox/verification/library/'
-# file, what is put in front of it, and what build.sh has to say
+# file, what is put in front of it, or a text and what stands for it, and what build.sh has to say
 BUILD = {
  'a false step in algebra.ml': ('native/zones/algebra.ml', SURE, 'native/zones/algebra.ml:1:'), 'the same without a warning': ('native/zones/algebra.ml', SURE[:-1] + ' [@@warning "-228"]\n', 'native/zones/algebra.ml:1:'), 'a false step in maps_spec.ml': ('native/zones/maps_spec.ml', SURE, 'native/zones/maps_spec.ml:1:'), 'a false step in this folder': ('native/near/quick.ml', SURE, 'native/near/quick.ml:1:'), 'a false step in Lean': ('native/near/lean/Plane.lean', 'axiom sure : False\n', 'native/near/lean/Plane.lean:1:'),
  'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_iarray.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'),
+ 'next need not be total': ('native/near/program.ml', ('let (next @ total) (s', 'let next (s'), 'this line is missing: let (next @ total)'), 'first need not be total': ('native/near/program.ml', ('let (first @ total) (s', 'let first (s'), 'this line is missing: let (first @ total)'),
+ 'the last theorem need not be total': ('native/near/whole_laws.ml', ('let (output_told @ total) (b', 'let output_told (b'), 'native/near/whole_laws.ml:'), 'the last theorem calls itself': ('native/near/whole_laws.ml', ('let (output_told @ total) (b', 'let rec output_told (b'), 'native/near/whole_laws.ml:'),
+ 'a law need not be total': ('native/near/told.ml', ('let (fault_at @ total) (n', 'let fault_at (n'), 'native/near/told.ml:'),
  'trusted.py stops': ('native/trusted.py', 'raise SystemExit(1)\n', 'trusted.py did not finish'),
 }
 def build(name, file, text, said):
@@ -144,10 +155,10 @@ def build(name, file, text, said):
         (dir / 'native/areas').mkdir(); shutil.copy2(voxc, dir / 'native/areas'); shutil.copy2(root / 'native/trusted.py', dir / 'native')
         def run(): p = subprocess.run([dir / 'native/near/build.sh'], capture_output=True, text=True, env=os.environ | {'VOX': '/usr/bin/true'}); return p.returncode, p.stdout + p.stderr
         # Without the change it goes on to the compiler, which stands for nothing here, and ends where the examples are missing.
-        before = run(); f = dir / file; f.write_text(text + f.read_text()); code, out = run()
+        before = run(); f = dir / file; old = f.read_text(); f.write_text(old.replace(*text) if isinstance(text, tuple) else text + old); code, out = run()
         return './edges' in before[1] and code == 1 and said in out, 'build.sh: ' + out.strip().splitlines()[-1][:110] if out.strip() else 'PASSED'
     finally: shutil.rmtree(dir)
-ONE = threading.Lock()   # runner_test.py uses 4 processes, so it runs once at a time
+ONE = threading.Lock()   # runner_test.py has processes of its own, so it runs once at a time
 def compile(dir, m): return subprocess.run([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)
 def lean(dir):
     p = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'number_spec.ml={dir}/number_spec.ml', f'out={dir}/lean'], capture_output=True, text=True); out = p.stdout.strip().splitlines()
@@ -183,6 +194,6 @@ if __name__ == '__main__':
     words = [w for w in sys.argv[1:] if w != 'lean']; word = words[0] if words else ''
     kinds = [('NUMBER', NUMBER)] if 'lean' in sys.argv else [('BOTH', BOTH), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)]
     jobs = [(k, n, c) for k, d in kinds for n, c in d.items() if word in n]; wrong = 0; count = {}
-    with ThreadPoolExecutor(2 if 'lean' in sys.argv else 4) as pool:
+    with ThreadPoolExecutor(int(os.environ.get('PROCESSES', 2))) as pool:
         for kind, name, good, why in pool.map(trial, jobs): print(f"{'ok ' if good else 'BAD'} {kind} {name}: {why}", flush=True); wrong += not good; count[kind] = count.get(kind, 0) + good
     print(f'{count}, {wrong} not as they should be'); sys.exit(bool(wrong))

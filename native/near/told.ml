@@ -14,7 +14,7 @@ open Body_laws
 let rec (lengths_up @ total) (l : t list) : {u : unit | 0Z <= Rule_spec.length l} = length_def l; match l with [] -> () | _ :: rest -> lengths_up rest
 let rec (there_is @ total) (l : t list) (i : t) : {u : unit | Stdlib.( = ) (is_there (item l i)) (0Z <= i && i < Rule_spec.length l)} =
   length_def l; item_def l i; is_there_def (item l i); lengths_up l; match l with [] -> () | _ :: rest -> lengths_up rest; there_is rest (i - 1Z); is_there_def (item rest (i - 1Z))
-let fault_at (n : t) (which : t) (i : t) : {w : fault_place | w.n = n && w.which = which && w.i = i} = { n; which; i }
+let (fault_at @ total) (n : t) (which : t) (i : t) : {w : fault_place | w.n = n && w.which = which && w.i = i} = { n; which; i }
 let rec (lengths_told @ total) (l : shares list) : {w : fault_place | same_lengths l || odd_lengths l w} =
   ghost_ (same_lengths_def l; item_def l 0Z);
   match l with
@@ -139,11 +139,11 @@ let (seen_ok @ total) (f : fineness) (small : grid) (m : map) (b : Rule_spec.bod
   match b with
   | Pixels l -> let o = tiles small l in is_largest_def best (coarse_value o m s) (coarse_value o m n); is_largest_def best (fine_value small m l s) (fine_value small m l n); coarse_value_def o m s; fine_value_def small m l s
   | Drawn o -> is_largest_def best (coarse_value o m s) (coarse_value o m n); coarse_value_def o m s
-let (largest_told @ total) (q : {q : largest | grid_good q.orders.grid && grid_good q.catchments.grid && Read_laws.is_whole (Largest q)}) (b : Rule_spec.body) (onto : t list) (o : others) :
+let (largest_told @ total) (q : {q : largest | grid_good q.orders.grid && grid_good q.catchments.grid && Place_laws.all_filled (Largest q)}) (b : Rule_spec.body) (onto : t list) (o : others) :
     {z : proof | match largest_entry q.l_unit q.fineness q.small q.orders q.catchments b onto with why :: order :: catchment :: fits :: rest -> largest_row q b why order catchment fits z o && rest === onto | _ -> false} =
   let u = q.l_unit in let x = o.any in let d = drawn q.small b in
   let w = body_told u d x.v' x.w' in
-  ghost_ (Read_laws.is_whole_def (Largest q); pixels_refused q.small b);
+  ghost_ (Place_laws.all_filled_def (Largest q); pixels_refused q.small b);
   let s = Map_laws.largest_told q.fineness q.small q.orders b o.seen in let t = Map_laws.largest_told q.fineness q.small q.catchments b o.seen in
   let z = { blank_proof with a = w.v1; b = w.v2; seen1 = s; seen2 = t } in
   ghost_ (
@@ -235,7 +235,7 @@ let rec (type_place @ total) (q : {q : types | 0Z < q.t_unit}) (l : outline list
         ghost_ (match all with a :: b :: c :: d :: e :: f :: g :: h :: i :: j :: k :: later -> skip11 a b c d e f g h i j k later (11Z * n); ended_def (n - 1Z) (after_first more (11Z * (n - 1Z))) | _ -> ());
         type_place q rest (n - 1Z) o end
     end
-let rec (largest_place @ total) (q : {q : largest | grid_good q.orders.grid && grid_good q.catchments.grid && Read_laws.is_whole (Largest q)}) (l : Rule_spec.body list) (n : t) (o : others) :
+let rec (largest_place @ total) (q : {q : largest | grid_good q.orders.grid && grid_good q.catchments.grid && Place_laws.all_filled (Largest q)}) (l : Rule_spec.body list) (n : t) (o : others) :
     {z : proof | match item l n, after_first (largest_entries q.l_unit q.fineness q.small q.orders q.catchments l) (4Z * n) with
       | Some b, why :: order :: catchment :: fits :: _ -> largest_row q b why order catchment fits z o | Some _, _ -> false | None, rest -> ended n rest} =
   let all = ghost_ (largest_entries q.l_unit q.fineness q.small q.orders q.catchments l) in
@@ -338,7 +338,7 @@ let rec (shed_listed @ total) (k : scales) (u : {u : t | 0Z < u}) (p : corner) (
 
 (* {1 The whole answer} *)
 
-let (answer_told @ total) (q : {q : question | fault q = 0Z && Read_laws.is_whole q}) (n : t) (o : others) : {z : proof | says q (answer q) n z o} =
+let (answer_told @ total) (q : {q : question | fault q = 0Z && Place_laws.all_filled q}) (n : t) (o : others) : {z : proof | says q (answer q) n z o} =
   let x = o.any in
   ghost_ (fault_def q; answer_def q);
   match q with

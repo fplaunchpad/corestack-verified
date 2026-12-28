@@ -1,5 +1,5 @@
 """Runs build/near/near, or the runner given, on the examples of edges.ml, on made-up questions, and where files fail. The output is
-compared byte for byte. The parts run at the same time, at most 4. usage: runner_test.py [RUN]"""
+compared byte for byte. The parts run at the same time, 2 of them or PROCESSES. usage: runner_test.py [RUN]"""
 import multiprocessing, os, pathlib, random, re, resource, signal, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import effects
@@ -67,13 +67,20 @@ def large_files():
     for size in (0, 5, 4096, 70_000): call(many, 3, size)
     call(one, 3, 0); call(one, 3, 5)   # so little that only closing the file writes it
     # long lists: a line of 1,000,000 corners, 300,000 bodies, 1,000,000 blanks, and a map of 1000 by 1000
-    n = 10 ** 6; same(call(say([1, 1, 1, 1, n] + [9, 9] * (n - 1) + [0, 0] + [1, 1, 1, 3, 0, 0, 1, 0, 0, 1]), OCAMLRUNPARAM='l=64k'), '0 0 1\n', 'a long line, with a small stack to begin with'); same(call(say([1, 1, 0, 300_000]) + ' 1 1 3 0 0 1 0 0 1' * 300_000) == '0' + ' 0 0' * 300_000 + '\n', True, 'many bodies')
+    n = 10 ** 6; same(call(say([1, 1, 1, 1, n] + [9, 9] * (n - 1) + [0, 0] + [1, 1, 1, 3, 0, 0, 1, 0, 0, 1])), '0 0 1\n', 'a long line'); same(call(say([1, 1, 0, 300_000]) + ' 1 1 3 0 0 1 0 0 1' * 300_000) == '0' + ' 0 0' * 300_000 + '\n', True, 'many bodies')
+    # the same line where the stack is too small for it, behind lines that are written before
+    said = call(many + say([1, 1, 1, 1, n] + [9, 9] * n + [1, 1, 1, 3, 0, 0, 1, 0, 0, 1]), 3, OCAMLRUNPARAM='l=64k'); same(said, 'Stack overflow\n', 'a full stack')
+    # maps of more than 1,000,000 pixels
+    same(call('6 1 0 0 0 1 0 0 1 1 1 1 1000001' + ' 1' * (n + 1)), '0 0 1 1 -1 -1 -1 -1 -1\n', 'a map of 1,000,001 pixels without water'); wide = '1001 1000 0 0 1 1 0' + ' 1' * 1_000_999 + ' 4 '
+    same(call('3 100 0 0 0 1 1 ' + wide + wide + '1 0 1 1000 999'), '0 0 4 4 0\n', 'maps of 1,001,000 pixels')
     same(call('5' + ' ' * n + '1 0 0'), '0\n', 'blanks'); same(call('5 ' + '0' * 30_000 + '1 0 0'), '0\n', 'zeros')
     codes = ['1'] * n; codes[999_999] = '4'; same(call('6 1000 0 0 10000 1 -500 500 1 1 1 1000 1000 ' + ' '.join(codes)).split()[:2], ['0', '0'], 'a large map')
 
 def files():
     call(one, 1, words=[]); call(one, 1, words=[IN]); call(one, 1, words=[IN, OUT, 'x']); IN.unlink(); OUT.write_bytes(b'old'); call(None, 3); same(OUT.read_bytes(), b'old', 'the output after a missing input'); IN.mkdir(); call(None, 3); IN.rmdir()
     OUT.unlink(); OUT.mkdir(); call(one, 3); OUT.rmdir(); IN.write_text(one); r = os.open(IN.parent, os.O_RDONLY); w = subprocess.run([RUN, IN, OUT], stdout=r, stderr=subprocess.PIPE); same(w.returncode, 3, 'no standard output')
+    # without a standard error the message is lost and the exit code is not
+    for words, code in ([IN.parent / 'none', OUT], 3), ([IN], 1): same(subprocess.run([RUN, *words], stdout=subprocess.DEVNULL, preexec_fn=lambda: os.close(2)).returncode, code, f'exit code without a standard error, {len(words)} words')
     # IN and OUT are one file, and IN is a pipe that gives more than it can hold at once
     IN.write_text((one + '\n') * 3)
     r = subprocess.run([RUN, IN, IN], capture_output=True); same((r.returncode, r.stdout, IN.read_text()), (0, b'done\n', (right + '\n') * 3), 'one file for both')
@@ -84,7 +91,7 @@ def part(f):
     global IN, OUT
     with tempfile.TemporaryDirectory(prefix='near-test-') as t: IN, OUT = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; f()
 if __name__ == '__main__':
-    with ProcessPoolExecutor(4, multiprocessing.get_context('fork')) as pool:
+    with ProcessPoolExecutor(int(os.environ.get('PROCESSES', 2)), multiprocessing.get_context('fork')) as pool:
         for f, done in [(f, pool.submit(part, f)) for f in PARTS]:
             try: done.result()
             except SystemExit as why: pool.shutdown(cancel_futures=True); sys.exit(f'{f.__name__}: {why}')

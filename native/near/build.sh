@@ -11,6 +11,11 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^\.\./\.tools/' near/order.txt); do cat $m.mli $m.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
+# A function that is not total may raise or never end, and what is proved of it says nothing then. The two that the runner calls have to be
+# total: these lines have to be there as they are. trusted.py looks for the same in the files of laws.
+total() { grep -qxF -e "$2" near/$1.ml || { echo "$1.ml: this line is missing: $2"; exit 1; }; }
+total program 'let (first @ total) (s : string) : {p : place | is_place (View.contents s) p.from && answers (lines_from (View.contents s) p.from) === output (View.contents s)} @ unique ='
+total program 'let (next @ total) (s : string) (p : {p : place | is_place (View.contents s) p.from} @ unique) :'
 voxc=$PWD/areas/voxc; cmx=()
 # Slow calls of ghost functions (222) are no mistake.
 for m in $(cat near/order.txt); do

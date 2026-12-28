@@ -54,7 +54,7 @@ Distances are in millimetres. -1 is none. `why` is 0, or the body is refused and
 
 The first reason that holds is given: for a body its own from 12 on, then those of lines, or of rivers and then canals, each in the order of the list.
 
-The program prints `done` and ends with 0, also when questions were refused. It ends with 3 when a file cannot be read or written, and OUT can then be there in part. It ends with 1 for other words.
+The program prints `done` and ends with 0, also when questions were refused. It ends with 3 when a file cannot be read or written, or when the stack is full, and OUT can then be there in part, cut after a whole line or within one. It ends with 1 for other words. When standard error is closed the message is lost and the code is the same. A 2 is none of its own codes: the system of OCaml ends a program with 2 when it cannot go on, for example without memory, and OUT may then be there in part too.
 
 ## Files
 
@@ -62,8 +62,8 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 |---|---|
 | [number_spec.ml](number_spec.ml), [shape_spec.ml](shape_spec.ml), [rule_spec.ml](rule_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml) | the definition, and the code too where nothing faster is needed |
 | [scan.ml](scan.ml), [quick.ml](quick.ml), [program.ml](program.ml) | reading a line, looking up numbers of maps, and the whole program |
-| [plain_shapes.ml](plain_shapes.ml), [plain_bodies.ml](plain_bodies.ml), [plain_rules.ml](plain_rules.ml), [plain_answers.ml](plain_answers.ml) | the second statement |
-| the `_laws` files, [told.ml](told.ml) | that both say the same. `text_laws.ml`, `read_laws.ml` and `whole_laws.ml` begin with a second statement of their own |
+| [plain_shapes.ml](plain_shapes.ml), [plain_bodies.ml](plain_bodies.ml), [plain_rules.ml](plain_rules.ml), [plain_answers.ml](plain_answers.ml), [plain_places.ml](plain_places.ml) | the second statement. `plain_places.ml` says which number of a line is what |
+| the `_laws` files, [told.ml](told.ml) | that both say the same. `text_laws.ml` and `whole_laws.ml` begin with a second statement of their own |
 | [lean](lean) | what the numbers of `number_spec.ml` are in the plane and on the ellipsoid |
 | [edges.ml](edges.ml), [second.py](second.py), [made.py](made.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [breaks.py](breaks.py), [against_reference.py](against_reference.py) | tests |
 | [run.ml](run.ml) | opens files and writes, not proved |
@@ -72,7 +72,9 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **The program gives the definition.** `Program.first` and `Program.next` hand out the output line by line: what was to come is this line and what is to come after it, there is less of it each time, and the end comes when nothing is left. All together is `Text_spec.output` of the characters of the input. All proved code is total: it ends, and raises nothing, as long as there is memory and stack.
 
-**The whole output in other words** (`output_told` in [whole_laws.ml](whole_laws.ml)), for every input. The input is cut into lines, and nothing is lost. The output has as many lines. Line i of the output is right for line i of the input, by `line_says`: it is `1` and some word is no number; or `2` and the numbers are not those of any question; or one reason that holds while no earlier one does; or `0`, no reason holds, and `says` in `plain_answers.ml` holds of the numbers after it. The numbers of an answer are read back from its characters, with one blank between two.
+**The whole output in other words** (`output_told` in [whole_laws.ml](whole_laws.ml)), for every input. The input is cut into lines, and nothing is lost. The output has as many lines. Line i of the output is right for line i of the input, by `line_says`: it is `1` and some word is no number; or `2` and the line is no question by its places; or one reason that holds while no earlier one does; or `0`, no reason holds, and `says` in `plain_answers.ml` holds of the numbers after it. The numbers of an answer are read back from its characters, with one blank between two.
+
+**Which number of the line is what** ([plain_places.ml](plain_places.ml), proved in [place_laws.ml](place_laws.ml)). The numbers of a line are counted from 0, and each place is worked out from the counts of the line that stand before it, without the functions that read a line. `is_question` says which lines are a question: no count is below 0, each choice and kind is one of its numbers, and the last thing ends where the line does. `stands` says of every number of the question at which place it stands: number 5 of a line of section 5 is the width of a small pixel, number 6 its height, and corner j of a run that begins at place i has its x at i + 1 + 2 j. An item is there exactly for the numbers from 0 to below its count. The proof is that `read` takes a line exactly when `is_question` holds, and that then `stands` holds of what it read. So `2` is given for no other line.
 
 | Section | What `says` says |
 |---|---|
@@ -98,18 +100,20 @@ Lean and Vox are joined by the text of `number_spec.ml` alone: no tool checks th
 
 **Numbers.** All numbers of a question and of the answer are Bigint, without a bound. Machine numbers are only the places of characters in the input and the codes of characters.
 
-**What the second statement shares with the definition.** It uses the types; the functions of `number_spec.ml`, for which Lean is the second statement; `distance`, for the other features of section 4 and for "not near" (what it is, is said by `distance_is`, and for the distance given out in `says` itself); `best_years`, which is said to be right body by body; `part_sides`, `outline_sides` and `shape_sides`, for which `place_in` and `number_of` say that they have each side from corner j to the next, and nothing else; `cut` and `append`, of which `is_cut` says that nothing is lost at the blanks. A mistake in `words_of` and in `read` alike would not be found by a proof: the tables above, the examples and `second.py` are the check on that.
+**What the second statement shares with the definition.** It uses the types; the functions of `number_spec.ml`, for which Lean is the second statement; `distance`, for the other features of section 4 and for "not near" (what it is, is said by `distance_is`, and for the distance given out in `says` itself); `best_years`, which is said to be right body by body; `part_sides`, `outline_sides` and `shape_sides`, for which `place_in` and `number_of` say that they have each side from corner j to the next, and nothing else; `cut` and `append`, of which `is_cut` says that nothing is lost at the blanks. The places of the numbers are said twice, in `question_spec.ml` and in `plain_places.ml`, and no place is said only once. That the tables above say the same as these two is not proved: they are for people.
+
+**Any place.** The last theorem gives, for any places that a reader may choose, the places that show the answer to be right. These may depend on the reader's choice, for example which pair of sides has the distance. We went through each of them: the numbers of the output fix the choice, or one choice of the reader refutes every wrong output whatever is shown. This is an argument on paper and not a proof.
 
 ## Tested only
 
-- `run.ml`: `runner_test.py` compares OUT byte for byte for an empty file, 6,000,000 empty lines, lines of 1,000,000 corners and of 300,000 bodies, a map of 1000 by 1000, a longer old output, one file for IN and OUT, a pipe as IN, and a line without an end. It checks exit codes with no room (also when only closing the file fails), a missing file, a folder as a file and other words.
+- `run.ml`: `runner_test.py` compares OUT byte for byte for an empty file, 6,000,000 empty lines, lines of 1,000,000 corners and of 300,000 bodies, maps of 1000 by 1000, 1 by 1,000,001 and 1001 by 1000, a longer old output, one file for IN and OUT, a pipe as IN, and a line without an end. It checks exit codes with no room (also when only closing the file fails), a full stack, a closed standard error, a missing file, a folder as a file and other words. What happens without memory is not tested.
 - The number of each byte: all 256, in three places of a line.
-- 123 examples: all 38 of section 11 of the rule and values on both sides of the limits.
+- 125 examples: all 38 of section 11 of the rule and values on both sides of the limits.
 - 40,000 made-up questions with few small numbers, so that ties and corners on sides are common, against `second.py`, the rule once more in Python with fractions. The same author wrote it.
 - One latitude at which `ky` is so near a half that `sure` is 0.
-- `effects.py` changes each number of 13 questions alone. Each changes an answer, but for those below.
-- `against_reference.py` compares every number of the answers with [reference/near](../../reference/near), a second program that another author wrote from the rule alone: 44,734 made-up questions with three seeds, no difference. At first 4 answers of 14,942 differed, all of section 5: the rule did not say whether a body of pixels beyond 180 degrees east is refused with `fine`. The rule says it since then. Of ten mistakes planted in the second program, nine show as differences, and one stops it.
-- `breaks.py` plants mistakes and says which tool rejects each: 144 in the definition, and in the code too where that is apart, and 24 in the code or the definition alone, are rejected by Vox; 24 in `number_spec.ml` by Lean; 19 in `run.ml` by `runner_test.py`; 8 steps on trust, changes of the array library or failures of `trusted.py` by `build.sh`. Four changes that are no mistake are accepted. A proof that fails does not show that the law is false.
+- `effects.py` changes each number of 20 questions alone. Each gives another answer, but for those below; a refusal does not count as one. Counts and kinds of things have only to change the line, since another value makes a line that is no question. Each of the seven choices of the rule gives another answer in a question made for it.
+- `against_reference.py` compares every number of the answers with [reference/near](../../reference/near), a second program that another author wrote from the rule alone: 44,734 made-up questions with three seeds, no difference (versions 1 and 2). At first 4 answers of 14,942 differed, all of section 5: the rule did not say whether a body of pixels beyond 180 degrees east is refused with `fine`. The rule says it since then. Of ten mistakes planted in the second program, nine show as differences, and one stops it.
+- `breaks.py` plants mistakes and says which tool rejects each: 164 in the definition, and in the code too where that is apart, and 24 in the code or the definition alone, are rejected by Vox; 20 of the 164 are in how a line is read. 24 in `number_spec.ml` are rejected by Lean; 24 in `run.ml` by `runner_test.py`; 13 by `build.sh`: steps on trust, changes of the array library, failures of `trusted.py`, and functions that need not be total. Four changes that are no mistake are accepted. A proof that fails does not show that the law is false.
 - Real data of Chintamani against `second.py`, once, by a script that is not kept here: best years of 2,676 water bodies with seven and nine years, their farthest corners with `all` and `first`, and the 114 watersheds around 60 points. No line differs. For sections 3 and 4 the borders of 12 watersheds stood in for lines and rivers, with 25 and 12 bodies: no line differs. Sections 5 and 8 have seen no real map
 
 ### Numbers that do not change the answer
@@ -119,11 +123,16 @@ Lean and Vox are joined by the text of `number_spec.ml` alone: no tool checks th
 | fields of a feature that is not the match | only those of the match are copied. With `skip`, the first two decide whether it counts |
 | third field of a feature, with `skip` | a name or a number is enough |
 | number of a large pixel that is not under the body | it is not asked for |
-| corner of the grid of small pixels, for an outline | the outline has its own positions. `dx` and `dy` are still refused when below 1 |
-| corner of a map without water, unless `reaches` changes | there is nothing to be near |
+| corner and size of the small pixels, for an outline | the outline has its own positions. `dx` and `dy` are still refused when below 1 |
+| size of a large pixel, while it holds the same middle | only the pixel that holds it is asked for |
+| shares in range in the lists after the one that decides, with `lead` | the first list with a share above 0 decides alone |
+| a share in the deciding list, while it stays below the best | only the best is given |
+| unit of a question of section 5 | it decides only what is out of range or too wide |
+| `D` without a line, river or canal | no distance is compared with it |
+| unit, point, `need` and grid with maps without water, while `reaches` and `sure` stay | there is nothing to be near |
 | code of a pixel in one map, while the number of maps with water stays on the same side of `need` | only `need` decides |
 
-A test with 13 questions does not show that a number matters in every question where it should. The second statement does.
+A test with 20 questions does not show that a number matters in every question where it should. The second statement does.
 
 ## How the rule was read
 
@@ -138,10 +147,10 @@ A test with 13 questions does not show that a number matters in every question w
 ## Not said
 
 - That the time is short. For each pair of a side of a body and a side of a line, touching takes about 0.6 µs and a distance 1.7 µs, so 10 million pairs take 6 s and 17 s. There is no index: for a whole tehsil the caller should leave out features that are farther away than D can reach, which changes `index` and may hide a faulty one, and cut maps to a window. Nine maps of 1000 by 1000 take 2 s and 0.8 GB. A single number of n digits takes time that grows with n².
-- That memory and stack are enough. `run.ml` lets the stack grow.
+- That memory and stack are enough. The stack may take 1 GB, which was enough for a line of 10,000,000 corners (32 s, 3 GB of memory). `OCAMLRUNPARAM=l=N` gives it N words.
 - That the rule is what the team wants or what CoRE Stack does, and that the flat map is near enough to the ground: the rule states both.
 - That the positions, fields and maps in a question are those of a file. Whoever writes the questions has to see to it.
 
 ## Trusted
 
-Vox and Z3; Lean and Mathlib; `translate.py`; the array library of Vox with its view of a string, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. `build.sh` ends with an error when [trusted.py](../trusted.py) does not finish or finds another step in this folder or in the shared files of `order.txt`, and the compiler makes an error of a trusted primitive in this folder.
+Vox and Z3; Lean and Mathlib; `translate.py`; the array library of Vox with its view of a string, whose ten files `build.sh` compares with a checksum. One step on trust is compiled here, `code_of` in `native/zones/maps_spec.ml`: a character has a number, always the same. `build.sh` ends with an error when [trusted.py](../trusted.py) does not finish or finds another step in this folder or in the shared files of `order.txt`, and the compiler makes an error of a trusted primitive in this folder. A law that need not end says nothing: `trusted.py` lists each function in a file of laws that is not marked total, and `build.sh` asks for the lines of `first` and `next` with `@ total`.

@@ -10,7 +10,7 @@ open Body_laws
 
 (* What shows a figure to be right. *)
 type shown = { i : t; v : place; why : common }
-let shown (i : t) (v : place) : {s : shown | s.i = i && s.v === v} = { i; v; why = Of_sides (0Z, 0Z) }
+let (shown @ total) (i : t) (v : place) : {s : shown | s.i = i && s.v === v} = { i; v; why = Of_sides (0Z, 0Z) }
 
 (* {1 Refused lines and features} *)
 

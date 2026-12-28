@@ -8,12 +8,12 @@ module Big = Bigint
 
 (* {1 One line}  [t] is a line of the input and [l] are the numbers of the line that is given out for it.
 
-   1 alone: some word is no number. 2 alone: the numbers are not those of any question. Another number alone is why the question is
-   refused, and 0 stands before the numbers of an answer. [read] are the numbers of [t] and [asked] is its question. [other] is any question,
-   [at] any place and [body] any number of a body. *)
+   1 alone: some word is no number. 2 alone: the line is no question by its places. Another number alone is why the question is refused,
+   and 0 stands before the numbers of an answer. [read] are the numbers of [t], and [asked] is the question whose numbers stand at the
+   places that plain_places.ml gives them. [which] says any number of it, [at] is any place of a fault and [body] any number of a body. *)
 
 type line_proof = { read : Big.t list; asked : Question_spec.question; shows : fault_place; row : proof }
-type line_others = { other : Question_spec.question; at : fault_place; body : Big.t; o : others }
+type line_others = { which : Plain_places.which; at : fault_place; body : Big.t; o : others }
 let[@def] line_says (t : text) (l : Big.t list) (p : line_proof) (x : line_others) : bool @ ghost = ghost_ (
   match l with
   | [] -> false
@@ -21,9 +21,9 @@ let[@def] line_says (t : text) (l : Big.t list) (p : line_proof) (x : line_other
     if Big.equal first 1Z then answer === [] && some_bad (cut t)
     else
       are_numbers (cut t) p.read
-      && (if Big.equal first 2Z then answer === [] && not (Read_laws.is_whole x.other && Read_laws.words_of x.other === p.read)
+      && (if Big.equal first 2Z then answer === [] && not (Plain_places.is_question p.read)
           else
-            Read_laws.is_whole p.asked && Read_laws.words_of p.asked === p.read && run_refused p.asked first p.shows x.at
+            Plain_places.is_question p.read && Plain_places.stands p.read p.asked x.which && run_refused p.asked first p.shows x.at
             && (if Big.equal first 0Z then says p.asked answer x.body p.row x.o else answer === [])))
 
 let no_fault : fault_place = { n = 0Z; which = 0Z; i = 0Z }
@@ -38,9 +38,9 @@ let (line_told @ total) (t : text) (x : line_others) : {p : line_proof | line_sa
     (match Question_spec.read v with
      | None ->
        let p = { blank with read = v } in
-       ghost_ (line_says_def t r p x; if Read_laws.is_whole x.other then Read_laws.read_back x.other else ()); p
+       ghost_ (Place_laws.read_stands v x.which; line_says_def t r p x); p
      | Some q ->
-       ghost_ (Read_laws.read_was v);
+       ghost_ (Place_laws.read_stands v x.which; Place_laws.read_filled v);
        let w = Told.run_told q x.at in let f = Question_spec.fault q in
        let z = (if Big.equal f 0Z then Told.answer_told q x.body x.o else Told.blank_proof) in
        let p = { read = v; asked = q; shows = w; row = z } in

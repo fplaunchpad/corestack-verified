@@ -124,9 +124,9 @@ let rec (coarse_is @ total) (o : outline) (m : map) (r : t) (c : {c : t | 0Z <= 
     if changed && (match last with Some a -> a = w | None -> false) then here else s
 
 (* With the whole map to go through, a column number is in range unless the map has no numbers. *)
-let (whole_map @ total) (m : {m : map | Read_laws.map_whole m.rows m.cols m.values}) : {u : unit | 0Z < m.cols || m.values === []} =
-  Read_laws.map_whole_def m.rows m.cols m.values; Read_laws.size_def m.values; match m.values with [] -> () | _ :: rest -> Read_laws.size_up rest
-let (coarse_told @ total) (o : outline) (m : {m : map | Read_laws.map_whole m.rows m.cols m.values}) (z : seen) :
+let (whole_map @ total) (m : {m : map | Place_laws.filled m}) : {u : unit | 0Z < m.cols || m.values === []} =
+  Place_laws.filled_def m
+let (coarse_told @ total) (o : outline) (m : {m : map | Place_laws.filled m}) (z : seen) :
     {s : seen | is_largest (largest_coarse (doubled o) m 0Z 0Z m.values None) (coarse_value o m s) (coarse_value o m z)} =
   let v = ghost_ (largest_coarse (doubled o) m 0Z 0Z m.values None) in
   ghost_ (whole_map m); let s = coarse_is o m 0Z 0Z m.values None z in
@@ -138,7 +138,7 @@ let (coarse_told @ total) (o : outline) (m : {m : map | Read_laws.map_whole m.ro
 let (tile_is @ total) (g : grid) (p : pixel) : {u : unit | square_of g p === tile g p} =
   square_of_def g p; tile_def g p; let _ : {u : unit | (p.col + 1Z) * g.dx = p.col * g.dx + g.dx} = () in let _ : {u : unit | (p.row + 1Z) * g.dy = p.row * g.dy + g.dy} = () in ()
 let rec (tiles_are @ total) (g : grid) (l : pixel list) : {u : unit | squares g l === tiles g l} = squares_def g l; tiles_def g l; match l with [] -> () | p :: rest -> tile_is g p; tiles_are g rest
-let (largest_told @ total) (f : fineness) (small : grid) (m : {m : map | grid_good m.grid && Read_laws.map_whole m.rows m.cols m.values}) (b : body) (z : seen) :
+let (largest_told @ total) (f : fineness) (small : grid) (m : {m : map | grid_good m.grid && Place_laws.filled m}) (b : body) (z : seen) :
     {s : seen | largest_says f small m b (Question_spec.largest_of f small m b) s z} =
   let v = ghost_ (Question_spec.largest_of f small m b) in
   ghost_ (Question_spec.largest_of_def f small m b; drawn_def small b);
