@@ -72,13 +72,14 @@ def low(layer, w, t, edge):
     c = [cell(layer, w, i) for i in range(11)]
     r = next((x[1] for x in c if x[1]), 0)
     v = [x[0] for x in c]
-    if not r and any(a > b for a, b in zip(v, v[1:])): r = 5
+    C = cell(layer, w, "C")
+    if not r and any(a > b for a, b in zip(v, v[1:])): return no(5), no(5), no(5), C if C[1] else no(5)
     if r: return no(r), no(r), no(r), no(r)
     j = sum(x <= t if edge == "with" else x < t for x in v)
     if j == 0: x, lo, hi = F(0), 0, 5
     elif j == 11: x, lo, hi = F(100), 95, 100
     else: x, lo, hi = P[j-1] + F((P[j] - P[j-1]) * (t - v[j-1]), v[j] - v[j-1]), P[j-1], P[j]
-    return ok(R(100 * x, 1)), ok(lo), ok(hi), figure([cell(layer, w, "C")], lambda a: R(x * a, 100))
+    return ok(R(100 * x, 1)), ok(lo), ok(hi), figure([C], lambda a: R(x * a, 100))
 
 def tree_mean(lulc, change, w, gaps):
     v, r, k, n = known([cell(lulc, w, y) for y in (2017, 2018, 2019)], gaps)

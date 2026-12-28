@@ -48,7 +48,7 @@ No entry of the group was left out because it is proved.
 
 ## Comparison
 
-- [runs/rule.py](runs/rule.py) has both rules in exact Python. [runs/examples.py](runs/examples.py) checks it against the answers in the rules, which were worked out by hand: 76 checks, no difference. This tests the examples and proves nothing. The refusals are not in this program.
+- [runs/rule.py](runs/rule.py) has both rules in exact Python. [runs/examples.py](runs/examples.py) checks it against the answers in the rules, which were worked out by hand: 90 checks, no difference. This tests the examples and proves nothing. The refusals are not in this program.
 - [runs/compare.py](runs/compare.py) runs CoRE Stack's own functions on 400 made-up watersheds without missing values, for 273, 278 to 281, 284, 286 and 291. With the arguments of the code, all but one figure agree to the last decimal that the code writes. The one is the share of shrubs, which the code rounds twice: 34 differ, by up to 0.08 percentage points, in small watersheds.
 - 274, 275, 276, 277, 290 and 293 were run on single cases only, in [runs/code_runs.py](runs/code_runs.py) and [runs/code_villages.py](runs/code_villages.py).
 - All runs need a folder for their files as argument, and `native/build/pipelines/B-scout/harness.py`, which has the stand-ins for Django and is not in git.

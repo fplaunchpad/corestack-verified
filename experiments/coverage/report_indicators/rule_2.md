@@ -1,6 +1,6 @@
 # The indicators over villages, features and the tehsil: the rule in words
 
-For `stats_generator` of CoRE Stack at revision `d5cdc25d`. Draft of 28 December 2026. A decision that the team should confirm is marked **CHOICE**. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* marks what CoRE Stack does. [boundary.md](boundary.md) says what is covered, [faults.md](faults.md) what looks wrong. Figures of a watershed from its own lines are in [rule_1.md](rule_1.md). Sections 1 and 2 are the same as there, as far as they are needed.
+For `stats_generator` of CoRE Stack at revision `d5cdc25d`. Draft of 28 December 2026. A decision that the team should confirm is marked **CHOICE**. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* marks what CoRE Stack does. [boundary.md](boundary.md) says what is covered, [faults.md](faults.md) what looks wrong. Figures of a watershed from its own lines are in [rule_1.md](rule_1.md). Sections 1 and 2 are the same as there, but for three things: the limit of an area is ten times lower here, `n` is 0 when a list of villages is missing, and the part on reading and writing is left out.
 
 | Section | Question | Entry |
 |---|---|---|
@@ -48,7 +48,12 @@ A field can hold a list of numbers. Two lists are the same when they have the sa
 
 - 5, no answer.
 
-A section says so when it departs from this rule. There are two such places: the lists with gaps below, and the layers of features in section 4.
+Some figures depart from this rule. These are all of them:
+
+- The lists with gaps below: a missing place need not make the figure missing.
+- Section 4: a watershed without a line has 0 and not `M`, a layer with blank lines only is absent, and lines with a key above `W` are used to see whether the layer is there.
+
+Everywhere else a missing cell comes before "no answer".
 
 **Lists with gaps.** Some figures are taken over villages or watersheds, and one of these can be missing. Such a figure has the argument `gaps`, and its `n` places are looked at in order. Let `k` be the number of known ones.
 
@@ -75,7 +80,7 @@ How marks such as -9999 are read and written is in section 2 of [rule_1.md](rule
 
 **For a village**, each by the rule for figures: bank = the largest of `a`, `b`, `c` with `of` = `all`, and the smallest with `of` = `any`; cooperative = `o`; animals = 3 `l` + `s`; groups = `g`.
 
-**For a watershed**, for each of the four, with `over` = `first`: the figure of the first village of the list, with its reason. With `over` = `largest`: the largest over the villages, a list with gaps. If the cell of the list is missing, that is the reason. A list without a village has reason 5. With `first`, `k` is 1 when the figure is known and else 0, and `n` is the number of villages in the list. `gaps` plays no part then.
+**For a watershed**, for each of the four, with `over` = `first`: the figure of the first village of the list, with its reason. With `over` = `largest`: the largest over the villages, a list with gaps. If the cell of the list is missing, that is the reason. A list without a village has reason 5. The first village is the first entry that is one. With `first`, `k` is 1 when the figure is known and else 0. `n` is the number of villages with both, counted after entries below 1 and repeats are taken out. `gaps` plays no part with `first`, but is still looked at (section 7).
 
 **CHOICE, `over`.** *Code*: `first` for the bank and the groups, but the first line of the sheet and not of the list, and `largest` for the cooperative and the animals ([#311](https://github.com/fplaunchpad/core-stack-backend/issues/311)). We recommend `largest` for the distances, the village that is worst off. For the groups the largest share is that of the best village, so neither answer says much about the watershed.
 
@@ -94,6 +99,7 @@ How marks such as -9999 are read and written is in section 2 of [rule_1.md](rule
 | 3.5 | list 0, 11, 11; cooperative, `largest` | 4 km, 1 of 1 |
 | 3.6 | list 14; empty list; list `M`, `largest`, `skip` | `M` no line, 0 of 1; `M` no answer, 0 of 0; `M` blank, 0 of 0 |
 | 3.7 | animals 10 large and `M` small in 11, 1 and 2 in 12; list 11, 12; `largest`, `skip` | 5, 1 of 2 |
+| 3.8 | bank, `first`, `all`, list 0, 11, 11, 13 | 3 km, 1 of 2 |
 
 ## 4. Is there one, and how many
 
@@ -103,11 +109,11 @@ A layer of *features* has a line for each mine, canal, river, conflict, factory 
 
 **Rule.**
 
-1. If the layer is absent, or has lines and none is full, every figure is `M` with reason 1.
+1. If the layer is absent, or has lines and none is full, every figure is `M` with reason 1. All lines count here, also those with a key above `W`. So one full line outside the tehsil makes the layer present.
 2. The number of a watershed is the number of full lines with its key. The flag is 1 when it is 1 or more, and else 0.
 3. For the tehsil, over the full lines whose key is from 1 to `W`: the number of each sector 1 to `S`, and the number of those whose sector is `M`.
 
-An empty layer that is there gives 0 everywhere.
+An empty layer that is there gives 0 everywhere. A line that is not full is not counted, also when it has a sector, and is not refused.
 
 **CHOICE, a layer with blank lines only is absent.** With `compute=local` the workbook has a blank line for each watershed when a layer is missing. *Code*: flags all of them for five of the six kinds ([#76](https://github.com/fplaunchpad/core-stack-backend/issues/76)), and for mines in the report of the tehsil. A layer whose features really have no field is then called absent.
 
@@ -122,6 +128,8 @@ An empty layer that is there gives 0 everywhere.
 | 4.3 | (1,0,`M`) (2,0,`M`) (3,0,`M`) | `M`, no layer | `M` | `M` |
 | 4.4 | empty | 0 0 0 | 0 0 0 | 0, 0, 0 |
 | 4.5 | absent | `M`, no layer | `M` | `M` |
+| 4.6 | (9,1,1) (1,0,`M`) | 0 0 0 | 0 0 0 | 0, 0, 0 |
+| 4.7 | (1,0,2) (2,1,1) | 0 1 0 | 0 1 0 | 1, 0, 0 |
 
 ## 5. Relief, and height against the tehsil
 
@@ -129,8 +137,8 @@ An empty layer that is there gives 0 everywhere.
 
 **Rule.**
 
-- Relief = `hi - lo`, cells in the order `hi`, `lo`. If `hi` < `lo`: reason 5.
-- The mean of the tehsil is over the watersheds 1 to `W`, a list with gaps. With `weigh` = `equal` a place is the cell `m`, and the mean is `B / D` with B the sum of `m` and D = k. With `weigh` = `area` a place is the figure that names `m` and then `A`, B is the sum of `m` × `A` and D that of `A`. D = 0 gives reason 5. The mean itself is given out as R(B, D).
+- Relief = `hi - lo`, cells in the order `hi`, `lo`. If `hi` < `lo`: reason 5. A mean `m` below `lo` or above `hi` is used as it is.
+- The mean of the tehsil is over the watersheds 1 to `W`, a list with gaps. With `weigh` = `equal` a place is the cell `m`, and the mean is `B / D` with B the sum of `m` and D = k. With `weigh` = `area` a place is the figure that names `m` and then `A`, B is the sum of `m` × `A` and D that of `A`. D is taken over the places that count. D = 0 gives reason 5, after the reasons of the list, and `k` and `n` stay as counted. The mean itself is given out as R(B, D).
 - Relative height of a watershed = R(`m` × D - B, D). It is not made from the rounded mean. Its reason is that of its cell `m`, then that of the mean of the tehsil.
 
 **CHOICE, `weigh`.** *Code*: `equal`. A sliver at the border counts as much as a large watershed. We recommend `area`, so that the heights are against the mean height of the land.
@@ -147,6 +155,8 @@ An empty layer that is there gives 0 everywhere.
 | 5.4 | `W` = 2, means 3 and -3 | mean 0. Relative 3, -3 |
 | 5.5 | `W` = 2, means of 1 mm and 2 mm | mean 2 mm (1.5). Relative 0 mm (-0.5), 1 mm (0.5) |
 | 5.6 | `lo` 5, `hi` 4 | relief `M`, no answer |
+| 5.7 | 5.1 with areas 0, 0, 1 ha, `area`, `skip`; `strict` | mean `M` no answer, 2 of 3; `M` no line, 2 of 3. Relative of 1 and 2 with the same reason, of 3 `M` no line |
+| 5.8 | `W` = 1, `lo` 5, `hi` 8, `m` 20, `equal` | relief 3, mean 20, 1 of 1, relative 0 |
 
 ## 6. The gram panchayat of a village
 
@@ -178,13 +188,15 @@ Each pair and each village comes once, however often it stands in the input. The
 
 ## 7. What is refused
 
-A question is refused as a whole, with the first reason that holds, and gives no figures. Only the inputs of its own section are looked at, also in lines that are not used.
+A question is refused as a whole, with the first reason that holds, and gives no figures. Each section is one question: all its figures are given at once, and all its inputs are looked at. That includes lines that are not used, and arguments and values that play no part in the answer. The inputs of other sections are not looked at. An argument that is not a whole number where one is asked for is *Argument*, and such a value is *Range*.
 
-1. *Argument*: an argument that is not one of those named; in section 3 a watershed that is not from 1 to `W`; `S` not from 0 to 1,000.
-2. *Size*: `W` not from 1 to 100,000; a layer or a list of section 6 with more than 10,000,000 lines; a list of villages in a field with more than 1,000 entries.
+1. *Argument*: an argument that is not one of those named; in section 3 a watershed that is not from 1 to `W`, so every one when `W` is below 1; `S` not from 0 to 1,000.
+2. *Size*: `W` above 100,000, and in sections 4 and 5 also `W` below 1; a layer or a list of section 6 with more than 10,000,000 lines; a list of villages in a field with more than 1,000 entries.
 3. *Range*: a key below 1; a known value outside the range of section 1; `full` not 0 or 1; `sector` known and not from 1 to `S`. The numbers of villages in the lists of section 3, and all numbers of section 6, have no range.
 
-With `weigh` = `equal` the layer of areas is not looked at. Section 3 answers for one watershed that is asked for, and the others for the whole tehsil at once.
+The one input of a section that is not always looked at is the layer of areas: with `weigh` = `equal` it is left alone. Section 3 answers for one watershed that is asked for, and the others for the whole tehsil at once. Section 6 has no `W`.
+
+**Examples.** `W` = 0 is *Argument* in section 3 and *Size* in sections 4 and 5. `W` = 200,000 in section 3 is *Size* when watershed 1 is asked for, and *Argument* when 300,000 is. A word for `gaps` that is not named is *Argument*, also with `over` = `first`. A share of people of -1 also refuses the distance to a bank. An area of -1 is *Range* with `weigh` = `area`, and nothing with `equal`.
 
 ## 8. What a reader of the figures has to look at
 
