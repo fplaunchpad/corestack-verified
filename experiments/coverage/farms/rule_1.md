@@ -214,7 +214,9 @@ These follow from the rule as it stands.
 3. *A farm that is cut at the border keeps the area of the whole field* in the layer ([#221](https://github.com/fplaunchpad/core-stack-backend/issues/221)). In section 3 the area only orders the records.
 4. *A farm without a line in section 5* has no usable prediction for that year. That does not mean that nothing grew.
 5. *Two crops a year.* The count in section 5 shows them. It also counts two predictions for the same crop.
-6. *A crop over several years*, such as sugar cane, has one prediction and so one year. The other years are empty.
+6. *A crop over several years*, such as sugar cane, has one prediction and so one year. The other years are empty. Cane that is predicted once for each calendar year goes missing too. Three periods, 10 January to 28 December 2019, 1 January to 25 December 2020 and 3 January to 30 December 2021, give 2019 with the cane of 2020 and a count of 2, no line for 2020, and 2021 ([#1023](https://github.com/fplaunchpad/core-stack-backend/issues/1023)).
 7. *A crop with half of its days on each side of 1 July* can move to the other year by one day more or less. The overlap, beside the length of the period, shows how near it was.
 8. *The series of NDVI has gaps of its own*, which are filled from dates up to 120 days away before the values are given out. Section 6 is about its dates only.
 9. *The land cover of a window fits only when `first` is near 1 July*, as in the code. The year is the calendar year of its first day. For a window that begins from January to June this is a crop year that has not begun: a window from 1 January 2018 gets the land cover of July 2018 to June 2019, though half of the window lies before. Two windows can then have the same year.
+10. *A newer record of a field without predictions takes its crops away*, in all years, as section 3 keeps the newest record only.
+11. *An outline that runs twice over the same ground* has nothing there, by the count of edges in section 2.

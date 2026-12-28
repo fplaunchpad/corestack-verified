@@ -1,6 +1,6 @@
 # Farms, their crops and their droughts: what looks wrong in CoRE Stack
 
-Revision `d5cdc25d`. "New" means found neither in `reference/findings/findings.csv` nor in the issues of our fork on 28 December 2026, searched by words. Paths are below `computing/farm_boundaries/`. The runs are in [runs/faults.py](runs/faults.py), with the project's own functions and made-up data. Only the first has been reported ([#1012](https://github.com/fplaunchpad/core-stack-backend/issues/1012), with a fix in #1013).
+Revision `d5cdc25d`. "New" means found neither in `reference/findings/findings.csv` nor in the issues of our fork on 28 December 2026, searched by words. Paths are below `computing/farm_boundaries/`. The runs are in [runs/faults.py](runs/faults.py), with the project's own functions and made-up data. Reported so far: 1 ([#1012](https://github.com/fplaunchpad/core-stack-backend/issues/1012), with a fix in #1013), 5 ([#1018](https://github.com/fplaunchpad/core-stack-backend/issues/1018)) and 6 ([#1023](https://github.com/fplaunchpad/core-stack-backend/issues/1023)).
 
 ## New
 
@@ -46,6 +46,10 @@ a tenth         1.00         2.598                  0.649
 ```
 
 With the correction for the cropped tenth only, the second would have 1.610 and 0.402, a dry month. *Tried to refute.* The docstring says that the denominator is meant for the intensity. If the rate was fitted to whole farms or watersheds with this same intensity, there is no error, but then for a usual share of cropped land. Where it was fitted is not said. A field that was mapped as such is mostly cropped, so the difference is large only for farms with trees, fallow or buildings in them.
+
+**6. Sugar cane goes missing in some crop years** ([#1023](https://github.com/fplaunchpad/core-stack-backend/issues/1023)). `et_intersection.py:990-1004` and `:1080-1086`. A crop from January to December overlaps two crop years by about half a year each. A few days decide which one it gets, and two crops in one year leave another empty. Found by the first reviewer of the proof, and run again with the project's functions ([cane.py](../reviews/farm_crops_1/cane.py)).
+
+**7. A newer record of a field without predictions removes its crops.** `et_intersection.py:276-287`. Rice in 2021 and 2022, and then a newer record of the same field with none: no line at all. As in 3, but for a field itself. Whether the service sends such records we do not know. Not reported.
 
 ## Questions of method, no error shown
 

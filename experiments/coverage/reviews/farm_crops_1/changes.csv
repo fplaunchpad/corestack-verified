@@ -1,0 +1,63 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+a1,definition + code,"no, a proof fails",,,an edge between two equal corners is no land
+b1,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,an edge between two equal corners is no land
+a2,definition + code,"no, a proof fails",,,a ring of 3 corners whose last is its first is refused
+b2,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,a ring of 3 corners whose last is its first is refused
+a3,definition + code,"no, a proof fails",,,the last corner is not joined to the first
+b3,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,the last corner is not joined to the first
+a4,definition + code,"no, a proof fails",,,what lies in two watersheds is no land (odd over watersheds)
+b4,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,what lies in two watersheds is no land (odd over watersheds)
+a5,definition + code,"no, a proof fails",,,a free square may touch the land in the east and in the west
+b5,definition + code + second statement,"no, contract is false",found by contract; examples; made-up questions,,a free square may touch the land in the east and in the west
+a6,definition + code,"no, a proof fails",,,a free square has to stay within 180 and 90 degrees
+b6,definition + code + second statement,"no, contract is false","found by contract; one example (2, 7)",,a free square has to stay within 180 and 90 degrees
+a7,definition + code,"no, a proof fails",,,a missing area counts as area 0
+b7,definition + code + second statement,laws not carried through; run without proofs,found by one example; made-up questions,b1: a mistake made alike in both,a missing area counts as area 0
+a8,definition + code,"no, a proof fails",,,"a missing time counts as the time 0, 1970"
+b8,definition + code + second statement,laws not carried through; run without proofs,found by one example; made-up questions,b1: a mistake made alike in both,"a missing time counts as the time 0, 1970"
+a9,definition + code,"no, a proof fails",,,records without a number are no farm with more than one record
+b9,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,records without a number are no farm with more than one record
+a10,definition + code,"no, a proof fails",,,of equal ones the last of the list wins
+b10,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,of equal ones the last of the list wins
+a11,definition + code,"no, a proof fails",,,a prediction with c2 and without c1 is usable
+b11,definition + code + second statement + laws,"yes, all proofs",found by effects.py; made-up questions; not examples.py,b1: a mistake made alike in both,a prediction with c2 and without c1 is usable
+a12,definition + code,"no, a proof fails",,,the last day is that of the last second
+b12,definition + code + second statement + laws,"yes, all proofs",found by examples; made-up questions,b1: a mistake made alike in both,the last day is that of the last second
+a13,definition + code,"no, a proof fails",,,days before 1970 are cut towards zero
+b13,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,days before 1970 are cut towards zero
+a14,definition + code,"no, a proof fails",,,"the count is of the others, without the one that is taken"
+b14,definition + code + second statement + laws,"yes, all proofs",found by examples; made-up questions,b1: a mistake made alike in both,"the count is of the others, without the one that is taken"
+a15,definition + code,"no, a proof fails",,,a missing s1 counts as 0
+b15,definition + code + second statement,laws not carried through; run without proofs,found by one example; made-up questions,b1: a mistake made alike in both,a missing s1 counts as 0
+a16,definition + code,"no, a proof fails",,,of equal overlaps the later year
+b16,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,of equal overlaps the later year
+a17,definition + code,"no, a proof fails",,,Sure is looked at before Crop
+b17,definition + code + second statement,laws not carried through; run without proofs,"found by one example (crop before sure, of two)",b1: a mistake made alike in both,Sure is looked at before Crop
+a18,definition + code,"no, a proof fails",,,how sure is not looked at for a prediction with farm 0
+b18,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,how sure is not looked at for a prediction with farm 0
+a19,definition + code,"no, a proof fails",,,the land cover is that of the crop year in which the first day lies
+b19,definition + code + second statement,laws not carried through; run without proofs,found by examples; made-up questions,b1: a mistake made alike in both,the land cover is that of the crop year in which the first day lies
+a20,definition + code,"no, a proof fails",,,without a window the day that is reached is 0
+b20,definition + code + second statement + laws,"yes, all proofs",found by examples; made-up questions,b1: a mistake made alike in both,without a window the day that is reached is 0
+c1,scan,"no, a proof fails",,,when n <= 1_000_000_000_000_000_000 ->
+c2,scan,"no, a proof fails",,,if c = 32 || c = 9 then begin
+c3,program,"no, a proof fails",,,(View.get s i) <> 10 && Maps_spec.code_of (View.get s i) <> 13 then
+c4,program,"no, a proof fails",,,let c = 48 + Int.Refined.rem (v + 0) 10 in let c = if v = 0 then 49 else c in
+c5,program,"no, a proof fails",,,| Some n ->
+c6,program,"no, a proof fails",,,let from = e + 1 in
+c7,shelves,"no, a proof fails",,,if in_pieces f p.x p.y || (on_pieces f p.x p.y && p.y < 90_000_000_000_000_000Z) then 1Z
+c8,shelves,"no, a proof fails",,,(high + s <= a && high + s <= b)
+c9,shelves,"no, a proof fails",,,if y < m then find a y
+c10,shelves,"no, a proof fails",,,let a = put_up s p low (if low < m then m - 1Z else m) (rounds - 1Z)
+c11,shelves,"no, a proof fails",,,not (far (s / 2Z) e.a.x e.b.x p.x p.x)
+c12,picks,"no, a proof fails",,,"(if k <= m then Branch (m, put i a low m b, c)"
+c13,picks,"no, a proof fails",,,if 1Z <= e.many then 1Z else 0Z) }
+c14,seasons,"no, a proof fails",,,(if y mod 4Z = 0Z then 182Z else 181Z)) * 86_400Z
+c15,replies,"no, a proof fails",,,let k = Shelves.put_up width
+c16,run,yes,found by runner_test.py,,"      let ch = open_out_bin out in
+      let s = In_channel.with_open_bin file In_channel.input_all in
+      let b = pie"
+c17,run,yes,found by runner_test.py,,close_out_noerr stdout; exit (match why with Stack_overflow -> 0 | _ -> 3)
+c18,run,yes,found by runner_test.py,,"(try print_endline ""done""; close_out stdout with _ -> ())"
+c19,run,yes,found by runner_test.py,,In_channel.with_open_bin file (fun c -> really_input_string c (in_channel_length c)) in
+c20,run,yes,"NOT FOUND: output above 200 MB is cut, exit 0",,(fun v -> if Buffer.length b < 200_000_000 then Buffer.add_char b (Char.chr v)) t
