@@ -31,9 +31,9 @@ let rec (pixels_ok @ total) (m : maps) (i : {i : int | 0 <= i && i <= size m && 
   end
 [@@decreases let i : int = i in i]
 
-let (years_ok @ total) (a : int) (b : int) (c : int) : {r : bool | r = years_fit a b c} =
+let (years_ok @ total) (a : Bigint.t) (b : Bigint.t) (c : Bigint.t) : {r : bool | r = years_fit a b c} =
   ghost_ (years_fit_def a b c);
-  a < b && b < c && (let d = c - a in 0 < d && d <= 100)
+  a < b && b < c && Bigint.sub c a <= 100Z
 
 let (is_valid @ total) (m : maps) : {b : bool | b = valid m} =
   ghost_ (valid_def m; Fill.every_def (pixel_fits m) m.inside (size m) (size m));

@@ -39,7 +39,7 @@ let (seen @ total) (m : {m : maps | valid m}) (l : {l : int | l = losses m.insid
 
 let (expected @ total) (m : {m : maps | valid m}) (l : {l : int | l = losses m.inside m.s1 m.s3 (size m)}) :
     {t : int | is_expected m t && 0 <= t} =
-  let years = Bigint.sub (Bigint.of_int m.year3) (Bigint.of_int m.year1) in
+  let years = Bigint.sub m.year3 m.year1 in
   let top = Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead)) (Bigint.of_int l) in
   let q = Bigint.div top years in
   ghost_ (
@@ -57,7 +57,7 @@ let (expected @ total) (m : {m : maps | valid m}) (l : {l : int | l = losses m.i
 let[@inline] (first @ total) (z : {z : column | Iarray.length z = 200_000}) (n : {n : int | 0 <= n && n <= 200_000}) :
     {c : column | Iarray.length c = n} = Vox_iarray.sub z 0 n
 
-let (risk_with @ total) (z : {z : column | Iarray.length z = 200_000}) (m : input) : {r : result | is_result m r} =
+let (risk @ total) (z : {z : column | Iarray.length z = 200_000}) (m : input) : {r : result | is_result m r} =
   if not (Threshold.is_valid m) then begin ghost_ (is_result_def m Bad_input); Bad_input end
   else begin
     let { Threshold.all; later; smallest } = Threshold.look_at m in
@@ -82,6 +82,3 @@ let (risk_with @ total) (z : {z : column | Iarray.length z = 200_000}) (m : inpu
       r
     end
   end
-
-(* [Fill.blank] stops the program when there is no memory. *)
-let risk (m : input) : {r : result | is_result m r} = risk_with (Fill.blank 200_000 0) m

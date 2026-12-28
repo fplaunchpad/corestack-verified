@@ -15,7 +15,7 @@ type maps = {
   inside : column; division : column;
   s1 : column; s2 : column; s3 : column;
   d1 : column; d2 : column; d3 : column;
-  year1 : int; year2 : int; year3 : int;
+  year1 : Bigint.t; year2 : Bigint.t; year3 : Bigint.t;
   gap : int; ahead : int;
 }
 
@@ -38,9 +38,8 @@ let[@def] pixel_fits : maps @ immutable total -> (int -> int -> bool) @ total st
       && year_fits (item m.s1 i) (item m.d1 i) && year_fits (item m.s2 i) (item m.d2 i)
       && year_fits (item m.s3 i) (item m.d3 i))
 
-(* The years can be any numbers, so their difference is taken without a bound. *)
-let[@def] years_fit (a : int) (b : int) (c : int) =
-  a < b && b < c && Bigint.sub (Bigint.of_int c) (Bigint.of_int a) <= 100Z
+(* The years can be any whole numbers. *)
+let[@def] years_fit (a : Bigint.t) (b : Bigint.t) (c : Bigint.t) = a < b && b < c && Bigint.sub c a <= 100Z
 
 let[@def] valid (m : maps) =
   1 <= size m && size m <= 16_777_216
@@ -254,7 +253,7 @@ let[@def] is_seen (m : maps) (t : int) =
 let[@def] is_expected (m : maps) (t : int) =
   Bigint.of_int t = Bigint.div
     (Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead)) (Bigint.of_int (losses m.inside m.s1 m.s3 (size m))))
-    (Bigint.sub (Bigint.of_int m.year3) (Bigint.of_int m.year1))
+    (Bigint.sub m.year3 m.year1)
 
 (* {2 The regions of a stage, and its pixels} *)
 

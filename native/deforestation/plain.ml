@@ -151,7 +151,7 @@ let[@def] pixel_says (m : maps) (i : int) =
 let[@def] frame_says (m : maps) =
   let n = Iarray.length m.inside in
   0 < n && n <= 4_096 * 4_096
-  && m.year1 < m.year2 && m.year2 < m.year3 && Bigint.of_int m.year3 <= Bigint.add (Bigint.of_int m.year1) 100Z
+  && m.year1 < m.year2 && m.year2 < m.year3 && m.year3 <= Bigint.add m.year1 100Z
   && (m.gap = 0 || m.gap = 1 || m.gap = 2) && 0 < m.ahead && m.ahead < 101
 
 let (one_pixel_says @ total) (m : maps) (i : int) : {u : unit | pixel_fits m i (item m.inside i) = pixel_says m i} =
@@ -221,18 +221,21 @@ let (status_says @ total) (m : maps) (r : {r : result | is_result m r}) :
   ghost_ (is_result_def m r; losses_13 m (size m); number_range (gone_13 m) (size m))
 
 (* 25 m are 25,000 mm. *)
-let (amounts_say @ total) (m : maps) (w : {w : whole | is_result m (Risk w)}) :
-    {u : unit | Bigint.of_int w.test.total = Bigint.mul (Bigint.mul 25_000Z 25_000Z) (Bigint.of_int (how_many (gone_23 m) (size m)))
-      && (let years = Bigint.of_int (m.year3 - m.year1) in
+let[@def] amounts_say_that (m : maps) (w : whole) =
+    Bigint.of_int w.test.total = Bigint.mul (Bigint.mul 25_000Z 25_000Z) (Bigint.of_int (how_many (gone_23 m) (size m)))
+      && (let years = Bigint.sub m.year3 m.year1 in
         let all = Bigint.mul (Bigint.mul (Bigint.mul 25_000Z 25_000Z) (Bigint.of_int m.ahead)) (Bigint.of_int (how_many (gone_13 m) (size m))) in
         let t = Bigint.of_int w.application.total in
-        Bigint.mul t years <= all && all < Bigint.mul (Bigint.add t 1Z) years)} =
-  ghost_ (is_result_def m (Risk w); valid_def m; years_fit_def m.year1 m.year2 m.year3; losses_13 m (size m); losses_23 m (size m);
+        Bigint.mul t years <= all && all < Bigint.mul (Bigint.add t 1Z) years)
+
+let (amounts_say @ total) (m : maps) (w : {w : whole | is_result m (Risk w)}) :
+    {u : unit | amounts_say_that m w} =
+  ghost_ (amounts_say_that_def m w; is_result_def m (Risk w); valid_def m; years_fit_def m.year1 m.year2 m.year3; losses_13 m (size m); losses_23 m (size m);
     number_range (gone_23 m) (size m); number_range (gone_13 m) (size m); is_seen_def m w.test.total; is_expected_def m w.application.total;
-    let years = Bigint.of_int (m.year3 - m.year1) in
+    let years = Bigint.sub m.year3 m.year1 in
     let all = Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead)) (Bigint.of_int (how_many (gone_13 m) (size m))) in
     let t = Bigint.of_int w.application.total in
-    let _ : {u : unit | 0Z < years && years = Bigint.sub (Bigint.of_int m.year3) (Bigint.of_int m.year1)} = () in
+    let _ : {u : unit | 0Z < years} = () in
     let _ : {u : unit | t = Bigint.div all years} = () in
     let _ : {u : unit | Bigint.mul t years <= all && all < Bigint.add (Bigint.mul t years) years} = () in
     ())
@@ -259,13 +262,16 @@ let rec (bins_are_nearer @ total) (m : {m : maps | valid m}) (low : {low : int |
 (* N in the words of the figures: it is 12 m and a whole number of bins of 25 m above [low]; at most
    one loss in 200 is at 13 m or more beyond it; and more than that would be when the last bin of
    25 m were left out. *)
-let (threshold_says @ total) (m : maps) (w : {w : whole | is_result m (Risk w)}) :
-    {u : unit | (let t = w.threshold in
+let[@def] threshold_says_that (m : maps) (w : whole) =
+    (let t = w.threshold in
       let all = how_many (gone_13 m) (size m) in
       t.far = t.low + 25 * t.k + 12 && 0 <= t.k && t.k < 4_000
       && 200 * (all - how_many ((gone_nearer m) (t.far + 13)) (size m)) <= all
-      && (t.k = 0 || 200 * (all - how_many ((gone_nearer m) (t.far - 12)) (size m)) > all))} =
-  ghost_ (is_result_def m (Risk w); valid_def m; let t = w.threshold in
+      && (t.k = 0 || 200 * (all - how_many ((gone_nearer m) (t.far - 12)) (size m)) > all))
+
+let (threshold_says @ total) (m : maps) (w : {w : whole | is_result m (Risk w)}) :
+    {u : unit | threshold_says_that m w} =
+  ghost_ (threshold_says_that_def m w; is_result_def m (Risk w); valid_def m; let t = w.threshold in
     is_threshold_def m t; losses_13 m (size m); number_range (gone_13 m) (size m); Laws.threshold_range m t;
     Threshold.least_range m (size m);
     number_range ((gone_nearer m) (t.far + 13)) (size m); number_range ((gone_nearer m) (t.far - 12)) (size m);

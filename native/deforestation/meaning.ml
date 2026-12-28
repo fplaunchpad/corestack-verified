@@ -35,29 +35,28 @@ let rec (one_division @ total) (s : ready) (c : cls) (g : {g : int | 0 <= g && g
   ghost_ (class_all_def s c g; region_range s (number c (g - 1)); class_sums s c (g - 1); if h = g - 1 then () else one_division s c (g - 1) h)
 [@@decreases let g : int = g in g]
 
+(* What [gap] of the input does, for the test and for the application. *)
+let[@def] stage_of (test : bool) (m : maps) (far : int) (t : int) : stage = if test then test_stage m far t else application_stage m far t
+
+let (same_gap @ total) (test : bool) (m : maps) (far : int) (t : int) : {u : unit | (stage_of test m far t).choice = m.gap} =
+  ghost_ (stage_of_def test m far t; test_stage_def m far t; application_stage_def m far t)
+
 (* [gap] = 1: no class of the table is nearer, and of two equally near the higher one is taken. *)
-let (nearest @ total) (s : {s : stage | s.choice = 1}) (c : cls) (j : {j : cls | j <> c && in_table s j}) :
-    {u : unit | (let e = instead s c in
+let (nearest @ total) (test : bool) (m : {m : maps | m.gap = 1}) (far : int) (t : int) (c : cls) (j : {j : cls | j <> c && in_table (stage_of test m far t) j}) :
+    {u : unit | (let s = stage_of test m far t in let e = instead s c in
       1 <= e && e <= 30 && in_table s e
       && (let near = if e < c then c - e else e - c in let far = if j < c then c - j else j - c in near < far || (near = far && j <= e)))} =
-  ghost_ (instead_def s c; upwards_is s (c + 1) j; downwards_is s (c - 1) j)
+  ghost_ (let s = stage_of test m far t in same_gap test m far t; instead_def s c; upwards_is s (c + 1) j; downwards_is s (c - 1) j)
 
 (* [gap] = 2: the nearest class above, or the nearest below when there is none above. *)
-let (next_higher @ total) (s : {s : stage | s.choice = 2}) (c : cls) (j : {j : cls | j <> c && in_table s j}) :
-    {u : unit | (let e = instead s c in 1 <= e && e <= 30 && in_table s e && (if c < j then c < e && e <= j else c < e || j <= e))} =
-  ghost_ (instead_def s c; upwards_is s (c + 1) j; downwards_is s (c - 1) j)
+let (next_higher @ total) (test : bool) (m : {m : maps | m.gap = 2}) (far : int) (t : int) (c : cls) (j : {j : cls | j <> c && in_table (stage_of test m far t) j}) :
+    {u : unit | (let s = stage_of test m far t in let e = instead s c in
+      1 <= e && e <= 30 && in_table s e && (if c < j then c < e && e <= j else c < e || j <= e))} =
+  ghost_ (let s = stage_of test m far t in same_gap test m far t; instead_def s c; upwards_is s (c + 1) j; downwards_is s (c - 1) j)
 
 (* [gap] = 0: none. *)
-let (refused @ total) (s : {s : stage | s.choice = 0}) (c : int) : {u : unit | instead s c = 0} = ghost_ (instead_def s c)
-
-(* A class has at least the counted pixels of each of its divisions. *)
-let rec (within_class @ total) (s : ready) (c : cls) (g : {g : int | 0 <= g && g <= 1000}) (h : {h : int | 0 <= h && h < g}) :
-    {u : unit | all_of s (number c h) <= class_all s c g} =
-  ghost_ (class_all_def s c g; region_range s (number c (g - 1)); class_sums s c (g - 1); if h = g - 1 then () else within_class s c (g - 1) h)
-[@@decreases let g : int = g in g]
-
-let (region_within @ total) (s : ready) (c : cls) (g : {g : int | 0 <= g && g <= 999}) : {u : unit | all_of s (number c g) <= class_all s c 1000} =
-  ghost_ (within_class s c 1000 g)
+let (refused @ total) (test : bool) (m : {m : maps | m.gap = 0}) (far : int) (t : int) (c : int) : {u : unit | instead (stage_of test m far t) c = 0} =
+  ghost_ (let s = stage_of test m far t in same_gap test m far t; instead_def s c)
 
 (* {1 Section 7: the amount is all the room} *)
 

@@ -1,9 +1,10 @@
-"""Apply one deliberate mistake at a time to the proved files. Vox has to reject each. Run build.sh first.
-breaks.py [WORDS] runs only those with WORDS in their name."""
+"""Apply one deliberate mistake at a time. Vox has to reject it, or else edges.ml or runner.py has to find it.
+Run build.sh first. breaks.py [WORDS] runs only those with WORDS in their name."""
 import pathlib, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).parent.resolve(); out = here.parent/'build'/'deforestation'
-FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning plain says reading'.split()
+FILES = 'risk_spec spreading lines threshold classes tables stage risk laws meaning plain says reading format program told run edges'.split()
+PROVED = FILES[:-2]
 B = [
  ('nothing changed', 'risk', 'open Values', 'open Values'),
  # inputs
@@ -12,7 +13,6 @@ B = [
  ('reads the distance of an unknown state', 'threshold', 'else state = -1', 'else state = -1 && distance = 0'),
  ('reads the division outside', 'threshold', '  v = 0\n  ||', '  (v = 0 && get m.division i >= 0)\n  ||'),
  ('accepts division 1000', 'threshold', 'g <= 999', 'g <= 1000'),
- ('compares the years with a difference that wraps', 'threshold', '0 < d && d <= 100', 'd <= 100'),
  ('accepts more pixels', 'threshold', 'm.inside <= 16_777_216', 'm.inside <= 16_777_217'),
  ('accepts ahead = 0', 'threshold', '1 <= m.ahead', '0 <= m.ahead'),
  # losses and threshold
@@ -66,7 +66,7 @@ B = [
  # the whole
  ('the test spreads the loss of all years', 'risk', 'let t = seen m later in', 'let t = seen m all in'),
  ('divides by the years ahead', 'risk', 'Bigint.of_int m.ahead)) (Bigint.of_int l)', 'Bigint.of_int m.ahead)) (Bigint.of_int m.ahead)'),
- ('one year too few', 'risk', 'Bigint.sub (Bigint.of_int m.year3) (Bigint.of_int m.year1)', 'Bigint.sub (Bigint.of_int m.year3) (Bigint.of_int m.year2)'),
+ ('one year too few', 'risk', 'Bigint.sub m.year3 m.year1', 'Bigint.sub m.year3 m.year2'),
  ('refuses when nothing was lost in the last period', 'risk', 'if all = 0 then', 'if later = 0 then'),
  ('gives the test twice', 'risk', 'let r = Risk { threshold; test; application } in', 'let r = Risk { threshold; test; application = test } in'),
  # the definition
@@ -77,6 +77,44 @@ B = [
  ('definition: all pixels count as room', 'risk_spec', 'if 0 < h.l then', 'if 0 <= h.l then'),
  ('definition: the densities may add up to less', 'risk_spec', 'exact_sum x p === Real.of_bigint (Bigint.of_int t))', 'Real.le (exact_sum x p) (Real.of_bigint (Bigint.of_int t)))'),
  ('definition: a density need not be rounded down', 'risk_spec', 'Real.lt y (Real.of_bigint (Bigint.add (Bigint.of_int d) 1Z))', 'Real.lt y (Real.of_bigint (Bigint.add (Bigint.of_int d) 2Z))'),
+ # the program, and what a weaker contract leaves open
+ ('calls a file that is too short too long', 'program', 'bytes need then Too_short', 'bytes need then Too_long'),
+ ('reads a head of 47 bytes', 'program', 'f.bytes < 48', 'f.bytes < 47'),
+ ('takes columns of any length', 'program', 'if one_size m && ', 'if '),
+ ('writes nothing when nothing was lost', 'program', 'let w = { lines = lines result;', 'let w = { lines = (match result with No_loss -> [] | _ -> lines result);'),
+ ('contract of the program: nothing of a refusal', 'program', '{o : output | is_output f o}', '{o : output | match o with Written { result = Bad_input; _ } -> true | _ -> is_output f o}'),
+ ('contract of the program: nothing of a map without loss', 'program', '{o : output | is_output f o}', '{o : output | match o with Written { result = No_loss; _ } -> true | _ -> is_output f o}'),
+ ('contract of the program: nothing of a file that is too short', 'program', '{o : output | is_output f o}', '{o : output | match o with Too_short -> true | _ -> is_output f o}'),
+ ('contract of the program: nothing of a file that is not all read', 'program', '{o : output | is_output f o}', '{o : output | match o with Unread -> true | _ -> is_output f o}'),
+ ('contract of the calculation: nothing of a refusal', 'risk', '{r : result | is_result m r} =\n  if', '{r : result | match r with Bad_input -> true | _ -> is_result m r} =\n  if'),
+ ('definition: nothing of a refusal', 'risk_spec', 'Bad_input -> not (valid m)', 'Bad_input -> true'),
+ ('definition: status 3 needs no reason', 'risk_spec', '| No_rate -> no_rate s 0', '| No_rate -> true'),
+ ('definition: status 4 needs no reason', 'risk_spec', '| No_room -> not (no_rate s 0) && too_much s', '| No_room -> not (no_rate s 0)'),
+ ('definition: a file of any length may be called short', 'format', 'then o === Too_short\n  else if full', 'then (o === Too_short || o === Too_long)\n  else if full'),
+ ('definition: any lines', 'format', '&& w.lines === lines w.result', ''),
+ ('definition: any densities', 'format', '&& w.densities === densities w.result', ''),
+ # the format has no second description but the laws of [Told] and the files of runner.py
+ ('format: the upper half first', 'format', 'wide (item f.head (2 * k)) (item f.head (2 * k + 1))', 'wide (item f.head (2 * k + 1)) (item f.head (2 * k))'),
+ ('format: the lower half with a sign', 'format', '(if low < 0 then low + 4_294_967_296 else low)', 'low'),
+ ('format: gap and ahead exchanged', 'format', 'gap = small (word f 4); ahead = small (word f 5)', 'gap = small (word f 5); ahead = small (word f 4)'),
+ ('format: two years exchanged', 'format', 'year2 = word f 2; year3 = word f 3', 'year2 = word f 3; year3 = word f 2'),
+ ('format: a gap that is no int is 0', 'format', '| None -> -1', '| None -> 0'),
+ ('format: two states exchanged', 'format', 'division; s1; s2;', 'division; s2; s1;'),
+ ('format: 28 bytes for a pixel', 'format', 'Bigint.mul 32Z n', 'Bigint.mul 28Z n'),
+ ('format: L and A exchanged in the table', 'format', 'e.losses; e.counted]', 'e.counted; e.losses]'),
+ ('format: the line of rest has another name', 'format', 'rest = "test.rest"', 'rest = "test.left"'),
+ ('format: another name for a line of the application', 'format', 'density = "application.density"', 'density = "application.line"'),
+ ('format: the regions before the table', 'format', 'table_lines names.table r.fitted (region_lines names.region r.asked (', 'region_lines names.region r.asked (table_lines names.table r.fitted ('),
+ ('format: the densities of the application first', 'format', 'with_stage w.test (with_stage w.application [])', 'with_stage w.application (with_stage w.test [])'),
+ ('format: the densities of the test alone', 'format', 'with_stage w.test (with_stage w.application [])', 'with_stage w.test []'),
+ # the runner
+ ('runner: a head of 11 numbers', 'run', 'min 12 (bytes / 4)', 'min 11 (bytes / 4)'),
+ ('runner: reads big-endian numbers', 'run', 'get_int32_le', 'get_int32_be'),
+ ('runner: numbers without a sign', 'run', 'Int32.to_int (Bytes.get_int32_le buffer (4 * j))', 'Int32.to_int (Bytes.get_int32_le buffer (4 * j)) land 0xffff_ffff'),
+ ('runner: the columns from the last to the first', 'run', 'in c :: parts (k - 1) in', 'in parts (k - 1) @ [c] in'),
+ ('runner: the same block again', 'run', 'if j = 0 then really_input', 'if i = 0 then really_input'),
+ ('runner: exit code 1', 'run', 'exit 2', 'exit 1'),
+ ('runner: the numbers of a line without blanks', 'run', "Buffer.add_char out ' '; ", ''),
  # laws that are not true
  ('law: rest is always 0', 'laws', '(p.rest = 0 || p.rest < movable s (Iarray.length s.within))', '(p.rest = 0)'),
  ('law: a pixel gets less than P', 'laws', '&& item p.densities i <= 625_000_000\n', '&& item p.densities i < 625_000_000\n'),
@@ -88,7 +126,7 @@ TWICE = [
  ('distances to 99,999 m', [('risk_spec', 'distance <= 100_000', 'distance <= 99_999'), ('threshold', 'distance <= 100_000', 'distance <= 99_999')]),
  ('divisions to 998', [('risk_spec', 'item m.division i <= 999', 'item m.division i <= 998'), ('threshold', 'g <= 999', 'g <= 998')]),
  ('one pixel fewer', [('risk_spec', 'size m <= 16_777_216', 'size m <= 16_777_215'), ('threshold', 'm.inside <= 16_777_216', 'm.inside <= 16_777_215')]),
- ('99 years', [('risk_spec', '<= 100Z', '<= 99Z'), ('threshold', 'd <= 100)', 'd <= 99)')]),
+ ('99 years', [('risk_spec', '<= 100Z', '<= 99Z'), ('threshold', '<= 100Z', '<= 99Z')]),
  ('two equal years', [('risk_spec', 'a < b && b < c', 'a <= b && b < c'), ('threshold', 'a < b && b < c', 'a <= b && b < c')]),
  ('gap 2 is refused', [('risk_spec', 'm.gap <= 2', 'm.gap <= 1'), ('threshold', 'm.gap <= 2', 'm.gap <= 1')]),
  ('ahead to 99', [('risk_spec', 'm.ahead <= 100', 'm.ahead <= 99'), ('threshold', 'm.ahead <= 100', 'm.ahead <= 99')]),
@@ -109,7 +147,7 @@ TWICE = [
  ('all the room is too much', [('risk_spec', 'room (shares s 0) < Bigint', 'room (shares s 0) <= Bigint'), ('stage', 'room p < Bigint', 'room p <= Bigint')]),
  ('P is one more', [(f, '625_000_000', '625_000_001') for f in ('risk_spec', 'spreading', 'stage', 'risk', 'laws', 'meaning')]
    + [('risk', '1_048_576_000_000_000_000Z', '1_048_577_000_000_000_000Z')]),
- ('years from the second to the third', [('risk_spec', 'm.year3) (Bigint.of_int m.year1)', 'm.year3) (Bigint.of_int m.year2)'), ('risk', 'm.year3) (Bigint.of_int m.year1)', 'm.year3) (Bigint.of_int m.year2)')]),
+ ('years from the second to the third', [('risk_spec', 'm.year3 m.year1', 'm.year3 m.year2'), ('risk', 'm.year3 m.year1', 'm.year3 m.year2')]),
  ('the test spreads the loss of all years', [('risk_spec', '(losses m.inside m.s2 m.s3 (size m))', '(losses m.inside m.s1 m.s3 (size m))'), ('risk', 'm.s2 m.s3', 'm.s1 m.s3'), ('risk', 'seen m later', 'seen m all')]),
  ('0 where the state is not known', [('risk_spec', 'else d = -1)', 'else d = 0)'), ('stage', 'else -1', 'else 0')]),
  ('counted pixels as lost ones in the rate of a class', [('risk_spec', 'hit = class_lost s c 1000', 'hit = class_all s c 1000'), ('tables', 'hit = class_lost_at s k c', 'hit = class_all_at s k c')]),
@@ -123,7 +161,172 @@ TWICE = [
  ('the application starts from the second year', [('risk_spec', 'now = m.s3; near_now = m.d3', 'now = m.s2; near_now = m.d2')]),
  ('every gap is the nearest', [('risk_spec', 'choice = m.gap', 'choice = 1')]),
 ]
-EDITS = [(name, [(f, a, b, 0 if a == '4_000' else 1)]) for name, f, a, b in B] + [('twice: ' + name, [(f, a, b, 0) for f, a, b in e]) for name, e in TWICE]
+# The changes of the two reviews. A star: the text stands elsewhere here, or in other words, and the
+# mistake is the same.
+REVIEWS = [
+ ('r1 1', [('stage', 'else if item s.within i = 1 && item s.now i = 0 then 0 else -1)', 'else if item s.within i = 1 && item s.now i = 0 then 0 else if item s.within i = 1 then -1 else 0)'),
+   ('stage', 'else if w = 0 then 0 else -1) else -1 in', 'else if w = 0 then 0 else -1) else 0 in')]),
+ ('r1 2', [('stage', 'else if item s.within i = 1 && item s.now i = 0 then 0 else -1)', 'else if item s.within i = 1 then 0 else -1)'),
+   ('stage', 'if w = 1 then get d r else if w = 0 then 0 else -1) else -1 in', 'if w = 1 then get d r else 0) else -1 in')]),
+ ('r1 3', [('stage', 'o_origin = f.origin;', 'o_origin = c + 1;')]),
+ ('r1 4', [('stage', 'o_origin = f.origin;', 'o_origin = (if q - 1000 * c > 500 then 0 else f.origin);')]),
+ ('r1 5', [('stage', 'let r = { fitted; asked; total; answer = No_rate } in', 'let r = { fitted = []; asked = []; total; answer = No_rate } in')]),
+ ('r1 6', [('stage', 'let r = { fitted; asked; total; answer = No_room } in', 'let r = { fitted = []; asked; total; answer = No_room } in')]),
+ ('r1 7', [('risk', 'let u = expected m all in', 'let u = if m.ahead = 1 then expected m all else t in')]),
+ ('r1 8*', [('risk', 'let (risk @ total)', 'let rec (risk @ total)'),
+   ('risk', '{r : result | is_result m r} =\n  if not (Threshold.is_valid m)', '{r : result | is_result m r} =\n  if size m > 260 then risk z m else if not (Threshold.is_valid m)')]),
+ ('r1 9*', [('format', 'Some v -> v | None -> -1', 'Some v -> if v > 1000 then 1 else v | None -> 1')]),
+ ('r1 10*', [('format', 'No_rate -> 3 | No_room -> 4', 'No_rate -> 4 | No_room -> 3')]),
+ ('r1 11*', [('format', 's3; d1; d2; d3] ->', 's3; d2; d1; d3] ->')]),
+ ('r1 12*', [('format', '  Bigint.add (Bigint.mul 4_294_967_296Z (Bigint.of_int high)) (Bigint.of_int (if low < 0 then low + 4_294_967_296 else low))', '  Bigint.of_int (4_294_967_296 * high + (if low < 0 then low + 4_294_967_296 else low))')]),
+ ('r1 13', [('threshold', 'if 1000 * sum >= 995 * all then begin', 'if 1000 * sum > 995 * all then begin')]),
+ ('r1 14', [('threshold', 'let b = if is_lost m.inside m.s2 m.s3 i then b + 1 else b in', 'let b = if is_lost m.inside m.s1 m.s2 i then b + 1 else b in')]),
+ ('r1 15', [('classes', 'else if p >= h then i', 'else if p > h then i')]),
+ ('r1 16', [('spreading', 'if after.f = f then { yn = r; yd = o } else rounds t q r o after', '{ yn = r; yd = o }')]),
+ ('r1 17', [('stage', 'rest = total - sum;', 'rest = 0;')]),
+ ('r1 18', [('tables', 'else if a - c <= c - b then a else b', 'else if a - c < c - b then a else b')]),
+ ('r1 19', [('risk', 'if all = 0 then begin', 'if all = 0 || later = 0 then begin')]),
+ ('r1 20', [('threshold', 'else state = -1\n', 'else state = -1 && 0 <= distance\n')]),
+ ('r1 21', [('risk_spec', '  v = 0\n  || (v = 1', '  v <> 1\n  || (v = 1'),
+   ('threshold', '  v = 0\n  || (v = 1', '  v <> 1\n  || (v = 1')]),
+ ('r1 22', [('risk_spec', '1 <= m.ahead && m.ahead <= 100\n', '1 <= m.ahead && m.ahead <= 50\n'),
+   ('threshold', '1 <= m.ahead && m.ahead <= 100\n', '1 <= m.ahead && m.ahead <= 50\n')]),
+ ('r1 23*', [('risk_spec', 'a < b && b < c', 'a < b && b <= c'),
+   ('threshold', 'a < b && b < c', 'a < b && b <= c')]),
+ ('r1 24', [('risk_spec', '(state = 0 && distance = 0) || state = -1', '(state = 0 && distance = 0) || state < 0'),
+   ('threshold', 'distance = 0 else state = -1', 'distance = 0 else state < 0')]),
+ ('r1 25', [('risk_spec', 'Bigint.of_int t = Bigint.mul 625_000_000Z (Bigint.of_int (losses m.inside m.s2', 'Bigint.of_int t = Bigint.mul 62_500_000Z (Bigint.of_int (losses m.inside m.s2'),
+   ('risk', 'is_seen_def m (625_000_000 * l));\n  625_000_000 * l', 'is_seen_def m (62_500_000 * l));\n  62_500_000 * l')]),
+ ('r1 26*', [('risk_spec', '  Bigint.of_int t = Bigint.div\n    (Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead)) (Bigint.of_int (losses m.inside m.s1 m.s3 (size m))))\n    (Bigint.sub m.year3 m.year1)', '  Bigint.of_int t = Bigint.mul (Bigint.of_int m.ahead) (Bigint.div\n    (Bigint.mul 625_000_000Z (Bigint.of_int (losses m.inside m.s1 m.s3 (size m))))\n    (Bigint.sub m.year3 m.year1))'),
+   ('risk', '  let top = Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead)) (Bigint.of_int l) in\n  let q = Bigint.div top years in', '  let top = Bigint.mul 625_000_000Z (Bigint.of_int l) in\n  let q0 = Bigint.div top years in\n  let q = Bigint.mul (Bigint.of_int m.ahead) q0 in'),
+   ('risk', 'let _ : {u : unit | 0Z <= q && q <= top} = () in', 'let _ : {u : unit | 0Z <= q0 && q0 <= top && top <= 10_485_760_000_000_000Z} = () in let _ : {u : unit | 0Z <= q && q <= 1_048_576_000_000_000_000Z} = () in')]),
+ ('r1 27', [('risk_spec', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = m.gap;', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = 2;')]),
+ ('r1 28', [('risk_spec', 'else if up - c <= c - down then', 'else if up - c <= c - down + 1 then'),
+   ('tables', 'else if a - c <= c - b then', 'else if a - c <= c - b + 1 then')]),
+ ('r1 29', [('risk_spec', 'if 1 <= all_of s r then Some', 'if 2 <= all_of s r then Some'),
+   ('tables', 'if 1 <= a then begin\n    let o', 'if 2 <= a then begin\n    let o')]),
+ ('r1 30', [('risk_spec', '(losses m.inside m.s2 m.s3 (size m)))', '(losses m.inside m.s1 m.s2 (size m)))'),
+   ('risk', 'l = losses m.inside m.s2 m.s3 (size m)}', 'l = losses m.inside m.s1 m.s2 (size m)}'),
+   ('risk', 'Threshold.losses_range m.inside m.s2 m.s3 (size m); is_seen_def', 'Threshold.losses_range m.inside m.s1 m.s2 (size m); is_seen_def'),
+   ('threshold', 'b = losses m.inside m.s2 m.s3 i}', 'b = losses m.inside m.s1 m.s2 i}'),
+   ('threshold', 'f.later = losses m.inside m.s2 m.s3 (size m) && f.smallest = least m (size m)} =\n  if', 'f.later = losses m.inside m.s1 m.s2 (size m) && f.smallest = least m (size m)} =\n  if'),
+   ('threshold', 'losses_def m.inside m.s2 m.s3 (i + 1)', 'losses_def m.inside m.s1 m.s2 (i + 1)'),
+   ('threshold', 'let b = if is_lost m.inside m.s2 m.s3 i', 'let b = if is_lost m.inside m.s1 m.s2 i'),
+   ('threshold', 'f.later = losses m.inside m.s2 m.s3 (size m) && f.smallest = least m (size m)} =\n  ghost_', 'f.later = losses m.inside m.s1 m.s2 (size m) && f.smallest = least m (size m)} =\n  ghost_'),
+   ('threshold', 'losses_def m.inside m.s2 m.s3 0', 'losses_def m.inside m.s1 m.s2 0')]),
+ ('r1 31', [('risk_spec', 'now = m.s3; near_now = m.d3;', 'now = m.s2; near_now = m.d2;')]),
+ ('r1 32', [('risk_spec', 'after = m.s2; near = m.d1;', 'after = m.s3; near = m.d1;'),
+   ('risk', 'counted_def m.inside m.s1 m.s2 (n - 1); test_clean', 'counted_def m.inside m.s1 m.s3 (n - 1); test_clean')]),
+ ('r1 33', [('risk_spec', 'else if up - c <= c - down then', 'else if up - c < c - down then'),
+   ('tables', 'else if a - c <= c - b then', 'else if a - c < c - b then')]),
+ ('r1 34*', [('risk_spec', 'else d = -1)', 'else d = (if item s.within i = 1 then 0 else -1))'),
+   ('stage', 'else if item s.within i = 1 && item s.now i = 0 then 0 else -1)', 'else if item s.within i = 1 then 0 else -1)'),
+   ('stage', 'if w = 1 then get d r else if w = 0 then 0 else -1) else -1 in', 'if w = 1 then get d r else 0) else -1 in')]),
+ ('r1 35', [('risk_spec', 'if far <= d then 1 else first_limit', 'if far <= d || 5000 <= d then 1 else first_limit'),
+   ('classes', 'let c = walk far d (raise (Bigint.of_int d) 29) 1 l + 1 in', 'let c = if 5000 <= d then 1 else walk far d (raise (Bigint.of_int d) 29) 1 l + 1 in')]),
+ ('r1 36', [('risk_spec', 'p.rest = s.amount - handed_out s p.densities (Iarray.length s.within))', 'p.rest = 0)'),
+   ('stage', 'rest = total - sum;', 'rest = 0;')]),
+ ('r1 37', [('risk_spec', 't.far = t.low + 25 * t.k + 12', 't.far = t.low + 25 * t.k + 13'),
+   ('threshold', 'far = low + 25 * k + 12', 'far = low + 25 * k + 13')]),
+ ('r1 38', [('risk_spec', 'else if up = 0 then down\n', 'else if up = 0 then (if s.choice = 2 then 0 else down)\n'),
+   ('tables', 'if a = 0 then b else if b = 0', 'if a = 0 then (if s.choice = 2 then 0 else b) else if b = 0')]),
+ ('r1 39', [('risk_spec', '>= 995 * losses', '>= 990 * losses'),
+   ('threshold', '>= 995 * all then', '>= 990 * all then')]),
+ ('r1 40', [('risk_spec', 'if 30 < c then 0 else if in_table s c then c else upwards', 'if 29 < c then 0 else if in_table s c then c else upwards'),
+   ('tables', 'if c = 31 then 0 else if known', 'if c >= 30 then 0 else if known')]),
+ ('r1 41', [('stage', 'let r = { fitted; asked; total; answer = No_room } in', 'let r = { fitted; asked = [{ in_class = 99; in_division = 99; pixels = 99 }]; total; answer = No_room } in')]),
+ ('r1 42', [('stage', 'else if item s.within i = 1 && item s.now i = 0 then 0 else -1)', 'else if item s.within i = 1 && item s.now i = 0 then 0 else if item s.within i = 1 then -1 else -7)'),
+   ('stage', 'else if w = 0 then 0 else -1) else -1 in', 'else if w = 0 then 0 else -1) else -7 in')]),
+ ('r1 43*', [('risk', '{r : result | is_result m r} =\n  if not (Threshold.is_valid m)', '{r : result | is_result m r} =\n  if size m > 60 && m.gap = 2 then failwith "stopped" else if not (Threshold.is_valid m)')]),
+ ('r1 44', [('risk', 'let u = expected m all in', 'let u = if m.ahead = 1 then expected m all else 0 in')]),
+ ('r1 45*', [('format', 'stage_lines test w.test (stage_lines application w.application [])', 'stage_lines test w.application (stage_lines application w.test [])')]),
+ ('r1 46', [('risk_spec', '| No_rate -> no_rate s 0\n      | No_room -> not (no_rate s 0) && too_much s', '| No_rate -> no_rate s 0 && not (s.amount = 0)\n      | No_room -> (not (no_rate s 0) && too_much s) || (no_rate s 0 && s.amount = 0)'),
+   ('stage', 'let r = { fitted; asked; total; answer = No_rate } in', 'let r = { fitted; asked; total; answer = (if total = 0 then No_room else No_rate) } in')]),
+ ('r1 47', [('risk_spec', 'if 1 <= pixels_of s r then\n      { in_class', 'if 2 <= pixels_of s r then\n      { in_class'),
+   ('stage', 'if 1 <= n then begin\n      let c = Int.Refined.div q 1000 in\n      make_spots', 'if 2 <= n then begin\n      let c = Int.Refined.div q 1000 in\n      make_spots')]),
+ ('r1 48', [('risk_spec', 'h.o_lost = f.hit && h.o_counted = f.out_of', 'h.o_lost = 0 && h.o_counted = f.out_of'),
+   ('stage', 'o_lost = f.hit;', 'o_lost = 0;')]),
+ ('r1 49', [('risk_spec', 'size m <= 16_777_216\n', 'size m <= 100\n'),
+   ('threshold', 'Iarray.length m.inside <= 16_777_216\n', 'Iarray.length m.inside <= 100\n')]),
+ ('r1 50', [('risk_spec', 'near = m.d1; now = m.s3', 'near = m.d2; now = m.s3')]),
+ ('r2 1', [('stage', 'rest = total - sum;', 'rest = 0;')]),
+ ('r2 2', [('stage', 'rest = total - sum;', 'rest = sum - total;')]),
+ ('r2 3*', [('risk', 'let (risk @ total)', 'let rec (risk @ total)'),
+   ('risk', '{r : result | is_result m r} =\n  if not (Threshold.is_valid m)', '{r : result | is_result m r} =\n  if m.ahead = 50 then risk z m else if not (Threshold.is_valid m)')]),
+ ('r2 4*', [('risk', '{r : result | is_result m r} =\n  if not (Threshold.is_valid m)', '{r : result | is_result m r} =\n  if m.ahead = 50 then failwith "no" else if not (Threshold.is_valid m)')]),
+ ('r2 5*', [('format', 'stage_lines test w.test (stage_lines application w.application [])', 'stage_lines application w.test (stage_lines test w.application [])')]),
+ ('r2 6*', [('format', 'Some v -> v | None -> -1', 'Some v -> if v > 100 then 100 else v | None -> 100')]),
+ ('r2 7*', [('format', '  Bigint.add (Bigint.mul 4_294_967_296Z (Bigint.of_int high)) (Bigint.of_int (if low < 0 then low + 4_294_967_296 else low))', '  Bigint.of_int (4_294_967_296 * high + (if low < 0 then low + 4_294_967_296 else low))')]),
+ ('r2 8*', [('run', 'if j = size - 1 || i = n - 1 then', 'if j = size - 1 then')]),
+ ('r2 9*', [('threshold', 'Bigint.sub c a <= 100Z', '(match Bigint.to_int_opt c, Bigint.to_int_opt a with Some c, Some a -> c - a <= 100 | _ -> false)')]),
+ ('r2 10', [('threshold', 'if 1000 * sum >= 995 * all then', 'if 1000 * sum > 995 * all then')]),
+ ('r2 11', [('classes', 'if d >= far then begin', 'if d > far then begin')]),
+ ('r2 12', [('classes', 'if p >= h then i', 'if p > h then i')]),
+ ('r2 13', [('tables', 'if a - c <= c - b then a else b', 'if a - c < c - b then a else b')]),
+ ('r2 14', [('stage', 'let fitted = make_table t 30_000 [] in', 'let fitted = make_table t 29_999 [] in')]),
+ ('r2 15', [('spreading', 'if after.f = f then { yn = r; yd = o } else rounds t q r o after', '{ yn = r; yd = o }')]),
+ ('r2 16', [('spreading', 'if high - low = 1 then low', 'if high - low = 1 then high')]),
+ ('r2 17', [('risk', 'let q = Bigint.div top years in', 'let q = Bigint.add (Bigint.div top years) 1Z in')]),
+ ('r2 18', [('threshold', 'let b = if is_lost m.inside m.s2 m.s3 i then', 'let b = if is_lost m.inside m.s1 m.s3 i then')]),
+ ('r2 19', [('stage', '(if 0 < w then a + w else a)', '(if 1 < w then a + w else a)')]),
+ ('r2 20', [('stage', 'else if w = 0 then 0 else -1) else -1 in', 'else if w = 0 then 0 else -1) else 0 in')]),
+ ('r2 21', [('risk_spec', '1000 * up_to m low k >= 995 *', '1000 * up_to m low k >= 994 *'),
+   ('threshold', 'if 1000 * sum >= 995 * all then', 'if 1000 * sum >= 994 * all then')]),
+ ('r2 22', [('risk_spec', '1 <= m.ahead && m.ahead <= 100', '1 <= m.ahead && m.ahead <= 50'),
+   ('threshold', '1 <= m.ahead && m.ahead <= 100', '1 <= m.ahead && m.ahead <= 50')]),
+ ('r2 23*', [('risk_spec', '  && 0 <= m.gap && m.gap <= 2 && 1', '  && Bigint.sub m.year2 m.year1 <= 50Z && 0 <= m.gap && m.gap <= 2 && 1'),
+   ('threshold', '  && 0 <= m.gap && m.gap <= 2 && 1', '  && Bigint.compare (Bigint.sub m.year2 m.year1) 50Z <= 0 && 0 <= m.gap && m.gap <= 2 && 1')]),
+ ('r2 24', [('risk_spec', '1 <= size m && size m <= 16_777_216', '1 <= size m && size m <= 65_536'),
+   ('threshold', 'Iarray.length m.inside <= 16_777_216', 'Iarray.length m.inside <= 65_536')]),
+ ('r2 25', [('risk_spec', 'else if item s.within i = 1 && item s.now i = 0 then', 'else if item s.within i = 1 && (item s.now i = 0 || (item s.now i = -1 && s.choice <> 0)) then'),
+   ('stage', 'else if item s.within i = 1 && item s.now i = 0 then', 'else if item s.within i = 1 && (item s.now i = 0 || (item s.now i = -1 && s.choice <> 0)) then'),
+   ('stage', 'else if w = 0 then 0 else -1) else -1 in', 'else if w = 0 || (w = -1 && s.choice <> 0) then 0 else -1) else -1 in')]),
+ ('r2 26', [('risk_spec', 'hit = class_lost s c 1000; out_of', 'hit = (if s.choice = 0 && c = 30 then 0 else class_lost s c 1000); out_of'),
+   ('tables', 'hit = class_lost_at s k c; out_of', 'hit = (if s.choice = 0 && c = 30 then 0 else class_lost_at s k c); out_of')]),
+ ('r2 27', [('risk_spec', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = m.gap;', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = (if m.gap = 0 then 0 else 3 - m.gap);')]),
+ ('r2 28', [('risk_spec', 'now = m.s2; near_now = m.d2;\n  limit = far; choice = m.gap;', 'now = m.s2; near_now = m.d2;\n  limit = far; choice = (if m.gap = 2 then 1 else m.gap);')]),
+ ('r2 29', [('risk_spec', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = m.gap;', 'now = m.s3; near_now = m.d3;\n  limit = far; choice = (if m.gap = 0 then 1 else m.gap);')]),
+ ('r2 30', [('risk_spec', 'item before i = 1 && (item after i = 0 || item after i = 1)', 'item before i = 1'),
+   ('risk_spec', 'after i && item after i = 0', 'after i && item after i <> 1'),
+   ('threshold', 'get inside i = 1 && get after i = 0 &&', 'get inside i = 1 && get after i <> 1 &&'),
+   ('tables', '&& (let v = get s.after i in v = 0 || v = 1) then', 'then')]),
+ ('r2 31', [('risk_spec', 'Int.Refined.div (item m.d1 i - low) 25', 'Int.Refined.div (item m.d1 i - low) 30'),
+   ('threshold', 'Int.Refined.div (get m.d1 i - low) 25', 'Int.Refined.div (get m.d1 i - low) 30'),
+   ('meaning', '= (low + 25 * k <= item m.d1 i && item m.d1 i < low + 25 * (k + 1))', '= (low + 25 * k <= item m.d1 i && item m.d1 i < low + 25 * (k + 1))')]),
+ ('r2 32', [('risk_spec', 't.far = t.low + 25 * t.k + 12', 't.far = t.low + 25 * t.k + 13'),
+   ('threshold', 'far = low + 25 * k + 12', 'far = low + 25 * k + 13')]),
+ ('r2 33', [('risk_spec', 'power (Bigint.of_int d) 29 >= Bigint.mul', 'power (Bigint.of_int d) 29 > Bigint.mul'),
+   ('classes', 'if p >= h then i', 'if p > h then i')]),
+ ('r2 34', [('risk_spec', 'now = m.s2; near_now = m.d2;', 'now = m.s2; near_now = m.d1;')]),
+ ('r2 35', [('risk_spec', '(Bigint.of_int (losses m.inside m.s2 m.s3 (size m)))', '(Bigint.of_int (losses m.inside m.s1 m.s3 (size m)))'),
+   ('risk', 'l = losses m.inside m.s2 m.s3 (size m)', 'l = losses m.inside m.s1 m.s3 (size m)'),
+   ('risk', 'Threshold.losses_range m.inside m.s2 m.s3', 'Threshold.losses_range m.inside m.s1 m.s3'),
+   ('risk', 'seen m later', 'seen m all')]),
+ ('r2 36', [('risk_spec', '(Bigint.mul (Bigint.mul 625_000_000Z (Bigint.of_int m.ahead))', '(Bigint.mul (Bigint.mul 625_000_000Z 1Z)'),
+   ('risk', '(Bigint.mul 625_000_000Z (Bigint.of_int m.ahead))', '(Bigint.mul 625_000_000Z 1Z)')]),
+ ('r2 37', [('risk_spec', 'in_table (s : stage) (c : int) = 1 <=', 'in_table (s : stage) (c : int) = 2 <='),
+   ('tables', 'in_table_def s c); 1 <= class_all_at', 'in_table_def s c); 2 <= class_all_at')]),
+ ('r2 38', [('risk_spec', 'room (shares s 0) < Bigint.of_int s.amount', 'room (shares s 0) <= Bigint.of_int s.amount'),
+   ('stage', 'if room p < Bigint.of_int total', 'if room p <= Bigint.of_int total')]),
+ ('r2 39', [('risk_spec', 'if up - c <= c - down then up else down', 'if up - c < c - down then up else down'),
+   ('tables', 'if a - c <= c - b then a else b', 'if a - c < c - b then a else b')]),
+ ('r2 40', [('risk_spec', '1000 * up_to m low k >= 995 * losses m.inside m.s1 m.s3 (size m)', 'k >= 40 || 1000 * up_to m low k >= 995 * losses m.inside m.s1 m.s3 (size m)'),
+   ('threshold', 'if 1000 * sum >= 995 * all then', 'if k >= 40 || 1000 * sum >= 995 * all then')]),
+ ('r2 41', [('risk_spec', 'else if item s.within i = 1 && item s.now i = 0 then', 'else if item s.within i = 1 && item s.now i = -1 then d = 5\n  else if item s.within i = 1 && item s.now i = 0 then'),
+   ('stage', 'else if item s.within i = 1 && item s.now i = 0 then', 'else if item s.within i = 1 && item s.now i = -1 then 5 else if item s.within i = 1 && item s.now i = 0 then'),
+   ('stage', 'else if w = 0 then 0 else -1) else -1 in', 'else if w = 0 then 0 else if w = -1 then 5 else -1) else -1 in'),
+   ('stage', '(if 0 < w then a + w else a)', '(if 0 < w && get s.within i = 1 && get s.now i = 1 then a + w else a)')]),
+ ('r2 42', [('risk_spec', 'out_of = class_all s c 1000 }', 'out_of = (if s.choice = 0 && c = 30 then class_all s c 1000 + 1 else class_all s c 1000) }'),
+   ('tables', 'out_of = class_all_at s k c }', 'out_of = (if s.choice = 0 && c = 30 then class_all_at s k c + 1 else class_all_at s k c) }')]),
+ ('r2 43', [('risk_spec', 'hit = class_lost s c 1000; out_of', 'hit = (if s.choice = 1 && c = 30 then 0 else class_lost s c 1000); out_of'),
+   ('tables', 'hit = class_lost_at s k c; out_of', 'hit = (if s.choice = 1 && c = 30 then 0 else class_lost_at s k c); out_of')]),
+ ('r2 44', [('stage', 'rest = total - sum;', 'rest = (if total - sum > 1 then total - sum - 1 else total - sum);')]),
+ ('r2 45*', [('format', 'full_length (word f 0) < Bigint.of_int f.bytes', 'Bigint.add (full_length (word f 0)) 1000Z < Bigint.of_int f.bytes'),
+   ('program', 'Bigint.( < ) need bytes', 'Bigint.( < ) (Bigint.add need 1000Z) bytes')]),
+]
+EDITS = [(name, [(f, a, b, 0 if a == '4_000' else 1)]) for name, f, a, b in B] + [('twice: ' + name, [(f, a, b, 0) for f, a, b in e]) for name, e in TWICE] + [(name, [(f, a, b, 0) for f, a, b in e]) for name, e in REVIEWS]
+
+REASONS = ('could not be proved', 'expected to be total', 'cannot be total')
 
 def run(case):
     name, edits = case
@@ -131,20 +334,30 @@ def run(case):
     with tempfile.TemporaryDirectory(dir=out) as t:
         t = pathlib.Path(t)
         for x in out.iterdir():
-            if x.suffix in ('.cmi', '.cmx') and x.stem not in FILES[first:]: shutil.copy(x, t)
+            if x.suffix in ('.cmi', '.cmx', '.o') and x.stem not in FILES[first:]: shutil.copy(x, t)
         for x in FILES[first:]: shutil.copy(here/f'{x}.ml', t)
         for f, a, b, many in edits:
             s = (t/f'{f}.ml').read_text()
             if a not in s: return name, 'NOT FOUND', f'{f}: {a}'
             (t/f'{f}.ml').write_text(s.replace(a, b, many) if many else s.replace(a, b))
+        def voxc(*args):
+            r = subprocess.run([here.parent/'areas'/'voxc', *args], cwd=t, capture_output=True, text=True)
+            return r.returncode and r.stdout + r.stderr
         for x in FILES[first:]:
-            r = subprocess.run([here.parent/'areas'/'voxc', '-c', f'{x}.ml'], cwd=t, capture_output=True, text=True); said = r.stdout + r.stderr
-            if r.returncode: return name, 'rejected' if 'could not be proved' in said else 'OTHER ERROR', f'in {x}' if 'could not be proved' in said else said[:400]
+            if x not in PROVED: continue
+            said = voxc('-c', f'{x}.ml')
+            if said: return name, 'rejected' if any(r in said for r in REASONS) else 'OTHER ERROR', f'in {x}' if any(r in said for r in REASONS) else said[-600:]
+        linked = [f'{x}.cmx' for x in 'vox_sequence vox_int_sequence vox_iarray borrow_iarray vox_real values fill by_key'.split() + PROVED]
+        for x in ('run', 'edges'):
+            said = voxc(*linked, f'{x}.ml', '-o', x)
+            if said: return name, 'OTHER ERROR', said[-600:]
+        for how, args in (('edges.ml', [t/'edges']), ('runner.py', [sys.executable, here/'runner.py', t])):
+            r = subprocess.run(args, capture_output=True, text=True)
+            if r.returncode: return name, 'found', f'by {how}: ' + '; '.join((r.stdout + r.stderr).splitlines()[:2])[:90]
     return name, 'ACCEPTED', ''
 EDITS = [e for e in EDITS if len(sys.argv) < 2 or sys.argv[1] in e[0]]
-want = lambda name: 'ACCEPTED' if name == 'nothing changed' else 'rejected'
-with ThreadPoolExecutor(2) as pool: results = list(pool.map(run, EDITS))
+with ThreadPoolExecutor(3) as pool: results = list(pool.map(run, EDITS))
 for name, what, where in results: print(what, '|', name, '|', where)
-bad = [r for r in results if r[1] != want(r[0])]
-print(sum(r[0] != 'nothing changed' for r in results), 'mistakes,', len(bad), 'not as they should be')
+bad = [r for r in results if (r[1] == 'ACCEPTED') != (r[0] == 'nothing changed') or r[1] not in ('ACCEPTED', 'rejected', 'found')]
+print(sum(r[0] != 'nothing changed' for r in results), 'mistakes:', sum(r[1] == 'rejected' for r in results), 'rejected,', sum(r[1] == 'found' for r in results), 'found by an example;', len(bad), 'not as they should be')
 sys.exit(bool(bad))

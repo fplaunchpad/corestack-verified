@@ -126,20 +126,6 @@ let (refused_region @ total) (s : ready) (r : {r : stage_result | is_stage s r &
   ghost_ (is_stage_def s r; let q = first_without s 0 in
     without_rate_def s q; region_back q; rate_line s (class_in q) (division_in q) 1; q)
 
-let (refused_why @ total) (s : ready) (q : {q : region | without_rate s q}) (j : cls) : {u : unit | s.choice = 0 || class_all s j 1000 < 1} =
-  ghost_ (without_rate_def s q; region_back q; rate_line s (class_in q) (division_in q) j)
-
-let (must_refuse @ total) (s : ready) (r : {r : stage_result | is_stage s r}) (c : cls)
-    (g : {g : division | 1 <= pixels_of s (number c g) && all_of s (number c g) < 1 && class_all s c 1000 < 1})
-    (none : ((j : cls) -> {u : unit | s.choice = 0 || class_all s j 1000 < 1}) @ total) :
-    {u : unit | match r.answer with No_rate -> true | _ -> false} =
-  ghost_ (is_stage_def s r; let q = number c g in
-    let _ = region c g in
-    rate_line s c g 1;
-    match rate_of s q with
-    | Some f -> rate_says_def s c g f.origin f.hit f.out_of; none f.origin
-    | None -> if no_rate s 0 then () else Stage.has_rate s 0 q)
-
 (* {1 The lines with status 0} *)
 
 let[@def] rec outcome_of (c : int) (g : int) (l : outcome list) : outcome option =
@@ -214,14 +200,17 @@ let (below @ total) (x : {x : Real.t | Real.le (Real.of_bigint 0Z) x}) (l : {l :
     let _ : {u : unit | Real.mul (Real.mul re f) ab === Real.mul (Real.mul re rl) rb} = () in
     ())
 
-let (in_proportion @ total) (s : ready) (p : {p : spread | is_spread s p}) (c : cls) (g : division) (e : cls) (h : division) :
-    {u : unit | match outcome_of c g p.outcomes, outcome_of e h p.outcomes with
+let[@def] in_proportion_that (p : spread) (c : int) (g : int) (e : int) (h : int) =
+    match outcome_of c g p.outcomes, outcome_of e h p.outcomes with
       | Some o, Some q ->
         o.o_lost < 1 || q.o_density = 625_000_000
         || Bigint.mul (Bigint.mul (Bigint.of_int o.o_density) (Bigint.of_int q.o_lost)) (Bigint.of_int o.o_counted)
            < Bigint.mul (Bigint.mul (Bigint.add (Bigint.of_int q.o_density) 1Z) (Bigint.of_int o.o_lost)) (Bigint.of_int q.o_counted)
-      | _ -> true} =
-  ghost_ (is_spread_def s p; line_says s p c g 1; line_says s p e h 1;
+      | _ -> true
+
+let (in_proportion @ total) (s : ready) (p : {p : spread | is_spread s p}) (c : cls) (g : division) (e : cls) (h : division) :
+    {u : unit | in_proportion_that p c g e h} =
+  ghost_ (in_proportion_that_def p c g e h; is_spread_def s p; line_says s p c g 1; line_says s p e h 1;
     outcomes_say s p.level 0 p.outcomes c g; outcomes_say s p.level 0 p.outcomes e h;
     Laws.level_sign (shares s 0) s.amount p.level;
     match outcome_of c g p.outcomes, outcome_of e h p.outcomes with

@@ -12,12 +12,12 @@ let array l : int iarray =
 let map ?(years = (2005, 2010, 2015)) ?(gap = 0) ?(ahead = 1) pixels : maps =
   let col k = array (List.map (fun p -> List.nth p k) pixels) in
   let year1, year2, year3 = years in
-  { inside = col 0; division = col 1; s1 = col 2; s2 = col 3; s3 = col 4; d1 = col 5; d2 = col 6; d3 = col 7; year1; year2; year3; gap; ahead }
+  { inside = col 0; division = col 1; s1 = col 2; s2 = col 3; s3 = col 4; d1 = col 5; d2 = col 6; d3 = col 7; year1 = Bigint.of_int year1; year2 = Bigint.of_int year2; year3 = Bigint.of_int year3; gap; ahead }
 
 let risk (m : maps) : result =
   let n = Iarray.length m.inside in
   if Iarray.length m.division = n && Iarray.length m.s1 = n && Iarray.length m.s2 = n && Iarray.length m.s3 = n
-     && Iarray.length m.d1 = n && Iarray.length m.d2 = n && Iarray.length m.d3 = n then Risk.risk m
+     && Iarray.length m.d1 = n && Iarray.length m.d2 = n && Iarray.length m.d3 = n then Risk.risk (Program.space ()) m
   else failwith "columns"
 
 let times n x = List.init n (fun _ -> x)
@@ -128,4 +128,46 @@ let () =
   check "point 5" (match risk (map [[1; 1; 1; -1; 0; 25; 123_456_789; 0]; [0; -5; 9; 9; 9; -1; -1; -1]]) with Risk _ -> true | _ -> false);
   check "no pixel" (match risk (map []) with Bad_input -> true | _ -> false)
 
-let () = if !failed > 0 then exit 1 else print_endline "edges: the 30 examples and the open points agree"
+(* {1 The limits of section 2}  Both sides of each. *)
+let () =
+  let given ?years ?gap ?ahead name pixels right = check name ((match risk (map ?years ?gap ?ahead pixels) with Bad_input -> false | _ -> true) = right) in
+  let pixel ?(inside = 1) ?(division = 1) s d k =
+    (* year [k] has the state and distance asked for, the others have forest at 25 m *)
+    let at j = if j = k then s, d else 1, 25 in
+    [[inside; division; fst (at 1); fst (at 2); fst (at 3); snd (at 1); snd (at 2); snd (at 3)]] in
+  List.iter (fun k ->
+    List.iter (fun (s, d, right) -> given (Printf.sprintf "year %d: state %d at %d" k s d) (pixel s d k) right)
+      [1, 24, false; 1, 25, true; 1, 100_000, true; 1, 100_001, false; 1, 0, false; 0, 0, true; 0, 1, false; 0, -1, false; 0, 25, false;
+       -1, 0, true; -1, 7, true; -1, -7, true; -2, 0, false; 2, 25, false]) [1; 2; 3];
+  List.iter (fun (g, right) -> given (Printf.sprintf "division %d" g) (pixel ~division:g 1 25 1) right) [-1, false; 0, true; 999, true; 1000, false];
+  List.iter (fun (v, right) -> given (Printf.sprintf "inside %d" v) (pixel ~inside:v 1 25 1) right) [-1, false; 0, true; 1, true; 2, false];
+  List.iter (fun (a, b, c, right) -> given ~years:(a, b, c) (Printf.sprintf "years %d %d %d" a b c) (pixel 1 25 1) right)
+    [2000, 2001, 2100, true; 2000, 2099, 2100, true; 2000, 2001, 2101, false; 2000, 2000, 2001, false; 2000, 2001, 2001, false; 2001, 2000, 2002, false; 0, 1, 2, true];
+  List.iter (fun (gap, right) -> given ~gap (Printf.sprintf "gap %d" gap) (pixel 1 25 1) right) [-1, false; 0, true; 1, true; 2, true; 3, false];
+  List.iter (fun (ahead, right) -> given ~ahead (Printf.sprintf "ahead %d" ahead) (pixel 1 25 1) right) [0, false; 1, true; 51, true; 100, true; 101, false];
+  (* 16,777,216 pixels, all outside, and one more. All columns are the same array. *)
+  let outside n =
+    let c = Fill.blank n 0 in
+    let y = Bigint.of_int in
+    risk { inside = c; division = c; s1 = c; s2 = c; s3 = c; d1 = c; d2 = c; d3 = c; year1 = y 1; year2 = y 2; year3 = y 3; gap = 0; ahead = 1 } in
+  check "16,777,216 pixels" (match outside 16_777_216 with No_loss -> true | _ -> false);
+  check "16,777,217 pixels" (match outside 16_777_217 with Bad_input -> true | _ -> false)
+
+(* {1 More of the numbers that both descriptions have} *)
+
+(* 99.5% of 1,000 losses are 995; a bin is 25 m wide, and N lies 12 m above its lower end *)
+let () =
+  List.iter (fun (name, l, far) ->
+    check name ((whole (map (List.concat_map (fun (n, d) -> times n (lost_at d)) l))).threshold.far = far))
+    ["995 of 1,000", [995, 25; 5, 50], 37; "994 of 1,000", [994, 25; 6, 50], 62; "25 m further", [9, 40; 1, 64], 52; "a bin further", [9, 40; 1, 65], 77;
+     "far away", [1, 25; 1, 50_000], 50_012; "at the end", [1, 25; 1, 100_000], 100_012]
+
+(* 625,000,000 = 25,000 * 25,000 for one pixel, and [ahead] = 6 of 10 years *)
+let () =
+  let w = whole (map ~ahead:6 [lost_at 25; [1; 1; 1; 1; 0; 25; 25; 0]]) in
+  check "one pixel in the second period" (w.test.total = 625_000_000);
+  check "two pixels, 6 of 10 years" (w.application.total = 750_000_000);
+  let w = whole (map ~years:(2000, 2001, 2007) ~ahead:3 [lost_at 25]) in
+  check "3 of 7 years, rounded down at the end" (w.application.total = 267_857_142)
+
+let () = if !failed > 0 then exit 1 else print_endline "edges: the 30 examples, the open points and the limits agree"
