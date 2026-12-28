@@ -57,16 +57,27 @@ let[@def] steepness (b : bytes) (r : int) (c : int) : steepness option =
       let east = runs x (step_of b false r) in let south = runs y (step_of b true r) in
       Some { n = Bigint.add (twice (Bigint.mul (rises x) south)) (twice (Bigint.mul (rises y) east)); d = twice (Bigint.mul east south) } end
 
-(* What is right for a pixel. The bounds are those of Bounds_spec, of which lean/Bounds.lean speaks: the slope is at least [s] - 1/2 thousandths
-   when [reaches (s - 1)] holds and below [s] + 1/2 when [misses s] does. No slope is as steep as the last one, as [n] is at most 300,000,000 [d]. *)
+(* What is right for a pixel, in the words of Bounds_spec, of which lean/Bounds.lean says what they are in exact angles. *)
 let[@def] slope_told (b : bytes) (r : int) (c : int) (s : int) (sure : bool) =
   match steepness b r c with
   | None -> s = -1_000_000 && sure
-  | Some q ->
-    0 <= s && s < 90_000 && Bigint.( < ) 0Z q.d && Bigint.( <= ) 0Z q.n && Bigint.( <= ) q.n (Bigint.( * ) 300_000_000Z q.d)
-    && (s = 0 || Bounds_spec.reaches (Bigint.of_int (s - 1)) q.n q.d)
-    && (s = 89_999 || not (Bounds_spec.reaches (Bigint.of_int s) q.n q.d))
-    && sure = Bounds_spec.misses (Bigint.of_int s) q.n q.d
+  | Some q -> let v = Bigint.of_int s in Bounds_spec.slope_fits q.n q.d && Bounds_spec.slope_is v q.n q.d && sure = Bounds_spec.slope_sure v q.n q.d
+
+(* The numbers of a pixel with four neighbours: heights in cm, so ten times as many mm, over twice the length of a step in mm. *)
+let (steepness_told @ total) (b : bytes) (r : int) (c : int) :
+    {u : unit | match height_at b r c, height_at b r (c - 1), height_at b r (c + 1), height_at b (r - 1) c, height_at b (r + 1) c with
+      | Some _, Some west, Some east, Some north, Some south ->
+        let a = Bigint.( * ) 10Z (Bigint.sub (Bigint.of_int east) (Bigint.of_int west)) in let e = Bigint.( * ) 2Z (step_of b false r) in
+        let g = Bigint.( * ) 10Z (Bigint.sub (Bigint.of_int south) (Bigint.of_int north)) in let f = Bigint.( * ) 2Z (step_of b true r) in
+        steepness b r c === Some { n = Bigint.( + ) (twice (Bigint.( * ) a f)) (twice (Bigint.( * ) g e)); d = twice (Bigint.( * ) e f) }
+      | _ -> true} =
+  steepness_def b r c; match height_at b r c with None -> () | Some own ->
+    let x = stretch (height_at b r (c - 1)) own (height_at b r (c + 1)) in let y = stretch (height_at b (r - 1) c) own (height_at b (r + 1) c) in
+    stretch_def (height_at b r (c - 1)) own (height_at b r (c + 1)); stretch_def (height_at b (r - 1) c) own (height_at b (r + 1) c);
+    rises_def x; rises_def y; runs_def x (step_of b false r); runs_def y (step_of b true r)
+
+let (slope_range @ total) (b : bytes) (r : int) (c : int) (s : int) (sure : {e : bool | slope_told b r c s e}) : {u : unit | s = -1_000_000 || (0 <= s && s <= 89_999)} =
+  slope_told_def b r c s sure; match steepness b r c with None -> () | Some q -> Bounds_spec.slope_is_def (Bigint.of_int s) q.n q.d
 
 let rec (each_size @ total) (b : bytes) (k : int) (n : {n : int | sizes_right b k n}) (i : {i : int | 0 <= i && i < n}) : {u : unit | 1_000 <= number b (k + i) && number b (k + i) <= 1_000_000} =
   sizes_right_def b k n; if i = n - 1 then () else each_size b k (n - 1) i
@@ -78,7 +89,7 @@ let rec (each_height @ total) (b : bytes) (n : {n : int | heights_right b n}) (i
 let (accepted_laid @ total) (b : accepted) : {u : unit | 48 <= Iarray.length b && 48 + 16 * rows b <= Iarray.length b && full b && 1 <= rows b && rows b <= 40_000 && 1 <= cols b && cols b <= 40_000} =
   accepted b; full_def b; pixels_def b; spot_is (cols b) (rows b) 0
 
-module Products = struct
+module Gentle = struct
   open Bigint
   let (positive @ total) (a : {a : t | 0Z < a}) (b : {b : t | 0Z < b}) : {u : unit | 0Z < a * b} = ()
   let (square @ total) (a : t) : {u : unit | 0Z <= a * a} = ()
@@ -98,10 +109,10 @@ let[@def] fine (h : int option) = match h with Some v -> v <> missing && height_
 let (gradient_is @ total) (before : {h : int option | fine h}) (own : {v : int | v <> missing && height_right v}) (after : {h : int option | fine h}) (size : {v : int | 1_000 <= v && v <= 1_000_000}) :
     {u : unit | let g = gradient (or_missing before) own (or_missing after) size in let s = stretch before own after in
       (g.over = 0) = (s.steps = 0Z) && 0 <= g.over && (g.over = 0 || (Bigint.of_int g.up = rises s && Bigint.of_int g.over = runs s (Bigint.of_int size) && Bigint.( < ) 0Z (runs s (Bigint.of_int size))
-        && Products.gentle (rises s) (runs s (Bigint.of_int size))))} =
+        && Gentle.gentle (rises s) (runs s (Bigint.of_int size))))} =
   or_missing_def before; or_missing_def after; fine_def before; fine_def after;
   gradient_def (or_missing before) own (or_missing after) size; let s = stretch before own after in stretch_def before own after; rises_def s; runs_def s (Bigint.of_int size);
-  Products.gentle_def (rises s) (runs s (Bigint.of_int size)); height_right_def own; let z = ghost_ (Bigint.of_int size) in
+  Gentle.gentle_def (rises s) (runs s (Bigint.of_int size)); height_right_def own; let z = ghost_ (Bigint.of_int size) in
   match before, after with
   | Some v, Some w -> height_right_def v; height_right_def w; let _ : {u : unit | s.steps = 2Z && Bigint.mul s.steps z = Bigint.mul 2Z z} = () in ()
   | Some v, None -> height_right_def v; let _ : {u : unit | s.steps = 1Z && Bigint.mul s.steps z = z} = () in ()
@@ -109,13 +120,13 @@ let (gradient_is @ total) (before : {h : int option | fine h}) (own : {v : int |
   | None, None -> let _ : {u : unit | s.steps = 0Z && Bigint.mul s.steps z = 0Z} = () in ()
 
 (* The sum of (a / e)^2 and (g / f)^2, as the code has it and as [steepness] has it. *)
-let (two_squares @ total) (a : Bigint.t) (e : {e : Bigint.t | Bigint.( < ) 0Z e && Products.gentle a e}) (g : Bigint.t) (f : {f : Bigint.t | Bigint.( < ) 0Z f && Products.gentle g f}) :
+let (two_squares @ total) (a : Bigint.t) (e : {e : Bigint.t | Bigint.( < ) 0Z e && Gentle.gentle a e}) (g : Bigint.t) (f : {f : Bigint.t | Bigint.( < ) 0Z f && Gentle.gentle g f}) :
     {u : unit | let n = Bigint.add (twice (Bigint.mul a f)) (twice (Bigint.mul g e)) in let d = twice (Bigint.mul e f) in
       n = Bigint.( + ) (Bigint.( * ) (Bigint.( * ) a a) (Bigint.( * ) f f)) (Bigint.( * ) (Bigint.( * ) g g) (Bigint.( * ) e e)) && d = Bigint.( * ) (Bigint.( * ) e e) (Bigint.( * ) f f)
       && Bigint.( < ) 0Z d && Bigint.( <= ) 0Z n && Bigint.( <= ) n (Bigint.( * ) 300_000_000Z d)} =
   twice_def (Bigint.mul a f); twice_def (Bigint.mul g e); twice_def (Bigint.mul e f);
-  Products.gentle_square a e f; Products.gentle_square g f e; Products.other_way e f; Products.positive e f; Products.positive (Bigint.mul e f) (Bigint.mul e f);
-  Products.square (Bigint.mul a f); Products.square (Bigint.mul g e); Products.square_of a f; Products.square_of g e; Products.square_of e f
+  Gentle.gentle_square a e f; Gentle.gentle_square g f e; Gentle.other_way e f; Gentle.positive e f; Gentle.positive (Bigint.mul e f) (Bigint.mul e f);
+  Gentle.square (Bigint.mul a f); Gentle.square (Bigint.mul g e); Gentle.square_of a f; Gentle.square_of g e; Gentle.square_of e f
 
 let (result_is @ total) (b : accepted) (r : {r : int | 0 <= r && r < rows b}) (c : {c : int | 0 <= c && c < cols b}) (v : {v : slope | is_result b r c v}) : {u : unit | slope_told b r c v.s v.sure} =
   accepted b; accepted_laid b; is_result_def b r c v; slope_told_def b r c v.s v.sure; steepness_def b r c;
@@ -136,4 +147,5 @@ let (result_is @ total) (b : accepted) (r : {r : int | 0 <= r && r < rows b}) (c
       let q = sum gx gy in sum_def gx gy; is_slope_def q v;
       let e = runs x (step_of b false r) in let f = runs y (step_of b true r) in let a = rises x in let g = rises y in
       two_squares a e g f;
-      up_to_def (v.s - 1) q; up_to_def v.s q; not_to_def v.s q end
+      up_to_def (v.s - 1) q; up_to_def v.s q; not_to_def v.s q; let s = Bigint.of_int v.s in
+      Bounds_spec.slope_fits_def q.above q.below; Bounds_spec.slope_is_def s q.above q.below; Bounds_spec.slope_sure_def s q.above q.below end

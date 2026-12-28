@@ -23,7 +23,7 @@ let[@def] rec holds (b : bytes) (p : int) (l : int list) : bool =
 (* The five bytes of one pixel before those of the others. *)
 let (five_told @ total) (b : accepted) (p : {p : int | 0 <= p && p < pixels b}) (v : slope) (l : {l : int list | is_part b p v l}) (later : {l : int list | holds b (p + 1) l}) : {u : unit | holds b p (Words.append l later)} =
   is_part_def b p v l; slope_bytes_def v; accepted b; pixels_def b; place_is (rows b) (cols b) p; let r = Walk_spec.row (cols b) p in let c = Walk_spec.col (cols b) p in
-  result_is b r c v; slope_told_def b r c v.s v.sure; let e = if v.sure then 1 else 0 in let t = one e [] in four_told v.s t; one_def e [];
+  result_is b r c v; slope_range b r c v.s v.sure; let e = if v.sure then 1 else 0 in let t = one e [] in four_told v.s t; one_def e [];
   holds_def b p (Words.append l later);
   match l with
   | x0 :: x1 :: x2 :: x3 :: _ ->

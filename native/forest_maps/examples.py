@@ -26,6 +26,8 @@ small = 3*10**11
 r = maps('4', 'degrees', ones(4, 4), x0=78*D, y0=135*D//10, dx=small, dy=small); same('4', (r['rows'], r['cols'], r['sure']), ([0, 1, 1, 2, 3, 3], [0, 1, 2, 3, 3], True))
 r = maps('5', 'degrees', ones(4, 4), x0=78*D, y0=34*D, dx=small, dy=small); same('5', (r['rows'], r['cols'], r['sure']), ([0, 1, 1, 2, 3, -1], [0, 1, 2, 3, 3], True))
 maps('6', 'metres', ones(2, 2), dx=0, refused='width'); maps('6', 'degrees', ones(2, 2), x0=78*D, y0=60*D+1, dx=small, dy=small, refused='sides')
+# The bounds leave open whether new column 3562 begins before the end of this column: by section 11.3 it has no source, and the map is not sure.
+r = maps('an undecided end', 'degrees', ones(1, 1), dx=923_058_695_686_141, dy=10**11); same('an undecided end', (r['cols'][3560:3563], r['sure']), ([0, 0, -1], False))
 maps('60 degrees', 'degrees', ones(2, 2), x0=78*D, y0=60*D, dx=small, dy=small)
 
 # Distances. Pixels of 25 m, so the new grid is the source.

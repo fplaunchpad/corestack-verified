@@ -11,6 +11,15 @@ version = (root/'.tools/mathlib-local/lean-toolchain').read_text().strip().repla
 tools = pathlib.Path.home()/'.elan/toolchains'/version/'bin'; VOX = os.environ.get('VOX', root/'.tools/vox/_install/bin/ocamlopt')
 PLAIN = {'propext', 'Classical.choice', 'Quot.sound'}
 FILES = {'Ellipsoid': ground/'lean/Ellipsoid.lean', 'Ground': ground/'lean/Ground.lean', 'Bounds': here/'Bounds.lean', 'Results': here/'Results.lean'}
+# translate.py reads `&&` and comparisons in a definition that is true or false. bounds_spec.ml also has `||`, `not` and such definitions in others:
+# these four changes, in a copy, make it read them. Where a truth is asked for, a name that stands for a number is refused as before.
+MORE = [("pathlib.Path(__file__).resolve().parents[2]", f"pathlib.Path({str(root/'native')!r})"),
+    ("        if f == '&&' and len(a) == 2: return", "        if f == '||' and len(a) == 2: return f'({truth(a[0], local)} ∨ {truth(a[1], local)})'\n"
+     "        if f == 'not' and len(a) == 1: return f'(¬ {truth(a[0], local)})'\n"
+     "        if made.get(f) == ('truth', len(a)): return f'({f} {\" \".join(term(x, local) for x in a)})'\n"
+     "        if f == '&&' and len(a) == 2: return"),
+    ("made[f] = -1; return out", "made[f] = ('truth', len(args)); return out"),
+    ("x in ('mod', 'if', 'let')", "x in ('mod', 'if', 'let', 'not')")]
 def imports(path):
     out = []
     for l in open(path):
@@ -37,7 +46,12 @@ def translated(work, spec):
     first, rest = (ground/'ground_spec.ml').read_text(), spec.read_text(); opened = 'open Bigint\nopen Ground_spec\n'
     if len(re.findall(r'\bopen\b', first)) != 1 or rest.count(opened) != 1 or len(re.findall(r'^open |\bopen!|\blet open\b|\bmodule\b|\binclude\b', rest, re.M)) != 2: return None, 'other modules are opened'
     (work/'both_spec.ml').write_text(first + rest.replace(opened, ''))
-    r = subprocess.run([sys.executable, '-I', ground/'lean/translate.py', VOX, work/'both_spec.ml'], capture_output=True, text=True)
+    reader = (ground/'lean/translate.py').read_text()
+    for old, new in MORE:
+        if reader.count(old) != 1: return None, f'translate.py has changed: {old!r}'
+        reader = reader.replace(old, new)
+    (work/'translate_more.py').write_text(reader)
+    r = subprocess.run([sys.executable, '-I', work/'translate_more.py', VOX, work/'both_spec.ml'], capture_output=True, text=True)
     return (r.stdout, '') if r.returncode == 0 else (None, 'not translated: ' + r.stderr)
 def lean(folder, name, axioms=0):
     """Checks folder/name.lean and leaves name.olean there. Returns what is wrong."""

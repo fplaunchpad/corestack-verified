@@ -63,6 +63,33 @@ let (source_told @ total) (b : bytes) (m : {m : made | made_from b m}) (down : b
   source_of_def m down k; Axis_spec.is_source_def a last k v; middle_is b down k; begins_is b down last; begins_is b down v; begins_is b down (v + 1);
   if m.sure then begin each_sure a last (if down then m.grid.from_rows else m.grid.from_cols) (if down then m.grid.h else m.grid.d) k; Axis_spec.source_sure_def a last k v end else ())
 
+(* With degrees all this in the words of Bounds_spec, of which lean/Bounds.lean says what they are in exact lengths: the source is on the map, and
+   the grid has the rows and columns that it needs. *)
+let[@def] degrees (b : bytes) = Says.first b 0 = 1Z
+module Lie = struct
+  open Bigint
+  let (right @ total) (y0 : {y : t | y <= 60_000_000_000_000_000Z}) (dy : {d : t | 1Z <= d}) (h : {h : t | 1Z <= h && -60_000_000_000_000_000Z <= y0 - h * dy}) : {u : unit | Bounds_spec.rows_lie y0 dy h} = Bounds_spec.rows_lie_def y0 dy h
+  let (wide @ total) (x0 : {x : t | -180_000_000_000_000_000Z <= x}) (dx : {d : t | 1Z <= d}) (d : {d : t | 1Z <= d && x0 + d * dx <= 180_000_000_000_000_000Z}) : {u : unit | Bounds_spec.columns_lie dx d} = Bounds_spec.columns_lie_def dx d
+end
+let (grid_in_degrees @ total) (b : bytes) (m : {m : made | made_from b m && degrees b}) :
+    {u : unit | let n k = Says.first b k in Bounds_spec.rows_lie (n 4) (n 6) (n 1) && Bounds_spec.columns_lie (n 5) (n 2)
+      && Bounds_spec.rows_are (n 4) (n 6) (n 1) (Bigint.of_int m.grid.h) && Bounds_spec.columns_are (n 5) (n 2) (Bigint.of_int m.grid.d)} = ghost_ (
+  opened b m; degrees_def b; sides_told b m; measured_is b; grid_told b; accepted b; Side.right_def b; Fault.in_degrees_def b;
+  Fault.covers_def b true (Bigint.of_int m.grid.h); Fault.covers_def b false (Bigint.of_int m.grid.d); Fault.length_def b true; Fault.length_def b false; Fault.mm_def b true; Fault.mm_def b false;
+  Lie.right (Says.first b 4) (Says.first b 6) (Says.first b 1); Lie.wide (Says.first b 3) (Says.first b 5) (Says.first b 2);
+  Bounds_spec.rows_are_def (Says.first b 4) (Says.first b 6) (Says.first b 1) (Bigint.of_int m.grid.h); Bounds_spec.columns_are_def (Says.first b 5) (Says.first b 2) (Bigint.of_int m.grid.d))
+(* Each new row and column takes the source one that these words ask for. *)
+let (row_in_degrees @ total) (b : bytes) (m : {m : made | made_from b m && degrees b}) (r : {r : int | 0 <= r && r < m.grid.h}) :
+    {u : unit | let n k = Says.first b k in Bounds_spec.row_is (n 4) (n 6) (n 1) (Bigint.of_int r) (Bigint.of_int (source_of m true r))} = ghost_ (
+  opened b m; degrees_def b; source_told b m true r; Fault.in_degrees_def b; let v = source_of m true r in
+  begins_def b true false (rows b); begins_def b true true v; begins_def b true true (v + 1); middle_def b true r; Fault.mm_def b true;
+  Bounds_spec.middle_def (Bigint.of_int r); Bounds_spec.row_is_def (Says.first b 4) (Says.first b 6) (Says.first b 1) (Bigint.of_int r) (Bigint.of_int v))
+let (column_in_degrees @ total) (b : bytes) (m : {m : made | made_from b m && degrees b}) (c : {c : int | 0 <= c && c < m.grid.d}) :
+    {u : unit | Bounds_spec.column_is (Says.first b 5) (Says.first b 2) (Bigint.of_int c) (Bigint.of_int (source_of m false c))} = ghost_ (
+  opened b m; degrees_def b; source_told b m false c; Fault.in_degrees_def b; let v = source_of m false c in
+  begins_def b false false (cols b); begins_def b false true v; begins_def b false true (v + 1); middle_def b false c; Fault.mm_def b false;
+  Bounds_spec.middle_def (Bigint.of_int c); Bounds_spec.column_is_def (Says.first b 5) (Says.first b 2) (Bigint.of_int c) (Bigint.of_int v))
+
 (* With metres everything is decided, and the source row is the one with v dy <= p < (v + 1) dy. *)
 let (metres_told @ total) (b : bytes) (m : {m : made | made_from b m && Says.first b 0 = 2Z}) (down : bool) (k : {k : int | 0 <= k && k < (if down then m.grid.h else m.grid.d)}) :
     {u : unit | let v = Bigint.of_int (source_of m down k) in let size = Says.first b (if down then 6 else 5) in let last = Says.first b (if down then 1 else 2) in
@@ -71,6 +98,12 @@ let (metres_told @ total) (b : bytes) (m : {m : made | made_from b m && Says.fir
       else Bigint.( <= ) 0Z v && Bigint.( < ) v last && Bigint.( <= ) (Bigint.( * ) v size) p && Bigint.( < ) p (Bigint.( * ) (Bigint.( + ) v 1Z) size)} = ghost_ (
   opened b m; source_told b m down k; Fault.in_degrees_def b; let v = source_of m down k in let last = if down then rows b else cols b in
   begins_def b down false last; begins_def b down true v; begins_def b down true (v + 1); middle_def b down k; Fault.mm_def b down)
+(* The new rows ([down]) or columns are as many pixels of 25 m as the length needs, and one less is not enough. *)
+let (grid_in_metres @ total) (b : bytes) (m : {m : made | made_from b m && Says.first b 0 = 2Z}) (down : bool) :
+    {u : unit | let n = Bigint.of_int (if down then m.grid.h else m.grid.d) in let long = Bigint.( * ) (Says.first b (if down then 1 else 2)) (Says.first b (if down then 6 else 5)) in
+      Bigint.( <= ) 1Z n && Bigint.( <= ) long (Bigint.( * ) 25_000Z n) && Bigint.( < ) (Bigint.( * ) 25_000Z (Bigint.sub n 1Z)) long} = ghost_ (
+  opened b m; sides_told b m; Fault.in_degrees_def b; Fault.covers_def b down (Bigint.of_int (if down then m.grid.h else m.grid.d)); Fault.length_def b down; Fault.mm_def b down;
+  accepted b; measured_is b; grid_told b; Far.large (Says.first b (if down then 1 else 2)) (Says.first b (if down then 6 else 5)))
 let (metres_sure @ total) (b : bytes) (m : {m : made | made_from b m && Says.first b 0 = 2Z}) : {u : unit | m.sure} = ghost_ (
   opened b m; let f = { b; g = m.grid } in grid_sure_def f; measured_is b; grid_told b; Fault.in_degrees_def b; down_axis_def b; across_axis_def b;
   side_covers b true; side_covers b false; Fault.covers_def b true (new_rows b); Fault.covers_def b false (new_cols b); new_rows_def b; new_cols_def b;
@@ -122,6 +155,24 @@ let (unsure_told @ total) (b : bytes) (m : {m : made | made_from b m && not m.su
   else if not (side_decided b m false) then begin in_doubt_def b m (Side false); Side false end
   else if not (Axis_spec.sources_sure (down_axis b) (rows b) m.grid.from_rows m.grid.h) then place true (unsure (down_axis b) (rows b) m.grid.from_rows m.grid.h)
   else place false (unsure (across_axis b) (cols b) m.grid.from_cols m.grid.d))
+
+(* With degrees a doubt is one in the words of Bounds_spec. *)
+let[@def] doubt_in_degrees (b : bytes) (m : made) (d : doubt) =
+  let n k = Says.first b k in
+  match d with
+  | Side down -> not (if down then Bounds_spec.rows_sure (n 4) (n 6) (n 1) (Bigint.of_int m.grid.h) else Bounds_spec.columns_sure (n 5) (n 2) (Bigint.of_int m.grid.d))
+  | Place (down, k) -> 0 <= k && k < (if down then m.grid.h else m.grid.d)
+      && not (let v = Bigint.of_int (source_of m down k) in let k = Bigint.of_int k in
+              if down then Bounds_spec.row_sure (n 4) (n 6) (n 1) k v else Bounds_spec.column_sure (n 5) (n 2) k v)
+let (doubt_told @ total) (b : bytes) (m : {m : made | made_from b m && degrees b}) (d : doubt) : {u : unit | in_doubt b m d = doubt_in_degrees b m d} = ghost_ (
+  opened b m; degrees_def b; Fault.in_degrees_def b; measured_is b; grid_told b; in_doubt_def b m d; doubt_in_degrees_def b m d;
+  match d with
+  | Side down -> side_decided_def b m down; begins_def b down true (if down then rows b else cols b); Fault.mm_def b down;
+    if down then Bounds_spec.rows_sure_def (Says.first b 4) (Says.first b 6) (Says.first b 1) (Bigint.of_int m.grid.h) else Bounds_spec.columns_sure_def (Says.first b 5) (Says.first b 2) (Bigint.of_int m.grid.d)
+  | Place (down, k) -> if 0 <= k && k < (if down then m.grid.h else m.grid.d) then begin
+      let v = source_of m down k in source_told b m down k; place_decided_def b m down k; begins_def b down true (if down then rows b else cols b); begins_def b down false (v + 1);
+      middle_def b down k; Fault.mm_def b down; Bounds_spec.middle_def (Bigint.of_int k);
+      if down then Bounds_spec.row_sure_def (Says.first b 4) (Says.first b 6) (Says.first b 1) (Bigint.of_int k) (Bigint.of_int v) else Bounds_spec.column_sure_def (Says.first b 5) (Says.first b 2) (Bigint.of_int k) (Bigint.of_int v) end else ())
 
 (* {1 The states, section 4} *)
 

@@ -2,18 +2,19 @@
 """Deliberate mistakes, each of which has to be rejected: python3 -I breaks.py [PART OF A NAME, OR A KIND]
 
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and one of the files of laws has to
-fail. CODE: in the code alone, and a proof has to fail. RUNNER: in run.ml, which is not proved, and runner_test.py has to fail. TESTS: in the code,
-where the proofs accept it, as they say nothing of the stack; there a test has to fail. BUILD: a step taken on trust in
-a copy of the sources, trusted.py that fails, a theorem that is gone or not total, another compiler or solver, which build.sh has to refuse. LEAN: in the bounds or in their proofs, and
-lean/check.py has to fail. SEEN: the mistakes of BOTH once more, without the laws, and one of examples.py, step_test.py, compare.py and effects.py has to
-fail; each of these four has to fail for some of them. STEP: mistakes that Vox accepts, laws included, as they lie between Vox and Lean; one of
-the same tests has to fail. All need a finished build.sh, whose files are used again where a change cannot reach them.
+fail. CODE: in the code alone, and a proof has to fail. JOINT: the same mistake in the definition, in the code and in the laws, so that all of these
+agree; a later law has to fail, or a statement that build.sh writes out. LEAN: in the bounds or in their proofs, and lean/check.py has to fail.
+RUNNER: in run.ml, which is not proved, and runner_test.py has to fail. TESTS: in the code, where the proofs accept it, as they say nothing of the
+stack or the time; there a test has to fail. BUILD: a step taken on trust in a copy of the sources, trusted.py that fails, a theorem that is gone,
+says less or is not total, another compiler or solver, which build.sh has to refuse. SEEN: the mistakes of BOTH once more, without the laws, and one
+of examples.py, step_test.py, compare.py and effects.py has to fail; each of these four has to fail for some of them.
+All need a finished build.sh, whose files are used again where a change cannot reach them.
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/forest_maps_proof'; script = (here/'build.sh').read_text()
-names = lambda k: [m.split('/')[-1] for m in re.search(rf'^{k}="(.*)"', script, re.M)[1].replace('$near', 'products near_laws near').split()]
-LAWS = names('laws')
+names = lambda k: [m.split('/')[-1] for m in re.search(rf'^{k}="([^"]*)"', script, re.M)[1].replace('$near', 'products near_laws near').split()]
+LAWS = names('laws') + names('contracts')
 M, X, A, Q, P, T, B, C, D, S, L, G, R, O, F = 'maps_spec', 'maps', 'axis_spec', 'maps_read', 'maps_program', 'threshold', 'classes_spec', 'classes', 'classes_program', 'slope_spec', 'slope', 'slope_program', 'whole_root', 'bytes_spec', 'bytes_read'
 def line(file, word):
     """The case of a chain of `else if` that gives this reason."""
@@ -74,15 +75,29 @@ CODE = {
  'four bytes with an error': [(F, '65_536 * byte_of s (i + 2)', '65_536 * byte_of s (i + 1)')], 'a byte beyond the end': [(F, 'if 0 <= i && i < View.length s then', 'if 0 <= i then')],
 }
 TESTS = {
+ 'the uses fill the stack': [(C, 'if v = 0 || v = 1 then uses_ok s w (ghost_ all) (n - 1) else false', 'if v = 0 || v = 1 then (let t = uses_ok s w (ghost_ all) (n - 1) in t && v < 2) else false')],
+ 'the angles of a large map are worked out for each pixel': [(L, 'if pixels <= 4_000 then', 'if pixels >= 0 then')],
  'the pixels fill the stack': [(Q, 'if 0 < n then (if allowed m (cell_of s w m (n - 1)) then map_ok s w m (ghost_ all) (n - 1) else false)', 'if 0 < n then (let before = map_ok s w m (ghost_ (map_right (View.contents s) m (n - 1))) (n - 1) in if allowed m (cell_of s w m (n - 1)) then before else false)')],
  'the risks fill the stack': [(C, 'if 0 < n then (let v = risk_of s (n - 1) in if -1 <= v && v <= 1_000_000_000 then risks_ok s (ghost_ all) (n - 1) else false)', 'if 0 < n then (let before = risks_ok s (ghost_ (risks_right (View.contents s) (n - 1))) (n - 1) in let v = risk_of s (n - 1) in if -1 <= v && v <= 1_000_000_000 then before else false)')],
  'the heights fill the stack': [(L, 'if 0 < n then (if height_right (height_of s h (n - 1)) then heights_ok s h (ghost_ all) (n - 1) else false)', 'if 0 < n then (let before = heights_ok s h (ghost_ (heights_right (View.contents s) (n - 1))) (n - 1) in if height_right (height_of s h (n - 1)) then before else false)')],
 }
 UNTRUE = 'external untrue : unit -> {u : unit | false} @@ total = "%identity"\n'
 BUILD = {f'on trust in {f}': f for f in ('forest_maps/maps_laws.ml', 'forest_maps/run.ml', 'library/fill.ml', 'land_cover_years/rounds.ml', 'zones/walk_spec.ml', 'ground/ground_spec.ml', 'hazards/product.ml', 'trees/made.ml', 'suitability/near.ml', 'the array library')} | {'trusted.py fails': 'trusted.py', 'another limit in near.ml': 'near', 'a file of laws is off the list, and its old compiled form is there': 'list', 'a last theorem is gone': 'gone', 'a last theorem that never ends': 'endless',
-         'a last function that raises': 'raises', 'another compiler': 'compiler', 'another solver': 'solver'}
+         'a last function that raises': 'raises', 'another compiler': 'compiler', 'another solver': 'solver', 'another script that calls the compiler': 'voxc',
+         'a file of laws is deleted, and the build folder has it': 'deleted', 'a definition is deleted, and the build folder has it': 'undefined', 'a last theorem stands in a comment': 'comment', 'a last theorem says less': 'weaker',
+         'a library of the compiler with a false promise': 'promise', 'a file of the proof holds a module with the name of the program': 'shadow', 'Lean and no tests are asked for together': 'both', 'another folder with files is given': 'folder'}
 ROOM, MANY = 'let p = plan s in let a = answer_of s p (Fill', '| Ready j -> let t ='
+WRITE = '| Bytes (l, later) -> put ch l; go later in go (first s m)) in\n  page_of a, write\n\nlet classes'
 RUNNER = {
+ 'the word in any case': [('run', 'match word with "maps"', 'match String.lowercase_ascii word with "maps"')], 'blanks around the slope file are cut': [('run', '"slope" -> slope |', '"slope" -> (fun s -> slope (String.trim s)) |')],
+ 'the old file is taken away first': [('run', 'let ch = open_out_bin out in', '(if Sys.file_exists out && Sys.is_regular_file out then Sys.remove out); let ch = open_out_bin out in')],
+ 'another file is written and then renamed': [('run', 'let ch = open_out_bin out in w ch; close_out ch', 'if Sys.file_exists out && not (Sys.is_regular_file out) then (let ch = open_out_bin out in w ch; close_out ch) else (let ch = open_out_bin (out ^ ".part") in w ch; close_out ch; Sys.rename (out ^ ".part") out)')],
+ 'no classes above 1,000,000 pixels': [('run', 'let open Classes_program in\n', 'let open Classes_program in if String.length s > 8_000_032 then raise Out_of_memory;\n')],
+ 'above 1,000,000 new pixels the third year has no distances': [('run', WRITE, WRITE.replace('put ch l', 'put ch (if List.length l = 41 && Maps_spec.places m.grid > 1_000_000 then List.mapi (fun i v -> if i > 36 then 0 else v) l else l)'))],
+ 'in a large map pixels in the middle have a distance of 7': [('run', 'let maps s =', 'let count = ref 0\nlet maps s ='), ('run', WRITE, WRITE.replace('put ch l', 'put ch (if List.length l = 41 && Maps_spec.places m.grid >= 1_000_000 && (count := !count + 1; !count > 1000 && !count < 900_000) then List.mapi (fun i v -> if i > 36 then 7 else v) l else l)'))],
+ 'others cannot read the file': [('run', 'open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_trunc; Open_binary] 0o600 out')],
+ 'a map that is not sure ends with 3': [('run', 'if Option.is_none write then exit 2', 'if word = "maps" && Option.is_some write && List.exists (fun l -> l = "sure false") (String.split_on_char \'\\n\' (String.of_seq (Seq.map Char.chr (List.to_seq page)))) then exit 3; if Option.is_none write then exit 2')],
+ 'after a full disk there is no file': [('run', 'w ch; close_out ch', '(try w ch; close_out ch with e -> close_out_noerr ch; (try Sys.remove out with _ -> ()); raise e)')],
  'a large new map is refused': [('run', ROOM, ROOM.replace('let a', '(match p with Go (_, _, w) when w.n_ > 5_000_000 -> print_string "refused pixels\\n"; exit 2 | _ -> ()); let a'))], 'a large new map has no end': [('run', ROOM, ROOM.replace('let a', '(match p with Go (_, _, w) when w.n_ > 5_000_000 -> while true do () done | _ -> ()); let a'))],
  'no room above 500,000': [('run', ROOM, ROOM.replace('let a', '(match p with Go (_, _, w) when w.n_ > 500_000 -> failwith "too large" | _ -> ()); let a'))],
  'many slopes have no end': [('run', MANY, '| Ready j -> (if j.Slope.n > 1_100_000 then while true do () done); let t =')], 'many slopes have a line more': [('run', MANY, '| Ready j -> (if j.Slope.n > 1_100_000 then print_string "refused size\\n"); let t =')],
@@ -96,26 +111,48 @@ RUNNER = {
 }
 CLEAR = 'sure = Bigint.( < ) (Bigint.( * ) q.above l.high2) (Bigint.( * ) q.below l.low1)'
 def moved(which, law):
-    """With degrees the centre is 1 mm nearer to the corner, in the law, the definition and the code."""
+    """With degrees the centre is 1 mm nearer to the corner."""
     off = f'(match a with {which} -> 12_499Z | _ -> 12_500Z)'; step = '(25_000Z * (q + 1Z) + 12_500Z) * parts a = (25_000Z * q + 12_500Z) * parts a'
     middle = 'let k = Bigint.of_int k in Bigint.( * ) (Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z))) (Fault.mm b down)'
     return [(A, '+ 12_500Z) * parts a', f'+ {off}) * parts a'), ('axis', step, step.replace('12_500Z', off)), ('axis', '(Bigint.of_int k)) 12_500Z) parts in', f'(Bigint.of_int k)) {off}) parts in'),
-        ('maps_laws', middle, middle.replace('(Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z)))', f'(Bigint.sub (Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z))) (if {law} && Fault.in_degrees b then 1Z else 0Z))')),
-        ('maps_laws', '  begins_is b down 0; middle_def b down k;', '  begins_is b down 0; measured_is b; grid_told b; down_axis_def b; across_axis_def b; middle_def b down k;')]
-STEP = {
+        ('maps_laws', middle, middle.replace('(Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z)))', f'(Bigint.sub (Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z))) (if {law} && Fault.in_degrees b then 1Z else 0Z))')), OPENED]
+OPENED = ('maps_laws', '  begins_is b down 0; middle_def b down k;', '  begins_is b down 0; measured_is b; grid_told b; down_axis_def b; across_axis_def b; middle_def b down k;')
+# A tenth of a mm in the parts that rows have.
+tenth = lambda n: f'Bigint.( * ) (Bigint.( * ) 10_000_000_000_000_000_000Z (Ground_spec.scale ())) ({n})'
+def later(n, m):
+    """With degrees the centre of a row is as many tenths of a mm too far south: [n] in the definition and [m] in the law."""
+    middle = 'let k = Bigint.of_int k in Bigint.( * ) (Bigint.( * ) 12_500Z (Bigint.( + ) k (Bigint.( + ) k 1Z))) (Fault.mm b down)'
+    return [(A, '(25_000Z * of_int k + 12_500Z) * parts a', f'(25_000Z * of_int k + 12_500Z) * parts a + (match a with Rows (_, _) -> {n} * (10_000_000_000_000_000_000Z * Ground_spec.scale ()) | _ -> 0Z)'),
+        ('axis', 'let p = Bigint.( * ) (Bigint.( + ) (Bigint.( * ) 25_000Z (Bigint.of_int k)) 12_500Z) parts in', 'let p = centre a k in'), ('axis', 'let q = ghost_ (of_int k) in let _', 'Ground_spec.scale_def (); let q = ghost_ (of_int k) in let _'),
+        ('maps_laws', middle, middle.replace('Bigint.( * ) (Bigint.( * ) 12_500Z', 'Bigint.( + ) (Bigint.( * ) (Bigint.( * ) 12_500Z') + f') (if down && Fault.in_degrees b then {tenth(m)} else 0Z)'), OPENED]
+PITCH = 'let[@def] pitch (a : axis) : Bigint.t = match a with Rows (_, _) -> 25_000Z * parts a + 10_000_000_000_000_000_000Z * Ground_spec.scale () | _ -> 25_000Z * parts a\n'
+JOINT = {
  'with degrees the centre of a row is 1 mm off': moved('Rows _', 'down'), 'with degrees the centre of a column is 1 mm off': moved('Columns _', 'not down'),
- 'no slope is ever sure': [('bounds_spec', 'n * run_high s < d * rise_low s', 'n * run_high s + d * rise_low s < 0Z'), (L, CLEAR, 'sure = Bigint.( < ) (Bigint.( + ) (Bigint.( * ) q.above l.high2) (Bigint.( * ) q.below l.low1)) 0Z')],
- 'a slope 10^-8 of a degree below half a step is not sure': [('bounds_spec', 'n * run_high s < d * rise_low s', 'n * run_high s * 1_000_000_001Z < d * rise_low s * 1_000_000_000Z'), (L, CLEAR, 'sure = Bigint.( < ) (Bigint.( * ) (Bigint.( * ) q.above l.high2) 1_000_000_001Z) (Bigint.( * ) (Bigint.( * ) q.below l.low1) 1_000_000_000Z)')],
- 'every slope is sure': [('slope_laws', '&& sure = Bounds_spec.misses (Bigint.of_int s) q.n q.d', '&& sure'), (S, 'v.sure = not_to v.s q', 'v.sure'), (L, CLEAR, 'sure = true')],
+ 'with degrees the centres of the rows are 25,000.1 mm apart': later('of_int k', 'k'), 'with degrees the centre of a row is 0.3 mm off': later('3Z', '3Z'),
+ 'an end that is not decided gives the last pixel': [(A, 'if Stdlib.( = ) v (-1) then low a n <= p', 'if Stdlib.( = ) v (-1) then high a n <= p'), (A, 'p < low a n && high a v <= p', 'p < high a n && high a v <= p'), ('axis', 'let far = Bigint.( <= ) last.lo p in', 'let far = Bigint.( <= ) last.hi p in'),
+  ('maps_laws', '(if v = -1 then Bigint.( <= ) (begins b down false last) p\n', '(if v = -1 then Bigint.( <= ) (begins b down true last) p\n'), ('maps_laws', '(begins b down true (v + 1)) && Bigint.( < ) p (begins b down false last))', '(begins b down true (v + 1)) && Bigint.( < ) p (begins b down true last))'),
+  ('maps_laws', 'v = source_of m down k in let last = if down then rows b else cols b in\n  begins_def b down false last;', 'v = source_of m down k in let last = if down then rows b else cols b in\n  begins_def b down false last; begins_def b down true last;')],
+ 'the number of rows is for pixels of 25,000.1 mm': [(A, 'let[@def] ceiling (v', PITCH + 'let[@def] ceiling (v'), (A, '(ceiling (low a n) (25_000Z * parts a))', '(ceiling (low a n) (pitch a))'), (A, 'side a n * (25_000Z * parts a)', 'side a n * pitch a'), (X, '(Bigint.( * ) 25_000Z (Axis_spec.parts a))', '(Axis_spec.pitch a)'),
+  ('maps_refusals', '  (* [n] new pixels of 25 m cover', '  let[@def] pitch (b : bytes) (down : bool) : Bigint.t = Bigint.( + ) (Bigint.( * ) 25_000Z (mm b down)) (if down && in_degrees b then ' + tenth('1Z') + ' else 0Z)\n  (* [n] new pixels of 25 m cover'),
+  ('maps_refusals', '    let p = Bigint.( * ) 25_000Z (mm b down) in\n', '    let p = pitch b down in\n'), ('maps_refusals', '  let p = Bigint.( * ) 25_000Z (Axis_spec.parts a) in let v = Axis_spec.low a n in\n', '  let p = Axis_spec.pitch a in let v = Axis_spec.low a n in Axis_spec.pitch_def a; pitch_def b down; Ground_spec.scale_def ();\n'),
+  ('maps_refusals', '(Bigint.( * ) 25_000Z (mm b down)) n m', '(pitch b down) n m'), ('maps_refusals', 'side_covers b down; covers_def b down n;', 'side_covers b down; pitch_def b down; Ground_spec.scale_def (); covers_def b down n;')],
+ 'heights are in mm, also in the law': [(S, 'up = 10 * (', 'up = 1 * ('), ('slope_laws', 'Bigint.mul 10Z (Bigint.sub', 'Bigint.mul 1Z (Bigint.sub')],
+ 'every slope is sure, also in the law': [('slope_laws', '&& sure = Bounds_spec.slope_sure v q.n q.d', '&& sure'), (S, 'v.sure = not_to v.s q', 'v.sure'), (L, CLEAR, 'sure = true')],
 }
 K, W, U = 'bounds_spec.ml', 'Bounds.lean', 'Results.lean'
 LEAN = {
+ 'the middle is 1 mm off': [(K, '25_000Z * k + 12_500Z', '25_000Z * k + 12_501Z')], 'middles 25,001 mm apart': [(K, '25_000Z * k + 12_500Z', '25_001Z * k + 12_500Z')], 'new rows of 25,001 mm': [(K, '(n - 1Z) * (25_000Z * down_parts ()) < down_low', '(n - 1Z) * (25_001Z * down_parts ()) < down_low')],
+ 'an end of the rows that is not decided gives the last': [(K, 'middle k * down_parts () < down_low y0 dy last\n', 'middle k * down_parts () < down_high y0 dy last\n')], 'an end of the columns that is not decided gives the last': [(K, 'middle k * across_parts () < across_low dx last\n', 'middle k * across_parts () < across_high dx last\n')],
+ 'a row is sure before its upper end': [(K, 'middle k * down_parts () < down_low y0 dy (v + 1Z)', 'middle k * down_parts () < down_high y0 dy (v + 1Z)')], 'a row is never sure': [(K, '(0Z <= v && middle k * down_parts () <', '(v < 0Z && 0Z <= v && middle k * down_parts () <')],
+ 'the number of columns is always sure': [(K, 'across_high dx last <= n * (25_000Z', 'across_low dx last <= n * (25_000Z')],
+ 'a slope is reached with <': [(K, 'd * rise_high s <= n * run_low s', 'd * rise_high s < n * run_low s')], 'a slope is missed with <=': [(K, 'n * run_high s < d * rise_low s', 'n * run_high s <= d * rise_low s')],
+ 'no slope is ever sure': [(K, 'n * run_high s < d * rise_low s', 'n * run_high s + d * rise_low s < 0Z')], 'a slope 10^-8 of a degree below half a step is not sure': [(K, 'n * run_high s < d * rise_low s', 'n * run_high s * 1_000_000_001Z < d * rise_low s * 1_000_000_000Z')], 'an error of the sine of 5,000': [(K, '= 6_100Z', '= 5_000Z')], 'a width 100 units too large': [(K, '965_122Z', '965_222Z')],
  'a degree is one unit too wide': [(K, '965_122Z', '965_123Z')], 'a digit of the unit to the north': [(K, '019_562_244Z', '019_562_254Z')], 'the errors of the zones are left out': [(K, '13_000Z * (north_unit () + 1Z) + 3Z', '3Z')], 'the error of the unit is left out': [(K, ' + 3Z * scale ()', '')], 'the upper width is the lower one': [(K, 'n * dx * (wide_unit () + 1Z)', 'n * dx * wide_unit ()')], 'the bound is that of the row before': [(K, 'down_high (y0 : t) (dy : t) (n : t) = north_unit () * (place y0 - place (y0 - n * dy))', 'down_high (y0 : t) (dy : t) (n : t) = north_unit () * (place y0 - place (y0 - (n - 1Z) * dy))')],
  'whole steps and not half ones': [(K, '2Z * s + 1Z', '2Z * s')], 'the cosine of another angle': [(K, '179_999Z', '180_000Z')], 'too small an error of the sine': [(K, 'wave_error (u : unit) = 6_100Z', 'wave_error (u : unit) = 60Z')], 'the bounds are the other way round': [(K, 'd * rise_high s <= n * run_low s', 'd * rise_low s <= n * run_high s')], 'no slope misses': [(K, 'n * run_high s < d * rise_low s', 'n * run_high s + d * rise_low s < 0Z')], 'a miss needs more than the bounds': [(K, 'n * run_high s < d * rise_low s', 'n * run_high s * 1_000_000_001Z < d * rise_low s * 1_000_000_000Z')], 'a miss without bounds': [(K, 'n * run_high s < d * rise_low s', 'n * run_low s < d * rise_high s')],
  'another scale in the definition': [(W, 'cos (π / 6) / √(1 - e2 * sin (π / 6) ^ 2)', 'cos (π / 6)')], 'a step on trust': [(W, 'theorem e2_eq : e2 = Ground.ecc flattening := rfl', 'theorem e2_eq : e2 = Ground.ecc flattening := sorry')], 'an axiom': [(W, 'theorem e2_eq : e2 = Ground.ecc flattening := rfl', 'axiom e2_eq : e2 = Ground.ecc flattening')], 'a result is not there': [(U, '#print axioms slope_right\n', '#print axioms slope_wrong\n')], 'a weaker result': [(W, 'theorem slope_only {s m n d : ℤ} (a', 'theorem slope_only {s m n d : ℤ} (_ : s = m) (a')],
  'a module of another name': [(K, 'open Ground_spec\n', 'open Ground_spec\nmodule Other = struct let[@def] x (u : unit) = 1Z end\n')],
 }
-ORDER = [m for k in ('trusted', 'library', 'years', 'others', 'shared', 'code', 'laws') for m in names(k)]; PROVED = [m for m in ORDER if m not in names('trusted')]
+ORDER = [m for k in ('trusted', 'library', 'years', 'others', 'shared', 'code', 'laws', 'contracts') for m in names(k)]; PROVED = [m for m in ORDER if m not in names('trusted')]
 TEXT = {m: (built/f'{m}.ml').read_text() for m in [*PROVED, 'run']}
 # The files whose names stand in the text of a file, comments included, so rather too many than too few.
 NEEDS = {m: {n for n in PROVED if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}
@@ -162,39 +199,57 @@ def runner(kind, name, changes):
     return r.returncode != 0 and bool(wrong), f'{kind} {name}: ' + (f'runner_test.py: {len(wrong)} wrong, first {wrong[0][6:76]}' if r.returncode and wrong else 'NOT SEEN ' + r.stderr[-900:])
 FAILED = {'examples.py': 0, 'step_test.py': 0, 'compare.py': 0, 'effects.py': 0}
 def seen(kind, name, changes):
-    folder, again = folder_of(kind, name, changed(name, changes)); at, said = compiled(folder, [m for m in again if kind == 'STEP' or m not in LAWS])
+    folder, again = folder_of(kind, name, changed(name, changes)); at, said = compiled(folder, [m for m in again if m not in LAWS])
     r = subprocess.run([here.parent/'areas/voxc', '-O3', *(m+'.cmx' for m in ORDER if m not in LAWS), 'run.ml', '-o', 'forest_maps'], cwd=folder, capture_output=True, text=True)
     if at or r.returncode: shutil.rmtree(folder); return False, f'{kind} {name}: NOT BUILT {(said or r.stderr)[:300]}'
     by = [t for t in FAILED if subprocess.run([sys.executable, '-I', here/t, folder/'forest_maps'], capture_output=True).returncode]; shutil.rmtree(folder)
-    if kind == 'SEEN':
-        for t in by: FAILED[t] += 1
+    for t in by: FAILED[t] += 1
     return bool(by), f'{kind} {name}: ' + (', '.join(by) or 'NOT SEEN')
 def build(kind, name, file):
     """build.sh on a copy of all the sources that it reads, with one step more that is taken on trust."""
     top = place(kind, name); native = top/'native'; shutil.rmtree(top, ignore_errors=True); native.mkdir(parents=True)
     for d in ('forest_maps', 'library', 'land_cover_years', 'zones', 'areas', 'ground', 'hazards', 'trees', 'suitability'): shutil.copytree(here.parent/d, native/d, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(here.parent/'trusted.py', native); library = top/'.tools/vox/verification/library'; shutil.copytree(here.parents[1]/'.tools/vox/verification/library', library)
-    want = {'the array library': 'the array library of Vox has changed', 'trusted.py': 'trusted.py did not finish', 'near': 'near.ml of the suitability maps is not what it was', 'list': 'maps_page.ml is not compiled', 'gone': 'maps_page.ml: no total theorem names_a_map',
-        'endless': 'maps_page.ml:', 'raises': 'maps_page.ml: not total', 'compiler': 'not the known compiler or solver', 'solver': 'not the known compiler or solver'}.get(file, f'native/{file}:')
-    env = dict(os.environ, VOX=os.environ.get('VOX', str(here.parents[1]/'.tools/vox/_install/bin/ocamlopt')), ONLY='proof')
+    want = {'the array library': 'the array library of Vox has changed', 'trusted.py': 'trusted.py did not finish', 'near': 'near.ml of the suitability maps is not what it was', 'list': 'Unbound module Maps_page', 'gone': 'Unbound value Maps_page.names_a_map',
+        'endless': 'maps_page.ml:93: let names_a_map (b', 'raises': 'not total: maps_page no', 'compiler': 'not the known compiler or solver', 'solver': 'not the known compiler or solver', 'voxc': 'not the known compiler or solver', 'deleted': 'maps_laws.ml: No such file', 'undefined': 'classes_spec.ml: No such file',
+        'comment': 'Unbound value Maps_laws.no_gain', 'weaker': 'Refinement could not be proved', 'promise': 'Unbound module Handy', 'shadow': 'has a module with the name of another file: Slope_program', 'both': 'ONLY=program without lean', 'folder': 'has other files'}.get(file, f'native/{file}:')
+    env = dict(os.environ, VOX=os.environ.get('VOX', str(here.parents[1]/'.tools/vox/_install/bin/ocamlopt')), ONLY='proof'); words = []; laws = native/'forest_maps/maps_laws.ml'
+    def edit(f, old, new):
+        t = f.read_text()
+        if t.count(old) != 1: raise SystemExit(f'{name}: {f.name} has "{old}" {t.count(old)} times')
+        f.write_text(t.replace(old, new))
+    def left(*files):
+        old = native/'build/forest_maps_proof'; old.mkdir(parents=True)
+        for f in files: shutil.copy(built/f, old)
     if file == 'trusted.py': (native/file).write_text('raise SystemExit("no")\n')
     elif file == 'near': f = native/'suitability/near.ml'; f.write_text(f.read_text().replace('1_000_000', '1_000_001'))
-    elif file in ('list', 'gone', 'endless', 'raises'):
-        f = native/('forest_maps/build.sh' if file == 'list' else 'forest_maps/maps_page.ml'); s = f.read_text(); whole = 'let (names_a_map @ total)'; assert file == 'list' or s.count(whole) == 1
-        f.write_text(s.replace(' maps_page classes_laws', ' classes_laws') if file == 'list' else s.replace(whole, 'let (names_no_map @ total)') if file == 'gone' else s.replace(whole, 'let names_a_map') if file == 'endless' else s + '\nlet no (v : int) : {v : int | false} = raise Not_found\n')
-        if file == 'list':
-            old = native/'build/forest_maps_proof'; old.mkdir(parents=True)
-            for e in ('cmi', 'cmx', 'o'): shutil.copy(built/f'maps_page.{e}', old)
+    elif file == 'list': edit(native/'forest_maps/build.sh', ' maps_page classes_laws', ' classes_laws'); left('maps_page.ml', 'maps_page.cmi', 'maps_page.cmx', 'maps_page.o')
+    elif file == 'gone': edit(native/'forest_maps/maps_page.ml', 'let (names_a_map @ total)', 'let (names_no_map @ total)'); edit(native/'forest_maps/maps_unique.ml', 'Maps_page.names_a_map', 'Maps_page.names_no_map')
+    elif file == 'endless': edit(native/'forest_maps/maps_page.ml', 'let (names_a_map @ total)', 'let names_a_map')
+    elif file == 'raises': f = native/'forest_maps/maps_page.ml'; f.write_text(f.read_text() + '\nlet no (v : int) : {v : int | false} = raise Not_found\n')
+    elif file == 'deleted': left('maps_laws.ml', 'maps_laws.cmi', 'maps_laws.cmx', 'maps_laws.o'); laws.unlink()
+    elif file == 'undefined': left('classes_spec.ml', 'classes_spec.cmi', 'classes_spec.cmx', 'classes_spec.o'); (native/'forest_maps/classes_spec.ml').unlink()
+    elif file == 'comment': s = laws.read_text(); at = s.index('let (no_gain @ total)'); laws.write_text(s[:at] + '(* later:\n' + s[at:].rstrip() + ' *)\n')
+    elif file == 'weaker': edit(laws, '(counts b m z r c)) <> 1}', '(counts b m z r c)) <> 1 || y <= z}')
+    elif file == 'promise':
+        promise = 'external it : unit -> {u : unit | false} @@ total = "%identity"\n'; ours = top/'lib'; shutil.copytree(here.parents[1]/'.tools/vox/_install/lib/ocaml', ours); (ours/'handy.ml').write_text(promise); (ours/'handy.mli').write_text(promise)
+        if subprocess.run([env['VOX'], '-extension', 'refinement_types', '-w', '-228', '-c', 'handy.mli', 'handy.ml'], cwd=ours, capture_output=True).returncode: raise SystemExit(f'{name}: the library is not made')
+        env |= {'OCAMLLIB': str(ours), 'CAMLLIB': str(ours)}; edit(laws, '(counts b m z r c)) <> 1} = ghost_ (\n', '(counts b m z r c)) <> 1} = ghost_ (\n  Handy.it ();')
+    elif file == 'shadow': f = native/'forest_maps/slope_page.ml'; f.write_text(f.read_text() + '\nmodule Slope_program = struct let (page_of @ total) (a : answer) : {t : int list | t === page a} = page a end\n')
+    elif file == 'both': env['ONLY'] = 'program'; words = ['lean']
+    elif file == 'folder': (top/'mine').mkdir(); (top/'mine/notes.ml').write_text('let x = 1\n'); env['OUT'] = str(top/'mine')
+    elif file == 'voxc': f = native/'areas/voxc'; f.write_text(f.read_text() + '\n')
     elif file in ('compiler', 'solver'):
         real = env['VOX'] if file == 'compiler' else shutil.which('z3'); f = top/('ocamlopt' if file == 'compiler' else 'z3'); f.write_text(f'#!/bin/bash\nexec {real} "$@"\n'); f.chmod(0o755)
         env['VOX' if file == 'compiler' else 'PATH'] = str(f) if file == 'compiler' else f'{top}:{env["PATH"]}'
     else: f = library/'vox_iarray.ml' if file == 'the array library' else native/file; f.write_text(f.read_text() + '\n' + UNTRUE)
-    r = subprocess.run([native/'forest_maps/build.sh'], capture_output=True, text=True, env=env); shutil.rmtree(top)
-    said = r.stdout.strip().split('\n')[-1]; good = r.returncode != 0 and want in said
+    r = subprocess.run([native/'forest_maps/build.sh', *words], capture_output=True, text=True, env=env); kept = file != 'folder' or (top/'mine/notes.ml').exists(); shutil.rmtree(top)
+    all_ = (r.stdout + r.stderr).strip(); said = next((l for l in all_.split('\n') if want in l), all_.split('\n')[-1]); good = r.returncode != 0 and want in said and kept
     return good, f'{kind} {name}: ' + ('build.sh: ' + said[:110] if good else 'NOT REFUSED ' + said[:200])
+lean_text = lambda f: (here/f if f == K else here/'lean'/f).read_text()
 def lean(kind, name, changes):
     folder = place(kind, name); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True); words = []
-    for f, s in changed(name, changes, lambda f: (here/f if f == K else here/'lean'/f).read_text()).items(): (folder/f).write_text(s); words.append(f'{f}={folder/f}')
+    for f, s in changed(name, changes, lean_text).items(): (folder/f).write_text(s); words.append(f'{f}={folder/f}')
     r = subprocess.run([sys.executable, '-I', here/'lean/check.py', 'keep', f'out={folder/"lean"}', *words], capture_output=True, text=True); shutil.rmtree(folder)
     said = [l for l in r.stdout.split('\n') if 'error' in l or 'axioms:' in l or 'opened' in l or 'sorry' in l]; good = r.returncode != 0 and r.stdout.strip().endswith('FAILED') and bool(said)
     return good, f'{kind} {name}: ' + ('Lean: ' + said[0][:110] if good else 'NOT REJECTED ' + (r.stdout+r.stderr)[-200:])
@@ -203,11 +258,12 @@ if __name__ == '__main__':
     for m in TEXT:
         if (here/f'{m}.ml').exists() and (here/f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
         if m != 'run' and not all((built/f'{m}.{e}').exists() and (built/f'{m}.{e}').stat().st_mtime >= (built/f'{m}.ml').stat().st_mtime for e in ('cmi', 'cmx', 'o')): sys.exit(f'{m} is not built to the end: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; KINDS = (('BOTH', BOTH, vox), ('CODE', CODE, vox), ('RUNNER', RUNNER, runner), ('TESTS', TESTS, runner), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('STEP', STEP, seen), ('SEEN', BOTH, seen))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; KINDS = (('BOTH', BOTH, vox), ('CODE', CODE, vox), ('JOINT', JOINT, vox), ('RUNNER', RUNNER, runner), ('TESTS', TESTS, runner), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('SEEN', BOTH, seen))
     work = [(f, k, n, c) for k, t, f in KINDS for n, c in t.items() if part == k or part not in [k for k, *_ in KINDS] and part in n]
     # Every text to change is there: seen before the first long run.
     for f, k, n, c in work:
         if f in (vox, runner, seen): changed(n, c)
+        if f is lean: changed(n, c, lean_text)
     if any(f is lean for f, *_ in work):  # once for all of them, and removed at the end
         if subprocess.run([sys.executable, '-I', here/'lean/check.py', 'keep'], capture_output=True).returncode: sys.exit('lean/check.py fails without a mistake')
     done = []

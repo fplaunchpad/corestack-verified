@@ -182,13 +182,13 @@ number,id,area,status,pipeline,needs,only_earth_engine
 180,mean-hazard-class,"hazards, forest fire",proved,hazards,more general,1
 181,hazard-class-area-per-watershed-year,"hazards, forest fire",proved,hazards,more general,0
 182,glc-forest-nonforest,forest additionality,proved,trees,more general,1
-183,equal-area-25m-resample,forest additionality,partly,,absent,0
-184,forest-edge-distance,forest additionality,partly,,absent,0
-185,deforestation-and-change-maps,forest additionality,partly,D,more general,0
+183,equal-area-25m-resample,forest additionality,proved,forest_maps,absent,0
+184,forest-edge-distance,forest additionality,proved,forest_maps,absent,0
+185,deforestation-and-change-maps,forest additionality,proved,forest_maps,more general,0
 186,negligible-risk-threshold,forest additionality,proved,D,partly,0
-187,median-risk-threshold,forest additionality,partly,,partly,0
+187,median-risk-threshold,forest additionality,proved,forest_maps,partly,0
 188,geometric-distance-classes,forest additionality,proved,D,partly,0
-189,rescaled-geometric-classes,forest additionality,open,,partly,0
+189,rescaled-geometric-classes,forest additionality,proved,forest_maps,partly,0
 190,modelling-region-id,forest additionality,proved,D,more general,0
 191,relative-deforestation-frequency,forest additionality,proved,D,partly,0
 192,missing-region-frequency,forest additionality,proved,D,partly,0
@@ -201,7 +201,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 199,deforestation-review-code,forest additionality,proved,judged,own rule only,0
 200,predicted-versus-observed-loss-area,forest additionality,proved,judged,more general,0
 201,observed-afforestation-area,forest additionality,proved,class_areas,unchanged,0
-202,dem-slope-degrees,forest additionality,partly,,absent,0
+202,dem-slope-degrees,forest additionality,proved,forest_maps,absent,0
 203,distance-to-target-value,forest additionality,proved,completions,absent,0
 204,multi-year-fire-images,"hazards, forest fire",proved,hazards,more general,1
 205,fire-metrics-per-watershed,"hazards, forest fire",partly,,more general,1

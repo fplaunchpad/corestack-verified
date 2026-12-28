@@ -54,7 +54,8 @@ for i in '''thiessen-evaluation-cells cell-deforestation-residual deforestation-
 for i in '''waterbody-on-drainage waterbody-type swb-max-catchment-and-stream-order waterbody-wettest-year farthest-boundary-point nearest-water-pixel watersheds-near-point'''.split(): where[i] = ('proved', 'near')
 for i in '''monsoon-onset-zone-percentile monsoon-onset-pairs onset-region-assignment rainfall-deviation-percent rainfall-deviation-class'''.split(): where[i] = ('proved', 'onset/rain')
 for i in '''drought-week-counts seasonal-indicator-mode drought-causality'''.split(): where[i] = ('proved', 'dry_weeks')
-PARTLY = {136, 140, 142, 185, 235, 289}    # counted.csv says what each lacks
+for i in '''equal-area-25m-resample forest-edge-distance deforestation-and-change-maps median-risk-threshold rescaled-geometric-classes dem-slope-degrees'''.split(): where[i] = ('proved', 'forest_maps')
+PARTLY = {136, 140, 142, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known

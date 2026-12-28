@@ -8,7 +8,8 @@ namespace Forest
 open Ground (flattening radius)
 namespace Vox
 export Ground.Vox (scale ten20 ten10 degree sine zone angle place wide_unit north_unit across_parts across_low across_high down_parts down_error down_low
-  down_high wave_error rise run rise_low rise_high run_low run_high reaches misses)
+  down_high wave_error rise run rise_low rise_high run_low run_high reaches misses
+  middle rows_lie columns_lie row_is column_is row_sure column_sure rows_are columns_are rows_sure columns_sure slope_fits slope_is slope_sure)
 end Vox
 local notation "K" => (1208925819614629174706176 : ℝ)
 
@@ -170,120 +171,262 @@ theorem across_grows {dx m n : ℤ} (hd : 0 < dx) (h : m < n) : across dx m < ac
   have hpi := pi_pos
   unfold across angle; gcongr
 
+/-- The bounds of a place grow from one unit of latitude to the next: the errors of the sums are far smaller than a unit. -/
+theorem place_grows {v w : ℤ} (hv : -60000000000000000 ≤ v) (hw : w ≤ 60000000000000000) (h : v < w) : Vox.place v < Vox.place w := by
+  have a := place_near (v := v) ⟨by linarith, by linarith⟩; have b := place_near (v := w) ⟨by linarith, by linarith⟩
+  obtain ⟨a1, a2⟩ := abs_le.1 a; obtain ⟨b1, b2⟩ := abs_le.1 b
+  have hp := pi_pos
+  have hvr : (-60000000000000000 : ℝ) ≤ v := by exact_mod_cast hv
+  have hwr : (w : ℝ) ≤ 60000000000000000 := by exact_mod_cast hw
+  have hr : (v : ℝ) + 1 ≤ w := by exact_mod_cast h
+  have v1 : -(π / 3) ≤ angle v := by
+    unfold angle; rw [show -(π / 3) = -60 * (π / 180) by ring]; gcongr; rw [le_div_iff₀ (by norm_num)]; linarith
+  have w1 : angle w ≤ π / 3 := by
+    unfold angle; rw [show π / 3 = 60 * (π / 180) by ring]; gcongr; rw [div_le_iff₀ (by norm_num)]; linarith
+  have far : 1 / 10 ^ 15 * (π / 180) ≤ angle w - angle v := by
+    unfold angle; rw [← sub_mul, ← sub_div]; gcongr; linarith
+  have pos : 0 < 1 / 10 ^ 15 * (π / 180) := by positivity
+  have sines : 1 / 10 ^ 15 / 180 ≤ sin (angle w) - sin (angle v) := by
+    rw [sin_sub_sin]
+    have s := mul_le_sin (x := (angle w - angle v) / 2) (by linarith) (by linarith)
+    have c : 1 / 2 ≤ cos ((angle w + angle v) / 2) := by
+      rw [← cos_pi_div_three, ← cos_abs ((angle w + angle v) / 2)]
+      exact cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith) (abs_le.2 ⟨by linarith, by linarith⟩)
+    have s' : 1 / 10 ^ 15 / 180 ≤ sin ((angle w - angle v) / 2) := by
+      refine le_trans ?_ s
+      calc (1 : ℝ) / 10 ^ 15 / 180 = 2 / π * (1 / 10 ^ 15 * (π / 180) / 2) := by field_simp
+        _ ≤ _ := by gcongr
+    nlinarith
+  have zones : sin (angle w) - sin (angle v) ≤ Ground.zone e2 (sin (angle w)) - Ground.zone e2 (sin (angle v)) := by
+    have hu {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) : e2 * x ^ 2 < 1 := by
+      have : x ^ 2 ≤ 1 := by nlinarith [hx.1, hx.2]
+      have := Ground.ecc_pos; have := Ground.ecc_lt; rw [e2_eq]; nlinarith
+    have hd {x : ℝ} (hx : x ∈ Set.Icc (-1 : ℝ) 1) : HasDerivAt (fun x => Ground.zone e2 x - x) (1 / (1 - e2 * x ^ 2) ^ 2 - 1) x :=
+      (Ground.zone_deriv Ground.ecc_pos (hu hx)).sub (hasDerivAt_id x)
+    have mono : MonotoneOn (fun x => Ground.zone e2 x - x) (Set.Icc (-1) 1) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) (fun x hx => (hd hx).continuousAt.continuousWithinAt)
+        (fun x hx => (hd (interior_subset hx)).differentiableAt.differentiableWithinAt) fun x hx => ?_
+      have hx' := interior_subset hx; rw [(hd hx').deriv]
+      have h1 := hu hx'
+      have h0 : 0 ≤ e2 * x ^ 2 := mul_nonneg (by rw [e2_eq]; exact Ground.ecc_pos.le) (sq_nonneg x)
+      rw [sub_nonneg, le_div_iff₀ (by have : 0 < 1 - e2 * x ^ 2 := by linarith
+                                      positivity)]
+      nlinarith
+    have := mono ⟨neg_one_le_sin _, sin_le_one _⟩ ⟨neg_one_le_sin _, sin_le_one _⟩ (by linarith : sin (angle v) ≤ sin (angle w))
+    simp only at this; linarith
+  have : (Vox.place v : ℝ) < Vox.place w := by nlinarith
+  exact_mod_cast this
+theorem down_high_grows {y0 dy m n : ℤ} (hd : 0 < dy) (h0 : y0 ≤ 60000000000000000) (h1 : -60000000000000000 ≤ y0 - n * dy) (hm : 0 ≤ m) (h : m < n) :
+    Vox.down_high y0 dy m < Vox.down_high y0 dy n := by
+  have := place_grows (v := y0 - n * dy) (w := y0 - m * dy) h1 (by nlinarith) (by nlinarith)
+  unfold Vox.down_high; have : 0 < Vox.north_unit := by norm_num [Vox.north_unit]
+  nlinarith
+theorem across_high_grows {dx m n : ℤ} (hd : 0 < dx) (h : m < n) : Vox.across_high dx m < Vox.across_high dx n := by
+  unfold Vox.across_high; have : 0 < Vox.wide_unit + 1 := by norm_num [Vox.wide_unit]
+  exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right h hd) this
+
 /-! ## The choice of a row and of a column
 
-`p` is the middle of a new row, a whole number of mm. The assumptions are those of `source_told` and `sides_told` in maps_laws.ml, with `parts` on
-the other side. -/
+`Vox.row_is` and the others are the last statements of maps_laws.ml, for each new row and column. -/
 
-/-- The bounds for the south side of row `v` are met and the row is sure: it holds the middle, and no other does. -/
-theorem row_right {y0 dy H v p : ℤ} (hd : 0 < dy) (h0 : globe y0) (h1 : globe (y0 - H * dy)) (hv : 0 ≤ v) (hH : v < H)
-    (a : Vox.down_high y0 dy v ≤ p * Vox.down_parts) (b : p * Vox.down_parts < Vox.down_low y0 dy (v + 1)) :
-    (down y0 dy v ≤ p ∧ (p : ℝ) < down y0 dy (v + 1)) ∧ ∀ w : ℤ, 0 ≤ w → w < H → down y0 dy w ≤ p → (p : ℝ) < down y0 dy (w + 1) → w = v := by
-  have inside {w : ℤ} (h2 : 0 ≤ w) (h3 : w ≤ H) : globe (y0 - w * dy) :=
-    ⟨by have := h1.1; nlinarith, by have := h0.2; nlinarith [mul_nonneg h2 hd.le]⟩
-  have hp : (0 : ℝ) < Vox.down_parts := by norm_num [Vox.down_parts, Vox.ten20, Vox.scale]
-  have r1 := (down_between h0 (inside hv hH.le)).2.1
-  have r2 := (down_between h0 (inside (w := v + 1) (by linarith) hH)).1
-  have a' : (Vox.down_high y0 dy v : ℝ) / Vox.down_parts ≤ p := by rw [div_le_iff₀ hp]; exact_mod_cast a
-  have b' : (p : ℝ) < (Vox.down_low y0 dy (v + 1) : ℝ) / Vox.down_parts := by rw [lt_div_iff₀ hp]; exact_mod_cast b
-  refine ⟨⟨r1.trans a', b'.trans_le r2⟩, fun w w0 w1 c d => ?_⟩
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with g | g
-  · rcases eq_or_lt_of_le (Int.add_one_le_iff.2 g) with e | e
-    · rw [e] at d; linarith
-    · have := down_grows (y0 := y0) hd e (inside (by linarith) w1) (inside hv hH.le); linarith
-  · rcases eq_or_lt_of_le (Int.add_one_le_iff.2 g) with e | e
-    · rw [← e] at c; linarith
-    · have := down_grows (y0 := y0) hd e (inside (w := v + 1) (by linarith) hH) (inside w0 w1.le); linarith
-/-- The row is not sure: its south side is at most 1 / 10^9 mm before the middle, so the choice is between it and the next. -/
-theorem row_close {y0 dy v p : ℤ} (h0 : globe y0) (h1 : globe (y0 - v * dy)) (h2 : globe (y0 - (v + 1) * dy))
-    (a : Vox.down_high y0 dy v ≤ p * Vox.down_parts) (b : p * Vox.down_parts < Vox.down_high y0 dy (v + 1)) :
-    down y0 dy v ≤ p ∧ (p : ℝ) < down y0 dy (v + 1) + 1 / 10 ^ 9 := by
-  have hp : (0 : ℝ) < Vox.down_parts := by norm_num [Vox.down_parts, Vox.ten20, Vox.scale]
-  have r1 := (down_between h0 h1).2.1; obtain ⟨r2, -, r3⟩ := down_between h0 h2
-  have a' : (Vox.down_high y0 dy v : ℝ) / Vox.down_parts ≤ p := by rw [div_le_iff₀ hp]; exact_mod_cast a
-  have b' : (p : ℝ) < (Vox.down_high y0 dy (v + 1) : ℝ) / Vox.down_parts := by rw [lt_div_iff₀ hp]; exact_mod_cast b
-  exact ⟨r1.trans a', by linarith⟩
-/-- No row: for certain the middle is not before the south side of the last one, and else at most 1 / 10^9 mm. -/
-theorem row_none {y0 dy H p : ℤ} (h0 : globe y0) (h1 : globe (y0 - H * dy)) :
-    (Vox.down_high y0 dy H ≤ p * Vox.down_parts → down y0 dy H ≤ p) ∧ (Vox.down_low y0 dy H ≤ p * Vox.down_parts → down y0 dy H ≤ p + 1 / 10 ^ 9) := by
-  have hp : (0 : ℝ) < Vox.down_parts := by norm_num [Vox.down_parts, Vox.ten20, Vox.scale]
-  obtain ⟨-, r2, r3⟩ := down_between h0 h1
-  constructor <;> intro a
-  · have a' : (Vox.down_high y0 dy H : ℝ) / Vox.down_parts ≤ p := by rw [div_le_iff₀ hp]; exact_mod_cast a
-    exact r2.trans a'
-  · have a' : (Vox.down_low y0 dy H : ℝ) / Vox.down_parts ≤ p := by rw [div_le_iff₀ hp]; exact_mod_cast a
-    linarith
-/-- The number of rows is that of 25 m each that are needed, when it is sure. -/
-theorem rows_right {y0 dy H n : ℤ} (hd : 0 < dy) (hH : 0 < H) (h0 : globe y0) (h1 : globe (y0 - H * dy))
-    (a : n = 1 ∨ (n - 1) * (25000 * Vox.down_parts) < Vox.down_low y0 dy H) (b : Vox.down_high y0 dy H ≤ n * (25000 * Vox.down_parts)) :
-    n = ⌈down y0 dy H / 25000⌉ := by
-  have hp : (0 : ℝ) < Vox.down_parts := by norm_num [Vox.down_parts, Vox.ten20, Vox.scale]
-  obtain ⟨r1, r2, -⟩ := down_between h0 h1
-  have b' : (Vox.down_high y0 dy H : ℝ) / Vox.down_parts ≤ n * 25000 := by
-    have : (Vox.down_high y0 dy H : ℝ) ≤ n * (25000 * Vox.down_parts) := by exact_mod_cast b
-    rw [div_le_iff₀ hp]; linarith
-  symm; rw [Int.ceil_eq_iff]
+/-- The middle of new row or column `k` is 25 m further for each `k`, and 12.5 m for the first, in mm. -/
+def mid (k : ℤ) : ℝ := 25000 * k + 12500
+/-- The source row or column that a middle lies in, by the exact sides: `side n` is where number `n` begins. It is -1 when there is none. -/
+def source (side : ℤ → ℝ) (last : ℤ) (p : ℝ) (v : ℤ) : Prop := (v = -1 ∧ side last ≤ p) ∨ (0 ≤ v ∧ v < last ∧ side v ≤ p ∧ p < side (v + 1))
+
+/-- One direction: exact sides that grow, and bounds of them in whole numbers of which a mm has `P`, which are at most `e` mm apart and grow. -/
+structure Side (side : ℤ → ℝ) (lo hi : ℤ → ℤ) (P last : ℤ) (e : ℝ) : Prop where
+  parts : 0 < P
+  some : 1 ≤ last
+  zero : side 0 = 0
+  low : ∀ n, 0 ≤ n → n ≤ last → (lo n : ℝ) ≤ side n * P
+  high : ∀ n, 0 ≤ n → n ≤ last → side n * P ≤ hi n
+  close : ∀ n, 0 ≤ n → n ≤ last → (hi n : ℝ) - lo n ≤ e * P
+  grows : ∀ m n, 0 ≤ m → m < n → n ≤ last → side m < side n
+  above : ∀ m n, 0 ≤ m → m < n → n ≤ last → hi m < hi n
+namespace Side
+variable {side : ℤ → ℝ} {lo hi : ℤ → ℤ} {P last k v w : ℤ} {e : ℝ}
+theorem steps (s : Side side lo hi P last e) {m n : ℤ} (hm : 0 ≤ m) (h : m ≤ n) (hn : n ≤ last) : side m ≤ side n := by
+  rcases eq_or_lt_of_le h with h | h
+  · rw [h]
+  · exact (s.grows m n hm h hn).le
+theorem mid_cast : (((Vox.middle k * P : ℤ)) : ℝ) = mid k * P := by unfold Vox.middle mid; push_cast; ring
+theorem below (hP : 0 < P) {a : ℤ} {x : ℝ} (h : (a : ℝ) ≤ x * P) (g : Vox.middle k * P < a) : mid k < x := by
+  have g' : ((Vox.middle k * P : ℤ) : ℝ) < a := by exact_mod_cast g
+  rw [mid_cast] at g'; have : (0 : ℝ) < P := by exact_mod_cast hP
+  exact lt_of_mul_lt_mul_right (g'.trans_le h) this.le
+theorem beyond (hP : 0 < P) {a : ℤ} {x d : ℝ} (h : x * P ≤ a + d * P) (g : a ≤ Vox.middle k * P) : x ≤ mid k + d := by
+  have g' : (a : ℝ) ≤ ((Vox.middle k * P : ℤ) : ℝ) := by exact_mod_cast g
+  rw [mid_cast] at g'; have : (0 : ℝ) < P := by exact_mod_cast hP
+  exact le_of_mul_le_mul_right (by linarith) this
+/-- What is known of the number that is chosen. -/
+theorem near (s : Side side lo hi P last e)
+    (h : (v = -1 ∧ lo last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ v < last ∧ Vox.middle k * P < lo last ∧ hi v ≤ Vox.middle k * P ∧ Vox.middle k * P < hi (v + 1))) :
+    (v = -1 ∧ side last ≤ mid k + e) ∨ (0 ≤ v ∧ v < last ∧ mid k < side last ∧ side v ≤ mid k ∧ mid k < side (v + 1) + e) := by
+  have hl : 0 ≤ last := by linarith [s.some]
+  rcases h with ⟨h, a⟩ | ⟨h0, h1, a, b, c⟩
+  · exact .inl ⟨h, beyond s.parts (by linarith [s.high last hl le_rfl, s.close last hl le_rfl]) a⟩
+  · refine .inr ⟨h0, h1, below s.parts (s.low last hl le_rfl) a, ?_, below s.parts ?_ c⟩
+    · have := beyond (x := side v) (d := 0) s.parts (by linarith [s.high v h0 h1.le]) b; linarith
+    · linarith [s.low (v + 1) (by linarith) h1, s.close (v + 1) (by linarith) h1]
+/-- When it is sure it is the source, and nothing else is. -/
+theorem right (s : Side side lo hi P last e)
+    (h : (v = -1 ∧ lo last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ v < last ∧ Vox.middle k * P < lo last ∧ hi v ≤ Vox.middle k * P ∧ Vox.middle k * P < hi (v + 1)))
+    (g : (v = -1 ∧ hi last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ Vox.middle k * P < lo (v + 1))) : source side last (mid k) w ↔ w = v := by
+  have hl : 0 ≤ last := by linarith [s.some]
+  have is : source side last (mid k) v := by
+    rcases h with ⟨h, a⟩ | ⟨h0, h1, a, b, c⟩
+    · rcases g with ⟨_, g⟩ | ⟨g, _⟩
+      · refine .inl ⟨h, ?_⟩; have := beyond (x := side last) (d := 0) s.parts (by linarith [s.high last hl le_rfl]) g; linarith
+      · omega
+    · rcases g with ⟨g, _⟩ | ⟨_, g⟩
+      · omega
+      · refine .inr ⟨h0, h1, ?_, below s.parts (s.low (v + 1) (by linarith) h1) g⟩
+        have := beyond (x := side v) (d := 0) s.parts (by linarith [s.high v h0 h1.le]) b; linarith
   constructor
-  · rw [lt_div_iff₀ (by norm_num)]
-    rcases a with a | a
-    · have : down y0 dy 0 < down y0 dy H := down_grows hd hH (by simpa using h0) h1
-      have z : down y0 dy 0 = 0 := by simp [down]
-      rw [a]; push_cast; linarith
-    · have a' : ((n - 1) * (25000 * Vox.down_parts) : ℝ) < Vox.down_low y0 dy H := by exact_mod_cast a
-      have : ((n : ℝ) - 1) * 25000 < (Vox.down_low y0 dy H : ℝ) / Vox.down_parts := by rw [lt_div_iff₀ hp]; linarith
-      linarith
-  · rw [div_le_iff₀ (by norm_num)]; linarith
+  · intro o
+    rcases is with ⟨a, b⟩ | ⟨a, b, c, d⟩ <;> rcases o with ⟨x, y⟩ | ⟨x, y, z, u⟩
+    · omega
+    · have := s.steps (by linarith : 0 ≤ w + 1) y le_rfl; linarith
+    · have := s.steps (by linarith : 0 ≤ v + 1) b le_rfl; linarith
+    · rcases lt_trichotomy w v with q | q | q
+      · have := s.steps (by linarith : 0 ≤ w + 1) q b.le; linarith
+      · exact q
+      · have := s.steps (by linarith : 0 ≤ v + 1) q y.le; linarith
+  · rintro rfl; exact is
+/-- When it is not sure the middle is at most `e` from the side in question. -/
+theorem doubt (s : Side side lo hi P last e)
+    (h : (v = -1 ∧ lo last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ v < last ∧ Vox.middle k * P < lo last ∧ hi v ≤ Vox.middle k * P ∧ Vox.middle k * P < hi (v + 1)))
+    (g : ¬ ((v = -1 ∧ hi last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ Vox.middle k * P < lo (v + 1)))) :
+    |mid k - side (if v = -1 then last else v + 1)| ≤ e := by
+  have hl : 0 ≤ last := by linarith [s.some]
+  push Not at g; obtain ⟨g1, g2⟩ := g
+  rcases s.near h with ⟨h0, a⟩ | ⟨h0, h1, a, b, c⟩
+  · rw [if_pos h0, abs_le]
+    have := below (x := side last + e) s.parts (by linarith [s.low last hl le_rfl, s.close last hl le_rfl]) (g1 h0)
+    constructor <;> linarith
+  · rw [if_neg (by omega), abs_le]
+    have := beyond (x := side (v + 1)) (d := e) s.parts (by linarith [s.high (v + 1) (by linarith) h1, s.close (v + 1) (by linarith) h1]) (g2 h0)
+    constructor <;> linarith
+/-- Only one number fits, also when it is not sure. -/
+theorem one (s : Side side lo hi P last e)
+    (h : (v = -1 ∧ lo last ≤ Vox.middle k * P) ∨ (0 ≤ v ∧ v < last ∧ Vox.middle k * P < lo last ∧ hi v ≤ Vox.middle k * P ∧ Vox.middle k * P < hi (v + 1)))
+    (g : (w = -1 ∧ lo last ≤ Vox.middle k * P) ∨ (0 ≤ w ∧ w < last ∧ Vox.middle k * P < lo last ∧ hi w ≤ Vox.middle k * P ∧ Vox.middle k * P < hi (w + 1))) :
+    v = w := by
+  have up {m n : ℤ} (hm : 0 ≤ m) (h : m ≤ n) (hn : n ≤ last) : hi m ≤ hi n := by
+    rcases eq_or_lt_of_le h with h | h
+    · rw [h]
+    · exact (s.above m n hm h hn).le
+  rcases h with ⟨h, a⟩ | ⟨h0, h1, a, b, c⟩ <;> rcases g with ⟨g, x⟩ | ⟨g0, g1, x, y, z⟩
+  · omega
+  · omega
+  · omega
+  · rcases lt_trichotomy v w with q | q | q
+    · have := up (by linarith : 0 ≤ v + 1) q g1.le; omega
+    · exact q
+    · have := up (by linarith : 0 ≤ w + 1) q h1.le; omega
+/-- The number of new rows or columns: one less is not enough, for certain, and it is enough but for `e`. When it is sure it is right, and
+else it is enough or not by less than `e`. -/
+theorem count (s : Side side lo hi P last e) {n : ℤ} (h : 1 ≤ n ∧ lo last ≤ n * (25000 * P) ∧ (n = 1 ∨ (n - 1) * (25000 * P) < lo last)) :
+    n ≤ ⌈side last / 25000⌉ ∧ side last ≤ 25000 * n + e ∧ (hi last ≤ n * (25000 * P) → n = ⌈side last / 25000⌉) ∧
+      (¬ hi last ≤ n * (25000 * P) → |side last - 25000 * n| ≤ e) := by
+  have hl : 0 ≤ last := by linarith [s.some]
+  have hP : (0 : ℝ) < P := by exact_mod_cast s.parts
+  obtain ⟨h1, h2, h3⟩ := h
+  have a := s.low last hl le_rfl; have b := s.high last hl le_rfl; have c := s.close last hl le_rfl
+  have pos : 0 < side last := by have := s.grows 0 last le_rfl (by linarith [s.some]) le_rfl; rwa [s.zero] at this
+  have h2' : (lo last : ℝ) ≤ n * (25000 * P) := by exact_mod_cast h2
+  have less : ((n : ℝ) - 1) * 25000 < side last := by
+    rcases h3 with h3 | h3
+    · rw [h3]; push_cast; linarith
+    · have h3' : ((n : ℝ) - 1) * (25000 * P) < lo last := by exact_mod_cast h3
+      exact lt_of_mul_lt_mul_right (by linarith : ((n : ℝ) - 1) * 25000 * P < side last * P) hP.le
+  have most : side last ≤ 25000 * n + e := le_of_mul_le_mul_right (by linarith) hP
+  have least : n ≤ ⌈side last / 25000⌉ := by
+    have : n - 1 < ⌈side last / 25000⌉ := by rw [Int.lt_ceil, lt_div_iff₀ (by norm_num)]; push_cast; exact less
+    omega
+  refine ⟨least, most, fun g => ?_, fun g => ?_⟩
+  · have g' : (hi last : ℝ) ≤ n * (25000 * P) := by exact_mod_cast g
+    have : side last ≤ n * 25000 := le_of_mul_le_mul_right (by linarith) hP
+    exact le_antisymm least (Int.ceil_le.2 (by rw [div_le_iff₀ (by norm_num)]; exact this))
+  · push Not at g
+    have g' : (n : ℝ) * (25000 * P) < hi last := by exact_mod_cast g
+    have : (n : ℝ) * 25000 < side last + e := lt_of_mul_lt_mul_right (by linarith : (n : ℝ) * 25000 * P < (side last + e) * P) hP.le
+    rw [abs_le]; constructor <;> linarith
+theorem count_one (s : Side side lo hi P last e) {n m : ℤ} (h : 1 ≤ n ∧ lo last ≤ n * (25000 * P) ∧ (n = 1 ∨ (n - 1) * (25000 * P) < lo last))
+    (g : 1 ≤ m ∧ lo last ≤ m * (25000 * P) ∧ (m = 1 ∨ (m - 1) * (25000 * P) < lo last)) : n = m := by
+  have hP : 0 < 25000 * P := by linarith [s.parts]
+  obtain ⟨h1, h2, h3⟩ := h; obtain ⟨g1, g2, g3⟩ := g
+  rcases lt_trichotomy n m with q | q | q
+  · rcases g3 with g3 | g3
+    · omega
+    · have := lt_of_mul_lt_mul_right (g3.trans_le h2) hP.le; omega
+  · exact q
+  · rcases h3 with h3 | h3
+    · omega
+    · have := lt_of_mul_lt_mul_right (h3.trans_le g2) hP.le; omega
+end Side
 
-/-- The same for the columns, as `floor (q / w)`. -/
-theorem column_right {dx v q : ℤ} (hd : 0 < dx) (hv : 0 ≤ v) (h : (v + 1) * dx ≤ 360 * 10 ^ 15)
-    (a : Vox.across_high dx v ≤ q * Vox.across_parts) (b : q * Vox.across_parts < Vox.across_low dx (v + 1)) : v = ⌊(q : ℝ) / across dx 1⌋ := by
+/-- The rows of a source on the map, and its columns. -/
+theorem rows_side {y0 dy last : ℤ} (h : Vox.rows_lie y0 dy last) :
+    Side (down y0 dy) (Vox.down_low y0 dy) (Vox.down_high y0 dy) Vox.down_parts last (1 / 10 ^ 9) := by
+  obtain ⟨hd, hl, h0, h1⟩ := h
+  have inside {n : ℤ} (h2 : 0 ≤ n) (h3 : n ≤ last) : -60000000000000000 ≤ y0 - n * dy ∧ y0 - n * dy ≤ 60000000000000000 :=
+    ⟨by nlinarith, by nlinarith [mul_nonneg h2 hd.le]⟩
+  have on {n : ℤ} (h2 : 0 ≤ n) (h3 : n ≤ last) : globe (y0 - n * dy) := ⟨by linarith [(inside h2 h3).1], by linarith [(inside h2 h3).2]⟩
+  have top : globe y0 := by have := on le_rfl (by linarith); simpa using this
+  have hp : (0 : ℝ) < Vox.down_parts := by norm_num [Vox.down_parts, Vox.ten20, Vox.scale]
+  refine ⟨by exact_mod_cast hp, hl, by simp [down], fun n a b => ?_, fun n a b => ?_, fun n a b => ?_, fun m n a b c => ?_, fun m n a b c => ?_⟩
+  · exact (div_le_iff₀ hp).1 (down_between top (on a b)).1
+  · exact (le_div_iff₀ hp).1 (down_between top (on a b)).2.1
+  · have := (down_between top (on a b)).2.2; rwa [← sub_div, div_le_iff₀ hp] at this
+  · exact down_grows hd b (on a (by linarith)) (on (by linarith) c)
+  · exact down_high_grows hd h0 (inside (by linarith) c).1 a b
+theorem columns_side {dx last : ℤ} (h : Vox.columns_lie dx last) :
+    Side (across dx) (Vox.across_low dx) (Vox.across_high dx) Vox.across_parts last (1 / 10 ^ 7) := by
+  obtain ⟨hd, hl, h1⟩ := h
+  have wide {n : ℤ} (h3 : n ≤ last) : n * dx ≤ 360 * 10 ^ 15 := by nlinarith
   have hp : (0 : ℝ) < Vox.across_parts := by norm_num [Vox.across_parts, Vox.degree, Vox.ten10]
-  have r1 := (across_between hd.le hv (by nlinarith)).2.1; have r2 := (across_between hd.le (by linarith : 0 ≤ v + 1) h).1
-  have a' : (Vox.across_high dx v : ℝ) / Vox.across_parts ≤ q := by rw [div_le_iff₀ hp]; exact_mod_cast a
-  have b' : (q : ℝ) < (Vox.across_low dx (v + 1) : ℝ) / Vox.across_parts := by rw [lt_div_iff₀ hp]; exact_mod_cast b
+  refine ⟨by exact_mod_cast hp, hl, by simp [across, angle], fun n a b => ?_, fun n a b => ?_, fun n a b => ?_, fun m n _ b _ => across_grows hd b, fun m n _ b _ => across_high_grows hd b⟩
+  · exact (div_le_iff₀ hp).1 (across_between hd.le a (wide b)).1
+  · exact (le_div_iff₀ hp).1 (across_between hd.le a (wide b)).2.1
+  · have := (across_between hd.le a (wide b)).2.2; rwa [← sub_div, div_le_iff₀ hp] at this
+
+/-- The row of a new row. An end that the bounds do not decide gives none: a row is given only when the middle is before the end. -/
+theorem row_near {y0 dy last k v : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.row_is y0 dy last k v) :
+    (v = -1 ∧ down y0 dy last ≤ mid k + 1 / 10 ^ 9) ∨
+      (0 ≤ v ∧ v < last ∧ mid k < down y0 dy last ∧ down y0 dy v ≤ mid k ∧ mid k < down y0 dy (v + 1) + 1 / 10 ^ 9) := (rows_side h).near g
+theorem row_right {y0 dy last k v : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.row_is y0 dy last k v) (f : Vox.row_sure y0 dy last k v) (w : ℤ) :
+    source (down y0 dy) last (mid k) w ↔ w = v := (rows_side h).right g f
+theorem row_doubt {y0 dy last k v : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.row_is y0 dy last k v) (f : ¬ Vox.row_sure y0 dy last k v) :
+    |mid k - down y0 dy (if v = -1 then last else v + 1)| ≤ 1 / 10 ^ 9 := (rows_side h).doubt g f
+theorem row_one {y0 dy last k v w : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.row_is y0 dy last k v) (f : Vox.row_is y0 dy last k w) : v = w := (rows_side h).one g f
+theorem rows_count {y0 dy last n : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.rows_are y0 dy last n) :
+    n ≤ ⌈down y0 dy last / 25000⌉ ∧ down y0 dy last ≤ 25000 * n + 1 / 10 ^ 9 ∧ (Vox.rows_sure y0 dy last n → n = ⌈down y0 dy last / 25000⌉) ∧
+      (¬ Vox.rows_sure y0 dy last n → |down y0 dy last - 25000 * n| ≤ 1 / 10 ^ 9) := (rows_side h).count g
+theorem rows_one {y0 dy last n m : ℤ} (h : Vox.rows_lie y0 dy last) (g : Vox.rows_are y0 dy last n) (f : Vox.rows_are y0 dy last m) : n = m := (rows_side h).count_one g f
+/-- And the column of a new column. -/
+theorem column_near {dx last k v : ℤ} (h : Vox.columns_lie dx last) (g : Vox.column_is dx last k v) :
+    (v = -1 ∧ across dx last ≤ mid k + 1 / 10 ^ 7) ∨
+      (0 ≤ v ∧ v < last ∧ mid k < across dx last ∧ across dx v ≤ mid k ∧ mid k < across dx (v + 1) + 1 / 10 ^ 7) := (columns_side h).near g
+theorem column_right {dx last k v : ℤ} (h : Vox.columns_lie dx last) (g : Vox.column_is dx last k v) (f : Vox.column_sure dx last k v) (w : ℤ) :
+    source (across dx) last (mid k) w ↔ w = v := (columns_side h).right g f
+theorem column_doubt {dx last k v : ℤ} (h : Vox.columns_lie dx last) (g : Vox.column_is dx last k v) (f : ¬ Vox.column_sure dx last k v) :
+    |mid k - across dx (if v = -1 then last else v + 1)| ≤ 1 / 10 ^ 7 := (columns_side h).doubt g f
+theorem column_one {dx last k v w : ℤ} (h : Vox.columns_lie dx last) (g : Vox.column_is dx last k v) (f : Vox.column_is dx last k w) : v = w := (columns_side h).one g f
+theorem columns_count {dx last n : ℤ} (h : Vox.columns_lie dx last) (g : Vox.columns_are dx last n) :
+    n ≤ ⌈across dx last / 25000⌉ ∧ across dx last ≤ 25000 * n + 1 / 10 ^ 7 ∧ (Vox.columns_sure dx last n → n = ⌈across dx last / 25000⌉) ∧
+      (¬ Vox.columns_sure dx last n → |across dx last - 25000 * n| ≤ 1 / 10 ^ 7) := (columns_side h).count g
+theorem columns_one {dx last n m : ℤ} (h : Vox.columns_lie dx last) (g : Vox.columns_are dx last n) (f : Vox.columns_are dx last m) : n = m := (columns_side h).count_one g f
+/-- The source of the columns is the `floor (q / w)` of the rule. -/
+theorem column_floor {dx last v : ℤ} {q : ℝ} (hd : 0 < dx) (hv : 0 ≤ v) (h : source (across dx) last q v) : v = ⌊q / across dx 1⌋ := by
   have z : across dx 0 = 0 := by simp [across, angle]
   have w : 0 < across dx 1 := by rw [← z]; exact across_grows hd (by norm_num)
   have e (n : ℤ) : across dx n = n * across dx 1 := by unfold across angle; push_cast; ring
-  symm; rw [Int.floor_eq_iff, le_div_iff₀ w, div_lt_iff₀ w, ← e]
-  have := e (v + 1); push_cast at this; rw [← this]
-  exact ⟨r1.trans a', b'.trans_le r2⟩
-theorem column_close {dx v q : ℤ} (hd : 0 < dx) (hv : 0 ≤ v) (h : (v + 1) * dx ≤ 360 * 10 ^ 15)
-    (a : Vox.across_high dx v ≤ q * Vox.across_parts) (b : q * Vox.across_parts < Vox.across_high dx (v + 1)) :
-    across dx v ≤ q ∧ (q : ℝ) < across dx (v + 1) + 1 / 10 ^ 7 := by
-  have hp : (0 : ℝ) < Vox.across_parts := by norm_num [Vox.across_parts, Vox.degree, Vox.ten10]
-  have r1 := (across_between hd.le hv (by nlinarith)).2.1; obtain ⟨r2, -, r3⟩ := across_between hd.le (by linarith : 0 ≤ v + 1) h
-  have a' : (Vox.across_high dx v : ℝ) / Vox.across_parts ≤ q := by rw [div_le_iff₀ hp]; exact_mod_cast a
-  have b' : (q : ℝ) < (Vox.across_high dx (v + 1) : ℝ) / Vox.across_parts := by rw [lt_div_iff₀ hp]; exact_mod_cast b
-  exact ⟨r1.trans a', by linarith⟩
-theorem column_none {dx W q : ℤ} (hd : 0 < dx) (hW : 0 ≤ W) (h : W * dx ≤ 360 * 10 ^ 15) :
-    (Vox.across_high dx W ≤ q * Vox.across_parts → across dx W ≤ q) ∧ (Vox.across_low dx W ≤ q * Vox.across_parts → across dx W ≤ q + 1 / 10 ^ 7) := by
-  have hp : (0 : ℝ) < Vox.across_parts := by norm_num [Vox.across_parts, Vox.degree, Vox.ten10]
-  obtain ⟨-, r2, r3⟩ := across_between hd.le hW h
-  constructor <;> intro a
-  · have a' : (Vox.across_high dx W : ℝ) / Vox.across_parts ≤ q := by rw [div_le_iff₀ hp]; exact_mod_cast a
-    exact r2.trans a'
-  · have a' : (Vox.across_low dx W : ℝ) / Vox.across_parts ≤ q := by rw [div_le_iff₀ hp]; exact_mod_cast a
-    linarith
-theorem columns_right {dx W n : ℤ} (hd : 0 < dx) (hW : 0 < W) (h : W * dx ≤ 360 * 10 ^ 15)
-    (a : n = 1 ∨ (n - 1) * (25000 * Vox.across_parts) < Vox.across_low dx W) (b : Vox.across_high dx W ≤ n * (25000 * Vox.across_parts)) :
-    n = ⌈across dx W / 25000⌉ := by
-  have hp : (0 : ℝ) < Vox.across_parts := by norm_num [Vox.across_parts, Vox.degree, Vox.ten10]
-  obtain ⟨r1, r2, -⟩ := across_between hd.le hW.le h
-  have b' : (Vox.across_high dx W : ℝ) / Vox.across_parts ≤ n * 25000 := by
-    have : (Vox.across_high dx W : ℝ) ≤ n * (25000 * Vox.across_parts) := by exact_mod_cast b
-    rw [div_le_iff₀ hp]; linarith
-  symm; rw [Int.ceil_eq_iff]
-  constructor
-  · rw [lt_div_iff₀ (by norm_num)]
-    rcases a with a | a
-    · have : across dx 0 < across dx W := across_grows hd hW
-      have z : across dx 0 = 0 := by simp [across, angle]
-      rw [a]; push_cast; linarith
-    · have a' : ((n - 1) * (25000 * Vox.across_parts) : ℝ) < Vox.across_low dx W := by exact_mod_cast a
-      have : ((n : ℝ) - 1) * 25000 < (Vox.across_low dx W : ℝ) / Vox.across_parts := by rw [lt_div_iff₀ hp]; linarith
-      linarith
-  · rw [div_le_iff₀ (by norm_num)]; linarith
+  rcases h with ⟨h, -⟩ | ⟨-, -, a, b⟩
+  · omega
+  · symm; rw [Int.floor_eq_iff, le_div_iff₀ w, div_lt_iff₀ w, ← e]
+    have := e (v + 1); push_cast at this; rw [← this]; exact ⟨a, b⟩
 
 /-! ## The slope -/
 
@@ -514,22 +657,44 @@ theorem below_end {n d : ℤ} (hn : 0 ≤ n) (hd : 0 < d) (h : n ≤ 300000000 *
   have := le_of_mul_le_mul_left this hd'
   linarith
 
-/-- The result of a pixel, with the assumptions of `slope_told` and `gentle` in slope_laws.ml: never more than 1 / 10^9 of a degree beyond half a
-step, and when it is sure the nearest number. -/
-theorem slope_right {s n d : ℤ} (hn : 0 ≤ n) (hd : 0 < d) (hg : n ≤ 300000000 * d) (h0 : 0 ≤ s) (h1 : s ≤ 89999)
-    (a : s = 0 ∨ Vox.reaches (s - 1) n d) (b : s = 89999 ∨ ¬ Vox.reaches s n d) :
-    (s : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < s + 1 / 2 + 1 / 10 ^ 6 ∧ (Vox.misses s n d → slope n d < s + 1 / 2) := by
-  refine ⟨?_, ?_, misses_right h0 h1 hn hd⟩
-  · rcases a with a | a
-    · have : 0 ≤ slope n d := by unfold slope; have := (slope_angle hn hd).1; have := pi_pos; positivity
-      rw [a]; push_cast; linarith
-    · by_cases hs : s = 0
-      · have : 0 ≤ slope n d := by unfold slope; have := (slope_angle hn hd).1; have := pi_pos; positivity
-        rw [hs]; push_cast; linarith
-      · have := reaches_right (by omega) (by linarith) hn hd a; push_cast at this; linarith
-  · rcases b with b | b
+/-- The result of a pixel, that `slope_told` in slope_laws.ml ends in: never more than 1 / 10^9 of a degree beyond half a step, when it is sure
+the nearest number, and else so close to the half step. -/
+theorem slope_right {s n d : ℤ} (f : Vox.slope_fits n d) (g : Vox.slope_is s n d) :
+    (s : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < s + 1 / 2 + 1 / 10 ^ 6 ∧ (Vox.slope_sure s n d → slope n d < s + 1 / 2) ∧
+      (¬ Vox.slope_sure s n d → |slope n d - (s + 1 / 2)| ≤ 1 / 10 ^ 6) := by
+  obtain ⟨hn, hd, hg⟩ := f; obtain ⟨h0, h1, a, b⟩ := g
+  have top : slope n d < s + 1 / 2 + 1 / 10 ^ 6 := by
+    rcases b with b | b
     · have := below_end hn hd hg; rw [b]; push_cast; linarith
     · exact not_reaches h0 h1 hn hd b
+  refine ⟨?_, top, misses_right h0 h1 hn hd, fun h => abs_le.2 ⟨by linarith [not_misses h0 h1 hn hd h], by linarith⟩⟩
+  rcases a with a | a
+  · have : 0 ≤ slope n d := by unfold slope; have := (slope_angle hn hd).1; have := pi_pos; positivity
+    rw [a]; push_cast; linarith
+  · by_cases hs : s = 0
+    · have : 0 ≤ slope n d := by unfold slope; have := (slope_angle hn hd).1; have := pi_pos; positivity
+      rw [hs]; push_cast; linarith
+    · have := reaches_right (by omega) (by linarith) hn hd a; push_cast at this; linarith
+/-- Only one number fits, also when it is not sure. -/
+theorem slope_one {s t n d : ℤ} (f : Vox.slope_fits n d) (g : Vox.slope_is s n d) (h : Vox.slope_is t n d) : s = t := by
+  have a := slope_right f g; have b := slope_right f h
+  have x : (t : ℝ) < s + 2 := by linarith [a.2.1, b.1]
+  have y : (s : ℝ) < t + 2 := by linarith [a.1, b.2.1]
+  have x' : t < s + 2 := by exact_mod_cast x
+  have y' : s < t + 2 := by exact_mod_cast y
+  obtain ⟨g0, g1, g2, g3⟩ := g; obtain ⟨h0, h1, h2, h3⟩ := h
+  rcases (by omega : t = s + 1 ∨ t = s ∨ t = s - 1) with q | q | q
+  · subst q; rw [add_sub_cancel_right] at h2; rcases h2 with h2 | h2
+    · omega
+    · rcases g3 with g3 | g3
+      · omega
+      · exact absurd h2 g3
+  · exact q.symm
+  · subst q; rcases g2 with g2 | g2
+    · omega
+    · rcases h3 with h3 | h3
+      · omega
+      · exact absurd g2 h3
 /-- When it is sure no other whole number is right. -/
 theorem slope_only {s m n d : ℤ} (a : (s : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < s + 1 / 2) (b : (m : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < m + 1 / 2) : m = s := by
   have h1 : (m : ℝ) < s + 1 := by linarith [b.1, a.2]

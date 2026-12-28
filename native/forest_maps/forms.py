@@ -20,7 +20,8 @@ PIXEL = struct.Struct('<bi24b3i')      # 41 bytes
 NAMES = ('inside', 'division', 's1', 's2', 's3', 't1', 't2', 't3', *(f'{k}{p}{s}' for s in ('', '_counted') for p in ('12', '23', '13') for k in ('change', 'loss', 'gain')), 'd1', 'd2', 'd3')
 def read_maps(page, out):
     """rows, cols: the sources. Then each of NAMES as a list of rows. sure and limit."""
-    word, h, d = page[0].split(); h, d = int(h), int(d); assert word == 'made' and len(out) == 4*(h+d) + 41*h*d
+    word, h, d = page[0].split(); h, d = int(h), int(d); size = 4*(h+d) + 41*h*d
+    if word != 'made' or len(out) != size: raise ValueError(f'{page} and {len(out)} bytes')
     r = {'rows': list(struct.unpack_from(f'<{h}i', out)), 'cols': list(struct.unpack_from(f'<{d}i', out, 4*h)), 'sure': page[1] == 'sure true', 'limit': page[2]}
     cells = list(PIXEL.iter_unpack(out[4*(h+d):]))
     for k, name in enumerate(NAMES): r[name] = [[cells[i*d+j][k] for j in range(d)] for i in range(h)]

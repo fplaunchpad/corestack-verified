@@ -2,8 +2,8 @@
 
      forest_maps maps|classes|slope IN OUT
 
-   Ends with 0; with 2 when the input is refused, and then OUT is not touched; with 3 when a file cannot be read or written or there is no
-   memory, or for any other exception; with 1 for other words. *)
+   Ends with 0; with 2 when the input is refused, and then OUT is not touched; with 3 when a file cannot be read or written, or for any other
+   exception; with 1 for other words. Without memory for the file or for an array the system of OCaml aborts it (signal 6). *)
 (* When nobody reads standard error, or it is closed, the message is lost and the exit code stays. *)
 let say message = try prerr_endline message with _ -> close_out_noerr stderr
 
@@ -49,5 +49,5 @@ let () =
       put stdout page; close_out stdout;
       if Option.is_none write then exit 2
     | _ -> usage ())
-  with Sys_error why -> say why; close_out_noerr stdout; exit 3 | Out_of_memory -> say "no memory"; exit 3
+  with Sys_error why -> say why; close_out_noerr stdout; exit 3
     | why -> say (Printexc.to_string why); exit 3

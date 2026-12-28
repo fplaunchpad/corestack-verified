@@ -8,7 +8,7 @@ import pathlib, struct, sys, tempfile
 sys.dont_write_bytecode = True; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from forms import *
 binary = sys.argv[1]; folder = pathlib.Path(tempfile.mkdtemp()); bad = done = 0
 def effect(program, data, place, size, values):
-    code = '<q' if size == 8 else '<i'; before = run(binary, program, data, folder); assert before[0] == 0, before; seen = set()
+    code = '<q' if size == 8 else '<i'; before = run(binary, program, data, folder); seen = set() if before[0] == 0 else {'wrong'}
     for v in values:
         r = run(binary, program, data[:place] + struct.pack(code, v) + data[place+size:], folder)
         seen.add('none' if r == before else 'refused' if r[0] == 2 else 'result' if r[0] == 0 else 'wrong')
@@ -17,7 +17,7 @@ def look(program, name, data, numbers, cells):
     """[numbers]: name, values and what is expected for each of eight bytes. [cells]: the same for each of the four bytes after them, or a list."""
     global bad, done
     todo = [(n, 8*i, 8, v, w) for i, (n, v, w) in enumerate(numbers)] + [(n, 8*len(numbers) + 4*i, 4, v, w) for i, (n, v, w) in enumerate(cells)]
-    assert len(data) == 8*len(numbers) + 4*len(cells)
+    if len(data) != 8*len(numbers) + 4*len(cells): sys.exit(f'{name}: the numbers do not fill the file')
     for n, place, size, values, want in todo:
         got = effect(program, data, place, size, values); done += 1
         if got != want: bad += 1; print(f'WRONG {program}, {name}: {n}: {got} and not {want}')
