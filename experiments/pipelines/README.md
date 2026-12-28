@@ -1,5 +1,7 @@
 # What happens to a specification library as it meets new pipelines?
 
+The plan is finished: [results](results.md).
+
 A plan, written on 27 December 2026 before any of these pipelines was started. Draft, for KC to check. Once agreed, it is committed and not changed; departures are listed at the end.
 
 Three pipelines are proved: the first one (land cover to drought), [change of land cover](../reuse/README.md) and [land cover on terrain](../reuse/terrain.md). The second and third reused 36% of their proved lines, after predictions of more than 50% and at least 60%. In both, reviewers found contracts that were proved and too weak. Both results came from work that was not planned to measure them. This plan does five more, in one way.

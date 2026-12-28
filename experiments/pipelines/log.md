@@ -235,3 +235,12 @@ What was done under the [plan](README.md), in order. Times are in IST.
   *Composition* and *contract* together are 20 to 24% of the lines, and at most 31% in any pipeline. The plan had predicted more than half in at least four of the five, and we had predicted it for three. Both are wrong. We had also expected less agreement, 75 to 85%. For a new pipeline most of the work is its own rule. The glue that we merged elsewhere came from joining pipelines that were already proved, which none of these five does. In B 60% of the new lines are general: the test for a trend, the slope and the sorting. They are the first candidates for the library.
 
   Two limits. Both agents are the same model, so their agreement says that the labels can be repeated, and not that a person would give the same. And most of the lines on which they differ are between *contract* and *rule*, or *composition* and *rule*; giving all of these to the first of each pair would not bring any pipeline over half.
+- **D, second look without the checklist** (tag `D-v1b`, on a branch of its own from `D-v1`), in 14 minutes and with 173,000 tokens. The program and the definition are those of version 1. The agent planted 15 mistakes in definition and code together, all of which version 1 accepts, and added laws that reject them, 346 lines by `count.py`. We ran both reviewers' changes. Accepted, of the first 40 of each, in the code alone and in definition and code:
+
+  | | reviewer 1 | reviewer 2 |
+  |---|---|---|
+  | version 1 | 5 and 13 | 6 and 15 |
+  | version 1b, the second look without the list | 5 and 4 | 6 and 4 |
+  | version 2, the checklist | 5 and 0 | 6 and 2 |
+
+  We had predicted 9 to 14 for reviewer 1, and it is 9. The four are limits of the input, which the agent left to examples, and those do find them. The second look closed the hole with `gap` that version 2 left open. So neither version is better than the other in every place.
