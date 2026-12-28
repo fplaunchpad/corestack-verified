@@ -36,9 +36,9 @@ Sections 2 to 6 are about maps, 7 to 9 about the weeks of one watershed. The two
 1. A pixel is *inside* a watershed when its centre is in the outline.
 2. With `claim` = `last` a pixel that is inside several watersheds is kept only for the last of them in the list. With `claim` = `each` it is kept for all.
 3. A watershed with at least one pixel after step 2 has these pixels.
-4. Any other watershed has the pixels that it *touches*: those with an edge of the outline that has a point strictly within the square, not only on its sides. An edge joins each corner of a ring to the next, and the last to the first. `claim` plays no part here. So a touched pixel can belong to several watersheds.
+4. Any other watershed has the pixels that it *touches*: those that are inside it by step 1, and those with an edge of the outline that has a point strictly within the square, not only on its sides. An edge joins each corner of a ring to the next, and the last to the first. `claim` plays no part here. So a touched pixel can belong to several watersheds.
 
-As no centre is inside, a square that no edge enters is outside the outline. So with `claim` = `each` these are all pixels that share more than a side with the watershed.
+With `claim` = `each` no pixel is inside by step 1 here. With `last` there can be some, all taken by later watersheds. A square that no edge enters and whose centre is not inside shares no area with the watershed. The reverse does not hold: an outline without area can touch a pixel.
 
 **Answer.** For each watershed, in the order of the list, the places of its pixels in growing order, and 1 if they are only touched, else 0. A watershed outside the grid has no pixels, and 0. Only pixels of the grid are given.
 
@@ -60,6 +60,7 @@ As no centre is inside, a square that no edge enters is outside the outline. So 
 4. From (1, 0.1) to (1.4, 0.4), with its west side on the side of two pixels: 16, touched.
 5. A line from (0.1, 0.1) to (0.9, 0.1), a ring of two corners: 15, touched. An outline without a corner, or one to the west of the grid: no pixels, 0.
 6. Two watersheds from (0, 0) to (2, 1) and from (1, 0) to (3, 1): `each` gives 15, 16 and 16, 17. `last` gives 15 and 16, 17.
+   Two from (0, 0) to (2, 1), alike: `last` gives 15, 16 touched and 15, 16 inside. One from (0, 0) to (3, 3) and after it the whole grid: 5, 6, 7, 10, 11, 12, 15, 16, 17, touched.
 7. A square from (0, 0) to (3, 3) with a hole from (1, 1) to (2, 2): 5, 6, 7, 10, 12, 15, 16, 17. Its area is 8 s², on MODIS 171,726,939 hundredths of a square metre.
 
 ## 3. Figures of a group
@@ -138,7 +139,7 @@ As no centre is inside, a square that no edge enters is outside the outline. So 
 
 **Answer.** The first row and column, the rows and columns of the part, and 1 or 0 for each of its pixels, row by row.
 
-**Refused:** 1. *Grid*: `s` as in section 2. 2. *Corner*. 3. *Reach*: not from 0 to 10^20. 4. *No outline*: no corner. 5. *Size*: the part has more than 100,000 rows or columns.
+**Refused:** 1. *Grid*: `s`, `x0` and `y0` as in section 2. 2. *Corner*. 3. *Reach*: not from 0 to 10^20. 4. *No outline*: no corner. 5. *Size*: the part has more than 100,000 rows or columns.
 
 > **CHOICE, a round margin.** *Code*: 10 km, with arcs drawn as straight pieces, up to 340 m short in our runs. Its mask is a part of this one. The pixels that differ are at the edge of the margin.
 >
@@ -288,3 +289,18 @@ With `least` 0 every season that is known is a drought year, also one without a 
 2. Two such windows with `dry`, sown 100 of 100: 5 drought weeks, no drought year. With `least` 5 it is one, with 2 windows in the first list.
 3. *All once.* Onset 19, sown 80 of 100. VCI 5,000 and MAI 6,000 in four windows with `dry`, `scanty`, SPI -1,501, and `dry` and `scanty`. Then one with `dry`, VCI 1,000 and MAI 1,000. The first list: the severe one, then moderate with `spi`, then moderate with `dry` and `scanty`. There are 5 different causes.
 4. SPI -1,500 or missing in all windows, no other trigger: 0 drought weeks.
+
+## 10. Points made explicit
+
+The second program found these places open. Step 4 of section 2 was corrected by it: the code gives a watershed without pixels all that it touches, its middle included.
+
+1. *A watershed partly beyond the grid*: only pixels of the grid count in step 3. If no centre inside it lies on the grid, it has the pixels of the grid that it touches.
+2. *A ring with one corner* has an edge from the corner to itself, and touches the pixel around it.
+3. *The mask with `reach` 0 and an outline without width along a line of the grid* has 0 columns or rows. It is empty and not refused.
+4. *Values without effect* are checked and refused all the same: `times` for the median, the weights for the ratio, the labels and windows before the onset, and all windows without an onset or with `crop` 0. Second values are only looked at for the ratio.
+5. *A list of values that is longer than the list of groups*, or shorter, is refused before everything else in section 3.
+6. *The class of the area sown* in section 8 takes the exact percent or missing. 33.3 is 333/10, so a third is class 2. It is no part of the most frequent class.
+7. In a season that is no drought year there are no lists of causes. The labels are given with the causes.
+8. In section 9 the level of the area sown never settles the order, as it is one for the season.
+
+The examples of the rules miss many small mistakes. A program needs its own for ties, for the 10 cells to each side, for equal areas, and for the exact limits of section 9.

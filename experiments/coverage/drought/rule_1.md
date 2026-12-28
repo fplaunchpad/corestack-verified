@@ -66,10 +66,11 @@ A name that is in no line has code 0. The rule takes the code as input, so the s
 
 **Examples**, on the part `row` 740, `col` 5,140, `down` 3, `across` 4. Its north-west corner is 77° E, 13° N.
 
-1. Code 4 on the first cell, code 1 on the last, code 0 on the other three cells of row 0. All are land but the last cell. The mainland is the first three columns. Regions: 4 4 4 1 / 4 4 1 1 / 4 1 1 0. The third cell is 2 columns from both, and takes the northern one. The last cell is not land. India: 1 1 1 0 in each row.
+1. Code 4 on the first cell, code 1 on the last, code 0 on the other three cells of row 0. All are land but the last cell. The mainland is the first three columns. Regions: 4 4 4 1 / 4 4 1 1 / 4 1 1 0. The third cell of row 0 is nearer to the first cell, with a square of 4 against 5. The last cell is not land. India: 1 1 1 0 in each row.
 2. Code 4 on all cells, and after it code 1 on the first two columns: 1 1 4 4 in each row.
 3. An area with its sides half a cell inside, from column 0.5 to 2.5 and row 0.5 to 2.5, all through centres: it holds columns 0 and 1 of rows 1 and 2.
 4. Only an area with code 0: refused, *No region*.
+5. Ties, all land. One row of three cells, code 4 on the first and code 1 on the third: 4 4 1, the west one wins. One column, code 1 in the north and code 4 in the south: 1 1 4. Two rows of two, code 4 on the north-east cell and code 1 on the south-west one: 4 4 / 1 4, the north one wins.
 
 ## 3. The onset for a rain cell
 
@@ -238,3 +239,16 @@ The input is an outline, with *in the outline* as in section 2. For each box tak
 3. Two years, 1981 and 1982, `percent` 75. In 1981 the rain is 1,100 on days 154 to 161, 1,000 on days 162 to 300, else 0. In 1982 it is 1 from day t to day 300, else 0. All give i = 22 and `passed` 1. For t = 155 the onset is day 155 and `rose` is 0, as it rained on all six days. For t = 158 it is day 157 and `rose` 1. For t = 161 it is day 155 and `rose` 0. With `day` = `on` and t = 158 it is day 158. With `bins` = `seven` and t = 158 nothing changes.
 4. One year with 9 on days 1 to 49 and `percent` 95: no bin from 18 on reaches the limit. i = 18, day 127, `passed` 0, `rose` 0.
 5. No rain at all: `L` = 0, so bin 18 reaches it. Day 127, `passed` 1, `rose` 0.
+
+## 7. Points made explicit
+
+The second program found these places open.
+
+1. *The part of the grid* belongs to the question. The nearest region is looked for in the part only, and the box of section 3 is cut at its edge. Another part can give other answers for the same cell. The box needs 10 cells more on each side. For the nearest region no margin is certain to be enough.
+2. *`ratios` with `strict`*: one cell with a normal of 0 has no q, and then the answer is missing.
+3. *No bin reaches the limit* (section 6, step 5): the rise is looked for in bin 18 as in any other, so the day can be 127 to 132.
+4. *`day` = `on` without a rise* gives day 7i + 1, as `before` does.
+5. *Values without effect* are checked and refused all the same: corners of an area with code 0, and rain of the years after the season.
+6. *Lists that do not fit*: in section 3 a number of years of rain or of stations that is not `Y` is refused as *Days*, and in section 4 a cell without `P` past years too.
+7. *Rows beyond 90° south* are accepted: 4,000 rows from 50° north go further than the pole. No area lies there.
+8. A number that is not whole is refused by the reason for that number. The exact q is given beside the class.

@@ -49,12 +49,13 @@ def members(outlines, g, claim='each'):
         r0 = max((g['y0'] - max(p[1] for p in pts)) // g['side'] - 1, 0); r1 = min((g['y0'] - min(p[1] for p in pts)) // g['side'] + 1, g['down'] - 1)
         window.append([(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)])
     inside = [[] if w is None else [q for q in w if in_outline(o, *middle(g, *q))] for o, w in zip(outlines, window)]
+    whole = inside
     if claim == 'last':
         owner = {q: i for i, l in enumerate(inside) for q in l}
         inside = [[q for q in l if owner[q] == i] for i, l in enumerate(inside)]
-    for o, w, l in zip(outlines, window, inside):
+    for o, w, l, all_ in zip(outlines, window, inside, whole):
         touched = not l and w is not None
-        if touched: l = [q for q in w if any(enters(a, b, box(g, *q)) for a, b in edges(o))]
+        if touched: l = [q for q in w if q in all_ or any(enters(a, b, box(g, *q)) for a, b in edges(o))]
         out.append(([r * g['across'] + c for r, c in l], bool(touched and l)))
     return out
 

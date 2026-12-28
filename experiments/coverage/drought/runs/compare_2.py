@@ -33,16 +33,18 @@ def affine(g):
 
 
 def members():
-    n = pixels = other = small = small_other = 0; worst = 0.
+    n = pixels = other = small = small_other = covered = 0; worst = 0.
     for _ in range(300):
         g = dict(x0=R.WEST + 58_000 * R.SIDE, y0=R.NORTH - 17_000 * R.SIDE, side=R.SIDE, down=int(rng.integers(5, 30)), across=int(rng.integers(5, 30)))
         shapes = [outline(g, rng.choice([60_000, 200_000, 500_000, 3_000_000])) for _ in range(int(rng.integers(1, 9)))]
-        mine = R.members(shapes, g, 'last'); mws, pixel = W.mws_pixels([shape(s) for s in shapes], affine(g), (g['down'], g['across']))
+        if rng.random() < .5:                                             # one that covers the whole grid, so that all before it lose their centres
+            e, f = g['x0'] - 1, g['y0'] + 1; shapes.append([[[(e, f), (e + g['across'] * R.SIDE + 2, f), (e + g['across'] * R.SIDE + 2, f - g['down'] * R.SIDE - 2), (e, f - g['down'] * R.SIDE - 2)]]])
+        alone = R.members(shapes, g, 'each'); mine = R.members(shapes, g, 'last'); mws, pixel = W.mws_pixels([shape(s) for s in shapes], affine(g), (g['down'], g['across']))
         for i, (l, touched) in enumerate(mine):
             got = sorted(pixel[mws == i].tolist()); n += 1; worst = max(worst, abs(shape(shapes[i]).area * 100 - R.plane_area(shapes[i])))
-            if touched: small += 1; small_other += got != l
+            if touched: small += 1; small_other += got != l; covered += not alone[i][1]
             else: pixels += len(l); other += len(set(got) ^ set(l))
-    print(f'pixels: {n} outlines, {pixels} pixels by their centre, {other} different; {small} outlines without a centre, {small_other} with other touched pixels; area to {worst / 100:.3f} m2')
+    print(f'pixels: {n} outlines, {pixels} pixels by their centre, {other} different; {small} outlines without a centre, {covered} of them covered by a later one, {small_other} with other touched pixels; area to {worst / 100:.3f} m2')
 
 
 def groups():
