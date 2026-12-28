@@ -12,64 +12,57 @@ module View = Vox_string_view
 type want = { h_ : int; d_ : int; n_ : int }
 type plan = Stop of reason | Go of job * sides * want
 let[@def] wanted (b : bytes) (w : want) =
-  Bigint.of_int w.h_ = new_rows b && Bigint.of_int w.d_ = new_cols b && w.n_ = spot w.d_ w.h_ 0 && 1 <= w.h_ && w.h_ <= 16_777_216 && 1 <= w.d_ && w.d_ <= 16_777_216 && 1 <= w.n_
+  Bigint.of_int w.h_ = new_rows b && Bigint.of_int w.d_ = new_cols b && w.n_ = spot w.d_ w.h_ 0 && 1 <= w.h_ && w.h_ <= 16_777_216 && 1 <= w.d_ && w.d_ <= 16_777_216 && 1 <= w.n_ && w.h_ <= w.n_ && w.d_ <= w.n_
 let[@def] plan_right (b : bytes) (p : plan) : bool @ ghost = ghost_ (
   match refused b, p with
   | Some why, Stop said -> why === said
   | None, Go (j, o, w) -> is_job b j && is_sides b o && wanted b w
   | _ -> false)
-let[@def] room_asked (p : plan) = match p with Stop _ -> true | Go (_, _, w) -> 0 <= w.h_ && 0 <= w.d_ && 0 <= w.n_
+(* How long the two arrays have to be that the runner makes: one with a number for each pixel, and one with a row for each new row. *)
+let[@def] pixels_asked (p : plan) = match p with Stop _ -> 0 | Go (_, _, w) -> w.n_
+let[@def] rows_asked (p : plan) = match p with Stop _ -> 0 | Go (_, _, w) -> w.h_
+let[@def] room_asked (p : plan) = 0 <= pixels_asked p && 0 <= rows_asked p
 
 let (plan @ total) (s : string) : {p : plan | plan_right (View.contents s) p && room_asked p} =
   let j = job_of s in
   match check s j with
-  | Bad why -> ghost_ (is_checked_def (View.contents s) (Bad why); plan_right_def (View.contents s) (Stop why); room_asked_def (Stop why)); Stop why
+  | Bad why -> ghost_ (pixels_asked_def (Stop why); rows_asked_def (Stop why); is_checked_def (View.contents s) (Bad why); plan_right_def (View.contents s) (Stop why); room_asked_def (Stop why)); Stop why
   | Good o ->
     ghost_ (is_checked_def (View.contents s) (Good o); is_sides_def (View.contents s) o; new_sides (View.contents s));
     let h_ = whole o.tall_side in let d_ = whole o.wide_side in
-    ghost_ (whole_def o.tall_side; whole_def o.wide_side; spot_is d_ h_ 0 0);
+    ghost_ (whole_def o.tall_side; whole_def o.wide_side; spot_is d_ h_ 0 0; Count.inside 0Z (Bigint.of_int h_) (Bigint.of_int d_); Count.inside 0Z (Bigint.of_int d_) (Bigint.of_int h_));
     let w = { h_; d_; n_ = spot d_ h_ 0 } in
-    ghost_ (wanted_def (View.contents s) w; plan_right_def (View.contents s) (Go (j, o, w)); room_asked_def (Go (j, o, w)));
+    ghost_ (wanted_def (View.contents s) w; plan_right_def (View.contents s) (Go (j, o, w)); pixels_asked_def (Go (j, o, w)); rows_asked_def (Go (j, o, w)); room_asked_def (Go (j, o, w)));
     Go (j, o, w)
 
-(* {1 The answer}  Arrays to begin with: one for the new rows, one for the new columns, one for the pixels, and one of rows. *)
+let (pixels_of @ total) (p : {p : plan | room_asked p}) : {n : int | 0 <= n && n = pixels_asked p} = ghost_ (room_asked_def p; pixels_asked_def p); match p with Stop _ -> 0 | Go (_, _, w) -> w.n_
+let (rows_of @ total) (p : {p : plan | room_asked p}) : {n : int | 0 <= n && n = rows_asked p} = ghost_ (room_asked_def p; rows_asked_def p); match p with Stop _ -> 0 | Go (_, _, w) -> w.h_
 
-type rooms = { for_rows : int iarray; for_cols : int iarray; for_pixels : int iarray; for_lines : int iarray iarray }
-let[@def] has_room (p : plan) (r : rooms) =
-  match p with Stop _ -> true | Go (_, _, w) -> Iarray.length r.for_rows = w.h_ && Iarray.length r.for_cols = w.d_ && Iarray.length r.for_pixels = w.n_ && Iarray.length r.for_lines = w.h_
+(* {1 The answer}  It begins with an array for the pixels and one for the rows. What is in them does not matter. *)
 
-let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents s) p}) (r : {r : rooms | has_room p r}) : {a : answer | right (View.contents s) a} =
-  ghost_ (plan_right_def (View.contents s) p; has_room_def p r);
+let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents s) p}) (for_pixels : {r : int iarray | Iarray.length r = pixels_asked p}) (for_lines : {r : int iarray iarray | Iarray.length r = rows_asked p}) : {a : answer | right (View.contents s) a} =
+  ghost_ (plan_right_def (View.contents s) p; pixels_asked_def p; rows_asked_def p);
   match p with
   | Stop why -> ghost_ (right_def (View.contents s) (Refused why)); Refused why
   | Go (j, o, w) ->
     let b = ghost_ (View.contents s) in
     ghost_ (accepted b; is_job_def b j; wanted_def b w; is_sides_def b o; axes b);
-    let down = Axis.sources (axis_down (ghost_ b) j) j.rows_ w.h_ r.for_rows in
-    let across = Axis.sources (axis_across (ghost_ b) j) j.cols_ w.d_ r.for_cols in
+    let for_rows = Vox_iarray.sub for_pixels 0 w.h_ in let for_cols = Vox_iarray.sub for_pixels 0 w.d_ in
+    let down = Axis.sources (axis_down (ghost_ b) j) j.rows_ w.h_ for_rows in
+    let across = Axis.sources (axis_across (ghost_ b) j) j.cols_ w.d_ for_cols in
     let g = { h = w.h_; d = w.d_; from_rows = down.of_each; from_cols = across.of_each } in
     let f = ghost_ { b = View.contents s; g } in
     let sure = o.sides_sure && down.all_sure && across.all_sure in
     ghost_ (grid_from_def f; grid_sure_def f; places_def g);
-    let mark1 = marks_of s j f g 1 r.for_cols r.for_lines in
-    let far1 = distances_of s j f g 1 mark1 r.for_cols r.for_lines w.n_ r.for_pixels in
+    let mark1 = marks_of s j f g 1 for_cols for_lines in
+    let far1 = distances_of s j f g 1 mark1 for_cols for_lines w.n_ for_pixels in
     let limit = limit_of s j f g (ghost_ mark1) w.n_ far1 in
-    let mark2 = marks_of s j f g 2 r.for_cols r.for_lines in
-    let far2 = distances_of s j f g 2 mark2 r.for_cols r.for_lines w.n_ r.for_pixels in
-    let mark3 = marks_of s j f g 3 r.for_cols r.for_lines in
-    let far3 = distances_of s j f g 3 mark3 r.for_cols r.for_lines w.n_ r.for_pixels in
+    let mark2 = marks_of s j f g 2 for_cols for_lines in
+    let far2 = distances_of s j f g 2 mark2 for_cols for_lines w.n_ for_pixels in
+    let mark3 = marks_of s j f g 3 for_cols for_lines in
+    let far3 = distances_of s j f g 3 mark3 for_cols for_lines w.n_ for_pixels in
     let m = { grid = g; sure; far1; far2; far3; limit; mark1 = ghost_ mark1; mark2 = ghost_ mark2; mark3 = ghost_ mark3 } in
     ghost_ (made_right_def b m; right_def b (Made m)); Made m
-
-(* The arrays that a plan asks for. This is the one step without a proof that it ends, as Vox has no total function that makes an array: it
-   stops the program when there is no memory. It is given nothing but the plan, and everything before and after it is total. *)
-let space (p : {p : plan | room_asked p}) : {r : rooms | has_room p r} =
-  ghost_ (room_asked_def p);
-  let none : int iarray = [: :] in
-  let r = (match p with
-    | Stop _ -> { for_rows = none; for_cols = none; for_pixels = none; for_lines = [: :] }
-    | Go (_, _, w) -> { for_rows = Fill.blank w.h_ 0; for_cols = Fill.blank w.d_ 0; for_pixels = Fill.blank w.n_ 0; for_lines = Fill.blank w.h_ none }) in
-  ghost_ (has_room_def p r); r
 
 (* {1 What is written} *)
 

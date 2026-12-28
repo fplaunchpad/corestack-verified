@@ -451,6 +451,48 @@ theorem not_reaches {s n d : ℤ} (h0 : 0 ≤ s) (h1 : s ≤ 89999) (hn : 0 ≤ 
   have : ((d * ((Vox.rise s + 6100) * (Vox.rise s + 6100)) : ℤ) : ℝ) ≤ ((n * ((Vox.run s - 6100) * (Vox.run s - 6100)) : ℤ) : ℝ) := by push_cast; linarith
   exact_mod_cast this
 
+/-- When `misses` does not hold, the slope is less than 1 / 10^9 of a degree below the half step, or above it. So a slope that is clear of the half
+steps is sure. -/
+theorem not_misses {s n d : ℤ} (h0 : 0 ≤ s) (h1 : s ≤ 89999) (hn : 0 ≤ n) (hd : 0 < d) (h : ¬ Vox.misses s n d) : (s : ℝ) + 1 / 2 - 1 / 10 ^ 6 < slope n d := by
+  by_contra hle; push Not at hle; apply h
+  obtain ⟨p0, p1, c, sn, e⟩ := slope_angle hn hd
+  obtain ⟨w1, w2, w3, w4⟩ := half_waves h0 h1; obtain ⟨r0, r1⟩ := half_range h0 h1
+  obtain ⟨a1, a2⟩ := abs_le.1 w1; obtain ⟨b1, b2⟩ := abs_le.1 w2
+  have hn' : (0 : ℝ) ≤ n := by exact_mod_cast hn
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  have hp := pi_gt_d6; have hp2 := pi_lt_d2
+  have gap : arctan √((n : ℝ) / d) + 1 / 10 ^ 11 ≤ half s := by
+    have e : arctan √((n : ℝ) / d) = slope n d / 1000 * (π / 180) := by unfold slope; field_simp
+    have : half s - 1 / 10 ^ 9 * (π / 180) = (s + 1 / 2 - 1 / 10 ^ 6) / 1000 * (π / 180) := by unfold half; ring
+    have : slope n d / 1000 * (π / 180) ≤ (s + 1 / 2 - 1 / 10 ^ 6) / 1000 * (π / 180) := by gcongr
+    rw [e]; linarith
+  set φ := arctan √((n : ℝ) / d)
+  have far : 1 / 10 ^ 12 ≤ sin (half s - φ) := by
+    have := mul_le_sin (x := half s - φ) (by linarith) (by linarith)
+    have : 0.63 * (half s - φ) ≤ 2 / π * (half s - φ) := by
+      apply mul_le_mul_of_nonneg_right _ (by linarith); rw [le_div_iff₀ pi_pos]; linarith
+    linarith
+  rw [sin_sub] at far
+  have line : sin φ * (Vox.run s + 6100) < cos φ * (Vox.rise s - 6100) := by
+    have i1 : sin φ * (Vox.run s + 6100) ≤ sin φ * (cos (half s) * K + 12200) := mul_le_mul_of_nonneg_left (by linarith) sn
+    have i2 : cos φ * (sin (half s) * K - 12200) ≤ cos φ * (Vox.rise s - 6100) := mul_le_mul_of_nonneg_left (by linarith) c.le
+    nlinarith [cos_le_one φ, sin_le_one φ]
+  have cs : 0 ≤ cos (half s) := cos_nonneg_of_neg_pi_div_two_le_of_le (by linarith) (by linarith)
+  have up : 0 ≤ (Vox.run s : ℝ) + 6100 := by nlinarith
+  have sq : sin φ ^ 2 * (Vox.run s + 6100) ^ 2 < cos φ ^ 2 * (Vox.rise s - 6100) ^ 2 := by
+    rw [← mul_pow, ← mul_pow]; exact pow_lt_pow_left₀ line (mul_nonneg sn up) (by norm_num)
+  have fin : (n : ℝ) * (Vox.run s + 6100) ^ 2 < d * (Vox.rise s - 6100) ^ 2 := by
+    have hc : 0 < cos φ ^ 2 := by positivity
+    refine lt_of_mul_lt_mul_left ?_ hc.le
+    calc cos φ ^ 2 * (n * (Vox.run s + 6100 : ℝ) ^ 2) = (n * cos φ ^ 2) * (Vox.run s + 6100) ^ 2 := by ring
+      _ = (d * sin φ ^ 2) * (Vox.run s + 6100) ^ 2 := by rw [e]
+      _ = d * (sin φ ^ 2 * (Vox.run s + 6100) ^ 2) := by ring
+      _ < d * (cos φ ^ 2 * (Vox.rise s - 6100) ^ 2) := by gcongr
+      _ = _ := by ring
+  unfold Vox.misses Vox.rise_low Vox.run_high Vox.wave_error
+  have : ((n * ((Vox.run s + 6100) * (Vox.run s + 6100)) : ℤ) : ℝ) < ((d * ((Vox.rise s - 6100) * (Vox.rise s - 6100)) : ℤ) : ℝ) := by push_cast; linarith
+  exact_mod_cast this
+
 /-- No slope of heights and sizes in their ranges comes to 89,999.5 thousandths. -/
 theorem below_end {n d : ℤ} (hn : 0 ≤ n) (hd : 0 < d) (h : n ≤ 300000000 * d) : slope n d < 89999 + 1 / 2 := by
   have := half_le (n := n) (d := d) (s := 89999)

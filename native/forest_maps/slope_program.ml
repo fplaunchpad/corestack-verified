@@ -17,13 +17,6 @@ let (answer_of @ total) (s : string) (p : {p : plan | plan_right (View.contents 
   | Go j -> let m = { h = j.h_; w = j.w_ } in ghost_ (is_job_def (View.contents s) j; right_def (View.contents s) (Made m)); Made m
 let (page_of @ total) (a : answer) : {t : int list | t === page a} = page a
 
-(* An array for the bounds of all angles when there are many pixels. This is the one step without a proof that it ends, as Vox has no total
-   function that makes an array: it stops the program when there is no memory. *)
-let space (p : plan) : {t : level iarray | Iarray.length t = 0 || Iarray.length t = 90_000} =
-  match p with
-  | Go j when 4_000 < j.n -> Fill.blank 90_000 { low1 = 0Z; high1 = 0Z; low2 = 0Z; high2 = 0Z }
-  | _ -> [: :]
-
 (* {1 The bytes of OUT}  Those of one pixel after those of the other. *)
 
 type place = { p : int }
@@ -35,7 +28,7 @@ type step = Done | Bytes of int list @@ aliased * written @@ aliased * place
 
 let (first @ total) (s : string) (j : {j : job | can_write (View.contents s) j}) : {q : place | is_place j q && q.p = 0} @ unique =
   ghost_ (let b = View.contents s in can_write_def b j; is_job_def b j; accepted b; pixels_def b; spot_is (cols b) (rows b) 0; is_place_def j { p = 0 }); { p = 0 }
-let (next @ total) (s : string) (j : {j : job | can_write (View.contents s) j}) (t : {t : level iarray | levels_right t}) (q : {q : place | is_place j q} @ unique) :
+let (next @ total) (s : string) (j : {j : job | can_write (View.contents s) j}) (t : {t : levels | levels_right t}) (q : {q : place | is_place j q} @ unique) :
     {r : step | match r with
       | Done -> q.p = j.n
       | Bytes (l, v, later) -> q.p < j.n && is_part (View.contents s) q.p v.of_pixel l && later.p = q.p + 1 && is_place j later} @ unique =

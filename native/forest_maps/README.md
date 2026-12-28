@@ -10,8 +10,9 @@ Three programs in one binary, for six entries of the catalogue. They follow [the
 
     ./build.sh                          checks all Vox proofs, builds native/build/forest_maps_proof/forest_maps, runs the examples and tests
     ./build.sh lean                     then also checks the bounds in Lean (unpacks 3 GB of Mathlib, and removes it)
+    OTHER_VOX=1 ./build.sh              allows a compiler or solver with another checksum, and says so in its last line
     forest_maps maps|classes|slope IN OUT
-    python3 -I breaks.py                deliberate mistakes, after a build, three at a time
+    python3 -I breaks.py                deliberate mistakes, after a build, two at a time
     python3 -I speed.py PROGRAM         large maps
 
 ## What is proved
@@ -38,20 +39,20 @@ The definition is close to the code, so both could have the same mistake. So eve
 [lean/Results.lean](lean/Results.lean) says word for word what is proved, about `down`, `across` and the arctangent of real numbers, with π, the sine, the root and the logarithm of Mathlib.
 
 - The two bounds of a length to the south are at most 10⁻⁹ mm apart, and of one to the east 10⁻⁷ mm. The rule asks for 10⁻⁶.
-- A row or column that is sure is the right one, and the only one. One that is not sure is off by no more than these lengths. The same for "none". A number of rows or columns that is sure is `ceil(length / 25,000)`.
-- A slope `s` that is sure has `s - 1/2 <= angle < s + 1/2`, and no other number has. Without `sure` the angle is less than 10⁻⁹ of a degree beyond the upper end.
+- A row or column that is sure is the right one, and the only one. One that is not sure is off by no more than these lengths. The same for "none". A number of rows or columns that is sure is `ceil(length / 25,000)`. Nothing is proved in Lean about one that is not sure.
+- A slope `s` that is sure has `s - 1/2 <= angle < s + 1/2`, and no other number has. Without `sure` the angle is less than 10⁻⁹ of a degree from the upper end, on either side. So a slope that is clear of the half steps has to be sure.
 - The limits of the classes in whole numbers are those with powers of 2 of the rule.
 
 ## The step between Vox and Lean is not proved
 
-`lean/check.py` writes [bounds_spec.ml](bounds_spec.ml), the file that Vox compiles, in Lean with `../ground/lean/translate.py`, and the theorems speak of that. But that the conditions in `Axis_spec` and `Slope_spec` are the hypotheses of the theorems is seen by reading both and not by a tool. This table helps.
+`lean/check.py` writes [bounds_spec.ml](bounds_spec.ml), the file that Vox compiles, in Lean with `../ground/lean/translate.py`, and the theorems speak of that. But that the conditions in `Axis_spec` and `Slope_spec` are the hypotheses of the theorems is seen by reading both and not by a tool. If the law, the definition and the code all put a centre 1 mm off, or call every slope sure, Vox accepts it. [step_test.py](step_test.py) and [examples.py](examples.py) look for such mistakes. This table helps to read.
 
 | Law in Vox | Theorem in Lean |
 |---|---|
 | `source_told`, `sure_told` for a row | `row_right`, `row_close`, `row_none` |
 | the same for a column | `column_right`, `column_close`, `column_none` |
-| `sides_told` | `rows_right`, `columns_right` |
-| `slope_told` | `slope_right`, `slope_only`, `two_gradients` |
+| `sides_told` for the lower bound, `sure_told` for the upper one | `rows_right`, `columns_right` |
+| `slope_told` | `slope_right`, `slope_only`, `not_misses`, `two_gradients` |
 | `Scale.holds` | `class_limits`, whose whole numbers are written by hand in Lean |
 
 ## What is trusted
@@ -59,21 +60,22 @@ The definition is close to the code, so both could have the same mistake. So eve
 - Vox with its solver, the OCaml compiler, the system of OCaml, Lean with the three usual axioms, and Mathlib.
 - `../ground/lean/translate.py`, and that whole numbers of Vox and of Lean are the same.
 - The declarations of Vox for arrays, strings and large numbers. `build.sh` compares the array library with a sum.
-- `Map_spec.code` of `land_cover_years`: the code of a character is from 0 to 255. No other step in the files that `build.sh` compiles is on trust, those of the array library aside. `build.sh` ends if `../trusted.py` finds another one in any of them, or does not finish.
+- `Map_spec.code` of `land_cover_years`: the code of a character is from 0 to 255. `../trusted.py` finds no other in the files that `build.sh` compiles, and `build.sh` ends if it does, or if it does not finish. It searches the text for the known ways to trust something, so it does not prove that there is none.
+- The compiler, the script that calls it and z3 are those with the checksums in `build.sh`, which prints them and ends at others. It also ends when a file of laws is not compiled, or when a last theorem or another function there is gone or not total.
 
 ## What is only tested
 
-- [run.ml](run.ml), and `space` of programs A and C, which makes the arrays: [runner_test.py](runner_test.py), 845 runs. They compare all bytes, with one file as IN and OUT, pipes, a full disk, a stack that is too small, too little memory, and maps of a million pixels in one row or one column with a stack of 100,000 words.
-- [examples.py](examples.py): 126 cases, with those of the rule, those that its section 11 asks for, and a centre and a side that are not sure.
+- [run.ml](run.ml): 866 runs of [runner_test.py](runner_test.py). It reads, writes, and makes the two arrays of program A, by a call of `Fill.blank` of the library for each. That function is not total. The lengths it is given are proved. Programs B and C need no such step. The tests compare all bytes, with one file as IN and OUT, pipes, a full disk, no standard error, a stack that is too small, too little memory, and maps of a million pixels in one row or one column with a stack of 100,000 words. Of the largest new map, 4,096 by 4,096, only the page and the exit code are looked at. The largest slope has 4.2 million pixels. A runner that does something else only above that, or reads only the first 100 MB of IN, would not be seen.
+- [examples.py](examples.py): 130 cases, with those of the rule, those that its section 11 asks for, and a centre, a side and three slopes that are not sure.
+- [step_test.py](step_test.py): 60 checks, with lines half a mm on either side of a centre and of the end of a new pixel, from five latitudes.
 - [compare.py](compare.py): made-up small maps against a slow plain version in Python. The same author wrote both, so this finds slips and no wrong reading. 4,000 cases of each program with seed 2, and 400 with each build.
-- [effects.py](effects.py): 231 numbers of the input, each changed alone.
-
-No comparison with the second program, which another author writes, is made here.
+- [effects.py](effects.py): 281 numbers of the input, each changed alone.
 
 ## Not said
 
 - How much stack, memory and time is needed. When the stack is full the program ends with 3.
-- Which number is given when `sure` is false, beyond this: it is the smaller one that the bounds allow, and it is off by at most the lengths above.
+- Which number is given when `sure` is false, beyond this: it is the smaller one that the bounds allow. A row, a column or a slope is then off by at most the lengths above.
+- What is in OUT when writing fails midway. The program ends with 3 without a page, and OUT keeps what was written.
 - That a file exists for each case of a law. The examples show it for each reason and each kind of answer.
 - That the rule is what the team wants.
 
@@ -84,7 +86,8 @@ Each is read and checked. The rule wants all of these.
 - `x0` and `y0` with metres: not checked either. The new grid starts at the corner of the source.
 - `x0` with degrees changes no result. It can only be refused. All columns are equally wide.
 - `H`, `W`, the sizes of each map, and the lengths of lists: when one is changed alone the file is refused, as the bytes do not fit.
-- `kind` alone, for a file with degrees: the numbers for `dx` are no widths in mm, so it is refused.
+- `kind` alone, for a file with degrees whose `dx` or `dy` is above 1,000,000, as for all real maps: it is refused. With smaller ones it has an effect.
+- The values of a source pixel that holds no centre of a new one: only whether they are in their range counts.
 - A risk where `use` is 0: only whether it is in its range counts.
 
 With other values more can be without effect, for example `regrown` when no pixel becomes forest again.
@@ -130,7 +133,7 @@ A refusal gives the page `refused REASON` and leaves OUT as it was. In this orde
 - **B**: `length` (under 32 bytes), `pixels`, `lengths`, `classes`, `top`, `length`, `risk`, `use`, `above` (a risk in use above `top`), `zero` (all are 0).
 - **C**: `length` (under 48 bytes), `rows`, `columns`, `easts`, `souths` (the length of a list), `length` (it ends before the lists do), `east`, `south`, `size`, `length`, `height`.
 
-The program ends with 0, with 2 for a refusal, with 1 for other words, and with 3 when a file cannot be read or written or the stack is full.
+The program ends with 0, with 2 for a refusal, with 1 for other words, and with 3 when a file cannot be read or written or the stack is full. The code is the same when standard error is closed.
 
 ## Beside a second program
 
@@ -146,7 +149,7 @@ The program ends with 0, with 2 for a refusal, with 1 for other words, and with 
 | Missing becomes zero | -1 and 2 stay apart from 0 in states, changes, distances, classes and slopes; the one 0 for "no source" is that of the rule |
 | Limits and ties | a centre on a line, a risk on a limit and "at least" are in the laws and in the examples |
 | Unused input | `effects.py`, and the list above |
-| The runner is not proved | `runner_test.py`, and 20 mistakes in `run.ml` |
+| The runner is not proved | `runner_test.py`, and 26 mistakes in `run.ml` |
 
 ## Where the rule was open
 
@@ -161,11 +164,11 @@ One run each on a Mac mini (M4 Pro), with other work beside it. The maps are mad
 
 | Map | Time | Memory |
 |---|---|---|
-| A, metres, 4,096 by 4,096: many edges, few, none | 18, 18 and 14 s | 2.4 to 2.8 GB |
+| A, metres, 4,096 by 4,096: many edges, few, none | 20, 20 and 14 s | 2.4 to 2.6 GB |
 | A, metres, 1,000,000 by 16, and 16 by 1,000,000 | 17 and 18 s | 1.6 and 1.8 GB |
-| A, degrees, 3,400 by 3,400, to 4,559 by 3,537 | 16 s | 1.5 GB |
+| A, degrees, 3,400 by 3,400, to 4,559 by 3,537 | 17 s | 1.5 GB |
 | B, 16,777,216 pixels | 0.9 s | 0.1 GB |
-| C, 4,096 by 4,096 | 40 s | 0.1 GB |
+| C, 4,096 by 4,096 | 41 s | 0.1 GB |
 
 The memory is what macOS counts as resident, and can be less than what is used.
 
@@ -177,21 +180,22 @@ Lines without blanks and comments, by `experiments/reuse/count.py`. Lines are lo
 
 | Definition | Law | Code | Not proved | Tests and scripts |
 |---|---|---|---|---|
-| 826 | 955 in Vox, 520 in Lean | 898 | 37 | 580 |
+| 827 | 955 in Vox, 561 in Lean | 909 | 38 | 648 |
 
 ## Mistakes that are rejected
 
-`breaks.py` plants 158 mistakes, 120 that a proof has to reject and 38 that a test or a script has to:
+`breaks.py` plants 174 mistakes, and runs the 67 of BOTH a second time.
 
 | Kind | Number | Rejected by |
 |---|---|---|
 | BOTH, in the definition and in the code | 67 | Vox, in a file of laws |
 | CODE, in the code alone | 36 | Vox |
-| LEAN, in the bounds or their proofs | 17 | Lean, or `lean/check.py` for a step on trust, an axiom, a missing result or another module |
-| RUNNER, in `run.ml` | 20 | `runner_test.py` |
-| TESTS, in proved code: time without end, memory, stack | 6 | `runner_test.py` |
-| BUILD, a step on trust in each folder used, `trusted.py` that fails, other sources | 12 | `build.sh` |
+| LEAN, in the bounds or their proofs | 19 | Lean, or `lean/check.py` for a step on trust, an axiom, a missing result or another module |
+| STEP, between Vox and Lean, which Vox accepts | 5 | `examples.py` or `step_test.py` |
+| RUNNER, in `run.ml` | 26 | `runner_test.py` |
+| TESTS, in proved code: the stack | 3 | `runner_test.py` |
+| BUILD, a step on trust in each folder used, `trusted.py` that fails, other sources, theorems, compiler or solver | 18 | `build.sh` |
 
-SEEN runs 66 of the 67 of BOTH again without the laws, to see that the tests can fail: each is seen, 65 by `examples.py`, 47 by `compare.py` and 16 by `effects.py`. The one left out is "the slope is always sure". The bounds of the slope are about 10⁻²⁰ apart, and a search found no file with a slope that is not sure. So only a law sees that mistake, and no run has shown a slope with `sure` 0.
+SEEN runs the 67 of BOTH again without the laws, to see that the tests can fail: each is seen, 66 by `examples.py`, 5 by `step_test.py`, 47 by `compare.py` and 18 by `effects.py`.
 
 A proof that fails does not show that its law is false. It could be too weak for a law that still holds.

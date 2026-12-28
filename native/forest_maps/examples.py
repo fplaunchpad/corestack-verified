@@ -130,4 +130,9 @@ for h, w, word in ((0, 0, 'rows'), (40_001, 0, 'rows'), (1, 0, 'columns'), (1, 4
 for program, whole in (('maps', maps_file('metres', 1, 1, [[1]]*5)), ('classes', classes_file(1, 1, [1], [1])), ('slope', slope_file(1, 1, [1000], [1000], [0]))):
     for data in (b'', whole[:-1], whole + b'\0'): same(f'{program}, another length', run(binary, program, data, folder), (2, ['refused length'], None))
 slope('south before the size', [[0, 0]]*2, east=1000, south=[1000, 999], size=(3, 2), refused='south')
+# The first of four pixels is not sure in the first three, where the slope is within 10^-20 of half a step, and it is the smaller number. In the last
+# one it is about 10^-9 of a degree below half a step, or a little more, and has to be sure.
+for s, e, o, a, b, sure in ((77_879, 973_605, 926_353, 131, 431_352, 0), (78_588, 921_762, 583_522, 509, 289_095, 0), (66_117, 668_648, 651_636, 335, 147_171, 0), (None, 45_910, 274_571, 33, 21_825, 1)):
+    code, page, out = run(binary, 'slope', slope_file(2, 2, [e]*2, [o]*2, [0, a, b, 0]), folder); got = struct.unpack_from('<ib', out)
+    same('half a step', (code, got[0] if s else None, got[1]), (0, s, sure))
 print(f'{done} examples hold')

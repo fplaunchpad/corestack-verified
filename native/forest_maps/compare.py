@@ -4,26 +4,12 @@
 It is written from the text of the rule. Lengths in degrees and slopes are worked out with 60 digits, so [sure] is looked at too: where the exact
 number is more than 1 / 10^6 mm or 1 / 10^9 of a degree from the line, the program has to be sure and right."""
 import pathlib, random, struct, sys, tempfile
-from decimal import Decimal as N, getcontext, ROUND_CEILING
+from decimal import ROUND_CEILING
 from fractions import Fraction
-sys.dont_write_bytecode = True; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from forms import *
+sys.dont_write_bytecode = True; sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); from forms import *; from reals import *
 binary = sys.argv[1]; cases = int(sys.argv[2]) if len(sys.argv) > 2 else 400; seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-rng = random.Random(seed); folder = pathlib.Path(tempfile.mkdtemp()); getcontext().prec = 60
+rng = random.Random(seed); folder = pathlib.Path(tempfile.mkdtemp())
 def stop(what, got, want, data): (folder/'bad').write_bytes(data); sys.exit(f'{what}: {got} and not {want}; the input is {folder}/bad')
-
-# {1 Real numbers}
-def arctan(x):  # of a small number
-    s, t, k = N(0), x, 1
-    while abs(t) > N(10)**-58: s += t/k; t = -t*x*x; k += 2
-    return s
-PI = 4*(4*arctan(N(1)/5) - arctan(N(1)/239))
-def sine(x):
-    s, t, k = N(0), x, 1
-    while abs(t) > N(10)**-58: s += t; t = -t*x*x/((k+1)*(k+2)); k += 2
-    return s
-FLAT = 1/N('298.257223563'); E2 = FLAT*(2-FLAT); E = E2.sqrt(); A = N(6_378_137_000); K = (N(3)/4).sqrt()/(1 - E2/4).sqrt()
-def north(units):
-    s = sine(N(units)/DEGREE*PI/180); return A*(1-E2)/(2*K)*(s/(1-E2*s*s) + ((1+E*s)/(1-E*s)).ln()/2/E)
 
 # {1 Program A}
 def axis(kind, start, size, n, down):

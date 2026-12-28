@@ -69,19 +69,41 @@ let (level_of @ total) (s : int) : {l : level | is_level s l} =
   let l = { low1 = Bigint.( * ) (Bigint.sub up e) (Bigint.sub up e); high1 = Bigint.( * ) (Bigint.( + ) up e) (Bigint.( + ) up e);
             low2 = Bigint.( * ) (Bigint.sub over e) (Bigint.sub over e); high2 = Bigint.( * ) (Bigint.( + ) over e) (Bigint.( + ) over e) } in
   ghost_ (Bounds_spec.rise_low_def v; Bounds_spec.rise_high_def v; Bounds_spec.run_low_def v; Bounds_spec.run_high_def v; is_level_def s l); l
-let[@def] are_levels (t : level iarray) : bool @ ghost = ghost_ (Iarray.length t = 90_000 && Fill.every is_level t 0 90_000)
-let[@def] levels_right (t : level iarray) : bool @ ghost = ghost_ (Iarray.length t = 0 || are_levels t)
-let (levels @ total) (room : {t : level iarray | Iarray.length t = 0 || Iarray.length t = 90_000}) : {t : level iarray | levels_right t} =
-  if Iarray.length room = 0 then begin ghost_ (levels_right_def room); room end
-  else begin let t = Fill.tabulate is_level 90_000 (fun s -> level_of s) room in ghost_ (are_levels_def t; levels_right_def t); t end
-let (level_at @ total) (t : {t : level iarray | levels_right t}) (s : {s : int | 0 <= s && s < 90_000}) : {l : level | is_level s l} =
-  ghost_ (levels_right_def t; are_levels_def t);
-  if Iarray.length t = 0 then level_of s else begin ghost_ (Fill.every_at is_level t s 0 90_000); Iarray.Refined.get t s end
+(* 300 lists of 300. They grow out of a list that is written out here, as Vox has no total function that makes an array. *)
+type levels = level iarray iarray
+let (three_hundred @ total) : ('a : immutable_data). (z : 'a) @ immutable total -> {a : 'a iarray | Iarray.length a = 300} = fun z ->
+    [: z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z;
+       z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z; z :]
+let[@def] is_in_block : int @ immutable total -> (int -> level -> bool) @ total stateless = fun b i l -> is_level (300 * b + i) l
+let[@def] is_block (b : int) (t : level iarray) = Iarray.length t = 300 && Fill.every (is_in_block b) t 0 300
+let[@def] levels_right (t : levels) : bool @ ghost = ghost_ (Iarray.length t = 0 || (Iarray.length t = 300 && Fill.every is_block t 0 300))
+let (levels @ total) (pixels : int) : {t : levels | levels_right t} =
+  if pixels <= 4_000 then begin let t : levels = [: :] in ghost_ (levels_right_def t); t end
+  else begin
+    let none = three_hundred { low1 = 0Z; high1 = 0Z; low2 = 0Z; high2 = 0Z } in
+    let t = Fill.tabulate is_block 300 (fun b ->
+      let r = Fill.tabulate (is_in_block b) 300 (fun i -> let l = level_of (300 * b + i) in ghost_ (is_in_block_def b i l); l) none in ghost_ (is_block_def b r); r) (three_hundred none) in
+    ghost_ (levels_right_def t); t end
+let (level_at @ total) (t : {t : levels | levels_right t}) (s : {s : int | 0 <= s && s < 90_000}) : {l : level | is_level s l} =
+  ghost_ (levels_right_def t);
+  if Iarray.length t = 0 then level_of s
+  else begin
+    let b = Int.Refined.div s 300 in let i = Int.Refined.rem s 300 in ghost_ (Fill.every_at is_block t b 0 300);
+    let r = Iarray.Refined.get t b in ghost_ (is_block_def b r; Fill.every_at (is_in_block b) r i 0 300);
+    let l = Iarray.Refined.get r i in ghost_ (is_in_block_def b i l); l end
 
 (* {1 The slope} *)
 
 (* [low] is reached or -1, and [high] is not reached or the last. *)
-let rec (between @ total) (t : {t : level iarray | levels_right t}) (q : square) (low : {a : int | -1 <= a && (a = -1 || up_to a q)}) (high : {b : int | low < b && b <= 89_999 && (b = 89_999 || not (up_to b q))}) :
+let rec (between @ total) (t : {t : levels | levels_right t}) (q : square) (low : {a : int | -1 <= a && (a = -1 || up_to a q)}) (high : {b : int | low < b && b <= 89_999 && (b = 89_999 || not (up_to b q))}) :
     {v : slope | is_slope q v} =
   if high - low <= 1 then begin
     let l = level_at t high in let v = { s = high; sure = Bigint.( < ) (Bigint.( * ) q.above l.high2) (Bigint.( * ) q.below l.low1) } in
@@ -97,7 +119,7 @@ let[@inline] (there_of @ total) (s : string) (j : {j : job | is_job (View.conten
   ghost_ (there_def (View.contents s) r c; is_job_def (View.contents s) j);
   if 0 <= r && r < j.h_ && 0 <= c && c < j.w_ then height_of s j.h_ p else missing
 
-let (result_of @ total) (s : string) (j : {j : job | is_job (View.contents s) j && refused (View.contents s) === None}) (t : {t : level iarray | levels_right t}) (p : {p : int | 0 <= p && p < j.n}) :
+let (result_of @ total) (s : string) (j : {j : job | is_job (View.contents s) j && refused (View.contents s) === None}) (t : {t : levels | levels_right t}) (p : {p : int | 0 <= p && p < j.n}) :
     {v : slope | is_result (View.contents s) (Walk_spec.row (cols (View.contents s)) p) (Walk_spec.col (cols (View.contents s)) p) v} =
   let b = ghost_ (View.contents s) in ghost_ (accepted b; is_job_def b j; pixels_def b; place_is j.h_ j.w_ p);
   let w = j.w_ in let r = Walk_spec.row w p in let c = Walk_spec.col w p in

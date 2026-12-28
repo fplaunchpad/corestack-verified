@@ -30,7 +30,7 @@ let (five_told @ total) (b : accepted) (p : {p : int | 0 <= p && p < pixels b}) 
     Words.append_def (x0 :: x1 :: x2 :: x3 :: t) later; Words.append_def (x1 :: x2 :: x3 :: t) later; Words.append_def (x2 :: x3 :: t) later; Words.append_def (x3 :: t) later; Words.append_def t later; Words.append_def [] later
   | _ -> ()
 (* Asking until there is no more gives such bytes. The runner asks in the same way. *)
-let rec (all_asked @ total) (s : string) (j : {j : job | can_write (View.contents s) j}) (t : {t : level iarray | levels_right t}) (q : {q : place | is_place j q} @ unique) (p : {p : int | p = q.p && 0 <= p} @ ghost) :
+let rec (all_asked @ total) (s : string) (j : {j : job | can_write (View.contents s) j}) (t : {t : levels | levels_right t}) (q : {q : place | is_place j q} @ unique) (p : {p : int | p = q.p && 0 <= p} @ ghost) :
     {l : int list | holds (View.contents s) p l} =
   ghost_ (let b = View.contents s in can_write_def b j; is_job_def b j; accepted b; holds_def b p []);
   match next s j t q with

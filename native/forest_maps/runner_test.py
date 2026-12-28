@@ -46,6 +46,12 @@ with tempfile.TemporaryDirectory() as t:
         check(f'{word}: room for all', run(word, i, o, preexec_fn=lambda: small(len(want))), (0, page, False))
         with open(t/'line', 'wb') as f: check(f'{word}: no room for the page', run(word, i, o, stdout=f, preexec_fn=lambda: (f.seek(len(want)-2), small(len(want))))[::2], (3, True))
         r, w = os.pipe(); os.close(r); check(f'{word}: nobody reads the page', run(word, i, o, stdout=w)[0] in (3, -signal.SIGPIPE), True); os.close(w); o.unlink(missing_ok=True)
+        # With standard error closed no message can be written, and the codes are the same. A refusal and a map need no message.
+        shut = lambda: os.close(2); i.write_bytes(data)
+        check(f'{word}: no standard error', (run(word, i, o, preexec_fn=shut)[:2], has(o)), ((0, page), want)); o.unlink(missing_ok=True)
+        check(f'{word}: no standard error, no such file', run(word, t/'none', o, preexec_fn=shut)[:2], (3, b'')); check(f'{word}: no standard error, other words', run(word, preexec_fn=shut)[:2], (1, b''))
+        check(f'{word}: no standard error, no room', run(word, i, o, preexec_fn=lambda: (shut(), small(1)))[:2], (3, b'')); codes = {run(word, i, o, env=stack(l), preexec_fn=shut)[0] for l in range(60, 201, 10)}; check(f'{word}: no standard error, hardly a stack', (3 in codes, 2 in codes), (True, False)); o.unlink(missing_ok=True)
+        i.write_bytes(REFUSED[word][0]); check(f'{word}: no standard error, refused', run(word, i, o, preexec_fn=shut)[:2], (2, REFUSED[word][1])); i.write_bytes(data)
         # Words and files.
         for words in ((), (word,), (word, i), (word, i, o, 'more'), ('other', i, o)): check(f'{word}: the words {words[:1]}, {len(words)}', (run(*words), o.exists()), ((1, b'', True), False))
         check(f'{word}: no such file', (run(word, t/'none', o), o.exists()), ((3, b'', True), False)); check(f'{word}: a folder to read', (run(word, t, o), o.exists()), ((3, b'', True), False))
@@ -65,9 +71,12 @@ with tempfile.TemporaryDirectory() as t:
         check(f'maps, {h} by {w}', (got, len(out), out[4*(h+w):][:41][-4:], out[-4:]), ((0, f'made {h} {w}\nsure true\nno edge\n'.encode(), False), 4*(h+w) + 41*n, b'\0'*4, struct.pack('<i', int(25*(((h-1)**2 + (w-1)**2)**0.5)))))
     i.write_bytes(struct.pack('<4q', n, n, 60, 0) + b''.join(struct.pack('<i', v) for v in range(n)) + b'\1\0\0\0'*n); got = run('classes', i, o, env=stack('100k')); out = has(o)
     check('classes, a million', (got, len(out), out[0], out[-1], list(out) == sorted(out)), ((0, f'made {n} {n-1}\n'.encode(), False), n, 1, 60, True))
-    for h, w in ((40_000, 25), (25, 40_000)):
+    for h, w in ((40_000, 25), (25, 40_000), (2_050, 2_050)):
         i.write_bytes(slope_file(h, w, [30_000]*h, [30_000]*h, []) + struct.pack(f'<{w}i', *(3*c for c in range(w)))*h); got = run('slope', i, o, env=stack('100k'))
-        check(f'slope, {h} by {w}', (got, has(o) == struct.pack('<ib', 57, 1)*n), ((0, f'made {h} {w}\n'.encode(), False), True))
+        check(f'slope, {h} by {w}', (got, has(o) == struct.pack('<ib', 57, 1)*(h*w)), ((0, f'made {h} {w}\n'.encode(), False), True))
+    # As many new pixels as are allowed, from a small file, and one row more.
+    for dy, want in ((800_000, (0, b'made 4096 4096\nsure true\nno loss\n', False)), (800_001, (2, b'refused pixels\n', False))):
+        i.write_bytes(maps_file('metres', 128, 128, [[1]*128**2]*5, dx=800_000, dy=dy)); check(f'the largest map, {dy}', run('maps', i, '/dev/null'), want)
     # No memory: a limit on the addresses of this one run, as low as the system takes it. The system of OCaml ends it, or it ends with 3.
     def least():
         low, high = 0, 2**42

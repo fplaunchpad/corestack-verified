@@ -45,6 +45,7 @@ example : ∀ {dx W n : ℤ}, 0 < dx → 0 < W → W * dx ≤ 360 * 10 ^ 15 → 
 /-- The slope: never more than 1 / 10^9 of a degree beyond half a step, and right when it is sure. -/
 example : ∀ {s n d : ℤ}, 0 ≤ n → 0 < d → n ≤ 300000000 * d → 0 ≤ s → s ≤ 89999 → (s = 0 ∨ Vox.reaches (s - 1) n d) → (s = 89999 ∨ ¬ Vox.reaches s n d) →
     (s : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < s + 1 / 2 + 1 / 10 ^ 6 ∧ (Vox.misses s n d → slope n d < s + 1 / 2) := slope_right
+example : ∀ {s n d : ℤ}, 0 ≤ s → s ≤ 89999 → 0 ≤ n → 0 < d → ¬ Vox.misses s n d → (s : ℝ) + 1 / 2 - 1 / 10 ^ 6 < slope n d := not_misses
 example : ∀ {s m n d : ℤ}, (s : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < s + 1 / 2 → (m : ℝ) - 1 / 2 ≤ slope n d ∧ slope n d < m + 1 / 2 → m = s := slope_only
 example : ∀ {a e g f : ℤ}, 0 < e → 0 < f →
     (((a * f) * (a * f) + (g * e) * (g * e) : ℤ) : ℝ) / (((e * f) * (e * f) : ℤ) : ℝ) = (a / e : ℝ) ^ 2 + (g / f : ℝ) ^ 2 := two_gradients
@@ -64,5 +65,6 @@ example : ∀ {v V n c : ℕ}, 0 < V → v ≤ V → 1 ≤ c → c ≤ n →
 #print axioms columns_right
 #print axioms slope_right
 #print axioms slope_only
+#print axioms not_misses
 #print axioms two_gradients
 #print axioms class_limits

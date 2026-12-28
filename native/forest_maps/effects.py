@@ -29,6 +29,13 @@ def maps(name, kind, expected, **k):
     head = [(n, v, expected.get(n, 'result')) for n, v in (('kind', (1, 2, 3)), ('H', (2, 4)), ('W', (3, 5)), ('x0', (1, -5, 7*D, 2**63-1)), ('y0', (1, -5, 40*D, 2**63-1)), ('dx', (26_000, 50_000, 5*10**11)), ('dy', (26_000, 50_000, 5*10**11)),
         ('regrown', (0, 1)), ('border', (0, 1)), ('blank', (0, 1)), ('share', (1, 1000)))]
     look('maps', name, data, head + side, [(f'{NAMES[i]} {p}', (0, 1, 2), 'result') for i in range(5) for p in range(12)])
+# Two new columns of 25 m on five source ones of 10 m: their centres are in the second and the fourth, and no other is looked at but for its range.
+skipped = maps_file('metres', 1, 5, [[1]*5, [5]*5, [1]*5, [1]*5, [0]*5], dx=10_000, dy=25_000)
+for i in range(5):
+    for p in range(5):
+        for values, want in (((0, 1, 7 if i == 1 else 0), 'result' if p in (1, 3) else 'none'), ((-2, 5000), 'refused')):
+            got = effect('maps', skipped, 168 + 20*i + 4*p, 4, values); done += 1
+            if got != want: bad += 1; print(f'WRONG maps, pixels of 10 m: {NAMES[i]} {p}: {got} and not {want}')
 SIZES = {'H': 'refused', 'W': 'refused'}
 maps('metres', 'metres', SIZES | {'kind': 'result', 'x0': 'none', 'y0': 'none'}, dx=25_000, dy=25_000, regrown=0)
 # Pixels of 0.0003 degrees at 30 degrees N. The size of a pixel in units is no size in mm, so the other kind is refused.
