@@ -50,10 +50,14 @@ LEAN = re.compile(r'\b(sorry|admit|axiom|native_decide|implemented_by|extern|uns
 WHOLE = {'native/voxlean/VoxContract.lean'}  # defines the command that ties Lean to Vox: all of it is trusted, and it looks for axioms itself
 bad = seen = 0
 SOURCES = ('.ml', '.mli', '.lean')
-for d in ('native', 'equations', 'spec'):  # a folder or a source that is a link is not searched
+odd = 0
+for d in ('native', 'equations', 'spec'):  # a link is not searched, and a build script does not know a name in capitals. Either ends the search without its last line, which every build script asks for
     for p in (root / d, *(root / d).rglob('*')):
-        if p.is_symlink() and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts) and (p.is_dir() or p.suffix.lower() in SOURCES):
-            print(f'{p.relative_to(root)}: a link'); bad += 1
+        if {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts): continue
+        source = p.suffix.lower() in SOURCES
+        if p.is_symlink() and (p.is_dir() or source): print(f'{p.relative_to(root)}: a link'); odd += 1
+        elif source and p.suffix not in SOURCES: print(f'{p.relative_to(root)}: its ending is not in small letters'); odd += 1
+if odd: print('a source that cannot be searched'); sys.exit(1)
 for f in sorted(p for d in ('native', 'equations', 'spec') for p in (root / d).rglob('*') if p.suffix.lower() in SOURCES and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts)):
     name = f.relative_to(root).as_posix()
     if name in WHOLE: continue

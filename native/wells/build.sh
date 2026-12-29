@@ -7,7 +7,7 @@
 # all folders, and only what it finds here and in the library ends this build. runner_test.py asks the
 # runner for what no proof says of it.
 set -e; cd "$(dirname "$0")/.."; out=build/wells; rm -rf $out; mkdir -p $out
-found=$(python3 trusted.py || true); [[ $found == *' not allowed' ]]
+found=$(python3 trusted.py || true); [[ $found == *' not allowed' ]] || { echo "trusted.py did not finish: $found"; exit 1; }
 if grep -E '^native/(wells|library)/' <<< "$found"; then echo 'not allowed in a file that is proved'; exit 1; fi
 trusted=(); files=(); cmx=()
 for m in $(cat wells/order.txt); do
