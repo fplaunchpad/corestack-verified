@@ -23,3 +23,14 @@ So each of the 14 is refused, and no count changes. For the proofs that ran only
 The run also showed that three pairs of mistakes in dry_weeks had one folder, as the sign in "SPI at -1,000" was lost in its name. Two of them at a time deleted each other's files. [clash2.py](clash2.py) looks for this in every script and found no other.
 
 A step that gives up on one machine can hold on another, and the cost of one step changed between equal runs. Since then a script for planted mistakes has to report such a case apart, as `GAVE UP`, and count it as not as it should be.
+
+## Steps that hold only sometimes
+
+30 December 2026. A full rerun of the shapes ended with three mistakes rejected for another reason: a step of the proof itself had reached the limit, in a build where nothing near it was changed. So each law file of the finished proofs is compiled ten times on x86_64 Linux, with the solver and beside the built files.
+
+| Proof | Step | Failed before | After |
+|---|---|---|---|
+| farm_crops | `leaning` in meaning_laws.ml | 4 of 26 | 0 of 48 |
+| grids | `mean_lines` in area_laws.ml | 2 of 70 | 0 of 60 |
+
+Both are identities between polynomials of six or more letters, with `()` as their proof. They are now several identities of few letters. No statement has changed. On the Mac they never failed. The ten runs find a step that fails once in five with 89 in 100, and one that fails once in a hundred with 10 in 100.

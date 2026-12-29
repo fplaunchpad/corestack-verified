@@ -33,8 +33,13 @@ let (left_times @ total) (n : above_0) (e : edge) (x : t) (y : t) :
   let g = value e n x y in let h = left (times n e) x y in
   times_def n e; left_def (times n e) x y; value_def e n x y; expanded n e.a.x e.a.y e.b.x e.b.y x y g h; signs n g h
 (* The value of the two slanted lines, from the value at the south-west corner. *)
+let (less_times @ total) (k : t) (c : t) (u : t) (n : t) : {o : unit | (k * (c - u)) * n = (k * c) * n - k * (u * n)} =
+  let _ : {o : unit | k * (c - u) = k * c - k * u} = () in let _ : {o : unit | (k * u) * n = k * (u * n)} = () in let a = ghost_ (k * c) in let b = ghost_ (k * u) in let _ : {o : unit | (a - b) * n = a * n - b * n} = () in ()
+let (apart @ total) (p : t) (q : t) (n : t) : {o : unit | (p - q) * n = p * n - q * n} = ()
 let (leaning @ total) (dx : t) (dy : t) (ax : t) (ay : t) (a : t) (b : t) (n : t) (u : t) (v : t) (p : {p : t | p = 0Z - dy}) (q : {q : t | q = dx}) (r : {r : t | r = dy * (ax - u) - dx * (ay - v)})
-    (g : {g : t | g = dx * b - dy * a + (dy * ax - dx * ay) * n}) : {o : unit | p * a + q * b + r * n = g - dy * (u * n) + dx * (v * n)} = ()
+    (g : {g : t | g = dx * b - dy * a + (dy * ax - dx * ay) * n}) : {o : unit | p * a + q * b + r * n = g - dy * (u * n) + dx * (v * n)} =
+  less_times dy ax u n; less_times dx ay v n; apart (dy * (ax - u)) (dx * (ay - v)) n; apart (dy * ax) (dx * ay) n;
+  let _ : {o : unit | p * a = 0Z - dy * a} = () in ()
 (* [u] and [v] are the side or 0. *)
 let (left_value @ total) (s : t) (e : edge) (w : spot) (u : t) (v : {v : t | u = (if 0Z < e.b.y - e.a.y then s else 0Z) && v = (if e.b.x - e.a.x < 0Z then s else 0Z)}) :
     {o : unit | holds (to_left s e) w === (0Z < value e w.n w.a w.b - (e.b.y - e.a.y) * (u * w.n) + (e.b.x - e.a.x) * (v * w.n))} =

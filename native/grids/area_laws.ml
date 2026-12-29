@@ -77,9 +77,17 @@ let (outside_told @ total) (o : outline) (p : outline) (w : {w : height_spot | h
 
 (* [width_at] / (q e.rise w.rise) is how far the line of [w] is to the west of that of [e] at the height p / q. *)
 let[@def] width_at (e : side) (w : side) (p : t) (q : t) : t = (e.cut * q + p * e.lean) * w.rise - (w.cut * q + p * w.lean) * e.rise
+let (one_line @ total) (c : t) (l : t) (p : t) (q : t) (r : t) (s : t) : {u : unit | c * (2Z * (q * s)) + (p * s + r * q) * l = s * (c * q + p * l) + q * (c * s + r * l)} =
+  let _ : {u : unit | c * (2Z * (q * s)) = s * (c * q) + q * (c * s)} = () in let _ : {u : unit | (p * s + r * q) * l = s * (p * l) + q * (r * l)} = () in
+  let _ : {u : unit | s * (c * q + p * l) = s * (c * q) + s * (p * l)} = () in let _ : {u : unit | q * (c * s + r * l) = q * (c * s) + q * (r * l)} = () in ()
+let (times_both @ total) (s : t) (q : t) (a : t) (b : t) (k : t) (m : {m : t | m = s * a + q * b}) : {u : unit | m * k = s * (a * k) + q * (b * k)} = ()
+let (less_both @ total) (s : t) (q : t) (a : t) (b : t) (c : t) (d : t) : {u : unit | (s * a + q * b) - (s * c + q * d) = s * (a - c) + q * (b - d)} = ()
 let (mean_lines @ total) (ec : t) (el : t) (er : t) (wc : t) (wl : t) (wr : t) (p : t) (q : t) (r : t) (s : t) :
     {u : unit | (ec * (2Z * (q * s)) + (p * s + r * q) * el) * wr - (wc * (2Z * (q * s)) + (p * s + r * q) * wl) * er
-      = s * ((ec * q + p * el) * wr - (wc * q + p * wl) * er) + q * ((ec * s + r * el) * wr - (wc * s + r * wl) * er)} = ()
+      = s * ((ec * q + p * el) * wr - (wc * q + p * wl) * er) + q * ((ec * s + r * el) * wr - (wc * s + r * wl) * er)} =
+  let a = ec * q + p * el in let b = ec * s + r * el in let c = wc * q + p * wl in let d = wc * s + r * wl in
+  one_line ec el p q r s; one_line wc wl p q r s; times_both s q a b wr (ec * (2Z * (q * s)) + (p * s + r * q) * el); times_both s q c d er (wc * (2Z * (q * s)) + (p * s + r * q) * wl);
+  less_both s q (a * wr) (b * wr) (c * er) (d * er)
 let (two_products @ total) (s : t) (q : t) (a : t) (b : t) (c : {c : t | c = a}) (d : {d : t | d = b}) : {u : unit | s * a + q * b = s * c + q * d} = ()
 let (mean_width @ total) (e : side) (w : side) (p : t) (q : t) (r : t) (s : t) (m : {m : t | m = p * s + r * q}) (d : {d : t | d = 2Z * (q * s)}) :
     {u : unit | (e.cut * d + m * e.lean) * w.rise - (w.cut * d + m * w.lean) * e.rise = s * width_at e w p q + q * width_at e w r s} =
