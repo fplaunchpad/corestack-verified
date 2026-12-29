@@ -4,7 +4,7 @@ Sections 2 and 3 of the [rule](../../experiments/coverage/images/rule_3.md) in V
 
 ```
 native/image_areas/build.sh             # proves everything, links the runner and tests it, about 3 min
-python3 -I native/image_areas/breaks.py # deliberate mistakes, two at a time, about 26 min
+python3 -I native/image_areas/breaks.py # deliberate mistakes, two at a time, about half an hour
 ```
 
 ## Input and output
@@ -18,14 +18,14 @@ python3 -I native/image_areas/breaks.py # deliberate mistakes, two at a time, ab
 | 3, a series | `3 C a' b'`, then `1 n G T lo hi least a b` | the lengths and the lists as in question 1; `n` weights; `C` class maps of `n` classes; `T` images of `n` values; for each image the number of its class map, from 1 to `C` |
 | 4, groups of rings | `4`, then all numbers of a question 2, then `1 n G T lo hi least a b` | the rest of question 1 without its classes, for the same pixels. The code of a pixel is its class |
 
-Each calculation of section 4 of the rule is one question, from the stored numbers to the figures:
+The calculations of section 4 of the rule. *In full* is from the values of the pixels, with their classes and weights, to the figures, in one question. The weights are an input as in the other counted proofs: that they are the shared areas is not said here. How the value of a pixel comes from many images is outside this folder for all of them.
 
-| Entry | Question |
-|---|---|
-| 3, 148, 230 | 1 |
-| 149 | 4 |
-| 155 | 3, with a class map for each July-June year |
-| 231 | 3 with `T` = 0, a class map for each year, `a'` = 1 and `b'` = 100,000: S in cm² and in 0.001 ha |
+| Entry | | Question | What the caller brings beside the values, the classes and the weights |
+|---|---|---|---|
+| 3, 148, 230 | in full | 1 | nothing |
+| 231 | in full | 3 with `T` = 0, a class map for each year, `a'` = 1 and `b'` = 100,000: S in cm² and in 0.001 ha | nothing |
+| 155 | in part | 3, with a class map for each July-June year | which class map each image has. By the rule it is the one of the year from July of the calendar year in which the window of 364 days begins. Nothing here can see that another one is named |
+| 149 | in part | 4 | the NDMI, already made from its two bands and rounded to millionths; `kx` and `ky`, the length of a degree at the point; and the height of the point |
 
 OUT is text with one figure on each line, and a minus alone for `M`. The first line is 0, or the reason for a refusal, and then there is no other.
 
@@ -44,7 +44,7 @@ OUT is text with one figure on each line, and a minus alone for `M`. The first l
 | 18, 19 | only in question 3: *Map*, an image names a class map that is not there; *Unit*, `a'` is not from 1 to 10^9 or `b'` not from 1 to 10^12 |
 | 21 to 27 | *Size*, *Point*, *Degree*, *Ring*, *Position*, *Class*, *Height* |
 
-The first that holds is given, in this order but for 2: it comes behind *Size*, as the length follows from the sizes. A file without room for the lengths of the lists has 2, before these lengths are looked at. Question 4 has 21; then 2 when there is no room for the first numbers of question 1 or its 1 is not there; then 22 to 27; then the reasons of question 1, with 2 also when its `n` is another one.
+The first that holds is given, in this order but for 2, which comes behind *Size*, as the length follows from the sizes. A file without room for the lengths of the lists has 2, before these lengths are looked at. Question 4 has 21; then 2 when there is no room for the first numbers of question 1 or its 1 is not there; then 22 to 27; then the reasons of question 1, with 2 also when its `n` is another one.
 
 The program prints `done` and ends with 0, also for a refusal. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, a reader goes away, the stack is full or anything else fails. OUT is opened when the whole answer is there, so it is as it was when IN cannot be read. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input.
 
@@ -62,7 +62,7 @@ The program prints `done` and ends with 0, also for a refusal. It ends with 1 fo
 | [run.ml](run.ml) | opens files and writes, not proved |
 | [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [breaks.py](breaks.py) | tests |
-| [against_reference.py](against_reference.py) | a test beside build.sh: made-up questions, answered by [a second program](../../reference/image_areas/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 11,801 questions of all four kinds, none of the answers differs. Questions with more than a million numbers are not among them. Of 48 changes in the part of that program for questions 3 and 4, 33 give another answer and 3 crash it; the other 12 are in comments, in checks of a wrong form, or in sizes that need files of some GB |
+| [against_reference.py](against_reference.py) | a test beside build.sh: made-up questions, answered by [a second program](../../reference/image_areas/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 29,507 questions of all four kinds, none of the answers differs. Questions with more than a million numbers are not among them. Of 48 changes in the part of that program for questions 3 and 4, 33 give another answer and 3 crash it; the other 12 are in comments, in checks of a wrong form, or in sizes that need files of some GB |
 
 ## Proved
 
@@ -83,7 +83,9 @@ The program prints `done` and ends with 0, also for a refusal. It ends with 1 fo
 | refusals | what is in its range | what is outside |
 | text | written | read from its front |
 
-It compiles in a folder without the definition. There it finds only the byte at a place and how many numbers a file has (from `number_spec.ml`), what a row is and how many numbers it has (from `file_spec.ml`), and the type of a figure. Both statements share these. Both also answer questions 3 and 4 by putting a row together for question 1; which numbers go into the row stands in both in other words. The order of the numbers in the file, the limits and the order of the reasons stand in both in other words.
+It compiles in a folder without the definition. There it finds only the byte at a place and how many numbers a file has (from `number_spec.ml`), what a row is and how many numbers it has (from `file_spec.ml`), and the type of a figure. Both statements share these, so a mistake there is one for both.
+
+They also share the way in which questions 3 and 4 are answered: both put a row together for question 1. The order of the numbers in the file, the limits and the order of the reasons are written once more in the second statement, but by the same author from the same words. A misreading of these would stand in both, and only the examples and the second program can show it.
 
 **One answer only** (`no_other`). Two texts that are right by the second statement for one file are equal, sign by sign, and so are the figures that they show.
 
@@ -101,6 +103,7 @@ It compiles in a folder without the definition. There it finds only the byte at 
 | `groups_fill_the_area` | when each class of a pixel is in one group, the S of the groups and `open` add up to W. `classes_fill_the_area`: for each file, with one group for each class |
 | `rings_then_groups`, `its_numbers` | question 4 is question 2 and then question 1: its figures are those of question 1 about the row whose classes are the answer of question 2, and each other number of the row is one of the file |
 | `series_is_question_1` | in question 3 the five figures of a group in an image are those of question 1 with the class map that the image names. That question 1 is not refused (`map_accepted`), so the laws above hold for it |
+| `maps_are_question_1` | in the answer to a question 3, n, W and, for each class map, `open` and the m, S and share of each group are the figures that question 1 answers about this map, each at its place in the file of answers, and S' is nearest(S · `a'` / `b'`) for the exact S. It holds without an image too, which is entry 231. As question 1 is not refused, `parts_of_the_whole`, `added_up` and `groups_fill_the_area` hold for each map |
 | `same_area` | all class maps of a question 3 have the same W |
 | `one_ring` | a distance is in one ring at most |
 | `the_disc` | the rings together are what lies beyond the inner circle and not beyond the outer one, and the point itself when `inner` is 0 |
@@ -108,7 +111,7 @@ It compiles in a folder without the definition. There it finds only the byte at 
 
 **The conditions are met.** The pixels of each accepted file are fair (`pixels_are_fair`), and its point fits the laws on rings (`point_told`). Two neighbours in a list can change places (`swapped`). For each n, `G` and `T` within the limits there is an accepted file (`any_question_about_groups`), for each n and `R` one about rings, for each n, `G`, `T` and `C` a series (`any_series`), and for each n, `G`, `T` and `R` one of the kind 4 (`any_question_about_both`). Vox knows no character with a given number, so these four laws take as given that there is one for each number from 0 to 255.
 
-**What the words mean.** `words.ml`, which `build.sh` writes, has an equation for each of 254 words, but for one: all of the definition, of the second statement and of the eight files of laws that the contract speaks of. `marks.py` holds each against the text of its definition, sign by sign. The three constants of `number_spec.ml` and `pixel_spec.ml` have it as their type. The one without is `count`. It has a law in its place, as Vox does not allow its division in a statement. The files that come from other folders define words that are not used here, and these are among the 254.
+**What the words mean.** `words.ml`, which `build.sh` writes, has an equation for each of 260 words, but for one: all of the definition, of the second statement and of the eight files of laws that the contract speaks of. `marks.py` holds each against the text of its definition, sign by sign. The three constants of `number_spec.ml` and `pixel_spec.ml` have it as their type. The one without is `count`. It has a law in its place, as Vox does not allow its division in a statement. The files that come from other folders define words that are not used here, and these are among the 260.
 
 None of this says that the rule is right, or that both statements read it right. Where they misread it in one way, only the examples can show it.
 
@@ -118,21 +121,25 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: 1,771 questions, with all examples of the rule. The answers were worked out by hand from its words; many of the refusals are made in loops, with the reason written beside each kind. They have the least and the largest of each range with its neighbours, a number beside the range on both sides, lists of 1, 2, 3, 255, 256 and 257 classes, and each reason for a refusal alone and with the next. Each refusal is there too with nothing that needs it: without a pixel, an image, a class or a value, with the word `all`, with no member, and for the rings with a pixel at the point, far away, or without a class or a height. `n` · `T` = 10^9 + 1 is there with four numbers of images, and `n` · `C` with two. Each bound and each comparison of `model.py` was changed by one, once, by a script that is not kept here: the examples find all but those that change no answer. `n` = 10,000,000 is run in `runner_test.py`. That `n` · `T` = 10^9 is allowed is proved, and the examples only show that it is no *Size*, as such a file has 8 GB.
+- `examples.py`: 2,277 questions, with all examples of the rule. The answers were worked out by hand from its words; many of the refusals are made in loops, with the reason written beside each kind.
+  - *Ranges.* The least and the largest of each range with its neighbours, a number beside the range on both sides, and lists of 1, 2, 3, 255, 256 and 257 classes.
+  - *Refusals.* In each question every reason is there alone, and at least one fault of it with one fault of the next reason. That is not each fault with each other: for the questions 1 and 4, pairs of reasons that are further apart are mostly not tried. For question 3 all pairs are there, with three maps and three images: 29 faults, those in classes, values and names at each map, image and pixel in turn, each alone, with a number too few, and with each other one. Each refusal is there too with nothing that needs it: without a pixel, an image, a class or a value, with the word `all`, with no member, and for the rings with a pixel at the point, far away, or without a class or a height. `n` · `T` = 10^9 + 1 is there with four numbers of images, and `n` · `C` with two.
+  - *Sizes.* 8 questions have another answer at each far place, worked out by a formula in `examples.py` and not by `model.py`: 1,000 images with 300 groups of 256 classes, 1,000 maps with 1,000 images, 300 maps that turn, 255 rings with 1,000 images, and 100,000 pixels in each of the four questions. 24 more have a fault at the last place. Above 100,000 pixels only `runner_test.py` looks, at 200,000 and 10,000,000. That `n` · `T` = 10^9 is allowed is proved, and the examples only show that it is no *Size*, as such a file has 8 GB. Question 3 with more than 100,000 pixels and question 3 with both many maps and many pixels are not tried.
+  - Each bound and each comparison of `model.py` was changed by one, once, by a script that is not kept here: the examples find all but those that change no answer.
 - `model.py`: the rule once more in Python, by the same author. 12,000 made-up questions of the four kinds, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each of 190 numbers of 6 questions alone. Each leads to another answer, but for 11 that are listed there with the reason.
-- `runner_test.py`: 20,765 runs, 12,000 of them the made-up questions. Each of the 256 bytes at each of the 8 places of two numbers, each number of five questions with a power of two added, pipes, links, names such as `-` and `.csv`, a full disk, standard error closed or full, signals, a full stack, one file for IN and OUT, 10,000,000 pixels without an image, around a point, with 320 MB in, and in groups of rings, with 480 MB in.
-- `breaks.py` plants 222 mistakes and settings, and each is found where it should be:
+- `runner_test.py`: 21,239 runs, 12,000 of them the made-up questions. Each of the 256 bytes at each of the 8 places of two numbers, each number of five questions with a power of two added, pipes, links, names such as `-` and `.csv`, a full disk, standard error closed or full, signals, a full stack, one file for IN and OUT, 10,000,000 pixels without an image, around a point, with 320 MB in, and in groups of rings, with 480 MB in.
+- `breaks.py` plants 226 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found:
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, some of them in the code too | 48 | a proof in the code or in a law |
 | in the code alone | 27 | its contract |
 | in the second statement, which then says less | 27 | a law |
-| in the definition, the code, the second statement and the laws alike | 9 | `words.ml`, and `examples.py` |
+| in the definition, the code, the second statement and the laws alike | 11 | `words.ml`, and `examples.py` |
 | in `run.ml` | 11 | `runner_test.py` |
 | in a program built without proofs | 9 | the test that is named |
-| steps on trust, laws that are not total or say less, files left out, links, names given twice or hidden, types with a condition, words without an equation or with a weak one, emptied scripts, another compiler, library, solver or interpreter | 65 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, links, names given twice or hidden, types with a condition, words without an equation or with a weak one, emptied scripts, another compiler, library, solver or interpreter | 67 | `build.sh` |
 | made in `build.sh` too | 1 | `examples.py`, as all proofs pass |
 
   The other 25 are 4 changes that are no mistake and are accepted, and 21 runs that show what a setting of the caller, an old file or a planted compiled file changes: nothing, but without the lines of `build.sh` for it something. A mistake that is made alike everywhere, and shows only for numbers that no example has, would pass.
@@ -187,7 +194,7 @@ What did not fit:
 - **A wrong length of a list**, such as -2, is *Size* like 0 and 257. Only -1 is the word `all`.
 - **An image with more or fewer entries than pixels** is no question by section 1, and nothing is said of it. In this format it is a file of another length and has the answer 2.
 - **`M` in a list of classes**, or as `lo`, `hi` or any other number that the rule does not let be missing, is outside the range and refused by its name.
-- **Two class maps.** The rule has one class for each pixel, and says for 155 that the classes are those of the year in which an image begins. So an image names its map, and the groups have their m, S, share and `open` for each map. In question 3 the figures stand image by image, and in question 1 group by group.
+- **Two class maps.** By section 3b of the rule an image names its map, and the groups have their m, S, share and `open` for each map. In question 3 the figures stand image by image, and in question 1 group by group.
 - **S in 0.001 ha.** The rule gives S in cm². Here the exact sum is divided once, a half up.
-- **Rings with their groups.** Example 24 of the rule asks both together. An `M` of question 2 is a pixel without a class in question 1, and 0 is a class like others, so a group can be the pixels in no ring.
+- **Rings with their groups.** Example 24 of the rule asks both together. An `M` of question 2 is a pixel without a class in question 1, and 0 is a class like others. So the list 0 is a group too. It is not the pixels in no ring: it also has those that lie in a ring and have a class that is not wanted, or are not lower than the point.
 - **The first ring with `inner` = 0** has the point itself, by the exception. All other pixels follow the general rule.

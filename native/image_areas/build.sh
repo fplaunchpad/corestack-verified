@@ -50,11 +50,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 125271ae8de17c23204f524320f147919a727f2ab9872abc1dd15fe38f51d199 image_areas/marks.py
 a88e805554b85248c5508a86457d4eb8b8011f75153c3ca5f19f32050af5f758 image_areas/model.py
-44e3ae5936f0728e4affe8f084989a2766c1892aa10708538c01eff73a8b36d5 image_areas/examples.py
+63820ad6d7bc9b905d360fcc336b184e2a17ff789811540fe4de461f49a97eca image_areas/examples.py
 36510f7d2b0ea0b05fc5bee387803c4bb54f651bb1c50ed3ae33708494ab9e18 image_areas/effects.py
 ce7a0ffa97262f0df38cbc79f049d6e69450ca2308c43a4f383115664d342b31 image_areas/runner_test.py
 f01cddf5de4a320ef36da5e2b15445c9e43466516ae09d191c9caaf2c942366a image_areas/against_reference.py
-9b51e2338e9456252133797b416da61ea25330599c963b49e2a5b4e7f711d2d9 image_areas/breaks.py
+e95589f9992a86c8122fbad74fc0a278d37d9af22078f486e05d80ad7440b379 image_areas/breaks.py
 END
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/image_areas/'; grep -E '^(library|zones|sites)/' image_areas/order.txt | sed 's#.*#^native/&\\.ml:#')
@@ -158,6 +158,16 @@ let (series_is_question_1 @ total) (b : {b : File_spec.file | Series_laws.accept
     {u : unit | let p = Made_spec.with_map b (Made_spec.map_of b t) in Layout_laws.accepted p && Asked_spec.images p = Asked_spec.images (Made_spec.inner b)
       && Together_laws.figure (Made_spec.image_groups p t 0 rest) (5 * j + e) === Together_laws.figure (Asked_spec.all_images p 0) (5 * (Asked_spec.times j (Asked_spec.images p) + t) + e)} =
   Together_laws.series_is_question_1 b t j e rest
+(* The figures of class map [c] in the answer, counted from its front, and also when there is no image: the 0, n and W come first, and then for each map `open` and
+   the m, S, share and S' of each of the g groups. All but S' are those that question 1 answers about this map, where the 0, n, W and `open` come first and then
+   the m, S and share of each group. S' is nearest(S a' / b') for the exact S. *)
+let (maps_are_question_1 @ total) (b : {b : File_spec.file | Series_laws.accepted_series b && File_spec.number b 0 = 3}) (c : {c : int | 0 <= c && c < Made_spec.maps b}) (j : {j : int | 0 <= j && j < Asked_spec.groups (Made_spec.inner b)}) (e : {e : int | 0 <= e && e < 3}) :
+    {u : unit | let p = Made_spec.with_map b c in let g = Asked_spec.groups (Made_spec.inner b) in let at = Together_laws.map_place g c in let s = Together_laws.sum_of p j in
+      let mine = Made_spec.fields b in let one = Made_spec.fields p in Layout_laws.accepted p && Together_laws.figure one 0 === Some (Pixel_spec.Number 0Z) && Together_laws.figure mine 0 === Some (Pixel_spec.Number 0Z)
+      && Together_laws.figure mine 1 === Together_laws.figure one 1 && Together_laws.figure mine 2 === Together_laws.figure one 2 && Together_laws.figure mine at === Together_laws.figure one 3
+      && Together_laws.figure mine (at + 1 + 4 * j + e) === Together_laws.figure one (4 + 3 * j + e)
+      && Together_laws.figure one (4 + 3 * j + 1) === Some (Pixel_spec.Number s) && Together_laws.figure mine (at + 1 + 4 * j + 3) === Some (Pixel_spec.Number (Made_spec.in_unit b s))} =
+  Together_laws.maps_are_question_1 b c j e
 let (map_accepted @ total) (b : {b : File_spec.file | Series_laws.accepted_series b}) (c : {c : int | 0 <= c && c < Made_spec.maps b}) : {u : unit | Layout_laws.accepted (Made_spec.with_map b c)} =
   Series_laws.map_accepted b c
 let (same_area @ total) (b : {b : File_spec.file | Series_laws.accepted_series b}) (c : {c : int | 0 <= c && c < Made_spec.maps b}) (d : {d : int | 0 <= d && d < Made_spec.maps b}) :
@@ -679,6 +689,12 @@ let (bl_accepted_both_is @ total) (b : File_spec.file) : {r_ : unit | Both_laws.
 (* together_laws.ml *)
 let (tol_figure_is @ total) (l : Pixel_spec.field list) (k : int) : {r_ : unit | Together_laws.figure l k === (match l with [] -> None | f :: later -> if k = 0 then Some f else Together_laws.figure later (k - 1))} = Together_laws.figure_def l k
 let (tol_five_is @ total) (p : File_spec.file) (j : int) (t : int) : {r_ : unit | Together_laws.five p j t === (Group_spec.image_fields (Asked_spec.big (File_spec.number p 6)) (Asked_spec.big (File_spec.number p 7)) (Asked_spec.big (File_spec.number p 8)) (Asked_spec.big (Asked_spec.pixels p)) (Group_spec.tally_of (Asked_spec.group_of p j) (Asked_spec.pixels_from p t 0)) [])} = Together_laws.five_def p j t
+let (tol_map_long_is @ total) (g : int) : {r_ : unit | Together_laws.map_long g === (1 + 4 * g)} = Together_laws.map_long_def g
+let (tol_map_place_is @ total) (g : int) (c : int) : {r_ : unit | Together_laws.map_place g c === (3 + Asked_spec.times c (Together_laws.map_long g))} = Together_laws.map_place_def g c
+let (tol_three_is @ total) (p : File_spec.file) (j : int) : {r_ : unit | Together_laws.three p j === (let l = Asked_spec.pixels_from p (-1) 0 in Group_spec.group_fields (Asked_spec.big (Asked_spec.pixels p)) (Group_spec.weights l) (Group_spec.tally_of (Asked_spec.group_of p j) l) [])} = Together_laws.three_def p j
+let (tol_sum_of_is @ total) (p : File_spec.file) (j : int) : {r_ : unit | Together_laws.sum_of p j === ((Group_spec.tally_of (Asked_spec.group_of p j) (Asked_spec.pixels_from p (-1) 0)).Group_spec.s)} = Together_laws.sum_of_def p j
+let (tol_fourth_is @ total) (b : File_spec.file) (p : File_spec.file) (j : int) (e : int) : {r_ : unit | Together_laws.fourth b p j e === (if e < 3 then Together_laws.figure (Together_laws.three p j) e else Some (Pixel_spec.Number (Made_spec.in_unit b (Together_laws.sum_of p j))))} = Together_laws.fourth_def b p j e
+let (tol_open_of_is @ total) (p : File_spec.file) : {r_ : unit | Together_laws.open_of p === (Group_spec.weights (Group_spec.without_class (Asked_spec.pixels_from p (-1) 0)))} = Together_laws.open_of_def p
 END
 voxc=$native/areas/voxc; own=(); shared=(); strict="-O3 -w +228-222-226 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) and names that only a proof uses (226) are no mistake.

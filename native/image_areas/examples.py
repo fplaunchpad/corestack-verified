@@ -1,6 +1,6 @@
 """The worked examples of the rule and others, with answers worked out by hand from its words: examples.py PROGRAM. For each range there is one at each
 of its ends, one beside it on both sides, and where it can be the answer depends on it. There is one for each refusal, and one for each with the next."""
-import pathlib, struct, subprocess, sys, tempfile
+import itertools, pathlib, struct, subprocess, sys, tempfile
 M, T = -10 ** 18, 10 ** 13
 E = []  # name, the numbers of IN, the lines of OUT with blanks between them
 def add(name, numbers, want): E.append((name, numbers, ' '.join(want.replace('|', ' ').split())))
@@ -220,6 +220,11 @@ nice = series([1], [[1]], [[1]], [[5]], [1]); add('series: a good question', nic
 order = [((1, 0), 11), ((15, 0), 12), ((16, 256), 13), ((8, T + 1), 14), ((17, T + 1), 15), ((10, -1), 16), ((11, 0), 17), ((18, 0), 18), ((2, 0), 19)]
 for (p, c), (q, d) in zip(order, order[1:]): add(f'series: {c} and {d}', changed(nice, p, q), str(c)); add(f'series: {c} alone', changed(nice, p), str(c))
 add('series: 19 alone', changed(nice, (2, 0)), '19'); add('series: 12 and a class of a list', changed(nice, (15, 0), (14, 256)), '12'); add('series: a class of a list and 14', changed(nice, (14, 256), (8, T + 1)), '13')
+# The last map alone has a wrong class: it comes behind Weight and before Limits, Value, Least, Scale, Map and Unit.
+for what, want, more in (('alone', '13', {}), ('and 14', '13', dict(lo=1, hi=0)), ('and 15', '13', dict(images=[[T + 1]])), ('and 16', '13', dict(least=-1)), ('and 17', '13', dict(a=0)), ('and 18', '13', dict(names=[3])), ('and 19', '13', dict(unit=(0, 1))), ('and 12', '12', dict(weights=[0]))):
+    add(f'series: a class of the last map {what}', series(**(dict(weights=[1], lists=[[1]], maps=[[1], [256]], images=[[5]], names=[1]) | more)), want)
+# Each of 1,000 images has the map that it names, also far from the first.
+S('1,000 images, 512 of map 1 and then 488 of map 2', [1], [[1]], [[1], [2]], [[5]] * 1000, [1] * 512 + [2] * 488, '0 1 1 | 0 1 1 1000000 1 | 0 0 0 0 0' + ' 5 0 1 1 1000000' * 512 + ' - 2 0 0 -' * 488)
 for v in (0, 4, 5): add(f'series: the question is {v}', changed(nice, (0, v)), '1')
 add('series: a number less', nice[:-1], '2'); add('series: a number more', nice + [1], '2'); add('series: a number less and a wrong weight', changed(nice, (15, 0))[:-1], '2'); add('series: C and the length', changed(nice, (1, 0))[:-1], '11'); add('series: a length and the length of the file', changed(nice, (13, 257))[:-1], '11'); add('series: two maps are said, and one is there', changed(nice, (1, 2)), '2')
 
@@ -255,13 +260,79 @@ for v in (0, 5): add(f'both: the question is {v}', changed(nice, (0, v)), '1')
 D('one ring', [first, third], [1, 1], [[1], [0]], [], '0 2 2 0 | 1 1 500000 | 1 1 500000', ring=dict(R=1)); add('both: question 1 has n = 10,000,001', changed(nice, (18, 10 ** 7 + 1)), '11'); add('both: 301 groups are said, and there is one', changed(nice, (19, 301)), '11')
 add('both: groups first', [4, 1, *nice[2:]], '1'); add('both: eleven numbers', nice[:11], '1'); add('both: twelve numbers', nice[:12], '2'); add('both: n T = 10^9 + 1 in question 1', changed(nice, (18, 7_518_797), (20, 133)), '11'); add('both: more room is said for the lists than there is', changed(nice, (19, 9)), '2')
 
+# {1 A series with several maps, and a fault at any place}  Two pixels, two groups, three maps and three images. Each fault is there alone, and each two together.
+# The first line of the answer is the smaller of their reasons, and 2, for a number too few, stands between 11 and 12. A fault in the classes or in the names is
+# at each map and each image in turn, so also far from the first.
+def three(*faults):
+    q = dict(unit=[1, 1], weights=[1, 2], lists=[[1], [2, 3]], maps=[[1, 2], [2, M], [3, 1]], images=[[5, 6], [M, 7], [8, 9]], names=[3, 1, 2]); more = {}
+    for f in faults: f(q, more)
+    return series(*(q[k] for k in ('weights', 'lists', 'maps', 'images', 'names')), unit=q['unit'], **more)
+def at(key, i, j, v):
+    def f(q, _): q[key][i][j] = v
+    return f
+def one(key, i, v):
+    def f(q, _): q[key][i] = v
+    return f
+def limits(**l): return lambda _, more: more.update(l)
+FAULTS = [(11, 'a list of 257', one('lists', 1, [2] * 257)), (11, 'no list', one('lists', 0, [])), *((12, f'weight {i}', one('weights', i, 0)) for i in (0, 1)), *((13, f'class of pixel {i} on map {c + 1}', at('maps', c, i, 256)) for c in range(3) for i in (0, 1)), (13, 'a class of a list', at('lists', 1, 1, 256)),
+          (14, 'lo above hi', limits(lo=10, hi=1)), *((15, f'value of pixel {i} in image {k + 1}', at('images', k, i, T + 1)) for k in range(3) for i in (0, 1)), (16, 'least', limits(least=-1)), (17, 'a', limits(a=0)), (17, 'b', limits(b=0)), *((18, f'name {v} of image {k + 1}', one('names', k, v)) for k in range(3) for v in (0, 4)), (19, "a'", one('unit', 0, 0)), (19, "b'", one('unit', 1, 0))]
+add('series: three maps', three(), '0 2 3 | 0 1 1 333333 1 1 2 666667 2 | 2 0 0 0 0 1 1 333333 1 | 0 1 2 666667 2 1 1 333333 1 | 6 0 1 2 1000000 5 0 1 1 1000000 | - 3 0 0 0 7 0 1 2 1000000 | - 2 0 0 - 8 0 1 1 1000000')
+for c, name, f in FAULTS:
+    add(f'series of three maps: {name}', three(f), str(c)); add(f'series of three maps: {name}, and a number too few', three(f)[:-1], '11' if c == 11 else '2')
+for i, (c, name, f) in enumerate(FAULTS):
+    for d, other, g in FAULTS[i + 1:]: add(f'series of three maps: {name}; {other}', three(f, g), str(min(c, d)))
+
+# {1 Large questions}  Each place far from the first one has another answer than the places before it, so a number that is read from a place too early or too late
+# is seen. The answers are sums that are written down here without a look at the numbers of the file.
+def lines(*l): return ' '.join(map(str, l))
+WIDE = [[255] * 255 + [g % 255] for g in range(300)]   # 300 lists of 256 classes, of which only the last one has a pixel
+def big_groups():
+    """1,000 images and 300 groups: pixel i has class i, weight i + 1 and the value 1,000 i + t in image t."""
+    n = 255; W = n * (n + 1) // 2; ns = range(n)
+    return groups([(i + 1, i) for i in ns], WIDE, [[1000 * i + t for i in ns] for t in range(1000)]), lines(0, n, W, 0, *(v for g in range(300) for i in [g % 255] for v in (1, i + 1, (2 * 10 ** 6 * (i + 1) + W) // (2 * W))), *(v for g in range(300) for i in [g % 255] for t in range(1000) for v in (1000 * i + t, 0, 1, i + 1, 10 ** 6)))
+def big_series():
+    """1,000 maps and 1,000 images: pixel i has the weight 2^i, and on map c the class that is bit i of c. So S of the class 1 is c, and that of 0 is 1,023 - c."""
+    name = [1 + 7 * t % 1000 for t in range(1000)]; ones = lambda c: bin(c).count('1'); share = lambda s: (2 * 10 ** 6 * s + 1023) // 2046
+    return series([2 ** i for i in range(10)], [[1], [0]], [[c >> i & 1 for i in range(10)] for c in range(1, 1001)], [[t] * 10 for t in range(1000)], name, unit=(3, 2)), lines(0, 10, 1023, *(v for c in range(1, 1001) for v in (0, ones(c), c, share(c), (3 * c + 1) // 2, 10 - ones(c), 1023 - c, share(1023 - c), (3 * (1023 - c) + 1) // 2)), *(v for t in range(1000) for c in [name[t]] for v in (t, 0, ones(c), c, 10 ** 6, t, 0, 10 - ones(c), 1023 - c, 10 ** 6)))
+def turned_series():
+    """300 groups with 300 maps and 300 images: on map c the pixel i has the class i + c modulo 255, and image t names map 300 - t."""
+    n = 255; W = n * (n + 1) // 2; at_ = lambda g, c: (g % 255 - c) % 255; per = lambda i: (1, i + 1, (2 * 10 ** 6 * (i + 1) + W) // (2 * W), i + 1)
+    return series([i + 1 for i in range(n)], WIDE, [[(i + c) % 255 for i in range(n)] for c in range(300)], [[1000 * i + t for i in range(n)] for t in range(300)], [300 - t for t in range(300)]), lines(0, n, W, *(v for c in range(300) for v in (0, *(u for g in range(300) for u in per(at_(g, c))))), *(v for t in range(300) for g in range(300) for i in [at_(g, 299 - t)] for v in (1000 * i + t, 0, 1, i + 1, 10 ** 6)))
+def big_rings():
+    """1,000 images, 255 rings and 300 groups: pixel i lies in ring i + 1, and pixel 254 is the only one with weight 2."""
+    n = 255; W = n + 1; w = lambda i: 1 + (i == 254)
+    ring = dict(R=255, wanted=[9] * 255 + [8]); lists = [[0] * 255 + [1 + g % 255] for g in range(300)]
+    return both([(500_000 * (i + 1), 0, 8, 0) for i in range(n)], [w(i) for i in range(n)], lists, [[1000 * i + t for i in range(n)] for t in range(1000)], ring=dict(ring, inner=0)), lines(0, n, W, 0, *(v for g in range(300) for i in [g % 255] for v in (1, w(i), (2 * 10 ** 6 * w(i) + W) // (2 * W))), *(v for g in range(300) for i in [g % 255] for t in range(1000) for v in (1000 * i + t, 0, 1, w(i), 10 ** 6)))
+def many_pixels(kind):
+    """100,000 pixels, of which the last alone is of class 200, or in ring 3, and has the value 77. The others have the class 1, or are in ring 1, and the value 5."""
+    n = 100_000; first = f'{n - 1} {n - 1} 999990 '; last = '1 1 10 '; means = f'5 0 {n - 1} {n - 1} 1000000 ', '77 0 1 1 1000000 '
+    if kind == 1: return groups([(1, 1)] * (n - 1) + [(1, 200)], [[1], [200]], [[5] * (n - 1) + [77]] * 2), f'0 {n} {n} 0 {first}{last}{means[0] * 2}{(means[1] * 2).strip()}'
+    if kind == 3: return series([1] * n, [[1], [200]], [[200] + [1] * (n - 1), [1] * (n - 1) + [200]], [[77] + [5] * (n - 1), [5] * (n - 1) + [77]], [1, 2]), f'0 {n} {n} ' + f'0 {first}{n - 1} {last}1 ' * 2 + (''.join(means) * 2).strip()
+    spots = [(10 ** 6, 0, 8, 999)] * (n - 1) + [(2 * 10 ** 6, 0, 8, 999)]
+    return (rings(spots), '0' + ' 1' * (n - 1) + ' 3') if kind == 2 else (both(spots, [1] * n, [[1], [3]], [[5] * (n - 1) + [77]] * 2), f'0 {n} {n} 0 {first}{last}{means[0] * 2}{(means[1] * 2).strip()}')
+def far_faults():
+    """A fault at the last place of a long question."""
+    n = 100_000; w = [(1, 1)] * n; l = groups(w, [[1]], [[5] * n]); s = series([1] * n, [[1]], [[1] * n] * 2, [[5] * n], [2]); r = rings([(0, 0, 8, 0)] * n); b = both([(0, 0, 8, 0)] * n, [1] * n, [[1]], [[5] * n]); ring_long = 11 + 4 + 4 * n
+    yield 'weight', changed(l, (11 + n - 1, 0)), 12; yield 'class', changed(l, (11 + 2 * n - 1, 256)), 13; yield 'value', changed(l, (len(l) - 1, T + 1)), 15
+    yield 'weight of a series', changed(s, (15 + n - 1, 0)), 12; yield 'class of the first map', changed(s, (15 + 2 * n - 1, 256)), 13; yield 'class of the last map', changed(s, (15 + 3 * n - 1, 256)), 13; yield 'value of a series', changed(s, (len(s) - 2, T + 1)), 15
+    for i, c, v in ((1, 25, 180 * 10 ** 9 + 1), (2, 25, 60 * 10 ** 9 + 1), (3, 26, 256), (4, 27, 10 ** 6 + 1)): yield f'ring number {i}', changed(r, (15 + i * n - 1, v)), c; yield f'ring number {i} with groups', changed(b, (1 + 15 + i * n - 1, v)), c
+    yield 'weight behind rings', changed(b, (1 + ring_long + 11 + n - 1, 0)), 12; yield 'value behind rings', changed(b, (len(b) - 1, T + 1)), 15
+    k = series([1], [[1]], [[1]] * 1000, [[5]] * 1000, [1] * 1000); yield 'name of image 1,000', changed(k, (len(k) - 1, 1001)), 18; yield 'value of image 1,000', changed(k, (len(k) - 1001, T + 1)), 15; yield 'class of map 1,000', changed(k, (len(k) - 2001, 256)), 13
+    g = groups([(1, 1)], WIDE, []); yield 'the last class of the last list', changed(g, (len(g) - 3, 256)), 13; yield 'the length of the last list', changed(g, (308, 257)), 11
+    g = series([1], WIDE, [[1]], [], []); yield 'the last class of the last list of a series', changed(g, (len(g) - 3, 256)), 13; yield 'the length of the last list of a series', changed(g, (312, 257)), 11
+def large():
+    """These are made one after the other, as each has up to 800,000 numbers."""
+    for name, f in (('groups', big_groups), ('a series', big_series), ('a series that turns', turned_series), ('rings with groups', big_rings), *((f'100,000 pixels, question {k}', lambda k=k: many_pixels(k)) for k in (1, 2, 3, 4))): yield f'large: {name}', *f()
+    for name, q, want in far_faults(): yield f'large: {name}', q, str(want)
+
 def told(out): return ' '.join(out.decode().split('\n')[:-1]) if out.endswith(b'\n') else 'no line'
 def packed(l): return struct.pack(f'<{len(l)}q', *l)
 if __name__ == '__main__':
-    bad = 0
+    bad = 0; asked = []
     with tempfile.TemporaryDirectory(prefix='image_areas-') as t:
         a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'
-        for name, numbers, want in E:
+        for name, numbers, want in itertools.chain(E, large()):
+            asked.append(name)
             a.write_bytes(packed(numbers)); b.unlink(missing_ok=True); r = subprocess.run([sys.argv[1], a, b], capture_output=True); got = told(b.read_bytes()) if r.returncode == 0 and b.exists() else f'exit {r.returncode}'
             if got != want: bad += 1; print('WRONG', name, got[:300], 'and not', want[:300])
-    print(f'{len(E) - bad} of {len(E)} examples as worked out'); sys.exit(bad > 0 or len({n for n, _, _ in E}) != len(E))
+    print(f'{len(asked) - bad} of {len(asked)} examples as worked out'); sys.exit(bad > 0 or len(set(asked)) != len(asked))
