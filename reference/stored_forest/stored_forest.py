@@ -1,0 +1,127 @@
+"""Evapotranspiration from stored trees: a plain program for section 3 of experiments/coverage/images/rule_8.md.
+
+    answer(question)          the answer, or {'refused': name}
+
+README.md gives the form of a question and of its answer. Every number is a whole number or an exact fraction.
+"""
+from fractions import Fraction
+
+HALF_DAY = 12 * 60 * 60 * 1_000
+WEATHER, PLACE, LEAF, TIME = 10**18, 10**12, 10**12, 10**14
+BILLION = 10**9
+
+
+class Refused(Exception):
+    """The question is refused. The text is the name."""
+
+
+def refuse_if(bad, name):
+    if bad:
+        raise Refused(name)
+
+
+def outside(v, low, high):
+    return not low <= v <= high
+
+
+def is_wrong_node(node, own, count):
+    if len(node) == 1:
+        return outside(node[0], -LEAF, LEAF)
+    feature, limit, first, second = node
+    return outside(feature, 0, 25) or outside(limit, -WEATHER, WEATHER) or any(outside(to, own + 1, count - 1) for to in (first, second))
+
+
+def is_wrong_tree(tree):
+    if outside(len(tree), 1, 100_000) or any(is_wrong_node(node, own, len(tree)) for own, node in enumerate(tree)):
+        return True
+    named = [to for node in tree if len(node) == 4 for to in node[2:]]
+    return sorted(named) != list(range(1, len(tree)))    # each node but node 0 once
+
+
+def ratio(u, v):
+    return Fraction(u - v, u + v) if u + v else Fraction(0)
+
+
+def features_of(pixel, quantities):
+    """The features 1 to 25. Feature 0 has a root and is None here."""
+    b1, b2, b3, b4, b5, b6, b7, t = pixel
+    return [None, ratio(b5, b6), ratio(b5, b4), ratio(b3, b5), Fraction(3 * (b5 - b4), 2 * (b5 + b4) + 1), ratio(b6, b5), ratio(b5, b7),
+            Fraction(356 * b1 + 130 * b2 + 373 * b3 + 85 * b4 + 72 * b5 - 18, 1_016), Fraction(341_802 * t, 10**8) + 149, *(each / BILLION for each in quantities)]
+
+
+def is_at_most(feature, limit, features, pixel):
+    limit = Fraction(limit, BILLION)
+    if feature:
+        return features[feature] <= limit
+    b4, b5 = pixel[3], pixel[4]
+    s = 2 * b5 + 1 - 2 * limit
+    return s <= 0 or s * s <= (2 * b5 - 1)**2 + 8 * b4
+
+
+def number_of_tree(tree, features, pixel):
+    at = 0
+    while len(tree[at]) == 4:
+        feature, limit, first, second = tree[at]
+        at = first if is_at_most(feature, limit, features, pixel) else second
+    return tree[at][0]
+
+
+def quantity_at(images, k, place, short):
+    """Quantity k at the pixel, or None. `images` are those of the 24 hours."""
+    x1, x2, y1, y2, x, y = place
+    top = under = 0
+    for cell, weight in enumerate(((x2 - x) * (y2 - y), (x - x1) * (y2 - y), (x2 - x) * (y - y1), (x - x1) * (y - y1))):
+        if weight == 0:
+            continue
+        numbers = [quantities[k][cell] for _, quantities in images if quantities[k][cell] is not None]
+        if numbers:
+            top += weight * Fraction(sum(numbers), len(numbers))
+            under += weight
+        elif short == 'none':
+            return None
+    return top / under if under else None
+
+
+def forest(pixel, time, images, place, zones, forests, short, a, b):
+    if len(pixel) != 8 or len(place) != 6 or short not in ('none', 'leave') or any(len(quantities) != 17 or any(len(each) != 4 for each in quantities) for _, quantities in images) \
+            or any(len(node) not in (1, 4) for _, trees in forests for tree in trees for node in tree):
+        raise ValueError('no question')
+    refuse_if(len(images) > 100 or len(zones) > 20 or len(forests) > 20, 'Size')
+    refuse_if(any(v is not None and outside(v, 0, 65_535) for v in pixel), 'Scene')
+    times = [t for t, _ in images]
+    refuse_if(any(outside(t, -TIME, TIME) for t in [time, *times]) or any(t >= after for t, after in zip(times, times[1:])), 'Time')
+    refuse_if(any(v is not None and outside(v, -WEATHER, WEATHER) for _, quantities in images for each in quantities for v in each), 'Weather')
+    x1, x2, y1, y2, x, y = place
+    refuse_if(any(outside(v, -PLACE, PLACE) for v in place) or x1 >= x2 or y1 >= y2 or outside(x, x1, x2) or outside(y, y1, y2), 'Place')
+    named = [zone for zone, _ in forests]
+    refuse_if(any(outside(zone, 1, 100) for zone in zones + named) or len(set(zones)) < len(zones) or len(set(named)) < len(named), 'Zone')
+    refuse_if(any(outside(len(trees), 1, 1_000) or any(map(is_wrong_tree, trees)) for _, trees in forests), 'Tree')
+    refuse_if(outside(a, 1, 10**9) or outside(b, 1, 10**9), 'Scale')
+
+    if not zones:
+        return [None, 1, None]
+    zone = zones[0]
+    trees = dict(map(tuple, forests)).get(zone)
+    if trees is None:
+        return [None, 2, zone]
+    if None in pixel:
+        return [None, 3, zone]
+    of_the_day = [image for image in images if time - HALF_DAY <= image[0] < time + HALF_DAY]
+    if not of_the_day:
+        return [None, 4, zone]
+    quantities = [quantity_at(of_the_day, k, place, short) for k in range(17)]
+    if None in quantities:
+        return [None, 5, zone]
+    features = features_of(pixel, quantities)
+    total = sum(number_of_tree(tree, features, pixel) for tree in trees)
+    return [(2 * total * a + len(trees) * b) // (2 * len(trees) * b), 0, zone]
+
+
+def answer(question):
+    arguments = dict(question)
+    if arguments.pop('question') != 'forest':
+        raise ValueError('no such question')
+    try:
+        return {'answer': forest(**arguments)}
+    except Refused as why:
+        return {'refused': str(why)}
