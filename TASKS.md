@@ -46,7 +46,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Repair after the second review, and questions that go from the yearly figures to the sentence, so that more than 5 of its 18 calculations are answered in one step: [the figures in the texts of the watershed and tehsil reports](native/watershed_texts/README.md) ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
-- Second review of version 2 of the [drought rule](native/source/AREA_SOWN.md), and first review of the [arithmetic of one image](native/image_values/README.md).
+- Second review of version 2 of the [drought rule](native/source/AREA_SOWN.md), and first reviews of the [arithmetic of one image](native/image_values/README.md) and of the [labels from images](native/image_labels/README.md).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
