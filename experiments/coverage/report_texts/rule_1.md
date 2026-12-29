@@ -1,0 +1,428 @@
+# Figures in the text of the watershed and tehsil reports: the rule in words
+
+For CoRE Stack at revision `d5cdc25d`. Draft of 29 December 2026. A decision that the team should confirm is marked **CHOICE**. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* marks what CoRE Stack does. [boundary_1.md](boundary_1.md) says what is covered, and which figures of these reports a proved program gives already. [faults_1.md](faults_1.md) says what looks wrong.
+
+A sentence of a report is a calculation up to the figure or the word that is chosen. The wording around it is not part of the rule.
+
+| Section | Question | Entry | Where the definition comes from |
+|---|---|---|---|
+| 3 | how many of a group satisfy a condition, their share, and whether they are enough | 305, 314 | only the code |
+| 4 | compactness of a watershed | 309 | hydrology, the coefficient of Gravelius |
+| 5 | on which side of a centre a place lies | 295 | only the code |
+| 6 | the largest features | 296 | only the code |
+| 7 | does the mix of landforms differ from that of the tehsil, and the two largest | 298 | Jensen-Shannon divergence; the limit only in the code |
+| 8 | parts of an area, their sum and the rest | 302, 304 | only the code |
+| 9 | drought years beside other years | 303, 306, 308 | only the code |
+| 10 | state of the groundwater, and how much is extracted | 307, 311 | code; the classes are those of the Central Ground Water Board |
+| 11 | the latest year with figures | 310 | only the code |
+| 12 | table of patterns with conditions | 311, 315, 316 | `block_patterns.json` in the code |
+
+Each section from 3 to 12 is a question of its own. All use sections 1, 2 and 13.
+
+## 1. Numbers
+
+Every input and answer is a whole number, except the figures and limits of section 12, which are fractions. Sums, products and quotients are exact, and a result is rounded once, at the end. **R(a, b)**, for b > 0 and where a can be a fraction, is the largest whole number that is at most a / b + 1/2. So a half goes up, also below 0: R(1, 2) = 1, R(-1, 2) = 0, R(-3, 2) = -1. A comparison uses the exact numbers and never the rounded ones.
+
+| Quantity | Unit | Range |
+|---|---|---|
+| area | cm². 1 ha is 100,000,000 | 0 to 10^14 |
+| length | mm | 0 to 10^10 |
+| longitude, latitude | 10^-9 degree | -180 to 180 and -90 to 90 degrees |
+| share | ten-thousandths of a percent. 1,000,000 is 100 percent | as an input 0 to 1,000,000. As an answer it can be above, and below 0 |
+| weeks in one class of drought in a year | weeks | 0 to 100 |
+| **amount**: any quantity in a unit that the caller chooses, the same for all amounts of one question | | -10^14 to 10^14 |
+
+A **flag** is 1 for yes and 0 for no. A **condition** `x op l` compares two numbers, with `op` one of `=`, `≠`, `>`, `<`, `≥`, `≤`.
+
+*Code*: calculates in floating point from sheets that are rounded to two decimals. Its limits of 5, 20, 30 and 50 are in hectares, and the areas here in cm².
+
+## 2. One rule for missing values
+
+`M` = -1,000,000,000,000 stands for a missing value. Any other number is *known*. 0 is a known value and never stands for a missing one.
+
+**Cell.** Every input figure is a cell: a value and a reason. The value is `M` exactly when the reason is not 0. The reasons are
+
+| Reason | When |
+|---|---|
+| 0, known | |
+| 1, no layer | the layer is absent |
+| 2, no line | the layer has no line for this watershed, village or feature |
+| 3, differ | two lines with the same key have different values |
+| 4, blank | the line has no value |
+| 5, no answer | the figure was calculated before and has no answer, such as a share of an area of 0 |
+
+How a cell is found in a layer is section 2 of the [rule of the indicators](../report_indicators/rule_1.md), and it is not repeated here.
+
+**Figure.** Each figure of an answer is a value and a reason in the same way. It names its cells in an order. If one of them is missing, the figure is `M` with the reason of the first missing one in this order. If all are known but the figure has no answer, it is `M` with reason 5. So a missing cell comes before "no answer". Section 12 has a rule of its own.
+
+**Lists with gaps.** Where a section says so, the argument `gaps` decides on a missing cell in a list.
+
+- `strict`: the figure is `M`, with the reason of the first missing cell.
+- `skip`: only the known ones count, in the sum and in the divisor. If none is known and the list is not empty, the figure is `M` with the reason of the first cell.
+
+With an empty list the figure is `M` with reason 5. The numbers of places and of known ones are given out beside it.
+
+**CHOICE, `gaps`.** *Code*: `skip` in the tehsil report. In the watershed report a missing value is 0 in some places, and makes the figure `nan` in others. We recommend `skip`, with the two numbers beside the figure.
+
+An absent list is not an empty one. An absent list of members or features gives reason 1 for every figure, and an empty one the counts 0.
+
+## 3. How many of a group satisfy a condition
+
+**Input.** `members`, absent or a list of up to 10,000,000 cells with an amount. `op`, and `limit`, an amount. `quorum`, a fraction c / d with d from 1 to 1,000 and c from 0 to d. `edge` = `at_least` or `above`. `gaps`.
+
+**Rule.** n is the number of members and k the number of known ones. h is the number of known ones for which `x op limit` holds.
+
+- share = R(1,000,000 · h, k)
+- enough = 1 when h · d ≥ c · k (`at_least`), or h · d > c · k (`above`), and 0 otherwise.
+
+Both name all members in their order and follow `gaps`.
+
+**Answer.** n, k, h, share, enough. n, k and h are always known when the list is there.
+
+**Uses.** Members that satisfy the condition are:
+
+| For | Member | Condition | `quorum`, `edge` in the code |
+|---|---|---|---|
+| 305 | area of a water body | > 5 ha | none |
+| 305 | trend of a water body: -1 falls, 0 none, 1 rises | = -1 | none |
+| 304 | share of the largest class of crops | ≥ 80 percent | for one watershed |
+| 314 | a figure or a flag of a watershed of the group | as the figure says | 2/5, 1/2 or 4/5 |
+| 315 | weeks of moderate and severe drought in a year, added | ≥ 5 | none. h goes to section 12 |
+
+**CHOICE, the share of falling water bodies.** *Code*: of all bodies, with a blank year as an area of 0, so that a layer that ends early makes them fall ([faults_1.md](faults_1.md)). Here a body whose trend is not known has a missing cell, and with `skip` it is not in the divisor.
+
+**CHOICE, `edge`.** *Code*: `at_least` in some places and `above` in others, only in the report for several watersheds, which nothing calls.
+
+**Examples.** The limit is 5 and `op` is `>`, `gaps` = `skip`, the quorum 1/2 with `at_least`, unless said.
+
+| | Input | n, k, h, share, enough |
+|---|---|---|
+| 3.1 | 4, 5, 6 | 3, 3, 1, 333,333, 0. With `≥`: 3, 3, 2, 666,667, 1 |
+| 3.2 | five members, of which 1, 2 or 3 satisfy it; quorum 2/5 | enough 0, 1, 1. With `above` 0, 0, 1 |
+| 3.3 | 6, blank, 4 | 3, 2, 1, 500,000, 1. With `strict` 3, 2, 1, `M` and `M`, blank |
+| 3.4 | no line, blank | 2, 0, 0, `M` and `M`, no line, with both `gaps` |
+| 3.5 | empty; absent | 0, 0, 0, `M` and `M`, no answer; all five `M`, no layer |
+| 3.6 | trends -1, 0, no answer, -1 with `= -1` | 4, 3, 2, 666,667, 1 |
+| 3.7 | one member 0; quorum 0/1 | enough 1. With `above` 0 |
+
+## 4. Compactness (309)
+
+**Input.** Two cells: the perimeter P, a length, and the area A.
+
+**Rule.** The compactness is P divided by the perimeter of a circle of the same area, P' = 2 · √(π · A). It is given in hundredths, nearest. In the units of section 1 the answer is the largest whole k from 1 on with
+
+(2k - 1)² · π · A ≤ 100 · P²
+
+and 0 when there is none. This is decided over the real numbers, with the true π. Both sides are equal only when P = 0 and A = 0, as π is not a fraction, so there is no tie.
+
+The figure names P, then A. If A = 0 it has no answer. An A above 0 with P = 0 gives 0.
+
+**CHOICE, where the perimeter is measured.** On the ground, as in [native/recharge](../../../native/recharge/README.md). *Code*: in EPSG:3857, where all lengths are too long ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). The report shows the perimeter and not the compactness.
+
+**Examples.** 4.1. A square of 1 km: P = 4,000,000, A = 10^10 gives 113. 4.2. A circle with a radius of 1 km: 6,283,185 and 31,415,926,536 gives 100. 4.3. With A = 10^10, P = 3,988,021 gives 112 and 3,988,022 gives 113. 4.4. (0, 5) gives 0. (5, 0) and (0, 0): no answer. P without a line and A blank: no line. P blank and A = 0: blank. P = 5 and A without a layer: no layer. 4.5. P = 1,000,000 and A = 10^10 gives 28, which no real shape can have.
+
+## 5. On which side of a centre a place lies (295)
+
+**Input.** Four cells: longitude and latitude of the centre, then those of the place. `axis` = `centre` or `single`.
+
+**Rule.** The place is north when its latitude is larger than that of the centre and south when it is smaller, east when its longitude is larger and west when it is smaller. The answer is
+
+| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| centre | north | north east | east | south east | south | south west | west | north west |
+
+When only one of the two is equal, the answer is 0 with `centre`, and 1, 3, 5 or 7 with `single`. The figure names the four cells in the order of the input. The date line is not crossed: 179 degrees is east of -179.
+
+**CHOICE, `axis`.** *Code*: `centre`. A place exactly north of the centre is then "centre", however far it is. We recommend `single`.
+
+**CHOICE, the centre.** *Code*: that of the first part of the tehsil. We recommend that of the whole outline, from [native/zones](../../../native/zones/README.md), rounded to 10^-9 degree.
+
+**Examples.** The centre is (78, 13) degrees. 5.1. One unit west and north: 8. East and north: 2. East and south: 4. West and south: 6. 5.2. One unit east only, one unit south only, and the centre itself: 3, 5, 0 with `single` and 0, 0, 0 with `centre`. 5.3. The longitude of the centre blank and that of the place without a line: blank.
+
+## 6. The largest features (296)
+
+**Input.** `areas`, absent or a list of up to 1,000,000 cells, one for each feature. `least`, an area. `top`, from 0 to 1,000,000.
+
+**Rule.** A feature is *large* when its area is known and at least `least`. The large ones are put in order by area, the largest first. Of equal areas the one that is earlier in the list comes first. The answer has the first `top` of them, or all when there are fewer.
+
+**Answer.** The number of features, of large ones and of those with a missing area. The places of the chosen ones in the list, counted from 1. `cut`: 1 when `top` is at least 1 and the last chosen one has the same area as the first one left out, and 0 otherwise. With an absent list all of them are `M`, no layer, and no place is given.
+
+A feature that is twice in the list is two features. Joining the pieces of one water body comes before this.
+
+**CHOICE, `least` and `top`.** *Code*: 1 ha for water bodies, and the first 5 in the watershed report. The tehsil report has all, in the order of the file. For forests both reports name the first in the file, and not the largest.
+
+**Examples.** Areas in hundredths of a hectare: 300, 100, 99, 300, blank, 300, 500. 6.1. `least` = 100, `top` = 2: 7, 5 and 1; places 7, 1; `cut` = 1, as two more have 300. 6.2. `top` = 5: places 7, 1, 4, 6, 2; `cut` = 0. 6.3. `least` = 101, `top` = 9: places 7, 1, 4, 6. 6.4. Empty: 0, 0, 0, no place, `cut` = 0. Absent: `M`, no layer. 6.5. `top` = 0: 7, 5, 1, no place, `cut` = 0.
+
+## 7. Mix of landforms (298)
+
+**Input.** Two lists of exactly five cells with a share: those of the watershed and those of the tehsil. Their order is plains, ridges, slopes, valleys, hill slopes, numbered 1 to 5. `on` = `distance` or `divergence`. `limit`, from 0 to 1,000 thousandths, in the code 100.
+
+**Rule.** Divide each list by its sum, which gives p₁ … p₅ and q₁ … q₅. Let mᵢ = (pᵢ + qᵢ) / 2 and
+
+D = ½ · Σ pᵢ · ln(pᵢ / mᵢ) + ½ · Σ qᵢ · ln(qᵢ / mᵢ)
+
+with the natural logarithm, and 0 for a term with pᵢ = 0 or qᵢ = 0. D is from 0 to ln 2, about 0.6931. With t = `limit` / 1,000 the mixes *differ* when D > t² (`distance`), or D > t (`divergence`).
+
+This is decided over the real numbers. For t > 0 there is no tie: D is the logarithm of a fraction divided by a whole number, and the logarithm of a fraction other than 1 is never a fraction. For t = 0 the mixes differ exactly when p and q are not the same.
+
+*Differ* names the five cells of the watershed and then those of the tehsil. It has no answer when one of the two sums is 0.
+
+**The two largest.** For each list: the number of the landform with the largest share, that of the second one, and how many of the five have the same share as the largest. Of equal shares the smaller number comes first. These three name the five cells of their own list only, and have no answer when its sum is 0.
+
+**CHOICE, `on`.** *Code*: `distance`, the root of the divergence, with the comment "Divergence Test". In Chintamani 48 of 114 watersheds differ with `distance`, and none with `divergence` ([#957](https://github.com/fplaunchpad/core-stack-backend/issues/957)).
+
+**CHOICE, the tehsil.** *Code*: the mean of its watersheds weighted by area, with the watershed itself in it. [native/village_records](../../../native/village_records/README.md) gives this mean.
+
+**Examples.** Shares in percent, those not written are 0. `limit` = 100.
+
+| | Watershed; tehsil | Answer |
+|---|---|---|
+| 7.1 | 57, 43; 43, 57 | D = 0.0098: does not differ. 58, 42; 43, 57: D = 0.0113, differs. 60, 40; 40, 60: D = 0.0201, differs, but not with `divergence` |
+| 7.2 | 100; 0, 100 | D = ln 2. With `divergence` it differs with `limit` = 693, and not with 694 |
+| 7.3 | 30, 70; 15, 35, `limit` = 0 | the same mix: does not differ. 30, 70; 31, 69 differs |
+| 7.4 | largest, second, how many | 40, 40, 20: 1, 2, 2. 20, 30, 50: 3, 2, 1. 30, 10, 30, 30: 1, 3, 3. 0, 100: 2, 1, 1 |
+| 7.5 | 50, no line, blank; all 0 | *differ*: no line. The three of the watershed: no line. Those of the tehsil: no answer |
+
+## 8. Parts of an area, their sum and the rest (302, 304)
+
+**Input.** `parts`, a list of 1 to 100 cells with an area. `whole`, a cell with an area. `op`, and `limit`, from 0 to 10^16 cm².
+
+**Rule.** Let s be the sum of the parts and T the whole.
+
+| Figure | Value | Names |
+|---|---|---|
+| sum | s | the parts |
+| alert | 1 when `s op limit`, otherwise 0 | the parts |
+| rest | T - s, and 0 when this is below 0 | the parts, then `whole` |
+| over | 1 when s > T, otherwise 0 | the parts, then `whole` |
+| share of each part x | R(1,000,000 · x, T) | the part, then `whole` |
+| share of the sum | R(1,000,000 · s, T) | the parts, then `whole` |
+| share of the rest | R(1,000,000 · rest, T) | the parts, then `whole` |
+
+The three kinds of share have no answer when T = 0. The rounded shares need not add up to 1,000,000.
+
+**CHOICE, `limit`.** *Code*, all from no source: ≥ 20 ha for loss of farmland and of trees and for built-up land in a watershed, ≥ 50 and ≥ 100 ha for the strength of the words, > 50 ha for lost trees in the tehsil report.
+
+**CHOICE, the rest.** *Code*: for crops 100 percent minus the rounded sum of the shares, which can be below 0; for farmland that did not get worse the difference, cut at 0. Here it is cut at 0 for both, and `over` says so.
+
+**Examples.** Whole numbers of any one unit. `op` is `≥` and `limit` = 20.
+
+| | Parts; whole | Answer |
+|---|---|---|
+| 8.1 | 10, 20, 5; 60 | sum 35, alert 1, rest 25, over 0; shares 166,667, 333,333, 83,333; of the sum 583,333; of the rest 416,667 |
+| 8.2 | 10, 15; 20 | sum 25, alert 1, rest 0, over 1; 500,000, 750,000; 1,250,000; 0 |
+| 8.3 | 19, 20 or 21; 100 | alert 0, 1, 1. With `>` 0, 0, 1 |
+| 8.4 | blank, 5, no line; 20 | the second share is 250,000. The third is `M`, no line. All others are `M`, blank |
+| 8.5 | 10, blank; no line | both shares `M`: no line, blank. All others blank |
+| 8.6 | 10, 15; no line | sum 25, alert 1. All others no line |
+| 8.7 | 0; 0 | sum 0, alert 0, rest 0, over 0, shares no answer. 3; 0: sum 3, alert 0, rest 0, over 1, shares no answer |
+| 8.8 | 1, 1; 3 | 333,333, 333,333; of the sum 666,667; of the rest 333,333 |
+
+## 9. Drought years beside other years (303, 306, 308)
+
+**Input.** `lines`, a list of 0 to 200 years. Each has four cells: the weeks of moderate drought, those of severe drought, and two amounts `a` and `b`. `weeks`, from 0 to 100, in the code 5. `edge` = `at_least` or `above`. `gaps`. `limit`, from 0 to 10^14 in the unit of `a`. `ratio` = `sums` or `years`. `on` = `percent` or `amount`. The order of the years matters only for the reasons, and the years carry no number.
+
+**Groups.** A year whose two numbers of weeks are known is a *drought year* when their sum is at least `weeks` (`at_least`) or above it (`above`), and an *other year* otherwise. A year with one or both missing is in no group.
+
+**Figures of a group.** Each has a set of columns, `a`, or `b`, or both. A year of the group is *used* by a figure when its cells in these columns are known. Sums and means go over the used years.
+
+| Figure | Columns | Value |
+|---|---|---|
+| mean of `a`; sign | `a` | R(Σa, number); and 1, 0 or -1 as Σa is above, equal to or below 0 |
+| mean of `b` | `b` | R(Σb, number) |
+| part | `a`, `b` | with `sums` R(1,000,000 · Σb, Σa), no answer when Σa ≤ 0. With `years` 1,000,000 times the mean of b / a over the used years with a > 0, nearest, no answer when there is none |
+| drop | `a`, `b` | R(1,000,000 · (Σa - Σb), Σa), no answer when Σa ≤ 0 |
+
+Reasons, in this order:
+
+1. With `strict`, when a number of weeks is missing in any year, every figure of both groups is `M` with the reason of the first one. The order is year by year, moderate before severe.
+2. The cells of the figure's columns in the years of the group, year by year, `a` before `b`, by `gaps`. With `skip` a year is left out when one of them is missing, and the figure is `M` with the first missing reason when no year is left.
+3. No answer, when the group has no year or the table says so.
+
+**The groups beside each other.** The first three name the mean of `a` in the drought years and then that in the other years. Let e be the exact mean of the other years minus that of the drought years.
+
+- less = R(e, 1)
+- strong = 1 when e > `limit`, otherwise 0
+- percent = R(1,000,000 · e, mean of the other years), no answer when this mean is not above 0
+- harder = 1, 0 or -1: with `percent` as the drop in drought years is larger than, equal to or smaller than that in other years; with `amount` the same for Σ(a - b) divided by the number of used years. All exact. It names the drought years first.
+
+**Answer.** The number of years in no group. For each group the number of its years, and each figure with the number of years it uses. Then less, strong, percent and harder.
+
+**Uses.** `a` = cropping intensity, `limit` = 0.2 (303). `a` = water surface in kharif and `b` in rabi, for percent, drop and harder (306). `a` = rain and `b` = runoff, for the means and part (308). `a` = change of groundwater over the three seasons, added strictly before, for the mean and its sign (308). A column that is not used is given as 0 in every year.
+
+**CHOICE, `edge`.** *Code*: `at_least` in the watershed report, and both in the tehsil report ([#218](https://github.com/fplaunchpad/core-stack-backend/issues/218)). We recommend `at_least`.
+
+**CHOICE, a year without weeks of drought.** *Code*: a year that is not a drought year, so it is named among the "good rainfall years".
+
+**CHOICE, `ratio`.** *Code*: `years`, where a year without rain adds 0 and counts. We recommend `sums`, which is the part of all the rain.
+
+**CHOICE, `on`.** *Code*: `percent`, but total hectares when the water surface rises, whatever the numbers of years ([#86](https://github.com/fplaunchpad/core-stack-backend/issues/86)).
+
+**CHOICE, a mean change of 0.** *Code*: "positive" in drought years and "negative" in other years. Here the sign is 0.
+
+**Examples.** Lines are moderate, severe, `a`, `b`. `weeks` = 5, `at_least`, `strict`, `limit` = 200, `sums` and `percent`, unless said. L is (3, 2, 1000, 500), (4, 0, 1200, 900), (0, 0, 1300, 800).
+
+| | Input | Answer |
+|---|---|---|
+| 9.1 | L | 1 drought year, mean 1000, and 2 other years, mean 1250. less 250, strong 1, percent 200,000 |
+| 9.2 | L, `limit` 249, 250, 251 | strong 1, 0, 0 |
+| 9.3 | L | part 500,000 and 680,000. With `years` 500,000 and 682,692 |
+| 9.4 | L | drop 500,000 and 320,000, harder 1 |
+| 9.5 | L, `above` | no drought year, so its figures have no answer, nor have less, strong, percent and harder. Mean of the 3 other years 1167 |
+| 9.6 | (8, 0, 100, 50), (0, 0, 200, 120) | harder 1. With `amount` -1: 50 is less than 80 |
+| 9.7 | L and (1, blank, 9, 9) | all figures `M`, blank. With `skip` as in 9.1, and 1 year in no group |
+| 9.8 | L, but `a` of the second year without a line | drought years 1000. Other years: mean of `a` `M`, no line; mean of `b` 850. With `skip` the mean of `a` is 1300, from 1 year |
+| 9.9 | (0, 0, 0, 10), (0, 0, 100, 50) | part of the other years 600,000. With `years` 500,000, from the second alone |
+| 9.10 | (0, 0, 0, 0) | part of the other years: no answer, with both `ratio` |
+| 9.11 | two other years with `a` = -3, 2; -2, 2; 0, 1 | sign -1, 0, 1. The first mean is R(-1, 2) = 0, and its sign is -1 |
+
+## 10. State of the groundwater, and how much is extracted (307, 311)
+
+**Input.** Four cells. `balance`, an amount: the sum or the mean over the years of the yearly change. `trend` of the groundwater, -1, 0 or 1. `aquifer`, 0 hard rock or 1 alluvium. `stage`, the class of extraction: 0 safe, 1 semi-critical, 2 critical, 3 over-exploited, 4 not assessed. `zero` = `plus` or `own`. `flat` = `falling` or `own`. The trend is that of [native/indicators](../../../native/indicators/README.md), which gives none for fewer than five years.
+
+**State.** It names `balance`, then `trend`.
+
+| | trend 1, improves | 0, no trend | -1, gets worse |
+|---|---|---|---|
+| balance above 0 | 1 | 2 | 3 |
+| balance 0 | 4 | 5 | 6 |
+| balance below 0 | 7 | 8 | 9 |
+
+With `zero` = `plus` a balance of 0 is read in the first row. With `flat` = `falling` a trend of 0 is read in the last column.
+
+**Extraction.** It names `aquifer`. For hard rock it is 0, no text, whatever `stage` is. For alluvium it names `stage` too: 1, 2, 3, 4 for the classes 0 to 3, and no answer for class 4. In words: 1 up to 70 percent of the recharge, 2 above 70 and up to 90, 3 above 90 and up to 100, 4 above 100.
+
+**CHOICE, `zero` and `flat`.** *Code*: `plus` and `falling`. The second says "worsening" where no trend was found ([#50](https://github.com/fplaunchpad/core-stack-backend/issues/50)). We recommend `own` for both.
+
+**CHOICE, classes that are not known.** *Code*: every name other than `Safe`, `Semi-Critical` and `Critical` has "extraction exceeds recharge", with areas not assessed, blank ones, and the spelling `Semi Critical` of the layers of 2025.
+
+**Examples.** 10.1. `own` and `own`, balance 1, 0, -1 each with trend 1, 0, -1: the states 1 to 9 in order. 10.2. The same with `plus` and `falling`: 1, 3, 3, 1, 3, 3, 7, 9, 9. 10.3. A balance of 5 and a trend without an answer: `M`, no answer. 10.4. Alluvium with the classes 0 to 3: 1, 2, 3, 4. Class 4: no answer. Blank: blank. Hard rock with class 3 or a blank: 0. `aquifer` without a line and `stage` blank: no line.
+
+## 11. The latest year with figures (310)
+
+**Input.** For each of `W` watersheds (1 to 100,000), `F` columns (1 to 20) and `Y` years (1 to 100, in order of time) a cell with an amount. `w`, the watershed that is asked for, from 1 to `W`. `filled` = `nonzero` or `known`. `years` = `own` or `common`. `sums`, up to 20 lists of numbers of columns, each with at least one number from 1 to `F` and none twice.
+
+**Rule.** A column is *filled* in a year when one of the `W` watersheds has a known value there, which with `nonzero` has to be other than 0. The year of a column is
+
+- with `own`, the last one in which it is filled,
+- with `common`, for all columns the last one in which every column is filled.
+
+The figure of a column is the cell of `w` in the year of the column. It can be missing, with its own reason. When there is no such year, it is `M`: no layer when all cells of the column have reason 1, and no answer otherwise. A sum adds the figures of its columns and names them in the order of its list.
+
+**Answer.** For each column the place of its year from 1 on, 0 when there is none, and its figure. The sums.
+
+**Uses.** Columns: 1 single crop in kharif, 2 single crop outside kharif, 3 double, 4 triple. Kharif crops are 1 + 3 + 4, rabi crops 2 + 3 + 4 and zaid crops 4. Water surface, rain, evapotranspiration and runoff of each season are columns without a sum.
+
+**CHOICE, `years` and `filled`.** *Code*: `own` and `nonzero`, and a missing value is 0. A tehsil without triple crops in the last year gets those of an older one, added to the double crops of the last ([#405](https://github.com/fplaunchpad/core-stack-backend/issues/405)). We recommend `common` and `known`.
+
+**Examples.** Two watersheds, two columns, three years. T is column 1: 30, 40, 50 and column 2: 30, 20, 0 for watershed 1; 5, 5, 5 and 0, 0, 0 for watershed 2.
+
+| | Input | Answer |
+|---|---|---|
+| 11.1 | T, `w` = 1, sum of 1 and 2, `nonzero`, `own` | year 3 with 50, year 2 with 20, sum 70, which was the case in no year |
+| 11.2 | the same with `known` | 50 and 0, both year 3, sum 50 |
+| 11.3 | the same with `nonzero` and `common` | 40 and 20, both year 2, sum 60 |
+| 11.4 | `w` = 2, `nonzero`, `own` | year 3 with 5, year 2 with 0 |
+| 11.5 | column 1: 30, 40, blank and 5, 5, blank; column 2: 30, blank, blank and 3, 6, blank; `w` = 1, `known`, `common` | year 2: 40 and `M`, blank. Sum `M`, blank |
+| 11.6 | one watershed, one column: no layer, no layer; no layer, blank; 0, 0 with `nonzero` | year 0 each time; no layer; no answer; no answer |
+
+## 12. A table of patterns with conditions (315, with 311 and 316)
+
+**Input.** `W` watersheds (0 to 100,000) and `F` *figures* (1 to 1,000). A figure is for each watershed one of two kinds, the same for all watersheds:
+
+- `one`: a single cell,
+- `any`: absent with a reason from 1 to 5, or a list of 0 to 10,000 cells, one for each village.
+
+A known value here is a fraction a / b, with a from -10^300 to 10^300 and b from 1 to 10^300. It need not be in lowest terms.
+
+The *table* is a list of 0 to 100 patterns. A pattern has `counted`, 0 or 1, and 1 to 20 conditions. A condition is the number of a figure from 1 to `F`, an `op`, and a limit, a fraction with the same ranges. `unknown` = `open` or `fails`.
+
+**A condition** has one of three states for a watershed.
+
+- On a figure of the kind `one`: it *holds* when the cell is known and `value op limit` is true, and *fails* when it is known and this is false. When the cell is missing it is *unknown*, with its reason.
+- On a figure of the kind `any`: it *holds* when a known cell of the list makes it true. Otherwise it is *unknown* when a cell is missing, with the reason of the first missing one, and *fails* when none is. So it fails for an empty list. An absent list is unknown, with its reason.
+
+With `unknown` = `fails`, a condition that would be unknown fails.
+
+**A pattern** *fails* when one of its conditions fails, even if others are unknown. Otherwise it is *unknown* when one is unknown, with the reason of the first of these in the order of the table. Otherwise it *holds*.
+
+Equality is that of fractions: 1/2 and 2/4 are equal. A condition can come twice in a pattern, and a pattern twice in the table. Each counts for itself.
+
+**Answer.** For each watershed:
+
+- for each pattern 1, 0, or `M` with a reason, and the number of its conditions that hold;
+- the *intensity*: how many patterns with `counted` = 1 hold;
+- how many patterns with `counted` = 1 are unknown. The true intensity is from the first number to the sum of both.
+
+**The published table**, as data. 1 ha is 10^8 cm². The percents and weeks are the limits as they stand.
+
+| Pattern | `counted` | Figure | Condition | Where the figure comes from |
+|---|---|---|---|---|
+| groundwater stress | 1 | code of the class of extraction, 0 for safe | ≠ 0 | [rule of the indicators](../report_indicators/rule_1.md), section 5 |
+| | | trend of the groundwater | = -1 | native/indicators |
+| drought | 1 | years with at least 5 weeks of moderate and severe drought | ≥ 2 | section 3 |
+| | | mean length of the dry spell of each year, in weeks | ≥ 2 | mean of the known years |
+| irrigation risk | 1 | share of the water surface that is there in rabi: mean over the years with water of rabi / whole | < 30/100 | mean of fractions |
+| | | trend of the whole water surface | = -1 | native/indicators |
+| low yield | 1 | farmland turned barren and to scrub | > 30 ha | section 8 |
+| | | area where the number of crops changed | > 30 ha | the layer |
+| forest loss | 1 | area of trees lost | > 50 ha | the layer |
+| mining | 1 | number of mines | ≥ 1 | the layer |
+| castes and tribes | 0 | share of scheduled castes in each village (`any`) | > 17 percent | the layer |
+| | | share of scheduled tribes in each village (`any`) | > 33 percent | the layer |
+| few works | 0 | number of works of all seven kinds and years | < 100 | the layer |
+
+The figure for irrigation is exact, not rounded: a mean of 29.999 percent is below 30. For figure and limit in different units multiply the limit: 30 ha is 3,000,000,000 cm².
+
+**CHOICE, areas that are not assessed.** *Code*: they are not safe, so under stress, and so is a blank class ([#224](https://github.com/fplaunchpad/core-stack-backend/issues/224)). To leave class 4 out, add a third condition ≠ 4, or give the cell as missing, blank. We recommend the second, as the state is then unknown.
+
+**CHOICE, `unknown`.** *Code*: `fails`, apart from the blank class. Then "no stress" and "nobody looked" are the same.
+
+**CHOICE, the two conditions on castes and tribes.** *Code*: one village above 17 percent and one above 33, which can be two villages.
+
+**CHOICE, how many figures of a trend are enough.** *Code*: three. With three or four values the test can find no trend, whatever they are, so the state is *fails* where with native/indicators it is *unknown*.
+
+**Half of a pattern.** *Code* gives 0.5 for each of the two conditions of stress and of irrigation risk. This is the number of conditions that hold, divided by 2.
+
+**Examples.** The table is the published one, with the figures in its order, 13 in all, areas in hectares and shares in percent, except that of water, which is a fraction.
+
+| | Figures | Patterns; conditions that hold; intensity; unknown |
+|---|---|---|
+| 12.1 | 1, -1; 2, 2; 299/1000, -1; 31, 30; 51; 0; (10, 18), (34, 5); 99 | 1, 1, 1, 0, 1, 0, 1, 1; 2, 2, 2, 1, 1, 0, 2, 1; 4; 0 |
+| 12.2 | blank, -1; 1, blank; 3/10, no answer; no line, 31; 50; 1; (blank, 17), (blank, 34); no layer | blank, 0, 0, no line, 0, 1, blank, no layer; 1, 0, 0, 1, 0, 1, 1, 0; 1; 2 |
+| 12.3 | 4, -1; 2, blank; no answer, 0; 31, 31; blank; no layer; empty list, absent with no layer; 100 | 1, blank, 0, 1, blank, no layer, 0, 0; 2, 1, 0, 2, 0, 0, 0, 0; 2; 3 |
+| 12.4 | those of 12.2 with `fails` | 0, 0, 0, 0, 0, 1, 0, 0; as in 12.2; 1; 0 |
+
+12.5. One condition with the limit 5 and the values 4, 5, 6: `=` 0, 1, 0; `≠` 1, 0, 1; `>` 0, 0, 1; `<` 1, 0, 0; `≥` 0, 1, 1; `≤` 1, 1, 0. 12.6. `any` with `> 5`: (blank, 6) holds; (blank, 5, no line) is unknown, blank; the empty list fails; absent with no line is unknown, no line; (5) fails.
+
+## 13. What is refused
+
+A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer, such as `quorum` when only the count is wanted, `stage` with hard rock, `limit` with an absent list, or a figure of section 12 that no condition names. The inputs of other sections are not.
+
+1. *Argument*: an argument that is not one of those named, or outside the range that its section gives. Arguments are all inputs that are not cells: names, `limit`, `quorum`, `weeks`, `least`, `top`, `w`, the columns of `sums`, and the table of section 12 with its limits, its `counted` and the numbers of figures.
+2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y` and the number of `sums`, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
+3. *Range*: a cell whose reason is not from 0 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
+
+So a member of 10^14 + 1 is *Range*, and with a quorum of 2/1 beside it *Argument*. No part at all and a `limit` of -1 is *Argument*, and with a `limit` of 20 *Size*. One landform instead of five is *Size*. A `stage` of 5 is *Range*, also with hard rock. A P of 10^10 with an A of 10^14 is accepted, and a P of -1 is *Range*. In section 5 a latitude of 90 degrees and one unit is *Range*, also when the longitude is missing. In section 11 `w` = 3 with `W` = 2 is *Argument*, and so is any `w` with `W` = 0.
+
+## 14. What a reader of the figures has to look at
+
+1. **Share of falling water bodies (305).** One of two bodies is 50 percent. The number of bodies should stand beside it. Bodies that cross a boundary, often the largest, are left out by the code ([#44](https://github.com/fplaunchpad/core-stack-backend/issues/44)).
+2. **Sums of a tehsil** add watersheds that reach into the next tehsil ([#1024](https://github.com/fplaunchpad/core-stack-backend/issues/1024)).
+3. **Compactness (309).** A finer outline has a longer perimeter, so watersheds from two sources do not compare. Outlines along pixels are longer by up to 41 percent than smooth ones. A value below 100 shows that perimeter and area are not of the same shape.
+4. **Position (295)** says nothing of the distance, and the centre of a bent tehsil can lie outside it.
+5. **The largest features (296).** One lake that the map has in three pieces is three features, and each can fall below `least`.
+6. **Landforms (298).** "Differs" depends on the choice of `on` alone in 48 of the 114 watersheds of Chintamani. The tehsil has the watershed in it, so the only one of a tehsil never differs.
+7. **Plains and slopes (299, 301).** In Chintamani 5 of 114 watersheds have figures for slopes. A mean "of the tehsil" over slopes has to say that it is that of 5 watersheds, with 4.13 percent of the area. Valleys, ridges and hill slopes are in neither: half of the watersheds have 7.6 percent or more of their land there, and one 30.0 percent. The barren share of plains and slopes together takes this rest as not barren.
+8. **Change of land cover (302).** The parts are transitions between two dates, so land that was lost and came back is not seen. A limit in hectares marks a large watershed sooner than a small one: 20 ha is 5 percent of 400 ha and 0.4 percent of 5,000 ha. Shrubs that became trees are in a sum called degradation ([#961](https://github.com/fplaunchpad/core-stack-backend/issues/961)).
+9. **Crops of a year (304)** are shares of the land that was cropped in any year, not of the watershed. In the first years the rest can be land that was not yet farmed.
+10. **Drought years (303, 306, 308).** With 1 drought year among 9 the contrast is the difference of that year, whatever its cause. The numbers of years should stand beside it. A drought year here is one with weeks of drought in the monsoon, not one with little rain, so "bad rainfall years" can have more rain than the others. The sheet has 0 weeks where a watershed has no labels ([#39](https://github.com/fplaunchpad/core-stack-backend/issues/39)), so give such a year as missing.
+11. **State of the groundwater (307).** The balance comes from rain, runoff and evapotranspiration, and pumping is not measured. "Over-extraction" is an explanation that the figures do not contain. A balance above 0 with a falling trend means that the gain gets smaller only when the trend is that of the yearly change. When it is that of the level, the two contradict each other. The level of the sheets starts again from 0 each year ([#42](https://github.com/fplaunchpad/core-stack-backend/issues/42)), so its trend is that of the change.
+12. **Extraction (311)** is assessed for a block of land as a whole and copied to each watershed in it, so all watersheds of a tehsil can have the same class. Without a mapped aquifer the sheet says alluvium ([#1015](https://github.com/fplaunchpad/core-stack-backend/issues/1015)).
+13. **The latest year (310)** can differ between tehsils and, with `own`, between two columns of one table. The year belongs next to the figure.
+14. **Patterns (315).** The intensity adds things that are not alike, and drought weeks and dry spells come from the same rain. An intensity of 1 with 3 unknown patterns can be 4. For the patterns with several figures for the same thing, meeting the limit by 0.01 and by 100 is the same. Low yield also counts land that went to more crops in a year ([#138](https://github.com/fplaunchpad/core-stack-backend/issues/138)).
+15. **Castes and tribes (315).** In the census layers a village with 0 people is often one without data. Its shares are then 0 and "known", so the pattern fails where it should be unknown. Give such villages as missing.
+16. **Few works (315).** 0 works can mean that the layer has none for this watershed, or that its villages could not be found on the map. The layer of Chintamani holds the works of the whole district ([#1026](https://github.com/fplaunchpad/core-stack-backend/issues/1026)), so its sums over the layer are not those of the tehsil. The limit of 100 is for all years together, so it is easier to pass each year.
+17. **Water in rabi (316).** The mean gives a year with 0.1 ha of water the same weight as one with 100 ha. A year without any water is left out, so the driest years do not count at all.
+18. **Weighted weeks (312)**, (mild + 2 · moderate + 3 · severe) / 6, are not a number of weeks: 6 weeks of severe drought are 3.
+19. **Matched area and incidence (317)** are weighted by the land cropped in any year, and the incidence of each year is taken over watersheds that were chosen for having drought often. It is above that of the tehsil by construction.

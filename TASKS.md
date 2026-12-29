@@ -42,8 +42,8 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Repair after the second review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
-- Repair after the first review: [places: watersheds of a tehsil, facilities and distances](native/places/README.md), 5 calculations, proved.
-- Proofs of both rules: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.
+- Second review: [places: watersheds of a tehsil, facilities and distances](native/places/README.md), 5 calculations, proved.
+- Proofs of both rules: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. The 40 calculations after these are the figures in the texts of the reports: the [rule for the village and planning reports](experiments/coverage/report_texts/rule_2.md) is written and so is [that for the watershed and tehsil reports](experiments/coverage/report_texts/rule_1.md); the second programs are being written.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
