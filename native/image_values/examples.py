@@ -1,0 +1,175 @@
+"""The examples of the rule and others at the ends of each range, with answers worked out from the words, and questions made by chance with the answers of
+model.py. examples.py PROGRAM runs them all. Each stands as [case(name, question, answer)]; M is missing."""
+import pathlib, random, subprocess, sys, tempfile
+from decimal import Decimal, localcontext
+from fractions import Fraction
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import model
+asked = []; group = ''; M = None; G, T = 10 ** 9, 10 ** 12
+def text(l): return ' '.join('M' if v is None else str(v) for v in l)
+def case(name, question, *answer): asked.append((group, name, text(question), text(answer)))
+def flat(l): return [v for x in l for v in x]
+
+# {1 The formats, one function for each question}
+def test(v, mask, *allowed): return [v, mask, len(allowed or (0,)), *(allowed or (0,))]
+def forth(m, c, d): return [0, m, c, d]
+def back(m, c, d): return [1, m, c, d]
+def band(x, *lines, lim=None): return [x, len(lines), *flat(lines), *([0] if lim is None else [1, *lim])]
+def clear(*tests): return [1, len(tests), *flat(tests)]
+def value(b, a=10 ** 6, under=1): return [2, a, under, *b]
+DIFFERENCE, SOIL, MODIFIED, KERNEL = 1, 2, 3, 4
+def index(kind, p, q, *tests, use=0, zero=0, a=10 ** 6, b=1): return [3, kind, use, zero, a, b, len(tests), *flat(tests), *(v for x in (p, q) for v in (x if isinstance(x, list) else band(x)))]
+def total(bands, *tests, use=0, a=10 ** 6, b=1, plus=0, over=1): return [4, use, a, b, plus, over, len(tests), *flat(tests), len(bands), *(v for w, x in bands for v in (w, *(x if isinstance(x, list) else band(x))))]
+NOTHING, SIZE, TEST, VALUE, LINE, LIMITS, WEIGHT, SCALE = 2, *range(11, 18)
+UNIT4 = forth(1, 0, 10_000); UNIT6 = forth(1, 0, 10 ** 6); REFLECT = forth(275, -2 * 10 ** 6, 10 ** 7); HEAT = forth(341_802, 14_900_000_000, 10 ** 8); HUNDREDTHS = forth(1, 0, 100); HALVES = forth(1, 0, 2); ONE = (0, 1, 1)
+OLI = {'red': (101_991, -210, 100_000), 'near': (114_061, -1_630, 100_000)}; MSI = {'red': (105_681, -240, 100_000), 'near': (100_450, -760, 100_000)}
+def L(x, *more, lim=None): return band(x, REFLECT, *more, lim=lim)
+
+def words():
+    """The examples of the rule, by their numbers there."""
+    global group; group = 'of the rule'
+    for v, w in ((8, (0, 0)), (16, (2, 16)), (24, (2, 16))): case(f'1 mask 16, {v}', clear(test(v, 16)), 0, *w)
+    for v, w in ((8, (2, 8)), (16, (2, 16)), (24, (2, 24)), (7, (0, 0)), (32, (0, 0))): case(f'1 mask 24, {v}', clear(test(v, 24)), 0, *w)
+    for v, w in ((64, (0, 0)), (128, (0, 0)), (32, (2, 32))): case(f'2 mask 63, {v}', clear(test(v, 63)), 0, *w)
+    for v in (0, 1, 65_535): case(f'2 mask 0, {v}', clear(test(v, 0)), 0, 0, 0)
+    case('2 mask 0, missing', clear(test(M, 0)), 0, 1, M)
+    for allowed in ((0, 3), (3, 0, 3)):
+        for v, w in ((0, (0, 0)), (3, (0, 3)), (8, (0, 0)), (1, (2, 1)), (2, (2, 2)), (4, (2, 4)), (1024, (2, 1024)), (1027, (2, 1027)), (65_535, (2, 1031))): case(f'3 {v}', clear(test(v, 1031, *allowed)), 0, *w)
+    case('4', clear(test(M, 24), test(8, 24)), 0, 1, M, 8); case('4 other order', clear(test(8, 24), test(M, 24)), 0, 1, 8, M); case('4 no test', clear(), 0, 0)
+    for x, w in ((9000, 47_500), (20_000, 350_000), (0, -200_000)): case(f'5 {x}', value(L(x)), 0, w, 0)
+    for x, w in ((7272, (M, 4)), (7273, (8, 0)), (43_636, (999_990, 0)), (43_637, (M, 4))): case(f'6 {x}', value(L(x, lim=ONE)), 0, *w)
+    for x, w in ((0, (0, 0)), (1, (10 ** 6, 0)), (2, (M, 4)), (-1, (M, 4))): case(f'7 {x}', value(band(x, lim=ONE)), 0, *w)
+    o, n = OLI['red'], OLI['near']; case('8', value(band(1, forth(*o))), 0, 1_017_810, 0); case('8 and back', value(band(1, forth(*o), back(*o))), 0, 10 ** 6, 0)
+    case('9 forth', value(L(20_000, forth(*n))), 0, 382_914, 0); case('9 back', value(L(20_000, back(*n))), 0, 321_144, 0); case('10', value(band(44_000, HEAT), 1000), 0, 299_393, 0); case('11', value(band(M)), 0, M, 3); case('11 limits', value(L(M, lim=ONE)), 0, M, 3)
+    for p, q, w in ((3, 1, 500_000), (1, 3, -500_000), (0, 5, -10 ** 6), (2, 1, 333_333)): case(f'12 {p} {q}', index(1, p, q), 0, w, 0)
+    case('13 zero', index(1, 0, 0, zero=1), 0, 0, 6); case('13 none', index(1, 0, 0), 0, M, 6); case('13 below', index(1, 3, -1), 0, M, 5); case('13 use', index(1, 3, -1, use=1), 0, 2 * 10 ** 6, 0); case('13 under it 0', index(1, 1, -1, use=1), 0, M, 6); case('13 missing', index(1, M, -1), 0, M, 3)
+    case('14 stored', index(1, 20_000, 9000), 0, 379_310, 0); case('14', index(1, L(20_000), L(9000)), 0, 761_006, 0)
+    case('15 forth', index(1, L(20_000, forth(*n)), L(9000, forth(*o))), 0, 784_066, 0); case('15 back', index(1, L(20_000, back(*n)), L(9000, back(*o))), 0, 736_966, 0)
+    for p, q, w, u in ((400, 500, -85_969, -22_651), (3000, 500, 726_493, 721_290)): r, i = MSI['red'], MSI['near']; case(f'16 {p}', index(1, band(p, back(*i)), band(q, back(*r))), 0, w, 0); case(f'16 {p} unit4', index(1, band(p, UNIT4, back(*i)), band(q, UNIT4, back(*r))), 0, u, 0)
+    for p, q, w in ((3, 1, 1), (1, 3, 0), (299, 101, 0), (2_999_999, 1_000_001, 0)): case(f'17 {p}', index(1, p, q, a=1), 0, w, 0)
+    case('18', index(2, L(20_000), L(9000)), 0, 505_571, 0); case('18 stored', index(2, 20_000, 9000), 0, 568_956, 0); case('18 zero', index(2, band(1, HALVES), band(-2, HALVES), use=1), 0, M, 6)
+    for p, q, w in ((1, 0, 10 ** 6), (2, 1, 438_447), (0, 3, -2 * 10 ** 6), (20_000, 9000, 549_994)): case(f'19 {p} {q}', index(3, p, q), 0, w, 0)
+    case('19', index(3, L(20_000), L(9000)), 0, 507_217, 0)
+    case('20', index(3, band(1, HALVES), 0), 0, 10 ** 6, 0); case('20 use', index(3, band(1, HALVES), -1, use=1), 0, M, 7); case('20 none', index(3, band(1, HALVES), -1), 0, M, 5)
+    for p, q, w in ((75, 25, 1), (75, 26, 0), (25, 75, 0), (25, 76, -1)): case(f'21 {p} {q}', index(3, band(p, HUNDREDTHS), band(q, HUNDREDTHS), a=1), 0, w, 0)
+    for p, q, w in ((3, 1, 244_919), (1, 3, 244_919), (1, 0, 761_594), (5, 5, 0)): case(f'22 {p} {q}', index(4, p, q), 0, w, 0)
+    case('22 zero', index(4, 0, 0, zero=1), 0, 0, 6)
+    case('23', index(4, L(20_000), L(9000)), 0, 522_033, 0); case('23 forth', index(4, L(20_000, forth(*n)), L(9000, forth(*o))), 0, 547_469, 0); case('23 back', index(4, L(20_000, back(*n)), L(9000, back(*o))), 0, 495_346, 0)
+    for p, q in ((1, 0), (3, -1), (11, -9)): case(f'24 {p} {q}', index(4, p, q, use=1, a=1, b=2), 0, 0, 0)       # The rule allows reason 8 for the last too.
+    x = (9000, 9500, 10_000, 9000, 20_000); w = (356, 130, 373, 85, 72); case('25', total([(k, L(v)) for k, v in zip(w, x)], use=1, plus=-18, over=1016), 0, 63_076, 0); case('25 stored', total(list(zip(w, x)), use=1, plus=-18, over=1016, a=1), 0, 10_211, 0)
+    case('26', total([(-2, 5)], plus=1, over=2, a=1), 0, -4, 0); case('26 missing', total([(0, M)]), 0, M, 3)
+    case('27', total([(1, M), (1, band(-1, lim=ONE))]), 0, M, 3); case('27 limits', total([(1, -1), (1, band(2, lim=ONE))]), 0, M, 4)
+    zero = test(0, 1); case('28 five tests', clear(*[zero] * 5), SIZE); case('28 none allowed', [1, 1, 0, 1, 0], SIZE); case('28 17 allowed', clear(test(0, 1, *[0] * 17)), SIZE); case('28 16 allowed', clear(test(0, 1, *[0] * 16)), 0, 0, 0); case('28 v', clear(test(65_536, 1)), TEST); case('28 mask', clear(test(0, -1)), TEST)
+    k = forth(1, 0, 1); case('29 four lines', value(band(1, k, k, k, k)), SIZE); case('29 three', value(band(1, k, k, k)), 0, 10 ** 6, 0); case('29 m', value(band(1, forth(0, 0, 1))), LINE); case('29 limits', value(band(1, lim=(1, 0, 1))), LIMITS); case('29 one limit', value(band(1, lim=(1, 1, 1))), 0, 10 ** 6, 0)
+    case('29 x', value(band(G + 1)), VALUE); case('29 no band', total([]), SIZE); case('29 nine', total([(1, 1)] * 9), SIZE); case('29 over', total([(1, 1)], over=0), WEIGHT); case('29 a', value(band(1), 0), SCALE)
+    b = back(1, 0, G); case('29 large', value(band(G, b, b, b), 1), 0, 10 ** 36, 0); case('29 with a', value(band(G, b, b, b), G), 0, 10 ** 45, 0); b = back(1, -1, G); case('29 larger', value(band(G, b, b, b), 1), 0, 10 ** 36 + 10 ** 18 + 10 ** 9 + 1, 0)
+    case('30 size', index(1, 1, 2, *[test(65_536, 1)] * 5), SIZE); case('30 size of lines', index(1, band(1, *[k] * 5), 2, test(65_536, 1)), SIZE); case('30 value', value(band(G + 1, forth(0, 0, 1))), VALUE); case('30 not clear', index(1, band(1, forth(0, 0, 1)), 2, test(1, 1)), LINE)
+
+def ends():
+    """Both ends of each range, the next number outside, and the largest numbers."""
+    global group; group = 'ends'; W = 65_535
+    def range_(name, low, high, make, no, yes=True):
+        for v, ok in ((low, 1), (high, 1), (low - 1, 0), (high + 1, 0)):
+            q = make(v); case(f'{name} {v}', q, *(model.values(q) if ok else (no,)))
+            if ok and model.values(q)[0]: raise SystemExit(f'{name} {v}')
+    whole = lambda **k: {'x': 5, 'm': 3, 'c': 4, 'd': 7, 'lo': -T, 'hi': T, 'under': 9} | k
+    def one(**k): k = whole(**k); return band(k['x'], back(k['m'], k['c'], k['d']), lim=(k['lo'], k['hi'], k['under']))
+    PARTS = (('x', -G, G, VALUE), ('m', 1, G, LINE), ('c', -T, T, LINE), ('d', 1, G, LINE), ('lo', -T, T, LIMITS), ('hi', -T, T, LIMITS), ('under', 1, G, LIMITS))
+    for name, low, high, no in PARTS:
+        for what, make in (('value', lambda b: value(b)), ('first band', lambda b: index(1, b, 2, use=1)), ('second band', lambda b: index(3, 2, b, use=1)), ('last of 8 bands', lambda b: total([(1, 1)] * 7 + [(1, b)], use=1))): range_(f'{name} of a {what}', low, high, lambda v: make(one(**{name: v} | ({'hi': T} if name == 'lo' else {}))), no)
+    for name in ('v', 'mask', 'allowed'):
+        for i in range(4):
+            def make(v, i=i): l = [test(0, 1)] * 4; l[i] = test(v, 1) if name == 'v' else test(1, v) if name == 'mask' else test(0, 1, 0, v); return l
+            range_(f'{name} of test {i + 1}', 0, W, lambda v: clear(*make(v)), TEST); range_(f'{name} of test {i + 1}, index', 0, W, lambda v: index(1, 3, 1, *make(v)), TEST); range_(f'{name} of test {i + 1}, sum', 0, W, lambda v: total([(1, 3)], *make(v)), TEST)
+    for name, low, high in (('w', -G, G), ('plus', -T, T), ('over', 1, G)): range_(name, low, high, lambda v: total([(1, 2), (v if name == 'w' else 3, 5)], **({} if name == 'w' else {name: v})), WEIGHT)
+    for name in ('a', 'b'):
+        range_(f'{name} of a value', 1, G, lambda v: value(band(5), **{'a' if name == 'a' else 'under': v}), SCALE); range_(f'{name} of a sum', 1, G, lambda v: total([(1, 5)], **{name: v}), SCALE)
+        for kind in (1, 2, 3, 4): range_(f'{name} of kind {kind}', 1, G, lambda v: index(kind, 5, 3, **{name: v}), SCALE)
+    # The largest: eight bands with three lines back, and each of the other numbers as large as it can be.
+    x = band(G, *[back(1, -T, G)] * 3); y = G ** 4 + T * (G ** 2 + G + 1); case('the largest sum', total([(G, x)] * 8, plus=T, a=G), 0, (8 * G * y + T) * G, 0); case('the smallest sum', total([(-G, x)] * 8, plus=-T, a=G), 0, -(8 * G * y + T) * G, 0)
+    case('the largest value', value(x, G), 0, y * G, 0); case('the smallest value', value(band(-G, *[back(1, T, G)] * 3), G), 0, -y * G, 0)
+    for kind in (1, 2, 3, 4):
+        for p, q in ((G, -G), (G, 1 - G), (G, 0), (0, G), (G, G), (-G, -G), (1, 0), (0, 1)):
+            for a, b in ((1, 1), (G, 1), (1, G), (G, G)): i = index(kind, p, q, use=1, a=a, b=b); case(f'kind {kind} {p} {q} {a} {b}', i, *model.values(i))
+        for l in ((G, G), (G, -G)):
+            i = index(kind, *(band(v, *[back(1, -T, G)] * 3) for v in l), use=1, a=G); case(f'kind {kind}, large lines, {l}', i, *model.values(i)); i = index(kind, *(band(v, *[back(G, -T, 1)] * 3) for v in l), use=1, a=G); case(f'kind {kind}, small lines, {l}', i, *model.values(i))
+    # Around the place where the program leaves the series: (p - q) / (p + q) of 4, and far behind it.
+    for p, q in ((5, -3), (5_000_001, -3 * 10 ** 6), (4_999_999, -3 * 10 ** 6), (50_001, -49_999), (3, -2), (201, -199), (3999, -2400), (4001, -2400)):
+        for a, b in ((G, 1), (10 ** 6, 1), (1, 2), (2, 1), (3, 2)): i = index(4, p, q, use=1, a=a, b=b); case(f'kernel {p} {q} {a} {b}', i, *model.values(i))
+    # Scales a / b with which tanh lies very close to 1/2 or 3/2, down to 10^-19: the best fractions for (k + 1/2) / tanh(x), from 80 digits of its value.
+    group = 'beside a half'
+    for n, m in ((1, 100), (1, 7), (1, 3), (1, 2), (3, 5), (2, 3), (1, 1), (4, 3), (3, 2), (2, 1), (7, 3), (5, 2), (3, 1), (7, 2), (39, 10)):
+        with localcontext() as c: c.prec = 80; e = (-2 * Decimal(n * n) / (m * m)).exp(); t = Fraction((1 - e) / (1 + e))
+        for k in (1, 3):
+            r = Fraction(k, 2) / t; h0, h1, k0, k1 = 0, 1, 1, 0
+            while r:
+                w = r.numerator // r.denominator; h0, h1, k0, k1 = h1, w * h1 + h0, k1, w * k1 + k0
+                if max(h1, k1) > G: break
+                if h1 and max(h1, k1) > 10 ** 6: i = index(4, m + n, m - n, use=1, a=h1, b=k1); case(f'tanh of ({n}/{m})^2, {h1}, {k1}', i, *model.values(i))
+                r = 1 / (r - w)
+    group = 'small'
+    for v in (M, *range(8)):
+        for m in range(8):
+            for allowed in ((0,), (1, 6)): c = clear(test(v, m, *allowed)); case(f'bits {v} {m} {allowed}', c, *model.values(c))
+    for kind in (1, 2, 3, 4):
+        for p in (M, *range(-4, 7)):
+            for q in (M, *range(-4, 7)):
+                for how in range(4): i = index(kind, band(p, HALVES), band(q, HALVES), use=how % 2, zero=how // 2, a=1 + how); case(f'kind {kind} {p} {q} {how}', i, *model.values(i))
+
+def order():
+    """Two reasons at once: each pair of refusals, each pair of reasons, and both places of each."""
+    global group; group = 'two reasons'; k = forth(1, 0, 1)
+    def all_wrong(fault):
+        """A sum in which the parts of [fault] are wrong."""
+        b = band(G + 1 if VALUE in fault else 1, forth(0, 0, 1) if LINE in fault else k, lim=(1, 0, 1) if LIMITS in fault else ONE); t = test(-1 if TEST in fault else 0, 1)
+        return total([(G + 1 if WEIGHT in fault else 1, b)] * (9 if SIZE in fault else 2), t, a=0 if SCALE in fault else 1)
+    for i in range(SIZE, SCALE + 1):
+        for j in range(i, SCALE + 1): case(f'{i} and {j}', all_wrong((i, j)), i)
+        case(f'{i} and all behind it', all_wrong(range(i, SCALE + 1)), i)
+    # Of a pixel: 1 unknown, 2 not allowed, 3 missing, 4 outside, 5 below 0, 6 under it 0.
+    bad = {3: M, 4: band(7, lim=ONE), 5: -1}
+    for i in (1, 2, 3, 4, 5):
+        for j in (3, 4, 5):
+            t = [test(M, 1)] if i == 1 else [test(1, 1)] if i == 2 else []; p = bad[i] if i > 2 else 0; q = bad[j]; w = min(i, j)
+            for kind in (1, 2, 3, 4): case(f'reasons {i} {j}, kind {kind}', index(kind, p, q, *t), 0, M, w); case(f'reasons {j} {i}, kind {kind}', index(kind, q, p, *t, zero=1), 0, M, w)
+            case(f'reasons {i} {j}, sum', total([(0, p), (1, q)], *t), 0, M, w); case(f'reasons {j} {i}, sum', total([(1, q), (0, 1), (5, p)], *t), 0, M, w)
+    case('1 behind 2', clear(test(1, 1), test(M, 1)), 0, 1, 1, M); case('below 0 and the sum 0', index(1, 1, -1), 0, M, 5); case('unknown, sum', total([(1, 2)], test(1, 1), test(M, 0)), 0, M, 1)
+    group = 'no question'
+    for q in ([], [0], [5], [M], [1], [1, M], [1, -1], [1, 1], [1, 1, 5, 1], [1, 1, 5, 1, 2, 0], [1, 1, 5, 1, -1], [1, 0, 0], [1, 1, 5, M, 1, 0], [1, 1, 5, 1, 1, M], [2, 1, 1], [2, 1, 1, 5], [2, 1, 1, 5, 0], [2, 1, 1, 5, 0, 2], [2, 1, 1, 5, 0, 0, 0], [2, 1, 1, 5, -1, 0], [2, 1, 1, 5, 1, 2, 1, 1, 1, 0], [2, 1, 1, 5, 1, -1, 1, 1, 1, 0],
+              [2, 1, 1, 5, 1, 0, 1, 1, 0], [2, 1, 1, 5, 0, 1, 0, 1], [2, 1, 1, 5, 0, 1, 0, 1, M], [2, M, 1, 5, 0, 0], [3, 0, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 5, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 2, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 0, 2, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 0, -1, 1, 1, 0, 1, 0, 0, 2, 0, 0],
+              [3, 1, 0, 0, 1, 1, 0, 1, 0, 0], [3, 1, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0, 0], [4, 0, 1, 1, 0, 1, 0, 2, 1, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, -1], [4, 2, 1, 1, 0, 1, 0, 1, 1, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, 1, M, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, 1, 1, 5, 0, 0, 7], [6, 1, 3, 4], [1, 10 ** 30], [2, 1, 1, 5, 10 ** 30, 0]): case(text(q), q, NOTHING)
+
+def chance(n, seed):
+    """Questions made by chance, small enough that ties and reasons are common, some of the size of real pixels, and some with one word changed. The answers are those of model.py."""
+    global group; r = random.Random(seed); few = lambda *l: r.choice(l)
+    def number(m=6): return few(r.randint(-m, m), r.randint(-m, m), r.randint(0, 50_000), r.randint(-G, G))
+    def tests(): return [test(M if r.random() < .06 else few(0, r.randint(0, 40), r.randint(0, 65_535)), few(0, 8, 16, 24, 63, 2072, r.randint(0, 65_535)), *few((), (), (0, 3), tuple(r.randint(0, 9) for _ in range(r.randint(1, 16))))) for _ in range(few(0, 0, 0, 1, 1, 2, 3, 4))]
+    def line(): return [r.randint(0, 1), *few((1, 0, few(1, 2, 3, 4, 10_000)), (275, -2 * 10 ** 6, 10 ** 7), OLI['red'], MSI['near'], (r.randint(1, 5), r.randint(-9, 9), r.randint(1, 5)), (r.randint(1, G), r.randint(-T, T), r.randint(1, G)))]
+    def some_band(m=6):
+        lines = [line() for _ in range(few(0, 0, 1, 1, 2, 3))]
+        if lines and len(lines) < 3 and r.random() < .2: k = few(*lines); lines.append([1 - k[0], *k[1:]])
+        low = r.randint(-8, 3); return band(M if r.random() < .04 else number(m), *lines, lim=few(None, None, None, None, ONE, (low, low + r.randint(0, 12), r.randint(1, 3))))
+    def scale(): return few((1, 1), (1, 1), (2, 1), (1, 2), (10 ** 6, 1), (10 ** 6, 1), (r.randint(1, G), r.randint(1, G)))
+    for i in range(n):
+        kind = few(1, 2, 3, 3, 3, 3, 4, 4); group = 'by chance'; a, b = scale(); use = few(0, 1, 1)
+        if kind == 1: q = clear(*tests())
+        elif kind == 2: q = value(some_band(), a, b)
+        elif kind == 3:
+            p, s = some_band(), some_band()
+            if r.random() < .35: d = few(1, 2, 4, 10); p, s = (band(r.randint(-12, 12), forth(1, 0, d)) for _ in 'pq')              # halves, roots without a remainder and a sum of 0
+            q = index(few(1, 2, 3, 4), p, s, *tests(), use=use, zero=few(0, 1), a=a, b=b)
+        else: q = total([(few(0, 1, -1, number()), some_band()) for _ in range(few(1, 1, 2, 3, 5, 8))], *tests(), use=use, a=a, b=b, plus=few(0, number(), r.randint(-T, T)), over=few(1, 2, 1016, r.randint(1, G)))
+        if r.random() < .12: j = r.randrange(len(q)); q[j] = few(M, 0, 1, 2, -1, 17, 65_536, G + 1, -G - 1, T + 1, -T - 1, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
+        case(f'{seed}/{i}', q, *model.values(q))
+
+def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); chance(n, seed); return asked
+def check(run, n=60_000, seed=1):
+    every = everything(n, seed)
+    with tempfile.TemporaryDirectory(prefix='values-') as t:
+        a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; a.write_text(''.join(q + '\n' for _, _, q, _ in every)); subprocess.run([run, a, b], check=True, capture_output=True); got = b.read_text().split('\n')[:-1]
+    if len(got) != len(every): sys.exit(f'{len(got)} answers to {len(every)} questions')
+    bad = [(x, g) for x, g in zip(every, got) if x[3] != g]; mine = sum(text(model.values([None if v == 'M' else int(v) for v in q.split()])) != w for g, _, q, w in every if g not in ('by chance', 'one word changed')); count = {}
+    for x in every: count[x[0]] = count.get(x[0], 0) + 1
+    for (g, name, q, w), v in bad[:10]: print(f'WRONG {g}, {name}: {q[:200]}\n  {v[:200]}\n  and not {w[:200]}')
+    print('examples: ' + ', '.join(f'{v} {k}' for k, v in count.items()) + f'; {len(bad)} wrong, {mine} wrong in model.py'); return len(bad) + mine
+if __name__ == '__main__': sys.exit(check(sys.argv[1], *map(int, sys.argv[2:])) > 0)
