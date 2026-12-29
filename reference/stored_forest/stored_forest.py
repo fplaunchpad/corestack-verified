@@ -4,11 +4,20 @@
 
 README.md gives the form of a question and of its answer. Every number is a whole number or an exact fraction.
 """
+import re
+import sys
 from fractions import Fraction
 
 HALF_DAY = 12 * 60 * 60 * 1_000
 WEATHER, PLACE, LEAF, TIME = 10**18, 10**12, 10**9, 10**14
 BILLION = 10**9
+
+
+# A number that is used, and one that is not. `is_plain` looks at the points of the second kind.
+USED, PLAIN = r'-?[0-9]+(?:\.[0-9]+)?', r'[0-9.]+'
+ROOT = re.compile(rf'1\) root ({PLAIN}) ({PLAIN}) (-?{PLAIN}) \(({PLAIN})\)( \*)?')
+LINE = re.compile(rf'( *)([1-9][0-9]*)\) ([^ ]+) (<=|>) ({USED}) ({PLAIN}) ({PLAIN}) (-?{PLAIN})( \*)?')
+sys.set_int_max_str_digits(0)                            # the number of a node doubles with each step down
 
 
 class Refused(Exception):
@@ -26,16 +35,72 @@ def outside(v, low, high):
 
 def is_wrong_node(node, own, count):
     if len(node) == 1:
-        return outside(node[0], 0, LEAF)
+        return outside(node[0], -LEAF, LEAF)
     feature, limit, first, second = node
     return outside(feature, 0, 25) or outside(limit, -WEATHER, WEATHER) or any(outside(to, own + 1, count - 1) for to in (first, second))
 
 
 def is_wrong_tree(tree):
-    if outside(len(tree), 1, 100_000) or any(is_wrong_node(node, own, len(tree)) for own, node in enumerate(tree)):
+    if tree is None or outside(len(tree), 1, 100_000) or any(is_wrong_node(node, own, len(tree)) for own, node in enumerate(tree)):
         return True
     named = [to for node in tree if len(node) == 4 for to in node[2:]]
     return sorted(named) != list(range(1, len(tree)))    # each node but node 0 once
+
+
+def is_plain(word):
+    return word.count('.') <= 1 and word.strip('-') != '.'
+
+
+def scaled(word, places):
+    """The decimal number in units of its last allowed place, or None when it has more places."""
+    whole, _, rest = word.partition('.')
+    return None if len(rest) > places or not re.fullmatch(USED, word) else int(whole + rest.ljust(places, '0'))
+
+
+def nodes_of(text, names):
+    """The list of nodes that a text says, in the order of its lines, or None when the form is another one.
+
+    `waiting` holds the lines that have to come, the next one last: the number of the node, its steps
+    from the root, and its parent in the list. A split has the name and the limit of its first child
+    until its second child is read."""
+    if not text.endswith('\n'):
+        return None
+    lines = text[:-1].split('\n')
+    waiting, nodes = [(1, 0, None)], []
+    for line in lines:
+        if not waiting:
+            return None
+        k, steps, parent = waiting.pop()
+        found = (ROOT if k == 1 else LINE).fullmatch(line)
+        if not found:
+            return None
+        if k == 1:
+            *unused, value, inside, star = found.groups()
+            unused.append(inside)
+        else:
+            blanks, number, name, sign, limit, *unused, value, star = found.groups()
+            if len(blanks) != 2 * steps or number != str(k) or name not in names or sign != ('>' if k % 2 else '<='):
+                return None
+            if k % 2 == 0:
+                nodes[parent] = [name, limit, len(nodes)]
+            elif nodes[parent][:2] != [name, limit]:
+                return None
+            else:
+                limit = scaled(limit, 9)
+                if limit is None:
+                    return None
+                nodes[parent] = [names.index(name), limit, nodes[parent][2], len(nodes)]
+        if not all(map(is_plain, [*unused, value])):
+            return None
+        if star:
+            leaf = scaled(value, 6)
+            if leaf is None:
+                return None
+            nodes.append([leaf])
+        else:
+            waiting += [(2 * k + 1, steps + 1, len(nodes)), (2 * k, steps + 1, len(nodes))]
+            nodes.append(None)
+    return None if waiting else nodes
 
 
 def ratio(u, v):
@@ -82,9 +147,10 @@ def quantity_at(images, k, place, short):
     return top / under if under else None
 
 
-def forest(pixel, time, images, place, zones, forests, short, a, b):
+def forest(pixel, time, images, place, zones, forests, short, a, b, names=None):
     if len(pixel) != 8 or len(place) != 6 or short not in ('none', 'leave') or any(len(quantities) != 17 or any(len(each) != 4 for each in quantities) for _, quantities in images) \
-            or any(len(node) not in (1, 4) for _, trees in forests for tree in trees for node in tree):
+            or any(len(node) not in (1, 4) for _, trees in forests for tree in trees if type(tree) is list for node in tree) \
+            or any(type(tree) is str for _, trees in forests for tree in trees) and (names is None or len(names) != 26 or len(set(names)) != 26):
         raise ValueError('no question')
     refuse_if(len(images) > 100 or len(zones) > 20 or len(forests) > 20, 'Size')
     refuse_if(any(v is not None and outside(v, 0, 65_535) for v in pixel), 'Scene')
@@ -95,13 +161,14 @@ def forest(pixel, time, images, place, zones, forests, short, a, b):
     refuse_if(any(outside(v, -PLACE, PLACE) for v in place) or x1 >= x2 or y1 >= y2 or outside(x, x1, x2) or outside(y, y1, y2), 'Place')
     named = [zone for zone, _ in forests]
     refuse_if(any(outside(zone, 1, 100) for zone in zones + named) or len(set(zones)) < len(zones) or len(set(named)) < len(named), 'Zone')
+    forests = [(zone, [nodes_of(tree, names) if type(tree) is str else tree for tree in trees]) for zone, trees in forests]
     refuse_if(any(outside(len(trees), 1, 1_000) or any(map(is_wrong_tree, trees)) for _, trees in forests), 'Tree')
     refuse_if(outside(a, 1, 10**9) or outside(b, 1, 10**9), 'Scale')
 
     if not zones:
         return [None, 1, None]
     zone = zones[0]
-    trees = dict(map(tuple, forests)).get(zone)
+    trees = dict(forests).get(zone)
     if trees is None:
         return [None, 2, zone]
     if None in pixel:

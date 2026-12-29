@@ -124,15 +124,16 @@ A missing feature gives no answer also when no tree asks for it.
 
 **Refused**, in this order: *Size*: weather images, zones or forests. *Scene*. *Time*. *Weather*. *Place*. *Zone*: a zone of the list or of a forest that is not from 1 to 100, or one that is named twice in its list. *Tree*: also a wrong number of trees or of nodes. *Scale*.
 
-**The trees as text.** A question can give each tree as the text that is stored, in place of its list of nodes. The text is a list of lines, each ended by a newline. The first is `1) root N E V (I)`. Each other line is for one node:
+**The trees as text.** A question can give each tree as the text that is stored, in place of its list of nodes, each tree by itself. The text is a list of lines, each ended by a newline. The first is `1) root N E V (I)`. Each other line is for one node:
 
     k) NAME <= LIMIT N E V        or        k) NAME > LIMIT N E V        with ` *` at the end for a leaf
 
 - k is the number of the node, without leading zeros. Node 1 is the root, and the children of node k are 2k and 2k + 1. Before the k stand two blanks for each step from the root, and between two words one blank.
-- The question of a node is in the lines of its children: that of 2k has `<=` and that of 2k + 1 has `>`, both with the same NAME and the same LIMIT. NAME is one of the 26 names. A pixel at most at the limit goes to 2k.
-- The value of a leaf is its V. A LIMIT has at most 9 digits after the point and a V of a leaf at most 6, and both are read exactly, as a decimal number with an optional `-` and at least one digit on each side of the point. A number that would need more digits is refused and not rounded.
+- The question of a node is in the lines of its children: that of 2k has `<=` and that of 2k + 1 has `>`, both with the same NAME and the same LIMIT. NAME is one of the 26 names below. LIMIT is the same piece of text in both, so `0.5` and `0.50` are two. A pixel at most at the limit goes to 2k.
+- The value of a leaf is its V. A LIMIT has at most 9 digits after the point and a V of a leaf at most 6, and both are read exactly, as a decimal number with an optional `-`. A number has digits alone, or digits, a point and digits. Zeros in front count for nothing, and `-0.0` is 0. A number with more digits after the point is refused and not rounded, also when the last is 0.
 - The lines stand in this order: a node, then all below 2k, then all below 2k + 1. A node without a star has both children, and one with a star has none.
-- N, E and V of a node that is no leaf, and N, E and I of any, are not used. They have to be a number of digits with at most one point, V with an optional `-`.
+- N, E and V of a node that is no leaf, and N, E and I of any, are not used. They have to be one or more digits with at most one point at any place, V with an optional `-`.
+- The names of the features 0 to 25, which are those of the stored trees: `MSAVI`, `NDMI`, `NDVI`, `NDWI`, `SAVI`, `NDBI`, `NDIIB7`, `Albedo`, `LST`, `Rainf_tavg`, `RootMoist_inst`, `SoilMoi0_10cm_inst`, `CanopInt_inst`, `AvgSurfT_inst`, `Qair_f_inst`, `Wind_f_inst`, `Psurf_f_inst`, `SoilTMP0_10cm_inst`, `Qsb_acc`, `Swnet_tavg`, `Lwnet_tavg`, `Qg_tavg`, `Qh_tavg`, `Qle_tavg`, `SWdown_f_tavg`, `Tair_f_inst`.
 - A tree of the root alone is `1) root N E V (I) *`, and V is then its leaf.
 - The text of the code can have a comment from `#` to the end of a line. No stored tree has one, and here it is refused.
 
@@ -264,6 +265,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 18. *Zones.* Zones 7, 4 with A for 7 and B for 4: 3000 0 7. Zones 4, 7: 2000 0 4. Zones 1, 7 and no forest for 1: `M` 2 1. No zone: `M` 1 `M`. B1 `M` and zone 1: `M` 2 1. B1 `M` and no weather: `M` 3 7.
 19. *Halves.* A tree of one leaf 2.5 with `b` = 10^6: 3. With -2.5: -2. A leaf of 10^9 with `a` = `b` = 1: 1000000000. Two trees of one leaf, 1 and 2 millionths, with `b` = 1: 1.5, 2.
 20. *Refused.* 101 weather images: *Size*. Three nodes, of which node 0 names node 1 twice, or a tree of a split, two leaves and a third leaf that nobody names: *Tree*. A leaf of -10^9 - 1, or of 10^9 + 1: *Tree*. B1 = 65,536: *Scene*. Two images with one time: *Time*. A number of 2 · 10^18: *Weather*. x1 = x2: *Place*. Zone 7 twice: *Zone*. A split on feature 26, or one that leads to itself: *Tree*. `b` = 0: *Scale*.
+    *Trees as text.* `1) root 9 1.0 2.5 (3.0) *` is a leaf of 2.5, and with `b` = 10^6 the answer is 3. The three lines `1) root 9 1.0 2.0 (3.0)`, `  2) NDVI <= 0.5 4 0.1 1.0 *` and `  3) NDVI > 0.5 5 0.1 3.0 *` are the tree (2, 500000000, 1, 2), (1000000), (3000000). *Tree* with `0.50` in the last line, with its lines 2 and 3 exchanged, with one blank before the 2, with `>=`, with the star of line 3 taken away, and with `5e-1` in both.
 
 **The index.** `first` is 2001, and only Januaries differ from 0. They are given in mm for six years, and the series ends in June 2006. So Y = 5. `least` 4, `a` = 100, `b` = 1, `far` 800. An answer is index, reason, cut, m.
 

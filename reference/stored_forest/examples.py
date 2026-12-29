@@ -1,7 +1,7 @@
 """The worked examples 12 to 20 of rule_8.md. Prints which agree."""
 import sys
 
-from stored_forest import HALF_DAY, answer
+from stored_forest import HALF_DAY, answer, nodes_of
 
 M = None
 MILLION, BILLION = 10**6, 10**9
@@ -73,7 +73,7 @@ both = [[7, [A]], [4, [B]]]
 no_band = with_bands(B1=M)
 check_that('18', [of(zones=[7, 4], forests=both), of(zones=[4, 7], forests=both), of(zones=[1, 7]), of(zones=[]), of(zones=[1], **no_band), of(images=[], **no_band)],
            [[3000, 0, 7], [2000, 0, 4], [M, 2, 1], [M, 1, M], [M, 2, 1], [M, 3, 7]])
-check_that('19', [of([[[2_500_000]]], b=MILLION)[0], of([[[BILLION]]], b=1)[0], of([[[1]], [[2]]], b=1)[0]], [3, BILLION, 2])
+check_that('19', [of([[[2_500_000]]], b=MILLION)[0], of([[[-2_500_000]]], b=MILLION)[0], of([[[BILLION]]], b=1)[0], of([[[1]], [[2]]], b=1)[0]], [3, -2, BILLION, 2])
 large = day(FOUR)
 large[1] = [[2 * 10**18, 0, 0, 0], *large[1][1:]]
 check_that('20', [of(images=[day(FOUR, i) for i in range(101)]), of(**with_bands(B1=65_536)), of(images=[day(FOUR)] * 2), of(images=[large]), of(place=[4, 4, 0, 4, 4, 2]), of(zones=[7, 7]), of([split(26, 0)]), of([[[2, 0, 0, 1], [5]]]), of(b=0)],
@@ -81,11 +81,39 @@ check_that('20', [of(images=[day(FOUR, i) for i in range(101)]), of(**with_bands
 
 LEAVES = [[1_000_000], [5_000_000]]
 check_that('20 a node named twice, and a third leaf that nobody names', [of([[[2, 0, 1, 1], *LEAVES]]), of([[[2, 0, 1, 2], *LEAVES, [9_000_000]]])], ['Tree'] * 2)
-check_that('20 a leaf of -1, and of 10^9 + 1', [of([[[-1]]]), of([[[BILLION + 1]]])], ['Tree'] * 2)
+check_that('20 a leaf of -10^9 - 1, and of 10^9 + 1', [of([[[-BILLION - 1]]]), of([[[BILLION + 1]]])], ['Tree'] * 2)
 
 # Read from the words, with no example in the rule.
 check_that('two splits name one node', of([[[2, 0, 1, 2], [8, 0, 2, 3], *LEAVES]]), 'Tree')
 check_that('a part that is cut off', of([[[2, 0, 1, 2], *LEAVES, [8, 0, 4, 5], *LEAVES]]), 'Tree')
+
+# The trees as text. The words have no example, so these are read from them.
+NAMES = [f'n{i}' for i in range(26)]
+TEXT_A = '''1) root 9 8.5 7 (12)
+  2) n2 <= 0.5 4 0 30 *
+  3) n2 > 0.5 5 0. 50.000000 *
+'''
+DEEP = '''1) root 9 8.5 -7 (12)
+  2) n8 <= 285.7208 4 0 1
+    4) n2 <= -0.500000001 1 1 10.0 *
+    5) n2 > -0.500000001 1 1 -20.5 *
+  3) n8 > 285.7208 5 0 50
+    6) n1 <= 007.0 1 1 30.0 *
+    7) n1 > 007.0 1 1 40.0 *
+'''
+
+
+def read(text):
+    return of([text], names=NAMES)
+
+
+check_that('text A', [nodes_of(TEXT_A, NAMES), read(TEXT_A)], [A, [3000, 0, 7]])
+check_that('a text of seven nodes', nodes_of(DEEP, NAMES), [[8, 285_720_800_000, 1, 4], [2, -500_000_001, 2, 3], [10_000_000], [-20_500_000], [1, 7 * BILLION, 5, 6], [30_000_000], [40_000_000]])
+check_that('the same in the forest', read(DEEP), [-2050, 0, 7])
+check_that('a root alone, a text beside a list', [read('1) root 1 1 -2.5 (3) *\n'), of([TEXT_A, B], names=NAMES)], [[-250, 0, 7], [2500, 0, 7]])
+for name, old, new in (('sign', '<=', '<'), ('number', '3)', '4)'), ('blanks', '  2)', ' 2)'), ('name', 'n2 >', 'n3 >'), ('limit', '> 0.5', '> 0.6'), ('star', '30 *', '30'), ('exponent', '30 *', '3e1 *'), ('seven digits', '50.000000', '50.0000000'),
+                       ('comment', '(12)', '(12) # x'), ('unused', '8.5', '8.5.5'), ('end', '0000 *\n', '0000 *'), ('range', '30 *', '1000.000001 *')):
+    check_that(f'a wrong text: {name}', read(TEXT_A.replace(old, new)), 'Tree')
 
 print(f'{good} agree, {bad} differ')
 sys.exit(bad > 0)
