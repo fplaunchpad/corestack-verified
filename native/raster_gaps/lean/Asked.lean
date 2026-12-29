@@ -25,7 +25,6 @@ def Asked.sum_right : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : �
 def Asked.largest_right : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : ℤ, 1 ≤ a → 1 ≤ b →
   Asked.quarter t1 m1 n1 → Asked.quarter t2 m2 n2 → Asked.quarter t3 m3 n3 → Asked.quarter t4 m4 n4 → ¬(m1 = 0 ∧ m2 = 0 ∧ m3 = 0 ∧ m4 = 0) →
   (Gaps.Vox.is_largest a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true ↔ k = ⌊Asked.value t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 * (a : ℝ) / (b : ℝ) + 1 / 2⌋)
-/-- Below a number that is reached each one is. This is the type `falls` of ../rule_laws.ml, which its theorem on one answer asks for. -/
-def Asked.falls : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h : ℤ, 1 ≤ a → 1 ≤ b →
-  Asked.quarter t1 m1 n1 → Asked.quarter t2 m2 n2 → Asked.quarter t3 m3 n3 → Asked.quarter t4 m4 n4 → k ≤ h →
-  Gaps.Vox.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true → Gaps.Vox.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true
+/-- Below a number that is reached each one is. This is the type `falls` of ../root_plain.ml, translated like the definitions: for all whole numbers,
+`Gaps.Vox.falls_at` of them is true. The theorem on one answer in ../rule_laws.ml takes a function of the same type. -/
+def Asked.falls : Prop := Gaps.Vox.falls

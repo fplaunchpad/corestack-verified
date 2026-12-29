@@ -22,7 +22,7 @@ LOOK, READER2 = '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3
 # The compiler reads the file for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
 READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
 # The statements that were read. Another text is refused, also one that has these names and says less.
-ASKED = '0db8542331a30d2f5d1addf676e3129f1f0e8b4f988acd6fc27cf8f293b4c035'
+ASKED = 'db7c0bf74df50e983016cc3cc6a6d1c892e525e8013b745caa96eac915c7d969'
 STATEMENTS = ['Asked.' + s for s in 'sum_right largest_right falls'.split()]
 FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Roots', 'Results')}; SPECS = ['root_plain.ml']
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()

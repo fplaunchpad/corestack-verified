@@ -84,4 +84,4 @@ let (for_lean @ total) (l : word list) (a : {a : t option list | right l a && is
   | None -> ()
   | Some g ->
     is_question_def l; bad_scale_def l; bad_size_def l; outside_def 1Z g.Gaps_spec.a 1_000_000_000Z; outside_def 1Z g.Gaps_spec.b 1_000_000_000Z; outside_def 0Z g.Gaps_spec.tie 2Z; Raster_laws.is_asked_def l g; Gaps_spec.far_of_def g; reach_def l; Pile_laws.is_full_def l;
-    Rule_laws.quarter_fraction l g i j up left; Rule_laws.is_fraction_def (top l i j q) (many l i j q) (squared l i j q); Quarter_laws.quarter_is l up left i j g.Gaps_spec.tie (Gaps_spec.far_of g)
+    Rule_laws.quarter_given l g i j up left; Root_plain.is_quarter_def (top l i j q) (many l i j q) (squared l i j q); Quarter_laws.quarter_is l up left i j g.Gaps_spec.tie (Gaps_spec.far_of g)

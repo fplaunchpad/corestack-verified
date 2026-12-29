@@ -1,7 +1,7 @@
 (* The answer of question_spec.ml is right for every line, and no other list of values is.
 
    That no other is right needs that a number below one that is reached is reached too. This is a fact about roots, and lean/ proves it for the text of
-   root_plain.ml. Here it is an argument of the theorem, [falls]. *)
+   root_plain.ml, where it is written down as the type [falls]. Here it is an argument of the theorem. *)
 open Bigint
 open Word_spec
 open Gaps_spec
@@ -73,29 +73,24 @@ let (reply_is_right @ total) (l : word list) : {u : unit | right l (reply l)} =
 
 (* {1 One answer only} *)
 
-(* The fact about roots, for quarters with a distance of at least 1 that are empty or have a value. *)
-let[@def] is_fraction (t_ : t) (m : t) (n : t) : bool = 1Z <= n && ((m = 0Z && t_ = 0Z) || 1Z <= m)
-type falls =
-  (a : t) -> (b : t) -> (k : t) -> (t1 : t) -> (m1 : t) -> (n1 : t) -> (t2 : t) -> (m2 : t) -> (n2 : t) -> (t3 : t) -> (m3 : t) -> (n3 : t) -> (t4 : t) -> (m4 : t) -> (n4 : t) ->
-  (h : {h : t | 1Z <= a && 1Z <= b && is_fraction t1 m1 n1 && is_fraction t2 m2 n2 && is_fraction t3 m3 n3 && is_fraction t4 m4 n4 && k <= h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) ->
-  {u : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}
-let (quarter_fraction @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l && not (is_valid l i j)}) (up : bool) (left : bool) :
-    {u : unit | let s = Count_laws.quarter_of up left in is_fraction (top l i j s) (many l i j s) (squared l i j s)} =
-  let s = Count_laws.quarter_of up left in is_asked_def l q; Quarter_laws.quarter_is l up left i j q.tie (far_of q); is_fraction_def (top l i j s) (many l i j s) (squared l i j s)
-let (one_number @ total) (falls : falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l && not (is_valid l i j)}) (k : {k : t | is_filled l i j k}) (h : {h : t | is_filled l i j h}) : {u : unit | k = h} =
+let (quarter_given @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l && not (is_valid l i j)}) (up : bool) (left : bool) :
+    {u : unit | let s = Count_laws.quarter_of up left in Root_plain.is_quarter (top l i j s) (many l i j s) (squared l i j s)} =
+  let s = Count_laws.quarter_of up left in is_asked_def l q; Quarter_laws.quarter_is l up left i j q.tie (far_of q); Root_plain.is_quarter_def (top l i j s) (many l i j s) (squared l i j s)
+let (one_number @ total) (falls : Root_plain.falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l && not (is_valid l i j)}) (k : {k : t | is_filled l i j k}) (h : {h : t | is_filled l i j h}) : {u : unit | k = h} =
   is_asked_def l q; Count_laws.quarter_of_def true true; Count_laws.quarter_of_def false true; Count_laws.quarter_of_def true false; Count_laws.quarter_of_def false false;
-  quarter_fraction l q i j true true; quarter_fraction l q i j false true; quarter_fraction l q i j true false; quarter_fraction l q i j false false;
+  quarter_given l q i j true true; quarter_given l q i j false true; quarter_given l q i j true false; quarter_given l q i j false false;
   let a = number_at l 3Z in let b = number_at l 4Z in let t1 = top l i j Upper_left in let m1 = many l i j Upper_left in let n1 = squared l i j Upper_left in let t2 = top l i j Lower_left in let m2 = many l i j Lower_left in let n2 = squared l i j Lower_left in
   let t3 = top l i j Upper_right in let m3 = many l i j Upper_right in let n3 = squared l i j Upper_right in let t4 = top l i j Lower_right in let m4 = many l i j Lower_right in let n4 = squared l i j Lower_right in
   is_filled_def l i j k; is_filled_def l i j h; Root_plain.is_largest_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4; Root_plain.is_largest_def a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4;
+  Root_plain.falls_at_def a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h; Root_plain.falls_at_def a b (h + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 k;
   if k < h then falls a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h else if h < k then falls a b (h + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 k else ()
-let (one_cell @ total) (falls : falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l}) (v : t option) (m : {m : t option | cell_right l i j v m}) (w : t option) (n : {n : t option | cell_right l i j w n}) :
+let (one_cell @ total) (falls : Root_plain.falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l}) (v : t option) (m : {m : t option | cell_right l i j v m}) (w : t option) (n : {n : t option | cell_right l i j w n}) :
     {u : unit | v === w && m === n} =
   cell_right_def l i j v m; cell_right_def l i j w n; is_just_def m 0Z; is_just_def n 0Z; is_just_def m 1Z; is_just_def n 1Z; is_just_def m 2Z; is_just_def n 2Z; is_asked_def l q;
   match v, w with
   | Some k, Some h -> if is_valid l i j then nearest_one (value_at l i j * number_at l 3Z) (number_at l 4Z) k h else if no_quarter l i j then () else one_number falls l q i j k h
   | _ -> ()
-let rec (same_row @ total) (falls : falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (a : t option list) (b : t option list) (j : {j : t | 0Z <= j && j < high l && tail a (spot l 0Z (j + 1Z)) === tail b (spot l 0Z (j + 1Z)) && spot l 0Z (j + 1Z) <= size a && spot l 0Z (j + 1Z) <= size b})
+let rec (same_row @ total) (falls : Root_plain.falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (a : t option list) (b : t option list) (j : {j : t | 0Z <= j && j < high l && tail a (spot l 0Z (j + 1Z)) === tail b (spot l 0Z (j + 1Z)) && spot l 0Z (j + 1Z) <= size a && spot l 0Z (j + 1Z) <= size b})
     (i : {i : t | 0Z <= i && i <= wide l && row_right l a j i && row_right l b j i}) : {u : unit | tail a (spot l i j) === tail b (spot l i j)} =
   is_asked_def l q; Pile_laws.is_full_def l; row_right_def l a j i; row_right_def l b j i; spots l i j; let o = spot l i j in spot_up l i j;
   if i = wide l then () else begin
@@ -103,7 +98,7 @@ let rec (same_row @ total) (falls : falls @ total) (l : word list) (q : {q : ask
     spots l (i + 1Z) j; spots l 0Z (j + 1Z); let _ : {u : unit | o + 2Z <= spot l 0Z (j + 1Z)} = () in size_def []
   end
 [@@decreases wide l - i]
-let rec (same_rows @ total) (falls : falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (a : t option list) (b : t option list)
+let rec (same_rows @ total) (falls : Root_plain.falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (a : t option list) (b : t option list)
     (j : {j : t | 0Z <= j && j <= high l && rows_right l a j && rows_right l b j && size a = 1Z + 2Z * (wide l * high l) && size b = size a}) : {u : unit | tail a (spot l 0Z j) === tail b (spot l 0Z j)} =
   is_asked_def l q; Pile_laws.is_full_def l; rows_right_def l a j; rows_right_def l b j; spots l 0Z j; let o = spot l 0Z j in spot_up l 0Z j;
   if j = high l then begin tail_size a o; tail_size b o; (match tail a o with [] -> () | _ :: r -> size_def (tail a o); size_up r); (match tail b o with [] -> () | _ :: r -> size_def (tail b o); size_up r) end
@@ -111,7 +106,7 @@ let rec (same_rows @ total) (falls : falls @ total) (l : word list) (q : {q : as
     spots l 0Z (j + 1Z); let _ : {u : unit | (j + 1Z) * wide l <= wide l * high l} = (let _ : {u : unit | 0Z <= wide l * (high l - (j + 1Z))} = () in ()) in same_rows falls l q a b (j + 1Z); same_row falls l q a b j 0Z
   end
 [@@decreases high l - j]
-let (one_answer @ total) (falls : falls @ total) (l : word list) (a : {a : t option list | right l a}) (b : {b : t option list | right l b}) : {u : unit | a === b} =
+let (one_answer @ total) (falls : Root_plain.falls @ total) (l : word list) (a : {a : t option list | right l a}) (b : {b : t option list | right l b}) : {u : unit | a === b} =
   right_def l a; right_def l b; numbers_are l;
   if not (is_question l) then alone_one 2Z a b else if bad_size l then alone_one 11Z a b else if bad_reach l then alone_one 12Z a b else if too_far (number_at l 0Z) then alone_one 13Z a b
   else if bad_value l 7Z (amount l) then alone_one 14Z a b else if bad_scale l then alone_one 15Z a b

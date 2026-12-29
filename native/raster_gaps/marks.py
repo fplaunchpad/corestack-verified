@@ -10,7 +10,7 @@ The shared files after -- have constants, and only their functions are looked at
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. In the first files no name of a function is given twice at the top, none is one that Vox makes for a definition, and no name of a
 function or a type hides one of a file that is opened, or one of Bigint.
-No type of the first files has a condition: a law about all values of such a type would be about some only. The type `falls` of rule_laws.ml has one: it is a
+No type of the first files has a condition: a law about all values of such a type would be about some only. The type `falls` of root_plain.ml has one: it is a
 statement that a law takes as a premise, and contract.ml writes it out.
 Each name of a value at the top of the files DEFINED, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
 `M.name a b === (...)` as all that a law says, with the parameters and types of the definition, and in the bracket the text of the definition. A name with a
@@ -115,7 +115,7 @@ for file in OWN + SHARED:
     source = pathlib.Path(file).read_bytes()
     for i in t.items:
         text = plain(source[i.start:i.end].decode())
-        if i.kind.startswith('Pstr_type') and CONDITION.search(text) and not (m == 'rule_laws' and re.match(r'type falls =\s*\(a : t\) ->', text)): wrong(m, 'has a type with a condition:', source[i.start:i.end].decode()[:80])
+        if i.kind.startswith('Pstr_type') and CONDITION.search(text) and not (m == 'root_plain' and re.match(r'type falls =\s*\(a : t\) ->', text)): wrong(m, 'has a type with a condition:', source[i.start:i.end].decode()[:80])
     for l in hidden(m, r.stdout, t): wrong(m, l)
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
 LAW = re.compile(r"^let \(\w+ @ total\)((?: \(\w+ : [^()]*(?:\([^()]*\)[^()]*)*\))*) :\s*\{\w+ : unit \| (\w+\.\S+)((?: \w+| \(\))*) ===\s*(.*?)\} =", re.M | re.S)

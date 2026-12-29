@@ -91,6 +91,8 @@ def ties():
     for v, w in ((2, 0), (3, 1), (4, 1), (8, 1), (9, 2), (10, 2), (-3, 0), (-4, -1), (-9, -1)): at(f'n = 2 and 8, {v}', *around({(-1, -1): 0, (2, 2): v}, 2, b=2, low=-99), w)
     for v in (1, 3, -1, -3, T - 1, 1 - T): at(f'n = 2, 1, 5 and 13, all {v}', *around({(-1, -1): v, (0, 1): v, (1, -2): v, (2, 3): v}, 3, b=2, low=-T), (v + 1) // 2)
     for v, w in ((T, T // 2), (-T, -T // 2)): at(f'n = 2, 1, 5 and 13, one is one less than {v}', *around({(-1, -1): v, (0, 1): v, (1, -2): v, (2, 3): v - (v > 0) + (v < 0)}, 3, b=2, low=-T), w)
+    # A tie beside another quarter. The mean of the tie is used as it is, 1/2 and not 1, and it counts once: (0 + 3) / 2 and not (0 + 0 + 3) / 3.
+    at('the mean of a tie is no whole number', gaps([M, 0], [1, M], a=2), 1, 1, 1); at('a tie of 1/2 and a 0 in another quarter', gaps([M, 0, M], [1, M, 0], a=4), 1, 1, 1); at('a tie counts once', gaps([M, 0, M], [0, M, 3]), 1, 1, 2)
     # Two valid cells of one column: the nearer hides the other, above and below, in each direction.
     case('a column', gaps([1], [2], [M], [M], [M], [3], [4]), [[1], [2], [2], [3], [3], [3], [4]], [[0], [0], [1], [1], [1], [0], [0]])  # 2.25, 2.5 and 2.75
     # A filled gap never helps another one: 0, three gaps and 100 give 25, 50 and 75.
@@ -113,6 +115,7 @@ def forms():
     raw('of the form', line(*q), good)
     for k in range(20): m = r.sample(q, 7); raw(f'another order {k}', line(*m), good)
     raw('no blanks', line(*q).replace(' ', ''), good); raw('many blanks', ''.join(f' \t{c}  \t ' if c in '{}[]:,' else c for c in line(*q)), good); raw('a return at the end', line(*q) + '\r', good)
+    raw('a form feed', line(*q).replace(' ', '\f', 1), M); raw('-01', line(*q).replace('-1,', '-01,'), M)
     raw('-0', line(*q).replace('[0,', '[-0,'), good)
     for k in range(7): raw(f'without member {k}', line(*q[:k], *q[k + 1:]), M); raw(f'member {k} twice', line(*q, q[k]), M); raw(f'member {k} twice and one missing', line(*(q[k] if j == (k + 1) % 7 else q[j] for j in range(7))), M)
     changes = [('"gaps"', '"gap"'), ('"gaps"', '"size"'), ('"gaps"', 'gaps'), ('"question"', '"Question"'), ('"cells"', '"cell"'), ('"cells"', '"rows"'), ('"size"', '"mean"'), ('"size"', 'null'), ('"size"', '"Size"'), ('"mean"', '"size"'), ('"mean"', '"none"'), ('"mean"', '0'), ('"mean"', '"mean "'), ('"low": 0', '"low": null'), ('"low": 0', '"low": "0"'),

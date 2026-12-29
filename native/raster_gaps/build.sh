@@ -50,12 +50,12 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-fab6522ab0488854dc67d3eda9005d04c44bef8826a8265d97061c14c7035f18 raster_gaps/marks.py
+3a48610f36ad082d8f2c34014b77aee8826bc0d77b7d5acdddf1f40ea1ce3fba raster_gaps/marks.py
 57d4b287905940bdbc08ab21f6955fa93be64331455eb3b7675c6b8689700652 raster_gaps/model.py
-1f91aaf779a6f19000e9037bc3ee326cfe9e9950eeed02ded557342e800b06ef raster_gaps/examples.py
+113e539dd643a9a3b40abd3f60116ac35d3513fc1797809e70a5d7700eaf099f raster_gaps/examples.py
 85ab412db5d08b32615a7f007e017ff2caac34a5471a991d675049426e68d138 raster_gaps/effects.py
 485fbf836a0cc22cc85fa2f22da067f23de5f9d8db82de491b8389c69aa905e5 raster_gaps/runner_test.py
-a5f52998432e0fed8597d79f3d513ed47eebdfda6202c8085e6763a91a6358e6 raster_gaps/breaks.py
+f56dbf805a0862d88c19662ca2c9fe120397e1ccd8f2549814e69f3f466f766b raster_gaps/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -98,12 +98,12 @@ END
 # What Lean proves speaks of the text of root_plain.ml: lean/check.py translates it. It needs Mathlib and is a step of its own, so here stand the checksums of
 # the files for which it passed. After a change to one of them lean/check.py has to pass, and then the line changes. The two files of other folders are its tools.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
-2e9890f39c50086a10aec1eba91d85761f623db8a5a11c3f85a651fc1e6b0675 raster_gaps/root_plain.ml
-0db8542331a30d2f5d1addf676e3129f1f0e8b4f988acd6fc27cf8f293b4c035 raster_gaps/lean/Asked.lean
+10f1348c867b3c74da8c6b916a58d91fd4f5c524d5be060f987effad513b066f raster_gaps/root_plain.ml
+db7c0bf74df50e983016cc3cc6a6d1c892e525e8013b745caa96eac915c7d969 raster_gaps/lean/Asked.lean
 96539bfbd3cf988239eaf7395222c2625979b71e464374c2d59120aa26030f62 raster_gaps/lean/Roots.lean
-a4859cd3afe0d5adca063dc184296b98b8ea816938097308d0f502755762dfb7 raster_gaps/lean/Results.lean
-4eadd0c54e8af9b824b97d3fda7251c120a1a269f076bbf7c7ddd01285195e3e raster_gaps/lean/translate.py
-ae07af975462ec5ddb6be7ca96ec28f6739a9b3f441c929fa719295ea16a91c9 raster_gaps/lean/check.py
+1e408e78bb12b06587f50e45a7cad9969ece2db6270209544e6b1b36f1b87213 raster_gaps/lean/Results.lean
+339e0be327cc613ec216a775cb0fa6ca31a036b50056594ce792f30f2e624e4a raster_gaps/lean/translate.py
+3ba9b577de371a6461d0bf3b4fe4771c0fcef85ab91cfd3f27f1303096a534bb raster_gaps/lean/check.py
 72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c sites/lean/Look.lean
 8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
 END
@@ -155,15 +155,11 @@ let (no_other_cutting @ total) (b : Text_spec.characters) (l : {l : Text_spec.te
 let (right_values @ total) (l : Word_spec.word list) : {u : unit | Rule_plain.right l (Question_spec.reply l)} = Rule_laws.reply_is_right l
 
 (* {1 No other answer}  This needs one fact about roots, which is not proved in Vox: when a whole number is reached by the value of a gap, each smaller one is. It is the
-   premise [falls] below, written out. lean/Asked.lean has the same statement and Lean proves it. *)
-let (falls_is @ total)
-    (falls : ((a : Bigint.t) -> (b : Bigint.t) -> (k : Bigint.t) -> (t1 : Bigint.t) -> (m1 : Bigint.t) -> (n1 : Bigint.t) -> (t2 : Bigint.t) -> (m2 : Bigint.t) -> (n2 : Bigint.t) -> (t3 : Bigint.t) -> (m3 : Bigint.t) -> (n3 : Bigint.t) -> (t4 : Bigint.t) -> (m4 : Bigint.t) -> (n4 : Bigint.t) ->
-      (h : {h : Bigint.t | Bigint.( <= ) 1Z a && Bigint.( <= ) 1Z b && Bigint.( <= ) 1Z n1 && ((m1 === 0Z && t1 === 0Z) || Bigint.( <= ) 1Z m1) && Bigint.( <= ) 1Z n2 && ((m2 === 0Z && t2 === 0Z) || Bigint.( <= ) 1Z m2)
-        && Bigint.( <= ) 1Z n3 && ((m3 === 0Z && t3 === 0Z) || Bigint.( <= ) 1Z m3) && Bigint.( <= ) 1Z n4 && ((m4 === 0Z && t4 === 0Z) || Bigint.( <= ) 1Z m4) && Bigint.( <= ) k h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) ->
-      {u : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) @ total) : Rule_laws.falls @ total =
-  fun a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h -> Rule_laws.is_fraction_def t1 m1 n1; Rule_laws.is_fraction_def t2 m2 n2; Rule_laws.is_fraction_def t3 m3 n3; Rule_laws.is_fraction_def t4 m4 n4; falls a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
-let (no_other_values @ total) (falls : Rule_laws.falls @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | Rule_plain.right l a}) (b : {b : Bigint.t option list | Rule_plain.right l b}) : {u : unit | a === b} = Rule_laws.one_answer falls l a b
-let (no_other @ total) (falls : Rule_laws.falls @ total) (l : Text_spec.text list) (x : Text_spec.text list) (a : {a : Bigint.t option list list | Line_laws.all_right l x a}) (y : Text_spec.text list) (b : {b : Bigint.t option list list | Line_laws.all_right l y b}) :
+   premise [falls]. root_plain.ml has its text once, as [falls_at] for given numbers and as a type for all, and lean/check.py translates both, so Lean proves this text.
+   Here the type stands in full, and words.ml says what [falls_at] is. *)
+let (falls_is @ total) (falls : ((a : Bigint.t) -> (b : Bigint.t) -> (k : Bigint.t) -> (t1 : Bigint.t) -> (m1 : Bigint.t) -> (n1 : Bigint.t) -> (t2 : Bigint.t) -> (m2 : Bigint.t) -> (n2 : Bigint.t) -> (t3 : Bigint.t) -> (m3 : Bigint.t) -> (n3 : Bigint.t) -> (t4 : Bigint.t) -> (m4 : Bigint.t) -> (n4 : Bigint.t) -> (h : Bigint.t) -> {u : unit | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}) @ total) : Root_plain.falls @ total = falls
+let (no_other_values @ total) (falls : Root_plain.falls @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | Rule_plain.right l a}) (b : {b : Bigint.t option list | Rule_plain.right l b}) : {u : unit | a === b} = Rule_laws.one_answer falls l a b
+let (no_other @ total) (falls : Root_plain.falls @ total) (l : Text_spec.text list) (x : Text_spec.text list) (a : {a : Bigint.t option list list | Line_laws.all_right l x a}) (y : Text_spec.text list) (b : {b : Bigint.t option list list | Line_laws.all_right l y b}) :
     {u : unit | x === y && a === b} = ghost_ (Line_laws.only_one falls l x a y b)
 
 (* {1 The format}  Members in any order, written as JSON with blanks of any kind in front of each token and at the end, are read as these members. *)
@@ -265,6 +261,8 @@ let (under_is @ total) (m : t) (n : t) : {ok : unit | Root_plain.under m n === (
 let (reaches_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (0Z <= Root_plain.sign_four (Root_plain.lead a b k t1 m1 * (Root_plain.under m2 n2 * Root_plain.under m3 n3 * Root_plain.under m4 n4)) n1 (Root_plain.lead a b k t2 m2 * (Root_plain.under m1 n1 * Root_plain.under m3 n3 * Root_plain.under m4 n4)) n2
     (Root_plain.lead a b k t3 m3 * (Root_plain.under m1 n1 * Root_plain.under m2 n2 * Root_plain.under m4 n4)) n3 (Root_plain.lead a b k t4 m4 * (Root_plain.under m1 n1 * Root_plain.under m2 n2 * Root_plain.under m3 n3)) n4)} = Root_plain.reaches_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
 let (is_largest_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.is_largest a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (Root_plain.reaches a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4))} = Root_plain.is_largest_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
+let (is_quarter_is @ total) (t_ : t) (m : t) (n : t) : {ok : unit | Root_plain.is_quarter t_ m n === (1Z <= n && ((m = 0Z && t_ = 0Z) || 1Z <= m))} = Root_plain.is_quarter_def t_ m n
+let (falls_at_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) (h : t) : {ok : unit | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h === (not (1Z <= a && 1Z <= b && (Root_plain.is_quarter t1 m1 n1 && Root_plain.is_quarter t2 m2 n2 && Root_plain.is_quarter t3 m3 n3 && Root_plain.is_quarter t4 m4 n4) && k <= h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) || Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4)} = Root_plain.falls_at_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
 let (wide_is @ total) (l : Word_spec.word list) : {ok : unit | Rule_plain.wide l === (Plain.number_at l 5Z)} = Rule_plain.wide_def l
 let (high_is @ total) (l : Word_spec.word list) : {ok : unit | Rule_plain.high l === (Plain.number_at l 6Z)} = Rule_plain.high_def l
 let (place_is @ total) (l : Word_spec.word list) (x : t) (y : t) : {ok : unit | Rule_plain.place l x y === (7Z + y * Rule_plain.wide l + x)} = Rule_plain.place_def l x y

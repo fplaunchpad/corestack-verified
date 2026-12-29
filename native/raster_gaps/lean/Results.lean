@@ -46,7 +46,11 @@ theorem Results.weight_up {t m n : ℤ} (h : Asked.quarter t m n) : 0 ≤ Asked.
   · exact ⟨le_refl _, fun x => absurd g x⟩
   · have := one_div_pos.2 (Real.sqrt_pos.2 n'); exact ⟨this.le, fun _ => this⟩
 theorem Results.falls : Asked.falls := by
-  intro a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h _ hb h1 h2 h3 h4 le r
+  unfold Asked.falls Gaps.Vox.falls; intro a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
+  unfold Gaps.Vox.falls_at; rw [decide_eq_true_iff, or_iff_not_imp_left, not_not]; rintro ⟨_, hb, ⟨h1, h2, h3, h4⟩, le, r⟩
+  have q : ∀ {t m n : ℤ}, Gaps.Vox.is_quarter t m n = true → Asked.quarter t m n := by
+    intro t m n g; unfold Gaps.Vox.is_quarter at g; rwa [decide_eq_true_iff] at g
+  replace h1 := q h1; replace h2 := q h2; replace h3 := q h3; replace h4 := q h4
   rw [Results.sum_right a b _ _ _ _ _ _ _ _ _ _ _ _ _ h1 h2 h3 h4] at r ⊢
   have b' : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
   have l : (0 : ℝ) ≤ (h : ℝ) - k := by rw [sub_nonneg]; exact_mod_cast le

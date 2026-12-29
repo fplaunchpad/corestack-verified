@@ -34,14 +34,18 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | a number below one that is reached is reached too (`falls`) | Lean |
 | there is one right answer | Vox, with `falls` as a premise |
 
-The links between the two are these. `lean/check.py` writes `root_plain.ml` in Lean from the syntax tree of the compiler, and `build.sh` has the checksum of the text for which Lean passed. `for_lean` in Vox says that the numbers of each quarter of each gap meet what the theorems of Lean ask for. The premise `falls` is written out in `build.sh`, and `Asked.falls` in [lean/Asked.lean](lean/Asked.lean) is the same statement: that they are the same is seen by reading them side by side, and no tool checks it.
+The links between the two are these. `lean/check.py` writes `root_plain.ml` in Lean from the syntax tree of the compiler, and `build.sh` has the checksum of the text for which Lean passed. `for_lean` in Vox says that the numbers of each quarter of each gap meet what the theorems of Lean ask for.
+
+The premise `falls` has one source, at the end of `root_plain.ml`: `falls_at` for given numbers, and the type `falls`, which says it for all. The theorems on one answer take a function of this type. `translate.py` writes the same type in Lean as `∀ a b ... : Int, falls_at a b ... = true`, and this is `Asked.falls`, which Lean proves. So no two texts have to be compared.
+
+One step is left to reading: *for all whole numbers* means the same on both sides. In Vox it is a total function from any numbers of `Bigint.t` to `{u : unit | falls_at ...}`. In Lean it is `∀` over `Int`. No system proves that these are one statement, or puts the theorem of Lean in the place of the premise. `translate.py` takes no type with a condition on an argument, or with an argument that is no `Bigint.t`.
 
 ## Files
 
 | | |
 |---|---|
 | [gaps_spec.ml](gaps_spec.ml), [question_spec.ml](question_spec.ml) | the definition of section 2, and the refusals. It is also the code |
-| [root_plain.ml](root_plain.ml) | when a whole number is reached. Both statements use it |
+| [root_plain.ml](root_plain.ml) | when a whole number is reached, and the premise `falls`. Both statements use it |
 | [guess_spec.ml](guess_spec.ml) | a first guess of the root, about which nothing is proved. A bad one costs time only |
 | [token_spec.ml](token_spec.ml), [json_spec.ml](json_spec.ml), [json_program.ml](json_program.ml) | the format, and the program that reads it |
 | [rule_plain.ml](rule_plain.ml), [json_plain.ml](json_plain.ml) | the second statement: of the rule, and of the line |
@@ -70,7 +74,7 @@ The links between the two are these. `lean/check.py` writes `root_plain.ml` in L
 | rounding of a valid cell | a division | an inequality |
 | refusals | what is in its range | what is outside, by its place |
 
-*Shared* by both: `root_plain.ml`, whose meaning Lean holds, and the types of the format.
+*Shared* by both: `root_plain.ml`, whose meaning Lean holds; the tokens and members of the format in `token_spec.ml` and `json_spec.ml`; and `put_rows` of `json_spec.ml`, which writes the tokens of rows. `json_plain.ml` uses it for `values` and `marks`. The laws tie `put_rows` to the reader and to the writer. If the same mistake is in all three, only `words.ml`, `letters.ml` and the examples hold it.
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal, refusals included. This has the premise `falls`.
 
@@ -88,34 +92,34 @@ The links between the two are these. `lean/check.py` writes `root_plain.ml` in L
 
 **The conditions are met** (`premises.ml`). Each condition of a law above has inputs that meet it, among them rasters of each size from 2 columns on.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 212 words of the second statement, the format and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 214 words of the second statement, the format and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
 None of this says that the rule is right, or that both statements read it right.
 
 ## Trusted
 
-Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition of Vox and its translation mean the same; that `falls` is one statement in both systems; and [run.ml](run.ml), with a checksum of the text that was read and tested. [trusted.py](../trusted.py), which looks for steps on trust, has a checksum too.
+Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition of Vox and its translation mean the same; that *for all whole numbers* is one thing in both systems, for `falls`; and [run.ml](run.ml), with a checksum of the text that was read and tested. [trusted.py](../trusted.py), which looks for steps on trust, has a checksum too.
 
 ## Tested only
 
-- `examples.py`: the examples 1 to 11 of the rule in 36 questions, 197 refusals, 113 questions at the ends of the ranges and 65 with ties and quarters, among them ties of three and four cells. 300 small rasters, 122 lines that write a question in another way or are none, 19,377 rasters made by chance, and 623 questions with one member changed. These agree with `model.py`.
+- `examples.py`: the examples 1 to 11 of the rule in 36 questions, 197 refusals, 113 questions at the ends of the ranges and 68 with ties and quarters, among them ties of three and four cells. 300 small rasters, 124 lines that write a question in another way or are none, 19,377 rasters made by chance, and 623 questions with one member changed. These agree with `model.py`.
 - `model.py`: the rule once more in Python, by the same author. It looks at all cells for each gap and decides the rounding in another way than `root_plain.ml`. It finds slips and no wrong reading.
 - `effects.py` changes each of the 35 members and cells of two questions alone. Each leads to another answer but for those that are listed.
 - `runner_test.py`: 432 runs. Files, pipes, names, signals, a full disk, a full stack, all bytes, and 25,000,000 lines.
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
-- `breaks.py` plants 207 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
+- `breaks.py` plants 218 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 86 | a proof in a law |
 | in the reader, which is code alone | 7 | its own proof |
-| in the second statement, which then says less | 17 | a law |
-| in both alike, or in what both share: the format and `root_plain.ml` | 36 | `words.ml` or `letters.ml`, and `examples.py` |
+| in the second statement or in the premise, which then says less | 19 | a law |
+| in both alike, or in what both share: the format and `root_plain.ml` | 40 | `words.ml` or `letters.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
-| in `root_plain.ml`, or in the statements and proofs of Lean | 18 | `lean/check.py` |
+| in `root_plain.ml`, or in the statements and proofs of Lean | 23 | `lean/check.py` |
 
-A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it.
+A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. The first review found two of these: the mean of a tie that is rounded first, and a tie that weighs once for each cell. Three examples with answers worked out by hand show them, also when `model.py` has the mistake too. Both are among the planted ones.
 
 ## Kinds of hole
 
@@ -131,7 +135,7 @@ A mistake that is made alike in the definition, the second statement, `words.ml`
 | unlinked argument | a raster has its own numbers of rows and columns, and `all rows have one length` is checked |
 | the runner is not proved | a checksum and `runner_test.py` |
 | may stop or never end | all proved functions are total. Memory and stack are tested only |
-| the text between two tokens | that a text with the right tokens is written in one of the ways of `written_is_read` is not proved. The equations of `letters.ml` and 122 lines in `examples.py` hold it |
+| the text between two tokens | that a text with the right tokens is written in one of the ways of `written_is_read` is not proved. The equations of `letters.ml` and 124 lines in `examples.py` hold it |
 
 ## Speed
 
@@ -146,7 +150,17 @@ Measured once each on a Mac mini (arm64) with other work on it. India at 0.1° i
 | valid cells on a diagonal | 1.3 s | 23 s |
 | valid cells in the top row | 0.9 s | 10 s |
 
-This takes up to 58 MB and 531 MB of memory. A gap looks at one column after the other on each side, from the nearest one, and ends when no column further away can hold a nearer cell. A column that a nearer one hides is off the pile, so few are left. No bound for the time is proved.
+This takes up to 58 MB and 531 MB of memory.
+
+The daily raster of the code has a box of about 17 by 34 degrees (`FLDAS_CA_DAILY_BBOX`), so about 1,700 by 3,400 cells if its step is 0.01 degrees. We have not looked at such a file. For a made-up raster of this size, where 41 in 100 cells are gaps, the sea on one side and a lake, measured once with little other work on the computer:
+
+| Columns by rows | Time | Memory |
+|---|---|---|
+| 1,700 by 3,400 | 44 s | 2.6 GB |
+| 3,400 by 1,700 | 41 s | 2.6 GB |
+
+With valid cells on a diagonal it would take longer. This was not measured at this size.
+ A gap looks at one column after the other on each side, from the nearest one, and ends when no column further away can hold a nearer cell. A column that a nearer one hides is off the pile, so few are left. No bound for the time is proved.
 
 The whole file, the raster and all answers are in memory. A row of W cells and a column of H cells take stack: 1,000 by 1,000 runs with `OCAMLRUNPARAM=l=20k` and ends with 3 with `l=10k`, and 4,000 columns do so with `l=8k`. The usual stack of OCaml is much larger. One row of 4,000 columns and one column of 4,000 rows were run. A raster of 4,000 by 4,000 was not: it would take about 8 GB.
 
@@ -156,6 +170,10 @@ The whole file, the raster and all answers are in memory. A row of W cells and a
 - `reach` is a distance: a cell is in reach when its n is at most `reach`², also for `size` (example 4).
 - A line that is no question has no name in section 1. It gets `null` here. The same for a member that is given twice, and for a word that is no choice of `tie` or `reach`.
 - `-0` is read as 0. JSON allows it.
+
+## Differences to the code of CoRE Stack
+
+The rule names five. Four are ties, the last column, `M` for a gap out of reach, and exact rounding to a scale. The fifth is for the caller: the code reads fractions of 32 bits, and this program whole numbers. The caller chooses a unit, makes whole numbers of the fractions, and gives `M` for NaN, for an infinite number and for the mark. A number just below 0 that is rounded to 0 becomes valid, so the unit has to be fine enough, or the cell is given as `M`. Nothing here checks this step.
 
 ## Used from other folders, without a change
 

@@ -64,7 +64,7 @@ let[@def] rec all_right (l : text list) (out : text list) (a : Bigint.t option l
 let[@def] rec replies (l : text list) : Bigint.t option list list = match l with [] -> [] | t :: r -> Question_spec.reply (words_in t) :: replies r
 let rec (all_told @ total) (l : text list) : {u : unit | all_right l (line_answers l) (replies l)} =
   line_answers_def l; replies_def l; all_right_def l (line_answers l) (replies l); match l with [] -> () | t :: rest -> ghost_ (line_told t); all_told rest
-let rec (only_one @ total) (falls : Rule_laws.falls @ total) (l : text list) (x : text list) (a : {a : Bigint.t option list list | all_right l x a}) (y : text list) (b : {b : Bigint.t option list list | all_right l y b}) : {u : unit | x === y && a === b} = ghost_ (
+let rec (only_one @ total) (falls : Root_plain.falls @ total) (l : text list) (x : text list) (a : {a : Bigint.t option list list | all_right l x a}) (y : text list) (b : {b : Bigint.t option list list | all_right l y b}) : {u : unit | x === y && a === b} = ghost_ (
   all_right_def l x a; all_right_def l y b;
   match l, x, a, y, b with t :: l, o :: x, v :: a, p :: y, w :: b -> line_right_def t o v; line_right_def t p w; Rule_laws.one_answer falls (words_in t) v w; only_one falls l x a y b | _ -> ())
 

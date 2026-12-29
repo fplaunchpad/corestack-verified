@@ -27,3 +27,11 @@ let[@def] reaches (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m
 (* The largest whole number that is reached. *)
 let[@def] is_largest (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : bool =
   reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (reaches a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4)
+
+(* A quarter: a distance of at least 1, and no value, with 0 for [t_] and [m], or the value [t_] / [m]. *)
+let[@def] is_quarter (t_ : t) (m : t) (n : t) : bool = 1Z <= n && ((m = 0Z && t_ = 0Z) || 1Z <= m)
+(* If [h] is reached and [k] is not above it, [k] is reached. *)
+let[@def] falls_at (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) (h : t) : bool =
+  not (1Z <= a && 1Z <= b && (is_quarter t1 m1 n1 && is_quarter t2 m2 n2 && is_quarter t3 m3 n3 && is_quarter t4 m4 n4) && k <= h && reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) || reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
+(* This holds for all whole numbers: Lean proves it, and rule_laws.ml takes it as a premise, a total function of this type. *)
+type falls = (a : t) -> (b : t) -> (k : t) -> (t1 : t) -> (m1 : t) -> (n1 : t) -> (t2 : t) -> (m2 : t) -> (n2 : t) -> (t3 : t) -> (m3 : t) -> (n3 : t) -> (t4 : t) -> (m4 : t) -> (n4 : t) -> (h : t) -> {u : unit | falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}

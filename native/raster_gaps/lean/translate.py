@@ -1,7 +1,7 @@
 """Writes the definitions of root_plain.ml in Lean, over whole numbers. usage: translate.py VOX FILE.ml ... > Defs.lean
 The compiler parses each file, and ../../lean/vox2lean.py reads its syntax tree. Every operator is that of Bigint, which is that of Lean's Int: the division
 of both is Euclidean. A file has to begin with `open Bigint` and may open nothing else. The program stops at anything that it does not know: another
-operator, a name that is bound twice, a definition without [@def], an argument that is no Bigint."""
+operator, a name that is bound twice, a definition without [@def], an argument that is no Bigint. A type is taken when it says that something holds for all whole numbers, see `statement`."""
 import pathlib, re, subprocess, sys
 source = (pathlib.Path(__file__).resolve().parents[2]/'lean/vox2lean.py').read_text(); assert source.endswith('\nmain()\n')
 exec(source[:-len('main()\n')])      # tree, items, is_, name, call, strip, Unknown, pattern_name, type_name, LEAN
@@ -38,6 +38,7 @@ def truth(e, local):
     if is_(e.kids[0], 'Pexp_apply'):
         f, a = call(e)
         if f == '&&' and len(a) == 2: return f'({truth(a[0], local)} ∧ {truth(a[1], local)})'
+        if f == '||' and len(a) == 2: return f'({truth(a[0], local)} ∨ {truth(a[1], local)})'
         if f == 'not' and len(a) == 1: return f'(¬ {truth(a[0], local)})'
         if f in ORDER and len(a) == 2: return f'({term(a[0], local)} {ORDER[f]} {term(a[1], local)})'
         if f in made: return f'({used(f, a, local, True)} = true)'
@@ -62,6 +63,19 @@ def define(d, again):
         if not text.startswith(f'(if ({n} ≤ 0) then ') or f'({n} - 1))' not in text: raise Unknown(f'{f} does not count {n} down')
         text = text.replace(f'(if ({n} ≤ 0) then ', f'(if h_ : {n} ≤ 0 then ', 1); return f'def {f}{said} : Int :=\n  {text}\ntermination_by {n}.toNat\ndecreasing_by omega\n'
     return f'def {f}{said} : Int :=\n  {text}\n'
+def statement(item):
+    """`type f = (a : t) -> ... -> {u : unit | ...}` in Lean: for all whole numbers a, ... the truth holds. A total function of this type is what a law of Vox
+    takes as its premise. No other type is taken, so `t` and `unit` are those of Bigint and of OCaml, and no argument has a condition of its own."""
+    d, *more = items(item.kids[1]); f = simple(name(d)); said = {k.text: k.kids for k in d.kids}; args = []
+    if more or f in made or f in ('t', 'unit', 'bool') or list(said) != ['ptype_params =', 'ptype_cstrs =', 'ptype_kind =', 'ptype_private = Public', 'ptype_manifest =', 'ptype_jkind_annotation =']: raise Unknown(f'the type {f}')
+    if [x.text for k in ('ptype_params =', 'ptype_cstrs =', 'ptype_kind =', 'ptype_jkind_annotation =') for x in said[k]] != ['[]', '[]', 'Ptype_abstract', 'None'] or [x.text for x in said['ptype_manifest =']] != ['Some']: raise Unknown(f'the type {f}')
+    e, = said['ptype_manifest ='][0].kids; of = lambda e, what: is_(e, 'core_type') and len(e.kids) == 2 and is_(e.kids[0], 'Ptyp_constr') and name(e.kids[0]) == what and e.kids[1].text == '[]'
+    while is_(e.kids[0], 'Ptyp_arrow'):
+        _, label, some, a, e = e.kids
+        if label.text != 'Nolabel' or some.text != 'Some' or not of(a, 't'): raise Unknown(f'an argument of {f}')
+        args.append(simple(name(some.kids[0])))
+    if not args or len(set(args)) != len(args) or not is_(e.kids[0], 'Ptyp_refine') or len(e.kids) != 3 or not of(e.kids[1], 'unit'): raise Unknown(f'the end of {f}')
+    made[f] = (-1, False); return f'def {f} : Prop :=\n  ∀ {" ".join(args)} : Int, {truth(e.kids[2], set(args))}\n'
 if __name__ == '__main__':
     print('/-! Written by translate.py from root_plain.ml. -/\nset_option linter.all false\nnamespace Gaps.Vox\n')
     for file in sys.argv[2:]:
@@ -72,6 +86,7 @@ if __name__ == '__main__':
         first, *rest = tree(r.stdout + r.stderr).kids[0].kids
         if not is_(first.kids[0], 'Pstr_open') or not re.search(r'Pmod_ident "Bigint"', repr(first)): sys.exit('a file has to begin with open Bigint')
         for item in rest:
+            if is_(item.kids[0], 'Pstr_type'): print(statement(item)); continue
             if not is_(item.kids[0], 'Pstr_value'): raise Unknown(item.kids[0].text)
             for d in items(item.kids[1]): print(define(d, 'Nonrec' not in item.kids[0].text))
     print('end Gaps.Vox')
