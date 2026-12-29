@@ -1,0 +1,49 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,code: group_code.ml: n <= 10_000_000 && 1 <= g -> n <= 10_000_001 && 1 <= g,"no, refused in group_code",,,
+C2,code: group_code.ml: count_of s < 9 + g -> count_of s < 8 + g,"no, refused in group_code",,,
+C3,code: group_code.ml: 1 <= n && n <= 256) then lengths_of -> 1 <= n && n <= 257) then lengths_of,"no, refused in group_code",,,
+C4,code: group_code.ml: fit_of s w n 1 1_000_000_000_000 false -> fit_of s w n 1 1_000_000_000_001 false,"no, refused in group_code",,,
+C5,"code: group_code.ml: else if not (fit_of s (9 + g) (w - (9 + g)) 0 255 false) then 13 -> ; group_code.ml: number_of s 4 <= number_of s 5) then 14 -> number_of s 4 <= number_of s 5) then 14
+    else if not (fit_of s (9 +","no, refused in group_code",,,
+C6,"code: group_code.ml: else if not (fits (number_of s 6) 0 1_000_000 false) then 16 -> ; group_code.ml: else if not (fit_of s (w + 2 * n + times 0 n) -> else if not (fits (number_of s 6) 0 1_000_000 false) then 16
+    else ","no, refused in group_code",,,
+C7,code: group_code.ml: number_of s 4 <= number_of s 5 -> number_of s 4 < number_of s 5,"no, refused in group_code",,,
+C8,code: tally_code.ml: v < h.lo || h.hi < v then { old -> v <= h.lo || h.hi < v then { old,"no, refused in tally_code",,,
+C9,code: tally_code.ml: if 0 <= c && c <= 255 then c else 256 -> if 0 <= c && c <= 254 then c else 256,"no, refused in tally_code",,,
+C10,code: group_code.ml: hi = number_of s 5 } in -> hi = number_of s 4 } in,"no, refused in group_code",,,
+C11,code: group_code.ml: image_fields c.least c.a c.b c.n u more -> image_fields c.least c.b c.a c.n u more,"no, refused in group_code",,,
+C12,code: group_code.ml: groups_answer_of s n u.s a 0 more -> groups_answer_of s n u.m a 0 more,"no, refused in group_code",,,
+C13,code: group_code.ml: (Vox_iarray.get a 256).s :: rest -> (Vox_iarray.get a 255).s :: rest,"no, refused in group_code",,,
+C14,code: group_code.ml: v = (if t < 0 then 0 else w + 2 * n + times t n) -> v = (if t < 0 then 0 else w + n + times t n),"no, refused in group_code",,,
+C15,code: ring_code.ml: if Bigint.( <= ) d (circle c mid) then halved -> if Bigint.( < ) d (circle c mid) then halved,"no, refused in ring_code",,,
+C16,code: ring_code.ml: if Bigint.equal c.inner 0Z && Bigint.equal d 0Z && 1 <= c.rings then -> if Bigint.equal c.inner 0Z && 1 <= c.rings && false then,"no, refused in ring_code",,,
+C17,code: ring_code.ml: Some h -> not (Bigint.( < ) v h))) then -> Some h -> not (Bigint.( <= ) v h))) then,"no, refused in ring_code",,,
+C18,code: ring_code.ml: fits (number_of s 10) 1 10_000_000 false -> fits (number_of s 10) 0 10_000_000 false,"no, refused in ring_code",,,
+C19,code: ring_code.ml: height = big_there (number_of s (p + 3 * n + i)) -> height = big_there (number_of s (p + 2 * n + i)),"no, refused in ring_code",,,
+C20,code: program.ml: kind = 2 && 11 <= n -> kind = 2 && 10 <= n,"no, refused in program",,,
+D1,both: group_spec.ml: Bigint.( < ) (Bigint.mul t.ks 1_000_000Z) -> Bigint.( <= ) (Bigint.mul t.ks 1_000_000Z),"no, refused in group_laws",,,
+D2,"both: group_spec.ml: else if Bigint.equal t.m 0Z then 2
+  else if Bigint.equal t.k 0Z then  -> else if Bigint.equal t.k 0Z then 3
+  else if Bigint.equal t.m 0Z then ","no, refused in group_laws",,,
+D3,both: group_spec.ml: v < lo || hi < v then None -> v < lo || hi <= v then None; tally_code.ml: v < h.lo || h.hi < v then { old -> v < h.lo || h.hi <= v then { old,"no, refused in account_laws",,,
+D4,both: group_spec.ml: (Bigint.mul t.ks b)) else Nothing -> (Bigint.mul t.s b)) else Nothing,"no, refused in group_laws",,,
+D5,both: group_spec.ml: Number (millionths t.ks t.s) -> Number (millionths t.k t.m),"no, refused in group_laws",,,
+D6,both: group_spec.ml: if Bigint.equal n 0Z then 1 -> if Bigint.equal n 0Z then 2,"no, refused in group_laws",,,
+D7,both: group_spec.ml: (if Bigint.equal n 0Z then Nothing else Number (millionths t.s whole)) -> (if Bigint.equal t.m 0Z then Nothing else Number (millionths t.s whole,"no, refused in group_laws",,,
+D8,both: ring_spec.ml: (Bigint.( <= ) d (circle c k) && Bigint.( < ) (circle c (k - 1)) d) -> (Bigint.( < ) d (circle c k) && Bigint.( <= ) (circle c (k - 1)) d),"no, refused in circle_laws",,,
+D9,both: ring_spec.ml: not (Bigint.( < ) v h) -> not (Bigint.( <= ) v h); ring_code.ml: not (Bigint.( < ) v h) -> not (Bigint.( <= ) v h),"no, refused in ring_laws",,,
+D10,both: ring_spec.ml: else if (match p.height with None -> false -> else if (match p.class_ with None -> true | Some _ -> false) then Noth; ring_code.ml: if (match p.class_ with None -> false -> if ring_of c (distance c p) <> 0 && (match p.class_ with None -> true ,"no, refused in ring_laws",,,
+D11,both: ring_spec.ml: || (match c.h with None -> true | Some _ -> false) then Nothing -> then Nothing; ring_code.ml: || (match c.h with None -> true | Some _ -> false) then Pixel_spec.Not -> then Pixel_spec.Nothing,"no, refused in ring_laws",,,
+D12,both: ring_spec.ml: (Bigint.sub p.y c.py) c.ky -> (Bigint.sub p.y c.py) c.kx; ring_code.ml: (Bigint.sub p.y c.py) c.ky -> (Bigint.sub p.y c.py) c.kx,"no, refused in ring_laws",,,
+D13,both: asked_spec.ml: fits (number b 9) 0 10_000_000 false -> fits (number b 9) 1 10_000_000 false; ring_code.ml: fits (number_of s 9) 0 10_000_000 false -> fits (number_of s 9) 1 10_000_000 false,"no, refused in ring_code",,,
+D14,both: asked_spec.ml: all_fit b (s + n) n (-60_000_000_000) 60_000_000_000 false -> all_fit b (s + n) n (-90_000_000_000) 90_000_000_000 false; ring_code.ml: fit (p + n) n (-60_000_000_000) 60_000_000_000 false -> fit (p + n) n (-90_000_000_000) 90_000_000_000 false,"no, refused in ring_laws",,,
+D15,both: asked_spec.ml: all_fit b (image_start b 0) (times (images b) (pixels b)) -> all_fit b (image_start b 0) (times (images b - 1) (pixels b)); group_code.ml: (times t n) (-10_000_000_000_000) -> (times (t - 1) n) (-10_000_000_000_000),"no, refused in layout_laws",,,
+D16,both: asked_spec.ml: groups b <= 300 -> groups b <= 301; group_code.ml: g <= 300 -> g <= 301,"no, refused in layout_laws",,,
+D17,both: asked_spec.ml: (big (pixels b))) 1_000_000_000Z -> (big (pixels b))) 1_000_000_001Z; group_code.ml: (big n)) 1_000_000_000Z -> (big n)) 1_000_000_001Z,"no, refused in place_laws",,,
+D18,both: asked_spec.ml: (pixels b) 1 1_000_000_000_000 false -> (pixels b) 0 1_000_000_000_000 false; group_code.ml: fit_of s w n 1 1_000 -> fit_of s w n 0 1_000,"no, refused in layout_laws",,,
+D19,both: asked_spec.ml: (weights_start b - (9 + groups b)) 0 255 false -> (weights_start b - (9 + groups b)) 0 255 true; group_code.ml: (w - (9 + g)) 0 255 false -> (w - (9 + g)) 0 255 true,"no, refused in layout_laws",,,
+D20,both: group_spec.ml: Number t.k :: Number t.ks :: (if -> Number t.ks :: Number t.k :: (if,"no, refused in group_laws",,,
+A1,"definition, code, second statement, laws, build.sh (alike1.py nT)","yes, full build","1 7518797 1 133 0 0 0 1 1 -1: gives 2, right is 11",,the bound on n*T can be 10^9+999: no example has the neighbour of 10^9
+A2,the same files (alike1.py h),"yes, full build","no pixel and h = -100,001: gives 0, right is 27",A1,"a range narrowed only for no pixel: the example without a pixel has h too large, none too small"
+W1,breaks.py and against_reference.py emptied (weak.py),"yes, full build",,,tests without a checksum
+W2,trusted.py prints a constant (weak.py),"yes, ONLY=proof",,,a check without a checksum; other checks refuse the same steps
