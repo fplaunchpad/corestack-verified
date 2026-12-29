@@ -1,0 +1,158 @@
+# The drought index SPEI
+
+Sections 0, 1 and 5 of the [rule](../../experiments/coverage/images/rule_8.md) for one pixel, from the bytes of a file to the bytes given out. One question takes the monthly balance of a pixel and gives all values of the three lists, for 1, 3 and 12 months. This is calculation 165 in full: no script carries a figure to another program. The balance is an input, and nothing here says that it is right.
+
+```
+native/spei/build.sh                     # proves everything but the real functions, links the program and tests it
+python3 -I native/spei/lean/check.py     # ln, sin, pi and the normal distribution, in Lean with Mathlib, 2 min, and 3 GB of disk for a while
+python3 -I native/spei/breaks.py         # planted mistakes, two at a time; run lean/check.py keep first
+```
+
+## Input and output
+
+`native/build/spei/spei IN OUT`. Each line of IN is one question: whole numbers with blanks between them, and `M` for a missing one.
+
+```
+first from to least a b far   then the balance, 12Y + 6 numbers from January of the year `first` on
+```
+
+The names are those of the rule. The balance is all that is left of the line, so it has no count in front.
+
+OUT has one line for each. It begins with 0. Then come four values for each entry: the index or `M`, the reason, 1 if it was cut, and m. The entries are those of the rule: 12Y for 1 month, 4Y for 3 months and Y for 12 months, one list behind the other. A question that is refused has one number alone: 2 when the line is no question, else 11 *Size*, 12 *Year*, 13 *Balance*, 14 *Least*, 15 *Scale* or 16 *Far*, the first that holds.
+
+[reference/spei](../../reference/spei/README.md) has the same question and answer as JSON, with the same order of the entries. The proved reader takes words of a line and no JSON, so [against_reference.py](against_reference.py) writes the numbers of the one as the words of the other.
+
+The program prints `done` and ends with 0, also when questions are refused. It ends with 1 for other words than two files, and with 3 when anything fails. OUT is opened when all answers are there.
+
+## How an index is found
+
+Everything is a whole number. With m sums, `apart` is m(m - 1)L₂ and `bent` is m(m - 1)(m - 2)L₃, so L₁, L₂, L₃, t and r are exact fractions.
+
+[curve_spec.ml](curve_spec.ml) has three functions that give one whole number near a real one, in the unit 10^-36: ln of a fraction, sin(πv) / (πv), and Λ(e). E is made of the first two. An edge is *reached* when Λ(e) + 10^-15 ≤ E, for the two numbers of the program, and *missed* when E + 10^-15 ≤ Λ(e). The program goes up from the edge of -`far` as long as the edges are reached. If the next one is missed, the last one is the index. If it is neither, the answer is reason 5.
+
+For `a` = 100`b` the 801 edges above 0 are in [table_spec.ml](table_spec.ml). For another scale, and behind the end of the table, they are worked out, once for each question. No scale is left out.
+
+| Number of the program | Real number | Error, proved | Error, seen in 773 cases |
+|---|---|---|---|
+| E | step 4 of the rule | 6.5 · 10^-16 | 5.9 · 10^-24 |
+| an edge by its two sums | Λ(e) | 2 · 10^-16 | 2.0 · 10^-28 |
+| an edge of the table | Λ(e) | 3 · 10^-16 | 5.0 · 10^-21 |
+
+## Files
+
+| | |
+|---|---|
+| [asked_spec.ml](asked_spec.ml), [range_spec.ml](range_spec.ml), [curve_of_spec.ml](curve_of_spec.ml), [curve_spec.ml](curve_spec.ml), [table_spec.ml](table_spec.ml), [index_spec.ml](index_spec.ml), [question_spec.ml](question_spec.ml) | the definition: the question and its line, the refusals, steps 1 to 4, the bounds, the edges of the table, step 5 with the three lists, and the answer. It is also the code |
+| [index.ml](index.ml), [run.ml](run.ml) | the name by which the reused program asks for an answer; and what opens files and writes, which is not proved |
+| [plain_range.ml](plain_range.ml), [plain_curve.ml](plain_curve.ml), [plain_index.ml](plain_index.ml), [rule_plain.ml](rule_plain.ml) | the second statement |
+| [reading_laws.ml](reading_laws.ml), [pair_laws.ml](pair_laws.ml), [sum_laws.ml](sum_laws.ml), [index_laws.ml](index_laws.ml), [list_laws.ml](list_laws.ml), [range_laws.ml](range_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, and that one answer is right |
+| [lean/](lean/) | `Asked.lean` says what is proved of the real functions. `Parts`, `Sine`, `Normal`, `Edge`, `Curve`, `Numbers` and `Table` prove it, `Results` joins them. `translate.py` writes the two files of numbers in Lean, and `check.py` runs the check |
+| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
+| [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [long_lines.py](long_lines.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
+
+## Proved in Vox
+
+**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. All proved code is total: it ends and raises nothing, as long as there is memory and stack.
+
+**The format** (`written_is_read`, `read_is_written`). A question is read from a line exactly when the line is written for it.
+
+**The second statement** says the rule in another way:
+
+| | Definition | Second statement |
+|---|---|---|
+| a sum | added up along the list of the months | by the places of its months, back from the last |
+| the reference | picked out of all sums | year by year, from `from` to `to` |
+| L₁, L₂, L₃ | b₀, b₁, b₂ of the sorted list | all pairs and all threes, in any order |
+| reason 3 | L₂ is 0 | the first sum stands m times |
+| reason 4 | t is 1 or -1 | some sum stands m - 1 times |
+| the index | the last edge that is reached, going up | all edges up to it are reached, and the next one is missed |
+| reason 5 | the way up ends at an edge that is not missed | there is an open edge behind edges that are all reached |
+| the lists | a filter over the months | the month of each entry, by its number in its list |
+| refusals | what is in its range | what is outside |
+
+So `by_the_list`, `t_within` and `t_at_ends` are proved for every list of sums: both ways of the rule give the same three means, t is from -1 to 1, and it is one of both exactly when all but one are equal.
+
+**One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal.
+
+**There is an index whenever there must be** (`only_when_open`). With reason 5 the sum is not beyond the curve, and there is an edge from that of -`far` to that of `far` + 1 that is neither reached nor missed. By `Asked.open_right` it is within 10^-14 of E, and the rule allows 10^-12.
+
+**Reason 5 does occur**, in questions made for it. With a reference of -h, -h, h, h, where h is 3q / 2, t is 0 and a sum of p has E = p / q. For p = 1,573,331 and q = 197,187,574 this is 4 · 10^-18 from the edge of k = 1. The rule allows reason 5 there, and a program with finer bounds would give an index. One thousandth of a mm more or less gives an index here too. In balances made by chance the nearest edge was 1.3 · 10^-7 from E.
+
+**For Lean** (`for_lean`). The numbers of each month with an index or with reason 5 meet the premises of the theorems below.
+
+Both statements share the types of the question, how a line is read, the functions of [curve_spec.ml](curve_spec.ml) and the table. A mistake in the last two is seen by Lean and by the tests, and by nothing in Vox.
+
+## Proved in Lean
+
+The statements are in [Asked.lean](lean/Asked.lean), over the real numbers of Mathlib, with its `log`, `sin`, `pi`, its integral and its normal distribution:
+
+| Theorem | |
+|---|---|
+| `normal_right` | N(z) = (1 / √(2π)) · ∫ e^(-u²/2) du is the distribution of `gaussianReal 0 1`. Λ grows strictly, and for each E there is exactly one z with Λ(z) = E |
+| `curve_right` | t is above -1 and below 1. r and t have the signs of the two whole numbers by which the program decides |
+| `reached_right`, `missed_right` | an edge that is reached is at most z, and one that is missed is above z |
+| `open_right` | for an edge that is neither, \|Λ(e) - E\| ≤ 10^-14 |
+| `index_right` | when the edge of k is reached and that of k + 1 is missed, k is nearest(z · a / b) |
+| `cut_right` | when the edge of -`far` is missed, that number is below -`far`, and when the edge of `far` + 1 is reached, it is above `far` |
+
+The table is not trusted: the kernel of Lean works out all 801 edges by the two sums and compares. The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
+**The numbers in Vox and in Lean are the same by one source.** `translate.py` writes `curve_spec.ml` in Lean from the syntax tree of the compiler, and the table from its text. `build.sh` has the checksums of both files, of the statements and of the proofs for which the check passed, so a change to one of them ends the build. `check.py` has that of `Asked.lean`.
+
+**No theorem spans both systems.** That the index in the file is the one of the rule follows for a reader who believes that a definition of Vox and its translation mean the same, and who sees, side by side, that `for_lean` gives the premises `Asked.month` and `Asked.scale`, that `height` of [plain_index.ml](plain_index.ml) is `Asked.given`, and that its `edge` is `Asked.edge_given`.
+
+## The conditions are met
+
+`premises.ml` has a question of four years that is not refused, and a month of it with an index or reason 5. The program gives an index for it. The premise of `only_when_open`, a month with reason 5, is met by the questions below. That is seen by running the program and is no law.
+
+`words.ml` and `letters.ml` have an equation for each of the 140 words of the format and of the second statement, and `marks.py` holds each against the text of its definition. The equations of `words.ml` were written by a script from the definitions and then read.
+
+## Trusted
+
+Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition and its translation mean the same; and [run.ml](run.ml), with a checksum of the text that was read and tested.
+
+Nothing here says that the rule is right, or that both statements read it right.
+
+## Tested only
+
+- `examples.py`: examples 21 to 26 with their answers written by hand, the exact case r = 0, six sums with reason 5 and the sums beside them, both ends of each range, lines that are no question, curves with t near 0, 1 and -1, and 1,000 questions made by chance. The other answers are those of `model.py`, the rule once more with fractions and 80 digits, by the same author.
+- `effects.py` changes each of 219 words of three questions alone. Each leads to another answer.
+- `long_lines.py`: series of 200 years, and lines of 3,000,000 months, which are refused.
+- `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack.
+- `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/spei/README.md), which another author wrote from the words of the rule alone. 2,000 questions with each of the seeds 1, 4 and 5: none of the 6,000 differs. They have 766,000 entries, 123,000 of them with an index. In some of them E is 10^-12 to 4 · 10^-12 from an edge. Reason 5 is given in none.
+- `breaks.py` plants 157 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+
+| Kind | | Refused by |
+|---|---|---|
+| in the definition, which is the code | 64 | a proof in a law |
+| in the second statement, which then says less | 19 | a law |
+| in both alike, or in the format, which both share | 18 | `words.ml`, and `examples.py` by an answer |
+| in the bounds and the table: numbers of the table, counts of terms, the margin, ln 2, π², √(π/2) | 15 | a proof in Lean |
+| in `run.ml` | 6 | `runner_test.py` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
+
+  That a proof fails does not show that the index would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show, such as one number of the table moved by 10^-16. One of the 64 is like this too: with r = 0 taken as within the curve, ln of 0 comes out so far below that the answer is the same.
+
+## Speed
+
+Measured on a Mac mini (arm64) with other work on it, for 21 years, which are 357 entries:
+
+| Scale | One pixel |
+|---|---|
+| `a` = 100, `far` = 800, from the table | 0.09 s |
+| `a` = 100, `far` = 300, from the table | 0.07 s |
+| `a` = 10, `far` = 80 | 0.11 s |
+| `a` = 1,000, `far` = 8,000 | 5.2 s |
+
+200 years with `a` = 100 take 0.9 s. The edges are the same for all pixels with one scale, but each question works them out anew. A logarithm takes 0.13 ms and an edge 0.5 to 0.8 ms.
+
+## How the words were read
+
+- *Size* is for each number of months that is not 12Y + 6 with Y from 1 to 200, so also for 6 months, 24 or none.
+- `cut` is 0 when there is no index, and m is given with every reason.
+- January to June of the year after the Y years have no entry for 1 and 3 months, but their sums are in the reference when `to` reaches them. So m is at most 201.
+- "All but the largest are equal" leaves out a list in which all are equal. That has reason 3, which comes first.
+
+## Reused, without a changed line
+
+`common_plain` and `common_laws` of [native/images](../images/README.md), with `window_spec`, which they open; the reader and writer of lines of [native/watershed_texts](../watershed_texts/README.md); `real_spec`, `walk_spec` and `maps_spec` of [native/zones](../zones/README.md); `Look.lean` of [native/sites](../sites/README.md); and `vox2lean.py` of [native/lean](../lean/). `build.sh` and `check.py` have a checksum for each. The bounds of [native/gamma](../gamma/README.md) are for its own arguments. Those here are for ln of any fraction of the rule, so they are defined anew.
