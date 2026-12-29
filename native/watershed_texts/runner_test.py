@@ -124,6 +124,10 @@ with tempfile.TemporaryDirectory(prefix='watershed-texts-') as t:
     large('1,000,000 members', 3, 3, 0, 1, 2, 0, 1, [cell(-T, T) for _ in range(n)]); large('1,000,000 members, strict', 3, 6, 5, 2, 5, 1, 0, [(i % 11, 0) for i in range(n - 1)] + [(None, 3)])
     big = large('1,000,000 areas in a mixed order', 6, 7, n, [cell(0, T) for _ in range(n)]); large('1,000,000 areas, many of them equal, and half of them', 6, 7, n // 2, [cell(0, 99) for _ in range(n)])
     for name, order in (('rising', range(n)), ('falling', range(n, 0, -1))): large(f'1,000,000 {name} areas', 6, 7, n, [(v, 0) for v in order])
+    for top in (n - 1, n): large(f'1,000,000 areas, and top is {top}', 6, 1, top, [(i * 7919 % 999_983 + 2, 0) for i in range(n - 1)] + [(2, 0)]); large(f'{top} areas', 6, 5, 3, [(i % 999, 0) for i in range(top - 1)] + [(T, 0)])
+    # More members than 5,000,000, as one part that is said 600 times.
+    part = [(i * 7919 % 1009 - 500, 0) if i % 10 else (None, i % 5 + 1) for i in range(10_090)]; said = m.group(3, 0, 1, 2, 0, 1, part); a = [600 * x if j in (0, 2, 4) else x for j, x in enumerate(said)]
+    gives('6,054,000 members', b'3 3 0 1 2 0 1 1 6054000' + (' ' + ' '.join(m.words(part))).encode() * 600, ' '.join(m.words(0, a)).encode() + b'\n')
     for gaps in (0, 1): large(f'200 years, gaps {gaps}', 9, 5, gaps, gaps, 77, gaps, gaps, [[(r.randint(0, 5), 0), (r.randint(0, 5), 0), *([cell(-T, T), cell(-T, T)] if gaps else [(r.randint(0, T), 0), (r.randint(0, T), 0)])] for _ in range(200)])
     large('100 parts', 8, 5, 20, (T, 0), [(r.randint(0, T), 0) for _ in range(100)])
     for filled, years in ((0, 0), (1, 1)): large(f'20 columns, 100 years and 1,000 watersheds, {filled}', 11, 977, filled, years, 1_000, [[[(r.randint(-T, T), 0) if (f * 7 + y) % 13 and r.random() < .5 else (None, r.randint(1, 5)) for _ in range(1_000)] for y in range(100)] for f in range(20)], [[c, c % 20 + 1] for c in range(1, 21)])

@@ -34,6 +34,8 @@ END
 # The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
 where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
 [ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
+# The compiler takes settings from this file beside its library, a preprocessor among them. trusted.py looks for it below the .tools of this folder only.
+[ ! -e "$where/ocaml_compiler_internal_params" ] && [ ! -L "$where/ocaml_compiler_internal_params" ] || { echo "a file with settings of the compiler: $where/ocaml_compiler_internal_params"; exit 1; }
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
@@ -81,6 +83,16 @@ d22990a355ab9d7b758e498b7bd93afa85e06c293848c6e6621653b8b236c8fd watershed_texts
 72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c watershed_texts/lean/Look.lean
 43f4878a47bdba0c77f5ed27818ddeaa947d0fc5a0924e6035fdf84a2aa9d114 watershed_texts/lean/check.py
 f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
+END
+# The tests and marks.py end without an error when they are empty, so each has the checksum of the text that was read. numbers_spec.ml has the bounds of pi and
+# the logarithms: this is the text that Lean was run on, also when it is not run here.
+while read -r known file; do sum=$(shasum -a 256 "watershed_texts/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
+577cb2599857d407cd42ccd9d1fe816fcb9547e8058fa85cfa71d88f8594c2f2 examples.py
+0a47d7c2d9abf5ad1a47624ffd1910c9b9f9e1049e078c28f97338d99051f770 effects.py
+6164de6ed86be0079e5a95052e0828088406dd68024d9cb45ba7b7eb975707c0 runner_test.py
+7600daa09313a45e5ae474e6c799b258dc7e7d9707f00fa6d492b45ab4a31d05 model.py
+6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
+bb5cde7dfae1511f5611d4eb76738d2989bd1fb52c21c303cc9a7fb6447cf953 numbers_spec.ml
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' watershed_texts/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
@@ -601,8 +613,9 @@ for m in $(cat watershed_texts/order.txt); do
   esac
 done
 cp watershed_texts/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
-# Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}"
+# Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
+# equation above. Question_spec.reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
+"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- numbers_spec.ml plain.ml *_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.

@@ -7,7 +7,13 @@ from fractions import Fraction as F
 from math import isqrt
 getcontext().prec = 160
 A14, NO = 10**14, (None, 5)
-PI = F(314159265358979323846264338327950288419716939937510, 10**50)
+def angle(n, unit=10**80):
+    """The angle whose tangent is 1 / n, in units of 10^-80: 1/n - 1/(3 n^3) + 1/(5 n^5) - ..."""
+    power, k, total = unit//n, 1, 0
+    while power: total += power//k if k % 4 == 1 else -(power//k); power //= n*n; k += 2
+    return total
+# Machin: a quarter of pi is four times the angle of 1/5 less that of 1/239. Good to more than 75 digits, and no digit of it stands in this folder's proofs.
+PI = F(4*(4*angle(5)-angle(239)), 10**80)
 def R(a, b=1): return (2*F(a)/F(b)+1)//2
 def fig(why, v): return (None, why) if why else (int(v), 0)
 def first(cells): return next((r for _, r in cells if r), 0)

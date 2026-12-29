@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""examples.py PROGRAM: the worked examples of rule_1.md, each input missing alone, values at and beside every limit, two reasons at once, and 60,000 questions
-made by chance that model.py answers too. Ends with 1 when an answer is another one."""
+"""examples.py PROGRAM: the worked examples of rule_1.md, each input missing alone, values at and beside every limit, two reasons at once, the first two and the
+last two numbers of each range in questions that tell them apart, questions that need 18 digits of pi or of a logarithm, and 60,000 questions made by chance that
+model.py answers too. The two bounds of pi in numbers_spec.ml are compared with a pi that model.py works out. Ends with 1 when an answer is another one."""
 import pathlib, random, re, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import model as m
@@ -217,8 +218,105 @@ def limits():
                           ('11 argument in the sum behind an empty one', m.line(11, 1, 0, 0, 1, [[k(1)]], [[], [2]]), 11), ('12 argument and size', m.line(12, 2, [0]*1001, [], []), 11), ('12 size and range', m.line(12, 0, [0], [(1, [])], [[((1, 0), 0)]]), 12), ('12 form and argument', '12 2 1 1 0 0 1 1', 2)): ask(g, name, line, r)
     for l in ('', 'M', 'x', '13', '0', '-3', '3', '4 1 0 1', '4 1 0 1 0 0', '6 1 1 1 1 1', '6 1 1 0 1 1 0', '6 1 1 2 0', '3 1 0 1 1 0 0 0 1 1 0', '7 0 5 5 5 1 0', '8 1 1 M 1 0', '8 1 1 -1 1 0', '9 5 0 0 0 0 0 1 1 0 1 0 1 0', '9 5 0 0 0 0 0 M', '10 0 0 1 0 1 0 1 0 1', '11 1 0 0 1 1 1 1 5 0', '11 1 0 0 1 1 1 1 5 0 2 1',
               '11 1 0 0 1 1 1 0 5 0 1', '12 0 0 1 0 2', '12 0 1 1 0 1 2 1', '12 0 -1 1 0 0', '120', '120 0', '120 0 1 1 0', '12 0 1 1 0 1 1 1 1 1', '3.0', '+3'): ask(g, f'no question: {l}', l, 2)
+def ends():
+    """The first two and the last two values of each range of the rule, in questions whose answers have to be different for the two."""
+    g = 'ends of ranges'; T = A14; top = 10**300; one = lambda v, d=1: ((v, d), 0)
+    def two(kind, make, v, w, alike=False):
+        a, b = m.answer(kind, *make(v)), m.answer(kind, *make(w)); assert (a == b) == alike and a.split()[0] == b.split()[0] == '0', (kind, v, w, a[:99], b[:99])
+        for x, said in ((v, a), (w, b)): ask(g, f'{kind}: {str(x)[:20]} of {str(v)[:20]} and {str(w)[:20]}', m.line(kind, *make(x)), said)
+    def range_(kind, low, high, make): two(kind, make, low, low+1); two(kind, make, high-1, high)
+    # 3. A limit between members, a member beside the limit, a quorum that is just met.
+    range_(3, -T, T, lambda v: [3, v, 1, 2, 0, 0, k(-T, -T+1, T-1, T)])
+    for op, v, w in ((3, -T, -T+1), (5, T-1, T)): two(3, lambda x: [op, v if op == 3 else w, 1, 2, 0, 0, k(x, 0)], v, w)
+    said = {m.answer(3, op, 0, 1, 2, 0, 0, k(-1, 0, 0, 1, 1, 1, 1)) for op in range(1, 7)}; assert len(said) == 6
+    for op in range(1, 7): ask(g, f'3: sign {op}', m.line(3, op, 0, 1, 2, 0, 0, k(-1, 0, 0, 1, 1, 1, 1)), m.answer(3, op, 0, 1, 2, 0, 0, k(-1, 0, 0, 1, 1, 1, 1)))
+    two(3, lambda c: [1, 1, c, 1000, 0, 0, k(0)], 0, 1); two(3, lambda c: [1, 1, c, 1000, 0, 0, k(*[1]*999, 0)], 999, 1000); two(3, lambda d: [1, 1, 1, d, 0, 0, k(0, 1)], 1, 2); two(3, lambda d: [1, 1, 1, d, 0, 0, k(1, *[0]*999)], 999, 1000)
+    for n in range(4): two(3, lambda x: [5, 1, 1, 2, 0, 0, k(*[1]*x)], n, n+1)
+    # 4. No perimeter tells the two largest areas apart: a step of 1 changes the bound of P by less than there is between two whole numbers.
+    two(4, lambda v: k(v, 1), 0, 1); two(4, lambda v: k(v, 1), 10**10-1, 10**10); two(4, lambda v: k(1000, v), 0, 1); two(4, lambda v: k(1000, v), 1, 2); two(4, lambda v: k(10**10, v), T-1, T, True)
+    # 5. Each of the four against another place at the same end.
+    for i, l in enumerate((180, 90, 180, 90)):
+        for axis in (0, 1):
+            for end, next_ in ((-l*10**9, -l*10**9+1), (l*10**9, l*10**9-1)):
+                rest = [1, 2, 3, 4]; rest[(i+2) % 4] = end
+                if axis or i % 2 == 0: two(5, lambda v: [axis, *k(*[v if j == i else x for j, x in enumerate(rest)])], end, next_)
+    # 6. The two largest values of top need a million features, so they are in runner_test.py.
+    range_(6, 0, T, lambda v: [v, 5, k(0, 1, T-1, T)]); two(6, lambda v: [0, v, k(5, 7, 6)], 0, 1); two(6, lambda v: [0, v, k(5, 7, 6)], 1, 2); two(6, lambda v: [1, 5, k(v, 3)], 0, 1); two(6, lambda v: [T, 5, k(v, 3)], T-1, T); two(6, lambda v: [0, 1, k(T-1, v)], T-1, T)
+    for n in range(4): two(6, lambda x: [0, 2, k(*[4]*x)], n, n+1)
+    # 7. D is at most ln 2, so no limit above 832 for the distance and 693 for the divergence is reached.
+    apart = k(1, 0, 0, 0, 0), k(0, 1, 0, 0, 0)
+    for on, last in ((0, 832), (1, 693)): two(7, lambda v: [on, v, k(10**6, 1, 0, 0, 0), k(10**6, 2, 0, 0, 0)], 0, 1); two(7, lambda v: [on, v, *apart], last, last+1); two(7, lambda v: [on, v, *apart], 999, 1000, True)
+    for i in range(5):
+        for j in (0, 1):
+            both = lambda v, o: [0, 0, *[[(v if x == i else o if x == (i+1) % 5 else 0, 0) for x in range(5)] if y == j else k(1, 1, 1, 1, 1) for y in (0, 1)]]
+            two(7, lambda v: both(v, 0), 0, 1); two(7, lambda v: both(v, 1), 0, 1); two(7, lambda v: both(v, 10**6-1), 10**6-1, 10**6)
+    # 8. A limit of 10^16 is reached by a hundred parts of 10^14.
+    two(8, lambda v: [3, v, (1, 0), k(1)], 0, 1); two(8, lambda v: [3, v, (T, 0), k(*[T]*100)], 10**16-1, 10**16); two(8, lambda v: [3, 0, (v, 0), k(0)], 0, 1); two(8, lambda v: [3, 0, (v, 0), k(0)], T-1, T); two(8, lambda v: [3, 0, (T, 0), k(v)], 0, 1); two(8, lambda v: [3, 0, (T, 0), k(v)], T-1, T)
+    for op in range(1, 7): two(8, lambda v: [op, 5, (9, 0), k(v)], *((5, 6) if op in (1, 2, 3, 6) else (4, 5)))
+    for v, w in ((1, 2), (99, 100)): two(8, lambda n: [3, 0, (9999, 0), k(*range(1, n+1))], v, w)
+    # 9. Weeks of 0 and 100 on both sides, and each year by its number.
+    a = lambda weeks, edge, *y: [weeks, edge, 0, 0, 0, 0, [k(*x) for x in y]]
+    for edge in (0, 1): two(9, lambda v: a(v, edge, (edge, 0, 1, 1)), 0, 1); two(9, lambda v: a(v, edge, (99, edge, 1, 1)), 99, 100); two(9, lambda v: a(v, edge, (0, 99+edge, 1, 1)), 99, 100)
+    two(9, lambda v: a(1, 0, (v, 0, 1, 1)), 0, 1); two(9, lambda v: a(1, 0, (0, v, 1, 1)), 0, 1); two(9, lambda v: a(100, 0, (v, 0, 1, 1)), 99, 100); two(9, lambda v: a(100, 0, (0, v, 1, 1)), 99, 100); two(9, lambda v: a(100, 1, (100, v, 1, 1)), 0, 1)
+    for weeks in (0, 9):
+        range_(9, -T, T, lambda v: a(5, 0, (weeks, 0, v, 1))); range_(9, -T, T, lambda v: a(5, 0, (weeks, 0, T, v)))
+    two(9, lambda v: [5, 0, 0, v, 0, 0, [k(9, 0, 0, 0), k(0, 0, 1, 0)]], 0, 1); two(9, lambda v: [5, 0, 0, v, 0, 0, [k(9, 0, 0, 0), k(0, 0, T, 0)]], T-1, T)
+    for ratio in (0, 1):
+        for on in (0, 1):
+            for v, w in ((0, 1), (1, 2), (2, 3), (198, 199), (199, 200)): two(9, lambda n: [5, 0, 1, 7, ratio, on, [k(3*(i % 4), 1, 10*i+7, i*i % 17) for i in range(n)]], v, w)
+    # 10. Only the sign of the balance counts, so the ends are like their neighbours.
+    for zero in (0, 1):
+        for flat_ in (0, 1):
+            for trend in (-1, 0, 1): two(10, lambda v: [zero, flat_, *k(v, trend, 1, 0)], -1, 0, False); two(10, lambda v: [zero, flat_, *k(v, trend, 1, 0)], 0, 1, not zero); two(10, lambda v: [zero, flat_, *k(v, trend, 1, 0)], -T, -T+1, True); two(10, lambda v: [zero, flat_, *k(v, trend, 1, 0)], T-1, T, True)
+            two(10, lambda v: [zero, flat_, *k(5, v, 1, 0)], -1, 0, not flat_); two(10, lambda v: [zero, flat_, *k(5, v, 1, 0)], 0, 1)
+    two(10, lambda v: [0, 0, *k(5, 0, v, 0)], 0, 1)
+    for v in range(4): two(10, lambda v: [0, 0, *k(5, 0, 1, v)], v, v+1); two(10, lambda v: [0, 0, *k(5, 0, 0, v)], v, v+1, True)
+    # 11. Each cell is its own number, so another place is another answer.
+    grid = lambda W, F, Y: [[k(*[1+w+W*(y+Y*f) for w in range(W)]) for y in range(Y)] for f in range(F)]
+    for W in (2, 3, 99_999, 10**5):
+        if W < 4: two(11, lambda w: [w, 0, 0, W, grid(W, 2, 2), []], W-1, W)
+        else: ask(g, f'11: the last of {W}', m.line(11, W, 0, 0, W, grid(W, 1, 1), []), [1, W, 0]); ask(g, f'11: the one before of {W}', m.line(11, W-1, 0, 0, W, grid(W, 1, 1), []), [1, W-1, 0])
+    for years in (0, 1):
+        for v, w in ((1, 2), (2, 3), (18, 19), (19, 20)): two(11, lambda F: [2, 0, years, 2, grid(2, F, 2), [[F], list(range(1, F+1))]], v, w)
+        for v, w in ((1, 2), (2, 3), (98, 99), (99, 100)): two(11, lambda Y: [2, 0, years, 2, grid(2, 2, Y), [[1, 2]]], v, w); two(11, lambda y: [1, 0, years, 1, [[k(int(j == y)) for j in range(1, 101)]], [[1]]], v, w)
+        for v, w in ((0, 1), (1, 2), (18, 19), (19, 20)): two(11, lambda S: [1, 0, years, 1, grid(1, 20, 1), [[s+1] for s in range(S)]], v, w)
+        for v, w in ((1, 2), (2, 3), (18, 19), (19, 20)): two(11, lambda c: [1, 0, years, 1, grid(1, 20, 1), [[c]]], v, w); two(11, lambda n: [1, 0, years, 1, grid(1, 20, 1), [list(range(20, 20-n, -1))]], v, w)
+        for v, w in ((-T, -T+1), (-1, 0), (0, 1), (T-1, T)): two(11, lambda x: [1, 0, years, 1, [[k(x)], [k(3)]], [[1, 2]]], v, w)
+    # 12. A cell beside the limit, and a limit beside the cell, with the largest numbers above and below the line.
+    for v, w in ((-top, -top+1), (-1, 0), (0, 1), (top-1, top)):
+        for d in (1, top-1, top):
+            for x in (v, w):
+                two(12, lambda y: [0, [0], [(1, [(1, 1, (x, d))])], [[one(y, d)]]], v, w); two(12, lambda y: [0, [1], [(1, [(1, 1, (y, d))])], [[[one(7, 5), one(x, d)]]]], v, w)
+    for v, w in ((1, 2), (top-1, top)): two(12, lambda y: [0, [0], [(1, [(1, 1, (1, v))])], [[one(1, y)]]], v, w); two(12, lambda y: [0, [0], [(1, [(1, 1, (1, y))])], [[one(1, w)]]], v, w)
+    for op in range(1, 7): two(12, lambda x: [0, [0], [(1, [(1, op, (5, 7))])], [[one(x, 7)]]], *((5, 6) if op in (1, 2, 3, 6) else (4, 5)))
+    two(12, lambda c: [0, [0], [(c, [(1, 1, (0, 1))])], [[one(0)]]], 0, 1); two(12, lambda u: [u, [0], [(1, [(1, 1, (0, 1))])], [[(None, 3)]]], 0, 1)
+    for v, w in ((1, 2), (2, 3), (998, 999), (999, 1000)):
+        two(12, lambda f: [0, [0]*1000, [(1, [(f, 1, (v, 1))])], [[one(i) for i in range(1, 1001)]]], v, w); two(12, lambda f: [0, [1]*1000, [(1, [(f, 1, (v, 1))])], [[[one(i)] for i in range(1, 1001)]]], v, w)
+        for F in (v, w): ask(g, f'12: {F} figures', m.line(12, 0, [0]*F, [(1, [(F, 1, (F, 1))])], [[one(i) for i in range(1, F+1)]]), [1, 0, 1, 1, 0])
+    for v, w in ((0, 1), (1, 2), (98, 99), (99, 100)): two(12, lambda P: [0, [0], [(1, [(1, 1, (i, 1))]) for i in range(P)], [[one(v)]]], v, w)
+    for v, w in ((1, 2), (2, 3), (18, 19), (19, 20)): two(12, lambda n: [0, [0], [(1, [(1, 6, (i, 1)) for i in range(n)])], [[one(v)]]], v, w)
+    for v, w in ((0, 1), (1, 2), (2, 3), (9_998, 9_999), (9_999, 10**4)): two(12, lambda n: [0, [1], [(1, [(1, 1, (v, 1))])], [[[one(i) for i in range(n)]]]], v, w)
+    for v, w in ((0, 1), (1, 2), (2, 3), (99_998, 99_999), (99_999, 10**5)): two(12, lambda n: [0, [0], [(1, [(1, 1, (n-1, 1))])], [[one(i)] for i in range(n)]], v, w)
+def digits():
+    """Questions that lie so near to a limit that 18 digits do not decide them. They were looked for; the answers are those of model.py, on both sides of the limit."""
+    g = 'many digits'; seen = set()
+    for p, a in ((603189248, 72746402129304), (7592113, 73389756293077), (1567459245, 78050284015487), (923333050, 27083122524923), (257020048, 53097977019420), (11577248, 87069233329821), (1321870, 55619569103059)):
+        b = m.F(100*p*p)/(m.PI*a); r = m.isqrt(int(b)+1); r += r % 2-1; assert abs(b/r**2-1) < m.F(1, 10**19), (p, a); seen.add(b > r*r); ask(g, f'pi {p} {a}', m.line(4, *k(p, a)), m.answer(4, *k(p, a)))
+    assert seen == {True, False}
+    for on, limit, x, y in ((0, 100, (14922, 485078, 175806, 324194, 0), (48653, 451347, 245394, 254606, 0)), (0, 100, (98070, 401930, 155716, 344284, 0), (159653, 340347, 224261, 275739, 0)), (1, 100, (88845, 411155, 92740, 407260, 0), (302348, 197652, 307626, 192374, 0)),
+                            (1, 100, (71584, 428416, 221726, 278274, 0), (280086, 219914, 429397, 70603, 0)), (0, 1, (129558, 370442, 93601, 406399, 0), (130435, 369565, 93620, 406380, 0)), (0, 1, (20293, 479707, 101760, 398240, 0), (20621, 479379, 102212, 397788, 0)),
+                            (1, 1, (33987, 466013, 52970, 447030, 0), (46125, 453875, 67488, 432512, 0)), (1, 1, (84253, 415747, 214592, 285408, 0), (101607, 398393, 236884, 263116, 0))):
+        t = m.Dec(limit)/1000; assert abs(m.divergence(x, y)-(t if on else t*t)) < m.Dec(10)**-16
+        for turn in range(5):
+            u, v = x[turn:]+x[:turn], y[turn:]+y[:turn]
+            for u, v in ((u, v), (v, u)): ask(g, f'logarithm {on} {limit} {u}', m.line(7, on, limit, k(*u), k(*v)), m.answer(7, on, limit, k(*u), k(*v)))
+def bounds_of_pi():
+    """The two bounds in numbers_spec.ml, which stand in the laws too, hold the pi of model.py between them."""
+    t = (pathlib.Path(__file__).resolve().parent/'numbers_spec.ml').read_text(); n = {name: int(v.replace('_', '')) for name, v in re.findall(r'^let\[@def\] (pi_\w+) \(u : unit\) = ([\d_]+)Z$', t, re.M)}
+    return n.get('pi_unit') == 10**50 and n.get('pi_high', 0)-n.get('pi_low', 0) == 1 and n['pi_low'] < m.PI*10**50 < n['pi_high']
 def main():
-    rule(); table = rule_text(); alone(); limits(); chance(); alike = table == m.PUBLISHED and kinds == m.KINDS
+    if not bounds_of_pi(): sys.exit('the bounds of pi in numbers_spec.ml do not hold pi')
+    rule(); table = rule_text(); alone(); limits(); ends(); digits(); chance(); alike = table == m.PUBLISHED and kinds == m.KINDS
     if not alike: print('the published table of rule_1.md is another one:', table, kinds)
     with tempfile.TemporaryDirectory() as d:
         i, o = f'{d}/in', f'{d}/out'; open(i, 'w').write(''.join(l+'\n' for _, _, l, _ in asked)); r = subprocess.run([PROGRAM, i, o]); out = open(o).read().split('\n')
