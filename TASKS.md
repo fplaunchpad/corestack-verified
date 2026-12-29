@@ -45,7 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Repair after the first review: [shapes of water bodies, and what is joined to them](native/shapes/README.md), 9 calculations, proved.
-- Second review: [the texts of the village and planning reports](native/village_texts/README.md), 14 calculations or what was missing of them, proved.
+- Repair after the second review: [the texts of the village and planning reports](native/village_texts/README.md), 14 calculations or what was missing of them, proved.
 - Repair after the second review: [grids, tables and small shared rules](native/grids/README.md), 13 calculations or what was missing of them, proved.
 - First review: [the figures in the texts of the watershed and tehsil reports](native/watershed_texts/README.md) ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
 

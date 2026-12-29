@@ -1,0 +1,61 @@
+number,kind,where,what,compiles,stopped_by,input,wrong_result,right_result
+1,a,question_spec,two periods may share one day,yes,refusal_laws,4 2020 2020 0 0 0 1 2 2020 7 1 14 100 2020 7 14 14 100 0 0,0 200 0 2 2 28 123 -1000000000000 5 0 0 0 120 -1000000000000 5 0 0 0 122,13
+2,a,words_spec,the year 2100 is a leap year,yes,calendar_laws,3 0 0 0 0 0 1 1 10 50 57 45 48 50 45 50 49 48 48 -1000000000000 0 0,0 2100 0 0,0 -1000000000000 6 0
+3,a,cell_spec,"the reason of the last missing one, when two are missing",yes,line_laws,5 1700 3300 0 0 0 1 1 1 1 2 1 100 -1000000000000 5 1 200 -1000000000000 5 0,0 0 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 0 1 1 -1000000000000 4,0 0 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 0 1 1 -1000000000000 3
+4,a,rule_spec,the second group is asked before the first,yes,village_laws,5 1700 3300 0 0 0 1 1 1 1 2 1 100 -1000000000000 5 1 100 -1000000000000 6 0,0 0 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 0 1 1 -1000000000000 3,0 0 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 0 1 1 -1000000000000 4
+5,a,rule_spec,0 people and nobody in the groups is level 0,yes,village_laws,5 1700 3300 0 0 0 1 1 1 1 1 1 0 0 0 0,0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 0 0,0 0 -1000000000000 5 -1000000000000 5 -1000000000000 5 -1000000000000 5 -1000000000000 5 0 1 1 -1000000000000 5
+6,a,rule_spec,need one: a village with level 1 counts only when the first group is not the smaller,yes,village_laws,5 1700 3300 1 0 0 1 1 1 1 1 1 1000 100 600 0,0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 0,0 0 1 0 1000 0 100 0 600 0 300 0 1 1 1 1 0
+7,a,rule_spec,"the last watershed is not looked at when there are 100,000",no,index,6 100000 1 0 0 0 1 1 5 1 1 100000 1 5 1 1 100000 1,does not link,0 1 0 0 99999 1 0 1 1
+8,a,rule_spec,fish: rising water with a dry rabi gives nothing,yes,line_laws,7 300000 0 0 0 0 1 1 200000 900000 1 0 0,0 33 0 0 0,0 66 0 0 0
+9,a,rule_spec,class by number: with low = high the limit itself is 2 also with in,yes,line_laws,8 1 5 5 0 0 1 1 5 -1000000000000 0 0,0 2 0 66,0 1 0 100
+10,a,rule_spec,a wrong name leads to the number when there is one,yes,line_laws,8 2 1 5 0 0 1 1 900000 4 71 111 111 100 0 0,0 1 0 100,0 -1000000000000 6 -1000000000000
+11,a,rule_spec,schools: both exactly at their limits is class 1,yes,line_laws,9 2000 8000 0 0 0 1 1 2000 8000 0 0,0 1 0 100,0 2 0 66
+12,a,words_spec,"the sign between settlement and type is 31, not smaller than every character",yes,name_laws,10 0 0 0 0 0 1 2 1 65 1 120 2 65 1 -1000000000000 0 0,0 2 2 1 2 1,0 2 1 2 1 2
+13,a,words_spec,M and NA are two groups,yes,name_laws,10 0 0 0 0 0 1 2 -1000000000000 -1000000000000 2 78 65 -1000000000000 0 0,0 2 2 1 2 1,0 1 1 1 1
+14,a,rule_spec,a rest of exactly -least is over,yes,share_laws,11 5000 0 0 0 0 1 2 600000 405000 0 0,0 -50 0 0 0 1 0 1 6000 2 4050,0 -50 0 0 0 0 0 1 6000 2 4050
+15,a,rule_spec,a stress with an empty list is not counted among all,yes,count_laws,12 2 0 0 0 0 1 1 1 1 0 0 0,0 0 0 0 0 0 0,0 1 0 0 0 0 0
+16,a,rule_spec,no group there and one not known is no answer,yes,line_laws,13 0 0 0 0 0 1 1 0 0 -1000000000000 0 0 0,0 -1000000000000 5 0 0 -1000000000000 0,0 -1000000000000 4 0 0 -1000000000000 0
+17,a,rule_spec,later leaves out the rejected when some were sent back,yes,count_laws,15 2 0 0 0 0 1 2 1 4 0 1 5 0 0 0,0 0 1 0 1 1 0 0 0 0 0 0 0 0,0 0 2 0 1 1 0 0 0 0 0 0 0 0
+18,a,rule_spec,left out: records without a status are not counted,yes,count_laws,15 0 0 0 0 0 1 1 1 -1000000000000 1 0 0,0 0 0 0 0 0 0 0 0 0 0 0 0 0,0 0 0 0 0 0 0 0 0 0 0 0 0 1
+19,a,rule_spec,the last known value of a season is the first one when the last is 0,yes,season_laws,4 2020 2020 0 1 0 1 2 2020 7 1 14 5 2020 7 15 14 0 0 0,0 5 0 2 2 28 123 -1000000000000 5 0 0 0 120 -1000000000000 5 0 0 0 122,0 0 0 2 2 28 123 -1000000000000 5 0 0 0 120 -1000000000000 5 0 0 0 122
+20,a,words_spec,two digits of a year may be followed by a third that is dropped,yes,stamp_laws,3 0 0 0 0 0 1 1 9 48 53 45 48 55 45 49 57 48 -1000000000000 0 0,0 2019 0 0,0 -1000000000000 6 0
+21,b,index plain question_spec,"census of up to 100,000,000 lines",yes,contract,more than the limit of census lines,not run: too much memory,not run
+22,b,index plain question_spec,"marks of up to 1,000,000 lines only",yes,contract,6 1 0 0 0 0 1 1 5 1 1 1 1 5 1 1000001 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1  ...,12,0 1 0 0 0 1 0 1 1
+23,b,plain question_spec,"table 1 of up to 2,000,000 lines only",yes,contract premises,more than the limit of table 1 lines,not run: too much memory,not run
+24,b,heart_laws plain_answers rule_spec,the acre is off by one part in 158 million,yes,,14 0 0 0 0 0 1 1 100000000000 0 0,0 247105379904 0 10000000 0,0 247105381467 0 10000000 0
+25,b,plain_answers rule_spec,section 5: the second group is asked before the first,yes,contract,5 1700 3300 0 0 0 1 1 1 1 2 1 100 -1000000000000 5 1 100 -1000000000000 6 0,0 0 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 -1000000000000 3 0 1 1 -1000000000000 3,0 0 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 -1000000000000 4 0 1 1 -1000000000000 4
+26,b,heart_laws plain_answers rule_spec,a village where the two groups are all people has no answer,yes,contract,5 1700 3300 0 0 0 1 1 1 1 1 1 100 50 50 0,0 0 -1000000000000 5 -1000000000000 5 -1000000000000 5 -1000000000000 5 -1000000000000 5 0 1 1 -1000000000000 5,0 0 1 0 100 0 50 0 50 0 0 0 1 1 1 2 0
+27,b,plain_answers rule_spec,left out: records without a status are not counted,yes,,15 0 0 0 0 0 1 1 1 -1000000000000 1 0 0,0 0 0 0 0 0 0 0 0 0 0 0 0 0,0 0 0 0 0 0 0 0 0 0 0 0 0 1
+28,b,index plain question_spec,too long and out of range: Range comes first in section 12,yes,contract,12 5 0 0 0 0 1 1 1 1 100001 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0  ...,13,12
+29,b,plain_texts words_spec,years in two digits from 70 to 98 are 1970 to 1998,yes,,3 0 0 0 0 0 1 1 8 48 53 45 48 55 45 56 48 -1000000000000 0 0,0 1980 0 0,0 2080 0 0
+30,b,plain_texts words_spec,a form feed and a vertical tab in a text are a space,yes,contract,8 0 0 0 0 0 1 1 -1000000000000 5 72 105 103 104 11 0 0,0 1 0 100,0 -1000000000000 6 -1000000000000
+31,b,plain words_spec,the last number of Unicode before the gap is refused,yes,,3 0 0 0 0 0 1 1 1 55295 -1000000000000 0 0,2,0 -1000000000000 6 0
+32,b,plain_answers rule_spec,a village above both limits needs one of them clearly: level 2 with need both only when p > 1,yes,,5 1700 3300 0 0 0 1 1 1 1 1 1 2 1 1 0,0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 2 0,0 0 1 0 2 0 1 0 1 0 0 0 1 1 1 2 0
+33,b,plain_answers rule_spec,other people: a marked village with nobody else counts one,yes,,5 1700 3300 0 0 0 1 1 1 1 1 1 100 50 50 0,0 0 1 0 100 0 50 0 50 0 1 0 1 1 1 2 0,0 0 1 0 100 0 50 0 50 0 0 0 1 1 1 2 0
+34,b,heart_laws plain_answers rule_spec,"schools: farther than both counts only when neither is 20,015,114",yes,,9 2000 8000 0 0 0 1 1 20015114 20015114 0 0,0 2 0 66,0 3 0 33
+35,b,heart_laws plain_answers rule_spec,over only when the rest is also below -0.5% of itself: a sum above 200% is not over,yes,contract,11 5000 0 0 0 0 1 3 1000000 1000000 500000 0 0,0 -15000 0 0 0 0 0 1 10000 2 10000 3 5000,0 -15000 0 0 0 1 0 1 10000 2 10000 3 5000
+36,b,plain question_spec,a key of a watershed above 10^9 in section 6 is refused,yes,contract,6 5 1 0 0 0 1 1 5 1 1 1000000001 1 5 1 1 1000000001 1,13,0 0 0 1 5 -1000000000000 5 0 0
+37,b,plain_answers rule_spec,with later the numbers of side 2 leave out the rejected,yes,,15 2 0 0 0 0 1 1 2 5 0 0 0,0 0 0 0 0 0 0 0 0 0 0 1 0 0,0 0 0 0 0 0 0 0 1 0 0 1 0 0
+38,b,heart_laws plain_answers rule_spec,fish: a share of all the water does not pass,yes,,7 300000 0 0 0 0 1 1 1000000 1000000 0 0 0,0 66 0 0 0,0 100 0 1 0
+39,b,plain question_spec,the range of a rain value starts at -10^9 + 1,yes,contract premises,4 2020 2020 0 0 0 1 1 2020 7 1 14 -1000000000 0 0,13,0 -1000000000 0 1 1 14 123 -1000000000000 5 0 0 0 120 -1000000000000 5 0 0 0 122
+40,b,plain_answers rule_spec,the figure of all patterns stands for the lines with kind 1 that list a watershed,yes,count_laws,12 2 0 0 0 0 1 1 1 1 0 0 0,0 0 0 0 0 0 0,0 1 0 0 0 0 0
+41,code,run,run.ml: a failed close of OUT is not told,yes,"the checksum of run.ml; runner_test.py: WRONG room for 2839999 bytes (0, b'done\n', False) and not (3, b'', True)",OUT on a full disk,"done, ends with 0",ends with 3
+42,code,run,run.ml: OUT is opened before the lines are there,yes,the checksum of run.ml; runner_test.py: WRONG a full stack leaves OUT as it was b'' and not b'old',a full stack,OUT is emptied,OUT as it was
+43,code,run,"run.ml: IN is read up to the length that the system tells, so a pipe is empty",yes,"the checksum of run.ml; runner_test.py: WRONG a pipe to read ((3, b'', True), False) and not ((0, b'done\n', False), Tru",IN is a pipe,ends with 3,the answer
+44,code,run,run.ml: after 64 MB of output the other lines are lost,yes,"the checksum of run.ml; runner_test.py: WRONG 130,000,000 lines ((0, b'done\n', False), False) and not ((0, b'done\n', F","130,000,000 empty lines","the lines after 64 MB missing, done",260 MB
+45,code,run,run.ml: a third name is accepted and lost,yes,"the checksum of run.ml; runner_test.py: WRONG 3 words ((0, b'done\n', False), True) and not ((1, b'', True), False)",three names,"done, ends with 0",ends with 1
+46,code,run,run.ml: a NUL at the end of IN is dropped,yes,"the checksum of run.ml; runner_test.py: WRONG byte 0 ((0, b'done\n', False), b'2\n13\n0 17 0 0 0\n') and not ((0, b'done",a question with byte 0 at its end,answered,2
+47,code,run,run.ml: a full standard output is not told,yes,the checksum of run.ml; runner_test.py: WRONG standard output closed 0 and not 3,standard output closed,ends with 0,ends with 3
+48,code,scan,scan: the border where a new piece of 15 digits begins is one digit too late,no,scan,a number of 19 digits and more,"the machine number overflows (reasoned, not run: it does not link)",that of the definition
+49,code,scan,scan: zeros in front of a full piece are left out,no,scan,"16 digits, zeros in a later piece: 1000000000000000","the scale of 15 zeros is lost (reasoned, not run: it does not link)",that of the definition
+50,code,scan,scan: a minus behind a digit begins a new word,no,scan,a word such as 5-3,"two words and not one that is no number (reasoned, not run: it does not link)",that of the definition
+51,code,scan,scan: 26 letters,no,scan,5 and a form feed,"a number and not a word that is none (reasoned, not run: it does not link)",that of the definition
+52,code,writing,writing: numbers from 10^15 on lose a digit,no,writing,an answer of 16 digits,"a digit too many in one piece (reasoned, not run: it does not link)",that of the definition
+53,code,tree,tree: large keys share a place,no,tree,two villages above 2^62,"one line for both (reasoned, not run: it does not link)",that of the definition
+54,code,index,index: a watershed counts twice when it is listed with another between,no,index,"section 6, a list with a village twice","one mark counted twice (reasoned, not run: it does not link)",that of the definition
+55,code,index,index: the set of rows forgets the number in front,no,index,"village numbers above 10^9, twice","the village is given twice (reasoned, not run: it does not link)",that of the definition
+56,code,sort,sort: equal keys in the two halves are both kept,no,sort,three equal names,"a name kept twice (reasoned, not run: it does not link)",that of the definition
+57,code,rank_laws,rank: the tree forgets how many are to the left,no,rank_laws,names in a tree,"wrong number of the group (reasoned, not run: it does not link)",that of the definition
+58,code,program,program: an empty last line without its line feed is answered,no,program,an empty last line,"a line too many or too few (reasoned, not run: it does not link)",that of the definition
+59,code,index,index: the size of table 3 is not looked at,no,index,"10,000,001 marks","an answer and not 12 (reasoned, not run: it does not link)",that of the definition
+60,code,index,index: numbers asked for twice are found only below 10^15,no,index,one watershed above 10^15 asked for twice,"an answer and not 13 (reasoned, not run: it does not link)",that of the definition
