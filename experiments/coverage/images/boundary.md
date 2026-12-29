@@ -9,7 +9,7 @@ The images themselves stay outside. Whether a satellite image is right, whether 
 | 1. One pixel over dates | 8, 35, 36, 37, 81, 84, 85, 162, 163, 166, 167, 168, 170, 227, 229 | median, mean, sum, count, most frequent class or percentile over the images of a window, and filling a gap from the dates around it |
 | 2. Means in an area | 3, 148, 149, 155, 230, 231 | mean or count over the pixels of a watershed, a ring, a class or a site, for each date |
 | 3. Labels by limits and votes | 87, 88, 89, 90, 91, 92, 93, 171 | the order of the corrections, the months of water, the vote of three products, the nearest centroid |
-| 4. Arithmetic of one image | 33, 43, 61, 78, 79, 80, 174, 175, 226 | cloud bits, normalised differences, straight-line corrections. 33 needs a square root and 175 a tanh, so both need bounds from Lean |
+| 4. Arithmetic of one image | 33, 43, 61, 78, 79, 80, 174, 175, 226 | cloud bits, normalised differences, straight-line corrections. 33 needs a square root, which squares of whole numbers decide, and 175 a tanh, which needs bounds from Lean |
 | 5. Fits and scores | 57, 62, 82, 152, 198, 228 | a straight line by least squares, a range over the years, a score of slopes. 57 has a gamma fit in the local code, and 152 a polynomial of degree 8 |
 | Outside | 6, 34, 86, 165 | 6 calls a filling routine of GDAL, 34 and 86 are random forests, 165 is a fit of the R package SPEI |
 
@@ -19,6 +19,8 @@ So at most 44 of the 48 have a part that can be proved, and groups 1 and 2 are t
 
 **After reading the code of group 3** ([rule_4.md](rule_4.md), [faults_4.md](faults_4.md)): 90 is given by [native/land_cover_years](../../../native/land_cover_years/README.md) already. The vote of three products in 171 is one of three only from 2017 to 2022; before and after, fewer take part. The centres of 93 are an input.
 
-Two pairs are the same calculation in two files: 81 and 227, and 82 and 228.
+**After reading the code of group 4** ([rule_5.md](rule_5.md), [faults_5.md](faults_5.md)): 80 and 61 are given by one question of `native/images` each, except for the reason for no answer and, for 61, the reading of the quality bits, which is proved in [native/indices](../../../native/indices/README.md) without a command. Five of the nine figures of 33 and the median of 175 are there too.
+
+Three pairs are the same calculation in two files: 79 and 226, 81 and 227, and 82 and 228.
 
 **After reading the code of group 1** ([rule_1.md](rule_1.md), [rule_2.md](rule_2.md), [faults_1.md](faults_1.md)): 84 and 229 are one rule, as both drop the greenness values of low quality; only radar keeps all. The filling of 37 is proved in [native/water_use](../../../native/water_use/README.md) already, and only its dates are missing. 170 needs a square root, for which a root of whole numbers is enough. Outside the rules stay: the forest behind the evapotranspiration of 35, the harmonising before 81 and 227, which is in group 4, and the move of 163 onto the cells of the rain. Earth Engine's own median and percentile are exact for up to 64 values and approximate above, so 166 differs from the exact figure.
