@@ -118,6 +118,28 @@ A ring over the 180th meridian is not handled: the pixels on the other side are 
 >
 > **CHOICE, centres.** *Code*: the parts of pixels that lie in the ring. A circle cuts pixels in parts that are no fractions, so here a pixel is in the ring of its centre. At one water body this moved the mean of a ring by up to 0.025, in a ring with two pixels.
 
+## 3b. Two questions in one
+
+Nothing has to carry a figure from one question to the next. Both use the rules above unchanged.
+
+**A series with class maps**, for 155 and 231. *Input.* That of section 2, but `C` class maps in the place of the one list of classes, each with a class for each pixel. `C` is from 1 to 1,000, and `n` · `C` at most 10^9. Each image names one of the maps by its number, from 1 to `C`. Two whole numbers `a'`, from 1 to 10^9, and `b'`, from 1 to 10^12.
+
+*Rule.* The figures of an image are those of section 2 with the classes of the map that it names. `n` and `W` are the same for all maps. `open`, and `m`, S and the share of a group, are worked out for each map, also for one that no image names. S' = nearest(S · `a'` / `b'`), from the exact sum.
+
+*Answer.* `n`, `W`. For each map `open`, and for each group `m`, S, share and S'. For each image and each group the five numbers of section 2.
+
+*Refused.* As in section 2, where *Size* is also `C` or `n` · `C` outside its range, and *Class* that of a pixel in any map. After *Scale*: 8. *Map*: a number that is not from 1 to `C`. 9. *Unit*: `a'` or `b'`.
+
+*Example.* Weights 60,000 and 40,000, all pixels in class 1 on map 1, and in classes 1 and 2 on map 2. One group with class 1, no image, `a'` = 1, `b'` = 100,000. S is 100,000 on map 1 and 60,000 on map 2, and S' is 1 on both: a half and more goes up.
+
+**Groups of rings**, for 149. *Input.* That of section 3, and that of section 2 without the classes, for the same pixels in the same order.
+
+*Rule.* The codes of section 3 are the classes of section 2. A code `M` is a missing class.
+
+*Answer.* That of section 2.
+
+*Refused.* First as in section 3, then as in section 2. `n` is given twice and has to be the same number: else it is no question.
+
 ## 4. The 6 calculations
 
 | No. | Area | Groups | Limits | Images | Unit, and what the code does with it |
