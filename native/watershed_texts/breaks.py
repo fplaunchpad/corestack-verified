@@ -9,7 +9,8 @@ statement, words.ml or letters.ml, has to fail in a proof, and for those in WRIT
 well, or entries.py when a file of sections 15 to 17 is changed too, but for those in LARGE, which no question of a size that can be asked shows.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
-MODEL: in the definition and in model.py alike. entries.py has to find it from what stands in it alone.
+MODEL: in the definition and in model.py alike, and for some in the second statement and the laws too, which have to hold then. entries.py has to find it from what
+stands in it alone.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 LEAN: in the numbers of sections 4 and 7, or in their proofs. lean/check.py has to fail; those named SAME are other ways to write the same, and it passes. It needs
@@ -149,6 +150,51 @@ MODEL = {  # the changes of the definition and those of model.py
  '297: strict is skip': (r7('(mean_of gaps (rain_of years l))', '(mean_of 1Z (rain_of years l))') + r7('(rounded 1Z (mean_of gaps rain))', '(rounded 1Z (mean_of 1Z rain))'), md('means = [row(2, gaps, 0, ones(y[0]', 'means = [row(2, 1, 0, ones(y[0]')), '297: limits to 10^14 less 1': (r7('is_from_to 0Z w 100_000_000_000_000Z', 'is_from_to 0Z w 99_999_999_999_999Z'), md('all(0 <= x <= A14 for x in limits)', 'all(0 <= x < A14 for x in limits)')),
  '305: areas to 10^14 less 1': (b5('is_area 0Z 1Z 1Z (1Z + y)', 'column_fits 0Z 99_999_999_999_999Z 0Z 1Z 1Z (1Z + y)'), md('305: ([AREA], [AREA])', '305: ([(0, A14-1)], [AREA])')), '304: the land before the crops': (c4('first_missing [ a; b; c; y ]', 'first_missing [ y; a; b; c ]'), md('first([c for r in l for c in r])', 'first([c for r in l for c in (r[3], *r[:3])])')),
  '316: the trend before the ratio': (r6('(judged unknown 4Z c d ratio) (judged unknown 1Z (-1Z) 1Z surface)', '(judged unknown 1Z (-1Z) 1Z surface) (judged unknown 4Z c d ratio)'), md('(exact(part), 4, (c, d)), (exact(whole), 1, (-1, 1))', '(exact(whole), 1, (-1, 1)), (exact(part), 4, (c, d))')),
+ # In the second statement and in the laws too. The laws have to hold then.
+ '306: a falling trend takes the areas': ([
+   ('surface_spec', 'else if trend.top = 1Z then by_area', 'else if trend.top <> 0Z then by_area'),
+   ('surface_plain', 'number_at l 9Z = 2Z && kharif_trend l = 1Z', 'number_at l 9Z = 2Z && kharif_trend l <> 0Z')],
+  [('said(int(t[0] == 1) if on == 2', 'said(int(t[0] != 0) if on == 2')]),
+ '306: a rising trend needs water in kharif in both groups': ([
+   ('surface_spec', 'if trend.top = 1Z then by_area d o f g', 'if trend.top = 1Z && Drought_spec.first_of f.Drought_spec.drop.why g.Drought_spec.drop.why = 0Z then by_area d o f g'),
+   ('surface_plain', '  if is_by_area l then Figure', '  if is_by_area l && (number_at l 9Z = 1Z || or_else (share_reason d) (share_reason o) = 0Z) then Figure'),
+   ('surface_laws', 'let area = is_by_area l in let s = if area', 'Drought_spec.first_of_def sx sy; or_else_def sx sy; let area = is_by_area l && (number_at l 9Z = 1Z || or_else sx sy = 0Z) in let s = if area')],
+  [('said(int(t[0] == 1) if on == 2 else on)[-2:]', 'said(int(t[0] == 1 and said(0)[-1] == 0) if on == 2 else on)[-2:]')]),
+ '306: no layer by the watershed alone': ([
+   ('surface_spec', 'absent = Latest_spec.no_layer c }', 'absent = (Latest_spec.cell_in c own).why = 1Z }'),
+   ('surface_plain', '(no_layer_at l (surface_at y 4Z) (number_at l 2Z) && never_a_layer', '(why l (surface_at y 4Z + (number_at l 4Z - 1Z) * surface_size l) = 1Z && never_a_layer'),
+   ('surface_laws', 'let y = j + i - 1Z in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w && x.Latest_spec.absent === no_layer_at q.l (surface_at y 4Z) q.w', 'let y = j + i - 1Z in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w && x.Latest_spec.absent === (why q.l (own_surface q.l y) = 1Z)'),
+   ('surface_laws', 'q.y 1Z y in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w && x.Latest_spec.absent === no_layer_at q.l (surface_at y 4Z) q.w', 'q.y 1Z y in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w && x.Latest_spec.absent === (why q.l (own_surface q.l y) = 1Z)'),
+   ('surface_laws', 'cell_in_column l (surface_at j 4Z) (surface_size l) q.w c (number_at l 4Z) end', 'cell_in_column l (surface_at j 4Z) (surface_size l) q.w c (number_at l 4Z); num_is l (own_surface l j) (Latest_spec.cell_in c (number_at l 4Z)) end'),
+   ('surface_laws', 'never_is q (y + 1Z); ', 'never_is q (y + 1Z); own_surface_def q.l y; ')],
+  [('figure = tuple(figure)\n    share = lambda l: cell(row(3', 'figure = tuple(figure)\n    if not year: figure = None, 1 if all(y[3][1] == 1 for y in sheds[w-1][1]) else 5\n    share = lambda l: cell(row(3')]),
+ '306: a year with 0 in the watershed is passed over': ([
+   ('surface_spec', 'full = Latest_spec.some_filled filled c;', 'full = (Latest_spec.some_filled filled c && not (filled = 0Z && (Latest_spec.cell_in c own).why = 0Z && num (Latest_spec.cell_in c own) = 0Z));'),
+   ('surface_plain', 'else if some_filled_at l (surface_at y 4Z) (number_at l 2Z) then y', 'else if some_filled_at l (surface_at y 4Z) (number_at l 2Z) && not (number_at l 5Z = 0Z && why l (surface_at y 4Z + (number_at l 4Z - 1Z) * surface_size l) = 0Z && number_at l (surface_at y 4Z + (number_at l 4Z - 1Z) * surface_size l) = 0Z) then y'),
+   ('surface_laws', 'let y = j + i - 1Z in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w &&', 'let y = j + i - 1Z in x.Latest_spec.full === (some_filled_at q.l (surface_at y 4Z) q.w && not (number_at q.l 5Z = 0Z && why q.l (own_surface q.l y) = 0Z && number_at q.l (own_surface q.l y) = 0Z)) &&'),
+   ('surface_laws', 'q.y 1Z y in x.Latest_spec.full === some_filled_at q.l (surface_at y 4Z) q.w &&', 'q.y 1Z y in x.Latest_spec.full === (some_filled_at q.l (surface_at y 4Z) q.w && not (number_at q.l 5Z = 0Z && why q.l (own_surface q.l y) = 0Z && number_at q.l (own_surface q.l y) = 0Z)) &&'),
+   ('surface_laws', 'cell_in_column l (surface_at j 4Z) (surface_size l) q.w c (number_at l 4Z) end', 'cell_in_column l (surface_at j 4Z) (surface_size l) q.w c (number_at l 4Z); num_is l (own_surface l j) (Latest_spec.cell_in c (number_at l 4Z)) end'),
+   ('surface_laws', 'latest_is q (y + 1Z); ', 'latest_is q (y + 1Z); own_surface_def q.l y; ')],
+  [('for y in range(len(sheds[0][1]))]; year, *figure = latest(w, filled, 0, len(sheds), [whole], [])', 'for y in range(len(sheds[0][1]))]; year, *figure = latest(w, filled, 0, len(sheds), [[[(0, 0)]*len(l) if not filled and l[w-1] == (0, 0) else l for l in whole]], [])')]),
+ '300: class 0 with unknown farmland is missing': ([
+   ('advice_spec', ': cell = Pattern_spec.pattern_state [ is_not 0Z', ': cell = if x.form.why = 0Z && num x.form = 0Z && (farmland k.one x).lack <> 0Z then missing (farmland k.one x).lack else Pattern_spec.pattern_state [ is_not 0Z'),
+   ('advice_plain', 'bool = is_hilly l p || (farm_reason', 'bool = (is_hilly l p && (number_at l (p + 12Z) = 2Z || farm_reason l p = 0Z)) || (farm_reason'),
+   ('advice_laws', 'let e = farmland k.one x in\n  let c = {', 'num_is l q x.form; missing_def (farm_reason l p); let e = farmland k.one x in\n  let c = {')],
+  [('*state(0, (whole(once[6]), 2, (0, 1)), (whole(once[6]), 2, (2, 1)), above)]', '*((None, crops[0]) if once[6] == (0, 0) and crops[0] else state(0, (whole(once[6]), 2, (0, 1)), (whole(once[6]), 2, (2, 1)), above))]')]),
+ '300: the farmland is cut at 100 percent': ([
+   ('advice_spec', ': exact = total_of 0Z (single (if one = 1Z then [ x.kharif; x.other; x.two; x.three ] else [ x.kharif; x.two; x.three ]))', ': exact =\n  let e = total_of 0Z (single (if one = 1Z then [ x.kharif; x.other; x.two; x.three ] else [ x.kharif; x.two; x.three ])) in { top = (if 1_000_000Z < e.top then 1_000_000Z else e.top); under = e.under; lack = e.lack }'),
+   ('advice_plain', ': t = number_at l (p + 4Z) + number_at l (p + 8Z) + number_at l (p + 10Z) + (if number_at l 7Z = 1Z then number_at l (p + 6Z) else 0Z)', ': t =\n  let s = number_at l (p + 4Z) + number_at l (p + 8Z) + number_at l (p + 10Z) + (if number_at l 7Z = 1Z then number_at l (p + 6Z) else 0Z) in if 1_000_000Z < s then 1_000_000Z else s')],
+  [('if single or i != 1)); above', 'if single or i != 1)); crops = (crops[0], min(crops[1] or 0, 10**6), *crops[2:]); above')]),
+ '297: a limit counts after those before it alone': ([
+   ('rain_spec', 'over mean.lack (is_reached limits.first mean + is_reached limits.second mean + is_reached limits.third mean + is_reached limits.fourth mean)', 'over mean.lack (if is_reached limits.first mean = 0Z then 0Z else if is_reached limits.second mean = 0Z then 1Z else if is_reached limits.third mean = 0Z then 2Z else if is_reached limits.fourth mean = 0Z then 3Z else 4Z)'),
+   ('rain_plain', '= 4Z - misses l p 5Z - misses l p 6Z - misses l p 7Z - misses l p 8Z', '= if misses l p 5Z = 1Z then 0Z else if misses l p 6Z = 1Z then 1Z else if misses l p 7Z = 1Z then 2Z else if misses l p 8Z = 1Z then 3Z else 4Z'),
+   ('rain_laws', 'let v = is_reached k.first mean + is_reached k.second mean + is_reached k.third mean + is_reached k.fourth mean in', 'let v = rain_class_at l p in')],
+  [('why or sum(F(a, b) >= l for l in (first_, second, third, fourth))', 'why or next((i for i, l in enumerate((first_, second, third, fourth)) if F(a, b) < l), 4)')]),
+ '306: the share in an area of 0 is 0': ([
+   ('surface_spec', 'put surface (put (share_of gaps [ { x = surface; y = area } ])', 'put surface (put (if surface.why = 0Z && area.why = 0Z && num area <= 0Z then known 0Z else share_of gaps [ { x = surface; y = area } ])'),
+   ('surface_plain', 'Figure (or_else (or_else r (why l (own_area l))) (no_answer_if (area <= 0Z)), 1_000_000Z * v, area)', 'Figure (or_else r (why l (own_area l)), (if area <= 0Z then 0Z else 1_000_000Z * v), if area <= 0Z then 1Z else area)'),
+   ('surface_laws', '  rounded_put 1_000_000Z (ratio_of gaps one) s v d b2 i2; let b1 = put (share_of gaps one) b2 in let i1 = Figure (s, 1_000_000Z * v, d) :: i2 in', '  let g = if surface.why = 0Z && area.why = 0Z && num area <= 0Z then known 0Z else share_of gaps one in or_else_def why_ 0Z; over_def why_ 0Z; known_def 0Z;\n  (if d <= 0Z then begin rounded_def 1_000_000Z (ratio_of gaps one); over_def why_ (nearest (1_000_000Z * (ratio_of gaps one).top) (ratio_of gaps one).under); missing_def why_; whole_put why_ 0Z g b2 i2 end else rounded_put 1_000_000Z (ratio_of gaps one) s v d b2 i2);\n  let b1 = put g b2 in let i1 = Figure (why_, (if d <= 0Z then 0Z else 1_000_000Z * v), if d <= 0Z then 1Z else d) :: i2 in')],
+  [('share([(figure, area)])', '(0, 0) if area == (0, 0) and not figure[1] else share([(figure, area)])')]),
 }
 LARGE = {'20,000,000 members', 'the bound of the error is 0'}
 WRITTEN = {'the published table: tribes from 30 percent', 'the published table: 20 ha'}
@@ -317,7 +363,11 @@ def tested(kind, name, changes):
         tests = dir / 'tests'; tests.mkdir(); [shutil.copy2(here / f'{f}.py', tests) for f in ('examples', 'entries')]; text = (here / 'model.py').read_text()
         for a, b in others: assert text.count(a) == 1, (name, a, text.count(a)); text = text.replace(a, b)
         (tests / 'model.py').write_text(text)
-    again = copied(dir, altered(name, changes)); early = OWN[:OWN.index('text_laws')]
+    again = copied(dir, altered(name, changes))
+    if kind == 'MODEL' and any(f.endswith(('_plain', '_laws')) for f, *_ in changes):
+        c = compiled(dir, [m for m in again if m != 'run'])
+        if c: shutil.rmtree(dir); return False, f'the laws do not hold: {c}'
+    early = OWN[:OWN.index('text_laws')]
     # Without the laws, and for a mistake in the code without its contract: the checks of refinements are switched off.
     for m in [m for m in again if m in early]:
         c = subprocess.run([voxc, '-O3', '-smt-assume-verified', '-w', '-a', '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)

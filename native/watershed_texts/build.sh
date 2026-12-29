@@ -54,7 +54,7 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 while read -r known file; do sum=$(shasum -a 256 "watershed_texts/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 9f607fae21e12422ed81447c89b3757e556513b7094f76d830b50ddafb84a15a examples.py
 ba87e4d6a66b82843ff114a932af030c52038ca54f681c2215c05c022dd33cdd effects.py
-73bfe0ade400d79534a679679a2bd8d78a3980de3e83338b038ed6947afa8377 entries.py
+0b4900e6898596ef293a2ffabc5274ad5cf761ee6b1fa458ce5fdbfe64b99ef9 entries.py
 e7f12fe14f27fb07bd8a1f61cf46090a38714a278c7bfa01942509fc03d5dc48 runner_test.py
 afe506a452d77036412aff65539fa40e9a8575e6b87b8965619975acae70e688 model.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
