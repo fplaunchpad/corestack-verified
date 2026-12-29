@@ -16,7 +16,7 @@ def world(rnd, g):
     """A place of up to 5 km south of 49 degrees north. `g` is a source of random numbers of numpy."""
     dx, dy = F(rnd.randint(20, 60), 2**14), F(rnd.randint(20, 60), 2**14); w, h = rnd.randint(5, 20), rnd.randint(5, 20)
     if rnd.random() < .06: dx = dy = F(rnd.randint(75, 100), 2**14); w, h = rnd.randint(3, 6), rnd.randint(3, 6)      # some have more than 2 * 10^9 cm2
-    west, north = F(rnd.randint(-179 * 2**14, 178 * 2**14), 2**14), F(rnd.randint(-60 * 2**14, 49 * 2**14), 2**14); n = rnd.choice([8, 9])
+    west, north = F(rnd.randint(-179 * 2**14, 178 * 2**14), 2**14), F(rnd.randint(-60 * 2**14, 49 * 2**14), 2**14); n = rnd.choice([8, 9, 12, 16])
     if rnd.random() < .03: north = F(4977, 100) // F(1, 2**14) * F(1, 2**14)      # the 10 rows of rain that the boxes need are not there
     fine = rnd.choice([2, 8]); over = 1 if rnd.random() < .1 else 0
     def corner(): return west + F(rnd.randint(-over * fine, (w + over) * fine), fine) * dx, north - F(rnd.randint(-over * fine, (h + over) * fine), fine) * dy
@@ -112,8 +112,8 @@ def spoil(rnd, t):
         i = 117 * rnd.randint(r['first_rain'] - 1981, 35 + len(t['maps'])) + rnd.choice([0, 111, rnd.randrange(112)]); a = d['rain'][i].copy(); W = r['rain_part'][3] + 20
         a[W * 10 + 10] = 7 if a[W * 10 + 10] != 7 else 8; d['rain'][i] = a; return 'other rain'
     if k == 22: t[rnd.choice(['name', 'climate'])] = rnd.choice(['', 'made uq', 'made']); return 'names'
-    if k == 23 and len(t['maps']) == 9: t['frames'] = [*t['frames'][:8], (f[0] + F(1, 2**14), *f[1:])]; return 'frames'
-    if k == 25 and len(t['maps']) == 9: t['years'][8] += 1; return 'years'
+    if k == 23 and len(t['maps']) > 8: t['frames'] = [*t['frames'][:8], (f[0] + F(1, 2**14), *f[1:]), *t['frames'][9:]]; return 'frames'
+    if k == 25 and len(t['maps']) > 8: t['years'][8] += 1; return 'years'
     if k in (23, 25): return None
     if k == 26: r[rnd.choice(['first_green', 'first_rain'])] += rnd.choice([-1, 1]); return 'other start'
     if k == 24: q = rnd.choice(['soil', 'slope']); t[q] = dict(t[q], across=t[q]['across'] + 1); return 'cells'
@@ -232,10 +232,10 @@ NEED = ['answered', 'seasons with less common land than land', 'no runoff', 'mar
     *('weather: ' + c for c in ('years', 'place', 'reach', 'records', 'settings', 'pixels', 'cells')), 'not seen', 'other start',
     *('onset: ' + c for c in ('place', 'images', 'values', 'dates', 'kerala')), 'other rain', 'no area', 'names', 'years', 'frames', 'cells', 'bins'))]
 if __name__ == '__main__':
-    n = int(sys.argv[1]) if len(sys.argv) > 1 else 480; k = int(sys.argv[2]) if len(sys.argv) > 2 else 2; t0 = time.time()
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 800; k = int(sys.argv[2]) if len(sys.argv) > 2 else 2; t0 = time.time()
     program = sys.argv[3] if len(sys.argv) > 3 else str(OUT / 'run'); seen = collections.Counter(); wrong = []
     with ProcessPoolExecutor(k) as pool:
         for s, w in pool.map(one, [(i, program) for i in range(n // 4)]): seen += s; wrong += w
     print(', '.join(f'{q}: {v}' for q, v in sorted(seen.items())), f'; {time.time() - t0:.0f} s')
-    missing = [q for q in NEED if not seen[q]] if n >= 480 else []
+    missing = [q for q in NEED if not seen[q]] if n >= 800 else []
     print('never occurred:', missing or 'none', '; differ:', wrong[:8] or 'none', len(wrong)); sys.exit(bool(wrong or missing))

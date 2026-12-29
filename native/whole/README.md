@@ -4,15 +4,15 @@ One program from the pixels of a watershed to its crops, drought, runoff and wat
 
 ```
 bash native/whole/build.sh                      # checks the proofs, 10 s
-python3 native/whole/breaks.py                  # 81 mistakes, each has to be rejected
+python3 native/whole/breaks.py                  # 81 mistakes to be rejected, and two for the examples
 python3 native/whole/area_sown.py               # the examples of the rule
-native/build/whole/edges                        # input that has to be refused
+native/build/whole/edges                        # input that has to be refused, and seasons to 2032
 cd native && mkdir -p build/whole/data
 ./class-areas clip build/india build/india/watersheds.json build/india/layer.zip 2017,2018,2019,2020,2021,2022,2023,2024,2025 build/whole/data/pixels
 ../.tools/venv/bin/python whole/layers.py build/whole/data/pixels.json build/whole/data/layers
 build/whole/run build/whole/data/pixels build/whole/data/layers build/inputs 3 build/whole/out.json
 python3 whole/compare.py build/inputs build/chain.json build/whole/out.json
-../.tools/venv/bin/python whole/random_cases.py build/whole/run
+../.tools/venv/bin/python whole/random_cases.py build/whole/run 180
 ../.tools/venv/bin/python whole/refusals.py build/whole/run
 python3 whole/placement.py build                 # needs geopandas and shapely
 ```
@@ -71,9 +71,11 @@ As in `join`, library code fills the arrays, and proved code compares every numb
 ## Tests
 
 - Chintamani, 114 watersheds, 2017 to 2025: none of 6,156 crop figures, 50,274 drought figures, 746,928 days of runoff and 480,168 numbers of the balance differs from the page's. The page's land parts come from `land.py`, so this also compares the parts made here with those. `layers.py` takes soil and slope through the same functions of `land.py`, so for these two the comparison is partly with itself. Chintamani has no missing data, so its common land is all land in each season.
-- 60 random inputs with 321 watersheds: 1,823,535 figures against the second program of `join`, 118,039 of them missing. None differs. The land for the second program is added up in Python from the same pixels, and `area_sown.py` works out the area sown and the usual area. In 1,571 seasons the common land is less than all land, and in 701 of these there is some.
+- 180 random inputs with 946 watersheds and 8 to 16 maps: 7,258,617 figures against the second program of `join`, 422,155 of them missing. None differs. The land for the second program is added up in Python from the same pixels, and `area_sown.py` works out the area sown and the usual area. In 6,068 seasons the common land is less than all land, and in 2,933 of these there is some. The same script runs the examples of the rule, those of 2026 too, through the built program.
 - `placement.py` looks up again, from the raw files and with its own reader, what the proof takes as given for Chintamani: which pixels are inside (260,333,541 values), the area of a pixel of each row (54,409), soil code and slope bin (28,925,949 each), rain (375,288) and evapotranspiration (26,676). None differs. It takes the position of the soil grid as given, and nothing here checks that.
-- `edges.ml`: 12 inputs, such as a layer of another shape or an area for too few rows, are refused where they should be, and only there.
+- `edges.ml`: 12 inputs, such as a layer of another shape or an area for too few rows, are refused where they should be, and only there. Six more have 16 maps, to 2032: without a gap, with one in 2019, 2025 or 2032, with nothing sown in 2028, and without common land.
+- `breaks.py`: Vox rejects all 81 mistakes. It accepts two that are in the definition, the code and the laws alike, that the season of 2026 needs data in 2025 and that a season after 2027 has no areas. `edges.ml` finds both.
+- `build.sh` writes the statements of `without_gap`, `as_in_join` and `kharif_agrees` out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../source/emptied_laws.py) gives each of the 3 the result `true`, one at a time: the build finds every one.
 - `refusals.py`: nine sets of files that do not belong together, such as years in another order or one byte of soil too few, stop the runner. A watershed without a pixel centre changes no other. Its crop and runoff figures are missing. It still gets drought classes, from the weather alone, because a missing share of sown land counts as no sign of drought.
 
 ## Speed

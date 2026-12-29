@@ -190,7 +190,7 @@ def many(count, seed):
         def sized(codes): a, b = size(r), size(c); return [a, b] + values(a * b, codes)
         rows = [size(c) for _ in range(r)]
         yield line('uneven', ground(size(r)), r, *[[n] + values(n, [6, 13, 8, 9, 1, 0, 14, 99, -1]) for n in rows])
-        n = R.randint(8, 10); one = values(r * c, [8, 10, 11, 7]); usual = [r, c] + one
+        n = R.randint(8, 16); one = values(r * c, [8, 10, 11, 7]); usual = [r, c] + one
         yield line('sown_of', n, pick([n - 1, 0, R.randint(0, n - 1), n]), ground(size(r)), *[usual if R.random() < .95 else sized([8, 7, 0]) for _ in range(n)])
         n = pick([3, 3, 3, 3, 3, 2, 4]); yield line('years', R.randint(0, 2), n, ground(size(r)), *[sized([1, 1, 6, 8, 0]) for _ in range(n)])
         n = R.randint(0, 6); yield line('units', R.randint(0, 1), pick([0, 1, 2, 2, 3, -1]), [n] + values(n, range(-1, 15)), [m := size(n)] + values(m, range(-1, 16)))
@@ -212,7 +212,7 @@ def made_up(count, seed):
     for _ in range(count):
         r, c = shape()
         for job, codes in (('trees', (6, 13)), ('single', (8, 9))): yield line(job, r, c, ground(r), [pick([-1, 0, 14, R.randint(1, 13), *codes]) if R.random() > .003 else -2 for _ in range(r * c)])
-        n = pick([7, 8, 9, 10]); outside = [R.random() < .2 for _ in range(r * c)]; crops = pick([[8, 10, 11, 9, 6], [9, 6, 1], [8]])
+        n = pick([7, *range(8, 17)]); outside = [R.random() < .2 for _ in range(r * c)]; crops = pick([[8, 10, 11, 9, 6], [9, 6, 1], [8]])
         maps = [[-1 if o else pick(crops) for o in outside] for _ in range(n)]
         if R.random() < .3: pick(maps)[R.randrange(r * c)] = pick([0, 14, -1, 8])
         if R.random() < .6:                                   # pixels without data, from few to most, in some of the years

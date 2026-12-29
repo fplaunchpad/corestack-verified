@@ -15,13 +15,15 @@ def seasons(maps, area):
         out.append([8 * size(common & sown), sum(size(common & c) for c in crop[:8]), compared, size(m)] if compared else [-1, -1, 0, size(m)])
     return out
 
-def examples(path=pathlib.Path(__file__).resolve().parents[1]/'source/AREA_SOWN.md'):
-    """The tables of the words: a row for each pixel with its values in 2017 to 2026, and a line with the figures of some seasons."""
+def examples(answer=seasons, path=pathlib.Path(__file__).resolve().parents[1]/'source/AREA_SOWN.md'):
+    """The tables of the words: a row for each pixel with its values in 2017 to 2026, and a line with the figures of some seasons.
+    [answer] works them out as [seasons] does: a built program, in the tests. Its other seasons are compared with [seasons]."""
     wrong = done = 0
     for text in re.split(r'\n### ', path.read_text())[1:]:
         rows = [[c.strip() for c in l.strip('|').split('|')] for l in text.split('\n') if re.match(r'\| [A-Z] \|', l)]
         maps = [{r[0]: int(r[2 + j]) if r[2 + j] != '-' else 0 for r in rows} for j in range(len(rows[0]) - 2)]
-        size = {r[0]: int(r[1]) for r in rows}; got = seasons(maps, size.get)
+        size = {r[0]: int(r[1]) for r in rows}; got = answer(maps, size.get)
+        if got != seasons(maps, size.get): wrong += 1; print('WRONG', text.split('\n')[0], got)
         for year, *want in re.findall(r'(?m)^\| (20\d\d) \| (\S+) \| (\S+) \| (\d+) \| (\d+) \|', text):
             sown, usual, common, land = got[int(year) - 2017]; done += 1
             mine = ['missing' if sown < 0 else f'{sown / 8:g}', 'missing' if usual < 0 else f'{usual / 8:g}', str(common), str(land)]

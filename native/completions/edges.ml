@@ -74,6 +74,15 @@ let () =
   (* no land at all; and a pixel outside is in neither area *)
   is "sown 8 0 0 0" "no common land 0 0"; is ("sown 8 0 1 3 100 " ^ times 8 "8 0 -1") "percent 100 800 10000 0 100 200"
 
+(* Each season of 16 maps, so to 2032. Four pixels have the classes 8, 9, 10 and 8, but for one map. *)
+let () =
+  let seasons year other changed rest =
+    List.iter (fun s -> is (say "sown 16 %d 1 4 100 %s" s (String.concat " " (List.init 16 (fun j -> if 2017 + j = year then other else "8 9 10 8"))))
+      (if 2017 + s = year then changed else rest)) (List.init 16 Fun.id) in
+  let full = "percent 300 2400 10000 0 400 400" and less = "percent 200 1600 10000 0 300 400" in
+  seasons 0 "" full full; seasons 2019 "0 9 10 8" less less; seasons 2025 "14 9 10 8" less full; seasons 2032 "8 9 10 0" less full;
+  seasons 2028 "9 9 9 9" "percent 0 2400 0 2 400 400" full
+
 (* 7. Every class of Dynamic World on every soil. *)
 let () =
   List.iter (fun (label, l) ->

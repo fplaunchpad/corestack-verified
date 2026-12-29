@@ -180,15 +180,15 @@ let () =
   (* The area sown and the usual area, the common land and all land, in square metres and both sides 8 times. Of the 12 pixels
      inside, 3 have class 8 and 3 have class 10 in each year. Byte 9 of a map is one of class 8. *)
   let sown name covers want =
-    match run ~covers () with
+    match run ~covers ~climate:(climate ~years:(List.length covers) ()) () with
     | Figures { dry = Some d; _ } ->
       let got = List.map2 (fun (d : Season_join.drought) (a : Pixel_spec.compared) ->
         [d.season.sown; d.season.usual; a.common; a.land_]) d.drought d.compared in
       let show l = String.concat " " (List.map string_of_int l) in
       say name (got = List.map (List.map (fun v -> if v < 0 then v else v * 1_000_000)) want) (String.concat ", " (List.map show got))
     | _ -> say name false "none" in
-  let missing j which value = List.mapi (fun k (t : cover) -> if k <> j then t else { t with raster = { t.raster with bytes =
-    String.mapi (fun i c -> if which i then Char.chr value else c) t.raster.bytes } }) (years 9) in
+  let missing ?(n = 9) j which value = List.mapi (fun k (t : cover) -> if k <> j then t else { t with raster = { t.raster with bytes =
+    String.mapi (fun i c -> if which i then Char.chr value else c) t.raster.bytes } }) (years n) in
   let same n v = List.init n (fun _ -> v) in
   sown "sown land without a gap" (years 9) (same 9 [48; 48; 12; 12]);
   sown "a pixel without data in 2019 leaves both sides of all seasons" (missing 2 (fun i -> i = 9) 255) (same 9 [40; 40; 11; 12]);
@@ -196,6 +196,11 @@ let () =
   sown "a pixel without data in 2025 outside the outline" (missing 8 (fun i -> i = 0) 0) (same 9 [48; 48; 12; 12]);
   sown "no common land" (missing 0 (fun _ -> true) 0) (same 9 [-1; -1; 0; 12]);
   sown "nothing sown in 2025" (missing 8 (fun _ -> true) 13) (same 8 [48; 48; 12; 12] @ [[0; 48; 12; 12]]);
+  let full = [48; 48; 12; 12] and less = [40; 40; 11; 12] in
+  sown "16 maps without a gap" (years 16) (same 16 full);
+  sown "one without data in 2025 leaves the season of 2025 and no later one" (missing ~n:16 8 (fun i -> i = 9) 14) (same 8 full @ [less] @ same 7 full);
+  sown "one without data in 2032 leaves the season of 2032" (missing ~n:16 15 (fun i -> i = 9) 0) (same 15 full @ [less]);
+  sown "nothing sown in 2028" (missing ~n:16 11 (fun _ -> true) 9) (same 11 full @ [[0; 48; 12; 12]] @ same 4 full);
   sown "nothing sown in 2024 lowers the usual area" (missing 7 (fun _ -> true) 1) (same 7 [48; 42; 12; 12] @ [[0; 42; 12; 12]; [48; 42; 12; 12]]);
   if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
   exit (min !bad 1)

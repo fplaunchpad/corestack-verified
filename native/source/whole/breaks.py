@@ -196,6 +196,28 @@ FOUND = {   # code that no proof speaks of. The program may stop, and it does no
  'r2-12: never ends without crops': [(K, 'let run (i : input) : {a : answer | right i a} =', 'let rec run (i : input) : {a : answer | right i a} =\n  if years_of i.covers < 8 then run i else')],
  'stops for a million kinds of land': [(K, 'List.map snd (List.sort compare (List.of_seq (Hashtbl.to_seq found)))', 'List.map snd (List.of_seq (Hashtbl.to_seq found))')],
 }
+M, F = 'sown_meaning', 'source_facts'
+FULL = '(k : {k : int | 0 <= k && k < 8}) -> (r : int) -> (c : int) -> {u : unit | alike maps j k r c}'
+# Changes of both definitions, the code and the laws together, which Vox accepts. The edge cases have to find them.
+FOUND |= {
+ 'the season of 2026 needs data in 2025 too': [(PS, 'data_before maps 8 r c && has_data (code_at maps j r c)', 'data_before maps 8 r c && has_data (code_at maps j r c) && (j <> 9 || has_data (code_at maps 8 r c))'),
+  (PK, '      if g < 0 then common_row', '      let w = code_of maps 8 r c in ghost_ (has_data_def w);\n      if g < 0 || (j = 9 && (w < 1 || 13 < w)) then common_row'),
+  (PL, FULL, FULL.replace('k < 8', 'k < 9'), 8), (PL, 'then all_data maps j r c 8 full else', 'then begin all_data maps j r c 8 full; full 8 r c; alike_def maps j 8 r c end else'),
+  (S, 'data_before s 8 r c && Pixel_spec.has_data (code s j r c)', 'data_before s 8 r c && Pixel_spec.has_data (code s j r c) && (j <> 9 || Pixel_spec.has_data (code s 8 r c))'),
+  (P, 'data_same h i c 8; code_same h j i c;', 'data_same h i c 8; code_same h j i c; code_same h 8 i c;'),
+  (M, 'says_class (byte_in s 7 r c) && says_class (byte_in s j r c)', 'says_class (byte_in s 7 r c) && says_class (byte_in s j r c) && (j <> 9 || says_class (byte_in s 8 r c))'),
+  (M, 'compared_place_def s j r c; byte_code s j r c;', 'compared_place_def s j r c; byte_code s j r c; byte_code s 8 r c;'),
+  (M, '(same : ((k : {k : int | (0 <= k && k < 8) || k = i}) ->', '(same : ((k : {k : int | (0 <= k && k < 8) || k = i || (i = 9 && k = 8)}) ->'),
+  (M, 'same k r c; same i r c;', 'same k r c; same i r c; (if i = 9 then same 8 r c else ());')],
+ 'a season after 2027 has no area sown and no usual area': [(PS, 'if part_area maps ground j Common <= 0 then -1 else 8 *', 'if part_area maps ground j Common <= 0 || 10 < j then -1 else 8 *'),
+  (PS, 'if part_area maps ground j Common <= 0 then -1 else sown_years', 'if part_area maps ground j Common <= 0 || 10 < j then -1 else sown_years'), (PK, 'if t.#all <= 0 then', 'if t.#all <= 0 || 10 < j then'),
+  (S, 'if part_area s cm2 j Common <= 0 then -1 else 8 *', 'if part_area s cm2 j Common <= 0 || 10 < j then -1 else 8 *'), (S, 'if part_area s cm2 j Common <= 0 then -1 else sown_years', 'if part_area s cm2 j Common <= 0 || 10 < j then -1 else sown_years'),
+  (PL, 'let (as_in_join @ total) (areas : int iarray) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j &&', 'let (as_in_join @ total) (areas : int iarray) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j <= 10 &&'),
+  (PL, 'let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j &&', 'let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j <= 10 &&'),
+  (M, '(sown_area s cm2 j = -1) = (a.common = 0) && (usual_area s cm2 j = -1) = (a.common = 0)', '(sown_area s cm2 j = -1) = (a.common = 0 || 10 < j) && (usual_area s cm2 j = -1) = (a.common = 0 || 10 < j)'),
+  (M, '&& sown_area s cm2 j = (if zone_of s cm2 j <= 0 then', '&& sown_area s cm2 j = (if zone_of s cm2 j <= 0 || 10 < j then'), (M, '&& usual_area s cm2 j = (if zone_of s cm2 j <= 0 then', '&& usual_area s cm2 j = (if zone_of s cm2 j <= 0 || 10 < j then'),
+  (F, 'z.sown = (if a.common = 0 then', 'z.sown = (if a.common = 0 || 10 < j then'), (F, 'z.usual = (if a.common = 0 then', 'z.usual = (if a.common = 0 || 10 < j then')],
+}
 R, G = 'run.ml', 'prepare.py'
 RUNNER = {   # reading, which no proof speaks of. The figures of Chintamani have to find them.
  'r1-9, r2-21: the area of the row to the south': [(R, 'let lat = g.y -. float r *. g.dy in', 'let lat = g.y -. float (r + 1) *. g.dy in')],
@@ -223,8 +245,8 @@ def checked(name, check, path, a, b):
 UNSEEN = 'r2-25, all indices of rain are known: no index of Chintamani is unknown, and so no test finds it'
 def source(m): return built/f'{m}.ml' if m not in ORDER else here/f'../{m}.ml' if m in (W, 'shared_sums') else here/f'{m}.ml'
 def vox(d, *a): return subprocess.run([native/'areas/voxc', '-w', '-a', '-O3', *a], cwd=d, capture_output=True, text=True)
-def change(p, name, a, b):
-    s = p.read_text(); assert s.count(a) == 1, f'{name}: the text to change is there {s.count(a)} times: {a}'; p.write_text(s.replace(a, b))
+def change(p, name, a, b, times=1):
+    s = p.read_text(); assert s.count(a) == times, f'{name}: the text to change is there {s.count(a)} times: {a}'; p.write_text(s.replace(a, b))
 def law(d, m, out):
     """The definition or law in which the first error is."""
     n = re.search(r'File "[^"]*", lines? (\d+)(?:-\d+)?[^\n]*\n(?:(?!File ).*\n)*?Error', out)
@@ -253,7 +275,7 @@ def one(item, link=False):
         if runner: return read(t, name, changes)
         for m in ALL[first:]:
             shutil.copy(source(m), t)
-            for a, b in [(a, b) for part, a, b in changes if part == m]: change(t/f'{m}.ml', name, a, b)
+            for c in [c for part, *c in changes if part == m]: change(t/f'{m}.ml', name, *c)
             r = vox(t, '-c', m+'.ml')
             if r.returncode: return name, f'{m}.{law(t, m, r.stdout+r.stderr)}', r.stdout+r.stderr
         if not link: return name, '', ''

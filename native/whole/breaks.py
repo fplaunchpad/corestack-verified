@@ -1,6 +1,7 @@
 """Deliberate mistakes in the way from pixels to figures. Vox has to reject each, with a proof that fails.
-Those in a definition have to break a law or the code. Needs `whole/build.sh` first."""
-import pathlib, shutil, subprocess, sys, tempfile
+Those in a definition have to break a law or the code.
+Those under FOUND are in the definition, the code and the laws, and the examples of edges.ml have to find them. Needs `whole/build.sh` first."""
+import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent/'build/whole'
 WHOLE = (here/'order.txt').read_text().split()
@@ -95,20 +96,35 @@ CHANGES = {
  'definition leaves out land without data': ('pixel_spec', 'Zone_laws.below z ground 15', 'Zone_laws.below z ground 14'),
  'definition takes the land of the year after': (W, 'day_in x rain (year_of d 0)', 'day_in x rain (year_of d 0 + 1)'),
 }
-def one(item):
+# Changes of the definition, the code and the laws together, which Vox accepts. The examples of edges.ml have to find them.
+FOUND = {
+ 'the season of 2026 needs data in 2025 too': [('pixel_spec', 'data_before maps 8 r c && has_data (code_at maps j r c)', 'data_before maps 8 r c && has_data (code_at maps j r c) && (j <> 9 || has_data (code_at maps 8 r c))'),
+  (P, '      if g < 0 then common_row', '      let w = code_of maps 8 r c in ghost_ (has_data_def w);\n      if g < 0 || (j = 9 && (w < 1 || 13 < w)) then common_row'),
+  (PL, '(k : {k : int | 0 <= k && k < 8}) -> (r : int) -> (c : int) -> {u : unit | alike maps j k r c}', '(k : {k : int | 0 <= k && k < 9}) -> (r : int) -> (c : int) -> {u : unit | alike maps j k r c}'),
+  (PL, 'then all_data maps j r c 8 full else', 'then begin all_data maps j r c 8 full; full 8 r c; alike_def maps j 8 r c end else')],
+ 'a season after 2027 has no area sown and no usual area': [('pixel_spec', 'Common <= 0 then -1 else', 'Common <= 0 || 10 < j then -1 else'), (P, 'if t.#all <= 0 then', 'if t.#all <= 0 || 10 < j then'),
+  (PL, 'let (as_in_join @ total) (areas : int iarray) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j &&', 'let (as_in_join @ total) (areas : int iarray) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j <= 10 &&'),
+  (PL, 'let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j &&', 'let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j <= 10 &&')],
+}
+def one(item, link=False):
     name, change = item
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t)
         for f in built.iterdir():
             if f.suffix in ('.cmi', '.cmx', '.o') and f.stem not in WHOLE: shutil.copy(f, t)
         for f in WHOLE: shutil.copy(here/f'{f}.ml', t)
-        if change:
-            part, a, b = change; p = t/f'{part}.ml'; s = p.read_text()
+        for part, a, b in change if link else [change] if change else []:
+            p = t/f'{part}.ml'; s = p.read_text()
             assert s.count(a) >= 1, f'{name}: the text to change is not there'
-            p.write_text(s.replace(a, b, 1))
+            p.write_text(s.replace(a, b) if link else s.replace(a, b, 1))
         for f in WHOLE:
             r = subprocess.run([str(here.parent/'areas/voxc'), '-c', f + '.ml'], cwd=t, capture_output=True, text=True)
             if r.returncode: return name, r.returncode, f + ': ' + r.stdout + r.stderr
+        if link:
+            shutil.copy(here/'edges.ml', t); objects = [m.split('/')[-1] + '.cmx' for m in [*(here.parent/'join/order.txt').read_text().split(), *WHOLE]]
+            r = subprocess.run([str(here.parent/'areas/voxc'), '-O3', '-I', '+unix', 'unix.cmxa', 'areas.cmx', *objects, 'edges.ml', '-o', 'edges'], cwd=t, capture_output=True, text=True)
+            if r.returncode: return name, r.returncode, r.stdout + r.stderr
+            return name, 0, ', '.join(re.findall('WRONG ([^:]*)', subprocess.run([t/'edges'], capture_output=True, text=True).stdout))
     return name, 0, ''
 name, code, out = one(('nothing changed', None))
 if code: sys.exit('the unchanged files do not compile:\n' + out[:600])
@@ -117,4 +133,7 @@ with ThreadPoolExecutor(2) as pool:
     for name, code, out in pool.map(one, CHANGES.items()):
         ok = code != 0 and 'could not be proved' in out; bad += not ok
         print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '' if ok else out[:700])
-print(f'{len(CHANGES) - bad} of {len(CHANGES)} rejected'); sys.exit(bad > 0)
+    missed = 0
+    for name, code, out in pool.map(lambda c: one(c, True), FOUND.items()):
+        ok = code == 0 and out; missed += not ok; print('found      ' if ok else 'NOT FOUND  ', name, f'[{out[:300]}]')
+print(f'{len(CHANGES) - bad} of {len(CHANGES)} rejected, {len(FOUND) - missed} of {len(FOUND)} found by the examples'); sys.exit(bad + missed > 0)

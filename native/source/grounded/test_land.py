@@ -80,7 +80,8 @@ def program(name):
 
 def made(names, count, seed):
     out = {}
-    for name in names:
+    # A missing area on the grid of the landforms alone is rare: 1,000 inputs of terrain can miss it.
+    for name, count in [(name, 4*count if name == 'terrain' else count) for name in names]:
         Answer.seen = [0, 0]; Answer.named = set(); Answer.other = 0; Answer.also = {'refused slope grid': 'refused numbers', 'refused own too wide': 'refused too wide'} if name == 'relief' else {}; t = time.time(); print(f'{name}:'); s = out[name] = program(name); s['made'](count if name != 'relief' else count//2, seed)
         print(f'  {Answer.seen[1]} of {sum(Answer.seen)} lack an area; {Answer.other} have the other of two reasons; {time.time()-t:.0f} s'); kinds = [w for w in ('pole or width', 'size', *(() if name != 'terrain' else ('own ground',))) if not any(w in k for k in Answer.named)]; report(f'  reasons for a missing area, {", ".join(sorted(k[8:] for k in Answer.named))}: kinds that do not occur', len(kinds), 2+(name == 'terrain'))
         s['through_files'](seed)

@@ -3,7 +3,7 @@
 Other pipelines prove these calculations up to one last sum, share, product or root. The programs here call them as they stand and give the finished figure. The rule, with the worked examples and what is left to the team, is in `rule.md`.
 
     ./build.sh                                          # proofs, runner and examples: about 40 s
-    python3 breaks.py                                   # 176 planted mistakes: about 3 minutes
+    python3 breaks.py                                   # 178 planted mistakes: about 3 minutes
     python3 second.py 300                               # made-up inputs against a second program
     echo "target 1 4 0 0 0 30000 0 9 9 9" | ../build/completions/run     # jobs are described in job.ml
 
@@ -112,6 +112,7 @@ Which law fails, by what is wrong. The names are those at which Vox stops in `br
 
 ## Tests
 
-- `edges.ml`: 456 examples with answers found by hand, among them those of `rule.md` and the tables of `AREA_SOWN.md`. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
-- `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. They have maps, rows and columns that do not fit, every code of 7, pixels without data and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
-- `breaks.py`: 176 mistakes. Of 133 in the proved files, 94 are in definition and code together, and Vox rejects all 133. A few of these 94 stop at a proof of the program and not at a law (`area_tally`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 32 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.
+- `edges.ml`: 536 examples with answers found by hand, among them those of `rule.md` and the tables of `AREA_SOWN.md`, and each season of 16 maps, to 2032. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
+- `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. The maps of 58 are 7 to 16. They have maps, rows and columns that do not fit, every code of 7, pixels without data and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
+- `build.sh` writes the statements of the laws that this page names, and those of `told.ml`, out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../source/emptied_laws.py) gives each of the 65 the result `true`, one at a time: the build finds every one.
+- `breaks.py`: 178 mistakes. 134 are in the code, the definition or both (95), and Vox rejects all 134. One more is in the second statement too, that the season of 2026 needs data in 2025, and the examples find it. A few of these 95 stop at a proof of the program and not at a law (`area_tally`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 32 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.

@@ -30,7 +30,7 @@ def world(rnd):
     r0, k0 = min(r for r, _ in spots) - rnd.randint(0, 2), min(k for _, k in spots) - rnd.randint(0, 2)
     rain = [r0, k0, max(r for r, _ in spots) - r0 + rnd.randint(1, 2), max(k for _, k in spots) - k0 + rnd.randint(1, 2)]
     if rnd.random() < .08: rain[rnd.choice([0, 1])] += rnd.choice([-3, 3])
-    n = rnd.choice([8, 8, 9]); first = rnd.choice([1997, 2017, 2017, 2092]); last = first + n - 1
+    n = rnd.choice([8, 9, 12, 16]); first = rnd.choice([1997, 2017, 2017, 2101 - n]); last = first + n - 1
     size, cells = down * across, rain[2] * rain[3]
     a, b, c = first - rnd.choice([0, 1, 3]), first - rnd.choice([0, 1]), first - rnd.choice([1, 3, 4])
     gap = rnd.choice([0, 0, .02, .1]); wide = rnd.choice([3, 30, 9000])
@@ -51,8 +51,10 @@ def world(rnd):
     for y in range(first, last + 1):
                 seasons.append([y, rnd.choice([-1, 1, 18, 19, 20, 24, 30, 43, 44, 53])])
     W, H = rnd.randint(1, 4), rnd.randint(1, 3); inside = [rnd.random() < .8 for _ in range(W * H)]; bare = rnd.random() < .2
-    maps = [[y, [(0 if bare and rnd.random() < .02 else rnd.choice([1, 6, 8, 8, 9, 10, 11, 12])) if q else -1 for q in inside]]
-        for y, *_ in seasons]
+    # In some cases pixels have no data in one year alone, which can be one of the first eight or a later one.
+    poor = rnd.randrange(n) if rnd.random() < .4 else -1; gaps = lambda j: .3 if j == poor else .02 if bare else 0
+    maps = [[y, [(rnd.choice([0, 14]) if rnd.random() < gaps(j) else rnd.choice([1, 6, 8, 8, 9, 10, 11, 12, 13])) if q else -1 for q in inside]]
+        for j, (y, *_) in enumerate(seasons)]
     return g, r, dict(name='made up', outline=out, seasons=seasons, maps=maps, width=W, ground=[rnd.choice([1, rnd.randint(1, 10**6), 2 * 10**9])
         for _ in range(H)]), None
 def spoil(rnd, g, r, t):

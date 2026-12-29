@@ -31,7 +31,7 @@ STOP = {'years backwards': lambda d: years(d, lambda y: y[::-1]), 'a year twice'
         'weather too short': cut('week_rain.bin', 4)}
 def run(change):
     with tempfile.TemporaryDirectory() as t:
-        d = pathlib.Path(t); cases.base.make(d, 3); cases.pixels(d, 3, len(cases.np.fromfile(d/'unit_start.bin', '<i4')) - 1); change(d)
+        d = pathlib.Path(t); cases.base.make(d, 3, 8); cases.pixels(d, 3, len(cases.np.fromfile(d/'unit_start.bin', '<i4')) - 1, 8); change(d)
         r = subprocess.run([sys.argv[1], d/'px', d/'layers', d, '1', d/'out.json'], capture_output=True, text=True)
         return r, json.loads((d/'out.json').read_text()) if r.returncode == 0 else None
 if __name__ == '__main__':

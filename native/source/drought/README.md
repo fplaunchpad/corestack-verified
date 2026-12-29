@@ -6,8 +6,8 @@ The last join of the drought pipeline. It puts [native/cropland](../../cropland)
 
     ./build.sh                                          # proofs and program, 60 s
     ../../../.tools/venv/bin/python compare.py          # Chintamani, 3 min
-    ../../../.tools/venv/bin/python test.py             # 483 made-up inputs against second programs, 2 min
-    ../../../.tools/venv/bin/python breaks.py KIND      # code 2 min, both 4 min, run 16 min
+    ../../../.tools/venv/bin/python test.py             # 803 made-up inputs against second programs, 5 min
+    ../../../.tools/venv/bin/python breaks.py KIND      # code 2 min, both 4 min, run 23 min
 
 `compare.py` needs `../season/joined.sh` and `../season/prepare.py`. They use the files of `native/build`, two processes, and no server.
 
@@ -41,6 +41,8 @@ A missing index counts as normal. So class 0, and any class under severe, can al
 
 A number is missing when it has no value: a week of rain with a day without any, a normal rain, an SPI that is missing or open, VCI or MAI without a pixel, and the share of sown land when one of the two areas is not known or nothing is usual. The onset is taken as given. A cloudy pixel that is left out of a mean is not a missing index.
 
+**Certain says nothing about how much land was compared.** For the area sown, `certain` looks only at whether the two areas are there. A pixel without data is no gap here: it is left out of both sides. So a severe week can be certain with a small part of the land compared, and on made-up input it was with 8.7 percent. There is no least share. Read the marks together with the common land and all land, which stand in the same answer for each season (`compared`: the area sown and the usual area, both 8 times, the common land, all land).
+
 In Chintamani no index is missing: all 22,572 windows and all 25,650 weeks are certain. `compare.py` also takes an index away in all seasons:
 
 | Missing in every season | When it occurs | Certain windows | Certain weeks | Milder class: windows | weeks |
@@ -65,7 +67,7 @@ Without the share, class 1 is never certain and class 2 only where VCI and MAI a
 | `onset_says` | The week that the classes of a year read is the one that native/onset defines for that year. Its day, mark and numbers of pixels are in the answer at that year. |
 | `cells_say` | The rain cells of the onset are those of the indices, in the same order. |
 | `rain_says` | Both records of rain have the same number in each cell on each day from 7 May to 26 August, in each year from 1981 that the indices read. |
-| `marks_say`, `certain_says` | There is a list of marks for each season. A window or week that is marked certain has the same class in every season that fills its gaps. |
+| `marks_say`, `certain_says` | There is a list of marks for each season. A window or week that is marked certain has the same class in every season that fills its gaps. How much land was compared is not among the gaps. |
 | `not_certain_class`, `not_certain_label` | For a window or week that is not marked certain there is a filling of the gaps with another class. |
 | `class_says`, `label_says` | The class of a window is that of the exact indices over these pixels, and 0 before that onset. The label of a week is the class of the worst window with the week in it. |
 | `indices_read`, `onset_reads`, `files_read` | Which image, first year, setting and file each argument is, said once more at the far end: what the indices of a season, the onset and the figures of the files are asked. |
@@ -94,7 +96,8 @@ Every refusal names something that does not hold. `refusal_says` says each reaso
 
 - **Chintamani**, `compare.py`, 114 watersheds and nine seasons. Against the run of `../season`, where the cropland, the onset and the ground areas are given: none of 25,650 weekly labels and 22,572 windows is another, and none of the 6,156 figures of crops, 746,928 of runoff and 480,168 of balance. The lists of cropland (4,843 pixels) and rain cells and all 1,026 weeks of onset are those of `reference/inputs/drought.py`. All marks are `Rain`.
 - **Older results**: 12 labels and 3 windows differ from the finished pipeline, as in `../season`, for the SPI of the mean rain. Of 21,619 published weeks 21,582 have the class here.
-- **Made-up input**, `test.py`: the second programs of cropland, ground areas, season, area sown, onset, indices and join, one after the other. 1,603 inputs: 606 answered with 3,678,282 numbers, 997 refused for 29 reasons, 25 of them for a row without an area, no difference. All three marks and all four classes occur, and of 128,550 weeks 21,233 are not certain. In 1,266 seasons the common land is a part of the land and not all of it. In a third of the places the pixels of the images are oblong, and two inputs have one record of images and other maps. No window of the SPI is left open.
+- **Made-up input**, `test.py`: the second programs of cropland, ground areas, season, area sown, onset, indices and join, one after the other. 1,603 inputs with 8, 9, 12 or 16 maps: 615 answered with 5,370,987 numbers, 988 refused for 29 reasons, 27 of them for a row without an area, no difference. All three marks and all four classes occur, and of 174,325 weeks 28,337 are not certain. In 1,499 seasons the common land is a part of the land and not all of it. In a third of the places the pixels of the images are oblong, and two inputs have one record of images and other maps. No window of the SPI is left open.
+- **Pinned laws.** `build.sh` writes the statements of the 22 laws in the table above out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 22 the result `true`, one at a time: the build finds every one.
 - **Planted mistakes**, `breaks.py`: all 93 are found.
   - `code`, in the proved code alone: 27. Vox rejects 24, and three make the program stop, which the tests find.
   - `both`, in the definition, with the code where it says the same: 50. The proofs reject all, among them those that exchange an image, a setting or a file for another of the same kind, that move the place of the images, or that ask for another first year.

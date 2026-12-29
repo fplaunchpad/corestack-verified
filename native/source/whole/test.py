@@ -75,7 +75,7 @@ def inside(outline, x, y):
 def made(seed):
     g = np.random.default_rng(seed); pick = lambda *a: int(g.integers(*a)); step = lambda: F(pick(1, 65), 2**pick(4, 9))
     dx, dy = step(), step(); west, north = F(pick(-9000, 9000), 64), F(pick(-5000, 5000), 64); w, h = pick(2, 15), pick(2,
-        15); years = 9 if g.random() < .85 else pick(1, 8)
+        15); years = pick(8, 17) if g.random() < .85 else pick(1, 8)
     fine = 2 if g.random() < .5 else 8
     within = g.random() < .75; over = 0 if within else 2      # most outlines stay on the maps
     def corner(a, b, s): cx, cy = pick(-over*s, (w+over)*s), pick(-over*s, (h+over)*s); return west+F(cx, s)*dx, north-F(cy, s)*dy
@@ -165,6 +165,16 @@ def wanted(facts):
         for name, flows in (('on', True), ('off', False)):
             q = [runoff(d, flows) for d in range(5, 5+m)]; o[name] = dict(daily=q, balance=balance(P[5:5+m], q, et))
     return o, (count, beyond)
+def example(maps, size):
+    """The seasons of the built program for the maps of an example of ../AREA_SOWN.md: each pixel is a row of one degree."""
+    places = sorted(maps[0]); h = len(places); n = len(maps); per = lambda k: [1]*(k*n); frame = [10.0, 20.0, 1.0, 1.0]
+    sheet = lambda v: dict(frame=[0.0, 40.0, 1.0, 1.0], row=0, col=0, across=40, cells=[[v]*40]*40)
+    case = dict(name='a', outline=[[[[10.0, 20.0], [11.0, 20.0], [11.0, 20.0-h], [10.0, 20.0-h]]]], covers=[dict(year=2017+j, frame=frame, across=1, down=h, bytes=[m[p] for p in places])
+        for j, m in enumerate(maps)], soil=sheet(2), slope=sheet(0), **BINS, ground=dict(frame=frame, first=0, cm2=[size(p) for p in places]), climate=dict(name='a', rain=[0]*5, et=[],
+        weather=dict(rain=per(52), normal=per(52), spi=per(22), spi_known=per(22), vci=per(22), mai=per(22), onset=per(1))))
+    with tempfile.TemporaryDirectory() as t:
+        p = pathlib.Path(t)/'cases.json'; p.write_text(json.dumps([case])); o = json.loads(subprocess.run([run, 'cases', p], check=True, capture_output=True, text=True).stdout)
+    return o['compared']
 def one(seeds):
     made_ = [made(s) for s in seeds]; seen = {k: 0 for k in ('inputs', 'no area', 'no crops', 'no water', 'pixels',
         'beyond the map', 'figures', 'missing', 'seasons with less common land than land', *[f'weeks of class {c}' for c in range(4)], 'WRONG')}
@@ -201,7 +211,7 @@ def one(seeds):
 
 if __name__ == '__main__':
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 600; workers = int(sys.argv[2]) if len(sys.argv) > 2 else 3; t = time.time()
-    bad = table()+no_soil()+chintamani(workers); print(f'{time.time()-t:.0f} s'); t = time.time()
+    print('../AREA_SOWN.md, the built program: ', end=''); bad = area_sown.examples(example)+table()+no_soil()+chintamani(workers); print(f'{time.time()-t:.0f} s'); t = time.time()
     with ProcessPoolExecutor(workers) as pool: parts = list(pool.map(one, [range(k, min(k+20, n)) for k in range(0, n, 20)]))
     seen = {k: sum(p[k] for p in parts) for k in parts[0]}; print('made-up input:',
         ', '.join(f'{v} {k}' for k, v in seen.items()), f'in {time.time()-t:.0f} s')

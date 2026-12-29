@@ -7,20 +7,21 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from second import GRP, R, balance, binof, cover, crops, drought, scs, ys
 
-def make(d, seed):
+def make(d, seed, years=9):
+    """Writes made-up input with this number of years."""
     g = np.random.default_rng(seed); Z = int(g.integers(2, 9)); n = g.integers(0, 40, Z); n[g.integers(Z)] = 0; st = np.r_[0, n.cumsum()]; U = int(st[-1])
     save = lambda k, a, t='<i4': np.asarray(a).astype(t).tofile(d/f'{k}.bin')
     kind = np.stack([g.integers(0, 14, U), g.choice([0, 1, 2, 3, 4, 11, 12, 13, 14], U), g.integers(0, 50, U)], 1)
-    area = g.integers(0, 10**10, (U, 9))*(g.random((U, 9)) < .8); own = np.repeat(np.arange(Z), n)
-    clear = g.random((Z, 9)) < .8; clear[:Z//2] = True; area[(kind[:, 0] == 0)[:, None] & clear[own]] = 0
-    area[(g.random((Z, 9)) < .1)[own]] = 0
-    f = int(g.integers(1, 235)); D = 5 + 14*f + int(g.integers(0, 12))
+    area = g.integers(0, 10**10, (U, years))*(g.random((U, years)) < .8); own = np.repeat(np.arange(Z), n)
+    clear = g.random((Z, years)) < .8; clear[:Z//2] = True; area[(kind[:, 0] == 0)[:, None] & clear[own]] = 0
+    area[(g.random((Z, years)) < .1)[own]] = 0
+    f = int(g.integers(1, 26 * years + 1)); D = 5 + 14*f + int(g.integers(0, 12))
     save('unit_start', st); save('unit_kind', kind); save('unit_area', area, '<i8'); save('slope_bin', np.stack([g.integers(0, 520000, 50), np.zeros(50)], 1))
     save('rain_day', np.where(g.random((Z, D)) < .004, -1, np.where(g.random((Z, D)) < .4, g.integers(0, 90000, (Z, D)), 0)))
     save('et_fortnight', np.where(g.random((Z, f)) < .01, -1, g.integers(0, 70000, (Z, f))))
-    N = g.integers(1, 30000, (9, 52, Z)); q = (9, 22, Z); save('week_normal', N)
-    save('week_rain', np.where(g.random(N.shape) < .02, -1, (N*g.random(N.shape)*g.choice([.5, 1, 2], (9, 1, Z))).astype(int)))
-    save('spi', g.integers(-40000, 40000, q)); save('spi_known', g.random(q) < .8); save('onset_week', g.integers(-1, 53, (9, Z)))
+    N = g.integers(1, 30000, (years, 52, Z)); q = (years, 22, Z); save('week_normal', N)
+    save('week_rain', np.where(g.random(N.shape) < .02, -1, (N*g.random(N.shape)*g.choice([.5, 1, 2], (years, 1, Z))).astype(int)))
+    save('spi', g.integers(-40000, 40000, q)); save('spi_known', g.random(q) < .8); save('onset_week', g.integers(-1, 53, (years, Z)))
     save('vci', np.where(g.random(q) < .1, -1, g.integers(0, 10001, q))); save('mai', np.where(g.random(q) < .1, -1, g.integers(0, 12000, q)))
 
 def one(job):

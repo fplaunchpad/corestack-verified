@@ -4,18 +4,20 @@ A drought class of a week uses, beside the weather, how much was sown. The area 
 
 ## The rule
 
+There are maps of 2017, 2018 and so on, at least eight and with no year left out. The map of year *j* covers July of *j* to June of *j* + 1, and the season of year *j* is its kharif. A year without a map has no season.
+
 1. A pixel of the watershed has data in a year when the map of that year has one of the classes 1 to 13 for it. Class 0, any other value, and a place beyond the map are no data.
 2. The common land of the season of year *j* is all pixels of the watershed that have data in each of the eight years from 2017 and in year *j*.
 3. The area sown is the area of the pixels of the common land with class 8, 10 or 11 in year *j*. These are one crop in kharif, two crops and three crops.
 4. The usual area is the mean over the eight years of the area of the pixels of the same common land with class 8, 10 or 11 in that year.
-5. Both are missing when the common land has no area, and only then.
-6. Beside each season stand the area of its common land and the area of all land of the watershed in year *j*, with data or without.
+5. With eight maps or more, both are missing when the common land has no area, and only then.
+6. Beside each season stand the area of its common land and the area of all land of the watershed in year *j*, with data or without. All land is taken from the pixels of year *j*. Where the maps are read as files, those are the pixels inside the outline, the same in each year, also beyond the map. A program that is given the pixels of each year as a list can have other pixels in another year, and then all land differs too.
 
 Both sides speak of the same pixels. So the usual area is not one figure of the watershed: it can differ from season to season, because the common land does.
 
 There is no least share of the land that has to be compared. A season with one pixel of common land has an area sown and a usual area, and rule 6 shows the reader that it is one pixel. Whether there should be a least share is open.
 
-With fewer than eight maps there is no usual area, and drought is refused as a whole. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
+With fewer than eight maps there is no usual area. Rule 5 does not speak of that case: drought is refused as a whole, with no season and no areas beside it. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
 
 An area sown or a usual area that is missing counts as no sign of drought, and so does a usual area of 0.
 
@@ -116,3 +118,19 @@ Both areas are known here. A usual area of 0 has no percent, so it is no sign of
 ## Where another rule stands
 
 [`../join`](../join/README.md) and the page and browser programs that use it have the areas of classes and no pixels. Common land cannot be worked out from these. There a pixel without data makes the area sown of its year missing, and one in the eight years makes the usual area missing for each season. When no pixel of the watershed is without data, the two rules give the same figures (`as_in_join` in [`pixel_laws.ml`](../whole/pixel_laws.ml)).
+
+## What a reader has to look at
+
+**How much land was compared, and where the rest lies.** The area of the common land beside each season says how much. We made gaps in the maps of the 114 watersheds of Chintamani and counted the seasons, of 1,026, in which the level of the area sown changes:
+
+| Pixels without data | Seasons with another level |
+|---|---|
+| The north third of each watershed, in 2019 alone | 38, of which 34 are of other years than 2019 |
+| The same third, in any one of the other seven years from 2017 to 2024 | 38 for each |
+| The same third, in 2025 alone | 1 |
+| A third of the pixels, scattered, in 2019 alone | 2 |
+| All but the south fiftieth of each watershed, in 2019 alone | 194 |
+
+So one cloudy year among the eight can move every season, and a gap in one place does more harm than as many pixels missing here and there.
+
+**Which land the figures speak of.** The area sown is that of the common land and not of the watershed. The crop figures beside it use all land. So the two can differ for the same season.

@@ -3,7 +3,8 @@
 Run build.sh first. breaks.py [WORDS] runs only the mistakes with WORDS in their line. Kinds: code, definition, both, runner, text.
 "runner" is in job.ml, which has no proof, so only an example can tell. "text" is a way round warning 228, and the search
 in build.sh has to stop it before anything is compiled.
-"both" is the same mistake in the definition and in the code, so that only the second statement or an example can tell."""
+"both" is the same mistake in the definition and in the code, so that only the second statement or an example can tell.
+"everywhere" is in the second statement too, so that only an example can tell."""
 import pathlib, re, shutil, subprocess, sys, tempfile, os
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).parent.resolve(); out = here.parent/'build'/'completions'; voxc = here.parent/'areas'/'voxc'
@@ -94,6 +95,11 @@ B = [
  ('58', 'other pixels outside are accepted', 'both', [('sown_percent', 'Iarray.length row = Iarray.length a && Fill.every (like a) row 0 (Iarray.length row)\n', 'Iarray.length row = Iarray.length a\n'), ('sown_percent', 'Iarray.length row = Iarray.length a && is_like a row end', 'Iarray.length row = Iarray.length a end')]),
  ('58', 'large from 500 square kilometres', 'both', [('sown_percent', 'sown i j <= 50_000_000_000_000', 'sown i j <= 5_000_000_000_000'), ('sown_percent', 'if a > 50_000_000_000_000', 'if a > 5_000_000_000_000'), ('sown_percent', 'if now > 50_000_000_000_000', 'if now > 5_000_000_000_000')]),
  ('58', 'nine maps are needed', 'both', [('sown_percent', '8 <= n && 0 <= i.season', '9 <= n && 0 <= i.season')]),
+ ('58', 'a season after 2027 is refused', 'both', [('sown_percent', '8 <= n && 0 <= i.season', '8 <= n && i.season <= 10 && 0 <= i.season')]),
+ ('58', 'the season of 2026 needs data in 2025 too', 'everywhere', [('sown_percent', '1 <= v && v <= 13 && check_data i r k 8)', '1 <= v && v <= 13 && check_data i r k 8 && (if i.season = 9 then (let w = value i 8 r k in ghost_ (has_data_def w); 1 <= w && w <= 13) else true))'),
+  ('sown_percent', 'data_before i r k 8 && has_data (value_at i i.season r k)', 'data_before i r k 8 && has_data (value_at i i.season r k) && (i.season <> 9 || has_data (value_at i 8 r k))'),
+  ('sown_percent', '&& is_class i 7 r k && is_class i i.season r k', '&& is_class i 7 r k && is_class i i.season r k && (i.season <> 9 || is_class i 8 r k)'),
+  ('sown_percent', 'is_common_def i r k; same_class i i.season r k;', 'is_common_def i r k; same_class i i.season r k; (if i.season = 9 then same_class i 8 r k else ());')]),
  ('58', 'the season cannot be the first year', 'both', [('sown_percent', '8 <= n && 0 <= i.season', '8 <= n && 1 <= i.season')]),
  ('58', 'the two areas are exchanged', 'both', [('sown_percent', 'f.now = sown i i.season && f.eight = sown_in i 8 && 0 < f.eight && 0 <= f.percent\n    && Exact.is_percent f.now f.eight f.percent && f.level = Drought_spec.sown_level (8 * f.now) f.eight', 'f.eight = sown i i.season && f.now = sown_in i 8 && 0 < f.now && 0 <= f.percent\n    && Exact.is_percent f.eight f.now f.percent && f.level = Drought_spec.sown_level (8 * f.eight) f.now'), ('sown_percent', 'let f = { now; eight; percent; level } in', 'let f = { now = eight; eight = now; percent; level } in')]),
  ('7', 'snow is bare ground', 'both', [('curve_number', '| 6 -> 5 | 7 -> 3 | _ -> -1', '| 6 -> 5 | 7 | 8 -> 3 | _ -> -1')]),

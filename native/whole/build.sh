@@ -13,4 +13,34 @@ cd "$out/areas"
 for f in zone.ml laws.ml kernel.ml table.mli table.ml input.ml; do "$vox" -O3 -for-pack Areas -c $f; done
 "$vox" -O3 -pack -o ../areas.cmx zone.cmx laws.cmx kernel.cmx table.cmx input.cmx
 cd ..; "$vox" -O3 -I +unix unix.cmxa areas.cmx "${files[@]}" run.ml -o run
+# What has to be proved, written out here, so that a law that says less, or nothing, does not pass the build.
+cat > whole_contract.ml <<'END'
+module Pixel_laws_says = struct
+open Stages
+open Pixel_spec
+open Pixel_laws
+let (without_gap @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j < Iarray.length maps}) (k : {k : int | 0 <= k && k <
+  Iarray.length maps && height maps j = height maps k}) (wide : ((r : int) -> {u : unit | Iarray.length (line maps j r) = Iarray.length (line maps k
+  r)}) @ total) (here : ((r : int) -> (c : int) -> {u : unit | alike maps j k r c}) @ total) (full : ((k : {k : int | 0 <= k && k < 8}) -> (r : int)
+  -> (c : int) -> {u : unit | alike maps j k r c}) @ total) :
+    {u : unit | part_area maps ground j (Sown k) = land_of maps ground k 8 + land_of maps ground k 10 + land_of maps ground k 11 && land_of maps
+      ground k 14 = 0 && part_area maps ground j Common = inside maps ground k} =
+  Pixel_laws.without_gap maps ground j k wide here full
+let (as_in_join @ total) (areas : int iarray) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j < Iarray.length maps}) (m : {m : int | 8
+  <= m && m = Iarray.length maps && years_hold areas maps ground 0 m && 0 < part_area maps ground j Common && part_area maps ground j Common <=
+  1_400_000_000_000_000}) (high : ((k : {k : int | 0 <= k && k < 8}) -> {u : unit | height maps j = height maps k}) @ total) (wide : ((k : {k : int |
+  0 <= k && k < 8}) -> (r : int) -> {u : unit | Iarray.length (line maps j r) = Iarray.length (line maps k r)}) @ total) (own : ((r : int) -> (c :
+  int) -> {u : unit | alike maps j j r c}) @ total) (full : ((k : {k : int | 0 <= k && k < 8}) -> (r : int) -> (c : int) -> {u : unit | alike maps j k
+  r c}) @ total) :
+    {u : unit | sown_area maps ground j = Season_spec.sown8 areas j && usual_area maps ground j = Season_spec.kharif_sum areas 8} =
+  Pixel_laws.as_in_join areas maps ground j m high wide own full
+let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 0 <= j && j < Iarray.length maps && 0 < part_area maps ground j
+  Common}) (m : int) (y : {y : Crops_spec.year | is_year y maps ground j && y.gap = 0}) (f : {f : Crops_spec.figures | Crops_spec.right 0 m y f})
+  (full : ((k : {k : int | 0 <= k && k < 8}) -> (r : int) -> (c : int) -> {u : unit | alike maps j k r c}) @ total) (here : ((r : int) -> (c : int) ->
+  {u : unit | alike maps j j r c}) @ total) :
+    {u : unit | sown_area maps ground j = 8 * f.kharif_area} =
+  Pixel_laws.kharif_agrees maps ground j m y f full here
+end
+END
+"$vox" -w -228 -O3 -c whole_contract.ml
 "$vox" -O3 -I +unix unix.cmxa areas.cmx $(printf "%s\n" "${files[@]}" | sed "s/ml\$/cmx/") edges.ml -o edges
