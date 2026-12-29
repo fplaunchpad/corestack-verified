@@ -17,6 +17,8 @@ So at most 44 of the 48 have a part that can be proved, and groups 1 and 2 are t
 
 **After reading the code of group 2** ([rule_3.md](rule_3.md), [faults_3.md](faults_3.md)): 3 is given by [native/overlaps](../../../native/overlaps/README.md) already, and works on periods. 149 works on one image and nothing calls it, and 231 is for each year. The mean of an area for one image is in [native/sites](../../../native/sites/README.md). What is left is one question for many images and classes with the reasons for no answer, and one on which pixels lie in which ring.
 
+**After reading the code of group 3** ([rule_4.md](rule_4.md), [faults_4.md](faults_4.md)): 90 is given by [native/land_cover_years](../../../native/land_cover_years/README.md) already. The vote of three products in 171 is one of three only from 2017 to 2022; before and after, fewer take part. The centres of 93 are an input.
+
 Two pairs are the same calculation in two files: 81 and 227, and 82 and 228.
 
 **After reading the code of group 1** ([rule_1.md](rule_1.md), [rule_2.md](rule_2.md), [faults_1.md](faults_1.md)): 84 and 229 are one rule, as both drop the greenness values of low quality; only radar keeps all. The filling of 37 is proved in [native/water_use](../../../native/water_use/README.md) already, and only its dates are missing. 170 needs a square root, for which a root of whole numbers is enough. Outside the rules stay: the forest behind the evapotranspiration of 35, the harmonising before 81 and 227, which is in group 4, and the move of 163 onto the cells of the rain. Earth Engine's own median and percentile are exact for up to 64 values and approximate above, so 166 differs from the exact figure.
