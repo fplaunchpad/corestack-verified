@@ -15,9 +15,10 @@ Then we ran the planted mistakes of finished proofs again on Linux and counted. 
 | farm_crops | 158 | 3 | a law |
 | drought_layers | 155 | 3 | a contradiction |
 | report_indicators | 156 | 1 | a contradiction: 2 / 3 without rounding is 0, and the law asks for 1 |
+| village_texts | 165 | 1 | a law |
 | dry_weeks 194, village_records 107, grids 192, farm_water 127, places 191, sites 108, recharge 73, village_indicators 129 | 1,121 | 0 | |
 
-So each of the 13 is refused, and no count changes. The run for village_texts is added when it is there. For the proofs that ran only on the Mac the logs were not kept, so nothing is known of them: the first three pipelines and the five of [experiments/pipelines](../../../pipelines/README.md), trees, zones, overlaps, hazards, judged, near, onset, forest_maps, land_cover_years, water_use, wells and class_areas.
+So each of the 14 is refused, and no count changes. For the proofs that ran only on the Mac the logs were not kept, so nothing is known of them: the first three pipelines and the five of [experiments/pipelines](../../../pipelines/README.md), trees, zones, overlaps, hazards, judged, near, onset, forest_maps, land_cover_years, water_use, wells and class_areas.
 
 The run also showed that three pairs of mistakes in dry_weeks had one folder, as the sign in "SPI at -1,000" was lost in its name. Two of them at a time deleted each other's files. [clash2.py](clash2.py) looks for this in every script and found no other.
 

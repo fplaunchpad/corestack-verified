@@ -9,7 +9,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P0 Make sure that the CoRE Stack team gets the note about the security faults (#932 to #945). It is in #fpl-esg on Slack, with the details.
 
 ### To do
-- [ ] P2 A limit of the solver is no found mistake ([record](experiments/coverage/reviews/solver_limits/README.md)). In 12 finished proofs 13 planted mistakes were found by a limit alone, and each is refused all the same. To do: the same count for the proofs that ran only on the Mac, and `GAVE UP` as a result of its own in the older scripts.
+- [ ] P2 A limit of the solver is no found mistake ([record](experiments/coverage/reviews/solver_limits/README.md)). In 13 finished proofs 14 planted mistakes were found by a limit alone, and each is refused all the same. To do: the same count for the proofs that ran only on the Mac, and `GAVE UP` as a result of its own in the older scripts.
 - [ ] P2 (KC: later) Draft one page for the CoRE Stack team with the 20 faults that change published figures the most. The fork has more issues and pull requests than anyone will read.
 - [ ] P1 (KC) Plant [one set of mistakes](experiments/fixed_set/RULES.md) in every proof, so that the proofs can be compared. State: the rules are fixed, nothing has been run. Next: the pilot on five proofs, when the four running proofs are done.
 - [ ] P1 Answer the four questions about the [drought rules](native/source/DROUGHT_RULES.md): a least share of land that has to be compared, whether a season is part of its own usual area, missing measurements, and which SPI. Waits for: KC's mail to Anil and Aadi, and a hydrologist. State: the rule is proved and repaired after two reviews (tag `area-sown-v3`).
