@@ -76,6 +76,7 @@ for i in '''landsat-indices landsat-clean-ndvi modis-ndvi-ndwi cloud-mask-qa-bit
 for i in '''builtup-label barren-label shrub-correction seasonal-water-label water-ndwi-cleaning agricultural-year-tree-vote'''.split(): where[i] = ('proved', 'image_labels')
 for i in '''vegetation-condition-index'''.split(): where[i] = ('proved', 'image_scores')
 for i in '''modis-regression-gapfill modis-regression-gapfill ndmi-slope-zoi model-fit-statistics'''.split(): where[i] = ('proved', 'image_fits')
+for i in '''et-gap-fill'''.split(): where[i] = ('proved', 'raster_gaps')
 PARTLY = {35, 36, 57, 80, 81, 87, 93, 149, 155, 175, 227, 289}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

@@ -5,7 +5,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 3,et-fldas-regional-zonal,"water: runoff, balance, wells",proved,image_areas,outside,1
 4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",proved,wells,more general,0
 5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",proved,wells,partly,0
-6,et-gap-fill,"water: runoff, balance, wells",outside,,outside,0
+6,et-gap-fill,"water: runoff, balance, wells",proved,raster_gaps,outside,0
 7,scs-curve-number-lookup,"water: runoff, balance, wells",proved,completions,more general,0
 8,dominant-land-cover,"water: runoff, balance, wells",proved,images,outside,1
 9,seasonal-lulc-to-dynamic-world,"water: runoff, balance, wells",proved,first,unchanged,0
