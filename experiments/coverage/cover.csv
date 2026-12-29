@@ -2,7 +2,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 0,precipitation-period-total,"water: runoff, balance, wells",proved,first,more general,0
 1,hourly-to-daily-rainfall,"water: runoff, balance, wells",proved,wells,more general,0
 2,hydrology-periods,"water: runoff, balance, wells",proved,first,unchanged,0
-3,et-fldas-regional-zonal,"water: runoff, balance, wells",outside,,outside,1
+3,et-fldas-regional-zonal,"water: runoff, balance, wells",proved,image_areas,outside,1
 4,et-monthly-and-daily-to-period,"water: runoff, balance, wells",proved,wells,more general,0
 5,zonal-mean-centre-then-touched,"water: runoff, balance, wells",proved,wells,partly,0
 6,et-gap-fill,"water: runoff, balance, wells",outside,,outside,0
@@ -147,14 +147,14 @@ number,id,area,status,pipeline,needs,only_earth_engine
 145,waterbody-area-choice,"water rejuvenation, zones",proved,zones,more general,0
 146,zoi-ring-and-area,"water rejuvenation, zones",proved,zones,partly,0
 147,hydrological-year-window,"water rejuvenation, zones",proved,zones,more general,0
-148,zoi-ndvi-series,"water rejuvenation, zones",outside,,outside,1
-149,ndmi-ring-profile,"water rejuvenation, zones",outside,,outside,1
+148,zoi-ndvi-series,"water rejuvenation, zones",proved,image_areas,outside,1
+149,ndmi-ring-profile,"water rejuvenation, zones",partly,,outside,1
 150,waterbody-wettest-year,"water rejuvenation, zones",proved,near,absent,1
 151,farthest-boundary-point,"water rejuvenation, zones",proved,near,absent,1
 152,ndmi-slope-zoi,"water rejuvenation, zones",outside,,outside,0
 153,nearest-water-pixel,"water rejuvenation, zones",proved,near,absent,0
 154,watersheds-near-point,"water rejuvenation, zones",proved,near,absent,1
-155,class-masked-ndvi-series,misc layers,outside,,outside,1
+155,class-masked-ndvi-series,misc layers,partly,,outside,1
 156,ndvi-series-yearly-windows,misc layers,proved,farm_crops,more general,0
 157,drainage-density,clart,proved,recharge,partly,0
 158,attribute-rasterisation,clart,proved,recharge,absent,0
@@ -229,8 +229,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 227,sixteen-day-ndvi-composite,plantation,partly,,outside,1
 228,modis-regression-gapfill,plantation,outside,,outside,1
 229,ndvi-linear-time-interpolation,plantation,proved,images,outside,1
-230,site-ndvi-series,plantation,outside,,outside,1
-231,site-lulc-area-histogram,plantation,outside,,outside,1
+230,site-ndvi-series,plantation,proved,image_areas,outside,1
+231,site-lulc-area-histogram,plantation,proved,image_areas,outside,1
 232,site-property-summary,plantation,proved,sites,more general,1
 233,aridity-class,plantation,proved,E,more general,1
 234,aspect-direction-class,plantation,proved,E,more general,1
