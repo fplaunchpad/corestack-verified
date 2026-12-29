@@ -86,7 +86,7 @@ In 900 made-up rasters all 20,885 gaps without a tie, outside the last column, a
 - *The weather*: 0 to 100 images, each with a time, later than that of the one before, and for each of 17 quantities the number of four cells, in billionths of the unit of the source, from -10^18 to 10^18 or `M`. The cells are in the order lower left, lower right, upper left, upper right. All times are milliseconds from 1 January 1970, from -10^14 to 10^14.
 - *The place*: x1 < x2 are the columns and y1 < y2 the rows of the four centres, and (x, y) is the pixel, with x1 ≤ x ≤ x2 and y1 ≤ y ≤ y2. All are from -10^12 to 10^12, in any one unit, such as billionths of a degree. x grows to the right and y upwards.
 - *The zones* that the area touches, 0 to 20 different numbers from 1 to 100, in the order in which they are stored.
-- *The forests*: 0 to 20, each with the number of its zone, all different, and 1 to 1,000 trees. A tree is a list of 1 to 100,000 nodes, numbered from 0. A *leaf* has one number, from 0 to 10^9, in millionths of what the model gives, so up to 100 mm per day. A leaf in a wrong unit, or below 0, is refused. A *split* has the number of a feature, 0 to 25, a limit in billionths from -10^18 to 10^18, and the numbers of two nodes, both larger than its own. Every node but node 0 is named by exactly one split, and once. So a node that is named twice, or that nobody names, is refused: such a table was damaged on its way, and would still give a number.
+- *The forests*: 0 to 20, each with the number of its zone, all different, and 1 to 1,000 trees. A tree is a list of 1 to 100,000 nodes, numbered from 0. A *leaf* has one number, from -10^9 to 10^9, in millionths of what the model gives, so up to 100 mm per day. Most leaves in a wrong unit are refused. One below 0 is allowed, as a stored forest has one, see below. A *split* has the number of a feature, 0 to 25, a limit in billionths from -10^18 to 10^18, and the numbers of two nodes, both larger than its own. Every node but node 0 is named by exactly one split, and once. So a node that is named twice, or that nobody names, is refused: such a table was damaged on its way, and would still give a number.
 - `short`: `none` or `leave`. The scale.
 
 **Rule.**
@@ -124,6 +124,20 @@ A missing feature gives no answer also when no tree asks for it.
 
 **Refused**, in this order: *Size*: weather images, zones or forests. *Scene*. *Time*. *Weather*. *Place*. *Zone*: a zone of the list or of a forest that is not from 1 to 100, or one that is named twice in its list. *Tree*: also a wrong number of trees or of nodes. *Scale*.
 
+**The trees as text.** A question can give each tree as the text that is stored, in place of its list of nodes. The text is a list of lines, each ended by a newline. The first is `1) root N E V (I)`. Each other line is for one node:
+
+    k) NAME <= LIMIT N E V        or        k) NAME > LIMIT N E V        with ` *` at the end for a leaf
+
+- k is the number of the node, without leading zeros. Node 1 is the root, and the children of node k are 2k and 2k + 1. Before the k stand two blanks for each step from the root, and between two words one blank.
+- The question of a node is in the lines of its children: that of 2k has `<=` and that of 2k + 1 has `>`, both with the same NAME and the same LIMIT. NAME is one of the 26 names. A pixel at most at the limit goes to 2k.
+- The value of a leaf is its V. A LIMIT has at most 9 digits after the point and a V of a leaf at most 6, and both are read exactly, as a decimal number with an optional `-` and at least one digit on each side of the point. A number that would need more digits is refused and not rounded.
+- The lines stand in this order: a node, then all below 2k, then all below 2k + 1. A node without a star has both children, and one with a star has none.
+- N, E and V of a node that is no leaf, and N, E and I of any, are not used. They have to be a number of digits with at most one point, V with an optional `-`.
+- A tree of the root alone is `1) root N E V (I) *`, and V is then its leaf.
+- The text of the code can have a comment from `#` to the end of a line. No stored tree has one, and here it is refused.
+
+A text of another form is refused with *Tree*. Otherwise the answer is that for the list of nodes which the text says, with the limits of a list.
+
 *Code.* `computing/et_downscale/`. `predict_daily_et` with the stored trees of zone 8 was run on Earth Engine at 25 points of one image, see below.
 - The indices are made of the stored numbers, without the factor of the maker (`aet.py:134-159`, [#794](https://github.com/fplaunchpad/core-stack-backend/issues/794)), and clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)). The order of the 26 names is `aet.py:22-49`. A name and not a number leads to the feature.
 - The weather: `aet.py:167-173` for the window, `:186` for the mean and `:190-191` for the four cells. A source without an image gives a missing band (`:176-189`), and `:199-203` marks it. The four cells are not those of GLDAS, which have 0.25 degrees. The mean of images has a grid of whole degrees, with centres at 77.5, 78.5 and so on, and the number of such a cell is the mean of its 16 cells of GLDAS. Between four of these the code draws its line, see [fault 2](faults_8.md).
@@ -133,7 +147,7 @@ A missing feature gives no answer also when no tree asks for it.
 
 **What was found on Earth Engine**, with [facts_8a.py](runs/8/facts_8a.py) to [facts_8d.py](runs/8/facts_8d.py):
 
-1. *The table.* That of zone 8 has 10 trees of 1,649 to 1,789 nodes, node 0 included. It is a text with a line for each node, in the form that geemap writes. Limits have at most 6 digits after the point, and leaves too, from 0.625 to 72.5. Every tree asks for all 26 features. The limits of feature 7 go from 7,201 to 33,621, so this forest was made with the stored numbers of Landsat and not with reflectances. We did not open the tables of other zones.
+1. *The table.* That of zone 8 has 10 trees of 1,649 to 1,789 nodes, node 0 included. It is a text with a line for each node, in the form that geemap writes. Limits have at most 6 digits after the point, and leaves too, from 0.625 to 72.5. Every tree asks for all 26 features. The limits of feature 7 go from 7,201 to 33,621, so this forest was made with the stored numbers of Landsat and not with reflectances. The tables of the zones 2 to 19 have the same form, 10 trees each and 180 in all, with [trees_8e.py](runs/8/trees_8e.py): a tree has 1,535 to 1,959 lines, each forest asks for all 26 names, no limit and no leaf has more than 6 digits after the point or an exponent, and the lines go down first. All leaves are from 0 to 95.875 but one of -0.224432 in zone 2. There is no table for the zones 1 and 20.
 2. *The trees are joined by their mean.* Three trees with 1, 1 and 10 give 4. At the limit a pixel goes to the first node. A band of 32 bits with 0.6 is above a limit of 0.6, as it is 0.60000002.
 3. *A missing feature* masks the pixel, also when it is not on the way that the pixel takes. A feature that no tree of the forest names is not looked at. There the rule is stricter, but in the forest of zone 8 there is none.
 4. *A cell without a number* is left out of the line between four, so the code is `short` = `leave`.
@@ -248,8 +262,8 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 16. *The 24 hours.* Images 12 h before with 300, at the time with 310, and 12 h after with 900: the last is out, 305. Images 12 h and 1 ms before and 12 h after: `M` 4 7.
 17. *A cell without a number.* `M` 300 310 320: `M` 5 7. With `leave`: 310. At (4, 1) the two left cells have the weight 0: 2500 0 7. Four times `M` with `leave`: `M` 5 7. Two images with `M` and 308 in the first cell, and 300 in all others: the mean of this cell is 308, so 302.
 18. *Zones.* Zones 7, 4 with A for 7 and B for 4: 3000 0 7. Zones 4, 7: 2000 0 4. Zones 1, 7 and no forest for 1: `M` 2 1. No zone: `M` 1 `M`. B1 `M` and zone 1: `M` 2 1. B1 `M` and no weather: `M` 3 7.
-19. *Halves.* A tree of one leaf 2.5 with `b` = 10^6: 3. A leaf of 10^9 with `a` = `b` = 1: 1000000000. Two trees of one leaf, 1 and 2 millionths, with `b` = 1: 1.5, 2.
-20. *Refused.* 101 weather images: *Size*. Three nodes, of which node 0 names node 1 twice, or a tree of a split, two leaves and a third leaf that nobody names: *Tree*. A leaf of -1, or of 10^9 + 1: *Tree*. B1 = 65,536: *Scene*. Two images with one time: *Time*. A number of 2 · 10^18: *Weather*. x1 = x2: *Place*. Zone 7 twice: *Zone*. A split on feature 26, or one that leads to itself: *Tree*. `b` = 0: *Scale*.
+19. *Halves.* A tree of one leaf 2.5 with `b` = 10^6: 3. With -2.5: -2. A leaf of 10^9 with `a` = `b` = 1: 1000000000. Two trees of one leaf, 1 and 2 millionths, with `b` = 1: 1.5, 2.
+20. *Refused.* 101 weather images: *Size*. Three nodes, of which node 0 names node 1 twice, or a tree of a split, two leaves and a third leaf that nobody names: *Tree*. A leaf of -10^9 - 1, or of 10^9 + 1: *Tree*. B1 = 65,536: *Scene*. Two images with one time: *Time*. A number of 2 · 10^18: *Weather*. x1 = x2: *Place*. Zone 7 twice: *Zone*. A split on feature 26, or one that leads to itself: *Tree*. `b` = 0: *Scale*.
 
 **The index.** `first` is 2001, and only Januaries differ from 0. They are given in mm for six years, and the series ends in June 2006. So Y = 5. `least` 4, `a` = 100, `b` = 1, `far` 800. An answer is index, reason, cut, m.
 

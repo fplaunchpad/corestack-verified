@@ -68,11 +68,11 @@ SPEI has no lower end in the package. A balance below the end of the fitted curv
 
 *Tried to refute.* The default is 2004 and 2024, and the drought layer refuses a raster without the years 2004 to 2024 (`drought_resistance_resilience.py:75-76` and `:101-108`). So the drought layer is safe. *Medium* for any other use of the raster.
 
-### 5. The run for all zones leaves out zone 20
+### 5. Zone 20 has no model, and nothing says so
 
-`computing/et_downscale/et_downscale_AEZ.py:29` goes from 2 to 19. The zones are 1 to 20, and only zone 1 has no model (`et_downscale.py:335`).
+`computing/et_downscale/et_downscale_AEZ.py:29` goes from 2 to 19, though the zones are 1 to 20. There is no table of trees for zone 20 ([trees_8e.py](runs/8/trees_8e.py): "not found", as for zone 1). So the loop fits the models. But a run for a tehsil of zone 20 asks for that table, as only zone 1 is stopped (`et_downscale.py:335`), and it fails later in Earth Engine with an error that does not name the reason.
 
-*Run* with a stand-in ([zones.py](runs/8/zones.py)): 2 to 19. *Tried to refute*: there may be no model for zone 20. We could not look. The same slip as [#196](https://github.com/fplaunchpad/core-stack-backend/issues/196), in another file.
+*Run*: the request for the tables. The run for a tehsil of zone 20 is from reading. An earlier text here called the loop a fault.
 
 ### 6. Two places where GDAL is not even-handed
 
