@@ -1,11 +1,12 @@
 """Made-up inputs for completions.py.
 
-    python made_up.py SEED [COUNT]
+    python made_up.py SEED [COUNT [ENTRY]]
 
 Makes COUNT cases (default 300) of each of the eight calculations and prints how often each
 branch, limit, tie and refusal is reached. A name with count 0 was not reached. A case
 depends only on the seed, the calculation and its number. The first cases of a calculation
-are the ones that chance seldom makes, such as maps with too many rows.
+are the ones that chance seldom makes, such as maps with too many rows. With ENTRY, such as
+58, only that calculation is made, and only the names that it reaches are printed.
 """
 import random
 import sys
@@ -61,59 +62,143 @@ def land(first):
     return make
 
 
-def years_of_land(r, i):
-    crops, others = (8, 10, 11), (1, 6, 7, 9, 12, 13)
-    if i < 12:                                             # near 5,000 square kilometres
-        n = 25_000 + (i % 3 > 0)
-        maps = [[[7] * n] for _ in range(10)]
-        year = (0, 7, 8, 9)[i // 3]
-        maps[year] = [[8] * n]
-        maps[r.randrange(7)][0][0] = 8
-        if i % 3 == 2:
-            maps[year][0].append(0)
-            maps = [m if y == year else [m[0] + [7]] for y, m in enumerate(maps)]
-        if i == 1:
-            maps[3][0][5] = 0                              # a gap in a later year than the large one
-        return maps, [TOP], year if year >= 8 else r.randrange(10)
-    if i == 12:
-        return [[]] * 8, [], 0
-    if i < 45:                                             # percents at a limit and beside it
-        n = r.choice([20, 40, 400])
-        sold = {0: n * 3 // 4, 1: n * 17 // 20, 2: n}[i % 3] + r.choice([-1, 0, 0, 1])
-        usual = [[8] * n + [7] * n]
-        return [usual] * 8 + [[[r.choice(crops)] * sold + [9] * (2 * n - sold)]], [r.randint(1, 10**6)], 8
+CROPS, OTHERS, NO_DATA = (8, 10, 11), (1, 6, 7, 9, 12, 13), (0, 14, 77)      # for entry 58
+
+
+def near_the_limit(r, k):
+    """Areas sown at 5,000 square kilometres and beside it: 100 rows of 250 of the largest
+    pixels are the limit, and row 101 has one pixel more, of any area."""
+    count = r.choice([9, 10])
+    season = r.randrange(8, count) if k % 2 else r.randrange(count)
+    year = season if k % 2 else r.randrange(8)
+    how = ('one below', 'exactly', 'one above', 'a pixel above', 'above, not on the common land')[k // 2 % 5]
+    nothing, all_sown = [7] * 250, [r.choice(CROPS)] * 250
+    last = [-1] * 249
+    few = r.choice([1, 40]) if k // 10 % 2 else 0     # rows sown in the other years
+    maps = [[all_sown] * few + [nothing] * (100 - few) + [last + [7]] for _ in range(count)]
+    maps[year] = [all_sown] * 100 + [last + [7 if how == 'exactly' else 8]]
+    if how == 'one below':
+        maps[year][r.randrange(100)] = [7] + all_sown[1:]
+    if how == 'above, not on the common land':
+        j = r.choice([j for j in [*range(8), season] if j != year])
+        maps[j] = list(maps[j])
+        y = r.randrange(101)
+        maps[j][y] = maps[j][y][:-1] + [r.choice(NO_DATA)]
+    elif 'above' in how and count == 10 and season != 9:   # a gap in a year that is not looked at
+        maps[9] = [[0] * 250] * 100 + [last + [0]]
+    c.note('asked: 5,000 square kilometres, ' + how)
+    return maps, [TOP] * 100 + [{'one below': TOP - 1, 'one above': 1}.get(how, TOP)], season
+
+
+def near_a_percent(r, k):
+    """Percents at 75, 85 and 100 and beside them. In the first row `usual` pixels are sown
+    in the other years and `now` in the season. The one pixel of the second row is small and
+    moves the percent a little. The third row is not common land."""
+    later = r.random() < 0.5
+    limit = (75, 85, 100)[k % 3]
+    usual, now = {75: (20, 15) if later else (29, 21), 85: (20, 17) if later else (143, 119), 100: (20, 20)}[limit]
+    how = ('at', 'just below', 'just above')[k // 3 % 3]
+    count = r.choice([9, 10]) if later else r.choice([8, 9])
+    season = r.randrange(8, count) if later else r.randrange(8)
+    years = [*range(8), season]
+    small = {'at': (7, 7), 'just below': (8, 7), 'just above': (7, 8)}[how]
+    maps = []
+    for j in range(count):
+        n = now if j == season else usual
+        row = [r.choice(CROPS)] * n + [r.choice(OTHERS)] * (usual + 1 - n)
+        maps.append([row, [small[j == season]] + [-1] * usual, [r.choice(CROPS + OTHERS) for _ in row]])
+    for x in range(usual + 1):
+        maps[r.choice(years)][2][x] = r.choice(NO_DATA)
+    c.note(f'asked: {how} {limit} percent')
+    return maps, [r.randint(1000, 10**9), 1, r.randint(1, TOP)], season
+
+
+def many_gaps(r):
+    """Small maps in which most pixels are missing in some year."""
+    count = r.choice([8, 9, 10, 12])
+    season = r.randrange(8, count) if count > 8 and r.random() < 0.7 else r.randrange(8)
+    years = [*range(8), season] if season >= 8 else [*range(8)]
+    unused = [j for j in range(count) if j not in years]
     h, w = size(r, 4)
-    count = r.choice([8, 8, 9, 10, 12])
-    share = r.choice([0, 0.3, 0.7, 0.9, 1])
-    maps = [[[r.choice(crops) if r.random() < share else r.choice(others) for _ in range(w)]
-             for _ in range(h)] for _ in range(count)]
-    if r.random() < 0.1:                                   # crops only in the season
-        maps[-1] = table(r, h, w, crops)
-    for _ in range(r.choice([0, 0, 0, 1, 2])):
-        r.choice(maps)[r.randrange(h)][r.randrange(w)] = r.choice([0, 14, 77])
-    if r.random() < 0.1:
-        maps[-1][r.randrange(h)][r.randrange(w)] = 0
-    if r.random() < 0.4:
-        y, x = r.randrange(h), r.randrange(w)
-        for m in maps:
-            m[y][x] = -1
-    ground, season = ground_areas(r, h), r.randrange(count)
-    if r.random() < 0.5:
-        season = count - 1
-    how = r.random()
-    if how < 0.03:
-        maps, season = maps[:r.randint(0, 7)], 0
-    elif how < 0.06:
-        season = r.choice([-1, count])
-    elif how < 0.10:
-        year = r.randrange(count)
-        maps[year], ground = spoiled(r, maps[year], ground)
-    elif how < 0.13:
-        row = r.choice(maps)[0]
-        row[0] = 7 if row[0] == -1 else -1
-    elif how < 0.15:
-        maps[r.randrange(count)] = table(r, h + 1, w, others)
+    maps = [[[-1] * w for _ in range(h)] for _ in range(count)]
+    places = [(y, x) for y in range(h) for x in range(w)]
+    r.shuffle(places)
+    places = places[:len(places) if r.random() < 0.6 else r.randint(0, len(places))]
+    common = r.choice([0, 1, 1, 2, 2, len(places), r.randint(0, len(places))])
+    share, never = r.choice([0.3, 0.7, 0.9, 1]), r.random() < 0.2
+    asked = set()
+    for n, (y, x) in enumerate(places):
+        for j in range(count):
+            crop = r.random() < share and not (never and n < common and j < 8)
+            maps[j][y][x] = r.choice(CROPS if crop else OTHERS)
+        if n < common:
+            missing = unused if r.random() < 0.3 else []
+            if missing:
+                asked.add('only in later years that are not the season')
+        else:
+            kind = r.choice(['one', 'one', 'season', 'some', 'all'])
+            if kind == 'season' and season >= 8:
+                missing = [season]
+                asked.add('only in the season, a later year')
+            elif kind == 'all':
+                missing = range(count)
+                asked.add('in all years')
+            elif kind == 'some':
+                missing = r.sample(years, r.randint(2, 7))
+                asked.add('in two to seven years')
+            else:
+                missing = [season if kind == 'season' else r.randrange(8)]
+                asked.add('in one of the eight, ' + ('the season' if missing == [season] else 'not the season'))
+        if not missing:
+            asked.add('in no year')
+        for j in missing:
+            maps[j][y][x] = r.choice(NO_DATA)
+    for name in asked:
+        c.note('asked: a pixel missing ' + name)
+    return maps, ground_areas(r, h), season
+
+
+def refused_years(r, k):
+    maps, ground, season = many_gaps(r)
+    year = r.randrange(len(maps))
+    how = k % 10
+    if how == 0:
+        maps, season = maps[:r.choice([0, 1, 7, 7])], 0
+    elif how == 1:
+        season = r.choice([-1, len(maps)])
+    elif how == 2:
+        row = r.choice(maps[year])
+        x = r.randrange(len(row))
+        row[x] = 7 if row[x] == -1 else -1
+    elif how == 3:
+        maps[year], ground = ragged(maps[year]), ground + ground[:1]
+        maps = [m if j == year else m + m[:1] for j, m in enumerate(maps)]
+    elif how == 4:
+        maps[0], ground = [[7]] * 40_001, [5] * 40_001
+    elif how == 5:
+        maps, ground = [[[7]] for _ in maps], [5]
+        maps[year] = [[7] * 40_001]
+    elif how == 6:
+        maps[year][-1][-1] = r.choice([-2, -99])
+    elif how == 7:
+        ground = r.choice([ground[:-1], ground + [1]])
+    else:
+        ground[r.randrange(len(ground))] = r.choice([0, -5]) if how == 8 else TOP + 1
     return maps, ground, season
+
+
+def years_of_land(r, i):
+    """Of 16 questions two are near the limit, three are near a percent and two are refused."""
+    k, slot = divmod(i, 16)
+    if i in (4, 5):
+        return [[[], []] if i == 4 else []] * 9, [5, 5] if i == 4 else [], 8
+    if slot in (0, 8):
+        return near_the_limit(r, 2 * k + (slot == 8))
+    if slot in (1, 6, 12):
+        return near_a_percent(r, 3 * k + (1, 6, 12).index(slot))
+    if slot in (3, 11):
+        return refused_years(r, 2 * k + (slot == 11))
+    return many_gaps(r)
 
 
 SOILS = (0, 1, 2, 3, 4, 11, 12, 13, 14)
@@ -311,11 +396,20 @@ NAMES = [
     *every('area: ', ['empty map', 'exactly half a square metre', 'some of the classes', 'none of the classes',
                       'some without data', 'all with data']),
     *every('refused: sown, ', ['fewer than eight maps', 'no such season', 'not the same pixels outside']),
-    *every('sown: ', ['the season is a later year', 'the season is one of the eight', 'exactly 5,000 square kilometres',
-                      'gap, one of the eight', 'gap, the season', 'gap, one of the eight, and large',
-                      'gap, the season, and large', 'large, one of the eight', 'large, the season', 'never',
-                      'exactly 75 percent', 'exactly 85 percent', 'exactly 100 percent', 'more than 100 percent',
-                      'class 0', 'class 1', 'class 2', 'percent rounded down']),
+    *every('asked: a pixel missing ', ['in no year', 'in one of the eight, the season',
+                                       'in one of the eight, not the season', 'only in the season, a later year',
+                                       'only in later years that are not the season', 'in two to seven years',
+                                       'in all years']),
+    *every('asked: 5,000 square kilometres, ', ['one below', 'exactly', 'one above', 'a pixel above',
+                                                'above, not on the common land']),
+    *[f'asked: {how} {limit} percent' for limit in (75, 85, 100) for how in ('just below', 'at', 'just above')],
+    *every('sown: ', ['the season is a later year', 'the season is one of the eight', 'common land of no pixel',
+                      'common land of one pixel', 'common land of two pixels', 'common land of more pixels',
+                      'all land is common', 'some land is not common', 'no common land',
+                      'exactly 5,000 square kilometres', 'large, one of the eight', 'large, the season',
+                      'large, the season, and never', 'never, sown in the season', 'never, not sown in the season',
+                      'exactly 0 percent', 'exactly 75 percent', 'exactly 85 percent', 'exactly 100 percent',
+                      'more than 100 percent', 'class 0', 'class 1', 'class 2', 'percent rounded down']),
     *every('refused: units, ', ['no such season', 'lists of different lengths']),
     *every('number: ', ['no season', 'no season, and no cover', 'no cover', 'soil without a code', 'high ground water',
                         'no group', 'no group, on water', 'water, rain runs off', 'water, holds all']),
@@ -351,15 +445,18 @@ NAMES = [
 
 def main():
     seed, count = int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    kinds = (int(sys.argv[3]),) if len(sys.argv) > 3 else tuple(KINDS)
     made, refused = Counter(), Counter()
-    for kind, _, _, a in cases(seed, count):
+    for kind, _, _, a in cases(seed, count, kinds):
         made[kind] += 1
         refused[kind] += a == 'refused'
     for name in NAMES + sorted(set(c.seen) - set(NAMES)):
-        print(f'{c.seen[name]:9} {name}' + ('' if name in NAMES else '   (NOT IN THE LIST)'))
+        if c.seen[name] or len(kinds) > 1:
+            print(f'{c.seen[name]:9} {name}' + ('' if name in NAMES else '   (NOT IN THE LIST)'))
     for kind in made:
         print(f'{kind}: {made[kind]} cases, {refused[kind]} refused')
-    print('not reached: ' + ('; '.join(n for n in NAMES if not c.seen[n]) or 'none'))
+    if len(kinds) > 1:
+        print('not reached: ' + ('; '.join(n for n in NAMES if not c.seen[n]) or 'none'))
 
 
 if __name__ == '__main__':

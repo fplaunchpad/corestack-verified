@@ -3,7 +3,8 @@
    Every map is given row by row, after its numbers of rows R and of columns C. [ground] has R numbers.
      trees R C ground map                         cm2 m2 unknown
      single R C ground map                        cm2 m2 unknown
-     sown N season R C ground map_1 ... map_N     percent NOW EIGHT PERCENT LEVEL, gap J, large J, never
+     sown N season R C ground map_1 ... map_N     percent NOW EIGHT PERCENT LEVEL, large J, never or no common land;
+                                                  after each the area of the common land of the season and of all land
      label RUNS class soil                        curve number of a class of Dynamic World; RUNS is 1 when the rain on water runs off
      land RUNS kind season soil                   the same for a class of the yearly map
      density gap N inside division s1 s2 s3 d1 d2 d3    columns of N numbers; far, then fitted and predicted of test and application
@@ -48,8 +49,11 @@ let answer (text : string) : string =
   let curve (a : Curve_number.answer) = match a with
     | Number n -> string_of_int n | Holds_all -> "holds all" | No_cover -> "no cover" | No_group -> "no group" | No_season -> "no season" | Differs -> "differs" in
   let sown season ground maps = match Sown_percent.sown_percent space { maps; ground; season } with
-    | Refused -> "refused" | Gap j -> "gap " ^ string_of_int j | Large j -> "large " ^ string_of_int j | Never -> "never"
-    | Percent f -> "percent " ^ show [f.now; f.eight; f.percent; f.level] in
+    | Refused -> "refused"
+    | Found (l, f) ->
+      (match f with
+       | No_common -> "no common land " | Large j -> "large " ^ string_of_int j ^ " " | Never -> "never "
+       | Percent f -> "percent " ^ show [f.now; f.eight; f.percent; f.level] ^ " ") ^ show [l.common; l.all] in
   let tie () : Plant.Spec.tie = match int () with 0 -> Lowest | 1 -> Latest | 2 -> No_class | _ -> raise (Bad "tie") in
   let feature feature ground = match Plant.To_feature.to_feature { feature; ground } with None -> "refused" | Some m -> all m.distances in
   let target values target gap side = match Plant.To_target.to_target { values; target; gap; side } with None -> "refused" | Some m -> all m.distances in

@@ -86,11 +86,14 @@ def single_cropped(rows, ground):                                     # 116
 # ------------------------------------------------ 58
 
 LARGE = 5_000 * 10_000_000_000         # 5,000 square kilometres in square centimetres
-USUAL = 8
+USUAL = 8                              # the usual area is the mean of the first eight years
 
 
 def kharif_sown(maps, ground, season):
-    """`season` is the place of the season among the years, from 0."""
+    """`season` is the place of the season among the years, from 0. The answer has either
+    'percent' (in hundredths) and 'class', or 'reason' (and 'year' for `large`), and always
+    four areas in square centimetres. The usual area is given as the sum of its eight years.
+    'area sown' and 'usual area, sum of 8 years' are None when there is no common land."""
     refuse_if(len(maps) < USUAL, 'sown, fewer than eight maps')
     refuse_if(not 0 <= season < len(maps), 'sown, no such season')
     for rows in maps:
@@ -98,25 +101,37 @@ def kharif_sown(maps, ground, season):
     outside = [[[v == -1 for v in row] for row in rows] for rows in maps]
     refuse_if(any(o != outside[0] for o in outside), 'sown, not the same pixels outside')
 
-    sown = [area_where(rows, ground, lambda v: v in (8, 10, 11)) for rows in maps]
-    needed = list(range(USUAL)) + ([season] if season >= USUAL else [])
-    note('sown: the season is a later year' if season >= USUAL else 'sown: the season is one of the eight')
-    for year in needed:
-        which = ', the season' if year >= USUAL else ', one of the eight'
-        if sown[year] == LARGE:
-            note('sown: exactly 5,000 square kilometres')
-        if any(without_data(v) for _, _, v in cells(maps[year])):
-            note('sown: gap' + which + (', and large' if sown[year] > LARGE else ''))
-            return {'reason': 'gap', 'year': year}
-        if sown[year] > LARGE:
-            note('sown: large' + which)
-            return {'reason': 'large', 'year': year}
-    usual = Fraction(sum(sown[:USUAL]), USUAL)
-    if usual == 0:
-        note('sown: never')
-        return {'reason': 'never'}
-    percent = 100 * sown[season] / usual
-    if percent in (75, 85, 100):
+    later = season >= USUAL
+    note('sown: the season is a later year' if later else 'sown: the season is one of the eight')
+    years = [*range(USUAL), season] if later else [*range(USUAL)]
+    inside = [(y, x) for y, x, v in cells(maps[season]) if v != -1]
+    common = [(y, x) for y, x in inside if all(1 <= maps[j][y][x] <= 13 for j in years)]
+    note('sown: common land of ' + {0: 'no pixel', 1: 'one pixel', 2: 'two pixels'}.get(len(common), 'more pixels'))
+    note('sown: all land is common' if len(common) == len(inside) else 'sown: some land is not common')
+
+    def area(pixels):
+        return sum(ground[y] for y, _ in pixels)
+
+    areas = {'area sown': None, 'usual area, sum of 8 years': None,
+             'common land': area(common), 'all land': area(inside)}
+    if not common:
+        note('sown: no common land')
+        return {'reason': 'no common land', **areas}
+    sown = {j: area((y, x) for y, x in common if maps[j][y][x] in (8, 10, 11)) for j in years}
+    eight = sum(sown[j] for j in range(USUAL))
+    areas['area sown'], areas['usual area, sum of 8 years'] = sown[season], eight
+    if LARGE in sown.values():
+        note('sown: exactly 5,000 square kilometres')
+    for j in years:
+        if sown[j] > LARGE:
+            note('sown: large, ' + ('the season' if j >= USUAL else 'one of the eight')
+                 + (', and never' if eight == 0 else ''))
+            return {'reason': 'large', 'year': j, **areas}
+    if eight == 0:
+        note('sown: never, ' + ('sown in the season' if sown[season] else 'not sown in the season'))
+        return {'reason': 'never', **areas}
+    percent = 100 * sown[season] / Fraction(eight, USUAL)
+    if percent in (0, 75, 85, 100):
         note(f'sown: exactly {percent} percent')
     if percent > 100:
         note('sown: more than 100 percent')
@@ -124,7 +139,7 @@ def kharif_sown(maps, ground, season):
     note(f'sown: class {drought}')
     if (percent * 100).denominator > 1:
         note('sown: percent rounded down')
-    return {'percent': floor(percent * 100), 'class': drought}
+    return {'percent': floor(percent * 100), 'class': drought, **areas}
 
 
 # ------------------------------------------------ 7

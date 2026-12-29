@@ -28,31 +28,51 @@ let () =
 let () =
   let years n m = times n m in
   let twenty k = times k "8" ^ " " ^ times (20 - k) "7" in
-  is ("sown 9 8 1 4 100 " ^ years 8 "8 10 11 8" ^ " 8 8 8 9") "percent 300 3200 7500 2";
-  is ("sown 9 8 1 20 100 " ^ years 8 (twenty 20) ^ " " ^ twenty 17) "percent 1700 16000 8500 0";
-  is ("sown 9 8 1 20 100 " ^ years 8 (twenty 20) ^ " " ^ twenty 16) "percent 1600 16000 8000 1";
-  is ("sown 9 8 1 3 100 " ^ years 8 "8 8 8" ^ " 8 7 7") "percent 100 2400 3333 2";
-  is ("sown 9 8 1 4 100 " ^ years 8 "8 7 7 7" ^ " 8 8 8 7") "percent 300 800 30000 0";
-  is ("sown 8 2 1 2 100 " ^ years 4 "8 8" ^ " " ^ years 4 "7 7") "percent 200 800 20000 0";
-  is ("sown 9 8 1 1 100 " ^ years 8 "9" ^ " 8") "never";
-  is ("sown 9 8 1 2 100 " ^ years 8 "8 8" ^ " 8 0") "gap 8"; is ("sown 10 9 1 1 100 " ^ years 8 "8" ^ " 0 8") "percent 100 800 10000 0";
-  is ("sown 9 8 1 2 100 8 8 8 14 " ^ years 7 "8 8") "gap 1";
+  is ("sown 9 8 1 4 100 " ^ years 8 "8 10 11 8" ^ " 8 8 8 9") "percent 300 3200 7500 2 400 400";
+  is ("sown 9 8 1 20 100 " ^ years 8 (twenty 20) ^ " " ^ twenty 17) "percent 1700 16000 8500 0 2000 2000";
+  is ("sown 9 8 1 20 100 " ^ years 8 (twenty 20) ^ " " ^ twenty 16) "percent 1600 16000 8000 1 2000 2000";
+  is ("sown 9 8 1 3 100 " ^ years 8 "8 8 8" ^ " 8 7 7") "percent 100 2400 3333 2 300 300";
+  is ("sown 9 8 1 4 100 " ^ years 8 "8 7 7 7" ^ " 8 8 8 7") "percent 300 800 30000 0 400 400";
+  is ("sown 8 2 1 2 100 " ^ years 4 "8 8" ^ " " ^ years 4 "7 7") "percent 200 800 20000 0 200 200";
+  is ("sown 9 8 1 1 100 " ^ years 8 "9" ^ " 8") "never 100 100";
+  is ("sown 9 8 1 2 100 " ^ years 8 "8 8" ^ " 8 0") "percent 100 800 10000 0 100 200"; is ("sown 10 9 1 1 100 " ^ years 8 "8" ^ " 0 8") "percent 100 800 10000 0 100 100";
+  is ("sown 9 8 1 2 100 8 8 8 14 " ^ years 7 "8 8") "percent 100 800 10000 0 100 200";
   is ("sown 7 6 1 1 100 " ^ years 7 "8") "refused"; is ("sown 8 8 1 1 100 " ^ years 8 "8") "refused";
   is ("sown 8 7 1 2 100 " ^ years 7 "8 8" ^ " 8 -1") "refused";
   let field = times 25_000 "8" in
-  is ("sown 8 0 1 25000 2000000000 " ^ years 8 field) "percent 50000000000000 400000000000000 10000 0";
-  is ("sown 8 0 1 25001 2000000000 " ^ years 8 (field ^ " 8")) "large 0";
-  (* the first year that is not fine, and in it a gap before the size *)
-  is ("sown 9 8 1 1 100 0 " ^ years 7 "8" ^ " 0") "gap 0"; is ("sown 8 0 1 1 100 0 " ^ years 6 "8" ^ " 0") "gap 0";
-  is ("sown 8 0 1 1 100 " ^ years 8 "9") "never"; is ("sown 9 8 1 1 100 " ^ years 8 "9" ^ " 0") "gap 8";
-  is ("sown 8 0 1 25002 2000000000 " ^ years 8 (field ^ " 8 0")) "gap 0";
-  is ("sown 8 0 1 25001 2000000000 " ^ field ^ " 8 " ^ field ^ " 0 " ^ years 6 (field ^ " 7")) "large 0";
-  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (field ^ " 9") ^ " " ^ field ^ " 8") "large 8";
-  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (times 25_001 "9") ^ " " ^ field ^ " 8") "large 8";
+  is ("sown 8 0 1 25000 2000000000 " ^ years 8 field) "percent 50000000000000 400000000000000 10000 0 50000000000000 50000000000000";
+  is ("sown 8 0 1 25001 2000000000 " ^ years 8 (field ^ " 8")) "large 0 50002000000000 50002000000000";
+  (* a pixel that is not common has no part in the size *)
+  is ("sown 9 8 1 1 100 0 " ^ years 7 "8" ^ " 0") "no common land 0 100"; is ("sown 8 0 1 1 100 0 " ^ years 6 "8" ^ " 0") "no common land 0 100";
+  is ("sown 8 0 1 1 100 " ^ years 8 "9") "never 100 100"; is ("sown 9 8 1 1 100 " ^ years 8 "9" ^ " 0") "no common land 0 100";
+  is ("sown 8 0 1 25002 2000000000 " ^ years 8 (field ^ " 8 0")) "large 0 50002000000000 50004000000000";
+  is ("sown 8 0 1 25001 2000000000 " ^ field ^ " 8 " ^ field ^ " 0 " ^ years 6 (field ^ " 7")) "percent 50000000000000 400000000000000 10000 0 50000000000000 50002000000000";
+  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (field ^ " 9") ^ " " ^ field ^ " 8") "large 8 50002000000000 50002000000000";
+  is ("sown 9 8 1 25001 2000000000 " ^ years 8 (times 25_001 "9") ^ " " ^ field ^ " 8") "large 8 50002000000000 50002000000000";
   let maps n m = times n m in
-  is ("sown_of 8 0 1 100 " ^ maps 8 "1 2 8 7") "percent 100 800 10000 0";
+  is ("sown_of 8 0 1 100 " ^ maps 8 "1 2 8 7") "percent 100 800 10000 0 200 200";
   is ("sown_of 8 0 1 100 " ^ maps 7 "1 2 8 7" ^ " 1 1 8") "refused"; is ("sown_of 8 0 1 100 " ^ maps 7 "1 1 8" ^ " 2 1 8 8") "refused";
   is ("sown_of 8 0 2 100 100 " ^ maps 8 "1 1 8") "refused"
+
+(* The tables of native/source/AREA_SOWN.md. Each pixel is a row with its own area, and 0 stands for no data. *)
+let () =
+  let table pixels year =
+    let values = List.map (fun (_, v) -> Array.of_list (String.split_on_char ' ' v)) pixels in
+    say "sown 10 %d %d 1 %s %s" (year - 2017) (List.length pixels) (String.concat " " (List.map (fun (a, _) -> string_of_int a) pixels))
+      (String.concat " " (List.init 10 (fun j -> String.concat " " (List.map (fun v -> v.(j)) values)))) in
+  let trees = "6 6 6 6 6 6 6 6 6 6" in
+  let every pixels = List.iter (fun (year, wanted) -> is (table pixels year) wanted) in
+  every [100, "8 8 8 8 8 8 8 8 9 8"; 100, "10 10 9 9 11 11 10 10 10 10"; 50, trees]
+    [2017, "percent 200 1400 11428 0 250 250"; 2019, "percent 100 1400 5714 2 250 250"; 2025, "percent 100 1400 5714 2 250 250"];
+  every [100, "8 8 8 8 8 8 8 8 9 8"; 100, "10 10 0 9 11 11 10 10 10 10"; 50, trees]
+    [2017, "percent 100 800 10000 0 150 250"; 2025, "percent 0 800 0 2 150 250"; 2026, "percent 100 800 10000 0 150 250"];
+  every [100, "8 8 8 8 8 8 8 8 8 8"; 100, "10 10 9 9 11 11 10 10 0 10"; 50, trees]
+    [2018, "percent 200 1400 11428 0 250 250"; 2025, "percent 100 800 10000 0 150 250"; 2026, "percent 200 1400 11428 0 250 250"];
+  every [100, "8 8 8 6 8 8 8 8 8 8"; 80, "8 8 8 0 8 8 8 8 8 8"] [2020, "percent 0 700 0 2 100 180"; 2021, "percent 100 700 11428 0 100 180"];
+  every [100, "0 8 8 8 8 8 8 8 8 8"; 80, "8 8 8 8 8 8 0 8 8 8"] [2018, "no common land 0 180"; 2025, "no common land 0 180"];
+  every [100, "6 6 6 6 6 6 6 6 8 6"; 80, "8 8 8 8 8 8 8 0 8 8"] [2025, "never 100 180"; 2026, "never 100 180"];
+  (* no land at all; and a pixel outside is in neither area *)
+  is "sown 8 0 0 0" "no common land 0 0"; is ("sown 8 0 1 3 100 " ^ times 8 "8 0 -1") "percent 100 800 10000 0 100 200"
 
 (* 7. Every class of Dynamic World on every soil. *)
 let () =
@@ -154,13 +174,13 @@ let () =
 (* 58. In the first eight years the land sown grows by one pixel a year, so each has another area. *)
 let () =
   let grow = String.concat " " (List.init 8 (fun j -> times (j + 1) "10" ^ " " ^ times (9 - j) "12")) in
-  is ("sown 8 0 1 10 100 " ^ grow) "percent 100 3600 2222 2"; is ("sown 8 2 1 10 100 " ^ grow) "percent 300 3600 6666 2";
-  is ("sown 8 7 1 10 100 " ^ grow) "percent 800 3600 17777 0";
-  is ("sown 10 8 1 10 100 " ^ grow ^ " " ^ times 9 "11" ^ " 1 " ^ times 10 "1") "percent 900 3600 20000 0"; is ("sown 10 9 1 10 100 " ^ grow ^ " " ^ times 9 "11" ^ " 1 " ^ times 10 "1") "percent 0 3600 0 2";
-  is ("sown_of 8 2 1 100 " ^ String.concat " " (List.init 8 (fun j -> "1 10 " ^ times (j + 1) "10" ^ " " ^ times (9 - j) "12"))) "percent 300 3600 6666 2";
-  is ("sown 8 0 2 1 100 300 " ^ times 8 "8 9") "percent 100 800 10000 0"; is ("sown 8 0 2 1 100 300 " ^ times 8 "9 8") "percent 300 2400 10000 0";
+  is ("sown 8 0 1 10 100 " ^ grow) "percent 100 3600 2222 2 1000 1000"; is ("sown 8 2 1 10 100 " ^ grow) "percent 300 3600 6666 2 1000 1000";
+  is ("sown 8 7 1 10 100 " ^ grow) "percent 800 3600 17777 0 1000 1000";
+  is ("sown 10 8 1 10 100 " ^ grow ^ " " ^ times 9 "11" ^ " 1 " ^ times 10 "1") "percent 900 3600 20000 0 1000 1000"; is ("sown 10 9 1 10 100 " ^ grow ^ " " ^ times 9 "11" ^ " 1 " ^ times 10 "1") "percent 0 3600 0 2 1000 1000";
+  is ("sown_of 8 2 1 100 " ^ String.concat " " (List.init 8 (fun j -> "1 10 " ^ times (j + 1) "10" ^ " " ^ times (9 - j) "12"))) "percent 300 3600 6666 2 1000 1000";
+  is ("sown 8 0 2 1 100 300 " ^ times 8 "8 9") "percent 100 800 10000 0 400 400"; is ("sown 8 0 2 1 100 300 " ^ times 8 "9 8") "percent 300 2400 10000 0 400 400";
   is ("sown 8 -1 1 1 100 " ^ times 8 "8") "refused"; is ("sown 8 0 1 1 0 " ^ times 8 "8") "refused"; is ("sown 8 0 1 1 2000000001 " ^ times 8 "8") "refused";
-  is ("sown 8 0 1 1 100 " ^ times 7 "8" ^ " 255") "gap 7"; is ("sown 8 0 1 1 100 " ^ times 7 "8" ^ " -2") "refused";
+  is ("sown 8 0 1 1 100 " ^ times 7 "8" ^ " 255") "no common land 0 100"; is ("sown 8 0 1 1 100 " ^ times 7 "8" ^ " -2") "refused";
   is ("sown 8 0 1 40001 1 " ^ times (8 * 40_001) "8") "refused"; is ("sown_of 8 0 2 100 100 " ^ times 8 "1 1 8") "refused"
 
 (* 7. *)

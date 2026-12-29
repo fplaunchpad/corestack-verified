@@ -24,15 +24,19 @@ def classes(r, c, ground, m, codes):
 def sown(n, season, r, c, ground, maps):
     if n < 8 or not 0 <= season < n or not plot_ok(r, c, ground, maps): return 'refused'
     if any((a < 0) != (b < 0) for m in maps for a, b in zip(maps[0], m)): return 'refused'
-    crop = [area(c, ground, m, lambda v: v in (8, 10, 11)) for m in maps]
-    for j in [*range(8), season]:
-        if area(c, ground, maps[j], no_data): return f'gap {j}'
-        if crop[j] > 5 * 10**13: return f'large {j}'
-    eight = sum(crop[:8])
-    if eight == 0: return 'never'
+    needed = [*range(8), season]
+    common = {k for k in range(r * c) if all(1 <= maps[j][k] <= 13 for j in needed)}      # the pixels that are compared
+    size = lambda pixels: sum(ground[k // c] for k in pixels)
+    beside = f'{size(common)} {size(k for k in range(r * c) if maps[season][k] >= 0)}'
+    if not common: return f'no common land {beside}'
+    crop = {j: size(k for k in common if maps[j][k] in (8, 10, 11)) for j in needed}
+    for j in needed:
+        if crop[j] > 5 * 10**13: return f'large {j} {beside}'
+    eight = sum(crop[j] for j in range(8))
+    if eight == 0: return f'never {beside}'
     part = Fraction(crop[season] * 8, eight)
     level = 2 if part <= Fraction(3, 4) else 1 if part < Fraction(17, 20) else 0
-    return f'percent {crop[season]} {eight} {math.floor(part * 10**4)} {level}'
+    return f'percent {crop[season]} {eight} {math.floor(part * 10**4)} {level} {beside}'
 
 # 7: the published numbers for the groups A to D
 CN = {'trees': (30, 55, 70, 77), 'grass': (39, 61, 74, 80), 'shrub': (39, 61, 74, 80), 'bare': (49, 69, 79, 84), 'crops': (64, 75, 82, 85), 'built': (82, 88, 91, 93)}
@@ -211,6 +215,9 @@ def made_up(count, seed):
         n = pick([7, 8, 9, 10]); outside = [R.random() < .2 for _ in range(r * c)]; crops = pick([[8, 10, 11, 9, 6], [9, 6, 1], [8]])
         maps = [[-1 if o else pick(crops) for o in outside] for _ in range(n)]
         if R.random() < .3: pick(maps)[R.randrange(r * c)] = pick([0, 14, -1, 8])
+        if R.random() < .6:                                   # pixels without data, from few to most, in some of the years
+            share = pick([.02, .1, .4]); poor = [m for m in maps if R.random() < .6]
+            for m in poor: m[:] = [pick([0, 14, 99]) if v >= 0 and R.random() < share else v for v in m]
         yield line('sown', n, pick([n - 1, n - 1, 0, R.randint(-1, n)]), r, c, ground(r), *maps)
         # A gap of 75 or 85 percent exactly: one row of 100 pixels, of which the season has 75 or 85.
         s = pick([74, 75, 76, 84, 85, 86, 100]); yield line('sown 9 8 1 100', pick([1, 9_000_000]), *[[8] * 100] * 8, [8] * s + [7] * (100 - s))

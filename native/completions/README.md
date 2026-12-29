@@ -3,7 +3,7 @@
 Other pipelines prove these calculations up to one last sum, share, product or root. The programs here call them as they stand and give the finished figure. The rule, with the worked examples and what is left to the team, is in `rule.md`.
 
     ./build.sh                                          # proofs, runner and examples: about 40 s
-    python3 breaks.py                                   # 162 planted mistakes: about 3 minutes
+    python3 breaks.py                                   # 176 planted mistakes: about 3 minutes
     python3 second.py 300                               # made-up inputs against a second program
     echo "target 1 4 0 0 0 30000 0 9 9 9" | ../build/completions/run     # jobs are described in job.ml
 
@@ -19,13 +19,20 @@ For each entry the type of the program says that the answer is the figure of the
 - 203, 222: for any pixel a target at its distance, and for any other target that it is not nearer. The mask of 203 too.
 - 193: the refusals, no classes and the threshold. For the densities it gives the first definition, `defined`. The four laws `test_...` and `application_...` of `density.ml` hold for every answer with it, but `told.ml` does not repeat them.
 
+Entry 58 compares the common land of the season, as [`AREA_SOWN.md`](../source/AREA_SOWN.md) says. These laws of `sown_percent.ml` are about it. `told.ml` does not repeat them:
+
+- `in_order`: the land sown in any year is at most the common land, and that at most all land.
+- `no_common_says`, `common_says`: the answer is `no common land` when, and only when, no pixel has data in all these years.
+- `only_common_counts`: two inputs with the same pixels in common, and the same of these sown in each year, have the same percent or reason. So the values of other land have no influence but on the area of all land.
+- `no_gap_says`: when every pixel inside has data in all these years, the common land is all land, and the land sown is the area of the classes 8, 10 and 11 on the whole map.
+
 A refusal is said twice as well. Each entry has a list of what can be wrong, with its place: a row, a value, a ground area, a year. `refused_says` gives one of them for each input that is refused, and `accepted_says` shows that an input with an answer has none.
 
 | Entry | Program | From | To | Calls | Second statement |
 |---|---|---|---|---|---|
 | 106 trees | `Trees.trees` | land cover map, ground areas | cm2, m2, area without data | `Areas.Kernel`, `Rounding` | `on_pixels`: number of pixels with 6 or 13 in each row, times the area of one, without a bound; the land without data counted on its own |
 | 116 single cropped | `Single.single` | the same | the same | the same | the same with 8 and 9 |
-| 58 percent sown | `Sown_percent.sown_percent` | eight maps or more, ground areas, the season | percent and class, or the reason for none | `Areas.Kernel`, `Drought_kernel` | `says`: the eight years written out, both areas, the percent, the class by 75 and 85 percent; each reason for none, and that no earlier year gives another; `one_answer`: one input has one answer |
+| 58 percent sown | `Sown_percent.sown_percent` | eight maps or more, ground areas, the season | percent and class, or the reason for none; the areas of the common land and of all land | `Two_codes.both` with `Areas.Kernel`, `Drought_kernel` | `says`: the pixels with data in all nine years written out, as numbers of pixels times the area of one; both areas, the percent, the class by 75 and 85 percent; each reason for none, and that no earlier year gives another; `one_answer`: one input has one answer. What the common land does is said below |
 | 7 curve number | `Curve_number.of_label`, `of_land`, `units` | cover and soil | the number, or the reason for none | `Join_kernel`, the runoff table | `only_one`: no other whole number fits the retentions; `soil_order`, `cover_order`, `label_order`; `water_says`; `label_says`, `land_says`: every code of the maps in words, with the season; `unit_says`: the answer behind each number of `units` |
 | 193 density | `Density.density` | the columns of `native/deforestation` | mm2 for each pixel, two maps for each stage | `Threshold`, `Classes`, `Tables`, `Spreading.density` | `test_fitted`, `test_predicted`, `application_fitted`, `application_predicted`: counts of pixels on the input columns, and which class stands in; `threshold_says`; `no_classes_says`: no pixel was lost |
 | 203 distance to a value | `To_target.to_target` | map, value, width | mm for each pixel | `Near.nearest_rows` | `reached`: a pixel with the value lies at that distance, to less than 1 mm; `nearest`: none is nearer; `mask_says`, `sizes_say`: the mask and the shape |
@@ -42,6 +49,7 @@ What a refusal of the part below means:
 
 ## What is not proved
 
+- 58: that the common land is the right land to compare is a choice of the team, and there is no least share of it. The answer gives both areas so that a reader can see how much was compared.
 - That the rule is what CoRE Stack means, or gives. Nothing here was run against CoRE Stack.
 - 7: the 24 numbers are typed in twice, in `number` and in `written`. The proof says that a number is given only when it fits the retentions of the runoff table, which this program reads when it runs. The same wrong number in both passes the compiler, unless it breaks one of the orders, and the answer is then `Differs`; the examples find it. That all 24 fit is tested, not proved. That a class of Dynamic World stands for its cover is a definition, written down twice (`cover_of_label` and `ground_of_label`). A misreading of the labels would be in both.
 - 193: the numbers of divisions, the counted pixels and `origin` in the second statement use `how_many` and `in_class` of `native/deforestation`. That only pixels of 25 m are possible is a limit of that pipeline. The adjusted density is proved there, not here.
@@ -64,7 +72,7 @@ What a refusal of the part below means:
 | no input meets the condition of a law | the examples run every program on inputs that are accepted. No example was made for each law |
 | the text claims too much | the list above |
 | the statement is about another value | each second statement takes the input and the answer of the program |
-| the runner is not proved | it is said so. Each argument, limit and refusal has jobs in `edges.ml`, 31 mistakes in `job.ml` are found by them, and the second program reads through it |
+| the runner is not proved | it is said so. Each argument, limit and refusal has jobs in `edges.ml`, 32 mistakes in `job.ml` are found by them, and the second program reads through it |
 | it may stop, or never end | the programs are total; the two steps that can stop are said above |
 | an assumption is hidden | warning 228 is an error, and the text is searched for ways round it |
 
@@ -79,8 +87,9 @@ Which law fails, by what is wrong. The names are those at which Vox stops in `br
 | | cm2, m2, area without data | `on_pixels` |
 | 58 | maps, ground areas | `on_maps` in `says`; `refused_says`, `accepted_says` for shapes, pixels outside and the number of years |
 | | the season | `says`; `refused_says` for its range |
-| | now, eight, percent, class | `says` |
-| | gap, large, never and their order | `says`, `one_answer` |
+| | which pixels are common, and all land | `same_class`, `same_common`, `same_part` below `says` |
+| | now, eight, percent, class, common, all | `says` |
+| | no common land, large, never and their order | `says`, `one_answer` |
 | 7 | labels, classes, season, soil | `label_says`, `land_says` |
 | | the switch for water | `water_says`, `label_says`, `land_says` |
 | | the 24 numbers, the bins of slope | `in_words`, `only_one`, the three orders |
@@ -103,6 +112,6 @@ Which law fails, by what is wrong. The names are those at which Vox stops in `br
 
 ## Tests
 
-- `edges.ml`: 439 examples with answers found by hand, among them those of `rule.md`. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
-- `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. They have maps, rows and columns that do not fit, every code of 7, gaps and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
-- `breaks.py`: 162 mistakes. Of 120 in the proved files, 84 are in definition and code together, and Vox rejects all 120. A few of these 84 stop at a proof of the program and not at a law (`area_tally`, `eight_years`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 31 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.
+- `edges.ml`: 456 examples with answers found by hand, among them those of `rule.md` and the tables of `AREA_SOWN.md`. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
+- `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. They have maps, rows and columns that do not fit, every code of 7, pixels without data and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
+- `breaks.py`: 176 mistakes. Of 133 in the proved files, 94 are in definition and code together, and Vox rejects all 133. A few of these 94 stop at a proof of the program and not at a law (`area_tally`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 32 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.

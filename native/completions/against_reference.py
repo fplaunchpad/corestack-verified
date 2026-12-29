@@ -15,7 +15,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 RUN = HERE.parent / 'build/completions/run'
 sys.path.insert(0, str(HERE.parent.parent / 'reference/completions'))
-import completions as c                                                                # noqa: E402
 import made_up                                                                         # noqa: E402
 
 TIES = ('lowest', 'latest', 'none')
@@ -93,11 +92,10 @@ def text(kind, args, a):
     if kind in (106, 116):
         values = [a['cm2'], a['m2'], a['without data']]
     elif kind == 58:
+        land = f"{a['common land']} {a['all land']}"
         if 'reason' in a:
-            return ' '.join(str(v) for v in a.values())
-        maps, ground, season = args
-        areas = [c.area_where(m, ground, lambda v: v in (8, 10, 11)) for m in maps]
-        return f"percent {areas[season]} {sum(areas[:8])} {a['percent']} {a['class']}"
+            return ' '.join(str(a[k]) for k in ('reason', 'year') if k in a) + ' ' + land
+        return f"percent {a['area sown']} {a['usual area, sum of 8 years']} {a['percent']} {a['class']} {land}"
     elif kind == 7:
         values = a if isinstance(a, list) else [a]
     elif kind == 193:

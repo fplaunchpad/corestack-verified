@@ -34,27 +34,60 @@ for entry, f, (a, b) in (('106', trees, (6, 13)), ('116', single_cropped, (8, 9)
 
 
 # ---------------------------------------------------------------- 58
+def figures(answer, sown, eight, common, land):
+    """`answer` is (percent, class), or (reason,) or (reason, year)."""
+    names = ('reason', 'year') if isinstance(answer[0], str) else ('percent', 'class')
+    return {**dict(zip(names, answer)), 'area sown': sown, 'usual area, sum of 8 years': eight,
+            'common land': common, 'all land': land}
+
+
 def sown(name, usual, season, expected, area=100):
+    """`usual` is one row for all eight years, or a list of eight rows."""
     maps = usual if isinstance(usual[0], list) else [usual] * 8
-    check_that('58 ' + name, expected, kharif_sown, [[m] for m in maps] + [[season]], [area], 8)
+    check_that('58 ' + name, figures(*expected), kharif_sown, [[m] for m in maps] + [[season]], [area], 8)
 
 
-def percent(p, c):
-    return {'percent': p, 'class': c}
-
-
-sown('75', [8, 10, 11, 8], [8, 8, 8, 9], percent(7_500, 2))
-sown('85', [8] * 20, [8] * 17 + [7] * 3, percent(8_500, 0))
-sown('80', [8] * 20, [8] * 16 + [7] * 4, percent(8_000, 1))
-sown('33.33', [8] * 3, [8, 7, 7], percent(3_333, 2))
-sown('300', [8, 7, 7, 7], [8, 8, 8, 7], percent(30_000, 0))
-sown('never', [9], [8], {'reason': 'never'})
-sown('gap in the season', [8, 8], [8, 0], {'reason': 'gap', 'year': 8})
-sown('gap and not never', [9], [0], {'reason': 'gap', 'year': 8})
-sown('gap in the first year', [[0]] + [[8]] * 7, [0], {'reason': 'gap', 'year': 0})
-sown('gap and not large', [8] * 25_001 + [0], [8] * 25_001 + [0], {'reason': 'gap', 'year': 0}, LARGEST_AREA)
+sown('75', [8, 10, 11, 8], [8, 8, 8, 9], ((7_500, 2), 300, 3_200, 400, 400))
+sown('85', [8] * 20, [8] * 17 + [7] * 3, ((8_500, 0), 1_700, 16_000, 2_000, 2_000))
+sown('80', [8] * 20, [8] * 16 + [7] * 4, ((8_000, 1), 1_600, 16_000, 2_000, 2_000))
+sown('33.33', [8] * 3, [8, 7, 7], ((3_333, 2), 100, 2_400, 300, 300))
+sown('300', [8, 7, 7, 7], [8, 8, 8, 7], ((30_000, 0), 300, 800, 400, 400))
+sown('never', [9], [8], (('never',), 100, 0, 100, 100))
+sown('missing in the season', [8, 8], [8, 0], ((10_000, 0), 100, 800, 100, 200))
+sown('no common land, and not never', [9], [0], (('no common land',), None, None, 0, 100))
+sown('missing in the first year', [[0]] + [[8]] * 7, [0], (('no common land',), None, None, 0, 100))
+MANY = [8] * 25_001
+sown('large', MANY + [0], MANY + [0],
+     (('large', 0), 50_002_000_000_000, 400_016_000_000_000, 50_002_000_000_000, 50_004_000_000_000), LARGEST_AREA)
+sown('large beside the common land', [MANY, MANY[1:] + [0]] + [MANY] * 6, MANY,
+     ((10_000, 0), 50_000_000_000_000, 400_000_000_000_000, 50_000_000_000_000, 50_002_000_000_000), LARGEST_AREA)
 check_that('58 seven years', 'refused', kharif_sown, [[[8]]] * 7, [100], 0)
 check_that('58 other pixels outside', 'refused', kharif_sown, [[[8, 8]]] * 7 + [[[8, -1]]], [100], 0)
+
+# The tables of native/source/AREA_SOWN.md: pixels with their area and values from 2017 to
+# 2026, then seasons with the answer, the area sown, the usual area, and common and all land.
+C = 50, '6 6 6 6 6 6 6 6 6 6'
+for name, pixels, seasons in (
+        ('no pixel is missing', [(100, '8 8 8 8 8 8 8 8 9 8'), (100, '10 10 9 9 11 11 10 10 10 10'), C],
+         {2017: ((11_428, 0), 200, 175, 250, 250), 2019: ((5_714, 2), 100, 175, 250, 250),
+          2025: ((5_714, 2), 100, 175, 250, 250)}),
+        ('missing in one of the eight', [(100, '8 8 8 8 8 8 8 8 9 8'), (100, '10 10 - 9 11 11 10 10 10 10'), C],
+         {2017: ((10_000, 0), 100, 100, 150, 250), 2025: ((0, 2), 0, 100, 150, 250),
+          2026: ((10_000, 0), 100, 100, 150, 250)}),
+        ('missing only in the season', [(100, '8 8 8 8 8 8 8 8 8 8'), (100, '10 10 9 9 11 11 10 10 - 10'), C],
+         {2018: ((11_428, 0), 200, 175, 250, 250), 2025: ((10_000, 0), 100, 100, 150, 250),
+          2026: ((11_428, 0), 200, 175, 250, 250)}),
+        ('the season is one of the eight', [(100, '8 8 8 6 8 8 8 8 8 8'), (80, '8 8 8 - 8 8 8 8 8 8')],
+         {2020: ((0, 2), 0, 87.5, 100, 180), 2021: ((11_428, 0), 100, 87.5, 100, 180)}),
+        ('no common land', [(100, '- 8 8 8 8 8 8 8 8 8'), (80, '8 8 8 8 8 8 - 8 8 8')],
+         {2018: (('no common land',), None, None, 0, 180), 2025: (('no common land',), None, None, 0, 180)}),
+        ('no crop in kharif', [(100, '6 6 6 6 6 6 6 6 8 6'), (80, '8 8 8 8 8 8 8 - 8 8')],
+         {2025: (('never',), 100, 0, 100, 180), 2026: (('never',), 0, 0, 100, 180)})):
+    lines = [[0 if v == '-' else int(v) for v in values.split()] for _, values in pixels]
+    maps = [[[line[j]] for line in lines] for j in range(10)]
+    for year, (result, now, usual, common, land) in seasons.items():
+        check_that(f'58 {name}, {year}', figures(result, now, None if usual is None else int(8 * usual), common, land),
+                   kharif_sown, maps, [a for a, _ in pixels], year - 2017)
 
 # ---------------------------------------------------------------- 7
 check_that('7 trees on A', 30, number_of_label, 1, 1, True)

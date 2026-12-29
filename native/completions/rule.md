@@ -54,35 +54,63 @@ This rule has the denominator and the classes of the local code, and not its way
 
 Input: one map for each year from 2017 on, at least eight, the ground areas, and the place of the season among the years.
 
-1. The land sown in a year is the ground area of the classes 8, 10 and 11.
-2. The usual land is the mean of the first eight years.
-3. The percent is the land of the season in percent of the usual land. It is given in hundredths of a percent, rounded down. It can be more than 100.
-4. The class of drought follows from the exact areas: severe (2) up to 75 percent, moderate (1) below 85, none (0) from 85 on.
-5. No percent, with one reason. The years are looked at in order, the first eight and then the season when it is a later one. The first year that is not fine gives the reason:
-   - `gap` with the place of the year, from 0, when it has a pixel without data;
-   - `large` with the place of the year, when it has data everywhere and more than 5,000 square kilometres are sown.
+The pixels that are compared follow [the rule for the area sown](../source/AREA_SOWN.md), which the drought pipelines have too.
 
-   When all these years are fine and the usual land is 0, the reason is `never`. So a gap comes before `large` in one year, an earlier year before a later one, and both before `never`.
-6. Refused: fewer than eight maps, a season that is not among them, a map that 106 refuses, or two maps that do not have the same pixels outside.
+1. A pixel has data in a year when its value is 1 to 13. The common land of the season is all pixels with data in each of the first eight years and in the year of the season.
+2. The land sown in a year is the ground area of the pixels of the common land with class 8, 10 or 11 in that year.
+3. The usual land is the mean of the first eight years, on the same common land. So it can differ from season to season.
+4. The percent is the land of the season in percent of the usual land. It is given in hundredths of a percent, rounded down. It can be more than 100.
+5. The class of drought follows from the exact areas: severe (2) up to 75 percent, moderate (1) below 85, none (0) from 85 on.
+6. No percent, with one reason, looked for in this order:
+   - `no common land` when the common land has no area. Then both areas are missing;
+   - `large` with the place of a year, from 0, when more than 5,000 square kilometres of the common land are sown in it. The years are looked at in order, the first eight and then the season when it is a later one, and the first such year is given;
+   - `never` when the usual land is 0.
+7. Beside each answer stand the area of the common land and that of all land: the pixels inside in the year of the season, with data or without. With `large` and `never` these are given too, and the area sown and the usual area are not. A watershed without a pixel has no common land, and both areas are 0. There is no least share of common land.
+8. Refused: fewer than eight maps, a season that is not among them, a map that 106 refuses, or two maps that do not have the same pixels outside. This holds for all maps, also for one of a later year that is not the season. Other than that, such a year has no influence.
 
-CHOICE: the denominator and the classes, as said above. CHOICE: the order of the reasons. CHOICE: no percent when more than 5,000 square kilometres are sown. This limit is ours, so that the percent fits a machine number; CoRE Stack has none. CHOICE: one pixel without data in a year that is needed stops the percent. The local code takes shares of the pixels with data instead. CHOICE: the eight years are fixed, so the season can be one of them. CHOICE: 75 percent exactly is severe and 85 percent exactly is none, as in the rule of the drought pipeline.
+What two of the reasons mean on the common land:
 
-Examples (pixels of 100 cm2; "8 years of" gives the usual map):
+- `never`: no pixel of the common land has a crop in kharif in any of the eight years. Land outside the common land may have had one. This follows from the rule: the usual area is taken on the common land alone, and when it is 0 it is known but has no percent.
+- `large`: an area that the percent is made of is too large. Only land that is compared counts, so a watershed with more than 5,000 square kilometres sown has a percent when its common land has no more. That it is measured on the common land follows from the rule, as no other area is in the percent. That there is a limit does not follow from it: the limit is ours, so that the percent fits a machine number, and CoRE Stack has none.
 
-| 8 years of | Season | Answer |
-|---|---|---|
-| 8 10 11 8 | 8 8 8 9 | 300 of 400 cm2: 75.00, class 2 |
-| twenty 8 | seventeen 8, three 7 | 85.00, class 0 |
-| twenty 8 | sixteen 8, four 7 | 80.00, class 1 |
-| 8 8 8 | 8 7 7 | 33.33, class 2 |
-| 8 7 7 7 | 8 8 8 7 | 300.00, class 0 |
-| 9 | 8 | never |
-| 8 8 | 8 0 | gap 8, the season |
-| 9 | 0 | gap 8, and not never |
-| 0 in the first year, then seven years 8 | 0 | gap 0 |
-| 25,001 pixels of 2,000,000,000 cm2 with 8, and one with 0 | the same | gap 0, and not large |
-| seven years only | | refused |
-| seven years 8 8, one 8 -1 | | refused: not the same pixels outside |
+CHOICE: the denominator and the classes, as said above. CHOICE: only the common land is compared. The local code takes the share of the pixels with data in each year, so its two sides can be of different pixels. CHOICE: the limit of 5,000 square kilometres, and that it comes before `never`. CHOICE: the eight years are fixed, so the season can be one of them. CHOICE: 75 percent exactly is severe and 85 percent exactly is none, as in the rule of the drought pipeline.
+
+Examples (pixels of 100 cm2; "8 years of" gives the usual map; the last column is common land of all land, in cm2):
+
+| 8 years of | Season | Answer | Common, all |
+|---|---|---|---|
+| 8 10 11 8 | 8 8 8 9 | 300 of 400 cm2: 75.00, class 2 | 400, 400 |
+| twenty 8 | seventeen 8, three 7 | 85.00, class 0 | 2,000, 2,000 |
+| twenty 8 | sixteen 8, four 7 | 80.00, class 1 | 2,000, 2,000 |
+| 8 8 8 | 8 7 7 | 33.33, class 2 | 300, 300 |
+| 8 7 7 7 | 8 8 8 7 | 300.00, class 0 | 400, 400 |
+| 9 | 8 | never | 100, 100 |
+| 8 8 | 8 0 | 100.00, class 0 | 100, 200 |
+| 9 | 0 | no common land, and not never | 0, 100 |
+| 0 in the first year, then seven years 8 | 0 | no common land | 0, 100 |
+| 25,001 pixels of 2,000,000,000 cm2 with 8, and one with 0 | the same | large 0 | 50,002,000,000,000, 50,004,000,000,000 |
+| 25,001 pixels of 2,000,000,000 cm2 with 8, the last with 0 in the second year | the same as the first year | 100.00, class 0 | 50,000,000,000,000, 50,002,000,000,000 |
+| seven years only | | refused | |
+| seven years 8 8, one 8 -1 | | refused: not the same pixels outside | |
+
+The tables of [`AREA_SOWN.md`](../source/AREA_SOWN.md), as percents. Areas are in the unit of the tables:
+
+| Table | Season | Sown of usual | Percent, class | Common, all |
+|---|---|---|---|---|
+| No pixel is missing | 2017 | 200 of 175 | 114.28, 0 | 250, 250 |
+| | 2019 | 100 of 175 | 57.14, 2 | 250, 250 |
+| | 2025 | 100 of 175 | 57.14, 2 | 250, 250 |
+| Missing in one of the eight years | 2017 | 100 of 100 | 100.00, 0 | 150, 250 |
+| | 2025 | 0 of 100 | 0.00, 2 | 150, 250 |
+| | 2026 | 100 of 100 | 100.00, 0 | 150, 250 |
+| Missing only in the year of the season | 2018 | 200 of 175 | 114.28, 0 | 250, 250 |
+| | 2025 | 100 of 100 | 100.00, 0 | 150, 250 |
+| | 2026 | 200 of 175 | 114.28, 0 | 250, 250 |
+| The season is one of the eight | 2020 | 0 of 87.5 | 0.00, 2 | 100, 180 |
+| | 2021 | 100 of 87.5 | 114.28, 0 | 100, 180 |
+| No common land | 2018, 2025 | missing | no common land | 0, 180 |
+| Common land without a crop in kharif | 2025 | 100 of 0 | never | 100, 180 |
+| | 2026 | 0 of 0 | never | 100, 180 |
 
 ## 7 scs-curve-number-lookup
 
