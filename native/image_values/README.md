@@ -5,7 +5,7 @@ The [rule](../../experiments/coverage/images/rule_5.md) for one pixel of one ima
 ```
 native/image_values/build.sh                     # proves everything but the tanh and the root, links the runner and tests it, about 4 min
 python3 -I native/image_values/lean/check.py     # the tanh and the root, in Lean with Mathlib, about 2 min and 3 GB for a while
-python3 -I native/image_values/breaks.py         # deliberate mistakes, two at a time, about 13 min
+python3 -I native/image_values/breaks.py         # deliberate mistakes, two at a time, about 14 min
 ```
 
 ## Input and output
@@ -102,6 +102,7 @@ Both use the types of the question. A mistake in `tanh_spec.ml` is seen by Lean 
 | `root_is` | the root r of the program satisfies (r - 1)² < s ≤ r² |
 | `as_in_images` | for two stored numbers and no test the value is that of question 6 of native/images |
 | `for_lean` | the numbers of each answer to `kernel` and `modified` meet the premises of the theorems below |
+| `of_two_bands` | the words `less`, `plus_`, `wide`, `both_low` and `square` of the second statement are the numbers of [root_plain.ml](root_plain.ml) that `bands_right` speaks of, and the lower number of each value is above 0 |
 
 **The real tanh and the real root**, in Lean with Mathlib. The statements are in [Asked.lean](lean/Asked.lean), about `Real.tanh` and `Real.sqrt`:
 
@@ -113,41 +114,43 @@ Both use the types of the question. A mistake in `tanh_spec.ml` is seen by Lean 
 | `kernel_between` | the nearest number is always from one figure to the other |
 | `tanh_grows` | tanh grows strictly with its argument, is below 1, and is at least 0 for a square |
 | `kernel_range`, `kernel_grows` | so a figure is from 0 to a / b, rounded, and does not fall when \|D\| grows |
-| `root_right` | k is right by the second statement exactly when it is the nearest number to (2p + 1 - √S) / 2 · a / b |
+| `root_right` | k is right by the second statement exactly when it is the nearest number to (d/g - √(u/g²)) / 2 · a / b |
+| `bands_right` | for two bands with the values p/s and q/r, the whole numbers that the program makes of them are D, 2p + 1 and S of the rule, each as a fraction, and one is 0 or below 0 when that of the rule is |
+| `kernel_of_bands`, `root_of_bands` | so the figure of `kernel` is the nearest number to tanh(D²) · a / b, and that of `modified` to (2p + 1 - √S) / 2 · a / b, for the values of both bands |
 
-`translate.py` writes both files of Vox in Lean from the syntax tree of the compiler, each sign by a rule for this sign, and ends with an error for one that it does not know. Whole numbers divide in both languages alike here, as each divisor is above 0. `build.sh` has the checksums of the files for which the check passed, so a change to one of them ends the build.
+`translate.py` writes both files of Vox in Lean from the syntax tree of the compiler, each sign by a rule for this sign, and ends with an error for one that it does not know. Whole numbers divide in both languages alike here, as each divisor is above 0. `build.sh` has the checksums of the files for which the check passed, so a change to one of them ends the build. `check.py` has that of `Asked.lean` itself: it knows only the names of the statements, and a weaker one could stand under each name.
 
 **The conditions are met** (`premises.ml`). For each kind, scale and pair of stored numbers there is a question that is not refused, with a test, two lines and limits.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 201 words of the format, the tanh, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 206 words of the format, the tanh, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
 None of this says that the rule is right, or that both statements read it right.
 
 ## Trusted
 
-Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition of Vox and its translation mean the same; and [run.ml](run.ml), with a checksum of the text that was read and tested.
+Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition of Vox and its translation mean the same; and [run.ml](run.ml), with a checksum of the text that was read and tested. `build.sh` also has a checksum for `trusted.py`, `marks.py`, the tests, `against_reference.py`, and `breaks.py`, which it does not run itself.
 
 ## Tested only
 
-- `examples.py`: all 30 examples of the rule in 131 questions, the ends of each range with the next number outside, the largest numbers, 97 scales with which tanh is between 10^-12 and 10^-19 beside a half, small numbers of all kinds, each pair of refusals and of reasons, and lines that are no question. 60,000 questions made by chance agree with `model.py`.
+- `examples.py`: all 30 examples of the rule in 131 questions; 116 questions with their answers as text, one sentence of the rule each, worked out by hand, with the 17 of the first review and the albedo with the constant of Liang; each pair of refusals and of reasons, and lines that are no question. `model.py` has no part in any of these. Then the ends of each range with the next number outside, the largest numbers, 97 scales with which tanh is between 10^-12 and 10^-19 beside a half, small numbers of all kinds. 60,000 questions made by chance agree with `model.py`.
 - `model.py`: the rule once more in Python with fractions and 250 digits for the tanh, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each of 293 words of 15 questions alone. Each leads to another answer, but for those that are listed there with the reason.
-- `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_values/README.md), which another author wrote from the words of the rule alone. 2,000 questions of each of seven kinds, with the seeds 1, 4 and 5: none of the 42,000 differs. Of 54 mistakes put into a copy of the second program, 50 give another answer, two crash the copy and two make it run without an end. Two harmless changes give no difference. `build.sh` does not run it.
+- `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_values/README.md), which another author wrote from the words of the rule alone. 2,000 questions of each of seven kinds, with the seeds 1, 4 and 5: none of the 42,000 differs. Of 54 mistakes put into a copy of the second program, 50 give another answer, two crash the copy and two make it run without an end. Two harmless changes give no difference. `build.sh` runs it with 50 of each kind when `reference/image_values` is there.
 - `runner_test.py`: 435 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of seven questions with a power of two added, 130,000,000 lines, and answers of 100 MB. On x86_64 Linux a stack of 8 MB is too small for the line of 1,000,000 values, and 64 MB are enough. The program then ends with 3 and leaves OUT as it was.
-- `breaks.py` plants 153 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 175 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 62 | a proof in a law |
-| in the second statement, which then says less | 19 | a law |
-| in both alike, or in the format or the tanh, which both share | 19 | `words.ml`, and `examples.py` |
-| in `tanh_spec.ml`, `root_plain.ml` or the statements and proofs of Lean | 15 | `lean/check.py` |
+| in the second statement, which then says less | 21 | a law |
+| in both alike, or in the format or the tanh, which both share | 29 | `words.ml`, and `examples.py` by an answer worked out by hand |
+| in `tanh_spec.ml`, `root_plain.ml` or the statements and proofs of Lean | 22 | `lean/check.py` |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 32 | `build.sh` |
+| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
 
-  A mistake that is made alike everywhere, and shows only for numbers that no example has, would pass.
+  A mistake that is made alike everywhere, in the words of `build.sh` too, and shows only for numbers that no example worked out by hand has, would pass. Each bound, comparison and sign of `model.py` was changed alone: every change that gives another rule is seen by one of these examples. This was done once and is no part of the build. The tanh of `model.py` was left out.
 
-Reason 8 is never seen in a test: no example comes within 10^-30 of a half.
+Reason 8 is seen in one test. The first review found the question: with three lines for each band, tanh(D²) · 3 / 2 comes within 10^-30 of a half. The questions made by chance never come so close.
 
 ## Speed
 

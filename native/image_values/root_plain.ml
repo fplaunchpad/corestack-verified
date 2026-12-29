@@ -8,3 +8,13 @@ let[@def] turn (a : t) (b : t) (d : t) (g : t) (k : t) : t = a * d - (2Z * k - 1
 let[@def] up_to (a : t) (b : t) (d : t) (g : t) (u : t) (k : t) : bool = 0Z <= turn a b d g k && a * a * u <= turn a b d g k * turn a b d g k
 (* The largest k for which it is. *)
 let[@def] is_largest (a : t) (b : t) (d : t) (g : t) (u : t) (k : t) : bool = up_to a b d g u k && not (up_to a b d g u (k + 1Z))
+
+(* {1 Two bands}  Their values are p / s and q / r. What each number stands for is proved in lean/ too. *)
+
+(* (p / s - q / r) / (p / s + q / r) is [top_less] / [top_plus]. *)
+let[@def] top_less (p : t) (s : t) (q : t) (r : t) : t = p * r - q * s
+let[@def] top_plus (p : t) (s : t) (q : t) (r : t) : t = p * r + q * s
+(* 2 p / s + 1 is [top_wide] / [low_both], and the number under the root is [top_square] / [low_both]^2. *)
+let[@def] top_wide (p : t) (s : t) (r : t) : t = (2Z * p + s) * r
+let[@def] low_both (s : t) (r : t) : t = s * r
+let[@def] top_square (p : t) (s : t) (q : t) (r : t) : t = top_wide p s r * top_wide p s r - 8Z * (top_less p s q r * low_both s r)

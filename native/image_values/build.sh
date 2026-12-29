@@ -46,6 +46,18 @@ finish() {
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec tanh_spec root_plain asked_spec pixel_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/value_plain images/common_laws images/window_laws images/value_laws plain_values rule_plain bit_laws reading_laws band_laws answer_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws heart_laws"
 [ "$(tr '\n' ' ' < image_values/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
+# trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here,
+# and is held in the same way.
+while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
+80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_values/marks.py
+5186b1aaf190a1263e9f9040fb53253b61389f5a19e2f9b95f7c09557c3bc4b9 image_values/model.py
+8007d2cbc7912770e1e10ef6c3dea02e97c460bd8e2e199b660c8d003c82e215 image_values/examples.py
+24392a6789737a41fd25bc828f8185943ed0daf62412177ad43ffb4ab3148087 image_values/effects.py
+6ee923b1012ac1e5e5972927a9f0b544b9636a1edb20982854f8c93fc3b9b94d image_values/runner_test.py
+fbcee6504be4cf71ff90f0737112f042520efcdba12d911f8d4554618c1c1412 image_values/against_reference.py
+73cb35d457361aed64efbe3aa89893cb799d3b858ecd596d5fe25ed9ee274fa2 image_values/breaks.py
+END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/image_values/'; grep -E '^(zones|watershed_texts|images)/' image_values/order.txt | sed 's#.*#^native/&\\.ml:#')
@@ -55,7 +67,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 known=$(for m in $(grep -v / image_values/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A image_values | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 strange=$(ls -A image_values/lean | grep -v -x -F -e Asked.lean -e Tanh.lean -e Results.lean -e translate.py -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
-for f in image_values image_values/lean images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#image_values/#' image_values/order.txt) image_values/run.ml image_values/{marks,model,examples,effects,runner_test}.py; do
+for f in image_values image_values/lean images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#image_values/#' image_values/order.txt) image_values/run.ml image_values/{marks,model,examples,effects,runner_test,against_reference,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for
@@ -97,24 +109,16 @@ f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts
 6f8a8b0061e0eac83ea0c6739127cffb9dc2fcd5a194b9d28105df0d0e497c6d watershed_texts/whole_laws.ml
 f66bd3e5a010aa8f187c457ec190b2b95dd7bd3f40e5f741fc5c3b2f54a615a0 watershed_texts/same_laws.ml
 END
-# The tests and marks.py end without an error when they are empty, so each has the checksum of the text that was read.
-while read -r known file; do sum=$(shasum -a 256 "image_values/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
-7a476422f8c9f25f09da3295c89a06a22165293c089303b424a9a612ee9d7e33 examples.py
-24392a6789737a41fd25bc828f8185943ed0daf62412177ad43ffb4ab3148087 effects.py
-6ee923b1012ac1e5e5972927a9f0b544b9636a1edb20982854f8c93fc3b9b94d runner_test.py
-5186b1aaf190a1263e9f9040fb53253b61389f5a19e2f9b95f7c09557c3bc4b9 model.py
-6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
-END
 # What Lean proves speaks of the text of these two files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
 # checksums of the texts for which it ended without an error: the two files, the statements and proofs, and the translation.
 while read -r known file; do sum=$(shasum -a 256 "image_values/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is not the text that Lean checked: $sum"; exit 1; }; done <<END
 475f941c7e1426e607c559a1545e623a6a1c830df6cc563f47f19728184e1177 tanh_spec.ml
-0dc2fc098bfb61fb039bf1ae3cd54cc0d83882483c536190605b8fb2f078b287 root_plain.ml
-23ffe28ebdfa57e7de1e40adad4b5f21fd51b9f5c8a5ab65183c76362979e6ed lean/Asked.lean
+5eba49e03468c8f0f4327a4494f50e8e79d5ae3cdab6f864ff7eef0f04fb1c68 root_plain.ml
+603138f56654da1e9cca99de0e4ad2f4a7a99df48ea8b38c6153562c760e430e lean/Asked.lean
 2b192d830c33f8f373f95501de0a0f5bc07bab8c5cdbd95d285b7ad5e7788c56 lean/Tanh.lean
-1aa1deafebf6ad065035b0d389d39bf26c3a039d58f48149d47d57be91b29770 lean/Results.lean
+0a50e1e445509a4b1af8ea4eaf1f564329a4dde2e1e4c2cc57cdf3033a452669 lean/Results.lean
 5b6394cf0f5032b1ae2cbe3e267f41e53145154f0127831f925858cc60e5093e lean/translate.py
-86f13dd846f9a08e1ba77992e4ba1dbd73705b89ad96bfc2d5a4fffe220c437d lean/check.py
+eb779f1b4f9c56cbe582dd01d8e497d2afdf336053b39fefbf6b0128c1f0d703 lean/check.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' image_values/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
@@ -213,6 +217,12 @@ let (for_lean @ total) (i : {i : Asked_spec.index | Heart_laws.is_asked (Asked_s
       | Asked_spec.Kernel, None -> not (Heart_laws.reason_in a === 8Z) || Heart_laws.is_undecided i
       | Asked_spec.Modified, Some k -> Heart_laws.is_rooted i k
       | _ -> true} = ghost_ (Heart_laws.replied (Asked_spec.Pair i); Heart_laws.for_lean i)
+(* The words [less], [plus_], [wide], [both_low] and [square] are those of root_plain.ml, for the values p / s and q / r with s and r above 0. The theorem
+   bands_right of lean/Asked.lean says which fractions they are: (p - q) / (p + q), 2 p + 1 and S of the rule. *)
+let (of_two_bands @ total) (i : {i : Asked_spec.index | Heart_laws.is_asked (Asked_spec.Pair i)}) :
+    {u : unit | let v = i.Asked_spec.p in let w = i.Asked_spec.q in let p = Plain_values.above v in let s = Plain_values.under v in let q = Plain_values.above w in let r = Plain_values.under w in
+      Bigint.( < ) 0Z s && Bigint.( < ) 0Z r && Plain_values.less v w === Root_plain.top_less p s q r && Plain_values.plus_ v w === Root_plain.top_plus p s q r && Plain_values.wide v w === Root_plain.top_wide p s r
+      && Plain_values.both_low v w === Root_plain.low_both s r && Plain_values.square v w === Root_plain.top_square p s q r} = Heart_laws.of_two_bands i
 (* NDVI and the others of entry 80 from whole numbers in one unit: the value that native/images proves for its question 6. *)
 let (as_in_images @ total) (zeroed : bool) (x : Bigint.t option) (y : {y : Bigint.t option | Heart_laws.is_asked (Heart_laws.stored Asked_spec.Difference zeroed x y)}) :
     {u : unit | Heart_laws.value_in (Heart_laws.reply_to (Heart_laws.stored Asked_spec.Difference zeroed x y)) === Value_spec.difference (if zeroed then 1Z else 0Z) x y} =
@@ -280,6 +290,11 @@ let (high_figure_is @ total) (n : t) (m : t) (a : t) (b : t) : {ok : unit | Tanh
 let (turn_is @ total) (a : t) (b : t) (d : t) (g : t) (k : t) : {ok : unit | Root_plain.turn a b d g k === (a * d - (2Z * k - 1Z) * (b * g))} = Root_plain.turn_def a b d g k
 let (up_to_is @ total) (a : t) (b : t) (d : t) (g : t) (u : t) (k : t) : {ok : unit | Root_plain.up_to a b d g u k === (0Z <= Root_plain.turn a b d g k && a * a * u <= Root_plain.turn a b d g k * Root_plain.turn a b d g k)} = Root_plain.up_to_def a b d g u k
 let (is_largest_is @ total) (a : t) (b : t) (d : t) (g : t) (u : t) (k : t) : {ok : unit | Root_plain.is_largest a b d g u k === (Root_plain.up_to a b d g u k && not (Root_plain.up_to a b d g u (k + 1Z)))} = Root_plain.is_largest_def a b d g u k
+let (top_less_is @ total) (p : t) (s : t) (q : t) (r : t) : {ok : unit | Root_plain.top_less p s q r === (p * r - q * s)} = Root_plain.top_less_def p s q r
+let (top_plus_is @ total) (p : t) (s : t) (q : t) (r : t) : {ok : unit | Root_plain.top_plus p s q r === (p * r + q * s)} = Root_plain.top_plus_def p s q r
+let (top_wide_is @ total) (p : t) (s : t) (r : t) : {ok : unit | Root_plain.top_wide p s r === ((2Z * p + s) * r)} = Root_plain.top_wide_def p s r
+let (low_both_is @ total) (s : t) (r : t) : {ok : unit | Root_plain.low_both s r === (s * r)} = Root_plain.low_both_def s r
+let (top_square_is @ total) (p : t) (s : t) (q : t) (r : t) : {ok : unit | Root_plain.top_square p s q r === (Root_plain.top_wide p s r * Root_plain.top_wide p s r - 8Z * (Root_plain.top_less p s q r * Root_plain.low_both s r))} = Root_plain.top_square_def p s q r
 let (flag_word_is @ total) (b : bool) : {ok : unit | Asked_spec.flag_word b === (Word_spec.Word (Some (if b then 1Z else 0Z)))} = Asked_spec.flag_word_def b
 let (kind_word_is @ total) (k : Asked_spec.kind) : {ok : unit | Asked_spec.kind_word k === (Word_spec.Word (Some (match k with Asked_spec.Difference -> 1Z | Asked_spec.Soil -> 2Z | Asked_spec.Modified -> 3Z | Asked_spec.Kernel -> 4Z)))} = Asked_spec.kind_word_def k
 let (many_numbers_is @ total) (l : t list) : {ok : unit | Asked_spec.many_numbers l === (match l with [] -> 0Z | _ :: r -> 1Z + Asked_spec.many_numbers r)} = Asked_spec.many_numbers_def l
@@ -628,4 +643,7 @@ cp image_values/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml 
 cmx=($(for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "${m##*/}.cmx"; done))
 $voxc $strict "${cmx[@]}" run.ml -o image_values
 for t in examples effects runner_test; do "$python" -I -B -X pycache_prefix=$out/none $native/image_values/$t.py $out/image_values; done
+# A few questions against the program that another author wrote from the words of the rule.
+if [ -d $native/../reference/image_values ]; then "$python" -I -B -X pycache_prefix=$out/none $native/image_values/against_reference.py 4 50
+else echo "no program of another author was compared"; fi
 finish

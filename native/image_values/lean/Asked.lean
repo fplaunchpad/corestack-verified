@@ -34,3 +34,23 @@ def Asked.kernel_grows : Prop := ∀ n m p q a b : ℤ, Asked.good m a b → Ask
 /-- The number that ../root_plain.ml calls right is the nearest number to the value with the real root: 2 p + 1 is d / g, and the number under the root u / g^2. -/
 def Asked.root_right : Prop := ∀ a b d g u k : ℤ, 0 < a → 0 < b → 0 < g → 0 ≤ u →
   (Values.Vox.is_largest a b d g u k = true ↔ k = Asked.nearest (((d : ℝ) / (g : ℝ) - Real.sqrt ((u : ℝ) / (g : ℝ) ^ 2)) / 2 * (a : ℝ) / (b : ℝ)))
+
+/-- The value of a band is p / s, and q / r for the second. D of the rule, from both. -/
+noncomputable def Asked.apart (p s q r : ℤ) : ℝ := ((p : ℝ) / (s : ℝ) - (q : ℝ) / (r : ℝ)) / ((p : ℝ) / (s : ℝ) + (q : ℝ) / (r : ℝ))
+/-- S of the rule, the number under the root. -/
+noncomputable def Asked.under_root (p s q r : ℤ) : ℝ := (2 * ((p : ℝ) / (s : ℝ)) + 1) ^ 2 - 8 * ((p : ℝ) / (s : ℝ) - (q : ℝ) / (r : ℝ))
+/-- The whole numbers that ../root_plain.ml makes of two bands are D, 2 p + 1 and S, each as a fraction, and they are 0 or below 0 when those are. -/
+def Asked.bands_right : Prop := ∀ p s q r : ℤ, 0 < s → 0 < r →
+  (Values.Vox.top_less p s q r : ℝ) / (Values.Vox.top_plus p s q r : ℝ) = Asked.apart p s q r ∧
+  (Values.Vox.top_plus p s q r = 0 ↔ (p : ℝ) / (s : ℝ) + (q : ℝ) / (r : ℝ) = 0) ∧
+  (Values.Vox.top_wide p s r : ℝ) / (Values.Vox.low_both s r : ℝ) = 2 * ((p : ℝ) / (s : ℝ)) + 1 ∧
+  (Values.Vox.top_square p s q r : ℝ) / (Values.Vox.low_both s r : ℝ) ^ 2 = Asked.under_root p s q r ∧
+  (Values.Vox.top_square p s q r < 0 ↔ Asked.under_root p s q r < 0) ∧ 0 < Values.Vox.low_both s r
+/-- So the figure of `kernel` is the nearest number to tanh(D^2) a / b for the values of both bands, -/
+def Asked.kernel_of_bands : Prop := ∀ p s q r a b : ℤ, 0 < s → 0 < r → Asked.good (Values.Vox.top_plus p s q r) a b →
+  Values.Vox.low_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b = Values.Vox.high_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b →
+  Values.Vox.low_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b = Asked.nearest (Real.tanh (Asked.apart p s q r ^ 2) * (a : ℝ) / (b : ℝ))
+/-- and that of `modified` to (2 p + 1 - the root of S) / 2 a / b. -/
+def Asked.root_of_bands : Prop := ∀ p s q r a b k : ℤ, 0 < s → 0 < r → 0 < a → 0 < b → 0 ≤ Asked.under_root p s q r →
+  (Values.Vox.is_largest a b (Values.Vox.top_wide p s r) (Values.Vox.low_both s r) (Values.Vox.top_square p s q r) k = true ↔
+    k = Asked.nearest ((2 * ((p : ℝ) / (s : ℝ)) + 1 - Real.sqrt (Asked.under_root p s q r)) / 2 * (a : ℝ) / (b : ℝ)))

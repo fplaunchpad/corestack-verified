@@ -1,5 +1,6 @@
 """The examples of the rule and others at the ends of each range, with answers worked out from the words, and questions made by chance with the answers of
-model.py. examples.py PROGRAM runs them all. Each stands as [case(name, question, answer)]; M is missing."""
+model.py. examples.py PROGRAM [COUNT SEED] runs them all, with COUNT made by chance, and with COUNT 0 only
+those whose answers model.py has no part in. Each stands as [case(name, question, answer)]; M is missing."""
 import pathlib, random, subprocess, sys, tempfile
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -64,6 +65,141 @@ def words():
     case('29 x', value(band(G + 1)), VALUE); case('29 no band', total([]), SIZE); case('29 nine', total([(1, 1)] * 9), SIZE); case('29 over', total([(1, 1)], over=0), WEIGHT); case('29 a', value(band(1), 0), SCALE)
     b = back(1, 0, G); case('29 large', value(band(G, b, b, b), 1), 0, 10 ** 36, 0); case('29 with a', value(band(G, b, b, b), G), 0, 10 ** 45, 0); b = back(1, -1, G); case('29 larger', value(band(G, b, b, b), 1), 0, 10 ** 36 + 10 ** 18 + 10 ** 9 + 1, 0)
     case('30 size', index(1, 1, 2, *[test(65_536, 1)] * 5), SIZE); case('30 size of lines', index(1, band(1, *[k] * 5), 2, test(65_536, 1)), SIZE); case('30 value', value(band(G + 1, forth(0, 0, 1))), VALUE); case('30 not clear', index(1, band(1, forth(0, 0, 1)), 2, test(1, 1)), LINE)
+
+# Questions and answers as the program reads and gives them, both worked out by hand from one sentence of the rule each. No other program had a part in them, so
+# they hold also when model.py and both statements have one and the same mistake. The first are those of the review of 29 December 2026.
+LINES = """
+## of the first review
+1 1 2048 2048 1 0 | 0 2 2048
+1 1 32768 32768 1 0 | 0 2 32768
+3 1 1 0 1 1 0 0 0 0 -1 0 0 | 0 -1 0
+3 2 1 1 1 1 0 0 0 0 -1 1 0 1 0 2 0 | 0 0 6
+2 1 3 1 0 0 | 0 0 0
+4 1 1 3 0 1 0 1 1 1 0 0 | 0 0 0
+3 1 1 0 1 3 0 1 0 0 0 0 0 | 0 0 0
+1 1 5 7 16 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 | 0 0 5
+3 4 1 0 1000000000 1 0 2 0 0 -1 0 0 | 0 999999970 0
+3 3 1 0 1 1 0 -1 0 0 1 0 0 | 0 -3 0
+2 1 1 M 0 1 1 0 1 | 15
+2 1 1 M 1 0 0 0 1 0 | 14
+1 1 M 0 1 -1 | 12
+1 1 M -1 1 0 | 12
+4 1 1 1 0 1 0 1 1000000001 M 0 0 | 16
+2 1 2 -1 0 0 | 0 0 0
+3 4 1 0 3 2 0 452 3 0 1000000000 32844992 1 0 1000000000 921741990 1 0 1000000000 771345243 1 0 117 3 0 1000000000 25402812 1 0 1000000000 388366491 1 0 1000000000 53700124 1 0 | 0 M 8
+## 1, numbers
+2 1 2 5 0 0 | 0 3 0
+2 1 2 -5 0 0 | 0 -2 0
+2 10 3 5 0 0 | 0 17 0
+3 1 0 0 10 3 0 3 0 0 1 0 0 | 0 2 0
+3 2 0 0 10 3 0 1 0 0 0 0 0 | 0 3 0
+3 3 0 0 10 3 0 1 0 0 0 0 0 | 0 3 0
+3 4 0 0 10 3 0 1 0 0 0 0 0 | 0 3 0
+4 0 10 3 0 1 0 1 1 5 0 0 | 0 17 0
+2 1000000000 1000000000 1 0 0 | 0 1 0
+2 0 1 1 0 0 | 17
+2 1000000001 1 1 0 0 | 17
+2 1 0 1 0 0 | 17
+2 1 1000000001 1 0 0 | 17
+3 1 0 0 0 1 1 1 1 1 0 3 0 0 1 0 0 | 17
+## 2, tests
+1 2 1 1 1 1 2 2 1 0 | 0 2 1 2
+1 2 1 1 1 0 2 2 1 2 | 0 2 1 2
+1 4 1 1 1 1 2 2 1 2 4 4 1 4 8 8 1 8 | 0 0 1 2 4 8
+1 1 65535 65535 1 65535 | 0 0 65535
+1 1 65535 1 1 1 | 0 0 1
+1 1 5 7 16 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 5 | 0 0 5
+1 1 -1 0 1 0 | 12
+1 1 0 65536 1 0 | 12
+1 1 0 0 1 65536 | 12
+1 1 0 0 1 -1 | 12
+1 1 0 0 2 0 65536 | 12
+## 3, the value of a band
+2 1 1 -1000000000 0 0 | 0 -1000000000 0
+2 1 1 -1000000001 0 0 | 13
+2 1 1 1000000000 1 0 1000000000 0 1 0 | 0 1000000000000000000 0
+2 1 1 1000000000 1 0 1 0 1000000000 0 | 0 1 0
+2 1 1 1 1 0 1000000001 0 1 0 | 14
+2 1 1 1 1 0 1 0 0 0 | 14
+2 1 1 1 1 0 1 0 1000000001 0 | 14
+2 1 1 0 1 0 1 1000000000000 1 0 | 0 1000000000000 0
+2 1 1 0 1 1 1 1000000000000 1 0 | 0 -1000000000000 0
+2 1 1 0 1 0 1 -1000000000000 1 0 | 0 -1000000000000 0
+2 1 1 0 1 0 1 1000000000001 1 0 | 14
+2 1 1 0 1 0 1 -1000000000001 1 0 | 14
+2 1 1 7 1 1 3 1 2 0 | 0 4 0
+2 1 1 7 0 1 -1000000000000 1000000000000 1000000000 | 0 7 0
+2 1 1 1000000000 1 0 1000 0 1 1 1000000000000 1000000000000 1 | 0 1000000000000 0
+2 1 1 -1000000000 1 0 1000 0 1 1 -1000000000000 -1000000000000 1 | 0 -1000000000000 0
+2 1 1 7 0 1 -1000000000001 1000000000000 1 | 15
+2 1 1 7 0 1 -1000000000000 1000000000001 1 | 15
+2 1 1 7 0 1 0 9 0 | 15
+2 1 1 7 0 1 0 9 1000000001 | 15
+2 2 1 1 1 0 1 0 2 1 1 1 2 | 0 1 0
+2 2 1 2 1 0 1 0 2 1 1 1 2 | 0 M 4
+2 2 1 0 1 0 1 0 2 1 1 1 2 | 0 M 4
+2 1 1 -7 0 1 -8 9 1 | 0 -7 0
+## 4, an index of two bands
+3 1 1 0 1 1 0 -2 0 0 1 0 0 | 0 3 0
+3 1 1 0 1 1 0 1 0 0 -2 0 0 | 0 -3 0
+3 1 0 0 1 1 0 0 0 0 1 0 0 | 0 -1 0
+3 1 0 0 1 1 0 M 0 0 7 0 1 0 1 1 | 0 M 3
+3 1 0 1 1 1 0 7 0 1 0 1 1 -1 0 0 | 0 M 4
+3 4 1 0 1 1 0 1 0 0 -1 0 0 | 0 M 6
+3 4 1 1 1 1 0 1 0 0 -1 0 0 | 0 0 6
+3 3 0 1 1 1 0 0 0 0 0 0 0 | 0 0 0
+3 3 1 1 1 1 0 3 0 0 -4 0 0 | 0 M 7
+3 3 1 0 1 1 0 3 0 0 -3 0 0 | 0 3 0
+3 3 1 0 1 1 0 2 0 0 -1 0 0 | 0 2 0
+3 3 1 0 1 1 0 -2 0 0 -3 0 0 | 0 -2 0
+3 3 1 0 1 1 0 -2 0 0 -4 0 0 | 0 M 7
+3 3 1 0 1 1 0 3 1 0 1 0 2 0 -1 1 0 1 0 2 0 | 0 2 0
+3 3 0 0 1 2 0 1 1 0 1 0 2 0 0 0 0 | 0 1 0
+## 4, close beside a half, by 60 digits of tanh from bc -l
+3 4 0 0 1000000000 1 0 1 0 0 0 0 0 | 0 761594156 0
+3 4 1 0 385796033 771074559 0 3 0 0 -1 0 0 | 0 1 0
+3 4 1 0 198593929 396921464 0 3 0 0 -1 0 0 | 0 0 0
+3 4 1 0 209985754 139896611 0 3 0 0 -1 0 0 | 0 1 0
+3 4 1 0 385796033 257024853 0 3 0 0 -1 0 0 | 0 2 0
+## 5, a weighted sum
+4 1 1000000 1 -18 10000 0 5 3560 9000 1 0 275 -2000000 10000000 0 1300 9500 1 0 275 -2000000 10000000 0 3730 10000 1 0 275 -2000000 10000000 0 850 9000 1 0 275 -2000000 10000000 0 720 20000 1 0 275 -2000000 10000000 0 | 0 80285 0
+4 0 1 1 0 1 0 8 1 1 0 0 2 1 0 0 3 1 0 0 4 1 0 0 5 1 0 0 6 1 0 0 7 1 0 0 8 1 0 0 | 0 36 0
+4 1 1 1 0 1 0 1 -3 -2 0 0 | 0 6 0
+4 0 1 1 6 2 0 2 1 4 0 0 0 9 0 0 | 0 5 0
+4 1 1 1 0 1 0 2 1 4 0 0 0 7 0 1 0 1 1 | 0 M 4
+4 0 1 1 0 1 0 2 1 4 0 0 0 -1 0 0 | 0 M 5
+4 1 1 1 0 1 0 2 1 4 0 0 0 -1 0 0 | 0 4 0
+4 0 1 1 0 1 0 2 1000000000 1 0 0 -1000000000 2 0 0 | 0 -1000000000 0
+4 0 1 1 0 1 0 1 1000000001 1 0 0 | 16
+4 0 1 1 0 1 0 1 -1000000001 1 0 0 | 16
+4 0 1 1 1000000000000 1000000000 0 1 1 0 0 0 | 0 1000 0
+4 0 1 1 -1000000000000 1000000000 0 1 1 0 0 0 | 0 -1000 0
+4 0 1 1 1000000000001 1 0 1 1 0 0 0 | 16
+4 0 1 1 -1000000000001 1 0 1 1 0 0 0 | 16
+4 0 1 1 0 1000000001 0 1 1 0 0 0 | 16
+4 1 1 1 0 0 1 1 1 1 0 1 1 5 0 0 | 16
+4 1 1000000 1 0 1 1 24 16 1 0 1 1 -5 0 0 | 0 M 2
+4 1 1000000 1 0 1 1 8 16 1 0 1 1 -5 0 0 | 0 -5000000 0
+## 6, before or after
+2 1 1 2 2 0 1 0 2 0 1 0 2 1 1 1 1 | 0 M 4
+2 1 1 2 2 0 2 0 1 0 1 0 4 1 1 1 1 | 0 1 0
+2 1000000 1 1000000000 1 0 1 0 1000000000 0 | 0 1000000 0
+## 7, the tests of the code, and the fill value of MODIS as a number
+1 2 64 63 1 0 2048 2072 1 0 | 0 2 0 2048
+1 2 64 63 1 0 8 2072 1 0 | 0 2 0 8
+1 2 64 63 1 0 16 2072 1 0 | 0 2 0 16
+1 2 64 63 1 0 4 2072 1 0 | 0 0 0 0
+1 1 1024 3072 1 0 | 0 2 1024
+1 1 2048 3072 1 0 | 0 2 2048
+1 1 1023 3072 1 0 | 0 0 0
+1 2 32 31 1 0 0 65535 1 0 | 0 0 0 0
+3 1 1 0 1000000 1 0 -28672 0 0 500 0 0 | 0 1035496 0
+"""
+def sentences():
+    global group; group = 'for one sentence each'
+    for l in LINES.strip().split('\n'):
+        if l.startswith('## '): part = l[3:]; continue
+        q, w = l.split(' | '); asked.append((group, part, q, w))
 
 def ends():
     """Both ends of each range, the next number outside, and the largest numbers."""
@@ -162,13 +298,16 @@ def chance(n, seed):
         if r.random() < .12: j = r.randrange(len(q)); q[j] = few(M, 0, 1, 2, -1, 17, 65_536, G + 1, -G - 1, T + 1, -T - 1, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
         case(f'{seed}/{i}', q, *model.values(q))
 
-def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); chance(n, seed); return asked
+def everything(n=60_000, seed=1):
+    asked.clear(); words(); sentences(); order()
+    if n: ends(); chance(n, seed)
+    return asked
 def check(run, n=60_000, seed=1):
     every = everything(n, seed)
     with tempfile.TemporaryDirectory(prefix='values-') as t:
         a, b = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; a.write_text(''.join(q + '\n' for _, _, q, _ in every)); subprocess.run([run, a, b], check=True, capture_output=True); got = b.read_text().split('\n')[:-1]
     if len(got) != len(every): sys.exit(f'{len(got)} answers to {len(every)} questions')
-    bad = [(x, g) for x, g in zip(every, got) if x[3] != g]; mine = sum(text(model.values([None if v == 'M' else int(v) for v in q.split()])) != w for g, _, q, w in every if g not in ('by chance', 'one word changed')); count = {}
+    bad = [(x, g) for x, g in zip(every, got) if x[3] != g]; mine = sum(text(model.values([None if v == 'M' else int(v) for v in q.split()])) != w for g, _, q, w in every if g not in ('by chance', 'one word changed') and w != '0 M 8'); count = {}  # reason 8 is allowed close to a half, and model.py never gives it
     for x in every: count[x[0]] = count.get(x[0], 0) + 1
     for (g, name, q, w), v in bad[:10]: print(f'WRONG {g}, {name}: {q[:200]}\n  {v[:200]}\n  and not {w[:200]}')
     print('examples: ' + ', '.join(f'{v} {k}' for k, v in count.items()) + f'; {len(bad)} wrong, {mine} wrong in model.py'); return len(bad) + mine

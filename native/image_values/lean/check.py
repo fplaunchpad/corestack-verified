@@ -5,6 +5,7 @@ The definitions of the two files are written in Lean by translate.py as Defs.lea
 compiled before any file of the proofs. Tanh.lean has the proofs, and Results.lean joins them to the statements. Look.lean is a program that then reads the
 compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file of the
 proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
+Look.lean knows the names of the statements and not what they say, so Asked.lean has the checksum of the text that was read.
 The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to build/image_values_lean/mathlib (about 3 GB), and removed
 at the end unless `keep` is given. It does not begin with less than 8 GB free. NAME=PATH takes another file for one of ours, and out=PATH another folder,
 for breaks.py."""
@@ -20,7 +21,9 @@ LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa9
 LOOK, READER2 = '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c', '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'
 # The compiler reads the two files for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
 READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
-STATEMENTS = ['Asked.' + s for s in 'kernel_right kernel_between kernel_open kernel_far tanh_grows kernel_range kernel_grows root_right'.split()]
+# The statements that were read. Another text is refused, also one that has these names and says less.
+ASKED = '603138f56654da1e9cca99de0e4ad2f4a7a99df48ea8b38c6153562c760e430e'
+STATEMENTS = ['Asked.' + s for s in 'kernel_right kernel_between kernel_open kernel_far tanh_grows kernel_range kernel_grows root_right bands_right kernel_of_bands root_of_bands'.split()]
 FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Tanh', 'Results')}; SPECS = ['tanh_spec.ml', 'root_plain.ml']
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 def imports(path):
@@ -82,6 +85,7 @@ def check(other, work):
     defs, wrong = translated([other.get(s, here.parent/s) for s in SPECS])
     if defs: (work/'Defs.lean').write_text(defs)
     for f, p in FILES.items(): shutil.copy(other.get(f'{f}.lean', p), work/f'{f}.lean')
+    if sum_of(work/'Asked.lean') != ASKED: wrong = 'Asked.lean is another one than the text that was read'
     for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text())
     asked = []
     for step in ('Defs', *FILES):

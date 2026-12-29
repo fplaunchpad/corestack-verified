@@ -200,6 +200,15 @@ let (for_lean @ total) (i : {i : index | is_asked (Pair i)}) :
     | Modified ->
       modified_is p q s; missing_def 7Z; both_low_def p q; more_than_0 (under p) (under q); (match (index_of i.kind f h i.zeroed s).v with Some k -> is_rooted_def i k | None -> ())
     | _ -> () end)
+(* The numbers in [is_kernel] and [is_rooted] are those of root_plain.ml, of which lean/ says what they stand for. The numbers below both values are above 0. *)
+let (of_two_bands @ total) (i : {i : index | is_asked (Pair i)}) :
+    {u : unit | let p = above i.p in let s = under i.p in let q = above i.q in let r = under i.q in
+      0Z < s && 0Z < r && less i.p i.q = Root_plain.top_less p s q r && plus_ i.p i.q = Root_plain.top_plus p s q r && wide i.p i.q = Root_plain.top_wide p s r
+      && both_low i.p i.q = Root_plain.low_both s r && square i.p i.q = Root_plain.top_square p s q r} =
+  let v = i.p in let w = i.q in let p = above v in let s = under v in let q = above w in let r = under w in
+  asked_is (Pair i); is_sound_def (Pair i); bands_of_def (Pair i); two_bands_are v w; under_def v; under_def w; base_up v.lines; base_up w.lines;
+  less_def v w; plus__def v w; wide_def v w; both_low_def v w; square_def v w;
+  Root_plain.top_less_def p s q r; Root_plain.top_plus_def p s q r; Root_plain.top_wide_def p s r; Root_plain.low_both_def s r; Root_plain.top_square_def p s q r
 
 (* {1 Lines}  The answer to the words of a question is that to the question. *)
 
