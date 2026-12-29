@@ -1,0 +1,13 @@
+--- a/native/image_scores/examples.py
++++ b/native/image_scores/examples.py
+@@ -87,6 +87,10 @@
+     for fine, a, w in ((10, 100, 140), (1, 100, 100), (10 ** 12, 1000, 1414)): case(f'35 {fine}', fields((3,), (0, 0, 3), fine=fine, a=a), 0, w, 0, 3, 0)
+     for x, w in ((8, 200), (2, -100)): case(f'35 half, {x}', fields((x,), A, fine=1), 0, w, 0, 3, 0)
+     for x, w in ((9, 200), (5, 0), (2, -150)): case(f'36 {x}', fields((x,), A, fine=100, weights=(1,)), 0, w, 0, 1, 0)
++    # Only the last rounding stands between the scores of the cells and the mean: scores 1 and 0 with fine = 1, and two halves of a unit. A cell that is dry in each past year is flat.
++    case('fine, not the mean', fields((2, 1), (0, 2), (0, 2), weights=(1, 1), least=2, fine=1, a=2), 0, 1, 0, 2, 0); case('n-1 of a cell', fields((9,), A, fine=100, weights=(1,), less=1), 0, 187, 0, 1, 0)
++    for z, w in ((0, (M, 1, 0, 1)), (1, (0, 0, 1, 1))): case(f'always dry, {z}', fields((0,), (0, 0), weights=(1,), least=2, flat_=z), 0, *w)
++    case('always, no image', green([(0, 8)], [], [(1, [])], gone=2), 0, 0, 0, 0, 0)
+     for fine in (0, 10 ** 12 + 1): case(f'36 fine {fine}', fields((9,), A, fine=fine), SCALE); case(f'36 fine {fine}, no day', rain((0, 1), [(1, 2)], [], cell=(0, fine)), SCALE); case(f'36 fine {fine} and weight', fields((9,), A, fine=fine, weights=(0,)), WEIGHT)
+ 
+ CHOICES = dict(third=(0, 1), zero=(0, 1), clouds=(0, 1, 2), figure=(0, 1), past_clouds=(0, 1), flat=(0, 1), one=(0, 1), gone=(0, 1, 2), half=(0, 1)); EVERY = [dict(zip(CHOICES, l)) for l in itertools.product(*CHOICES.values())]
