@@ -30,7 +30,10 @@ A step that gives up on one machine can hold on another, and the cost of one ste
 
 | Proof | Step | Failed before | After |
 |---|---|---|---|
+| shapes | `taken_out` in side_laws.ml | 2 of 10 | 0 of 30 |
 | farm_crops | `leaning` in meaning_laws.ml | 4 of 26 | 0 of 48 |
 | grids | `mean_lines` in area_laws.ml | 2 of 70 | 0 of 60 |
 
-Both are identities between polynomials of six or more letters, with `()` as their proof. They are now several identities of few letters. No statement has changed. On the Mac they never failed. The ten runs find a step that fails once in five with 89 in 100, and one that fails once in a hundred with 10 in 100.
+The other law files never failed in ten runs: those of drought_layers, dry_weeks, farm_water, image_areas, image_fits, image_labels, image_scores, image_values, places, recharge, report_indicators, sites, village_indicators, village_records, village_texts, whole, join, completions and native/source/drought. The proofs that ran only on the Mac were not looked at.
+
+The three are identities between polynomials of six or more letters, with `()` as their proof. They are now several identities of few letters. No statement has changed. On the Mac they never failed. The ten runs find a step that fails once in five with 89 in 100, and one that fails once in a hundred with 10 in 100.

@@ -9,8 +9,15 @@ open Sort_laws
 (* {1 One edge}  The point is (x_ / n_, y_ / n_), and the edge is taken n_ times. *)
 
 let[@def transparent] point_crosses (e : edge) (w : height_spot) : bool = crosses (times w.n_ e) w.x_ w.y_
+let (grouped @ total) (a : t) (b : t) (c : t) : {u : unit | (a * b) * c = a * (b * c)} = ()
+let (spread @ total) (k : t) (v : t) (n : t) (a : t) : {u : unit | k * (v - n * a) = v * k - (a * k) * n} = ()
+let (shared @ total) (n : t) (p : t) (q : t) : {u : unit | n * p - n * q = n * (p - q)} = ()
 let (taken_out @ total) (n : t) (ax : t) (ay : t) (lean : t) (rise : t) (x : t) (y : t) :
-    {u : unit | (n * lean) * (y - n * ay) - (n * rise) * (x - n * ax) = n * (((ax * rise - ay * lean) * n + y * lean) - x * rise)} = ()
+    {u : unit | (n * lean) * (y - n * ay) - (n * rise) * (x - n * ax) = n * (((ax * rise - ay * lean) * n + y * lean) - x * rise)} =
+  let p = lean * (y - n * ay) in let q = rise * (x - n * ax) in let v = ((ax * rise - ay * lean) * n + y * lean) - x * rise in
+  grouped n lean (y - n * ay); grouped n rise (x - n * ax); shared n p q; spread lean y n ay; spread rise x n ax;
+  let _ : {u : unit | (ax * rise - ay * lean) * n = (ax * rise) * n - (ay * lean) * n} = () in
+  let _ : {u : unit | p - q = v} = () in Distance_laws.same_product n (p - q) n v
 let (left_is @ total) (a : corner) (b : corner) (n : t) (x : t) (y : t) (v : {v : t | v = ((a.x * (b.y - a.y) - a.y * (b.x - a.x)) * n + y * (b.x - a.x)) - x * (b.y - a.y)}) : {u : unit | left (times n { a; b }) x y = n * v} =
   let g = times n { a; b } in let rise = b.y - a.y in let lean = b.x - a.x in times_def n { a; b }; left_def g x y; taken_out n a.x a.y lean rise x y;
   Distance_laws.same_product (g.b.x - g.a.x) (y - g.a.y) (n * lean) (y - n * a.y); Distance_laws.same_product (g.b.y - g.a.y) (x - g.a.x) (n * rise) (x - n * a.x)
