@@ -61,7 +61,7 @@ Only valid cells are used, and never a gap that was filled.
 
 *Five differences to the code.*
 1. *Ties.* GDAL compares n with the square of the root of n, both in 64 bits. The root is rounded, so for some n the later cell wins and for others the first one. It looks from the own column outwards. So for n = 1, 4, 9 or 13 it takes `column`, and for 5, 10, 20 or 40,... `row`. Up to 300 cells 21,628 numbers n can be shared by two cells of a quarter, and for 5,230 the row wins.
-2. *The last column.* For a gap in the last column of a raster with more than one column, GDAL also reads the own column as right. So the nearest cell above counts twice, and so does that below. The rule counts each once.
+2. *The last column.* For a gap in the last column of a raster with more than one column, GDAL also reads the own column as right. So the nearest valid cell above in the own column is one more value, and so is that below, with their own weights. This holds also when they are not the nearest of a quarter, and when they are, they count twice. The rule has no such values. Example: 9 in the upper right, 6 in the lower left, `M` elsewhere in 3 rows and 2 columns. The gap in the lower right is 6 by the rule, and 7 with GDAL 3.12.2.
 3. *Out of reach.* The code gives 0 where the rule has `M`.
 4. *32 bits.* The code rounds to 32 bits, about 7 digits, and not to a scale.
 5. *Whole numbers.* The code reads fractions of 32 bits, and the rule whole numbers. So the caller chooses a unit, rounds, and gives `M` for NaN, for an infinite number and for the mark. A number just below 0 that is rounded to 0 becomes valid, so the unit has to be fine enough, or such a cell is given as `M`.

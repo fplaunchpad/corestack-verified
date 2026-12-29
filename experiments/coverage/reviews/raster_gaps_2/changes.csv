@@ -1,0 +1,38 @@
+number,where,compiles,refused_by,wrong_result,same_cause_as,kind_in_your_words
+D1,definition: the search ends at an equal distance,"spec yes, law no","pile_laws, with a counterexample","86 of 2,500 questions of seed 7 differ",,
+D2,definition: the search starts with the square of the reach,"spec yes, law no","quarter_laws, with a counterexample","98 of 2,500 questions of seed 7 differ",,
+D3,definition: the upper end of the search is not one more,"spec yes, law no","root_laws, with a counterexample","152 of 2,500 questions of seed 7 differ",,
+D4,"definition: the own column counts as right too, as in GDAL, in every column","spec yes, law no","raster_laws, with a counterexample","224 of 2,500 questions of seed 7 differ",,
+D5,"definition: the own column counts as right too, only in the last column, as in GDAL","spec yes, law no","raster_laws, with a counterexample","113 of 2,500 questions of seed 7 differ",,
+D6,definition: only the nearest column with a cell is kept,"spec yes, law no","pile_laws, with a counterexample","235 of 2,500 questions of seed 7 differ",,
+D7,definition: the own row is not passed on the way down,"spec yes, law no","raster_laws, with a counterexample","547 of 2,500 questions of seed 7 differ",,
+D8,definition: the mark forgets the lower right,"spec yes, law no","raster_laws, with a counterexample","138 of 2,500 questions of seed 7 differ",,
+D9,definition: size is the root of the diagonal,"spec yes, law no","rule_laws, with a counterexample","2 of 2,500 questions of seed 7 differ",,
+D10,definition: the search stops two before the end,"spec yes, law no","root_laws, with a counterexample","44 of 2,500 questions of seed 7 differ",,
+D11,definition: Value is asked before Low,"spec yes, law no","rule_laws, with a counterexample","33 of 2,500 questions of seed 7 differ",,
+D12,definition: the value of a tie by row is the first one when it is at the reach,"spec yes, law no","best_laws, with a counterexample","2 of 2,500 questions of seed 7 differ",,
+S1,second statement: n is looked for below the square of the reach only,"spec yes, law no","quarter_laws, with a counterexample",the program is the same,,
+S2,second statement: column and row change places,"spec yes, law no","quarter_laws, with a counterexample",the program is the same,,
+S3,second statement: a number that is reached is enough,"spec yes, law no","raster_laws, with a counterexample",the program is the same,,
+S4,second statement: the first row is not looked at,"spec yes, law no","raster_laws, with a counterexample",the program is the same,,
+S5,second statement: the length is not asked for,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S6,second statement: the first cell may be out of range,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S7,second statement: Reach comes before Size,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S8,second statement: a gap may have any mark but 0 with a number,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S9,second statement: a mark 2 may have a number,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S10,second statement: an empty quarter has the distance 0,"spec yes, law no","quarter_laws, with a counterexample",the program is the same,,
+S11,second statement: size is the number of columns,"spec yes, law no","rule_laws, with a counterexample",the program is the same,,
+S12,second statement: the count of a tie is always 1,"spec yes, law no","quarter_laws, with a counterexample",the program is the same,,
+A1,everywhere alike: the mean of a tie is rounded to a tenth,yes,nothing in the build,"row 5 column 4 of small.py A1: 30, right 33",,examples: a mean of three is only tested where it rounds alike
+A2,everywhere alike: lower left has no reach,yes,only the law no_nearer_cell in contract.ml; nothing when the laws are changed too,"[[M],[M],[5]] reach 1, first cell: 5 mark 1, right M mark 2",,"examples: the reach by hand only in the upper left, and in one row in the upper right"
+A3,everywhere alike: lower right has no reach,yes,examples accept; laws not tried,"[[M,M],[M,5]] reach 1, first cell: 5, right M",A2,as A2
+A4,everywhere alike: a mean takes at most the four nearest columns of a tie,yes,examples accept; laws not tried,"small.py A4: 0, right 30",A1,examples: no tie of more than four cells
+A5,"everywhere alike: in reach means that the root, rounded down, is",yes,examples.py,,,
+A6,"everywhere alike: upper right has no reach by rows, only by columns",yes,examples accept; laws not tried,"[[M,5],[M,M]] reach 1, lower left cell: 5, right M",A2,as A2
+A7,"everywhere alike: size is the smaller of W and H plus 1, at most the larger",yes,"premises.ml, for a wide raster","[[5,M],[M,M],[M,M],[M,M]] size, last cell: M, right 5",,"examples: size only where W and H differ by 1, or one of them is 1"
+A8,everywhere alike: a gap without a value is 0,yes,examples.py,,,
+A9,everywhere alike: a valid cell must be above low,yes,examples.py,,,
+A10,everywhere alike: a value below 0 is 0 when low is not below 0 (no mistake: it never is),yes,no mistake,,,
+A11,everywhere alike: column takes the furthest column in the lower quarters,yes,examples.py,,,
+A12,everywhere alike: own row counts as lower for the right side,yes,examples.py,,,
+A7h,everywhere alike: size is at most W + 1 for a raster with more rows than columns,yes,nothing in the build,"[[5,M],[M,M],[M,M],[M,M]] size, last cell: M mark 2, right 5 mark 1",A7,as A7; premises.ml has size only along a row
