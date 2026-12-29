@@ -314,6 +314,8 @@ if __name__ == '__main__':
     chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]
     if any(source(m).read_bytes() != (built/f'{m}.ml').read_bytes() or not (built/f'{m}.cmx').exists() for m in ORDER): sys.exit('run build.sh first')
     proofs = chosen({**CHANGES, **REVIEWS, **FINISHED}); tests = chosen({**FOUND, **RUNNER})
+    # A missing file or library also ends in an error, so the unchanged runner has to give the figures of Chintamani first.
+    if chosen(RUNNER) and (said := one(('nothing changed', [(p, s, s) for p, s, _ in next(iter(RUNNER.values()))]), True)[2]): sys.exit(f'the unchanged runner does not pass: {said}')
     with ThreadPoolExecutor(workers) as pool:
         for name, where, out in pool.map(one, proofs):
             how = kind(out); seen.append(how); bad += how is None
