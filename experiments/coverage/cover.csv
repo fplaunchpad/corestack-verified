@@ -56,12 +56,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 54,rainfall-deviation-class,drought,proved,onset/rain,more general,0
 55,dry-spell,drought,proved,first,unchanged,0
 56,longest-dry-spell,drought,proved,first,unchanged,0
-57,spi-28-day,drought,outside,,outside,0
+57,spi-28-day,drought,partly,,outside,0
 58,kharif-area-sown-percent,drought,proved,completions,more general,0
 59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
 60,cropland-mask,drought,proved,joins,partly,0
 61,modis-ndvi-ndwi,drought,proved,image_values,outside,0
-62,vegetation-condition-index,drought,outside,,outside,0
+62,vegetation-condition-index,drought,proved,image_scores,outside,0
 63,moisture-adequacy-window,drought,proved,joins,more general,0
 64,drought-indicator-classes,drought,proved,first,unchanged,0
 65,rainfall-drought-trigger,drought,proved,first,unchanged,0

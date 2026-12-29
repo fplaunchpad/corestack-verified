@@ -74,7 +74,8 @@ for i in '''dominant-land-cover monthly-gap-fill-45-day time-linear-interpolatio
 for i in '''et-fldas-regional-zonal zoi-ndvi-series site-ndvi-series site-lulc-area-histogram'''.split(): where[i] = ('proved', 'image_areas')
 for i in '''landsat-indices landsat-clean-ndvi modis-ndvi-ndwi cloud-mask-qa-bits chastain-sensor-harmonisation oli-to-etm-harmonisation sensor-harmonisation-to-etm'''.split(): where[i] = ('proved', 'image_values')
 for i in '''builtup-label barren-label shrub-correction seasonal-water-label water-ndwi-cleaning agricultural-year-tree-vote'''.split(): where[i] = ('proved', 'image_labels')
-PARTLY = {35, 36, 80, 81, 87, 93, 149, 155, 175, 227, 289}    # joins.csv and counted.csv say what each lacks
+for i in '''vegetation-condition-index'''.split(): where[i] = ('proved', 'image_scores')
+PARTLY = {35, 36, 57, 80, 81, 87, 93, 149, 155, 175, 227, 289}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
