@@ -26,7 +26,7 @@ So two questions are left: the figures of groups of pixels over many images (sec
 - **Nearest** is the largest whole number that is at most v + 1/2. So a half goes up: 2.5 gives 3 and -2.5 gives -2.
 - **Missing** is written `M`. It is a sign and no number, and no number may stand for it: 0, -1, -9999 and -10^12 are all values that an input or an answer can have.
 - **Class** is a whole number from 0 to 255. 0 is a class like the others.
-- **A list of classes** has 1 to 256 entries. An entry that is there twice counts once.
+- **A list of classes** has 1 to 256 entries, each counted as it is given. A class that is there twice means the same as once, so 257 entries are refused also when one is there twice. A group that is there twice gets its answer twice. With no image a group has an empty list of answers.
 - **Refusals.** A question that is refused gets one name and nothing else: the first that holds, in the order of its section. A range holds for all of the input, also for a part that has no effect on the answer.
 - **What is no question.** An image with more or fewer entries than there are pixels, or a word that is no choice of an argument: nothing is said about these.
 
