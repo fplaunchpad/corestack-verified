@@ -1,0 +1,180 @@
+--- a/native/completions/README.md	2026-12-29 16:33:33
++++ b/native/completions/README.md	2026-12-29 21:11:02
+@@ -112,7 +112,7 @@
+ 
+ ## Tests
+ 
+-- `edges.ml`: 536 examples with answers found by hand, among them those of `rule.md` and the tables of `AREA_SOWN.md`, and each season of 16 maps, to 2032. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
++- `edges.ml`: 576 examples with answers found by hand, among them those of `rule.md` and the tables of `AREA_SOWN.md`, each season of 16 maps, to 2032, and each of 40, to 2056. The last part is for the runner: values for no data as -9999 and 255, limits and one beyond, the order of rows, columns, years, rings and stages, each kind of refusal, and lines that are no job.
+ - `second.py`: written from `rule.md`, with exact fractions and every pixel against every other. 22,084 jobs with the count 1000 and seed 7, and 9,473 each with 300 and seeds 1 and 3: no difference. The maps of 58 are 7 to 16. They have maps, rows and columns that do not fit, every code of 7, pixels without data and large areas in one input, missing values, ties and refusals. The maps have at most 9 by 9 pixels but for those of the large areas, 40 for the density, and rings of at most 4 pixels. The same author wrote both programs, so a misreading of CoRE Stack would be in both.
+ - `build.sh` writes the statements of the laws that this page names, and those of `told.ml`, out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../source/emptied_laws.py) gives each of the 65 the result `true`, one at a time: the build finds every one.
+ - `breaks.py`: 178 mistakes. 134 are in the code, the definition or both (95), and Vox rejects all 134. One more is in the second statement too, that the season of 2026 needs data in 2025, and the examples find it. A few of these 95 stop at a proof of the program and not at a law (`area_tally`, `pixel`, `ends`, `index_of`). They say nothing about the second statement. 32 are in `job.ml`, and the examples find all. 11 are ways round warning 228, and the search in the text stops all.
+--- a/native/source/season/README.md	2026-12-29 21:05:35
++++ b/native/source/season/README.md	2026-12-29 21:11:02
+@@ -65,7 +65,7 @@
+ - `test.py`: `second.py` works out the pixels and cells again in exact fractions. The maps are 8, 9, 12 or 16, with class 13 and with pixels that have no data in one year alone. In 732 of the seasons the common land is a part of the land and not all of it. No difference, and all twelve reasons for a refusal occur.
+ - `certain_test.ml`: 1,500 made-up seasons, where each gap is filled with a number for every level, and rain and normal rain with their extremes. No difference. `certain_breaks.py` plants 17 mistakes in `certain.ml`, and Vox rejects all.
+ - `edges.ml`: input on each limit of good input, and years on each limit between the classes. Only it looks at the largest sizes, at rain of 2 m, at the codes of evapotranspiration and at `Large` with exactly 10,000 km2.
+-- `build.sh`, `certain.sh` and `joined.sh` write the statements of `spi_is_supported`, `sown_and_compared`, the four laws of `certain.ml` and `season_says` out once more and compile them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 7 the result `true`, one at a time: the build finds every one.
++- `build.sh`, `certain.sh` and `joined.sh` write the statements of `spi_is_supported`, `sown_and_compared`, `land_limits`, the four laws of `certain.ml` and `season_says` out once more and compile them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 8 the result `true`, one at a time: the build finds every one.
+ - `breaks.py`: 39 mistakes in the code alone, 72 in definition and code and 11 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 72, 45 are rejected by the proofs and 27 are found by the known answers or by the second program. For `joined.ml` there are 17, of which 14 are rejected by the proofs and 3 are found by `joined_test.py`. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
+ 
+ ## Size
+--- a/native/source/whole/README.md	2026-12-29 16:33:21
++++ b/native/source/whole/README.md	2026-12-29 21:11:02
+@@ -83,9 +83,9 @@
+ - **Published layer.** The weekly drought classes differ in 25 of 21,619 weeks. These are the 25 of [native/web](../../web/README.md), which explains 13 of them, and not the other 12. The sown land differs by 0.36 points in the median and 4.99 at most, because the project counts whole cells of 500 m.
+ - **Made-up input.** 3,000 inputs with 14,088,708 figures, none different. In 8,505 seasons the common land is a part of the land and not all of it. They have holes, several and overlapping parts, corners and cell lines on centres, pixels beyond the maps, missing data, 1 to 16 years, and grids of soil and slope that end too early. The pixels are counted in fractions in Python, and the figures come from `join/second.py`, with the area sown from `../../whole/area_sown.py`. The reasons are compared too: 382 have no area for a row, 405 no crops and 717 no water. The weeks of drought are 352,878 of class 0, 120,212 of class 1, 158,619 of class 2 and 29,341 of class 3. The examples of [AREA_SOWN.md](../AREA_SOWN.md), those of 2026 too, run through the built program as well.
+ - **Data for Vox.** The 6,060 retentions of the table that a class uses are those of the second program, and `prepare.py` keeps a soil cell without a code as missing.
+-- **Edge cases.** 80, among them seasons to 2032, and one with 1,053,117 kinds of land.
++- **Edge cases.** 85, among them seasons to 2096, drought of 5,056.2 and of 10,000 km2, its refusal with 250 cm2 more, and one with 1,053,117 kinds of land.
+ - **Planted mistakes.** Vox rejects 152 of 152, each with a counterexample, and `breaks.py` prints the law that fails. 19 are in the rule of the area sown. In 19 of all a finished stage has the mistake too, in its definition and its code. Fourteen more are in code or data that no proof speaks of: a program that stops or never ends, the reading of the files, the table and the soil map. Two are in both definitions, the code and the laws alike, and Vox accepts them: that the season of 2026 needs data in 2025, and that a season after 2027 has no areas. The tests find all sixteen.
+-- **Pinned laws.** `build.sh` writes the statements of the seven laws `cell_under`, `all_counted`, `missing_together`, `only_common`, `other_season`, `without_gap` and `compared_figure` out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 7 the result `true`, one at a time: the build finds every one.
++- **Pinned laws.** `build.sh` writes the statements of the nine laws `cell_under`, `all_counted`, `missing_together`, `only_common`, `other_season`, `without_gap`, `compared_figure`, `season_figure` and `drought_levels` out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 9 the result `true`, one at a time: the build finds every one.
+ - **Not found by a test:** a runner that takes every index of rain as known. No index of Chintamani is unknown.
+ 
+ ## Size
+--- a/native/source/whole/build.sh	2026-12-29 21:05:35
++++ b/native/source/whole/build.sh	2026-12-29 21:07:45
+@@ -88,6 +88,24 @@
+       a.common && z.sown = (if a.common = 0 then -1 else 8 * sown j) && z.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 +
+       sown 4 + sown 5 + sown 6 + sown 7) | _ -> false} =
+   Source_facts.compared_figure i cm2 f d j
++let (season_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figures) (d : dry)
++    (j : {j : int | 0 <= j && j < years_of i.covers
++      && figures_right i cm2 f && f.dry === Some d}) (w : {w : int | 0 <= w && w < 25}) :
++    {u : unit | let x = i.climate.weather in let s = scene_of i in
++      match drought_at d.drought j with
++      | None -> false
++      | Some d ->
++        let z : Drought_spec.season = d.season in
++        d.ok && z.onset = Season_spec.onset_of (Join_spec.cell x.onset j)
++        && Join_spec.cell z.rain w = Join_spec.cell x.rain (52 * j + 18 + w)
++          && Join_spec.cell z.normal w = Join_spec.cell x.normal (52 * j + 18 + w)
++        && (22 <= w || (Join_spec.cell z.vci w = Join_spec.cell x.vci (22 * j + w)
++          && Join_spec.cell z.mai w = Join_spec.cell x.mai (22 * j + w)
++          && Join_spec.cell z.spi w = (if Join_spec.cell x.spi_known (22 * j + w) = 1
++            then Season_spec.milli (Join_spec.cell x.spi (22 * j + w))
++             else -1_000_000)))
++        && z.sown = sown_area s cm2 j && z.usual = usual_area s cm2 j && 8 <= years_of i.covers} =
++  Source_facts.season_figure i cm2 f d j w
+ end
+ module Source_meaning_says = struct
+ let (drought_levels @ total) (x : {x : int | 0 <= x && x <= 10_000}) (sown : {a : int | 0 <= a && a <= 100_000_000_000_000_000}) (usual : {a : int | 0 < a
+--- a/native/source/whole/edges.ml	2026-12-29 21:05:35
++++ b/native/source/whole/edges.ml	2026-12-29 21:09:00
+@@ -203,5 +203,21 @@
+   sown "nothing sown in 2028" (missing ~n:16 11 (fun _ -> true) 9) (same 11 full @ [[0; 48; 12; 12]] @ same 4 full);
+   sown "nothing sown in 2024 lowers the usual area" (missing 7 (fun _ -> true) 1) (same 7 [48; 42; 12; 12] @ [[0; 42; 12; 12]; [48; 42; 12; 12]]);
+   sown "80 maps, the most, and nothing sown in the last year" (missing ~n:80 79 (fun _ -> true) 9) (same 79 full @ [[0; 48; 12; 12]]);
++  (* 250 pixels in each of 200 rows, all with class 8 and 2 * 10^9 cm2, are 10,000 km2, the most of a year. 159 x 159 are 5,056.2 km2. One more
++     row with pixels of 1 cm2 is too much. The water is
++     refused from 200 km2 on and is not looked at. *)
++  let wide_land h w last = let grid : frame = { left = at 0; top = at 100; wide = Fraction (1, 1000); high = Fraction (1, 1000) } in
++    let east = Fraction (w, 1_000) and south = Fraction (10_000 - h, 1_000) in
++    run ~outline:[[[at 0, at 100; east, at 100; east, south; at 0, south]]] ~climate:(climate ~years:8 ())
++      ~covers:(List.init 8 (fun j : cover -> { year = 2017 + j; frame = grid; raster = { across = w; down = h; bytes = String.make (h * w) '\008' } }))
++      ~ground:{ frame = grid; first = 0; cm2 = ints (List.init h (fun r -> if r = h - 1 then last else 2_000_000_000)) } () in
++  let given name h w cm2 = match wide_land h w 2_000_000_000 with
++    | Figures { dry = Some d; no_dry = None; _ } ->
++      say name (List.length d.drought = 8 && List.for_all (fun (d : Season_join.drought) -> d.season.sown = 8 * cm2 && d.season.usual = 8 * cm2) d.drought
++        && List.length d.compared = 8 && List.for_all (fun (c : Pixel_spec.compared) -> c.common = cm2 && c.land_ = cm2) d.compared) (string_of_int cm2)
++    | a -> say name false (show a) in
++  given "drought of 5,056.2 km2" 159 159 50_562_000_000_000; given "drought of 10,000 km2" 200 250 100_000_000_000_000;
++  (match wide_land 201 250 1 with
++   | Figures { dry = None; no_dry = Some (Zone 7); _ } -> say "250 cm2 more is refused" true "zone 7" | a -> say "250 cm2 more is refused" false (show a));
+   if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
+   exit (min !bad 1)
+--- a/native/whole/README.md	2026-12-29 16:33:33
++++ b/native/whole/README.md	2026-12-29 21:11:02
+@@ -6,7 +6,7 @@
+ bash native/whole/build.sh                      # checks the proofs, 10 s
+ python3 native/whole/breaks.py                  # 81 mistakes to be rejected, and two for the examples
+ python3 native/whole/area_sown.py               # the examples of the rule
+-native/build/whole/edges                        # input that has to be refused, and seasons to 2032
++native/build/whole/edges                        # input to answer and to refuse, and seasons to 2096; build.sh runs it
+ cd native && mkdir -p build/whole/data
+ ./class-areas clip build/india build/india/watersheds.json build/india/layer.zip 2017,2018,2019,2020,2021,2022,2023,2024,2025 build/whole/data/pixels
+ ../.tools/venv/bin/python whole/layers.py build/whole/data/pixels.json build/whole/data/layers
+@@ -64,7 +64,7 @@
+ - `run.ml`, which reads the files, picks the numbers of a watershed and writes the answer. The proof starts at the arrays that it hands over. That the maps are of the years 2017, 2018 and so on, that the files are of the same watersheds and that their sizes fit is checked when the program runs, and tested.
+ - That the codes mean what the comments say, and that the choices are right. This is as in `join`.
+ - That enough land was compared. A season with one pixel of common land has an area sown and a usual area, and no least share is asked.
+-- That good input is always accepted. In the tests nothing is refused.
++- That good input is always accepted. The contract allows any refusal. `build.sh` runs `edges.ml`, which has good input that has to be answered, and stops when an answer is wrong. This is a test and not a law.
+ - The page, which does not use this program.
+ - The tools: the Vox compiler and its packing, Z3 and the run-time system.
+ 
+@@ -73,7 +73,7 @@
+ - Chintamani, 114 watersheds, 2017 to 2025: none of 6,156 crop figures, 50,274 drought figures, 746,928 days of runoff and 480,168 numbers of the balance differs from the page's. The page's land parts come from `land.py`, so this also compares the parts made here with those. `layers.py` takes soil and slope through the same functions of `land.py`, so for these two the comparison is partly with itself. Chintamani has no missing data, so its common land is all land in each season.
+ - 180 random inputs with 946 watersheds and 8 to 16 maps: 7,258,617 figures against the second program of `join`, 422,155 of them missing. None differs. The land for the second program is added up in Python from the same pixels, and `area_sown.py` works out the area sown and the usual area. In 6,068 seasons the common land is less than all land, and in 2,933 of these there is some. The same script runs the examples of the rule, those of 2026 too, through the built program.
+ - `placement.py` looks up again, from the raw files and with its own reader, what the proof takes as given for Chintamani: which pixels are inside (260,333,541 values), the area of a pixel of each row (54,409), soil code and slope bin (28,925,949 each), rain (375,288) and evapotranspiration (26,676). None differs. It takes the position of the soil grid as given, and nothing here checks that.
+-- `edges.ml`: 12 inputs, such as a layer of another shape or an area for too few rows, are refused where they should be, and only there. Six more have 16 maps, to 2032: without a gap, with one in 2019, 2025 or 2032, with nothing sown in 2028, and without common land.
++- `edges.ml`, 32 lines, all right. Eight maps with a gap in 2019 have every crop figure, area, class and area without data as worked out by hand. Good input is answered for each number of maps from 8 to 80, for maps from no pixel to 40,000 in a row or a column, and with the values, the areas and the weather at the ends of their ranges. 12 inputs, such as a layer of another shape or an area for too few rows, are refused where they should be, and only there. Six have 16 maps, to 2032: without a gap, with one in 2019, 2025 or 2032, with nothing sown in 2028, and without common land. One has 80 maps, and one has 10,000 km2 of common land.
+ - `breaks.py`: Vox rejects all 81 mistakes. It accepts two that are in the definition, the code and the laws alike, that the season of 2026 needs data in 2025 and that a season after 2027 has no areas. `edges.ml` finds both.
+ - `build.sh` writes the statements of `without_gap`, `as_in_join` and `kharif_agrees` out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../source/emptied_laws.py) gives each of the 3 the result `true`, one at a time: the build finds every one.
+ - `refusals.py`: nine sets of files that do not belong together, such as years in another order or one byte of soil too few, stop the runner. A watershed without a pixel centre changes no other. Its crop and runoff figures are missing. It still gets drought classes, from the weather alone, because a missing share of sown land counts as no sign of drought.
+--- a/native/whole/build.sh	2026-12-29 21:05:35
++++ b/native/whole/build.sh	2026-12-29 21:07:45
+@@ -48,3 +48,5 @@
+ END
+ "$vox" -w -228 -O3 -c whole_contract.ml
+ "$vox" -O3 -I +unix unix.cmxa areas.cmx $(printf "%s\n" "${files[@]}" | sed "s/ml\$/cmx/") edges.ml -o edges
++# The contract allows any refusal, so these inputs show that good input is answered.
++./edges > edges.txt || { grep '^WRONG' edges.txt; echo "edges.ml: a wrong answer"; exit 1; }
+--- a/native/whole/edges.ml	2026-12-29 21:05:35
++++ b/native/whole/edges.ml	2026-12-29 21:07:45
+@@ -1,4 +1,5 @@
+-(* Input that has to be refused, what is still accepted beside it, and the area sown in seasons to 2032. *)
++(* Input that has to be answered, with literal figures for eight maps, input that has to be refused, what is accepted beside it, and the area
++   sown in seasons to 2096. build.sh runs this, because the contract of [Whole.run] allows any refusal. *)
+ let ints l : int iarray = Iarray.of_list l
+ let rows f h w = (Iarray.of_list : int iarray list -> int iarray iarray) (List.init h (fun r -> ints (List.init w (f r))))
+ let run ?(h = 2) ?(w = 2) ?(years = 9) ?(area = 1_000_000) ?(ground = h) ?(soil = rows (fun _ _ -> 2) h w)
+@@ -23,10 +24,46 @@
+   let ok = got = List.map (List.map (fun v -> if v < 0 then v else v * 1_000_000)) want in
+   if not ok then incr bad;
+   Printf.printf "%s %s%s\n" (if ok then "right" else "WRONG") name (if ok then "" else ": " ^ String.concat ", " (List.map (fun l -> String.concat " " (List.map string_of_int l)) got))
++(* Eight maps of two rows with pixels of 100 and 10 cm2, and every figure of the answer worked out by hand. The last pixel is outside. The
++   second one has no data in 2019, so the common land is 220 of 320 cm2 in each season, and 210 of it are sown, but in 2024 only 110.
++   There is no rain, VCI is severe and MAI moderate, so each week is of class 2, and of class 3 where the sown land is severe too. *)
++let eight () =
++  let usual = [8; 9; 10; 11; 6; -1] in
++  let maps = [usual; usual; [8; 0; 10; 11; 6; -1]; usual; usual; usual; usual; [9; 9; 10; 11; 6; -1]] in
++  let per n v = ints (List.init (8 * n) (fun _ -> v)) and layer v = rows (fun _ _ -> v) 2 3 in
++  let a = Whole.run (List.map ints maps) 3 (ints [100; 10]) (layer 2) (layer 10_000) (ints (List.init 1_097 (fun _ -> 40_000))) (ints (List.init 78 (fun _ -> 30_000)))
++    { rain = per 52 0; normal = per 52 5_000; spi = per 22 0; spi_known = per 22 1; vci = per 22 0; mai = per 22 6_000; onset = per 1 19 } in
++  let say name ok = if not ok then incr bad; Printf.printf "%s eight maps, %s\n" (if ok then "right" else "WRONG") name in
++  let years f = List.init 8 (fun j -> f (2017 + j)) and weeks n v = List.init n (fun _ -> v) in
++  say "are answered" (a.dry.read && a.dry.accepted && a.dry.crops.accepted && a.on.accepted && a.off.accepted);
++  say "the crops" (List.map (fun (f : Crops_spec.figures) -> [f.sown_area; f.kharif_area; f.crop_area; f.per_sown; f.share; f.per_largest]) a.dry.crops.figures
++    = years (function 2019 -> [-1; -1; -1; -1; -1; -1] | 2024 -> [310; 110; 430; 13_870; 10_000; 13_870] | _ -> [310; 210; 430; 13_870; 10_000; 13_870]));
++  say "the area sown and the usual area" (List.map (fun (d : Season_join.drought) -> d.season.sown, d.season.usual) a.dry.drought
++    = years (function 2024 -> 880, 1_580 | _ -> 1_680, 1_580));
++  say "the common land and all land" (List.map (fun (c : Pixel_spec.compared) -> c.common, c.land_) a.dry.compared = years (fun _ -> 220, 320));
++  say "the classes" (List.map (fun (d : Season_join.drought) -> d.labels, d.windows, d.dry_spell) a.dry.drought
++    = years (fun y -> let c = if y = 2024 then 3 else 2 in weeks 25 c, weeks 22 c, 25));
++  say "the land without data" (List.for_all (fun (w : Land_kernel.answer) -> w.balance.no_data = years (function 2019 -> 100 | _ -> 0)) [a.on; a.off])
++(* Good input at the ends of its ranges is answered, for each number of maps from 8 to 80 and each size of a map. *)
++let answered () =
++  let say name ok = if not ok then incr bad; Printf.printf "%s %s\n" (if ok then "right" else "WRONG") name in
++  let good ?(n = 8) ?(h = 2) ?(w = 3) ?(area = 1) ?(rain = 0) ?(normal = 5_000) ?(spi = 0) ?(known = 1) ?(vci = 0) ?(mai = 0) ?(onset = 19) value =
++    let per k v = ints (List.init (k * n) (fun _ -> v)) in let layer v = rows (fun _ _ -> v) h w in
++    let a = Whole.run (List.init n (fun j -> ints (List.init (h * w) (value j)))) w (ints (List.init h (fun _ -> area))) (layer 2) (layer 10_000) (ints (List.init 19 (fun _ -> 0)))
++      (ints [0]) { rain = per 52 rain; normal = per 52 normal; spi = per 22 spi; spi_known = per 22 known; vci = per 22 vci; mai = per 22 mai; onset = per 1 onset } in
++    a.dry.accepted && List.length a.dry.crops.figures = n && List.length a.dry.drought = n && List.length a.dry.compared = n && a.on.accepted && a.off.accepted in
++  let kinds = [| 8; 9; 10; 11; 6; 13; 1; 0; 14; 255; max_int; -1; min_int |] in let mixed j i = kinds.((j + i) mod 13) and crop _ _ = 8 in
++  say "each number of maps from 8 to 80 is answered" (List.for_all (fun k -> good ~n:(8 + k) mixed && good ~n:(8 + k) crop) (List.init 73 Fun.id));
++  say "maps of each size are answered" (List.for_all (fun (h, w) -> good ~h ~w mixed) [0, 0; 1, 1; 1, 2; 2, 1; 3, 3; 7, 5; 1, 40_000; 40_000, 1]);
++  say "a map of one value is answered" (List.for_all (fun v -> good (fun _ _ -> v)) (Array.to_list kinds));
++  say "the largest pixel is answered" (good ~area:2_000_000_000 mixed);
++  say "missing weather is answered" (good ~rain:(-1) ~normal:(-1) ~spi:(-1_000_000) ~known:0 ~vci:(-1) ~mai:(-1) ~onset:(-1) mixed);
++  say "the largest weather is answered" (good ~rain:1_000_000_000 ~normal:1_000_000_000 ~spi:1_000_000 ~vci:10_000 ~mai:100_000 ~onset:53 mixed)
+ let usual i = 8 + i mod 3
+ let same n v = List.init n (fun _ -> v)
+ let full = [24; 24; 4; 4] and less = [16; 16; 3; 4]
+ let () =
++  eight (); answered ();
+   check "good input" (run ()) true true;
+   check "weather that is not valid" (run ~onset:99 ()) false true;
+   check "7 years" (run ~years:7 ()) false true;

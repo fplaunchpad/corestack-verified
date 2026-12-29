@@ -1,6 +1,6 @@
 # The area sown in a season, and the usual area
 
-A drought class of a week uses, beside the weather, how much was sown. The area sown in kharif of a season is compared with the usual area, the mean of the eight years from 2017 to 2024. This page says which pixels are counted. [`whole`](whole/README.md), [`season`](season/README.md), [`grounded`](grounded/README.md), [`drought`](drought/README.md) and [`../whole`](../whole/README.md) follow it.
+A drought class of a week uses, beside the weather, how much was sown. The area sown in kharif of a season is compared with the usual area, the mean of the eight years from 2017 to 2024. This page says which pixels are counted. [`whole`](whole/README.md), [`season`](season/README.md), [`grounded`](grounded/README.md), [`drought`](drought/README.md), [`../whole`](../whole/README.md) and entry 58 of [`../completions`](../completions/rule.md) follow it.
 
 ## The rule
 
@@ -17,7 +17,7 @@ Both sides speak of the same pixels. So the usual area is not one figure of the 
 
 There is no least share of the land that has to be compared. A season with one pixel of common land has an area sown and a usual area, and rule 6 shows the reader that it is one pixel. Whether there should be a least share is open.
 
-With fewer than eight maps there is no usual area. Rule 5 does not speak of that case: drought is refused as a whole, with no season and no areas beside it. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
+With fewer than eight maps there is no usual area. Rule 5 does not speak of that case: drought is refused as a whole, with no season and no areas beside it. So it is when a watershed has more than 10,000 km2 in a year, or when a number of the weather is not valid. Entry 58 of `../completions` also gives no areas when more than 5,000 km2 of the common land are sown in one of the years. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
 
 An area sown or a usual area that is missing counts as no sign of drought, and so does a usual area of 0.
 
@@ -128,9 +128,11 @@ Both areas are known here. A usual area of 0 has no percent, so it is no sign of
 | The north third of each watershed, in 2019 alone | 38, of which 34 are of other years than 2019 |
 | The same third, in any one of the other seven years from 2017 to 2024 | 38 for each |
 | The same third, in 2025 alone | 1 |
-| A third of the pixels, scattered, in 2019 alone | 2 |
+| A third of the pixels, scattered, in 2019 alone | 0 to 3 in twelve random draws |
 | All but the south fiftieth of each watershed, in 2019 alone | 194 |
 
 So one cloudy year among the eight can move every season, and a gap in one place does more harm than as many pixels missing here and there.
+
+**A season is part of its own usual area.** This holds for the seasons of 2017 to 2024. A bad season lowers the area that it is compared with, so it is severe only at 72.4 percent of the mean of the other seven years or less, and not at 75. Moderate begins below 83.2 percent of that mean and not below 85. A season from 2025 is compared with all eight years and has the limits as they are written. In Chintamani 31 of the 912 seasons from 2017 to 2024 would have a worse level if each were left out of its own usual area, and none a better one. Whether it should be left out is a question for a hydrologist.
 
 **Which land the figures speak of.** The area sown is that of the common land and not of the watershed. The crop figures beside it use all land. So the two can differ for the same season.

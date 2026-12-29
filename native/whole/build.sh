@@ -40,7 +40,13 @@ let (kharif_agrees @ total) (maps : maps) (ground : Zone.areas) (j : {j : int | 
   {u : unit | alike maps j j r c}) @ total) :
     {u : unit | sown_area maps ground j = 8 * f.kharif_area} =
   Pixel_laws.kharif_agrees maps ground j m y f full here
+(* The condition of the three laws: the place is outside in both years, or has one of the classes 1 to 13 in both. *)
+let (alike_says @ total) (maps : maps) (j : int) (k : int) (r : int) (c : int) :
+    {u : unit | alike maps j k r c = (let a = code_at maps j r c in let b = code_at maps k r c in (a = 15 && b = 15) || (1 <= a && a <= 13 && 1 <= b && b <= 13))} =
+  alike_def maps j k r c; has_data_def (code_at maps j r c); has_data_def (code_at maps k r c)
 end
 END
 "$vox" -w -228 -O3 -c whole_contract.ml
 "$vox" -O3 -I +unix unix.cmxa areas.cmx $(printf "%s\n" "${files[@]}" | sed "s/ml\$/cmx/") edges.ml -o edges
+# The contract allows any refusal, so these inputs show that good input is answered.
+./edges > edges.txt || { grep '^WRONG' edges.txt; echo "edges.ml: a wrong answer"; exit 1; }

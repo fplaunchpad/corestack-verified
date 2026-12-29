@@ -11,7 +11,7 @@ The research question sets the order: can a small library of reusable specs keep
 ### To do
 - [ ] P2 (KC: later) Draft one page for the CoRE Stack team with the 20 faults that change published figures the most. The fork has more issues and pull requests than anyone will read.
 - [ ] P1 (KC) Plant [one set of mistakes](experiments/fixed_set/RULES.md) in every proof, so that the proofs can be compared. State: the rules are fixed, nothing has been run. Next: the pilot on five proofs, when the four running proofs are done.
-- [ ] P1 (KC agreed on 2026-12-29) Take the area sown and the usual area over the pixels with data in all the years compared: the eight years from 2017 and the year of the season. State: proved in `native/source` and `native/whole`, repaired after its first review (tag `area-sown-v2`). Open for KC: a least share of land that has to be compared, as one cloudy year among the eight can change the level of other seasons. Also in [native/completions](native/completions/rule.md). The same figures in Chintamani, which has no pixel without data. Next: the second review, with the change in completions.
+- [ ] P1 Answer the four questions about the [drought rules](native/source/DROUGHT_RULES.md): a least share of land that has to be compared, whether a season is part of its own usual area, missing measurements, and which SPI. Waits for: KC's mail to Anil and Aadi, and a hydrologist. State: the rule is proved and repaired after two reviews (tag `area-sown-v3`).
 - [ ] P1 (KC) Cover all of the science: the 351 calculations of the catalogue ([what counts, and the order](experiments/coverage/README.md)). State: 268 proved, 19 in part, 16 open, 48 that depend on satellite images or a classifier and can only be covered in part.
 - [ ] P1 (KC) Count the last two of the eleven open calculations that finished proofs can answer: 297, the type of rainfall, and 300, the advice on land use, with [watershed_texts](native/watershed_texts/README.md). Both were run beside CoRE Stack's code without a difference that matters ([leftovers](experiments/coverage/leftovers/README.md)). Waits for: the two reviews of that proof. 300 will be in part, as a script carries the sum of the crops. Later: one question that carries it, which would also complete 299.
 - [ ] P2 Close the calculations where a script carries a figure from one proved program to the next: 289, 294, 299, 317, 319, 320, 322, 324, 325, 326, 334, 335, 341. One joined program that reads the inputs of both, with one contract, would complete each. Look first for the few joins that complete the most.
@@ -40,18 +40,20 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Check the other new findings of the checklist test on Earth Engine, and draft issues for those that hold ([others.csv](experiments/checklist/others.csv)).
 - [ ] P2 Check each spec against past fixes: it should reject the code before a fix and accept the code after. State: done for runoff, cropping intensity and surface water. The local drought rules have had no fix.
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
+- [ ] P2 Pin or remove at least 25 laws of `native/source` and `native/cells` that no proof uses and no build states again; an emptied one would go unnoticed.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
 - Repair after the second review, and questions that go from the yearly figures to the sentence, so that more than 5 of its 18 calculations are answered in one step: [the figures in the texts of the watershed and tehsil reports](native/watershed_texts/README.md) ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
-- Second review of version 2 of the [drought rule](native/source/AREA_SOWN.md), and first reviews of the [arithmetic of one image](native/image_values/README.md) and of the [labels from images](native/image_labels/README.md).
+- Images: second review of [figures and months over dates](native/images/README.md), version 2; versions 2 of [averages in areas](native/image_areas/README.md), of the [arithmetic of one image](native/image_values/README.md) and of the [labels](native/image_labels/README.md); first versions of the [scores](native/image_scores/README.md) and of the fits.
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
 
 ### Done recently
+- [x] 2026-12-29 Counted the area sown and the usual area over the same pixels in all drought programs (tag `area-sown-v3`).
 - [x] 2026-12-28 Proved nine calculations of [the water use of a pixel](native/water_use/README.md) (tag `water-use-v3`).
 - [x] 2026-12-28 Proved seven calculations from [rain to wells](native/wells/README.md) (tag `wells-v3`).
 - [x] 2026-12-28 Proved eleven calculations of [land cover over the years](native/land_cover_years/README.md), versions 3 and 4 among them (tag `land-cover-years-v3`).

@@ -81,7 +81,10 @@ let () =
       (if 2017 + s = year then changed else rest)) (List.init 16 Fun.id) in
   let full = "percent 300 2400 10000 0 400 400" and less = "percent 200 1600 10000 0 300 400" in
   seasons 0 "" full full; seasons 2019 "0 9 10 8" less less; seasons 2025 "14 9 10 8" less full; seasons 2032 "8 9 10 0" less full;
-  seasons 2028 "9 9 9 9" "percent 0 2400 0 2 400 400" full
+  seasons 2028 "9 9 9 9" "percent 0 2400 0 2 400 400" full;
+  (* 40 maps, so to 2056. In the last year a third of the usual land is sown. *)
+  let forty s = is (say "sown 40 %d 1 4 100 %s" s (String.concat " " (List.init 40 (fun j -> if j = 39 then "9 9 10 9" else "8 9 10 8")))) in
+  List.iter (fun s -> forty s full) (List.init 39 Fun.id); forty 39 "percent 100 2400 3333 2 400 400"
 
 (* 7. Every class of Dynamic World on every soil. *)
 let () =

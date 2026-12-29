@@ -153,7 +153,7 @@ let (land_limits @ total) (sown : Drought_spec.extent) (usual : Drought_spec.ext
       && (1 <= m) = (0 <= sown && 0 < usual && Bigint.( < ) a (Bigint.mul 85Z (Bigint.of_int usual))) && 0 <= m && m <= 2} =
   Drought_spec.sown_level_def sown usual
 
-(* A year that is too large has more than 10,000 km2 of sown land: a square kilometre is 1,000,000 m2, and a square metre 10,000
+(* A year that is too large has more than 10,000 km2 of land inside, with data or without: a square kilometre is 1,000,000 m2, and a square metre 10,000
    cm2. *)
 let[@def] says_large (i : Classes_spec.input) (j : int) =
   match Classes_spec.map_at i.maps j with

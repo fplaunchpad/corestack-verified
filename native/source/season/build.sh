@@ -46,6 +46,11 @@ let (sown_and_compared @ total) (i : Classes_spec.input) (f : {f : Classes_spec.
       then -1 else 8 * sown j) && d.season.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 + sown 4 + sown 5 + sown 6 + sown
       7) | _ -> false} =
   Season_meaning.sown_and_compared i f j
+let (land_limits @ total) (sown : Drought_spec.extent) (usual : Drought_spec.extent) :
+    {u : unit | let m : int = Drought_spec.sown_level sown usual in let a : Bigint.t = Bigint.mul 100Z (Bigint.of_int sown) in
+      (m = 2) = (0 <= sown && 0 < usual && Bigint.( <= ) a (Bigint.mul 75Z (Bigint.of_int usual)))
+      && (1 <= m) = (0 <= sown && 0 < usual && Bigint.( < ) a (Bigint.mul 85Z (Bigint.of_int usual))) && 0 <= m && m <= 2} =
+  Season_meaning.land_limits sown usual
 end
 END
 "$vox" -w -228 -O3 -c season_contract.ml

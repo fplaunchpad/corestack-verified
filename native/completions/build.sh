@@ -112,6 +112,11 @@ let (no_gap_says @ total) (i : {i : input | accepted i}) (j : {j : int | 0 <= j 
     {u : unit | part_area i Common = part_area i All && (let m = Iarray.Refined.get i.maps j in sown i j = area (Three (8, 10, 11)) { values = m;
       ground = i.ground } (Iarray.length m))} =
   Sown_percent.no_gap_says i j full
+(* The conditions of the last two laws. *)
+let (same_crops_says @ total) (i : input) (h : input) (j : int) (r : int) (k : int) :
+    {u : unit | same_crops i h j r k = (is_common i r k = is_common h r k && (not (is_common i r k) || is_kharif (value_at i j r k) = is_kharif (value_at h j r k)))} =
+  same_crops_def i h j r k
+let (has_no_gap_says @ total) (i : input) (r : int) (k : int) : {u : unit | has_no_gap i r k = (value_at i i.season r k < 0 || is_common i r k)} = has_no_gap_def i r k
 end
 module Curve_number_says = struct
 open Values

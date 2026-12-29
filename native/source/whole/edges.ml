@@ -202,5 +202,22 @@ let () =
   sown "one without data in 2032 leaves the season of 2032" (missing ~n:16 15 (fun i -> i = 9) 0) (same 15 full @ [less]);
   sown "nothing sown in 2028" (missing ~n:16 11 (fun _ -> true) 9) (same 11 full @ [[0; 48; 12; 12]] @ same 4 full);
   sown "nothing sown in 2024 lowers the usual area" (missing 7 (fun _ -> true) 1) (same 7 [48; 42; 12; 12] @ [[0; 42; 12; 12]; [48; 42; 12; 12]]);
+  sown "80 maps, the most, and nothing sown in the last year" (missing ~n:80 79 (fun _ -> true) 9) (same 79 full @ [[0; 48; 12; 12]]);
+  (* 250 pixels in each of 200 rows, all with class 8 and 2 * 10^9 cm2, are 10,000 km2, the most of a year. 159 x 159 are 5,056.2 km2. One more
+     row with pixels of 1 cm2 is too much. The water is
+     refused from 200 km2 on and is not looked at. *)
+  let wide_land h w last = let grid : frame = { left = at 0; top = at 100; wide = Fraction (1, 1000); high = Fraction (1, 1000) } in
+    let east = Fraction (w, 1_000) and south = Fraction (10_000 - h, 1_000) in
+    run ~outline:[[[at 0, at 100; east, at 100; east, south; at 0, south]]] ~climate:(climate ~years:8 ())
+      ~covers:(List.init 8 (fun j : cover -> { year = 2017 + j; frame = grid; raster = { across = w; down = h; bytes = String.make (h * w) '\008' } }))
+      ~ground:{ frame = grid; first = 0; cm2 = ints (List.init h (fun r -> if r = h - 1 then last else 2_000_000_000)) } () in
+  let given name h w cm2 = match wide_land h w 2_000_000_000 with
+    | Figures { dry = Some d; no_dry = None; _ } ->
+      say name (List.length d.drought = 8 && List.for_all (fun (d : Season_join.drought) -> d.season.sown = 8 * cm2 && d.season.usual = 8 * cm2) d.drought
+        && List.length d.compared = 8 && List.for_all (fun (c : Pixel_spec.compared) -> c.common = cm2 && c.land_ = cm2) d.compared) (string_of_int cm2)
+    | a -> say name false (show a) in
+  given "drought of 5,056.2 km2" 159 159 50_562_000_000_000; given "drought of 10,000 km2" 200 250 100_000_000_000_000;
+  (match wide_land 201 250 1 with
+   | Figures { dry = None; no_dry = Some (Zone 7); _ } -> say "250 cm2 more is refused" true "zone 7" | a -> say "250 cm2 more is refused" false (show a));
   if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
   exit (min !bad 1)

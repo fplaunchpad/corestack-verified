@@ -88,6 +88,32 @@ let (compared_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figu
       a.common && z.sown = (if a.common = 0 then -1 else 8 * sown j) && z.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 +
       sown 4 + sown 5 + sown 6 + sown 7) | _ -> false} =
   Source_facts.compared_figure i cm2 f d j
+let (season_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figures) (d : dry)
+    (j : {j : int | 0 <= j && j < years_of i.covers
+      && figures_right i cm2 f && f.dry === Some d}) (w : {w : int | 0 <= w && w < 25}) :
+    {u : unit | let x = i.climate.weather in let s = scene_of i in
+      match drought_at d.drought j with
+      | None -> false
+      | Some d ->
+        let z : Drought_spec.season = d.season in
+        d.ok && z.onset = Season_spec.onset_of (Join_spec.cell x.onset j)
+        && Join_spec.cell z.rain w = Join_spec.cell x.rain (52 * j + 18 + w)
+          && Join_spec.cell z.normal w = Join_spec.cell x.normal (52 * j + 18 + w)
+        && (22 <= w || (Join_spec.cell z.vci w = Join_spec.cell x.vci (22 * j + w)
+          && Join_spec.cell z.mai w = Join_spec.cell x.mai (22 * j + w)
+          && Join_spec.cell z.spi w = (if Join_spec.cell x.spi_known (22 * j + w) = 1
+            then Season_spec.milli (Join_spec.cell x.spi (22 * j + w))
+             else -1_000_000)))
+        && z.sown = sown_area s cm2 j && z.usual = usual_area s cm2 j && 8 <= years_of i.covers} =
+  Source_facts.season_figure i cm2 f d j w
+end
+module Source_meaning_says = struct
+let (drought_levels @ total) (x : {x : int | 0 <= x && x <= 10_000}) (sown : {a : int | 0 <= a && a <= 100_000_000_000_000_000}) (usual : {a : int | 0 < a
+  && a <= 100_000_000_000_000_000}) :
+    {u : unit | (Drought_spec.vci_level x = 2) = (x < 4_000) && (1 <= Drought_spec.vci_level x) = (x < 6_000) && (Drought_spec.mai_level x = 2) = (x <= 5_000)
+      && (1 <= Drought_spec.mai_level x) = (x <= 7_500) && (Drought_spec.sown_level sown usual = 2) = (4 * sown <= 3 * usual)
+      && (1 <= Drought_spec.sown_level sown usual) = (4 * sown <= 3 * usual || 20 * sown < 17 * usual)} =
+  Source_meaning.drought_levels x sown usual
 end
 END
 "$vox" -w -228 -O3 -c source_contract.ml
