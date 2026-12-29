@@ -51,7 +51,7 @@ Tried to refute: the 114 watersheds of Chintamani all have an area, so nothing i
 10 x 300 m   order 0
 ```
 
-Of the 2,676 bodies of Chintamani 23 to 30 have no centre and no margin, by the place of the grid, the largest with 1,842 m². This ran on a stand-in that takes a pixel when its centre is inside, as we read the documentation of Earth Engine for a largest value. If Earth Engine takes touched pixels as well, there is no fault. The local code takes them. [#995](https://github.com/fplaunchpad/core-stack-backend/issues/995) is about order and catchment that contradict each other, which is another matter.
+Of the 2,676 bodies of Chintamani some 15 to 31 have no centre and no margin, by the place of the grid. The largest has 1,643 to 8,598 m², a long and narrow one. This ran on a stand-in that takes a pixel when its centre is inside, as we read the documentation of Earth Engine for a largest value. If Earth Engine takes touched pixels as well, there is no fault. The local code takes them. [#995](https://github.com/fplaunchpad/core-stack-backend/issues/995) is about order and catchment that contradict each other, which is another matter.
 
 ### 5. A fire at the border of a watershed is no fire day
 

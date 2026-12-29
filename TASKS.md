@@ -45,7 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Second review: [shapes of water bodies, and what is joined to them](native/shapes/README.md), 9 calculations, proved.
+- Repair after the second review: [shapes of water bodies, and what is joined to them](native/shapes/README.md), 9 calculations, proved.
 - Repair after the first review: [the figures in the texts of the watershed and tehsil reports](native/watershed_texts/README.md) ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
 
 ### Waiting on others

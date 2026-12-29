@@ -1,0 +1,64 @@
+--- a/native/shapes/README.md
++++ b/native/shapes/README.md
+@@ -146,7 +146,7 @@
+ 
+ - [run.ml](run.ml), which opens, reads and writes: held to a checksum by `build.sh`: `runner_test.py`, 392 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for both, names such as `a.csv` and `-`, settings of the caller, a byte order mark, 270,000,000 bytes to read and as many given out, a full stack and standard error closed.
+ - Time, stack and memory, of which the proofs say nothing.
+-- `examples.py`: 289 lines, with all examples of the rule, the limits on both sides, neighbours in the order of the refusals in one question, borders, corners and margins.
++- `examples.py`: 302 lines, with all examples of the rule, the limits on both sides, neighbours in the order of the refusals in one question, borders, corners and margins.
+ - [against_reference.py](against_reference.py) asks a [second program](../../reference/shapes/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number, text, outline and reason: 36,000 questions, no difference. It sees all of 34 mistakes planted in a copy of the second program. Lists that are too long are not compared.
+ - `model.py`, the rule once more in Python by another way for areas: 10,000 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading.
+ - `effects.py` changes each of 588 numbers of 11 questions alone. Those that never lead to another answer are listed there with the reason.
+--- a/native/shapes/build.sh
++++ b/native/shapes/build.sh
+@@ -91,7 +91,7 @@
+ while IFS= read -r line; do
+   known=${line%% *}; file=${line#* }; sum=$(shasum -a 256 "$here/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }
+ done <<END
+-dfcdb3b10869edaec786964f09160313ab7ba02c2d3315d7f36ce8fb6b6f52e7 examples.py
++90d5dee1f97e238b84704ab26bf02fb1263423f8c3569f1a8b378d03ee574b4c examples.py
+ 5df43d932726219bb5ce618a99890718106740a968350d2a0d4268774c480219 effects.py
+ 0cad74936ee34e26688b3d009877891802dad1bb1e96de32831fae33e5303a6e runner_test.py
+ 68b52a67996e23a15a86b5c93b399fb0320d4a678e65cbe1bb7e41d65fc87109 model.py
+@@ -288,6 +288,18 @@
+     {w : Sort_laws.height_spot | 0Z < w.n_ && (Plain.by_odd (Shape_spec.outline_times w.n_ o) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges o))
+       && (Plain.by_odd (Shape_spec.outline_times w.n_ p) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges p))} =
+   let w = Common_laws.point_in_common o p in ghost_ (Common_laws.belongs_at_def o w; Common_laws.belongs_at_def p w); w
++(* When an edge of the one shares a point with an edge of the other, or an edge of the one begins at a point that belongs to the other, they touch: in whatever part or ring that edge is. *)
++let (one_edge @ total) (d : Shape_spec.edge) (e : {e : Shape_spec.edge | Parity_laws.same_edge d e}) : {u : unit | d === e} = ()
++let rec (corner_found @ total) (k : Shape_spec.edge list) (o : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge k e && Shape_spec.belongs o e.a.x e.a.y}) : {u : unit | Shape_spec.corner_in k o} =
++  Parity_laws.has_edge_def k e; Shape_spec.corner_in_def k o; match k with [] -> () | d :: rest -> if Parity_laws.same_edge d e then one_edge d e else corner_found rest o e
++let rec (edge_met @ total) (e : Shape_spec.edge) (l : Shape_spec.edge list) (f : {f : Shape_spec.edge | Parity_laws.has_edge l f && Shape_spec.share_point e f}) : {u : unit | Shape_spec.meets_one e l} =
++  Parity_laws.has_edge_def l f; Shape_spec.meets_one_def e l; match l with [] -> () | d :: rest -> if Parity_laws.same_edge d f then one_edge d f else edge_met e rest f
++let rec (edge_found @ total) (k : Shape_spec.edge list) (l : Shape_spec.edge list) (e : {e : Shape_spec.edge | Parity_laws.has_edge k e}) (f : {f : Shape_spec.edge | Parity_laws.has_edge l f && Shape_spec.share_point e f}) : {u : unit | Shape_spec.edges_meet k l} =
++  Parity_laws.has_edge_def k e; Shape_spec.edges_meet_def k l; match k with [] -> () | d :: rest -> if Parity_laws.same_edge d e then begin one_edge d e; edge_met e l f end else edge_found rest l e f
++let (touch_by_edge @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges o) e}) (f : {f : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges p) f && Shape_spec.share_point e f}) :
++    {u : unit | Shape_spec.touches o p} = Shape_spec.touches_def o p; edge_found (Shape_spec.all_edges o) (Shape_spec.all_edges p) e f
++let (touch_by_corner @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges o) e && Shape_spec.belongs p e.a.x e.a.y}) :
++    {u : unit | Shape_spec.touches o p && Shape_spec.touches p o} = Shape_spec.touches_def o p; Shape_spec.touches_def p o; corner_found (Shape_spec.all_edges o) p e
+ (* The area of the cell between two sides and the heights a / q and b / q adds up when it is cut at a height, and is that of no smaller and no larger rectangle: only
+    the sum of thinner and thinner rectangles is so. The width at a height is w.rise e.rise q times the way from the one side to the other. *)
+ let (cell_from_sides @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : Bigint.t) (a : Bigint.t) (b : Bigint.t) :
+--- a/native/shapes/examples.py
++++ b/native/shapes/examples.py
+@@ -136,6 +136,20 @@
+ put('7.4', repair('odd', K, K, L[0] + P[0], []), [0, 7 * HA, 0, 0, 1]); chain = [sq2(6, 0), sq2(0, 0), sq2(3, 0)], [sq2(1.5, 0), sq2(4.5, 0)]; put('7.7', merge('area', 'groups', *chain), lines([([1, 2, 3], [1, 2])], [], *chain)); put('7.7, each', merge('area', 'each', *chain), lines([([1], [2]), ([2], [1]), ([3], [1, 2])], [1, 2], *chain))
+ put('7, corner of a pond', merge('touch', 'each', [[]], [[], out]), '71'); put('7, corner of a body', merge('touch', 'each', [out], []), '71')
+ 
++# {1 More of each}
++# A ring in a hole is land again, in all three questions that ask whether a point is in an outline.
++nest = [up(M, box(0, 0, 60, 90), box(5, 5, 55, 85), box(10, 10, 50, 80))]; put('a ring in a hole, pixels', body('centre', nest, 5000), map_(6, 6, 6)); put('a ring in a hole, points', repair('odd', K, K, nest, [(30 * M, 45 * M), (7 * M, 45 * M), (2 * M, 45 * M)]), [0, 42_000_000, 0, 0, 0, 1, 0, 1])
++put('a ring in a hole, a point of the census', records('zero', 'first', 0, [], [], [(nest, 1, [])], [(30 * M, 45 * M, K, K, 1, []), (7 * M, 45 * M, K, K, 1, [])]), kept([1, 0], [1]))
++# Of an outline with parts only the second, or a second ring, is where the other outline is, and no edges meet.
++apart = [up(T, box(30, 0, 31, 1)), up(T, box(4, 4, 5, 5))]; put('5, only the second part is within', places('touch', [apart, sq], [('w', sq), ('v', apart)], N), ids(('w_v_0', 2), ('w_v_1', 2)))
++put('7, only the second part is within', merge('touch', 'each', [sq], [apart]), lines([([1], [1])], [], [sq], [apart]))
++# A pond that three bodies meet, and a chain whose pairs come in the wrong order.
++three = [one(T, 0, 0, 1, 1), one(T, 2, 0, 3, 1), one(T, 4, 0, 5, 1)], [one(T, 0, 0, 5, 1)]; put('7, a pond in three lines', merge('area', 'each', *three), lines([([1], [1]), ([2], [1]), ([3], [1])], [1], *three))
++row = [one(T, 4 * k, 0, 4 * k + 2, 1) for k in range(12)], [one(T, 4 * k + 1, 0, 4 * k + 5, 1) for k in range(11)]; row = [row[0][0], *row[0][:0:-1]], row[1]; put('7, a long chain', merge('area', 'groups', *row), lines([(range(1, 13), range(1, 12))], [], *row))
++for i, m in enumerate((lambda m: two(m, NONE), lambda m: two(NONE, m))): put(f'map {i + 1}, the second row without a pixel', m((0, 0, 1, 1, [[N], []])), '46'); put(f'map {i + 1}, a row without a pixel between others', m((0, 0, 1, 1, [[N], [], [N]])), '46')
++put('6, in a large body and far from its edges', records('zero', 'first', 90_000, [], [], [(one(M, 0, 0, 1000, 1000), 1, [])], [(500 * M, 500 * M, K, K, 1, [])]), kept([1], [1]))
++put('2, a hole that goes round nothing', repair('side', K, K, [up(T, box(0, 0, 4, 4), [(1, 1), (3, 3), (3, 1), (1, 3)])], [(1_200 * 10 ** 9, 2 * T), (2_800 * 10 ** 9, 2 * T)]), [0, 15 * HA, 0, HA, 0, 1, 0])
++
+ # {1 Lines}
+ put('no number', '2 a', '1'); put('a bare minus', '3 0 0 0 -', '1'); put('a plus', '+3 0 0 0', '1'); put('nothing', '', '2'); put('section 1', '1', '2'); put('section 8', '8 0 0 0', '2'); put('one number too many', '3 0 0 0 0', '2'); put('one too few', '3 0 0', '2'); put('a count below 0', '3 0 0 -1', '2'); put('zeros in front and tabs', '03\t00  -0 000', '0 0')
+ def check(run):
