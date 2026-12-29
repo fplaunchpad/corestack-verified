@@ -9,6 +9,8 @@ ALIKE: each mistake of BOTH and SHARED once more. When the second statement has 
 the place of the fast code and without proofs. examples.py has to find it by an answer worked out by hand. UNSEEN names those that change no answer.
 LIMITS: each number in the refusals one higher and one lower, which examples.py or runner_test.py has to find too. TOO_LARGE names those that no test can reach.
 TESTS: in the definition and the code, and the program is built without proofs. The test that is named has to find it.
+HELD: alike in the definition, the code and the second statement, or in what they share. All other files are taken as proved, and the file that is named has
+to fail: a law that holds without the equations of words.ml.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, a changed shared file, or another compiler or solver, in a copy
 of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 SAME: a change that is no mistake. Every proof has to hold.
@@ -106,16 +108,26 @@ RUN = {
  'a mark at the start is passed over': u((READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')), 'a table gets commas': u((READ, READ + ' let s = if Filename.check_suffix file ".csv" then s ^ "\\n" ^ s else s in')), 'a setting of the caller counts': u((READ, READ + ' let s = if Sys.getenv_opt "DEBUG" <> None then "" else s in')), '256 MB are read': u((READ, READ + ' let s = String.sub s 0 (min (String.length s) 268_435_456) in')),
  'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a message that cannot be given': u(('try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')), 'large files are cut': u((READ, READ + ' let s = if String.length s > 5_000_000 then String.sub s 0 5_000_000 else s in')),
 }
+JOINED = lambda a, b: j(a + ' grown_sum', b + ' grown_sum') + qj(a + ' quick_sum', b + ' quick_sum') + pj(a + ' amount (lines_after', b + ' amount (lines_after')
 TESTS = {  # what build.sh has besides the proofs
  'long rows are cut': ('runner_test', qs('type sided = {', 'let rec some (n : int) (l : side list) : side list = match l with [] -> [] | e :: rest -> if Stdlib.( = ) n 0 then [] else e :: some (Stdlib.( - ) n 1) rest\ntype sided = {') + qs('let l = outline_sides 0Z 1Z o [] in match', 'let l = some 9_000 (outline_sides 0Z 1Z o []) in match'), 'corners'), 'column 599 is passed over': ('runner_test', g('is_enough side least_ shared then', 'is_enough side least_ shared && i <> 599Z then') + qg('if quick_enough side least_ l sum then', 'if quick_enough side least_ l sum && i <> 599Z then'), 'kept'),
  'line 1,000 of a key is lost': ('runner_test', qj('Node (k, p, x :: found, many + 1Z, a, b)', '(if many = 999Z then Node (k, p, found, many + 1Z, a, b) else Node (k, p, x :: found, many + 1Z, a, b))'), 'both sides'), 'keys with one mark are one': ('runner_test', qj('let[@def] mark (n : letters) : t = mark_from 5_381Z n', 'let[@def] mark (n : letters) : t = mark_from 5_381Z n mod 1_000Z') + qj('if m = p && same_text n k then found', 'if m = p then found') + qj('if m = p && same_text n k then Node', 'if m = p then Node'), 'four tables'), 'soil value 900,000 is missing': ('runner_test', l('one_if (soil_case land_ v c = k)', 'one_if (soil_case land_ v c = k && (match v with None -> true | Some w -> w <> 6_127_100_000Z))'), 'soil'),
  'the weights are forgotten': ('effects', rd('let v = { day; ndvi; weight } :: later', 'let v = { day; ndvi; weight = None } :: later')), 'latest is forgotten': ('effects', rd('latest = (c = 1Z)', 'latest = true')), 'the least number of days is forgotten': ('effects', rd('Fires (years, least_days, pixels)', 'Fires (years, 0Z, pixels)')),
+ # Each of these is made alike in the definition, the code and the second statement.
+ 'a whole pixel more than over in large cells': ('runner_test', l('over * b < 1_000Z * a', '(if b <= 100_000Z then over * b < 1_000Z * a else over * b + 1_000Z <= 1_000Z * a)') + pn('0Z < 1_000Z * a - over * b)', '(if b <= 100_000Z then 0Z < 1_000Z * a - over * b else 1_000Z <= 1_000Z * a - over * b))'), 'are crops'), 'more than a whole pixel over in large cells': ('runner_test', l('over * b < 1_000Z * a', 'over * b + (if b <= 100_000Z then 0Z else 1_000Z) < 1_000Z * a') + pn('0Z < 1_000Z * a - over * b)', '(if b <= 100_000Z then 0Z else 1_000Z) < 1_000Z * a - over * b)'), 'are crops'),
+ '10,000,000 lines are too many': ('runner_test', JOINED('10_000_000Z <', '10_000_000Z <='), 'then none'), '10,000,001 lines are allowed': ('runner_test', JOINED('10_000_000Z <', '10_000_001Z <'), 'then none'),
+}
+# The file whose law has to fail, and the change.
+HELD = {
+ 'lines that meet none are not counted for Large': ('few_laws', j('if k = 0Z && outer then 1Z else k', 'k') + qj('how_many n m tree in if k = 0Z && outer then 1Z else k', 'how_many n m tree in k') + pj('10_000_000Z < amount (lines_after stays first', '10_000_000Z < amount (lines_after false first')), '10,000,001 lines are allowed after a table': ('few_laws', JOINED('10_000_000Z <', '10_000_001Z <')),
+ 'the last cell has no area': ('contract', c('let more = both_sum rest in if in_both c then', 'let more = both_sum rest in if in_both c && (match rest with [] -> false | _ -> true) then')),
+ 'the first cell has no area': ('contract', c('= both_sum (cells_of_both o p)', '= (match cells_of_both o p with [] -> nothing () | _ :: rest -> both_sum rest)')),
 }
 # The definition runs in the place of the code that is proved to give the same, from the bytes of IN to those of OUT.
 SLOW = [('run', "let rec go (p : {p : Program.standing | Program.is_place (Vox_string_view.contents s) p}) = match Program.next s p with\n    | Program.Done -> ()\n    | Program.Piece (t, later) -> List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in\n  go (Program.first s); b",
          "List.iter (fun v -> Buffer.add_char b (Char.chr v)) (Text_spec.together (Text_spec.output (Iarray.init (String.length s) (fun i -> s.[i])))); b")]
-# These change no answer, so no example can find them. No height lies on a level side, so it is in no cell. The area of a pixel is the same when b and d change places. Without the lines that
-# meet none, more than 10,000,000 lines are not refused, and the wrong answer is too large to be written.
+# These change no answer, so no example can find them. No height lies on a level side, so it is in no cell. The area of a pixel is the same when b and d change places. Lines that meet none
+# matter for Large only in a table that is too large for an example: HELD has this mistake.
 UNSEEN = {'lines that meet none are not counted', 'level sides are upright', 'two numbers of the grid are swapped'}
 ALIKE = {n: ('examples', c + SLOW) for n, c in {**BOTH, **SHARED}.items() if n not in UNSEEN}
 # A question at one of these limits has more numbers than a test can hold. The equations of words.ml and the reasons of plain_*.ml have them once more.
@@ -165,7 +177,7 @@ BUILD = {
  'a module in front of the program': (D + 'plain.ml', ('end', INNER), 'a file of the proof holds a module'), 'a module with another name': (D + 'quick.ml', ('end', '\nmodule Other = struct let[@def] one () = 1 end\n'), 'a file of the proof holds a module'), 'a file that is a module of the compiler': (ORDER, ('same_laws\n', 'same_laws\nbigint\n'), 'bigint has the name of a module of the compiler', listed('bigint') | dict(files={D + 'bigint.ml': ''})), 'two files with one name': (ORDER, ('same_laws\n', 'same_laws\nmaps_spec\n'), 'two files have one name', listed('maps_spec') | dict(files={D + 'maps_spec.ml': ''})),
  # The right program stands inside whole_laws.ml, and the file program.ml gives an 8 in front of each number. The checks for modules are off.
  'a wrong program behind a right one': (V, ('module View = Vox_string_view\n', 'module View = Vox_string_view\n' + INNER), CONTRACT, dict(also=[(D + 'build.sh', 'then echo "a file of the proof holds a module"; exit 1; fi', 'then :; fi'), (D + 'program.ml', None, WRONG)])),
- 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another compiler with a blank behind its name': (ORDER, '', 'a path with other signs', dict(files={'fake/ocamlopt ': '#!/bin/sh\nexit 0\n'}, link='fake/ocamlopt', env={'VOX': '{dir}/fake/ocamlopt '})),
+ 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another library of the compiler': (D + 'build.sh', ('where=$("$VOX" -where || true)', 'where=$native/../lib'), '/native/../lib ', dict(files={'lib/stdlib.a': 'another'})), 'another compiler with a blank behind its name': (ORDER, '', 'a path with other signs', dict(files={'fake/ocamlopt ': '#!/bin/sh\nexit 0\n'}, link='fake/ocamlopt', env={'VOX': '{dir}/fake/ocamlopt '})),
  'another solver': (ORDER, '', OTHER, dict(files={'fake/z3': YES}, also=[(D + 'build.sh', 'path=/opt/homebrew/bin:', 'path=$PWD/fake:/opt/homebrew/bin:')])), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER), 'another interpreter': (ORDER, '', OTHER, dict(files={'fake/python': '#!/bin/sh\necho "0 not allowed"\n'}, env={'PYTHON': '{dir}/fake/python'})),
  # A solver that says yes to everything, checksums that are right whatever the file is, and a law that is false.
  'a solver and a shasum in PATH, and a false law': (Q, ('end', LIE), 'File "point_laws.ml"', dict(files={'fake/z3': YES, 'fake/shasum': SUMS}, env={'PATH': '{dir}/fake:/opt/homebrew/bin:/usr/bin:/bin'})),
@@ -233,6 +245,9 @@ def tested(kind, name, changes):
     with ONE if test == 'runner_test' else contextlib.nullcontext(): c = subprocess.run(command, capture_output=True, text=True)
     shutil.rmtree(dir); said = c.stdout.strip().split('\n')
     return c.returncode == 1 and 'Traceback' not in c.stderr, f'{test}.py: {said[-1] if test == "examples" else ""} {said[0][:90]}' if c.returncode else 'NOT FOUND'
+def held(kind, name, changes):
+    law, changes = changes; dir = folder(kind, name); again = copied(dir, altered(name, changes)); again = again[:again.index(law) + 1]; c = compiled(dir, again, [m for m in again if m != law]); shutil.rmtree(dir)
+    return bool(c) and c[0] == law and any(w in c[2] for w in PROOF), f'Vox, {c[0]} line {"".join(c[1])}: {c[2][:80]}' if c else 'NOT REJECTED'
 def control(kind, name, changes):
     found, why = tested(kind, name, changes); return not found and why == 'NOT FOUND', 'nothing is found' if why == 'NOT FOUND' else why
 def build(kind, name, change):
@@ -258,7 +273,7 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('SHARED', SHARED, proof), ('CODE', CODE, proof), ('LOOSE', LOOSE, proof), ('SAME', SAME, proof), ('RUN', RUN, tested), ('CONTROL', {'no mistake': ('examples', SLOW)}, control), ('ALIKE', ALIKE, tested), ('LIMITS', LIMITS, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build))
+    kinds = (('BOTH', BOTH, proof), ('SHARED', SHARED, proof), ('CODE', CODE, proof), ('LOOSE', LOOSE, proof), ('SAME', SAME, proof), ('RUN', RUN, tested), ('CONTROL', {'no mistake': ('examples', SLOW)}, control), ('ALIKE', ALIKE, tested), ('LIMITS', LIMITS, tested), ('TESTS', TESTS, tested), ('HELD', HELD, held), ('BUILD', BUILD, build))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work: f is build or altered(n, c[1] if isinstance(c, tuple) else c)  # every text to change is there: seen before the first run
     if len({(k, re.sub(r'\W+', '_', n)) for _, k, n, _ in work}) < len(work): sys.exit('two mistakes would have one folder')

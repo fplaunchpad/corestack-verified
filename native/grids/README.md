@@ -5,8 +5,8 @@ The [rule](../../experiments/coverage/shapes/rule_2.md) in Vox, sections 2 to 12
 All eleven sections are **one program and one proof**, one question per line. No section became so large that it needed a program of its own.
 
 ```
-native/grids/build.sh     # proves everything, links the runner and tests it, about 4 minutes
-native/grids/breaks.py    # deliberate mistakes, two at a time, about 46 minutes
+native/grids/build.sh     # proves everything, links the runner and tests it, about 5 minutes
+native/grids/breaks.py    # deliberate mistakes, two at a time, about 48 minutes
 ```
 
 Run `build.sh` by its name, not as an argument of a shell: its first line keeps functions of the shell and `BASH_ENV` out.
@@ -96,13 +96,14 @@ What an outline and a square share is worked out from **cells** in both statemen
 
 - `one_cell`: a point is in at most one cell. `all_of_cell`: the points of a cell are all in the outline and the square, or none is, and its area counts exactly in the first case. `no_cell`: a point in no cell is not in both, or it is on one of the lines of `lines_of_both`, and `true_lines` says that each of these is a true line and not the whole plane.
 - `cell_areas`, `areas_of_both`: the area of a cell is half the sum of its widths at the bottom and the top times its height, and is not below 0. `added_right`: areas are added as fractions.
+- `shared_is`, `sum_none`, `sum_one_more`: the area that two outlines share is the sum of those of the cells in both.
 - `rectangle_is`: the points of a square. `square_there`, `squares_apart`: each point of the shape is in one of the squares of its grid, and only in one.
 
 That the area between two level lines and two straight sides is that of the trapezium, that finitely many lines have no area, and that areas of cells may be added, is **not proved in Vox**: Vox has no areas of the plane. `left` is measured against what the frame shares with the shape. That this is the sum over all squares is not proved either; it is plane geometry.
 
 ### Other laws of the contract
 
-`division` and `one_quotient`: what `/` and `mod` give, for each divisor above 0; `nearest_is`; `none_given` and `first_given`, the first reason that holds; `cuts_right`, the cuts grow and the labels give each value its own, and `no_other_cuts`, there is no other way to write this, so also no shorter one; `gradient_is`, the two inequalities of the rule; `largest_divides`, lowest terms. The laws `any_...` make a thing of each type from any parts, so no type leaves something out, and `all_questions`, `no_pixels`, `one_pixel_more`, `one_letter_more`, `no_character`, `one_line_more`, `tables_are_asked`, `slopes_are_asked` and their like say what is a question. `is_asked` and `only_asked` say that a line is one exactly when it is what `asked` writes for one.
+`division` and `one_quotient`: what `/` and `mod` give, for each divisor above 0; `nearest_is`; `none_given` and `first_given`, the first reason that holds; `cuts_right`, the cuts grow and the labels give each value its own, and `no_other_cuts`, there is no other way to write this, so also no shorter one; `few_lines`, a joined table that is not refused has at most 10,000,000 lines after each of its tables, with those that met none among them; `gradient_is`, the two inequalities of the rule; `largest_divides`, lowest terms. The laws `any_...` make a thing of each type from any parts, so no type leaves something out, and `all_questions`, `no_pixels`, `one_pixel_more`, `one_letter_more`, `no_character`, `one_line_more`, `tables_are_asked`, `slopes_are_asked` and their like say what is a question. `is_asked` and `only_asked` say that a line is one exactly when it is what `asked` writes for one.
 
 Every function is total: `marks.py` asks the compiler for each one, and `native/total.py` lists no theorem. So the program has an answer for every input if there is room for it.
 
@@ -120,7 +121,7 @@ Every function is total: `marks.py` asks the compiler for each one, and `native/
 
 | Shared | What fixes it |
 |---|---|
-| the cells of an outline and a square, `cell_area`, `both_sum`, `shared_area` | the laws of areas above, but for what is said there not to be proved |
+| the cells of an outline and a square, `cell_area`, `both_sum`, `shared_area` | the laws of areas above, but for what is said there not to be proved; `shared_is`, `sum_none` and `sum_one_more`: the shared area is the sum over the cells that are in both, for any number of cells |
 | `asked`, which number of a line is which | its equation, and the table above, by reading. `effects.py` |
 | the types of a question; `Join_spec.gift` and `row`, a line so far; `Profile_spec.form`, a piece that is read | types only, without a function |
 | `wanted_below` in the laws of cuts | `no_other_cuts` |
@@ -135,6 +136,10 @@ By reading only: that both statements say what the rule says. **A mistake made a
 - `twice` changes no answer; it can only refuse. `clash` matters only where a column is in doubt or a value is missing.
 - Y of section 6 is the number of maybes in each pixel, so another Y alone makes the line no question.
 - A weight of section 8 plays no part when no weight is dropped or its value is missing, but it is looked at for *Weight*.
+
+## Which lines a join lost
+
+An answer of section 4 does not say how many lines of the first table met none. With `inner` they are missing without a word: of 2,676 water bodies of Chintamani 78 are lost when they are joined to their watersheds, and 10 of the 20 largest are among them. The question can be asked so that they are seen, with the same program and the same rule. Give the further table one column more, with a name of its own and a value on each line, and join with `left`. The lines without a value in this column are those that met none in it, and leaving them out gives the lines of `inner`. With several further tables each gets its own such column, and `inner` has the lines with a value in each of these. `examples.py` has an example, *4, which lines met none*. This follows from the rule, but no theorem says it.
 
 ## How the rule was read
 
@@ -157,9 +162,9 @@ No other contradiction was found in the rule.
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 401 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for both, names of files and settings of the caller of many kinds, 270,000,000 bytes to read and as many given out, a full stack and standard error closed.
+- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 424 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for both, names of files and settings of the caller of many kinds, 270,000,000 bytes to read and as many given out, a full stack and standard error closed.
 - Time, stack and memory, of which the proofs say nothing.
-- `examples.py`: 544 lines, with all examples of the rule, the limits on both sides, neighbours in the order of the refusals in one question, values below 0, characters that look like others, and each figure of section 9 missing alone.
+- `examples.py`: 545 lines, with all examples of the rule, the limits on both sides, neighbours in the order of the refusals in one question, values below 0, characters that look like others, and each figure of section 9 missing alone.
 - `model.py`, the rule once more in Python, with areas from strips that go from north to south: 10,000 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading.
 - [against_reference.py](against_reference.py) asks a [second program](../../reference/shapes/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number, text and reason: 66,027 questions, no difference. It sees all of 32 mistakes planted in a copy of the second program. Lists that are too long are not compared.
 - `breaks.py` plants mistakes:
@@ -170,19 +175,24 @@ No other contradiction was found in the rule.
 | CODE, LOOSE: in the code; in the second statement | 34, 44 | a proof, or the equations |
 | ALIKE: those of BOTH and SHARED, alike everywhere, so that no proof fails | 142 | `examples.py` |
 | LIMITS: a number of the refusals one higher or one lower | 136 | `examples.py` or `runner_test.py` |
-| TESTS, RUN: only for large inputs; in `run.ml` | 8, 16 | the test that is named, or `runner_test.py` |
-| BUILD: false steps, weak laws, files left out, other tools | 44 | `build.sh` |
+| TESTS, RUN: only for large inputs; in `run.ml` | 12, 16 | the test that is named, or `runner_test.py` |
+| HELD: alike everywhere, with all files but one taken as proved | 4 | the law of the contract or of `few_laws.ml` that is meant for it |
+| BUILD: false steps, weak laws, files left out, other tools | 45 | `build.sh` |
 | SAME, CONTROL: no mistake | 4, 1 | nothing, as it should be |
 
-Three of the 145 mistakes of BOTH and SHARED are not in ALIKE, as no example can find them: for two the answers are the same, and for the third (lines that meet none are not counted for *Large*) the wrong answer is too large to be written. If they were made alike in both statements, nothing here would find the third.
+Three of the 145 mistakes of BOTH and SHARED are not in ALIKE, as no example can find them: for two the answers are the same, and for the third (lines that meet none are not counted for *Large*) a table must be too large for an example. The third is in HELD, and `runner_test.py` has a table that shows it; the wrong program needs 4.6 GB for that, so it is not run by `breaks.py`.
 
-These limits are held by the proofs and the equations alone, as an input at them is too large for a test here: 100,000,000 things of an outline, 1,000,000,000 pixels or values, and that exactly 10,000,000 lines of a joined table are allowed. That one more is refused is tested.
+These limits are held by the proofs and the equations alone, as an input at them is too large for a test here: 100,000,000 things of an outline and 1,000,000,000 pixels or values.
+
+**The first review**, of version 1, found no wrong answer, and none of its 60 changes was accepted. Two of them were held by the equations of `words.ml` alone and seen by no test when made alike everywhere: that `over` has to be passed by more than a whole pixel in a cell above 100,000 pixels, and that exactly 10,000,000 lines after a table are refused. `runner_test.py` has inputs for both, and `breaks.py` plants both. The laws `shared_is` and `few_lines` and the checksum of the library of the compiler are from this review too. It also ran real data of Chintamani: a border of 866 corners with 7,875 cells took 1.2 s, and the kept cells were those that another library for shapes gives. The table of 2,676 water bodies, joined to its watersheds, was that of a join by dictionaries.
 
 Times on a Mac mini (M-series), with other work running:
 
 | Question | Time | Memory |
 |---|---|---|
-| a ring of 10,000 corners, 0.4 degrees wide, cells of 0.004 degrees | 16 s | 0.3 GB |
+| a ring of 10,000 corners, 0.4 degrees wide, cells of 0.004 degrees | 14 to 16 s | 0.3 GB |
+| another such ring, by the reviewer, on a busy machine; with a rougher border | 56 s; 130 s | 0.5 GB; 0.6 GB |
+| 443 villages of Chintamani as one outline, 13,791 corners, by the reviewer | 181 s | 0.9 GB |
 | the same with a rougher border, which goes to and fro through each row of cells | 224 s | 0.6 GB |
 | a rectangle of 1,000,000 kept cells; 10,000,000 cells of which none is kept | 12 s; 44 s | 0.5 GB |
 | a joined table of 100,000 lines from four tables | 5 s | 2 GB |
@@ -190,7 +200,7 @@ Times on a Mac mini (M-series), with other work running:
 | 1,000,000 lines of the first table | 18 s | 2.3 GB |
 | 100,000 pixels of ten years; 1,000,000 soil values; 1,000,000 pixels with fires | 2 s; 3 s; 2 s | 1 GB |
 
-**Where it is slow.** In section 2 each cell of the grid looks at all sides of the outline that pass its row, and compares these with each other. With 1,000 upright sides in each row and 100 cells beside each other it did not end within 110 s. So it is for the border of a tehsil with some 10,000 corners, not for a map of fields as one outline, and not for the 100,000,000 corners that the rule allows. In section 4 the time for a line grows with the square of the number of columns. It has seen no real tehsil and no real table.
+**Where it is slow.** In section 2 each cell of the grid looks at all sides of the outline that pass its row, and compares these with each other. With 1,000 upright sides in each row and 100 cells beside each other it did not end within 300 s. So it is for the border of a tehsil with some 10,000 corners, not for a map of fields as one outline, and not for the 100,000,000 corners that the rule allows. In section 4 the time for a line grows with the square of the number of columns. For a map of villages, `parts` is much faster: each village then has its own grid, and the 443 villages took 1.2 s. That is another question, with other cells.
 
 ## What was taken from other folders
 
@@ -219,6 +229,6 @@ What did not fit, and the smallest change that would have made it fit:
 
 ## Trusted
 
-- Vox and Z3, the OCaml compiler and its system. `build.sh` holds the compiler, `native/areas/voxc` and Z3 to checksums, but not the library of the compiler or the assembler and linker of the system.
+- Vox and Z3, the OCaml compiler and its system. `build.sh` holds the compiler, `native/areas/voxc`, Z3 and the library and runtime of the compiler to checksums, but not the assembler and linker of the system.
 - The array library of Vox, ten files with a checksum, and `code_of` in `native/zones/maps_spec.ml`: that a character has the number of its byte is tested.
 - `build.sh`, `trusted.py` and `marks.py`, which are not checked themselves, and the tools that they call from `/opt/homebrew/bin`, `/usr/bin` and `/bin`, `/opt/homebrew/bin/python3` among them.

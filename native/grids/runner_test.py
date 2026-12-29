@@ -130,6 +130,24 @@ with tempfile.TemporaryDirectory(prefix='grids-') as t:
     large('300 keys 30 times on both sides', tables('left', 'all', 'first', (['a'], [(f'k{k}', [str(p)]) for k, p in shuffled([(k, p) for k in range(330) for p in range(30)])]), [(['b', 'a'], [(f'k{k}', [str(p), str(p % 7)]) for k, p in shuffled([(k, p) for k in range(300) for p in range(30)])])]))
     large('1,000,000 lines', tables('inner', 'refuse', 'last', ([], [(None, [])]), [([], [(None, [])] * 999_999 + [('k', [])])]), '0 0 0 0'); large('1,000,001 lines of the first table', tables('inner', 'refuse', 'last', (['a', 'a'], [(None, [])] * 1_000_001), []), '40'); large('1,000,000 lines of the first table', tables('inner', 'refuse', 'last', (['a', 'a'], [(None, [])] * 1_000_000), []), '41'); large('1,000,001 lines', tables('inner', 'refuse', 'last', ([], [(None, [])]), [None, ([], [(None, [])] * 1_000_001)]), '40')
     large('10,000,001 lines after the second table', tables('inner', 'all', 'last', ([], [('k', [])] * 909_091), [([], [('k', [])] * 11)]), '44')
+    # Each limit of section 4 from both sides, with nothing or one more line behind it: the last table, which has no line, takes all lines away.
+    again = lambda n, *w: (' ' + ' '.join(map(str, w))) * n
+    large('10,000,000 lines after the first further table, then none', '4 0 0 1 0 1000000' + again(10 ** 6, 1, 107, 0) + ' 2 1 0 10' + again(10, 1, 107, 0) + ' 1 0 0', '0 0 0 0')
+    large('10,000,001 lines after the first further table, then none', '4 0 0 1 0 909091' + again(909_091, 1, 107, 0) + ' 2 1 0 11' + again(11, 1, 107, 0) + ' 1 0 0', '44')
+    large('10,000,010 lines, of which 99,999 met none', '4 1 0 1 0 1000000' + again(900_001, 1, 107, 0) + again(99_999, 1, 120, 0) + ' 1 1 0 11' + again(11, 1, 107, 0), '44')
+    # Figures that lie on a limit, or one step beside it, only in a large input or with large numbers. The answers are worked out by hand.
+    for crop, w in ((400_000, 0), (400_001, 1)): large(f'{crop} pixels of 1,000,000 are crops, over 400', '3 400 1 8 1 1000000' + again(crop, 1, 8) + again(10 ** 6 - crop, 1, 6), f'0 1000000 1000000 1 {crop} {w}')
+    # 999,999 pixels: over is passed by less than half a pixel, and then missed by a little more than that.
+    for crop, w in ((400_000, '400000 1'), (399_999, '399999 0')): large(f'{crop} pixels of 999,999 are crops, over 400', '3 400 1 8 1 999999' + again(crop, 1, 8) + again(999_999 - crop, 1, 6), f'0 999999 999999 1 {w}')
+    large('100,000 cells of one pixel, over 0', '3 0 1 8 100000' + again(99_999, 1, 1, 8) + ' 1 1 6', '0' + again(99_999, 1, 1, 1, 1_000_000, 1) + ' 1 1 1 0 0')
+    square = lambda west, east, least: f'2 0 0 {E15} {least} 1 1 4 {west} {59 * E15} {east} {59 * E15} {east} {60 * E15} {west} {60 * E15}'
+    for w, want in ((3 * 10 ** 14, '0 1 1 0 0 300000 1 0'), (3 * 10 ** 14 - 1, '0 1 0 1 1000000')): large(f'{w} of a cell of one degree, at the edge of the world', square(180 * E15 - w, 180 * E15, 300), want)
+    large('a cell of one degree at the edge of the world', square(179 * E15, 180 * E15, 1000), '0 1 1 0 0 1000000 1 0')
+    for e, d, w in ((-E15, E15, 2 * 10 ** 16), (1, 5 * 10 ** 13, 10 ** 16), (1, 5 * 10 ** 13 + 1, 10 ** 16 - 1)): large(f'the largest pixels, {e} {d}', f'5 {E15} {e} {d} {E15}', f'0 {w}')
+    for tie, w in ((0, '1 6'), (1, '1 6'), (2, '1 8'), (3, '0')): large(f'50 years and 50 years, tie {tie}', f'6 1 {tie} 100 1 100' + again(50, 1, 6) + again(50, 1, 8), f'0 {w} 50 100 1')
+    for zeros, w in ((50_000, 1), (50_001, 0)): large(f'100,000 dates, {zeros} of them 0', '8 1 0 0 0 100000' + again(zeros, 0, 1, 0, 0) + again(100_000 - zeros, 0, 1, 1, 0), '0' + again(zeros, 1, 0) + again(100_000 - zeros, 1, 1) + f' 1 {w} 100000 100000')
+    for d, w in ((1000, 16_667), (999, 0)): large(f'{d} days in 1,000,000 pixels, least 1,000', '9 60 1000000 1000000' + again(d, 1_000_000, 0, 0, 1, 1) + again(10 ** 6 - d, 1_000_000, 1, 600_000_000, 1, 10_000_000, 1, 0), f'0 1 1000000000 1 10000000 1 {w} 1000000000000 1000000000000')
+    large('the steepest slope', '12 1 242000000 1', '0 1 15556349186')
     # Sections 6, 7, 9 and 10.
     large('100,000 pixels of ten years', years('skip', 'middle', 10, [[(k * p + k // 7) % 14 or None for p in range(1, 11)] for k in range(100_000)])); large('10,000 pixels of 100 years', years('vote', 'late', 100, [[(k * p + p * p) % 14 or None for p in range(1, 101)] for k in range(10_000)]))
     large('1,000,000 soil values', soil([8, 9, 10, 11], [None if k % 11 == 0 else k * 7919 - 10 ** 9 for k in range(1_000_000)], [klass(k // 3) for k in range(1_000_000)])); some = [(k * 7919 % 10 ** 6 + 1, None if k % 3 == 0 else k * 599, None if k % 5 == 0 else k * 7 % 10 ** 7, None if k % 7 == 0 else k % 21_961) for k in range(1_000_000)]

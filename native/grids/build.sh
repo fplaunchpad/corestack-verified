@@ -31,13 +31,16 @@ done <<END
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
+# The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
+where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
+[ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec basic_spec land_spec years_spec series_spec small_spec profile_spec join_spec outline_spec cell_spec grid_spec question_spec asked_spec reading text_spec scan text_laws point_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws good_laws held_laws in_laws area_laws line_laws plain plain_land plain_years plain_series plain_small plain_profile plain_join plain_grid plain_laws land_laws years_laws series_laws small_laws profile_laws cuts_laws join_laws twice_laws grid_laws left_laws cover_laws inside_laws plain_said said_laws word_laws quick_sides quick_sums quick_grid quick_join quick program whole_laws same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec basic_spec land_spec years_spec series_spec small_spec profile_spec join_spec outline_spec cell_spec grid_spec question_spec asked_spec reading text_spec scan text_laws point_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws good_laws held_laws in_laws area_laws line_laws plain plain_land plain_years plain_series plain_small plain_profile plain_join plain_grid plain_laws land_laws years_laws series_laws small_laws profile_laws cuts_laws join_laws twice_laws few_laws grid_laws left_laws cover_laws inside_laws plain_said said_laws word_laws quick_sides quick_sums quick_grid quick_join quick program whole_laws same_laws"
 [ "$(tr '\n' ' ' < $here/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # The names of the files, letter by letter. A file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / $here/order.txt) run words; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
@@ -242,6 +245,11 @@ let (areas_of_both @ total) (o : Outline_spec.outline) (p : Outline_spec.outline
 (* and areas are added as fractions, which stay equal: a / b + c / d = (a d + c b) / (b d). *)
 let (added_right @ total) (a : Bigint.t) (b : {b : Bigint.t | 0Z < b && 0Z <= a}) (c : Bigint.t) (d : {d : Bigint.t | 0Z < d && 0Z <= c}) :
     {u : unit | let r = Cell_spec.plus { Cell_spec.n = a; d = b } { Cell_spec.n = c; d } in 0Z < r.d && 0Z <= r.n && r.n * (b * d) = (a * d + c * b) * r.d} = Area_laws.plus_up { Cell_spec.n = a; d = b } { Cell_spec.n = c; d }
+(* The area that two outlines share is the sum over the cells that are in both, for any number of cells. *)
+let (shared_is @ total) (o : Outline_spec.outline) (p : Outline_spec.outline) : {u : unit | Cell_spec.shared_area o p === Cell_spec.both_sum (Cell_spec.cells_of_both o p)} = Cell_spec.shared_area_def o p
+let (sum_none @ total) (u : unit) : {u : unit | Cell_spec.both_sum [] === { Cell_spec.n = 0Z; d = 1Z }} = Cell_spec.both_sum_def []; Cell_spec.nothing_def ()
+let (sum_one_more @ total) (c : Cell_spec.cell) (l : Cell_spec.cell list) :
+    {u : unit | Cell_spec.both_sum (c :: l) === (if Cell_spec.in_both c then Cell_spec.plus (Cell_spec.cell_area c) (Cell_spec.both_sum l) else Cell_spec.both_sum l)} = Cell_spec.both_sum_def (c :: l)
 
 (* {1 Section 2: the squares}  A rectangle has the points from its west side on up to its east side, and from its south side on up to its north side. *)
 let (rectangle_is @ total) (west : Bigint.t) (south : Bigint.t) (east : {e : Bigint.t | west <= e}) (north : {n : Bigint.t | south <= n}) (x : Bigint.t) (y : Bigint.t) (n : {n : Bigint.t | 0Z < n}) :
@@ -276,6 +284,9 @@ let (nearest_is @ total) (a : Bigint.t) (b : {b : Bigint.t | 0Z < b}) : {u : uni
 let (none_given @ total) (l : {l : Plain.reason list | Word_laws.none_holds l}) : {u : unit | Plain.first_reason l === []} = Word_laws.no_reason l
 let (first_given @ total) (before : {l : Plain.reason list | Word_laws.none_holds l}) (r : {r : Plain.reason | r.holds_}) (after : Plain.reason list) :
     {u : unit | Plain.first_reason (Word_laws.reasons_and before (r :: after)) === r.given_out} = Word_laws.this_reason before r after
+(* A joined table that is not refused has at most 10,000,000 lines after each of its tables, with the lines that met none among them. *)
+let (few_lines @ total) (stays : bool) (once : bool) (first : Join_spec.table) (tables : {l : Join_spec.table option list | Plain.first_reason (Plain_join.join_reasons stays once first l) === []}) (k : {k : Bigint.t | k <= Plain.amount tables}) :
+    {u : unit | Plain.amount (Plain_join.lines_after stays first (Plain_join.first_ones k tables)) <= 10_000_000Z && Plain_join.first_ones (Plain.amount tables) tables === tables} = Few_laws.few_lines stays once first tables k
 (* The cuts of a profile grow, and with a first label that changes at each cut they give each value its own; and there is no other way to do this. *)
 let (cuts_right @ total) (l : Profile_spec.form list) (x : Bigint.t) :
     {u : unit | let c = Plain_profile.cuts_said l in Cuts_laws.growing c && Cuts_laws.label_at (Profile_spec.wanted_below l) c x === Plain_profile.some_holds l x} = Word_laws.cuts_told l x
