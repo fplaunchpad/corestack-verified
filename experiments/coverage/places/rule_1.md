@@ -260,3 +260,6 @@ Not refused: an empty list, a number that stands in several lines, a feature far
 9. **Works have the place of a photo.** One that was taken at the office of the panchayat counts in the watershed of the office, not of the pond. Works without a place are in no count: the third number says how many.
 10. **Village shapes can overlap**, or one can be there twice. Numbers of facilities by village then add up to more than there are.
 11. **A name that is spelled another way is not found**, and the answer is 0 lines and not a neighbour. `Kota North` and `Kota (North)` are two names here.
+12. **"Out" can be a fault of the list.** The published works of Chintamani are those of all six blocks of the district: 60,968 of 84,891 are outside its watersheds, half of them more than 16 km away ([#1026](https://github.com/fplaunchpad/core-stack-backend/issues/1026)). They are not badly placed. Look at the block of the works first.
+13. **A town with many records has many equal lines.** The town of Chintamani is there 32 times with one outline, so sections 7 and 8 give the same point and the same distances 32 times. A mean over lines counts it 32 times.
+14. **The point of a village can lie near its border.** It is inside, but in one village of Chintamani only 53 m from the edge. It says where the land is widest at one latitude, not where the middle is.
