@@ -1,0 +1,41 @@
+number,group,where,change,compiles,caught by,wrong result,same cause as
+1,code,whole/pixel_kernel gain_of,code 14 counts as data in the eight years,no: proof fails,proof (pixel_kernel),,
+2,code,whole/pixel_kernel common_row,class 9 counts as sown in the season,no: proof fails,proof (pixel_kernel),,
+3,code,whole/pixel_kernel common_row,seven years in the usual area,no: proof fails,proof (pixel_kernel),,
+4,code,whole/pixel_kernel common_row,a pixel missing in the season stays in the usual area,no: proof fails,proof (pixel_kernel),,
+5,code,whole/pixel_kernel land_of_season,the usual area is given once and not 8 times,no: proof fails,proof (pixel_kernel),,
+6,code,whole/pixel_kernel land_of_season,the area sown is given once and not 8 times,no: proof fails,proof (pixel_kernel),,
+7,code,whole/pixel_kernel land_of_season,missing is 0 on both sides,no: proof fails,proof (pixel_kernel),,
+8,code,whole/pixel_kernel land_of_season,the common land shown is all land,no: proof fails,proof (pixel_kernel),,
+9,code,whole/pixel_kernel land_of_season,all land shown is the common land,no: proof fails,proof (pixel_kernel),,
+10,code,whole/pixel_kernel droughts,each season has the areas of 2017,no: proof fails,proof (pixel_kernel),,
+11,code,whole/pixel_kernel common_rows,each row has the pixel area of the first row,no: proof fails,proof (pixel_kernel),,
+12,code,source/season/run.ml,the runner prints common land and all land in the other order,yes,test (season/test.py); not by edges,,
+13,one,whole/pixel_spec + code,class 13 is no data,no: proof fails,"proof (sown_meaning, source/whole only); test (random_cases)",,
+14,one,whole/pixel_spec + code,class 1 is no data,no: proof fails,"proof (sown_meaning, source/whole only); test",,
+15,one,whole/pixel_spec + code,class 11 is not kharif,no: proof fails,"proof (pixel_laws, tie to join)",,
+16,one,whole/pixel_spec + code,class 9 is kharif,no: proof fails,"proof (pixel_laws, tie to join)",,
+17,one,whole/pixel_spec + code,a pixel missing in the season stays in the common land,no: proof fails,"proof (source_laws, source/whole only); test (random_cases)",,
+18,one,whole/pixel_spec + code,the common land needs data in the season only,no: proof fails,proof (source_laws); edges of season; tests,,
+19,one,whole/pixel_spec + code,a missing usual area is 0,no: proof fails,"proof (season_meaning, source_laws); test",,
+20,one,whole/pixel_spec + code,"the area sown once, the usual area 8 times",no: proof fails,proof (pixel_laws),,
+21,one,whole/pixel_spec + code,each row has the pixel area of the first row,no: proof fails,proof (pixel_laws),,
+22,one,whole/pixel_spec + code,the usual area of 2017 for each season,no: proof fails,"proof (season_meaning, source_laws); test",,
+23,one,source_spec + code,all land is land with data,no: proof fails,proof (source_laws),,
+24,one,source_spec + code,data in seven of the eight years is enough,no: proof fails,proof (source_laws),,
+25,one,source_spec + code,a missing usual area is 0,no: proof fails,proof (source_laws),,19
+26,one,source_spec + code,the area sown is that of the year before,no: proof fails,proof (source_laws),,
+27,all,everywhere,class 13 is no data,yes,edges of source/whole; random_cases; source/test. Not by season,,13
+28,all,everywhere,class 1 is no data,yes,edges of source/whole; tests,,14
+29,all,everywhere,class 11 is not kharif,no: proof fails,"proof (pixel_laws, tie to join)",,15
+30,all,everywhere,class 9 is kharif,no: proof fails,"proof (pixel_laws, tie to join)",,16
+31,all,everywhere,a pixel missing in the season stays in the common land,yes,edges of source/whole; random_cases; source/test. Not by season,,17
+32,all,everywhere,the common land needs data in the season only,yes,edges; tests,,18
+33,all,everywhere,the season of 2026 needs data in 2025 too,yes,"NOTHING (accepted), once other_season is changed alike","A, B of 100 with class 8 in each year, B missing in 2025 only, season 2026: right 200 of 200 on 200; planted 100 of 100 on 100",
+34,all,everywhere,a missing usual area is 0,yes,edges; tests,,19
+35,all,everywhere,a missing area sown is 0,yes,edges; tests,,
+36,all,everywhere,both are missing when less than one part in 200 of the land is compared,no: proof fails,"proof (only_common); edges of season (10,000 km2). Not by random_cases",,
+37,all,everywhere,a season after 2027 has no area sown and no usual area,yes,NOTHING (accepted),"A of 100 with class 8 to 2024 and class 9 in 2028, season 2028: right 0 of 100 (severe level); planted missing (no sign)",33
+38,all,everywhere,a season of the eight is left out of its own usual area,no: proof fails,"proof (pixel_laws, tie to join)",,
+39,all,everywhere,all land is land with data,yes,edges; tests,,23
+40,all,everywhere,"a pixel without data in 2017 stays, as a pixel without a crop in that year",yes,edges; tests,,
