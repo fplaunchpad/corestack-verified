@@ -1,7 +1,8 @@
 """Checks the proofs about ../sphere_spec.ml: python3 -I lean/check.py [keep] [NAME=PATH ...]. Takes no network.
 Lean is the one in .elan of the home that the system has for this user, not of HOME, and has to have the known checksum. It gets no settings but
 LEAN_PATH.
-../../ground/lean/translate.py writes the definitions of ../sphere_spec.ml in Lean as Defs.lean. Asked.lean says of those, word for word, what has to
+../../ground/lean/translate.py writes the definitions of ../sphere_spec.ml in Lean as Defs.lean, and words.py those words in
+Words.lean that the contract in ../build.sh has too. Asked.lean says of those, word for word, what has to
 be proved, and is compiled before the file of the proofs, Sphere.lean. Results.lean joins the two. Look.lean is a program that then reads the
 compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file of
 the proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
@@ -71,7 +72,7 @@ def compiled(folder, name):
     good, text = lean(folder, '-o', f'{name}.olean', f'{name}.lean'); return '' if good else text
 def looked(folder):
     """What is wrong with the compiled files, by Look.lean. It has to find each of the statements above and no other."""
-    shutil.copy(here/'Look.lean', folder/'Look.lean'); good, text = lean(folder, '--run', 'Look.lean', 'Defs', *FILES); print(text, end='')
+    shutil.copy(here/'Look.lean', folder/'Look.lean'); good, text = lean(folder, '--run', 'Look.lean', 'Defs', 'Words', *FILES); print(text, end='')
     return '' if good and sorted(re.findall(r'^proved: (\S+) by', text, re.M)) == sorted(STATEMENTS) and len(text.splitlines()) == len(STATEMENTS) else 'not each statement of Asked.lean has its theorem'
 def known_lean(): return checksum(tools.parent, 'bin/lean', 'bin/leantar', 'lib/*.dylib', 'lib/lean/**/*.dylib', 'lib/lean/**/*.olean*', 'lib/lean/**/*.ir')
 if __name__ == '__main__':
@@ -83,15 +84,16 @@ if __name__ == '__main__':
     defs, wrong = translated(work, other.get('sphere_spec.ml', here.parent/'sphere_spec.ml'))
     if defs: (work/'Defs.lean').write_text(defs)
     for f, p in FILES.items(): shutil.copy(other.get(f'{f}.lean', p), work/f'{f}.lean')
+    (work/'Words.lean').write_text(subprocess.run([sys.executable, '-I', other.get('words.py', here/'words.py'), 'lean'], capture_output=True, text=True).stdout)
     names = set(re.findall(r'^def (\S+)', defs or '', re.M))
     if not wrong and not {'across', 'along', 'up', 'gap', 'step', 'beyond', 'short', 'last_metre'} <= names: wrong = 'Defs.lean has not the definitions of sphere_spec.ml'
     for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)
     asked = []
-    for step in ('Defs', *FILES):
+    for step in ('Defs', 'Words', *FILES):
         wrong = wrong or compiled(work, step)
-        if step == 'Asked': asked = [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Asked')] if not wrong else []
+        if step == 'Asked': asked = [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Words', 'Asked')] if not wrong else []
     # Lean can write files while it compiles. The statements and Lean itself have to be those from before the proofs.
-    if not wrong and (asked != [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Asked')] or known_lean() != LEAN): wrong = 'a file of the proofs has changed the statements or Lean'
+    if not wrong and (asked != [(work/f'{f}.olean').read_bytes() for f in ('Defs', 'Words', 'Asked')] or known_lean() != LEAN): wrong = 'a file of the proofs has changed the statements or Lean'
     wrong = wrong or looked(work)
     mathlib = checksum(to, '.lake/**/*.olean*'); print('Lean', LEAN, 'and Mathlib', mathlib, '' if mathlib == MATHLIB else '\nMathlib is another one than the known one')
     if 'keep' not in sys.argv: shutil.rmtree(to)

@@ -26,7 +26,7 @@ def distance (x1 y1 x2 y2 : ℤ) : ℝ := 2 * radius * arcsin √(h x1 y1 x2 y2)
 /-- The nearest whole number, and of two the larger. -/
 def whole (d : ℝ) : ℤ := ⌊d + 1 / 2⌋
 /-- A position of the rule. -/
-def right (x y : ℤ) : Prop := -(180 * 10 ^ 15) ≤ x ∧ x ≤ 180 * 10 ^ 15 ∧ -(60 * 10 ^ 15) ≤ y ∧ y ≤ 60 * 10 ^ 15
+def right (x y : ℤ) : Prop := -180000000000000000 ≤ x ∧ x ≤ 180000000000000000 ∧ -60000000000000000 ≤ y ∧ y ≤ 60000000000000000
 /-- The square of the straight line as the program has it. -/
 def straight (x1 y1 x2 y2 : ℤ) : ℤ := Vox.gap (Vox.across x1 y1) (Vox.along x1 y1) (Vox.up y1) (Vox.across x2 y2) (Vox.along x2 y2) (Vox.up y2)
 

@@ -72,6 +72,7 @@ class Tree:
                     while p.kind == 'Ppat_constraint': p = next(q for q in self.parts[i] if q.n > p.n and q.sort == 'pattern')
                     if not p.kind.startswith('Ppat_var'): yield 'a let without a name: ' + at
                 if len(names) != len(bodies) or any(e.kind != 'Pexp_function' for e in bodies): yield 'a constant: ' + ' '.join(p.kind for p in names)
+            elif kind == 'Pstr_open' and any(not m.kind.startswith('Pmod_ident') for m in self.outer(i, 'module_expr', 'expression')): yield 'a module that is opened where it is made: ' + at
             elif kind in ('Pstr_module', 'Pstr_open'):
                 if any(not m.kind.startswith(('Pmod_structure', 'Pmod_ident')) for m in self.outer(i, 'module_expr', 'expression')): yield 'a module that is made: ' + at
             elif kind not in ('Pstr_type', 'Pstr_attribute'): yield f'{kind}: {at}'

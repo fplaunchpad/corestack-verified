@@ -31,7 +31,7 @@ def main(t):
     # {1 The model has the answers of the examples}
     for name, q, answer in E: same(f'model, {name}', agrees(model(q if isinstance(q, list) else numbers(*q[0], **q[1])), text_of(answer)), True)
     # {1 Exact bytes}
-    gives('an empty file', b'', b'1\n'); gives('figures', line, right); gives('a refusal', refused, b'12\n'); gives('text for a person', b'5 0 0 0 0 0 0\n', b'1\n')
+    gives('an empty file', b'', b'1\n'); gives('figures', line, right); gives('a refusal', refused, b'12\n'); gives('text for a person', b'5 0 0 0 0 0 0\n', b'1\n'); gives('a byte order mark', b'\xef\xbb\xbf' + line, b'1\n')
     for k in range(1, 8): gives(f'{k} bytes', b'\1' * k, b'1\n'); gives(f'{k} bytes more', line + b'\0' * k, b'1\n'); gives(f'{k} bytes less', line[:-k], b'1\n')
     # Each byte at each place of a longitude, against the same number read by Python.
     for j in range(8):
@@ -125,8 +125,12 @@ def main(t):
         for c in range(1, 41): least = min(by_class[c])[0]; m = [(rounded(distance(spot, q)), j) for v, j, q in by_class[c] if v < least + 2]; d, at = min(m); late += at > 100_000; same(f'130,000 facilities, place {a}, class {c}', got[40 * a + c], f'1 {at} {d} {int(sum(x == d for x, _ in m) > 1)}')
     same('the nearest ones are late in the list', late, 480)
     i.write_bytes(line + bytes(8 * 10 ** 6)); same('zeros behind a question', (run(i, o), o.read_bytes()), (OK, b'1\n'))
-    # 28,000,000 numbers are 224 MB. A work without a place takes three.
-    n = 28_000_000 // 3; i.write_bytes(packed([5, 0, 0, 0, 0, 0, n])+ bytes(8 * 3 * n)); g = run(i, o); b = o.read_bytes(); same('a file above 200,000,000 bytes', (g, b[:40].split(b'\n')[:2], len(b), b[-4:]), (OK, [b'0', f'0 0 {n}'.encode()], 2 + len(f'0 0 {n}\n') + 2 * n, b'M\nM\n')); del b; i.unlink(); o.unlink()
+    # Files of more than 256 MiB, with an answer of 9,600,002 lines, and an answer of more than 100 MB.
+    whole = packed(numbers(5, one=[(None, [], box(0, 0, 10, 10))]))[:-8]; work = lambda p: packed([0, 0, 0] if p is None else [0, 0, 1, *p]); n, m = 7_100_000, 2_500_000
+    with open(i, 'wb') as f: f.write(whole + packed([n + m]) + work(None) * n + work((5 * HUN, 5 * HUN)) * m)
+    size = i.stat().st_size; g = run(i, o); same('a file above 256 MiB', (size > 2 ** 28, g, o.read_bytes() == f'0\n{m} 0 {n}\n'.encode() + b'M\n' * n + b'1\n' * m), (True, OK, True)); i.unlink(); o.unlink()
+    k = 420; i.write_bytes(packed(numbers(6, one=[(10 ** 9 - v, [], box(0, 0, 9, 9)) for v in range(k)], two=[(10 ** 12 - j, ['x'], (3 * HUN, 3 * HUN + j)) for j in range(10_000)]))); g = run(i, o); want = (f'0\n10000 10000 0 0\n' + ''.join(f'{10 ** 12 - j} {10 ** 9 - v} 1\n' for j in range(10_000) for v in range(k)[::-1])).encode()
+    same('an answer above 100 MB', (g, len(want) > 10 ** 8, o.read_bytes() == want), (OK, True, True)); del want; i.unlink(); o.unlink()
     # The stack is full: code 3, and OUT and IN are as they were, also with standard error closed.
     q = by['K 1000']; i.write_bytes(q); o.write_bytes(b'old'); deep = {'OCAMLRUNPARAM': 'l=1k'}
     same('a full stack', (run(i, o, env=deep), o.read_bytes()), (LOST, b'old')); same('a full stack, one file for both', (run(i, i, env=deep), i.read_bytes() == q), (LOST, True)); same('a full stack, standard error closed', run(i, o, env=deep, preexec_fn=lambda: os.close(2))[:2], (3, b''))

@@ -50,8 +50,24 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' places/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
-# The step that makes an array is in this file, and its type is taken from the library of OCaml.
-made=$(shasum -a 256 < library/fill.ml); [ "${made%% *}" = c73b2b132f5fcd2016d574cb25d6226420f9040c6186db63bfee6fb35b42d638 ] || { echo "library/fill.ml has changed: $made"; exit 1; }
+# The files of other folders, each as it was read here. What Lean says of two of them is proved in their folders, for these texts, and is not run
+# here: ../overlaps/lean of area_spec.ml and ../near/lean of number_spec.ml. library/fill.ml has the step that makes an array. run.ml is not proved,
+# and Asked.lean says what has to be proved in Lean: their sums only show that they are the texts that were read.
+sums=$(cat <<'END'
+c73b2b132f5fcd2016d574cb25d6226420f9040c6186db63bfee6fb35b42d638 library/fill.ml
+a966c49817f82aeae23810fb1ecff436cff5ca1aa893ca6560c3f2e811d6e4b9 zones/real_spec.ml
+29bfe082709f293a0bf68a594a0436fc806f3699bd708444103c2be6e08efbc8 zones/walk_spec.ml
+779628b06e36ce5b7384d639de84020a57902c7dea745957d22fd17e4456aa93 zones/maps_spec.ml
+b3276140516589ef1587a20af427d4a0cc839f7d244d8ecb93dfaacf74be454f ground/ground_spec.ml
+d3fd0527eab516c9e6ede17a3197bc76941e85190dff86f2e306c5cd082a16e4 near/number_spec.ml
+c010f6122954f1b7e3a01c58e20d1c197f858a194825090512029aef150c7149 outline/outline_spec.ml
+6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
+0af33a261a50293f5b9b4e4ecd46471c99a737b237e798ca76489bb4366a9bfe places/run.ml
+2eb8a0bf6054a1c106cb9f5a34ec37a86af72c02af22c754c2bac1c50c8e2589 places/lean/Asked.lean
+END
+)
+for m in $(grep '/' places/order.txt | grep -v '^vox/'); do grep -qF " $m.ml" <<< "$sums" || { echo "no checksum for $m.ml"; exit 1; }; done
+while read -r known file; do sum=$(shasum -a 256 < $file); [ "${sum%% *}" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }; done <<< "$sums"
 # A compiled file from another build could stand for one that is gone.
 rm -f build/places/*.ml build/places/*.mli build/places/*.cm* build/places/*.o build/places/places
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. [text_as_defined]: what the program gives is what the
@@ -236,6 +252,9 @@ let (corners_as_they_are @ total) (p : Form_spec.corner) (r : Form_spec.corner l
     && Shapes_plain.rings_at (r :: l) === Shapes_plain.ring_at r :: Shapes_plain.rings_at l && Shapes_plain.ring_at [] === [] && Shapes_plain.ring_at (p :: r) === { Area_spec.x = Bigint.of_int p.Form_spec.x; y = Bigint.of_int p.Form_spec.y } :: Shapes_plain.ring_at r} =
   Shapes_plain.parts_at_def []; Shapes_plain.parts_at_def (l :: o); Shapes_plain.rings_at_def []; Shapes_plain.rings_at_def (r :: l); Shapes_plain.ring_at_def []; Shapes_plain.ring_at_def (p :: r); Shapes_plain.at_def p; Shapes_plain.big_def p.Form_spec.x; Shapes_plain.big_def p.Form_spec.y
 (* The nearest whole number, of which there is one, and a half goes up. A share is in millionths, and missing when the whole has no area. *)
+(* Of every fraction with a number above 0 below its line: v is at most a / b + 1/2, and more than a / b - 1/2. *)
+let (nearest_of_a_fraction @ total) (a : Bigint.t) (b : {b : Bigint.t | Bigint.( < ) 0Z b}) (v : Bigint.t) : {u : unit | let plus = Bigint.add in let times = Bigint.mul in
+    Shapes_plain.is_nearest a b v = (Bigint.( <= ) (times 2Z (times b v)) (plus (times 2Z a) b) && Bigint.( < ) (plus (times 2Z a) b) (plus (times 2Z (times b v)) (times 2Z b)))} = Shapes_plain.is_nearest_def a b v
 let (halves_go_up @ total) (m : Bigint.t) (v : Bigint.t) : {u : unit | Shapes_plain.is_nearest (Bigint.sub (Bigint.mul 2Z m) 1Z) 2Z v = (v = m)} = Shapes_plain.is_nearest_def (Bigint.sub (Bigint.mul 2Z m) 1Z) 2Z v
 let (shares @ total) (f : Area_spec.fraction) (g : Area_spec.fraction) (v : Bigint.t) : {u : unit | Shapes_plain.is_share Shape_spec.M f g = (g.Area_spec.n = 0Z)
     && Shapes_plain.is_share (Shape_spec.N v) f g = (g.Area_spec.n <> 0Z && Shapes_plain.is_nearest (Bigint.mul 1_000_000Z (Bigint.mul f.Area_spec.n g.Area_spec.d)) (Bigint.mul f.Area_spec.d g.Area_spec.n) v)
@@ -435,6 +454,28 @@ let (lines_of_section_8 @ total) (f : Form_spec.place) (k : {k : int | 1 <= k}) 
   let four = Nearest_plain.four_def in four 2Z 0Z None 0Z row; four 3Z 0Z None 0Z row; four 4Z 0Z None 0Z row; Nearest_plain.classes_say_def f k last l (r :: rest); Nearest_plain.classes_say_def f k last l []; Nearest_plain.answers_def last l [] []; Nearest_plain.answers_def last l [] (r :: rest); Nearest_plain.answers_def last l (h :: later) a;
   match f with Form_spec.At p -> (match Nearest_plain.smallest p k l with None -> () | Some m -> let i = Nearest_plain.first_at p k l m 1 in let n = Shapes_plain.big i in Shapes_plain.big_def i; s (Shape_spec.N line) n; s metres m; four 1Z n (Some m) 0Z row; four 1Z n (Some m) 1Z row) | _ -> ()
 
+END
+words=$("$python" -I places/lean/words.py vox) || { echo "lean/words.py has failed"; exit 1; }; echo "$words" >> build/places/contract.ml
+cat >> build/places/contract.ml <<'END'
+(* {1 Section 8 and the sphere}  Lean proves in lean/Results.lean what the words [asked_...] mean for real distances. They stand here with the text that
+   Lean has too: lean/words.py writes both. These laws say that the program keeps to them, so that the theorems of Lean speak of its answers. *)
+let (metres_as_asked @ total) (p : Form_spec.corner) (q : Form_spec.corner) : {u : unit | let i (v : int) : Bigint.t = Bigint.of_int v in let g = Nearest_plain.straight p q in let m = Nearest_plain.metres g in
+    g = asked_straight (i p.Form_spec.x) (i p.Form_spec.y) (i q.Form_spec.x) (i q.Form_spec.y) && asked_found g m && Nearest_plain.in_doubt g m = not (asked_sure g m)} =
+  let i = Bigint.of_int in let g = Nearest_plain.straight p q in let m = Nearest_plain.metres g in the_straight_line p q; whole_metres g; asked_straight_def (i p.Form_spec.x) (i p.Form_spec.y) (i q.Form_spec.x) (i q.Form_spec.y); asked_found_def g m; asked_sure_def g m
+(* The line [h] is in the list. *)
+let[@def] rec listed (h : Form_spec.line) (l : Form_spec.line list) : bool @ ghost = ghost_ (match l with [] -> false | g :: later -> h === g || listed h later)
+let rec (positions_as_asked @ total) (q : Form_spec.question) (second : bool) (p : Form_spec.corner) (h : {h : Form_spec.line | h.Form_spec.place === Form_spec.At p}) (l : {l : Form_spec.line list | listed h l && not (Refusal_plain.bad_line q second l)}) : {u : unit | asked_right (Bigint.of_int p.Form_spec.x) (Bigint.of_int p.Form_spec.y)} =
+  ghost_ (listed_def h l; match l with [] -> () | g :: later -> lines_out_of_range q second g later; if h === g then begin ranges_allowed q second p 0; asked_right_def (Bigint.of_int p.Form_spec.x) (Bigint.of_int p.Form_spec.y) end else positions_as_asked q second p h later)
+let rec (none_is_nearer @ total) (p : Form_spec.corner) (k : int) (c : Form_spec.corner) (h : {h : Form_spec.line | h.Form_spec.number === Some k && h.Form_spec.place === Form_spec.At c}) (l : {l : Form_spec.line list | listed h l}) (n : Bigint.t) : {u : unit | let g = Nearest_plain.straight p c in let m = Nearest_plain.metres g in
+    (match Nearest_plain.smallest p k l with None -> false | Some n -> Bigint.( <= ) n m) && (Nearest_plain.some_doubt p k l n || m <> n || not (Nearest_plain.in_doubt g n))} =
+  ghost_ (listed_def h l; match l with [] -> () | g :: later -> the_smallest p k g later n 1; if h === g then () else none_is_nearer p k c h later n)
+(* In a question that is not refused, each facility of a class is one of which Lean speaks, unless the smallest number of the class is in doubt. *)
+let (facilities_as_asked @ total) (q : {q : Form_spec.question | Refusal_plain.reason q = 0Z}) (p : Form_spec.corner) (f : {f : Form_spec.line | f.Form_spec.place === Form_spec.At p && listed f q.Form_spec.one}) (k : int) (c : Form_spec.corner)
+    (h : {h : Form_spec.line | h.Form_spec.number === Some k && h.Form_spec.place === Form_spec.At c && listed h q.Form_spec.two}) : {u : unit | let i (v : int) : Bigint.t = Bigint.of_int v in
+    match Nearest_plain.smallest p k q.Form_spec.two with None -> false | Some n -> Nearest_plain.some_doubt p k q.Form_spec.two n || asked_counted (i p.Form_spec.x) (i p.Form_spec.y) (i c.Form_spec.x) (i c.Form_spec.y) (Nearest_plain.metres (Nearest_plain.straight p c)) n} =
+  ghost_ (order_of_the_reasons q; positions_as_asked q false p f q.Form_spec.one; positions_as_asked q true c h q.Form_spec.two; metres_as_asked p c; let i = Bigint.of_int in none_is_nearer p k c h q.Form_spec.two 0Z;
+  match Nearest_plain.smallest p k q.Form_spec.two with None -> () | Some n -> none_is_nearer p k c h q.Form_spec.two n; asked_counted_def (i p.Form_spec.x) (i p.Form_spec.y) (i c.Form_spec.x) (i c.Form_spec.y) (Nearest_plain.metres (Nearest_plain.straight p c)) n)
+
 (* {1 Section 9}  For [take] 0 is [far] and 1 [near], for [gaps] 0 is [strict] and 1 [skip]. *)
 let (distances_of_a_group @ total) (near : bool) (h : Form_spec.line) (l : Form_spec.line list) (k : int) (g : int list) (c : int) (d : int) : {u : unit | let e = Group_plain.distance k l in
     let worse_or_none = (match e with None -> true | Some e -> if near then d < e else e < d) in let not_better = (match e with None -> true | Some e -> if near then d <= e else e <= d) in
@@ -502,6 +543,17 @@ let (one_line_alone @ total) (c : Shape_spec.cell) (l : Shape_spec.cell list) (v
 (* This one only shows that a search from number to number ends. *)
 let (lines_above @ total) (low : int) (h : Form_spec.line) (l : Form_spec.line list) : {u : unit | Shapes_plain.lines_after low [] = 0Z && Shapes_plain.lines_after low (h :: l) = Bigint.add (Shapes_plain.lines_after low l) (match h.Form_spec.number with Some v -> if low < v then 1Z else 0Z | None -> 0Z)} =
   Shapes_plain.lines_after_def low []; Shapes_plain.lines_after_def low (h :: l)
+(* The words that lists are made of, for lists of any length, also where one of two lists is shorter or a row is missing. *)
+let (each_side @ total) (p : Form_spec.corner) (a : Form_spec.corner) (b : Form_spec.corner) (l : Form_spec.corner list) (m : Form_spec.corner list) (r : Shapes_plain.side list) (ring : Form_spec.corner list) (rings : Form_spec.corner list list) (o : Form_spec.corner list list list) : {u : unit |
+    Shapes_plain.between [] m r === r && Shapes_plain.between l [] r === r && Shapes_plain.between (a :: l) (b :: m) r === { Shapes_plain.a = a; b } :: Shapes_plain.between l m r
+    && Shapes_plain.ring_sides [] r === r && Shapes_plain.ring_sides (ring :: rings) r === Shapes_plain.between ring (Shapes_plain.ends ring) (Shapes_plain.ring_sides rings r)
+    && Shapes_plain.sides [] === [] && Shapes_plain.sides (rings :: o) === Shapes_plain.ring_sides rings (Shapes_plain.sides o)
+    && Shapes_plain.how_many p [] m = 0Z && Shapes_plain.how_many p l [] = 0Z} =
+  Shapes_plain.between_def [] m r; Shapes_plain.between_def l [] r; Shapes_plain.between_def (a :: l) (b :: m) r; Shapes_plain.ring_sides_def [] r; Shapes_plain.ring_sides_def (ring :: rings) r; Shapes_plain.sides_def []; Shapes_plain.sides_def (rings :: o); Shapes_plain.how_many_def p [] m; Shapes_plain.how_many_def p l []
+let (rows_that_are_missing @ total) (rows : int list option list) (high : int) (p : Form_spec.corner) (k : int) (m : Bigint.t) (i : int) (rest : int list) (more : Shape_spec.cell list list) : {u : unit |
+    Refusal_plain.twice_in_row (None :: rows) = Refusal_plain.twice_in_row rows && Refusal_plain.bad_row (None :: rows) high = Refusal_plain.bad_row rows high && Nearest_plain.first_at p k [] m i = 0
+    && Whole_plain.line_text [] rest === 10 :: rest && Whole_plain.text ([] :: more) === 10 :: Whole_plain.text more} =
+  Refusal_plain.twice_in_row_def (None :: rows); Refusal_plain.bad_row_def (None :: rows) high; Nearest_plain.first_at_def p k [] m i; Whole_plain.line_text_def [] rest; Whole_plain.text_def ([] :: more); Whole_plain.line_text_def [] (Whole_plain.text more)
 (* {1 The types}  A type could carry a condition too, and then a statement would be about the few values that it leaves. Each type of the second statement can
    be made from any parts, and has no other forms than these. *)
 let (any_corner @ total) (x : int) (y : int) : Form_spec.corner = { Form_spec.x = x; y }
@@ -546,8 +598,8 @@ let (text_as_defined @ total) (s : string) : {u : unit | Program.lines s === Ans
 let rec (written @ total) (a : Shape_spec.cell list list) : {o : int list | o === Whole_plain.text a} =
   match a with [] -> ghost_ (Whole_plain.text_def a); [] | l :: more -> let o = Program.line l in let t = written more in ghost_ (Whole_laws.line_joined l o more t); Whole_laws.append o t
 (* The theorem [step_grows] of lean/Asked.lean, which some proofs take as an argument. *)
-type grow = (d : {d : Bigint.t | Bigint.( <= ) 0Z d}) -> (e : {e : Bigint.t | Bigint.( < ) d e && Bigint.( < ) e 20_015_114Z}) -> {u : unit | Bigint.( < ) (Sphere_spec.step d) (Sphere_spec.step e)}
-let (as_there @ total) (grow : grow @ total) (d : {d : Bigint.t | Bigint.( <= ) 0Z d}) (e : {e : Bigint.t | Bigint.( < ) d e && Bigint.( < ) e (Sphere_spec.last_metre ())}) : {u : unit | Bigint.( < ) (Sphere_spec.step d) (Sphere_spec.step e)} = Sphere_spec.last_metre_def (); grow d e
+type grow = (d : Bigint.t) -> (e : Bigint.t) -> {u : unit | asked_grows d e}
+let (as_there @ total) (grow : grow @ total) (d : {d : Bigint.t | Bigint.( <= ) 0Z d}) (e : {e : Bigint.t | Bigint.( < ) d e && Bigint.( < ) e (Sphere_spec.last_metre ())}) : {u : unit | Bigint.( < ) (Sphere_spec.step d) (Sphere_spec.step e)} = Sphere_spec.last_metre_def (); asked_grows_def d e; grow d e
 (* A file is one question, or none. When it is one, the characters that run.ml writes are those of an answer that is right for it, and else a 1. *)
 let (one_question_or_none @ total) (b : char iarray) (q : Form_spec.question) : {u : unit | Form_spec.holds b q = (Read_spec.read b === Some q)} = ghost_ (Read_laws.read_back b; if Form_spec.holds b q then Read_laws.read_there b q else ())
 let (everything @ total) (grow : grow @ total) (s : string) : {o : int list | match Read_spec.read (Vox_string_view.contents s) with
