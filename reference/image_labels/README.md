@@ -312,7 +312,7 @@ Not reached: the cases of `ValueError`, and more than two faults in one question
 Three questions begin with the images of a pixel. They have their own files, and use `image_labels.py` for sections 4, 7 and 8.
 
 - `from_images.py`: `answer(question)` for the three questions. The windows, the largest index, the most frequent class and the votes of the months are written there from the words. No code of `reference/images` is used.
-- `examples_images.py`: 33 worked examples, the first of them that of the section. 81 checks, all agree.
+- `examples_images.py`: 39 worked examples, of which 1 and 34 are those of the section. 107 checks, all agree.
 - `made_up_images.py [SEED [COUNT [KIND]]]`: made-up questions of the kinds `label`, `water` and `trees`, and how often they reach each case. `--write` prints them with their answers, `--large` asks the few with long lists.
 - `compare_images.py [SEED [COUNT]]`: the figures and votes against those of `reference/images`, on the made-up questions that are not refused, but for y = 2199. All agree.
 
@@ -322,30 +322,30 @@ Three questions begin with the images of a pixel. They have their own files, and
 
 As above, one line of JSON for each question. An image is a list, its time first:
 
-- `scenes`: `[time, band 3, band 4, band 8]`
+- `scenes`: `[time, share of clouds, QA60, band 3, band 4, band 8]`
 - `radar`: `[time, VV]`
 - `classes`: `[time, class]`
 
-Each number but the time can be `null`.
+Each number but the time can be `null`. `cloud` is a member of the first two questions and cannot be `null`. `trees from images` has no scenes and no `cloud`.
 
 ```
-[{"question": "label from images", "y": 2022, "zone": 0, "start": 0, "figures": [], "steps": [[[0], 1, "equal", 6, 1, "drop"], [[1], 2, "above", 250000, 0, "stay"], [[1], 3, "above", 500000, 0, "stay"]], "scenes": [], "classes": [[1661990400000, 6]]}, {"usual": 6, "wet index": null, "green": null, "label": 1, "last": 1, "states": [2, 3, 3], "distances": [0, null, null]}]
-[{"question": "water from images", "y": 2022, "zone": 0, "gap": "skip", "dry": "stay", "radar": [], "scenes": [], "classes": []}, {"votes": [null, null, null, null, 0, 0, 0, 0, 0, 0, 0, 0], "wet index": null, "label": 0, "last": 0, "states": [3, 1, 1, 0], "distances": [null, -1, -1, null], "seasons": [null, 0, 0]}]
+[{"question": "label from images", "y": 2022, "zone": 0, "cloud": 10000000, "start": 0, "figures": [], "steps": [[[0], 1, "equal", 6, 1, "drop"], [[1], 2, "above", 250000, 0, "stay"], [[1], 3, "above", 500000, 0, "stay"]], "scenes": [[1661990400000, 9999999, 512, null, 1000, 3000], [1661990400000, 0, 1024, null, 0, 1]], "classes": [[1661990400000, 6]]}, {"usual": 6, "wet index": null, "green": 500000, "label": 1, "last": 1, "states": [2, 3, 1], "distances": [0, null, 0]}]
+[{"question": "water from images", "y": 2022, "zone": 0, "cloud": 10000000, "gap": "skip", "dry": "stay", "radar": [], "scenes": [], "classes": []}, {"votes": [null, null, null, null, 0, 0, 0, 0, 0, 0, 0, 0], "wet index": null, "label": 0, "last": 0, "states": [3, 1, 1, 0], "distances": [null, -1, -1, null], "seasons": [null, 0, 0]}]
 [{"question": "trees from images", "y": 2015, "glc0": 51, "glc1": 0, "sat": 13, "last": 2022, "from_world": 2015, "from_sat": 2017, "needs": [2, 3, 1], "bands": "no", "gap": "all", "zone": 330, "classes": [[1467311399999, 0]]}, {"world": 0, "answer": 0, "reason": 0, "yes": 1, "no": 1, "missing": 0, "need": 3, "products": [1, 0, "out"]}]
-[{"question": "water from images", "y": 1969, "zone": 841, "gap": "no", "dry": "drop", "radar": [], "scenes": [], "classes": []}, {"refused": "Year"}]
+[{"question": "water from images", "y": 1969, "zone": 841, "cloud": 10000000, "gap": "no", "dry": "drop", "radar": [], "scenes": [], "classes": []}, {"refused": "Year"}]
 ```
 
 | `question` | Members of the question | Members of the answer | NAME, in the order of the refusals |
 |---|---|---|---|
-| `label from images` | `y`, `zone`, `start`, `steps` as in `steps`; `figures`: those from the fourth on; `scenes`, `classes` | `usual`, `wet index`, `green`: a number or `null`; then as `steps` | `Size`, `Label`, `Figure`, `Step`, `Year`, `Zone`, `Size` (of a list of images), `Time`, `Value`, `Class` |
-| `water from images` | `y`, `zone`, `gap`, `dry`, `radar`, `scenes`, `classes` | `votes`: the 12 from July to June, each 1, 0 or `null`; `wet index`; then as `water` | `Year`, `Zone`, `Size`, `Time`, `Value`, `Class` |
+| `label from images` | `y`, `zone`, `cloud`, `start`, `steps` as in `steps`; `figures`: those from the fourth on; `scenes`, `classes` | `usual`, `wet index`, `green`: a number or `null`; then as `steps` | `Size`, `Label`, `Figure`, `Step`, `Year`, `Zone`, `Size` (of a list of images), `Time`, `Value`, `Class` |
+| `water from images` | `y`, `zone`, `cloud`, `gap`, `dry`, `radar`, `scenes`, `classes` | `votes`: the 12 from July to June, each 1, 0 or `null`; `wet index`; then as `water` | `Year`, `Zone`, `Size`, `Time`, `Value`, `Class` |
 | `trees from images` | those of `trees` without `world`; `zone`, `classes` | `world`: a class or `null`; then as `trees` | `Year`, `Class`, `Need`, `Zone`, `Size`, `Time`, `Class` (of an image) |
 
 The place of a figure in a step counts the three of the images: 1 is `usual`, 2 `wet index`, 3 `green`, 4 the first of `figures`. An image with another number of entries, and a word that is no choice, stop the program with `ValueError`.
 
 ### Where the words were wrong
 
-These two points and the two open ones below have been written into the rule since, as they were read here.
+These two points and the first two open ones below have been written into the rule since, as they were read here.
 
 1. **The year before 2017.** "That [...] a year before 2017 is given the images of the year from July 2017 are not looked at here." The windows are made from y, so these images lie in no window of an earlier y. Smallest case: y = 2016 and one image of class 6 on 1 September 2017. `usual` is `M`, and not 6. Read: as it is computed. In its place: "For a year before 2017 the caller asks with y = 2017 to get what the code does."
 2. **The year from July 2199.** Section 8b takes y up to 2199 and leaves the windows to rule_1.md, which refuses each window that ends after 31 December 2199. Smallest case: y = 2199 and no image. By rule_1.md this is *Window*, a refusal that section 8b does not have. Read: the question is accepted, and the windows go on to 30 June 2200 (1 July 2200 for trees), in a year without 29 February. To add: "The windows of y = 2199 end in 2200, after the last day of rule_1.md, and are used all the same."
@@ -355,13 +355,19 @@ These two points and the two open ones below have been written into the rule sin
 1. **Scenes without an index.** Section 6 asks for `largest` and does not give its `no_image` and `no_value`, which can be `zero`, as in entries 167 and 168. For no image, `M` is said below the table. For images in the window without an index it is not. Smallest case: one scene in the year with all bands `M`. `green` is `M` or 0, and with 0 the second step of 87 acts. Read: `M`. To add to section 6: "`no_image` and `no_value` are `none`, there is no limit, and the scale is 1."
 2. **`world` when World is out.** Smallest case: y = 2014, `from_world` = 2015, one image of class 1 in the year. Read: `world` in the answer is 1, and the vote is *out*. To add: "`world` is given also when World is out."
 
+3. **Clouds in section 6.** The table there still says "with less than 10% clouds", and does not name `QA60`. Section 8b has a setting `cloud` and refers to that table. Smallest case: `cloud` = 20,000,000 and one scene of 15%. By the table `green` is `M`, by "Clouds" it is a number. Read: "Clouds" holds. To write in the table: "with a share of clouds below `cloud` (section 8b)", and below it: "So they are `M` when no scene that counts has both bands at a clear pixel."
+4. **"Add no rule of their own"**, in the first lines of section 8b, is not so since "Clouds" stands there. To add: "but for the clouds".
+5. **The refusals "for all three".** `cloud`, a share and `QA60` are not in `trees from images`. Read: they are looked at where the question has them. Nothing to change.
+6. **Two ways to be left out give one answer.** A scene that does not count and a scene that is not clear both give no index, and no answer of section 8b says how many scenes there were. So no question can tell a program that mixes them up from one that does not. This is no fault.
+
 ### What the made-up questions reach
 
-`label` has 287 cases, `water` 613 and `trees` 217. In 2,000 questions of a kind each occurs at least 20 times for the seeds 1 to 25, with one exception: `label` with seed 21 has one case 16 times. 2,000 questions take 1 second for `label`, 1.5 for `water` and 0.2 for `trees`, and have 25, 19 and 0.7 MB of text. `made_up_images.py 1` prints all numbers. The groups are:
+`label` has 312 cases, `water` 638 and `trees` 217. In 2,000 questions of a kind each occurs at least 20 times for the seeds 1 to 25. 2,000 questions take 1.5 seconds for `label`, 2 for `water` and 0.2 for `trees`, and have 33, 29 and 0.7 MB of text. `made_up_images.py 1` prints all numbers. The groups are:
 
 - *Windows.* An image at the last moment before, the first, the last and the first moment after each window, for the zones 0, 330, -720, 840 and others. "Decides" means that the figure or vote is another one when this image changes sides. 30 June of y and of y + 1, the last day of each month, 28 and 29 February in years with and without a leap day, 2100 and 2200.
 - *Figures.* Ties, with and without water. No image, images outside only, and images without a number, for each month and figure. Both bands 0, a band below 0, a half before rounding.
 - *Labels.* Each state of each step of 87 to 90 and 92, with a figure one below, at and one above each limit but those of `equal`. Made-up steps with 0 to 100 steps and 3 to 100 figures. The 27 seasons, each label, state and `gap` of water. The products and answers of trees.
-- *Refusals.* Each fault, each order of two, each with all other lists empty and not empty, with each `gap`, `dry` and `bands`, and *Value* and *Class* of an image in a window and outside every window. The faults of a step are drawn and not counted one by one.
+- *Clouds.* "Decides" means that a figure is another one without the scene, or with it as it would be seen: a share one below, at and one above `cloud`, and a missing one; bit 10 without bit 11, 11 without 10, both, and a missing `QA60`; 9 or 12 as the only bit of a scene that is seen; `cloud` 0 with a scene of 0%; `cloud` 10^8 with a scene of 10% or more, and with one of 100%; the largest index in a scene that does not count. `cloud`, a share and `QA60` at both sides of their ranges are refused, a share with a clear and an unclear `QA60`, and `QA60` in a scene that counts and in one that does not.
+- *Refusals.* Each fault, each order of two (in `label` and `water` a question can have a third fault behind them), each with all other lists empty and not empty, with each `gap`, `dry` and `bands`, and *Value* and *Class* of an image in a window and outside every window. The faults of a step are drawn and not counted one by one.
 
-Not reached: the cases of `ValueError`, and more than two faults on purpose. An order of two refusals with one name (*Size* and *Size*, *Class* and *Class*, *Year* and *Year*) cannot be seen in an answer. *Size* of a list of 100,001 images is in `large` only, and so are all orders with *Size* in `trees`.
+Not reached: the cases of `ValueError`, and more than three faults on purpose. An order of two refusals with one name (*Size* and *Size*, *Class* and *Class*, *Year* and *Year*) cannot be seen in an answer. *Size* of a list of 100,001 images is in `large` only, and so are all orders with *Size* in `trees`.

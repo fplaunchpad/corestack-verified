@@ -1,4 +1,4 @@
-"""Worked examples for section 8b of rule_4.md. The first is the one of the section. The others
+"""Worked examples for section 8b of rule_4.md. 1 and 34 are those of the section. The others
 were worked out by hand from the words, before the program was asked. Prints which agree.
 
 Days are counted from 1 January 1970, day 0. By hand from 1 July 2022, day 19,174:
@@ -27,12 +27,20 @@ def at(day, *numbers, ms=0):
     return [day * DAY + ms, *numbers]
 
 
+def all_numbers(scenes):
+    """A scene that is given by its bands alone has 0% clouds and a clear pixel."""
+    return [[scene[0], 0, 0, *scene[1:]] if len(scene) == 4 else list(scene) for scene in scenes]
+
+
+CODE = 10_000_000                                        # `cloud` of the code, 10%
+
+
 # ------------------------------------------------ a label from images
 
-def label(start, steps, scenes=(), classes=(), y=2022, zone=0, more=()):
+def label(start, steps, scenes=(), classes=(), y=2022, zone=0, more=(), cloud=CODE):
     """Refusal, or `usual`, `wet index`, `green`, label, last, states, distances."""
-    found = answer({'question': 'label from images', 'y': y, 'zone': zone, 'start': start, 'figures': list(more), 'steps': steps,
-                    'scenes': list(scenes), 'classes': list(classes)})
+    found = answer({'question': 'label from images', 'y': y, 'zone': zone, 'cloud': cloud, 'start': start, 'figures': list(more), 'steps': steps,
+                    'scenes': all_numbers(scenes), 'classes': list(classes)})
     return found.get('refused') or tuple(found.values())
 
 
@@ -86,9 +94,9 @@ check_that('16 y = 2017 with it', label(0, BARREN, classes=[at(17_410, 7)], y=20
 
 # ------------------------------------------------ water from images
 
-def water(radar=(), classes=(), scenes=(), gap='skip', dry='drop', y=2022, zone=0):
+def water(radar=(), classes=(), scenes=(), gap='skip', dry='drop', y=2022, zone=0, cloud=CODE):
     """Refusal, or the votes, `wet index`, label, last, states, distances, seasons."""
-    found = answer({'question': 'water from images', 'y': y, 'zone': zone, 'gap': gap, 'dry': dry, 'radar': list(radar), 'scenes': list(scenes), 'classes': list(classes)})
+    found = answer({'question': 'water from images', 'y': y, 'zone': zone, 'cloud': cloud, 'gap': gap, 'dry': dry, 'radar': list(radar), 'scenes': all_numbers(scenes), 'classes': list(classes)})
     return found.get('refused') or tuple(found.values())
 
 
@@ -160,6 +168,36 @@ check_that('32 VV at the end', votes(radar=[at(19_180, -10**12)]), [1, M, M, M] 
 check_that('32 10,001 scenes and a time', water(scenes=[[-1, 0, 0, 0]] * 10_001), 'Size')
 check_that('33 trees', [trees(1999), trees(2022, sat=256, zone=841), trees(2022, needs=[1, 2, 4], zone=841), trees(2022, [[0, 256]], zone=841), trees(2014, [[0, 256]])],
            ['Year', 'Class', 'Need', 'Zone', 'Class'])
+
+# ------------------------------------------------ clouds
+def greenness(*its_scenes, cloud=CODE):
+    """`green` for scenes of 1 September 2022, each a share, `QA60`, band 4 and band 8."""
+    found = label(4, [], [at(19_236, share, qa60, M, b4, b8) for share, qa60, b4, b8 in its_scenes], cloud=cloud)
+    return found if isinstance(found, str) else found[2]
+
+
+for share, qa60, expected in ((9_999_999, 0, 500_000), (10_000_000, 0, M), (M, 0, M), (0, 1_024, M), (0, 2_048, M), (0, 3_072, M), (0, M, M), (0, 1_023, 500_000), (0, 4_096, 500_000),
+                              (100_000_001, 0, 'Value')):
+    check_that(f'34 the section, {share} {qa60}', greenness((share, qa60, 1000, 3000)), expected)
+check_that('34 `cloud` 0', [greenness((share, 0, 1000, 3000), cloud=0) for share in (0, 1, M)], [M, M, M])
+check_that('34 `cloud` 0 and a share too large', greenness((100_000_001, 0, 1000, 3000), cloud=0), 'Value')
+check_that('35 `cloud` 10^8', [greenness((share, 0, 1000, 3000), cloud=10**8) for share in (99_999_999, 10**8)], [500_000, M])
+check_that('35 `cloud` 1', [greenness((share, 0, 1000, 3000), cloud=1) for share in (0, 1)], [500_000, M])
+# 65,535 - 3,072 = 62,463; 5,120 = 4,096 + 1,024; 10,240 = 8,192 + 2,048
+check_that('36 other bits', [greenness((0, qa60, 1000, 3000)) for qa60 in (512, 62_463, 65_535, 5_120, 10_240, 2_047)], [500_000, 500_000, M, M, M, M])
+# 1 - 0 over 1 is 1,000,000; (5 - 3) / 8 = 250,000
+check_that('37 the greenest is not seen', [greenness((*first, 0, 7), (0, 0, 3, 5)) for first in ((0, 0), (CODE, 0), (M, 0), (0, 2_048), (0, M))], [1_000_000] + [250_000] * 4)
+# wet index (3 - 2) / 5, and (9 - 1) / 10 of a scene of 10%
+check_that('38 water, without the wettest', water(RADAR, SEEN, [at(19_200, 3, M, 2), at(19_201, CODE, 0, 9, M, 1)])[1:4], (200_000, 3, 2))
+check_that('38 water, clouds only', water(RADAR, SEEN, [at(19_200, 0, 1_024, 11, M, 9)])[1:5], (M, 3, 2, [2, 2, 1, 3]))
+check_that('39 `cloud` outside its range', [greenness(cloud=cloud) for cloud in (-1, 10**8 + 1)], ['Value'] * 2)
+check_that('39 a share or `QA60` outside its range', [greenness((share, qa60, 0, 0)) for share, qa60 in ((-1, 0), (-1, M), (0, -1), (M, -1), (0, 65_536), (10**8, 65_536))], ['Value'] * 6)
+check_that('39 the ends of the ranges', greenness((10**8, 65_535, 0, 0)), M)
+check_that('39 a band of a scene that does not count', greenness((M, M, 10**9 + 1, 0)), 'Value')
+check_that('39 a time before `cloud`', water(scenes=[[-1, 0, 0, 0, 0, 0]], cloud=-1), 'Time')
+check_that('39 `cloud` before a class', label(0, BUILT, classes=[at(5, 256)], cloud=-1), 'Value')
+check_that('39 a step before `cloud`', label(0, [([0], 4, 'equal', 6, 1, 'drop')], cloud=-1), 'Step')
+check_that('39 10,001 scenes that do not count', water(scenes=[[0, M, 0, 0, 0, 0]] * 10_001), 'Size')
 
 print(f'{good} agree, {bad} differ')
 sys.exit(bad > 0)

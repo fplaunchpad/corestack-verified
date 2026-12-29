@@ -15,10 +15,10 @@ open Image_plain
 open Common_laws
 open Row_laws
 
-(* {1 Lists of images by their places}  An image of the radar is two words, and one of Sentinel-2 four. *)
+(* {1 Lists of images by their places}  An image of the radar is two words, and one of Sentinel-2 six. *)
 
 let[@def] pairs_at (l : word list) (p : t) (n : t) : word list = up_to (2Z * n) (words_from l p)
-let[@def] scenes_at (l : word list) (p : t) (n : t) : word list = up_to (4Z * n) (words_from l p)
+let[@def] scenes_at (l : word list) (p : t) (n : t) : word list = up_to (6Z * n) (words_from l p)
 let (up_one @ total) (l : word list) (p : {p : t | 0Z <= p && p < amount l}) (n : {n : t | 1Z <= n}) : {u : unit | match words_from l p with [] -> false | w :: _ -> up_to n (words_from l p) === w :: up_to (n - 1Z) (words_from l (p + 1Z))} =
   up_to_def n (words_from l p); step_on l p
 let (pair_first @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 1Z <= n && p + 2Z * n <= amount l}) :
@@ -27,14 +27,16 @@ let (pair_first @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 1
       && (not (is_number l p && is_word l (p + 1Z)) || images_of w === { time = number_at l p; value = value_at l (p + 1Z) } :: images_of more)} =
   let w = pairs_at l p n in pairs_at_def l p n; pairs_at_def l (p + 2Z) (n - 1Z); up_one l p (2Z * n); up_one l (p + 1Z) (2Z * n - 1Z); are_images_def w; images_of_def w; place_is l p; place_is l (p + 1Z)
 let (pair_none @ total) (l : word list) (p : t) : {u : unit | are_images (pairs_at l p 0Z) && images_of (pairs_at l p 0Z) === []} = pairs_at_def l p 0Z; up_to_def 0Z (words_from l p); are_images_def []; images_of_def []
-let[@def] scene_at (l : word list) (p : t) : scene = { at_ = number_at l p; b3 = value_at l (p + 1Z); b4 = value_at l (p + 2Z); b8 = value_at l (p + 3Z) }
-let[@def] is_scene (l : word list) (p : t) : bool = is_number l p && is_word l (p + 1Z) && is_word l (p + 2Z) && is_word l (p + 3Z)
-let (scene_first @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 1Z <= n && p + 4Z * n <= amount l}) :
-    {u : unit | let w = scenes_at l p n in let more = scenes_at l (p + 4Z) (n - 1Z) in are_scenes w === (is_scene l p && are_scenes more) && (not (is_scene l p) || scenes_of w === scene_at l p :: scenes_of more)} =
-  let w = scenes_at l p n in scenes_at_def l p n; scenes_at_def l (p + 4Z) (n - 1Z); up_one l p (4Z * n); up_one l (p + 1Z) (4Z * n - 1Z); up_one l (p + 2Z) (4Z * n - 2Z); up_one l (p + 3Z) (4Z * n - 3Z);
-  are_scenes_def w; scenes_of_def w; is_scene_def l p; scene_at_def l p; place_is l p; place_is l (p + 1Z); place_is l (p + 2Z); place_is l (p + 3Z)
+let[@def] scene_at (l : word list) (p : t) : scene = { at_ = number_at l p; share = value_at l (p + 1Z); marks = value_at l (p + 2Z); b3 = value_at l (p + 3Z); b4 = value_at l (p + 4Z); b8 = value_at l (p + 5Z) }
+let[@def] is_scene (l : word list) (p : t) : bool = is_number l p && is_word l (p + 1Z) && is_word l (p + 2Z) && is_word l (p + 3Z) && is_word l (p + 4Z) && is_word l (p + 5Z)
+let (scene_first @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 1Z <= n && p + 6Z * n <= amount l}) :
+    {u : unit | let w = scenes_at l p n in let more = scenes_at l (p + 6Z) (n - 1Z) in are_scenes w === (is_scene l p && are_scenes more) && (not (is_scene l p) || scenes_of w === scene_at l p :: scenes_of more)} =
+  let w = scenes_at l p n in scenes_at_def l p n; scenes_at_def l (p + 6Z) (n - 1Z); up_one l p (6Z * n); up_one l (p + 1Z) (6Z * n - 1Z); up_one l (p + 2Z) (6Z * n - 2Z); up_one l (p + 3Z) (6Z * n - 3Z); up_one l (p + 4Z) (6Z * n - 4Z); up_one l (p + 5Z) (6Z * n - 5Z);
+  are_scenes_def w; scenes_of_def w; is_scene_def l p; scene_at_def l p; place_is l p; place_is l (p + 1Z); place_is l (p + 2Z); place_is l (p + 3Z); place_is l (p + 4Z); place_is l (p + 5Z)
 let (scene_none @ total) (l : word list) (p : t) : {u : unit | are_scenes (scenes_at l p 0Z) && scenes_of (scenes_at l p 0Z) === []} = scenes_at_def l p 0Z; up_to_def 0Z (words_from l p); are_scenes_def []; scenes_of_def []
 let (one_word @ total) (l : word list) (i : t) (low : t) (high : t) : {u : unit | all_words l i 1Z === is_word l i && some_wrong l i 1Z low high === wrong_at l i low high} = all_words_def l i 1Z; all_words_def l (i + 1Z) 0Z; some_wrong_def l i 1Z low high; some_wrong_def l (i + 1Z) 0Z low high
+let (words_five @ total) (l : word list) (i : t) : {u : unit | all_words l i 5Z === (is_word l i && is_word l (i + 1Z) && is_word l (i + 2Z) && is_word l (i + 3Z) && is_word l (i + 4Z))} =
+  all_words_def l i 5Z; all_words_def l (i + 1Z) 4Z; all_words_def l (i + 2Z) 3Z; all_words_def l (i + 3Z) 2Z; all_words_def l (i + 4Z) 1Z; all_words_def l (i + 5Z) 0Z
 let (time_is @ total) (t : t) : {u : unit | is_time t === not (outside 0Z t 10_000_000_000_000Z)} = is_time_def t; range_is 0Z t 10_000_000_000_000Z
 
 let rec (pairs_are @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 2Z * n <= amount l}) :
@@ -44,13 +46,14 @@ let rec (pairs_are @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t 
   else begin
     pair_first l p n; pairs_are l (p + 2Z) (n - 1Z); one_word l (p + 1Z) (0Z - 1_000_000_000_000Z) 1_000_000_000_000Z; time_is (number_at l p); Row_spec.is_allowed_def (value_at l (p + 1Z)); between_is l (p + 1Z) (-1_000_000_000_000Z) 1_000_000_000_000Z end
 [@@decreases n]
-let rec (scenes_are @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 4Z * n <= amount l}) :
-    {u : unit | let w = scenes_at l p n in are_scenes w === all_timed l p n 3Z && (not (are_scenes w) || (scene_times (scenes_of w) === not (odd_timed l p n 3Z) && scene_bands (scenes_of w) === not (Image_plain.odd_values l p n 3Z 1_000_000_000Z)))} =
-  let w = scenes_at l p n in let r = scenes_of w in all_timed_def l p n 3Z; odd_timed_def l p n 3Z; Image_plain.odd_values_def l p n 3Z 1_000_000_000Z; scene_times_def r; scene_bands_def r;
+let rec (scenes_are @ total) (l : word list) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 6Z * n <= amount l}) :
+    {u : unit | let w = scenes_at l p n in are_scenes w === all_timed l p n 5Z && (not (are_scenes w) || (scene_times (scenes_of w) === not (odd_timed l p n 5Z) && scene_values (scenes_of w) === not (odd_scenes l p n)))} =
+  let w = scenes_at l p n in let r = scenes_of w in all_timed_def l p n 5Z; odd_timed_def l p n 5Z; odd_scenes_def l p n; scene_times_def r; scene_values_def r;
   if n = 0Z then scene_none l p
   else begin
-    scene_first l p n; is_scene_def l p; scene_at_def l p; scenes_are l (p + 4Z) (n - 1Z); Tree_laws.words_three l (p + 1Z) (0Z - 1_000_000_000Z) 1_000_000_000Z; time_is (number_at l p);
-    is_band_def (value_at l (p + 1Z)); is_band_def (value_at l (p + 2Z)); is_band_def (value_at l (p + 3Z)); between_is l (p + 1Z) (-1_000_000_000Z) 1_000_000_000Z; between_is l (p + 2Z) (-1_000_000_000Z) 1_000_000_000Z; between_is l (p + 3Z) (-1_000_000_000Z) 1_000_000_000Z end
+    scene_first l p n; is_scene_def l p; scene_at_def l p; scenes_are l (p + 6Z) (n - 1Z); words_five l (p + 1Z); Tree_laws.words_three l (p + 3Z) (-1_000_000_000Z) 1_000_000_000Z; time_is (number_at l p);
+    is_share_def (value_at l (p + 1Z)); is_quality_def (value_at l (p + 2Z)); between_is l (p + 1Z) 0Z 100_000_000Z; between_is l (p + 2Z) 0Z 65_535Z;
+    is_band_def (value_at l (p + 3Z)); is_band_def (value_at l (p + 4Z)); is_band_def (value_at l (p + 5Z)); between_is l (p + 3Z) (-1_000_000_000Z) 1_000_000_000Z; between_is l (p + 4Z) (-1_000_000_000Z) 1_000_000_000Z; between_is l (p + 5Z) (-1_000_000_000Z) 1_000_000_000Z end
 [@@decreases n]
 
 (* {1 The largest index} *)
@@ -61,50 +64,56 @@ let (up_to_more @ total) (x : t) (y : {y : t | 0Z < x + y}) (r : {r : t | is_nea
   let q = x + y in is_nearest_def (1_000_000Z * (x - y)) q r; let _ : {u : unit | (2Z * m + 1Z) * q = 2Z * (r * q) + q + 2Z * ((m - r) * q) && 0Z <= (m - r) * q} = () in ()
 let (not_above @ total) (x : t) (y : {y : t | 0Z < x + y}) (r : {r : t | is_nearest (1_000_000Z * (x - y)) (x + y) r}) (m : {m : t | 2Z * (1_000_000Z * (x - y)) < (2Z * m + 1Z) * (x + y)}) : {u : unit | r <= m} =
   let q = x + y in is_nearest_def (1_000_000Z * (x - y)) q r; if r <= m then () else begin Place_laws.apart m r q; let _ : {u : unit | (2Z * m + 1Z) * q = 2Z * (m * q) + q} = () in () end
+(* The bits by a division and by taking 4,096 away are the same. *)
+let rec (below_is @ total) (q : {q : t | 0Z <= q}) : {u : unit | let k = below_4096 q in 0Z <= k && k < 4_096Z && k = q mod 4_096Z} = below_4096_def q; if q < 4_096Z then () else below_is (q - 4_096Z)
+[@@decreases q]
+let (bits_are @ total) (q : t) : {u : unit | no_cloud_bits q === (0Z <= q && below_4096 q < 1_024Z)} = no_cloud_bits_def q; if 0Z <= q then below_is q else ()
+let (seen_told @ total) (l : word list) (cloud : t) (p : t) : {u : unit | is_seen cloud (scene_at l p) === clear_at l cloud p} =
+  let x = scene_at l p in scene_at_def l p; is_seen_def cloud x; clear_at_def l cloud p; value_at_def l (p + 1Z); value_at_def l (p + 2Z); bits_are (number_at l (p + 2Z))
 (* The index of one image. *)
-let (index_told @ total) (l : word list) (wet : bool) (s : span) (p : {p : t | is_scene l p}) :
-    {u : unit | match index_of wet (scene_at l p) with None -> not (has_index l wet s p) | Some r -> has_index l wet s p === votes_at s (number_at l p) && index_is l wet p r && index_up_to l wet p r} =
-  scene_at_def l p; is_scene_def l p; index_of_def wet (scene_at l p); has_index_def l wet s p; plus_place_def wet p; minus_place_def wet p; let i = plus_place wet p in let j = minus_place wet p in value_at_def l i; value_at_def l j;
+let (index_told @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (p : {p : t | is_scene l p}) :
+    {u : unit | match index_of wet cloud (scene_at l p) with None -> not (has_index l wet cloud s p) | Some r -> has_index l wet cloud s p === votes_at s (number_at l p) && index_is l wet p r && index_up_to l wet p r} =
+  scene_at_def l p; is_scene_def l p; seen_told l cloud p; index_of_def wet cloud (scene_at l p); has_index_def l wet cloud s p; plus_place_def wet p; minus_place_def wet p; let i = plus_place wet p in let j = minus_place wet p in value_at_def l i; value_at_def l j;
   Value_spec.difference_def 1Z (value_at l i) (value_at l j); let x = number_at l i in let y = number_at l j in
-  match index_of wet (scene_at l p) with
+  match index_of wet cloud (scene_at l p) with
   | None -> ()
   | Some r -> index_is_def l wet p r; index_up_to_def l wet p r; if x + y = 0Z then () else begin Place_laws.nearest_is (1_000_000Z * (x - y)) (x + y); up_to_more x y r r end
 let (higher_more @ total) (l : word list) (wet : bool) (p : t) (r : t) (m : {m : t | r <= m}) : {u : unit | not (0Z <= number_at l (plus_place wet p) && 0Z <= number_at l (minus_place wet p) && index_up_to l wet p r) || index_up_to l wet p m} =
   index_up_to_def l wet p r; index_up_to_def l wet p m; let x = number_at l (plus_place wet p) in let y = number_at l (minus_place wet p) in
   if 0Z <= x && 0Z <= y && 0Z < x + y then begin let _ : {u : unit | (2Z * m + 1Z) * (x + y) = (2Z * r + 1Z) * (x + y) + 2Z * ((m - r) * (x + y)) && 0Z <= (m - r) * (x + y)} = () in () end else ()
-let rec (none_higher_more @ total) (l : word list) (wet : bool) (s : span) (r : t) (m : {m : t | r <= m}) (p : t) (n : {n : t | none_higher l wet s r p n}) : {u : unit | none_higher l wet s m p n} =
-  none_higher_def l wet s r p n; none_higher_def l wet s m p n; if n <= 0Z then () else begin has_index_def l wet s p; higher_more l wet p r m; none_higher_more l wet s r m (p + 4Z) (n - 1Z) end
+let rec (none_higher_more @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (r : t) (m : {m : t | r <= m}) (p : t) (n : {n : t | none_higher l wet cloud s r p n}) : {u : unit | none_higher l wet cloud s m p n} =
+  none_higher_def l wet cloud s r p n; none_higher_def l wet cloud s m p n; if n <= 0Z then () else begin has_index_def l wet cloud s p; higher_more l wet p r m; none_higher_more l wet cloud s r m (p + 6Z) (n - 1Z) end
 [@@decreases if n < 0Z then 0Z else n]
-let rec (none_higher_any @ total) (l : word list) (wet : bool) (s : span) (r : t) (p : t) (n : {n : t | no_index l wet s p n}) : {u : unit | none_higher l wet s r p n} =
-  no_index_def l wet s p n; none_higher_def l wet s r p n; if n <= 0Z then () else none_higher_any l wet s r (p + 4Z) (n - 1Z)
+let rec (none_higher_any @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (r : t) (p : t) (n : {n : t | no_index l wet cloud s p n}) : {u : unit | none_higher l wet cloud s r p n} =
+  no_index_def l wet cloud s p n; none_higher_def l wet cloud s r p n; if n <= 0Z then () else none_higher_any l wet cloud s r (p + 6Z) (n - 1Z)
 [@@decreases if n < 0Z then 0Z else n]
-let rec (tops_told @ total) (l : word list) (wet : bool) (s : span) (zone : t) (w : {w : window | same_span s zone w}) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 4Z * n <= amount l && all_timed l p n 3Z}) :
-    {u : unit | let k = Figure_spec.known_values (indices wet zone w (scenes_of (scenes_at l p n))) in match k with [] -> no_index l wet s p n | _ :: _ -> let r = Figure_spec.largest k in none_higher l wet s r p n && one_as_high l wet s r p n} =
-  let c = scenes_of (scenes_at l p n) in let g = indices wet zone w c in let k = Figure_spec.known_values g in indices_def wet zone w c; Figure_spec.known_values_def g; Figure_spec.largest_def k; no_index_def l wet s p n; all_timed_def l p n 3Z;
-  let r = Figure_spec.largest k in none_higher_def l wet s r p n; one_as_high_def l wet s r p n;
+let rec (tops_told @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (zone : t) (w : {w : window | same_span s zone w}) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 6Z * n <= amount l && all_timed l p n 5Z}) :
+    {u : unit | let k = Figure_spec.known_values (indices wet cloud zone w (scenes_of (scenes_at l p n))) in match k with [] -> no_index l wet cloud s p n | _ :: _ -> let r = Figure_spec.largest k in none_higher l wet cloud s r p n && one_as_high l wet cloud s r p n} =
+  let c = scenes_of (scenes_at l p n) in let g = indices wet cloud zone w c in let k = Figure_spec.known_values g in indices_def wet cloud zone w c; Figure_spec.known_values_def g; Figure_spec.largest_def k; no_index_def l wet cloud s p n; all_timed_def l p n 5Z;
+  let r = Figure_spec.largest k in none_higher_def l wet cloud s r p n; one_as_high_def l wet cloud s r p n;
   if n = 0Z then begin scene_none l p; Figure_spec.known_values_def [] end
   else begin
-    scene_first l p n; is_scene_def l p; Tree_laws.words_three l (p + 1Z) 0Z 0Z; scene_at_def l p; seen_is s zone w (number_at l p); has_index_def l wet s p; index_told l wet s p; tops_told l wet s zone w (p + 4Z) (n - 1Z);
-    let g' = indices wet zone w (scenes_of (scenes_at l (p + 4Z) (n - 1Z))) in let k' = Figure_spec.known_values g' in
-    match index_of wet (scene_at l p) with
+    scene_first l p n; is_scene_def l p; words_five l (p + 1Z); scene_at_def l p; seen_is s zone w (number_at l p); has_index_def l wet cloud s p; index_told l wet cloud s p; tops_told l wet cloud s zone w (p + 6Z) (n - 1Z);
+    let g' = indices wet cloud zone w (scenes_of (scenes_at l (p + 6Z) (n - 1Z))) in let k' = Figure_spec.known_values g' in
+    match index_of wet cloud (scene_at l p) with
     | None -> Figure_spec.known_values_def (None :: g')
     | Some x ->
       Figure_spec.known_values_def (Some x :: g');
       if votes_at s (number_at l p) then begin
         higher_more l wet p x r;
-        match k' with [] -> none_higher_any l wet s r (p + 4Z) (n - 1Z) | _ :: _ -> none_higher_more l wet s (Figure_spec.largest k') r (p + 4Z) (n - 1Z) end
+        match k' with [] -> none_higher_any l wet cloud s r (p + 6Z) (n - 1Z) | _ :: _ -> none_higher_more l wet cloud s (Figure_spec.largest k') r (p + 6Z) (n - 1Z) end
       else () end
 [@@decreases n]
-let (top_told @ total) (l : word list) (wet : bool) (s : span) (zone : t) (w : {w : window | same_span s zone w}) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 4Z * n <= amount l && all_timed l p n 3Z}) :
-    {u : unit | top_say l wet s p n (top_index wet zone w (scenes_of (scenes_at l p n)))} =
-  let c = scenes_of (scenes_at l p n) in top_index_def wet zone w c; top_of_def (indices wet zone w c); top_say_def l wet s p n (top_index wet zone w c); tops_told l wet s zone w p n
-let rec (as_high @ total) (l : word list) (wet : bool) (s : span) (r : t) (m : t) (p : t) (n : {n : t | one_as_high l wet s r p n && none_higher l wet s m p n}) : {u : unit | r <= m && not (no_index l wet s p n)} =
-  one_as_high_def l wet s r p n; none_higher_def l wet s m p n; no_index_def l wet s p n; has_index_def l wet s p; index_is_def l wet p r; index_up_to_def l wet p m; let x = number_at l (plus_place wet p) in let y = number_at l (minus_place wet p) in
-  if has_index l wet s p && index_is l wet p r then (if x + y = 0Z then () else not_above x y r m) else as_high l wet s r m (p + 4Z) (n - 1Z)
+let (top_told @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (zone : t) (w : {w : window | same_span s zone w}) (p : {p : t | 0Z <= p}) (n : {n : t | 0Z <= n && p + 6Z * n <= amount l && all_timed l p n 5Z}) :
+    {u : unit | top_say l wet cloud s p n (top_index wet cloud zone w (scenes_of (scenes_at l p n)))} =
+  let c = scenes_of (scenes_at l p n) in top_index_def wet cloud zone w c; top_of_def (indices wet cloud zone w c); top_say_def l wet cloud s p n (top_index wet cloud zone w c); tops_told l wet cloud s zone w p n
+let rec (as_high @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (r : t) (m : t) (p : t) (n : {n : t | one_as_high l wet cloud s r p n && none_higher l wet cloud s m p n}) : {u : unit | r <= m && not (no_index l wet cloud s p n)} =
+  one_as_high_def l wet cloud s r p n; none_higher_def l wet cloud s m p n; no_index_def l wet cloud s p n; has_index_def l wet cloud s p; index_is_def l wet p r; index_up_to_def l wet p m; let x = number_at l (plus_place wet p) in let y = number_at l (minus_place wet p) in
+  if has_index l wet cloud s p && index_is l wet p r then (if x + y = 0Z then () else not_above x y r m) else as_high l wet cloud s r m (p + 6Z) (n - 1Z)
 [@@decreases if n < 0Z then 0Z else n]
-let (top_one @ total) (l : word list) (wet : bool) (s : span) (p : t) (n : t) (v : {v : t option | top_say l wet s p n v}) (v' : {v' : t option | top_say l wet s p n v'}) : {u : unit | v === v'} =
-  top_say_def l wet s p n v; top_say_def l wet s p n v';
-  match v, v' with Some r, Some m -> as_high l wet s r m p n; as_high l wet s m r p n | Some r, None -> as_high l wet s r r p n | None, Some m -> as_high l wet s m m p n | None, None -> ()
+let (top_one @ total) (l : word list) (wet : bool) (cloud : t) (s : span) (p : t) (n : t) (v : {v : t option | top_say l wet cloud s p n v}) (v' : {v' : t option | top_say l wet cloud s p n v'}) : {u : unit | v === v'} =
+  top_say_def l wet cloud s p n v; top_say_def l wet cloud s p n v';
+  match v, v' with Some r, Some m -> as_high l wet cloud s r m p n; as_high l wet cloud s m r p n | Some r, None -> as_high l wet cloud s r r p n | None, Some m -> as_high l wet cloud s m m p n | None, None -> ()
 
 (* {1 The most frequent class}  By the laws of native/images about a line of its own. *)
 
@@ -182,16 +191,16 @@ let (tree_year_is @ total) (zone : t) (y : {y : t | 1_970Z <= y}) : {u : unit | 
 
 (* {1 The images of a line} *)
 
-let[@def] images_at (l : word list) (p : t) (r : t) (n : t) : images = { radar = images_of (pairs_at l p r); scenes = scenes_of (scenes_at l (p + 2Z * r) n); world = images_of (words_from l (p + 2Z * r + 4Z * n)) }
+let[@def] images_at (l : word list) (p : t) (r : t) (n : t) : images = { radar = images_of (pairs_at l p r); scenes = scenes_of (scenes_at l (p + 2Z * r) n); world = images_of (words_from l (p + 2Z * r + 6Z * n)) }
 let (images_read_is @ total) (l : word list) (p : {p : t | 0Z <= p && p <= amount l}) (r : t) (n : t) (i : t) :
     {u : unit | match images_read r n i (words_from l p) with None -> not (images_there l p r n i) | Some x -> images_there l p r n i && x === images_at l p r n} =
   let w = words_from l p in images_read_def r n i w; images_there_def l p r n i; images_at_def l p r n; amount_from l p; Place_laws.amount_up w;
-  if 0Z <= r && 0Z <= n && 0Z <= i && amount l = p + 2Z * r + 4Z * n + 2Z * i then begin
-    past_is l p (2Z * r); past_is l (p + 2Z * r) (4Z * n); pairs_at_def l p r; scenes_at_def l (p + 2Z * r) n; pairs_are l p r; scenes_are l (p + 2Z * r) n; Window_laws.images_are (words_from l (p + 2Z * r + 4Z * n)) end else ()
-let (images_refusal_is @ total) (l : word list) (y : t) (zone : t) (p : {p : t | 0Z <= p}) (r : t) (n : t) (i : {i : t | images_there l p r n i}) : {u : unit | images_refusal y zone r n i (images_at l p r n) = first_reason (images_checks l y zone p r n i)} =
-  let x = images_at l p r n in let w = words_from l (p + 2Z * r + 4Z * n) in images_there_def l p r n i; images_at_def l p r n; images_refusal_def y zone r n i x; images_checks_def l y zone p r n i; range_is 1_970Z y 2_199Z; zone_is zone;
+  if 0Z <= r && 0Z <= n && 0Z <= i && amount l = p + 2Z * r + 6Z * n + 2Z * i then begin
+    past_is l p (2Z * r); past_is l (p + 2Z * r) (6Z * n); pairs_at_def l p r; scenes_at_def l (p + 2Z * r) n; pairs_are l p r; scenes_are l (p + 2Z * r) n; Window_laws.images_are (words_from l (p + 2Z * r + 6Z * n)) end else ()
+let (images_refusal_is @ total) (l : word list) (y : t) (zone : t) (cloud : t) (p : {p : t | 0Z <= p}) (r : t) (n : t) (i : {i : t | images_there l p r n i}) : {u : unit | images_refusal y zone cloud r n i (images_at l p r n) = first_reason (images_checks l y zone cloud p r n i)} =
+  let x = images_at l p r n in let w = words_from l (p + 2Z * r + 6Z * n) in images_there_def l p r n i; images_at_def l p r n; images_refusal_def y zone cloud r n i x; images_checks_def l y zone cloud p r n i; is_share_def (Some cloud); is_between_def 0Z 100_000_000Z (Some cloud); range_is 0Z cloud 100_000_000Z; range_is 1_970Z y 2_199Z; zone_is zone;
   pairs_are l p r; scenes_are l (p + 2Z * r) n; Window_laws.times_are w; Class_laws.classes_fine w;
   let c1 = { code = 30Z; holds_ = outside 1_970Z y 2_199Z } in let c2 = { code = 12Z; holds_ = no_zone zone } in let c3 = { code = 13Z; holds_ = 100_001Z <= r || 10_001Z <= n || 100_001Z <= i } in
-  let c4 = { code = 14Z; holds_ = odd_timed l p r 1Z || odd_timed l (p + 2Z * r) n 3Z || Window_plain.odd_time w } in
-  let c5 = { code = 15Z; holds_ = Image_plain.odd_values l p r 1Z 1_000_000_000_000Z || Image_plain.odd_values l (p + 2Z * r) n 3Z 1_000_000_000Z } in let c6 = { code = 18Z; holds_ = odd_class w } in
+  let c4 = { code = 14Z; holds_ = odd_timed l p r 1Z || odd_timed l (p + 2Z * r) n 5Z || Window_plain.odd_time w } in
+  let c5 = { code = 15Z; holds_ = outside 0Z cloud 100_000_000Z || Image_plain.odd_values l p r 1Z 1_000_000_000_000Z || odd_scenes l (p + 2Z * r) n } in let c6 = { code = 18Z; holds_ = odd_class w } in
   first_reason_def [ c1; c2; c3; c4; c5; c6 ]; first_reason_def [ c2; c3; c4; c5; c6 ]; Step_laws.four_checks c3 c4 c5 c6

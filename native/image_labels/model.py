@@ -88,25 +88,27 @@ def ask_trees(w): y, classes, years, needs, *gaps = take_trees(w); world, = w.ta
 def between(l, zone, first, last): return [x for x in l if first.toordinal() <= EPOCH + (x[0] + zone * 60_000) // DAY <= last.toordinal()]
 def year(y, last_day): return datetime.date(y, 7, 1), datetime.date(y + 1, 6, 30 if last_day else 29)
 def month(y, i): y, m = y + (6 + i) // 12, (6 + i) % 12 + 1; end = datetime.date(y + m // 12, m % 12 + 1, 1); return datetime.date(y, m, 1), end - datetime.timedelta(2)
+CLOUDS, CIRRUS = 1 << 10, 1 << 11
+def bands(scenes, cloud): return [x[3:] for x in scenes if x[1] is not None and x[1] < cloud and x[2] is not None and not x[2] & (CLOUDS | CIRRUS)]
 def usual(l):
     c = Counter(v for _, v in l if v is not None); return min(c, key=lambda k: (-c[k], k)) if c else None
 def largest(l, plus, minus):
     found = [math.floor(F(10 ** 6 * (x[plus] - x[minus]), x[plus] + x[minus]) + F(1, 2)) if x[plus] + x[minus] else 0 for x in l if x[plus] is not None and x[minus] is not None and x[plus] >= 0 and x[minus] >= 0]; return max(found, default=None)
 def wet(l): c = usual(l); return 0 if not l else None if c is None else int(c == 0)
-def take_images(w, r, s, i): radar, scenes, world = w.groups(r, 2), w.groups(s, 4), w.groups(i, 2); w.end(); numbers([x[0] for l in (radar, scenes, world) for x in l]); return radar, scenes, world
-def refuse_images(y, zone, radar, scenes, world):
+def take_images(w, r, s, i): radar, scenes, world = w.groups(r, 2), w.groups(s, 6), w.groups(i, 2); w.end(); numbers([x[0] for l in (radar, scenes, world) for x in l]); return radar, scenes, world
+def refuse_images(y, zone, cloud, radar, scenes, world):
     refuse(YEAR, not 1970 <= y <= 2199); refuse(ZONE, not -720 <= zone <= 840); refuse(SIZE, len(radar) > 100_000 or len(scenes) > 10_000 or len(world) > 100_000); refuse(TIME, any(beyond(x[0], 0, 10 ** 13) for l in (radar, scenes, world) for x in l))
-    refuse(VALUE, anybeyond([v for _, v in radar], -BIG, BIG) or anybeyond([v for x in scenes for v in x[1:]], -10 ** 9, 10 ** 9)); refuse(CLASS, anybeyond([c for _, c in world], 0, 255))
+    refuse(VALUE, beyond(cloud, 0, 10 ** 8) or anybeyond([v for _, v in radar], -BIG, BIG) or anybeyond([x[1] for x in scenes], 0, 10 ** 8) or anybeyond([x[2] for x in scenes], 0, 65_535) or anybeyond([v for x in scenes for v in x[3:]], -10 ** 9, 10 ** 9)); refuse(CLASS, anybeyond([c for _, c in world], 0, 255))
 def ask_label(w):
-    y, zone, n, m, s, i = numbers(w.take(6)); start, = w.take(1); given = w.take(n); need(m >= 0); steps = take_steps(w, m); _, scenes, world = take_images(w, 0, s, i)
-    refuse(SIZE, n > 97 or m > 100); refuse(LABEL, beyond(start, 0, 255)); refuse(FIGURE, anybeyond(given, -BIG, BIG)); refuse(STEP, any(bad_step(x, n + 3) for x in steps)); refuse_images(y, zone, [], scenes, world)
-    seen = between(scenes, zone, *year(y, False)); made = [usual(between(world, zone, *year(y, False))), largest(seen, 1, 3), largest(seen, 3, 2)]; return [*made, *run(start, made + given, steps)]
+    y, zone, cloud, n, m, s, i = numbers(w.take(7)); start, = w.take(1); given = w.take(n); need(m >= 0); steps = take_steps(w, m); _, scenes, world = take_images(w, 0, s, i)
+    refuse(SIZE, n > 97 or m > 100); refuse(LABEL, beyond(start, 0, 255)); refuse(FIGURE, anybeyond(given, -BIG, BIG)); refuse(STEP, any(bad_step(x, n + 3) for x in steps)); refuse_images(y, zone, cloud, [], scenes, world)
+    seen = bands(between(scenes, zone, *year(y, False)), cloud); made = [usual(between(world, zone, *year(y, False))), largest(seen, 0, 2), largest(seen, 2, 1)]; return [*made, *run(start, made + given, steps)]
 def ask_water_images(w):
-    gap, dry, y, zone, r, s, i = numbers(w.take(7)); need(0 <= gap <= 3 and 0 <= dry <= 1); radar, scenes, world = take_images(w, r, s, i); refuse_images(y, zone, radar, scenes, world)
+    gap, dry, y, zone, cloud, r, s, i = numbers(w.take(8)); need(0 <= gap <= 3 and 0 <= dry <= 1); radar, scenes, world = take_images(w, r, s, i); refuse_images(y, zone, cloud, radar, scenes, world)
     votes = [usual([(t, vote(v, (-BIG, -16_000_001))) for t, v in between(radar, zone, *month(y, k))]) if k < 4 else wet(between(world, zone, *month(y, k))) for k in range(12)]
-    index = largest(between(scenes, zone, *year(y, False)), 1, 3); return [*votes, index, *water(gap, dry, index, votes)]
+    index = largest(bands(between(scenes, zone, *year(y, False)), cloud), 0, 2); return [*votes, index, *water(gap, dry, index, votes)]
 def ask_trees_images(w):
-    y, classes, years, needs, *gaps = take_trees(w); zone, i = numbers(w.take(2)); _, _, world = take_images(w, 0, 0, i); refuse_trees(y, classes, years, needs); refuse_images(y, zone, [], [], world)
+    y, classes, years, needs, *gaps = take_trees(w); zone, i = numbers(w.take(2)); _, _, world = take_images(w, 0, 0, i); refuse_trees(y, classes, years, needs); refuse_images(y, zone, 0, [], [], world)
     c = usual(between(world, zone, *year(y, True))); return [c, *trees(y, classes, years, needs, *gaps, c)]
 ASK = {1: ask_vote, 2: ask_count, 3: ask_steps, 4: ask_nearest, 5: ask_water, 6: ask_trees, 7: ask_label, 8: ask_water_images, 9: ask_trees_images}
 def values(l):

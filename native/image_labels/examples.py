@@ -21,9 +21,14 @@ def nearest(series, centres, leave=(10,), least=3): return [4, len(series), len(
 def water(radar, wet, index=200_000, gap=SKIP, dry=DROP): return [5, gap, dry, index, *radar, *wet]
 def of_trees(y, glc0, glc1, sat=8, last=2022, from_world=2015, from_sat=2017, needs=(1, 2, 2), bands=ALL, gap=NO): return [y, glc0, glc1, sat, last, from_world, from_sat, *needs, bands, gap]
 def trees(y, glc0, glc1, world=M, sat=8, **more): return [6, *of_trees(y, glc0, glc1, sat, **more), world]
-def label(y, start, given, s, scenes, world, zone=0): return [7, y, zone, len(given), len(s), len(scenes), len(world), start, *given, *flat(s), *flat(scenes), *flat(world)]
-def water_of(y, radar, scenes, world, zone=0, gap=SKIP, dry=DROP): return [8, gap, dry, y, zone, len(radar), len(scenes), len(world), *flat(radar), *flat(scenes), *flat(world)]
+# An image of Sentinel-2 is a time, the share of clouds, QA60 and three bands. One that is written with four words has no cloud: a share of 0 and QA60 0.
+def full(scenes): return [v for x in scenes for v in (x if len(x) == 6 else (x[0], 0, 0, *x[1:]))]
+CLOUD = 10_000_000
+def label(y, start, given, s, scenes, world, zone=0, cloud=CLOUD): return [7, y, zone, cloud, len(given), len(s), len(scenes), len(world), start, *given, *flat(s), *full(scenes), *flat(world)]
+def water_of(y, radar, scenes, world, zone=0, gap=SKIP, dry=DROP, cloud=CLOUD): return [8, gap, dry, y, zone, cloud, len(radar), len(scenes), len(world), *flat(radar), *full(scenes), *flat(world)]
 def trees_of(y, glc0, glc1, world, sat=8, zone=0, **more): return [9, *of_trees(y, glc0, glc1, sat, **more), zone, len(world), *flat(world)]
+# The settings of the code for 171 in the year y: Dynamic World votes in every year, and from 2015 on two have to say yes when two or three products vote.
+def of_code(y): return dict(from_world=2000, needs=(1, 1 if y < 2015 else 2, 2))
 # The tables of section 6: 87 on slope and green, 88 on usual, wet index and green, 89 and 90 on usual.
 CROPS = [step([5], 1, LEAST_, 30 * MILLION, 6), step([5], 2, BELOW, 150_000, 7), step([6], 2, BELOW, 300_000, 7)]
 BUILT = [step([0], 1, EQUAL, 6, 1, DROP), step([1], 2, ABOVE, 250_000, 0), step([1], 3, ABOVE, 500_000, 0)]; BARE = [step([0], 1, EQUAL, 7, 7, DROP)]; SHRUBS = [step([8], 1, EQUAL, 5, 12)]
@@ -110,9 +115,20 @@ def of_images():
         for name, t, v in (('first', first, one), ('before', first - 1, none), ('last', end - 1, one), ('behind', end, none)):
             im = [(t, low)] if k < 4 else [(t, 0)]; q = water_of(2022, im if k < 4 else [], [], [] if k < 4 else im, dry=STAY); kharif = (0 if v[k] == 1 else M) if k < 4 else M; case(f'month {k}, {name}', q, 0, *v, M, kharif, 0, 0, 0, 0, *((1, -1) if kharif == 0 else (3, M)), 1, -1, 1, -1, 0, M)
     f = at(2024, 2, 29); case('February 2024', water_of(2023, [], [], [(f - 1, 0)]), 0, *[M] * 4, 0, 0, 0, 1, *[0] * 4, M, M, 0, 0, M, 1, 4, M, 5, M, 5, M, 5, M); case('29 February', water_of(2023, [], [], [(f, 0)]), 0, *[M] * 4, *[0] * 8, M, M, 0, 0, M, 1, 4, M, 5, M, 5, M, 5, M)
+    # Clouds: the examples of section 8b, and the same images for the wet index of question 8. Band 3 is 1,000 too, so that index is -500,000.
+    for c, q, s in ((9_999_999, 0, 1), (10_000_000, 0, 0), (M, 0, 0), (0, 1024, 0), (0, 2048, 0), (0, 3072, 0), (0, M, 0), (0, 1023, 1), (0, 4096, 1), (0, 65_535, 0), (0, 62_463, 1), (0, 5120, 0), (0, 6144, 0), (0, 32_768 + 1024, 0), (M, M, 0), (10_000_000, 1024, 0)):
+        x = (d, c, q, 1000, 1000, 3000); case(f'share {c}, QA60 {q}', label(2022, 0, [], [], [x], []), 0, M, *((-500_000, 500_000) if s else (M, M)), 0, 0); case(f'water, share {c}, QA60 {q}', water_of(2022, [], [x], [], dry=STAY), 0, *[M] * 4, *[0] * 8, *((-500_000, M, 0, 0, 0, 0, 3, M, 1, -1, 1, -1, 0, M) if s else (M, M, 0, 0, 0, 0, 3, M, 1, -1, 1, -1, 0, M)))
+        case(f'share {c}, QA60 {q}, limit 0', label(2022, 0, [], [], [x], [], cloud=0), 0, M, M, M, 0, 0); case(f'water, share {c}, QA60 {q}, limit 0', water_of(2022, [], [x], [], dry=STAY, cloud=0), 0, *[M] * 4, *[0] * 8, M, M, 0, 0, 0, 0, 3, M, 1, -1, 1, -1, 0, M)
+    case('a cloudy image hides no other', label(2022, 0, [], [], [(d, 0, 1024, 9, 0, 1), (d, 1, 0, 1, 1, 3), (d, CLOUD, 0, 9, 0, 1)], []), 0, M, -500_000, 500_000, 0, 0); case('only cloudy images: 88 checks neither limit', label(2022, 0, [], BUILT, [(d, 0, 2048, 9, 0, 1), (d, M, 0, 9, 0, 1)], six), 0, 6, M, M, 1, 1, 2, 0, 3, M, 3, M)
     # Trees. This year has 30 June.
     case('171', trees_of(2017, 60, 10, [(d - 1826 * D, 1)]), 0, 1, 1, 1, 0, 1, 0, 2, 1, 0, 2); case('171 no image', trees_of(2015, 60, 60, []), 0, M, 1, M, 2, 0, 0, 1, 0, 1, 2); case('171 a tie', trees_of(2015, 60, 60, [(at(2015, 8, 1), 1), (at(2015, 8, 1), 0)]), 0, 0, 1, 0, 2, 0, 0, 1, 1, 0, 2)
     for t, c in ((at(2016, 7, 1) - 1, 1), (at(2016, 7, 1), M), (at(2015, 7, 1), 1), (at(2015, 7, 1) - 1, M)): case(f'171 time {t}', trees_of(2015, 60, 60, [(t, 1)]), 0, c, 1, c, 2, *((1, 0, 2, 0, 0, 2) if c else (0, 0, 1, 0, 1, 2)))
+    # 171 with the settings of the code: the class of Dynamic World, its vote and that of IndiaSat, the label, the reason, yes, no, missing and the need. The images are of 28 June.
+    for y, a, b, sat, c, *w in ((2014, 10, 10, 6, 1, 1, 2, 1, 0, 1, 1, 0, 1), (2014, M, M, 6, 1, 1, 2, 1, 0, 1, 0, 1, 1), (2014, 60, 10, 6, 4, 0, 2, 1, 0, 1, 1, 0, 1), (2014, 60, 10, 6, M, M, 2, 1, 0, 1, 0, 1, 1), (2014, 10, 10, 6, M, M, 2, 0, 0, 0, 1, 1, 1),
+                                (2004, 60, 10, M, M, M, 2, 1, 0, 1, 0, 1, 1), (2015, 10, 10, 6, 1, 1, 2, 0, 0, 1, 1, 0, 2), (2015, 60, 10, 6, 1, 1, 2, 1, 0, 2, 0, 0, 2), (2016, 60, 10, 6, 4, 0, 2, 0, 0, 1, 1, 0, 2),
+                                (2017, 10, 10, 6, 1, 1, 1, 1, 0, 2, 1, 0, 2), (2022, 60, 60, 8, 1, 1, 0, 1, 0, 2, 1, 0, 2), (2023, 60, 60, 6, 1, 1, 1, 1, 0, 2, 0, 0, 2), (2023, 60, 60, 6, 4, 0, 1, 0, 0, 1, 1, 0, 2)):
+        glc = 2 if y == 2023 else M if a is M else int(60 in (a, b)); case(f'171 in {y} as the code has it', trees_of(y, a, b, [(at(y + 1, 6, 28), c)], sat, **of_code(y)), 0, c, glc, *w)
+    case('GLC and IndiaSat, the second need', trees(2014, 60, 10, sat=6, from_world=2200, from_sat=2000, needs=(1, 2, 3)), 0, 1, 2, 1, 1, 0, 2, 0, 0, 2)
     case('171 world is out', trees_of(2014, 60, 60, [(at(2014, 8, 1), 1)]), 0, 1, 1, 2, 2, 1, 0, 1, 0, 0, 1)
 
 def ends():
@@ -187,8 +203,14 @@ def ends():
     for t in (T + 1, -1): case(f'time {t} of a scene', label(2022, 0, [], [], [(t, 1, 1, 1)], []), TIME); case(f'time {t} of a class', label(2022, 0, [], [], [], [(t, 1)]), TIME); case(f'time {t} of the radar', water_of(2022, [(t, 1)], [], []), TIME)
     for t in (T, 0): case(f'time {t}', label(2022, 0, [], [], [(t, 1, 1, 1)], [(t, 1)]), 0, M, M, M, 0, 0); case(f'time {t} of the radar', water_of(2022, [(t, 1)], [], []), 0, *[M] * 4, *[0] * 8, M, M, 0, 0, M, 1, 4, M, 5, M, 5, M, 5, M)
     for i in range(3):
-        for v in (G + 1, -G - 1): x = [e, 1, 1, 1]; x[i + 1] = v; case(f'band {i} is {v}', label(2022, 0, [], [], [x], []), VALUE)
+        for v in (G + 1, -G - 1): x = [e, 0, 0, 1, 1, 1]; x[i + 3] = v; case(f'band {i} is {v}', label(2022, 0, [], [], [x], []), VALUE)
     case('the largest bands', label(2022, 0, [], [], [(e, G, 0, G)], []), 0, M, 0, MILLION, 0, 0); case('the lowest bands', label(2022, 0, [], [], [(e, -G, -G, -G)], []), 0, M, M, M, 0, 0); case('only the red one is large', label(2022, 0, [], [], [(e, 0, G, 1)], []), 0, M, -MILLION, -MILLION, 0, 0)
+    # The share of clouds, QA60 and the limit: each end, in the year and outside it, and with a limit of 0, with which no image counts.
+    for t in (e, 0):
+        for c, q in ((10 ** 8 + 1, 0), (-1, 0), (0, 65_536), (0, -1), (M, -1), (-1, M)):
+            for limit in (0, CLOUD): case(f'share {c}, QA60 {q}, limit {limit}', label(2022, 0, [], [], [(t, c, q, 1, 1, 3)], [], cloud=limit), VALUE); case(f'water, share {c}, QA60 {q}, limit {limit}', water_of(2022, [], [(t, c, q, 1, 1, 3)], [], cloud=limit), VALUE)
+    for v, w in ((-1, VALUE), (0, 0), (10 ** 8, 0), (10 ** 8 + 1, VALUE)): case(f'limit {v}', label(2022, 0, [], [], [], [], cloud=v), *((0, M, M, M, 0, 0) if not w else (w,))); case(f'water, limit {v}', water_of(2022, [], [], [], dry=STAY, cloud=v), *((0, *[M] * 4, *[0] * 8, M, M, 0, 0, 0, 0, 3, M, 1, -1, 1, -1, 0, M) if not w else (w,)))
+    for c, limit, s in ((10 ** 8 - 1, 10 ** 8, 1), (10 ** 8, 10 ** 8, 0), (0, 1, 1), (0, 0, 0), (1, 1, 0)): case(f'share {c} with the limit {limit}', label(2022, 0, [], [], [(e, c, 0, 1, 1, 3)], [], cloud=limit), 0, M, *((-500_000, 500_000) if s else (M, M)), 0, 0)
     for v, w in ((BIG, 0), (-BIG, 1), (BIG + 1, VALUE), (-BIG - 1, VALUE)): case(f'radar {v}', water_of(2022, [(e, v)], [], [], dry=STAY), *((0, w, M, M, M, *[0] * 8, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M) if w != VALUE else (w,)))
     for c in (-1, 256): case(f'class {c} of an image', label(2022, 0, [], [], [], [(e, c)]), CLASS)
     for c in (0, 255): case(f'class {c} of an image', label(2022, 0, [], [], [], [(e, c)]), 0, c, M, M, 0, 0)
@@ -204,12 +226,12 @@ def sentences():
     """For each sentence of the rule that the examples in front do not hold, a question whose answer another reading of the sentence would change. The answers are fixed."""
     global group; group = 'sentences'; d = at(2022, 9, 1)
     # {1 Rounding, the last year, the zone, and a product without a class}
-    case('half of a millionth goes up', [7, 2022, 0, 0, 0, 1, 0, 0, 1661990400000, 129, M, 127], 0, M, 7813, M, 0, 0)
-    case('29 June 2200 is in the year 2199, question 7', [7, 2199, 0, 0, 0, 0, 1, 0, 7273670399999, 6], 0, 6, M, M, 0, 0)
-    case('June 2200 is a month of 2199, question 8', [8, 0, 0, 2199, 0, 0, 0, 1, 7273670399999, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 1, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
-    case('radar, zone 330, first moment', [8, 0, 0, 2022, 330, 1, 0, 0, 1656613800000, -16000001], 0, 1, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
-    case('World, zone 330, first moment of November', [8, 0, 0, 2022, 330, 0, 0, 1, 1667241000000, 0], 0, M, M, M, M, 1, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
-    case('wet index, zone 330, first moment', [8, 0, 0, 2022, 330, 0, 1, 0, 1656613800000, 1, M, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('half of a millionth goes up', [7, 2022, 0, 1, 0, 0, 1, 0, 0, 1661990400000, 0, 0, 129, M, 127], 0, M, 7813, M, 0, 0)
+    case('29 June 2200 is in the year 2199, question 7', [7, 2199, 0, 0, 0, 0, 0, 1, 0, 7273670399999, 6], 0, 6, M, M, 0, 0)
+    case('June 2200 is a month of 2199, question 8', [8, 0, 0, 2199, 0, 0, 0, 0, 1, 7273670399999, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 1, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('radar, zone 330, first moment', [8, 0, 0, 2022, 330, 0, 1, 0, 0, 1656613800000, -16000001], 0, 1, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('World, zone 330, first moment of November', [8, 0, 0, 2022, 330, 0, 0, 0, 1, 1667241000000, 0], 0, M, M, M, M, 1, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('wet index, zone 330, first moment', [8, 0, 0, 2022, 330, 1, 0, 1, 0, 1656613800000, 0, 0, 1, M, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
     case('GLC, no class at all, skip', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 1, 0, M], 0, M, 2, 2, 0, 0, 0, 0, 1, 1)
     case('GLC, no class at all, no', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 0, 0, M], 0, 0, 2, 2, 0, 0, 0, 1, 0, 1)
     case('zaid with all and one month missing', [5, 3, 0, M, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, M, 0], 0, 0, 0, M, 0, 0, 1, -1, 1, -1, 3, M, 0, M)
@@ -262,8 +284,8 @@ def order():
       'nearest, one less': less(nearest([1], [(1, [1])], (), 1)), 'nearest, one more': nearest([1], [(1, [1])], (), 1) + [1], 'nearest, a class M': nearest([1], [(M, [1])], (), 1), 'nearest, leave M': nearest([1], [], (M,), 1), 'nearest, least M': nearest([1], [], (), M), 'nearest, n -1': [4, -1, 0, 0, 1], 'nearest, m -1': [4, 1, -1, 0, 1, 1], 'nearest, j -1': [4, 1, 0, -1, 1, 1], 'nearest, m M': [4, 1, M, 0, 1, 1],
       'water, gap 4': water(O[:4], O[:8], gap=4), 'water, dry 2': water(O[:4], O[:8], dry=2), 'water, dry -1': water(O[:4], O[:8], dry=-1), 'water, gap M': water(O[:4], O[:8], gap=M), 'water, one less': water(O[:4], O[:7]), 'water, one more': water(O[:4], O[:9]),
       'trees, one less': less(trees(2014, 1, 1)), 'trees, one more': trees(2014, 1, 1) + [1], 'trees, bands 4': trees(2014, 1, 1, bands=4), 'trees, gap 4': trees(2014, 1, 1, gap=4), 'trees, gap -1': trees(2014, 1, 1, gap=-1), **{f'trees, word {i} is M': put(trees(2014, 1, 1), i, M) for i in (1, 5, 6, 7, 8, 9, 10, 11, 12)},
-      **{f'label, word {i} is M': put(label(2022, 1, [1], [S], [scene], [(0, 1)]), i, M) for i in (1, 2, 3, 4, 5, 6, 9, 16, 20)}, 'label, one less': less(label(2022, 1, [], [], [scene], [(0, 1)])), 'label, one more': label(2022, 1, [], [], [scene], [(0, 1)]) + [1], 'label, s -1': [7, 2022, 0, 0, 0, -1, 2, 1], 'label, i -1': [7, 2022, 0, 0, 0, 1, -1, 1, 0, 0], 'label, n -1': [7, 2022, 0, -1, 0, 0, 0, 1], 'label, m -1': [7, 2022, 0, 0, -1, 0, 0, 1],
-      **{f'water of images, word {i} is M': put(water_of(2022, [(0, 1)], [scene], [(0, 1)]), i, M) for i in (1, 2, 3, 4, 5, 6, 7, 8, 10, 14)}, 'water of images, r -1': [8, 0, 0, 2022, 0, -1, 0, 1], 'water of images, gap 4': water_of(2022, [], [], [], gap=4), 'water of images, dry 2': water_of(2022, [], [], [], dry=2), 'water of images, one less': less(water_of(2022, [(0, 1)], [scene], [(0, 1)])),
+      **{f'label, word {i} is M': put(label(2022, 1, [1], [S], [scene], [(0, 1)]), i, M) for i in (1, 2, 3, 4, 5, 6, 7, 10, 17, 23)}, 'label, one less': less(label(2022, 1, [], [], [scene], [(0, 1)])), 'label, one more': label(2022, 1, [], [], [scene], [(0, 1)]) + [1], 'label, s -1': [7, 2022, 0, 1, 0, 0, -1, 3, 1], 'label, i -1': [7, 2022, 0, 1, 0, 0, 1, -1, 1, 0, 0, 0, 0], 'label, n -1': [7, 2022, 0, 1, -1, 0, 0, 0, 1], 'label, m -1': [7, 2022, 0, 1, 0, -1, 0, 0, 1], 'label, images of four words': [7, 2022, 0, 1, 0, 0, 1, 0, 0, 5, 1, 1, 1],
+      **{f'water of images, word {i} is M': put(water_of(2022, [(0, 1)], [scene], [(0, 1)]), i, M) for i in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 17)}, 'water of images, r -1': [8, 0, 0, 2022, 0, 1, -1, 0, 1], 'water of images, gap 4': water_of(2022, [], [], [], gap=4), 'water of images, dry 2': water_of(2022, [], [], [], dry=2), 'water of images, one less': less(water_of(2022, [(0, 1)], [scene], [(0, 1)])),
       'trees of images, one less': less(trees_of(2014, 1, 1, [(0, 1)])), 'trees of images, one more': trees_of(2014, 1, 1, [(0, 1)]) + [1], 'trees of images, a time M': trees_of(2014, 1, 1, [(M, 1)]), 'trees of images, zone M': trees_of(2014, 1, 1, [], zone=M), 'trees of images, i M': less(trees_of(2014, 1, 1, [])) + [M], 'trees of images, i -1': less(trees_of(2014, 1, 1, [])) + [-1], 'trees of images, bands 4': trees_of(2014, 1, 1, [], bands=4)}.items(): case(name, q, NOTHING)
 
 def each():
@@ -329,7 +351,7 @@ def each():
                 for dw in ([], one, [(x, M)]):
                     for a in (0, M, 7):
                         no(YEAR, q(sc, dw, 1969, start=a), q(sc, dw, 2200, start=a)); no(ZONE, q(sc, dw, z=-721, start=a), q(sc, dw, z=841, start=a)); no(CLASS, *[q(sc, dw + [(t, c)], start=a) for t in (s, 0) for c in (-1, 256)]); no(TIME, *[q(sc, [(t, v), *dw], start=a) for t in (-1, L) for v in (6, M)], *[q([(t, v, v, v), *sc], dw, start=a) for t in (-1, L) for v in (1, M)])
-                        no(VALUE, *[q([*sc, (t, *b)], dw, start=a) for t in (s, 0) for i in range(3) for v in (G, -G) for rest in (1, M) for b in [[rest] * i + [v] + [rest] * (2 - i)]]); ok(q(sc, dw, start=a), q([*sc, (s, G - 1, 1 - G, G - 1)], [*dw, (s, 0), (s, 255)], start=a))
+                        no(VALUE, *[q([*sc, (t, *b)], dw, start=a) for b in ((10 ** 8 + 1, 0, 1, 1, 3), (-1, M, M, M, M), (0, 65_536, 1, 1, 3), (M, -1, M, M, M)) for t in (s, 0)], *[q([*sc, (t, *b)], dw, start=a) for t in (s, 0) for i in range(3) for v in (G, -G) for rest in (1, M) for b in [[rest] * i + [v] + [rest] * (2 - i)]]); ok(q(sc, dw, start=a), q([*sc, (s, G - 1, 1 - G, G - 1)], [*dw, (s, 0), (s, 255)], start=a))
                     no(LABEL, q(sc, dw, start=-1), q(sc, dw, start=256)); no(FIGURE, *[q(sc, dw, given=l) for l in ([B], [-B], [M, B], [B, M])]); no(SIZE, q(sc, dw, given=[0] * 98), q(sc, dw, given=[M] * 98))
                     no(STEP, *[label(2022, a, [], [*ways, step([0], k, 4, l, to, gap)], list(sc), list(dw), zone) for a in (0, M) for gap in (0, 1) for k, l, to in ((4, 0, 0), (0, 0, 0), (1, B, 0), (2, -B, 0), (3, 0, 256), (1, 0, -1))])
     for ways in ([], BUILT):
@@ -346,7 +368,7 @@ def each():
                 for sc in ([], [(s, 3, 1, 1)]):
                     for dw in ([], [(at(2022, 12, 1), 0)], [(s, M)]):
                         no(YEAR, q(r, sc, dw, 1969), q(r, sc, dw, 2200)); no(ZONE, q(r, sc, dw, z=-721), q(r, sc, dw, z=841)); no(TIME, *[q([*r, (t, v)], sc, dw) for t in (-1, L) for v in (0, M)], *[q(r, [*sc, (t, v, v, v)], dw) for t in (-1, L) for v in (0, M)], *[q(r, sc, [*dw, (t, v)]) for t in (-1, L) for v in (0, M)])
-                        no(VALUE, *[q([*r, (t, v)], sc, dw) for t in (s, 0) for v in (B, -B)], *[q(r, [*sc, (t, *b)], dw) for t in (s, 0) for i in range(3) for v in (G, -G) for rest in (1, M) for b in [[rest] * i + [v] + [rest] * (2 - i)]]); no(CLASS, *[q(r, sc, [*dw, (t, c)]) for t in (s, 0) for c in (-1, 256)]); ok(q(r, sc, dw), q([*r, (s, BIG), (s, -BIG)], sc, [*dw, (s, 255)]))
+                        no(VALUE, *[q(r, [*sc, (t, *b)], dw) for b in ((10 ** 8 + 1, 0, 1, 1, 3), (-1, M, M, M, M), (0, 65_536, 1, 1, 3), (M, -1, M, M, M)) for t in (s, 0)], *[q([*r, (t, v)], sc, dw) for t in (s, 0) for v in (B, -B)], *[q(r, [*sc, (t, *b)], dw) for t in (s, 0) for i in range(3) for v in (G, -G) for rest in (1, M) for b in [[rest] * i + [v] + [rest] * (2 - i)]]); no(CLASS, *[q(r, sc, [*dw, (t, c)]) for t in (s, 0) for c in (-1, 256)]); ok(q(r, sc, dw), q([*r, (s, BIG), (s, -BIG)], sc, [*dw, (s, 255)]))
             v, t = (0, M)[g % 2], (0, s)[dry]; no(SIZE, q([(t, v)] * 100_001), q((), (), [(t, v)] * 100_001), q((), [(t, v, v, v)] * 10_001))
     for bands in range(4):
         for gap in range(4):
@@ -361,7 +383,8 @@ def chance(n, seed):
     def trees_words(): return dict(last=few(2022, 2014, 2015, r.randint(2010, 2024)), from_world=few(2015, r.randint(2010, 2020)), from_sat=few(2017, r.randint(2010, 2020)), needs=few((1, 2, 2), [r.randint(1, 3) for _ in range(3)]), bands=r.randint(0, 3), gap=r.randint(0, 3))
     def glc(): return few(M, 10, 60, 51, 92, 50, 93)
     def times(y, k): days = [at(y, 7, 1) + D * few(0, 364, 363, -1, 365, r.randint(-5, 370), 31 * r.randint(0, 12) + few(-1, 0, 1)) for _ in range(few(1, 3, k + 1))]; return [few(*days) + few(0, D - 1, D // 2, r.randint(0, D)) for _ in range(k)]
-    def scenes(y, k): size = few(2, 10, 5000); return [(t, *some(3, few(0, 0, -2), size)) for t in times(y, k)]
+    def scenes(y, k): size = few(2, 10, 5000); return [(t, few(0, 0, M, 9_999_999, 10_000_000, r.randint(0, 10 ** 8)), few(0, 0, 0, M, 1023, 1024, 2048, 4096, r.randint(0, 65_535)), *some(3, few(0, 0, -2), size)) for t in times(y, k)]
+    def limit(): return few(CLOUD, CLOUD, 10 ** 8, r.randint(0, 10 ** 8))
     def classes(y, k): top = few(1, 2, 8); return [(t, c) for t, c in zip(times(y, k), some(k, 0, top))]
     def made(kind):
         k = few(0, 1, 2, 3, 4, 6); size = few(1, 3, 10, BIG)
@@ -372,8 +395,8 @@ def chance(n, seed):
         if kind == 5: v = lambda: some(4, 0, 1); return water(v(), v() + v(), few(M, 150_000, 149_999, r.randint(-MILLION, MILLION)), r.randint(0, 3), r.randint(0, 1))
         if kind == 6: return trees(few(2014, 2015, 2016, 2017, 2022, 2023), glc(), glc(), few(M, 0, 1, 1), few(M, 6, 13, 8), **trees_words())
         y = few(1970, 2022, 2023, 2199, r.randint(1970, 2199)); zone = few(0, 330, -330, r.randint(-720, 840)); fine = lambda l: [(max(0, t), *v) for t, *v in l]
-        if kind == 7: given = some(few(0, 1, 2), -size, size); return label(y, few(M, 0, 0, 1), given, few(BUILT, BARE, SHRUBS, [a_step(3 + len(given), 2, few(5, MILLION)) for _ in range(k)]), fine(scenes(y, few(0, 1, 2, 5))), fine(classes(y, few(0, 1, 3, 8))), zone)
-        if kind == 8: return water_of(y, fine([(t, v) for t, v in zip(times(y, 9), [few(M, -16_000_001, -16_000_000, r.randint(-30 * MILLION, 0)) for _ in range(few(0, 4, 9))])]), fine(scenes(y, few(0, 1, 2))), fine(classes(y, few(0, 5, 20, 30))), zone, r.randint(0, 3), r.randint(0, 1))
+        if kind == 7: given = some(few(0, 1, 2), -size, size); return label(y, few(M, 0, 0, 1), given, few(BUILT, BARE, SHRUBS, [a_step(3 + len(given), 2, few(5, MILLION)) for _ in range(k)]), fine(scenes(y, few(0, 1, 2, 5))), fine(classes(y, few(0, 1, 3, 8))), zone, limit())
+        if kind == 8: return water_of(y, fine([(t, v) for t, v in zip(times(y, 9), [few(M, -16_000_001, -16_000_000, r.randint(-30 * MILLION, 0)) for _ in range(few(0, 4, 9))])]), fine(scenes(y, few(0, 1, 2))), fine(classes(y, few(0, 5, 20, 30))), zone, r.randint(0, 3), r.randint(0, 1), limit())
         y = few(2014, 2015, 2017, 2022, 2023); return trees_of(y, glc(), glc(), classes(y, few(0, 1, 3, 8)), few(M, 6, 13, 8), zone, **trees_words())
     for i in range(n):
         q = list(made(i % 9 + 1))

@@ -31,6 +31,7 @@ MS = timedelta(milliseconds=1)
 DAY = 86_400_000
 LAST_TIME = 10**13
 BAND = 10**9
+ALL_CLOUDS = 10**8
 LISTS = {'label': ('scenes', 'classes'), 'water': ('radar', 'scenes', 'classes'), 'trees': ('classes',)}
 MOST = {'scenes': 10_000, 'radar': 100_000, 'classes': 100_000}
 MONTHS = ('July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April', 'May', 'June')
@@ -97,14 +98,28 @@ def wet_vote(images):
     return 0 if not images else {M: M, 0: 1}.get(usual(images), 0)
 
 
-def windows(kind, y):
+def counts(image, cloud):
+    return image[1] is not None and image[1] <= cloud - 1
+
+
+def is_seen(image):
+    """By the binary digits of `QA60`, of which bit 0 is the last."""
+    return image[2] is not None and f'{image[2]:016b}'[-12:-10] == '00'
+
+
+def through_clouds(images, cloud):
+    """The scenes that count, as time and three bands."""
+    return [[image[0], *(image[3:] if is_seen(image) else [M] * 3)] for image in images if counts(image, cloud)]
+
+
+def windows(kind, y, cloud=0):
     """Name, list, which local moments are in it, and what is made of its images."""
     if kind == 'trees':
         return [('the year', 'classes', in_year(y, True), usual)]
     if kind == 'label':
-        return [('the year', 'classes', in_year(y), usual), ('the year', 'scenes', in_year(y), lambda images: (wet_index(images), green(images)))]
+        return [('the year', 'classes', in_year(y), usual), ('the year', 'scenes', in_year(y), lambda images: (wet_index(through_clouds(images, cloud)), green(through_clouds(images, cloud))))]
     return [*[(name, 'radar', in_month(y, name), radar_vote) for name in RADAR_MONTHS], *[(name, 'classes', in_month(y, name), wet_vote) for name in WET_MONTHS],
-            ('the year', 'scenes', in_year(y), wet_index)]
+            ('the year', 'scenes', in_year(y), lambda images: wet_index(through_clouds(images, cloud)))]
 
 
 def inside(q, which, belongs):
@@ -112,7 +127,7 @@ def inside(q, which, belongs):
 
 
 def figures_again(kind, q):
-    return [value(inside(q, which, belongs)) for _, which, belongs, value in windows(kind, q['y'])]
+    return [value(inside(q, which, belongs)) for _, which, belongs, value in windows(kind, q['y'], q.get('cloud', 0))]
 
 
 def steps_again(start, figures, steps):
@@ -157,7 +172,8 @@ def refusal_again(kind, q):
                    ('Class', any(beyond(q[name], 0, 255) for name in ('glc0', 'glc1', 'sat'))), ('Need', any(beyond(v, 1, 3) for v in q['needs']))]
     checks += [('Year', beyond(q['y'], 1970, 2199)), ('Zone', beyond(q['zone'], -720, 840)), ('Size', any(len(q[which]) > MOST[which] for which in LISTS[kind])),
                ('Time', any(beyond(image[0], 0, LAST_TIME) for _, image in images)),
-               ('Value', any(beyond(v, -most, most) for which, image in images if which != 'classes' for most in [TOP if which == 'radar' else BAND] for v in image[1:])),
+               ('Value', beyond(q.get('cloud'), 0, ALL_CLOUDS) or any(beyond(image[1], -TOP, TOP) for which, image in images if which == 'radar') or any(
+                   beyond(image[1], 0, ALL_CLOUDS) or beyond(image[2], 0, 65_535) or any(beyond(v, -BAND, BAND) for v in image[3:]) for which, image in images if which == 'scenes')),
                ('Class', any(beyond(image[1], 0, 255) for which, image in images if which == 'classes'))]
     return next((name for name, holds in checks if holds), None)
 
@@ -263,6 +279,43 @@ def scene_values(r, wet, its_green):
 
 
 HIGH_SCENES = ([900, 100, 900], [900, 0, 100], [0, 100, 900], [BAND, 1, 0], [5, 5, M])
+HIDDEN = ('share at', 'share above', 'share missing', 'bit 10', 'bit 11', 'both bits', '`QA60` missing')
+
+
+def a_cloud(r, wet, its_green):
+    """The setting. With 0 no scene counts, so there can be no figure."""
+    if wet is None and its_green is None and r.random() < 0.45:
+        return 0
+    return r.choice([10_000_000, 10_000_000, 1, ALL_CLOUDS, ALL_CLOUDS, r.randint(2, ALL_CLOUDS)])
+
+
+def seen(r, cloud):
+    """A share and `QA60` of a scene that counts and is clear. With a `cloud` of 0 it does not count."""
+    share = r.choice([cloud - 1, cloud - 1, r.randrange(cloud), 0]) if cloud else 0
+    return [share, r.choice([0, 1 << 9, 1 << 12, 1 << 9, 1 << 12, 1023, 61_440, r.randrange(65_536) & ~3072])]
+
+
+def hidden(r, cloud, how):
+    """A share and `QA60` of a scene that gives no index, for one of the causes alone."""
+    share, qa60 = seen(r, cloud)
+    if how.startswith('share'):
+        above = cloud + r.choice([1, 1, 1, 10**6])
+        return [{'share at': cloud, 'share above': above if above <= ALL_CLOUDS else cloud, 'share missing': M}[how], qa60]
+    return [share, {'bit 10': qa60 | 1024, 'bit 11': qa60 | 2048, 'both bits': qa60 | 3072, '`QA60` missing': M}[how]]
+
+
+def scenes(r, q, wet, its_green, low, high, turn):
+    """The list with these two figures, and often a scene in the window with larger ones that
+    is not seen."""
+    cloud = q['cloud'] = a_cloud(r, wet, its_green)
+    found = images(r, [[*seen(r, cloud), *v] for v in scene_values(r, wet, its_green)], low, high, [[*seen(r, cloud), *v] for v in HIGH_SCENES])
+    if r.random() < (0.6 if found else 0.8 if cloud == 0 else 0.15):
+        how = HIDDEN[turn % 7] if cloud else r.choice(['share at', 'share at', 'share above'])
+        found.append([r.randrange(low, high), *hidden(r, cloud, how), *r.choice([[900, 0, 100], [BAND, 0, 1]])])
+    if found and r.random() < 0.1:                       # not seen for two causes
+        found.append([r.randrange(low, high), r.choice([M, ALL_CLOUDS]), r.choice([M, 1024, 3072]), 900, 0, 100])
+    r.shuffle(found)
+    return found
 
 
 def images(r, values, low, high, others):
@@ -315,8 +368,8 @@ def make_label(r, turn):
         start = r.choice([0, 5, 6, 7, 255, M])
     low, high = span(y, zone, 'the year')
     q = {'y': y, 'zone': zone, 'start': start, 'figures': more, 'steps': ENTRIES.get(entry, []),
-         'scenes': images(r, scene_values(r, wet, its_green), low, high, HIGH_SCENES),
          'classes': images(r, [[c] for c in class_values(r, its_usual)], low, high, [[0], [5], [6], [7], [M]])}
+    q['scenes'] = scenes(r, q, wet, its_green, low, high, turn)
     if its_usual is None and r.random() < 0.25:
         q['classes'] = []
     if entry:
@@ -347,7 +400,7 @@ def make_water(r, turn):
         values = class_values(r, 0) if vote else [M] * r.choice([1, 1, 2]) if vote is None else r.choice([[], [], class_values(r, r.choice([1, 2, 5, 6, 8, 255]))])
         q['classes'] += images(r, [[c] for c in values], *span(y, zone, name), [[0], [0], [1], [M]])
     wet = r.choice([M, M, 149_999, 150_000, 150_001, 149_999, 150_000, 0, -1, -900_000, 600_000])
-    q['scenes'] = images(r, scene_values(r, wet, r.choice([M, 100_000])), *span(y, zone, 'the year'), HIGH_SCENES)
+    q['scenes'] = scenes(r, q, wet, r.choice([M, 100_000]) if wet is not None or turn % 3 == 0 else M, *span(y, zone, 'the year'), turn)
     if turn % 7 == 0:
         q[r.choice(LISTS['water'])] = []
     for which in LISTS['water']:
@@ -397,7 +450,7 @@ def look_at_windows(tags, kind, q):
             tags.add(f'`{which}` is not in the order of time')
         if len(set(times)) < len(times):
             tags.add(f'two images of `{which}` at one moment')
-    for name, which, belongs, value in windows(kind, y):
+    for name, which, belongs, value in windows(kind, y, q.get('cloud', 0)):
         where = f'{name}, `{which}`' if kind == 'label' else name
         low, high = span(y, zone, name, kind == 'trees')
         there = inside(q, which, belongs)
@@ -459,7 +512,52 @@ def look_at_usual(tags, q, there):
         tags.add(f'the class is {top[0]}')
 
 
+def look_at_clouds(tags, kind, q, there):
+    """What decides: a figure is another one without this scene, or with it as it would be seen."""
+    cloud, plain = q['cloud'], through_clouds(there, q['cloud'])
+
+    def figures_of(its):
+        return (wet_index(its), green(its)) if kind == 'label' else wet_index(its)
+
+    base = figures_of(plain)
+    for k, image in enumerate(there):
+        time, share, qa60, *its_bands = image
+        counting, clear = counts(image, cloud), is_seen(image)
+        if counting and clear:
+            if figures_of(through_clouds(there[:k] + there[k + 1:], cloud)) != base:
+                if share == cloud - 1:
+                    tags.add('clouds: a share one below `cloud` decides')
+                if share >= 10_000_000 and cloud == ALL_CLOUDS:
+                    tags.add('clouds: `cloud` is 10^8, and a scene of 10% or more decides')
+                for bit in (9, 12):
+                    if qa60 == 1 << bit:
+                        tags.add(f'clouds: bit {bit} alone is set, and the scene decides')
+        elif figures_of([*plain, [time, *its_bands]]) != base:
+            tags.add('clouds: a scene that is not seen would have the largest index')
+            if clear:
+                tags.add('clouds: a scene that does not count would have the largest index')
+                tags.add('clouds: ' + ('a missing share' if share is None else 'a share at `cloud`' if share == cloud else 'a share one above `cloud`' if share == cloud + 1
+                                       else 'a share far above `cloud`') + ' decides')
+                if cloud == 0 == share:
+                    tags.add('clouds: `cloud` is 0, and a scene of 0% would decide')
+                if cloud == ALL_CLOUDS == share:
+                    tags.add('clouds: `cloud` is 10^8, and a scene of 100% would decide')
+            elif counting:
+                tags.add('clouds: ' + ('a missing `QA60`' if qa60 is None else {1: 'bit 10 without bit 11', 2: 'bit 11 without bit 10', 3: 'bits 10 and 11'}[qa60 >> 10 & 3]) + ' decides')
+            else:
+                tags.add('clouds: not seen for two causes')
+
+
+OF_CLOUDS = ['clouds: ' + what for what in (
+    'a share one below `cloud` decides', 'a share at `cloud` decides', 'a share one above `cloud` decides', 'a missing share decides', 'bit 10 without bit 11 decides',
+    'bit 11 without bit 10 decides', 'bits 10 and 11 decides', 'a missing `QA60` decides', 'bit 9 alone is set, and the scene decides', 'bit 12 alone is set, and the scene decides',
+    '`cloud` is 0, and a scene of 0% would decide', '`cloud` is 10^8, and a scene of 10% or more decides', '`cloud` is 10^8, and a scene of 100% would decide',
+    'a scene that does not count would have the largest index', 'not seen for two causes')]
+
+
 def look_at_indices(tags, kind, q, there):
+    look_at_clouds(tags, kind, q, there)
+    there = through_clouds(there, q['cloud'])
     pairs = {'wet index': [(b3, b8) for _, b3, _, b8 in there], 'green': [(b8, b4) for _, _, b4, b8 in there]}
     if kind == 'water':
         del pairs['green']
@@ -468,7 +566,7 @@ def look_at_indices(tags, kind, q, there):
         exact = [exact_index(p, q) for p, q in its]
         known[name] = [v for v in exact if v is not None]
         if not known[name]:
-            tags.add(f'{name}: ' + ('scenes, none known' if there else 'scenes outside only' if q['scenes'] else 'no scene'))
+            tags.add(f'{name}: ' + ('scenes, none known' if there else 'no scene that counts in the window' if q['scenes'] else 'no scene'))
             continue
         best = max(known[name])
         if (0, 0) in its:
@@ -527,20 +625,20 @@ OF_CLASS = [f'the class: {what}' for what in ('no image', 'images outside only',
 
 
 def of_index(name):
-    return [f'{name}: {what}' for what in ('no scene', 'scenes outside only', 'scenes, none known', 'both bands are 0', 'both bands are 0, and that is the largest', 'a band below 0 in a scene',
+    return [f'{name}: {what}' for what in ('no scene', 'no scene that counts in the window', 'scenes, none known', 'both bands are 0', 'both bands are 0, and that is the largest', 'a band below 0 in a scene',
                                            'a half, above 0', 'a half, below 0', 'the largest of several', 'is below 0', 'is not below 0')]
 
 
 STATES = {(87, 1): (0, 1, 2, 3, 5), (87, 2): (0, 1, 2, 3, 5), (87, 3): (0, 1, 2, 3, 5), (88, 1): (1, 2, 4), (88, 2): (0, 1, 2, 3, 5), (88, 3): (0, 1, 2, 3, 5),
           (89, 1): (1, 2, 4), (90, 1): (0, 1, 2, 3, 5), (92, 1): (0, 1, 2, 3, 5)}
 CASES = {
-    'label': [*of_windows('label'), 'y is 1970', *OF_CLASS, *of_index('wet index'), *of_index('green'), 'scenes: only one of the two indices is known',
+    'label': [*of_windows('label'), 'y is 1970', *OF_CLASS, *of_index('wet index'), *of_index('green'), *OF_CLOUDS, 'scenes: only one of the two indices is known',
               *[f'the year, `{which}`: an image on 29 February in it' for which in LISTS['label']],
               *[f'entry {entry}, step {number}: state {v}' for (entry, number), states in STATES.items() for v in states],
               *[f'entry {entry}, step {number}: distance {v}' for entry, number in ((87, 1), (87, 2), (87, 3), (88, 2), (88, 3), (92, 1)) for v in (-1, 0, 1)],
               *[f'made-up steps: figure {what} is asked' for what in (1, 2, 3, 'of the caller')], 'the number of figures is 100', 'the place of a figure is 100', *mu.both_ends('the number of steps', 0, 100),
               *[f'state {v}' for v in range(6)], *[f'`{test}`, the figure is {where} the limit' for test in mu.TESTS for where in ('one below', 'at', 'one above')]],
-    'water': [*of_windows('water'), 'y is 1970', *of_index('wet index'), *[f'{name}, {what}' for name in MONTHS for what in ('no image', 'all missing', 'the vote is 1', 'the vote is 0', 'a tie')],
+    'water': [*of_windows('water'), 'y is 1970', *of_index('wet index'), *OF_CLOUDS, *[f'{name}, {what}' for name in MONTHS for what in ('no image', 'all missing', 'the vote is 1', 'the vote is 0', 'a tie')],
               *[f'`{which}`, a month with a missing image and another' for which in ('radar', 'classes')], 'a tie of Dynamic World with water', 'a tie of Dynamic World without water',
               *[f'an image on {day}' for day in ('28 February, leap year', '28 February, no leap year', '29 February, leap year')],
               *[case for case in mu.WATER_CASES if not case.startswith(('the index is -1,', 'the index is 1,', 'the index is 150001'))]],
@@ -553,15 +651,35 @@ CASES = {
 def image_fault(which, column, v):
     """One more image. `at` has a moment in a window for each list, or one outside every window."""
     def change(r, q, at):
-        image = [at[which], *([7] if which == 'classes' else [-5] if which == 'radar' else [3, 4, 5])]
+        image = [at[which], *([7] if which == 'classes' else [-5] if which == 'radar' else [0, 0, 3, 4, 5])]
         image[column] = v
         place = r.randint(0, len(q[which]))
         q[which] = [*q[which][:place], image, *q[which][place:]]
     return change
 
 
+def scene_fault(column, v, seen_else):
+    """One more scene. Without its fault it would be seen, or it would not: by its share, or by
+    `QA60` when the fault is the share."""
+    def change(r, q, at):
+        q['cloud'] = q['cloud'] if 0 < q['cloud'] <= ALL_CLOUDS else 10_000_000
+        image = [at['scenes'], 0, 0, 3, 4, 5]
+        if not seen_else:
+            image[1:3] = [0, r.choice([M, 1024, 2048, 3072])] if column == 1 else [r.choice([M, q['cloud'], ALL_CLOUDS]), 0]
+        image[column] = v
+        q['scenes'] = [*q['scenes'], image]
+        r.shuffle(q['scenes'])
+    return change
+
+
+def band_fault(column, v):
+    def change(r, q, at):
+        scene_fault(column, v, r.random() < 0.5)(r, q, at)
+    return change
+
+
 def scenes_too_many(r, q, at):
-    q['scenes'] = [[0, 0, 0, 0]] * 10_001
+    q['scenes'] = [[0, r.choice([0, M]), 0, 0, 0, 0]] * 10_001
 
 
 def a_place(r, q):
@@ -578,7 +696,12 @@ def of_images(kind):
         faults = plain(mu.beyond_ends('Year', 'y', 1970, 2199)) + faults + [('Size of images', '10,001 scenes', scenes_too_many)]
     faults += [('Time', f'a time {v:,} in `{which}`', image_fault(which, 0, v)) for which in LISTS[kind] for v in (-1, LAST_TIME + 1)]
     faults += [('Value', f'VV {v:,} in `radar`', image_fault('radar', 1, v)) for v in (-TOP - 1, TOP + 1) if kind == 'water']
-    faults += [('Value', f'band {band} {v:,} in `scenes`', image_fault('scenes', column, v)) for column, band in ((1, 3), (2, 4), (3, 8)) for v in (-BAND - 1, BAND + 1) if kind != 'trees']
+    if kind != 'trees':
+        faults += [('Value', f'band {band} {v:,} in `scenes`', band_fault(column, v)) for column, band in ((3, 3), (4, 4), (5, 8)) for v in (-BAND - 1, BAND + 1)]
+        faults += plain(mu.beyond_ends('Value', 'cloud', 0, ALL_CLOUDS))
+        faults += [('Value', f'{name} {v:,}, {how}', scene_fault(column, v, not i)) for column, name, most, others in (
+            (1, 'a share', ALL_CLOUDS, ('`QA60` is clear', '`QA60` is not clear')), (2, '`QA60`', 65_535, ('the scene counts', 'the scene does not count')))
+            for v in (-1, most + 1) for i, how in enumerate(others)]
     return faults + [('Class of images', f'a class {v} in `classes`', image_fault('classes', 1, v)) for v in (-1, 256)]
 
 
@@ -599,10 +722,14 @@ def outward(name):
 
 
 def plans(kind):
-    """What is built in: one refusal, or two of which the first is expected. A refusal gets as
-    many plans as it has faults, and at least four when the question has choices."""
-    order = ORDER[kind]
-    found = [(one, two) for one, two in combinations(order, 2) if outward(one) != outward(two)]
+    """What is built in: one refusal, or more of which the first is expected. The first has one
+    or two others behind it, in `trees` one. A refusal gets as many plans as it has faults, and
+    at least four when the question has choices."""
+    order, found = ORDER[kind], []
+    for i, one in enumerate(order):
+        others = [two for two in order[i + 1:] if outward(one) != outward(two)]
+        wide = 1 if kind == 'trees' else 2
+        found += [(one, *others[k:k + wide]) for k in range(0, len(others), wide)]
     for name in order:
         faults = sum(fault[0] == name for fault in FAULTS[kind])
         least = max(0 if name == 'Step' else faults, 4 if CHOICES[kind] else 2)
@@ -637,8 +764,7 @@ def make_refused(r, kind, plan, number):
     tags = {f'refused, {plan[0]}: all other lists are ' + ('empty' if empty else 'not empty')}
     if plan[0] != 'Step':
         tags.add(f'refused, {plan[0]}: {fault[1]}')
-    if len(plan) == 2:
-        tags.add(f'refused, {plan[0]} before {plan[1]}')
+    tags |= {f'refused, {plan[0]} before {name}' for name in plan[1:]}
     if plan[0] in ('Value', 'Class of images'):
         tags.add(f'refused, {plan[0]}: in an image ' + ('outside every window' if outside else 'in a window'))
     return q, tags | {f'refused, {plan[0]}: `{name}` is {q[name]}' for name in CHOICES[kind]}
@@ -647,7 +773,7 @@ def make_refused(r, kind, plan, number):
 def refused_cases(kind):
     names = ORDER[kind]
     found = [f'refused, {name}: {what}' for name, what, _ in FAULTS[kind] if name != 'Step']
-    found += [f'refused, {plan[0]} before {plan[1]}' for plan in plans(kind) if len(plan) == 2]
+    found += [f'refused, {plan[0]} before {name}' for plan in plans(kind) for name in plan[1:]]
     found += [f'refused, {name}: all other lists are {what}' for name in names for what in ('empty', 'not empty')]
     found += [f'refused, {name}: in an image {where}' for name in names if name in ('Value', 'Class of images') for where in ('outside every window', 'in a window')]
     return found + [f'refused, {name}: `{choice}` is {word}' for name in names for choice, words in CHOICES[kind].items() for word in words]
@@ -695,7 +821,7 @@ def large(kind, seed, answer=None):
     """A few questions with lists at the end of their range and one image above it, and *Size*
     in each order with another refusal. Gives the same three things as `questions`."""
     r = random.Random(f'{seed} {kind} large')
-    numbers = {'scenes': lambda: [r.choice([0, 3, 900]), r.choice([0, 4, 800]), r.choice([0, 5, 700, M])], 'radar': lambda: [r.choice([-16_000_001, -16_000_000, M])],
+    numbers = {'scenes': lambda: [r.choice([0, 9_999_999, 10_000_000, M]), r.choice([0, 512, 1024, 4096, M]), r.choice([0, 3, 900]), r.choice([0, 4, 800]), r.choice([0, 5, 700, M])], 'radar': lambda: [r.choice([-16_000_001, -16_000_000, M])],
                'classes': lambda: [r.choice([0, 1, 6, 7, M])]}
     for which in LISTS[kind]:
         base = make_trees(r, 1) if kind == 'trees' else MAKE[kind](r, 4)

@@ -19,8 +19,8 @@ def words(q):
     elif kind == 'steps': l = [3, q['start'], len(q['figures']), len(q['steps']), *q['figures'], *flat(step(*s) for s in q['steps'])]
     elif kind == 'centre': l = [4, len(q['series']), len(q['centres']), len(q['leave']), q['least'], *q['series'], *q['leave'], *flat([c, *v] for c, v in q['centres'])]
     elif kind == 'water': l = [5, GAPS.index(q['gap']), ('stay', 'drop').index(q['dry']), q['index'], *q['radar'], *q['wet']]
-    elif kind == 'label from images': l = [7, q['y'], q['zone'], len(q['figures']), len(q['steps']), len(q['scenes']), len(q['classes']), q['start'], *q['figures'], *flat(step(*s) for s in q['steps']), *flat(q['scenes']), *flat(q['classes'])]
-    elif kind == 'water from images': l = [8, GAPS.index(q['gap']), ('stay', 'drop').index(q['dry']), q['y'], q['zone'], len(q['radar']), len(q['scenes']), len(q['classes']), *flat(q['radar']), *flat(q['scenes']), *flat(q['classes'])]
+    elif kind == 'label from images': l = [7, q['y'], q['zone'], q['cloud'], len(q['figures']), len(q['steps']), len(q['scenes']), len(q['classes']), q['start'], *q['figures'], *flat(step(*s) for s in q['steps']), *flat(q['scenes']), *flat(q['classes'])]
+    elif kind == 'water from images': l = [8, GAPS.index(q['gap']), ('stay', 'drop').index(q['dry']), q['y'], q['zone'], q['cloud'], len(q['radar']), len(q['scenes']), len(q['classes']), *flat(q['radar']), *flat(q['scenes']), *flat(q['classes'])]
     elif kind == 'trees from images': l = [9, *(q[k] for k in ('y', 'glc0', 'glc1', 'sat', 'last', 'from_world', 'from_sat')), *q['needs'], GAPS.index(q['bands']), GAPS.index(q['gap']), q['zone'], len(q['classes']), *flat(q['classes'])]
     else: l = [6, *(q[k] for k in ('y', 'glc0', 'glc1', 'sat', 'last', 'from_world', 'from_sat')), *q['needs'], GAPS.index(q['bands']), GAPS.index(q['gap']), q['world']]
     return ' '.join('M' if w is None else str(w) for w in l)

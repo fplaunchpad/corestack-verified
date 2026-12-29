@@ -13,8 +13,9 @@ DAY = 86_400_000                  # milliseconds
 MINUTE = 60_000
 LAST_TIME = 10**13
 BAND = 10**9
+ALL_CLOUDS = 10**8               # 100%, in millionths of a percent
 MOST = {'scenes': 10_000, 'radar': 100_000, 'classes': 100_000}
-NUMBERS = {'scenes': 3, 'radar': 1, 'classes': 1}
+NUMBERS = {'scenes': 5, 'radar': 1, 'classes': 1}
 NO_WATER = -16_000_000            # VV in millionths of a dB: water is below
 
 
@@ -59,6 +60,18 @@ def whole_year(y):
 def month(y, m):
     """The first day of a month to its last, without that day."""
     return day_of(y, m, 1), day_of(y, m, month_length(y, m))
+
+
+# ------------------------------------------------ clouds
+
+def is_clear(qa60):
+    """Neither bit 10, clouds, nor bit 11, cirrus, is set."""
+    return qa60 is not None and qa60 // 1024 % 4 == 0
+
+
+def bands_of(scenes, cloud):
+    """The bands 3, 4 and 8 of the scenes that count, missing where the pixel is not clear."""
+    return [bands if is_clear(qa60) else [None] * 3 for share, qa60, *bands in scenes if share is not None and share < cloud]
 
 
 # ------------------------------------------------ figures
@@ -107,7 +120,7 @@ def wet_vote(images):
 
 # ------------------------------------------------ the refusals of all three questions
 
-def check_images(y, zone, **lists):
+def check_images(y, zone, cloud=0, **lists):
     for name, images in lists.items():
         if any(len(image) != 1 + NUMBERS[name] for image in images):
             raise ValueError(f'an image of `{name}` has a time and {NUMBERS[name]} numbers')
@@ -115,30 +128,32 @@ def check_images(y, zone, **lists):
     refuse_if(outside(zone, -720, 840), 'Zone')
     refuse_if(any(len(images) > MOST[name] for name, images in lists.items()), 'Size')
     refuse_if(any(outside(time, 0, LAST_TIME) for images in lists.values() for time, *_ in images), 'Time')
-    for name, most in (('radar', il.FIGURE), ('scenes', BAND)):
-        refuse_if(any(v is not None and outside(v, -most, most) for _, *numbers in lists.get(name, ()) for v in numbers), 'Value')
+    refuse_if(outside(cloud, 0, ALL_CLOUDS), 'Value')
+    ranges = {'radar': [(-il.FIGURE, il.FIGURE)], 'scenes': [(0, ALL_CLOUDS), (0, 65_535), *[(-BAND, BAND)] * 3]}
+    for name, of_list in ranges.items():
+        refuse_if(any(v is not None and outside(v, *of_v) for _, *numbers in lists.get(name, ()) for v, of_v in zip(numbers, of_list)), 'Value')
     refuse_if(any(il.label_outside(c) for _, c in lists['classes']), 'Class')
 
 
 # ------------------------------------------------ the three questions
 
-def label_from_images(y, zone, start, figures, steps, scenes, classes):
+def label_from_images(y, zone, cloud, start, figures, steps, scenes, classes):
     """`figures` are those from the fourth on."""
     il.label_by_steps(start, [None, None, None, *figures], steps)          # for its refusals
-    check_images(y, zone, scenes=scenes, classes=classes)
-    seen = in_window(scenes, *year(y), zone)
+    check_images(y, zone, cloud, scenes=scenes, classes=classes)
+    seen = bands_of(in_window(scenes, *year(y), zone), cloud)
     first = {'usual': usual(in_window(classes, *year(y), zone)), 'wet index': wet_index(seen), 'green': green(seen)}
     return {**first, **il.label_by_steps(start, [*first.values(), *figures], steps)}
 
 
-def water_from_images(y, zone, gap, dry, radar, scenes, classes):
+def water_from_images(y, zone, cloud, gap, dry, radar, scenes, classes):
     one_of(gap, il.GAPS)
     one_of(dry, ('drop', 'stay'))
-    check_images(y, zone, radar=radar, scenes=scenes, classes=classes)
+    check_images(y, zone, cloud, radar=radar, scenes=scenes, classes=classes)
     votes = [radar_vote(in_window(radar, *month(y, m), zone)) for m in (7, 8, 9, 10)]
     votes += [wet_vote(in_window(classes, *month(its_year, m), zone))
               for its_year, m in ((y, 11), (y, 12), *((y + 1, m) for m in range(1, 7)))]
-    wet = wet_index(in_window(scenes, *year(y), zone))
+    wet = wet_index(bands_of(in_window(scenes, *year(y), zone), cloud))
     return {'votes': votes, 'wet index': wet, **il.water(votes[:4], votes[4:], wet, gap, dry)}
 
 

@@ -122,7 +122,7 @@ With state 1 or 2 the *distance* of the step is figure - `limit`. With any other
 
 | Name | What it is, by rule_1.md | Unit |
 |---|---|---|
-| `green` | section 3, `largest` in the year, over the images of Sentinel-2 with less than 10% clouds, of the *difference* (section 6, `both` = `zero`) of the bands 8 and 4 | millionths |
+| `green` | section 3, `largest` in the year, over the scenes of Sentinel-2 with a share of clouds below `cloud` (section 8b, *Clouds*; *Code*: 10%) and at clear pixels, of the *difference* (section 6, `both` = `zero`) of the bands 8 and 4 | millionths |
 | `wet index` | the same, of the bands 3 and 8 | millionths |
 | `usual` | section 4 in the year, `tie` = `low`: the most frequent class of Dynamic World | class |
 | `slope` | slope from the heights of 90 m | millionths of a degree |
@@ -143,9 +143,9 @@ Rounding the two indices to a millionth moves no pixel to the other side of a li
 | 93, kind of crop | | section 5 with 23 dates, 16 days apart from 1 July, `leave` = 12 and `least` = 23. Numbers are NDVI in millionths. The centres are an input |
 | 171, trees by vote | | section 8 |
 
-For a year before 2017 the code takes the figures of the year from July 2017 for 87 to 92, and those of the year itself for 93. That is entry 95, which is proved in `native/land_cover_years`.
+For a year before 2017 the code takes the figures of the year from July 2017 for 87 to 92, and those of the year itself for 93. That is entry 95, which is proved in `native/land_cover_years`. Only version 2 of the maps does so. The rows 87 to 92 above are for the years from 2017 on.
 
-A figure from an empty list of images is `M`. The step then does what its `gap` says: with `stay` nothing, and with `drop`, as in step 1 of 88 and in 89, the label becomes `M`.
+A figure from an empty list of images is `M`. *Code*: when the whole area has no image of Dynamic World it stops with an error, so there is no label to compare with. When it has none of Sentinel-2 it leaves the step out, which is `stay`. The step then does what its `gap` says: with `stay` nothing, and with `drop`, as in step 1 of 88 and in 89, the label becomes `M`.
 
 > **CHOICE, the slope.** *Code*: 30 degrees. Its comment says 20 ([#919](https://github.com/fplaunchpad/core-stack-backend/issues/919)).
 >
@@ -176,7 +176,7 @@ Entry 91 is steps 1 to 3 and entry 92 is step 4. *Code*: `gap` = `skip` and `dry
 
 **How the votes are made.** The window of a month is from its first day to its last, without the last ([#188](https://github.com/fplaunchpad/core-stack-backend/issues/188)).
 
-- `radar`: each image of Sentinel-1 gets the vote of section 2 for its VV value in millionths of a dB, with the range from -10^12 to -16,000,001. The vote of the month is the most frequent of these, by section 4 of rule_1.md with `tie` = `low`.
+- `radar`: each image of Sentinel-1 gets the vote of section 2 for its VV value in millionths of a dB, with the range from -10^12 to -16,000,001. The vote of the month is the most frequent of these, by section 4 of rule_1.md with `tie` = `low`. VV is rounded down to a millionth: then it is below -16 dB exactly when the stored value is, and rounded to the nearest it is not.
 - `wet`: the most frequent class of Dynamic World in the month, by the same section with `tie` = `low`. The vote is that of section 2 with the range from 0 to 0. If the reason there is 1, no image in the area, the vote is 0. If it is 2, it is `M`.
 
 So a tie of the radar is no water, and a tie of Dynamic World between water and another class is water.
@@ -206,7 +206,9 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 
 **Refused:** 1. *Year*: y, `last`, `from_world` or `from_sat`. 2. *Class*, also of a product that is out. 3. *Need*.
 
-*Code*: `last` = 2022, `from_world` = 2015, `from_sat` = 2017, `needs` = 1, 2, 2, `bands` = `all`, `gap` = `no`. A year of Dynamic World without an image is `M`.
+*Code*: `last` = 2022, `from_world` = 2000, `from_sat` = 2017, `needs` = 1, k, 2 with k = 1 for y before 2015 and 2 from then on, `bands` = `all`, `gap` = `no`. The code adds the vote of Dynamic World in every year, and from 2015 on it only asks for more votes (`hybrid_tree_mask.py:169-187`). This matters for 2014 alone: that year ends on 30 June 2015, and Dynamic World begins on 27 June 2015. A year of Dynamic World without an image is a vote of 0 in the code and `M` here, which gives the same label with `gap` = `no`.
+
+The code reads the three products on the grid of 30 m of its output. Which pixel of a product stands for one of 30 m is not in this rule: the classes on that grid are an input.
 
 > **CHOICE, `gap`.** *Code*: `no`. A product that knows nothing about the pixel votes against trees, and the need stays at two. The code says so itself for IndiaSat. We recommend `skip`.
 >
@@ -218,25 +220,29 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 
 ## 8b. From the images to the label
 
-Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. What comes from other layers is still an input: the slope and the label of the classifier in 87, the label of the land cover in 90, and the classes of the two other products in 171. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own.
+Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. What comes from other layers is still an input: the slope and the label of the classifier in 87, the label of the land cover in 90, and the classes of the two other products in 171. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own but that for the clouds.
 
 **Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md. The year y = 2199 ends in 2200, after the last day of rule_1.md, and its windows are used all the same.
 
-- `scenes`, of Sentinel-2: the bands 3, 4 and 8, each a whole number or `M`.
+- `scenes`, of Sentinel-2: the share of clouds of the whole image, in millionths of a percent and rounded down, or `M`; `QA60` at the pixel, a whole number or `M`; and the bands 3, 4 and 8, each a whole number or `M`.
 - `radar`, of Sentinel-1: VV in millionths of a dB, or `M`.
 - `classes`, of Dynamic World: a class or `M`.
 
-The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. *Code*: it also masks each pixel of Sentinel-2 where bit 10 or 11 of `QA60` is set, by section 2 of rule_5.md. The caller gives `M` for the bands there. Its windows are in UTC, so `zone` is 0. The windows are always those of y. For 87 to 92 and a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017 in the first two questions. For 171 it takes those of the year itself. So "no image in the area" of section 7 means that the list has no image in the window.
+**Clouds.** A setting `cloud`, from 0 to 10^8, says which scenes count. A scene *counts* if its share of clouds is a number below `cloud`. One that does not count is as if it were not in the list, but it is one of the images of *Size*, and its numbers are looked at for *Time* and *Value*. In a scene that counts the three bands are `M` if `QA60` is `M`, or if one of its bits 10 (clouds) and 11 (cirrus) is set. These are the bits with the values 1,024 and 2,048, so `QA60` is clear when the whole part of `QA60`/1,024 is a multiple of 4. *Code*: `cloud` = 10,000,000, which is 10%. The share is stored with more than six decimals. Rounded down it is below 10% exactly when the stored one is, and rounded to the nearest it is not: 9.9999999. An image without a share is left out, as Earth Engine does it.
+
+The caller chooses the images. That an image covers the area is not looked at here. A pixel that a scene does not have is `M` in its three bands. The windows of the code are in UTC, so its `zone` is 0. The windows are always those of y. For 87 to 92 and a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017 in the first two questions. For 171 it takes those of the year itself. So "no image in the area" of section 7 means that the list has no image in the window.
 
 | Question | Input | What is done | Answer |
 |---|---|---|---|
-| `label from images` | y, `zone`, `start`, 0 to 97 more figures, `steps`, `scenes`, `classes` | section 4. The figures are 1 `usual`, 2 `wet index`, 3 `green`, as in the first table of section 6 for the year from 1 July of y, and from 4 on the given ones | `usual`, `wet index`, `green`, and that of section 4 |
-| `water from images` | y, `zone`, `gap`, `dry`, `radar`, `scenes`, `classes` | section 7. The 12 votes are those of its last part, for July of y to June of y + 1, and `index` is the `wet index` of the year | the 12 votes from July on, the `wet index`, and that of section 7 |
+| `label from images` | y, `zone`, `cloud`, `start`, 0 to 97 more figures, `steps`, `scenes`, `classes` | section 4. The figures are 1 `usual`, 2 `wet index`, 3 `green`, as in the first table of section 6 for the year from 1 July of y, and from 4 on the given ones | `usual`, `wet index`, `green`, and that of section 4 |
+| `water from images` | y, `zone`, `cloud`, `gap`, `dry`, `radar`, `scenes`, `classes` | section 7. The 12 votes are those of its last part, for July of y to June of y + 1, and `index` is the `wet index` of the year | the 12 votes from July on, the `wet index`, and that of section 7 |
 | `trees from images` | that of section 8 without `world`, and `zone` and `classes` | section 8, with `world` as it is described there | `world`, also when World is *out*, and that of section 8 |
 
-**Refused.** `label from images`: first as in section 4 (*Size* with the three figures among the 100), then as below. `trees from images`: first as in section 8, then as below. For all three: 1. *Year*: y outside 1970 to 2199. 2. *Zone*: outside -720 to 840. 3. *Size*: more than 100,000 images in `radar` or in `classes`, or more than 10,000 in `scenes`. 4. *Time*: outside 0 to 10^13. 5. *Value*: VV outside -10^12 to 10^12, or a band outside -10^9 to 10^9. 6. *Class*: outside 0 to 255. An image outside every window is looked at too.
+**Refused.** `label from images`: first as in section 4 (*Size* with the three figures among the 100), then as below. `trees from images`: first as in section 8, then as below. For all three: 1. *Year*: y outside 1970 to 2199. 2. *Zone*: outside -720 to 840. 3. *Size*: more than 100,000 images in `radar` or in `classes`, or more than 10,000 in `scenes`. 4. *Time*: outside 0 to 10^13. 5. *Value*: `cloud` or a share of clouds outside 0 to 10^8, `QA60` outside 0 to 65,535, VV outside -10^12 to 10^12, or a band outside -10^9 to 10^9. 6. *Class*: outside 0 to 255. An image outside every window is looked at too.
 
 *Example.* 88 for 2022 with `zone` 0, no scene and one image of class 6 on 1 September 2022: `usual` 6, `wet index` and `green` `M`, the label 1, last 1, states 2 3 3. No clear image was there, so neither limit was checked.
+
+*Examples for the clouds*, for `green` in 2022 with `cloud` 10,000,000 and one scene on 1 September 2022 with band 4 = 1,000 and band 8 = 3,000, so 500,000 when it is seen. Share 9,999,999 and `QA60` 0: 500,000. Share 10,000,000, or `M`: `M`. Share 0 and `QA60` 1,024, 2,048, 3,072 or `M`: `M`. `QA60` 1,023 or 4,096: 500,000. `cloud` 0: `M` for every scene. Share 100,000,001: refused, *Value*, also with `cloud` 0.
 
 ## 9. Examples
 
@@ -296,7 +302,7 @@ Each was worked out by hand from the words and then by a program ([examples.py](
 38. `radar` all 1, `wet` all `M`, `index` 0.1: 0, last 4, states 2 3 3 2 (1, `M`, `M`). `radar` all 1, `wet` 1 1 0 0 and 0 0 0 0, `index` `M`: 3, states 2 2 1 3.
 39. A vote 2 and `index` 10^12 + 1: *Vote*. That `index` alone: *Figure*.
 
-**Trees.** The arguments of the code unless said. Votes in the order GLC, World, IndiaSat, and *need*.
+**Trees.** `last` 2022, `from_world` 2015, `from_sat` 2017, `needs` 1, 2, 2, `bands` `all` and `gap` `no` unless said, so World is *out* in 2014. With the arguments of the code it votes there. Votes in the order GLC, World, IndiaSat, and *need*.
 
 40. `glc0` 60, `glc1` 10. 2014: 1, need 1 (1, *out*, *out*). 2015 with `world` 5: 0, need 2 (1, 0, *out*). With `world` 1: 1.
 41. 2015, both GLC 60, `world` `M`: `no` 0, need 2. `skip` 1, need 1. `sure` `M`, reason 4.

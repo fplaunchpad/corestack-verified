@@ -21,7 +21,12 @@ def frequent(pairs, window, zone):
 
 
 def largest(q, window, p, q_band):
-    values = [images.difference(image[p], image[q_band], 'zero') for image in q['scenes'] if images.is_in(image[0], *window, q['zone'])]
+    """The scenes that count are chosen here, as `reference/images` has no clouds."""
+    values = []
+    for time, share, qa60, *bands in q['scenes']:
+        if images.is_in(time, *window, q['zone']) and share is not None and share < q['cloud']:
+            seen = qa60 is not None and not qa60 & (1 << 10 | 1 << 11)
+            values.append(images.difference(bands[p], bands[q_band], 'zero') if seen else None)
     return images.figure(values, 'largest', images.NO_LIMIT, 'none', 'none', 'none', 1, 1)['value']
 
 
@@ -32,9 +37,9 @@ def figures(kind, q):
     if kind == 'trees':
         return [frequent(q['classes'], (first, end), zone)['class']]
     year = first, end - 1
-    wet = largest(q, year, 1, 3)
+    wet = largest(q, year, 0, 2)
     if kind == 'label':
-        return [frequent(q['classes'], year, zone)['class'], wet, largest(q, year, 3, 2)]
+        return [frequent(q['classes'], year, zone)['class'], wet, largest(q, year, 2, 1)]
     months = [(low, high - 1) for low, high in images.windows(('months', y, 7, 12), zone)]
     radar = [[time, None if vv is None else int(vv <= -16_000_001)] for time, vv in q['radar']]
     votes = [frequent(radar, month, zone)['class'] for month in months[:4]]
