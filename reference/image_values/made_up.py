@@ -267,9 +267,38 @@ def some_tests(r, reasons, count=None):
     return tests
 
 
+PLACES = ('first', 'second', 'third', 'fourth')
+
+
+def look_at_deciding(tags, tests):
+    """When one test alone is not clear, its place."""
+    states = [reason_of([test]) for test in tests]
+    if len(tests) > 1 and len(tests) - states.count(0) == 1:
+        k = max(range(len(tests)), key=states.__getitem__)
+        tags.add(f'the {PLACES[k]} of several tests decides alone, reason {states[k]}')
+
+
+DECIDING_CASES = [f'the {place} of several tests decides alone, reason {n}' for place in PLACES[:3] for n in (1, 2)]
+
+
+def one_that_decides(r, reason, again):
+    """Tests of which one alone is not clear: the first, the second or the third."""
+    return [a_test(r, 0) for _ in range(again % 3)] + [a_test(r, reason)] + [a_test(r, 0) for _ in range(1 if again % 3 == 0 else r.choice([0, 1]))]
+
+
+def tests_for(r, reasons, turn, again):
+    """The tests of an index or a sum."""
+    if turn % 11 == 0:
+        return some_tests(r, reasons, 4)
+    return one_that_decides(r, *reasons, again) if len(reasons) == 1 else some_tests(r, reasons)
+
+
 def make_clear(r, turn):
-    count = turn % 5
+    count, again = turn % 5, turn // 10
     reasons = [r.choice([0, 0, 0, 1, 2, 2]) for _ in range(count)]
+    if turn // 5 % 2 and count > 2:                      # one test decides alone, each in its turn
+        reasons = [0] * count
+        reasons[again % count] = 1 + again // count % 2
     tests = [a_test(r, reason) for reason in reasons]
     if turn // 5 % 2 and count in (1, 2):                # one bit alone
         bit = 2**(turn // 10 % 16)
@@ -282,6 +311,7 @@ def look_at_clear(tags, q, found, way):
     tests, parts = q['tests'], found['parts']
     tags.add(f'tests: {len(tests)}')
     tags.add(f'reason {found["reason"]}')
+    look_at_deciding(tags, tests)
     states = []
     for (v, mask, allowed), part in zip(tests, parts):
         ends(tags, 'v', v, 0, 65_535)
@@ -327,7 +357,8 @@ CLEAR_CASES = [
     'an allowed number has a bit that the mask has not', 'v is M and the mask 0', 'the part is allowed and 0', 'the part is allowed and above 0',
     'the part is allowed and not the first in the list', 'the part is allowed and v is not', 'clear, with a bit that the mask has not', 'the part is not allowed and 0',
     'the part is not allowed and above 0', 'v is allowed and the part is not', *[f'bit {k} alone is not allowed' for k in range(16)],
-    'a missing number before one that is not allowed', 'a missing number after one that is not allowed', 'one test is passed and one is not']
+    'a missing number before one that is not allowed', 'a missing number after one that is not allowed', 'one test is passed and one is not', *DECIDING_CASES,
+    *[f'the fourth of several tests decides alone, reason {n}' for n in (1, 2)]]
 
 
 # ------------------------------------------------ bands
@@ -495,11 +526,11 @@ def spoil_for(r, target, bands, turn):
     later one too, and whether `below` has to be `none` for that."""
     wanted = {target, target + 1 + turn % (5 - target) if target < 5 else 5}
     bands = [[x, lines, 'none' if limits == 'none' or 5 in wanted else limits] for x, lines, limits in bands]
-    places = sorted(r.sample(range(len(bands)), min(len(bands), 2)), reverse=r.random() < (0.5 if len(bands) == 2 else 0.7)) * 2
+    places = sorted(r.sample(range(len(bands)), min(len(bands), 2)), reverse=r.random() < (0.5 if len(bands) == 2 else 0.8)) * 2
     for reason, place in zip(sorted(wanted & {3, 4, 5}), places):
         x, lines, _ = bands[place]
         if reason == 5:
-            x, lines = r.choice([(-1, []), (-5, [('forth', 1, 0, 2)]), (0, [('forth', *NAMED['reflect'])]), (-B, [])])
+            x, lines = r.choice([(-1, []), (-5, [('forth', 1, 0, 2)]), (0, [('forth', *NAMED['reflect'])]), (-1, [('forth', 1, 0, 3)]), (-B, [])])
             bands[place] = [x, lines, 'none']
         if reason == 4:
             x = 1 if x is None else x
@@ -516,12 +547,15 @@ def look_at_reasons(tags, q, found, bands):
     tags.add('no test' if not tests else 'one test' if len(tests) == 1 else 'several tests')
     if len(tests) == 4:
         tags.add('four tests')
+    look_at_deciding(tags, tests)
     held = reasons_of(tests, bands, q['below'])
     for one, two in combinations(sorted(held), 2):
         tags.add(f'reasons {one} and {two} both hold')
     tags.add(f'reason {found["reason"]}')
     if not held and any(number_of(x, lines) < 0 for x, lines, _ in bands):
         tags.add('a band below 0 is used')
+    if found['reason'] == 5 and all(-HALF <= y for y in (number_of(x, lines) for x, lines, _ in bands)):
+        tags.add('reason 5 by a band from -1/2 to 0')
     if not held and any(limits != 'none' for _, _, limits in bands):
         tags.add('a band with limits is used')
 
@@ -566,7 +600,25 @@ def scale_near_a_half(r, x):
     return r.choice([step for step in found if max(step) <= B][-2:])
 
 
-INDEX_DECK = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1)      # which case of `make_index` comes next
+INDEX_DECK = (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 1, 11)      # which case of `make_index` comes next
+
+
+def bands_at_a_half(r, kind, again):
+    """p, q and the scale with an answer on a half. p - q and the number under the fraction
+    have each of their signs in turn. `modified` has no number under a fraction, and gets
+    a p with 2p + 1 below 0."""
+    if kind == 'modified':
+        p = -r.randint(3, 12) * HALF
+        v = (2 * p + 1) / 2 - r.randint(0, 6) * HALF     # then the root is 2p + 1 - 2v
+        v -= 0 if v % 1 == HALF else HALF
+        return (p, ((2 * p + 1 - 2 * v)**2 - (2 * p - 1)**2) / 8), 1, 1
+    under = r.choice([1, 2, 3, 4, 7, r.randint(1, 10**6)]) * (-1 if again // 2 % 4 < 3 else 1)
+    v, b = r.choice([(HALF, 1), (HALF, 1), (3 * HALF, 1), (5 * HALF, 1), (Fraction(1), 2), (Fraction(3), 2)])
+    v *= 1 if again % 2 else -1                          # v / b is on a half
+    total, less = under, v * under
+    if kind == 'soil':
+        total, less = under - HALF, less * 2 / 3
+    return ((total + less) / 2, (total - less) / 2), 1, b
 
 
 def make_index(r, turn, kind):
@@ -591,17 +643,19 @@ def make_index(r, turn, kind):
             v = (0, 0) if r.random() < 0.5 else (v, -v)
         p, s = bands_of(r, *v)
         if v != (0, 0):
-            q['below'] = 'use' if r.random() < 0.6 else 'none'
+            q['below'] = r.choice(['use', 'none'])
     elif kind == 'kernel':
         special = (case, again % 2)
-        if case == 7:                                    # near a half
-            v = r.choice([(3, 1), (1, 3), (1, 0), (0, 1), (5, 1), (4, 9)])
+        if case in (7, 11):                              # near a half
+            v = r.choice([(3, 1), (1, 0), (5, 1), (9, 4)])[::-1 if again % 2 else 1]
+            if case == 11 and again // 2 % 4 < 3:            # both below 0, so that the number under the fraction is
+                v = (-v[0], -v[1])
             q['a'], q['b'] = scale_near_a_half(r, Fraction(v[0] - v[1], v[0] + v[1])**2)
         elif special == (8, 0):                          # nearer to a half than 10^-30
             v = r.choice([(11, -9), (7, -5), (-9, 11), (100, -99), (-99, 100), (B, 1 - B), (B, 1 - B), (1 - B, B)])
             q['a'], q['b'] = r.choice([(1, 2), (3, 2), (999_999_999, 2)]) if v != (7, -5) else (1, 2)
         elif special == (8, 1):                          # near a half, but not so near
-            v = r.choice([(17, -12), (13, -8), (4, -3), (3, -2), (-12, 17), (-2, 3)])
+            v = r.choice([(17, -12), (17, -12), (-12, 17), (13, -8), (4, -3), (3, -2), (-12, 17), (-2, 3)])
             q['a'], q['b'] = 1, 2
         elif special == (9, 0):
             n = r.choice([1, 5, B])
@@ -611,6 +665,10 @@ def make_index(r, turn, kind):
         p, s = bands_of(r, *v)
         if min(v) < 0:
             q['below'] = 'use'
+    elif case == 11:
+        v, q['a'], q['b'] = bands_at_a_half(r, kind, again)
+        q['below'] = 'use' if min(v) < 0 else q['below']
+        p, s = bands_of(r, *v)
     elif case == 7:                                      # halves
         if kind == 'modified':                           # v is a half: S = (2p + 1 - 2v)², and q comes from S
             v, p_ = r.choice([-3, -1, 1, 3, 5]) * HALF, r.choice([HALF, Fraction(3, 4), 1, Fraction(1, 4), 2, 3])
@@ -630,16 +688,24 @@ def make_index(r, turn, kind):
         if kind == 'modified':                           # beside a half, or a root of 0
             v = r.choice([(HALF, 0), (HALF, 0), (Fraction(3, 4), Fraction(26, 100)), (Fraction(1, 4), Fraction(76, 100)),
                           (Fraction(3, 4), Fraction(25 * 10**6 + 1, 10**8)), (Fraction(3, 4), Fraction(25 * 10**6 - 1, 10**8)),
-                          (Fraction(3, 4), Fraction(24, 100))])
+                          (Fraction(3, 4), Fraction(24, 100)), (Fraction(3, 4), Fraction(24, 100)), (Fraction(1, 4), Fraction(74, 100))])
             q['a'] = q['b'] = 1
         else:                                            # equal bands, one of 0, and values beyond 1
-            v = r.choice([(7, 7), (7, 7), (B, B), (0, 5), (0, 5), (5, 0), (3, -1), (-1, 3), (B, 1 - B)])
+            v = r.choice([(7, 7), (7, 7), (7, 7), (B, B), (0, 5), (0, 5), (5, 0), (3, -1), (-1, 3), (B, 1 - B)])
         q['below'] = 'use' if min(v) < 0 else q['below']
         p, s = bands_of(r, *v)
     elif again % 2:                                      # any lines
         q['below'] = 'use'
         p, s = ((draw(r, -B, B), [a_line(r) for _ in range(r.randint(0, 3))], 'none') for _ in 'pq')
-    return {'tests': some_tests(r, reasons, 4 if turn % 11 == 0 else None), 'p': p, 'q': s, **q}
+    return {'tests': tests_for(r, reasons, turn, again), 'p': p, 'q': s, **q}
+
+
+def signs_of(kind, p, s):
+    under = p + s + (HALF if kind == 'soil' else 0)
+    return f'p - q {"above" if p > s else "below"} 0 and the number under the fraction {"above" if under > 0 else "below"} 0'
+
+
+FOUR_SIGNS = [f'p - q {t} 0 and the number under the fraction {u} 0' for u in ('above', 'below') for t in ('above', 'below')]
 
 
 def look_at_index(tags, q, found, way):
@@ -673,6 +739,11 @@ def look_at_index(tags, q, found, way):
     if kind != 'kernel':
         tags.add('the answer is ' + ('below 0' if found['answer'] < 0 else '0' if found['answer'] == 0 else 'above 0'))
         halves(tags, way['v'])
+        if kind == 'modified':
+            if way['v'] is not None and way['v'] % 1 == HALF and 2 * p + 1 < 0:
+                tags.add('a half, and 2p + 1 is below 0')
+        elif way['v'] % 1 == HALF:
+            tags.add('a half, ' + signs_of(kind, p, s))
     if kind in ('difference', 'soil') and abs(p - s) > abs(p + s):
         tags.add('p - q is larger than p + q')
     if kind == 'modified':
@@ -693,27 +764,29 @@ def look_at_index(tags, q, found, way):
                 tags.add(f'{near} beside a half')
                 if '-14' in near:
                     tags.add('very near a half, ' + ('above' if way['above'] else 'below') + ' it')
+                    tags.add('very near a half, ' + signs_of(kind, p, s))
 
 
 INDEX_CASES = [
     *SCALE_CASES, *LINES_CASES, 'no test', 'one test', 'several tests', 'four tests', *[f'reasons {i} and {j} both hold' for i, j in PAIRS], *[f'reason {n}' for n in range(6)],
     *[f'reason {n} by {name}' for n in (3, 4, 5) for name in 'pq'], *[f'reason 0, 6 or 7, `below` is `{word}`' for word in ('none', 'use')], 'a band below 0 is used',
-    'a band with limits is used']
+    'a band with limits is used', 'reason 5 by a band from -1/2 to 0', *DECIDING_CASES]
 WITH_A_FRACTION = ['reason 6', 'reason 6, `none`', 'reason 6, `zero`', 'reason 5, and 0 under the fraction', 'p is q', 'one band is 0']
 SIGNS = ['the answer is below 0', 'the answer is 0', 'the answer is above 0', *HALVES]
 CASES_OF = {
-    'difference': [*INDEX_CASES, *WITH_A_FRACTION, *SIGNS, 'p - q is larger than p + q'],
-    'soil': [*INDEX_CASES, *WITH_A_FRACTION, *SIGNS, 'p - q is larger than p + q'],
-    'modified': [*INDEX_CASES, *SIGNS, 'reason 7', 'reason 5, and below 0 under the root', 'the root is 0', 'the root is a fraction', 'the root is no fraction',
+    'difference': [*INDEX_CASES, *WITH_A_FRACTION, *SIGNS, *['a half, ' + signs for signs in FOUR_SIGNS], 'p - q is larger than p + q'],
+    'soil': [*INDEX_CASES, *WITH_A_FRACTION, *SIGNS, *['a half, ' + signs for signs in FOUR_SIGNS], 'p - q is larger than p + q'],
+    'modified': [*INDEX_CASES, *SIGNS, 'a half, and 2p + 1 is below 0', 'reason 7', 'reason 5, and below 0 under the root', 'the root is 0', 'the root is a fraction', 'the root is no fraction',
                  'beside a half, above it', 'beside a half, below it'],
     'kernel': [*INDEX_CASES, *WITH_A_FRACTION, 'D is 0', 'D is 1 or -1', 'D is above 1', 'D is below -1', 'D is between 0 and 1', 'D is between -1 and 0', 'D² is above 128', REASON_8,
-               'from 10^-30 to 10^-20 beside a half', 'from 10^-20 to 10^-14 beside a half', 'very near a half, above it', 'very near a half, below it']}
+               'from 10^-30 to 10^-20 beside a half', 'from 10^-20 to 10^-14 beside a half', 'very near a half, above it', 'very near a half, below it',
+               *['very near a half, ' + signs for signs in FOUR_SIGNS]]}
 
 
 # ------------------------------------------------ a weighted sum
 
 LIANG = (356, 130, 373, 85, 72)
-SUM_DECK = (0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 0, 1, 2)
+SUM_DECK = (0, 1, 2, 3, 4, 5, 5, 6, 7, 8, 9, 0, 1, 2, 10, 11)
 
 
 def make_sum(r, turn):
@@ -729,9 +802,9 @@ def make_sum(r, turn):
     elif case == 5:                                      # small numbers and halves
         weights = [r.choice([-3, -1, 0, 1, 2]) for _ in bands]
         bands = bands_of(r, *(r.randint(0, 5) for _ in bands))
-        q.update(plus=r.choice([-3, 0, 1]), over=2, a=1, b=1)
+        q.update(plus=r.choice([-3, 0, 1, 1]), over=2, a=1, b=1)
         if turn % 3 == 0:
-            weights, q['plus'] = [0] * count, r.choice([0, 1, -1])
+            weights, q['plus'] = [0] * count, r.choice([0, 1, 1, -1])
     elif case == 6:                                      # albedo
         q.update(plus=-18, over=1_016, a=10**6, b=1)
         weights = [*LIANG]
@@ -748,10 +821,21 @@ def make_sum(r, turn):
             bands = [(x, [('back', 1, -C if x > 0 else C, B)] * 3, 'none') for x, _, _ in bands]
             weights = [B if x > 0 else -B for x, _, _ in bands]
             q.update(plus=C, over=1, a=B, b=1)
+    elif case == 10:                                     # the sum is from -1/2 to 0, and no band is below 0
+        values = [r.randint(0, 5) for _ in bands]
+        weights = [r.choice([-3, -1, 0, 1, 2]) for _ in bands]
+        bands = bands_of(r, *values)
+        parts, over = r.choice([(1, 2), (1, 2), (5, 10), (1, 3), (499, 1_000), (1, B)])
+        q.update(plus=-parts - sum(w * v for w, v in zip(weights, values)), over=over, a=1, b=1, below='none')
+    elif case == 11:                                     # one band is from -1/2 to 0
+        values = [Fraction(r.randint(0, 5)) for _ in bands]
+        values[r.randrange(count)] = -r.choice([HALF, HALF, Fraction(1, 5), Fraction(1, 10**6)])
+        bands = bands_of(r, *values)
+        q['below'] = 'none'
     elif case == 9:
         bands = [extreme_band(r) for _ in bands]
         q['below'] = 'use'
-    return {'tests': some_tests(r, reasons, 4 if turn % 11 == 0 else None), 'bands': [(w, *each) for w, each in zip(weights, bands)], **q}
+    return {'tests': tests_for(r, reasons, turn, turn // len(SUM_DECK)), 'bands': [(w, *each) for w, each in zip(weights, bands)], **q}
 
 
 def look_at_sum(tags, q, found, way):
@@ -780,6 +864,11 @@ def look_at_sum(tags, q, found, way):
     if found['reason']:
         return
     halves(tags, way['v'])
+    value = way['v'] * q['b'] / q['a']
+    if q['below'] == 'none' and -HALF <= value < 0:
+        tags.add('the sum is from -1/2 to 0, `below` is `none`')
+        if value == -HALF == way['v']:
+            tags.add('the sum is -1/2 and gives 0, `below` is `none`')
     tags.add('the answer is ' + ('below 0' if found['answer'] < 0 else '0' if found['answer'] == 0 else 'above 0'))
     if abs(found['answer']) >= 2**63:
         tags.add('the answer is beyond 64 bits')
@@ -789,10 +878,10 @@ def look_at_sum(tags, q, found, way):
 
 SUM_CASES = [
     *SCALE_CASES, *LINES_CASES, 'no test', 'one test', 'several tests', 'four tests', *[f'reasons {i} and {j} both hold' for i, j in PAIRS], *[f'reason {n}' for n in range(6)],
-    'a band below 0 is used', 'a band with limits is used', *[f'bands: {n}' for n in range(1, 9)], *both_ends('plus', -C, C), 'plus is 0', *both_ends('over', 1, B), *both_ends('a weight', -B, B),
+    'a band below 0 is used', 'a band with limits is used', 'reason 5 by a band from -1/2 to 0', *DECIDING_CASES, *[f'bands: {n}' for n in range(1, 9)], *both_ends('plus', -C, C), 'plus is 0', *both_ends('over', 1, B), *both_ends('a weight', -B, B),
     'a weight is 0', 'a band of weight 0 is missing', *[f'a band with reason {i} stands before one with {j}' for i, j in ((4, 3), (5, 3), (5, 4))],
     *[f'the first band without a value is {n}' for n in ('the first', 'in the middle', 'the last')], *HALVES, 'the answer is below 0', 'the answer is 0', 'the answer is above 0',
-    'the answer is beyond 64 bits', 'the answer is more than 10^54']
+    'the answer is beyond 64 bits', 'the answer is more than 10^54', 'the sum is from -1/2 to 0, `below` is `none`', 'the sum is -1/2 and gives 0, `below` is `none`']
 
 
 # ------------------------------------------------ faults

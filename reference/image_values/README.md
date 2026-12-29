@@ -58,39 +58,47 @@ No figure of an answer in the examples is wrong. Two sentences are:
 
 In 2,000 questions of each kind with seed 1 (`made_up.py 1`). Each case occurs at least 20 times for the seeds 1 to 10. The made-up questions run every line of `image_values.py` but four: the one for `ValueError`, the one that raises a guess of the root, and the two that make the bounds of the tanh closer. 128 bits were always enough. With a copy that begins at 8 bits all 2,000 answers of `kernel` were the same.
 
+*Halves.* In `difference` and `soil` an answer on a half occurs with p - q above and below 0 and with the number under the fraction above and below 0, all four together. Smallest case: p = -3 and q = -1 is -2 / -4 = 1/2 and gives 1, and a program that turns the wrong way below 0 gives 0. `modified` has no number under a fraction, so there a half occurs with 2p + 1 below 0. A tanh is never on a half, so `kernel` has the four signs *very near* one. In `band` and `sum` all numbers under a fraction are above 0, and the answer on a half has both signs.
+
+*From -1/2 to 0* means at least -1/2 and below 0. The sum itself can be there with `below` = `none`, when no band is below 0: that is no reason 5. When a band is there, it is one, though the band rounds to 0. *Decides alone*: of two or more tests all others are clear.
+
 *Beyond* and *before* a limit are one stored number away. In an index or a sum `reasons 1 and 3 both hold` says that both hold for the question, and the smaller one is given.
 
 ### clear
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| tests: 0 | 358 | the part is allowed and above 0 | 700 |
-| tests: 1 | 358 | the part is allowed and not the first in the list | 375 |
-| tests: 2 | 358 | the part is allowed and v is not | 619 |
-| tests: 3 | 358 | clear, with a bit that the mask has not | 636 |
-| tests: 4 | 358 | the part is not allowed and 0 | 143 |
-| reason 0 | 538 | the part is not allowed and above 0 | 1001 |
-| reason 1 | 466 | v is allowed and the part is not | 114 |
-| reason 2 | 786 | bit 0 alone is not allowed | 65 |
-| v is 0 | 340 | bit 1 alone is not allowed | 61 |
-| v is 65,535 | 322 | bit 2 alone is not allowed | 78 |
-| the mask is 0 | 184 | bit 3 alone is not allowed | 158 |
-| the mask is 65,535 | 357 | bit 4 alone is not allowed | 200 |
-| the mask is 16 | 287 | bit 5 alone is not allowed | 42 |
-| the mask is 24 | 352 | bit 6 alone is not allowed | 36 |
-| the mask is 63 | 293 | bit 7 alone is not allowed | 36 |
-| the mask is 31 | 247 | bit 8 alone is not allowed | 33 |
-| the mask is 2,072 | 269 | bit 9 alone is not allowed | 34 |
-| the mask is 3,072 | 282 | bit 10 alone is not allowed | 83 |
-| the mask is 1,031 | 283 | bit 11 alone is not allowed | 83 |
-| the length of `allowed` is 1 | 1298 | bit 12 alone is not allowed | 35 |
-| the length of `allowed` is 16 | 511 | bit 13 alone is not allowed | 31 |
-| an allowed number is 0 | 1248 | bit 14 alone is not allowed | 39 |
-| an allowed number is 65,535 | 403 | bit 15 alone is not allowed | 28 |
-| a number twice in `allowed` | 629 | a missing number before one that is not allowed | 144 |
-| an allowed number has a bit that the mask has not | 891 | a missing number after one that is not allowed | 177 |
-| v is M and the mask 0 | 53 | one test is passed and one is not | 456 |
-| the part is allowed and 0 | 535 |  |  |
+| tests: 0 | 358 | the part is not allowed and 0 | 118 |
+| tests: 1 | 358 | the part is not allowed and above 0 | 900 |
+| tests: 2 | 358 | v is allowed and the part is not | 87 |
+| tests: 3 | 358 | bit 0 alone is not allowed | 59 |
+| tests: 4 | 358 | bit 1 alone is not allowed | 45 |
+| reason 0 | 515 | bit 2 alone is not allowed | 63 |
+| reason 1 | 470 | bit 3 alone is not allowed | 125 |
+| reason 2 | 805 | bit 4 alone is not allowed | 166 |
+| v is 0 | 364 | bit 5 alone is not allowed | 39 |
+| v is 65,535 | 336 | bit 6 alone is not allowed | 32 |
+| the mask is 0 | 210 | bit 7 alone is not allowed | 36 |
+| the mask is 65,535 | 351 | bit 8 alone is not allowed | 33 |
+| the mask is 16 | 302 | bit 9 alone is not allowed | 28 |
+| the mask is 24 | 326 | bit 10 alone is not allowed | 67 |
+| the mask is 63 | 292 | bit 11 alone is not allowed | 66 |
+| the mask is 31 | 251 | bit 12 alone is not allowed | 32 |
+| the mask is 2,072 | 266 | bit 13 alone is not allowed | 28 |
+| the mask is 3,072 | 266 | bit 14 alone is not allowed | 37 |
+| the mask is 1,031 | 279 | bit 15 alone is not allowed | 30 |
+| the length of `allowed` is 1 | 1296 | a missing number before one that is not allowed | 73 |
+| the length of `allowed` is 16 | 508 | a missing number after one that is not allowed | 110 |
+| an allowed number is 0 | 1245 | one test is passed and one is not | 483 |
+| an allowed number is 65,535 | 405 | the first of several tests decides alone, reason 1 | 80 |
+| a number twice in `allowed` | 638 | the first of several tests decides alone, reason 2 | 197 |
+| an allowed number has a bit that the mask has not | 858 | the second of several tests decides alone, reason 1 | 76 |
+| v is M and the mask 0 | 46 | the second of several tests decides alone, reason 2 | 110 |
+| the part is allowed and 0 | 603 | the third of several tests decides alone, reason 1 | 64 |
+| the part is allowed and above 0 | 754 | the third of several tests decides alone, reason 2 | 69 |
+| the part is allowed and not the first in the list | 440 | the fourth of several tests decides alone, reason 1 | 25 |
+| the part is allowed and v is not | 672 | the fourth of several tests decides alone, reason 2 | 32 |
+| clear, with a bit that the mask has not | 690 |  |  |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536.
 
@@ -142,46 +150,51 @@ Two at once, 21 times each: Size before Value, Size before Line, Size before Lim
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| a is 1 | 575 | four tests | 106 |
-| a is 1,000,000,000 | 63 | reasons 1 and 2 both hold | 42 |
-| b is 1 | 674 | reasons 1 and 3 both hold | 42 |
-| b is 1,000,000,000 | 74 | reasons 1 and 4 both hold | 47 |
-| x is -1,000,000,000 | 122 | reasons 1 and 5 both hold | 43 |
-| x is 1,000,000,000 | 55 | reasons 2 and 3 both hold | 56 |
-| lines: 0 | 405 | reasons 2 and 4 both hold | 62 |
-| lines: 1 | 626 | reasons 2 and 5 both hold | 55 |
-| lines: 2 | 412 | reasons 3 and 4 both hold | 47 |
-| lines: 3 | 174 | reasons 3 and 5 both hold | 43 |
-| `forth` | 857 | reasons 4 and 5 both hold | 104 |
-| `back` | 587 | reason 0 | 256 |
-| m is 1 | 656 | reason 1 | 165 |
-| m is 1,000,000,000 | 62 | reason 2 | 165 |
-| c is -1,000,000,000,000 | 50 | reason 3 | 83 |
-| c is 1,000,000,000,000 | 52 | reason 4 | 157 |
-| d is 1 | 362 | reason 5 | 115 |
-| d is 1,000,000,000 | 63 | reason 3 by p | 47 |
-| `unit4` forth | 193 | reason 3 by q | 36 |
-| `unit4` back | 66 | reason 4 by p | 97 |
-| `unit6` forth | 62 | reason 4 by q | 108 |
-| `unit6` back | 57 | reason 5 by p | 69 |
-| `reflect` forth | 363 | reason 5 by q | 46 |
-| `reflect` back | 59 | reason 0, 6 or 7, `below` is `none` | 137 |
-| `heat` forth | 65 | reason 0, 6 or 7, `below` is `use` | 254 |
-| `heat` back | 53 | a band below 0 is used | 142 |
-| `oli` forth | 109 | a band with limits is used | 159 |
-| `oli` back | 123 | reason 6 | 135 |
-| `msi` forth | 119 | reason 6, `none` | 66 |
-| `msi` back | 119 | reason 6, `zero` | 69 |
-| lo is -1,000,000,000,000 | 190 | reason 5, and 0 under the fraction | 31 |
-| lo is 1,000,000,000,000 | 25 | p is q | 30 |
-| hi is -1,000,000,000,000 | 34 | one band is 0 | 34 |
-| hi is 1,000,000,000,000 | 148 | the answer is below 0 | 63 |
-| under is 1 | 491 | the answer is 0 | 86 |
-| under is 1,000,000,000 | 63 | the answer is above 0 | 107 |
-| lo is hi | 212 | a half above 0 goes up | 57 |
-| no test | 274 | a half below 0 goes up | 28 |
-| one test | 367 | p - q is larger than p + q | 83 |
-| several tests | 435 |  |  |
+| a is 1 | 602 | reasons 2 and 3 both hold | 52 |
+| a is 1,000,000,000 | 61 | reasons 2 and 4 both hold | 54 |
+| b is 1 | 682 | reasons 2 and 5 both hold | 50 |
+| b is 1,000,000,000 | 60 | reasons 3 and 4 both hold | 39 |
+| x is -1,000,000,000 | 99 | reasons 3 and 5 both hold | 38 |
+| x is 1,000,000,000 | 49 | reasons 4 and 5 both hold | 95 |
+| lines: 0 | 372 | reason 0 | 308 |
+| lines: 1 | 645 | reason 1 | 154 |
+| lines: 2 | 390 | reason 2 | 153 |
+| lines: 3 | 205 | reason 3 | 77 |
+| `forth` | 882 | reason 4 | 153 |
+| `back` | 611 | reason 5 | 107 |
+| m is 1 | 709 | reason 3 by p | 31 |
+| m is 1,000,000,000 | 62 | reason 3 by q | 46 |
+| c is -1,000,000,000,000 | 53 | reason 4 by p | 96 |
+| c is 1,000,000,000,000 | 50 | reason 4 by q | 96 |
+| d is 1 | 404 | reason 5 by p | 52 |
+| d is 1,000,000,000 | 62 | reason 5 by q | 55 |
+| `unit4` forth | 196 | reason 0, 6 or 7, `below` is `none` | 119 |
+| `unit4` back | 65 | reason 0, 6 or 7, `below` is `use` | 313 |
+| `unit6` forth | 59 | a band below 0 is used | 190 |
+| `unit6` back | 60 | a band with limits is used | 218 |
+| `reflect` forth | 348 | reason 5 by a band from -1/2 to 0 | 28 |
+| `reflect` back | 52 | the first of several tests decides alone, reason 1 | 37 |
+| `heat` forth | 64 | the first of several tests decides alone, reason 2 | 55 |
+| `heat` back | 65 | the second of several tests decides alone, reason 1 | 34 |
+| `oli` forth | 106 | the second of several tests decides alone, reason 2 | 49 |
+| `oli` back | 122 | the third of several tests decides alone, reason 1 | 40 |
+| `msi` forth | 104 | the third of several tests decides alone, reason 2 | 47 |
+| `msi` back | 107 | reason 6 | 124 |
+| lo is -1,000,000,000,000 | 188 | reason 6, `none` | 65 |
+| lo is 1,000,000,000,000 | 29 | reason 6, `zero` | 59 |
+| hi is -1,000,000,000,000 | 31 | reason 5, and 0 under the fraction | 30 |
+| hi is 1,000,000,000,000 | 178 | p is q | 32 |
+| under is 1 | 506 | one band is 0 | 36 |
+| under is 1,000,000,000 | 59 | the answer is below 0 | 83 |
+| lo is hi | 215 | the answer is 0 | 110 |
+| no test | 300 | the answer is above 0 | 115 |
+| one test | 271 | a half above 0 goes up | 80 |
+| several tests | 505 | a half below 0 goes up | 76 |
+| four tests | 146 | a half, p - q above 0 and the number under the fraction above 0 | 51 |
+| reasons 1 and 2 both hold | 40 | a half, p - q below 0 and the number under the fraction above 0 | 47 |
+| reasons 1 and 3 both hold | 38 | a half, p - q above 0 and the number under the fraction below 0 | 29 |
+| reasons 1 and 4 both hold | 41 | a half, p - q below 0 and the number under the fraction below 0 | 29 |
+| reasons 1 and 5 both hold | 39 | p - q is larger than p + q | 113 |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`; four lines. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536. *Value*: x -1,000,000,001; x 1,000,000,001. *Line*: m 0; m 1,000,000,001; c -1,000,000,000,001; c 1,000,000,000,001; d 0; d 1,000,000,001. *Limits*: lo is too small; hi is too large; lo and hi are too large; lo and hi are too small; lo is hi + 1; under 0; under 1,000,000,001. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
@@ -191,46 +204,51 @@ Two at once, 21 times each: Size before Test, Size before Value, Size before Lin
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| a is 1 | 592 | four tests | 107 |
-| a is 1,000,000,000 | 68 | reasons 1 and 2 both hold | 42 |
-| b is 1 | 675 | reasons 1 and 3 both hold | 42 |
-| b is 1,000,000,000 | 68 | reasons 1 and 4 both hold | 45 |
-| x is -1,000,000,000 | 110 | reasons 1 and 5 both hold | 40 |
-| x is 1,000,000,000 | 55 | reasons 2 and 3 both hold | 56 |
-| lines: 0 | 334 | reasons 2 and 4 both hold | 61 |
-| lines: 1 | 666 | reasons 2 and 5 both hold | 54 |
-| lines: 2 | 391 | reasons 3 and 4 both hold | 50 |
-| lines: 3 | 191 | reasons 3 and 5 both hold | 41 |
-| `forth` | 919 | reasons 4 and 5 both hold | 96 |
-| `back` | 588 | reason 0 | 251 |
-| m is 1 | 656 | reason 1 | 165 |
-| m is 1,000,000,000 | 71 | reason 2 | 165 |
-| c is -1,000,000,000,000 | 64 | reason 3 | 83 |
-| c is 1,000,000,000,000 | 60 | reason 4 | 162 |
-| d is 1 | 363 | reason 5 | 148 |
-| d is 1,000,000,000 | 69 | reason 3 by p | 45 |
-| `unit4` forth | 221 | reason 3 by q | 38 |
-| `unit4` back | 59 | reason 4 by p | 108 |
-| `unit6` forth | 53 | reason 4 by q | 106 |
-| `unit6` back | 51 | reason 5 by p | 67 |
-| `reflect` forth | 372 | reason 5 by q | 84 |
-| `reflect` back | 53 | reason 0, 6 or 7, `below` is `none` | 80 |
-| `heat` forth | 58 | reason 0, 6 or 7, `below` is `use` | 273 |
-| `heat` back | 57 | a band below 0 is used | 169 |
-| `oli` forth | 114 | a band with limits is used | 157 |
-| `oli` back | 109 | reason 6 | 102 |
-| `msi` forth | 123 | reason 6, `none` | 57 |
-| `msi` back | 111 | reason 6, `zero` | 45 |
-| lo is -1,000,000,000,000 | 165 | reason 5, and 0 under the fraction | 64 |
-| lo is 1,000,000,000,000 | 42 | p is q | 20 |
-| hi is -1,000,000,000,000 | 23 | one band is 0 | 37 |
-| hi is 1,000,000,000,000 | 178 | the answer is below 0 | 50 |
-| under is 1 | 473 | the answer is 0 | 103 |
-| under is 1,000,000,000 | 66 | the answer is above 0 | 98 |
-| lo is hi | 220 | a half above 0 goes up | 40 |
-| no test | 273 | a half below 0 goes up | 45 |
-| one test | 366 | p - q is larger than p + q | 50 |
-| several tests | 437 |  |  |
+| a is 1 | 614 | reasons 2 and 3 both hold | 52 |
+| a is 1,000,000,000 | 66 | reasons 2 and 4 both hold | 59 |
+| b is 1 | 679 | reasons 2 and 5 both hold | 50 |
+| b is 1,000,000,000 | 65 | reasons 3 and 4 both hold | 43 |
+| x is -1,000,000,000 | 97 | reasons 3 and 5 both hold | 38 |
+| x is 1,000,000,000 | 55 | reasons 4 and 5 both hold | 96 |
+| lines: 0 | 284 | reason 0 | 307 |
+| lines: 1 | 697 | reason 1 | 154 |
+| lines: 2 | 370 | reason 2 | 153 |
+| lines: 3 | 243 | reason 3 | 77 |
+| `forth` | 921 | reason 4 | 152 |
+| `back` | 626 | reason 5 | 153 |
+| m is 1 | 714 | reason 3 by p | 39 |
+| m is 1,000,000,000 | 63 | reason 3 by q | 38 |
+| c is -1,000,000,000,000 | 60 | reason 4 by p | 103 |
+| c is 1,000,000,000,000 | 52 | reason 4 by q | 97 |
+| d is 1 | 400 | reason 5 by p | 70 |
+| d is 1,000,000,000 | 69 | reason 5 by q | 89 |
+| `unit4` forth | 217 | reason 0, 6 or 7, `below` is `none` | 85 |
+| `unit4` back | 70 | reason 0, 6 or 7, `below` is `use` | 302 |
+| `unit6` forth | 68 | a band below 0 is used | 197 |
+| `unit6` back | 62 | a band with limits is used | 196 |
+| `reflect` forth | 353 | reason 5 by a band from -1/2 to 0 | 46 |
+| `reflect` back | 59 | the first of several tests decides alone, reason 1 | 38 |
+| `heat` forth | 63 | the first of several tests decides alone, reason 2 | 50 |
+| `heat` back | 63 | the second of several tests decides alone, reason 1 | 37 |
+| `oli` forth | 115 | the second of several tests decides alone, reason 2 | 53 |
+| `oli` back | 115 | the third of several tests decides alone, reason 1 | 37 |
+| `msi` forth | 114 | the third of several tests decides alone, reason 2 | 50 |
+| `msi` back | 102 | reason 6 | 80 |
+| lo is -1,000,000,000,000 | 191 | reason 6, `none` | 43 |
+| lo is 1,000,000,000,000 | 27 | reason 6, `zero` | 37 |
+| hi is -1,000,000,000,000 | 34 | reason 5, and 0 under the fraction | 74 |
+| hi is 1,000,000,000,000 | 172 | p is q | 30 |
+| under is 1 | 505 | one band is 0 | 27 |
+| under is 1,000,000,000 | 63 | the answer is below 0 | 63 |
+| lo is hi | 217 | the answer is 0 | 125 |
+| no test | 314 | the answer is above 0 | 119 |
+| one test | 245 | a half above 0 goes up | 78 |
+| several tests | 517 | a half below 0 goes up | 77 |
+| four tests | 149 | a half, p - q above 0 and the number under the fraction above 0 | 49 |
+| reasons 1 and 2 both hold | 40 | a half, p - q below 0 and the number under the fraction above 0 | 48 |
+| reasons 1 and 3 both hold | 38 | a half, p - q above 0 and the number under the fraction below 0 | 29 |
+| reasons 1 and 4 both hold | 46 | a half, p - q below 0 and the number under the fraction below 0 | 29 |
+| reasons 1 and 5 both hold | 38 | p - q is larger than p + q | 63 |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`; four lines. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536. *Value*: x -1,000,000,001; x 1,000,000,001. *Line*: m 0; m 1,000,000,001; c -1,000,000,000,001; c 1,000,000,000,001; d 0; d 1,000,000,001. *Limits*: lo is too small; hi is too large; lo and hi are too large; lo and hi are too small; lo is hi + 1; under 0; under 1,000,000,001. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
@@ -240,46 +258,50 @@ Two at once, 21 times each: Size before Test, Size before Value, Size before Lin
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| a is 1 | 631 | four tests | 103 |
-| a is 1,000,000,000 | 66 | reasons 1 and 2 both hold | 42 |
-| b is 1 | 710 | reasons 1 and 3 both hold | 42 |
-| b is 1,000,000,000 | 67 | reasons 1 and 4 both hold | 43 |
-| x is -1,000,000,000 | 110 | reasons 1 and 5 both hold | 40 |
-| x is 1,000,000,000 | 47 | reasons 2 and 3 both hold | 56 |
-| lines: 0 | 295 | reasons 2 and 4 both hold | 58 |
-| lines: 1 | 679 | reasons 2 and 5 both hold | 54 |
-| lines: 2 | 366 | reasons 3 and 4 both hold | 47 |
-| lines: 3 | 216 | reasons 3 and 5 both hold | 41 |
-| `forth` | 888 | reasons 4 and 5 both hold | 97 |
-| `back` | 606 | reason 0 | 253 |
-| m is 1 | 623 | reason 1 | 165 |
-| m is 1,000,000,000 | 71 | reason 2 | 165 |
-| c is -1,000,000,000,000 | 55 | reason 3 | 83 |
-| c is 1,000,000,000,000 | 54 | reason 4 | 159 |
-| d is 1 | 360 | reason 5 | 142 |
-| d is 1,000,000,000 | 71 | reason 3 by p | 41 |
-| `unit4` forth | 194 | reason 3 by q | 42 |
-| `unit4` back | 55 | reason 4 by p | 92 |
-| `unit6` forth | 68 | reason 4 by q | 107 |
-| `unit6` back | 53 | reason 5 by p | 47 |
-| `reflect` forth | 391 | reason 5 by q | 105 |
-| `reflect` back | 64 | reason 0, 6 or 7, `below` is `none` | 96 |
-| `heat` forth | 45 | reason 0, 6 or 7, `below` is `use` | 266 |
-| `heat` back | 54 | a band below 0 is used | 155 |
-| `oli` forth | 106 | a band with limits is used | 163 |
-| `oli` back | 121 | the answer is below 0 | 71 |
-| `msi` forth | 118 | the answer is 0 | 62 |
-| `msi` back | 101 | the answer is above 0 | 120 |
-| lo is -1,000,000,000,000 | 184 | a half above 0 goes up | 55 |
-| lo is 1,000,000,000,000 | 30 | a half below 0 goes up | 28 |
-| hi is -1,000,000,000,000 | 33 | reason 7 | 109 |
-| hi is 1,000,000,000,000 | 163 | reason 5, and below 0 under the root | 91 |
-| under is 1 | 491 | the root is 0 | 24 |
-| under is 1,000,000,000 | 66 | the root is a fraction | 79 |
-| lo is hi | 221 | the root is no fraction | 150 |
-| no test | 271 | beside a half, above it | 32 |
-| one test | 372 | beside a half, below it | 42 |
-| several tests | 433 |  |  |
+| a is 1 | 662 | reasons 1 and 5 both hold | 39 |
+| a is 1,000,000,000 | 61 | reasons 2 and 3 both hold | 52 |
+| b is 1 | 732 | reasons 2 and 4 both hold | 57 |
+| b is 1,000,000,000 | 60 | reasons 2 and 5 both hold | 50 |
+| x is -1,000,000,000 | 95 | reasons 3 and 4 both hold | 43 |
+| x is 1,000,000,000 | 36 | reasons 3 and 5 both hold | 39 |
+| lines: 0 | 270 | reasons 4 and 5 both hold | 89 |
+| lines: 1 | 732 | reason 0 | 308 |
+| lines: 2 | 338 | reason 1 | 154 |
+| lines: 3 | 212 | reason 2 | 153 |
+| `forth` | 913 | reason 3 | 77 |
+| `back` | 601 | reason 4 | 151 |
+| m is 1 | 707 | reason 5 | 156 |
+| m is 1,000,000,000 | 59 | reason 3 by p | 38 |
+| c is -1,000,000,000,000 | 50 | reason 3 by q | 39 |
+| c is 1,000,000,000,000 | 54 | reason 4 by p | 94 |
+| d is 1 | 384 | reason 4 by q | 94 |
+| d is 1,000,000,000 | 58 | reason 5 by p | 49 |
+| `unit4` forth | 195 | reason 5 by q | 119 |
+| `unit4` back | 56 | reason 0, 6 or 7, `below` is `none` | 84 |
+| `unit6` forth | 62 | reason 0, 6 or 7, `below` is `use` | 301 |
+| `unit6` back | 57 | a band below 0 is used | 196 |
+| `reflect` forth | 330 | a band with limits is used | 196 |
+| `reflect` back | 58 | reason 5 by a band from -1/2 to 0 | 50 |
+| `heat` forth | 51 | the first of several tests decides alone, reason 1 | 34 |
+| `heat` back | 55 | the first of several tests decides alone, reason 2 | 52 |
+| `oli` forth | 97 | the second of several tests decides alone, reason 1 | 37 |
+| `oli` back | 95 | the second of several tests decides alone, reason 2 | 49 |
+| `msi` forth | 124 | the third of several tests decides alone, reason 1 | 39 |
+| `msi` back | 115 | the third of several tests decides alone, reason 2 | 46 |
+| lo is -1,000,000,000,000 | 185 | the answer is below 0 | 125 |
+| lo is 1,000,000,000,000 | 31 | the answer is 0 | 67 |
+| hi is -1,000,000,000,000 | 25 | the answer is above 0 | 116 |
+| hi is 1,000,000,000,000 | 191 | a half above 0 goes up | 47 |
+| under is 1 | 491 | a half below 0 goes up | 106 |
+| under is 1,000,000,000 | 55 | a half, and 2p + 1 is below 0 | 76 |
+| lo is hi | 203 | reason 7 | 77 |
+| no test | 270 | reason 5, and below 0 under the root | 106 |
+| one test | 264 | the root is 0 | 22 |
+| several tests | 542 | the root is a fraction | 144 |
+| four tests | 143 | the root is no fraction | 142 |
+| reasons 1 and 2 both hold | 40 | beside a half, above it | 38 |
+| reasons 1 and 3 both hold | 38 | beside a half, below it | 30 |
+| reasons 1 and 4 both hold | 44 |  |  |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`; four lines. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536. *Value*: x -1,000,000,001; x 1,000,000,001. *Line*: m 0; m 1,000,000,001; c -1,000,000,000,001; c 1,000,000,000,001; d 0; d 1,000,000,001. *Limits*: lo is too small; hi is too large; lo and hi are too large; lo and hi are too small; lo is hi + 1; under 0; under 1,000,000,001. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
@@ -289,49 +311,54 @@ Two at once, 21 times each: Size before Test, Size before Value, Size before Lin
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| a is 1 | 509 | reasons 1 and 4 both hold | 46 |
-| a is 1,000,000,000 | 69 | reasons 1 and 5 both hold | 40 |
-| b is 1 | 551 | reasons 2 and 3 both hold | 56 |
-| b is 1,000,000,000 | 51 | reasons 2 and 4 both hold | 62 |
-| x is -1,000,000,000 | 111 | reasons 2 and 5 both hold | 54 |
-| x is 1,000,000,000 | 46 | reasons 3 and 4 both hold | 48 |
-| lines: 0 | 359 | reasons 3 and 5 both hold | 41 |
-| lines: 1 | 663 | reasons 4 and 5 both hold | 96 |
-| lines: 2 | 400 | reason 0 | 253 |
-| lines: 3 | 200 | reason 1 | 165 |
-| `forth` | 905 | reason 2 | 165 |
-| `back` | 590 | reason 3 | 83 |
-| m is 1 | 703 | reason 4 | 160 |
-| m is 1,000,000,000 | 63 | reason 5 | 117 |
-| c is -1,000,000,000,000 | 51 | reason 3 by p | 44 |
-| c is 1,000,000,000,000 | 59 | reason 3 by q | 39 |
-| d is 1 | 422 | reason 4 by p | 114 |
-| d is 1,000,000,000 | 66 | reason 4 by q | 94 |
-| `unit4` forth | 191 | reason 5 by p | 61 |
-| `unit4` back | 51 | reason 5 by q | 56 |
-| `unit6` forth | 55 | reason 0, 6 or 7, `below` is `none` | 116 |
-| `unit6` back | 59 | reason 0, 6 or 7, `below` is `use` | 270 |
-| `reflect` forth | 394 | a band below 0 is used | 144 |
-| `reflect` back | 66 | a band with limits is used | 203 |
-| `heat` forth | 71 | reason 6 | 133 |
-| `heat` back | 65 | reason 6, `none` | 66 |
-| `oli` forth | 107 | reason 6, `zero` | 67 |
-| `oli` back | 110 | reason 5, and 0 under the fraction | 33 |
-| `msi` forth | 123 | p is q | 43 |
-| `msi` back | 98 | one band is 0 | 43 |
-| lo is -1,000,000,000,000 | 184 | D is 0 | 43 |
-| lo is 1,000,000,000,000 | 38 | D is 1 or -1 | 43 |
-| hi is -1,000,000,000,000 | 28 | D is above 1 | 68 |
-| hi is 1,000,000,000,000 | 190 | D is below -1 | 36 |
-| under is 1 | 524 | D is between 0 and 1 | 25 |
-| under is 1,000,000,000 | 69 | D is between -1 and 0 | 38 |
-| lo is hi | 248 | D² is above 128 | 32 |
-| no test | 298 | reason 8 is allowed | 48 |
-| one test | 373 | from 10^-30 to 10^-20 beside a half | 33 |
-| several tests | 405 | from 10^-20 to 10^-14 beside a half | 73 |
-| four tests | 104 | very near a half, above it | 44 |
-| reasons 1 and 2 both hold | 42 | very near a half, below it | 29 |
-| reasons 1 and 3 both hold | 42 |  |  |
+| a is 1 | 486 | reasons 3 and 4 both hold | 42 |
+| a is 1,000,000,000 | 63 | reasons 3 and 5 both hold | 38 |
+| b is 1 | 516 | reasons 4 and 5 both hold | 93 |
+| b is 1,000,000,000 | 44 | reason 0 | 313 |
+| x is -1,000,000,000 | 90 | reason 1 | 154 |
+| x is 1,000,000,000 | 58 | reason 2 | 153 |
+| lines: 0 | 371 | reason 3 | 77 |
+| lines: 1 | 695 | reason 4 | 147 |
+| lines: 2 | 372 | reason 5 | 117 |
+| lines: 3 | 188 | reason 3 by p | 33 |
+| `forth` | 874 | reason 3 by q | 44 |
+| `back` | 600 | reason 4 by p | 96 |
+| m is 1 | 730 | reason 4 by q | 95 |
+| m is 1,000,000,000 | 61 | reason 5 by p | 56 |
+| c is -1,000,000,000,000 | 53 | reason 5 by q | 62 |
+| c is 1,000,000,000,000 | 54 | reason 0, 6 or 7, `below` is `none` | 105 |
+| d is 1 | 464 | reason 0, 6 or 7, `below` is `use` | 323 |
+| d is 1,000,000,000 | 64 | a band below 0 is used | 180 |
+| `unit4` forth | 184 | a band with limits is used | 223 |
+| `unit4` back | 48 | reason 5 by a band from -1/2 to 0 | 32 |
+| `unit6` forth | 51 | the first of several tests decides alone, reason 1 | 36 |
+| `unit6` back | 53 | the first of several tests decides alone, reason 2 | 51 |
+| `reflect` forth | 337 | the second of several tests decides alone, reason 1 | 36 |
+| `reflect` back | 48 | the second of several tests decides alone, reason 2 | 47 |
+| `heat` forth | 63 | the third of several tests decides alone, reason 1 | 38 |
+| `heat` back | 60 | the third of several tests decides alone, reason 2 | 53 |
+| `oli` forth | 104 | reason 6 | 115 |
+| `oli` back | 102 | reason 6, `none` | 59 |
+| `msi` forth | 104 | reason 6, `zero` | 56 |
+| `msi` back | 109 | reason 5, and 0 under the fraction | 39 |
+| lo is -1,000,000,000,000 | 191 | p is q | 39 |
+| lo is 1,000,000,000,000 | 37 | one band is 0 | 40 |
+| hi is -1,000,000,000,000 | 26 | D is 0 | 39 |
+| hi is 1,000,000,000,000 | 195 | D is 1 or -1 | 40 |
+| under is 1 | 522 | D is above 1 | 59 |
+| under is 1,000,000,000 | 58 | D is below -1 | 36 |
+| lo is hi | 229 | D is between 0 and 1 | 62 |
+| no test | 274 | D is between -1 and 0 | 77 |
+| one test | 300 | D² is above 128 | 28 |
+| several tests | 502 | reason 8 is allowed | 47 |
+| four tests | 148 | from 10^-30 to 10^-20 beside a half | 32 |
+| reasons 1 and 2 both hold | 40 | from 10^-20 to 10^-14 beside a half | 133 |
+| reasons 1 and 3 both hold | 38 | very near a half, above it | 70 |
+| reasons 1 and 4 both hold | 40 | very near a half, below it | 63 |
+| reasons 1 and 5 both hold | 38 | very near a half, p - q above 0 and the number under the fraction above 0 | 42 |
+| reasons 2 and 3 both hold | 52 | very near a half, p - q below 0 and the number under the fraction above 0 | 38 |
+| reasons 2 and 4 both hold | 54 | very near a half, p - q above 0 and the number under the fraction below 0 | 27 |
+| reasons 2 and 5 both hold | 50 | very near a half, p - q below 0 and the number under the fraction below 0 | 26 |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`; four lines. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536. *Value*: x -1,000,000,001; x 1,000,000,001. *Line*: m 0; m 1,000,000,001; c -1,000,000,000,001; c 1,000,000,000,001; d 0; d 1,000,000,001. *Limits*: lo is too small; hi is too large; lo and hi are too large; lo and hi are too small; lo is hi + 1; under 0; under 1,000,000,001. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
@@ -341,51 +368,55 @@ Two at once, 21 times each: Size before Test, Size before Value, Size before Lin
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| a is 1 | 444 | reasons 2 and 3 both hold | 38 |
-| a is 1,000,000,000 | 64 | reasons 2 and 4 both hold | 39 |
-| b is 1 | 529 | reasons 2 and 5 both hold | 46 |
-| b is 1,000,000,000 | 39 | reasons 3 and 4 both hold | 43 |
-| x is -1,000,000,000 | 162 | reasons 3 and 5 both hold | 64 |
-| x is 1,000,000,000 | 107 | reasons 4 and 5 both hold | 66 |
-| lines: 0 | 512 | reason 0 | 283 |
-| lines: 1 | 638 | reason 1 | 112 |
-| lines: 2 | 121 | reason 2 | 111 |
-| lines: 3 | 176 | reason 3 | 97 |
-| `forth` | 639 | reason 4 | 116 |
-| `back` | 504 | reason 5 | 63 |
-| m is 1 | 492 | a band below 0 is used | 102 |
-| m is 1,000,000,000 | 80 | a band with limits is used | 88 |
-| c is -1,000,000,000,000 | 98 | bands: 1 | 91 |
-| c is 1,000,000,000,000 | 90 | bands: 2 | 91 |
-| d is 1 | 343 | bands: 3 | 91 |
-| d is 1,000,000,000 | 109 | bands: 4 | 91 |
-| `unit4` forth | 75 | bands: 5 | 147 |
-| `unit4` back | 79 | bands: 6 | 91 |
-| `unit6` forth | 78 | bands: 7 | 91 |
-| `unit6` back | 88 | bands: 8 | 89 |
-| `reflect` forth | 395 | plus is -1,000,000,000,000 | 62 |
-| `reflect` back | 86 | plus is 1,000,000,000,000 | 84 |
-| `heat` forth | 79 | plus is 0 | 229 |
-| `heat` back | 92 | over is 1 | 275 |
-| `oli` forth | 63 | over is 1,000,000,000 | 56 |
-| `oli` back | 81 | a weight is -1,000,000,000 | 248 |
-| `msi` forth | 96 | a weight is 1,000,000,000 | 248 |
-| `msi` back | 95 | a weight is 0 | 347 |
-| lo is -1,000,000,000,000 | 247 | a band of weight 0 is missing | 84 |
-| lo is 1,000,000,000,000 | 36 | a band with reason 4 stands before one with 3 | 30 |
-| hi is -1,000,000,000,000 | 31 | a band with reason 5 stands before one with 3 | 40 |
-| hi is 1,000,000,000,000 | 260 | a band with reason 5 stands before one with 4 | 51 |
-| under is 1 | 359 | the first band without a value is the first | 77 |
-| under is 1,000,000,000 | 50 | the first band without a value is in the middle | 109 |
-| lo is hi | 168 | the first band without a value is the last | 58 |
-| no test | 203 | a half above 0 goes up | 25 |
-| one test | 270 | a half below 0 goes up | 37 |
-| several tests | 309 | the answer is below 0 | 75 |
-| four tests | 75 | the answer is 0 | 37 |
-| reasons 1 and 2 both hold | 28 | the answer is above 0 | 171 |
-| reasons 1 and 3 both hold | 28 | the answer is beyond 64 bits | 57 |
-| reasons 1 and 4 both hold | 31 | the answer is more than 10^54 | 29 |
-| reasons 1 and 5 both hold | 39 |  |  |
+| a is 1 | 451 | reasons 3 and 5 both hold | 57 |
+| a is 1,000,000,000 | 67 | reasons 4 and 5 both hold | 54 |
+| b is 1 | 550 | reason 0 | 294 |
+| b is 1,000,000,000 | 37 | reason 1 | 98 |
+| x is -1,000,000,000 | 143 | reason 2 | 98 |
+| x is 1,000,000,000 | 96 | reason 3 | 84 |
+| lines: 0 | 483 | reason 4 | 104 |
+| lines: 1 | 646 | reason 5 | 104 |
+| lines: 2 | 134 | a band below 0 is used | 92 |
+| lines: 3 | 217 | a band with limits is used | 108 |
+| `forth` | 652 | reason 5 by a band from -1/2 to 0 | 68 |
+| `back` | 530 | the first of several tests decides alone, reason 1 | 24 |
+| m is 1 | 551 | the first of several tests decides alone, reason 2 | 35 |
+| m is 1,000,000,000 | 71 | the second of several tests decides alone, reason 1 | 22 |
+| c is -1,000,000,000,000 | 97 | the second of several tests decides alone, reason 2 | 29 |
+| c is 1,000,000,000,000 | 81 | the third of several tests decides alone, reason 1 | 24 |
+| d is 1 | 369 | the third of several tests decides alone, reason 2 | 30 |
+| d is 1,000,000,000 | 97 | bands: 1 | 103 |
+| `unit4` forth | 87 | bands: 2 | 90 |
+| `unit4` back | 85 | bands: 3 | 90 |
+| `unit6` forth | 97 | bands: 4 | 90 |
+| `unit6` back | 97 | bands: 5 | 139 |
+| `reflect` forth | 358 | bands: 6 | 90 |
+| `reflect` back | 94 | bands: 7 | 90 |
+| `heat` forth | 85 | bands: 8 | 90 |
+| `heat` back | 91 | plus is -1,000,000,000,000 | 61 |
+| `oli` forth | 100 | plus is 1,000,000,000,000 | 80 |
+| `oli` back | 98 | plus is 0 | 198 |
+| `msi` forth | 83 | over is 1 | 265 |
+| `msi` back | 91 | over is 1,000,000,000 | 59 |
+| lo is -1,000,000,000,000 | 239 | a weight is -1,000,000,000 | 238 |
+| lo is 1,000,000,000,000 | 31 | a weight is 1,000,000,000 | 231 |
+| hi is -1,000,000,000,000 | 30 | a weight is 0 | 367 |
+| hi is 1,000,000,000,000 | 245 | a band of weight 0 is missing | 82 |
+| under is 1 | 388 | a band with reason 4 stands before one with 3 | 31 |
+| under is 1,000,000,000 | 44 | a band with reason 5 stands before one with 3 | 39 |
+| lo is hi | 173 | a band with reason 5 stands before one with 4 | 49 |
+| no test | 185 | the first band without a value is the first | 68 |
+| one test | 249 | the first band without a value is in the middle | 123 |
+| several tests | 348 | the first band without a value is the last | 61 |
+| four tests | 97 | a half above 0 goes up | 44 |
+| reasons 1 and 2 both hold | 26 | a half below 0 goes up | 39 |
+| reasons 1 and 3 both hold | 24 | the answer is below 0 | 54 |
+| reasons 1 and 4 both hold | 25 | the answer is 0 | 64 |
+| reasons 1 and 5 both hold | 27 | the answer is above 0 | 176 |
+| reasons 2 and 3 both hold | 34 | the answer is beyond 64 bits | 52 |
+| reasons 2 and 4 both hold | 34 | the answer is more than 10^54 | 30 |
+| reasons 2 and 5 both hold | 37 | the sum is from -1/2 to 0, `below` is `none` | 50 |
+| reasons 3 and 4 both hold | 37 | the sum is -1/2 and gives 0, `below` is `none` | 23 |
 
 Refused, 21 times each: *Size*: five tests; no number in `allowed`; 17 numbers in `allowed`; four lines; no band; nine bands. *Test*: v -1; v 65,536; the mask -1; the mask 65,536; an allowed number -1; an allowed number 65,536. *Value*: x -1,000,000,001; x 1,000,000,001. *Line*: m 0; m 1,000,000,001; c -1,000,000,000,001; c 1,000,000,000,001; d 0; d 1,000,000,001. *Limits*: lo is too small; hi is too large; lo and hi are too large; lo and hi are too small; lo is hi + 1; under 0; under 1,000,000,001. *Weight*: a weight -1,000,000,001; a weight 1,000,000,001; plus -1,000,000,000,001; plus 1,000,000,000,001; over 0; over 1,000,000,001. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
