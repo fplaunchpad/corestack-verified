@@ -32,7 +32,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",proved,near,more general,1
 31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
 32,drainage-density,misc layers,proved,recharge,partly,0
-33,landsat-indices,evapotranspiration,outside,,outside,1
+33,landsat-indices,evapotranspiration,proved,image_values,outside,1
 34,aet-random-forest,evapotranspiration,outside,,outside,1
 35,monthly-composite-mean,evapotranspiration,partly,,outside,1
 36,pet-monthly,evapotranspiration,partly,,outside,1
@@ -42,7 +42,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 40,crop-month-index,evapotranspiration,proved,water_use,more general,1
 41,gpp-light-use-efficiency,evapotranspiration,proved,water_use,partly,1
 42,biome-parameter-lookup,evapotranspiration,proved,water_use,more general,1
-43,landsat-clean-ndvi,evapotranspiration,outside,,outside,1
+43,landsat-clean-ndvi,evapotranspiration,proved,image_values,outside,1
 44,moisture-adequacy-30m,evapotranspiration,proved,water_use,more general,1
 45,relative-water-deficit,evapotranspiration,proved,water_use,own rule only,1
 46,water-use-efficiency,evapotranspiration,proved,water_use,more general,1
@@ -60,7 +60,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 58,kharif-area-sown-percent,drought,proved,completions,more general,0
 59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
 60,cropland-mask,drought,proved,joins,partly,0
-61,modis-ndvi-ndwi,drought,outside,,outside,0
+61,modis-ndvi-ndwi,drought,proved,image_values,outside,0
 62,vegetation-condition-index,drought,outside,,outside,0
 63,moisture-adequacy-window,drought,proved,joins,more general,0
 64,drought-indicator-classes,drought,proved,first,unchanged,0
@@ -77,9 +77,9 @@ number,id,area,status,pipeline,needs,only_earth_engine
 75,india-mask-buffer,drought,proved,drought_layers,absent,0
 76,modis-tile-mosaic,drought,proved,drought_layers,absent,0
 77,int16-quantisation,drought,proved,drought_layers,more general,0
-78,cloud-mask-qa-bits,land cover map,outside,,outside,1
-79,chastain-sensor-harmonisation,land cover map,outside,,outside,1
-80,normalised-difference-index,land cover map,outside,,outside,1
+78,cloud-mask-qa-bits,land cover map,proved,image_values,outside,1
+79,chastain-sensor-harmonisation,land cover map,proved,image_values,outside,1
+80,normalised-difference-index,land cover map,partly,,outside,1
 81,ndvi-regular-composite,land cover map,partly,,outside,1
 82,modis-regression-gapfill,land cover map,outside,,outside,1
 83,low-quality-mask-ndvi,land cover map,proved,grids,more general,1
@@ -173,8 +173,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 171,agricultural-year-tree-vote,"hazards, forest fire",outside,,outside,1
 172,tree-mask-temporal-correction,"hazards, forest fire",proved,hazards,more general,1
 173,contiguous-forest-period,"hazards, forest fire",proved,hazards,more general,1
-174,oli-to-etm-harmonisation,"hazards, forest fire",outside,,outside,1
-175,annual-median-kndvi,"hazards, forest fire",outside,,outside,1
+174,oli-to-etm-harmonisation,"hazards, forest fire",proved,image_values,outside,1
+175,annual-median-kndvi,"hazards, forest fire",partly,,outside,1
 176,normal-year-kndvi-baseline,"hazards, forest fire",proved,hazards,partly,1
 177,hazard-event-year-selection,"hazards, forest fire",proved,hazards,partly,1
 178,signed-resistance-resilience,"hazards, forest fire",proved,hazards,more general,1
@@ -225,7 +225,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 223,terrain-slope-aspect,plantation,proved,sites,absent,1
 224,mean-ndvi-and-modal-lulc,plantation,proved,grids,partly,1
 225,site-suitability-patch-score,plantation,proved,E,more general,1
-226,sensor-harmonisation-to-etm,plantation,outside,,outside,1
+226,sensor-harmonisation-to-etm,plantation,proved,image_values,outside,1
 227,sixteen-day-ndvi-composite,plantation,partly,,outside,1
 228,modis-regression-gapfill,plantation,outside,,outside,1
 229,ndvi-linear-time-interpolation,plantation,proved,images,outside,1

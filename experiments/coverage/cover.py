@@ -72,7 +72,8 @@ for i in '''seasonal-hydrology-sums caste-share-population cluster-colour-score 
 for i in '''waterbody-watershed-uid waterbody-max-stream-order waterbody-villages census-waterbody-matching waterbody-pond-merge'''.split(): where[i] = ('proved', 'shapes')
 for i in '''dominant-land-cover monthly-gap-fill-45-day time-linear-interpolation sar-16-day-composite monthly-rainfall-total monthly-pet-total heavy-rain-threshold-p95 annual-heavy-rain-metrics annual-fire-radiative-power-metrics annual-high-wind-metrics ndvi-linear-time-interpolation'''.split(): where[i] = ('proved', 'images')
 for i in '''et-fldas-regional-zonal zoi-ndvi-series site-ndvi-series site-lulc-area-histogram'''.split(): where[i] = ('proved', 'image_areas')
-PARTLY = {35, 36, 81, 149, 155, 227, 289}    # joins.csv and counted.csv say what each lacks
+for i in '''landsat-indices landsat-clean-ndvi modis-ndvi-ndwi cloud-mask-qa-bits chastain-sensor-harmonisation oli-to-etm-harmonisation sensor-harmonisation-to-etm'''.split(): where[i] = ('proved', 'image_values')
+PARTLY = {35, 36, 80, 81, 149, 155, 175, 227, 289}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
