@@ -80,13 +80,15 @@ For every input, from its characters to those that are given out. The statements
 - `common_area`, `no_common_area`: the same for two outlines that meet with `area`;
 - `nearest_cm2`: the sum of the areas is rounded to the nearest, a half up, and `division`, `one_quotient`: what `/` and `mod` of Bigint give, for every number.
 
-That the area of a cell between two level lines and two straight sides is its width at the middle times its height, and that finitely many lines have no area, is **not proved in Vox**: Vox has no areas of the plane. It is the area of a trapezium.
+- `areas_add`: when the piece between two sides is cut at a height, its two areas add up to the whole; `as_rectangles`: it is not below a rectangle that is as narrow as its narrower end, and not above one that is as wide as its wider end. `cells_have_form`: the area of each cell of the program is that of such a piece, between the two sides that the cell names.
+
+So a cell can be cut into thin slices, and its area lies between two sums of rectangles that come as near to one another as one likes. That only the area of the plane does this, and that finitely many lines have no area, is **not proved in Vox**, which has no areas of the plane.
 
 ### Edges
 
 The contract says what the short tests with cross products mean, in points of the edges and with fractions: `on_edge_if` and `on_edge_then`; `share_if` and `share_then` for a point that two edges share; `enters_if` and `enters_then` for a point strictly within a pixel; `near_if` and `near_then` for the distance to an edge. Each goes both ways, and `first_end` and `middle_within` show that inputs of every place meet the premises.
 
-The rule says that two outlines touch exactly when two edges share a point or a corner of one belongs to the other. Definition and second statement take this sentence. That it is the same as *some point belongs to both* is **not proved**.
+The rule says that two outlines touch exactly when two edges share a point or a corner of one belongs to the other. Definition and second statement take this sentence. `point_in_common` proves one half of it: whenever they touch, a point is given that belongs to both. The other half, that two outlines with a point in common are found, is **not proved**.
 
 ### Groups, reasons and types
 
@@ -101,7 +103,7 @@ Every function is total, `marks.py` asks the compiler for each one, and `native/
 | types | a type has no equation; the laws `any_...` |
 | `Asked_laws.question_in` | it looks for a question; `is_asked` and `only_asked` |
 | `Text_spec.lines_from`, `output` | the way of cutting, and the lines of the definition; `no_other_lines`, `no_other` |
-| `Program.next`, `first`, `is_place` | how `run.ml` asks; `contract` asks in the same way |
+| `Program.next`, `first`, `is_place`, `to_come` | how `run.ml` asks, and what is left to give out; `contract` asks in the same way, and says only what the pieces are together |
 | `Vox_iarray.at`, `Vox_string_view.contents`, `Maps_spec.code_of`, `Bigint`, `Iarray.length` | trusted |
 
 **Shared by both statements**, so a mistake in one of these would be in both:
@@ -118,6 +120,10 @@ Every function is total, `marks.py` asks the compiler for each one, and `native/
 | `least`, `most`, `append`, `cut` and other small ones | equations |
 
 By reading only: that both statements say what the rule says. **A mistake made alike in both passes every proof.** Against that there are the examples; `ALIKE` below checks how much they are worth.
+
+## What reviews found
+
+The first review, by a reader who had not written it, planted 60 changes. None was accepted, and no wrong answer was found, also not on water bodies and villages of a real area, nor on an answer of 526,000,000 bytes. It did find that a file of settings in the library of the compiler let a false law through, that a module could hide behind a comment, and that four words had neither an equation nor a line here. It wrote the laws `point_in_common`, `areas_add` and `as_rectangles`. All this is taken over, the first two are planted in `breaks.py`, and `build.sh` holds the tests to checksums. That one round found some does not mean that there are no others.
 
 ## How the rule was read
 
@@ -156,11 +162,11 @@ No contradiction was found in the rule.
 | `LIMITS`, each number in the refusals but two one higher and one lower | 54 | `examples.py` or `runner_test.py` |
 | `RUN`, in `run.ml` | 16 | `runner_test.py` |
 | `TESTS`, in a program built without proofs | 10 | the test that is named |
-| `BUILD`: steps on trust, weaker or missing laws, an emptied second statement, modules, other tools and files | 46 | `build.sh` |
+| `BUILD`: steps on trust, weaker or missing laws, an emptied second statement, modules, other tools and files | 56 | `build.sh` |
 
 Four changes that are no mistake are accepted, and the definition without a mistake passes the examples. Four mistakes are not in `ALIKE`, as no answer can show them; `breaks.py` says why. When `ALIKE` and `LIMITS` first ran, eleven mistakes and four limits passed the examples of that time, among them edges whose boxes overlap, a side that ends on the border of a pixel, and a second hole. Examples for each were added. Others may pass these. The mistakes are those that the author thought of.
 
-The limits of 100,000,000 things and 1,000,000,000 pixels are too large for a test. They are held by the proofs and the equations alone.
+The limits of 100,000,000 things and 1,000,000,000 pixels are too large for a test. A question of 10,000,000 parts without a ring takes 2.5 GB, and twice as many take twice as much, so one of 100,000,000 would need about 25 GB. So a wrong limit alike in all places, such as 200,000,000 things, is held by the equations of `words.ml` alone. The equations of `cell_area` and `hex` are held by `examples.py` too.
 
 Times on a Mac mini (M-series), with other work running:
 
@@ -174,9 +180,10 @@ Times on a Mac mini (M-series), with other work running:
 | census: 2,700 bodies and 2,700 points; 3,000 and 6,000 | 2.1 s; 5.0 s | |
 | 2,700 bodies and 2,700 ponds: `touch`; `area` | 23 s; 12 s | |
 | a chain of 600 bodies and 599 ponds in no order; of 1,000 and 999 | 1.9 s; 11.6 s | 0.26 GB |
+| one body and 10,000 ponds; 20,000; 100,001 | 5 s; 18 s; 420 s | |
 | 1,000,000 areas; 1,000,000 points of the census with one body | 3.4 s; 3.4 s | |
 
-**Where it is slow.** A pixel looks at all edges that pass its row, so a comb with thousands of upright teeth and as many columns took more than 100 s. Bodies are compared with watersheds one by one. A chain in no order takes the third power of its length. A single ring of 100,000 corners did not finish within 200 s and took more than 7 GB, so this program is for outlines of some 10,000 corners, not for the 100,000,000 that the rule allows. It has seen no real water body.
+**Where it is slow.** A pixel looks at all edges that pass its row, so a comb with thousands of upright teeth and as many columns took more than 100 s. Bodies are compared with watersheds one by one. The time for ponds that no body meets grows with the square of their number. A chain in no order takes the third power of its length. A single ring of 100,000 corners did not finish within 200 s and took more than 7 GB, so this program is for outlines of some 10,000 corners, not for the 100,000,000 that the rule allows. Of real outlines it has seen the water bodies, watersheds and villages of one tehsil, in the first review.
 
 ## What was taken from other folders
 
@@ -207,6 +214,6 @@ What did not fit, and the smallest change that would have made it fit:
 
 ## Trusted
 
-- Vox and Z3, the OCaml compiler and its system. `build.sh` holds the compiler, `native/areas/voxc` and Z3 to checksums, and the library and runtime of the compiler too, but not the assembler and linker of the system.
+- Vox and Z3, the OCaml compiler and its system. `build.sh` holds the compiler, `native/areas/voxc` and Z3 to checksums, and the library and runtime of the compiler too, and refuses a file of settings there, but not the assembler and linker of the system.
 - The array library of Vox, ten files with a checksum each, and `code_of` in `native/zones/maps_spec.ml`: that a character has the number of its byte is tested.
 - `build.sh`, `trusted.py` and `marks.py`, which are not checked themselves, and the tools that they call from `/opt/homebrew/bin`, `/usr/bin` and `/bin`, `/opt/homebrew/bin/python3` among them.

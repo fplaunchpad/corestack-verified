@@ -53,3 +53,5 @@ word_laws
 asked_laws
 whole_laws
 same_laws
+common_laws
+area_adds

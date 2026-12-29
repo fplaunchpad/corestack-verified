@@ -3,7 +3,7 @@
    too are among them: cells and areas, common points and distances of edges, the order of texts, pairs and groups. build.sh holds this text to a
    checksum. Nothing is opened, so no file of the proof can put something else in front of a name.
 
-   One word is not here: [Asked_laws.question_in], of which the contract says what it does. *)
+   A few words are not here, such as [Asked_laws.question_in], of which the contract says what it does. README.md lists them. *)
 
 (* {1 Characters, lines and words} *)
 
@@ -92,10 +92,27 @@ let (in_part_means @ total) (p : Shape_spec.part) (x : Bigint.t) (y : Bigint.t) 
     rest -> Shape_spec.differ (Shape_spec.odd_crossed (Shape_spec.ring_edges r) x y) (Shape_spec.in_part rest x y))} = Shape_spec.in_part_def p x y
 let (in_outline_means @ total) (o : Shape_spec.outline) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.in_outline o x y === (match o with [] ->
     false | p :: rest -> Shape_spec.in_part p x y || Shape_spec.in_outline rest x y)} = Shape_spec.in_outline_def o x y
+let (climb_means @ total) (e : Shape_spec.edge) : {u_ : unit | Shape_spec.climb e === (if e.a.y < e.b.y then 1Z else -1Z)} = Shape_spec.climb_def e
+let (turns_means @ total) (l : Shape_spec.edge list) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.turns l x y === (match l with [] -> 0Z | e ::
+    rest -> Shape_spec.turns rest x y + (if Shape_spec.crosses e x y then Shape_spec.climb e else 0Z))} = Shape_spec.turns_def l x y
 let (circling_means @ total) (l : Shape_spec.edge list) : {u_ : unit | Shape_spec.circling l === (match l with [] -> 0Z | e :: rest -> Shape_spec.circling
     rest + (e.a.x * e.b.y - e.b.x * e.a.y))} = Shape_spec.circling_def l
 let (direction_means @ total) (r : Shape_spec.ring) : {u_ : unit | Shape_spec.direction r === (if 0Z < Shape_spec.circling (Shape_spec.ring_edges r) then 1Z
     else -1Z)} = Shape_spec.direction_def r
+let (still_means @ total) (holes : Shape_spec.part) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.still holes x y === (match holes with [] -> true
+    | r :: rest -> Shape_spec.turns (Shape_spec.ring_edges r) x y = 0Z && Shape_spec.still rest x y)} = Shape_spec.still_def holes x y
+let (in_round_means @ total) (o : Shape_spec.outline) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.in_round o x y === (match o with [] -> false |
+    p :: rest -> (match p with [] -> false | r :: holes -> Shape_spec.turns (Shape_spec.ring_edges r) x y <> 0Z && Shape_spec.still holes x y) ||
+    Shape_spec.in_round rest x y)} = Shape_spec.in_round_def o x y
+let (holes_sum_means @ total) (holes : Shape_spec.part) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.holes_sum holes x y === (match holes with []
+    -> 0Z | r :: rest -> Shape_spec.direction r * Shape_spec.turns (Shape_spec.ring_edges r) x y + Shape_spec.holes_sum rest x y)} =
+    Shape_spec.holes_sum_def holes x y
+let (side_sum_means @ total) (o : Shape_spec.outline) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.side_sum o x y === (match o with [] -> 0Z | p
+    :: rest -> (match p with [] -> 0Z | r :: holes -> Shape_spec.direction r * Shape_spec.turns (Shape_spec.ring_edges r) x y - Shape_spec.holes_sum holes x
+    y) + Shape_spec.side_sum rest x y)} = Shape_spec.side_sum_def o x y
+let (is_filled_means @ total) (fill : Shape_spec.fill) (o : Shape_spec.outline) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.is_filled fill o x y
+    === (match fill with Shape_spec.Odd -> Shape_spec.in_outline o x y | Shape_spec.Round -> Shape_spec.in_round o x y | Shape_spec.Side -> 1Z <=
+    Shape_spec.side_sum o x y)} = Shape_spec.is_filled_def fill o x y
 let (least_means @ total) (p : Bigint.t) (q : Bigint.t) : {u_ : unit | Shape_spec.least p q === (if q < p then q else p)} = Shape_spec.least_def p q
 let (most_means @ total) (p : Bigint.t) (q : Bigint.t) : {u_ : unit | Shape_spec.most p q === (if p < q then q else p)} = Shape_spec.most_def p q
 let (on_edge_means @ total) (e : Shape_spec.edge) (x : Bigint.t) (y : Bigint.t) : {u_ : unit | Shape_spec.on_edge e x y === (Shape_spec.left e x y = 0Z &&
@@ -336,6 +353,11 @@ let (tied_means @ total) (group : Bigint.t list) (l : Meet_spec.pair list) : {u_
     in if s.moved then Meet_spec.tied s.group s.left_ else s.group)} = Meet_spec.tied_def group l
 let (number_of_outlines_means @ total) (l : Shape_spec.outline list) : {u_ : unit | Meet_spec.number_of_outlines l === (match l with [] -> 0Z | _ :: rest ->
     1Z + Meet_spec.number_of_outlines rest)} = Meet_spec.number_of_outlines_def l
+
+(* {1 Census} *)
+
+let (has_name_means @ total) (l : Text_order.letters list) (n : Text_order.letters) : {u_ : unit | Census_spec.has_name l n === (match l with [] -> false |
+    m :: rest -> Text_order.same_text m n || Census_spec.has_name rest n)} = Census_spec.has_name_def l n
 
 (* {1 Writing a question} *)
 
@@ -877,6 +899,29 @@ let (west_of_side_means @ total) (e : Cell_spec.side) (w : Sort_laws.height_spot
     w.n_ + w.y_ * e.lean)} = Sort_laws.west_of_side_def e w
 let (east_of_side_means @ total) (e : Cell_spec.side) (w : Sort_laws.height_spot) : {u_ : unit | Sort_laws.east_of_side e w === (e.cut * w.n_ + w.y_ *
     e.lean < w.x_ * e.rise)} = Sort_laws.east_of_side_def e w
+let (on_line_of_means @ total) (e : Cell_spec.side) (w : Sort_laws.height_spot) : {u_ : unit | Sort_laws.on_line_of e w === (not (Sort_laws.west_of_side e
+    w) && not (Sort_laws.east_of_side e w))} = Sort_laws.on_line_of_def e w
+let (right_side_means @ total) (e : Cell_spec.side) : {u_ : unit | Sort_laws.right_side e === (0Z < e.rise && e.high = e.low + e.rise)} =
+    Sort_laws.right_side_def e
+let (reaches_means @ total) (e : Cell_spec.side) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Sort_laws.reaches e a b === (e.low * a.below <=
+    a.above && b.above <= e.high * b.below)} = Sort_laws.reaches_def e a b
+let (turn_between_means @ total) (e : Cell_spec.side) (f : Cell_spec.side) : {u_ : unit | Sort_laws.turn_between e f === (e.lean * f.rise - f.lean *
+    e.rise)} = Sort_laws.turn_between_def e f
+let (strictly_between_means @ total) (v : Bigint.t) (turn : Bigint.t) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Sort_laws.strictly_between v
+    turn a b === (if 0Z < turn then a.above * turn < v * a.below && v * b.below < b.above * turn else if turn < 0Z then a.above * (0Z - turn) < (0Z - v) *
+    a.below && (0Z - v) * b.below < b.above * (0Z - turn) else false)} = Sort_laws.strictly_between_def v turn a b
+let (cross_between_means @ total) (e : Cell_spec.side) (f : Cell_spec.side) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Sort_laws.cross_between
+    e f a b === (Sort_laws.strictly_between (f.cut * e.rise - e.cut * f.rise) (Sort_laws.turn_between e f) a b)} = Sort_laws.cross_between_def e f a b
+let (calm_with_means @ total) (e : Cell_spec.side) (l : Cell_spec.item list) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Sort_laws.calm_with e
+    l a b === (match l with [] -> true | f :: rest -> not (Sort_laws.cross_between e f.of_ a b) && Sort_laws.calm_with e rest a b)} =
+    Sort_laws.calm_with_def e l a b
+let (passes_means @ total) (q : Sort_laws.test) (i : Cell_spec.item) : {u_ : unit | Sort_laws.passes q i === (match q with | Sort_laws.Positive -> 0Z <
+    i.below | Sort_laws.From a -> Cell_spec.before a i | Sort_laws.Outside (a, b) -> Cell_spec.before i a || Cell_spec.before b i | Sort_laws.There (m, d,
+    a, b) -> i.above = 0Z - (i.of_.cut * d + m * i.of_.lean) && i.below = i.of_.rise && Sort_laws.right_side i.of_ && Sort_laws.reaches i.of_ a b |
+    Sort_laws.Calm (e, a, b) -> not (Sort_laws.cross_between e i.of_ a b) | Sort_laws.Calm_all (l, a, b) -> Sort_laws.calm_with i.of_ l a b | Sort_laws.West
+    w -> Sort_laws.west_of_side i.of_ w | Sort_laws.Off w -> not (Sort_laws.on_line_of i.of_ w) | Sort_laws.Until b -> Cell_spec.before i b |
+    Sort_laws.Below b -> not (Cell_spec.before b i) | Sort_laws.At_mid (m, d) -> i.above = 0Z - (i.of_.cut * d + m * i.of_.lean) && i.below = i.of_.rise &&
+    Sort_laws.right_side i.of_)} = Sort_laws.passes_def q i
 let (is_between_means @ total) (a : Cell_spec.item) (b : Cell_spec.item) (w : Sort_laws.height_spot) : {u_ : unit | Slab_laws.is_between a b w === (a.above
     * w.n_ < w.y_ * a.below && w.y_ * b.below < b.above * w.n_)} = Slab_laws.is_between_def a b w
 let (strictly_in_cell_means @ total) (c : Cell_spec.cell) (w : Sort_laws.height_spot) : {u_ : unit | Row_laws.strictly_in_cell c w === (Slab_laws.is_between
@@ -911,6 +956,11 @@ let (cell_at_means @ total) (l : Cell_spec.cell list) (i : Bigint.t) : {u_ : uni
     0Z then Some c else Held_laws.cell_at rest (i - 1Z))} = Held_laws.cell_at_def l i
 let (lines_in_means @ total) (g : Held_laws.range) : {u_ : unit | Held_laws.lines_in g === (Cell_laws.lines_between (Held_laws.sides_of_both g.pair)
     g.bottom_of g.top_of)} = Held_laws.lines_in_def g
+let (good_cell_means @ total) (c : Cell_spec.cell) : {u_ : unit | Good_laws.good_cell c === (let a = c.bottom in let b = c.top in let q = Sort_laws.At_mid
+    (Cell_spec.mid_above a b, Cell_spec.mid_below a b) in 0Z < a.below && 0Z < b.below && Cell_spec.before a b && Sort_laws.passes q c.to_west &&
+    Sort_laws.passes q c.to_east && Cell_spec.before c.to_east c.to_west)} = Good_laws.good_cell_def c
+let (all_good_means @ total) (l : Cell_spec.cell list) : {u_ : unit | Good_laws.all_good l === (match l with [] -> true | c :: rest -> Good_laws.good_cell c
+    && Good_laws.all_good rest)} = Good_laws.all_good_def l
 let (range_of_means @ total) (o : Shape_spec.outline) : {u_ : unit | Area_laws.range_of o === (let pair = { Held_laws.one = o; two = [] } in match
     Cell_spec.outline_sides 0Z 1Z o [] with [] -> { pair; bottom_of = 0Z; top_of = 0Z } | e :: rest -> { pair; bottom_of = Cell_spec.lowest e.low rest;
     top_of = Cell_spec.highest e.high rest })} = Area_laws.range_of_def o
@@ -942,3 +992,23 @@ let (reads_means @ total) (v : Bigint.t) (l : Bigint.t list) : {u_ : unit | Word
     (10Z * v + (c - 48Z)) rest)} = Word_laws.reads_def v l
 let (digits_only_means @ total) (l : Bigint.t list) : {u_ : unit | Word_laws.digits_only l === (match l with [] -> true | c :: rest -> 48Z <= c && c <= 57Z
     && Word_laws.digits_only rest)} = Word_laws.digits_only_def l
+let (on_one_at_means @ total) (w : Sort_laws.height_spot) (l : Shape_spec.edge list) : {u_ : unit | Common_laws.on_one_at w l === (match l with [] -> false
+    | e :: rest -> Shape_spec.on_edge (Parity_laws.times w.n_ e) w.x_ w.y_ || Common_laws.on_one_at w rest)} = Common_laws.on_one_at_def w l
+let (belongs_at_means @ total) (o : Shape_spec.outline) (w : Sort_laws.height_spot) : {u_ : unit | Common_laws.belongs_at o w === (Plain.by_odd
+    (Shape_spec.outline_times w.n_ o) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges o))} = Common_laws.belongs_at_def o w
+let (at_mid_means @ total) (e : Cell_spec.side) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Area_adds.at_mid e a b === ({ Cell_spec.above = 0Z
+    - (e.cut * Cell_spec.mid_below a b + Cell_spec.mid_above a b * e.lean); below = e.rise; of_ = e })} = Area_adds.at_mid_def e a b
+let (between_sides_means @ total) (w : Cell_spec.side) (e : Cell_spec.side) (a : Cell_spec.item) (b : Cell_spec.item) : {u_ : unit | Area_adds.between_sides
+    w e a b === ({ Cell_spec.bottom = a; top = b; to_west = Area_adds.at_mid w a b; to_east = Area_adds.at_mid e a b; held = Cell_spec.start () })} =
+    Area_adds.between_sides_def w e a b
+let (mixed__means @ total) (k : Bigint.t) (l : Bigint.t) (d : Bigint.t) (m : Bigint.t) : {u_ : unit | Area_adds.mixed_ k l d m === (k * d + l * m)} =
+    Area_adds.mixed__def k l d m
+let (lead_means @ total) (w : Cell_spec.side) (e : Cell_spec.side) : {u_ : unit | Area_adds.lead w e === (e.cut * w.rise - w.cut * e.rise)} =
+    Area_adds.lead_def w e
+let (slope_means @ total) (w : Cell_spec.side) (e : Cell_spec.side) : {u_ : unit | Area_adds.slope w e === (e.lean * w.rise - w.lean * e.rise)} =
+    Area_adds.slope_def w e
+let (width_means @ total) (w : Cell_spec.side) (e : Cell_spec.side) (a : Cell_spec.item) : {u_ : unit | Area_adds.width w e a === (Area_adds.mixed_
+    (Area_adds.lead w e) (Area_adds.slope w e) a.below a.above)} = Area_adds.width_def w e a
+let (area_between_means @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : Bigint.t) (a : Bigint.t) (b : Bigint.t) : {u_ : unit |
+    Area_adds.area_between w e q a b === (Cell_spec.cell_area (Area_adds.between_sides w e (Cell_spec.height a q) (Cell_spec.height b q)))} =
+    Area_adds.area_between_def w e q a b

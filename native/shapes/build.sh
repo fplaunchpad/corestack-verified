@@ -34,13 +34,15 @@ END
 # The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
 where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
 [ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
+# The compiler reads settings from this file when it is there, a program among them that puts another text in the place of a source.
+[ ! -e "$where/ocaml_compiler_internal_params" ] && [ ! -L "$where/ocaml_compiler_internal_params" ] || { echo "the library of the compiler has a file of settings"; exit 1; }
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec shape_spec cell_spec map_spec text_order meet_spec census_spec question_spec asked_spec reading text_spec scan text_laws point_laws distance_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws held_laws in_laws good_laws frame_laws area_laws line_laws quick_area quick_meet quick_near quick_pixels group_laws quick_groups quick program touch_laws plain plain_maps plain_lists plain_laws maps_laws lists_laws census_laws groups_laws word_laws asked_laws whole_laws same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec shape_spec cell_spec map_spec text_order meet_spec census_spec question_spec asked_spec reading text_spec scan text_laws point_laws distance_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws held_laws in_laws good_laws frame_laws area_laws line_laws quick_area quick_meet quick_near quick_pixels group_laws quick_groups quick program touch_laws plain plain_maps plain_lists plain_laws maps_laws lists_laws census_laws groups_laws word_laws asked_laws whole_laws same_laws common_laws area_adds"
 [ "$(tr '\n' ' ' < $here/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # The names of the files, letter by letter. A file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / $here/order.txt) run words; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
@@ -54,7 +56,7 @@ twice=$(sed 's#.*/##' $here/order.txt | sort | uniq -d); [ -z "$twice" ] || { ec
 library=$("$VOX" -where)
 for m in $(cat $here/order.txt) run words contract; do
   b=${m##*/}; { [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ]; } || { echo "$b has the name of a module of the compiler"; exit 1; }
-  case $m in */* | contract) ;; *) if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $here/$m.ml | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
+  case $m in */* | contract) ;; *) if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $here/$m.ml | grep -v '^[^:]*:[0-9]*:module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
     if [ "$m" != words ] && sed 's/^open [A-Z][a-z_]*$//' $here/$m.ml | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
     if sed -E 's/\[@def( transparent)?\]|\[@@decreases |\[@@inductive\]//g' $here/$m.ml | grep -nE '\[[[:space:]]*[@%]|\{%|\[$'; then echo "$m.ml has an attribute or an extension that is not allowed"; exit 1; fi ;; esac
 done
@@ -85,8 +87,18 @@ a966c49817f82aeae23810fb1ecff436cff5ca1aa893ca6560c3f2e811d6e4b9 zones/real_spec
 END
 # run.ml is not proved, so this is the file that runner_test.py was written for.
 run_sum=$(shasum -a 256 $here/run.ml); [ "${run_sum%% *}" = 4457958b8942fff00b430b05688077030f1eedcc8e083e1e41f9a34c24b2fd6b ] || { echo "run.ml has changed: $run_sum"; exit 1; }
+# What the tests are, how they work out the right answer and what looks at the names: a file that is emptied or tries less ends the build.
+while IFS= read -r line; do
+  known=${line%% *}; file=${line#* }; sum=$(shasum -a 256 "$here/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }
+done <<END
+dfcdb3b10869edaec786964f09160313ab7ba02c2d3315d7f36ce8fb6b6f52e7 examples.py
+5df43d932726219bb5ce618a99890718106740a968350d2a0d4268774c480219 effects.py
+0cad74936ee34e26688b3d009877891802dad1bb1e96de32831fae33e5303a6e runner_test.py
+68b52a67996e23a15a86b5c93b399fb0320d4a678e65cbe1bb7e41d65fc87109 model.py
+39434788f50453d29509adef7461fbbb585baa507850eb98f8d482ebd727d9cd marks.py
+END
 # What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
-words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = ed8a5cdb30a0a3f216e7f7b536acd78399ccebbef19c1655dfa6f914127ef1a8 ] || { echo "words.ml has changed: $words"; exit 1; }
+words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = 55a222d8ea273437417cfb07c0cbf668516df969579cfaf78fce7cc1e8cb02ec ] || { echo "words.ml has changed: $words"; exit 1; }
 # The folder of the build is made new: a file from another build could stand for one that is gone.
 [ ! -L build ] && [ ! -L "$out" ] || { echo "the folder of the build is a link"; exit 1; }
 rm -rf "$out"; mkdir -p "$out"
@@ -271,6 +283,37 @@ let (all_in_common @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (x
 let (no_common_area @ total) (o : Shape_spec.outline) (p : {p : Shape_spec.outline | not (Cell_spec.share_area o p)}) (x : Bigint.t) (y : Bigint.t) (n : {n : Bigint.t | 0Z < n}) :
     {u : unit | not (Plain.by_odd (Shape_spec.outline_times n o) x y && Plain.by_odd (Shape_spec.outline_times n p) x y) || Cell_laws.on_lines (Area_laws.lines_of_both o p) (point_at x y n)} =
   by_odd_is (Shape_spec.outline_times n o) x y; by_odd_is (Shape_spec.outline_times n p) x y; if Cell_laws.on_lines (Area_laws.lines_of_both o p) (point_at x y n) then () else Area_laws.apart_told o p (point_at x y n)
+(* Two outlines that touch have a point in common: one that is in each of them or on one of its edges. *)
+let (point_in_common @ total) (o : Shape_spec.outline) (p : {p : Shape_spec.outline | Shape_spec.touches o p}) :
+    {w : Sort_laws.height_spot | 0Z < w.n_ && (Plain.by_odd (Shape_spec.outline_times w.n_ o) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges o))
+      && (Plain.by_odd (Shape_spec.outline_times w.n_ p) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges p))} =
+  let w = Common_laws.point_in_common o p in ghost_ (Common_laws.belongs_at_def o w; Common_laws.belongs_at_def p w); w
+(* The area of the cell between two sides and the heights a / q and b / q adds up when it is cut at a height, and is that of no smaller and no larger rectangle: only
+   the sum of thinner and thinner rectangles is so. The width at a height is w.rise e.rise q times the way from the one side to the other. *)
+let (cell_from_sides @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : Bigint.t) (a : Bigint.t) (b : Bigint.t) :
+    {u : unit | Area_adds.area_between w e q a b === Cell_spec.cell_area (Area_adds.between_sides w e (Cell_spec.height a q) (Cell_spec.height b q))} = Area_adds.area_between_def w e q a b
+let (sides_of_cell @ total) (w : Cell_spec.side) (e : Cell_spec.side) (a : Cell_spec.item) (b : Cell_spec.item) :
+    {u : unit | let c = Area_adds.between_sides w e a b in let m = Cell_spec.mid_above a b in let d = Cell_spec.mid_below a b in c.bottom === a && c.top === b
+      && c.to_west === { Cell_spec.above = 0Z - (w.cut * d + m * w.lean); below = w.rise; of_ = w } && c.to_east === { Cell_spec.above = 0Z - (e.cut * d + m * e.lean); below = e.rise; of_ = e }} =
+  Area_adds.between_sides_def w e a b; Area_adds.at_mid_def w a b; Area_adds.at_mid_def e a b
+let (width_is @ total) (w : Cell_spec.side) (e : Cell_spec.side) (a : Bigint.t) (q : Bigint.t) :
+    {u : unit | Area_adds.width w e (Cell_spec.height a q) = (e.cut * w.rise - w.cut * e.rise) * q + (e.lean * w.rise - w.lean * e.rise) * a} =
+  let h = Cell_spec.height a q in Cell_spec.height_def a q; Area_adds.width_def w e h; Area_adds.lead_def w e; Area_adds.slope_def w e; Area_adds.mixed__def (Area_adds.lead w e) (Area_adds.slope w e) q a
+let (areas_add @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : Bigint.t) (a : Bigint.t) (m : Bigint.t) (b : Bigint.t) :
+    {u : unit | let f = Area_adds.area_between w e q a m in let g = Area_adds.area_between w e q m b in let h = Area_adds.area_between w e q a b in f.n + g.n = h.n && f.d = h.d && g.d = h.d} = ghost_ (Area_adds.areas_add w e q a m b)
+let (as_rectangles @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : {q : Bigint.t | 0Z < q}) (a : Bigint.t) (b : {b : Bigint.t | a <= b})
+    (low : {l : Bigint.t | l <= Area_adds.width w e (Cell_spec.height a q) && l <= Area_adds.width w e (Cell_spec.height b q)}) (high : {h : Bigint.t | Area_adds.width w e (Cell_spec.height a q) <= h && Area_adds.width w e (Cell_spec.height b q) <= h}) :
+    {u : unit | let f = Area_adds.area_between w e q a b in (2Z * (low * q)) * ((b - a) * q) <= f.n && f.n <= (2Z * (high * q)) * ((b - a) * q) && f.d = (w.rise * e.rise) * (2Z * (q * q)) * (q * q)} = ghost_ (Area_adds.squeezed w e q a b low high)
+(* The cells of the program have this form: between the sides that they name, with the two heights put over one number q. The two fractions are the same one. *)
+let[@def transparent] has_form (c : Cell_spec.cell) : bool =
+  let q = c.bottom.below * c.top.below in let a = c.bottom.above * c.top.below in let b = c.top.above * c.bottom.below in
+  let f = Cell_spec.cell_area c in let g = Area_adds.area_between c.to_west.of_ c.to_east.of_ q a b in 0Z < q && a <= b && g.n = (q * q) * f.n && g.d = (q * q) * f.d
+let rec (each_has_form @ total) (l : {l : Cell_spec.cell list | Good_laws.all_good l}) (i : Bigint.t) : {u : unit | match Held_laws.cell_at l i with None -> true | Some c -> has_form c} = ghost_ (
+  Good_laws.all_good_def l; Held_laws.cell_at_def l i;
+  match l with [] -> () | c :: rest -> if i = 0Z then begin Area_adds.in_form c; Area_adds.over_both_def c; Area_adds.low_over_def c; Area_adds.high_over_def c end else each_has_form rest (Bigint.( - ) i 1Z))
+let (cells_have_form @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (i : Bigint.t) :
+    {u : unit | (match Held_laws.cell_at (Cell_spec.cells_of o) i with None -> true | Some c -> has_form c) && (match Held_laws.cell_at (Cell_spec.cells_of_both o p) i with None -> true | Some c -> has_form c)} = ghost_ (
+  Area_laws.cells_good o; Area_laws.cells_good_both o p; each_has_form (Cell_spec.cells_of o) i; each_has_form (Cell_spec.cells_of_both o p) i)
 (* What / and mod of Bigint give, for every number and every divisor above 0: x / s is q exactly when q s <= x < q s + s, and x mod s is what is left. *)
 let (division @ total) (x : Bigint.t) (s : {s : Bigint.t | 0Z < s}) : {u : unit | (Bigint.( / ) x s) * s <= x && x < (Bigint.( / ) x s) * s + s && Bigint.( mod ) x s = x - (Bigint.( / ) x s) * s} = ()
 let (one_quotient @ total) (x : Bigint.t) (s : {s : Bigint.t | 0Z < s}) (q : {q : Bigint.t | q * s <= x && x < q * s + s}) : {u : unit | q = (Bigint.( / ) x s)} =

@@ -142,7 +142,7 @@ LIMITS = limits()
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/shapes/'
 FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b === 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
-# off: trusted.py finds nothing; also: more changes; files: more files, programs among them; link: a name for the right
+# library: a file that is put into a copy of the library of the compiler; off: trusted.py finds nothing; also: more changes; files: more files, programs among them; link: a name for the right
 # compiler; env: settings; fake: a compiler that accepts all
 PROGRAM = (here / 'program.ml').read_text(); INNER = '\nmodule Program = struct\nopen Stdlib\n' + PROGRAM + '\nend\n'
 WRONG = '''
@@ -157,7 +157,7 @@ SUMS = '#!/bin/sh\ncase "$3" in */z3) echo "537a502af2f4013a8e887beebe525a0dae84
 WHOLE = (here / 'whole_laws.ml').read_text(); LINE = WHOLE[WHOLE.index('  let v = values (cut t) in let a = values (cut (bare out)) in\n'):WHOLE.index('\nlet (line_told')]
 TOLD = WHOLE[WHOLE.index('let (line_told'):WHOLE.index('\n\n(* {1 All lines}')]; SAME_LAWS = (here / 'same_laws.ml').read_text(); OUT = SAME_LAWS[SAME_LAWS.index('let (one_line_out'):SAME_LAWS.index('let rec (only_one')]
 EMPTY = [(V, TOLD, 'let (line_told @ total) (t : text) : {u : unit | line_right t (answer_line t)} = ghost_ (line_right_def t (answer_line t))'), (D + 'same_laws.ml', '; neat_is x; neat_is y)', ')')]
-listed = lambda m: dict(also=[(D + 'build.sh', 'whole_laws same_laws"', f'whole_laws same_laws {m}"')])
+listed = lambda m: dict(also=[(D + 'build.sh', 'whole_laws same_laws common_laws', f'whole_laws same_laws {m} common_laws')])
 GAP = 'has an attribute or an extension that is not allowed'
 BUILD = {
  'a false step in this folder': (Q, SURE, Q + ':1:'), 'a false step in the code': (D + 'quick.ml', SURE, D + 'quick.ml:1:'), 'a false step in run.ml': (D + 'run.ml', SURE, D + 'run.ml:1:'), 'a false step with an attribute': (Q, QUIET, GAP), 'another run.ml': (D + 'run.ml', ('exit 1', 'exit 2'), 'run.ml has changed'), 'another file of the array library': (LIBRARY + 'vox_sequence.mli', ('end', '\n'), 'vox/vox_sequence.mli'), 'a false step for the compiler alone': (Q, SURE, 'warning 228', OFF),
@@ -178,7 +178,11 @@ BUILD = {
  # The second statement as the definition once more, or as nothing.
  'each line is right when it is that of the definition': (V, (LINE, '  out === answer_line t)'), 'File "', dict(also=EMPTY)), 'the answer is that of the definition': (D + 'plain_lists.ml', ('if k = 0Z then 0Z :: told q else [ k ]', 'Reading.reply (Some (Asked_spec.asked q))'), 'File "'),
  'a function of the shell for the checksums, and a false step': (Q, SURE, Q + ':1:', dict(env={'BASH_FUNC_grep%%': '() { :; }', 'BASH_FUNC_shasum%%': '() { :; }'})), 'a file for the shell, and a false step': (Q, SURE, Q + ':1:', dict(env={'BASH_ENV': '{dir}/fake/quiet'}, files={'fake/quiet': 'grep() { :; }\nexport -f grep\n'})),
- 'another library of the compiler': (D + 'build.sh', ('[ "$sum" = c386', '[ "$sum" = d386'), OTHER), 'a class in a file': (D + 'plain.ml', ('end', '\nclass one = object end\n'), 'a file of the proof holds a module'), 'a link for a file': (ORDER, '', 'a link: ', dict(links=[D + 'plain.ml'])), 'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['proof'])),
+ 'another library of the compiler': (D + 'build.sh', ('[ "$sum" = c386', '[ "$sum" = d386'), OTHER), 'a class in a file': (D + 'plain.ml', ('end', '\nclass one = object end\n'), 'a file of the proof holds a module'), 'a file of settings of the compiler': (D + 'build.sh', ('export VOX=', 'export OCAMLLIB=$native/../fake/lib VOX='), 'the library of the compiler has a file of settings', dict(library=('ocaml_compiler_internal_params', 'point_laws.ml: pp=cat\n'))),
+ 'a module behind a comment that looks like the short name': (D + 'plain.ml', ('end', '\nmodule Other = struct let[@def] same_again (x : t) : t = x end (*:module View = Vox_string_view\n*)\n'), 'a file of the proof holds a module'),
+ **{f'{t}.py says that all is well': (D + f'{t}.py', '#!/usr/bin/env python3\nimport sys; sys.exit(0)\n', f'{t}.py has changed') for t in ('examples', 'effects', 'runner_test', 'model', 'marks')},
+ 'any point for one in common': (D + 'common_laws.ml', ('{w : height_spot | 0Z < w.n_ && belongs_at o w && belongs_at p w} =', '{w : height_spot | 0Z < w.n_ && belongs_at o w} ='), CONTRACT), 'areas between any rectangles': (D + 'area_adds.ml', ('((b - a) * q) <= f.n && f.n <= (2Z', '((b - a) * q) <= f.n && 0Z <= 0Z * (2Z'), 'File "'), 'a cell of any form': (D + 'area_adds.ml', ('g.n = (q * q) * f.n && g.d = (q * q) * f.d} = ghost_', 'g.d = (q * q) * f.d} = ghost_'), CONTRACT),
+ 'a link for a file': (ORDER, '', 'a link: ', dict(links=[D + 'plain.ml'])), 'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['proof'])),
 }
 SAME = {'a law on the way says less, and the contract says it itself': wl('together pieces === together (output b) && ', ''), 'margins the other way round': qp('ky * y && ky * y <= 2Z * ky * most e.a.y e.b.y + r', 'ky * y && ky * y - r <= 2Z * ky * most e.a.y e.b.y'), 'corners before edges': qm('edges_meet k l || corner_in k s.of_o || corner_in l r.of_o', 'corner_in l r.of_o || edges_meet k l || corner_in k s.of_o'), 'every group is kept': qg('| _ -> found) in\n      ghost_', '| _ -> { start_ = i; members = g } :: found) in\n      ghost_')}
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
@@ -253,6 +257,10 @@ def build(kind, name, change):
     for l in more.get('links', ()): g = dir / l; g.rename(dir / 'moved'); g.symlink_to(dir / 'moved')
     if 'fake' in more: more = more | dict(files={'fake/ocamlopt': '#!/bin/sh\nexit 0\n'}, env={'VOX': '{dir}/fake/ocamlopt'})
     for file, text in more.get('files', {}).items(): f = dir / file; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text); f.chmod(0o755)
+    if 'library' in more:  # that of the compiler, by links, with one file more
+        lib = dir / 'fake/lib'; lib.mkdir(parents=True); where = pathlib.Path(subprocess.run([os.environ['VOX'], '-where'], capture_output=True, text=True).stdout.strip())
+        for f in where.iterdir(): (lib / f.name).symlink_to(f)
+        (lib / more['library'][0]).write_text(more['library'][1])
     if 'link' in more: (dir / more['link']).symlink_to(os.environ['VOX'])
     env |= {k: v.replace('{dir}', str(dir)) for k, v in more.get('env', {}).items()}
     c = subprocess.run([dir / 'native/shapes/build.sh', *more.get('words', ())], cwd=dir, capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
