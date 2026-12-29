@@ -150,7 +150,7 @@ Two questions begin with the images themselves, so that nothing has to carry a n
 
 *Refused:* 1. *Window*. 2. *Size*: the number of windows, of images or of pixels. 3. *Image*. 4. *Value*: a stored number outside -10^6 to 10^6, or `lo` or `hi` as in section 6. 5. *Least*. 6. *Scale*, both. 7. *Weight*.
 
-With one pixel, and with the two scales alike, the figure of the cell is that of the pixel, whatever its weight. A missing cell has reason 1, also when the pixel has 2 or 3. So 36 is this question with one pixel, and 163 with the PET pixels of a cell of the rain, weighted with the part of each that lies in it.
+With one pixel, and with the two scales alike, the figure of the cell is that of the pixel, whatever its weight. A missing cell has reason 1, also when the pixel has 2 or 3. So 36 is this question with one pixel, but for the move to 30 m (see below), and 163 with the PET pixels of a cell of the rain, weighted with the part of each that lies in it.
 
 *How it is asked.* `figures`: 35, 81, 162, 166, 168: `nothing`, one window list. 85: once for each band. 227: `difference`. 170: `speed`. 167: `year` with `other`: 1 July 2000 to 1 July 2025, `percentile` 95, `limit2` 2 mm, for a limit of 1 mm. `months`: 36 and 163.
 
@@ -173,7 +173,7 @@ With one pixel, and with the two scales alike, the figure of the cell is that of
 
 *Where the code fails.* When the list for the area has no image at all, Earth Engine gives an image without bands, and the code stops for 8, 162, 163, 166, 167, 168 and 170. Here the reason is 1, and `no_image` says what is given. In 35, 36, 81 and 227 an image without values is added first, so the answer is missing. In 85 it is 0, and this only where the first image of the whole period has a value.
 
-*Not in the rule.* For 163 the code then takes the mean of the PET pixels in each larger cell of the rain. That is a mean in an area and not over dates. For 35 it makes the images first: NDVI of Landsat, or ET from a random forest. For 81 and 227 it brings Landsat 8 and Sentinel-2 to the values of Landsat 7 first.
+*Not in the rule.* For 36 the code brings each image to pixels of 30 m, by a straight line between the four centres around, before it takes the mean over the images. The order matters where a value is missing: let one image have 10 and `M` at two pixels, and the next one 20 and 40. Halfway between the pixels, the mean over the images first gives (15 + 40) / 2 = 27.5. Image by image the second gives 30, and the first is missing or 10, so the figure is 30 or 20. We have not run which of the two Earth Engine gives. For 163 the code then takes the mean of the PET pixels in each larger cell of the rain. That is a mean in an area and not over dates. For 35 it makes the images first: NDVI of Landsat, or ET from a random forest. For 81 and 227 it brings Landsat 8 and Sentinel-2 to the values of Landsat 7 first.
 
 **Where a figure rests on others.** The sum, count and mean of 167 are figures above that of 166. *Code*: 0 where 166 is missing. In all other places an answer `M` that is the input of another question is a missing value there. A number is a whole number in the unit it was given in.
 

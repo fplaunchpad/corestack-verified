@@ -226,7 +226,7 @@ Three questions begin with the images of one pixel, so that nothing has to carry
 - `radar`, of Sentinel-1: VV in millionths of a dB, or `M`.
 - `classes`, of Dynamic World: a class or `M`.
 
-The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. *Code*: it also masks each pixel of Sentinel-2 where bit 10 or 11 of `QA60` is set, by section 2 of rule_5.md. The caller gives `M` for the bands there. Its windows are in UTC, so `zone` is 0. The windows are always those of y. For a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017. So "no image in the area" of section 7 means that the list has no image in the window.
+The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. *Code*: it also masks each pixel of Sentinel-2 where bit 10 or 11 of `QA60` is set, by section 2 of rule_5.md. The caller gives `M` for the bands there. Its windows are in UTC, so `zone` is 0. The windows are always those of y. For 87 to 92 and a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017 in the first two questions. For 171 it takes those of the year itself. So "no image in the area" of section 7 means that the list has no image in the window.
 
 | Question | Input | What is done | Answer |
 |---|---|---|---|

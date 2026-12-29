@@ -1,0 +1,41 @@
+number,where,kind,what,compiles,refused_by,found_by_fixed_examples,found_by_second_program,input,right,wrong_result,same_cause_as,kind_in_your_words
+1,index,code,refusal Percent is not given out,no,proof in index.ml,,,,,,,mistake in the code
+2,index,code,zone is left out for the windows,no,proof in index.ml,,,,,,,mistake in the code
+3,index,code,the figure of the other window is no limit,no,proof in index.ml,,,,,,,mistake in the code
+4,index,code,the other window is asked with the figure of the windows,no,proof in index.ml,,,,,,,mistake in the code
+5,index,code,windows in the opposite order,no,proof in index.ml,,,,,,,mistake in the code
+6,index,code,the number of windows is one more,no,proof in index.ml,,,,,,,mistake in the code
+7,index,code,a median is not sorted,no,proof in index.ml,,,,,,,mistake in the code
+8,sorting,code,merging takes the larger first,no,proof in sorting.ml,,,,,,,mistake in the code
+9,sorting,code,the second half is one too short,no,proof in sorting.ml,,,,,,,mistake in the code
+10,index,code,question 11 is answered as 10,no,proof in index.ml,,,,,,,mistake in the code
+11,index,code,known counts the missing too,no,proof in index.ml,,,,,,,mistake in the code
+12,index,code,the five numbers of the other window are not given,no,proof in index.ml,,,,,,,mistake in the code
+13,index,code,the figures stand in front of the windows,no,proof in index.ml,,,,,,,mistake in the code
+14,index,code,the other window takes its values from the first window,no,proof in index.ml,,,,,,,mistake in the code
+15,figures_spec,both,no_value is used in the place of none_kept above another figure,no,proof in figures_laws.ml,,,,,,,mistake in the definition
+16,figures_spec,both,"the other window may hold more than 10,000 images",no,proof in figures_laws.ml,,,,,,,mistake in the definition
+17,figures_spec,both,the other figure is given once and not twice,no,proof in figures_laws.ml,,,,,,,mistake in the definition
+18,figures_spec,both,p of the other percentile is not looked at,no,proof in figures_laws.ml,,,,,,,mistake in the definition
+19,figures_spec,both,the other figure may be a count,no,proof in figures_laws.ml,,,,,,,mistake in the definition
+20,figures_spec,both,"10,000 images in a window are refused",no,proof in figures_laws.ml,,,,,,,mistake in the definition
+21,months_spec,both,with least a pixel with too few days counts in the cell,no,proof in together_laws.ml,,,,,,,mistake in the definition
+22,months_spec,both,the cell is divided by the number of pixels,no,proof in together_laws.ml,,,,,,,mistake in the definition
+23,months_spec,both,fractions are added over the first denominator when it is the larger,no,proof in together_laws.ml,,,,,,,mistake in the definition
+24,months_spec,both,a stored number that is not valid is not looked at for Value,no,proof in months_laws.ml,,,,,,,mistake in the definition
+25,months_spec,both,images side by side are an overlap,no,proof in months_laws.ml,,,,,,,mistake in the definition
+26,months_spec,both,Weight is looked at before Least and Scale,no,proof in months_laws.ml,,,,,,,mistake in the definition
+27,months_spec,both,the reason of a pixel leaves least out,no,proof in together_laws.ml,,,,,,,mistake in the definition
+28,figures_spec,both,a window from a day to the same day is no other window,no,proof in figures_laws.ml,,,,,,,mistake in the definition
+29,figures_laws; figures_plain; figures_spec,alike,"at most 9,999 images in a window",proofs yes,"equations of build.sh: meaning.ml, words.ml",no,yes,"10,000 images in a window, count",10000 0 10000 10000 10000,13,,read otherwise in every place
+30,figures_laws; figures_plain; figures_spec,alike,"at most 99,999 images in all",proofs yes,equations of build.sh: words.ml,no,no,"100,000 images outside the window","accepted, 0 windows figures M 1 0 0 0",13,29,read otherwise in every place
+31,figures_laws; figures_plain; figures_spec; meaning_laws,alike,"a part of the wind of 500,000,000 is refused",proofs yes,equations of build.sh: words.ml,yes,yes,10 0 0 1 0 0 0 0 2 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 0 500000000 -500000000,707106782 0 1 1 1,15,,read otherwise in every place
+32,months_laws; months_plain; months_spec; together_laws,alike,a weight can be 10^12 + 1,proofs yes,equations of build.sh: words.ml,yes,yes,11 2 1970 0 0 0 0 0 0 0 0 1 2 1 7 1 1 1 0 1000000000001,31,0 1 181 546 M 1 0 0 M 1 0 0,,read otherwise in every place
+33,months_laws; months_plain; months_spec; together_laws,alike,"a cell can have 1,001 pixels",proofs yes,"equations of build.sh: meaning.ml, words.ml",yes,yes,"1,001 pixels, one image",13,answered,,read otherwise in every place
+34,figures_plain; figures_spec,alike,valid from a number to itself is refused in question 10,proofs yes,equations of build.sh: words.ml,no,yes,10 0 0 1 0 0 0 0 3 5 5 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 0 5 M,0 1 0 1 5 0 1 1 1,15,29,read otherwise in every place
+35,meaning_laws; months_plain; months_spec; together_laws,alike,a cell without a figure has the reason 2,proofs yes,"equations of build.sh: meaning.ml, words.ml",yes,yes,11 0 0 0 0 0 0 0 0 0 1 1 1 1 7 3 10 1 0 56,0 1 0 0 M 1 0 0 M 1 0 0,0 1 0 0 M 2 0 0 M 1 0 0,,read otherwise in every place
+36,months_laws; months_plain; months_spec,alike,Least is looked at before Value in question 11,proofs yes,equations of build.sh: words.ml,no,yes,11 2 2198 0 0 0 0 1 1 0 0 0 367 1000 7 3 9 1 0 3,15,20,29,read otherwise in every place
+37,figures_laws; figures_plain; figures_spec,alike,another window from a day to the same day is refused,proofs yes,equations of build.sh: words.ml,yes,yes,other window from day 0 to day 0,M 1 0 0 0 and then M 1 M M M,11,,read otherwise in every place
+38,figures_laws; figures_plain; figures_spec,alike,p of the other window is looked at for mean and largest too,proofs yes,"equations of build.sh: meaning.ml, words.ml",no,no,p of a largest value of the other window 101,answered,16,29,read otherwise in every place
+39,figures_laws; figures_plain; figures_spec,alike,"twice the limit of the other window is at most 1,999,999,999",proofs yes,"equations of build.sh: meaning.ml, words.ml",no,yes,"twice the limit of the other window 2,000,000,000",answered,15,29,read otherwise in every place
+40,meaning_laws; months_plain; months_spec; together_laws,alike,a value at the upper end of valid is missing in question 11,no,proof in meaning_laws.ml,,,,,,,read otherwise in every place

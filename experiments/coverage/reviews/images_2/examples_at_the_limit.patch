@@ -1,0 +1,25 @@
+--- a/native/images/examples.py	2026-12-29 21:41:07
++++ b/native/images/examples.py	2026-12-29 21:41:07
+@@ -230,6 +230,11 @@
+     case('a difference of nothing', drawn(w1, [(0, 0, 0)], SUM, step=DIFFERENCE), 0, 1, 0, 1, M, 2, 1, 0, 0); case('a difference of nothing, zero', drawn(w1, [(0, 0, 0)], SUM, step=(1, 1, 0)), 0, 1, 0, 1, 0, 0, 1, 1, 1); case('the largest speed', drawn(w1, [(0, H, -H)], LARGEST, step=SPEED), 0, 1, 0, 1, 707_106_782, 0, 1, 1, 1)
+     for p, q, r in ((1, 2, -333_333), (3, 5, -250_000), (1, 2 * 10 ** 6 - 1, -999_999), (0, 5, -10 ** 6), (5, 0, 10 ** 6), (-1, 3, M), (3, -1, M), (M, 3, M), (3, M, M)): case(f'the difference of {p} and {q}', drawn(w1, [(0, p, q)], SUM, step=DIFFERENCE), 0, 1, 0, 1, r, *((0, 1, 1, 1) if r is not M else (2, 1, 0, 0)))
+     for v in (0, 32_700, -1, 32_701, M): i = v is not M and 0 <= v <= 32_700; case(f'valid {v}', drawn(w1, [(0, v)], SUM, step=VALID), 0, 1, 0, 1, *((v, 0, 1, 1, 1) if i else (M, 2, 1, 0, 0))); case(f'valid {v} of a pixel', cell(w1, [(0, 8)], [(7, (v,))], START, TOTAL, step=VALID_CELL), 0, 1, 0, 1, *((v, 0, 1, 7, v, 0, 1, 8) if i else (M, 1, 0, 0, M, 2, 0, 0)))
++    # Accepted at the limit, and the order of two reasons, with answers written out here: model.py has no part in them.
++    case('10,000 images in a window', drawn(w1, [(0, 1)] * 10_000, COUNT), 0, 1, 0, 1, 10_000, 0, 10_000, 10_000, 10_000); case('100,000 images', drawn(one(5, 6), [(0, 1)] * 100_000, COUNT), 0, 1, 5, 6, M, 1, 0, 0, 0)
++    case('valid from 5 to 5', drawn(w1, [(0, 5), (0, 6)], SUM, step=(3, 5, 5)), 0, 1, 0, 1, 5, 0, 2, 1, 1); case('p of a largest value is not looked at', drawn(w1, [(0, 5)], COUNT, other=(0, 1, LARGEST, 101, None)), 0, 1, 0, 1, 10, 0, 1, 1, 1, M, 3, 1, 1, 0)
++    for y, twice, why, k in ((2 * G, M, 3, 0), (-2 * G, 10, 0, 1)): case(f'the limit {y} of the other', drawn(w1, [(0, 5)], COUNT, other=(0, 1, MEAN, 0, y)), 0, 1, 0, 1, twice, why, 1, 1, k, M, 3, *((M, M, M) if why else (1, 1, 0)))
++    case('Value before Least', cell(w1, [(0, 8)], [(1, (10 ** 6 + 1,))], START, TOTAL, 367), VALUE); case('a value at both ends of a pixel', cell(w1, [(0, 8)], [(1, (5,))], START, TOTAL, step=(1, 5, 5)), 0, 1, 0, 1, 5, 0, 1, 1, 5, 0, 1, 8)
+     ways = w1, months(1970, 1, 3), months(1970, 1, 1), year(1970), steps(0, 40, 16, 16, CUT), steps(0, 40, 16, 16, WHOLE), steps(0, 40, 16, 16, FIT)
+     im = [(0, 3), (5 * D, 4), (17 * D, M), (33 * D, 5), (200 * D, 9)]; dates = [(0, 8), (8, 8), (30, 5), (200, 8)]; pixels = [(2, (1, 3, 5, 7)), (10 ** 12, (M, 3, M, 7))]
+     for x in ways:
+--- a/native/images/build.sh	2026-12-29 21:41:07
++++ b/native/images/build.sh	2026-12-29 21:41:07
+@@ -88,7 +88,7 @@
+ END
+ # The tests, marks.py and breaks.py end without an error when they are empty, so each has the checksum of the text that was read.
+ while read -r known file; do sum=$(shasum -a 256 "images/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
+-19ccad694e6eac879e6b9b97823ddd0b83a267f7f37060365464597d0be1555b examples.py
++ce1c0ce833b964826043f437e960a2deb95452090b69f3fc59cb6c492b6fc358 examples.py
+ ebb0ba240cc87b4a6f1182fa0d3dd934e949ea227fbe02ed5c669afdd703cc0a effects.py
+ d8e1f4153b0cf76a4a830a5bc3a2c30f883a83d3128ebb0d987c5c1b9917fe37 runner_test.py
+ bf82a8e48fb8063fd9b4280f7bdabaa0eaa0638f2326101b28b6182c508e6ca3 model.py
