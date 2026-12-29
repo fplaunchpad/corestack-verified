@@ -20,7 +20,7 @@ Three general questions are left: votes (sections 2 and 3), steps (section 4) an
 ## 1. Numbers
 
 - Every input is a whole number, a word or `M`. Nothing is rounded: all answers are exact.
-- **Missing** is written `M`. It is a sign and no number, and no number may stand for it. A difference in section 4 can be -10^12.
+- **Missing** is written `M`. It is a sign and no number, and no number may stand for it. A difference in section 4 can be any whole number from -2 · 10^12 to 2 · 10^12.
 - A **label** and a **class** are whole numbers from 0 to 255. 0 is one like the others.
 - A **vote** is 1 for yes, 0 for no, or `M`.
 - **Figure**: a whole number from -10^12 to 10^12, or `M`.
@@ -68,7 +68,7 @@ A step can change the label. The steps are done in the order of the list, and ea
 - `start`: a label, or `M`.
 - Figures, 0 to 100.
 - Steps, 0 to 100. Each has
-  - `among`: 1 to 256 labels. One that is there twice means the same as once;
+  - `among`: 1 to 256 labels, each counted as it is given, so 257 are refused also when one is there twice. One that is there twice means the same as once;
   - `figure`: the place of a figure in the list;
   - `test`: `below` (figure < limit), `most` (≤), `above` (>), `least` (≥) or `equal` (=);
   - `limit`: a whole number from -10^12 to 10^12;
@@ -95,7 +95,7 @@ With state 1 or 2 the *distance* of the step is figure - `limit`. With any other
 
 - A *series* of n numbers, one for each date, n from 1 to 1,000. Each is from -1,000,000 to 1,000,000, or `M`.
 - *Centres*, 0 to 1,000. Each has a class and n numbers of the same range, or `M`.
-- `leave`: 0 to 256 classes. Centres of these classes are left out.
+- `leave`: 0 to 256 classes, each counted as it is given. Centres of these classes are left out.
 - `least`, from 1 to n: how many dates have to be known.
 
 **Rule.**
@@ -143,7 +143,7 @@ Rounding the two indices to a millionth moves no pixel to the other side of a li
 
 For a year before 2017 the code takes the figures of the year from July 2017 for 87 to 92, and those of the year itself for 93. That is entry 95, which is proved in `native/land_cover_years`.
 
-A step whose figure comes from an empty list of images gets `M`, and so does nothing. *Code*: the same.
+A figure from an empty list of images is `M`. The step then does what its `gap` says: with `stay` nothing, and with `drop`, as in step 1 of 88 and in 89, the label becomes `M`.
 
 > **CHOICE, the slope.** *Code*: 30 degrees. Its comment says 20 ([#919](https://github.com/fplaunchpad/core-stack-backend/issues/919)).
 >
@@ -191,7 +191,7 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 
 ## 8. Trees of a year
 
-**Input.** A year y from 2000 to 2199, which begins on 1 July. Four classes or `M`: `glc0` and `glc1`, of the product GLC-FCS30D for the calendar years y and y + 1; `world`, the most frequent class of Dynamic World from 1 July of y to 1 July of y + 1, by section 4 of rule_1.md with `tie` = `low`; `sat`, the class of IndiaSat for the year. `last`, `from_world` and `from_sat`, each from 2000 to 2200. `needs`: three numbers from 1 to 3. `bands` and `gap`, each `no`, `skip`, `sure` or `all`.
+**Input.** A year y from 2000 to 2199, which begins on 1 July. Four classes or `M`: `glc0` and `glc1`, of the product GLC-FCS30D for the calendar years y and y + 1; `world`, the most frequent class of Dynamic World from 1 July of y to 1 July of y + 1, with 30 June, by section 4 of rule_1.md with `tie` = `low` (the code of this entry has that day, and the code of section 6 has not); `sat`, the class of IndiaSat for the year. `last`, `from_world` and `from_sat`, each from 2000 to 2200. `needs`: three numbers from 1 to 3. `bands` and `gap`, each `no`, `skip`, `sure` or `all`.
 
 **Rule.**
 
