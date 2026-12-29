@@ -411,7 +411,7 @@ A question is refused as a whole, with the first reason that holds, and gives no
 2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y`, the number of `sums` and the number of columns in each of them, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
 3. *Range*: a cell whose reason is not from 0 to 5; an absent list of the kind `any` whose reason is not from 1 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
 
-In section 15 an argument is also `how`, with `c`, `gaps`, `scale` and `crit`, and a known y below 0. `R` and `n` are lengths. In section 16 `table` is an argument, the number of names and of the characters of a name are lengths, and *Range* is a character outside its range or an absent name whose reason is not from 1 to 5. In section 17 `W`, `Y` and the characters of a name are lengths. `w` is from 1 to `W`, and the ranges are those that the entry gives to its arguments and cells. All cells are looked at. A step refuses nothing.
+In section 15 an argument is also `how`, with `c`, `gaps`, `scale` and `crit`, a `c` of 2 with one of the last three of `how`, and a y below 0, whatever its reason. `R` and `n` are lengths. In section 16 `table` is an argument, the number of names and of the characters of a name are lengths, and *Range* is a character outside its range or an absent name whose reason is not from 1 to 5. In section 17 `W`, `Y` and the characters of a name are lengths, so `Y` = 1 for an entry without years is *Size*. `w` is from 1 to `W`, so with `W` = 0 it is *Argument* first, and the ranges are those that the entry gives to its arguments and cells. All cells are looked at. A step refuses nothing.
 
 A line of a wrong form is no question and has no answer here: a year without its four cells, watersheds with different numbers of columns or years, a watershed whose number of figures is not `F`. So is an entry of section 17 that has no table there, and in section 15 a `c` other than 1 and 2, as nobody can say then what the cells are. With `F` = 0 in section 12 a condition is *Argument*, as it can name no figure, and without a condition the question is *Size*.
 
@@ -595,7 +595,7 @@ All shares are in ten-thousandths of a percent. So the shares of rabi and zaid n
 | Arguments | `gaps`; `low` and `high`, shares from 0 to 1,000,000; `c` and `d` for the quorum c / d, as in section 3 |
 | Once | land that was cropped in any year, an area |
 | Each year | land with one crop, with two and with three, three areas |
-| Steps | for each year the watersheds with all four known are used, and the areas of a crop are divided by the land (15, `ratio`); the rest of the land (8); for each watershed the mean land with two crops in its land (15, `ratio`); its class: 1 when this is at most `low`, else 3 when it is at least `high`, else 2; how many are in each class, and whether they are at least c / d of those with a known class (3, `at_least`) |
+| Steps | for each year the areas of a crop divided by the land, over the watersheds; `skip` leaves out a watershed when one of the four is missing, and with `strict` the shares are missing (15, `ratio`); the rest of the land (8); for each watershed the mean land with two crops in its land (15, `ratio`), exact; its class: 1 when this is at most `low`, else 3 when it is at least `high`, else 2; how many are in each class, and whether they are at least c / d of those with a known class (3, `at_least`) |
 | Final | the class of the group: the smallest one that is enough, 0 when none is |
 | Then | how many are in class 1, 2 and 3, three numbers; for each year the share of one, two and three crops and of the rest; for each watershed its class |
 
@@ -607,7 +607,7 @@ The class of the group names the classes of the watersheds. A year names watersh
 |---|---|
 | Arguments | `trees`, `shrubs`, `farms`, three limits from 0 to 1,000,000 |
 | Once | shares of trees and of shrubs on the slopes, then of land with one, two and three crops on the plains |
-| Steps | the three crops added (15, `total`, `strict`); each of the three shares `>` its limit (12) |
+| Steps | the three crops added (15, `total`, `strict`); each of the three shares `>` its limit (12, `open`) |
 | Final, for each watershed | trees, shrubs and farms above their limit, 1 or 0 each |
 | Then, for each watershed | the sum of the crops |
 

@@ -72,3 +72,63 @@ Two answers are found in another way too: the compactness with the two sides of 
 ## What a comparison with this program cannot show
 
 That the rule is right, or that it says what CoRE Stack does. If the words are wrong, two programs that follow them agree. If both writers misread a sentence in the same way, they agree too. Where a point of the first list is read in another way the two programs differ, and then the words have to be settled, not only the programs.
+
+## Sections 15, 16 and 17: rows of figures, names of classes, and entries from their data
+
+Written later than the program above, from the words of sections 15 to 17, of 1, 2 and 13, and of section 5 of `experiments/coverage/report_indicators/rule_1.md`. The proof of the same words, its code and the reviews were not opened.
+
+- `rule_1_entries.py`: `answer(question)`. It calls `rule_1.py` for the steps of sections 3, 7, 8, 9, 10 and 11. The final figures of each entry are worked out by the steps, and again from the data in one formula. `Different` is raised when the two are not the same, and `answer(question, check=False)` leaves the second way out, to try planted mistakes. The other figures (`then`), `rows` and `names` are worked out once.
+- `examples_1_entries.py`: all worked examples from 15.1 to 17.13 (47 checks), 77 checks of other sentences, most of them on what is refused, and 43 worked out by hand. All agree. It takes 2 seconds and 0.3 GB, for rows and lists at the limits of size.
+- `made_up_1_entries.py [SEED [COUNT [KIND ...]]]`: made-up questions, how often each case occurs, and an error when one occurs less than 20 times in 2,000. With `--write` a line of JSON for each question: `kind`, `question`, `answer`, `cases`. A comparison can import `questions(kind, seed, count, answer=None)`, which gives (question, answer, names of cases). The kinds are `rows`, `names`, `e298`, `e300`, `e304`, `e305`, `e306`, `e307`, `e308`, `e311`, `e312`, `e313` and `e316`. 2,000 questions take 0.1 to 1.6 seconds for a kind.
+
+### Form of the questions and answers
+
+`M` is `"M"`. A cell is `[value, reason]`. Text arguments are the words in `code letters`. A refused question has the answer `{"refused": "Argument"}`, `"Size"` or `"Range"`.
+
+**Section 15.** `{"question": "rows", "c": 1, "how": "mean", "gaps": "skip", "scale": 1, "crit": 384145882, "rows": [[[[1, 0]], [["M", 4]]]]}`. A row is a list of entries, an entry a list of `c` cells, x before y. The answer has for each row `[R, reason, A, B, reason, k]`: here `[[1, 0, 1, 1, 0, 1]]`. A missing figure is `["M", 4, "M", "M", 4, 0]`.
+
+**Section 16.** `{"question": "names", "table": "aquifer", "names": [[72, 97], 2]}`. A name is the list of its characters, or the reason alone when it is absent. The answer has for each name `[code, reason, code, 1, reason]`, or `["M", reason, "M", "M", reason]`.
+
+**Section 17.** `{"question": "e316", "Y": 5, "gaps": ..., "crit": ..., "unknown": ..., "c": 30, "d": 100, "cells": [[...], ...]}`. The arguments have the names of the table of the entry, and `cells` has one flat list for each watershed: the cells that it has once, then year by year those of the year, in the order of the table. `W` is the length of `cells`. An entry without yearly cells has `"Y": 0`. For `e311` there is also `"names": [[aquifer, class], ...]`, each as in section 16. The answer is `{"final": [...], "then": [...]}`. A figure is `[value, reason]`, in `final` of `e308` `[value, reason, years that it uses]`, and what the words call a number is the number alone.
+
+| | `final` | `then` |
+|---|---|---|
+| `e307` | for each watershed its state | for each watershed `[total, mean, trend, k]` |
+| `e305` | `[how many are above least, share]` | `[known areas, falling, known trends, [trend of each body]]` |
+| `e311` | `[area, share]` | for each watershed `[state, extraction, class, trend]` |
+| `e316` | `[area, share]` | for each watershed `[state, mean of the ratios, trend]` |
+| `e308` | for each watershed `[drought years, other years]`, each `[how many, mean rain, mean change, sign, part]` | for each watershed the years in no group |
+| `e306` | `[year, surface, share, rabi, zaid]` | for each year `[kharif, rabi, zaid]` |
+| `e304` | `[class of the group]` | `[in class 1, in 2, in 3, [for each year [one, two, three, rest]], [class of each watershed]]` |
+| `e300` | for each watershed `[trees, shrubs, farms]` | for each watershed the sum of the crops |
+| `e312` | for each watershed and in it for each year `[weeks, drought year]` | empty |
+| `e313` | `[code, five means]` | `[how many have it, known codes]` |
+| `e298` | `[differ]` | `[largest, second, how many, the same three of the means, five means]` |
+
+Read from left to right without the brackets, `final` and then `then` are the numbers in the order of the words. What the words do not describe, such as a watershed with a cell too few, another argument, or an entry with no table, is a `ValueError`.
+
+### Where the words are open or do not fit
+
+The rule has been changed since to say what was read here.
+
+"Read" is what this program does. The words of the first two have to be settled. The others are read in the way that seems the only one meant.
+
+1. **The class of a watershed in 304: exact or rounded.** Section 17 says that a figure of a step "goes on as an exact fraction where that is written, and otherwise as it is given out". It is written for 316, and not for 304. Section 1 says that "a comparison uses the exact numbers and never the rounded ones". Read: exact, by section 1. Smallest case: one watershed, one year, land 200,003, two crops 60,001, the usual limits. The share is above 30 percent and is rounded to 300,000: class 2, and class 1 with the rounded one. Better: "for each watershed the mean land with two crops in its land (15, `ratio`), exact".
+2. **A y below 0 with a reason** (section 15), such as `[-1, 4]`. Section 2: "a value that is a number is *known*". Then it is a known y below 0, *Argument*. When known means reason 0, it is *Range*. Read: *Argument*. Better: "a y with a value below 0, whatever its reason". The case has the name `a y of -1 with a reason`.
+3. **`c` = 2 with `frequent`, `trend` or `level`.** "The last three of `how` are only for `c` = 1", but nothing says how it is refused. Read: *Argument*.
+4. **`unknown` in 300.** Its step is a condition of section 12, which has the argument `unknown`, and the entry names none. Read: `open`, as example 17.10 has it.
+5. **`W` = 0 in 306 and 298.** Said for section 11 only: *Argument*, as no `w` is from 1 to 0. Read: the same. All other entries: *Size*.
+6. **`Y` = 1 for 298, 300 and 313, and `Y` = 0 for the others.** Read: *Size*, as `Y` is a length.
+7. **`strict` in the years of 304.** "The watersheds with all four known are used" sounds like `skip`. Read: with `strict` one missing cell of the four of any watershed makes all four shares of the year missing, by "`gaps` holds in every step".
+8. **The rest of a year in 304** is cut at 0 in the sums of all watersheds, not in each one. Two with 10 of land, one with crops of 20 and one with none, have a rest of 0, and not of 500,000. Read so, as section 8 gets the sums. No example has it.
+9. **A quorum of 0 in 304** gives class 1, also when no watershed is in it. This follows from section 3.
+
+Points to know for a comparison: the share of 305 has a half only from 128 known trends on; weeks of 312 never end in a half; in 307 no cell is without effect, as each counts in `k`.
+
+### What the made-up questions reach
+
+Two of five are refused on purpose: each reason alone, each two of them and all three, each fault of each argument, size and cell, and each given reason with each word of the arguments. A fault in a cell without effect is made by trying that other cells in its place give the same answer. The others have each argument at each word and at its least and largest value; each cell missing with each reason, with `strict` and with `skip`; each cell at both ends of its range; `crit` at the border of a trend, one below and one above, with ties and without; each limit met exactly and missed by one unit; halves in each rounding that can have one; weights with a sum of 0; one watershed; one year. The seeds 1 to 9 reach each case 20 times and more. With seed 10 two of them occur 15 and 19 times.
+
+Some 60 mistakes were planted by hand in copies in memory, and each that can change an answer is seen by 20 or more of 2,000 questions of its kind.
+
+Not reached: 1,000,000 rows, 1,000,000 entries and 100,000 watersheds or names (only in the examples, where the rows are the same one many times over); more than some ten watersheds, but for 128 bodies; data like real data; two divergences closer to a limit than one unit of `limit`; two faults with one reason, but by luck.
