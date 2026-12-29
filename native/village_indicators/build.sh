@@ -30,6 +30,9 @@ done <<END
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
+# The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
+where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
+[ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
@@ -61,6 +64,9 @@ for m in $(grep -v / village_indicators/order.txt) run; do f=village_indicators/
 # What an allowed step says rests on the types in front of it, so the files that come from native/zones have a checksum too.
 shared_sum=$(for m in $(grep '^zones/' village_indicators/order.txt); do cat $m.ml; done | shasum -a 256)
 [ "${shared_sum%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
+# No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
+run_sum=$(shasum -a 256 village_indicators/run.ml)
+[ "${run_sum%% *}" = 8573d3171103c1105b6a505711ca0ead66d60d43ad467b6e3032aa61ba417565 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_indicators/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -768,17 +774,17 @@ let rec (lines_fine @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s |
   if n <= 0Z then () else lines_fine k f e (n - 1Z)
 [@@decreases if n < 0Z then 0Z else n]
 
-(* A layer of [n] such lines. *)
-let[@def] layer_words (f : t) (e : t) (n : t) (rest : word list) : word list = Some 1Z :: Some n :: lines_words f e n rest
-let[@def] same_layer (f : t) (e : t) (n : t) : layer = Lines (same_lines f e n)
-let (layer_reads @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s | _ -> true}) (f : t) (e : {e : t | 0Z <= e && e <= 1_000Z}) (n : {n : t | 0Z <= n && n <= 10_000_000Z}) (rest : word list) :
+(* A layer of [n] such lines, or for an [n] below 0 an absent one. *)
+let[@def] layer_words (f : t) (e : t) (n : t) (rest : word list) : word list = if n < 0Z then Some 0Z :: rest else Some 1Z :: Some n :: lines_words f e n rest
+let[@def] same_layer (f : t) (e : t) (n : t) : layer = if n < 0Z then Absent else Lines (same_lines f e n)
+let (layer_reads @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s | _ -> true}) (f : t) (e : {e : t | 0Z <= e && e <= 1_000Z}) (n : {n : t | -1Z <= n && n <= 10_000_000Z}) (rest : word list) :
     {u : unit | let x = same_layer f e n in layer_of f (layer_words f e n rest) === Layer (x, rest) && layer_small x && layer_right k x && (match rest with [] -> last_layer f (layer_words f e n rest) === Some x | _ -> true)} =
-  layer_words_def f e n rest; same_layer_def f e n; layer_of_def f (layer_words f e n rest); lines_read f e n rest; lines_fine k f e n; layer_small_def (same_layer f e n); layer_right_def k (same_layer f e n); last_layer_def f (layer_words f e n rest)
+  layer_words_def f e n rest; same_layer_def f e n; layer_of_def f (layer_words f e n rest); (if n < 0Z then () else begin lines_read f e n rest; lines_fine k f e n end); layer_small_def (same_layer f e n); layer_right_def k (same_layer f e n); last_layer_def f (layer_words f e n rest)
 
 (* {1 The four sections} *)
 
 let[@def transparent] zero_or_1 (v : t) : bool = v = 0Z || v = 1Z
-let[@def transparent] most (n : t) : bool = 0Z <= n && n <= 10_000_000Z
+let[@def transparent] most (n : t) : bool = -1Z <= n && n <= 10_000_000Z
 let[@def] words_3 (of_ : t) (over : t) (gaps : t) (w : t) (q : t) (e : t) (a : t) (b : t) (c : t) (d : t) : word list =
   Some 3Z :: Some of_ :: Some over :: Some gaps :: Some w :: Some q :: one_words q (layer_words (-1Z) e a (layer_words 4Z 0Z b (layer_words 2Z 0Z c (layer_words 1Z 0Z d []))))
 let (met_3 @ total) (of_ : {v : t | zero_or_1 v}) (over : {v : t | zero_or_1 v}) (gaps : {v : t | zero_or_1 v}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (q : {q : t | 1Z <= q}) (e : {e : t | 0Z <= e && e <= 1_000Z})
@@ -796,6 +802,27 @@ let (met_4 @ total) (s : {s : t | 1Z <= s && s <= 1_000Z}) (w : {w : t | 1Z <= w
   let x = { s; w; odd_w = false; layer = same_layer 2Z 0Z n } in let r = layer_words 2Z 0Z n [] in
   layer_reads (Kinds s) 2Z 0Z n []; words_4_def s w n; read_def (words_4 s w n); read_features_def (Some s :: Some w :: r); number_def (Some s); number_def (Some w); is_odd_def (Some w);
   refusal_def (Features x); from_to_def 0Z s 1_000Z; from_to_def 1Z w 100_000Z
+(* With any [S], and with one of 0, for which no sector is allowed: each line has none. An [n] below 0 is an absent layer again. *)
+let[@def] none_line (u : unit) : line = { key = 1Z; fields = [ Num 1Z; Blank ]; odd = false }
+let[@def] rec none_lines (n : t) : line list = if n <= 0Z then [] else none_line () :: none_lines (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+let[@def] rec none_words (n : t) : word list = if n <= 0Z then [] else Some 1Z :: Some 1Z :: Some (m ()) :: none_words (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+let rec (none_read @ total) (s : t) (n : {n : t | 0Z <= n}) : {u : unit | let l = none_lines n in lines_of 2Z n (none_words n) === Lines_of (l, []) && how_many l = n && lines_short l && lines_right (Kinds s) l} =
+  let l = none_lines n in let r = none_words (n - 1Z) in let a : word list = [ Some 1Z; Some (m ()) ] in let b : word list = [ Some (m ()) ] in
+  none_lines_def n; none_words_def n; lines_of_def 2Z n (none_words n); how_many_def l; lines_short_def l; lines_right_def (Kinds s) l; none_line_def ();
+  if n = 0Z then () else begin
+    none_read s (n - 1Z); line_of_def 2Z (none_words n); split_def 2Z (Some 1Z :: Some (m ()) :: r); split_def 1Z (Some (m ()) :: r); split_def 0Z r;
+    number_def (Some 1Z); number_def (Some (m ())); is_odd_def (Some 1Z); is_odd_def (Some (m ())); some_odd_def a; some_odd_def b; some_odd_def []; values_of_def a; values_of_def b; values_of_def []; value_of_def (Some 1Z); value_of_def (Some (m ()));
+    let x = Num 1Z in values_short_def [ x; Blank ]; values_short_def [ Blank ]; values_short_def []; value_short_def x; value_short_def Blank;
+    values_right_def (Kinds s) 0Z [ x; Blank ]; values_right_def (Kinds s) 1Z [ Blank ]; values_right_def (Kinds s) 2Z []; value_right_def (Kinds s) 0Z x; value_right_def (Kinds s) 1Z Blank; from_to_def 0Z 1Z 1Z end
+[@@decreases n]
+let[@def] words_4_none (s : t) (w : t) (n : t) : word list = Some 4Z :: Some s :: Some w :: (if n < 0Z then [ Some 0Z ] else Some 1Z :: Some n :: none_words n)
+let (met_4_none @ total) (s : {s : t | 0Z <= s && s <= 1_000Z}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (n : {n : t | most n}) :
+    {u : unit | let x = { s; w; odd_w = false; layer = (if n < 0Z then Absent else Lines (none_lines n)) } in read (words_4_none s w n) === Some (Features x) && refusal (Features x) = 0Z} =
+  let y = if n < 0Z then Absent else Lines (none_lines n) in let x = { s; w; odd_w = false; layer = y } in let r : word list = if n < 0Z then [ Some 0Z ] else Some 1Z :: Some n :: none_words n in
+  (if n < 0Z then () else none_read s n); number_def (Some 0Z); number_def (Some n); is_odd_def (Some 0Z); layer_of_def 2Z r; last_layer_def 2Z r; layer_small_def y; layer_right_def (Kinds s) y; words_4_none_def s w n; read_def (words_4_none s w n); read_features_def (Some s :: Some w :: r); number_def (Some s); number_def (Some w); is_odd_def (Some w);
+  refusal_def (Features x); from_to_def 0Z s 1_000Z; from_to_def 1Z w 100_000Z
 let[@def] words_5 (gaps : t) (weigh : t) (w : t) (a : t) (b : t) : word list = Some 5Z :: Some gaps :: Some weigh :: Some w :: layer_words 3Z 0Z a (layer_words 1Z 0Z b [])
 let (met_5 @ total) (gaps : {v : t | zero_or_1 v}) (weigh : {v : t | zero_or_1 v}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (a : {n : t | most n}) (b : {n : t | most n}) :
     {u : unit | let x = { gaps; weigh; w; odd_w = false; heights = same_layer 3Z 0Z a; areas = same_layer 1Z 0Z b } in read (words_5 gaps weigh w a b) === Some (Heights x) && refusal (Heights x) = 0Z} =
@@ -803,7 +830,7 @@ let (met_5 @ total) (gaps : {v : t | zero_or_1 v}) (weigh : {v : t | zero_or_1 v
   layer_reads Areas 1Z 0Z b []; layer_reads Height 3Z 0Z a r; words_5_def gaps weigh w a b; read_def (words_5 gaps weigh w a b); read_heights_def (Some gaps :: Some weigh :: Some w :: layer_words 3Z 0Z a r);
   number_def (Some gaps); number_def (Some weigh); number_def (Some w); is_odd_def (Some w); refusal_def (Heights x); zero_or_one_def gaps; zero_or_one_def weigh; from_to_def 1Z w 100_000Z
 let[@def] words_6 (n : t) (a : t) : word list = Some 6Z :: Some n :: one_words n (Some a :: lines_words 1Z 0Z a [])
-let (met_6 @ total) (n : {n : t | most n}) (a : {n : t | most n}) :
+let (met_6 @ total) (n : {n : t | 0Z <= n && n <= 10_000_000Z}) (a : {n : t | 0Z <= n && n <= 10_000_000Z}) :
     {u : unit | let x = { ours = ones n; odd = false; source = same_lines 1Z 0Z a } in read (words_6 n a) === Some (Panchayats x) && refusal (Panchayats x) = 0Z} =
   let x = { ours = ones n; odd = false; source = same_lines 1Z 0Z a } in let r = Some a :: lines_words 1Z 0Z a [] in
   ones_read n r; lines_read 1Z 0Z a []; lines_fine Lists 1Z 0Z a; words_6_def n a; read_def (words_6 n a); read_panchayats_def (Some n :: one_words n r); refusal_def (Panchayats x)

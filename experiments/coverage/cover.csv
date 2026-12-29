@@ -274,10 +274,10 @@ number,id,area,status,pipeline,needs,only_earth_engine
 272,nrega-share-by-category,reports: indicators,proved,C,partly,0
 273,cropping-degradation-area,reports: indicators,proved,report_indicators,more general,0
 274,tree-cover-change-indicators,reports: indicators,proved,report_indicators,more general,0
-275,village-to-mws-distance-score,reports: indicators,open,,partly,0
+275,village-to-mws-distance-score,reports: indicators,proved,village_indicators,partly,0
 276,class-code-lookup,reports: indicators,proved,report_indicators,more general,0
-277,presence-flags,reports: indicators,open,,absent,0
-278,relief-and-relative-elevation,reports: indicators,open,,more general,0
+277,presence-flags,reports: indicators,proved,village_indicators,absent,0
+278,relief-and-relative-elevation,reports: indicators,proved,village_indicators,more general,0
 279,mean-landcover-percent,reports: indicators,proved,report_indicators,more general,0
 280,upstream-count-and-fire,reports: indicators,proved,report_indicators,absent,0
 281,low-nutrient-area,reports: indicators,proved,report_indicators,partly,0
@@ -292,7 +292,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 290,cropping-intensity-sheet,reports: indicators,proved,report_indicators,more general,0
 291,drought-label-counts,reports: indicators,proved,report_indicators,more general,0
 292,seasonal-hydrology-sums,reports: indicators,partly,,more general,0
-293,village-gp-assignment,reports: indicators,open,,absent,0
+293,village-gp-assignment,reports: indicators,proved,village_indicators,absent,0
 294,river-length-and-area,reports: text,open,,absent,0
 295,position-in-region,reports: text,open,,absent,0
 296,osm-buffer-and-top-waterbodies,reports: text,open,,partly,0

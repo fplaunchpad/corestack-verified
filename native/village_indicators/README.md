@@ -89,7 +89,7 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. Also the ways to cut an input into lines and a line into words are the only ones (`no_other_lines`, `no_other_words`).
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each word of the second statement, of the definition and of the laws on missing values. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too. A law can also say less through its premise or through a type. So `premises.ml` proves that accepted questions of each section exist for every choice and every `W` and `S` of the rule, with up to 10,000,000 lines in each layer, 1,000 entries in each list and any number of watersheds that are asked for; their keys and values are all 1. And the last part of `contract.ml` makes a thing of each type that a law ranges over from any parts, and names all forms of those with several.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each word of the second statement, of the definition and of the laws on missing values. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too. A law can also say less through its premise or through a type. So `premises.ml` proves that accepted questions of each section exist for every choice, every `W` from 1 to 100,000 and every `S` from 0 to 1,000, with each layer absent or with 0 to 10,000,000 lines, 0 to 1,000 entries in each list and any number of watersheds that are asked for; their keys and values are all 1. In one of the two families for section 4 no line has a sector, as with an `S` of 0 none is allowed; in the other each has sector 1, and `S` is 1 or more. And the last part of `contract.ml` makes a thing of each type that a law ranges over from any parts, and names all forms of those with several.
 
 **Limits**, written out in `build.sh` from the rule, of the definition: which of the reasons 11 to 13 refuses a question and in which order (`refused`); the sizes, for each layer of each section (`sizes_are`); the range of each field (`ranges_are`); that each line and field is held to it (`ranges_hold`). Which lines are no question stands in `is_question` and the words under it in `words.ml`.
 
@@ -99,9 +99,22 @@ This does not say that the one answer is the right one. Where both statements an
 
 ## Tested only
 
-- [run.ml](run.ml): `runner_test.py`, 382 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, full or not read, a reader of OUT that goes away, links, IN or OUT named `-`, signals while it waits for IN, a file for which there is no memory, a full stack, files of 4,096, 65,536, 131,072 and 1,048,576 characters, a last line of blanks, and each of the 256 bytes in three places of a line. The largest IN has 260,000,000 characters, the largest OUT 260,000,000 in 130,000,000 lines, and the longest single answer 48,888,901. A fault that shows only above these is not found. A single answer of 250,000,000 characters takes more than 3 GB, so none was asked for.
+- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 471 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, full or not read, a reader of OUT that goes away, links, IN or OUT named `-`, signals while it waits for IN, a file for which there is no memory, a full stack, files of 4,096, 65,536, 131,072 and 1,048,576 characters, a last line of blanks, a byte order mark, each of the 256 bytes in three places of a line, 41 names for IN and for OUT, such as `d.csv`, with commas and other signs between the numbers, an empty environment, and each word that stands in the program as the name of a setting, with four values. A fault that shows only for other sizes, names, settings or contents is not found.
+- The largest inputs that were run, beside the limits that are proved only:
+
+| | Run | Limit |
+|---|---|---|
+| characters of IN | 600,000,000 (604 MB of memory) | none in the rule |
+| lines of IN | 200,000,000, with an OUT of 400,000,000 characters (1.2 GB) | none |
+| one answer | 61,388,901 characters, of 2,500,000 villages (2.2 GB). One of 250,000,000 needs more than 3 GB | none |
+| lines of one layer | 1,000,001, of each | 10,000,000, proved |
+| villages of ours in section 6 | 2,500,000 | 10,000,000, proved |
+| villages of one list | 1,000 and 1,001 | 1,000 |
+| `W` and `S` | 100,000 and 100,001; 1,000 and 1,001 | 100,000 and 1,000 |
+| watersheds asked for in one question | 200,001 in the tests, 1,000,001 by hand | none |
+
 - Stack and memory, of which the proofs say nothing.
-- `examples.py`: 2,987 questions, with all examples of the rule. The answers were worked out by hand from its words, or for tables of cases written down from them. They stand at the limits but that of 10,000,000 lines and on both sides, though not in each field, line and entry; in keys, values and lists that play no part in the answer; for each pair of neighbouring reasons in one question; with each layer missing and the others there, and there alone. Of some at a limit it is only checked that they are accepted. Numbers that other programs take for a mark, such as -1, -9999 and 65535, stand for villages and panchayats and, where the range allows them, for values. Layers, and the lists of section 6, with 100,001 and 1,000,001 lines are asked for, and 100,001 and 200,001 watersheds in one question of section 3.
+- `examples.py`: 3,259 questions, with all examples of the rule. The answers were worked out by hand from its words, or for tables of cases written down from them. They stand at the limits but that of 10,000,000 lines and on both sides, though not in each field, line and entry; in keys, values and lists that play no part in the answer; for each pair of neighbouring reasons in one question; with three and four lines of one key in which the first value comes again behind another one, in each field that is compared; with each layer missing and the others there, and there alone. Of some at a limit it is only checked that they are accepted. Numbers that other programs take for a mark, such as -1, -9999 and 65535, stand for villages and panchayats and, where the range allows them, for values. Layers, and the lists of section 6, with 100,001 and 1,000,001 lines are asked for, and 100,001 and 200,001 watersheds in one question of section 3.
 - `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each number of 8 questions alone. Every one leads to another answer but those listed there with the reason.
 - `breaks.py` plants mistakes:
@@ -109,12 +122,12 @@ This does not say that the one answer is the right one. Where both statements an
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, most of them in the code too | 100 | a law, in Vox |
-| in the code alone | 23 | the contract of the code, in Vox |
+| in the code alone | 24 | the contract of the code, in Vox |
 | in the second statement, which then says less | 29 | a law, in Vox |
 | in the definition, the second statement and the laws alike | 14 | the words that `build.sh` writes out, in Vox, and `examples.py` 13 of them. The other is a limit whose question takes more than 3 GB |
-| in `run.ml` | 46 | `runner_test.py` |
-| in a program built without the laws | 30 | the test that is named |
-| steps on trust, laws that are not total or say less, an emptied second statement, files left out, links, names in other letters, a changed shared file, structures that are opened, names given twice or hidden, types with a condition, another compiler, solver or interpreter | 60 | `build.sh` |
+| in `run.ml` | 54 | `runner_test.py` |
+| in a program built without the laws | 31 | the test that is named |
+| steps on trust, laws that are not total or say less, an emptied second statement, files left out, links, names in other letters, a changed shared file, structures that are opened, names given twice or hidden, types with a condition, another `run.ml`, another compiler, library, solver or interpreter | 62 | `build.sh` |
 
 Five changes that are no mistake are accepted. Twenty-one more runs show that these change nothing, and that all but the words at the end would without the lines of `build.sh` for it: the cache of Vox, another library of OCaml, an old compiled file, `CDPATH`, another `python3` in the `PATH`, `BASH_ENV`, functions in the settings, a compiler whose name ends with a blank, a compiled file in the place of `model.py`, and words that could be meant to skip the new start. That a proof fails does not show that the law is false.
 
@@ -122,7 +135,9 @@ Five changes that are no mistake are accepted. Twenty-one more runs show that th
 
 - [against_reference.py](against_reference.py) asks a [second program](../../reference/report_indicators/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number and reason: about 29,000 questions, no difference. It sees all of 32 mistakes planted in a copy of the second program.
 
-**The first review**, of version 1, found no wrong answer in the program, and none of its 40 changes to statements was accepted. Of its 20 changes to the code, six in `run.ml` were found by no test. A step on trust in `native/zones` passed when that folder was a link, and so did a step at the start inside `open struct ... end`. No example showed five mistakes: four in what is looked at though it plays no part, and one in a single value. Many lines of one village took long. All of these are planted in `breaks.py` or asked in the tests. The repair has not been reviewed.
+**The first review**, of version 1, found no wrong answer in the program, and none of its 40 changes to statements was accepted. Of its 20 changes to the code, six in `run.ml` were found by no test. A step on trust in `native/zones` passed when that folder was a link, and so did a step at the start inside `open struct ... end`. No example showed five mistakes: four in what is looked at though it plays no part, and one in a single value. Many lines of one village took long. All of these are planted in `breaks.py` or asked in the tests.
+
+**The second review**, of version 2, found no wrong answer, and none of its 40 changes to statements was accepted. Four changes to `run.ml` passed: an input and an output cut above 270,000,000 characters, an answer of 60,000,000 characters or more left out, and the first line of a file named `.csv` passed over. A mistake in the code that three lines of one key would show was stopped by the proof but by no example. The README said that accepted questions exist for every `S`, and the proof began at 1. All of these are repaired, and the five mistakes are planted in `breaks.py`. This repair has not been reviewed.
 
 It has seen no real figures of a tehsil.
 
@@ -157,7 +172,8 @@ Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`
 - `marks.py` finds a function that is not total, something that runs at the start, also in a structure that is opened or included, or a name that is given twice or hides another.
 - What is written out in `build.sh` does not follow from the laws and the definition of each word.
 - A path has a blank or another unusual sign, or `order.txt` has other files than `build.sh`.
-- The compiler, `areas/voxc` or Z3 has another checksum, or another interpreter is asked for.
+- `run.ml` has another checksum than the text that was read.
+- The compiler, its library and runtime, `areas/voxc` or Z3 has another checksum, or another interpreter is asked for.
 
 `OTHER_VOX=1` allows the last of these, and the last line then says so. The folder of the build is made new each time. It starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`. A `BASH_ENV` can still end a `bash build.sh` before its first line. Called by its name it does not read it.
 

@@ -272,6 +272,17 @@ for v in (5, 1, 999):
             ok(f'ours is {n}', s6([a], [(b, 6), (a, 7)]), *a6([(1, a, 7)])); ok(f'ours has no line, {n}', s6([a], [(b, 6)]), *a6([(3, a, M)])); ok(f'added is {n}', s6([a], [(a, 7), (b, 7), (b, 6)]), *a6(sorted([(1, a, 7), (2, b, 7)], key=lambda r: r[1]))); ok(f'the panchayats are {n}', s6([1000], [(1000, a), (2000, b)]), *a6([(1, 1000, a)])); ok(f'two for one of {n}', s6([a, b], [(a, 7), (b, 8), (a, 7)]), *a6([(1, a, 7), (1, b, 8)]))
             if a == v: ok(f'a height of {n}', s5([(b, 1, 2, 9), (a, 1, 2, 3)], w=1000), M, 2, 1, 1000, *(x for k in range(1, 1001) for x in ((1, 0, M, 2) if k == a else (M, 2, M, 2)))); ok(f'the source of the mean, {n}', s5([(b, 1, 2, 9), (a, 1, 2, 3)], w=1000, gaps=SKIP), 3, 0, 1, 1000, *(x for k in range(1, 1001) for x in ((1, 0, 0, 0) if k == a else (M, 2, M, 2))))
 
+# {1 Three lines and more of one key}  The first value comes again behind another one, which can be a blank, in each field of each layer.
+for k in ((0, 1, 0), (0, 0, 1), (0, 1, 1), (1, 0, 1), (0, 1, 0, 0), (0, 1, 2, 0), (0, 0, 1, 0), (0, 0, 0)):
+    differ = 3 if len(set(k)) > 1 else 0
+    for x in ((5, 6, 7), (4, M, 7), (M, 8, 6)):
+        l = [x[j] for j in k]; why = differ or (4 if l[0] is M else 0); v = lambda n: M if why else n; n = f'{l}'; one = 0 if why else 1
+        for f in range(4): part(f'distances, field {f}, {n}', COOP if f == 3 else BANK, s3(V(11), [(11, *(u if g == f else 0 for g in range(4))) for u in l]), v(l[0]), why, one, 1)
+        for f in range(2): part(f'animals, field {f}, {n}', ANIMALS, s3(V(11), None, [(11, u, 1) if f == 0 else (11, 1, u) for u in l]), v(3 * l[0] + 1 if f == 0 else 3 + l[0]), why, one, 1)
+        part(f'people, {n}', GROUPS, s3(V(11), None, None, [(11, u) for u in l]), v(l[0]), why, one, 1); ok(f'means, {n}', s5([(1, 0, 0, u) for u in l], w=1), v(l[0]), why, one, 1, 0, 0, M if why else 0, why)
+        ok(f'hi, {n}', s5([(1, 0, u, 1) for u in l], w=1), 1, 0, 1, 1, v(l[0]), why, 0, 0); ok(f'lo, {n}', s5([(1, u, 1000, 1) for u in l], w=1), 1, 0, 1, 1, v(1000 - l[0]), why, 0, 0); ok(f'areas, {n}', s5([(1, 0, 0, 9)], [(1, u) for u in l], AREA, w=1), v(9), why, one, 1, 0, 0, M if why else 0, why)
+    lists = [(1, ((11,), (12,), M)[j]) for j in k]; part(f'lists, {k}', GROUPS, s3(lists, None, None, [(11, 1), (12, 2)]), *((M, 3, 0, 0) if differ else (1, 0, 1, 1)))
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='village-indicators-') as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_bytes('\n'.join(l for _, l, _ in E).encode())
