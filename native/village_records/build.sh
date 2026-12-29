@@ -30,6 +30,9 @@ done <<END
 3bcd5797c58f2764e089b9e9e458c70ab834b3b605b0a042327acf7d993a4d3f $native/areas/voxc
 537a502af2f4013a8e887beebe525a0dae84918a61ff545991e36dfda07ed6d7 $(command -v z3 || echo z3)
 END
+# The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
+where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
+[ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
@@ -61,6 +64,9 @@ for m in $(grep -v / village_records/order.txt) run; do f=village_records/$m.ml
 # What an allowed step says rests on the types in front of it, so the files that come from native/zones have a checksum too.
 shared_sum=$(for m in $(grep '^zones/' village_records/order.txt); do cat $m.ml; done | shasum -a 256)
 [ "${shared_sum%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
+# No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
+run_sum=$(shasum -a 256 village_records/run.ml)
+[ "${run_sum%% *}" = 65435edbde35c239eec07c89cd19d31d75db960d9eb8a7f36c3b7e8eddffc384 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_records/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }

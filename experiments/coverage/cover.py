@@ -61,6 +61,7 @@ for i in '''terrain-slope-aspect site-property-summary profile-classes-to-codes 
 for i in '''ndvi-series-yearly-windows tehsil-gap-closing farm-duplicate-resolution crop-prediction-year-assignment farm-crop-per-year'''.split(): where[i] = ('proved', 'farm_crops')
 for i in '''aquifer-yield-lookup drainage-density attribute-rasterisation lithology-class recharge-potential clart-class'''.split(): where[i] = ('proved', 'recharge')
 for i in '''mws-pixel-membership mws-group-aggregates india-mask-buffer modis-tile-mosaic int16-quantisation'''.split(): where[i] = ('proved', 'drought_layers')
+for i in '''zone-and-watershed-selection elevation-statistics livestock-totals source-value-validation village-record-join group-overview-statistics'''.split(): where[i] = ('proved', 'village_records')
 PARTLY = {136, 140, 142, 235, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}

@@ -111,10 +111,10 @@ This does not say that the one answer is the right one. Where both statements an
 
 ## Tested only
 
-- [run.ml](run.ml): `runner_test.py`, 367 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, a reader of OUT that goes away, links, IN or OUT named `-`, signals, a full stack, 210,000,000 characters, an answer of 1,000,000 values, and each of the 256 bytes in three places of a line. A fault that shows only for other sizes would not be found.
+- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 455 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, a reader of OUT that goes away, links, IN or OUT named `-`, signals, a full stack, a file of 300,000,000 blanks (304 MB of memory), one of 130,000,000 empty lines with an answer of 260 MB (671 MB), an answer of 1,000,000 values, each of the 256 bytes in three places of a line, 41 names for IN and for OUT, such as `d.csv`, with commas and other signs between the numbers, an empty environment, and each word that stands in the program as the name of a setting, with four values. The tests would not find a fault that shows only for other sizes, names, settings or contents.
 - Stack and memory, of which the proofs say nothing. Memory that ends in the middle of the work, and a signal in the middle of writing OUT, were not tried.
 - **The limits of 10,000,000 lines and of 1,000,000,000 heights were never reached by a run.** They are proved. `BIG=1` asks for 10,000,001 rows and as many watersheds, takes more than 3 GB, and was not run. Lists of 1,000,001 were.
-- `examples.py`: 829 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at each limit and on both sides, for each pair of neighbouring reasons of a cell and of a refusal, in late fields and lines and in both tables; with each number of a village, a watershed or a list of heights missing alone beside one that has all, for each choice of the arguments: blank, and but for heights also by two lines that differ. Of some at a limit it is only checked that they are accepted. Others are signs that look like a hyphen, a space or a letter, and numbers that other programs take for a mark, such as -1 and -9999.
+- `examples.py`: 1,054 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at each limit and on both sides, for each pair of neighbouring reasons of a cell and of a refusal, in late fields and lines and in both tables; with each number of a village, a watershed or a list of heights missing alone beside one that has all, for each choice of the arguments: blank, and but for heights also by two lines that differ. Of some at a limit it is only checked that they are accepted. Others are signs that look like a hyphen, a space or a letter, and numbers that other programs take for a mark, such as -1 and -9999; names such as `NA` and `null`; villages such as 999999, twice; one known place among up to 20,001 and one missing among as many; and halves with divisors up to 100,000.
 - `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each number of 11 questions alone. Every one leads to another answer but those listed there with the reason, such as a line for another village. For 22 changes it says which numbers of the answer move, and that no other does.
 - `breaks.py` plants mistakes:
@@ -124,10 +124,10 @@ This does not say that the one answer is the right one. Where both statements an
 | in the definition, most of them in the code too | 82 | a law, in Vox |
 | in the code alone | 21 | the contract of the code, in Vox |
 | in the second statement, which then says less | 25 | a law, in Vox |
-| in the definition, the second statement and the laws alike | 16 | the words that `build.sh` writes out, in Vox, and `examples.py` 15 of them. The other is the limit of 10,000,000 lines |
-| in `run.ml` | 40 | `runner_test.py` |
+| in the definition, the second statement and the laws alike | 21 | the words that `build.sh` writes out, in Vox, and `examples.py` 20 of them. The other is the limit of 10,000,000 lines |
+| in `run.ml` | 46 | `runner_test.py` |
 | in a program built without the laws | 14 | the test that is named |
-| steps on trust, laws that are not total or say less, files left out, shared files that are changed, links, other names, names given twice or hidden, types with a condition, another compiler, solver or interpreter | 52 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, shared files that are changed, links, other names, names given twice or hidden, types with a condition, another `run.ml`, another compiler, library, solver or interpreter | 54 | `build.sh` |
 
 Three changes that are no mistake are accepted. Twenty-one more runs show that a setting of the caller, an old file or a planted compiled file changes nothing, and that all but one would without the lines of `build.sh` for it. That a proof fails does not show that the law is false.
 
@@ -136,6 +136,8 @@ Three changes that are no mistake are accepted. Twenty-one more runs show that a
 It has seen no real records of a tehsil.
 
 **The first review**, of version 1, found no wrong answer in the program. Of its 60 changes none was accepted with a wrong result. It showed that a false step in `native/zones` could pass the whole build in three ways: by a type in front of the step that is allowed, by a link in the place of the folder, and by the ending `.ML`. It also found that no example had a place without an index and with people, that many rows and lines of one village took long, and that a planted compiled file could stand for `examples.py`. All of these are planted in `breaks.py` or asked in `examples.py`.
+
+**The second review**, of version 2, found no wrong answer and no way past the proof. None of its 40 changes to statements was accepted. Five changes to `run.ml` passed: an input cut above 250 MB, an output cut above 200 MB, answers left out behind 150 MB, commas read as blanks in a file named `.csv`, and a setting that names another IN. Five changes made alike in the definition and both statements were stopped by `build.sh` but by no example. All ten are planted in `breaks.py`, and the tests and examples find them.
 
 ## How the rule was read
 
@@ -169,11 +171,12 @@ Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`
 - a file of the proof holds a module or a structure, opens anything but a file, has an attribute that is not known, or has the name of a module of the compiler;
 - `marks.py` finds a function that is not total, something that runs at the start, a name that is given twice in a file, or one that hides a name of a file that is opened, or of Bigint;
 - what is written out in `build.sh` does not follow;
-- a path has an unusual sign, or the compiler, `areas/voxc`, Z3 or the interpreter is not the known one. `OTHER_VOX=1` allows only this last, and the last line then says so.
+- `run.ml` has another checksum than the text that was read;
+- a path has an unusual sign, or the compiler, its library and runtime, `areas/voxc`, Z3 or the interpreter is not the known one. Known means: the checksum of the file `ocamlopt`, one of the compiled files of the standard library and the runtime, those of `voxc` and of the file `z3`, and for the interpreter only its place. The assembler, the linker and the libraries of the system are not compared. `OTHER_VOX=1` allows only this last, and the last line then says so.
 
 It makes its folder new, and starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`; no word skips that. The tests take no compiled file of Python that lies about.
 
-We know of no other way past these than a second statement, or a check, that is changed together with `build.sh`. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
+Two reviews found no way past these in version 2 but `run.ml`, which does not show that there is none. Who changes a second statement or a check together with `build.sh` passes. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
 
 ## Library and speed
 

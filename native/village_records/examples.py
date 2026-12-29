@@ -186,6 +186,27 @@ for v in SIGNS:
     cells(f'cell {v}', [[1, v]], [1], (0, v)); cells(f'{v} and M differ', [[1, v], [1, M]], [1], (0, DIFFER)); s5(f'entry {v}', None, None, [v], 1, 0, 0, 0, 0, 0); s5(f'the limits are {v}', v, v, [v, v - 1, v + 1], 0, 0, 0, 1, 1, 2)
     if -100_000 <= v <= 1_000_000: s8(f'height {v}', STRICT, [v], 10 * v, 10 * v, 10 * v, 1, 1)
 for v in (99, 999, 9999, 65535): ok(f'village {v}', ask(4, [0], [[v]], [[v, *H]]), *known(3, 7, 11, 15, 19, 10, 45, 55), 10); ok(f'group {v}', ask(6, [0, 0, 0], [[v, v]], [[v, v, v, v, 1]]), v, 1, 1, 1, v, 0, 1, v, 0, 1, 1, 0, 0, 0)
+# {2 No number, name or length is special}  Texts that other programs take for a missing one are names like others. Numbers of villages and groups that
+# could be marks are those of a village and a group. A gap, a difference or a first wrong entry can be far behind, and a half can have any divisor.
+for t in ('NA', 'N/A', 'n.a.', 'NaN', 'null', 'none', 'nil', 'unknown', 'missing', 'M', '0', '999', '9999', 'data', 'nodata', 'no_dat', 'no data.', '?', '*', '.'):
+    sn(f'the entry {t}', ['a'], [t], 0, 0, 0, 1, 1); sn(f'the allowed name {t}', [t], [t, M, t], 1, 2, 1, 0, 0)
+for v in (9, 99, 127, 255, 999, 9999, 32767, 65535, 99_999, 999_999, 1_000_000, 9_999_999, 99_999_999, 999_999_999, KEY):
+    ok(f'once: village {v} twice', ask(6, [ONCE, SKIP, EQUAL], [[v, 7], [v, 7]], [[v, 10, 5, 1, 1]]), 7, 2, 1, 1, 10, 0, 1, 5, 0, 1, 1, 0, 0, 0); ok(f'each: village {v} twice', ask(6, [EACH, SKIP, EQUAL], [[v, 7], [v, 7]], [[v, 10, 5, 1, 1]]), 7, 2, 2, 2, 20, 0, 2, 5, 0, 2, 2, 0, 0, 0)
+    ok(f'two rows of village {v}', match([v, v], [[v, 5], [v, 5]]), 2, 0, 2, MIL, 0, 1, 1, MIL, 0, 0, 0, 5, 0, 0, 5, 0); ok(f'village {v} in no row', match([1], [[v, 5], [v, 5]]), 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2, M, 2); ok(f'group {v} beside others', ask(6, [ONCE, SKIP, EQUAL], [[2, M], [2, v], [2, 1]], R[:2]), *(n for g in (1, v, M) for n in (g, 1, 1, 1, 20, 0, 1, 600_000, 0, 1, 0, 0, 1, 0)))
+ok('each: a stated area of 0 is known', ask(7, [1, BY_EACH, 10], [[1, 0, 500]], [[1, 0]]), 0, 0, 0, 0, 0, 0)
+for f, a in ((OWN, 0), (SHAPED, 500), (BY_EACH, 0), (COLUMN, 0)): ok(f'an own area of 0, from {f}', ask(7, [1, f, 10], [[1, 0, 500]], [[1, 0]]), *known(a, *(1, 1) if a else (0, 0))); ok(f'an outline of 0, from {f}', ask(7, [1, f, 10], [[1, 500, 0]], [[1, 0]]), *known(500 - a, *(1, 1) if a == 0 else (0, 0)))
+ok('zeros are known in each field of a group', ask(6, [ONCE, SKIP, EQUAL], [[1, 7], [5, 7]], [R[0], [5, 0, 0, 0, 1]]), 7, 2, 2, 2, 10, 0, 2, 100_000, 0, 2, 2, 0, 0, 0); ok('an index of 0 counts by its people', ask(6, [ONCE, SKIP, PEOPLE], [[1, 7], [5, 7]], [R[0], [5, 0, 0, 300, 1]]), 7, 2, 2, 2, 10, 0, 2, 50_000, 0, 2, 2, 0, 0, 0)
+for n in (11, 101, 1001, 20_001):
+    for i in (0, n - 1):
+        l = [M] * n; l[i] = 5; s8(f'one of {n} is known, place {i}', SKIP, l, 50, 50, 50, 1, n); l = [5] * n; l[i] = M; s8(f'one of {n} is missing, place {i}', STRICT, l, BLANK, BLANK, BLANK, n - 1, n); s8(f'one of {n} is missing and passed over, place {i}', SKIP, l, 50, 50, 50, n - 1, n)
+        rows = [[8, 7]] * n; rows[i] = [1, 7]; ok(f'one of {n} places has a record, place {i}', ask(6, [EACH, SKIP, PEOPLE], rows, R), 7, n, n, 1, 10, 0, 1, 200_000, 0, 1, 1, 0, 0, n - 1)
+        rows = [[1, 7]] * n; rows[i] = [8, 7]; ok(f'one of {n} places has none, place {i}', ask(6, [EACH, STRICT, PEOPLE], rows, R), 7, n, n, n - 1, M, 2, n - 1, M, 2, n - 1, n - 1, 0, 0, 1)
+        lines = [[1, 5]] * n; lines[i] = [1, 6]; ok(f'line {i} of {n} differs', match([1], lines), 1, 0, 1, MIL, 0, 1, 1, MIL, 0, 0, 0, M, 3)
+        l = [1] * n; l[i] = 9; s5(f'entry {i} of {n} is above', 0, 5, l, 0, 0, 0, 0, 1, i + 1); l = ['a'] * n; l[i] = 'b'; sn(f'entry {i} of {n} is another', ['a'], l, 0, n - 1, 0, 1, i + 1)
+for n in (20, 100, 1000, 1020, 10_000, 100_000):
+    s8(f'a half with the divisor {n}', STRICT, [n // 20] + [0] * (n - 1), 0, n // 2, 1, n, n); s8(f'less than a half with {n}', STRICT, [n // 20 - 1] + [0] * (n - 1), 0, n // 2 - 10, 0, n, n); s8(f'a half below 0 with {n}', STRICT, [-(n // 20)] + [0] * (n - 1), -(n // 2), 0, 0, n, n)
+    ok(f'a mean over {n} places with a half', ask(6, [EACH, SKIP, EQUAL], [[1, 7], [2, 7]] * (n // 2), [[1, 0, 1, 1, 1], [2, 0, 0, 1, 2]]), 7, n, n, n, 0, 0, n, 1, 0, n, n // 2, n // 2, 0, 0); ok(f'a mean over {n} people with a half', ask(6, [ONCE, SKIP, PEOPLE], [[1, 7], [2, 7]], [[1, 0, 1, n // 2, 1], [2, 0, 0, n // 2, 2]]), 7, 2, 2, 2, 0, 0, 2, 1, 0, 2, 1, 1, 0, 0)
+for n, share in ((64, 15_625), (128, 7_813), (3_200, 313), (16_000, 63), (80_000, 13)): ok(f'one of {n} villages', match(range(1, n + 1), [[n]], 0), n, 0, 1, share, 0, n, 1, share, 0, 0, *[2] * (n - 1), 0)
 for n in (100_001, 1_000_001):
     ok(f'{n} heights', ask(8, [0], [[7]] * n), 70, 0, 70, 0, 70, 0, n, n); ok(f'{n} entries', ask(51, [0, 0, 1, 5], [[1, 5]] * n), 1, 0, 0, 0, 0, 0, 0); ok(f'{n} names', ask(52, [], [text('a')], [text('A')] * n), 1, 0, n, 0, 0, 0)
     k = n // 4; v = [-1, 0, M, 7] * k + [-1]; ok(f'{n} heights of four kinds', ask(8, [SKIP], [[h] for h in v]), -10, 0, 70, 0, 20, 0, 3 * k + 1, n); ok(f'{n} entries of four kinds', ask(51, [1, 0, 1, 6], [entry(h) for h in v]), 0, 0, k, 0, k + 1, k, 1)
