@@ -55,26 +55,31 @@ def are_no_days(days):
 
 # ------------------------------------------------ section 2: rain against past years
 
-def rain(weights, days, now, past, method, least, spread, a, b):
+def rain(weights, days, now, past, method, least, spread, flat, a, b):
     """`days` is a list of (day, the rain of each cell)."""
-    x, totals = totals_of_rain(weights, days, now, past, method, least, spread, a, b)
+    x, totals = totals_of_rain(weights, days, now, past, method, least, spread, flat, a, b)
     there = [p for p in totals if p is not None]
     wet = [p for p in there if p > 0]
-    reason = reason_of_rain(x, totals, there, wet, method, least)
-    score = None
-    if reason == 0:
-        if method == 'deviation':
-            score = deviation(x, totals, spread, a, b)
-        else:
+    if method == 'deviation':
+        score, reason = score_by_deviation(x, totals, least, spread, flat, a, b)
+    else:
+        score, reason = None, reason_of_rain(x, totals, wet, least)
+        if reason == 0:
             score = Gamma(x, totals).score(a, b)
             reason = 5 if score is None else 0
     return {'score': score, 'reason': reason, 'there': len(there), 'wet': len(wet)}
 
 
-def totals_of_rain(weights, days, now, past, method, least, spread, a, b):
+def totals_of_rain(weights, days, now, past, method, least, spread, flat, a, b):
     """The refusals, and then the total of `now` and those of the past windows."""
     one_of(method, ('gamma', 'deviation'))
+    refuse_rain(weights, days, now, past, least, spread, flat, a, b)
+    return totals_of({day: None if None in cells else sum(w * v for w, v in zip(weights, cells)) for day, cells in days}, now, past)
+
+
+def refuse_rain(weights, days, now, past, least, spread, flat, a, b, fine=1):
     one_of(spread, ('n', 'n-1'))
+    one_of(flat, ('none', 'zero'))
     no_question_if(any(len(cells) != len(weights) for _, cells in days), 'a day without one rain for each cell')
     refuse_if(outside(len(weights), 1, 1_000) or len(days) > 84_005 or outside(len(past), 1, 200), 'Size')
     refuse_if(any(is_no_window(window) for window in [now, *past]), 'Window')
@@ -82,25 +87,35 @@ def totals_of_rain(weights, days, now, past, method, least, spread, a, b):
     refuse_if(any(v is not None and outside(v, 0, 10**7) for _, cells in days for v in cells), 'Rain')
     refuse_if(any(outside(w, 1, BILLION) for w in weights), 'Weight')
     refuse_if(outside(least, 2, 200), 'Least')
-    refuse_if(outside(a, 1, BILLION) or outside(b, 1, BILLION) or a > 1_000 * b, 'Scale')
-    of_day = {day: None if None in cells else sum(w * v for w, v in zip(weights, cells)) for day, cells in days}
-
-    def total(window):
-        found = [of_day.get(day) for day in range(*window)]
-        return None if None in found else sum(found)
-
-    return total(now), [total(window) for window in past]
+    refuse_if(outside(a, 1, BILLION) or outside(b, 1, BILLION) or a > 1_000 * b or outside(fine, 1, 10**12), 'Scale')
 
 
-def reason_of_rain(x, totals, there, wet, method, least):
+def totals_of(of_day, now, past):
+    """`of_day` has the rain of each day, or None. Windows that are the same are added up once."""
+    found = {}
+    for window in {tuple(now), *map(tuple, past)}:
+        its = [of_day.get(day) for day in range(*window)]
+        found[window] = None if None in its else sum(its)
+    return found[tuple(now)], [found[tuple(window)] for window in past]
+
+
+def reason_of_rain(x, totals, used, least):
+    """`used` are the wet totals for `gamma`, and all of them for `deviation`."""
     if x is None:
         return 1
-    if len(there) < len(totals):
+    if None in totals:
         return 2
-    used = wet if method == 'gamma' else totals
     if len(used) < least:
         return 3
     return 4 if len(set(used)) == 1 else 0
+
+
+def score_by_deviation(x, totals, least, spread, flat, a, b):
+    """The score or None, and the reason."""
+    reason = reason_of_rain(x, totals, totals, least)
+    if reason == 4 and flat == 'zero':
+        return 0, 0
+    return (None, reason) if reason else (deviation(x, totals, spread, a, b), 0)
 
 
 def deviation(x, totals, spread, a, b):
@@ -116,6 +131,31 @@ def deviation(x, totals, spread, a, b):
     if distance < 0:
         j = -j if j**2 == square else -j - 1
     return (j + 1) // 2
+
+
+# ------------------------------------------------ section 2b: the mean of the scores of the cells
+
+def cells(weights, days, now, past, least, spread, flat, short, fine, a, b):
+    """`days` is a list of (day, the rain of each cell)."""
+    one_of(short, ('leave', 'none'))
+    refuse_rain(weights, days, now, past, least, spread, flat, a, b, fine)
+    weight = top = flat_weight = 0                       # K, S and the weight of the flat cells
+    for i, w in enumerate(weights):
+        x, totals = totals_of({day: its[i] for day, its in days}, now, past)
+        score, _ = score_by_deviation(x, totals, least, spread, flat, fine, 1)
+        if score is not None:
+            weight += w
+            top += w * score
+        if reason_of_rain(x, totals, totals, least) == 4:
+            flat_weight += w
+    mean, reason = None, 0
+    if weight == 0:
+        reason = 1
+    elif short == 'none' and weight < sum(weights):
+        reason = 2
+    else:
+        mean = nearest(Fraction(top, fine * weight) * a / b)
+    return {'mean': mean, 'reason': reason, 'weight': weight, 'flat': flat_weight}
 
 
 # ------------------------------------------------ four functions between bounds
@@ -543,8 +583,7 @@ def may_be_undecided(question):
         x, totals = totals_of_rain(**arguments)
     except Refused:
         return False
-    there = [p for p in totals if p is not None]
-    if reason_of_rain(x, totals, there, [p for p in there if p > 0], 'gamma', question['least']):
+    if reason_of_rain(x, totals, [p for p in totals if p], question['least']):
         return False
     its = Gamma(x, totals)
     return x > 0 and its.is_unusual() or its.is_near(question['a'], question['b'])
@@ -560,7 +599,7 @@ def greenness(weights, images, pixels, windows, inside, third, lo, hi, zero, clo
         one_of(inside, ('start',))
     for word, words in ((third, ('shortwave', 'green')), (zero, ('none', 'zero')), (clouds, ('last', 'never', 'all')),
                         (figure, ('largest', 'mean')), (past_clouds, ('count', 'leave')), (flat, ('none', 'zero')),
-                        (one, ('other', 'none')), (gone, ('leave', 'zero')), (round, ('down', 'nearest'))):
+                        (one, ('other', 'none')), (gone, ('leave', 'zero', 'always')), (round, ('down', 'nearest'))):
         one_of(word, words)
     no_question_if(len(weights) != len(pixels) or any(len(pixel) != len(images) for pixel in pixels), 'lists of different length')
     refuse_if(len(images) > 5_000 or outside(len(pixels), 1, 1_000) or outside(len(windows), 1, 200)
@@ -630,7 +669,7 @@ def greenness(weights, images, pixels, windows, inside, third, lo, hi, zero, clo
         if any(cloudy for _, cloudy in found):
             cloudy_weight += w
     if weight == 0:                                      # step 6
-        return {'vci': None, 'reason': 1, 'weight': 0, 'cloudy': 0}
+        return {'vci': 0 if gone == 'always' else None, 'reason': 0 if gone == 'always' else 1, 'weight': 0, 'cloudy': 0}
     v = 100 * top / (weight if gone == 'leave' else sum(weights)) * a / b
     return {'vci': floor(v) if round == 'down' else nearest(v), 'reason': 0, 'weight': weight, 'cloudy': cloudy_weight}
 
@@ -644,7 +683,7 @@ def is_clear(quality):                                   # step 3
 
 # ------------------------------------------------ a question and its answer
 
-QUESTIONS = {'rain': rain, 'greenness': greenness}
+QUESTIONS = {'rain': rain, 'cells': cells, 'greenness': greenness}
 
 
 def answer(question):

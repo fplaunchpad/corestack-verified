@@ -34,16 +34,25 @@ def rains():
     one('84,005 days, one unknown', e.rain((84_000, 84_005), [(0, 366), (400, 766)], [(d, [M if d == 365 else 1]) for d in range(84_005)], least=2), 0, M, 2, 1, 1)
     last = lambda n: e.rain((0, 1), [(1, 2), (2, 3)], [(d, [d]) for d in range(n)], least=2)
     one('84,005 days', last(84_005), 0, -300, 0, 2, 2); one('84,006 days', last(84_006), e.SIZE); one('1,000 cells without a day', e.rain((0, 1), [(1, 2)], [], cells=[1] * 1000), 0, M, 1, 0, 0); one('1,001 cells', e.rain((0, 1), [(1, 2)], [], cells=[1] * 1001), e.SIZE)
+def cells():
+    """The mean of the scores of the cells: 1,000 cells, 200 past windows, 84,005 days, and one cell more."""
+    def days(n, c): return [(d, [r.randint(0, C) for _ in range(c)]) for d in range(n)]
+    one('the mean of 1,000 cells, 1,366 days', e.rain((1000, 1366), [(i * 100, i * 100 + 100) for i in range(9)], days(1366, 1000), least=9, a=1000, cells=[r.randint(1, G) for _ in range(1000)], cell=(1, 10 ** 12)))
+    one('the mean of 1,000 cells, 200 windows', e.rain((200, 201), [(i, i + 1) for i in range(200)], days(201, 1000), least=200, less=1, a=G, b=10 ** 6, cells=[G] * 1000, cell=(0, 10 ** 12)))
+    one('the mean of one cell, 84,005 days', e.rain((83_639, 84_005), [(i * 418, i * 418 + 366) for i in range(200)], days(84_005, 1), least=200, a=1000, cells=(G,), cell=(0, 10 ** 12)))
+    many = lambda n: e.fields([3] * n, *[(1, 1)] * n, least=2, flat_=1, weights=[1] * n)
+    one('1,000 level cells', many(1000), 0, 0, 0, 1000, 1000); one('the mean of 1,001 cells', many(1001), e.SIZE); one('1,000 cells without a day, the mean', e.rain((0, 1), [(1, 2)], [], cells=[1] * 1000, cell=(1, 1)), 0, M, 1, 0, 0)
 def stacks():
     """1,000,000 numbers and more in a line, on a small stack. The answers are worked out by hand."""
     n = 1_000_000
-    for size in (1, 64): one('a refused line of 1,000,000 cells', b'1 2 0 1 1 0 1 1 1 2 %d' % n + b' 5' * n + b' 0', e.SIZE, stack=size); one('no question with 1,000,000 words', b'1 2 0 1 1 0 1 1 1 2 %d' % n + b' 5' * (n - 1) + b' 0', 2, stack=size)
+    for size in (1, 64): one('a refused line of 1,000,000 cells', b'1 2 0 0 1 1 0 1 1 1 2 %d' % n + b' 5' * n + b' 0', e.SIZE, stack=size); one('no question with 1,000,000 words', b'1 2 0 0 1 1 0 1 1 1 2 %d' % n + b' 5' * (n - 1) + b' 0', 2, stack=size)
     one('10,000,000 words', b'5 ' * (10 * n), 2)
 def speed():
     """Questions of the size of real ones: 100 pixels, nine years of 46 images, and 20 years of days in 25 cells."""
     q = [e.green([(365 * y + 160, 365 * y + 280) for y in range(9)], [8 * i for i in range(9 * 46)], pixels(100, 9 * 46), a=100) for _ in range(10)]; run('10 questions about 100 pixels in 9 years', q, [model.values(l) for l in q])
-    q = [e.rain((365 * 20, 365 * 20 + 122), [(365 * y, 365 * y + 122) for y in range(20)], [(d, [r.randint(0, 200_000) for _ in range(25)]) for d in range(21 * 365)], cells=[r.randint(1, G) for _ in range(25)]) for _ in range(10)]; run('10 questions about 25 cells in 21 years', q, [model.values(l) for l in q])
-PARTS = dict(greens=greens, rains=rains, stacks=stacks, speed=speed)
+    q = [e.rain((365 * 20, 365 * 20 + 122), [(365 * y, 365 * y + 122) for y in range(20)], [(d, [r.randint(0, 200_000) for _ in range(25)]) for d in range(21 * 365)], cells=[r.randint(1, G) for _ in range(25)], cell=c) for c in (None, (0, 10 ** 12)) for _ in range(10)]
+    run('10 questions about 25 cells in 21 years', q[:10], [model.values(l) for l in q[:10]]); run('10 about the mean of their scores', q[10:], [model.values(l) for l in q[10:]])
+PARTS = dict(greens=greens, rains=rains, cells=cells, stacks=stacks, speed=speed)
 if __name__ == '__main__':
     for p in sys.argv[2:] or PARTS: PARTS[p]()
     print(f'long lines: {done - bad} of {done} as they should be'); sys.exit(bad > 0)

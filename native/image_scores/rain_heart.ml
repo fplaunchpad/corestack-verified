@@ -24,18 +24,24 @@ let[@def] has_score (r : rain_asked) : bool = is_asked (Rain r) && reason_in (re
 (* n times the rain of the season above the mean, and the sum of the squares. *)
 let[@def] above_mean (r : rain_asked) : t = amount_of r.past * rain_in_all r r.season - year_sum r r.past
 let[@def] spread_of (r : rain_asked) : t = spread_sum r r.past (amount_of r.past) (year_sum r r.past)
-let (score_told @ total) (r : {r : rain_asked | has_score r}) :
-    {u : unit | match value_in (reply_to (Rain r)) with Some k -> is_score r.rain_scale (divisor r) (above_mean r) (spread_of r) k && 1Z <= r.rain_scale.a && 1Z <= r.rain_scale.b && 1Z <= divisor r && 0Z < spread_of r && reason r = 0Z && 2Z <= amount_of r.past | None -> false} =
-  has_score_def r; rain_asked_is r; is_sound_rain_def r; let a = reply_to (Rain r) in says_rain_def r a; reason_in_def a; value_in_def a; above_mean_def r; spread_of_def r; divisor_def r; reason_is r; reason_def r; apart_is r; amount_is r.past;
+let (score_told @ total) (r : {r : rain_asked | has_score r && not (is_level r)}) :
+    {u : unit | match value_in (reply_to (Rain r)) with Some k -> is_score r.rain_scale (divisor r) (above_mean r) (spread_of r) k && 1Z <= r.rain_scale.a && 1Z <= r.rain_scale.b && 1Z <= divisor r && 0Z < spread_of r && reason_level r = 0Z && 2Z <= amount_of r.past | None -> false} =
+  has_score_def r; rain_asked_is r; is_sound_rain_def r; let a = reply_to (Rain r) in says_rain_def r a; reason_in_def a; value_in_def a; above_mean_def r; spread_of_def r; divisor_def r; reason_is r; reason_def r; is_level_def r; reason_level_def r; apart_is r; amount_is r.past;
   match value_in a with Some k -> is_score_of_def r k | None -> ()
+(* Where all past totals are equal the score is 0, whatever the season is, when [flat] = zero asks for one. *)
+let (level_told @ total) (r : {r : rain_asked | has_score r && is_level r}) : {u : unit | value_in (reply_to (Rain r)) === Some 0Z && r.level_zero && spread_of r = 0Z && all_equal r r.past} =
+  has_score_def r; rain_asked_is r; let a = reply_to (Rain r) in says_rain_def r a; reason_in_def a; value_in_def a; reason_def r; is_level_def r; reason_level_def r; spread_of_def r; spread_is r r.past
+let (level_is @ total) (r : {r : rain_asked | has_score r}) : {u : unit | is_level r === (spread_of r = 0Z)} =
+  if is_level r then level_told r else score_told r
 
 (* {1 At the mean, and above it} *)
 
 let (up_is_square @ total) (s : {s : scale | 1Z <= s.a && 1Z <= s.b}) (v : {v : t | 1Z <= v}) (y : {y : t | 0Z < y}) : {u : unit | is_score s v 0Z y 0Z} =
   is_score_def s v 0Z y 0Z; reaches_def s v 0Z y 0Z; reaches_def s v 0Z y 1Z; square_up s.b; product_up (s.b * s.b) y
 let (at_mean @ total) (r : {r : rain_asked | has_score r && amount_of r.past * rain_in_all r r.season = year_sum r r.past}) : {u : unit | value_in (reply_to (Rain r)) === Some 0Z} =
+  if is_level r then level_told r else begin
   score_told r; above_mean_def r; let s = r.rain_scale in let y = spread_of r in let v = divisor r in up_is_square s v y;
-  match value_in (reply_to (Rain r)) with Some k -> score_one s v 0Z y k 0Z | None -> ()
+  match value_in (reply_to (Rain r)) with Some k -> score_one s v 0Z y k 0Z | None -> () end
 (* The rains of the past years. *)
 let[@def] rec past_rains (r : rain_asked) (l : window list) : t list = match l with [] -> [] | w :: rest -> rain_in_all r w :: past_rains r rest
 let rec (rains_alone @ total) (r : rain_asked) (l : window list) (q : rain_asked) (m : {m : window list | past_rains r l === past_rains q m}) (n : t) (all : t) :
@@ -49,11 +55,13 @@ let (higher_reaches @ total) (s : {s : scale | 1Z <= s.a && 1Z <= s.b}) (v : {v 
   if 0Z <= d then begin squares_grow d e; factor_order (d * d) (e * e) c v end else if e < 0Z then begin squares_grow (0Z - e) (0Z - d); minus_square d; minus_square e; factor_order (e * e) (d * d) c v end else ()
 let (more_rain @ total) (r : {r : rain_asked | has_score r}) (q : {q : rain_asked | has_score q && past_rains r r.past === past_rains q q.past && r.one_less === q.one_less && r.rain_scale === q.rain_scale && rain_in_all r r.season <= rain_in_all q q.season}) :
     {u : unit | match value_in (reply_to (Rain r)), value_in (reply_to (Rain q)) with Some k, Some m -> k <= m | _ -> false} =
-  score_told r; score_told q; let n = amount_of r.past in rains_alone r r.past q q.past n (year_sum r r.past); let d = above_mean r in let e = above_mean q in above_mean_def r; above_mean_def q; spread_of_def r; spread_of_def q; divisor_def r; divisor_def q;
+  let n = amount_of r.past in rains_alone r r.past q q.past n (year_sum r r.past); level_is r; level_is q; spread_of_def r; spread_of_def q;
+  if is_level r then begin level_told r; level_told q end else begin
+  score_told r; score_told q; let d = above_mean r in let e = above_mean q in above_mean_def r; above_mean_def q; spread_of_def r; spread_of_def q; divisor_def r; divisor_def q;
   let _ : {u : unit | 0Z <= n * (rain_in_all q q.season - rain_in_all r r.season)} = () in let s = r.rain_scale in let v = divisor r in let y = spread_of r in
   match value_in (reply_to (Rain r)), value_in (reply_to (Rain q)) with
   | Some k, Some m -> is_score_def s v d y k; is_score_def s v e y m; higher_reaches s v y d e k; if m < k then reach_falls s v e y (m + 1Z) k else ()
-  | _ -> ()
+  | _ -> () end
 
 (* The same days, with as much rain or more in each cell. *)
 let[@def] rec no_less (l : t option list) (m : t option list) : bool = match l, m with [], [] -> true | Some v :: r, Some w :: s -> v <= w && no_less r s | _ -> false
@@ -103,7 +111,7 @@ let (reaches_times @ total) (s : scale) (v : t) (d : t) (y : t) (k : t) (c : {c 
   four_times (s.a * s.a) (d * d) v (c * c); let _ : {u : unit | (c * d) * (c * d) = (d * d) * (c * c)} = () in let _ : {u : unit | e * e * (c * c * y) = e * e * y * (c * c)} = () in ()
 let (common_factor @ total) (c : {c : t | 1Z <= c}) (r : {r : rain_asked | is_asked (Rain r) && is_asked (Rain (rain_times c r))}) : {u : unit | reply_to (Rain (rain_times c r)) === reply_to (Rain r)} =
   let q = rain_times c r in rain_times_def c r; rain_asked_is r; rain_asked_is q; let a = reply_to (Rain r) in let b = reply_to (Rain q) in says_rain_def r a; says_rain_def q a; let l = r.past in let n = amount_of l in
-  years_times c r l n (year_sum r l); window_times c r r.season; reason_def r; reason_def q; all_equal_def r l; all_equal_def q l; (match l with [] -> () | w :: rest -> window_times c r w; alike_times c r rest (rain_in_all r w));
+  years_times c r l n (year_sum r l); window_times c r r.season; reason_def r; reason_def q; is_level_def r; is_level_def q; reason_level_def r; reason_level_def q; all_equal_def r l; all_equal_def q l; (match l with [] -> () | w :: rest -> window_times c r w; alike_times c r rest (rain_in_all r w));
   (match value_in a with
     | Some k ->
       let d = n * rain_in_all r r.season - year_sum r l in let y = spread_sum r l n (year_sum r l) in let s = r.rain_scale in let v = divisor r in divisor_def r; divisor_def q; is_score_of_def r k; is_score_of_def q k; is_score_def s v d y k; is_score_def s v (c * d) (c * c * y) k;
@@ -137,11 +145,15 @@ let rec (years_alone @ total) (r : rain_asked) (q : {q : rain_asked | q.cells ==
     {u : unit | unknown_past q l === unknown_past r l && known_years q l = known_years r l && wet_years q l = wet_years r l && year_sum q l = year_sum r l && spread_sum q l n all = spread_sum r l n all} =
   unknown_past_def q l; unknown_past_def r l; known_years_def q l; known_years_def r l; wet_years_def q l; wet_years_def r l; year_sum_def q l; year_sum_def r l; spread_sum_def q l n all; spread_sum_def r l n all;
   match l with [] -> () | w :: rest -> years_alone r q rest n all; is_unknown_def r w; is_unknown_def q w; rain_in_all_def r w; rain_in_all_def q w
+(* The figures of a question whose parts are sound, which holds for a single cell too. *)
+let (figures_in_order @ total) (places : t list) (r : {r : rain_asked | is_sound_rain r}) :
+    {u : unit | let q = years_in_order places r in is_sound_rain q && Rain_spec.rain_figures q === Rain_spec.rain_figures r && is_level q === is_level r} =
+  let q = years_in_order places r in years_in_order_def places r; is_sound_rain_def r; is_sound_rain_def q; bad_arranged places r.past; arranged_amount places r.past;
+  let a = Some 0Z :: Rain_spec.rain_figures r in let b = Some 0Z :: Rain_spec.rain_figures q in rain_right r; rain_right q; Common_laws.begins_told (Rain_spec.rain_figures r); Common_laws.begins_told (Rain_spec.rain_figures q);
+  says_rain_def r a; says_rain_def q a; let l = r.past in let k = q.past in let n = amount_of l in let all = year_sum r l in years_arranged r places l n all; years_alone r q k n all; spread_is r l; spread_is q k;
+  reason_def r; reason_def q; is_level_def r; is_level_def q; reason_level_def r; reason_level_def q; divisor_def r; divisor_def q; is_unknown_def r r.season; is_unknown_def q r.season; rain_in_all_def r r.season; rain_in_all_def q r.season;
+  (match value_in a with Some k -> is_score_of_def r k; is_score_of_def q k | None -> ()); value_in_def a; rain_one q a b
 let (order_of_years @ total) (places : t list) (r : {r : rain_asked | is_even (Rain r)}) : {u : unit | reply_to (Rain (years_in_order places r)) === reply_to (Rain r)} =
   let q = years_in_order places r in let n = Rain r in let m = Rain q in years_in_order_def places r; is_even_def n; is_even_def m; rain_checks_def r; rain_checks_def q; bad_arranged places r.past; arranged_amount places r.past;
-  replied n; replied m; Question_spec.answer_def n; Question_spec.answer_def m; refused_is n; refused_is m; checks_of_def n; checks_of_def m; is_sound_def n; is_sound_def m; Question_spec.figures_def n; Question_spec.figures_def m;
-  if Range_spec.refusal_of n = 0Z then begin
-    let a = Some 0Z :: Rain_spec.rain_figures r in let b = Some 0Z :: Rain_spec.rain_figures q in rain_right r; rain_right q; Common_laws.begins_told (Rain_spec.rain_figures r); Common_laws.begins_told (Rain_spec.rain_figures q);
-    says_rain_def r a; says_rain_def q a; let l = r.past in let k = q.past in let n = amount_of l in let all = year_sum r l in years_arranged r places l n all; years_alone r q k n all; spread_is r l; spread_is q k; reason_def r; reason_def q; divisor_def r; divisor_def q;
-    is_unknown_def r r.season; is_unknown_def q r.season; rain_in_all_def r r.season; rain_in_all_def q r.season; (match value_in a with Some k -> is_score_of_def r k; is_score_of_def q k | None -> ()); value_in_def a; rain_one q a b end
-  else ()
+  replied n; replied m; Question_spec.answer_def n; Question_spec.answer_def m; refused_is n; refused_is m; checks_of_def n; checks_of_def m; is_sound_def n; Question_spec.figures_def n; Question_spec.figures_def m;
+  if Range_spec.refusal_of n = 0Z then figures_in_order places r else ()

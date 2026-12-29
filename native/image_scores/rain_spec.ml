@@ -36,11 +36,14 @@ let[@def] root_up (s : t) : t = Value_spec.root_between s (-1Z) (s + 1Z)
 let[@def] score (s : scale) (years : t) (d : t) (y : t) : t =
   let under = 4Z * (s.a * s.a) * (d * d) * years * y in ((if 0Z <= d then root_down under else 0Z - root_up under) + s.b * y) / (2Z * (s.b * y))
 
-(* {1 The answer}  The score or M, the reason, the number of past totals that are there, and of those above 0. *)
+(* {1 The answer}  The score or M, the reason, the number of past totals that are there, and of those above 0. A place is [level] when all totals are there, are as
+   many as asked for, and those of the past are equal. *)
 
-let[@def] rain_reason (r : rain_asked) (x : t option) (l : t list) : t =
-  match x with None -> 1Z | Some _ -> if many l <> many r.past then 2Z else if many l < r.least_years then 3Z else if apart l = 0Z then 4Z else 0Z
-let[@def] rain_figures (r : rain_asked) : t option list =
-  let x = total_of r r.season in let l = there (totals_of r r.past) in let why = rain_reason r x l in
-  let behind = [ Some why; Some (many l); Some (wet l) ] in
-  match x with Some x -> if why = 0Z then Some (score r.rain_scale (if r.one_less then many l - 1Z else many l) (ahead x l) (apart l)) :: behind else None :: behind | None -> None :: behind
+type told = { mark : t option; why : t; there_ : t; wet_ : t; level : bool }
+let[@def] rain_reason (r : rain_asked) (x : t option) (l : t list) : t = match x with None -> 1Z | Some _ -> if many l <> many r.past then 2Z else if many l < r.least_years then 3Z else if apart l = 0Z then 4Z else 0Z
+let[@def] mark_from (r : rain_asked) (x : t) (l : t list) : t = score r.rain_scale (if r.one_less then many l - 1Z else many l) (ahead x l) (apart l)
+let[@def] told_of (r : rain_asked) : told =
+  let x = total_of r r.season in let l = there (totals_of r r.past) in let y = rain_reason r x l in let level = y = 4Z in
+  let mark = if y = 0Z then (match x with Some x -> Some (mark_from r x l) | None -> None) else if level && r.level_zero then Some 0Z else None in
+  { mark; why = (if level && r.level_zero then 0Z else y); there_ = many l; wet_ = wet l; level }
+let[@def] rain_figures (r : rain_asked) : t option list = let a = told_of r in [ a.mark; Some a.why; Some a.there_; Some a.wet_ ]

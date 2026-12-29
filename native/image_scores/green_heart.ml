@@ -107,9 +107,18 @@ let (rounded_within @ total) (half_up : bool) (p : t) (q : {q : t | 0Z < q}) (a 
   else ()
 let (within_scaled @ total) (s : {s : t | 0Z <= s}) (d : {d : t | s <= d}) (a : {a : t | 0Z < a}) (b : {b : t | 0Z < b}) : {u : unit | 0Z <= 100Z * s * a && 100Z * s * a * b <= 100Z * a * (d * b)} =
   let _ : {u : unit | 0Z <= s * a} = () in up_product a b; let _ : {u : unit | 0Z <= (d - s) * (a * b)} = () in ()
+let (rounded_none @ total) (half_up : bool) (a : {a : t | 0Z < a}) (b : {b : t | 0Z < b}) (most : {m : t | is_rounded half_up a b m}) : {u : unit | 0Z <= most} =
+  is_rounded_def half_up a b most; is_nearest_def a b most; if most < 0Z then (let _ : {u : unit | 0Z <= (0Z - most - 1Z) * b} = () in ()) else ()
 let (score_within @ total) (g : {g : green_asked | is_asked (Green g) && reason_in (reply_to (Green g)) = 0Z}) (most : {m : t | is_rounded g.half_up (100Z * g.green_scale.a) g.green_scale.b m}) :
-    {u : unit | let a = reply_to (Green g) in 0Z <= clouded_in a && clouded_in a <= weight_in a && 1Z <= weight_in a && (match value_in a with Some v -> 0Z <= v && v <= most | None -> false)} =
-  green_asked_is g; is_sound_green_def g; let a = reply_to (Green g) in says_green_def g a; reason_in_def a; value_in_def a; weight_in_def a; clouded_in_def a; area_within g g.pixels; Green_laws.under_all g;
-  let s = shares_over g g.pixels in let u = shares_under g g.pixels in let known = weight_known g g.pixels in let w = if g.gone_zero then weight_all g.pixels else known in known_least u known w;
+    {u : unit | let a = reply_to (Green g) in 0Z <= clouded_in a && clouded_in a <= weight_in a && (match value_in a with Some v -> 0Z <= v && v <= most && (1Z <= weight_in a || (g.gone === Always && v = 0Z)) | None -> false)} =
+  green_asked_is g; is_sound_green_def g; let a = reply_to (Green g) in says_green_def g a; reason_in_def a; value_in_def a; weight_in_def a; clouded_in_def a; area_within g g.pixels;
+  let s = shares_over g g.pixels in let u = shares_under g g.pixels in let known = weight_known g g.pixels in
+  if known = 0Z then begin rounded_none g.half_up (100Z * g.green_scale.a) g.green_scale.b most; match value_in a with Some _ -> () | None -> () end
+  else begin
+  Green_laws.under_all g; under_all_of_def g; let w = under_all_of g in known_least u known w;
   let sa = g.green_scale.a in let sb = g.green_scale.b in within_scaled s (u * w) sa sb;
-  match value_in a with Some v -> rounded_within g.half_up (100Z * s * sa) (u * w * sb) (100Z * sa) sb v most | None -> ()
+  match value_in a with Some v -> rounded_within g.half_up (100Z * s * sa) (u * w * sb) (100Z * sa) sb v most | None -> () end
+(* When the answer is a number without any pixel behind it. *)
+let (none_behind @ total) (g : {g : green_asked | is_asked (Green g) && weight_in (reply_to (Green g)) = 0Z}) :
+    {u : unit | let a = reply_to (Green g) in value_in a === (match g.gone with Always -> Some 0Z | Leave | Zero -> None) && reason_in a = (match g.gone with Always -> 0Z | Leave | Zero -> 1Z)} =
+  green_asked_is g; let a = reply_to (Green g) in says_green_def g a; reason_in_def a; value_in_def a; weight_in_def a

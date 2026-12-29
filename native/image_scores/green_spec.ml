@@ -100,5 +100,5 @@ let[@def] rec over_area (g : green_asked) (l : pixel list) (y : area) : area = m
 let[@def] rounded (half_up : bool) (top : t) (low : t) : t = if half_up then Cell_spec.nearest top low else top / low
 let[@def] green_figures (g : green_asked) : t option list =
   let y = over_area g g.pixels { sum_ = { top = 0Z; low = 1Z }; known_ = 0Z; clouded = 0Z; whole = 0Z } in
-  if y.known_ = 0Z then [ None; Some 1Z; Some 0Z; Some 0Z ]
-  else [ Some (rounded g.half_up (100Z * y.sum_.top * g.green_scale.a) (y.sum_.low * (if g.gone_zero then y.whole else y.known_) * g.green_scale.b)); Some 0Z; Some y.known_; Some y.clouded ]
+  if y.known_ = 0Z then (match g.gone with Always -> [ Some 0Z; Some 0Z; Some 0Z; Some 0Z ] | Leave | Zero -> [ None; Some 1Z; Some 0Z; Some 0Z ])
+  else [ Some (rounded g.half_up (100Z * y.sum_.top * g.green_scale.a) (y.sum_.low * (match g.gone with Leave -> y.known_ | Zero | Always -> y.whole) * g.green_scale.b)); Some 0Z; Some y.known_; Some y.clouded ]

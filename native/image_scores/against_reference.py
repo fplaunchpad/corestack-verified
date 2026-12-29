@@ -1,26 +1,27 @@
-"""against_reference.py SEED COUNT [KIND]: COUNT made-up questions of each of the two kinds, answered by the proved program and by reference/image_scores, which another
+"""against_reference.py SEED COUNT [KIND]: COUNT made-up questions of each of the three kinds, answered by the proved program and by reference/image_scores, which another
 author wrote from the words of the rule alone. Needs build.sh first. SCORES is another program, and REFERENCE another folder, for a planted mistake."""
 import collections, json, os, pathlib, subprocess, sys, tempfile
 here = pathlib.Path(__file__).resolve().parent; root = here.parent.parent
 PROGRAM = os.environ.get('SCORES', str(root / 'native/build/image_scores/image_scores')); REFERENCE = pathlib.Path(os.environ.get('REFERENCE', str(root / 'reference/image_scores')))
-KINDS = 'deviation', 'greenness'; REASONS = {x: i + 11 for i, x in enumerate(('Size', 'Window', 'Day', 'Rain', 'Band', 'Quality', 'Weight', 'Least', 'Scale'))}
+KINDS = 'deviation', 'cells', 'greenness'; REASONS = {x: i + 11 for i, x in enumerate(('Size', 'Window', 'Day', 'Rain', 'Band', 'Quality', 'Weight', 'Least', 'Scale'))}
 
 def option(x, *all_): return all_.index(x)
 
 def line(q):
     k = q['question']; n = len(q['weights'])
-    if k == 'rain':
-        assert q['method'] == 'deviation' and all(len(v) == n for _, v in q['days'])
-        return [1, q['least'], option(q['spread'], 'n', 'n-1'), q['a'], q['b'], *q['now'], len(q['past']), *(x for w in q['past'] for x in w), n, *q['weights'], len(q['days']), *(x for d, v in q['days'] for x in [d, *v])]
+    if k in ('rain', 'cells'):
+        assert (k == 'cells' or q['method'] == 'deviation') and all(len(v) == n for _, v in q['days'])
+        front = [q['least'], option(q['spread'], 'n', 'n-1'), option(q['flat'], 'none', 'zero')]; front = [1, *front] if k == 'rain' else [3, *front, option(q['short'], 'leave', 'none'), q['fine']]
+        return [*front, q['a'], q['b'], *q['now'], len(q['past']), *(x for w in q['past'] for x in w), n, *q['weights'], len(q['days']), *(x for d, v in q['days'] for x in [d, *v])]
     assert k == 'greenness' and len(q['pixels']) == n and all(len(p) == len(q['images']) and all(len(i) == 4 for i in p) for p in q['pixels'])
     inside = [0] if q['inside'] == 'start' else [1, q['inside']]
     words = [option(q['third'], 'shortwave', 'green'), q['lo'], q['hi'], option(q['zero'], 'none', 'zero'), option(q['clouds'], 'last', 'never', 'all'), option(q['figure'], 'largest', 'mean'), option(q['past_clouds'], 'count', 'leave'),
-             q['least'], option(q['flat'], 'none', 'zero'), option(q['one'], 'other', 'none'), option(q['gone'], 'leave', 'zero'), option(q['round'], 'down', 'nearest'), q['a'], q['b']]
+             q['least'], option(q['flat'], 'none', 'zero'), option(q['one'], 'other', 'none'), option(q['gone'], 'leave', 'zero', 'always'), option(q['round'], 'down', 'nearest'), q['a'], q['b']]
     return [2, *inside, *words, len(q['windows']), *(x for w in q['windows'] for x in w), len(q['images']), *q['images'], n, *(x for w, p in zip(q['weights'], q['pixels']) for x in [w, *(v for i in p for v in i)])]
 
 def expected(q, a):
     if 'refused' in a: return [REASONS[a['refused']]]
-    return [0, *(a[x] for x in (('score', 'reason', 'there', 'wet') if q['question'] == 'rain' else ('vci', 'reason', 'weight', 'cloudy')))]
+    return [0, *(a[x] for x in {'rain': ('score', 'reason', 'there', 'wet'), 'cells': ('mean', 'reason', 'weight', 'flat'), 'greenness': ('vci', 'reason', 'weight', 'cloudy')}[q['question']])]
 
 def main():
     seed, count = sys.argv[1:3]; done, wrong = collections.Counter(), 0

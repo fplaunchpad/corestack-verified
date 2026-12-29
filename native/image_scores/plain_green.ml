@@ -88,14 +88,16 @@ let[@def] rec weight_known (g : green_asked) (l : pixel list) : t = match l with
 let[@def] rec weight_clouded (g : green_asked) (l : pixel list) : t =
   match l with [] -> 0Z | p :: r -> weight_clouded g r + (match pixel_share g p.shots with Some _ -> if cloudy_season g p.shots then p.weight else 0Z | None -> 0Z)
 let[@def] rec weight_all (l : pixel list) : t = match l with [] -> 0Z | p :: r -> weight_all r + p.weight
+(* The weight that the sum of the conditions is divided by. *)
+let[@def] under_all_of (g : green_asked) : t = match g.gone with Leave -> weight_known g g.pixels | Zero | Always -> weight_all g.pixels
 (* [k] is the whole number at most p / q, or the nearest one. *)
 let[@def] is_rounded (half_up : bool) (p : t) (q : t) (k : t) : bool = if half_up then is_nearest p q k else k * q <= p && p < (k + 1Z) * q
 let[@def] says_green (g : green_asked) (a : t option list) : bool =
   let known = weight_known g g.pixels in
   match a with
   | [ _; v; Some why; Some k; Some c ] ->
-    if known = 0Z then (match v with Some _ -> false | None -> true) && why = 1Z && k = 0Z && c = 0Z
+    if known = 0Z then (match g.gone, v with Always, Some v -> v = 0Z && why = 0Z | Always, None -> false | _, None -> why = 1Z | _, Some _ -> false) && k = 0Z && c = 0Z
     else
       why = 0Z && k = known && c = weight_clouded g g.pixels
-      && (match v with Some v -> is_rounded g.half_up (100Z * shares_over g g.pixels * g.green_scale.a) (shares_under g g.pixels * (if g.gone_zero then weight_all g.pixels else known) * g.green_scale.b) v | None -> false)
+      && (match v with Some v -> is_rounded g.half_up (100Z * shares_over g g.pixels * g.green_scale.a) (shares_under g g.pixels * under_all_of g * g.green_scale.b) v | None -> false)
   | _ -> false

@@ -44,11 +44,13 @@ let[@def] divisor (r : rain_asked) : t = if r.one_less then amount_of r.past - 1
 let[@def] is_score_of (r : rain_asked) (k : t) : bool =
   let n = amount_of r.past in let all = year_sum r r.past in is_score r.rain_scale (divisor r) (n * rain_in_all r r.season - all) (spread_sum r r.past n all) k
 
-(* {1 What is right} *)
+(* {1 What is right}  [reason_level] is the reason before [flat] is asked for. *)
 
-let[@def] reason (r : rain_asked) : t =
+let[@def] reason_level (r : rain_asked) : t =
   if is_unknown r r.season then 1Z else if unknown_past r r.past then 2Z else if amount_of r.past < r.least_years then 3Z else if all_equal r r.past then 4Z else 0Z
+let[@def] is_level (r : rain_asked) : bool = reason_level r = 4Z
+let[@def] reason (r : rain_asked) : t = if is_level r && r.level_zero then 0Z else reason_level r
 let[@def] says_rain (r : rain_asked) (a : t option list) : bool =
   match a with
-  | [ _; k; Some why; Some known; Some wet_ ] -> why = reason r && known = known_years r r.past && wet_ = wet_years r r.past && (match k with Some k -> why = 0Z && is_score_of r k | None -> why <> 0Z)
+  | [ _; k; Some why; Some known; Some wet_ ] -> why = reason r && known = known_years r r.past && wet_ = wet_years r r.past && (match k with Some k -> why = 0Z && (if is_level r then k = 0Z else is_score_of r k) | None -> why <> 0Z)
   | _ -> false

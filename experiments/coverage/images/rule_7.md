@@ -2,14 +2,14 @@
 
 For 2 calculations of CoRE Stack at revision `800ff992`: 57 is the standardised precipitation index (SPI), and 62 the vegetation condition index (VCI). Draft of 29 December 2026. Both compare a window of about four weeks with the same weeks of other years. The fits of 82, 152, 198 and 228 are in [rule_6.md](rule_6.md). This file is complete without it.
 
-A line with **CHOICE** is a decision that the team should confirm. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* marks what CoRE Stack does, and has two forms: the *local* one, which the list of all layers runs (`layer_generation_in_order.py:395`), and that of *Earth Engine*, which a request without `compute` gets (`local_compute_helper.py:1572`). [faults_6.md](faults_6.md) has the runs behind the facts, and is not needed to follow the rule.
+A line with **CHOICE** is a decision that the team should confirm. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* marks what CoRE Stack does, and has two forms: the *local* one, which the list of all layers runs (`layer_generation_in_order.py:395`), and that of *Earth Engine*, which a request without `compute` gets (`local_compute_helper.py:1602`). [faults_6.md](faults_6.md) has the runs behind the facts, and is not needed to follow the rule.
 
 ## 0. What one question takes and gives
 
 | Entry | One question takes | It gives | The full figure of the catalogue? |
 |---|---|---|---|
-| 57 | the daily rain of one cell, or of the cells of an area with their weights, for the season and the past years | the SPI, and why there is none | yes for a cell, in both forms. For an area it is the SPI of the rain of the area. The mean of the SPI of the cells, which the code gives, is a small sum more |
-| 62 | the bands and the quality number of each image, for each cropland pixel | the VCI of the area, and how many pixels stand behind it | yes, but for the rounding of each pixel in the local form |
+| 57 | the daily rain of one cell, or of the cells of an area with their weights, for the season and the past years | the SPI, and why there is none | yes for a cell, in both forms. For an area section 2 gives the SPI of the rain of the area, and section 2b the mean of the SPI of the cells, as the code does. The differences to the code stand below the table of section 2 |
+| 62 | the bands and the quality number of each image, for each cropland pixel | the VCI of the area, and how many pixels stand behind it | yes for Earth Engine. In the local form each index and each pixel is rounded, and here only the answer |
 
 What is proved already:
 
@@ -23,7 +23,7 @@ What is proved already:
 
 ## 1. Numbers
 
-- Every input is a whole number or `M`. Sums, products and quotients are exact fractions. An answer is rounded once, when it is given out.
+- Every input is a whole number or `M`. Sums, products and quotients are exact fractions. An answer is rounded once, when it is given out (but for section 2b, where each cell is rounded too).
 - **Nearest**(v) is the largest whole number that is at most v + 1/2, so a half goes up. **Down**(v) is the largest whole number that is at most v.
 - **Missing** is written `M`. It is a sign and no number: any whole number can be an input, and an SPI can be any whole number.
 - **Scale.** An answer is nearest(v · a / b), with `a` and `b` from 1 to 10^9.
@@ -38,7 +38,7 @@ What is proved already:
 - 1 to 1,000 cells, each with a weight from 1 to 10^9. For one cell the weight has no effect.
 - 0 to 84,005 days of rain. Each has a day from 0 to 84,004, later than that of the one before, and for each cell the rain from 0 to 10^7 or `M`. The code has mm, and here it is in thousandths of a mm.
 - `now`, a window, and `past`, a list of 1 to 200 windows.
-- `method`: `gamma` or `deviation`. `least`, from 2 to 200. `spread`: `n` or `n-1`. The scale, with `a` ≤ 1,000 · `b`.
+- `method`: `gamma` or `deviation`. `least`, from 2 to 200. `spread`: `n` or `n-1`. `flat`: `none` or `zero`. The scale, with `a` ≤ 1,000 · `b`.
 
 **The total of a window** is the sum over its days and all cells of weight · rain. It is `M` when one of its days is not in the list or has a cell with `M`.
 
@@ -49,10 +49,10 @@ What is proved already:
 | 1 | x is `M` |
 | 2 | one of the past totals is `M` |
 | 3 | w < `least` for `gamma`, n < `least` for `deviation` |
-| 4 | all wet totals are equal for `gamma`, all past totals are equal for `deviation` |
+| 4 | all wet totals are equal for `gamma`, all past totals are equal for `deviation` with `flat` = `none` |
 | 5 | the bounds do not decide, for `gamma` only |
 
-Else the answer is nearest(z · a / b) with reason 0. Its z is:
+Else the answer is nearest(z · a / b) with reason 0. For `deviation` with `flat` = `zero`, z is 0 when all past totals are equal, whatever x is. `flat` has no effect on `gamma`. In all other cases z is:
 
 **`deviation`.** z = (x - m) / √V, with m = Σp / n and V = Σ(p - m)² / n, or over n - 1 with `spread` = `n-1`.
 
@@ -83,21 +83,53 @@ In every other case it has to give k. For x = 0, H is the fraction q or a cut on
 
 | | Local | Earth Engine |
 |---|---|---|
-| window | weeks w to w + 3 of the calendar of standard weeks, 28 days, for w = 19 to 40 | from the first day of a week after the onset, 29 days: the same numbers of days in the year, so one date earlier in leap years after February |
+| window | weeks w to w + 3 of the calendar of standard weeks, 28 days, for w = 19 to 40. A watershed gets those that begin in the week of its onset or later | begins on the day of the onset, or 7, 14, ... days later, to 31 October. 29 days: the same numbers of days in the year, so one date earlier in leap years after February |
 | past years | 1981 to the year before the season | the same |
-| `method`, `least`, scale | `gamma`, 3, 100 | `deviation` with `n`; no least number; not rounded |
-| cells | each cell alone, then the mean of the rounded SPI over the watershed | each cell alone, then the mean |
+| `method`, `least`, scale | `gamma`, 3, 100 | `deviation` with `n`; no least number, so a single past year gives 0 there, where `least` begins at 2 here; not rounded |
+| `flat` | such a cell has no SPI | `zero`: the division by a spread of 0 gives 0 (`generate_layers.py:700`) |
+| cells | each cell alone, rounded to hundredths, then the mean over the watershed (`mws.py:213`). The weight of a cell is the number of pixels of the watershed in it. Cells without an SPI are left out | each cell alone, then the mean, with the part of the cell that lies in the area as its weight. Cells without a value are left out |
 | `now` | the total | **the mean of a day** ([#25](https://github.com/fplaunchpad/core-stack-backend/issues/25)). The rule does not have this |
+
+*Two differences to Earth Engine*, for a cell and for an area. The code compares the mean of a day with totals, see `now`. And it adds up the days that are there, where a total here is `M` when one is missing. This rule copies neither.
 
 *Where it comes from.* `gamma_fit` says "Thom's maximum-likelihood approximation, as in standard SPI". As we know them, these are Thom (1958) for the shape and McKee, Doesken and Kleist (1993) for the index. The cut and the least number of 3 are only in the code. The deviation is not the SPI of these papers. It is the same only when rain is normally distributed.
 
 > **CHOICE, `method`.** *Code*: both, see the table. We recommend `gamma`. The two were up to 1.28 apart at real cells.
 >
-> **CHOICE, an area.** *Code*: the mean of the SPI of the cells. A mean of indices is not the index of any rain. Here the rain is added first. For one cell the two are the same.
+> **CHOICE, an area.** *Code*: the mean of the SPI of the cells. A mean of indices is not the index of any rain. We recommend this section, where the rain is added first. Section 2b has the mean. For one cell the two are the same.
+>
+> **CHOICE, `flat`.** *Code*: Earth Engine `zero`, and this 0 enters the mean of the area. Local `none`. We recommend `none`: where all past years had one total, any other rain is without example, and 0 says that it is the usual one.
 >
 > **CHOICE, `least`.** *Code*: 3 wet years. We recommend 20 at least; 30 years are often asked for.
 >
 > **CHOICE, a missing past year.** *Code*: local as here. Earth Engine adds up the days that are there. Two past years that were never recorded should not be in the list.
+
+## 2b. The mean of the scores of the cells (57)
+
+Section 2 adds up the rain of an area and gives it one score. Here each cell gets its own score, and the answer is the mean of these. It is for `deviation` only.
+
+**Input.** That of section 2 without `method`, and two arguments more: `short`, `leave` or `none`, and `fine`, from 1 to 10^12. The scale has `a` ≤ 1,000 · `b` as there.
+
+**Rule.**
+
+1. *Each cell alone.* The score of a cell is the answer of section 2 to the question with this cell only, the weight 1, `deviation`, the same windows, days, `least`, `spread` and `flat`, and the scale `fine` / 1. It is a whole number t, and stands for t / `fine`. The limits of the scale are not asked for here, neither that of `a` alone nor `a` ≤ 1,000 · `b`. A cell for which section 2 gives a reason other than 0 has no score.
+2. K is the sum of the weights of the cells with a score, and S the sum of weight · t over them.
+3. The first that holds:
+   - K = 0: the answer is `M` with reason 1;
+   - `short` = `none`, and some cell has no score: `M` with reason 2;
+   - else nearest(S / (`fine` · K) · a / b), with reason 0.
+
+**Answer.** The mean or `M`, the reason, K, and the weight of the *flat* cells. A cell is flat when its x and all its past totals are there, there are at least `least` of them, and they are all equal. With `flat` = `none` these cells have no score, and with `zero` they have the score 0 and are in K. Both weights are given with each reason. K says how much of the area speaks.
+
+*Why the cells are rounded.* Each score is a root, and the exact mean is a sum of up to 1,000 roots. We know no simple rule for how many digits of such a sum are needed to round it. So each cell is rounded to 1 / `fine` first, and all after that is exact. A cell is then at most 1 / (2 · `fine`) away from its exact score, and so is their mean. With `fine` = 10^12 the answer can differ from the rounded exact mean only when the exact mean, in units of the answer, lies within 5 · 10^-13 · a / b of a half. Before the scale that is 5 · 10^-13.
+
+**Refused.** As in section 2 and in the same order: *Size*, *Window*, *Day*, *Rain*, *Weight*, *Least*, *Scale*. `fine` out of its range is *Scale* too. A `short` that is no choice makes no question.
+
+**The arguments of the code.** Earth Engine: `spread` `n`, `flat` = `zero`, `short` = `leave`, not rounded, for which `fine` = 10^12 stands. The two differences of section 2 hold here too. The local form is `gamma`, and so not in this section. It takes `leave` and hundredths, and a half goes to the even number there.
+
+> **CHOICE, `short`.** *Code*: `leave`, both forms. Then an area can get the score of one cell of many, and nothing tells the reader. We recommend `leave` with K next to the answer, and `none` where K is not shown.
+>
+> **CHOICE, `fine`.** *Code*: local 100, Earth Engine not rounded. We recommend 10^12.
 
 ## 3. Greenness of a window against past years (62)
 
@@ -106,7 +138,7 @@ In every other case it has to give k. For x = 0, H is the fraction q or a cut on
 - 0 to 5,000 images. Each has its first day, from 0 to 84,004, later than that of the one before, and is taken to cover 8 days.
 - 1 to 1,000 cropland pixels, each with a weight from 1 to 10^9. Pixels times images is at most 1,000,000. For each pixel and image: red, near infrared and a third band, each from -32,768 to 32,767 or `M`, and a quality number from 0 to 65,535 or `M`.
 - 1 to 200 windows. **The last one is the season**, and the others are its past years. The season is part of its own range.
-- `inside`: a whole number from 1 to 8, or `start`. `third`: `shortwave` or `green`. `lo` ≤ `hi`, from -32,768 to 32,767. `zero`: `none` or `zero`. `clouds`: `last`, `never` or `all`. `figure`: `largest` or `mean`. `past clouds`: `count` or `leave`. `least`, from 1 to 200. `flat`: `none` or `zero`. `one`: `other` or `none`. `gone`: `leave` or `zero`. `round`: `down` or `nearest`. The scale.
+- `inside`: a whole number from 1 to 8, or `start`. `third`: `shortwave` or `green`. `lo` ≤ `hi`, from -32,768 to 32,767. `zero`: `none` or `zero`. `clouds`: `last`, `never` or `all`. `figure`: `largest` or `mean`. `past clouds`: `count` or `leave`. `least`, from 1 to 200. `flat`: `none` or `zero`. `one`: `other` or `none`. `gone`: `leave`, `zero` or `always`. `round`: `down` or `nearest`. The scale.
 
 **Rule.** Steps 1 to 5 are for one pixel.
 
@@ -123,9 +155,9 @@ In every other case it has to give k. For x = 0, H is the fraction q or a cut on
 5. *Condition*, first for each index alone. The *range* is made of the values of all windows, the season too, that are there. With `past clouds` = `leave`, those of cloudy windows are left out, also that of the season. The condition is missing when the season has no value, or when the range has fewer than `least` values. If all values of the range are equal, it is missing with `flat` = `none`, and 0 with `zero`. Else it is (season - smallest) / (largest - smallest), with 0 in place of a number below 0 and 1 in place of one above 1. That can only happen when the season is not in the range.
    
    The condition of the *pixel* is the smaller of the two. If one is missing, it is the other with `one` = `other`, and missing with `none`. If both are, it is missing.
-6. *Area.* S is the sum of weight · condition over the pixels with a condition, and K the sum of their weights. If K = 0, the answer is `M` with reason 1, also with `gone` = `zero`. Else v = 100 · S / K with `leave`, and 100 · S / (the sum of all weights) with `zero`. The answer is down(v · a / b) or nearest(v · a / b), by `round`, with reason 0.
+6. *Area.* S is the sum of weight · condition over the pixels with a condition, and K the sum of their weights. If K = 0, the answer is `M` with reason 1 for `gone` = `leave` and `zero`, and 0 with reason 0 for `always`. Else v = 100 · S / K with `leave`, and 100 · S / (the sum of all weights) with `zero` and `always`. The answer is down(v · a / b) or nearest(v · a / b), by `round`, with reason 0.
 
-**Answer.** The VCI, the reason, K, and the weight of those pixels with a condition whose season was cloudy for at least one index, also for one without a condition. With reason 1 the last two are 0. With `a` = 100 the VCI is in hundredths of a percent, from 0 to 10,000.
+**Answer.** The VCI, the reason, K, and the weight of those pixels with a condition whose season was cloudy for at least one index, also for one without a condition. When K = 0 the last one is 0 too. So with `always` a VCI of 0 for want of any value shows by K = 0. With `a` = 100 the VCI is in hundredths of a percent, from 0 to 10,000.
 
 **Refused**, in this order: *Size*: images, pixels, windows, or pixels times images. *Window*: a window, or `inside`. *Day*: out of range, or not later than the one before. *Band*: a band, `lo` or `hi`, or `lo` > `hi`. *Quality*. *Weight*. *Least*. *Scale*.
 
@@ -133,15 +165,17 @@ In every other case it has to give k. For x = 0, H is the fraction q or a cut on
 
 | | Local | Earth Engine |
 |---|---|---|
-| windows | those of section 2, 28 days | 29 days |
+| windows | those of section 2, 28 days | those of section 2, 29 days |
 | `inside` | 4 | `start` |
 | `third` | `shortwave` | `green` ([#33](https://github.com/fplaunchpad/core-stack-backend/issues/33)) |
 | `lo`, `hi` | all but -28,672 ([#212](https://github.com/fplaunchpad/core-stack-backend/issues/212)) | 0, 32,767 |
 | `zero`, `flat` | `none`, `none` | `zero`, `zero` |
 | `clouds`, `past clouds` | `last`, `count` | `all` |
 | `figure`, `least` | `largest`, 1 | `mean`, 1 |
-| `one`, `gone` | `other`, `leave` | `none`, `zero` |
-| rounding | an index to 1/10,000, and a pixel to a whole percent | none |
+| `one`, `gone` | `other`, `leave` | `none`, `always` |
+| rounding | an index to 1/10,000, and cut to -3.2767 and 3.2767, which only bands below 0 can reach. A pixel to a whole percent. A half goes to the even number | none |
+| cloudy | the mark of the NDVI alone. That of the NDWI is thrown away (`vegetation.py:142`) | no mark |
+| an image | is left out for all pixels when one of its four files is missing | |
 | weights | 1 | the part of the pixel that lies in the area |
 
 The last image of a year covers 5 or 6 days. No window of the season reaches it.
@@ -154,7 +188,7 @@ The last image of a year covers 5 or 6 days. No window of the season reaches it.
 >
 > **CHOICE, `flat`.** *Code*: local `none`. Earth Engine divides 0 by 0 and gets 0, the worst condition. We recommend `none`. With `zero` and `leave` a greener season can get the worst figure: one past year of 0.2 without clouds and a season of 0.6 under clouds leave a range of one value, and the VCI is 0.
 >
-> **CHOICE, `gone`.** *Code*: on Earth Engine a pixel without a value counts as 0% ([fault 2](faults_6.md)). We recommend `leave`.
+> **CHOICE, `gone`.** *Code*: on Earth Engine a pixel without a value counts as 0% ([fault 2](faults_6.md)), and an area without any value gets 0, the worst figure (`generate_layers.py:884`). That is `always`. We recommend `leave`: `M` when no pixel has a value.
 >
 > **CHOICE, `lo` and `hi`.** We recommend 0 and 16,000. The second is the end of the range that the maker of the images gives.
 >
@@ -162,13 +196,13 @@ The last image of a year covers 5 or 6 days. No window of the season reaches it.
 
 ## 4. Examples
 
-Each was worked out by hand from the words and then by a program, [examples.py](runs/6/examples.py). For the gamma distribution and N the program gave the numbers, and scipy the same.
+Each was worked out by hand from the words and then by a program, [examples.py](runs/6/examples.py), but for those of `flat` in 3, of `always` in 15 and 27 to 36, which are in [native/image_scores/examples.py](../../../native/image_scores/examples.py). For the gamma distribution and N the program gave the numbers, and scipy the same.
 
 **Rain.** One cell with weight 1, each window one day long, `least` 3, `a` = 100. An answer is score, reason, past totals, wet ones.
 
 1. `deviation`, past 2 4 4 4 5 5 7 9: m = 5, V = 4. x = 9: 200 0 8 8. 5: 0. 2: -150. x = 9 with `n-1`: V = 32/7, 187.
 2. *Halves.* The same with `a` = 1. x = 4: z = -1/2, 0. 6: 1/2, 1. 3 and 7: -1 and 1. 2: -3/2, -1. 8: 3/2, 2.
-3. `deviation`: x = 5, past 3 3 3: `M` 4 3 3. x = 3, past 0 0 3: z = √2, 141 0 3 1. x = 5, past 3 4: `M` 3 2 2.
+3. `deviation`: x = 5, past 3 3 3: `M` 4 3 3. x = 3, past 0 0 3: z = √2, 141 0 3 1. x = 5, past 3 4: `M` 3 2 2. With `flat` = `zero`, x = 5 and x = 3 with past 3 3 3: 0 0 3 3. Past 3 3: `M` 3 2 2.
 4. *No rain in the window*, `gamma`. Past 0 10 20 30: H = 1/4, -67 0 4 3. Past 0 0 0 10 20 30: H = 1/2, 0 0 6 3. Past 10 20 30: H = 0, cut, -475 0 3 3. And x = 10^7 with 10 20 30: 475.
 5. `gamma`, past 10 20 30: g = 0.0959, α = 5.376. x = 5, 10, 20, 30, 60: -246, -129, 14, 115, 324. All numbers times 100: the same. With one dry year more: -66, -46, 43, 132, 332.
 6. *Reason 3 before 4.* x = 5, past 0 0 0 10 20: `M` 3 5 2. Past 0 10 10 10: `M` 4 4 3, also for x = 0. x = 0, past 0 10 10: `M` 3 3 2.
@@ -183,7 +217,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 12. Third band `M` everywhere: 5000, and with `one` = `none` `M` 1 0 0.
 13. *Flat.* 0.4 0.4 0.4: `M` 1 0 0, with `flat` = `zero` 0 0 1 0. The season alone, 0.4, with `flat` = `zero`: `M` 1 0 0, and with `least` 1 as well 0 0 1 0.
 14. 0.2 0.6 `M`: `M` 1 0 0. 0.2 `M` 0.4: 10000. The same with `least` 3: `M` 1 0 0.
-15. *Area.* Pixel A is the first of 10, with 1/2. Pixel B is 0 0.6 0.2, with 1/3. Pixel C has no value. A and B: 41.66...%, 4166 0 2 0, with `nearest` 4167. Weights 3 and 1: 4583 0 4 0. A and C with the weights 1 and 3: 5000 0 1 0, with `gone` = `zero` 1250. Two times C with `zero`: `M` 1 0 0.
+15. *Area.* Pixel A is the first of 10, with 1/2. Pixel B is 0 0.6 0.2, with 1/3. Pixel C has no value. A and B: 41.66...%, 4166 0 2 0, with `nearest` 4167. Weights 3 and 1: 4583 0 4 0. A and C with the weights 1 and 3: 5000 0 1 0, with `gone` = `zero` 1250. A and C with `always`: 1250 0 1 0. Two times C with `leave` or `zero`: `M` 1 0 0, and with `always` 0 0 0 0.
 16. *A cloudy past year.* 0.2 0.6 0.4 where the 0.6 has the quality 1: 5000. `leave`: the range is 0.2 to 0.4, 10000. `never`: 10000.
 17. *A cloudy season.* 0.2 0.4 0.6 where the 0.6 has the quality 1: 10000 0 1 1. `leave`: 2 is cut to 1, 10000 0 1 1. `never`: `M` 1 0 0. `all`: 10000 0 1 0.
 18. The season has two images, 0.2 clear and 0.6 with the quality 4, after 0.2 and 0.6: 0. `all`: 10000. `all` and `mean`: 5000.
@@ -191,6 +225,19 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 20. *Days inside.* A season from day 24 to 32. Its image begins on day 20 or 28: it has 4 days inside and counts. 19 or 29: 3 days, `M` 1 0 0. With `start`, 24 and 31 count, and 20 and 32 do not.
 21. *Limits.* 0.2, then x, then 0.4. x with red and third band -1 and near infrared 3: missing, 10000. With 4,000 and 16,000, an index of 0.6: 5000. With 4,001 and 16,001: missing, 10000. With 0 and 0: missing, 10000. 0.4, (0, 0), 0.2 with `zero` = `zero`: the range is 0 to 0.4, 5000.
 22. *Green.* `green` turns the second index round. The first series of 10: 1/2 and 1/2, 5000. 0.2 0.6 0.6: 1 and 0, 0 0 1 0.
+
+**The mean of the scores of the cells.** Each cell has a past of eight years. The past of A is 2 4 4 4 5 5 7 9, so m = 5 and √V = 2. B has the same past unless said. `least` 3, `n`, `flat` = `none`, `short` = `leave`, `fine` = 1,000, `a` = 100. Weights 3 for A and 1 for B. An answer is the mean, the reason, K, the weight of the flat cells.
+
+27. *Weights that differ.* Now A 9 and B 3: scores 2 and -1, (6 - 1) / 4 = 1.25, 125 0 4 0. Weights 1 and 3: (2 - 3) / 4, -25 0 4 0.
+28. *Not the score of the rain.* Weights 1 and 1. The past of B is two times that of A, so m = 10 and √V = 4. Now 9 and 14: scores 2 and 1, 150 0 2 0. Section 2 has the total 23 against 15 with √V = 6, 4/3, 133.
+29. *A half in the last rounding.* Weights 1 and 1, `a` = 1. Now 9 and 7: 3/2, 2 0 2 0. Now 1 and 3: -3/2, -1 0 2 0.
+30. *A cell without a score.* B has `M` in one past year. Now A 9: 200 0 3 0, and with `short` = `none` `M` 2 3 0. The same when B has `M` now.
+31. *No cell with a score.* A and B have `M` in one past year each: `M` 1 0 0, with both values of `short`. The same with no day of rain, and with `least` 9.
+32. *A flat cell.* The past of B is eight times 5. Now 9 and 9: B has no score, 200 0 3 1, and with `none` `M` 2 3 1. With `flat` = `zero` B has 0: 6 / 4, 150 0 4 1, with both values of `short`. The same for B 5 now.
+33. *Flat, but not counted so.* B as in 32 with `M` now, or with `least` 9: its weight is not in the last number. 200 0 3 0 with the `M`, `M` 1 0 0 with the 9.
+34. *All flat.* A and B both have eight times 5: `M` 1 0 4 with `none`, and 0 0 4 4 with `flat` = `zero`.
+35. *`fine`.* A alone with the past 0 0 3 and 3 now: z = √2. `fine` 10: t = 14, 140 0 3 0. `fine` 1: 100 0 3 0. `fine` 10^12 with `a` = 1,000: 1414 0 3 0. A alone as in 27 and 8 now: 3/2 with `fine` 1 is 2, 200 0 3 0. 2 now: -3/2 is -1, -100 0 3 0.
+36. *One cell.* With `fine` = `a` and `b` = 1 the mean is the score of section 2 for this cell: A with 9, 5 and 2 now gives 200, 0 and -150, as in 1. *Refused*: `fine` 0 or 10^12 + 1 *Scale*, also with no day of rain. With a weight of 0 as well: *Weight*.
 
 **Refusals.**
 

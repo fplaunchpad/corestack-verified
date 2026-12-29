@@ -100,18 +100,23 @@ let (apart_is @ total) (r : {r : rain_asked | is_sound_rain r && not (unknown_pa
     {u : unit | let l = past_totals r r.past in apart l = spread_sum r r.past (amount_of r.past) (year_sum r r.past) && many l = amount_of r.past && sum l = year_sum r r.past} =
   is_sound_rain_def r; let l = past_totals r r.past in years_are r r.past; amount_is r.past; sums_are r r.past (amount_of r.past) (year_sum r r.past); apart_def l; apart_form (many l) (sum l) (squares l)
 let (reason_is @ total) (r : {r : rain_asked | is_sound_rain r}) :
-    {u : unit | let l = past_totals r r.past in let why = rain_reason r (total_of r r.season) l in why = reason r && (why <> 0Z || (0Z < apart l && 2Z <= many l))} =
-  is_sound_rain_def r; let l = past_totals r r.past in rain_reason_def r (total_of r r.season) l; reason_def r; window_total r r.season; years_are r r.past; amount_is r.past;
+    {u : unit | let l = past_totals r r.past in let y = rain_reason r (total_of r r.season) l in y = reason_level r && (y <> 0Z || (0Z < apart l && 2Z <= many l))} =
+  is_sound_rain_def r; let l = past_totals r r.past in rain_reason_def r (total_of r r.season) l; reason_level_def r; window_total r r.season; years_are r r.past; amount_is r.past;
   if unknown_past r r.past then () else begin apart_is r; spread_is r r.past; spread_up r r.past (amount_of r.past) (year_sum r r.past) end
-let (rain_right @ total) (r : {r : rain_asked | is_sound_rain r}) : {u : unit | says_rain r (Some 0Z :: rain_figures r)} =
-  is_sound_rain_def r; let a = Some 0Z :: rain_figures r in let l = past_totals r r.past in past_totals_def r r.past; rain_figures_def r; says_rain_def r a; reason_is r; years_are r r.past; window_total r r.season;
-  if reason r = 0Z then begin
-    reason_def r; apart_is r; is_score_of_def r (score r.rain_scale (if r.one_less then many l - 1Z else many l) (ahead (rain_in_all r r.season) l) (apart l)); divisor_def r; ahead_def (rain_in_all r r.season) l;
-    score_right r.rain_scale (divisor r) (ahead (rain_in_all r r.season) l) (apart l) end
-  else begin rain_reason_def r (total_of r r.season) l; reason_def r end
+let (mark_right @ total) (r : {r : rain_asked | is_sound_rain r && reason_level r = 0Z}) :
+    {u : unit | match total_of r r.season with Some x -> is_score_of r (mark_from r x (past_totals r r.past)) | None -> false} =
+  is_sound_rain_def r; let l = past_totals r r.past in reason_is r; reason_level_def r; apart_is r; window_total r r.season; let x = rain_in_all r r.season in
+  mark_from_def r x l; is_score_of_def r (mark_from r x l); divisor_def r; ahead_def x l; score_right r.rain_scale (divisor r) (ahead x l) (apart l)
+(* What the code finds for one question, said by the second statement. *)
+let (told_is @ total) (r : {r : rain_asked | is_sound_rain r}) :
+    {u : unit | let a = told_of r in a.level === is_level r && a.why = reason r && a.there_ = known_years r r.past && a.wet_ = wet_years r r.past
+      && (match a.mark with Some k -> reason r = 0Z && (if is_level r then k = 0Z else is_score_of r k) | None -> reason r <> 0Z)} =
+  is_sound_rain_def r; past_totals_def r r.past; told_of_def r; reason_is r; years_are r r.past; window_total r r.season; is_level_def r; reason_def r; reason_level_def r;
+  if reason_level r = 0Z then mark_right r else ()
+let (rain_right @ total) (r : {r : rain_asked | is_sound_rain r}) : {u : unit | says_rain r (Some 0Z :: rain_figures r)} = rain_figures_def r; says_rain_def r (Some 0Z :: rain_figures r); told_is r
 let (rain_one @ total) (r : {r : rain_asked | is_sound_rain r}) (a : {a : t option list | gives a 0Z 0Z && says_rain r a}) (b : {b : t option list | gives b 0Z 0Z && says_rain r b}) : {u : unit | a === b} =
-  is_sound_rain_def r; says_rain_def r a; says_rain_def r b; gives_def a 0Z 0Z; gives_def b 0Z 0Z; out_def a 0Z; out_def b 0Z;
-  if reason r = 0Z then begin
-    reason_is r; reason_def r; apart_is r; divisor_def r; let n = amount_of r.past in let all = year_sum r r.past in let d = n * rain_in_all r r.season - all in let y = spread_sum r r.past n all in
+  is_sound_rain_def r; says_rain_def r a; says_rain_def r b; gives_def a 0Z 0Z; gives_def b 0Z 0Z; out_def a 0Z; out_def b 0Z; reason_def r; is_level_def r;
+  if reason_level r = 0Z then begin
+    reason_is r; reason_level_def r; apart_is r; divisor_def r; let n = amount_of r.past in let all = year_sum r r.past in let d = n * rain_in_all r r.season - all in let y = spread_sum r r.past n all in
     (match a, b with [ _; Some k; _; _; _ ], [ _; Some m; _; _; _ ] -> is_score_of_def r k; is_score_of_def r m; score_one r.rain_scale (divisor r) d y k m | _ -> ()) end
   else ()

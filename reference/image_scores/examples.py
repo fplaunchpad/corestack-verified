@@ -30,7 +30,7 @@ def of_rain(x, past, method='deviation', weights=(1,), days=None, now=None, wind
     if days is None:
         days = [(i, v if isinstance(v, tuple) else (v,)) for i, v in enumerate([*past, x])]
         now, windows = (len(past), len(past) + 1), [(i, i + 1) for i in range(len(past))]
-    return of('rain', **{'weights': list(weights), 'days': days, 'now': now, 'past': windows, 'method': method, 'least': 3, 'spread': 'n', 'a': 100, 'b': 1, **more})
+    return of('rain', **{'weights': list(weights), 'days': days, 'now': now, 'past': windows, 'method': method, 'least': 3, 'spread': 'n', 'flat': 'none', 'a': 100, 'b': 1, **more})
 
 
 def scores(xs, past, method='deviation', **more):
@@ -44,6 +44,8 @@ check_that('1 others', scores((5, 2), EIGHT), [0, -150])
 check_that('1 n-1', of_rain(9, EIGHT, spread='n-1')[0], 187)
 check_that('2', scores((4, 6, 3, 7, 2, 8), EIGHT, a=1), [0, 1, -1, 1, -1, 2])
 check_that('3', [of_rain(5, (3, 3, 3)), of_rain(3, (0, 0, 3)), of_rain(5, (3, 4))], [(M, 4, 3, 3), (141, 0, 3, 1), (M, 3, 2, 2)])
+check_that('3 flat is zero', [of_rain(x, past, flat='zero') for x, past in ((5, (3, 3, 3)), (3, (3, 3, 3)), (3, (3, 3)))], [(0, 0, 3, 3), (0, 0, 3, 3), (M, 3, 2, 2)])
+check_that('flat has no effect on gamma', [of_rain(5, past, 'gamma', flat='zero') for past in ((3, 3, 3), THREE)], [(M, 4, 3, 3), (-246, 0, 3, 3)])
 check_that('4', [of_rain(0, past, 'gamma') for past in ((0, *THREE), (0, 0, 0, *THREE), THREE)], [(-67, 0, 4, 3), (0, 0, 6, 3), (-475, 0, 3, 3)])
 check_that('4 much rain', of_rain(10**7, THREE, 'gamma')[0], 475)
 low, high, s = Gamma(5, THREE).shape(60)
@@ -97,7 +99,8 @@ check_that('15 pixel B', of_green(PIXEL_B)[0], 3_333)
 check_that('15', [of_green(FIRST, PIXEL_B), of_green(FIRST, PIXEL_B, round='nearest')[0], of_green(FIRST, PIXEL_B, weights=(3, 1))],
            [(4_166, 0, 2, 0), 4_167, (4_583, 0, 4, 0)])
 check_that('15 a pixel without a value', [of_green(FIRST, PIXEL_C, weights=(1, 3), gone=gone) for gone in ('leave', 'zero')], [(5_000, 0, 1, 0), (1_250, 0, 1, 0)])
-check_that('15 none has a value', of_green(PIXEL_C, PIXEL_C, gone='zero'), NO)
+check_that('15 always', of_green(FIRST, PIXEL_C, weights=(1, 3), gone='always'), (1_250, 0, 1, 0))
+check_that('15 none has a value', [of_green(PIXEL_C, PIXEL_C, gone=gone) for gone in ('leave', 'zero', 'always')], [NO, NO, (0, 0, 0, 0)])
 CLOUDY = [A, image(C, quality=1), B]
 check_that('16', [of_green(CLOUDY)[0], of_green(CLOUDY, past_clouds='leave')[0], of_green(CLOUDY, clouds='never')[0]], [5_000, 10_000, 10_000])
 CLOUDY = [A, B, image(C, quality=1)]
@@ -119,6 +122,45 @@ check_that('20 start', [inside_from(f, inside='start')[1] for f in (24, 31, 20, 
 check_that('21', [of_green([A, x, B])[0] for x in (image((-1, 3)), (4_000, 16_000), (4_001, 16_001), (0, 0))], [10_000, 5_000, 10_000, 10_000])
 check_that('21 zero', of_green([B, (0, 0), A], zero='zero')[0], 5_000)
 check_that('22', [of_green(FIRST, third='green')[0], of_green([A, C, C], third='green')], [5_000, (0, 0, 1, 0)])
+
+
+# ---------------------------------------------------------------- the mean of the scores of the cells
+def of_cells(*cells, weights=(3, 1), days=None, **more):
+    """A cell is (x, its past totals). Each window is one day, and `now` the last."""
+    count = len(cells[0][1])
+    if days is None:
+        days = [(i, [[*past, x][i] for x, past in cells]) for i in range(count + 1)]
+    return of('cells', **{'weights': list(weights), 'days': days, 'now': (count, count + 1), 'past': [(i, i + 1) for i in range(count)], 'least': 3, 'spread': 'n',
+                          'flat': 'none', 'short': 'leave', 'fine': 1_000, 'a': 100, 'b': 1, **more})
+
+
+def with_each(name, words, *cells, **more):
+    return [of_cells(*cells, **more, **{name: word}) for word in words]
+
+
+TWICE, FIVES, HOLE = tuple(2 * v for v in EIGHT), (5,) * 8, (M, *EIGHT[1:])
+SHORT = 'short', ('leave', 'none')
+check_that('27', [of_cells((9, EIGHT), (3, EIGHT)), of_cells((9, EIGHT), (3, EIGHT), weights=(1, 3))], [(125, 0, 4, 0), (-25, 0, 4, 0)])
+check_that('28', of_cells((9, EIGHT), (14, TWICE), weights=(1, 1)), (150, 0, 2, 0))
+check_that('28 the score of the rain', of_rain((9, 14), tuple(zip(EIGHT, TWICE)), weights=(1, 1))[0], 133)
+check_that('29', [of_cells((x, EIGHT), (y, EIGHT), weights=(1, 1), a=1) for x, y in ((9, 7), (1, 3))], [(2, 0, 2, 0), (-1, 0, 2, 0)])
+for name, cell in (('in a past year', (9, HOLE)), ('now', (M, EIGHT))):
+    check_that(f'30 M {name}', with_each(*SHORT, (9, EIGHT), cell), [(200, 0, 3, 0), (M, 2, 3, 0)])
+for name, cell, more in (('M', (9, HOLE), {}), ('no day of rain', (9, EIGHT), {'days': []}), ('least 9', (9, EIGHT), {'least': 9})):
+    check_that(f'31 {name}', with_each(*SHORT, cell, cell, **more), [(M, 1, 0, 0)] * 2)
+check_that('32', with_each(*SHORT, (9, EIGHT), (9, FIVES)), [(200, 0, 3, 1), (M, 2, 3, 1)])
+for x in (9, 5):
+    check_that(f'32 flat is zero, B {x}', with_each(*SHORT, (9, EIGHT), (x, FIVES), flat='zero'), [(150, 0, 4, 1)] * 2)
+for flat in ('none', 'zero'):
+    check_that(f'33 {flat}', [of_cells((9, EIGHT), (M, FIVES), flat=flat), of_cells((9, EIGHT), (9, FIVES), least=9, flat=flat)], [(200, 0, 3, 0), (M, 1, 0, 0)])
+check_that('34', with_each('flat', ('none', 'zero'), (9, FIVES), (9, FIVES)), [(M, 1, 0, 4), (0, 0, 4, 4)])
+check_that('35', with_each('fine', (10, 1), (3, (0, 0, 3)), weights=(3,)) + [of_cells((3, (0, 0, 3)), weights=(3,), fine=10**12, a=1_000)],
+           [(140, 0, 3, 0), (100, 0, 3, 0), (1_414, 0, 3, 0)])
+check_that('35 a half', [of_cells((x, EIGHT), weights=(3,), fine=1) for x in (8, 2)], [(200, 0, 3, 0), (-100, 0, 3, 0)])
+check_that('36', [of_cells((x, EIGHT), weights=(1,), fine=100)[0] for x in (9, 5, 2)], scores((9, 5, 2), EIGHT))
+for name, more in (('', {}), (', no day of rain', {'days': []})):
+    check_that(f'36 refused{name}', with_each('fine', (0, 10**12 + 1), (9, EIGHT), weights=(1,), **more) + with_each('fine', (0, 10**12 + 1), (9, EIGHT), weights=(0,), **more),
+               ['Scale', 'Scale', 'Weight', 'Weight'])
 
 # ---------------------------------------------------------------- refusals
 FAR = [(200, 201)]

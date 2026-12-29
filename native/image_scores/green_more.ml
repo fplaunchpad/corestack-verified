@@ -35,9 +35,6 @@ let (other_first @ total) (x : t) (y : t) (z : t) : {o : unit | x * (y * z) = y 
 let (into_sum @ total) (k : t) (x : t) (y : t) : {o : unit | k * (x + y) = k * x + k * y} = ()
 let (other_sums @ total) (w : t) (a : t) (b : t) (v : t) (c : t) (d : t) (s : t) (u : t) : {o : unit | w * a * (d * u) + b * (v * c * u + d * s) = v * c * (b * u) + d * (w * a * u + b * s) && b * (d * u) = d * (b * u)} =
   other_first (w * a) d u; other_first (v * c) b u; other_first b d s; other_first b d u; into_sum b (v * c * u) (d * s); into_sum d (w * a * u) (b * s)
-(* What a pixel adds to the sum, and to the number under it. *)
-let[@def] join_over (weight : t) (v : part option) (s : t) (u : t) : t = match v with Some v -> weight * v.over_ * u + v.under_ * s | None -> s
-let[@def] join_under (v : part option) (u : t) : t = match v with Some v -> v.under_ * u | None -> u
 let (over_twice @ total) (w : t) (a : part) (v : t) (b : part) (s : t) (u : t) :
     {o : unit | join_over w (Some a) (join_over v (Some b) s u) (join_under (Some b) u) = w * a.over_ * (b.under_ * u) + a.under_ * (v * b.over_ * u + b.under_ * s)} =
   join_over_def v (Some b) s u; join_under_def (Some b) u; join_over_def w (Some a) (v * b.over_ * u + b.under_ * s) (b.under_ * u)
@@ -49,9 +46,6 @@ let (join_swap @ total) (w : t) (p : part option) (v : t) (q : part option) (s :
   | Some a, Some b -> over_twice w a v b s u; over_twice v b w a s u; under_twice a b u; under_twice b a u; other_sums w a.over_ a.under_ v b.over_ b.under_ s u
   | _ ->
     join_over_def v q s u; join_over_def w p s u; join_under_def q u; join_under_def p u; join_over_def w p (join_over v q s u) (join_under q u); join_over_def v q (join_over w p s u) (join_under p u); join_under_def p (join_under q u); join_under_def q (join_under p u)
-let (shares_one @ total) (g : green_asked) (p : pixel) (r : pixel list) :
-    {o : unit | let v = pixel_share g p.shots in shares_over g (p :: r) = join_over p.weight v (shares_over g r) (shares_under g r) && shares_under g (p :: r) = join_under v (shares_under g r)} =
-  let v = pixel_share g p.shots in shares_over_def g (p :: r); shares_under_def g (p :: r); join_over_def p.weight v (shares_over g r) (shares_under g r); join_under_def v (shares_under g r)
 let rec (shares_put @ total) (g : green_asked) (i : t) (p : pixel) (l : pixel list) : {u : unit | let m = put_at i p l in let n = p :: l in shares_over g m = shares_over g n && shares_under g m = shares_under g n} =
   put_at_def i p l;
   if i <= 0Z then ()

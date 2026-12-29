@@ -4,7 +4,7 @@
     python made_up.py SEED COUNT KIND --write
 
 Makes COUNT (default 2,000) questions of each kind (`gamma` and `deviation` for the question
-`rain`, and `greenness`) and prints how often each case occurs. It ends with an error when a
+`rain`, `cells`, and `greenness`) and prints how often each case occurs. It ends with an error when a
 case of the list occurs less than 20 times in 2,000 questions, or when an answer of
 image_scores.py is not the one that is worked out here. With --write it prints instead one
 line of JSON for each question, with the answer of image_scores.py. A question depends only on
@@ -233,38 +233,45 @@ def largest(holds):
     return low
 
 
+def by_deviation(x, past, spread, a, b):
+    """The largest k for past totals that are not all equal, and what is near it."""
+    sum_ = sum(sorted(past))
+    distance = len(past) * x - sum_                      # n · D
+    parts = sum((len(past) * p - sum_)**2 for p in past)                   # n² · Σ(p - m)²
+    under = len(past) - (spread == 'n-1')
+
+    def sides(k):                                        # n²·D² against e²·n²·V, both times 4a² · under
+        return distance**2 * 4 * a * a * under, ((2 * k - 1) * b)**2 * parts
+
+    def holds(k):
+        left, right = sides(k)
+        return distance >= 0 and left >= right if k > 0 else distance >= 0 or left <= right
+
+    k = largest(holds)
+    near = min((sides(j) for j in (k, k + 1)), key=lambda s: abs(s[0] - s[1]))
+    tie = sides(k)[0] == sides(k)[1]
+    return k, {'tie': tie, 'beside': not tie and abs(near[0] - near[1]) * 10**5 < near[1], 'above': near == sides(k), 'mean': distance == 0}
+
+
 def expected_rain(q):
     places = [day for day, _ in q['days']]
     x, past = total(q, q['now'], places), [total(q, window, places) for window in q['past']]
     n, w = sum(p is not None for p in past), sum(bool(p) for p in past)
     values = [*filter(None, past)] if q['method'] == 'gamma' else [p for p in past if p is not None]
+    equal = not values or min(values) == max(values)
+    zero = q['method'] == 'deviation' and q['flat'] == 'zero'
     held = [reason for reason, holds in ((1, x is None), (2, None in past), (3, (w if q['method'] == 'gamma' else len(past)) < q['least']),
-                                         (4, not values or min(values) == max(values))) if holds]
-    way = {'x': x, 'past': past, 'held': held}
+                                         (4, equal and not zero)) if holds]
+    way = {'x': x, 'past': past, 'held': held, 'equal': equal}
     answer = {'score': None, 'reason': held[0] if held else 0, 'there': n, 'wet': w}
     if held:
         return answer, way
     a, b = q['a'], q['b']
     if q['method'] == 'deviation':
-        sum_ = sum(sorted(past))
-        distance = len(past) * x - sum_                  # n · D
-        parts = sum((len(past) * p - sum_)**2 for p in past)               # n² · Σ(p - m)²
-        under = len(past) - (q['spread'] == 'n-1')
-
-        def sides(k):                                    # n²·D² against e²·n²·V, both times 4a² · under
-            return distance**2 * 4 * a * a * under, ((2 * k - 1) * b)**2 * parts
-
-        def holds(k):
-            left, right = sides(k)
-            return distance >= 0 and left >= right if k > 0 else distance >= 0 or left <= right
-
-        k = answer['score'] = largest(holds)
-        way['tie'] = sides(k)[0] == sides(k)[1]
-        nearest = min((sides(j) for j in (k, k + 1)), key=lambda s: abs(s[0] - s[1]))
-        way['beside'] = not way['tie'] and abs(nearest[0] - nearest[1]) * 10**5 < nearest[1]
-        way['above'] = nearest == sides(k)
-        way['mean'] = distance == 0
-        return answer, way
+        if equal:
+            return {**answer, 'score': 0}, way
+        answer['score'], more = by_deviation(x, past, q['spread'], a, b)
+        return answer, {**way, **more}
     alpha, share, z, cut = solved(x, tuple(past))
     v = z * a / b + HALF
     k = answer['score'] = v.numerator // v.denominator
@@ -274,6 +281,40 @@ def expected_rain(q):
         sys.exit(f'too near to a half: {q}')
     way.update(alpha=alpha, share=share, cut=cut, away=min(away), above=away[0] < away[1], near=min(away) <= Fraction(1, 10**12))
     return answer, way
+
+
+def mean_of(cells, short, fine, a, b):
+    """The mean or None and the reason, for (weight, t or None) of each cell."""
+    known = [(w, t) for w, t in cells if t is not None]
+    if not known:
+        return None, 1
+    if short == 'none' and len(known) < len(cells):
+        return None, 2
+    under = 2 * b * fine * sum(w for w, _ in known)
+    return (2 * a * sum(w * t for w, t in reversed(known)) + under // 2) // under, 0
+
+
+def expected_cells(q):
+    """`way` has for each cell its x, its past totals, the reason, t, whether it is flat, and what is near t."""
+    places = [day for day, _ in q['days']]
+    slices = [q['days'][bisect_left(places, d):bisect_left(places, e)] for d, e in (q['now'], *q['past'])]
+    whole = [len(its) == e - d for its, (d, e) in zip(slices, (q['now'], *q['past']))]
+    found = []
+    for i, w in enumerate(q['weights']):
+        x, *past = [sum(cells[i] for _, cells in its) if there and all(cells[i] is not None for _, cells in its) else None for its, there in zip(slices, whole)]
+        t, near, flat = None, {}, False
+        reason = 1 if x is None else 2 if None in past else 3 if len(past) < q['least'] else 0
+        if not reason:
+            flat = min(past) == max(past)
+            if not flat:
+                t, near = by_deviation(x, past, q['spread'], q['fine'], 1)
+            elif q['flat'] == 'zero':
+                t = 0
+            else:
+                reason = 4
+        found.append({'w': w, 'x': x, 'past': past, 'reason': reason, 't': t, 'flat': flat, 'near': near})
+    mean, reason = mean_of([(c['w'], c['t']) for c in found], q['short'], q['fine'], q['a'], q['b'])
+    return {'mean': mean, 'reason': reason, 'weight': sum(c['w'] for c in found if c['t'] is not None), 'flat': sum(c['w'] for c in found if c['flat'])}, {'cells': found}
 
 
 # ------------------------------------------------ rain: the questions
@@ -328,19 +369,24 @@ def from_totals(r, x, past, long=False, plain=False, several=0.4):
             raise ValueError('no rain has these totals')
     if len(weights) == 1:
         weights = [r.choice([1, 1, B, 5])]
+    return laid_out(r, weights, tables)
+
+
+def laid_out(r, weights, tables):
+    """The days of each table in turn, the windows in any order in time. The last one is `now`."""
     order = [*range(len(tables))]
     r.shuffle(order)
-    day, days, windows = r.choice([0, 1, 20_000, LAST - sum(lengths)]), [], {}
+    day, days, windows = r.choice([0, 1, 20_000, LAST - sum(map(len, tables))]), [], {}
     slack = 0 if day > 20_000 else 2
     for i in order:
-        windows[i] = (day, day + lengths[i])
+        windows[i] = (day, day + len(tables[i]))
         days += [(day + j, list(cells)) for j, cells in enumerate(tables[i])]
-        day += lengths[i]
+        day += len(tables[i])
         if slack and r.random() < 0.3:
             if r.random() < 0.5:                         # a day of no window
                 days.append((day, [r.choice([M, 5, RAIN]) for _ in weights]))
             day += r.randint(1, slack)
-    return {'weights': weights, 'days': days, 'now': windows.pop(len(past)), 'past': [windows[i] for i in range(len(past))]}
+    return {'weights': weights, 'days': days, 'now': windows.pop(len(tables) - 1), 'past': [windows[i] for i in range(len(tables) - 1)]}
 
 
 def years(r, n, mean=10**5, width=0.4):
@@ -363,7 +409,10 @@ def make_missing(r, q, windows):
 
 def by_reason(r, again, method):
     """One reason, and in most cases a later one too. The totals are small numbers."""
-    wanted = [(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (1,), (2,), (3,), (3,), (4,), (4,)][again % 12]
+    pairs = [(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4), (1,), (2,), (3,), (3,), (4,), (4,)]
+    if method == 'deviation':                            # each with both values of `flat`
+        pairs = [(1, 2), (1, 4), (2, 4), (3, 4), (1, 3), (1, 4), (2, 4), (3, 4), (2, 3), (4,), (3,)]
+    wanted = pairs[again % len(pairs)]
     n = r.randint(3, 6)
     past = [r.randint(1, 9) * 10 for _ in range(n)]
     past[:2] = [100, 110]
@@ -500,16 +549,17 @@ def make_gamma(r, turn):
     return finish(r, 'gamma', {**from_totals(r, x, past, long=case == 'long'), 'least': least}, more)
 
 
-DEVIATION_DECK = 'plain reason half half beside mean reason ends any long scale large small half reason reason'.split()
+DEVIATION_DECK = 'plain flat reason half half beside reason mean reason ends any reason long scale ends large small reason half flat reason two any reason reason two half ends reason'.split()
 
 
 def make_deviation(r, turn):
     case, again = DEVIATION_DECK[turn % len(DEVIATION_DECK)], turn // len(DEVIATION_DECK)
+    how_often = again * DEVIATION_DECK.count(case) + DEVIATION_DECK[:turn % len(DEVIATION_DECK)].count(case)
     more = scale_of_rain(r)
     past = years(r, r.choice([2, 3, 5, 10, 30, 43]))
     x, spread = r.choice([*years(r, 2, width=0.5), 0]), r.choice(['n', 'n-1'])
     if case == 'reason':
-        return finish(r, 'deviation', by_reason(r, again, 'deviation'), more)
+        return finish(r, 'deviation', by_reason(r, how_often, 'deviation'), more, flat=('none', 'zero')[how_often % 2])
     if case == 'any':
         return finish(r, 'deviation', any_days(r), more)
     if case in ('half', 'beside'):                       # √V is s
@@ -528,6 +578,14 @@ def make_deviation(r, turn):
         x = sum(past[:-1])
         past = [x + p for p in (-3, 3, *r.choice([(), (0,), (-1, 1)]))] if x > 3 else [0, 4]
         x = sum(past) // len(past)
+    if case == 'two':
+        past, spread = years(r, 2), ('n-1', 'n-1', 'n')[again % 3]
+        more = r.choice([{'a': 100, 'b': 1}, {'a': 1_000, 'b': 1}, {'a': 1_000, 'b': 7}])
+        return finish(r, 'deviation', {**from_totals(r, x, past), 'least': 2}, more, spread)
+    if case == 'flat':
+        past = past[:1] * r.choice([2, 3, 5])
+        x = past[0] if how_often // 3 % 2 else r.choice([*years(r, 2), 0])
+        return finish(r, 'deviation', {**from_totals(r, x, past), 'least': 2}, more, spread, flat=('zero', 'zero', 'none')[how_often % 3])
     if case == 'ends':
         n = r.choice([200, 200, 1, 1, 2])
         past = years(r, n)
@@ -544,10 +602,164 @@ def make_deviation(r, turn):
     return finish(r, 'deviation', {**q, 'least': r.choice([2, len(past), min(3, len(past))])}, more, spread)
 
 
-def finish(r, method, q, scale, spread=None):
+def finish(r, method, q, scale, spread=None, flat=None):
     q['least'] = max(2, q['least'])
     return {'weights': q['weights'], 'days': q['days'], 'now': q['now'], 'past': q['past'], 'method': method, 'least': q['least'],
-            'spread': spread or r.choice(['n', 'n-1']), **scale}
+            'spread': spread or r.choice(['n', 'n-1']), 'flat': flat or r.choice(['none', 'zero']), **scale}
+
+
+def cell_with_a_half(r, n, spread, z, size=1):
+    """(x, past totals) with the score z, a number of halves of 1 / size. `n` is even for `n`, and 3 for `n-1`."""
+    s = 2 * size * r.choice([1, 5, 40])
+    x = int(z * s)
+    m = max(s, -x) + r.choice([0, 7, 10 * s])
+    past = [m - s, m, m + s] if spread == 'n-1' else [m - s, m + s] * (n // 2)
+    r.shuffle(past)
+    return m + x, past
+
+
+def beside_the_rounding(r, x, past, spread, fine):
+    """a and b with the half of an answer between t / fine and the score itself."""
+    t, exact = (Fraction(by_deviation(x, past, spread, v, 1)[0], v) for v in (fine, fine * 10**14))
+    middle = (t + exact) / 2
+    for _ in range(40):
+        size = 2 * abs(middle) / (2 * r.choice([0, 0, 1, 2, 7, 40, r.randint(0, 10**5)]) + 1)               # b / a
+        if not Fraction(1, 1_000) < size < 1_000:
+            continue
+        size = size.limit_denominator(B // (int(size) + 1))
+        odd = nearest_odd(2 * middle / size)
+        if min(t, exact) < odd * size / 2 < max(t, exact) and size.numerator <= B:
+            return {'a': size.denominator, 'b': size.numerator}
+    return {'a': 1_000, 'b': 1}
+
+
+def nearest_odd(v):
+    return 2 * round((v - 1) / 2) + 1
+
+
+CELLS_DECK = ('mixed ends all_flat beside any half two cell_half steep flat gone few_flat all_flat half any beside ends flat one cell_half mixed long flat few flat_missing '
+              'steep any cell_half flat_missing two half none few_flat beside flat_missing').split()
+
+
+def make_cells(r, turn):
+    case, again = CELLS_DECK[turn % len(CELLS_DECK)], turn // len(CELLS_DECK)
+    q = {name: r.choice(words) for name, words in CELL_CHOICES.items()}
+    fine = r.choice([1, 1, 10, 100, 1_000, 10**12, 10**12, r.randint(2, 10**12)])
+    scale = scale_of_rain(r)
+    if case == 'any':
+        its = any_days(r)
+        return cells_question(its, 2, q, fine, scale)
+    n = r.choice([2, 3, 3, 4, 5, 10])
+    count = r.choice([2, 2, 3, 4])
+    if case == 'one':
+        count = 1
+    weights = r.choice([r.sample([1, 2, 3, 5, 1_000, B], count), [r.randint(1, 9) for _ in range(count)], [r.randint(1, 9) for _ in range(count)], [1] * count])
+    least = r.choice([2, n, min(3, n)])
+    flip = again % 2
+
+    def usual():
+        return r.choice([*years(r, 2, width=0.5), 0]), years(r, n)
+
+    def flat(same=None):
+        p = r.choice([0, 5, 90_000])
+        return r.choice([p, *years(r, 2)]) if same is None else p if same else p + r.randint(1, 10**5), [p] * n
+
+    def with_a_hole(cell, place):
+        """`M` as x for the place 0, and as one of the past totals for 1."""
+        x, past = cell
+        past = list(past)
+        if place:
+            past[r.randrange(n)] = M
+        return (x if place else M), past
+
+    if case == 'two':
+        n, least, q['spread'] = 2, 2, ('n-1', 'n-1', 'n')[again % 3]
+        fine, scale = r.choice([100, 1_000, 10**12]), {'a': 1_000, 'b': r.choice([1, 7])}
+    if case in ('half', 'cell_half'):
+        n = 3 if q['spread'] == 'n-1' else r.choice([2, 4, 6])
+        least = r.choice([2, n])
+        count = max(count, 2) if case == 'half' else count
+        weights = [r.choice([1, 1, 2, 3]) for _ in range(count)]
+    cells = [usual() for _ in range(count)]
+    if case == 'half':
+        for _ in range(500):                             # until S / K · a / b is a half of the wanted sign
+            zs, (a, b) = [r.randint(-4, 4) for _ in range(count)], r.choice([(1, 1), (1, 1), (1, 2), (3, 1), (7, 7), (1, 5)])
+            v = Fraction(sum(w * z for w, z in zip(weights, zs)) * a, sum(weights) * b)
+            if v.denominator == 2 and (v < 0) == flip:
+                break
+        scale = {'a': a, 'b': b}
+        cells = [cell_with_a_half(r, n, q['spread'], z) for z in zs]
+    if case == 'cell_half':
+        fine = r.choice([1, 1, 1, 3, 10, 101])
+        scale = {'a': r.choice([100, 1_000, 1_000]), 'b': 1}
+        for i in range(r.choice([1, 1, count])):
+            z = Fraction(2 * r.randint(0, 3) + 1, 2 * fine) * (-1 if flip else 1)
+            cells[i] = cell_with_a_half(r, n, q['spread'], z, fine)
+    if case in ('beside', 'steep'):                      # one cell has a score
+        fine = [1, 10**12, r.choice([7, 100, 10**6, r.randint(2, 10**12)])][again % 3] if case == 'beside' else 10**12
+        q['short'] = 'leave'
+        while True:
+            x, past = usual()
+            if case == 'steep':                          # a score of many thousands
+                p = r.randint(10**5, 9 * 10**6)
+                x, past = r.randint(0, RAIN), [p + r.choice([0, 0, 1, 2, 700]) for _ in past]
+            if len(set(past)) > 1 and by_deviation(x, past, q['spread'], 10, 1)[0]:
+                break
+        cells = [(x, past), *[with_a_hole(usual(), r.randrange(2)) for _ in range(r.choice([0, 0, 1]))]]
+        r.shuffle(cells)
+        weights = weights[:len(cells)]
+        scale = beside_the_rounding(r, x, past, q['spread'], fine)
+    if case == 'mixed':
+        cells = [r.choice([usual, usual, flat, lambda: with_a_hole(usual(), 0), lambda: with_a_hole(usual(), 1)])() for _ in cells]
+    if case == 'flat':
+        q['flat'], q['short'] = CELL_CHOICES['flat'][flip], r.choice(['leave', 'leave', 'none'])
+        cells[r.randrange(count)] = flat(again // 2 % 2)
+        scale = {'a': r.choice([100, 1_000]), 'b': 1}
+    if case == 'gone':
+        q['short'] = CELL_CHOICES['short'][flip]
+        cells[r.randrange(count)] = with_a_hole(usual(), again // 2 % 2)
+    if case == 'flat_missing':
+        q['flat'] = CELL_CHOICES['flat'][flip]
+        cells[r.randrange(count)] = with_a_hole(flat(), again // 2 % 2)
+    if case == 'few_flat':
+        q['flat'], least = CELL_CHOICES['flat'][flip], n + r.choice([1, 1, 2])
+        cells[r.randrange(count)] = flat()
+    if case == 'all_flat':
+        q['flat'], cells = CELL_CHOICES['flat'][flip], [flat() for _ in cells]
+    if case == 'few':
+        n = r.choice([1, n])
+        cells, least = [(x, past[:n]) for x, past in cells], n + 1
+    if case == 'none':
+        q['short'] = CELL_CHOICES['short'][flip]
+        cells = [with_a_hole(r.choice([usual, flat])(), r.randrange(2)) for _ in cells]
+    if case == 'ends':
+        n = r.choice([200, 200, 1, 2])
+        cells, least = [usual() for _ in cells], r.choice([200, n, 2])
+        weights = [r.choice([1, B]) for _ in cells]
+    lengths = [1] * (n + 1) if n > 12 or r.random() < 0.5 else [r.randint(1, 4) for _ in range(n + 1)]
+    if case == 'long':
+        lengths[r.randrange(n + 1)] = 366
+    tables = []
+    for i, days in enumerate(lengths):                   # one column for each cell
+        columns = []
+        for x, past in cells:
+            v = [*past, x][i]
+            column = [row[0] for row in cells_for(r, v or 0, days, [1])]
+            if v is None:
+                column[r.randrange(days)] = M
+            columns.append(column)
+        tables.append([list(row) for row in zip(*columns)])
+    its = laid_out(r, weights, tables)
+    if case in ('few', 'none') and r.random() < 0.5:
+        its['days'] = []
+    elif case == 'none' and r.random() < 0.5 and its['days']:       # a day that is not in the list
+        first = r.choice([its['now'], *its['past']])[0]
+        its['days'] = [each for each in its['days'] if each[0] != first]
+    return cells_question(its, least, q, fine, scale)
+
+
+def cells_question(its, least, q, fine, scale):
+    return {**{name: its[name] for name in ('weights', 'days', 'now', 'past')}, 'least': max(2, least), **q, 'fine': fine, **scale}
 
 
 def both_ends(name, low, high):
@@ -560,7 +772,8 @@ def ends(tags, name, v, low, high):
             tags.add(f'{name} is {end:,}')
 
 
-def look_at_rain(tags, q, found, way):
+def look_at_days(tags, q):
+    """What `rain` and `cells` have in common."""
     windows = [q['now'], *q['past']]
     ends(tags, 'a', q['a'], 1, B)
     ends(tags, 'b', q['b'], 1, B)
@@ -599,6 +812,11 @@ def look_at_rain(tags, q, found, way):
             tags.add('`M` on a day outside all windows')
     if any(v == RAIN for _, cells in q['days'] for v in cells):
         tags.add('the rain is 10,000,000')
+
+
+def look_at_rain(tags, q, found, way):
+    windows = [q['now'], *q['past']]
+    look_at_days(tags, q)
     for one, two in combinations(way['held'], 2):
         tags.add(f'reasons {one} and {two} both hold')
     tags.add(f'reason {found["reason"]}')
@@ -614,6 +832,10 @@ def look_at_rain(tags, q, found, way):
                 tags.add(f'`M` in {name}')
     x, past, w = way['x'], way['past'], found['wet']
     count = w if q['method'] == 'gamma' else len(past)
+    if way['equal'] and w and (q['method'] == 'gamma' or found['reason'] in (0, 4)):
+        tags.add(f'the {"wet" if q["method"] == "gamma" else "past"} totals are all equal, `flat` is `{q["flat"]}`')
+    if way['equal'] and q['method'] == 'deviation' and q['flat'] == 'zero' and found['reason'] and any(p is not None for p in past):
+        tags.add(f'the past totals are all equal, `flat` is `zero`, and the reason is {found["reason"]}')
     if found['reason'] == 3 and count == q['least'] - 1:
         tags.add('one too few for `least`')
     if found['reason'] in (0, 4) and count == q['least']:
@@ -625,6 +847,11 @@ def look_at_rain(tags, q, found, way):
     if found['reason']:
         return
     score = found['score']
+    if way['equal']:
+        tags.add('`flat` gives 0, and x is ' + ('the same as the past' if x == past[0] else 'another than the past'))
+        return
+    if q['method'] == 'deviation' and len(past) == 2 and by_deviation(x, past, 'n' if q['spread'] == 'n-1' else 'n-1', q['a'], q['b'])[0] != score:
+        tags.add(f'two past windows, where `{q["spread"]}` decides')
     tags.add('the score is ' + ('below 0' if score < 0 else '0' if score == 0 else 'above 0'))
     tags.add('x is 0' if x == 0 else 'x is above 0')
     tags.add('a past total is 0' if 0 in past else 'no past total is 0')
@@ -678,30 +905,116 @@ def combinations_of_shapes():
     return zip(SHAPES, SHAPES[1:])
 
 
-RAIN_CASES = [
+DAYS_CASES = [
     *both_ends('a', 1, B), *both_ends('b', 1, B), 'a is 1,000 · b', *both_ends('least', 2, 200), *both_ends('past windows', 1, 200), 'past windows is 2', *both_ends('a weight', 1, B),
     'one cell', 'several cells', *[f'a window {what}' for what in ('begins on day 0', 'ends at day 84,005', 'has 1 day', 'has 366 days', 'has several days')],
     'the same past window twice', '`now` is also a past window', 'two windows overlap', 'the past windows are not in the order of time', '`now` is before a past window',
-    'a day outside all windows', '`M` on a day outside all windows', 'the rain is 10,000,000', *[f'reasons {i} and {j} both hold' for i, j in combinations((1, 2, 3, 4), 2)],
+    'a day outside all windows', '`M` on a day outside all windows', 'the rain is 10,000,000']
+RAIN_CASES = [
+    *DAYS_CASES, *[f'reasons {i} and {j} both hold' for i, j in combinations((1, 2, 3, 4), 2)],
     *[f'reason {n}' for n in range(5)], *[f'{what} {name}' for name in ('now', 'a past window') for what in ('one cell of several is missing in', '`M` in')],
     'a day of now is not there', 'a day of a past window is not there', 'one too few for `least`', 'just enough for `least`', 'the score is below 0', 'the score is 0',
     'the score is above 0', 'x is 0', 'x is above 0', 'a past total is 0', 'no past total is 0', '`spread` is `n`', '`spread` is `n-1`', 'x is a past total']
 GAMMA_CASES = [
-    *RAIN_CASES, 'enough past windows, but too few are wet', 'all wet totals are equal, and one is dry', 'H is cut to 0.000001', 'H is cut to 0.999999', 'H is not cut', 'H is just not cut',
+    *RAIN_CASES, *[f'the wet totals are all equal, `flat` is `{word}`' for word in ('none', 'zero')], 'enough past windows, but too few are wet', 'all wet totals are equal, and one is dry', 'H is cut to 0.000001', 'H is cut to 0.999999', 'H is not cut', 'H is just not cut',
     'x is 0, and a past total is 0', 'x is 0, and none of the past is', 'x is above 0, and a past total is 0', 'H is 1/2', *[f'the shape is from {i:,} to {j:,}' for i, j in combinations_of_shapes()],
     'x is 0, with a shape beyond 1 or 10,000', 'x is 0, with a usual shape', 'nearer than 10^-12 to a half', 'nearer than 10^-12 to a half, with x = 0',
     'reason 5 is allowed only for a half that is near', 'from 10^-12 to 10^-11 beside a half', 'from 10^-12 to 10^-11 beside a half, with x = 0', 'from 10^-11 to 10^-9 beside a half',
     'nearer than 10^-9 to a half, above it', 'nearer than 10^-9 to a half, below it', REASON_5]
 DEVIATION_CASES = [
-    *RAIN_CASES, 'x is the mean', *[f'a half {side} 0 goes up, `{spread}`' for side in ('above', 'below') for spread in ('n', 'n-1')], 'beside a half, above it', 'beside a half, below it',
+    *RAIN_CASES, *[f'the past totals are all equal, `flat` is `{word}`' for word in ('none', 'zero')], *[f'the past totals are all equal, `flat` is `zero`, and the reason is {n}' for n in (1, 2, 3)],
+    '`flat` gives 0, and x is the same as the past', '`flat` gives 0, and x is another than the past',
+    *[f'two past windows, where `{word}` decides' for word in ('n', 'n-1')], 'x is the mean', *[f'a half {side} 0 goes up, `{spread}`' for side in ('above', 'below') for spread in ('n', 'n-1')], 'beside a half, above it', 'beside a half, below it',
     'the score is beyond 10^9']
+
+
+# ------------------------------------------------ the mean of the scores of the cells: the cases
+
+CELL_CHOICES = {'spread': ('n', 'n-1'), 'flat': ('none', 'zero'), 'short': ('leave', 'none')}
+
+
+def look_at_cells(tags, q, found, way):
+    look_at_days(tags, q)
+    cells, fine, a, b = way['cells'], q['fine'], q['a'], q['b']
+    known = [c for c in cells if c['t'] is not None]
+    pairs = [(c['w'], c['t']) for c in cells]
+    size = '1' if fine == 1 else '10^12' if fine == 10**12 else 'between'
+
+    def other(**changes):
+        """Whether the answer is another one with these arguments."""
+        return expected_cells({**q, **changes})[0] != found
+
+    for c in cells:
+        tags.add(f'a cell has the reason {c["reason"]}')
+        if c['reason'] and len(set(c['past']) - {M}) == 1 and any(p is not None for p in c['past']):
+            for n, what in ((1, 'x is missing'), (2, 'a past window is missing'), (3, 'they are fewer than `least`')):
+                if c['reason'] == n and (n != 3 or len(c['past']) > 1):
+                    tags.add(f'the past is flat, but {what}, `flat` is `{q["flat"]}`')
+    tags.add(f'reason {found["reason"]}')
+    tags.add(f'`fine` is {size}')
+    if len(c['past']) == q['least'] - 1:
+        tags.add('one too few for `least`')
+    if len(c['past']) == q['least'] and known:
+        tags.add('just enough for `least`')
+    if not known:
+        tags.add(f'no cell has a score, `{q["short"]}`')
+        if all(c['flat'] for c in cells) and len(cells) > 1:
+            tags.add('all cells are flat, `none`')
+        return
+    if len(known) < len(cells):
+        tags.add(f'some cells have no score, `{q["short"]}`')
+    flat = [c for c in cells if c['flat']]
+    if flat and len(flat) == len(cells) > 1:
+        tags.add('all cells are flat, `zero`')
+    elif flat and other(flat='zero' if q['flat'] == 'none' else 'none') and found['mean'] is not None:
+        tags.add(f'a flat cell beside another, where `{q["flat"]}` decides the mean')
+    if flat and q['flat'] == 'zero':
+        tags.add('a flat cell has 0, and x is ' + ('the same as the past' if any(c['x'] == c['past'][0] for c in flat) else 'another than the past'))
+    if found['reason']:
+        return
+    mean = found['mean']
+    tags.add('the mean is ' + ('below 0' if mean < 0 else '0' if mean == 0 else 'above 0'))
+    if mean_of([(1, t) for _, t in pairs], q['short'], fine, a, b)[0] != mean:
+        tags.add('the weights decide')
+    if len(known) < len(cells) and mean_of([(w, t or 0) for w, t in pairs], q['short'], fine, a, b)[0] != mean:
+        tags.add('0 for a cell without a score would be another mean')
+    if len(cells) > 1:
+        its, _ = expected_rain({**q, 'method': 'deviation'})
+        if its['score'] is not None and its['score'] != mean:
+            tags.add('the score of the rain of all cells is another')
+    if len(c['past']) == 2 and other(spread='n' if q['spread'] == 'n-1' else 'n-1'):
+        tags.add(f'two past windows, where `{q["spread"]}` decides')
+    v = Fraction(a * sum(c['w'] * c['t'] for c in known), b * fine * found['weight'])
+    if v.denominator == 2:
+        tags.add('the mean is a half ' + ('below' if v < 0 else 'above') + ' 0, which goes up')
+    for side, holds in (('above', lambda t: t > 0), ('below', lambda t: t <= 0)):        # -1/2 goes up to 0
+        ties = [bool(c['near'].get('tie')) and holds(c['t']) for c in cells]
+        if any(ties):
+            tags.add(f'the score of a cell is a half {side} 0, which goes up')
+            if mean_of([(w, t if t is None else t - tie) for (w, t), tie in zip(pairs, ties)], q['short'], fine, a, b)[0] != mean:
+                tags.add(f'the score of a cell is a half {side} 0, which decides')
+    if len(known) == 1 and not flat and by_deviation(known[0]['x'], known[0]['past'], q['spread'], a, b)[0] != mean:
+        tags.add(f'the rounding of a cell decides, `fine` is {size}')
+    if any(abs(c['t']) >= 2**53 for c in known):
+        tags.add('a score is beyond 2^53')
+
+
+CELLS_CASES = [
+    *DAYS_CASES, 'no day of rain', *[f'a cell has the reason {n}' for n in range(5)], *[f'reason {n}' for n in range(3)], *[f'`fine` is {size}' for size in ('1', '10^12', 'between')],
+    'one too few for `least`', 'just enough for `least`', *[f'{what} score, `{word}`' for what in ('no cell has a', 'some cells have no') for word in ('leave', 'none')],
+    *[f'the past is flat, but {what}, `flat` is `{word}`' for what in ('x is missing', 'a past window is missing', 'they are fewer than `least`') for word in ('none', 'zero')],
+    *[f'all cells are flat, `{word}`' for word in ('none', 'zero')], *[f'a flat cell beside another, where `{word}` decides the mean' for word in ('none', 'zero')],
+    'a flat cell has 0, and x is the same as the past', 'a flat cell has 0, and x is another than the past', 'the mean is below 0', 'the mean is 0', 'the mean is above 0', 'the weights decide',
+    '0 for a cell without a score would be another mean', 'the score of the rain of all cells is another', *[f'two past windows, where `{word}` decides' for word in ('n', 'n-1')],
+    *[f'the mean is a half {side} 0, which goes up' for side in ('above', 'below')], *[f'the score of a cell is a half {side} 0, which {what}' for side in ('above', 'below') for what in ('goes up', 'decides')],
+    *[f'the rounding of a cell decides, `fine` is {size}' for size in ('1', '10^12', 'between')], 'a score is beyond 2^53']
 
 
 # ------------------------------------------------ greenness: the answers, worked out in another way
 
 CHOICES = {
     'third': ('shortwave', 'green'), 'zero': ('none', 'zero'), 'clouds': ('last', 'never', 'all'), 'figure': ('largest', 'mean'), 'past_clouds': ('count', 'leave'),
-    'flat': ('none', 'zero'), 'one': ('other', 'none'), 'gone': ('leave', 'zero'), 'round': ('down', 'nearest')}
+    'flat': ('none', 'zero'), 'one': ('other', 'none'), 'gone': ('leave', 'zero', 'always'), 'round': ('down', 'nearest')}
 
 
 def index_of(q, u, v):
@@ -807,7 +1120,9 @@ def expected_greenness(q):
                 notes.add('cloudy for an index alone that has no condition')
         kept.append((w, Fraction(sorted(there)[0]), True in clouds))
     if not kept:
-        return {'vci': None, 'reason': 1, 'weight': 0, 'cloudy': 0}, {'notes': notes}
+        notes.add(f'no pixel has a condition, `{q["gone"]}`, the weights are ' + ('all 1' if set(q['weights']) == {1} else 'not all 1'))
+        always = q['gone'] == 'always'
+        return {'vci': 0 if always else None, 'reason': 0 if always else 1, 'weight': 0, 'cloudy': 0}, {'notes': notes}
     common = lcm(*(v.denominator for _, v, _ in kept))
     top = 100 * q['a'] * sum(w * v.numerator * (common // v.denominator) for w, v, _ in reversed(kept))
     weight = sum(w for w, _, _ in kept)
@@ -815,15 +1130,18 @@ def expected_greenness(q):
     vci = top // under if q['round'] == 'down' else (2 * top + under) // (2 * under)
     if len(kept) < len(q['weights']):
         notes.add(f'a pixel is gone and another is not, `{q["gone"]}`')
+        under_too = q['b'] * common * (weight if q['gone'] != 'leave' else sum(q['weights']))
+        if vci != (top // under_too if q['round'] == 'down' else (2 * top + under_too) // (2 * under_too)):
+            notes.add(f'a pixel is gone, where `{q["gone"]}` decides')
     if 2 * top % under == 0 and top % under:
         notes.add(f'the answer is a half, `{q["round"]}`')
-    return {'vci': vci, 'reason': 0, 'weight': weight, 'cloudy': sum(w for w, _, cloudy in kept if cloudy)}, {'notes': notes}
+    return {'vci': vci, 'reason': 0, 'weight': weight, 'cloudy': sum(w for w, _, cloudy in kept if cloudy)}, {'notes': notes, 'v': Fraction(top * q['b'], under * q['a'])}
 
 
 # ------------------------------------------------ greenness: the questions
 
 PAIRS = [(2, 3), (2, 3), (3, 7), (3, 7), (1, 4), (1, 4), (5, 5), (4_000, 16_000), (300, 2_900), (7, 3)]
-ODD_PAIRS = [(0, 0), (M, 3), (2, M), (-1, 3), (4_001, 16_001), (-3, 3), (3, -3), (-5, 2), (-5, 2), (32_767, 32_767), (-32_768, 32_767), (32_767, -32_768), (-3, 3), (3, -3), (0, 5), (5, 0), (-28_672, -28_672)]
+ODD_PAIRS = [(0, 0), (M, 3), (2, M), (-1, 3), (4_001, 16_001), (-3, 3), (3, -3), (-5, 2), (-5, 2), (-5, 2), (32_767, 32_767), (-32_768, 32_767), (32_767, -32_768), (-3, 3), (3, -3), (0, 5), (5, 0), (-28_672, -28_672)]
 DULL = (1, 2, 4, 1_024, 65_535, M, 7, 1_027)
 BRIGHT = (0, 3, 8, 11, 64_504, 65_535 - 1_028, 0, 0)
 
@@ -834,13 +1152,14 @@ def some_image(r, odd, dull):
     return red, near, third, r.choice(DULL if r.random() < dull else BRIGHT)
 
 
-GREEN_DECK = 'cloudy leave odd edges flat half gone edges leave ends odd long edges leave half ends edges long leave edges leave gone half edges half leave edges gone long'.split()
+GREEN_DECK = 'half cloudy leave leave edges odd long edges half ends leave edges none leave odd edges half ends edges long leave edges ends leave flat half edges odd long leave half ends edges odd'.split()
 
 
 def make_greenness(r, turn):
     case, again = GREEN_DECK[turn % len(GREEN_DECK)], turn // len(GREEN_DECK)
+    how_often = again * GREEN_DECK.count(case) + GREEN_DECK[:turn % len(GREEN_DECK)].count(case)
     q = {name: r.choice(words) for name, words in CHOICES.items()}
-    odd = {'plain': 0.02, 'odd': 0.5, 'ends': 0.4, 'gone': 0.3}.get(case, 0.05)
+    odd = {'plain': 0.02, 'odd': 0.5, 'ends': 0.4}.get(case, 0.05)
     dull = {'cloudy': 0.6, 'leave': 0.2, 'odd': 0.3}.get(case, 0.05)
     count = r.choice([1, 1, 2, 3])
     number = r.choice([1, 2, 3, 3, 4, 5, 6])
@@ -871,9 +1190,9 @@ def make_greenness(r, turn):
         images = []
         for d, e in windows:
             if inside == 'start':
-                images += [r.choice([d - 1, d]), r.choice([e - 1, e])]
+                images += [r.choice([d - 1, d - 1, d]), r.choice([e - 1, e])]
                 continue
-            images += [r.choice([d - 8 + need, d - 9 + need] * 2 + [d - 1, d]), r.choice([e - need, e - need + 1] * 2 + [e - 1, e])]
+            images += [r.choice([d - 8 + need, d - 9 + need] * 4 + [d - 1, d]), r.choice([e - need, e - need + 1] * 4 + [e - 1, e])]
         if r.random() < 0.34:                            # windows shorter than an image
             inside = r.choice([1, 2, 5, 7, 8])
             windows = [(start + 40 * i, start + 40 * i + max(1, inside - r.choice([0, 1]))) for i in range(r.choice([1, 2, 3]))]
@@ -908,32 +1227,45 @@ def make_greenness(r, turn):
             for i, pixel in enumerate(pixels):
                 pixel[-1] = (*r.choice(PAIRS), 6, 1)
             q['past_clouds'], q['clouds'] = 'leave', 'last'
-    if case == 'half':                                   # a condition of 0, 1/2 or 1
-        windows, images = [(0, 8), (8, 16), (16, 24)], [0, 8, 16]
-        pixels = [[(*r.choice([(2, 3), (3, 7), (1, 4)]), 0) for _ in images] for _ in weights]
-        pixels = [[(red, near, red, 0) for red, near, _ in pixel] for pixel in pixels]
-        a, b = r.choice([(1, 100), (1, 4), (1, 20), (3, 100), (1, 100)])
-        q['round'] = CHOICES['round'][again % 2]
-        weights, least = [1] * count, 2
-        if r.random() < 0.8:
-            pixels[0] = [(*its, its[0], 0) for its in r.choice([[(2, 3), (1, 4), (3, 7)], [(1, 4), (2, 3), (3, 7)]])]
+    if case == 'half':                                   # each pixel has a condition above 0, or no value at all
+        windows, images, inside, lo, hi, least = [(0, 8), (8, 16), (16, 24)], [0, 8, 16], 4, 0, 16_000, 2
+        q['gone'], q['round'], q['one'] = CHOICES['gone'][how_often % 3], CHOICES['round'][how_often // 3 % 2], CHOICES['one'][how_often // 6 % 2]
+        count = r.choice([1, 2, 2, 2, 3])
+        weights = [r.choice([1, 1, 2, 3]) for _ in range(count)]
+        pixels = []
+        for i in range(count):
+            its = [(red, near, red, 0) for red, near in r.choice([[(2, 3), (1, 4), (3, 7)], [(1, 4), (2, 3), (3, 7)], [(2, 3), (3, 7), (1, 4)]])]
+            how = r.choice(['both', 'second', 'second', *['none'] * 5]) if i else 'both'
+            pixels.append([(M if how != 'both' else red, near, M if how == 'none' else third, quality) for red, near, third, quality in its])
+        r.shuffle(pixels)
+        q['third'] = 'shortwave' if r.random() < 0.8 else 'green'
     if case == 'leave' and images:                       # `season` are the images that can be taken for it
         season = [i for i, f in enumerate(images) if f + 7 >= windows[-1][0] and f < windows[-1][1]]
-        how = r.choice(['dull', 'dull', 'one index', 'one index', 'one index alone', 'one index alone', 'one index alone', 'any'])
+        how = r.choice([*['dull'] * 5, 'one index', *['one index alone'] * 5])
         for pixel in pixels[:r.choice([1, 3])]:
-            if how != 'any':
-                for i in season:                         # a cloudy season
-                    red, near = r.choice([(1, 9), (1, 9), (9, 1), (9, 1), (9, 1), (9, 1)])
-                    pixel[i] = (red, near, red, 1)
+            for i in season:                             # a cloudy season
+                red, near = r.choice([(1, 9), (9, 1)])
+                pixel[i] = (red, near, red, 1)
             if how in ('one index', 'one index alone') and season:
                 pixel[season[0]] = (*r.choice([(2, 3), (3, 7)]), M, 0)
             if how == 'one index alone':                 # no past value for the second index
                 pixel[:] = [each if i in season else (*each[:2], M, each[3]) for i, each in enumerate(pixel)]
-    if case == 'gone':                                   # a pixel without a value for both indices, or for the first alone
-        gone = r.randrange(count)
-        both = count > 1 and r.random() < 0.5
-        pixels[gone] = [(M, near, M if both else third, quality) for _, near, third, quality in pixels[gone]]
-    return {'weights': weights, 'images': images, 'pixels': pixels, 'windows': windows, 'inside': inside, 'lo': lo, 'hi': hi, 'least': least, **q, 'a': a, 'b': b}
+    if case == 'none':                                   # no pixel has a value
+        q['gone'] = CHOICES['gone'][again % 3]
+        pixels = [[(M, near, M, quality) for _, near, _, quality in pixel] for pixel in pixels]
+        weights = [1] * count if again // 3 % 2 else [r.choice([2, 3, B]) for _ in weights]
+    q = {'weights': weights, 'images': images, 'pixels': pixels, 'windows': windows, 'inside': inside, 'lo': lo, 'hi': hi, 'least': least, **q, 'a': a, 'b': b}
+    return with_a_half(r, q) if case == 'half' or r.random() < 0.7 else q
+
+
+def with_a_half(r, q):
+    """With `a` and `b` that make the answer a half, where they are in their range."""
+    v = expected_greenness(q)[1].get('v')
+    if v:
+        size = Fraction(2 * r.choice([0, 1, 2, 7, 50, 50]) + 1, 2) / v                       # a / b
+        if max(size.numerator, size.denominator) <= B:
+            return {**q, 'a': size.numerator, 'b': size.denominator}
+    return q
 
 
 def look_at_greenness(tags, q, found, way):
@@ -1007,7 +1339,8 @@ def look_at_greenness(tags, q, found, way):
 BANDS = ('red', 'near infrared', 'the third band')
 GREENNESS_CASES = [
     'reason 0', 'reason 1', 'no image', 'one image', 'several images', 'one pixel', 'several pixels', *[f'`inside` is {n}' for n in ('start', *range(1, 9))],
-    *[f'`{name}` is `{word}`, reason {n}' for name, words in CHOICES.items() for word in words for n in (0, 1)], *both_ends('a', 1, B), *both_ends('b', 1, B), *both_ends('least', 1, 200),
+    *[f'`{name}` is `{word}`, reason {n}' for name, words in CHOICES.items() for word in words for n in (0, 1) if (word, n) != ('always', 1)],
+    *[f'no pixel has a condition, `{word}`, the weights are {what}' for word in CHOICES['gone'] for what in ('all 1', 'not all 1')], *both_ends('a', 1, B), *both_ends('b', 1, B), *both_ends('least', 1, 200),
     *both_ends('windows', 1, 200), *both_ends('lo', -32_768, 32_767), *both_ends('hi', -32_768, 32_767), 'lo is hi', *both_ends('a weight', 1, B),
     *[f'a window {what}' for what in ('begins on day 0', 'ends at day 84,005', 'has 1 day', 'has 366 days')], *both_ends('the day of an image', 0, LAST - 1), 'two images have a day in common',
     'the same window twice', 'the season is also a past window', 'the season is before a past window', 'an image is clear', 'an image is not clear', *[f'digit {k} alone is 1' for k in (0, 1, 2, 10)],
@@ -1023,7 +1356,8 @@ GREENNESS_CASES = [
     'several values, all equal', 'below 0, cut', 'above 1, cut', 'the season is the smallest', 'the season is the largest', 'the season is between',
     *[f'only the {name} index has a condition, `{word}`' for name in ('first', 'second') for word in ('other', 'none')], 'the conditions are equal', 'the conditions are not equal, the first smaller',
     'the conditions are not equal, the second smaller', 'a pixel has no condition', 'cloudy for both indices', 'cloudy for one index alone', 'cloudy for an index alone that has no condition',
-    'a pixel is gone and another is not, `leave`', 'a pixel is gone and another is not, `zero`', 'the answer is a half, `down`', 'the answer is a half, `nearest`', 'the VCI is 0', 'the VCI is above 0',
+    'a pixel is gone and another is not, `leave`', 'a pixel is gone and another is not, `zero`', 'a pixel is gone and another is not, `always`',
+    *[f'a pixel is gone, where `{word}` decides' for word in CHOICES['gone']], 'the answer is a half, `down`', 'the answer is a half, `nearest`', 'the VCI is 0', 'the VCI is above 0',
     'the cloudy weight is 0', 'the cloudy weight is a part', 'the cloudy weight is the whole']
 
 
@@ -1108,6 +1442,9 @@ RAIN_FAULTS = [
     *[('Rain', f'the rain {v:,}, {how}', a_rain(v, how)) for v in (-1, RAIN + 1) for how in ('in a window', 'outside', 'beside')], *WEIGHT_FAULTS, *least_and_scale(2, 1_000)]
 
 
+CELLS_FAULTS = [*RAIN_FAULTS, *beyond_ends('Scale', 'fine', 1, 10**12)]
+
+
 def no_pixel(r, q):
     q['weights'], q['pixels'] = [], []
 
@@ -1147,8 +1484,9 @@ FOLLOWED = {'1,001 cells', '1,001 pixels', '5,001 images'}
 RAIN_ORDER = ('Size', 'Window', 'Day', 'Rain', 'Weight', 'Least', 'Scale')
 GREENNESS_ORDER = ('Size', 'Window', 'Day', 'Band', 'Quality', 'Weight', 'Least', 'Scale')
 KINDS = {                         # how to make one, its answer, how to look at it, its cases, its faults, the order of its refusals, the arguments that a refusal is crossed with
-    'gamma': (make_gamma, expected_rain, look_at_rain, GAMMA_CASES, RAIN_FAULTS, RAIN_ORDER, {'spread': ('n', 'n-1')}),
-    'deviation': (make_deviation, expected_rain, look_at_rain, DEVIATION_CASES, RAIN_FAULTS, RAIN_ORDER, {'spread': ('n', 'n-1')}),
+    'gamma': (make_gamma, expected_rain, look_at_rain, GAMMA_CASES, RAIN_FAULTS, RAIN_ORDER, {'spread': ('n', 'n-1'), 'flat': ('none', 'zero')}),
+    'deviation': (make_deviation, expected_rain, look_at_rain, DEVIATION_CASES, RAIN_FAULTS, RAIN_ORDER, {'spread': ('n', 'n-1'), 'flat': ('none', 'zero')}),
+    'cells': (make_cells, expected_cells, look_at_cells, CELLS_CASES, CELLS_FAULTS, RAIN_ORDER, CELL_CHOICES),
     'greenness': (make_greenness, expected_greenness, look_at_greenness, GREENNESS_CASES, GREENNESS_FAULTS, GREENNESS_ORDER, CHOICES)}
 
 
@@ -1189,7 +1527,7 @@ def made(kind, seed, count):
     turn = 0                                             # counts the questions without a fault
     for i in range(count):
         r = random.Random(f'{seed} {kind} {i}')
-        q = {'question': 'greenness' if kind == 'greenness' else 'rain', **make(r, turn)}
+        q = {'question': kind if kind in ('cells', 'greenness') else 'rain', **make(r, turn)}
         k = int(i * share)
         if int((i + 1) * share) > k:
             name, tags, faults, others = plans[k % len(plans)]
@@ -1222,7 +1560,7 @@ def cases(kind):
 def large(seed=1):
     """A few questions with long lists: (name, question, answer)."""
     r = random.Random(f'{seed} large')
-    kept = {'method': 'gamma', 'least': 20, 'spread': 'n-1', 'a': 100, 'b': 1}
+    kept = {'method': 'gamma', 'least': 20, 'spread': 'n-1', 'flat': 'none', 'a': 100, 'b': 1}
     windows = [(d, d + 29) for d in range(182, 84_005 - 29, 365)][:201]
     found = []
     for name, cells, days in (('84,005 days, which are all there are', 1, LAST), ('1,000 cells and 300 days', 1_000, 300)):
@@ -1240,6 +1578,12 @@ def large(seed=1):
               for name, now in (('one day', (732, 733)), ('half a day less', (369, 735)))]
     few = [(0, [1] + [0] * 999), *[(day, [RAIN] * 1_000) for day in range(1, 367)]]
     found.append(('the smallest shape', {'question': 'rain', 'weights': weights, 'days': few, 'now': (0, 1), 'past': [(0, 1)] * 199 + [(1, 367)], **kept}))
+    by_cell = {'spread': 'n', 'flat': 'zero', 'short': 'leave', 'fine': 10**12, 'a': 100, 'b': 1}
+    table = [(day, [r.choice([0, 0, r.randint(0, 90_000)]) for _ in range(1_000)]) for day in range(300)]
+    found.append(('the mean of 1,000 cells', {'question': 'cells', 'weights': [r.randint(1, B) for _ in range(1_000)], 'days': table, 'now': (270, 298), 'past': [(d, d + 28) for d in range(0, 270, 9)],
+                                              'least': 20, **by_cell}))
+    table = [(day, [RAIN if day > 199 else int(day == 0)]) for day in range(566)]
+    found.append(('the largest score of a cell', {'question': 'cells', 'weights': [B], 'days': table, 'now': (200, 566), 'past': [(day, day + 1) for day in range(200)], 'least': 200, **by_cell, 'a': 1_000}))
     long = {'inside': 4, 'lo': 0, 'hi': 16_000, 'least': 10, 'third': 'shortwave', 'zero': 'none', 'clouds': 'last', 'figure': 'mean', 'past_clouds': 'leave', 'flat': 'none', 'one': 'other',
             'gone': 'leave', 'round': 'down', 'a': 100, 'b': 1}
     for pixels, images in ((200, 5_000), (1_000, 1_000)):
@@ -1248,7 +1592,7 @@ def large(seed=1):
             'question': 'greenness', 'weights': [r.randint(1, B) for _ in range(pixels)], 'images': [8 * i for i in range(images)], 'pixels': table,
             'windows': [(d, d + 28) for d in range(100, 8 * images - 30, 365)][:200], **long}))
     for name, q in found:
-        yield name, q, (expected_rain if q['question'] == 'rain' else expected_greenness)(q)[0]
+        yield name, q, {'rain': expected_rain, 'cells': expected_cells, 'greenness': expected_greenness}[q['question']](q)[0]
     q = {'question': 'greenness', 'weights': [1] * 1_000, 'images': [*range(1_001)], 'pixels': [[(M, M, M, M)] * 1_001] * 1_000, 'windows': [(0, 8)], **long}
     yield '1,000 pixels and 1,001 images', q, {'refused': 'Size'}
     q = {'question': 'rain', 'weights': [1], 'days': [(day, [M]) for day in range(84_006)], 'now': (0, 1), 'past': [(0, 1)], **kept}

@@ -36,4 +36,7 @@ let[@def] green_checks (g : green_asked) : check list =
     { code = 12Z; holds_ = some_bad_window g.windows || bad_inside g.inside }; { code = 13Z; holds_ = bad_day g.starts };
     { code = 15Z; holds_ = some_bad_band g.pixels || off (-32_768Z) g.lo 32_767Z || off (-32_768Z) g.hi 32_767Z || g.hi < g.lo }; { code = 16Z; holds_ = some_bad_quality g.pixels };
     { code = 17Z; holds_ = bad_weight (weights_of g.pixels) }; { code = 18Z; holds_ = off 1Z g.least_values 200Z }; { code = 19Z; holds_ = bad_scale g.green_scale } ]
-let[@def] checks_of (n : question) : check list = match n with Rain r -> rain_checks r | Green g -> green_checks g
+(* The checks of [l], and behind them those of [m]. *)
+let[@def] rec and_then (l : check list) (m : check list) : check list = match l with [] -> m | c :: r -> c :: and_then r m
+let[@def] cells_checks (q : cells_asked) : check list = and_then (rain_checks q.each) [ { code = 19Z; holds_ = off 1Z q.fine 1_000_000_000_000Z } ]
+let[@def] checks_of (n : question) : check list = match n with Rain r -> rain_checks r | Green g -> green_checks g | Cells q -> cells_checks q

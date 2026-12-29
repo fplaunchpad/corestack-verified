@@ -1,4 +1,4 @@
-(* Section 1 of rule_7.md and the refusals of sections 2 and 3: whether each part is in its range. Definition, and also the code.
+(* Section 1 of rule_7.md and the refusals of sections 2, 2b and 3: whether each part is in its range. Definition, and also the code.
    The names are 11 Size, 12 Window, 13 Day, 14 Rain, 15 Band, 16 Quality, 17 Weight, 18 Least and 19 Scale. *)
 open Bigint
 open Word_spec
@@ -34,4 +34,5 @@ let[@def] green_refusal (g : green_asked) : t =
   else if not (windows_in g.windows && inside_in g.inside) then 12Z else if not (starts_rise (-1Z) g.starts) then 13Z
   else if not (all_bands_in g.pixels && in_ (-32_768Z) g.lo 32_767Z && in_ (-32_768Z) g.hi 32_767Z && g.lo <= g.hi) then 15Z
   else if not (all_qualities_in g.pixels) then 16Z else if not (pixels_weigh g.pixels) then 17Z else if not (in_ 1Z g.least_values 200Z) then 18Z else if not (scale_in g.green_scale) then 19Z else 0Z
-let[@def] refusal_of (n : question) : t = match n with Rain r -> rain_refusal r | Green g -> green_refusal g
+let[@def] cells_refusal (q : cells_asked) : t = let why = rain_refusal q.each in if why <> 0Z then why else if not (in_ 1Z q.fine 1_000_000_000_000Z) then 19Z else 0Z
+let[@def] refusal_of (n : question) : t = match n with Rain r -> rain_refusal r | Green g -> green_refusal g | Cells q -> cells_refusal q

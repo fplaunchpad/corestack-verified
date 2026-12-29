@@ -19,7 +19,7 @@ def small(size): signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlim
 OK, LOST = (0, b'done\n', False), (3, b'', True)
 # A short question and its answer: a rain of 7 on the one day of the season, and past years with 0 and 2. So the mean is 1 and the deviation 1, and the score is one
 # less than the rain. FRONT and BACK stand around the 7.
-FRONT, BACK = b'1 2 0 1 1 0 1 2 1 2 2 3 1 1 3 0 ', b' 1 0 2 2'; of = lambda w: FRONT + w + BACK
+FRONT, BACK = b'1 2 0 0 1 1 0 1 2 1 2 2 3 1 1 3 0 ', b' 1 0 2 2'; of = lambda w: FRONT + w + BACK
 def told(l): return m.text(model.values([None if v == b'M' else int(v) for v in l.split()])).encode()
 def total(v): return told(of(b'%d' % v))
 assert total(7) == b'0 6 0 2 1' and total(-7) == b'14'
@@ -116,8 +116,8 @@ with tempfile.TemporaryDirectory(prefix='scores-') as t:
     # {1 Large inputs and small stacks}
     for n, env in ((6_000_000, {}), (3_000_000, {'OCAMLRUNPARAM': 'l=1k'})): gives(f'{n} empty lines, {env}', b'\n' * n, b'2\n' * n, env=env)
     gives('many questions on a small stack', many, written, env={'OCAMLRUNPARAM': 'l=4k'})
-    n = 10 ** 6; long = b'1 2 0 1 1 0 1 1 1 2 %d' % n + b' 5' * n + b' 0'; gives('a line of 1,000,000 values, which is refused', long, b'11\n'); gives('the same on a small stack', long, b'11\n', env={'OCAMLRUNPARAM': 'l=1k'}); gives('1,000,000 blanks', of(b' ' * n + b'7'), A + b'\n'); gives('20,000 zeros in front', of(b'0' * 20_000 + b'7'), A + b'\n')
-    v = 7 ** 20_000; w = str(v) if not sys.set_int_max_str_digits(0) else ''; gives('a value of 16,902 digits', of(w.encode()), b'14\n'); gives('a count of 16,902 digits', b'1 2 0 1 1 0 1 ' + w.encode(), b'2\n'); gives('a count of as many digits below 0', b'1 2 0 1 1 0 1 -' + w.encode(), b'2\n')
+    n = 10 ** 6; long = b'1 2 0 0 1 1 0 1 1 1 2 %d' % n + b' 5' * n + b' 0'; gives('a line of 1,000,000 values, which is refused', long, b'11\n'); gives('the same on a small stack', long, b'11\n', env={'OCAMLRUNPARAM': 'l=1k'}); gives('1,000,000 blanks', of(b' ' * n + b'7'), A + b'\n'); gives('20,000 zeros in front', of(b'0' * 20_000 + b'7'), A + b'\n')
+    v = 7 ** 20_000; w = str(v) if not sys.set_int_max_str_digits(0) else ''; gives('a value of 16,902 digits', of(w.encode()), b'14\n'); gives('a count of 16,902 digits', b'1 2 0 0 1 1 0 1 ' + w.encode(), b'2\n'); gives('a count of as many digits below 0', b'1 2 0 0 1 1 0 1 -' + w.encode(), b'2\n')
     # What needs a stack is the list of the images of one window, so 5,000 images are too many for a small one. The value 0 is that of each window.
     deep = m.text(m.green([(8, 16), (0, 8)], [8 * k for k in range(5000)], [(1, [(1, 2, 3, 0)] * 5000)], flat=1, least=1)).encode(); gives('5,000 images', deep, b'0 0 0 1 0\n')
     for size in ('l=8k', 'l=1k'): i.write_bytes(Q + b'\n' + deep); same(f'a full stack, {size}', run(i, o, env={'OCAMLRUNPARAM': size}), LOST)
@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix='scores-') as t:
     # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show. All of them are
     # out of a range, or say another layout.
     a = m.shot(.2); b = m.shot(.6, 1); c = m.shot(.4)
-    q = [m.text(l) for l in (m.rain((3, 4), [(0, 1), (1, 3)], [(i, (3 * i, 5)) for i in range(4)], cells=(2, 3), least=2, a=7, b=2), m.series([a, b, c], [c, a, b], weights=(3, 4), a=7, b=2), m.series([a, b, c], inside='start', third=1, figure=1, gone=1, half=1))]; lines = []
+    q = [m.text(l) for l in (m.rain((3, 4), [(0, 1), (1, 3)], [(i, (3 * i, 5)) for i in range(4)], cells=(2, 3), least=2, a=7, b=2), m.series([a, b, c], [c, a, b], weights=(3, 4), a=7, b=2), m.series([a, b, c], inside='start', third=1, figure=1, gone=1, half=1), m.fields((9, 4), m.PAST, m.PAST[::-1], short=1, fine=77))]; lines = []
     for l in q: l = l.split(); lines += [' '.join(l[:j] + [str(int(l[j]) + s * 2 ** k)] + l[j + 1:]) for k in (62, 63, 64, 128) for j in range(len(l)) for s in (1, -1)]
     i.write_text(''.join(l + '\n' for l in lines)); same('powers of two', (run(i, o), {l for l in o.read_text().split('\n')} - {'2', *map(str, range(11, 20)), ''}), (OK, set()))
     # Many made-up questions of all kinds in one file, against model.py, and the same many times: a large file.
@@ -137,6 +137,6 @@ with tempfile.TemporaryDirectory(prefix='scores-') as t:
         q = made(seed, 10_000); gives(f'made up, seed {seed}', ''.join(l + '\n' for l, _ in q).encode(), ''.join(w + '\n' for _, w in q).encode())
         kinds = {}
         for l, w in q: a = kinds.setdefault(l.split()[0] if l else '', [0, 0]); a[w.split()[0] != '0'] += 1
-        same(f'made up, seed {seed}, each kind is answered', [k for k in (1, 2) if kinds.get(str(k), [0])[0] < 1000], [])
+        same(f'made up, seed {seed}, each kind is answered', [k for k in (1, 2, 3) if kinds.get(str(k), [0])[0] < 1000], [])
     gives('10,000 questions 30 times', ''.join(l + '\n' for l, _ in q).encode() * 30, ''.join(w + '\n' for _, w in q).encode() * 30)
 if __name__ == '__main__': print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)

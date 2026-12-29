@@ -16,6 +16,8 @@ let (flag_is @ total) (b : bool) : {u : unit | flag_in (flag_word b) === Some b}
 let (flag_back @ total) (w : word) : {u : unit | match flag_in w with Some b -> w === flag_word b | None -> true} = flag_in_def w; match flag_in w with Some b -> flag_word_def b | None -> ()
 let (clouds_are @ total) (c : clouds) : {u : unit | clouds_in (clouds_word c) === Some c} = clouds_word_def c; clouds_in_def (clouds_word c); match c with Last | Never | All -> ()
 let (clouds_back @ total) (w : word) : {u : unit | match clouds_in w with Some c -> w === clouds_word c | None -> true} = clouds_in_def w; match clouds_in w with Some c -> clouds_word_def c | None -> ()
+let (gone_is @ total) (c : gone) : {u : unit | gone_in (gone_word c) === Some c} = gone_word_def c; gone_in_def (gone_word c); match c with Leave | Zero | Always -> ()
+let (gone_back @ total) (w : word) : {u : unit | match gone_in w with Some c -> w === gone_word c | None -> true} = gone_in_def w; match gone_in w with Some c -> gone_word_def c | None -> ()
 let (inside_there @ total) (i : inside) (l : word list) : {u : unit | take_inside (put_inside i l) === Some { inside_ = i; behind_inside = l }} = put_inside_def i l; take_inside_def (put_inside i l); match i with Start | Days _ -> ()
 let (inside_back @ total) (l : word list) : {u : unit | match take_inside l with Some g -> l === put_inside g.inside_ g.behind_inside | None -> true} =
   take_inside_def l; match take_inside l with Some g -> put_inside_def g.inside_ g.behind_inside | None -> ()
@@ -104,9 +106,17 @@ let (all_windows_back @ total) (l : word list) : {u : unit | match take_all_wind
 
 (* {1 The question of a line} *)
 
+(* The question with the arguments of [r] and the windows and lists of [n]. *)
+let[@def] with_fields (r : rain_asked) (n : rain_asked) : rain_asked = { r with season = n.season; past = n.past; cells = n.cells; days = n.days }
+let (fields_there @ total) (r : rain_asked) (n : {n : rain_asked | days_even (many n.cells) n.days}) : {u : unit | fields_in r (fields_words n) === Some (with_fields r n)} =
+  let days = Word (Some (many n.days)) :: put_days n.days [] in let cells = Word (Some (many n.cells)) :: put_numbers n.cells days in
+  with_fields_def r n; fields_words_def n; fields_in_def r (fields_words n); counted_windows n.past cells; counted_numbers n.cells days; days_there (many n.cells) [] n.days []; onto_def [] n.days
+let (fields_whole @ total) (n : rain_asked) : {u : unit | with_fields (fieldless n.least_years n.one_less n.level_zero n.rain_scale.a n.rain_scale.b) n === n} =
+  let r = fieldless n.least_years n.one_less n.level_zero n.rain_scale.a n.rain_scale.b in fieldless_def n.least_years n.one_less n.level_zero n.rain_scale.a n.rain_scale.b; with_fields_def r n
 let (rain_there @ total) (r : {r : rain_asked | days_even (many r.cells) r.days}) : {u : unit | rain_in (rain_words r) === Some r} =
-  let days = Word (Some (many r.days)) :: put_days r.days [] in let cells = Word (Some (many r.cells)) :: put_numbers r.cells days in
-  rain_words_def r; rain_in_def (rain_words r); flag_is r.one_less; counted_windows r.past cells; counted_numbers r.cells days; days_there (many r.cells) [] r.days []; onto_def [] r.days
+  rain_words_def r; rain_in_def (rain_words r); flag_is r.one_less; flag_is r.level_zero; fields_there (fieldless r.least_years r.one_less r.level_zero r.rain_scale.a r.rain_scale.b) r; fields_whole r
+let (cells_there @ total) (q : {q : cells_asked | days_even (many q.each.cells) q.each.days}) : {u : unit | cells_in (cells_words q) === Some q} =
+  let r = q.each in cells_words_def q; cells_in_def (cells_words q); flag_is r.one_less; flag_is r.level_zero; flag_is q.all_needed; fields_there (fieldless r.least_years r.one_less r.level_zero r.rain_scale.a r.rain_scale.b) r; fields_whole r
 let (lists_there @ total) (g : green_asked) (h : {h : green_asked | pixels_even (many h.starts) h.pixels}) : {u : unit | lists_in g (lists_words h) === Some { g with windows = h.windows; starts = h.starts; pixels = h.pixels }} =
   let pixels = Word (Some (many h.pixels)) :: put_pixels h.pixels [] in let starts = Word (Some (many h.starts)) :: put_numbers h.starts pixels in
   lists_words_def h; lists_in_def g (lists_words h); counted_windows h.windows starts; counted_numbers h.starts pixels; pixels_there (many h.starts) [] h.pixels []; onto_def [] h.pixels
@@ -116,28 +126,51 @@ let (green_there @ total) (g : {g : green_asked | pixels_even (many g.starts) g.
   green_words_def g; green_in_def (green_words g);
   inside_there g.inside
     (flag_word g.green :: Word (Some g.lo) :: Word (Some g.hi) :: flag_word g.zeroed :: clouds_word g.clouds :: flag_word g.mean :: flag_word g.leaves :: Word (Some g.least_values) :: flag_word g.flat_zero
-     :: flag_word g.both_needed :: flag_word g.gone_zero :: flag_word g.half_up :: Word (Some g.green_scale.a) :: Word (Some g.green_scale.b) :: lists_words g);
-  flag_is g.green; flag_is g.zeroed; clouds_are g.clouds; flag_is g.mean; flag_is g.leaves; flag_is g.flat_zero; flag_is g.both_needed; flag_is g.gone_zero; flag_is g.half_up; bare_def g; lists_there (bare g) g
+     :: flag_word g.both_needed :: gone_word g.gone :: flag_word g.half_up :: Word (Some g.green_scale.a) :: Word (Some g.green_scale.b) :: lists_words g);
+  flag_is g.green; flag_is g.zeroed; clouds_are g.clouds; flag_is g.mean; flag_is g.leaves; flag_is g.flat_zero; flag_is g.both_needed; gone_is g.gone; flag_is g.half_up; bare_def g; lists_there (bare g) g
 let (written_is_read @ total) (n : {n : question | is_even n}) : {u : unit | reading (written n) === Some n} =
-  is_even_def n; written_def n; reading_def (written n); match n with Rain r -> rain_there r | Green g -> green_there g
+  is_even_def n; written_def n; reading_def (written n); match n with Rain r -> rain_there r | Green g -> green_there g | Cells q -> cells_there q
 
-let (rain_back @ total) (l : word list) : {u : unit | match rain_in l with Some r -> l === rain_words r && days_even (many r.cells) r.days | None -> true} =
-  rain_in_def l;
-  match rain_in l with
+let (fields_back @ total) (r : rain_asked) (l : word list) : {u : unit | match fields_in r l with Some n -> l === fields_words n && days_even (many n.cells) n.days && n === with_fields r n | None -> true} =
+  fields_in_def r l;
+  match fields_in r l with
   | Some n ->
-    rain_words_def n;
+    fields_words_def n; with_fields_def r n;
     (match l with
-      | Word (Some _) :: s :: Word (Some _) :: Word (Some _) :: Word (Some _) :: Word (Some _) :: r ->
-        flag_back s; all_windows_back r;
-        (match take_all_windows r with
+      | Word (Some _) :: Word (Some _) :: l ->
+        all_windows_back l;
+        (match take_all_windows l with
           | Some p ->
             all_numbers_back p.behind_windows;
             (match take_all_numbers p.behind_windows with
-              | Some c -> (match c.behind_numbers with Word (Some k) :: r -> let m = days_back (many c.numbers_) [] k r in onto_def [] m | _ -> ())
+              | Some c -> (match c.behind_numbers with Word (Some k) :: l -> let m = days_back (many c.numbers_) [] k l in onto_def [] m | _ -> ())
               | None -> ())
           | None -> ())
       | _ -> ())
   | None -> ()
+(* The arguments in front come back too. *)
+let (arguments_back @ total) (least_years : t) (one_less : bool) (level_zero : bool) (a : t) (b : t) (n : {n : rain_asked | n === with_fields (fieldless least_years one_less level_zero a b) n}) :
+    {u : unit | n.least_years = least_years && n.one_less === one_less && n.level_zero === level_zero && n.rain_scale === { a; b }} =
+  let r = fieldless least_years one_less level_zero a b in fieldless_def least_years one_less level_zero a b; with_fields_def r n
+let (rain_back @ total) (l : word list) : {u : unit | match rain_in l with Some r -> l === rain_words r && days_even (many r.cells) r.days | None -> true} =
+  rain_in_def l;
+  match l with
+  | Word (Some least_years) :: s :: f :: Word (Some a) :: Word (Some b) :: r ->
+    flag_back s; flag_back f;
+    (match flag_in s, flag_in f with
+      | Some one_less, Some level_zero -> let k = fieldless least_years one_less level_zero a b in fields_back k r; (match fields_in k r with Some n -> arguments_back least_years one_less level_zero a b n; rain_words_def n | None -> ())
+      | _ -> ())
+  | _ -> ()
+let (cells_back @ total) (l : word list) : {u : unit | match cells_in l with Some q -> l === cells_words q && days_even (many q.each.cells) q.each.days | None -> true} =
+  cells_in_def l;
+  match l with
+  | Word (Some least_years) :: s :: f :: h :: Word (Some fine) :: Word (Some a) :: Word (Some b) :: r ->
+    flag_back s; flag_back f; flag_back h;
+    (match flag_in s, flag_in f, flag_in h with
+      | Some one_less, Some level_zero, Some all_needed ->
+        let k = fieldless least_years one_less level_zero a b in fields_back k r; (match fields_in k r with Some n -> arguments_back least_years one_less level_zero a b n; cells_words_def { each = n; all_needed; fine } | None -> ())
+      | _ -> ())
+  | _ -> ()
 let (lists_back @ total) (g : green_asked) (l : word list) :
     {u : unit | match lists_in g l with Some h -> l === lists_words h && pixels_even (many h.starts) h.pixels && h === { g with windows = h.windows; starts = h.starts; pixels = h.pixels } | None -> true} =
   lists_in_def g l;
@@ -161,12 +194,12 @@ let (green_back @ total) (l : word list) : {u : unit | match green_in l with Som
       | Some i ->
         (match i.behind_inside with
           | u :: Word (Some lo) :: Word (Some hi) :: z :: c :: m :: p :: Word (Some least_values) :: f :: o :: x :: h :: Word (Some a) :: Word (Some b) :: r ->
-            flag_back u; flag_back z; clouds_back c; flag_back m; flag_back p; flag_back f; flag_back o; flag_back x; flag_back h;
+            flag_back u; flag_back z; clouds_back c; flag_back m; flag_back p; flag_back f; flag_back o; gone_back x; flag_back h;
             (match flag_in u, flag_in z, clouds_in c, flag_in m, flag_in p with
               | Some green, Some zeroed, Some clouds, Some mean, Some leaves ->
-                (match flag_in f, flag_in o, flag_in x, flag_in h with
-                  | Some flat_zero, Some both_needed, Some gone_zero, Some half_up ->
-                    lists_back { inside = i.inside_; green; lo; hi; zeroed; clouds; mean; leaves; least_values; flat_zero; both_needed; gone_zero; half_up; green_scale = { a; b }; windows = []; starts = []; pixels = [] } r
+                (match flag_in f, flag_in o, gone_in x, flag_in h with
+                  | Some flat_zero, Some both_needed, Some gone, Some half_up ->
+                    lists_back { inside = i.inside_; green; lo; hi; zeroed; clouds; mean; leaves; least_values; flat_zero; both_needed; gone; half_up; green_scale = { a; b }; windows = []; starts = []; pixels = [] } r
                   | _ -> ())
               | _ -> ())
           | _ -> ())
@@ -175,5 +208,5 @@ let (green_back @ total) (l : word list) : {u : unit | match green_in l with Som
 let (read_is_written @ total) (l : word list) : {u : unit | match reading l with Some n -> l === written n && is_even n | None -> true} =
   reading_def l;
   match reading l with
-  | Some n -> written_def n; is_even_def n; (match l with Word (Some k) :: r -> if k = 1Z then rain_back r else green_back r | _ -> ())
+  | Some n -> written_def n; is_even_def n; (match l with Word (Some k) :: r -> if k = 1Z then rain_back r else if k = 2Z then green_back r else cells_back r | _ -> ())
   | None -> ()

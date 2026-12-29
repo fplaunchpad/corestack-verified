@@ -1,15 +1,15 @@
 # A plain program for the scores of a season against past years
 
-It follows the words of `experiments/coverage/images/rule_7.md` and nothing else: the rain of a window against past years (section 2, the SPI) and the greenness of a window against past years (section 3, the VCI). It is a test for other programs: it is not verification and proves nothing. All numbers of `image_scores.py` are whole numbers or exact fractions, and none is a floating-point number.
+It follows the words of `experiments/coverage/images/rule_7.md` and nothing else: the rain of a window against past years (section 2, the SPI), the mean of the scores of the cells (section 2b), and the greenness of a window against past years (section 3, the VCI). It is a test for other programs: it is not verification and proves nothing. All numbers of `image_scores.py` are whole numbers or exact fractions, and none is a floating-point number.
 
 - `image_scores.py`: the rule. `answer(question)` takes any question. `may_be_undecided(question)` says where the rule allows reason 5.
-- `examples.py`: the 26 worked examples with their figures, two figures of the text of section 2, and the bounds of the gamma and the normal distribution against those of `made_up.py`. 88 checks, all agree.
-- `made_up.py [SEED [COUNT [KIND]]]`: made-up questions, and how often they reach each case. The kinds are `gamma` and `deviation` for the question `rain`, and `greenness`. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself.
+- `examples.py`: the 36 worked examples with their figures, two figures of the text of section 2, and the bounds of the gamma and the normal distribution against those of `made_up.py`. 111 checks, all agree.
+- `made_up.py [SEED [COUNT [KIND]]]`: made-up questions, and how often they reach each case. The kinds are `gamma` and `deviation` for the question `rain`, `cells` for the mean of the scores of the cells, and `greenness`. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself.
 - `made_up.py SEED COUNT KIND --write`: the same questions with their answers as text, in the form below.
 
 Run in this folder with `../../.tools/venv/bin/python`. Only the standard library is used, and no code of other folders.
 
-**For a comparison.** `made_up.made(kind, seed, count)` gives `(question, cases, answer)`, all from `made_up.py` alone, which does not import `image_scores.py` for it. `made_up.questions(kind, seed, count, answer)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(seed)` gives `(name, question, answer)` for twelve questions with long lists. Both programs have one author, so a wrong reading of the words would be in both.
+**For a comparison.** `made_up.made(kind, seed, count)` gives `(question, cases, answer)`, all from `made_up.py` alone, which does not import `image_scores.py` for it. `made_up.questions(kind, seed, count, answer)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(seed)` gives `(name, question, answer)` for fourteen questions with long lists. Both programs have one author, so a wrong reading of the words would be in both.
 
 ## The gamma method, and reason 5
 
@@ -33,10 +33,11 @@ Another program may give `M` with reason 5 where `may_be_undecided(question)` is
 One line of JSON for each question: a list of two objects, the question and its answer. Every number is a whole number without a point or an exponent. **A total can be 3.66 · 10^21 and a score of `deviation` more than 10^18**, beyond 64 bits, so they have to be read or worked out as whole numbers of any length. Missing (`M`) is `null`. Words are in double quotes and are those of the rule. The members of an object are found by their names. Their order says nothing. The order of a list does.
 
 ```
-[{"question": "rain", "weights": [1], "days": [[0, [10]], [1, [20]], [2, [30]], [3, [5]]], "now": [3, 4], "past": [[0, 1], [1, 2], [2, 3]], "method": "gamma", "least": 3, "spread": "n", "a": 100, "b": 1}, {"score": -246, "reason": 0, "there": 3, "wet": 3}]
-[{"question": "rain", "weights": [1, 3], "days": [[2, [1, null]]], "now": [2, 3], "past": [[0, 1]], "method": "deviation", "least": 3, "spread": "n-1", "a": 1, "b": 1}, {"score": null, "reason": 1, "there": 0, "wet": 0}]
+[{"question": "rain", "weights": [1], "days": [[0, [10]], [1, [20]], [2, [30]], [3, [5]]], "now": [3, 4], "past": [[0, 1], [1, 2], [2, 3]], "method": "gamma", "least": 3, "spread": "n", "flat": "none", "a": 100, "b": 1}, {"score": -246, "reason": 0, "there": 3, "wet": 3}]
+[{"question": "rain", "weights": [1, 3], "days": [[2, [1, null]]], "now": [2, 3], "past": [[0, 1]], "method": "deviation", "least": 3, "spread": "n-1", "flat": "zero", "a": 1, "b": 1}, {"score": null, "reason": 1, "there": 0, "wet": 0}]
+[{"question": "cells", "weights": [3, 1], "days": [[0, [2, 5]], [1, [4, 5]], [2, [9, 9]]], "now": [2, 3], "past": [[0, 1], [1, 2]], "least": 2, "spread": "n", "flat": "zero", "short": "leave", "fine": 1000000000000, "a": 100, "b": 1}, {"mean": 450, "reason": 0, "weight": 4, "flat": 1}]
 [{"question": "greenness", "weights": [1], "images": [0, 8, 16], "pixels": [[[2, 3, 2, 0], [1, 4, 1, 0], [3, 7, null, 0]]], "windows": [[0, 8], [8, 16], [16, 24]], "inside": 4, "third": "shortwave", "lo": 0, "hi": 16000, "zero": "none", "clouds": "last", "figure": "largest", "past_clouds": "count", "least": 2, "flat": "none", "one": "other", "gone": "leave", "round": "down", "a": 100, "b": 1}, {"vci": 5000, "reason": 0, "weight": 1, "cloudy": 0}]
-[{"question": "rain", "weights": [1], "days": [], "now": [5, 5], "past": [[0, 1]], "method": "gamma", "least": 3, "spread": "n", "a": 1, "b": 1}, {"refused": "Window"}]
+[{"question": "rain", "weights": [1], "days": [], "now": [5, 5], "past": [[0, 1]], "method": "gamma", "least": 3, "spread": "n", "flat": "none", "a": 1, "b": 1}, {"refused": "Window"}]
 ```
 
 A question that is refused has the answer `{"refused": NAME}` and nothing else.
@@ -46,16 +47,23 @@ A question that is refused has the answer `{"refused": NAME}` and nothing else.
 - `weights`: a number for each cell.
 - `days`: a list of `[day, [the rain of each cell]]`, a rain a number or `null`.
 - `now`: a window `[d, e]`. `past`: a list of windows.
-- `method`: `gamma` or `deviation`. `spread`: `n` or `n-1`, there for `gamma` too, where it has no effect. `least`, `a`, `b`.
+- `method`: `gamma` or `deviation`. `spread`: `n` or `n-1`, there for `gamma` too, where it has no effect. `flat`: `none` or `zero`, also there for `gamma` without an effect. `least`, `a`, `b`.
 - The answer: `score`, a number or `null`; `reason`, 0 to 5; `there`, the number of past totals that are there; `wet`, the number of those above 0.
 - NAME: `Size`, `Window`, `Day`, `Rain`, `Weight`, `Least`, `Scale`.
+
+**`cells`**, the mean of the scores of the cells
+
+- `weights`, `days`, `now`, `past`, `least`, `spread`, `flat`, `a`, `b` as for `rain`. There is no `method`.
+- `short`: `leave` or `none`. `fine`: a number from 1 to 10^12.
+- The answer: `mean`, a number or `null`; `reason`, 0 to 2; `weight`, the K of the rule; `flat`, the weight of the flat cells. So `flat` is a word in the question and a number in the answer.
+- NAME: as for `rain`. `fine` out of its range is `Scale`.
 
 **`greenness`**
 
 - `weights`: a number for each pixel. `images`: the first day of each image.
 - `pixels`: for each pixel a list with `[red, near infrared, third band, quality]` for each image, each a number or `null`.
 - `windows`: a list of windows, the season last. `inside`: a number, or `"start"`.
-- `third`, `lo`, `hi`, `zero`, `clouds`, `figure`, `past_clouds` (with `_`), `least`, `flat`, `one`, `gone`, `round`, `a`, `b`, with the words of the rule.
+- `third`, `lo`, `hi`, `zero`, `clouds`, `figure`, `past_clouds` (with `_`), `least`, `flat`, `one`, `gone`, `round`, `a`, `b`, with the words of the rule. `gone` is `leave`, `zero` or `always`.
 - The answer: `vci`, a number or `null`; `reason`, 0 or 1; `weight`, the K of the rule; `cloudy`, the cloudy weight.
 - NAME: `Size`, `Window`, `Day`, `Band`, `Quality`, `Weight`, `Least`, `Scale`.
 
@@ -63,9 +71,12 @@ A word that is no choice, or lists that should have one length and have not, sto
 
 ## Where the words are wrong
 
-No figure of an answer in the examples is wrong. One range could not be used in full, and has been corrected since, here and in the rule:
+No figure of an answer in the examples is wrong. The first of these has been corrected since, here and in the rule. The other two are open, and only one reading of each is possible:
 
 1. **"0 to 100,000 days of rain"** (section 2). The days are from 0 to 84,004 and each is later than the one before, so there are at most 84,005. A list of 84,006 to 100,000 days is always refused with *Day*. It would be right to say: "0 to 84,005 days of rain". Then such a list is *Size*, as one of 100,001 is.
+
+2. **The scale of a cell** (section 2b, step 1). The score of a cell is "the answer of section 2" with the scale `fine` / 1, and only the limit `a` ≤ 1,000 · `b` is lifted. Section 2 also has `a` up to 10^9, by "Scale" in section 1, so with `fine` = 10^12 the inner question would be refused. Read: no limit of the scale is asked for there. It would be right to say: "The limits of the scale are not asked for here."
+3. **"An answer is rounded once, when it is given out"** (section 1). In section 2b each cell is rounded before. The section says so and why. A word in section 1 would do: "but for section 2b".
 
 ## Where the words left something open
 
@@ -79,14 +90,39 @@ Both sentences have been written into the rule since, as they were read here.
 - **A flat range below the season** (step 5). Past 0.2 clear, season 0.6 cloudy, `past clouds` = `leave`, `least` 1, `flat` = `zero`: the range is the one number 0.2, so the condition is 0, the worst, for a season that is greener than all of the range. The next sentence would cut it to 1. If 0 is meant only for a season that is equal to the range, the words have to say so.
 - **Windows that are the same count each for itself**, in n, w and `least`, and in the range.
 
+## The mean of the scores of the cells
+
+The score of a cell is t, a whole number, and it is found without a floating-point number for each `fine`. `image_scores.py` takes the whole root of 4 · (z · `fine`)², which is a fraction. `made_up.py` looks for the largest k by halving, and compares squares as the rule does. After that all is exact: one adds fractions, the other whole numbers over one number. A cell is flat where section 2 gives reason 4 with `flat` = `none`.
+
 ## What the made-up questions reach
 
-`gamma` has 160 cases, `deviation` 135 and `greenness` 393. Each occurs at least 20 times in 2,000 questions for the seeds 1 to 10, and all answers of the two programs agree there. About 875 of 2,000 questions of `gamma` and of `deviation` are refused, and about 970 of `greenness`. The program prints every case with its number.
+`gamma` has 176 cases, `deviation` 158, `cells` 176 and `greenness` 412. Each occurs at least 20 times in 2,000 questions for the seeds 1 to 10, and all answers of the two programs agree there. About 875 of 2,000 questions of `gamma` and of `deviation` are refused, 917 of `cells`, and about 970 of `greenness`. The program prints every case with its number.
 
 - *Refusals.* Each fault, each two refusals at once in their order, and each refusal with each choice of the other arguments. Beside them: 201 past windows without a day of rain, a rain out of range beside `M` or on a day of no window, a band out of range in an image with three bands or two missing.
 - *Halves, `deviation`.* z · a / b on a half above and below 0, for `n` and `n-1`, and beside one.
 - *Halves, `gamma`.* `a` and `b` are chosen so that some N(e) comes near H. With seed 1 the nearest was 3.8 · 10^-22. Of 883 scores, 88 were nearer than 10^-12, 65 were from there to 10^-11, and 97 from there to 10^-9, on both sides.
 - *Shapes.* From 0.05 to beyond 10^20, with some on each side of 1 and of 10,000.
 - *Greenness.* Just enough days inside and one too few, at the beginning, at the end and in a window shorter than an image. Each digit of the quality number that is looked at, alone. Each way for a value to be missing. Conditions cut at 0 and at 1.
+
+**`cells`**, seed 1. "Decides" says that the other choice, or the other way to round, gives another answer.
+
+| Case | in 2,000 questions |
+|---|---|
+| some cells have no score, `short` = `leave` / `none` | 148 / 101 |
+| no cell has a score, `leave` / `none` | 102 / 92 |
+| a flat cell beside another, where `flat` = `none` / `zero` decides the mean | 33 / 51 |
+| all cells are flat, `none` / `zero` | 32 / 30 |
+| a flat past, but x is missing, `none` / `zero` | 27 / 27 |
+| a flat past, but a past window is missing, `none` / `zero` | 34 / 25 |
+| a flat past, but they are fewer than `least`, `none` / `zero` | 32 / 30 |
+| the weights decide | 299 |
+| the mean is a half above / below 0 | 50 / 48 |
+| the score of a cell is a half above / below 0, and this decides the mean | 46 / 45 |
+| the rounding of a cell decides the mean, `fine` = 1 / between / 10^12 | 44 / 37 / 65 |
+| two past windows, where `n` / `n-1` decides | 66 / 69 |
+
+*Section 2 and section 3 beside this*, seed 1. `deviation`: two past windows where `n` decides 54 times, and `n-1` 74 times. All past totals equal with `flat` = `zero`: x is the same 27 times and another 42 times. `greenness`: the answer is a half with `down` 106 times, and with `nearest` 118 times. No pixel has a condition: at least 48 times for each value of `gone`, with weights that are all 1 and with others.
+
+*Planted faults.* 45 wrong copies of `image_scores.py` were each asked the 2,000 questions of a kind with seed 1. Each was found. The fewest wrong answers were 11, for a `flat` that also acts on `gamma`, and 15, for a cell with a floating-point root.
 
 **What is not tested.** `ValueError`. Reason 5 as an answer. A distance of exactly 10^-12. 100,000,000 rains, which are 1,000 cells on each day: the largest table in `large` is 735 days of 1,000 cells.

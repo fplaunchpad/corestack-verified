@@ -158,15 +158,28 @@ let (rests_cross @ total) (b : t) (d : t) (s : t) (u : t) (p : t) (q : {q : t | 
   pairs_cross d p b u; pairs_cross b s d q; times_same (p * u) (s * q) (d * b)
 let (sums_same @ total) (w : t) (a : t) (b : t) (c : t) (d : {d : t | c * b = a * d}) (s : t) (u : t) (p : t) (q : {q : t | p * u = s * q}) : {o : unit | (w * c * q + d * p) * (b * u) = (w * a * u + b * s) * (d * q)} =
   shares_cross w a b c d u q; rests_cross b d s u p q; times_sum (w * c * q) (d * p) (b * u); times_sum (w * a * u) (b * s) (d * q)
+(* What a pixel in front of the others adds to the sum, and to the number under it. With names of their own a proof about them has no products in it. *)
+let[@def] join_over (weight : t) (v : part option) (s : t) (u : t) : t = match v with Some v -> weight * v.over_ * u + v.under_ * s | None -> s
+let[@def] join_under (v : part option) (u : t) : t = match v with Some v -> v.under_ * u | None -> u
+let (shares_one @ total) (g : green_asked) (p : pixel) (r : pixel list) :
+    {o : unit | let v = pixel_share g p.shots in shares_over g (p :: r) = join_over p.weight v (shares_over g r) (shares_under g r) && shares_under g (p :: r) = join_under v (shares_under g r)} =
+  let v = pixel_share g p.shots in shares_over_def g (p :: r); shares_under_def g (p :: r); join_over_def p.weight v (shares_over g r) (shares_under g r); join_under_def v (shares_under g r)
+let (factors_same @ total) (x : t) (y : {y : t | x = y}) (z : t) (v : {v : t | z = v}) : {o : unit | x * z = y * v} = ()
+let (one_kept @ total) (w : t) (c : {c : part option | maybe_up c}) (d : {d : part option | maybe_up d && same_maybe c d}) (s : t) (u : {u : t | 0Z < u}) (p : t) (q : {q : t | 0Z < q && p * u = s * q}) :
+    {o : unit | 0Z < join_under c q && 0Z < join_under d u && join_over w c p q * join_under d u = join_over w d s u * join_under c q} =
+  same_maybe_def c d; maybe_up_def c; maybe_up_def d; join_under_def c q; join_under_def d u; join_over_def w c p q; join_over_def w d s u;
+  match c, d with
+  | Some a, Some b ->
+    same_def a b; is_up_def a; is_up_def b; up_product a.under_ q; up_product b.under_ u; sums_same w b.over_ b.under_ a.over_ a.under_ s u p q;
+    factors_same (join_over w c p q) (w * a.over_ * q + a.under_ * p) (join_under d u) (b.under_ * u); factors_same (join_over w d s u) (w * b.over_ * u + b.under_ * s) (join_under c q) (a.under_ * q)
+  | _ -> ()
 let rec (area_kept @ total) (g : green_asked) (l : pixel list) (h : green_asked) (m : {m : pixel list | same_pixels g l h m}) : {u : unit | same_area g l h m} =
-  same_pixels_def g l h m; same_area_def g l h m; shares_over_def g l; shares_over_def h m; shares_under_def g l; shares_under_def h m; weight_known_def g l; weight_known_def h m; weight_clouded_def g l; weight_clouded_def h m; weight_all_def l; weight_all_def m;
+  same_pixels_def g l h m; same_area_def g l h m; weight_known_def g l; weight_known_def h m; weight_clouded_def g l; weight_clouded_def h m; weight_all_def l; weight_all_def m;
   match l, m with
   | p :: r, q :: s ->
-    area_kept g r h s; same_area_def g r h s; same_pixel_def g p h q; let c = pixel_share h q.shots in let d = pixel_share g p.shots in same_maybe_def c d; maybe_up_def c; maybe_up_def d;
-    (match c, d with
-      | Some c, Some d -> same_def c d; is_up_def c; is_up_def d; up_product c.under_ (shares_under h s); up_product d.under_ (shares_under g r); sums_same p.weight d.over_ d.under_ c.over_ c.under_ (shares_over g r) (shares_under g r) (shares_over h s) (shares_under h s)
-      | _ -> ())
-  | _ -> ()
+    area_kept g r h s; same_area_def g r h s; same_pixel_def g p h q; let c = pixel_share h q.shots in let d = pixel_share g p.shots in same_maybe_def c d; shares_one g p r; shares_one h q s;
+    one_kept p.weight c d (shares_over g r) (shares_under g r) (shares_over h s) (shares_under h s)
+  | _ -> shares_over_def g l; shares_over_def h m; shares_under_def g l; shares_under_def h m
 (* The nearest whole numbers of equal fractions, and those below them. *)
 let (rounded_same @ total) (half_up : bool) (p : t) (q : {q : t | 0Z < q}) (a : t) (b : {b : t | 0Z < b && p * b = a * q}) (k : t) : {u : unit | is_rounded half_up p q k === is_rounded half_up a b k} =
   is_rounded_def half_up p q k; is_rounded_def half_up a b k; is_nearest_def p q k; is_nearest_def a b k;
@@ -178,7 +191,6 @@ let (hundred_of @ total) (x : t) (y : t) : {o : unit | 100Z * x * y = x * (100Z 
 let (first_apart @ total) (x : t) (y : t) (z : t) : {o : unit | x * y * z = x * (y * z)} = ()
 let (both_times @ total) (s : t) (u : t) (p : t) (q : {q : t | p * u = s * q}) (k : t) (m : t) : {o : unit | (p * k) * (u * m) = (s * k) * (q * m)} =
   pairs_cross p k u m; pairs_cross s k q m; times_same (p * u) (s * q) (k * m)
-let (factors_same @ total) (x : t) (y : {y : t | x = y}) (z : t) (v : {v : t | z = v}) : {o : unit | x * z = y * v} = ()
 let (crossed @ total) (s : t) (u : t) (p : t) (q : {q : t | p * u = s * q}) (a : t) (w : t) (b : t) : {o : unit | (100Z * p * a) * (u * w * b) = (100Z * s * a) * (q * w * b)} =
   hundred_of p a; hundred_of s a; first_apart u w b; first_apart q w b; let k = 100Z * a in let m = w * b in
   both_times s u p q k m; factors_same (100Z * p * a) (p * k) (u * w * b) (u * m); factors_same (100Z * s * a) (s * k) (q * w * b) (q * m)
@@ -187,7 +199,7 @@ let (figures_kept @ total) (g : {g : green_asked | is_sound_green g}) (h : {h : 
   says_green_def g a; says_green_def h a; let known = weight_known g g.pixels in
   if known = 0Z then ()
   else begin
-    Green_laws.under_all g; Green_laws.under_all h; let w = if g.gone_zero then weight_all g.pixels else known in let sa = g.green_scale.a in let sb = g.green_scale.b in
+    Green_laws.under_all g; Green_laws.under_all h; under_all_of_def g; under_all_of_def h; let w = under_all_of g in let sa = g.green_scale.a in let sb = g.green_scale.b in
     let s = shares_over g g.pixels in let u = shares_under g g.pixels in let p = shares_over h h.pixels in let q = shares_under h h.pixels in crossed s u p q sa w sb;
     match value_in a with Some k -> rounded_same g.half_up (100Z * p * sa) (q * w * sb) (100Z * s * sa) (u * w * sb) k | None -> () end;
   value_in_def a; Green_laws.green_one h a b

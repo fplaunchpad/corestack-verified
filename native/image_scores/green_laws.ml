@@ -193,15 +193,15 @@ let (rounded_one @ total) (half_up : bool) (p : t) (q : {q : t | 0Z < q}) (k : {
 (* {1 The answer} *)
 
 let (under_all @ total) (g : {g : green_asked | is_sound_green g && weight_known g g.pixels <> 0Z}) :
-    {ok : unit | 0Z < shares_under g g.pixels * (if g.gone_zero then weight_all g.pixels else weight_known g g.pixels) * g.green_scale.b} =
-  is_sound_green_def g; area_up g g.pixels; let w = if g.gone_zero then weight_all g.pixels else weight_known g g.pixels in up_product (shares_under g g.pixels) w; up_product (shares_under g g.pixels * w) g.green_scale.b
+    {ok : unit | 0Z < shares_under g g.pixels * under_all_of g * g.green_scale.b} =
+  is_sound_green_def g; area_up g g.pixels; under_all_of_def g; let w = under_all_of g in up_product (shares_under g g.pixels) w; up_product (shares_under g g.pixels * w) g.green_scale.b
 let (green_right @ total) (g : {g : green_asked | is_sound_green g}) : {ok : unit | says_green g (Some 0Z :: green_figures g)} =
   let a = Some 0Z :: green_figures g in green_figures_def g; says_green_def g a; let y = { sum_ = { top = 0Z; low = 1Z }; known_ = 0Z; clouded = 0Z; whole = 0Z } in area_is g g.pixels y;
-  if weight_known g g.pixels = 0Z then () else begin under_all g; let w = if g.gone_zero then weight_all g.pixels else weight_known g g.pixels in
+  if weight_known g g.pixels = 0Z then () else begin under_all g; under_all_of_def g; let w = under_all_of g in
     rounded_right g.half_up (100Z * shares_over g g.pixels * g.green_scale.a) (shares_under g g.pixels * w * g.green_scale.b) end
 let (green_one @ total) (g : {g : green_asked | is_sound_green g}) (a : {a : t option list | gives a 0Z 0Z && says_green g a}) (b : {b : t option list | gives b 0Z 0Z && says_green g b}) : {ok : unit | a === b} =
   says_green_def g a; says_green_def g b; gives_def a 0Z 0Z; gives_def b 0Z 0Z; out_def a 0Z; out_def b 0Z;
   if weight_known g g.pixels = 0Z then ()
   else begin
-    under_all g; let w = if g.gone_zero then weight_all g.pixels else weight_known g g.pixels in
+    under_all g; under_all_of_def g; let w = under_all_of g in
     match a, b with [ _; Some k; _; _; _ ], [ _; Some m; _; _; _ ] -> rounded_one g.half_up (100Z * shares_over g g.pixels * g.green_scale.a) (shares_under g g.pixels * w * g.green_scale.b) k m | _ -> () end

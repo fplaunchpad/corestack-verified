@@ -35,7 +35,8 @@ let (inside_is @ total) (i : inside) : {u : unit | inside_in i === not (bad_insi
 (* What a question that is not refused has, as far as the figures need it. *)
 let[@def] is_sound_rain (r : rain_asked) : bool = starts_rise (-1Z) (days_in r.days) && 1Z <= r.rain_scale.a && 1Z <= r.rain_scale.b && 2Z <= r.least_years && not (bad_window r.season) && not (some_bad_window r.past)
 let[@def] is_sound_green (g : green_asked) : bool = 1Z <= g.green_scale.a && 1Z <= g.green_scale.b && 1Z <= g.least_values && pixels_weigh g.pixels && inside_in g.inside
-let[@def] is_sound (n : question) : bool = match n with Rain r -> is_sound_rain r | Green g -> is_sound_green g
+let[@def] is_sound_cells (q : cells_asked) : bool = is_sound_rain q.each && 1Z <= q.fine && not (bad_weight q.each.cells)
+let[@def] is_sound (n : question) : bool = match n with Rain r -> is_sound_rain r | Green g -> is_sound_green g | Cells q -> is_sound_cells q
 
 let (rain_refused @ total) (r : rain_asked) : {u : unit | rain_refusal r = first_reason (rain_checks r) && (rain_refusal r <> 0Z || is_sound_rain r)} =
   rain_refusal_def r; rain_checks_def r; is_sound_rain_def r; amount_is r.cells; amount_is r.days; amount_is r.past; is_there 1Z (many r.cells) 1_000Z; is_there 1Z (many r.past) 200Z; window_is r.season; windows_are r.past;
@@ -54,5 +55,22 @@ let (green_refused @ total) (n : green_asked) : {u : unit | green_refusal n = fi
     first_reason_def [ a; b; c; d; e; f; g; h ]; first_reason_def [ b; c; d; e; f; g; h ]; first_reason_def [ c; d; e; f; g; h ]; first_reason_def [ d; e; f; g; h ]; first_reason_def [ e; f; g; h ]; first_reason_def [ f; g; h ]; first_reason_def [ g; h ];
     first_reason_def [ h ]; first_reason_def []
   | _ -> ()
+(* No check has the number 0. *)
+let[@def] rec all_named (l : check list) : bool = match l with [] -> true | c :: r -> c.code <> 0Z && all_named r
+let rec (reason_behind @ total) (l : {l : check list | all_named l}) (m : check list) : {u : unit | first_reason (and_then l m) = (if first_reason l <> 0Z then first_reason l else first_reason m)} =
+  and_then_def l m; first_reason_def l; first_reason_def (and_then l m); all_named_def l; match l with [] -> () | _ :: r -> reason_behind r m
+let (rain_named @ total) (r : rain_asked) : {u : unit | all_named (rain_checks r)} =
+  rain_checks_def r;
+  match rain_checks r with
+  | [ a; b; c; d; e; f; g ] -> all_named_def [ a; b; c; d; e; f; g ]; all_named_def [ b; c; d; e; f; g ]; all_named_def [ c; d; e; f; g ]; all_named_def [ d; e; f; g ]; all_named_def [ e; f; g ]; all_named_def [ f; g ]; all_named_def [ g ]; all_named_def []
+  | _ -> ()
+let (first_reason_of_rain @ total) (r : rain_asked) : {u : unit | first_reason (rain_checks r) <> 0Z || not (bad_weight r.cells)} =
+  rain_checks_def r;
+  match rain_checks r with
+  | [ a; b; c; d; e; f; g ] -> first_reason_def [ a; b; c; d; e; f; g ]; first_reason_def [ b; c; d; e; f; g ]; first_reason_def [ c; d; e; f; g ]; first_reason_def [ d; e; f; g ]; first_reason_def [ e; f; g ]
+  | _ -> ()
+let (cells_refused @ total) (q : cells_asked) : {u : unit | cells_refusal q = first_reason (cells_checks q) && (cells_refusal q <> 0Z || is_sound_cells q)} =
+  let c = { code = 19Z; holds_ = off 1Z q.fine 1_000_000_000_000Z } in
+  is_sound_cells_def q; rain_checks_def q.each; first_reason_of_rain q.each; cells_refusal_def q; cells_checks_def q; rain_refused q.each; rain_named q.each; reason_behind (rain_checks q.each) [ c ]; first_reason_def [ c ]; first_reason_def []; is_there 1Z q.fine 1_000_000_000_000Z; in__def 1Z q.fine 1_000_000_000_000Z
 let (refused_is @ total) (n : question) : {u : unit | refusal_of n = first_reason (checks_of n) && (refusal_of n <> 0Z || is_sound n)} =
-  refusal_of_def n; checks_of_def n; is_sound_def n; match n with Rain r -> rain_refused r | Green g -> green_refused g
+  refusal_of_def n; checks_of_def n; is_sound_def n; match n with Rain r -> rain_refused r | Green g -> green_refused g | Cells q -> cells_refused q

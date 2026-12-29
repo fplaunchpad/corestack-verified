@@ -6,8 +6,13 @@ import pathlib, subprocess, sys, tempfile
 DAY = 'day 14 is outside all windows'
 # The places that say how the lines are laid out, the quiet places, and the questions. They were found by chance, so that each word shows in one of them.
 KINDS = {
- 'rain': ({0, 7, 14, 17}, {k: DAY for k in (33, 34, 35)}, [
-  '1 3 1 100 1 6 7 3 1 2 3 5 9 10 2 1 2 6 1 3 4 3 1 6 4 7 2 6 1 1 9 0 6 14 8 4',
+ 'rain': ({0, 8, 15, 18}, {k: DAY for k in (34, 35, 36)}, [
+  '1 3 1 0 100 1 6 7 3 1 2 3 5 9 10 2 1 2 6 1 3 4 3 1 6 4 7 2 6 1 1 9 0 6 14 8 4',
+  '1 3 1 0 100 1 6 7 3 1 2 3 5 9 10 2 1 2 6 1 6 9 3 1 6 4 7 2 6 1 1 9 0 12 14 8 4',
+ ]),
+ 'cells': ({0, 10, 17, 20}, {k: DAY for k in (36, 37, 38)}, [
+  '3 3 1 0 0 7 100 1 6 7 3 1 2 3 5 9 10 2 1 2 6 1 3 4 3 1 6 4 7 2 6 1 1 9 0 6 14 8 4',
+  '3 3 0 0 0 7 100 1 6 7 3 1 2 3 5 9 10 2 1 2 6 1 3 8 3 1 6 4 7 2 6 1 1 9 0 8 14 8 4',
  ]),
  'greenness, days': ({0, 1, 17, 24, 31}, {}, [
   '2 1 4 1 -5 30 1 2 1 0 2 1 1 0 0 7 1 3 6 14 16 24 27 35 6 3 9 16 20 27 30 2 1 22 M 13 1 40 10 3 0 30 M M 1 5 -3 34 1 3 20 23 0 30 16 7 0 2 21 -3 3 0 3 27 -3 M 5 -3 -3 1 28 28 21 3 5 -3 3 0 -3 16 40 4',
