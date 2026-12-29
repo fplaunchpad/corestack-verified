@@ -1,0 +1,10 @@
+sure: always | contract:metres_as_asked
+sure: never in doubt, but at the end | contract:metres_as_asked
+found: 0 needs nothing | ACCEPTED
+found: upper side left out | ACCEPTED
+right: only the east | contract:positions_as_asked
+right: more | ACCEPTED
+counted: n without the rest | contract:facilities_as_asked
+counted: found left out | ACCEPTED
+straight: the same place twice | contract:metres_as_asked
+grows: from 1 on | contract:as_there

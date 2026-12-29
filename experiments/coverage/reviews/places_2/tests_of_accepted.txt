@@ -1,0 +1,9 @@
+b13 | examples | 0 | 302 of 302 examples as worked out by hand | 302 of 302 examples as worked out by hand
+b13 | effects | 0 | 433 numbers of 8 questions, 0 questions not as listed | 433 numbers of 8 questions, 0 questions not as listed
+b13 | runner_test | 0 | 18114 of 18114 runs as they should be | 18114 of 18114 runs as they should be
+b14 | examples | 1 | WRONG 8.7 4496601819 '0\n1 1 0 0\n' and not '0\n1 1 1 0\n' | 294 of 302 examples as worked out by hand
+b15 | examples | 1 | WRONG 8.7 4496601818 '0\n4 0 M 0\n' and not '0\n1 1 0 0\n' | 290 of 302 examples as worked out by hand
+c20 | examples | 0 | 302 of 302 examples as worked out by hand | 302 of 302 examples as worked out by hand
+c20 | effects | 0 | 433 numbers of 8 questions, 0 questions not as listed | 433 numbers of 8 questions, 0 questions not as listed
+c20 | runner_test | 1 | WRONG 1,000,000 works ((0, b'done\n', False), False) and not ((0, b'done\n', False), True) | WRONG 1,000,000 works ((0, b'done\n', False), False) and not ((0, b'done\n', False), True)
+/opt/homebrew/bin/python3 attacks/linktest.py b13 b14 b15 c20  202.37s user 106.66s system 93% cpu 5:29.33 total

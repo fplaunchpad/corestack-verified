@@ -1,0 +1,5 @@
+doubt_10^47 | examples | 1 | WRONG state 4, 4496599253 '0\n4 0 M 0\n4 0 M 0\n' and not '0\n4 0 M 0\n1 2 1 0\n' | 300 of 302 examples as worked out by hand
+doubt_10^44 | examples | 0 | 302 of 302 examples as worked out by hand | 302 of 302 examples as worked out by hand
+doubt_10^44 | effects | 0 | 433 numbers of 8 questions, 0 questions not as listed | 433 numbers of 8 questions, 0 questions not as listed
+doubt_10^44 | runner_test | 0 | 18114 of 18114 runs as they should be | 18114 of 18114 runs as they should be
+doubt_1 | examples | 1 | WRONG state 4, 4496599253 '0\n1 1 1 1\n1 2 1 0\n' and not '0\n4 0 M 0\n1 2 1 0\n' | 300 of 302 examples as worked out by hand

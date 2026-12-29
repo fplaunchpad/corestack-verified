@@ -1,0 +1,23 @@
+--- base/native/places/build.sh	2026-12-29 08:27:02
++++ fixes/build.sh	2026-12-29 09:06:32
+@@ -30,6 +30,8 @@
+ # The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
+ where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
+ [ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
++# The compiler takes settings from this file, and a preprocessor among them could take a false statement away. The library of Vox has none.
++[ ! -e "$where/ocaml_compiler_internal_params" ] || other="$other $where/ocaml_compiler_internal_params"
+ # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
+ python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
+ echo "$python $("$python" -I --version)"
+@@ -64,6 +66,11 @@
+ 6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
+ 0af33a261a50293f5b9b4e4ecd46471c99a737b237e798ca76489bb4366a9bfe places/run.ml
+ 2eb8a0bf6054a1c106cb9f5a34ec37a86af72c02af22c754c2bac1c50c8e2589 places/lean/Asked.lean
++0831677e00bbad1f47e7259dc25df81d6c54cd4645735a9f94ffa8c8a5522262 places/lean/words.py
++72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c places/lean/Look.lean
++0006ea4772337e25f02cadce79cd166c9f82f250c76b0db469038b396d6ed345 places/lean/check.py
++02496a503e59ee4aa3d68a7d88e5fae477ab9c1d5061afa3b37fa8b3f04564cc ground/lean/translate.py
++8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
+ END
+ )
+ for m in $(grep '/' places/order.txt | grep -v '^vox/'); do grep -qF " $m.ml" <<< "$sums" || { echo "no checksum for $m.ml"; exit 1; }; done

@@ -58,6 +58,8 @@ for d in ('native', 'equations', 'spec'):  # a link is not searched, and a build
         if p.is_symlink() and (p.is_dir() or source): print(f'{p.relative_to(root)}: a link'); odd += 1
         elif source and p.suffix not in SOURCES: print(f'{p.relative_to(root)}: its ending is not in small letters'); odd += 1
 if odd: print('a source that cannot be searched'); sys.exit(1)
+PARAMS = root / '.tools/vox/_install/lib/ocaml/ocaml_compiler_internal_params'  # the compiler takes settings from this file, a preprocessor among them, which could take a false statement away
+if PARAMS.exists() or PARAMS.is_symlink(): print(f'{PARAMS.name}: a file with settings of the compiler'); sys.exit(1)
 for f in sorted(p for d in ('native', 'equations', 'spec') for p in (root / d).rglob('*') if p.suffix.lower() in SOURCES and not {'build', 'vendor', '.lake', 'tests'} & set(p.relative_to(root).parts)):
     name = f.relative_to(root).as_posix()
     if name in WHOLE: continue

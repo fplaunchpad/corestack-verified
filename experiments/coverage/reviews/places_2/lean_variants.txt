@@ -1,0 +1,18 @@
+digit41 | 1 | FAILED | Sphere.lean:63:87: error: unsolved goals
+digit1 | 1 | FAILED | Sphere.lean:63:87: error: unsolved goals
+digit22 | 1 | FAILED | Sphere.lean:63:87: error: unsolved goals
+digit40 | 1 | FAILED | Sphere.lean:63:87: error: unsolved goals
+last+1_and_the_proof | 0 | 7 results proved | 
+last+2_and_the_proof | 1 | FAILED | Sphere.lean:67:153: error: unsolved goals
+last-1_and_the_proof | 1 | FAILED | Sphere.lean:67:153: error: unsolved goals
+last-2_and_the_proof | 1 | FAILED | Sphere.lean:67:153: error: unsolved goals
+b14 | 1 | FAILED | Sphere.lean:290:66: error: unsolved goals
+b15 | 1 | FAILED | Sphere.lean:321:114: error: mod_cast has type
+drift_right_spec | 1 | FAILED | 
+drift | 1 | FAILED | 
+drift_right_spec | 1 | FAILED | Results.lean:6:73: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+drift | 1 | FAILED | Sphere.lean:316:65: error: unexpected token '/--'; expected 'lemma'
+drift_right_spec | 1 | FAILED | Results.lean:6:83: error: Application type mismatch: The argument
+drift | 1 | FAILED | Results.lean:6:83: error: Application type mismatch: The argument
+drift_right_spec | 0 | 7 results proved | 
+drift | 0 | 7 results proved | 
