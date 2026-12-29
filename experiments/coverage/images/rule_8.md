@@ -205,19 +205,21 @@ With reason 0, let k be the largest whole number with z ≥ (2k - 1)b / (2a), so
 - A pixel of which all months are missing has no value (`:76`). Any error in the pixel gives a pixel without a value, and no message (`:121`).
 - Step 1 to 5 are from the source of the R package SPEI 1.8.1, `R/spei.R:597-601`, `:611`, `:627-660`, `:667`, `:683` and `:717-727`, and of the packages that it calls: `PWM` of TLMoments 0.7.5.3, `pwm2lmom` and `are.lmom.valid` of lmomco 2.5.8, `pelglo` and `cdfglo` of lmom 3.3. The project fixes no version of R or of any of them (`:21-25`). In SPEI 1.9.0 of 23 November 2026 these lines do the same, and its list of changes says so.
 - `least` is 4 (`R/spei.R:657`). `pelglo` takes the case t = 0 when |t| ≤ 10^-6. This moves E by at most about 2 + y² / 2 millionths, and the rule does not copy it.
-- z can be infinite in the code. Its curve has the same end.
+- z can be infinite in the package, as its curve has the same end. The figures of the code have no number there: `raster` turns an infinite value into a missing one before it writes (`R/writeValues.R:121` of version 3.6-32, read and not run).
+- *A missing month depends on the version.* In 1.8.1 a sum with a missing month is missing. SPEI 1.7 counts the missing month as 0 in the sums of 3 and 12 months (`R/spei.R:77`, `rowSums` with `na.rm`). The rule follows 1.8.1.
+- *Nearly all balances equal.* With all but one of a calendar month equal, t is 1 or -1, and the rule gives reason 4. In numbers of 64 bits it is often just below 1, and R then gives a number.
 
 R is not installed here, and `compute_spei.R` was not run. But the package keeps answers of R for its own data. For 11 places with 108 years and one with 32, at 1 and 12 months, and with a reference shorter than the series, all 29,515 hundredths agree. Two of them are infinite in R and cut here. This checks steps 1 to 5 and the rounding. Which months stand in the lists is from reading `compute_spei.R`.
 
 *Where it comes from.* The code names only the package. As we know it, the index is from Vicente-Serrano, Beguería and López-Moreno (2010), with the log-logistic curve of three parameters. The package fits the generalised logistic curve by L-moments, after Hosking. Step 4 is this curve with its three parameters put in: k = -t, α = L₂ sin(πt) / (πt) and ξ = L₁ + α(1/t - π / sin(πt)). With them the chance is 1 / (1 + (1 - k(s - ξ) / α)^(1/k)), and the bracket is πt / sin(πt) · r.
 
-> **CHOICE, the end of the curve.** *Code*: minus or plus infinity. We recommend `far` = 300 with the mark. Twenty years cannot tell a season of 1 in 1,000 from one of 1 in 100,000.
+> **CHOICE, the end of the curve.** *Code*: minus or plus infinity in the package, which is written as a missing value. We recommend `far` = 300 with the mark. Twenty years cannot tell a season of 1 in 1,000 from one of 1 in 100,000.
 >
 > **CHOICE, a first year after 2004.** *Code*: the reference then begins later, and nothing says so. In made-up series a start in 2010 in place of 2004 moved SPEI-3 by 0.12 in the median and by up to 1.47, and 249 of 7,200 values changed their side of -1. We recommend to refuse a series that does not cover the reference. The rule shows it by m.
 >
 > **CHOICE, `least`.** *Code*: 4. We recommend 20, which the 21 years of the reference give for all lengths.
 >
-> **CHOICE, a month that is missing.** *Code* and rule: its sums are missing, and leave the reference. For K = 12 one missing month takes twelve sums.
+> **CHOICE, a month that is missing.** *Code* with SPEI 1.8.1, and rule: its sums are missing, and leave the reference. With SPEI 1.7 it counts as 0. For K = 12 one missing month takes twelve sums.
 
 ## 6. Examples
 
@@ -267,5 +269,5 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 5. *The 24 hours are around the time of the image*, about 5:00 UTC in India. They are no day of the calendar.
 6. *SPEI compares a month with itself.* -1.5 in a dry April and in July are not the same lack of water. In the dry months it mostly follows the demand.
 7. *The last year of 12 months* is June 2025 for the year 2024. It is not in the reference, though the years before are. So it can lie beyond the curve more easily.
-8. *Minus infinity is no error* in the figures of the code: it says that the fitted curve ends above this month. In 42,840 made-up answers it came 7 times, always at the dry end.
+8. *Minus infinity is no error* of the package: it says that the fitted curve ends above this month. In the figures of the code it is a missing value, so the driest months of all are the ones without a number. In 42,840 made-up answers it came 7 times, always at the dry end.
 9. *A leap year* moves the demand of April and October ([#1008](https://github.com/fplaunchpad/core-stack-backend/issues/1008)). SPEI-1 shows it as drought.

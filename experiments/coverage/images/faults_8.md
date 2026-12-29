@@ -54,11 +54,11 @@ At the coast of Chennai the code has weather over the sea, as whole-degree cells
 
 *Tried to refute.* `pet.py:67` does it on each image, before the mean, and is right. If the trees were made with weather from this same step, they fit it, and a change needs new trees. The training is not in the repository. We did not look into the other places with `resample`.
 
-### 3. One value of minus infinity can spread to its neighbours
+### 3. A month below the end of the curve is written as no data
 
-SPEI has no lower end in the package. A balance below the end of the fitted curve gives minus infinity: 1 of 14,256 monthly values of the package's own places, 1 of 371 with a shorter reference, and 7 of 42,840 made-up ones. `compute_spei.R:83-121` writes it as it is. `computing/hazards/drought_sensitivity/drought_resistance_resilience.py:227-233` and `:246-255` then interpolate SPEI-3 between four cells of 5.5 km, and compare with -1. Any mean with a part of minus infinity is minus infinity. So all pixels up to one cell away would be in drought, whatever their own cell says. Example: -∞ and +1, a pixel with the weights 0.01 and 0.99: -∞, where with -3 it would be 0.96.
+SPEI has no lower end in the package. A balance below the end of the fitted curve gives minus infinity: 1 of 14,256 monthly values of the package's own places, 1 of 371 with a shorter reference, and 7 of 42,840 made-up ones. `compute_spei.R:158-160` gives it to `writeValues` of `raster`, which turns every infinite value into a missing one (`R/writeValues.R:121` of version 3.6-32). So the driest month that a place has had can be the one without a number. `computing/hazards/drought_sensitivity/drought_resistance_resilience.py:246-255` then leaves such a year out, where it should be a year with drought.
 
-*Run*: the infinite values, not the script and not Earth Engine. Whether the upload keeps an infinite number is not known. *Rare*. To cut the index at -3 or -8 would mend it.
+*Run*: the infinite values. The writing is from reading the package, and Earth Engine was not asked. *Rare*. To cut the index at -3 or -8 before it is written would mend it. An earlier text here said that the infinite value spreads to its neighbours. The first review of the proof found that it does not reach the file.
 
 ### 4. A later first year changes the reference without a word
 

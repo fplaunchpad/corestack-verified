@@ -1,0 +1,11 @@
+--- a/native/spei/examples.py
++++ b/native/spei/examples.py
+@@ -70,6 +70,8 @@
+     for n in (4, 5, 7, 20, 60, 200):
+         for name, f in (('even', lambda: r.randint(-999, 999)), ('large', lambda: r.randint(-G, G)), ('few values', lambda: r.randint(0, 2)), ('one far out', lambda: r.choice((0, 1, 1, 1, G))), ('one far below', lambda: -r.choice((0, 1, 1, 1, G))), ('skewed', lambda: r.randint(1, 30) ** 6)):
+             q = ask([f() for _ in range(12 * n + 6)], until=2001 + n, least=4, far=r.choice((800, 300, 5))); case(f'{name}, {n} years', q, *model.values(q))
++    # t is -10^-6 to six digits, and s lies between the edge with this t and the edge with t = 0: the index of the R package, which takes t for 0 here, is one more.
++    for p, z in ((3_990_340, 0), (-499_145_397, -62), (499_146_971, 61)): part(f't of a millionth, {p}', ask(januaries([-G, 0, 2000, G, p, 0]), until=2004), {(1, 48): (z, 0, 0, 4)})
+     for d in (1, 2, 1000): l = [0, G, G + 0, 0]; q = ask(januaries([-G, -d, d + 1, G, 0, 5]), until=2004); case(f't near 0, {d}', q, *model.values(q))
+     q = ask(januaries([-G, -G, -G, -G + 1, G, 0]), until=2005); case('t near 1', q, *model.values(q)); q = ask(januaries([G, G, G, G - 1, -G, 0]), until=2005); case('t near -1', q, *model.values(q))
+ def chance(n, seed):

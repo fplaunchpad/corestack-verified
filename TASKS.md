@@ -44,6 +44,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Pin or remove at least 25 laws of `native/source` that no proof uses and no build states again; an emptied one would go unnoticed.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
+- [ ] P2 Make `unpack()` of each `lean/check.py` refuse a copy of Mathlib that was unpacked for another list of imports. A kept copy had 523 parts too many, and the known sum of native/spei was taken from it. The sums of raster_gaps and image_values are right; those of places, sites and watershed_texts are to be taken once more from a fresh copy.
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running

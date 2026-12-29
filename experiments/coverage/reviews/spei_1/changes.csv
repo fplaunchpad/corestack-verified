@@ -1,0 +1,37 @@
+number,change,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+A1,11 months for 12,code,on trust only; refused by list_laws,"at an end, since = 1, value 321: ['-100', '0', '0', '4'] for ['-109', '0', '0', '4']",,"a wrong step, seen by the laws"
+A2,the reference by the year from July,code,on trust only; refused by sum_laws,"of the rule, 21, value 28: ['4', 'M', '3', '0'] for ['5', 'M', '3', '0']",,"a wrong step, seen by the laws"
+A3,t near 1 has reason 4 too,code,on trust only; refused by index_laws,none found by examples.py and 150 questions,,"a wrong step, seen by the laws"
+A4,the sine of m - 1 sums,code,on trust only; refused by index_laws,"of the rule, 22, value 1: ['-26', '0', '0', '4'] for ['-54', '0', '0', '4']",,"a wrong step, seen by the laws"
+A5,no sums behind the table,code,on trust only; refused by index_laws,none found by examples.py and 150 questions,,code that no question reaches: with a = 100 b the largest far is 800
+A6,above all edges is far,code,on trust only; refused by index_laws,"of the rule, 22, far 150, value 147: ['0', '4', 'M', '3'] for ['1', '4', 'M', '3']",,"a wrong step, seen by the laws"
+A7,m without the missing month,code,on trust only; refused by index_laws,"of the rule, 24, value 52: ['3', 'M', '3', '0'] for ['4', 'M', '3', '0']",,"a wrong step, seen by the laws"
+A8,r a little above 0 is beyond,code,on trust only; refused by index_laws,none found by examples.py and 150 questions,,"a wrong step, seen by the laws"
+A9,the last June is left out,code,on trust only; refused by list_laws,"of the rule, 21, value -1: ['0', '-118', '0', '0'] for ['0', '-118', '0', '0']",,"a wrong step, seen by the laws"
+A10,the curve of the month before,code,on trust only; refused by list_laws,"of the rule, 21, value 5: ['-167', '0', '0', '5'] for ['M', '3', '0', '5']",,"a wrong step, seen by the laws"
+A11,half years are enough,code,on trust only; refused by range_laws,"of the rule, 26, 24 months, value 0: ['0', 'M', '2', '0'] for ['11']",,"a wrong step, seen by the laws"
+A12,the line of four edges at once,code,on trust only; refused by index_laws,"without a decision, 1 beside the edge of 1, value 193: ['M', '5', '0', '4'] for ['1', '0', '0', '4']",,"a wrong step, seen by the laws"
+B1,no lower end of an index,second statement,on trust only; refused by index_laws,two answers would be right,,"a statement that says less, seen by a law"
+B2,no upper end of an index,second statement,on trust only; refused by index_laws,two answers would be right,B1,"a statement that says less, seen by a law"
+B3,reason 5 beyond the curve too,second statement,on trust only; refused by index_laws,a statement that the right answer does not always meet,,"another statement, seen by a law"
+B4,any open edge,second statement,on trust only; refused by index_laws,"none: the edges rise, but Vox does not know it",,"the same in truth, not provable in Vox"
+B5,only the last month has to be there,second statement,on trust only; refused by sum_laws,a statement that the right answer does not always meet,,"another statement, seen by a law"
+B6,all but two are equal,second statement,on trust only; refused by pair_laws,a statement that the right answer does not always meet,,"another statement, seen by a law"
+B7,the middle one counts once,second statement,on trust only; refused by pair_laws,a statement that the right answer does not always meet,,"another statement, seen by a law"
+B8,reason 5 at any time,second statement,on trust only; refused by list_laws,two answers would be right,,"a statement that says less, seen by a law"
+B9,the last December is not said,second statement,on trust only; refused by list_laws,two answers would be right,,"a statement that says less, seen by a law"
+B10,any months behind the years,second statement,on trust only; refused by range_laws,two answers would be right,,"a statement that says less, seen by a law"
+B11,more behind a 2,second statement,on trust only; refused by rule_laws,two answers would be right,,"a statement that says less, seen by a law"
+B12,the edge of k is that of -k,second statement,on trust only; refused by index_laws,a statement that the right answer does not always meet,,"another statement, seen by a law"
+C1,r = 0 is within the curve,everywhere alike,all files of order.txt compile; refused by words,none found by examples.py and 150 questions,C7,held by words.ml only
+C2,t with m - 1,everywhere alike,on trust only; refused by index_laws lean,"of the rule, 22, value 1: ['-47', '0', '0', '4'] for ['-54', '0', '0', '4']",A4,held by a law and by Lean
+C3,y with m,everywhere alike,all files of order.txt compile; refused by lean,"of the rule, 21, value 1: ['-143', '0', '0', '5'] for ['-118', '0', '0', '5']",,held by Lean only
+C4,another place to fold,everywhere alike,all files of order.txt compile; refused by lean,"at an end, since = 1, value 1: ['124', '0', '0', '5'] for ['73', '0', '0', '5']",C3,held by Lean only
+C5,"t up to a millionth is 0, as in the R package",everywhere alike,all files of order.txt compile; refused by lean,"Januaries -10^9 0 2000 10^9 3990340 0, 2001 to 2004: 1 for 0",C3,held by Lean only; no test of the folder saw it
+C6,few doublings of ln,everywhere alike,all files of order.txt compile; refused by lean,none found by examples.py and 150 questions,C3,"held by Lean only; no test saw it, and E is then beyond the last edge at the usual scale"
+C7,"February, May, August and November",everywhere alike,all files of order.txt compile; refused by words,"of the rule, 21, value 241: ['M', '1', '0', '4'] for ['-118', '0', '0', '5']",,held by words.ml only
+C8,Size and Year change numbers,everywhere alike,all files of order.txt compile; refused by words,"of the rule, 26, 24 months, value 0: ['12'] for ['11']",C7,held by words.ml only
+C9,far up to 9 a / b,everywhere alike,all files of order.txt compile; refused by contract words,"of the rule, 26, far 801, value 0: ['0', 'M', '2', '0'] for ['16']",,held by for_lean and words.ml
+C10,"a up to 10,000",everywhere alike,all files of order.txt compile; refused by words premises,"at an end, a = 1001, value 0: ['0', '728', '0', '0'] for ['15']",C9,held by words.ml only
+C11,t with the other sign,everywhere alike,all files of order.txt compile; refused by words,"of the rule, 22, value 1: ['-139', '0', '0', '4'] for ['-54', '0', '0', '4']",C7,held by words.ml only
+C12,an index of far is cut,everywhere alike,on trust only; refused by index_laws words,"of the rule, 25, far = 1, value 147: ['1', '5', 'M', '3'] for ['0', '5', 'M', '3']",,held by a law and words.ml
