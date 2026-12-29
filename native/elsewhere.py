@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Runs build.sh and breaks.py of one folder on a Linux machine that has Vox and Z3 below ~/corestack-checks, many mistakes at a time.
-    elsewhere.py HOST FOLDER [WORKERS [PART OF A NAME OR KIND]]        FOLDER is below native, as shapes or source/season
+    elsewhere.py HOST FOLDER [WORKERS [PART OF A NAME OR KIND [proof]]]        FOLDER is below native, as shapes or source/season
+Several kinds have commas between them. With `proof` build.sh runs with ONLY=proof, without the tests: enough for the kinds that only a proof refuses.
 The files here are not changed. On the machine they are seen below the same path as here, in a sandbox without a network. Its compiler, library and solver are
 others than the known ones, as they are built for another system from the same revisions. So the copy has their checksums in the place of the known ones, the number of
 workers in the place of 2, 2 ** 43 in the place of 2 ** 50 for the size of the file that no program can read, four times the time limits of the tests, and then the checksums of the files that this changes. The stack is 1 GB:
@@ -11,13 +12,13 @@ import pathlib, re, shlex, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]; BASE = 'corestack-checks'
 THERE = r'''
 import hashlib, os, pathlib, re, subprocess, sys, shutil
-folder, workers, part = sys.argv[1:]; base = pathlib.Path.home() / 'corestack-checks'; repo = base / 'run' / folder.replace('/', '_'); native = repo / 'native'; sha = lambda b: hashlib.sha256(b).hexdigest()
+folder, workers, part, only = sys.argv[1:]; base = pathlib.Path.home() / 'corestack-checks'; repo = base / 'run' / folder.replace('/', '_'); native = repo / 'native'; sha = lambda b: hashlib.sha256(b).hexdigest()
 (repo / '.tools').mkdir(exist_ok=True); tmp = repo / 'tmp'; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
 SEEN = '/Users/kc/corestack-verified'
 def inside(*command, **more):
     box = ['bwrap', '--unshare-user', '--unshare-net', '--unshare-pid', '--die-with-parent', '--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--ro-bind', '/etc', '/etc', '--proc', '/proc', '--dev', '/dev',
            '--bind', tmp, '/tmp', '--ro-bind', base / 'homebrew', '/opt/homebrew', '--bind', repo, SEEN, '--ro-bind', base / '.tools', SEEN + '/.tools', '--ro-bind', base / '.tools', base / '.tools', '--chdir', SEEN, '--clearenv']
-    for k, v in dict(HOME='/tmp', TMPDIR='/tmp', PATH='/opt/homebrew/bin:/usr/bin:/bin', LANG='C.UTF-8', VOX=SEEN + '/.tools/vox/_install/bin/ocamlopt', PYTHONDONTWRITEBYTECODE='1').items(): box += ['--setenv', k, v]
+    for k, v in dict(HOME='/tmp', TMPDIR='/tmp', PATH='/opt/homebrew/bin:/usr/bin:/bin', LANG='C.UTF-8', VOX=SEEN + '/.tools/vox/_install/bin/ocamlopt', PYTHONDONTWRITEBYTECODE='1', **({'ONLY': 'proof'} if only and command[0] == 'bash' else {})).items(): box += ['--setenv', k, v]
     return subprocess.run([*map(str, box), 'bash', '-c', 'umask 022; ulimit -S -s 1048576; exec "$@"', 'bash', *command], **more)      # the 8 MB of a Mac, and 64 MB, are too few for a line of 1,000,000 areas on x86_64. Vox takes no cache in a folder that a group can write to
 vox = base / '.tools/vox/_install/bin/ocamlopt'
 library = inside('bash', '-c', 'cd "$("$VOX" -where)" && LC_ALL=C && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d " " -f 1', capture_output=True, text=True).stdout.strip()
@@ -49,10 +50,10 @@ else: sys.exit('the checksums do not settle')
 sys.stdout.flush(); here = native / folder
 r = inside('bash', str(pathlib.Path(SEEN) / 'native' / folder / 'build.sh'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); print('build.sh there:', r.returncode, '|', ' | '.join(r.stdout.split('\n')[-6:])[:900], flush=True)
 if r.returncode: print(r.stdout[-3000:]); sys.exit(1)
-sys.exit(inside('/opt/homebrew/bin/python3', '-I', f'{SEEN}/native/{folder}/breaks.py', *([part] if part else [])).returncode)
+sys.exit(max([inside('/opt/homebrew/bin/python3', '-I', f'{SEEN}/native/{folder}/breaks.py', *([p] if p else [])).returncode for p in part.split(',')]))
 '''
 def main():
-    host, folder, *rest = sys.argv[1:]; workers, part = (rest + ['14', ''][len(rest):])[:2]; assert re.fullmatch('[a-z_/]+', folder) and (ROOT / 'native' / folder / 'breaks.py').exists() and workers.isdigit()
+    host, folder, *rest = sys.argv[1:]; workers, part, only = (rest + ['14', '', ''][len(rest):])[:3]; assert only in ('', 'proof') and re.fullmatch('[a-z_/]+', folder) and (ROOT / 'native' / folder / 'breaks.py').exists() and workers.isdigit()
     to = f'{BASE}/run/{folder.replace("/", "_")}'; ssh = ['ssh', '-o', 'BatchMode=yes', host]
     subprocess.run([*ssh, f'mkdir -p {to}'], check=True)
     subprocess.run(['rsync', '-a', '--delete', '--exclude', '/native/build', '--exclude', '__pycache__', '--exclude', '.lake', '--exclude', '/tmp', '--exclude', '/.tools', ROOT / 'native', f'{host}:{to}/'], check=True)
@@ -60,7 +61,7 @@ def main():
     subprocess.run(['rsync', '-a', '--delete', '--prune-empty-dirs', '--include', '*/', '--include', '*.md', '--exclude', '*', ROOT / 'experiments', f'{host}:{to}/'], check=True)
     out = ROOT / 'native/build/elsewhere'; out.mkdir(parents=True, exist_ok=True)
     with open(out / (folder.replace('/', '_') + '.txt'), 'w') as f:
-        p = subprocess.Popen([*ssh, 'python3 -c ' + shlex.quote(THERE) + ' ' + ' '.join(map(shlex.quote, (folder, workers, part)))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        p = subprocess.Popen([*ssh, 'python3 -c ' + shlex.quote(THERE) + ' ' + ' '.join(map(shlex.quote, (folder, workers, part, only)))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for l in p.stdout: f.write(l); f.flush(); print(l, end='', flush=True)
     sys.exit(p.wait())
 if __name__ == '__main__': main()

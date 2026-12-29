@@ -135,7 +135,7 @@ def altered(name, changes):
         texts[file] = text.replace(old, new)
     return texts
 def folder(kind, name):
-    dir = built / 'breaks' / re.sub(r'\W+', '_', kind + ' ' + name); shutil.rmtree(dir, ignore_errors=True); dir.mkdir(parents=True); return dir
+    dir = built / 'breaks' / re.sub(r'\W+', '_', (kind + ' ' + name).replace(' -', ' minus ')); shutil.rmtree(dir, ignore_errors=True); dir.mkdir(parents=True); return dir
 def copied(dir, texts):
     again = needing(texts)
     for m in [*ALL, 'run']:
