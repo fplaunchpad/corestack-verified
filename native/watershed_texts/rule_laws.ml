@@ -5,6 +5,7 @@ open Plain
 open Pattern_plain
 open Rule_plain
 open Place_laws
+open Entry_laws
 
 let (first_word @ total) (l : word list) : {u : unit | match l with Word (Some k) :: _ -> is_number l 0Z && number_at l 0Z = k | _ -> not (is_number l 0Z)} = word_is l 0Z; word_at_def l 0Z
 let (reply_is_right @ total) (l : word list) : {u : unit | right l (Question_spec.reply l)} =
@@ -13,17 +14,10 @@ let (reply_is_right @ total) (l : word list) : {u : unit | right l (Question_spe
   | Word (Some k) :: _ ->
     right_in_def k q a;
     if k = 3Z then Group_laws.group_told q else if k = 4Z then Circle_laws.circle_told q else if k = 5Z then Side_laws.side_told q else if k = 6Z then Largest_laws.largest_told q else if k = 7Z then Mix_laws.mix_told q
-    else if k = 8Z then Parts_laws.parts_told q else if k = 9Z then Drought_laws.drought_told q else if k = 10Z then Water_laws.water_told q else if k = 11Z then Latest_laws.latest_told q else if k = 12Z then Pattern_laws.pattern_told q else ()
+    else if k = 8Z then Parts_laws.parts_told q else if k = 9Z then Drought_laws.drought_told q else if k = 10Z then Water_laws.water_told q else if k = 11Z then Latest_laws.latest_told q else if k = 12Z then Pattern_laws.pattern_told q
+    else if k = 15Z then Rows_laws.rows_told q else if k = 16Z then Names_laws.names_told q else if k = 17Z then Entry_laws.entry_told q else ()
   | _ -> ()
 
-let (alone_one @ total) (why : t) (a : {a : t option list | alone a why}) (b : {b : t option list | alone b why}) : {u : unit | a === b} =
-  alone_def a why; alone_def b why; same_before_def a b 0Z; one_more a b 0Z why; same_list a b
-(* The four cases of [settled] have one answer each, and so has the fifth when its figures have. *)
-let (settled_one @ total) (question : bool) (argument : bool) (length : bool) (range : bool) (a : t option list) (b : t option list) (in_a : bool)
-    (in_b : {in_b : bool | settled question argument length range in_a a && settled question argument length range in_b b})
-    (figures : {u : unit | question && not argument && not length && not range && gives a 0Z 0Z && in_a && gives b 0Z 0Z && in_b} -> {u : unit | a === b}) : {u : unit | a === b} =
-  settled_def question argument length range in_a a; settled_def question argument length range in_b b;
-  if not question then alone_one 2Z a b else if argument then alone_one 11Z a b else if length then alone_one 12Z a b else if range then alone_one 13Z a b else figures ()
 let (one_answer @ total) (l : word list) (a : {a : t option list | right l a}) (b : {b : t option list | right l b}) : {u : unit | a === b} =
   right_def l a; right_def l b; let q = in_full l in
   if not (is_number q 0Z) then alone_one 2Z a b else begin
@@ -38,6 +32,9 @@ let (one_answer @ total) (l : word list) (a : {a : t option list | right l a}) (
     else if k = 10Z then settled_one (Water_plain.water_question q) (Water_plain.water_argument q) false (Water_plain.water_range q) a b (Water_plain.water_says q a) (Water_plain.water_says q b) (fun _ -> Water_laws.water_one q a b)
     else if k = 11Z then settled_one (Latest_plain.latest_question q) (Latest_plain.latest_argument q) (Latest_plain.latest_size q) (Latest_plain.latest_range q) a b (Latest_plain.latest_says q a) (Latest_plain.latest_says q b) (fun _ -> Latest_laws.latest_one q a b)
     else if k = 12Z then settled_one (pattern_question q) (pattern_argument q) (pattern_size q) (pattern_range q) a b (pattern_says q a) (pattern_says q b) (fun _ -> Pattern_laws.pattern_one q a b)
+    else if k = 15Z then settled_one (Rows_plain.rows_question q) (Rows_plain.rows_argument q) (Rows_plain.rows_size q) (Rows_plain.rows_range q) a b (Rows_plain.rows_says q a) (Rows_plain.rows_says q b) (fun _ -> Rows_laws.rows_one q a b)
+    else if k = 16Z then settled_one (Names_plain.names_question q) (Names_plain.names_argument q) (Names_plain.names_size q) (Names_plain.names_range q) a b (Names_plain.names_says q a) (Names_plain.names_says q b) (fun _ -> Names_laws.names_one q a b)
+    else if k = 17Z then Entry_laws.entry_one (number_at q 1Z) q a b
     else alone_one 2Z a b end
 
 (* A right answer has a value at least. *)
@@ -46,6 +43,7 @@ let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) 
   let q = in_full l in right_def l a; right_in_def (number_at q 0Z) q a; alone_def [] 2Z; size_def [];
   let empty (question : bool) (argument : bool) (length : bool) (range : bool) (says : bool) : {u : unit | not (settled question argument length range says [])} =
     settled_def question argument length range says []; alone_def [] 11Z; alone_def [] 12Z; alone_def [] 13Z in
+  (if number_at q 0Z = 17Z && is_number q 0Z then Entry_laws.entry_not_empty (number_at q 1Z) q a else ());
   match a with _ :: _ -> () | [] ->
     empty (Group_plain.group_question q) (Group_plain.group_argument q) (Group_plain.group_size q) (Group_plain.group_range q) (Group_plain.group_says q a);
     empty (Circle_plain.circle_question q) false false (Circle_plain.circle_range q) (Circle_plain.circle_says q a);
@@ -56,4 +54,6 @@ let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) 
     empty (Drought_plain.drought_question q) (Drought_plain.drought_argument q) (Drought_plain.drought_size q) (Drought_plain.drought_range q 8Z (amount q)) (Drought_plain.drought_says q a);
     empty (Water_plain.water_question q) (Water_plain.water_argument q) false (Water_plain.water_range q) (Water_plain.water_says q a);
     empty (Latest_plain.latest_question q) (Latest_plain.latest_argument q) (Latest_plain.latest_size q) (Latest_plain.latest_range q) (Latest_plain.latest_says q a);
-    empty (pattern_question q) (pattern_argument q) (pattern_size q) (pattern_range q) (pattern_says q a)
+    empty (pattern_question q) (pattern_argument q) (pattern_size q) (pattern_range q) (pattern_says q a);
+    empty (Rows_plain.rows_question q) (Rows_plain.rows_argument q) (Rows_plain.rows_size q) (Rows_plain.rows_range q) (Rows_plain.rows_says q a);
+    empty (Names_plain.names_question q) (Names_plain.names_argument q) (Names_plain.names_size q) (Names_plain.names_range q) (Names_plain.names_says q a)

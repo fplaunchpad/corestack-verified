@@ -1,6 +1,15 @@
 # Figures in the text of the watershed and tehsil reports
 
-The [rule](../../experiments/coverage/report_texts/rule_1.md) in Vox, sections 1 to 13, from the bytes of a file to the bytes given out. All ten questions are one program. These are what the [boundary](../../experiments/coverage/report_texts/boundary_1.md) leaves open of the entries 295, 296, 298 and 302 to 316 of the catalogue. Section 14 is for readers of the figures and is not here.
+The [rule](../../experiments/coverage/report_texts/rule_1.md) in Vox, sections 1 to 13 and 15 to 17, from the bytes of a file to the bytes given out. All thirteen kinds of question are one program. Section 14 is for readers of the figures and is not here.
+
+**Entries of the catalogue.** One question of section 17 gives the final figures from the data of the caller, and the steps between are in the proof, for nine entries: 298, 304, 305, 307, 308, 311, 312, 313 and 316. For 300 and 306 it gives all but one part, see below. Each has a contract of its own inside the one below, and its second statement says the final figure from the numbers of the line, with the steps written out in other words.
+
+In part only, each step in a question of its own:
+
+- **315**, the patterns of a tehsil: section 12 takes the figures of its conditions as they are. They come from seven layers and from lists of villages, and no one question takes these.
+- **300**: the code gives the advice for farmland only where the class of the landform is not one of the two hilly ones, and that is left to the caller. **306**: the fall from kharif to rabi in dry and other years is a question of section 9 of its own.
+- **295, 296**: the centre and the area of an outline are given and not worked out. **309**: its area and perimeter are.
+- 302, 303, 310 and 314 have the sections that the [boundary](../../experiments/coverage/report_texts/boundary_1.md) names, and no question of section 17.
 
 ```
 native/watershed_texts/build.sh             # proves everything but what Lean has, links the runner and tests it
@@ -8,7 +17,7 @@ native/watershed_texts/build.sh lean        # that, and pi and the logarithms in
 python3 -I native/watershed_texts/breaks.py # deliberate mistakes, two at a time, also those for Lean
 ```
 
-The first takes about 5 minutes, of which the proofs are 86 s, the second about a minute more. The mistakes take about two hours, and need the first to have ended well. Nothing is fetched.
+The first takes about 8 minutes, of which the proofs are 2, the second about a minute more. The mistakes take about two hours, and need the first to have ended well. Nothing is fetched.
 
 Two sections speak of real numbers. **Without the word `lean`, `build.sh` does not prove** that pi lies between the two bounds of section 4, nor what the logarithms of section 7 mean; it says so at its end. It then has the checksum of `numbers_spec.ml`, the text for which Lean proved both, and a test of the digits. Everything else is proved by Vox each time.
 
@@ -31,8 +40,27 @@ Two sections speak of real numbers. **Without the word `lean`, `build.sh` does n
 | `11` | 11 | `w filled years W F Y S`, the W · F · Y cells: column by column, in each year by year, in each watershed by watershed. Then S sums, each `k` and k numbers of columns |
 | `12` | 12 | `unknown W F P`, F kinds (0 `one`, 1 `any`), P patterns, W watersheds |
 | `120` | 12 | `unknown W`, W watersheds: the same with the published table |
+| `15` | 15 | `c how gaps scale crit R n`, R rows of n entries of c cells, x before y. `how` is 1 total, 2 mean, 3 ratio, 4 ratios, 5 frequent, 6 trend, 7 level |
+| `16` | 16 | `table n`, n names. A name is `0 reason`, or `1 k` and the numbers of its k characters in Unicode. `table` is 0 aquifer, 1 groundwater |
+| `17` | 17 | `entry W Y`, the arguments, and the cells of the W watersheds, one watershed after the other: those it has once, then year by year |
 
-`op` is 1 `=`, 2 `≠`, 3 `>`, 4 `<`, 5 `≥`, 6 `≤`. The other arguments are 0 for the first name in the rule and 1 for the second: `edge` at_least, above; `gaps` strict, skip; `axis` centre, single; `on` of section 7 distance, divergence, and of section 9 percent, amount; `ratio` sums, years; `zero` plus, own; `flat` falling, own; `filled` nonzero, known; `years` own, common; `unknown` open, fails.
+For section 17 the arguments and cells are:
+
+| Entry | Arguments | Once | Each year |
+|---|---|---|---|
+| `298` | `w on limit gaps`, `Y` = 0 | area, plains, ridges, slopes, valleys, hill slopes | |
+| `300` | `trees shrubs farms`, `Y` = 0 | trees, shrubs, one, two, three crops | |
+| `304` | `gaps low high c d` | land | one, two, three crops |
+| `305` | `least gaps crit` | area | area |
+| `306` | `w filled gaps` | area | kharif, rabi, zaid, whole |
+| `307` | `turn gaps crit zero flat` | | change |
+| `308` | `weeks edge gaps ratio` | | moderate, severe, rain, runoff, change in kharif, rabi, zaid |
+| `311` | `turn gaps crit unknown unrated`, then the names of aquifer and class of each watershed, as in section 16 | area | change |
+| `312` | `weeks edge` | | mild, moderate, severe |
+| `313` | `gaps weigh`, `Y` = 0 | code, area, the five shares | |
+| `316` | `gaps crit unknown c d` | area | rabi, whole |
+
+`op` is 1 `=`, 2 `≠`, 3 `>`, 4 `<`, 5 `≥`, 6 `≤`. The other arguments are 0 for the first name in the rule and 1 for the second: `edge` at_least, above; `gaps` strict, skip; `axis` centre, single; `on` of section 7 distance, divergence, and of section 9 percent, amount; `ratio` sums, years; `zero` plus, own; `flat` falling, own; `filled` nonzero, known; `years` own, common; `unknown` open, fails; `unrated` stressed, blank; `weigh` alike, area. `turn` is 1 change, 2 level.
 
 A pattern is `counted n` and n times `figure op a b`, for the limit a / b. A watershed has for each figure of the kind `one` three words, `a b reason`, or `M M reason`; for one of the kind `any` `0 reason` when it is absent, or `1 n` and n times three words.
 
@@ -49,6 +77,9 @@ The answer is 0 and then:
 | 10 | the figures state and extraction |
 | 11 | for each column its year and its figure. Then a figure for each sum |
 | 12 | for each watershed: for each pattern a figure and how many conditions hold; the intensity; how many are unknown |
+| 15 | for each row a figure, `A B reason`, and k |
+| 16 | for each name a figure and `code 1 reason`, with `M M reason` when it is missing |
+| 17 | the final figures and then those of the steps, in the order of the rule. A number of the rule is one word, every other figure two |
 
 **Refusals** are one number alone, the first that holds: 2 no question, 11 *Argument*, 12 *Size*, 13 *Range*.
 
@@ -63,10 +94,11 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | `word_spec`, `cell_spec`, `numbers_spec`, one `_spec` for each section, `question_spec`, `text_spec` | the definition. Most of it is also the code |
 | `sorting`, `index`, `scan`, `writing`, `program` | code that does the same faster: features sorted by merging, words read from the end of a line, small numbers written with machine numbers, line after line |
 | `plain`, one `_plain` for each section, `rule_plain` | the second statement, about the words of a line and the values of its answer. The first half of `whole_laws` and parts of `text_laws` say it for characters |
+| `grid_`, `marked_`, `entry_` and the files of the names `ground` 307, `bodies` 305, `stress` 311, `risk` 316, `seasons` 308, `surface` 306, `crops` 304, `advice` 300, `weighted` 312, `landform` 313, `apart` 298 | section 17: what its entries share, and each entry |
 | the `_laws` files | that both say the same, and that the second allows one answer |
 | [lean/](lean) | what [numbers_spec.ml](numbers_spec.ml) means over the real numbers: [Asked.lean](lean/Asked.lean) states it, [Logarithms.lean](lean/Logarithms.lean) proves it, [check.py](lean/check.py) looks at both |
 | [build.sh](build.sh) | the checks, and the contract written out once more |
-| `model.py`, `examples.py`, `effects.py`, `runner_test.py`, `marks.py`, `breaks.py` | tests, and what looks at the proofs |
+| `model.py`, `examples.py`, `entries.py` (sections 15 to 17), `effects.py`, `runner_test.py`, `marks.py`, `breaks.py` | tests, and what looks at the proofs |
 | [run.ml](run.ml) | opens files and writes, not proved |
 
 ## Proved
@@ -85,11 +117,17 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | part with `years` | a fraction added year by year | all over one shared divisor |
 | latest year | a search from the end | it can be the year, and none behind it can |
 | patterns | states, and the first missing one | what meets the limit, what is left open, by places |
+| sums, means and ratios of a row | sums over pairs of cells | the same sums by the place of each entry |
+| mean of the ratios | one fraction added to the next | all over one shared divisor |
+| most frequent value | the best of the rest and the first | none that is used has more, or as many and is smaller |
+| trend | each value beside the later ones, plus and minus together | rises and falls counted apart, and the limit from the other side |
+| name | made plain, then looked for in the table | its characters spell the name, with blanks where they may stand |
+| an entry | the figures in steps, one list made of another | a list of final figures, each a fraction of sums over places of the line |
 | published table | a list of numbers | figure by figure, areas as hectares times 10^8 |
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. The ways to cut an input into lines and a line into words are the only ones too.
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for all arguments of each word of the second statement, from the word at a place up to `line_right`. The limits, the order of the refusals and the places of the numbers are in them, so a limit that is wrong in the definition and in the second statement alike ends the build, as long as `build.sh` is not changed too. No word is held by an example. `marks.py` takes the names from the syntax tree of the compiler and looks that each of the 267 has its equation, with the parameters, the types and the text of its definition and nothing beside it; that an equation names no word without one, but for `Question_spec.reply`, the answer of the definition, which `right_values` and `no_other_values` hold; and that no type has a condition.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for all arguments of each word of the second statement, from the word at a place up to `line_right`. The limits, the order of the refusals and the places of the numbers are in them, so a limit that is wrong in the definition and in the second statement alike ends the build, as long as `build.sh` is not changed too. No word is held by an example. `marks.py` takes the names from the syntax tree of the compiler and looks that each of the 520 has its equation, with the parameters, the types and the text of its definition and nothing beside it; that an equation names no word without one, but for `Question_spec.reply`, the answer of the definition, which `right_values` and `no_other_values` hold; and that no type has a condition.
 
 **The types** carry no condition: `build.sh` makes each of them from any parts. **The conditions of the laws** are met by inputs of any size: right lines exist for each list of lines, also the empty one, a cut for each input, a figure at each place, and a compactness for each P and A in their ranges (`premises.ml`).
 
@@ -101,27 +139,31 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **Section 12.** `published_table` in `build.sh` says all 83 numbers of the table once more, as a caller would write them. `examples.py` reads the table out of `rule_1.md` and compares it with its own, and that with the program at each limit. The table of the caller goes through the same code.
 
-This does not say that the one answer is the right one. Where both statements and `build.sh` misread the rule in one way, no proof fails, and only the examples can show it.
+This does not say that the one answer is the right one. Where both statements and `build.sh` misread the rule in one way, no proof fails, and only the examples and the second programs can show it. `build.sh` does not run these two comparisons.
+
+**Section 17.** The second statement of 298 is that of section 7 for a line made of the shares of `w` and the means that the answer gives. For the others it says each final figure as a missing reason or a fraction, and the answer has to be the nearest whole number. The grade of a watershed in 304 is made from the exact share, and so is the condition on the ratio in 316.
 
 **Shared by both statements**: `verdict`, which Lean holds; the type of a word; `cut` and `lines_from`, whose results a law fixes; the character at a place; whole numbers and lists of Vox. Alike in both, though in other words, are the order of the numbers in a line, the limits and the order of the reasons.
 
 ## Tested only
 
-- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 446 checks, compares OUT byte for byte: one file for IN and OUT, pipes, a full disk, standard error closed, links, IN or OUT named `-`, signals, a full stack, 300,000,000 blanks, 130,000,000 empty lines with an answer of 260 MB, 105 MB of answers with 1,000,000 places each, each of the 256 bytes in four places of a line, 41 names for IN and for OUT, an empty environment, and each word that stands in the program as the name of a setting.
-- Large questions there, in mixed order and with gaps: 1,000,000 and 6,054,000 members, 1,000,000 features with a `top` of 999,999 and of 1,000,000, 2,000,000 cells of section 11, 100,000 watersheds with the published table, and 100 patterns with 20 conditions on 1,000 figures with numbers of 300 digits. They take up to 1.8 GB and some seconds. `BIG=1` asks for 10,000,000 members, takes more than 3 GB, and was not run. The limits of section 11 together, 200,000,000 cells, were not run either.
+- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 456 checks, compares OUT byte for byte: one file for IN and OUT, pipes, a full disk, standard error closed, links, IN or OUT named `-`, signals, a full stack, 300,000,000 blanks, 130,000,000 empty lines with an answer of 260 MB, 105 MB of answers with 1,000,000 places each, each of the 256 bytes in four places of a line, 41 names for IN and for OUT, an empty environment, and each word that stands in the program as the name of a setting.
+- Large questions there, in mixed order and with gaps: 1,000,000 and 6,054,000 members, 1,000,000 features with a `top` of 999,999 and of 1,000,000, 2,000,000 cells of section 11, 100,000 watersheds with the published table, and 100 patterns with 20 conditions on 1,000 figures with numbers of 300 digits. They take up to 1.8 GB and some seconds. `BIG=1` asks for 10,000,000 members, takes more than 3 GB, and was not run. So the refusal of more than 10,000,000 members in section 3 is held by the words in `build.sh` alone: a build with 10,000,001 allowed in the definition and in the second statement ends there, and no test that was run shows it. The limits of section 11 together, 200,000,000 cells, were not run either.
 - `examples.py`: all examples of the rule; each input of each section missing alone, for each reason; each limit with the value at it and the one beyond, but for the two lengths of 1,000,000 and more; `M`, `0.0` and `m` in place of each argument and each length; the two reasons of each pair of neighbours in one question; 60,000 questions made by chance, in which `model.py`, the rule once more in Python by the same author, gives the same answers. It finds slips and no wrong reading.
 - Also in `examples.py`, the ends of each range: the first two and the last two values of each number and length in questions whose two answers have to differ, 698 of them. The exceptions, for which the two answers are the same or that are elsewhere: the two largest areas of section 4, which no perimeter tells apart; limits of section 7 above 832 for the distance and 693 for the divergence, as D is at most ln 2; the balance of section 10, of which the sign counts; `top` and the features, whose ends are in `runner_test.py`; and the 10,000,000 members.
 - And 87 questions so near to a limit that 18 digits do not decide them, for pi on both sides and for the logarithms on both sides, found by a search. `model.py` works out pi by itself (Machin's sum) and logarithms with 150 digits, and `examples.py` looks that its pi lies between the two bounds in `numbers_spec.ml`. So the bounds and the first digits of the logarithms are held without Lean too, by a test. That the error of the logarithms is within its bound is held by Lean alone: a question that shows a wrong bound would have to be nearer to the limit than 10^-109.
-- `effects.py` changes each word of 16 questions alone. Every one leads to another answer but those listed there with the reason.
-- `breaks.py` plants 387 mistakes, one at a time, and 6 changes that say the same and have to pass. A proof fails for 105 in the definition, which is also the code, for 14 in the code alone and for 27 that make the second statement weaker. For 30 made in the definition, the second statement and the laws alike the laws hold, and what `build.sh` writes out fails, and so do the examples for all but two: a limit of 20,000,000 members, and an error bound of 0 for the logarithms. The tests find 46 in `run.ml` and 59 in the definition or the code, 15 of these at the end of a range. `build.sh` refuses 69 changes of the proofs, tools and files. 21 runs are of settings and old files, with the lines against them and without. 16 are in the part for Lean. That a proof fails for a mistake does not show that it would for another one. The solver has a limit, and on a machine with much other work a law that holds can fail at it: in one full run the law for `strong at the limit, in both` did, and run alone it held. So a failed proof here can also be such a one, and is no sign that a law is false.
-- `against_reference.py` asks the same questions of a program that another author wrote from the rule alone ([reference/report_texts](../../reference/report_texts/README_1.md)). About 61,600 made-up questions, 6,000 for each section and the published table besides: no answer differs. Each of 50 mistakes planted in that program is seen in about 5,100 questions. A limit that is changed there changes the questions too, so limits are held only by the unchanged program: 100 parts are answered and 101 refused by both. `build.sh` does not run it.
+- `entries.py` does the same as `examples.py` for sections 15 to 17: the 105 examples of the rule and beside it, each input missing alone, each refusal beside each choice of the arguments, the ends of the ranges, and 30,000 questions made by chance.
+- `effects.py` changes each of the 893 words of 30 questions alone. Every one leads to another answer but those listed there with the reason.
+- `breaks.py` plants 562 mistakes, one at a time, and 6 changes that say the same and have to pass. A proof has to fail for 174 in the definition, which is also the code, for 14 in the code alone and for 44 that make the second statement weaker. For 44 made in the definition, the second statement and the laws alike the laws hold, what `build.sh` writes out has to fail, and so do the examples for all but two: a limit of 20,000,000 members, and an error bound of 0 for the logarithms. The tests have to find 46 in `run.ml` and 132 in the definition or the code. `build.sh` has to refuse 71 changes of the proofs, tools and files. 21 runs are of settings and old files, with the lines against them and without. 16 are in the part for Lean. When the solver ends without an answer, as at its limit, that is no sign that a law refuses a mistake: such a case is reported as `GAVE UP` and counted as not as it should be. That a proof fails for a mistake does not show that it would for another one.
+- `against_reference.py` asks the same questions of a program that another author wrote from the rule alone ([reference/report_texts](../../reference/report_texts/README_1.md)). About 61,600 made-up questions, 6,000 for each section and the published table besides: no answer differs. Each of 50 mistakes planted in that program is seen in about 5,100 questions. A limit that is changed there changes the questions too, so limits are held only by the unchanged program: 100 parts are answered and 101 refused by both. `build.sh` does not run it. Its questions are for sections 3 to 12.
+- `against_entries.py` does this for sections 15 to 17, with about 88,700 made-up questions: no answer differs, neither of the final figures nor of the steps.
 - The speed: a question with logarithms takes 8 to 23 ms, one without less than 0.1 ms.
 
 ## How the rule was read
 
 - **Half a mark** in a fraction of section 12, such as `M 1 0`, is *Range*, as is a mark with reason 0.
 - **A list of columns** in section 11: a number twice or out of range is *Argument*, and an empty list *Size*. The rule puts the columns among the arguments and their number among the sizes, and the section has both in one sentence.
-- **What is no question.** Section 13 has no answer for a line of a wrong form. Here it is 2, for each line that is in none of the formats above: `there` other than 0 and 1, a list that is absent and has members, a number of cells, of watersheds, of columns or of patterns that is no number or below 0, a kind other than 0 and 1, and words too many or too few. A number of 0 is a form, so `F` = 0 or `W` = 0 in section 11 is *Size*, or *Argument* for `w`.
+- **What is no question.** Section 13 has no answer for a line of a wrong form. Here it is 2, for each line that is in none of the formats above: `there` other than 0 and 1, a list that is absent and has members, a number of cells, of watersheds, of columns or of patterns that is no number or below 0, a kind other than 0 and 1, `c` of section 15 other than 1 and 2, and words too many or too few. A number of 0 is a form, so `F` = 0 or `W` = 0 in section 11 is *Size*, or *Argument* for `w`.
 - **Other words**, such as `7.0` or `m`: *Argument* in place of an argument and *Range* in place of a cell. In place of a number that says how the line goes on they make it no question.
 - **A doubt in section 7** has a reason of its own, 6. The rule names none, since it decides over the real numbers.
 - **The number of patterns** is a length, so 101 patterns are *Size* although the table is an argument.
@@ -141,4 +183,5 @@ No sentence of the rule was found to contradict another.
 - Whether a cell is right: how a layer is read, how a trend, an area or a class is worked out is for other programs, or for nobody yet.
 - Whether a limit, or a choice of an argument, is a good one. The arguments that the rule marks as choices are all arguments here. Fixed, as the rule has them, are: falling water bodies count only when known (3), the cut at 0 with `over` beside it (8), sign 0 for a mean of 0 and years without drought as other years (9), class 4 without an answer (10), and that two villages can meet the two conditions on castes and tribes (12).
 - The wording of the reports. The program was not run on the project's data, nor beside the project's code.
-- Stack and memory, of which no proof speaks.
+- Memory and stack, of which no proof speaks. **Stack.** Nearly every function of the definition on lists puts a value in front of the answer for the rest, so the need grows with the line, and no single one is the reason. Measured on arm64: 65 MB for a line with 1,000,000 areas, 71 MB for a row of 1,000,000 pairs, and 131 MB for 1,000,000 rows. On the Mac the stack of the program grows to 1 GB whatever `ulimit -s` says. On x86_64 Linux the runtime takes what `ulimit -s` says, often 8 MB, which by proportion is enough for about 100,000 cells. So there: `ulimit -s unlimited`, or 262144 for the sizes above. The tests do this for the programs that they start, as far as the system lets them.
+- Time grows with the square of the number of known values for `frequent`, `trend` and `level`, and for the code in 313. 313 took 13 s for 20,000 watersheds that all have a code, so by proportion more than 5 minutes for 100,000. No run was that large.

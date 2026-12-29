@@ -87,6 +87,12 @@ let rec (all_told @ total) (l : {l : word list | is_from_to 0Z (word_at l 1Z) 1Z
     let each = 3Z * number_at l 4Z + 2Z in let last = o + each - 1Z in gives_def a last (left_open l w p (number_at l 4Z)); tail_step a last; tail_size a last; size_def (tail a last); size_up more;
     all_told l y (watershed_end l w) r a (o + each)
 
+(* Without a figure the watersheds take no word. *)
+let rec (no_words @ total) (l : word list) (w : t) (n : t) : {u : unit | not (number_at l 3Z = 0Z) || watersheds_fit l w n === (w = amount l)} =
+  watersheds_fit_def l w n; entries_fit_def l 1Z w; watershed_end_def l w; figure_at_def l 1Z w (number_at l 3Z + 1Z);
+  if n <= 0Z then () else no_words l (watershed_end l w) (n - 1Z)
+[@@decreases if n <= 0Z then 0Z else n]
+
 let (pattern_told @ total) (l : word list) : {u : unit | let a = pattern_reply l in settled (pattern_question l) (pattern_argument l) (pattern_size l) (pattern_range l) (pattern_says l a) a} =
   let a = pattern_reply l in settled_def (pattern_question l) (pattern_argument l) (pattern_size l) (pattern_range l) (pattern_says l a) a;
   pattern_reply_def l; pattern_question_def l; pattern_argument_def l; pattern_size_def l; pattern_range_def l; answer_is a; size_def [];
@@ -103,12 +109,16 @@ let (pattern_told @ total) (l : word list) : {u : unit | let a = pattern_reply l
         (match table_of patterns b with
          | No_table -> ()
          | Table (table, b) ->
+           if figures = 0Z then begin
+             no_words l (watersheds_at l) n; amount_rest l (watersheds_at l); amount_def b; (match b with [] -> () | _ :: more -> amount_up more);
+             table_is l (table_at l) table; argument_is l 1Z 0Z 1Z; outside_def 1Z figures 1_000Z end
+           else begin
            watersheds_read l kinds (watersheds_at l) n;
            (match watersheds_of kinds n b with
             | No_watersheds -> ()
             | Watersheds all ->
               table_is l (table_at l) table; watersheds_are l (watersheds_at l) all; argument_is l 1Z 0Z 1Z; outside_def 1Z figures 1_000Z;
-              if pattern_argument l || pattern_size l || pattern_range l then () else begin pattern_says_def l a; size_def a; size_up (tail a 1Z); all_told l table (watersheds_at l) all a 1Z end))
+              if pattern_argument l || pattern_size l || pattern_range l then () else begin pattern_says_def l a; size_def a; size_up (tail a 1Z); all_told l table (watersheds_at l) all a 1Z end) end)
     end else ()
   | _ -> ()
 

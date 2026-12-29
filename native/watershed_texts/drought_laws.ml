@@ -90,25 +90,39 @@ let (group_told @ total) (x : {x : asked | is_asked x}) (g : t) (f : {f : figure
 let (first_told @ total) (r : t) (s : t) : {u : unit | first_of r s = or_else r s} = first_of_def r s; or_else_def r s
 let (harder_told @ total) (a : t option list) (o : t) (r : t) (s : t) (u : t) (v : t) (f : {f : cell | f === over (first_of r s) (order u v) && out a o === f.v && out a (o + 1Z) === Some f.why}) :
     {w : unit | is_figure a o (or_else r s) (sign_of (u - v))} = first_told r s; order_told u v; over_told a o (or_else r s) (sign_of (u - v))
+(* Whether the difference is larger than the limit: the two statements multiply the numbers of years in another order. *)
+let (strong_told @ total) (a : t option list) (o : t) (r : t) (limit : t) (nd : t) (no : t) (by : t) (f : {f : cell | f === over r (one_if (limit * (no * nd) < by)) && out a o === f.v && out a (o + 1Z) === Some f.why}) :
+    {w : unit | is_figure a o r (flag (limit * (nd * no) < by))} = let _ : {u : unit | limit * (no * nd) = limit * (nd * no)} = () in flag_is (limit * (no * nd) < by); over_told a o r (flag (limit * (nd * no) < by))
+(* The first three figures beside each other, from the numbers of years, the sums and the difference alone. *)
+let (three_told @ total) (a : t option list) (o : {o : t | 0Z <= o}) (r : t) (limit : t) (nd : t) (no : {n : t | r <> 0Z || (1Z <= nd && 1Z <= n)}) (so : t) (by : t)
+    (more : {m : t option list | tail a o === put (over r (nearest by (no * nd))) (put (over r (one_if (limit * (no * nd) < by))) (put (with_answer r (0Z < so) (nearest (1_000_000Z * by) (nd * so))) m))}) :
+    {u : unit | is_quotient a o r by (nd * no) && is_figure a (o + 2Z) r (flag (limit * (nd * no) < by)) && is_quotient a (o + 4Z) (or_else r (no_answer_if (so <= 0Z))) (by * 1_000_000Z) (so * nd) && tail a (o + 6Z) === more} =
+  let p = or_else r (no_answer_if (so <= 0Z)) in or_else_def r (no_answer_if (so <= 0Z)); no_answer_if_def (so <= 0Z); no_answer_if_def (not (0Z < so)); answer_told r (0Z < so) (nearest (1_000_000Z * by) (nd * so));
+  let _ : {u : unit | r <> 0Z || (0Z < nd * no && (so <= 0Z || 0Z < so * nd))} = () in
+  let g1 = over r (nearest by (no * nd)) in let g2 = over r (one_if (limit * (no * nd) < by)) in let g3 = with_answer r (0Z < so) (nearest (1_000_000Z * by) (nd * so)) in
+  let r2 = put g3 more in let r1 = put g2 r2 in put_told a o g1 r1; put_told a (o + 2Z) g2 r2; put_told a (o + 4Z) g3 more;
+  quotient_told a o r by (nd * no); strong_told a (o + 2Z) r limit nd no by g2; quotient_told a (o + 4Z) p (by * 1_000_000Z) (so * nd)
+(* The last figure: which group has the larger fall, as a share or as an amount. *)
+let[@def] harder_cell (on : t) (d : year list) (e : year list) (f : figures) (g : figures) : cell =
+  let fd = sum_a 3Z d - sum_b 3Z d in let fo = sum_a 3Z e - sum_b 3Z e in
+  if on = 0Z then over (first_of f.drop.why g.drop.why) (order (fd * sum_a 3Z e) (fo * sum_a 3Z d)) else over (first_of f.pairs g.pairs) (order (fd * used 3Z e) (fo * used 3Z d))
+let (last_told @ total) (x : {x : asked | is_asked x}) (f : {f : figures | f.pairs = reason_of x.l 0Z 3Z && f.drop.why = drop_reason x.l 0Z}) (g : {g : figures | g.pairs = reason_of x.l 1Z 3Z && g.drop.why = drop_reason x.l 1Z})
+    (a : t option list) (o : {o : t | let c = harder_cell (number_at x.l 6Z) (of_group x.l 0Z x.c) (of_group x.l 1Z x.c) f g in out a o === c.v && out a (o + 1Z) === Some c.why}) :
+    {u : unit | let l = x.l in let stop = amount l in
+      if number_at l 6Z = 0Z then is_figure a o (or_else (drop_reason l 0Z) (drop_reason l 1Z)) (sign_of (fall l 0Z * total l 1Z 3Z 4Z 8Z stop - fall l 1Z * total l 0Z 3Z 4Z 8Z stop))
+      else is_figure a o (or_else (reason_of l 0Z 3Z) (reason_of l 1Z 3Z)) (sign_of (fall l 0Z * used_count l 1Z 3Z 8Z stop - fall l 1Z * used_count l 0Z 3Z 8Z stop))} =
+  is_asked_def x; let l = x.l in let c = x.c in let d = of_group l 0Z c in let e = of_group l 1Z c in let on = number_at l 6Z in
+  harder_cell_def on d e f g; fall_def l 0Z; fall_def l 1Z; group_is l 0Z 3Z 8Z c; group_is l 1Z 3Z 8Z c; let last = harder_cell on d e f g in
+  if on = 0Z then harder_told a o f.drop.why g.drop.why (fall l 0Z * sum_a 3Z e) (fall l 1Z * sum_a 3Z d) last else harder_told a o f.pairs g.pairs (fall l 0Z * used 3Z e) (fall l 1Z * used 3Z d) last
 let (beside_told @ total) (x : {x : asked | is_asked x}) (f : figures) (g : figures) (a : t option list) (o : {o : t | 0Z <= o})
     (ok : {u : unit | f.mean_a.why = reason_of x.l 0Z 1Z && f.pairs = reason_of x.l 0Z 3Z && f.drop.why = drop_reason x.l 0Z && g.mean_a.why = reason_of x.l 1Z 1Z && g.pairs = reason_of x.l 1Z 3Z && g.drop.why = drop_reason x.l 1Z
       && tail a o === put_beside (number_at x.l 4Z) (number_at x.l 6Z) (of_group x.l 0Z x.c) (of_group x.l 1Z x.c) f g}) : {u : unit | beside_say x.l a o && size a = o + 8Z} =
   is_asked_def x; let l = x.l in let c = x.c in let d = of_group l 0Z c in let e = of_group l 1Z c in let limit = number_at l 4Z in let on = number_at l 6Z in
-  put_beside_def limit on d e f g; beside_say_def l a o; ahead_by_def l; fall_def l 0Z; fall_def l 1Z;
-  group_is l 0Z 1Z 8Z c; group_is l 1Z 1Z 8Z c; group_is l 0Z 3Z 8Z c; group_is l 1Z 3Z 8Z c; reason_is x 0Z 1Z; reason_is x 1Z 1Z;
-  let nd = used 1Z d in let no = used 1Z e in let sd = sum_a 1Z d in let so = sum_a 1Z e in let by = so * nd - sd * no in
-  first_told f.mean_a.why g.mean_a.why; first_told f.drop.why g.drop.why; first_told f.pairs g.pairs;
+  put_beside_def limit on d e f g; harder_cell_def on d e f g; beside_say_def l a o; ahead_by_def l;
+  group_is l 0Z 1Z 8Z c; group_is l 1Z 1Z 8Z c; reason_is x 0Z 1Z; reason_is x 1Z 1Z; first_told f.mean_a.why g.mean_a.why;
   let r = or_else (reason_of l 0Z 1Z) (reason_of l 1Z 1Z) in or_else_def (reason_of l 0Z 1Z) (reason_of l 1Z 1Z);
-  let p = or_else r (no_answer_if (so <= 0Z)) in or_else_def r (no_answer_if (so <= 0Z)); no_answer_if_def (so <= 0Z); no_answer_if_def (not (0Z < so)); answer_told r (0Z < so) (nearest (1_000_000Z * by) (nd * so));
-  let _ : {u : unit | r <> 0Z || (0Z < nd * no && (so <= 0Z || 0Z < so * nd))} = () in
-  let ad = sum_a 3Z d in let ao = sum_a 3Z e in let fd = ad - sum_b 3Z d in let fo = ao - sum_b 3Z e in
-  let last = (if on = 0Z then over (first_of f.drop.why g.drop.why) (order (fd * ao) (fo * ad)) else over (first_of f.pairs g.pairs) (order (fd * used 3Z e) (fo * used 3Z d))) in
-  flag_is (limit * (no * nd) < by);
-  let g1 = over r (nearest by (no * nd)) in let g2 = over r (one_if (limit * (no * nd) < by)) in let g3 = with_answer r (0Z < so) (nearest (1_000_000Z * by) (nd * so)) in
-  let r3 = put last [] in let r2 = put g3 r3 in let r1 = put g2 r2 in
-  put_told a o g1 r1; put_told a (o + 2Z) g2 r2; put_told a (o + 4Z) g3 r3; put_told a (o + 6Z) last []; tail_size a (o + 6Z); put_def last []; size_def (tail a (o + 6Z)); size_def [ Some last.why ]; size_def [];
-  quotient_told a o r by (nd * no); over_told a (o + 2Z) r (flag (limit * (nd * no) < by)); quotient_told a (o + 4Z) p (by * 1_000_000Z) (so * nd);
-  if on = 0Z then harder_told a (o + 6Z) f.drop.why g.drop.why (fd * ao) (fo * ad) last else harder_told a (o + 6Z) f.pairs g.pairs (fd * used 3Z e) (fo * used 3Z d) last
+  let last = harder_cell on d e f g in three_told a o r limit (used 1Z d) (used 1Z e) (sum_a 1Z e) (ahead_by l) (put last []);
+  put_told a (o + 6Z) last []; tail_size a (o + 6Z); put_def last []; size_def (tail a (o + 6Z)); size_def [ Some last.why ]; size_def []; last_told x f g a (o + 6Z)
 
 let (all_told @ total) (x : {x : asked | is_asked x}) (a : {a : t option list | let l = x.l in tail a 1Z === drought_figures (number_at l 1Z) (number_at l 2Z) (number_at l 3Z) (number_at l 4Z) (number_at l 5Z) (number_at l 6Z) x.c}) : {u : unit | drought_says x.l a} =
   let l = x.l in let c = x.c in is_asked_def x; drought_says_def l a; drought_figures_def (number_at l 1Z) (number_at l 2Z) (number_at l 3Z) (number_at l 4Z) (number_at l 5Z) (number_at l 6Z) c;

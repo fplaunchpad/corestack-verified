@@ -17,6 +17,9 @@ let[@def] right_in (kind : t) (l : word list) (a : t option list) : bool =
   else if kind = 10Z then settled (Water_plain.water_question l) (Water_plain.water_argument l) false (Water_plain.water_range l) (Water_plain.water_says l a) a
   else if kind = 11Z then settled (Latest_plain.latest_question l) (Latest_plain.latest_argument l) (Latest_plain.latest_size l) (Latest_plain.latest_range l) (Latest_plain.latest_says l a) a
   else if kind = 12Z then settled (pattern_question l) (pattern_argument l) (pattern_size l) (pattern_range l) (pattern_says l a) a
+  else if kind = 15Z then settled (Rows_plain.rows_question l) (Rows_plain.rows_argument l) (Rows_plain.rows_size l) (Rows_plain.rows_range l) (Rows_plain.rows_says l a) a
+  else if kind = 16Z then settled (Names_plain.names_question l) (Names_plain.names_argument l) (Names_plain.names_size l) (Names_plain.names_range l) (Names_plain.names_says l a) a
+  else if kind = 17Z then Entry_plain.right_entry (number_at l 1Z) l a
   else alone a 2Z
 (* [a] is right for the line [l]. The number of the section comes first in a line, 12 also for one that starts with 120. *)
 let[@def] right (l : word list) (a : t option list) : bool = let q = in_full l in if is_number q 0Z then right_in (number_at q 0Z) q a else alone a 2Z

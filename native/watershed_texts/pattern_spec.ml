@@ -139,6 +139,12 @@ let[@def] pattern_reply (l : word list) : t option list =
          (match table_of patterns rest with
           | No_table -> refuse 2Z
           | Table (table, rest) ->
+            (* Without a figure a watershed has no word, so their number is not counted down: it could be of any size. *)
+            if figures = 0Z then
+              (match rest with
+               | _ :: _ -> refuse 2Z
+               | [] -> if is_from_to 0Z unknown 1Z && is_table (ten_to 300Z) figures table then refuse 12Z else refuse 11Z)
+            else
             (match watersheds_of kinds n rest with
              | No_watersheds -> refuse 2Z
              | Watersheds all ->

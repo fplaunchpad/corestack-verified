@@ -15,6 +15,9 @@ let[@def] ask (l : word list) : t option list =
     else if k = 10Z then Water_spec.water_reply l
     else if k = 11Z then Latest_spec.latest_reply l
     else if k = 12Z then Pattern_spec.pattern_reply l
+    else if k = 15Z then Rows_spec.rows_reply l
+    else if k = 16Z then Names_spec.names_reply l
+    else if k = 17Z then Entry_spec.entry_reply l
     else Cell_spec.refuse 2Z
   | _ -> Cell_spec.refuse 2Z
 (* The values of the line that is given out for a line of the input. *)

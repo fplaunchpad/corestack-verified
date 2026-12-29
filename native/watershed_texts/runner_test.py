@@ -6,6 +6,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model as m
 import examples
 RUN = str(pathlib.Path(sys.argv[1]).resolve()); bad = done = 0
+m.large_stack()
 def same(name, got, want):
     global bad, done
     done += 1
@@ -138,6 +139,11 @@ with tempfile.TemporaryDirectory(prefix='watershed-texts-') as t:
     large('100,000 watersheds and the published table', 120, 0, m.KINDS, m.PUBLISHED, sheds(10 ** 5)); f = lambda: (r.randint(-10 ** 300, 10 ** 300), r.randint(1, 10 ** 300))
     large('1,000 figures and 100 patterns with numbers of 300 digits', 12, 1, [0] * 1_000, [(i % 2, [(r.randint(1, 1_000), r.randint(1, 6), f()) for _ in range(20)]) for i in range(100)], [[(f(), 0) if r.random() < .9 else (None, 4) for _ in range(1_000)] for _ in range(3)])
     large('10,000 trends in one figure', 12, 0, [1], [(1, [(1, 3, (9_998, 1))]), (0, [(1, 4, (0, 1))])], [[[((i, 1), 0) for i in range(10 ** 4)]]])
+    # Sections 15 to 17: a row with as many entries as there can be, as many rows, as many names, and as many watersheds with 100 years or one.
+    for c, how in ((2, 2), (1, 1)): large(f'a row of 1,000,000 entries, how = {how}', 15, c, how, 1, 1_000, 5, n, [[(cell(-T, T), cell(0, T) if c == 2 else (1, 0)) for _ in range(n)]])
+    gives('a row of 1,000,001 entries', b'15 1 1 0 1 0 1 %d' % (n + 1) + b' 5 0' * (n + 1), b'12\n'); gives('1,000,000 rows of nothing', b'15 1 1 0 1 0 %d 0' % n, b'0' + b' M 5 M M 5 0' * n + b'\n'); gives('1,000,001 rows', b'15 1 1 0 1 0 %d 1' % (n + 1) + b' 5 0' * (n + 1), b'12\n')
+    large('1,000,000 rows of one entry', 15, 1, 5, 1, 1, 0, 1, [[(cell(-9, 9), (1, 0))] for _ in range(n)]); large('100,000 names', 16, 1, [r.choice(['Safe', 'semi-critical', 'x' * 9, 4]) for _ in range(10 ** 5)]); large('a name of 1,000 characters', 16, 0, ['-' * 992 + 'ALLUVIUM'])
+    large('10,000 watersheds with 100 years', 17, 312, 100, (5, 0), [([], [[cell(0, 100) for _ in range(3)] for _ in range(100)]) for _ in range(10 ** 4)]); large('1,000 watersheds with 100 years', 17, 307, 100, (2, 1, 384145882, 1, 1), [([], [[cell(-T, T)] for _ in range(100)]) for _ in range(1_000)])
     # One answer after the other, together more than 100,000,000 characters of real answers.
     gives('15 times 1,000,000 areas', (big[0].encode() + b'\n') * 15, (big[1].encode() + b'\n') * 15)
     if os.environ.get('BIG'): large('10,000,000 members', 3, 3, 0, 1, 2, 0, 1, [(i * 7919 % 1009 - 500, 0) for i in range(10 ** 7)]); gives('10,000,001 members', b'3 3 0 1 2 0 1 1 10000001' + b' 5 0' * (10 ** 7 + 1), b'12\n')

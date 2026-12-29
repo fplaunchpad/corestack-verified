@@ -12,6 +12,8 @@ MARK = 'one half of a mark: no number can stand beside its reason'
 OTHER = 'it says only that the year has figures, which the first watershed says too'
 SKIP = 'gaps = skip, and the cell is missing: its reason does not show'
 def reasons(first, last): return {i: REASON for i in range(first, last, 2)}
+C5 = 384145882; AT = {0, 1, 2, 3}  # in section 17 the entry, W and Y say how the line is laid out
+def years(*l): return [], [k(x) for x in l]
 # question, the places that say how it is laid out, and the quiet places
 BASES = {
  'group': (m.line(3, 3, 5, 1, 3, 0, 0, k(4, 5, 6)), {0, 7, 8}, {6: 'no member is missing'} | reasons(10, 15)),
@@ -27,6 +29,23 @@ BASES = {
  'patterns': (m.line(12, 0, [0, 1, 0], [(1, [(1, 3, (5, 2)), (2, 6, (4, 3))]), (1, [(3, 1, (7, 1))])], [[((3, 1), 0), [((5, 4), 0)], ((7, 1), 0)]]), {0, 2, 3, 4, 5, 6, 7, 9, 19, 27, 28}, {1: 'nothing is missing'} | {i: REASON for i in (26, 31, 34)}),
  'patterns with a gap': (m.line(12, 0, [0], [(1, [(1, 3, (5, 2))])], [[BLANK]]), {0, 2, 3, 4, 5, 7}, {8: 'there is one figure only'} | {i: 'the figure is missing' for i in (9, 10, 11)} | {12: MARK, 13: MARK}),
  'published patterns': (m.line(120, 0, m.KINDS, m.PUBLISHED, [q(1, -1, 2, 2, (29, 100), -1, 31*m.HA, 31*m.HA, 51*m.HA, 1)+[q(18), q(34)]+q((199, 2))]), {0, 2, 33, 34, 38, 39}, {1: 'nothing is missing', 4: 'a comparison with 0'} | {i: REASON for i in (*range(5, 33, 3), 37, 42, 45)}),
+ # Sections 15 to 17.
+ 'a mean of pairs': (m.line(15, 2, 2, 0, 100, 0, 3, [[k(3, 1), k(5, 2), k(4, 4)]]), {0, 1, 6, 7}, {3: 'nothing is missing', 5: 'crit is for the trends'} | reasons(9, 20)),
+ 'a trend with a gap': (m.line(15, 1, 6, 1, 1, C5, 6, [[[c] for c in k(1, 2, 3, 4, 5, BLANK)]]), {0, 1, 6, 7}, {5: 'S is as large as it can be'} | reasons(9, 18) | {18: MARK, 19: SKIP}),
+ 'names': (m.line(16, 1, ['Safe', 2]), {0, 2, 3, 4, 9}, {}),
+ '307': (m.line(17, 307, 6, (1, 1, C5, 1, 1), [years(9, -5, BLANK, -5, 6, -5)]), AT, reasons(10, 21) | {13: MARK, 14: SKIP}),
+ '305': (m.line(17, 305, 6, (5, 1, C5), [(k(6), years(50, 40, 30, 20, 10, 9)[1]), (k(5), years(1, 2, 3, BLANK, 6, 5)[1]), (k(9), years(3, BLANK, 3, 3, BLANK, 3)[1])]), AT, reasons(8, 49) | {29: MARK, 30: SKIP} | {i: 'no other change in this year alone makes a trend' for i in (23, 25, 27)} | {i: 'a body with four known years has no trend' for i in range(37, 49)}),
+ '311': (m.line(17, 311, 5, (1, 1, C5, 0, 1), [(k(10), years(5, 4, 3, 2, 1)[1]), (k(30), years(5, 4, 3, 1, 2)[1])], ['Hard-Rock', 'Not-Assessed', 'Alluvial', 'Critical']), AT | {9, 10, 20, 21, 34, 35, 44, 45},
+         {54: 'the state of the first watershed is missing'} | reasons(55, 78) | {i: 'no other change in this year alone makes a falling trend' for i in (68, 70, 72)}),
+ '316': (m.line(17, 316, 6, (1, C5, 0, 30, 100), [(k(10), [k(10, 60), k(8, 50), k(BLANK, 40), k(5, 30), k(0, 20), k(1, 10)]), (k(30), [k(0, 8), k(1, 10), k(1, 4), k(1, 6), k(0, 2), k(1, BLANK)]), (k(20), [k(1, 9), k(1, 7), k(BLANK, BLANK), k(BLANK, BLANK), k(1, 5), k(1, 4)])]), AT,
+         reasons(10, 87) | {57: 'its whole is missing', 61: 'the state of the third watershed is missing'} | {i: MARK for i in (19, 59, 71, 73, 75, 77)} | {i+1: SKIP for i in (19, 59, 71, 73, 75, 77)}),
+ '308': (m.line(17, 308, 3, (5, 0, 1, 0), [([], [k(3, 2, 1000, 500, -10, -5, -5), k(1, 1, 1200, 900, 30, -10, BLANK), k(0, 0, 1300, 800, 20, -5, -5)])]), AT, reasons(9, 50) | {30: 'the third season is missing', 32: 'the third season is missing', 34: MARK, 35: SKIP}),
+ '306': (m.line(17, 306, 3, (1, 0, 1), [(k(1000), [k(50, 20, 5, 60), k(40, 10, BLANK, 50), k(0, 0, 0, 0)]), (k(3000), [k(100, 50, 10, 120), k(80, 30, 10, 100), k(0, 0, 0, 0)])]), AT,
+         reasons(8, 59) | {21: MARK, 22: SKIP, 33: 'only the area of w plays a part'} | {i: 'the whole of this year is 0' for i in (25, 51, 53, 55)}),
+ '304': (m.line(17, 304, 2, (1, 300000, 600000, 1, 2), [(k(100), [k(50, 30, 10), k(40, 30, BLANK)]), (k(300), [k(100, 180, 0), k(60, 180, 30)]), (k(100), [k(50, 30, 10), k(BLANK, 30, 9)])]), AT, reasons(10, 51) | {21: MARK, 22: SKIP, 45: MARK, 46: SKIP, 17: 'another crop of this year is missing', 49: 'another crop of this year is missing'}),
+ '300': (m.line(17, 300, 0, (150000, 100000, 150000), [(k(150000, 100001, 50000, 60000, 40000), [])]), AT, reasons(8, 17)), '312': (m.line(17, 312, 1, (5, 0), [([], [k(3, 2, 3)])]), AT, reasons(7, 12)),
+ '313': (m.line(17, 313, 0, (1, 1), [(k(1, 10, 800000, 1, 2, 3, 4), []), (k(3, 20, 100000, 5, 6, 7, 8), []), (k(3, 7, 100, BLANK, 9, 7, 8), [])]), AT, reasons(7, 48) | {40: MARK, 41: SKIP}),
+ '298': (m.line(17, 298, 0, (1, 0, 100, 1), [(k(1, 600000, 400000, 7, 5, 3), []), (k(3, 200000, 800000, 1, BLANK, 9), [])]), AT, reasons(9, 32) | {28: MARK, 29: SKIP}),
 }
 def changed(base):
     for i, v in enumerate(base):

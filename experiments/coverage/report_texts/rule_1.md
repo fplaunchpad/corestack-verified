@@ -501,7 +501,7 @@ A name that is not in the table has a reason of its own, 6, in the rule of the i
 
 ## 17. Figures of an entry from its data
 
-One question gives the final figures of an entry of the catalogue from its data. The caller names the entry and gives data and arguments, and no figure that has to be worked out. How the steps follow each other is part of the rule. There is no question with steps of the caller's own.
+One question gives the final figures of an entry of the catalogue from its data. The caller names the entry and gives data and arguments, and no figure that has to be worked out, but for one part each of 300 and 306, which is named there. How the steps follow each other is part of the rule. There is no question with steps of the caller's own.
 
 **Input.** The number of the entry, `W` (1 to 100,000), `Y`, the arguments, and for each of the `W` watersheds its cells: first those that it has once, then year by year those that it has for each year, in the order of the table. `Y` is 1 to 100, and 0 for an entry without yearly cells. For 305 the `W` are water bodies.
 
@@ -509,7 +509,7 @@ One question gives the final figures of an entry of the catalogue from its data.
 
 **Answer.** First the final figures, then those of the steps, in the order of the table. "Number" is a number without a reason.
 
-**CHOICE, all entries: blank years.** *Code*: 0 in some places, left out in others.
+**CHOICE, all entries: blank years.** *Code*: the tehsil report leaves them out. The watershed report takes 0 for the years of a water body (305), and elsewhere the figure becomes `nan`. A comparison with `nan` is false, so 307 is then "negative" and, unless the trend rises, "worsening", and 298 is "similar".
 
 ### 307. State of the groundwater
 
@@ -548,7 +548,7 @@ The total has the sign of the mean, so both give the same state. **CHOICE, `turn
 | Final | stressed area, the total; its share, R(1,000,000 · mean) |
 | Then, for each watershed | state of the pattern; extraction; code of the class; trend |
 
-With `unrated` = `blank` the code 4, not assessed, is a blank cell in the pattern. *Code*: `change`, `fails`, `stressed`. The names of all watersheds come before all cells. The area is that of the land that is cropped.
+With `unrated` = `blank` the code 4, not assessed, is a blank cell in the pattern. *Code*: `change`, `fails`, `stressed`, but in the tehsil report every name other than `safe` is under stress, so a blank one and one that is not in the table are too. Here they are missing, and with `fails` not under stress. The watershed report writes the text on extraction only for the exact name `Alluvium`. Both read a column `class_name`, which the sheets with a year in its name do not have: then there is no text and an area of 0 ([#84](https://github.com/fplaunchpad/core-stack-backend/issues/84)). The names of all watersheds come before all cells. The area is that of the land that is cropped.
 
 ### 316. Risk for irrigation
 
@@ -586,7 +586,7 @@ With `unrated` = `blank` the code 4, not assessed, is a blank cell in the patter
 | Final | the year, a number, 0 when there is none; the surface of `w` in this year; its share of the area; the share of rabi; that of zaid |
 | Then, for each year | share of kharif, of rabi and of zaid in the whole, over all watersheds |
 
-All shares are in ten-thousandths of a percent. So the shares of rabi and zaid name year by year the surface and then the area. The falls in drought years and from kharif to rabi are one question of section 9. *Code*: `nonzero`. **CHOICE, which watersheds.** *Code*: the yearly shares are those of the watersheds at risk by 316 only. Here they are those of all.
+All shares are in ten-thousandths of a percent. So the shares of rabi and zaid name year by year the surface and then the area. The falls in drought years and from kharif to rabi are one question of section 9. *Code*: the last column of the sheet, also when all its values are 0 or this one is blank, so neither `nonzero` nor, with a blank, `known`. **CHOICE, which watersheds.** *Code*: the yearly shares are those of the watersheds at risk by 316, and in another place those of the watersheds that suit fish. Here they are those of all. The code leaves a watershed out of all three shares of a year when one of its four surfaces is blank or the whole is 0, and gives 0 when none is left. Here each share looks only at its own season and the whole.
 
 ### 304. Shares of the crops
 
@@ -599,7 +599,7 @@ All shares are in ten-thousandths of a percent. So the shares of rabi and zaid n
 | Final | the class of the group: the smallest one that is enough, 0 when none is |
 | Then | how many are in class 1, 2 and 3, three numbers; for each year the share of one, two and three crops and of the rest; for each watershed its class |
 
-The class of the group names the classes of the watersheds. A year names watershed by watershed the three crops and then the land. The rest is cut at 0. With `W` = 1 the yearly shares are those of the report of a watershed. *Code*: 300,000 and 600,000, 80 / 100. **CHOICE, no class is enough.** *Code*: then the group is said to be in class 3.
+The class of the group names the classes of the watersheds. A year names watershed by watershed the three crops and then the land. The rest is cut at 0. With `W` = 1 the yearly shares are those of the report of a watershed. *Code*: 300,000 and 600,000, 80 / 100. **CHOICE, no class is enough.** *Code*: then the group is said to be in class 3. It counts all watersheds in the quorum, also those without a share, and one without cropped land is in class 1.
 
 ### 300. Advice from the use of the land
 
@@ -611,7 +611,7 @@ The class of the group names the classes of the watersheds. A year names watersh
 | Final, for each watershed | trees, shrubs and farms above their limit, 1 or 0 each |
 | Then, for each watershed | the sum of the crops |
 
-*Code*: 150,000, 100,000 and 150,000.
+*Code*: 150,000, 100,000 and 150,000. It gives the advice for farmland only when the class of the landform is neither "Broad Sloppy and Hilly" nor "Mostly Hills and Valleys", which is not here. Its land with one crop is that of kharif alone, without the other single crops. A watershed without a line for slopes or plains counts as 0 there, and here it is missing.
 
 ### 312. Weighted weeks of drought
 
@@ -634,7 +634,7 @@ The class of the group names the classes of the watersheds. A year names watersh
 | Final | the code; the five means |
 | Then | how many have this code, 0 when it is missing, and how many codes are known, two numbers |
 
-*Code*: adds the percents of the watersheds, so ten with 50 percent of plains give 500 percent. For the class of slopes it reads the column of the hill slopes twice.
+*Code*: adds the percents of the watersheds, so ten with 50 percent of plains give 500 percent. For the class of slopes it reads the column of the hill slopes twice, and for that of plains and slopes the column of the valleys as slopes. It knows the classes 0, 1, 3 and 4, and the sheets have 0 to 3, so class 2 has no text and class 3 that of another.
 
 ### 298. Does the landform differ
 
