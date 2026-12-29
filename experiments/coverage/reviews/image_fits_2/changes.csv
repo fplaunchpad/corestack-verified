@@ -1,0 +1,37 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+C1,code,no,,,the rings of a line are not turned back; refused with a counterexample by index.ml; also by hand answers
+C2,code,no,,,merge takes the later of two; refused with a counterexample by sorting.ml; also by hand answers
+C3,code,no,,,the merged list is not turned back; refused with a counterexample by sorting.ml; also by hand answers
+C4,code,no,,,the worst quality is the one before the last; refused with a counterexample by index.ml; also by hand answers
+C5,code,no,,,the worst quality without putting them in order; refused with a counterexample by index.ml; no question of examples.py worked out by hand finds it
+C6,code,no,,,the values of MODIS from the window of the own images; refused with a counterexample by index.ml; also by hand answers
+C7,code,no,,,dates L apart and not S; refused with a counterexample by index.ml; also by hand answers
+C8,code,no,,,words behind the last image are let through; refused with a counterexample by index.ml; also by hand answers
+C9,code,no,,,the square with equal y has the reason 2; refused with a counterexample by index.ml; also by hand answers
+C10,code,no,,,one image more is counted; refused with a counterexample by index.ml; also by hand answers
+C11,code,no,,,the count is that of the values of MODIS; refused with a counterexample by index.ml; also by hand answers
+C12,code,no,,,the middle offset from the medians exchanged; refused with a counterexample by index.ml; also by hand answers
+D1,definition and second statement,no,,,with cut the images of MODIS end at B too; refused with a counterexample by words.ml; also by hand answers
+D2,definition and second statement,no,,,the quality has to be below fit to; refused with a counterexample by words.ml; also by hand answers
+D3,definition and second statement,no,,,"an index is missing only when both bands are below 0; refused with a counterexample by heart_laws.ml, words.ml; also by hand answers"
+D4,definition and second statement,no,,,a quality from 1 on has the mark 5; refused with a counterexample by words.ml; also by hand answers
+D5,definition and second statement,no,,,"of two pieces with one score the nearer one; refused with a counterexample by rings_laws.ml, words.ml; also by hand answers"
+D6,definition and second statement,no,,,"the flag looks six pieces on; refused with a counterexample by rings_laws.ml, words.ml; also by hand answers"
+D7,definition and second statement,no,,,"the distance is where the piece begins; refused with a counterexample by rings_laws.ml, heart_laws.ml, words.ml; also by hand answers"
+D8,definition and second statement,no,,,"the percent of the median of y, not of the error; refused with a counterexample by cells_laws.ml, words.ml; also by hand answers"
+D9,definition and second statement,no,,,"the square needs no reason of its own: 0 with equal y; refused with a counterexample by series_laws.ml, words.ml; also by hand answers"
+D10,definition and second statement,no,,,"without any quality of MODIS the date is good; refused with a counterexample by series_laws.ml, words.ml; also by hand answers"
+D11,definition and second statement,no,,,"a missing ring counts as 0; refused with a counterexample by rings_laws.ml, raised_laws.ml, words.ml; also by hand answers"
+D12,definition and second statement,no,,,"the threshold of the distance has to be passed; refused with a counterexample by rings_laws.ml, words.ml; also by hand answers"
+E1,everywhere,yes,"1 0 16 16 16 0 8 8 0 3 2 0 1000000 1 1 1 0 1 1 1382400000 -1 0 : gives 0 0 1 M M 0 0 10 1 M 2 M 0, right 0 0 1 M M 0 0 10 1 M 3 M 0",,a value of MODIS below 0 counts as missing; all proofs pass; no answer worked out by hand differs; the questions by chance do (model.py)
+E2,everywhere,yes,"1 0 16 16 16 0 8 8 0 3 2 0 1000000 1 1 1 0 1 1 1382400000 0 0 : gives 0 0 1 M M 0 0 10 1 M 2 M 0, right 0 0 1 M M 0 0 10 1 M 3 M 0",E1,a value 0 of MODIS counts as missing; all proofs pass; no answer worked out by hand differs; the questions by chance do (model.py)
+E3,everywhere,yes,"2 3 12 0 0 1 1 1 20 0 0 0 0 -1 -2 -3 -3 -3 -3 -4 -4 -5 -5 -5 -5 -6 -7 -8 -9 : gives 0 M 2 0 M, right 0 M 2 1 M",,from piece 1 on the flag looks four pieces on and not five; all proofs pass; no answer worked out by hand differs; the questions by chance do (model.py)
+E4,everywhere,not proved,,,"the same cell counts once; definition and code only, not proved; refused by an answer worked out by hand"
+E5,everywhere,not proved,"3 1 2 1 1 1 1 4 0 0 0 0 0 1 2 1 : gives 0 0 0 0 0 0 0 0 0 1 0 1 0 5000 0, right 0 0 0 0 0 0 0 1 0 1 0 1 0 5000 0",,"the same cell counts once among the slopes; definition and code only, not proved; no answer worked out by hand differs"
+E6,everywhere,no,"3 1 2 10000 1 1 1 3 0 0 1 0 2 1 : gives 0 5000 0 0 0 7500 0 7500 0 -1 0 1 0 10000 0, right 0 5000 0 0 0 7500 0 5000 0 0 0 1 0 10000 0",,"two cells with the same y give no slope; refused by cells_laws.ml, never_out: with equal y there is no slope at all, so the changed rule needs one case more; no answer worked out by hand differs"
+E7,everywhere,not proved,"1 0 32 16 16 0 8 8 0 3 2 0 1 1 2 3 0 1 1 1382400000 0 1 0 2 0 1382400000 1 0 2764800000 0 0 : gives 0 2 0 1 1000000 0 0 10 1 -1 0 10 1 -1 1 8 0, right 0 2 0 1 1000000 0 0 10 1 -1 0 10 1 -2 1 8 0",,"a filled value below -1 becomes -1; not proved; no answer worked out by hand differs; the law filled_on_the_line says otherwise, by reading"
+E8,everywhere,not proved,"1 0 0 16 16 0 8 8 0 3 2 0 1000000 1 2 0 0 1 1 0 M M : gives 0 0 1 M M 0 0 10 2, right 0 0 1 M M 0 0 10 1",,"the number of a date is that of its images, also of those without a value; not proved; no answer worked out by hand differs; own_value_kept names the number and has to be changed alike"
+E9,everywhere,not proved,"1 0 32 16 16 0 8 8 0 3 2 0 1000000 1 2 5 0 1 1 1382400000 0 1 0 0 0 1382400000 4 0 2764800000 1 0 2764800000 1 0 2764800000 3 0 : gives 0 2 0 -1 1000000 0 0 10 1 -1000000 0 10 1 -500000 1 8 0, right 0 2 0 -1 1000000 0 0 10 1 -1000000 0 10 1 -250000 1 8 0",E5,"the same image of MODIS counts once; definition and code only, not proved; no answer worked out by hand differs"
+E10,everywhere,not proved,"1 0 16 16 16 0 8 8 0 3 2 0 1000000 1 2 2 0 1 1 1382400000 0 1 0 10000000 0 1382400000 0 0 : gives 0 2 0 0 1000000 0 0 10 1 -1000000 0 10 1, right 0 2 0 1 1000000 0 0 10 1 -1000000 0 10 1",,"the sign is that of the slope in millionths; not proved; no answer worked out by hand differs; false by any_unit_of_modis: MODIS 100 and 0 give sign 1, times 1,000,000 sign 0"
+E11,everywhere,not proved,"1 0 32 16 16 0 8 8 0 3 2 0 1000000 1 2 4 0 1 1 1382400000 0 1 0 2 0 1382400000 0 0 2764800000 0 0 2764800000 1 0 : gives 0 2 0 1 1000000 0 0 10 1 -1000000 0 10 1 -500000 1 8 0, right 0 2 0 1 1000000 0 0 10 1 -1000000 0 10 1 -750000 1 8 0",,the median of MODIS is rounded to a whole number; not proved; no answer worked out by hand differs; false by any_unit_of_modis: this question with MODIS times 2 gives -750000
+E12,everywhere,not proved,"1 0 32 16 16 0 8 8 0 3 2 0 1 1 2 3 0 3 1 1382400000 0 1 0 2 0 1382400000 0 0 2764800000 3 0 : gives 0 2 0 1 1000000 1 0 10 1 -1 0 10 1 2 1 8 0, right 0 2 0 1 1000000 1 0 10 1 -1 0 10 1 1 1 8 0",,"the line goes through the own values as they are given out; definition and code only, not proved; no answer worked out by hand differs"

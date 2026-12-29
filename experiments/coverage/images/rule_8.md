@@ -85,7 +85,7 @@ In 900 made-up rasters all 20,885 gaps without a tie, outside the last column, a
 - *The weather*: 0 to 100 images, each with a time, later than that of the one before, and for each of 17 quantities the number of four cells, in billionths of the unit of the source, from -10^18 to 10^18 or `M`. The cells are in the order lower left, lower right, upper left, upper right. All times are milliseconds from 1 January 1970, from -10^14 to 10^14.
 - *The place*: x1 < x2 are the columns and y1 < y2 the rows of the four centres, and (x, y) is the pixel, with x1 ≤ x ≤ x2 and y1 ≤ y ≤ y2. All are from -10^12 to 10^12, in any one unit, such as billionths of a degree. x grows to the right and y upwards.
 - *The zones* that the area touches, 0 to 20 different numbers from 1 to 100, in the order in which they are stored.
-- *The forests*: 0 to 20, each with the number of its zone, all different, and 1 to 1,000 trees. A tree is a list of 1 to 100,000 nodes, numbered from 0. A *leaf* has one number, from -10^12 to 10^12, in millionths of what the model gives. A *split* has the number of a feature, 0 to 25, a limit in billionths from -10^18 to 10^18, and the numbers of two nodes, both larger than its own.
+- *The forests*: 0 to 20, each with the number of its zone, all different, and 1 to 1,000 trees. A tree is a list of 1 to 100,000 nodes, numbered from 0. A *leaf* has one number, from -10^12 to 10^12, in millionths of what the model gives. A *split* has the number of a feature, 0 to 25, a limit in billionths from -10^18 to 10^18, and the numbers of two nodes, both larger than its own. Every node but node 0 is named by exactly one split, and once. So a node that is named twice, or that nobody names, is refused: such a table was damaged on its way, and would still give a number.
 - `short`: `none` or `leave`. The scale.
 
 **Rule.**
@@ -116,12 +116,12 @@ In 900 made-up rasters all 20,885 gaps without a tie, outside the last column, a
 | 2 | there is no forest for the first zone |
 | 3 | one of the eight numbers of the pixel is `M` |
 | 4 | no weather image is in the 24 hours |
-| 5 | one of the 17 quantities is missing |
+| 5 | one of the 17 quantities is missing, also when an image of the 24 hours has no number at all |
 | 0 | there is a number |
 
 A missing feature gives no answer also when no tree asks for it.
 
-**Refused**, in this order: *Size*: weather images, zones or forests. *Scene*. *Time*. *Weather*. *Place*. *Zone*. *Tree*. *Scale*.
+**Refused**, in this order: *Size*: weather images, zones or forests. *Scene*. *Time*. *Weather*. *Place*. *Zone*: a zone of the list or of a forest that is not from 1 to 100, or one that is named twice in its list. *Tree*: also a wrong number of trees or of nodes. *Scale*.
 
 *Code.* `computing/et_downscale/`. `predict_daily_et` with the stored trees of zone 8 was run on Earth Engine at 25 points of one image, see below.
 - The indices are made of the stored numbers, without the factor of the maker (`aet.py:134-159`, [#794](https://github.com/fplaunchpad/core-stack-backend/issues/794)), and clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)). The order of the 26 names is `aet.py:22-49`. A name and not a number leads to the feature.
@@ -246,7 +246,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 17. *A cell without a number.* `M` 300 310 320: `M` 5 7. With `leave`: 310. At (4, 1) the two left cells have the weight 0: 2500 0 7. Four times `M` with `leave`: `M` 5 7. Two images with `M` and 308 in the first cell, and 300 in all others: the mean of this cell is 308, so 302.
 18. *Zones.* Zones 7, 4 with A for 7 and B for 4: 3000 0 7. Zones 4, 7: 2000 0 4. Zones 1, 7 and no forest for 1: `M` 2 1. No zone: `M` 1 `M`. B1 `M` and zone 1: `M` 2 1. B1 `M` and no weather: `M` 3 7.
 19. *Halves.* A tree of one leaf 2.5 with `b` = 10^6: 3. With -2.5: -2. Two trees of one leaf, 1 and 2 millionths, with `b` = 1: 1.5, 2.
-20. *Refused.* 101 weather images: *Size*. B1 = 65,536: *Scene*. Two images with one time: *Time*. A number of 2 · 10^18: *Weather*. x1 = x2: *Place*. Zone 7 twice: *Zone*. A split on feature 26, or one that leads to itself: *Tree*. `b` = 0: *Scale*.
+20. *Refused.* 101 weather images: *Size*. Three nodes, of which node 0 names node 1 twice, or a tree of a split, two leaves and a third leaf that nobody names: *Tree*. B1 = 65,536: *Scene*. Two images with one time: *Time*. A number of 2 · 10^18: *Weather*. x1 = x2: *Place*. Zone 7 twice: *Zone*. A split on feature 26, or one that leads to itself: *Tree*. `b` = 0: *Scale*.
 
 **The index.** `first` is 2001, and only Januaries differ from 0. They are given in mm for six years, and the series ends in June 2006. So Y = 5. `least` 4, `a` = 100, `b` = 1, `far` 800. An answer is index, reason, cut, m.
 

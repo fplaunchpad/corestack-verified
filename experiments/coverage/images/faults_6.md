@@ -13,6 +13,7 @@ Found by 36 small requests ([requests.txt](runs/6/requests.txt) counts them), on
 | Equal y | scale 0, offset y | `facts_1.py` |
 | A pair with a masked half | left out | `facts_1.py` |
 | `stdDev` | over n, not n - 1. Of one value it is 0. Masked values are left out | `facts_1.py` |
+| A pixel of 30 m in longitude and latitude from a median of MODIS | the value of the MODIS cell under its centre, at 1,681 of 1,681 pixels | `nearest_modis.py` |
 | `where` with a masked value, or a masked test | the pixel keeps what it had | `facts_1.py` |
 | `min` of two images, one masked | masked | `facts_1.py` |
 | 0 / 0 and 5 / 0 | 0 | `facts_1.py` |
