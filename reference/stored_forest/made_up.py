@@ -30,7 +30,7 @@ from math import isqrt
 
 M = None
 H = 43_200_000                                           # 12 hours
-W, L, TIME, PLACE = 10**18, 10**12, 10**14, 10**12       # the ends of a weather number and a limit, a leaf, a time, a place
+W, L, TIME, PLACE = 10**18, 10**9, 10**14, 10**12        # the ends of a weather number and a limit, a leaf, a time, a place. A leaf is not below 0
 BILLION = 10**9
 TINY = Decimal(10)**-60
 CELLS = ('lower left', 'lower right', 'upper left', 'upper right')
@@ -233,7 +233,7 @@ def grow(r, features, asked):
     """A tree of nodes that name each other: [number] or [feature, limit, first, second]. The side that
     the pixel takes goes on with the next feature of `asked`, and the other one ends soon."""
     def leaf():
-        return [r.choice([r.randint(-L, L), r.randint(-60 * 10**6, 60 * 10**6), r.randint(-9, 9), r.randint(-60 * 10**6, 60 * 10**6), r.choice([-L, L, 0, 0, 0])])]
+        return [r.choice([r.randint(0, L), r.randint(0, 60 * 10**6), r.randint(0, 9), r.randint(0, 60 * 10**6), r.choice([L, L, 0, 0, 0])])]
 
     if not asked:
         return leaf()
@@ -302,7 +302,7 @@ def make(r, turn):
             asked[-1:] = {0: [r.choice([1, 5])], 1: [0, r.choice([1, 5])], 2: [0], 3: [4, 0], 4: r.sample(list(RATIOS), 3), 5: r.sample(list(RATIOS), 4), 6: [8], 7: [r.choice([1, 5, 6])] if turn % 20 == 17 else [0], 8: [4], 9: [0]}.get(turn % 10, asked[-1:])
         tree = as_table(r, grow(r, features, asked))
         if halves:                                       # the sum of the leaves is odd whichever they are
-            tree = [[max(-L + 1, min(L - 1, node[0])) // 2 * 2 + (i == 0)] if len(node) == 1 else node for node in tree]
+            tree = [[min(L - 1, node[0]) // 2 * 2 + (i == 0)] if len(node) == 1 else node for node in tree]
         trees.append(tree)
     zones = r.sample(range(1, 101), r.choice([1, 1, 2, 3, 5]))
     if r.random() < 0.04:
@@ -312,7 +312,7 @@ def make(r, turn):
         zones = list(dict.fromkeys(zones))
     others = [zone for zone in range(1, 101) if zone not in zones]
     forests = [[zones[0], trees]]
-    small = lambda: [[[r.randint(-L, L)]]] if r.random() < 0.5 else [[[r.randint(0, 25), r.randint(-W, W), 1, 2], [r.randint(-L, L)], [r.randint(-L, L)]]]
+    small = lambda: [[[r.randint(0, L)]]] if r.random() < 0.5 else [[[r.randint(0, 25), r.randint(-W, W), 1, 2], [r.randint(0, L)], [r.randint(0, L)]]]
     for zone in zones[1:] + r.sample(others, 1 if r.random() < 0.9 else 19):
         if r.random() < 0.5 and len(forests) < 20 or len(zones) == 1 and r.random() < 0.1:
             forests.append([zone, small()])
@@ -388,9 +388,9 @@ def look(tags, q, found, seen):
                     tags.add('a cell has a number in some images and not in others, and a tree asks for the quantity')
     if reason:
         return
-    tags.add('the answer is ' + ('above 0' if number > 0 else 'below 0' if number < 0 else '0'))
+    tags.add('the answer is ' + ('above 0' if number else '0'))
     if seen['half']:
-        tags.add('an exact half ' + ('above 0' if 2 * number - 1 > 0 else 'below 0'))
+        tags.add('an exact half')
     if len(q['zones']) > 1 and any(each == q['zones'][1] for each, _ in q['forests']):
         tags.add('the second zone has a forest too')
     if q['forests'][0][0] != zone:
@@ -402,7 +402,7 @@ def look(tags, q, found, seen):
         tags |= {name for name, holds in (
             ('a tree of one leaf', len(tree) == 1), ('a way of five splits or more', len(path) >= 5),
             ('the second node of a split has the smaller number', any(node[2] > node[3] for node in splits)), ('the way goes to a node that is not the next one', any(tree[i][2] != i + 1 for i in path)),
-            (f'a leaf is {-L:,}', [-L] in tree), (f'a leaf is {L:,}', [L] in tree), (f'a limit is {-W:,}', any(node[1] == -W for node in splits)), (f'a limit is {W:,}', any(node[1] == W for node in splits))) if holds}
+            ('a leaf is 0', [0] in tree), (f'a leaf is {L:,}', [L] in tree), (f'a limit is {-W:,}', any(node[1] == -W for node in splits)), (f'a limit is {W:,}', any(node[1] == W for node in splits))) if holds}
         for i in path:
             k, limit = tree[i][:2]
             away = seen['features'][k] - limit
@@ -437,9 +437,9 @@ CASES = [
     'images, but none in the 24 hours', 'none in the 24 hours, with one 12 h and 1 ms before', 'none in the 24 hours, with one 12 h after', 'the pixel is inside', *[f'the pixel is on the {side} edge' for side in ('left', 'right', 'lower', 'upper')],
     *[f'the pixel is on a centre, {cell}' for cell in CELLS], *[f'the {cell} cell has no number, `none`' for cell in CELLS], *[f'the {cell} cell has no number, `leave`, and a tree asks for the quantity' for cell in CELLS],
     'a cell without a number has the weight 0, and a tree asks for the quantity', 'no cell that counts has a number, `leave`', 'no cell that counts has a number, `leave`, and one with the weight 0 has', 'a cell has a number in some images and not in others, and a tree asks for the quantity',
-    'the answer is above 0', 'the answer is below 0', 'the answer is 0', 'an exact half above 0', 'an exact half below 0', 'the second zone has a forest too', 'the forest of the first zone is not the first forest', *[f'trees: {name}' for name in NUMBERS],
+    'the answer is above 0', 'the answer is 0', 'an exact half', 'the second zone has a forest too', 'the forest of the first zone is not the first forest', *[f'trees: {name}' for name in NUMBERS],
     'a tree of one leaf', 'a way of five splits or more', 'the second node of a split has the smaller number', 'the way goes to a node that is not the next one',
-    f'a leaf is {-L:,}', f'a leaf is {L:,}', f'a limit is {-W:,}', f'a limit is {W:,}', *[f'feature {k} is {what}' for k in range(26) for what in ('at its limit', 'above its limit by a billionth or less', 'below its limit by a billionth or less')],
+    'a leaf is 0', f'a leaf is {L:,}', f'a limit is {-W:,}', f'a limit is {W:,}', *[f'feature {k} is {what}' for k in range(26) for what in ('at its limit', 'above its limit by a billionth or less', 'below its limit by a billionth or less')],
     *[f'feature {k} is 0 : 0' for k in RATIOS], '0 : 0 with a limit of 0, 1 or -1 billionths', 'the root is whole', 'the root is not whole', 'the root is not whole, and the limit is within a billionth', 'feature 0: s is above 0', 'feature 0: s is 0 or below',
     'feature 0: s is below 0, and its square is larger than the number below the root']
 
@@ -473,7 +473,7 @@ def times(*offsets):
 
 def image_out(v):
     def change(r, q):
-        q['images'] = [[v, [[0] * 4] * 17]]
+        q['images'] = [[v, [[0] * 4 for _ in range(17)]]]
     return change
 
 
@@ -483,6 +483,25 @@ def weather(v, offset):
         if abs(q['images'][0][0]) > TIME:
             q['images'][0][0] = q['time']
         q['images'][0][1][r.randrange(17)][r.randrange(4)] = v
+    return change
+
+
+def beside_time(v, out):
+    """For images or a time that are to be refused: a number out of range in an image that is there or, with
+    `out`, in one more that is a day or more away from the pixel and from the others."""
+    def change(r, q):
+        if out or not q['images']:
+            quantities = [[0] * 4 for _ in range(17)]
+            last = max([q['time'], *(t for t, _ in q['images'])])
+            if not out:
+                q['images'].append([max(-TIME, min(TIME, q['time'])), quantities])
+            elif last <= TIME - 2 * H:
+                q['images'].append([last + 2 * H, quantities])
+            else:
+                q['images'].insert(0, [min([q['time'], *(t for t, _ in q['images'])]) - 2 * H, quantities])
+        else:
+            quantities = r.choice(q['images'])[1]
+        quantities[r.randrange(17)][r.randrange(4)] = v
     return change
 
 
@@ -498,7 +517,9 @@ def zone_twice(r, q):
 
 
 def forest_twice(r, q):
-    q['forests'] = [[7, [[[1]]]], [7, [[[r.randint(1, 2)]]]]]
+    """Two forests of one zone. What is wrong in the first one stays."""
+    q['forests'] = q['forests'][:19] or [[7, [[[1]]]]]
+    q['forests'].append([q['forests'][0][0], [[[r.randint(1, 2)]]]])
 
 
 def forest_zone(v):
@@ -509,7 +530,7 @@ def tree(change, other=False):
     """A tree of two splits that is changed, in the forest of the first zone or in another one."""
     def inside(r, q):
         k = lambda: r.randint(0, 25)
-        its = [[k(), 0, 1, 2], [k(), r.randint(-W, W), 3, 4], [r.randint(-L, L)], [5], [6]]
+        its = [[k(), 0, 1, 2], [k(), r.randint(-W, W), 3, 4], [r.randint(0, L)], [5], [6]]
         zone = q['zones'][0] if q['zones'] else 7
         trees = change(r, its)
         q['forests'] = [[zone, [[[1]], *trees] if 0 < len(trees) < 1_000 else trees]]
@@ -530,7 +551,7 @@ def node(i, **more):
 def some(r, depth, least=0):
     """A tree of nodes that name each other, with `least` splits or more on one way."""
     if least <= 0 and (depth == 0 or r.random() < 0.4):
-        return [r.randint(-60 * 10**6, 60 * 10**6)]
+        return [r.randint(0, 60 * 10**6)]
     its = [some(r, depth - 1, least - 1), some(r, depth - 1)]
     r.shuffle(its)
     return [r.randint(0, 25), r.randint(-10**10, 10**10), *its]
@@ -555,7 +576,7 @@ def damaged(how, lost=False):
             lone = [up[to]] if lost else []
             up[to] = r.choice(r.choice(splits_of(up[5 - to]))[2:])
         if how == 'leaf':
-            lone = [[r.randint(-9, 9)] for _ in range(r.choice([1, 1, 2]))]
+            lone = [[r.randint(0, 9)] for _ in range(r.choice([1, 1, 2]))]
         if how == 'part':
             lone = [some(r, 3, 1)]
         return [as_table(r, root, lone)]
@@ -566,7 +587,7 @@ def loop(r, its):
     """Behind a whole tree a part of 1 to 3 splits in a ring, with a leaf at each. Each node but node 0 is named once."""
     n, size = len(its), r.choice([1, 1, 2, 3])
     ring = [[r.randint(0, 25), 0, *r.sample([n + (i + 1) % size, n + size + i], 2)] for i in range(size)]
-    return [its + ring + [[r.randint(-9, 9)] for _ in ring]]
+    return [its + ring + [[r.randint(0, 9)] for _ in ring]]
 
 
 def long_way(count, k):
@@ -580,14 +601,16 @@ FAULTS = [
     ('Time', 'the time of the pixel is out of range', one_of(put(time=-TIME - 1), put(time=TIME + 1))), ('Time', 'the time of a weather image is out of range', one_of(image_out(-TIME - 1), image_out(TIME + 1))),
     ('Time', 'two weather images have one time', one_of(times(0, 0), times(0, 1, 1))), ('Time', 'a weather image is before the one before it', one_of(times(1, 0), times(0, 2, 1))),
     ('Weather', f'a number is {-W - 1:,} or {W + 1:,}', one_of(weather(-W - 1, 0), weather(W + 1, 0))), ('Weather', 'the same in an image outside the 24 hours', one_of(weather(-W - 1, 2 * H), weather(W + 1, 2 * H))),
-    ('Place', 'x1 = x2 or y1 = y2', one_of(place(lambda x1, x2, y1, y2, x, y: [x1, x1, y1, y2, x1, y]), place(lambda x1, x2, y1, y2, x, y: [x1, x2, y1, y1, x, y1]))),
+    ('Place', 'x1 = x2', place(lambda x1, x2, y1, y2, x, y: [x1, x1, y1, y2, x1, y])), ('Place', 'y1 = y2', place(lambda x1, x2, y1, y2, x, y: [x1, x2, y1, y1, x, y1])),
     ('Place', 'x1 > x2 or y1 > y2', one_of(place(lambda x1, x2, y1, y2, x, y: [x2, x1, y1, y2, x, y]), place(lambda x1, x2, y1, y2, x, y: [x1, x2, y2, y1, x, y]))),
     ('Place', 'the pixel is left or right of the centres', one_of(place(lambda x1, x2, y1, y2, x, y: [0, 4, y1, y2, -1, y]), place(lambda x1, x2, y1, y2, x, y: [0, 4, y1, y2, 5, y]))),
     ('Place', 'the pixel is below or above the centres', one_of(place(lambda x1, x2, y1, y2, x, y: [x1, x2, 0, 4, x, -1]), place(lambda x1, x2, y1, y2, x, y: [x1, x2, 0, 4, x, 5]))),
     ('Place', 'a centre is out of range', one_of(*(place(lambda *its, i=i: [*its[:i], (-1)**(i + 1) * (PLACE + 1), *its[i + 1:]]) for i in range(4)))),
     ('Zone', 'a zone is 0 or 101', one_of(put(zones=[0]), put(zones=[7, 101]))), ('Zone', 'a zone twice', zone_twice), ('Zone', 'two forests of one zone', forest_twice), ('Zone', 'the zone of a forest is 0 or 101', one_of(forest_zone(0), forest_zone(101))),
     ('Tree', 'no tree', tree(lambda r, its: [])), ('Tree', '1,001 trees', tree(lambda r, its: [[[1]]] * 1_001)), ('Tree', 'a tree without a node', tree(lambda r, its: [[]])),
-    ('Tree', 'feature 26 or -1', one_of(tree(node(0, _0=26)), tree(node(0, _0=-1)), tree(node(1, _0=26)))), ('Tree', 'a limit is out of range', one_of(tree(node(0, _1=W + 1)), tree(node(1, _1=-W - 1)))), ('Tree', 'a leaf is out of range', one_of(tree(node(3, _0=L + 1)), tree(node(4, _0=-L - 1)))),
+    ('Tree', 'feature 26', one_of(tree(node(0, _0=26)), tree(node(1, _0=26)))), ('Tree', 'feature -1', one_of(tree(node(0, _0=-1)), tree(node(1, _0=-1)))),
+    ('Tree', 'a limit is out of range', one_of(tree(node(0, _1=W + 1)), tree(node(1, _1=-W - 1)))), ('Tree', 'a leaf is -1', one_of(tree(node(2, _0=-1)), tree(node(4, _0=-1)), tree(lambda r, its: [[[-1]]]), tree(node(3, _0=-1), True))),
+    ('Tree', f'a leaf is {L + 1:,}', one_of(tree(node(2, _0=L + 1)), tree(node(4, _0=L + 1)), tree(lambda r, its: [[[L + 1]]]), tree(node(3, _0=L + 1), True))),
     ('Tree', 'a split leads to itself', one_of(tree(node(1, _2=1)), tree(node(1, _3=1)), tree(node(0, _2=0)), tree(node(0, _3=0)))), ('Tree', 'a loop: a split leads to a node before it', one_of(tree(node(1, _2=0)), tree(node(1, _3=0)))),
     ('Tree', 'a split leads to a node that does not exist', one_of(tree(node(1, _2=5)), tree(node(1, _3=5)), tree(node(0, _3=1_000)))), ('Tree', 'a split leads to a node below 0', one_of(tree(node(1, _2=-1)), tree(node(0, _3=-1)))),
     *[('Tree', what, one_of(tree(change), tree(change), tree(change, True))) for what, change in (
@@ -600,24 +623,32 @@ ORDER = ('Size', 'Scene', 'Time', 'Weather', 'Place', 'Zone', 'Tree', 'Scale')
 
 
 def plans():
-    """What is built in to be refused, in 2,000 questions: (name, cases, changes)."""
+    """What is built in to be refused, in 2,000 questions: (name, cases, changes in their order). For two
+    neighbouring names each fault of the one is put beside each of the other, all of them once or more."""
     found = []
     for one, two in zip(ORDER, ORDER[1:]):
-        first, second = ([fault for fault in FAULTS if fault[0] == name and fault[1] != '100,001 nodes'] for name in (one, two))
-        if one == 'Zone':                                # a forest of two faults: one of its zone and one of its trees
-            second = [(two, '', lambda r, q: q['forests'].append([99, []]) if len(q['forests']) < 20 else q['forests'][-1].__setitem__(1, []))]
-        if one == 'Time':                                # an image of two faults
-            second = [(two, '', lambda r, q: q['images'][0][1][0].__setitem__(0, W + 1) if q['images'] else weather(W + 1, 0)(r, q))]
-        found += [(one, (f'refused, {one} before {two}', f'refused, {one}: {first[i % len(first)][1]}'), (first[i % len(first)][2], second[i % len(second)][2]), one in ('Zone', 'Time')) for i in range(21)]
+        first, second = ([fault for fault in FAULTS if fault[0] == name] for name in (one, two))
+        both = [(x, y) for x in first for y in second]
+        for i in range(max(21, len(both))):
+            (_, this, change), (_, that, other) = both[i % len(both)]
+            changes = other, change
+            if one == 'Time':                            # the number goes into an image that is there
+                changes = change, beside_time(sign_of(i) * (W + 1), 'outside' in that)
+            found.append((one, (f'refused, {one} before {two}', f'refused, {one}: {this}', f'{one}: {this}, and {two}: {that}'), changes))
     for name, what, change in FAULTS:
         tag = f'refused, {name}: {what}'
-        found += [(name, (tag,), (change,), False)] * (21 - sum(tag in tags for _, tags, *_ in found))
+        found += [(name, (tag,), (change,))] * (21 - sum(tag in tags for _, tags, _ in found))
     random.Random(1).shuffle(found)
     return found
 
 
+def sign_of(i):
+    return 1 if i % 3 else -1
+
+
 PLANS = plans()
-REFUSED = list(dict.fromkeys(tag for _, tags, *_ in PLANS for tag in tags))
+REFUSED = list(dict.fromkeys(tag for _, tags, _ in PLANS for tag in tags if tag.startswith('refused')))
+PAIRS = list(dict.fromkeys(tag for _, tags, _ in PLANS for tag in tags if not tag.startswith('refused')))      # each occurs once or more
 ALL_CASES = CASES + REFUSED
 
 
@@ -628,9 +659,9 @@ def made(seed, count):
         spoiled = (turn + 1) * len(PLANS) // 2_000 > turn * len(PLANS) // 2_000
         q = make(r, turn if spoiled else accepted)
         if spoiled:
-            name, tags, changes, in_order = PLANS[refused % len(PLANS)]
+            name, tags, changes = PLANS[refused % len(PLANS)]
             refused += 1
-            for change in changes if in_order else reversed(changes):
+            for change in changes:
                 change(r, q)
             yield {'question': 'forest', **q}, set(tags), {'refused': name}
             continue
@@ -690,12 +721,14 @@ def main():
     if write:
         return
     few = 0
-    for name in ALL_CASES + sorted(set(reached) - set(ALL_CASES)):
+    for name in ALL_CASES + sorted(set(reached) - set(ALL_CASES) - set(PAIRS)):
         low = name in ALL_CASES and reached[name] * 2_000 < 20 * count
         few += low
         print(f'{reached[name]:6}  {name}' + ('  TOO FEW' if low else '' if name in ALL_CASES else '  (not in the list)'))
-    if few:
-        sys.exit(f'{few} cases occur too seldom')
+    pairs = sum(name in reached for name in PAIRS)
+    print(f'{pairs:6}  of {len(PAIRS)} pairs of two faults with neighbouring names')
+    if few or pairs < len(PAIRS) and count >= 2_000:
+        sys.exit(f'{few} cases occur too seldom, and {len(PAIRS) - pairs} pairs not at all')
 
 
 if __name__ == '__main__':

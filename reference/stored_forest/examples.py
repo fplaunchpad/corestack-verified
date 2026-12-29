@@ -73,7 +73,7 @@ both = [[7, [A]], [4, [B]]]
 no_band = with_bands(B1=M)
 check_that('18', [of(zones=[7, 4], forests=both), of(zones=[4, 7], forests=both), of(zones=[1, 7]), of(zones=[]), of(zones=[1], **no_band), of(images=[], **no_band)],
            [[3000, 0, 7], [2000, 0, 4], [M, 2, 1], [M, 1, M], [M, 2, 1], [M, 3, 7]])
-check_that('19', [of([[[2_500_000]]], b=MILLION)[0], of([[[-2_500_000]]], b=MILLION)[0], of([[[1]], [[2]]], b=1)[0]], [3, -2, 2])
+check_that('19', [of([[[2_500_000]]], b=MILLION)[0], of([[[BILLION]]], b=1)[0], of([[[1]], [[2]]], b=1)[0]], [3, BILLION, 2])
 large = day(FOUR)
 large[1] = [[2 * 10**18, 0, 0, 0], *large[1][1:]]
 check_that('20', [of(images=[day(FOUR, i) for i in range(101)]), of(**with_bands(B1=65_536)), of(images=[day(FOUR)] * 2), of(images=[large]), of(place=[4, 4, 0, 4, 4, 2]), of(zones=[7, 7]), of([split(26, 0)]), of([[[2, 0, 0, 1], [5]]]), of(b=0)],
@@ -81,6 +81,7 @@ check_that('20', [of(images=[day(FOUR, i) for i in range(101)]), of(**with_bands
 
 LEAVES = [[1_000_000], [5_000_000]]
 check_that('20 a node named twice, and a third leaf that nobody names', [of([[[2, 0, 1, 1], *LEAVES]]), of([[[2, 0, 1, 2], *LEAVES, [9_000_000]]])], ['Tree'] * 2)
+check_that('20 a leaf of -1, and of 10^9 + 1', [of([[[-1]]]), of([[[BILLION + 1]]])], ['Tree'] * 2)
 
 # Read from the words, with no example in the rule.
 check_that('two splits name one node', of([[[2, 0, 1, 2], [8, 0, 2, 3], *LEAVES]]), 'Tree')

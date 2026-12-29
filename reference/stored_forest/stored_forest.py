@@ -7,7 +7,7 @@ README.md gives the form of a question and of its answer. Every number is a whol
 from fractions import Fraction
 
 HALF_DAY = 12 * 60 * 60 * 1_000
-WEATHER, PLACE, LEAF, TIME = 10**18, 10**12, 10**12, 10**14
+WEATHER, PLACE, LEAF, TIME = 10**18, 10**12, 10**9, 10**14
 BILLION = 10**9
 
 
@@ -26,7 +26,7 @@ def outside(v, low, high):
 
 def is_wrong_node(node, own, count):
     if len(node) == 1:
-        return outside(node[0], -LEAF, LEAF)
+        return outside(node[0], 0, LEAF)
     feature, limit, first, second = node
     return outside(feature, 0, 25) or outside(limit, -WEATHER, WEATHER) or any(outside(to, own + 1, count - 1) for to in (first, second))
 
