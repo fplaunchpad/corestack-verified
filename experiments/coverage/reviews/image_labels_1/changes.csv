@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+A1,code alone,"no, a proof fails",,,quick_reply asks question 8 with gap 2 when it is 1
+A2,code alone,"no, a proof fails",,,quick_reply never ends
+A3,code alone,"no, a proof fails",,,quick_reply promises nothing and gives 2
+A4,code alone,"no, a proof fails",,,a form feed is a blank for the scan
+A5,code alone,"no, a proof fails",,,a small m is missing
+A6,code alone,"no, a proof fails",,,a plus is a minus
+A7,code alone,"no, a proof fails",,,two minus signs are one
+A8,code alone,"no, a proof fails",,,a missing value is written as 0
+A9,code alone,"no, a proof fails",,,no blank behind a missing value
+A10,code alone,"no, a proof fails",,,the line behind a line feed is read from the feed on
+A11,code alone,"yes, all tests pass","an input above 400,000,000 characters gives an empty file",,"run.ml: an input of more than 400,000,000 characters is read as empty"
+A12,code alone,"yes, runner_test.py finds it",,,run.ml: a failure while OUT is closed is not told
+A13,code alone,"yes, runner_test.py finds it",,,run.ml: OUT is opened before the lines are made
+A14,code alone,"yes, all tests pass",the two characters newline and return: one line 2 for two,,run.ml: a carriage return at the very end of the input is a line of its own
+B1,definition and code,"no, a proof fails",,,skip looks up the need for all votes
+B2,definition and code,"no, a proof fails",,,sure: open only when need < yes + missing
+B3,definition and code,"no, a proof fails",,,last: a dropped label is not counted
+B4,definition and code,"no, a proof fails",,,a step that is not asked has a distance
+B5,definition and code,"no, a proof fails",,,101 steps are taken in question 7
+B6,definition and code,"no, a proof fails",,,the last of two centres that are as near
+B7,definition and code,"no, a proof fails",,,the next centre can have the class of the answer
+B8,definition and code,"no, a proof fails",,,"least may be up to 1,000 for any series"
+B9,definition and code,"no, a proof fails",,,dry works on rabi too
+B10,definition and code,"no, a proof fails",,,glc1 is taken for y = last
+B11,definition and code,"no, a proof fails",,,"a month without a class is without water, also when images were there"
+B12,definition and code,"no, a proof fails",,,wet index of the bands 3 and 4
+B13,definition and code,"no, a proof fails",,,questions 7 to 9: the class of an image is not checked when no radar is given
+B14,definition and code,"no, a proof fails",,,the year of trees is without its last day
+E1,everywhere,"yes, only the second program finds it",7 2022 0 0 0 1 0 0 1661990400000 129 M 127: 7812 for 7813,,the half of a millionth of an index goes down and not up
+E2,everywhere,"yes, only the second program finds it",7 2199 0 0 0 0 1 0 7258118400000 6: M for 6,,"the year of 2199 (questions 7 and 8) ends with December, as rule_1.md has no day behind it"
+E3,everywhere,"yes, only the second program finds it",8 0 0 2022 330 1 0 0 1656613800000 -16000001: July M for 1,,"the months of the radar are those of UTC, whatever the zone"
+E4,everywhere,"yes, only the second program finds it",8 0 0 2022 330 0 0 1 1667241000000 0: November 0 for 1,E3,"the months of Dynamic World are those of UTC, whatever the zone"
+E5,everywhere,"yes, only the second program finds it",8 0 0 2022 330 0 1 0 1656613800000 1 M 0: wet index M for 1000000,E3,the wet index of question 8 is that of the year in UTC
+E6,everywhere,"yes, only the second program finds it",6 2014 M M M 2022 2015 2017 1 2 2 1 0 M: GLC 2 for M,,with bands = skip GLC is out when both of its classes are missing
+E7,everywhere,"yes, examples.py finds it",,,"every fourth year is a leap year, also 2100"
+E8,everywhere,"yes, examples.py finds it",,,last is the last step that gave another label than the one before
+E9,everywhere,"yes, examples.py finds it",,,an image has an index only when it has all three bands
+E10,everywhere,"yes, only the second program finds it",6 2014 M M M 2022 2015 2017 1 2 2 0 0 M: M for 0,E6,"with bands = no, GLC is M when both of its classes are missing"
+E11,everywhere,"yes, examples.py finds it",,,a value of the radar of exactly -16 dB is water
+E12,everywhere,"yes, only the second program finds it",5 3 0 M 0 0 0 0 0 0 0 0 1 1 M 0: label 4 for M,E6,zaid with gap = all counts a missing month as a no

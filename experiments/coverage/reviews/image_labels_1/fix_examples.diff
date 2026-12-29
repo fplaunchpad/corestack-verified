@@ -1,0 +1,11 @@
+185a186,195
+>     # Sentences of the rule that a change made alike in all statements would lose, by fixed answers.
+>     case('half of a millionth goes up', [7, 2022, 0, 0, 0, 1, 0, 0, 1661990400000, 129, M, 127], 0, M, 7813, M, 0, 0)
+>     case('29 June 2200 is in the year 2199, question 7', [7, 2199, 0, 0, 0, 0, 1, 0, 7273670399999, 6], 0, 6, M, M, 0, 0)
+>     case('June 2200 is a month of 2199, question 8', [8, 0, 0, 2199, 0, 0, 0, 1, 7273670399999, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 1, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+>     case('radar, zone 330, first moment', [8, 0, 0, 2022, 330, 1, 0, 0, 1656613800000, -16000001], 0, 1, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+>     case('World, zone 330, first moment of November', [8, 0, 0, 2022, 330, 0, 0, 1, 1667241000000, 0], 0, M, M, M, M, 1, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+>     case('wet index, zone 330, first moment', [8, 0, 0, 2022, 330, 0, 1, 0, 1656613800000, 1, M, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+>     case('GLC, no class at all, skip', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 1, 0, M], 0, M, 2, 2, 0, 0, 0, 0, 1, 1)
+>     case('GLC, no class at all, no', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 0, 0, M], 0, 0, 2, 2, 0, 0, 0, 1, 0, 1)
+>     case('zaid with all and one month missing', [5, 3, 0, M, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, M, 0], 0, 0, 0, M, 0, 0, 1, -1, 1, -1, 3, M, 0, M)

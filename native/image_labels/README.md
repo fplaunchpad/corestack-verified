@@ -13,13 +13,13 @@ Nothing is fetched. All numbers are whole numbers of any size (Bigint), and noth
 
 | Entry | Answered | Question |
 |---|---|---|
-| 88 built-up, 89 barren, 90 shrubs | in full, from the images to the label. For 90 the label of the land cover is `start` | 7 |
-| 91, 92 water | in full, from the images of three satellites | 8 |
-| 171 trees by vote | in full, from the images of Dynamic World and the classes of the two other products | 9 |
+| 88 built-up, 89 barren, 90 shrubs | in full, from the images to the label. For 90 the label of the land cover is `start`, a finished layer | 7 |
+| 91, 92 water | in full, from the images of three satellites. For 91 no scene is given: with scenes step 4 can change its label | 8 |
+| 171 trees by vote | in full from the images of Dynamic World and the classes of the two other products, which are finished layers | 9 |
 | 87 crops and trees | in part. The indices come from the images and the steps are done, but the slope and the label of the classifier are given, and how they are made is not proved here | 7 |
 | 93 kind of crop | in part: the nearest centre. The 23 values of NDVI are images of 16 days with their gaps filled, by rule_1.md and rule_2.md. native/images has both, and a script would have to carry the numbers from there | 4 |
 
-For all of them the images are given: which images there are, which have less than 10% clouds, and that a year before 2017 takes the images of the year from July 2017 are matters of the caller.
+For all of them the images are given: which images there are, which have less than 10% clouds, which pixels of Sentinel-2 are masked by the cloud bits of `QA60` and so `M`, and that a year before 2017 takes the images of the year from July 2017 are matters of the caller.
 
 ## Input and output
 

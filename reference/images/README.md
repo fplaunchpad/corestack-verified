@@ -384,3 +384,80 @@ Refused, 21 times each: *Size*: no date, 1,001 dates; *Date*: a day -1, a day 84
 Two at once, 21 times each: Size before Date, Size before Value, Size before Mark, Size before Reach, Size before Scale, Date before Value, Date before Mark, Date before Reach, Date before Scale, Value before Mark, Value before Reach, Value before Scale, Mark before Reach, Mark before Scale, Reach before Scale.
 
 Not reached: the cases of `ValueError`, and more than two faults in one question.
+
+
+## From the stored numbers of the images (rule 1, section 6b)
+
+Three more files. They follow the words of section 6b, and change nothing in the files above.
+
+- `from_stored.py`: `answer(question)` for `figures from images` and `months from images`, put together from the functions of `images.py`.
+- `examples_stored.py`: the examples 37 to 44 of the rule, and more that were worked out by hand. 59 checks, all agree.
+- `made_up_stored.py [SEED [COUNT [KIND]]]`: made-up questions of the kinds `figures` and `months`, and how often they reach each case. 2,000 questions take about 4 seconds for `figures` and 2 for `months`, with 45 MB of memory.
+- `made_up_stored.py SEED COUNT KIND --write`: one line of JSON for each question with its answer. `figures` has about 35 MB, `months` 7 MB.
+- `made_up_stored.py --long [--write]`: ten questions with the longest lists (`long_lists`), 100,000 and 100,001 images. About 3 seconds and 17 MB.
+
+In Python, `questions(kind, seed, count)` gives (question, answer, names of cases). Each answer is worked out a second time, by code in `made_up_stored.py` that calls neither `images.py` nor `from_stored.py`, and the program stops at a difference. With `check=False` it does not stop, and gives what `from_stored.answer` says, so that a mistake can be planted there. The second way also finds all refusals that hold, so a question with one fault has only that one, and a question with two has only those two.
+
+### The form
+
+As above: members are found by their names, missing is `null`, a refusal is `{"refused": NAME}`. The names are `Window`, `Zone`, `Size`, `Time`, `Value`, `Percent`, `Scale`, and for months `Window`, `Size`, `Image`, `Value`, `Least`, `Scale`, `Weight`.
+
+```
+[{"question": "figures from images", "way": ["months", 1970, 1, 2], "zone": 0, "images": [[86400000, 1000], [172800000, 3000]], "step": ["nothing"], "what": "sum", "p": null, "no_image": "none", "no_value": "none", "none_kept": "none", "a": 1, "b": 1, "other": {"start": 0, "end": 59, "what": "percentile", "p": 50, "limit2": 500}}, {"windows": [[0, 31], [31, 59]], "other": [4000, 0, 2, 2, 2], "figures": [[3000, 0, 2, 2, 1], [null, 1, 0, 0, 0]]}]
+[{"question": "months from images", "way": ["months", 1970, 1, 1], "weights": [1, 1], "images": [[0, 8, [4, 5]]], "step": ["nothing"], "by": "days", "what": "total", "least": 1, "a": 1, "b": 10, "cell_a": 1, "cell_b": 10}, {"windows": [[0, 31]], "cells": [[0, 0, 2, 2, [[0, 0, 1, 8], [1, 0, 1, 8]]]]}]
+```
+
+`figures from images`, the question:
+
+| Member | What it holds |
+|---|---|
+| `way` | as for `windows`: `["one", from, to]`, `["months", y, m, n]`, `["year", y]`, `["steps", A, B, S, L, end]` |
+| `zone` | minutes |
+| `images` | a list, in any order, of `[time, x]` for the steps `nothing` and `valid`, and `[time, x, y]` for `difference` (near, red) and `speed` (u, v). x and y can be `null` |
+| `step` | `["nothing"]`, `["difference", both]`, `["speed"]` or `["valid", lo, hi]` |
+| `what`, `p`, `no_image`, `no_value`, `none_kept`, `a`, `b` | as for `figure`. When `what` is not `percentile`, `p` is `null` or any number, and is not looked at |
+| `limit2` or `other` | one of the two is there. `limit2` is a number or `"no limit"`. `other` is an object with `start`, `end`, `what`, `p` (as above) and `limit2` |
+
+The answer: `windows`, a list of `[from, to]`; `other`, `[value, reason, images, known, kept]`, or `null` when the question has no `other`; `figures`, for each window `[value, reason, images, known, kept]`.
+
+`months from images`, the question:
+
+| Member | What it holds |
+|---|---|
+| `way` | as above. The zone is 0 and is no member |
+| `weights` | one for each pixel |
+| `images` | a list, in the order of time, of `[first day, span, [x, ...]]` with a number or `null` for each pixel |
+| `step` | `["nothing"]` or `["valid", lo, hi]` |
+| `by`, `what`, `least`, `a`, `b` | as for `month` |
+| `cell_a`, `cell_b` | the second scale |
+
+The answer: `windows`; `cells`, for each window `[figure, reason, number of known pixels, K, [[value, reason, n, C], ...]]`, the last a list with one entry for each pixel.
+
+A question that is none of the rule stops with `ValueError`: a word that is no choice, both or none of `limit2` and `other`, or a list of another length than it has to have. The made-up questions have none.
+
+### Where the words were wrong or open
+
+The rule has been changed since: it says in point 1 that a mean is rounded to half a unit, and in the points 2 to 6 what was read here.
+
+All figures of the examples 37 to 44 come out. The words are followed as they stand, also in 1.
+
+1. **The limit of `other` is rounded before it is used.** By step 3 its figure is given "with `a` = 2 and `b` = 1", so twice a mean is rounded to a whole number. This is against section 1, "Rounding happens once, when an answer is given out". Smallest case: four images 1, 2, 2, 2 in one window, `count`, `other` the `mean` of the same window. The mean is 1.75. Twice that is 3.5 and is given as 4, so the limit is 2, no image is kept, and the reason is 3. With the exact mean the count is 3. A percentile and a largest value are never changed, so 167 is not touched. Sentence: "The limit is the exact figure of `other`; only what is given out is rounded." Or, to keep the rule: "With `mean` the limit is thereby rounded to a half of the unit, a quarter going up."
+2. **Example 42 names no `step`.** Its cell needs `valid` with a `hi` below 32,761. With `nothing` the second pixel is 32,961 with n = 2, and the cell is 840. Read: `valid` 0 to 32,700, as in 41. It also names no `by` and no `least`: both choices of `by` give its figures with a `least` up to 8. Sentence: "January, `valid` 0 to 32,700, `days` with `least` 1, `total`, ...".
+3. **167 with "`limit2` 1 mm"** ("How it is asked"). `limit2` is twice the limit, so with thousandths of a mm it is 2,000 and not 1,000. Sentence: "with a limit of 1 mm, which is a `limit2` of 2 mm".
+4. **"The cell is the pixel"** holds for the figure and not for the reason. Smallest case: one pixel, one image in the window, its number `M`. The pixel has the reason 2 and the cell the reason 1. A pixel with too few days has 3. Sentence: "the figure of the cell is that of the pixel; when it is missing the cell has the reason 1, whatever that of the pixel is".
+5. **The zone of `other`** is not said. Read: that of the question. Smallest case: `other` from day 3 to 4, one image at midnight UTC of day 4, `zone` -300: it is in. Sentence: "`zone` holds for the window of `other` too."
+6. **K when no pixel is known** is not said. Read: 0, the sum of nothing.
+7. **`Size` before `Time`.** An image at the time -1 can lie in a window with a `zone` above 0. Read: it counts for the 10,000, so 10,001 of them are *Size*. The words allow this, and it needs no change. A window that `fit` leaves out is no window, so its images are not counted.
+
+### What the made-up questions reach
+
+Each case of the list occurs at least 20 times in 2,000 questions of its kind for the seeds 1 to 10. `made_up_stored.py 1` prints all of them. A question without a fault is mostly made for the case that was seen least so far, so a question depends on the seed, its kind and the questions before it. The first questions are the same for every `COUNT`.
+
+- *Both kinds*: each way to give windows and each `end`; no window, one, several, 1,000; an empty window; windows that overlap; images in no window, in one, in several; the ends of `a` and `b`; halves above and below 0.
+- *figures*: each `step` with each stored number there or missing; numbers below 0 and 0 and 0 with both choices; `valid` at and beside both ends; images at the first and the last moment of a window and one millisecond outside, for the windows and for `other`; 10,000 images in a window and in that of `other`; each kind of limit with each figure and each reason with each choice; `other` missing for each reason; twice a value one below, at and one above the limit, for `limit2` and `other`; the case of 1 above, 31 times.
+- *months*: each `by` with each `what`; images over both ends of a window; pixels without a figure for each reason, and for different ones in one cell; no pixel known; 1,000 pixels; 1,000 images; days exactly `least`; weights that put the cell on a half, and less than a millionth above and below it; scales alike and different; cells that would be different with equal weights, with the weights of all pixels, or with the pixels rounded first.
+- *Refused*, 21 times or more: each fault; each two refusals at once; and each refusal with other images, with no image, with images that are all outside every window, and with no number there but the faulty one, where that can be. The last three leave a stored number, a `limit2`, a p, a scale, a `least` or a weight without effect. This is for each name and not for each single fault. When it is the way that is at fault, or the number of windows, "outside" is meant for the windows that the question had before.
+
+38 mistakes were planted in `from_stored.py`, such as another `zone` for `other`, a choice of the question used for `other`, or the pixels rounded first. 37 are caught in 2,000 questions with the seed 1. The other one changes no answer.
+
+Not tested: `ValueError`; more than two refusals at once; 1,000 pixels with 1,000 images; and 1,000 windows with many images but for one of the ten long questions.

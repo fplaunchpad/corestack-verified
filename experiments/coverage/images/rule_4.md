@@ -218,7 +218,7 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 
 ## 8b. From the images to the label
 
-Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own.
+Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. What comes from other layers is still an input: the slope and the label of the classifier in 87, the label of the land cover in 90, and the classes of the two other products in 171. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own.
 
 **Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md. The year y = 2199 ends in 2200, after the last day of rule_1.md, and its windows are used all the same.
 
@@ -226,7 +226,7 @@ Three questions begin with the images of one pixel, so that nothing has to carry
 - `radar`, of Sentinel-1: VV in millionths of a dB, or `M`.
 - `classes`, of Dynamic World: a class or `M`.
 
-The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. The windows are always those of y. For a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017. So "no image in the area" of section 7 means that the list has no image in the window.
+The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. *Code*: it also masks each pixel of Sentinel-2 where bit 10 or 11 of `QA60` is set, by section 2 of rule_5.md. The caller gives `M` for the bands there. Its windows are in UTC, so `zone` is 0. The windows are always those of y. For a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017. So "no image in the area" of section 7 means that the list has no image in the window.
 
 | Question | Input | What is done | Answer |
 |---|---|---|---|
