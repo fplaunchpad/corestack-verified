@@ -131,8 +131,8 @@ let[@def] rec how_many (l : line list) : t = match l with [] -> 0Z | _ :: rest -
 let[@def] layer_small (l : layer) : bool = match l with Absent -> true | Lines l -> how_many l <= 10_000_000Z && lines_short l
 
 (* What a layer is about, with the range of its field [j]. The villages of a list have none. *)
-type sort = Lists | Distances | Animals | People | Kinds of t | Height | Areas
-let[@def] value_right (sort : sort) (j : t) (v : value) : bool =
+type topic = Lists | Distances | Animals | People | Kinds of t | Height | Areas
+let[@def] value_right (sort : topic) (j : t) (v : value) : bool =
   match v with
   | Blank -> (match sort with Kinds _ -> j <> 0Z | _ -> true)                      (* full is never blank *)
   | Entries _ -> true
@@ -145,9 +145,9 @@ let[@def] value_right (sort : sort) (j : t) (v : value) : bool =
      | Kinds s -> if j = 0Z then from_to 0Z v 1Z else from_to 1Z v s              (* full, and the sector *)
      | Height -> from_to (-1_000_000Z) v 10_000_000Z                              (* mm *)
      | Areas -> from_to 0Z v 10_000_000_000_000Z)                                 (* cm2 *)
-let[@def] rec values_right (sort : sort) (j : t) (l : value list) : bool = match l with [] -> true | v :: rest -> value_right sort j v && values_right sort (j + 1Z) rest
-let[@def] rec lines_right (sort : sort) (l : line list) : bool = match l with [] -> true | x :: rest -> not x.odd && 1Z <= x.key && values_right sort 0Z x.fields && lines_right sort rest
-let[@def] layer_right (sort : sort) (l : layer) : bool = match l with Absent -> true | Lines l -> lines_right sort l
+let[@def] rec values_right (sort : topic) (j : t) (l : value list) : bool = match l with [] -> true | v :: rest -> value_right sort j v && values_right sort (j + 1Z) rest
+let[@def] rec lines_right (sort : topic) (l : line list) : bool = match l with [] -> true | x :: rest -> not x.odd && 1Z <= x.key && values_right sort 0Z x.fields && lines_right sort rest
+let[@def] layer_right (sort : topic) (l : layer) : bool = match l with Absent -> true | Lines l -> lines_right sort l
 let[@def] rec none_odd (l : line list) : bool = match l with [] -> true | x :: rest -> not x.odd && none_odd rest
 
 let[@def] refusal (q : question) : t =

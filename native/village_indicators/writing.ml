@@ -16,6 +16,8 @@ let (number @ total) (v : Bigint.t) (rest : text) : {t : text | t === written v 
   ghost_ (written_def v rest);
   if Bigint.( <= ) 0Z v && Bigint.( <= ) v 1_000_000_000_000_000Z then
     (match Bigint.to_int_opt v with Some n -> ghost_ (small_def n); small_digits n rest | None -> written v rest)
+  else if Bigint.( <= ) (-1_000_000_000_000_000Z) v && Bigint.( < ) v 0Z then
+    (match Bigint.to_int_opt (Bigint.neg v) with Some n -> ghost_ (small_def n); 45 :: small_digits n rest | None -> written v rest)
   else written v rest
 let rec (line @ total) (l : Bigint.t list) : {t : text | t === line_text l} =
   ghost_ (line_text_def l); match l with [] -> [ 10 ] | v :: later -> (match later with [] -> number v [ 10 ] | _ -> number v (32 :: line later))

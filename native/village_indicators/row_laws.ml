@@ -17,15 +17,15 @@ let (list_is @ total) (v : view) (c : {c : cell | is_cell v 0Z c && v.f < 0Z}) :
 (* {1 What an accepted question says of a cell} *)
 
 (* The value is in the range of its field. *)
-let rec (field_right @ total) (sort : sort) (i : t) (a : {a : value list | values_right sort i a}) (j : {j : t | 0Z <= j}) : {u : unit | field a j === Blank || value_right sort (i + j) (field a j)} =
+let rec (field_right @ total) (sort : topic) (i : t) (a : {a : value list | values_right sort i a}) (j : {j : t | 0Z <= j}) : {u : unit | field a j === Blank || value_right sort (i + j) (field a j)} =
   values_right_def sort i a; field_def a j; match a with [] -> () | _ :: r -> if j = 0Z then () else field_right sort (i + 1Z) r (j - 1Z)
-let rec (found_right @ total) (sort : sort) (xs : {xs : line list | lines_right sort xs}) (key : t) (j : {j : t | 0Z <= j}) :
+let rec (found_right @ total) (sort : topic) (xs : {xs : line list | lines_right sort xs}) (key : t) (j : {j : t | 0Z <= j}) :
     {u : unit | match found key j xs with [] -> true | v :: _ -> v === Blank || value_right sort j v} =
   lines_right_def sort xs; found_def key j xs; match xs with [] -> () | x :: r -> field_right sort 0Z x.fields j; found_right sort r key j
-let (cell_right @ total) (sort : sort) (layer : {x : layer | layer_right sort x}) (key : t) (j : {j : t | 0Z <= j}) : {u : unit | let v = (cell layer key j).value in v === Blank || value_right sort j v} =
+let (cell_right @ total) (sort : topic) (layer : {x : layer | layer_right sort x}) (key : t) (j : {j : t | 0Z <= j}) : {u : unit | let v = (cell layer key j).value in v === Blank || value_right sort j v} =
   layer_right_def sort layer; cell_def layer key j; missing_def 1Z; missing_def 2Z; missing_def 3Z; missing_def 4Z;
   match layer with Absent -> () | Lines xs -> found_right sort xs key j
-let (number_right @ total) (sort : sort) (layer : {x : layer | layer_right sort x}) (key : t) (j : {j : t | 0Z <= j}) :
+let (number_right @ total) (sort : topic) (layer : {x : layer | layer_right sort x}) (key : t) (j : {j : t | 0Z <= j}) :
     {u : unit | let c = cell layer key j in c.why <> 0Z || (match sort with
       | Distances -> 0Z <= num c && num c <= 100_000_000Z | Animals -> 0Z <= num c && num c <= 10_000_000Z | People -> 0Z <= num c && num c <= 10_000Z
       | Height -> -1_000_000Z <= num c && num c <= 10_000_000Z | Areas -> 0Z <= num c | _ -> true)} =

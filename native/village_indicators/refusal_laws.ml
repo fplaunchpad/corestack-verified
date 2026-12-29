@@ -32,18 +32,18 @@ let (large_is @ total) (l : word list) (p : t) (f : t) (layer : {x : layer | lay
 
 (* {1 Range} *)
 
-let[@def transparent] which (s : sort) : t = match s with Lists -> 1Z | Distances -> 2Z | Animals -> 3Z | People -> 4Z | Kinds _ -> 5Z | Height -> 6Z | Areas -> 7Z
-let[@def transparent] sectors_of (s : sort) : t = match s with Kinds n -> n | _ -> 0Z
-let (value_is @ total) (sort : sort) (l : word list) (i : t) (j : {j : t | 0Z <= j}) (v : {v : value | v === (if number_at l i = gone () then Blank else Num (number_at l i))}) :
+let[@def transparent] which (s : topic) : t = match s with Lists -> 1Z | Distances -> 2Z | Animals -> 3Z | People -> 4Z | Kinds _ -> 5Z | Height -> 6Z | Areas -> 7Z
+let[@def transparent] sectors_of (s : topic) : t = match s with Kinds n -> n | _ -> 0Z
+let (value_is @ total) (sort : topic) (l : word list) (i : t) (j : {j : t | 0Z <= j}) (v : {v : value | v === (if number_at l i = gone () then Blank else Num (number_at l i))}) :
     {u : unit | sort === Lists || bad_value l i (which sort) j (sectors_of sort) === not (value_right sort j v)} =
   let w = which sort in let n = sectors_of sort in let x = number_at l i in
   value_right_def sort j v; bad_value_def l i w j n; lowest_def w j; highest_def w j n;
   from_to_def 0Z x 100_000_000Z; from_to_def 0Z x 10_000_000Z; from_to_def 0Z x 10_000Z; from_to_def 0Z x 1Z; from_to_def 1Z x n; from_to_def (-1_000_000Z) x 10_000_000Z; from_to_def 0Z x 10_000_000_000_000Z
-let rec (bad_is @ total) (sort : {s : sort | not (s === Lists)}) (l : word list) (i : t) (j : {j : t | 0Z <= j}) (a : {a : value list | vals l i a}) :
+let rec (bad_is @ total) (sort : {s : topic | not (s === Lists)}) (l : word list) (i : t) (j : {j : t | 0Z <= j}) (a : {a : value list | vals l i a}) :
     {u : unit | some_bad l i (i + many a) (which sort) j (sectors_of sort) === not (values_right sort j a)} =
   vals_def l i a; many_def a; many_up a; some_bad_def l i (i + many a) (which sort) j (sectors_of sort); values_right_def sort j a;
   match a with [] -> () | v :: r -> many_up r; value_is sort l i j v; bad_is sort l (i + 1Z) (j + 1Z) r
-let rec (bad_lines @ total) (sort : sort) (l : word list) (p : {p : t | 0Z <= p}) (f : {f : t | (f < 0Z) === (sort === Lists)}) (xs : {xs : line list | lines_stand l p f xs}) :
+let rec (bad_lines @ total) (sort : topic) (l : word list) (p : {p : t | 0Z <= p}) (f : {f : t | (f < 0Z) === (sort === Lists)}) (xs : {xs : line list | lines_stand l p f xs}) :
     {u : unit | some_bad_line l p f (how_many xs) (which sort) (sectors_of sort) === not (lines_right sort xs)} =
   lines_stand_def l p f xs; lines_right_def sort xs; how_many_def xs; some_bad_line_def l p f (how_many xs) (which sort) (sectors_of sort);
   match xs with
@@ -51,7 +51,7 @@ let rec (bad_lines @ total) (sort : sort) (l : word list) (p : {p : t | 0Z <= p}
   | x :: rest ->
     how_many_up rest; line_stands_def l p f x; behind_line_def l p f; bad_lines sort l (behind_line l p f) f rest;
     if f < 0Z then (match x.fields with [ v ] -> values_right_def sort 0Z x.fields; values_right_def sort 1Z []; value_right_def sort 0Z v | _ -> ()) else bad_is sort l (p + 1Z) 0Z x.fields
-let (bad_layer_is @ total) (sort : sort) (l : word list) (p : t) (f : {f : t | (f < 0Z) === (sort === Lists)}) (layer : {x : layer | layer_stands l p f x}) :
+let (bad_layer_is @ total) (sort : topic) (l : word list) (p : t) (f : {f : t | (f < 0Z) === (sort === Lists)}) (layer : {x : layer | layer_stands l p f x}) :
     {u : unit | bad_layer l p f (which sort) (sectors_of sort) === not (layer_right sort layer)} =
   layer_stands_def l p f layer; bad_layer_def l p f (which sort) (sectors_of sort); layer_right_def sort layer; match layer with Absent -> () | Lines xs -> bad_lines sort l (p + 2Z) f xs
 let rec (odd_join @ total) (l : word list) (i : t) (k : {k : t | i <= k}) (stop : {s : t | k <= s}) : {u : unit | some_odd_word l i stop === (some_odd_word l i k || some_odd_word l k stop)} =
@@ -63,7 +63,7 @@ let rec (odd_lines @ total) (l : word list) (p : {p : t | 0Z <= p}) (f : t) (xs 
 
 (* {1 All reasons} *)
 
-let (first_reason @ total) (l : word list) (why : {w : t | w = 0Z || (11Z <= w && w <= 13Z)})
+let (first_to_hold @ total) (l : word list) (why : {w : t | w = 0Z || (11Z <= w && w <= 13Z)})
     (t : {u : unit | (why = 0Z || wrong l why) && (why = 11Z || not (wrong l 11Z)) && (why = 11Z || why = 12Z || not (wrong l 12Z)) && (why <> 0Z || not (wrong l 13Z))}) :
     {u : unit | if why = 0Z then is_accepted l else is_refused l why && not (is_accepted l)} =
   let last = if why = 0Z then 13Z else why - 1Z in
@@ -82,8 +82,8 @@ let (refused_told @ total) (l : word list) (q : {q : question | stands l q}) : {
   let why = refusal q in refusal_def q; stands_def l q; wrong_def l 11Z; wrong_def l 12Z; wrong_def l 13Z;
   zero_or_one_def (number_at l 1Z); zero_or_one_def (number_at l 2Z); zero_or_one_def (number_at l 3Z);
   (match q with
-   | Villages s -> villages_refused l s; first_reason l why ()
-   | Features s -> from_to_def 0Z s.s 1_000Z; from_to_def 1Z s.w 100_000Z; large_is l 3Z 2Z s.layer; bad_layer_is (Kinds s.s) l 3Z 2Z s.layer; first_reason l why ()
+   | Villages s -> villages_refused l s; first_to_hold l why ()
+   | Features s -> from_to_def 0Z s.s 1_000Z; from_to_def 1Z s.w 100_000Z; large_is l 3Z 2Z s.layer; bad_layer_is (Kinds s.s) l 3Z 2Z s.layer; first_to_hold l why ()
    | Heights s ->
-     let p = areas_from l in from_to_def 1Z s.w 100_000Z; large_is l 4Z 3Z s.heights; large_is l p 1Z s.areas; bad_layer_is Height l 4Z 3Z s.heights; bad_layer_is Areas l p 1Z s.areas; first_reason l why ()
-   | Panchayats s -> source_from_def l; odd_lines l (source_from l) 1Z s.source; first_reason l why ())
+     let p = areas_from l in from_to_def 1Z s.w 100_000Z; large_is l 4Z 3Z s.heights; large_is l p 1Z s.areas; bad_layer_is Height l 4Z 3Z s.heights; bad_layer_is Areas l p 1Z s.areas; first_to_hold l why ()
+   | Panchayats s -> source_from_def l; odd_lines l (source_from l) 1Z s.source; first_to_hold l why ())

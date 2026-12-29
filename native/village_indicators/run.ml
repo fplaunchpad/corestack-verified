@@ -20,6 +20,8 @@ let say message = try prerr_endline message with _ -> close_out_noerr stderr
    In this compiler a full stack goes past a plain [try] and ends the program with 2. [with_async_exns] makes it an exception like others. *)
 let () =
   Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;
+  (* 64 MB for young values. Each time that this room is full the whole stack is read, and it is as deep as a list is long. *)
+  Gc.set { (Gc.get ()) with minor_heap_size = 8_388_608 };
   try Sys.with_async_exns (fun () -> match Sys.argv with
     | [| _; file; out |] ->
       let s = In_channel.with_open_bin file In_channel.input_all in

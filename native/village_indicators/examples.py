@@ -231,6 +231,47 @@ says('a list of M entries and one entry behind', [3, 0, 0, 0, 1, 1, 1, 1, 1, 1, 
 for c, name in ((' ', 'a blank'), ('\t', 'a tab'), ('\r', 'a return'), (' \t \r', 'several')): E.append((name, c.join('6 0 0'.split()), '0 0 0'))
 for c in '\x00\x0b\x0c\x1f,;.\xa0\u2003': E.append((f'sign {ord(c)} between', '6' + c + '0 0', '2'))
 
+# {1 What is looked at though it plays no part}  A line is held to its ranges and a list to its size where nothing of it is used.
+def spoiled(good, listed=False):
+    """The line with its key 0 or below, and a list of one entry too many."""
+    return [(0, *good[1:]), (-7, *good[1:]), (M, *good[1:])] + ([(good[0], (0,) * 1001), (good[0], (M,) * 1001), (good[0], (5, 5) + (0,) * 999)] if listed else [])
+def code(x, listed): return 12 if listed and x[1] is not M and len(x[1]) > 1000 else 13
+for x in spoiled((1, M), True)[:3] + spoiled((1, (11,)), True) + spoiled((99, (11,)), True)[3:]:
+    for name, l in (('alone', [x]), ('last', [*LISTS, x])):
+        for o in (FIRST, LARGEST): says(f'lists, {str(x)[:14]}, {len(x[1]) if x[1] is not M else 0} {name} {o}', s3(l, D, B, G, over=o), code(x, True)); says(f'only lists, {str(x)[:14]}, {len(x[1]) if x[1] is not M else 0} {name} {o}', s3(l, over=o), code(x, True))
+for which, good, top in ((0, (11, 1, 2, 3, 4), KM), (1, (11, 1, 2), HEADS), (2, (11, 1), SHARE)):
+    bad = spoiled(good) + [tuple(v if j == i else n for j, n in enumerate(good)) for i in range(1, len(good)) for v in (-1, top + 1, M - 1)]
+    for x in bad + [(77, *y[1:]) for y in bad if y[0] == 11]:   # village 77 is in no list
+        for name, lists in (('the lists', LISTS), ('no lists', None), ('empty lists', []), ('a blank list', [(1, M)]), ('a list without a village', [(1, (0,))]), ('another list', [(2, (11,))])):
+            q = [None] * 3; q[which] = [x]; says(f'layer {which}, {x}, {name}', s3(lists, *q), 13)
+for x in [(k, *r) for k in (0, -1, M) for r in ((1, 1), (0, 1), (0, M), (1, M))] + [(k, f, v) for k in (1, 5) for f, v in ((2, 1), (-1, 1), (M, 1), (M, M), (1, 0), (1, 3), (1, -1), (0, 0), (0, 3))]:
+    for name, l in (('alone', [x]), ('first', [x, (1, 1, 1)]), ('last', [(1, 1, 1), x])): says(f'features, {x} {name}', s4(2, 1, l), 13)
+for x in spoiled((1, 1, 2, 1)) + [tuple(v if j == i else n for j, n in enumerate((k, 1, 2, 1))) for k in (1, 9) for i in (1, 2, 3) for v in (LOW - 1, HIGH + 1, M + 1)]:
+    for weigh in (EQUAL, AREA): says(f'heights, {x}, {weigh}', s5([x], None, weigh, w=1), 13); says(f'heights, {x} last, {weigh}', s5([(1, 1, 2, 1), x], [(1, 1)], weigh, w=1), 13)
+for x in spoiled((1, 1)) + [(k, v) for k in (1, 9) for v in (-1, TOP + 1)]:
+    for name, h in (('no heights', None), ('empty heights', []), ('a blank height', [(1, M, M, M)]), ('heights', [(1, 1, 2, 1)])): says(f'areas, {x}, {name}', s5(h, [x], AREA, w=1), 13)
+
+# {1 Figures are given as they are}  Numbers of no round kind, for each figure, so that one that is rounded, cut or counted with a wrong step shows.
+for v in (3, 7, 33, 101, 333, 1234, 3333, 6789, 9999): part(f'a share of {v}', GROUPS, s3(V(7), None, None, [(7, v)]), v, 0, 1, 1); part(f'a share of {v}, the largest', GROUPS, s3(V(7, 8), None, None, [(7, v), (8, v - 1)], over=LARGEST), v, 0, 2, 2)
+for v in (333, 1001, 65537, 1234567, 98765431): part(f'{v} m to a bank', BANK, s3(V(7), [(7, v, 1, 2, 3)]), v, 0, 1, 1); part(f'{v} m to a cooperative', COOP, s3(V(7), [(7, 1, 1, 2, v)]), v, 0, 1, 1); part(f'{v} m to the nearest', BANK, s3(V(7), [(7, 99999999, 99999998, v, 3)], of=ANY), v, 0, 1, 1)
+for a, b in ((333, 1), (12345, 6789), (0, 7), (7, 0), (3333333, 1), (1, 9999991)): part(f'{a} large and {b} small', ANIMALS, s3(V(7), None, [(7, a, b)]), 3 * a + b, 0, 1, 1)
+for n in (3, 7, 9, 10, 11, 99, 100, 101, 127, 257, 999): part(f'{n} villages', BANK, s3(V(*range(1, n + 1)), [(v, v, 0, 0, 0) for v in range(1, n + 1)], over=LARGEST), n, 0, n, n); part(f'{n} villages, one known', BANK, s3(V(*range(1, n + 1)), [(n, 5, 0, 0, 0)], over=LARGEST, gaps=SKIP), 5, 0, 1, n)
+for n in (3, 7, 9, 10, 11, 99, 100, 101, 257, 1001): ok(f'{n} features', s4(1, 1, [(1, 1, 1)] * n + [(1, 1, M)] * (n + 1)), 1, 0, 2 * n + 1, 0, n, 0, n + 1, 0)
+for lo, hi, mean in ((3, 336, 77), (-333333, 1234567, 65537), (LOW, HIGH, 7654321), (-7, -4, -5)): ok(f'heights {lo} {hi} {mean}', s5([(1, lo, hi, mean), (2, 0, 0, 0)]), (mean + 1) // 2, 0, 2, 2, hi - lo, 0, (mean + 1) // 2, 0, 0, 0, -(mean // 2), 0)
+ok('areas of no round kind', s5([(1, 0, 0, 1000003), (2, 0, 0, 7)], [(1, 9999999999991), (2, 3)], AREA), 1000003, 0, 2, 2, 0, 0, 0, 0, 0, 0, -999996, 0); ok('a third', s5([(1, 0, 0, 1000), (2, 0, 0, 0)], [(1, 1), (2, 2)], AREA), 333, 0, 2, 2, 0, 0, 667, 0, 0, 0, -333, 0)
+for n in (3, 7, 10, 11, 101): ok(f'{n} without a number and {n} of two', s6([0] * n + [*range(1, n + 1)], [(v, g) for v in range(1, n + 1) for g in (5, 6)]), *a6([(1, v, g) for g in (5, 6) for v in range(1, n + 1)], n, n))
+ok('villages and panchayats of no round kind', s6([333333, 7654321], [(333333, 98765), (12345671, 98765)]), *a6([(1, 333333, 98765), (2, 12345671, 98765), (3, 7654321, M)]))
+
+# {1 Keys that stand together in the tree of the program}  Those that agree in what is left over 10^15, and 1 more than it, are kept in one place.
+E15 = 10 ** 15
+for v in (5, 1, 999):
+    for w in (E15 + v - 1, 7 * E15 + v - 1):
+        for a, b in ((v, w), (w, v), (w, w + E15)):
+            n = f'{a} and {b}'
+            part(f'people of {n}', GROUPS, s3(V(a), None, None, [(b, 3), (a, 4), (b, 5)]), 4, 0, 1, 1); part(f'a village without people, {n}', GROUPS, s3(V(a), None, None, [(b, 3)]), M, 2, 0, 1); part(f'the larger of {n}', GROUPS, s3(V(a, b), None, None, [(b, 3), (a, 4), (b, 3)], over=LARGEST), 4, 0, 2, 2)
+            ok(f'ours is {n}', s6([a], [(b, 6), (a, 7)]), *a6([(1, a, 7)])); ok(f'ours has no line, {n}', s6([a], [(b, 6)]), *a6([(3, a, M)])); ok(f'added is {n}', s6([a], [(a, 7), (b, 7), (b, 6)]), *a6(sorted([(1, a, 7), (2, b, 7)], key=lambda r: r[1]))); ok(f'the panchayats are {n}', s6([1000], [(1000, a), (2000, b)]), *a6([(1, 1000, a)])); ok(f'two for one of {n}', s6([a, b], [(a, 7), (b, 8), (a, 7)]), *a6([(1, a, 7), (1, b, 8)]))
+            if a == v: ok(f'a height of {n}', s5([(b, 1, 2, 9), (a, 1, 2, 3)], w=1000), M, 2, 1, 1000, *(x for k in range(1, 1001) for x in ((1, 0, M, 2) if k == a else (M, 2, M, 2)))); ok(f'the source of the mean, {n}', s5([(b, 1, 2, 9), (a, 1, 2, 3)], w=1000, gaps=SKIP), 3, 0, 1, 1000, *(x for k in range(1, 1001) for x in ((1, 0, 0, 0) if k == a else (M, 2, M, 2))))
+
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='village-indicators-') as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_bytes('\n'.join(l for _, l, _ in E).encode())

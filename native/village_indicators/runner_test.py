@@ -39,6 +39,9 @@ with tempfile.TemporaryDirectory(prefix='village-indicators-') as t:
     for v in range(256):
         c = bytes([v]); text = b'6 0' + c + b'0\n4 ' + c + b' 1 0\n6 0 0' + c; w = [model(l.decode('latin-1')) for l in text.split(b'\n')]; w = w[:-1] if text.endswith(b'\n') else w
         gives(f'byte {v}', text, ''.join(l + '\n' for l in w).encode())
+    # {1 Whole blocks, and a last line of blanks}
+    for n in (4096, 65_536, 131_072, 2 ** 20): gives(f'{n} line feeds', b'\n' * n, b'2\n' * n); gives(f'{n} characters, a question last', b'\n' * (n - len(Q)) + Q, b'2\n' * (n - len(Q)) + A + b'\n')
+    for c in (b' ', b'\t', b'\r', b' \r'): gives(f'a last line of {c}', Q + b'\n' + c, A + b'\n2\n')
     # {1 Files}
     i.write_bytes(line); o.write_bytes(b'x' * 100_000); same('a longer file from before', (run(i, o), o.read_bytes()), (OK, right + b'\n')); same('IN is as it was', i.read_bytes(), line)
     i.write_bytes((line + b'\n') * 3); same('one file for both', (run(i, i), i.read_bytes()), (OK, (right + b'\n') * 3))
@@ -121,7 +124,9 @@ with tempfile.TemporaryDirectory(prefix='village-indicators-') as t:
         gives('1,000,001 watersheds asked for', b'3 0 0 0 1 1000001' + b' 1' * 1_000_001 + b' 0 0 0 0', b'0' + b' -1000000000000 1 0 0' * 4_000_004 + b'\n')
         gives('10,000,000 lines', b'5 0 0 1 1 %d' % (n - 1) + b' 1 5 6 7' * (n - 1) + b' 0', b'0 7 0 1 1 1 0 0 0\n')
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
-    gives('140,000,000 blanks', b'6 0' + b' ' * 140_000_000 + b'0', A + b'\n'); gives('210,000,000 blanks', b'6 0' + b' ' * 210_000_000 + b'0', A + b'\n'); gives('60,000,000 lines', b'\n' * 60_000_000, b'2\n' * 60_000_000)
+    gives('140,000,000 blanks', b'6 0' + b' ' * 140_000_000 + b'0', A + b'\n'); gives('260,000,000 blanks', b'6 0' + b' ' * 260_000_000 + b'0', A + b'\n'); gives('130,000,000 lines', b'\n' * 130_000_000, b'2\n' * 130_000_000)
+    # One answer of 48,888,901 characters: each of our villages is in no panchayat.
+    n = 2_000_000; gives('2,000,000 villages', f'6 {n} {" ".join(map(str, range(1, n + 1)))} 0'.encode(), (A.decode() + "".join(f" 3 {v} -1000000000000" for v in range(1, n + 1)) + "\n").encode())
     o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + long); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}), o.stat().st_size), (LOST, 3))
     # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show.
     q = []

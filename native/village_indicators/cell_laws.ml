@@ -38,13 +38,13 @@ let rec (last_equal @ total) (v : value) (l : {l : value list | all_equal v l}) 
 let (ends_alike @ total) (v : value) (l : value list) : {u : unit | all_same v l === all_same (last_of v l) (v :: l)} = ghost_ (
   let w = last_of v l in same_all v l; same_all w (v :: l); all_equal_def w (v :: l); if all_equal v l then last_equal v l else ())
 
-let rec (last_is @ total) (l : word list) (p : {p : t | 0Z <= p}) (f : t) (xs : {xs : line list | lines_stand l p f xs}) (key : t) (j : {j : t | has_field f j}) :
+let rec (last_found @ total) (l : word list) (p : {p : t | 0Z <= p}) (f : t) (xs : {xs : line list | lines_stand l p f xs}) (key : t) (j : {j : t | has_field f j}) :
     {u : unit | let h = last_line l p f (how_many xs) key in match found key j xs with [] -> h = -1Z | v :: r -> 0Z <= h && holds l f j h (last_of v r)} =
   lines_stand_def l p f xs; how_many_def xs; last_line_def l p f (how_many xs) key; found_def key j xs;
   match xs with
   | [] -> ()
   | x :: rest ->
-    Refusal_laws.how_many_up rest; line_stands_def l p f x; line_holds l p f x j; last_is l (behind_line l p f) f rest key j;
+    Refusal_laws.how_many_up rest; line_stands_def l p f x; line_holds l p f x j; last_found l (behind_line l p f) f rest key j;
     (match found key j rest with [] -> last_of_def (field x.fields j) [] | w :: r -> last_of_def (field x.fields j) (w :: r))
 let rec (others_are @ total) (l : word list) (p : t) (f : t) (xs : {xs : line list | lines_stand l p f xs}) (key : t) (j : {j : t | has_field f j}) (h : t) (w : {w : value | holds l f j h w}) :
     {u : unit | some_other l p f (how_many xs) key j h === not (all_same w (found key j xs))} =
@@ -66,7 +66,7 @@ let (cell_told @ total) (v : view) (layer : {x : layer | layer_stands v.l v.p v.
   match layer with
   | Absent -> ()
   | Lines xs ->
-    last_is v.l (v.p + 2Z) v.f xs v.key j;
+    last_found v.l (v.p + 2Z) v.f xs v.key j;
     (match found v.key j xs with
      | [] -> ()
      | w :: r -> let z = last_of w r in others_are v.l (v.p + 2Z) v.f xs v.key j (home v) z; ghost_ (ends_alike w r); same_all w r; ghost_ (if all_equal w r then last_equal w r else ()); holds_def v.l v.f j (home v) w)

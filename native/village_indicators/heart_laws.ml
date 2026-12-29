@@ -34,7 +34,7 @@ let rec (knowns_told @ total) (l : t list) : {u : unit | 0Z <= knowns l} = known
 
 (* {1 Section 3} *)
 
-let[@def] sort_of (what : t) : sort = if what = 1Z || what = 2Z then Distances else if what = 3Z then Animals else People
+let[@def] sort_of (what : t) : topic = if what = 1Z || what = 2Z then Distances else if what = 3Z then Animals else People
 (* The figure of a village is not below 0, so it is not M. *)
 let (village_honest @ total) (what : t) (of_ : t) (layer : {l : layer | layer_right (sort_of what) l}) (v : t) : {u : unit | let f = of_village what of_ layer v in honest f && (f.reason <> 0Z || 0Z <= f.v)} =
   let sort = sort_of what in sort_of_def what; of_village_def what of_ layer v; number_right sort layer v 0Z; number_right sort layer v 1Z; number_right sort layer v 2Z; number_right sort layer v 3Z;

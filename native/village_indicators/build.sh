@@ -5,19 +5,18 @@
 #   VOX          another compiler, which needs OTHER_VOX=1 when its checksum is not the known one; the last line then says so
 #   PYTHON       another interpreter, which needs OTHER_VOX=1 too
 # It takes no words. When it finds a setting of the caller's besides these, HOME and TMPDIR, or another PATH than its own, it runs itself again without
-# them. Its PATH has the folders of the system and, as the last, that of z3. [-p] keeps bash from reading BASH_ENV and from taking functions out of the
-# settings. Called as "bash build.sh" it has read both when it comes here. In posix mode [unset] is that of bash all the same, and it takes away the
-# functions that stand for what is used up to [exec].
+# them. [-p] keeps bash from reading BASH_ENV and from taking functions out of the settings. Called as "bash build.sh" it has read both when it comes
+# here. In posix mode [unset] is that of bash all the same, and it takes away the functions that stand for what is used up to [exec].
 POSIXLY_CORRECT=1; \unset -f unset set exec exit unalias; unset POSIXLY_CORRECT; set +o posix; unalias -a
-unset -f echo command [ builtin /usr/bin/env /usr/bin/sed /usr/bin/grep /usr/bin/dirname
+unset -f echo command export [ builtin /usr/bin/env /usr/bin/sed /usr/bin/grep; unset CDPATH
+path=/opt/homebrew/bin:/usr/bin:/bin; [ "$PATH" = $path ] && same=1 || same=; export PATH=$path
 [ $# = 0 ] || { echo "build.sh takes no words"; exit 1; }
-case "$HOME$TMPDIR$PATH$VOX$PYTHON$ONLY$OTHER_VOX" in *$'\n'*) echo "a setting of build.sh has a line feed"; exit 1 ;; esac
-z3=$(command -v z3 || echo /usr/bin/z3); path="/usr/bin:/bin:/usr/sbin:/sbin:$(/usr/bin/dirname "$z3")"
+case "$HOME$TMPDIR$VOX$PYTHON$ONLY$OTHER_VOX" in *$'\n'*) echo "a setting of build.sh has a line feed"; exit 1 ;; esac
 strange=$(/usr/bin/env | /usr/bin/sed 's/=.*//' | /usr/bin/grep -v -x -E 'HOME|TMPDIR|PATH|VOX|PYTHON|ONLY|OTHER_VOX|PWD|OLDPWD|SHLVL|_|__CF_USER_TEXT_ENCODING')
-if [ -n "$strange" ] || [ "$PATH" != "$path" ]; then
-  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH="$path" VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
+if [ -n "$strange" ] || [ -z "$same" ]; then
+  exec /usr/bin/env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" PATH=$path VOX="$VOX" PYTHON="$PYTHON" ONLY="$ONLY" OTHER_VOX="$OTHER_VOX" /bin/bash -p "$0"
 fi
-set -e; cd "$(dirname "$0")/.."; mkdir -p build/village_indicators; native=$PWD; out=$native/build/village_indicators; vox=$native/../.tools/vox
+set -e; cd "$(dirname "$0")/.."; native=$PWD; out=$native/build/village_indicators; vox=$native/../.tools/vox
 export VOX=${VOX:-$vox/_install/bin/ocamlopt} PYTHONDONTWRITEBYTECODE=1
 # Who checks the proofs: a script in the place of the compiler or of the solver could accept everything. These are the compiler, the script that calls
 # it with the two extensions, and the solver, which the compiler looks for by its name.
@@ -40,14 +39,34 @@ finish() { [ -z "$other" ] || echo "checked by another compiler, solver or inter
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec cell_spec rule_spec question_spec text_spec tree sort index scan writing program text_laws plain place_laws refusal_laws cell_laws row_laws village_laws feature_laws height_laws panchayat_laws answer_laws heart_laws whole_laws unique_laws same_laws"
 [ "$(tr '\n' ' ' < village_indicators/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
-steps=$("$python" -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
+steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/village_indicators/'; grep '^zones/' village_indicators/order.txt | sed 's#.*#^native/&\\.ml:#')
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
+# The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
+# another one, as a compiled file does for the source of a test.
+known=$(for m in $(grep -v / village_indicators/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
+strange=$(ls -A village_indicators | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
+for f in village_indicators zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#village_indicators/#' village_indicators/order.txt) village_indicators/run.ml village_indicators/{marks,model,examples,effects,runner_test}.py; do
+  [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
+# In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
+# short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
+twice=$(sed 's#.*/##' village_indicators/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
+library=$("$VOX" -where)
+for m in $(cat village_indicators/order.txt) run contract words letters premises; do
+  b=${m##*/}; [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ] || { echo "$b has the name of a module of the compiler"; exit 1; }; done
+for m in $(grep -v / village_indicators/order.txt) run; do f=village_indicators/$m.ml
+  if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $f | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
+  if sed 's/^open [A-Z][a-z_]*$//' $f | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
+  if sed -E 's/\[@(def|def transparent|@inductive)\]|\[@@decreases //g' $f | grep -nE '\[@|\[$|\[%|\{%'; then echo "a file of the proof has an attribute that is not known: $m"; exit 1; fi; done
+# What an allowed step says rests on the types in front of it, so the files that come from native/zones have a checksum too.
+shared_sum=$(for m in $(grep '^zones/' village_indicators/order.txt); do cat $m.ml; done | shasum -a 256)
+[ "${shared_sum%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_indicators/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
-# A file from another build, a source or a compiled one, could stand for one that is gone.
-rm -f build/village_indicators/*.cm* build/village_indicators/*.o build/village_indicators/*.ml build/village_indicators/*.mli build/village_indicators/village_indicators
+# The folder of the build is made new: a file from another build could stand for one that is gone.
+[ ! -L build ] && [ ! -L "$out" ] || { echo "the folder of the build is a link"; exit 1; }
+rm -rf "$out"; mkdir -p "$out"
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every input the lines that the program
 # gives, one after the other until there is none, are those of the definition; each is right by the second statement for the line of the input
 # in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. Then section 2: that a missing
@@ -147,21 +166,67 @@ let (sizes_are @ total) (x : Cell_spec.line) (l : Cell_spec.line list) (v : Cell
 (* Section 1: the range of a known number in each layer. In a layer of features field 0 is [full], and the others the sector, from 1 to S. M is in each range,
    but [full] is never M. *)
 let (ranges_are @ total) (s : Bigint.t) (j : Bigint.t) (v : Bigint.t) :
-    {u : unit | let from (low : Bigint.t) (high : Bigint.t) = Bigint.( <= ) low v && Bigint.( <= ) v high in let right (k : Question_spec.sort) = Question_spec.value_right k j (Cell_spec.Num v) in let blank (k : Question_spec.sort) = Question_spec.value_right k j Cell_spec.Blank in
+    {u : unit | let from (low : Bigint.t) (high : Bigint.t) = Bigint.( <= ) low v && Bigint.( <= ) v high in let right (k : Question_spec.topic) = Question_spec.value_right k j (Cell_spec.Num v) in let blank (k : Question_spec.topic) = Question_spec.value_right k j Cell_spec.Blank in
       right Question_spec.Lists && right Question_spec.Distances === from 0Z 100_000_000Z && right Question_spec.Animals === from 0Z 10_000_000Z && right Question_spec.People === from 0Z 10_000Z
       && right (Question_spec.Kinds s) === (if Bigint.( = ) j 0Z then from 0Z 1Z else from 1Z s) && right Question_spec.Height === from (-1_000_000Z) 10_000_000Z && right Question_spec.Areas === from 0Z 10_000_000_000_000Z
       && blank Question_spec.Lists && blank Question_spec.Distances && blank Question_spec.Animals && blank Question_spec.People && blank Question_spec.Height && blank Question_spec.Areas && blank (Question_spec.Kinds s) === Bigint.( <> ) j 0Z} =
   Question_spec.from_to_def 0Z v 100_000_000Z; Question_spec.from_to_def 0Z v 10_000_000Z; Question_spec.from_to_def 0Z v 10_000Z; Question_spec.from_to_def 0Z v 1Z; Question_spec.from_to_def 1Z v s; Question_spec.from_to_def (-1_000_000Z) v 10_000_000Z; Question_spec.from_to_def 0Z v 10_000_000_000_000Z;
   Question_spec.value_right_def Question_spec.Lists j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.Lists j Cell_spec.Blank; Question_spec.value_right_def Question_spec.Distances j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.Distances j Cell_spec.Blank; Question_spec.value_right_def Question_spec.Animals j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.Animals j Cell_spec.Blank; Question_spec.value_right_def Question_spec.People j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.People j Cell_spec.Blank; Question_spec.value_right_def (Question_spec.Kinds s) j (Cell_spec.Num v); Question_spec.value_right_def (Question_spec.Kinds s) j Cell_spec.Blank; Question_spec.value_right_def Question_spec.Height j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.Height j Cell_spec.Blank; Question_spec.value_right_def Question_spec.Areas j (Cell_spec.Num v); Question_spec.value_right_def Question_spec.Areas j Cell_spec.Blank
 (* Each line and each field is held to its range, wherever it stands, and a key is 1 or more. *)
-let (ranges_hold @ total) (k : Question_spec.sort) (j : Bigint.t) (x : Cell_spec.line) (l : Cell_spec.line list) (c : Cell_spec.value) (f : Cell_spec.value list) :
+let (ranges_hold @ total) (k : Question_spec.topic) (j : Bigint.t) (x : Cell_spec.line) (l : Cell_spec.line list) (c : Cell_spec.value) (f : Cell_spec.value list) :
     {u : unit | Question_spec.layer_right k (Cell_spec.Lines l) === Question_spec.lines_right k l && Question_spec.lines_right k (x :: l) === (not x.Cell_spec.odd && Bigint.( <= ) 1Z x.Cell_spec.key && Question_spec.values_right k 0Z x.Cell_spec.fields && Question_spec.lines_right k l)
       && Question_spec.values_right k j (c :: f) === (Question_spec.value_right k j c && Question_spec.values_right k (Bigint.( + ) j 1Z) f)} =
   Question_spec.layer_right_def k (Cell_spec.Lines l); Question_spec.lines_right_def k (x :: l); Question_spec.values_right_def k j (c :: f)
+(* {1 The types}  A type could carry a condition, and then a law about all its things would be about the few that it leaves. A thing of each type that a law
+   ranges over can be made from any parts, and those with several forms have no others than these. *)
+let (any_characters @ total) (l : char iarray) : {r : Text_spec.characters | r === l} = l
+let (any_text @ total) (l : int list) : {r : Text_spec.text | r === l} = l
+let (any_word @ total) (v : Bigint.t option) : {r : Question_spec.word | r === v} = v
+let (any_value @ total) (v : Bigint.t) (l : Bigint.t list) : Cell_spec.value list = [ Cell_spec.Blank; Cell_spec.Num v; Cell_spec.Entries l ]
+let (forms_of_values @ total) (v : Cell_spec.value) : int = match v with Cell_spec.Blank -> 0 | Cell_spec.Num _ -> 1 | Cell_spec.Entries _ -> 2
+let (any_line @ total) (key : Bigint.t) (fields : Cell_spec.value list) (odd : bool) : {r : Cell_spec.line | r.Cell_spec.key = key && r.Cell_spec.fields === fields && r.Cell_spec.odd = odd} = { Cell_spec.key; fields; odd }
+let (any_layer @ total) (l : Cell_spec.line list) : Cell_spec.layer list = [ Cell_spec.Absent; Cell_spec.Lines l ]
+let (forms_of_layers @ total) (l : Cell_spec.layer) : int = match l with Cell_spec.Absent -> 0 | Cell_spec.Lines _ -> 1
+let (any_cell @ total) (value : Cell_spec.value) (why : Bigint.t) : {r : Cell_spec.cell | r.Cell_spec.value === value && r.Cell_spec.why = why} = { Cell_spec.value; why }
+let (any_figure @ total) (v : Bigint.t) (reason : Bigint.t) : {r : Cell_spec.figure | r.Cell_spec.v = v && r.Cell_spec.reason = reason} = { Cell_spec.v; reason }
+let (any_spot @ total) (lo : Cell_spec.cell) (hi : Cell_spec.cell) (mean : Cell_spec.cell) (area : Cell_spec.cell) :
+    {r : Rule_spec.spot | r.Rule_spec.lo === lo && r.Rule_spec.hi === hi && r.Rule_spec.mean === mean && r.Rule_spec.area === area} = { Rule_spec.lo; hi; mean; area }
+let (any_row @ total) (kind : Bigint.t) (village : Bigint.t) (gp : Bigint.t) :
+    {r : Rule_spec.row | r.Rule_spec.kind = kind && r.Rule_spec.at.Rule_spec.village = village && r.Rule_spec.at.Rule_spec.gp = gp} = { Rule_spec.kind; at = { Rule_spec.village; gp } }
+let (any_pair @ total) (village : Bigint.t) (gp : Bigint.t) : {r : Rule_spec.pair | r.Rule_spec.village = village && r.Rule_spec.gp = gp} = { Rule_spec.village; gp }
+let (any_section_3 @ total) (of_ : Bigint.t) (over : Bigint.t) (gaps : Bigint.t) (w : Bigint.t) (asked : Bigint.t list) (lists : Cell_spec.layer) (distances : Cell_spec.layer) (animals : Cell_spec.layer) (people : Cell_spec.layer) :
+    {r : Question_spec.section_3 | r.Question_spec.of_ = of_ && r.Question_spec.over = over && r.Question_spec.gaps = gaps && r.Question_spec.w = w && r.Question_spec.asked === asked && r.Question_spec.lists === lists && r.Question_spec.distances === distances
+      && r.Question_spec.animals === animals && r.Question_spec.people === people} = { Question_spec.of_; over; gaps; w; asked; lists; distances; animals; people }
+let (any_section_4 @ total) (s : Bigint.t) (w : Bigint.t) (odd_w : bool) (layer : Cell_spec.layer) :
+    {r : Question_spec.section_4 | r.Question_spec.s = s && r.Question_spec.w = w && r.Question_spec.odd_w = odd_w && r.Question_spec.layer === layer} = { Question_spec.s; w; odd_w; layer }
+let (any_section_5 @ total) (gaps : Bigint.t) (weigh : Bigint.t) (w : Bigint.t) (odd_w : bool) (heights : Cell_spec.layer) (areas : Cell_spec.layer) :
+    {r : Question_spec.section_5 | r.Question_spec.gaps = gaps && r.Question_spec.weigh = weigh && r.Question_spec.w = w && r.Question_spec.odd_w = odd_w && r.Question_spec.heights === heights && r.Question_spec.areas === areas} =
+  { Question_spec.gaps; weigh; w; odd_w; heights; areas }
+let (any_section_6 @ total) (ours : Bigint.t list) (odd : bool) (source : Cell_spec.line list) :
+    {r : Question_spec.section_6 | r.Question_spec.ours === ours && r.Question_spec.odd = odd && r.Question_spec.source === source} = { Question_spec.ours; odd; source }
+let (any_question @ total) (a : Question_spec.section_3) (b : Question_spec.section_4) (c : Question_spec.section_5) (d : Question_spec.section_6) : Question_spec.question list =
+  [ Question_spec.Villages a; Question_spec.Features b; Question_spec.Heights c; Question_spec.Panchayats d ]
+let (forms_of_questions @ total) (q : Question_spec.question) : int = match q with Question_spec.Villages _ -> 3 | Question_spec.Features _ -> 4 | Question_spec.Heights _ -> 5 | Question_spec.Panchayats _ -> 6
+let (any_topic @ total) (s : Bigint.t) : Question_spec.topic list = [ Question_spec.Lists; Question_spec.Distances; Question_spec.Animals; Question_spec.People; Question_spec.Kinds s; Question_spec.Height; Question_spec.Areas ]
+let (forms_of_topics @ total) (k : Question_spec.topic) : int =
+  match k with Question_spec.Lists -> 1 | Question_spec.Distances -> 2 | Question_spec.Animals -> 3 | Question_spec.People -> 4 | Question_spec.Kinds _ -> 5 | Question_spec.Height -> 6 | Question_spec.Areas -> 7
+let (any_split @ total) (a : Bigint.t option list) (b : Bigint.t option list) (x : Cell_spec.line) (l : Cell_spec.line list) (y : Cell_spec.layer) :
+    Question_spec.split list * Question_spec.line_read list * Question_spec.lines_read list * Question_spec.layer_read list =
+  ([ Question_spec.Split (a, b); Question_spec.Short ], [ Question_spec.Line (x, b); Question_spec.No_line ], [ Question_spec.Lines_of (l, b); Question_spec.No_lines ], [ Question_spec.Layer (y, b); Question_spec.No_layer ])
+let (forms_of_splits @ total) (a : Question_spec.split) (b : Question_spec.line_read) (c : Question_spec.lines_read) (d : Question_spec.layer_read) : bool list =
+  [ (match a with Question_spec.Split (_, _) -> true | Question_spec.Short -> false); (match b with Question_spec.Line (_, _) -> true | Question_spec.No_line -> false);
+    (match c with Question_spec.Lines_of (_, _) -> true | Question_spec.No_lines -> false); (match d with Question_spec.Layer (_, _) -> true | Question_spec.No_layer -> false) ]
+let (any_view @ total) (l : Bigint.t option list) (p : Bigint.t) (f : Bigint.t) (key : Bigint.t) : {r : Plain.view | r.Plain.l === l && r.Plain.p = p && r.Plain.f = f && r.Plain.key = key} = { Plain.l; p; f; key }
+let (any_triple @ total) (k : Bigint.t) (v : Bigint.t) (g : Bigint.t) : {r : Plain.triple | r.Plain.k = k && r.Plain.v = v && r.Plain.g = g} = { Plain.k; v; g }
+let (any_sort @ total) (d : Bigint.t) : Text_laws.sort list = [ Text_laws.Between; Text_laws.Feed; Text_laws.Minus; Text_laws.Digit d; Text_laws.Other ]
+let (forms_of_sorts @ total) (s : Text_laws.sort) : int = match s with Text_laws.Between -> 0 | Text_laws.Feed -> 1 | Text_laws.Minus -> 2 | Text_laws.Digit _ -> 3 | Text_laws.Other -> 4
+let (any_place @ total) (from : int) : {r : Program.place | r.Program.from = from} = { Program.from }
+let (any_step @ total) (t : Text_spec.text) (p : Program.place) : Program.step list = [ Program.Done; Program.Line (t, p) ]
+let (forms_of_steps @ total) (s : Program.step) : int = match s with Program.Done -> 0 | Program.Line (_, _) -> 1
 END
-# What each word of the second statement and of the definition means, as an equation: plain.ml, the words of text_laws.ml, whole_laws.ml and heart_laws.ml,
-# and cell_spec.ml, rule_spec.ml, question_spec.ml and text_spec.ml. So a word that says less, or that says something else in the definition and in the
-# second statement alike, ends the build. Only Bigint of the library of OCaml is opened, for its signs.
+# What each word of the second statement and of the definition means, as an equation: plain.ml, whole_laws.ml, heart_laws.ml, cell_spec.ml, rule_spec.ml and
+# question_spec.ml, and in letters.ml the words about characters, which are numbers of the machine: text_spec.ml, program.ml and text_laws.ml. So a word that
+# says less, or that says something else in the definition and in the second statement alike, ends the build. Only Bigint of the library of OCaml is opened.
 cat > build/village_indicators/words.ml <<'END'
 open Bigint
 (* Plain: the numbers of a line and of its answer. *)
@@ -544,7 +609,7 @@ let (values_short_is @ total) (l : Cell_spec.value list) : {u : unit | Question_
 let (lines_short_is @ total) (l : Cell_spec.line list) : {u : unit | Question_spec.lines_short l === (match l with [] -> true | x :: rest -> Question_spec.values_short x.fields && Question_spec.lines_short rest)} = Question_spec.lines_short_def l
 let (how_many_is @ total) (l : Cell_spec.line list) : {u : unit | Question_spec.how_many l === (match l with [] -> 0Z | _ :: rest -> 1Z + Question_spec.how_many rest)} = Question_spec.how_many_def l
 let (layer_small_is @ total) (l : Cell_spec.layer) : {u : unit | Question_spec.layer_small l === (match l with Cell_spec.Absent -> true | Cell_spec.Lines l -> Question_spec.how_many l <= 10_000_000Z && Question_spec.lines_short l)} = Question_spec.layer_small_def l
-let (value_right_is @ total) (sort : Question_spec.sort) (j : t) (v : Cell_spec.value) : {u : unit | Question_spec.value_right sort j v === (match v with
+let (value_right_is @ total) (sort : Question_spec.topic) (j : t) (v : Cell_spec.value) : {u : unit | Question_spec.value_right sort j v === (match v with
       | Cell_spec.Blank -> (match sort with Question_spec.Kinds _ -> j <> 0Z | _ -> true)                      
       | Cell_spec.Entries _ -> true
       | Cell_spec.Num v ->
@@ -556,9 +621,9 @@ let (value_right_is @ total) (sort : Question_spec.sort) (j : t) (v : Cell_spec.
       | Question_spec.Kinds s -> if j = 0Z then Question_spec.from_to 0Z v 1Z else Question_spec.from_to 1Z v s              
       | Question_spec.Height -> Question_spec.from_to (-1_000_000Z) v 10_000_000Z                              
       | Question_spec.Areas -> Question_spec.from_to 0Z v 10_000_000_000_000Z))} = Question_spec.value_right_def sort j v
-let (values_right_is @ total) (sort : Question_spec.sort) (j : t) (l : Cell_spec.value list) : {u : unit | Question_spec.values_right sort j l === (match l with [] -> true | v :: rest -> Question_spec.value_right sort j v && Question_spec.values_right sort (j + 1Z) rest)} = Question_spec.values_right_def sort j l
-let (lines_right_is @ total) (sort : Question_spec.sort) (l : Cell_spec.line list) : {u : unit | Question_spec.lines_right sort l === (match l with [] -> true | x :: rest -> not x.odd && 1Z <= x.key && Question_spec.values_right sort 0Z x.fields && Question_spec.lines_right sort rest)} = Question_spec.lines_right_def sort l
-let (layer_right_is @ total) (sort : Question_spec.sort) (l : Cell_spec.layer) : {u : unit | Question_spec.layer_right sort l === (match l with Cell_spec.Absent -> true | Cell_spec.Lines l -> Question_spec.lines_right sort l)} = Question_spec.layer_right_def sort l
+let (values_right_is @ total) (sort : Question_spec.topic) (j : t) (l : Cell_spec.value list) : {u : unit | Question_spec.values_right sort j l === (match l with [] -> true | v :: rest -> Question_spec.value_right sort j v && Question_spec.values_right sort (j + 1Z) rest)} = Question_spec.values_right_def sort j l
+let (lines_right_is @ total) (sort : Question_spec.topic) (l : Cell_spec.line list) : {u : unit | Question_spec.lines_right sort l === (match l with [] -> true | x :: rest -> not x.odd && 1Z <= x.key && Question_spec.values_right sort 0Z x.fields && Question_spec.lines_right sort rest)} = Question_spec.lines_right_def sort l
+let (layer_right_is @ total) (sort : Question_spec.topic) (l : Cell_spec.layer) : {u : unit | Question_spec.layer_right sort l === (match l with Cell_spec.Absent -> true | Cell_spec.Lines l -> Question_spec.lines_right sort l)} = Question_spec.layer_right_def sort l
 let (none_odd_is @ total) (l : Cell_spec.line list) : {u : unit | Question_spec.none_odd l === (match l with [] -> true | x :: rest -> not x.odd && Question_spec.none_odd rest)} = Question_spec.none_odd_def l
 let (refusal_is @ total) (q : Question_spec.question) : {u : unit | Question_spec.refusal q === (match q with
       | Question_spec.Villages v ->
@@ -588,7 +653,6 @@ let (answer_is @ total) (q : Question_spec.question) : {u : unit | Question_spec
       | Question_spec.Panchayats p -> Rule_spec.panchayats p.ours p.source)} = Question_spec.answer_def q
 let (reply_is @ total) (l : Question_spec.word list) : {u : unit | Question_spec.reply l === (match Question_spec.read l with None -> [ 2Z ] | Some q -> let why = Question_spec.refusal q in if why <> 0Z then [ why ] else 0Z :: Question_spec.answer q)} = Question_spec.reply_def l
 END
-# The same for characters, which are numbers of the machine.
 cat > build/village_indicators/letters.ml <<'END'
 let (at_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.at b i === (match Vox_iarray.at b i with Some c -> Maps_spec.code_of c | None -> -1)} = Text_spec.at_def b i
 let (line_end_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.line_end b i === (if 0 <= i && i < Iarray.length b && Text_spec.at b i <> 10 then Text_spec.line_end b (i + 1) else i)} = Text_spec.line_end_def b i
@@ -613,6 +677,7 @@ let (line_text_is @ total) (l : Bigint.t list) : {u : unit | Text_spec.line_text
 let (answer_line_is @ total) (t : Text_spec.text) : {u : unit | Text_spec.answer_line t === (Text_spec.line_text (Question_spec.reply (Text_spec.words_of (Text_spec.cut t))))} = Text_spec.answer_line_def t
 let (answers_is @ total) (l : Text_spec.text list) : {u : unit | Text_spec.answers l === (match l with [] -> [] | t :: later -> Text_spec.answer_line t :: Text_spec.answers later)} = Text_spec.answers_def l
 let (output_is @ total) (b : Text_spec.characters) : {u : unit | Text_spec.output b === (Text_spec.answers (Text_spec.lines_from b 0))} = Text_spec.output_def b
+let (is_place_is @ total) (b : Text_spec.characters) (i : int) : {u : unit | Program.is_place b i === (0 <= i && i <= Iarray.length b)} = ()
 let (sort_of_is @ total) (c : int) : {u : unit | Text_laws.sort_of c === (match c with
       | 32 | 9 | 13 -> Text_laws.Between | 10 -> Text_laws.Feed | 45 -> Text_laws.Minus
       | 48 -> Text_laws.Digit 0Z | 49 -> Text_laws.Digit 1Z | 50 -> Text_laws.Digit 2Z | 51 -> Text_laws.Digit 3Z | 52 -> Text_laws.Digit 4Z | 53 -> Text_laws.Digit 5Z | 54 -> Text_laws.Digit 6Z | 55 -> Text_laws.Digit 7Z | 56 -> Text_laws.Digit 8Z | 57 -> Text_laws.Digit 9Z
@@ -656,27 +721,95 @@ let (bare_is @ total) (t : Text_spec.text) : {u : unit | Text_laws.bare t === (m
 let (one_line_is @ total) (t : Text_spec.text) : {u : unit | Text_laws.one_line t === (match t with [] -> false | c :: later -> (match later with [] -> c = 10 | _ -> c <> 10 && Text_laws.one_line later))} = Text_laws.one_line_def t
 let (is_line_of_is @ total) (l : Bigint.t list) (out : Text_spec.text) : {u : unit | Text_laws.is_line_of l out === ((Text_laws.neat 0 out && Text_laws.one_line out && Text_laws.said (Text_spec.cut (Text_laws.bare out)) === Text_laws.whole l))} = Text_laws.is_line_of_def l out
 END
-# A law for inputs that do not exist says nothing. Here is one input for each condition that a law above has.
+# A law for inputs that do not exist, or for few, says little. Here are inputs of any size that meet the conditions of the laws above.
 cat > build/village_indicators/premises.ml <<'END'
-let (met_3 @ total) (u : unit) : {r : Bigint.t option list * Question_spec.section_3 | let (l, s) = r in Question_spec.read l === Some (Question_spec.Villages s) && Bigint.( = ) (Question_spec.refusal (Question_spec.Villages s)) 0Z} =
-  let open Question_spec in
-  let l4 = [ Some 0Z ] in let l3 = Some 0Z :: l4 in let l2 = Some 0Z :: l3 in let l1 = Some 0Z :: l2 in let l0 = Some 1Z :: l1 in let all = Some 0Z :: Some 0Z :: Some 0Z :: Some 1Z :: Some 1Z :: l0 in let l = Some 3Z :: all in
-  let no = Cell_spec.Absent in let s = { of_ = 0Z; over = 0Z; gaps = 0Z; w = 1Z; asked = [ 1Z ]; lists = no; distances = no; animals = no; people = no } in
-  ghost_ (read_def l; read_villages_def all; split_def 1Z l0; split_def 0Z l1; layer_of_def (-1Z) l1; layer_of_def 4Z l2; layer_of_def 2Z l3; last_layer_def 1Z l4; layer_of_def 1Z l4; number_def (Some 0Z); number_def (Some 1Z); numbers_def [ Some 1Z ]; numbers_def [];
-    refusal_def (Villages s); zero_or_one_def 0Z; all_from_to_def 1Z 1Z [ 1Z ]; all_from_to_def 1Z 1Z []; from_to_def 1Z 1Z 1Z; layer_small_def no; layer_right_def Lists no; layer_right_def Distances no; layer_right_def Animals no; layer_right_def People no);
-  (l, s)
-let (met_4 @ total) (u : unit) : {r : Bigint.t option list * Question_spec.section_4 | let (l, s) = r in Question_spec.read l === Some (Question_spec.Features s) && Bigint.( = ) (Question_spec.refusal (Question_spec.Features s)) 0Z} =
-  let open Question_spec in let l1 = [ Some 0Z ] in let all = Some 0Z :: Some 1Z :: l1 in let l = Some 4Z :: all in let no = Cell_spec.Absent in let s = { s = 0Z; w = 1Z; odd_w = false; layer = no } in
-  ghost_ (read_def l; read_features_def all; last_layer_def 2Z l1; layer_of_def 2Z l1; number_def (Some 0Z); number_def (Some 1Z); is_odd_def (Some 1Z); refusal_def (Features s); from_to_def 0Z 0Z 1_000Z; from_to_def 1Z 1Z 100_000Z; layer_small_def no; layer_right_def (Kinds 0Z) no);
-  (l, s)
-let (met_5 @ total) (u : unit) : {r : Bigint.t option list * Question_spec.section_5 | let (l, s) = r in Question_spec.read l === Some (Question_spec.Heights s) && Bigint.( = ) (Question_spec.refusal (Question_spec.Heights s)) 0Z} =
-  let open Question_spec in let l2 = [ Some 0Z ] in let l1 = Some 0Z :: l2 in let all = Some 0Z :: Some 1Z :: Some 1Z :: l1 in let l = Some 5Z :: all in let no = Cell_spec.Absent in let s = { gaps = 0Z; weigh = 1Z; w = 1Z; odd_w = false; heights = no; areas = no } in
-  ghost_ (read_def l; read_heights_def all; layer_of_def 3Z l1; last_layer_def 1Z l2; layer_of_def 1Z l2; number_def (Some 0Z); number_def (Some 1Z); is_odd_def (Some 1Z); refusal_def (Heights s); zero_or_one_def 0Z; zero_or_one_def 1Z; from_to_def 1Z 1Z 100_000Z; layer_small_def no; layer_right_def Height no; layer_right_def Areas no);
-  (l, s)
-let (met_6 @ total) (u : unit) : {r : Bigint.t option list * Question_spec.section_6 | let (l, s) = r in Question_spec.read l === Some (Question_spec.Panchayats s) && Bigint.( = ) (Question_spec.refusal (Question_spec.Panchayats s)) 0Z} =
-  let open Question_spec in let l1 = [ Some 0Z ] in let all = Some 0Z :: l1 in let l = Some 6Z :: all in let s = { ours = []; odd = false; source = [] } in
-  ghost_ (read_def l; read_panchayats_def all; split_def 0Z l1; lines_of_def 1Z 0Z []; numbers_def []; some_odd_def []; refusal_def (Panchayats s); Cell_spec.length_def []; how_many_def []; none_odd_def []);
-  (l, s)
+open Bigint
+open Cell_spec
+open Question_spec
+(* Accepted questions of any size, up to the limits of the rule: any number of lines in each layer, entries in each list, watersheds and watersheds that are
+   asked for. All their numbers are 1. *)
+let[@def] rec ones (n : t) : t list = if n <= 0Z then [] else 1Z :: ones (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+let[@def] rec one_values (n : t) : value list = if n <= 0Z then [] else Num 1Z :: one_values (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+(* The words of [n] ones, and then the others. *)
+let[@def] rec one_words (n : t) (rest : word list) : word list = if n <= 0Z then rest else Some 1Z :: one_words (n - 1Z) rest
+[@@decreases if n < 0Z then 0Z else n]
+let rec (ones_read @ total) (n : {n : t | 0Z <= n}) (rest : word list) :
+    {u : unit | split n (one_words n rest) === Split (one_words n [], rest) && numbers (one_words n []) === ones n && values_of (one_words n []) === one_values n && not (some_odd (one_words n [])) && length (ones n) = n} =
+  let a = one_words n [] in split_def n (one_words n rest); one_words_def n rest; one_words_def n []; numbers_def a; values_of_def a; some_odd_def a; ones_def n; one_values_def n; length_def (ones n);
+  number_def (Some 1Z); value_of_def (Some 1Z); is_odd_def (Some 1Z); if n = 0Z then () else ones_read (n - 1Z) rest
+[@@decreases n]
+let rec (ones_asked @ total) (w : {w : t | 1Z <= w}) (n : t) : {u : unit | all_from_to 1Z w (ones n)} = ones_def n; all_from_to_def 1Z w (ones n); from_to_def 1Z 1Z w; if n <= 0Z then () else ones_asked w (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+let rec (ones_right @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s | _ -> true}) (j : t) (f : t) : {u : unit | values_right k j (one_values f) && values_short (one_values f)} =
+  one_values_def f; values_right_def k j (one_values f); values_short_def (one_values f); value_right_def k j (Num 1Z); value_short_def (Num 1Z);
+  from_to_def 0Z 1Z 100_000_000Z; from_to_def 0Z 1Z 10_000_000Z; from_to_def 0Z 1Z 10_000Z; from_to_def 0Z 1Z 1Z; from_to_def (-1_000_000Z) 1Z 10_000_000Z; from_to_def 0Z 1Z 10_000_000_000_000Z; (match k with Kinds s -> from_to_def 1Z 1Z s | _ -> ());
+  if f <= 0Z then () else ones_right k (j + 1Z) (f - 1Z)
+[@@decreases if f < 0Z then 0Z else f]
+
+(* A line with key 1: [f] numbers, or with an [f] below 0 a list of [e] entries. *)
+let[@def] one_line (f : t) (e : t) : line = { key = 1Z; fields = (if f < 0Z then [ Entries (ones e) ] else one_values f); odd = false }
+let[@def] line_words (f : t) (e : t) (rest : word list) : word list = Some 1Z :: (if f < 0Z then Some e :: one_words e rest else one_words f rest)
+let (line_reads @ total) (f : t) (e : {e : t | 0Z <= e}) (rest : word list) : {u : unit | line_of f (line_words f e rest) === Line (one_line f e, rest)} =
+  line_words_def f e rest; one_line_def f e; line_of_def f (line_words f e rest); number_def (Some 1Z); is_odd_def (Some 1Z); if f < 0Z then ones_read e rest else ones_read f rest
+let[@def] rec same_lines (f : t) (e : t) (n : t) : line list = if n <= 0Z then [] else one_line f e :: same_lines f e (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+let[@def] rec lines_words (f : t) (e : t) (n : t) (rest : word list) : word list = if n <= 0Z then rest else line_words f e (lines_words f e (n - 1Z) rest)
+[@@decreases if n < 0Z then 0Z else n]
+let rec (lines_read @ total) (f : t) (e : {e : t | 0Z <= e}) (n : {n : t | 0Z <= n}) (rest : word list) : {u : unit | lines_of f n (lines_words f e n rest) === Lines_of (same_lines f e n, rest) && how_many (same_lines f e n) = n} =
+  same_lines_def f e n; lines_words_def f e n rest; lines_of_def f n (lines_words f e n rest); how_many_def (same_lines f e n);
+  if n = 0Z then () else begin lines_read f e (n - 1Z) rest; line_reads f e (lines_words f e (n - 1Z) rest) end
+[@@decreases n]
+let rec (lines_fine @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s | _ -> true}) (f : t) (e : {e : t | 0Z <= e && e <= 1_000Z}) (n : t) :
+    {u : unit | let l = same_lines f e n in lines_short l && lines_right k l && none_odd l} =
+  let l = same_lines f e n in same_lines_def f e n; lines_short_def l; lines_right_def k l; none_odd_def l; one_line_def f e; ones_right k 0Z f; ones_read e [];
+  let x = Entries (ones e) in values_short_def [ x ]; values_short_def []; value_short_def x; values_right_def k 0Z [ x ]; values_right_def k 1Z []; value_right_def k 0Z x;
+  if n <= 0Z then () else lines_fine k f e (n - 1Z)
+[@@decreases if n < 0Z then 0Z else n]
+
+(* A layer of [n] such lines. *)
+let[@def] layer_words (f : t) (e : t) (n : t) (rest : word list) : word list = Some 1Z :: Some n :: lines_words f e n rest
+let[@def] same_layer (f : t) (e : t) (n : t) : layer = Lines (same_lines f e n)
+let (layer_reads @ total) (k : {k : topic | match k with Kinds s -> 1Z <= s | _ -> true}) (f : t) (e : {e : t | 0Z <= e && e <= 1_000Z}) (n : {n : t | 0Z <= n && n <= 10_000_000Z}) (rest : word list) :
+    {u : unit | let x = same_layer f e n in layer_of f (layer_words f e n rest) === Layer (x, rest) && layer_small x && layer_right k x && (match rest with [] -> last_layer f (layer_words f e n rest) === Some x | _ -> true)} =
+  layer_words_def f e n rest; same_layer_def f e n; layer_of_def f (layer_words f e n rest); lines_read f e n rest; lines_fine k f e n; layer_small_def (same_layer f e n); layer_right_def k (same_layer f e n); last_layer_def f (layer_words f e n rest)
+
+(* {1 The four sections} *)
+
+let[@def transparent] zero_or_1 (v : t) : bool = v = 0Z || v = 1Z
+let[@def transparent] most (n : t) : bool = 0Z <= n && n <= 10_000_000Z
+let[@def] words_3 (of_ : t) (over : t) (gaps : t) (w : t) (q : t) (e : t) (a : t) (b : t) (c : t) (d : t) : word list =
+  Some 3Z :: Some of_ :: Some over :: Some gaps :: Some w :: Some q :: one_words q (layer_words (-1Z) e a (layer_words 4Z 0Z b (layer_words 2Z 0Z c (layer_words 1Z 0Z d []))))
+let (met_3 @ total) (of_ : {v : t | zero_or_1 v}) (over : {v : t | zero_or_1 v}) (gaps : {v : t | zero_or_1 v}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (q : {q : t | 1Z <= q}) (e : {e : t | 0Z <= e && e <= 1_000Z})
+    (a : {n : t | most n}) (b : {n : t | most n}) (c : {n : t | most n}) (d : {n : t | most n}) :
+    {u : unit | let s = { of_; over; gaps; w; asked = ones q; lists = same_layer (-1Z) e a; distances = same_layer 4Z 0Z b; animals = same_layer 2Z 0Z c; people = same_layer 1Z 0Z d } in
+      read (words_3 of_ over gaps w q e a b c d) === Some (Villages s) && refusal (Villages s) = 0Z} =
+  let s = { of_; over; gaps; w; asked = ones q; lists = same_layer (-1Z) e a; distances = same_layer 4Z 0Z b; animals = same_layer 2Z 0Z c; people = same_layer 1Z 0Z d } in
+  let r4 = layer_words 1Z 0Z d [] in let r3 = layer_words 2Z 0Z c r4 in let r2 = layer_words 4Z 0Z b r3 in let r1 = layer_words (-1Z) e a r2 in
+  layer_reads People 1Z 0Z d []; layer_reads Animals 2Z 0Z c r4; layer_reads Distances 4Z 0Z b r3; layer_reads Lists (-1Z) e a r2; ones_read q r1; ones_asked w q;
+  let l = words_3 of_ over gaps w q e a b c d in words_3_def of_ over gaps w q e a b c d; read_def l; read_villages_def (Some of_ :: Some over :: Some gaps :: Some w :: Some q :: one_words q r1);
+  number_def (Some of_); number_def (Some over); number_def (Some gaps); number_def (Some w); refusal_def (Villages s); zero_or_one_def of_; zero_or_one_def over; zero_or_one_def gaps
+let[@def] words_4 (s : t) (w : t) (n : t) : word list = Some 4Z :: Some s :: Some w :: layer_words 2Z 0Z n []
+let (met_4 @ total) (s : {s : t | 1Z <= s && s <= 1_000Z}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (n : {n : t | most n}) :
+    {u : unit | let x = { s; w; odd_w = false; layer = same_layer 2Z 0Z n } in read (words_4 s w n) === Some (Features x) && refusal (Features x) = 0Z} =
+  let x = { s; w; odd_w = false; layer = same_layer 2Z 0Z n } in let r = layer_words 2Z 0Z n [] in
+  layer_reads (Kinds s) 2Z 0Z n []; words_4_def s w n; read_def (words_4 s w n); read_features_def (Some s :: Some w :: r); number_def (Some s); number_def (Some w); is_odd_def (Some w);
+  refusal_def (Features x); from_to_def 0Z s 1_000Z; from_to_def 1Z w 100_000Z
+let[@def] words_5 (gaps : t) (weigh : t) (w : t) (a : t) (b : t) : word list = Some 5Z :: Some gaps :: Some weigh :: Some w :: layer_words 3Z 0Z a (layer_words 1Z 0Z b [])
+let (met_5 @ total) (gaps : {v : t | zero_or_1 v}) (weigh : {v : t | zero_or_1 v}) (w : {w : t | 1Z <= w && w <= 100_000Z}) (a : {n : t | most n}) (b : {n : t | most n}) :
+    {u : unit | let x = { gaps; weigh; w; odd_w = false; heights = same_layer 3Z 0Z a; areas = same_layer 1Z 0Z b } in read (words_5 gaps weigh w a b) === Some (Heights x) && refusal (Heights x) = 0Z} =
+  let x = { gaps; weigh; w; odd_w = false; heights = same_layer 3Z 0Z a; areas = same_layer 1Z 0Z b } in let r = layer_words 1Z 0Z b [] in
+  layer_reads Areas 1Z 0Z b []; layer_reads Height 3Z 0Z a r; words_5_def gaps weigh w a b; read_def (words_5 gaps weigh w a b); read_heights_def (Some gaps :: Some weigh :: Some w :: layer_words 3Z 0Z a r);
+  number_def (Some gaps); number_def (Some weigh); number_def (Some w); is_odd_def (Some w); refusal_def (Heights x); zero_or_one_def gaps; zero_or_one_def weigh; from_to_def 1Z w 100_000Z
+let[@def] words_6 (n : t) (a : t) : word list = Some 6Z :: Some n :: one_words n (Some a :: lines_words 1Z 0Z a [])
+let (met_6 @ total) (n : {n : t | most n}) (a : {n : t | most n}) :
+    {u : unit | let x = { ours = ones n; odd = false; source = same_lines 1Z 0Z a } in read (words_6 n a) === Some (Panchayats x) && refusal (Panchayats x) = 0Z} =
+  let x = { ours = ones n; odd = false; source = same_lines 1Z 0Z a } in let r = Some a :: lines_words 1Z 0Z a [] in
+  ones_read n r; lines_read 1Z 0Z a []; lines_fine Lists 1Z 0Z a; words_6_def n a; read_def (words_6 n a); read_panchayats_def (Some n :: one_words n r); refusal_def (Panchayats x)
+(* What [contract] and [no_other] ask of the lines that are given out holds of those of the definition, for every input. *)
+let (met_right @ total) (s : string) : {u : unit | let b = Vox_string_view.contents s in let l = Text_spec.lines_from b 0 in Text_laws.cut_into b l && Whole_laws.all_right l (Text_spec.output b)} =
+  ghost_ (let b = Vox_string_view.contents s in Whole_laws.all_says_def b (Text_spec.lines_from b 0) (Whole_laws.everything s); Text_spec.output_def b)
 END
 voxc=$native/areas/voxc; own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
@@ -690,10 +823,11 @@ for m in $(cat village_indicators/order.txt); do
 done
 cp village_indicators/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I $native/village_indicators/marks.py "${own[@]}" $written -- "${shared[@]}"
+"$python" -I -B $native/village_indicators/marks.py "${own[@]}" $written -- "${shared[@]}"
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
+# Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.
 cmx=($(for m in $files; do [ "$m" = text_laws ] && break; echo "${m##*/}.cmx"; done))
 $voxc $strict "${cmx[@]}" run.ml -o village_indicators
-for t in examples effects runner_test; do "$python" -I $native/village_indicators/$t.py $out/village_indicators; done
+for t in examples effects runner_test; do "$python" -I -B -X pycache_prefix=$out/none $native/village_indicators/$t.py $out/village_indicators; done
 finish
