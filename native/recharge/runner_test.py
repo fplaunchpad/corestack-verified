@@ -1,6 +1,6 @@
 """The built program on files, from their bytes to the bytes that it writes and its exit code: runner_test.py PROGRAM. This is the only check of
 run.ml, and a test and no proof. With FIRST=1 it ends at the first fault."""
-import os, pathlib, random, resource, signal, struct, subprocess, sys, tempfile
+import array, os, pathlib, random, resource, signal, struct, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model as m
 from examples import E, FILES, given, rect, area
@@ -83,21 +83,37 @@ with tempfile.TemporaryDirectory(prefix='recharge-') as t:
     r = random.Random(3)
     for mode, made, build, answer in (('potential', m.made_potential, m.potential_file, m.potential), ('clart', m.made_clart, m.clart_file, m.clart), ('heights', m.made_heights, m.heights_file, m.heights)):
         for k in range(400): q = made(r); i.write_bytes(build(*q)); w = answer(*q); g = run(mode, i, o); same(f'made-up {mode} {k}', g if isinstance(w, int) else (g, given(mode, o.read_bytes())), refused(w) if isinstance(w, int) else (OK, w))
-    # {1 Large files}  10,000,000 pixels each.
-    n = 10 ** 5; q = (True, 0, 0, [(r.randint(0, 10 ** 6), 1, 0, r.randint(1, 3)) for _ in range(n)]); gives('potential of 10,000,000 pixels', struct.pack('<4q', 0, 0, 0, 100 * n) + m.potential_file(*q)[32:] * 100, bytes(m.potential(*q)) * 100, ('potential',))
-    n = 10 ** 4; q = (0, None, [(1, r.randint(1, 3), (r.randint(0, 10 ** 24), 9 * 10 ** 24)) for _ in range(n)]); gives('clart of 10,000,000 pixels', struct.pack('<4q', 0, 0, 0, 1000 * n) + m.clart_file(*q)[32:] * 1000, bytes(m.clart(*q)) * 1000, ('clart',))
-    # A plane that falls by 1 m from each column to the next: 10 * 200 / 60,000 = 1/30 inside, 10 * 100 / 30,000 on the sides.
-    h, w = 1000, 2000; i.write_bytes(m.heights_file(h, w, [30_000] * h, [30_000] * h, h, w, list(range(0, 100 * w, 100)) * h)); same('heights of 2,000,000 pixels', run('heights', i, o), OK); data = o.read_bytes(); same('heights of 2,000,000 pixels, how many', len(data), 32 * h * w)
-    cells = {data[k:k + 32] for k in range(0, len(data), 32)}; same('heights of 2,000,000 pixels, each', {m.F(int.from_bytes(c[:16], 'little'), int.from_bytes(c[16:], 'little')) for c in cells}, {m.F(1, 900)})
-    # {1 Many sizes}  The loops of run.ml are not proved. The pixels repeat after 7, and no place may be special: the first, the last or one between.
-    # In the heights each T is 1/900.
-    some = [*range(1, 150), *(10 ** k + d for k in range(3, 7) for d in (-1, 0, 1)), *(2 ** k + d for k in range(8, 21) for d in (-1, 0, 1))]
-    p, c = [(k * 10 ** 5, 1, 0, 1 + k % 3) for k in range(1, 8)], [(1, 1 + k % 3, (k, 40)) for k in range(1, 8)]; p_, c_ = m.potential_file(False, 0, 10 ** 6, p)[32:], m.clart_file(0, 10 ** 4, c)[32:]; pw, cw = bytes(m.potential(False, 0, 10 ** 6, p)), bytes(m.clart(0, 10 ** 4, c)[:7])
-    for n in some:
-        k = n // 7 + 1; gives(f'potential of {n} pixels', struct.pack('<4q', 1, 0, 10 ** 6, n) + (p_ * k)[:11 * n], (pw * k)[:n], ('potential',)); gives(f'clart of {n} pixels', struct.pack('<4q', 0, 1, 10 ** 4, n) + (c_ * k)[:34 * n], (cw * k)[:n], ('clart',))
-    for h, w in (*((2, w) for w in range(2, 80)), (11, 9091), (32, 32), (100, 1000), (256, 256), (512, 1024), (1000, 1000)):
-        i.write_bytes(m.heights_file(h, w, [30_000] * h, [30_000] * h, h, w, list(range(0, 100 * w, 100)) * h)); same(f'heights of {h} by {w} pixels', run('heights', i, o), OK); data = o.read_bytes()
-        same(f'heights of {h} by {w} pixels, each', (len(data), {m.F(int.from_bytes(c[:16], 'little'), int.from_bytes(c[16:], 'little') or 1) for c in {data[k:k + 32] for k in range(0, len(data), 32)}}), (32 * h * w, {m.F(1, 900)}))
+    # {1 Many sizes}  The loops of run.ml are not proved. Each pixel is one of 251 kinds, or for slopes has heights of its own, in an order without a
+    # pattern, so a pixel that is lost, or stands in the place of another, shows. The largest have 10,000,000 pixels.
+    def kinds(mode, head, made, build, answer):
+        """What a pixel of each kind is in the file and in the answer. The kinds are asked in one file, with the limits or the top given."""
+        l = [made(k) for k in range(251)]; data = build(*head, l)[32:]; size = len(data) // 251; want = bytes(answer(*head, l)); parts = [data[size * k:size * (k + 1)] for k in range(251)]; first = build(*head, [])[:24]; other = bytes(next(o for o in range(k + 1, k + 252) if want[o % 251] != want[k]) % 251 for k in range(251)) + bytes(5)
+        def ask(n):
+            # Twice, with another answer at every place the second time: what is written over a pixel cannot be right both times.
+            order = r.randbytes(n).translate(bytes(k % 251 for k in range(256)))
+            for order in (order, order.translate(other)): gives(f'{mode} of {n:,} pixels', first + struct.pack('<q', n) + b''.join(map(parts.__getitem__, order)), order.translate(want + bytes(5)), (mode,))
+        same(f'{mode}, kinds with another answer', len(set(want)) > 3, True); return ask
+    potential = kinds('potential', (False, 0, 10 ** 6), lambda k: (None if k % 50 == 0 else r.randint(0, 10 ** 6), int(k % 40 != 0), k % 2, k % 4), m.potential_file, m.potential)
+    clart = kinds('clart', (0, 10 ** 4), lambda k: (int(k % 40 != 0), k % 4, None if k % 50 == 0 else (r.randint(0, 100), 10 ** 3)), m.clart_file, lambda *q: m.clart(*q)[:251])
+    for n in (*range(1, 150), *(10 ** k + d for k in range(3, 7) for d in (-1, 0, 1)), *(2 ** k + d for k in range(8, 21) for d in (-1, 0, 1)), 10 ** 7): potential(n); clart(n)
+    def slope(before, own, after, size):
+        """The rise along one direction as two whole numbers."""
+        if before is None: return 10 * (after - own), size
+        if after is None: return 10 * (own - before), size
+        return 10 * (after - before), 2 * size
+    def hills(h, w):
+        """Heights without a pattern. T of each pixel is compared with x^2 / e^2 + y^2 / s^2 in whole numbers."""
+        low, high = -100_000, 10 ** 6; e = [r.randint(1_000, 10 ** 6) for _ in range(h)]; s = [r.randint(1_000, 10 ** 6) for _ in range(h)]
+        rows = [array.array('i', [low + v % (high - low + 1) for v in array.array('I', r.randbytes(4 * w))]) for _ in range(h)]
+        i.write_bytes(m.heights_file(h, w, e, s, h, w, []) + b''.join(a.tobytes() for a in rows)); same(f'heights of {h:,} by {w:,} pixels', run('heights', i, o), OK); same(f'heights of {h:,} by {w:,} pixels, how many', o.stat().st_size, 32 * h * w); wrong = []; none = [None] * w
+        with open(o, 'rb') as f:
+            for y, own in enumerate(rows):
+                up = rows[y - 1] if y else none; down = rows[y + 1] if y + 1 < h else none; west = [None, *own[:-1]]; east = [*own[1:], None]; k = e[y]; l = s[y]
+                for x, (a, b, c, d, v, (n, n_, z, z_)) in enumerate(zip(west, east, up, down, own, struct.iter_unpack('<4Q', f.read(32 * w)))):
+                    p, q = slope(a, v, b, k); t_, u = slope(c, v, d, l)
+                    if (n + (n_ << 64)) * (q * u) ** 2 != ((p * u) ** 2 + (t_ * q) ** 2) * (z + (z_ << 64)) or not z + (z_ << 64): wrong.append((y, x))
+        same(f'heights of {h:,} by {w:,} pixels, wrong', wrong[:3], [])
+    for size in (*((2, w) for w in range(2, 80)), (11, 9091), (32, 32), (71, 73), (100, 1000), (256, 256), (512, 1024), (1000, 1000), (2500, 4000)): hills(*size)
     # {1 Large lines and small stacks}
     many = (line + b'\n') * 20_000; written = (right + b'\n') * 20_000; gives('20,000 watersheds on a small stack', many, written, env={'OCAMLRUNPARAM': 'l=4k'})
     n = 10 ** 6; gives('6,000,000 empty lines', b'\n' * 6 * n, b'2\n' * 6 * n); gives('1,000,000 blanks', b'7 0' + b' ' * n + b'0', ZERO + b'\n'); gives('20,000 zeros in front', b'7 0 ' + b'0' * 20_000, ZERO + b'\n')
@@ -110,6 +126,9 @@ with tempfile.TemporaryDirectory(prefix='recharge-') as t:
     # Each edge is 100 million mm times root(0.02^2 + (10^-7)^2) degrees, 2,000,000,000.025 thousandths of a mm, and 99,999 halves of 2,000,000,000 are 99,999,000,000,000.
     w = [0] * 26; w[1] = 99_999_000_000; w[13] = 99_999_000_000; w[14] = w[25] = (2 * 10 ** 7 * 99_999 * 10 ** 9 * 60 + 385 * 10 ** 10) // (2 * 385 * 10 ** 10)
     gives('a stream of 100,000 corners', say(m.streams(10 ** 8, 10 ** 8, 10 ** 10, 1, square, [(1, [zig])])).encode(), say(w).encode() + b'\n')
+    # Answers of 340 MB in 20 lines that are all different: in each the west half has one value and the east half another.
+    halves = [(-10 ** 15 + k, -10 ** 15 + 100 + k) for k in range(20)]; maps = ''.join(say(m.raster(1, 0, 0, [(a, area(rect(0, 0, 500, 1000))), (b, area(rect(500, 0, 1000, 1000)))])) + '\n' for a, b in halves)
+    gives('20 maps of 1,000,000 pixels', maps.encode(), b''.join(b'0 1000 1000' + (b' %d' % a * 500 + b' %d' % b * 500) * 1000 + b'\n' for a, b in halves))
     gives('30,000,000 empty lines', b'\n' * 30_000_000, b'2\n' * 30_000_000)
     gives('210,000,000 blanks', b'7 0' + b' ' * 210_000_000 + b'0', ZERO + b'\n')
     # Every character of Unicode in the place of the minus of 2-3%, in front of a minus, and between two words of a rock.

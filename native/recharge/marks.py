@@ -4,7 +4,8 @@
 A function that is not total can raise or run for ever, and then its statement says nothing. Vox refuses such a one inside a proof, but not a last
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
 of one that raises while it is made, and it says nothing of a step without a name. So the syntax tree of the compiler is searched as well: in the
-first files, at the top and in modules at any depth, a `let` may only give a name to a function, and there is nothing else that runs.
+first files, at the top and in modules at any depth, also in `open struct ... end`, a `let` may only give a name to a function, and there is nothing
+else that runs. `include` is refused.
 The shared files after -- have constants, and only their functions are looked at.
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. build.sh runs this in its folder, on the files that it has compiled."""
@@ -34,8 +35,8 @@ class Tree:
             if n.sort == 'structure_item': self.owner[n] = o
             elif o: self.parts[o].append(n)
     def runs(self, i):
-        """The item stands at the top or in modules only, and not in an expression or in an attribute."""
-        o = self.owner[i]; return o is None or o.kind.startswith('Pstr_module') and self.runs(o)
+        """The item stands at the top or in modules only, also in one without a name that is opened, and not in an expression or in an attribute."""
+        o = self.owner[i]; return o is None or o.kind.startswith(('Pstr_module', 'Pstr_open')) and self.runs(o)
     def outer(self, i, *sorts):
         """The parts of these sorts that no other of them holds."""
         l = [p for p in self.parts[i] if p.sort in sorts]; return [p for p in l if not any(q.holds(p) for q in l)]

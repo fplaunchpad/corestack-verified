@@ -3,7 +3,7 @@ BOTH: in the definition. A proof has to fail, in a file of laws or in the code t
 CODE: in the code alone. A proof has to fail there.
 ALIKE: in the definition, the code, the second statement and the laws alike, so that these and the contract hold. meanings.ml has to fail, and
 without it examples.py has to find it too, but for the ones in UNSEEN.
-HOLLOW: a word of the second statement or a law that README.md counts on is made to say nothing, and the laws go with it. The contract or
+HOLLOW: a word of the second statement or a law that README.md counts on is made to say nothing, or a type is made to hold less, and the laws go with it. The contract or
 meanings.ml has to fail.
 SAME: another way to write the same. Everything has to pass.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -82,6 +82,15 @@ let (plain_only @ total) (n : {n : t | 0Z <= n}) (d : {d : t | 0Z < d}) (g : {g 
 ''')],
  'there is always an aquifer that fits': part_of('rock_laws')('match l with [] -> true | a :: rest -> (P.match_ k r a <= 0Z || not (P.allowed may i)) &&', 'match l with [] -> false | a :: rest -> (P.match_ k r a <= 0Z || not (P.allowed may i)) &&'),
 }
+# A type of a question that does not hold one number: a line with this number is then no question.
+r_, pu = part_of('read_spec'), part_of('put_laws')
+NARROW = {
+ 'no outline has the value 1,237': ra('type outline = { value : t;', 'type outline = { value : {v : t | v <> 1_237Z};') + r_('| value :: k :: rest ->\n      if k < 0Z then', '| value :: k :: rest ->\n      if k < 0Z || value = 1_237Z then')
+   + pu('| value :: k :: more -> parts_put k more;', '| value :: k :: more -> if value = 1_237Z then () else let _ = parts_put k more in') + pu('| o :: more -> outlines_read more rest;', '| o :: more -> let v : {v : t | v <> 1_237Z} = o.Raster_spec.value in let _ = v in outlines_read more rest;'),
+ 'no stream has the order 1,237': st('type stream = { order : t;', 'type stream = { order : {v : t | v <> 1_237Z};') + r_('| order :: k :: rest ->\n      if k < 0Z then', '| order :: k :: rest ->\n      if k < 0Z || order = 1_237Z then')
+   + pu('| order :: k :: more -> paths_put k more;', '| order :: k :: more -> if order = 1_237Z then () else let _ = paths_put k more in') + pu('| s :: more -> streams_read more rest;', '| s :: more -> let v : {v : t | v <> 1_237Z} = s.Stream_spec.order in let _ = v in streams_read more rest;'),
+ 'no aquifer has the factor 1,237': ro('age : words; factor : t }', 'age : words; factor : {f : t | f <> 1_237Z} }') + r_('| factor :: rest ->\n', '| factor :: rest -> if factor = 1_237Z then Bad_aquifers else\n'),
+}
 def u(*changes): return [('run', *change) for change in changes]
 EACH = 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t'; READ = 'In_channel.with_open_bin file In_channel.input_all'
 RUN = {
@@ -89,7 +98,10 @@ RUN = {
  'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'nothing is printed': u(('print_endline "done"; ', '')), 'a full stack is not caught': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'the signal of a closed pipe': u(('  Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore;\n', '')), 'OUT is opened first': u(('let s = read file in write out Buffer.output_buffer (lines s)', 'close_out (open_out_bin out); let s = read file in write out Buffer.output_buffer (lines s)')),
  'large files are cut': u((READ, '(let s = ' + READ + ' in if String.length s > 50_000_000 then String.sub s 0 50_000_000 else s)')), '100,001 pixels are special': u(('go 0 (Potential.origin s j); b', "go 0 (Potential.origin s j); if j.Potential.n = 100_001 then Bytes.set b 0 '\\000'; b")),
  '1,000,000 classes are special': u(('go 0 (Clart.origin s j); b', "go 0 (Clart.origin s j); if j.Clart.count_ = 1_000_000 then Bytes.set b 999_999 '\\255'; b")), '100,001 places of T are special': u(('go 0 (Heights.origin s z); b', "go 0 (Heights.origin s z); if z.Heights.n = 100_001 then Bytes.fill b 0 32 '\\000'; b")),
- 'a long answer is cut': u(('go (Program.first s); b', 'go (Program.first s); if Buffer.length b > 50_000_000 then Buffer.truncate b 50_000_000; b')), 'a byte of the slopes is lost': u(('| v :: later -> Bytes.set b at (Char.chr v)', '| v :: later -> Bytes.set b at (Char.chr (v land 127))')),
+ 'a long answer is cut': u(('go (Program.first s); b', 'go (Program.first s); if Buffer.length b > 50_000_000 then Buffer.truncate b 50_000_000; b')), 'no lines after 100 MB': u(('  go (Program.first s); b', '  go (Program.first s); if Buffer.length b > 100_000_000 then (let n = String.index_from (Buffer.contents b) 100_000_000 (Char.chr 10) in Buffer.truncate b (n + 1)); b')),
+ 'one slope in the place of another in large maps': u(('go 0 (Heights.origin s z); b', 'go 0 (Heights.origin s z); if z.Heights.n > 5_000 then Bytes.blit b 32 b (32 * 5_000 - 32) 32; b')), 'one slope in the place of another in the largest map': u(('go 0 (Heights.origin s z); b', 'go 0 (Heights.origin s z); if z.Heights.n > 5_000_000 then Bytes.blit b 32 b (32 * 5_000_000 - 32) 32; b')),
+ 'one potential in the place of another': u(('go 0 (Potential.origin s j); b', 'go 0 (Potential.origin s j); if j.Potential.n > 5_000 then Bytes.blit b 0 b 4_900 98; b')), 'one class in the place of another': u(('go 0 (Clart.origin s j); b', 'go 0 (Clart.origin s j); if j.Clart.count_ > 5_000 then Bytes.blit b 0 b 4_900 98; b')),
+ 'a byte of the slopes is lost': u(('| v :: later -> Bytes.set b at (Char.chr v)', '| v :: later -> Bytes.set b at (Char.chr (v land 127))')),
 }
 # The test that has to find it, and the mistake.
 TESTS = {'the area is forgotten': ('effects', st('(times d g.area)', '(times d 100_000_000_000Z)')), 'ky is forgotten': ('effects', st('(q.y - p.y) * ky', '(q.y - p.y) * 99_999_991Z')), 'skip is forgotten': ('effects', ro('(c.skip && is_among', '(is_among')), 'gap is forgotten': ('effects', cc('Bigint.equal (word_of s 0) 1Z', 'false')),
@@ -108,12 +120,18 @@ BUILD = {**{f'a false step in {f_}.ml': (D + f'{f_}.ml', QUIET, D + f'{f_}.ml:1:
  'another share may be right too': (D + 'share_laws.ml', ('@ ghost) @ total) : {x : unit | total l (real 0Z) === value (share (edges_of r) p q)}', '@ ghost) @ total) : {x : unit | true}'), CONTRACT),
  'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'a false weight, and another z3 first in PATH': (*WEIGHT, 'File "stream_laws.ml"', dict(fake='z3', also=(D + 'stream.ml', [('scaled_same (65Z', 'scaled_same (64Z')]))),
  'a false weight, and another z3 in the folder of the compiled files with . in PATH': (*WEIGHT, 'File "stream_laws.ml"', dict(fake='.', also=(D + 'stream.ml', [('scaled_same (65Z', 'scaled_same (64Z')]))),
+ 'a step at the start in a module without a name': (D + 'answer.ml', ('let (of_question @ total)', 'open struct\n  let () = if Stdlib.( = ) (Array.length Sys.argv) 4 then exit 0\nend\nlet (of_question @ total)'), 'not total: answer does something at the start, a let without a name'),
+ 'a step at the start in a module inside one': (D + 'answer.ml', ('let (of_question @ total)', 'open struct\n  module Inner = struct open struct let () = exit 0 end end\nend\nlet (of_question @ total)'), 'not total: answer does something at the start, a let without a name'),
+ 'a step at the start in a module that is included': (D + 'answer.ml', ('let (of_question @ total)', 'include struct\n  let () = exit 0\nend\nlet (of_question @ total)'), 'not total: answer does something at the start, Pstr_include'),
+ 'another character code': ('native/zones/maps_spec.ml', ('end', '(* the end *)\n'), 'a file of native/zones has changed'), 'an attribute that is nearly one of ours': (D + 'plain.ml', ('end', '\nlet[@def.x] more (n : int) : int = n\n'), 'plain.ml has an attribute or an extension that is not allowed', OFF),
+ 'a map of which it is not said that it has a grid': (D + 'raster_laws.ml', ('      | Grid _ -> 1Z <= m.pixel_side && not (P.no_outline m.outlines)} =', '      | Grid _ -> true} ='), CONTRACT),
+ 'a type that hides int': (D + 'text_spec.ml', 'type int = Stdlib.Int.t\n', D + 'text_spec.ml:1:'),
  'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['clean'])), 'another meaning': (D + 'meanings.ml', ('g.kx 120_000_000Z', 'g.kx 120_000_001Z'), 'meanings.ml has changed'),
  'another interpreter': (ORDER, '', OTHER, dict(fake='PYTHON')), 'a false step, and another python3 in PATH': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='python3')), 'a false step, and a function python3 from BASH_ENV': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='BASH_ENV')),
  'a false step, and a function python3 in the settings': (D + 'stream.ml', QUIET, D + 'stream.ml:1:', dict(fake='BASH_FUNC_python3%%')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
-HOLLOW = hollows()
+HOLLOW = hollows() | NARROW
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
 def needing(changed):
     """The changed files and all that use them, also through others, in their order. The rest is as build.sh has left it."""

@@ -21,7 +21,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 19,nearest-neighbour-alignment,"water: runoff, balance, wells",proved,joins,absent,0
 20,water-balance-delta-g,"water: runoff, balance, wells",proved,first,unchanged,0
 21,cumulative-g,"water: runoff, balance, wells",proved,first,unchanged,0
-22,aquifer-yield-lookup,misc layers,open,,more general,0
+22,aquifer-yield-lookup,misc layers,proved,recharge,more general,0
 23,watershed-specific-yield-whole-area,misc layers,proved,overlaps,partly,0
 24,watershed-specific-yield-known-part,misc layers,proved,overlaps,partly,0
 25,aquifer-composition,misc layers,proved,overlaps,partly,0
@@ -31,7 +31,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 29,mws-centroid,"water: runoff, balance, wells",proved,zones,absent,0
 30,swb-max-catchment-and-stream-order,"water: runoff, balance, wells",proved,near,more general,1
 31,stream-order-area-percent,misc layers,proved,class_areas,unchanged,0
-32,drainage-density,misc layers,open,,partly,0
+32,drainage-density,misc layers,proved,recharge,partly,0
 33,landsat-indices,evapotranspiration,outside,,outside,1
 34,aet-random-forest,evapotranspiration,outside,,outside,1
 35,monthly-composite-mean,evapotranspiration,outside,,outside,1
@@ -156,11 +156,11 @@ number,id,area,status,pipeline,needs,only_earth_engine
 154,watersheds-near-point,"water rejuvenation, zones",proved,near,absent,1
 155,class-masked-ndvi-series,misc layers,outside,,outside,1
 156,ndvi-series-yearly-windows,misc layers,proved,farm_crops,more general,0
-157,drainage-density,clart,open,,partly,0
-158,attribute-rasterisation,clart,open,,absent,0
-159,lithology-class,clart,open,,partly,0
-160,recharge-potential,clart,open,,more general,1
-161,clart-class,clart,open,,partly,1
+157,drainage-density,clart,proved,recharge,partly,0
+158,attribute-rasterisation,clart,proved,recharge,absent,0
+159,lithology-class,clart,proved,recharge,partly,0
+160,recharge-potential,clart,proved,recharge,more general,1
+161,clart-class,clart,proved,recharge,partly,1
 162,monthly-rainfall-total,"hazards, forest fire",outside,,outside,1
 163,monthly-pet-total,"hazards, forest fire",outside,,outside,0
 164,p-minus-pet,"hazards, forest fire",proved,hazards,more general,0

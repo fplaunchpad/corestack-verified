@@ -167,6 +167,12 @@ let (path_none @ total) (p : path) (b : box) : {u : unit | is_none (box_of_path 
 let rec (part_none @ total) (p : part) (b : box) : {u : unit | is_none (box_of_part p b) === (P.no_ring p && is_none b)} = box_of_part_def p b; P.no_ring_def p; match p with [] -> () | r :: rest -> path_none r (box_of_part rest b); part_none rest b
 let rec (region_none @ total) (l : region) (b : box) : {u : unit | is_none (box_of_region l b) === (P.no_part l && is_none b)} = box_of_region_def l b; P.no_part_def l; match l with [] -> () | p :: rest -> part_none p (box_of_region rest b); region_none rest b
 let rec (outline_none @ total) (l : outline list) : {u : unit | is_none (box_of l) === P.no_outline l} = box_of_def l; P.no_outline_def l; match l with [] -> () | o :: rest -> region_none o.parts (box_of rest); outline_none rest
+(* There is a grid when a pixel has a side and there is a corner. *)
+let (grid_there @ total) (m : map) :
+    {u : unit | match grid_of m with
+      | No_side -> m.pixel_side <= 0Z
+      | Empty -> 1Z <= m.pixel_side && P.no_outline m.outlines
+      | Grid _ -> 1Z <= m.pixel_side && not (P.no_outline m.outlines)} = grid_of_def m; outline_none m.outlines
 (* The first reason that holds, in the order of the rule. *)
 let (map_refused @ total) (m : map) :
     {u : unit | let why = map_refusal m in

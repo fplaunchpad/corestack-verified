@@ -43,6 +43,13 @@ arrays=$(for m in $(grep '^vox/' recharge/order.txt | grep -v vox_real); do cat 
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
 reals=$(cat $vox/verification/library/vox_real.mli $vox/verification/library/vox_real.ml | shasum -a 256)
 [ "${reals%% *}" = 3795bdb991e274edaad45ce155ca14f57ee8038ee9f508ac49db0772f7a59137 ] || { echo "the real numbers of Vox have changed: $reals"; exit 1; }
+# The files of native/zones that are used here have a checksum too, one for all three in their order.
+zones=$(for m in $(grep '^zones/' recharge/order.txt); do cat $m.ml; done | shasum -a 256)
+[ "${zones%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a file of native/zones has changed: $zones"; exit 1; }
+# Of attributes only these four may be in the files of this folder, written in this way, and there are no extensions. A form such as [@def.x] is another attribute.
+for m in $(grep -v / recharge/order.txt) run meanings; do
+  if sed -E 's/\[@def( transparent)?\]|\[@@decreases |\[@inline\]//g' recharge/$m.ml | grep -nE '\[[[:space:]]*([@%]|\(\*)|\{%|\[$'; then echo "$m.ml has an attribute or an extension that is not allowed"; exit 1; fi
+done
 # What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
 if grep -qxE 'run|meanings|contract' recharge/order.txt; then echo "run, meanings or contract is in order.txt"; exit 1; fi
 words=$(shasum -a 256 recharge/meanings.ml); [ "${words%% *}" = dddcf060813fb05d329150ed9bf59ed36131bfac4b86a3b26186022afc4e10d2 ] || { echo "meanings.ml has changed: $words"; exit 1; }
@@ -68,6 +75,52 @@ let (no_other_lines @ total) (b : Text_spec.characters) (l : {l : Text_spec.text
 let (no_other_words @ total) (t : Text_spec.text) (a : {a : Text_spec.text list | Text_laws.is_cut t a}) (b : {b : Text_spec.text list | Text_laws.is_cut t b}) : {u : unit | a === b} = Same_laws.one_cut t a b
 let (words_of_a_line @ total) (t : Text_spec.text) (x : {x : Text_spec.text | Whole_laws.line_right t x}) :
     {u : unit | Text_laws.is_cut t (Text_spec.cut t) && Text_laws.is_cut (Text_laws.bare x) (Text_spec.cut (Text_laws.bare x))} = Whole_laws.line_right_def t x
+(* Each type that a law here or a word of meanings.ml ranges over holds every number, list and text: with a condition inside a type "every question" would
+   mean fewer. Only the lower number of a fraction, the size of a place and the side of a grid are above 0. *)
+let (free_letters @ total) (l : Bigint.t list) : {r : Letters_spec.letters | r === l} = l
+let (free_text @ total) (l : Letters_spec.letters) : {r : Letters_spec.words | r === Letters_spec.Text l} = Letters_spec.Text l
+let (free_fraction @ total) (n : Bigint.t) (d : {d : Bigint.t | Bigint.( < ) 0Z d}) : {r : Fraction_spec.fraction | r.Fraction_spec.n = n && r.Fraction_spec.d = d} = { Fraction_spec.n = n; d }
+let (free_point @ total) (x : Bigint.t) (y : Bigint.t) : {r : Region_spec.point | r.Region_spec.x = x && r.Region_spec.y = y} = { Region_spec.x = x; y }
+let (free_path @ total) (l : Region_spec.point list) : {r : Region_spec.path | r === l} = l
+let (free_part @ total) (l : Region_spec.path list) : {r : Region_spec.part | r === l} = l
+let (free_region @ total) (l : Region_spec.part list) : {r : Region_spec.region | r === l} = l
+let (free_edge @ total) (a : Region_spec.point) (b : Region_spec.point) : {r : Region_spec.edge | r.Region_spec.a === a && r.Region_spec.b === b} = { Region_spec.a = a; b }
+let (free_outline @ total) (value : Bigint.t) (parts : Region_spec.region) : {r : Raster_spec.outline | r.Raster_spec.value = value && r.Raster_spec.parts === parts} = { Raster_spec.value = value; parts }
+let (free_map @ total) (side : Bigint.t) (ends : Raster_spec.ends) (take : Raster_spec.take) (l : Raster_spec.outline list) :
+    {r : Raster_spec.map | r.Raster_spec.pixel_side = side && r.Raster_spec.ends === ends && r.Raster_spec.take === take && r.Raster_spec.outlines === l} = { Raster_spec.pixel_side = side; ends; take; outlines = l }
+let (free_stream @ total) (order : Bigint.t) (paths : Region_spec.path list) : {r : Stream_spec.stream | r.Stream_spec.order = order && r.Stream_spec.paths === paths} = { Stream_spec.order = order; paths }
+let (free_ground @ total) (kx : Bigint.t) (ky : Bigint.t) (area : Bigint.t) (times : Bigint.t) :
+    {r : Stream_spec.ground | r.Stream_spec.kx = kx && r.Stream_spec.ky = ky && r.Stream_spec.area = area && r.Stream_spec.times = times} = { Stream_spec.kx = kx; ky; area; times }
+let (free_aquifer @ total) (p : Letters_spec.words) (m : Letters_spec.words) (a : Letters_spec.words) (factor : Bigint.t) :
+    {r : Rock_spec.aquifer | r.Rock_spec.principal === p && r.Rock_spec.major === m && r.Rock_spec.age === a && r.Rock_spec.factor = factor} = { Rock_spec.principal = p; major = m; age = a; factor }
+let (free_rock @ total) (how : Rock_spec.how) (skip : bool) (once : bool) (g : Letters_spec.words) (n : Letters_spec.words) (a : Letters_spec.words) (l : Rock_spec.aquifer list) (may : Bigint.t list) :
+    {r : Question_spec.asked_rock | r.Question_spec.how_ === how && r.Question_spec.skip_ = skip && r.Question_spec.once_ = once && r.Question_spec.group === g && r.Question_spec.name === n && r.Question_spec.age_ === a && r.Question_spec.list === l && r.Question_spec.may === may} =
+  { Question_spec.how_ = how; skip_ = skip; once_ = once; group = g; name = n; age_ = a; list = l; may }
+let (free_lengths @ total) (g : Stream_spec.ground) (r : Region_spec.region) (s : Stream_spec.stream list) : {q : Question_spec.question | q === Question_spec.Lengths (g, r, s)} = Question_spec.Lengths (g, r, s)
+let (free_question @ total) (m : Raster_spec.map) : {q : Question_spec.question | q === Question_spec.Map m} = Question_spec.Map m
+let (free_class @ total) (c : Question_spec.asked_rock) : {q : Question_spec.question | q === Question_spec.Class c} = Question_spec.Class c
+let (free_yields @ total) (t : Yield_spec.take) (l : Letters_spec.words list) : {q : Question_spec.question | q === Question_spec.Yields (t, l)} = Question_spec.Yields (t, l)
+let (free_too_many @ total) (why : Bigint.t) (l : Bigint.t list) : {q : Question_spec.question | q === Question_spec.Too_many (why, l)} = Question_spec.Too_many (why, l)
+let (free_spot @ total) (x : Bigint.t) (y : Bigint.t) (k : {k : Bigint.t | Bigint.( < ) 0Z k}) : {r : Region_spec.spot | r.Region_spec.sx = x && r.Region_spec.sy = y && r.Region_spec.size = k} = { Region_spec.sx = x; sy = y; size = k }
+let (free_grid @ total) (left : Bigint.t) (top : Bigint.t) (k : {k : Bigint.t | Bigint.( < ) 0Z k}) (rows : Bigint.t) (cols : Bigint.t) :
+    {r : Raster_spec.grid | r.Raster_spec.left = left && r.Raster_spec.top = top && r.Raster_spec.side = k && r.Raster_spec.rows = rows && r.Raster_spec.cols = cols} = { Raster_spec.left = left; top; side = k; rows; cols }
+let (free_sides @ total) (w : Bigint.t) (s : Bigint.t) (e : Bigint.t) (n : Bigint.t) :
+    {r : Raster_spec.sides | r.Raster_spec.west = w && r.Raster_spec.south = s && r.Raster_spec.east = e && r.Raster_spec.north = n} = { Raster_spec.west = w; south = s; east = e; north = n }
+let (free_square @ total) (w : Bigint.t) (s : Bigint.t) (e : Bigint.t) (n : Bigint.t) :
+    {r : Touch_laws.square | r.Touch_laws.w = w && r.Touch_laws.s = s && r.Touch_laws.e = e && r.Touch_laws.n = n} = { Touch_laws.w = w; s; e; n }
+let (free_piece @ total) (upto : Fraction_spec.fraction) (is_in : bool) : {r : Share_laws.piece | r.Share_laws.upto === upto && r.Share_laws.is_in = is_in} = { Share_laws.upto = upto; is_in }
+let (free_choices @ total) (how : Rock_spec.how) (skip : bool) (once : bool) : {r : Rock_spec.choices | r.Rock_spec.how === how && r.Rock_spec.skip = skip && r.Rock_spec.once = once} = { Rock_spec.how = how; skip; once }
+let (free_texts @ total) (g : Letters_spec.words) (n : Letters_spec.words) (a : Letters_spec.words) :
+    {r : Rock_plain.texts | r.Rock_plain.of_group === g && r.Rock_plain.of_name === n && r.Rock_plain.of_age === a} = { Rock_plain.of_group = g; of_name = n; of_age = a }
+let (free_slope @ total) (n : Bigint.t) (d : Bigint.t) : {r : Clart_plain.slope | r.Clart_plain.n = n && r.Clart_plain.d = d} = { Clart_plain.n = n; d }
+let (free_line @ total) (l : int list) : {r : Text_spec.text | r === l} = l
+let (free_file @ total) (b : char iarray) : {r : Text_spec.characters | r === b} = b
+let (free_pixels @ total) (b : char iarray) : {r : Bytes_plain.file | r === b} = b
+let (free_potentials @ total) (why : int) (lo : Bigint.t) (hi : Bigint.t) (l : int list) :
+    {r : Potential_plain.told list | r === [ Potential_plain.No why; Potential_plain.Yes (Potential_plain.Without, l); Potential_plain.Yes (Potential_plain.Between (lo, hi), l) ]} =
+  [ Potential_plain.No why; Potential_plain.Yes (Potential_plain.Without, l); Potential_plain.Yes (Potential_plain.Between (lo, hi), l) ]
+let (free_classes @ total) (why : int) (m : Clart_plain.slope) (l : int list) : {r : Clart_plain.told list | r === [ Clart_plain.No why; Clart_plain.Yes (m, l) ]} = [ Clart_plain.No why; Clart_plain.Yes (m, l) ]
+let (free_slopes @ total) (why : int) (l : int list list) : {r : Heights_plain.told list | r === [ Heights_plain.No why; Heights_plain.Yes l ]} = [ Heights_plain.No why; Heights_plain.Yes l ]
 (* A line is a question exactly when it is what this question is written with. *)
 let (read_as @ total) (l : Bigint.t list) : {u : unit | match Question_spec.read l with None -> true | Some q -> Put_spec.line_of q === l && Put_spec.is_whole q} = Put_laws.read_right l
 let (read_all @ total) (q : {q : Question_spec.question | Put_spec.is_whole q}) : {u : unit | Question_spec.read (Put_spec.line_of q) === Some q} = Put_laws.put_read q
@@ -86,7 +139,12 @@ let (no_other_share @ total) (r : Region_spec.region) (p : Region_spec.point) (q
     (right : ((s : {s : Fraction_spec.fraction | Share_laws.is_inner (Share_laws.zero ()) s (Share_laws.one ())}) -> {u : unit | Share_laws.agrees (Share_laws.said_at l s) (Raster_plain.has r (Stream_spec.at_share p q s))} @ ghost) @ total) :
     {u : unit | Share_laws.total l (Real_laws.real 0Z) === Real_laws.value (Stream_spec.share (Region_spec.edges_of r) p q)} @ ghost =
   ghost_ (Share_laws.share_only r p q l (fun s -> right s; Raster_laws.has_is r (Stream_spec.at_share p q s)))
-(* The grid of a map lies on the box around all corners. *)
+(* A map has a grid exactly when a pixel has a side and there is a corner. The grid lies on the box around all corners. *)
+let (grid_there @ total) (m : Raster_spec.map) :
+    {u : unit | match Raster_spec.grid_of m with
+      | Raster_spec.No_side -> Bigint.( <= ) m.Raster_spec.pixel_side 0Z
+      | Raster_spec.Empty -> Bigint.( <= ) 1Z m.Raster_spec.pixel_side && Raster_plain.no_outline m.Raster_spec.outlines
+      | Raster_spec.Grid _ -> Bigint.( <= ) 1Z m.Raster_spec.pixel_side && not (Raster_plain.no_outline m.Raster_spec.outlines)} = Raster_laws.grid_there m
 let (grid @ total) (m : Raster_spec.map) (g : {g : Raster_spec.grid | Raster_spec.grid_of m === Raster_spec.Grid g}) : {b : Raster_spec.sides | Raster_laws.is_laid m b g} = Raster_laws.grid_is m g
 let (no_other_count @ total) (e : Raster_spec.ends) (length : Bigint.t) (s : {s : Bigint.t | Bigint.( < ) 0Z s}) (n : {n : Bigint.t | Raster_laws.is_count e length s n}) (m : {m : Bigint.t | Raster_laws.is_count e length s m}) : {u : unit | Bigint.equal n m} = Raster_laws.one_count e length s n m
 (* An edge enters a pixel exactly when it has a point strictly within the square. *)
@@ -97,11 +155,13 @@ let (no_point @ total) (g : Raster_spec.grid) (e : Region_spec.edge) (r : Bigint
 (* A rock that no aquifer fits has no class. *)
 let (no_class @ total) (k : Rock_spec.choices) (r : Rock_plain.texts) (may : Bigint.t list) (l : {l : Rock_spec.aquifer list | Rock_laws.none_fits k r may l 1Z}) (a : {a : Bigint.t list | Rock_plain.rock_right k r may l a}) :
     {u : unit | a === [ 0Z; 0Z; -1Z; 0Z ]} = Rock_laws.no_answer k r may l a
-(* There is a rock and an aquifer of this kind: with no text at all nothing is in common. *)
-let (some_rock_fits_none @ total) (k : Rock_spec.choices) :
-    {u : unit | let gone = Letters_spec.Gone in Rock_laws.none_fits k { Rock_plain.of_group = gone; of_name = gone; of_age = gone } [ 1Z ] [ { Rock_spec.principal = gone; major = gone; age = gone; factor = 5Z } ] 1Z} =
-  let gone = Letters_spec.Gone in let r = { Rock_plain.of_group = gone; of_name = gone; of_age = gone } in let a = { Rock_spec.principal = gone; major = gone; age = gone; factor = 5Z } in
-  Rock_laws.none_fits_def k r [ 1Z ] [ a ] 1Z; Rock_laws.none_fits_def k r [ 1Z ] [] 2Z; Rock_plain.match__def k r a; Rock_plain.shared_def k gone gone
+(* A rock of this kind is there for every list of aquifers: with no text at all nothing is in common. *)
+let rec (some_rock_fits_none @ total) (k : Rock_spec.choices) (may : Bigint.t list) (l : Rock_spec.aquifer list) (i : Bigint.t) :
+    {u : unit | let gone = Letters_spec.Gone in Rock_laws.none_fits k { Rock_plain.of_group = gone; of_name = gone; of_age = gone } may l i} =
+  let gone = Letters_spec.Gone in let r = { Rock_plain.of_group = gone; of_name = gone; of_age = gone } in Rock_laws.none_fits_def k r may l i;
+  match l with
+  | [] -> ()
+  | a :: rest -> Rock_plain.match__def k r a; Rock_plain.shared_def k gone a.Rock_spec.principal; Rock_plain.shared_def k gone a.Rock_spec.major; some_rock_fits_none k may rest (Bigint.add i 1Z)
 (* Section 5. *)
 let rec (potentials @ total) (s : {s : string | Potential_spec.refusal (Vox_string_view.contents s) = 0}) (j : {j : Potential.job | Potential.is_job (Vox_string_view.contents s) j}) (q : {q : Potential.spot | Potential.is_spot (Vox_string_view.contents s) q.Potential.i} @ unique) :
     {r : Text_spec.text | let b = Vox_string_view.contents s in r === Potential_spec.potentials b (Potential_spec.limits_of b) q.Potential.i} =
