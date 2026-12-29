@@ -23,7 +23,7 @@ let[@def] rec bad_band (l : shot list) : bool = match l with [] -> false | s :: 
 let[@def] rec bad_quality (l : shot list) : bool = match l with [] -> false | s :: r -> bad_quality r || off_known 0Z s.quality 65_535Z
 let[@def] rec some_bad_band (l : pixel list) : bool = match l with [] -> false | p :: r -> some_bad_band r || bad_band p.shots
 let[@def] rec some_bad_quality (l : pixel list) : bool = match l with [] -> false | p :: r -> some_bad_quality r || bad_quality p.shots
-let[@def] rec weights_of (l : pixel list) : t list = match l with [] -> [] | p :: r -> p.weight :: weights_of r
+let[@def] rec bad_cropland (l : pixel list) : bool = match l with [] -> false | p :: r -> bad_cropland r || off 0Z p.weight 1_000_000_000Z
 let[@def] bad_inside (i : inside) : bool = match i with Start -> false | Days n -> off 1Z n 8Z
 
 (* The refusals in the order of the rule: 11 Size, 12 Window, 13 Day, 14 Rain, 15 Band, 16 Quality, 17 Weight, 18 Least and 19 Scale. *)
@@ -35,7 +35,7 @@ let[@def] green_checks (g : green_asked) : check list =
   [ { code = 11Z; holds_ = 5_001Z <= amount_of g.starts || off 1Z (amount_of g.pixels) 1_000Z || off 1Z (amount_of g.windows) 200Z || 1_000_000Z < amount_of g.starts * amount_of g.pixels };
     { code = 12Z; holds_ = some_bad_window g.windows || bad_inside g.inside }; { code = 13Z; holds_ = bad_day g.starts };
     { code = 15Z; holds_ = some_bad_band g.pixels || off (-32_768Z) g.lo 32_767Z || off (-32_768Z) g.hi 32_767Z || g.hi < g.lo }; { code = 16Z; holds_ = some_bad_quality g.pixels };
-    { code = 17Z; holds_ = bad_weight (weights_of g.pixels) }; { code = 18Z; holds_ = off 1Z g.least_values 200Z }; { code = 19Z; holds_ = bad_scale g.green_scale } ]
+    { code = 17Z; holds_ = bad_cropland g.pixels }; { code = 18Z; holds_ = off 1Z g.least_values 200Z }; { code = 19Z; holds_ = bad_scale g.green_scale } ]
 (* The checks of [l], and behind them those of [m]. *)
 let[@def] rec and_then (l : check list) (m : check list) : check list = match l with [] -> m | c :: r -> c :: and_then r m
 let[@def] cells_checks (q : cells_asked) : check list = and_then (rain_checks q.each) [ { code = 19Z; holds_ = off 1Z q.fine 1_000_000_000_000Z } ]

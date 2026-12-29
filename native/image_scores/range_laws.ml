@@ -27,9 +27,9 @@ let rec (bands_are @ total) (l : shot list) : {u : unit | bands_in l === not (ba
   bands_in_def l; bad_band_def l;
   match l with [] -> () | s :: r -> band_in_def s.red; band_in_def s.near; band_in_def s.third; is_known_there (-32_768Z) s.red 32_767Z; is_known_there (-32_768Z) s.near 32_767Z; is_known_there (-32_768Z) s.third 32_767Z; bands_are r
 let rec (qualities_are @ total) (l : shot list) : {u : unit | qualities_in l === not (bad_quality l)} = qualities_in_def l; bad_quality_def l; match l with [] -> () | s :: r -> is_known_there 0Z s.quality 65_535Z; qualities_are r
-let rec (pixels_are @ total) (l : pixel list) : {u : unit | all_bands_in l === not (some_bad_band l) && all_qualities_in l === not (some_bad_quality l) && pixels_weigh l === not (bad_weight (weights_of l))} =
-  all_bands_in_def l; some_bad_band_def l; all_qualities_in_def l; some_bad_quality_def l; pixels_weigh_def l; weights_of_def l; bad_weight_def (weights_of l);
-  match l with [] -> () | p :: r -> bands_are p.shots; qualities_are p.shots; is_there 1Z p.weight 1_000_000_000Z; pixels_are r
+let rec (pixels_are @ total) (l : pixel list) : {u : unit | all_bands_in l === not (some_bad_band l) && all_qualities_in l === not (some_bad_quality l) && pixels_weigh l === not (bad_cropland l)} =
+  all_bands_in_def l; some_bad_band_def l; all_qualities_in_def l; some_bad_quality_def l; pixels_weigh_def l; bad_cropland_def l;
+  match l with [] -> () | p :: r -> bands_are p.shots; qualities_are p.shots; is_there 0Z p.weight 1_000_000_000Z; pixels_are r
 let (inside_is @ total) (i : inside) : {u : unit | inside_in i === not (bad_inside i)} = inside_in_def i; bad_inside_def i; match i with Start -> () | Days n -> is_there 1Z n 8Z
 
 (* What a question that is not refused has, as far as the figures need it. *)

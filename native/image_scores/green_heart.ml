@@ -85,7 +85,7 @@ let (condition_within @ total) (g : {g : green_asked | is_sound_green g}) (x : w
     match smallest_in r, largest_in r, v with Some low, Some high, Some v -> if is_less low high then place_told v low high else () | _ -> ()
 let (share_within @ total) (g : {g : green_asked | is_sound_green g}) (l : shot list) : {u : unit | is_share (pixel_share g l)} =
   pixel_share_def g l; condition_within g First l; condition_within g Second l; is_share_def (index_condition g First l); is_share_def (index_condition g Second l); is_share_def (pixel_share g l)
-let (within_more @ total) (w : {w : t | 0Z < w}) (c : {c : t | 0Z <= c}) (d : {d : t | 0Z < d && c <= d}) (s : t) (u : {u : t | 0Z < u}) (k : {k : t | 0Z <= s && s <= u * k}) : {o : unit | 0Z <= w * c * u + d * s && w * c * u + d * s <= d * u * (k + w)} =
+let (within_more @ total) (w : {w : t | 0Z <= w}) (c : {c : t | 0Z <= c}) (d : {d : t | 0Z < d && c <= d}) (s : t) (u : {u : t | 0Z < u}) (k : {k : t | 0Z <= s && s <= u * k}) : {o : unit | 0Z <= w * c * u + d * s && w * c * u + d * s <= d * u * (k + w)} =
   let _ : {o : unit | 0Z <= w * c} = () in let _ : {o : unit | 0Z <= w * c * u} = () in let _ : {o : unit | 0Z <= d * s} = () in let _ : {o : unit | 0Z <= w * (d - c)} = () in let _ : {o : unit | 0Z <= w * (d - c) * u} = () in let _ : {o : unit | 0Z <= d * (u * k - s)} = () in ()
 let rec (area_within @ total) (g : {g : green_asked | is_sound_green g}) (l : {l : pixel list | Range_spec.pixels_weigh l}) :
     {u : unit | 0Z <= shares_over g l && shares_over g l <= shares_under g l * weight_known g l && 0Z < shares_under g l && 0Z <= weight_clouded g l && weight_clouded g l <= weight_known g l && weight_known g l <= weight_all l} =
@@ -93,7 +93,7 @@ let rec (area_within @ total) (g : {g : green_asked | is_sound_green g}) (l : {l
   match l with
   | [] -> ()
   | p :: r ->
-    area_within g r; share_within g p.shots; let c = pixel_share g p.shots in is_share_def c; Range_spec.in__def 1Z p.weight 1_000_000_000Z;
+    area_within g r; share_within g p.shots; let c = pixel_share g p.shots in is_share_def c; Range_spec.in__def 0Z p.weight 1_000_000_000Z;
     match c with Some v -> is_up_def v; up_product v.under_ (shares_under g r); within_more p.weight v.over_ v.under_ (shares_over g r) (shares_under g r) (weight_known g r) | None -> ()
 let (known_least @ total) (u : {u : t | 0Z < u}) (k : t) (w : {w : t | k <= w}) : {o : unit | u * k <= u * w} = let _ : {o : unit | 0Z <= u * (w - k)} = () in ()
 (* A number from 0 to the most, rounded, is from 0 to the most, rounded. *)

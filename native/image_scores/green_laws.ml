@@ -182,7 +182,7 @@ let rec (area_is @ total) (g : {g : green_asked | is_sound_green g}) (l : pixel 
   | p :: r -> area_is g r (with_pixel y p.weight (pixel_condition g p)); sums_on g p r y; weights_on g p r y
 let rec (area_up @ total) (g : {g : green_asked | is_sound_green g}) (l : {l : pixel list | pixels_weigh l}) : {ok : unit | 0Z < shares_under g l && 0Z <= weight_known g l && weight_known g l <= weight_all l} =
   shares_under_def g l; weight_known_def g l; weight_all_def l; pixels_weigh_def l;
-  match l with [] -> () | p :: r -> in__def 1Z p.weight 1_000_000_000Z; area_up g r; share_is g p; maybe_up_def (pixel_share g p.shots); (match pixel_share g p.shots with Some v -> is_up_def v; up_product v.under_ (shares_under g r) | None -> ())
+  match l with [] -> () | p :: r -> in__def 0Z p.weight 1_000_000_000Z; area_up g r; share_is g p; maybe_up_def (pixel_share g p.shots); (match pixel_share g p.shots with Some v -> is_up_def v; up_product v.under_ (shares_under g r) | None -> ())
 let (down_is_right @ total) (p : t) (q : {q : t | 0Z < q}) : {ok : unit | (p / q) * q <= p && p < (p / q + 1Z) * q} = ()
 let (rounded_right @ total) (half_up : bool) (p : t) (q : {q : t | 0Z < q}) : {ok : unit | is_rounded half_up p q (rounded half_up p q)} =
   let k = rounded half_up p q in rounded_def half_up p q; is_rounded_def half_up p q k; if half_up then begin Cell_spec.nearest_def p q; is_nearest_def p q k; down_is_right (2Z * p + q) (2Z * q) end else down_is_right p q

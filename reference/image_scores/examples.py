@@ -101,9 +101,11 @@ check_that('15', [of_green(FIRST, PIXEL_B), of_green(FIRST, PIXEL_B, round='near
 check_that('15 a pixel without a value', [of_green(FIRST, PIXEL_C, weights=(1, 3), gone=gone) for gone in ('leave', 'zero')], [(5_000, 0, 1, 0), (1_250, 0, 1, 0)])
 check_that('15 always', of_green(FIRST, PIXEL_C, weights=(1, 3), gone='always'), (1_250, 0, 1, 0))
 check_that('15 none has a value', [of_green(PIXEL_C, PIXEL_C, gone=gone) for gone in ('leave', 'zero', 'always')], [NO, NO, (0, 0, 0, 0)])
+GONE = 'leave', 'zero', 'always'
+check_that('15 no image', of_green([], windows=[(0, 8)], gone='always'), (0, 0, 0, 0))
 CLOUDY = [A, image(C, quality=1), B]
 check_that('16', [of_green(CLOUDY)[0], of_green(CLOUDY, past_clouds='leave')[0], of_green(CLOUDY, clouds='never')[0]], [5_000, 10_000, 10_000])
-CLOUDY = [A, B, image(C, quality=1)]
+CLOUDY = CLOUDY_SEASON = [A, B, image(C, quality=1)]
 check_that('17', [of_green(CLOUDY), of_green(CLOUDY, past_clouds='leave'), of_green(CLOUDY, clouds='never'), of_green(CLOUDY, clouds='all')],
            [(10_000, 0, 1, 1), (10_000, 0, 1, 1), NO, (10_000, 0, 1, 0)])
 TWO = dict(windows=[(0, 8), (8, 16), (16, 32)])
@@ -122,6 +124,14 @@ check_that('20 start', [inside_from(f, inside='start')[1] for f in (24, 31, 20, 
 check_that('21', [of_green([A, x, B])[0] for x in (image((-1, 3)), (4_000, 16_000), (4_001, 16_001), (0, 0))], [10_000, 5_000, 10_000, 10_000])
 check_that('21 zero', of_green([B, (0, 0), A], zero='zero')[0], 5_000)
 check_that('22', [of_green(FIRST, third='green')[0], of_green([A, C, C], third='green')], [5_000, (0, 0, 1, 0)])
+
+NOBODY = [NO, NO, (0, 0, 0, 0)]
+for name, pixels, weights, more in (('A and B', (FIRST, PIXEL_B), (0, 0), {}), ('A alone', (FIRST,), (0,), {}), ('no image', ([],), (0,), {'windows': [(0, 8)]}), ('A without cropland, and C', (FIRST, PIXEL_C), (0, 3), {})):
+    check_that(f'{37 + (name[-1] == "C")} {name}', [of_green(*pixels, weights=weights, gone=gone, **more) for gone in GONE], NOBODY)
+check_that('38 A without cropland, and B', [of_green(FIRST, PIXEL_B, weights=(0, 5), gone=gone) for gone in GONE], [(3_333, 0, 5, 0)] * 3)
+check_that('38 a cloudy season', [of_green(FIRST, CLOUDY_SEASON, weights=weights) for weights in ((1, 0), (0, 1))], [(5_000, 0, 1, 0), (10_000, 0, 1, 1)])
+check_that('the ends of a weight', [of_green(FIRST, weights=(w,)) for w in (-1, 0, 10**9, 10**9 + 1)], ['Weight', NO, (5_000, 0, 10**9, 0), 'Weight'])
+check_that('a number out of its range at a pixel without cropland', [of_green(FIRST, [each, C, B], weights=(1, 0)) for each in ((32_768, 3, 3, 0), (2, 3, 2, 65_536))], ['Band', 'Quality'])
 
 
 # ---------------------------------------------------------------- the mean of the scores of the cells
@@ -161,6 +171,9 @@ check_that('36', [of_cells((x, EIGHT), weights=(1,), fine=100)[0] for x in (9, 5
 for name, more in (('', {}), (', no day of rain', {'days': []})):
     check_that(f'36 refused{name}', with_each('fine', (0, 10**12 + 1), (9, EIGHT), weights=(1,), **more) + with_each('fine', (0, 10**12 + 1), (9, EIGHT), weights=(0,), **more),
                ['Scale', 'Scale', 'Weight', 'Weight'])
+check_that('39', of_cells((2, (0, 2)), (1, (0, 2)), weights=(1, 1), least=2, fine=1, a=2), (1, 0, 2, 0))
+check_that('40', of_cells((9, EIGHT), weights=(1,), fine=100, spread='n-1'), (187, 0, 1, 0))
+check_that('41', with_each('flat', ('none', 'zero'), (0, (0, 0)), weights=(1,), least=2), [(M, 1, 0, 1), (0, 0, 1, 1)])
 
 # ---------------------------------------------------------------- refusals
 FAR = [(200, 201)]
@@ -190,7 +203,7 @@ def outside_the_window(each, **more):
 
 check_that('26 outside', [outside_the_window((*two, 32_768, 0)) for two in ((1, 1), (M, M))] + [outside_the_window((M, M, M, 65_536)), outside_the_window(
     (M, M, M, -1), clouds='all'), outside_the_window((M, M, 32_768, 65_536))], ['Band', 'Band', 'Quality', 'Quality', 'Band'])
-check_that('26 no image', [of_green([], windows=[(0, 8)], **more) for more in ({'lo': 1, 'hi': 0}, {'weights': [0]}, {'least': 0}, {'b': 0})],
+check_that('26 no image', [of_green([], windows=[(0, 8)], **more) for more in ({'lo': 1, 'hi': 0}, {'weights': [-1]}, {'least': 0}, {'b': 0})],
            ['Band', 'Weight', 'Least', 'Scale'])
 
 # ---------------------------------------------------------------- figures in the text of section 2

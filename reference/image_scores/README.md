@@ -3,7 +3,7 @@
 It follows the words of `experiments/coverage/images/rule_7.md` and nothing else: the rain of a window against past years (section 2, the SPI), the mean of the scores of the cells (section 2b), and the greenness of a window against past years (section 3, the VCI). It is a test for other programs: it is not verification and proves nothing. All numbers of `image_scores.py` are whole numbers or exact fractions, and none is a floating-point number.
 
 - `image_scores.py`: the rule. `answer(question)` takes any question. `may_be_undecided(question)` says where the rule allows reason 5.
-- `examples.py`: the 36 worked examples with their figures, two figures of the text of section 2, and the bounds of the gamma and the normal distribution against those of `made_up.py`. 111 checks, all agree.
+- `examples.py`: the 41 worked examples with their figures, two figures of the text of section 2, and the bounds of the gamma and the normal distribution against those of `made_up.py`. 123 checks, all agree.
 - `made_up.py [SEED [COUNT [KIND]]]`: made-up questions, and how often they reach each case. The kinds are `gamma` and `deviation` for the question `rain`, `cells` for the mean of the scores of the cells, and `greenness`. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself.
 - `made_up.py SEED COUNT KIND --write`: the same questions with their answers as text, in the form below.
 
@@ -60,7 +60,7 @@ A question that is refused has the answer `{"refused": NAME}` and nothing else.
 
 **`greenness`**
 
-- `weights`: a number for each pixel. `images`: the first day of each image.
+- `weights`: a number for each pixel, 0 for one without cropland. An area without cropland has the weight 0 for all its pixels. In `rain` and `cells` a weight is 1 or more. `images`: the first day of each image.
 - `pixels`: for each pixel a list with `[red, near infrared, third band, quality]` for each image, each a number or `null`.
 - `windows`: a list of windows, the season last. `inside`: a number, or `"start"`.
 - `third`, `lo`, `hi`, `zero`, `clouds`, `figure`, `past_clouds` (with `_`), `least`, `flat`, `one`, `gone`, `round`, `a`, `b`, with the words of the rule. `gone` is `leave`, `zero` or `always`.
@@ -71,7 +71,7 @@ A word that is no choice, or lists that should have one length and have not, sto
 
 ## Where the words are wrong
 
-No figure of an answer in the examples is wrong. The first of these has been corrected since, here and in the rule. The other two are open, and only one reading of each is possible:
+No figure of an answer in the examples is wrong. These sentences have been corrected in the rule since:
 
 1. **"0 to 100,000 days of rain"** (section 2). The days are from 0 to 84,004 and each is later than the one before, so there are at most 84,005. A list of 84,006 to 100,000 days is always refused with *Day*. It would be right to say: "0 to 84,005 days of rain". Then such a list is *Size*, as one of 100,001 is.
 
@@ -96,7 +96,7 @@ The score of a cell is t, a whole number, and it is found without a floating-poi
 
 ## What the made-up questions reach
 
-`gamma` has 176 cases, `deviation` 158, `cells` 176 and `greenness` 412. Each occurs at least 20 times in 2,000 questions for the seeds 1 to 10, and all answers of the two programs agree there. About 875 of 2,000 questions of `gamma` and of `deviation` are refused, 917 of `cells`, and about 970 of `greenness`. The program prints every case with its number.
+`gamma` has 176 cases, `deviation` 158, `cells` 184 and `greenness` 443. Each occurs at least 20 times in 2,000 questions for the seeds 1 to 10, and all answers of the two programs agree there. About 875 of 2,000 questions of `gamma` and of `deviation` are refused, 917 of `cells`, and 1,057 of `greenness`. The program prints every case with its number.
 
 - *Refusals.* Each fault, each two refusals at once in their order, and each refusal with each choice of the other arguments. Beside them: 201 past windows without a day of rain, a rain out of range beside `M` or on a day of no window, a band out of range in an image with three bands or two missing.
 - *Halves, `deviation`.* z · a / b on a half above and below 0, for `n` and `n-1`, and beside one.
@@ -112,17 +112,37 @@ The score of a cell is t, a whole number, and it is found without a floating-poi
 | no cell has a score, `leave` / `none` | 102 / 92 |
 | a flat cell beside another, where `flat` = `none` / `zero` decides the mean | 33 / 51 |
 | all cells are flat, `none` / `zero` | 32 / 30 |
-| a flat past, but x is missing, `none` / `zero` | 27 / 27 |
-| a flat past, but a past window is missing, `none` / `zero` | 34 / 25 |
+| a flat past, but x is missing, `none` / `zero` | 27 / 26 |
+| a flat past, but a past window is missing, `none` / `zero` | 33 / 28 |
 | a flat past, but they are fewer than `least`, `none` / `zero` | 32 / 30 |
-| the weights decide | 299 |
-| the mean is a half above / below 0 | 50 / 48 |
+| the weights decide | 296 |
+| the mean is a half above / below 0 | 51 / 47 |
 | the score of a cell is a half above / below 0, and this decides the mean | 46 / 45 |
 | the rounding of a cell decides the mean, `fine` = 1 / between / 10^12 | 44 / 37 / 65 |
 | two past windows, where `n` / `n-1` decides | 66 / 69 |
+| the other `spread` gives another mean, `n` / `n-1` | 243 / 257 |
+| rounded before the scale it would be another mean, to a whole number / to 1 / `fine` | 448 / 128 |
+| a cell is dry in all past years, x is 0, `none` / `zero` | 37 / 36 |
+| a cell is dry in all past years, x is above 0, `none` / `zero` | 32 / 21 |
 
-*Section 2 and section 3 beside this*, seed 1. `deviation`: two past windows where `n` decides 54 times, and `n-1` 74 times. All past totals equal with `flat` = `zero`: x is the same 27 times and another 42 times. `greenness`: the answer is a half with `down` 106 times, and with `nearest` 118 times. No pixel has a condition: at least 48 times for each value of `gone`, with weights that are all 1 and with others.
+*Section 2 and section 3 beside this*, seed 1. `deviation`: two past windows where `n` decides 54 times, and `n-1` 74 times. All past totals equal with `flat` = `zero`: x is the same 27 times and another 42 times. `greenness`: the answer is a half with `down` 115 times, and with `nearest` 102 times. No pixel with a weight has a condition: at least 41 times for each value of `gone`, with weights that are all 1 and with others.
+
+**Pixels without cropland**, `greenness`, seed 1. A pixel of weight 0 changes no answer, so many questions have one more.
+
+| Case | in 2,000 questions |
+|---|---|
+| all weights are 0, and a pixel has a condition, `leave` / `zero` / `always` | 26 / 28 / 31 |
+| all weights are 0, and no pixel has a condition / there is no image | 56 / 24 |
+| a pixel of weight 0 with a condition beside one that counts, `leave` / `zero` / `always` | 33 / 41 / 34 |
+| the same where none counts, so K = 0 | 44 / 26 / 24 |
+| a pixel of weight 0 without a condition beside one that counts, `leave` / `zero` / `always` | 43 / 47 / 47 |
+| the same where none counts | 83 / 82 / 97 |
+| a pixel of weight 0 with a cloudy season, beside one that counts / where none counts | 69 / 32 |
+| with the weight 1 for it the VCI would be another: with a condition / with a cloudy season / without a condition | 123 / 56 / 43 |
+| a band, or a quality, out of its range at a pixel of weight 0, below / above | 21 / 21 each |
 
 *Planted faults.* 45 wrong copies of `image_scores.py` were each asked the 2,000 questions of a kind with seed 1. Each was found. The fewest wrong answers were 11, for a `flat` that also acts on `gamma`, and 15, for a cell with a floating-point root.
+
+28 more were planted for the weight 0 and for `cells`, and each was found, with 33 wrong answers of 2,000 or more. The 45 above were asked an earlier set of questions of `cells` and `greenness`.
 
 **What is not tested.** `ValueError`. Reason 5 as an answer. A distance of exactly 10^-12. 100,000,000 rains, which are 1,000 cells on each day: the largest table in `large` is 735 days of 1,000 cells.

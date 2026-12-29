@@ -22,7 +22,7 @@ let[@def] rec bands_in (l : shot list) : bool = match l with [] -> true | s :: r
 let[@def] rec qualities_in (l : shot list) : bool = match l with [] -> true | s :: r -> in_or_missing 0Z s.quality 65_535Z && qualities_in r
 let[@def] rec all_bands_in (l : pixel list) : bool = match l with [] -> true | p :: r -> bands_in p.shots && all_bands_in r
 let[@def] rec all_qualities_in (l : pixel list) : bool = match l with [] -> true | p :: r -> qualities_in p.shots && all_qualities_in r
-let[@def] rec pixels_weigh (l : pixel list) : bool = match l with [] -> true | p :: r -> in_ 1Z p.weight 1_000_000_000Z && pixels_weigh r
+let[@def] rec pixels_weigh (l : pixel list) : bool = match l with [] -> true | p :: r -> in_ 0Z p.weight 1_000_000_000Z && pixels_weigh r
 let[@def] inside_in (i : inside) : bool = match i with Start -> true | Days n -> in_ 1Z n 8Z
 
 let[@def] rain_refusal (r : rain_asked) : t =

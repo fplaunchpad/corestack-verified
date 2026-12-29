@@ -33,7 +33,7 @@ python3 -I native/image_scores/breaks.py    # deliberate mistakes, two at a time
 | `gone` | 0 `leave`, 1 `zero`, 2 `always` |
 | `round` | 0 `down`, 1 `nearest` |
 
-The answer to 1 is `0`, the score, the reason, the number of past totals that are there and that of those above 0. The answer to 3 is `0`, the mean, the reason, the weight of the cells with a score, and that of the cells whose past years are all equal. The answer to 2 is `0`, the VCI, the reason, the weight of the pixels with a condition, and that of those of them whose season was cloudy. A question that is refused has one number alone: 2 when the line is no question, else 11 *Size*, 12 *Window*, 13 *Day*, 14 *Rain*, 15 *Band*, 16 *Quality*, 17 *Weight*, 18 *Least* or 19 *Scale*, the first that holds in the order of the rule.
+The answer to 1 is `0`, the score, the reason, the number of past totals that are there and that of those above 0. The answer to 3 is `0`, the mean, the reason, the weight of the cells with a score, and that of the flat cells: those whose season is there and whose past years are all there, at least `least` of them, and all equal. The answer to 2 is `0`, the VCI, the reason, the weight of the pixels with a condition, and that of those of them whose season was cloudy. A question that is refused has one number alone: 2 when the line is no question, else 11 *Size*, 12 *Window*, 13 *Day*, 14 *Rain*, 15 *Band*, 16 *Quality*, 17 *Weight*, 18 *Least* or 19 *Scale*, the first that holds in the order of the rule.
 
 Example 1 of the rule, eight past days with 2 4 4 4 5 5 7 9 and a season with 9, example 10, three windows with one image each, and example 36, the first one as a mean of one cell:
 
@@ -54,12 +54,12 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 
 | No. | | |
 |---|---|---|
-| 62, Earth Engine | in full | with the choices of the table of the rule. `gone` = `always` gives the 0 of the code for an area without a value |
+| 62, Earth Engine | in full | with the choices of the table of the rule. `gone` = `always` gives the 0 of the code for an area without a value, and for one without cropland, which is asked with the weight 0 for all its pixels. A season without an image stops the code, and `always` gives 0 for it here |
 | 62, local | in part | the code rounds each index to 1/10,000 and each pixel to a whole percent. The rule rounds once, and so does this |
-| 57, Earth Engine | in full, with two differences | the score of a cell with `flat` = `zero`, and the area as question 3 with `short` = `leave`. The code takes the mean of a day for `now` and adds up a window with days missing. The rule does neither, and says so. The code gives 0 for one past year too, and `least` begins at 2 here. The code does not round the scores of the cells. With `fine` = 10^12 each is at most 5 · 10^-13 from the exact one |
+| 57, Earth Engine | in full, with four differences | the score of a cell with `flat` = `zero`, and the area as question 3 with `short` = `leave`. The code takes the mean of a day for `now`. It adds up a window with days missing. It gives 0 for a single past year, and `least` begins at 2 here. It does not round the scores of the cells. With `fine` = 10^12 each is at most 5 · 10^-13 from the exact one |
 | 57, local | not here | it is the method `gamma` |
 
-The calendar, the choice of the pixels and their weights are inputs.
+The calendar, the choice of the pixels and their weights are inputs. On Earth Engine a cell or pixel of the code is one of the grid of longitude and latitude, 5,566 m and 500 m wide, and not one of the rain data or of MODIS. See *Code* in sections 2 and 3 of the rule.
 
 ## Files
 
@@ -113,6 +113,8 @@ Both use the types of the question.
 | `smaller_of_two` | the pixel has the smaller of two conditions. With one alone it has that one with `other`, and none with `none` |
 | `score_within` | the VCI is from 0 to 100 · a / b, rounded, and the cloudy weight is at most the weight of the pixels with a condition. A number has such a pixel behind it, but for the 0 of `always` |
 | `none_behind` | when no pixel has a condition the answer is 0 with the reason 0 for `always`, and else `M` with the reason 1 |
+| `no_cropland` | when all weights are 0 no pixel counts, whatever its images hold: the answer is that of `none_behind` |
+| `empty_pixel` | one pixel more with the weight 0 gives the same answer, when both questions are not refused |
 | `never_clouded` | with `never` and `all` the cloudy weight is 0 |
 | `order_of_pixels`, `order_of_past` | another order of the pixels or of the past windows gives the same answer, also when it is a refusal |
 | `order_of_images` | images in another order are refused, as their days do not rise. But for this the same answer is right |
@@ -145,7 +147,7 @@ An order is given by places: each thing is put at its place among the later ones
 
 **The conditions are met** (`premises.ml`). There are questions that are not refused and have a figure, for each choice of `clouds`, `past clouds`, `one`, `gone` and `round`, with any quality number in the season, and for rain with any scale and any rain of the season. Each condition of a law above has such an input.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 290 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 291 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -155,22 +157,22 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: the examples 1 to 3 and 7 to 36 of the rule in 172 questions. Examples 4 to 6 are of `gamma`. Each refusal with each choice of the other arguments and with lists that are empty, missing, outside all windows or known, 58,805 questions. 754 questions at the ends of the ranges with the next number outside, and at and beside a half in each place that rounds. 15,437 small ones, 488 lines that are no question, and 40,000 made by chance, which agree with `model.py`.
+- `examples.py`: the examples 1 to 3 and 7 to 41 of the rule in 194 questions. Examples 4 to 6 are of `gamma`. Each refusal with each choice of the other arguments and with lists that are empty, missing, outside all windows or known, 58,805 questions. 756 questions at the ends of the ranges with the next number outside, and at and beside a half in each place that rounds. 15,437 small ones, 488 lines that are no question, and 40,000 made by chance, which agree with `model.py`.
 - `model.py`: the rule once more in Python with fractions, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each of 804 words of twelve questions alone. Each place of a line leads to another answer in one of them, but for a day outside all windows.
 - `long_lines.py`: 37 runs with lines as long as the rule allows, or longer by one, see below.
 - `runner_test.py`: 429 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of four questions with a power of two added, and 130,000,000 lines.
-- `breaks.py` plants 232 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 239 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 122 | a proof in a law |
 | in the second statement, which then says less | 25 | a law |
-| in both alike, or in the format, which both share | 46 | `words.ml`, and `examples.py` |
+| in both alike, or in the format, which both share | 53 | `words.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 33 | `build.sh` |
 
-  A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Two of these are among the 46: a half of the condition that goes down, and a spread over n in place of n - 1 for two years. An example finds each.
+  A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Four of these are among the 53, and an example finds each: a half of the condition that goes down, a spread over n in place of n - 1 for two years, a mean that is rounded before the scale, and, with `flat` = `zero`, a cell without rain in all past years that is left out of the flat weight. The second review found the last two, and that their proofs can be mended. It found three more that one law alone refuses. They have an example too: a spread over n for each cell and a score for a dry cell with `flat` = `none` (`one_cell`), and an `always` that needs an image (`none_behind`).
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/image_scores/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 18,000 questions, a third of them for each of the three kinds, no answer differs. `build.sh` does not run it, and ends when the file has another checksum than the one it knows.
 
 ## Long lines and the stack

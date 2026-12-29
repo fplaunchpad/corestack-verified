@@ -80,6 +80,20 @@ let (order_of_pixels @ total) (places : t list) (g : {g : green_asked | is_even 
   arranged_amount places g.pixels;
   first_same g h (fun _ -> area_same g h h.pixels; area_arranged g places g.pixels; same_area_def g g.pixels h h.pixels; is_sound_green_def g; area_within g g.pixels; figures_kept g h)
 
+(* {1 Pixels without cropland}  The weight 0. *)
+
+(* An area without cropland: no pixel counts, whatever its conditions are. *)
+let (no_cropland @ total) (g : {g : green_asked | is_asked (Green g) && weight_all g.pixels = 0Z}) :
+    {u : unit | let a = reply_to (Green g) in weight_in a = 0Z && value_in a === (match g.gone with Always -> Some 0Z | Leave | Zero -> None) && reason_in a = (match g.gone with Always -> 0Z | Leave | Zero -> 1Z)} =
+  green_asked_is g; is_sound_green_def g; area_within g g.pixels; let a = reply_to (Green g) in says_green_def g a; weight_in_def a; none_behind g
+let (none_joined @ total) (v : part option) (s : t) (u : t) : {o : unit | join_over 0Z v s u * u = s * join_under v u} =
+  join_over_def 0Z v s u; join_under_def v u; match v with Some v -> pairs_cross v.under_ s u 1Z; last_two v.under_ s u; let _ : {o : unit | (v.under_ * s) * u = s * (v.under_ * u)} = () in () | None -> ()
+let[@def] with_empty (p : pixel) (g : green_asked) : green_asked = { g with pixels = p :: g.pixels }
+(* One more pixel without cropland changes no answer. *)
+let (empty_pixel @ total) (p : {p : pixel | p.weight = 0Z}) (g : {g : green_asked | is_asked (Green g) && is_asked (Green (with_empty p g))}) : {u : unit | reply_to (Green (with_empty p g)) === reply_to (Green g)} =
+  let h = with_empty p g in with_empty_def p g; same_arguments_def g h; green_asked_is g; green_asked_is h; is_sound_green_def g; is_sound_green_def h; let l = g.pixels in let m = p :: l in
+  area_same g h m; shares_one g p l; none_joined (pixel_share g p.shots) (shares_over g l) (shares_under g l); area_within g l; area_within h m; weight_known_def g m; weight_clouded_def g m; weight_all_def m; same_area_def g l h m; figures_kept g h
+
 (* {1 The order of the past years} *)
 
 let[@def] rec with_last (past : window list) (season : window) : window list = match past with [] -> [ season ] | w :: r -> w :: with_last r season

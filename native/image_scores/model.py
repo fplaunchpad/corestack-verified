@@ -56,7 +56,7 @@ def refused(r):
     if bad_days(r.starts): return DAY
     if any(off(-32_768, v, 32_767) for v in (r.lo, r.hi, *(v for _, l in r.pixels for s in l for v in s[:3]))) or r.lo > r.hi: return BAND
     if any(off(0, s[3], 65_535) for _, l in r.pixels for s in l): return QUALITY
-    if any(off(1, w, G) for w, _ in r.pixels): return WEIGHT
+    if any(off(0, w, G) for w, _ in r.pixels): return WEIGHT
     if off(1, r.least, 200): return LEAST
     return SCALE if off(1, r.a, G) or off(1, r.b, G) else 0
 def rain(r):

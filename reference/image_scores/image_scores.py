@@ -609,7 +609,7 @@ def greenness(weights, images, pixels, windows, inside, third, lo, hi, zero, clo
     refuse_if(any(v is not None and outside(v, -32_768, 32_767) for pixel in pixels for *bands, _ in pixel for v in bands)
               or outside(lo, -32_768, 32_767) or outside(hi, -32_768, 32_767) or lo > hi, 'Band')
     refuse_if(any(q is not None and outside(q, 0, 65_535) for pixel in pixels for *_, q in pixel), 'Quality')
-    refuse_if(any(outside(w, 1, BILLION) for w in weights), 'Weight')
+    refuse_if(any(outside(w, 0, BILLION) for w in weights), 'Weight')      # 0 for a pixel without cropland
     refuse_if(outside(least, 1, 200), 'Least')
     refuse_if(outside(a, 1, BILLION) or outside(b, 1, BILLION), 'Scale')
 
@@ -668,7 +668,7 @@ def greenness(weights, images, pixels, windows, inside, third, lo, hi, zero, clo
         weight += w
         if any(cloudy for _, cloudy in found):
             cloudy_weight += w
-    if weight == 0:                                      # step 6
+    if weight == 0:                                      # step 6: no pixel with a weight above 0 has a condition
         return {'vci': 0 if gone == 'always' else None, 'reason': 0 if gone == 'always' else 1, 'weight': 0, 'cloudy': 0}
     v = 100 * top / (weight if gone == 'leave' else sum(weights)) * a / b
     return {'vci': floor(v) if round == 'down' else nearest(v), 'reason': 0, 'weight': weight, 'cloudy': cloudy_weight}

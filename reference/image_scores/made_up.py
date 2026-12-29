@@ -283,6 +283,10 @@ def expected_rain(q):
     return answer, way
 
 
+def nearest(v):
+    return (2 * v.numerator + v.denominator) // (2 * v.denominator)
+
+
 def mean_of(cells, short, fine, a, b):
     """The mean or None and the reason, for (weight, t or None) of each cell."""
     known = [(w, t) for w, t in cells if t is not None]
@@ -661,8 +665,8 @@ def make_cells(r, turn):
         return r.choice([*years(r, 2, width=0.5), 0]), years(r, n)
 
     def flat(same=None):
-        p = r.choice([0, 5, 90_000])
-        return r.choice([p, *years(r, 2)]) if same is None else p if same else p + r.randint(1, 10**5), [p] * n
+        p = r.choice([0, 0, 5, 90_000])
+        return r.choice([p, p, *years(r, 2)]) if same is None else p if same else p + r.randint(1, 10**5), [p] * n
 
     def with_a_hole(cell, place):
         """`M` as x for the place 0, and as one of the past totals for 1."""
@@ -950,6 +954,9 @@ def look_at_cells(tags, q, found, way):
             for n, what in ((1, 'x is missing'), (2, 'a past window is missing'), (3, 'they are fewer than `least`')):
                 if c['reason'] == n and (n != 3 or len(c['past']) > 1):
                     tags.add(f'the past is flat, but {what}, `flat` is `{q["flat"]}`')
+    for c in cells:
+        if c['flat'] and not any(c['past']):
+            tags.add('a cell is dry in all past years, and x is ' + ('above 0' if c['x'] else '0') + f', `flat` is `{q["flat"]}`')
     tags.add(f'reason {found["reason"]}')
     tags.add(f'`fine` is {size}')
     if len(c['past']) == q['least'] - 1:
@@ -982,6 +989,12 @@ def look_at_cells(tags, q, found, way):
         its, _ = expected_rain({**q, 'method': 'deviation'})
         if its['score'] is not None and its['score'] != mean:
             tags.add('the score of the rain of all cells is another')
+    first = nearest(Fraction(sum(c['w'] * c['t'] for c in known), found['weight']))
+    for what, before in (('a whole number', nearest(Fraction(sum(c['w'] * c['t'] for c in known), fine * found['weight']))), ('1 / `fine`', Fraction(first, fine))):
+        if nearest(Fraction(before * a) / b) != mean:
+            tags.add(f'rounded to {what} before the scale it would be another mean')
+    if other(spread='n' if q['spread'] == 'n-1' else 'n-1'):
+        tags.add(f'the other `spread` gives another mean, `{q["spread"]}`')
     if len(c['past']) == 2 and other(spread='n' if q['spread'] == 'n-1' else 'n-1'):
         tags.add(f'two past windows, where `{q["spread"]}` decides')
     v = Fraction(a * sum(c['w'] * c['t'] for c in known), b * fine * found['weight'])
@@ -1001,6 +1014,8 @@ def look_at_cells(tags, q, found, way):
 
 CELLS_CASES = [
     *DAYS_CASES, 'no day of rain', *[f'a cell has the reason {n}' for n in range(5)], *[f'reason {n}' for n in range(3)], *[f'`fine` is {size}' for size in ('1', '10^12', 'between')],
+    *[f'a cell is dry in all past years, and x is {x}, `flat` is `{word}`' for x in ('0', 'above 0') for word in ('none', 'zero')], *[f'rounded to {what} before the scale it would be another mean' for what in ('a whole number', '1 / `fine`')],
+    *[f'the other `spread` gives another mean, `{word}`' for word in ('n', 'n-1')],
     'one too few for `least`', 'just enough for `least`', *[f'{what} score, `{word}`' for what in ('no cell has a', 'some cells have no') for word in ('leave', 'none')],
     *[f'the past is flat, but {what}, `flat` is `{word}`' for what in ('x is missing', 'a past window is missing', 'they are fewer than `least`') for word in ('none', 'zero')],
     *[f'all cells are flat, `{word}`' for word in ('none', 'zero')], *[f'a flat cell beside another, where `{word}` decides the mean' for word in ('none', 'zero')],
@@ -1071,7 +1086,8 @@ def look_at_window(q, pixel, window, second):
 
 
 def expected_greenness(q):
-    kept, notes = [], set()
+    """A pixel with the weight 0 is looked at for the notes, and is left out of `kept`."""
+    kept, notes, without = [], set(), []                 # `without`: for each pixel of weight 0 what it has
     for w, pixel in zip(q['weights'], q['pixels']):
         both, clouds = [], []
         for second in (False, True):
@@ -1111,37 +1127,43 @@ def expected_greenness(q):
             notes.add(f'only the {"first" if both[0] is not None else "second"} index has a condition, `{q["one"]}`')
         if len(there) == 2:
             notes.add('the conditions are ' + ('equal' if there[0] == there[1] else 'not equal, the first smaller' if there[0] < there[1] else 'not equal, the second smaller'))
-        if not there or None in both and q['one'] == 'none':
+        has_one = there and (None not in both or q['one'] == 'other')
+        if w == 0:
+            without.append('no condition' if not has_one else 'a condition' if True not in clouds else 'a condition and a cloudy season')
+        if not has_one:
             notes.add('a pixel has no condition')
             continue
         if True in clouds:
             notes.add('cloudy for ' + ('both indices' if all(clouds) else 'one index alone'))
             if any(c and v is None for c, v in zip(clouds, both)) and not any(c and v is not None for c, v in zip(clouds, both)):
                 notes.add('cloudy for an index alone that has no condition')
-        kept.append((w, Fraction(sorted(there)[0]), True in clouds))
+        if w:
+            kept.append((w, Fraction(sorted(there)[0]), True in clouds))
+    more = {'notes': notes, 'without': without}
     if not kept:
-        notes.add(f'no pixel has a condition, `{q["gone"]}`, the weights are ' + ('all 1' if set(q['weights']) == {1} else 'not all 1'))
+        if any(q['weights']):
+            notes.add(f'no pixel with a weight has a condition, `{q["gone"]}`, ' + ('all weights are 1' if {*q['weights']} - {0} == {1} else 'not all weights are 1'))
         always = q['gone'] == 'always'
-        return {'vci': 0 if always else None, 'reason': 0 if always else 1, 'weight': 0, 'cloudy': 0}, {'notes': notes}
+        return {'vci': 0 if always else None, 'reason': 0 if always else 1, 'weight': 0, 'cloudy': 0}, more
     common = lcm(*(v.denominator for _, v, _ in kept))
     top = 100 * q['a'] * sum(w * v.numerator * (common // v.denominator) for w, v, _ in reversed(kept))
     weight = sum(w for w, _, _ in kept)
     under = q['b'] * common * (weight if q['gone'] == 'leave' else sum(q['weights']))
     vci = top // under if q['round'] == 'down' else (2 * top + under) // (2 * under)
-    if len(kept) < len(q['weights']):
+    if len(kept) < len(q['weights']) - len(without):
         notes.add(f'a pixel is gone and another is not, `{q["gone"]}`')
         under_too = q['b'] * common * (weight if q['gone'] != 'leave' else sum(q['weights']))
         if vci != (top // under_too if q['round'] == 'down' else (2 * top + under_too) // (2 * under_too)):
             notes.add(f'a pixel is gone, where `{q["gone"]}` decides')
     if 2 * top % under == 0 and top % under:
         notes.add(f'the answer is a half, `{q["round"]}`')
-    return {'vci': vci, 'reason': 0, 'weight': weight, 'cloudy': sum(w for w, _, cloudy in kept if cloudy)}, {'notes': notes, 'v': Fraction(top * q['b'], under * q['a'])}
+    return {'vci': vci, 'reason': 0, 'weight': weight, 'cloudy': sum(w for w, _, cloudy in kept if cloudy)}, {**more, 'v': Fraction(top * q['b'], under * q['a'])}
 
 
 # ------------------------------------------------ greenness: the questions
 
 PAIRS = [(2, 3), (2, 3), (3, 7), (3, 7), (1, 4), (1, 4), (5, 5), (4_000, 16_000), (300, 2_900), (7, 3)]
-ODD_PAIRS = [(0, 0), (M, 3), (2, M), (-1, 3), (4_001, 16_001), (-3, 3), (3, -3), (-5, 2), (-5, 2), (-5, 2), (32_767, 32_767), (-32_768, 32_767), (32_767, -32_768), (-3, 3), (3, -3), (0, 5), (5, 0), (-28_672, -28_672)]
+ODD_PAIRS = [(0, 0), (0, 0), (-5, 2), (-1, 3), (3, -1), (M, 3), (2, M), (-1, 3), (4_001, 16_001), (-3, 3), (3, -3), (-5, 2), (-5, 2), (-5, 2), (32_767, 32_767), (-32_768, 32_767), (32_767, -32_768), (-3, 3), (3, -3), (0, 5), (5, 0), (-28_672, -28_672)]
 DULL = (1, 2, 4, 1_024, 65_535, M, 7, 1_027)
 BRIGHT = (0, 3, 8, 11, 64_504, 65_535 - 1_028, 0, 0)
 
@@ -1152,7 +1174,7 @@ def some_image(r, odd, dull):
     return red, near, third, r.choice(DULL if r.random() < dull else BRIGHT)
 
 
-GREEN_DECK = 'half cloudy leave leave edges odd long edges half ends leave edges none leave odd edges half ends edges long leave edges ends leave flat half edges odd long leave half ends edges odd'.split()
+GREEN_DECK = 'half cloudy leave leave edges odd long edges half ends leave edges none leave odd edges half ends edges long leave edges ends leave flat half edges odd long leave half ends edges odd none none half edges long edges none edges leave leave long half none'.split()
 
 
 def make_greenness(r, turn):
@@ -1161,12 +1183,12 @@ def make_greenness(r, turn):
     q = {name: r.choice(words) for name, words in CHOICES.items()}
     odd = {'plain': 0.02, 'odd': 0.5, 'ends': 0.4}.get(case, 0.05)
     dull = {'cloudy': 0.6, 'leave': 0.2, 'odd': 0.3}.get(case, 0.05)
-    count = r.choice([1, 1, 2, 3])
+    count = r.choice([1, 2, 2, 3])
     number = r.choice([1, 2, 3, 3, 4, 5, 6])
     first = r.choice([0, 0, 10_000, LAST - 8 * number])
     windows = [(first + 8 * i, first + 8 * i + 8) for i in range(number)]
     images = [d + r.choice([0, 0, 0, 0, 1, -1] if case != 'edges' else [0, 3, 4, -4, 5]) for d, _ in windows]
-    inside = r.choice([4, 4, 'start', r.randint(1, 7)])
+    inside = r.choice([4, 4, 'start', r.randint(1, 8)])
     lo, hi = r.choice([(0, 16_000), (0, 16_000), (-32_768, 32_767), (0, 32_767), (-28_671, 32_767)])
     least = r.choice([1, 1, 2, 2, number, 3])
     a, b = r.choice([(100, 1), (100, 1), (1, 1), (10, 7), (1, 40), (1, 200), (B, 1), (1, B), (r.randint(1, B), r.randint(1, B))])
@@ -1183,36 +1205,36 @@ def make_greenness(r, turn):
             least = r.choice([1, 1, 2])
             lo, hi = 0, r.choice([16_000, 32_767])
     if case == 'edges':
-        inside = r.choice(['start', 'start', 'start', *range(1, 9)])
+        inside = ['start', 'start', 'start', *range(1, 9)][how_often % 11]
         start = r.choice([100, 5_000])
-        windows = [(start + 40 * i, start + 40 * i + r.choice([24, 28, 29, 6, 1])) for i in range(r.choice([1, 2, 3]))]
+        windows = [(start + 40 * i, start + 40 * i + r.choice([24, 28, 29, 6, 1])) for i in range(r.choice([1, 2, 3, 3, 3]))]
         need = 1 if inside == 'start' else inside
         images = []
-        for d, e in windows:
+        for i, (d, e) in enumerate(windows):
             if inside == 'start':
-                images += [r.choice([d - 1, d - 1, d]), r.choice([e - 1, e])]
+                images += [r.choice([d - 1, d - 1, d]), e - (how_often + i) % 2]
                 continue
             images += [r.choice([d - 8 + need, d - 9 + need] * 4 + [d - 1, d]), r.choice([e - need, e - need + 1] * 4 + [e - 1, e])]
         if r.random() < 0.34:                            # windows shorter than an image
             inside = r.choice([1, 2, 5, 7, 8])
-            windows = [(start + 40 * i, start + 40 * i + max(1, inside - r.choice([0, 1]))) for i in range(r.choice([1, 2, 3]))]
+            windows = [(start + 40 * i, start + 40 * i + max(1, inside - r.choice([0, 1]))) for i in range(r.choice([1, 2, 3, 3, 3]))]
             images = [d - r.randint(0, 8 - (e - d)) for d, e in windows]
         q['flat'], least = r.choice(['zero', 'none']), r.choice([1, 2])
     if case == 'ends':
-        lo, hi = r.choice([(-32_768, 32_767), (-32_768, -32_768), (32_767, 32_767), (32_767, 32_767), (32_767, 32_767), (32_767, 32_767), (-32_768, -32_768), (-32_768, -32_768), (-32_768, -32_768), (5, 5), (4_000, 16_000)])
+        lo, hi = r.choice([(-32_768, 32_767), (-32_768, -32_768), (-32_768, -32_768), (32_767, 32_767), (32_767, 32_767), (32_767, 32_767), (32_767, 32_767), (32_767, 32_767), (-32_768, -32_768), (-32_768, -32_768), (-32_768, -32_768), (5, 5), (4_000, 16_000)])
         first = r.choice([0, LAST - 366])
         windows = [r.choice([(first, first + 366), (first, first + 1), (LAST - 8, LAST), (first + 5, first + 40)]) for _ in range(number)]
         images = [r.choice([first, 0]), first + 7, first + 20, *r.choice([(), (LAST - 1,), (LAST - 8, LAST - 1)])]
         q['clouds'] = r.choice(['last', 'all'])
         weights = [r.choice([1, B]) for _ in range(count)]
     if case == 'long':                                   # many windows, some the same
-        number = r.choice([200, 200, 200, 30]) if again % 5 < 3 else 0
+        number = r.choice([200, 200, 200, 30]) if again % 7 < 4 else 0
         if number:
             windows = [r.choice([(8 * i, 8 * i + 8) for i in range(12)]) for _ in range(number)]
             images, count = [8 * i for i in range(12)], 1
             least = r.choice([1, 200, 200, number])
         else:
-            images = r.choice([[], [], images[:1]])
+            images = r.choice([[], [], [], [], images[:1]])
         weights = weights[:count]
     images = sorted({f for f in images if 0 <= f < LAST})
     if r.random() < 0.3:
@@ -1250,12 +1272,51 @@ def make_greenness(r, turn):
                 pixel[season[0]] = (*r.choice([(2, 3), (3, 7)]), M, 0)
             if how == 'one index alone':                 # no past value for the second index
                 pixel[:] = [each if i in season else (*each[:2], M, each[3]) for i, each in enumerate(pixel)]
-    if case == 'none':                                   # no pixel has a value
-        q['gone'] = CHOICES['gone'][again % 3]
+    if case == 'none':                                   # no pixel has a value, but one that is added may have a condition
+        q['gone'] = CHOICES['gone'][how_often % 3]
+        if how_often % 4:
+            number, first = r.choice([3, 4]), min(first, LAST - 32)
+            windows, images = [(first + 8 * i, first + 8 * i + 8) for i in range(number)], [first + 8 * i for i in range(number)]
+            inside, lo, hi, least, q['clouds'] = 4, 0, 16_000, r.choice([1, 2]), r.choice(['last', q['clouds']])
+            pixels = [[some_image(r, 0, dull) for _ in images] for _ in range(count)]
         pixels = [[(M, near, M, quality) for _, near, _, quality in pixel] for pixel in pixels]
-        weights = [1] * count if again // 3 % 2 else [r.choice([2, 3, B]) for _ in weights]
+        weights = [1] * count if how_often // 3 % 2 else [r.choice([2, 3, B]) for _ in weights]
     q = {'weights': weights, 'images': images, 'pixels': pixels, 'windows': windows, 'inside': inside, 'lo': lo, 'hi': hi, 'least': least, **q, 'a': a, 'b': b}
+    q = without_cropland(r, q, case)
     return with_a_half(r, q) if case == 'half' or r.random() < 0.7 else q
+
+
+def without_cropland(r, q, case):
+    """Some of the questions with a pixel of weight 0 more, or with the weight 0 for all."""
+    found = expected_greenness(q)[0]
+    if r.random() < (0.8 if not q['images'] else 0.85 if case == 'edges' and found['weight'] else 0.25 if case in ('odd', 'ends', 'flat') else 0):
+        return {**q, 'weights': [0] * len(q['weights'])}
+    if len(q['windows']) * len(q['images']) > 1_000 or r.random() < (0.15 if found['weight'] else 0.03):
+        return q
+    wanted = r.choice(['no condition', 'a condition'] if found['weight'] else ['no condition', *['a condition'] * 9])
+    if q['clouds'] == 'last' and r.random() < 0.5:
+        wanted = 'a condition and a cloudy season'
+    third = r.choice([M, 2]) if q['one'] == 'none' else M                 # one index alone, or none
+    if wanted == 'no condition' and q['zero'] == 'none' and r.random() < 0.5:                  # bands that add up to 0
+        place, v = r.randint(0, len(q['weights'])), r.choice([0, 3, -3])
+        return with_a_pixel(q, place, [(v, -v, v, r.choice(BRIGHT)) for _ in q['images']])
+    for turn in range(12):
+        dull = r.choice([0.5, 1]) if 'cloudy' in wanted else 0
+        pixel = [(M, near, third if third is M else red, quality) if wanted == 'no condition' else (red, near, red, quality) for red, near, _, quality in (some_image(r, 0, dull) for _ in q['images'])]
+        if wanted != 'no condition' and q['one'] == 'other' and turn < 6:
+            pixel = [(M, *its[1:]) for its in pixel]     # a condition of the second index alone
+        elif wanted != 'no condition' and pixel and turn % 2:
+            v = r.choice([0, 3, -3])                     # bands that add up to 0
+            pixel[r.randrange(len(pixel))] = (v, -v, v, 0)
+        if expected_greenness({**q, 'weights': [0], 'pixels': [pixel]})[1]['without'] == [wanted]:
+            break
+    q = with_a_pixel(q, r.randint(0, len(q['weights'])), pixel)
+    return {**q, 'weights': [0] * len(q['weights'])} if case == 'none' and r.random() < 0.1 else q
+
+
+def with_a_pixel(q, place, pixel):
+    """One pixel more, with the weight 0."""
+    return {**q, 'weights': [*q['weights'][:place], 0, *q['weights'][place:]], 'pixels': [*q['pixels'][:place], pixel, *q['pixels'][place:]]}
 
 
 def with_a_half(r, q):
@@ -1285,7 +1346,21 @@ def look_at_greenness(tags, q, found, way):
     if q['lo'] == q['hi']:
         tags.add('lo is hi')
     for w in q['weights']:
-        ends(tags, 'a weight', w, 1, B)
+        ends(tags, 'a weight', w, 0, B)
+        ends(tags, 'a weight', w, 0, 1)
+    without, gone = way['without'], q['gone']
+    if not any(q['weights']):
+        tags.add(f'all weights are 0, and ' + ('no pixel has a condition' if set(without) == {'no condition'} else 'a pixel has a condition') + (f', `{gone}`' if set(without) != {'no condition'} else ''))
+        tags.add('all weights are 0, and there ' + ('is no image' if not q['images'] else 'are images'))
+        if len(without) == 1:
+            tags.add('one pixel, with the weight 0')
+    elif without:
+        beside = 'one with a weight and a condition' if found['weight'] else 'none with a weight and a condition'
+        for what in set(without):
+            tags.add(f'a pixel of weight 0 has {what}, beside {beside}' + (f', `{gone}`' if 'cloudy' not in what else ''))
+            other, _ = expected_greenness({**q, 'weights': [w or 1 for w in q['weights']]})
+            if len(without) == 1:
+                tags |= {f'a pixel of weight 0 has {what}, and with the weight 1 {name} would be another' for name in ('vci', 'cloudy' if 'cloudy' in what else 'reason') if other[name] != found[name]}
     for d, e in q['windows']:
         for v, end, what in ((d, 0, 'begins on day 0'), (e, LAST, 'ends at day 84,005'), (e - d, 1, 'has 1 day'), (e - d, 366, 'has 366 days')):
             if v == end:
@@ -1340,8 +1415,13 @@ BANDS = ('red', 'near infrared', 'the third band')
 GREENNESS_CASES = [
     'reason 0', 'reason 1', 'no image', 'one image', 'several images', 'one pixel', 'several pixels', *[f'`inside` is {n}' for n in ('start', *range(1, 9))],
     *[f'`{name}` is `{word}`, reason {n}' for name, words in CHOICES.items() for word in words for n in (0, 1) if (word, n) != ('always', 1)],
-    *[f'no pixel has a condition, `{word}`, the weights are {what}' for word in CHOICES['gone'] for what in ('all 1', 'not all 1')], *both_ends('a', 1, B), *both_ends('b', 1, B), *both_ends('least', 1, 200),
-    *both_ends('windows', 1, 200), *both_ends('lo', -32_768, 32_767), *both_ends('hi', -32_768, 32_767), 'lo is hi', *both_ends('a weight', 1, B),
+    *[f'no pixel with a weight has a condition, `{word}`, {what}' for word in CHOICES['gone'] for what in ('all weights are 1', 'not all weights are 1')],
+    'all weights are 0, and no pixel has a condition', *[f'all weights are 0, and a pixel has a condition, `{word}`' for word in CHOICES['gone']], 'all weights are 0, and there is no image', 'all weights are 0, and there are images', 'one pixel, with the weight 0',
+    *[f'a pixel of weight 0 has {what}, beside {some} with a weight and a condition, `{word}`' for what in ('no condition', 'a condition') for some in ('one', 'none') for word in CHOICES['gone']],
+    *[f'a pixel of weight 0 has a condition and a cloudy season, beside {some} with a weight and a condition' for some in ('one', 'none')],
+    'a pixel of weight 0 has no condition, and with the weight 1 vci would be another', *[f'a pixel of weight 0 has a condition, and with the weight 1 {name} would be another' for name in ('vci', 'reason')],
+    *[f'a pixel of weight 0 has a condition and a cloudy season, and with the weight 1 {name} would be another' for name in ('vci', 'cloudy')], *both_ends('a', 1, B), *both_ends('b', 1, B), *both_ends('least', 1, 200),
+    *both_ends('windows', 1, 200), *both_ends('lo', -32_768, 32_767), *both_ends('hi', -32_768, 32_767), 'lo is hi', *both_ends('a weight', 0, B), 'a weight is 1',
     *[f'a window {what}' for what in ('begins on day 0', 'ends at day 84,005', 'has 1 day', 'has 366 days')], *both_ends('the day of an image', 0, LAST - 1), 'two images have a day in common',
     'the same window twice', 'the season is also a past window', 'the season is before a past window', 'an image is clear', 'an image is not clear', *[f'digit {k} alone is 1' for k in (0, 1, 2, 10)],
     'another digit alone is 1', 'the quality is `M`', *both_ends('the quality', 0, 65_535), 'clear, with the digits 0 and 1 both 1', 'clear, with another digit',
@@ -1435,7 +1515,7 @@ def least_and_scale(low, factor=None):
     return found + ([('Scale', 'a is 1,000 · b + 1', lambda r, q: q.update(r.choice([{'a': 1_001, 'b': 1}, {'a': 7_001, 'b': 7}])))] if factor else [])
 
 
-WEIGHT_FAULTS = [('Weight', f'a weight {v:,}', change_one('weights', v)) for v in (0, B + 1)]
+WEIGHT_FAULTS = [('Weight', f'a weight {v:,}', change_one('weights', v)) for v in (0, B + 1)]          # of `rain` and `cells`
 RAIN_FAULTS = [
     ('Size', 'no cell', no_cells), ('Size', '1,001 cells', many_cells), ('Size', 'no past window', put(past=[])), ('Size', '201 past windows', put(past=[(0, 1)] * 201)),
     ('Size', '201 past windows and no day of rain', put(past=[(0, 1)] * 201, days=[])), *bad_windows('now'), *bad_windows('past'), *bad_days('days'),
@@ -1457,28 +1537,35 @@ def many_images(r, q):
     q['weights'], q['images'], q['pixels'] = [1], [*range(5_001)], [[(M, M, M, M)] * 5_001]
 
 
-def a_band(place, v):
-    """`v` in one image, where the other bands and the quality can be missing."""
+def a_band(place, v, weight=None):
+    """`v` in one image, where the other bands and the quality can be missing. The pixel gets the `weight`. `place` is None for any band."""
     def change(r, q):
         if not q['images']:
             q['images'], q['pixels'] = [r.choice([0, 50_000])], [[(M, M, M, M)] for _ in q['pixels']]
         q['pixels'] = [list(pixel) for pixel in q['pixels']]
-        pixel = r.choice(q['pixels'])
+        one = r.randrange(len(q['pixels']))
+        pixel = q['pixels'][one]
+        if weight is not None:
+            q['weights'] = [weight if i == one else w for i, w in enumerate(q['weights'])]
         i = r.randrange(len(pixel))
         its = list(pixel[i])
         if r.random() < 0.4 and all(v is None or -32_768 <= v <= 32_767 for v in its[:3]):          # an earlier fault stays
             its = [M] * 4
-        its[place] = v
+        its[r.randrange(3) if place is None else place] = v
         pixel[i] = tuple(its)
     return change
 
 
+OUT_OF_RANGE_WITHOUT_CROPLAND = [('Band', f'a band {v:,} at a pixel of weight 0', None, v) for v in (-32_769, 32_768)] + [
+    ('Quality', f'the quality {v:,} at a pixel of weight 0', 3, v) for v in (-1, 65_536)]
 GREENNESS_FAULTS = [
     ('Size', 'no pixel', no_pixel), ('Size', '1,001 pixels', many_pixels), ('Size', 'no window', put(windows=[])), ('Size', '201 windows', put(windows=[(0, 8)] * 201)), ('Size', '5,001 images', many_images),
     *bad_windows('windows'), *beyond_ends('Window', 'inside', 1, 8), *bad_days('images'), *[('Band', f'{name} {v:,}', a_band(k, v)) for k, name in enumerate(BANDS) for v in (-32_769, 32_768)],
     ('Band', 'lo -32,769', put(lo=-32_769)), ('Band', 'hi 32,768', put(hi=32_768)), ('Band', 'lo is hi + 1', put(lo=6, hi=5)), ('Band', 'lo and hi are 32,768', put(lo=32_768, hi=32_768)),
-    *[('Quality', f'the quality {v:,}', a_band(3, v)) for v in (-1, 65_536)], *WEIGHT_FAULTS, *least_and_scale(1)]
-ALONE = {'no cell', '1,001 cells', 'no past window', 'no pixel', '1,001 pixels', 'no window', '5,001 images'}      # a second fault may have no place there
+    *[('Quality', f'the quality {v:,}', a_band(3, v)) for v in (-1, 65_536)], *[('Weight', f'a weight {v:,}', change_one('weights', v)) for v in (-1, B + 1)], *least_and_scale(1),
+    *[(name, what, a_band(k, v, 0)) for name, what, k, v in OUT_OF_RANGE_WITHOUT_CROPLAND]]
+ALONE = {'no cell', '1,001 cells', 'no past window', 'no pixel', '1,001 pixels', 'no window', '5,001 images',      # a second fault may have no place there
+         *[what for _, what, _, _ in OUT_OF_RANGE_WITHOUT_CROPLAND]}      # nor this weight beside a second fault
 FOLLOWED = {'1,001 cells', '1,001 pixels', '5,001 images'}
 
 RAIN_ORDER = ('Size', 'Window', 'Day', 'Rain', 'Weight', 'Least', 'Scale')

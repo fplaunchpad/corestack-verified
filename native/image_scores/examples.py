@@ -53,6 +53,13 @@ def words():
     for half, w in ((0, 4166), (1, 4167)): case(f'15 round {half}', series(A, B, half=half), 0, w, 0, 2, 0)
     case('15 weights', series(A, B, weights=(3, 1)), 0, 4583, 0, 4, 0); case('15 leave', series(A, N, weights=(1, 3)), 0, 5000, 0, 1, 0); case('15 gone', series(A, N, weights=(1, 3), gone=1), 0, 1250, 0, 1, 0); case('15 all gone', series(N, N, gone=1), 0, M, 1, 0, 0); case('15 always', series(A, N, weights=(1, 3), gone=2), 0, 1250, 0, 1, 0)
     for gone, w in ((0, (M, 1, 0, 0)), (1, (M, 1, 0, 0)), (2, (0, 0, 0, 0))): case(f'15 none has a value, {gone}', series(N, N, gone=gone), 0, *w)
+    case('15 always, no image', green([(0, 8)], [], [(1, [])], gone=2), 0, 0, 0, 0, 0)
+    # Pixels without cropland have the weight 0. An area that has no other pixel has no cropland.
+    cloudy = [.2, .4, shot(.6, 1)]
+    for gone, w in ((0, (M, 1, 0, 0)), (1, (M, 1, 0, 0)), (2, (0, 0, 0, 0))):
+        case(f'37 two pixels, {gone}', series(A, B, weights=(0, 0), gone=gone), 0, *w); case(f'37 one pixel, {gone}', series(A, weights=(0,), gone=gone), 0, *w); case(f'37 no image, {gone}', green([(0, 8)], [], [(0, [])], gone=gone), 0, *w)
+        case(f'38 beside one with cropland, {gone}', series(A, B, weights=(0, 5), gone=gone), 0, 3333, 0, 5, 0); case(f'38 beside one without a value, {gone}', series(A, N, weights=(0, 3), gone=gone), 0, *w)
+    case('38 cloudy without cropland', series(A, cloudy, weights=(1, 0)), 0, 5000, 0, 1, 0); case('38 cloudy with cropland', series(A, cloudy, weights=(0, 1)), 0, 10_000, 0, 1, 1)
     y = [.2, shot(.6, 1), .4]; case('16', series(y), 0, 5000, 0, 1, 0); case('16 leave', series(y, past_clouds=1), 0, 10_000, 0, 1, 0); case('16 never', series(y, clouds=NEVER), 0, 10_000, 0, 1, 0)
     y = [.2, .4, shot(.6, 1)]; case('17', series(y), 0, 10_000, 0, 1, 1); case('17 leave', series(y, past_clouds=1), 0, 10_000, 0, 1, 1); case('17 never', series(y, clouds=NEVER), 0, M, 1, 0, 0); case('17 all', series(y, clouds=ALL), 0, 10_000, 0, 1, 0)
     for name, w, k in (('', 0, {}), (' all', 10_000, {'clouds': ALL}), (' all and mean', 5000, {'clouds': ALL, 'figure': 1})): case('18' + name, green([(0, 8), (8, 16), (16, 32)], [0, 8, 16, 24], [(1, [shot(.2), shot(.6), shot(.2), shot(.6, 4)])], **k), 0, w, 0, 1, 0)
@@ -71,7 +78,7 @@ def words():
     none = [(1, [])]; far = lambda *s: green(V, [100], [(1, [s])]); case('26 same day', green(V, [8, 8], [(1, [(M,) * 4] * 2)]), DAY); case('26 band', far(M, M, 32_768, 0), BAND); case('26 quality', far(1, M, M, 65_536), QUALITY)
     case('26 quality, all', green(V, [100], [(1, [(1, 1, 1, -1)])], clouds=ALL), QUALITY); case('26 both', far(1, 1, 32_768, 65_536), BAND)
     for name, k, no in (('lo', dict(lo=1, hi=0), BAND), ('least', dict(least=0), LEAST), ('scale', dict(b=0), SCALE)): case(f'26 {name}', green(V, [], none, **k), no)
-    case('26 weight', green(V, [], [(0, [])]), WEIGHT)
+    case('26 weight', green(V, [], [(-1, [])]), WEIGHT)
     # The mean of the scores of the cells. A is [PAST], with the mean 5 and the deviation 2.
     A = PAST; five = (5,) * 8; gap = (2, 4, M, 4, 5, 5, 7, 9)
     case('27', fields((9, 3), A, A), 0, 125, 0, 4, 0); case('27 weights', fields((9, 3), A, A, weights=(1, 3)), 0, -25, 0, 4, 0)
@@ -87,6 +94,8 @@ def words():
     for fine, a, w in ((10, 100, 140), (1, 100, 100), (10 ** 12, 1000, 1414)): case(f'35 {fine}', fields((3,), (0, 0, 3), fine=fine, a=a), 0, w, 0, 3, 0)
     for x, w in ((8, 200), (2, -100)): case(f'35 half, {x}', fields((x,), A, fine=1), 0, w, 0, 3, 0)
     for x, w in ((9, 200), (5, 0), (2, -150)): case(f'36 {x}', fields((x,), A, fine=100, weights=(1,)), 0, w, 0, 1, 0)
+    case('39', fields((2, 1), (0, 2), (0, 2), weights=(1, 1), least=2, fine=1, a=2), 0, 1, 0, 2, 0); case('40', fields((9,), A, fine=100, weights=(1,), less=1), 0, 187, 0, 1, 0)
+    for z, w in ((0, (M, 1, 0, 1)), (1, (0, 0, 1, 1))): case(f'41 {z}', fields((0,), (0, 0), weights=(1,), least=2, flat_=z), 0, *w)
     for fine in (0, 10 ** 12 + 1): case(f'36 fine {fine}', fields((9,), A, fine=fine), SCALE); case(f'36 fine {fine}, no day', rain((0, 1), [(1, 2)], [], cell=(0, fine)), SCALE); case(f'36 fine {fine} and weight', fields((9,), A, fine=fine, weights=(0,)), WEIGHT)
 
 CHOICES = dict(third=(0, 1), zero=(0, 1), clouds=(0, 1, 2), figure=(0, 1), past_clouds=(0, 1), flat=(0, 1), one=(0, 1), gone=(0, 1, 2), half=(0, 1)); EVERY = [dict(zip(CHOICES, l)) for l in itertools.product(*CHOICES.values())]
@@ -110,7 +119,7 @@ def refusals():
                 for b in range(3):
                     for v in (-32_769, 32_768): yield f'band {b} of image {j} of pixel {p}: {v}', BAND, lambda W, S, X, k, p=p, j=j, b=b, v=v: (W, S, without(X, p, (X[p][0], without(X[p][1], j, tuple(without(X[p][1][j], b, v))))), k) if S else None
                 for v in (-1, 65_536): yield f'quality of image {j} of pixel {p}: {v}', QUALITY, lambda W, S, X, k, p=p, j=j, v=v: (W, S, without(X, p, (X[p][0], without(X[p][1], j, tuple(without(X[p][1][j], 3, v))))), k) if S else None
-            for v in (0, -1, G + 1): yield f'weight {p}: {v}', WEIGHT, lambda W, S, X, k, p=p, v=v: (W, S, without(X, p, (v, X[p][1])), k)
+            for v in (-1, -G, G + 1): yield f'weight {p}: {v}', WEIGHT, lambda W, S, X, k, p=p, v=v: (W, S, without(X, p, (v, X[p][1])), k)
         for lo, hi in ((1, 0), (-32_769, 0), (0, 32_768), (32_767, -32_768), (32_768, 32_768)): yield f'from {lo} to {hi}', BAND, lambda W, S, X, k, lo=lo, hi=hi: (W, S, X, k | {'lo': lo, 'hi': hi})
         for v in (0, 201, -1): yield f'least {v}', LEAST, lambda W, S, X, k, v=v: (W, S, X, k | {'least': v})
         for c in 'ab':
@@ -155,7 +164,7 @@ def refusals():
         for fine in (0, -1, 10 ** 12 + 1):
             for short in (0, 1): case(f'fine {fine}, {state}', rain((2, 3), W, L, cells=(1, 3), cell=(short, fine)), SCALE)
     # Two reasons at once: each pair, and each one with all behind it.
-    def all_wrong(f): return green([(0, 9 if WINDOW in f else 8), (5, 5) if WINDOW in f else (8, 16)] * (101 if SIZE in f else 1), [0, 0 if DAY in f else 8], [(0 if WEIGHT in f else 1, [(M, M, 32_768 if BAND in f else 1, -1 if QUALITY in f else 0), m4])], least=0 if LEAST in f else 1, a=0 if SCALE in f else 1)
+    def all_wrong(f): return green([(0, 9 if WINDOW in f else 8), (5, 5) if WINDOW in f else (8, 16)] * (101 if SIZE in f else 1), [0, 0 if DAY in f else 8], [(-1 if WEIGHT in f else 1, [(M, M, 32_768 if BAND in f else 1, -1 if QUALITY in f else 0), m4])], least=0 if LEAST in f else 1, a=0 if SCALE in f else 1)
     def all_rain(f, **k): return rain((5, 5) if WINDOW in f else (0, 1), [(1, 2)] * (201 if SIZE in f else 1), [(0, (M, -1 if RAIN in f else 1)), (0 if DAY in f else 1, (M, M))], cells=(1, 0 if WEIGHT in f else 1), least=1 if LEAST in f else 2, a=0 if SCALE in f else 1, **k)
     def all_cells(f): return all_rain(f, cell=(0, 1000))
     def all_fine(f): return all_rain([x for x in f if x != SCALE], cell=(1, 0 if SCALE in f else 1))
@@ -186,7 +195,9 @@ def ends():
     range_('quality', 0, 65_535, lambda v: series([.2, .6, shot(.4, v)]), QUALITY, same_=True)
     for v in (0, 3, 8, 11, 64_507, 64_504, 63_488, 65_535 - 1024 - 4): case(f'clear {v}', series([.2, .6, shot(.4, v)], clouds=NEVER), 0, 5000, 0, 1, 0)
     for v in (1, 2, 4, 5, 6, 7, 1024, 1027, 64_505, 64_506, 64_508, 65_531, 65_535): case(f'not clear {v}', series([.2, .6, shot(.4, v)], clouds=NEVER), 0, M, 1, 0, 0)
-    for p in (0, 1): range_(f'weight of pixel {p}', 1, G, lambda v: series([.2, .6, .4], [0, .6, .2], weights=(v, 5) if p == 0 else (5, v)), WEIGHT)
+    for p in (0, 1): range_(f'weight of pixel {p}', 0, G, lambda v: series([.2, .6, .4], [0, .6, .2], weights=(v, 5) if p == 0 else (5, v)), WEIGHT)
+    # A cloudy season outside a range that leaves it out is cut to 0 or 1. The pixel beside it has 1/2.
+    for name, y, w in (('below', [.4, .6, shot(.2, 1)], 2500), ('above', [.2, .4, shot(.6, 1)], 7500)): case(f'a season {name} the range', series([.2, .6, .4], y, past_clouds=1), 0, w, 0, 2, 1)
     range_('a of 62', 1, G, lambda v: series([.2, .6, .4], a=v), SCALE); range_('b of 62', 1, G, lambda v: series([.2, .6, .4], a=G, b=v, half=1), SCALE, same_=True)
     for v in range(1, 9):
         for f in (*range(-3, 1), *range(17 - 1, 40)):
@@ -311,7 +322,7 @@ def chance(n, seed):
             for _ in range(few(0, 1, 2, 4, 6, 9, 12)): starts.append(f); f += few(1, 3, 8, 8, 8, 5)
             m = few(3, 9, 30, 16_000); low = few(0, 0, 0, -3); lost = few(0, 0, .1); cloud = few(0, .3, .6, 1)
             def one(): return *(M if r.random() < lost else r.randint(low, m) for _ in range(3)), M if r.random() < lost / 3 else few(1, 4, 1024, r.randint(0, 65_535)) if r.random() < cloud else few(0, 3, 8)
-            q = green(windows(few(1, 2, 3, 5, 8), max(f - 6, 1), few(8, 20)), starts, [(few(1, 1, 2, 7, r.randint(1, G)), [one() for _ in starts]) for _ in range(few(1, 1, 2, 3, 5))], **few(*EVERY), inside=few('start', 1, 4, 4, 5, 8), lo=few(0, 0, -5, 1), hi=few(16_000, m, m - 1), least=few(1, 1, 2, 2, 3), a=few(1, 100, 100, r.randint(1, G)), b=few(1, 1, 3, r.randint(1, 50)))
+            q = green(windows(few(1, 2, 3, 5, 8), max(f - 6, 1), few(8, 20)), starts, [(few(0, 1, 1, 2, 7, r.randint(1, G)), [one() for _ in starts]) for _ in range(few(1, 1, 2, 3, 5))], **few(*EVERY), inside=few('start', 1, 4, 4, 5, 8), lo=few(0, 0, -5, 1), hi=few(16_000, m, m - 1), least=few(1, 1, 2, 2, 3), a=few(1, 100, 100, r.randint(1, G)), b=few(1, 1, 3, r.randint(1, 50)))
         if r.random() < .1: j = r.randrange(len(q)); q[j] = few(M, 0, 1, 2, -1, 9, 65_536, G + 1, 84_005, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
         case(f'{seed}/{i}', q, *model.values(q))
 

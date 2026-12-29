@@ -73,13 +73,13 @@ let rec (bad_arranged @ total) (places : t list) (l : window list) : {u : unit |
   arranged_def places l; some_bad_window_def l; match l with [] -> () | w :: r -> (match places with [] -> () | p :: later_ -> bad_arranged later_ r; bad_put p w (arranged later_ r))
 let rec (pixel_put @ total) (i : t) (p : pixel) (l : pixel list) :
     {u : unit | let m = put_at i p l in some_bad_band m === (some_bad_band l || bad_band p.shots) && some_bad_quality m === (some_bad_quality l || bad_quality p.shots)
-      && bad_weight (weights_of m) === (bad_weight (weights_of l) || off 1Z p.weight 1_000_000_000Z)} =
-  let m = put_at i p l in put_at_def i p l; some_bad_band_def m; some_bad_band_def l; some_bad_quality_def m; some_bad_quality_def l; weights_of_def m; weights_of_def l; bad_weight_def (weights_of m); bad_weight_def (weights_of l);
-  some_bad_band_def []; some_bad_quality_def []; weights_of_def []; bad_weight_def [];
+      && bad_cropland m === (bad_cropland l || off 0Z p.weight 1_000_000_000Z)} =
+  let m = put_at i p l in put_at_def i p l; some_bad_band_def m; some_bad_band_def l; some_bad_quality_def m; some_bad_quality_def l; bad_cropland_def m; bad_cropland_def l;
+  some_bad_band_def []; some_bad_quality_def []; bad_cropland_def [];
   if i <= 0Z then () else match l with [] -> () | _ :: r -> pixel_put (i - 1Z) p r
 let rec (pixels_arranged @ total) (places : t list) (l : pixel list) :
-    {u : unit | let m = arranged places l in some_bad_band m === some_bad_band l && some_bad_quality m === some_bad_quality l && bad_weight (weights_of m) === bad_weight (weights_of l)} =
-  arranged_def places l; some_bad_band_def l; some_bad_quality_def l; weights_of_def l; bad_weight_def (weights_of l);
+    {u : unit | let m = arranged places l in some_bad_band m === some_bad_band l && some_bad_quality m === some_bad_quality l && bad_cropland m === bad_cropland l} =
+  arranged_def places l; some_bad_band_def l; some_bad_quality_def l; bad_cropland_def l;
   match l with [] -> () | p :: r -> (match places with [] -> () | i :: later_ -> pixels_arranged later_ r; pixel_put i p (arranged later_ r))
 let rec (even_put @ total) (k : t) (i : t) (p : pixel) (l : pixel list) : {u : unit | pixels_even k (put_at i p l) === (pixels_even k l && many p.shots = k)} =
   put_at_def i p l; pixels_even_def k (put_at i p l); pixels_even_def k l; pixels_even_def k []; if i <= 0Z then () else match l with [] -> () | _ :: r -> even_put k (i - 1Z) p r
