@@ -1,6 +1,6 @@
 (* The sums of all groups in one image, in one pass over its pixels: an array has the sums for each class, and the last place those of the pixels
    without one. The file is the string [s], and nothing of it is copied. *)
-open Number_spec
+open File_spec
 open Group_spec
 open Asked_spec
 open Tally_laws
@@ -40,40 +40,40 @@ let rec (clear @ total) (c : {c : int | 0 <= c && c <= 257}) (a : {a : owned | I
 (* {1 One pass}  [n] pixels, and the places in the file of the first weight, the first class and the first value of image [t]. *)
 
 type sheet = { n : int; w : int; c : int; v : int; t : int; lo : int; hi : int }
-let[@def] is_sheet (b : bytes) (h : sheet) : bool =
+let[@def] is_sheet (b : file) (h : sheet) : bool =
   h.n = pixels b && h.w = weights_start b && h.c = classes_start b && (h.t < 0 || h.v = image_start b h.t) && h.lo = number b 4 && h.hi = number b 5
 let (missing_is @ total) (u : unit) : {u : unit | Pixel_spec.missing = -1_000_000_000_000_000_000} = ()
-let (place_at @ total) (s : string) (h : {h : sheet | is_sheet (View.contents s) h}) (i : int) : {d : int | d = place_of (pixel_at (View.contents s) h.t i) && 0 <= d && d < 257} =
-  ghost_ (let b = View.contents s in missing_is (); is_sheet_def b h; pixel_at_def b h.t i; there_def (number b (classes_start b + i)); place_of_def (pixel_at b h.t i));
-  let c = Pixel_code.number_of s (h.c + i) in if 0 <= c && c <= 255 then c else 256
-let (added_at @ total) (s : string) (h : {h : sheet | is_sheet (View.contents s) h}) (i : int) (old : tally) : {r : tally | r === added (pixel_at (View.contents s) h.t i) old} =
-  ghost_ (let b = View.contents s in is_sheet_def b h; pixel_at_def b h.t i; big_def (number b (weights_start b + i)); kept_def (number b 4) (number b (image_start b h.t + i)) (number b 5); added_def (pixel_at b h.t i) old);
-  let w = Bigint.of_int (Pixel_code.number_of s (h.w + i)) in
+let (place_at @ total) (b : file @ ghost) (read : ((k : int) -> {v : int | v = number b k}) @ total) (h : {h : sheet | is_sheet b h}) (i : int) : {d : int | d = place_of (pixel_at b h.t i) && 0 <= d && d < 257} =
+  ghost_ (missing_is (); is_sheet_def b h; pixel_at_def b h.t i; there_def (number b (classes_start b + i)); place_of_def (pixel_at b h.t i));
+  let c = read (h.c + i) in if 0 <= c && c <= 255 then c else 256
+let (added_at @ total) (b : file @ ghost) (read : ((k : int) -> {v : int | v = number b k}) @ total) (h : {h : sheet | is_sheet b h}) (i : int) (old : tally) : {r : tally | r === added (pixel_at b h.t i) old} =
+  ghost_ (is_sheet_def b h; pixel_at_def b h.t i; big_def (number b (weights_start b + i)); kept_def (number b 4) (number b (image_start b h.t + i)) (number b 5); added_def (pixel_at b h.t i) old);
+  let w = Bigint.of_int (read (h.w + i)) in
   let m = Bigint.add 1Z old.m in let sum = Bigint.add w old.s in
   if h.t < 0 then { old with m; s = sum }
   else begin
-    let v = Pixel_code.number_of s (h.v + i) in
+    let v = read (h.v + i) in
     if v = Pixel_spec.missing || v < h.lo || h.hi < v then { old with m; s = sum }
     else { m; s = sum; k = Bigint.add 1Z old.k; ks = Bigint.add w old.ks; q = Bigint.add (Bigint.mul w (Bigint.of_int v)) old.q } end
 (* The pixels from [i] on are in the table, and those before are added. *)
-let rec (pass @ total) (s : string) (h : {h : sheet | is_sheet (View.contents s) h}) (i : {i : int | i <= h.n})
-    (a : {a : owned | Iarray.length (Owned_array.contents a) = 257 && filled (Owned_array.contents a) (pixels_from (View.contents s) h.t i) 0} @ unique) :
-    {r : owned | Iarray.length (Owned_array.contents r) = 257 && filled (Owned_array.contents r) (pixels_from (View.contents s) h.t (if i <= 0 then i else 0)) 0} @ unique =
+let rec (pass @ total) (b : file @ ghost) (read : ((k : int) -> {v : int | v = number b k}) @ total) (h : {h : sheet | is_sheet b h}) (i : {i : int | i <= h.n})
+    (a : {a : owned | Iarray.length (Owned_array.contents a) = 257 && filled (Owned_array.contents a) (pixels_from b h.t i) 0} @ unique) :
+    {r : owned | Iarray.length (Owned_array.contents r) = 257 && filled (Owned_array.contents r) (pixels_from b h.t (if i <= 0 then i else 0)) 0} @ unique =
   if i <= 0 then a
   else begin
-    let b = ghost_ (View.contents s) in let before = ghost_ (Owned_array.contents (borrow_ a)) in
-    let j = i - 1 in let d = place_at s h j in let old = Owned_array.get (borrow_ a) d in
+    let before = ghost_ (Owned_array.contents (borrow_ a)) in
+    let j = i - 1 in let d = place_at b read h j in let old = Owned_array.get (borrow_ a) d in
     let l = ghost_ (pixels_from b h.t i) in let p = ghost_ (pixel_at b h.t j) in
     ghost_ (filled_at before l d 0);
-    let r = added_at s h j old in
+    let r = added_at b read h j old in
     ghost_ (filled_more before l p r 0; Vox_iarray.updated_length before d r; pixels_from_def b h.t j; is_sheet_def b h);
-    pass s h j (Owned_array.set a d r) end
+    pass b read h j (Owned_array.set a d r) end
 [@@decreases let i : int = i in if 0 < i then i else 0]
 (* [blank] only gives the array its length. *)
-let (table_of @ total) (s : string) (h : {h : sheet | is_sheet (View.contents s) h && 0 <= h.n}) (blank : {a : table | Iarray.length a = 257}) :
-    {r : table | Iarray.length r = 257 && filled r (pixels_from (View.contents s) h.t 0) 0} =
-  ghost_ (filled_def blank [] 257; pixels_from_def (View.contents s) h.t h.n; is_sheet_def (View.contents s) h);
-  Owned_array.into_iarray (pass s h h.n (clear 257 (Owned_array.of_iarray blank)))
+let (table_of @ total) (b : file @ ghost) (read : ((k : int) -> {v : int | v = number b k}) @ total) (h : {h : sheet | is_sheet b h && 0 <= h.n}) (blank : {a : table | Iarray.length a = 257}) :
+    {r : table | Iarray.length r = 257 && filled r (pixels_from b h.t 0) 0} =
+  ghost_ (filled_def blank [] 257; pixels_from_def b h.t h.n; is_sheet_def b h);
+  Owned_array.into_iarray (pass b read h h.n (clear 257 (Owned_array.of_iarray blank)))
 
 (* {1 The sums of a group} *)
 

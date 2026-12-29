@@ -19,4 +19,4 @@ let[@def] rec lines (l : field list) : int list = match l with [] -> [] | f :: l
 
 (* {1 The answer to a file} *)
 
-let[@def] output (b : Number_spec.bytes) : int list = lines (Asked_spec.fields b)
+let[@def] output (b : Number_spec.bytes) : int list = lines (Made_spec.fields (File_spec.Stored b))

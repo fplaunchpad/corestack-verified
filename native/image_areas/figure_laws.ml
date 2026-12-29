@@ -1,5 +1,5 @@
 (* Rounding, limits and single figures: both statements agree, and the second one allows one figure. *)
-open Number_spec
+open File_spec
 open Plain
 
 let (nearest_told @ total) (a : Bigint.t) (d : {d : Bigint.t | Bigint.( < ) 0Z d}) : {u : unit | is_nearest a d (Pixel_spec.nearest a d)} =
@@ -21,12 +21,12 @@ let (one_number @ total) (v : Bigint.t) (f : {f : Pixel_spec.field | is_number f
 
 let[@def] near (v : int) : bool = -1_000_000_000_000_000_000 <= v && v <= 1_000_000_000_000_000_000
 (* A number of the file is outside of two limits in both statements or in none. *)
-let (outside_told @ total) (b : bytes) (k : {k : int | 0 <= k && k < count b}) (low : {low : int | near low}) (high : {high : int | near high}) :
+let (outside_told @ total) (b : file) (k : {k : int | 0 <= k && k < count b}) (low : {low : int | near low}) (high : {high : int | near high}) :
     {u : unit | let n = number b k in let v = whole b k in outside (Bigint.of_int low) v (Bigint.of_int high) = not (low <= n && n <= high) && is_gone v = (n = Pixel_spec.missing)
       && (not (low <= n && n <= high) || (v = Bigint.of_int n && as_int v = n)) && (n <> Pixel_spec.missing || v = Bigint.of_int n)} =
-  near_def low; near_def high; Number_laws.number_is b k; outside_def (Bigint.of_int low) (whole b k) (Bigint.of_int high); is_gone_def (whole b k); no_value_def (); Tally_code.missing_is ()
-let rec (some_told @ total) (b : bytes) (at : {at : int | 0 <= at}) (n : {n : int | n <= 0 || (n <= 4_000_000_000 && at <= count b - n)}) (low : {low : int | near low}) (high : {high : int | near high}) :
+  near_def low; near_def high; File_laws.number_is b k; outside_def (Bigint.of_int low) (whole b k) (Bigint.of_int high); is_gone_def (whole b k); no_value_def (); Tally_code.missing_is ()
+let rec (some_told @ total) (b : file) (at : {at : int | 0 <= at}) (n : {n : int | n <= 0 || (n <= 4_000_000_000 && at <= count b - n)}) (low : {low : int | near low}) (high : {high : int | near high}) :
     {u : unit | some_outside b at n (Bigint.of_int low) (Bigint.of_int high) = not (Asked_spec.all_fit b at n low high false) && some_strange b at n (Bigint.of_int low) (Bigint.of_int high) = not (Asked_spec.all_fit b at n low high true)} =
-  count_def b; let l = Bigint.of_int low in let h = Bigint.of_int high in some_outside_def b at n l h; some_strange_def b at n l h; Asked_spec.all_fit_def b at n low high false; Asked_spec.all_fit_def b at n low high true;
+  File_laws.count_told b; let l = Bigint.of_int low in let h = Bigint.of_int high in some_outside_def b at n l h; some_strange_def b at n l h; Asked_spec.all_fit_def b at n low high false; Asked_spec.all_fit_def b at n low high true;
   if 0 < n then begin let k = at + n - 1 in outside_told b k low high; Asked_spec.fits_def (number b k) low high false; Asked_spec.fits_def (number b k) low high true; some_told b at (n - 1) low high end else ()
 [@@decreases let n : int = n in if 0 < n then n else 0]

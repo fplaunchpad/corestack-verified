@@ -109,6 +109,7 @@ for k in ('kx', 'ky'):
     ring(f'{k} = 112,000,000', p(8_000_009, 2), **{**rest, 'inner': 896_000, k: 112_000_000}); ring(f'{k} = 111,999,999', p(8_000_009, 1), **{**rest, 'inner': 896_000, k: 111_999_999})
     for v in (0, -1, 112_000_001): R(f'{k} = {v}', spot, '23', **{k: v})
 ring('inner = 1', (10, 0, 8, 0, 0), (11, 0, 8, 0, 1), (20, 0, 8, 0, 1), (21, 0, 8, 0, 2), inner=1, step=1); ring('inner = 0', (10, 0, 8, 0, 1), (11, 0, 8, 0, 2), inner=0, step=1)
+ring('one step beyond the inner circle', (10 ** 9, 0, 8, 0, 0), (10 ** 9 + 1, 0, 8, 0, 1), (2 * 10 ** 9, 0, 8, 0, 1), (2 * 10 ** 9 + 1, 0, 8, 0, 2), kx=1, ky=1, inner=1, step=1); ring('one step beyond an inner circle of 179', (0, 0, 8, 0, 0), (179 * 10 ** 9, 0, 8, 0, 0), (179 * 10 ** 9 + 1, 0, 8, 0, 1), kx=1, ky=1, inner=179, step=1)
 ring('inner = 10,000,000', (10 ** 8, 0, 8, 0, 0), (10 ** 8 + 1, 0, 8, 0, 1), inner=10 ** 7, step=1); ring('inner = 9,999,999', (10 ** 8, 0, 8, 0, 1), (10 ** 8 - 10, 0, 8, 0, 0), (10 ** 8 + 1, 0, 8, 0, 2), inner=10 ** 7 - 1, step=1)
 ring('step = 2', (20, 0, 8, 0, 1), (21, 0, 8, 0, 2), inner=0, step=2); ring('step = 10,000,000', (10 ** 8, 0, 8, 0, 1), (10 ** 8 + 1, 0, 8, 0, 2), inner=0, step=10 ** 7); ring('step = 9,999,999', (10 ** 8 - 10, 0, 8, 0, 1), (10 ** 8, 0, 8, 0, 2), inner=0, step=10 ** 7 - 1)
 for v in (-1, 10 ** 7 + 1): R(f'inner = {v}', spot, '24', inner=v)
@@ -144,7 +145,115 @@ for k, l in enumerate(order[:-1]):
     for p in l[:2]:
         for q in order[k + 1][:2]: add(f'rings: {p} and {q}', changed(nice, places[p], places[q]), str(l[2]))
 add('rings: a number less and a wrong point', changed(nice, places['px'])[:-1], '2'); add('rings: a number more', nice + [0], '2'); add('rings: a size and the length', changed(nice, (2, 256))[:-1], '21'); add('rings: eleven numbers', nice[:11], '2'); add('rings: ten numbers', nice[:10], '1')
-for v in (0, 3, -1, M, 257, 2 ** 62): add(f'the question {v}', changed(good, (0, v)), '1')
+for v in (0, 3, 4, 5, -1, M, 257, 2 ** 62): add(f'the question {v}', changed(good, (0, v)), '1')
+
+# {1 Each refusal with the other arguments empty, missing or of another kind}  What is wrong is refused also where nothing would need it.
+nothing = {'no pixel': dict(pixels=[], images=[[]]), 'no pixel and no image': dict(pixels=[], images=[]), 'no image': dict(pixels=one, images=[]), 'no class': dict(pixels=[(1, M)], images=[[0]]), 'no value': dict(pixels=one, images=[[M]]), 'no member': dict(pixels=[(1, 9)], images=[[0]])}
+for where, q in nothing.items():
+    for l_ in ([None], [[1]], [None, [1]]):
+        said = f'{where}, {"all" if l_ == [None] else "a list" if len(l_) == 1 else "both"}'
+        for name, more, want in (('lo', dict(lo=-T - 1), 14), ('lo missing', dict(lo=M), 14), ('hi', dict(hi=T + 1), 14), ('hi missing', dict(hi=M), 14), ('lo above hi', dict(lo=1, hi=0), 14), ('least -1', dict(least=-1), 16), ('least too large', dict(least=10 ** 6 + 1), 16), ('least missing', dict(least=M), 16),
+            ('a = 0', dict(a=0), 17), ('a too large', dict(a=10 ** 9 + 1), 17), ('a missing', dict(a=M), 17), ('b = 0', dict(b=0), 17), ('b too large', dict(b=10 ** 12 + 1), 17), ('b missing', dict(b=M), 17)): G(f'{name}: {said}', q['pixels'], l_, q['images'], str(want), **more)
+        for c in (-1, 256, M): G(f'the class {c} in a list behind: {said}', q['pixels'], l_ + [[1, c]], q['images'], '13')
+        for w in (0, 10 ** 12 + 1, M):
+            if q['pixels']: G(f'the weight {w}: {said}', [(w, q['pixels'][0][1])], l_, q['images'], '12')
+        for v in (-T - 1, T + 1):
+            if q['pixels'] and q['images']: G(f'the value {v}: {said}', q['pixels'], l_, [[v]], '15'); G(f'the value {v} before: {said}', q['pixels'], l_, [[v]] + q['images'], '15')
+        if q['pixels']: G(f'a pixel of the class 256 behind: {said}', q['pixels'] + [(1, 256)], l_, [i + [0] for i in q['images']], '13')
+    for k in (0, -2, 257, M): add(f'the length {k}: {where}', changed(groups(q['pixels'], [None], q['images']), (9, k)), '11')
+    for g in (0, 301): G(f'{g} groups: {where}', q['pixels'], [None] * g, q['images'], '11')
+for t in (-1, 1001, M): add(f'T = {t} and no pixel', head(0, 1, t) + [-1], '11')
+for n in (-1, 10 ** 7 + 1, M): add(f'n = {n} and an image', head(n, 1, 1) + [-1], '11')
+# 1,000,000,001 is 7 times 11, 13, 19 and 52,579, so it is 133 images of 7,518,797 pixels, or 143, 209 and 247 of others. One pixel less is no Size.
+for t in (133, 143, 209, 247): add(f'n T = 10^9 + 1, {t} images', head((10 ** 9 + 1) // t, 1, t) + [-1], '11'); add(f'n T below 10^9, {t} images', head((10 ** 9 + 1) // t - 1, 1, t) + [-1], '2')
+spots = {'no pixel': [], 'the point': [(0, 0, 8, 0)], 'far away': [(10 ** 9, 0, 8, 0)], 'a class that is not wanted': [(10 ** 6, 0, 6, 0)], 'no class': [(10 ** 6, 0, M, 0)], 'no height': [(10 ** 6, 0, 8, M)], 'nothing known': [(10 ** 6, 0, M, M)]}
+for where, l_ in spots.items():
+    for h in (1000, M):
+        said = f'{where}, h {"missing" if h == M else h}'
+        for k, v, want in (('R', 0, 21), ('R', 256, 21), ('R', M, 21), ('px', -18 * 10 ** 10 - 1, 22), ('px', 18 * 10 ** 10 + 1, 22), ('px', M, 22), ('py', -6 * 10 ** 10 - 1, 22), ('py', 6 * 10 ** 10 + 1, 22), ('py', M, 22), ('kx', 0, 23), ('kx', 112_000_001, 23), ('kx', M, 23), ('ky', 0, 23), ('ky', 112_000_001, 23), ('ky', M, 23),
+            ('inner', -1, 24), ('inner', 10 ** 7 + 1, 24), ('inner', M, 24), ('step', 0, 24), ('step', 10 ** 7 + 1, 24), ('step', M, 24), ('wanted', (8, -1), 26), ('wanted', (256, 8), 26), ('wanted', (M,), 26), ('wanted', (), 21), ('wanted', [8] * 257, 21)): R(f'{k} is {str(v)[:20]}: {said}', l_, str(want), **{'h': h, k: v})
+        for j, s in enumerate(l_):
+            for k, v, want in ((0, 18 * 10 ** 10 + 1, 25), (0, -18 * 10 ** 10 - 1, 25), (0, M, 25), (1, 6 * 10 ** 10 + 1, 25), (1, -6 * 10 ** 10 - 1, 25), (1, M, 25), (2, -1, 26), (2, 256, 26), (3, -100_001, 27), (3, 10 ** 6 + 1, 27)): R(f'number {k} of the pixel is {v}: {said}', [changed(s, (k, v))], str(want), h=h)
+    for h in (-100_001, 10 ** 6 + 1): R(f'h = {h}: {where}', l_, '27', h=h)
+
+# {1 Series with class maps}  For each map open, and for each group m, S, share and S in the other unit; then for each image each group with the five figures.
+def series(weights, lists, maps, images, names, unit=(1, 1), **more):
+    q = groups([(w, 0) for w in weights], lists, images, **more); s = len(q) - len(weights) * (1 + len(images)); return [3, len(maps), *unit, *q[:s], *(c for m in maps for c in m), *q[s + len(weights):], *names]
+def S(name, *l, **more): add('series: ' + name, series(*l[:-1], **more), l[-1])
+SW = [4, 4, 2, 1, 4, 5]; Y1, Y2 = [8, 10, 6, 8, M, 12], [10, M, 8, 8, 12, 6]; YEARS = '0 6 20 | 4 3 9 450000 5 1 5 250000 3 | 4 3 7 350000 4 1 4 200000 2 |'
+# With the second map A has 4 times 10 and 2 times 30, so 100 / 6 = 16.67, and 6 of 7 are known. B has 4 times -3, 0 and 7, so -5 / 7.
+S('each image names the other map', SW, [CROPS, [12]], [Y1, Y2], [A, B], [2, 1], YEARS + '17 0 2 6 857143 | 40 0 1 4 1000000 | -1 0 2 5 555556 | - 3 0 0 0', unit=(1, 2))
+S('each image names its map', SW, [CROPS, [12]], [Y1, Y2], [A, B], [1, 2], YEARS + '15 0 2 8 888889 | - 3 0 0 0 | -1 0 3 7 1000000 | 5 0 1 4 1000000', unit=(1, 2))
+S('both name one map', SW, [CROPS, [12]], [Y1, Y2], [A, B], [2, 2], YEARS + '17 0 2 6 857143 | 40 0 1 4 1000000 | -1 0 3 7 1000000 | 5 0 1 4 1000000', unit=(1, 2))
+S('no image', SW, [CROPS, [12]], [Y1, Y2], [], [], YEARS, unit=(1, 2)); S('a map that no image names', SW, [CROPS, [12]], [Y1, Y2], [B], [1], YEARS + '-1 0 2 5 555556 | - 3 0 0 0', unit=(1, 2))
+S('limits, least and scale hold in each image', SW, [CROPS], [Y1, Y2], [A, B], [2, 1], '0 6 20 | 4 3 9 450000 9 | 4 3 7 350000 7 | - 4 1 4 571429 | - 4 1 1 111111', lo=1, hi=10, least=600_000, a=2)
+S('no pixel', [], [None], [[], []], [[]], [2], '0 0 0 | 0 0 0 - 0 | 0 0 0 - 0 | - 1 0 0 -'); S('no pixel and no image', [], [[3]], [[]], [], [], '0 0 0 | 0 0 0 - 0')
+S('1,000 maps', [1], [[7]], [[7]] * 999 + [[M]], [[5], [5]], [1000, 999], '0 1 1 |' + '0 1 1 1000000 1 |' * 999 + '1 0 0 0 0 | - 2 0 0 - | 5 0 1 1 1000000')
+# 0.001 ha are 100,000 cm2. A half goes up, and it is the sum that is rounded: 30,000 cm2 twice are 0.6.
+HA = (1, 100_000)
+for w, want in ((49_999, 0), (50_000, 1), (149_999, 1), (150_000, 2), (10 ** 12, 10 ** 7)): S(f'{w} cm2 in 0.001 ha', [w], [None], [[1]], [], [], f'0 1 {w} | 0 1 {w} 1000000 {want}', unit=HA)
+S('the sum is rounded and not each weight', [30_000] * 2, [[1]], [[1, 1], [1, 2]], [], [], '0 2 60000 | 0 2 60000 1000000 1 | 0 1 30000 500000 0', unit=HA)
+for a_, b_, want in ((1, 1, 7), (10 ** 9, 1, 7 * 10 ** 9), (10 ** 9 - 1, 1, 7 * 10 ** 9 - 7), (1, 10 ** 12, 0), (10 ** 9, 10 ** 9, 7), (2, 3, 5), (1, 14, 1), (1, 15, 0)): S(f"a' = {a_} and b' = {b_}", [7], [None], [[1]], [], [], f'0 1 7 | 0 1 7 1000000 {want}', unit=(a_, b_))
+S("a' and b' at their ends", [10 ** 12], [None], [[1]], [], [], f'0 1 {10 ** 12} | 0 1 {10 ** 12} 1000000 {10 ** 9}', unit=(10 ** 9, 10 ** 12)); S("b' = 10^12 - 1", [10 ** 12 - 1], [None], [[1]], [], [], f'0 1 {10 ** 12 - 1} | 0 1 {10 ** 12 - 1} 1000000 1', unit=(1, 10 ** 12 - 1))
+for where, (w, c, i) in {'no pixel': ([], [], [[]]), 'no pixel and no image': ([], [], []), 'no image': ([1], [1], []), 'no class': ([1], [M], [[0]]), 'no value': ([1], [1], [[M]])}.items():
+    y = [1] * len(i)
+    for k in (0, -1, 1001, M): add(f'series: C = {k}, {where}', changed(series(w, [None], [c], i, y), (1, k)), '11')
+    for u in ((0, 1), (-1, 1), (10 ** 9 + 1, 1), (M, 1), (1, 0), (1, -1), (1, 10 ** 12 + 1), (1, M)): S(f"a' and b' are {u}, {where}", w, [None], [c], i, y, '19', unit=u)
+    for v in (0, 2, -1, M):
+        if i: S(f'an image names the map {v}, {where}', w, [None], [c], i, [v], '18'); S(f'the last image names the map {v + (v == 2)} of 2, {where}', w, [[1]], [c, c], i * 2, [2, v + (v == 2)], '18')
+    for name, more, want in (('lo', dict(lo=M), 14), ('hi', dict(hi=T + 1), 14), ('least', dict(least=-1), 16), ('a', dict(a=0), 17), ('b', dict(b=0), 17)): S(f'{name}, {where}', w, [None], [c, c], i, y, str(want), **more)
+    for g in (0, 301): S(f'{g} groups, {where}', w, [None] * g, [c], i, y, '11')
+    for c_ in (-1, 256, M): S(f'the class {c_} in a list, {where}', w, [[1, c_]], [c, c], i, y, '13')
+    if w:
+        for k in (0, 10 ** 12 + 1, M): S(f'the weight {k}, {where}', [k], [None], [c, c], i, y, '12')
+        for c_ in (-1, 256): S(f'the class {c_} in the first map, {where}', w, [None], [[c_], c], i, y, '13'); S(f'the class {c_} in the last map, which no image names, {where}', w, [None], [c, [c_]], i, y, '13')
+        for v in (-T - 1, T + 1):
+            if i: S(f'the value {v}, {where}', w, [None], [c, c], [[v]], y, '15')
+long_series = lambda n, t, c: [3, c, 1, 1, *head(n, 1, t), -1]
+for name, l, want in (('C n = 10^9 + 1', long_series(7_518_797, 0, 133), '11'), ('C n = 10^9 + 1 with 247 maps', long_series(4_048_583, 1, 247), '11'), ('C n = 10^9 without its maps', long_series(10 ** 6, 0, 1000), '2'), ('C n = 10^9 with the largest n', long_series(10 ** 7, 0, 100), '2'), ('C n above 10^9 with the largest n', long_series(10 ** 7, 0, 101), '11'), ('n T = 10^9 + 1', long_series(7_518_797, 133, 1), '11'),
+    ('n = -1', long_series(-1, 0, 1), '11'), ('n = 10,000,001', long_series(10 ** 7 + 1, 0, 1), '11'), ('T = 1,001', long_series(0, 1001, 1), '11'), ('T = -1', long_series(0, -1, 1), '11'), ('twelve numbers', [3, 1, 1, 1, *head(0, 1, 0)][:12], '1'), ('thirteen numbers', [3, 1, 1, 1, *head(0, 1, 0)], '2'), ('rings behind it', [3, 1, 1, 1, *rings([])], '1')): add('series: ' + name, l, want)
+for g in (299, 300): S(f'{g} groups', [1], [[7]] * g, [[7]], [], [], '0 1 1 | 0' + ' | 1 1 1000000 1' * g)
+for t in (999, 1000): S(f'{t} images', [1], [None], [[7]], [[k] for k in range(t)], [1] * t, '0 1 1 | 0 1 1 1000000 1' + ''.join(f' | {k} 0 1 1 1000000' for k in range(t)))
+for k in (255, 256): S(f'a list of {k}', [1], [[8] * (k - 1) + [7]], [[7], [6]], [], [], '0 1 1 | 0 1 1 1000000 1 | 0 0 0 0 0')
+add('series: n T = 10^9 without its images', long_series(10 ** 6, 1000, 1), '2')
+nice = series([1], [[1]], [[1]], [[5]], [1]); add('series: a good question', nice, '0 1 1 | 0 1 1 1000000 1 | 5 0 1 1 1000000')  # 4 to 12 the first nine of question 1, 13 a length, 14 a class of the list, 15 the weight, 16 the class, 17 the value, 18 the map
+order = [((1, 0), 11), ((15, 0), 12), ((16, 256), 13), ((8, T + 1), 14), ((17, T + 1), 15), ((10, -1), 16), ((11, 0), 17), ((18, 0), 18), ((2, 0), 19)]
+for (p, c), (q, d) in zip(order, order[1:]): add(f'series: {c} and {d}', changed(nice, p, q), str(c)); add(f'series: {c} alone', changed(nice, p), str(c))
+add('series: 19 alone', changed(nice, (2, 0)), '19'); add('series: 12 and a class of a list', changed(nice, (15, 0), (14, 256)), '12'); add('series: a class of a list and 14', changed(nice, (14, 256), (8, T + 1)), '13')
+for v in (0, 4, 5): add(f'series: the question is {v}', changed(nice, (0, v)), '1')
+add('series: a number less', nice[:-1], '2'); add('series: a number more', nice + [1], '2'); add('series: a number less and a wrong weight', changed(nice, (15, 0))[:-1], '2'); add('series: C and the length', changed(nice, (1, 0))[:-1], '11'); add('series: a length and the length of the file', changed(nice, (13, 257))[:-1], '11'); add('series: two maps are said, and one is there', changed(nice, (1, 2)), '2')
+
+# {1 Rings with their groups}  The numbers of question 2, then those of question 1 without its classes: the answer is that of question 1 with the codes as classes.
+def both(spots, weights, lists, images, ring={}, **more):
+    q = groups([(w, 0) for w in weights], lists, images, **more); s = len(q) - len(weights) * len(images); return [4, *rings(spots, **ring), *q[:s - len(weights)], *q[s:]]
+def D(name, *l, **more): add('both: ' + name, both(*l[:-1], **more), l[-1])
+first, none, third, open_ = (10 ** 6, 0, 8, 999), (0, 0, 8, 0), (2 * 10 ** 6, 0, 8, 999), (10 ** 6, 0, 8, M); FIVE = [first, first, none, open_, third]
+D('24', FIVE, [1] * 5, [[1], [2], [3]], [[100, 300, 5, 7, M]], '0 5 5 1 | 2 2 400000 | 0 0 0 | 1 1 200000 | 200 0 2 2 1000000 | - 2 0 0 - | - 3 0 0 0')
+D('24 without an image', FIVE, [1] * 5, [[1], [2], [3]], [], '0 5 5 1 | 2 2 400000 | 0 0 0 | 1 1 200000'); D('the pixels in no ring, and all', FIVE, [1, 2, 3, 4, 5], [[0], None, [1, 3]], [[1, 1, 7, 7, 1]], '0 5 15 4 | 1 3 200000 | 5 15 1000000 | 3 8 533333 | 7 0 1 3 1000000 | 4 0 5 15 1000000 | 1 0 3 8 1000000')
+D('h is missing', [first, none], [1, 2], [[1], [0]], [[5, 6]], '0 2 3 1 | 0 0 0 | 1 2 666667 | - 2 0 0 - | 6 0 1 2 1000000', ring=dict(h=M)); D('no pixel', [], [], [None, [1]], [[]], '0 0 0 0 | 0 0 - | 0 0 - | - 1 0 0 - | - 1 0 0 -')
+D('ring 255', [(256 * 10 ** 8, 0, 8, 0), (255 * 10 ** 8, 0, 8, 0)], [1, 1], [[255], [254]], [[3, 4]], '0 2 2 0 | 1 1 500000 | 1 1 500000 | 3 0 1 1 1000000 | 4 0 1 1 1000000', ring=dict(inner=10 ** 7, step=10 ** 7, R=255)); D('a group of a ring that is not there', [first], [1], [[4], [256 - 1]], [], '0 1 1 0 | 0 0 0 | 0 0 0')
+D('limits, least and scale', [first, first], [1, 3], [[1]], [[10, 20], [30, 31]], '0 2 4 0 | 2 4 1000000 | - 4 1 1 250000 | - 3 0 0 0', lo=5, hi=10, least=500_000, a=3); D('a scale', [first, first], [1, 3], [[1]], [[10, 20]], '0 2 4 0 | 2 4 1000000 | 26 0 2 4 1000000', a=3, b=2)
+for where, l_ in spots.items():
+    n = len(l_); w = [1] * n; i = [[0] * n]
+    for k, v, want in (('R', 0, 21), ('R', 256, 21), ('px', M, 22), ('py', 6 * 10 ** 10 + 1, 22), ('kx', 0, 23), ('ky', 112_000_001, 23), ('inner', -1, 24), ('step', 0, 24), ('wanted', (8, 256), 26), ('wanted', (), 21), ('h', -100_001, 27), ('h', 10 ** 6 + 1, 27)): D(f'{k} is {v}: {where}', l_, w, [None], i, str(want), ring={k: v})
+    for name, more, want in (('lo', dict(lo=M), 14), ('hi', dict(hi=T + 1), 14), ('least', dict(least=10 ** 6 + 1), 16), ('a', dict(a=0), 17), ('b', dict(b=10 ** 12 + 1), 17)): D(f'{name}: {where}', l_, w, [[1]], i, str(want), **more); D(f'{name} and no image: {where}', l_, w, [None], [], str(want), **more)
+    for g in (0, 301): D(f'{g} groups: {where}', l_, w, [None] * g, i, '11')
+    for c_ in (-1, 256, M): D(f'the class {c_} in a list: {where}', l_, w, [None, [1, c_]], i, '13')
+    if n: D(f'a wrong weight: {where}', l_, [0], [None], i, '12'); D(f'a wrong value: {where}', l_, w, [None], [[T + 1]], '15'); D(f'a wrong height: {where}', [changed(l_[0], (3, -100_001))], w, [None], i, '27')
+for g in (299, 300): D(f'{g} groups', [first], [1], [[1]] * g, [], '0 1 1 0' + ' | 1 1 1000000' * g)
+for t in (999, 1000): D(f'{t} images', [first], [1], [None], [[k] for k in range(t)], '0 1 1 0 | 1 1 1000000' + ''.join(f' | {k} 0 1 1 1000000' for k in range(t)))
+for k in (255, 256): D(f'{k} wanted, and a list of {k}', [first], [1], [[0] * (k - 1) + [1]], [], '0 1 1 0 | 1 1 1000000', ring=dict(wanted=[9] * (k - 1) + [8]))
+D('257 are wanted', [first], [1], [None], [], '21', ring=dict(wanted=[8] * 257)); D('a list of 257', [first], [1], [[1] * 257], [], '11'); D('1,001 images', [first], [1], [None], [[0]] * 1001, '11')
+for n, want in ((-1, 21), (M, 21), (10 ** 7, 2), (10 ** 7 + 1, 21)): add(f'both: n = {n} without its pixels', [4, *changed(rings([]), (1, n)), *head(0, 1, 0), -1], str(want))
+nice = both([first], [1], [[1]], [[5]], ring=dict(wanted=[8])); add('both: a good question', nice, '0 1 1 0 | 1 1 1000000 | 5 0 1 1 1000000')  # 1 to 16 question 2, 17 to 25 the first nine of question 1, 26 the length, 27 the class of the list, 28 the weight, 29 the value
+order = [((3, 0), 21), ((5, M), 22), ((8, 0), 23), ((10, -1), 24), ((13, M), 25), ((15, 256), 26), ((16, 10 ** 6 + 1), 27), ((19, 0), 11), ((28, 0), 12), ((27, 256), 13), ((21, T + 1), 14), ((29, T + 1), 15), ((23, -1), 16), ((24, 0), 17)]
+for (p, c), (q, d) in zip(order, order[1:]): add(f'both: {c} and {d}', changed(nice, p, q), str(c)); add(f'both: {c} alone', changed(nice, p), str(c))
+add('both: 17 alone', changed(nice, (24, 0)), '17'); add('both: question 1 has another n', changed(nice, (18, 2)), '2'); add('both: question 1 has no pixel', changed(nice, (18, 0)), '2'); add('both: question 1 has an n that is no size', changed(nice, (18, -1)), '11'); add('both: question 1 does not begin with 1', changed(nice, (17, 2)), '2'); add('both: a wrong point, and question 1 does not begin with 1', changed(nice, (17, 2), (5, M)), '2')
+add('both: eight numbers of question 1, and no group', changed(nice, (19, 0))[:25], '2'); add('both: nine numbers of question 1, and no group', changed(nice, (19, 0))[:26], '11'); add('both: a number less', nice[:-1], '2'); add('both: a number more', nice + [0], '2'); add('both: a number less and a wrong point', changed(nice, (5, M))[:-1], '22'); add('both: a size and nothing behind', changed(nice, (3, 0))[:17], '21'); add('both: nothing behind', nice[:17], '2'); add('both: a wrong length', changed(nice, (26, 0)), '11'); add('both: a wrong length and a number less', changed(nice, (26, 0))[:-1], '11')
+for k, v in ((3, 256), (3, -1), (4, 0), (4, 257), (2, 10 ** 7 + 1)): add(f'both: number {k} is {v} and nothing behind', changed(nice, (k, v))[:17], '21')
+for v in (0, 5): add(f'both: the question is {v}', changed(nice, (0, v)), '1')
+D('one ring', [first, third], [1, 1], [[1], [0]], [], '0 2 2 0 | 1 1 500000 | 1 1 500000', ring=dict(R=1)); add('both: question 1 has n = 10,000,001', changed(nice, (18, 10 ** 7 + 1)), '11'); add('both: 301 groups are said, and there is one', changed(nice, (19, 301)), '11')
+add('both: groups first', [4, 1, *nice[2:]], '1'); add('both: eleven numbers', nice[:11], '1'); add('both: twelve numbers', nice[:12], '2'); add('both: n T = 10^9 + 1 in question 1', changed(nice, (18, 7_518_797), (20, 133)), '11'); add('both: more room is said for the lists than there is', changed(nice, (19, 9)), '2')
 
 def told(out): return ' '.join(out.decode().split('\n')[:-1]) if out.endswith(b'\n') else 'no line'
 def packed(l): return struct.pack(f'<{len(l)}q', *l)

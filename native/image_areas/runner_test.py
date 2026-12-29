@@ -3,7 +3,7 @@ run.ml, and a test and no proof. With FIRST=1 it ends at the first fault. It tak
 import array, math, os, pathlib, random, resource, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import made, model
-from examples import E, M, T, groups, packed, rings
+from examples import E, M, T, both, groups, packed, rings, series
 RUN = str(pathlib.Path(sys.argv[1]).resolve()) if len(sys.argv) > 1 else ''; bad = done = 0
 def same(name, got, want):
     global bad, done
@@ -12,8 +12,8 @@ def same(name, got, want):
         bad += 1; print('WRONG', name, repr(got)[:300], 'and not', repr(want)[:300], flush=True)
         if os.environ.get('FIRST'): sys.exit(1)
 def run(*call, env={}, **more):
-    """Exit code, standard output, and whether something is said. A run that does not end within five minutes has the code -99."""
-    try: r = subprocess.run([RUN, *map(str, call)], timeout=300, **({'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | more), env=os.environ | env); return r.returncode, r.stdout, bool(r.stderr)
+    """Exit code, standard output, and whether something is said. A run that does not end within ten minutes has the code -99."""
+    try: r = subprocess.run([RUN, *map(str, call)], timeout=600, **({'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | more), env=os.environ | env); return r.returncode, r.stdout, bool(r.stderr)
     except subprocess.TimeoutExpired: return -99, b'', False
 def small(size): signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlimit(resource.RLIMIT_FSIZE, (size, size))
 OK, LOST = (0, b'done\n', False), (3, b'', True)
@@ -68,23 +68,27 @@ def main(t):
     o.write_bytes(b'old')
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGKILL, signal.SIGHUP):
         p = subprocess.Popen([RUN, '/dev/stdin', o], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE); p.stdin.write(line); p.stdin.flush(); time.sleep(.2); p.send_signal(s); p.wait(); same(f'ended by {s.name}', (p.returncode != 0, p.stdout.read(), o.read_bytes()), (True, b'', b'old')); p.stdin.close(); p.stdout.close(); p.stderr.close()
-    # {1 Numbers that wrap round}  Each number of three questions with a power of two added or taken away.
-    for name in ('6, lo = 0', '3 pixels, one weight each', '21'):
+    # {1 Numbers that wrap round}  Each number of five questions with a power of two added or taken away.
+    for name in ('6, lo = 0', '3 pixels, one weight each', '21', 'series: each image names the other map', 'both: 24'):
         base = next(l for n, l, _ in E if n == name)
         for j in range(len(base)):
             for v in {(base[j] + s * 2 ** k + 2 ** 63) % 2 ** 64 - 2 ** 63 for k in (8, 16, 31, 32, 61, 62, 63) for s in (1, -1)}: q = base[:j] + [v] + base[j + 1:]; same(f'{name}, number {j} is {v}', ask(q), (OK, model(q)))
     # {1 Made-up questions against model.py}
-    r = random.Random(7); fine = {1: 0, 2: 0}; refused, codes, whys = set(), set(), set()
-    for k in range(8000):
+    r = random.Random(7); fine = {1: 0, 2: 0, 3: 0, 4: 0}; refused, codes, whys = set(), set(), set()
+    for k in range(12_000):
         q = made(r); w = model(q); same(f'made up {k}: {q[:30]}', ask(q), (OK, w)); l = w.split('\n')[:-1]
         if l[0] != '0': refused.add(int(l[0]))
-        elif q[0] == 1: fine[1] += 1; whys |= {int(v) for v in l[4 + 3 * q[2] + 1::5]}
-        else: fine[2] += 1; codes |= {'M' if v == '-' else min(int(v), 3) for v in l[1:]}
-    same('questions with an answer', min(fine.values()) > 1000, True); same('refusals that were met', refused, {1, 2, 11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27}); same('reasons that were met', whys, {0, 1, 2, 3, 4}); same('codes that were met', codes, {0, 1, 2, 3, 'M'})
+        else: fine[q[0]] += 1
+        if l[0] == '0' and q[0] == 1: whys |= {int(v) for v in l[4 + 3 * q[2] + 1::5]}
+        if l[0] == '0' and q[0] == 2: codes |= {'M' if v == '-' else min(int(v), 3) for v in l[1:]}
+    same('questions with an answer', min(fine.values()) > 1000, True); same('refusals that were met', refused, {1, 2, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27}); same('reasons that were met', whys, {0, 1, 2, 3, 4}); same('codes that were met', codes, {0, 1, 2, 3, 'M'})
     # {1 Large inputs and small stacks}
     n = 200_000; r = random.Random(1); pixels = [(r.randrange(1, 10 ** 12), M if r.random() < .1 else r.randrange(256)) for _ in range(n)]; images = [[M if r.random() < .3 else r.randrange(-T, T + 1) for _ in range(n)] for _ in range(3)]
     q = groups(pixels, [None, [0], [*range(0, 256, 2)], [3, 3, 4]], images, lo=-T // 2, least=350_000, a=864, b=10 ** 7); gives('200,000 pixels', packed(q), model(q).encode()); gives('200,000 pixels on a small stack', packed(q), model(q).encode(), env={'OCAMLRUNPARAM': 'l=8k'})
     q = rings([(r.randrange(-2 * 10 ** 7, 2 * 10 ** 7), r.randrange(-2 * 10 ** 7, 2 * 10 ** 7), M if r.random() < .1 else r.randrange(12), M if r.random() < .1 else r.randrange(-50, 2000)) for _ in range(n)], R=29); gives('200,000 pixels around a point', packed(q), model(q).encode()); gives('200,000 pixels around a point, small stack', packed(q), model(q).encode(), env={'OCAMLRUNPARAM': 'l=8k'})
+    spots = [(r.randrange(-2 * 10 ** 7, 2 * 10 ** 7), r.randrange(-2 * 10 ** 7, 2 * 10 ** 7), M if r.random() < .1 else r.randrange(12), M if r.random() < .1 else r.randrange(-50, 2000)) for _ in range(n)]
+    for name, q in (('three maps of 200,000 pixels', series([w for w, _ in pixels], [None, [0], [*range(0, 256, 2)]], [[c for _, c in pixels], [r.randrange(3) for _ in range(n)], [0] * n], images, [3, 1, 2], unit=(1, 100_000), least=350_000)), ('200,000 pixels in groups of rings', both(spots, [w for w, _ in pixels], [None, [1], [*range(2, 30)], [0]], images, ring=dict(R=29), least=350_000))):
+        gives(name, packed(q), model(q).encode()); gives(name + ', small stack', packed(q), model(q).encode(), env={'OCAMLRUNPARAM': 'l=8k'})
     q = groups([(1, 1)] * 5, [[k % 256] for k in range(300)], [[k] * 5 for k in range(1000)]); gives('300 groups in 1,000 images', packed(q), model(q).encode())
     # The largest n: 160 MB in, and 320 MB for the rings, with pixels that are not all alike. Every seventh pixel has the weight 3 and the class 5, and every fifth is far away.
     n = 10 ** 7; sevens = (n + 6) // 7; many = lambda f, k: array.array('q', [f(j) for j in range(k)]).tobytes(); cut = lambda b: b[:8 * n]
@@ -96,6 +100,10 @@ def main(t):
     n = 10 ** 6; body = b''.join(packed([M if t % 2 and j == 3 else t + j for j in range(4)]) * (n // 4) for t in range(20)); t0 = time.time()
     want = [f'0\n{n}\n{n}\n0\n{n}\n{n}\n1000000\n{n // 4}\n{n // 4}\n250000\n'] + [f'{t + 1}\n0\n{3 * n // 4}\n{3 * n // 4}\n750000\n' if t % 2 else f'{t + 2}\n0\n{n}\n{n}\n1000000\n' for t in range(20)] + [f'-\n3\n0\n0\n0\n' if t % 2 else f'{t + 3}\n0\n{n // 4}\n{n // 4}\n1000000\n' for t in range(20)]
     gives('1,000,000 pixels in 20 images', packed([1, n, 2, 20, -T, T, 0, 1, 1, -1, 1, 3]) + packed([1]) * n + packed([0, 1, 2, 3]) * (n // 4) + body, ''.join(want).encode()); print(f'1,000,000 pixels in 20 images: {time.time() - t0:.0f} s with the test around it')
+    # 10,000,000 pixels around a point and in four groups, 480 MB. Of each five pixels one is in each of the rings 1, 2 and 3, one in none and one has no height. The weights are 1, and each fifth value is M.
+    n = 10 ** 7; f = n // 5; t0 = time.time(); q = [4, *rings([])]; q[2] = n
+    gives('10,000,000 pixels in groups of rings', packed(q) + b''.join(packed([p[k] for p in five]) * f for k in range(4)) + packed([1, n, 4, 1, -T, T, 0, 1, 1, -1, 1, 1, 2, 1, 2, 0, 3]) + packed([1]) * n + packed([10, 20, 30, 40, M]) * f,
+        '\n'.join(map(str, [0, n, n, f, n, n, 10 ** 6, f, f, 200_000, f, f, 200_000, 2 * f, 2 * f, 400_000, 25, 0, 4 * f, 4 * f, 800_000, 10, 0, f, f, 10 ** 6, 20, 0, f, f, 10 ** 6, 30, 0, f, f, 500_000, ''])).encode()); print(f'10,000,000 pixels in groups of rings: {time.time() - t0:.0f} s with the test around it')
     i.unlink(); o.unlink()
     # The stack is full: code 3, and OUT and IN are as they were, also with standard error closed. The images of a group take some of it.
     q = packed(groups([(1, 1)], [None], [[k] for k in range(1000)])); i.write_bytes(q); o.write_bytes(b'old'); deep = {'OCAMLRUNPARAM': 'l=2k'}
