@@ -14,6 +14,8 @@ class_spec
 month_spec
 value_spec
 gap_spec
+figures_spec
+months_spec
 question_spec
 watershed_texts/text_spec
 watershed_texts/plain
@@ -40,8 +42,14 @@ value_plain
 value_laws
 gap_plain
 gap_laws
+figures_plain
+months_plain
 rule_plain
+heart_laws
+figures_laws
+months_laws
+together_laws
+meaning_laws
 rule_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
-heart_laws

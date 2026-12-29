@@ -14,5 +14,7 @@ let[@def] reply (l : word list) : t option list =
     else if k = 7Z then Value_spec.speed_reply l
     else if k = 8Z then Value_spec.valid_reply l
     else if k = 9Z then Gap_spec.gap_reply l
+    else if k = 10Z then Figures_spec.drawn_reply l
+    else if k = 11Z then Months_spec.cell_reply l
     else Cell_spec.refuse 2Z
   | _ -> Cell_spec.refuse 2Z

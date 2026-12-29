@@ -1,9 +1,9 @@
 # One pixel over the dates of its images
 
-The rules [rule_1.md](../../experiments/coverage/images/rule_1.md) (windows, figures, classes, months, the value of one image) and [rule_2.md](../../experiments/coverage/images/rule_2.md) (gaps) in Vox, as one program from the bytes of a file to the bytes given out. The [boundary](../../experiments/coverage/images/boundary.md) says where they stand: the images are the input, and whether they are right is not asked.
+The rules [rule_1.md](../../experiments/coverage/images/rule_1.md) (windows, figures, classes, months, the value of one image, and in section 6b these put together) and [rule_2.md](../../experiments/coverage/images/rule_2.md) (gaps) in Vox, as one program from the bytes of a file to the bytes given out. The [boundary](../../experiments/coverage/images/boundary.md) says where they stand: the images are the input, and whether they are right is not asked.
 
 ```
-native/images/build.sh                 # proves everything, links the runner and tests it: about 1.5 minutes
+native/images/build.sh                 # proves everything, links the runner and tests it: about 2.5 minutes
 python3 -I -B native/images/breaks.py  # deliberate mistakes, two at a time; needs build.sh first
 ```
 
@@ -24,12 +24,35 @@ Nothing is fetched. All numbers are whole numbers of any size (Bigint), so no su
 | speed | `7 u v` | `0 value` |
 | valid | `8 lo hi v` | `0 value` |
 | gaps | `9 0 before after marked least a b n` or `9 1 reach single marked least a b n`, n times `day value mark` | `0`, then for each date value, way or reason, number |
+| figures from images | `10`, windows as `way p q r s end zone`, `step c d`, `what p how limit`, `from to what p how limit` of the other window, `no_image no_value none_kept a b n`, n times `t v w` | `0 k`, from and to of each window; with `other` the five numbers of the other window; then for each window the five of a figure |
+| months from images | `11`, windows as `way p q r s end`, `step lo hi by what least a b`, `a b` of the cell, `m n`, n times `d s`, then m times a weight and n numbers | `0 k`, from and to of each window; then for each window figure of the cell, reason, known pixels, K, and for each pixel `figure reason n C` |
+
+In the last two, `step` is 0 nothing, 1 difference with `c` = `both`, 2 speed, 3 valid from `c` to `d`; months have 0 and 1, where 1 is valid from `lo` to `hi`. `how` is 0 no limit, 1 `limit2`, 2 the figure of the other window; `how` of the other window itself is 0 or 1. What is not used is 0, and `w`, the second number of an image that has one only, is `M`. Months have no `zone`, as the rule sets it to 0.
 
 `what` of a figure is 0 sum, 1 count, 2 mean, 3 largest, 4 percentile. `how` is 0 for no limit (then `0 0` follows), 1 for `limit2` (then why is 0), 2 for the answer of another question: its number or M, and its reason. `no_image`, `no_value`, `none_kept` and `both` are 0 none, 1 zero. `tie` is 0 low, 1 late, 2 none. `by` is 0 start, 1 days, and `what` of a month 0 total, 1 mean. `single` is 0 copy, 1 none. Without marks `marked`, `least` and all marks are 0.
 
-**Refusals** are one number alone, the first that holds in the order of the words: 2 no question, 11 *Window*, 12 *Zone*, 13 *Size*, 14 *Time*, 15 *Value*, 16 *Percent*, 17 *Scale*, 18 *Class*, 19 *Image*, 20 *Least*, 21 *Date*, 22 *Mark*, 23 *Reach*.
+**Refusals** are one number alone, the first that holds in the order of the words: 2 no question, 11 *Window*, 12 *Zone*, 13 *Size*, 14 *Time*, 15 *Value*, 16 *Percent*, 17 *Scale*, 18 *Class*, 19 *Image*, 20 *Least*, 21 *Date*, 22 *Mark*, 23 *Reach*, 31 *Weight*.
 
-Example 7 of the rule, the median, is `3 4 50 0 0 0 0 0 0 2 1 5 4 M 1 10 2` and gives `0 6 0 5 4 4`.
+Example 7 of the rule, the median, is `3 4 50 0 0 0 0 0 0 2 1 5 4 M 1 10 2` and gives `0 6 0 5 4 4`. Example 44, a cell of two pixels, is `11 0 0 31 0 0 0 0 0 0 0 0 1 1 10 1 10 2 1 0 8 1 4 1 5` and gives `0 1 0 31 0 0 2 2 0 0 1 8 1 0 1 8`.
+
+## The calculations
+
+Each is one question, or one for each figure of the same images, from the stored numbers of the images to the figures, so that nothing has to carry a number from one answer into another question.
+
+| No. | Question | What is outside |
+|---|---|---|
+| 8 | class | |
+| 35 | figures: `nothing`, `mean` | NDVI or ET is an input: how it is made from the bands or by the random forest is not here |
+| 36 | months: `valid` 0 to 32,700, `start`, `mean`, one pixel | |
+| 37, 84, 229 | gaps | |
+| 81 | figures: `nothing`, `percentile` 50 | the bands are brought to one sensor before, by section 5 of [rule_5.md](../../experiments/coverage/images/rule_5.md) |
+| 85 | figures: `nothing`, `mean`, once for each band | |
+| 162, 166 | figures: `nothing`, `sum`; `percentile` 95 above 1 mm | |
+| 163 | months: `valid`, `start`, `total`, with the pixels of a cell | which pixels lie in a cell of the rain, and with which weight, is the caller's matter. From the pixels and their weights on it is answered in full |
+| 167 | figures: `year`, with `other` from 1 July 2000 to 1 July 2025, `percentile` 95 above 1 mm | |
+| 168 | figures: `nothing`, above 300 | |
+| 170 | figures: `speed`, above 10 m/s | |
+| 227 | figures: `difference`, `percentile` 50 | as 81 |
 
 The program prints `done` and ends with 0, also when questions were refused. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, the stack is full or anything else fails. A signal ends it as the system does, and so does a want of memory. OUT is opened when all its lines are there. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input.
 
@@ -37,10 +60,10 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 | | |
 |---|---|
-| `window_spec`, `figure_spec`, `class_spec`, `month_spec`, `value_spec`, `gap_spec`, `question_spec` | the definition. Most of it is also the code |
+| `window_spec`, `figure_spec`, `class_spec`, `month_spec`, `value_spec`, `gap_spec`, `figures_spec`, `months_spec`, `question_spec` | the definition. Most of it is also the code |
 | `sorting`, `index` | the values of a percentile in order by merging |
-| `common_plain`, `window_plain`, `figure_plain`, `class_plain`, `month_plain`, `value_plain`, `gap_plain`, `rule_plain` | the second statement, about the words of a line and the values of its answer |
-| the `_laws` files | that both say the same, and that the second allows one answer. `heart_laws` has the laws below |
+| `common_plain`, `window_plain`, `figure_plain`, `class_plain`, `month_plain`, `value_plain`, `gap_plain`, `figures_plain`, `months_plain`, `rule_plain` | the second statement, about the words of a line and the values of its answer |
+| the `_laws` files | that both say the same, and that the second allows one answer. `heart_laws` and `meaning_laws` have the laws below. `figures_laws` is about question 10, `months_laws` and `together_laws` about 11 |
 | [build.sh](build.sh) | the checks, and the contract, the text of each word and the inputs that meet each condition written out once more |
 | `model.py`, `examples.py`, `effects.py`, `runner_test.py`, `marks.py`, `breaks.py`, `against_reference.py` | tests, and what looks at the proofs |
 | [run.ml](run.ml) | opens files and writes, not proved |
@@ -63,6 +86,9 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | total of a month | in parts of 840 | a fraction over the product of the spans |
 | speed | halving steps | r² reaches u² + v², and (r - 1)² does not |
 | neighbours of a gap | the latest before and the earliest after, within reach | a known date with no known date between, and then its distance |
+| figure of a window, from images | the question about a figure is put together and its answer handed on | the same second statement holds for the line with the values of the images whose local day is in the window |
+| windows with too many images | each window of the list | from month to month and step to step, with no list |
+| mean of a cell | sums over one number stay over it | a fraction over the product of all |
 | line | v1 + (v2 - v1)(t - t1) / (t2 - t1) | each value weighs the days to the other |
 
 **One answer only** (`no_other`, `no_other_values`): two answers that are right by the second statement for one input are equal, refusals included.
@@ -81,18 +107,21 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | A known value stays, with way 0 | at the scale 1 / 1 unchanged, else with the scale |
 | A value filled by a line lies between its two neighbours, and each filled value between the least and the largest known one | before and after scale and rounding |
 | The speed is above a whole limit exactly when the true speed is; a difference is from -10^6 to 10^6 | u and v in their ranges |
+| *Put together.* The answer to "figures from images" is that of the questions "windows", "difference", "speed" or "valid", "images of a window" and "figure", asked one after the other. "Months from images" is "windows" and "month" in the same way | for each line that is not refused. The four values of the cell are not in it, as no other question has them |
+| The order of the images changes no answer of "figures from images", refusals included | two lines with the same words but for the order of the images; as above for the orders |
+| A cell with one pixel, and with the scale of the pixel, has the figure of the pixel, whatever the weight | `least` and `b` at least 1 |
 
 These laws speak of the definition by its names. The contract and the second statement hold what those names mean.
 
 ## Tested, and not proved
 
-`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, and lists as long as the rule allows. `examples.py` has all worked examples of both rules but 27 of rule 1, which repeats two others, and examples at both ends of the ranges, for two reasons at once and for lines that are no question; and 60,000 questions made by chance, against `model.py`. That is a program in Python by the same author, so a wrong reading of the words can be in both. [against_reference.py](against_reference.py) asks 2,000 questions of each of the ten kinds for one seed, and compares with [reference/images](../../reference/images/README.md), which another author wrote from the words alone: for the seeds 1, 4 and 5 none of 60,000 answers differs. `effects.py` changes each word of 21 questions alone, and looks that it has an effect where it should. `breaks.py` plants mistakes; the last run is below.
+`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, and lists as long as the rule allows. `examples.py` has all worked examples of both rules but 27 of rule 1, which repeats two others, and examples at both ends of the ranges, for two reasons at once and for lines that are no question; 40,470 in which each refusal is tried with each choice of the other arguments; and 60,000 questions made by chance, against `model.py`. That is a program in Python by the same author, so a wrong reading of the words can be in both. [against_reference.py](against_reference.py) asks 2,000 questions of each of the twelve kinds for one seed, and compares with [reference/images](../../reference/images/README.md), which another author wrote from the words alone: for the seeds 1, 4 and 5 none of 72,000 answers differs. build.sh runs it with 50 of each kind. `effects.py` changes each word of 28 questions alone, and looks that it has an effect where it should. `breaks.py` plants mistakes; the last run is below.
 
 Trusted: Vox and Z3, the array library of Vox and the steps of native/zones that `trusted.py` allows, OCaml and its runtime, Bigint. build.sh has a checksum for compiler, solver, the shared files, `run.ml` and the tests.
 
-**The mistakes** of `breaks.py`: 72 in the definition, 6 in the sorting and 33 that make the second statement say less each fail a proof. 9 are planted alike in the definition, the second statement and, where needed, the laws: for these the equations in build.sh and `examples.py` each find it. 6 in `run.ml` are found by `runner_test.py`, 29 attacks on build.sh are refused, and 3 other ways to write the same are accepted.
+**The mistakes** of `breaks.py`: 114 in the definition, 8 in the sorting and in `index`, and 48 that make the second statement say less each fail a proof. 21 are planted alike in the definition, the second statement and, where needed, the laws, 8 of them limits that are moved for one choice of the other arguments only: for these the equations in build.sh and `examples.py` each find it. 6 in `run.ml` are found by `runner_test.py`, 32 attacks on build.sh are refused, and 4 other ways to write the same are accepted. The last run was made kind by kind and not in one piece.
 
-**Size of the proofs.** No obligation takes more than 800,000 units of the solver, and all but one stay below 400,000. One group of ten in `figure_laws` reaches the limit of 1,000,000 when Vox asks them together. Vox then asks each alone, and they take less than 20,000 each.
+**Size of the proofs.** No obligation takes more than 800,000 units of the solver, and all but one stay below 400,000. In the files of section 6b none takes more than 340,000. One group of ten in `figure_laws` reaches the limit of 1,000,000 when Vox asks them together. Vox then asks each alone, and they take less than 20,000 each.
 
 ## Speed
 
@@ -107,9 +136,16 @@ Trusted: Vox and Z3, the array library of Vox and the steps of native/zones that
 | gaps, mean and line | 16 s and 17 s |
 | class, `late` | 27 s |
 
-The peak was about 600 MB.
+The peak was about 600 MB. The questions of section 6b, on the same machine under a load of about 8 for 12 cores, with a peak of about 370 MB:
 
-The whole input and output are held in memory. A figure takes time in line with n log n, a class with 256 n, and gaps with the square of the number of dates.
+| | |
+|---|---|
+| 100,000 times the median of a difference in 23 windows, 60 images | 41 s |
+| 2,000 times the days of a year above a percentile of ten years, 3,650 images | 15 s |
+| 20,000 times a month of a cell, 100 pixels with 4 images | 8 s |
+| 100,000 times 12 months of one pixel, 46 images | 21 s |
+
+The whole input and output are held in memory. A figure takes time in line with n log n, a class with 256 n, gaps with the square of the number of dates, and the questions of section 6b with the number of windows times that of the images.
 
 ## Reused, and what did not fit
 
@@ -129,6 +165,9 @@ Unchanged, each with a checksum in build.sh: from [native/watershed_texts](../wa
 3. *`p`* is "not looked at for other figures". It still has to be a number, of any size.
 4. *Size and Window of `months`* (section 2): with n below 1 no window ends too late, so the refusal is *Size*, unless y or m is wrong.
 5. *Arguments of the other way* are "not given". In a line their places are 0, and another number there makes no question.
-6. *A window and then a figure* has no order of refusals in the words. So a question has values and not times, and the caller asks for the images first.
+6. *A window and then a figure* (section 3) has no order of refusals in the words, so question 3 has values and not times. Section 6b has an order, and question 10 follows it.
 7. *Marks beside no marks* (rule 2): "without marks there is no `least`". A line without marks has zeros in these places, and another number makes no question.
 8. *The number of images of a month* in examples 20 is not in the rule. April 2023 has 4 with `days`, and April 2024 has 5.
+9. *No window at all* (section 6b): `fit` can give none. Then the answer is `0 0`, with the five numbers of the other window behind it when there is one.
+10. *One stored number* (section 6b): with `nothing` and `valid` an image has one number. In a line its second place is `M`, and a number there makes no question.
+11. *K* of a pixel without a figure: it is not in K and not among the known pixels, and it has no least share. Reasons 2 and 3 of a pixel do not show in the reason of the cell, which is 1 only when no pixel is known.

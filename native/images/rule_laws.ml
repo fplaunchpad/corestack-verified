@@ -10,12 +10,13 @@ let (reply_is_right @ total) (l : word list) : {u : unit | right l (Question_spe
   Question_spec.reply_def l; right_def l (Question_spec.reply l); word_told l 0Z; word_at_def l 0Z; alone_told 2Z;
   let k = number_at l 0Z in
   if k = 1Z then Window_laws.windows_told l else if k = 2Z then Window_laws.images_told l else if k = 3Z then Figure_laws.figure_told l else if k = 4Z then Class_laws.class_told l else if k = 5Z then Month_laws.month_told l
-  else if k = 6Z then Value_laws.difference_told l else if k = 7Z then Value_laws.speed_told l else if k = 8Z then Value_laws.valid_told l else if k = 9Z then Gap_laws.gap_told l else ()
+  else if k = 6Z then Value_laws.difference_told l else if k = 7Z then Value_laws.speed_told l else if k = 8Z then Value_laws.valid_told l else if k = 9Z then Gap_laws.gap_told l else if k = 10Z then Figures_laws.figures_told l else if k = 11Z then Together_laws.months_told l else ()
 let (one_answer @ total) (l : word list) (a : {a : t option list | right l a}) (b : {b : t option list | right l b}) : {u : unit | a === b} =
   right_def l a; right_def l b;
   let k = number_at l 0Z in
   if k = 1Z then Window_laws.windows_one l a b else if k = 2Z then Window_laws.images_one l a b else if k = 3Z then Figure_laws.figure_one l a b else if k = 4Z then Class_laws.class_one l a b else if k = 5Z then Month_laws.month_one l a b
-  else if k = 6Z then Value_laws.difference_one l a b else if k = 7Z then Value_laws.speed_one l a b else if k = 8Z then Value_laws.valid_one l a b else if k = 9Z then Gap_laws.gap_one l a b else alone_one 2Z a b
+  else if k = 6Z then Value_laws.difference_one l a b else if k = 7Z then Value_laws.speed_one l a b else if k = 8Z then Value_laws.valid_one l a b else if k = 9Z then Gap_laws.gap_one l a b
+  else if k = 10Z then Figures_laws.figures_one l a b else if k = 11Z then Together_laws.months_one l a b else alone_one 2Z a b
 (* A right answer has a value at least. An empty one cannot begin with a reason or a 0. *)
 let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) : {u : unit | match a with [] -> false | _ :: _ -> true} =
   right_def l a;
@@ -38,4 +39,9 @@ let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) 
       Value_plain.valid_right_def l a; let most = 1_000_000_000Z in
       no (Value_plain.valid_question l) [ { code = 15Z; holds_ = Value_plain.too_far l 1Z most || Value_plain.too_far l 2Z most || number_at l 2Z < number_at l 1Z || Value_plain.too_far l 3Z most } ] (Value_plain.valid_say l a) end
     else if k = 9Z then begin Gap_plain.gap_right_def l a; no (Gap_plain.gap_question l) (Gap_plain.gap_checks l) (Gap_plain.gap_say l a) end
+    else if k = 10Z then begin Figures_plain.figures_right_def l a; no (Figures_plain.figures_question l) (Figures_plain.figures_checks l) (Figures_plain.figures_say l a) end
+    else if k = 11Z then begin
+      Months_plain.months_right_def l a;
+      no (Months_plain.months_question l) (Months_plain.months_checks l)
+        (Window_plain.windows_right (Months_plain.zoneless_line l) (Figures_plain.windows_part a) && Months_plain.cells_right l (Figures_plain.back_of (Figures_plain.windows_part a) 2Z) (Figures_plain.figures_part a)) end
     else ()

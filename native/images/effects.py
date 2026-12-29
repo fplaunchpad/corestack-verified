@@ -7,6 +7,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import examples as e
 M, D = e.M, e.D
 UNUSED = 'the way does not use it, and it has to be 0'; ZONE = 'the zone changes no window, only a refusal'
+# The questions that begin with the images: how they are laid out, and words that do not show in some of them. Each of these words shows in another one.
+DRAWN, CELL = {0, 1, 8, 13, 26}, {0, 1, 7, 17, 18}; P = 'p is not looked at'; NO_LIMIT = 'there is no limit'; SECOND = 'an image has one number'; NO_ENDS = 'nothing is done to the numbers'
+ONE_WINDOW = {4: UNUSED, 5: UNUSED, 6: UNUSED}; NO_STEP = dict.fromkeys((9, 10), 'the step has no argument'); NO_OTHER = dict.fromkeys(range(15, 21), 'there is no other window'); ALL_THERE = {21: 'there is an image', 22: 'there is a value', 23: 'a value is kept'}
 # question, the places that say how it is laid out, and the quiet places
 BASES = {
  'one window': (e.one(3, 9), {0, 1}, {4: UNUSED, 5: UNUSED, 6: UNUSED, 7: ZONE}), 'months': (e.months(2000, 2, 3), {0, 1}, {5: UNUSED, 6: UNUSED, 7: ZONE}), 'a year': (e.year(2000), {0, 1}, {3: UNUSED, 4: UNUSED, 5: UNUSED, 6: UNUSED, 7: ZONE}), 'steps': (e.steps(3, 20, 5, 7, e.CUT), {0, 1}, {7: ZONE}),
@@ -24,6 +27,13 @@ BASES = {
  'difference': ([6, 0, 5, 3], {0}, {1: 'the sum is not 0'}), 'difference of nothing': ([6, 0, 0, 0], {0}, {}), 'speed': ([7, 3, 5], {0}, {}), 'valid': ([8, 2, 9, 5], {0}, {}),
  'gaps, mean': (e.by_mean(4, 5, [(0, 1), (6, M), (9, 8)], 7, 2), {0, 1, 4, 8}, {5: 'without marks it has to be 0', 11: 'without marks it has to be 0', 14: 'without marks it has to be 0', 17: 'without marks it has to be 0'}),
  'gaps, line': (e.by_line(6, [(0, 1, 5), (3, M, 6), (5, 8, 7), (11, M, 4), (20, 3, 3)], e.COPY, 7, 2, 3), {0, 1, 4, 8}, {14: 'the mark of a date without a value', 20: 'the mark of a date without a value'}),
+ 'from images, sum': (e.drawn(e.one(0, 2), [(5, 7), (D + 5, 9), (2 * D, 30)], e.SUM, a=2, b=3), DRAWN, {**ONE_WINDOW, **NO_STEP, 12: P, **NO_OTHER, 14: NO_LIMIT, **ALL_THERE, 29: SECOND, 32: SECOND, 34: 'the number of an image outside the window', 35: SECOND}),
+ 'from images, a difference above another': (e.drawn(e.one(0, 9), [(5, 7, 4), (D + 5, 9, 2), (2 * D, 30, 1), (3 * D, 5, 1), (4 * D, 0, 0)], e.PERCENTILE, 60, (1, 1, 0), other=(1, 5, e.PERCENTILE, 5, 100_000)), DRAWN | {19}, {**ONE_WINDOW, 10: 'a difference has one argument', 14: NO_LIMIT, **ALL_THERE}),
+ 'from images, valid, each reason': (e.drawn(e.steps(0, 3, 1, 1, e.WHOLE), [(5, 7), (D + 5, 11), (3 * D, 4)], e.COUNT, step=(3, 3, 9), limit2=8), DRAWN, {12: P, **NO_OTHER, 29: SECOND, 32: SECOND, 35: SECOND}),
+ 'from images, speed': (e.drawn(e.months(1970, 1, 2), [(5, 7, 1), (40 * D, 9, 5)], e.LARGEST, step=e.SPEED), DRAWN, {5: UNUSED, 6: UNUSED, **NO_STEP, 12: P, **NO_OTHER, 14: NO_LIMIT, **ALL_THERE, 27: 'another time of the same month'}),
+ 'from images, none': (e.drawn(e.one(0, 2), [], e.SUM), DRAWN, {**ONE_WINDOW, 7: ZONE, **NO_STEP, 11: 'there is no image', 12: P, **NO_OTHER, 14: NO_LIMIT, 22: 'the reason is 1', 23: 'the reason is 1', 24: 'there is no figure', 25: 'there is no figure'}),
+ 'cell by days': (e.cell(e.one(1, 14), [(0, 4), (8, 8)], [(2, (90, 40)), (3, (M, 70))], e.DAYS, e.MEAN_DAY, 3, 1000, 7, (1, 3, 90), 1000, 9), CELL, ONE_WINDOW),
+ 'cell by start': (e.cell(e.months(1970, 1, 2), [(0, 8), (28, 8)], [(2, (90, 40)), (3, (50, 70))], e.START, e.TOTAL, a2=5, b2=3), CELL, {5: UNUSED, 6: UNUSED, 8: NO_ENDS, 9: NO_ENDS, 12: 'least is not used by start', 19: 'it begins in the same month'}),
 }
 def changed(base):
     for i, v in enumerate(base):

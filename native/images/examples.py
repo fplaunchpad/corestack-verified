@@ -24,12 +24,21 @@ START, DAYS = 0, 1; TOTAL, MEAN_DAY = 0, 1
 def month(window, by, what, im, least=1, a=1, b=1): return [5, *window, by, what, least, a, b, len(im), *flat(im)]
 def span(p, q): return 0, p, q
 def of_month(y, m): return 1, y, m
+NOTHING_DONE, DIFFERENCE, SPEED, VALID, VALID_CELL = (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 32_700), (1, 0, 32_700)
+def shots(im): return [(*x, M) if len(x) == 2 else x for x in im]
+def drawn(window, im, what, p=0, step=NOTHING_DONE, limit2=None, other=None, empty=ALL, a=1, b=1):
+    """[window] is a question about windows; [other] is from, to, what, p and the limit or None."""
+    how = (0, 0, *[0] * 6) if limit2 is None and other is None else (1, limit2, *[0] * 6) if other is None else (2, 0, *other[:4], *((0, 0) if other[4] is None else (1, other[4]))); im = shots(im)
+    return [10, *window[1:], *step, what, p, *how, *empty, a, b, len(im), *flat(im)]
+def cell(window, dates, pixels, by, what, least=1, a=1, b=1, step=NOTHING_DONE, a2=1, b2=1):
+    """[dates] are first day and span, and a pixel is its weight and a number for each date."""
+    return [11, *window[1:7], *step, by, what, least, a, b, a2, b2, len(pixels), len(dates), *flat(dates), *flat((g, *v) for g, v in pixels)]
 def by_mean(before, after, dates, a=1, b=1, least=None): return [9, 0, before, after, *marks(least), a, b, len(dates), *flat(dated(dates))]
 COPY, SINGLE_NONE = 0, 1
 def by_line(reach, dates, single=COPY, a=1, b=1, least=None): return [9, 1, reach, single, *marks(least), a, b, len(dates), *flat(dated(dates))]
 def marks(least): return (0, 0) if least is None else (1, least)
 def dated(dates): return [(*x, 0) if len(x) == 2 else x for x in dates]
-NOTHING, WINDOW, ZONE, SIZE, TIME, VALUE, PERCENT, SCALE, CLASS, IMAGE, LEAST, DATE, MARK, REACH = 2, *range(11, 24)
+NOTHING, WINDOW, ZONE, SIZE, TIME, VALUE, PERCENT, SCALE, CLASS, IMAGE, LEAST, DATE, MARK, REACH, WEIGHT = 2, *range(11, 24), 31
 
 def words():
     """The examples of the rules, by their numbers there."""
@@ -74,6 +83,14 @@ def words():
     case('32 sum with p = 101', figure(SUM, [5], p=101), 0, 5, 0, 1, 1, 1); case('32 percentile 101', figure(PERCENTILE, [5], p=101), PERCENT); case('32 start with least 367', month(span(0, 16), START, TOTAL, [], 367), LEAST)
     case('33 class 256', classes(LOW, [(5 * D, 256)], 0, 1), CLASS); case('33 a time too late', classes(LOW, [(10 ** 13 + 1, 1)], 0, 1), TIME); case('33 the last time', classes(LOW, [(10 ** 13, 1)], 0, 1), 0, M, 1, 0, 0, 0); case('34 two faults', one(-1, 5, 841), WINDOW)
     case('35 over the end', month(span(84_000, 84_005), DAYS, TOTAL, [(84_004, 8, 8)]), 0, 1, 0, 1, 1); case('36 the difference', [6, 0, 5, -1], 0, M); case('36 its mean', figure(MEAN, [M]), 0, M, 2, 1, 0, 0)
+    two = months(1970, 1, 2); head = 0, 2, 0, 31, 31, 59; rain = [(1 * D, 1000), (2 * D, 3000), (3 * D, 2000), (4 * D, M), (33 * D, 5000), (34 * D, 2500)]; above = 0, 59, PERCENTILE, 50, 2000; none = 0, 0, 0
+    case('37', drawn(two, rain, SUM, other=above), *head, 5500, 0, 6, 5, 4, 3000, 0, 4, 3, 1, 5000, 0, 2, 2, 1)
+    for e in (ALL, ZEROS): case('38', drawn(two, rain, COUNT, other=(60, 61, PERCENTILE, 50, 2000), empty=e), *head, M, 1, *none, M, 1, M, M, M, M, 1, M, M, M)
+    case('39', drawn(one(0, 16), [(D, 3, 1), (2 * D, 2, 1), (3 * D, 5, -1), (20 * D, 1, 2)], PERCENTILE, 50, DIFFERENCE), 0, 1, 0, 16, 416_667, 0, 3, 2, 2)
+    case('40', drawn(one(0, 1), [(0, 6_000_000, 8_000_000), (1, 6_000_000, 8_000_001), (2, M, 1)], COUNT, step=SPEED, limit2=20_000_000), 0, 1, 0, 1, 1, 0, 3, 2, 1)
+    case('41', cell(two, [(d, 8) for d in range(0, 40, 8)], [(1, (32, 40, 32_766, 24, 16))], START, MEAN_DAY, step=VALID_CELL), *head, 4, 0, 1, 1, 4, 0, 3, 24, 2, 0, 1, 1, 2, 0, 1, 8)
+    case('42', cell(one(0, 31), [(0, 8), (8, 8)], [(3, (100, 110)), (1, (200, 32_761)), (1, (M, M))], START, TOTAL, step=VALID_CELL, b2=10), 0, 1, 0, 31, 21, 0, 2, 4, 210, 0, 2, 16, 200, 0, 1, 8, M, 2, 0, 0)
+    case('43', drawn(one(0, 1, 841), [], SUM, other=(5, 4, MEAN, 0, None)), WINDOW); case('44', cell(one(0, 31), [(0, 8)], [(1, (4,)), (1, (5,))], START, TOTAL, b=10, b2=10), 0, 1, 0, 31, 0, 0, 2, 2, 0, 0, 1, 8, 1, 0, 1, 8)
     group = 'rule 2'; mid = [day(2022, 6) + 14, *(day(2022 + (m > 12), (m - 1) % 12 + 1) + 14 for m in range(7, 13))]
     case('1', by_mean(45, 45, list(zip(mid, [5, M, 8, M, M, M, 4]))), 0, 5, 0, 0, 7, 1, 2, 8, 0, 0, 8, 1, 1, M, 4, 0, 4, 1, 1, 4, 0, 0); m45 = lambda x: by_mean(45, 45, x)
     case('2 day 45', m45([(0, 9), (45, M)]), 0, 9, 0, 0, 9, 1, 1); case('2 day 46', m45([(0, 9), (46, M)]), 0, 9, 0, 0, M, 4, 0); case('2 behind, day 45', m45([(0, M), (45, 9)]), 0, M, 4, 0, 9, 0, 0); case('2 behind, day 44', m45([(0, M), (44, 9)]), 0, 9, 1, 1, 9, 0, 0)
@@ -186,15 +203,137 @@ def chance(n, seed):
         if kind == 6: return [6, r.randint(0, 1), v(10 ** 9), v(10 ** 9)]
         if kind == 7: return [7, v(5 * 10 ** 8), v(5 * 10 ** 8)]
         if kind == 8: return [8, *sorted((r.randint(-size, size), r.randint(-size, size))), few(M, r.randint(-size, size))]
+        if kind == 10:
+            a, b = scale(); step = few(NOTHING_DONE, DIFFERENCE, (1, 1, 0), SPEED, (3, *sorted((r.randint(-size, size), r.randint(-size, size))))); lim = lambda: r.randint(-2 * size, 2 * size); n = lambda: few(M, 0, r.randint(-3, 30), r.randint(-min(size, 5 * 10 ** 8), min(size, 5 * 10 ** 8))); x = few(one(*w, zone), one(*w, zone), months(1970, few(1, 1, 2), few(1, 2, 3), zone), steps(few(0, 1), few(3, 6), few(1, 2, 3), few(1, 2, 3), r.randint(0, 2), zone), year(few(1969, 1970), zone)); u = sorted((r.randint(0, 6), r.randint(0, 6)))
+            o = few({}, {'limit2': lim()}, {'other': (*u, r.randint(2, 4), few(0, 50, 95, 100), few(M, lim()))}); return drawn(x, [(t, n(), n()) if step[0] in (1, 2) else (t, n()) for t in times], r.randint(0, 4), few(0, 25, 50, 95, 100), step, **o, empty=[r.randint(0, 1) for _ in range(3)], a=a, b=b)
+        if kind == 11:
+            d, dates = r.randint(0, 9), []
+            for _ in range(k): s = few(8, 8, r.randint(1, 8)); dates.append((d, s)); d += s + few(0, 0, r.randint(0, 9))
+            size = min(size, 10 ** 6); p = r.randint(0, 40); x = few(one(p, p + r.randint(0, 40)), months(1970, 1, few(1, 2, 3)), steps(0, 40, few(8, 16, 14), 16, r.randint(0, 2))); (a, b), (c, e) = scale(), scale(); step = few(NOTHING_DONE, (1, *sorted((r.randint(-size, size), r.randint(-size, size)))))
+            return cell(x, dates, [(few(1, 2, r.randint(1, 10 ** 12)), some(k, -size, size)) for _ in range(few(1, 1, 2, 3, 6))], r.randint(0, 1), r.randint(0, 1), few(1, 1, r.randint(1, 40)), a, b, step, c, e)
         a, b = scale(); days = sorted(r.sample(range(few(20, 60, 400) + k), k + 1)); v = some(k + 1, -size, size); least = few(M, r.randint(0, 10)); reach = lambda: few(5, 16, 45, 120, r.randint(0, 400)); im = [(d, x) if least is M else (d, x, r.randint(0, 10)) for d, x in zip(days, v)]
         return by_mean(reach(), reach(), im, a, b, least) if r.random() < .5 else by_line(reach(), im, r.randint(0, 1), a, b, least)
     for i in range(n):
-        q = list(made(i % 9 + 1))
+        q = list(made((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11)[i % 13]))
         if r.random() < .15: j = r.randrange(len(q)); q[j] = few(M, -1, 0, 1, 2, 3, 367, 84_006, 10 ** 9 + 1, 10 ** 13 + 1, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
         else: group = 'by chance'
         case(f'{seed}/{i}', q, *model.values(q))
 
-def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); chance(n, seed); return asked
+def from_images():
+    """The two questions that begin with the images: the ends of their ranges, and lines that are none."""
+    global group; group = 'from images'; G, H, T, L = 10 ** 9, 5 * 10 ** 8, 10 ** 13, 84_005; w1 = one(0, 1); ok = lambda name, q: case(name, q, *model.values(q))
+    case('no image', drawn(w1, [], SUM), 0, 1, 0, 1, M, 1, 0, 0, 0); case('no window', drawn(steps(L, L, 1, 1, FIT), [(0, 5)], SUM), 0, 0); case('no window but another', drawn(steps(L, L, 1, 1, FIT), [(0, 5)], SUM, other=(0, 1, MEAN, 0, None)), 0, 0, 10, 0, 1, 1, 1)
+    case('outside', drawn(w1, [(D, 5)], SUM), 0, 1, 0, 1, M, 1, 0, 0, 0); case('the zone', drawn(one(1, 2, 330), [(D - 1, 5), (2 * D - 1, 7)], SUM), 0, 1, 1, 2, 5, 0, 1, 1, 1); case('the other at the zone', drawn(one(0, 1, 330), [(D - 1, 5), (0, 3)], SUM, other=(1, 2, MEAN, 0, None)), 0, 1, 0, 1, 10, 0, 1, 1, 1, M, 3, 1, 1, 0)
+    case('overlapping windows', drawn(steps(0, 2, 1, 2, WHOLE), [(D, 5)], SUM), 0, 3, 0, 2, 1, 3, 2, 4, 5, 0, 1, 1, 1, 5, 0, 1, 1, 1, M, 1, 0, 0, 0)
+    for what, twice in ((MEAN, 7), (LARGEST, 8), (PERCENTILE, 7)): case(f'above {what}', drawn(w1, [(0, 3), (1, 4)], COUNT, other=(0, 1, what, 50, None)), 0, 1, 0, 1, twice, 0, 2, 2, 2, *((1, 0, 2, 2, 1) if twice == 7 else (M, 3, 2, 2, 0)))
+    case('the other has a limit', drawn(w1, [(0, 3), (1, 4), (2, 9)], COUNT, other=(0, 1, LARGEST, 0, 16)), 0, 1, 0, 1, 18, 0, 3, 3, 1, M, 3, 3, 3, 0); case('the limit of the other takes all', drawn(w1, [(0, 3)], COUNT, other=(0, 1, MEAN, 0, 6), empty=ZEROS), 0, 1, 0, 1, M, 3, 1, 1, 0, M, 3, M, M, M)
+    case('a difference of nothing', drawn(w1, [(0, 0, 0)], SUM, step=DIFFERENCE), 0, 1, 0, 1, M, 2, 1, 0, 0); case('a difference of nothing, zero', drawn(w1, [(0, 0, 0)], SUM, step=(1, 1, 0)), 0, 1, 0, 1, 0, 0, 1, 1, 1); case('the largest speed', drawn(w1, [(0, H, -H)], LARGEST, step=SPEED), 0, 1, 0, 1, 707_106_782, 0, 1, 1, 1)
+    for p, q, r in ((1, 2, -333_333), (3, 5, -250_000), (1, 2 * 10 ** 6 - 1, -999_999), (0, 5, -10 ** 6), (5, 0, 10 ** 6), (-1, 3, M), (3, -1, M), (M, 3, M), (3, M, M)): case(f'the difference of {p} and {q}', drawn(w1, [(0, p, q)], SUM, step=DIFFERENCE), 0, 1, 0, 1, r, *((0, 1, 1, 1) if r is not M else (2, 1, 0, 0)))
+    for v in (0, 32_700, -1, 32_701, M): i = v is not M and 0 <= v <= 32_700; case(f'valid {v}', drawn(w1, [(0, v)], SUM, step=VALID), 0, 1, 0, 1, *((v, 0, 1, 1, 1) if i else (M, 2, 1, 0, 0))); case(f'valid {v} of a pixel', cell(w1, [(0, 8)], [(7, (v,))], START, TOTAL, step=VALID_CELL), 0, 1, 0, 1, *((v, 0, 1, 7, v, 0, 1, 8) if i else (M, 1, 0, 0, M, 2, 0, 0)))
+    ways = w1, months(1970, 1, 3), months(1970, 1, 1), year(1970), steps(0, 40, 16, 16, CUT), steps(0, 40, 16, 16, WHOLE), steps(0, 40, 16, 16, FIT)
+    im = [(0, 3), (5 * D, 4), (17 * D, M), (33 * D, 5), (200 * D, 9)]; dates = [(0, 8), (8, 8), (30, 5), (200, 8)]; pixels = [(2, (1, 3, 5, 7)), (10 ** 12, (M, 3, M, 7))]
+    for x in ways:
+        for o in (None, (0, 40, MEAN, 0, None), (0, 40, PERCENTILE, 95, 6), (500, 501, LARGEST, 0, None)):
+            for what in range(5): ok(f'figure {what}', drawn(x, im, what, 50, other=o, empty=ZEROS)); ok(f'figure {what}, difference', drawn(x, [(*i, 2) for i in im], what, 50, (1, 1, 0), other=o))
+        for by in (START, DAYS):
+            for what in (TOTAL, MEAN_DAY): ok('cell', cell(x, dates, pixels, by, what, 3, 100, 7, a2=1000, b2=3)); ok('cell, valid', cell(x, dates, pixels, by, what, step=(1, 2, 6)))
+    # The cell of one pixel with both scales alike is the pixel, whatever its weight, and pixels with other denominators.
+    for g in (1, 7, 10 ** 12): q = cell(one(0, 31), dates, [(g, (1, 3, 5, 7))], DAYS, MEAN_DAY, 1, 100, 7, a2=100, b2=7); v = model.values(q); assert v[4] == v[8]; case(f'one pixel of weight {g}', q, *v)
+    case('other days for each pixel', cell(one(0, 10), [(0, 1), (1, 2), (3, 7)], [(1, (1, M, M)), (1, (M, 1, M)), (2, (M, M, 1))], DAYS, MEAN_DAY, a=1000, a2=10_000), 0, 1, 0, 10, 4464, 0, 3, 4, 1000, 0, 1, 1, 500, 0, 1, 2, 143, 0, 1, 7)
+    case('least', cell(one(0, 10), [(0, 3), (3, 3)], [(1, (1, M)), (1, (1, 1))], DAYS, TOTAL, 4), 0, 1, 0, 10, 2, 0, 1, 1, M, 3, 1, 3, 2, 0, 2, 6)
+    q = drawn(w1, [(0, 5)], SUM); c = cell(w1, [(0, 8)], [(1, (5,))], START, TOTAL); group = 'no question'
+    for k, bad in ((8, (4, -1)), (9, (1,)), (10, (1,)), (11, (5, -1)), (13, (3, -1, 2)), (14, (5,)), *((i, (1,)) for i in range(15, 21)), *((i, (2, -1)) for i in (21, 22, 23)), (26, (0, 2, -1)), (29, (5,)), *((i, (M,)) for i in range(1, 28))):
+        for v in bad: case(f'from images, place {k} is {v}', q[:k] + [v] + q[k + 1:], NOTHING)
+    for x, k, bad in ((drawn(w1, [], SUM, other=(0, 1, MEAN, 0, None)), 17, (0, 1, 5)), (drawn(w1, [], SUM, other=(0, 1, MEAN, 0, None)), 19, (2, -1)), (drawn(w1, [], SUM, other=(0, 1, MEAN, 0, None)), 20, (1,)), (drawn(w1, [], SUM, other=(0, 1, MEAN, 0, None)), 14, (1,)), (drawn(w1, [], SUM, limit2=3), 15, (1,)), (drawn(w1, [], SUM, step=DIFFERENCE), 9, (2, -1)), (drawn(w1, [], SUM, step=DIFFERENCE), 10, (1,)), (drawn(w1, [], SUM, step=SPEED), 9, (1,)), (drawn(w1, [], SUM, step=SPEED), 10, (1,)), (drawn(w1, [(0, 1)], SUM, step=VALID), 29, (5,))):
+        for v in bad: case(f'from images, place {k} is {v}, another', x[:k] + [v] + x[k + 1:], NOTHING)
+    for k, bad in ((7, (2, -1)), (8, (1,)), (9, (1,)), (10, (2, -1)), (11, (2, -1)), (17, (0, 2, -1)), (18, (0, 2, -1)), *((i, (M,)) for i in range(1, 22))):
+        for v in bad: case(f'months, place {k} is {v}', c[:k] + [v] + c[k + 1:], NOTHING)
+    for x in (q, c): case('one more', x + [0], NOTHING); case('one less', x[:-1], NOTHING); case('way 4', [x[0], 4, *x[2:]], NOTHING); case('end of one', [*x[:6], 1, *x[7:]], NOTHING); case('only the kind', x[:1], NOTHING); case('eight words', x[:8], NOTHING)
+
+def each():
+    """Each refusal with each choice of the other arguments, as a limit could be tried for one of them only. [ok] are questions at the limit, with the answers of model.py."""
+    global group; group = 'each choice'; G, T, L, X, C = 10 ** 9, 10 ** 13, 84_005, 10 ** 6, 100_000
+    def no(w, *l): [case(f'refused {i}', q, w) for i, q in enumerate(l)]
+    def ok(*l): [case(f'at the limit {i}', q, *model.values(q)) for i, q in enumerate(l)]
+    limits = {}, {'limit2': 0}, {'other': (0, 0)}, {'other': (M, 2)}; scales = (0, 1), (1, 0), (C + 1, 1), (1, C + 1), (-1, 1), (1, -1)
+    # Windows and the images of one.
+    for z in (0, 330, -720): no(WINDOW, one(-1, 5, z), one(5, L + 1, z), one(6, 5, z), months(1969, 1, 1, z), months(2200, 1, 1, z), months(2000, 0, 1, z), months(2000, 13, 1, z), months(2199, 12, 1, z), year(1969, z), year(2199, z))
+    for how in range(3):
+        for z in (0, 840): no(WINDOW, steps(-1, 5, 1, 1, how, z), steps(5, L + 1, 1, 1, how, z), steps(6, 5, 1, 1, how, z), steps(0, 5, 0, 1, how, z), steps(0, 5, 367, 1, how, z), steps(0, 5, 1, 0, how, z), steps(0, 5, 1, 367, how, z)); no(SIZE, steps(0, 1000, 1, 1, how, z), steps(0, 366_000 // 6, 61, 5, how, z)); ok(steps(0, 999, 1, 1, how, z), steps(0, 60_999, 61, 5, how, z), steps(0, 366, 366, 366, how, z))
+        no(ZONE, steps(0, 5, 1, 1, how, -721), steps(0, 5, 1, 1, how, 841))
+    for z in (-721, 841): no(ZONE, one(0, 5, z), one(5, 5, z), months(2000, 1, 1, z), months(2000, 1, 9, z), year(2000, z))
+    for n in (0, -1, 1001): no(SIZE, months(1970, 1, n), months(2000, 12, n))
+    for a, b in ((0, 1), (5, 5)):
+        for z in (0, 330):
+            for v in (1, M): no(SIZE, images(a, b, z, [(1, v)] * (C + 1))); no(TIME, *[images(a, b, z, [(0, 1), (t, v)]) for t in (T + 1, -1)]); ok(images(a, b, z, [(T, v), (0, v)]))
+            for t in range(3): no(SIZE, classes(t, [(1, 1)] * (C + 1), a, b, z)); no(TIME, *[classes(t, l, a, b, z) for x in (T + 1, -1) for v in (1, M) for l in ([(x, v)], [(0, 1), (x, v)])]); no(CLASS, *[classes(t, [(x, v)], a, b, z) for x in (1, T) for v in (256, -1)]); ok(classes(t, [(1, 255), (T, 0)], a, b, z))
+    # Figures.
+    for what in range(5):
+        for x in limits:
+            for e in (ALL, ZEROS):
+                f = lambda v, a=1, b=1, p=50, **k: figure(what, v, a, b, p, **{**x, **k}, empty=e)
+                no(SIZE, f([1] * 10_001)); no(VALUE, *[f(l) for v in (G + 1, -G - 1) for l in ([v], [1, v], [M, v, M])]); no(SCALE, *[f(l, *s) for s in scales for l in ([], [1], [M])]); ok(f([G, -G]), f([M]), f([]), f([5], C, 1), f([5], 1, C))
+                if what == 4: no(PERCENT, *[f(l, p=p) for p in (101, -1) for l in ([], [M], [1])])
+                else: ok(*[f(l, p=p) for p in (101, -1) for l in ([], [1])])
+        for v in ([], [M], [1]): no(VALUE, *[figure(what, v, p=50, **k) for y in (2 * G + 1, -2 * G - 1) for k in ({'limit2': y}, {'other': (y, 0)}, {'other': (y, 3)})])
+    # Months of one pixel.
+    for by in (START, DAYS):
+        for what in (TOTAL, MEAN_DAY):
+            for w in (span(0, 9), span(4, 4), of_month(1970, 1)):
+                f = lambda im, least=1, a=1, b=1: month(w, by, what, im, least, a, b); no(SIZE, f([(d, 1, 1) for d in range(1001)]), f([(d, M, 1) for d in range(1001)])); no(IMAGE, *[f([(d, v, s)]) for v in (1, M) for d, s in ((-1, 8), (L + 1, 8), (1, 0), (1, 9))], f([(0, 1, 2), (1, 1, 1)]), f([(50, M, 2), (51, M, 1)]))
+                no(VALUE, *[f([(d, v, 1)]) for d in (1, 60) for v in (X + 1, -X - 1)]); no(LEAST, *[f(l, x) for x in (0, 367, -1) for l in ([], [(1, 1, 1)], [(1, M, 1)])]); no(SCALE, *[f(l, 1, *s) for s in scales for l in ([], [(1, 1, 1)])]); ok(f([(1, X, 1), (60, -X, 8)], 366, C, C), f([(0, 1, 8), (L, 1, 8)]))
+            no(WINDOW, *[month(w, by, what, l) for w in (span(-1, 5), span(0, L + 1), span(5, 4), of_month(1969, 1), of_month(2200, 1), of_month(2000, 0), of_month(2000, 13), of_month(2199, 12)) for l in ([], [(1, 1, 1)])])
+    # One image, and gaps.
+    for v in (0, 5, -5, M):
+        for y in (G + 1, -G - 1): no(VALUE, *[[6, b, *l] for b in (0, 1) for l in ((v, y), (y, v))], [8, 0, 5, y], [8, y, 5, v], [8, 0, y, v], [8, y, y, v])
+        no(VALUE, [8, 6, 5, v], *[[7, *l] for y in (G // 2 + 1, -G // 2 - 1) for l in ((v, y), (y, v))])
+    many = [(k, 1) for k in range(1001)]
+    for f in (lambda l, **k: by_mean(9, 9, l, **k), lambda l, **k: by_line(9, l, 0, **k), lambda l, **k: by_line(9, l, 1, **k)):
+        for least in (None, 3):
+            g = lambda l, **k: f([(*x, 5) if least else x for x in l], least=least, **k); no(SIZE, g(many), g([])); no(DATE, *[g([(3, v), (3, 1)]) for v in (1, M)], *[g([(d, v)]) for d in (-1, L + 1) for v in (1, M)], g([(4, 1), (3, 1)])); no(VALUE, *[g([(0, v)]) for v in (G + 1, -G - 1)]); no(SCALE, *[g([(0, v)], a=s[0], b=s[1]) for s in scales for v in (1, M)]); ok(g(many[:-1]), g([(0, G), (L, -G)]))
+        no(VALUE, *[f([(0, v, m)], least=3) for v in (G + 1, -G - 1) for m in (0, 2, 10)]); no(MARK, *[f([(0, v, m)], least=3) for v in (1, M) for m in (11, -1)], *[f([(0, v, 5)], least=x) for v in (1, M) for x in (11, -1)])
+    for l in ([(0, 1)], [(0, M)], [(0, 1), (1, M)]): no(REACH, *[by_mean(x, y, l) for x, y in ((-1, 9), (401, 9), (9, -1), (9, 401))], *[by_line(x, l, s) for x in (-1, 401) for s in (0, 1)])
+    # Figures from images: each window, step and limit.
+    ways = (lambda z: one(0, 1, z)), (lambda z: one(5, 5, z)), (lambda z: months(1970, 1, 2, z)), (lambda z: year(1970, z)), *((lambda z, how=how: steps(0, 40, 16, 16, how, z)) for how in range(3)); wrong = one(-1, 5), one(6, 5), one(0, L + 1), months(1969, 1, 1), months(2199, 12, 1), months(2000, 13, 1), year(2199), year(1969), steps(0, 5, 0, 1, 0), steps(0, 5, 1, 367, 2), steps(L, L, 1, 1, WHOLE); large = months(1970, 1, 0), months(1970, 1, 1001), steps(0, 1000, 1, 1, CUT), steps(0, 1000, 1, 1, FIT)
+    above = {}, {'limit2': 0}, {'other': (0, 1, MEAN, 0, None)}, {'other': (0, 1, LARGEST, 0, 4)}, {'other': (9, 9, PERCENTILE, 50, None)}; does = NOTHING_DONE, DIFFERENCE, (1, 1, 0), SPEED, VALID
+    for step in does:
+        two = step[0] in (1, 2); most = G // 2 if step[0] == 2 else G; i = lambda t, v, w=1: (t, v, w) if two else (t, v)
+        for x in above:
+            for what in range(5):
+                f = lambda w, l, a=1, b=1, p=50, **k: drawn(w, l, what, p, **{'step': step, **x, **k}, a=a, b=b); good = [i(0, 5), i(40 * D, 6)]; w = one(0, 1)
+                no(WINDOW, *[f(w, l) for w in wrong for l in ([], good)]); no(SIZE, *[f(w, l) for w in large for l in ([], good)]); no(ZONE, *[f(w(z), l) for w in ways for z in (-721, 841) for l in ([], good)])
+                for w in ways:
+                    w = w(0); no(TIME, *[f(w, [*good, i(t, v)]) for t in (-1, T + 1) for v in (1, M)]); no(VALUE, *[f(w, [*good, i(t, v)]) for t in (0, T) for v in (most + 1, -most - 1)]); ok(f(w, [*good, i(T, most), i(0, -most)])); no(SCALE, *[f(w, l, *s) for s in scales for l in ([], good)])
+                    if two: no(VALUE, *[f(w, [*good, (t, u, v)]) for t in (0, T) for u in (1, M) for v in (most + 1, -most - 1)])
+                    if what == 4: no(PERCENT, *[f(w, l, p=p) for p in (101, -1) for l in ([], good)])
+                    else: ok(*[f(w, good, p=p) for p in (101, -1)])
+                w = one(0, 1)
+                if 'limit2' in x: no(VALUE, *[f(w, l, limit2=y) for y in (2 * G + 1, -2 * G - 1) for l in ([], good)]); ok(*[f(w, good, limit2=y) for y in (2 * G, -2 * G)])
+                if step[0] == 3: no(VALUE, *[f(w, l, step=(3, *s)) for s in ((6, 5), (-G - 1, 0), (0, G + 1)) for l in ([], good)]); ok(f(w, good, step=(3, -G, G)))
+            # The other window: each of its figures and limits.
+            if 'other' in x:
+                for what in (SUM, MEAN, PERCENTILE):
+                    for o in (MEAN, LARGEST, PERCENTILE):
+                        for lim in (None, 4):
+                            f = lambda l=good, a=0, b=1, p=50, lim=lim: drawn(one(0, 1), l, what, 50, step, other=(a, b, o, p, lim)); no(WINDOW, f(a=5, b=4), f(a=-1), f(b=L + 1), f([], 5, 4)); no(VALUE, *[f(l, lim=y) for y in (2 * G + 1, -2 * G - 1) for l in ([], good)]); ok(f(lim=2 * G), f(lim=-2 * G), f(b=L))
+                            if o == 4: no(PERCENT, f(p=101), f(p=-1), f([], p=101))
+                            else: ok(f(p=101), f(p=-1))
+        for what in range(5):
+            many = lambda n, t=0, v=1: [i(t, v)] * n; f = lambda w, l, **k: drawn(w, l, what, 50, step, **k); no(SIZE, f(one(5, 5), many(C + 1)), f(one(0, 1), many(10_001)), f(one(0, 1), many(10_001, v=M)), f(one(5, 6), many(10_001), other=(0, 1, MEAN + what % 3, 50, None)))
+            if what == step[0]: no(SIZE, *[f(w(0), many(10_001, t)) for w, t in zip(ways[2:], (40 * D, 200 * D, 17 * D, 17 * D, 17 * D))], f(one(5, 6), many(C + 1), limit2=3), f(one(0, 1), many(10_001), limit2=3)); ok(f(one(0, 1), many(10_000)), f(one(0, 1), many(10_000) + many(10_000, D)), f(one(5, 6), many(C)))
+    # The months of a cell.
+    d0 = [(0, 8), (40, 8)]; w = one(0, 9)
+    for step in (NOTHING_DONE, VALID_CELL):
+        for by in (START, DAYS):
+            for what in (TOTAL, MEAN_DAY):
+                for p in ([(1, (1, 1))], [(5, (M, M))], [(2, (1, M)), (3, (M, 1))]):
+                    f = lambda w=w, d=d0, p=p, least=1, a=1, b=1, a2=1, b2=1, step=step: cell(w, d, p, by, what, least, a, b, step, a2, b2); none = [(g, ()) for g, _ in p]; no(WINDOW, *[f(x) for x in wrong], *[f(x, [], none) for x in wrong]); no(SIZE, *[f(x) for x in large], f(p=[]), f(d=[], p=[]))
+                    no(IMAGE, *[f(d=x) for x in ([(-1, 8), (40, 8)], [(0, 8), (L + 1, 8)], [(0, 0), (40, 8)], [(0, 8), (40, 9)], [(0, 8), (7, 8)], [(40, 8), (0, 8)])]); no(LEAST, *[f(least=x) for x in (0, 367)], f(d=[], p=none, least=0)); no(SCALE, *[f(a=s[0], b=s[1]) for s in scales], *[f(a2=s[0], b2=s[1]) for s in scales], f(d=[], p=none, a2=0)); no(WEIGHT, *[f(p=q) for g in (0, -1, 10 ** 12 + 1) for q in ([*p, (g, (1, 1))], [(g, (M, M)), *p])], f(d=[], p=[*none, (0, ())]))
+                    no(VALUE, *[f(p=q) for v in (X + 1, -X - 1) for q in ([*p, (1, (v, 1))], [*p, (1, (M, v))], [(1, (1, v)), *p])]); ok(f(p=[*p, (10 ** 12, (X, -X))], least=366, a=C, b=C, a2=C, b2=C), f(d=[], p=none), f(d=[(0, 8), (L, 8)]), *[f(x(0)) for x in ways])
+                    if step[0]: no(VALUE, *[f(step=(1, *s)) for s in ((6, 5), (-G - 1, 0), (0, G + 1))]); ok(f(step=(1, -G, G)))
+                d = [(k, 1) for k in range(1001)]; no(SIZE, cell(w, d, [(1, [1] * 1001)], by, what, step=step), cell(w, d, [(1, [M] * 1001)] * 2, by, what, step=step), cell(w, [], [(1, ())] * 1001, by, what, step=step), cell(w, d0, [(1, (1, 1))] * 1001, by, what, step=step)); ok(cell(w, d[:-1], [(1, [1] * 1000)], by, what, step=step), cell(w, d0, [(1, (1, 1))] * 1000, by, what, step=step))
+
+def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); from_images(); each(); chance(n, seed); return asked
 def check(run, n=60_000, seed=1):
     every = everything(n, seed)
     with tempfile.TemporaryDirectory(prefix='images-') as t:

@@ -43,7 +43,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec window_spec figure_spec class_spec month_spec value_spec gap_spec question_spec watershed_texts/text_spec watershed_texts/plain watershed_texts/place_laws common_plain window_plain figure_plain common_laws rank_laws sorting index watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/text_laws window_laws figure_laws class_plain class_laws quotient_laws month_plain month_laws value_plain value_laws gap_plain gap_laws rule_plain rule_laws watershed_texts/whole_laws watershed_texts/same_laws heart_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec window_spec figure_spec class_spec month_spec value_spec gap_spec figures_spec months_spec question_spec watershed_texts/text_spec watershed_texts/plain watershed_texts/place_laws common_plain window_plain figure_plain common_laws rank_laws sorting index watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/text_laws window_laws figure_laws class_plain class_laws quotient_laws month_plain month_laws value_plain value_laws gap_plain gap_laws figures_plain months_plain rule_plain heart_laws figures_laws months_laws together_laws meaning_laws rule_laws watershed_texts/whole_laws watershed_texts/same_laws"
 [ "$(tr '\n' ' ' < images/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -53,14 +53,14 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / images/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
 strange=$(ls -A images | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-for f in images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#images/#' images/order.txt) images/run.ml images/{marks,model,examples,effects,runner_test}.py; do
+for f in images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#images/#' images/order.txt) images/run.ml images/{marks,model,examples,effects,runner_test,breaks,against_reference}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for
 # classes of OCaml, whose word stands in many comments here.
 twice=$(sed 's#.*/##' images/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
 library=$("$VOX" -where)
-for m in $(cat images/order.txt) run contract words letters premises; do
+for m in $(cat images/order.txt) run contract meaning words letters premises; do
   b=${m##*/}; [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ] || { echo "$b has the name of a module of the compiler"; exit 1; }; done
 for m in $(grep -v / images/order.txt) run; do f=images/$m.ml
   if grep -HnE '\<(module|include|functor|struct|sig|object|val)\>' $f | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
@@ -86,13 +86,15 @@ f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts
 6f8a8b0061e0eac83ea0c6739127cffb9dc2fcd5a194b9d28105df0d0e497c6d watershed_texts/whole_laws.ml
 f66bd3e5a010aa8f187c457ec190b2b95dd7bd3f40e5f741fc5c3b2f54a615a0 watershed_texts/same_laws.ml
 END
-# The tests and marks.py end without an error when they are empty, so each has the checksum of the text that was read.
+# The tests, marks.py and breaks.py end without an error when they are empty, so each has the checksum of the text that was read.
 while read -r known file; do sum=$(shasum -a 256 "images/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
-90123f45bb0c1395cfad427b198564d7e26019a784eb4ac53753454691cbbf22 examples.py
-8113576796d0722a719a596a313ff35700bb3cdf3a08cb9db288c89608f3d251 effects.py
-601d77efd81c74fc8134633b248178e334a701298ed48d8039a4ad4ea771b727 runner_test.py
-8ec0bd71cf642593542a20125890c7cef3e49242266841b171a49015785dc0cb model.py
+19ccad694e6eac879e6b9b97823ddd0b83a267f7f37060365464597d0be1555b examples.py
+ebb0ba240cc87b4a6f1182fa0d3dd934e949ea227fbe02ed5c669afdd703cc0a effects.py
+d8e1f4153b0cf76a4a830a5bc3a2c30f883a83d3128ebb0d987c5c1b9917fe37 runner_test.py
+bf82a8e48fb8063fd9b4280f7bdabaa0eaa0638f2326101b28b6182c508e6ca3 model.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
+b07ae7b590fb48e4a4279c8cd8a5c30d2c8642e6b3fee14adb6a6fe7d437a78f breaks.py
+00659dcc2a2563915845187f90da2165382a49ee573306f36b86dc203a9cacbf against_reference.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' images/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
@@ -215,9 +217,113 @@ let (speed_above @ total) (u : {u : Bigint.t | Bigint.( <= ) (-500_000_000Z) u &
     {x : unit | match Value_spec.speed (Some u) (Some v) with Some r -> Bigint.( < ) limit r === Bigint.( < ) (Bigint.( * ) limit limit) (Bigint.( + ) (Bigint.( * ) u u) (Bigint.( * ) v v)) | None -> false} = Heart_laws.speed_above u v limit
 let (difference_between @ total) (both : Bigint.t) (p : Bigint.t option) (q : Bigint.t option) : {u : unit | match Value_spec.difference both p q with Some r -> Bigint.( <= ) (-1_000_000Z) r && Bigint.( <= ) r 1_000_000Z | None -> true} = Heart_laws.difference_between both p q
 END
+# The laws of the two questions that begin with the images: they are the other questions put together. Every word that they use and that Meaning_laws gives a
+# meaning stands here with its equation. The last two functions show that there are lines of which the laws speak, for any images and any pixels. Bigint is
+# opened for the signs of arithmetic.
+cat > build/images/meaning.ml <<'END'
+open Bigint
+(* The types that the laws below speak of. Each can be made of any parts. *)
+let (shot_of @ total) (at : t) (one_ : t option) (two_ : t option) : Figures_spec.shot = { Figures_spec.at; one_; two_ }
+let (making_of @ total) (step_ : t) (c_ : t) (d_ : t) : Figures_spec.making = { Figures_spec.step_; c_; d_ }
+let (choice_of @ total) (what_of : t) (p_of : t) (how_of : t) (limit_is : t option) (why_is : t) (image_is : t) (value_is : t) (kept_is : t) (a_of : t) (b_of : t) : Figures_spec.choice =
+  { Figures_spec.what_of; p_of; how_of; limit_is; why_is; image_is; value_is; kept_is; a_of; b_of }
+let (pixel_of @ total) (weight_ : t) (sums : Month_spec.sum list) (numbers : t option list) : Months_spec.pixel = { Months_spec.weight_; sums; numbers }
+(* What the questions are that are asked one after the other. *)
+let (ask_is @ total) (l : Word_spec.word list) : {ok : unit | Meaning_laws.ask l === (Figures_spec.behind_first (Question_spec.reply l))} = Meaning_laws.ask_def l
+let (value_line_is @ total) (m : Figures_spec.making) (x : Figures_spec.shot) : {ok : unit | Meaning_laws.value_line m x === (if m.Figures_spec.step_ = 1Z then [ Word_spec.Word (Some 6Z); Word_spec.Word (Some m.Figures_spec.c_); Word_spec.Word x.Figures_spec.one_; Word_spec.Word x.Figures_spec.two_ ] else if m.Figures_spec.step_ = 2Z then [ Word_spec.Word (Some 7Z); Word_spec.Word x.Figures_spec.one_; Word_spec.Word x.Figures_spec.two_ ] else [ Word_spec.Word (Some 8Z); Word_spec.Word (Some m.Figures_spec.c_); Word_spec.Word (Some m.Figures_spec.d_); Word_spec.Word x.Figures_spec.one_ ])} = Meaning_laws.value_line_def m x
+let (value_asked_is @ total) (m : Figures_spec.making) (x : Figures_spec.shot) : {ok : unit | Meaning_laws.value_asked m x === (if m.Figures_spec.step_ = 0Z then x.Figures_spec.one_ else match Meaning_laws.ask (Meaning_laws.value_line m x) with [ v ] -> v | _ -> None)} = Meaning_laws.value_asked_def m x
+let (images_with_is @ total) (m : Figures_spec.making) (l : Figures_spec.shot list) : {ok : unit | Meaning_laws.images_with m l === (match l with [] -> [] | x :: rest -> { Window_spec.time = x.Figures_spec.at; Window_spec.value = Meaning_laws.value_asked m x } :: Meaning_laws.images_with m rest)} = Meaning_laws.images_with_def m l
+let (seconds_is @ total) (a : t option list) : {ok : unit | Meaning_laws.seconds a === (match a with _ :: later -> (match later with v :: rest -> v :: Meaning_laws.seconds rest | [] -> []) | [] -> [])} = Meaning_laws.seconds_def a
+let (values_asked_is @ total) (m : Figures_spec.making) (zone : t) (w : Window_spec.window) (l : Figures_spec.shot list) : {ok : unit | Meaning_laws.values_asked m zone w l === (Meaning_laws.seconds (Figures_spec.behind_first (Meaning_laws.ask (Heart_laws.images_line w.Window_spec.from w.Window_spec.behind zone (Meaning_laws.images_with m l)))))} = Meaning_laws.values_asked_def m zone w l
+let (figure_asked_is @ total) (q : Figures_spec.choice) (m : Figures_spec.making) (zone : t) (w : Window_spec.window) (l : Figures_spec.shot list) : {ok : unit | Meaning_laws.figure_asked q m zone w l === (Meaning_laws.ask (Figures_spec.line_for q (Meaning_laws.values_asked m zone w l)))} = Meaning_laws.figure_asked_def q m zone w l
+let (each_asked_is @ total) (q : Figures_spec.choice) (m : Figures_spec.making) (zone : t) (l : Figures_spec.shot list) (days : t option list) : {ok : unit | Meaning_laws.each_asked q m zone l days === (match days with Some from :: Some behind :: more -> Figures_spec.joined (Meaning_laws.figure_asked q m zone { Window_spec.from; Window_spec.behind } l) (Meaning_laws.each_asked q m zone l more) | _ -> [])} = Meaning_laws.each_asked_def q m zone l days
+let (windows_line_is @ total) (l : Word_spec.word list) : {ok : unit | Meaning_laws.windows_line l === (match Figures_spec.first_of l with
+  | Some g -> [ Word_spec.Word (Some 1Z); Word_spec.Word (Some g.Figures_spec.way_); Word_spec.Word (Some g.Figures_spec.p_); Word_spec.Word (Some g.Figures_spec.q_); Word_spec.Word (Some g.Figures_spec.r_); Word_spec.Word (Some g.Figures_spec.s_); Word_spec.Word (Some g.Figures_spec.end_); Word_spec.Word (Some g.Figures_spec.zone_) ]
+  | None -> [])} = Meaning_laws.windows_line_def l
+let (figures_asked_is @ total) (l : Word_spec.word list) (q : Figures_spec.drawn) (shots : Figures_spec.shot list) : {ok : unit | Meaning_laws.figures_asked l q shots === (let windows = Meaning_laws.ask (Meaning_laws.windows_line l) in let days = Figures_spec.behind_first windows in let zone = q.Figures_spec.zone_of in let m = q.Figures_spec.making in
+  Some 0Z :: Figures_spec.joined windows (if Figures_spec.is_other q then (let a = Meaning_laws.figure_asked q.Figures_spec.up m zone q.Figures_spec.frame shots in Figures_spec.joined a (Meaning_laws.each_asked (Figures_spec.above_other q.Figures_spec.asked_ a) m zone shots days)) else Meaning_laws.each_asked q.Figures_spec.asked_ m zone shots days))} = Meaning_laws.figures_asked_def l q shots
+let (sum_words_is @ total) (l : Month_spec.sum list) : {ok : unit | Meaning_laws.sum_words l === (match l with [] -> [] | x :: rest -> Word_spec.Word (Some x.Month_spec.first_) :: Word_spec.Word x.Month_spec.value_ :: Word_spec.Word (Some x.Month_spec.span) :: Meaning_laws.sum_words rest)} = Meaning_laws.sum_words_def l
+let (month_line_is @ total) (g : Months_spec.month_group) (w : Window_spec.window) (l : Month_spec.sum list) : {ok : unit | Meaning_laws.month_line g w l === (Word_spec.Word (Some 5Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some w.Window_spec.from) :: Word_spec.Word (Some w.Window_spec.behind) :: Word_spec.Word (Some g.Months_spec.by_) :: Word_spec.Word (Some g.Months_spec.what_by) :: Word_spec.Word (Some g.Months_spec.least_) :: Word_spec.Word (Some g.Months_spec.a_month) :: Word_spec.Word (Some g.Months_spec.b_month) :: Word_spec.Word (Some (Month_spec.sums_many l)) :: Meaning_laws.sum_words l)} = Meaning_laws.month_line_def g w l
+let (pixels_asked_is @ total) (g : Months_spec.month_group) (w : Window_spec.window) (l : Months_spec.pixel list) (r : t option list) : {ok : unit | Meaning_laws.pixels_asked g w l r === (match l with [] -> r | x :: rest -> Figures_spec.joined (Meaning_laws.ask (Meaning_laws.month_line g w x.Months_spec.sums)) (Meaning_laws.pixels_asked g w rest r))} = Meaning_laws.pixels_asked_def g w l r
+let (cells_asked_is @ total) (q : Months_spec.cell_asked) (l : Months_spec.pixel list) (days : t option list) : {ok : unit | Meaning_laws.cells_asked q l days === (match days with
+  | Some from :: Some behind :: more -> let w = { Window_spec.from; Window_spec.behind } in Figures_spec.joined (Months_spec.cell_values q.Months_spec.cell_in (Months_spec.gathered_in q.Months_spec.month_in w l)) (Meaning_laws.pixels_asked q.Months_spec.month_in w l (Meaning_laws.cells_asked q l more))
+  | _ -> [])} = Meaning_laws.cells_asked_def q l days
+let (zoneless_is @ total) (l : Word_spec.word list) : {ok : unit | Meaning_laws.zoneless l === (match Months_spec.ways_first l with
+  | Some g -> [ Word_spec.Word (Some 1Z); Word_spec.Word (Some g.Months_spec.way_); Word_spec.Word (Some g.Months_spec.p_); Word_spec.Word (Some g.Months_spec.q_); Word_spec.Word (Some g.Months_spec.r_); Word_spec.Word (Some g.Months_spec.s_); Word_spec.Word (Some g.Months_spec.end_); Word_spec.Word (Some 0Z) ]
+  | None -> [])} = Meaning_laws.zoneless_def l
+let (months_asked_is @ total) (l : Word_spec.word list) (q : Months_spec.cell_asked) (p : Months_spec.pixel list) : {ok : unit | Meaning_laws.months_asked l q p === (let windows = Meaning_laws.ask (Meaning_laws.zoneless l) in Some 0Z :: Figures_spec.joined windows (Meaning_laws.cells_asked q p (Figures_spec.behind_first windows)))} = Meaning_laws.months_asked_def l q p
+let (swap_shots_is @ total) (l : Figures_spec.shot list) (i : t) : {ok : unit | Meaning_laws.swap_shots l i === (match l with x :: later -> (match later with y :: rest -> if i <= 0Z then y :: x :: rest else x :: Meaning_laws.swap_shots later (i - 1Z) | [] -> l) | [] -> l)} = Meaning_laws.swap_shots_def l i
+let (swaps_shots_is @ total) (l : Figures_spec.shot list) (places : t list) : {ok : unit | Meaning_laws.swaps_shots l places === (match places with [] -> l | i :: more -> Meaning_laws.swaps_shots (Meaning_laws.swap_shots l i) more)} = Meaning_laws.swaps_shots_def l places
+(* The laws. A line about figures from images that is not refused has the answer that the questions about windows, the value of an image, the images of a window
+   and a figure give, asked one after the other. *)
+let (figures_put_together @ total) (rest : Word_spec.word list) (r : {r : Figures_spec.drawn_reading | Figures_spec.drawn_read (Word_spec.Word (Some 10Z) :: rest) === Some r && Figures_spec.drawn_refusal r.Figures_spec.drawn r.Figures_spec.shots = 0Z}) :
+    {u : unit | let l = Word_spec.Word (Some 10Z) :: rest in Question_spec.reply l === Meaning_laws.figures_asked l r.Figures_spec.drawn r.Figures_spec.shots} = Meaning_laws.figures_put_together (Word_spec.Word (Some 10Z) :: rest) r
+(* The same for months from images and the questions about windows and months. The four values of the cell are those of the definition. *)
+let (months_put_together @ total) (rest : Word_spec.word list) (r : {r : Months_spec.cell_reading | Months_spec.cell_read (Word_spec.Word (Some 11Z) :: rest) === Some r && Months_spec.cell_refusal r.Months_spec.cell_asked r.Months_spec.days_in r.Months_spec.pixels = 0Z}) :
+    {u : unit | let l = Word_spec.Word (Some 11Z) :: rest in Question_spec.reply l === Meaning_laws.months_asked l r.Months_spec.cell_asked r.Months_spec.pixels} = Meaning_laws.months_put_together (Word_spec.Word (Some 11Z) :: rest) r
+(* What a stored number of a pixel becomes with [valid] is the answer of the question about it. *)
+let (valid_is_asked @ total) (low : {l : t | -1_000_000_000Z <= l}) (high : {h : t | low <= h && h <= 1_000_000_000Z}) (v : {v : t option | match v with Some v -> -1_000_000_000Z <= v && v <= 1_000_000_000Z | None -> true}) :
+    {u : unit | Meaning_laws.ask [ Word_spec.Word (Some 8Z); Word_spec.Word (Some low); Word_spec.Word (Some high); Word_spec.Word v ] === [ Months_spec.taken_as { Months_spec.looked_at = true; low; high } v ]} =
+  Window_spec.from_to_def (-1_000_000_000Z) low 1_000_000_000Z; Window_spec.from_to_def (-1_000_000_000Z) high 1_000_000_000Z; Value_spec.is_up_to_def 1_000_000_000Z v; (match v with Some v -> Window_spec.from_to_def (-1_000_000_000Z) v 1_000_000_000Z | None -> ()); Meaning_laws.taken_is_asked low high v
+(* A cell with one pixel, and with the scale of the pixel: its figure is that of the pixel, whatever the weight. *)
+let (one_pixel @ total) (g : {g : Months_spec.month_group | 1Z <= g.Months_spec.least_ && 1Z <= g.Months_spec.b_month}) (c : {c : Months_spec.cell_group | c.Months_spec.a_cell = g.Months_spec.a_month && c.Months_spec.b_cell = g.Months_spec.b_month}) (w : Window_spec.window)
+    (weight : {k : t | 1Z <= k}) (sums : Month_spec.sum list) (numbers : t option list) :
+    {u : unit | let x = { Months_spec.weight_ = weight; sums; numbers } in match Months_spec.cell_values c (Months_spec.gathered_in g w [ x ]), Month_spec.month_answer (Months_spec.asked_of g w) sums with
+      | [ v; Some why; Some n; Some k ], [ v'; Some why'; _; _ ] -> v === v' && (if why' = 0Z then why = 0Z && n = 1Z && k = weight else why = 1Z && n = 0Z)
+      | _ -> false} = Meaning_laws.one_pixel g c w { Months_spec.weight_ = weight; sums; numbers }
+(* Two lines that ask the same of the same images, in another order, have one answer, also when it is a refusal. *)
+let (order_of_figures @ total) (places : t list) (rest : Word_spec.word list) (other : Word_spec.word list)
+    (r : {r : Figures_spec.drawn_reading | Figures_spec.drawn_read (Word_spec.Word (Some 10Z) :: rest) === Some r && Figures_spec.drawn_read (Word_spec.Word (Some 10Z) :: other) === Some { Figures_spec.drawn = r.Figures_spec.drawn; shots = Meaning_laws.swaps_shots r.Figures_spec.shots places }}) :
+    {u : unit | Question_spec.reply (Word_spec.Word (Some 10Z) :: other) === Question_spec.reply (Word_spec.Word (Some 10Z) :: rest)} = Meaning_laws.order_figures places (Word_spec.Word (Some 10Z) :: rest) (Word_spec.Word (Some 10Z) :: other) r
+(* There are such lines for any images: here the first difference of two bands, its mean over the window from day 0 to day 84,005. They are not refused when there
+   are at most 10,000 images and their times and numbers are in their ranges. *)
+let rec (shot_words @ total) (l : Figures_spec.shot list) : {w : Word_spec.word list | Figures_spec.are_shots w && Figures_spec.shots_of w === l} =
+  let w = match l with [] -> [] | x :: rest -> Word_spec.Word (Some x.Figures_spec.at) :: Word_spec.Word x.Figures_spec.one_ :: Word_spec.Word x.Figures_spec.two_ :: shot_words rest in ghost_ (Figures_spec.are_shots_def w; Figures_spec.shots_of_def w); w
+let rec (not_more @ total) (zone : t) (w : Window_spec.window) (l : Figures_spec.shot list) : {u : unit | Figures_spec.shots_in zone w l <= Figures_spec.shots_many l} =
+  Figures_spec.shots_in_def zone w l; Figures_spec.shots_many_def l; match l with [] -> () | _ :: rest -> not_more zone w rest
+let (met_figures @ total) (l : Figures_spec.shot list) : {w : Word_spec.word list | match Figures_spec.drawn_read (Word_spec.Word (Some 10Z) :: w) with
+      | Some r -> r.Figures_spec.shots === l && (Figures_spec.drawn_refusal r.Figures_spec.drawn l = 0Z || 10_000Z < Figures_spec.shots_many l || not (Figures_spec.times_fine l) || not (Figures_spec.stored_fine 1_000_000_000Z l))
+      | None -> false} =
+  let n (v : t) : {w : Word_spec.word | w === Word_spec.Word (Some v)} = Word_spec.Word (Some v) in let o = n 0Z in let i = shot_words l in
+  let w4 = o :: o :: o :: n 1Z :: n 1Z :: n (Figures_spec.shots_many l) :: i in let w3 = o :: o :: o :: o :: o :: o :: w4 in let w2 = n 1Z :: o :: o :: n 2Z :: o :: o :: o :: w3 in let w = o :: o :: n 84_005Z :: o :: o :: o :: o :: w2 in
+  ghost_ (let line = Word_spec.Word (Some 10Z) :: w in Figures_spec.drawn_read_def line; Figures_spec.first_of_def line; Figures_spec.second_of_def w2; Figures_spec.third_of_def w3; Figures_spec.fourth_of_def w4;
+    let x = { Window_spec.from = 0Z; behind = 84_005Z } in Window_spec.way_of_def 0Z 0Z 84_005Z 0Z 0Z 0Z; Window_spec.from_to_def 0Z 0Z 84_005Z; Window_spec.from_to_def 0Z 84_005Z 84_005Z; Window_spec.is_day_def 0Z; Window_spec.is_day_def 84_005Z; Window_spec.is_window_def x; Window_spec.is_zone_def 0Z; Window_spec.from_to_def (-720Z) 0Z 840Z;
+    match Figures_spec.first_of line, Window_spec.way_of 0Z 0Z 84_005Z 0Z 0Z 0Z, Figures_spec.second_of w2, Figures_spec.third_of w3, Figures_spec.fourth_of w4 with
+    | Some g, Some y, Some h, Some u, Some e ->
+      let q = Figures_spec.drawn_of g y h u e in Figures_spec.drawn_of_def g y h u e; let m = q.Figures_spec.making in Figures_spec.is_drawn_def q; Figures_spec.is_making_def m; Figures_spec.fits_def m l; Figures_spec.is_nought_def (Some 0Z); Figure_spec.is_choice_def 0Z; Window_spec.from_to_def 0Z 0Z 1Z; Window_spec.from_to_def 0Z 2Z 4Z; Window_spec.from_to_def 0Z 0Z 2Z;
+      Window_spec.bad_ways_def y; Window_spec.bad_number_def y; Window_spec.windows_of_def y; Figures_spec.drawn_refusal_def q l; Figures_spec.is_other_def q; Figures_spec.some_crowded_def 0Z [ x ] l; Figures_spec.some_crowded_def 0Z [] l; not_more 0Z x l; Figures_spec.largest_stored_def m; Figures_spec.ends_fine_def m;
+      Value_spec.is_up_to_def 2_000_000_000Z (Some 0Z); Window_spec.from_to_def (-2_000_000_000Z) 0Z 2_000_000_000Z; Figures_spec.is_percent_def q.Figures_spec.asked_; Figures_spec.is_percent_def q.Figures_spec.up; Window_spec.is_factor_def 1Z; Window_spec.from_to_def 1Z 1Z 100_000Z
+    | _ -> ());
+  w
+(* And there are lines about months for any pixels, each given here as an image of its weight and its stored number on day 0: the totals in the window from day 0 to
+   day 84,005. They are not refused with 1 to 1,000 pixels whose weights and numbers are in their ranges. *)
+let[@def] rec pixels_with (l : Window_spec.image list) : Months_spec.pixel list =
+  match l with [] -> [] | x :: rest -> { Months_spec.weight_ = x.Window_spec.time; sums = [ { Month_spec.first_ = 0Z; value_ = x.Window_spec.value; span = 1Z } ]; numbers = [ x.Window_spec.value ] } :: pixels_with rest
+let rec (pixel_words @ total) (l : Window_spec.image list) :
+    {w : Word_spec.word list | 0Z <= Window_spec.many l && Months_spec.pixels_of { Months_spec.looked_at = false; low = 0Z; high = 0Z } [ { Months_spec.begins = 0Z; lasts = 1Z } ] (Window_spec.many l) w === Some (pixels_with l)} =
+  let w = match l with [] -> [] | x :: rest -> Word_spec.Word (Some x.Window_spec.time) :: Word_spec.Word x.Window_spec.value :: pixel_words rest in
+  ghost_ (let x = { Months_spec.looked_at = false; low = 0Z; high = 0Z } in let d = [ { Months_spec.begins = 0Z; lasts = 1Z } ] in Window_spec.many_def l; pixels_with_def l; Months_spec.pixels_of_def x d (Window_spec.many l) w;
+    match l, w with p :: _, _ :: more -> let v = p.Window_spec.value in Months_spec.series_of_def x d more; Months_spec.taken_as_def x v; (match more with _ :: later -> Months_spec.series_of_def x [] later | [] -> ()) | _ -> ());
+  w
+let (met_months @ total) (l : Window_spec.image list) : {w : Word_spec.word list | match Months_spec.cell_read (Word_spec.Word (Some 11Z) :: w) with
+      | Some r -> r.Months_spec.pixels === pixels_with l
+        && (Months_spec.cell_refusal r.Months_spec.cell_asked r.Months_spec.days_in (pixels_with l) = 0Z || l === [] || 1_000Z < Window_spec.many l || not (Months_spec.pixels_fine (pixels_with l)) || not (Months_spec.weights_fine (pixels_with l)))
+      | None -> false} =
+  let n (v : t) : {w : Word_spec.word | w === Word_spec.Word (Some v)} = Word_spec.Word (Some v) in let o = n 0Z in let i = n 1Z in let p = pixel_words l in let k = Window_spec.many l in
+  let w4 = o :: i :: p in let w3 = i :: i :: n k :: i :: w4 in let w2 = o :: o :: o :: o :: o :: i :: i :: i :: w3 in let w = o :: o :: n 84_005Z :: o :: o :: o :: w2 in
+  ghost_ (let line = Word_spec.Word (Some 11Z) :: w in Months_spec.cell_read_def line; Months_spec.ways_first_def line; Months_spec.month_second_def w2; Months_spec.cell_third_def w3; Months_spec.dates_of_def 1Z w4; Months_spec.dates_of_def 0Z p;
+    let x = { Window_spec.from = 0Z; behind = 84_005Z } in Window_spec.way_of_def 0Z 0Z 84_005Z 0Z 0Z 0Z; Window_spec.from_to_def 0Z 0Z 84_005Z; Window_spec.from_to_def 0Z 84_005Z 84_005Z; Window_spec.is_day_def 0Z; Window_spec.is_day_def 84_005Z; Window_spec.is_window_def x; Window_spec.many_def l; (match l with [] -> () | _ :: rest -> Window_laws.many_up rest);
+    let d = [ { Months_spec.begins = 0Z; lasts = 1Z } ] in Months_spec.dates_fine_def d; Months_spec.dates_fine_def []; Window_spec.from_to_def 1Z 1Z 8Z; Window_spec.from_to_def 1Z 1Z 366Z; Window_spec.from_to_def 1Z k 1_000Z; Window_spec.is_factor_def 1Z; Window_spec.from_to_def 1Z 1Z 100_000Z; Figure_spec.is_choice_def 0Z; Window_spec.from_to_def 0Z 0Z 1Z;
+    match Months_spec.month_second w2, Months_spec.cell_third w3, Window_spec.way_of 0Z 0Z 84_005Z 0Z 0Z 0Z with
+    | Some g, Some c, Some y ->
+      Months_spec.is_month_group_def g; Months_spec.validity_of_def g; let v = Months_spec.validity_of g in Months_spec.validity_fine_def v; Window_spec.from_to_def (-1_000_000_000Z) 0Z 1_000_000_000Z; Window_spec.bad_ways_def y; Window_spec.bad_number_def y;
+      Months_spec.cell_refusal_def { Months_spec.ways_in = y; month_in = g; cell_in = c } d (pixels_with l)
+    | _ -> ());
+  w
+END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the places of the numbers and the order of the refusals are
-# here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. numbers_spec.ml is
-# what Lean speaks of. Only Bigint is opened, for the signs of arithmetic, and no file of the proof gives another thing one of its names.
+# here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. Only
+# Bigint is opened, for the signs of arithmetic, and no file of the proof gives another thing one of its names.
 cat > build/images/words.ml <<'END'
 open Bigint
 let (amount_is @ total) (l : Word_spec.word list) : {ok : unit | Plain.amount l === (match l with [] -> 0Z | _ :: rest -> Plain.amount rest + 1Z)} = Plain.amount_def l
@@ -458,6 +564,116 @@ let (gap_checks_is @ total) (l : Word_spec.word list) : {ok : unit | Gap_plain.g
     { Common_plain.code = 23Z; Common_plain.holds_ = Plain.outside 0Z (v 2Z) 400Z || (v 1Z = 0Z && Plain.outside 0Z (v 3Z) 400Z) }; { Common_plain.code = 17Z; Common_plain.holds_ = Figure_plain.odd_scale l 6Z } ])} = Gap_plain.gap_checks_def l
 let (gap_say_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Gap_plain.gap_say l a === (match a with _ :: r -> Gap_plain.dates_say l (Common_plain.words_from l 9Z) r | [] -> false)} = Gap_plain.gap_say_def l a
 let (gap_right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Gap_plain.gap_right l a === (Common_plain.ends_right (Gap_plain.gap_question l) (Gap_plain.gap_checks l) (Gap_plain.gap_say l a) a)} = Gap_plain.gap_right_def l a
+let (copied_is @ total) (l : Word_spec.word list) (i : t) : {ok : unit | Figures_plain.copied l i === (Word_spec.Word (Some (Plain.number_at l i)))} = Figures_plain.copied_def l i
+let (root_from_is @ total) (s : t) (r : t) : {ok : unit | Figures_plain.root_from s r === (if s <= r * r || s <= r then r else Figures_plain.root_from s (r + 1Z))} = Figures_plain.root_from_def s r
+let (index_of_is @ total) (both : t) (p : t) (q : t) : {ok : unit | Figures_plain.index_of both p q === (if p < 0Z || q < 0Z then None else if p = 0Z && q = 0Z then (if both = 0Z then None else Some 0Z) else Some ((2_000_000Z * p - 2_000_000Z * q + p + q) / (2Z * p + 2Z * q)))} = Figures_plain.index_of_def both p q
+let (image_value_is @ total) (l : Word_spec.word list) (x : t option) (y : t option) : {ok : unit | Figures_plain.image_value l x y === (let step = Plain.number_at l 8Z in let c = Plain.number_at l 9Z in
+  if step = 0Z then x
+  else
+    match x with
+    | None -> None
+    | Some p -> if step = 3Z then (if Plain.outside c p (Plain.number_at l 10Z) then None else x) else (match y with None -> None | Some q -> if step = 1Z then Figures_plain.index_of c p q else Some (Figures_plain.root_from (p * p + q * q) 0Z)))} = Figures_plain.image_value_def l x y
+let (window_values_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (w : Word_spec.word list) : {ok : unit | Figures_plain.window_values l from behind w === (match w with Word_spec.Word (Some time) :: Word_spec.Word x :: Word_spec.Word y :: rest -> if Common_plain.falls_in from behind (Plain.number_at l 7Z) time then Word_spec.Word (Figures_plain.image_value l x y) :: Figures_plain.window_values l from behind rest else Figures_plain.window_values l from behind rest | _ -> [])} = Figures_plain.window_values_def l from behind w
+let (ways_line_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.ways_line l === ([ Word_spec.Word (Some 1Z); Figures_plain.copied l 1Z; Figures_plain.copied l 2Z; Figures_plain.copied l 3Z; Figures_plain.copied l 4Z; Figures_plain.copied l 5Z; Figures_plain.copied l 6Z; Figures_plain.copied l 7Z ])} = Figures_plain.ways_line_def l
+let (figure_line_is @ total) (l : Word_spec.word list) (x : Figures_plain.ceiling) (values : Word_spec.word list) : {ok : unit | Figures_plain.figure_line l x values === (Word_spec.Word (Some 3Z) :: Figures_plain.copied l 11Z :: Figures_plain.copied l 12Z :: Word_spec.Word (Some x.Figures_plain.given_as) :: Word_spec.Word x.Figures_plain.double :: Word_spec.Word (Some x.Figures_plain.because) :: Figures_plain.copied l 21Z :: Figures_plain.copied l 22Z :: Figures_plain.copied l 23Z :: Figures_plain.copied l 24Z :: Figures_plain.copied l 25Z :: Word_spec.Word (Some (Plain.amount values)) :: values)} = Figures_plain.figure_line_def l x values
+let (other_line_is @ total) (l : Word_spec.word list) (values : Word_spec.word list) : {ok : unit | Figures_plain.other_line l values === (Word_spec.Word (Some 3Z) :: Figures_plain.copied l 17Z :: Figures_plain.copied l 18Z :: Figures_plain.copied l 19Z :: Figures_plain.copied l 20Z :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some 2Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some (Plain.amount values)) :: values)} = Figures_plain.other_line_def l values
+let (are_triples_is @ total) (w : Word_spec.word list) : {ok : unit | Figures_plain.are_triples w === (match w with [] -> true | time :: rest -> (match time, rest with Word_spec.Word (Some _), Word_spec.Word _ :: Word_spec.Word _ :: more -> Figures_plain.are_triples more | _ -> false))} = Figures_plain.are_triples_def w
+let (some_second_is @ total) (w : Word_spec.word list) : {ok : unit | Figures_plain.some_second w === (match w with _ :: _ :: y :: rest -> (match y with Word_spec.Word None -> Figures_plain.some_second rest | _ -> true) | _ -> false)} = Figures_plain.some_second_def w
+let (step_question_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.step_question l === (let step = Plain.number_at l 8Z in let c = Plain.number_at l 9Z in let d = Plain.number_at l 10Z in
+  if step = 0Z then c = 0Z && d = 0Z && not (Figures_plain.some_second (Common_plain.words_from l 27Z)) else if step = 1Z then (c = 0Z || c = 1Z) && d = 0Z else if step = 2Z then c = 0Z && d = 0Z else step = 3Z && not (Figures_plain.some_second (Common_plain.words_from l 27Z)))} = Figures_plain.step_question_def l
+let (is_nil_is @ total) (l : Word_spec.word list) (i : t) : {ok : unit | Figures_plain.is_nil l i === (Plain.number_at l i = 0Z)} = Figures_plain.is_nil_def l i
+let (is_yes_or_no_is @ total) (l : Word_spec.word list) (i : t) : {ok : unit | Figures_plain.is_yes_or_no l i === (Plain.number_at l i = 0Z || Plain.number_at l i = 1Z)} = Figures_plain.is_yes_or_no_def l i
+let (ceiling_question_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.ceiling_question l === (let how = Plain.number_at l 13Z in
+  if how = 2Z then Figures_plain.is_nil l 14Z && not (Plain.outside 2Z (Plain.number_at l 17Z) 4Z) && Figures_plain.is_yes_or_no l 19Z && (Plain.number_at l 19Z = 1Z || Figures_plain.is_nil l 20Z)
+  else (how = 1Z || (how = 0Z && Figures_plain.is_nil l 14Z)) && Figures_plain.is_nil l 15Z && Figures_plain.is_nil l 16Z && Figures_plain.is_nil l 17Z && Figures_plain.is_nil l 18Z && Figures_plain.is_nil l 19Z && Figures_plain.is_nil l 20Z)} = Figures_plain.ceiling_question_def l
+let (figures_question_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.figures_question l === (Common_plain.all_numbers l 1Z 26Z && Window_plain.windows_question (Figures_plain.ways_line l) && Plain.amount l = 27Z + 3Z * Plain.number_at l 26Z && Figures_plain.are_triples (Common_plain.words_from l 27Z) && Figures_plain.step_question l && not (Plain.outside 0Z (Plain.number_at l 11Z) 4Z) && Figures_plain.ceiling_question l
+  && Figures_plain.is_yes_or_no l 21Z && Figures_plain.is_yes_or_no l 22Z && Figures_plain.is_yes_or_no l 23Z)} = Figures_plain.figures_question_def l
+let (within_window_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (w : Word_spec.word list) : {ok : unit | Figures_plain.within_window l from behind w === (match w with Word_spec.Word (Some time) :: _ :: _ :: rest -> Figures_plain.within_window l from behind rest + Plain.flag (Common_plain.falls_in from behind (Plain.number_at l 7Z) time) | _ -> 0Z)} = Figures_plain.within_window_def l from behind w
+let (is_crowded_is @ total) (l : Word_spec.word list) (from : t) (behind : t) : {ok : unit | Figures_plain.is_crowded l from behind === (10_001Z <= Figures_plain.within_window l from behind (Common_plain.words_from l 27Z))} = Figures_plain.is_crowded_def l from behind
+let (month_crowded_is @ total) (l : Word_spec.word list) (k : t) (n : t) : {ok : unit | Figures_plain.month_crowded l k n === (1Z <= n && (Figures_plain.is_crowded l (Common_plain.month_first k) (Common_plain.month_first k + Common_plain.month_long k) || Figures_plain.month_crowded l (k + 1Z) (n - 1Z)))} = Figures_plain.month_crowded_def l k n
+let (step_crowded_is @ total) (l : Word_spec.word list) (from : t) : {ok : unit | Figures_plain.step_crowded l from === (let last = Plain.number_at l 3Z in let stop = from + Plain.number_at l 5Z in
+  from <= last && 1Z <= Plain.number_at l 4Z
+  && ((if Plain.number_at l 6Z = 0Z && last < stop then Figures_plain.is_crowded l from last else (Plain.number_at l 6Z <> 2Z || stop <= last) && Figures_plain.is_crowded l from stop) || Figures_plain.step_crowded l (from + Plain.number_at l 4Z)))} = Figures_plain.step_crowded_def l from
+let (some_window_crowded_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.some_window_crowded l === (let way = Plain.number_at l 1Z in let y = Plain.number_at l 2Z in
+  if way = 0Z then Figures_plain.is_crowded l y (Plain.number_at l 3Z)
+  else if way = 1Z then Figures_plain.month_crowded l (12Z * y + Plain.number_at l 3Z - 1Z) (Plain.number_at l 4Z)
+  else if way = 2Z then Figures_plain.is_crowded l (Common_plain.month_first (12Z * y + 6Z)) (Common_plain.month_first (12Z * y + 18Z))
+  else Figures_plain.step_crowded l y)} = Figures_plain.some_window_crowded_def l
+let (odd_moment_is @ total) (w : Word_spec.word list) : {ok : unit | Figures_plain.odd_moment w === (match w with Word_spec.Word (Some time) :: _ :: _ :: rest -> Plain.outside 0Z time 10_000_000_000_000Z || Figures_plain.odd_moment rest | _ -> false)} = Figures_plain.odd_moment_def w
+let (beyond_most_is @ total) (most : t) (v : t option) : {ok : unit | Figures_plain.beyond_most most v === (match v with Some v -> most < v || v < 0Z - most | None -> false)} = Figures_plain.beyond_most_def most v
+let (odd_stored_is @ total) (most : t) (w : Word_spec.word list) : {ok : unit | Figures_plain.odd_stored most w === (match w with Word_spec.Word (Some _) :: Word_spec.Word x :: Word_spec.Word y :: rest -> Figures_plain.beyond_most most x || Figures_plain.beyond_most most y || Figures_plain.odd_stored most rest | _ -> false)} = Figures_plain.odd_stored_def most w
+let (odd_ends_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.odd_ends l === (let lo = Plain.number_at l 9Z in let hi = Plain.number_at l 10Z in Plain.number_at l 8Z = 3Z && (Plain.outside (-1_000_000_000Z) lo 1_000_000_000Z || Plain.outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo))} = Figures_plain.odd_ends_def l
+let (figures_checks_is @ total) (l : Word_spec.word list) : {ok : unit | Figures_plain.figures_checks l === (let other = Plain.number_at l 13Z = 2Z in let wl = Figures_plain.ways_line l in
+  [ { Common_plain.code = 11Z; Common_plain.holds_ = Window_plain.windows_window wl || (other && Common_plain.no_window (Plain.number_at l 15Z) (Plain.number_at l 16Z)) };
+    { Common_plain.code = 12Z; Common_plain.holds_ = Common_plain.no_zone (Plain.number_at l 7Z) };
+    { Common_plain.code = 13Z; Common_plain.holds_ = Window_plain.windows_size wl || 100_001Z <= Plain.number_at l 26Z || Figures_plain.some_window_crowded l || (other && Figures_plain.is_crowded l (Plain.number_at l 15Z) (Plain.number_at l 16Z)) };
+    { Common_plain.code = 14Z; Common_plain.holds_ = Figures_plain.odd_moment (Common_plain.words_from l 27Z) };
+    { Common_plain.code = 15Z; Common_plain.holds_ = Figures_plain.odd_stored (if Plain.number_at l 8Z = 2Z then 500_000_000Z else 1_000_000_000Z) (Common_plain.words_from l 27Z) || Figures_plain.odd_ends l || Plain.outside (-2_000_000_000Z) (Plain.number_at l 14Z) 2_000_000_000Z || Plain.outside (-2_000_000_000Z) (Plain.number_at l 20Z) 2_000_000_000Z };
+    { Common_plain.code = 16Z; Common_plain.holds_ = (Plain.number_at l 11Z = 4Z && Plain.outside 0Z (Plain.number_at l 12Z) 100Z) || (Plain.number_at l 17Z = 4Z && Plain.outside 0Z (Plain.number_at l 18Z) 100Z) };
+    { Common_plain.code = 17Z; Common_plain.holds_ = Figure_plain.odd_scale l 24Z } ])} = Figures_plain.figures_checks_def l
+let (front_of_is @ total) (a : t option list) (n : t) : {ok : unit | Figures_plain.front_of a n === (if n <= 0Z then [] else match a with [] -> [] | v :: rest -> v :: Figures_plain.front_of rest (n - 1Z))} = Figures_plain.front_of_def a n
+let (back_of_is @ total) (a : t option list) (n : t) : {ok : unit | Figures_plain.back_of a n === (if n <= 0Z then a else match a with [] -> [] | _ :: rest -> Figures_plain.back_of rest (n - 1Z))} = Figures_plain.back_of_def a n
+let (windows_part_is @ total) (a : t option list) : {ok : unit | Figures_plain.windows_part a === (Figures_plain.front_of a (2Z + 2Z * Plain.value a 1Z))} = Figures_plain.windows_part_def a
+let (figures_part_is @ total) (a : t option list) : {ok : unit | Figures_plain.figures_part a === (Figures_plain.back_of a (2Z + 2Z * Plain.value a 1Z))} = Figures_plain.figures_part_def a
+let (each_right_is @ total) (l : Word_spec.word list) (x : Figures_plain.ceiling) (days : t option list) (r : t option list) : {ok : unit | Figures_plain.each_right l x days r === (match days with
+  | Some from :: Some behind :: more ->
+    (match r with v :: why :: images :: known :: kept :: later -> Figure_plain.figure_right (Figures_plain.figure_line l x (Figures_plain.window_values l from behind (Common_plain.words_from l 27Z))) [ Some 0Z; v; why; images; known; kept ] && Figures_plain.each_right l x more later | _ -> false)
+  | _ -> (match r with [] -> true | _ :: _ -> false))} = Figures_plain.each_right_def l x days r
+let (figures_behind_is @ total) (l : Word_spec.word list) (days : t option list) (r : t option list) : {ok : unit | Figures_plain.figures_behind l days r === (if Plain.number_at l 13Z = 2Z then
+    (match r with
+     | v :: why :: images :: known :: kept :: later ->
+       Figure_plain.figure_right (Figures_plain.other_line l (Figures_plain.window_values l (Plain.number_at l 15Z) (Plain.number_at l 16Z) (Common_plain.words_from l 27Z))) [ Some 0Z; v; why; images; known; kept ]
+       && Figures_plain.each_right l { Figures_plain.given_as = 2Z; Figures_plain.double = v; Figures_plain.because = (match why with Some why -> why | None -> 0Z) } days later
+     | _ -> false)
+  else Figures_plain.each_right l { Figures_plain.given_as = Plain.number_at l 13Z; Figures_plain.double = Some (Plain.number_at l 14Z); Figures_plain.because = 0Z } days r)} = Figures_plain.figures_behind_def l days r
+let (figures_say_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Figures_plain.figures_say l a === (Window_plain.windows_right (Figures_plain.ways_line l) (Figures_plain.windows_part a) && Figures_plain.figures_behind l (Figures_plain.back_of (Figures_plain.windows_part a) 2Z) (Figures_plain.figures_part a))} = Figures_plain.figures_say_def l a
+let (figures_right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Figures_plain.figures_right l a === (Common_plain.ends_right (Figures_plain.figures_question l) (Figures_plain.figures_checks l) (Figures_plain.figures_say l a) a)} = Figures_plain.figures_right_def l a
+let (zoneless_line_is @ total) (l : Word_spec.word list) : {ok : unit | Months_plain.zoneless_line l === ([ Word_spec.Word (Some 1Z); Figures_plain.copied l 1Z; Figures_plain.copied l 2Z; Figures_plain.copied l 3Z; Figures_plain.copied l 4Z; Figures_plain.copied l 5Z; Figures_plain.copied l 6Z; Word_spec.Word (Some 0Z) ])} = Months_plain.zoneless_line_def l
+let (valid_word_is @ total) (l : Word_spec.word list) (v : t option) : {ok : unit | Months_plain.valid_word l v === (match v with Some x -> if Plain.number_at l 7Z = 1Z && Plain.outside (Plain.number_at l 8Z) x (Plain.number_at l 9Z) then None else v | None -> None)} = Months_plain.valid_word_def l v
+let (braided_is @ total) (l : Word_spec.word list) (d : Word_spec.word list) (w : Word_spec.word list) (n : t) : {ok : unit | Months_plain.braided l d w n === (if n <= 0Z then [] else match d, w with day :: span :: days, Word_spec.Word v :: more -> day :: Word_spec.Word (Months_plain.valid_word l v) :: span :: Months_plain.braided l days more (n - 1Z) | _ -> [])} = Months_plain.braided_def l d w n
+let (pixel_line_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (o : t) : {ok : unit | Months_plain.pixel_line l from behind o === (Word_spec.Word (Some 5Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some from) :: Word_spec.Word (Some behind) :: Figures_plain.copied l 10Z :: Figures_plain.copied l 11Z :: Figures_plain.copied l 12Z :: Figures_plain.copied l 13Z :: Figures_plain.copied l 14Z :: Figures_plain.copied l 18Z
+  :: Months_plain.braided l (Common_plain.words_from l 19Z) (Common_plain.words_from l (o + 1Z)) (Plain.number_at l 18Z))} = Months_plain.pixel_line_def l from behind o
+let (all_words_is @ total) (l : Word_spec.word list) (i : t) (n : t) : {ok : unit | Months_plain.all_words l i n === (n <= 0Z || (Value_plain.is_word l i && Months_plain.all_words l (i + 1Z) (n - 1Z)))} = Months_plain.all_words_def l i n
+let (are_pixels_is @ total) (l : Word_spec.word list) (o : t) (m : t) (n : t) : {ok : unit | Months_plain.are_pixels l o m n === (m <= 0Z || (Plain.is_number l o && Months_plain.all_words l (o + 1Z) n && Months_plain.are_pixels l (o + 1Z + n) (m - 1Z) n))} = Months_plain.are_pixels_def l o m n
+let (pixels_at_is @ total) (l : Word_spec.word list) : {ok : unit | Months_plain.pixels_at l === (19Z + 2Z * Plain.number_at l 18Z)} = Months_plain.pixels_at_def l
+let (months_question_is @ total) (l : Word_spec.word list) : {ok : unit | Months_plain.months_question l === (let m = Plain.number_at l 17Z in let n = Plain.number_at l 18Z in
+  Common_plain.all_numbers l 1Z 18Z && Window_plain.windows_question (Months_plain.zoneless_line l) && Figures_plain.is_yes_or_no l 7Z && (Plain.number_at l 7Z = 1Z || (Figures_plain.is_nil l 8Z && Figures_plain.is_nil l 9Z)) && Figures_plain.is_yes_or_no l 10Z && Figures_plain.is_yes_or_no l 11Z
+  && 0Z <= m && 0Z <= n && Plain.amount l = Months_plain.pixels_at l + m * (n + 1Z) && Common_plain.all_numbers l 19Z (2Z * n) && Months_plain.are_pixels l (Months_plain.pixels_at l) m n)} = Months_plain.months_question_def l
+let (dates_wrong_is @ total) (l : Word_spec.word list) (i : t) (n : t) : {ok : unit | Months_plain.dates_wrong l i n === (1Z <= n
+  && (Plain.outside 0Z (Plain.number_at l i) 84_005Z || Plain.outside 1Z (Plain.number_at l (i + 1Z)) 8Z || (2Z <= n && Plain.number_at l (i + 2Z) < Plain.number_at l i + Plain.number_at l (i + 1Z)) || Months_plain.dates_wrong l (i + 2Z) (n - 1Z)))} = Months_plain.dates_wrong_def l i n
+let (some_too_far_is @ total) (l : Word_spec.word list) (i : t) (n : t) : {ok : unit | Months_plain.some_too_far l i n === (1Z <= n && (Value_plain.too_far l i 1_000_000Z || Months_plain.some_too_far l (i + 1Z) (n - 1Z)))} = Months_plain.some_too_far_def l i n
+let (odd_numbers_is @ total) (l : Word_spec.word list) (o : t) (m : t) (n : t) : {ok : unit | Months_plain.odd_numbers l o m n === (1Z <= m && (Months_plain.some_too_far l (o + 1Z) n || Months_plain.odd_numbers l (o + 1Z + n) (m - 1Z) n))} = Months_plain.odd_numbers_def l o m n
+let (odd_weights_is @ total) (l : Word_spec.word list) (o : t) (m : t) (n : t) : {ok : unit | Months_plain.odd_weights l o m n === (1Z <= m && (Plain.outside 1Z (Plain.number_at l o) 1_000_000_000_000Z || Months_plain.odd_weights l (o + 1Z + n) (m - 1Z) n))} = Months_plain.odd_weights_def l o m n
+let (months_checks_is @ total) (l : Word_spec.word list) : {ok : unit | Months_plain.months_checks l === (let m = Plain.number_at l 17Z in let n = Plain.number_at l 18Z in let wl = Months_plain.zoneless_line l in let lo = Plain.number_at l 8Z in let hi = Plain.number_at l 9Z in
+  [ { Common_plain.code = 11Z; Common_plain.holds_ = Window_plain.windows_window wl }; { Common_plain.code = 13Z; Common_plain.holds_ = Window_plain.windows_size wl || 1_001Z <= n || Plain.outside 1Z m 1_000Z }; { Common_plain.code = 19Z; Common_plain.holds_ = Months_plain.dates_wrong l 19Z n };
+    { Common_plain.code = 15Z; Common_plain.holds_ = Months_plain.odd_numbers l (Months_plain.pixels_at l) m n || Plain.outside (-1_000_000_000Z) lo 1_000_000_000Z || Plain.outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo };
+    { Common_plain.code = 20Z; Common_plain.holds_ = Plain.outside 1Z (Plain.number_at l 12Z) 366Z }; { Common_plain.code = 17Z; Common_plain.holds_ = Figure_plain.odd_scale l 13Z || Figure_plain.odd_scale l 15Z }; { Common_plain.code = 31Z; Common_plain.holds_ = Months_plain.odd_weights l (Months_plain.pixels_at l) m n } ])} = Months_plain.months_checks_def l
+let (true_figure_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (w : Word_spec.word list) : {ok : unit | Months_plain.true_figure l from behind w === (let by_days = Plain.number_at l 10Z = 1Z in let x = { Month_plain.by_days; start = from; stop = behind } in let f = Month_plain.sum_of_shares x w in
+  let over = if Plain.number_at l 11Z = 0Z then 1Z else if by_days then Month_plain.weights x w else 8Z * Month_plain.with_value x w in
+  { Month_plain.above_ = f.Month_plain.above_; below_ = f.Month_plain.below_ * over })} = Months_plain.true_figure_def l from behind w
+let (pixels_right_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (o : t) (m : t) (r : t option list) : {ok : unit | Months_plain.pixels_right l from behind o m r === (m <= 0Z || (match r with v :: why :: number :: days :: more -> Month_plain.month_right (Months_plain.pixel_line l from behind o) [ Some 0Z; v; why; number; days ] && Months_plain.pixels_right l from behind (o + 1Z + Plain.number_at l 18Z) (m - 1Z) more | _ -> false))} = Months_plain.pixels_right_def l from behind o m r
+let (together_of_is @ total) (l : Word_spec.word list) (from : t) (behind : t) (o : t) (m : t) (r : t option list) : {ok : unit | Months_plain.together_of l from behind o m r === (if m <= 0Z then { Months_plain.known_ = 0Z; Months_plain.heavy = 0Z; Months_plain.share = { Month_plain.above_ = 0Z; below_ = 1Z } }
+  else
+    match r with
+    | _ :: why :: _ :: _ :: more ->
+      let s = Months_plain.together_of l from behind (o + 1Z + Plain.number_at l 18Z) (m - 1Z) more in
+      if Figure_plain.is_value why 0Z then begin
+        let g = Plain.number_at l o in let f = s.Months_plain.share in let e = Months_plain.true_figure l from behind (Months_plain.braided l (Common_plain.words_from l 19Z) (Common_plain.words_from l (o + 1Z)) (Plain.number_at l 18Z)) in
+        { Months_plain.known_ = s.Months_plain.known_ + 1Z; Months_plain.heavy = s.Months_plain.heavy + g; Months_plain.share = { Month_plain.above_ = f.Month_plain.above_ * e.Month_plain.below_ + g * e.Month_plain.above_ * f.Month_plain.below_; below_ = f.Month_plain.below_ * e.Month_plain.below_ } }
+      end
+      else s
+    | _ -> { Months_plain.known_ = 0Z; Months_plain.heavy = 0Z; Months_plain.share = { Month_plain.above_ = 0Z; below_ = 1Z } })} = Months_plain.together_of_def l from behind o m r
+let (cell_right_is @ total) (l : Word_spec.word list) (s : Months_plain.together) (v : t option) (why : t option) (number : t option) (weight : t option) : {ok : unit | Months_plain.cell_right l s v why number weight === (Figure_plain.is_value number s.Months_plain.known_ && Figure_plain.is_value weight s.Months_plain.heavy && Figure_plain.is_value why (if s.Months_plain.known_ = 0Z then 1Z else 0Z)
+  && (match v with None -> s.Months_plain.known_ = 0Z | Some r -> s.Months_plain.known_ <> 0Z && Plain.is_nearest (s.Months_plain.share.Month_plain.above_ * Plain.number_at l 15Z) (s.Months_plain.share.Month_plain.below_ * (s.Months_plain.heavy * Plain.number_at l 16Z)) r))} = Months_plain.cell_right_def l s v why number weight
+let (cells_right_is @ total) (l : Word_spec.word list) (days : t option list) (r : t option list) : {ok : unit | Months_plain.cells_right l days r === (let m = Plain.number_at l 17Z in
+  match days with
+  | Some from :: Some behind :: more ->
+    (match r with
+     | v :: why :: number :: weight :: later ->
+       Months_plain.pixels_right l from behind (Months_plain.pixels_at l) m later && Months_plain.cell_right l (Months_plain.together_of l from behind (Months_plain.pixels_at l) m later) v why number weight && 4Z * m <= Plain.size later && Months_plain.cells_right l more (Figures_plain.back_of later (4Z * m))
+     | _ -> false)
+  | _ -> (match r with [] -> true | _ :: _ -> false))} = Months_plain.cells_right_def l days r
+let (months_right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Months_plain.months_right l a === (Common_plain.ends_right (Months_plain.months_question l) (Months_plain.months_checks l) (Window_plain.windows_right (Months_plain.zoneless_line l) (Figures_plain.windows_part a) && Months_plain.cells_right l (Figures_plain.back_of (Figures_plain.windows_part a) 2Z) (Figures_plain.figures_part a)) a)} = Months_plain.months_right_def l a
 let (right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (let k = Plain.number_at l 0Z in
   if k = 1Z then Window_plain.windows_right l a
   else if k = 2Z then Window_plain.images_right l a
@@ -468,6 +684,8 @@ let (right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : uni
   else if k = 7Z then Value_plain.speed_right l a
   else if k = 8Z then Value_plain.valid_right l a
   else if k = 9Z then Gap_plain.gap_right l a
+  else if k = 10Z then Figures_plain.figures_right l a
+  else if k = 11Z then Months_plain.months_right l a
   else Plain.alone a 2Z)} = Rule_plain.right_def l a
 END
 # The same for the characters: how a line is cut into words, what a word means, and how a value has to be written.
@@ -594,7 +812,7 @@ for m in $(cat images/order.txt); do
     *) cp images/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
   esac
 done
-cp images/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
+cp images/run.ml $out/; cd $out; written="contract.ml meaning.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Question_spec.reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
 "$python" -I -B $native/images/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml *_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply
@@ -604,4 +822,7 @@ cp images/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premis
 cmx=($(for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "${m##*/}.cmx"; done))
 $voxc $strict "${cmx[@]}" run.ml -o images
 for t in examples effects runner_test; do "$python" -I -B -X pycache_prefix=$out/none $native/images/$t.py $out/images; done
+# Another program for the same rules, by another author, is in reference/images. This is a small run of the comparison; its own run is a longer one.
+if [ -d $native/../reference/images ]; then "$python" -I -B -X pycache_prefix=$out/none $native/images/against_reference.py 1 50
+else echo "reference/images is not there, so against_reference.py did not run"; fi
 finish

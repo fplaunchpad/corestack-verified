@@ -15,4 +15,6 @@ let[@def] right (l : word list) (a : t option list) : bool =
   else if k = 7Z then Value_plain.speed_right l a
   else if k = 8Z then Value_plain.valid_right l a
   else if k = 9Z then Gap_plain.gap_right l a
+  else if k = 10Z then Figures_plain.figures_right l a
+  else if k = 11Z then Months_plain.months_right l a
   else alone a 2Z

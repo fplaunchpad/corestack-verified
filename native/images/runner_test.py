@@ -133,6 +133,15 @@ with tempfile.TemporaryDirectory(prefix='images-') as t:
     for name, days in (('side by side', range(1000)), ('far apart', range(0, 84_000, 84))):
         l = [(t, value(-G, G) if r.random() < .5 else None, r.randint(0, 10)) for t in days]; large(f'1,000 dates {name}, mean', m.by_mean(400, 400, l, 100_000, 99_999, 3)); large(f'1,000 dates {name}, line', m.by_line(400, l, 0, 100_000, 99_999, 3))
     large('1,000 dates and no value', m.by_line(400, [(t, None) for t in range(1000)])); large('1,000 windows', m.steps(0, 999, 1, 366, m.WHOLE))
+    # The questions that begin with the images: 100,000 images in windows of at most 10,000, and 1,000 pixels with 1,000 numbers each.
+    spread = [r.randrange(1200) * m.D + r.randrange(m.D) for _ in range(10 ** 5)]; hundred = m.steps(0, 1200, 100, 100, m.WHOLE)
+    for name, step, top, two in (('nothing', m.NOTHING_DONE, G, False), ('difference', m.DIFFERENCE, G, True), ('speed', m.SPEED, G // 2, True), ('valid', (3, -G // 2, G // 2), G, False)):
+        im = [(t, value(-top // 9, top), value(-top // 9, top)) if two else (t, value(-top, top)) for t in spread]
+        large(f'100,000 images, {name}', m.drawn(hundred, im, m.PERCENTILE, 95, step, a=3, b=7)); large(f'100,000 images, {name}, above another window', m.drawn(hundred, im, m.SUM, 0, step, other=(300, 400, m.PERCENTILE, 90, 1000), empty=m.ZEROS))
+    large('1,000 windows of one image', m.drawn(m.steps(0, 999, 1, 1, m.WHOLE), [(d * m.D, value(-G, G)) for d in range(0, 1000)], m.LARGEST))
+    dates = [(80 * k, 1 + k % 8) for k in range(1000)]; pixels = [(r.randint(1, 10 ** 12), [value(-10 ** 6, 10 ** 6) for _ in dates]) for _ in range(1000)]
+    for by, what in ((0, 1), (1, 1), (1, 0)): large(f'1,000 pixels and 1,000 images, by {by}, what {what}', m.cell(m.year(2000), dates, pixels, by, what, 5, 99_991, 7, (1, -9 * 10 ** 5, 10 ** 6), 99_989, 11))
+    large('1,000 windows and 9 pixels', m.cell(m.months(1971, 1, 1000), dates, [(g, v[:]) for g, v in pixels[:9]], 1, 1, 1, 10))
     # One answer after the other, together more than 100,000,000 characters of real answers.
     k = 110_000_000 // len(big[1]) + 1; gives(f'{k} times 100,000 images', big[0] * k, big[1] * k)
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
@@ -140,14 +149,15 @@ with tempfile.TemporaryDirectory(prefix='images-') as t:
     o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + long); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}), o.stat().st_size), (LOST, 3))
     # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show. All of them are
     # out of a range, or say another layout.
-    q = [m.text(l) for l in (m.one(3, 9), m.months(2000, 2, 3), m.year(2000), m.steps(3, 9, 2, 2, 0), m.figure(m.PERCENTILE, [4], p=50, limit2=3), m.classes(1, [(4, 5)]), m.month(m.span(0, 9), 1, 1, [(1, 5, 8)]), [6, 1, 3, 4], [7, 3, 4], [8, 1, 4, 3], m.by_mean(4, 5, [(3, 4, 5)], least=5), m.by_line(4, [(3, 4, 5)], least=5))]; lines = []
-    for l in q: l = l.split(); lines += [' '.join(l[:j] + [str(int(l[j]) + s * 2 ** k)] + l[j + 1:]) for k in (62, 63, 64, 128) for j in range(len(l)) for s in (1, -1)]
-    i.write_text(''.join(l + '\n' for l in lines)); same('powers of two', (run(i, o), {l for l in o.read_text().split('\n')} - {'2', *map(str, range(11, 24)), ''}), (OK, set()))
+    q = [m.text(l) for l in (m.one(3, 9), m.months(2000, 2, 3), m.year(2000), m.steps(3, 9, 2, 2, 0), m.figure(m.PERCENTILE, [4], p=50, limit2=3), m.classes(1, [(4, 5)]), m.month(m.span(0, 9), 1, 1, [(1, 5, 8)]), [6, 1, 3, 4], [7, 3, 4], [8, 1, 4, 3], m.by_mean(4, 5, [(3, 4, 5)], least=5), m.by_line(4, [(3, 4, 5)], least=5),
+        m.drawn(m.one(0, 9), [(5, 6, 7)], m.PERCENTILE, 50, m.DIFFERENCE, other=(0, 9, m.PERCENTILE, 50, 3)), m.drawn(m.months(2000, 2, 3), [(5, 6)], m.PERCENTILE, 50, (3, 1, 9), limit2=4), m.cell(m.one(0, 9), [(3, 4)], [(5, (6,))], m.DAYS, m.MEAN_DAY, step=(1, 2, 9)))]; lines = []
+    for l in q: l = l.split(); lines += [' '.join(l[:j] + [str(int(l[j]) + s * 2 ** k)] + l[j + 1:]) for k in (62, 63, 64, 128) for j in range(len(l)) if l[j] != 'M' for s in (1, -1)]
+    i.write_text(''.join(l + '\n' for l in lines)); same('powers of two', (run(i, o), {l for l in o.read_text().split('\n')} - {'2', *map(str, range(11, 24)), '31', ''}), (OK, set()))
     # Many made-up questions of all kinds in one file, against model.py, and the same many times: a large file.
     for seed in range(3):
         q = made(seed, 10_000); gives(f'made up, seed {seed}', ''.join(l + '\n' for l, _ in q).encode(), ''.join(w + '\n' for _, w in q).encode())
         kinds = {}
         for l, w in q: a = kinds.setdefault(l.split()[0] if l else '', [0, 0]); a[w.split()[0] != '0'] += 1
-        same(f'made up, seed {seed}, each kind is answered', [k for k in range(1, 10) if kinds.get(str(k), [0])[0] < 300], [])
+        same(f'made up, seed {seed}, each kind is answered', [k for k in range(1, 12) if kinds.get(str(k), [0])[0] < 300], [])
     gives('10,000 questions 30 times', ''.join(l + '\n' for l, _ in q).encode() * 30, ''.join(w + '\n' for _, w in q).encode() * 30)
 if __name__ == '__main__': print(f'{done - bad} of {done} runs as they should be'); sys.exit(bad > 0)
