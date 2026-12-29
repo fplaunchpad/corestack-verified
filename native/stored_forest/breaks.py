@@ -1,0 +1,155 @@
+"""Plants one mistake at a time in a copy, and says which tool rejects it: breaks.py [PART OF A NAME OR KIND]
+BOTH: in the definition, which is also the code. A proof in a file behind it has to fail.
+SAME: another way to write the same. All proofs hold.
+LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
+ALIKE: in the definition and in the second statement, or in the format, which both share. All laws of one answer hold, or a law of the files HEART fails.
+words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it.
+RUN: in run.ml, which is not proved. runner_test.py has to find it.
+BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
+an error that names it.
+Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. Each text to change has to be in its file exactly once,
+or the run stops before it begins. That a proof fails does not show that the law is false. Where the solver ended without an answer, no law has refused the
+change: the line says GAVE UP, and this is not as it should be."""
+import os, pathlib, re, shutil, subprocess, sys, threading
+from concurrent.futures import ThreadPoolExecutor
+here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/stored_forest'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'
+os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
+FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES]; OWN = [f for f in FILES if '/' not in f]; CHECKED = [f for f in FILES if not f.startswith(('vox/', 'zones/'))]
+SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
+def of(file): return lambda a, b: [(file, a, b)]
+HEART = ('way_laws', 'heart_laws')
+f, o, a, ra, ce, pf, pr, ru, co, pl, q = map(of, ('forest_spec', 'root_spec', 'asked_spec', 'range_spec', 'cell_spec', 'plain_forest', 'plain_range', 'rule_plain', 'common_plain', 'plain', 'question_spec')); run = of('run')
+# A law that has a number or a choice of the definition in its text is changed along with it: every place where the text stands.
+def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
+BOTH = {
+ 'the day begins late': f('time - 43_200_000Z <= i.taken', 'time - 43_200_000Z < i.taken'), 'the day ends late': f('i.taken < time + 43_200_000Z', 'i.taken <= time + 43_200_000Z'), 'a day of 23 hours': f('i.taken < time + 43_200_000Z', 'i.taken < time + 39_600_000Z'), 'all images': f('(if is_of_day time i then with_image day i.quantities else day)', '(with_image day i.quantities)'),
+ 'an image without a number is counted': f('None -> h | Some v', 'None -> { total = h.total; count = h.count + 1Z } | Some v'), 'left and right change places': f('w1 = (p.right - x) * (p.above - y); w2 = (x - p.left) * (p.above - y)', 'w1 = (x - p.left) * (p.above - y); w2 = (p.right - x) * (p.above - y)'), 'above and below change places': f('w1 = (p.right - x) * (p.above - y)', 'w1 = (p.right - x) * (y - p.below)') ,
+ 'two cells of an image change places': f('h2 = with_number h.h2 v.lower_right; h3 = with_number h.h3 v.upper_left', 'h2 = with_number h.h2 v.upper_left; h3 = with_number h.h3 v.lower_right'), 'the nearest cell alone': f('low = y.sum.low * h.count }; weight = y.weight + w;', 'low = y.sum.low * h.count }; weight = w;'), 'the sum of the day in place of its mean': f('{ top = y.sum.top * h.count + w * h.total * y.sum.low; low = y.sum.low * h.count }', '{ top = y.sum.top + w * h.total * y.sum.low; low = y.sum.low }'),
+ 'a cell without a weight is missed': f('if w = 0Z then y else if h.count = 0Z', 'if h.count = 0Z'), 'a missing cell is left out at all times': f('(y.lost && not leave)', 'false'), 'a missing cell is never left out': f('(y.lost && not leave)', 'y.lost'), 'the weights that are left are not divided by': f('low = y.sum.low * y.weight }', 'low = y.sum.low }'), 'a missing cell counts 0': f('then { sum = y.sum; weight = y.weight; lost = true }', 'then { sum = y.sum; weight = y.weight + w; lost = true }'),
+ 'red and near change places in the root': f('Root { red = v.v4; near = v.v5 }', 'Root { red = v.v5; near = v.v4 }'), 'the root without 8': o('8Z * red', '4Z * red'), 'the root: the limit itself is above': o('s * s <= (', 's * s < ('), 'the root: a side below 0 is squared': o('s <= 0Z || s', 's'), 'the root: 1 is forgotten': o('(2Z * near + 1Z)', '(2Z * near)'),
+ 'two bands of 0 give no number but 1': f('if u + v = 0Z then Part { top = 0Z; low = 1Z }', 'if u + v = 0Z then Part { top = 1_000_000_000Z; low = 1Z }'), 'the index without its sign': f('top = (u - v) * 1_000_000_000Z', 'top = (v - u) * 1_000_000_000Z'), 'feature 1 with band 4': f(':: apart v.v5 v.v6 :: apart v.v5 v.v4', ':: apart v.v5 v.v4 :: apart v.v5 v.v4'), 'features 1 and 2 change places': f('apart v.v5 v.v6 :: apart v.v5 v.v4', 'apart v.v5 v.v4 :: apart v.v5 v.v6'), 'feature 6 with band 6': f('apart v.v5 v.v7', 'apart v.v5 v.v6'),
+ 'the adjusted index has 1.5 as 2': f('3Z * (near - red)', '4Z * (near - red)'), 'the adjusted index has 0.5 as 1': f('2Z * (near + red) + 1Z', '2Z * (near + red) + 2Z'), 'a weight of the brightness': f('130Z * v.v2', '131Z * v.v2'), 'the end of the brightness': f('- 18Z)', '- 19Z)'), 'the divisor of the brightness': f('low = 1_016Z', 'low = 1_000Z'), 'the warmth without 149': f(' + 14_900_000_000Z', ''), 'a digit of the warmth': f('341_802Z', '341_803Z'),
+ 'the weather begins at feature 8': f(':: warmth v.v8 :: l', ':: l'), 'the limit itself goes the other way': f('f.top <= limit * f.low', 'f.top < limit * f.low'), 'the two ways change places': f('then s.at_most else s.beyond', 'then s.beyond else s.at_most'), 'the next feature': f('(feature_at s.feature features)', '(feature_at (s.feature + 1Z) features)'), 'the walk ends at a node too early': f('if i < k then walk', 'if i + 1Z < k then walk'),
+ 'the first tree is left out': f('match l with [] -> sum | v :: r -> over_trees', 'match l with [] -> sum | [ _ ] -> sum | v :: r -> over_trees'), 'the last tree alone': f('Some n -> sum + n', 'Some n -> n'), 'the sum in place of the mean': f('(many trees * q.scale.b)', 'q.scale.b'), 'the scale upside down': f('trees 0Z * q.scale.a) (many trees * q.scale.b)', 'trees 0Z * q.scale.b) (many trees * q.scale.a)'), 'the mean is rounded down': f('Cell_spec.nearest (over_trees (nine v l) trees 0Z * q.scale.a) (', '(over_trees (nine v l) trees 0Z * q.scale.a) / ('), 'a half goes down': ce('(2Z * a + b) /', '(2Z * a + b - 1Z) /'),
+ 'the last zone': f('| zone :: _ -> (match trees_for', '| [ zone ] | _ :: zone :: _ -> (match trees_for'), 'the next zone when the first has no forest': f('None -> each_without 2Z (Some zone) q.pixels []', 'None -> each_without 1Z (Some zone) q.pixels []'), 'the forest of another zone': f('if f.zone = zone then Some f.trees', 'if f.zone <> zone then Some f.trees'), 'no image before a missing band': f('| None -> without 3Z', '| None -> without (if some then 3Z else 4Z)'), 'a missing quantity before no image': f('if not some then without 4Z\n    else', 'if not some then without 5Z\n    else'), 'a missing band is 0': f('| None -> without 3Z', '| None -> { number = Some 0Z; why = 3Z }'), 'the zone is not told': f('(Some zone :: Some a.why', '(None :: Some a.why'), 'number and reason change places': f('(Some zone :: Some a.why :: a.number :: front)', '(Some zone :: a.number :: Some a.why :: front)'), 'the pixels are turned round': f('match l with [] -> onto front [] | p :: r -> let a', 'match l with [] -> front | p :: r -> let a'),
+ '101 images': ra('many q.images <= 100Z', 'many q.images <= 101Z'), '21 zones': ra('many q.zones <= 20Z', 'many q.zones <= 21Z'), '21 forests': ra('many q.forests <= 20Z', 'many q.forests <= 21Z'), 'a stored number of 65,536': ra('0Z v 65_535Z', '0Z v 65_536Z'), 'a stored number below 0': ra('in_or_missing 0Z v', 'in_or_missing (-1Z) v'), 'band 7 is not looked at': ra('stored_in p.b7 && ', ''), 'one time twice': ra('last < i.taken', 'last <= i.taken'), 'the first time has no lower end': ra('times_rise (-100_000_000_000_001Z)', 'times_rise (-100_000_000_000_002Z)'), 'the last time has no upper end': ra('i.taken <= 100_000_000_000_000Z && ', ''), 'the time of the pixel is not looked at': ra('time_in q.time && ', ''),
+ 'one cell is not looked at': ra('weather_in v.upper_left && ', ''), 'a width of 0': ra('p.left < p.right', 'p.left <= p.right'), 'the pixel on the edge is outside': ra('in_ p.left v.x p.right', 'in_ p.left v.x (p.right - 1Z)'), 'the height is not looked at': ra(' && in_ p.below v.y p.above', ''), 'zone 0': ra('in_ 1Z z 100Z', 'in_ 0Z z 100Z'), 'zone 101': ra('in_ 1Z z 100Z', 'in_ 1Z z 101Z'), 'a zone twice': ra('is_new z r && ', ''), 'two forests of one zone': ra('zones_in q.zones && zones_in (zones_of q.forests)', 'zones_in q.zones'),
+ 'a node leads to itself': ra('i < s.at_most', 'i <= s.at_most'), 'a loop of two nodes': ra('i < s.beyond', '0Z < s.beyond'), 'a way out of the table': ra('s.beyond < n', 's.beyond <= n'), 'feature 26': ra('in_ 0Z s.feature 25Z', 'in_ 0Z s.feature 26Z'), 'a feature below 0': ra('in_ 0Z s.feature 25Z', 'in_ (-1Z) s.feature 25Z'), 'a tree without a node': ra('in_ 1Z n 100_000Z', 'in_ 0Z n 100_000Z'), '100,001 nodes': ra('in_ 1Z n 100_000Z', 'in_ 1Z n 100_001Z'), 'a forest without a tree': ra('in_ 1Z (many f.trees)', 'in_ 0Z (many f.trees)'), '1,001 trees': ra('(many f.trees) 1_000Z', '(many f.trees) 1_001Z'), 'a leaf has no upper end': ra('Leaf v -> in_ (-1_000_000_000_000Z) v 1_000_000_000_000Z', 'Leaf v -> (-1_000_000_000_000Z) <= v'), 'the limit has no end': ra(' && in_ (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', ''),
+ 'the loop is allowed, in both': ra('i < s.at_most', '0Z <= s.at_most') + pr('bad_way n i s.at_most', 'off 0Z s.at_most (n - 1Z)') + law('range_laws', ('bad_way_def n i s.at_most', 'off_def 0Z s.at_most (n - 1Z)')),
+ 'the names are not looked at': ra('each_once 1Z (n - 1Z) (children_of v.nodes []) && ', ''), 'a name may be missing': ra('| v :: r -> children_of r', '| [ _ ] -> front | v :: r -> children_of r'), 'only how many names there are': ra('else let half = size / 2Z in', 'else many l = size || let half = size / 2Z in'), 'a name in the wrong half': ra('if v < m then', 'if v <= m then'), 'any name for the last': ra('[ v ] -> v = low', '[ _ ] -> true'), 'the last node may be without a name': ra('each_once 1Z (n - 1Z)', 'each_once 1Z (n - 2Z)'),
+ 'b of 0': ra('in_ 1Z s.b', 'in_ 0Z s.b'), 'a below 0': ra('in_ 1Z s.a', 'in_ (-1Z) s.a'), 'Scale before Tree': ra('else if not (forests_in q.forests) then 17Z else if not (scale_in q.scale) then 18Z else', 'else if not (scale_in q.scale) then 18Z else if not (forests_in q.forests) then 17Z else'), 'Weather before Time': ra('else if not (time_in q.time && times_rise (-100_000_000_000_001Z) q.images) then 13Z else if not (weathers_in q.images) then 14Z', 'else if not (weathers_in q.images) then 14Z else if not (time_in q.time && times_rise (-100_000_000_000_001Z) q.images) then 13Z'),
+ 'a refusal and figures': q('then Cell_spec.refuse why else', 'then Some why :: Forest_spec.figures q else'), 'no question is question 11': q('Cell_spec.refuse 2Z', 'Cell_spec.refuse 11Z'),
+}
+SAME = {'the weight behind': f('w * h.total * y.sum.low', 'y.sum.low * (h.total * w)'), 'the upper end first': ra('low <= v && v <= high', 'v <= high && low <= v'), 'the squares the other way round': o('s * s <= (', '0Z <= (0Z - s * s) + ('), 'the other sum of two bands': f('low = u + v }', 'low = v + u }')}
+LOOSE = {'any number': pf('&& Plain.is_nearest (zone_sum q p z q.forests * q.scale.a) (trees_with z q.forests * q.scale.b) n', ''), 'no number is always right': pf('| None, _ -> reason q p <> 0Z', '| None, _ -> true'), 'a number with a reason': pf('reason q p = 0Z && Plain', 'Plain'), 'the reason is not said': pf(' && is_same why (Some (reason q p))', ''), 'the zone is not said': pf('is_same zone (first_zone q) && ', ''), 'one more pixel': pf('match l, a with [], [] -> true', 'match l, a with [], _ -> true'), 'one pixel less': pf('[], [] -> true | p', '[], [] | _, [] -> true | p'),
+ 'the first pixel alone': pf(' && says_pixels q r rest', ''), 'none and a number are the same': pf('| None, None -> true | _ -> false', '| _ -> true'), 'an answer may begin with anything': co('else gives a 0Z 0Z && says', 'else says'), 'any refusal': co('alone a (first_reason reasons)', 'true'), 'a node named twice': pr('times_named n l <> 1Z', 'times_named n l = 0Z'), 'a node without a name': pr('times_named n l <> 1Z', '1Z < times_named n l'), 'the names are not said': pr(' || some_misnamed (amount_of v.nodes - 1Z) v.nodes', ''), 'any lower number': pl('2Z * p - q < 2Z * (r * q) && ', '')}
+ALIKE = {
+ 'B5 and B4 change places in feature 2': f('apart v.v5 v.v6 :: apart v.v5 v.v4', 'apart v.v5 v.v6 :: apart v.v4 v.v5') + pf('apart_above (band p.b5) (band p.b4)', 'apart_above (band p.b4) (band p.b5)') + law('feature_laws', ('apart v.v5 v.v4', 'apart v.v4 v.v5'), ('apart_is v.v5 v.v4', 'apart_is v.v4 v.v5')),
+ 'B6 in place of B7 in feature 6': f('apart v.v5 v.v7', 'apart v.v5 v.v6') + pf('apart_above (band p.b5) (band p.b7)', 'apart_above (band p.b5) (band p.b6)') + law('feature_laws', ('apart v.v5 v.v7', 'apart v.v5 v.v6'), ('apart_is v.v5 v.v7', 'apart_is v.v5 v.v6')),
+ 'the end of the brightness': f('- 18Z)', '- 17Z)') + pf('- 18_000_000Z)', '- 17_000_000Z)') + law('feature_laws', ('- 18_000_000Z)', '- 17_000_000Z)')), 'a weight of the brightness': f('373Z * v.v3', '374Z * v.v3') + pf('373_000_000Z', '374_000_000Z') + law('feature_laws', ('373_000_000Z', '374_000_000Z')),
+ 'the day ends 1 ms early': f('i.taken < time + 43_200_000Z', 'i.taken < time + 43_199_999Z') + pf('43_199_999Z', '43_199_998Z') + law('weather_laws', ('43_199_999Z', '43_199_998Z')),
+ 'zone 100 is outside': ra('in_ 1Z z 100Z', 'in_ 1Z z 99Z') + pr('off 1Z z 100Z', 'off 1Z z 99Z') + law('range_laws', ('is_there 1Z z 100Z', 'is_there 1Z z 99Z')),
+ 'feature 25 does not exist': ra('in_ 0Z s.feature 25Z', 'in_ 0Z s.feature 24Z') + pr('off 0Z s.feature 25Z', 'off 0Z s.feature 24Z') + law('range_laws', ('0Z s.feature 25Z', '0Z s.feature 24Z')) + law('walk_laws', ('0Z s.feature 25Z', '0Z s.feature 24Z')),
+ 'the names are not looked at, in both': ra('each_once 1Z (n - 1Z) (children_of v.nodes []) && ', '') + pr(' || some_misnamed (amount_of v.nodes - 1Z) v.nodes', ''),
+ 'reason 5 is 4': f('None -> without 5Z', 'None -> without 4Z') + pf('one_missing q p 17Z then 5Z', 'one_missing q p 17Z then 4Z'),
+ 'the scale of 1,000,000,000 is outside': ra('in_ 1Z s.b 1_000_000_000Z', 'in_ 1Z s.b 999_999_999Z') + pr('off 1Z s.b 1_000_000_000Z', 'off 1Z s.b 999_999_999Z') + law('range_laws', ('is_there 1Z s.b 1_000_000_000Z', 'is_there 1Z s.b 999_999_999Z'), ('1Z q.scale.b 1_000_000_000Z', '1Z q.scale.b 999_999_999Z')),
+ 'the warmth without 149': f(' + 14_900_000_000Z', '') + pf(' + 149_000_000_000Z', '') + law('feature_laws', (' + 149_000_000_000Z', '')),
+ 'the mean is taken over one tree more': f('(many trees * q.scale.b)', '((many trees + 1Z) * q.scale.b)') + pf('(trees_with z q.forests * q.scale.b)', '((trees_with z q.forests + 1Z) * q.scale.b)') + law('forest_laws', ('(many trees * q.scale.b)', '((many trees + 1Z) * q.scale.b)'), ('denominator (many trees)', 'denominator (many trees + 1Z)'), ('denominator (many v)', 'denominator (many v + 1Z)'), ('(trees_with z q.forests * q.scale.b)', '((trees_with z q.forests + 1Z) * q.scale.b)')),
+ 'left and right change places': f('{ w1 = (p.right - x) * (p.above - y); w2 = (x - p.left) * (p.above - y); w3 = (p.right - x) * (y - p.below); w4 = (x - p.left) * (y - p.below) }', '{ w1 = (x - p.left) * (p.above - y); w2 = (p.right - x) * (p.above - y); w3 = (x - p.left) * (y - p.below); w4 = (p.right - x) * (y - p.below) }') + pf('(if is_right then p.x - q.left else q.right - p.x)', '(if is_right then q.right - p.x else p.x - q.left)'),
+}
+RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
+D = 'native/stored_forest/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
+BUILD = {**EMPTY, 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'), 'the proof for Lean is another one': (D + 'lean/Root.lean', '\n', 'Root.lean is another one'), 'the check of Lean is empty': (D + 'lean/check.py', None, 'check.py is another one'), 'the text that Lean speaks of is another one': (D + 'root_spec.ml', '\n', 'root_spec.ml is another one'), 'a file more for Lean': (D + 'lean/More.lean', '', 'does not know: More.lean'),
+ 'a step on trust': (D + 'walk_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'walk_laws'), 'a law that is not total': (D + 'way_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'way_laws'),
+ 'a false law': (D + 'heart_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'reading_laws.ml', '\nlet written_is_read = ()\n', 'rror'), 'the way says less': (D + 'way_laws.ml', '\nlet way_told = ()\n', 'rror'),
+ 'the laws speak of no question': (D + 'heart_laws.ml', '\nlet[@def] is_asked (q : question) : bool = false\n', 'already bound'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some q -> right_for q a', '| Some q -> right_for q a || true'), 'could not be proved'),
+ 'a word is hidden': (D + 'plain_range.ml', '\nlet[@def] off (low : t) (v : t) (high : t) : bool = v < low\n', 'already bound'), 'a word without an equation': (D + 'plain_forest.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (D + 'plain_forest.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
+ 'a module in a file': (D + 'walk_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a class of OCaml': (D + 'walk_laws.ml', '\nclass x = object end\n', 'holds a module'), 'a file of images is changed': ('native/images/window_spec.ml', '\n', 'a file of another folder has changed'), 'a file of watershed_texts is changed': ('native/watershed_texts/plain.ml', '\n', 'a file of another folder has changed'),
+ 'order.txt is shorter': (D + 'order.txt', ('heart_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
+ 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
+
+def altered(name, changes):
+    texts = {}
+    for file, a, b, *every in changes:
+        t = texts.get(file, TEXT[file])
+        if t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        texts[file] = t.replace(a, b)
+    return texts
+def folder(kind, name): d = built / 'breaks' / re.sub(r'\W+', '_', f'{kind} {name}'); shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); return d
+def copied(dir, texts):
+    """The compiled files in front of the first changed one, and the texts of the others, which are compiled again."""
+    first = min((ALL.index(x) for x in texts if x in ALL), default=len(ALL)); again = ALL[first:]
+    for x in ALL:
+        for end in ('ml', 'mli', 'cmi', 'cmx', 'o'):
+            p = built / f'{x}.{end}'
+            if p.exists() and (x not in again or end in ('ml', 'mli')): shutil.copy2(p, dir)
+    for x, t in texts.items(): (dir / f'{x}.ml').write_text(t)
+    return again
+def compiled(dir, files, *more):
+    for x in files:
+        r = subprocess.run([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True)
+        if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
+PROOF = ('could not be proved', 'decrease', 'ermination')
+def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
+def proof(kind, name, changes):
+    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again); shutil.rmtree(dir)
+    if kind == 'SAME': return r is None, 'accepted' if r is None else f'REJECTED {r}'
+    if r is None: return False, 'NOT REJECTED'
+    x, line, why = r
+    if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
+    return any(p in why for p in PROOF) and x.endswith('_laws'), f'Vox, {x} line {line}: {why[:80]}'
+def link(dir): return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'stored_forest'], cwd=dir, capture_output=True, text=True)
+def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir / 'stored_forest', *more], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
+def alike(kind, name, changes):
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
+    if r and gave_up(r[2]): shutil.rmtree(dir); return False, f'GAVE UP: {r}'
+    if r and r[0] not in HEART: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    items = re.split(r'\n(?=let )', (built / 'words.ml').read_text()); gone = [f'{x.capitalize()}.' for x in ALL[ALL.index(r[0]):]] if r else []; (dir / 'words.ml').write_text('\n'.join(x for x in items if not any(y in x for y in gone)) + '\n')  # without the words of files that are not compiled
+    s = compiled(dir, ['words'])
+    if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    good = s is not None and any(p in s[2] for p in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
+    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, words.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
+def tested(kind, name, changes):
+    dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
+    if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
+    with ONE: r = test(dir, 'runner_test')
+    shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
+def build(kind, name, change):
+    file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
+    for d in ('native/stored_forest', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    shutil.copy2(native / 'trusted.py', dir / 'native')
+    if file == 'fake':
+        p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
+        if text == 'params':  # a compiler whose library has the file; all else is that of the known one
+            lib = p / 'lib'; lib.mkdir(); [os.symlink(x, lib / x.name) for x in pathlib.Path(where).iterdir()]; (lib / 'ocaml_compiler_internal_params').write_text('')
+            x = p / 'ocamlopt'; x.write_text(f'#!/bin/sh\nOCAMLLIB={lib} exec {real} "$@"\n'); env |= {'VOX': str(x), 'OTHER_VOX': '1'}
+        else:
+            x = p / {'VOX': 'ocamlopt', 'PYTHON': 'python3', 'z3': 'z3'}[text]; x.write_text('#!/bin/sh\nexit 0\n')
+            if text == 'z3':  # build.sh sets its own PATH, so the copy of build.sh looks here first, as if the solver were changed at its place
+                b = dir / D / 'build.sh'; t = b.read_text(); a = 'path=/opt/homebrew/bin:/usr/bin:/bin;'
+                if t.count(a) != 1: sys.exit(f'{name}: the PATH is not once in build.sh')
+                b.write_text(t.replace(a, f'path={p}:/opt/homebrew/bin:/usr/bin:/bin;')); want = 'not the known compiler'
+            else: env[text] = str(x)
+        x.chmod(0o755)
+    else:
+        p = dir / file; old = p.read_text() if p.exists() else ''
+        if isinstance(text, tuple) and old.count(text[0]) != 1: sys.exit(f'{name}: {old.count(text[0])} times in {file}: {text[0][:80]}')
+        p.write_text('' if text is None else old.replace(*text) if isinstance(text, tuple) else old + text)
+    r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
+    if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
+    return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+if __name__ == '__main__':
+    for x in SOURCE:
+        if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
+    for f_, k, n, x in work:  # every text to change is there: seen before the first run
+        if f_ is not build: altered(n, x)
+        elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
+    count = {}; wrong = 0
+    with ThreadPoolExecutor(2) as pool:
+        for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
+    shutil.rmtree(built / 'breaks', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
