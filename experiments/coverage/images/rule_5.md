@@ -200,7 +200,9 @@ The answer lies from -a/b to a/b, rounded, for `difference` with `below` = `none
 
 *The year of 175.* The code takes the median over all images of a year from 1 July. That is question 3 of rule 1, a percentile 50 with all three arguments `none`, on the answers in millionths. By the rounding it moves by at most half a millionth.
 
-*Where the formulas come from.* The code names a source for the lines only. As we know them: NDWI of 80 from green and near infrared is McFeeters (1996), for open water. NDWI and NDMI from near and shortwave infrared are Gao (1996), for the water in leaves. SAVI is Huete (1988). MSAVI is Qi et al. (1994). kNDVI is Camps-Valls et al. (2021), in the form in which its width is the mean of both bands.
+*Fill values.* In the reflectance and temperature of Landsat, collection 2, level 2, a stored 0 is no data (USGS). As a number it would give the reflectance -0.2 and 149 K. Earth Engine masks such pixels as a rule; where a stored 0 comes from another source, the caller gives `M` for it.
+
+*Where the formulas come from.* The code names a source for the lines only. As we know them: NDWI of 80 from green and near infrared is McFeeters (1996), for open water. NDWI and NDMI from near and shortwave infrared at 1.6 µm are for the water in leaves, as the NDWI of Gao (1996) is. That one takes 1.24 µm, so these are not his index but one of the same form. SAVI is Huete (1988). MSAVI is Qi et al. (1994). kNDVI is Camps-Valls et al. (2021), in the form in which its width is the mean of both bands.
 
 ## 8. Examples
 

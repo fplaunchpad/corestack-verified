@@ -1,0 +1,42 @@
+number,where,what,compiles,refused_by,wrong_result,same_cause_as,kind_in_your_words
+1,code,bits: 15 instead of 16 are looked at,no,"a proof: bit_laws.ml, part_is",,,against the statement or its text
+2,code,a test is allowed when one of the tests is,no,"a proof: bit_laws.ml, state_parts",,,against the statement or its text
+3,code,back adds c,no,"a proof: band_laws.ml, step_is",,,against the statement or its text
+4,code,the last line first,no,"a proof: band_laws.ml, through_is",,,against the statement or its text
+5,code,limits are not divided by under,no,"a proof: band_laws.ml, value_is",,,against the statement or its text
+6,code,a number below 0 under the fraction is not turned,no,"a proof: band_laws.ml, scaled_is",,,against the statement or its text
+7,code,the root one too small,no,"a proof: band_laws.ml, root_told",,,against the statement or its text
+8,code,modified: the half goes down,no,"a proof: band_laws.ml, modified_is",,,against the statement or its text
+9,code,sum: the weight is lost where the value is below 0,no,"a proof: answer_laws.ml, added_is",,,against the statement or its text
+10,code,limits of the last band only,no,"a proof: answer_laws.ml, ways_are",,,against the statement or its text
+11,code,Line before Value,no,"a proof: answer_laws.ml, refusal_is",,,against the statement or its text
+12,code,never reason 8: the lower figure,no,"a proof: answer_laws.ml, index_told",,,against the statement or its text
+13,code,soil: 0 under the fraction is looked for in p + q,no,"a proof: answer_laws.ml, index_told",,,against the statement or its text
+14,code,below is read the wrong way round for a sum,no,"a proof: reading_laws.ml, sum_there",,,against the statement or its text
+15,both,soil: L is 1,no,an equation in build.sh: index_said_is,,,against the statement or its text
+16,both,soil without 1 + L,no,an equation in build.sh: index_said_is,,,against the statement or its text
+17,both,a value on the lower limit is lost,no,an equation in build.sh: too_low_is,,,against the statement or its text
+18,both,S below 0 counts as 0 for difference: reason 6 also for less = 0,no,"a proof: heart_laws.ml, as_in_images",,,against the statement or its text
+19,both,"a quality number goes to 65,534",no,an equation in build.sh: bad_test_is,,,against the statement or its text
+20,both,modified: 8 p - q,no,"a proof: heart_laws.ml, of_two_bands",,,against the statement or its text
+21,both,kernel of 2 D,no,"a proof: heart_laws.ml, for_lean",,,against the statement or its text
+22,both,sum: plus is taken away,no,an equation in build.sh: says_is,,,against the statement or its text
+23,both,an unknown quality number is clear,no,an equation in build.sh: state_is,,,against the statement or its text
+24,both,a missing band has reason 4,no,"a proof: heart_laws.ml, lost_way",,,against the statement or its text
+25,both,five tests,no,an equation in build.sh: checks_is,,,against the statement or its text
+26,both,the weight is up to 2 billion,no,an equation in build.sh: bad_weight_is,,,against the statement or its text
+27,both,the reason of a sum of 0 is 0 when zeroed,no,"a proof: heart_laws.ml, difference_within",,,against the statement or its text
+28,both,a value asked alone is not below 0,no,an equation in build.sh: says_is,,,against the statement or its text
+29,everywhere,"a sum with below = none takes values from -1/2 to 0, which round to 0",yes,only the second program; second program: 0 of 350 and 17 of 14000,input 4 0 1000000 1 0 1 0 1 1 7000 1 0 275 -2000000 10000000 0 | changed: 0 -7500 0 | right: 0 M 5,,a limit moved to a number that no answer as text lies beside
+30,everywhere,"soil, modified and kernel with below = none take values from -1/2 to 0",yes,"effects.py, by one unlisted word; second program: 3 of 350 and 110 of 14000",input 3 4 0 0 1000000 1 0 20000 1 0 275 -2000000 10000000 0 7000 1 0 275 -2000000 10000000 0 | changed: 0 796699 0 | right: 0 M 5,29,as 29
+31,everywhere,only the first band is held to three lines,yes,only the second program; second program: 3 of 350 and 146 of 14000,input 3 1 0 0 1 1 0 1 0 0 0 4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 | changed: 0 1 0 | right: 11,,a check of the first of several only
+32,everywhere,c is held to its range in the last line of a band only,yes,only the second program; second program: 4 of 350 and 75 of 14000,input 2 1 1 0 2 0 1 1000000000001 1 0 1 0 1 0 | changed: 0 1000000000001 0 | right: 14,31,a check of the last of several only
+33,everywhere,only the first test is held to 1 to 16 allowed numbers,yes,only the second program; second program: 3 of 350 and 106 of 14000,input 1 2 0 1 1 0 0 1 0 | changed: 0 2 0 0 | right: 11,31,a check of the first of several only
+34,everywhere,a half goes down when the number under the fraction is below 0,yes,nothing; second program: 0 of 350 and 0 of 14000,input 3 1 1 0 1 1 0 -3 0 0 -1 0 0 | changed: 0 0 0 | right: 0 1 0,,a half for a number below 0 under the fraction
+35,everywhere,the part of a test is looked for among the allowed numbers of all tests,yes,only the second program; second program: 3 of 350 and 100 of 14000,input 1 2 1 1 1 0 0 0 1 1 | changed: 0 0 1 0 | right: 0 2 1 0,,the test and its allowed numbers are not tied
+36,everywhere,only the first band is held to the range of x,yes,"examples.py, group ends (refusal as text); second program: 4 of 350 and 305 of 14000",input 3 1 0 0 1 1 0 1 0 0 1000000001 0 0 | changed: 0 -1 0 | right: 13,31,a check of the first of several only
+37,everywhere,an index looks at its first test only,yes,only the second program; second program: 16 of 350 and 553 of 14000,input 3 1 0 0 1 1 2 0 1 1 0 1 1 1 0 3 0 0 1 0 0 | changed: 0 1 0 | right: 0 M 2,,only the first test is used
+38,everywhere,a value on the upper limit is lost,yes,answers as text; second program: 9 of 350 and 434 of 14000,input 2 1 1 1 0 1 0 1 1 | changed: 0 M 4 | right: 0 1 0,,the limit itself
+39,everywhere,forth and back are changed over,yes,answers as text; second program: 46 of 350 and 2104 of 14000,input 2 1 1 1 1 0 2 0 1 0 | changed: 0 1 0 | right: 0 2 0,,direction
+40,everywhere,"a and b go to 999,999,999",yes,answers as text; second program: 15 of 350 and 744 of 14000,input 2 1000000000 1 1 0 0 | changed: 17 | right: 0 1000000000 0,,end of a range
+37b,everywhere,"an index looks at its first test only, contract.ml as it is",no,"a proof: contract.ml, not_clear_no_index",,,against the statement or its text

@@ -155,6 +155,15 @@ An `M` that comes out of another rule, whatever its reason, is a missing value h
 
 > **CHOICE, 148: the water in the zone.** *Code*: the zone is the whole circle with the water in it. The rule can leave it out: a list of all classes but 2, 3 and 4 in place of `all`. We recommend both groups side by side.
 >
+> **CHOICE, 148, 155 and 230: a value beyond -1 or 1.** Two are plausible:
+>
+> - `dropped`, as in the table: the value is missing here. It lowers k, K and the known share of its group.
+> - `kept`: it goes into the mean like any other. For this `lo` = -10^13 and `hi` = 10^13. *Code*: this. No step of the three series compares an NDVI with a limit.
+>
+> An NDVI made from two reflectances that are not negative lies from -1 to 1. A gap is filled with offset + scale · (NDVI of MODIS), from a line fitted for each pixel, and nothing in the code holds that between -1 and 1. We recommend `dropped`, as such a number is no NDVI. It comes late: a date that was filled between two others, one of them beyond the limits, can itself lie within them, and stays. How often this happens was not measured.
+>
+> The limits do nothing for 149. Its value is the *difference* of two means of bands, which is missing when one of them is below 0, and else lies from -1 to 1.
+>
 > **CHOICE, 3: a value of exactly 0** counts. *Code*: the same. It leaves out only negative values, which stand for land without data.
 >
 > **CHOICE, 149: the count.** *Code*: leaves pixels with an NDMI of exactly 0 out of the count, but not out of the mean. Here k counts all known ones.

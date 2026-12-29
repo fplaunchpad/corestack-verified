@@ -132,7 +132,7 @@ Three small steps make the values that the other sections use. Each takes the nu
 
 ## 6b. From the stored numbers of the images to the figures
 
-Two questions begin with the images themselves, so that nothing has to carry a number from one question to the next. They are sections 2, 3, 5 and 6 put together. New are only the order of refusals and, in the second, the mean of a cell.
+Two questions begin with the images themselves, so that nothing has to carry a number from the value of an image to a figure, or from the limit of 166 to the figures of 167. They are sections 2, 3, 5 and 6 put together. The filling of gaps in [rule_2.md](rule_2.md) is a question of its own: its series is an input, and the numbers have to be carried there. The stored numbers are whole numbers. Those of 85, 162, 166, 167 and 170 are decimals, and bringing them to whole numbers of a unit comes before the question. It can move a value across a limit: 1.04 mm is above 1 mm, and in tenths of a millimetre it is 10, which is not above 10. New are only the order of refusals and, in the second, the mean of a cell.
 
 **`figures from images`.** *Input.* Windows, in one of the four ways of section 2, and `zone`. 0 to 100,000 images in any order, each a time and one or two stored numbers, each of which can be missing. `step`, what is done to each image first: `nothing`, `difference` with `both`, `speed`, or `valid` with `lo` and `hi`. `difference` and `speed` take two stored numbers, the others one. `what`, `p`, `no_image`, `no_value`, `none_kept` and the scale, as in section 3. The limit: `no limit`, `limit2`, or `other`. `other` is a figure of another window of the same images: its own `from` and `to`, its own `what`, which is `mean`, `largest` or `percentile` with its own p, and its own `limit2` or `no limit`.
 
@@ -152,7 +152,7 @@ Two questions begin with the images themselves, so that nothing has to carry a n
 
 With one pixel, and with the two scales alike, the figure of the cell is that of the pixel, whatever its weight. A missing cell has reason 1, also when the pixel has 2 or 3. So 36 is this question with one pixel, but for the move to 30 m (see below), and 163 with the PET pixels of a cell of the rain, weighted with the part of each that lies in it.
 
-*How it is asked.* `figures`: 35, 81, 162, 166, 168: `nothing`, one window list. 85: once for each band. 227: `difference`. 170: `speed`. 167: `year` with `other`: 1 July 2000 to 1 July 2025, `percentile` 95, `limit2` 2 mm, for a limit of 1 mm. `months`: 36 and 163.
+*How it is asked.* `figures`: 35, 81, 85, 162, 166 and 168 with `nothing`, 227 with `difference`, 170 with `speed`. 85 is asked once for each band. The `sum`, `count` and `mean` of 167 are asked for with `year` and `other`: 1 July 2000 to 1 July 2025, `percentile` 95, `limit2` 2 mm, for a limit of 1 mm. The `largest` of 167, 168 and 170 has no limit, so it is a question of its own with `no limit` and without `other`. `months`: 36 with `valid`, and 163 with `nothing`.
 
 ## 7. The 12 calculations
 
