@@ -67,6 +67,16 @@ shared_sum=$(for m in $(grep '^zones/' village_texts/order.txt); do cat $m.ml; d
 # No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
 run_sum=$(shasum -a 256 village_texts/run.ml)
 [ "${run_sum%% *}" = 17a3bf521c103526773b609b5a80ed9d10d98a347debd5844a0d8c787e61eef0 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
+# The tests and marks.py end without an error when they are empty, so each has the checksum of the text that was read.
+while IFS= read -r line; do
+  known=${line%% *}; file=${line#* }; sum=$(shasum -a 256 "village_texts/$file"); [ "${sum%% *}" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }
+done <<END
+4ef8981c54fbca029809e4b74279511a82b57d09b6814341d85ee68f9f30c38e marks.py
+9d4799e9deae6622c756a90aaadbe673132bd8445d16ca5e7614c861ee63962d model.py
+e444d99b2ce710e418f8d70f0e6181dfe11101e9eabe9e41cb31a00e1a49725e examples.py
+21eca4e3ec78863ba61ef71b82cc2a41d1cf8759afef5d310ee640730303ba52 effects.py
+46e64e7062c99a7cc1501140b24a3ce5f7fa74bc3d8667bb06e487cf79db45d4 runner_test.py
+END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_texts/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -1113,7 +1123,7 @@ done
 cp village_texts/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, and no module has the name of a file. Each word that the eight files of the definition and of the
 # second statement define has its equation in words.ml or letters.ml: the names come from the syntax tree of the compiler.
-"$python" -I -B $native/village_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml
+"$python" -I -B $native/village_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml -- text_laws.ml whole_laws.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ends with 1 unless every function of the given files is total and none of them does anything when the program starts:
-marks.py FILE.ml ... [-- SHARED.ml ... [-- WORDS.ml ... -- FILE.ml ...]]
+marks.py FILE.ml ... [-- SHARED.ml ... [-- WORDS.ml ... -- DEFINED.ml ... -- MIXED.ml ...]]
 
 A function that is not total can raise or run for ever, and then its statement says nothing. Vox refuses such a one inside a proof, but not a last
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
@@ -10,14 +10,17 @@ The shared files after -- have constants, and only their functions are looked at
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. In the first files no name of a function is given twice at the top, none is one that Vox makes for a definition, and no name of a
 function or a type hides one of a file that is opened, or one of Bigint.
-Each name of a value at the top of the last files, as the syntax tree has it and however it is written, has to have an equation in the files WORDS in front of
-them: `M.name a b === ...` as all that a law says, for names a, b that are parameters of the law without a condition and differ, and with something else on the other side.
+Each name of a value at the top of the files DEFINED, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
+`M.name a b === (...)` as all that a law says, with the parameters and types of the definition, and in the bracket the text of the definition, but for
+the modules in front of names. In the files MIXED, where laws stand too, this holds for each name with [@def]. The files WORDS have nothing but equations,
+and an equation names no word that has none.
 build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
 GROUPS = [[]]
 for a in sys.argv[1:]: GROUPS.append([]) if a == '--' else GROUPS[-1].append(a)
-OWN, SHARED, WORDS, DEFINED = GROUPS + [[]] * (4 - len(GROUPS))
+OWN, SHARED, WORDS, DEFINED, MIXED = GROUPS + [[]] * (5 - len(GROUPS))
+LIBRARY = ('Bigint', 'Iarray', 'Vox_iarray', 'Maps_spec')  # where an equation may end up: these are no words of this folder
 FILES = {pathlib.Path(a).stem.capitalize() for a in OWN + SHARED} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
 bad = seen = 0
 def wrong(*said):
@@ -108,16 +111,53 @@ def plain(text):
     while (t := re.sub(r'\(\*(?:(?!\(\*|\*\)).)*\*\)', ' ', text, flags=re.S)) != text: text = t
     return text
 LAW = re.compile(r"^let \(\w+ @ total\)((?: \(\w+ : [^()]*(?:\([^()]*\)[^()]*)*\))*) :\s*\{\w+ : unit \| (\w+\.\S+)((?: \w+)*) ===\s*(.*?)\} =", re.M | re.S)
-held = set()
+GIVEN = re.compile(r'\((\w+) : ((?:[^()]|\([^()]*\))*)\)')
+def signs(text):
+    """The names, numbers and signs of a text, each name without the module in front of it."""
+    return [w.split('.')[-1] for w in re.findall(r"(?:[A-Z]\w*\.)*[A-Za-z_][\w']*|\d\w*|[^\s\w]", text)]
+def one_bracket(l):
+    """These signs are one bracket, so nothing stands beside it, such as `|| true`."""
+    depth = 0
+    for i, c in enumerate(l):
+        depth += (c == '(') - (c == ')')
+        if not depth: return c == ')' and i == len(l) - 1
+    return False
+def bare(l):
+    """Without the brackets around all of it, and without the word for what only the proofs see."""
+    while (k := l[:1] == ['ghost_']) or one_bracket(l): l = l[1:] if k else l[1:-1]
+    return l
+def definitions(text):
+    """For each `let[@def] name (a : ...) ... : ... = ...`: its parameters with their types, and the signs behind the = that ends the head."""
+    found = {}
+    for item in re.split(r'\n(?=(?:let|and|type|open|exception|external)\b)', plain(text)):
+        if m := re.match(r"\s*let\[@def[^\]]*\](?: rec)? ([\w']+)", item):
+            depth = 0; ends = []
+            for i, c in enumerate(item):
+                depth += (c in '([{') - (c in ')]}')
+                if depth == 0 and c in ':=' and i > m.end(): ends.append(i)
+                if depth == 0 and c == '=': break
+            if ends: found[m[1]] = ([(n, signs(t)) for n, t in GIVEN.findall(item[m.end():ends[0]])], bare(signs(item[i + 1:].split('[@@')[0])))
+    return found
+# An equation says what the definition says, sign by sign, for the same parameters with the same types. So it holds no more than that, and no less.
+held, names_in = {}, {}
 for file in WORDS:
-    for given, name, args, what in LAW.findall(plain(pathlib.Path(file).read_text())):
-        args = args.split()
-        if '{' not in given and len(set(args)) == len(args) and set(args) <= set(re.findall(r'\((\w+) :', given)) and ' '.join([name, *args]) != what.strip(' ()'): held.add(name)
-counted = 0
-for file in DEFINED:
-    m = pathlib.Path(file).stem; l = given_in(TREES[m]) if m in TREES and TREES[m].good else []; counted += len(l)
+    text = plain(pathlib.Path(file).read_text()); m = pathlib.Path(file).stem; laws = LAW.findall(text); t = TREES.get(m); top = [i.kind.split()[0] for i in t.items if t.runs(i)] if t and t.good else []
+    if top.count('Pstr_value') != len(laws) or set(top) - {'Pstr_value', 'Pstr_open'} or set(re.findall(r'^\s*open\b\s*(.*)', text, re.M)) - {'Bigint'}: wrong(m, 'has something that is no equation')
+    for given, name, args, what in laws:
+        what_ = signs(what); types = [(n, signs(y)) for n, y in GIVEN.findall(given)]
+        if '{' not in given and [n for n, _ in types] == args.split() and one_bracket(what_): held[name] = (types, bare(what_)); names_in[name] = set(re.findall(r"(?<![\w.])([A-Z]\w*\.[a-z_][\w']*)", what))
+counted = 0; WHERE = {}
+for file in DEFINED + MIXED:
+    m = pathlib.Path(file).stem; M = m.capitalize(); said = definitions(pathlib.Path(file).read_text()); all_ = given_in(TREES[m]) if m in TREES and TREES[m].good else []
+    l = all_ if file in DEFINED else [n for n in all_ if n in said]; counted += len(l); WHERE[M] = set(all_)
     if not l: wrong(m, 'has no words')
     for n in l:
-        if f'{m.capitalize()}.{n}' not in held: wrong(f'no equation for {n} of {m}')
-if DEFINED: print(f'{counted} words of {len(DEFINED)} files, each with its equation' if not bad else 'see above')
+        if f'{M}.{n}' not in held: wrong(f'no equation for {n} of {m}')
+        elif said.get(n) != held[f'{M}.{n}']: wrong(f'no equation for {n} of {m}: what is written says something else than its definition')
+# What an equation names is a word with an equation too, or a word of the library.
+for name, used in sorted(names_in.items()):
+    for w in sorted(used):
+        m, n = w.split('.')
+        if m not in LIBRARY and w not in held and (m not in WHERE or n in WHERE[m]): wrong(f'{name} is explained by {w}, which has no equation')
+if DEFINED: print(f'{counted} words of {len(DEFINED + MIXED)} files, each with its equation' if not bad else 'see above')
 print(f'{seen} values of {len(set(OWN + SHARED))} files, {bad} not total'); sys.exit(bad > 0)

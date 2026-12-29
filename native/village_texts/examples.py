@@ -1,4 +1,5 @@
-"""Worked examples: examples.py PROGRAM. Every answer was worked out by hand from the words of the rule. This is a test and no proof, and the only check that
+"""Worked examples: examples.py PROGRAM. Every answer was worked out by hand from the words of the rule, and for
+the ends of the ranges by a line of Python that says the same words. This is a test and no proof, and the only check that
 finds a wrong reading that the definition and the second statement share. All lines go through the program in one file. EVERY=1 lists each that is wrong."""
 import os, pathlib, subprocess, sys, tempfile
 M = -10 ** 12; KEY = 10 ** 9
@@ -301,6 +302,96 @@ for n in (101, 1001, 100_001):
     for gaps in (SKIP, STRICT):
         s5(f'one village of {n} is known, gaps {gaps}', far, BOTH, gaps, 0, (1, 1000, 171, 331, 498) if gaps else [NO_LINE] * 5, 1, n, [(v, 2 if v == one else NO_LINE) for v in far], [[one, *full]])
         s5(f'one village of {n} is missing, gaps {gaps}', far, BOTH, gaps, 0, [(n - 1) * f for f in (1, 1000, 171, 331, 498)] if gaps else [BLANK] * 5, n - 1, n, [(v, BLANK if v == one else 2) for v in far], [[v, *full[:2], M if v == one else 331] for v in far])
+
+# {1 The ends of each range, with an answer that depends on the number}  The least number, the next one, the one before the largest and the largest; and for large
+# ranges each power of ten with its neighbours, so that a slip that begins at some size shows. A first day before 1 July 1900 or after 30 June 2201 is in no season
+# that can be asked for, so there the ends of the dates have no such answer.
+def ends(low, high): return sorted({low, low + 1, high - 1, high})
+def sizes(low, high): return sorted({v for v in (*ends(low, high), *(s * 10 ** k + j for k in range(18) for j in (-1, 0, 1) for s in (1, -1))) if low <= v <= high})
+def near(low, high, *l): return sorted({v for v in (*ends(low, high), *(u + j for u in l for j in (-1, 0, 1))) if low <= v <= high})
+def r_(a, b): return (2 * a + b) // (2 * b)  # a / b + 1/2, and the largest whole number that is not above it
+# Section 3: a year, and texts of 1,000 characters where the last one counts.
+for y in ends(1900, 2200): s3(f'the year {y} in each form', [f'{y}-6-15', f'{y}/06/15', f'15-6-{y}', f'15-JUN-{y}', f'{y}-06-15T1'], *[y] * 5)
+for n in (999, 1000):
+    s3(f'the last of {n} signs is a digit', [' ' * (n - 8) + '5-7-2019', ' ' * (n - 8) + '5-7-201x', ' ' * (n - 6) + '5-7-19'], 2019, NO_NAME, 2019)
+    for i, k in enumerate(KINDS, 1): kinds(f'kind {i} with {n} signs', [' ' * (n - len(k)) + k, k + '-' * (n - len(k)), k + ' ' * (n - len(k) - 1) + 'x', ' ' * (n - len(k)) + k[:-1] + '.'], i, i, 0, 0)
+    for i, k in enumerate(('high', 'medium', 'low'), 1): s8(f'{k} with {n} signs', (NAME, 0, 0, IN), [(' ' * (n - len(k)) + k, 5), (k + '-' * (n - len(k)), 5), (k + ' ' * (n - len(k) - 1) + 'x', 5)], i, i, NO_NAME)
+    s10(f'the last of {n} signs decides', [('a' * (n - 1) + 'c', M), ('a' * (n - 1) + 'b', M), ('a' * (n - 1), M), ('b', 'a' * (n - 1) + 'c'), ('b', 'a' * (n - 1) + 'b')], (3, 2, 1, 5, 4), (3, 2, 1, 5, 4))
+SIGNS_ = [0, 1, 0xD7FE, 0xD7FF, 0xE000, 0xE001, 0x10FFFE, 0x10FFFF]
+for v in SIGNS_: s3(f'the sign {v}', [chr(v), '5-7-2019' + chr(v), '5-7-2019 ' + chr(v)], NO_NAME, NO_NAME, 2019); s8(f'the sign {v} in a class', (EITHER, 0, 0, IN), [(chr(v), 5), ('high' + chr(v), 5)], NO_NAME, NO_NAME); kinds(f'the sign {v} in a kind', [chr(v), 'plantation' + chr(v)], 0, 0)
+s10('the signs at the ends as settlements', [(chr(v), M) for v in reversed(SIGNS_)], range(8, 0, -1), range(8, 0, -1)); s10('and as types', [('a', chr(v)) for v in reversed(SIGNS_)], range(8, 0, -1), range(8, 0, -1))
+# Section 4.
+def of_day(y, m): return (y, 'K') if 7 <= m <= 10 else (y, 'R') if m >= 11 else (y - 1, 'R') if m <= 2 else (y - 1, 'Z')
+for y in ends(1900, 2200):
+    for m, d in ((7, 1), (10, 31), (11, 1), (12, 31), (1, 1), (2, 28), (3, 1), (6, 30)):
+        at = y if m >= 7 else y + 1
+        for put in (START, DAYS): season(f'only the year {y}, with {at}-{m}-{d}, put {put}', (y, y), (put, SUM, STRICT), [[at, m, d, 1, 7]], {of_day(at, m): (7, 1, 1, 1)})
+for a, b in ((1900, 1901), (1900, 1998), (1900, 1999), (1901, 2000), (2101, 2200), (2102, 2200), (2199, 2200)): season(f'from {a} to {b}', (a, b), (START, SUM, STRICT), [[a, 7, 1, 31, 5], [b, 7, 1, 31, 6], [b + 1, 6, 30, 1, 8]], {(a, 'K'): (5, 1, 1, 31), (b, 'K'): (6, 1, 1, 31), (b, 'Z'): (8, 1, 1, 1)})
+for m in range(1, 13):
+    long = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[m - 1]
+    for d in (1, 2, long - 1, long): season(f'the day 2021-{m}-{d}', (2020, 2021), (START, SUM, STRICT), [[2021, m, d, 1, 9]], {of_day(2021, m): (9, 1, 1, 1)})
+for v in sizes(-KEY, KEY):
+    season(f'the value {v}', (2020, 2020), (START, SUM, STRICT), [[2020, 7, 1, 3, v]], {(2020, 'K'): (v, 1, 1, 3)}); season(f'the last value {v}', (2020, 2020), (START, LAST, STRICT), [[2020, 7, 1, 3, 4], [2020, 7, 4, 3, v]], {(2020, 'K'): (v, 2, 2, 6)})
+    season(f'a third and two thirds of {v}', (2020, 2020), (DAYS, SUM, STRICT), [[2020, 10, 31, 3, v]], {(2020, 'K'): (r_(v, 3), 1, 1, 1), (2020, 'R'): (r_(2 * v, 3), 1, 1, 2)}); season(f'{v} over 31 days', (2020, 2020), (DAYS, SUM, STRICT), [[2020, 10, 31, 31, v]], {(2020, 'K'): (r_(v, 31), 1, 1, 1), (2020, 'R'): (r_(30 * v, 31), 1, 1, 30)})
+for n in (1, 2, 9999, 10_000):
+    days = [(1900 + i // 336, 1 + i // 28 % 12, 1 + i % 28) for i in range(186, 186 + n)]; last = days[-1][0]; where = [of_day(y, m) for y, m, _ in days]
+    season(f'{n} periods', (max(1900, last - 1), last), (START, SUM, STRICT), [[*d, 1, 1 + i % 5] for i, d in enumerate(days)], {s: (sum(1 + i % 5 for i, t in enumerate(where) if t == s), *[where.count(s)] * 3) for s in set(where)})
+# Section 5: people of villages of each size, just above the limits and not; the limits themselves; numbers of villages.
+def small_villages():
+    for p in range(1, 13):
+        for a in range(p + 1):
+            for b in range(p - a + 1):
+                level = int(100 * a > 17 * p) + int(100 * b > 33 * p)
+                s5(f'{p} people, {a} and {b}', [1], BOTH, SKIP, 0, (1, p, a, b, p - a - b) if level == 2 else (0, 0, 0, 0, 0), 1, 1, [(1, level)], [[1, p, a, b]]); s5(f'{p} people, {a} and {b}, one', [1], ONE, STRICT, 0, (1, p, a, b, p - a - b) if level else (0, 0, 0, 0, 0), 1, 1, [(1, level)], [[1, p, a, b]])
+small_villages()
+def village(p, a, b, la=1700, lb=3300):
+    level = int(10_000 * a > la * p) + int(10_000 * b > lb * p); good = 0 < p and a + b <= p
+    for need in (BOTH, ONE): s5(f'{p} people, {a} and {b}, limits {la} and {lb}, need {need}', [1], need, SKIP, 0, [NONE] * 5 if not good else (1, p, a, b, p - a - b) if level == 2 or level == 1 and need == ONE else [0] * 5, int(good), 1, [(1, level if good else NONE)], [[1, p, a, b]], la, lb)
+for p in sizes(0, 10 ** 8):
+    a, b = 17 * p // 100, 33 * p // 100  # the most that are not above the limits
+    for i, j in {(a, b), (a + 1, b), (a, b + 1), (a + 1, b + 1), (p, 0), (0, p), (p - 1, 1), (1, p - 1), (p, 1), (0, 0), (p // 2, p - p // 2)}:
+        if 0 <= i <= 10 ** 8 and 0 <= j <= 10 ** 8: village(p, i, j)
+for v in ends(0, 10_000):
+    for s in near(0, 10_000, v): village(10_000, s, 0, v, 10_000); village(10_000, 0, s, 10_000, v)
+    village(10 ** 8, v * 10_000, 0, v, 10_000); village(10 ** 8, 0, v * 10_000, 10_000, v)
+    if v < 10_000: village(10 ** 8, v * 10_000 + 1, 0, v, 10_000); village(10 ** 8, 0, v * 10_000 + 1, 10_000, v)
+for v in sizes(-KEY, KEY): s5(f'the row {v}', [v, 7], BOTH, SKIP, int(v < 1), *(((2, 2000, 342, 662, 996), 2, 2, [(v, 2), (7, 2)]) if v > 0 and v != 7 else ((1, 1000, 171, 331, 498), 1, 1, [(7, 2)])), [[7, 1000, 171, 331], *([[v, 1000, 171, 331]] if v > 0 else [])])
+# Section 6: watersheds up to W, and villages.
+for w in near(1, 100_000, 10, 100, 1000, 10_000):
+    s6(f'the last of {w} watersheds', w, SKIP, [(w, [5]), (w + 1, [6])], [[w, 1], [w + 1, 1]], [5, 6], (1, 0, 1, w - 1), (1, 1, 1), (NONE, 0, 0)); s6(f'the last of {w} watersheds has 0', w, STRICT, [(w, [5])], [[w, 0]], [5], (0, 1, 0, w - 1), (0, 1, 1)); s12(f'the last of {w} watersheds in a list', w, [(3, 1, [w]), (4, 1, [1, w])], 2, *([2] if w == 1 else [1, *[0] * (w - 2), 2]))
+for v in sizes(1, KEY): s6(f'the village {v}', 2, STRICT, [(1, [v, v + 1]), (2, [v])], MARKS, [v, *([v - 1] if v > 1 else [])], (1, 0, int(v > 1), 0), (1, 2, 2), *([(NONE, 0, 0)] if v > 1 else []))
+s6('a list of 0', 1, STRICT, [(1, [])], MARKS, [1], (0, 0, 1, 0), (NONE, 0, 0))
+for n in (0, 1, 2, 99_999, 100_000):
+    if n: s6(f'a list of {n}', 1, STRICT, [(1, [*range(1, n + 1)])], MARKS, [n, n + 1], (1, 0, 1, 0), (1, 1, 1), (NONE, 0, 0))
+    s12(f'the last of {n} in a pattern', 2, [(1, 1, [1] * (n - 1) + [2] if n else [])], 1, int(n > 1), int(n > 0))
+# Sections 7, 8 and 9: the limits and the numbers at their ends, each with its neighbours.
+def fish(l, r, z, t): return (34 * (r > l) + 33 * (z > l) + 33 * (t >= 0), int(r > l and z > l and t >= 0))
+for l in near(0, 10 ** 6, 300_000):
+    q = [[r, z, t] for r in near(0, 10 ** 6, l) for z in near(0, 10 ** 6, l) for t in (-1, 0, 1)]; s7(f'fish with the limit {l}', l, q, *(fish(l, *x) for x in q))
+q = [[r, z, t] for v in sizes(0, 10 ** 6) for r, z in ((v, v), (v, 10 ** 6), (10 ** 6, v), (v, 0), (0, v)) for t in (-1, 0, 1)]; s7('fish with shares of each size', L, q, *(fish(L, *x) for x in q))
+def by_number(v, low, high, top): return 3 if v < low else 1 if v > high or v == high and top == IN else 2
+for low in sizes(0, KEY):
+    for high in (h for h in (*ends(0, KEY), low, low + 1) if low <= h <= KEY):
+        for top in (IN, OUT): l = near(0, KEY, low, high); s8(f'numbers with {low}, {high} and top {top}', (NUMBER, low, high, top), [(M, v) for v in l], *(by_number(v, low, high, top) for v in l)); s8(f'and without a name, {low}, {high}, {top}', (EITHER, low, high, top), [('', v) for v in l], *(by_number(v, low, high, top) for v in l))
+FAR = 20_015_114
+def schools(le, lh, e, h): return 3 if e > le and h > lh else 1 if e < le and h < lh else 2
+for le in near(0, FAR, 2000):
+    for lh in near(0, FAR, 8000): l = [[e, h] for e in near(0, FAR, le) for h in near(0, FAR, lh)]; s9(f'distances with {le} and {lh}', le, lh, l, *(schools(le, lh, *x) for x in l))
+l = [x for d in (*sizes(0, FAR), 999_000) for x in ([d, d], [d, 0], [0, d], [d, FAR], [FAR, d])]; s9('distances of each size', 2000, 8000, l, *(schools(2000, 8000, *x) for x in l))
+# Section 11: a share, the least rest that is shown, and how many shares there are.
+def left(least, sum_): rest = 10 ** 6 - sum_; return (r_(rest, 100), int(rest > least), int(rest < -least))
+for least in near(0, 10 ** 6, 5000):
+    for v in near(0, 10 ** 6, least, 10 ** 6 - least): s11(f'one share {v}, least {least}', least, [v], left(least, v), (1, r_(v, 100))); s11(f'a share {v} beside all, least {least}', least, [v, 10 ** 6], left(least, v + 10 ** 6), *([(1, 10_000), (2, 10_000)] if v == 10 ** 6 else [(2, 10_000), (1, r_(v, 100))]))
+for v in sizes(0, 10 ** 6): s11(f'the share {v}', 5000, [v, 0], left(5000, v), (1, r_(v, 100)), (2, 0))
+for n in (1, 2, 998, 999, 1000): s11(f'the last of {n} shares is the largest', 0, [7] * (n - 1) + [10 ** 6], left(0, 10 ** 6 + 7 * (n - 1)), (n, 10_000), *((i, 0) for i in range(1, n))); s11(f'the last of {n} shares is M', 0, [7] * (n - 1) + [M], (BLANK, BLANK, BLANK), *((i, 0) for i in range(1, n)), (n, M))
+# Sections 12 and 13: the number of a pattern, and households.
+l = sizes(1, KEY); s12('patterns of each size', 1, [(v, 1, [1]) for v in l], len(l), len(l)); s12('and each twice', 2, [(v, 1, [w]) for w in (1, 2) for v in l], *[len(l)] * 3)
+for v in ends(1, KEY): s12(f'the pattern {v} and its neighbours', 1, [(u, 1, [1]) for u in near(1, KEY, v)], *[len(near(1, KEY, v))] * 2)
+for v in sizes(0, 10 ** 7):
+    for j in range(4):
+        g = [0] * 4; g[j] = v; s13(f'{v} households of group {j}', g, 1 if v else NONE); g = [v] * 4; g[j] = 0; s13(f'{v} households of all but group {j}', g, 2 if v else NONE); g = [M] * 4; g[j] = v; s13(f'{v} households of group {j}, the others not known', g, BLANK); g[(j + 1) % 4] = 1; s13(f'{v} households of group {j} beside one', g, 2 if v else BLANK)
+# Section 14.
+for v in sorted({*sizes(0, 10 ** 11), *near(0, 10 ** 11, *(10 ** k * 5 for k in range(11)))}): s14(f'an area of {v}', (v, r_(390_625_000 * v, 158_080_329), r_(v, 10_000)))
 
 def check(run):
     with tempfile.TemporaryDirectory(prefix='village-texts-') as t:

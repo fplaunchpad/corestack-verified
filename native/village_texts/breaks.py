@@ -11,7 +11,7 @@ RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
-Two of them put `null` into a list of the rule, also in build.sh: there all proofs pass, and examples.py has to find it.
+Four of them are a mistake that is made in build.sh too: there all proofs pass, and examples.py has to find it.
 SETTINGS: a setting of the caller, an old file or a compiled file that is planted does not change the answer when build.sh is as it is, and does without its
 lines for it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
@@ -150,7 +150,27 @@ def null_is_blank(d):
                ('stamp_laws.ml', ('said_of_def b; no_data_def (); no_data__def ();', f'said_of_def b; no_data_def (); no_data__def (); says_is l p b {NULL}; same_is {NULL} (said_of b);')),
                ('build.sh', ('&& (if t === [] || t === [ 110Z; 111Z;', f'&& (if t === [] || t === {NULL} || t === [ 110Z; 111Z;'), ('Name_laws.same_is [] t; Name_laws.same_is (Words_spec.no_data ()) t; Name_laws.same_is [ 104Z;', f'Name_laws.same_is {NULL} t; Name_laws.same_is [] t; Name_laws.same_is (Words_spec.no_data ()) t; Name_laws.same_is [ 104Z;'),
                 ('if Cell_spec.same_list [] t || Cell_spec.same_list (Words_spec.no_data ()) t then', f'if Cell_spec.same_list [] t || Cell_spec.same_list {NULL} t || Cell_spec.same_list (Words_spec.no_data ()) t then'), ('else if Plain_texts.says l p [] || Plain_texts.says l p (Plain_texts.no_data_ ()) then', f'else if Plain_texts.says l p [] || Plain_texts.says l p {NULL} || Plain_texts.says l p (Plain_texts.no_data_ ()) then'))])
+def alike_everywhere(*changes): return lambda d: in_all(d, changes)
+# Two mistakes that show only for a village of 1 or 2 people and only for the largest distance.
+TWO = alike_everywhere(('rule_spec.ml', ('(x.level.v = 2Z ||', '((x.level.v = 2Z && x.p.v > 2Z) ||')), ('plain_answers.ml', ('level_at l i + number_at l 3Z < 2Z then', 'level_at l i + number_at l 3Z < 2Z || (level_at l i = 2Z && seen v 1Z <= 2Z) then')),
+                       ('build.sh', ('=== (x.level.why = 0Z && (x.level.v = 2Z ||', '=== (x.level.why = 0Z && ((x.level.v = 2Z && x.p.v > 2Z) ||'), ('Plain_answers.level_at l i + Plain.number_at l 3Z < 2Z then', 'Plain_answers.level_at l i + Plain.number_at l 3Z < 2Z || (Plain_answers.level_at l i = 2Z && Plain.seen v 1Z <= 2Z) then')))
+E_H = ('if e.v > le && h.v > lh then', 'if e.v > le && h.v > lh && e.v < 20_015_114Z then'); O_O = ('else if 0Z < e && 0Z < h then', 'else if 0Z < e && 0Z < h && number_at l p < 20_015_114Z then')
+FARTHEST = alike_everywhere(('rule_spec.ml', E_H), ('heart_laws.ml', E_H), ('line_laws.ml', E_H), ('plain_answers.ml', O_O), ('unique_laws.ml', O_O), ('build.sh', E_H, (O_O[0], O_O[1].replace('number_at', 'Plain.number_at'))))
+# A word with a meaning that nobody wrote down, used by no other, and what stands for its equation.
+WORD = '(* {1 Sections 3, 7, 8, 9, 13 and 14}'; LAW = 'let (new_is @ total) (v : t) : {r_ : unit | Plain_answers.at_least_one v === '; SHOWN = '} = Plain_answers.at_least_one_def v'
+def weak(equation, *more, says='no equation for at_least_one of plain_answers: what is written'):
+    return (D + 'plain_answers.ml', (WORD, 'let[@def] at_least_one (v : t) : t = if v < 1Z then 1Z else v\n' + WORD), says, dict(edit=alike_everywhere(('build.sh', ('(* plain.ml *)\n', '(* plain.ml *)\n' + equation + '\n')), *more)))
+NO_EQUATION = 'no equation for at_least_one of plain_answers'
 BUILD = {
+ 'a village of 2 people is never marked, in all files and in build.sh': (ORDER, '', 'WRONG 2 people, 1 and 1', dict(edit=TWO, full=True)), 'the largest distance is class 2, in all files and in build.sh': (ORDER, '', 'WRONG distances with', dict(edit=FARTHEST, full=True)),
+ 'a weak equation: or true': weak(LAW + '0Z || true} = ()', says=NO_EQUATION), 'a weak equation: or true, in the bracket': weak('let (new_is @ total) (v : t) : {r_ : unit | Plain_answers.at_least_one v === (if v < 1Z then 1Z else v) || true} = ()', says=NO_EQUATION),
+ 'a weak equation: or a condition': weak(LAW + '1Z || v <> 0Z' + SHOWN, says=NO_EQUATION), 'a weak equation: itself, behind a let': weak(LAW + '(let w = v in Plain_answers.at_least_one w)} = ()'), 'a weak equation: itself, in brackets': weak(LAW + '(Plain_answers.at_least_one (v))} = ()'),
+ 'a weak equation: a type that hides a condition': weak('type few = {v : t | v = 0Z}\nlet (new_is @ total) (v : few) : {r_ : unit | Plain_answers.at_least_one v === (1Z)}' + SHOWN[1:], says='not total: words has something that is no equation'),
+ 'a weak equation: a word of the laws': weak(LAW + '(Calendar_laws.at_least v)' + SHOWN + '; Calendar_laws.at_least_def v', ('calendar_laws.ml', ('\nlet (leap_is', '\nlet[@def] at_least (v : t) : t = if v < 1Z then 1Z else v\nlet (leap_is'))),
+ 'a weak equation: a sign of its own': weak('let (( ||| ) @ total) (a : bool) (b : bool) : {r : bool | r} = true\n' + LAW + '5Z ||| false} = ()', says='not total: words has something that is no equation'),
+ 'a word is explained by one without an equation': (D + 'text_laws.ml', ('end', '\nlet (inner @ total) (v : Bigint.t) : Bigint.t = v\nlet[@def] outer (v : Bigint.t) : Bigint.t = inner v\n'), 'Text_laws.outer is explained by Text_laws.inner, which has no equation', dict(edit=alike_everywhere(('build.sh', ('let (append_is @ total)', 'let (outer_is @ total) (v : Bigint.t) : {u : unit | Text_laws.outer v === (Text_laws.inner v)} = Text_laws.outer_def v\nlet (append_is @ total)'))))),
+ 'the equation of append is left out': (B_, ('let (append_is @ total) (a : Text_spec.text) (b : Text_spec.text) : {u : unit | Text_laws.append a b === (match a with [] -> b | c :: later -> c :: Text_laws.append later b)} = Text_laws.append_def a b\n', ''), 'no equation for append of text_laws'),
+ **{f'{t}.py is empty': (ORDER, '', f'{t}.py has changed', dict(edit=lambda d, t=t: (d / f'{t}.py').write_text(''))) for t in ('marks', 'model', 'examples', 'effects', 'runner_test')}, 'an example less': (D + 'examples.py', ("s10('10.3', [], (), ());", ''), 'examples.py has changed'),
  'null is without a name, in all files and in build.sh': (ORDER, '', "'null' is a name", dict(edit=null_is_none, full=True)), 'null is a blank class, in all files and in build.sh': (ORDER, '', "'null' is no class", dict(edit=null_is_blank, full=True)),
  'a word without an equation: a blank in front of [@def]': (D + 'cell_spec.ml', ('end', "\nlet [@def] spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
  'a word without an equation: a name with a stroke': (D + 'plain.ml', ('end', "\nlet[@def] spare' (v : t) : t = v + 1Z\n"), "no equation for spare'"),

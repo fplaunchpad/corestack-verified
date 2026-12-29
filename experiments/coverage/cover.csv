@@ -291,7 +291,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 289,nrega-works-counting,reports: indicators,partly,C,partly,0
 290,cropping-intensity-sheet,reports: indicators,proved,report_indicators,more general,0
 291,drought-label-counts,reports: indicators,proved,report_indicators,more general,0
-292,seasonal-hydrology-sums,reports: indicators,partly,,more general,0
+292,seasonal-hydrology-sums,reports: indicators,proved,village_texts,more general,0
 293,village-gp-assignment,reports: indicators,proved,village_indicators,absent,0
 294,river-length-and-area,reports: text,partly,,absent,0
 295,position-in-region,reports: text,open,,absent,0
@@ -317,20 +317,20 @@ number,id,area,status,pipeline,needs,only_earth_engine
 315,pattern-rule-engine,reports: text,open,,partly,0
 316,irrigation-risk,reports: text,partly,,partly,0
 317,matched-area-and-incidence,reports: text,partly,,more general,0
-318,caste-share-population,reports: text,open,,more general,0
-319,village-flag-propagation,reports: text,open,,absent,0
+318,caste-share-population,reports: text,proved,village_texts,more general,0
+319,village-flag-propagation,reports: text,partly,,absent,0
 320,fishery-potential,reports: text,partly,,partly,0
-321,cluster-colour-score,reports: text,open,,more general,0
-322,facility-distance-composite,reports: text,open,,more general,0
+321,cluster-colour-score,reports: text,proved,village_texts,more general,0
+322,facility-distance-composite,reports: text,partly,,more general,0
 323,section-composite-mean,reports: text,proved,village_records,more general,0
-324,irrigation-and-nrega-score,reports: text,open,,more general,0
+324,irrigation-and-nrega-score,reports: text,partly,,more general,0
 325,settlement-to-mws,reports: text,partly,,absent,0
-326,beneficiary-tallies,reports: text,open,,partly,0
-327,share-list-remainder,reports: text,open,,more general,0
-328,stress-count-per-mws,reports: text,open,,partly,0
-329,caste-group-class,reports: text,open,,more general,0
-330,hectares-to-acres,reports: text,open,,more general,0
-331,demand-status-counts,reports: text,open,,absent,0
+326,beneficiary-tallies,reports: text,partly,,partly,0
+327,share-list-remainder,reports: text,proved,village_texts,more general,0
+328,stress-count-per-mws,reports: text,proved,village_texts,partly,0
+329,caste-group-class,reports: text,proved,village_texts,more general,0
+330,hectares-to-acres,reports: text,proved,village_texts,more general,0
+331,demand-status-counts,reports: text,proved,village_texts,absent,0
 332,vector-merge-of-indicators,shared helpers,partly,,absent,1
 333,waterbody-geometry-cleanup,shared helpers,open,,absent,1
 334,max-stream-order-catchment,shared helpers,open,,partly,1
