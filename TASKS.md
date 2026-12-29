@@ -42,7 +42,7 @@ The research question sets the order: can a small library of reusable specs keep
 
 ### Running
 - Repair after the second review: [pixels, figures, storage, mask and tiles of a drought layer](native/drought_layers/README.md), 5 calculations, proved.
-- First review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
+- Repair after the first review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
 - Proof: [positions](experiments/coverage/places/rule_1.md): watersheds of a tehsil, facilities and distances (5 calculations).
 - Second review: [the records of villages](native/village_records/README.md), 6 calculations, proved.
 - Proofs of both rules: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.

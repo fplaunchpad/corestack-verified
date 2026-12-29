@@ -207,3 +207,8 @@ The one input of a section that is not always looked at is the layer of areas: w
 5. **0 mines** says that the layer has none, not that there is none.
 6. **Added villages** are not in the tehsil's data. Whoever counts the villages of the list counts them too.
 7. **`M`, no GP** says that the source has none for this village. It can also be that the two use different numbers for it.
+8. **`k` = `n` does not mean that the watershed is covered.** In 22 of the 114 watersheds of Chintamani the villages with a number cover less than a tenth of the land, as most of it is in the next tehsils, and all of these can be known. 68 of the 443 outlines there have no number at all.
+9. **The largest value can come from a sliver.** With distances made up as straight lines to the town, the largest one comes from a village with less than 1% of the watershed in 36 of 114. A least share for a village would avoid it (see 3).
+10. **Relief is the difference of two single pixels.** In 31 of the 114 watersheds it is more than twice the range of the middle 95% of the heights. A hill at the edge or one wrong pixel decides it.
+11. **Animals are those of whole villages**, and a village in three watersheds counts in all three. The sum over watersheds is no number of animals.
+12. **A mine or another feature on a border** has one line only when the layer was joined to one watershed, and the other one then shows 0.

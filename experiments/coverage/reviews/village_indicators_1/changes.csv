@@ -1,0 +1,61 @@
+number,kind,where,what,compiles,stopped_by,input,wrong_result,right_result
+1,a,rule_spec.ml,a large animal weighs 4,yes,proof (village_laws.ml),,,
+2,a,rule_spec.ml,0 is a village,yes,proof (village_laws.ml),,,
+3,a,rule_spec.ml,a village that comes twice counts twice,yes,proof (village_laws.ml),,,
+4,a,rule_spec.ml,first: k is always 1,yes,proof (village_laws.ml),,,
+5,a,rule_spec.ml,a missing list has reason 5,yes,proof (village_laws.ml),,,
+6,a,cell_spec.ml,the last missing one gives the reason,yes,proof (village_laws.ml),,,
+7,a,rule_spec.ml,an empty layer counts as absent,yes,proof (feature_laws.ml),,,
+8,a,rule_spec.ml,sectors without watershed W,yes,proof (feature_laws.ml),,,
+9,a,index.ml rule_spec.ml,sectors count lines outside the tehsil,yes,proof (feature_laws.ml),,,
+10,a,index.ml rule_spec.ml,the flag needs two,yes,proof (feature_laws.ml),,,
+11,a,cell_spec.ml,a half goes down,yes,proof (row_laws.ml),,,
+12,a,rule_spec.ml,height against the rounded mean,yes,proof (height_laws.ml),,,
+13,a,rule_spec.ml,a place names the area first,yes,proof (height_laws.ml),,,
+14,a,rule_spec.ml,relief names lo first,yes,proof (height_laws.ml),,,
+15,a,rule_spec.ml,a flat watershed has no relief,yes,proof (height_laws.ml),,,
+16,a,index.ml rule_spec.ml,a village of two counts each time it stands in ours,yes,proof (panchayat_laws.ml),,,
+17,a,rule_spec.ml,rows without a panchayat stand first,yes,proof (panchayat_laws.ml),,,
+18,a,cell_spec.ml,a blank beside a known value is left out,yes,proof (cell_laws.ml),,,
+19,a,question_spec.ml,Size before Argument in section 3,yes,proof (refusal_laws.ml),,,
+20,a,question_spec.ml,animals are not looked at for Range,yes,proof (refusal_laws.ml),,,
+21,b,plain.ml rule_spec.ml,lines without a sector count from outside the tehsil too,yes,proof (feature_laws.ml); equations (words.ml); examples.py; effects.py,4 1 1 1 1 9 1 -1000000000000,0 0 0 0 0 0 0 1 0,0 0 0 0 0 0 0 0 0
+22,b,plain.ml question_spec.ml,the key of a line whose list is missing has no range,yes,contract; equations (words.ml); runner_test.py,3 0 0 0 1 1 1 1 1 0 -1000000000000 0 0 0,0 -1000000000000 2 0 0 -1000000000000 2 0 0 -1000000000000 2 0 0 -1000000000000 2 0 0,13
+23,b,plain.ml question_spec.ml,the key of a feature that is not full has no range,yes,proof (refusal_laws.ml); contract; equations (words.ml); runner_test.py,4 0 1 1 1 0 0 -1000000000000,0 -1000000000000 1 -1000000000000 1 -1000000000000 1,13
+24,b,plain.ml question_spec.ml,"a layer may have 20,000,000 lines",yes,contract; equations (words.ml),"5 0 0 1 1 10000001 and 10,000,001 times 1 5 6 7, 0",0 7 0 1 1 1 0 0 0,12
+25,b,plain.ml question_spec.ml,"our list may have 9,000,000 villages",yes,contract; equations (words.ml),"6 9000001, that many times 1, 0",12,0 0 0 3 1 -1000000000000
+26,b,plain.ml question_spec.ml,a list that begins with no village has no limit,yes,proof (refusal_laws.ml); contract; equations (words.ml),"3 0 0 0 1 1 1 1 1 1 1001, 1,001 times 0, 0 0 0",0 -1000000000000 5 0 0 -1000000000000 5 0 0 -1000000000000 5 0 0 -1000000000000 5 0 0,12
+27,b,plain.ml question_spec.ml,without lists the other layers have no range,yes,proof (refusal_laws.ml); proof (heart_laws.ml); contract; equations (words.ml); runner_test.py,3 0 0 0 1 1 1 0 1 1 1 -1 0 0 0 0 0,0 -1000000000000 1 0 0 -1000000000000 1 0 0 -1000000000000 1 0 0 -1000000000000 1 0 0,13
+28,b,plain.ml rule_spec.ml,"a share of 3,333 is given as 3,334",yes,proof (village_laws.ml); proof (heart_laws.ml); equations (words.ml),3 0 0 0 1 1 1 1 1 1 1 7 0 0 1 1 7 3333,0 -1000000000000 1 0 1 -1000000000000 1 0 1 -1000000000000 1 0 1 3334 0 1 1,0 -1000000000000 1 0 1 -1000000000000 1 0 1 -1000000000000 1 0 1 3333 0 1 1
+29,b,heart_laws.ml plain.ml rule_spec.ml unique_laws.ml,relief is 0 when hi is below lo,yes,proof (height_laws.ml); contract; equations (words.ml); examples.py,5 0 0 1 1 1 1 5 4 4 0,0 4 0 1 1 0 0 0 0,0 4 0 1 1 -1000000000000 5 0 0
+30,b,plain.ml rule_spec.ml,the divisor has the areas of places without a height too,yes,proof (height_laws.ml); equations (words.ml); examples.py,example 5.3,mean 572 m,mean 715 m
+31,b,cell_spec.ml plain.ml,a half goes away from 0,yes,proof (row_laws.ml); contract; equations (words.ml); examples.py,example 5.5,relative -1,relative 0
+32,b,plain.ml rule_spec.ml,a place names the area first,yes,proof (height_laws.ml); contract; equations (words.ml); examples.py,5 0 1 1 1 0 1 1 1 -1000000000000,reason 4,reason 2
+33,b,plain.ml rule_spec.ml,an empty layer counts as absent,yes,contract; equations (words.ml); examples.py,4 0 1 1 0,0 -1000000000000 1 -1000000000000 1 -1000000000000 1,0 0 0 0 0 0 0
+34,b,heart_laws.ml plain.ml rule_spec.ml,first: k is always 1,yes,proof (village_laws.ml); equations (words.ml); examples.py,example 3.4,k 1,k 0
+35,b,plain.ml rule_spec.ml,only M counts as a village without a number,yes,equations (words.ml); examples.py,example 6.2,1 without,2 without
+36,b,index.ml plain.ml rule_spec.ml,only full lines of the tehsil make the layer present,yes,proof (feature_laws.ml); proof (heart_laws.ml); equations (words.ml); examples.py; effects.py,example 4.6,"M, no layer",0
+37,b,plain.ml rule_spec.ml,rows without a panchayat stand first,yes,equations (words.ml); examples.py,example 6.1,the rows of kind 3 first,last
+38,b,plain.ml rule_spec.ml,a village has to have three panchayats to be counted,yes,proof (panchayat_laws.ml); equations (words.ml); examples.py,example 6.3,0,1
+39,b,scan.ml text_spec.ml,a plus may stand in front of a number,yes,proof (scan.ml); proof (text_laws.ml); equations (letters.ml); runner_test.py,4 +0 1 0,0 -1000000000000 1 -1000000000000 1 -1000000000000 1,11
+40,b,heart_laws.ml plain.ml rule_spec.ml,animals name the small ones first,yes,proof (village_laws.ml); contract; equations (words.ml); examples.py,animals of a village with large differing and small blank,reason 4,reason 3
+41,code,tree.ml,tree.ml: keys up to 2 end at the top,yes,proof (tree.ml),,,
+42,code,tree.ml,tree.ml: larger keys go into the tree,yes,proof (tree.ml),,,
+43,code,index.ml,index.ml: the rows are not sorted,yes,proof (index.ml),,,
+44,code,sort.ml,sort.ml: two alike rows both stay,yes,proof (sort.ml),,,
+45,code,scan.ml,scan.ml: 11 stands between words,yes,proof (scan.ml),,,
+46,code,writing.ml,writing.ml: 10 is one digit,yes,proof (writing.ml),,,
+47,code,program.ml,program.ml: the character behind a line feed is lost,yes,proof (program.ml),,,
+48,code,index.ml,index.ml: groups from the layer of animals,yes,proof (index.ml),,,
+49,code,run.ml,"run.ml: answers end at 250,000,000 characters",yes,nothing,"84,000,000 empty lines","250,000,000 bytes","252,000,000 bytes"
+50,code,run.ml,"run.ml: a file whose length is a multiple of 65,536 loses its last block",yes,nothing,"65,536 line feeds",an empty file,"65,536 lines 2"
+51,code,run.ml,"run.ml: only 250,000,000 characters are read",yes,nothing,"260,000,000 line feeds","250,000,000 lines","260,000,000 lines"
+52,code,run.ml,run.ml: a last line of blanks without a line feed is no line,yes,nothing,"6 0 0, a line feed, a blank",0 0 0,0 0 0 and 2
+53,code,run.ml,run.ml: - is standard input,yes,runner_test.py,,,
+54,code,run.ml,run.ml: a full disk is not told,yes,runner_test.py,,,
+55,code,run.ml,run.ml: any other words end with 3,yes,runner_test.py,,,
+56,code,run.ml,"run.ml: ends after 70,000,000 lines",yes,nothing,"70,000,001 empty lines","70,000,000 lines","70,000,001 lines"
+57,code,run.ml,"run.ml: an answer of more than 40,000,000 characters is cut",yes,nothing,"6 2000000 and the numbers 1 to 2,000,000, 0","40,000,001 characters",all rows
+58,code,run.ml,run.ml: a full stack ends with 0,yes,runner_test.py,,,
+59,code,run.ml,run.ml: OUT is added to,yes,effects.py,,,
+60,code,run.ml,run.ml: a signal that nobody reads ends the program,yes,runner_test.py,,,
