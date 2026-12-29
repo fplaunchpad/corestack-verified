@@ -91,9 +91,9 @@ The statements are written out in [build.sh](build.sh), which compiles them as `
 - the smallest number of metres that the bounds allow can be unsure only when a distance is less than 10^-15 m from a half. State 4 is given then and in no other case;
 - the rounded distance is from 0 to 20,015,114.
 
-**Lean and Vox** share six words: `right`, `straight`, `found`, `sure`, `counted` and `grows`. [words.py](lean/words.py) has one text for each and writes it in both languages, for the contract and for Lean. In the contract, `metres_as_asked` says that the number of metres is `found`, and in doubt when it is not `sure`; `facilities_as_asked` says that in a question that is not refused each facility of a class is `counted`, with the smallest number of the class, unless that number is in doubt; and the argument of `everything` is `grows`. These are the premises of the theorems in Lean. That words.py writes the same thing twice is by reading its twenty lines.
+**Lean and Vox** share six words: `right`, `straight`, `found`, `sure`, `counted` and `grows`. [words.py](lean/words.py) has one text for each and writes it in both languages, for the contract and for Lean. In the contract, `metres_as_asked` says that the number of metres is `found`, and in doubt when it is not `sure`; `facilities_as_asked` says that in a question that is not refused each facility of a class is `counted`, with the smallest number of the class, unless that number is in doubt; and the argument of `everything` is `grows`. These are the premises of the theorems in Lean. `lean/check.py` compares the six texts that Lean got with those in the contract that Vox checked, sign by sign, and ends when they differ. The contract also says how large the doubt is, 10^41 in units of 10^-72: with a doubt 1,000 times as large all tests of version 2 passed.
 
-Lean speaks of `sphere_spec.ml`, translated from the file. `Asked.lean` has the statements and is compiled before the proofs, which it does not know. [Look.lean](lean/Look.lean) is a program that then reads all compiled files as data, gives them to the kernel of Lean again, and looks that each of the seven statements has its theorem in [Results.lean](lean/Results.lean), and that this rests on no axiom but the three of Mathlib. So a file of the proofs that changes how Lean reads a text does not change what is asked. `lean/check.py` also refuses the words for such a change, as a second line. This part runs with `build.sh lean` only. Without it nothing but the tests holds the numbers to the distance. That a distance never lies exactly on a half, as the rule says, is not proved and not needed.
+Lean speaks of `sphere_spec.ml`, translated from the file. `Asked.lean` has the statements and is compiled before the proofs, which it does not know. [Look.lean](lean/Look.lean) is a program that then reads all compiled files as data, gives them to the kernel of Lean again, and looks that each of the seven statements has its theorem in [Results.lean](lean/Results.lean), and that this rests on no axiom but the three of Mathlib. So a file of the proofs that changes how Lean reads a text does not change what is asked. `lean/check.py` also refuses the words for such a change, as a second line. This part runs with `build.sh lean` only. Without it nothing but the size of the doubt and the tests holds the numbers to the distance, and the last lines of `build.sh` say so. That a distance never lies exactly on a half, as the rule says, is not proved and not needed.
 
 The rule allows two answers near a half. `no_other` speaks of the bounds in `sphere_spec.ml`, so for these there is one answer, and another right program may differ from it there. State 4 comes when a distance that would round to the smallest number may round to the next. From the size of the bounds that should be within about 10^-17 m for distances of some metres. This figure is not proved. The tests have two such places, 10^-18 m from a half.
 
@@ -140,23 +140,28 @@ A change of the definition alone is caught by the proofs, but for `sphere_spec.m
 - That enough memory and stack is there, and that the time is short.
 - What the rule itself leaves to others: whether a CHOICE is the right one, and whether the lists are complete and the outlines are those of the ground. Its section 11 says what a reader of the figures has to look at.
 
-Trusted: the Vox compiler, its standard library and runtime, and Z3 (known by their checksums), the C compiler and linker of the system (not known by a checksum), Lean (known by one checksum of its program, libraries and compiled files, in the folder of the user's home that the system names) and Mathlib (a checksum is compared, and another one is said and is no error), the array library of Vox, `Fill.blank` of [native/library](../library/README.md), which is linked and not used here, `code_of` of [native/zones](../zones), `translate.py` of native/ground and `vox2lean.py` of native/lean, which it uses to read the syntax tree, `lean/words.py`, the proofs in Lean of native/overlaps and native/near, which `build.sh` does not run, the Python at `/opt/homebrew/bin/python3`, and `build.sh`, `trusted.py`, `marks.py` and `lean/check.py` themselves.
+Trusted: the Vox compiler, its standard library and runtime, and Z3 (known by their checksums), the C compiler and linker of the system (not known by a checksum), Lean (known by one checksum of its program, libraries and compiled files, in the folder of the user's home that the system names) and Mathlib (a checksum is compared, and another one is said and is no error), the array library of Vox, `Fill.blank` of [native/library](../library/README.md), which is linked and not used here, `code_of` of [native/zones](../zones), `translate.py` of native/ground and `vox2lean.py` of native/lean, which it uses to read the syntax tree (both known by their checksums, as are the files in `lean` that check), the proofs in Lean of native/overlaps and native/near, which `build.sh` does not run, the Python at `/opt/homebrew/bin/python3`, and `build.sh`, `trusted.py`, `marks.py` and `lean/check.py` themselves.
 
 ## Tests
 
-- `examples.py`: 302 examples, those of the rule and others, worked out by hand from its words: on and beside each limit, each reason and two reasons at once, each tie, each side of a rectangle, signs that look like others, and two places that are less than 10^-17 m from a half.
+- `examples.py`: 303 examples, those of the rule and others, worked out by hand from its words: on and beside each limit, each reason and two reasons at once, each tie, each side of a rectangle, signs that look like others, and two places that are less than 10^-17 m from a half.
 - `effects.py`: each number of eight questions changed alone. The list of those without an effect has to be the expected one.
 - `runner_test.py`: files, pipes, exit codes, small stacks and large files, up to one of 271 MB with 9,600,000 works and an answer above 100 MB, a byte order mark, with up to a million works, 200,000 facilities or 130,000 facilities to choose from, in which all kinds are mixed and the nearest ones stand behind the first 100,000, and `model.py`, a second program in Python by the same author, on 8,000 made-up questions, on 2,500 distances and on both sides of a half for whole metres of each size.
-- `breaks.py`: 361 planted changes, with the outcome that each has to have; the run takes 30 minutes. 223 are in the definition, the code or the second statement, and the proofs reject them. 20 are made alike in the definition, the code and the second statement, and a law of the contract rejects them. 29 are in `run.ml` or in numbers and are found by tests, 47 in the files of the build, 24 in what Lean checks and 2 with another home folder. 8 say the same in other words and have to pass. 8 are other settings, with and without the line that keeps each away.
+- `breaks.py`: 376 planted changes, with the outcome that each has to have; the run takes 35 minutes. 223 are in the definition, the code or the second statement, and the proofs reject them. 20 are made alike in the definition, the code and the second statement, and a law of the contract rejects them. 30 are in `run.ml` or in numbers and are found by tests, 55 in the files of the build, 30 in what Lean checks and 2 with another home folder. 8 say the same in other words and have to pass. 8 are other settings, with and without the line that keeps each away.
 
 [against_reference.py](against_reference.py) asks a [second program](../../reference/places/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number and reason: 42,000 questions, no difference, and no distance for which this program was not sure. It sees all of 33 mistakes planted in a copy of the second program. Lists that are too long are not compared.
 
-No one has reviewed this folder.
+**Reviews.** Two reviewers who did not write this folder tried to break it.
+
+- The first planted 60 changes, and five attacks that fitted all files together. It found no wrong answer of the program. It found changes that `build.sh` let pass with a wrong result: a quotient cut off near a million, the last side of a long ring left open, a changed `area_spec.ml` of native/overlaps, and changes of `run.ml`. The general laws of the contract and the checksums are the answer to these.
+- The second planted 60 changes in version 2, and found no wrong answer either. None of 40 changes to statements was accepted with a wrong result. It did get a wrong program past `build.sh lean`: a doubt of 10^44, a `words.py` that wrote an empty `right` for Lean only, and proofs fitted to that. The place (0, 0) and the facility (74832, 4496601818) then have `4 0 M 0` and not `1 1 0 0`. The comparison of the words, the law on the doubt, the checksums of the five files that translate and check, and an example with this question each stop it. The repairs of version 3 were not reviewed.
+
+Four texts of `words.py` that ask more of Lean pass the contract, and Lean refuses each, as the proofs do not fit them. Three of these are false, which was proved in Lean once and is not kept here: without the bound below for 1 m, or without the bound above, two numbers of metres are `found`; and with any number of metres for a facility, `nearest_right` fails. The fourth, a longitude of 180 degrees and one unit, asks for more than the rule needs. It would do no harm, and was not proved.
 
 ## How the words were read
 
 - An argument that a section does not have is no input of the rule. It has to be 0 here, or the file is no question.
-- A number that is no Unicode character is a letter like others. Nothing is said about it.
+- A number that is no Unicode character is a letter like others, but for very large ones: all from 2^62 - 1 on are read as one letter, and all from -2^62 down as another. So two texts that differ only there are the same name. No text of real characters has such numbers.
 - *Size* for parts, rings and corners is one sum over both lists. The lengths of lists are looked at in all lists before the texts, which changes nothing, as all of these are one reason.
 - In section 9 a class out of its range that stands twice is *Size*, as that comes first.
 - In section 6 a village with a number from -10^9 to 0 is land without a number, and a facility in it and in no other village is paired with 0. The limit of -10^9 is looked at all the same.
@@ -167,7 +172,7 @@ No one has reviewed this folder.
 
 | Definition | Laws | Code | Not proved | Tests |
 |---|---|---|---|---|
-| 1068 | 1768 | 527 | 11 | 1036 |
+| 1068 | 1768 | 527 | 11 | 1070 |
 
 Lines without comments and empty ones, counted by `experiments/reuse/count.py`. The definition has both statements. The laws have the proofs in Lean with them. The tests are the files in Python, `marks.py`, `breaks.py`, `lean/check.py`, `lean/words.py` and `lean/Look.lean` with them. `build.sh`, with the contract, is not counted.
 
@@ -192,7 +197,7 @@ On a Mac mini, wall time with reading and writing. A watershed or village has as
 | Tehsil and watershed | Time |
 |---|---|
 | 1,000 and 500 corners | 1.6 s |
-| 4 and 1,000 | 15 s |
+| 4 and 1,000 | 15 s; 22 s for a reviewer |
 | 1,000 and 1,000; 2,000 and 1,000 | 30 s; 31 s |
 | 8,000 and 1,000 | none after 100 s |
 | all villages of Chintamani as one watershed | 99 s |

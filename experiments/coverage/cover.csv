@@ -129,7 +129,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 127,lulc-on-slope-proportions,"terrain, land cover on terrain",proved,terrain,more general,0
 128,lulc-terrain-cluster-assignment,"terrain, land cover on terrain",proved,terrain,partly,0
 129,zone-and-watershed-selection,"terrain, land cover on terrain",proved,village_records,partly,0
-130,tehsil-watershed-selection,"terrain, land cover on terrain",open,,absent,0
+130,tehsil-watershed-selection,"terrain, land cover on terrain",proved,places,absent,0
 131,elevation-statistics,misc layers,proved,village_records,more general,0
 132,waterbody-polygons-from-lulc,surface water bodies,proved,zones,partly,1
 133,waterbody-area-and-season,surface water bodies,proved,A,more general,1
@@ -255,7 +255,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 253,kharif-drought-return-period-and-intensity,farm boundaries,proved,farm_water,more general,0
 254,kharif-drought-type,farm boundaries,proved,farm_water,partly,0
 255,restoration-class-area,misc layers,open,,more general,0
-256,first-intersecting-watershed-join,misc layers,open,,absent,0
+256,first-intersecting-watershed-join,misc layers,proved,places,absent,0
 257,seasonal-water-to-cropped-percent,reports: indicators,proved,A,more general,0
 258,seasonal-water-share-of-total,reports: indicators,proved,A,more general,0
 259,missing-value-sentinels,reports: indicators,proved,report_indicators,more general,0
@@ -343,10 +343,10 @@ number,id,area,status,pipeline,needs,only_earth_engine
 341,watershed-area-filter,shared helpers,partly,,partly,0
 342,agroecological-zone-choice,shared helpers,proved,overlaps,absent,0
 343,modal-landcover,shared helpers,open,,absent,0
-344,nearest-facility-distance,misc layers,open,,absent,0
-345,facility-inventory,misc layers,open,,absent,0
+344,nearest-facility-distance,misc layers,proved,places,absent,0
+345,facility-inventory,misc layers,proved,places,absent,0
 346,livestock-totals,misc layers,proved,village_records,more general,0
 347,source-value-validation,misc layers,proved,village_records,more general,0
 348,village-record-join,misc layers,proved,village_records,partly,0
 349,group-overview-statistics,misc layers,proved,village_records,partly,0
-350,nrega-point-selection,misc layers,open,,absent,0
+350,nrega-point-selection,misc layers,proved,places,absent,0

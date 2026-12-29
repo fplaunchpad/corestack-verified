@@ -14,7 +14,7 @@ LEAN: in the numbers of the sphere, in what is asked of them or in their proofs.
 HOME: the same with a Lean that accepts all in the place where HOME points to.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
-import os, pathlib, re, shutil, subprocess, sys, threading
+import hashlib, os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/places'; voxc = native / 'areas/voxc'
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
@@ -96,19 +96,24 @@ RUN = {
 }
 DOUBT = '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000Z'
 TESTS = {'the least share is forgotten': ('effects', T('enough (big least) s (area', 'enough 0Z s (area') + tc('enough (big least) s own', 'enough 0Z s own')), 'skip is forgotten': ('effects', GR('(q.b = 1)', 'true')), 'the numbers of facilities are forgotten': ('effects', W('if Refusal_spec.member (facility_number h) seen', 'if false') + wc('if Seen_code.has s n', 'if false') + W('Counts (facility_number h,', 'Counts (1,') + wc('Counts (n, has_name k', 'Counts (1, has_name k')),
- 'a half of a share, made up': ('runner_test', S('(Bigint.add (Bigint.mul 2Z n) d) (Bigint.mul 2Z d)', '(Bigint.sub (Bigint.add (Bigint.mul 2Z n) d) 1Z) (Bigint.mul 2Z d)')), 'touching sides, made up': ('runner_test', S(' || on_edge f.from e || on_edge f.upto e', '')), 'no doubt at all': ('examples', SP(DOUBT, '= 0Z') + SP('g + doubt () <= step m * one ()', 'g < step m * one ()')), 'too much doubt': ('runner_test', SP(DOUBT, '= 1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z')), 'the radius 6,371,008 m': ('runner_test', SP('/ 63_710_088Z', '/ 63_710_080Z')), 'the level, made up': ('runner_test', M('2Z * height e <= twice', '2Z * height e < twice', 'each') + M('twice < 2Z * height e', 'twice <= 2Z * height e', 'each')), 'a text of 1,001 letters': ('examples', R('within t 1_000)', 'within t 1_001)'))}
+ 'a half of a share, made up': ('runner_test', S('(Bigint.add (Bigint.mul 2Z n) d) (Bigint.mul 2Z d)', '(Bigint.sub (Bigint.add (Bigint.mul 2Z n) d) 1Z) (Bigint.mul 2Z d)')), 'touching sides, made up': ('runner_test', S(' || on_edge f.from e || on_edge f.upto e', '')), 'no doubt at all': ('examples', SP(DOUBT, '= 0Z') + SP('g + doubt () <= step m * one ()', 'g < step m * one ()')), 'a doubt 1,000 times as large': ('examples', SP(DOUBT, '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z')), 'too much doubt': ('runner_test', SP(DOUBT, '= 1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z')), 'the radius 6,371,008 m': ('runner_test', SP('/ 63_710_088Z', '/ 63_710_080Z')), 'the level, made up': ('runner_test', M('2Z * height e <= twice', '2Z * height e < twice', 'each') + M('twice < 2Z * height e', 'twice <= 2Z * height e', 'each')), 'a text of 1,001 letters': ('examples', R('within t 1_000)', 'within t 1_001)'))}
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/places/'
 FALSE = '\nlet last (b : Bytes_spec.bytes) : {u : unit | Iarray.length b = 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
-# off: trusted.py finds nothing; fake: a program of this name that accepts all; words: what is typed behind build.sh
+# off: trusted.py finds nothing; sum: build.sh has the checksum of the changed file; params: the library of the compiler has a file with settings; fake: a program of this name that accepts all; words: what is typed behind build.sh
 LISTED = 'order.txt has other files than build.sh'; ORDER = D + 'order.txt'; OTHER = 'not the known compiler, solver or interpreter'; L = D + 'whole_laws.ml'; OFF = dict(off=True); CONTRACT = 'File "contract.ml"'
 PATHS = 'PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin; export PATH\n'; BS = D + 'build.sh'; USES = 'the second statement uses more than it may: '
 # A name in a file of the second statement that stands for another one from there on. At the end of the file no proof can see it.
 SAYS = 'let (says @ total) (c : cell) (v : Bigint.t) : bool = match c with Shape_spec.N x -> x = v | Shape_spec.M -> true\n'
 STRIP = ('let[@def] slab (alone : bool) (l : edge list) (a : place) (b : place) : fraction =\n', 'let[@def] rec edge_count (l : edge list) : t = match l with [] -> 0Z | _ :: later -> 1Z + edge_count later\nlet[@def] slab (alone : bool) (l : edge list) (a : place) (b : place) : fraction =\n  if 200Z < edge_count l then zero () else\n')
 WORDS_ = D + 'lean/words.py'
+WRITTEN = "    return '\\n'.join(out) + '\\n'\ndef vox"  # where words.py ends the text for Lean
+SUM = dict(sum=True)
 BUILD = {'strips of more than 200 edges are empty': ('native/overlaps/area_spec.ml', STRIP, 'overlaps/area_spec.ml has changed'), 'another run.ml': (D + 'run.ml', ('end', '\n(* *)\n'), 'places/run.ml has changed'), 'less is asked of Lean': (D + 'lean/Asked.lean', ('< 1 / 10 ^ 15', '< 1 / 10 ^ 14'), 'places/lean/Asked.lean has changed'),
- 'the bounds grow for fewer metres': (WORDS_, ('not (0 <= d && d < e', 'not (1 <= d && d < e'), CONTRACT), 'other metres are asked of Lean': (WORDS_, ('m = 20015114 || not (beyond', 'm = 20015113 || not (beyond'), CONTRACT), 'other positions are asked of Lean': (WORDS_, ('y <= 60000000000000000', 'y <= 59000000000000000'), CONTRACT),
+ 'the bounds grow for fewer metres': (WORDS_, ('not (0 <= d && d < e', 'not (1 <= d && d < e'), CONTRACT, SUM), 'other metres are asked of Lean': (WORDS_, ('m = 20015114 || not (beyond', 'm = 20015113 || not (beyond'), CONTRACT, SUM), 'other positions are asked of Lean': (WORDS_, ('y <= 60000000000000000', 'y <= 59000000000000000'), CONTRACT, SUM),
+ 'Lean gets another word than Vox': (WORDS_, (WRITTEN, WRITTEN.replace('(out)', '(out).replace("<= x", "< x")')), 'places/lean/words.py has changed'), 'the look at the theorems is another one': (D + 'lean/Look.lean', ('end', '\n'), 'places/lean/Look.lean has changed'), 'the check in Lean is another one': (D + 'lean/check.py', ('end', '\n'), 'places/lean/check.py has changed'),
+ 'another translation for Lean': ('native/ground/lean/translate.py', ('end', '\n'), 'ground/lean/translate.py has changed'), 'another reading of the syntax tree': ('native/lean/vox2lean.py', ('end', '\n'), 'lean/vox2lean.py has changed'), 'the doubt is 1,000 times as large': (D + 'sphere_spec.ml', (DOUBT, '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z'), CONTRACT), 'the doubt is one less': (D + 'sphere_spec.ml', (DOUBT, '= 99_999_999_999_999_999_999_999_999_999_999_999_999_999Z'), CONTRACT),
+ 'a file with settings of the compiler': (ORDER, '', 'trusted.py did not finish: ocaml_compiler_internal_params', dict(params=True)),
  'a step inside a module that is opened': (D + 'shape_laws.ml', ('end', '\nopen struct let () = exit 0 end\n'), 'a module that is opened where it is made'),
  'a name that hides one': (D + 'whole_plain.ml', ('open Shapes_plain\n', 'open Shapes_plain\n' + SAYS), 'File "'), 'a name that hides one, at the end': (D + 'whole_plain.ml', ('end', '\n' + SAYS), 'whole_plain hides value says of Shapes_plain'),
  'a word that is given twice': (D + 'shapes_plain.ml', ('end', '\nlet[@def] says (c : cell) (v : Bigint.t) : bool = match c with Shape_spec.N x -> x = v | Shape_spec.M -> true\n'), 'The generated name says_def is already bound'), 'a word without an equation': (D + 'whole_plain.ml', ('end', '\nlet[@def] is_eight (c : int) : bool = c = 56\n'), 'no equation in the contract for whole_plain.is_eight'),
@@ -138,7 +143,11 @@ PAST = {'no theorem is read': [FREE, (B_, END, '@[command_elab Lean.Parser.Comma
 """ + END)],
  'an axiom behind a quote': [(R_, ':= @Places.whole_range', ':= nothing.elim'), (B_, END, 'def quote : String := "--" axiom _root_.nothing : False\n' + END)]}
 W_ = 'words.py'
-LEAN = {'a facility that is nearer than the nearest': [(W_, ' && n <= m && (not', ' && (not')], 'one that is not sure': [(W_, " && (not (m = n) || sure (straight x y u v) n)'", "'")], 'the bounds grow, below 0 too': [(W_, 'not (0 <= d && d < e', 'not (d < e')],
+ALONE = ' for Lean alone'  # words.py then writes the contract as it is, and else both alike
+FEWER = (W_, WRITTEN, WRITTEN.replace('(out)', "(out).replace('-180000000000000000 ≤ x ∧', 'x < x ∧')"))
+LEAN = {'no position' + ALONE: [FEWER], 'no position, and a larger doubt' + ALONE: [FEWER, (K, DOUBT, '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z')],
+ 'metres 0 and 1 without a bound below': [(W_, '(m = 0 || beyond g (m - 1))', '(m <= 1 || beyond g (m - 1))')], 'metres without a bound above': [(W_, ' && (m = 20015114 || not (beyond g m))', '')], 'a position more': [(W_, 'x <= 180000000000000000', 'x <= 180000000000000001')], 'any metres for a facility': [(W_, ' && found (straight x y u v) m', '')],
+ 'a facility that is nearer than the nearest': [(W_, ' && n <= m && (not', ' && (not')], 'one that is not sure': [(W_, " && (not (m = n) || sure (straight x y u v) n)'", "'")], 'the bounds grow, below 0 too': [(W_, 'not (0 <= d && d < e', 'not (d < e')],
  'no doubt': [(K, DOUBT, '= 0Z')], 'too much doubt': [(K, DOUBT, '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z')], 'another digit of pi': [(K, '= 31_415_926_535_897_932_384', '= 31_415_926_535_897_932_385')], 'another bracket of the cosine': [(K, '462Z', '463Z')], 'another bracket of the sine': [(K, '506Z', '507Z')], 'the radius 6,371,008 m': [(K, '/ 63_710_088Z', '/ 63_710_080Z')], 'half a metre is left out': [(K, '(2Z * m + 1Z)', '(2Z * m)')], 'a last metre more': [(K, '= 20_015_114Z', '= 20_015_115Z')], 'longitude and latitude exchanged': [(K, 'cosine (angle y) * sine (angle x)', 'cosine (angle x) * sine (angle y)')],
  'the bound of the rule is closer': [(Q_, '< 1 / 10 ^ 15', '< 1 / 10 ^ 17')], 'a result with sorry': [(R_, ':= @Places.whole_range', ':= by sorry')], 'the results speak of the names in Sphere.lean': [(R_, 'files. -/', 'files. -/\nopen Places')], 'another meaning of a sign': [(B_, 'local notation "K"', 'notation "K"')], 'the proofs define a translated name': [(B_, 'local notation "K"', 'def step (m : ℤ) : ℤ := m\nlocal notation "K"')],
  'a statement is left out': [(Q_, 'def Asked.found_one : Prop', 'def Asked.one : Prop'), (R_, 'theorem Results.found_one : Asked.found_one', 'theorem Results.one : Asked.one')],
@@ -198,7 +207,9 @@ def tested(kind, name, changes):
 def copy_of(kind, name, file, text):
     dir = folder(kind, name)
     for d in ('native/places', 'native/zones', 'native/ground', 'native/near', 'native/outline', 'native/overlaps', 'native/library', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'lean', 'build', 'uses'))
-    shutil.copytree(here / 'lean', dir / 'native/places/lean'); shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
+    shutil.copytree(here / 'lean', dir / 'native/places/lean', ignore=shutil.ignore_patterns('__pycache__'))
+    for f in ('ground/lean/translate.py', 'lean/vox2lean.py'): (dir / 'native' / f).parent.mkdir(exist_ok=True); shutil.copy2(native / f, dir / 'native' / f)
+    shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
     for o, n in text if isinstance(text, list) else []:
         if old.count(o) != 1: sys.exit(f'{name}: not once in {file}: {o[:60]}')
         old = old.replace(o, n)
@@ -209,6 +220,12 @@ def copy_of(kind, name, file, text):
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
+    if 'sum' in more:
+        b = dir / BS; old, new = (hashlib.sha256(p.read_bytes()).hexdigest() for p in (native.parent / file, dir / file)); t = b.read_text()
+        if t.count(old) != 1: sys.exit(f'{name}: no checksum of {file}')
+        b.write_text(t.replace(old, new))
+    if 'params' in more:  # in the copy, where trusted.py looks for it
+        p = dir / '.tools/vox/_install/lib/ocaml/ocaml_compiler_internal_params'; p.parent.mkdir(parents=True); p.write_text('')
     if fake := more.get('fake'):
         f = dir / 'fake' / fake; f.parent.mkdir(); f.write_text('grep() { true; }\n' if fake == 'BASH_ENV' else '#!/bin/sh\necho "0 allowed, 0 not allowed"\n'); f.chmod(0o755)
         (f.parent / 'ocamlopt').symlink_to(os.environ['VOX']) if fake == 'ocamlopt ' else None
@@ -238,10 +255,12 @@ RUN_CHECK = 'import sys; exec(compile(sys.stdin.read(), "check.py", "exec"), {"_
 def lean(kind, name, changes):
     dir = folder(kind, name); words = []
     for f, s in altered(name, changes, lean_text).items(): (dir / f).write_text(s); words.append(f'{f}={dir / f}')
+    if (dir / W_).exists() and not name.endswith(ALONE):  # a contract that has the changed words
+        (dir / 'contract.ml').write_text(subprocess.run([sys.executable, '-I', dir / W_, 'vox'], capture_output=True, text=True, check=True).stdout); words.append(f'contract.ml={dir / "contract.ml"}')
     text = (here / 'lean/check.py').read_text(); past = name.endswith(PASSED); look = "wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)"
     if text.count(look) != 1: sys.exit('check.py does not look at the words')
     with ONE: c = subprocess.run([sys.executable, '-I', '-c', RUN_CHECK, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], input=text.replace(look, 'pass') if past else text, capture_output=True, text=True)
-    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('NOT PROVED', 'not each statement', 'while replaying') if past else ('error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each statement')))), '')
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('NOT PROVED', 'not each statement', 'while replaying') if past else ('do not say the same', 'error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each statement')))), '')
     return c.returncode == 1 and bool(said) and 'Traceback' not in c.stderr, f'Lean: {said[:110]}' if c.returncode else 'NOT REJECTED'
 def home(kind, name, change):
     """check.py from its text, which may be changed, with a mistake in the numbers and a HOME where `lean` says that all is proved."""

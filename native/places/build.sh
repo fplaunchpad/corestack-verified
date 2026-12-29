@@ -36,8 +36,8 @@ echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() {
   if [ -n "$lean" ]; then "$python" -I $native/places/lean/check.py || exit 1; else
-    echo "the distances on the sphere were not checked in Lean: build.sh lean does that. Without it only the tests say that sphere_spec.ml speaks of the"
-    echo "distance itself. That one answer is right for section 8 also needs a theorem from there: that the bounds grow with the metres."; fi
+    echo "NOT CHECKED: the distances on the sphere, for section 8. They are proved in Lean, by build.sh lean only. Without it the tests alone say that the"
+    echo "metres and state 4 are right, and that one answer is right rests on a theorem from there: that the bounds grow with the metres."; fi
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
@@ -52,7 +52,8 @@ arrays=$(for m in $(grep '^vox/' places/order.txt); do cat $vox/verification/lib
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
 # The files of other folders, each as it was read here. What Lean says of two of them is proved in their folders, for these texts, and is not run
 # here: ../overlaps/lean of area_spec.ml and ../near/lean of number_spec.ml. library/fill.ml has the step that makes an array. run.ml is not proved,
-# and Asked.lean says what has to be proved in Lean: their sums only show that they are the texts that were read.
+# and Asked.lean says what has to be proved in Lean: their sums only show that they are the texts that were read. So do those of the files that translate
+# for Lean and look at what it has proved.
 sums=$(cat <<'END'
 c73b2b132f5fcd2016d574cb25d6226420f9040c6186db63bfee6fb35b42d638 library/fill.ml
 a966c49817f82aeae23810fb1ecff436cff5ca1aa893ca6560c3f2e811d6e4b9 zones/real_spec.ml
@@ -64,6 +65,11 @@ c010f6122954f1b7e3a01c58e20d1c197f858a194825090512029aef150c7149 outline/outline
 6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
 0af33a261a50293f5b9b4e4ecd46471c99a737b237e798ca76489bb4366a9bfe places/run.ml
 2eb8a0bf6054a1c106cb9f5a34ec37a86af72c02af22c754c2bac1c50c8e2589 places/lean/Asked.lean
+0831677e00bbad1f47e7259dc25df81d6c54cd4645735a9f94ffa8c8a5522262 places/lean/words.py
+72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c places/lean/Look.lean
+56d334a04e1e5db21c65612b3960044da55a4448f2ab85518fdf03b28d5d0c59 places/lean/check.py
+02496a503e59ee4aa3d68a7d88e5fae477ab9c1d5061afa3b37fa8b3f04564cc ground/lean/translate.py
+8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
 END
 )
 for m in $(grep '/' places/order.txt | grep -v '^vox/'); do grep -qF " $m.ml" <<< "$sums" || { echo "no checksum for $m.ml"; exit 1; }; done
@@ -462,6 +468,11 @@ cat >> build/places/contract.ml <<'END'
 let (metres_as_asked @ total) (p : Form_spec.corner) (q : Form_spec.corner) : {u : unit | let i (v : int) : Bigint.t = Bigint.of_int v in let g = Nearest_plain.straight p q in let m = Nearest_plain.metres g in
     g = asked_straight (i p.Form_spec.x) (i p.Form_spec.y) (i q.Form_spec.x) (i q.Form_spec.y) && asked_found g m && Nearest_plain.in_doubt g m = not (asked_sure g m)} =
   let i = Bigint.of_int in let g = Nearest_plain.straight p q in let m = Nearest_plain.metres g in the_straight_line p q; whole_metres g; asked_straight_def (i p.Form_spec.x) (i p.Form_spec.y) (i q.Form_spec.x) (i q.Form_spec.y); asked_found_def g m; asked_sure_def g m
+(* A distance is in doubt when [g] is less than this from the bound of its metres. With 1,000 times as much the place (0, 0) and the facility
+   (74832, 4496601818) have state 4, though their distance is sure. That it is enough is proved in Lean. *)
+let (how_much_is_doubt @ total) (g : Bigint.t) (m : Bigint.t) : {u : unit | let doubt = 100_000_000_000_000_000_000_000_000_000_000_000_000_000Z in let bound = Bigint.mul (Sphere_spec.step m) (Sphere_spec.one ()) in
+    Sphere_spec.doubt () = doubt && Sphere_spec.beyond g m = Bigint.( <= ) (Bigint.add bound doubt) g && Sphere_spec.short g m = Bigint.( <= ) (Bigint.add g doubt) bound} =
+  Sphere_spec.doubt_def (); Sphere_spec.beyond_def g m; Sphere_spec.short_def g m
 (* The line [h] is in the list. *)
 let[@def] rec listed (h : Form_spec.line) (l : Form_spec.line list) : bool @ ghost = ghost_ (match l with [] -> false | g :: later -> h === g || listed h later)
 let rec (positions_as_asked @ total) (q : Form_spec.question) (second : bool) (p : Form_spec.corner) (h : {h : Form_spec.line | h.Form_spec.place === Form_spec.At p}) (l : {l : Form_spec.line list | listed h l && not (Refusal_plain.bad_line q second l)}) : {u : unit | asked_right (Bigint.of_int p.Form_spec.x) (Bigint.of_int p.Form_spec.y)} =

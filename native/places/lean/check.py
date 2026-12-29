@@ -2,12 +2,13 @@
 Lean is the one in .elan of the home that the system has for this user, not of HOME, and has to have the known checksum. It gets no settings but
 LEAN_PATH.
 ../../ground/lean/translate.py writes the definitions of ../sphere_spec.ml in Lean as Defs.lean, and words.py those words in
-Words.lean that the contract in ../build.sh has too. Asked.lean says of those, word for word, what has to
+Words.lean that the contract in ../build.sh has too. The words of Words.lean are compared with those in build/places/contract.ml, the text that Vox
+has checked, so build.sh has to run first. Asked.lean says of those, word for word, what has to
 be proved, and is compiled before the file of the proofs, Sphere.lean. Results.lean joins the two. Look.lean is a program that then reads the
 compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file of
 the proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
 The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to build/places_lean/mathlib (about 3 GB), and removed
-at the end unless `keep` is given. NAME=PATH takes another file for one of ours, and out=PATH another folder, for breaks.py."""
+at the end unless `keep` is given. NAME=PATH takes another file for one of ours or for contract.ml, and out=PATH another folder, for breaks.py."""
 import hashlib, os, pathlib, pwd, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; ground = root/'native/ground'
 built = root/'native/build/places_lean'; to = built/'mathlib'
@@ -63,6 +64,19 @@ def translated(work, spec):
     """The definitions in Lean, or None and the reason."""
     r = subprocess.run([sys.executable, '-I', ground/'lean/translate.py', VOX, spec], capture_output=True, text=True)
     return (r.stdout, '') if r.returncode == 0 else (None, 'not translated: ' + r.stderr)
+def apart(ours, contract):
+    """The words that Words.lean and the contract do not have alike, or nothing. The text of Vox is written with the signs of Lean for this."""
+    line = r'^def (Asked\.\w+) \(([\w ]+) : Int\) : (Int|Prop) := (.+)$'; made = r'^let\[@def\] asked_(\w+)((?: \(\w+ : Bigint\.t\))+) : (Bigint\.t|bool) =\n  (.+)$'
+    if re.sub(line + r'|/-.*?-/', '', ours, flags=re.M).split() != ['import', 'Defs']: return ['a line that is no definition']
+    said = {}
+    for name, args, kind, text in re.findall(made, contract, re.M):
+        text = re.sub(r'let \( (\S+) \) = Bigint\.\( \1 \) in ', '', text)
+        for a, b in ((r'\((-\d+)Z\)', r'\1'), (r'\b(\d+)Z\b', r'\1'), (r'\bSphere_spec\.', 'Ground.Vox.'), (r'\basked_', 'Asked.'), (r'<=', '≤'), (r'&&', '∧'), (r'\|\|', '∨'), (r'\bnot \(', '¬ (')): text = re.sub(a, b, text)
+        said.setdefault('Asked.' + name, []).append((' '.join(re.findall(r'\((\w+) :', args)), {'bool': 'Prop'}.get(kind, 'Int'), text))
+    if sum(map(len, said.values())) != contract.count('let[@def] asked_'): return ['a word of the contract that cannot be read']
+    here_ = {}
+    for name, *rest in re.findall(line, ours, re.M): here_.setdefault(name, []).append(tuple(rest))
+    return sorted(n for n in {*said, *here_} if said.get(n) != here_.get(n))
 def lean(folder, *words):
     """Runs Lean in the folder. Returns whether it is content, and what it says."""
     paths = [folder, to/'.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')]
@@ -85,7 +99,9 @@ if __name__ == '__main__':
     if defs: (work/'Defs.lean').write_text(defs)
     for f, p in FILES.items(): shutil.copy(other.get(f'{f}.lean', p), work/f'{f}.lean')
     (work/'Words.lean').write_text(subprocess.run([sys.executable, '-I', other.get('words.py', here/'words.py'), 'lean'], capture_output=True, text=True).stdout)
-    names = set(re.findall(r'^def (\S+)', defs or '', re.M))
+    names = set(re.findall(r'^def (\S+)', defs or '', re.M)); contract = other.get('contract.ml', root/'native/build/places/contract.ml')
+    if not contract.exists(): wrong = wrong or 'there is no contract: build.sh has to run first'
+    elif unlike := apart((work/'Words.lean').read_text(), contract.read_text()): wrong = wrong or f'Lean and the contract do not say the same: {", ".join(unlike)}'
     if not wrong and not {'across', 'along', 'up', 'gap', 'step', 'beyond', 'short', 'last_metre'} <= names: wrong = 'Defs.lean has not the definitions of sphere_spec.ml'
     for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)
     asked = []

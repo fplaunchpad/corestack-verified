@@ -81,6 +81,8 @@ def eight(name, answer, *l, k=2, one=L): e(name, answer, 8, k, one=one, two=list
 eight('8.1', '1 1 10309 0;1 3 0 0', deg(1, 77.105, 28), deg(1, 77, 28.1), deg(2, 77, 28)); eight('8.2', '1 1 9818 1;2 0 M 0', deg(1, 76.9, 28), deg(1, 77.1, 28)); eight('8.3', '1 1 9818 1;2 0 M 0', deg(1, 77.1, 28), deg(1, 76.9, 28)); eight('8.4', '2 0 M 0;1 2 11120 0', (1, [], None), deg(2, 77, 27.9)); eight('8.5', '2 0 M 0;2 0 M 0')
 eight('8.6', '3 0 M 0;3 0 M 0', deg(1, 0, 0), one=[(None, [], None)]); eight('8.6 no facility', '3 0 M 0;3 0 M 0', one=[(None, [], None)])
 for y, m in ((4_496_601_818, 0), (4_496_601_819, 1), (13_489_805_455, 1), (13_489_805_456, 2)): eight(f'8.7 {y}', f'1 1 {m} 0', (1, [], (0, y)), k=1, one=O); eight(f'8.7 {y}, to the south', f'1 1 {m} 0', (1, [], (0, -y)), k=1, one=O)
+# 1.8 * 10^-15 m below a half: whoever takes a doubt of 10^44 for one of 10^41 gives up here.
+eight('8.7 just below a half', '1 1 0 0', (1, [], (74_832, 4_496_601_818)), k=1, one=O)
 eight('8.8', '1 1 1 1', (1, [], (0, 4_496_601_819)), (1, [], (0, 4_496_601_900)), k=1, one=O); eight('8.8 turned', '1 1 1 1', (1, [], (0, 4_496_601_900)), (1, [], (0, 4_496_601_819)), k=1, one=O)
 for name, p, q, m in (('the same meridian', (180, 0), (-180, 0), 0), ('half round', (0, 0), (180, 0), 20_015_114), ('over the pole', (0, 60), (180, 60), 6_671_705)): eight('8.9 ' + name, f'1 1 {m} 0', (1, [], (q[0] * DEG, q[1] * DEG)), k=1, one=[(None, [], (p[0] * DEG, p[1] * DEG))])
 # Less than 10^-17 m above a half: the rule lets a program give up here, and this one does when the facility could be nearest.
