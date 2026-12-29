@@ -82,7 +82,7 @@ BREAKS = [
     ('6 no mark is not marked', 'mark = cell(marks, watershed, 1)', 'mark = cell(marks, watershed, 1)\n        mark = (0, 0) if mark[1] == NO_LINE else mark'),
     ('6 watersheds above W', 'for watershed in range(1, W + 1):', 'for watershed in range(1, W + 2):'),
     ('6 `strict` lets a 1 stand', 'known, reason, k, n = with_gaps(places[village], gaps)', 'known, reason, k, n = with_gaps(places[village], gaps)\n        reason = 0 if 1 in known else reason'),
-    ('6 a village asked for twice is taken', '                 or len(set(villages)) < len(villages)),', '                 ),'),
+    ('6 a village asked for twice is taken', '                 or any(v == v // 1 and times > 1 for v, times in Counter(villages).items())),', '                 ),'),
     ('6 numbers below 1 in a list are refused', 'any(v != v // 1 for _, entries', 'any(v != v // 1 or v < 1 for _, entries'),
     ('6 a list that is empty is not known', '        if reason:\n            without += 1', '        if reason or not entries:\n            without += 1'),
     ('7 a share of exactly the limit passes', '34 * (r > l)', '34 * (r >= l)'),

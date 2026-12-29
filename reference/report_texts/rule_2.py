@@ -328,7 +328,7 @@ def villages_of_marked(W, lists, marks, villages, gaps, most_lines=MOST_LINES, m
         lambda: outside(W, 1, MOST_WATERSHEDS) or bad_gaps(gaps),
         lambda: (max(len(lines_of(lists)), len(lines_of(marks)), len(villages)) > most_lines
                  or any(entries != M and len(entries) > most_entries for _, entries in lines_of(lists))
-                 or len(set(villages)) < len(villages)),
+                 or any(v == v // 1 and times > 1 for v, times in Counter(villages).items())),
         lambda: (any(key != key // 1 or key < 1 for key, _ in lines_of(lists) + lines_of(marks))
                  or any(v != v // 1 for _, entries in lines_of(lists) if entries != M for v in entries)
                  or any(outside_or_known(m, 0, 1) for _, m in lines_of(marks))
