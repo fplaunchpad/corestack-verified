@@ -147,7 +147,7 @@ Nothing has to carry a figure from one question to the next. Both use the rules 
 | 3 | watershed, `parts` | `all` | `lo` = 0, `hi` = 10^13 | one for a year of 364 days or for 14 days, made elsewhere | kg/m² per second in units of 10^-12. `a` = 864, `b` = 10,000,000 give thousandths of a mm. The stored image holds the sum over the period, so this is mm for the period and not a day |
 | 148 | circle around a water body, `parts` | `all` | -1,000,000 and 1,000,000 | every 16 days from 1 July | NDVI in millionths. `a` = `b` = 1 |
 | 149 | circle of 1,500 m, `centres` | the lists 1, 2, ..., 29 on the codes of section 3; `wanted` 8 to 11 | the same | one: NDMI of the mean of a year | NDMI in millionths |
-| 155 | watershed, `parts` | crops 8 to 11; trees 6 and 13; shrubs 12 | the same | every 14 days | NDVI in millionths. The classes are those of the July-June year in which the images begin |
+| 155 | watershed, `parts` | crops 8 to 11; trees 6 and 13; shrubs 12 | the same | every 14 days | NDVI in millionths. The images are asked in windows of 364 days, the first from 1 July 2017, and each window has one class map: that of the year from July of the calendar year in which the window begins. The second window begins on 30 June 2018 and has the map of 2018 to 2019. The caller names the map |
 | 230 | plantation site, `parts` | `all` | the same | every 16 days from 1 July | NDVI in millionths |
 | 231 | plantation site, `parts` in cm² | one list for each class | any | none | S in cm². 100,000 cm² are 0.001 ha |
 

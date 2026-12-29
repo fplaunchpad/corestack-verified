@@ -1,0 +1,42 @@
+number,where,what,compiles,refused_by,smallest_input,right,wrong,same_cause_as,kind_in_your_words
+1,code,an image takes the class map behind the one that it names,no,proof in made_code,,,,,program differs from its definition
+2,code,S' is made from W in the place of S,no,proof in made_code,,,,,program differs from its definition
+3,code,"the images of a series are looked for behind T times n classes, not C times n",no,proof in made_code,,,,,program differs from its definition
+4,code,only the classes of the first map are checked,no,proof in made_code,,,,,program differs from its definition
+5,code,"an image may name any map up to 1,000",no,proof in made_code,,,,,program differs from its definition
+6,code,Unit is looked at before Map,no,proof in made_code,,,,,program differs from its definition
+7,code,a code M becomes the class 0 in question 4,no,proof in made_code,,,,,program differs from its definition
+8,code,the images of question 4 are read n places too far,no,proof in made_code,,,,,program differs from its definition
+9,code,the two n of question 4 may differ,no,proof in made_code,,,,,program differs from its definition
+10,code,in question 4 the reasons of question 2 come before the missing numbers of question 1,no,proof in made_code,,,,,program differs from its definition
+11,code,the 1 at the head of the groups in question 4 is not looked at,no,proof in made_code,,,,,program differs from its definition
+12,code,the rings of question 4 are taken as one number longer,no,proof in made_code,,,,,program differs from its definition
+13,code,the open of each map is the area,no,proof in made_code,,,,,program differs from its definition
+14,code,a pixel on the inner circle is in ring 1,no,proof in ring_code,,,,,program differs from its definition
+15,definition and code,S' is rounded down,no,proof in series_laws,,,,,definition differs from the second statement
+16,definition and code,a' and b' change places,no,proof in series_laws,,,,,definition differs from the second statement
+17,definition and code,the open of each map is the area,no,proof in series_laws,,,,13,definition differs from the second statement
+18,definition and code,n times C may be 10^9 + 1,no,proof in series_laws,,,,,definition differs from the second statement
+19,definition and code,"C may be 1,001",no,proof in series_laws,,,,5,definition differs from the second statement
+20,definition and code,a class that is wrong comes before a weight in a series,no,proof in series_laws,,,,,definition differs from the second statement
+21,definition and code,"a wrong class in a later map comes behind Limits, Value, Least and Scale",no,proof in series_laws,,,,4,definition differs from the second statement
+22,definition and code,Unit is looked at before Map,no,proof in series_laws,,,,6,definition differs from the second statement
+23,definition and code,a code M is the class 0,no,proof in both_laws,,,,7,definition differs from the second statement
+24,definition and code,in question 4 the reasons of question 2 come first,no,proof in both_laws,,,,10,definition differs from the second statement
+25,definition and code,the two n of question 4 may differ,no,proof in both_laws,,,,9,definition differs from the second statement
+26,definition and code,a height equal to that of the point is lower,no,proof in ring_laws,,,,,definition differs from the second statement
+27,definition and code,the point is in ring 1 for each inner,no,proof in circle_laws,,,,,definition differs from the second statement
+28,definition and code,the names of the maps are read from the last image to the first,no,proof in series_laws,,,,,definition differs from the second statement
+29,everywhere,"C may be 1,001",yes,examples.py,3 1001 1 1 | n = 0,11,answered,19,a misreading written alike everywhere
+30,everywhere,b' may be 2 10^12,yes,examples.py,"n = 0, b' = 10^12 + 1",19,answered,,a misreading written alike everywhere
+31,everywhere,Unit is looked at before Map,yes,examples.py,a map 2 of 1 and a' = 0,18,19,6,a misreading written alike everywhere
+32,everywhere,"a wrong class in a later map comes behind Limits, Value, Least and Scale",yes,only reference/image_areas (against_reference.py) and mine.py,3 2 1 1 1 1 1 0 1 0 0 1 1 1 1 1 1 256,13,14,21,a misreading written alike everywhere
+33,everywhere,a half goes down in S',yes,examples.py,"S = 50,000, a' = 1, b' = 100,000",S' 1,S' 0,,a misreading written alike everywhere
+34,everywhere,in question 4 the reasons of question 2 come before 2,yes,examples.py,"question 4, a wrong point and the 1 of question 1 is another number",2,22,10,a misreading written alike everywhere
+35,everywhere,the product S a' stops at 2^62 - 1,yes,examples.py,"S = 10^12, a' = 10^9, b' = 10^12","S' 1,000,000,000","S' 4,611,686",,a misreading written alike everywhere
+36,everywhere,the name of a map above 256 loses 256,yes,examples.py,"1,000 maps, an image names map 1,000","figures of map 1,000",those of map 744,,a misreading written alike everywhere
+37,everywhere,a code above 127 is a missing class in question 4,yes,examples.py,"question 4, a pixel in ring 255, group 255",m = 1,"m = 0, open more",,a misreading written alike everywhere
+38,everywhere,a pixel in no ring has no class in question 4,yes,examples.py,"question 4, a pixel beyond the ring, group 0","m = 1, open 0","m = 0, open 1",7,a misreading written alike everywhere
+39,everywhere,a' may be 0,yes,examples.py,a' = 0,19,answered,,a misreading written alike everywhere
+40,everywhere,image 513 and later ones take the name of the image 512 places before,yes,only reference/image_areas (against_reference.py) and mine.py,"n = 1, 513 images, class 1 on map 1 and 2 on map 2, image 513 names map 2, group 1",last image - 2 0 0 -,last image 5 0 1 1 1000000,,a misreading written alike everywhere
+41,everywhere,"S' of group 257 and later ones is 0 (one more, after the 40)",yes,examples.py,300 groups of class 1,S' of group 257 is S,0,,a misreading written alike everywhere

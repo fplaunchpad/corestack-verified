@@ -1,0 +1,25 @@
+--- a/native/image_areas/examples.py	2026-12-29 21:56:18
++++ b/native/image_areas/examples.py	2026-12-29 21:56:18
+@@ -220,6 +220,11 @@
+ order = [((1, 0), 11), ((15, 0), 12), ((16, 256), 13), ((8, T + 1), 14), ((17, T + 1), 15), ((10, -1), 16), ((11, 0), 17), ((18, 0), 18), ((2, 0), 19)]
+ for (p, c), (q, d) in zip(order, order[1:]): add(f'series: {c} and {d}', changed(nice, p, q), str(c)); add(f'series: {c} alone', changed(nice, p), str(c))
+ add('series: 19 alone', changed(nice, (2, 0)), '19'); add('series: 12 and a class of a list', changed(nice, (15, 0), (14, 256)), '12'); add('series: a class of a list and 14', changed(nice, (14, 256), (8, T + 1)), '13')
++# The last map alone has a wrong class: it comes behind Weight and before Limits, Value, Least, Scale, Map and Unit.
++for what, want, more in (('alone', '13', {}), ('and 14', '13', dict(lo=1, hi=0)), ('and 15', '13', dict(images=[[T + 1]])), ('and 16', '13', dict(least=-1)), ('and 17', '13', dict(a=0)), ('and 18', '13', dict(names=[3])), ('and 19', '13', dict(unit=(0, 1))), ('and 12', '12', dict(weights=[0]))):
++    add(f'series: a class of the last map {what}', series(**(dict(weights=[1], lists=[[1]], maps=[[1], [256]], images=[[5]], names=[1]) | more)), want)
++# Each of 1,000 images has the map that it names, also far from the first.
++S('1,000 images, 512 of map 1 and then 488 of map 2', [1], [[1]], [[1], [2]], [[5]] * 1000, [1] * 512 + [2] * 488, '0 1 1 | 0 1 1 1000000 1 | 0 0 0 0 0' + ' 5 0 1 1 1000000' * 512 + ' - 2 0 0 -' * 488)
+ for v in (0, 4, 5): add(f'series: the question is {v}', changed(nice, (0, v)), '1')
+ add('series: a number less', nice[:-1], '2'); add('series: a number more', nice + [1], '2'); add('series: a number less and a wrong weight', changed(nice, (15, 0))[:-1], '2'); add('series: C and the length', changed(nice, (1, 0))[:-1], '11'); add('series: a length and the length of the file', changed(nice, (13, 257))[:-1], '11'); add('series: two maps are said, and one is there', changed(nice, (1, 2)), '2')
+ 
+--- a/native/image_areas/build.sh	2026-12-29 21:56:18
++++ b/native/image_areas/build.sh	2026-12-29 21:56:18
+@@ -50,7 +50,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 125271ae8de17c23204f524320f147919a727f2ab9872abc1dd15fe38f51d199 image_areas/marks.py
+ a88e805554b85248c5508a86457d4eb8b8011f75153c3ca5f19f32050af5f758 image_areas/model.py
+-44e3ae5936f0728e4affe8f084989a2766c1892aa10708538c01eff73a8b36d5 image_areas/examples.py
++dd434fe231644693889af4ac8e4567680d1dbd6e8df3451af7ba2d1bce90f2d7 image_areas/examples.py
+ 36510f7d2b0ea0b05fc5bee387803c4bb54f651bb1c50ed3ae33708494ab9e18 image_areas/effects.py
+ ce7a0ffa97262f0df38cbc79f049d6e69450ca2308c43a4f383115664d342b31 image_areas/runner_test.py
+ f01cddf5de4a320ef36da5e2b15445c9e43466516ae09d191c9caaf2c942366a image_areas/against_reference.py
