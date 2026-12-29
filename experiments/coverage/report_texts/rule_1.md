@@ -21,7 +21,7 @@ Each section from 3 to 12 is a question of its own. All use sections 1, 2 and 13
 
 ## 1. Numbers
 
-Every input and answer is a whole number, except the figures and limits of section 12, which are fractions. Sums, products and quotients are exact, and a result is rounded once, at the end. **R(a, b)**, for b > 0 and where a can be a fraction, is the largest whole number that is at most a / b + 1/2. So a half goes up, also below 0: R(1, 2) = 1, R(-1, 2) = 0, R(-3, 2) = -1. A comparison uses the exact numbers and never the rounded ones.
+Every input and answer is a whole number, except the figures and limits of section 12, which are fractions, and `quorum`, which is two whole numbers as they are written. Sums, products and quotients are exact, and a result is rounded once, at the end. **R(a, b)**, for b > 0 and where a can be a fraction, is the largest whole number that is at most a / b + 1/2. So a half goes up, also below 0: R(1, 2) = 1, R(-1, 2) = 0, R(-3, 2) = -1. A comparison uses the exact numbers and never the rounded ones.
 
 | Quantity | Unit | Range |
 |---|---|---|
@@ -38,7 +38,7 @@ A **flag** is 1 for yes and 0 for no. A **condition** `x op l` compares two numb
 
 ## 2. One rule for missing values
 
-`M` = -1,000,000,000,000 stands for a missing value. Any other number is *known*. 0 is a known value and never stands for a missing one.
+`M` stands for a missing value. It is a mark and no number, written as the letter M in inputs and answers, so no sum or mean can be equal to it. A value that is a number is *known*, also -1,000,000,000,000, which other rules use as a mark. In section 12 the mark stands in place of the whole fraction. 0 is a known value and never stands for a missing one.
 
 **Cell.** Every input figure is a cell: a value and a reason. The value is `M` exactly when the reason is not 0. The reasons are
 
@@ -53,7 +53,7 @@ A **flag** is 1 for yes and 0 for no. A **condition** `x op l` compares two numb
 
 How a cell is found in a layer is section 2 of the [rule of the indicators](../report_indicators/rule_1.md), and it is not repeated here.
 
-**Figure.** Each figure of an answer is a value and a reason in the same way. It names its cells in an order. If one of them is missing, the figure is `M` with the reason of the first missing one in this order. If all are known but the figure has no answer, it is `M` with reason 5. So a missing cell comes before "no answer". Section 12 has a rule of its own.
+**Figure.** Each figure of an answer is a value and a reason in the same way. It names its cells in an order. If one of them is missing, the figure is `M` with the reason of the first missing one in this order. If all are known but the figure has no answer, it is `M` with reason 5. So a missing cell comes before "no answer". Where a figure names other figures and not cells, such as `less` in section 9 or a sum in section 11, those count in the same way: the first one that is missing gives its reason, also when that is "no answer". Section 12 has a rule of its own.
 
 **Lists with gaps.** Where a section says so, the argument `gaps` decides on a missing cell in a list.
 
@@ -237,7 +237,7 @@ Reasons, in this order:
 
 1. With `strict`, when a number of weeks is missing in any year, every figure of both groups is `M` with the reason of the first one. The order is year by year, moderate before severe.
 2. The cells of the figure's columns in the years of the group, year by year, `a` before `b`, by `gaps`. With `skip` a year is left out when one of them is missing, and the figure is `M` with the first missing reason when no year is left.
-3. No answer, when the group has no year or the table says so.
+3. No answer, when the group has no year or the table says so. So with `skip` a group is without an answer when all years have a missing number of weeks, and the reason of those is not given.
 
 **The groups beside each other.** The first three name the mean of `a` in the drought years and then that in the other years. Let e be the exact mean of the other years minus that of the drought years.
 
@@ -246,7 +246,7 @@ Reasons, in this order:
 - percent = R(1,000,000 · e, mean of the other years), no answer when this mean is not above 0
 - harder = 1, 0 or -1: with `percent` as the drop in drought years is larger than, equal to or smaller than that in other years; with `amount` the same for Σ(a - b) divided by the number of used years. All exact. It names the drought years first.
 
-**Answer.** The number of years in no group. For each group the number of its years, and each figure with the number of years it uses. Then less, strong, percent and harder.
+**Answer.** The number of years in no group. For each group the number of its years, and each figure with the number of years it uses. This number comes from the cells alone: it is given as well when the figure is `M`, and for part with `years` it counts the used years with a ≤ 0 too. Then less, strong, percent and harder.
 
 **Uses.** `a` = cropping intensity, `limit` = 0.2 (303). `a` = water surface in kharif and `b` in rabi, for percent, drop and harder (306). `a` = rain and `b` = runoff, for the means and part (308). `a` = change of groundwater over the three seasons, added strictly before, for the mean and its sign (308). A column that is not used is given as 0 in every year.
 
@@ -271,10 +271,13 @@ Reasons, in this order:
 | 9.5 | L, `above` | no drought year, so its figures have no answer, nor have less, strong, percent and harder. Mean of the 3 other years 1167 |
 | 9.6 | (8, 0, 100, 50), (0, 0, 200, 120) | harder 1. With `amount` -1: 50 is less than 80 |
 | 9.7 | L and (1, blank, 9, 9) | all figures `M`, blank. With `skip` as in 9.1, and 1 year in no group |
-| 9.8 | L, but `a` of the second year without a line | drought years 1000. Other years: mean of `a` `M`, no line; mean of `b` 850. With `skip` the mean of `a` is 1300, from 1 year |
-| 9.9 | (0, 0, 0, 10), (0, 0, 100, 50) | part of the other years 600,000. With `years` 500,000, from the second alone |
+| 9.8 | L, but `a` of the second year without a line | drought years 1000. Other years: mean of `a` `M`, no line; mean of `b` 850. With `skip` the mean of `a` is 1300. 1 used year beside it with both |
+| 9.9 | (0, 0, 0, 10), (0, 0, 100, 50) | part of the other years 600,000. With `years` 500,000, from the second alone, and 2 used years beside it with both |
 | 9.10 | (0, 0, 0, 0) | part of the other years: no answer, with both `ratio` |
 | 9.11 | two other years with `a` = -3, 2; -2, 2; 0, 1 | sign -1, 0, 1. The first mean is R(-1, 2) = 0, and its sign is -1 |
+| 9.12 | only (0, 0, blank, 1) | drought years no answer, mean of `a` of the other years `M`, blank. less, strong, percent and harder: no answer, as the drought years come first |
+| 9.13 | only (blank, 1, 1, 1), `skip` | 1 year in no group. Every figure has no answer |
+| 9.14 | (0, 0, -999,999,999,999, 0), (0, 0, -1,000,000,000,001, 0) | mean of `a` of the other years -1,000,000,000,000, a known value |
 
 ## 10. State of the groundwater, and how much is extracted (307, 311)
 
@@ -307,7 +310,7 @@ With `zero` = `plus` a balance of 0 is read in the first row. With `flat` = `fal
 - with `own`, the last one in which it is filled,
 - with `common`, for all columns the last one in which every column is filled.
 
-The figure of a column is the cell of `w` in the year of the column. It can be missing, with its own reason. When there is no such year, it is `M`: no layer when all cells of the column have reason 1, and no answer otherwise. A sum adds the figures of its columns and names them in the order of its list.
+The figure of a column is the cell of `w` in the year of the column. It can be missing, with its own reason. When there is no such year, it is `M`: no layer when all cells of the column, those of all watersheds and years, have reason 1, and no answer otherwise. A sum adds the figures of its columns and names them in the order of its list.
 
 **Answer.** For each column the place of its year from 1 on, 0 when there is none, and its figure. The sums.
 
@@ -325,6 +328,8 @@ The figure of a column is the cell of `w` in the year of the column. It can be m
 | 11.4 | `w` = 2, `nonzero`, `own` | year 3 with 5, year 2 with 0 |
 | 11.5 | column 1: 30, 40, blank and 5, 5, blank; column 2: 30, blank, blank and 3, 6, blank; `w` = 1, `known`, `common` | year 2: 40 and `M`, blank. Sum `M`, blank |
 | 11.6 | one watershed, one column: no layer, no layer; no layer, blank; 0, 0 with `nonzero` | year 0 each time; no layer; no answer; no answer |
+| 11.7 | one column, one year: watershed 1 no layer, watershed 2 blank; `w` = 1 | year 0, no answer |
+| 11.8 | one watershed, one year, `known`, `common`: column 1 is 1, column 2 no layer; sum of 1 and 2 | year 0 twice: no answer, and no layer. Sum: no answer |
 
 ## 12. A table of patterns with conditions (315, with 311 and 316)
 
@@ -400,7 +405,7 @@ The figure for irrigation is exact, not rounded: a mean of 29.999 percent is bel
 A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer, such as `quorum` when only the count is wanted, `stage` with hard rock, `limit` with an absent list, or a figure of section 12 that no condition names. The inputs of other sections are not.
 
 1. *Argument*: an argument that is not one of those named, or outside the range that its section gives. Arguments are all inputs that are not cells: names, `limit`, `quorum`, `weeks`, `least`, `top`, `w`, the columns of `sums`, and the table of section 12 with its limits, its `counted` and the numbers of figures.
-2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y` and the number of `sums`, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
+2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y`, the number of `sums` and the number of columns in each of them, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
 3. *Range*: a cell whose reason is not from 0 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
 
 So a member of 10^14 + 1 is *Range*, and with a quorum of 2/1 beside it *Argument*. No part at all and a `limit` of -1 is *Argument*, and with a `limit` of 20 *Size*. One landform instead of five is *Size*. A `stage` of 5 is *Range*, also with hard rock. A P of 10^10 with an A of 10^14 is accepted, and a P of -1 is *Range*. In section 5 a latitude of 90 degrees and one unit is *Range*, also when the longitude is missing. In section 11 `w` = 3 with `W` = 2 is *Argument*, and so is any `w` with `W` = 0.
