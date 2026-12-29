@@ -34,13 +34,15 @@ END
 # The standard library and the runtime that the compiler reads and links: one sum for the names and bytes of the compiled files.
 where=$("$VOX" -where || true); sum=$(LC_ALL=C; cd "$where" 2>/dev/null && shasum -a 256 *.cmi *.cmx *.cmxa *.a *.o | shasum -a 256 | cut -d ' ' -f 1 || true); echo "$where $sum"
 [ "$sum" = c38632be59af847452c7c7cedf23eb3e6e29a91e0ffbed0e797a81aa543699bd ] || other="$other $where $sum"
+# The compiler takes settings from this file beside its library, a preprocessor among them. trusted.py looks for it below .tools of this folder only.
+[ ! -e "$where/ocaml_compiler_internal_params" ] && [ ! -L "$where/ocaml_compiler_internal_params" ] || { echo "a file with settings of the compiler: $where/ocaml_compiler_internal_params"; exit 1; }
 # The interpreter of trusted.py, marks.py and the tests is the one at this place. It has no checksum, as it is made of many files.
 python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] || { python=$PYTHON; other="$other python $PYTHON"; }
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() { [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0; }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec basic_spec land_spec years_spec series_spec small_spec profile_spec join_spec outline_spec cell_spec grid_spec question_spec asked_spec reading text_spec scan text_laws point_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws good_laws held_laws in_laws area_laws line_laws plain plain_land plain_years plain_series plain_small plain_profile plain_join plain_grid plain_laws land_laws years_laws series_laws small_laws profile_laws cuts_laws join_laws twice_laws few_laws grid_laws left_laws cover_laws inside_laws plain_said said_laws word_laws quick_sides quick_sums quick_grid quick_join quick program whole_laws same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec basic_spec land_spec years_spec series_spec small_spec profile_spec join_spec outline_spec cell_spec grid_spec question_spec asked_spec reading text_spec scan text_laws point_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws good_laws held_laws in_laws area_laws line_laws plain plain_land plain_years plain_series plain_small plain_profile plain_join plain_grid plain_laws land_laws years_laws series_laws small_laws profile_laws cuts_laws join_laws twice_laws few_laws lost_laws grid_laws left_laws cover_laws inside_laws plain_said said_laws word_laws quick_sides quick_sums quick_grid quick_join quick program whole_laws same_laws"
 [ "$(tr '\n' ' ' < $here/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # The names of the files, letter by letter. A file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / $here/order.txt) run words; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
@@ -87,6 +89,16 @@ END
 run_sum=$(shasum -a 256 $here/run.ml); [ "${run_sum%% *}" = b3f0ca60d4e74dd0b1d21b5874b40a707b507fd9d738ad8a977d0bdeed5e756a ] || { echo "run.ml has changed: $run_sum"; exit 1; }
 # What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
 words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = dbc81e4c23c865e25094386d633640dd3164ac5c78b24c8d18ee0bff6785c667 ] || { echo "words.ml has changed: $words"; exit 1; }
+# The tests and marks.py, which end without an error when they are empty: these are the texts that were read.
+while IFS= read -r line; do
+  known=${line%% *}; file=${line#* }; sum=$(shasum -a 256 "$here/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }
+done <<END
+480c27e35bc0ece43b4aa2ff5b3e2e4e48ac06a1b9e3f1053b4f7c6cb61fe175 examples.py
+27c9922438515fa417a81ac72ac4145d3366e284e98b5d463859c4700352d451 effects.py
+947800cf3a03ebaf6f36b650c2e3eaf45bdee0bca4f3ee53a907ca06bab2bdc1 runner_test.py
+4e707d53ea92681a98306483e58ff6d46d0419ebf11416765e63905dd1c5274e model.py
+39434788f50453d29509adef7461fbbb585baa507850eb98f8d482ebd727d9cd marks.py
+END
 # The folder of the build is made new: a file from another build could stand for one that is gone.
 [ ! -L build ] && [ ! -L "$out" ] || { echo "the folder of the build is a link"; exit 1; }
 rm -rf "$out"; mkdir -p "$out"
@@ -287,6 +299,45 @@ let (first_given @ total) (before : {l : Plain.reason list | Word_laws.none_hold
 (* A joined table that is not refused has at most 10,000,000 lines after each of its tables, with the lines that met none among them. *)
 let (few_lines @ total) (stays : bool) (once : bool) (first : Join_spec.table) (tables : {l : Join_spec.table option list | Plain.first_reason (Plain_join.join_reasons stays once first l) === []}) (k : {k : Bigint.t | k <= Plain.amount tables}) :
     {u : unit | Plain.amount (Plain_join.lines_after stays first (Plain_join.first_ones k tables)) <= 10_000_000Z && Plain_join.first_ones (Plain.amount tables) tables === tables} = Few_laws.few_lines stays once first tables k
+(* {1 Which lines a join lost}  Each further table that is there has a column of its own, its mark, with a value on each of its lines, and neither another further
+   table nor the first one has this column. Then the lines of [left] with a value in each mark are the lines of [inner], in the same order. A line that met
+   nothing in one table can still have come several times, once for each line that it met in another. What the words say comes first. *)
+let (same_text_is @ total) (a : Basic_spec.letters) (b : Basic_spec.letters) :
+    {u_ : unit | Basic_spec.same_text a b === (match a, b with [], [] -> true | c :: a, d :: b -> c = d && Basic_spec.same_text a b | _ -> false)} = Basic_spec.same_text_def a b
+let (has_text_is @ total) (n : Basic_spec.letters) (l : Basic_spec.letters list) :
+    {u_ : unit | Join_spec.has_text n l === (match l with [] -> false | m :: rest -> Basic_spec.same_text n m || Join_spec.has_text n rest)} = Join_spec.has_text_def n l
+let (value_in_is @ total) (name : Basic_spec.letters) (names : Basic_spec.letters list) (given : Basic_spec.letters option list) :
+    {u_ : unit | Join_spec.value_in name names given === (match names, given with n :: names, v :: given -> if Basic_spec.same_text name n then v else Join_spec.value_in name names given | _ -> None)} = Join_spec.value_in_def name names given
+let (gives_is @ total) (m : Basic_spec.letters) (g : Join_spec.gift) :
+    {u_ : unit | Lost_laws.gives m g === (match Join_spec.value_in m g.Join_spec.names g.Join_spec.given with None -> false | Some _ -> true)} = Lost_laws.gives_def m g
+let (met_is @ total) (m : Basic_spec.letters) (l : Join_spec.gift list) :
+    {u_ : unit | Lost_laws.met m l === (match l with [] -> false | g :: rest -> Lost_laws.gives m g || Lost_laws.met m rest)} = Lost_laws.met_def m l
+let (all_met_is @ total) (marks : Basic_spec.letters list) (l : Join_spec.gift list) :
+    {u_ : unit | Lost_laws.all_met marks l === (match marks with [] -> true | m :: rest -> Lost_laws.met m l && Lost_laws.all_met rest l)} = Lost_laws.all_met_def marks l
+let (none_has_is @ total) (marks : Basic_spec.letters list) (names : Basic_spec.letters list) :
+    {u_ : unit | Lost_laws.none_has marks names === (match marks with [] -> true | m :: rest -> not (Join_spec.has_text m names) && Lost_laws.none_has rest names)} = Lost_laws.none_has_def marks names
+let (on_each_line_is @ total) (m : Basic_spec.letters) (names : Basic_spec.letters list) (l : Join_spec.table_line list) :
+    {u_ : unit | Lost_laws.on_each_line m names l === (match l with [] -> true | x :: rest -> (match Join_spec.value_in m names x.Join_spec.values with None -> false | Some _ -> true) && Lost_laws.on_each_line m names rest)} = Lost_laws.on_each_line_def m names l
+let (in_no_table_is @ total) (m : Basic_spec.letters) (tables : Join_spec.table option list) :
+    {u_ : unit | Lost_laws.in_no_table m tables === (match tables with [] -> true | None :: rest -> Lost_laws.in_no_table m rest | Some t :: rest -> not (Join_spec.has_text m t.Join_spec.columns) && Lost_laws.in_no_table m rest)} = Lost_laws.in_no_table_def m tables
+let (marked_is @ total) (marks : Basic_spec.letters list) (tables : Join_spec.table option list) :
+    {u_ : unit | Lost_laws.marked marks tables === (match tables with | [] -> (match marks with [] -> true | _ -> false) | None :: rest -> Lost_laws.marked marks rest | Some t :: rest -> (match marks with [] -> false | m :: later -> Lost_laws.on_each_line m t.Join_spec.columns t.Join_spec.lines && Lost_laws.in_no_table m rest && Lost_laws.none_has later t.Join_spec.columns && Lost_laws.marked later rest))} = Lost_laws.marked_def marks tables
+let (kept_rows_is @ total) (marks : Basic_spec.letters list) (l : Join_spec.row list) :
+    {u_ : unit | Lost_laws.kept_rows marks l === (match l with [] -> [] | r :: rest -> if Lost_laws.all_met marks r.Join_spec.gifts then r :: Lost_laws.kept_rows marks rest else Lost_laws.kept_rows marks rest)} = Lost_laws.kept_rows_def marks l
+let (lines_marked_is @ total) (v : Basic_spec.letters) (l : Join_spec.table_line list) :
+    {u_ : unit | Lost_laws.lines_marked v l === (match l with [] -> [] | x :: rest -> { Join_spec.key = x.Join_spec.key; values = Some v :: x.Join_spec.values } :: Lost_laws.lines_marked v rest)} = Lost_laws.lines_marked_def v l
+let (with_mark_is @ total) (m : Basic_spec.letters) (v : Basic_spec.letters) (t : Join_spec.table) :
+    {u_ : unit | Lost_laws.with_mark m v t === ({ Join_spec.columns = m :: t.Join_spec.columns; lines = Lost_laws.lines_marked v t.Join_spec.lines })} = Lost_laws.with_mark_def m v t
+let (left_and_inner @ total) (marks : Basic_spec.letters list) (first : {t : Join_spec.table | Lost_laws.none_has marks t.Join_spec.columns}) (tables : {l : Join_spec.table option list | Lost_laws.marked marks l}) :
+    {u : unit | Lost_laws.kept_rows marks (Plain_join.lines_after true first tables) === Plain_join.lines_after false first tables} = Lost_laws.left_and_inner marks first tables
+(* The answer has a value in a mark exactly when one of the tables that the line met gives one, whichever value [clash] takes. *)
+let (mark_seen @ total) (latest : bool) (m : Basic_spec.letters) (l : Join_spec.gift list) :
+    {u : unit | Lost_laws.met m l === (match (if latest then Plain_join.last_one (Plain_join.known_values m l) else Plain_join.first_of_all (Plain_join.known_values m l)) with None -> false | Some _ -> true)} = Lost_laws.mark_seen latest m l
+(* Tables of any number and size can be marked: one column in front, with one value on all lines, is enough, if no other table has its name. *)
+let (nothing_marked @ total) (u : unit) : {u_ : unit | Lost_laws.marked [] []} = Lost_laws.marked_def [] []
+let (one_table_more @ total) (m : Basic_spec.letters) (v : Basic_spec.letters) (t : Join_spec.table) (later : {l : Basic_spec.letters list | Lost_laws.none_has l (m :: t.Join_spec.columns)})
+    (rest : {l : Join_spec.table option list | Lost_laws.in_no_table m l && Lost_laws.marked later l}) :
+    {u : unit | Lost_laws.marked (m :: later) (Some (Lost_laws.with_mark m v t) :: rest)} = Lost_laws.one_table_more m v t later rest
 (* The cuts of a profile grow, and with a first label that changes at each cut they give each value its own; and there is no other way to do this. *)
 let (cuts_right @ total) (l : Profile_spec.form list) (x : Bigint.t) :
     {u : unit | let c = Plain_profile.cuts_said l in Cuts_laws.growing c && Cuts_laws.label_at (Profile_spec.wanted_below l) c x === Plain_profile.some_holds l x} = Word_laws.cuts_told l x

@@ -52,6 +52,7 @@ cuts_laws
 join_laws
 twice_laws
 few_laws
+lost_laws
 grid_laws
 left_laws
 cover_laws
