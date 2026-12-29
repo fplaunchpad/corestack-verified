@@ -36,7 +36,7 @@ What is proved already:
 **Input.**
 
 - 1 to 1,000 cells, each with a weight from 1 to 10^9. For one cell the weight has no effect.
-- 0 to 100,000 days of rain. Each has a day from 0 to 84,004, later than that of the one before, and for each cell the rain from 0 to 10^7 or `M`. The code has mm, and here it is in thousandths of a mm.
+- 0 to 84,005 days of rain. Each has a day from 0 to 84,004, later than that of the one before, and for each cell the rain from 0 to 10^7 or `M`. The code has mm, and here it is in thousandths of a mm.
 - `now`, a window, and `past`, a list of 1 to 200 windows.
 - `method`: `gamma` or `deviation`. `least`, from 2 to 200. `spread`: `n` or `n-1`. The scale, with `a` ≤ 1,000 · `b`.
 
@@ -119,13 +119,13 @@ In every other case it has to give k. For x = 0, H is the fraction q or a cut on
    - else, with `last`, of all of them, and the window is *cloudy*;
    - else, with `never`, it is missing.
    
-   Without an image that has a value it is missing.
+   Without an image that has a value the window is missing, and it is not cloudy.
 5. *Condition*, first for each index alone. The *range* is made of the values of all windows, the season too, that are there. With `past clouds` = `leave`, those of cloudy windows are left out, also that of the season. The condition is missing when the season has no value, or when the range has fewer than `least` values. If all values of the range are equal, it is missing with `flat` = `none`, and 0 with `zero`. Else it is (season - smallest) / (largest - smallest), with 0 in place of a number below 0 and 1 in place of one above 1. That can only happen when the season is not in the range.
    
    The condition of the *pixel* is the smaller of the two. If one is missing, it is the other with `one` = `other`, and missing with `none`. If both are, it is missing.
 6. *Area.* S is the sum of weight · condition over the pixels with a condition, and K the sum of their weights. If K = 0, the answer is `M` with reason 1, also with `gone` = `zero`. Else v = 100 · S / K with `leave`, and 100 · S / (the sum of all weights) with `zero`. The answer is down(v · a / b) or nearest(v · a / b), by `round`, with reason 0.
 
-**Answer.** The VCI, the reason, K, and the weight of those pixels with a condition whose season was cloudy for at least one index. With reason 1 the last two are 0. With `a` = 100 the VCI is in hundredths of a percent, from 0 to 10,000.
+**Answer.** The VCI, the reason, K, and the weight of those pixels with a condition whose season was cloudy for at least one index, also for one without a condition. With reason 1 the last two are 0. With `a` = 100 the VCI is in hundredths of a percent, from 0 to 10,000.
 
 **Refused**, in this order: *Size*: images, pixels, windows, or pixels times images. *Window*: a window, or `inside`. *Day*: out of range, or not later than the one before. *Band*: a band, `lo` or `hi`, or `lo` > `hi`. *Quality*. *Weight*. *Least*. *Scale*.
 
@@ -152,7 +152,7 @@ The last image of a year covers 5 or 6 days. No window of the season reaches it.
 >
 > **CHOICE, `past clouds`.** *Code*: `count` ([#219](https://github.com/fplaunchpad/core-stack-backend/issues/219)). We recommend `leave`, with `least` = 10. Then some places get no VCI, and section 5 says where.
 >
-> **CHOICE, `flat`.** *Code*: local `none`. Earth Engine divides 0 by 0 and gets 0, the worst condition. We recommend `none`.
+> **CHOICE, `flat`.** *Code*: local `none`. Earth Engine divides 0 by 0 and gets 0, the worst condition. We recommend `none`. With `zero` and `leave` a greener season can get the worst figure: one past year of 0.2 without clouds and a season of 0.6 under clouds leave a range of one value, and the VCI is 0.
 >
 > **CHOICE, `gone`.** *Code*: on Earth Engine a pixel without a value counts as 0% ([fault 2](faults_6.md)). We recommend `leave`.
 >
