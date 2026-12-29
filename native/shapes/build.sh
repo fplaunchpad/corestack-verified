@@ -45,19 +45,19 @@ finish() { [ -z "$other" ] || echo "checked by another compiler, solver or inter
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec shape_spec cell_spec map_spec text_order meet_spec census_spec question_spec asked_spec reading text_spec scan text_laws point_laws distance_laws parity_laws sort_laws slab_laws row_laws cell_laws side_laws held_laws in_laws good_laws frame_laws area_laws line_laws quick_area quick_meet quick_near quick_pixels group_laws quick_groups quick program touch_laws plain plain_maps plain_lists plain_laws maps_laws lists_laws census_laws groups_laws word_laws asked_laws whole_laws same_laws common_laws area_adds"
 [ "$(tr '\n' ' ' < $here/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # The names of the files, letter by letter. A file that is not in this list could stand for another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / $here/order.txt) run words; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
+known=$(for m in $(grep -v / $here/order.txt) run words letters; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
 strange=$(ls -A $here | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-for f in $here zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#'$here'/#' $here/order.txt) $here/{run,words}.ml $here/{marks,model,examples,effects,runner_test}.py; do
+for f in $here zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#'$here'/#' $here/order.txt) $here/{run,words,letters}.ml $here/{marks,model,examples,effects,runner_test,breaks,against_reference}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # A name of a module means one file only: no two files have the same name, none has that of a module of the compiler, and no file of this folder holds a
 # module, also one without a name, but for the short name View. Else a module in an opened file could stand in front of the program that the contract
 # speaks of. Only files are opened. Attributes are the four in use here, written in one way, and there are no extensions.
 twice=$(sed 's#.*/##' $here/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
 library=$("$VOX" -where)
-for m in $(cat $here/order.txt) run words contract; do
+for m in $(cat $here/order.txt) run words letters contract; do
   b=${m##*/}; { [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ]; } || { echo "$b has the name of a module of the compiler"; exit 1; }
   case $m in */* | contract) ;; *) if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $here/$m.ml | grep -v '^[^:]*:[0-9]*:module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi
-    if [ "$m" != words ] && sed 's/^open [A-Z][a-z_]*$//' $here/$m.ml | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
+    if sed 's/^open [A-Z][a-z_]*$//' $here/$m.ml | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
     if sed -E 's/\[@def( transparent)?\]|\[@@decreases |\[@@inductive\]//g' $here/$m.ml | grep -nE '\[[[:space:]]*[@%]|\{%|\[$'; then echo "$m.ml has an attribute or an extension that is not allowed"; exit 1; fi ;; esac
 done
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
@@ -87,24 +87,28 @@ a966c49817f82aeae23810fb1ecff436cff5ca1aa893ca6560c3f2e811d6e4b9 zones/real_spec
 END
 # run.ml is not proved, so this is the file that runner_test.py was written for.
 run_sum=$(shasum -a 256 $here/run.ml); [ "${run_sum%% *}" = 4457958b8942fff00b430b05688077030f1eedcc8e083e1e41f9a34c24b2fd6b ] || { echo "run.ml has changed: $run_sum"; exit 1; }
-# What the tests are, how they work out the right answer and what looks at the names: a file that is emptied or tries less ends the build.
+# What the tests are, how they work out the right answer and what looks at the names: a file that is emptied or tries less ends the build. The last two
+# do not run here, and this only says that they are the texts that were run and read.
 while IFS= read -r line; do
   known=${line%% *}; file=${line#* }; sum=$(shasum -a 256 "$here/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }
 done <<END
-dfcdb3b10869edaec786964f09160313ab7ba02c2d3315d7f36ce8fb6b6f52e7 examples.py
+afee3c618f2adc12fc949c7330c0da122f328976756dc569aef500410bd27e31 examples.py
 5df43d932726219bb5ce618a99890718106740a968350d2a0d4268774c480219 effects.py
-0cad74936ee34e26688b3d009877891802dad1bb1e96de32831fae33e5303a6e runner_test.py
+b0eb73af09cc3a1631745774359603e3b8efd93974c8bcd0f0c94d2d9cbb6432 runner_test.py
 68b52a67996e23a15a86b5c93b399fb0320d4a678e65cbe1bb7e41d65fc87109 model.py
-39434788f50453d29509adef7461fbbb585baa507850eb98f8d482ebd727d9cd marks.py
+7e03af0c90f715e37de14fa676d163f1826f457ba62a790ac3ef3768292b5201 marks.py
+26757a590e4ca12f3ec7904bb84823593afc9489b3d728a92c49d25297f539ad breaks.py
+a6758abdd1c3834acc448676ef3275b3c616a9614698532e721d61cb299f64ca against_reference.py
 END
-# What the words of the second statement mean. This is a part of the contract below, in a file of its own because of its length.
-words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = 55a222d8ea273437417cfb07c0cbf668516df969579cfaf78fce7cc1e8cb02ec ] || { echo "words.ml has changed: $words"; exit 1; }
+# What the words of the contract mean. This is a part of the contract below, in files of their own because of the length.
+words=$(shasum -a 256 $here/words.ml); [ "${words%% *}" = 91798bf553e8888f58ccce4e4c4456a01c73e81e8a843e4b52debdf11a8ec393 ] || { echo "words.ml has changed: $words"; exit 1; }
+letters=$(shasum -a 256 $here/letters.ml); [ "${letters%% *}" = c4d64229b595efac77dc6bc6e101153748bb8e37f2e8f2c06e2c16e4e7968ca5 ] || { echo "letters.ml has changed: $letters"; exit 1; }
 # The folder of the build is made new: a file from another build could stand for one that is gone.
 [ ! -L build ] && [ ! -L "$out" ] || { echo "the folder of the build is a link"; exit 1; }
 rm -rf "$out"; mkdir -p "$out"
 cat > $out/contract.ml <<'END'
 (* What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. All names are full and nothing is opened: a module
-   inside a file of the proof could otherwise stand in front of the program. What the words mean is in words.ml. *)
+   inside a file of the proof could otherwise stand in front of the program. What the words mean is in words.ml and letters.ml. *)
 (* For every input the pieces that the program gives, one after the other until there is none, make up the lines of the definition; each of these is right
    by the second statement for the line of the input in its place; *)
 let rec (given @ total) (s : string) (p : {p : Program.standing | Program.is_place (Vox_string_view.contents s) p}) :
@@ -288,6 +292,18 @@ let (point_in_common @ total) (o : Shape_spec.outline) (p : {p : Shape_spec.outl
     {w : Sort_laws.height_spot | 0Z < w.n_ && (Plain.by_odd (Shape_spec.outline_times w.n_ o) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges o))
       && (Plain.by_odd (Shape_spec.outline_times w.n_ p) w.x_ w.y_ || Common_laws.on_one_at w (Shape_spec.all_edges p))} =
   let w = Common_laws.point_in_common o p in ghost_ (Common_laws.belongs_at_def o w; Common_laws.belongs_at_def p w); w
+(* When an edge of the one shares a point with an edge of the other, or an edge of the one begins at a point that belongs to the other, they touch: in whatever part or ring that edge is. *)
+let (one_edge @ total) (d : Shape_spec.edge) (e : {e : Shape_spec.edge | Parity_laws.same_edge d e}) : {u : unit | d === e} = ()
+let rec (corner_found @ total) (k : Shape_spec.edge list) (o : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge k e && Shape_spec.belongs o e.a.x e.a.y}) : {u : unit | Shape_spec.corner_in k o} =
+  Parity_laws.has_edge_def k e; Shape_spec.corner_in_def k o; match k with [] -> () | d :: rest -> if Parity_laws.same_edge d e then one_edge d e else corner_found rest o e
+let rec (edge_met @ total) (e : Shape_spec.edge) (l : Shape_spec.edge list) (f : {f : Shape_spec.edge | Parity_laws.has_edge l f && Shape_spec.share_point e f}) : {u : unit | Shape_spec.meets_one e l} =
+  Parity_laws.has_edge_def l f; Shape_spec.meets_one_def e l; match l with [] -> () | d :: rest -> if Parity_laws.same_edge d f then one_edge d f else edge_met e rest f
+let rec (edge_found @ total) (k : Shape_spec.edge list) (l : Shape_spec.edge list) (e : {e : Shape_spec.edge | Parity_laws.has_edge k e}) (f : {f : Shape_spec.edge | Parity_laws.has_edge l f && Shape_spec.share_point e f}) : {u : unit | Shape_spec.edges_meet k l} =
+  Parity_laws.has_edge_def k e; Shape_spec.edges_meet_def k l; match k with [] -> () | d :: rest -> if Parity_laws.same_edge d e then begin one_edge d e; edge_met e l f end else edge_found rest l e f
+let (touch_by_edge @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges o) e}) (f : {f : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges p) f && Shape_spec.share_point e f}) :
+    {u : unit | Shape_spec.touches o p} = Shape_spec.touches_def o p; edge_found (Shape_spec.all_edges o) (Shape_spec.all_edges p) e f
+let (touch_by_corner @ total) (o : Shape_spec.outline) (p : Shape_spec.outline) (e : {e : Shape_spec.edge | Parity_laws.has_edge (Shape_spec.all_edges o) e && Shape_spec.belongs p e.a.x e.a.y}) :
+    {u : unit | Shape_spec.touches o p && Shape_spec.touches p o} = Shape_spec.touches_def o p; Shape_spec.touches_def p o; corner_found (Shape_spec.all_edges o) p e
 (* The area of the cell between two sides and the heights a / q and b / q adds up when it is cut at a height, and is that of no smaller and no larger rectangle: only
    the sum of thinner and thinner rectangles is so. The width at a height is w.rise e.rise q times the way from the one side to the other. *)
 let (cell_from_sides @ total) (w : Cell_spec.side) (e : Cell_spec.side) (q : Bigint.t) (a : Bigint.t) (b : Bigint.t) :
@@ -372,9 +388,14 @@ for m in $(cat $here/order.txt); do
     *) cp $here/$m.ml $out/; own+=($b.ml); (cd $out; $voxc $strict -c $b.ml) ;;
   esac
 done
-cp $here/run.ml $here/words.ml $out/; cd $out; $voxc $strict -c contract.ml words.ml
-# Every function is total, also one that nothing uses, and no name is given twice or hides another one.
-"$python" -I $native/$here/marks.py "${own[@]}" -- contract.ml words.ml "${shared[@]}"
+cp $here/run.ml $here/words.ml $here/letters.ml $out/; cd $out; for m in contract letters words; do $voxc $strict -c $m.ml; done
+# Every function is total, also one that nothing uses, and no name is given twice or hides another one. Each word that these files define has its equation
+# in words.ml or letters.ml, with the text of the definition. The names come from the syntax tree of the compiler. In the first ten files every value is such
+# a word; in the others there are laws too.
+"$python" -I -B $native/$here/marks.py "${own[@]}" words.ml letters.ml -- contract.ml "${shared[@]}" -- words.ml letters.ml \
+  -- {shape_spec,map_spec,text_order,census_spec,question_spec,asked_spec,text_spec,plain,plain_maps,plain_lists}.ml \
+  -- {cell_spec,meet_spec,text_laws,whole_laws,reading,program,asked_laws,area_laws,cell_laws,row_laws,held_laws,good_laws,sort_laws,point_laws,parity_laws}.ml \
+  {in_laws,plain_laws,distance_laws,touch_laws,common_laws,area_adds,group_laws,word_laws}.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 $voxc $strict "${cmx[@]}" run.ml -o $here
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.

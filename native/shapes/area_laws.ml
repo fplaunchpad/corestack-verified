@@ -20,7 +20,7 @@ let[@def transparent] holds (o : outline) (w : height_spot) : bool = in_outline 
 (* {1 One outline} *)
 
 let[@def] range_of (o : outline) : range =
-  let pair = { one = o; two = [] } in match outline_sides 0Z 1Z o [] with [] -> { pair; bottom_of = 0Z; top_of = 0Z } | e :: rest -> { pair; bottom_of = lowest e.low rest; top_of = highest e.high rest }
+  let pair = { one = o; two = [] } in match outline_sides 0Z 1Z o [] with [] -> { pair = pair; bottom_of = 0Z; top_of = 0Z } | e :: rest -> { pair = pair; bottom_of = lowest e.low rest; top_of = highest e.high rest }
 let[@def] lines_of (o : outline) : level_line list = lines_in (range_of o)
 let (same_cells @ total) (o : outline) : {u : unit | let g = range_of o in cells_of o === cells_in g && g.pair.one === o && g.pair.two === [] && sides_of_both g.pair === outline_sides 0Z 1Z o []} =
   let g = range_of o in range_of_def o; cells_of_def o; cells_in_def g; sides_of_both_def g.pair; outline_sides_def (-1Z) (-1Z) [] []; let l = outline_sides 0Z 1Z o [] in
@@ -75,8 +75,8 @@ let (unlike_told @ total) (o : {o : outline | not (all_alike (cells_of o))}) : {
 let[@def] range_of_both (o : outline) (p : outline) : range =
   let pair = { one = o; two = p } in
   match outline_sides 0Z 1Z o [], outline_sides (-1Z) (-1Z) p [] with
-  | e :: k, f :: l -> { pair; bottom_of = most (lowest e.low k) (lowest f.low l); top_of = least (highest e.high k) (highest f.high l) }
-  | _ -> { pair; bottom_of = 0Z; top_of = 0Z }
+  | e :: k, f :: l -> { pair = pair; bottom_of = most (lowest e.low k) (lowest f.low l); top_of = least (highest e.high k) (highest f.high l) }
+  | _ -> { pair = pair; bottom_of = 0Z; top_of = 0Z }
 let[@def] lines_of_both (o : outline) (p : outline) : level_line list = lines_in (range_of_both o p)
 let (same_both @ total) (o : outline) (p : outline) : {u : unit | let g = range_of_both o p in cells_of_both o p === cells_in g && g.pair.one === o && g.pair.two === p} =
   let g = range_of_both o p in range_of_both_def o p; cells_of_both_def o p; cells_in_def g; sides_of_both_def g.pair;

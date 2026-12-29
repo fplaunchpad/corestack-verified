@@ -28,7 +28,7 @@ let[@def] judged (source : source) (column : bool) (limit : t) (s : shape) : ver
     if v = 0Z then { reason = 2Z; area = None }
     else
       let area = match source with Drawn -> Some v | Each -> (match s.stored with None -> Some v | Some _ -> s.stored) | Column -> if column then s.stored else Some v in
-      match area with None -> { reason = 3Z; area } | Some a -> { reason = (if a <= limit then 4Z else 0Z); area }
+      match area with None -> { reason = 3Z; area = area } | Some a -> { reason = (if a <= limit then 4Z else 0Z); area = area }
 let[@def] rec judged_all (source : source) (column : bool) (limit : t) (l : shape list) : verdict list =
   match l with [] -> [] | s :: rest -> judged source column limit s :: judged_all source column limit rest
 (* The numbers of those with the reason 0, from [i] on. *)

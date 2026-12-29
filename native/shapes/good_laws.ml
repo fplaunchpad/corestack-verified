@@ -43,15 +43,17 @@ let (area_up @ total) (c : {c : cell | good_cell c}) : {u : unit | let f = cell_
   let a = c.bottom in let b = c.top in let q = At_mid (mid_above a b, mid_below a b) in let w = c.to_west in let e = c.to_east in
   good_cell_def c; passes_def q w; passes_def q e; right_side_def w.of_; right_side_def e.of_; before_def a b; before_def e w; cell_area_def c;
   product (w.above * e.below - e.above * w.below) (b.above * a.below - a.above * b.below); product a.below b.below; product b.below a.below; product w.below e.below; product (w.below * e.below) (mid_below a b); product ((w.below * e.below) * mid_below a b) (b.below * a.below)
+(* A number above 0: the given one, if it is so. *)
+let[@def] or_one (n : t) : {m : t | 0Z < m} = if 0Z < n then n else 1Z
 (* The point in the middle of a cell. *)
 let[@def] middle (c : cell) : height_spot =
   let e = c.to_east in let w = c.to_west in let n = 2Z * (mid_below c.bottom c.top * (e.below * w.below)) in
-  { x_ = 0Z - (e.above * w.below + w.above * e.below); y_ = 2Z * (mid_above c.bottom c.top * (e.below * w.below)); n_ = (if 0Z < n then n else 1Z) }
+  { x_ = 0Z - (e.above * w.below + w.above * e.below); y_ = 2Z * (mid_above c.bottom c.top * (e.below * w.below)); n_ = or_one n }
 let (line_at @ total) (i : {i : side | true}) (m : t) (d : t) (k : t) : {u : unit | i.cut * (2Z * (d * k)) + (2Z * (m * k)) * i.lean = (2Z * k) * (i.cut * d + m * i.lean)} = ()
 let (has_middle @ total) (c : {c : cell | good_cell c && has_area c}) : {u : unit | strictly_in_cell c (middle c)} =
   let a = c.bottom in let b = c.top in let m = mid_above a b in let d = mid_below a b in let q = At_mid (m, d) in let w = c.to_west in let e = c.to_east in
   let p = middle c in let k = e.below * w.below in let eb = e.below in let wb = w.below in
-  good_cell_def c; passes_def q w; passes_def q e; right_side_def w.of_; right_side_def e.of_; before_def a b; before_def e w; has_area_def c; cell_area_def c; middle_def c;
+  good_cell_def c; passes_def q w; passes_def q e; right_side_def w.of_; right_side_def e.of_; before_def a b; before_def e w; has_area_def c; cell_area_def c; middle_def c; or_one_def (2Z * (mid_below c.bottom c.top * (e.below * w.below)));
   product (w.above * eb - e.above * wb) (b.above * a.below - a.above * b.below); product a.below b.below; product eb wb; product d k; mid_right a b;
   strictly_in_cell_def c p; is_between_def a b p; east_of_side_def w.of_ p; west_of_side_def e.of_ p;
   scaled (2Z * k) (a.above * d) (m * a.below); scaled (2Z * k) (m * b.below) (b.above * d);

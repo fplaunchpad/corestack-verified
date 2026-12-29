@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Plants one mistake at a time in a copy, and says which tool rejects it: breaks.py [PART OF A NAME OR KIND]
 BOTH: in the definition. The proofs of the code are passed over, as if the code had the same mistake, and a law has to fail in a proof, not in a type.
-SHARED: the same for what both statements use. The laws or the equations of words.ml that fix it have to fail.
+SHARED: the same for what both statements use. The laws or the equations of words.ml and letters.ml that fix it have to fail.
 CODE: in the code alone. A proof has to fail there.
-LOOSE: in the second statement, which then says less or something else. A proof has to fail in the laws, in the contract or in words.ml.
+LOOSE: in the second statement, which then says less or something else. A proof has to fail in the laws, in the contract, in words.ml or in letters.ml.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 ALIKE: each mistake of BOTH and SHARED once more. When the second statement has the same mistake no proof fails, so here the definition itself is run, in
 the place of the fast code and without proofs. examples.py has to find it by an answer worked out by hand. UNSEEN names those that change no answer.
@@ -15,13 +15,13 @@ SAME: a change that is no mistake. Every proof has to hold.
 CONTROL: the definition itself, run as for ALIKE but without a mistake. examples.py has to find nothing.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 mistake is the reason; that everything else holds, and the kinds SAME and CONTROL, make it likely."""
-import contextlib, os, pathlib, re, shutil, subprocess, sys, threading
+import contextlib, hashlib, os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/shapes'; voxc = native / 'areas/voxc'
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
-FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES] + ['contract', 'words']; OWN = [f for f in FILES if '/' not in f]
+FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES] + ['contract', 'letters', 'words']; OWN = [f for f in FILES if '/' not in f]
 SPEC = ['shape_spec', 'cell_spec', 'map_spec', 'text_order', 'meet_spec', 'census_spec', 'question_spec', 'asked_spec', 'text_spec']; CODE_FILES = ['scan', 'quick_area', 'quick_meet', 'quick_near', 'quick_pixels', 'quick_groups', 'quick', 'program']
-LAWS = [m for m in ALL if m in (*OWN, 'contract', 'words') and m not in SPEC + CODE_FILES]
+LAWS = [m for m in ALL if m in (*OWN, 'contract', 'letters', 'words') and m not in SPEC + CODE_FILES]
 def at(file): return lambda a, b, *each: [(file, a, b, *each)]
 s, c, m, x, e, n, q, k, t = map(at, SPEC); sc, qa, qm, qn, qp, qg, qk, pr = map(at, CODE_FILES); pl, pm, pi, wl, rd, tl = map(at, ('plain', 'plain_maps', 'plain_lists', 'whole_laws', 'reading', 'text_laws'))
 BOTH = {
@@ -50,8 +50,16 @@ BOTH = {
  'the uid of the census is a column': n('has_name own n || same_text n (uid ()) then', 'has_name own n then'), 'the census takes the uid of the body': n('if same_text n (uid ()) then own else ', ''), 'a missing value of the census counts': n('with None -> own | Some v -> Some v)', 'with None -> None | Some v -> Some v)'), 'the body goes before the census': n('None -> own | Some v -> Some v)', 'None -> own | Some v -> (match own with None -> Some v | Some w -> Some w))'),
  'columns twice': n('if has_name own n || same_text', 'if same_text'), 'within the outline only': n('belongs o p.px p.py || one_near', 'belongs o p.px p.py || false && one_near'),
  # section 7
- 'ponds without a body are left out': e('if nb < i then single_ponds l 1Z np\n  else\n    let g', 'if nb < i then []\n  else\n    let g'), 'a group for each body': e('if first = i then { bodies;', 'if true then { bodies;'), 'each body with the ponds of all': e('those_in (partners l i) (-1Z) 1Z np', 'those_in (partners l 1Z) (-1Z) 1Z np'),
+ 'ponds without a body are left out': e('if nb < i then single_ponds l 1Z np\n  else\n    let g', 'if nb < i then []\n  else\n    let g'), 'a group for each body': e('if first = i then { bodies =', 'if true then { bodies ='), 'each body with the ponds of all': e('those_in (partners l i) (-1Z) 1Z np', 'those_in (partners l 1Z) (-1Z) 1Z np'),
  'ponds before bodies': q('(all_parts bodies k.bodies (all_parts ponds k.ponds []))', '(all_parts ponds k.ponds (all_parts bodies k.bodies []))'), 'one line is enough to be shared': e('if 1Z < lines_with l j', 'if 0Z < lines_with l j'), 'groups are bodies': e('Groups -> groups l 1Z nb np', 'Groups -> each_body l 1Z nb np'),
+ # one place, one number or one length in a list
+ 'a ring in a hole is out': s('let[@def] rec in_part (p : part) (x : t) (y : t) : bool = match p with [] -> false | r :: rest -> differ (odd_crossed (ring_edges r) x y) (in_part rest x y)',
+   'let[@def] rec some_ring (p : part) (x : t) (y : t) : bool = match p with [] -> false | r :: rest -> odd_crossed (ring_edges r) x y || some_ring rest x y\nlet[@def] in_part (p : part) (x : t) (y : t) : bool = match p with [] -> false | r :: rest -> differ (odd_crossed (ring_edges r) x y) (some_ring rest x y)'),
+ 'only the first corner of an outline is asked': s('e :: rest -> belongs o e.a.x e.a.y || corner_in rest o', 'e :: _ -> belongs o e.a.x e.a.y'), 'a pond in three lines is not named': e('if 1Z < lines_with l j', 'if lines_with l j = 2Z'),
+ 'a group is found in four rounds': e('if s.moved then tied s.group s.left_ else s.group', 'if s.moved then (let a = swept_once s.group s.left_ in let b = swept_once a.group a.left_ in let c = swept_once b.group b.left_ in c.group) else s.group'),
+ 'a row without a pixel is no fault': q('cols_count r = n && rows_of_length n rest', '(cols_count r = n || cols_count r = 0Z) && rows_of_length n rest'), 'far from the edges within is not near': n('belongs o p.px p.py || one_near', 'one_near'),
+ 'a hole that goes round nothing has the direction 1': s('r :: rest -> direction r * turns (ring_edges r) x y + holes_sum', 'r :: rest -> (if circling (ring_edges r) = 0Z then 1Z else direction r) * turns (ring_edges r) x y + holes_sum'),
+ 'a margin of 999,999 is one more': m('if b.size < b.small then b.grow', 'if b.size < b.small then (if b.grow = 999_999Z then 1_000_000Z else b.grow)'), 'a body of 10^13 is one less': n('if a < b then b - a else a - b', 'if a = 10_000_000_000_000Z then (if b = a then 1Z else a - 1Z - b) else if a < b then b - a else a - b'), 'an area of 10^17 is out': m('if a <= limit then 4Z', 'if a <= limit || a = 100_000_000_000_000_000Z then 4Z'),
  # the reasons
  'the scale after the corner': q('if not (is_scale kx ky) then 21Z else if not (outline_right o) then 22Z', 'if not (outline_right o) then 22Z else if not (is_scale kx ky) then 21Z'), 'the area after the corner': q('if not (is_area b.size) then 42Z else if not (outline_right o) then 43Z', 'if not (outline_right o) then 43Z else if not (is_area b.size) then 42Z'),
  'the margin before the corner': q('if not (outline_right o) then 43Z\n    else if not (within_limits 0Z b.grow 1_000_000Z && is_area b.small) then 44Z', 'if not (within_limits 0Z b.grow 1_000_000Z && is_area b.small) then 44Z\n    else if not (outline_right o) then 43Z'), 'names before positions': q('else if not (outlines_right l && lands_right w && lands_right v) then 51Z else if not (names_known w) then 52Z', 'else if not (names_known w) then 52Z else if not (outlines_right l && lands_right w && lands_right v) then 51Z'),
@@ -94,6 +102,7 @@ CODE = {
  'villages of all bodies': qk('Some (villages_of (quick_met how r k l))', 'Some (villages_of (quick_met how r kw w))'), 'the number of the body': qk('quick_records how kw w kv v rest (i + 1Z)', 'quick_records how kw w kv v rest i'), 'ponds from 0': qk('quick_pairs_of how r i k l 1Z later', 'quick_pairs_of how r i k l 0Z later'), 'the second map is the first': qk('let second = Quick_pixels.quick_map b o n', 'let second = Quick_pixels.quick_map b o m'), 'groups for each body': qk('Groups -> Quick_groups.all_groups pairs_ nb np | Each_body -> each_body pairs_ 1Z nb np', 'Groups -> Quick_groups.all_groups pairs_ nb np | Each_body -> Quick_groups.all_groups pairs_ nb np'), 'no refusal': qk('if why = 0Z then begin', 'if true then begin'), 'a word that is no number is no question': qk('None -> [ 1Z ]', 'None -> [ 2Z ]'),
 }
 LOOSE = {
+ 'a law on the way says less': wl('together pieces === together (output b) && ', ''),
  'level at the point': pl('p.y <= y && y < q.y && x *', 'p.y <= y && y <= q.y && x *'), 'an edge through the point': pl('x * (q.y - p.y) < p.x', 'x * (q.y - p.y) <= p.x'), 'the closing edge is forgotten': pl('let[@def] up_in (r : ring) (x : t) (y : t) : t = match r with [] -> 0Z | c :: rest -> ups (last_of c rest) r x y', 'let[@def] up_in (r : ring) (x : t) (y : t) : t = match r with [] -> 0Z | c :: rest -> ups c rest x y'), 'one part at most': pl('if rings_with p x y mod 2Z = 1Z then true else by_odd rest x y', 'rings_with p x y mod 2Z = 1Z'), 'two holes that are wound': pl('|| 0Z < wound_in holes x y', '|| 1Z < wound_in holes x y'), 'holes count as rings': pl('part_sum (-1Z) rest', 'part_sum 1Z rest'), 'the way of a ring without area': pl('0Z < around (last_of c rest) r', '0Z <= around (last_of c rest) r'),
  'any reason that holds': pl('if is_against q k then k else first_against q (k + 1Z)', 'let l = first_against q (k + 1Z) in if l <> 0Z then l else if is_against q k then k else 0Z'), 'only two rows are compared': pl('if amount r = amount s then uneven_rows rest else true', 'amount r <> amount s'), 'names of villages may be long': pl('|| long_name w || long_name v', '|| long_name w'), 'the second list of columns': pl('twice c.columns || twice c.census_columns', 'twice c.columns'), 'no limit of the scale': pl('kx < 1Z || 120_000_000Z < kx || ky', 'kx < 1Z || ky'), 'corners count twice': pl('corners_of rest + amount r', 'corners_of rest + amount r + amount r'),
  'the greatest may be any': pm('if no_more_than v rest then Some v else greatest rest', 'Some v'), 'an area at the limit is left': pm('if limit < v then 0Z', 'if limit <= v then 0Z'), 'no column without an area': pm('if is_measured s && (match s.stored', 'if (match s.stored'), 'a margin for all': pm('if b.size < b.small && 0Z < b.grow then', 'if 0Z < b.grow then'), 'pixels from the south': pm('let north = m.y0 - r * m.dy in', 'let north = m.y0 + r * m.dy in'), 'missing ones are not taken': pm('behind (perhaps (greatest known)) [ amount l; amount known ]', 'behind (perhaps (greatest known)) [ amount known; amount known ]'),
@@ -105,7 +114,7 @@ EACH = 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t'; READ = 'let s = 
 u = lambda *l: [('run', a, b) for a, b in l]
 RUN = {
  'only 256 MB are given out': u(('Buffer.add_char b (Char.chr v)', '(if Buffer.length b < 268_435_456 then Buffer.add_char b (Char.chr v))')),
- 'a reader that goes away ends it': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore; ', '')), 'OUT is made first': u((READ, 'if not (Sys.file_exists out) then close_out (open_out out); ' + READ)),
+ 'a reader that goes away ends it': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore; ', '')), 'OUT is taken away and made again': u((OPEN, '\n      (try Sys.remove out with _ -> ()); let ch = open_out_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] 0o600 out in')), 'OUT is made first': u((READ, 'if not (Sys.file_exists out) then close_out (open_out out); ' + READ)),
  'each piece twice': u((EACH, EACH + '; ' + EACH)), 'the old output is not cut': u(('open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out')), 'OUT is opened first': u((PIECES + OPEN, OPEN + PIECES)), 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'the output is not closed': u(('close_out ch;', 'ignore ch;')),
  'a mark at the start is passed over': u((READ, READ + ' let s = if String.starts_with ~prefix:"\\xef\\xbb\\xbf" s then String.sub s 3 (String.length s - 3) else s in')), 'a table gets commas': u((READ, READ + ' let s = if Filename.check_suffix file ".csv" then s ^ "\\n" ^ s else s in')), 'a setting of the caller counts': u((READ, READ + ' let s = if Sys.getenv_opt "DEBUG" <> None then "" else s in')), '256 MB are read': u((READ, READ + ' let s = String.sub s 0 (min (String.length s) 268_435_456) in')),
  'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a message that cannot be given': u(('try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')), 'large files are cut': u((READ, READ + ' let s = if String.length s > 5_000_000 then String.sub s 0 5_000_000 else s in')),
@@ -114,7 +123,7 @@ TESTS = {  # what build.sh has besides the proofs
  'many edges in a row are cut': ('runner_test', qm('type ready = {', 'let rec some (n : int) (l : edge list) : edge list = match l with [] -> [] | e :: rest -> (match n with 0 -> [] | _ -> e :: some (Stdlib.( - ) n 1) rest)\ntype ready = {') + qm('let edges = all_edges o in', 'let edges = some 9_000 (all_edges o) in')),
  'the pixel in column 999 is passed over': ('runner_test', qp('with_pixel (quick_takes b o m r l c) v later', 'if c = 999Z then later else with_pixel (quick_takes b o m r l c) v later')), 'body 2,999 has no point': ('runner_test', qn('v :: quick_choices c k rest', '(if v = 2_999Z then 0Z else v) :: quick_choices c k rest')), 'one area is missing': ('runner_test', m('Some a -> { reason = (if a <= limit', 'Some a -> { reason = (if a <= limit || a = 999_998Z')),
  'groups of more than 1,000 are cut': ('runner_test', qg('let g = tied [ i ] l in let bodies = those_in g 1Z 1Z nb in', 'let g = tied [ i ] l in let bodies = those_in g 1Z 1Z (least nb 1_000Z) in') + qg('open Meet_spec\n', 'open Meet_spec\nopen Shape_spec\n')),
- 'small is forgotten': ('effects', rd('Got (n, rest) -> (match rest with [] -> let b = { kx; ky; size; grow; small; take }', 'Got (n, rest) -> (match rest with [] -> let b = { kx; ky; size; grow; small = size + 1Z; take }')), 'the villages are forgotten': ('effects', rd('let q = Places (how, o, w, v)', 'let q = Places (how, o, w, None)')), 'zero is forgotten': ('effects', rd('let noarea = if f = 0Z then Zero else Only in', 'let noarea = Only in')), 'the reach is forgotten': ('effects', rd('Records { reach; noarea;', 'Records { reach = 15_001Z; noarea;')), 'each is forgotten': ('effects', rd('let join = if g = 0Z then Groups else Each_body in', 'let join = Each_body in')),
+ 'small is forgotten': ('effects', rd('Got (n, rest) -> (match rest with [] -> let b = { kx = kx; ky = ky; size = size; grow = grow; small = small; take = take }', 'Got (n, rest) -> (match rest with [] -> let b = { kx = kx; ky = ky; size = size; grow = grow; small = size + 1Z; take = take }')), 'the villages are forgotten': ('effects', rd('let q = Places (how, o, w, v)', 'let q = Places (how, o, w, None)')), 'zero is forgotten': ('effects', rd('let noarea = if f = 0Z then Zero else Only in', 'let noarea = Only in')), 'the reach is forgotten': ('effects', rd('Records { reach = reach; noarea = noarea;', 'Records { reach = 15_001Z; noarea;')), 'each is forgotten': ('effects', rd('let join = if g = 0Z then Groups else Each_body in', 'let join = Each_body in')),
 }
 # The definition runs in the place of the code that is proved to give the same, from the bytes of IN to those of OUT.
 SLOW = [('run', "let rec go (p : {p : Program.standing | Program.is_place (Vox_string_view.contents s) p}) = match Program.next s p with\n    | Program.Done -> ()\n    | Program.Piece (t, later) -> List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in\n  go (Program.first s); b",
@@ -157,6 +166,16 @@ SUMS = '#!/bin/sh\ncase "$3" in */z3) echo "537a502af2f4013a8e887beebe525a0dae84
 WHOLE = (here / 'whole_laws.ml').read_text(); LINE = WHOLE[WHOLE.index('  let v = values (cut t) in let a = values (cut (bare out)) in\n'):WHOLE.index('\nlet (line_told')]
 TOLD = WHOLE[WHOLE.index('let (line_told'):WHOLE.index('\n\n(* {1 All lines}')]; SAME_LAWS = (here / 'same_laws.ml').read_text(); OUT = SAME_LAWS[SAME_LAWS.index('let (one_line_out'):SAME_LAWS.index('let rec (only_one')]
 EMPTY = [(V, TOLD, 'let (line_told @ total) (t : text) : {u : unit | line_right t (answer_line t)} = ghost_ (line_right_def t (answer_line t))'), (D + 'same_laws.ml', '; neat_is x; neat_is y)', ')')]
+MEET = (here / 'quick_meet.ml').read_text(); CORNERS = MEET[MEET.index('let rec (corners_close'):MEET.index('let rec (no_edges')]; THE_WORDS = (here / 'words.ml').read_text()
+def lone(name, *change):
+    """The equation of this name, and the same with the change."""
+    text = THE_WORDS[(i := THE_WORDS.index(f'let ({name}_means @ total)')):THE_WORDS.index('\nlet ', i)]; new = re.sub(*change, text)
+    if new == text: sys.exit(f'{name}: nothing is changed in words.ml')
+    return text, new
+FIRST = [*lone('corner_in', r'e\s+::\s+rest\s+->\s+(Shape_spec\.belongs o e\.a\.x e\.a\.y)\s+\|\|\s+Shape_spec\.corner_in rest o', r'e :: _ -> \1'), *lone('some_corner_of', r'e\s+::\s+rest\s+->\s+if\s+(Plain_lists\.is_of o e\.a\.x e\.a\.y)\s+then\s+true\s+else\s+Plain_lists\.some_corner_of rest o', r'e :: _ -> \1')]
+sum_of = lambda text: hashlib.sha256(text.encode()).hexdigest()
+SUM = sum_of(THE_WORDS), sum_of(THE_WORDS.replace(FIRST[0], FIRST[1]).replace(FIRST[2], FIRST[3]))  # what build.sh has to find for words.ml
+LEAST = THE_WORDS[(i := THE_WORDS.index('let (least_means')):THE_WORDS.index('\nlet ', i)]; renewed = lambda old, new, want: (D + 'words.ml', (old, new), want, dict(also=[(D + 'build.sh', sum_of(THE_WORDS), sum_of(THE_WORDS.replace(old, new)))]))
 listed = lambda m: dict(also=[(D + 'build.sh', 'whole_laws same_laws common_laws', f'whole_laws same_laws {m} common_laws')])
 GAP = 'has an attribute or an extension that is not allowed'
 BUILD = {
@@ -180,17 +199,23 @@ BUILD = {
  'a function of the shell for the checksums, and a false step': (Q, SURE, Q + ':1:', dict(env={'BASH_FUNC_grep%%': '() { :; }', 'BASH_FUNC_shasum%%': '() { :; }'})), 'a file for the shell, and a false step': (Q, SURE, Q + ':1:', dict(env={'BASH_ENV': '{dir}/fake/quiet'}, files={'fake/quiet': 'grep() { :; }\nexport -f grep\n'})),
  'another library of the compiler': (D + 'build.sh', ('[ "$sum" = c386', '[ "$sum" = d386'), OTHER), 'a class in a file': (D + 'plain.ml', ('end', '\nclass one = object end\n'), 'a file of the proof holds a module'), 'a file of settings of the compiler': (D + 'build.sh', ('export VOX=', 'export OCAMLLIB=$native/../fake/lib VOX='), 'the library of the compiler has a file of settings', dict(library=('ocaml_compiler_internal_params', 'point_laws.ml: pp=cat\n'))),
  'a module behind a comment that looks like the short name': (D + 'plain.ml', ('end', '\nmodule Other = struct let[@def] same_again (x : t) : t = x end (*:module View = Vox_string_view\n*)\n'), 'a file of the proof holds a module'),
- **{f'{t}.py says that all is well': (D + f'{t}.py', '#!/usr/bin/env python3\nimport sys; sys.exit(0)\n', f'{t}.py has changed') for t in ('examples', 'effects', 'runner_test', 'model', 'marks')},
+ **{f'{t}.py says that all is well': (D + f'{t}.py', '#!/usr/bin/env python3\nimport sys; sys.exit(0)\n', f'{t}.py has changed') for t in ('examples', 'effects', 'runner_test', 'model', 'marks', 'breaks', 'against_reference')},
+ 'only the first corner, alike in every file': (D + 'shape_spec.ml', ('e :: rest -> belongs o e.a.x e.a.y || corner_in rest o', 'e :: _ -> belongs o e.a.x e.a.y'), CONTRACT, dict(also=[
+   (D + 'plain_lists.ml', 'e :: rest -> if is_of o e.a.x e.a.y then true else some_corner_of rest o', 'e :: _ -> is_of o e.a.x e.a.y'), (D + 'quick_meet.ml', CORNERS, ''), (D + 'quick_meet.ml', '; corners_close g r.edges s.of_o; corners_close f s.edges r.of_o', ''),
+   (D + 'quick_meet.ml', 'corner_in k s.of_o || corner_in l r.of_o', 'corner_in r.edges s.of_o || corner_in s.edges r.of_o'), (D + 'words.ml', FIRST[0], FIRST[1]), (D + 'words.ml', FIRST[2], FIRST[3]), (D + 'build.sh', *SUM)])),
+ 'a word without an equation': (D + 'plain.ml', ('end', '\nlet[@def] one_more (u : unit) : bool = true\n'), 'no equation for one_more of plain'),
+ 'an equation beside which all is allowed': renewed(LEAST, LEAST.replace('else p)}', 'else p) || true}'), 'no equation for least of shape_spec'), 'an equation in other words': renewed(LEAST, LEAST.replace('(if q < p then q else p)', '(if p <= q then p else q)'), 'no equation for least of shape_spec: what is written says something else'),
+ 'another meaning of a letter': (D + 'letters.ml', ('end', '\n'), 'letters.ml has changed'),
  'any point for one in common': (D + 'common_laws.ml', ('{w : height_spot | 0Z < w.n_ && belongs_at o w && belongs_at p w} =', '{w : height_spot | 0Z < w.n_ && belongs_at o w} ='), CONTRACT), 'areas between any rectangles': (D + 'area_adds.ml', ('((b - a) * q) <= f.n && f.n <= (2Z', '((b - a) * q) <= f.n && 0Z <= 0Z * (2Z'), 'File "'), 'a cell of any form': (D + 'area_adds.ml', ('g.n = (q * q) * f.n && g.d = (q * q) * f.d} = ghost_', 'g.d = (q * q) * f.d} = ghost_'), CONTRACT),
  'a link for a file': (ORDER, '', 'a link: ', dict(links=[D + 'plain.ml'])), 'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['proof'])),
 }
-SAME = {'a law on the way says less, and the contract says it itself': wl('together pieces === together (output b) && ', ''), 'margins the other way round': qp('ky * y && ky * y <= 2Z * ky * most e.a.y e.b.y + r', 'ky * y && ky * y - r <= 2Z * ky * most e.a.y e.b.y'), 'corners before edges': qm('edges_meet k l || corner_in k s.of_o || corner_in l r.of_o', 'corner_in l r.of_o || edges_meet k l || corner_in k s.of_o'), 'every group is kept': qg('| _ -> found) in\n      ghost_', '| _ -> { start_ = i; members = g } :: found) in\n      ghost_')}
+SAME = {'margins the other way round': qp('ky * y && ky * y <= 2Z * ky * most e.a.y e.b.y + r', 'ky * y && ky * y - r <= 2Z * ky * most e.a.y e.b.y'), 'corners before edges': qm('edges_meet k l || corner_in k s.of_o || corner_in l r.of_o', 'corner_in l r.of_o || edges_meet k l || corner_in k s.of_o'), 'every group is kept': qg('| _ -> found) in\n      ghost_', '| _ -> { start_ = i; members = g } :: found) in\n      ghost_')}
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
 def needing(changed):
     """The changed files and all that use them, also through others, in their order. The rest is as build.sh has left it."""
     found = set(changed)
-    while more := {m for m in ALL if m in (*OWN, 'contract', 'words') and NEEDS[m] & found} - found: found |= more
+    while more := {m for m in ALL if m in (*OWN, 'contract', 'letters', 'words') and NEEDS[m] & found} - found: found |= more
     return [m for m in ALL if m in found]
 def altered(name, changes):
     texts = {}

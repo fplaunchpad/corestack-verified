@@ -136,6 +136,97 @@ for join in ('groups', 'each'): put(f'7.3, {join}', merge('area', join, L, P), l
 put('7.4', repair('odd', K, K, L[0] + P[0], []), [0, 7 * HA, 0, 0, 1]); chain = [sq2(6, 0), sq2(0, 0), sq2(3, 0)], [sq2(1.5, 0), sq2(4.5, 0)]; put('7.7', merge('area', 'groups', *chain), lines([([1, 2, 3], [1, 2])], [], *chain)); put('7.7, each', merge('area', 'each', *chain), lines([([1], [2]), ([2], [1]), ([3], [1, 2])], [1, 2], *chain))
 put('7, corner of a pond', merge('touch', 'each', [[]], [[], out]), '71'); put('7, corner of a body', merge('touch', 'each', [out], []), '71')
 
+# {1 More of each}
+# A ring in a hole is land again, in all three questions that ask whether a point is in an outline.
+nest = [up(M, box(0, 0, 60, 90), box(5, 5, 55, 85), box(10, 10, 50, 80))]; put('a ring in a hole, pixels', body('centre', nest, 5000), map_(6, 6, 6)); put('a ring in a hole, points', repair('odd', K, K, nest, [(30 * M, 45 * M), (7 * M, 45 * M), (2 * M, 45 * M)]), [0, 42_000_000, 0, 0, 0, 1, 0, 1])
+put('a ring in a hole, a point of the census', records('zero', 'first', 0, [], [], [(nest, 1, [])], [(30 * M, 45 * M, K, K, 1, []), (7 * M, 45 * M, K, K, 1, [])]), kept([1, 0], [1]))
+# Of an outline with parts only the second, or a second ring, is where the other outline is, and no edges meet.
+apart = [up(T, box(30, 0, 31, 1)), up(T, box(4, 4, 5, 5))]; put('5, only the second part is within', places('touch', [apart, sq], [('w', sq), ('v', apart)], N), ids(('w_v_0', 2), ('w_v_1', 2)))
+put('7, only the second part is within', merge('touch', 'each', [sq], [apart]), lines([([1], [1])], [], [sq], [apart]))
+# A pond that three bodies meet, and a chain whose pairs come in the wrong order.
+three = [one(T, 0, 0, 1, 1), one(T, 2, 0, 3, 1), one(T, 4, 0, 5, 1)], [one(T, 0, 0, 5, 1)]; put('7, a pond in three lines', merge('area', 'each', *three), lines([([1], [1]), ([2], [1]), ([3], [1])], [1], *three))
+row = [one(T, 4 * k, 0, 4 * k + 2, 1) for k in range(12)], [one(T, 4 * k + 1, 0, 4 * k + 5, 1) for k in range(11)]; row = [row[0][0], *row[0][:0:-1]], row[1]; put('7, a long chain', merge('area', 'groups', *row), lines([(range(1, 13), range(1, 12))], [], *row))
+for i, m in enumerate((lambda m: two(m, NONE), lambda m: two(NONE, m))): put(f'map {i + 1}, the second row without a pixel', m((0, 0, 1, 1, [[N], []])), '46'); put(f'map {i + 1}, a row without a pixel between others', m((0, 0, 1, 1, [[N], [], [N]])), '46')
+put('6, in a large body and far from its edges', records('zero', 'first', 90_000, [], [], [(one(M, 0, 0, 1000, 1000), 1, [])], [(500 * M, 500 * M, K, K, 1, [])]), kept([1], [1]))
+put('2, a hole that goes round nothing', repair('side', K, K, [up(T, box(0, 0, 4, 4), [(1, 1), (3, 3), (3, 1), (1, 3)])], [(1_200 * 10 ** 9, 2 * T), (2_800 * 10 ** 9, 2 * T)]), [0, 15 * HA, 0, HA, 0, 1, 0])
+
+
+# {1 The ends of each range}  For each number of the rule that has a range: the least, the next, the one before the largest and the largest, and each power
+# of ten between them with its neighbours, in a question whose answer depends on it. What is wanted is worked out by a short line from the words of the rule.
+def ends(low, high): return sorted({v for w in [low, high, *(s * 10 ** k for k in range(19) for s in (1, -1))] for v in (w - 1, w, w + 1) if low <= v <= high})
+DEGREES = (('x', 180, lambda v, w: (v, w)), ('y', 60, lambda v, w: (w, v)))
+def dot(x, y): return [[[(x, y)]]]  # one corner, which belongs to its outline and is in none
+def on(yes): return kept([int(yes)], [int(yes)])
+BIG = 120_000_000
+for v in ends(1, BIG):  # a square of one degree has an area of kx . ky / 100
+    for kx, ky in ((v, 100), (100, v)): put(f'2, a square of a degree, {kx}, {ky}', repair('odd', kx, ky, one(E15, 0, 0, 1, 1), []), [0, v, 0, 0, 1])
+    # One mm to the east or to the north is 10^15 / v units, and what is more is too far.
+    d = E15 // v
+    for i, far_ in enumerate((d, d + 1)):
+        for name, x, y, kx, ky in (('kx', far_, 0, v, 1), ('ky', 0, far_, 1, v)):
+            put(f'4, {name} {v}, {i}', pixels('centre', kx, ky, 0, 1, 1, dot(x + 1, y - 1), (0, 0, 2, 2, [[7]]), NONE), map_(7, 1, 1) if i == 0 else map_(N, 0, 0)); put(f'6, {name} {v}, {i}', records('zero', 'first', 1, [], [], [(dot(0, 0), 1, [])], [(x, y, kx, ky, 1, [])]), on(i == 0))
+for name, top, at_ in DEGREES:
+    for v in ends(-top * E15, top * E15):
+        c = min(v, top * E15 - 1); o = [[[at_(c, 0), at_(c + 1, 0), at_(c + 1, 1), at_(c, 1)]]]  # one unit wide: its west and its south side are in
+        put(f'2, {name} {v}', repair('odd', K, K, o, [at_(c, 0), at_(c + 1, 0)]), [0, 0, 0, 0, 1, 1, 0]); near = v - 1 if v == top * E15 else v + 1
+        put(f'4, {name} of a corner {v}', pixels('centre', K, K, 0, 1, 1, dot(*at_(v, 0)), NONE, (*((v - 1, 1) if name == 'x' else (-1, v + 1)), 2, 2, [[7]]) if abs(v) < top * E15 else (*((near - 1, 1) if name == 'x' else (-1, near + 1)), 2, 2, [[7]])), [0, 0, 0, 0, 1, 7, 1, 1])
+        put(f'5, {name} {v}, touch', places('touch', [dot(*at_(v, 0))], [('a', dot(*at_(near, 0))), ('b', dot(*at_(v, 0)))], [('c', dot(*at_(v, 0))), ('d', dot(*at_(near, 0)))]), [0, *text('b_0'), 1, *names(1, 0, 'c', listed='["c"]')])
+        put(f'5, {name} {v}, area', places('area', [o], [('a', o)], N), ids(('a_0', 1))); put(f'7, {name} {v}', merge('touch', 'each', [dot(*at_(v, 0))], [dot(*at_(near, 0)), dot(*at_(v, 0))]), lines([([1], [2]), ([], [1])], [], [dot(*at_(v, 0))], [dot(*at_(near, 0)), dot(*at_(v, 0))]))
+        put(f'6, {name} {v}', records('zero', 'first', 0, [], [], [(dot(*at_(near, 0)), 1, []), (dot(*at_(v, 0)), 1, [])], [(*at_(v, 0), K, K, 1, [])]), kept([2], [0, 1]))
+        # The one pixel is two units wide, and 1 mm is 10^7 units: a corner this far from its centre towards the middle of the map is near.
+        for i in (0, 1):
+            c = v + (1 if name == 'x' else -1); c += (10 ** 7 + i) * (-1 if v > 0 else 1); m = (v, 1, 2, 2, [[7]]) if name == 'x' else (-1, v, 2, 2, [[7]])
+            put(f'4, {name}0 {v}, {i}', two(m, NONE, dot(*at_(c, 0)), grow=1, small=2 * 10 ** 8), map_(7, 1, 1) if i == 0 else map_(N, 0, 0)); put(f'4, {name}0 {v}, second, {i}', two(NONE, m, dot(*at_(c, 0)), grow=1, small=2 * 10 ** 8), [0, 0, 0, 0, 1, 7, 1, 1] if i == 0 else [0] * 7)
+for v in ends(0, 10 ** 17):
+    if v:
+        put(f'3, drawn {v}', remain('drawn', v - 1, [(v, 1)]), [0, 1, 1, 0, 1, v]); put(f'4, area {v} is below small', pixels('centre', K, K, v - 1, 15_000, v, dot(0, 0), (-M, M, 2, 2, [[7]]), NONE), map_(7, 1, 1))
+        for source in ('column', 'each'): put(f'3, stored {v}, {source}', remain(source, v - 1, [(1, v)]), [0, 1, 1, 0, 1, v])
+        put(f'3, drawn {v}, at the limit', remain('drawn', v, [(v, 1)]), [0, 0, 4, 1, v])
+    else: put('3, drawn 0', remain('drawn', v, [(v, 1)]), '0 0 2 0')
+    put(f'3, stored {v}, at the limit', remain('each', v, [(1, v)]), [0, 0, 4, 1, v]); put(f'4, area {v} is small', pixels('centre', K, K, v, 15_000, v, dot(0, 0), (-M, M, 2, 2, [[7]]), NONE), map_(N, 0, 0))
+for v in ends(0, 10 ** 6):  # with a margin of 0 only what is in the outline is taken, and a corner is not
+    for i in (0, 1): put(f'4, grow {v}, {i}', pixels('centre', K, K, 0, v, 1, dot(v * 10 ** 7 + i + 1, 0), (0, 1, 2, 2, [[7]]), NONE), map_(7, 1, 1) if v and i == 0 else map_(N, 0, 0))
+for v in ends(0, 10 ** 7):
+    for i in (0, 1): put(f'6, reach {v}, {i}', records('zero', 'first', v, [], [], [(dot(0, 0), 1, [])], [(v * 10 ** 7 + i, 0, K, K, 1, [])]), on(i == 0))
+for v in ends(1, E15):  # the centre of the second pixel is one and a half pixels from the first side
+    low, high = 3 * v // 2, -(-3 * v // 2)
+    for i, last in enumerate(((low, 1 - high), (low + 1, -high))): put(f'4, dx {v}, {i}', two((0, 1, v, 2, [[5, 7]]), NONE, one(1, 0, -1, last[0], 1)), map_((5, 7)[i], i + 1, i + 1)); put(f'4, dy {v}, {i}', two(NONE, (0, 0, 2, v, [[5], [7]]), one(1, 0, last[1], 2, 1)), [0, 0, 0, 0, 1, (5, 7)[i], i + 1, i + 1])
+    if v > 1: put(f'4, dx {v}, touched', pixels('touched', K, K, 0, 0, 0, dot(v + 1, -1), (0, 0, v, 2, [[5, 7]]), (0, 0, v, 2, [[N, N, 8]])), map_(7, 1, 1)[:5] + [0, 1, 0]); put(f'4, dy {v}, touched', pixels('touched', K, K, 0, 0, 0, dot(1, -v - 1), (0, 0, 2, v, [[5], [7]]), NONE), map_(7, 1, 1))
+for v in ends(-E15, E15): low = max(v - 1, -E15); put(f'4, value {v}', two(G([[low, v], [N, N]]), G([[v, N], [low, low]])), [0, 1, v, 4, 2, 1, v, 4, 3])
+for v in ends(0, 10 ** 13):  # the body of just this size, and not one that is 1 more or less, and the first of two that are as far
+    other = v + 1 if v < 10 ** 13 else v - 1; o = dot(0, 0); ask = lambda *sizes: records('only', 'first', 0, [], [], [(o, s, []) for s in sizes], [(0, 0, K, K, v, [])]); put(f'6, size {v}', ask(other, v), kept([2], [0, 1]))
+    if 0 < v < 10 ** 13: put(f'6, size {v}, as far', ask(v + 1, v - 1), kept([1], [1, 0]))
+    put(f'6, size {v}, the closest point', records('only', 'closest', 0, [], [], [(o, v, [])], [(0, 0, K, K, other, []), (0, 0, K, K, v, [])]), kept([1, 1], [2]))
+put('6, a body too large', records('only', 'first', 0, [], [], [w(s=10 ** 13 + 1)], []), '65'); put('6, a point below 0', records('only', 'first', 0, [], [], [], [p(s=-1)]), '65')
+# Lists: how long they are, and where in them the one stands that is different.
+for v in (0, 1, 2, 9, 10, 99, 100, 999, 1000):
+    c = cols[:v]; put(f'6, {v} columns', records('only', 'first', 0, c, c[::-1], [(dot(0, 0), 1, ['a'] * v)], [(0, 0, K, K, 1, ['b'] * v)]), [0, 1, 1, 1, 1, v, *(u_ for s in c for u_ in text(s)), *[1, 98] * v])
+    for i in ({0, v // 2, v - 1} if v else ()): put(f'6, one of {v} columns twice, {i}', records('only', 'first', 0, [*c[1:], c[i]], [], [], []), '66' if i else [0, 0, 0, v, *(u_ for s in [*c[1:], c[0]] for u_ in text(s))]); put(f'6, one of {v} rows is short, {i}', records('only', 'first', 0, ['a'], [], [(dot(0, 0), 1, ['b'] * (j != i)) for j in range(v)], []), '67')
+for size in (0, 1, 2, 99, 100, 9_999, 10_000):
+    n = 'ab' * (size // 2) + 'c' * (size % 2); put(f'5, a text of {size} letters', places('touch', b, [(n, sq)], [(n, sq)]), [0, *text(n + '_0'), 1, *names(1, 0, n, listed=f'["{n}"]')])
+for k in (1, 2, 3, 4, 9, 10, 11): put(f'5, {k} watersheds and villages', places('touch', b, [(str(i), sq) for i in range(k)], [(str(k - i), sq) for i in range(k)]), [0, *text('_'.join(map(str, range(k))) + '_0'), k, *names(k, 0, *sorted(str(i + 1) for i in range(k)), listed='[' + ','.join(f'"{s}"' for s in sorted(str(i + 1) for i in range(k))) + ']')])
+put('5, 1,001 bodies', places('touch', [[]] * 1001, W, N), ids(*((f'_{i}', 0) for i in range(1001))))
+for c in (1, 31, 32, 55294, 57345, 1_114_110): put(f'5, character {c}', places('touch', b, [(chr(c), sq)], []), [0, *text(chr(c) + '_0'), 1, *names(0, 0, listed='[]')])
+long_ = [('ab' * 5000 + 'c', out)]; put('5, a long text before a corner', places('touch', [out], long_, N), '50'); put('5, a long name before a corner', places('touch', [out], [], long_), '50'); put('6, columns before the reach', records('only', 'first', -1, cols, [], [], []), '60'); put('6, reach before the scale', records('only', 'first', -1, [], [], [], [p(kx=0)]), '61')
+# Rows of a map: the one of another length stands first, in the middle or last, and has none, one less or one more.
+for k in (2, 3, 5):
+    for i in range(k):
+        for size in (0, 1, 3): rows_ = [[1] * (size if j == i else 2) for j in range(k)]; put(f'4, row {i} of {k} has {size}', two((0, 0, 1, 1, rows_), NONE), '46'); put(f'4, row {i} of {k} of the second map has {size}', two(NONE, (0, 0, 1, 1, rows_)), '46')
+        off_ = [[1, E15 + 1 if j == i else 1] for j in range(k)]; put(f'4, a value of row {i} of {k}', two((0, 0, 1, 1, off_), NONE), '47'); put(f'4, a value of row {i} of {k} of the second map', two(NONE, (0, 0, 1, 1, off_)), '47')
+for k in (1, 2, 3, 10):  # which of k has the corner that is out of range, and with what reason
+    for i in range(k):
+        l = [out if j == i else sq for j in range(k)]; pairs_ = [('a', o) for o in l]; parts = [q for o in l for q in o]; rings_ = [[r_ for q in parts for r_ in q]]
+        for name, q, want in (('part', repair('odd', K, K, parts, []), 22), ('ring', repair('side', K, K, rings_, []), 22), ('point', repair('round', K, K, [], [parts[j][0][0] for j in range(k)]), 23), ('part, section 4', pixels('centre', K, K, 0, 0, 0, parts, NONE, NONE), 43), ('body', places('touch', l, [], N), 51), ('watershed', places('touch', [], pairs_, N), 51), ('village', places('touch', [], [], pairs_), 51), ('body, section 6', records('only', 'first', 0, [], [], [w(o) for o in l], []), 63), ('body, section 7', merge('touch', 'each', l, []), 71), ('pond', merge('touch', 'each', [], l), 71)): put(f'{name} {i} of {k} is out of range', q, str(want))
+        put(f'5, watershed {i} of {k} has no text', places('touch', [], [(N if j == i else 'a', sq) for j in range(k)], N), '52'); put(f'3, shape {i} of {k}', remain('drawn', 0, [(10 ** 17 + (j == i), N) for j in range(k)]), '32'); put(f'6, scale of point {i} of {k}', records('only', 'first', 0, [], [], [], [p(kx=BIG + (j == i)) for j in range(k)]), '62')
+# How often a point is wound round, and how many ponds, bodies or parts are at one place.
+for k in (1, 2, 3, 4, 5):
+    S2 = box(0, 0, 2, 2); odd_, s4 = k % 2 * 4, 4 * HA
+    for way, ring_ in (('its way', S2 * k), ('the other way', S2[::-1] * k)):
+        for fill, a in (('odd', odd_), ('round', 4), ('side', 4)): put(f'2, {k} times round, {way}, {fill}', repair(fill, K, K, [up(T, ring_)], [(T, T)]), [0, a * HA, 0, (a - odd_) * HA, k % 2, int(a > 0)])
+    for fill in WAYS: put(f'2, {k} parts at one place, {fill}', repair(fill, K, K, [up(T, S2)] * k, [(T, T)]), [0, s4, 0, 0, 1, 1])
+    for join in ('groups', 'each'):
+        q = [sq] * k, [sq]; put(f'7, {k} bodies and a pond, {join}', merge('area', join, *q), lines([(range(1, k + 1), [1])] if join == 'groups' else [([i], [1]) for i in range(1, k + 1)], [1] if join == 'each' and k > 1 else [], *q)); q = q[::-1]; put(f'7, a body and {k} ponds, {join}', merge('area', join, *q), lines([([1], range(1, k + 1))], [], *q))
+
 # {1 Lines}
 put('no number', '2 a', '1'); put('a bare minus', '3 0 0 0 -', '1'); put('a plus', '+3 0 0 0', '1'); put('nothing', '', '2'); put('section 1', '1', '2'); put('section 8', '8 0 0 0', '2'); put('one number too many', '3 0 0 0 0', '2'); put('one too few', '3 0 0', '2'); put('a count below 0', '3 0 0 -1', '2'); put('zeros in front and tabs', '03\t00  -0 000', '0 0')
 def check(run):

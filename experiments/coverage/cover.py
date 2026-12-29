@@ -69,7 +69,8 @@ for i in '''kml-site-area'''.split(): where[i] = ('proved', 'overlaps')
 for i in '''restoration-class-area cropping-intensity-formula'''.split(): where[i] = ('proved', 'class_areas')
 for i in '''combined-slope-plain-share section-composite-mean'''.split(): where[i] = ('proved', 'village_records')
 for i in '''seasonal-hydrology-sums caste-share-population cluster-colour-score share-list-remainder stress-count-per-mws caste-group-class hectares-to-acres demand-status-counts'''.split(): where[i] = ('proved', 'village_texts')
-PARTLY = {136, 140, 142, 289}    # counted.csv says what each lacks
+for i in '''waterbody-watershed-uid waterbody-max-stream-order waterbody-villages census-waterbody-matching waterbody-pond-merge'''.split(): where[i] = ('proved', 'shapes')
+PARTLY = {289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known

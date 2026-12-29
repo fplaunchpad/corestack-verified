@@ -9,7 +9,7 @@ open Shape_spec
 
 type side = { low : t; high : t; cut : t; lean : t; rise : t; of_part : t; of_ring : t; climbs : t; weight : t }
 let[@def] upright (p : t) (r : t) (weight : t) (climbs : t) (a : corner) (b : corner) : side =
-  { low = a.y; high = b.y; cut = a.x * (b.y - a.y) - a.y * (b.x - a.x); lean = b.x - a.x; rise = b.y - a.y; of_part = p; of_ring = r; climbs; weight }
+  { low = a.y; high = b.y; cut = a.x * (b.y - a.y) - a.y * (b.x - a.x); lean = b.x - a.x; rise = b.y - a.y; of_part = p; of_ring = r; climbs = climbs; weight = weight }
 let[@def] rec sides_of (p : t) (r : t) (weight : t) (l : edge list) (more : side list) : side list =
   match l with
   | [] -> more
@@ -27,7 +27,7 @@ let[@def] rec outline_sides (p : t) (step : t) (o : outline) (more : side list) 
 
 type item = { above : t; below : t; of_ : side }
 let[@def] nowhere (u : unit) : side = { low = 0Z; high = 0Z; cut = 0Z; lean = 0Z; rise = 1Z; of_part = 0Z; of_ring = 0Z; climbs = 0Z; weight = 0Z }
-let[@def] height (above : t) (below : t) : item = { above; below; of_ = nowhere () }
+let[@def] height (above : t) (below : t) : item = { above = above; below = below; of_ = nowhere () }
 let[@def] before (p : item) (q : item) : bool = p.above * q.below <= q.above * p.below
 
 let[@def] rec size (l : item list) : t = match l with [] -> 0Z | _ :: later -> 1Z + size later
@@ -83,7 +83,7 @@ let[@def] rec without_ring (l : wound list) (p : t) (r : t) : wound list = match
 let[@def] pass (s : passed) (e : side) : passed =
   let k = turns_of s.wound e.of_part e.of_ring + e.climbs in let others = without_ring s.wound e.of_part e.of_ring in
   { odd = (if has_number s.odd e.of_part then without s.odd e.of_part else e.of_part :: s.odd);
-    wound = (if k = 0Z then others else { p = e.of_part; r = e.of_ring; k } :: others); sum = s.sum + e.climbs * e.weight }
+    wound = (if k = 0Z then others else { p = e.of_part; r = e.of_ring; k = k } :: others); sum = s.sum + e.climbs * e.weight }
 
 (* The parts from 0 up are those of the shape, and those below 0 are of the other one, if there is one. *)
 let[@def] rec one_of_first (l : t list) : bool = match l with [] -> false | p :: rest -> 0Z <= p || one_of_first rest
@@ -105,7 +105,7 @@ let[@def] rec at_height (m : t) (d : t) (l : side list) : item list =
   | e :: later -> if e.low * d <= m && m < e.high * d then { above = 0Z - (e.cut * d + m * e.lean); below = e.rise; of_ = e } :: at_height m d later else at_height m d later
 (* [l] are the sides to the west of [e], and [held] is what was passed with [e]. *)
 let[@def] rec row (bottom : item) (top : item) (held : passed) (e : item) (l : item list) (more : cell list) : cell list =
-  match l with [] -> more | w :: rest -> { bottom; top; to_west = w; to_east = e; held } :: row bottom top (pass held w.of_) w rest more
+  match l with [] -> more | w :: rest -> { bottom = bottom; top = top; to_west = w; to_east = e; held = held } :: row bottom top (pass held w.of_) w rest more
 let[@def transparent] mid_above (a : item) (b : item) : t = a.above * b.below + b.above * a.below
 let[@def transparent] mid_below (a : item) (b : item) : t = 2Z * (a.below * b.below)
 let[@def] slab (l : side list) (a : item) (b : item) (more : cell list) : cell list =

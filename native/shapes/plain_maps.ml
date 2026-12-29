@@ -37,7 +37,7 @@ let[@def] remain_told (source : source) (limit : t) (l : shape list) : t list = 
 (* {1 Section 4} *)
 
 (* The square of the pixel in row [r] from the north and column [c] from the west. *)
-let[@def] square_of (m : map) (r : t) (c : t) : box = let west = m.x0 + c * m.dx in let north = m.y0 - r * m.dy in { west; east = west + m.dx; south = north - m.dy; north }
+let[@def] square_of (m : map) (r : t) (c : t) : box = let west = m.x0 + c * m.dx in let north = m.y0 - r * m.dy in { west = west; east = west + m.dx; south = north - m.dy; north = north }
 let[@def] rec some_near (b : body) (l : edge list) (x : t) (y : t) : bool = match l with [] -> false | e :: rest -> if is_near b.kx b.ky b.grow 2Z e x y then true else some_near b rest x y
 let[@def] rec some_enters (l : edge list) (q : box) : bool = match l with [] -> false | e :: rest -> if enters e q then true else some_enters rest q
 (* Twice the centre is the sum of the sides, so it is asked for in the outline taken twice. *)

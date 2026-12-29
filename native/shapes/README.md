@@ -6,7 +6,7 @@ All six sections are **one program and one proof**. They share the outline, the 
 
 ```
 native/shapes/build.sh     # proves everything, links the runner and tests it, about 4 min
-native/shapes/breaks.py    # deliberate mistakes, two at a time, about 70 min
+native/shapes/breaks.py    # deliberate mistakes, two at a time, about 80 min
 ```
 
 Run `build.sh` by its name, not as an argument of a shell: its first line keeps functions of the shell and `BASH_ENV` out.
@@ -51,7 +51,7 @@ The program ends with 0 when OUT is written, also when lines are refused; with 1
 
 ## Proved
 
-For every input, from its characters to those that are given out. The statements are written out in `build.sh`, the *contract*, and in [words.ml](words.ml), which has an equation with full names for each word of the second statement. `build.sh` holds `words.ml` to a checksum. A script wrote its equations down from the sources, so they show that a word is not changed later; that they are right was read, not proved.
+For every input, from its characters to those that are given out. The statements are written out in `build.sh`, the *contract*, and in [words.ml](words.ml) and [letters.ml](letters.ml), which have an equation with full names for each of 625 words that 33 files define: all of the definition and of the second statement, and those of the laws. `build.sh` holds both to a checksum. [marks.py](marks.py) compares each equation with its definition, sign by sign, and ends the build when a word has none. A script wrote the equations down from the sources, so they show that a word is not changed later; that they are right was read, not proved.
 
 1. **The definition.** The pieces that [program.ml](program.ml) gives, one after the other until there is none, are the text of the definition.
 2. **The second statement.** Each line is also right by [plain.ml](plain.ml), [plain_maps.ml](plain_maps.ml) and [plain_lists.ml](plain_lists.ml).
@@ -88,7 +88,7 @@ So a cell can be cut into thin slices, and its area lies between two sums of rec
 
 The contract says what the short tests with cross products mean, in points of the edges and with fractions: `on_edge_if` and `on_edge_then`; `share_if` and `share_then` for a point that two edges share; `enters_if` and `enters_then` for a point strictly within a pixel; `near_if` and `near_then` for the distance to an edge. Each goes both ways, and `first_end` and `middle_within` show that inputs of every place meet the premises.
 
-The rule says that two outlines touch exactly when two edges share a point or a corner of one belongs to the other. Definition and second statement take this sentence. `point_in_common` proves one half of it: whenever they touch, a point is given that belongs to both. The other half, that two outlines with a point in common are found, is **not proved**.
+The rule says that two outlines touch exactly when two edges share a point or a corner of one belongs to the other. Definition and second statement take this sentence. `point_in_common` proves one half of what touching means: whenever they touch, a point is given that belongs to both. Of the other half `touch_by_edge` and `touch_by_corner` have a part: when any edge of the one shares a point with any edge of the other, or the start of any edge of the one belongs to the other, they touch, in whatever part or ring these edges are. So a common point on an edge of both is found. That a common point *inside* one of them always comes with such an edge or corner is **not proved**; it is the sentence of the rule.
 
 ### Groups, reasons and types
 
@@ -96,14 +96,12 @@ The rule says that two outlines touch exactly when two edges share a point or a 
 
 Every function is total, `marks.py` asks the compiler for each one, and `native/total.py` lists no theorem. So the program has an answer for every input if there is room for it.
 
-**To read**, if one wants to know what is stated: the contract in `build.sh`, between `cat > $out/contract.ml` and `END`, and `words.ml`. The same words with explanations are in the three `plain` files, [asked_spec.ml](asked_spec.ml), [text_laws.ml](text_laws.ml) and at the end of [whole_laws.ml](whole_laws.ml).
+**To read**, if one wants to know what is stated: the contract in `build.sh`, between `cat > $out/contract.ml` and `END`, and `words.ml` with `letters.ml`. The same words with explanations are in the three `plain` files, [asked_spec.ml](asked_spec.ml), [text_laws.ml](text_laws.ml) and at the end of [whole_laws.ml](whole_laws.ml).
 
 | Word without an equation | Why, and what says what it is |
 |---|---|
 | types | a type has no equation; the laws `any_...` |
-| `Asked_laws.question_in` | it looks for a question; `is_asked` and `only_asked` |
-| `Text_spec.lines_from`, `output` | the way of cutting, and the lines of the definition; `no_other_lines`, `no_other` |
-| `Program.next`, `first`, `is_place`, `to_come` | how `run.ml` asks, and what is left to give out; `contract` asks in the same way, and says only what the pieces are together |
+| `Program.next`, `first` | how `run.ml` asks. They are functions with a law and no words; `contract` asks in the same way, and says what the pieces are together |
 | `Vox_iarray.at`, `Vox_string_view.contents`, `Maps_spec.code_of`, `Bigint`, `Iarray.length` | trusted |
 
 **Shared by both statements**, so a mistake in one of these would be in both:
@@ -119,11 +117,13 @@ Every function is total, `marks.py` asks the compiler for each one, and `native/
 | `asked`, which number of a line is which | its equation, and the table above, by reading. `effects.py` |
 | `least`, `most`, `append`, `cut` and other small ones | equations |
 
-By reading only: that both statements say what the rule says. **A mistake made alike in both passes every proof.** Against that there are the examples; `ALIKE` below checks how much they are worth.
+By reading only: that both statements say what the rule says. **A mistake made alike in both, in the laws and in `words.ml` can pass every proof.** Against that there are the examples; `ALIKE` below checks how much they are worth. A mistake that shows only for numbers or shapes that no example has would pass.
 
 ## What reviews found
 
 The first review, by a reader who had not written it, planted 60 changes. None was accepted, and no wrong answer was found, also not on water bodies and villages of a real area, nor on an answer of 526,000,000 bytes. It did find that a file of settings in the library of the compiler let a false law through, that a module could hide behind a comment, and that four words had neither an equation nor a line here. It wrote the laws `point_in_common`, `areas_add` and `as_rectangles`. All this is taken over, the first two are planted in `breaks.py`, and `build.sh` holds the tests to checksums. That one round found some does not mean that there are no others.
+
+The second review, of version 2, found no wrong answer either, and agreed with exact fractions on 36,000 pairs of outlines. It planted 60 other changes. One, made alike in every file and in `words.ml` with its checksum, passed the whole build: only the first corner of an outline was asked whether it belongs to the other. `touch_by_edge` and `touch_by_corner` are its laws, and the change is planted in `breaks.py`. Eight changes passed all examples. Seven have examples from then on; the eighth is at 100,000,000 things. It also found that a test waited for ever when `run.ml` took a pipe away, and that nothing said so when `breaks.py` or `against_reference.py` was emptied. Every run of a test has a limit of two minutes, and both files have a checksum in `build.sh`, which does not run them.
 
 ## How the rule was read
 
@@ -146,7 +146,8 @@ No contradiction was found in the rule.
 
 - [run.ml](run.ml), which opens, reads and writes: held to a checksum by `build.sh`: `runner_test.py`, 392 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for both, names such as `a.csv` and `-`, settings of the caller, a byte order mark, 270,000,000 bytes to read and as many given out, a full stack and standard error closed.
 - Time, stack and memory, of which the proofs say nothing.
-- `examples.py`: 289 lines, with all examples of the rule, the limits on both sides, neighbours in the order of the refusals in one question, borders, corners and margins.
+- `examples.py`: 4,114 lines, with all examples of the rule, neighbours in the order of the refusals in one question, borders, corners and margins. About 3,800 are at the ends of the ranges and along the lists. Their answers come from a short line of Python that says the words of the rule, and `model.py` agrees with each. For each number with a range: the least, the next, the one before the largest and the largest, and each power of ten between them with its neighbours, in a question whose answer depends on it. The numbers just outside are refused. For lists: which one of 1, 2, 3 or 10 is out of range, which row has another length, 0 to 1,000 columns, texts of 0 to 10,001 characters, 1 to 11 watersheds and villages, 1 to 5 times round, and as many parts, bodies or ponds at one place.
+- **Not reached by any run**: the limits of 100,000,000 things and 1,000,000,000 pixels, see below. The limits of 1,000,000 shapes and points are asked for on both sides in `runner_test.py`.
 - [against_reference.py](against_reference.py) asks a [second program](../../reference/shapes/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number, text, outline and reason: 36,000 questions, no difference. It sees all of 34 mistakes planted in a copy of the second program. Lists that are too long are not compared.
 - `model.py`, the rule once more in Python by another way for areas: 10,000 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading.
 - `effects.py` changes each of 588 numbers of 11 questions alone. Those that never lead to another answer are listed there with the reason.
@@ -154,19 +155,19 @@ No contradiction was found in the rule.
 
 | Kind | | Rejected by |
 |---|---|---|
-| `BOTH`, in the definition, with the proofs of the code passed over | 84 | a law, in Vox |
-| `SHARED`, in what both statements use | 37 | a law or `words.ml`, in Vox |
+| `BOTH`, in the definition, with the proofs of the code passed over | 94 | a law, in Vox |
+| `SHARED`, in what both statements use | 37 | a law, `words.ml` or `letters.ml`, in Vox |
 | `CODE`, in the code alone | 39 | the code's own proofs, in Vox |
-| `LOOSE`, in the second statement, which then says less or something else | 35 | a law, the contract or `words.ml`, in Vox |
-| `ALIKE`, those of `BOTH` and `SHARED` but four with the definition itself run, as if every statement had the same mistake | 117 | `examples.py` |
+| `LOOSE`, in the second statement, which then says less or something else | 36 | a law, the contract, `words.ml` or `letters.ml`, in Vox |
+| `ALIKE`, those of `BOTH` and `SHARED` but four with the definition itself run, as if every statement had the same mistake | 127 | `examples.py` |
 | `LIMITS`, each number in the refusals but two one higher and one lower | 54 | `examples.py` or `runner_test.py` |
-| `RUN`, in `run.ml` | 16 | `runner_test.py` |
+| `RUN`, in `run.ml` | 17 | `runner_test.py` |
 | `TESTS`, in a program built without proofs | 10 | the test that is named |
-| `BUILD`: steps on trust, weaker or missing laws, an emptied second statement, modules, other tools and files | 56 | `build.sh` |
+| `BUILD`: steps on trust, weaker or missing laws, an emptied second statement, modules, other tools and files | 63 | `build.sh` |
 
-Four changes that are no mistake are accepted, and the definition without a mistake passes the examples. Four mistakes are not in `ALIKE`, as no answer can show them; `breaks.py` says why. When `ALIKE` and `LIMITS` first ran, eleven mistakes and four limits passed the examples of that time, among them edges whose boxes overlap, a side that ends on the border of a pixel, and a second hole. Examples for each were added. Others may pass these. The mistakes are those that the author thought of.
+Three changes that are no mistake are accepted, and the definition without a mistake passes the examples. Four mistakes are not in `ALIKE`, as no answer can show them; `breaks.py` says why. When `ALIKE` and `LIMITS` first ran, eleven mistakes and four limits passed the examples of that time, among them edges whose boxes overlap, a side that ends on the border of a pixel, and a second hole. Examples for each were added. Others may pass these. The mistakes are those that the author thought of.
 
-The limits of 100,000,000 things and 1,000,000,000 pixels are too large for a test. A question of 10,000,000 parts without a ring takes 2.5 GB, and twice as many take twice as much, so one of 100,000,000 would need about 25 GB. So a wrong limit alike in all places, such as 200,000,000 things, is held by the equations of `words.ml` alone. The equations of `cell_area` and `hex` are held by `examples.py` too.
+The limits of 100,000,000 things and 1,000,000,000 pixels are too large for a test. A question of 10,000,000 parts without a ring takes 2.5 GB, and twice as many take twice as much, so one of 100,000,000 would need about 25 GB. So a wrong limit alike in all places, such as 200,000,000 things, or *Long* of section 7 that counts the bodies and not the ponds, is held by the equations of `words.ml` alone. The equations of `cell_area` and `hex` are held by `examples.py` too.
 
 Times on a Mac mini (M-series), with other work running:
 
@@ -193,7 +194,8 @@ Times on a Mac mini (M-series), with other work running:
 | [drought_layers](../drought_layers/README.md): `point_laws`, `distance_laws`, `parity_laws`, `text_spec`, `text_laws`, `scan` | copied, with few lines changed or none: 74, 54, 113, 29, 115 and 41 of the 74, 54, 115, 30, 118 and 48 longer lines are the same |
 | the same folder: `program`, `whole_laws`, `same_laws`, and the edges of `geometry_spec` | adapted |
 | [overlaps](../overlaps/README.md) | only the idea of `cell_spec`: to sort the sides between two heights |
-| [village_records](../village_records/README.md): one way to cut, `marks.py`, the head of `build.sh` | the first adapted, the others as they are |
+| [village_records](../village_records/README.md): one way to cut, the head of `build.sh` | the first adapted, the other as it is |
+| [village_texts](../village_texts/README.md): `marks.py`, and the examples at the ends of the ranges | `marks.py` with one thing more: a step `ghost_ (...);` in a definition is left out, as the compiler does; the examples only as an idea |
 | [farm_crops](../farm_crops/README.md): `breaks.py` | its frame |
 
 What did not fit, and the smallest change that would have made it fit:

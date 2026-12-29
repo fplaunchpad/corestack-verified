@@ -46,7 +46,7 @@ let[@def] with_ (v : t) (l : t list) : t list = if has l v then l else v :: l
 type sweep = { group : t list; left_ : pair list; moved : bool }
 let[@def] rec swept_once (group : t list) (l : pair list) : sweep =
   match l with
-  | [] -> { group; left_ = []; moved = false }
+  | [] -> { group = group; left_ = []; moved = false }
   | p :: rest ->
     if has group p.body || has group p.pond then begin let s = swept_once (with_ p.body (with_ p.pond group)) rest in { group = s.group; left_ = s.left_; moved = true } end
     else begin let s = swept_once group rest in { group = s.group; left_ = p :: s.left_; moved = s.moved } end
@@ -73,7 +73,7 @@ let[@def] rec groups (l : pair list) (i : t) (nb : t) (np : t) : line list =
   if nb < i then single_ponds l 1Z np
   else
     let g = tied [ i ] l in let bodies = those_in g 1Z 1Z nb in let later = groups l (i + 1Z) nb np in
-    match bodies with [] -> later | first :: _ -> if first = i then { bodies; ponds = those_in g (-1Z) 1Z np } :: later else later
+    match bodies with [] -> later | first :: _ -> if first = i then { bodies = bodies; ponds = those_in g (-1Z) 1Z np } :: later else later
 [@@decreases if nb < i then 0Z else nb - i + 1Z]
 let[@def] rec partners (l : pair list) (i : t) : t list = match l with [] -> [] | p :: rest -> if p.body = i then p.pond :: partners rest i else partners rest i
 let[@def] rec each_body (l : pair list) (i : t) (nb : t) (np : t) : line list =

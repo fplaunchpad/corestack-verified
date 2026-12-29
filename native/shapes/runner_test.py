@@ -13,6 +13,22 @@ def run(*call, env={}, **more):
     """Exit code, standard output, and whether something is said. A run that does not end within two minutes has the code -99."""
     try: r = subprocess.run([RUN, *map(str, call)], timeout=120, **({'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE} | more), env=os.environ | env); return r.returncode, r.stdout, bool(r.stderr)
     except subprocess.TimeoutExpired: return -99, b'', False
+def direct(command, **more):
+    """The program as it is called, and stopped after two minutes, with the code -99."""
+    try: return subprocess.run(command, capture_output=True, timeout=120, **more)
+    except subprocess.TimeoutExpired: return subprocess.CompletedProcess(command, -99, b'', b'')
+def first_bytes(pipe, p, n):
+    """The first bytes that the program p writes into the pipe, and nothing when it ends or two minutes pass without any. The pipe is opened without waiting for a writer."""
+    f = os.open(pipe, os.O_RDONLY | os.O_NONBLOCK); end = time.time() + 120; got = b''
+    while not got and time.time() < end:
+        over = p.poll() is not None
+        try: got = os.read(f, n)
+        except BlockingIOError: pass
+        if over: break
+        if not got: time.sleep(.01)
+    os.close(f)
+    if not got: p.kill()
+    return got
 def small(size): signal.signal(signal.SIGXFSZ, signal.SIG_IGN); resource.setrlimit(resource.RLIMIT_FSIZE, (size, size))
 OK, LOST = (0, b'done\n', False), (3, b'', True)
 line, right = next((l.encode(), w.encode()) for n, l, w in E if n == '3.1, column')
@@ -43,21 +59,21 @@ with tempfile.TemporaryDirectory(prefix='shapes-') as t:
     i.write_bytes((line + b'\n') * 3); same('one file for both', (run(i, i), i.read_bytes()), (OK, (right + b'\n') * 3))
     many = (line + b'\n') * 20_000; written = (right + b'\n') * 20_000
     same('a pipe to read', (run('/dev/stdin', o, input=many), o.read_bytes() == written), (OK, True))
-    i.write_bytes(many); r = subprocess.run(f'"{RUN}" "{i}" /dev/stdout | cat', shell=True, capture_output=True); same('a pipe to write', r.stdout == written + b'done\n', True)
+    i.write_bytes(many); r = direct([RUN, i, '/dev/stdout']); same('a pipe to write', r.stdout == written + b'done\n', True)
     for size in (0, 5, 4096, 65_536, 70_000, len(written) - 1): same(f'room for {size} bytes', run(i, o, preexec_fn=lambda: small(size)), LOST)
     same('room for all', (run(i, o, preexec_fn=lambda: small(len(written))), o.read_bytes() == written), (OK, True))
     i.write_bytes(line)
     for size in (0, 5, len(right)): same(f'room for {size} bytes of a line', run(i, o, preexec_fn=lambda: small(size)), LOST)
     # OUT is a name of a file, whatever it is.
-    r = subprocess.run([RUN, 'in', '-'], cwd=t, capture_output=True); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
-    (t / '-').write_bytes(line); o.unlink(missing_ok=True); r = subprocess.run([RUN, '-', 'out'], cwd=t, capture_output=True, input=b'3 0 0 0\n'); same('IN named -', (r.returncode, r.stdout, o.exists() and o.read_bytes()), (0, b'done\n', right + b'\n')); (t / '-').unlink()
+    r = direct([RUN, 'in', '-'], cwd=t); same('OUT named -', (r.returncode, r.stdout, (t / '-').read_bytes() if (t / '-').exists() else None), (0, b'done\n', right + b'\n')); (t / '-').unlink(missing_ok=True)
+    (t / '-').write_bytes(line); o.unlink(missing_ok=True); r = direct([RUN, '-', 'out'], cwd=t, input=b'3 0 0 0\n'); same('IN named -', (r.returncode, r.stdout, o.exists() and o.read_bytes()), (0, b'done\n', right + b'\n')); (t / '-').unlink()
     # Names of all kinds, and settings of the caller. A name says nothing about what is in a file.
     for name in ('a.csv', 'a.txt', 'a.json', 'a.gz', 'a.CSV', '.hidden', 'two words', '\u0924\u093e\u0932', 'a' * 200, '--help', '*', 'a.tmp'):
         for a, b in ((name, 'out'), ('in', name)):
-            (t / a).write_bytes(b'\xef\xbb\xbf' + line + b'\n' + line); r = subprocess.run([RUN, a, b], cwd=t, capture_output=True); same(f'the names {a} and {b}', (r.returncode, r.stdout, (t / b).read_bytes()), (0, b'done\n', b'1\n' + right + b'\n')); (t / a).unlink(); (t / b).unlink()
+            (t / a).write_bytes(b'\xef\xbb\xbf' + line + b'\n' + line); r = direct([RUN, a, b], cwd=t); same(f'the names {a} and {b}', (r.returncode, r.stdout, (t / b).read_bytes()), (0, b'done\n', b'1\n' + right + b'\n')); (t / a).unlink(); (t / b).unlink()
     i.write_bytes(line + b'\n\xef\xbb\xbf\n' + line)
     for env in ({}, {'LC_ALL': 'C'}, {'LC_ALL': 'tr_TR.UTF-8', 'LANG': 'tr_TR.UTF-8'}, {'TZ': 'Asia/Kolkata'}, {'HOME': '/none', 'TMPDIR': '/none', 'PWD': '/none'}, {'PATH': ''}, {'DEBUG': '1', 'VERBOSE': '1'}, {'OCAMLRUNPARAM': 'b'}, {'CAMLRUNPARAM': 's=4k'}, {'OCAMLRUNPARAM': 'c,s=1M'}):
-        p = subprocess.run([RUN, i, o], capture_output=True, env=env); same(f'only the settings {env}', (p.returncode, p.stdout, p.stderr, o.read_bytes()), (0, b'done\n', b'', right + b'\n1\n' + right + b'\n'))
+        p = direct([RUN, i, o], env=env); same(f'only the settings {env}', (p.returncode, p.stdout, p.stderr, o.read_bytes()), (0, b'done\n', b'', right + b'\n1\n' + right + b'\n'))
     # More than 256 MB: blanks before a question, and then another line.
     with open(i, 'wb') as f:
         for _ in range(270): f.write(b' ' * 1_000_000)
@@ -74,8 +90,10 @@ with tempfile.TemporaryDirectory(prefix='shapes-') as t:
     i.write_bytes(many); os.mkfifo(t / 'pipe')
     for name, how in (('told', dict(preexec_fn=lambda: signal.signal(signal.SIGPIPE, signal.SIG_IGN), restore_signals=False)), ('with the signal', {})):
         p = subprocess.Popen([RUN, i, t / 'pipe'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
-        with open(t / 'pipe', 'rb', buffering=0) as f: f.read(5)
-        said = p.communicate(timeout=120)[0]; same(f'a reader that goes away, {name}', (p.returncode, said), (3, b''))
+        got = first_bytes(t / 'pipe', p, 5)
+        try: said = p.communicate(timeout=120)[0]
+        except subprocess.TimeoutExpired: p.kill(); said = p.communicate()[0]
+        same(f'a reader that goes away, {name}', (got, p.returncode, said), (written[:5], 3, b''))
     i.write_bytes(line)
     for call in ((), (i,), (i, o, 'more')): o.unlink(missing_ok=True); same(f'{len(call)} words', (run(*call), o.exists()), ((1, b'', True), False))
     o.write_bytes(b''); same('no such file, and an empty OUT', (run(t / 'none', o), o.exists() and o.read_bytes()), (LOST, b'')); o.unlink(); same('no such file, and no OUT', (run(t / 'none', o), o.exists()), (LOST, False))

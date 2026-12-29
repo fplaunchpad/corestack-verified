@@ -16,7 +16,7 @@ let[@def] rec ring_read (n : t) (l : t list) : {r : corner list got | match r wi
   else
     (match l with [] -> Not | x :: rx ->
     (match rx with [] -> Not | y :: ry ->
-    (match ring_read (n - 1Z) ry with Not -> Not | Got (later, rest) -> let v = { x; y } :: later in ghost_ (ring_written_def v rest; corners_count_def v); Got (v, rest))))
+    (match ring_read (n - 1Z) ry with Not -> Not | Got (later, rest) -> let v = { x = x; y = y } :: later in ghost_ (ring_written_def v rest; corners_count_def v); Got (v, rest))))
 [@@decreases if n < 0Z then 0Z else n]
 let rec (ring_read_back @ total) (v : corner list) (more : t list) : {u : unit | 0Z <= corners_count v && ring_read (corners_count v) (ring_written v more) === Got (v, more)} =
   ring_written_def v more; corners_count_def v; ring_read_def (corners_count v) (ring_written v more);
@@ -78,7 +78,7 @@ let[@def] rec shapes_read (n : t) (l : t list) : {r : shape list got | match r w
   else
     (match maybe_read l with Not -> Not | Got (drawn, rdrawn) ->
     (match maybe_read rdrawn with Not -> Not | Got (stored, rstored) ->
-    (match shapes_read (n - 1Z) rstored with Not -> Not | Got (later, rest) -> let v = { drawn; stored } :: later in ghost_ (shapes_asked_def v rest; shapes_count_def v); Got (v, rest))))
+    (match shapes_read (n - 1Z) rstored with Not -> Not | Got (later, rest) -> let v = { drawn = drawn; stored = stored } :: later in ghost_ (shapes_asked_def v rest; shapes_count_def v); Got (v, rest))))
 [@@decreases if n < 0Z then 0Z else n]
 let rec (shapes_read_back @ total) (v : shape list) (more : t list) : {u : unit | 0Z <= shapes_count v && shapes_read (shapes_count v) (shapes_asked v more) === Got (v, more)} =
   shapes_asked_def v more; shapes_count_def v; shapes_read_def (shapes_count v) (shapes_asked v more);
@@ -110,7 +110,7 @@ let rec (rows_read_back @ total) (v : t option list list) (more : t list) : {u :
 
 let[@def] map_read (l : t list) : {r : map got | match r with Not -> true | Got (v, rest) -> l === map_asked v rest} =
   match l with
-  | x0 :: y0 :: dx :: dy :: n :: later -> (match rows_read n later with Not -> Not | Got (rows, rest) -> let v = { x0; y0; dx; dy; rows } in ghost_ (map_asked_def v rest); Got (v, rest))
+  | x0 :: y0 :: dx :: dy :: n :: later -> (match rows_read n later with Not -> Not | Got (rows, rest) -> let v = { x0 = x0; y0 = y0; dx = dx; dy = dy; rows = rows } in ghost_ (map_asked_def v rest); Got (v, rest))
   | _ -> Not
 let (map_read_back @ total) (v : map) (more : t list) : {u : unit | map_read (map_asked v more) === Got (v, more)} =
   map_asked_def v more; map_read_def (map_asked v more); rows_read_back v.rows more
@@ -166,7 +166,7 @@ let[@def] rec places_read (n : t) (l : t list) : {r : place list got | match r w
   else
     (match name_read l with Not -> Not | Got (name, rname) ->
     (match outline_read rname with Not -> Not | Got (land_, rland_) ->
-    (match places_read (n - 1Z) rland_ with Not -> Not | Got (later, rest) -> let v = { name; land_ } :: later in ghost_ (places_asked_def v rest; places_count_def v; all_names_def v); Got (v, rest))))
+    (match places_read (n - 1Z) rland_ with Not -> Not | Got (later, rest) -> let v = { name = name; land_ = land_ } :: later in ghost_ (places_asked_def v rest; places_count_def v; all_names_def v); Got (v, rest))))
 [@@decreases if n < 0Z then 0Z else n]
 let rec (places_read_back @ total) (v : {v : place list | all_names v}) (more : t list) : {u : unit | 0Z <= places_count v && places_read (places_count v) (places_asked v more) === Got (v, more)} =
   places_asked_def v more; places_count_def v; places_read_def (places_count v) (places_asked v more); all_names_def v;
@@ -178,7 +178,7 @@ let[@def] rec waters_read (n : t) (l : t list) : {r : water list got | match r w
     (match l with [] -> Not | size_ :: rsize_ ->
     (match fields_read rsize_ with Not -> Not | Got (own, rown) ->
     (match outline_read rown with Not -> Not | Got (land_, rland_) ->
-    (match waters_read (n - 1Z) rland_ with Not -> Not | Got (later, rest) -> let v = { land_; size_; own } :: later in ghost_ (waters_asked_def v rest; waters_count_def v; all_waters_def v); Got (v, rest)))))
+    (match waters_read (n - 1Z) rland_ with Not -> Not | Got (later, rest) -> let v = { land_ = land_; size_ = size_; own = own } :: later in ghost_ (waters_asked_def v rest; waters_count_def v; all_waters_def v); Got (v, rest)))))
 [@@decreases if n < 0Z then 0Z else n]
 let rec (waters_read_back @ total) (v : {v : water list | all_waters v}) (more : t list) : {u : unit | 0Z <= waters_count v && waters_read (waters_count v) (waters_asked v more) === Got (v, more)} =
   waters_asked_def v more; waters_count_def v; waters_read_def (waters_count v) (waters_asked v more); all_waters_def v;
@@ -193,7 +193,7 @@ let[@def] rec points_read (n : t) (l : t list) : {r : point list got | match r w
     (match rpkx with [] -> Not | pky :: rpky ->
     (match maybe_read rpky with Not -> Not | Got (psize, rpsize) ->
     (match fields_read rpsize with Not -> Not | Got (fields, rfields) ->
-    (match points_read (n - 1Z) rfields with Not -> Not | Got (later, rest) -> let v = { px; py; pkx; pky; psize; fields } :: later in ghost_ (points_asked_def v rest; points_count_def v; all_points_def v); Got (v, rest))))))))
+    (match points_read (n - 1Z) rfields with Not -> Not | Got (later, rest) -> let v = { px = px; py = py; pkx = pkx; pky = pky; psize = psize; fields = fields } :: later in ghost_ (points_asked_def v rest; points_count_def v; all_points_def v); Got (v, rest))))))))
 [@@decreases if n < 0Z then 0Z else n]
 let rec (points_read_back @ total) (v : {v : point list | all_points v}) (more : t list) : {u : unit | 0Z <= points_count v && points_read (points_count v) (points_asked v more) === Got (v, more)} =
   points_asked_def v more; points_count_def v; points_read_def (points_count v) (points_asked v more); all_points_def v;
@@ -238,7 +238,7 @@ let[@def] read_pixels (l : t list) : {r : question option | match r with None ->
           | Got (m, rest) ->
             (match map_read rest with
              | Not -> None
-             | Got (n, rest) -> (match rest with [] -> let b = { kx; ky; size; grow; small; take } in let q = Pixels (b, m, n, o) in ghost_ (take_code_def take; asked_def q; in_unicode_def q); Some q | _ -> None))))
+             | Got (n, rest) -> (match rest with [] -> let b = { kx = kx; ky = ky; size = size; grow = grow; small = small; take = take } in let q = Pixels (b, m, n, o) in ghost_ (take_code_def take; asked_def q; in_unicode_def q); Some q | _ -> None))))
   | _ -> None
 let[@def] villages_read (l : t list) : {r : place list option got | match r with Not -> true | Got (v, rest) -> l === villages_asked v rest && all_names (or_none v)} =
   match l with
@@ -280,7 +280,7 @@ let[@def] read_records (l : t list) : {r : question option | match r with None -
                 | Not -> None
                 | Got (points, rest) ->
                   (match rest with
-                   | [] -> let q = Records { reach; noarea; keep; columns; census_columns; waters; points } in ghost_ (noarea_code_def noarea; keep_code_def keep; asked_def q; in_unicode_def q); Some q
+                   | [] -> let q = Records { reach = reach; noarea = noarea; keep = keep; columns = columns; census_columns = census_columns; waters = waters; points = points } in ghost_ (noarea_code_def noarea; keep_code_def keep; asked_def q; in_unicode_def q); Some q
                    | _ -> None))
              | _ -> None)
           | _ -> None)

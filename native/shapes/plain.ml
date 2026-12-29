@@ -7,7 +7,7 @@ open Meet_spec
 open Census_spec
 open Question_spec
 
-let[@def] rec amount (l : 'a list) : t = match l with [] -> 0Z | _ :: rest -> amount rest + 1Z
+let[@def] rec amount (l : ('a : immutable_data) list) : t = match l with [] -> 0Z | _ :: rest -> amount rest + 1Z
 
 (* {1 The edges of a ring}  from the corner before to the next one, beginning with the last corner. *)
 
