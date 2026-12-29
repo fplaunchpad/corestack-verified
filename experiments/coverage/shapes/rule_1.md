@@ -48,7 +48,7 @@ A part without a ring has no points.
 
 **Refused:** 1. *Long*: more than 100,000,000 things, where each point of the list counts too. 2. *Scale*: `kx` or `ky`. 3. *Corner*: a corner out of range. 4. *Point*: a point of the list out of range.
 
-> **CHOICE, `fill`.** *Code*: `side`. On 22,000 made-up points `buffer(0)` of the library GEOS never differs from it. Of a figure of eight it keeps one half, and says nothing. `make_valid` of the same library gives `odd`, but for places in two parts, which it leaves out. We recommend `odd`, since all our other programs read an outline this way, and to look at each shape for which `same` is false. `round` is better for a track that a person walked, where the end runs over the start: with `odd` the place that was walked round twice is out.
+> **CHOICE, `fill`.** *Code*: `side`. On 22,000 made-up points `buffer(0)` of the library GEOS never differs from it; on 20,000 other made-up shapes a reviewer found 10 where it does, most with sides that touch. For all 2,676 water bodies, 114 watersheds and 443 villages of Chintamani the three ways agree. Of a figure of eight it keeps one half, and says nothing. `make_valid` of the same library gives `odd`, but for places in two parts, which it leaves out, and in a few made-up shapes whose sides touch or lie on one another. We recommend `odd`, since all our other programs read an outline this way, and to look at each shape for which `same` is false. `round` is better for a track that a person walked, where the end runs over the start: with `odd` the place that was walked round twice is out.
 
 **Examples.** `kx` = `ky` = 100,000,000. Corners are in thousandths of a degree, 100 m, so a square of 1 is 1 ha. Areas are in ha.
 
@@ -140,7 +140,7 @@ Entry 334 is `centre`, 137 is `touched`. With `grow` = 0, `centre` is `coarse` o
 >
 > **CHOICE, nothing found.** *Code*: 0, which is also written for a pixel without a stream. Here it is missing.
 >
-> **CHOICE, `small`.** 900 m² is the area of one pixel. A body of that area or more can still miss every centre, when it is narrow: example 4.2. Of the 2,676 bodies of Chintamani 23 to 30 are in this case, by the place of the grid. A margin for each body that has no pixel would be better.
+> **CHOICE, `small`.** 900 m² is the area of one pixel. A body of that area or more can still miss every centre, when it is narrow: example 4.2. Of the 2,676 bodies of Chintamani 15 to 31 are in this case, by the place of a grid of 30 m, for 21 places in line with the 10 m pixels or at random. The grid of the published map was not at hand. A margin for each body that has no pixel would be better.
 >
 > **CHOICE, a simpler outline.** *Code*: before the margin, Earth Engine joins the parts, which changes no point, and leaves corners out as long as no side moves by more than 1 m. How it chooses them is not written down, so the rule leaves it out. It can only matter for centres within 1 m of the edge that decides. A comment in the code says that holes are removed. Here they stay.
 
@@ -255,7 +255,7 @@ The outline is not melted into one, but by section 1 a place in two parts is in 
 
 **Refused:** 1. *Long*: more than 100,000,000 things. 2. *Corner*.
 
-> **CHOICE, `join`.** *Code*: neither ([#894](https://github.com/fplaunchpad/core-stack-backend/issues/894)). A body that meets one pond is joined with it only if the pond meets no other body; else the body stays as it is and the pond is in no line. A body that meets several ponds comes once for each of them, each time with the whole union. We recommend `groups`: only there no land is lost and none is there twice, as long as bodies do not overlap each other.
+> **CHOICE, `join`.** *Code*: neither ([#894](https://github.com/fplaunchpad/core-stack-backend/issues/894)). A body that meets one pond is joined with it only if the pond meets no other body; else the body stays as it is and the pond is in no line. A body that meets several ponds comes once for each of them, each time with the whole union. We recommend `groups`: only there no land is lost and none is there twice, as long as bodies do not overlap each other and ponds do not either.
 >
 > **CHOICE, `meet`.** *Code*: `touch`. We recommend `area` where ponds and bodies come from different maps, and `touch` where they come from one.
 
@@ -271,13 +271,13 @@ The outline is not melted into one, but by section 1 a place in two parts is in 
 
 ## 8. What a reader of the figures has to look at
 
-1. **A repaired shape gives no sign of what it lost.** In the code half of a watershed can go without a word. `lost` and `same` say so. `side` depends on nothing that a person would see on the map: which half is larger.
+1. **A repaired shape gives no sign of what it lost.** In the code half of a watershed can go without a word. `lost` and `same` say so. `side` keeps the larger half of a figure of eight. When both are equal, the direction in which it was drawn decides, and the map does not show that.
 2. **A walked track** that overlaps its start loses the double place with `odd`. For a field of 1 ha with an overlap of 20 m by 50 m that is 10%.
 3. **Watersheds of up to 400 ha are left out** of whatever is worked out from section 3. Totals over what remains are not totals of the tehsil, and small watersheds lie often at its border.
-4. **Order and catchment are the largest at any pixel**, and not those of the water that fills the body. A farm pond of 100 m² is widened by 15 m, so a river pixel with its centre 10 m from its bund can give it order 6 and a catchment of thousands of hectares. Whoever designs a spillway from this catchment builds it far too large. Whether the body lies on a drainage line is another field.
+4. **Order and catchment are the largest at any pixel**, and not those of the water that fills the body. A farm pond of 100 m² is widened by 15 m, so a river pixel with its centre 10 m from its bund can give it order 6 and a catchment of thousands of hectares. In the published layer of Chintamani 294 of the 1,157 bodies below 900 m² have order 4 or more, and 237 of these are not on a drainage line. Whoever designs a spillway from this catchment builds it far too large. Whether the body lies on a drainage line is another field.
 5. **The two maxima can come from different pixels.** They are not the order and the catchment of one place.
 6. **A narrow tank of more than 900 m²**, such as a stretch of a stream 10 m wide, can have no order at all, while a smaller one has. In the code it reads as order 0, no stream.
 7. **An identifier is not a name.** `12_100_7` in the layer of this year and in that of last year can be two tanks.
-8. **The number of villages** says how many outlines a body meets, not who uses its water. A village whose land is all below the tank may not meet it.
-9. **The census record is that of the closest size within 90 m.** If the tank that was counted has dried up and is not on the map, its record goes to a pond beside it, with the owner, the depth and the state of repair of the other. Compare the two sizes before a work of repair is planned from it. Where several ponds lie side by side with alike sizes, the choice says little.
-10. **A merged group can be a chain.** With `touch`, tanks some hundred metres apart become one body when ponds lie between them. With `each`, adding up the areas of the lines counts shared ponds twice.
+8. **The number of villages** says how many outlines a body meets, not who uses its water. A village whose land is all below the tank may not meet it. A sliver counts as much as a shore: of the bodies of Chintamani, 32 have less than 1% of their area in some village, and `area` meets the same villages as `touch` there. The town of Chintamani has 32 lines, so the 22 bodies in it meet 32 or 33 "villages". Look at the different names.
+9. **The census record is that of the closest size within 90 m.** If the tank that was counted has dried up and is not on the map, its record goes to a pond beside it, with the owner, the depth and the state of repair of the other. Compare the two sizes before a work of repair is planned from it. A size of 0 in the census can be a blank. It is then given to the smallest body near, also with `only`, which knows a missing size and not a 0. In Chintamani 46 of the 212 matched records have a spread of 0. Where several ponds lie side by side with alike sizes, the choice says little.
+10. **A merged group can be a chain.** With `touch` or `area`, tanks some hundred metres apart become one body when ponds lie between them. With `each`, adding up the areas of the lines counts shared ponds twice.

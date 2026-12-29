@@ -1,0 +1,62 @@
+number,kind,where,compiles,stopped_by,input,wrong_result,right_result
+a1,a,"text_spec.blank, scan",yes,"proofs of text_laws, words",3\v0 0 0,0,1
+a2,a,text_spec.lines_from,yes,proofs of text_laws,11 0\n,0 0\n2\n,0 0\n
+a3,a,text_spec.number,yes,proofs of text_laws,+11 0,0 0,1
+a4,a,asked_spec.is_letter (shared),yes,"proofs of contract, words; examples.py finds it",10 1 57344,2,101 1
+a5,a,asked_spec.is_question of years (shared),yes,"proofs of contract, words; examples.py finds nothing; runner_test.py finds nothing",6 1 0 -1 1 0,2,60
+a6,a,asked_spec.tie_code (shared),yes,proofs of words; examples.py finds it,6 1 1 4 1 4 1 8 1 6 1 6 1 8,0 1 8 2 4 1,0 1 6 2 4 1
+a7,a,asked_spec.is_question of slope (shared),yes,"proofs of said_laws, contract, words; examples.py finds it",12 1 1 -1,120,2
+a8,a,cell_spec.one_of_first (shared),yes,"proofs of in_laws, words; examples.py finds it",2 0 0 10 300 1 1 4 0 0 10 0 10 10 0 10,0 1 0 0,0 1 1 0 0 1000000 1 0
+a9,a,grid_spec.is_enough,yes,proofs of grid_laws,2 0 0 10 300 1 1 4 0 0 3 0 3 10 0 10,0 1 0 1 1000000,0 1 1 0 0 300000 1 0
+a10,a,join_spec.first_twice,yes,proofs of twice_laws,4 0 1 1 0 0 2 0 1 0 2 1 107 0 1 107 0,43 1,43 2
+a11,a,join_spec.too_many,yes,proofs of twice_laws,"3163 x 3163 lines, then a table without lines",0 ...,44
+a12,a,years_spec.middle_leader,yes,proofs of years_laws,6 1 1 2 1 1 8 1 6,0 1 6 1 2 1,0 1 8 1 2 1
+a13,a,years_spec.latest_leader,yes,proofs of years_laws,6 0 2 2 1 1 8 0,0 1 8 1 1 1,0 0 1 1 1
+a14,a,series_spec.in_window,yes,proofs of series_laws,8 1 5 5 0 1 5 1 7 0,0 1 7 0 0 0,0 1 7 1 7 1 1
+a15,a,series_spec.largest_peak,yes,proofs of series_laws,9 21 0 1 1000000 0 1 7 0,0 0 0 0 1000000 0,0 0 1 7 0 1000000 0
+a16,a,profile_spec.fault,yes,proofs of profile_laws,the text 1000000001,103 1,102 1
+a17,a,small_spec.lowest_under,yes,proofs of small_laws,12 1 0 1000000000000000000000000000000,120,0 1 0
+a18,a,question_spec.profile_refusal,yes,proofs of profile_laws,"a text of 10,000 characters",100,0 ...
+a19,a,text_spec.number,yes,"proof of scan.ml (number_is); with that law changed too, text_laws",11 1 -0,1,0 1 0
+a20,a,asked_spec.asked of greenness (shared),yes,proofs of words; examples.py finds it,8 1 1 2 0 0,81,0 0 0 0
+b1,b,"nearest, rounded",yes,"proofs of word_laws, words; examples.py finds it",8 1 0 9 0 2 1 1 -1 0 2 1 0 0,0 1 -1 1 0 1 -1 2 2,0 1 -1 1 0 1 0 2 2
+b2,b,"shapes_of, shapes_said",yes,proofs of words; examples.py finds it,2 0 1 10 300 and example 2.6,0 1 0 1 1000000,0 1 1 0 0 1000000 1 0
+b3,b,"cells_refusal, grid_reasons",yes,"proofs of left_laws, words; examples.py finds it","fill, a hole with a corner at 61 degrees",0 ...,23
+b4,b,"cells_refusal, grid_reasons",yes,"proofs of left_laws, words; examples.py finds nothing; runner_test.py finds it","10,000 by 1,000 cells",24,0 1 0 0
+b5,b,"left_out, left_said",yes,"proofs of left_laws, words; examples.py finds it",example 2.4,0 1 0 0,0 1 0 1 1000000
+b6,b,"is_kept, cell_said",yes,proofs of words; examples.py finds it,3 1000 1 8 1 1 1 8,0 1 1 1 1000000 1,0 1 1 1 1000000 0
+b7,b,"same_key, keys_match",yes,"proofs of twice_laws, words; examples.py finds it","a line without a key on both sides, inner",one line,no line
+b8,b,"in_doubt, two_differ",yes,"proofs of join_laws, words; examples.py finds nothing; runner_test.py finds it","three tables with a = 1, 2, 1 for one key",not in doubt,in doubt
+b9,b,"ways, times_met, replaced",yes,"proofs of join_laws, words; examples.py finds it",example 4.2,2 lines,3 lines
+b10,b,"tables_refusal, join_reasons",yes,"proofs of few_laws, words; examples.py finds it","a first table with 1,001 columns",0 ...,40
+b11,b,"pixel_answer, pixel_said",yes,"proofs of small_laws, words; examples.py finds it",5 -10000000 0 0 5000000,0 0,0 1
+b12,b,"distance, nearest_ahead",yes,"proofs of years_laws, words; examples.py finds it",6 1 1 3 1 1 10 1 12 1 8,0 1 10 1 3 1,0 1 12 1 3 1
+b13,b,"latest_leader, latest_ahead",yes,"proofs of years_laws, words; examples.py finds it",6 0 2 2 1 1 8 0,0 1 8 1 1 1,0 0 1 1 1
+b14,b,"soil_case, soil_said",yes,"proofs of land_laws, words; examples.py finds it",7 1 6 1 0 1 1 8,0 0 0 1 0 0 0,0 0 0 0 0 0 1
+b15,b,"good, is_bad",yes,proofs of words; examples.py finds it,8 1 0 0 1 20 1 0 1 5 1 0,0 0 0 0 1,0 1 5 1 5 1 1
+b16,b,"green_refusal, green_reasons",yes,"proofs of series_laws, words; examples.py finds it",8 1 0 0 0 1 0 1 5 1 101,0 ...,84
+b17,b,"mean_power, fires_said",yes,proofs of words; examples.py finds it,9 1 0 1 1 1 0 0 0,0 0 0 0 1 0,0 1 0 0 0 1 0
+b18,b,"fire_right, figure_out",yes,"proofs of series_laws, words; examples.py finds it","days = 21,961",0 ...,94
+b19,b,"no_front, no_back, skip_blanks",yes,"proofs of profile_laws, words; examples.py finds it",the text 5-6 with a tab behind it,0 ...,101 1
+b20,b,"slope_right, slope_out",yes,proofs of words; examples.py finds it,12 1 242000000 1,120,0 1 15556349186
+c1,code,run.ml,yes,runner_test.py finds it,no such file,exit 2,exit 3
+c2,code,run.ml,yes,runner_test.py finds it,full disk,done,exit 3
+c3,code,run.ml,yes,runner_test.py finds it,a longer OUT from before,its end stays,it is cut
+c4,code,run.ml,yes,runner_test.py finds it,"more than 1,048,576 numbers",the rest is lost,all of them
+c5,code,run.ml,yes,runner_test.py finds it,a pipe for IN,exit 3 or nothing,the answer
+c6,code,run.ml,yes,runner_test.py finds it,a folder for OUT,done and exit 3,exit 3 alone
+c7,code,run.ml,yes,"runner_test.py: a full stack, 3 of 424 runs",a full stack,OUT is empty,OUT is as it was
+c8,code,program.end_of,yes,proofs of program,11 0\r\n,two lines,one line
+c9,code,program.say,yes,proofs of program,11 0,0\n0,0 0
+c10,code,quick.quick_reply,yes,proofs of quick,11 a,2,1
+c11,code,quick_sides.quick_cells,yes,proofs of quick_sides,"(the area stays, the cells differ)",the same,the same
+c12,code,quick_grid.quick_enough,yes,proofs of quick_grid,"a cell with a third, least 333 and shares that are no whole numbers of the unit",lost,kept
+c13,code,quick_grid.quick_share,yes,proofs of quick_grid,a share on a half,one less,right
+c14,code,quick_join.look,yes,proofs of quick_join,two keys with one mark,figures of another key,own figures
+c15,code,quick_join.put_line,yes,proofs of quick_join,"a key on two lines, all",the other order,the order of the table
+c16,code,quick_join.quick_many,yes,proofs of quick_join,"10,000,000 lines",44,0 ...
+c17,code,quick_join.repeated,yes,proofs of quick_join,"each table with a key, refuse",43 1,0 ...
+c18,code,quick_grid.quick_left,yes,proofs of quick_grid,a shape below 1/2^64 square unit,missing,a number
+c19,code,scan.scan,yes,proofs of scan,11 1 :,a number,1
+c20,code,quick_join.mark,yes,"no proof; runner_test.py: two tables of 100,000 lines take more than 120 s","a table with 100,000 keys","time with the square, or a full stack",the answer
+e1 (thought of after the tests were read),b,texts are one after 40 equal characters,yes,"proofs of join_laws, words; examples.py finds nothing; runner_test.py finds nothing","section 4, inner: keys k*40+'a' and k*40+'b' in table 0, k*40+'b' in table 1",two lines,one line

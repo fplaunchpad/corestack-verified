@@ -1,0 +1,61 @@
+number,kind,where,compiles,stopped_by,input,wrong_result,right_result
+1,a,"shape_spec crosses: of a level pair the north end counts, not the south one: north and south side swapped",no,proof: parity_laws.north,"a body whose level side is at the height of the point: 2.12, point (0,2)",in,out
+2,a,map_spec judged: exactly the limit remains,no,proof: maps_laws.verdict_told,"3.7, 400 ha with least 400 ha",reason 0,reason 4
+3,a,map_spec margin: margin also when area = small,no,proof: maps_laws.takes_agrees,"4.2, area 900 m2",3 pixels,0 pixels
+4,a,map_spec takes: margin also with touched,no,proof: quick_pixels.quick_takes,4.7 with touched,1 pixel,0 pixels
+5,a,census_spec best_of: the last among equals,no,proof: group_laws.none_better,"6.1, size 1,050",body 2,body 1
+6,a,census_spec keep_key: no size with only: difference to 0,no,proof: census_laws.point_keys_agree,"6.6, only and closest, sizes missing and 9,000",keeps 1,keeps 2
+7,a,meet_spec records: places counted from 1,no,proof: quick.quick_record,5.1,12_100_12_101_1,12_100_12_101_0
+8,a,meet_spec villages_of: names counts villages with a name,no,proof: lists_laws.villages_agree,5.6,4 names,3 names
+9,a,text_order with_commas: no blank after the comma,no,proof: lists_laws.commas_agree,5.6,"Asha,Do""b,Tara","Asha, Do""b, Tara"
+10,a,census_spec value_in: own uid overwritten by the census,no,proof: census_laws.values_row_agrees,bodies and census both with uid,77,the body's own
+11,a,question_spec refusal: margin looked at before corner,no,proof: plain_laws.refusal_told,grow -1 and a corner at 60.001,44,43
+12,a,"question_spec names_short: 10,001 characters accepted",no,proof: plain_laws.names_told,"a name of 10,001 characters",an answer,50
+13,a,meet_spec groups: a group given out at each of its bodies,no,proof: quick_groups.quick_groups,7.1,body 2 begins a line of its own,three lines
+14,a,meet_spec shared_ponds: ponds in one line or more,no,proof: groups_laws.two_agree,7.1,"ponds 1, 2, 3 shared",none
+15,a,shape_spec is_filled: side: sum not 0 in place of at least 1,no,proof: in_laws.filled_told,"2.2, the west half with side",in,out
+16,a,shape_spec still: one wound hole is allowed when another undoes it (first hole only looked at),no,proof: in_laws.still_filled_told,"a point in the second hole, round",in,out
+17,a,asked_spec is_letter: the last character of Unicode refused,no,words/contract: words.is_letter_means,"a name with character 1,114,111",2,an answer
+18,a,map_spec some_stored: stored area of a shape without area counts,no,proof: maps_laws.column_told,3.4,reason 3 for the second,2 remains
+19,a,map_spec judged: areas above 9 10^16 out (large),no,proof: maps_laws.verdict_told,"an area of 95,000,000,000,000,000 cm2",reason 4,reason 0
+20,a,"census_spec candidates: with only: from 100,000 bodies on the near ones are not counted (large)",no,proof: quick_near.quick_choice,"100,001 bodies near one point without a size, only",body 1,0
+21,b,"both: limit of things: 200,000,000 things in 2",no,words/contract: words.is_against_means,"150,000,000 corners in section 2",an answer,20
+22,b,share_point: boxes that only touch have no point in common,no,proof: touch_laws.share_by; words/contract: words.share_point_means,"none: an end of the one edge is then a corner on the other, which corner_in finds",,
+23,b,on_edge: the west end of an edge is not on it,no,"proof: frame_laws.edge_in_frame, touch_laws.on_edge_by; words/contract: words.on_edge_means",none: such a corner is found by share_point or by the distance 0,,
+24,b,enters: a pixel touched at its side is taken,no,proof: point_laws.entering_point; words/contract: words.enters_means; examples.py,"an edge that ends on a side, west: 4 1 100000000 100000000 0 15000 9000000 1 1 2 300000000000 450000000000 600000000000 500000000000",see run_changes.py,see examples.py
+25,b,enters: an edge between two equal corners enters nothing,no,proof: point_laws.enters_by; words/contract: words.enters_means; examples.py,an edge between two equal corners in a pixel: 4 1 100000000 100000000 0 15000 9000000 1 1 2 450000000000 450000000000 450000000000 45,see run_changes.py,see examples.py
+26,b,within: exactly the reach is not near at the foot,no,proof: distance_laws.within_by; words/contract: words.within_means; examples.py,"4.3, centre: 4 0 100000000 100000000 3000000 15000 9000000 1 1 4 300000000000 0 400000000000 0 400000000000 300000000000 300000000000",see run_changes.py,see examples.py
+27,b,on_ground: the scale of the east for both directions,no,"proof: quick_near.near_edge, word_laws.near_by; words/contract: contract.near_if, words.on_ground_means; examples.py",another scale to the north: 4 0 100000000 50000000 0 15000 1 1 1 1 450000000000 -150000000000 0 900000000000 300000000000 30000000000,see run_changes.py,see examples.py
+28,b,in_cm2: rounded down,no,proof: touch_laws.cm2_told; words/contract: words.in_cm2_means; examples.py,half a cm2: 2 0 100000000 100000000 1 1 3 0 0 100000000 0 0 100000000 0,see run_changes.py,see examples.py
+29,b,in_cm2: a power of ten,no,proof: touch_laws.cm2_told; words/contract: words.in_cm2_means; examples.py,"2.1, odd: 2 0 100000000 100000000 1 1 4 0 0 2000000000000 0 2000000000000 2000000000000 0 2000000000000 0",see run_changes.py,see examples.py
+30,b,cell_area: width of the cell twice (no half),no,words/contract: words.cell_area_means; examples.py,"2.1, odd: 2 0 100000000 100000000 1 1 4 0 0 2000000000000 0 2000000000000 2000000000000 0 2000000000000 0",see run_changes.py,see examples.py
+31,b,has_area: a cell of less than one square unit has no area,no,proof: row_laws.is_wide; words/contract: words.has_area_means,7 1 1 1 1 1 3 0 0 1 0 0 1 1 1 1 3 0 0 1 0 0 1,two lines,one line
+32,b,hex: capital letters,no,words/contract: words.hex_means; examples.py,"each sign below 35, in order: 5 0 1 1 1 4 2000000000000 2000000000000 3000000000000 2000000000000 3000000000000 3000000000000 2000000",see run_changes.py,see examples.py
+33,b,"decimal: from 1,000,000 on wrong (large)",no,proof: word_laws.decimal_told; words/contract: words.decimal_means,"1,000,001 bodies, none with a watershed (att/large.py)",_1,_1000000
+34,b,"pairs_of: ponds after the first 100,000 are tied to nothing (large)",no,proof: word_laws.row_of_pairs; words/contract: words.pairs_of_means,"one body, 100,001 ponds, the last meets it (att/large.py)",the pond alone,in the line of body 1
+35,b,"tied: no further sweep once more than 1,000 pairs are left (large)",no,proof: group_laws.tied_told; words/contract: words.tied_means,"body 1 - pond 1 - body 3 - pond 2 - body 2, and body 4 with 1,001 ponds (att/large.py)",4 lines,2 lines
+36,b,ring_edges: a ring of one corner has no edge,no,"proof: held_laws.rings_west, in_laws.ring_filled_told, plain_laws.ring_told; words/contract: words.ring_edges_means; examples.py","4.7, centre: 4 0 100000000 100000000 0 15000 9000000 1 1 1 150000000000 0 0 900000000000 300000000000 300000000000 3 2 1 1 1 2 2 1 3",see run_changes.py,see examples.py
+37,b,put: a name that is there already is put in again,no,proof: group_laws.put_told; words/contract: words.put_means; examples.py,5.6: 5 1 1 1 1 4 2000000000000 2000000000000 3000000000000 2000000000000 3000000000000 3000000000000 2000000000000 3000000000000 0 5,see run_changes.py,see examples.py
+38,b,earlier: a longer text before the one that it begins with,no,"words/contract: contract.three_texts, words.earlier_means; examples.py",order: 5 0 1 1 1 4 2000000000000 2000000000000 3000000000000 2000000000000 3000000000000 3000000000000 2000000000000 3000000000000 0,see run_changes.py,see examples.py
+39,b,part_edges: edges of holes left out,no,"proof: frame_laws.part_framed, quick_pixels.part_is; words/contract: words.part_edges_means; examples.py","4.5, touched: 4 1 100000000 100000000 35000000 15000 9000000 1 2 4 0 0 600000000000 0 600000000000 600000000000 0 600000000000 4 1000",see run_changes.py,see examples.py
+40,b,is_position: latitudes up to 90,no,proof: plain_laws.range_told; words/contract: words.out_of_range_means; examples.py,"2.13, corner: 2 0 100000000 100000000 1 1 1 0 60001000000000000 1 0 60001000000000000",see run_changes.py,see examples.py
+41,code,run.ml: at most 2^26 characters written (large),yes,runner_test.py; build.sh by checksum,"empty lines, 270,000,000 bytes out","67,108,864 bytes","270,000,056 bytes"
+42,code,run.ml: blank lines at the end of the input are cut off,yes,runner_test.py; build.sh by checksum,an empty file,2,nothing
+43,code,"run.ml: stops after 1,000,000 pieces (large)",yes,runner_test.py; build.sh by checksum,"1,000,001 pieces",the rest is missing,all
+44,code,run.ml: exit 0 when a file cannot be read,yes,runner_test.py; build.sh by checksum,no IN,exit 0,exit 3
+45,code,run.ml: OUT is added to and not written anew,yes,runner_test.py; build.sh by checksum,OUT is there already,old text and new,new text
+46,code,run.ml: OUT is opened before IN is read,yes,runner_test.py; build.sh by checksum,one file for both,empty,the answer
+47,code,run.ml: a full stack leaves what is there as if it were all,yes,runner_test.py; build.sh by checksum,"a list of 100,000,000s that fills the stack","exit 0, part of it",exit 3
+48,code,quick_area: the lower sum is always taken,no,proof: quick_area.quick_cm2,an area just at half a cm2,one less,nearest
+49,code,quick_meet: frames that overlap by one unit are apart,no,proof: quick_meet.quick_share,"two squares that overlap by one unit, area",apart,meet
+50,code,quick_meet: one outline within the other is forgotten,no,proof: quick_meet.quick_touches; examples.py,"5, an outline inside: 5 0 1 1 1 4 0 0 10000000000000 0 10000000000000 10000000000000 0 10000000000000 1 2 105 110 1 1 4 4000000000000",see run_changes.py,see examples.py
+51,code,quick_near: the scale of the east for the frame in the north,no,proof: quick_near.near_edge; examples.py,"6, another scale to the north, 0: 6 0 1 10000 0 0 1 1 0 1 1 1 0 0 1 0 200000000000 100000000 50000000 1 1 0",see run_changes.py,see examples.py
+52,code,"quick_groups: from body 100,000 on taken as known (large)",no,proof: quick_groups.quick_groups,"body 100,001 alone",no line,a line
+53,code,scan: a vertical tab is a blank,no,proof: scan.scan,3 0 <vertical tab> 0 0,an answer,1
+54,code,scan: a digit beyond the 40th is dropped (long),no,proof: scan.scan,a number of 41 digits,read without its first digit,refused
+55,code,program: a line ends at a zero byte too,no,proof: program.end_of,a line with a zero byte,two lines,"one line, 1"
+56,code,program: nothing after character 2^28 (large),no,proof: program.next,a file above 256 MB,the rest is missing,all
+57,code,quick: a word that is no number has the reply 2,no,proof: quick.quick_reply; examples.py,no number: 2 a,see run_changes.py,see examples.py
+58,code,reading: fill = 3 is read as side,no,proof: reading.read_repair,2 3 100 100 0 0,an answer,2
+59,code,quick_pixels: edges that end at the south side of the row plus one are left out,no,proof: quick_pixels.entering_same,"an edge that ends one unit inside a row, touched",not taken,taken
+60,code,quick_area: the upper sum is not rounded up,no,proof: quick_area.one_sum,an area just at half a cm2,may be one less,nearest
