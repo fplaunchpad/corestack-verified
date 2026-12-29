@@ -34,7 +34,8 @@ from math import lcm
 
 M = None
 B = 10**9
-V = 10**15
+V = 10**15                                               # the limit of a ring, a threshold and a cell
+W = 10**40                                               # the limit of a band
 DAY = 86_400_000
 LAST = 84_005
 END = 10**13
@@ -312,6 +313,20 @@ def some_bands(r):
     return p, q
 
 
+def large_bands(r, p, q):
+    """Bands up to the limit: at it, of one size between 10^15 and 10^40, or just beyond 10^15."""
+    if p is M or q is M:
+        return p, q
+    kind = r.randrange(100)
+    if kind < 45:
+        pair = r.choice([-W, W, W, W]), r.choice([-W, W, W, W - 1, r.randint(0, W)])
+        return pair if chance(r, 50) else pair[::-1]
+    if kind < 85:
+        size = 10**r.randint(16, 39)
+        return r.randint(size // 10, size), r.randint(size // 10, size)
+    return r.choice([V + 1, V + 1, -V - 1, V]), r.choice([V + 1, 3 * V, -V - 1])
+
+
 def for_value(t, under=10):
     """Two bands with the own value t / under."""
     return under + t, under - t
@@ -348,7 +363,7 @@ def make_filled(r, turn):
     dates = [*range(q['first'], q['last'] + 1, q['step'])]
     own, modis = [], []
     if style in (3, 6, 7, 8, 9):                            # one image at each date, on a line or near it
-        q.update(end='whole', least=r.choice([2, 2, 3]), fit_to=r.choice([1, 1, 2, 3, 3]), quality=r.choice(['median', 'median', 'worst']))
+        q.update(end='whole', least=r.choice([2, 2, 3]), fit_to=r.choice([1, 1, 1, 2, 2, 2, 3, 3]), quality=r.choice(['median', 'median', 'worst']))
         k = r.randint(4, 8)
         x = [r.randint(-4, 6) for _ in range(k)]
         slope, offset = r.choice([-1, 1, 1, 2, -2, -2, 0]), r.choice([-5, -4, -3, -1, 0, 1, 2, 3])
@@ -371,7 +386,9 @@ def make_filled(r, turn):
         for d, u, v, gap in zip(days, x, y, gaps):
             if not gap:
                 own.append((d * DAY + r.randrange(DAY), *for_value(v)))
-            two = r.choice([(0, M), (1, M), (2, M), (3, M), (M, M), (0, 1), (0, 1), (0, 1), (1, 2), (0, 3), (1, 2), (2, 3), (2, 3), (2, 3)]) if chance(r, 80 if gap else 35) else (r.choice([0, 0, 0, 1, 1, 2, 3]), M)
+            two = r.choice([(0, M), (1, M), (2, M), (3, M), (M, M), (0, 1), (0, 1), (0, 1), (1, 2), (1, 2), (0, 3), (1, 2), (1, 2), (2, 3), (2, 3), (2, 3)]) if chance(r, 80 if gap else 35) else (r.choice([0, 0, 0, 1, 1, 2, 3]), M)
+            if not gap and chance(r, 12):                # a median of 1.5 where a pair can be
+                two = r.choice([(1, 2), (1, 2), (0, 3)])
             modis.append((d * DAY + r.randrange(DAY), u, two[0]))
             if two[1] is not M:                          # a second quality, for one between two
                 modis.append((d * DAY, u, two[1]))
@@ -392,8 +409,8 @@ def make_filled(r, turn):
             for _ in range(r.choice([0, 1, 1, 2, 2, 3, 4])):
                 value = M if chance(r, 20) else r.randint(-3, 3)
                 modis.append((moment(r, max(d - q['before'], 0), d + q['after']), value, a_quality(r)))
-    if style == 10:                                      # large numbers
-        own = [(time, *(v if v is M else r.choice([-V, -V, -V, V, V, V, V - 1, r.randint(-V, V)]) for v in bands)) for time, *bands in own]
+    if style == 10 or style == 2 and chance(r, 60):      # large numbers
+        own = [(time, *large_bands(r, *bands)) for time, *bands in own]
         modis = [(time, v if v is M else r.choice([-B, B, r.randint(-B, B)]), g) for time, v, g in modis]
     if style in (5, 11):
         for images in (own, modis):
@@ -440,11 +457,17 @@ def look_at_filled(tags, q, answer, way):
             if v is M:
                 tags.add(f'{name} is missing')
             else:
-                ends(tags, name, v, -V, V)
+                ends(tags, name, v, -W, W)
+                if V < abs(v) < W:
+                    tags.add(f'{name} is between 10^15 and 10^40 in size')
+                if abs(v) == V + 1:
+                    tags.add('a band is one beyond 10^15')
                 if v < 0:
                     tags.add(f'{name} is below 0')
                 if v == 0 and other:
                     tags.add(f'{name} alone is 0')
+        if p is not M and r is not M and V < min(p, r) and max(p, r) < W:
+            tags.add('a value from two bands between 10^15 and 10^40')
         if p is not M and r is not M and p + r == 0:
             tags.add(f'p + q = 0, with {"two zeros" if p == 0 else "one below 0"}, `{q["zero"]}`')
     for _, v, g in q['modis']:
@@ -493,6 +516,8 @@ def look_at_filled(tags, q, answer, way):
             tags.add(f'the worst quality is not the median, `{q["quality"]}`')
         if each['x'] is not M and each['y'] is not M:
             limit = 2 * q['fit_to']
+            if g == 3 and q['quality'] == 'median' and q['fit_to'] in (1, 2):
+                tags.add(f'a pair with the median quality 1 and a half, `fit to` is {q["fit_to"]}')
             tags.add('a pair ' + ('at the limit `fit to`' if g == limit else 'half a quality above `fit to`' if g == limit + 1 else 'beyond `fit to`' if g > limit else 'below `fit to`'))
         tags.add(f'way {each["way"]}')
         v = each['v']
@@ -543,12 +568,12 @@ FILLED_CASES = [
     *[f'{name}: {what}' for name in ('own', 'MODIS') for what in ('no image', 'two images with one time', 'not in the order of time', *both_ends('a time', 0, END), 'an image at the first moment of a window',
       'an image at the last moment of a window', 'an image at the end of a window', 'an image just before the start of a window', 'a median of 1', 'a median of 2', 'a median of 3', 'a median of 4 or more',
       'the two in the middle are equal', 'the two in the middle differ', 'equal numbers in a median')], 'both lists are empty',
-    *[f'{name} {what}' for name in 'pq' for what in ('is missing', 'is below 0', 'alone is 0', f'is {-V:,}', f'is {V:,}')],
+    *[f'{name} {what}' for name in 'pq' for what in ('is missing', 'is below 0', 'alone is 0', f'is {-W:,}', f'is {W:,}', 'is between 10^15 and 10^40 in size')], 'a band is one beyond 10^15', 'a value from two bands between 10^15 and 10^40',
     *[f'p + q = 0, with {what}, `{zero}`' for what in ('two zeros', 'one below 0') for zero in ('none', 'zero')], *both_ends('a value of MODIS', -B, B),
     *[f'a quality is {g}' for g in ('missing', 0, 1, 2, 3)], 'MODIS: a quality without a value', 'MODIS: a value without a quality', 'the window is cut', 'an own image is lost by `cut`',
     'the window is cut to nothing', 'all own images of a window are without a value', 'some own images of a window are without a value', 'MODIS: values and no quality in a window',
     'MODIS: qualities and no value in a window', *[f'the median of the qualities is {g} and a half' for g in range(3)], *[f'the worst quality is not the median, `{word}`' for word in ('median', 'worst')],
-    *[f'a pair {what}' for what in ('at the limit `fit to`', 'half a quality above `fit to`', 'beyond `fit to`', 'below `fit to`')], *[f'way {n}' for n in range(4)],
+    *[f'a pair with the median quality 1 and a half, `fit to` is {n}' for n in (1, 2)], *[f'a pair {what}' for what in ('at the limit `fit to`', 'half a quality above `fit to`', 'beyond `fit to`', 'below `fit to`')], *[f'way {n}' for n in range(4)],
     *both_halves('an own value', 'a filled value'), 'own, without a value of MODIS', 'own, with a value of MODIS', 'an own value is 0',
     *[f'filled, with the mark {mark} by {g}' for mark, g in ((8, 0), (10, '0 and a half'), (5, 1), (10, '1 and a half'), (2, 2), (2, '2 and a half'), (2, 3))], 'a filled value is above 1',
     'a filled value is below -1', 'filled, and no quality is there', 'way 2, and no line', 'way 2, and a line', 'an own image is in two windows', 'an own image is in no window',
@@ -873,7 +898,7 @@ OUTSIDE = (LAST + 800) * DAY                             # a time in no window
 
 
 def out_of_range(name, time, v, w):
-    limits = ((-V, V), (-V, V)) if name == 'own' else ((-B, B), (0, 3))
+    limits = ((-W, W), (-W, W)) if name == 'own' else ((-B, B), (0, 3))
     return not 0 <= time <= END or any(part is not M and not low <= part <= high for part, (low, high) in zip((v, w), limits))
 
 
@@ -920,7 +945,7 @@ FILLED_FAULTS = [
     ('Size', '401 dates', dates_401), ('Size', '10,001 own images and none of MODIS', lengthen('own', 10_001, (0, 1, 1), 'modis')),
     ('Size', '10,001 images of MODIS and no own', lengthen('modis', 10_001, (0, 1, 0), 'own')),
     *[('Time', f'{name}: {v:,}', change_image(name, 0, v, '')) for name in ('own', 'modis') for v in (-1, END + 1)],
-    *[('Value', f'{part} {v:,}', change_image('own', place, v, 'a band out of range')) for place, part in ((1, 'p'), (2, 'q')) for v in (-V - 1, V + 1)],
+    *[('Value', f'{part} {v:,}', change_image('own', place, v, 'a band out of range')) for place, part in ((1, 'p'), (2, 'q')) for v in (-W - 1, W + 1)],
     *[('Value', f'MODIS {v:,}', change_image('modis', 1, v, 'a value of MODIS out of range')) for v in (-B - 1, B + 1)],
     *[('Quality', f'a quality {v}', change_image('modis', 2, v, 'a quality out of range')) for v in (-1, 4)], *beyond_ends('Quality', ['fit_to'], 0, 3), *beyond_ends('Least', ['least'], 2, 400),
     *beyond_ends('Scale', 'ab', 1, B)]
@@ -1090,7 +1115,7 @@ def large(kind):
         base = {'question': 'filled', 'step': 16, 'length': 16, 'before': 8, 'after': 8, 'least': 6, 'zero': 'zero', 'a': 10**6, 'b': 1}
         for end, quality, fit_to, first in (('cut', 'median', 1, 0), ('whole', 'worst', 3, LAST - 399 * 16)):
             span = [first * DAY, (first + 400 * 16) * DAY]
-            own = [(min(r.randint(*span), END), r.randint(-V // 9, V), r.randint(-V // 9, V)) for _ in range(10_000)]
+            own = [(min(r.randint(*span), END), r.randint(-W // 9, W), r.randint(-W // 9, W)) for _ in range(10_000)]
             modis = [(min(r.randint(*span), END), r.randint(-B, B), a_quality(r)) for _ in range(10_000)]
             own = [image for image in own if image[0] // DAY % 5] + [(0, M, M)] * sum(image[0] // DAY % 5 == 0 for image in own)
             q = {**base, 'end': end, 'quality': quality, 'fit_to': fit_to, 'first': first, 'last': first + 399 * 16, 'own': own, 'modis': modis}

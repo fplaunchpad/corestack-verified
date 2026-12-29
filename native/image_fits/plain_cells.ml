@@ -35,7 +35,8 @@ let[@def] says_cells (q : cells) (a : t option list) : bool =
 
 (* {1 Refusals} *)
 
+let[@def] rec cell_count (l : cell list) : t = match l with [] -> 0Z | _ :: r -> cell_count r + 1Z
 let[@def] rec bad_cell_value (l : cell list) : bool = match l with [] -> false | c :: r -> bad_cell_value r || too_large (Some c.actual) || too_large (Some c.predicted)
 let[@def] cells_checks (q : cells) : check list =
-  [ { code = 12Z; holds_ = many_cells q.pairs <= 0Z || 1_001Z <= many_cells q.pairs }; { code = 14Z; holds_ = bad_cell_value q.pairs }; { code = 21Z; holds_ = outside 1Z q.whole_cell 1_000_000_000_000_000_000Z };
+  [ { code = 12Z; holds_ = cell_count q.pairs <= 0Z || 1_001Z <= cell_count q.pairs }; { code = 14Z; holds_ = bad_cell_value q.pairs }; { code = 21Z; holds_ = outside 1Z q.whole_cell 1_000_000_000_000_000_000Z };
     { code = 16Z; holds_ = outside 2Z q.at_least 1_000Z }; { code = 17Z; holds_ = bad_scale q.ratio || bad_scale q.area } ]

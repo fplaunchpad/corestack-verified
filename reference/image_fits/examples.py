@@ -122,21 +122,51 @@ check_that('26', of_cells((1, 1), (2, 2), (3, 3), (4, 4), (5, 50)), [100_000, -1
 check_that('27', of_cells((10, 20), (20, 40), (30, 60)), [20_000, 0, 10_000, 20_000, 0, 20, 2000])
 
 # ---------------------------------------------------------------- refusals
-BAD, END = LARGE + 1, LAST_TIME + 1
+BAD, BAD_BAND, END = LARGE + 1, LARGEST_BAND + 1, LAST_TIME + 1
 check_that('28', [series([], [], first=5, last=4), series([], step=0, modis=[(-1, 0, 4)]), series([], [], last=400, step=1)], ['Dates', 'Dates', 'Size'])
 check_that('28 400 dates', len(series([], [], last=399, step=1)[0]), 400)
 check_that('29', [answer({'question': 'filled', **GIVEN, 'own': own, 'modis': modis}) for own, modis in
                   (([], [(0, 1, 0)] * 10_001), ([(0, 1, 1)] * 10_001, []), ([(-1, 1, 1)], []), ([], [(END, 1, 0)]))],
            [{'refused': name} for name in ('Size', 'Size', 'Time', 'Time')])
-check_that('30 ranges', [series([(900, M, BAD)]), series(modis=[(900, BILLION + 1, M)]), series(modis=[(900, M, 4)])], ['Value', 'Value', 'Quality'])
-check_that('30 accepted', date(0, [(0, M, LARGE)], []), NOTHING)
+check_that('30 ranges', [series([(900, M, BAD_BAND)]), series(modis=[(900, BILLION + 1, M)]), series(modis=[(900, M, 4)])], ['Value', 'Value', 'Quality'])
+check_that('30 accepted', date(0, [(0, M, LARGEST_BAND)], []), NOTHING)
+check_that('30 the limit on both sides', [series([(0, *bands)], []) for bands in ((-BAD_BAND, 1), (1, -BAD_BAND), (BAD_BAND, 1))], ['Value'] * 3)
+check_that('30 both bands at the limit', date(0, [(0, LARGEST_BAND, LARGEST_BAND)], []), (0, 0, 10, 1))
 check_that('30 both empty', [series([], [], fit_to=4), series([], [], least=1), series([], [], b=0)], ['Quality', 'Least', 'Scale'])
-check_that('30 three at once', answer({'question': 'filled', **GIVEN, 'own': [(-1, BAD, 1)], 'modis': [(0, 1, 4)]}), {'refused': 'Time'})
+check_that('30 three at once', answer({'question': 'filled', **GIVEN, 'own': [(-1, BAD_BAND, 1)], 'modis': [(0, 1, 4)]}), {'refused': 'Time'})
 check_that('31 size and value', [of_rings([1, 2, 3], 1), of_rings([M] * 65, 0), of_rings([M, 1, 2, BAD], 0)], ['Size', 'Size', 'Value'])
 check_that('31 the others', [of_rings([M] * 4, 0), of_rings([M] * 4, 1, degree=13), of_rings([M] * 4, 1, apart=0), of_rings([M] * 4, 1, a=0)],
            ['Threshold', 'Degree', 'Rings', 'Scale'])
 check_that('32 size and value', [of_cells(cell=0), of_cells(*[(0, 0)] * 1001), of_cells((0, BAD), cell=0)], ['Size', 'Size', 'Value'])
 check_that('32 the others', [of_cells((0, 0), cell=0), of_cells((0, 0), least=1), of_cells((0, 0), area=(0, 1))], ['Area', 'Least', 'Scale'])
+
+# ---------------------------------------------------------------- four more
+
+
+def of_two(g, h, fit_to):
+    """Example 1 with two images of MODIS at day 32, of these qualities."""
+    return series(modis=[*MODIS[:2], (32, 3000, g), (32, 3000, h)], fit_to=fit_to)
+
+
+NO_PAIR = ([(500_000, 0, 10, 1), NO_LINE, (0, 0, 10, 1)], (1, 1, M, M))
+check_that('33 1 and 2 around `fit to` 1', of_two(1, 2, 1), NO_PAIR)
+check_that('33 0 and 2, and 1 and 2 with `fit to` 2', [of_two(0, 2, 1), of_two(1, 2, 2)], [series()] * 2)
+check_that('33 0 and 1, and 2 and 3', [of_two(0, 1, 0), of_two(2, 3, 2)], [NO_PAIR] * 2)
+EQUAL = [30, 20, 10, 0, 20, 40, 60, 50, 40, 30, 30, 30, 30]
+check_that('34 the slopes', slopes_of_pieces(smooth(EQUAL, 12)), [-10, 20, -10, 0])
+check_that('34', [of_rings(EQUAL, 10, start, 12) for start in ('best', 'third')], [(250, 0, 0, 10), (550, 0, 0, 10)])
+
+
+def bend(n):
+    return [-i * i for i in range(n)]
+
+
+check_that('35 the slopes', slopes_of_pieces(smooth(bend(26), 8)), [-(6 * j + 3) for j in range(8)] + [-49])
+check_that('35 25 rings', [of_rings(bend(25), t) for t in (180, 181)], [(M, 2, 1, M), NONE])
+check_that('35 26 rings', [of_rings(bend(26), t) for t in (180, 181)], [(1300, 0, 1, 180), NONE])
+BANDS = [(95_760 * 105_681, 5_240 * 100_450), (100_397_030_317_560, 5_022_524_108_000), (432_983_095_695_210_240, 156_304_976_752_715_680)]
+check_that('36 the products', BANDS[0], (10_120_012_560, 526_358_000))
+check_that('36', [date(0, [(0, p, q)], [])[0] for p, q in BANDS], [901_120, 904_714, 469_513])
 
 print(f'{good} agree, {bad} differ')
 sys.exit(bad > 0)

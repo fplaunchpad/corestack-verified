@@ -58,15 +58,23 @@ let (one_grown @ total) (k : t) (c : t) (xt : t) (yt : t) (xs : t) (ys : t) (s :
 let (sum_grown @ total) (k : t) (c : t) (xt : t) (xs : t) (s : t) (r : {r : t | r = k * s}) (a : {a : t | a = k * xt * xs + c * r}) (b : {b : t | b = xt * xs + c * s}) : {u : unit | a = k * b} = brackets k xt xs; put_first c k s; times_same r (k * s) c; times_sum (xt * xs) (c * s) k
 let (two_grown @ total) (k : t) (c : t) (xt : t) (xs : t) (s : t) (r : {r : t | r = k * k * s}) (a : {a : t | a = (k * xt * xs) * (k * xt * xs) + c * c * r}) (b : {b : t | b = (xt * xs) * (xt * xs) + c * c * s}) : {u : unit | a = k * k * b} =
   let x = xt * xs in brackets k xt xs; pairs_cross k x k x; put_first (c * c) (k * k) s; times_same r (k * k * s) (c * c); times_sum (x * x) (c * c * s) (k * k)
+(* One more pair in front: what the unit of x leaves as it is, and what it changes. *)
+let (more_same @ total) (k : t) (p : pair) (s : sums) (g : {g : sums | g.n = s.n && g.x_low = s.x_low && g.y_low = s.y_low && g.sy = s.sy && g.syy = s.syy}) : {u : unit | let q = with_pair p s in let r = with_pair { x = grown k p.x; y = p.y } g in
+    r.n = q.n && r.x_low = q.x_low && r.y_low = q.y_low && r.sy = q.sy && r.syy = q.syy} =
+  let v = { x = grown k p.x; y = p.y } in with_pair_def p s; with_pair_def v g; grown_def k p.x; let d = p.y.low in let y = p.y.top * s.y_low in
+  times_same g.x_low s.x_low p.x.low; times_same g.y_low s.y_low d; times_same g.y_low s.y_low p.y.top; times_same g.sy s.sy d; times_same g.syy s.syy (d * d); both_same (p.y.top * g.y_low) y (p.y.top * g.y_low) y
+let (more_grown @ total) (k : t) (p : pair) (s : sums) (g : {g : sums | g.x_low = s.x_low && g.y_low = s.y_low && g.sx = k * s.sx && g.sxx = k * k * s.sxx && g.sxy = k * s.sxy}) : {u : unit | let q = with_pair p s in let r = with_pair { x = grown k p.x; y = p.y } g in
+    r.sx = k * q.sx && r.sxx = k * k * q.sxx && r.sxy = k * q.sxy} =
+  let v = { x = grown k p.x; y = p.y } in let sq = with_pair p s in let gq = with_pair v g in with_pair_def p s; with_pair_def v g; grown_def k p.x;
+  let x = k * p.x.top * s.x_low in let gx = v.x.top * g.x_low in both_same v.x.top (k * p.x.top) g.x_low s.x_low; both_same g.y_low s.y_low p.y.top p.y.top; both_same gx x gx x; both_same gx x (p.y.top * g.y_low) (p.y.top * s.y_low);
+  let c = p.x.low in both_same v.x.low c g.sx g.sx; both_same v.x.low c v.y.low p.y.low; both_same v.x.low c v.x.low c; times_same (v.x.low * v.y.low) (c * p.y.low) g.sxy; times_same (v.x.low * v.x.low) (c * c) g.sxx;
+  one_grown k p.x.low p.x.top p.y.top s.x_low s.y_low s.sxy p.y.low g.sxy gq.sxy sq.sxy; sum_grown k p.x.low p.x.top s.x_low s.sx g.sx gq.sx sq.sx; two_grown k p.x.low p.x.top s.x_low s.sxx g.sxx gq.sxx sq.sxx
 let rec (sums_grown @ total) (k : t) (l : pair list) : {u : unit | let s = sums_of l in let r = sums_of (pairs_grown k l) in
     r.n = s.n && r.x_low = s.x_low && r.y_low = s.y_low && r.sx = k * s.sx && r.sy = s.sy && r.sxx = k * k * s.sxx && r.sxy = k * s.sxy && r.syy = s.syy} =
-  pairs_grown_def k l; sums_of_def l; sums_of_def (pairs_grown k l); no_sums_def ();
+  pairs_grown_def k l; sums_of_def l; sums_of_def (pairs_grown k l);
   match l with
-  | [] -> ()
-  | p :: r -> sums_grown k r; let s = sums_of r in let g = sums_of (pairs_grown k r) in let q = { x = grown k p.x; y = p.y } in let sq = with_pair p s in let gq = with_pair q g in with_pair_def p s; with_pair_def q g; grown_def k p.x;
-    let x = k * p.x.top * s.x_low in let gx = q.x.top * g.x_low in both_same q.x.top (k * p.x.top) g.x_low s.x_low; both_same g.y_low s.y_low p.y.top p.y.top; both_same gx x gx x; both_same gx x (p.y.top * g.y_low) (p.y.top * s.y_low);
-    let c = p.x.low in both_same q.x.low c g.sx g.sx; both_same q.x.low c q.y.low p.y.low; both_same q.x.low c q.x.low c; times_same (q.x.low * q.y.low) (c * p.y.low) g.sxy; times_same (q.x.low * q.x.low) (c * c) g.sxx;
-    one_grown k p.x.low p.x.top p.y.top s.x_low s.y_low s.sxy p.y.low g.sxy gq.sxy sq.sxy; sum_grown k p.x.low p.x.top s.x_low s.sx g.sx gq.sx sq.sx; two_grown k p.x.low p.x.top s.x_low s.sxx g.sxx gq.sxx sq.sxx
+  | [] -> no_sums_def (); times_none k 0Z; times_none (k * k) 0Z
+  | p :: r -> sums_grown k r; let s = sums_of r in let g = sums_of (pairs_grown k r) in more_same k p s g; more_grown k p s g
 let[@def] is_grown (k : t) (s : sums) (r : sums) : bool @ ghost = ghost_ (r.n = s.n && r.x_low = s.x_low && r.y_low = s.y_low && r.sx = k * s.sx && r.sy = s.sy && e_of r = k * k * e_of s && c_of r = k * c_of s && f_of r = f_of s)
 let (line_grown @ total) (k : t) (l : pair list) : {u : unit | is_grown k (sums_of l) (sums_of (pairs_grown k l))} =
   let s = sums_of l in let r = sums_of (pairs_grown k l) in sums_grown k l; is_grown_def k s r; e_of_def s; e_of_def r; c_of_def s; c_of_def r; f_of_def s; f_of_def r;

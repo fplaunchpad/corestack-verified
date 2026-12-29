@@ -9,6 +9,7 @@ open Plain_curve
 open Plain_series
 
 let[@def] rec one_missing (l : t option list) : bool = match l with [] -> false | v :: r -> one_missing r || is_gone v
+let[@def] rec ring_count (l : t option list) : t = match l with [] -> 0Z | _ :: r -> ring_count r + 1Z
 let[@def] rec numbers (l : t option list) : t list = match l with [] -> [] | v :: r -> (match v with None -> 0Z | Some v -> v) :: numbers r
 
 (* {1 Pieces and scores}  [p] are the coefficients, and [n] is the number of rings. All slopes and scores are times 10 and the lower number of the polynomial. *)
@@ -53,7 +54,7 @@ let[@def] says_rings (q : rings) (a : t option list) : bool =
   | [ _; distance; reason; flag; score ] ->
     if one_missing q.profile then is_gone distance && is_ reason 1Z && is_gone flag && is_gone score
     else
-      let l = numbers q.profile in let n = many_rings q.profile in let g = if n <= q.degree then n - 1Z else q.degree in
+      let l = numbers q.profile in let n = ring_count q.profile in let g = if n <= q.degree then n - 1Z else q.degree in
       let c = Curve_spec.stage l n g in let p = c.Curve_spec.best in let low = 10Z * c.Curve_spec.under in let bar = q.threshold * low in
       is_best l g p c.Curve_spec.under
       && is_ flag (if has_impact p n bar 0Z || has_impact p n bar 1Z || has_impact p n bar 2Z then 1Z else 0Z)
@@ -65,5 +66,5 @@ let[@def] says_rings (q : rings) (a : t option list) : bool =
 
 let[@def] rec bad_ring (l : t option list) : bool = match l with [] -> false | v :: r -> bad_ring r || too_large v
 let[@def] rings_checks (q : rings) : check list =
-  [ { code = 12Z; holds_ = many_rings q.profile <= 3Z || 65Z <= many_rings q.profile }; { code = 14Z; holds_ = bad_ring q.profile }; { code = 18Z; holds_ = outside 1Z q.threshold 1_000_000_000_000_000Z };
+  [ { code = 12Z; holds_ = ring_count q.profile <= 3Z || 65Z <= ring_count q.profile }; { code = 14Z; holds_ = bad_ring q.profile }; { code = 18Z; holds_ = outside 1Z q.threshold 1_000_000_000_000_000Z };
     { code = 19Z; holds_ = outside 0Z q.degree 12Z }; { code = 20Z; holds_ = outside 0Z q.inner 1_000_000Z || outside 1Z q.width 1_000_000Z }; { code = 17Z; holds_ = bad_scale q.rings_scale } ]

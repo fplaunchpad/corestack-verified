@@ -71,13 +71,16 @@ let[@def] off_or_none (low : t) (v : t option) (high : t) : bool = match v with 
 let[@def] bad_time (v : t) : bool = v <= -1Z || 10_000_000_000_001Z <= v
 let[@def] bad_scale (s : scale) : bool = s.a <= 0Z || 1_000_000_001Z <= s.a || s.b <= 0Z || 1_000_000_001Z <= s.b
 let[@def] too_large (v : t option) : bool = off_or_none (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
+let[@def] band_too_large (v : t option) : bool = off_or_none (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z
 let[@def] rec shot_too_late (l : shot list) : bool = match l with [] -> false | s :: r -> shot_too_late r || bad_time s.time
 let[@def] rec seen_too_late (l : seen list) : bool = match l with [] -> false | s :: r -> seen_too_late r || bad_time s.taken
-let[@def] rec bad_band (l : shot list) : bool = match l with [] -> false | s :: r -> bad_band r || too_large s.near || too_large s.red
+let[@def] rec bad_band (l : shot list) : bool = match l with [] -> false | s :: r -> bad_band r || band_too_large s.near || band_too_large s.red
 let[@def] rec bad_green (l : seen list) : bool = match l with [] -> false | s :: r -> bad_green r || off_or_none (-1_000_000_000Z) s.green 1_000_000_000Z
 let[@def] rec bad_quality (l : seen list) : bool = match l with [] -> false | s :: r -> bad_quality r || off_or_none 0Z s.quality 3Z
+let[@def] rec shot_count (l : shot list) : t = match l with [] -> 0Z | _ :: r -> shot_count r + 1Z
+let[@def] rec seen_count (l : seen list) : t = match l with [] -> 0Z | _ :: r -> seen_count r + 1Z
 let[@def] series_checks (q : series) : check list =
   [ { code = 11Z; holds_ = outside 0Z q.first 84_005Z || outside 0Z q.last 84_005Z || q.last < q.first || outside 1Z q.step 366Z || outside 1Z q.length 366Z || outside 0Z q.ahead 366Z || outside 0Z q.behind 366Z };
-    { code = 12Z; holds_ = q.first + 400Z * q.step <= q.last || 10_001Z <= many_shots q.shots || 10_001Z <= many_seens q.seens };
+    { code = 12Z; holds_ = q.first + 400Z * q.step <= q.last || 10_001Z <= shot_count q.shots || 10_001Z <= seen_count q.seens };
     { code = 13Z; holds_ = shot_too_late q.shots || seen_too_late q.seens }; { code = 14Z; holds_ = bad_band q.shots || bad_green q.seens };
     { code = 15Z; holds_ = bad_quality q.seens || outside 0Z q.fit_to 3Z }; { code = 16Z; holds_ = outside 2Z q.least 400Z }; { code = 17Z; holds_ = bad_scale q.series_scale } ]

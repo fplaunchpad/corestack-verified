@@ -4,7 +4,7 @@ Each stands as [case(name, question, answer)]; M is missing."""
 import itertools, pathlib, random, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model
-asked = []; group = ''; M = None; G, P, DAY = 10 ** 9, 10 ** 15, 86_400_000; T = 10 ** 13
+asked = []; group = ''; M = None; G, P, BAND, DAY = 10 ** 9, 10 ** 15, 10 ** 40, 86_400_000; T = 10 ** 13
 def text(l): return ' '.join('M' if v is None else str(v) for v in l)
 def case(name, question, *answer): asked.append((group, name, text(question), text(answer)))
 def flat(l): return [v for x in l for v in x]
@@ -37,6 +37,8 @@ def words():
     said('11', line, [FULL, (250_000, 1, 8, 0), ZERO], own=[*OWN, at(16, 0, 0)]); said('11 zero', (3, 0, 1, 750_000), [FULL, ZERO, ZERO], own=[*OWN, at(16, 0, 0)], zero=1)
     for z in (0, 1): said(f'11 below 0, {z}', line, [FULL, (250_000, 1, 8, 0), ZERO], own=[*OWN, at(16, 5, -1)], zero=z)
     said('12', (1, 1, M, M), [FULL, OPEN, OPEN], cut=1); said('13 fit to', (1, 1, M, M), [FULL, OPEN, ZERO], fit=0); said('13 least', (2, 1, M, M), [FULL, OPEN, ZERO], least=3)
+    for fit, g, taken in ((0, (0, 1), 0), (1, (1, 2), 0), (1, (0, 2), 1), (2, (2, 3), 0), (2, (1, 2), 1)):    # a median that is no whole number, or that is FIT TO
+        said(f'33 qualities {g}, fit to {fit}', line if taken else (1, 1, M, M), [FULL, (250_000, 1, 8, 0) if taken else OPEN, ZERO], modis=[*MODIS[:2], *(at(32, 3000, v) for v in g)], fit=fit)
     said('14', (3, 0, 1, 107_143), [(100_000, 0, 10, 1), (300_000, 0, 10, 1), (214_286, 1, 8, 0), (200_000, 0, 10, 1)], B=48, own=[at(0, 11, 9), at(16, 13, 7), at(48, 12, 8)], modis=[at(16 * i, i + 1, 0) for i in range(4)])
     said('15', (0, 1, M, M), [GONE] * 3, own=[], modis=[])
     fall = [100_000 - 1000 * i for i in range(29)]
@@ -46,6 +48,11 @@ def words():
     l = [60, 50, 40, 30, 30, 30, 30, 20, 10]; case('17', rings(l, 10, start=FIRST), 0, 400, 0, 1, 10); case('17 eleven', rings(l, 11, start=FIRST), 0, M, 2, 1, M); case('17 third', rings(l, 10), 0, M, 2, 1, M)
     l = [40] * 3 + [30] * 4; case('18', rings(l, 3, start=FIRST), 0, 250, 0, 0, 3); case('18 four', rings(l, 4, start=FIRST), 0, M, 2, 0, M)
     l = [0] * 6 + [-28]; case('19', rings(l, 3, 1, FIRST), 0, 250, 0, 0, 3); case('19 degree 8', rings(l, 3, 8, FIRST), 0, M, 2, 0, M); case('19 degree 0', rings(l, 1, 0, FIRST), 0, M, 2, 0, M)
+    l = [30, 20, 10, 0, 20, 40, 60, 50, 40, 30, 30, 30, 30]; case('34 best', rings(l, 10, 12, BEST), 0, 250, 0, 0, 10); case('34 third', rings(l, 10, 12), 0, 550, 0, 0, 10)
+    down = lambda n: [-i * i for i in range(n)]    # piece j has the slope -(6 j + 3)
+    case('35 25 rings', rings(down(25), 180), 0, M, 2, 1, M); case('35 25 rings, 181', rings(down(25), 181), 0, M, 2, 0, M); case('35 26 rings', rings(down(26), 180), 0, 1300, 0, 1, 180); case('35 26 rings, 181', rings(down(26), 181), 0, M, 2, 0, M)
+    one = lambda p, q, v: case('36', series([at(0, p, q)], B=0), 0, 0, 1, M, M, v, 0, 10, 1)
+    one(10_120_012_560, 526_358_000, 901_120); one(100_397_030_317_560, 5_022_524_108_000, 904_714); one(432_983_095_695_210_240, 156_304_976_752_715_680, 469_513)
     case('20', rings([5, 4, 3, 2], start=BEST), 0, M, 2, 0, M); case('21', rings([*fall[:-1], M]), 0, M, 1, M, M); case('21 numbers', rings([-10 ** 6] * 29), 0, M, 2, 0, M)
     def got(name, l, *w, **more): case(name, cells(l, **more), 0, *figures(*w))
     got('22', [(1, 1), (2, 3), (4, 2)], 2143, 2, 1071, 3333, 1, 1, 250, cell=40); got('23', [(0, 0), (0, 4), (2, 2), (2, 8)], 15_000, 2, 2571, 15_000, 2, 2, 200)
@@ -55,8 +62,8 @@ def words():
     group = 'refusals of the rule'
     case('28 B below A', series(A=5, B=4), DATES); case('28 S', series(modis=[(-1, 1, 4)], S=0), DATES); case('28 401 dates', series(A=0, B=400, S=1), SIZE); case('28 400 dates', series(A=0, B=399, S=1), 0, 0, 1, M, M, *GONE * 400)
     case('29 MODIS', series(modis=[(0, M, M)] * 10_001), SIZE); case('29 own', series([(0, M, M)] * 10_001), SIZE); case('29 own time', series([(-1, M, M)]), TIME); case('29 MODIS time', series(modis=[(T + 1, M, M)]), TIME)
-    case('30 own', series([at(900, M, P + 1)]), VALUE); case('30 MODIS', series(modis=[at(900, G + 1, M)]), VALUE); case('30 quality', series(modis=[at(900, M, 4)]), QUALITY); case('30 accepted', series([at(0, M, P)]), 0, 0, 1, M, M, *GONE * 3)
-    case('30 fit to', series(fit=4), QUALITY); case('30 least', series(least=1), LEAST); case('30 scale', series(b=0), SCALE); case('30 three at once', series([(-1, P + 1, 1)], [(0, 1, 4)]), TIME)
+    case('30 own', series([at(900, M, BAND + 1)]), VALUE); case('30 MODIS', series(modis=[at(900, G + 1, M)]), VALUE); case('30 quality', series(modis=[at(900, M, 4)]), QUALITY); case('30 accepted', series([at(0, M, BAND)]), 0, 0, 1, M, M, *GONE * 3)
+    case('30 fit to', series(fit=4), QUALITY); case('30 least', series(least=1), LEAST); case('30 scale', series(b=0), SCALE); case('30 three at once', series([(-1, BAND + 1, 1)], [(0, 1, 4)]), TIME)
     case('31 three', rings([1, 2, 3]), SIZE); case('31 65', rings([M] * 65, 0), SIZE); case('31 value', rings([M, 1, 2, P + 1], 0), VALUE); case('31 threshold', rings([M] * 4, 0), THRESHOLD); case('31 degree', rings([M] * 4, degree=13), DEGREE)
     case('31 apart', rings([M] * 4, apart=0), RINGS); case('31 scale', rings([M] * 4, a=0), SCALE); case('32 none', cells([], cell=0), SIZE); case('32 1,001', cells([(0, 0)] * 1001), SIZE); case('32 value', cells([(0, P + 1)], cell=0), VALUE)
     case('32 cell', cells([(0, 0)], cell=0), AREA); case('32 least', cells([(0, 0)], least=1), LEAST); case('32 scale', cells([(0, 0)], aa=0), SCALE)
@@ -160,7 +167,7 @@ def limits():
     for k in 'ab': put(k, lambda v: dates(**{k: v}), SCALE, (1, G), (0, G + 1), one); put(k, lambda v: rings([M] * 4, **{k: v}), SCALE, (1, G), (0, G + 1), lost)
     far = lambda d, *l: (d * DAY, *l)
     put('time', lambda v: dates(own=[(v, M, M)], A=9, B=9), TIME, (0, T), (-1, T + 1), one); put('time of MODIS', lambda v: dates(modis=[(v, M, M)], A=9, B=9, before=0), TIME, (0, T), (-1, T + 1), one)
-    for i in (0, 1): put('band', lambda v: dates(own=[far(50, *([v, M], [M, v])[i])]), VALUE, (-P, P), (-P - 1, P + 1), one)
+    for i in (0, 1): put('band', lambda v: dates(own=[far(50, *([v, M], [M, v])[i])]), VALUE, (-BAND, BAND), (-BAND - 1, BAND + 1), one)
     put('value of MODIS', lambda v: dates(modis=[far(50, v, M)]), VALUE, (-G, G), (-G - 1, G + 1), one); put('quality', lambda v: dates(modis=[far(50, M, v)]), QUALITY, (0, 3), (-1, 4), one)
     put('own images', lambda v: dates(own=[far(50, M, M)] * v), SIZE, (0, 10_000), (10_001,), one); put('images of MODIS', lambda v: dates(modis=[far(50, M, M)] * v), SIZE, (0, 10_000), (10_001,), one)
     put('dates', lambda v: dates(B=3 * v - 1, S=3), SIZE, (400,), (401,), none(400)); put('dates', lambda v: dates(B=3 * v - 3, S=3), SIZE, (400,), (401,), none(400))
@@ -202,7 +209,7 @@ def refusals():
                 for x in modis_wrong: case(f'{what} MODIS {x}', series(o, [*b, x, *n]), code)
     vs = (0, 5, M); image('time', TIME, [(t, p, q) for t in (0, T) for p in vs for q in vs], [(t, p, q) for t in (-1, T + 1) for p in vs for q in vs], [(t, v, g) for t in (0, T) for v in vs for g in (0, 3, M)], [(t, v, g) for t in (-1, T + 1) for v in vs for g in (0, 3, M)])
     for d in (0, 16, 900):
-        image('band', VALUE, [at(d, *x) for v in (P, -P) for o in (0, 5, -1, M) for x in ((v, o), (o, v))], [at(d, *x) for v in (P + 1, -P - 1) for o in (0, 5, -1, M) for x in ((v, o), (o, v))], [at(d, v, g) for v in (G, -G) for g in (0, 3, M)], [at(d, v, g) for v in (G + 1, -G - 1) for g in (0, 3, M)])
+        image('band', VALUE, [at(d, *x) for v in (BAND, -BAND) for o in (0, 5, -1, M) for x in ((v, o), (o, v))], [at(d, *x) for v in (BAND + 1, -BAND - 1) for o in (0, 5, -1, M) for x in ((v, o), (o, v))], [at(d, v, g) for v in (G, -G) for g in (0, 3, M)], [at(d, v, g) for v in (G + 1, -G - 1) for g in (0, 3, M)])
         image('quality', QUALITY, [], [], [at(d, v, g) for v in (0, 5, -5, M) for g in (0, 1, 2, 3, M)], [at(d, v, g) for v in (0, 5, -5, M) for g in (-1, 4)])
     for own, modis in itertools.product(*[(0, 1, 9999, 10_000, 10_001)] * 2):
         if max(own, modis) > 1:
@@ -246,7 +253,7 @@ def refusals():
 def order():
     """Two reasons at once: each pair of refusals, each one with all behind it, and each pair of ways of a date."""
     global group; group = 'two reasons'
-    def bad_series(f): return series([(-1 if TIME in f else 0, P + 1 if VALUE in f else 1, 1)], [(0, 1, 4 if QUALITY in f else 0)], S=1, B=400 if SIZE in f else 3, L=0 if DATES in f else 1, least=1 if LEAST in f else 2, a=0 if SCALE in f else 1)
+    def bad_series(f): return series([(-1 if TIME in f else 0, BAND + 1 if VALUE in f else 1, 1)], [(0, 1, 4 if QUALITY in f else 0)], S=1, B=400 if SIZE in f else 3, L=0 if DATES in f else 1, least=1 if LEAST in f else 2, a=0 if SCALE in f else 1)
     def bad_rings(f): return rings([P + 1 if VALUE in f else 1] * (3 if SIZE in f else 5), 0 if THRESHOLD in f else 1, 13 if DEGREE in f else 2, apart=0 if RINGS in f else 1, b=0 if SCALE in f else 1)
     def bad_cells(f): return cells([(P + 1 if VALUE in f else 1, 2)] * (1001 if SIZE in f else 2), 0 if AREA in f else 1, 1 if LEAST in f else 2, ab=0 if SCALE in f else 1)
     for name, make, l in (('series', bad_series, (DATES, SIZE, TIME, VALUE, QUALITY, LEAST, SCALE)), ('rings', bad_rings, (SIZE, VALUE, THRESHOLD, DEGREE, RINGS, SCALE)), ('cells', bad_cells, (SIZE, VALUE, AREA, LEAST, SCALE))):
@@ -295,7 +302,7 @@ def ends():
     for i in range(60):
         put('large rings', rings([near(r.choice((P, -P))) for _ in range(r.randint(4, 64))], near(P) if i % 2 else r.randint(1, 100), r.randint(0, 12), r.randrange(3), near(10 ** 6), near(10 ** 6), near(G), r.choice((1, near(G)))))
         put('large cells', cells([(near(r.choice((P, -P))), near(r.choice((P, -P)))) for _ in range(r.randint(2, 20))], near(10 ** 18) if i % 2 else 1, 2, near(G), 1, near(G), r.choice((1, near(G)))))
-        put('large series', series([at(16 * d, near(P), near(P) if d % 2 else d, ms=r.randint(0, 99)) for d in range(8) if d != 3], [at(16 * d, near(r.choice((G, -G))), r.randint(0, 3)) for d in range(9)], B=130, a=near(G), least=r.randint(2, 7)))
+        put('large series', series([at(16 * d, near(BAND), near(BAND) if d % 2 else d, ms=r.randint(0, 99)) for d in range(8) if d != 3], [at(16 * d, near(r.choice((G, -G))), r.randint(0, 3)) for d in range(9)], B=130, a=near(G), least=r.randint(2, 7)))
     b = 84_005; put('the last day', series([at(b, 3, 1), at(b - 1, 1, 1)], [at(b, 5, 0), at(b - 1, 6, 0)], A=b - 2, B=b, S=1, L=366, before=366, after=366)); put('400 dates', series([at(210 * d, d % 7, d % 5 + 1) for d in range(0, 400, 3)], [at(210 * d, d * d % 1000, d % 4) for d in range(400)], A=0, B=b, S=210))
 
 def chance(n, seed):
@@ -315,7 +322,7 @@ def chance(n, seed):
             if r.random() < .05: l[r.randrange(k)] = M
             q = rings(l, max(1, few(1, 2, m, 3 * m, few(1, 3) * f, 10 * f, r.randint(1, 5 * m))), few(0, 1, 1, 2, 3, 8, 8, r.randint(0, 12)), r.randrange(3), few(0, 100, r.randint(0, 10 ** 6)), few(1, 50, r.randint(1, 10 ** 6)), a, b)
         else: m = few(1, 2, 5, 50, G); d = few(1, 1, 3); c, e = scale(); q = cells([(d * r.randint(-few(0, m), m), r.randint(-m, m)) for _ in range(few(1, 2, 2, 3, 4, 5, 9, 25))], few(1, 3, 100, r.randint(1, 10 ** 18)), few(2, 2, 3, 5), a, b, c, e)
-        if r.random() < .12: j = r.randrange(len(q)); q[j] = few(M, 0, 1, 2, -1, 4, 13, 367, G + 1, P + 1, -P - 1, T + 1, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
+        if r.random() < .12: j = r.randrange(len(q)); q[j] = few(M, 0, 1, 2, -1, 4, 13, 367, G + 1, P + 1, -P - 1, BAND + 1, -BAND - 1, T + 1, (q[j] or 0) + 1, (q[j] or 0) - 1); group = 'one word changed'
         case(f'{seed}/{i}', q, *model.values(q))
 
 def everything(n=10_000, seed=1):

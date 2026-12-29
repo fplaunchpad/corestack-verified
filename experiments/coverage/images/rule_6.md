@@ -8,13 +8,13 @@ A line with **CHOICE** is a decision that the team should confirm. Where two ans
 
 | Entry | One question takes | It gives | The full figure of the catalogue? |
 |---|---|---|---|
-| 82, 228 | for one pixel the times and the two bands of all images, and the times, values and quality of MODIS | the filled NDVI and its mark at each date | yes, from the bands. Clouds and the lines between sensors come before, by sections 2 and 3 of [rule_5.md](rule_5.md), and nothing has to be rounded there |
+| 82, 228 | for one pixel the times and the two bands of all images, and the times, values and quality of MODIS | the filled NDVI and its mark at each date | yes, from the bands. Clouds and the lines between sensors come before, by sections 2 and 3 of [rule_5.md](rule_5.md), and the value of MODIS is that of its cell over the pixel. Nothing has to be rounded on the way, as section 3 says under *common unit* |
 | 152 | the mean NDMI of each ring | the distance and the impact flag | yes, as the catalogue begins with the rings. They come rounded out of [native/image_areas](../../../native/image_areas/README.md). Section 4 says what that can do |
 | 198 | the expected and the actual loss of each cell | the seven figures of the plot | yes. The two areas of a cell are exact sums, entry 197 in [native/judged](../../../native/judged/README.md) |
 
 None of the four is proved in part. The medians in step 2 of section 3 are those of entries 81 and 227, and are here without a rounding between them and the fit.
 
-**No line here is over dates.** In 82 and 228 the line goes from MODIS to NDVI, in 152 along the rings, and in 198 over cells. Who wants a line over dates can ask section 5 with the time as x.
+**No line here has the date as x.** In 82 and 228 the line goes from MODIS to NDVI, in 152 along the rings, and in 198 over cells. Who wants a line along the dates can ask section 5 with the time as x.
 
 ## 1. Numbers
 
@@ -46,7 +46,7 @@ This is the one line with the least sum of (y - slope · x - offset)². When all
 **Input.**
 
 - The dates: days `A` ≤ `B` from 0 to 84,005, a step `S` and a length `L` from 1 to 366 days, and `end`: `whole` or `cut`.
-- 0 to 10,000 images. Each has a time from 0 to 10^13, and two bands p (near infrared) and q (red) in one unit, each from -10^15 to 10^15 or `M`.
+- 0 to 10,000 images. Each has a time from 0 to 10^13, and two bands p (near infrared) and q (red) in one unit, each from -10^40 to 10^40 or `M`. Another image can have another unit, as only p and q of one image are compared.
 - 0 to 10,000 images of MODIS. Each has a time in the same range, a value from -10^9 to 10^9 or `M`, and a quality from 0 to 3 or `M`: 0 good, 1 marginal, 2 snow or ice, 3 cloud.
 - `before` and `after`, 0 to 366 days. `quality`: `median` or `worst`. `fit to`, from 0 to 3. `least`, from 2 to 400. `zero`: `none` or `zero`. The scale.
 
@@ -75,7 +75,17 @@ A filled value is not cut to the range from -1 to 1. It never takes part in the 
 
 **The arguments of the code.** `S` = 16 (82 in `cropping_frequency.py`, and 228) or `S` from the caller (82 in `hls_interpolated_ndvi.py`, 14 for the NDVI series of a watershed), `L` = 16, `cut`, as the images end before `B`. `before` = `after` = 8, `median`, `fit to` 3, `least` 2, `zero`. MODIS is `MOD13Q1` as stored, so its unit has no effect on the answer. The mark is 10 times the number of the code. With marks under 3 left out, the answer is the input of [rule_2.md](rule_2.md).
 
-*Common unit.* With lines between sensors, a band is (x - 10c) / (10m), with x in millionths and m, c from the table of rule 5. Then p is (x - 10c) of the near infrared times m of the red, and q is (x - 10c) of the red times m of the near infrared. Both are whole.
+*Common unit.* Without a line between sensors p and q are the two stored numbers. With one, a band is (100,000 v - c) / m, with the reflectance v and m, c from the table of rule 5. The two bands have another m, so p is that of the near infrared times both m, and q that of the red. Both have to be whole:
+
+| Stored | p, and q with the two bands exchanged | Size |
+|---|---|---|
+| Sentinel-2, whole x, with `unit4` | (10 x - c) of the near infrared times m of the red | below 10^11 for each x up to 65,535 |
+| the same as the code does, without `unit4` | (100,000 x - c) of the near infrared times m of the red | below 10^15 |
+| Decimals of 32 bits, N / 2^e, as Landsat | (100,000 · N · 2^(E - e) - c · 2^E) of the near infrared times m of the red, where E is the larger e of the two bands. Without a line N · 2^(E - e) | below 10^40 when each decimal is below 8 in size, and is 0 or at least 2^-70 |
+
+So the caller has to write a stored decimal as N and e, which has no rounding, and has to make these products with whole numbers of any size: they can be too large for 64 bits. In millionths of the reflectance Landsat would be rounded first. The two decimals nearest to 0.3 and 0.1 give 469,513 as they are and 469,512 as millionths, with the line of Landsat 8.
+
+*Which value of MODIS.* A pixel has 10 or 30 m and a cell of MODIS 250 m, in another projection. The question takes one number for the pixel. *Code*: no `.resample` in the three files that fill, so it is the number of the cell in which the centre of the pixel lies, as Earth Engine takes the nearest cell unless it is told otherwise. That is how we know it, and we did not run it. All pixels of one cell get the same value.
 
 *Where it comes from.* The code alone, which names no source for the filling. The meaning of the qualities is written in the code, and is that of MODIS.
 
@@ -102,7 +112,9 @@ A filled value is not cut to the range from -1 to 1. It never takes part in the 
    (3 · s(3j + 3) + s(3j + 2) - s(3j + 1) - 3 · s(3j)) / 10 for four places, (s(3j + 2) - s(3j)) / 2 for three, and s(3j + 1) - s(3j) for two. It is a change per ring, and not per metre.
 4. *Score.* score(k, j) = -(m(k) + m(k + 1) + ... + m(j)) for 0 ≤ k ≤ j < J. It is above 0 where the profile fell from piece k to piece j.
 5. *Impact.* The flag is 1 when some k from 0 to 2 and some j < J with k + 2 ≤ j ≤ k + 5 have score(k, j) ≥ `threshold`. Else it is 0.
-6. *Distance.* The starts are k = 0 for `first`, k = 2 for `third`, and k = 0, 1 and 2 for `best`. Look at all these k and all j with k ≤ j ≤ J - 2. **The last piece is not looked at.** Of those with score(k, j) ≥ `threshold` take the one with the highest score. Of several, the smallest k, and then the largest j. The distance is `inner` + 3 · `apart` · (j + 1), the outer radius of the last ring of the piece. If there is none, the distance is `M` with reason 2.
+6. *Distance.* The starts are k = 0 for `first`, k = 2 for `third`, and k = 0, 1 and 2 for `best`. Look at all these k and all j with k ≤ j ≤ J - 2. **The last piece is never looked at here.** Of those with score(k, j) ≥ `threshold` take the one with the highest score. Of several, the smallest k, and then the largest j. The distance is `inner` + 3 · `apart` · (j + 1), the outer radius of the last ring of the piece. If there is none, the distance is `M` with reason 2.
+
+**The last piece**, J - 1, never gives a distance. For the flag j goes from 2 to 7, so it counts there only when J is from 3 to 8, which is with 8 to 25 rings. With 26 rings or more it counts for neither. With the 29 rings of the code it is piece 9, from 1,450 to 1,500 m, and the flag ends with piece 7, at 1,300 m. *Code*: the same (`utils.py:246`, `254`, `261` in `gee_computing`).
 
 **Answer.** The distance in metres, its reason (0, 1 or 2), the flag, and the score that was taken, with its scale. With reason 1 distance, flag and score are `M`. With reason 2 distance and score are `M`, and the flag is given.
 
@@ -148,9 +160,9 @@ where the last part is left out for k = 0, s(i) is the sum over k = 0 to g of p(
 
 **Refused**, in this order: *Size*. *Value*. *Area*: `cell`. *Least*. *Scale*: `ratio` or `area`.
 
-**The arguments of the code.** x and y in ha, `cell` = 100,000 ha, `ratio` 10,000 (four decimals), `area` 100 for each ha (two decimals), `least` 2. With areas in square metres, `cell` is 10^9 and `area` is 1/100.
+**The arguments of the code.** x and y in ha, `cell` = 10,000 ha, `ratio` 10,000 (four decimals), `area` 100 for each ha (two decimals), `least` 2. That is the default of `MCT_FIT_CAL.py:15` and `MCT_PRE_CNF.py:15`; the 100,000 ha in `ModelEval.py:341` are only in a comment. With areas in square metres, `cell` is 10^8 and `area` is 1/100.
 
-*Size.* 1,000 cells of 100,000 ha are 1,000,000 km². They give up to 499,500 slopes.
+*Size.* 1,000 cells of 10,000 ha are 100,000 km². They give up to 499,500 slopes.
 
 *Where it comes from.* The names are those of known methods: Pearson, Theil (1950) and Sen (1968), as we know them. The middle offset has several definitions, and this one is that of the library that the code calls. The guide of the forest code (`PIPELINE_GUIDE.md:368`) asks for the error (MedAE), and not for the others. Only `MCT_FIT_CAL.py` and `MCT_PRE_CNF.py` ask for the plot, and nothing calls these two ([#916](https://github.com/fplaunchpad/core-stack-backend/issues/916)).
 
@@ -202,9 +214,16 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 
 28. *Dates.* `A` = 5, `B` = 4 with empty lists. `S` = 0 while MODIS has the time -1 and the quality 4. `A` = 0, `B` = 400, `S` = 1 has 401 dates: *Size*. `B` = 399: accepted.
 29. *One list empty, the other not.* No own image and 10,001 of MODIS: *Size*. 10,001 own images and none of MODIS: *Size*. One own image at -1, none of MODIS: *Time*. None of its own, one of MODIS at 10^13 + 1: *Time*.
-30. *Beside a missing part, outside all windows.* Own (`M`, 10^15 + 1) at day 900: *Value*. MODIS 10^9 + 1 with quality `M`: *Value*. MODIS `M` with quality 4: *Quality*. Own (`M`, 10^15) at day 0: accepted, `M`. Both lists empty: `fit to` 4 *Quality*, `least` 1 *Least*, `b` = 0 *Scale*. A time of -1, a band too large and a quality 4 at once: *Time*.
+30. *Beside a missing part, outside all windows.* Own (`M`, 10^40 + 1) at day 900: *Value*. MODIS 10^9 + 1 with quality `M`: *Value*. MODIS `M` with quality 4: *Quality*. Own (`M`, 10^40) at day 0: accepted, `M`. Both lists empty: `fit to` 4 *Quality*, `least` 1 *Least*, `b` = 0 *Scale*. A time of -1, a band too large and a quality 4 at once: *Time*.
 31. *Profile.* 3 rings: *Size*. 65 rings of `M` with `threshold` 0: *Size*. `M` 1 2 10^15 + 1 with `threshold` 0: *Value*. Four rings of `M`: `threshold` 0 *Threshold*, `degree` 13 *Degree*, `apart` 0 *Rings*, `a` = 0 *Scale*.
 32. *Cells.* None, with `cell` 0: *Size*. 1,001: *Size*. (0, 10^15 + 1) with `cell` 0: *Value*. One pair (0, 0): `cell` 0 *Area*, `least` 1 *Least*, `a` = 0 in `area` *Scale*.
+
+**Four more.**
+
+33. *A median quality that is no whole number.* Example 1 with two images of MODIS at day 32, both 3,000, in place of the one. Their qualities are 1 and 2, so the median is 1.5, and with `fit to` 1 day 32 is no pair: series 1 1 `M` `M`, and day 16 is `M` 3 `M` 0. 0 and 2 have the median 1: the answer of example 1. 0 and 1 with `fit to` 0: no pair. 2 and 3 with `fit to` 2: no pair. 1 and 2 with `fit to` 2: a pair.
+34. *Two starts with one score.* 30 20 10 0 20 40 60 50 40 30 30 30 30, `degree` 12, so every ring is met. The slopes are -10, 20, -10 and 0. `threshold` 10: score(0, 0) = score(2, 2) = 10, and nothing is higher. `best` takes the smaller k: 250 0 0 10. `third`: 550 0 0 10.
+35. *The last piece.* The rings are -i², `third`. They are a polynomial, so they stay, and piece j has the slope -(6j + 3). 25 rings: the last piece is 7, score(2, 7) = 15 + 21 + 27 + 33 + 39 + 45 = 180, and score(2, 6) = 135 is the highest without it. `threshold` 180: `M` 2 1 `M`. 181: `M` 2 0 `M`. 26 rings: piece 7 is not the last, so 180 gives 1,300 0 1 180. The last is piece 8 with two places and the slope -49. 181: `M` 2 0 `M`, though score(2, 8) = 229.
+36. *Bands behind a line*, one image, the value alone. Sentinel-2, 9,500 and 500 stored: with `unit4` p = 95,760 · 105,681 = 10,120,012,560 and q = 5,240 · 100,450 = 526,358,000, so 901,120. As the code does: 100,397,030,317,560 and 5,022,524,108,000, so 904,714. Landsat 8, 5,033,165 / 2^24 and 13,421,773 / 2^27: p = 432,983,095,695,210,240, q = 156,304,976,752,715,680, so 469,513.
 
 ## 7. What a reader of the figures has to look at
 
@@ -221,7 +240,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 
    At Chintamani MODIS said almost nothing about this pixel, and a filled value is close to the mean of the year. The mark 8 says that the image of MODIS was good. It does not say that the line was.
 2. *Clouds that are not masked fill gaps with clouds.* With all images, as the code of the HLS series takes them, each of the six pixels had an own value at every date and nothing was filled. A gap would have been the better answer.
-3. *One year, one line.* The same pixel gets another line in the next year. A filled value can jump at 1 July without any change on the ground.
+3. *One question, one line.* The yearly layers ask for one year at a time, so the same pixel gets another line in the next year, and a filled value can jump at 1 July without any change on the ground. The layer for planting sites asks for all its years at once (`site_suitability_raster.py:487`, from 1 July of the first year to 30 June after the last), and has one line for all. The filled values of a year are then others in the two layers.
 4. *A filled series is smoother than the land*, and it repeats MODIS, which sees 250 m and not 30 m. Fields beside each other become alike.
 5. *Noise can look like an impact.* Of 2,000 flat profiles with a random scatter of 0.02 in each ring, 398 were called impactful, and 173 had a distance, most of them far out, 1,300 m in the middle. With a scatter of 0.01 it was 11 and none. How large the scatter of real rings is was not measured. A ring with a few pixels has more of it.
 6. *The start hides what is near.* An NDMI that falls from 0.3 at 100 m to 0.2 at 400 m and is flat after gets no distance with `third`, which the code gives as 400 m, and 550 m with `first`. The distance comes in steps of 150 m.

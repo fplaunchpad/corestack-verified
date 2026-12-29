@@ -10,19 +10,19 @@ open Near_laws
 
 (* {1 Refusals} *)
 
-let rec (shots_are @ total) (l : shot list) : {u : unit | shot_times_in l === not (shot_too_late l) && bands_in l === not (bad_band l)} =
-  shot_times_in_def l; shot_too_late_def l; bands_in_def l; bad_band_def l;
+let rec (shots_are @ total) (l : shot list) : {u : unit | shot_times_in l === not (shot_too_late l) && bands_in l === not (bad_band l) && shot_count l = many_shots l} =
+  shot_times_in_def l; shot_too_late_def l; bands_in_def l; bad_band_def l; shot_count_def l; many_shots_def l;
   match l with
   | [] -> ()
-  | s :: r -> shots_are r; bad_time_def s.time; in__def 0Z s.time 10_000_000_000_000Z; is_band_def s.near; is_band_def s.red; too_large_def s.near; too_large_def s.red;
-    maybe_there (-1_000_000_000_000_000Z) s.near 1_000_000_000_000_000Z; maybe_there (-1_000_000_000_000_000Z) s.red 1_000_000_000_000_000Z
-let rec (seens_are @ total) (l : seen list) : {u : unit | seen_times_in l === not (seen_too_late l) && greens_in_range l === not (bad_green l) && qualities_in_range l === not (bad_quality l)} =
-  seen_times_in_def l; seen_too_late_def l; greens_in_range_def l; bad_green_def l; qualities_in_range_def l; bad_quality_def l;
+  | s :: r -> shots_are r; bad_time_def s.time; in__def 0Z s.time 10_000_000_000_000Z; is_band_def s.near; is_band_def s.red; band_too_large_def s.near; band_too_large_def s.red;
+    maybe_there (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) s.near 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z; maybe_there (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) s.red 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z
+let rec (seens_are @ total) (l : seen list) : {u : unit | seen_times_in l === not (seen_too_late l) && greens_in_range l === not (bad_green l) && qualities_in_range l === not (bad_quality l) && seen_count l = many_seens l} =
+  seen_times_in_def l; seen_too_late_def l; greens_in_range_def l; bad_green_def l; qualities_in_range_def l; bad_quality_def l; seen_count_def l; many_seens_def l;
   match l with [] -> () | s :: r -> seens_are r; bad_time_def s.taken; in__def 0Z s.taken 10_000_000_000_000Z; maybe_there (-1_000_000_000Z) s.green 1_000_000_000Z; maybe_there 0Z s.quality 3Z
-let rec (rings_there @ total) (l : t option list) : {u : unit | rings_in l === not (Plain_rings.bad_ring l)} =
-  rings_in_def l; Plain_rings.bad_ring_def l; match l with [] -> () | v :: r -> rings_there r; is_band_def v; too_large_def v; maybe_there (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
-let rec (cells_there @ total) (l : cell list) : {u : unit | cells_in l === not (Plain_cells.bad_cell_value l)} =
-  let low = -1_000_000_000_000_000Z in let high = 1_000_000_000_000_000Z in cells_in_def l; Plain_cells.bad_cell_value_def l;
+let rec (rings_there @ total) (l : t option list) : {u : unit | rings_in l === not (Plain_rings.bad_ring l) && Plain_rings.ring_count l = many_rings l} =
+  rings_in_def l; Plain_rings.bad_ring_def l; Plain_rings.ring_count_def l; many_rings_def l; match l with [] -> () | v :: r -> rings_there r; is_ring_def v; too_large_def v; maybe_there (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
+let rec (cells_there @ total) (l : cell list) : {u : unit | cells_in l === not (Plain_cells.bad_cell_value l) && Plain_cells.cell_count l = many_cells l} =
+  let low = -1_000_000_000_000_000Z in let high = 1_000_000_000_000_000Z in cells_in_def l; Plain_cells.bad_cell_value_def l; Plain_cells.cell_count_def l; many_cells_def l;
   match l with [] -> () | c :: r -> cells_there r; too_large_def (Some c.actual); too_large_def (Some c.predicted); off_or_none_def low (Some c.actual) high; off_or_none_def low (Some c.predicted) high; is_there low c.actual high; is_there low c.predicted high
 (* A step more than 399 behind the first one is after the last day. *)
 let (dates_fit @ total) (g : t) (s : {s : t | 0Z < s}) : {u : unit | (g / s + 1Z <= 400Z) === (g < 400Z * s)} = let _ : {u : unit | g / s * s <= g && g < (g / s + 1Z) * s} = () in Quotient_laws.order_kept (g / s) 400Z s; Quotient_laws.order_kept 400Z (g / s) s

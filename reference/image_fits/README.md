@@ -3,13 +3,13 @@
 It follows the words of `experiments/coverage/images/rule_6.md` and nothing else: the line by least squares (section 2), a series filled from another one (3), a profile over rings with its score (4) and two columns that should agree (5). It is a test for other programs: it is not verification and proves nothing. All numbers are whole numbers or exact fractions, and none is a floating-point number.
 
 - `image_fits.py`: the rule. `answer(question)` takes any question.
-- `examples.py`: the 32 worked examples with their figures. 55 checks, all agree.
+- `examples.py`: the 36 worked examples with their figures. 67 checks, all agree.
 - `made_up.py [SEED [COUNT [KIND]]]`: made-up questions, and how often they reach each case. The kinds are `filled`, `profile` and `cells`. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself. 2,000 questions of each kind take about 3 seconds together, `profile` alone 2.
 - `made_up.py SEED COUNT KIND --write`: the same questions with their answers as text, in the form below. 2,000 questions of `filled` are 15 MB, as about 125 of them have a list of 10,001 images.
 
 Run in this folder with `../../.tools/venv/bin/python`. Only the standard library is used, and no code of other folders.
 
-**For a comparison.** `made_up.made(kind, seed, count)` gives `(question, cases, answer)`, all from `made_up.py` alone, which does not import `image_fits.py` for it. `made_up.questions(kind, seed, count, answer)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(kind)` gives `(question, answer)` for a few questions with the longest lists: 10,000 images in both lists with 400 dates, 400 pairs with `least` 400, 64 rings of up to 10^15, and 1,000 cells with `least` 1,000. They take about 4 seconds and 260 MB, and both programs agree on them.
+**For a comparison.** `made_up.made(kind, seed, count)` gives `(question, cases, answer)`, all from `made_up.py` alone, which does not import `image_fits.py` for it. `made_up.questions(kind, seed, count, answer)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(kind)` gives `(question, answer)` for a few questions with the longest lists: 10,000 images in both lists with 400 dates and bands up to 10^40, 400 pairs with `least` 400, 64 rings of up to 10^15, and 1,000 cells with `least` 1,000. They take about 4 seconds and 260 MB, and both programs agree on them.
 
 The answers of `made_up.py` come another way:
 
@@ -68,11 +68,13 @@ Nothing that changes an answer. Three things are said once, or only by an exampl
 
 ## What the made-up questions reach
 
-In 2,000 questions of each kind with seed 1 (`made_up.py 1`). Each case occurs at least 20 times for the seeds 1 to 30.
+In 2,000 questions of each kind with seed 1 (`made_up.py 1`). Each case occurs at least 20 times: `filled` for the seeds 1 to 10, the other two for the seeds 1 to 30.
 
 "At the end" of a window is its first moment outside. The names with "no flag" have a score that is at least the threshold, with places that are not looked at for the flag.
 
-A copy of `image_fits.py` with one planted mistake was asked the 2,000 questions of seed 1. Of 53 mistakes 52 were noticed: ends of windows and of the range of j, each step of the ties, the medians, the marks, and slopes put in order with too few digits. The one that was not, p + q ≤ 0 in place of p + q = 0, changes no answer, as bands below 0 are gone before it. Each check of a range left out was noticed, and so was each exchange of two that follow each other.
+A copy of `image_fits.py` with one planted mistake was asked the 2,000 questions of seed 1, when bands went up to 10^15. Of 53 mistakes 52 were noticed: ends of windows and of the range of j, each step of the ties, the medians, the marks, and slopes put in order with too few digits. The one that was not, p + q ≤ 0 in place of p + q = 0, changes no answer, as bands below 0 are gone before it. Each check of a range left out was noticed, and so was each exchange of two that follow each other.
+
+For the bands up to 10^40 and the medians around `fit to` 14 more mistakes were planted, and each was noticed: bands only to 10^15 (114 wrong answers in 2,000), each limit moved by one unit (62 to 97), bands as floating-point numbers (140), cut to 64 bits (36) or to 128 (13), and a median quality of 1.5 taken as 1 before it is compared (58), and the larger k or the smaller j of equal scores (47 to 74). A median that is rounded up changes no answer, as `fit to` is whole.
 
 **Not tested.** A word that is no choice. Lists of lengths between those of the random questions (up to about 20 images, 31 pairs, 400 dates) and those of `large`, but for the refused ones of 10,001 images and 1,001 pairs. The sentences of the rule on CoRE Stack, on other calculations and on real data (sections 0 and 7) were not checked, except that a fall from 0.3 to 0.2 over the first six ring steps gives no distance with `third` and 550 m with `first`, as point 6 of section 7 says.
 
@@ -80,82 +82,85 @@ A copy of `image_fits.py` with one planted mistake was asked the 2,000 questions
 
 | Case | Times | Case | Times |
 |---|---|---|---|
-| `A` is 0 | 230 | q is 1,000,000,000,000,000 | 44 |
-| `A` is 84,005 | 40 | p + q = 0, with two zeros, `none` | 52 |
-| `B` is 0 | 44 | p + q = 0, with two zeros, `zero` | 45 |
-| `B` is 84,005 | 47 | p + q = 0, with one below 0, `none` | 62 |
-| `S` is 1 | 77 | p + q = 0, with one below 0, `zero` | 53 |
-| `S` is 366 | 47 | a value of MODIS is -1,000,000,000 | 45 |
-| `L` is 1 | 55 | a value of MODIS is 1,000,000,000 | 41 |
-| `L` is 366 | 42 | a quality is missing | 206 |
-| `before` is 0 | 47 | a quality is 0 | 650 |
-| `before` is 366 | 39 | a quality is 1 | 609 |
-| `after` is 0 | 43 | a quality is 2 | 439 |
-| `after` is 366 | 39 | a quality is 3 | 528 |
-| `fit to` is 0 | 57 | MODIS: a quality without a value | 178 |
-| `fit to` is 3 | 399 | MODIS: a value without a quality | 178 |
-| `least` is 2 | 461 | the window is cut | 206 |
-| `least` is 400 | 30 | an own image is lost by `cut` | 107 |
-| a is 1 | 191 | the window is cut to nothing | 171 |
-| a is 1,000,000,000 | 45 | all own images of a window are without a value | 106 |
-| b is 1 | 602 | some own images of a window are without a value | 140 |
-| b is 1,000,000,000 | 51 | MODIS: values and no quality in a window | 92 |
-| `end` is `whole` | 609 | MODIS: qualities and no value in a window | 52 |
-| `end` is `cut` | 215 | the median of the qualities is 0 and a half | 200 |
-| `quality` is `median` | 565 | the median of the qualities is 1 and a half | 183 |
-| `quality` is `worst` | 259 | the median of the qualities is 2 and a half | 163 |
-| `zero` is `none` | 397 | the worst quality is not the median, `median` | 397 |
-| `zero` is `zero` | 427 | the worst quality is not the median, `worst` | 156 |
-| `fit to` is 1 | 243 | a pair at the limit `fit to` | 262 |
-| `fit to` is 2 | 125 | a pair half a quality above `fit to` | 34 |
-| the number of dates is 1 | 123 | a pair beyond `fit to` | 176 |
-| the number of dates is 400 | 32 | a pair below `fit to` | 479 |
-| `B` is a date | 721 | way 0 | 656 |
-| `B` is no date | 103 | way 1 | 281 |
-| own: no image | 87 | way 2 | 174 |
-| own: two images with one time | 167 | way 3 | 346 |
-| own: not in the order of time | 517 | an own value: a half above 0 goes up | 129 |
-| own: a time is 0 | 76 | an own value: a half below 0 goes up | 122 |
-| own: a time is 10,000,000,000,000 | 45 | a filled value: a half above 0 goes up | 41 |
-| own: an image at the first moment of a window | 256 | a filled value: a half below 0 goes up | 39 |
-| own: an image at the last moment of a window | 177 | own, without a value of MODIS | 113 |
-| own: an image at the end of a window | 215 | own, with a value of MODIS | 616 |
-| own: an image just before the start of a window | 154 | an own value is 0 | 119 |
-| own: a median of 1 | 557 | filled, with the mark 8 by 0 | 162 |
-| own: a median of 2 | 132 | filled, with the mark 10 by 0 and a half | 54 |
-| own: a median of 3 | 68 | filled, with the mark 5 by 1 | 64 |
-| own: a median of 4 or more | 54 | filled, with the mark 10 by 1 and a half | 53 |
-| own: the two in the middle are equal | 43 | filled, with the mark 2 by 2 | 43 |
-| own: the two in the middle differ | 136 | filled, with the mark 2 by 2 and a half | 62 |
-| own: equal numbers in a median | 87 | filled, with the mark 2 by 3 | 81 |
-| MODIS: no image | 71 | a filled value is above 1 | 35 |
-| MODIS: two images with one time | 166 | a filled value is below -1 | 41 |
-| MODIS: not in the order of time | 673 | filled, and no quality is there | 33 |
-| MODIS: a time is 0 | 144 | way 2, and no line | 142 |
-| MODIS: a time is 10,000,000,000,000 | 52 | way 2, and a line | 32 |
-| MODIS: an image at the first moment of a window | 209 | an own image is in two windows | 43 |
-| MODIS: an image at the last moment of a window | 180 | an own image is in no window | 195 |
-| MODIS: an image at the end of a window | 199 | *because* is 0 | 299 |
-| MODIS: an image just before the start of a window | 135 | *because* is 1 | 484 |
-| MODIS: a median of 1 | 557 | *because* is 2 | 41 |
-| MODIS: a median of 2 | 517 | 0 pairs | 264 |
-| MODIS: a median of 3 | 96 | 1 pairs | 154 |
-| MODIS: a median of 4 or more | 102 | 2 pairs | 111 |
-| MODIS: the two in the middle are equal | 416 | as many pairs as `least` | 91 |
-| MODIS: the two in the middle differ | 201 | one pair less than `least` | 109 |
-| MODIS: equal numbers in a median | 495 | *because* 1, and all x equal | 30 |
-| both lists are empty | 44 | `fit to` takes the line away | 69 |
-| p is missing | 71 | the sign is -1 | 111 |
-| p is below 0 | 125 | the sign is 0 | 81 |
-| p alone is 0 | 107 | the sign is 1 | 107 |
-| p is -1,000,000,000,000,000 | 47 | the square is missing with a line | 43 |
-| p is 1,000,000,000,000,000 | 44 | the square is 0 | 38 |
-| q is missing | 82 | the square is a million | 68 |
-| q is below 0 | 111 | the square is in between | 150 |
-| q alone is 0 | 109 | the square: a half above 0 goes up | 58 |
-| q is -1,000,000,000,000,000 | 45 | a pair comes twice | 63 |
+| `A` is 0 | 230 | a band is one beyond 10^15 | 41 |
+| `A` is 84,005 | 40 | a value from two bands between 10^15 and 10^40 | 79 |
+| `B` is 0 | 44 | p + q = 0, with two zeros, `none` | 44 |
+| `B` is 84,005 | 47 | p + q = 0, with two zeros, `zero` | 36 |
+| `S` is 1 | 77 | p + q = 0, with one below 0, `none` | 65 |
+| `S` is 366 | 47 | p + q = 0, with one below 0, `zero` | 51 |
+| `L` is 1 | 55 | a value of MODIS is -1,000,000,000 | 76 |
+| `L` is 366 | 42 | a value of MODIS is 1,000,000,000 | 74 |
+| `before` is 0 | 47 | a quality is missing | 193 |
+| `before` is 366 | 39 | a quality is 0 | 655 |
+| `after` is 0 | 43 | a quality is 1 | 627 |
+| `after` is 366 | 39 | a quality is 2 | 467 |
+| `fit to` is 0 | 57 | a quality is 3 | 509 |
+| `fit to` is 3 | 369 | MODIS: a quality without a value | 178 |
+| `least` is 2 | 464 | MODIS: a value without a quality | 165 |
+| `least` is 400 | 30 | the window is cut | 206 |
+| a is 1 | 190 | an own image is lost by `cut` | 107 |
+| a is 1,000,000,000 | 45 | the window is cut to nothing | 171 |
+| b is 1 | 603 | all own images of a window are without a value | 93 |
+| b is 1,000,000,000 | 51 | some own images of a window are without a value | 146 |
+| `end` is `whole` | 609 | MODIS: values and no quality in a window | 79 |
+| `end` is `cut` | 215 | MODIS: qualities and no value in a window | 52 |
+| `quality` is `median` | 569 | the median of the qualities is 0 and a half | 174 |
+| `quality` is `worst` | 255 | the median of the qualities is 1 and a half | 280 |
+| `zero` is `none` | 397 | the median of the qualities is 2 and a half | 147 |
+| `zero` is `zero` | 427 | the worst quality is not the median, `median` | 416 |
+| `fit to` is 1 | 229 | the worst quality is not the median, `worst` | 159 |
+| `fit to` is 2 | 169 | a pair with the median quality 1 and a half, `fit to` is 1 | 48 |
+| the number of dates is 1 | 123 | a pair with the median quality 1 and a half, `fit to` is 2 | 42 |
+| the number of dates is 400 | 32 | a pair at the limit `fit to` | 244 |
+| `B` is a date | 721 | a pair half a quality above `fit to` | 58 |
+| `B` is no date | 103 | a pair beyond `fit to` | 187 |
+| own: no image | 87 | a pair below `fit to` | 489 |
+| own: two images with one time | 167 | way 0 | 671 |
+| own: not in the order of time | 509 | way 1 | 276 |
+| own: a time is 0 | 76 | way 2 | 166 |
+| own: a time is 10,000,000,000,000 | 45 | way 3 | 349 |
+| own: an image at the first moment of a window | 256 | an own value: a half above 0 goes up | 128 |
+| own: an image at the last moment of a window | 177 | an own value: a half below 0 goes up | 122 |
+| own: an image at the end of a window | 215 | a filled value: a half above 0 goes up | 44 |
+| own: an image just before the start of a window | 154 | a filled value: a half below 0 goes up | 41 |
+| own: a median of 1 | 560 | own, without a value of MODIS | 121 |
+| own: a median of 2 | 135 | own, with a value of MODIS | 628 |
+| own: a median of 3 | 80 | an own value is 0 | 125 |
+| own: a median of 4 or more | 59 | filled, with the mark 8 by 0 | 162 |
+| own: the two in the middle are equal | 40 | filled, with the mark 10 by 0 and a half | 53 |
+| own: the two in the middle differ | 146 | filled, with the mark 5 by 1 | 61 |
+| own: equal numbers in a median | 85 | filled, with the mark 10 by 1 and a half | 68 |
+| MODIS: no image | 71 | filled, with the mark 2 by 2 | 39 |
+| MODIS: two images with one time | 166 | filled, with the mark 2 by 2 and a half | 50 |
+| MODIS: not in the order of time | 675 | filled, with the mark 2 by 3 | 59 |
+| MODIS: a time is 0 | 160 | a filled value is above 1 | 42 |
+| MODIS: a time is 10,000,000,000,000 | 52 | a filled value is below -1 | 36 |
+| MODIS: an image at the first moment of a window | 209 | filled, and no quality is there | 22 |
+| MODIS: an image at the last moment of a window | 180 | way 2, and no line | 134 |
+| MODIS: an image at the end of a window | 199 | way 2, and a line | 32 |
+| MODIS: an image just before the start of a window | 135 | an own image is in two windows | 43 |
+| MODIS: a median of 1 | 557 | an own image is in no window | 195 |
+| MODIS: a median of 2 | 539 | *because* is 0 | 295 |
+| MODIS: a median of 3 | 96 | *because* is 1 | 497 |
+| MODIS: a median of 4 or more | 102 | *because* is 2 | 32 |
+| MODIS: the two in the middle are equal | 436 | 0 pairs | 249 |
+| MODIS: the two in the middle differ | 202 | 1 pairs | 175 |
+| MODIS: equal numbers in a median | 523 | 2 pairs | 126 |
+| both lists are empty | 44 | as many pairs as `least` | 98 |
+| p is missing | 71 | one pair less than `least` | 131 |
+| p is below 0 | 113 | *because* 1, and all x equal | 30 |
+| p alone is 0 | 91 | `fit to` takes the line away | 82 |
+| p is -10,000,000,000,000,000,000,000,000,000,000,000,000,000 | 45 | the sign is -1 | 105 |
+| p is 10,000,000,000,000,000,000,000,000,000,000,000,000,000 | 70 | the sign is 0 | 76 |
+| p is between 10^15 and 10^40 in size | 88 | the sign is 1 | 114 |
+| q is missing | 82 | the square is missing with a line | 41 |
+| q is below 0 | 103 | the square is 0 | 35 |
+| q alone is 0 | 95 | the square is a million | 76 |
+| q is -10,000,000,000,000,000,000,000,000,000,000,000,000,000 | 46 | the square is in between | 143 |
+| q is 10,000,000,000,000,000,000,000,000,000,000,000,000,000 | 77 | the square: a half above 0 goes up | 61 |
+| q is between 10^15 and 10^40 in size | 88 | a pair comes twice | 60 |
 
-Refused, 21 times each: *Dates*: `A` -1; `A` 84,006; `B` 84,006; `B` is `A` - 1; `step` 0; `step` 367; `length` 0; `length` 367; `before` -1; `before` 367; `after` -1; `after` 367. *Size*: 401 dates; 10,001 own images and none of MODIS; 10,001 images of MODIS and no own. *Time*: own: -1; own: 10,000,000,000,001; modis: -1; modis: 10,000,000,000,001. *Value*: p -1,000,000,000,000,001; p 1,000,000,000,000,001; q -1,000,000,000,000,001; q 1,000,000,000,000,001; MODIS -1,000,000,001; MODIS 1,000,000,001. *Quality*: a quality -1; a quality 4; fit_to -1; fit_to 4. *Least*: least 1; least 401. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
+Refused, 21 times each: *Dates*: `A` -1; `A` 84,006; `B` 84,006; `B` is `A` - 1; `step` 0; `step` 367; `length` 0; `length` 367; `before` -1; `before` 367; `after` -1; `after` 367. *Size*: 401 dates; 10,001 own images and none of MODIS; 10,001 images of MODIS and no own. *Time*: own: -1; own: 10,000,000,000,001; modis: -1; modis: 10,000,000,000,001. *Value*: p -10,000,000,000,000,000,000,000,000,000,000,000,000,001; p 10,000,000,000,000,000,000,000,000,000,000,000,000,001; q -10,000,000,000,000,000,000,000,000,000,000,000,000,001; q 10,000,000,000,000,000,000,000,000,000,000,000,000,001; MODIS -1,000,000,001; MODIS 1,000,000,001. *Quality*: a quality -1; a quality 4; fit_to -1; fit_to 4. *Least*: least 1; least 401. *Scale*: a 0; a 1,000,000,001; b 0; b 1,000,000,001.
 
 Two at once, 21 times each: all 21 pairs of two names.
 

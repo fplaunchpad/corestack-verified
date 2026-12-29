@@ -126,7 +126,7 @@ let (best_distance @ total) (q : {q : rings | is_asked (Rings q) && not (Plain_r
           && not (Plain_rings.goes_before (Plain_rings.score_at p n l m) l m (Plain_rings.score_at p n k j) k j)
         else reason === Some 2Z && distance === None && Plain_rings.score_at p n l m < bar
       | _ -> false} @ ghost =
-  ghost_ (asked_is (Rings q); figures_def (Rings q); Answer_laws.is_sound_def (Rings q); Rings_laws.rings_told q; Rings_laws.is_sound_def q; Rings_laws.fitted_def q; let a = answer (Rings q) in Plain_rings.says_rings_def q a;
+  ghost_ (asked_is (Rings q); figures_def (Rings q); Answer_laws.is_sound_def (Rings q); Rings_laws.rings_told q; Rings_laws.rings_are q.profile; Rings_laws.is_sound_def q; Rings_laws.fitted_def q; let a = answer (Rings q) in Plain_rings.says_rings_def q a;
   let n = many_rings q.profile in let c = Rings_laws.fitted q in let p = c.Curve_spec.best in let low = 10Z * c.Curve_spec.under in let bar = q.threshold * low in
   match a with
   | [ _; distance; reason; _; score ] ->

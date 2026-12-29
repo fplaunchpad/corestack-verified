@@ -8,14 +8,15 @@ open Asked_spec
 
 let[@def] in_ (low : t) (v : t) (high : t) : bool = low <= v && v <= high
 let[@def] in_or_missing (low : t) (v : t option) (high : t) : bool = match v with None -> true | Some v -> in_ low v high
-let[@def] is_band (v : t option) : bool = in_or_missing (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
+let[@def] is_band (v : t option) : bool = in_or_missing (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z
+let[@def] is_ring (v : t option) : bool = in_or_missing (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
 let[@def] scale_in (s : scale) : bool = in_ 1Z s.a 1_000_000_000Z && in_ 1Z s.b 1_000_000_000Z
 let[@def] rec shot_times_in (l : shot list) : bool = match l with [] -> true | s :: r -> in_ 0Z s.time 10_000_000_000_000Z && shot_times_in r
 let[@def] rec seen_times_in (l : seen list) : bool = match l with [] -> true | s :: r -> in_ 0Z s.taken 10_000_000_000_000Z && seen_times_in r
 let[@def] rec bands_in (l : shot list) : bool = match l with [] -> true | s :: r -> is_band s.near && is_band s.red && bands_in r
 let[@def] rec greens_in_range (l : seen list) : bool = match l with [] -> true | s :: r -> in_or_missing (-1_000_000_000Z) s.green 1_000_000_000Z && greens_in_range r
 let[@def] rec qualities_in_range (l : seen list) : bool = match l with [] -> true | s :: r -> in_or_missing 0Z s.quality 3Z && qualities_in_range r
-let[@def] rec rings_in (l : t option list) : bool = match l with [] -> true | v :: r -> is_band v && rings_in r
+let[@def] rec rings_in (l : t option list) : bool = match l with [] -> true | v :: r -> is_ring v && rings_in r
 let[@def] rec cells_in (l : cell list) : bool =
   match l with [] -> true | c :: r -> in_ (-1_000_000_000_000_000Z) c.actual 1_000_000_000_000_000Z && in_ (-1_000_000_000_000_000Z) c.predicted 1_000_000_000_000_000Z && cells_in r
 

@@ -5,7 +5,7 @@ from fractions import Fraction as F
 from functools import lru_cache
 from statistics import median
 NOTHING, DATES, SIZE, TIME, VALUE, QUALITY, LEAST, SCALE, THRESHOLD, DEGREE, RINGS, AREA = 2, *range(11, 22)
-DAY = 86_400_000; G, P = 10 ** 9, 10 ** 15
+DAY = 86_400_000; G, P, BAND = 10 ** 9, 10 ** 15, 10 ** 40
 class NoQuestion(Exception): pass
 class Words:
     def __init__(self, q): self.q = list(q); self.i = 0
@@ -42,7 +42,7 @@ def refused(r):
         if off(0, 84_005, a, b) or off(1, 366, s, l) or off(0, 366, *around) or b < a: return DATES
         if len(range(a, b + 1, s)) > 400 or len(own) > 10_000 or len(modis) > 10_000: return SIZE
         if off(0, 10 ** 13, *(x[0] for x in own + modis)): return TIME
-        if off(-P, P, *(v for x in own for v in x[1:])) or off(-G, G, *(x[1] for x in modis)): return VALUE
+        if off(-BAND, BAND, *(v for x in own for v in x[1:])) or off(-G, G, *(x[1] for x in modis)): return VALUE
         if off(0, 3, fit_to, *(x[2] for x in modis)): return QUALITY
         if off(2, 400, least): return LEAST
         return SCALE if off(1, G, *scale) else 0

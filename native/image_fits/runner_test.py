@@ -126,23 +126,23 @@ with tempfile.TemporaryDirectory(prefix='fits-') as t:
     o.write_bytes(b'old'); run(i, o, env={'OCAMLRUNPARAM': 'l=4k'}); same('a full stack leaves OUT as it was', o.read_bytes(), b'old'); full_in = i.read_bytes(); same('a full stack, one file for both', (run(i, i, env={'OCAMLRUNPARAM': 'l=4k'}), i.read_bytes() == full_in), (LOST, True))
     same('a full stack, standard error closed', run(i, o, env={'OCAMLRUNPARAM': 'l=4k'}, preexec_fn=lambda: os.close(2))[:2], (3, b''))
     # {1 As many as the rule allows}  The longest lists and the largest numbers. No two neighbours are alike.
-    r = random.Random(3); G, P, T = m.G, m.P, m.T; near = lambda v: v - r.randint(0, 99) if v > 0 else v + r.randint(0, 99)
+    r = random.Random(3); G, P, BAND, T = m.G, m.P, m.BAND, m.T; near = lambda v: v - r.randint(0, 99) if v > 0 else v + r.randint(0, 99)
     def large(name, q): q = [m.text(l) for l in q]; w = [m.text(model.values([None if v == 'M' else int(v) for v in l.split()])) for l in q]; q, w = (''.join(v + '\n' for v in l).encode() for l in (q, w)); gives(name, q, w, env=stack); return q, w
     for s in (0, 1, 2): large(f'100 profiles of 64 rings, start {s}', [m.rings([near(r.choice((P, -P))) for _ in range(64)], near(P) if k % 3 == 0 else r.randint(1, 99), 12, s, near(10 ** 6), near(10 ** 6), near(G), r.choice((1, 7, near(G)))) for k in range(100)])
     large('1,000 cells', [m.cells([(near(r.choice((P, -P))), near(r.choice((P, -P)))) for _ in range(1000)], near(10 ** 18), 1000, near(G), 7, near(G), 3)]); large('1,000 cells with few values', [m.cells([(r.randint(0, 9), r.randint(0, 9)) for _ in range(1000)], 7, 1000)])
     large('1,000 cells one after the other', [m.cells([(k, k * k % 1009) for k in range(1000)], 7, 1000)]); large('1,000 cells backwards', [m.cells([(-k, k * k % 1009) for k in range(1000)], 7, 1000)])
-    large('400 dates and large numbers', [m.series([m.at(210 * k + r.randint(0, 9), near(P), near(P)) for k in range(400) if k % 5], [m.at(210 * k + r.randint(0, 6), near(r.choice((G, -G))), r.randint(0, 3)) for k in range(400)], A=0, B=84_005, S=210, a=near(G), least=2 + 300 * k) for k in (0, 1)])
+    large('400 dates and large numbers', [m.series([m.at(210 * k + r.randint(0, 9), near(BAND), near(BAND)) for k in range(400) if k % 5], [m.at(210 * k + r.randint(0, 6), near(r.choice((G, -G))), r.randint(0, 3)) for k in range(400)], A=0, B=84_005, S=210, a=near(G), least=2 + 300 * k) for k in (0, 1)])
     large('10,000 images at one time', [m.series([(m.DAY, r.randint(0, 99), r.randint(0, 99)) for _ in range(10_000)] , [(17 * m.DAY, r.randint(-99, 99), r.randint(0, 3)) for _ in range(10_000)])])
     # One answer after the other, together more than 100,000,000 characters of real answers.
     q = m.cells([(1, -P), (P, P)], 1, 2, G, 1, G, 1); one = m.text(q).encode() + b'\n'; w = m.text(model.values(q)).encode() + b'\n'; k = 101_000_000 // len(w) + 1; gives(f'{k} large answers', one * k, w * k)
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
     gives('140,000,000 blanks', of(b' ' * 140_000_000 + b'7'), A + b'\n'); gives('300,000,000 blanks', of(b' ' * 300_000_000 + b'7'), A + b'\n'); gives('130,000,000 lines', b'\n' * 130_000_000, b'2\n' * 130_000_000)
     o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + long); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=4k'}), o.stat().st_size), (LOST, 3))
-    # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show. All of them are
-    # out of a range, or say another layout.
+    # Nothing wraps round: each number of a question with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show. A band
+    # can be that large. Every other number is then out of its range, or says another layout. model.py has numbers of any size too.
     q = [m.text(l) for l in (m.series(m.OWN, m.MODIS), m.series(m.OWN, [m.at(0, 5, 0)], cut=1, worst=1, zero=1), m.rings([90, 71, 64, 55, 31, 20, 24], 5, 3, 0), m.rings([90, 71, 64, 55, 31, 20, 24], 5, 3, 2), m.cells([(1, 4), (6, 3), (3, 9)], 40))]; lines = []
-    for l in q: l = l.split(); lines += [' '.join(l[:j] + [str(int(l[j]) + s * 2 ** k)] + l[j + 1:]) for k in (62, 63, 64, 128) for j in range(len(l)) for s in (1, -1)]
-    i.write_text(''.join(l + '\n' for l in lines)); same('powers of two', (run(i, o), {l for l in o.read_text().split('\n')} - {'2', *map(str, range(11, 22)), ''}), (OK, set()))
+    for l in q: l = l.split(); lines += [' '.join(l[:j] + [str(int(l[j]) + s * 2 ** k)] + l[j + 1:]) for k in (62, 63, 64, 128, 192) for j in range(len(l)) for s in (1, -1)]
+    i.write_text(''.join(l + '\n' for l in lines)); same('powers of two', (run(i, o), o.read_text()), (OK, ''.join(m.text(model.values([None if w == 'M' else int(w) for w in l.split()])) + '\n' for l in lines)))
     # Many made-up questions of all kinds in one file, against model.py, and the same many times: a large file.
     for seed in range(3):
         q = made(seed, 3_000); gives(f'made up, seed {seed}', ''.join(l + '\n' for l, _ in q).encode(), ''.join(w + '\n' for _, w in q).encode())

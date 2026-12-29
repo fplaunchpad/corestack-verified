@@ -51,11 +51,11 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_fits/marks.py
-b1ac54118dd881cb765ff44105e8ea974fa84cfd7f4a97685be5640d72a70b3b image_fits/model.py
-3c34ee07c807f5178ca5de15444b865b5df1afb738597b5226972c13990167e4 image_fits/examples.py
+d4e19dd94f48e016634001dc02a5d2e54ee77b53634103db614f885a82349cdf image_fits/model.py
+6520c5c55d23ce6f1e082554ae04e337154df507a2590f0ebdcae38ed66316bb image_fits/examples.py
 0c5f23fc4a21299bf85f2605d00b0c1aff9ec57e4d09e8c0e7d632b650501d06 image_fits/effects.py
-85f0cd0b5df5a790547505fcdee2771d77ce7bca3802fd2fadec64d4cd670248 image_fits/runner_test.py
-0cdf44fe90f3aed04a344e4cbc6ab66ead300957fab853ddfc790333c1aa9083 image_fits/breaks.py
+fffedc69f8617913fc16093da8ff9cb490a22fb7e603e61f6d36784c751c75c2 image_fits/runner_test.py
+5284de45564c608f14ba03eef1f79ba6526fd4dc887adfdc88c7c5b3cae7d3c2 image_fits/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=4a2201ddee73318ee53c24ba7acf058a7fbeef4ad3ab6e2fa470db0317c0cc90
@@ -607,16 +607,20 @@ let (off_or_none_is @ total) (low : t) (v : t option) (high : t) : {ok : unit | 
 let (bad_time_is @ total) (v : t) : {ok : unit | Plain_series.bad_time v === (v <= -1Z || 10_000_000_000_001Z <= v)} = Plain_series.bad_time_def v
 let (bad_scale_is @ total) (s : Frac_spec.scale) : {ok : unit | Plain_series.bad_scale s === (s.a <= 0Z || 1_000_000_001Z <= s.a || s.b <= 0Z || 1_000_000_001Z <= s.b)} = Plain_series.bad_scale_def s
 let (too_large_is @ total) (v : t option) : {ok : unit | Plain_series.too_large v === (Plain_series.off_or_none (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z)} = Plain_series.too_large_def v
+let (band_too_large_is @ total) (v : t option) : {ok : unit | Plain_series.band_too_large v === (Plain_series.off_or_none (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z)} = Plain_series.band_too_large_def v
 let (shot_too_late_is @ total) (l : Asked_spec.shot list) : {ok : unit | Plain_series.shot_too_late l === (match l with [] -> false | s :: r -> Plain_series.shot_too_late r || Plain_series.bad_time s.time)} = Plain_series.shot_too_late_def l
 let (seen_too_late_is @ total) (l : Asked_spec.seen list) : {ok : unit | Plain_series.seen_too_late l === (match l with [] -> false | s :: r -> Plain_series.seen_too_late r || Plain_series.bad_time s.taken)} = Plain_series.seen_too_late_def l
-let (bad_band_is @ total) (l : Asked_spec.shot list) : {ok : unit | Plain_series.bad_band l === (match l with [] -> false | s :: r -> Plain_series.bad_band r || Plain_series.too_large s.near || Plain_series.too_large s.red)} = Plain_series.bad_band_def l
+let (bad_band_is @ total) (l : Asked_spec.shot list) : {ok : unit | Plain_series.bad_band l === (match l with [] -> false | s :: r -> Plain_series.bad_band r || Plain_series.band_too_large s.near || Plain_series.band_too_large s.red)} = Plain_series.bad_band_def l
 let (bad_green_is @ total) (l : Asked_spec.seen list) : {ok : unit | Plain_series.bad_green l === (match l with [] -> false | s :: r -> Plain_series.bad_green r || Plain_series.off_or_none (-1_000_000_000Z) s.green 1_000_000_000Z)} = Plain_series.bad_green_def l
 let (bad_quality_is @ total) (l : Asked_spec.seen list) : {ok : unit | Plain_series.bad_quality l === (match l with [] -> false | s :: r -> Plain_series.bad_quality r || Plain_series.off_or_none 0Z s.quality 3Z)} = Plain_series.bad_quality_def l
+let (shot_count_is @ total) (l : Asked_spec.shot list) : {ok : unit | Plain_series.shot_count l === (match l with [] -> 0Z | _ :: r -> Plain_series.shot_count r + 1Z)} = Plain_series.shot_count_def l
+let (seen_count_is @ total) (l : Asked_spec.seen list) : {ok : unit | Plain_series.seen_count l === (match l with [] -> 0Z | _ :: r -> Plain_series.seen_count r + 1Z)} = Plain_series.seen_count_def l
 let (series_checks_is @ total) (q : Asked_spec.series) : {ok : unit | Plain_series.series_checks q === ([ { Common_plain.code = 11Z; holds_ = Plain.outside 0Z q.first 84_005Z || Plain.outside 0Z q.last 84_005Z || q.last < q.first || Plain.outside 1Z q.step 366Z || Plain.outside 1Z q.length 366Z || Plain.outside 0Z q.ahead 366Z || Plain.outside 0Z q.behind 366Z };
-    { Common_plain.code = 12Z; holds_ = q.first + 400Z * q.step <= q.last || 10_001Z <= Asked_spec.many_shots q.shots || 10_001Z <= Asked_spec.many_seens q.seens };
+    { Common_plain.code = 12Z; holds_ = q.first + 400Z * q.step <= q.last || 10_001Z <= Plain_series.shot_count q.shots || 10_001Z <= Plain_series.seen_count q.seens };
     { Common_plain.code = 13Z; holds_ = Plain_series.shot_too_late q.shots || Plain_series.seen_too_late q.seens }; { Common_plain.code = 14Z; holds_ = Plain_series.bad_band q.shots || Plain_series.bad_green q.seens };
     { Common_plain.code = 15Z; holds_ = Plain_series.bad_quality q.seens || Plain.outside 0Z q.fit_to 3Z }; { Common_plain.code = 16Z; holds_ = Plain.outside 2Z q.least 400Z }; { Common_plain.code = 17Z; holds_ = Plain_series.bad_scale q.series_scale } ])} = Plain_series.series_checks_def q
 let (one_missing_is @ total) (l : t option list) : {ok : unit | Plain_rings.one_missing l === (match l with [] -> false | v :: r -> Plain_rings.one_missing r || Plain_series.is_gone v)} = Plain_rings.one_missing_def l
+let (ring_count_is @ total) (l : t option list) : {ok : unit | Plain_rings.ring_count l === (match l with [] -> 0Z | _ :: r -> Plain_rings.ring_count r + 1Z)} = Plain_rings.ring_count_def l
 let (numbers_is @ total) (l : t option list) : {ok : unit | Plain_rings.numbers l === (match l with [] -> [] | v :: r -> (match v with None -> 0Z | Some v -> v) :: Plain_rings.numbers r)} = Plain_rings.numbers_def l
 let (pieces_is @ total) (n : t) : {ok : unit | Plain_rings.pieces n === (0Z - (1Z - n) / 3Z)} = Plain_rings.pieces_def n
 let (slope_at_is @ total) (p : t list) (n : t) (j : t) : {ok : unit | Plain_rings.slope_at p n j === (let s (i : t) = Plain_curve.poly p (3Z * j + i) 0Z in let behind = n - 3Z * j in
@@ -637,7 +641,7 @@ let (says_rings_is @ total) (q : Asked_spec.rings) (a : t option list) : {ok : u
     | [ _; distance; reason; flag; score ] ->
     if Plain_rings.one_missing q.profile then Plain_series.is_gone distance && Plain_series.is_ reason 1Z && Plain_series.is_gone flag && Plain_series.is_gone score
     else
-    let l = Plain_rings.numbers q.profile in let n = Asked_spec.many_rings q.profile in let g = if n <= q.degree then n - 1Z else q.degree in
+    let l = Plain_rings.numbers q.profile in let n = Plain_rings.ring_count q.profile in let g = if n <= q.degree then n - 1Z else q.degree in
     let c = Curve_spec.stage l n g in let p = c.Curve_spec.best in let low = 10Z * c.Curve_spec.under in let bar = q.threshold * low in
     Plain_curve.is_best l g p c.Curve_spec.under
     && Plain_series.is_ flag (if Plain_rings.has_impact p n bar 0Z || Plain_rings.has_impact p n bar 1Z || Plain_rings.has_impact p n bar 2Z then 1Z else 0Z)
@@ -645,7 +649,7 @@ let (says_rings_is @ total) (q : Asked_spec.rings) (a : t option list) : {ok : u
     else Plain_series.is_gone distance && Plain_series.is_ reason 2Z && Plain_series.is_gone score)
     | _ -> false)} = Plain_rings.says_rings_def q a
 let (bad_ring_is @ total) (l : t option list) : {ok : unit | Plain_rings.bad_ring l === (match l with [] -> false | v :: r -> Plain_rings.bad_ring r || Plain_series.too_large v)} = Plain_rings.bad_ring_def l
-let (rings_checks_is @ total) (q : Asked_spec.rings) : {ok : unit | Plain_rings.rings_checks q === ([ { Common_plain.code = 12Z; holds_ = Asked_spec.many_rings q.profile <= 3Z || 65Z <= Asked_spec.many_rings q.profile }; { Common_plain.code = 14Z; holds_ = Plain_rings.bad_ring q.profile }; { Common_plain.code = 18Z; holds_ = Plain.outside 1Z q.threshold 1_000_000_000_000_000Z };
+let (rings_checks_is @ total) (q : Asked_spec.rings) : {ok : unit | Plain_rings.rings_checks q === ([ { Common_plain.code = 12Z; holds_ = Plain_rings.ring_count q.profile <= 3Z || 65Z <= Plain_rings.ring_count q.profile }; { Common_plain.code = 14Z; holds_ = Plain_rings.bad_ring q.profile }; { Common_plain.code = 18Z; holds_ = Plain.outside 1Z q.threshold 1_000_000_000_000_000Z };
     { Common_plain.code = 19Z; holds_ = Plain.outside 0Z q.degree 12Z }; { Common_plain.code = 20Z; holds_ = Plain.outside 0Z q.inner 1_000_000Z || Plain.outside 1Z q.width 1_000_000Z }; { Common_plain.code = 17Z; holds_ = Plain_series.bad_scale q.rings_scale } ])} = Plain_rings.rings_checks_def q
 let (both_is @ total) (l : Asked_spec.cell list) : {ok : unit | Plain_cells.both l === (match l with [] -> [] | c :: r -> { Line_spec.x = { Frac_spec.top = c.actual; low = 1Z }; y = { Frac_spec.top = c.predicted; low = 1Z } } :: Plain_cells.both r)} = Plain_cells.both_def l
 let (apart_by_is @ total) (l : Asked_spec.cell list) : {ok : unit | Plain_cells.apart_by l === (match l with [] -> [] | c :: r -> { Frac_spec.top = (if c.predicted < c.actual then c.actual - c.predicted else c.predicted - c.actual); low = 1Z } :: Plain_cells.apart_by r)} = Plain_cells.apart_by_def l
@@ -662,8 +666,9 @@ let (says_cells_is @ total) (q : Asked_spec.cells) (a : t option list) : {ok : u
     && Plain_cells.says_figure why middle w4 m q.ratio && Plain_cells.says_figure why middle_offset w5 { Frac_spec.top = y.top * (m.low * x.low) - m.top * x.top * y.low; low = y.low * (m.low * x.low) } q.area
     && Plain_cells.says_figure 0Z error_ w6 error q.area && Plain_cells.says_figure 0Z percent w7 { Frac_spec.top = error.top * 10_000Z; low = error.low * q.whole_cell } { Frac_spec.a = 1Z; b = 1Z }
     | _ -> false)} = Plain_cells.says_cells_def q a
+let (cell_count_is @ total) (l : Asked_spec.cell list) : {ok : unit | Plain_cells.cell_count l === (match l with [] -> 0Z | _ :: r -> Plain_cells.cell_count r + 1Z)} = Plain_cells.cell_count_def l
 let (bad_cell_value_is @ total) (l : Asked_spec.cell list) : {ok : unit | Plain_cells.bad_cell_value l === (match l with [] -> false | c :: r -> Plain_cells.bad_cell_value r || Plain_series.too_large (Some c.actual) || Plain_series.too_large (Some c.predicted))} = Plain_cells.bad_cell_value_def l
-let (cells_checks_is @ total) (q : Asked_spec.cells) : {ok : unit | Plain_cells.cells_checks q === ([ { Common_plain.code = 12Z; holds_ = Asked_spec.many_cells q.pairs <= 0Z || 1_001Z <= Asked_spec.many_cells q.pairs }; { Common_plain.code = 14Z; holds_ = Plain_cells.bad_cell_value q.pairs }; { Common_plain.code = 21Z; holds_ = Plain.outside 1Z q.whole_cell 1_000_000_000_000_000_000Z };
+let (cells_checks_is @ total) (q : Asked_spec.cells) : {ok : unit | Plain_cells.cells_checks q === ([ { Common_plain.code = 12Z; holds_ = Plain_cells.cell_count q.pairs <= 0Z || 1_001Z <= Plain_cells.cell_count q.pairs }; { Common_plain.code = 14Z; holds_ = Plain_cells.bad_cell_value q.pairs }; { Common_plain.code = 21Z; holds_ = Plain.outside 1Z q.whole_cell 1_000_000_000_000_000_000Z };
     { Common_plain.code = 16Z; holds_ = Plain.outside 2Z q.at_least 1_000Z }; { Common_plain.code = 17Z; holds_ = Plain_series.bad_scale q.ratio || Plain_series.bad_scale q.area } ])} = Plain_cells.cells_checks_def q
 let (checks_of_is @ total) (n : Asked_spec.question) : {ok : unit | Rule_plain.checks_of n === (match n with Asked_spec.Series q -> Plain_series.series_checks q | Asked_spec.Rings q -> Plain_rings.rings_checks q | Asked_spec.Cells q -> Plain_cells.cells_checks q)} = Rule_plain.checks_of_def n
 let (says_is @ total) (n : Asked_spec.question) (a : t option list) : {ok : unit | Rule_plain.says n a === (match n with Asked_spec.Series q -> Plain_series.says_series q a | Asked_spec.Rings q -> Plain_rings.says_rings q a | Asked_spec.Cells q -> Plain_cells.says_cells q a)} = Rule_plain.says_def n a
@@ -841,20 +846,22 @@ let (met_places @ total) (s : string) (i : {i : int | 0 <= i && i <= Iarray.leng
    or missing ones. *)
 let (up_to @ total) (low : Bigint.t) (v : Bigint.t) (high : Bigint.t) : {r : bool | r === (Bigint.( <= ) low v && Bigint.( <= ) v high)} = Bigint.( <= ) low v && Bigint.( <= ) v high
 let (or_none @ total) (low : Bigint.t) (v : Bigint.t option) (high : Bigint.t) : {r : bool | r === (match v with None -> true | Some v -> Bigint.( <= ) low v && Bigint.( <= ) v high)} = match v with None -> true | Some v -> Bigint.( <= ) low v && Bigint.( <= ) v high
-let (is_band @ total) (v : Bigint.t option) : {r : bool | r === (match v with None -> true | Some v -> Bigint.( <= ) (-1_000_000_000_000_000Z) v && Bigint.( <= ) v 1_000_000_000_000_000Z)} = or_none (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
+let (is_band @ total) (v : Bigint.t option) : {r : bool | r === (match v with None -> true | Some v -> Bigint.( <= ) (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v && Bigint.( <= ) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z)} = or_none (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z
+let (is_ring @ total) (v : Bigint.t option) : {r : bool | r === (match v with None -> true | Some v -> Bigint.( <= ) (-1_000_000_000_000_000Z) v && Bigint.( <= ) v 1_000_000_000_000_000Z)} = or_none (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z
 let (is_scale @ total) (s : Frac_spec.scale) : {r : bool | r === (Bigint.( <= ) 1Z s.Frac_spec.a && Bigint.( <= ) s.Frac_spec.a 1_000_000_000Z && Bigint.( <= ) 1Z s.Frac_spec.b && Bigint.( <= ) s.Frac_spec.b 1_000_000_000Z)} =
   Bigint.( <= ) 1Z s.Frac_spec.a && Bigint.( <= ) s.Frac_spec.a 1_000_000_000Z && Bigint.( <= ) 1Z s.Frac_spec.b && Bigint.( <= ) s.Frac_spec.b 1_000_000_000Z
 let (sound_shots @ total) (l : Asked_spec.shot list) : {r : bool | r === (not (Plain_series.shot_too_late l) && not (Plain_series.bad_band l))} = not (Plain_series.shot_too_late l) && not (Plain_series.bad_band l)
 let (sound_seens @ total) (l : Asked_spec.seen list) : {r : bool | r === (not (Plain_series.seen_too_late l) && not (Plain_series.bad_green l) && not (Plain_series.bad_quality l))} = not (Plain_series.seen_too_late l) && not (Plain_series.bad_green l) && not (Plain_series.bad_quality l)
-let (met_none @ total) (u : unit) : {u : unit | sound_shots [] && sound_seens [] && Asked_spec.many_shots [] === 0Z && Asked_spec.many_seens [] === 0Z} =
-  Plain_series.shot_too_late_def []; Plain_series.bad_band_def []; Plain_series.seen_too_late_def []; Plain_series.bad_green_def []; Plain_series.bad_quality_def []; Asked_spec.many_shots_def []; Asked_spec.many_seens_def []
-let (band_met @ total) (v : {v : Bigint.t option | is_band v}) : {u : unit | not (Plain_series.too_large v)} = Plain_series.too_large_def v; Plain_series.off_or_none_def (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z; match v with Some v -> Plain.outside_def (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z | None -> ()
+let (met_none @ total) (u : unit) : {u : unit | sound_shots [] && sound_seens [] && Plain_series.shot_count [] === 0Z && Plain_series.seen_count [] === 0Z} =
+  Plain_series.shot_too_late_def []; Plain_series.bad_band_def []; Plain_series.seen_too_late_def []; Plain_series.bad_green_def []; Plain_series.bad_quality_def []; Plain_series.shot_count_def []; Plain_series.seen_count_def []
+let (band_met @ total) (v : {v : Bigint.t option | is_band v}) : {u : unit | not (Plain_series.band_too_large v)} = Plain_series.band_too_large_def v; Plain_series.off_or_none_def (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z; match v with Some v -> Plain.outside_def (-10_000_000_000_000_000_000_000_000_000_000_000_000_000Z) v 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z | None -> ()
+let (ring_met @ total) (v : {v : Bigint.t option | is_ring v}) : {u : unit | not (Plain_series.too_large v)} = Plain_series.too_large_def v; Plain_series.off_or_none_def (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z; match v with Some v -> Plain.outside_def (-1_000_000_000_000_000Z) v 1_000_000_000_000_000Z | None -> ()
 let (met_shot @ total) (time : {t : Bigint.t | up_to 0Z t 10_000_000_000_000Z}) (near : {v : Bigint.t option | is_band v}) (red : {v : Bigint.t option | is_band v}) (l : {l : Asked_spec.shot list | sound_shots l}) :
-    {u : unit | let m = { Asked_spec.time; near; red } :: l in sound_shots m && Asked_spec.many_shots m === Bigint.( + ) 1Z (Asked_spec.many_shots l)} =
-  let m = { Asked_spec.time; near; red } :: l in Plain_series.shot_too_late_def m; Plain_series.bad_band_def m; Asked_spec.many_shots_def m; Plain_series.bad_time_def time; band_met near; band_met red
+    {u : unit | let m = { Asked_spec.time; near; red } :: l in sound_shots m && Plain_series.shot_count m === Bigint.( + ) 1Z (Plain_series.shot_count l)} =
+  let m = { Asked_spec.time; near; red } :: l in Plain_series.shot_too_late_def m; Plain_series.bad_band_def m; Plain_series.shot_count_def m; Plain_series.bad_time_def time; band_met near; band_met red
 let (met_seen @ total) (taken : {t : Bigint.t | up_to 0Z t 10_000_000_000_000Z}) (green : {v : Bigint.t option | or_none (-1_000_000_000Z) v 1_000_000_000Z}) (quality : {v : Bigint.t option | or_none 0Z v 3Z}) (l : {l : Asked_spec.seen list | sound_seens l}) :
-    {u : unit | let m = { Asked_spec.taken; green; quality } :: l in sound_seens m && Asked_spec.many_seens m === Bigint.( + ) 1Z (Asked_spec.many_seens l)} =
-  let m = { Asked_spec.taken; green; quality } :: l in Plain_series.seen_too_late_def m; Plain_series.bad_green_def m; Plain_series.bad_quality_def m; Asked_spec.many_seens_def m; Plain_series.bad_time_def taken;
+    {u : unit | let m = { Asked_spec.taken; green; quality } :: l in sound_seens m && Plain_series.seen_count m === Bigint.( + ) 1Z (Plain_series.seen_count l)} =
+  let m = { Asked_spec.taken; green; quality } :: l in Plain_series.seen_too_late_def m; Plain_series.bad_green_def m; Plain_series.bad_quality_def m; Plain_series.seen_count_def m; Plain_series.bad_time_def taken;
   Plain_series.off_or_none_def (-1_000_000_000Z) green 1_000_000_000Z; Plain_series.off_or_none_def 0Z quality 3Z; (match green with Some v -> Plain.outside_def (-1_000_000_000Z) v 1_000_000_000Z | None -> ()); match quality with Some v -> Plain.outside_def 0Z v 3Z | None -> ()
 let (no_reason @ total) (l : {l : Common_plain.check list | match l with
       | [ a; b; c; d; e ] -> not a.Common_plain.holds_ && not b.Common_plain.holds_ && not c.Common_plain.holds_ && not d.Common_plain.holds_ && not e.Common_plain.holds_
@@ -870,28 +877,28 @@ let (no_reason @ total) (l : {l : Common_plain.check list | match l with
 let (met_scale @ total) (s : {s : Frac_spec.scale | is_scale s}) : {u : unit | not (Plain_series.bad_scale s)} = Plain_series.bad_scale_def s
 (* One year of dates 16 days apart, with any flags, any scale and any sound lists of at most 10,000 images. *)
 let (met_series @ total) (cut : bool) (worst : bool) (zeroed : bool) (fit_to : {v : Bigint.t | up_to 0Z v 3Z}) (least : {v : Bigint.t | up_to 2Z v 400Z}) (series_scale : {s : Frac_spec.scale | is_scale s})
-    (shots : {l : Asked_spec.shot list | sound_shots l && Bigint.( <= ) (Asked_spec.many_shots l) 10_000Z}) (seens : {l : Asked_spec.seen list | sound_seens l && Bigint.( <= ) (Asked_spec.many_seens l) 10_000Z}) :
+    (shots : {l : Asked_spec.shot list | sound_shots l && Bigint.( <= ) (Plain_series.shot_count l) 10_000Z}) (seens : {l : Asked_spec.seen list | sound_seens l && Bigint.( <= ) (Plain_series.seen_count l) 10_000Z}) :
     {u : unit | Heart_laws.is_asked (Asked_spec.Series { Asked_spec.first = 0Z; last = 364Z; step = 16Z; length = 16Z; cut; ahead = 16Z; behind = 16Z; worst; fit_to; least; zeroed; series_scale; shots; seens })} =
   let q = { Asked_spec.first = 0Z; last = 364Z; step = 16Z; length = 16Z; cut; ahead = 16Z; behind = 16Z; worst; fit_to; least; zeroed; series_scale; shots; seens } in
   Heart_laws.is_asked_def (Asked_spec.Series q); Rule_plain.checks_of_def (Asked_spec.Series q); Plain_series.series_checks_def q; Plain.outside_def 0Z 0Z 84_005Z; Plain.outside_def 0Z 364Z 84_005Z; Plain.outside_def 1Z 16Z 366Z; Plain.outside_def 0Z 16Z 366Z;
   Plain.outside_def 0Z fit_to 3Z; Plain.outside_def 2Z least 400Z; met_scale series_scale; no_reason (Plain_series.series_checks q)
 (* Rings: one ring more keeps a list sound; and any sound profile of 4 to 64 rings is asked. *)
-let (met_ring @ total) (v : {v : Bigint.t option | is_band v}) (l : {l : Bigint.t option list | not (Plain_rings.bad_ring l)}) : {u : unit | not (Plain_rings.bad_ring (v :: l)) && Asked_spec.many_rings (v :: l) === Bigint.( + ) 1Z (Asked_spec.many_rings l)} =
-  Plain_rings.bad_ring_def (v :: l); Asked_spec.many_rings_def (v :: l); band_met v
-let (met_no_ring @ total) (u : unit) : {u : unit | not (Plain_rings.bad_ring []) && Asked_spec.many_rings [] === 0Z && not (Plain_rings.one_missing [])} = Plain_rings.bad_ring_def []; Asked_spec.many_rings_def []; Plain_rings.one_missing_def []
+let (met_ring @ total) (v : {v : Bigint.t option | is_ring v}) (l : {l : Bigint.t option list | not (Plain_rings.bad_ring l)}) : {u : unit | not (Plain_rings.bad_ring (v :: l)) && Plain_rings.ring_count (v :: l) === Bigint.( + ) 1Z (Plain_rings.ring_count l)} =
+  Plain_rings.bad_ring_def (v :: l); Plain_rings.ring_count_def (v :: l); ring_met v
+let (met_no_ring @ total) (u : unit) : {u : unit | not (Plain_rings.bad_ring []) && Plain_rings.ring_count [] === 0Z && not (Plain_rings.one_missing [])} = Plain_rings.bad_ring_def []; Plain_rings.ring_count_def []; Plain_rings.one_missing_def []
 let (met_there @ total) (v : Bigint.t) (l : {l : Bigint.t option list | not (Plain_rings.one_missing l)}) : {u : unit | not (Plain_rings.one_missing (Some v :: l))} = Plain_rings.one_missing_def (Some v :: l); Plain_series.is_gone_def (Some v)
 let (met_rings @ total) (threshold : {v : Bigint.t | up_to 1Z v 1_000_000_000_000_000Z}) (degree : {v : Bigint.t | up_to 0Z v 12Z}) (start : Asked_spec.start) (inner : {v : Bigint.t | up_to 0Z v 1_000_000Z}) (width : {v : Bigint.t | up_to 1Z v 1_000_000Z})
-    (rings_scale : {s : Frac_spec.scale | is_scale s}) (profile : {l : Bigint.t option list | not (Plain_rings.bad_ring l) && Bigint.( <= ) 4Z (Asked_spec.many_rings l) && Bigint.( <= ) (Asked_spec.many_rings l) 64Z}) :
+    (rings_scale : {s : Frac_spec.scale | is_scale s}) (profile : {l : Bigint.t option list | not (Plain_rings.bad_ring l) && Bigint.( <= ) 4Z (Plain_rings.ring_count l) && Bigint.( <= ) (Plain_rings.ring_count l) 64Z}) :
     {u : unit | Heart_laws.is_asked (Asked_spec.Rings { Asked_spec.threshold; degree; start; inner; width; rings_scale; profile })} =
   let q = { Asked_spec.threshold; degree; start; inner; width; rings_scale; profile } in Heart_laws.is_asked_def (Asked_spec.Rings q); Rule_plain.checks_of_def (Asked_spec.Rings q); Plain_rings.rings_checks_def q;
   Plain.outside_def 1Z threshold 1_000_000_000_000_000Z; Plain.outside_def 0Z degree 12Z; Plain.outside_def 0Z inner 1_000_000Z; Plain.outside_def 1Z width 1_000_000Z; met_scale rings_scale; no_reason (Plain_rings.rings_checks q)
 (* Adding [c] to a profile of one ring more. *)
 let (met_raised @ total) (v : Bigint.t) (c : Bigint.t) (l : Bigint.t option list) : {u : unit | Raised_laws.all_more (Some v :: l) c === Some (Bigint.( + ) v c) :: Raised_laws.all_more l c && Raised_laws.all_more [] c === []} = Raised_laws.all_more_def (Some v :: l) c; Raised_laws.all_more_def [] c
-let (met_cell @ total) (actual : {v : Bigint.t | is_band (Some v)}) (predicted : {v : Bigint.t | is_band (Some v)}) (l : {l : Asked_spec.cell list | not (Plain_cells.bad_cell_value l)}) :
-    {u : unit | let m = { Asked_spec.actual; predicted } :: l in not (Plain_cells.bad_cell_value m) && Asked_spec.many_cells m === Bigint.( + ) 1Z (Asked_spec.many_cells l) && not (Plain_cells.bad_cell_value []) && Asked_spec.many_cells [] === 0Z} =
-  let m = { Asked_spec.actual; predicted } :: l in Plain_cells.bad_cell_value_def m; Plain_cells.bad_cell_value_def []; Asked_spec.many_cells_def m; Asked_spec.many_cells_def []; band_met (Some actual); band_met (Some predicted)
+let (met_cell @ total) (actual : {v : Bigint.t | is_ring (Some v)}) (predicted : {v : Bigint.t | is_ring (Some v)}) (l : {l : Asked_spec.cell list | not (Plain_cells.bad_cell_value l)}) :
+    {u : unit | let m = { Asked_spec.actual; predicted } :: l in not (Plain_cells.bad_cell_value m) && Plain_cells.cell_count m === Bigint.( + ) 1Z (Plain_cells.cell_count l) && not (Plain_cells.bad_cell_value []) && Plain_cells.cell_count [] === 0Z} =
+  let m = { Asked_spec.actual; predicted } :: l in Plain_cells.bad_cell_value_def m; Plain_cells.bad_cell_value_def []; Plain_cells.cell_count_def m; Plain_cells.cell_count_def []; ring_met (Some actual); ring_met (Some predicted)
 let (met_cells @ total) (whole_cell : {v : Bigint.t | up_to 1Z v 1_000_000_000_000_000_000Z}) (at_least : {v : Bigint.t | up_to 2Z v 1_000Z}) (ratio : {s : Frac_spec.scale | is_scale s}) (area : {s : Frac_spec.scale | is_scale s})
-    (pairs : {l : Asked_spec.cell list | not (Plain_cells.bad_cell_value l) && Bigint.( <= ) 1Z (Asked_spec.many_cells l) && Bigint.( <= ) (Asked_spec.many_cells l) 1_000Z}) :
+    (pairs : {l : Asked_spec.cell list | not (Plain_cells.bad_cell_value l) && Bigint.( <= ) 1Z (Plain_cells.cell_count l) && Bigint.( <= ) (Plain_cells.cell_count l) 1_000Z}) :
     {u : unit | Heart_laws.is_asked (Asked_spec.Cells { Asked_spec.whole_cell; at_least; ratio; area; pairs })} =
   let q = { Asked_spec.whole_cell; at_least; ratio; area; pairs } in Heart_laws.is_asked_def (Asked_spec.Cells q); Rule_plain.checks_of_def (Asked_spec.Cells q); Plain_cells.cells_checks_def q;
   Plain.outside_def 1Z whole_cell 1_000_000_000_000_000_000Z; Plain.outside_def 2Z at_least 1_000Z; met_scale ratio; met_scale area; no_reason (Plain_cells.cells_checks q)

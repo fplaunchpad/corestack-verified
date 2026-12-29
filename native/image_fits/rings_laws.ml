@@ -94,8 +94,8 @@ let (flag_told @ total) (p : t list) (n : t) (bar : t) (m : {m : t list | stand 
 
 (* {1 The answer is right} *)
 
-let rec (rings_are @ total) (l : t option list) : {u : unit | all_there l === not (one_missing l) && ring_values l === numbers l && Curve_spec.long (numbers l) = many_rings l} =
-  all_there_def l; one_missing_def l; ring_values_def l; numbers_def l; Curve_spec.long_def (numbers l); many_rings_def l; match l with [] -> () | v :: r -> gone_is v; rings_are r
+let rec (rings_are @ total) (l : t option list) : {u : unit | all_there l === not (one_missing l) && ring_values l === numbers l && Curve_spec.long (numbers l) = many_rings l && ring_count l = many_rings l} =
+  all_there_def l; one_missing_def l; ring_values_def l; numbers_def l; Curve_spec.long_def (numbers l); many_rings_def l; ring_count_def l; match l with [] -> () | v :: r -> gone_is v; rings_are r
 let rec (says_so @ total) (q : rings) (p : t list) (n : t) (low : t) (k : t) (h : t) (distance : t option) (score : {s : t option | h <= pieces n - 2Z && says_taken q p n low k h distance s}) (j : {j : t | j <= h}) : {u : unit | says_some q p n low k j distance score} =
   says_some_def q p n low k j distance score; if j = h then () else says_so q p n low k h distance score (j + 1Z)
 [@@decreases h - j]
@@ -131,7 +131,7 @@ let (which_start @ total) (q : rings) (p : t list) (n : t) (low : t) (distance :
   ghost_ (if says_some q p n low 0Z 0Z distance score then { k_ = 0Z; j_ = which q p n low 0Z 0Z distance score } else if says_some q p n low 1Z 1Z distance score then { k_ = 1Z; j_ = which q p n low 1Z 1Z distance score }
     else { k_ = 2Z; j_ = which q p n low 2Z 2Z distance score })
 let (rings_one @ total) (q : {q : rings | is_sound q}) (a : {a : t option list | gives a 0Z 0Z && says_rings q a}) (b : {b : t option list | gives b 0Z 0Z && says_rings q b}) : {u : unit | a === b} =
-  ghost_ (is_sound_def q; says_rings_def q a; says_rings_def q b; gives_def a 0Z 0Z; gives_def b 0Z 0Z; out_def a 0Z; out_def b 0Z;
+  ghost_ (is_sound_def q; rings_are q.profile; says_rings_def q a; says_rings_def q b; gives_def a 0Z 0Z; gives_def b 0Z 0Z; out_def a 0Z; out_def b 0Z;
   match a, b with
   | [ _; d; r; f; s ], [ _; d'; r'; f'; s' ] ->
     gone_is d; gone_is d'; gone_is f; gone_is f'; gone_is s; gone_is s'; is_that r 0Z; is_that r' 0Z; is_that r 1Z; is_that r' 1Z; is_that r 2Z; is_that r' 2Z;

@@ -12,7 +12,8 @@ from functools import cache
 from math import floor, lcm
 
 BILLION = 10**9
-LARGE = 10**15
+LARGE = 10**15                                           # of a ring, a threshold and a cell
+LARGEST_BAND = 10**40
 DAY = 86_400_000                                         # milliseconds
 LAST_DAY = 84_005
 LAST_TIME = 10**13
@@ -101,7 +102,7 @@ def filled(first, last, step, length, end, own, modis, before, after, quality, f
     dates = range(first, last + 1, step)
     refuse_if(len(dates) > 400 or len(own) > 10_000 or len(modis) > 10_000, 'Size')
     refuse_if(any(outside(time, 0, LAST_TIME) for time, _, _ in [*own, *modis]), 'Time')
-    refuse_if(any(outside_or_missing(v, -LARGE, LARGE) for _, *bands in own for v in bands)
+    refuse_if(any(outside_or_missing(v, -LARGEST_BAND, LARGEST_BAND) for _, *bands in own for v in bands)
               or any(outside_or_missing(v, -BILLION, BILLION) for _, v, _ in modis), 'Value')
     refuse_if(any(outside_or_missing(g, 0, 3) for _, _, g in modis) or outside(fit_to, 0, 3), 'Quality')
     refuse_if(outside(least, 2, 400), 'Least')
