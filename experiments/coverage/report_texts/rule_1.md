@@ -16,12 +16,15 @@ A sentence of a report is a calculation up to the figure or the word that is cho
 | 10 | state of the groundwater, and how much is extracted | 307, 311 | code; the classes are those of the Central Ground Water Board |
 | 11 | the latest year with figures | 310 | only the code |
 | 12 | table of patterns with conditions | 311, 315, 316 | `block_patterns.json` in the code |
+| 15 | rows of figures: totals, means, ratios, the most frequent value and trends | 312 | the test of Mann and Kendall; the rest is arithmetic |
+| 16 | the code of a class from its name | 311 | [rule of the indicators](../report_indicators/rule_1.md), section 5 |
+| 17 | the final figures of an entry from its data | 298, 300, 304, 305, 306, 307, 308, 311, 312, 313, 316 | the sections above, one after the other |
 
-Each section from 3 to 12 is a question of its own. All use sections 1, 2 and 13.
+Each section from 3 to 12 is a question of its own, and so are 15, 16 and 17. All use sections 1, 2 and 13.
 
 ## 1. Numbers
 
-Every input and answer is a whole number, except the figures and limits of section 12, which are fractions, and `quorum`, which is two whole numbers as they are written. Sums, products and quotients are exact, and a result is rounded once, at the end. **R(a, b)**, for b > 0 and where a can be a fraction, is the largest whole number that is at most a / b + 1/2. So a half goes up, also below 0: R(1, 2) = 1, R(-1, 2) = 0, R(-3, 2) = -1. A comparison uses the exact numbers and never the rounded ones.
+Every input and answer is a whole number, except the figures and limits of section 12 and the fractions that section 15 gives, and `quorum`, which is two whole numbers as they are written. Sums, products and quotients are exact, and a result is rounded once, at the end. **R(a, b)**, for b > 0 and where a can be a fraction, is the largest whole number that is at most a / b + 1/2. So a half goes up, also below 0: R(1, 2) = 1, R(-1, 2) = 0, R(-3, 2) = -1. A comparison uses the exact numbers and never the rounded ones.
 
 | Quantity | Unit | Range |
 |---|---|---|
@@ -408,7 +411,9 @@ A question is refused as a whole, with the first reason that holds, and gives no
 2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y`, the number of `sums` and the number of columns in each of them, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
 3. *Range*: a cell whose reason is not from 0 to 5; an absent list of the kind `any` whose reason is not from 1 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
 
-A line of a wrong form is no question and has no answer here: a year without its four cells, watersheds with different numbers of columns or years, a watershed whose number of figures is not `F`. With `F` = 0 in section 12 a condition is *Argument*, as it can name no figure, and without a condition the question is *Size*.
+In section 15 an argument is also `how`, with `c`, `gaps`, `scale` and `crit`, and a known y below 0. `R` and `n` are lengths. In section 16 `table` is an argument, the number of names and of the characters of a name are lengths, and *Range* is a character outside its range or an absent name whose reason is not from 1 to 5. In section 17 `W`, `Y` and the characters of a name are lengths. `w` is from 1 to `W`, and the ranges are those that the entry gives to its arguments and cells. All cells are looked at. A step refuses nothing.
+
+A line of a wrong form is no question and has no answer here: a year without its four cells, watersheds with different numbers of columns or years, a watershed whose number of figures is not `F`. So is an entry of section 17 that has no table there. With `F` = 0 in section 12 a condition is *Argument*, as it can name no figure, and without a condition the question is *Size*.
 
 So a member of 10^14 + 1 is *Range*, and with a quorum of 2/1 beside it *Argument*. No part at all and a `limit` of -1 is *Argument*, and with a `limit` of 20 *Size*. One landform instead of five is *Size*. A `stage` of 5 is *Range*, also with hard rock. A P of 10^10 with an A of 10^14 is accepted, and a P of -1 is *Range*. In section 5 a latitude of 90 degrees and one unit is *Range*, also when the longitude is missing. In section 11 `w` = 3 with `W` = 2 is *Argument*, and so is any `w` with `W` = 0.
 
@@ -433,3 +438,232 @@ So a member of 10^14 + 1 is *Range*, and with a quorum of 2/1 beside it *Argumen
 17. **Water in rabi (316).** The mean gives a year with 0.1 ha of water the same weight as one with 100 ha. A year without any water is left out, so the driest years do not count at all.
 18. **Weighted weeks (312)**, (mild + 2 · moderate + 3 · severe) / 6, are not a number of weeks: 6 weeks of severe drought are 3.
 19. **Matched area and incidence (317)** are weighted by the land cropped in any year, and the incidence of each year is taken over watersheds that were chosen for having drought often. It is above that of the tehsil by construction.
+
+## 15. Rows of figures
+
+**Input.** `c`, 1 or 2: how many cells an entry has. `how`, `gaps`, `scale` from 1 to 1,000,000, and `crit` from 0 to 10^9. Then `R` rows (1 to 1,000,000), each with `n` entries (0 to 1,000,000, but at most 100 for `ratios` and at most 1,000 for `frequent`, `trend` and `level`). An entry is a cell x and, with `c` = 2, a cell y. Both have an amount. With `c` = 1 every y is 1. The last three of `how` are only for `c` = 1.
+
+**Rule.** An entry is *used* when its cells are known. k is the number of used entries of a row, and all sums go over them. The figure of a row is an exact fraction A / B:
+
+| `how` | A | B | No answer |
+|---|---|---|---|
+| 1 `total` | Σ x · y | 1 | |
+| 2 `mean` | Σ x · y | Σ y | when Σ y = 0 |
+| 3 `ratio` | Σ x | Σ y | when Σ y = 0 |
+| 4 `ratios`, the mean of x / y over the m used entries with y > 0 | the sum of x times the product of the other y of the m | m times the product of the y of the m | when m = 0 |
+| 5 `frequent` | the value that most used entries have, and of equally frequent ones the smallest | 1 | |
+| 6 `trend` | -1, 0 or 1 | 1 | when k < 5 |
+| 7 `level` | the trend of the running totals x₁, x₁ + x₂, … | 1 | when k < 5 |
+
+The figure names its cells entry by entry, x before y, and follows `gaps`; with `skip` an entry is left out when one of its cells is missing. `level` is `strict` with both, as after a gap no later total is known. By section 2 a row without entries has no answer, and with `skip` one in which no entry is used has the reason of its first missing cell. So a `total` of nothing is never 0.
+
+**Trend.** Let S be the number of pairs of used entries in which the later value is larger, minus the number of those in which it is smaller. Let V = k (k - 1) (2k + 5) minus the sum over the used entries of (t - 1) (2t + 5), where t is how many of them have the same value, itself included. The trend is 0 when S = 0 or 18 · (|S| - 1)² · 10^8 ≤ `crit` · V. Otherwise it is 1 for S > 0 and -1 for S < 0. This is the test of Mann and Kendall as in native/indicators. `crit` is the square of the limit of its z in units of 10^-8, and 384,145,882 is the one for 5 percent on both sides.
+
+**Answer.** For each row six numbers: R(`scale` · A, B) and its reason; A, B and the same reason, which are a cell of section 12, with `M` twice when the figure is missing; and k, which is given also when the figure is `M`. A and B are given as the table says, not in lowest terms.
+
+**CHOICE, weights below 0.** A known y below 0 is refused. With 10 weighted 3 and 0 weighted -1 the mean would be 30 / 2 = 15, which is larger than both.
+
+**CHOICE, equally frequent values.** *Code*: the one that is met first. Here the smallest, so the order of the rows does not matter.
+
+**CHOICE, few values.** *Code*: three or four values are enough, and then there is never a trend. Here there is no answer below five.
+
+**Examples.** `scale` = 1, `skip` and `crit` = 384,145,882, unless said.
+
+| | Input | Figure; A, B; k |
+|---|---|---|
+| 15.1 | `mean` of 1, 2 | 2; 3, 2; 2. `total`: 3; 3, 1; 2 |
+| 15.2 | `mean` of (60, 1), (20, 3) | 30; 120, 4; 2. `total`: 120; 120, 1; 2 |
+| 15.3 | (30, 100), (20, 0), (10, 20) with `scale` 100 | `ratio` 50; 60, 120; 3. `ratios` 40; 1600, 4000; 3 |
+| 15.4 | `frequent` 3, 1, 3, 1, 2 | 1; 1, 1; 5 |
+| 15.5 | `trend` of 1, 2, 3, 4, 5 | 1, as S = 10, V = 300 and 145.8 is above 115.2, both in 10^9. Of 1, 2, 3, 5, 4: 0, as S = 8 and 88.2 is not. Of 1, 2, 3, 4: no answer, k = 4 |
+| 15.6 | `trend` of 1, 1, 2, 3, 4 | 1, as S = 9, V = 300 - 9 - 9 = 282, and 115.2 is above 108.3. Without the ties it would be 0 |
+| 15.7 | 5, -1, -1, -1, -1 | `trend` 0, as S = -4 and V = 144. `level`: -1, the totals are 5, 4, 3, 2, 1 |
+| 15.8 | `mean` of 1, blank, 3 | 2; 4, 2; 2. `strict`: `M`, blank; k = 2 |
+| 15.9 | `total` of nothing; of blank, no line | no answer; blank. k = 0 |
+| 15.10 | `mean` of (5, 0) | no answer, k = 1. `mean` of (10, 3), (0, -1): *Argument* |
+
+## 16. Names of classes
+
+**Input.** `table`, `aquifer` or `groundwater`. 1 to 100,000 names. Each is absent with a reason from 1 to 5, or a text of 0 to 1,000 characters, each given as its number in Unicode, from 0 to 1,114,111.
+
+**Rule.** The text is made plain as in section 5 of the [rule of the indicators](../report_indicators/rule_1.md): A to Z become a to z; hyphen, underscore, tab, line end and carriage return (45, 95, 9, 10, 13) become a space; spaces at both ends go, and several in a row become one. When nothing or `no data` is left, the code is `M`, blank. When a name of the table is left, it is the code of that name. Otherwise it has no answer. An absent name gives its reason.
+
+| `table` | Names and codes |
+|---|---|
+| `aquifer` | hard rock 0; alluvium, alluvial 1 |
+| `groundwater` | safe 0; semi critical 1; critical 2; over exploited 3; not assessed, not accessed 4 |
+
+A name that is not in the table has a reason of its own, 6, in the rule of the indicators. Here it is "no answer", since a cell of this rule has six reasons only.
+
+**Answer.** For each name five numbers: the code and its reason; and the code, 1 and the reason, a cell of section 12, with `M` twice when the code is missing.
+
+**Examples.** 16.1. `groundwater`: `Semi-Critical` 1, ` OVER_exploited ` 3, `No Data` blank, `Semi` no answer, an empty text blank, absent without a line: no line. 16.2. `aquifer`: `Hard-Rock` 0, `Safe` no answer.
+
+## 17. Figures of an entry from its data
+
+One question gives the final figures of an entry of the catalogue from its data. The caller names the entry and gives data and arguments, and no figure that has to be worked out. How the steps follow each other is part of the rule. There is no question with steps of the caller's own.
+
+**Input.** The number of the entry, `W` (1 to 100,000), `Y`, the arguments, and for each of the `W` watersheds its cells: first those that it has once, then year by year those that it has for each year, in the order of the table. `Y` is 1 to 100, and 0 for an entry without yearly cells. For 305 the `W` are water bodies.
+
+**Rule.** Each step is the rule of the section that is named, unchanged, but for the ranges: a figure of a step can be outside the range of an input. It goes on as an exact fraction where that is written, and otherwise as it is given out. A figure of a step that is missing is a missing cell of the next, with its reason. `gaps` holds in every step. The trend is that of section 15, with the argument `crit`. `turn` = 1 `change` asks for the trend of the yearly values, and 2 `level` for that of their running totals.
+
+**Answer.** First the final figures, then those of the steps, in the order of the table. "Number" is a number without a reason.
+
+**CHOICE, all entries: blank years.** *Code*: 0 in some places, left out in others.
+
+### 307. State of the groundwater
+
+| | |
+|---|---|
+| Arguments | `turn`, `gaps`, `crit`, `zero`, `flat` |
+| Each year | change of the groundwater, an amount |
+| Steps | the `total` of the changes (15); their trend (15); the state from both, with the total as `balance` (10) |
+| Final, for each watershed | state |
+| Then, for each watershed | total; mean of the changes, R(total, k); trend; k, a number |
+
+The total has the sign of the mean, so both give the same state. **CHOICE, `turn`.** *Code*: `change` in effect. Its column of levels starts again from 0 each year ([#42](https://github.com/fplaunchpad/core-stack-backend/issues/42)). *Code* for the others: `crit` 384,145,882, `zero` = `plus`, `flat` = `falling`. The state of a group in the report that nothing calls is not here.
+
+### 305. Water bodies
+
+| | |
+|---|---|
+| Arguments | `least`, an area; `gaps`; `crit` |
+| Once | area of the body |
+| Each year | area of the body in the year |
+| Steps | the trend of the yearly areas of each body (15); how many bodies have an area above `least` (3, `>`); how many trends are -1, and their share (3, `=`) |
+| Final | how many are above `least`, a number; share of the falling ones, in ten-thousandths of a percent |
+| Then | how many areas are known, how many trends are -1, how many trends are known, three numbers; for each body its trend |
+
+*Code*: `least` 5 ha, which is 500,000,000.
+
+### 311. Stress of the groundwater
+
+| | |
+|---|---|
+| Arguments | `turn`, `gaps`, `crit`, `unknown`, `unrated` = `stressed` or `blank` |
+| First, for each watershed | the name of its aquifer and that of its class of extraction, as in section 16 |
+| Once | area |
+| Each year | change of the groundwater, an amount |
+| Steps | the codes of both names (16); the trend of the changes (15); the pattern "groundwater stress" with the two conditions code ≠ 0 and trend = -1 (12); the `total` and the `mean` of the state of the pattern with the area as y (15); the text on extraction (10) |
+| Final | stressed area, the total; its share, R(1,000,000 · mean) |
+| Then, for each watershed | state of the pattern; extraction; code of the class; trend |
+
+With `unrated` = `blank` the code 4, not assessed, is a blank cell in the pattern. *Code*: `change`, `fails`, `stressed`. The names of all watersheds come before all cells. The area is that of the land that is cropped.
+
+### 316. Risk for irrigation
+
+| | |
+|---|---|
+| Arguments | `gaps`, `crit`, `unknown`, `c` and `d` for the limit c / d, d from 1 to 1,000 and c from 0 to d |
+| Once | area |
+| Each year | water surface in rabi, that of the whole year, both areas |
+| Steps | `ratios` of rabi and whole (15), exact; the trend of the whole (15); the pattern "irrigation risk" with the two conditions mean < c / d and trend = -1 (12); `total` and `mean` of its state with the area as y (15) |
+| Final | area at risk; its share, R(1,000,000 · mean) |
+| Then, for each watershed | state of the pattern; R(1,000,000 · mean of the ratios); trend |
+
+*Code*: `fails`, 30 / 100.
+
+### 308. Good and bad years
+
+| | |
+|---|---|
+| Arguments | `weeks`, `edge`, `gaps`, `ratio`, as in section 9 |
+| Each year | weeks of moderate drought, weeks of severe drought, rain, runoff, change of the groundwater in kharif, in rabi and in zaid, the last five amounts |
+| Steps | the change of a year is the total of its three seasons (15, always `strict`); section 9 with a = rain and b = runoff; section 9 with a = change |
+| Final, for each watershed | for the drought years and then the other years: how many, a number; mean rain; mean change; its sign; part of the rain that runs off. Behind each figure the number of years that it uses |
+| Then, for each watershed | the number of years in no group |
+
+*Code*: 5, `at_least`, `years`.
+
+### 306. Water surface and its share
+
+| | |
+|---|---|
+| Arguments | `w`, from 1 to `W`; `filled`; `gaps` |
+| Once | area of the watershed |
+| Each year | water surface in kharif, rabi, zaid and the whole year, four areas |
+| Steps | the latest year of the whole (11, `own`); its figure for `w` in the area of `w` (15, `ratio`); the mean surface of `w` in rabi, and in zaid, in its area (15, `ratio` of the surfaces of the years and the area once for each); for each year and season the surface of all watersheds in their whole (15, `ratio`) |
+| Final | the year, a number, 0 when there is none; the surface of `w` in this year; its share of the area; the share of rabi; that of zaid |
+| Then, for each year | share of kharif, of rabi and of zaid in the whole, over all watersheds |
+
+All shares are in ten-thousandths of a percent. So the shares of rabi and zaid name year by year the surface and then the area. The falls in drought years and from kharif to rabi are one question of section 9. *Code*: `nonzero`. **CHOICE, which watersheds.** *Code*: the yearly shares are those of the watersheds at risk by 316 only. Here they are those of all.
+
+### 304. Shares of the crops
+
+| | |
+|---|---|
+| Arguments | `gaps`; `low` and `high`, shares from 0 to 1,000,000; `c` and `d` for the quorum c / d, as in section 3 |
+| Once | land that was cropped in any year, an area |
+| Each year | land with one crop, with two and with three, three areas |
+| Steps | for each year the watersheds with all four known are used, and the areas of a crop are divided by the land (15, `ratio`); the rest of the land (8); for each watershed the mean land with two crops in its land (15, `ratio`); its class: 1 when this is at most `low`, else 3 when it is at least `high`, else 2; how many are in each class, and whether they are at least c / d of those with a known class (3, `at_least`) |
+| Final | the class of the group: the smallest one that is enough, 0 when none is |
+| Then | how many are in class 1, 2 and 3, three numbers; for each year the share of one, two and three crops and of the rest; for each watershed its class |
+
+The class of the group names the classes of the watersheds. A year names watershed by watershed the three crops and then the land. The rest is cut at 0. With `W` = 1 the yearly shares are those of the report of a watershed. *Code*: 300,000 and 600,000, 80 / 100. **CHOICE, no class is enough.** *Code*: then the group is said to be in class 3.
+
+### 300. Advice from the use of the land
+
+| | |
+|---|---|
+| Arguments | `trees`, `shrubs`, `farms`, three limits from 0 to 1,000,000 |
+| Once | shares of trees and of shrubs on the slopes, then of land with one, two and three crops on the plains |
+| Steps | the three crops added (15, `total`, `strict`); each of the three shares `>` its limit (12) |
+| Final, for each watershed | trees, shrubs and farms above their limit, 1 or 0 each |
+| Then, for each watershed | the sum of the crops |
+
+*Code*: 150,000, 100,000 and 150,000.
+
+### 312. Weighted weeks of drought
+
+| | |
+|---|---|
+| Arguments | `weeks`, `edge`, as in section 9 |
+| Each year | weeks of mild, moderate and severe drought |
+| Steps | the `mean` of the three with y = 1, 2 and 3 (15, `strict`, `scale` 10,000); whether moderate and severe added make a drought year (9) |
+| Final, for each watershed and year | weighted weeks in ten-thousandths of a week; drought year, 1 or 0, which names moderate and severe |
+
+*Code*: 5, `at_least`.
+
+### 313. The landform of a group
+
+| | |
+|---|---|
+| Arguments | `gaps`; `weigh` = `alike` or `area` |
+| Once | code of the class of landform, 0 to 100; area; shares of plains, ridges, slopes, valleys, hill slopes |
+| Steps | the `frequent` code (15); for each share the `mean` over the watersheds, with y = 1 or the area (15, `scale` 1) |
+| Final | the code; the five means |
+| Then | how many have this code, 0 when it is missing, and how many codes are known, two numbers |
+
+*Code*: adds the percents of the watersheds, so ten with 50 percent of plains give 500 percent. For the class of slopes it reads the column of the hill slopes twice.
+
+### 298. Does the landform differ
+
+| | |
+|---|---|
+| Arguments | `w`, from 1 to `W`; `on`; `limit`, as in section 7; `gaps` |
+| Once | area; shares of plains, ridges, slopes, valleys, hill slopes |
+| Steps | for each share the `mean` over all watersheds with the area as y (15, `scale` 1), rounded; section 7 with the shares of `w` and these five |
+| Final | *differ* |
+| Then | for `w`: largest, second, how many; the same for the means; the five means |
+
+*Code*: `distance`, 100. **CHOICE, rounding.** The five means are rounded to 0.0001 percent, as they are cells of section 7. This moves D by up to 0.00001 near the limit of 0.01, the most that a search found; it is so much only when some landforms have less than 0.0001 percent in the tehsil, and 0.000004 otherwise.
+
+**In part.** 315 is not among them: its patterns take figures from seven layers and from lists of villages. Sections 12 and 15 give it in several questions. 295, 296 and 309 need centre, area or perimeter of an outline.
+
+**Examples.** `skip`, `crit` = 384,145,882 and the values of the code, unless said. "–" is blank.
+
+| | Data | Final figures; then |
+|---|---|---|
+| 17.1 | 307: 100, -5, –, -5, -5, -5, -5; `own`, `own` | 2; total 75, mean 13, trend 0, k = 6: S = -5, V = 210, 28.8 is not above 80.7. With `falling` 3. With `level` the state and the trend are blank |
+| 17.2 | 307 without the blank year, `level`, `own`, `own` | 3; 75, 13, -1, 6: the totals 100, 95, 90, 85, 80, 75 |
+| 17.3 | 305, `least` = 5: body 1 area 6, years 50, 40, –, 30, 20, 10; body 2 area 5, years 1 to 6; body 3 area –, years 3, 3, 3, 3, –, – | 1, 500,000; 2, 1, 2; -1, 1, no answer. `strict`: 1, blank; 2, 0, 1; blank, 1, blank |
+| 17.4 | 311: `Alluvium`, `Critical`, 10, years 5, 4, –, 3, 2, 1; `Hard-Rock`, `Safe`, 30, years 5, 4, 3, 2, 1, 0; `Alluvium`, absent –, 20, years as the first | 10, 166,667; 1, 3, 2, -1; 0, 0, 0, -1; 0, blank, blank, -1. With `open`: 10, 250,000, and the third state is blank |
+| 17.5 | 311: one watershed as the first of 17.4 with `Not assessed` | 10, 1,000,000; 1, no answer, 4, -1. With `blank` and `open`: blank, blank; blank, … |
+| 17.6 | 316: area 10, years (10, 50), (8, 40), (–, 30), (5, 20), (0, 10), (0, 0); area 30, years (3, 10) five times and (–, 10) | 10, 250,000; 1, 162,500, -1; 0, 300,000, 0: the mean of 0.2, 0.2, 0.25 and 0, and 0.3 is not below 0.3 |
+| 17.7 | 308, `sums`: (3, 2, 1000, 500, -10, -5, -5), (0, 0, 1200, 900, 30, -10, –), (0, 0, 1300, 800, 20, -5, -5) | 1; 1000, 1; -20, 1; -1, 1; 500,000, 1; then 2; 1250, 2; 10, 1; 1, 1; 680,000, 2; then 0. `strict`: the change of the other years and its sign are blank |
+| 17.8 | 306, `w` = 1: area 1000, years (50, 20, 5, 60), (40, 10, –, 50), (0, 0, 0, 0); area 3000, years (100, 50, 10, 120), (80, 30, 10, 100), (0, 0, 0, 0) | 2, 50, 50,000, 10,000, 2,500; 833,333, 388,889, 83,333; 800,000, 266,667, 100,000; no answer three times. With `known` year 3, 0, 0 |
+| 17.9 | 304: land 100, years (50, 20, 10), (40, 40, –); land 300, years (100, 180, 0), (60, 210, 30) | 0; 1, 0, 1; 375,000, 500,000, 25,000, 100,000; 200,000, 700,000, 100,000, 0; 1, 3. With a quorum of 1/2: 1 |
+| 17.10 | 300: 160,000, 100,000, 50,000, 60,000, 40,000; the same with – for two crops | 1, 0, 0; 150,000. 1, 0, blank; blank |
+| 17.11 | 312: (3, 2, 1), (0, 0, 6), (0, 5, –) | 16,667, 0; 30,000, 1; blank, blank |
+| 17.12 | 313, `area`: code 1, area 10, plains 800,000; 1, 10, 600,000; 3, 20, 100,000; other shares 0 | 1, 400,000, 0, 0, 0, 0; 2, 3. `alike`: 500,000. With – in the third: 700,000 |
+| 17.13 | 298, `w` = 1: area 1, shares 600,000, 400,000, 0, 0, 0; area 3, shares 200,000, 800,000, 0, 0, 0 | 1; 1, 2, 1; 2, 1, 1; 300,000, 700,000, 0, 0, 0. D = 0.0462. With – for the second area: 0; 1, 2, 1; 1, 2, 1; 600,000, 400,000, 0, 0, 0 |
