@@ -1,0 +1,18 @@
+# What can be proved of the 48 calculations marked as outside
+
+These 48 run in Earth Engine, in a classifier or in a statistics library. This page is a first reading of the catalogue, not yet of the code. For each it says what is left to prove when the images are an input. Nothing here is proved.
+
+The images themselves stay outside. Whether a satellite image is right, whether its clouds are marked, and whether a trained classifier knows the land are questions for measurements in the field. A proof can say only what is done with the numbers.
+
+| Group | Entries | What is left to prove |
+|---|---|---|
+| 1. One pixel over dates | 8, 35, 36, 37, 81, 84, 85, 162, 163, 166, 167, 168, 170, 227, 229 | median, mean, sum, count, most frequent class or percentile over the images of a window, and filling a gap from the dates around it |
+| 2. Means in an area | 3, 148, 149, 155, 230, 231 | mean or count over the pixels of a watershed, a ring, a class or a site, for each date |
+| 3. Labels by limits and votes | 87, 88, 89, 90, 91, 92, 93, 171 | the order of the corrections, the months of water, the vote of three products, the nearest centroid |
+| 4. Arithmetic of one image | 33, 43, 61, 78, 79, 80, 174, 175, 226 | cloud bits, normalised differences, straight-line corrections. 33 needs a square root and 175 a tanh, so both need bounds from Lean |
+| 5. Fits and scores | 57, 62, 82, 152, 198, 228 | a straight line by least squares, a range over the years, a score of slopes. 57 has a gamma fit in the local code, and 152 a polynomial of degree 8 |
+| Outside | 6, 34, 86, 165 | 6 calls a filling routine of GDAL, 34 and 86 are random forests, 165 is a fit of the R package SPEI |
+
+So at most 44 of the 48 have a part that can be proved, and groups 1 and 2 are the medians, sums and counts that come first. An entry of these groups would count as proved only when its rule starts from the images that the entry names, and when it was compared with Earth Engine itself on samples, because the catalogue leaves the behaviour of Earth Engine open in many places: ties of the most frequent class, percentiles, the median of an even number of values, and masked pixels.
+
+Two pairs are the same calculation in two files: 81 and 227, and 82 and 228. 84 and 229 are close: 229 first drops the values of low quality.
