@@ -91,3 +91,15 @@ no line at all                  none, and 0.33 in the mean
 - **Limits of 17 and 33 percent.** Exactly 17 and 33 do not pass, as "above" says.
 - **0.34 + 0.33 + 0.33** is exactly 1.0 in floating point, so the comparison with 1.0 holds.
 - **The class of irrigation at 0.33 and 0.66** is medium in the text and on the map alike.
+
+### 8. A watershed that is dry in most years is good for fish
+
+`dpr/gen_tehsil_report.py:2758`, `2782` at revision 800ff992. A year without any water is left out of the mean shares ([#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028), [runs/2/fish_dry.py](runs/2/fish_dry.py)).
+
+```
+water in 9 years         score   good for fish
+5 5 5 5 5 5 5 5 5        1.00    yes
+0 0 0 0 5 0 0 0 0        1.00    yes
+```
+
+In Chintamani 109 of 132 watersheds are good, 40 of them with such a year. *Tried to refute.* The trend test does not catch it. Our rule in section 7 takes the shares as given, so it has the same gap.
