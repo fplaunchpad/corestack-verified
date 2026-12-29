@@ -9,7 +9,7 @@ A line with **CHOICE** is a decision that the team should confirm. Where two ans
 | Entry | One question takes | It gives | The full figure of the catalogue? |
 |---|---|---|---|
 | 6 | the raster as it was downloaded | every cell of the filled raster, with a mark | yes, with four differences that section 2 names |
-| 34 | one pixel of one Landsat image, the weather of the four cells around it, the zones that the area touches, and the stored trees | the evapotranspiration of the pixel on that day | yes, if the trees count as an input, see below. Four facts about Earth Engine have to be found before it can be compared |
+| 34 | one pixel of one Landsat image, the weather of the four cells around it, the zones that the area touches, and the stored trees | the evapotranspiration of the pixel on that day | yes, if the trees count as an input, see below. The project's function gives the same at 18 pixels. For the numbers of the code, the four cells are means that the caller makes, see section 3 |
 | 86 | - | - | no. The trees are made in the run. In part at most, and section 4 advises against it |
 | 165 | the monthly rain less demand of one pixel | all its values of SPEI-1, SPEI-3 and SPEI-12 | yes. It agrees with R in 29,515 values |
 
@@ -123,34 +123,37 @@ A missing feature gives no answer also when no tree asks for it.
 
 **Refused**, in this order: *Size*: weather images, zones or forests. *Scene*. *Time*. *Weather*. *Place*. *Zone*. *Tree*. *Scale*.
 
-*Code.* `computing/et_downscale/`. Nothing of this section was run.
+*Code.* `computing/et_downscale/`. `predict_daily_et` with the stored trees of zone 8 was run on Earth Engine at 25 points of one image, see below.
 - The indices are made of the stored numbers, without the factor of the maker (`aet.py:134-159`, [#794](https://github.com/fplaunchpad/core-stack-backend/issues/794)), and clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)). The order of the 26 names is `aet.py:22-49`. A name and not a number leads to the feature.
-- The weather: `aet.py:167-173` for the window, `:186` for the mean and `:190-191` for the four cells. A source without an image gives a missing band (`:176-189`), and `:199-203` marks it.
+- The weather: `aet.py:167-173` for the window, `:186` for the mean and `:190-191` for the four cells. A source without an image gives a missing band (`:176-189`), and `:199-203` marks it. The four cells are not those of GLDAS, which have 0.25 degrees. The mean of images has a grid of whole degrees, with centres at 77.5, 78.5 and so on, and the number of such a cell is the mean of its 16 cells of GLDAS. Between four of these the code draws its line, see [fault 2](faults_8.md).
 - The zone: the first of `filterBounds` (`et_downscale.py:326-334`). Zone 1 is an error (`:335-336`), which is reason 2 here. The trees are in the table `rf_aez<zone>_final` (`:338`).
 - The trees are the property `tree` of the rows, cut from the first `#` of each line to its end (`helper.py:340-345`), and go to `ee.Classifier.decisionTreeEnsemble` (`:346`).
 - The factor 0.1 is applied after the mean of the month and the filling (`aet.py:72`), which are entries 35 and 37. For one image it is the same but for rounding.
 
-**What we could not see**, and what has to be found before a comparison. Each needs one small request:
-1. *The table of trees.* We have not opened it: neither the text, nor the number of the trees, nor the digits of the limits.
-2. *How the trees are joined.* The documentation of `decisionTreeEnsemble` says only that it "applies the given decision trees". The code sets no output mode, and the default gives "the class number". The mean is what a forest for a number does. If Earth Engine takes the most frequent number, step 6 is wrong.
-3. *A missing feature.* That it masks the pixel is from memory.
-4. *The four cells*, see [fault 2](faults_8.md). The code asks for them on a mean of images, and the documentation says that this cannot be done there. If Earth Engine takes the one cell in which the pixel lies, this is the rule with the pixel moved to the centre of that cell. If it takes the centres of whole degrees, those are the four cells.
+**What was found on Earth Engine**, with [facts_8a.py](runs/8/facts_8a.py) to [facts_8d.py](runs/8/facts_8d.py):
 
-Earth Engine also works in floating point. A feature closer than that to a limit can go the other way.
+1. *The table.* That of zone 8 has 10 trees of 1,649 to 1,789 nodes, node 0 included. It is a text with a line for each node, in the form that geemap writes. Limits have at most 6 digits after the point, and leaves too, from 0.625 to 72.5. Every tree asks for all 26 features. The limits of feature 7 go from 7,201 to 33,621, so this forest was made with the stored numbers of Landsat and not with reflectances. We did not open the tables of other zones.
+2. *The trees are joined by their mean.* Three trees with 1, 1 and 10 give 4. At the limit a pixel goes to the first node. A band of 32 bits with 0.6 is above a limit of 0.6, as it is 0.60000002.
+3. *A missing feature* masks the pixel, also when it is not on the way that the pixel takes. A feature that no tree of the forest names is not looked at. There the rule is stricter, but in the forest of zone 8 there is none.
+4. *A cell without a number* is left out of the line between four, so the code is `short` = `leave`.
+
+*The comparison.* 25 points in a square of 6 km, an image of 27 December 2022. 7 have no Landsat numbers, and `predict_daily_et` has no value there, as reason 3 says. At the other 18 it gives the mean of the 10 trees that this rule gives, with 12 different values from 1.66 to 2.42 mm per day. The whole-degree cells were the input, already averaged over the day. So the window of 24 hours and the mean over its images were not compared. The other features agree to 6 · 10^-8 of their size, feature 0 was not compared by itself. Earth Engine works in floating point, and a feature closer than that to a limit can go the other way.
 
 *Where it comes from.* The mean of trees is the forest of Breiman (2001), as we know it. The names of the indices are common. The numbers in 7 are those of Liang (2001) for other bands, see #794. The factor and offset of the temperature are the maker's.
 
 > **CHOICE, the zone.** *Code*: the first, even for a sliver ([#145](https://github.com/fplaunchpad/core-stack-backend/issues/145)). The rule takes the first of the list, so the caller decides. We recommend to give the zone with the largest part of the area first.
 >
-> **CHOICE, `short`.** *Code*: not known. We recommend `none`.
+> **CHOICE, the four cells.** *Code*: cells of whole degrees. We recommend the four nearest cells of GLDAS itself. At the 18 pixels this moves the answer by up to 0.24 mm per day. If the trees were made with the smoothed weather, they have to be made again first.
+>
+> **CHOICE, `short`.** *Code*: `leave`. It gives a pixel at the coast the weather of the land beside it. We recommend it too, but not where the pixel lies in a cell without a number: there the caller should give no weather.
 
 ## 4. No rule for the crop labels of a trained forest (86)
 
 *Code.* `computing/lulc/utils/cropland.py:224-233` trains 100 trees with the seed 42 in every run, on a stored table with 46 columns. `:396-403` takes the place of the largest of the class probabilities, the first if several are equal, and adds 5.
 
-1. *The trees are a step of the entry.* They follow from the table, the seed, and what Earth Engine does to draw rows, columns and limits. Its documentation names the arguments, and nothing on how the draws are made or how equal limits are ordered. Half of the rows are drawn for each tree, and about √46 columns are tried at each split. A second program could not be written from words. Another program with the same seed would give another forest, and none of them is wrong.
-2. *There is nothing to check instead.* A proof can take an answer of others when it comes with a reason that can be checked. Here that would be the trees with the probabilities of their leaves. The documentation shows a function `explain`, and as we remember it, its text of a tree has a label for each leaf and no probabilities.
-3. *What is left is a line*: the place of the largest of three numbers. With the probabilities as an input this would count as "in part". It says nothing of what makes these labels right or wrong. We advise against it.
+1. *The trees are a step of the entry.* They follow from the table, the seed, and what Earth Engine does to draw rows, columns and limits. Its documentation names the arguments, and says nothing on how the draws are made or how equal limits are ordered. Half of the rows are drawn for each tree, and about √46 columns are tried at each split. A second program could not be written from words. Another program with the same seed would give another forest, and none of them is wrong.
+2. *A check of the trees would not help.* Earth Engine shows the trees of a trained forest with `explain`, also with the class probabilities of a node, to five digits. So they could be read and followed. But this would check one forest after it was made, and not that the table leads to it. As the trees are a step of the entry, it counts as "in part".
+3. *What is left is a line*: the place of the largest of three numbers. The classes are in the order of their numbers, whatever row of the table comes first, so adding 5 is right for the classes 0, 1 and 2. With the probabilities as an input this too would count as "in part". It says nothing of what makes these labels right or wrong. We advise against it.
 
 The series that goes in is another entry (85, 84), and what follows is 87. Both have rules. So of the crop labels everything but the forest has words. Whether the forest is good is a question for fields that it has not seen. A forest that is trained once and stored, as for 34, would be the same in every run and could then be an input. That is a change that we recommend for its own sake.
 
