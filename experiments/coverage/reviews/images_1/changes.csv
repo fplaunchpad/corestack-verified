@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,code,"no, a proof fails",,,
+2,code,"no, a proof fails",,,
+3,code,"no, a proof fails",,,
+4,code,"no, a proof fails",,,
+5,code,"no, a proof fails",,,
+6,code,"no, a proof fails",,,
+7,code,"no, a proof fails",,,
+8,code,"no, a proof fails",,,
+9,code,"no, a proof fails",,,
+10,code,"no, a proof fails",,,
+11,code,"no, a proof fails",,,
+12,code,"no, a proof fails",,,
+13,code,"no, a proof fails",,,
+14,code,"no, a proof fails",,,
+15,code,"no, a proof fails",,,
+16,code,"no, a proof fails",,,
+17,code,"no, a proof fails",,,
+18,code,"no, a proof fails",,,
+19,code,"no, a proof fails",,,
+20,code,"no, a proof fails",,,
+21,both,"yes, full build accepts it","10,001 images with limit M: 0 M 2 M M M, right 13",,a refusal is tried for one choice of the other arguments only
+22,both,"yes, a test refuses it",,,
+23,both,"yes, a test refuses it",,,
+24,both,"yes, full build accepts it","2 5 5 0 100001 ...: 0 0, right 13",21,a refusal is tried for one choice of the other arguments only
+25,both,"yes, full build accepts it","100,001 classes with late: a class, right 13",21,a refusal is tried for one choice of the other arguments only
+26,both,"yes, full build accepts it","1,001 images by start: 0 9 0 9 9, right 13",21,a refusal is tried for one choice of the other arguments only
+27,both,"yes, full build accepts it","1,001 dates with mean: values, right 13",21,a refusal is tried for one choice of the other arguments only
+28,both,"yes, full build accepts it","3 0 0 1 0 0 0 0 0 1 1 1 -2000000000: 0 M 3 1 1 0, right 15",21,a refusal is tried for one choice of the other arguments only
+29,both,"no, a proof fails",,,
+30,both,"yes, a test refuses it",,,
+31,both,"no, a proof fails",,,
+32,both,"no, a proof fails",,,
+33,both,"yes, a test refuses it",,,
+34,both,"no, a proof fails",,,
+35,both,"no, a proof fails",,,
+36,both,"no, a proof fails",,,
+37,both,"no, a proof fails",,,
+38,both,"no, a proof fails",,,
+39,both,"no, a proof fails",,,
+40,both,"yes, a test refuses it",,,

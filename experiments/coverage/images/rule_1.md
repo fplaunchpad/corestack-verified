@@ -73,7 +73,7 @@ A percentile is a whole number or a half. With `a` = 2 it is given exactly, and 
 
 **A figure above another.** The same question, but in the place of `limit2` it has the answer of another question of this section, given with `a` = 2 and `b` = 1: a number or `M`, and its reason. If it is a number, it is `limit2`, and its reason is not looked at. If it is `M`, the answer is `M` with the reason of the other, whatever `no_image`, `no_value` and `none_kept` say, and *images*, *known* and *kept* are `M`. The refusals are the same and come first.
 
-> **CHOICE, the percentile.** *Code*: the reducers of Earth Engine. Its median and percentile follow this rule exactly up to 64 values and are approximate from 65 on. Of the three entries that use them, 166 has more than 64 in its window: 816 to 2,440 rainy days at three real pixels, where its limit was off by 0.02 to 0.17 mm. 81 and 227 can hardly have so many in 16 days; at three pixels there were 1 to 8. The exact figure is the rule. The usual percentile of numpy is another one: for 1 to 20 it gives 19.05 and not 19.5.
+> **CHOICE, the percentile.** *Code*: the reducers of Earth Engine. Its median and percentile follow this rule exactly up to 64 values and are approximate from 65 on. Of the three entries that use them, 166 has more than 64 in its window: 816 to 2,440 rainy days at three real pixels, where its limit was off by 0.02 to 0.17 mm. 81 and 227 can hardly have so many in 16 days; at three pixels there were 1 to 8, and none in the last window of a year, which is one day long. The exact figure is the rule. The usual percentile of numpy is another one: for 1 to 20 it gives 19.05 and not 19.5.
 >
 > **CHOICE, `no_value` and `none_kept`.** *Code*: as in section 7, not the same everywhere. We recommend `none` for `no_value`: a year without data is not a year without fire. For `none_kept` we recommend `zero` for a sum and a count, and `none` for a mean. The mean heavy rain of a year without a heavy day is not 0 mm.
 >
@@ -114,7 +114,7 @@ MODIS gives evapotranspiration as a total over 8 days. The last image of a year 
 
 **Refused:** 1. *Window*. 2. *Size*. 3. *Image*: a span or a first day outside its range, or two that overlap or are not in order. 4. *Value*. 5. *Least*, also with `start`. 6. *Scale*.
 
-> **CHOICE, `by`.** *Code*: `start` for both uses. For the same weather on every day this makes an April a third wetter in leap years ([#1008](https://github.com/fplaunchpad/core-stack-backend/issues/1008)), and every December too low ([#55](https://github.com/fplaunchpad/core-stack-backend/issues/55)). We recommend `days`, with `least` = the days of the month for a total and 1 for a mean.
+> **CHOICE, `by`.** *Code*: `start` for both uses. For the same weather on every day this makes the evaporation (PET) of an April a third higher in leap years, so for SPEI the month looks drier, ([#1008](https://github.com/fplaunchpad/core-stack-backend/issues/1008)), and every December too low ([#55](https://github.com/fplaunchpad/core-stack-backend/issues/55)). We recommend `days`, with `least` = the days of the month for a total and 1 for a mean.
 
 ## 6. The value of one image
 
@@ -128,7 +128,7 @@ Three small steps make the values that the other sections use. Each takes the nu
 
 **Refused:** *Value*: p, q, u, v, `lo` or `hi` outside its range, or `lo` above `hi`.
 
-> **CHOICE, the unit.** *Code*: works with 32 or 64 bits. Rounding each value to a whole number of a unit moves a mean, a percentile or a largest value by at most half of the unit, and for the speed by less than one unit. But a value closer to a limit than that can change sides, so the unit has to be fine: a thousandth of a mm for rain, a millionth of a m/s for wind.
+> **CHOICE, the unit.** *Code*: works with 32 or 64 bits. Rounding each value to a whole number of a unit moves a mean, a percentile or a largest value by at most half of the unit, and the speed by less than two units (parts of 0.5 and 0.5 become 1 and 1, and the answer 2, where the speed is 0.71). But a value closer to a limit than that can change sides, so the unit has to be fine: a thousandth of a mm for rain, a millionth of a m/s for wind.
 
 ## 7. The 12 calculations
 
@@ -217,7 +217,7 @@ These composites hide how much stands behind them. The rule gives the counts at 
 
 | Figure | What it hides | What should stand beside it |
 |---|---|---|
-| NDVI of 16 days, 81 and 227 | a median of one image is that image. Of 81 windows of the HLS images at three places 17 had no clear image and 12 had one. The code takes the median of 1 to 8 values there, as it does not mask clouds ([#301](https://github.com/fplaunchpad/core-stack-backend/issues/301)) | *known*; 0 and 1 are the ones to know |
+| NDVI of 16 days, 81 and 227 | a median of one image is that image. Of 81 windows of the HLS images at three places 17 had no clear image and 12 had one. The code takes the median of 1 to 8 values there, as it does not mask clouds. In 3 of the 17, each the last window of a year, of one day, there is no image at all ([#301](https://github.com/fplaunchpad/core-stack-backend/issues/301)) | *known*; 0 and 1 are the ones to know |
 | Land cover of a fortnight, 8 | of 156 fortnights at six places 52 had no class, and 31 rested on one image | votes and *known* |
 | Means of a month, 35 | an August from one clear day stands for the whole month, and clear days are not like the others | *known* |
 | PET of a month, 36 and 163 | which days are in it changes from year to year | C, the days covered |
