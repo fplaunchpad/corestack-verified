@@ -52,10 +52,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 3a48610f36ad082d8f2c34014b77aee8826bc0d77b7d5acdddf1f40ea1ce3fba raster_gaps/marks.py
 57d4b287905940bdbc08ab21f6955fa93be64331455eb3b7675c6b8689700652 raster_gaps/model.py
-113e539dd643a9a3b40abd3f60116ac35d3513fc1797809e70a5d7700eaf099f raster_gaps/examples.py
+e094e3ba2c71faf6f677e42684516d857b8837999dba7ba2080376647ba43ebf raster_gaps/examples.py
 85ab412db5d08b32615a7f007e017ff2caac34a5471a991d675049426e68d138 raster_gaps/effects.py
 485fbf836a0cc22cc85fa2f22da067f23de5f9d8db82de491b8389c69aa905e5 raster_gaps/runner_test.py
-f56dbf805a0862d88c19662ca2c9fe120397e1ccd8f2549814e69f3f466f766b raster_gaps/breaks.py
+e9e62248de3645a58400f522d34b9de38648abcf32722b2a8592d783146fa3bd raster_gaps/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -109,7 +109,7 @@ db7c0bf74df50e983016cc3cc6a6d1c892e525e8013b745caa96eac915c7d969 raster_gaps/lea
 END
 # The second program by another author is compared by against_reference.py. The build does not run it. It may be here with the one text that was read, whose
 # checksum stands behind [reference=], and with no other.
-reference=9e4a00b4a005b955ee5abc7e95207ed74c83767011310a95bdb9a3909f91162f
+reference=e4ad7ce7aa10fb137e56f2a4c2b6f0a3f4fd947e06d5f709268a0a6d1e061070
 if [ -e raster_gaps/against_reference.py ] || [ -L raster_gaps/against_reference.py ]; then
   sum=$(shasum -a 256 raster_gaps/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L raster_gaps/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.

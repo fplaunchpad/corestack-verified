@@ -1,6 +1,6 @@
 # The gaps of a raster
 
-The [rule](../../experiments/coverage/images/rule_8.md) in Vox, sections 0, 1 and 2: each gap of an evapotranspiration raster is filled from the nearest valid cell in each of four quarters, weighted by the inverse of its distance. One question takes the whole raster and gives every cell with its mark. The value of a gap holds square roots. It is rounded once, exactly, and no root is worked out.
+The [rule](../../experiments/coverage/images/rule_8.md) in Vox, sections 0, 1 and 2: each gap of an evapotranspiration raster is filled from the nearest valid cell in each of four quarters, weighted by the inverse of its distance. One question takes the whole raster and gives every cell with its mark. The value of a gap holds square roots. It is rounded once, exactly, by a decision about whole numbers. [guess_spec.ml](guess_spec.ml) works out approximate roots by Newton's rule for a first guess, and these cost or save time only: the answer does not depend on them.
 
 ```
 native/raster_gaps/build.sh                    # proves everything in Vox, links the runner and tests it, about 70 s
@@ -46,7 +46,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 |---|---|
 | [gaps_spec.ml](gaps_spec.ml), [question_spec.ml](question_spec.ml) | the definition of section 2, and the refusals. It is also the code |
 | [root_plain.ml](root_plain.ml) | when a whole number is reached, and the premise `falls`. Both statements use it |
-| [guess_spec.ml](guess_spec.ml) | a first guess of the root, about which nothing is proved. A bad one costs time only |
+| [guess_spec.ml](guess_spec.ml) | approximate roots by Newton's rule, for a first guess of the number. Nothing is proved about them. A bad one costs time only |
 | [token_spec.ml](token_spec.ml), [json_spec.ml](json_spec.ml), [json_program.ml](json_program.ml) | the format, and the program that reads it |
 | [rule_plain.ml](rule_plain.ml), [json_plain.ml](json_plain.ml) | the second statement: of the rule, and of the line |
 | [pile_laws.ml](pile_laws.ml), [count_laws.ml](count_laws.ml), [best_laws.ml](best_laws.ml), [quarter_laws.ml](quarter_laws.ml), [root_laws.ml](root_laws.ml), [raster_laws.ml](raster_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, and that one answer is right |
@@ -102,24 +102,24 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: the examples 1 to 11 of the rule in 36 questions, 197 refusals, 113 questions at the ends of the ranges and 68 with ties and quarters, among them ties of three and four cells. 300 small rasters, 124 lines that write a question in another way or are none, 19,377 rasters made by chance, and 623 questions with one member changed. These agree with `model.py`.
+- `examples.py`: the examples 1 to 11 of the rule in 36 questions, 197 refusals, 113 questions at the ends of the ranges and 85 with ties, quarters, `reach` and `size`, among them ties of three, four and six cells. 300 small rasters, 124 lines that write a question in another way or are none, 19,377 rasters made by chance, and 623 questions with one member changed. These agree with `model.py`.
 - `model.py`: the rule once more in Python, by the same author. It looks at all cells for each gap and decides the rounding in another way than `root_plain.ml`. It finds slips and no wrong reading.
 - `effects.py` changes each of the 35 members and cells of two questions alone. Each leads to another answer but for those that are listed.
 - `runner_test.py`: 432 runs. Files, pipes, names, signals, a full disk, a full stack, all bytes, and 25,000,000 lines.
-- `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
-- `breaks.py` plants 218 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
+- `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. Each run adds 60 questions that are made in `against_reference.py` and answered by both, with five or six cells of a quarter at one distance, as the other author has few of them. None differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
+- `breaks.py` plants 225 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 86 | a proof in a law |
 | in the reader, which is code alone | 7 | its own proof |
 | in the second statement or in the premise, which then says less | 19 | a law |
-| in both alike, or in what both share: the format and `root_plain.ml` | 40 | `words.ml` or `letters.ml`, and `examples.py` |
+| in both alike, or in what both share: the format and `root_plain.ml` | 47 | `words.ml` or `letters.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
 | in `root_plain.ml`, or in the statements and proofs of Lean | 23 | `lean/check.py` |
 
-A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. The first review found two of these: the mean of a tie that is rounded first, and a tie that weighs once for each cell. Three examples with answers worked out by hand show them, also when `model.py` has the mistake too. Both are among the planted ones.
+A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Reviews found nine of these: with a tie, a mean that is rounded first, or to a tenth, or takes four columns at most, or weighs once for each cell; `reach` that does not hold in one of three quarters, or there by columns only; and `size` that is at most 1 more than the smaller number, in each raster or in a high one. Examples with answers worked out by hand show each, also when `model.py` has the mistake too. All are among the planted ones.
 
 ## Kinds of hole
 
