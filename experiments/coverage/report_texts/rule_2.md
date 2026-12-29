@@ -56,7 +56,7 @@ Every input and result is a whole number, except for texts and dates. Sums, prod
 | 4, blank | the lines with the key have `M` in the field | `M` |
 | 0, known | otherwise | the value that they have |
 
-A field can hold a list of numbers. Two lists are the same when they have the same entries in the same order.
+A field can hold a list of numbers. Two lists are the same when they have the same entries in the same order, as they stand in the input, before any entry is left out: [11] and [11, 0] differ.
 
 **Figure.** Each figure is a value and a reason. The value is `M` exactly when the reason is not 0. A figure names its inputs in an order: cells, or plain values, whose reason is 4 when they are `M`. If one of them is missing, the figure is `M` with the reason of the first missing one in this order. If all are known, but the figure has no answer, such as a share of 0 people, it is `M` with the reason 5, no answer. Reason 6 is a text that is not in a list of names.
 
@@ -67,7 +67,9 @@ A field can hold a list of numbers. Two lists are the same when they have the sa
 
 With `n` = 0 the figure is `M` with reason 5. `k` and `n` are given out with the figure, whatever its reason. **CHOICE, `gaps`**: we recommend `skip`, with `k` and `n` shown.
 
-**Departures.** These are all: in section 8 with `use` = `either` a blank name leads to the number; in section 13 two groups that are there are enough. Everywhere else one missing input makes the figure missing, also when the others would settle it.
+The first missing one counts, whatever its reason: the order of the table is within one cell and not between cells.
+
+**Departures.** These are all, beside `gaps` = `skip`: in section 3 a missing kind is kind 0; in section 6 a watershed without a known list is counted apart and is no missing place; in section 8 with `use` = `either` a blank name leads to the number; in section 13 two groups that are there are enough; in section 15 missing statuses are counted. Everywhere else one missing input makes the figure missing, also when the others would settle it.
 
 **Examples.** 2.1: the lines (key 1, 50), (2, `M`), (3, 7), (3, 8), (4, 6), (4, 6), (6, 5), (6, 5), (6, 9): the cells of 1 to 6 are 50; `M` blank; `M` differ; 6; `M` no line; `M` differ. 2.2: with an absent layer all six are `M` no layer, and with an empty one `M` no line.
 
@@ -81,7 +83,9 @@ What region holds the work, and the counts by region, year and kind, are proved 
 
 - a: `YYYY-D-D` or `YYYY/D/D`: year, month, day. Behind it the stamp ends, or a space or a `T` follows.
 - b: `D-D-YYYY` or `D-D-YY`: day, month, year. Behind it the stamp ends or a space follows.
-- c: `D-MMM-YYYY` or `D-MMM-YY`, where MMM is `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov` or `dec` in small or large letters: as b.
+- c: `D-MMM-YYYY` or `D-MMM-YY`, where MMM is `jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov` or `dec` in small or large letters, also mixed: as b.
+
+The `T` is a large one only. Only spaces are dropped at the ends, and the stamp is not cleaned: a tab alone is not blank, and a tab behind a date fits no form, so both have reason 6. `19-07-05` has form b and is 19 July 2005.
 
 Two digits of a year stand for 2000 to 2099. What follows the space or the `T` is not looked at. If no form fits, the year is not from 1900 to 2200, the month is not from 1 to 12, or the month of this year has no such day (29 February only in leap years: divisible by 4, and not by 100 unless by 400): `M` with reason 6. Else it is the calendar year of the date.
 
@@ -117,7 +121,7 @@ One question is for one watershed and one quantity: rain, evapotranspiration, ru
 
 1. With `take` = `sum` and `put` = `start`, the *places* are the periods whose first day is in the season, and the figure is the sum of their values. With `put` = `days`, the places are the periods that have at least one day in the season, and each gives value × (its days in the season) / (its length). The sum of these fractions is rounded once, R(sum, 1).
 2. With `take` = `last` the places are the periods whose first day is in the season, with both values of `put`, and the figure is the value of the last place that counts.
-3. Each is a list with gaps. Beside `k` and `n` stand the days of the season that lie in a period with a known value, and the days that the season has. This number of days does not depend on `put` or `take`.
+3. Each is a list with gaps. Beside `k` and `n` stand the days of the season that lie in a period with a known value, and the days that the season has. This number of days does not depend on `put` or `take`, so a season with no places can have days.
 
 `strict` looks at the periods that are there, and not at days without a period: the days tell.
 
@@ -127,7 +131,7 @@ One question is for one watershed and one quantity: rain, evapotranspiration, ru
 >
 > **CHOICE, a season without a period.** *Code*: 0.00 mm ([#74](https://github.com/fplaunchpad/core-stack-backend/issues/74)). Here it is missing.
 
-**Examples.** Values in mm. Periods: 30 June 2020, 14 days, 140; 14 July 2020, 14 days, 14; 25 October 2020, 14 days, `M`. `from` = 2019, `to` = 2020. Only seasons with a place are listed; all others are `M` no answer, 0 of 0.
+**Examples.** Values in mm. Periods: 30 June 2020, 14 days, 140; 14 July 2020, 14 days, 14; 25 October 2020, 14 days, `M`. `from` = 2019, `to` = 2020. Only seasons with a place are listed; all others are `M` no answer, 0 of 0, with 0 days here.
 
 | | Question | Answer: figure, `k` of `n`, days of the season |
 |---|---|---|
@@ -136,7 +140,7 @@ One question is for one watershed and one quantity: rain, evapotranspiration, ru
 | 4.3 | `sum`, `days`, `strict` | as 4.2, but kharif 2020 `M` blank, 2 of 3, 27 |
 | 4.4 | `last`, `skip`; `strict` | zaid 2019: 140 with both. Kharif 2020: 14; `M` blank; 1 of 2 with both |
 
-4.5: one period from 28 February 2020 of 3 days with 0.001 mm, `days`: rabi 2019 has two of its days, 0.67 thousandths, so 0.001, and zaid 2019 one, 0.33, so 0. Rabi 2019 has 121 days. 4.6: a period of 2 days from 30 June with -0.001 mm, `days`: -0.5 goes up, so 0 in both seasons. 4.7: a second period that begins on the last day of the first: *Range*. On the day after: taken. 4.8: no periods: all `M` no answer.
+4.5: one period from 28 February 2020 of 3 days with 0.001 mm, `days`: rabi 2019 has two of its days, 0.67 thousandths, so 0.001, and zaid 2019 one, 0.33, so 0. Rabi 2019 has 121 days. 4.6: a period of 2 days from 30 June with -0.001 mm, `days`: -0.5 goes up, so 0 in both seasons. 4.7: a second period that begins on the last day of the first: *Range*. On the day after: taken. 4.8: no periods: all `M` no answer. 4.9: one period of 14 days from 30 June 2020, `start`: kharif 2020 is `M` no answer, 0 of 0, with 13 of 123 days.
 
 ## 5. Villages where two groups are many (entry 318)
 
@@ -189,7 +193,7 @@ From villages to a watershed, "at least one of its villages passes", is proved (
 
 **Examples.** `W` = 4. Lists: 1: 11, 12. 2: 12, 12, 0. 3: 13, 99. 4 has no line. Marks: 1: 1. 2: 0. 3 has no line. Villages 11, 12, 13, 14.
 
-6.1, `skip`: 11: 1, 1 of 1. 12: 1, 2 of 2. 13: `M` no line, 0 of 1. 14: `M` no answer, 0 of 0. Numbers 2, 0, 2. One watershed without a list. 6.2, a mark `M` for 2: with `skip` 12 is 1, 1 of 2; with `strict` `M` blank, 1 of 2. 6.3, lists absent: all `M` no answer, 0 of 0, and 4 watersheds without a list. 6.4, marks absent: 11 `M` no layer, 0 of 1; 12 the same, 0 of 2. 6.5, a second line for watershed 1 with 12, 11: its list is `M` differ, so 11 is `M` no answer, and 12 is 0, 1 of 1.
+6.1, `skip`: 11: 1, 1 of 1. 12: 1, 2 of 2. 13: `M` no line, 0 of 1. 14: `M` no answer, 0 of 0. Numbers 2, 0, 2. One watershed without a list. 6.2, a mark `M` for 2: with `skip` 12 is 1, 1 of 2; with `strict` `M` blank, 1 of 2. 6.3, lists absent: all `M` no answer, 0 of 0, and 4 watersheds without a list. 6.4, marks absent: 11 `M` no layer, 0 of 1; 12 the same, 0 of 2. 6.5, a second line for watershed 1 with 12, 11: its list is `M` differ, so 11 is `M` no answer, and 12 is 0, 1 of 1. 6.6: `W` = 2, village 11 in list 1 with mark 1, no line for 2, `strict`: 1, 1 of 1, and one watershed without a list.
 
 ## 7. Good for fish (entry 320)
 
@@ -209,7 +213,7 @@ From villages to a watershed, "at least one of its villages passes", is proved (
 
 **Input.** A list of lines, each with a *name*, a text or `M`, and a *number* `v` or `M`. `use` = `name`, `number` or `either`. Limits `low` ≤ `high`. `top` = `in` or `out`.
 
-**Rule.** The class is 1 high (green), 2 medium (yellow) or 3 low (red). The score is 100, 66 or 33.
+**Rule.** Only the names of this section count: `NA` is a wrong name here, though section 10 takes it as none. The class is 1 high (green), 2 medium (yellow) or 3 low (red). The score is 100, 66 or 33.
 
 1. *By name*: cleaned, `high` 1, `medium` 2, `low` 3. `M`, nothing left or `no data`: `M` blank. Any other: `M` with reason 6.
 2. *By number*: `M` when `v` is `M`. 3 when `v` < `low`. Else 1 when `v` > `high`, and with `top` = `in` also when `v` = `high`. Else 2.
@@ -347,12 +351,12 @@ One acre is 4,840 square yards of 0.9144 m, 4,046.8564224 m². So 1 ha is 390,62
 A question is refused as a whole, with the first reason that holds, and gives no figures. Each section is one question, and all its inputs are looked at. That includes lines that are not used, and arguments and values that play no part in the answer. The inputs of other sections are not looked at.
 
 1. *Argument*: `gaps`, `put`, `take`, `need`, `use`, `top` or `with` not one of the words named; `W` not from 1 to 100,000; `from` or `to` not from 1900 to 2200, `from` above `to`, or more than 100 years; `la` or `lb` not from 0 to 10,000; `l` or `least` not from 0 to 1,000,000; `low` or `high` not from 0 to 10^9, or `low` above `high`; `le` or `lh` not from 0 to 20,015,114.
-2. *Size*: a layer or a list with more than 10,000,000 lines, or with more than its section says; a list in a field of section 6 with more than 100,000 entries; a text of more than 1,000 characters before cleaning; a village that is asked for twice in section 6.
+2. *Size*: a layer or a list with more than 10,000,000 lines, or with more than its section says; a list in a field of section 6 with more than 100,000 entries; a text of more than 1,000 characters before cleaning; a number that is asked for twice in section 6, also one that is no village.
 3. *Range*: a known value outside the range of section 1 or of its section; a key of a village not from 1 to 10^9, or of a watershed below 1; a watershed in a list of section 12 not from 1 to `W`; `m`, `t`, a kind, a side, a status or `out` not one of the numbers named, and `M` where it is not named; a first day that is no date, or not in its range; a period that does not begin after the last day of the one before it.
 
-A key of a watershed above `W` in section 6 is taken and not used. The entries of the lists in section 6 have no range. An unreadable stamp or name is an answer and no refusal. A value that is not whole is *Range*, and an argument that is not whole is *Argument*. A text in place of a number, or a number in place of a text, is no question.
+A key of a watershed above `W` in section 6 is taken and not used. The entries of the lists in section 6 have no range, but have to be whole: 23/2 is *Range*. An unreadable stamp or name is an answer and no refusal. A value that is not whole is *Range*, and an argument that is not whole is *Argument*. A text in place of a number, or a number in place of a text, is no question.
 
-**Examples.** Section 5 with `la` = 10,001 and people of -1: *Argument*. A group of -1 in the line of a village that is not asked for: *Range*. A village 0 as a row: taken; as a key: *Range*. Section 6 with the village 11 twice and a mark of 2: *Size*. A village 0 that is asked for: *Range*. Section 7: `r` = 1,000,000 is taken, 1,000,001 is *Range*, also when `z` is `M`. Section 8 with `use` = `name`, `low` = 5, `high` = 4: *Argument*, though they have no effect; `v` = -1: *Range*. Section 11: 1,001 shares, one of them -1: *Size*. Section 12: watershed 4 of `W` = 3: *Range*, also in the list of an opportunity. Section 14: 10^11 is taken, 10^11 + 1 is not. Section 4: `take` = `last` with a word for `put` that is not named: *Argument*. A period of 0 or 32 days: *Range*. 30 February: *Range*.
+**Examples.** Section 5 with `la` = 10,001 and people of -1: *Argument*. A group of -1 in the line of a village that is not asked for: *Range*. A village 0 as a row: taken; as a key: *Range*. Section 6 with the village 11 twice and a mark of 2: *Size*. A village 0 that is asked for: *Range*; 0 and 0: *Size*. Section 7: `r` = 1,000,000 is taken, 1,000,001 is *Range*, also when `z` is `M`. Section 8 with `use` = `name`, `low` = 5, `high` = 4: *Argument*, though they have no effect; `v` = -1: *Range*. Section 11: 1,001 shares, one of them -1: *Size*. Section 12: watershed 4 of `W` = 3: *Range*, also in the list of an opportunity. Section 14: 10^11 is taken, 10^11 + 1 is not. Section 4: `take` = `last` with a word for `put` that is not named: *Argument*. A period of 0 or 32 days: *Range*. 30 February: *Range*.
 
 ## 17. What a reader of the figures has to look at
 
@@ -378,3 +382,4 @@ A key of a watershed above `W` in section 6 is taken and not used. The entries o
 20. **"Mixed" (13)** can be one household among 300. "Single" says that the form had no other number, not who lives there. It should not decide who is asked.
 21. **Acres (14).** By the API guide the form asks for hectares. Who fills in acres, or guntha, has 2.47 times too much and no message. A figure with four decimals looks surveyed and is an estimate of a farmer.
 22. **More submitted than there are (15).** With `approved` the bars of a chart add up to more than all records, since approved ones stand in two. On another page of the same plan the number is lower.
+23. **A date with the year first in two digits** gets a wrong year without a message: `19-07-05` is 2005 here (section 3). A year that begins or ends far from the others is a question about the list.
