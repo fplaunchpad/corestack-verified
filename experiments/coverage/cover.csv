@@ -237,7 +237,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 235,profile-ranges-to-intervals,plantation,proved,grids,more general,0
 236,profile-classes-to-codes,plantation,proved,sites,more general,0
 237,profile-theme-weights,plantation,proved,E,more general,0
-238,kml-site-area,plantation,open,,partly,0
+238,kml-site-area,plantation,proved,overlaps,partly,0
 239,soil-health-land-cover-mask,"soil health, soil type",proved,grids,partly,0
 240,nutrient-zonal-statistics,"soil health, soil type",proved,sites,partly,0
 241,crop-and-tree-cover-area,"soil health, soil type",proved,class_areas,more general,0
@@ -254,7 +254,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 252,farm-crop-per-year,farm boundaries,proved,farm_crops,absent,0
 253,kharif-drought-return-period-and-intensity,farm boundaries,proved,farm_water,more general,0
 254,kharif-drought-type,farm boundaries,proved,farm_water,partly,0
-255,restoration-class-area,misc layers,open,,more general,0
+255,restoration-class-area,misc layers,proved,class_areas,more general,0
 256,first-intersecting-watershed-join,misc layers,proved,places,absent,0
 257,seasonal-water-to-cropped-percent,reports: indicators,proved,A,more general,0
 258,seasonal-water-share-of-total,reports: indicators,proved,A,more general,0
@@ -293,14 +293,14 @@ number,id,area,status,pipeline,needs,only_earth_engine
 291,drought-label-counts,reports: indicators,proved,report_indicators,more general,0
 292,seasonal-hydrology-sums,reports: indicators,partly,,more general,0
 293,village-gp-assignment,reports: indicators,proved,village_indicators,absent,0
-294,river-length-and-area,reports: text,open,,absent,0
+294,river-length-and-area,reports: text,partly,,absent,0
 295,position-in-region,reports: text,open,,absent,0
 296,osm-buffer-and-top-waterbodies,reports: text,open,,partly,0
 297,rainfall-type-class,reports: text,open,,more general,0
 298,terrain-mix-difference,reports: text,open,,partly,0
-299,block-landuse-weighted-mean,reports: text,open,,more general,0
+299,block-landuse-weighted-mean,reports: text,partly,,more general,0
 300,landuse-advice-thresholds,reports: text,open,,more general,0
-301,combined-slope-plain-share,reports: text,open,,more general,0
+301,combined-slope-plain-share,reports: text,proved,village_records,more general,0
 302,landcover-transition-summary,reports: text,open,,more general,0
 303,drought-vs-normal-contrast,reports: text,open,,more general,0
 304,cropped-class-share,reports: text,open,,more general,0
@@ -316,15 +316,15 @@ number,id,area,status,pipeline,needs,only_earth_engine
 314,share-of-mws-vote,reports: text,open,,more general,0
 315,pattern-rule-engine,reports: text,open,,partly,0
 316,irrigation-risk,reports: text,partly,,partly,0
-317,matched-area-and-incidence,reports: text,open,,more general,0
+317,matched-area-and-incidence,reports: text,partly,,more general,0
 318,caste-share-population,reports: text,open,,more general,0
 319,village-flag-propagation,reports: text,open,,absent,0
 320,fishery-potential,reports: text,partly,,partly,0
 321,cluster-colour-score,reports: text,open,,more general,0
 322,facility-distance-composite,reports: text,open,,more general,0
-323,section-composite-mean,reports: text,open,,more general,0
+323,section-composite-mean,reports: text,proved,village_records,more general,0
 324,irrigation-and-nrega-score,reports: text,open,,more general,0
-325,settlement-to-mws,reports: text,open,,absent,0
+325,settlement-to-mws,reports: text,partly,,absent,0
 326,beneficiary-tallies,reports: text,open,,partly,0
 327,share-list-remainder,reports: text,open,,more general,0
 328,stress-count-per-mws,reports: text,open,,partly,0
@@ -339,7 +339,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 337,categorical-class-area,shared helpers,proved,class_areas,more general,0
 338,ever-class-union-area,shared helpers,proved,class_areas,more general,0
 339,terrain-cluster,shared helpers,proved,terrain,partly,0
-340,cropping-intensity-formula,shared helpers,open,,more general,0
+340,cropping-intensity-formula,shared helpers,proved,class_areas,more general,0
 341,watershed-area-filter,shared helpers,partly,,partly,0
 342,agroecological-zone-choice,shared helpers,proved,overlaps,absent,0
 343,modal-landcover,shared helpers,proved,grids,absent,0

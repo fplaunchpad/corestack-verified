@@ -65,6 +65,9 @@ for i in '''zone-and-watershed-selection elevation-statistics livestock-totals s
 for i in '''village-to-mws-distance-score presence-flags relief-and-relative-elevation village-gp-assignment'''.split(): where[i] = ('proved', 'village_indicators')
 for i in '''tehsil-watershed-selection first-intersecting-watershed-join nrega-point-selection facility-inventory nearest-facility-distance'''.split(): where[i] = ('proved', 'places')
 for i in '''crop-grid-cells crop-grid-cropped-fraction pixel-area-grid modal-landcover three-year-lulc-mode-with-middle-tie mean-ndvi-and-modal-lulc soil-health-land-cover-mask low-quality-mask-ndvi fire-metrics-per-watershed profile-ranges-to-intervals compute-cn1 slope-gradient'''.split(): where[i] = ('proved', 'grids')
+for i in '''kml-site-area'''.split(): where[i] = ('proved', 'overlaps')
+for i in '''restoration-class-area cropping-intensity-formula'''.split(): where[i] = ('proved', 'class_areas')
+for i in '''combined-slope-plain-share section-composite-mean'''.split(): where[i] = ('proved', 'village_records')
 PARTLY = {136, 140, 142, 289}    # counted.csv says what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
