@@ -46,7 +46,7 @@ When several hold, the reason with the smallest number is given.
 
 A quality number holds several marks in its binary digits. **Bit** k is the digit that counts 2^k, so bit 0 is the last one. For whole numbers v and w from 0 to 65,535, **v and w** in the sense of bits is the number that has a bit exactly where both v and w have it.
 
-**Input.** A list of 0 to 4 tests. Each has a quality number `v`, from 0 to 65,535 or `M`; a `mask`, from 0 to 65,535; and a list `allowed` of 1 to 16 numbers from 0 to 65,535. The same number can stand twice in `allowed`, and that changes nothing.
+**Input.** A list of 0 to 4 tests. Each has a quality number `v`, from 0 to 65,535 or `M`; a `mask`, from 0 to 65,535; and a list `allowed` of 1 to 16 numbers from 0 to 65,535. The same number can stand twice in `allowed`, and that changes no answer. Each is counted as it is given, so 17 are refused also when two are the same.
 
 **Rule.**
 
@@ -230,7 +230,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 14. 20,000, 9,000. Stored: 379,310. L: 0.3025 / 0.3975, so 761,006. This is one pixel of plants, and only the second is its NDVI.
 15. L with `oli`, near infrared 20,000 and red 9,000. Forth: 784,066. Back: 736,966.
 16. Sentinel-2, 400 and 500 stored, `msi` back: -85,969. With `unit4` first: -22,651. 3,000 and 500: 726,493 and 721,290.
-17. *One millionth beside the half.* With `a` = 1: 3, 1 gives 1 (0.5), 1, 3 gives 0 (-0.5), 299, 101 gives 0 (0.495).
+17. *Beside the half.* With `a` = 1: 3, 1 gives 1 (0.5), 1, 3 gives 0 (-0.5), 299, 101 gives 0 (0.495), 2,999,999, 1,000,001 gives 0 (0.4999995).
 
 **Soil and modified.**
 
@@ -254,7 +254,7 @@ Each was worked out by hand from the words and then by a program, [examples.py](
 **Refusals.**
 
 28. Five tests: *Size*. No number in `allowed`: *Size*. 17 numbers in it: *Size*. 16 times 0: accepted. `v` 65,536, or `mask` -1: *Test*.
-29. Four lines: *Size*. Three: accepted. m = 0: *Line*. `lo` 1, `hi` 0: *Limits*. `lo` = `hi`: accepted. x = 10^9 + 1: *Value*. No band in a sum, or nine: *Size*. `over` 0: *Weight*. `a` 0: *Scale*. The largest value: 10^9 with three lines `back` of 1, 0, 10^9 is 10^36, and with `a` = 10^9 the answer is 10^45.
+29. Four lines: *Size*. Three: accepted. m = 0: *Line*. `lo` 1, `hi` 0: *Limits*. `lo` = `hi`: accepted. x = 10^9 + 1: *Value*. No band in a sum, or nine: *Size*. `over` 0: *Weight*. `a` 0: *Scale*. A large value: 10^9 with three lines `back` of 1, 0, 10^9 is 10^36, and with `a` = 10^9 the answer is 10^45. It is not the largest: with -1 in the place of 0 the value is 10^36 + 10^18 + 10^9 + 1, and a sum adds up to eight weighted bands. No fixed width of a number is enough without a proof of the bound.
 30. *Two at once.* `v` 65,536 and five lines: *Size*. x = 10^9 + 1 and m = 0: *Value*. A pixel that is not clear with m = 0: *Line*.
 
 ## 9. What a reader of the figures has to look at
