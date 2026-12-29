@@ -1,0 +1,61 @@
+number,kind,where,what,compiles,stopped_by,input,wrong_result,right_result
+1,a,group_spec.ml,edge swapped: at least means above,no,proof: group_laws; examples.py,3 3 5 1 2 0 1 1 2 4 0 6 0,0 2 0 2 0 1 0 500000 0 0 0,0 2 0 2 0 1 0 500000 0 1 0
+2,a,group_spec.ml,n counts only the known members,no,proof: group_laws; examples.py,3 3 5 1 2 0 1 1 2 6 0 M 4,0 1 0 1 0 1 0 1000000 0 1 0,0 2 0 1 0 1 0 1000000 0 1 0
+3,a,circle_spec.ml,"search starts at 2^33, too small for a tiny area and a long perimeter",no,proof: circle_laws; examples.py,4 10000000000 0 1 0,0 17179869183 0,0 28209479177 0
+4,a,side_spec.ml,longitudes wrap at the date line,no,proof: side_laws; examples.py,5 1 179000000000 0 0 0 -179000000000 0 0 0,0 3 0,0 7 0
+5,a,largest_spec.ml,cut is 1 also when the areas differ by one unit,no,proof: largest_laws; examples.py,6 0 1 1 2 5 0 4 0,0 2 0 2 0 0 0 1 0 1,0 2 0 2 0 0 0 0 0 1
+6,a,numbers_spec.ml,pi wrong from the 20th digit on,no,proof: circle_laws; equations: words,,,
+7,a,numbers_spec.ml,no doubt: the bound of the error is 0 (shared by both statements),no,equations: words,,,
+8,a,numbers_spec.ml,series cut after 10 terms (shared by both statements),no,equations: words,,,
+9,a,mix_spec.ml,of equal shares the last leads,no,proof: mix_laws; examples.py,7 0 100 5 5 40 0 40 0 20 0 0 0 0 0 1 0 1 0 1 0 1 0 1 0,0 1 0 2 0 1 0 2 0 5 0 4 0 5 0,0 1 0 1 0 2 0 2 0 1 0 2 0 5 0
+10,a,parts_spec.ml,alert only from the rounded hectares on,no,proof: parts_laws,8 5 2000000000000001 20 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 0 100000000000000 ,0 2000000000000000 0 1 0 0 0 1 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000,0 2000000000000000 0 0 0 0 0 1 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000 0 1000000
+11,a,parts_spec.ml,over also when the parts are just the whole,no,proof: parts_laws; examples.py,8 1 0 1 7 0 7 0,0 7 0 0 0 0 0 1 0 1000000 0 1000000 0 0 0,0 7 0 0 0 0 0 0 0 1000000 0 1000000 0 0 0
+12,a,drought_spec.ml,ratio of years uses a year with a = -1,no,proof: drought_laws; examples.py,9 5 0 0 0 1 0 2 0 0 0 0 -1 0 1 0 0 0 0 0 2 0 1 0,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 2 1 0 2 1 0 2 1 0 2 -249999 0 2 -1000000 0 2 M 5 M 5 M 5 M 5,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 2 1 0 2 1 0 2 1 0 2 500000 0 2 -1000000 0 2 M 5 M 5 M 5 M 5
+13,a,drought_spec.ml,first missing week: severe before moderate,no,proof: drought_laws; examples.py,9 5 0 0 0 0 0 1 M 3 M 4 1 0 1 0,0 1 0 M 4 0 M 4 0 M 4 0 M 4 0 M 4 0 0 M 4 0 M 4 0 M 4 0 M 4 0 M 4 0 M 4 M 4 M 4 M 4,0 1 0 M 3 0 M 3 0 M 3 0 M 3 0 M 3 0 0 M 3 0 M 3 0 M 3 0 M 3 0 M 3 0 M 3 M 3 M 3 M 3
+14,a,drought_spec.ml,"harder with amount divides by the years with a, not with both",no,proof: drought_laws; examples.py,9 5 0 1 0 0 1 3 5 0 0 0 10 0 0 0 5 0 0 0 10 0 M 4 0 0 0 0 16 0 8 0,0 0 2 10 0 2 1 0 2 0 0 1 0 0 1 1000000 0 1 1 16 0 1 1 0 1 8 0 1 500000 0 1 500000 0 1 6 0 1 0 375000 0 -1 0,0 0 2 10 0 2 1 0 2 0 0 1 0 0 1 1000000 0 1 1 16 0 1 1 0 1 8 0 1 500000 0 1 500000 0 1 6 0 1 0 375000 0 1 0
+15,a,water_spec.ml,class not assessed read as over-exploited + 1,no,proof: water_laws; examples.py,10 1 1 1 0 1 0 1 0 4 0,0 1 0 5 0,0 1 0 M 5
+16,a,latest_spec.ml,no layer decided from the last year alone,no,proof: latest_laws,11 1 1 0 1 1 2 0 M 4 M 1,0 0 M 1,0 0 M 5
+17,a,latest_spec.ml,a sum skips missing columns,no,proof: latest_laws,11 1 1 0 1 2 1 1 7 0 M 4 2 1 2,0 1 7 0 0 M 5 7 0,0 1 7 0 0 M 5 M 5
+18,a,pattern_spec.ml,fractions compared after rounding down when the parts are long,no,proof: pattern_laws,12 0 1 1 1 0 1 1 1 1 5 1 5900000000000000000 1000000000000000000 0,0 1 0 1 1 0,0 0 0 0 0 0
+19,a,pattern_spec.ml,an unknown condition before a failing one makes the pattern unknown,no,proof: pattern_laws,12 0 1 2 1 0 0 1 2 1 3 0 1 2 3 0 1 M M 4 0 1 0,0 M 4 0 0 1,0 0 0 0 0 0
+20,a,text_spec.ml,a form feed is a blank,no,proof: text_laws,41 0 1 0,0 3 0,2
+21,b,"cell_spec.ml, plain.ml",a half goes down,no,equations: words; examples.py,8 1 0 1 2000000 0 1 0,0 1 0 0 0 1999999 0 0 0 0 0 0 0 999999 0,0 1 0 0 0 1999999 0 0 0 1 0 1 0 1000000 0
+22,b,side,latitude up to 90 degrees and one unit,no,equations: words; examples.py,5 1 0 0 90000000001 0 0 0 0 0,0 5 0,13
+23,b,group,one member too many is accepted,no,equations: words,3 3 5 1 2 0 1 1 10000001 and as many cells,0 10000001 0 10000001 0 10000001 0 1000000 0 1 0,12
+24,b,circle,the area is named before the perimeter,no,equations: words; examples.py,4 M 2 M 4,0 M 4,0 M 2
+25,b,largest,a feature of just the least area is not large,no,equations: words; examples.py,6 5 1 1 1 5 0,0 1 0 0 0 0 0 0 0,0 1 0 1 0 0 0 0 0 1
+26,b,largest,of equal areas the later one comes first,no,equations: words; examples.py,6 0 1 1 2 5 0 5 0,0 2 0 2 0 0 0 1 0 2,0 2 0 2 0 0 0 1 0 1
+27,b,mix,distance compared with t and divergence with t^2,no,equations: words; examples.py,7 1 100 5 5 60 0 40 0 0 0 0 0 0 0 40 0 60 0 0 0 0 0 0 0,0 1 0 1 0 2 0 1 0 2 0 1 0 1 0,0 0 0 1 0 2 0 1 0 2 0 1 0 1 0
+28,b,parts,a limit of 10^16 and one is accepted,no,equations: words; examples.py,8 1 10000000000000001 1 1 0 1 0,0 1 0 0 0 0 0 0 0 1000000 0 1000000 0 0 0,11
+29,b,drought,a week of severe drought counts twice,no,equations: words; examples.py; effects.py,9 5 0 0 0 0 0 1 1 0 3 0 7 0 0 0,0 0 1 7 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 M 5 M 5 M 5,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 1 7 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 M 5 M 5 M 5 M 5
+30,b,drought,percent of the mean of the drought years,no,equations: words; examples.py,9 5 0 0 0 0 0 2 9 0 0 0 100 0 0 0 0 0 0 0 200 0 0 0,0 0 1 100 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 1 200 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 100 0 1 0 1000000 0 0 0,0 0 1 100 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 1 200 0 1 1 0 1 0 0 1 0 0 1 1000000 0 1 100 0 1 0 500000 0 0 0
+31,b,latest,"nonzero means above 0, so negative figures do not fill",no,equations: words; examples.py,11 1 0 0 1 1 1 0 -5 0,0 0 M 5,0 1 -5 0
+32,b,pattern,"published limit of low yield 3 ha, not 30",no,equations: contract words; examples.py,120 0 1 0 1 0 0 1 0 0 1 0 0 1 0 1 1 0 0 1 0 1000000000 1 0 1000000000 1 0 0 1 0 0 1 0 1 0 1 0 200 1 0,0 0 0 0 0 0 0 0 0 0 1 0 2 0 0 0 0 0 0 0 0 0 0 0 0 1 0,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+33,b,pattern,"published irrigation: at most 30 percent, not below",no,equations: contract words; examples.py,120 0 1 0 1 0 0 1 0 0 1 0 0 1 0 30 100 0 -1 1 0 0 1 0 0 1 0 0 1 0 0 1 0 1 0 1 0 200 1 0,0 0 0 0 0 0 0 1 0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0,0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+34,b,pattern,unknown patterns are counted also when counted = 0,no,equations: words; examples.py; effects.py,120 0 1 0 1 0 0 1 0 0 1 0 0 1 0 1 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1 0 1 0 1 0 M M 1,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 M 1 0 0 1,0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 M 1 0 0 0
+35,b,pattern,numbers up to 10^298 only,no,equations: words; examples.py,12 0 0 1 1 0 1 1 1 3 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 1,11,0
+36,b,water,a balance of just -1 is read as 0,no,equations: words; examples.py,10 1 1 -1 0 1 0 1 0 0 0,0 4 0 1 0,0 7 0 1 0
+37,b,group,"share wrong from 5,000,000 known members on",no,equations: words,3 3 5 1 2 0 1 1 5000000 and as many cells,0 5000000 0 5000000 0 5000000 0 100000 0 1 0,0 5000000 0 5000000 0 5000000 0 1000000 0 1 0
+38,b,text_spec.ml and scan.ml,a lower case m is the mark too,no,proof: same_laws; equations: letters,8 1 0 1 1 0 m 4,0 M 4 M 4 M 4 M 4 M 4 M 4 M 4,13
+39,b,"cell_spec.ml, plain.ml",below or equal treated as below,no,equations: words; examples.py,3 6 5 1 2 0 1 1 1 5 0,0 1 0 1 0 0 0 0 0 0 0,0 1 0 1 0 1 0 1000000 0 1 0
+40,b,"numbers, circle_plain, mix",error bound of the logarithms too small and the verdict 0 at doubt,no,equations: words,,,
+41,code,run.ml,output cut at 64 KB: the buffer is never written beyond,yes,checksum of run.ml; examples.py; runner_test.py,,,
+42,code,run.ml,a failure ends with 0,yes,checksum of run.ml; runner_test.py,,,
+43,code,run.ml,only the first 10 MB are read,yes,checksum of run.ml; examples.py; runner_test.py,,,
+44,code,run.ml,refused lines of one number are left out,yes,checksum of run.ml; examples.py; runner_test.py,,,
+45,code,run.ml,the mark is written as 0 on lines with more than 200 characters,yes,checksum of run.ml; examples.py; runner_test.py,,,
+46,code,run.ml,OUT is opened before the lines are worked out,yes,checksum of run.ml; runner_test.py,,,
+47,code,run.ml,a full disk is not noticed,yes,checksum of run.ml; runner_test.py,,,
+48,code,index.ml,top at most 100 in the quick way,no,proof: index,,,
+49,code,index.ml,the published table is forgotten,no,proof: index,,,
+50,code,index.ml,Size before Argument,no,proof: index,,,
+51,code,sorting.ml,merging takes equal areas from the second list first,no,proof: sorting,,,
+52,code,writing.ml,numbers above 10^15 lose what stands behind them,no,proof: writing,,,
+53,code,writing.ml,a minus is lost for large numbers,no,proof: writing,,,
+54,code,scan.ml,a return is no blank,no,proof: scan,,,
+55,code,scan.ml,a digit in front of a letter M is passed over,no,proof: scan,,,
+56,code,scan.ml,a minus alone is 0,no,proof: scan,,,
+57,code,program.ml,a last line without a line feed is lost,no,proof: program,,,
+58,code,program.ml,the line behind an empty line is skipped,no,proof: program,,,
+59,code,program.ml,a line ends at a 0 byte too,no,proof: program,,,
+60,code,run.ml,a line that is given out twice when the input is large,yes,checksum of run.ml; runner_test.py,,,
