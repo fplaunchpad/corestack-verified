@@ -1,0 +1,21 @@
+--- a/native/stored_forest/examples.py
++++ b/native/stored_forest/examples.py
+@@ -53,6 +53,18 @@
+         zone = [(7, [A, B])] if 17 not in on else [(7, [A, [(2, 0, 1, 3), 1, 2]])]
+         if 16 in on: zone = zone * 2
+         add('refusals', f'{on}', line(q(forests=zone, **more)), [on[0]] if on else [0, 2500, 0, 7])
++    # A name can have more than one cause. Each cause of a name before each cause of a later one: the earlier name is given.
++    far_ = far + 1; weather = lambda v: [(T0, cells([v, 0, 0, 0]))]; lists = lambda w: dict(images=w['images'] * 2); more_images = lambda w: dict(images=w['images'] + [(late + 1, w['images'][0][1])])
++    causes = {11: [lambda w: dict(images=[(T0 + i, w['images'][0][1]) for i in range(101)]), lambda w: dict(zones=w['zones'] + list(range(30, 50))), lambda w: dict(forests=w['forests'] + [(i, [[1]]) for i in range(30, 50)])],
++              12: [lambda w: dict(pixels=[[*w['pixels'][0][:2], -1, *w['pixels'][0][3:]]]), lambda w: dict(pixels=[[*w['pixels'][0][:9], 65_536]])], 13: [lambda w: dict(time=-late - 1), lists, more_images], 14: [lambda w: dict(images=weather(-big - 1))],
++              15: [lambda w: dict(place=[2, 2, 0, 4]), lambda w: dict(place=[0, 4, 2, 2]), lambda w: dict(place=[-far_, 4, 0, 4]), lambda w: dict(pixels=[[5, *w['pixels'][0][1:]]])],
++              16: [lambda w: dict(zones=[*w['zones'], 7]), lambda w: dict(zones=[*w['zones'], 101]), lambda w: dict(forests=w['forests'] * 2), lambda w: dict(forests=w['forests'] + [(0, [[1]])])],
++              17: [lambda w: dict(forests=[(7, [])]), lambda w: dict(forests=[(7, [A, [(2, 0, 1, 1), 1, 2]])]), lambda w: dict(forests=[(7, [[far_]])]), lambda w: dict(forests=[(7, [A]), (9, [[(26, 0, 1, 2), 1, 2]])])], 18: [lambda w: dict(a=0), lambda w: dict(b=0), lambda w: dict(b=G + 1)]}
++    for k in causes:
++        for n in causes:
++            for i, one in enumerate(causes[k]):
++                for j, two in enumerate(causes[n]):
++                    if k < n: w = q(); w |= two(w); w |= one(w); add('refusals', f'cause {i} of {k} and {j} of {n}', line(w), [k])
+     # (name, question, answer): the last in the range and the first outside.
+     E = []; ok = lambda name, words, *answer: E.append((name, words, [0, *answer])); bad = lambda name, words, why: E.append((name, words, [why]))
+     images = lambda n: [(T0 + i, cells(none)) for i in range(n)]; forests = lambda n: [(i + 1, [[(i + 1) * 10_000]]) for i in range(n)]

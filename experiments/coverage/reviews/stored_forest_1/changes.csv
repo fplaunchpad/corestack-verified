@@ -1,0 +1,37 @@
+number,where,change,compiles,refused_by,wrong_result,same_cause_as,kind_in_your_words
+1,code,an image 12 h after counts,no,weather_laws,"example 16, image 12 h after: 200 for 100",,definition against the second statement
+2,code,a missing cell of weight 0 counts as lost,no,weather_laws,"example 17, at (4, 1): M 5 7 for 2500 0 7",,definition against the second statement
+3,code,with leave the weight of a missing cell stays below the line,no,weather_laws,"example 17, leave, limit a billionth below 310: 100 for 200",,definition against the second statement
+4,code,0 : v is 0,no,feature_laws,"B4 65535, B5 0, feature 2, limit -1: 200 for 100",,definition against the second statement
+5,code,at the limit a pixel goes to the second node,no,weather_laws,example 12: 4500 for 2500,,definition against the second statement
+6,code,two images at one time are taken,no,range_laws,"example 20, two images with one time: 2500 0 7 for 13",,definition against the second statement
+7,code,reason 4 before reason 3,no,forest_laws,"example 18, B1 M and no weather: 4 for 3",,definition against the second statement
+8,code,only the number of the names is counted,no,range_laws,"example 20, node 1 named twice: 0 0 0 7 for 17",,definition against the second statement
+9,code,x for y in the weights,no,forest_laws,"example 15, pixel (1, 0), limit 293: 200 for 100",,definition against the second statement
+10,code,the root: s^2 < in place of <=,no,feature_laws,"example 14, B4 21, B5 10, limit -1: 200 for 100",,definition against the second statement
+11,code,T has no range,no,range_laws,T = -1: 2500 0 7 for 12,,definition against the second statement
+12,code alone,OUT is opened before the lines are there,yes,runner_test,"full stack: OUT empty, and not as it was",,the program that is not proved
+13,second,an image 12 h after counts,no,weather_laws,the program is as it was,,a second statement that says something else
+14,second,"the same, in words.ml too",no,weather_laws,the program is as it was,13,a second statement that says something else
+15,second,a missing cell of weight 0 counts,no,weather_laws,the program is as it was,,a second statement that says something else
+16,second,the reason is not asked for,no,forest_laws,the program is as it was,,a second statement that says something else
+17,second,no number is always right,no,forest_laws,the program is as it was,,a second statement that says something else
+18,second,more values than pixels are right,no,forest_laws,the program is as it was,,a second statement that says something else
+19,second,Scene is never a refusal,no,range_laws,the program is as it was,,a second statement that says something else
+20,second,names are not counted,no,range_laws,the program is as it was,,a second statement that says something else
+21,second,the root without the lowest point,no,feature_laws,the program is as it was,,a second statement that says something else
+22,second,a quantity at its limit is above,no,feature_laws,the program is as it was,,a second statement that says something else
+23,second,a forest counts as one tree,no,walk_laws,the program is as it was,,a second statement that says something else
+24,second,the time of an image has no range,no,range_laws,the program is as it was,,a second statement that says something else
+25,alike,the times of the images are looked at after Weather,yes,nothing in build.sh,"two images with one time, a number of 10^18 + 1 in the first: 14 for 13",,order inside one refusal
+26,alike,the number of images is looked at after Scene,yes,nothing in build.sh,"101 images, B1 = -1: 12 for 11",25,order inside one refusal
+27,alike,the centres are looked at after Zone,yes,nothing in build.sh,x1 = x2 and zone 7 twice: 16 for 15,25,order inside one refusal
+28,alike,the zones of the area are looked at after Tree,yes,"examples, one line by chance",zone 7 twice and a tree without a node: 17 for 16,25,order inside one refusal
+29,alike,b is looked at before Tree,no,"heart_laws, a missing step of the proof; no test of build.sh",a tree without a node and b = 0: 18 for 17,25,order inside one refusal
+30,alike,an image 12 h before does not count,yes,"examples, effects",example 16: 200 for 100,1,same mistake twice
+31,alike,the format gives the second node first,no,"words.ml (its text of the reader), examples, effects",example 12: 4500 for 2500,,same mistake twice
+32,alike,the format gives upper left before lower right,no,"words.ml (its text of the reader), examples, effects","example 15, pixel (1, 0): 200 for 100",31,same mistake twice
+33,alike,a leaf of -10^12 is refused,no,"premises, examples",a leaf of -10^12: 17 for a number,,same mistake twice
+34,alike,the constant of feature 7 is 0.0018,yes,"examples, effects","example 13, feature 7: 200 for 100",,same mistake twice
+35,alike,feature 6 is B6 : B7,yes,"examples, effects","example 13, feature 6: 100 for 200",,same mistake twice
+36,alike,reason 4 before reason 3,yes,examples,"example 18, B1 M and no weather: 4 for 3",7,same mistake twice

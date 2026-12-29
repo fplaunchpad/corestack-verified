@@ -112,7 +112,7 @@ def forest(scene, time, images, place, zones, forests, short='none', a=1, b=1):
         for t in trees:
             need(1 <= len(t) <= 10**5, 'Tree')
             for k, node in enumerate(t):
-                if len(node) == 1: need(abs(node[0]) <= 10**12, 'Tree')
+                if len(node) == 1: need(0 <= node[0] <= 10**9, 'Tree')
                 else: need(0 <= node[0] < 26 and abs(node[1]) <= 10**18 and k < node[2] < len(t) and k < node[3] < len(t), 'Tree')
             named = [c for node in t if len(node) > 1 for c in node[2:]]; need(sorted(named) == list(range(1, len(t))), 'Tree')
     need(1 <= a <= 10**9 and 1 <= b <= 10**9, 'Scale')

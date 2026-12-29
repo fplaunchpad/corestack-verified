@@ -46,7 +46,7 @@ hole = [day((M, 300, 310, 320))]; ok(17, (ask(images=hole), ask(images=hole, sho
 ok('17b', ask(images=[day((M,) * 4)], short='leave'), (M, 5, 7)); ok('17c', [ask(forests=air(v), images=[day((M, 300, 300, 300), T - H), day((308, 300, 300, 300))])[0] for v in (301, 302)], [200, 100])
 ok(18, (ask(zones=[7, 4], forests=[(4, [B]), (7, [A])]), ask(zones=[4, 7], forests=[(4, [B]), (7, [A])]), ask(zones=[1, 7]), ask(zones=[])), ((3000, 0, 7), (2000, 0, 4), (M, 2, 1), (M, 1, M)))
 ok('18b', (ask(scene=(M,) + scene[1:], zones=[1]), ask(scene=(M,) + scene[1:], images=[])), ((M, 2, 1), (M, 3, 7)))
-ok(19, (ask(forests=one([(25 * 10**5,)]), b=10**6)[0], ask(forests=one([(-25 * 10**5,)]), b=10**6)[0], ask(forests=[(7, [[(1,)], [(2,)]])], b=1)[0]), (3, -2, 2))
+ok(19, (ask(forests=one([(25 * 10**5,)]), b=10**6)[0], ask(forests=one([(10**9,)]), b=1)[0], ask(forests=[(7, [[(1,)], [(2,)]])], b=1)[0]), (3, 10**9, 2))
 for name, k in (('Size', dict(images=[day(t=i) for i in range(101)])), ('Scene', dict(scene=(65536,) + scene[1:])), ('Time', dict(images=[day(), day()])), ('Weather', dict(images=[day((2 * 10**9, 0, 0, 0))])), ('Place', dict(place=(0, 0, 0, 4, 0, 0))), ('Zone', dict(zones=[7, 7])), ('Tree', dict(forests=one([(26, 0, 1, 2), (1,), (1,)]))), ('Tree', dict(forests=one([(2, 0, 0, 1), (1,)]))), ('Scale', dict(b=0))): ok('20 ' + name, ask(**k), name)
 # 5. the index
 def years(jan, first=2001): return [v * 1000 if m == 0 else 0 for y in range(len(jan)) for v in [jan[y]] for m in range(12)][:12 * len(jan) - 6]
