@@ -351,18 +351,75 @@ def make_308(r, W):
     return {'weeks': weeks, 'edge': r.choice(own.EDGE), 'ratio': some(r, 'sums', 'years')}, lines
 
 
+def weeks_for(r, weeks, edge, is_drought):
+    """Weeks of a year in this group, most of them beside the limit. For some limits a group has none."""
+    first = weeks + (edge == 'above')     # the fewest weeks of a drought year
+    together = within(first + r.choice([0, 0, 1, 7]) if is_drought else first - r.choice([1, 1, 2, 5]), (0, 200))
+    moderate = r.randint(max(0, together - 100), min(100, together))
+    return moderate, together - moderate
+
+
+FALLS = Fraction(1, 2), Fraction(1, 2), Fraction(2, 5), Fraction(1, 5), 0, 0, Fraction(-1, 5), Fraction(-1, 2)
+
+
+def falling_water(r, Y, form):
+    """For each year whether it is to be a drought year, the surface in kharif and that in rabi."""
+    dry = [r.random() < 0.5 for _ in range(Y)]
+    if form == 'small':
+        none, same = r.choice([(True, None), (True, None), (False, None), (False, None), (None, True), (None, False), (None, None)])       # a group without water in kharif, or with a fall of 0
+        kharif = [0 if is_dry == none else r.choice([0, 1, 2, 3]) for is_dry in dry]
+        return dry, kharif, [a if is_dry == same else r.choice([0, 1, 2, 3]) for is_dry, a in zip(dry, kharif)]
+    if form == 'halves':                  # of a share with one year in the group, of an area with two
+        return [y == 0 for y in range(Y)] if r.random() < 0.7 else dry, [2 * MILLION] * Y, [2 * r.randint(0, 1_999_999) + 1 for _ in dry]
+    first = r.randint(1, Y - 1) if Y > 1 and r.random() < 0.9 else r.randint(0, Y)
+    dry = [y < first for y in range(Y)]
+    kharif = [1_000 + 100 * y for y in range(Y)]          # it rises, so the drought years have less water
+    if form == 'down':
+        kharif, dry = kharif[::-1], dry if r.random() < 0.5 else dry[::-1]
+    elif form == 'level':
+        kharif = [r.choice([1_000, 2_000]) for _ in dry]
+    if r.random() < 0.35:                 # each year loses the same area
+        return dry, kharif, [a - 500 for a in kharif]
+    in_drought, in_others = r.choice(FALLS), r.choice(FALLS)
+    less = (form == 'down') != dry[0]     # the drought years have less water in kharif
+    if r.random() < 0.9:                  # the same share, or a share and an area that give two words
+        in_others = r.choice([v for v in FALLS if v > 0])
+        in_drought = in_others + r.choice([0, 0, 0, 0, 1, 1, 1]) * Fraction(1 if less else -1, 20)
+    return dry, kharif, [int(a * (1 - (in_drought if is_dry else in_others))) for is_dry, a in zip(dry, kharif)]
+
+
+def words_for(dry, line):
+    """The values of `on` to draw from: more often one under which the two groups are equal, or the
+    trend when the shares and the areas give two words."""
+    groups = [[(a, b) for is_dry, a, b in zip(dry, line['kharif'], line['rabi']) if is_dry == want] for want in (True, False)]
+    if any(sum(a for a, _ in group) == 0 for group in groups):
+        return ['percent', 'amount', 'trend']
+    lost, all_of_it = [sum(a - b for a, b in group) for group in groups], [sum(a for a, _ in group) for group in groups]
+    share = own.sign(lost[0] * all_of_it[1] - lost[1] * all_of_it[0])
+    area = own.sign(lost[0] * len(groups[1]) - lost[1] * len(groups[0]))
+    if share == area:
+        return ['percent', 'amount', 'trend']
+    return ['percent', 'percent', 'percent', 'trend', 'trend', 'trend', 'amount'] if share == 0 else ['amount', 'amount', 'trend', 'trend', 'percent'] if area == 0 else ['trend', 'trend', 'trend', 'percent', 'amount']
+
+
 def make_306(r, W):
-    Y, lines = years_of(r, False), []
-    dry = r.choice([0, 0, 1, 1, Y])       # years without water at the end
+    Y, lines, planned = r.choice([1, 1, 2, 3, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 7]), [], []
+    weeks, edge = r.choice([5, 5, 5, 5, 0, 100, r.randint(1, 100)]), r.choice(own.EDGE)
+    none = r.choice([0, 0, 1, 1, Y])      # years without water at the end
     for _ in range(W):
-        form = r.choice(['any', 'any', 'halves', 'small'])
-        line = {'area': {'any': r.randint(1, 10**6), 'halves': 2 * MILLION, 'small': r.choice([0, 0, 1, 3])}[form]}
-        whole = [r.randint(1, 100) if form != 'halves' else r.choice([2 * MILLION, 2 * r.randint(0, 999_999) + 1]) for _ in range(Y)]
-        for name in ('kharif', 'rabi', 'zaid'):
-            line[name] = [r.randint(0, v) if form != 'halves' else 2 * r.randint(0, v // 2 - 1 if v > 1 else 0) + 1 for v in whole]
-        line['whole'] = [0 if y >= Y - dry or r.random() < 0.1 else v for y, v in enumerate(whole)]
+        form = r.choice(['any', 'halves', 'halves', 'small', 'small', 'small', 'up', 'up', 'up', 'up', 'down', 'down', 'down', 'down'])
+        dry, kharif, rabi = falling_water(r, Y, 'level' if form == 'any' else form)
+        line = {'area': {'halves': 2 * MILLION, 'small': r.choice([0, 0, 1, 3])}.get(form, r.randint(1, 10**6)), 'kharif': kharif, 'rabi': rabi}
+        whole = [r.choice([2 * MILLION, 2 * r.randint(0, 999_999) + 1]) if form == 'halves' else max(1, a, b) + r.choice([0, 0, r.randint(0, 100)]) for a, b in zip(kharif, rabi)]
+        line['zaid'] = [2 * r.randint(0, v // 2 - 1 if v > 1 else 0) + 1 if form == 'halves' else r.randint(0, v) for v in whole]
+        line['whole'] = [0 if y >= Y - none or r.random() < 0.1 else v for y, v in enumerate(whole)]
+        two = [weeks_for(r, weeks, edge, is_dry) for is_dry in dry]
+        line['moderate'], line['severe'] = [m for m, _ in two], [s for _, s in two]
         lines.append(line)
-    return {'w': r.randint(1, W), 'filled': some(r, 'nonzero', 'known')}, lines
+        planned.append(dry)
+    w = r.randint(1, W)
+    crit = at_the_border(r, lines, 'kharif') if Y == 5 and r.random() < 0.6 else crit_for(r, lines[w - 1]['kharif'], 0.9)
+    return {'w': w, 'filled': some(r, 'nonzero', 'known'), 'weeks': weeks, 'edge': edge, 'on': r.choice(words_for(planned[w - 1], lines[w - 1])), 'crit': crit}, lines
 
 
 def make_304(r, W):
@@ -390,16 +447,19 @@ def make_304(r, W):
 
 def make_300(r, W):
     limits = {'trees': 150_000, 'shrubs': 100_000, 'farms': 150_000} if r.random() < 0.5 else {name: r.choice([0, MILLION, r.randint(0, MILLION)]) for name in ('trees', 'shrubs', 'farms')}
-    lines = []
+    single, lines = r.choice(['kharif', 'both']), []
     for _ in range(W):
         line = {name: within(near(r, limits[name]), (0, MILLION)) for name in ('trees', 'shrubs')}
-        together = max(0, near(r, limits['farms'])) if r.random() < 0.8 else r.randint(0, 3 * MILLION)
-        three = [0, 0, 0]
-        while sum(three) < together:
-            i = r.randrange(3)
-            three[i] = min(MILLION, three[i] + r.choice([together - sum(three), r.randint(0, together - sum(three))]))
-        lines.append({**line, **dict(zip(CROPS, three))})
-    return limits, lines
+        names = own.FARMLAND[r.choice(['kharif', 'both'])]        # those that come near the limit together
+        together = max(0, near(r, limits['farms'])) if r.random() < 0.8 else r.randint(0, len(names) * MILLION)
+        crops = dict.fromkeys(own.FARMLAND['both'], 0)
+        while sum(crops.values()) < together:
+            name, left = r.choice(names), together - sum(crops.values())
+            crops[name] = min(MILLION, crops[name] + r.choice([left, r.randint(0, left)]))
+        if len(names) == 3:
+            crops['one crop outside kharif'] = r.choice([0, 1, r.randint(0, MILLION)])
+        lines.append({**line, **crops, 'class': r.randint(0, 3)})
+    return {**limits, 'single': single}, lines
 
 
 def make_312(r, W):
@@ -445,13 +505,50 @@ def make_298(r, W):
     return {'w': w, 'on': on, 'limit': limit}, lines
 
 
-MAKERS = {name.replace('make_', 'e'): function for name, function in list(globals().items()) if name.startswith('make_3') or name == 'make_298'}
+def make_297(r, W):
+    Y = years_of(r, False)
+    limits = r.choice([[740, 960, 1_200, 1_620], [74_000, 96_000, 120_000, 162_000], [5, 5, 0, 10], [r.randint(1, 30) for _ in range(4)], [r.randint(0, 10**14) for _ in range(4)]])[:]
+    if r.random() < 0.3:
+        r.shuffle(limits)
+    if r.random() < 0.2:                  # two that are equal
+        limits[r.randrange(4)] = r.choice(limits)
+    if r.random() < 0.35:
+        limits[r.randrange(4)] = r.choice(AREA)
+    lines = []
+    for _ in range(W):
+        total = Y * r.choice(limits) + r.choice([-1, -1, 0, 0, 1, 1, -Y // 2, -(Y // 2)])      # beside a limit
+        if r.random() < 0.15:
+            total = r.randint(-9 * Y, 9 * Y)
+        rain = [total // Y + (y < total % Y) for y in range(Y)]
+        for _ in range(Y // 2):           # the same total from years that differ
+            i, j = r.sample(range(Y), 2)
+            more = min(r.randint(0, 500), AMOUNT[1] - rain[i], rain[j] - AMOUNT[0])
+            rain[i], rain[j] = rain[i] + more, rain[j] - more
+        r.shuffle(rain)
+        lines.append({'rain': [within(v, AMOUNT) for v in rain]})
+    return dict(zip(own.LIMITS, limits)), lines
+
+
+MAKERS = {name.replace('make_', 'e'): function for name, function in list(globals().items()) if name.startswith('make_3') or name in ('make_298', 'make_297')}
 
 
 def layout(kind, Y):
     """The names of the cells of a watershed in their order."""
     _, once, yearly = ENTRIES[kind]
     return [*once, *list(yearly) * Y]
+
+
+def aimed_holes(r, q, lines):
+    """A few places (watershed, name, year) of missing cells, or none. All other cells are known."""
+    if q['question'] == 'e300':
+        i = r.randrange(len(lines))
+        return r.choice([[(i, 'class', 0)], [(i, 'one crop outside kharif', 0)], []])
+    w, Y = q['w'] - 1, q['Y']
+    form = r.choice(['none', 'none', 'none', 'none', 'w', 'w', 'w', 'w', 'w', 'w', 'others'])
+    area = [(r.randrange(len(lines)), 'area', 0)] if r.random() < 0.3 else []
+    if form == 'others':
+        return area + [(i, r.choice(['moderate', 'severe']), r.randrange(Y)) for i in range(len(lines)) if i != w]
+    return area + [(w, r.choice(['kharif', 'kharif', 'rabi', 'rabi', 'rabi', 'whole', 'moderate', 'severe']), r.randrange(Y)) for _ in range(r.choice([1, 2, 2]) if form == 'w' else 0)]
 
 
 def make_entry(kind, r):
@@ -462,13 +559,18 @@ def make_entry(kind, r):
         arguments['gaps'] = r.choice(GAPS)
     q = {'question': kind, 'Y': Y, **arguments}
     p = holes(r) if len(lines) < MANY_BODIES else 0
-    every = r.random() < 0.07             # every cell is missing
+    aimed = aimed_holes(r, q, lines) if kind in ('e300', 'e306') and r.random() < (0.5 if kind == 'e300' else 0.75) else None
+    if aimed is not None:
+        p = 0
+    every = aimed is None and r.random() < (0.07 if kind not in ('e300', 'e306') else 0.2)             # every cell is missing
     same = r.choice([None, r.choice(REASONS)])
     q['cells'] = [[(missing(r) if same is None or not every else [M, same]) if every or r.random() < p else [v, 0]
                    for v in [*(line[name] for name in once), *(line[name][y] for y in range(Y) for name in yearly)]] for line in lines]
+    for i, name, y in aimed or []:
+        q['cells'][i][[j for j, other in enumerate(layout(kind, Y)) if other == name][y]] = missing(r)
     if kind == 'e306' and r.random() < 0.06:
         for line in q['cells']:
-            line[4::4] = [[M, 1]] * Y       # no layer for the whole surface
+            line[4::6] = [[M, 1]] * Y       # no layer for the whole surface
     if kind == 'e311':
         q['names'] = [[make_name(r, table, set()) if r.random() < 0.5 else spelled(r, r.choice([*TABLES[table]])) for table in TABLES] for _ in lines]
     return q
@@ -560,6 +662,17 @@ def look(q, got):
     reasons = [reason for line in q['cells'] for _, reason in line]
     tags.update(words for words, holds in (('no cell is missing', not any(reasons)), ('every cell is missing', all(reasons)), ('one watershed', W == 1), ('one year', q['Y'] == 1),
                                            ('one watershed and one year', W == q['Y'] == 1), ('no year', q['Y'] == 0)) if holds)
+    if kind == 'e306':
+        mine = q['cells'][q['w'] - 1]
+        others = [line for line in q['cells'] if line is not mine]
+        weeks = [i for i, name in enumerate(names) if name in ('moderate', 'severe')]
+        if q['gaps'] == 'strict' and not any(mine[i][1] for i in weeks) and any(line[i][1] for line in others for i in weeks):
+            tags.add('weeks of another watershed are missing, those of `w` are not, strict')
+        tags.update({f'another watershed has other falls, {q["on"]}'} if any(own.answer({**q, 'w': i}, check=False)['final'][5:] != got['final'][5:] for i in range(1, W + 1)) else ())
+        for name in ('weeks', 'edge'):    # the groups are others with one week more, or the other edge
+            other = {**q, 'weeks': q['weeks'] + 1} if name == 'weeks' else {**q, 'edge': next(word for word in own.EDGE if word != q['edge'])}
+            if other['weeks'] <= 100 and own.answer(other, check=False)['final'][5:] != got['final'][5:]:
+                tags.add(f'the other `edge` gives other falls, {q["edge"]}' if name == 'edge' else '`weeks` one higher gives other falls')
     if kind == 'e311':
         for two in q['names']:
             for table, name in zip(TABLES, two):
@@ -756,7 +869,7 @@ def refused_question(kind, r, number):
                 if 'Range' in plan and how in HOW[:3]:
                     faults['Size'] = f'one entry too many for `{(how := r.choice(HOW[3:]))}`'
             q = make_rows(r, how)
-        silent = kind != 'e307' and plan in (('Range',), ('Argument', 'Range')) and faults['Range'] not in NAME_FAULTS and number % 2 == 0 and attempt < 40
+        silent = kind not in ('e307', 'e297') and plan in (('Range',), ('Argument', 'Range')) and faults['Range'] not in NAME_FAULTS and number % 2 == 0 and attempt < 40
         done = True
         for reason in reversed(plan):     # an argument is spoiled last, so that the others know the question
             if faults[reason] == '`w` with no watershed':
@@ -832,15 +945,27 @@ OF_ITS_OWN = {
     'e308': [*WEEKS_AT, *[f'a {half}: mean change' for half in BOTH], 'a year in no group', 'no year in a group', 'sign -1', 'sign 0', 'sign 1', 'the mean change is rounded to 0 and is not 0', 'a change is beyond the range of an amount',
              'part: no rain in the used years', 'part: rain of 0 or below in a used year beside another', *[f'a {half}: {name}' for half in BOTH for name in ('mean rain', 'part, sums', 'part, years')]],
     'e306': ['a half: share of the area', 'a half: share of rabi', 'a half: share of zaid', 'a half: yearly share', 'no year', 'no year, as all have no layer', 'the latest year is not the last one', 'the figure of `w` in the latest year is missing',
-             'the figure of `w` in the latest year is 0', 'the area of `w` is 0', 'the whole of a year is 0'],
+             'the figure of `w` in the latest year is 0', 'the area of `w` is 0', 'the whole of a year is 0', *TRENDS, *WEEKS_AT, *[f'a {half}: fall as {what}' for half in BOTH for what in ('a share', 'an area')],
+             *[f'{name} years: {what}' for name in ('drought', 'other') for what in ('there is none', 'some, and none is used, strict', 'some, and none is used, skip', 'the fall is 0', 'more water in rabi than in kharif',
+               'no water in kharif, and a fall as an area', *[f'{season} is missing in some, {gaps}' for season in ('kharif', 'rabi') for gaps in GAPS])],
+             *[f'`harder` is {word}, {on}' for on in ('percent', 'amount', 'trend') for word in (1, 0, -1, M)], *[f'`harder` by the trend {trend}' for trend in (1, 0, -1, M)],
+             *[f'the shares and the areas give two words, {on}' for on in ('percent', 'amount', 'trend 1', 'trend 0', 'trend -1', f'trend {M}')], 'the weeks of a year are missing in part',
+             'weeks of another watershed are missing, those of `w` are not, strict', *[f'another watershed has other falls, {on}' for on in ('percent', 'amount', 'trend')],
+             *[f'the other `edge` gives other falls, {edge}' for edge in own.EDGE], '`weeks` one higher gives other falls'],
     'e304': ['a half: yearly share', 'a half: share of the rest', 'a year with some of the watersheds', 'more crops than land', 'exactly as many crops as land', 'the land of a year is 0', 'a class without an answer',
              *[f'the mean is {beside}`{name}`' for name in ('low', 'high') for beside in ('', 'just below ', 'just above ')], 'the rounded mean would give another class', 'exactly the quorum', 'two classes are enough',
              'a class is missing and another is known', *[f'the group is in class {number}' for number in (0, 1, 2, 3, M)]],
-    'e300': [*[f'{name}: {words} the limit' for name in ('trees', 'shrubs', 'farms') for words in ('one below', 'at', 'one above')], 'the crops are above 100 percent', 'no year'],
+    'e300': [*[f'{name}: {words} the limit' for name in ('trees', 'shrubs', 'farms') for words in ('one below', 'at', 'one above')], 'the crops are above 100 percent', 'no year',
+             *[f'class {code}, the farmland is {amount}' for code in (0, 1, 2, 3, M) for amount in ('below its limit', 'at its limit', 'above its limit', 'missing')], 'two crops are missing with two reasons',
+             'the class and the farmland are missing with two reasons', *[f'one crop outside kharif is missing alone, {single}' for single in ('kharif', 'both')],
+             'one crop outside kharif is missing and a later crop too, with two reasons', *[f'the other `single` gives other advice, {single}' for single in ('kharif', 'both')]],
     'e312': [*WEEKS_AT, 'only the mild weeks are missing'],
     'e313': ['a half: mean of a share', 'the sum of the used areas is 0', 'all codes are missing', 'frequent: a tie', 'frequent: a tie, and the smallest is not the first', 'no year'],
     'e298': ['a half: mean of a share', 'the sum of the used areas is 0', 'the shares of `w` are all 0', 'the means are all 0', *[f'differ is {yes}, {on}' for on in ('distance', 'divergence') for yes in (0, 1)],
              *[f'`limit` {beside} gives another answer, {on}' for on in ('distance', 'divergence') for beside in ('one higher', 'one lower')], *[f'two or more are the largest, {name}' for name in ('watershed', 'tehsil')], 'no year'],
+    'e297': [*[f'{words} `{name}`' for name in own.LIMITS for words in ('the mean is just below', 'the mean is', 'the mean is just above', 'only rounding brings the mean to')], *[f'class {code}' for code in (0, 1, 2, 3, 4, M)],
+             'the limits are out of order', 'two limits are equal', 'a limit is reached and one before it is not', 'two equal limits are reached', *[f'{words}, {gaps}' for words in ('some years are missing', 'no year is used') for gaps in GAPS],
+             'the class is missing, and the years have two reasons', 'the mean is below 0', 'a half: mean rain', 'a half below 0: mean rain'],
 }
 
 
@@ -859,7 +984,7 @@ def cases(kind):
     found += [f'refused, {reason}: {fault}' for reason in FAULTS for fault in FAULTS[reason](kind) if not (fault == 'no watershed' and kind in ('e306', 'e298'))]
     found += ['refused, Argument: `w` with no watershed'] if kind in ('e306', 'e298') else []
     found += ['refused, ' + ' and '.join(plan) + (' alone' if len(plan) == 1 else '') for plan in dict.fromkeys(PLANS)]
-    if kind not in ('names', 'e307'):     # in 307 each cell counts in k
+    if kind not in ('names', 'e307', 'e297'):                # in 307 and 297 each cell counts in k
         found += ['refused, Range: a cell without effect']
     return found + [f'refused, {reason}, with `{name}` = `{word}`' for reason in FAULTS if (kind, reason) != ('names', 'Argument') for name, words in words_of(kind).items() for word in words]
 

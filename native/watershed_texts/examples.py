@@ -7,7 +7,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import model as m
 PROGRAM = sys.argv[1]; A14 = m.A14
 asked = []  # (group, name, line, answer)
-def ask(group, name, line, answer): asked.append((group, name, line, str(answer) if isinstance(answer, int) else answer if isinstance(answer, str) else ' '.join(m.words(0, answer))))
+def ask(group, name, line, answer): asked.append((group, name, line, str(answer) if isinstance(answer, int) else answer if isinstance(answer, str) or isinstance(answer, tuple) and answer and isinstance(answer[0], str) else ' '.join(m.words(0, answer))))
 def k(*l): return [c if isinstance(c, tuple) else (c, 0) for c in l]
 LAYER, LINE, DIFFER, BLANK, NONE = [(None, i) for i in range(1, 6)]
 HALF = (1, 2)
@@ -410,6 +410,7 @@ def compare(title, wrong=0):
         seen[g] = seen.get(g, 0)+1; w = got.split(' '); accepted += w[0] == '0'
         if isinstance(want, str): ok = got == want
         elif want[0] == 'begins': ok = got.startswith(want[1]+' ')
+        elif want[0] == 'names': ok = w[0] == '0' and all((w[p] != 'M' and w[p+1] == '0') if r == 0 else w[p:p+2] == ['M', str(r)] for p, r in want[1])
         elif want[0] == 'form': ok = re.fullmatch(r'2|1[123]|0( (M|0|-?[1-9]\d*))*', got) is not None
         else: ok = w[0] == '0' and all(w[p] == str(v) if isinstance(v, int) else w[p:p+2] == m.words(v) for p, v in want[1])
         if not ok:

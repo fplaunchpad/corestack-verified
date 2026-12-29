@@ -2,14 +2,19 @@
 
 The [rule](../../experiments/coverage/report_texts/rule_1.md) in Vox, sections 1 to 13 and 15 to 17, from the bytes of a file to the bytes given out. All thirteen kinds of question are one program. Section 14 is for readers of the figures and is not here.
 
-**Entries of the catalogue.** One question of section 17 gives the final figures from the data of the caller, and the steps between are in the proof, for nine entries: 298, 304, 305, 307, 308, 311, 312, 313 and 316. For 300 and 306 it gives all but one part, see below. Each has a contract of its own inside the one below, and its second statement says the final figure from the numbers of the line, with the steps written out in other words.
+**Entries of the catalogue.** One question of section 17 gives the final figures from the data of the caller, and the steps between are in the proof, for twelve entries: 297, 298, 300, 304, 305, 306, 307, 308, 311, 312, 313 and 316. Each has a contract of its own inside the one below, and its second statement says the final figure from the numbers of the line, with the steps written out in other words.
 
 In part only, each step in a question of its own:
 
 - **315**, the patterns of a tehsil: section 12 takes the figures of its conditions as they are. They come from seven layers and from lists of villages, and no one question takes these.
-- **300**: the code gives the advice for farmland only where the class of the landform is not one of the two hilly ones, and that is left to the caller. **306**: the fall from kharif to rabi in dry and other years is a question of section 9 of its own.
 - **295, 296**: the centre and the area of an outline are given and not worked out. **309**: its area and perimeter are.
 - 302, 303, 310 and 314 have the sections that the [boundary](../../experiments/coverage/report_texts/boundary_1.md) names, and no question of section 17.
+
+What a caller has to know of three of them:
+
+- **297** gives a class from 0 to 4, how many of four limits the mean rain reaches. A mean at a limit belongs to the higher class. The unit is that of the caller, and 740, 960, 1,200 and 1,620 are for mm.
+- **300** takes the class of the landform as a code from 0 to 3, and with `single` = `kharif` leaves out the land with one crop outside kharif. **313** takes codes up to 100, as it only counts them.
+- **306** gives each fall as a share and as an area for each year. `on` = `trend` compares the areas when the surface in kharif rises, and the shares otherwise. In the reports the area is the sum of the years.
 
 ```
 native/watershed_texts/build.sh             # proves everything but what Lean has, links the runner and tests it
@@ -17,7 +22,7 @@ native/watershed_texts/build.sh lean        # that, and pi and the logarithms in
 python3 -I native/watershed_texts/breaks.py # deliberate mistakes, two at a time, also those for Lean
 ```
 
-The first takes about 8 minutes, of which the proofs are 2, the second about a minute more. The mistakes take about two hours, and need the first to have ended well. Nothing is fetched.
+The first takes about 9 minutes, of which the proofs are 2, the second about a minute more. The mistakes take some hours, and need the first to have ended well. Nothing is fetched.
 
 Two sections speak of real numbers. **Without the word `lean`, `build.sh` does not prove** that pi lies between the two bounds of section 4, nor what the logarithms of section 7 mean; it says so at its end. It then has the checksum of `numbers_spec.ml`, the text for which Lean proved both, and a test of the digits. Everything else is proved by Vox each time.
 
@@ -48,11 +53,12 @@ For section 17 the arguments and cells are:
 
 | Entry | Arguments | Once | Each year |
 |---|---|---|---|
+| `297` | `gaps first second third fourth` | | rain |
 | `298` | `w on limit gaps`, `Y` = 0 | area, plains, ridges, slopes, valleys, hill slopes | |
-| `300` | `trees shrubs farms`, `Y` = 0 | trees, shrubs, one, two, three crops | |
+| `300` | `trees shrubs farms single`, `Y` = 0 | trees, shrubs, one crop in kharif, one crop outside kharif, two, three crops, class | |
 | `304` | `gaps low high c d` | land | one, two, three crops |
 | `305` | `least gaps crit` | area | area |
-| `306` | `w filled gaps` | area | kharif, rabi, zaid, whole |
+| `306` | `w filled gaps weeks edge on crit` | area | kharif, rabi, zaid, whole, moderate, severe |
 | `307` | `turn gaps crit zero flat` | | change |
 | `308` | `weeks edge gaps ratio` | | moderate, severe, rain, runoff, change in kharif, rabi, zaid |
 | `311` | `turn gaps crit unknown unrated`, then the names of aquifer and class of each watershed, as in section 16 | area | change |
@@ -60,7 +66,7 @@ For section 17 the arguments and cells are:
 | `313` | `gaps weigh`, `Y` = 0 | code, area, the five shares | |
 | `316` | `gaps crit unknown c d` | area | rabi, whole |
 
-`op` is 1 `=`, 2 `≠`, 3 `>`, 4 `<`, 5 `≥`, 6 `≤`. The other arguments are 0 for the first name in the rule and 1 for the second: `edge` at_least, above; `gaps` strict, skip; `axis` centre, single; `on` of section 7 distance, divergence, and of section 9 percent, amount; `ratio` sums, years; `zero` plus, own; `flat` falling, own; `filled` nonzero, known; `years` own, common; `unknown` open, fails; `unrated` stressed, blank; `weigh` alike, area. `turn` is 1 change, 2 level.
+`op` is 1 `=`, 2 `≠`, 3 `>`, 4 `<`, 5 `≥`, 6 `≤`. The other arguments are 0 for the first name in the rule and 1 for the second: `edge` at_least, above; `gaps` strict, skip; `axis` centre, single; `on` of section 7 distance, divergence, of section 9 percent, amount, and of 306 percent, amount and, as 2, trend; `single` kharif, both; `ratio` sums, years; `zero` plus, own; `flat` falling, own; `filled` nonzero, known; `years` own, common; `unknown` open, fails; `unrated` stressed, blank; `weigh` alike, area. `turn` is 1 change, 2 level.
 
 A pattern is `counted n` and n times `figure op a b`, for the limit a / b. A watershed has for each figure of the kind `one` three words, `a b reason`, or `M M reason`; for one of the kind `any` `0 reason` when it is absent, or `1 n` and n times three words.
 
@@ -94,7 +100,7 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | `word_spec`, `cell_spec`, `numbers_spec`, one `_spec` for each section, `question_spec`, `text_spec` | the definition. Most of it is also the code |
 | `sorting`, `index`, `scan`, `writing`, `program` | code that does the same faster: features sorted by merging, words read from the end of a line, small numbers written with machine numbers, line after line |
 | `plain`, one `_plain` for each section, `rule_plain` | the second statement, about the words of a line and the values of its answer. The first half of `whole_laws` and parts of `text_laws` say it for characters |
-| `grid_`, `marked_`, `entry_` and the files of the names `ground` 307, `bodies` 305, `stress` 311, `risk` 316, `seasons` 308, `surface` 306, `crops` 304, `advice` 300, `weighted` 312, `landform` 313, `apart` 298 | section 17: what its entries share, and each entry |
+| `grid_`, `marked_`, `entry_` and the files of the names `ground` 307, `bodies` 305, `stress` 311, `risk` 316, `seasons` 308, `surface` 306, `crops` 304, `advice` 300, `weighted` 312, `landform` 313, `apart` 298, `rain` 297 | section 17: what its entries share, and each entry |
 | the `_laws` files | that both say the same, and that the second allows one answer |
 | [lean/](lean) | what [numbers_spec.ml](numbers_spec.ml) means over the real numbers: [Asked.lean](lean/Asked.lean) states it, [Logarithms.lean](lean/Logarithms.lean) proves it, [check.py](lean/check.py) looks at both |
 | [build.sh](build.sh) | the checks, and the contract written out once more |
@@ -122,12 +128,14 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | most frequent value | the best of the rest and the first | none that is used has more, or as many and is smaller |
 | trend | each value beside the later ones, plus and minus together | rises and falls counted apart, and the limit from the other side |
 | name | made plain, then looked for in the table | its characters spell the name, with blanks where they may stand |
+| a class from limits | how many the mean reaches | 4 less those that it misses |
+| advice with three conditions | the pattern of section 12 | what settles it, and otherwise what is missing |
 | an entry | the figures in steps, one list made of another | a list of final figures, each a fraction of sums over places of the line |
 | published table | a list of numbers | figure by figure, areas as hectares times 10^8 |
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. The ways to cut an input into lines and a line into words are the only ones too.
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for all arguments of each word of the second statement, from the word at a place up to `line_right`. The limits, the order of the refusals and the places of the numbers are in them, so a limit that is wrong in the definition and in the second statement alike ends the build, as long as `build.sh` is not changed too. No word is held by an example. `marks.py` takes the names from the syntax tree of the compiler and looks that each of the 520 has its equation, with the parameters, the types and the text of its definition and nothing beside it; that an equation names no word without one, but for `Question_spec.reply`, the answer of the definition, which `right_values` and `no_other_values` hold; and that no type has a condition.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for all arguments of each word of the second statement, from the word at a place up to `line_right`. The limits, the order of the refusals and the places of the numbers are in them, so a limit that is wrong in the definition and in the second statement alike ends the build, as long as `build.sh` is not changed too. No word is held by an example. `marks.py` takes the names from the syntax tree of the compiler and looks that each of the 549 has its equation, with the parameters, the types and the text of its definition and nothing beside it; that an equation names no word without one, but for `Question_spec.reply`, the answer of the definition, which `right_values` and `no_other_values` hold; and that no type has a condition.
 
 **The types** carry no condition: `build.sh` makes each of them from any parts. **The conditions of the laws** are met by inputs of any size: right lines exist for each list of lines, also the empty one, a cut for each input, a figure at each place, and a compactness for each P and A in their ranges (`premises.ml`).
 
@@ -141,7 +149,7 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 This does not say that the one answer is the right one. Where both statements and `build.sh` misread the rule in one way, no proof fails, and only the examples and the second programs can show it. `build.sh` does not run these two comparisons.
 
-**Section 17.** The second statement of 298 is that of section 7 for a line made of the shares of `w` and the means that the answer gives. For the others it says each final figure as a missing reason or a fraction, and the answer has to be the nearest whole number. The grade of a watershed in 304 is made from the exact share, and so is the condition on the ratio in 316.
+**Section 17.** The second statement of 298 is that of section 7 for a line made of the shares of `w` and the means that the answer gives. The two groups of years in 306 are said by the words for those of 308, with the surface in kharif for the rain and that in rabi for the runoff. For all but 298 it says each final figure as a missing reason or a fraction, and the answer has to be the nearest whole number. The grade of a watershed in 304 is made from the exact share, and so is the condition on the ratio in 316.
 
 **Shared by both statements**: `verdict`, which Lean holds; the type of a word; `cut` and `lines_from`, whose results a law fixes; the character at a place; whole numbers and lists of Vox. Alike in both, though in other words, are the order of the numbers in a line, the limits and the order of the reasons.
 
@@ -152,11 +160,11 @@ This does not say that the one answer is the right one. Where both statements an
 - `examples.py`: all examples of the rule; each input of each section missing alone, for each reason; each limit with the value at it and the one beyond, but for the two lengths of 1,000,000 and more; `M`, `0.0` and `m` in place of each argument and each length; the two reasons of each pair of neighbours in one question; 60,000 questions made by chance, in which `model.py`, the rule once more in Python by the same author, gives the same answers. It finds slips and no wrong reading.
 - Also in `examples.py`, the ends of each range: the first two and the last two values of each number and length in questions whose two answers have to differ, 698 of them. The exceptions, for which the two answers are the same or that are elsewhere: the two largest areas of section 4, which no perimeter tells apart; limits of section 7 above 832 for the distance and 693 for the divergence, as D is at most ln 2; the balance of section 10, of which the sign counts; `top` and the features, whose ends are in `runner_test.py`; and the 10,000,000 members.
 - And 87 questions so near to a limit that 18 digits do not decide them, for pi on both sides and for the logarithms on both sides, found by a search. `model.py` works out pi by itself (Machin's sum) and logarithms with 150 digits, and `examples.py` looks that its pi lies between the two bounds in `numbers_spec.ml`. So the bounds and the first digits of the logarithms are held without Lean too, by a test. That the error of the logarithms is within its bound is held by Lean alone: a question that shows a wrong bound would have to be nearer to the limit than 10^-109.
-- `entries.py` does the same as `examples.py` for sections 15 to 17: the 105 examples of the rule and beside it, each input missing alone, each refusal beside each choice of the arguments, the ends of the ranges, and 30,000 questions made by chance.
-- `effects.py` changes each of the 893 words of 30 questions alone. Every one leads to another answer but those listed there with the reason.
-- `breaks.py` plants 562 mistakes, one at a time, and 6 changes that say the same and have to pass. A proof has to fail for 174 in the definition, which is also the code, for 14 in the code alone and for 44 that make the second statement weaker. For 44 made in the definition, the second statement and the laws alike the laws hold, what `build.sh` writes out has to fail, and so do the examples for all but two: a limit of 20,000,000 members, and an error bound of 0 for the logarithms. The tests have to find 46 in `run.ml` and 132 in the definition or the code. `build.sh` has to refuse 71 changes of the proofs, tools and files. 21 runs are of settings and old files, with the lines against them and without. 16 are in the part for Lean. When the solver ends without an answer, as at its limit, that is no sign that a law refuses a mistake: such a case is reported as `GAVE UP` and counted as not as it should be. That a proof fails for a mistake does not show that it would for another one.
+- `entries.py` does the same as `examples.py` for sections 15 to 17: the 164 examples of the rule and beside it, each input missing alone, each refusal beside each choice of the arguments, the ends of the ranges, and 30,000 questions made by chance. A mistake that is in the definition, in the second statement and in `model.py` alike is not seen by a comparison with `model.py`. So `entries.py` has two tables of its own, written from the rule: which cells each figure of each of the twelve entries names and in which order, and the range of each cell and argument. From the first come 28,000 questions, with `strict` each cell missing alone and each two of them with two reasons, and with `skip` all cells of a figure; from the second 1,275, each range at its ends and one further. They say why a figure is missing and what is refused, and not which number is right.
+- `effects.py` changes each of the 1,025 words of 31 questions alone. Every one leads to another answer but those listed there with the reason.
+- `breaks.py` plants 642 mistakes, one at a time, and 6 changes that say the same and have to pass. A proof has to fail for 199 in the definition, which is also the code, for 14 in the code alone and for 51 that make the second statement weaker. For 49 made in the definition, the second statement and the laws alike the laws hold, what `build.sh` writes out has to fail, and so do the examples for all but two: a limit of 20,000,000 members, and an error bound of 0 for the logarithms. The tests have to find 46 in `run.ml` and 157 in the definition or the code. `entries.py` has to find 18 that are in `model.py` too, such as another order of the reasons or a limit that is one off. `build.sh` has to refuse 71 changes of the proofs, tools and files. 21 runs are of settings and old files, with the lines against them and without. 16 are in the part for Lean. When the solver ends without an answer, as at its limit, that is no sign that a law refuses a mistake: such a case is reported as `GAVE UP` and counted as not as it should be. That a proof fails for a mistake does not show that it would for another one.
 - `against_reference.py` asks the same questions of a program that another author wrote from the rule alone ([reference/report_texts](../../reference/report_texts/README_1.md)). About 61,600 made-up questions, 6,000 for each section and the published table besides: no answer differs. Each of 50 mistakes planted in that program is seen in about 5,100 questions. A limit that is changed there changes the questions too, so limits are held only by the unchanged program: 100 parts are answered and 101 refused by both. `build.sh` does not run it. Its questions are for sections 3 to 12.
-- `against_entries.py` does this for sections 15 to 17, with about 88,700 made-up questions: no answer differs, neither of the final figures nor of the steps.
+- `against_entries.py` does this for sections 15 to 17, with about 94,700 made-up questions (seeds 1, 4 and 5 with 2,000 for each of fourteen kinds): no answer differs, neither of the final figures nor of the steps.
 - The speed: a question with logarithms takes 8 to 23 ms, one without less than 0.1 ms.
 
 ## How the rule was read

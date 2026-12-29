@@ -184,15 +184,15 @@ def names(table, l):
     return flat(*[x for n in l for x in (code(table, n), (code(table, n)[0], None if code(table, n)[1] else 1), (code(table, n)[1],))])
 # Of each entry: its cells once and in a year, each with its range, and whether it has years. A watershed is (once, years), and `w` its number.
 WEEKS, AMOUNT, AREA, SHARE = (0, 100), (-A14, A14), (0, A14), (0, 10**6)
-CELLS = {307: ([], [AMOUNT]), 305: ([AREA], [AREA]), 311: ([AREA], [AMOUNT]), 316: ([AREA], [AREA]*2), 308: ([], [WEEKS]*2+[AMOUNT]*5), 306: ([AREA], [AREA]*4), 304: ([AREA], [AREA]*3), 300: ([SHARE]*5, None),
-         312: ([], [WEEKS]*3), 313: ([WEEKS, AREA]+[SHARE]*5, None), 298: ([AREA]+[SHARE]*5, None)}
+CELLS = {307: ([], [AMOUNT]), 305: ([AREA], [AREA]), 311: ([AREA], [AMOUNT]), 316: ([AREA], [AREA]*2), 308: ([], [WEEKS]*2+[AMOUNT]*5), 306: ([AREA], [AREA]*4+[WEEKS]*2), 304: ([AREA], [AREA]*3), 300: ([SHARE]*6+[(0, 3)], None),
+         312: ([], [WEEKS]*3), 313: ([WEEKS, AREA]+[SHARE]*5, None), 298: ([AREA]+[SHARE]*5, None), 297: ([], [AMOUNT])}
 def flag(x): return x in (0, 1)
 def quorum(c, d): return 1 <= d <= 1000 and 0 <= c <= d
 ARGUMENTS = {307: lambda W, turn, gaps, crit, zero, flat_: turn in (1, 2) and flag(gaps) and 0 <= crit <= 10**9 and flag(zero) and flag(flat_), 305: lambda W, least, gaps, crit: 0 <= least <= A14 and flag(gaps) and 0 <= crit <= 10**9,
              311: lambda W, turn, gaps, crit, unknown, unrated: turn in (1, 2) and flag(gaps) and 0 <= crit <= 10**9 and flag(unknown) and flag(unrated), 316: lambda W, gaps, crit, unknown, c, d: flag(gaps) and 0 <= crit <= 10**9 and flag(unknown) and quorum(c, d),
-             308: lambda W, weeks, edge, gaps, ratio: 0 <= weeks <= 100 and flag(edge) and flag(gaps) and flag(ratio), 306: lambda W, w, filled, gaps: 1 <= w <= W and flag(filled) and flag(gaps),
-             304: lambda W, gaps, low, high, c, d: flag(gaps) and 0 <= low <= 10**6 and 0 <= high <= 10**6 and quorum(c, d), 300: lambda W, *limits: all(0 <= x <= 10**6 for x in limits), 312: lambda W, weeks, edge: 0 <= weeks <= 100 and flag(edge),
-             313: lambda W, gaps, weigh: flag(gaps) and flag(weigh), 298: lambda W, w, on, limit, gaps: 1 <= w <= W and flag(on) and 0 <= limit <= 1000 and flag(gaps)}
+             308: lambda W, weeks, edge, gaps, ratio: 0 <= weeks <= 100 and flag(edge) and flag(gaps) and flag(ratio), 306: lambda W, w, filled, gaps, weeks, edge, on, crit: 1 <= w <= W and flag(filled) and flag(gaps) and 0 <= weeks <= 100 and flag(edge) and on in (0, 1, 2) and 0 <= crit <= 10**9,
+             304: lambda W, gaps, low, high, c, d: flag(gaps) and 0 <= low <= 10**6 and 0 <= high <= 10**6 and quorum(c, d), 300: lambda W, trees, shrubs, farms, single: all(0 <= x <= 10**6 for x in (trees, shrubs, farms)) and flag(single), 312: lambda W, weeks, edge: 0 <= weeks <= 100 and flag(edge),
+             313: lambda W, gaps, weigh: flag(gaps) and flag(weigh), 298: lambda W, w, on, limit, gaps: 1 <= w <= W and flag(on) and 0 <= limit <= 1000 and flag(gaps), 297: lambda W, gaps, *limits: flag(gaps) and all(0 <= x <= A14 for x in limits)}
 def exact(f): return ((f[1], f[2]) if not f[0] else None, f[0])
 def state(unknown, *conditions):
     """Section 12 for one watershed whose figures are fractions, one for each condition (figure, op, limit)."""
@@ -234,6 +234,14 @@ def surface(w, filled, gaps, sheds):
     whole = [[s[1][y][3] for s in sheds] for y in range(len(sheds[0][1]))]; year, *figure = latest(w, filled, 0, len(sheds), [whole], []); area = sheds[w-1][0][0]; figure = tuple(figure)
     share = lambda l: cell(row(3, gaps, 0, l), 10**6)
     return [year, *flat(figure, share([(figure, area)]), *[share([(y[i], area) for y in sheds[w-1][1]]) for i in (1, 2)], *[share([(s[1][y][i], s[1][y][3]) for s in sheds]) for y in range(len(whole)) for i in range(3)])]
+def surface_and_falls(w, filled, gaps, weeks, edge, on, crit, sheds):
+    years = sheds[w-1][1]; start = surface(w, filled, gaps, sheds); t = cell(row(6, gaps, crit, ones(y[0] for y in years))); falls = []; counts = []
+    said = lambda by: drought(weeks, edge, gaps, 0, 0, by, [[*y[4:], *y[:2]] for y in years]); one = said(0)
+    # Section 9 has the fall as an area in no figure, so it is made here from the years of the group.
+    for g in (0, 1):
+        mine = [y[:2] for y in years if not first(y[4:]) and (y[4][0]+y[5][0]-(weeks if edge else weeks-1) > 0) == (g == 0)]; both = [a[0]-b[0] for a, b in mine if not a[1] and not b[1]]
+        why = (0 if gaps else first([c for y in years for c in y[4:]])) or (5 if not mine else 0 if gaps and both else first([c for y in mine for c in y])); counts.append(len(mine)); falls += [*one[14+16*g:17+16*g], *fig(why, why or R(sum(both), len(both)))]
+    return start[:9]+falls+(list(t) if t[1] and on == 2 else said(int(t[0] == 1) if on == 2 else on)[-2:])+list(t)+counts+[one[0]]+start[9:]
 def crops(gaps, low, high, c, d, sheds):
     classes = []; shares = []
     for once, years in sheds:
@@ -243,9 +251,15 @@ def crops(gaps, low, high, c, d, sheds):
         parts_ = [sum(r[i] for r in whole) for i in range(3)]; shares += [fig(why, why or R(10**6*x, land)) for x in (*parts_, max(0, land-sum(parts_)))]
     each = [group(1, v, c, d, 0, gaps, classes) for v in (1, 2, 3)]; why = each[0][9]
     return flat(fig(why, next((v for v, e in zip((1, 2, 3), each) if e[8] == 1), 0)))+[e[4] for e in each]+flat(*shares, *classes)
-def advice(trees, shrubs, farms, sheds):
-    sums = [row(1, 0, 0, ones(once[2:])) for once, _ in sheds]; one = lambda f, limit: state(0, (f, 3, (limit, 1)))
-    return flat(*[x for (once, _), s in zip(sheds, sums) for x in (one((once[0][1] == 0 and (once[0][0], 1) or None, once[0][1]), trees), one((once[1][1] == 0 and (once[1][0], 1) or None, once[1][1]), shrubs), one(exact(s), farms))], *map(cell, sums))
+def advice(trees, shrubs, farms, single, sheds):
+    out, steps = [], []; whole = lambda c: (None if c[1] else (c[0], 1), c[1])
+    for once, _ in sheds:
+        crops = row(1, 0, 0, ones(c for i, c in enumerate(once[2:6]) if single or i != 1)); above = exact(crops), 3, (farms, 1)
+        out += [*state(0, (whole(once[0]), 3, (trees, 1))), *state(0, (whole(once[1]), 3, (shrubs, 1))), *state(0, (whole(once[6]), 2, (0, 1)), (whole(once[6]), 2, (2, 1)), above)]; steps += [*cell(crops), *state(0, above)]
+    return out+steps
+def rain(gaps, first_, second, third, fourth, sheds):
+    means = [row(2, gaps, 0, ones(y[0] for y in years)) for _, years in sheds]
+    return flat(*[fig(why, why or sum(F(a, b) >= l for l in (first_, second, third, fourth))) for why, a, b, _ in means])+[x for f in means for x in (*cell(f), f[3])]
 def weighted(weeks, edge, sheds):
     out = []
     for _, years in sheds:
@@ -256,7 +270,7 @@ def landform(gaps, weigh, sheds):
     return flat(cell(best), *[cell(row(2, gaps, 0, [(s[0][i], s[0][1] if weigh else (1, 0)) for s in sheds])) for i in range(2, 7)])+[0 if best[0] else known.count(best[1]), len(known)]
 def apart(w, on, limit, gaps, sheds):
     means = [cell(row(2, gaps, 0, [(s[0][i], s[0][0]) for s in sheds])) for i in range(1, 6)]; return mix(on, limit, sheds[w-1][0][1:], means)+flat(*means)
-ENTRIES = {307: ground, 305: bodies, 311: stress, 316: risk, 308: seasons, 306: surface, 304: crops, 300: advice, 312: weighted, 313: landform, 298: apart}
+ENTRIES = {307: ground, 305: bodies, 311: stress, 316: risk, 308: seasons, 306: surface_and_falls, 304: crops, 300: advice, 312: weighted, 313: landform, 298: apart, 297: rain}
 def entry(e, Y, arguments, sheds, *labels):
     """`labels` are the names of 311, two for each watershed."""
     once, yearly = CELLS[e]; W = len(sheds)

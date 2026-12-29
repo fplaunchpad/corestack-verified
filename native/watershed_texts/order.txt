@@ -23,6 +23,7 @@ rows_spec
 names_spec
 grid_spec
 ground_spec
+rain_spec
 bodies_spec
 marked_spec
 stress_spec
@@ -74,6 +75,8 @@ grid_plain
 grid_laws
 ground_plain
 ground_laws
+rain_plain
+rain_laws
 bodies_plain
 bodies_laws
 marked_plain

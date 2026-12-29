@@ -18,7 +18,7 @@ A sentence of a report is a calculation up to the figure or the word that is cho
 | 12 | table of patterns with conditions | 311, 315, 316 | `block_patterns.json` in the code |
 | 15 | rows of figures: totals, means, ratios, the most frequent value and trends | 312 | the test of Mann and Kendall; the rest is arithmetic |
 | 16 | the code of a class from its name | 311 | [rule of the indicators](../report_indicators/rule_1.md), section 5 |
-| 17 | the final figures of an entry from its data | 298, 300, 304, 305, 306, 307, 308, 311, 312, 313, 316 | the sections above, one after the other |
+| 17 | the final figures of an entry from its data | 297, 298, 300, 304, 305, 306, 307, 308, 311, 312, 313, 316 | the sections above, one after the other |
 
 Each section from 3 to 12 is a question of its own, and so are 15, 16 and 17. All use sections 1, 2 and 13.
 
@@ -501,7 +501,7 @@ A name that is not in the table has a reason of its own, 6, in the rule of the i
 
 ## 17. Figures of an entry from its data
 
-One question gives the final figures of an entry of the catalogue from its data. The caller names the entry and gives data and arguments, and no figure that has to be worked out, but for one part each of 300 and 306, which is named there. How the steps follow each other is part of the rule. There is no question with steps of the caller's own.
+One question gives the final figures of an entry of the catalogue from its data. The caller names the entry and gives data and arguments, and no figure that has to be worked out, but for the finished layers of other entries, which 300 and 306 name. How the steps follow each other is part of the rule. There is no question with steps of the caller's own. In *Code*, `mws:` and `tehsil:` stand before lines of `dpr/gen_mws_report.py` and `dpr/gen_tehsil_report.py`.
 
 **Input.** The number of the entry, `W` (1 to 100,000), `Y`, the arguments, and for each of the `W` watersheds its cells: first those that it has once, then year by year those that it has for each year, in the order of the table. `Y` is 1 to 100, and 0 for an entry without yearly cells. For 305 the `W` are water bodies.
 
@@ -575,18 +575,50 @@ With `unrated` = `blank` the code 4, not assessed, is a blank cell in the patter
 
 *Code*: 5, `at_least`, `years`.
 
-### 306. Water surface and its share
+### 306. Water surface, its share and its fall
 
 | | |
 |---|---|
-| Arguments | `w`, from 1 to `W`; `filled`; `gaps` |
+| Arguments | `w`, from 1 to `W`; `filled`; `gaps`; `weeks` and `edge`, as in section 9; `on` = `percent`, `amount` or `trend`; `crit` |
 | Once | area of the watershed |
-| Each year | water surface in kharif, rabi, zaid and the whole year, four areas |
-| Steps | the latest year of the whole (11, `own`); its figure for `w` in the area of `w` (15, `ratio`); the mean surface of `w` in rabi, and in zaid, in its area (15, `ratio` of the surfaces of the years and the area once for each); for each year and season the surface of all watersheds in their whole (15, `ratio`) |
-| Final | the year, a number, 0 when there is none; the surface of `w` in this year; its share of the area; the share of rabi; that of zaid |
-| Then, for each year | share of kharif, of rabi and of zaid in the whole, over all watersheds |
+| Each year | water surface in kharif, rabi, zaid and the whole year, four areas; weeks of moderate drought, weeks of severe drought |
+| Steps | 1. the latest year of the whole (11, `own`); its figure for `w` in the area of `w` (15, `ratio`). 2. The mean surface of `w` in rabi, and in zaid, in its area (15, `ratio` of the surfaces of the years and the area once for each). 3. For each year and season the surface of all watersheds in their whole (15, `ratio`). 4. The trend of the surface of `w` in kharif (15). 5. The falls of `w` from kharif to rabi and `harder` (9, with a = kharif and b = rabi) |
+| Final | the year, a number, 0 when there is none; the surface of `w` in this year; its share of the area; the share of rabi; that of zaid. Then for the drought years, and after them for the other years: the fall as a share; how many years it uses, a number; the fall as an area. Last `harder` |
+| Then | the trend; how many drought years, how many other years and how many years in no group, three numbers; for each year the share of kharif, of rabi and of zaid in the whole, over all watersheds |
 
-All shares are in ten-thousandths of a percent. So the shares of rabi and zaid name year by year the surface and then the area. The falls in drought years and from kharif to rabi are one question of section 9. *Code*: the last column of the sheet, also when all its values are 0 or this one is blank, so neither `nonzero` nor, with a blank, `known`. **CHOICE, which watersheds.** *Code*: the yearly shares are those of the watersheds at risk by 316, and in another place those of the watersheds that suit fish. Here they are those of all. The code leaves a watershed out of all three shares of a year when one of its four surfaces is blank or the whole is 0, and gives 0 when none is left. Here each share looks only at its own season and the whole.
+**Inputs that are finished before.** The surfaces are those of entry 288, the weeks those of 291. The area is that of the whole watershed. The weeks are given for every watershed and are looked at, but only those of `w` play a part.
+
+**Shares.** All are in ten-thousandths of a percent. The shares of rabi and zaid name year by year the surface and then the area.
+
+**Falls.** The two groups of years are those of section 9.
+
+- The fall as a share is `drop`, R(1,000,000 · (Σa - Σb), Σa), over the years of the group in which both surfaces are known. It has no answer when Σa = 0.
+- The number beside it counts these years. It comes from the cells alone and is given also when the fall is missing.
+- The fall as an area is R(Σ(a - b), this number), the mean of these years in cm². It has the reasons of `drop`, but it is known when Σa = 0, and has no answer only when the group has no year at all. When it has years and none is used, both falls have the first missing reason.
+
+Both are below 0 when there is more water in rabi than in kharif. Their reasons are those of section 9: with `strict` a missing number of weeks of `w` in any year comes first, for both groups.
+
+**`harder`** is 1, 0 or -1 as the fall in the drought years is larger than, equal to or smaller than that in the other years, compared exactly. With `percent` it compares the falls as shares, with `amount` those as areas. It names the drought years and then the other years. With `trend` it names the trend first: when this is 1 it is that of `amount`, when it is 0 or -1 that of `percent`, and when it is missing `harder` is missing with its reason.
+
+*Code*, the latest year (`mws:2524-2533`): the last column of the sheet, also when all its values are 0 or this one is blank, so neither `nonzero` nor, with a blank, `known`. With an area of 0, or without a line for the area, the share is 0. Here it has no answer, or the reason of the cell.
+
+*Code*, the means (`mws:2845-2856`): the same as here when no cell is blank. A blank year makes the mean `nan`, and with an area of 0 the sentence is left out.
+
+*Code*, the falls (`mws:2636-2646`, `2699-2812`): 5, `at_least`, `trend`. The groups and the shares are the same as here when no cell is blank. It gives no figure for a group whose Σa is 0. When kharif rises it prints for the drought years the fall as an area, otherwise as a share, and for the other years always as a share.
+
+**CHOICE, `on`.** *Code*: `trend`. We recommend `percent`, as then the word does not change its meaning from one watershed to the next. Both falls are given for both groups in any case.
+
+**CHOICE, the fall as an area.** *Code*: the sum of the years of a group, whatever their number ([#86](https://github.com/fplaunchpad/core-stack-backend/issues/86)). Two drought years and four others with a fall of 50 ha each are 100 against 200 there, "actually lower". Here they are 50 and 50, and `harder` is 0.
+
+**CHOICE, no fall in the other years.** *Code*: the fall in the drought years is then "significantly higher". Here `harder` has no answer.
+
+**CHOICE, blank cells.** *Code*: a year with blank weeks is an other year. A blank kharif takes away the sentence of its group, and after a blank kharif in the other years the word is "significantly higher". A blank rabi gives "decreases by nan%", and the word is "about the same". A year without a column for rabi counts with its kharif and nothing in rabi. Here such a year is not used with `skip`, and with `strict` the fall is missing. The sheets themselves write 0 weeks for a year without labels ([#39](https://github.com/fplaunchpad/core-stack-backend/issues/39)), so give it as missing.
+
+**CHOICE, few years.** *Code*: with three or four years the trend is never a rise, so the shares are compared. Here `trend` has no answer below five known years.
+
+**CHOICE, which watersheds.** *Code* (`tehsil:1869-1933`, `2882-2942`): the yearly shares are those of the watersheds at risk by 316, and in another place those of the watersheds that suit fish (320). Here they are those of all `W`, so a question with only these watersheds gives them. The code leaves a watershed out of all three shares of a year when one of its four surfaces is blank or the whole is 0, and gives 0 when none is left. Here each share looks only at its own season and the whole.
+
+**Not here.** `gen_multi_mws_report.py:610-659` has the mean surface of a group in its area, and the mean share of rabi in the whole. Nothing calls this report, and on the sheets as they are the function stops before its first figure: it reads a column `area_in_hac` of the sheet `terrain`, which has `area_in_ha`.
 
 ### 304. Shares of the crops
 
@@ -605,13 +637,32 @@ The class of the group names the classes of the watersheds. A year names watersh
 
 | | |
 |---|---|
-| Arguments | `trees`, `shrubs`, `farms`, three limits from 0 to 1,000,000 |
-| Once | shares of trees and of shrubs on the slopes, then of land with one, two and three crops on the plains |
-| Steps | the three crops added (15, `total`, `strict`); each of the three shares `>` its limit (12, `open`) |
-| Final, for each watershed | trees, shrubs and farms above their limit, 1 or 0 each |
-| Then, for each watershed | the sum of the crops |
+| Arguments | `trees`, `shrubs`, `farms`, three limits from 0 to 1,000,000; `single` = `kharif` or `both` |
+| Once | shares of trees and of shrubs on the slopes; shares of land with one crop in kharif, with one crop outside kharif, with two crops and with three on the plains; code of the class of landform, 0 to 3 |
+| Steps | 1. The farmland, the sum of the crops (15, `total`, `strict`): with `kharif` one crop in kharif, two and three; with `both` one in kharif, one outside, two and three. 2. Four patterns (12, `open`): trees `>` `trees`; shrubs `>` `shrubs`; the farmland `>` `farms`; and *advice for farmland* with three conditions in this order, class ≠ 0, class ≠ 2, farmland `>` `farms` |
+| Final, for each watershed | trees above their limit; shrubs above theirs; advice for farmland. 1 or 0 each |
+| Then, for each watershed | the farmland; whether it is above its limit, 1 or 0 |
 
-*Code*: 150,000, 100,000 and 150,000. It gives the advice for farmland only when the class of the landform is neither "Broad Sloppy and Hilly" nor "Mostly Hills and Valleys", which is not here. Its land with one crop is that of kharif alone, without the other single crops. A watershed without a line for slopes or plains counts as 0 there, and here it is missing.
+**Inputs that are finished before.** The class is that of entry 124: 0 "Broad Sloppy and Hilly", 1 "Mostly Plains", 2 "Mostly Hills and Valleys", 3 "Broad Plains and Slopes". A class of -1, which the local calculation gives to a watershed without landforms, is given as missing. A known code outside 0 to 3 is *Range* here, and 313 takes codes up to 100. The shares are those of entries 127 (slopes) and 126 (plains). Each is an area on the slopes, or on the plains, divided by that of plains **and** slopes together, so 15 percent is not 15 percent of the plains.
+
+**The advice for farmland**, by section 12:
+
+- 0 when the class is known to be 0 or 2, whatever the crops are, also when they are missing;
+- 0 when the farmland is known and at most `farms`, whatever the class is, also when it is missing;
+- otherwise missing when the class is, with its reason, and after that when the farmland is, with the reason of its first missing cell in the order of step 1;
+- otherwise 1.
+
+With `kharif` the cell for one crop outside kharif plays no part, also when it is missing. It is looked at all the same.
+
+**The text.** The sentence on gully plugs and trenches names the trees, the shrubs or both, those with a 1, and is left out when neither has one. It does not depend on the class. The sentence on check dams and farm ponds stands when the advice for farmland is 1.
+
+*Code* (`mws:1189-1232`, `1279-1356`): 150,000, 100,000, 150,000 and `kharif`. The class is read as its name. The catalogue has "farmland on slope", but the figure is that of the plains; the crops on the slopes play no part. It adds the crops in floating point, so exactly 15 percent can come out above 15: 1.29, 5.22 and 8.49 percent of 715.1 ha do. The tehsil report has no such advice.
+
+**CHOICE, `single`.** *Code*: `kharif` here. The table of land use in the same report adds both kinds of single crop to its farmland. We recommend `both`, as the advice speaks of cropped land and names the soil moisture for rabi crops as an aim.
+
+**CHOICE, a missing class.** *Code*: a blank class is treated as 3, so the advice is given. A watershed without a line in the sheet `terrain` gets no text at all. Here the advice is missing, unless the farmland is not above its limit.
+
+**CHOICE, missing shares.** *Code*: a watershed without a line for slopes or plains counts as 0 there, and a blank share gives no advice. Here they are missing. The layer of the slopes has only watersheds of the classes 0 and 3, and that of the plains only those of 0, 1 and 3. So trees and shrubs are missing, no line, for every watershed of the classes 1 and 2: they were not measured. For the advice for farmland the class 2 decides alone.
 
 ### 312. Weighted weeks of drought
 
@@ -634,7 +685,21 @@ The class of the group names the classes of the watersheds. A year names watersh
 | Final | the code; the five means |
 | Then | how many have this code, 0 when it is missing, and how many codes are known, two numbers |
 
-*Code*: adds the percents of the watersheds, so ten with 50 percent of plains give 500 percent. For the class of slopes it reads the column of the hill slopes twice, and for that of plains and slopes the column of the valleys as slopes. It knows the classes 0, 1, 3 and 4, and the sheets have 0 to 3, so class 2 has no text and class 3 that of another.
+*Code*: adds the percents of the watersheds, so ten with 50 percent of plains give 500 percent. For the class of slopes it reads the column of the hill slopes twice, and for that of plains and slopes the column of the valleys as slopes. It knows the classes 0, 1, 3 and 4, and the sheets have 0 to 3, so class 2 has no text and class 3 that of another. The range of the code is wider here than in 300, which takes 0 to 3 only: here a code is counted, and there it decides.
+
+### 297. Class of the rain
+
+| | |
+|---|---|
+| Arguments | `gaps`; `first`, `second`, `third`, `fourth`, four limits from 0 to 10^14 in the unit of the rain |
+| Each year | rain of the year, an amount |
+| Steps | the `mean` of the rain (15), exact; the class is how many of the four limits are at most this mean, as four conditions `≥` of section 12 |
+| Final, for each watershed | class, 0 to 4 |
+| Then, for each watershed | the mean, R(Σ, k); k, a number |
+
+The class is 0 "Semi-arid", 1 "Arid", 2 "Moderate", 3 "High", 4 "Very high". A limit belongs to the class above it. The mean is compared before it is rounded. The unit is that of the caller, the same for rain and limits: with rain in mm the limits of the code are 740, 960, 1,200 and 1,620, with rain in hundredths of a mm 74,000 and so on. With the mean alone in hand, give it as the only year. The limits need no order; each counts for itself, also two that are equal. The class is missing with the reason of the mean.
+
+*Code* (`mws:234-244`): the four limits as above, each part of the class above it. It takes the mean as it is, and nothing calls it. **CHOICE, a missing mean.** *Code*: `nan` is "Very high". Here the class is missing. **CHOICE, the names.** *Code*: "Arid" is wetter than "Semi-arid". The usual order is the other way round, so the two names look exchanged. The number is not affected.
 
 ### 298. Does the landform differ
 
@@ -661,9 +726,24 @@ The class of the group names the classes of the watersheds. A year names watersh
 | 17.5 | 311: one watershed as the first of 17.4 with `Not assessed` | 10, 1,000,000; 1, no answer, 4, -1. With `blank` and `open`: blank, blank; blank, … |
 | 17.6 | 316: area 10, years (10, 50), (8, 40), (–, 30), (5, 20), (0, 10), (0, 0); area 30, years (3, 10) five times and (–, 10) | 10, 250,000; 1, 162,500, -1; 0, 300,000, 0: the mean of 0.2, 0.2, 0.25 and 0, and 0.3 is not below 0.3 |
 | 17.7 | 308, `sums`: (3, 2, 1000, 500, -10, -5, -5), (0, 0, 1200, 900, 30, -10, –), (0, 0, 1300, 800, 20, -5, -5) | 1; 1000, 1; -20, 1; -1, 1; 500,000, 1; then 2; 1250, 2; 10, 1; 1, 1; 680,000, 2; then 0. `strict`: the change of the other years and its sign are blank |
-| 17.8 | 306, `w` = 1: area 1000, years (50, 20, 5, 60), (40, 10, –, 50), (0, 0, 0, 0); area 3000, years (100, 50, 10, 120), (80, 30, 10, 100), (0, 0, 0, 0) | 2, 50, 50,000, 10,000, 2,500; 833,333, 388,889, 83,333; 800,000, 266,667, 100,000; no answer three times. With `known` year 3, 0, 0 |
+| 17.8 | 306, `w` = 1, `known`, 5, `at_least`, `percent`: area 1000, years (50, 20, 5, 60; 3, 2), (40, 10, –, 50; 4, 0), (0, 0, 0, 0; 0, 0); area 3000, years (100, 50, 10, 120; 0, 0), (80, 30, 10, 100; 0, 0), (0, 0, 0, 0; 0, 0) | 3, 0, 0, 10,000, 2,500; 600,000, 1, 30; 750,000, 2, 15; -1. Then no answer, as k = 3; 1, 2, 0; 833,333, 388,889, 83,333; 800,000, 266,667, 100,000; no answer three times. With `nonzero` it begins 2, 50, 50,000. With `amount` the last final figure is 1, and with `trend` no answer |
 | 17.9 | 304: land 100, years (50, 20, 10), (40, 40, –); land 300, years (100, 180, 0), (60, 210, 30) | 0; 1, 0, 1; 375,000, 500,000, 25,000, 100,000; 200,000, 700,000, 100,000, 0; 1, 3. With a quorum of 1/2: 1 |
-| 17.10 | 300: 160,000, 100,000, 50,000, 60,000, 40,000; the same with – for two crops | 1, 0, 0; 150,000. 1, 0, blank; blank |
+| 17.10 | 300: trees 160,000, shrubs 100,000, crops 50,000, 30,000, 60,000, 40,000, class 1 | 1, 0, 0; 150,000, 0. With `both` 1, 0, 1; 180,000, 1 |
 | 17.11 | 312: (3, 2, 1), (0, 0, 6), (0, 5, –) | 16,667, 0; 30,000, 1; blank, blank |
 | 17.12 | 313, `area`: code 1, area 10, plains 800,000; 1, 10, 600,000; 3, 20, 100,000; other shares 0 | 1, 400,000, 0, 0, 0, 0; 2, 3. `alike`: 500,000. With – in the third: 700,000 |
 | 17.13 | 298, `w` = 1: area 1, shares 600,000, 400,000, 0, 0, 0; area 3, shares 200,000, 800,000, 0, 0, 0 | 1; 1, 2, 1; 2, 1, 1; 300,000, 700,000, 0, 0, 0. D = 0.0462. With – for the second area: 0; 1, 2, 1; 1, 2, 1; 600,000, 400,000, 0, 0, 0 |
+| 17.14 | the first watershed of 17.8 with `weeks` = 4 | falls 666,667, 2, 30; no answer, 1, 0; `harder` no answer, and 1 with `amount`; 2, 1, 0 years |
+| 17.15 | the same with 5 and `above` | falls no answer, 0, no answer; 666,667, 3, 20; `harder` no answer with each `on`; 0, 3, 0 years |
+| 17.16 | 306, `w` = 1, `known`, 5, `at_least`, `trend`: area 1000, kharif 100, 110, 120, 130, 140, 150, rabi 50, 60, 70, 80, 90, 100, zaid 0, whole as kharif, weeks (5, 0), (5, 0) and four times (0, 0) | 6, 150, 150,000, 75,000, 0; 476,190, 2, 50; 370,370, 4, 50; 0. Then 1: S = 15, V = 510; 2, 4, 0; rabi 500,000, 545,455, 583,333, 615,385, 642,857, 666,667, kharif always 1,000,000 and zaid 0. With `percent` the last final figure is 1 |
+| 17.17 | 17.16 with rabi – in the first year | rabi 80,000; falls 454,545, 1, 50; 370,370, 4, 50; 0; 2, 4, 0 years; share of rabi in the first year blank. `strict`: rabi blank; falls blank, 1, blank; 370,370, 4, 50; `harder` blank |
+| 17.18 | 17.16 with kharif – in the first year | falls as in 17.17; 0; trend 1, from five years. `strict`: falls as in 17.17 with `strict`; trend blank and `harder` blank; with `percent` it is blank too |
+| 17.19 | 17.16 with the weeks (5, –) in the first year | falls as in 17.17; 0; 1, 4, 1 years. `strict`: falls blank, 1, blank; blank, 4, blank; `harder` blank; trend 1; 1, 4, 1 years. The same with (–, 0) |
+| 17.20 | falls alone, (kharif, rabi; weeks), 5, `at_least`: (100, 60; 5, 0), (200, 120; 0, 0), (50, 30; 0, 0) | 400,000, 1, 40; 400,000, 2, 50; `percent` 0, `amount` -1 |
+| 17.21 | the same for (10, 4; 0, 0), (10, 3; 0, 0); for (4, 10; 0, 0), (3, 10; 0, 0); for (0, 7; 5, 0), (10, 10; 0, 0) | other years 650,000, 2, 7; -1,857,143, 2, -6, as a half goes up; drought years no answer, 1, -7 and other years 0, 1, 0, with `percent` no answer and with `amount` -1 |
+| 17.22 | 300, one crop in kharif 50,001 and else as 17.10, with the classes 0, 1, 2, 3, – | advice 0, 1, 0, 1, blank; the farmland 150,001 and above its limit each time. With 50,000 and class –: 0 |
+| 17.23 | 300: trees 150,000, 150,001, –; shrubs 100,000, 100,001, no line, in three watersheds | trees 0, 1, blank; shrubs 0, 1, no line |
+| 17.24 | 300 as 17.22 with class 1, and – for one crop outside kharif; no line for two crops; both | 1, and with `both` blank; no line; no line, and with `both` blank, as this cell comes first. Then the farmland and its limit have the same reason, and are 150,001 and 1 in the first case with `kharif` |
+| 17.25 | 300, all four crops without a line, with the classes 2, 1, – | advice 0, no line, blank; farmland and its limit no line |
+| 17.26 | 297, limits 740, 960, 1,200, 1,620, one year each in eleven watersheds: 0, 739, 740, 741, 959, 960, 1,199, 1,200, 1,619, 1,620, – | 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, blank; the means are the values, k = 1, and 0 for the last |
+| 17.27 | 297 with the same limits, two years: 739, 740; 740, 741; 1,620, –; –, no line | 0, 740, 2, as 739.5 is below 740; 1, 741, 2; 4, 1,620, 1; blank, blank, 0. `strict`: the third blank, blank, 1 |
+| 17.28 | 297, limits 5, 5, 0, 10, one year: 5; -1 | 3; 5, 1. 0; -1, 1 |

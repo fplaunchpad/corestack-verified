@@ -5,7 +5,8 @@ open Word_spec
 let[@def] entry_reply (l : word list) : t option list =
   match l with
   | _ :: Word (Some e) :: _ ->
-    if e = 298Z then Apart_spec.apart_reply l
+    if e = 297Z then Rain_spec.rain_reply l
+    else if e = 298Z then Apart_spec.apart_reply l
     else if e = 300Z then Advice_spec.advice_reply l
     else if e = 304Z then Crops_spec.crops_reply l
     else if e = 305Z then Bodies_spec.bodies_reply l

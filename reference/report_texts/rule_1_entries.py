@@ -216,6 +216,8 @@ UNKNOWN = ('open', 'fails')
 EDGE = ('at_least', 'above')
 SHARES = ('plains', 'ridges', 'slopes', 'valleys', 'hill slopes')
 
+LIMITS = ('first', 'second', 'third', 'fourth')
+
 # For each entry the arguments with their words or their range, the cells that a watershed has once,
 # and those that it has each year. The range of `c` is from 0 to d, and that of `w` from 1 to W.
 ENTRIES = {
@@ -229,18 +231,20 @@ ENTRIES = {
              {'area': AREA}, {'rabi': AREA, 'whole': AREA}),
     'e308': ({'weeks': WEEKS, 'edge': EDGE, 'gaps': GAPS, 'ratio': ('sums', 'years')},
              {}, {'moderate': WEEKS, 'severe': WEEKS, 'rain': AMOUNT, 'runoff': AMOUNT, 'change, kharif': AMOUNT, 'change, rabi': AMOUNT, 'change, zaid': AMOUNT}),
-    'e306': ({'w': None, 'filled': ('nonzero', 'known'), 'gaps': GAPS},
-             {'area': AREA}, {'kharif': AREA, 'rabi': AREA, 'zaid': AREA, 'whole': AREA}),
+    'e306': ({'w': None, 'filled': ('nonzero', 'known'), 'gaps': GAPS, 'weeks': WEEKS, 'edge': EDGE, 'on': ('percent', 'amount', 'trend'), 'crit': CRIT},
+             {'area': AREA}, {'kharif': AREA, 'rabi': AREA, 'zaid': AREA, 'whole': AREA, 'moderate': WEEKS, 'severe': WEEKS}),
     'e304': ({'gaps': GAPS, 'low': SHARE, 'high': SHARE, 'c': None, 'd': (1, 1_000)},
              {'land': AREA}, {'one crop': AREA, 'two crops': AREA, 'three crops': AREA}),
-    'e300': ({'trees': SHARE, 'shrubs': SHARE, 'farms': SHARE},
-             {'trees': SHARE, 'shrubs': SHARE, 'one crop': SHARE, 'two crops': SHARE, 'three crops': SHARE}, {}),
+    'e300': ({'trees': SHARE, 'shrubs': SHARE, 'farms': SHARE, 'single': ('kharif', 'both')},
+             {'trees': SHARE, 'shrubs': SHARE, 'one crop in kharif': SHARE, 'one crop outside kharif': SHARE, 'two crops': SHARE, 'three crops': SHARE, 'class': (0, 3)}, {}),
     'e312': ({'weeks': WEEKS, 'edge': EDGE},
              {}, {'mild': WEEKS, 'moderate': WEEKS, 'severe': WEEKS}),
     'e313': ({'gaps': GAPS, 'weigh': ('alike', 'area')},
              {'code': (0, 100), 'area': AREA, **{share: SHARE for share in SHARES}}, {}),
     'e298': ({'w': None, 'on': ('distance', 'divergence'), 'limit': (0, 1_000), 'gaps': GAPS},
              {'area': AREA, **{share: SHARE for share in SHARES}}, {}),
+    'e297': ({'gaps': GAPS, **{name: AREA for name in LIMITS}},      # the range is that of an area, the unit that of the rain
+             {}, {'rain': AMOUNT}),
 }
 
 
@@ -424,6 +428,47 @@ def steps_308(q, all_data):
     return final, then
 
 
+def falls(mine, q, trend):
+    """For the drought years and then the other years [fall as a share, used years, fall as an area];
+    the word; and the numbers of drought years, other years and years in no group."""
+    weeks = columns(mine['moderate'], mine['severe'])
+    surfaces = columns(mine['kharif'], mine['rabi'])
+    got = {on: one.drought_years([[*two, *pair] for two, pair in zip(weeks, surfaces)], q['weeks'], q['edge'], q['gaps'], 0, 'sums', on) for on in ('percent', 'amount')}
+    shares = got['percent']
+    no_weeks = first_missing([cell for two in weeks for cell in two]) if q['gaps'] == 'strict' else KNOWN
+    note('the weeks of a year are missing in part', any(bool(a[1]) != bool(b[1]) for a, b in weeks))
+    groups = [drought_or_other(*two, q) for two in weeks]
+    figures = []
+    for name, is_drought in (('drought', 1), ('other', 0)):
+        its = [pair for pair, group in zip(surfaces, groups) if group == is_drought]
+        used = [(a[0], b[0]) for a, b in its if not a[1] and not b[1]]
+        *share, k = shares[name]['drop']
+        reason = no_weeks or Row('total', its, q['gaps']).reason
+        lost, all_of_it = sum(a - b for a, b in used), sum(a for a, _ in used)
+        area = [M if reason else rounded(lost, k, 'fall as an area'), reason]
+        if share[1] == KNOWN:
+            rounded(MILLION * lost, all_of_it, 'fall as a share')
+        figures.append([share, k, area])
+        note(f'{name} years: there is none', not its)
+        note(f'{name} years: some, and none is used, {q["gaps"]}', its and not used)
+        note(f'{name} years: the fall is 0', share == [0, KNOWN])
+        note(f'{name} years: more water in rabi than in kharif', area[1] == KNOWN and lost < 0)
+        note(f'{name} years: no water in kharif, and a fall as an area', share[1] == NO_ANSWER and area[1] == KNOWN)
+        for i, season in enumerate(('kharif', 'rabi')):
+            note(f'{name} years: {season} is missing in some, {q["gaps"]}', used and any(pair[i][1] and not pair[1 - i][1] for pair in its))
+    if q['on'] == 'trend':
+        value, reason = trend
+        word = [M, reason] if reason else got['amount' if value == 1 else 'percent']['harder']
+        note(f'`harder` by the trend {value}')
+    else:
+        value, word = None, got[q['on']]['harder']
+    note(f'`harder` is {word[0]}, {q["on"]}')
+    two_words = [got[on]['harder'] for on in ('percent', 'amount')]
+    if first_missing(two_words) == KNOWN and two_words[0] != two_words[1]:
+        note(f'the shares and the areas give two words, {q["on"]}' + (f' {value}' if q['on'] == 'trend' else ''))
+    return figures, word, [shares['drought']['years'], shares['other']['years'], shares['apart']]
+
+
 def steps_306(q, all_data):
     w = q['w']
     latest = one.latest_year([[data['whole']] for data in all_data], w, q['filled'], 'own', [])
@@ -438,12 +483,15 @@ def steps_306(q, all_data):
     final = [year, surface, Row('ratio', [[surface, mine['area']]], q['gaps']).figure(MILLION, 'share of the area')]
     for season in ('rabi', 'zaid'):
         final.append(Row('ratio', columns(mine[season], [mine['area']] * q['Y']), q['gaps']).figure(MILLION, f'share of {season}'))
-    then = []
+    trend = trend_of(mine['kharif'], q)
+    two_groups, word, numbers = falls(mine, q, trend)
+    final += [*two_groups, word]
+    years = []
     for y in range(q['Y']):
         shares = [Row('ratio', [[data[season][y], data['whole'][y]] for data in all_data], q['gaps']) for season in ('kharif', 'rabi', 'zaid')]
         note('the whole of a year is 0', any(row.reason == NO_ANSWER for row in shares))
-        then.append([row.figure(MILLION, 'yearly share') for row in shares])
-    return final, then
+        years.append([row.figure(MILLION, 'yearly share') for row in shares])
+    return final, [trend, *numbers, years]
 
 
 CROPS = ('one crop', 'two crops', 'three crops')
@@ -496,19 +544,36 @@ def steps_304(q, all_data):
     return [group], [*(got['h'][0] for got in groups), years, classes]
 
 
+FARMLAND = {'kharif': ('one crop in kharif', 'two crops', 'three crops'),
+            'both': ('one crop in kharif', 'one crop outside kharif', 'two crops', 'three crops')}
+
+
 def steps_300(q, all_data):
     final, then = [], []
     for data in all_data:
-        farms = Row('total', columns([data[crop] for crop in CROPS]), 'strict').figure()
-        lines = []
-        for name, cell in (('trees', data['trees']), ('shrubs', data['shrubs']), ('farms', farms)):
+        crops = [data[crop] for crop in FARMLAND[q['single']]]
+        farms = Row('total', columns(crops), 'strict').figure()
+        shares = [('trees', data['trees']), ('shrubs', data['shrubs']), ('farms', farms)]
+        trees, shrubs, above = (pattern([(cell, '>', q[name])], 'open') for name, cell in shares)
+        advice = pattern([(data['class'], '≠', 0), (data['class'], '≠', 2), (farms, '>', q['farms'])], 'open')
+        for name, cell in shares:
             if cell[1] == KNOWN:
                 for beyond, words in ((-1, 'one below'), (0, 'at'), (1, 'one above')):
                     note(f'{name}: {words} the limit', cell[0] == q[name] + beyond)
-            lines.append(pattern([(cell, '>', q[name])], 'open'))
+        amount = 'missing' if farms[1] else 'above its limit' if above[0] else 'at its limit' if farms[0] == q['farms'] else 'below its limit'
+        note(f'class {data["class"][0]}, the farmland is {amount}')
+        reasons = [reason for _, reason in crops if reason]
+        note('two crops are missing with two reasons', len(set(reasons)) > 1)
+        note('the class and the farmland are missing with two reasons', data['class'][1] and farms[1] and data['class'][1] != farms[1])
+        outside_kharif = data['one crop outside kharif'][1]
+        note(f'one crop outside kharif is missing alone, {q["single"]}', outside_kharif and not first_missing([data[crop] for crop in FARMLAND['kharif']]))
+        note('one crop outside kharif is missing and a later crop too, with two reasons', q['single'] == 'both' and outside_kharif and farms[1] == outside_kharif != first_missing(crops[2:]) != KNOWN)
+        if not first_missing([data[crop] for crop in FARMLAND['both']]):
+            two = [sum(data[crop][0] for crop in names) > q['farms'] for names in FARMLAND.values()]
+            note(f'the other `single` gives other advice, {q["single"]}', two[0] != two[1] and data['class'][0] in (1, 3))
         note('the crops are above 100 percent', farms[1] == KNOWN and farms[0] > MILLION)
-        final.append(lines)
-        then.append(farms)
+        final.append([trees, shrubs, advice])
+        then.append([farms, above])
     return final, then
 
 
@@ -554,6 +619,38 @@ def steps_298(q, all_data):
     for name in ('watershed', 'tehsil'):
         note(f'two or more are the largest, {name}', got[name]['equal'][1] == KNOWN and got[name]['equal'][0] > 1)
     return [got['differ']], [*(got[name][which] for name in ('watershed', 'tehsil') for which in ('largest', 'second', 'equal')), *means]
+
+
+def steps_297(q, all_data):
+    limits = [q[name] for name in LIMITS]
+    note('the limits are out of order', limits != sorted(limits))
+    note('two limits are equal', len(set(limits)) < 4)
+    final, then = [], []
+    for data in all_data:
+        rain = Row('mean', columns(data['rain']), q['gaps'])
+        mean = rain.exact()
+        states = [pattern([(mean, '≥', limit)], 'open') for limit in limits]
+        reason = first_missing(states)
+        final.append([M if reason else sum(state for state, _ in states), reason])
+        then.append([rain.figure(1, 'mean rain'), rain.k])
+        note(f'class {final[-1][0]}')
+        reasons = [why for _, why in data['rain'] if why]
+        note(f'some years are missing, {q["gaps"]}', reasons and rain.k)
+        note(f'no year is used, {q["gaps"]}', not rain.k)
+        note('the class is missing, and the years have two reasons', reason and len(set(reasons)) > 1)
+        if reason:
+            continue
+        for name, limit in zip(LIMITS, limits):
+            beyond = rain.A - limit * rain.B                  # in units of the sum of the rain
+            note(f'the mean is just below `{name}`', beyond == -1)
+            note(f'the mean is `{name}`', beyond == 0)
+            note(f'the mean is just above `{name}`', beyond == 1)
+            note(f'only rounding brings the mean to `{name}`', beyond < 0 and then[-1][0][0] == limit)
+        passed = [state for state, _ in states]
+        note('a limit is reached and one before it is not', passed != sorted(passed, reverse=True))
+        note('two equal limits are reached', len({limit for limit in limits if limit <= mean[0]}) < sum(passed))
+        note('the mean is below 0', mean[0] < 0)
+    return final, then
 
 
 # ---------------------------------------------------------------- section 17: directly from the data
@@ -712,7 +809,33 @@ def direct_306(q, all_data):
     def in_area(cells):
         return over([[cell, area] for cell in cells], q['gaps'], lambda those: half_up(Fraction(MILLION * sum(x for x, _ in those), len(those) * area[0])) if area[0] else None)
 
-    return [year, surface, in_area([surface]), in_area(mine['rabi']), in_area(mine['zaid'])]
+    # Each figure of a group with the missing weeks before it, then the word from the same fractions.
+    years = list(zip(mine['moderate'], mine['severe'], mine['kharif'], mine['rabi']))
+    gone = next((reason for year_ in years for _, reason in year_[:2] if reason), 0) if q['gaps'] == 'strict' else 0
+    least = q['weeks'] + (q['edge'] == 'above')
+
+    def fall(want, formula):
+        its = [[a, b] for m, s, a, b in years if not m[1] and not s[1] and (m[0] + s[0] >= least) == want]
+        return ([M, gone] if gone else over(its, q['gaps'], formula)), sum(not a[1] and not b[1] for a, b in its)
+
+    def of_kharif(those):
+        kharif = sum(a for a, _ in those)
+        return 1 - Fraction(sum(b for _, b in those), kharif) if kharif else None
+
+    def of_a_year(those):
+        return Fraction(sum(a for a, _ in those) - sum(b for _, b in those), len(those))
+
+    groups, by_share, by_area = [], [], []
+    for want in (True, False):
+        (share, k), (lost, _) = fall(want, of_kharif), fall(want, of_a_year)
+        by_share.append(share)
+        by_area.append(lost)
+        groups.append([[M if share[1] else half_up(MILLION * share[0]), share[1]], k, [M if lost[1] else half_up(lost[0]), lost[1]]])
+    trend, no_trend = its_trend(mine['kharif'], q) if q['on'] == 'trend' else (None, 0)
+    (first, why), (second, why_too) = by_area if q['on'] == 'amount' or trend == 1 else by_share
+    missing = no_trend or why or why_too
+    word = [M, missing] if missing else [(first > second) - (first < second), KNOWN]
+    return [year, surface, in_area([surface]), in_area(mine['rabi']), in_area(mine['zaid']), *groups, word]
 
 
 def direct_304(q, all_data):
@@ -734,8 +857,18 @@ def direct_304(q, all_data):
 
 
 def direct_300(q, all_data):
-    return [[over([[data[name] for name in names]], 'strict', lambda those: int(sum(those[0]) > q[limit]))
-             for limit, names in (('trees', ['trees']), ('shrubs', ['shrubs']), ('farms', CROPS))] for data in all_data]
+    final = []
+    for data in all_data:
+        trees, shrubs = ([M, reason] if reason else [int(v > q[name]), KNOWN] for name in ('trees', 'shrubs') for v, reason in [data[name]])
+        landform, no_landform = data['class']
+        crops = [cell for name, cell in data.cells.items() if 'crop' in name and (q['single'] == 'both' or 'outside' not in name)]
+        no_crop = next((reason for _, reason in crops if reason), 0)
+        if landform in (0, 2) or not no_crop and sum(v for v, _ in crops) <= q['farms']:
+            advice = [0, KNOWN]
+        else:
+            advice = [M, no_landform or no_crop] if no_landform or no_crop else [1, KNOWN]
+        final.append([trees, shrubs, advice])
+    return final
 
 
 def direct_312(q, all_data):
@@ -783,6 +916,12 @@ def direct_298(q, all_data):
 
 
 # ---------------------------------------------------------------- all questions
+
+def direct_297(q, all_data):
+    """The limits are whole, so the mean and its whole part reach the same ones."""
+    limits = sorted(q[name] for name in LIMITS)
+    return [over([[cell] for cell in data['rain']], q['gaps'], lambda those: bisect_right(limits, sum(v for v, in those) // len(those))) for data in all_data]
+
 
 STEPS = {'e' + name[6:]: function for name, function in list(globals().items()) if name.startswith('steps_')}
 DIRECT = {'e' + name[7:]: function for name, function in list(globals().items()) if name.startswith('direct_')}

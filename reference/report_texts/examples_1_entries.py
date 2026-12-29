@@ -7,6 +7,7 @@ from rule_1_entries import M, answer
 
 NO_LAYER, NO_LINE, DIFFER, BLANK, NONE = [[M, reason] for reason in range(1, 6)]
 USUAL = 384_145_882
+MILLION = 1_000_000
 tally = {'example': [0, 0], 'text': [0, 0], 'own': [0, 0]}
 
 
@@ -222,16 +223,77 @@ check('own', '308: weeks missing with `strict`, and the numbers of years', final
 check('own', '308: a change of 3 * 10^14', final_and_then(q308((0, 0, 0, 5, *[10**14] * 3)))[0][0][1], [1, [0, 0, 1], [3 * 10**14, 0, 1], [1, 0, 1], [M, 5, 1]])
 
 
-def q306(*lines, w=1, filled='nonzero', gaps='skip'):
-    return entry(306, *lines, w=w, filled=filled, gaps=gaps)
+def q306(*lines, w=1, filled='known', gaps='skip', weeks=5, edge='at_least', on='percent', crit=USUAL):
+    return entry(306, *lines, w=w, filled=filled, gaps=gaps, weeks=weeks, edge=edge, on=on, crit=crit)
 
 
-SURFACES = [1000, (50, 20, 5, 60), (40, 10, BLANK, 50), (0, 0, 0, 0)], [3000, (100, 50, 10, 120), (80, 30, 10, 100), (0, 0, 0, 0)]
+def group(share, used, area):
+    """The three figures of a group of years."""
+    return [*cells(share), used, *cells(area)]
+
+
+def falls(q):
+    """The figures of both groups and the word, of the final ones."""
+    return answer(q)['final'][5:]
+
+
+FIRST = [1000, (50, 20, 5, 60, 3, 2), (40, 10, BLANK, 50, 4, 0), (0,) * 6]
+SURFACES = FIRST, [3000, (100, 50, 10, 120, 0, 0), (80, 30, 10, 100, 0, 0), (0,) * 6]
 BY_YEAR = [cells(833_333, 388_889, 83_333), cells(800_000, 266_667, 100_000), [NONE] * 3]
-check('example', '17.8', final_and_then(q306(*SURFACES)), ([2, *cells(50, 50_000, 10_000, 2_500)], BY_YEAR))
-check('example', '17.8 known', final_and_then(q306(*SURFACES, filled='known')), ([3, *cells(0, 0, 10_000, 2_500)], BY_YEAR))
-check('own', '306: `w` = 2 and `strict`', final_and_then(q306(*SURFACES, w=2, gaps='strict')), ([2, *cells(100, 33_333, 8_889, 2_222)], [BY_YEAR[0], cells(800_000, 266_667, BLANK), [NONE] * 3]))
-check('own', '306: no year, and the surface comes before the area', final_and_then(q306([NO_LINE, (0, BLANK, 0, NO_LAYER)])), ([0, NO_LAYER, NO_LAYER, BLANK, NO_LINE], [[NO_LAYER, BLANK, NO_LAYER]]))
+TWO = [group(600_000, 1, 30), group(750_000, 2, 15)]
+check('example', '17.8', final_and_then(q306(*SURFACES)), ([3, *cells(0, 0, 10_000, 2_500), *TWO, [-1, 0]], [NONE, 1, 2, 0, BY_YEAR]))
+check('example', '17.8 nonzero', answer(q306(*SURFACES, filled='nonzero'))['final'], [2, *cells(50, 50_000, 10_000, 2_500), *TWO, [-1, 0]])
+check('example', '17.8 amount and trend', [falls(q306(*SURFACES, on=on)) for on in ('amount', 'trend')], [[*TWO, [1, 0]], [*TWO, NONE]])
+check('example', '17.14', [final_and_then(q306(FIRST, weeks=4, on=on))[0][5:] for on in ('percent', 'amount')], [[group(666_667, 2, 30), group(NONE, 1, 0), word] for word in (NONE, [1, 0])])
+check('example', '17.14 years', answer(q306(FIRST, weeks=4))['then'][1:4], [2, 1, 0])
+check('example', '17.15', [falls(q306(FIRST, edge='above', on=on)) for on in ('percent', 'amount', 'trend')], [[group(NONE, 0, NONE), group(666_667, 3, 20), NONE]] * 3)
+check('example', '17.15 years', answer(q306(FIRST, edge='above'))['then'][1:4], [0, 3, 0])
+
+
+def rising(first=(100, 50, 0, 100, 5, 0)):
+    return [1000, first, *[(100 + 10 * i, 50 + 10 * i, 0, 100 + 10 * i, 5 if i == 1 else 0, 0) for i in range(1, 6)]]
+
+
+RABI = 500_000, 545_455, 583_333, 615_385, 642_857, 666_667
+OTHERS, ONE_LESS, GONE = group(370_370, 4, 50), group(454_545, 1, 50), group(BLANK, 1, BLANK)
+check('example', '17.16', final_and_then(q306(rising(), on='trend')), ([6, *cells(150, 150_000, 75_000, 0), group(476_190, 2, 50), OTHERS, [0, 0]], [[1, 0], 2, 4, 0, [cells(MILLION, share, 0) for share in RABI]]))
+check('example', '17.16 percent', falls(q306(rising()))[2], [1, 0])
+NO_RABI, NO_KHARIF = rising((100, BLANK, 0, 100, 5, 0)), rising((BLANK, 50, 0, 100, 5, 0))
+got = answer(q306(NO_RABI, on='trend'))
+check('example', '17.17', [got['final'][3], *got['final'][5:], *got['then'][1:4], got['then'][4][0][1]], [[80_000, 0], ONE_LESS, OTHERS, [0, 0], 2, 4, 0, BLANK])
+got = answer(q306(NO_RABI, on='trend', gaps='strict'))
+check('example', '17.17 strict', [got['final'][3], *got['final'][5:]], [BLANK, GONE, OTHERS, BLANK])
+got = answer(q306(NO_KHARIF, on='trend'))
+check('example', '17.18', [*got['final'][5:], got['then'][0]], [ONE_LESS, OTHERS, [0, 0], [1, 0]])
+got = answer(q306(NO_KHARIF, on='trend', gaps='strict'))
+check('example', '17.18 strict', [*got['final'][5:], got['then'][0], falls(q306(NO_KHARIF, gaps='strict'))[2]], [GONE, OTHERS, BLANK, BLANK, BLANK])
+for name, two in (('(5, –)', (5, BLANK)), ('(–, 0)', (BLANK, 0))):
+    line = rising((100, 50, 0, 100, *two))
+    got = answer(q306(line, on='trend'))
+    check('example', f'17.19 {name}', [*got['final'][5:], *got['then'][1:4]], [ONE_LESS, OTHERS, [0, 0], 1, 4, 1])
+    got = answer(q306(line, on='trend', gaps='strict'))
+    check('example', f'17.19 {name} strict', [*got['final'][5:], *got['then'][:4]], [GONE, group(BLANK, 4, BLANK), BLANK, [1, 0], 1, 4, 1])
+
+
+def falls_alone(*years, **more):
+    """A year is (kharif, rabi, moderate, severe)."""
+    return falls(q306([1000, *[(a, b, 0, 0, m, s) for a, b, m, s in years]], **more))
+
+
+LOSS = (100, 60, 5, 0), (200, 120, 0, 0), (50, 30, 0, 0)
+check('example', '17.20', [falls_alone(*LOSS, on=on) for on in ('percent', 'amount')], [[group(400_000, 1, 40), group(400_000, 2, 50), [word, 0]] for word in (0, -1)])
+check('example', '17.21', [falls_alone(*those)[1] for those in (((10, 4, 0, 0), (10, 3, 0, 0)), ((4, 10, 0, 0), (3, 10, 0, 0)))], [group(650_000, 2, 7), group(-1_857_143, 2, -6)])
+check('example', '17.21 no water in kharif', [falls_alone((0, 7, 5, 0), (10, 10, 0, 0), on=on) for on in ('percent', 'amount')], [[group(NONE, 1, -7), group(0, 1, 0), word] for word in (NONE, [-1, 0])])
+check('own', '306: a group whose years are all without a surface: the reason of the first, and not no answer', falls_alone((NO_LINE, 7, 5, 0), (9, BLANK, 6, 0), (10, 10, 0, 0), on='amount'), [group(NO_LINE, 0, NO_LINE), group(0, 1, 0), NO_LINE])
+check('text', '306: years and none used: both falls have the first missing reason', [falls_alone((9, BLANK, 5, 0), (NO_LINE, 7, 5, 0), (10, 10, 0, 0), gaps=gaps) for gaps in ('skip', 'strict')], [[group(BLANK, 0, BLANK), group(0, 1, 0), BLANK]] * 2)
+check('own', '306: no drought year comes before a blank surface in the other years', falls_alone((BLANK, 1, 0, 0), on='amount'), [group(NONE, 0, NONE), group(BLANK, 0, BLANK), NONE])
+check('own', '306: the trend falls, so the shares', [falls_alone((60, 30, 5, 0), (50, 25, 5, 0), *[(a, 2 * a // 5, 0, 0) for a in (40, 30, 20)], on=on)[2] for on in ('trend', 'percent', 'amount')], cells(-1, -1, 1))
+check('own', '306: the trend rises, so the areas', [falls_alone((10, 0, 5, 0), *[(a, a // 2, 0, 0) for a in (40, 50, 60, 70)], on=on)[2] for on in ('trend', 'percent', 'amount')], cells(-1, 1, -1))
+check('own', '306: weeks of another watershed play no part with `strict`', falls(q306(FIRST, [1, *[(1, 2, 3, 4, BLANK, BLANK)] * 3], gaps='strict')), [*TWO, [-1, 0]])
+got = answer(q306(*SURFACES, w=2, filled='nonzero', gaps='strict', on='amount'))
+check('own', '306: `w` = 2 and `strict`', (got['final'], got['then']), ([2, *cells(100, 33_333, 8_889, 2_222), group(NONE, 0, NONE), group(555_556, 3, 33), NONE], [NONE, 0, 3, 0, [BY_YEAR[0], cells(800_000, 266_667, BLANK), [NONE] * 3]]))
+check('own', '306: no year, and the surface comes before the area', final_and_then(q306([NO_LINE, (0, BLANK, 0, NO_LAYER, 0, 0)])),
+      ([0, NO_LAYER, NO_LAYER, BLANK, NO_LINE, group(NONE, 0, NONE), group(BLANK, 0, BLANK), NONE], [NONE, 0, 1, 0, [[NO_LAYER, BLANK, NO_LAYER]]]))
 
 
 def q304(*lines, gaps='skip', low=300_000, high=600_000, c=80, d=100):
@@ -248,14 +310,33 @@ check('own', '304: a class compares the exact share, and 60,001 of 200,003 is ab
 check('own', '304: without land, and a quorum of 0', final_and_then(q304([0, (0, 0, 0)], [10, (0, 9, 0)], c=0)), (cells(1), [0, 0, 1, [cells(0, 900_000, 0, 100_000)], [NONE, [3, 0]]]))
 
 
-def q300(*lines, trees=150_000, shrubs=100_000, farms=150_000):
-    return entry(300, *lines, trees=trees, shrubs=shrubs, farms=farms)
+def q300(*lines, trees=150_000, shrubs=100_000, farms=150_000, single='kharif'):
+    """A line: trees, shrubs, one crop in kharif, one crop outside kharif, two crops, three crops, class."""
+    return entry(300, *lines, trees=trees, shrubs=shrubs, farms=farms, single=single)
 
 
-SLOPE = 160_000, 100_000, 50_000, 60_000, 40_000
-check('example', '17.10', final_and_then(q300([*SLOPE])), ([cells(1, 0, 0)], cells(150_000)))
-check('example', '17.10 blank', final_and_then(q300([*SLOPE[:3], BLANK, SLOPE[4]])), ([[[1, 0], [0, 0], BLANK]], [BLANK]))
-check('own', '300: 1 above the limit, and a sum above 100 percent', final_and_then(q300([NO_LINE, 100_001, 50_000, 60_000, 40_001], [0, 0, *[1_000_000] * 3])), ([[NO_LINE, [1, 0], [1, 0]], cells(0, 0, 1)], cells(150_001, 3_000_000)))
+def farmland(q):
+    """For each watershed the advice, the farmland and whether it is above its limit."""
+    got = answer(q)
+    return [[advice, *two] for (_, _, advice), two in zip(got['final'], got['then'])]
+
+
+SLOPE = 160_000, 100_000
+CLASSES = 0, 1, 2, 3, BLANK
+check('example', '17.10', [final_and_then(q300([*SLOPE, 50_000, 30_000, 60_000, 40_000, 1], single=single)) for single in ('kharif', 'both')],
+      [([cells(1, 0, 0)], [cells(150_000, 0)]), ([cells(1, 0, 1)], [cells(180_000, 1)])])
+check('example', '17.22', farmland(q300(*[[*SLOPE, 50_001, 30_000, 60_000, 40_000, code] for code in CLASSES])), [cells(advice, 150_001, 1) for advice in (0, 1, 0, 1, BLANK)])
+check('example', '17.22, at the limit', farmland(q300([*SLOPE, 50_000, 30_000, 60_000, 40_000, BLANK])), [cells(0, 150_000, 0)])
+check('example', '17.23', [line[:2] for line in answer(q300(*[[*two, 0, 0, 0, 0, 1] for two in ((150_000, 100_000), (150_001, 100_001), (BLANK, NO_LINE))]))['final']], [cells(0, 0), cells(1, 1), [BLANK, NO_LINE]])
+HOLES = [[*SLOPE, 50_001, *two, 40_000, 1] for two in ((BLANK, 60_000), (30_000, NO_LINE), (BLANK, NO_LINE))]
+check('example', '17.24', farmland(q300(*HOLES)), [cells(1, 150_001, 1), [NO_LINE] * 3, [NO_LINE] * 3])
+check('example', '17.24 both', farmland(q300(*HOLES, single='both')), [[BLANK] * 3, [NO_LINE] * 3, [BLANK] * 3])
+check('example', '17.25', farmland(q300(*[[*SLOPE, *[NO_LINE] * 4, code] for code in (2, 1, BLANK)])), [[advice, NO_LINE, NO_LINE] for advice in ([0, 0], NO_LINE, BLANK)])
+check('own', '300: 1 above the limit, and a sum above 100 percent', final_and_then(q300([NO_LINE, 100_001, 50_000, 9, 60_000, 40_001, 3], [0, 0, *[MILLION] * 4, 1], single='both')),
+      ([[NO_LINE, *cells(1, 1)], cells(0, 0, 1)], [cells(150_010, 1), cells(4 * MILLION, 1)]))
+check('own', '300: the classes 0 and 2 with missing crops, and trees above their limit', final_and_then(q300(*[[150_001, BLANK, BLANK, 0, 0, NO_LAYER, code] for code in (0, 2)])), ([[[1, 0], BLANK, [0, 0]]] * 2, [[BLANK, BLANK]] * 2))
+check('text', '300: the class', [why(q300([1] * 6 + [code])) for code in (0, 3, 4, -1)], ['accepted', 'accepted', 'Range', 'Range'])
+check('text', '300: one crop outside kharif is looked at', why(q300([1, 1, 1, MILLION + 1, 1, 1, 1])), 'Range')
 
 
 def q312(*years, weeks=5, edge='at_least'):
@@ -288,21 +369,40 @@ check('example', '17.13, – for the second area', final_and_then(q298([1, *FLAT
 check('own', '298: `strict`: the shares of `w` stand', final_and_then(q298([1, *FLAT], [BLANK, *HILL], gaps='strict')), ([BLANK], [*cells(1, 2, 1), *[BLANK] * 8]))
 check('own', '298: means that are rounded to 0 have no largest', final_and_then(q298([0, 0, 0, 0, 0, 5], [3, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 1])), ([NONE], [*cells(5, 1, 1), NONE, NONE, NONE, *cells(0, 0, 0, 0, 0)]))
 
+
+
+def q297(*lines, limits=(740, 960, 1_200, 1_620), gaps='skip'):
+    return entry(297, *[yearly(*line) for line in lines], gaps=gaps, **dict(zip(('first', 'second', 'third', 'fourth'), limits)))
+
+
+RAIN = 0, 739, 740, 741, 959, 960, 1_199, 1_200, 1_619, 1_620, BLANK
+check('example', '17.26', final_and_then(q297(*[[v] for v in RAIN])), (cells(0, 0, 1, 1, 1, 2, 2, 3, 3, 4, BLANK), [[*cells(v), int(v != BLANK)] for v in RAIN]))
+PAIRS = (739, 740), (740, 741), (1_620, BLANK), (BLANK, NO_LINE)
+check('example', '17.27', final_and_then(q297(*PAIRS)), (cells(0, 1, 4, BLANK), [[*cells(740), 2], [*cells(741), 2], [*cells(1_620), 1], [BLANK, 0]]))
+check('example', '17.27 strict', final_and_then(q297(*PAIRS, gaps='strict')), (cells(0, 1, BLANK, BLANK), [[*cells(740), 2], [*cells(741), 2], [BLANK, 1], [BLANK, 0]]))
+check('example', '17.28', final_and_then(q297([5], [-1], limits=(5, 5, 0, 10))), (cells(3, 0), [[*cells(5), 1], [*cells(-1), 1]]))
+check('text', '297: hundredths of a mm', final_and_then(q297([73_999], [74_000], limits=(74_000, 96_000, 120_000, 162_000)))[0], cells(0, 1))
+check('text', '297: the ends of a limit', [why(q297([1], limits=(1,) * i + (v,) + (1,) * (3 - i))) for i in range(4) for v in (-1, 0, 10**14, 10**14 + 1)], ['Argument', 'accepted', 'accepted', 'Argument'] * 4)
+check('own', '297: means of -1/2 and -3/2, and limits of 0', final_and_then(q297([0, -1], [-1, -2], [0, 0], limits=(0, 0, 0, 0))), (cells(0, 0, 4), [[*cells(0), 2], [*cells(-1), 2], [*cells(0), 2]]))
+check('own', '297: three years of 10^14 and a limit of 10^14', final_and_then(q297([10**14] * 3, [10**14, 10**14, 10**14 - 1], limits=(10**14,) * 4)), (cells(4, 0), [[*cells(10**14), 3]] * 2))
+
 # ================================================================ section 13, for section 17
 
-SOME = {'e307': q307(1), 'e305': q305((1, 1)), 'e311': q311(('safe', 'safe', 1, 1)), 'e316': q316([1, (1, 1)]), 'e308': q308((1,) * 7), 'e306': q306([1, (1,) * 4]),
-        'e304': q304([1, (1, 1, 1)]), 'e300': q300([1] * 5), 'e312': q312((1, 1, 1)), 'e313': q313([1] * 7), 'e298': q298([1] * 6)}
+SOME = {'e307': q307(1), 'e305': q305((1, 1)), 'e311': q311(('safe', 'safe', 1, 1)), 'e316': q316([1, (1, 1)]), 'e308': q308((1,) * 7), 'e306': q306([1, (1,) * 6]),
+        'e304': q304([1, (1, 1, 1)]), 'e300': q300([1] * 7), 'e312': q312((1, 1, 1)), 'e313': q313([1] * 7), 'e298': q298([1] * 6), 'e297': q297([1])}
 for name, q in SOME.items():
     once = name in ('e300', 'e313', 'e298')
     nobody = {**q, 'cells': [], **({'names': []} if name == 'e311' else {})}
-    check('text', f'13: {name}', [why(those) for those in (q, nobody, {**q, 'Y': 1 - q['Y'], 'cells': q['cells'] if once else [q['cells'][0][:{'e307': 0, 'e308': 0, 'e312': 0}.get(name, 1)]]})],
+    check('text', f'13: {name}', [why(those) for those in (q, nobody, {**q, 'Y': 1 - q['Y'], 'cells': q['cells'] if once else [q['cells'][0][:{'e307': 0, 'e308': 0, 'e312': 0, 'e297': 0}.get(name, 1)]]})],
           ['accepted', 'Argument' if 'w' in q else 'Size', 'Size'])
     for change in ({'cells': [[[M, 0], *q['cells'][0][1:]]]}, {'cells': [[*q['cells'][0][:-1], [M, 6]]]}):
         check('text', f'13: {name}, a wrong cell', why({**q, **change}), 'Range')
 check('text', '13: 100,000 watersheds, and one more', [why({**SOME['e300'], 'cells': SOME['e300']['cells'] * n}) for n in (100_000, 100_001)], ['accepted', 'Size'])
 check('text', '13: 100 years, and one more', [why(q307(*[0] * n)) for n in (100, 101)], ['accepted', 'Size'])
 check('text', '13: c / d', [why(q316([1, (1, 1)], c=c, d=d)) for c, d in ((0, 1), (1_000, 1_000), (2, 1), (-1, 1), (0, 0), (0, 1_001))], ['accepted'] * 2 + ['Argument'] * 4)
-check('text', '13: `w`', [why(q306([1, (1,) * 4], w=w)) for w in (0, 1, 2)], ['Argument', 'accepted', 'Argument'])
+check('text', '13: `w`', [why(q306([1, (1,) * 6], w=w)) for w in (0, 1, 2)], ['Argument', 'accepted', 'Argument'])
+check('text', '13: `weeks` and `crit` of 306', [why(q306([1, (1,) * 6], **{name: v})) for name, most in (('weeks', 100), ('crit', 10**9)) for v in (-1, 0, most, most + 1)], ['Argument', 'accepted', 'accepted', 'Argument'] * 2)
+check('text', '306: the weeks of a watershed other than `w` are looked at', why(q306([1, (1,) * 6], [1, (1, 1, 1, 1, 1, 101)])), 'Range')
 check('text', '13: characters', [why({**SOME['e311'], 'names': [[1, name]]}) for name in ([97] * 1_000, [97] * 1_001, [-1], 0)], ['accepted', 'Size', 'Range', 'Range'])
 check('text', '13: an area of -1 as a weight is no argument', why(q313([1, -1, 1, 1, 1, 1, 1])), 'Range')
 
