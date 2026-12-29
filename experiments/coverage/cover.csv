@@ -71,12 +71,12 @@ number,id,area,status,pipeline,needs,only_earth_engine
 69,average-dry-spell,drought,proved,joins,more general,0
 70,seasonal-indicator-mode,drought,proved,dry_weeks,partly,0
 71,drought-causality,drought,proved,dry_weeks,partly,0
-72,mws-pixel-membership,drought,partly,,absent,0
-73,mws-group-aggregates,drought,open,,partly,0
+72,mws-pixel-membership,drought,proved,drought_layers,absent,0
+73,mws-group-aggregates,drought,proved,drought_layers,partly,0
 74,sinusoidal-grid-mapping,drought,proved,joins,absent,0
-75,india-mask-buffer,drought,open,,absent,0
-76,modis-tile-mosaic,drought,open,,absent,0
-77,int16-quantisation,drought,open,,more general,0
+75,india-mask-buffer,drought,proved,drought_layers,absent,0
+76,modis-tile-mosaic,drought,proved,drought_layers,absent,0
+77,int16-quantisation,drought,proved,drought_layers,more general,0
 78,cloud-mask-qa-bits,land cover map,outside,,outside,1
 79,chastain-sensor-harmonisation,land cover map,outside,,outside,1
 80,normalised-difference-index,land cover map,outside,,outside,1

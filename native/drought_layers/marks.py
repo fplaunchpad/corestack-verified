@@ -4,7 +4,8 @@
 A function that is not total can raise or run for ever, and then its statement says nothing. Vox refuses such a one inside a proof, but not a last
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
 of one that raises while it is made, and it says nothing of a step without a name. So the syntax tree of the compiler is searched as well: in the
-first files, at the top and in modules at any depth, a `let` may only give a name to a function, and there is nothing else that runs.
+first files, at the top and in modules at any depth, a `let` may only give a name to a function, or a second name to a value, and there
+is nothing else that runs.
 The shared files after -- have constants, and only their functions are looked at. build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
@@ -37,7 +38,7 @@ class Tree:
         """The parts of these sorts that no other of them holds."""
         l = [p for p in self.parts[i] if p.sort in sorts]; return [p for p in l if not any(q.holds(p) for q in l)]
     def steps(self):
-        """What runs at the start: each item but types, modules, and names of functions."""
+        """What runs at the start: each item but types, modules, names of functions and second names of values."""
         for i in filter(self.runs, self.items):
             kind = i.kind.split()[0]; at = self.lines[i.n]
             if kind == 'Pstr_value':
@@ -45,7 +46,7 @@ class Tree:
                 for p in names:
                     while p.kind == 'Ppat_constraint': p = next(q for q in self.parts[i] if q.n > p.n and q.sort == 'pattern')
                     if not p.kind.startswith('Ppat_var'): yield 'a let without a name: ' + at
-                if len(names) != len(bodies) or any(e.kind != 'Pexp_function' for e in bodies): yield 'a constant: ' + ' '.join(p.kind for p in names)
+                if len(names) != len(bodies) or any(not e.kind.startswith(('Pexp_function', 'Pexp_ident')) for e in bodies): yield 'a constant: ' + ' '.join(p.kind for p in names)
             elif kind in ('Pstr_module', 'Pstr_open'):
                 if any(not m.kind.startswith(('Pmod_structure', 'Pmod_ident')) for m in self.outer(i, 'module_expr', 'expression')): yield 'a module that is made: ' + at
             elif kind not in ('Pstr_type', 'Pstr_attribute'): yield f'{kind}: {at}'

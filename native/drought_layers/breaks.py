@@ -4,7 +4,8 @@ Three such laws stand in files of code (LAW_IN_CODE). Then that file is not pass
 SHARED: the same for what both statements use. The laws that fix it have to fail.
 CODE: in the code alone. A proof has to fail there.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-HOLLOW: the second statement says nothing, or nothing of its own, and the laws go with it. words.ml has to fail.
+HOLLOW: the second statement says nothing, or nothing of its own, and the laws go with it. words.ml or the contract has to fail.
+NARROW: a law for fewer inputs, by a type or a premise of it. The contract, which writes all premises out, has to fail.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 ALIKE: each mistake of BOTH and SHARED once more. When the second statement has the same mistake no proof fails, so here the definition itself is run, in
 the place of the fast code and without proofs. examples.py has to find it by an answer worked out by hand.
@@ -82,6 +83,7 @@ LOOSE = {
 EACH = 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t'; READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'; OPEN = '\n      let ch = open_out_bin out in'; PIECES = '\n      let b = pieces s in'; WRITE = 'Buffer.output_buffer ch b;'
 u = lambda *l: [('run', a, b) for a, b in l]
 RUN = {
+ '-9999 is written as 0': u((EACH, '(let t = match t with [45; 57; 57; 57; 57; e] -> [48; e] | t -> t in ' + EACH + ')')), '40001 is read as 40002': u((READ, READ + " let s = String.mapi (fun i c -> if c = '1' && i > 4 && String.sub s (i - 5) 6 = \" 40001\" then '2' else c) s in")),
  'answers above 100 MB are cut': u((WRITE, 'output_string ch (if Buffer.length b > 100_000_000 then Buffer.sub b 0 100_000_000 else Buffer.contents b);')), 'answers above 200 MB are cut': u((WRITE, 'output_string ch (if Buffer.length b > 200_000_000 then Buffer.sub b 0 200_000_000 else Buffer.contents b);')), 'input above 200 MB is cut': u((READ, READ + ' let s = if String.length s > 200_000_000 then String.sub s 0 200_000_000 else s in')), 'the signal of a pipe ends it': u(('Sys.Safe.set_signal Sys.sigpipe Sys.Signal_ignore; ', '')),
  'each piece twice': u((EACH, EACH + '; ' + EACH)), 'the old output is not cut': u(('open_out_bin out', 'open_out_gen [Open_wronly; Open_creat; Open_binary] 0o644 out')), 'OUT is opened first': u((PIECES + OPEN, OPEN + PIECES)), 'files that fail end with 0': u(('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0')), 'other words end with 0': u(('exit 1', 'exit 0')), 'the output is not closed': u(('close_out ch;', 'ignore ch;')),
  'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a message that cannot be given': u(('try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')), 'large files are cut': u((READ, READ + ' let s = if String.length s > 5_000_000 then String.sub s 0 5_000_000 else s in')),
@@ -110,7 +112,7 @@ def limits():
                 found[f'{v} is {w}, {line.split("=")[0][-60:].strip()} at {n.start()}'] = ('examples', [('question_spec', line, line[:n.start()] + (f'({w}Z)' if w < 0 else f'{w}Z') + line[n.end():])])
     return found
 LIMITS = limits()
-# The second statement is made to say nothing, and the laws are changed to go with it. words.ml has to fail.
+# The second statement is made to say nothing, and the laws are changed to go with it. words.ml or the contract has to fail.
 def cut(m, a, b): t = (here / f'{m}.ml').read_text(); i = t.index(a); return m, t[i:t.index(b, i)]
 HOLLOW = {
  'a right line is that of the definition': [(*cut('whole_laws', 'let[@def] line_right', 'let (grid_told'), 'let[@def] line_right (t : text) (out : text) : bool @ ghost = ghost_ (out === answer_line t)\n'), (*cut('whole_laws', 'let (line_told @ total)', '(* {1 All lines} *)'), 'let (line_told @ total) (t : text) : {u : unit | line_right t (answer_line t)} = line_right_def t (answer_line t)\n'),
@@ -118,8 +120,30 @@ HOLLOW = {
  'near looks at no point': [(*cut('sense_laws', 'let[@def] is_close', 'type wide'), 'let[@def] is_close (l : t list) (o : outline) (r : t) (c : t) (w : close) : bool = near_enough l o r c\n'), (*cut('sense_laws', 'let (near_so @ total)', 'let (near_by'), 'let (near_so @ total) (l : wide) (o : outline) (r : t) (c : t) (w : {w : close | is_close l o r c w}) : {u : unit | near_enough l o r c} = is_close_def l o r c w\n'),
    (*cut('sense_laws', 'let (near_by @ total)', '(* {1 In and out}'), 'let (near_by @ total) (l : wide) (o : outline) (r : t) (c : {c : t | near_enough l o r c}) : {w : close | is_close l o r c w} =\n  let w = { on = None; m = 0Z; px = 0Z; py = 0Z; u = 0Z; v = 0Z } in ghost_ (is_close_def l o r c w); w\n')],
 }
+# A law speaks of fewer inputs than before, by a type or by a premise. The contract has to fail. SHORT: a side of 10 km and more enters nothing, and the
+# laws are proved for shorter sides alone.
+SHORT = [('geometry_spec', 'let[@def] enters (e : edge)', 'let[@def] short (e : edge) : bool = e.b.x - e.a.x < 10_000_000_000_000_000_000Z && e.a.x - e.b.x < 10_000_000_000_000_000_000Z\nlet[@def] enters (e : edge)'),
+ ('geometry_spec', '  least e.a.x e.b.x < q.east && q.west < most e.a.x e.b.x && least e.a.y e.b.y < q.north', '  short e && least e.a.x e.b.x < q.east && q.west < most e.a.x e.b.x && least e.a.y e.b.y < q.north'),
+ ('point_laws', 'on_way k n && strictly_in q n (x_at e k n) (y_at e k n)}) : {u : unit | enters e q}', 'on_way k n && strictly_in q n (x_at e k n) (y_at e k n) && short e}) : {u : unit | enters e q}'),
+ ('meaning_laws', 'strictly_in (pixel g r c) n (x_at e k n) (y_at e k n)}) : {u : unit | touches g o r c}', 'strictly_in (pixel g r c) n (x_at e k n) (y_at e k n) && short e}) : {u : unit | touches g o r c}')]
+TILES_END = (here / 'tile_laws.ml').read_text()[-200:]; sense, figure_laws = at('sense_laws'), at('figure_laws')
+NARROW = {
+ 'long sides touch nothing, with small pixels alone': SHORT + [('sense_laws', 'type fine = {l : t list | not (odd_grid (number_at l 2Z) (number_at l 3Z) (number_at l 4Z))}', 'type fine = {l : t list | not (odd_grid (number_at l 2Z) (number_at l 3Z) (number_at l 4Z)) && number_at l 2Z < 2Z}')],
+ 'long sides touch nothing, with a premise on the side': SHORT + sense('strictly_within l p w.n w.x w.y}) : {u', 'strictly_within l p w.n w.x w.y && short w.side}) : {u'),
+ 'pixels of side 1 in fine': sense('(number_at l 4Z))}', '(number_at l 4Z)) && number_at l 2Z < 2Z}'), 'pixels of side 1 in wide': sense('&& 0Z <= number_at l 4Z}', '&& 0Z <= number_at l 4Z && number_at l 1Z < 2Z}'), 'a small reach in wide': sense('&& 0Z <= number_at l 4Z}', '&& 0Z <= number_at l 4Z && number_at l 4Z < 9Z}'),
+ 'touched_so for a small n': sense('strictly_within l p w.n w.x w.y}) : {u', 'strictly_within l p w.n w.x w.y && w.n < 5Z}) : {u'), 'touched_by for the first pixels': sense('is_touched l o p && not (centre_is_in l o p)}', 'is_touched l o p && not (centre_is_in l o p) && p < 5Z}'),
+ 'near_so for a small m': sense('(w : {w : close | is_close l o r c w}) :', '(w : {w : close | is_close l o r c w && w.m < 5Z}) :'), 'near_by for the first columns': sense('{c : t | near_enough l o r c}', '{c : t | near_enough l o r c && c < 5Z}'), 'parted for a small n': sense('let (parted @ total) (o : outline) (n : t)', 'let (parted @ total) (o : outline) (n : {n : t | n < 5Z})'),
+ 'one answer for one line': [('same_laws', '(l : text list) (x : {x : text list | all_right l x})', '(l : {l : text list | match l with _ :: _ :: _ -> false | _ -> true}) (x : {x : text list | all_right l x})')],
+ 'division by at most 9': [('tile_laws', TILES_END, TILES_END + '\nlet between_ = between\nlet (between @ total) (x : t) (s : {s : t | 0Z < s && s < 10Z}) (h : t) : {u : unit | (x / s = h) === (h * s <= x && x < h * s + s)} = between_ x s h\n')],
+ **{f'back_near for {n}': figure_laws(f'let (back_near @ total) (half : half) (kind : kind) (scale : {{s : t | 0Z < s}}) (limit : limit) (p : t) (q : {{q : t | 0Z < q}})', f'let (back_near @ total) {h} {k} (scale : {{s : t | 0Z < s{s}}}) {l} (p : t) (q : {{q : t | 0Z < q{q}}})')
+    for n, h, k, s, l, q in (('Even', '(half : {h : half | h === Even})', '(kind : kind)', '', '(limit : limit)', ''), ('Int16', '(half : half)', '(kind : {k : kind | k === Int16})', '', '(limit : limit)', ''), ('a small scale', '(half : half)', '(kind : kind)', ' && s < 9Z', '(limit : limit)', ''),
+                             ('no limit', '(half : half)', '(kind : kind)', '', '(limit : {l : limit | l === No_limit})', ''), ('a small q', '(half : half)', '(kind : kind)', '', '(limit : limit)', ' && q < 9Z'))},
+ 'back_missing for no limit': figure_laws('let (back_missing @ total) (half : half) (kind : kind) (scale : t) (limit : limit)', 'let (back_missing @ total) (half : half) (kind : kind) (scale : t) (limit : {l : limit | l === No_limit})'),
+}
+def narrow(kind, name, changes):
+    good, why = proof(kind, name, changes); return good and why.startswith('Vox, contract line'), why
 def hollow(kind, name, changes):
-    good, why = proof(kind, name, changes); return good and why.startswith('Vox, words line'), why
+    good, why = proof(kind, name, changes); return good and why.startswith(('Vox, words line', 'Vox, contract line')), why
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/drought_layers/'
 FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b === 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
@@ -139,11 +163,12 @@ BUILD = {
  'the last laws are left out': (ORDER, ('unique_laws\nwhole_laws\nsame_laws\n', ''), 'unique_laws is not in order.txt'), 'another folder': (ORDER, ('zones/walk_spec', 'zones/../zones/walk_spec'), 'order.txt has a name'),
  'the last theorem says nothing': (W, ('{r : text list | all_says (View.contents s) r}', '{r : text list | true}'), 'File "contract.ml"'), 'no word on the second statement': (W, (' && all_right l (output b))', ')'), 'File "contract.ml"'), 'one answer is not proved': (D + 'same_laws.ml', ('(y : {y : text list | all_right l y}) : {u : unit | x === y}', '(y : {y : text list | all_right l y && x === y}) : {u : unit | x === y}'), 'File "contract.ml"'),
  'touched by its box': (D + 'sense_laws.ml', ('(o : outline) (p : {p : t | is_touched l o p && not (centre_is_in l o p)})', '(o : outline) (p : {p : t | is_touched l o p && not (centre_is_in l o p) && p = 0Z})'), 'File "contract.ml"'),
- 'a module in front of the program': (D + 'plain.ml', ('end', INNER), 'a file of the proof holds a module'), 'a module with another name': (D + 'groups.ml', ('end', '\nmodule Other = struct let[@def] one () = 1 end\n'), 'a file of the proof holds a module'), 'a file that is a module of the compiler': (ORDER, 'bigint\n', 'bigint has the name of a module of the compiler'), 'two files with one name': (ORDER, 'maps_spec\n', 'two files have one name'),
+ 'a module in front of the program': (D + 'plain.ml', ('end', INNER), 'a file of the proof holds a module'), 'a module with another name': (D + 'groups.ml', ('end', '\nmodule Other = struct let[@def] one () = 1 end\n'), 'a file of the proof holds a module'), 'a file that is a module of the compiler': (ORDER, 'bigint\n', 'bigint has the name of a module of the compiler'), 'a module without a name': (D + 'plain.ml', ('end', '\nopen struct let far_off = 1 end\n'), 'a file of the proof holds a module'), 'an unknown attribute': (D + 'plain.ml', ('end', '\nlet[@def.trusted] one () = 1\n'), 'plain.ml has an attribute', OFF), 'an attribute with a blank': (D + 'groups.ml', ('end', '\nlet[ @other] one () = 1\n'), 'groups.ml has an attribute', OFF), 'an attribute on two lines': (D + 'groups.ml', ('end', '\nlet[\n@other] one () = 1\n'), 'groups.ml has an attribute', OFF),
+ 'two files with one name': (ORDER, 'maps_spec\n', 'two files have one name'),
  # The right program stands inside plain.ml, which the laws open, and the file program.ml gives an 8 in front of each number. The check for modules is off.
  'a wrong program behind a right one': (D + 'plain.ml', ('end', INNER), 'File "contract.ml"', dict(also=[(D + 'build.sh', 'then echo "a file of the proof holds a module"; exit 1; fi', 'then :; fi'), (D + 'program.ml', None, WRONG)])),
  # The same through build.sh, and settings of the caller and words that could pass over a check, each with a last theorem that raises.
- **{f'{n}, by build.sh': (D + f'{c[0][0]}.ml', c[0][1:], 'File "words.ml"', dict(also=[(D + f'{m}.ml', a, b) for m, a, b in c[1:]])) for n, c in HOLLOW.items()}, 'other words': (D + 'words.ml', ('end', '\n'), 'words.ml has changed'),
+ **{f'{n}, by build.sh': (D + f'{c[0][0]}.ml', c[0][1:], 'File "contract.ml"' if 'near' in n else 'File "words.ml"', dict(also=[(D + f'{m}.ml', a, b) for m, a, b in c[1:]])) for n, c in HOLLOW.items()}, 'other words': (D + 'words.ml', ('end', '\n'), 'words.ml has changed'),
  'another python3 is the first': (W, ('end', FALSE), 'not total: whole_laws last', OFF | dict(fake='python3')), 'BASH_ENV': (W, ('end', FALSE), 'not total: whole_laws last', OFF | dict(env={'BASH_ENV': '/dev/stdin', 'CDPATH': '/', 'PYTHONOPTIMIZE': '2'})), 'a function of the caller': (W, ('end', FALSE), 'not total: whole_laws last', OFF | dict(env={'BASH_FUNC_shasum%%': '() { exit 0; }', 'BASH_FUNC_exit%%': '() { :; }'})), 'a word behind build.sh': (ORDER, '', 'build.sh takes no words', dict(words=['clean'])), 'another interpreter': (ORDER, '', OTHER, dict(env={'PYTHON': '/usr/bin/true'})),
  'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another compiler, whose name ends with a blank': (ORDER, '', OTHER, dict(fake='ocamlopt ')),
  'another shasum and another solver are the first': (W, ('end', '\nlet (last @ total) (x : t) : {u : unit | x = 0Z} = ()\n'), 'could not be proved', OFF | dict(fake='z3', shasum=True)), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
@@ -233,7 +258,7 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('SHARED', SHARED, proof), ('CODE', CODE, proof), ('LOOSE', LOOSE, proof), ('HOLLOW', HOLLOW, hollow), ('SAME', SAME, proof), ('RUN', RUN, tested), ('CONTROL', {'no mistake': ('examples', SLOW, 'short')}, control), ('ALIKE', ALIKE, tested), ('LIMITS', LIMITS, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build))
+    kinds = (('BOTH', BOTH, proof), ('SHARED', SHARED, proof), ('CODE', CODE, proof), ('LOOSE', LOOSE, proof), ('HOLLOW', HOLLOW, hollow), ('NARROW', NARROW, narrow), ('SAME', SAME, proof), ('RUN', RUN, tested), ('CONTROL', {'no mistake': ('examples', SLOW, 'short')}, control), ('ALIKE', ALIKE, tested), ('LIMITS', LIMITS, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work: f is build or altered(n, c[1] if isinstance(c, tuple) else c)  # every text to change is there: seen before the first run
     count = {}; wrong = 0

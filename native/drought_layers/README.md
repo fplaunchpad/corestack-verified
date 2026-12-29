@@ -4,7 +4,7 @@ The [rule](../../experiments/coverage/drought/rule_2.md) in Vox, sections 2 to 6
 
 ```
 native/drought_layers/build.sh     # proves everything, links the runner and tests it, about 5 min
-native/drought_layers/breaks.py    # deliberate mistakes, two at a time, about 45 min
+native/drought_layers/breaks.py    # deliberate mistakes, two at a time, 45 to 80 min
 ```
 
 ## Input and output
@@ -67,9 +67,9 @@ The program takes no degrees. A user has to
 
 ## Proved
 
-For every input, from its bytes to those that are given out. The theorems that count are written out in `build.sh`, which has Vox prove them from the laws. A law that has become too weak for one of them ends the build; a change of another law can go unseen, and so does nothing to them. [words.ml](words.ml) goes with them: for each of the 140 words of the second statement that they rest on it has the equation that says what the word is, and `build.sh` holds that file to a checksum. So a word that is made to say less, or nothing, ends the build too. What the words of the *definition* are is not written out again: they are held by the second statement.
+For every input, from its bytes to those that are given out. The theorems that count are written out in `build.sh`, which has Vox prove them from the laws. A law that has become too weak for one of them ends the build; a change of another law can go unseen, and so does nothing to them. [words.ml](words.ml) goes with them: for each of the 140 words of the second statement that they rest on it has the equation that says what the word is, and `build.sh` holds that file to a checksum. So a word that is made to say less, or nothing, ends the build too. A law can also be made to speak of fewer inputs, by a type or a premise. So the contract writes each of its premises out in numbers, takes points, sides and outlines as plain numbers and lists, and names each half, kind and limit by a number; a narrower law then ends the build. It also has theorems that these premises are met: by each grid in the limits of the rule, for a pixel touched by a side of any length and direction (`touched_met`), for one at exactly the reach from such a side (`masked_met`), and for points in and out of a square of any size (`square_met`). What the words of the *definition* are is not written out again: they are held by the second statement.
 
-These theorems use full names and open nothing, and no file of the proof may hold a module, so nothing can stand in front of the program that they speak of.
+These theorems use full names and open nothing, and no file of the proof may hold a module, with a name or without one, or an attribute besides the four in use, so nothing can stand in front of the program that they speak of.
 
 1. **The definition.** The pieces that [program.ml](program.ml) gives, one after the other until there is none, are the text of the definition ([figure_spec.ml](figure_spec.ml), [geometry_spec.ml](geometry_spec.ml), [map_spec.ml](map_spec.ml), [question_spec.ml](question_spec.ml), [text_spec.ml](text_spec.ml)), and there is always a last piece.
 2. **The second statement.** Each line is also right by [plain.ml](plain.ml), [plain_figures.ml](plain_figures.ml) and [plain_maps.ml](plain_maps.ml), which name each number of a line by its place alone.
@@ -115,7 +115,7 @@ By reading only: that both statements say what the rule says. **A mistake made a
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 354 checks, byte for byte. Among them are a full disk, pipes, one file for IN and OUT, a relative path, a full stack with standard error closed, more than 200,000,000 bytes of input and of output, and one answer of 112 MB.
+- [run.ml](run.ml), which opens, reads and writes. **It is tested and not proved**: a mistake in it for some input that no test has would not be seen. `runner_test.py` makes 355 checks, byte for byte. One of them sends each number from -33,000 to 66,000 through the reading and the writing. Among them are a full disk, pipes, one file for IN and OUT, a relative path, a full stack with standard error closed, more than 200,000,000 bytes of input and of output, and one answer of 112 MB.
 - Time, stack and memory, of which the proofs say nothing.
 - `examples.py`: 430 lines worked out by hand, with all examples of sections 2 to 6. **That more than 10,000,000 members are refused is in no test**, as such a line takes 5 to 7 GB. It was tried once by hand on both sides. 2,000,001 members are tested.
 - `model.py`, the rule once more in Python on fractions: 20,000 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading. The made-up questions are small, and none has reason 11 or 22; `examples.py` has those.
@@ -129,12 +129,13 @@ By reading only: that both statements say what the rule says. **A mistake made a
 | `SHARED`, in what both statements use | 18 | a law, in Vox |
 | `CODE`, in the code alone | 27 | the contract of the code, in Vox |
 | `LOOSE`, in the second statement, which then says less | 21 | a law, in Vox, mostly that one answer is right |
-| `HOLLOW`, a word of the second statement emptied, and its laws made to fit | 2 | `words.ml`, in Vox |
+| `HOLLOW`, a word of the second statement emptied, and its laws made to fit | 2 | `words.ml` or the contract, in Vox |
+| `NARROW`, a law that speaks of fewer inputs, by a type or a premise | 18 | the contract, in Vox |
 | `ALIKE`, all of `BOTH` and `SHARED` with the definition itself run, as if every statement had the same mistake | 134 | `examples.py` |
 | `LIMITS`, each number in the refusals one higher and one lower | 78 | `examples.py` |
-| `RUN`, in `run.ml` | 13 | `runner_test.py` |
+| `RUN`, in `run.ml` | 15 | `runner_test.py` |
 | `TESTS`, in a program built without proofs | 9 | the test that is named |
-| `BUILD`, steps on trust, weaker or missing laws, modules, other tools, settings of the caller | 32 | `build.sh` |
+| `BUILD`, steps on trust, weaker or missing laws, modules, other tools, settings of the caller | 36 | `build.sh` |
 
 Three changes that are no mistake are accepted, and the definition without a mistake passes the examples. That a proof fails does not show that the law is false. The mistakes are those that the author thought of; when `ALIKE` first ran, 9 of them passed the examples of that time, so others may pass these.
 
@@ -153,7 +154,19 @@ A reviewer read version 1 of this folder and planted mistakes in copies of it. N
 | the second statement emptied, in two ways | `build.sh` passed both |
 | another `python3` first in `PATH` | `build.sh` passed |
 
-Each of these is a plant in `breaks.py` and is refused there, but for memory that runs out, which is untested. No second reader has looked at the repairs.
+Each of these is a plant in `breaks.py` and is refused there, but for memory that runs out, which is untested.
+
+### The second review
+
+Another reviewer read version 2. No wrong answer of the program was found, and none of 40 changes to statements was accepted.
+
+| What was changed | Result for version 2 |
+|---|---|
+| a premise of the laws about touched pixels, so that it left almost no grid, and with it sides of 10 km and more ignored | the proofs and the contract passed. One pixel of 26 is lost for such a side |
+| `run.ml` writes -9999 as 0 | found by nothing |
+| a module without a name in a file of the proof | not refused, though this text said so |
+
+These are plants in `breaks.py` too and are refused there. No one has reviewed version 3.
 
 ## How the rule was read
 

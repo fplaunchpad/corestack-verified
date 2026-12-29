@@ -32,6 +32,9 @@ with tempfile.TemporaryDirectory(prefix='drought-layers-') as t:
     for v in range(256):
         c = bytes([v]); gap = v in (9, 13, 32); digit = 48 <= v <= 57
         gives(f'byte {v}', b'1 1' + c + b'0\n1 1 ' + c + b'\n1 1 0' + c, b'2\n2\n2\n2\n0 0\n' if v == 10 else (b'0 0\n2\n0 0\n' if gap else b'2\n%s\n%s\n' % ((b'0 0', b'0 0') if v == 48 else (b'2', b'2')) if digit else b'1\n1\n1\n'))
+    # {1 Every number of 16 bits, and some more}  As the only value of a median it is read, and written as it is.
+    numbers = range(-33_000, 66_001)
+    gives('each number from -33,000 to 66,000', b''.join(b'3 3 0 1 1 1 1 1 1 %d\n' % v for v in numbers), b''.join(b'0 1 %d\n' % v for v in numbers))
     # {1 Files}
     i.write_bytes(line); o.write_bytes(b'x' * 100_000); same('a longer file from before', (run(i, o), o.read_bytes()), (OK, right + b'\n')); same('IN is as it was', i.read_bytes(), line)
     i.write_bytes((line + b'\n') * 3); same('one file for both', (run(i, i), i.read_bytes()), (OK, (right + b'\n') * 3))
