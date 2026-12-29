@@ -4,6 +4,7 @@ open Asked_spec
 open Curve_of_spec
 open Plain_range
 open Plain_curve
+open Plain_month
 open Pair_laws
 
 (* {1 Places} *)

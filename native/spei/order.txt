@@ -28,6 +28,7 @@ images/common_laws
 reading_laws
 plain_range
 plain_curve
+plain_month
 plain_index
 rule_plain
 pair_laws

@@ -1,9 +1,9 @@
-"""Checks the proofs about ../curve_spec.ml and ../table_spec.ml: python3 -I lean/check.py [keep] [NAME=PATH ...]. Takes no network.
+"""Checks the proofs about ../plain_month.ml, with ../curve_spec.ml and ../table_spec.ml: python3 -I lean/check.py [keep] [NAME=PATH ...]. Takes no network.
 Lean is the one in .elan of the home that the system has for this user, not of HOME, and has to have the known checksum. It gets no settings but
 LEAN_PATH. How the parts work together is that of ../../sites/lean/check.py, and its Look.lean is used unchanged, with a checksum.
-The definitions of the two files are written in Lean by translate.py as Defs.lean. Asked.lean says of those, word for word, what has to be proved, and is
-compiled before any file of the proofs. Numbers.lean, Parts.lean, Sine.lean, Normal.lean, Edge.lean, Curve.lean and Table.lean have the proofs, and Results.lean joins
-them to the statements. Numbers.lean compares the table with the sums, in the kernel of Lean and without Mathlib. Look.lean is a program that then reads the
+The definitions of the three files are written in Lean by translate.py as Defs.lean. Asked.lean says of those, word for word, what has to be proved, and is
+compiled before any file of the proofs. Numbers.lean, Parts.lean, Sine.lean, Normal.lean, Edge.lean, Curve.lean and Table.lean have the proofs, and Results.lean goes
+from the five numbers of a list to the list, and joins them to the statements. Numbers.lean compares the table with the sums, in the kernel of Lean and without Mathlib. Look.lean is a program that then reads the
 compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file of the
 proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
 Look.lean knows the names of the statements and not what they say, so Asked.lean has the checksum of the text that was read.
@@ -18,14 +18,14 @@ version = (root/'.tools/mathlib-local/lean-toolchain').read_text().strip().repla
 tools = home/'.elan/toolchains'/version/'bin'; VOX = os.environ.get('VOX', root/'.tools/vox/_install/bin/ocamlopt')
 # Lean, leantar, the libraries that they load, and the compiled files of Init, Std and Lean. For Mathlib another sum is said and is no error, as the
 # cache takes in other versions.
-LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', 'f61c919836f38c90e161a6ed2c0e06cf9717d9e4c04f9d4a88132ccbe9292354'
+LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', 'bd42af1da86414efbcb85b866d4bf38ed93e57d50eb12d8e9e610a2c6bdccadc'
 LOOK, READER2 = '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c', '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'
-# The compiler reads the two files for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
+# The compiler reads two of the files for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
 READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
 # The statements that were read. Another text is refused, also one that has these names and says less.
-ASKED = 'b8e1af77c92728c1641baddf8188de6332845105b88eb8092c6a182581ed0003'
-STATEMENTS = ['Asked.' + s for s in 'normal_right curve_right reached_right missed_right open_right index_right cut_right'.split()]
-FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Numbers', 'Parts', 'Sine', 'Normal', 'Edge', 'Curve', 'Table', 'Results')}; PROOFS = ('Numbers', 'Parts', 'Sine', 'Normal', 'Edge', 'Curve', 'Table'); SPECS = ['curve_spec.ml', 'table_spec.ml']
+ASKED = '786f3d1fb0869747e7ff03e4aa8352ed4b70ac1d9726e0dc4bc545137d3f94c7'
+STATEMENTS = ['Asked.' + s for s in 'normal_right curve_right index_right open_right'.split()]
+FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Numbers', 'Parts', 'Sine', 'Normal', 'Edge', 'Curve', 'Table', 'Results')}; PROOFS = ('Numbers', 'Parts', 'Sine', 'Normal', 'Edge', 'Curve', 'Table'); SPECS = ['curve_spec.ml', 'table_spec.ml', 'plain_month.ml']
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 def imports(path):
     out = []
@@ -49,21 +49,28 @@ def refused(name, text):
     if 'Spei.Vox.' in re.sub(r'\bunfold [^;\n]*|Spei\.Vox\.\w+ [^;\n]*', '', text) and name in PROOFS: return f'{name}.lean names a translated definition in full'
     if re.search(r'\bnamespace\s+(?!Spei\b)|\b(?:def|abbrev|theorem|lemma|structure|inductive|opaque)\s+(?:_root_|Vox|Spei|Asked|Real)\.', text) and name in PROOFS: return f'{name}.lean defines something in the space of another'
     if name in ('Asked', 'Results') and re.search(r'^\s*(?:open|namespace|export|section|variable|universe)\b', text, re.M): return f'{name}.lean opens something'
-def unpack():
-    if (to/'done').exists(): return
-    if shutil.disk_usage(root).free < 8 * 10**9: sys.exit('less than 8 GB are free: Mathlib is not unpacked')
+def needed():
+    """The modules of Mathlib that our files import, with all that those import."""
     need, left = set(), [m for f in FILES.values() for m in imports(f)]
     while left:
         m = left.pop()
         if m not in need: need.add(m); left += imports(source/(m.replace('.', '/')+'.lean'))
+    return need
+def unpack():
+    """Unpacks the modules that are needed. `done` holds their list, so a copy that was made for other imports is refused, and one without it is made again."""
+    need = needed(); list_ = ''.join(m + '\n' for m in sorted(need))
+    if (to/'done').exists():
+        if (to/'done').read_text() != list_: sys.exit(f'{to} was unpacked for another list of modules: remove it')
+        return
+    if shutil.disk_usage(root).free < 8 * 10**9: sys.exit('less than 8 GB are free: Mathlib is not unpacked')
     # Several versions of a file can be in the cache: the newest is taken, and Lean checks that they fit.
     pick = {}
     for f in sorted(cache.glob('*.ltar'), key=lambda f: f.stat().st_mtime):
         with open(f, 'rb') as h: g = re.search(rb'\.lake/(build|packages/\w+/\.lake/build)/lib/lean/([\w/]+)\.trace', h.read(400))
         if g and (g[1] != b'build' or g[2].decode().replace('/', '.') in need): pick[g[1], g[2]] = str(f)
-    to.mkdir(parents=True, exist_ok=True); files = list(pick.values()); print(len(files), 'archives', flush=True)
+    shutil.rmtree(to, ignore_errors=True); to.mkdir(parents=True); files = list(pick.values()); print(len(files), 'archives', flush=True)
     for i in range(0, len(files), 400): subprocess.run([tools/'leantar', '--jobs', '2', '-C', to, '-d', *files[i:i+400]], check=True)
-    (to/'done').touch()
+    (to/'done').write_text(list_)
 def translated(paths):
     """The definitions in Lean, or None and the reason."""
     r = subprocess.run([sys.executable, '-I', '-B', here/'translate.py', VOX, *paths], capture_output=True, text=True)

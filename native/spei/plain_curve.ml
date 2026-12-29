@@ -1,5 +1,5 @@
-(* Steps 1 to 4 a second time: a sum by the places of its months, the reference year by year, and the three means over all pairs and all threes, in any order.
-   Nothing of curve_of_spec.ml is used. *)
+(* Steps 1 and 2 a second time: a sum by the places of its months, and the reference year by year. Then what the rule has for the sorted list, and when there is no
+   curve. The means over all pairs and all threes are in plain_month.ml. Nothing of curve_of_spec.ml is used. *)
 open Bigint
 open Asked_spec
 open Plain_range
@@ -24,23 +24,6 @@ let[@def] rec by_years (q : question) (k : t) (c : t) (y : t) : t list =
   if q.until < y then [] else if all_there q.balance (month_of q c y) k then run q.balance (month_of q c y) k :: by_years q k c (y + 1Z) else by_years q k c (y + 1Z)
 [@@decreases if q.until < y then 0Z else q.until + 1Z - y]
 let[@def] reference (q : question) (k : t) (c : t) : t list = by_years q k c q.since
-
-(* {1 Pairs and threes} *)
-
-let[@def] larger (x : t) (y : t) : t = if x < y then y else x
-let[@def] smaller (x : t) (y : t) : t = if x < y then x else y
-let[@def] between (x : t) (y : t) : t = larger x y - smaller x y
-let[@def] rec sum_all (l : t list) : t = match l with [] -> 0Z | x :: r -> x + sum_all r
-(* The larger less the smaller, over all pairs. *)
-let[@def] rec pairs_with (x : t) (l : t list) : t = match l with [] -> 0Z | y :: r -> between x y + pairs_with x r
-let[@def] rec pairs (l : t list) : t = match l with [] -> 0Z | x :: r -> pairs_with x r + pairs r
-(* The largest less twice the middle one plus the smallest, over all threes. *)
-let[@def] bend (x : t) (y : t) (z : t) : t =
-  let most = larger x (larger y z) in let least = smaller x (smaller y z) in let middle = x + y + z - most - least in most - 2Z * middle + least
-let[@def] rec threes_with (x : t) (y : t) (l : t list) : t = match l with [] -> 0Z | z :: r -> bend x y z + threes_with x y r
-let[@def] rec threes_from (x : t) (l : t list) : t = match l with [] -> 0Z | y :: r -> threes_with x y r + threes_from x r
-let[@def] rec threes (l : t list) : t = match l with [] -> 0Z | x :: r -> threes_from x r + threes r
-(* With m sums, L2 is pairs / (m (m - 1)) and L3 is 2 threes / (m (m - 1) (m - 2)): there are m (m - 1) / 2 pairs and m (m - 1) (m - 2) / 6 threes. *)
 
 (* {1 The sorted list}  The sums of i x and of i (i - 1) x over a rising list, whose first has the place [i]. The rule gives L2 and L3 by them, too. *)
 

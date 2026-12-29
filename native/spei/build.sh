@@ -44,7 +44,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec range_spec curve_spec table_spec curve_of_spec index_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_curve plain_index rule_plain pair_laws sum_laws index_laws list_laws range_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec range_spec curve_spec table_spec curve_of_spec index_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_curve plain_month plain_index rule_plain pair_laws sum_laws index_laws list_laws range_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
 [ "$(tr '\n' ' ' < spei/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way.
@@ -52,11 +52,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 spei/marks.py
 8e3a833693ff0b7b7db6b309e13330d4af3f9bea4d5020b3021b3c4442da506c spei/model.py
-669da8dfdff4edc8524e697648988bbfa419ae6ee714642f8ca8f5c810e89cc5 spei/examples.py
+87f0626e7b009fe1fdd81a62991d6de692098bb2fddc9079dcad491f0b9292af spei/examples.py
 b9fcadd0057b24dc0a43cd94075357f34fb55a0ce271e5471d04bc7b8bd0c818 spei/effects.py
 b8bf6f6274e840094fa644f5d1a63ff569685e5c1110a1864ad38c77f277a4a0 spei/runner_test.py
 da7d72fe8e548643c207456cf40322f47676d8e41dbe168c12cd1b5613a3a082 spei/long_lines.py
-035fd189fda08a2b0dc3e2f16cccb77e06c6ead7cc68bcdab6c699a2070834fe spei/breaks.py
+298f119cbde7a2e09eb6c6cddd0ac296c28b9afffc864e4a9d95fc54fd6a2b9b spei/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -108,12 +108,13 @@ END
 reference=fb277a917a0514389bcf3c10dbe61d90295230276a4f56612b07523afb47decd
 if [ -e spei/against_reference.py ] || [ -L spei/against_reference.py ]; then
   sum=$(shasum -a 256 spei/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L spei/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
-# What Lean proves speaks of the text of these two files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
-# checksums of the texts for which it ended without an error: the two files, the statements and proofs, and the translation.
+# What Lean proves speaks of the text of these three files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
+# checksums of the texts for which it ended without an error: the three files, the statements and proofs, and the translation.
 while read -r known file; do sum=$(shasum -a 256 "spei/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is not the text that Lean checked: $sum"; exit 1; }; done <<END
 5da84543d1df1b88d293e0c9c874107c3f222794fe052e68d0fee6798eaf9fbf curve_spec.ml
 3bd380153e72cbe335438c336875780c2e9eefe4bc84c5223e3f78952438f22c table_spec.ml
-b8e1af77c92728c1641baddf8188de6332845105b88eb8092c6a182581ed0003 lean/Asked.lean
+8d396613aa4ec6518efcfaec48bc4c680c57beac6f639a7ed0af6720591e0915 plain_month.ml
+786f3d1fb0869747e7ff03e4aa8352ed4b70ac1d9726e0dc4bc545137d3f94c7 lean/Asked.lean
 291c61e14b82288117bfe3029df8d0cc382c61f4e03c374b82744bf8a7c985a5 lean/Numbers.lean
 023b048e389e78a809397d105652b5d958b9cc3e170bd4fb2809cdb413f79169 lean/Parts.lean
 eda356129bfda8666b93a727ebcf4fc387c17ec658d04ce2a5c741a5a6a9f283 lean/Sine.lean
@@ -121,9 +122,9 @@ eda356129bfda8666b93a727ebcf4fc387c17ec658d04ce2a5c741a5a6a9f283 lean/Sine.lean
 3b3c6727ebe4d0d47b0536a07e3a958df622eab409a2dee9177c5344f81ddefb lean/Edge.lean
 e51fbc485484534d9935f190947ee6f46a06d218723a129b60cf5be8f18ae2bb lean/Curve.lean
 1df19fe8115fee7453daa7e9bb60ee201833c8bacf8864f697b945c6d4b65a2c lean/Table.lean
-227996f79ed9fc7e7532e2b0d0fbec17904603de72d6ec41f43fa2d2dc5c1391 lean/Results.lean
-03016de627c8a50d4267587da294e992a3d0398ef94a4e75362f5bb30ee96c6e lean/translate.py
-4ebc0345ce728d93376ae7419dcc651d8aa504848303d70f5bf9ada168d75f59 lean/check.py
+6220548d1bae7000cced25ca37c24b7a2281a3714e9c799660875046b469eb33 lean/Results.lean
+91a2f37e12ed88b00aec93f63465e86799c64c2b7df143b7e046de512c0aae1e lean/translate.py
+2694efb70ee4eb4f2cfcb77660009deedb1ebea0fa5a2898d937b60663bb6377 lean/check.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' spei/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
@@ -168,7 +169,6 @@ let (no_other_values @ total) (l : Word_spec.word list) (a : {a : Bigint.t optio
 (* The types of the laws below. Each can be made of any parts. *)
 let (scale_of @ total) (a : Bigint.t) (b : Bigint.t) : Asked_spec.scale = { Asked_spec.a; b }
 let (question_of @ total) (first : Bigint.t) (since : Bigint.t) (until : Bigint.t) (least : Bigint.t) (scale : Asked_spec.scale) (far : Bigint.t) (balance : Bigint.t option list) : Asked_spec.question = { Asked_spec.first; since; until; least; scale; far; balance }
-let (month_of @ total) (m : Bigint.t) (s : Bigint.t) (together : Bigint.t) (two : Bigint.t) (three : Bigint.t) : Plain_index.month = { Plain_index.m; s; together; two; three }
 
 (* The format: a line that is written for a question is read as this one, and a line in which a question is read is written for it. *)
 let (written_is_read @ total) (q : Asked_spec.question) : {u : unit | Asked_spec.reading (Asked_spec.written q) === Some q} = Reading_laws.written_is_read q
@@ -178,32 +178,28 @@ let (right_for_it @ total) (q : Asked_spec.question) : {u : unit | Rule_plain.ri
 let (no_other_for_it @ total) (q : Asked_spec.question) (a : {a : Bigint.t option list | Rule_plain.right_for q a}) : {u : unit | a === Question_spec.reply (Asked_spec.written q)} = Reading_laws.written_is_read q; Question_spec.reply_def (Asked_spec.written q); Rule_laws.answer_right q; Rule_laws.answer_one q a (Question_spec.answer q)
 
 (* {1 The three means}  For each list there is a rising one with the same number of sums, the same total, and the same pairs and threes. *)
-let (one_rising @ total) (l : Bigint.t list) : {s : Bigint.t list | Plain_curve.rises s && Plain_range.amount_of s = Plain_range.amount_of l && Plain_curve.sum_all s = Plain_curve.sum_all l && Plain_curve.pairs s = Plain_curve.pairs l && Plain_curve.threes s = Plain_curve.threes l} = Pair_laws.one_rising l
+let (one_rising @ total) (l : Bigint.t list) : {s : Bigint.t list | Plain_curve.rises s && Plain_range.amount_of s = Plain_range.amount_of l && Plain_month.sum_all s = Plain_month.sum_all l && Plain_month.pairs s = Plain_month.pairs l && Plain_month.threes s = Plain_month.threes l} = Pair_laws.one_rising l
 (* On a rising list they are what the rule has with b0, b1 and b2, each times m (m - 1) or m (m - 1) (m - 2). *)
 let (by_the_list @ total) (l : {l : Bigint.t list | Plain_curve.rises l}) :
-    {u : unit | let m = Plain_range.amount_of l in let b0 = Plain_curve.sum_all l in let b1 = Plain_curve.place_sum 0Z l in let b2 = Plain_curve.places_sum 0Z l in
-      Plain_curve.pairs l = Bigint.( - ) (Bigint.( * ) 2Z b1) (Bigint.( * ) (Bigint.( - ) m 1Z) b0)
-      && Bigint.( * ) 2Z (Plain_curve.threes l) = Bigint.( + ) (Bigint.( - ) (Bigint.( * ) 6Z b2) (Bigint.( * ) (Bigint.( * ) 6Z (Bigint.( - ) m 2Z)) b1)) (Bigint.( * ) (Bigint.( * ) (Bigint.( - ) m 1Z) (Bigint.( - ) m 2Z)) b0)} = Pair_laws.by_the_list l
+    {u : unit | let m = Plain_range.amount_of l in let b0 = Plain_month.sum_all l in let b1 = Plain_curve.place_sum 0Z l in let b2 = Plain_curve.places_sum 0Z l in
+      Plain_month.pairs l = Bigint.( - ) (Bigint.( * ) 2Z b1) (Bigint.( * ) (Bigint.( - ) m 1Z) b0)
+      && Bigint.( * ) 2Z (Plain_month.threes l) = Bigint.( + ) (Bigint.( - ) (Bigint.( * ) 6Z b2) (Bigint.( * ) (Bigint.( * ) 6Z (Bigint.( - ) m 2Z)) b1)) (Bigint.( * ) (Bigint.( * ) (Bigint.( - ) m 1Z) (Bigint.( - ) m 2Z)) b0)} = Pair_laws.by_the_list l
 (* t is from -1 to 1, and is one of both exactly when all but one are equal. L2 is 0 exactly when all are. *)
-let (t_within @ total) (l : Bigint.t list) : {u : unit | let b = Bigint.( * ) 2Z (Plain_curve.threes l) in let most = Bigint.( * ) (Bigint.( - ) (Plain_range.amount_of l) 2Z) (Plain_curve.pairs l) in Bigint.( <= ) (Bigint.( - ) 0Z most) b && Bigint.( <= ) b most} = Pair_laws.never_beyond l
+let (t_within @ total) (l : Bigint.t list) : {u : unit | let b = Bigint.( * ) 2Z (Plain_month.threes l) in let most = Bigint.( * ) (Bigint.( - ) (Plain_range.amount_of l) 2Z) (Plain_month.pairs l) in Bigint.( <= ) (Bigint.( - ) 0Z most) b && Bigint.( <= ) b most} = Pair_laws.never_beyond l
 let (t_at_ends @ total) (l : {l : Bigint.t list | Bigint.( <= ) 3Z (Plain_range.amount_of l) && not (Plain_curve.all_equal l)}) :
-    {u : unit | let b = Bigint.( * ) 2Z (Plain_curve.threes l) in let most = Bigint.( * ) (Bigint.( - ) (Plain_range.amount_of l) 2Z) (Plain_curve.pairs l) in Plain_curve.all_but_one l === (b = most || b = Bigint.( - ) 0Z most)} = Pair_laws.ends_are l
-let (none_apart @ total) (l : Bigint.t list) : {u : unit | Bigint.( <= ) 0Z (Plain_curve.pairs l) && (Plain_curve.pairs l = 0Z) === Plain_curve.all_equal l} = Pair_laws.pairs_up l
+    {u : unit | let b = Bigint.( * ) 2Z (Plain_month.threes l) in let most = Bigint.( * ) (Bigint.( - ) (Plain_range.amount_of l) 2Z) (Plain_month.pairs l) in Plain_curve.all_but_one l === (b = most || b = Bigint.( - ) 0Z most)} = Pair_laws.ends_are l
+let (none_apart @ total) (l : Bigint.t list) : {u : unit | Bigint.( <= ) 0Z (Plain_month.pairs l) && (Plain_month.pairs l = 0Z) === Plain_curve.all_equal l} = Pair_laws.pairs_up l
 
-(* {1 For Lean}  The numbers of each month with an index, or with reason 5, meet the premises Asked.month and Asked.scale of lean/Asked.lean. *)
+(* {1 For Lean}  The list and the sum of each month with an index, or with reason 5, meet the two premises of the theorems of lean/Asked.lean, which are in
+   plain_month.ml like what the theorems are about. So Asked.index_right and Asked.open_right hold for each of them. *)
 let (for_lean @ total) (q : {q : Asked_spec.question | Common_plain.first_reason (Plain_range.checks_of q) = 0Z}) (k : {k : Bigint.t | k = 1Z || k = 3Z || k = 12Z}) (i : {i : Bigint.t | Plain_index.reason q k i = 0Z || Plain_index.reason q k i = 5Z}) :
-    {u : unit | let n = Plain_index.month_at q k i in let m = n.Plain_index.m in let l2 = n.Plain_index.two in let l3 = n.Plain_index.three in let most = Bigint.( * ) (Bigint.( - ) m 2Z) l2 in
-      let d = Bigint.( * ) (Bigint.( - ) (Bigint.( * ) m n.Plain_index.s) n.Plain_index.together) (Bigint.( - ) m 1Z) in let g = q.Asked_spec.scale in
-      Bigint.( <= ) 3Z m && Bigint.( < ) 0Z l2 && Bigint.( <= ) l2 1_000_000_000_000_000Z && Bigint.( <= ) most 100_000_000_000_000_000Z && Bigint.( < ) (Bigint.( - ) 0Z most) l3 && Bigint.( < ) l3 most
-      && Bigint.( <= ) (-10_000_000_000_000_000Z) d && Bigint.( <= ) d 10_000_000_000_000_000Z
-      && Bigint.( <= ) 1Z g.Asked_spec.a && Bigint.( <= ) 1Z g.Asked_spec.b && Bigint.( <= ) 1Z q.Asked_spec.far && Bigint.( <= ) (Bigint.( * ) q.Asked_spec.far g.Asked_spec.b) (Bigint.( * ) 8Z g.Asked_spec.a)} =
-  let n = Plain_index.month_at q k i in let m = n.Plain_index.m in
-  Range_laws.refused_is q; Index_laws.is_sound_def q; Index_laws.is_span_def k; Plain_index.reason_def q k i; Index_laws.has_curve_def q k i; Index_laws.premises_met q k i; Index_laws.for_lean_def n;
-  Curve_spec.size_of_def n.Plain_index.three; Curve_spec.size_of_def (Bigint.( * ) (Bigint.( - ) (Bigint.( * ) m n.Plain_index.s) n.Plain_index.together) (Bigint.( - ) m 1Z))
-(* There is an index whenever the rule asks for one: with reason 5 the sum is not beyond the curve, and there is an edge from -far to far + 1 that is neither reached
-   nor missed. By Asked.open_right it is within 10^-14 of E. *)
+    {u : unit | Plain_month.has_curve (Plain_curve.reference q k (Bigint.( mod ) i 12Z)) (Plain_curve.run q.Asked_spec.balance i k) && Plain_month.is_scale q.Asked_spec.scale.Asked_spec.a q.Asked_spec.scale.Asked_spec.b q.Asked_spec.far} =
+  Range_laws.refused_is q; Index_laws.is_sound_def q; Index_laws.is_span_def k; Plain_index.reason_def q k i; Index_laws.is_drawn_def q k i; Index_laws.premises_met q k i;
+  Plain_month.is_scale_def q.Asked_spec.scale.Asked_spec.a q.Asked_spec.scale.Asked_spec.b q.Asked_spec.far
+(* There is an index whenever the rule asks for one: with reason 5 the bounds do not decide. By Asked.open_right r is then above 0, and one of the edges from -far to
+   far + 1 is within 10^-14 of E. *)
 let (only_when_open @ total) (q : Asked_spec.question) (k : Bigint.t) (i : {i : Bigint.t | Plain_index.reason q k i = 5Z}) :
-    {j : Bigint.t | let n = Plain_index.month_at q k i in not (Plain_index.beyond n) && Bigint.( <= ) (Bigint.( - ) 0Z q.Asked_spec.far) j && Bigint.( <= ) j (Bigint.( + ) q.Asked_spec.far 1Z) && Plain_index.is_open q.Asked_spec.scale (Plain_index.height n) j} = Index_laws.five_is_open q k i
+    {u : unit | Plain_month.is_undecided q.Asked_spec.scale.Asked_spec.a q.Asked_spec.scale.Asked_spec.b q.Asked_spec.far (Plain_curve.reference q k (Bigint.( mod ) i 12Z)) (Plain_curve.run q.Asked_spec.balance i k)} = Plain_index.reason_def q k i
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the places of the numbers and the order of the refusals are
 # here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of
@@ -262,16 +258,6 @@ let (plain_curve_run @ total) (l : t option list) (i : t) (k : t) : {ok : unit |
 let (plain_curve_month_of @ total) (q : Asked_spec.question) (c : t) (y : t) : {ok : unit | Plain_curve.month_of q c y === (12Z * (y - q.Asked_spec.first) + c)} = Plain_curve.month_of_def q c y
 let (plain_curve_by_years @ total) (q : Asked_spec.question) (k : t) (c : t) (y : t) : {ok : unit | Plain_curve.by_years q k c y === (if q.Asked_spec.until < y then [] else if Plain_curve.all_there q.Asked_spec.balance (Plain_curve.month_of q c y) k then Plain_curve.run q.Asked_spec.balance (Plain_curve.month_of q c y) k :: Plain_curve.by_years q k c (y + 1Z) else Plain_curve.by_years q k c (y + 1Z))} = Plain_curve.by_years_def q k c y
 let (plain_curve_reference @ total) (q : Asked_spec.question) (k : t) (c : t) : {ok : unit | Plain_curve.reference q k c === (Plain_curve.by_years q k c q.Asked_spec.since)} = Plain_curve.reference_def q k c
-let (plain_curve_larger @ total) (x : t) (y : t) : {ok : unit | Plain_curve.larger x y === (if x < y then y else x)} = Plain_curve.larger_def x y
-let (plain_curve_smaller @ total) (x : t) (y : t) : {ok : unit | Plain_curve.smaller x y === (if x < y then x else y)} = Plain_curve.smaller_def x y
-let (plain_curve_between @ total) (x : t) (y : t) : {ok : unit | Plain_curve.between x y === (Plain_curve.larger x y - Plain_curve.smaller x y)} = Plain_curve.between_def x y
-let (plain_curve_sum_all @ total) (l : t list) : {ok : unit | Plain_curve.sum_all l === (match l with [] -> 0Z | x :: r -> x + Plain_curve.sum_all r)} = Plain_curve.sum_all_def l
-let (plain_curve_pairs_with @ total) (x : t) (l : t list) : {ok : unit | Plain_curve.pairs_with x l === (match l with [] -> 0Z | y :: r -> Plain_curve.between x y + Plain_curve.pairs_with x r)} = Plain_curve.pairs_with_def x l
-let (plain_curve_pairs @ total) (l : t list) : {ok : unit | Plain_curve.pairs l === (match l with [] -> 0Z | x :: r -> Plain_curve.pairs_with x r + Plain_curve.pairs r)} = Plain_curve.pairs_def l
-let (plain_curve_bend @ total) (x : t) (y : t) (z : t) : {ok : unit | Plain_curve.bend x y z === (let most = Plain_curve.larger x (Plain_curve.larger y z) in let least = Plain_curve.smaller x (Plain_curve.smaller y z) in let middle = x + y + z - most - least in most - 2Z * middle + least)} = Plain_curve.bend_def x y z
-let (plain_curve_threes_with @ total) (x : t) (y : t) (l : t list) : {ok : unit | Plain_curve.threes_with x y l === (match l with [] -> 0Z | z :: r -> Plain_curve.bend x y z + Plain_curve.threes_with x y r)} = Plain_curve.threes_with_def x y l
-let (plain_curve_threes_from @ total) (x : t) (l : t list) : {ok : unit | Plain_curve.threes_from x l === (match l with [] -> 0Z | y :: r -> Plain_curve.threes_with x y r + Plain_curve.threes_from x r)} = Plain_curve.threes_from_def x l
-let (plain_curve_threes @ total) (l : t list) : {ok : unit | Plain_curve.threes l === (match l with [] -> 0Z | x :: r -> Plain_curve.threes_from x r + Plain_curve.threes r)} = Plain_curve.threes_def l
 let (plain_curve_rises @ total) (l : t list) : {ok : unit | Plain_curve.rises l === (match l with [] -> true | x :: r -> (match r with [] -> true | y :: _ -> x <= y) && Plain_curve.rises r)} = Plain_curve.rises_def l
 let (plain_curve_place_sum @ total) (i : t) (l : t list) : {ok : unit | Plain_curve.place_sum i l === (match l with [] -> 0Z | x :: r -> i * x + Plain_curve.place_sum (i + 1Z) r)} = Plain_curve.place_sum_def i l
 let (plain_curve_places_sum @ total) (i : t) (l : t list) : {ok : unit | Plain_curve.places_sum i l === (match l with [] -> 0Z | x :: r -> i * (i - 1Z) * x + Plain_curve.places_sum (i + 1Z) r)} = Plain_curve.places_sum_def i l
@@ -279,18 +265,37 @@ let (plain_curve_like @ total) (x : t) (l : t list) : {ok : unit | Plain_curve.l
 let (plain_curve_all_equal @ total) (l : t list) : {ok : unit | Plain_curve.all_equal l === (match l with [] -> true | x :: _ -> Plain_curve.like x l = Plain_range.amount_of l)} = Plain_curve.all_equal_def l
 let (plain_curve_some_stands @ total) (l : t list) (all : t list) (n : t) : {ok : unit | Plain_curve.some_stands l all n === (match l with [] -> false | x :: r -> Plain_curve.like x all = n || Plain_curve.some_stands r all n)} = Plain_curve.some_stands_def l all n
 let (plain_curve_all_but_one @ total) (l : t list) : {ok : unit | Plain_curve.all_but_one l === (Plain_curve.some_stands l l (Plain_range.amount_of l - 1Z))} = Plain_curve.all_but_one_def l
-let (plain_index_entry_in @ total) (l : t list) (i : t) : {ok : unit | Plain_index.entry_in l i === (match l with [] -> None | x :: r -> if i <= 0Z then Some x else Plain_index.entry_in r (i - 1Z))} = Plain_index.entry_in_def l i
-let (plain_index_edge_above @ total) (s : Asked_spec.scale) (k : t) : {ok : unit | Plain_index.edge_above s k === (match (if s.Asked_spec.a = 100Z * s.Asked_spec.b then Plain_index.entry_in (Table_spec.known_edges ()) (k - 1Z) else None) with | Some v -> v * 10_000_000_000_000_000Z | None -> Curve_spec.edge_by_sums ((2Z * k - 1Z) * s.Asked_spec.b) (2Z * s.Asked_spec.a))} = Plain_index.edge_above_def s k
-let (plain_index_edge @ total) (s : Asked_spec.scale) (k : t) : {ok : unit | Plain_index.edge s k === (if 1Z <= k then Plain_index.edge_above s k else 0Z - Plain_index.edge_above s (1Z - k))} = Plain_index.edge_def s k
-let (plain_index_all_reached @ total) (s : Asked_spec.scale) (e : t) (j : t) (k : t) : {ok : unit | Plain_index.all_reached s e j k === (k < j || (Curve_spec.is_reached (Plain_index.edge s k) e && Plain_index.all_reached s e j (k - 1Z)))} = Plain_index.all_reached_def s e j k
-let (plain_index_is_open @ total) (s : Asked_spec.scale) (e : t) (k : t) : {ok : unit | Plain_index.is_open s e k === (not (Curve_spec.is_reached (Plain_index.edge s k) e) && not (Curve_spec.is_missed (Plain_index.edge s k) e))} = Plain_index.is_open_def s e k
-let (plain_index_some_open @ total) (q : Asked_spec.question) (e : t) (j : t) : {ok : unit | Plain_index.some_open q e j === (j <= q.Asked_spec.far + 1Z && ((Plain_index.all_reached q.Asked_spec.scale e (0Z - q.Asked_spec.far) (j - 1Z) && Plain_index.is_open q.Asked_spec.scale e j) || Plain_index.some_open q e (j + 1Z)))} = Plain_index.some_open_def q e j
-let (plain_index_month_at @ total) (q : Asked_spec.question) (k : t) (i : t) : {ok : unit | Plain_index.month_at q k i === (let l = Plain_curve.reference q k (i mod 12Z) in { Plain_index.m = Plain_range.amount_of l; Plain_index.s = Plain_curve.run q.Asked_spec.balance i k; Plain_index.together = Plain_curve.sum_all l; Plain_index.two = Plain_curve.pairs l; Plain_index.three = 2Z * Plain_curve.threes l })} = Plain_index.month_at_def q k i
-let (plain_index_height @ total) (n : Plain_index.month) : {ok : unit | Plain_index.height n === (Curve_spec.exponent n.Plain_index.m n.Plain_index.s n.Plain_index.together n.Plain_index.two n.Plain_index.three (Curve_spec.sine_for n.Plain_index.m n.Plain_index.two n.Plain_index.three))} = Plain_index.height_def n
-let (plain_index_beyond @ total) (n : Plain_index.month) : {ok : unit | Plain_index.beyond n === (Curve_spec.r_top n.Plain_index.m n.Plain_index.s n.Plain_index.together n.Plain_index.two n.Plain_index.three <= 0Z)} = Plain_index.beyond_def n
-let (plain_index_reason @ total) (q : Asked_spec.question) (k : t) (i : t) : {ok : unit | Plain_index.reason q k i === (let l = Plain_curve.reference q k (i mod 12Z) in if not (Plain_curve.all_there q.Asked_spec.balance i k) then 1Z else if Plain_range.amount_of l < q.Asked_spec.least then 2Z else if Plain_curve.all_equal l then 3Z else if Plain_curve.all_but_one l then 4Z else if not (Plain_index.beyond (Plain_index.month_at q k i)) && Plain_index.some_open q (Plain_index.height (Plain_index.month_at q k i)) (0Z - q.Asked_spec.far) then 5Z else 0Z)} = Plain_index.reason_def q k i
-let (plain_index_is_index @ total) (q : Asked_spec.question) (n : Plain_index.month) (z : t) (cut : t) : {ok : unit | Plain_index.is_index q n z cut === (if Plain_index.beyond n then cut = 1Z && z = (if 0Z < n.Plain_index.three then 0Z - q.Asked_spec.far else q.Asked_spec.far) else if cut = 0Z then 0Z - q.Asked_spec.far <= z && z <= q.Asked_spec.far && Plain_index.all_reached q.Asked_spec.scale (Plain_index.height n) (0Z - q.Asked_spec.far) z && Curve_spec.is_missed (Plain_index.edge q.Asked_spec.scale (z + 1Z)) (Plain_index.height n) else cut = 1Z && ((z = 0Z - q.Asked_spec.far && Curve_spec.is_missed (Plain_index.edge q.Asked_spec.scale (0Z - q.Asked_spec.far)) (Plain_index.height n)) || (z = q.Asked_spec.far && Plain_index.all_reached q.Asked_spec.scale (Plain_index.height n) (0Z - q.Asked_spec.far) (q.Asked_spec.far + 1Z))))} = Plain_index.is_index_def q n z cut
-let (plain_index_is_entry @ total) (q : Asked_spec.question) (a : t option list) (o : t) (k : t) (i : t) : {ok : unit | Plain_index.is_entry q a o k i === (let why = Plain_index.reason q k i in Plain.gives a (o + 1Z) why && Plain.gives a (o + 3Z) (Plain_range.amount_of (Plain_curve.reference q k (i mod 12Z))) && (if why = 0Z then not (Plain.is_none a o) && not (Plain.is_none a (o + 2Z)) && Plain_index.is_index q (Plain_index.month_at q k i) (Plain.value a o) (Plain.value a (o + 2Z)) else Plain.is_none a o && Plain.gives a (o + 2Z) 0Z))} = Plain_index.is_entry_def q a o k i
+let (plain_month_larger @ total) (x : t) (y : t) : {ok : unit | Plain_month.larger x y === (if x < y then y else x)} = Plain_month.larger_def x y
+let (plain_month_smaller @ total) (x : t) (y : t) : {ok : unit | Plain_month.smaller x y === (if x < y then x else y)} = Plain_month.smaller_def x y
+let (plain_month_between @ total) (x : t) (y : t) : {ok : unit | Plain_month.between x y === (Plain_month.larger x y - Plain_month.smaller x y)} = Plain_month.between_def x y
+let (plain_month_sum_all @ total) (l : t list) : {ok : unit | Plain_month.sum_all l === (match l with [] -> 0Z | x :: r -> x + Plain_month.sum_all r)} = Plain_month.sum_all_def l
+let (plain_month_pairs_with @ total) (x : t) (l : t list) : {ok : unit | Plain_month.pairs_with x l === (match l with [] -> 0Z | y :: r -> Plain_month.between x y + Plain_month.pairs_with x r)} = Plain_month.pairs_with_def x l
+let (plain_month_pairs @ total) (l : t list) : {ok : unit | Plain_month.pairs l === (match l with [] -> 0Z | x :: r -> Plain_month.pairs_with x r + Plain_month.pairs r)} = Plain_month.pairs_def l
+let (plain_month_bend @ total) (x : t) (y : t) (z : t) : {ok : unit | Plain_month.bend x y z === (let most = Plain_month.larger x (Plain_month.larger y z) in let least = Plain_month.smaller x (Plain_month.smaller y z) in let middle = x + y + z - most - least in most - 2Z * middle + least)} = Plain_month.bend_def x y z
+let (plain_month_threes_with @ total) (x : t) (y : t) (l : t list) : {ok : unit | Plain_month.threes_with x y l === (match l with [] -> 0Z | z :: r -> Plain_month.bend x y z + Plain_month.threes_with x y r)} = Plain_month.threes_with_def x y l
+let (plain_month_threes_from @ total) (x : t) (l : t list) : {ok : unit | Plain_month.threes_from x l === (match l with [] -> 0Z | y :: r -> Plain_month.threes_with x y r + Plain_month.threes_from x r)} = Plain_month.threes_from_def x l
+let (plain_month_threes @ total) (l : t list) : {ok : unit | Plain_month.threes l === (match l with [] -> 0Z | x :: r -> Plain_month.threes_from x r + Plain_month.threes r)} = Plain_month.threes_def l
+let (plain_month_count_of @ total) (l : t list) : {ok : unit | Plain_month.count_of l === (match l with [] -> 0Z | _ :: r -> Plain_month.count_of r + 1Z)} = Plain_month.count_of_def l
+let (plain_month_entry_in @ total) (l : t list) (i : t) : {ok : unit | Plain_month.entry_in l i === (match l with [] -> None | x :: r -> if i <= 0Z then Some x else Plain_month.entry_in r (i - 1Z))} = Plain_month.entry_in_def l i
+let (plain_month_edge_above @ total) (a : t) (b : t) (k : t) : {ok : unit | Plain_month.edge_above a b k === (match (if a = 100Z * b then Plain_month.entry_in (Table_spec.known_edges ()) (k - 1Z) else None) with | Some v -> v * 10_000_000_000_000_000Z | None -> Curve_spec.edge_by_sums ((2Z * k - 1Z) * b) (2Z * a))} = Plain_month.edge_above_def a b k
+let (plain_month_edge @ total) (a : t) (b : t) (k : t) : {ok : unit | Plain_month.edge a b k === (if 1Z <= k then Plain_month.edge_above a b k else 0Z - Plain_month.edge_above a b (1Z - k))} = Plain_month.edge_def a b k
+let (plain_month_all_reached @ total) (a : t) (b : t) (e : t) (j : t) (k : t) : {ok : unit | Plain_month.all_reached a b e j k === (k < j || (Curve_spec.is_reached (Plain_month.edge a b k) e && Plain_month.all_reached a b e j (k - 1Z)))} = Plain_month.all_reached_def a b e j k
+let (plain_month_is_open @ total) (a : t) (b : t) (e : t) (k : t) : {ok : unit | Plain_month.is_open a b e k === (not (Curve_spec.is_reached (Plain_month.edge a b k) e) && not (Curve_spec.is_missed (Plain_month.edge a b k) e))} = Plain_month.is_open_def a b e k
+let (plain_month_some_open @ total) (a : t) (b : t) (far : t) (e : t) (j : t) : {ok : unit | Plain_month.some_open a b far e j === (j <= far + 1Z && ((Plain_month.all_reached a b e (0Z - far) (j - 1Z) && Plain_month.is_open a b e j) || Plain_month.some_open a b far e (j + 1Z)))} = Plain_month.some_open_def a b far e j
+let (plain_month_height @ total) (l : t list) (s : t) : {ok : unit | Plain_month.height l s === (Curve_spec.exponent (Plain_month.count_of l) s (Plain_month.sum_all l) (Plain_month.pairs l) (2Z * Plain_month.threes l) (Curve_spec.sine_for (Plain_month.count_of l) (Plain_month.pairs l) (2Z * Plain_month.threes l)))} = Plain_month.height_def l s
+let (plain_month_beyond @ total) (l : t list) (s : t) : {ok : unit | Plain_month.beyond l s === (Curve_spec.r_top (Plain_month.count_of l) s (Plain_month.sum_all l) (Plain_month.pairs l) (2Z * Plain_month.threes l) <= 0Z)} = Plain_month.beyond_def l s
+let (plain_month_is_beyond @ total) (far : t) (l : t list) (z : t) (cut : t) : {ok : unit | Plain_month.is_beyond far l z cut === (cut = 1Z && z = (if 0Z < Plain_month.threes l then 0Z - far else far))} = Plain_month.is_beyond_def far l z cut
+let (plain_month_is_within @ total) (a : t) (b : t) (far : t) (e : t) (z : t) (cut : t) : {ok : unit | Plain_month.is_within a b far e z cut === (cut = 0Z && 0Z - far <= z && z <= far && Plain_month.all_reached a b e (0Z - far) z && Curve_spec.is_missed (Plain_month.edge a b (z + 1Z)) e)} = Plain_month.is_within_def a b far e z cut
+let (plain_month_is_below @ total) (a : t) (b : t) (far : t) (e : t) (z : t) (cut : t) : {ok : unit | Plain_month.is_below a b far e z cut === (cut = 1Z && z = 0Z - far && Curve_spec.is_missed (Plain_month.edge a b (0Z - far)) e)} = Plain_month.is_below_def a b far e z cut
+let (plain_month_is_above @ total) (a : t) (b : t) (far : t) (e : t) (z : t) (cut : t) : {ok : unit | Plain_month.is_above a b far e z cut === (cut = 1Z && z = far && Plain_month.all_reached a b e (0Z - far) (far + 1Z))} = Plain_month.is_above_def a b far e z cut
+let (plain_month_is_index @ total) (a : t) (b : t) (far : t) (l : t list) (s : t) (z : t) (cut : t) : {ok : unit | Plain_month.is_index a b far l s z cut === (if Plain_month.beyond l s then Plain_month.is_beyond far l z cut else Plain_month.is_within a b far (Plain_month.height l s) z cut || Plain_month.is_below a b far (Plain_month.height l s) z cut || Plain_month.is_above a b far (Plain_month.height l s) z cut)} = Plain_month.is_index_def a b far l s z cut
+let (plain_month_is_undecided @ total) (a : t) (b : t) (far : t) (l : t list) (s : t) : {ok : unit | Plain_month.is_undecided a b far l s === (not (Plain_month.beyond l s) && Plain_month.some_open a b far (Plain_month.height l s) (0Z - far))} = Plain_month.is_undecided_def a b far l s
+let (plain_month_is_scale @ total) (a : t) (b : t) (far : t) : {ok : unit | Plain_month.is_scale a b far === (1Z <= a && 1Z <= b && 1Z <= far && far * b <= 8Z * a)} = Plain_month.is_scale_def a b far
+let (plain_month_is_spread @ total) (m : t) (l2 : t) (l3 : t) : {ok : unit | Plain_month.is_spread m l2 l3 === ((3Z <= m && 0Z < l2 && l2 <= 1_000_000_000_000_000Z) && ((m - 2Z) * l2 <= 100_000_000_000_000_000Z && 0Z - (m - 2Z) * l2 < l3 && l3 < (m - 2Z) * l2))} = Plain_month.is_spread_def m l2 l3
+let (plain_month_is_near @ total) (m : t) (s : t) (b0 : t) : {ok : unit | Plain_month.is_near m s b0 === (0Z - 10_000_000_000_000_000Z <= (m * s - b0) * (m - 1Z) && (m * s - b0) * (m - 1Z) <= 10_000_000_000_000_000Z)} = Plain_month.is_near_def m s b0
+let (plain_month_has_curve @ total) (l : t list) (s : t) : {ok : unit | Plain_month.has_curve l s === (Plain_month.is_spread (Plain_month.count_of l) (Plain_month.pairs l) (2Z * Plain_month.threes l) && Plain_month.is_near (Plain_month.count_of l) s (Plain_month.sum_all l))} = Plain_month.has_curve_def l s
+let (plain_index_reason @ total) (q : Asked_spec.question) (k : t) (i : t) : {ok : unit | Plain_index.reason q k i === (let l = Plain_curve.reference q k (i mod 12Z) in if not (Plain_curve.all_there q.Asked_spec.balance i k) then 1Z else if Plain_range.amount_of l < q.Asked_spec.least then 2Z else if Plain_curve.all_equal l then 3Z else if Plain_curve.all_but_one l then 4Z else if Plain_month.is_undecided q.Asked_spec.scale.Asked_spec.a q.Asked_spec.scale.Asked_spec.b q.Asked_spec.far l (Plain_curve.run q.Asked_spec.balance i k) then 5Z else 0Z)} = Plain_index.reason_def q k i
+let (plain_index_is_entry @ total) (q : Asked_spec.question) (a : t option list) (o : t) (k : t) (i : t) : {ok : unit | Plain_index.is_entry q a o k i === (let why = Plain_index.reason q k i in Plain.gives a (o + 1Z) why && Plain.gives a (o + 3Z) (Plain_range.amount_of (Plain_curve.reference q k (i mod 12Z))) && (if why = 0Z then not (Plain.is_none a o) && not (Plain.is_none a (o + 2Z)) && Plain_month.is_index q.Asked_spec.scale.Asked_spec.a q.Asked_spec.scale.Asked_spec.b q.Asked_spec.far (Plain_curve.reference q k (i mod 12Z)) (Plain_curve.run q.Asked_spec.balance i k) (Plain.value a o) (Plain.value a (o + 2Z)) else Plain.is_none a o && Plain.gives a (o + 2Z) 0Z))} = Plain_index.is_entry_def q a o k i
 let (plain_index_all_entries @ total) (q : Asked_spec.question) (a : t option list) (o : t) (k : t) (start : t) (step : t) (n : t) : {ok : unit | Plain_index.all_entries q a o k start step n === (n <= 0Z || (Plain_index.is_entry q a (o + 4Z * (n - 1Z)) k (start + step * (n - 1Z)) && Plain_index.all_entries q a o k start step (n - 1Z)))} = Plain_index.all_entries_def q a o k start step n
 let (plain_index_says @ total) (q : Asked_spec.question) (a : t option list) : {ok : unit | Plain_index.says q a === (let y = Plain_range.years q in Plain.size a = 1Z + 68Z * y && Plain_index.all_entries q a 1Z 1Z 0Z 1Z (12Z * y) && Plain_index.all_entries q a (1Z + 48Z * y) 3Z 2Z 3Z (4Z * y) && Plain_index.all_entries q a (1Z + 64Z * y) 12Z 17Z 12Z y)} = Plain_index.says_def q a
 let (rule_plain_right_for @ total) (q : Asked_spec.question) (a : t option list) : {ok : unit | Rule_plain.right_for q a === (Common_plain.ends_right true (Plain_range.checks_of q) (Plain_index.says q a) a)} = Rule_plain.right_for_def q a
@@ -451,7 +456,7 @@ cp spei/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names of curve_spec.ml and table_spec.ml have
 # none: lean/Asked.lean says what they mean, and the checksums above hold their text. [right_values] and [no_other_values] hold Question_spec.reply.
-"$python" -I -B $native/spei/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_curve.ml plain_index.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml -- Question_spec.reply Table_spec.known_edges Curve_spec.edge_by_sums Curve_spec.is_reached Curve_spec.is_missed Curve_spec.exponent Curve_spec.sine_for Curve_spec.r_top
+"$python" -I -B $native/spei/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_curve.ml plain_month.ml plain_index.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml -- Question_spec.reply Table_spec.known_edges Curve_spec.edge_by_sums Curve_spec.is_reached Curve_spec.is_missed Curve_spec.exponent Curve_spec.sine_for Curve_spec.r_top
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

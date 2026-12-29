@@ -6,6 +6,7 @@ open Index_spec
 open Plain
 open Plain_range
 open Plain_curve
+open Plain_month
 open Plain_index
 open Pair_laws
 open Sum_laws
@@ -82,7 +83,7 @@ let rec (row_right @ total) (q : {q : question | is_sound q}) (k : {k : t | is_s
     row_right q k start step n rest a o there (h - 1Z);
     let g = h - 1Z in let i = start + step * g in let e = made q k i in let p = o + 4Z * g in
     row_entry q k start step 0Z n rest g; there (4Z * g); there (4Z * g + 1Z); there (4Z * g + 2Z); there (4Z * g + 3Z);
-    made_def q k i; curve_is q k (i mod 12Z); entry_is q k i (curve_of q (i mod 12Z) (sums_of k [] q.balance)); entry_right_def q k i e;
+    made_def q k i; curve_is q k (i mod 12Z); entry_is q k i (curve_of q (i mod 12Z) (sums_of k [] q.balance)); entry_right_def q k i e; (match e.index with Some z -> indexed_def q k i z e.cut | None -> ());
     is_entry_def q a p k i; gives_def a (p + 1Z) (reason q k i); gives_def a (p + 3Z) (amount_of (reference q k (i mod 12Z))); gives_def a (p + 2Z) 0Z; is_none_def a p; is_none_def a (p + 2Z); value_def a p; value_def a (p + 2Z) end
 [@@decreases if h < 0Z then 0Z else h]
 
@@ -99,9 +100,9 @@ let (figures_right @ total) (q : {q : question | is_sound q}) : {u : unit | says
 
 let (entry_one @ total) (q : {q : question | is_sound q}) (k : t) (i : t) (o : t) (a : {a : t option list | is_entry q a o k i}) (b : {b : t option list | is_entry q b o k i}) (h : {h : t | 0Z <= h && h < 4Z}) : {u : unit | out a (o + h) === out b (o + h)} =
   let why = reason q k i in let m = amount_of (reference q k (i mod 12Z)) in
-  is_entry_def q a o k i; is_entry_def q b o k i; gives_def a (o + 1Z) why; gives_def b (o + 1Z) why; gives_def a (o + 3Z) m; gives_def b (o + 3Z) m; gives_def a (o + 2Z) 0Z; gives_def b (o + 2Z) 0Z;
+  is_sound_def q; is_entry_def q a o k i; is_entry_def q b o k i; gives_def a (o + 1Z) why; gives_def b (o + 1Z) why; gives_def a (o + 3Z) m; gives_def b (o + 3Z) m; gives_def a (o + 2Z) 0Z; gives_def b (o + 2Z) 0Z;
   is_none_def a o; is_none_def b o; is_none_def a (o + 2Z); is_none_def b (o + 2Z); value_def a o; value_def b o; value_def a (o + 2Z); value_def b (o + 2Z);
-  (if why = 0Z then index_one q (month_at q k i) (value a o) (value a (o + 2Z)) (value b o) (value b (o + 2Z)) else ());
+  (if why = 0Z then index_one q.scale.a q.scale.b q.far (reference q k (i mod 12Z)) (run q.balance i k) (value a o) (value a (o + 2Z)) (value b o) (value b (o + 2Z)) else ());
   if h = 0Z then () else if h = 1Z then () else if h = 2Z then () else ()
 let rec (entry_at @ total) (q : question) (a : t option list) (o : t) (k : t) (start : t) (step : t) (n : {n : t | all_entries q a o k start step n}) (j : {j : t | 0Z <= j && j < n}) : {u : unit | is_entry q a (o + 4Z * j) k (start + step * j)} =
   all_entries_def q a o k start step n; if j = n - 1Z then () else entry_at q a o k start step (n - 1Z) j

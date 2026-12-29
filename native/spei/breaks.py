@@ -2,9 +2,11 @@
 BOTH: in the definition, which is also the code. A proof in a file behind it has to fail.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition and in the second statement, or in the format, which both share. All laws of one answer hold, or a law of the files HEART fails.
-words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it.
-LEAN: in the bounds or the table. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
+ALIKE: in the definition and in the second statement, or in the format or the bounds, which both share. All laws of one answer hold, or a law of the files HEART
+fails. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, unless only the bounds are changed. Where a file is changed
+that Lean reads, lean/check.py has to refuse it too. And examples.py has to find it.
+LEAN: in the bounds, the table or plain_month.ml. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
+COPY: the unpacked Mathlib is that for other imports. lean/check.py has to refuse it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
@@ -20,7 +22,7 @@ FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name fo
 SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 HEART = ()
-c, ix, a_, ra, pr, pc, px, ru, co, cu, ta = map(of, ('curve_of_spec', 'index_spec', 'asked_spec', 'range_spec', 'plain_range', 'plain_curve', 'plain_index', 'rule_plain', 'common_plain', 'curve_spec', 'table_spec')); run = of('run')
+c, ix, a_, ra, pr, pc, pm, px, ru, co, cu, ta = map(of, ('curve_of_spec', 'index_spec', 'asked_spec', 'range_spec', 'plain_range', 'plain_curve', 'plain_month', 'plain_index', 'rule_plain', 'common_plain', 'curve_spec', 'table_spec')); run = of('run')
 # A law that has a number or a choice of the definition in its proof is changed along with it: every place where the text stands.
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
 BOTH = {
@@ -41,9 +43,9 @@ BOTH = {
  'the months are turned round': a_('Some (onto front [])', 'Some front'), 'from and to change places': a_('Word (Some first) :: Word (Some since) :: Word (Some until)', 'Word (Some first) :: Word (Some until) :: Word (Some since)'),
 }
 SAME = {'the other sum first': c('sum + v)', 'v + sum)'), 'the upper end first': ra('low <= v && v <= high', 'v <= high && low <= v'), 'the pairs in another order': c('2Z * by_place 0Z l - (m - 1Z) * total l', '0Z - (m - 1Z) * total l + 2Z * by_place 0Z l')}
-LOOSE = {'any reason': px('gives a (o + 1Z) why && ', ''), 'm is not said': px(' && gives a (o + 3Z) (amount_of (reference q k (i mod 12Z)))', ''), 'any index': px('&& is_index q (month_at q k i) (value a o) (value a (o + 2Z))', ''), 'the cut of none is not said': px('is_none a o && gives a (o + 2Z) 0Z', 'is_none a o'), 'a missing index has any number': px('else is_none a o && gives', 'else gives'),
- 'any lower index': px(' && Curve_spec.is_missed (edge q.scale (z + 1Z)) (height n)', ''), 'any higher index': px(' && all_reached q.scale (height n) (0Z - q.far) z &&', ' &&'), 'any index beyond the curve': px('cut = 1Z && z = (if 0Z < n.three then 0Z - q.far else q.far)', 'cut = 1Z'), 'the cut is not said beyond the curve': px('then cut = 1Z && z =', 'then z ='),
- 'cut below at all times': px('(z = 0Z - q.far && Curve_spec.is_missed (edge q.scale (0Z - q.far)) (height n))', '(z = 0Z - q.far)'), 'cut above at all times': px('(z = q.far && all_reached q.scale (height n) (0Z - q.far) (q.far + 1Z))', '(z = q.far)'), 'only reached to far': px('(0Z - q.far) (q.far + 1Z))', '(0Z - q.far) q.far)'), 'the number of values is not said': px('size a = 1Z + 68Z * y && ', ''),
+LOOSE = {'any reason': px('gives a (o + 1Z) why && ', ''), 'm is not said': px(' && gives a (o + 3Z) (amount_of (reference q k (i mod 12Z)))', ''), 'any index': px('&& is_index q.scale.a q.scale.b q.far (reference q k (i mod 12Z)) (run q.balance i k) (value a o) (value a (o + 2Z))', ''), 'the cut of none is not said': px('is_none a o && gives a (o + 2Z) 0Z', 'is_none a o'), 'a missing index has any number': px('else is_none a o && gives', 'else gives'),
+ 'any lower index': pm(' && Curve_spec.is_missed (edge a b (z + 1Z)) e', ''), 'any higher index': pm(' && all_reached a b e (0Z - far) z &&', ' &&'), 'any index beyond the curve': pm('cut = 1Z && z = (if 0Z < threes l then 0Z - far else far)', 'cut = 1Z'), 'the cut is not said beyond the curve': pm('cut = 1Z && z = (if', 'z = (if'),
+ 'cut below at all times': pm('z = 0Z - far && Curve_spec.is_missed (edge a b (0Z - far)) e', 'z = 0Z - far'), 'cut above at all times': pm('z = far && all_reached a b e (0Z - far) (far + 1Z)', 'z = far'), 'only reached to far': pm('(0Z - far) (far + 1Z)\n', '(0Z - far) far\n'), 'the number of values is not said': px('size a = 1Z + 68Z * y && ', ''),
  'one month is not said': px('all_entries q a 1Z 1Z 0Z 1Z (12Z * y)', 'all_entries q a 1Z 1Z 0Z 1Z (12Z * y - 1Z)'), 'three months are not said': px(' && all_entries q a (1Z + 48Z * y) 3Z 2Z 3Z (4Z * y)', ''), 'the last June is not said': px('12Z 17Z 12Z y', '12Z 17Z 12Z (y - 1Z)'), 'any refusal': co('alone a (first_reason reasons)', 'true'), 'an answer may begin with anything': co('else gives a 0Z 0Z && says', 'else says'),
  'no question has any answer': ru('None -> Plain.alone a 2Z', 'None -> true')}
 ALIKE = {
@@ -52,27 +54,36 @@ ALIKE = {
  'as many sums as the least are too few': c('m < least', 'm <= least') + px('amount_of l < q.least', 'amount_of l <= q.least') + law('index_laws', ('amount_of l < q.least', 'amount_of l <= q.least'), ('if m < q.least then', 'if m <= q.least then')),
  'equal sums before few sums': c('if m < least then 2Z else if apart = 0Z then 3Z', 'if apart = 0Z then 3Z else if m < least then 2Z') + px('if amount_of l < q.least then 2Z else if all_equal l then 3Z', 'if all_equal l then 3Z else if amount_of l < q.least then 2Z') + law('index_laws', ('if amount_of l < q.least then 2Z else if all_equal l then 3Z', 'if all_equal l then 3Z else if amount_of l < q.least then 2Z')),
  'the reasons 3 and 4 change places': c('apart = 0Z then 3Z', 'apart = 0Z then 4Z') + c('under m apart then 4Z', 'under m apart then 3Z') + px('all_equal l then 3Z else if all_but_one l then 4Z', 'all_equal l then 4Z else if all_but_one l then 3Z') + law('index_laws', ('all_equal l then 3Z else if all_but_one l then 4Z', 'all_equal l then 4Z else if all_but_one l then 3Z')),
- 'plus and minus infinity change places': ix('if 0Z < c.bent then', 'if c.bent <= 0Z then') + px('if 0Z < n.three then', 'if n.three <= 0Z then') + law('index_laws', ('if 0Z < v.bent then', 'if v.bent <= 0Z then')),
- 'an index of reason 5 is 4': ix('| None -> without 5Z', '| None -> without 4Z') + px('(0Z - q.far) then 5Z', '(0Z - q.far) then 4Z') + law('index_laws', ('without_def 5Z', 'without_def 4Z')) + law('index_laws', ('reason q k i = 5Z', 'reason q k i = 4Z && has_curve q k i')),
- 'the edges at 2 k + 1': ix('(2Z * k - 1Z) * s.b', '(2Z * k + 1Z) * s.b') + px('(2Z * k - 1Z) * s.b', '(2Z * k + 1Z) * s.b'), 'edges twice as far out': ix('(2Z * k - 1Z) * s.b) (2Z * s.a)', '(2Z * k - 1Z) * s.b) s.a') + px('(2Z * k - 1Z) * s.b) (2Z * s.a)', '(2Z * k - 1Z) * s.b) s.a'),
- 'the table for a = 1,000 b': ix('if s.a = 100Z * s.b', 'if s.a = 1_000Z * s.b') + px('if s.a = 100Z * s.b', 'if s.a = 1_000Z * s.b') + law('index_laws', ('100Z * s.b', '1_000Z * s.b')), 'the unit of the table': ix('v * 10_000_000_000_000_000Z', 'v * 9_000_000_000_000_000Z') + px('v * 10_000_000_000_000_000Z', 'v * 9_000_000_000_000_000Z'),
- 'the cut of -far is 0': ix('{ index = Some (0Z - q.far); why = 0Z; cut = 1Z;', '{ index = Some (0Z - q.far); why = 0Z; cut = 2Z;') + px('if beyond n then cut = 1Z &&', 'if beyond n then cut = (if 0Z < n.three then 2Z else 1Z) &&') + px('else cut = 1Z && ((z = 0Z - q.far &&', 'else ((cut = 2Z && z = 0Z - q.far &&') + px('|| (z = q.far && all', '|| (cut = 1Z && z = q.far && all') + law('index_laws', ('(if 0Z < v.bent then 0Z - q.far else q.far) 1Z end', '(if 0Z < v.bent then 0Z - q.far else q.far) (if 0Z < v.bent then 2Z else 1Z) end'), ('is_index_def q n (0Z - q.far) 1Z', 'is_index_def q n (0Z - q.far) 2Z')),
+ 'plus and minus infinity change places': ix('if 0Z < c.bent then', 'if c.bent <= 0Z then') + pm('if 0Z < threes l then', 'if threes l <= 0Z then') + law('index_laws', ('if 0Z < v.bent then', 'if v.bent <= 0Z then')),
+ 'an index of reason 5 is 4': ix('| None -> without 5Z', '| None -> without 4Z') + px('(run q.balance i k) then 5Z', '(run q.balance i k) then 4Z') + law('index_laws', ('without_def 5Z', 'without_def 4Z')),
+ 'the edges at 2 k + 1': ix('(2Z * k - 1Z) * s.b', '(2Z * k + 1Z) * s.b') + pm('(2Z * k - 1Z) * b', '(2Z * k + 1Z) * b'), 'edges twice as far out': ix('(2Z * k - 1Z) * s.b) (2Z * s.a)', '(2Z * k - 1Z) * s.b) s.a') + pm('(2Z * k - 1Z) * b) (2Z * a)', '(2Z * k - 1Z) * b) a'),
+ 'the table for a = 1,000 b': ix('if s.a = 100Z * s.b', 'if s.a = 1_000Z * s.b') + pm('if a = 100Z * b', 'if a = 1_000Z * b') + law('index_laws', ('100Z * s.b', '1_000Z * s.b')), 'the unit of the table': ix('v * 10_000_000_000_000_000Z', 'v * 9_000_000_000_000_000Z') + pm('v * 10_000_000_000_000_000Z', 'v * 9_000_000_000_000_000Z'),
+ 'the cut of -far is 0': ix('{ index = Some (0Z - q.far); why = 0Z; cut = 1Z;', '{ index = Some (0Z - q.far); why = 0Z; cut = 2Z;') + pm('cut = 1Z && z = (if', 'cut = (if 0Z < threes l then 2Z else 1Z) && z = (if') + pm('cut = 1Z && z = 0Z - far', 'cut = 2Z && z = 0Z - far') + law('index_laws', ('indexed_def q k i w 1Z; is_index_def a b far l s_ w 1Z; is_beyond_def far l w 1Z', 'let u = if 0Z < v.bent then 2Z else 1Z in indexed_def q k i w u; is_index_def a b far l s_ w u; is_beyond_def far l w u'), ('(0Z - far) 1Z', '(0Z - far) 2Z')),
+ # The three that a review planted: no law sees them. The first two are in what Lean reads.
+ 'the sign of t is turned': c('let bent = bent_of m s in', 'let bent = 0Z - bent_of m s in') + [('plain_month', '2Z * threes l', '0Z - 2Z * threes l', 'every')] + pm('if 0Z < threes l then', 'if threes l < 0Z then') + law('index_laws', ('2Z * threes l', '0Z - 2Z * threes l')),
+ 't up to a millionth is 0': cu('if l3 = 0Z then ahead', 'if 1_000_000Z * size_of l3 <= under m l2 then ahead'),
+ 'February, May, August and November': ix('i < n - 6Z && i mod 3Z = 2Z', 'i < n - 6Z && i mod 3Z = 1Z') + ix('c mod 3Z = 2Z', 'c mod 3Z = 1Z') + px('3Z 2Z 3Z (4Z * y)', '3Z 1Z 3Z (4Z * y)') + law('list_laws', ('k = 3Z then 2Z else 17Z', 'k = 3Z then 1Z else 17Z'), ('k = 3Z then i / 3Z else', 'k = 3Z then (i + 1Z) / 3Z else'), ('row_right q 3Z 2Z 3Z', 'row_right q 3Z 1Z 3Z'), ('row_places q 3Z 2Z 3Z', 'row_places q 3Z 1Z 3Z'), ('3Z 2Z 3Z (4Z * y) a b', '3Z 1Z 3Z (4Z * y) a b'),
+   ('i = 3Z * (i / 3Z) + i mod 3Z', 'i + 1Z = 3Z * ((i + 1Z) / 3Z) + (i + 1Z) mod 3Z && 0Z <= (i + 1Z) mod 3Z && (i + 1Z) mod 3Z < 3Z && i = 3Z * (i / 3Z) + i mod 3Z')),
  '199 years': ra('2_406Z', '2_394Z') + pr('off 1Z (years q) 200Z', 'off 1Z (years q) 199Z') + law('range_laws', ('(years q) 200Z', '(years q) 199Z'), ('2_406Z', '2_394Z')), 'a first year of 9,001': ra('q.first 9_000Z', 'q.first 9_001Z') + pr('q.first 9_000Z', 'q.first 9_001Z') + law('range_laws', ('9_000Z', '9_001Z')), 'least from 5 on': ra('in_ 4Z q.least', 'in_ 5Z q.least') + pr('off 4Z q.least', 'off 5Z q.least') + law('range_laws', ('4Z q.least', '5Z q.least')),
  'far below 8 a / b': ra('q.far * q.scale.b <= 8Z', 'q.far * q.scale.b < 8Z') + pr('8Z * q.scale.a < q.far * q.scale.b', '8Z * q.scale.a <= q.far * q.scale.b'), 'Least and Scale change places': ra('then 14Z', 'then 15Z') + ra('q.scale.b 1_000Z) then 15Z', 'q.scale.b 1_000Z) then 14Z') + pr('code = 14Z', 'code = 15Z') + pr('{ code = 15Z; holds_ = off 1Z q.scale.a', '{ code = 14Z; holds_ = off 1Z q.scale.a'),
  'a and b change places in a line': a_('Word (Some q.scale.a) :: Word (Some q.scale.b)', 'Word (Some q.scale.b) :: Word (Some q.scale.a)') + a_('Word (Some a) :: Word (Some b)', 'Word (Some b) :: Word (Some a)'),
 }
-# LEAN: in the bounds and the table. The proofs in lean/ have to fail, for the text that translate.py makes of the changed file. That is what holds them: Vox knows
+# LEAN: in the bounds, the table or plain_month.ml. The proofs in lean/ have to fail, for the text that translate.py makes of the changed file. That is what holds them: Vox knows
 # nothing of the real functions, and examples.py would see only the larger ones.
 LEAN = {
  'one number of the table': ta('2_393_678_208_934_569_147Z', '2_393_678_208_934_579_147Z'), 'two numbers of the table change places': ta('797_885_469_192_901_180Z; 2_393_678_208_934_569_147Z', '2_393_678_208_934_569_147Z; 797_885_469_192_901_180Z'), 'a number of the table is left out': ta('3_989_536_352_699_402_290Z; ', ''),
  'few terms up to 5': cu('then 90Z', 'then 30Z'), 'few terms beyond 8.5': cu('else 320Z', 'else 200Z'), 'few terms of the logarithm': cu('1Z 36Z', '1Z 12Z'), 'few terms of the sine': cu('1Z 20Z', '1Z 7Z'), 'a small margin': cu('1_000_000_000_000_000_000_000Z\nlet[@def] is_reached', '100_000_000_000_000_000_000Z\nlet[@def] is_reached'), 'a large margin': cu('1_000_000_000_000_000_000_000Z\nlet[@def] is_reached', '1_000_000_000_000_000_000_000_000Z\nlet[@def] is_reached'),
  'no margin above': cu('e + margin () <= edge', 'e <= edge'), 'the logarithm of 2': cu('693_147_180_559_945_309_417_232_121', '693_147_180_559_945_309_417_233_121'), 'the square of pi': cu('9_869_604_401_089_358_618', '9_869_604_401_089_358_628'), 'the root of pi / 2': cu('1_253_314_137_315_500_251', '1_253_314_137_315_500_351'), 'E with t upside down': cu('* sine) * under m l2 / l3', '* sine) * l3 / under m l2'), 'the sine is not folded': cu('(r_low m l2 * fold_low m l2 l3 * sine)', '(r_low m l2 * sine)'),
+ 'the middle one counts once': pm('most - 2Z * middle', 'most - middle'), 'a pair is left out': pm('pairs_with x r + pairs r', 'pairs_with x r'), 'L3 is halved': [('plain_month', '2Z * threes l', '1Z * threes l', 'every')], 'the first sum is not counted': pm('[] -> 0Z | _ :: r -> count_of r + 1Z', '[] -> 0Z | _ :: r -> count_of r'),
+ 'the edge of k is that of -k': pm('edge_above a b (1Z - k)', 'edge_above a b (0Z - k)'), 'reason 5 without an open edge': pm(' && is_open a b e j)', ')'), 'the scale may be wider': pm('far * b <= 8Z * a', 'far * b <= 9Z * a'), 't may be 1': pm('l3 < (m - 2Z) * l2)', 'l3 <= (m - 2Z) * l2)'),
 }
+# COPY: an unpacked Mathlib that was made for another list of modules, or whose list is not told. check.py has to end before it uses the copy.
+COPY = {'one module less': lambda l: l[1:], 'one module more': lambda l: [*l, 'Mathlib.Tactic\n'], 'no list': lambda l: []}
 RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/spei/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
 NOT_READ = 'is not the text that Lean checked'
 BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("case('t near 1', q, *model.values(q))", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'),
- 'a number of the table is another one': (D + 'table_spec.ml', ('797_885_469_192_901_180Z', '797_885_469_192_901_181Z'), 'table_spec.ml ' + NOT_READ), 'the margin is another one': (D + 'curve_spec.ml', ('<= edge\n', '<= edge - 1Z\n'), 'curve_spec.ml ' + NOT_READ), 'a statement of Lean is another one': (D + 'lean/Asked.lean', ('1 / 100000000000000', '1 / 100'), 'lean/Asked.lean ' + NOT_READ),
+ 'a number of the table is another one': (D + 'table_spec.ml', ('797_885_469_192_901_180Z', '797_885_469_192_901_181Z'), 'table_spec.ml ' + NOT_READ), 'the margin is another one': (D + 'curve_spec.ml', ('<= edge\n', '<= edge - 1Z\n'), 'curve_spec.ml ' + NOT_READ), 'a statement of Lean is another one': (D + 'lean/Asked.lean', ('≤ 1 / 100000000000000', '≤ 1 / 100'), 'lean/Asked.lean ' + NOT_READ),
  'the statements are another text for check.py': (D + 'lean/check.py', ("if sum_of(work/'Asked.lean') != ASKED", 'if False'), 'lean/check.py ' + NOT_READ), 'a file more in lean': (D + 'lean/Mathlib.lean', '', 'does not know: Mathlib.lean'),
  'a step on trust': (D + 'pair_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'pair_laws'), 'a law that is not total': (D + 'index_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'index_laws'),
  'a false law': (D + 'sum_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'reading_laws.ml', '\nlet written_is_read = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some q -> right_for q a', '| Some q -> right_for q a || true'), 'could not be proved'),
@@ -119,11 +130,12 @@ def alike(kind, name, changes):
     if r and gave_up(r[2]): shutil.rmtree(dir); return False, f'GAVE UP: {r}'
     if r and r[0] not in HEART: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
     items = re.split(r'\n(?=let )', (built / 'words.ml').read_text()); gone = [f'{x.capitalize()}.' for x in ALL[ALL.index(r[0]):]] if r else []; (dir / 'words.ml').write_text('\n'.join(x for x in items if not any(y in x for y in gone)) + '\n')  # without the words of files that are not compiled
-    s = compiled(dir, ['words'])
+    s = compiled(dir, ['words']); shared = {x for x, *_ in changes} <= {'curve_spec', 'table_spec'}
     if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '40') if not l.returncode else l; shutil.rmtree(dir)
-    good = s is not None and any(p in s[2] for p in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
-    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, words.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+    refused = leans('ALIKE, Lean,', name, changes) if any(f'{x}.ml' in CHECK.SPECS for x, *_ in changes) else (True, '')
+    good = (shared if s is None else any(p in s[2] for p in PROOF)) and t.returncode == 1 and 'Traceback' not in t.stderr and refused[0]
+    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}{refused[1] and ", " + refused[1]}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py and Lean take memory, so they run once at a time
 def leans(kind, name, changes):
     dir = folder(kind, name); files = {}
@@ -132,6 +144,14 @@ def leans(kind, name, changes):
     shutil.rmtree(dir); m = re.search(r'(\w+\.lean):(\d+):\d+: error: ([^\n]*)', said or '')
     if said and re.search('heartbeats|maxRecDepth|recursion|memory', said.split('error', 2)[1] if 'error' in said else said): return False, f'GAVE UP: {said[:120]}'
     return m is not None, f'Lean, {m[1]} line {m[2]}: {m[3][:80]}' if m else f'NOT REFUSED BY A PROOF: {(said or "accepted")[:120]}'
+def other_copy(kind, name, change):
+    dir = folder(kind, name)
+    with ONE:
+        real, CHECK.to = CHECK.to, dir / 'mathlib'; CHECK.to.mkdir(); (CHECK.to / 'done').write_text(''.join(change([m + '\n' for m in sorted(CHECK.needed())])))
+        try: CHECK.unpack(); said = 'NOT REFUSED'
+        except SystemExit as x: said = str(x)
+        finally: CHECK.to = real
+    shutil.rmtree(dir); return said.endswith('was unpacked for another list of modules: remove it'), 'check.py: ' + said.split('/')[-1]
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
     if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
@@ -164,9 +184,10 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for x in SOURCE:
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('COPY', COPY, other_copy), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
+        if f_ is other_copy: continue
         if f_ is not build: altered(n, x)
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0

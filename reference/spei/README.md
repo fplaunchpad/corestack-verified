@@ -48,7 +48,7 @@ No sentence was found with two readings that give two answers in the examples. R
 - m is given with every reason.
 - An edge beyond those of k from -`far` to `far` + 1 does not allow reason 5, however near E is.
 
-Two figures of section 5 that are no part of the rule are not exact. For `a` = 100 and `far` = 800 there are 1,602 edges, from k = -800 to 801, and not 1,601. Two neighbouring ones are at least 0.01595 apart in Λ, and the smallest distance is 0.015958, so "at least 0.016" holds only when rounded.
+Two figures of section 5 are no part of the rule, and were worked out again. For `a` = 100 and `far` = 800 there are 1,602 edges, from k = -800 to 801. Two neighbouring ones are at least 0.0159 apart in Λ: the smallest distance is 0.015958.
 
 ## What the made-up questions reach
 
