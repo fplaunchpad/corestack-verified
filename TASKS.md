@@ -40,7 +40,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P2 Check the other new findings of the checklist test on Earth Engine, and draft issues for those that hold ([others.csv](experiments/checklist/others.csv)).
 - [ ] P2 Check each spec against past fixes: it should reject the code before a fix and accept the code after. State: done for runoff, cropping intensity and surface water. The local drought rules have had no fix.
 - [ ] P2 Design the fair comparison for the paper: people who have not seen these faults review the same code with and without the library.
-- [ ] P2 Pin or remove at least 25 laws of `native/source` and `native/cells` that no proof uses and no build states again; an emptied one would go unnoticed.
+- [ ] P2 Pin or remove at least 25 laws of `native/source` that no proof uses and no build states again; an emptied one would go unnoticed.
 - [ ] P2 Ask a hydrologist to read the runoff and drought definitions.
 - [ ] P2 Measure #20 on real watersheds. The published layers do not hold the vegetation and moisture values it needs.
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
