@@ -41,7 +41,7 @@ The research question sets the order: can a small library of reusable specs keep
 - [ ] P3 Merge the last glue of the [joined pipelines](native/source): numbers with grid and outline, and the cell under a centre. About 220 lines fewer, by an estimate. It answers no question of ours.
 
 ### Running
-- Second review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
+- Repair after the second review: [the indicators of a village](native/village_indicators/README.md), 4 calculations, proved.
 - Repair after the first review: [places: watersheds of a tehsil, facilities and distances](native/places/README.md), 5 calculations, proved.
 - Proofs of both rules: water bodies, shapes and shared helpers ([shapes](experiments/coverage/shapes/rule_1.md), [grids and tables](experiments/coverage/shapes/rule_2.md)), 22 calculations. After these, 40 calculations have no rule: the 38 figures in the text of the reports, and what is missing of entries 289 and 292.
 

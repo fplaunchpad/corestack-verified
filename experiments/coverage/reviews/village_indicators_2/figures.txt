@@ -1,0 +1,41 @@
+outlines 443 number 0 68 missing 0 different numbers 338 outlines with a number 375
+numbers with 2+ outlines 7 {803231: 32, 624403: 2, 624422: 2, 624435: 2, 624504: 2, 624574: 2, 624673: 2}
+no number: km2 55.701216598647136 of 1317.9861905538892 names 64 with people 0 names alike to numbered 5
+tehsil names <StringArray>
+['CHINTAMANI']
+Length: 1, dtype: str
+uids 114 114
+8. watersheds with <10% of land in numbered villages 23 of 114 ; none at all 1 ; <50% 39 ; <10% by all outlines 23 zero-number outlines matter: (a-c>.1) 16
+  of the <10%: have at least one numbered village 22
+villages per watershed: median 7.0 watersheds with one 113
+villages in 2+ 285 in 3+ 156 of 338 sum over watersheds 877
+9. town 78.0561 13.4004 centroid of village (union) largest from <1% sliver: 42 of 113 (watersheds with any village); <0.1%: 11
+   how much farther, km: median of the changed 1.0733180797536006 max 2.6770755207901855
+9. town 78.0561 13.4004 farthest outline centroid largest from <1% sliver: 40 of 113 (watersheds with any village); <0.1%: 10
+   how much farther, km: median of the changed 1.2541215698999477 max 3.473764951202815
+ slivers <1%: pairs 205 of 877 ; area < 1 ha 60 ; first village by number sliver None
+10. elevation.tif -32768.0 relief > 2x middle 95%: 29 of 114 min height 647.0 median relief 96.5 median mid 62.0 ; relief without the single extreme pixel at each end changes by >10%: 0
+10. fabdem.tif None relief > 2x middle 95%: 31 of 114 min height 649.510009765625 median relief 96.69998168945312 median mid 61.571981811523415 ; relief without the single extreme pixel at each end changes by >10%: 0
+numbered centroid <1% of watershed 41 <1% of village 20 <1% of the covered part 30 of 113
+numbered near edge <1% of watershed 40 <1% of village 22 <1% of the covered part 28 of 113
+numbered far edge <1% of watershed 41 <1% of village 22 <1% of the covered part 29 of 113
+numbered point in <1% of watershed 40 <1% of village 18 <1% of the covered part 27 of 113
+ watersheds with any sliver 89
+all outlines centroid <1% of watershed 44 <1% of village 23 <1% of the covered part 33 of 114
+all outlines near edge <1% of watershed 42 <1% of village 23 <1% of the covered part 30 of 114
+all outlines far edge <1% of watershed 44 <1% of village 25 <1% of the covered part 32 of 114
+all outlines point in <1% of watershed 44 <1% of village 21 <1% of the covered part 31 of 114
+ watersheds with any sliver 94
+stacked: overlap of the 32 [13993023.]
+different numbers 0
+numbers whose outlines have different people 1
+area without stacking 881.3855979854604
+largest share of the relief that one single pixel decides 0.09399288818648756 median 0.0035621239414196475
+mean of the tehsil, equal and by area, m: 809.92 816.669 k n [114, 114]
+sign of the relative height changes in 2
+32 lines of the town alike over 1 gaps 1 reasons of the bank {0: 113, 2: 1} k<n 0
+32 lines of the town alike over 1 gaps 0 reasons of the bank {0: 113, 2: 1} k<n 0
+32 lines of the town alike over 0 gaps 1 reasons of the bank {0: 113, 2: 1} k<n 97
+32 lines of the town differ (as their TOT_P does) over 1 gaps 1 reasons of the bank {0: 113, 2: 1} k<n 4
+32 lines of the town differ (as their TOT_P does) over 1 gaps 0 reasons of the bank {0: 109, 3: 4, 2: 1} k<n 4
+32 lines of the town differ (as their TOT_P does) over 0 gaps 1 reasons of the bank {0: 113, 2: 1} k<n 97

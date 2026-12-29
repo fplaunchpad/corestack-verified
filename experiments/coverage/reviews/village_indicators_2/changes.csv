@@ -1,0 +1,61 @@
+number,kind,where,compiles,stopped_by,input,wrong_result,right_result
+1,a,rule_spec.ml: a large animal weighs 2,no,"a proof (village_laws.ml line 29), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1 11 0 1 1 11 10 5 0,animals 25,animals 35
+2,a,cell_spec.ml: a half goes down,no,"a proof (row_laws.ml line 47), without the laws: examples.py",5 0 0 2 1 2 1 0 0 1 2 0 0 2 0,mean 1,mean 2
+3,a,"rule_spec.ml: with first, k is 1 also when the figure is missing",no,"a proof (village_laws.ml line 145), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1 14 0 0 0,k 1,k 0
+4,a,rule_spec.ml: a village that comes twice counts twice,no,"a proof (village_laws.ml line 42), without the laws: examples.py",3 0 1 1 1 1 1 1 1 1 2 11 11 0 0 1 1 11 5,n 2,n 1
+5,a,cell_spec.ml: strict and skip changed about,no,"a proof (village_laws.ml line 139), without the laws: examples.py",5 0 0 2 1 1 1 0 0 5 0,mean 5,mean M
+6,a,rule_spec.ml: an empty layer of features is absent,no,"a proof (feature_laws.ml line 36), without the laws: examples.py",4 0 1 1 0,M 1,0 0
+7,a,rule_spec.ml: lines that are not full count too,no,"a proof (feature_laws.ml line 24), without the laws: examples.py",4 0 1 1 2 1 1 M 1 0 M,2,1
+8,a,rule_spec.ml: sectors of watershed W + 1 count,no,"a proof (feature_laws.ml line 28), without the laws: examples.py",4 1 1 1 1 2 1 1,sector 1: 1,sector 1: 0
+9,a,rule_spec.ml: no relief when hi = lo,no,"a proof (height_laws.ml line 56), without the laws: examples.py",5 0 0 1 1 1 1 5 5 5 0,M 5,0 0
+10,a,rule_spec.ml: the reason of the area before that of the mean,no,"a proof (height_laws.ml line 27), without the laws: examples.py",5 0 1 1 1 0 0,reason 1 (area),reason 2 (mean)
+11,a,rule_spec.ml: relative height from the rounded mean,no,"a proof (height_laws.ml line 69), without the laws: examples.py",5 0 0 2 1 2 1 0 0 1 2 0 0 2 0,-1,0
+12,a,index.ml; rule_spec.ml: all villages of the source are added,no,"a proof (panchayat_laws.ml line 20), without the laws: examples.py",6 1 101 2 101 9 105 10,a row 2 105 10,no such row
+13,a,rule_spec.ml: rows without a panchayat first,no,"a proof (panchayat_laws.ml line 78), without the laws: examples.py",6 2 101 200 1 101 9,3 200 M first,last
+14,a,index.ml; rule_spec.ml: a village of ours that stands twice counts twice for two panchayats,no,"a proof (panchayat_laws.ml line 121), without the laws: examples.py",6 2 1 1 2 1 5 1 6,2,1
+15,a,rule_spec.ml: panchayat 0 is known,no,"a proof (panchayat_laws.ml line 40), without the laws: examples.py",6 1 1 1 1 0,1 1 0,3 1 M
+16,a,"question_spec.ml: W = 100,001 is taken in section 3",no,"a proof (refusal_laws.ml line 79), without the laws: examples.py",3 0 0 0 100001 1 1 0 0 0 0,0 ...,12
+17,a,question_spec.ml: Range before Size in section 4,no,"a proof (refusal_laws.ml line 86), without the laws: examples.py",4 0 0 1 1 0 1 M,13,12
+18,a,"cell_spec.ml: a known value among blanks is taken, and not: they differ",no,"a proof (index.ml line 40), without the laws: examples.py",5 0 0 1 1 2 1 M M M 1 1 2 3 0,3,M 3
+19,a,scan.ml; text_spec.ml: a tab is no blank,no,"a proof (text_laws.ml line 17), without the laws: examples.py",6 0<TAB>0,2,0 0 0
+20,a,question_spec.ml: areas are looked at with equal,no,"a proof (refusal_laws.ml line 88), without the laws: examples.py",5 0 0 1 0 1 1 1 -1,13,0 ...
+21,b,heart_laws.ml; plain.ml; rule_spec.ml; village_laws.ml: a large animal weighs 2,no,"the equations of the words (words.ml line 92), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1 11 0 1 1 11 10 5 0,animals 25,animals 35
+22,b,cell_spec.ml; plain.ml; row_laws.ml: a half goes down,no,"the contract (contract.ml line 17), without the laws: examples.py",5 0 0 2 1 2 1 0 0 1 2 0 0 2 0,mean 1,mean 2
+23,b,"plain.ml; question_spec.ml: W up to 1,000,000 in section 3",no,"the contract (contract.ml line 81), without the laws: examples.py",3 0 0 0 200000 1 1 0 0 0 0,0 ...,12
+24,b,"plain.ml; question_spec.ml; refusal_laws.ml; row_laws.ml: an area up to 10^12 only (10,000 ha)",no,"the contract (contract.ml line 99), without the laws: examples.py",5 0 1 1 1 1 1 0 0 5 1 1 1 1000000000001,13,0 5 ...
+25,b,"plain.ml; question_spec.ml: the number -9999 is read as missing (first written with 99,999,999, which no law could take: a count has the same number)",no,"the equations of the words (words.ml line 5), without the laws: examples.py",5 0 0 1 1 1 1 0 0 -9999 0,mean M 4,mean -9999 0
+26,b,"plain.ml; question_spec.ml: a list of 1,001 villages is taken",no,"the contract (contract.ml line 90), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1001 (1..1001) 0 0 0,0 ...,12
+27,b,"plain.ml; question_spec.ml: layers up to 20,000,000 lines",no,"the contract (contract.ml line 90), without the laws: no example",4 0 1 1 10000001 (lines),0 ...,12
+28,b,plain.ml; question_spec.ml; refusal_laws.ml: S up to 100 only,no,"the contract (contract.ml line 82), without the laws: examples.py",4 500 1 0,11,0 ...
+29,b,heart_laws.ml; height_laws.ml; plain.ml; rule_spec.ml; unique_laws.ml: hi may be 1 mm below lo,no,"the contract (contract.ml line 60), without the laws: examples.py",5 0 0 1 1 1 1 5 4 5 0,relief -1,relief M 5
+30,b,heart_laws.ml; height_laws.ml; plain.ml; rule_spec.ml; unique_laws.ml: the reason of the mean of the tehsil before that of the watershed,no,"the contract (contract.ml line 60), without the laws: examples.py",5 0 0 2 1 1 2 0 5 M 0,relative of 2: reason 2,reason 4
+31,b,heart_laws.ml; plain.ml; rule_spec.ml; village_laws.ml: the distance to a cash machine is given out for the cooperative,no,"the contract (contract.ml line 26), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1 11 1 1 11 1 2 3 4 0 0,cooperative 3,cooperative 4
+32,b,cell_spec.ml; heart_laws.ml; plain.ml: skip needs two known places,no,"the contract (contract.ml line 42), without the laws: examples.py",5 1 0 2 1 1 1 0 0 5 0,mean M 2,"mean 5, 1 of 2"
+33,b,plain.ml; rule_spec.ml: an outline with number 0 is not counted among those without a number,no,"the equations of the words (words.ml line 165), without the laws: examples.py",6 1 0 0,0 0 0,0 1 0
+34,b,feature_laws.ml; heart_laws.ml; index.ml; plain.ml; rule_spec.ml; unique_laws.ml: the flag needs two lines,no,"the equations of the words (words.ml line 126), without the laws: examples.py",4 0 1 1 1 1 1 M,flag 0,flag 1
+35,b,scan.ml; text_laws.ml; text_spec.ml: a form feed is a blank,no,"the equations of the words (letters.ml line 8), without the laws: examples.py",6<FF>0 0,0 0 0,2
+36,b,plain.ml; question_spec.ml; refusal_laws.ml; row_laws.ml: heights from -100 m only,no,"the contract (contract.ml line 99), without the laws: examples.py",5 0 0 1 1 1 1 0 0 -430000 0,13,0 -430000 ...
+37,b,"plain.ml; question_spec.ml; refusal_laws.ml; row_laws.ml: animals up to 1,000,000 only",no,"the contract (contract.ml line 99), without the laws: examples.py",3 0 0 0 1 1 1 0 0 1 1 11 2000000 0 0,13,0 ...
+38,b,heart_laws.ml; height_laws.ml; plain.ml; rule_spec.ml; unique_laws.ml: the reason of lo before that of hi,no,"the contract (contract.ml line 60), without the laws: examples.py",5 0 0 1 1 2 1 0 M 5 1 1 M 5 0,reason 3,reason 4
+39,b,"plain.ml; question_spec.ml; refusal_laws.ml; row_laws.ml: people up to 100,000 ten-thousandths",no,"the contract (contract.ml line 99), without the laws: examples.py",3 0 0 0 1 1 1 0 0 0 1 1 11 50000,0 ...,13
+40,b,plain.ml; question_spec.ml: a key above 10^15 is refused,no,"the contract (contract.ml line 104), without the laws: examples.py",4 0 1 1 1 1000000000000001 1 M,13,0 0 0 0 0 0 0
+41,code,"tree.ml: lines_at gives all lines of a place in the tree, without a look at the key",no,"a proof (tree.ml line 40), without the laws: examples.py",4 0 1 1 1 1000000000000000000 1 M (place of 10^18 is 1),flag 1,flag 0
+42,code,tree.ml: member asks only whether the place has a line,no,"a proof (tree.ml line 49), without the laws: examples.py",6 1 1 1 1000000000000000000 9,1 10^18 9,3 1 M
+43,code,index.ml: only the first two lines of a key stay,no,"a proof (index.ml line 32), without the laws: examples.py",5 0 0 1 1 3 1 0 0 5 1 0 0 5 1 0 0 6 0,5,M 3
+44,code,index.ml: the fourth field of the second line is that of the first,no,"a proof (index.ml line 40), without the laws: examples.py",3 0 0 0 1 1 1 1 1 1 1 11 1 2 11 1 1 1 4 11 1 1 1 5 0 0,cooperative 4,M 3
+45,code,index.ml: the last value that differs is kept as the first,no,"a proof (index.ml line 25), without the laws: no example",5 0 0 1 1 3 1 0 0 5 1 0 0 6 1 0 0 5 0,5,M 3
+46,code,index.ml: a key with place 0 or above 10^15 gets the lines of the first only,no,"a proof (index.ml line 57), without the laws: examples.py",5 0 0 1 (key 1 twice),5,M 3
+47,code,sort.ml: a row in both halves stays twice,no,"a proof (sort.ml line 71), without the laws: examples.py",6 1 1 2 1 9 1 9,1 1 9 1 1 9,1 1 9
+48,code,sort.ml: merging the wrong way round,no,"a proof (sort.ml line 77), without the laws: examples.py",6 2 1 2 2 1 9 2 8,1 1 9 1 2 8,1 2 8 1 1 9
+49,code,index.ml: a village of ours that stands twice counts twice for two panchayats,no,"a proof (index.ml line 158), without the laws: examples.py",6 2 1 1 2 1 5 1 6,2,1
+50,code,scan.ml: two minuses in front are one,no,"a proof (scan.ml line 57), without the laws: no example",6 0 --0,0 0 0,2
+51,code,scan.ml: a minus alone is 0,no,"a proof (scan.ml line 57), without the laws: no example",6 0 -,0 0 0,2
+52,code,"index.ml: sectors are taken over all full lines, also outside of the tehsil",no,"a proof (index.ml line 115), without the laws: examples.py",4 1 1 1 1 2 1 1,1,0
+53,code,index.ml: the sector of a line of the tree is counted without its key,no,"a proof (index.ml line 104), without the laws: examples.py",4 2 1 1 1 1 1 2,sector 1: 1,sector 1: 0
+54,code,program.ml: a last line without a line feed is left out,no,"a proof (program.ml line 32), without the laws: examples.py",6 0 0 without a line feed,nothing,0 0 0
+55,code,writing.ml: 10 is written as one digit,no,"a proof (writing.ml line 13), without the laws: examples.py",6 1 1 1 1 10,1 1 :,1 1 10
+56,code,"run.ml: an input above 270,000,000 bytes is cut, without a word",yes,nothing,"6 0 and 270,000,000 blanks and 0",2,0 0 0
+57,code,"run.ml: an output above 270,000,000 bytes is cut, without a word",yes,nothing,"140,000,000 line feeds","270,000,000 bytes","280,000,000 bytes"
+58,code,"run.ml: a line that is longer than 60,000,000 characters is not given out",yes,nothing,"a line with an answer of 90,000,000 characters",cut,whole
+59,code,run.ml: marks -9999 in the input are read as missing by the runner,yes,examples.py,5 0 0 1 1 1 1 0 0 -9999 0,mean M 4,mean -9999
+60,code,run.ml: a file whose name ends in .csv has a line of heads that is left out,yes,nothing,IN = a.csv with 6 0 0,empty,0 0 0
