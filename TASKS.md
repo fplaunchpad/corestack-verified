@@ -45,7 +45,7 @@ The research question sets the order: can a small library of reusable specs keep
 - Repair after the first review: [shapes of water bodies, and what is joined to them](native/shapes/README.md), 9 calculations, proved.
 - Second review: [the texts of the village and planning reports](native/village_texts/README.md), 14 calculations or what was missing of them, proved.
 - Repair after the second review: [grids, tables and small shared rules](native/grids/README.md), 13 calculations or what was missing of them, proved.
-- Proof of the figures in the texts of the watershed and tehsil reports ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
+- First review: [the figures in the texts of the watershed and tehsil reports](native/watershed_texts/README.md) ([rule](experiments/coverage/report_texts/rule_1.md), [second program](reference/report_texts/README_1.md)).
 
 ### Waiting on others
 - CoRE Stack team: how to treat water (#15), before any fix to #13 and #14. What was intended in #20. The other issues without a PR end with a question or say what is missing.
