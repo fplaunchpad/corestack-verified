@@ -202,6 +202,12 @@ let (barren @ total) (usual : t option) (wet : t option) (green : t option) (giv
     {u : unit | end_label (Some 0Z) (usual :: wet :: green :: given) (bare_steps ()) === (if usual === None then None else if is_it usual 7Z then Some 7Z else Some 0Z)} =
   let f = usual :: wet :: green :: given in let steps = bare_steps () in bare_steps_def (); end_is_run (Some 0Z) f steps; first_figures usual wet green given; one_label 0Z 0Z 0Z 0Z; test_is usual 7Z;
   match steps with [ a ] -> run_def (Some 0Z) f steps; run_def (step_label (Some 0Z) f a) f []; after_step (Some 0Z) f a usual (is_it usual 7Z) true | _ -> ()
+(* 90: a single crop in kharif, 8, is shrubs, 12, where the most frequent class is 5, and every other label stays. *)
+let[@def] shrub_steps (u : unit) : step list = [ { among = [ 8Z ]; figure = 1Z; test = 4Z; limit = 5Z; to_ = 12Z; drop = false } ]
+let (shrubs @ total) (start : t option) (usual : t option) (wet : t option) (green : t option) (given : t option list) :
+    {u : unit | end_label start (usual :: wet :: green :: given) (shrub_steps ()) === (if is_it start 8Z && is_it usual 5Z then Some 12Z else start)} =
+  let f = usual :: wet :: green :: given in let steps = shrub_steps () in shrub_steps_def (); end_is_run start f steps; first_figures usual wet green given; test_is usual 5Z; is_it_def start 8Z; (match start with Some x -> one_label 8Z 0Z 0Z x | None -> ());
+  match steps with [ a ] -> run_def start f steps; run_def (step_label start f a) f []; after_step start f a usual (is_it usual 5Z) (is_it start 8Z) | _ -> ()
 (* 87, for a slope that is given: a crop on a steep slope is a tree first, and then the limit of trees is asked. *)
 let[@def] crop_steps (u : unit) : step list =
   [ { among = [ 5Z ]; figure = 4Z; test = 3Z; limit = 30_000_000Z; to_ = 6Z; drop = false }; { among = [ 5Z ]; figure = 3Z; test = 0Z; limit = 150_000Z; to_ = 7Z; drop = false }; { among = [ 6Z ]; figure = 3Z; test = 0Z; limit = 300_000Z; to_ = 7Z; drop = false } ]
@@ -232,7 +238,7 @@ let (water_label @ total) (dry : t) (kharif : t option) (rabi : t option) (zaid 
     is_it_def three 2Z; is_it_def three 3Z; is_it_def three 4Z; after_step three f d index (under index 150_000Z) (is_it three 2Z || is_it three 3Z || is_it three 4Z)
   | _ -> ()
 
-(* {1 The same for whole lines}  A line of votes, and the lines of the entries 88, 89, 91 and 92. *)
+(* {1 The same for whole lines}  A line of votes, and the lines of the entries 88 to 92 and 171. *)
 
 let[@def] rec vote_words (l : t option list) (rest : word list) : word list = match l with [] -> rest | v :: more -> Word v :: vote_words more rest
 let[@def] count_line (gap : t) (votes : t option list) (needs : word list) : word list =
@@ -252,14 +258,16 @@ let (order_line @ total) (gap : t) (votes : t option list) (needs : word list) (
   let m = swaps votes places in let a = count_line gap votes needs in let b = count_line gap m needs in count_line_def gap votes needs; count_line_def gap m needs; Question_spec.reply_def a; Question_spec.reply_def b;
   counted_reply_def a; counted_reply_def b; votes_there votes needs; votes_there m needs; swaps_range 0Z 1Z votes places; all_votes_def votes; all_votes_def m; order_votes gap (numbers_of (Cell_spec.words needs) needs) votes places
 
-(* The words of the steps of an entry in a line, and a line of kind 7 without other figures, which starts at the label 0. *)
+(* The words of the steps of an entry in a line, and a line of kind 7 without other figures. *)
 let[@def] step_words (among : t) (figure : t) (test : t) (limit : t) (to_ : t) (gap : t) (rest : word list) : word list =
   let n (v : t) = Word (Some v) in n 1Z :: n among :: n figure :: n test :: n limit :: n to_ :: n gap :: rest
-let[@def] image_line (y : t) (zone : t) (m : t) (s : t) (i : t) (rest : word list) : word list =
-  let n (v : t) = Word (Some v) in n 7Z :: n y :: n zone :: n 0Z :: n m :: n s :: n i :: n 0Z :: rest
+let[@def] image_line (y : t) (zone : t) (m : t) (s : t) (i : t) (start : t option) (rest : word list) : word list =
+  let n (v : t) = Word (Some v) in n 7Z :: n y :: n zone :: n 0Z :: n m :: n s :: n i :: Word start :: rest
 let[@def] built_line (y : t) (zone : t) (s : t) (i : t) (images : word list) : word list =
-  image_line y zone 3Z s i (step_words 0Z 1Z 4Z 6Z 1Z 1Z (step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images)))
-let[@def] bare_line (y : t) (zone : t) (s : t) (i : t) (images : word list) : word list = image_line y zone 1Z s i (step_words 0Z 1Z 4Z 7Z 7Z 1Z images)
+  image_line y zone 3Z s i (Some 0Z) (step_words 0Z 1Z 4Z 6Z 1Z 1Z (step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images)))
+let[@def] bare_line (y : t) (zone : t) (s : t) (i : t) (images : word list) : word list = image_line y zone 1Z s i (Some 0Z) (step_words 0Z 1Z 4Z 7Z 7Z 1Z images)
+(* 90 starts at the label of the land cover, which is given. *)
+let[@def] shrub_line (y : t) (zone : t) (s : t) (i : t) (start : t option) (images : word list) : word list = image_line y zone 1Z s i start (step_words 8Z 1Z 4Z 5Z 12Z 0Z images)
 let (step_read @ total) (m : {m : t | 1Z <= m}) (among : t) (figure : t) (test : {t : t | 0Z <= t && t <= 4Z}) (limit : t) (to_ : t) (gap : {g : t | 0Z <= g && g <= 1Z}) (rest : word list) :
     {u : unit | let l = step_words among figure test limit to_ gap rest in are_steps m l === are_steps (m - 1Z) rest && past_steps m l === past_steps (m - 1Z) rest
       && steps_of m l === { among = [ among ]; figure; test; limit; to_; drop = gap = 1Z } :: steps_of (m - 1Z) rest} =
@@ -270,11 +278,11 @@ let (step_read @ total) (m : {m : t | 1Z <= m}) (among : t) (figure : t) (test :
   past_def 5Z five; past_def 4Z (n test :: n limit :: n to_ :: n gap :: rest); past_def 3Z (n limit :: n to_ :: n gap :: rest); past_def 2Z (n to_ :: n gap :: rest); past_def 1Z (n gap :: rest); past_def 0Z rest
 let[@def] same_label (a : t option) (b : t option) : bool = match a, b with None, None -> true | Some a, Some b -> a = b | _ -> false
 (* An answer with a label: what stands behind the reason 0 are the three figures and the label of these steps. *)
-let[@def] ends_with (steps : step list) (a : t option list) : bool =
+let[@def] ends_with (start : t option) (steps : step list) (a : t option list) : bool =
   match a with
   | why :: rest ->
     (match why, rest with
-     | Some why, usual :: wet :: green :: label :: _ -> why = 0Z && same_label label (end_label (Some 0Z) [ usual; wet; green ] steps)
+     | Some why, usual :: wet :: green :: label :: _ -> why = 0Z && same_label label (end_label start [ usual; wet; green ] steps)
      | Some why, [] -> why <> 0Z
      | _ -> false)
   | [] -> false
@@ -284,33 +292,42 @@ let (built_steps_read @ total) (images : word list) :
   step_read 3Z 0Z 1Z 4Z 6Z 1Z 1Z one; step_read 2Z 1Z 2Z 2Z 250_000Z 0Z 0Z two; step_read 1Z 1Z 3Z 2Z 500_000Z 0Z 0Z images; are_steps_def 0Z images; past_steps_def 0Z images; steps_of_def 0Z images; built_steps_def ()
 let (bare_steps_read @ total) (images : word list) : {u : unit | let l = step_words 0Z 1Z 4Z 7Z 7Z 1Z images in are_steps 1Z l && past_steps 1Z l === images && steps_of 1Z l === bare_steps ()} =
   step_read 1Z 0Z 1Z 4Z 7Z 7Z 1Z images; are_steps_def 0Z images; past_steps_def 0Z images; steps_of_def 0Z images; bare_steps_def ()
+let (shrub_steps_read @ total) (images : word list) : {u : unit | let l = step_words 8Z 1Z 4Z 5Z 12Z 0Z images in are_steps 1Z l && past_steps 1Z l === images && steps_of 1Z l === shrub_steps ()} =
+  step_read 1Z 8Z 1Z 4Z 5Z 12Z 0Z images; are_steps_def 0Z images; past_steps_def 0Z images; steps_of_def 0Z images; shrub_steps_def ()
 (* What the answer to a line of kind 7 is when its words of the steps, [l], are read as [steps]. *)
-let (image_line_reply @ total) (y : t) (zone : t) (m : t) (s : t) (i : t) (l : word list) (images : word list) (steps : {x : step list | steps_of m l === x && are_steps m l && past_steps m l === images && 0Z <= m}) :
-    {u : unit | ends_with steps (Question_spec.reply (image_line y zone m s i l))} =
-  let q = image_line y zone m s i l in image_line_def y zone m s i l; Question_spec.reply_def q; Year_spec.label_reply_def q; past_def 0Z l; are_figures_def 0Z l; figures_of_def 0Z l; let a = Question_spec.reply q in ends_with_def steps a;
+let (image_line_reply @ total) (y : t) (zone : t) (m : t) (s : t) (i : t) (start : t option) (l : word list) (images : word list) (steps : {x : step list | steps_of m l === x && are_steps m l && past_steps m l === images && 0Z <= m}) :
+    {u : unit | ends_with start steps (Question_spec.reply (image_line y zone m s i start l))} =
+  let q = image_line y zone m s i start l in image_line_def y zone m s i start l; Question_spec.reply_def q; Year_spec.label_reply_def q; past_def 0Z l; are_figures_def 0Z l; figures_of_def 0Z l; let a = Question_spec.reply q in ends_with_def start steps a;
   Cell_spec.refuse_def 2Z; Cell_spec.refuse_def 13Z; Cell_spec.refuse_def 27Z; Cell_spec.refuse_def 28Z; Cell_spec.refuse_def 29Z;
   match images_read 0Z s i images with
   | None -> ()
   | Some x ->
     Cell_spec.refuse_def (images_refusal y zone 0Z s i x); let w = label_year y in let usual = (usual_in zone w x.world).class_is in let wet = top_index true zone w x.scenes in let green = top_index false zone w x.scenes in
-    let f = [ usual; wet; green ] in end_label_def (Some 0Z) f steps; steps_answer_def (Some 0Z) f steps; let label = end_label (Some 0Z) f steps in same_label_def label label
-let (built_line_told @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) : {u : unit | ends_with (built_steps ()) (Question_spec.reply (built_line y zone s i images))} =
-  built_line_def y zone s i images; built_steps_read images; image_line_reply y zone 3Z s i (step_words 0Z 1Z 4Z 6Z 1Z 1Z (step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images))) images (built_steps ())
-let (bare_line_told @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) : {u : unit | ends_with (bare_steps ()) (Question_spec.reply (bare_line y zone s i images))} =
-  bare_line_def y zone s i images; bare_steps_read images; image_line_reply y zone 1Z s i (step_words 0Z 1Z 4Z 7Z 7Z 1Z images) images (bare_steps ())
-(* 88 and 89 as the reader of a map sees them: a line is refused, or its label is this one for the figures that stand in front of it. *)
+    let f = [ usual; wet; green ] in end_label_def start f steps; steps_answer_def start f steps; let label = end_label start f steps in same_label_def label label
+let (built_line_told @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) : {u : unit | ends_with (Some 0Z) (built_steps ()) (Question_spec.reply (built_line y zone s i images))} =
+  built_line_def y zone s i images; built_steps_read images; image_line_reply y zone 3Z s i (Some 0Z) (step_words 0Z 1Z 4Z 6Z 1Z 1Z (step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images))) images (built_steps ())
+let (bare_line_told @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) : {u : unit | ends_with (Some 0Z) (bare_steps ()) (Question_spec.reply (bare_line y zone s i images))} =
+  bare_line_def y zone s i images; bare_steps_read images; image_line_reply y zone 1Z s i (Some 0Z) (step_words 0Z 1Z 4Z 7Z 7Z 1Z images) images (bare_steps ())
+(* 88 to 90 as the reader of a map sees them: a line is refused, or its label is this one for the figures that stand in front of it. *)
 let (entry_88 @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) :
     {u : unit | match Question_spec.reply (built_line y zone s i images) with
       | _ :: usual :: wet :: green :: label :: _ -> label === (if usual === None then None else if is_it usual 6Z && not (above wet 250_000Z) && not (above green 500_000Z) then Some 1Z else Some 0Z)
       | [ Some why ] -> why <> 0Z
       | _ -> false} =
-  built_line_told y zone s i images; let a = Question_spec.reply (built_line y zone s i images) in ends_with_def (built_steps ()) a; match a with _ :: usual :: wet :: green :: label :: _ -> same_label_def label (end_label (Some 0Z) [ usual; wet; green ] (built_steps ())); built_up usual wet green [] | _ -> ()
+  built_line_told y zone s i images; let a = Question_spec.reply (built_line y zone s i images) in ends_with_def (Some 0Z) (built_steps ()) a; match a with _ :: usual :: wet :: green :: label :: _ -> same_label_def label (end_label (Some 0Z) [ usual; wet; green ] (built_steps ())); built_up usual wet green [] | _ -> ()
 let (entry_89 @ total) (y : t) (zone : t) (s : t) (i : t) (images : word list) :
     {u : unit | match Question_spec.reply (bare_line y zone s i images) with
       | _ :: usual :: _ :: _ :: label :: _ -> label === (if usual === None then None else if is_it usual 7Z then Some 7Z else Some 0Z)
       | [ Some why ] -> why <> 0Z
       | _ -> false} =
-  bare_line_told y zone s i images; let a = Question_spec.reply (bare_line y zone s i images) in ends_with_def (bare_steps ()) a; match a with _ :: usual :: wet :: green :: label :: _ -> same_label_def label (end_label (Some 0Z) [ usual; wet; green ] (bare_steps ())); barren usual wet green [] | _ -> ()
+  bare_line_told y zone s i images; let a = Question_spec.reply (bare_line y zone s i images) in ends_with_def (Some 0Z) (bare_steps ()) a; match a with _ :: usual :: wet :: green :: label :: _ -> same_label_def label (end_label (Some 0Z) [ usual; wet; green ] (bare_steps ())); barren usual wet green [] | _ -> ()
+let (entry_90 @ total) (y : t) (zone : t) (s : t) (i : t) (start : t option) (images : word list) :
+    {u : unit | match Question_spec.reply (shrub_line y zone s i start images) with
+      | _ :: usual :: _ :: _ :: label :: _ -> label === (if is_it start 8Z && is_it usual 5Z then Some 12Z else start)
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  shrub_line_def y zone s i start images; shrub_steps_read images; image_line_reply y zone 1Z s i start (step_words 8Z 1Z 4Z 5Z 12Z 0Z images) images (shrub_steps ()); let a = Question_spec.reply (shrub_line y zone s i start images) in ends_with_def start (shrub_steps ()) a;
+  match a with _ :: usual :: wet :: green :: label :: _ -> same_label_def label (end_label start [ usual; wet; green ] (shrub_steps ())); shrubs start usual wet green [] | _ -> ()
 (* 91 and 92 for each line of kind 8, whatever it says of missing months. *)
 let (entry_91_92 @ total) (gap : t) (dry : t) (rest : word list) :
     {u : unit | match Question_spec.reply (Word (Some 8Z) :: Word (Some gap) :: Word (Some dry) :: rest) with
@@ -347,3 +364,128 @@ let (season_is @ total) (gap : {g : t | 0Z <= g && g <= 3Z}) (need : {n : t | 1Z
   let same (k : {k : t | 1Z <= k && k <= 4Z}) : {u : unit | Figure_spec.number_in needs k = need} =
     Figure_spec.number_in_def needs k; Figure_spec.number_in_def [ need; need; need ] (k - 1Z); Figure_spec.number_in_def [ need; need ] (k - 2Z); Figure_spec.number_in_def [ need ] (k - 3Z) in
   if 1Z <= yes + no + missing && yes + no + missing <= 4Z then same (yes + no + missing) else (); if 1Z <= yes + no && yes + no <= 4Z then same (yes + no) else ()
+
+(* {1 91, 92 and 171 with the choices of the code}  The label from the votes of the months or from the classes, with [gap] = skip, [dry] = drop and the years and needs of the code. *)
+
+(* A season with skip: it has water when so many months say so, and is not known when no month is. *)
+let (skip_season @ total) (need : {n : t | 1Z <= n}) (a : t option) (b : t option) (c : t option) (d : t option) :
+    {u : unit | let votes = [ a; b; c; d ] in let v = Water_spec.season 1Z need votes in is_it v 1Z === (need <= yes_of votes) && (v === None) === (missing_of votes = 4Z)} =
+  let votes = [ a; b; c; d ] in let v = Water_spec.season 1Z need votes in season_is 1Z need a b c d; is_it_def v 1Z; numbers_up votes;
+  first_vote a [ b; c; d ]; first_vote b [ c; d ]; first_vote c [ d ]; first_vote d []; let one (v : t option) : {u : unit | yes_of [ v ] + no_of [ v ] + missing_of [ v ] = 1Z && 0Z <= no_of [ v ]} = first_vote v []; yes_of_def [ v ]; no_of_def [ v ]; missing_of_def [ v ]; yes_of_def []; no_of_def []; missing_of_def [] in one a; one b; one c; one d;
+  yes_of_def []; no_of_def []; missing_of_def []
+(* The label for the choices of the code. [scenes] is false when no scene is given, and then the index is missing. *)
+let[@def] water_by_months (radar : t option list) (rabi : t option list) (zaid : t option list) (index : t option) : t option =
+  if missing_of radar = 4Z then None else Some (if under index 150_000Z then 0Z else if 2Z <= yes_of zaid then 4Z else if 2Z <= yes_of rabi then 3Z else if 3Z <= yes_of radar then 2Z else 0Z)
+let (entry_92 @ total) (rest : word list) :
+    {u : unit | match Question_spec.reply (Word (Some 8Z) :: Word (Some 1Z) :: Word (Some 1Z) :: rest) with
+      | _ :: a :: b :: c :: d :: e :: f :: g :: h :: i :: j :: k :: l :: index :: _ :: _ :: _ :: label :: _ -> label === water_by_months [ a; b; c; d ] [ e; f; g; h ] [ i; j; k; l ] index
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  let l = Word (Some 8Z) :: Word (Some 1Z) :: Word (Some 1Z) :: rest in entry_91_92 1Z 1Z rest; Question_spec.reply_def l; Year_spec.water_images_reply_def l; Cell_spec.refuse_def 2Z; from_to_def 0Z 1Z 3Z; from_to_def 0Z 1Z 1Z;
+  match rest with
+  | Word (Some y) :: Word (Some zone) :: Word (Some r) :: Word (Some s) :: Word (Some i) :: images ->
+    (match images_read r s i images with
+     | None -> ()
+     | Some x ->
+       Cell_spec.refuse_def (images_refusal y zone r s i x);
+       let k = Window_spec.count_of y 7Z in let first = four_months true zone k x.radar in let second = four_months false zone (k + 4Z) x.world in let third = four_months false zone (k + 8Z) x.world in let index = top_index true zone (label_year y) x.scenes in
+       four_months_def true zone k x.radar; four_months_def false zone (k + 4Z) x.world; four_months_def false zone (k + 8Z) x.world;
+       let answer = Water_spec.water_answer 1Z 1Z index first second third in Water_spec.water_answer_def 1Z 1Z index first second third;
+       Year_spec.four_put_def third (index :: answer); let behind = Year_spec.four_put third (index :: answer) in Year_spec.four_put_def second behind; Year_spec.four_put_def first (Year_spec.four_put second behind); water_by_months_def first second third index;
+       (match first with [ a; b; c; d ] -> skip_season 3Z a b c d | _ -> ()); (match second with [ a; b; c; d ] -> skip_season 2Z a b c d | _ -> ()); (match third with [ a; b; c; d ] -> skip_season 2Z a b c d | _ -> ()))
+  | _ -> ()
+(* Without a scene the index is missing. *)
+let (no_scene @ total) (gap : t) (dry : t) (y : t) (zone : t) (r : t) (i : t) (images : word list) :
+    {u : unit | match Question_spec.reply (Word (Some 8Z) :: Word (Some gap) :: Word (Some dry) :: Word (Some y) :: Word (Some zone) :: Word (Some r) :: Word (Some 0Z) :: Word (Some i) :: images) with
+      | _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: index :: _ -> index === None
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  let l = Word (Some 8Z) :: Word (Some gap) :: Word (Some dry) :: Word (Some y) :: Word (Some zone) :: Word (Some r) :: Word (Some 0Z) :: Word (Some i) :: images in Question_spec.reply_def l; Year_spec.water_images_reply_def l; Cell_spec.refuse_def 2Z;
+  match images_read r 0Z i images with
+  | None -> ()
+  | Some x ->
+    images_read_def r 0Z i images; let more = past (2Z * r) images in up_to_def 0Z more; scenes_of_def []; let w = label_year y in top_index_def true zone w []; indices_def true zone w []; Figure_spec.known_values_def []; top_of_def []; Cell_spec.refuse_def (images_refusal y zone r 0Z i x);
+    let k = Window_spec.count_of y 7Z in let first = four_months true zone k x.radar in let second = four_months false zone (k + 4Z) x.world in let third = four_months false zone (k + 8Z) x.world in let index = top_index true zone w x.scenes in
+    four_months_def true zone k x.radar; four_months_def false zone (k + 4Z) x.world; four_months_def false zone (k + 8Z) x.world;
+    let answer = Water_spec.water_answer gap dry index first second third in
+    Year_spec.four_put_def third (index :: answer); let behind = Year_spec.four_put third (index :: answer) in Year_spec.four_put_def second behind; Year_spec.four_put_def first (Year_spec.four_put second behind)
+let (entry_91 @ total) (y : t) (zone : t) (r : t) (i : t) (images : word list) :
+    {u : unit | match Question_spec.reply (Word (Some 8Z) :: Word (Some 1Z) :: Word (Some 1Z) :: Word (Some y) :: Word (Some zone) :: Word (Some r) :: Word (Some 0Z) :: Word (Some i) :: images) with
+      | _ :: a :: b :: c :: d :: e :: f :: g :: h :: j :: k :: l :: m :: _ :: _ :: _ :: _ :: label :: _ ->
+        label === (if missing_of [ a; b; c; d ] = 4Z then None else Some (if 2Z <= yes_of [ j; k; l; m ] then 4Z else if 2Z <= yes_of [ e; f; g; h ] then 3Z else if 3Z <= yes_of [ a; b; c; d ] then 2Z else 0Z))
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  let rest = Word (Some y) :: Word (Some zone) :: Word (Some r) :: Word (Some 0Z) :: Word (Some i) :: images in entry_92 rest; no_scene 1Z 1Z y zone r i images; under_def None 150_000Z;
+  match Question_spec.reply (Word (Some 8Z) :: Word (Some 1Z) :: Word (Some 1Z) :: rest) with
+  | _ :: a :: b :: c :: d :: e :: f :: g :: h :: j :: k :: l :: m :: index :: _ -> water_by_months_def [ a; b; c; d ] [ e; f; g; h ] [ j; k; l; m ] index
+  | _ -> ()
+
+(* What one product adds to the votes and to the yes votes. *)
+let[@def] votes_of_one (x : Tree_spec.product) : t = match x with Tree_spec.Out -> 0Z | Tree_spec.Says _ -> 1Z
+let[@def] yes_of_one (x : Tree_spec.product) : t = match x with Tree_spec.Out -> 0Z | Tree_spec.Says v -> if is_it v 1Z then 1Z else 0Z
+let (one_more @ total) (x : Tree_spec.product) (l : t option list) :
+    {u : unit | let r = Tree_spec.said x l in yes_of r = yes_of_one x + yes_of l && yes_of r + no_of r + missing_of r = votes_of_one x + yes_of l + no_of l + missing_of l && 0Z <= yes_of_one x && yes_of_one x <= votes_of_one x && votes_of_one x <= 1Z} =
+  let r = Tree_spec.said x l in Tree_spec.said_def x l; votes_of_one_def x; yes_of_one_def x; match x with Tree_spec.Out -> () | Tree_spec.Says v -> is_it_def v 1Z; yes_of_def r; no_of_def r; missing_of_def r
+(* With the needs 1, 2 and 2, and a missing vote that counts as a no: one product alone decides, and of more than one two have to say yes. *)
+let (three_products @ total) (a : Tree_spec.product) (b : Tree_spec.product) (c : Tree_spec.product) :
+    {u : unit | let n = votes_of_one a + votes_of_one b + votes_of_one c in let yes = yes_of_one a + yes_of_one b + yes_of_one c in
+      (counted 0Z [ 1Z; 2Z; 2Z ] (Tree_spec.said a (Tree_spec.said b (Tree_spec.said c [])))).vote === (if n = 0Z then None else Some (if (if n = 1Z then 1Z else 2Z) <= yes then 1Z else 0Z))} =
+  let three = Tree_spec.said c [] in let two = Tree_spec.said b three in let l = Tree_spec.said a two in let needs = [ 1Z; 2Z; 2Z ] in one_more c []; one_more b three; one_more a two; yes_of_def []; no_of_def []; missing_of_def [];
+  let n = yes_of l + no_of l + missing_of l in counted_def 0Z needs l; decide_def 0Z needs (yes_of l) (no_of l) (missing_of l);
+  Figure_spec.number_in_def needs n; Figure_spec.number_in_def [ 2Z; 2Z ] (n - 1Z); Figure_spec.number_in_def [ 2Z ] (n - 2Z)
+let[@def] within (low : t) (v : t option) (high : t) : bool = match v with Some v -> low <= v && v <= high | None -> false
+let (one_range @ total) (v : t option) (low : t) (high : t) : {u : unit | let r = vote_of v [ { low; high } ] in is_it r 1Z === within low v high && (r === None) === (v === None)} =
+  let l = [ { low; high } ] in let r = vote_of v l in vote_of_def v l; is_it_def r 1Z; within_def low v high; match v with None -> () | Some x -> in_some_def x l; in_some_def x []; from_to_def low x high
+let (two_ranges @ total) (v : t option) (a : t) (b : t) : {u : unit | is_it (vote_of v [ { low = a; high = a }; { low = b; high = b } ]) 1Z === (is_it v a || is_it v b)} =
+  let l = [ { low = a; high = a }; { low = b; high = b } ] in let r = vote_of v l in vote_of_def v l; is_it_def r 1Z; is_it_def v a; is_it_def v b; match v with None -> () | Some x -> in_some_def x l; in_some_def x [ { low = b; high = b } ]; in_some_def x []; from_to_def a x a; from_to_def b x b
+(* Whether GLC says trees with [bands] = all: a class of the year or of the next is one of trees, and none that belongs to the product is missing. *)
+let (both_votes @ total) (a : t option) (b : t option) : {u : unit | is_it (counted 3Z [ 1Z; 1Z ] [ a; b ]).vote 1Z === ((is_it a 1Z || is_it b 1Z) && not (a === None) && not (b === None))} =
+  let l = [ a; b ] in let needs = [ 1Z; 1Z ] in let v = (counted 3Z needs l).vote in counted_def 3Z needs l; decide_def 3Z needs (yes_of l) (no_of l) (missing_of l); is_it_def v 1Z; is_it_def a 1Z; is_it_def b 1Z;
+  yes_of_def l; no_of_def l; missing_of_def l; yes_of_def [ b ]; no_of_def [ b ]; missing_of_def [ b ]; yes_of_def []; no_of_def []; missing_of_def []; Figure_spec.number_in_def needs 2Z; Figure_spec.number_in_def [ 1Z ] 1Z; Figure_spec.number_in_def needs 1Z
+let (one_vote @ total) (a : t option) : {u : unit | is_it (counted 3Z [ 1Z; 1Z ] [ a ]).vote 1Z === is_it a 1Z} =
+  let l = [ a ] in let needs = [ 1Z; 1Z ] in let v = (counted 3Z needs l).vote in counted_def 3Z needs l; decide_def 3Z needs (yes_of l) (no_of l) (missing_of l); is_it_def v 1Z; is_it_def a 1Z;
+  yes_of_def l; no_of_def l; missing_of_def l; yes_of_def []; no_of_def []; missing_of_def []; Figure_spec.number_in_def needs 1Z
+let[@def] known (v : t option) : bool = match v with Some _ -> true | None -> false
+let[@def] glc_trees (y : t) (glc0 : t option) (glc1 : t option) : bool = if y = 2_022Z then within 51Z glc0 92Z else y < 2_022Z && (within 51Z glc0 92Z || within 51Z glc1 92Z) && known glc0 && known glc1
+(* Trees by the choices of the code for 171: the products that are there and say so are at least two, or one before 2015, when GLC is alone. *)
+let[@def] trees_by_classes (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (world : t option) : t =
+  let one (b : bool) = if b then 1Z else 0Z in let yes = one (glc_trees y glc0 glc1) + one (2_015Z <= y && is_it world 1Z) + one (2_017Z <= y && (is_it sat 6Z || is_it sat 13Z)) in if (if y < 2_015Z then 1Z else 2Z) <= yes then 1Z else 0Z
+let (glc_is @ total) (q : {q : Tree_spec.trees | q.Tree_spec.last_glc = 2_022Z && q.Tree_spec.bands = 3Z}) :
+    {u : unit | votes_of_one (Tree_spec.glc q) = (if q.Tree_spec.y <= 2_022Z then 1Z else 0Z) && yes_of_one (Tree_spec.glc q) = (if glc_trees q.Tree_spec.y q.Tree_spec.glc0 q.Tree_spec.glc1 then 1Z else 0Z)} =
+  let a = q.Tree_spec.glc0 in let b = q.Tree_spec.glc1 in let x = Tree_spec.glc q in let l = [ { low = 51Z; high = 92Z } ] in Tree_spec.glc_def q; Tree_spec.glc_votes_def q; glc_trees_def q.Tree_spec.y a b; votes_of_one_def x; yes_of_one_def x; known_def a; known_def b;
+  one_range a 51Z 92Z; one_range b 51Z 92Z; one_vote (vote_of a l); both_votes (vote_of a l) (vote_of b l)
+let (world_is @ total) (q : {q : Tree_spec.trees | q.Tree_spec.from_world = 2_015Z}) (world : t option) :
+    {u : unit | let x = Tree_spec.world_says q world in votes_of_one x = (if 2_015Z <= q.Tree_spec.y then 1Z else 0Z) && yes_of_one x = (if 2_015Z <= q.Tree_spec.y && is_it world 1Z then 1Z else 0Z)} =
+  let x = Tree_spec.world_says q world in Tree_spec.world_says_def q world; votes_of_one_def x; yes_of_one_def x; one_range world 1Z 1Z; within_def 1Z world 1Z; is_it_def world 1Z
+let (sat_is @ total) (q : {q : Tree_spec.trees | q.Tree_spec.from_sat = 2_017Z}) :
+    {u : unit | let x = Tree_spec.sat_says q in let sat = q.Tree_spec.sat in votes_of_one x = (if 2_017Z <= q.Tree_spec.y then 1Z else 0Z) && yes_of_one x = (if 2_017Z <= q.Tree_spec.y && (is_it sat 6Z || is_it sat 13Z) then 1Z else 0Z)} =
+  let x = Tree_spec.sat_says q in Tree_spec.sat_says_def q; votes_of_one_def x; yes_of_one_def x; two_ranges q.Tree_spec.sat 6Z 13Z
+(* The words of 171: [y] and the classes of the finished products, the years, the needs 1 2 2, [bands] = all and [gap] = no, and then the images. *)
+let[@def] trees_line (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (zone : t) (i : t) (images : word list) : word list =
+  let n (v : t) = Word (Some v) in n 9Z :: n y :: Word glc0 :: Word glc1 :: Word sat :: n 2_022Z :: n 2_015Z :: n 2_017Z :: n 1Z :: n 2Z :: n 2Z :: n 3Z :: n 0Z :: n zone :: n i :: images
+let[@def] code_trees (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) : Tree_spec.trees =
+  { Tree_spec.y; glc0; glc1; sat; last_glc = 2_022Z; from_world = 2_015Z; from_sat = 2_017Z; a = 1Z; b = 2Z; c = 2Z; bands = 3Z; gap = 0Z }
+let (trees_line_read @ total) (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (zone : t) (i : t) (images : word list) :
+    {u : unit | match trees_line y glc0 glc1 sat zone i images with first :: rest -> first === Word (Some 9Z) && Tree_spec.trees_of rest === Some (code_trees y glc0 glc1 sat) && past 12Z rest === Word (Some zone) :: Word (Some i) :: images | [] -> false} =
+  let l = trees_line y glc0 glc1 sat zone i images in trees_line_def y glc0 glc1 sat zone i images; code_trees_def y glc0 glc1 sat; from_to_def 0Z 3Z 3Z; from_to_def 0Z 0Z 3Z;
+  match l with
+  | _ :: rest -> Tree_spec.trees_of_def rest;
+    let go (k : {k : t | 0Z <= k}) (w : word list) : {u : unit | match w with _ :: later -> past (k + 1Z) w === past k later | [] -> true} = past_def (k + 1Z) w in
+    (match rest with a :: b :: c :: d :: e :: f :: g :: h :: j :: k :: m :: o :: more ->
+      go 11Z rest; let r1 = o :: more in let r2 = m :: r1 in let r3 = k :: r2 in let r4 = j :: r3 in let r5 = h :: r4 in let r6 = g :: r5 in let r7 = f :: r6 in let r8 = e :: r7 in let r9 = d :: r8 in let r10 = c :: r9 in let r11 = b :: r10 in
+      go 10Z r11; go 9Z r10; go 8Z r9; go 7Z r8; go 6Z r7; go 5Z r6; go 4Z r5; go 3Z r4; go 2Z r3; go 1Z r2; go 0Z r1; past_def 0Z more
+     | _ -> ())
+  | [] -> ()
+let (code_trees_told @ total) (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (world : t option) :
+    {u : unit | match Tree_spec.trees_answer (code_trees y glc0 glc1 sat) world with _ :: _ :: _ :: label :: _ -> label === Some (trees_by_classes y glc0 glc1 sat world) | _ -> false} =
+  let q = code_trees y glc0 glc1 sat in code_trees_def y glc0 glc1 sat; Tree_spec.trees_answer_def q world; glc_is q; world_is q world; sat_is q; let a = Tree_spec.glc q in let b = Tree_spec.world_says q world in let c = Tree_spec.sat_says q in three_products a b c;
+  outcome_put_def (counted 0Z [ 1Z; 2Z; 2Z ] (Tree_spec.said a (Tree_spec.said b (Tree_spec.said c [])))) []; trees_by_classes_def y glc0 glc1 sat world
+let (entry_171 @ total) (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (zone : t) (i : t) (images : word list) :
+    {u : unit | match Question_spec.reply (trees_line y glc0 glc1 sat zone i images) with
+      | _ :: world :: _ :: _ :: _ :: label :: _ -> label === Some (trees_by_classes y glc0 glc1 sat world)
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  let l = trees_line y glc0 glc1 sat zone i images in trees_line_read y glc0 glc1 sat zone i images; Question_spec.reply_def l; Year_spec.trees_images_reply_def l; Cell_spec.refuse_def 2Z; let q = code_trees y glc0 glc1 sat in Cell_spec.refuse_def (Tree_spec.trees_refusal q None);
+  match images_read 0Z 0Z i images with
+  | None -> ()
+  | Some x -> Cell_spec.refuse_def (images_refusal q.Tree_spec.y zone 0Z 0Z i x); code_trees_def y glc0 glc1 sat; code_trees_told y glc0 glc1 sat (usual_in zone (year_window q.Tree_spec.y) x.world).class_is

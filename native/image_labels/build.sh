@@ -99,12 +99,12 @@ END
 # The tests and marks.py end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here, and its
 # checksum says that it is the text that was run.
 while read -r known file; do sum=$(shasum -a 256 "image_labels/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
-ebf0fc2509c27c3adeaf87bc1bd04d8b32fcbc1b4bdcbe09dc2131d1d3128537 examples.py
+03c2a10234277582472e36c312c36bdfb5717ab6f0d1647fcaa3344f92ea9593 examples.py
 df756c134c5feefb7745181e5c2ef9010797c8b21ab765ab1a65641d225a5416 effects.py
-a01eead8a24f4852e1e41aba067693f3b494e3b69d253c61cb9e9c54f487fcd9 runner_test.py
+2707d052b620d9afdf14cd5c13b21f04c9b358d6dd61deeebbdd10b9c9e9f7c4 runner_test.py
 7e5634b52408eea2687cf278554bfca2637d447ae5dde9fffcdb73d1425c9bac model.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
-377c5da09b9a0c9991cc9acbaba15782e5af3cde1b0df00fd35d9fe2a5447b73 breaks.py
+d46d3dedf70c56d4248c9fb07ead3e0aa5e2a5668846473ad04f1720aa16e14d breaks.py
 END
 # against_reference.py compares the program with one of another author in reference/image_labels. When it is in this folder it has to be the text with this
 # checksum.
@@ -176,10 +176,12 @@ let (all_only_known_is @ total) (series : t option list) (l : Centre_spec.centre
 let (above_is @ total) (v : t option) (limit : t) : {ok : unit | Heart_laws.above v limit === (match v with Some v -> limit < v | None -> false)} = Heart_laws.above_def v limit
 let (under_is @ total) (v : t option) (limit : t) : {ok : unit | Heart_laws.under v limit === (match v with Some v -> v < limit | None -> false)} = Heart_laws.under_def v limit
 let (is_it_is @ total) (v : t option) (w : t) : {ok : unit | Heart_laws.is_it v w === (match v with Some v -> v = w | None -> false)} = Heart_laws.is_it_def v w
+let (within_is @ total) (low : t) (v : t option) (high : t) : {ok : unit | Heart_laws.within low v high === (match v with Some v -> low <= v && v <= high | None -> false)} = Heart_laws.within_def low v high
+let (known_is @ total) (v : t option) : {ok : unit | Heart_laws.known v === (match v with Some _ -> true | None -> false)} = Heart_laws.known_def v
 let (step_words_is @ total) (among : t) (figure : t) (test : t) (limit : t) (to_ : t) (gap : t) (rest : Word_spec.word list) : {ok : unit | Heart_laws.step_words among figure test limit to_ gap rest === (let n (v : t) = Word_spec.Word (Some v) in n 1Z :: n among :: n figure :: n test :: n limit :: n to_ :: n gap :: rest)} = Heart_laws.step_words_def among figure test limit to_ gap rest
-let (image_line_is @ total) (y : t) (zone : t) (m : t) (s : t) (i : t) (rest : Word_spec.word list) : {ok : unit | Heart_laws.image_line y zone m s i rest === (let n (v : t) = Word_spec.Word (Some v) in n 7Z :: n y :: n zone :: n 0Z :: n m :: n s :: n i :: n 0Z :: rest)} = Heart_laws.image_line_def y zone m s i rest
-let (built_line_is @ total) (y : t) (zone : t) (s : t) (i : t) (images : Word_spec.word list) : {ok : unit | Heart_laws.built_line y zone s i images === (Heart_laws.image_line y zone 3Z s i (Heart_laws.step_words 0Z 1Z 4Z 6Z 1Z 1Z (Heart_laws.step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (Heart_laws.step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images))))} = Heart_laws.built_line_def y zone s i images
-let (bare_line_is @ total) (y : t) (zone : t) (s : t) (i : t) (images : Word_spec.word list) : {ok : unit | Heart_laws.bare_line y zone s i images === (Heart_laws.image_line y zone 1Z s i (Heart_laws.step_words 0Z 1Z 4Z 7Z 7Z 1Z images))} = Heart_laws.bare_line_def y zone s i images
+let (image_line_is @ total) (y : t) (zone : t) (m : t) (s : t) (i : t) (start : t option) (rest : Word_spec.word list) : {ok : unit | Heart_laws.image_line y zone m s i start rest === (let n (v : t) = Word_spec.Word (Some v) in n 7Z :: n y :: n zone :: n 0Z :: n m :: n s :: n i :: Word_spec.Word start :: rest)} = Heart_laws.image_line_def y zone m s i start rest
+let (built_line_is @ total) (y : t) (zone : t) (s : t) (i : t) (images : Word_spec.word list) : {ok : unit | Heart_laws.built_line y zone s i images === (Heart_laws.image_line y zone 3Z s i (Some 0Z) (Heart_laws.step_words 0Z 1Z 4Z 6Z 1Z 1Z (Heart_laws.step_words 1Z 2Z 2Z 250_000Z 0Z 0Z (Heart_laws.step_words 1Z 3Z 2Z 500_000Z 0Z 0Z images))))} = Heart_laws.built_line_def y zone s i images
+let (bare_line_is @ total) (y : t) (zone : t) (s : t) (i : t) (images : Word_spec.word list) : {ok : unit | Heart_laws.bare_line y zone s i images === (Heart_laws.image_line y zone 1Z s i (Some 0Z) (Heart_laws.step_words 0Z 1Z 4Z 7Z 7Z 1Z images))} = Heart_laws.bare_line_def y zone s i images
 
 (* {1 Votes}  The order of the votes changes no answer, for whole lines and with every [gap]; only the numbers of yes, no and missing do. *)
 let (order_of_votes @ total) (gap : t) (votes : t option list) (needs : Word_spec.word list) (places : t list) :
@@ -256,6 +258,14 @@ let (entry_89 @ total) (y : t) (zone : t) (s : t) (i : t) (images : Word_spec.wo
       | _ :: usual :: _ :: _ :: label :: _ -> label === (if usual === None then None else if Heart_laws.is_it usual 7Z then Some 7Z else Some 0Z)
       | [ Some why ] -> why <> 0Z
       | _ -> false} = Heart_laws.entry_89 y zone s i images
+(* 90, shrubs, for a label of the land cover that is given: 8 is 12 where the most frequent class is 5, and any other label stays. The words are written out. *)
+let (entry_90 @ total) (y : t) (zone : t) (s : t) (i : t) (start : t option) (images : Word_spec.word list) :
+    {u : unit | match Question_spec.reply
+        (Word_spec.Word (Some 7Z) :: Word_spec.Word (Some y) :: Word_spec.Word (Some zone) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some s) :: Word_spec.Word (Some i) :: Word_spec.Word start :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 8Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 4Z) :: Word_spec.Word (Some 5Z) :: Word_spec.Word (Some 12Z) :: Word_spec.Word (Some 0Z) :: images) with
+      | _ :: usual :: _ :: _ :: label :: _ -> label === (if Heart_laws.is_it start 8Z && Heart_laws.is_it usual 5Z then Some 12Z else start)
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  let rest = Heart_laws.step_words 8Z 1Z 4Z 5Z 12Z 0Z images in Heart_laws.step_words_def 8Z 1Z 4Z 5Z 12Z 0Z images; Heart_laws.image_line_def y zone 1Z s i start rest; Heart_laws.shrub_line_def y zone s i start images; Heart_laws.entry_90 y zone s i start images
 (* 91 and 92, water: the last season with water says it, and an index below 0.15 takes it away. *)
 let (entry_91_92 @ total) (gap : t) (dry : t) (rest : Word_spec.word list) :
     {u : unit | match Question_spec.reply (Word_spec.Word (Some 8Z) :: Word_spec.Word (Some gap) :: Word_spec.Word (Some dry) :: rest) with
@@ -264,6 +274,39 @@ let (entry_91_92 @ total) (gap : t) (dry : t) (rest : Word_spec.word list) :
         label === (if dry = 1Z && kharif === None then None else Some (if Heart_laws.under index 150_000Z then 0Z else wet))
       | [ Some why ] -> why <> 0Z
       | _ -> false} = Heart_laws.entry_91_92 gap dry rest
+(* 92 with the choices of the code, skip and drop, from the votes of the months: two months of March to June give 4, else two of November to February 3, else three of July
+   to October 2; an index below 0.15 gives 0; and without any month of the radar there is no label. *)
+let (entry_92 @ total) (rest : Word_spec.word list) :
+    {u : unit | match Question_spec.reply (Word_spec.Word (Some 8Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 1Z) :: rest) with
+      | _ :: jul :: aug :: sep :: oct :: nov :: dec :: jan :: feb :: mar :: apr :: may :: jun :: index :: _ :: _ :: _ :: label :: _ ->
+        label === (if Vote_spec.missing_of [ jul; aug; sep; oct ] = 4Z then None else Some (if Heart_laws.under index 150_000Z then 0Z else if 2Z <= Vote_spec.yes_of [ mar; apr; may; jun ] then 4Z else if 2Z <= Vote_spec.yes_of [ nov; dec; jan; feb ] then 3Z else if 3Z <= Vote_spec.yes_of [ jul; aug; sep; oct ] then 2Z else 0Z))
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  Heart_laws.entry_92 rest;
+  match Question_spec.reply (Word_spec.Word (Some 8Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 1Z) :: rest) with
+  | _ :: jul :: aug :: sep :: oct :: nov :: dec :: jan :: feb :: mar :: apr :: may :: jun :: index :: _ -> Heart_laws.water_by_months_def [ jul; aug; sep; oct ] [ nov; dec; jan; feb ] [ mar; apr; may; jun ] index
+  | _ -> ()
+(* 91 is the same for a line without scenes: the index is missing, and the last step takes nothing away. *)
+let (entry_91 @ total) (y : t) (zone : t) (r : t) (i : t) (images : Word_spec.word list) :
+    {u : unit | match Question_spec.reply
+        (Word_spec.Word (Some 8Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some y) :: Word_spec.Word (Some zone) :: Word_spec.Word (Some r) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some i) :: images) with
+      | _ :: jul :: aug :: sep :: oct :: nov :: dec :: jan :: feb :: mar :: apr :: may :: jun :: index :: _ :: _ :: _ :: label :: _ ->
+        index === None && label === (if Vote_spec.missing_of [ jul; aug; sep; oct ] = 4Z then None else Some (if 2Z <= Vote_spec.yes_of [ mar; apr; may; jun ] then 4Z else if 2Z <= Vote_spec.yes_of [ nov; dec; jan; feb ] then 3Z else if 3Z <= Vote_spec.yes_of [ jul; aug; sep; oct ] then 2Z else 0Z))
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} = Heart_laws.entry_91 y zone r i images; Heart_laws.no_scene 1Z 1Z y zone r i images
+(* 171, trees, with the choices of the code: last 2022, from_world 2015, from_sat 2017, needs 1 2 2, bands all, gap no. GLC says trees when one of its classes is from 51 to
+   92 and none is missing, and in 2022 it has one class only. Dynamic World says so with 1, and IndiaSat with 6 or 13. Before 2015 one yes is enough, and from then on two are needed. *)
+let (entry_171 @ total) (y : t) (glc0 : t option) (glc1 : t option) (sat : t option) (zone : t) (i : t) (images : Word_spec.word list) :
+    {u : unit | match Question_spec.reply
+        (Word_spec.Word (Some 9Z) :: Word_spec.Word (Some y) :: Word_spec.Word glc0 :: Word_spec.Word glc1 :: Word_spec.Word sat :: Word_spec.Word (Some 2_022Z) :: Word_spec.Word (Some 2_015Z) :: Word_spec.Word (Some 2_017Z) :: Word_spec.Word (Some 1Z) :: Word_spec.Word (Some 2Z) :: Word_spec.Word (Some 2Z) :: Word_spec.Word (Some 3Z) :: Word_spec.Word (Some 0Z) :: Word_spec.Word (Some zone) :: Word_spec.Word (Some i) :: images) with
+      | _ :: world :: _ :: _ :: _ :: label :: _ ->
+        let glc = if y = 2_022Z then Heart_laws.within 51Z glc0 92Z else y < 2_022Z && (Heart_laws.within 51Z glc0 92Z || Heart_laws.within 51Z glc1 92Z) && Heart_laws.known glc0 && Heart_laws.known glc1 in
+        let yes = (if glc then 1Z else 0Z) + (if 2_015Z <= y && Heart_laws.is_it world 1Z then 1Z else 0Z) + (if 2_017Z <= y && (Heart_laws.is_it sat 6Z || Heart_laws.is_it sat 13Z) then 1Z else 0Z) in
+        label === Some (if (if y < 2_015Z then 1Z else 2Z) <= yes then 1Z else 0Z)
+      | [ Some why ] -> why <> 0Z
+      | _ -> false} =
+  Heart_laws.trees_line_def y glc0 glc1 sat zone i images; Heart_laws.entry_171 y glc0 glc1 sat zone i images; Heart_laws.glc_trees_def y glc0 glc1;
+  match Question_spec.reply (Heart_laws.trees_line y glc0 glc1 sat zone i images) with _ :: world :: _ -> Heart_laws.trees_by_classes_def y glc0 glc1 sat world | _ -> ()
 (* 87, crops and trees, for a label and a slope that are given: 5 crops, 6 trees, 7 barren. *)
 let (entry_87 @ total) (start : t) (usual : t option) (wet : t option) (green : t option) (slope : t option) :
     {u : unit | let steep = not (slope === None) && not (Heart_laws.under slope 30_000_000Z) in

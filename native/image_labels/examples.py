@@ -200,6 +200,46 @@ def ends():
     many = [(0, 1, 1, 1)] * 10_000; case('10,000 scenes', label(2022, 0, [], [], many, []), 0, M, M, M, 0, 0); case('10,001 scenes', label(2022, 0, [], [], many + many[:1], []), SIZE); many = [(0, 1)] * 100_000; case('100,000 classes', trees_of(2022, 1, 1, many), 0, M, 0, M, 0, 0, 0, 0, 2, 1, 2); case('100,001 classes', trees_of(2022, 1, 1, many + many[:1]), SIZE)
     case('100,000 of the radar', water_of(2022, many, [], [], dry=STAY), 0, *[M] * 4, *[0] * 8, M, M, 0, 0, 0, 0, 3, M, 1, -1, 1, -1, 0, M); case('100,001 of the radar', water_of(2022, many + many[:1], [], []), SIZE)
 
+def sentences():
+    """For each sentence of the rule that the examples in front do not hold, a question whose answer another reading of the sentence would change. The answers are fixed."""
+    global group; group = 'sentences'; d = at(2022, 9, 1)
+    # {1 Rounding, the last year, the zone, and a product without a class}
+    case('half of a millionth goes up', [7, 2022, 0, 0, 0, 1, 0, 0, 1661990400000, 129, M, 127], 0, M, 7813, M, 0, 0)
+    case('29 June 2200 is in the year 2199, question 7', [7, 2199, 0, 0, 0, 0, 1, 0, 7273670399999, 6], 0, 6, M, M, 0, 0)
+    case('June 2200 is a month of 2199, question 8', [8, 0, 0, 2199, 0, 0, 0, 1, 7273670399999, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 1, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('radar, zone 330, first moment', [8, 0, 0, 2022, 330, 1, 0, 0, 1656613800000, -16000001], 0, 1, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('World, zone 330, first moment of November', [8, 0, 0, 2022, 330, 0, 0, 1, 1667241000000, 0], 0, M, M, M, M, 1, 0, 0, 0, 0, 0, 0, 0, M, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('wet index, zone 330, first moment', [8, 0, 0, 2022, 330, 0, 1, 0, 1656613800000, 1, M, 0], 0, M, M, M, M, 0, 0, 0, 0, 0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M)
+    case('GLC, no class at all, skip', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 1, 0, M], 0, M, 2, 2, 0, 0, 0, 0, 1, 1)
+    case('GLC, no class at all, no', [6, 2014, M, M, M, 2022, 2015, 2017, 1, 2, 2, 0, 0, M], 0, 0, 2, 2, 0, 0, 0, 1, 0, 1)
+    case('zaid with all and one month missing', [5, 3, 0, M, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, M, 0], 0, 0, 0, M, 0, 0, 1, -1, 1, -1, 3, M, 0, M)
+    case('half below 0 goes up too', label(2022, 0, [], [], [(d, 127, M, 129)], []), 0, M, -7812, M, 0, 0)
+    # {1 Each gap in each season, and in each of the two places of 171}  Enough yes and one missing; nothing known; and a yes that the missing could make enough.
+    ones, zeros, gone = (1, 1, 1, 4, 3, 2, 0, 2, 0, 2, 0, 1, 50_000), (0, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 0, M), (M, M, M, 0, 0, 3, M, 3, M, 3, M, 0, M)
+    for v, no, skip, sure in (([1, 1, 1, M, 1, 1, M, M, M, 1, 1, M], ones, ones, ones), ([M] * 12, zeros, gone, gone), ([1, 1, M, 0, 1, 0, M, M, 0, M, 1, 0], zeros, zeros, gone)):
+        for g, w in ((NO, no), (SKIP, skip), (SURE, sure), (ALL, gone)): case(f'the seasons, gap {g}', water(v[:4], v[4:], gap=g, dry=STAY), 0, *w)
+    for a, b, *l in ((60, M, 1, 1, 1, M), (10, M, 0, 0, M, M), (M, M, 0, M, M, M), (M, 60, 1, 1, 1, M)):
+        for g, v in zip((NO, SKIP, SURE, ALL), l): case(f'GLC {a} and {b}, bands {g}', trees(2014, a, b, bands=g), 0, v, 2, 2, *((0, 0, 0, 0, 1, 1) if v is M else (v, 0, v, 1 - v, 0, 1)))
+    for q, *l in ((trees(2017, 60, 60, 1, M), (1, 0, 2), (1, 0, 2), (1, 0, 2), (M, 3, 2)), (trees(2017, 60, 60, M, 8), (0, 0, 2), (0, 0, 2), (M, 4, 2), (M, 3, 2)), (trees(2017, M, M, M, M), (0, 0, 2), (M, 2, M), (M, 4, 2), (M, 3, 2))):
+        for g, (v, why, k) in zip((NO, SKIP, SURE, ALL), l): votes = [1 if q[2] == 60 else M, q[-1], 0 if q[4] == 8 else M]; q[12] = g; case(f'171, gap {g}', q, 0, *votes, v, why, votes.count(1), votes.count(0), votes.count(M), k)
+    # The needs are taken from their beginning, whichever products are out. A class of GLC that has no meaning is no tree, and one that is not looked at has to be a class.
+    case('World alone, the first need', trees(2023, 60, 60, 1, 6, from_sat=2200, needs=(1, 3, 3)), 0, 2, 1, 2, 1, 0, 1, 0, 0, 1); case('without GLC, the second need', trees(2023, 60, 60, 1, 6, needs=(3, 1, 3)), 0, 2, 1, 1, 1, 0, 2, 0, 0, 1)
+    case('250 and 0 are no trees', trees(2014, 250, 0), 0, 0, 2, 2, 0, 0, 0, 1, 0, 1); case('the class of a year behind the last', trees(2014, 60, 256, last=2014), CLASS)
+    # {1 Centres}  Section 6 for 93: 23 dates, all of them known, without class 12.
+    z = [0] * 22; C = [(12, z + [5]), (3, z + [7]), (4, z + [8])]; case('93', nearest(z + [5], C, (12,), 23), 0, 3, 0, 2, 4, 4, 9, 23); case('93, one date missing', nearest(z + [M], C, (12,), 23), 0, M, 1, M, M, M, M, 22); case('no centre, one of two dates', nearest([1, M], [], (), 1), 0, M, 2, M, M, M, M, 1)
+    # {1 Images}  In any order; those without a class do not vote; the given figures in their order; and a year before 2017 is that year.
+    late = at(2024, 1, 1); case('images in any order', label(2022, 0, [], [], [(late, 1, 1, 1), (d + D, 0, 0, 1), (0, 1, 1, 1), (d, 3, 1, 1)], [(late, 1), (d + D, 5), (0, 1), (d, 4), (late, 1), (d - D, 5)]), 0, 5, 500_000, MILLION, 0, 0)
+    case('more images without a class than with one', label(2022, 0, [], [], [], [(d, M), (d, M), (d, 3)]), 0, 3, M, M, 0, 0); case('two given figures', label(2022, 0, [5, 7], [step([0], 5, EQUAL, 7, 8), step([8], 4, EQUAL, 5, 9)], [], []), 0, M, M, M, 9, 2, 2, 0, 2, 0)
+    case('2016', label(2016, 0, [], [], [(at(2016, 7, 1), 1, 1, 0)], [(at(2016, 7, 1), 3), (at(2017, 7, 1), 4)]), 0, 3, MILLION, -MILLION, 0, 0); case('2016, water', water_of(2016, [(at(2016, 7, 1), -17 * MILLION)], [(at(2016, 7, 1), 1, 1, 0)], [(at(2016, 11, 1), 0)]), 0, 1, M, M, M, 1, *[0] * 7, MILLION, *zeros)
+    # The first and the last moment of a window of question 8, by the clock of the zone: July of the radar, November of Dynamic World, and the year of the wet index.
+    none = (M, 0, 0, M, 1, 4, M, 5, M, 5, M, 5, M); a_month = lambda i, v, u=M: [*[M] * 4, *[0] * 8, u][:i] + [v] + [*[M] * 4, *[0] * 8, u][i + 1:]
+    for zone in (0, 330, -330):
+        for a, b, i in ((at(2022, 7, 1), at(2022, 7, 31), 0), (at(2022, 11, 1), at(2022, 11, 30), 4), (at(2022, 7, 1), at(2023, 6, 30), 12)):
+            for t, inside in ((a, 1), (a - 1, 0), (b - 1, 1), (b, 0)):
+                t -= zone * 60_000; q = water_of(2022, *[[(t, *x)] if j == i else [] for j, x in ((0, (-17 * MILLION,)), (12, (1, 1, 0)), (4, (0,)))], zone); out = {0: M, 4: 0, 12: M}[i]
+                case(f'question 8, zone {zone}, place {i}, {"inside" if inside else "outside"}', q, 0, *a_month(i, (MILLION if i == 12 else 1) if inside else out), *(zeros if i == 0 and inside else none))
+    case('the wet index in June 2200', water_of(2199, [], [(at(2200, 6, 30) - 1, 1, 1, 0)], []), 0, *[M] * 4, *[0] * 8, MILLION, *none)
+
 def order():
     """Two reasons at once, for each pair of neighbours in the order of the refusals, and lines that are no question."""
     global group; group = 'two reasons'; bad = step([], 1, BELOW, 0, 0); L = 10 ** 13 + 1; O = [0] * 12; G = 10 ** 10
@@ -341,7 +381,7 @@ def chance(n, seed):
         else: group = 'by chance'
         case(f'{seed}/{i}', q, *model.values(q))
 
-def everything(n=60_000, seed=1): asked.clear(); words(); of_images(); ends(); order(); each(); chance(n, seed); return asked
+def everything(n=60_000, seed=1): asked.clear(); words(); of_images(); ends(); sentences(); order(); each(); chance(n, seed); return asked
 def check(run, n=60_000, seed=1):
     every = everything(n, seed)
     with tempfile.TemporaryDirectory(prefix='image_labels-') as t:

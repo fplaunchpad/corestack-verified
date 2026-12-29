@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix='image_labels-') as t:
         same(name, (r, got), (OK, want))
     # {1 Exact bytes}
     gives('an empty file', b'', b''); gives('a line feed', b'\n', b'2\n'); gives('no last line feed', line, right + b'\n'); gives('a line', line + b'\n', right + b'\n'); gives('an empty line between', line + b'\n\n' + line, right + b'\n2\n' + right + b'\n')
-    gives('returns', Q + b'\r\n' + Q + b'\r\n', (A + b'\n') * 2); gives('a byte order mark', b'\xef\xbb\xbf' + Q, b'2\n'); gives('other bytes', of(b'\xc2\xa07') + b'\n\x00\n', b'2\n2\n'); gives('a minus at the end', Q + b'\n' + FRONT + b'7 -', A + b'\n2\n')
+    gives('returns', Q + b'\r\n' + Q + b'\r\n', (A + b'\n') * 2); gives('a return behind the last line feed', b'\n\r', b'2\n2\n'); gives('a return and no more', b'\r', b'2\n'); gives('a return behind a line', Q + b'\n\r', A + b'\n2\n'); gives('a byte order mark', b'\xef\xbb\xbf' + Q, b'2\n'); gives('other bytes', of(b'\xc2\xa07') + b'\n\x00\n', b'2\n2\n'); gives('a minus at the end', Q + b'\n' + FRONT + b'7 -', A + b'\n2\n')
     forms = [(b'-0', total(0)), (b'007', A), (b'-007', total(-7)), (b'M', MISSING), *((w, b'2') for w in (b'+0', b'--1', b'1-', b'-', b'0x7', b'7.0', b'7,', b'm', b'MM', b'-M', b'M7', b'NaN', b'1e3', b'7_0'))]; gives('forms of a number', b''.join(of(f) + b'\n' for f, _ in forms), b''.join(w + b'\n' for _, w in forms))
     # Each byte between two numbers, in place of a number, behind one, and at the end of a line. Bytes beside a digit are part of the word.
     for c in range(256):
@@ -134,6 +134,10 @@ with tempfile.TemporaryDirectory(prefix='image_labels-') as t:
     large('100,000 images of the radar and of Dynamic World', m.water_of(Y, waves, scenes, classes, -720)); large('100,000 images for the trees', m.trees_of(Y, 60, 60, classes, 6, 840))
     # One answer after the other, together more than 100,000,000 characters of real answers.
     k = 110_000_000 // len(full[1]) + 1; gives(f'{k} times 100 steps', full[0] * k, full[1] * k)
+    # More characters than 2^31, of which the first line takes all but a few: zero bytes, which take no room on the disk. What stands behind them is answered.
+    for n in (450_000_000, 2 ** 31 + 5):
+        with open(t / 'long', 'wb') as f: f.truncate(n); f.seek(n); f.write(b'\n' + line)
+        same(f'{n} characters and then a line', (run(t / 'long', o), o.read_bytes()), (OK, b'2\n' + right + b'\n')); (t / 'long').unlink()
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
     gives('140,000,000 blanks', of(b' ' * 140_000_000 + b'7'), A + b'\n'); gives('300,000,000 blanks', of(b' ' * 300_000_000 + b'7'), A + b'\n'); gives('130,000,000 lines', b'\n' * 130_000_000, b'2\n' * 130_000_000)
     o.write_bytes(b'old'); i.write_bytes(b'\n' * 60_000_000 + deep); same('60,000,000 lines and then a full stack', (run(i, o, env={'OCAMLRUNPARAM': 'l=64k'}), o.stat().st_size), (LOST, 3))

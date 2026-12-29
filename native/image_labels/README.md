@@ -19,7 +19,7 @@ Nothing is fetched. All numbers are whole numbers of any size (Bigint), and noth
 | 87 crops and trees | in part. The indices come from the images and the steps are done, but the slope and the label of the classifier are given, and how they are made is not proved here | 7 |
 | 93 kind of crop | in part: the nearest centre. The 23 values of NDVI are images of 16 days with their gaps filled, by rule_1.md and rule_2.md. native/images has both, and a script would have to carry the numbers from there | 4 |
 
-For all of them the images are given: which images there are, which have less than 10% clouds, which pixels of Sentinel-2 are masked by the cloud bits of `QA60` and so `M`, and that a year before 2017 takes the images of the year from July 2017 are matters of the caller.
+For all of them the images are given: which images there are, which have less than 10% clouds, which pixels of Sentinel-2 are masked by the cloud bits of `QA60` and so `M`, and that a year before 2017 takes the images of the year from July 2017 in 87 to 92 are matters of the caller. In 93 and 171 it takes those of the year itself.
 
 ## Input and output
 
@@ -90,18 +90,22 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | Ties: as many values below -16 dB as others are no water; no class with more votes than water is water | at least one value, or image with a class |
 | The largest index is the figure `largest` of rule_1.md, as native/images defines it. The most frequent class is that of native/images itself | |
 | 88 and 89, for each line with their steps: the label in one sentence from the three figures in front of it | start 0 |
+| 90, for each line with its step: 8 is 12 where the most frequent class is 5, and any other label stays | the label of the land cover is given, and `M` stays `M` |
 | 91 and 92, for each line of question 8: the last season with water, 0 when there is none or the wet index is below 0.15, and `M` when kharif is not known and `dry` is drop | |
+| 92 with the choices of the code, skip and drop: the label from the votes of the months in front of it. Two of March to June give 4, else two of November to February 3, else three of July to October 2, else 0. An index below 0.15 gives 0, and four missing months of the radar `M` | for each line, with scenes or without |
+| 91 is the same without the index | lines with no scene |
+| 171 with the years, needs, `bands` and `gap` of the code: from the classes of the two finished products and the most frequent class of Dynamic World, one yes is enough before 2015, and two are needed from then on. GLC says yes when a class is from 51 to 92 and neither is missing; in 2022 it has one class, and later none | for each line |
 | 87, for a given slope: a crop on a steep slope is a tree, and then the limit of trees is asked | for the steps, and not for a whole line |
 
-These laws speak of the definition by its names. The contract and the second statement hold what those names mean.
+For 90, 91, 92 and 171 build.sh has the words of the line, the steps and the arguments written out as numbers. A line that is refused has no label, and the laws say so. They speak of the definition by its names. The contract and the second statement hold what those names mean.
 
 ## Tested, and not proved
 
-`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, and lists as long as the rule allows. Each run has a limit of time. `examples.py` has the worked examples of rule_4.md, the entries from images, examples at both ends of the ranges, for two reasons at once and for lines that are no question; 50,683 questions that try each refusal with each choice of the other arguments, and the limits themselves in the same way; and 60,000 questions made by chance, against `model.py`. That is a program in Python by the same author, so a wrong reading of the words can be in both. `against_reference.py SEED COUNT` compares all nine questions with [the second program](../../reference/image_labels/README.md), which another author wrote from the words of the rule alone: 2,000 questions of each of nine kinds with the seeds 1, 4 and 5, and none of the 54,000 differs. Of 63 mistakes put into a copy of the second program 62 give another answer and one crashes the copy; two harmless changes give no difference. These mistakes are in questions 1 to 6. Of 40 in the part from images 25 give another answer and 12 crash the copy. The other three are two that change no answer, and a limit that only the longest lists reach. For those the 32 long lists of the second program give no difference. `effects.py` changes each word of 13 questions alone, and looks that it has an effect where it should.
+`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, files of 450,000,000 and of a little more than 2^31 characters, of which all but the last line are zero bytes, and lists as long as the rule allows. Each run has a limit of time. `examples.py` has the worked examples of rule_4.md, the entries from images, 99 for sentences that the others do not hold, examples at both ends of the ranges, for two reasons at once and for lines that are no question; 50,683 questions that try each refusal with each choice of the other arguments, and the limits themselves in the same way; and 60,000 questions made by chance, against `model.py`. That is a program in Python by the same author, so a wrong reading of the words can be in both. `against_reference.py SEED COUNT` compares all nine questions with [the second program](../../reference/image_labels/README.md), which another author wrote from the words of the rule alone: 2,000 questions of each of nine kinds with the seeds 1, 4 and 5, and none of the 54,000 differs. Of 63 mistakes put into a copy of the second program 62 give another answer and one crashes the copy; two harmless changes give no difference. These mistakes are in questions 1 to 6. Of 40 in the part from images 25 give another answer and 12 crash the copy. The other three are two that change no answer, and a limit that only the longest lists reach. For those the 32 long lists of the second program give no difference. `effects.py` changes each word of 13 questions alone, and looks that it has an effect where it should.
 
 Trusted: Vox and Z3, the array library of Vox and the steps of native/zones that `trusted.py` allows, OCaml and its runtime, Bigint. build.sh has a checksum for compiler, solver, the shared files, `run.ml`, the tests and `breaks.py`; the last only says which text was run, as build.sh does not run it. build.sh also has a checksum for `against_reference.py`, and runs it with a small count when `reference/image_labels` is there.
 
-`breaks.py` puts one change at a time into a copy. All 226 end as they should:
+`breaks.py` puts one change at a time into a copy. All 240 end as they should:
 
 | Change | Number | What has to happen |
 |---|---|---|
@@ -109,9 +113,9 @@ Trusted: Vox and Z3, the array library of Vox and the steps of native/zones that
 | a mistake where `index.ml` hands the answer on | 2 | a proof fails |
 | another way to write the same | 3 | all proofs hold |
 | the second statement says less | 53 | a proof fails, mostly that of one answer only |
-| made alike in the definition, the second statement and the laws. Six move a limit for one choice of the other arguments only | 24 | an equation in build.sh fails, and `examples.py` finds a wrong answer |
-| in `run.ml` | 6 | `runner_test.py` fails |
-| in the files of the build: hidden names, assumptions, emptied tests, another compiler | 33 | build.sh refuses it |
+| made alike in the definition, the second statement and the laws. Six move a limit for one choice of the other arguments only, and eight are the readings that the first review found to pass | 32 | an equation in build.sh fails, and `examples.py` finds a wrong answer |
+| in `run.ml` | 9 | `runner_test.py` fails |
+| in the files of the build: hidden names, assumptions, emptied tests, another compiler, weaker laws | 36 | build.sh refuses it |
 
 The largest proof obligation of the files here takes 129,637 units of the solver. The limit is 1,000,000.
 
