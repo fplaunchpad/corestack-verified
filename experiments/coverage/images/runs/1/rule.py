@@ -106,3 +106,31 @@ def speed(u, v):
     if u is M or v is M: return M
     s = u * u + v * v; r = isqrt(s); return r if r * r == s else r + 1
 def valid(v, lo, hi): return v if v is not M and lo <= v <= hi else M
+
+
+# what is refused: the first name that holds, or None
+LAST = 84_005
+def off(v, lo, hi): return v is not M and not lo <= v <= hi
+def first(*cases): return next((name for name, bad in cases if bad), None)
+def scale(a, b): return 'Scale', off(a, 1, 100_000) or off(b, 1, 100_000)
+def ends(way):
+    """(whether *Window* holds, how many windows count for *Size*)"""
+    kind, *x = way
+    if kind == 'one': return off(x[0], 0, LAST) or off(x[1], 0, LAST) or x[1] < x[0], 1
+    if kind == 'year': return off(x[0], 1970, 2199) or first_of(x[0] + 1, 7) > LAST, 1
+    if kind == 'months': y, m, n = x; return off(m, 1, 12) or off(y, 1970, 2199) or n > 0 and first_of(y, m + n) > LAST, n
+    a, b, step, length, end = x
+    if off(a, 0, LAST) or off(b, 0, LAST) or b < a or off(step, 1, 366) or off(length, 1, 366): return True, 1
+    n = (b - a) // step + 1; return end == 'whole' and a + (n - 1) * step + length > LAST, n
+def no_windows(way, zone): w, n = ends(way); return first(('Window', w), ('Zone', off(zone, -720, 840)), ('Size', off(n, 1, 1000)))
+def no_images(times, window, zone, classes=()):
+    return first(('Window', ends(('one', *window))[0]), ('Zone', off(zone, -720, 840)), ('Size', len(times) > 100_000), ('Time', any(off(t, 0, 10**13) for t in times)), ('Class', any(off(c, 0, 255) for c in classes)))
+def no_figure(values, what, limit2=M, p=M, a=1, b=1):
+    return first(('Size', len(values) > 10_000), ('Value', any(off(v, -10**9, 10**9) for v in values) or off(limit2, -2 * 10**9, 2 * 10**9)), ('Percent', what == 'percentile' and off(p, 0, 100)), scale(a, b))
+def no_month(way, images, least, a=1, b=1):
+    return first(('Window', ends(way)[0]), ('Size', len(images) > 1000), ('Image', any(off(d, 0, LAST) or off(s, 1, 8) for d, _, s in images) or any(x[0] + x[2] > y[0] for x, y in zip(images, images[1:]))), ('Value', any(off(v, -10**6, 10**6) for _, v, _ in images)), ('Least', off(least, 1, 366)), scale(a, b))
+def no_gaps(days, values, marks, least, reaches, a=1, b=1):
+    return first(('Size', off(len(days), 1, 1000)), ('Date', any(off(d, 0, LAST) for d in days) or any(x >= y for x, y in zip(days, days[1:]))), ('Value', any(off(v, -10**9, 10**9) for v in values)), ('Mark', marks is not None and any(off(m, 0, 10) for m in [*marks, least])), ('Reach', any(off(r, 0, 400) for r in reaches)), scale(a, b))
+def above(values, what, other, **more):
+    """a figure whose limit is the (answer, reason) of another"""
+    return (M, other[1], M, M, M) if other[0] is M else figure(values, what, limit2=other[0], **more)

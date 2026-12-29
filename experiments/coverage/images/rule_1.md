@@ -11,14 +11,15 @@ The definitions come from the code, which names no source. Heavy rain is close t
 - Every input is a whole number. Sums, products and quotients are exact. Rounding happens once, when an answer is given out.
 - **Nearest** is the largest whole number that is at most v + 1/2. So a half goes up: 2.5 gives 3 and -2.5 gives -2.
 - **Down** is the largest whole number that is at most v.
-- **Missing** is a mark, written `M`. It is no number, and no number may stand for it: 0, -1 and -10^12 are all values that an input or an answer can have. An answer that is missing has a **reason**, 1, 2 or 3, beside it, and an answer that is there has the reason 0.
-- **Scale.** An answer is given as nearest(v · `a` / `b`), with whole numbers `a` and `b` from 1 to 100,000. So `a` = 1,000 gives thousandths of the unit of the input. The scale is not used for missing answers and for 0 that stands for "nothing".
-- A **day** is a whole number: the days since 1 January 1970, which is day 0. Days are from 0 to 84,005, the end of 2199. The calendar is the Gregorian one: a year has 366 days when it can be divided by 4 and not by 100, or by 400.
+- **Missing** is written `M`. It is a sign and no number, and no number may stand for it: 0, -1 and -10^12 are all values that an input or an answer can have.
+- A **reason** stands beside each answer of sections 3 to 5. It is 0 when the answer is worked out from values, and else 1, 2 or 3, which says why not. In the second case the answer is `M`, or in section 3 also 0 where an argument asks for it. The answers of section 6 have no reason.
+- **Scale.** An answer is given as nearest(v · `a` / `b`), with whole numbers `a` and `b` from 1 to 100,000. So `a` = 1,000 gives thousandths of the unit of the input. The scale is not used for an answer with a reason other than 0.
+- A **day** is a whole number: the days since 1 January 1970, which is day 0. Days are from 0 to 84,005, which is 31 December 2199. The calendar is the Gregorian one: a year has 366 days when it can be divided by 4 and not by 100, or by 400.
 - A **time** is a whole number of milliseconds since the beginning of day 0 in UTC, from 0 to 10^13. A day has 86,400,000 of them.
 
-**The list of images** of a question is that of the *area*, not of the pixel. Each image has a time and a value, and the value is missing where the image does not reach the pixel or was masked there. The list can be in any order, and its order changes no answer. Two images may have the same time or the same day. Each of them counts.
+**The list of images** of a question is that of the *area*, not of the pixel. Each image has a time and a value, and the value is missing where the image does not reach the pixel or was masked there. In sections 2 to 4 the list can be in any order, which changes no answer, and two images may have the same time or day. Each of them counts. Section 5 asks for an order.
 
-Common refusals: *Size*, a list or a count outside its range; *Scale*, `a` or `b`; *Value*, a value outside its range. The first one that holds, in the order of each section, is the answer.
+**Refusals.** A question that is refused gets one name and nothing else: the first that holds, in the order of its section. *Size* is a list or a number of things outside its range, *Scale* is `a` or `b`, *Value* a value. A range holds for all of the input, also for a part that has no effect on the answer. The one exception is `p`, which is given for `percentile` only and not looked at for other figures. A word that is no choice of an argument makes no question of this rule.
 
 ## 2. Windows
 
@@ -27,6 +28,8 @@ A window is a pair of days, `from` and `to`, with `from` ≤ `to`. An image of t
 `from` · 86,400,000 - `zone` · 60,000 ≤ t < `to` · 86,400,000 - `zone` · 60,000.
 
 So the first moment of `from` belongs to it and the first moment of `to` does not. A window with `from` = `to` holds nothing. `zone` is a whole number of minutes from -720 to 840 by which the local clock is ahead of UTC.
+
+**The images of a window** is a question too: 0 to 100,000 images, one window as `one`, and `zone`. The answer is the images in it. **Refused:** 1. *Window*. 2. *Zone*. 3. *Size*. 4. *Time*, a time outside its range.
 
 There are four ways to give windows. All give a list, in the order of time.
 
@@ -38,7 +41,7 @@ There are four ways to give windows. All give a list, in the order of time.
   - `whole`: at A + kS + L;
   - `fit`: at A + kS + L, and windows for which this is later than B are left out.
 
-**Refused:** 1. *Window*: a day outside its range, also the end of a window in the list; `to` before `from`, or B before A; m not from 1 to 12; y not from 1970 to 2199; S or L not from 1 to 366. 2. *Zone*. 3. *Size*: n, or the number of windows that begin at or before B, not from 1 to 1,000. With `fit` the list can be empty, and that is no refusal.
+**Refused:** 1. *Window*: `from`, `to`, A or B outside the range of a day; `to` before `from`, or B before A; m not from 1 to 12; y not from 1970 to 2199; S or L not from 1 to 366; or any window of the list ends after day 84,005, however many there are. So the last month is November 2199, and the last `year` 2198. 2. *Zone*. 3. *Size*: n, or the number of windows that begin at or before B, not from 1 to 1,000. With `fit` those that are left out count for *Size*, but their ends do not count for *Window*. An empty list is no refusal.
 
 > **CHOICE, `end`.** *Code*: `cut`, because the images are limited to those before B first. When a step lands on B, the last window is always empty. That happens with a step of 14 days and B 364 days after A, and the value of this date then comes from the filling of gaps ([fault 1](faults_1.md)). We recommend `whole`.
 >
@@ -48,7 +51,7 @@ There are four ways to give windows. All give a list, in the order of time.
 
 ## 3. A figure of a window
 
-**Input.** The images of one window, 0 to 10,000, with values from -10^9 to 10^9. `what`: `sum`, `count`, `mean`, `largest` or `percentile` with a whole number `p` from 0 to 100. The *median* is the percentile 50. `limit2`: missing for no limit, or twice the limit, from -2 · 10^9 to 2 · 10^9. `no_image`, `no_value` and `none_kept`, each `none` or `zero`. The scale.
+**Input.** The images of one window, 0 to 10,000, with values from -10^9 to 10^9. `what`: `sum`, `count`, `mean`, `largest` or `percentile` with a whole number `p` from 0 to 100. The *median* is the percentile 50. `limit2`: twice the limit, from -2 · 10^9 to 2 · 10^9, or `no limit`. `no_image`, `no_value` and `none_kept`, each `none` or `zero`. The scale.
 
 **Rule.**
 
@@ -66,9 +69,11 @@ There are four ways to give windows. All give a list, in the order of time.
 
 A percentile is a whole number or a half. With `a` = 2 it is given exactly, and is then the `limit2` of another question.
 
-**Refused:** 1. *Size*. 2. *Value*, and a `limit2` outside its range. 3. *Percent*: p. 4. *Scale*.
+**Refused:** 1. *Size*. 2. *Value*, and a `limit2` outside its range. 3. *Percent*: p, for `percentile` only. 4. *Scale*.
 
-> **CHOICE, the percentile.** *Code*: the reducer of Earth Engine with its own settings. Up to 64 values it follows this rule. From 65 values on it counts them in classes and is an approximation. At three real pixels its limit of heavy rain was off by 0.02, 0.08 and 0.17 mm. The exact figure is the rule. The usual percentile of numpy is another one: for 1 to 20 it gives 19.05 and not 19.5.
+**A figure above another.** The same question, but in the place of `limit2` it has the answer of another question of this section, given with `a` = 2 and `b` = 1: a number or `M`, and its reason. If it is a number, it is `limit2`, and its reason is not looked at. If it is `M`, the answer is `M` with the reason of the other, whatever `no_image`, `no_value` and `none_kept` say, and *images*, *known* and *kept* are `M`. The refusals are the same and come first.
+
+> **CHOICE, the percentile.** *Code*: the reducers of Earth Engine. Its median and percentile follow this rule exactly up to 64 values and are approximate from 65 on. Of the three entries that use them, 166 has more than 64 in its window: 816 to 2,440 rainy days at three real pixels, where its limit was off by 0.02 to 0.17 mm. 81 and 227 can hardly have so many in 16 days; at three pixels there were 1 to 8. The exact figure is the rule. The usual percentile of numpy is another one: for 1 to 20 it gives 19.05 and not 19.5.
 >
 > **CHOICE, `no_value` and `none_kept`.** *Code*: as in section 7, not the same everywhere. We recommend `none` for `no_value`: a year without data is not a year without fire. For `none_kept` we recommend `zero` for a sum and a count, and `none` for a mean. The mean heavy rain of a year without a heavy day is not 0 mm.
 >
@@ -78,7 +83,7 @@ A percentile is a whole number or a half. With `a` = 2 it is given exactly, and 
 
 ## 4. The most frequent class of a window
 
-**Input.** Images, 0 to 100,000, whose values are classes from 0 to 255. One window and `zone`. `tie`: `low`, `late` or `none`.
+**Input.** Images, 0 to 100,000, whose values are classes from 0 to 255. One window as `one`, and `zone`. `tie`: `low`, `late` or `none`.
 
 **Rule.**
 
@@ -86,9 +91,9 @@ A percentile is a whole number or a half. With `a` = 2 it is given exactly, and 
 2. Each image with a class is one vote for it. The *leaders* are the classes with the most votes.
 3. One leader: it is the class. Several, by `tie`: `low`, the lowest of them; `late`, among the images that voted for a leader the one with the latest time says the class, and the lowest class if several leaders have this time; `none`, missing with reason 3.
 
-**Answer.** The class, the reason, the votes of a leader, the number of images with a class, and the number of leaders. Without a class in step 1 the last three are 0. With `none` they are those of the tie.
+**Answer.** The class, the reason, the votes of a leader, the number of images with a class, and the number of leaders. With reason 1 or 2 the last three are 0. With reason 3 they are those of the tie.
 
-**Refused:** 1. *Window* and *Zone*. 2. *Size*. 3. *Class*.
+**Refused:** 1. *Window*. 2. *Zone*. 3. *Size*. 4. *Time*. 5. *Class*, a class outside its range. The last two also for an image outside the window.
 
 > **CHOICE, `tie`.** *Code*: `low`, as Earth Engine does it. The classes of Dynamic World are 0 water, 1 trees, 2 grass, 3 flooded vegetation, 4 crops, 5 shrubs, 6 buildings, 7 bare and 8 snow. So `low` prefers water to all others, and water has no runoff in the code. In 156 fortnights of six real pixels 6 were tied, each between two images, and one of them became water in this way. We recommend `late`.
 
@@ -96,7 +101,7 @@ A percentile is a whole number or a half. With `a` = 2 it is given exactly, and 
 
 MODIS gives evapotranspiration as a total over 8 days. The last image of a year covers 5 or 6 days, up to 31 December.
 
-**Input.** One window by `months` or `one`, with `zone` 0. Images, 0 to 1,000, each with its first day d, its span s from 1 to 8, and its value v, from -10^6 to 10^6 or missing, for all of its days together. They are in the order of time and do not overlap: d + s is at most the d of the next one. `by`: `start` or `days`. `what`: `total`, or `mean` for a mean day. `least`, from 1 to 366. The scale.
+**Input.** One window, as `one` or as `months` with n = 1. `zone` is 0. Images, 0 to 1,000, each with its first day d, its value v, from -10^6 to 10^6 or missing, for all of its days together, and its span s from 1 to 8 days. They are in the order of time and do not overlap: d + s is at most the d of the next one. The last day of an image may lie after day 84,005. `by`: `start` or `days`. `what`: `total`, or `mean` for a mean day. `least`, from 1 to 366. The scale.
 
 **Rule.**
 
@@ -105,9 +110,9 @@ MODIS gives evapotranspiration as a total over 8 days. The last image of a year 
 3. `total`: the sum of v · c / s. With `start` this is the sum of v.
    `mean`: with `days`, this total over C. With `start`, the sum of v over 8n, whatever the spans are.
 
-**Answer.** The figure with its scale, the reason, n and C. When the reason is 1 or 2, n and C are 0.
+**Answer.** The figure with its scale, the reason, n and C. With reason 1 or 2, n and C are 0. With reason 3 they are those of step 2.
 
-**Refused:** 1. *Window*. 2. *Size*. 3. *Image*: a span or a first day outside its range, or two that overlap or are not in order. 4. *Value*. 5. *Least*. 6. *Scale*.
+**Refused:** 1. *Window*. 2. *Size*. 3. *Image*: a span or a first day outside its range, or two that overlap or are not in order. 4. *Value*. 5. *Least*, also with `start`. 6. *Scale*.
 
 > **CHOICE, `by`.** *Code*: `start` for both uses. For the same weather on every day this makes an April a third wetter in leap years ([#1008](https://github.com/fplaunchpad/core-stack-backend/issues/1008)), and every December too low ([#55](https://github.com/fplaunchpad/core-stack-backend/issues/55)). We recommend `days`, with `least` = the days of the month for a total and 1 for a mean.
 
@@ -121,7 +126,7 @@ Three small steps make the values that the other sections use. Each takes the nu
 
 **Valid**: v when it is there and `lo` ≤ v ≤ `hi`, else missing. All three are from -10^9 to 10^9.
 
-**Refused:** *Value*, also for `lo` above `hi`.
+**Refused:** *Value*: p, q, u, v, `lo` or `hi` outside its range, or `lo` above `hi`.
 
 > **CHOICE, the unit.** *Code*: works with 32 or 64 bits. Rounding each value to a whole number of a unit moves a mean, a percentile or a largest value by at most half of the unit, and for the speed by less than one unit. But a value closer to a limit than that can change sides, so the unit has to be fine: a thousandth of a mm for rain, a millionth of a m/s for wind.
 
@@ -146,7 +151,7 @@ Three small steps make the values that the other sections use. Each takes the nu
 
 *Not in the rule.* For 163 the code then takes the mean of the PET pixels in each larger cell of the rain. That is a mean in an area and not over dates. For 35 it makes the images first: NDVI of Landsat, or ET from a random forest. For 81 and 227 it brings Landsat 8 and Sentinel-2 to the values of Landsat 7 first.
 
-**Where a figure rests on others.** 167 needs the figure of 166. If that is missing, the sum, count and mean of 167 are missing, with the reason of 166. *Code*: 0. A figure of one question that is the input of another is a whole number in the unit it was given in.
+**Where a figure rests on others.** The sum, count and mean of 167 are figures above that of 166. *Code*: 0 where 166 is missing. In all other places an answer `M` that is the input of another question is a missing value there. A number is a whole number in the unit it was given in.
 
 ## 8. Examples
 
@@ -192,6 +197,19 @@ Each was worked out by hand from the words and then by a program. Images, known 
 24. Difference of 3 and 1: 500,000. 1 and 3: -500,000. 5 and 0: 1,000,000. 2 and 1: 333,333. 1 and 2: -333,333. 0 and 0: missing, or 0 with `zero`. 5 and -1: missing.
 25. Speed of 6,000,000 and 8,000,000: 10,000,000, which is not above 10 m/s. With 8,000,001: 10,000,001, which is. -3 and 4: 5. 1 and 1: 2. 0 and 0: 0.
 26. Valid from 0 to 32,700: -1 and 32,701 are missing, 0 and 32,700 stay.
+
+**Edges.** Day 83,975 is 1 December 2199.
+
+27. *Reason beside a number.* The first case of 11: the answer is 0 and has the reason 1. The last: 0 with the reason 0.
+28. *Order.* Section 5, window from day 0 to 16, `start`, `total`, (d, v, s): (0, 1, 8), (8, 1, 8) give 2, n = 2, C = 16. In the other order: *Image*.
+29. *The end of 2199.* `months` 2199, m = 11, n = 1: one window, to day 83,975. m = 12: *Window*. `year` 2198: accepted. 2199: *Window*. `months` 2199, m = 1, n = 1,001: *Window*. 2022, n = 0: *Size*.
+30. *Left out by `fit`.* A = 0, B = 1,000, S = 1, L = 366: 1,001 windows begin, *Size*. A = B = 84,005, L = 1: with `fit` the empty list, with `whole` *Window*.
+31. *A figure above another.* Value 5, `count`. In place of the limit `M` with reason 2: `M`, reason 2 (`M`, `M`, `M`). With `no limit` as `limit2`: 1, reason 0 (1, 1, 1). In place of the limit 10 with reason 0: `none_kept` decides, reason 3 (1, 1, 0). 9: 1.
+32. *Arguments of other cases.* `sum` with p = 101: accepted. `percentile` with it: *Percent*. `start` with `least` 367: *Least*.
+33. *Outside the window.* Section 4, window from day 0 to 1, an image of day 5 with the class 256: *Class*. A time of 10^13 + 1: *Time*. 10^13: accepted.
+34. *Two faults.* `from` = -1 and `zone` = 841: *Window*.
+35. *An image over the end.* Window from day 84,000 to 84,005, image (84,004, 8, 8), `days`, `total`: 1, n = 1, C = 1.
+36. *A missing answer as input.* The difference of 5 and -1 is `M` without a reason. As the only value of a mean it gives `M`, reason 2 (1, 0, 0).
 
 ## 9. What a reader of the figures has to look at
 
