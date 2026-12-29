@@ -130,6 +130,30 @@ Three small steps make the values that the other sections use. Each takes the nu
 
 > **CHOICE, the unit.** *Code*: works with 32 or 64 bits. Rounding each value to a whole number of a unit moves a mean, a percentile or a largest value by at most half of the unit, and the speed by less than two units (parts of 0.5 and 0.5 become 1 and 1, and the answer 2, where the speed is 0.71). But a value closer to a limit than that can change sides, so the unit has to be fine: a thousandth of a mm for rain, a millionth of a m/s for wind.
 
+## 6b. From the stored numbers of the images to the figures
+
+Two questions begin with the images themselves, so that nothing has to carry a number from one question to the next. They are sections 2, 3, 5 and 6 put together. New are only the order of refusals and, in the second, the mean of a cell.
+
+**`figures from images`.** *Input.* Windows, in one of the four ways of section 2, and `zone`. 0 to 100,000 images in any order, each a time and one or two stored numbers, each of which can be missing. `step`, what is done to each image first: `nothing`, `difference` with `both`, `speed`, or `valid` with `lo` and `hi`. `difference` and `speed` take two stored numbers, the others one. `what`, `p`, `no_image`, `no_value`, `none_kept` and the scale, as in section 3. The limit: `no limit`, `limit2`, or `other`. `other` is a figure of another window of the same images: its own `from` and `to`, its own `what`, which is `mean`, `largest` or `percentile` with its own p, and its own `limit2` or `no limit`.
+
+*Rule.* 1. The windows are those of section 2. 2. The value of each image is that of section 6 for its stored numbers, and with `nothing` the stored number. 3. With `other`, the figure of that window is worked out by section 3 from the values of its images, with `none` for `no_image`, `no_value` and `none_kept`, and with `a` = 2 and `b` = 1. 4. For each window the figure of section 3 is worked out from the values of its images. With `other` it is a figure above the answer of 3.
+
+*Answer.* The windows, each as `from` and `to`. With `other` the five numbers of its answer: figure (twice the limit), reason, *images*, *known* and *kept*. Then for each window the five of section 3.
+
+*Refused:* 1. *Window*: as in section 2 for the windows, or `from` and `to` of `other` that are no window. 2. *Zone*. 3. *Size*: the number of windows as in section 2, more than 100,000 images, or more than 10,000 of them in one of the windows, that of `other` included. 4. *Time*. 5. *Value*: a stored number, `lo` or `hi` as in section 6 (with `nothing` from -10^9 to 10^9), or a `limit2`. 6. *Percent*: a p of a `percentile`. 7. *Scale*. An image outside all windows is looked at too.
+
+**`months from images`.** *Input.* Windows, in one of the four ways of section 2. `zone` is 0. 1 to 1,000 pixels of one cell, each with a weight from 1 to 10^12. 0 to 1,000 images as in section 5, each with its first day, its span, and a stored number or `M` for each pixel. `step`: `nothing`, or `valid` with `lo` and `hi`. `by`, `what`, `least` and the scale, as in section 5. A second scale for the cell.
+
+*Rule.* 1. The value of a pixel in an image is that of section 6. 2. For each window and each pixel the answer is that of section 5, a figure and its reason, n and C. 3. The pixels with a figure are the *known* ones. K is the sum of their weights. 4. The figure of the cell is nearest(Q · `a` / (K · `b`)) with the second scale, where Q is the sum of weight times figure over the known pixels. These figures are the exact ones, before the rounding and before the first scale; what step 2 gives out is rounded for the reader only. If no pixel is known it is missing, reason 1. Else its reason is 0.
+
+*Answer.* The windows. Then for each window: figure of the cell, reason, number of known pixels, K, and then the four numbers of section 5 for each pixel.
+
+*Refused:* 1. *Window*. 2. *Size*: the number of windows, of images or of pixels. 3. *Image*. 4. *Value*: a stored number outside -10^6 to 10^6, or `lo` or `hi` as in section 6. 5. *Least*. 6. *Scale*, both. 7. *Weight*.
+
+With one pixel, and with the two scales alike, the cell is the pixel, whatever its weight. So 36 is this question with one pixel, and 163 with the PET pixels of a cell of the rain, weighted with the part of each that lies in it.
+
+*How it is asked.* `figures`: 35, 81, 162, 166, 168: `nothing`, one window list. 85: once for each band. 227: `difference`. 170: `speed`. 167: `year` with `other`: 1 July 2000 to 1 July 2025, `percentile` 95, `limit2` 1 mm. `months`: 36 and 163.
+
 ## 7. The 12 calculations
 
 | No. | Calculation | Windows | Figure | Arguments of the code | Unit |
@@ -210,6 +234,17 @@ Each was worked out by hand from the words and then by a program. Images, known 
 34. *Two faults.* `from` = -1 and `zone` = 841: *Window*.
 35. *An image over the end.* Window from day 84,000 to 84,005, image (84,004, 8, 8), `days`, `total`: 1, n = 1, C = 1.
 36. *A missing answer as input.* The difference of 5 and -1 is `M` without a reason. As the only value of a mean it gives `M`, reason 2 (1, 0, 0).
+
+**From stored numbers** (section 6b). Days from 1 January 1970, `months` January and February 1970, windows 0 to 31 and 31 to 59, times at midnight.
+
+37. Values 1000, 3000, 2000, `M` on days 1 to 4, and 5000, 2500 on days 33, 34. `other`: days 0 to 59, percentile 50, `limit2` 2000. Its answer is 5500, reason 0 (6, 5, 4). Sum: 3000, reason 0 (4, 3, 1), and 5000, reason 0 (2, 2, 1).
+38. The same as `count` with `other` from day 60 to 61: `M`, reason 1 (0, 0, 0). Both windows: `M`, reason 1 (`M`, `M`, `M`), also when all three choices are `zero`.
+39. `difference`, window day 0 to 16, percentile 50, images (3, 1), (2, 1), (5, -1) in it and (1, 2) on day 20: 416,667, reason 0 (3, 2, 2).
+40. `speed`, day 0 to 1, `count` with `limit2` 20,000,000, images (6,000,000, 8,000,000), (6,000,000, 8,000,001), (`M`, 1): 1, reason 0 (3, 2, 1).
+41. `months`, `valid` 0 to 32,700, `start`, `mean`, images of 8 days from days 0, 8, 16, 24, 32 with 32, 40, 32,766, 24, 16: 4, reason 0, n = 3, C = 24, and 2, reason 0, n = 1, C = 8.
+42. January, `total`, three pixels with weights 3, 1, 1, second scale 1/10, images on days 0 and 8 with 100, 200, `M` and 110, 32,761, `M`: pixels 210 (n 2, C 16), 200 (1, 8), `M` reason 2. Cell: 21 (207.5 / 10), reason 0, 2 known, K = 4.
+43. `zone` 841 and `other` from day 5 to 4: *Window*.
+44. *Rounded once.* January, `total`, two pixels of weight 1 with one image of 4 and 5, both scales 1/10: pixels 0 and 1, and the cell 0, as (4 + 5) / 2 / 10 is 0.45. The mean of 0 and 1 would give 1.
 
 ## 9. What a reader of the figures has to look at
 

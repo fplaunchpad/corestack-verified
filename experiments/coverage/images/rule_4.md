@@ -214,6 +214,28 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 >
 > **CHOICE, `needs` for two products.** *Code*: 2, so both have to agree in 2015, 2016 and from 2023 on, while one is enough before 2015 and two of three from 2017 to 2022. The figure for a pixel can change in these years though nothing changed on the ground. Section 10 has numbers.
 
+## 8b. From the images to the label
+
+Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own.
+
+**Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md.
+
+- `scenes`, of Sentinel-2: the bands 3, 4 and 8, each a whole number or `M`.
+- `radar`, of Sentinel-1: VV in millionths of a dB, or `M`.
+- `classes`, of Dynamic World: a class or `M`.
+
+The caller chooses the images. That a scene has less than 10% clouds, that an image covers the area, and that a year before 2017 is given the images of the year from July 2017 are not looked at here. So "no image in the area" of section 7 means that the list has no image in the window.
+
+| Question | Input | What is done | Answer |
+|---|---|---|---|
+| `label from images` | y, `zone`, `start`, 0 to 97 more figures, `steps`, `scenes`, `classes` | section 4. The figures are 1 `usual`, 2 `wet index`, 3 `green`, as in the first table of section 6 for the year from 1 July of y, and from 4 on the given ones | `usual`, `wet index`, `green`, and that of section 4 |
+| `water from images` | y, `zone`, `gap`, `dry`, `radar`, `scenes`, `classes` | section 7. The 12 votes are those of its last part, for July of y to June of y + 1, and `index` is the `wet index` of the year | the 12 votes from July on, the `wet index`, and that of section 7 |
+| `trees from images` | that of section 8 without `world`, and `zone` and `classes` | section 8, with `world` as it is described there | `world`, and that of section 8 |
+
+**Refused.** `label from images`: first as in section 4 (*Size* with the three figures among the 100), then as below. `trees from images`: first as in section 8, then as below. For all three: 1. *Year*: y outside 1970 to 2199. 2. *Zone*: outside -720 to 840. 3. *Size*: more than 100,000 images in `radar` or in `classes`, or more than 10,000 in `scenes`. 4. *Time*: outside 0 to 10^13. 5. *Value*: VV outside -10^12 to 10^12, or a band outside -10^9 to 10^9. 6. *Class*: outside 0 to 255. An image outside every window is looked at too.
+
+*Example.* 88 for 2022 with `zone` 0, no scene and one image of class 6 on 1 September 2022: `usual` 6, `wet index` and `green` `M`, the label 1, last 1, states 2 3 3. No clear image was there, so neither limit was checked.
+
 ## 9. Examples
 
 Each was worked out by hand from the words and then by a program ([examples.py](runs/4/examples.py)).
