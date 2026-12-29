@@ -230,6 +230,11 @@ def from_images():
     case('a difference of nothing', drawn(w1, [(0, 0, 0)], SUM, step=DIFFERENCE), 0, 1, 0, 1, M, 2, 1, 0, 0); case('a difference of nothing, zero', drawn(w1, [(0, 0, 0)], SUM, step=(1, 1, 0)), 0, 1, 0, 1, 0, 0, 1, 1, 1); case('the largest speed', drawn(w1, [(0, H, -H)], LARGEST, step=SPEED), 0, 1, 0, 1, 707_106_782, 0, 1, 1, 1)
     for p, q, r in ((1, 2, -333_333), (3, 5, -250_000), (1, 2 * 10 ** 6 - 1, -999_999), (0, 5, -10 ** 6), (5, 0, 10 ** 6), (-1, 3, M), (3, -1, M), (M, 3, M), (3, M, M)): case(f'the difference of {p} and {q}', drawn(w1, [(0, p, q)], SUM, step=DIFFERENCE), 0, 1, 0, 1, r, *((0, 1, 1, 1) if r is not M else (2, 1, 0, 0)))
     for v in (0, 32_700, -1, 32_701, M): i = v is not M and 0 <= v <= 32_700; case(f'valid {v}', drawn(w1, [(0, v)], SUM, step=VALID), 0, 1, 0, 1, *((v, 0, 1, 1, 1) if i else (M, 2, 1, 0, 0))); case(f'valid {v} of a pixel', cell(w1, [(0, 8)], [(7, (v,))], START, TOTAL, step=VALID_CELL), 0, 1, 0, 1, *((v, 0, 1, 7, v, 0, 1, 8) if i else (M, 1, 0, 0, M, 2, 0, 0)))
+    # Accepted at the limit, and the order of two reasons, with answers written out here: model.py has no part in them.
+    case('10,000 images in a window', drawn(w1, [(0, 1)] * 10_000, COUNT), 0, 1, 0, 1, 10_000, 0, 10_000, 10_000, 10_000); case('100,000 images', drawn(one(5, 6), [(0, 1)] * 100_000, COUNT), 0, 1, 5, 6, M, 1, 0, 0, 0)
+    case('valid from 5 to 5', drawn(w1, [(0, 5), (0, 6)], SUM, step=(3, 5, 5)), 0, 1, 0, 1, 5, 0, 2, 1, 1); case('p of a largest value is not looked at', drawn(w1, [(0, 5)], COUNT, other=(0, 1, LARGEST, 101, None)), 0, 1, 0, 1, 10, 0, 1, 1, 1, M, 3, 1, 1, 0)
+    for y, twice, why, k in ((2 * G, M, 3, 0), (-2 * G, 10, 0, 1)): case(f'the limit {y} of the other', drawn(w1, [(0, 5)], COUNT, other=(0, 1, MEAN, 0, y)), 0, 1, 0, 1, twice, why, 1, 1, k, M, 3, *((M, M, M) if why else (1, 1, 0)))
+    case('Value before Least', cell(w1, [(0, 8)], [(1, (10 ** 6 + 1,))], START, TOTAL, 367), VALUE); case('a value at both ends of a pixel', cell(w1, [(0, 8)], [(1, (5,))], START, TOTAL, step=(1, 5, 5)), 0, 1, 0, 1, 5, 0, 1, 1, 5, 0, 1, 8)
     ways = w1, months(1970, 1, 3), months(1970, 1, 1), year(1970), steps(0, 40, 16, 16, CUT), steps(0, 40, 16, 16, WHOLE), steps(0, 40, 16, 16, FIT)
     im = [(0, 3), (5 * D, 4), (17 * D, M), (33 * D, 5), (200 * D, 9)]; dates = [(0, 8), (8, 8), (30, 5), (200, 8)]; pixels = [(2, (1, 3, 5, 7)), (10 ** 12, (M, 3, M, 7))]
     for x in ways:
@@ -249,6 +254,76 @@ def from_images():
     for k, bad in ((7, (2, -1)), (8, (1,)), (9, (1,)), (10, (2, -1)), (11, (2, -1)), (17, (0, 2, -1)), (18, (0, 2, -1)), *((i, (M,)) for i in range(1, 22))):
         for v in bad: case(f'months, place {k} is {v}', c[:k] + [v] + c[k + 1:], NOTHING)
     for x in (q, c): case('one more', x + [0], NOTHING); case('one less', x[:-1], NOTHING); case('way 4', [x[0], 4, *x[2:]], NOTHING); case('end of one', [*x[:6], 1, *x[7:]], NOTHING); case('only the kind', x[:1], NOTHING); case('eight words', x[:8], NOTHING)
+
+def limits():
+    """Each end of each range, accepted, with the answers written out here: model.py has no part in them. [ends] has those that are not here."""
+    global group; group = 'at the limit'; L, G, H, T, X, C = 84_005, 10 ** 9, 5 * 10 ** 8, 10 ** 13, 10 ** 6, 100_000; w1 = one(0, 1); none = M, 1, 0, 0, 0; got = lambda v, n=1: (0, 1, 0, 1, v, 0, n, n, n); every = [day(1970 + k // 12, k % 12 + 1) for k in range(1001)]
+    # Windows without an image, asked by each question that has them.
+    made = (one(0, 0), (0, 0)), (one(0, L), (0, L)), (one(L, L), (L, L)), (months(1970, 1, 1), (0, 31)), (months(1970, 12, 1), (334, 365)), (months(2199, 11, 1), (83_945, 83_975)), (months(2199, 10, 2), (83_914, 83_945, 83_945, 83_975)), (months(1970, 1, 1000), (*flat(zip(every, every[1:])),)), \
+        (year(1970), (181, 546)), (year(2198), (83_457, 83_822)), (steps(0, 0, 1, 1, CUT), (0, 0)), (steps(0, 1, 1, 1, WHOLE), (0, 1, 1, 2)), (steps(0, 366, 366, 366, WHOLE), (0, 366, 366, 732)), (steps(0, 999, 1, 1, WHOLE), (*flat((x, x + 1) for x in range(1000)),)), (steps(L - 2, L, 1, 2, FIT), (L - 2, L)), (steps(L - 1, L, 1, 2, CUT), (L - 1, L, L, L)), (steps(L - 2, L - 2, 1, 2, WHOLE), (L - 2, L))
+    for w, v in made:
+        n = len(v) // 2; name = f'{w[1:7]}'
+        for zone in (-720, 0, 840): case(f'{name} at zone {zone}', [*w[:7], zone], 0, n, *v); case(f'{name} at zone {zone}, figures', drawn([*w[:7], zone], [], SUM), 0, n, *v, *none * n)
+        case(f'{name}, cell', cell(w, [], [(1, ())], START, TOTAL), 0, n, *v, *(M, 1, 0, 0) * 2 * n)
+        if w[1] == 0: p, q = v; case(f'{name}, images', images(p, q, 0, []), 0, 0); case(f'{name}, class', classes(LOW, [], p, q), 0, M, 1, 0, 0, 0); case(f'{name}, month', month(span(p, q), START, TOTAL, []), 0, M, 1, 0, 0); case(f'{name}, the other', drawn(w1, [], SUM, other=(p, q, MEAN, 0, None)), 0, 1, 0, 1, *none, M, 1, M, M, M)
+        if w[1] == 1 and n == 1: case(f'{name}, month', month(of_month(*w[2:4]), START, TOTAL, []), 0, M, 1, 0, 0)
+    for f in (lambda w: w, lambda w: drawn(w, [], SUM), lambda w: cell(w, [], [(1, ())], START, TOTAL)): case('no month of the year 2200', f(months(2200, 1, 0)), WINDOW); case('no month at the end of 2199', f(months(2199, 12, 0)), SIZE)
+    for p, q in ((-1, 5), (5, L + 1), (5, 4)):
+        for name, x in (('images', images(p, q, 0, [])), ('class', classes(LOW, [], p, q)), ('month', month(span(p, q), START, TOTAL, [])), ('the other', drawn(w1, [], SUM, other=(p, q, MEAN, 0, None))), ('figures', drawn(one(p, q), [], SUM)), ('cell', cell(one(p, q), [], [(1, ())], START, TOTAL))): case(f'refused {p} to {q}, {name}', x, WINDOW)
+    # The first and the last millisecond of a window, at both ends of the zone.
+    for z in (-720, 840): a = 2 * D - z * 60_000; im = [(a - 1, 1), (a, 2), (a + D - 1, 4), (a + D, 8)]; case(f'the edges at zone {z}', images(2, 3, z, im), 0, 2, a, 2, a + D - 1, 4); case(f'the edges at zone {z}, class', classes(LOW, im, 2, 3, z), 0, 2, 0, 1, 2, 2); case(f'the edges at zone {z}, figures', drawn(one(2, 3, z), im, SUM), 0, 1, 2, 3, 6, 0, 2, 2, 2); case(f'the edges at zone {z}, the other', drawn(one(9, 9, z), im, SUM, other=(2, 3, MEAN, 0, None)), 0, 1, 9, 9, 6, 0, 2, 2, 2, *none)
+    # The number of images, their times and their numbers.
+    case('100,000 images of a window', images(5, 6, 0, [(0, 1)] * C), 0, 0); case('100,000 images, class', classes(LOW, [(0, 3)] * C, 0, 1), 0, 3, 0, C, C, 1); case('10,000 images in the other window', drawn(one(5, 6), [(0, 1)] * 10_000, SUM, other=(0, 1, MEAN, 0, None)), 0, 1, 5, 6, 2, 0, 10_000, 10_000, 10_000, *none)
+    case('times 0 and 10^13', images(0, 1, 0, [(T, 1), (0, 2)]), 0, 1, 0, 2); case('times 0 and 10^13, class', classes(LOW, [(T, 1), (0, 2)], 0, 1), 0, 2, 0, 1, 1, 1); case('times 0 and 10^13, figures', drawn(w1, [(T, 1), (0, 2)], SUM), *got(2))
+    for v in (G, -G): case(f'the number {v}', drawn(w1, [(0, v)], SUM), *got(v)); case(f'{v} minus {v}', drawn(w1, [(0, v, v)], SUM, step=DIFFERENCE), 0, 1, 0, 1, *((0, 0, 1, 1, 1) if v > 0 else (M, 2, 1, 0, 0))); case(f'valid from {v} to {v}', drawn(w1, [(0, v), (0, 0)], SUM, step=(3, v, v)), 0, 1, 0, 1, v, 0, 2, 1, 1); case(f'valid from {v} to {v}, alone', [8, v, v, v], 0, v)
+    for u, v in ((G, -G), (-G, G)): case(f'the difference of {u} and {v}', drawn(w1, [(0, u, v)], SUM, step=DIFFERENCE), 0, 1, 0, 1, M, 2, 1, 0, 0); case(f'the difference of {u} and {v}, alone', [6, 0, u, v], 0, M)
+    case('valid from -10^9 to 10^9', drawn(w1, [(0, 7)], SUM, step=(3, -G, G)), *got(7)); case('valid from -10^9 to 10^9, alone', [8, -G, G, 7], 0, 7)
+    for u, v in ((H, H), (H, -H), (-H, H), (-H, -H)): case(f'the speed of {u} and {v}', drawn(w1, [(0, u, v)], SUM, step=SPEED), *got(707_106_782)); case(f'the speed of {u} and {v}, alone', [7, u, v], 0, 707_106_782)
+    # The arguments of a figure from the images.
+    for x in (2 * G, -2 * G): case(f'the limit {x}', drawn(w1, [(0, x // 2)], SUM, limit2=x), 0, 1, 0, 1, M, 3, 1, 1, 0)
+    case('just above -2 10^9, from images', drawn(w1, [(0, 1 - G)], SUM, limit2=-2 * G), *got(1 - G)); case('just above 2 10^9 - 1, from images', drawn(w1, [(0, G)], SUM, limit2=2 * G - 1), *got(G))
+    for p, v in ((0, 1), (1, 1), (99, 9), (100, 9)): case(f'p {p}', drawn(w1, [(0, 1), (0, 5), (0, 9)], PERCENTILE, p), *got(v, 3)); case(f'p {p} of the other', drawn(w1, [(0, 1), (0, 5), (0, 9)], COUNT, other=(0, 1, PERCENTILE, p, None)), 0, 1, 0, 1, 2 * v, 0, 3, 3, 3, *((2, 0, 3, 3, 2) if v == 1 else (M, 3, 3, 3, 0)))
+    for p in (-1, 101):
+        for what, v in ((SUM, 5), (COUNT, 1), (MEAN, 5), (LARGEST, 5)): case(f'p {p} is not looked at, {what}', drawn(w1, [(0, 5)], what, p), *got(v)); case(f'p {p} is not looked at, {what}, alone', figure(what, [5], p=p), 0, v, 0, 1, 1, 1)
+        for what in (MEAN, LARGEST): case(f'p {p} of the other is not looked at, {what}', drawn(w1, [(0, 5)], COUNT, other=(0, 1, what, p, None)), 0, 1, 0, 1, 10, 0, 1, 1, 1, M, 3, 1, 1, 0)
+    for a, b, v in ((1, 1, 7), (C, 1, 700_000), (1, C, 0), (C, C, 7)): case(f'scale {a}/{b}, figures', drawn(w1, [(0, 7)], SUM, a=a, b=b), *got(v)); case(f'scale {a}/{b}, pixel', cell(w1, [(0, 8)], [(1, (7,))], START, TOTAL, a=a, b=b), 0, 1, 0, 1, 7, 0, 1, 1, v, 0, 1, 8); case(f'scale {a}/{b}, cell', cell(w1, [(0, 8)], [(1, (7,))], START, TOTAL, a2=a, b2=b), 0, 1, 0, 1, v, 0, 1, 1, 7, 0, 1, 8)
+    # Months, of one pixel and of a cell of one pixel.
+    def both(name, end, dates, v, by, least, *r): case(name, month(span(0, end), by, TOTAL, [(d, x, s) for (d, s), x in zip(dates, v)], least), 0, *r); case(f'{name}, cell', cell(one(0, end), dates, [(1, v)], by, TOTAL, least), 0, 1, 0, end, *((M, 1, 0, 0) if r[0] is M else (r[0], 0, 1, 1)), *r)
+    both('1,000 images', 1000, [(k, 1) for k in range(1000)], [1] * 1000, START, 1, 1000, 0, 1000, 1000); both('the days 0 and 84,005', 9, [(0, 1), (L, 1)], [3, 4], START, 1, 3, 0, 1, 1); both('1 day and 8 days', 9, [(0, 1), (1, 8)], [3, 8], DAYS, 1, 11, 0, 2, 9)
+    for v in (X, -X): both(f'the number {v}', 9, [(0, 8)], [v], START, 1, v, 0, 1, 8)
+    for end, *r in ((365, M, 3, 46, 365), (366, 366, 0, 46, 366), (367, 367, 0, 46, 367)): both(f'at least 366 of {end}', end, [(8 * k, 8) for k in range(46)], [8] * 46, DAYS, 366, *r)
+    both('at least 1 of 1', 1, [(0, 8)], [8], DAYS, 1, 1, 0, 1, 1); case('valid from -10^9 to 10^9 of a pixel', cell(w1, [(0, 8)], [(1, (7,))], START, TOTAL, step=(1, -G, G)), 0, 1, 0, 1, 7, 0, 1, 1, 7, 0, 1, 8)
+    for v in (G, -G): case(f'valid from {v} to {v} of a pixel', cell(w1, [(0, 8)], [(1, (7,))], START, TOTAL, step=(1, v, v)), 0, 1, 0, 1, M, 1, 0, 0, M, 2, 0, 0)
+    case('1,000 pixels', cell(w1, [(0, 8)], [(1, (7,))] * 1000, START, TOTAL), 0, 1, 0, 1, 7, 0, 1000, 1000, *(7, 0, 1, 8) * 1000); case('the weights 1 and 10^12', cell(w1, [(0, 8)], [(1, (7,)), (10 ** 12, (9,))], START, TOTAL), 0, 1, 0, 1, 9, 0, 2, 10 ** 12 + 1, 7, 0, 1, 8, 9, 0, 1, 8)
+    # Windows that are refused, or no question, in the questions that begin with the images.
+    for w in (months(1969, 12, 1), months(2000, 0, 1), months(2000, 13, 1), months(2199, 12, 1), year(1969), year(2199), steps(-1, 0, 1, 1, CUT), steps(0, L + 1, 366, 1, CUT), steps(1, 0, 1, 1, CUT), steps(0, 0, 0, 1, CUT), steps(0, 0, 367, 1, CUT), steps(0, 0, 1, 0, CUT), steps(0, 0, 1, 367, CUT)): case(f'refused {w[1:7]}, figures', drawn(w, [], SUM), WINDOW); case(f'refused {w[1:7]}, cell', cell(w, [], [(1, ())], START, TOTAL), WINDOW)
+    for how in (-1, 3): case(f'end {how}, figures', drawn(steps(0, 5, 1, 1, how), [], SUM), NOTHING); case(f'end {how}, cell', cell(steps(0, 5, 1, 1, how), [], [(1, ())], START, TOTAL), NOTHING)
+    bad = 5, 4, MEAN, 0, None; case('the other window before the number of windows', drawn(months(1970, 1, 0), [], SUM, other=bad), WINDOW); case('no question before the other window', drawn(steps(0, 5, 1, 1, 3), [], SUM, other=bad), NOTHING)
+    x = figure(SUM, [5]); case('a figure, how -1', [*x[:3], -1, *x[4:]], NOTHING); case('a figure, a reason without a limit', [*x[:5], 1, *x[6:]], NOTHING); case('a figure, reason -1 of another', figure(SUM, [5], other=(0, -1)), NOTHING)
+    # Which of the three zeros is asked for, and what the other window has without a number.
+    for r in range(3): e = tuple(int(i == r) for i in range(3)); [case(f'zero for {r + 1}, reason {k + 1}', drawn(w1, l, SUM, limit2=2, empty=e), 0, 1, 0, 1, 0 if k == r else M, k + 1, len(l), n, 0) for k, (l, n) in enumerate((([], 0), ([(0, M)], 0), ([(0, 1)], 1)))]
+    case('the other without a number', drawn(w1, [(0, M)], SUM, other=(0, 1, MEAN, 0, None)), 0, 1, 0, 1, M, 2, 1, 0, 0, M, 2, M, M, M)
+    case('the first day after a window, by start', cell(one(0, 8), [(0, 8), (8, 8)], [(1, (5, 7))], START, TOTAL), 0, 1, 0, 8, 5, 0, 1, 1, 5, 0, 1, 8); case('the mean of a day, by start', cell(one(0, 16), [(0, 8), (8, 8)], [(1, (80, 160))], START, MEAN_DAY), 0, 1, 0, 16, 15, 0, 1, 1, 15, 0, 2, 16)
+
+def pairs():
+    """Two reasons to refuse in one question about windows, figures from images or a cell: the answer is the code of the one that the rule names first."""
+    global group; group = 'two reasons'; L, T = 84_005, 10 ** 13; w1 = one(0, 1)
+    def first_of(name, f, *codes):
+        """[f] makes the question from the set of what is wrong in it, and [codes] are the reasons in the order of the rule."""
+        for i, (x, code) in enumerate(codes): case(f'{name}: {x}', f({x}), code); [case(f'{name}: {x} and {y}', f({x, y}), code) for y, _ in codes[i + 1:]]
+    ask = (lambda w: w), (lambda w: drawn(w, [], SUM)), (lambda w: cell(w, [], [(1, ())], START, TOTAL)); at = lambda bad: 841 if 'zone' in bad else 0
+    for k, f in enumerate(ask):
+        z = [('zone', ZONE)] * (k < 2)  # question 11 has no zone
+        for name, w in (('window', lambda bad: one(5, 4 if 'window' in bad else 6, at(bad))), ('year', lambda bad: year(1969 if 'window' in bad else 1970, at(bad)))): first_of(f'{name} {k}', lambda bad: f(w(bad)), ('window', WINDOW), *z)
+        first_of(f'months {k}', lambda bad: f(months(1969 if 'window' in bad else 1970, 1, 1001 if 'size' in bad else 1, at(bad))), ('window', WINDOW), *z, ('size', SIZE)); first_of(f'months over the end {k}', lambda bad: f(months(2199 if 'window' in bad else 1970, 1, 1001 if 'size' in bad else 13, at(bad))), ('window', WINDOW), *z, ('size', SIZE))
+        first_of(f'steps {k}', lambda bad: f(steps(0, 1000 if 'size' in bad else 9, 1, 367 if 'window' in bad else 1, CUT, at(bad))), ('window', WINDOW), *z, ('size', SIZE)); first_of(f'steps over the end {k}', lambda bad: f(steps(L - 1001 if 'size' in bad else L - 9, L if 'window' in bad else L - 1, 1, 1, WHOLE, at(bad))), ('window', WINDOW), *z, ('size', SIZE))
+    def figures(bad):
+        im = [(0, 1)] * (10_001 if 'size of a window' in bad else 1) + [(5 * D, 1)] * (100_000 if 'size' in bad else 0) + [(T + 1, 1)] * ('time' in bad) + [(0, 10 ** 9 + 1)] * ('value' in bad); other = (1 if 'the other window' in bad else 0, 0, PERCENTILE, 101 if 'p of the other' in bad else 50, None)
+        return drawn(one(1 if 'window' in bad else 0, 1 if 'window' not in bad else 0, at(bad)), im, PERCENTILE, 101 if 'p' in bad else 50, other=other, a=0 if 'scale' in bad else 1)
+    first_of('figures', figures, ('window', WINDOW), ('the other window', WINDOW), ('zone', ZONE), ('size', SIZE), ('size of a window', SIZE), ('time', TIME), ('value', VALUE), ('p', PERCENT), ('p of the other', PERCENT), ('scale', SCALE))
+    def of_cell(bad):
+        n = 1001 if 'images' in bad else 2; return cell(one(5, 4 if 'window' in bad else 9), [(2 * k, 9 if 'span' in bad and k == 0 else 1) for k in range(n)], [(0 if 'weight' in bad else 1, (10 ** 6 + 1 if 'value' in bad else 1, *[1] * (n - 1)))] * (1001 if 'pixels' in bad else 1), START, TOTAL, 367 if 'least' in bad else 1, 0 if 'scale' in bad else 1, 1, (1, 6 if 'valid' in bad else 0, 5), 1, 0 if 'second scale' in bad else 1)
+    first_of('cell', of_cell, ('window', WINDOW), ('images', SIZE), ('pixels', SIZE), ('span', IMAGE), ('value', VALUE), ('valid', VALUE), ('least', LEAST), ('scale', SCALE), ('second scale', SCALE), ('weight', WEIGHT))
 
 def each():
     """Each refusal with each choice of the other arguments, as a limit could be tried for one of them only. [ok] are questions at the limit, with the answers of model.py."""
@@ -333,7 +408,7 @@ def each():
                     if step[0]: no(VALUE, *[f(step=(1, *s)) for s in ((6, 5), (-G - 1, 0), (0, G + 1))]); ok(f(step=(1, -G, G)))
                 d = [(k, 1) for k in range(1001)]; no(SIZE, cell(w, d, [(1, [1] * 1001)], by, what, step=step), cell(w, d, [(1, [M] * 1001)] * 2, by, what, step=step), cell(w, [], [(1, ())] * 1001, by, what, step=step), cell(w, d0, [(1, (1, 1))] * 1001, by, what, step=step)); ok(cell(w, d[:-1], [(1, [1] * 1000)], by, what, step=step), cell(w, d0, [(1, (1, 1))] * 1000, by, what, step=step))
 
-def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); from_images(); each(); chance(n, seed); return asked
+def everything(n=60_000, seed=1): asked.clear(); words(); ends(); order(); from_images(); limits(); pairs(); each(); chance(n, seed); return asked
 def check(run, n=60_000, seed=1):
     every = everything(n, seed)
     with tempfile.TemporaryDirectory(prefix='images-') as t:

@@ -89,7 +89,48 @@ ALIKE |= {
 }
 ALIKE['the last day is 84,006'] += op('outside 0Z (number_at l i) 84_005Z', 'outside 0Z (number_at l i) 84_006Z') + of('months_laws')('range_is 0Z (number_at l i) 84_005Z', 'range_is 0Z (number_at l i) 84_006Z') + [('together_laws', '84_005Z', '84_006Z', True)]
 ALIKE['both 0 is 0'] += dp('(if both = 0Z then None else Some 0Z)', 'Some 0Z')
-RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'returns are written': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_append ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
+# Ends of the ranges of the questions that begin with the images, and the order of two reasons there. A place with True is changed wherever it stands.
+ALIKE |= {
+ '9,999 images of a window from images': [
+  ('figures_spec', '10_000Z < shots_in', '9_999Z < shots_in', True),
+  ('figures_laws', '10_000Z < shots_in', '9_999Z < shots_in', True),
+  ('figures_plain', '10_001Z <=', '10_000Z <=', True),
+ ],
+ '99,999 images from images': [
+  ('figures_spec', '100_000Z < shots_many l', '99_999Z < shots_many l'),
+  ('figures_plain', '100_001Z <=', '100_000Z <=', True),
+  ('figures_laws', '100_001Z <=', '100_000Z <=', True),
+ ],
+ 'valid from a number to itself is refused': [
+  ('figures_spec', 'm.c_ <= m.d_', 'm.c_ < m.d_'),
+  ('figures_plain', '1_000_000_000Z || hi < lo)', '1_000_000_000Z || hi <= lo)', True),
+ ],
+ 'Least before Value for a cell': [
+  ('months_spec', '  else if not (pixels_fine p && validity_fine (validity_of g)) then 15Z\n  else if not (from_to 1Z g.least_ 366Z) then 20Z', '  else if not (from_to 1Z g.least_ 366Z) then 20Z\n  else if not (pixels_fine p && validity_fine (validity_of g)) then 15Z'),
+  ('months_plain', '{ code = 15Z; holds_ = odd_numbers l (pixels_at l) m n || outside (-1_000_000_000Z) lo 1_000_000_000Z || outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo };\n    { code = 20Z; holds_ = outside 1Z (number_at l 12Z) 366Z };', '{ code = 20Z; holds_ = outside 1Z (number_at l 12Z) 366Z };\n    { code = 15Z; holds_ = odd_numbers l (pixels_at l) m n || outside (-1_000_000_000Z) lo 1_000_000_000Z || outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo };'),
+  ('months_laws', '{ code = 15Z; holds_ = d }; { code = 20Z; holds_ = e }', '{ code = 20Z; holds_ = d }; { code = 15Z; holds_ = e }'),
+  ('months_laws', 'else if d then 15Z else if e then 20Z', 'else if d then 20Z else if e then 15Z'),
+  ('months_laws', 'let c4 = { code = 15Z; holds_ = d } in let c5 = { code = 20Z; holds_ = e }', 'let c4 = { code = 20Z; holds_ = d } in let c5 = { code = 15Z; holds_ = e }'),
+  ('months_laws', '(odd_numbers l o m n || outside (-1_000_000_000Z) lo 1_000_000_000Z || outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo)\n    (outside 1Z (number_at l 12Z) 366Z)', '(outside 1Z (number_at l 12Z) 366Z)\n    (odd_numbers l o m n || outside (-1_000_000_000Z) lo 1_000_000_000Z || outside (-1_000_000_000Z) hi 1_000_000_000Z || hi < lo)'),
+ ],
+ 'p of the other window for mean and largest': [
+  ('figures_spec', 'is_percent q.asked_ && is_percent q.up', 'is_percent q.asked_ && from_to 0Z q.up.p_of 100Z'),
+  ('figures_laws', '(number_at l 17Z = 4Z && outside 0Z (number_at l 18Z) 100Z)', 'outside 0Z (number_at l 18Z) 100Z'),
+  ('figures_laws', 'most_of_def l; largest_stored_def m; stored_are', 'is_percent_def (other_asked l); most_of_def l; largest_stored_def m; stored_are'),
+  ('figures_plain', '(number_at l 17Z = 4Z && outside 0Z (number_at l 18Z) 100Z)', 'outside 0Z (number_at l 18Z) 100Z'),
+ ],
+ 'the limit of the other window is below 2 10^9': [
+  ('figures_spec', 'Value_spec.is_up_to 2_000_000_000Z q.up.limit_is', 'Value_spec.is_up_to 1_999_999_999Z q.up.limit_is'),
+  ('figures_plain', 'outside (-2_000_000_000Z) (number_at l 20Z) 2_000_000_000Z', 'outside (-1_999_999_999Z) (number_at l 20Z) 1_999_999_999Z', True),
+  ('figures_laws', 'outside (-2_000_000_000Z) (number_at l 20Z) 2_000_000_000Z', 'outside (-1_999_999_999Z) (number_at l 20Z) 1_999_999_999Z', True),
+  ('figures_laws', 'range_is (-2_000_000_000Z) (number_at l 20Z) 2_000_000_000Z', 'range_is (-1_999_999_999Z) (number_at l 20Z) 1_999_999_999Z'),
+  ('figures_laws', 'Value_spec.is_up_to_def 2_000_000_000Z (Some (number_at l 20Z))', 'Value_spec.is_up_to_def 1_999_999_999Z (Some (number_at l 20Z))'),
+  ('figures_laws', 'Value_spec.is_up_to_def 2_000_000_000Z u.limit_is;', 'Value_spec.is_up_to_def 1_999_999_999Z u.limit_is; from_to_def (-1_999_999_999Z) (number_at l 20Z) 1_999_999_999Z; from_to_def (-2_000_000_000Z) (number_at l 20Z) 2_000_000_000Z;'),
+ ],
+}
+RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'a return at the very end is no line': run('let b = lines s in', "let n = String.length s in let b = lines (if n > 1 && s.[n - 1] = '\\r' && s.[n - 2] = '\\n' then String.sub s 0 (n - 1) else s) in"),
+ 'more than 400,000,000 characters are read as none': run('let b = lines s in', 'let b = lines (if String.length s > 400_000_000 then "" else s) in'), 'more than 2^31 characters are read as none': run('let b = lines s in', 'let b = lines (if String.length s > 2_147_483_647 then "" else s) in'),
+ 'returns are written': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_append ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/images/'; EMPTY = {f'{t} is empty': (f'{D}{t}', None, f'{t} is another one') for t in ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'marks.py', 'breaks.py', 'against_reference.py')}
 BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("case('34 two faults', one(-1, 5, 841), WINDOW)", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'),
  'a step on trust': (D + 'value_laws.ml', ('(u : t) : {w : unit | (0Z - u) * (0Z - u) = u * u} = ()', '(u : t) : {w : unit | (0Z - u) * (0Z - u) = u * u} = assume_ (1Z = 1Z)'), 'value_laws'), 'a law that is not total': (D + 'heart_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'heart_laws'),

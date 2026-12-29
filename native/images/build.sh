@@ -88,12 +88,12 @@ f66bd3e5a010aa8f187c457ec190b2b95dd7bd3f40e5f741fc5c3b2f54a615a0 watershed_texts
 END
 # The tests, marks.py and breaks.py end without an error when they are empty, so each has the checksum of the text that was read.
 while read -r known file; do sum=$(shasum -a 256 "images/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
-19ccad694e6eac879e6b9b97823ddd0b83a267f7f37060365464597d0be1555b examples.py
+d9551191504fc9fd430ed0aed95a37497fa184c9f753426d6194124341ee3749 examples.py
 ebb0ba240cc87b4a6f1182fa0d3dd934e949ea227fbe02ed5c669afdd703cc0a effects.py
-d8e1f4153b0cf76a4a830a5bc3a2c30f883a83d3128ebb0d987c5c1b9917fe37 runner_test.py
+9b28cb1999252405de243682f6f75f8cf0fb18930a3a10ffd562ee4ab4b1c112 runner_test.py
 bf82a8e48fb8063fd9b4280f7bdabaa0eaa0638f2326101b28b6182c508e6ca3 model.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 marks.py
-b07ae7b590fb48e4a4279c8cd8a5c30d2c8642e6b3fee14adb6a6fe7d437a78f breaks.py
+8698b6ed70fab200c71f1afc7d5b0422d2bc4ad9dd365d1b391a502815632053 breaks.py
 00659dcc2a2563915845187f90da2165382a49ee573306f36b86dc203a9cacbf against_reference.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.

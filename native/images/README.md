@@ -37,22 +37,25 @@ Example 7 of the rule, the median, is `3 4 50 0 0 0 0 0 0 2 1 5 4 M 1 10 2` and 
 
 ## The calculations
 
-Each is one question, or one for each figure of the same images, from the stored numbers of the images to the figures, so that nothing has to carry a number from one answer into another question.
+Each is one question, or one for each figure of the same images. All but those of 37, 84 and 229 go from the stored numbers of the images to the figures, so there nothing has to carry a number from one answer into another question. 37, 84 and 229 are the filling of a series alone. The series is an input, and the entries that make it are others, so its numbers have to be carried over, with their unit and with `M` for missing.
 
-| No. | Question | What is outside |
-|---|---|---|
-| 8 | class | |
-| 35 | figures: `nothing`, `mean` | NDVI or ET is an input: how it is made from the bands or by the random forest is not here |
-| 36 | months: `valid` 0 to 32,700, `start`, `mean`, one pixel | |
-| 37, 84, 229 | gaps | |
-| 81 | figures: `nothing`, `percentile` 50 | the bands are brought to one sensor before, by section 5 of [rule_5.md](../../experiments/coverage/images/rule_5.md) |
-| 85 | figures: `nothing`, `mean`, once for each band | |
-| 162, 166 | figures: `nothing`, `sum`; `percentile` 95 above 1 mm | |
-| 163 | months: `valid`, `start`, `total`, with the pixels of a cell | which pixels lie in a cell of the rain, and with which weight, is the caller's matter. From the pixels and their weights on it is answered in full |
-| 167 | figures: `year`, with `other` from 1 July 2000 to 1 July 2025, `percentile` 95 above 1 mm | |
-| 168 | figures: `nothing`, above 300 | |
-| 170 | figures: `speed`, above 10 m/s | |
-| 227 | figures: `difference`, `percentile` 50 | as 81 |
+The stored numbers of 85, 162, 166, 167 and 170 are decimals, and the questions take whole numbers. Bringing them to whole numbers of a unit is outside. It can move a value across a limit: 1.04 mm of rain is above 1 mm, and in tenths of a millimetre it is 10, which is not above 10. A finer unit makes such cases rarer, and only one in which all stored numbers are whole rules them out.
+
+| No. | Question | Answered | What is outside |
+|---|---|---|---|
+| 8 | class | in full | |
+| 35 | figures: `nothing`, `mean` | in part | NDVI or ET is an input: how it is made from the bands or by the random forest is not here |
+| 36 | months: `valid` 0 to 32,700, `start`, `mean`, one pixel | in part | the code brings each image to pixels of 30 m, by a straight line between four centres, before the mean over the images. Here the pixel is one of the image |
+| 37, 84, 229 | gaps | the filling, in full | the series, which other entries make |
+| 81 | figures: `nothing`, `percentile` 50 | in part | the bands are brought to one sensor before, by section 5 of [rule_5.md](../../experiments/coverage/images/rule_5.md) |
+| 85 | figures: `nothing`, `mean`, once for each band | in full | decimals to whole numbers |
+| 162 | figures: `nothing`, `sum` | in full | decimals to whole numbers |
+| 163 | months: `nothing`, `start`, `total`, with the pixels of a cell | in full, from the pixels of the cell with their weights | which pixels lie in a cell of the rain, and with which weight, is an input |
+| 166 | figures: `nothing`, `percentile` 95 above 1 mm | in full | decimals to whole numbers |
+| 167 | figures: `year`, `sum`, `count` and `mean` with `other` from 1 July 2000 to 1 July 2025, `percentile` 95 above 1 mm; `largest` in a question without `other` | in full | decimals to whole numbers |
+| 168 | figures: `nothing`, `year`, `sum`, `count` and `mean` above 300; `largest` in a question without a limit | in full | |
+| 170 | figures: `speed`, `year`, `count` and `mean` above 10 m/s; `largest` in a question without a limit | in full | decimals to whole numbers |
+| 227 | figures: `difference`, `percentile` 50 | in part | as 81 |
 
 The program prints `done` and ends with 0, also when questions were refused. It ends with 1 for other words than two files, and with 3 when a file cannot be read or written, the stack is full or anything else fails. A signal ends it as the system does, and so does a want of memory. OUT is opened when all its lines are there. After a full disk it can be there in part. IN and OUT can be one file, and then a failure to write loses the input.
 
@@ -115,11 +118,11 @@ These laws speak of the definition by its names. The contract and the second sta
 
 ## Tested, and not proved
 
-`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, and lists as long as the rule allows. `examples.py` has all worked examples of both rules but 27 of rule 1, which repeats two others, and examples at both ends of the ranges, for two reasons at once and for lines that are no question; 40,470 in which each refusal is tried with each choice of the other arguments; and 60,000 questions made by chance, against `model.py`. That is a program in Python by the same author, so a wrong reading of the words can be in both. [against_reference.py](against_reference.py) asks 2,000 questions of each of the twelve kinds for one seed, and compares with [reference/images](../../reference/images/README.md), which another author wrote from the words alone: for the seeds 1, 4 and 5 none of 72,000 answers differs. build.sh runs it with 50 of each kind. `effects.py` changes each word of 28 questions alone, and looks that it has an effect where it should. `breaks.py` plants mistakes; the last run is below.
+`run.ml`, by `runner_test.py`: exact bytes, names, pipes, a full disk, a full stack, closed outputs, more than 100,000,000 characters in and out, and lists as long as the rule allows. `examples.py` has all worked examples of both rules but 27 of rule 1, which repeats two others, and examples at both ends of the ranges, for two reasons at once and for lines that are no question: 1,605 in all. In 40,470 more each refusal is tried with each choice of the other arguments, and 60,000 questions are made by chance. The answers to those made by chance come from `model.py`, and so do 4,205 of the 40,470 and 339 of the 383 of the group `from images`; the others are written out in `examples.py`. Each end of each range in questions 1 to 11 has an example with a written answer, accepted at the end and refused beyond it. `model.py` is a program in Python by the same author, so a wrong reading of the words can be in both. [against_reference.py](against_reference.py) asks 2,000 questions of each of the twelve kinds for one seed, and compares with [reference/images](../../reference/images/README.md), which another author wrote from the words alone: for the seeds 1, 4 and 5 none of 72,000 answers differs. build.sh runs it with 50 of each kind. `effects.py` changes each word of 28 questions alone, and looks that it has an effect where it should. `breaks.py` plants mistakes; the last run is below.
 
 Trusted: Vox and Z3, the array library of Vox and the steps of native/zones that `trusted.py` allows, OCaml and its runtime, Bigint. build.sh has a checksum for compiler, solver, the shared files, `run.ml` and the tests.
 
-**The mistakes** of `breaks.py`: 114 in the definition, 8 in the sorting and in `index`, and 48 that make the second statement say less each fail a proof. 21 are planted alike in the definition, the second statement and, where needed, the laws, 8 of them limits that are moved for one choice of the other arguments only: for these the equations in build.sh and `examples.py` each find it. 6 in `run.ml` are found by `runner_test.py`, 32 attacks on build.sh are refused, and 4 other ways to write the same are accepted. The last run was made kind by kind and not in one piece.
+**The mistakes** of `breaks.py`: 114 in the definition, 8 in the sorting and in `index`, and 48 that make the second statement say less each fail a proof. 27 are planted alike in the definition, the second statement and, where needed, the laws, 8 of them limits that are moved for one choice of the other arguments only: for these the equations in build.sh and `examples.py` each find it. 9 in `run.ml` are found by `runner_test.py`, 32 attacks on build.sh are refused, and 4 other ways to write the same are accepted. The last run was made kind by kind and not in one piece.
 
 **Size of the proofs.** No obligation takes more than 800,000 units of the solver, and all but one stay below 400,000. In the files of section 6b none takes more than 340,000. One group of ten in `figure_laws` reaches the limit of 1,000,000 when Vox asks them together. Vox then asks each alone, and they take less than 20,000 each.
 
