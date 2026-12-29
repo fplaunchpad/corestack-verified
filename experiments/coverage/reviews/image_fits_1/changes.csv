@@ -1,0 +1,43 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+c1,code,no,,,"bands exchanged when an image is read; refused by a proof, index.ml"
+c2,code,no,,,"the quality of a date is taken in the window of the own images; refused by a proof, index.ml"
+c3,code,no,,,"the next date is L days later, not S; refused by a proof, index.ml"
+c4,code,no,,,"the number of a date is that of the images in the window, with those without a value; refused by a proof, index.ml"
+c5,code,no,,,"exactly LEAST cells are too few; refused by a proof, index.ml"
+c6,code,no,,,"flat y is not seen: the square has no reason 3; refused by a proof, index.ml"
+c7,code,no,,,"the two lengths exchanged for Size, one of them twice; refused by a proof, index.ml"
+c8,code,no,,,"the worst quality is the last but one; refused by a proof, index.ml"
+c9,code,no,,,"merging takes the larger one first; refused by a proof, sorting.ml"
+c10,code,no,,,"one of three is lost in sorting: a half of n - h - 1; refused by a proof, sorting.ml"
+c11,code,yes,,,OUT is opened before IN is read; refused by runner_test.py
+c12,code,yes,,,a full disk is not seen; refused by runner_test.py
+c13,code,yes,,,"the last sign of an answer is lost when IN has over 1,000,000 bytes; refused by runner_test.py"
+c14,code,no,,,"the median of a list as it stands; refused by a proof, sorting.ml"
+d1,definition and code,no,,,"a half goes down; refused by a proof, near_laws.ml"
+d2,definition and code,no,,,"a band below 0 is kept when the sum is above 0; refused by a proof, series_laws.ml"
+d3,definition and code,no,,,"cut lets in the day B; refused by a proof, series_laws.ml"
+d4,definition and code,no,,,"the window of MODIS holds the last day too; refused by a proof, series_laws.ml"
+d5,definition and code,no,,,"no quality counts as 2; refused by a proof, series_laws.ml"
+d6,definition and code,no,,,"a quality equal to FIT TO is out; refused by a proof, series_laws.ml"
+d7,definition and code,no,,,"quality 2 has mark 10; refused by a proof, series_laws.ml"
+d8,definition and code,no,,,"the degree is at most n - 2; refused by a proof, rings_laws.ml"
+d9,definition and code,no,,,"a last piece of two rings has half its slope; refused by a proof, rings_laws.ml"
+d10,definition and code,no,,,"the last piece is looked at for the distance; refused by a proof, rings_laws.ml"
+d11,definition and code,no,,,"of equal scores the smaller j; refused by a proof, rings_laws.ml"
+d12,definition and code,no,,,"of equal scores the larger k; refused by a proof, rings_laws.ml"
+d13,definition and code,no,,,"the flag looks at k + 6 too; refused by a proof, rings_laws.ml"
+d14,definition and code,no,,,"the middle offset is the mean residual; refused by a proof, cells_laws.ml"
+e1,everywhere,yes,,,a quality between 2 and 3 has mark 10; refused by fixed examples
+e2,everywhere,yes,"1 0 0 1 1 0 0 1 0 1 2 0 1 1 1 2 0 1 0 0 1 1 0 1 2 : gives 1 pair, right 0",,a quality counts for FIT TO by its whole part: 1.5 passes 1; refused by effects.py alone; the second program only with more questions than build.sh asks
+e3,everywhere,yes,,,no quality counts as 2; refused by fixed examples
+e4,everywhere,yes,,,the flag looks at k = 0 and 1 only; refused by fixed examples
+e5,everywhere,yes,"2 1 12 2 100 50 1 1 11 3 2 1 0 2 4 6 5 4 3 3 : gives 550 m, right 250 m",,of equal scores the larger k; refused by the second program alone (2 of the 150 questions of build.sh)
+e6,everywhere,yes,,,cut ends the window of MODIS at B too; refused by fixed examples
+e7,everywhere,yes,,,a red band below 0 is kept when near infrared is larger; refused by fixed examples
+e8,everywhere,yes,,,a score equal to the threshold makes no impact; refused by fixed examples
+e9,everywhere,yes,,,equal x comes before too few pairs; refused by fixed examples
+e10,everywhere,yes,,,the quality counts only when the image has a value; refused by fixed examples
+e11,everywhere,yes,,,the degree is at most n - 2; refused by fixed examples
+e12,everywhere,yes,,,"with cut, a filled value above 1 or below -1 is left as it is but an own value counts only from B - A >= L on: the last window that is cut is empty; refused by fixed examples"
+d15,definition and code,no,,,"flat y gives the square 0, not M; refused by a proof, series_laws.ml"
+e13,everywhere,yes,,,cut ends only the window of the last date; refused by fixed examples

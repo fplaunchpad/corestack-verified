@@ -1,0 +1,30 @@
+--- a/native/image_fits/examples.py
++++ b/native/image_fits/examples.py
+@@ -37,6 +37,8 @@
+     said('11', line, [FULL, (250_000, 1, 8, 0), ZERO], own=[*OWN, at(16, 0, 0)]); said('11 zero', (3, 0, 1, 750_000), [FULL, ZERO, ZERO], own=[*OWN, at(16, 0, 0)], zero=1)
+     for z in (0, 1): said(f'11 below 0, {z}', line, [FULL, (250_000, 1, 8, 0), ZERO], own=[*OWN, at(16, 5, -1)], zero=z)
+     said('12', (1, 1, M, M), [FULL, OPEN, OPEN], cut=1); said('13 fit to', (1, 1, M, M), [FULL, OPEN, ZERO], fit=0); said('13 least', (2, 1, M, M), [FULL, OPEN, ZERO], least=3)
++    for fit, g, taken in ((0, (0, 1), 0), (1, (1, 2), 0), (1, (0, 2), 1), (2, (2, 3), 0), (2, (1, 2), 1)):    # a median that is no whole number, or that is FIT TO
++        said(f'13 qualities {g}, fit to {fit}', line if taken else (1, 1, M, M), [FULL, (250_000, 1, 8, 0) if taken else OPEN, ZERO], modis=[*MODIS[:2], *(at(32, 3000, v) for v in g)], fit=fit)
+     said('14', (3, 0, 1, 107_143), [(100_000, 0, 10, 1), (300_000, 0, 10, 1), (214_286, 1, 8, 0), (200_000, 0, 10, 1)], B=48, own=[at(0, 11, 9), at(16, 13, 7), at(48, 12, 8)], modis=[at(16 * i, i + 1, 0) for i in range(4)])
+     said('15', (0, 1, M, M), [GONE] * 3, own=[], modis=[])
+     fall = [100_000 - 1000 * i for i in range(29)]
+@@ -46,6 +48,7 @@
+     l = [60, 50, 40, 30, 30, 30, 30, 20, 10]; case('17', rings(l, 10, start=FIRST), 0, 400, 0, 1, 10); case('17 eleven', rings(l, 11, start=FIRST), 0, M, 2, 1, M); case('17 third', rings(l, 10), 0, M, 2, 1, M)
+     l = [40] * 3 + [30] * 4; case('18', rings(l, 3, start=FIRST), 0, 250, 0, 0, 3); case('18 four', rings(l, 4, start=FIRST), 0, M, 2, 0, M)
+     l = [0] * 6 + [-28]; case('19', rings(l, 3, 1, FIRST), 0, 250, 0, 0, 3); case('19 degree 8', rings(l, 3, 8, FIRST), 0, M, 2, 0, M); case('19 degree 0', rings(l, 1, 0, FIRST), 0, M, 2, 0, M)
++    l = [30, 20, 10, 0, 20, 40, 60, 50, 40, 30, 30, 30, 30]; case('20 two starts with one score', rings(l, 10, 12, BEST), 0, 250, 0, 0, 10); case('20 the third alone', rings(l, 10, 12), 0, 550, 0, 0, 10)
+     case('20', rings([5, 4, 3, 2], start=BEST), 0, M, 2, 0, M); case('21', rings([*fall[:-1], M]), 0, M, 1, M, M); case('21 numbers', rings([-10 ** 6] * 29), 0, M, 2, 0, M)
+     def got(name, l, *w, **more): case(name, cells(l, **more), 0, *figures(*w))
+     got('22', [(1, 1), (2, 3), (4, 2)], 2143, 2, 1071, 3333, 1, 1, 250, cell=40); got('23', [(0, 0), (0, 4), (2, 2), (2, 8)], 15_000, 2, 2571, 15_000, 2, 2, 200)
+--- a/native/image_fits/build.sh
++++ b/native/image_fits/build.sh
+@@ -52,7 +52,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_fits/marks.py
+ b1ac54118dd881cb765ff44105e8ea974fa84cfd7f4a97685be5640d72a70b3b image_fits/model.py
+-3c34ee07c807f5178ca5de15444b865b5df1afb738597b5226972c13990167e4 image_fits/examples.py
++97c73c6156f512a72da4dad53011fc5a106fda8468b8995d7a88a62888dd77be image_fits/examples.py
+ 0c5f23fc4a21299bf85f2605d00b0c1aff9ec57e4d09e8c0e7d632b650501d06 image_fits/effects.py
+ 85f0cd0b5df5a790547505fcdee2771d77ce7bca3802fd2fadec64d4cd670248 image_fits/runner_test.py
+ 0cdf44fe90f3aed04a344e4cbc6ab66ead300957fab853ddfc790333c1aa9083 image_fits/breaks.py
