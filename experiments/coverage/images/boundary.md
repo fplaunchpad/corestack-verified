@@ -15,4 +15,6 @@ The images themselves stay outside. Whether a satellite image is right, whether 
 
 So at most 44 of the 48 have a part that can be proved, and groups 1 and 2 are the medians, sums and counts that come first. An entry of these groups would count as proved only when its rule starts from the images that the entry names, and when it was compared with Earth Engine itself on samples, because the catalogue leaves the behaviour of Earth Engine open in many places: ties of the most frequent class, percentiles, the median of an even number of values, and masked pixels.
 
-Two pairs are the same calculation in two files: 81 and 227, and 82 and 228. 84 and 229 are close: 229 first drops the values of low quality.
+Two pairs are the same calculation in two files: 81 and 227, and 82 and 228.
+
+**After reading the code of group 1** ([rule_1.md](rule_1.md), [rule_2.md](rule_2.md), [faults_1.md](faults_1.md)): 84 and 229 are one rule, as both drop the greenness values of low quality; only radar keeps all. The filling of 37 is proved in [native/water_use](../../../native/water_use/README.md) already, and only its dates are missing. 170 needs a square root, for which a root of whole numbers is enough. Outside the rules stay: the forest behind the evapotranspiration of 35, the harmonising before 81 and 227, which is in group 4, and the move of 163 onto the cells of the rain. Earth Engine's own median and percentile are exact for up to 64 values and approximate above, so 166 differs from the exact figure.
