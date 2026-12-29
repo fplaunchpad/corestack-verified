@@ -194,6 +194,31 @@ LINES = """
 1 1 1023 3072 1 0 | 0 0 0
 1 2 32 31 1 0 0 65535 1 0 | 0 0 0 0
 3 1 1 0 1000000 1 0 -28672 0 0 500 0 0 | 0 1035496 0
+## of the second review
+4 0 1 1 0 1 0 1 1 -1 1 0 1 0 2 0 | 0 M 5
+3 2 0 0 1 1 0 1 0 0 -1 1 0 1 0 2 0 | 0 M 5
+3 3 0 0 1 1 0 1 0 0 -1 1 0 1 0 2 0 | 0 M 5
+3 4 0 0 1 1 0 1 0 0 -1 1 0 1 0 2 0 | 0 M 5
+3 1 0 0 1 1 0 1 0 0 0 4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 | 11
+4 0 1 1 0 1 0 2 1 1 0 0 1 0 4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 | 11
+2 1 1 0 2 0 1 1000000000001 1 0 1 0 1 0 | 14
+2 1 1 0 2 0 1 0 1 0 1 1000000000001 1 0 | 14
+1 2 0 1 1 0 0 1 0 | 11
+3 1 1 0 1 1 0 -3 0 0 -1 0 0 | 0 1 0
+1 2 1 1 1 0 0 0 1 1 | 0 2 1 0
+3 1 0 0 1 1 2 0 1 1 0 1 1 1 0 3 0 0 1 0 0 | 0 M 2
+4 0 1 1 0 1 2 0 1 1 0 1 1 1 0 1 1 3 0 0 | 0 M 2
+3 1 0 0 1 1 0 1 0 0 1000000001 0 0 | 13
+3 3 0 0 4 1 0 1 1 0 1 0 2 0 1 1 0 1 0 32 0 | 0 3 0
+4 0 1 1 0 1 0 2 1 1 1 0 1 0 2 0 6 1 1 0 1 0 4 0 | 0 2 0
+## decimals of 32 bits, each said with two powers of 2: 0.3 and 0.1, 0.4 and 0.05, 0.25 and 0.125
+3 1 0 1 1000000 1 1 0 16 1 0 5033165 3 0 1 0 16777216 0 1 0 1 1 114061 -1630 100000 0 13421773 3 0 1 0 134217728 0 1 0 1 1 101991 -210 100000 0 | 0 469513 0
+3 1 0 1 1000000 1 1 0 16 1 0 13421773 3 0 1 0 33554432 0 1 0 1 1 114061 -1630 100000 0 13421773 3 0 1 0 268435456 0 1 0 1 1 101991 -210 100000 0 | 0 754446 0
+3 1 0 1 1000000 1 1 0 16 1 0 1 3 0 1 0 4 0 1 0 1 1 114061 -1630 100000 0 1 3 0 1 0 8 0 1 0 1 1 101991 -210 100000 0 | 0 303981 0
+2 1000000000 1 1 2 0 1 0 536870912 0 1 0 536870912 0 | 0 0 0
+2 1000000000 1 288230376 2 0 1 0 536870912 0 1 0 536870912 0 | 0 1 0
+2 1000000000 1 144115188 2 0 1 0 536870912 0 1 0 536870912 0 | 0 0 0
+2 1000000000 1 144115189 2 0 1 0 536870912 0 1 0 536870912 0 | 0 1 0
 """
 def sentences():
     global group; group = 'for one sentence each'
@@ -275,6 +300,99 @@ def order():
               [2, 1, 1, 5, 1, 0, 1, 1, 0], [2, 1, 1, 5, 0, 1, 0, 1], [2, 1, 1, 5, 0, 1, 0, 1, M], [2, M, 1, 5, 0, 0], [3, 0, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 5, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 2, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 0, 2, 1, 1, 0, 1, 0, 0, 2, 0, 0], [3, 1, 0, -1, 1, 1, 0, 1, 0, 0, 2, 0, 0],
               [3, 1, 0, 0, 1, 1, 0, 1, 0, 0], [3, 1, 0, 0, 1, 1, 0, 1, 0, 0, 2, 0, 0, 0], [4, 0, 1, 1, 0, 1, 0, 2, 1, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, -1], [4, 2, 1, 1, 0, 1, 0, 1, 1, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, 1, M, 5, 0, 0], [4, 0, 1, 1, 0, 1, 0, 1, 1, 5, 0, 0, 7], [6, 1, 3, 4], [1, 10 ** 30], [2, 1, 1, 5, 10 ** 30, 0]): case(text(q), q, NOTHING)
 
+def places():
+    """A fault or a reason at each place of the longest questions, one at a time: each of 4 tests with 16 allowed numbers, and each of 8 bands with 3 lines and limits. The answers are written down here."""
+    global group; group = 'at each place'
+    def tests(i=None, j=None, v=None):
+        """Four tests of 0 with the mask 1, of which test i has v as number j: 0 the quality number, 1 the mask, then the allowed ones."""
+        l = [[0, 1, *[9] * 15, 0] for _ in range(4)]
+        if i is not None: l[i][j] = v
+        return [test(x[0], x[1], *x[2:]) for x in l]
+    def bands(n, i=None, **k):
+        """n bands of 3, each with three lines and limits. Band i has other numbers. Every value is 0."""
+        l = [dict(w=1, x=0, m=1, c=0, d=1, lo=0, hi=0, under=1, line=0, more=0) for _ in range(n)]
+        if i is not None: l[i] |= k
+        return [(b['w'], band(b['x'], *[forth(b['m'], b['c'], b['d']) if j == b['line'] else forth(1, 0, 1) for j in range(3 + b['more'])], lim=(b['lo'], b['hi'], b['under']))) for b in l]
+    def ask(kind, t, i=None, **k):
+        """The question of this kind, with its number of bands."""
+        if kind == 1: return clear(*t)
+        if kind == 2: return value(bands(1, i, **k)[0][1])
+        if kind == 4: return total(bands(8, i, **k), *t)
+        p, q = bands(2, i, **k); return index(kind % 10, p[1], q[1], *t, zero=1)
+    ALL_, INDEX = (1, 11, 12, 13, 14, 4), (11, 12, 13, 14); MANY = {2: 1, 4: 8} | {k: 2 for k in INDEX}
+    good = {1: (0, 0, 0, 0, 0, 0), 2: (0, 0, 0), 4: (0, 0, 0), 11: (0, 0, 6), 12: (0, 0, 0), 13: (0, 0, 0), 14: (0, 0, 6)}
+    for kind in good: case(f'the longest question {kind}', ask(kind, tests()), *good[kind])
+    for kind in ALL_:
+        for i in range(4):
+            for v, no in ((M, 1), (1, 2)):
+                parts = [0] * 4; parts[i] = v; case(f'test {i + 1} is {v}, {kind}', ask(kind, tests(i, 0, v)), 0, *((no, *parts) if kind == 1 else (M, no)))
+            for j in range(18):
+                for v in (-1, 65_536): case(f'number {j} of test {i + 1} is {v}, {kind}', ask(kind, tests(i, j, v)), TEST)
+            for n in (0, 17): l = tests(); l[i] = [0, 1, n, *[0] * n]; case(f'{n} allowed numbers in test {i + 1}, {kind}', ask(kind, l), SIZE)
+        case(f'five tests, {kind}', ask(kind, tests() + [test(0, 1)]), SIZE)
+        for v in range(16): case(f'the {v + 1}th allowed number, {kind}', ask(kind, [test(0, 0, *[9] * v, 0, *[9] * (15 - v))] * 4), *good[kind])
+    for kind, n in MANY.items():
+        for i in range(n):
+            for v, no in ((M, 3), (1, 4), (-1, 4)): case(f'band {i + 1} is {v}, {kind}', ask(kind, [], i, x=v), 0, M, no)
+            if kind != 2: case(f'band {i + 1} is below 0, {kind}', ask(kind, [], i, x=-1, lo=-1), 0, M, 5)
+            for v in (-G - 1, G + 1): case(f'x of band {i + 1} is {v}, {kind}', ask(kind, [], i, x=v), VALUE)
+            for j in range(3):
+                for name, v in (('m', 0), ('m', G + 1), ('c', -T - 1), ('c', T + 1), ('d', 0), ('d', G + 1)): case(f'{name} of line {j + 1} of band {i + 1} is {v}, {kind}', ask(kind, [], i, line=j, **{name: v}), LINE)
+                case(f'line {j + 1} of band {i + 1} adds 1, {kind}', ask(kind, [], i, line=j, c=1), 0, M, 4)
+            for k in (dict(lo=-T - 1), dict(hi=T + 1), dict(under=0), dict(under=G + 1), dict(lo=1)): case(f'limits of band {i + 1}, {k}, {kind}', ask(kind, [], i, **k), LIMITS)
+            case(f'four lines in band {i + 1}, {kind}', ask(kind, [], i, more=1), SIZE)
+            if kind == 4:
+                for v in (-G - 1, G + 1): case(f'weight {i + 1} is {v}', ask(kind, [], i, w=v), WEIGHT)
+                case(f'weight {i + 1} counts', total([(5 if k == i else 0, 7) for k in range(8)], a=1), 0, 35, 0)
+    # The ends of each range themselves, where the figure is plain to see.
+    group = 'at the ends'
+    for a, b, x, w in ((G, 1, G, G * G), (G, 1, -G, -G * G), (1, G, G, 1), (1, G, -G, -1), (G, G, G, G), (G - 1, 1, 1, G - 1), (1, G - 1, G - 1, 1)): case(f'x {x}, a {a}, b {b}', value(band(x), a, b), 0, w, 0)
+    for l, x, w in ((forth(G, 0, G), 5, 5), (back(G, 0, G), 5, 5), (forth(1, T, 1), 5, T + 5), (forth(1, -T, 1), 5, 5 - T), (back(1, T, 1), 5, 5 - T), (back(1, -T, 1), 5, T + 5), (forth(G, 0, 1), 1, G), (forth(1, 0, G), G, 1), (back(G, 0, 1), G, 1), (back(1, 0, G), 1, G)):
+        case(f'the line {l}', value(band(x, l), 1), 0, w, 0)
+        for i in range(3): k = [forth(1, 0, 1)] * 3; k[i] = l; case(f'the line {l} at place {i + 1}', value(band(x, *k), 1), 0, w, 0)
+    for x in (-3, -2, 2, 3): case(f'{x} between -2 and 2', value(band(x, lim=(-2, 2, 1)), 1), 0, *((x, 0) if abs(x) == 2 else (M, 4))); case(f'{x} between -2 / 2 and 2 / 2', value(band(x, HALVES, lim=(-2, 2, 2)), 2), 0, *((x, 0) if abs(x) == 2 else (M, 4)))
+    for lo, hi, x, ok in ((T, T, G, 0), (-T, -T, -G, 0), (-T, T, G, 1), (-T, T, -G, 1)): case(f'{x} between {lo} and {hi}', value(band(x, lim=(lo, hi, 1)), 1), 0, *((x, 0) if ok else (M, 4)))
+    case('limits under 10^9', value(band(1, lim=(-1, G, G)), 1), 0, 1, 0); case('limits under 10^9, one above', value(band(1, lim=(-1, G - 1, G)), 1), 0, M, 4)
+    for w, plus, over, want in ((G, 0, 1, 2 * G), (-G, 0, 1, -2 * G), (0, T, 1, T), (0, -T, 1, -T), (0, G, G, 1), (0, -G, G, -1)): case(f'weight {w}, plus {plus}, over {over}', total([(w, 2)], a=1, plus=plus, over=over), 0, want, 0)
+    for k in (1, 8): case(f'{k} bands', total([(1, 1)] * k, a=1), 0, k, 0)
+    for v, mask, w in ((65_535, 65_535, 65_535), (65_534, 65_535, 65_534), (65_535, 32_768, 32_768), (65_535, 1, 1), (32_767, 32_768, 0)): case(f'{v} and {mask}', clear(test(v, mask)), 0, 2 if w else 0, w); case(f'{v} and {mask}, allowed', clear(test(v, mask, w)), 0, 0, w)
+    for k in range(16):
+        case(f'bit {k}', clear(test(2 ** k, 65_535)), 0, 2, 2 ** k); case(f'the mask of bit {k}', clear(test(65_535, 2 ** k)), 0, 2, 2 ** k); case(f'all but bit {k}', clear(test(65_535 - 2 ** k, 2 ** k)), 0, 0, 0)
+
+def halves():
+    """Figures that lie on a half or beside it, with all signs. Here the figure is the fraction top * a / (low * b) with small whole numbers, and the nearest is the largest k with 2 k - 1 at most twice that."""
+    global group; group = 'on and beside a half'; mark = [test(3, 4)] * 2
+    def up(top, low, a, b):
+        n, d = top * a, low * b; n, d = (n, d) if d > 0 else (-n, -d); k = -200
+        while (2 * k + 1) * d <= 2 * n: k += 1
+        return k
+    SCALES = (1, 1), (3, 1), (1, 2), (3, 2), (5, 4)
+    WAYS = ((0, ()), (1, (forth(1, 0, 1),)), (2, (back(1, 0, 1), forth(1, 0, 1), back(1, 0, 1))))
+    for a, b in SCALES:
+        for x in range(-7, 8):
+            for d in (1, 2, 4):
+                for lim in (None, (-9, 9, 1)): case(f'{x}/{d} times {a}/{b}, {lim}', value(band(x, forth(1, 0, d), lim=lim), a, b), 0, up(x, d, a, b), 0); case(f'{x}/{d} times {a}/{b}, back, {lim}', value(band(x, back(d, 0, 1), lim=lim), a, b), 0, up(x, d, a, b), 0)
+                for t in ((), mark):
+                    case(f'{x} over {d} times {a}/{b}, {len(t)}', total([(1, x)], *t, use=1, a=a, b=b, over=d), 0, up(x, d, a, b), 0); case(f'-1 times {x} over {d} times {a}/{b}, {len(t)}', total([(-1, x)], *t, use=1, a=a, b=b, over=d), 0, up(-x, d, a, b), 0)
+                    case(f'plus {x} over {d} times {a}/{b}, {len(t)}', total([(1, 2), (-1, 2)], *t, a=a, b=b, plus=x, over=d), 0, up(x, d, a, b), 0)
+        for p in range(-5, 6):
+            for q in range(-5, 6):
+                for n, l in WAYS:
+                    if n and (p - q) % 2 == 0 and b == 1: continue
+                    t = mark if n == 1 else (); x, y = band(p, *l), band(q, *l)
+                    if p + q: case(f'difference {p} {q} {a}/{b}, {n}', index(1, x, y, *t, use=1, a=a, b=b), 0, up(p - q, p + q, a, b), 0)
+                    case(f'soil {p} {q} {a}/{b}, {n}', index(2, x, y, *t, use=1, a=a, b=b), 0, up(3 * (p - q), 2 * (p + q) + 1, a, b), 0)
+                    if min(p, q) >= 0:
+                        if p + q: case(f'difference {p} {q} {a}/{b}, none, {n}', index(1, x, y, *t, a=a, b=b), 0, up(p - q, p + q, a, b), 0)
+                        case(f'soil {p} {q} {a}/{b}, none, {n}', index(2, x, y, *t, a=a, b=b), 0, up(3 * (p - q), 2 * (p + q) + 1, a, b), 0)
+                # modified: (2 p + 1 - r) / 2, where (2 p + 1)^2 - 8 (p - q) is the square of r
+                r = [r for r in range(30) if r * r == (2 * p + 1) ** 2 - 8 * (p - q)]
+                if r: case(f'modified {p} {q} {a}/{b}', index(3, p, q, use=1, a=a, b=b), 0, up(2 * p + 1 - r[0], 2, a, b), 0)
+    # soil on a half: 3 (p - q) / (2 (p + q) + 1) is 3/2 or 1/2 for values in halves
+    for p, q in ((1, 0), (0, 1), (3, 1), (1, 3), (-1, 0), (0, -1), (-3, 1), (-3, 2), (5, 2), (-2, -1), (-1, -2)):
+        for a, b in SCALES:
+            if p + q + 1: case(f'soil {p}/2 {q}/2 {a}/{b}', index(2, band(p, HALVES), band(q, HALVES), use=1, a=a, b=b), 0, up(3 * (p - q), 2 * (p + q + 1), a, b), 0)
+
 def chance(n, seed):
     """Questions made by chance, small enough that ties and reasons are common, some of the size of real pixels, and some with one word changed. The answers are those of model.py."""
     global group; r = random.Random(seed); few = lambda *l: r.choice(l)
@@ -299,7 +417,7 @@ def chance(n, seed):
         case(f'{seed}/{i}', q, *model.values(q))
 
 def everything(n=60_000, seed=1):
-    asked.clear(); words(); sentences(); order()
+    asked.clear(); words(); sentences(); order(); places(); halves()
     if n: ends(); chance(n, seed)
     return asked
 def check(run, n=60_000, seed=1):

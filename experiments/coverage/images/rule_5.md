@@ -21,7 +21,7 @@ Entries 79 and 226 are one calculation in two files, with the same numbers. All 
 
 ## 1. Numbers
 
-- Every input is a whole number or `M`. Sums, products, quotients and powers are exact fractions. An answer is rounded once, when it is given out. Nothing is rounded between a stored number and an index. The images of 79 and 226 are not whole numbers but decimals, and the caller rounds them to millionths (`unit6`). That moves an NDVI by up to about 0.000001 divided by the sum of both reflectances: 0.00001 where the sum is 0.1.
+- Every input is a whole number or `M`. Sums, products, quotients and powers are exact fractions. An answer is rounded once, when it is given out. Nothing is rounded between a stored number and an index. The images of Landsat in 79 and 226 are not whole numbers but decimals of 32 bits. Two lines of section 3 that divide by a power of 2 give such a decimal exactly ([native/image_values](../../../native/image_values/README.md) says how). A caller can also round to millionths (`unit6`). This rounding moves an NDVI by up to about 0.000001 divided by the sum of both reflectances: 0.00001 where the sum is 0.1.
 - **Nearest**(v) is the largest whole number that is at most v + 1/2. A half goes up: 2.5 gives 3 and -2.5 gives -2.
 - **Missing** is written `M`. It is a sign and no number: any whole number can be an input or an answer.
 - **Scale.** An answer is nearest(v · `a` / `b`), with `a` and `b` from 1 to 10^9. With `a` = 10^6 and `b` = 1 an index is in millionths.

@@ -52,11 +52,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_values/marks.py
 5186b1aaf190a1263e9f9040fb53253b61389f5a19e2f9b95f7c09557c3bc4b9 image_values/model.py
-8007d2cbc7912770e1e10ef6c3dea02e97c460bd8e2e199b660c8d003c82e215 image_values/examples.py
+74a7917953c9e8307bdde37ac1fcf7a2d7d838d8e95390739bae77c6382bddc1 image_values/examples.py
 24392a6789737a41fd25bc828f8185943ed0daf62412177ad43ffb4ab3148087 image_values/effects.py
 6ee923b1012ac1e5e5972927a9f0b544b9636a1edb20982854f8c93fc3b9b94d image_values/runner_test.py
 fbcee6504be4cf71ff90f0737112f042520efcdba12d911f8d4554618c1c1412 image_values/against_reference.py
-73cb35d457361aed64efbe3aa89893cb799d3b858ecd596d5fe25ed9ee274fa2 image_values/breaks.py
+46f1168098f61c53520d5d31b807bda9aba51e7f61dc63a36045f96e637251a5 image_values/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac

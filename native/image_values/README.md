@@ -1,6 +1,6 @@
 # The arithmetic of one image
 
-The [rule](../../experiments/coverage/images/rule_5.md) for one pixel of one image in Vox, from the bytes of a file to the bytes given out: is the pixel clear, the value of a band, an index of two bands with a root or a tanh, and a weighted sum. One program answers all four. One question takes the stored numbers of the bands, the quality numbers and the lines, and gives the index, so nothing is rounded on the way and no script carries a figure from one program to the next. The stored numbers, the bits and the lines are inputs. Nothing here says that they are right.
+The [rule](../../experiments/coverage/images/rule_5.md) for one pixel of one image in Vox, from the bytes of a file to the bytes given out: is the pixel clear, the value of a band, an index of two bands with a root or a tanh, and a weighted sum. One program answers all four. One question takes the stored numbers of the bands, the quality numbers and the lines, and gives the index, which is rounded once, at the end. For seven of the nine calculations no script carries a figure to another program. For 80 one carries the sums of the bands over the images, and for 175 the kNDVI of each image, which is rounded before the median is taken. The stored numbers, the bits and the lines are inputs. Nothing here says that they are right.
 
 ```
 native/image_values/build.sh                     # proves everything but the tanh and the root, links the runner and tests it, about 4 min
@@ -39,7 +39,7 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 
 ## The nine calculations
 
-*In full*: one question takes the stored numbers and the quality numbers of a pixel and gives the figure, with one contract.
+*In full*: one question takes the stored numbers and the quality numbers of a pixel and gives the figure, with one contract. A stored number that is a decimal has to be written as whole numbers first, see below.
 
 | No. | | |
 |---|---|---|
@@ -47,10 +47,21 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | 43 | in full | with both quality bands, the line and the limits |
 | 61 | in full | NDVI, NDWI and the clear flag, one question for each. The caller gives `M` for the fill value -28,672. As a number it would count: with 500 beside it the index is 1.035496 |
 | 78 | in full | each of the three flags with question 1. A band with its flag is question 4 with one band of weight 1 and `below` = `use`, as the code keeps a value below 0 |
-| 79, 226 | in full | each of the six bands is question 4 with one band of weight 1 and `below` = `use`, and the NDVI question 3, both from the stored numbers with tests and lines |
+| 79, 226 | in full | each of the six bands is question 4 with one band of weight 1 and `below` = `use`, and the NDVI question 3, both with tests and lines. Landsat is stored as decimals here: with two lines for each they are taken as they are |
 | 80 | in part | NDVI, NDWI, and NDMI of one image are in full. The NDMI of the code is made from the means of both bands over all clear images. Their sums come from outside: question 3 takes the sum as `x` with the line 1, 0, k · 1,000,000 |
 | 174 | in full | as 79 |
 | 175 | in part | the kNDVI of each image is in full. The median of the year is question 3 of [native/images](../images/README.md), and a script has to carry the answers there |
+
+**A decimal of 32 bits is said exactly.** The images of 79 and 226 for Landsat hold decimals. The rule has the line `unit6` for them, which takes whole millionths, so the caller has to round first. This is not needed. A decimal of 32 bits is a whole number N over 2^e, and N is below 2^24 in size or e is 0. Two lines `forth` with 1, 0, 2^i and 1, 0, 2^(e - i) divide by 2^e. As `d` goes to 10^9, i is at most 29, so e is at most 58. That is enough for 0 and for every such decimal from 2^-35, about 3 · 10^-11, to 10^9 in size. That the images hold decimals of 32 bits is what Earth Engine says of their bands, for the two products that the code takes (`LANDSAT/LC08/C02/T1_TOA` and `LANDSAT/LE07/C02/T1_TOA`, type `float`, asked on 29 December 2026); for all decimals of 64 bits two lines are not enough. With the line `oli` behind them a band has three lines, which is the most it can have. As 32-bit decimals 0.3 is 5,033,165 / 2^24 and 0.1 is 13,421,773 / 2^27. The NDVI of these two for Landsat 8 as Landsat 7:
+
+```
+3 1 0 1 1000000 1  1 0 16 1 0   5033165 3 0 1 0 16777216 0 1 0 1 1 114061 -1630 100000 0   13421773 3 0 1 0 134217728 0 1 0 1 1 101991 -210 100000 0
+0 469513 0
+```
+
+From 300,000 and 100,000 millionths it is 469,512. Of 20,000 pairs of reflectances made by chance, 14,034 had another NDVI from millionths, by at most 17 millionths. That two lines divide by the product is the law of the lines. That N and e are those of the stored decimal is on the caller, and was tested: 60,006 decimals of all sizes from 2^-35 to 10^9 and 40,000 pairs gave what Python's fractions give.
+
+**A stored 0 of Landsat, collection 2, is no data** by section 7 of the rule. The caller gives `M` for it. As a number it is the reflectance -0.2, which the limits of 43 leave out. 174 and 175 have no limits, and 33 takes the stored numbers as they are, so it would count there, and as 149 K in the temperature.
 
 All are for one pixel of one image. What an area or a year makes of them is asked elsewhere.
 
@@ -86,7 +97,7 @@ All are for one pixel of one image. What an area or a year makes of them is aske
 | sum | from the first band on | from the last band on |
 | refusals | what is in its range | what is outside |
 
-Both use the types of the question. A mistake in `tanh_spec.ml` is seen by Lean and by the examples, and by nothing in Vox.
+Both statements share the types of the question, how a line is read (`reading`, with all it uses), and the counts of the lists (`many_numbers`, `many_tests`, `many_lines`, `many_bands`). So the order of the words in a line and the length of a list are said once. `written_is_read` and `read_is_written` tie reading and writing together, and both could have the same wrong order. Only the examples and the second program look at that. Both share `tanh_spec.ml` too: a mistake there is seen by Lean and by the examples, and by nothing in Vox.
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal.
 
@@ -120,6 +131,14 @@ Both use the types of the question. A mistake in `tanh_spec.ml` is seen by Lean 
 
 `translate.py` writes both files of Vox in Lean from the syntax tree of the compiler, each sign by a rule for this sign, and ends with an error for one that it does not know. Whole numbers divide in both languages alike here, as each divisor is above 0. `build.sh` has the checksums of the files for which the check passed, so a change to one of them ends the build. `check.py` has that of `Asked.lean` itself: it knows only the names of the statements, and a weaker one could stand under each name.
 
+**Between Vox and Lean** there is no theorem that spans both systems. That the figure in the file is the nearest number to the real tanh or root follows only for a reader who believes three things:
+
+1. *The translation.* The definitions that `translate.py` writes in Lean mean what those of `tanh_spec.ml` and `root_plain.ml` mean in Vox.
+2. *The numbers.* `Bigint` of Vox and `ℤ` of Lean are the same whole numbers, with the same sum, product, order and, for a divisor above 0, the same quotient.
+3. *The premises.* What `for_lean` and `of_two_bands` say in Vox is what the theorems of Lean ask for: the numbers under the fraction are not 0 or above 0, the scale is in its range, S is not below 0, and the whole numbers of the second statement are those of `root_plain.ml` for the two values. Both are proved, each in its own system, and that they fit is seen by reading them side by side.
+
+The second reviewer ran the translated definitions in Lean for 1,453 pairs of bands, and they gave the numbers of the program. That is a test.
+
 **The conditions are met** (`premises.ml`). For each kind, scale and pair of stored numbers there is a question that is not refused, with a test, two lines and limits.
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 206 words of the format, the tanh, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
@@ -132,23 +151,28 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: all 30 examples of the rule in 131 questions; 116 questions with their answers as text, one sentence of the rule each, worked out by hand, with the 17 of the first review and the albedo with the constant of Liang; each pair of refusals and of reasons, and lines that are no question. `model.py` has no part in any of these. Then the ends of each range with the next number outside, the largest numbers, 97 scales with which tanh is between 10^-12 and 10^-19 beside a half, small numbers of all kinds. 60,000 questions made by chance agree with `model.py`.
+- `examples.py`, in two parts. `model.py` has no part in the answers of the first:
+  - all 30 examples of the rule in 131 questions, and 139 questions with their answers as text, one sentence of the rule each, worked out by hand, with those of both reviews, but for three with decimals of 32 bits, whose answers come from fractions in Python; the albedo with the constant of Liang; each pair of refusals and of reasons, and lines that are no question;
+  - 1,653 questions, mostly with one fault or one reason at each place of the longest questions: each of 4 tests, 16 allowed numbers, 8 bands and 3 lines, for each kind that has them. Then 127 at the ends of each range, with a figure that is plain to see;
+  - 6,426 figures on a half and beside one, with all signs of both bands and of the number under the fraction, five scales, and with and without tests, lines and limits. Their answers come from a fraction of small whole numbers written in `examples.py`, not from `model.py`, and by the same author.
+
+  The second part has answers of `model.py`: the ends of each range with the next number outside for all kinds, the largest numbers, 97 scales with which tanh is between 10^-12 and 10^-19 beside a half, small numbers of all kinds, and 60,000 questions made by chance.
 - `model.py`: the rule once more in Python with fractions and 250 digits for the tanh, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each of 293 words of 15 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_values/README.md), which another author wrote from the words of the rule alone. 2,000 questions of each of seven kinds, with the seeds 1, 4 and 5: none of the 42,000 differs. Of 54 mistakes put into a copy of the second program, 50 give another answer, two crash the copy and two make it run without an end. Two harmless changes give no difference. `build.sh` runs it with 50 of each kind when `reference/image_values` is there.
 - `runner_test.py`: 435 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of seven questions with a power of two added, 130,000,000 lines, and answers of 100 MB. On x86_64 Linux a stack of 8 MB is too small for the line of 1,000,000 values, and 64 MB are enough. The program then ends with 3 and leaves OUT as it was.
-- `breaks.py` plants 175 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 183 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 62 | a proof in a law |
 | in the second statement, which then says less | 21 | a law |
-| in both alike, or in the format or the tanh, which both share | 29 | `words.ml`, and `examples.py` by an answer worked out by hand |
+| in both alike, or in the format or the tanh, which both share | 37 | `words.ml`, and `examples.py` by an answer worked out by hand |
 | in `tanh_spec.ml`, `root_plain.ml` or the statements and proofs of Lean | 22 | `lean/check.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
 
-  A mistake that is made alike everywhere, in the words of `build.sh` too, and shows only for numbers that no example worked out by hand has, would pass. Each bound, comparison and sign of `model.py` was changed alone: every change that gives another rule is seen by one of these examples. This was done once and is no part of the build. The tanh of `model.py` was left out.
+  A mistake that is made alike everywhere, in the words of `build.sh` too, and shows only for numbers that no example worked out by hand has, would pass. How much the examples see was tried once with 619 changes of `model.py`, and is no part of the build: each whole number by one, each comparison, sign, and part of an *and* or *or*, each loop without its first or last, or with only the first few, a half that goes the other way under 36 conditions or for a kind of number, and a refusal or a test that one kind does not look at. Before the examples at each place and on a half 93 were not seen, 34 are not seen with them. By reading, none of these gives another rule: they are about parts that a kind does not have, or lists that are refused before. The tanh and the root of `model.py` were left out. A change of another form can pass.
 
 Reason 8 is seen in one test. The first review found the question: with three lines for each band, tanh(D²) · 3 / 2 comes within 10^-30 of a half. The questions made by chance never come so close.
 
