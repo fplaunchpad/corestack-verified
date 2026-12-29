@@ -6,7 +6,7 @@ These choices of the rule are arguments: `put`, `take`, `need`, `gaps`, `use`, `
 
 ```
 native/village_texts/build.sh             # proves everything, links the runner and tests it, about 3 min
-python3 -I native/village_texts/breaks.py # deliberate mistakes, two at a time, about 41 min
+python3 -I native/village_texts/breaks.py # deliberate mistakes, two at a time, about 45 min
 ```
 
 ## Input and output
@@ -91,7 +91,7 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **Section 2** ([heart_laws.ml](heart_laws.ml), and the laws from `cells` to `section_14_areas` in the contract). For each figure of the answer to an accepted question the value is `M` exactly when the reason is not 0, and the law says when the reason is which: that of the first missing input, or 5. With `skip` a missing place gives no reason while another is known (`gaps`). For sums this rests on the ranges of the rule: a season has at most 123 days, so no sum comes near to `M`. The kind of a work, the counts, and the numbers of section 15 are no figures and never `M`.
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have a general equation for each word that the seven files of the definition and the second statement define, also the small ones, and for `line_right` and the words that it is made of: 339 in `words.ml`. None is held by an example only. `build.sh` ends when one of the seven files gets a word without an equation. The words of the faster code and of the other laws have none, as no statement in `build.sh` is made of them but `is_place`, from where the program reads on.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have a general equation for each word that the eight files of the definition and of the second statement define, also the small ones: 357 words. The words about characters in `text_laws.ml` and `whole_laws.ml`, of which `line_right` is made, have theirs too. None is held by an example only. `marks.py` takes the names from the syntax tree of the compiler, so it does not matter how a word is written, and ends the build when one has no equation. An equation counts when it holds for all arguments, without a condition. Whether it says the right thing, a reader has to tell. The words of the faster code and of the other laws have none, as no statement in `build.sh` is made of them but `is_place`, from where the program reads on.
 
 **Limits and tables**, in `contract.ml` from the rule, of the definition: which reason refuses a question and in which order (`refused`), and that nothing else does; the arguments; the sizes; the range of each number; the three classes and the names that count as none, letter by letter; that a kind of work is the number of its name among seven; which signs change in a text. The names of the seven kinds and of the months, and which lines are no question, stand in `words.ml`.
 
@@ -105,10 +105,10 @@ This does not say that the one answer is the right one. Where both statements an
 
 ## Tested only
 
-- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 488 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, a reader of OUT that goes away, links, IN or OUT named `-`, signals, a full stack, a file of 300,000,000 blanks, one of 130,000,000 empty lines with an answer of 260 MB, an answer of more than 1,000,000 numbers, each of the 256 bytes in three places of a line, names for IN and OUT such as `d.csv`, an empty environment, and each word that stands in the program as the name of a setting, with four values. The tests would not find a fault that shows only for other sizes, names, settings or contents.
+- [run.ml](run.ml): no proof speaks of it. It is tested and read, and its checksum in `build.sh` only shows that it is the text that was read. `runner_test.py`, 493 checks, compares OUT byte for byte. Among them are one file for IN and OUT, pipes, a full disk, standard error closed, a reader of OUT that goes away, links, IN or OUT named `-`, signals, a full stack, a file of 300,000,000 blanks, one of 130,000,000 empty lines with an answer of 260 MB, an answer of more than 1,000,000 numbers, each of the 256 bytes in three places of a line, names for IN and OUT such as `d.csv`, an empty environment, and each word that stands in the program as the name of a setting, with four values. The tests would not find a fault that shows only for other sizes, names, settings or contents.
 - Stack and memory, of which the proofs say nothing. Memory that ends in the middle of the work, and a signal in the middle of writing OUT, were not tried.
 - **The limit of 10,000,000 lines was never reached by a run.** It is proved. `BIG=1` asks for 10,000,001 lines, takes more than 3 GB, and was not run. Questions with 100,000 lines were, and those with 10,000 and 10,001 periods, 1,000 and 1,001 shares and characters, and 100,000 and 100,001 entries of a list.
-- `examples.py`: 1,820 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at the limits and on both sides, for neighbouring reasons of a cell and of a refusal, and with each input of a figure missing alone. Others are signs that look like a hyphen, a space or a letter, leap years, the first and last day of each season, names such as `null`, and villages such as 999999, twice.
+- `examples.py`: 2,248 questions, with all examples of the rule. The answers were worked out by hand from its words. They stand at the limits and on both sides, for neighbouring reasons of a cell and of a refusal, and with each input of a figure missing alone. Others are signs that look like a hyphen, a space or a letter, leap years, the first and last day of each season, and villages such as 999999, twice. For each list of words in the rule there are words near it that a programmer might add, such as `null`, `none`, `unknown`, `others`, `n.a.` and a long dash: as a stamp, as a kind, as a class, as a settlement and as a type. Each two digits of a year are there, and years such as 1969, 1970 and 2038.
 - `model.py`, the rule once more in Python, by the same author: 50,000 random questions in `runner_test.py`, no difference. It finds slips and no wrong reading.
 - `effects.py` changes each of 333 numbers of 16 questions alone. Every one leads to another answer but those listed there with the reason, such as a line for another village. For 34 changes it says which numbers of the answer move, and that no other does.
 - [against_reference.py](against_reference.py) asks a [second program](../../reference/report_texts/README.md), which another author wrote from the rule alone, the same made-up questions, and compares every number, reason and refusal: 78,000 questions, no difference. It sees all of 44 mistakes planted in a copy of the second program. The first run found one, about the village 3/2 asked for twice, which the rule had left open; the rule now says *Range*. Most lists that are too long are not compared.
@@ -117,16 +117,21 @@ This does not say that the one answer is the right one. Where both statements an
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, most of them in the code too | 135 | a law, in Vox |
-| in the faster code alone | 22 | its contract, in Vox |
+| in the faster code alone | 25 | its contract, in Vox |
 | in the second statement, which then says less | 30 | a law, in Vox |
 | in the definition, the second statement and the laws alike | 16 | the words that `build.sh` writes out, in Vox, and `examples.py` 15 of them. The other is the limit of 10,000,000 lines |
 | in `run.ml` | 46 | `runner_test.py` |
+| a word more in a list, in the definition, both statements, the laws and `build.sh` alike | 2 | `examples.py`, as all proofs pass |
 | in a program built without the laws | 16 | the test that is named |
-| steps on trust, laws that are not total or say less, files left out, shared files that are changed, links, other names, names given twice or hidden, types with a condition, another `run.ml`, another compiler, library, solver or interpreter | 54 | `build.sh` |
+| steps on trust, laws that are not total or say less, files left out, shared files that are changed, links, other names, names given twice or hidden, types with a condition, words without an equation, another `run.ml`, another compiler, library, solver or interpreter | 71 | `build.sh` |
 
 Three changes that are no mistake are accepted. Twenty-one more runs show that a setting of the caller, an old file or a planted compiled file changes nothing, and that all but one would without the lines of `build.sh` for it. That a proof fails does not show that the law is false. The first run of `breaks.py` showed three gaps in the examples: a blank in front of a known value in two lines of one key, one known village among many with `skip`, and a village 999999 that comes twice. They are in `examples.py`.
 
-It has seen no real works, census or survey of a tehsil, and was not reviewed.
+**The first review**, of version 1, found no wrong answer. Of its 60 changes none was accepted. It ran the program on the published works, census, fortnights and watersheds of Chintamani. No survey of villages, distances to schools or plan was there to run. It showed that
+
+- `null` as a name that counts as none, put into the definition, the second statement, the laws and `build.sh` alike, passed the whole build, as no example had it. This is planted in `breaks.py`, and the examples have such words;
+- a new word without an equation passed when it was written in another way than `build.sh` looked for. Twelve ways are planted;
+- one very long number took long. The program reads 15 digits at a time, and takes 5 s and not 20 s for 400,000 digits.
 
 ## How the rule was read
 
@@ -176,7 +181,7 @@ Who changes a second statement or a check together with `build.sh` passes. So a 
 
 ## Library and speed
 
-Taken as they are from [native/village_records](../village_records/README.md): `text_spec.ml`, `scan.ml`, `writing.ml`, `program.ml`, `text_laws.ml`, `same_laws.ml`. With changes: `cell_spec.ml`, `tree.ml`, `sort.ml`, `whole_laws.ml`, `run.ml`, `marks.py`, `build.sh`, `breaks.py` and the frame of the tests. The array library and `native/zones` as they are.
+Taken as they are from [native/village_records](../village_records/README.md): `text_spec.ml`, `writing.ml`, `program.ml`, `text_laws.ml`, `same_laws.ml`. With changes: `scan.ml`, which reads long numbers faster here, `cell_spec.ml`, `tree.ml`, `sort.ml`, `whole_laws.ml`, `run.ml`, `marks.py`, `build.sh`, `breaks.py` and the frame of the tests. The array library and `native/zones` as they are.
 
 What did not fit:
 
@@ -198,4 +203,4 @@ One question on a Mac mini that was also doing other work, with the time of `mod
 | 11, 1,000 shares | below 0.1 s |
 | 12, 100,000 lines of patterns | 0.8 s |
 
-The whole input and output are in memory. A long line needs a deep stack, which OCaml looks through again and again, so the time grows somewhat faster than the line.
+The whole input and output are in memory. A long line needs a deep stack, which OCaml looks through again and again, so the time grows somewhat faster than the number of words. One long number is worse: its time grows with the square of its digits. 400,000 digits take 3 to 5 s, and 1,000,000 take 16 to 34 s. It cannot be cut short, as the rule gives no limit to a key in section 6 and to an entry of its lists, and compares them.

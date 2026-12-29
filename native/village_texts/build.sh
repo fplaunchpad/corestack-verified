@@ -1100,9 +1100,6 @@ let rec (down_fine @ total) (n : {n : t | 0Z <= n && n <= 10_000_000Z}) (rest : 
 let (met_villages @ total) (n : {n : t | 0Z <= n && n <= 10_000_000Z}) : {r : word list * question | let (l, q) = r in q.kind = 6Z && read l === Some q && refusal q = 0Z && how_many (lines_in q.table1) = n} =
   let o = Some 0Z in ghost_ (is_kind_def 6Z; most_lines_def 6Z; numbers_of_def 6Z 1Z; bags_of_def 6Z 1Z; most_in_bag_def 6Z; down_fine n [ o; o ] 0Z); accepted 6Z n (down_words n [ o; o ]) (down_lines n)
 END
-# Each word that these files define has its equation: a new one without it ends the build.
-for m in cell_spec words_spec rule_spec question_spec plain plain_texts plain_answers; do M=$(echo ${m:0:1} | tr a-z A-Z)${m:1}
-  for w in $(sed -nE 's/^let\[@def[^]]*\]( rec)? ([a-z_0-9]+) .*/\2/p' village_texts/$m.ml); do grep -qE "\{r_ : unit \| $M\.$w [^=]*===" build/village_texts/words.ml || { echo "no equation for $w of $m"; exit 1; }; done; done
 voxc=$native/areas/voxc; own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
 for m in $(cat village_texts/order.txt); do
@@ -1114,8 +1111,9 @@ for m in $(cat village_texts/order.txt); do
   esac
 done
 cp village_texts/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
-# Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I -B $native/village_texts/marks.py "${own[@]}" $written -- "${shared[@]}"
+# Every function is total, also one that nothing uses, and no module has the name of a file. Each word that the eight files of the definition and of the
+# second statement define has its equation in words.ml or letters.ml: the names come from the syntax tree of the compiler.
+"$python" -I -B $native/village_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.

@@ -264,6 +264,27 @@ for c in (0, 0xd7ff, 0xe000, 0x10ffff): E.append((f'the sign {c}', f'3 0 0 0 0 0
 for c in (-1, 0xd800, 0xdfff, 0x110000, M, 'x', 10 ** 30): E.append((f'no sign {c}', f'3 0 0 0 0 0 1 1 1 {c} {M} 0 0', '2')); E.append((f'no sign {c} in a kind', f'3 0 0 0 0 0 1 1 {M} 2 97 {c} 0 0', '2')); E.append((f'no sign {c} in a name', f'8 0 0 0 0 0 1 1 5 1 {c} 0 0', '2')); E.append((f'no sign {c} in a type', f'10 0 0 0 0 0 1 2 {M} {M} {M} 1 {c} 0 0', '2'))
 for name, l in (('tabs and many blanks', '\t13  0 0 0\t0 0 1 1  5 0 0 0 0 0 '), ('zeros in front', '013 -0 0 00 0 0 01 1 05 0 0 0 0 0'), ('a return at the end', '13 0 0 0 0 0 1 1 5 0 0 0 0 0\r')): E.append((name, l, '0 1 0 1 0 0 0'))
 
+# {1 Words that are near those of the rule}  Only the words of the rule mean something: in section 3 the names of months and kinds, in section 8 three classes and
+# "no data", in section 10 "na", "n/a" and "no data". No other word stands for a missing one, for a class or for a kind.
+NEAR = ['null', 'NULL', 'nil', 'none', 'None', 'unknown', 'undefined', 'others', 'other', 'n.a.', 'n.a', 'n a', 'nan', 'NaN', '#N/A', '#na', 'n/k', 'nk', 'n\\a', 'nna', 'naa', 'n//a', 'not available', 'not applicable', 'not known', 'not specified',
+        'missing', 'blank', 'empty', 'void', 'default', 'no', 'no name', 'no value', 'no info', 'no-date', 'nodata', 'no datas', 'data', 'nothing', '?', '.', '0', '-1', '-9999', '--1', 'x', 'xx', 'tbd', 'test', 'false', 'inf', 'unidentified', 'Un Identified',
+        'no answer', "don't know", 'nahi', '\u2013', '\u2014', '\u2212', '"', "''", '()', '[]', '{}', '/', ',', '*', 'high low', '\u0928\u0939\u0940\u0902']
+CLASSES = ['h', 'm', 'l', 'hi', 'med', 'mid', 'lo', 'higher', 'highest', 'lower', 'lowest', 'very high', 'very low', 'moderate', 'average', 'good', 'bad', 'poor', 'fair', 'excellent', 'green', 'yellow', 'red', 'normal', 'severe', '1', '2', '3', '100', '66', '33', 'a', 'b', 'c', 'yes', 'no', 'medium high', 'medium-low', 'low medium', 'high.', 'high (1)', 'highly', 'medium/high']
+WORKS = ['soil and water conservation', 'land restoration', 'plantations', 'irrigation on farms', 'other farm works', 'off-farm livelihood', 'community assets', 'swc', 'agri', 'agri impact', 'agri impact hh', 'agri impact community', 'agri impact hh community', 'agri impact hh , community', 'agriculture impact hh, community',
+         'plantation works', 'tree plantation', 'afforestation', 'irrigation', 'irrigation site level', 'irrigation site level rwh', 'irrigation site level non-rwhs', 'livelihood', 'household livelihoods', 'households livelihood', 'house hold livelihood', 'hh livelihood', 'others hh', 'others', 'other hh, community', 'others community', 'others hh community', 'swc landscape', 'swc landscape level', 'swc landscape level impacts', '1', '2', '7']
+s3('near words as a stamp', [*NEAR, 'today', 'now', 'tomorrow', 'yesterday', 'epoch', 'jan', '2019', '19', '1-2019', 'jan-2019', '2019-jan', '43651', '1562300000', '20190705', '2019-W27-5', '2019-186'], *[NO_NAME] * (len(NEAR) + 16)); kinds('near words as a kind', NEAR, *[0] * len(NEAR)); kinds('words like a kind', WORKS, *[0] * len(WORKS))
+for w in [*NEAR, *CLASSES]:
+    s8(f'{w!r} is no class', (NAME, 0, 0, IN), [(w, 5), (w, M)], NO_NAME, NO_NAME); s8(f'{w!r} does not lead to the number', (EITHER, 0, 0, IN), [(w, 5)], NO_NAME)
+for w in [*NEAR, 'na na', 'na.', 'n/a.', '(na)', 'no data.', 'no data found', 'data no', 'nadata', 'high', 'low', 'settlement', 'unnamed', 'anonymous']:
+    if w not in ('nodata', 'no data'): s10(f'{w!r} is a name', [(w, M), (M, M), (w.upper(), M)], (1, 2, 1), (1, 2)); s10(f'{w!r} is a type', [('a', M), ('a', w), ('a', 'na')], (2, 1, 2), (2, 1))
+for w in ('-', '--', ' - - ', '_', '\t', '\r\n', '-NA-', 'Na', 'nA ', 'N/a', '-n/A', 'No_data', 'NO\nDATA', 'no--data'): s10(f'{w!r} is none', [(w, M), (M, M), ('a', w), ('a', M)], (2, 2, 1, 1), (3, 1))
+for w in ('-', '--', ' _ ', '\t', 'no_data', 'NO--DATA'): s8(f'{w!r} is blank', (EITHER, 0, 9, OUT), [(w, 5), (w, M)], 2, BLANK)
+for w in ('na', 'n/a', '-na', 'N/A '): s8(f'{w!r} is a wrong name', (EITHER, 0, 9, OUT), [(w, 5)], NO_NAME); s3(f'{w!r} is no date', [w], NO_NAME)
+s3('each two digits', [f'1-1-{y:02}' for y in range(100)], *range(2000, 2100)); s3('and with a name', [f'1-Jan-{y:02}' for y in range(100)], *range(2000, 2100))
+Y4 = [1899, 1900, 1901, 1904, 1950, 1960, 1968, 1969, 1970, 1971, 1980, 1999, 2000, 2001, 2005, 2006, 2019, 2037, 2038, 2039, 2049, 2050, 2068, 2069, 2070, 2099, 2100, 2101, 2199, 2200, 2201, 2999, 3000, 9999, 0, 1, 19, 70, 99, 1000, 1582, 1752, 1800]
+for f in ('{:04}-1-1', '{:04}/12/31', '1-1-{:04}', '31-dec-{:04}'): s3(f'years that a computer likes, {f}', [f.format(y) for y in Y4], *[y if 1900 <= y <= 2200 else NO_NAME for y in Y4])
+s3('days that a computer likes', ['1970-01-01', '1969-12-31', '2038-01-19', '1904-01-01', '1900-01-00', '1899-12-30', '2000-01-01', '1-1-1', '11-11-11', '01-01-1970', '0-0-0', '00-00-0000', '1-1-1900'], 1970, 1969, 2038, 1904, NO_NAME, NO_NAME, 2000, NO_NAME, 2011, 1970, NO_NAME, NO_NAME, 1900)
+
 # {1 Numbers that other programs take for a mark, and long lists that are not all alike}  Here only M is one.
 SIGNS = [-1, -99, -999, -9999, -32768, -2 ** 29, 99, 127, 128, 255, 999, 9999, 32767, 65535, 65536, 99_999, 100_000, 123_456, 888_888, 999_998, 999_999, 1_000_000, 9_999_999, 12_345_678, 99_999_999, 2 ** 29, 999_999_998]
 for v in SIGNS:

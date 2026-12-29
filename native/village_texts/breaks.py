@@ -11,6 +11,7 @@ RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
+Two of them put `null` into a list of the rule, also in build.sh: there all proofs pass, and examples.py has to find it.
 SETTINGS: a setting of the caller, an old file or a compiled file that is planted does not change the answer when build.sh is as it is, and does without its
 lines for it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
@@ -54,6 +55,7 @@ BOTH = {
 }
 CODE = {
  'the tree goes left for odd keys': tr('else if is_even key then get l (half key)', 'else if not (is_even key) then get l (half key)'), 'keys of 10^15 are lost': tr('if k = 0 then those key i.large', 'if k = 0 then []'), 'the newest line alone': tr('Fork (l, x :: here, r)', 'Fork (l, [ x ], r)'), 'a number below 0 loses its minus': wr('then 45 :: natural', 'then natural'),
+ 'the digits behind the first 15 are lost': [('scan', 'let e = { a = n; p = 10; v = sum_of d; s = scale_of d }', 'let e = { a = n; p = 10; v = 0Z; s = scale_of d }')], 'a digit is lost in front of 15 others': [('scan', 'v = sum_of d; s = scale_of d }', 'v = sum_of d; s = d.s }')], 'the numbers of the machine wrap round': [('scan', 'if d.p <= 10_000_000_000_000 &&', 'if')],
  'a village is not kept as seen': i('once_quick (ghost_ (v :: seen)) (one_more v (ghost_ seen) i) rest', 'once_quick (ghost_ seen) i rest'), 'another village is looked up': i('let own = own_lines i k in ghost_', 'let own = own_lines i (k + 1Z) in ghost_'), 'the marks of another watershed': i('(cell (own_lines b w) w 1Z)', '(cell (own_lines b 1Z) w 1Z)'), 'a watershed counts twice': i('if w = before then marks_from before rest else', 'if w = before then marks_from 0Z rest else'), 'lists from watershed 2 on': i('(ghost_ q.table3) a b 1Z q.a)', '(ghost_ q.table3) a b 2Z q.a)'),
  'the gaps are strict': i('let x = mark gaps (marks_from', 'let x = mark 0Z (marks_from'), 'watersheds without a list from the marks': i('(unlisted_quick (ghost_ q.table2) a 1Z', '(unlisted_quick (ghost_ q.table2) b 1Z'), 'villages twice are not seen': i('fine = r.fine && not (member r.set v)', 'fine = r.fine'), 'the numbers are from 2 on': i('let n = Rank_laws.find k 1Z tree in', 'let n = Rank_laws.find k 2Z tree in'), 'the groups are not sorted': i('let gs = Sort.quick ks in', 'let gs = ks in'), 'the last record of a group': i('let[@def] first_of (l : line list) : t = match l with [] -> 0Z | x :: _ -> field', 'let[@def] rec first_of (l : line list) : t = match l with [] -> 0Z | _ :: (_ :: _ as r) -> first_of r | x :: _ -> field'),
  'a stress that is listed twice counts twice': i('n = one_if (not (member r.seen_ v)) + r.n', 'n = 1Z + r.n'), 'opportunities too': i('if is_stress x then listed (entries x) (key x) (all_listed rest)', 'if key x = key x then listed (entries x) (key x) (all_listed rest)'), 'one watershed too few': i('watersheds_quick (ghost_ l) (index (all_listed l)) 1Z last', 'watersheds_quick (ghost_ l) (index (all_listed l)) 2Z last'), 'no refusal in the code': i('let why = quick_refusal q in', 'let why = 0Z in'), 'another section is answered': i('else if k = 10Z then settlements_quick', 'else if k = 11Z then settlements_quick'),
@@ -131,7 +133,43 @@ def emptied(d):
     """[line_right] says of a line that it is the one that the definition gives, and nothing of plain.ml. The laws are made to fit."""
     f = d / 'whole_laws.ml'; cut_out(f, '  let l = said (cut t) in let a = kept', '  one_line out &&', ''); cut_out(f, '  && (if not (is_question l)', '\n\nlet (line_told', '  && out === answer_line t)'); cut_out(f, '  match read l with\n  | None -> ()', '(* {1 All lines} *)', '  ())\n\n')
     cut_out(d / 'same_laws.ml', '  let l = said (cut t) in let a = kept', 'let rec (only_one', '  ())\n')
-BUILD = {'a compiler with a blank at the end of its name': (D + 'cell_laws.ml', QUIET, 'a path with other signs', dict(space=True)), 'the second statement is emptied': (ORDER, '', 'File "words.ml"', dict(edit=emptied)), 'the law on cells leaves out a layer that is not there': (H, ('let c = cell layer key j in honest c && 0Z <= c.why && c.why <= 4Z} =', 'let c = cell layer key j in layer === Absent || (honest c && 0Z <= c.why && c.why <= 4Z)} ='), 'File "'),
+B_ = D + 'build.sh'
+NULL = '[ 110Z; 117Z; 108Z; 108Z ]'
+def in_all(d, changes):
+    for f, *pairs in changes:
+        for a, b in pairs: changed_in(d / f, a, b)
+def null_is_none(d):
+    """`null` is without a name in section 10: in the definition, the second statement, the laws and all that build.sh writes out."""
+    in_all(d, [('words_spec.ml', ('(t : t list) : bool = same_list [] t ||', f'(t : t list) : bool = same_list [] t || same_list {NULL} t ||')), ('plain_texts.ml', ('(p : t) : bool = says l p [] ||', f'(p : t) : bool = says l p [] || says l p {NULL} ||')),
+               ('name_laws.ml', ('let na = [ 110Z; 97Z ] in let nsa', f'let nu = {NULL} in says_is l p b nu; same_is nu (said_of b); let na = [ 110Z; 97Z ] in let nsa')),
+               ('build.sh', ('Words_spec.is_nameless t === (t === [] ||', f'Words_spec.is_nameless t === (t === [] || t === {NULL} ||'), ('Words_spec.no_data_def (); Name_laws.same_is [] t; Name_laws.same_is [ 110Z; 97Z ] t;', f'Words_spec.no_data_def (); Name_laws.same_is {NULL} t; Name_laws.same_is [] t; Name_laws.same_is [ 110Z; 97Z ] t;'),
+                ('Words_spec.is_nameless t === (Cell_spec.same_list [] t ||', f'Words_spec.is_nameless t === (Cell_spec.same_list [] t || Cell_spec.same_list {NULL} t ||'), ('Plain_texts.is_unnamed l p === (Plain_texts.says l p [] ||', f'Plain_texts.is_unnamed l p === (Plain_texts.says l p [] || Plain_texts.says l p {NULL} ||'))])
+def null_is_blank(d):
+    """The same for a blank name of a class in section 8."""
+    in_all(d, [('words_spec.ml', ('if same_list [] t || same_list (no_data ()) t then missing 4Z', f'if same_list [] t || same_list {NULL} t || same_list (no_data ()) t then missing 4Z')), ('plain_texts.ml', ('else if says l p [] ||', f'else if says l p [] || says l p {NULL} ||')),
+               ('stamp_laws.ml', ('said_of_def b; no_data_def (); no_data__def ();', f'said_of_def b; no_data_def (); no_data__def (); says_is l p b {NULL}; same_is {NULL} (said_of b);')),
+               ('build.sh', ('&& (if t === [] || t === [ 110Z; 111Z;', f'&& (if t === [] || t === {NULL} || t === [ 110Z; 111Z;'), ('Name_laws.same_is [] t; Name_laws.same_is (Words_spec.no_data ()) t; Name_laws.same_is [ 104Z;', f'Name_laws.same_is {NULL} t; Name_laws.same_is [] t; Name_laws.same_is (Words_spec.no_data ()) t; Name_laws.same_is [ 104Z;'),
+                ('if Cell_spec.same_list [] t || Cell_spec.same_list (Words_spec.no_data ()) t then', f'if Cell_spec.same_list [] t || Cell_spec.same_list {NULL} t || Cell_spec.same_list (Words_spec.no_data ()) t then'), ('else if Plain_texts.says l p [] || Plain_texts.says l p (Plain_texts.no_data_ ()) then', f'else if Plain_texts.says l p [] || Plain_texts.says l p {NULL} || Plain_texts.says l p (Plain_texts.no_data_ ()) then'))])
+BUILD = {
+ 'null is without a name, in all files and in build.sh': (ORDER, '', "'null' is a name", dict(edit=null_is_none, full=True)), 'null is a blank class, in all files and in build.sh': (ORDER, '', "'null' is no class", dict(edit=null_is_blank, full=True)),
+ 'a word without an equation: a blank in front of [@def]': (D + 'cell_spec.ml', ('end', "\nlet [@def] spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: a name with a stroke': (D + 'plain.ml', ('end', "\nlet[@def] spare' (v : t) : t = v + 1Z\n"), "no equation for spare'"),
+ 'a word without an equation: its name on the next line': (D + 'rule_spec.ml', ('end', "\nlet[@def]\n  spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: a second one on a line': (D + 'plain_texts.ml', ('end', "\nlet[@def] spare_a (v : t) : t = v + 1Z let[@def] spare_b (v : t) : t = v + 1Z\n"), 'no equation for spare_b'),
+ 'a word without an equation: behind and': (D + 'plain_answers.ml', ('end', "\nlet (spare_a @ total) (v : t) : t = v\nand (spare_b @ total) (v : t) : t = v\n"), 'no equation for spare_b of plain_answers'),
+ 'a word without an equation: a tab': (D + 'words_spec.ml', ('end', "\nlet[@def]\tspare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: a comment between': (D + 'question_spec.ml', ('end', "\nlet[@def] (* let *) spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: rec on the next line': (D + 'text_spec.ml', ('end', "\nlet[@def]\nrec spare_a (v : Bigint.t) : Bigint.t = v\n\n"), 'no equation for spare_a'),
+ 'a word without an equation: not marked as a definition': (D + 'plain.ml', ('end', "\nlet (spare_a @ total) (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: a sign as its name': (D + 'plain.ml', ('end', "\nlet (( +! ) @ total) (v : t) (w : t) : t = v + w\n"), 'no equation for +! of plain'),
+ 'a word without an equation: on a line with blanks in front': (D + 'rule_spec.ml', ('end', "\n  let[@def] spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word without an equation: as build.sh writes them': (D + 'cell_spec.ml', ('end', "\nlet[@def] spare_a (v : t) : t = v + 1Z\n"), 'no equation for spare_a'),
+ 'a word in a module without an equation': (D + 'plain.ml', ('end', '\nmodule Spare = struct let[@def] spare_a (v : t) : t = v end\n'), 'holds a module'),
+ 'an equation in a comment': (B_, ('let (p_outside_is @ total) (low : t) (v : t) (high : t) : {r_ : unit | Plain.outside low v high === (v < low || high < v)} = ()', '(* let (p_outside_is @ total) (low : t) (v : t) (high : t) : {r_ : unit | Plain.outside low v high === (v < low || high < v)} = () *)'), 'no equation for outside of plain'),
+ 'an equation for one input': (B_, ('let (p_gone_is @ total) (u : unit) : {r_ : unit | Plain.gone u ===', 'let (p_gone_is @ total) (u : unit) : {r_ : unit | Plain.gone () ==='), 'no equation for gone of plain'),
+ 'an equation of a word with itself': (B_, ('Plain.outside low v high === (v < low || high < v)', 'Plain.outside low v high === (Plain.outside low v high)'), 'no equation for outside of plain'),
+ 'an equation for some inputs': (B_, ('let (p_outside_is @ total) (low : t)', 'let (p_outside_is @ total) (low : {low : t | low = 0Z})'), 'no equation for outside of plain'),
+ 'a compiler with a blank at the end of its name': (D + 'cell_laws.ml', QUIET, 'a path with other signs', dict(space=True)), 'the second statement is emptied': (ORDER, '', 'File "words.ml"', dict(edit=emptied)), 'the law on cells leaves out a layer that is not there': (H, ('let c = cell layer key j in honest c && 0Z <= c.why && c.why <= 4Z} =', 'let c = cell layer key j in layer === Absent || (honest c && 0Z <= c.why && c.why <= 4Z)} ='), 'File "'),
  'a false step in this folder': (D + 'cell_laws.ml', QUIET, D + 'cell_laws.ml:1:'), 'a false step in the code': (D + 'program.ml', QUIET, D + 'program.ml:1:'), 'a false step in run.ml': (D + 'run.ml', QUIET, D + 'run.ml:1:'), **{f'a false step in {m}.ml': (f'native/zones/{m}.ml', QUIET, f'zones/{m}.ml:1:') for m in ('real_spec', 'walk_spec', 'maps_spec')},
  'a false step that trusted.py does not see': (D + 'cell_laws.ml', SURE, 'File "cell_laws.ml"', OFF), 'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_string_view.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'),
  'a last theorem that raises': (W, ('end', FALSE.replace('b = 7', 'b === 7')), 'not total: whole_laws last', OFF), 'a theorem in the code that raises': (D + 'program.ml', ('end', FALSE), 'not total: program last', OFF), 'a theorem in plain.ml that never ends': (D + 'plain.ml', ('end', '\nlet rec last (x : t) : {u : unit | x = 0Z} = last x\n'), 'not total: plain last', OFF),
@@ -208,6 +246,7 @@ def blank(dir):
     d = dir / 'two'; d.mkdir(); os.symlink(native.parent / '.tools/vox/_install/bin/ocamlopt', d / 'ocamlopt'); f = d / 'ocamlopt '; f.write_text(f'#!/bin/sh\nexec "{d}/ocamlopt" -smt-assume-verified "$@"\n'); f.chmod(0o755); return str(f)
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
+    if 'full' in more: del env['ONLY']  # the proofs pass, and examples.py has to find it
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
     if 'also' in more:
         f = dir / more['also'][0]; text = f.read_text()

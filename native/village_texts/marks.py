@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Ends with 1 unless every function of the given files is total and none of them does anything when the program starts: marks.py FILE.ml ... [-- SHARED.ml ...]
+"""Ends with 1 unless every function of the given files is total and none of them does anything when the program starts:
+marks.py FILE.ml ... [-- SHARED.ml ... [-- WORDS.ml ... -- FILE.ml ...]]
 
 A function that is not total can raise or run for ever, and then its statement says nothing. Vox refuses such a one inside a proof, but not a last
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
@@ -9,10 +10,15 @@ The shared files after -- have constants, and only their functions are looked at
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. In the first files no name of a function is given twice at the top, none is one that Vox makes for a definition, and no name of a
 function or a type hides one of a file that is opened, or one of Bigint.
+Each name of a value at the top of the last files, as the syntax tree has it and however it is written, has to have an equation in the files WORDS in front of
+them: `M.name a b === ...` as all that a law says, for names a, b that are parameters of the law without a condition and differ, and with something else on the other side.
 build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
-FILES = {pathlib.Path(a).stem.capitalize() for a in sys.argv[1:]} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
+GROUPS = [[]]
+for a in sys.argv[1:]: GROUPS.append([]) if a == '--' else GROUPS[-1].append(a)
+OWN, SHARED, WORDS, DEFINED = GROUPS + [[]] * (4 - len(GROUPS))
+FILES = {pathlib.Path(a).stem.capitalize() for a in OWN + SHARED} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
 bad = seen = 0
 def wrong(*said):
     global bad
@@ -68,8 +74,11 @@ def of_library(n):
     if r.returncode: wrong(n, 'has no names')
     return names(r.stdout)
 NAMES = {'Bigint': of_library('Bigint')}
+def given_in(tree):
+    """The names of the values at the top."""
+    return [re.match(r'Ppat_var "(.*)"', p.kind)[1] for i in tree.items if tree.runs(i) and i.kind.startswith('Pstr_value') for p in tree.parts[i] if p.sort == 'pattern' and p.kind.startswith('Ppat_var') and not any(q.sort == 'expression' and q.holds(p) for q in tree.parts[i])]
 def hidden(m, text, tree):
-    given = [re.match(r'Ppat_var "(.*)"', p.kind)[1] for i in tree.items if tree.runs(i) and i.kind.startswith('Pstr_value') for p in tree.parts[i] if p.sort == 'pattern' and p.kind.startswith('Ppat_var') and not any(q.sort == 'expression' and q.holds(p) for q in tree.parts[i])]
+    given = given_in(tree)
     for n in sorted({n for n in given if given.count(n) > 1 or n.endswith('_def')}): yield f'gives a name twice: {n}'
     seen = {}; source = pathlib.Path(m + '.ml').read_text()
     for o in re.findall(r'^open (\w+)$', source, re.M) + [m.capitalize()]:
@@ -78,9 +87,8 @@ def hidden(m, text, tree):
             if n in seen: yield f'{n} of {o} hides that of {seen[n]}'
             seen[n] = o
 
-own = True
-for file in sys.argv[1:]:
-    if file == '--': own = False; continue
+TREES = {}
+for file in OWN + SHARED:
     m = pathlib.Path(file).stem; r = subprocess.run([VOXC, '-i', file], capture_output=True, text=True)
     if r.returncode: wrong(m, 'has no types:', r.stderr[:300]); continue
     NAMES[m.capitalize()] = names(r.stdout)
@@ -88,11 +96,28 @@ for file in sys.argv[1:]:
     seen += len(values)
     for name, type_ in values:
         if not re.search(r'@@\s*total\s*$', type_): wrong(m, name)
-    t = Tree(file)
+    t = TREES[m] = Tree(file)
     if not t.good: wrong(m, 'has no syntax tree that can be read'); continue
     for n in t.modules():
         if n in FILES: wrong(m, 'has a module with the name of another file:', n)
-    if not own: continue
+    if file not in OWN: continue
     for l in hidden(m, r.stdout, t): wrong(m, l)
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
-print(f'{seen} values of {len(set(sys.argv[1:]) - {"--"})} files, {bad} not total'); sys.exit(bad > 0)
+def plain(text):
+    """The text without its comments, which can stand in each other."""
+    while (t := re.sub(r'\(\*(?:(?!\(\*|\*\)).)*\*\)', ' ', text, flags=re.S)) != text: text = t
+    return text
+LAW = re.compile(r"^let \(\w+ @ total\)((?: \(\w+ : [^()]*(?:\([^()]*\)[^()]*)*\))*) :\s*\{\w+ : unit \| (\w+\.\S+)((?: \w+)*) ===\s*(.*?)\} =", re.M | re.S)
+held = set()
+for file in WORDS:
+    for given, name, args, what in LAW.findall(plain(pathlib.Path(file).read_text())):
+        args = args.split()
+        if '{' not in given and len(set(args)) == len(args) and set(args) <= set(re.findall(r'\((\w+) :', given)) and ' '.join([name, *args]) != what.strip(' ()'): held.add(name)
+counted = 0
+for file in DEFINED:
+    m = pathlib.Path(file).stem; l = given_in(TREES[m]) if m in TREES and TREES[m].good else []; counted += len(l)
+    if not l: wrong(m, 'has no words')
+    for n in l:
+        if f'{m.capitalize()}.{n}' not in held: wrong(f'no equation for {n} of {m}')
+if DEFINED: print(f'{counted} words of {len(DEFINED)} files, each with its equation' if not bad else 'see above')
+print(f'{seen} values of {len(set(OWN + SHARED))} files, {bad} not total'); sys.exit(bad > 0)

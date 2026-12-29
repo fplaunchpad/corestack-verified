@@ -4,7 +4,7 @@ questions with one line more than 10,000,000 in a table, which take more than 3 
 import datetime, os, pathlib, random, re, resource, select, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from model import M, ask, made, model
-from examples import E
+from examples import E, W
 RUN = str(pathlib.Path(sys.argv[1]).resolve()); bad = done = 0
 def same(name, got, want):
     global bad, done
@@ -136,6 +136,12 @@ with tempfile.TemporaryDirectory(prefix='village-texts-') as t:
     gives('powers of two', '\n'.join(q).encode(), ''.join(model(l) + '\n' for l in q).encode())
     p = 10 ** 300; gives('a value of 300 digits', (say(ask(14, [], [[p]])) + '\n' + say(ask(6, [1, 0], [[5]], [[p, [5]]], [[1, 1]])) + '\n' + say(ask(6, [1, 0], [[5]], [[1, [5, p, -p]]], [[1, 1]]))).encode(), f'13\n0 0 0 1 1 {M} 5 0 0\n0 1 0 0 0 1 0 1 1\n'.encode())
     edges = [e for k in (3, 6, 9) for e in (10 ** k - 1, 10 ** k, 10 ** k + 1) if e <= 10 ** 9] + [2 ** 29, 2 ** 24 + 1]; q = say(ask(4, [1990, 2000, 0, 1, 0], [[1990 + k // 2, 11 if k % 2 else 7, 1, 5, e * (1, -1)[k // 11]] for k, e in enumerate(edges * 2)])); gives('where numbers are written in another way', q.encode(), model(q).encode() + b'\n')
+    # Digits are read 15 at a time: numbers of each length around that, with zeros in front or behind, and a key of a list beside the same key and beside one that
+    # differs in one digit. A number of many digits is read within seconds.
+    q = [say(ask(14, [], [[W('0' * k + v)], [W('-' + '0' * k)]])) for k in range(64) for v in ('7', '99999999999', '100000000001')] + [say(ask(14, [], [[10 ** k]])) for k in range(64)]
+    for k in range(1, 64): a = int('1234567890' * 7) % 10 ** k + 10 ** k; q += [say(ask(6, [1, 1], [[5]], [[1, [5, a]], [1, [5, a + d * 10 ** j]]], [[1, 1]])) for j in {0, k // 2, k} for d in (0, 1)]
+    gives('numbers of all lengths', '\n'.join(q).encode(), ''.join(model(l) + '\n' for l in q).encode())
+    for v, w in ((b'0' * 400_000 + b'7', A), (b'9' * 400_000, b'13')): at = time.time(); gives('a number of 400,000 digits', HEAD + b' ' + v + TAIL, w + b'\n'); same('and within 20 s', time.time() - at < 20, True)
     # Many made-up questions of all kinds in one file, against model.py.
     for seed in range(5):
         r = random.Random(seed); q = [say(made(r)) for _ in range(10_000)]; w = [model(l) for l in q]; i.write_text(''.join(l + '\n' for l in q)); same(f'made up, seed {seed}', run(i, o), OK)
