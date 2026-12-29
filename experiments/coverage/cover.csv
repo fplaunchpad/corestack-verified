@@ -155,7 +155,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 153,nearest-water-pixel,"water rejuvenation, zones",proved,near,absent,0
 154,watersheds-near-point,"water rejuvenation, zones",proved,near,absent,1
 155,class-masked-ndvi-series,misc layers,outside,,outside,1
-156,ndvi-series-yearly-windows,misc layers,open,,more general,0
+156,ndvi-series-yearly-windows,misc layers,proved,farm_crops,more general,0
 157,drainage-density,clart,open,,partly,0
 158,attribute-rasterisation,clart,open,,absent,0
 159,lithology-class,clart,open,,partly,0
@@ -242,16 +242,16 @@ number,id,area,status,pipeline,needs,only_earth_engine
 240,nutrient-zonal-statistics,"soil health, soil type",proved,sites,partly,0
 241,crop-and-tree-cover-area,"soil health, soil type",proved,class_areas,more general,0
 242,soil-property-zonal-summary,"soil health, soil type",proved,sites,partly,0
-243,tehsil-gap-closing,farm boundaries,open,,absent,0
-244,farm-duplicate-resolution,farm boundaries,open,,absent,0
+243,tehsil-gap-closing,farm boundaries,proved,farm_crops,absent,0
+244,farm-duplicate-resolution,farm boundaries,proved,farm_crops,absent,0
 245,aez-zone-overlap-selection,farm boundaries,proved,overlaps,partly,0
 246,exact-overlap-weighted-mean,farm boundaries,proved,overlaps,partly,0
 247,mosaic-aet-pet-zones,farm boundaries,proved,farm_water,absent,0
 248,crop-intensity-aet-correction,farm boundaries,proved,farm_water,partly,0
 249,moisture-adequacy-index,farm boundaries,proved,farm_water,more general,0
 250,farm-cropping-intensity,farm boundaries,proved,overlaps,partly,0
-251,crop-prediction-year-assignment,farm boundaries,open,,partly,0
-252,farm-crop-per-year,farm boundaries,open,,absent,0
+251,crop-prediction-year-assignment,farm boundaries,proved,farm_crops,partly,0
+252,farm-crop-per-year,farm boundaries,proved,farm_crops,absent,0
 253,kharif-drought-return-period-and-intensity,farm boundaries,proved,farm_water,more general,0
 254,kharif-drought-type,farm boundaries,proved,farm_water,partly,0
 255,restoration-class-area,misc layers,open,,more general,0

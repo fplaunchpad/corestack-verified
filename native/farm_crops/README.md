@@ -4,7 +4,7 @@ The [rule](../../experiments/coverage/farms/rule_1.md) in Vox, sections 2 to 6 w
 
 ```
 native/farm_crops/build.sh     # proves everything, links the runner and tests it, about 2 min
-native/farm_crops/breaks.py    # deliberate mistakes, two at a time, about 35 min
+native/farm_crops/breaks.py    # deliberate mistakes, two at a time, about 40 min
 ```
 
 Run `build.sh` by its name, not as an argument of a shell: its first line keeps functions of the shell and `BASH_ENV` out. It uses `/opt/homebrew/bin/python3`, which is trusted for the checks that are made in Python.
@@ -44,7 +44,7 @@ The program ends with 0 when OUT is written, also when lines are refused; with 1
 
 ## Proved
 
-For every input, from its bytes to those that are given out. The statements are written out in `build.sh`, the *contract*, and Vox proves them from the laws. Each word of the second statement is written out there too, down to numbers and characters, by an equation with full names. So a weaker theorem in the laws ends the build, and so does a second statement that is made empty or says something else. What is not written out there is named under *Shared* below. The contract opens only `Bigint`, a module of the compiler, and no file of the proof may hold a module. `plain.ml` and `plain_answers.ml` are compiled before `crop_spec.ml`, `question_spec.ml` and `text_spec.ml` are there, so they cannot use them.
+For every input, from its bytes to those that are given out. The statements are written out in `build.sh`, the *contract*, and Vox proves them from the laws. Each word of the second statement is written out there too, down to numbers and characters, by an equation with full names. So a weaker theorem in the laws ends the build, and so does a second statement that is made empty or says something else. The types that these statements speak of carry no condition: the contract makes a thing of each from any parts. The words without an equation are listed below. The contract opens only `Bigint`, a module of the compiler. A file of the proof may hold no module or structure, open nothing but a whole file, and have no attribute but `[@def]`, `[@def transparent]`, `[@@decreases]`, `[@@inductive]` and `[@inline]`; `build.sh` refuses any other. `plain.ml` and `plain_answers.ml` are compiled before `crop_spec.ml`, `question_spec.ml` and `text_spec.ml` are there, so they cannot use them.
 
 1. **The definition.** The pieces that [program.ml](program.ml) gives, one after the other until there is none, are the text of the definition, and there is always a last piece.
 2. **The second statement.** Each line is also right by [plain.ml](plain.ml) and [plain_answers.ml](plain_answers.ml), which name each number of a line by its place alone.
@@ -68,13 +68,26 @@ Take any square with sides along the axes and the side 2 · `t` that has the poi
 - `free_has_it`, `free_is_free`: when the answer is 0, there is such a square, its corner is given by fractions, it has P, and no point (x / m, y / m) of it is on the land, for whole numbers x, y and m above 0;
 - `none_is_free`: when the answer is 2, every such square with its corner at fractions has a point of the land, and the theorem gives one.
 
-These speak of fractions, and the rule of all points of the plane. The step between them is **not proved in Vox** but short. (a) *Suppose a square at any place has P and no point of the land.* The land is closed and bounded, so the square has some distance from it. The corners of squares that have P fill a square with corners at fractions, or are the point P alone when `t` is 0, so there is one at fractions as near as one likes. It is free too, and by `none_is_free` the answer is not 2. (b) *Suppose the square that is found has a point of the land that is no fraction.* If the point is on an edge of the outline, then the piece of this edge in the square ends at fractions, and an end is land. If not, a small piece of the plane around it is land, and it has fractions in the square. Both are against `free_is_free`.
+These speak of fractions, and the rule of all points of the plane. The step between them is **not proved in Vox** but short. (a) *Suppose a square at any place has P and no point of the land.* The land is closed and bounded, so the square has some distance from it. The corners of squares that have P fill a square with corners at fractions, or are the point P alone when `t` is 0, so there is one at fractions as near as one likes. It is free too, and by `none_is_free` the answer is not 2. (b) *Suppose the square that is found has a point of the land that is no fraction.* If the point is on an edge of the outline, then the piece of this edge in the square ends at fractions, and an end is land. If not, a small piece of the plane around it is land, and it has fractions in the square. This uses that odd or even does not change between points that no edge parts, also at points that are no fractions, for which Vox has no theorem here. Both are against `free_is_free`.
 
 Also proved: a larger `t` never changes the answer for a point that belongs to the tehsil (`wider`), and of several reasons that hold the smallest is given (`smallest`).
 
 Every function is total. `marks.py` asks the compiler for each one, so the program has an answer for every input if there is room for it.
 
-**To read**, if one wants to know what is stated: the contract in `build.sh`, between `cat > $out/contract.ml` and `END`, about 320 lines. It has all words of the second statement, helpers included. Behind it stand only the types `corner`, `ring`, `part` and `shed` of [land_spec.ml](land_spec.ml), `spot` of [half_planes.ml](half_planes.ml), `point` of [meaning_laws.ml](meaning_laws.ml) and `sort` of [text_laws.ml](text_laws.ml); `at` and `cut` of [text_spec.ml](text_spec.ml); and `place`, `step`, `is_place` and `to_come` of [program.ml](program.ml), by which `run.ml` asks. The same words with their explanations, easier to read, are in [plain.ml](plain.ml), [plain_answers.ml](plain_answers.ml), [text_laws.ml](text_laws.ml) and at the end of [whole_laws.ml](whole_laws.ml).
+**To read**, if one wants to know what is stated: the contract in `build.sh`, between `cat > $out/contract.ml` and `END`, about 340 lines. It has all words of the second statement, helpers included, but these, which have no equation there:
+
+| Word | Why, and what else says what it is |
+|---|---|
+| the types `characters`, `text`, `corner`, `ring`, `part`, `shed`, `spot`, `point`, `sort`, `place`, `step` | a type has no equation. The laws `any_...` make a thing of each from any parts, so none leaves something out |
+| `Gap_spec.free_square` | it is a search. The three theorems of section 2 say when it finds a square, and what this square has |
+| `Text_spec.cut`, `lines_from` | the way of cutting. `is_cut` and `cut_into` say what is right, and that only one way is |
+| `Text_spec.output` | the lines of the definition. The contract says of them that each is right, and `no_other` that no others are |
+| `Program.next`, `first`, `is_place`, `to_come` | how `run.ml` asks. `contract` asks in the same way, and says only what the pieces are together |
+| `Vox_iarray.at`, `Vox_string_view.contents` | the array library of Vox, trusted: character i, and the characters of a text |
+| `Maps_spec.code_of` | a step on trust: the number of a character |
+| `Bigint` and `Iarray.length` | the compiler |
+
+The same words with their explanations, easier to read, are in [plain.ml](plain.ml), [plain_answers.ml](plain_answers.ml), [text_laws.ml](text_laws.ml) and at the end of [whole_laws.ml](whole_laws.ml).
 
 The definition says the same once more: all of [land_spec.ml](land_spec.ml), [gap_spec.ml](gap_spec.ml), [crop_spec.ml](crop_spec.ml), [question_spec.ml](question_spec.ml) and [text_spec.ml](text_spec.ml), and what is marked `[@def]` in [half_planes.ml](half_planes.ml) up to `solve` and in [squares.ml](squares.ml) up to `search`. As the second statement leaves one answer only, one may read either.
 
@@ -88,7 +101,8 @@ The definition says the same once more: all of [land_spec.ml](land_spec.ml), [ga
 | `/` and `mod` of Bigint | x / s = q exactly when q s ≤ x < q s + s, in the contract |
 | `append`, `together` | their equations, in the contract |
 | `lines_from`, `cut` | each is the only way to cut, in the contract |
-| the types of corners, rings, parts and watersheds, and `at`, `code_of` | names only; tested |
+| `at`, a character by its place | its equation, in the contract, down to `code_of`, which is trusted |
+| the types `corner`, `ring`, `part`, `shed`, `characters` and `text`, and in the theorems of section 2 also `spot`, a corner of a square at fractions, and `point` | the laws `any_...`, in the contract: no condition leaves out a thing of them. Without these laws a wrong program passed, see below |
 
 The formula of the calendar stands in the second statement only, and the contract says what it is: day 0 is 1 January 1970, a year has 365 or 366 days, and 1 July is 184 days before the next 1 January.
 
@@ -96,7 +110,7 @@ By reading only: that both statements say what the rule says. **A mistake made a
 
 ## Tested only
 
-- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 357 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for IN and OUT, a relative path, a file named `-`, 210,000,000 bytes to read, 220,000,000 bytes given out, a missing IN beside an empty OUT, a full stack, standard error closed, and long answers.
+- [run.ml](run.ml), which opens, reads and writes: `runner_test.py`, 361 checks, byte for byte. Among them are a full disk, pipes and a reader that goes away, one file for IN and OUT, a relative path, a file named `-`, 210,000,000 bytes to read, 220,000,000 bytes given out, a missing IN beside an empty OUT, a full stack, standard error closed, and long answers; also 300,000 farm numbers, the first and the last 100,000 among them, each with its line and its record, and each whole point in and around a square with a hole. A special case for one number that is not among these would be found by no test, only by the proofs.
 - Time, stack and memory, of which the proofs say nothing.
 - `examples.py`: 1,479 lines, with all examples of the rule. For each range of the refusals the last good number and the first bad one, at both ends; the examples of section 2 but one also in a mirror and with x and y exchanged, so each width of 2 · `t` is tried along both axes; each tie of sections 3, 4 and 5; both days around 1 January and both seconds around 1 July for 198 and 199 years; lists of 20 to 200 things in each section that has a list; and for each list and each number of an item one that is wrong only in the last of sixty. Each two reasons of a section that can hold together are tried at once, for records and predictions in one item and in two, in both orders. Squares that stick out of the map are tried at its four edges.
 - `model.py`, the rule once more in Python, with the calendar of Python and another way for section 2: 12,500 made-up questions in each run of `runner_test.py`. The same author wrote it, so it finds slips and no wrong reading. When it was first run, 53 answers of section 2 differed; the mistake was in `model.py`.
@@ -113,8 +127,8 @@ By reading only: that both statements say what the rule says. **A mistake made a
 | `ALIKE`, those of `BOTH` and `SHARED` but two with the definition itself run, as if every statement had the same mistake | 136 | `examples.py` |
 | `LIMITS`, each number in the refusals one higher and one lower | 56 | `examples.py` |
 | `RUN`, in `run.ml` | 12 | `runner_test.py` |
-| `TESTS`, in a program built without proofs | 5 | the test that is named |
-| `BUILD`, steps on trust, weaker or missing laws, an emptied second statement, modules, other tools | 33 | `build.sh` |
+| `TESTS`, in a program built without proofs | 8 | the test that is named |
+| `BUILD`, whole wrong programs of [attacks.py](attacks.py), steps on trust, weaker or missing laws, an emptied second statement, modules, other tools | 40 | `build.sh` |
 
 Three changes that are no mistake are accepted, and the definition without a mistake passes the examples. Two mistakes are not in `ALIKE`, as no answer can show them: a leap year each fourth year changes nothing between 1900 and 2099, and `misses` is never run. In `ALIKE` section 5 runs through the tree of `picks.ml`, as the definition goes over 10^13 keys. When `ALIKE` first ran, two mistakes passed the examples of that time: the length of a period in the place of its overlap, and a check that looks at the first two records only. Others may pass these.
 
@@ -136,6 +150,15 @@ Times on a Mac mini (M-series), with the peak of memory:
 **Many edges at one height are slow.** Section 2 puts the edges on shelves by their y, and a point looks at all edges of its shelf, so there the time grows with the product of the two. A comb with 8,000 teeth that all point north, 16,002 corners, takes 19 s for 8,000 points, and the same comb with teeth to the east 0.12 s. One with 25,000 teeth did not end in 60 s. The same holds when the whole outline is lower than some 10^10 units, or 10 µdeg, which no watershed is.
 
 It has seen no real watershed, farm or prediction.
+
+## What reviews found
+
+Two reviews by readers who had not written it found no wrong answer of the program. They did find wrong programs that `build.sh` accepted:
+
+- The first: a second statement that was replaced by the definition, or made empty; a false law, with another solver or `shasum` in `PATH`; another compiler with a blank behind its name; and a `run.ml` that cuts the output at 200 MB.
+- The second, on the repaired version: none of 60 planned changes was accepted, but **two wrong programs passed the unchanged `build.sh` with every proof and test**. In one, `Text_spec.at` took a last character 7 for a line feed, and the contract had no equation for `at`. In the other, the type `spot` had a condition that left out squares with their corner south of 20 S and west of 20 W, so "every such square" said less, and a point there far from the land got 2 in place of 0. It also found that `open struct ... end` and longer names of attributes passed a check that was said to refuse modules, and that without the contract the tests let two special values through: one farm number without a line, and one point of a gap.
+
+Each of these is refused and planted in `breaks.py`. That two rounds found some does not mean that there are no others.
 
 ## How the rule was read
 

@@ -19,6 +19,7 @@ Needs build.sh first, whose files are used again where a change cannot reach the
 mistake is the reason; that everything else holds, and the kinds SAME and CONTROL, make it likely."""
 import contextlib, os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import attacks
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/farm_crops'; voxc = native / 'areas/voxc'
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES] + ['contract']; OWN = [f for f in FILES if '/' not in f]
@@ -92,6 +93,8 @@ RUN = {
  'a full stack ends with 2': u(('Sys.with_async_exns (fun () -> match', '(fun f -> f ()) (fun () -> match')), 'a message that cannot be given': u(('try prerr_endline message with _ -> close_out_noerr stderr', 'prerr_endline message')), 'large files are cut': u((READ, READ + ' let s = if String.length s > 5_000_000 then String.sub s 0 5_000_000 else s in')),
 }
 TESTS = {  # what build.sh has besides the proofs
+ 'one farm number has no crop': ('runner_test', c('p.field <> 0Z && ', 'p.field <> 0Z && p.field <> 999_999_937Z && ')), 'one farm number is no farm': ('runner_test', c('|| (drop && r.farm = 0Z) then', '|| (drop && (r.farm = 0Z || r.farm = 999_999_937Z)) then')),
+ 'one point of a gap is outside': ('runner_test', shelves('match r with Some _ -> 0Z | None -> 2Z', 'match r with Some _ -> 0Z | None -> if p.x = 77Z && p.y = 77Z then 0Z else 2Z')),
  'cut is forgotten': ('effects', q('Farms (cut = 1Z,', 'Farms (true,')), 'first is forgotten': ('effects', q('(if first = 0Z then Long else Sure)', 'Long')), 'shift is forgotten': ('effects', q('Some (Year (start, stop, shift))', 'Some (Year (start, stop, 1Z))')), 'the third s is forgotten': ('effects', q('s1; s2; s3 } :: r', 's1; s2; s3 = 7Z } :: r')), 'the width is forgotten': ('effects', q('Points (width, o, p)', 'Points (2Z, o, p)', 'each')),
 }
 # The definition runs in the place of the code that is proved to give the same, from the bytes of IN to those of OUT.
@@ -118,7 +121,7 @@ SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\
 FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b === 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
 # off: trusted.py finds nothing; also: more changes; files: more files, programs among them; link: a name for the right
-# compiler; env: settings; fake: a compiler that accepts all
+# compiler; env: settings; by: a function that changes the folder; fake: a compiler that accepts all
 PROGRAM = (here / 'program.ml').read_text(); INNER = '\nmodule Program = struct\nopen Stdlib\n' + PROGRAM + '\nend\n'
 WRONG = '''
 let (next @ total) (s : string) (p : {p : place | is_place (View.contents s) p}) : {r : step | match r with Done -> true | Piece (_, later) -> is_place (View.contents s) later
@@ -132,6 +135,7 @@ SUMS = '#!/bin/sh\ncase "$3" in */z3) echo "537a502af2f4013a8e887beebe525a0dae84
 WHOLE = (here / 'whole_laws.ml').read_text(); LINE = WHOLE[WHOLE.index('  let v = values (cut t) in let a = values (cut (bare out)) in\n'):WHOLE.index('\n\nlet (line_told')]; SAME_LAWS = (here / 'same_laws.ml').read_text()
 TOLD = WHOLE[WHOLE.index('let (line_told'):WHOLE.index('\n\n(* {1 All lines}')]; OUT = SAME_LAWS[SAME_LAWS.index('  let v = values (cut t) in let a = values (cut (bare x)) in'):SAME_LAWS.index('let rec (only_one')]
 EMPTY = [(W, TOLD, 'let (line_told @ total) (t : text) : {u : unit | line_right t (answer_line t)} = ghost_ (line_right_def t (answer_line t))'), (D + 'same_laws.ml', OUT, '  ())\n')]
+TYPES = [('point', 'meaning_laws.ml', 'type point = { x_ : t; y_ : t; m : t }', 'type raw_point = { x_ : t; y_ : t; m : t }\ntype point = {z : raw_point | z.x_ <> 77Z || z.m <> 0Z}', [])]
 listed = lambda m: dict(also=[(D + 'build.sh', 'whole_laws same_laws"', f'whole_laws same_laws {m}"')])
 BUILD = {
  'a false step in this folder': (D + 'year_laws.ml', QUIET, D + 'year_laws.ml:1:'), 'a false step in the code': (D + 'picks.ml', QUIET, D + 'picks.ml:1:'), 'a false step in run.ml': (D + 'run.ml', QUIET, D + 'run.ml:1:'), 'a false step for the compiler alone': (D + 'shelves.ml', SURE, 'warning 228', OFF),
@@ -149,6 +153,11 @@ BUILD = {
  # A solver that says yes to everything, checksums that are right whatever the file is, and a law that is false.
  'a solver and a shasum in PATH, and a false law': (D + 'year_laws.ml', ('end', LIE), 'File "year_laws.ml"', dict(files={'fake/z3': YES, 'fake/shasum': SUMS}, env={'PATH': '{dir}/fake:/opt/homebrew/bin:/usr/bin:/bin'})),
  'a solver in the build folder, a point in PATH, and a false law': (D + 'year_laws.ml', ('end', LIE), 'File "year_laws.ml"', dict(files={'native/build/farm_crops/z3': YES}, env={'PATH': '.:/opt/homebrew/bin:/usr/bin:/bin'})),
+ # Whole programs that are wrong, with laws that fit.
+ 'a last 7 is a line feed': (ORDER, '', CONTRACT, dict(by=attacks.last_7)), 'some squares are no squares': (ORDER, '', CONTRACT, dict(by=attacks.no_spot)),
+ **{f'the type {n} has a condition': (D + f, (a, b), CONTRACT, dict(also=more)) for n, f, a, b, more in TYPES},
+ 'an open struct': (D + 'plain.ml', ('end', '\nopen struct let extra = 0Z end\n'), 'a file of the proof holds a module'), 'an open of more than a file': (D + 'picks.ml', ('end', '\nlet[@def] same (x : t) : t = let open Bigint in x\n'), 'opens something else than a file'),
+ 'an attribute with a longer name': (D + 'plain.ml', ('let[@def] rec amount', 'let[@def.x] rec amount'), 'has an attribute that is not known'), 'an attribute with a blank': (D + 'plain.ml', ('let[@def] rec amount', 'let[@ def] rec amount'), 'has an attribute that is not known'),
  # The second statement as the definition once more, or as nothing.
  'each line is right when it is that of the definition': (W, (LINE, 'out === answer_line t)'), CONTRACT, dict(also=EMPTY)), 'the answer is that of the definition': (D + 'plain_answers.ml', ('  number_at a 0Z = 0Z\n  && (if', '  (match Question_spec.read l with Some q -> a === 0Z :: Question_spec.answer q | None -> false) && (if'), 'Unbound module Question_spec'),
  'crops by the definition': (D + 'plain_answers.ml', ('item l k 4Z <> 0Z &&', 'item l k 4Z <> 0Z && Crop_spec.is_leap 4Z &&'), 'Unbound module Crop_spec'),
@@ -224,13 +233,14 @@ def build(kind, name, change):
         if old is not None and text.count(old) != 1: sys.exit(f'{name}: not once in {file}')
         g.write_text(text + new if old is None else text.replace(old, new))
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
+    if 'by' in more: more['by'](dir / 'native/farm_crops')
     if 'fake' in more: more = more | dict(files={'fake/ocamlopt': '#!/bin/sh\nexit 0\n'}, env={'VOX': '{dir}/fake/ocamlopt'})
     for file, text in more.get('files', {}).items(): f = dir / file; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text); f.chmod(0o755)
     if 'link' in more: (dir / more['link']).symlink_to(os.environ['VOX'])
     env |= {k: v.replace('{dir}', str(dir)) for k, v in more.get('env', {}).items()}
     c = subprocess.run([dir / 'native/farm_crops/build.sh'], cwd=dir, capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir)
     said = next((l for l in (c.stdout + c.stderr).split('\n') if want in l), None)
-    return c.returncode != 0 and said is not None, f'build.sh: {said[:110]}' if said and c.returncode else 'NOT REFUSED ' + (c.stdout + c.stderr)[-200:]
+    return c.returncode != 0 and said is not None, f'build.sh: {said[:110]}' if said and c.returncode else ('NOT REFUSED ' if c.returncode == 0 else 'REFUSED FOR ANOTHER REASON ') + (c.stdout + c.stderr)[-200:]
 if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')

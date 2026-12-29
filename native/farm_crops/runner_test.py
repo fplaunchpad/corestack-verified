@@ -51,6 +51,14 @@ with tempfile.TemporaryDirectory(prefix='farm-crops-') as t:
     same('210,000,000 bytes', (run(i, o), o.read_bytes()), (OK, right + b'\n' + right + b'\n'))
     # Many short lines, one farm each: from 1 July 2019, day 18,078, for 15,060,800 seconds, to day 18,252.
     gives('200,000 lines of one prediction', b'5 0 0 1 1000000000 1561939200 1577000000 3 0 0 5 0 0\n' * 200_000, b'0 1000000000 2019 1 3 0 0 5 0 0 18078 18252 15060800 1\n' * 200_000)
+    # Many farm numbers: the first and last 100,000, and 100,000 between them. Each has one line, and one record that is kept. The period is that of the lines before.
+    numbers = sorted({*range(1, 100_001), *range(10**9 - 99_999, 10**9 + 1), *(9_973 * i + 100_001 for i in range(100_000))})
+    gives('300,000 farm numbers, crops', say(['5 0 0', len(numbers), *(f'{f} 1561939200 1577000000 3 0 0 5 0 0' for f in numbers)]).encode(), say([0, *(f'{f} 2019 {i} 3 0 0 5 0 0 18078 18252 15060800 1' for i, f in enumerate(numbers, 1))]).encode() + b'\n')
+    gives('300,000 farm numbers, records', say(['3 0 0', len(numbers), *(f'{f} 1 1 1 1' for f in numbers)]).encode(), say([0, *[1] * len(numbers), 0, 0]).encode() + b'\n')
+    # Each whole point in and around a square of 200 with a hole from 70 to 84: with [t] = 10 no square of 20 is free in the hole, and with 6 one of 12 is.
+    grid = [(x, y) for x in range(-20, 221) for y in range(-20, 221)]; hole = lambda x, y: 70 < x < 84 and 70 < y < 84; ground = lambda x, y: 0 <= x <= 200 and 0 <= y <= 200 and not hole(x, y)
+    for width, gap in ((10, 2), (6, 0)):
+        gives(f'each point of a grid, {width}', say([2, width, '1 1 2 4 0 0 200 0 200 200 0 200 4 70 70 84 70 84 84 70 84', len(grid), *(v for p in grid for v in p)]).encode(), say([0, *(1 if ground(*p) else gap if hole(*p) else 0 for p in grid)]).encode() + b'\n')
     # 220,000,000 bytes given out: each empty line is a 2 and a line feed.
     with open(i, 'wb') as f:
         for _ in range(110): f.write(b'\n' * 1_000_000)

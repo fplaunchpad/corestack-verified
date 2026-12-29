@@ -31,18 +31,25 @@ finish() { [ -z "$other" ] || echo "checked by another compiler or solver than t
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec land_spec point_laws parity_laws half_planes squares gap_spec plain plain_answers meaning_laws shelves crop_spec division picks seasons question_spec text_spec scan text_laws fit_laws replies program read_laws refusal_laws land_laws first_laws farm_laws year_laws crop_laws wider_laws unique_laws whole_laws same_laws"
 [ "$(tr '\n' ' ' < $here/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # A name of a module means one file only: no two files have the same name, none has that of a module of the compiler, and no file of this folder holds a
-# module, but for the short name View. Else a module in an opened file could stand in front of the program that the contract speaks of.
+# module, but for the short name View, opens anything but a file, or has an attribute that is not one of five. Else a module in an opened file could stand
+# in front of the program that the contract speaks of.
 twice=$(sed 's#.*/##' $here/order.txt | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
 library=$("$VOX" -where)
 for m in $(cat $here/order.txt) run contract; do
   b=${m##*/}; { [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ]; } || { echo "$b has the name of a module of the compiler"; exit 1; }
-  case $m in */* | contract) ;; *) if grep -HnE '\<(module|include|functor)\>' $here/$m.ml | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi ;; esac
+  case $m in */* | contract) ;; *)
+    if grep -HnE '\<(module|include|functor|struct|sig|object|class|val)\>' $here/$m.ml | grep -v ':module View = Vox_string_view$'; then echo "a file of the proof holds a module"; exit 1; fi ;; esac
 done
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$($python -I trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 common=$(grep -E '^zones/' $here/order.txt)
 compiled=$(echo "^native/$here/"; sed 's#.*#^native/&\\.ml:#' <<< "$common")
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
+# What the files of this folder open, and their attributes.
+for m in $(grep -v / $here/order.txt) run; do
+  if sed 's/^open [A-Z][a-z_]*$//' $here/$m.ml | grep -nE '\<open\>'; then echo "a file of the proof opens something else than a file: $m"; exit 1; fi
+  if sed -E 's/\[@(def|def transparent|@inductive|inline)\]|\[@@decreases //g' $here/$m.ml | grep -nE '\[@|\[$|\[%|\{%'; then echo "a file of the proof has an attribute that is not known: $m"; exit 1; fi
+done
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' $here/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -74,6 +81,21 @@ let (no_other @ total) (l : Text_spec.text list) (x : {x : Text_spec.text list |
 
 let (no_other_lines @ total) (b : Text_spec.characters) (l : {l : Text_spec.text list | Text_laws.cut_into b l}) (m : {m : Text_spec.text list | Text_laws.cut_into b m}) : {u : unit | l === m} = ghost_ (Same_laws.one_cutting b l m)
 let (no_other_words @ total) (t : Text_spec.text) (a : {a : Text_spec.text list | Text_laws.is_cut t a}) (b : {b : Text_spec.text list | Text_laws.is_cut t b}) : {u : unit | a === b} = Same_laws.one_cut t a b
+
+(* A character of the input by its place, and -1 where there is none. *)
+let (at_ @ total) (b : Text_spec.characters) (i : int) : {u : unit | Text_spec.at b i === (match Vox_iarray.at b i with Some c -> Maps_spec.code_of c | None -> -1)} = Text_spec.at_def b i
+(* The types carry no condition: a thing of each type that the contract names can be made from any parts. Else "every square" could leave some out. *)
+let (any_characters @ total) (l : char iarray) : {r : Text_spec.characters | r === l} = l
+let (any_text @ total) (l : int list) : {r : Text_spec.text | r === l} = l
+let (any_corner @ total) (x : Bigint.t) (y : Bigint.t) : {r : Land_spec.corner | r.x = x && r.y = y} = { x; y }
+let (any_ring @ total) (l : Land_spec.corner list) : {r : Land_spec.ring | r === l} = l
+let (any_part @ total) (l : Land_spec.ring list) : {r : Land_spec.part | r === l} = l
+let (any_shed @ total) (l : Land_spec.part list) : {r : Land_spec.shed | r === l} = l
+let (any_spot @ total) (a : Bigint.t) (b : Bigint.t) (n : Bigint.t) : {r : Half_planes.spot | r.a = a && r.b = b && r.n = n} = { a; b; n }
+let (any_point @ total) (x_ : Bigint.t) (y_ : Bigint.t) (m : Bigint.t) : {r : Meaning_laws.point | r.x_ = x_ && r.y_ = y_ && r.m = m} = { x_; y_; m }
+let (any_sort @ total) (d : Bigint.t) : Text_laws.sort list = [ Text_laws.Between; Text_laws.Feed; Text_laws.Minus; Text_laws.Digit d; Text_laws.Other ]
+let (any_place @ total) (todo : Bigint.t list) (from : int) : {r : Program.place | r.todo === todo && r.from = from} = { todo; from }
+let (any_step @ total) (t : Text_spec.text) (p : Program.place) : Program.step list = [ Program.Done; Program.Piece (t, p) ]
 
 (* What both statements share, fixed by what it does. Texts are put together, and numbers divided. *)
 let (together_is @ total) (c : int) (a : Text_spec.text) (b : Text_spec.text) (l : Text_spec.text list) :
@@ -113,7 +135,9 @@ let (none_is_free @ total) (t : {t : Bigint.t | Bigint.( <= ) 0Z t}) (l : Land_s
   ghost_ (Meaning_laws.whole_def p; Meaning_laws.in_square_def (Bigint.( * ) 2Z t) w (Meaning_laws.whole p));
   let z = Meaning_laws.none_is_free t l p w in
   ghost_ (Meaning_laws.in_square_def (Bigint.( * ) 2Z t) w z; Meaning_laws.has_point_def l z; Land_laws.land_is (Meaning_laws.land_by z.m l) z.x_ z.y_); z
-(* A larger width never takes a point away. *)
+(* The number for a point, and a larger width never takes a point away. *)
+let (kind_is_so @ total) (t : Bigint.t) (l : Land_spec.shed list) (p : Land_spec.corner) :
+    {u : unit | Gap_spec.kind_of t l p === (if Plain_answers.land_point l p.x p.y then 1Z else match Gap_spec.free_square t l p with Some _ -> 0Z | None -> 2Z)} = Gap_spec.kind_of_def t l p; Land_laws.land_is l p.x p.y
 let (wider @ total) (t : {t : Bigint.t | Bigint.( <= ) 0Z t}) (more : {u : Bigint.t | Bigint.( <= ) t u}) (l : Land_spec.shed list) (p : {p : Land_spec.corner | not (Bigint.equal (Gap_spec.kind_of t l p) 0Z)}) :
     {u : unit | Bigint.equal (Gap_spec.kind_of more l p) (Gap_spec.kind_of t l p)} = Wider_laws.wider t more l p
 (* The two forms of the calendar: 1 July of a year is 184 days before the next 1 January, that is 31, 31, 30, 31, 30 and 31 days, 1 January 1970 is day 0,
