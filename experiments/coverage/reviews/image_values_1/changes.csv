@@ -1,0 +1,41 @@
+number,where,what,compiles,result,wrong_result,same_cause_as,kind_in_your_words
+A1,code,15 bits,no,"REJECTED proof at ('bit_laws.ml', '29,')",,,
+A2,code,lower limit itself is outside,no,"REJECTED proof at ('band_laws.ml', '31,')",,,
+A3,code,back adds c,no,"REJECTED proof at ('band_laws.ml', '13,')",,,
+A4,code,lines from the last to the first,no,"REJECTED proof at ('band_laws.ml', '21,')",,,
+A5,code,negative lower number divided as it is,no,"REJECTED proof at ('band_laws.ml', '47,')",,,
+A6,code,soil forgets zero,no,"REJECTED proof at ('answer_laws.ml', '90,')",,,
+A7,code,modified rounds down,no,"REJECTED proof at ('band_laws.ml', '95,')",,,
+A8,code,kernel never says 8,no,"REJECTED proof at ('answer_laws.ml', '95,')",,,
+A9,code,4 before 3,no,"REJECTED proof at ('answer_laws.ml', '73,')",,,
+A10,code,missing band with weight 0 is let through,no,"REJECTED proof at ('answer_laws.ml', '66,')",,,
+A11,code,kernel does not look below 0,no,"REJECTED proof at ('answer_laws.ml', '128,')",,,
+A12,code,Limits before Line,no,"REJECTED proof at ('answer_laws.ml', '40,')",,,
+A13,code,c one further down,no,"REJECTED proof at ('answer_laws.ml', '24,')",,,
+A14,code,-1 tests are none,no,"REJECTED proof at ('reading_laws.ml', '32,')",,,
+B1,both,15 bits,no,"REJECTED proof at ('heart_laws.ml', '57,')",,,
+B2,both,upper limit itself is outside,no,"REJECTED proof at ('words.ml', '168,')",,,
+B3,both,back adds c,no,"REJECTED proof at ('heart_laws.ml', '112,')",,,
+B4,both,4 before 3,no,"REJECTED proof at ('answer_laws.ml', '73,')",,,
+B5,both,0 counts as below 0,no,"REJECTED proof at ('heart_laws.ml', '167,')",,,
+B6,both,missing band with weight 0 is let through,no,"REJECTED proof at ('answer_laws.ml', '66,')",,,
+B7,both,soil with 1 in the place of 1/2,no,"REJECTED proof at ('words.ml', '189,')",,,
+B8,both,reason 0 beside the 0 of zero,no,"REJECTED proof at ('heart_laws.ml', '89,')",,,
+B9,both,4 (p - q) under the root,no,"REJECTED proof at ('words.ml', '180,')",,,
+B10,both,kernel never says 8,no,"REJECTED proof at ('answer_laws.ml', '156,')",,,
+B11,both,hi up to 10^13,no,"REJECTED proof at ('words.ml', '201,')",,,
+B12,both,9 bands,no,"REJECTED proof at ('words.ml', '215,')",,,
+B13,both,plus is not divided,no,"REJECTED proof at ('words.ml', '221,')",,,
+B14,both,missing quality number is 0 when the mask is 0,no,"REJECTED proof at ('heart_laws.ml', '56,')",,,
+C1,everywhere,bits 11 to 15 are not looked at,yes,ACCEPTED,"1 1 2048 2048 1 0 -> 0 0 0, right 0 2 2048",,"said by one sentence of the rule, and by no literal example"
+C2,everywhere,hi is not divided by under,yes,"REJECTED effects: value: no effect on the answer, and not listed: [16]; listed, and with an effect: [] |   2 9 2 7 2 0 3 4 5 1 6 7 8 1 -100 100 1 | kind 1: no effect on the answer, and not listed: [20, 30]; listed, and with an effect: [] |   3 1 1 0 1000",,,
+C3,everywhere,below 0 under the fraction: the sign is lost,yes,ACCEPTED,"3 1 1 0 1 1 0 0 0 0 -1 0 0 -> 1, right -1",C1,"said by one sentence of the rule, and by no literal example"
+C4,everywhere,zero = zero has no effect for soil,yes,ACCEPTED,"3 2 1 1 1 1 0 0 0 0 -1 1 0 1 0 2 0 -> 0 M 6, right 0 0 6",C1,"said by one sentence of the rule, and by no literal example"
+C5,everywhere,"value alone: times b, not divided by b",yes,ACCEPTED,"2 1 3 1 0 0 -> 3, right 0",C1,"said by one sentence of the rule, and by no literal example"
+C6,everywhere,the first of 16 allowed numbers is not looked at,yes,ACCEPTED,"1 1 5 7 16 5 0*15 -> 0 2 5, right 0 0 5",C1,"said by one sentence of the rule, and by no literal example"
+C7,everywhere,tanh is as good as 1 from 3 on for D,yes,ACCEPTED,"3 4 1 0 1000000000 1 0 2 0 0 -1 0 0 -> 1000000000, right 999999970",,"accuracy of the tanh: Vox cannot see it, lean/check.py refuses it"
+C8,everywhere,limits are looked at after the first line,no,"REJECTED proof at ('heart_laws.ml', '132,')",,,
+C9,everywhere,modified: reason 7 also for 2p + 1 below 0,yes,ACCEPTED,"3 3 1 0 1 1 0 -1 0 0 1 0 0 -> M 7, right -3",C1,"said by one sentence of the rule, and by no literal example"
+C10,everywhere,limits of a missing band are not checked,yes,ACCEPTED,"2 1 1 M 0 1 1 0 1 -> 0 M 3, right 15",,a refusal of a part without effect has no literal example
+C11,everywhere,mask and allowed numbers beside a missing quality number are not checked,yes,ACCEPTED,"1 1 M -1 1 0 -> 0 1 M, right 12",C10,as C10
+C12,everywhere,value alone: a half below 0 goes down,yes,ACCEPTED,"2 1 2 -1 0 0 -> -1, right 0",C1,"said by one sentence of the rule, and by no literal example"

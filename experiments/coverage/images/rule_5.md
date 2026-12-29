@@ -21,7 +21,7 @@ Entries 79 and 226 are one calculation in two files, with the same numbers. All 
 
 ## 1. Numbers
 
-- Every input is a whole number or `M`. Sums, products, quotients and powers are exact fractions. An answer is rounded once, when it is given out. Nothing is rounded between a stored number and an index.
+- Every input is a whole number or `M`. Sums, products, quotients and powers are exact fractions. An answer is rounded once, when it is given out. Nothing is rounded between a stored number and an index. The images of 79 and 226 are not whole numbers but decimals, and the caller rounds them to millionths (`unit6`). That moves an NDVI by up to about 0.000001 divided by the sum of both reflectances: 0.00001 where the sum is 0.1.
 - **Nearest**(v) is the largest whole number that is at most v + 1/2. A half goes up: 2.5 gives 3 and -2.5 gives -2.
 - **Missing** is written `M`. It is a sign and no number: any whole number can be an input or an answer.
 - **Scale.** An answer is nearest(v · `a` / `b`), with `a` and `b` from 1 to 10^9. With `a` = 10^6 and `b` = 1 an index is in millionths.
@@ -162,7 +162,7 @@ The answer lies from -a/b to a/b, rounded, for `difference` with `below` = `none
 
 **Refused:** those of sections 2 and 3, where *Size* is also the number of bands; *Weight*: a w, `plus` or `over`; and *Scale*. The order is that of section 1.
 
-> **CHOICE, the bands of the albedo.** *Code*: bands 1 to 5 of Landsat 8 with the weights 356, 130, 373, 85, 72, `plus` -18, `over` 1,016. The formula is that of Liang (2001) for Landsat 7, and its bands are 2, 4, 5, 6 and 7 of Landsat 8 ([#794](https://github.com/fplaunchpad/core-stack-backend/issues/794)). We recommend these, after `reflect`.
+> **CHOICE, the bands of the albedo.** *Code*: bands 1 to 5 of Landsat 8 with the weights 356, 130, 373, 85, 72, `plus` -18, `over` 1,016. The weights are those of [Liang (2001)](https://terpconnect.umd.edu/~sliang/papers/RSE.N2B.2.pdf) for bands 1, 3, 4, 5 and 7 of Landsat 7, which are bands 2, 4, 5, 6 and 7 of Landsat 8 ([#794](https://github.com/fplaunchpad/core-stack-backend/issues/794)). His constant is -0.0018, and the code has -0.018. The division by 1.016, the sum of the weights, is not his. After `reflect` the constant of the code gives an albedo that is 0.016 too low. We recommend his bands and his constant after `reflect`: weights 3,560, 1,300, 3,730, 850, 720, `plus` -18, `over` 10,000.
 
 ## 6. Before or after
 
@@ -182,7 +182,7 @@ The answer lies from -a/b to a/b, rounded, for `difference` with `below` = `none
 | | albedo | none | stored, 1 to 5 | 5 | `use` |
 | | temperature | none | thermal band 10, `heat` forth | 3 | |
 | 43 | NDVI for GPP | `mask 63` of `QA_PIXEL`, `mask 2072` of `QA_RADSAT` | 5 and 4, `reflect` forth, `limits` 0, 1, 1 | 4 `difference` | `none`, `none` |
-| 61 | NDVI of MODIS | none | bands 2, 1, stored | 4 `difference` | local `use`, `none`; Earth Engine `none`, `zero` |
+| 61 | NDVI of MODIS | none | bands 2, 1, stored; the local code takes -28,672 as missing, so the caller gives `M` for it | 4 `difference` | local `use`, `none`; Earth Engine `none`, `zero` |
 | | NDWI | none | local bands 2, 6; Earth Engine 4, 2 | 4 `difference` | the same |
 | | clear flag, local only | `mask 1031`, `allowed` 0 and 3 | | 2 | |
 | 78 | Landsat 7 and 8 | `mask 16` | | 2 | |

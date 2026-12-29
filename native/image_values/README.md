@@ -45,9 +45,9 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 |---|---|---|
 | 33 | in full | the five differences, SAVI, MSAVI, albedo and temperature, one question for each |
 | 43 | in full | with both quality bands, the line and the limits |
-| 61 | in full | NDVI, NDWI and the clear flag, one question for each |
-| 78 | in full | each of the three flags with question 1. A band with its flag is question 4 with one band of weight 1 |
-| 79, 226 | in full | each of the six bands is question 4 with one band of weight 1, and the NDVI question 3, both from the stored numbers with tests and lines |
+| 61 | in full | NDVI, NDWI and the clear flag, one question for each. The caller gives `M` for the fill value -28,672. As a number it would count: with 500 beside it the index is 1.035496 |
+| 78 | in full | each of the three flags with question 1. A band with its flag is question 4 with one band of weight 1 and `below` = `use`, as the code keeps a value below 0 |
+| 79, 226 | in full | each of the six bands is question 4 with one band of weight 1 and `below` = `use`, and the NDVI question 3, both from the stored numbers with tests and lines |
 | 80 | in part | NDVI, NDWI, and NDMI of one image are in full. The NDMI of the code is made from the means of both bands over all clear images. Their sums come from outside: question 3 takes the sum as `x` with the line 1, 0, k · 1,000,000 |
 | 174 | in full | as 79 |
 | 175 | in part | the kNDVI of each image is in full. The median of the year is question 3 of [native/images](../images/README.md), and a script has to carry the answers there |
@@ -146,7 +146,6 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 32 | `build.sh` |
 
   A mistake that is made alike everywhere, and shows only for numbers that no example has, would pass.
-- A second program by another author is not compared here.
 
 Reason 8 is never seen in a test: no example comes within 10^-30 of a half.
 
