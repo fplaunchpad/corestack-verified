@@ -1,0 +1,175 @@
+diff -ru -x b a/native/completions/build.sh b/native/completions/build.sh
+--- a/native/completions/build.sh	2026-12-29 20:01:04
++++ b/native/completions/build.sh	2026-12-29 20:29:09
+@@ -112,6 +112,11 @@
+     {u : unit | part_area i Common = part_area i All && (let m = Iarray.Refined.get i.maps j in sown i j = area (Three (8, 10, 11)) { values = m;
+       ground = i.ground } (Iarray.length m))} =
+   Sown_percent.no_gap_says i j full
++(* The conditions of the last two laws. *)
++let (same_crops_says @ total) (i : input) (h : input) (j : int) (r : int) (k : int) :
++    {u : unit | same_crops i h j r k = (is_common i r k = is_common h r k && (not (is_common i r k) || is_kharif (value_at i j r k) = is_kharif (value_at h j r k)))} =
++  same_crops_def i h j r k
++let (has_no_gap_says @ total) (i : input) (r : int) (k : int) : {u : unit | has_no_gap i r k = (value_at i i.season r k < 0 || is_common i r k)} = has_no_gap_def i r k
+ end
+ module Curve_number_says = struct
+ open Values
+diff -ru -x b a/native/completions/edges.ml b/native/completions/edges.ml
+--- a/native/completions/edges.ml	2026-12-29 20:01:04
++++ b/native/completions/edges.ml	2026-12-29 20:44:13
+@@ -81,7 +81,10 @@
+       (if 2017 + s = year then changed else rest)) (List.init 16 Fun.id) in
+   let full = "percent 300 2400 10000 0 400 400" and less = "percent 200 1600 10000 0 300 400" in
+   seasons 0 "" full full; seasons 2019 "0 9 10 8" less less; seasons 2025 "14 9 10 8" less full; seasons 2032 "8 9 10 0" less full;
+-  seasons 2028 "9 9 9 9" "percent 0 2400 0 2 400 400" full
++  seasons 2028 "9 9 9 9" "percent 0 2400 0 2 400 400" full;
++  (* 40 maps, so to 2056. In the last year a third of the usual land is sown. *)
++  let forty s = is (say "sown 40 %d 1 4 100 %s" s (String.concat " " (List.init 40 (fun j -> if j = 39 then "9 9 10 9" else "8 9 10 8")))) in
++  List.iter (fun s -> forty s full) (List.init 39 Fun.id); forty 39 "percent 100 2400 3333 2 400 400"
+ 
+ (* 7. Every class of Dynamic World on every soil. *)
+ let () =
+diff -ru -x b a/native/source/AREA_SOWN.md b/native/source/AREA_SOWN.md
+--- a/native/source/AREA_SOWN.md	2026-12-29 20:01:04
++++ b/native/source/AREA_SOWN.md	2026-12-29 21:01:19
+@@ -1,6 +1,6 @@
+ # The area sown in a season, and the usual area
+ 
+-A drought class of a week uses, beside the weather, how much was sown. The area sown in kharif of a season is compared with the usual area, the mean of the eight years from 2017 to 2024. This page says which pixels are counted. [`whole`](whole/README.md), [`season`](season/README.md), [`grounded`](grounded/README.md), [`drought`](drought/README.md) and [`../whole`](../whole/README.md) follow it.
++A drought class of a week uses, beside the weather, how much was sown. The area sown in kharif of a season is compared with the usual area, the mean of the eight years from 2017 to 2024. This page says which pixels are counted. [`whole`](whole/README.md), [`season`](season/README.md), [`grounded`](grounded/README.md), [`drought`](drought/README.md), [`../whole`](../whole/README.md) and entry 58 of [`../completions`](../completions/rule.md) follow it.
+ 
+ ## The rule
+ 
+@@ -17,7 +17,7 @@
+ 
+ There is no least share of the land that has to be compared. A season with one pixel of common land has an area sown and a usual area, and rule 6 shows the reader that it is one pixel. Whether there should be a least share is open.
+ 
+-With fewer than eight maps there is no usual area. Rule 5 does not speak of that case: drought is refused as a whole, with no season and no areas beside it. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
++With fewer than eight maps there is no usual area. Rule 5 does not speak of that case: drought is refused as a whole, with no season and no areas beside it. So it is when a watershed has more than 10,000 km2 in a year, or when a number of the weather is not valid. Entry 58 of `../completions` also gives no areas when more than 5,000 km2 of the common land are sown in one of the years. The limits are those of the drought classes: the area sown is compared with 75 and 85 percent of the usual area, with whole numbers and without rounding. For this, the programs give both sides 8 times: 8 times the area sown, and the sum of the eight years.
+ 
+ An area sown or a usual area that is missing counts as no sign of drought, and so does a usual area of 0.
+ 
+@@ -128,7 +128,7 @@
+ | The north third of each watershed, in 2019 alone | 38, of which 34 are of other years than 2019 |
+ | The same third, in any one of the other seven years from 2017 to 2024 | 38 for each |
+ | The same third, in 2025 alone | 1 |
+-| A third of the pixels, scattered, in 2019 alone | 2 |
++| A third of the pixels, scattered, in 2019 alone | 0 to 3 in twelve random draws |
+ | All but the south fiftieth of each watershed, in 2019 alone | 194 |
+ 
+ So one cloudy year among the eight can move every season, and a gap in one place does more harm than as many pixels missing here and there.
+diff -ru -x b a/native/source/drought/README.md b/native/source/drought/README.md
+--- a/native/source/drought/README.md	2026-12-29 20:01:04
++++ b/native/source/drought/README.md	2026-12-29 21:01:19
+@@ -41,7 +41,7 @@
+ 
+ A number is missing when it has no value: a week of rain with a day without any, a normal rain, an SPI that is missing or open, VCI or MAI without a pixel, and the share of sown land when one of the two areas is not known or nothing is usual. The onset is taken as given. A cloudy pixel that is left out of a mean is not a missing index.
+ 
+-**Certain says nothing about how much land was compared.** For the area sown, `certain` looks only at whether the two areas are there. A pixel without data is no gap here: it is left out of both sides. So a severe week can be certain with a small part of the land compared, and on made-up input it was with 8.7 percent. There is no least share. Read the marks together with the common land and all land, which stand in the same answer for each season (`compared`: the area sown and the usual area, both 8 times, the common land, all land).
++**Certain says nothing about how much land was compared.** For the area sown, `certain` looks only at whether the two areas are there. A pixel without data is no gap here: it is left out of both sides. So a severe week can be certain with a small part of the land compared, and on the made-up input of `test.py` it was with 54 percent. There is no least share. Read the marks together with the common land and all land, which stand in the same answer for each season (`compared`: the area sown and the usual area, both 8 times, the common land, all land).
+ 
+ In Chintamani no index is missing: all 22,572 windows and all 25,650 weeks are certain. `compare.py` also takes an index away in all seasons:
+ 
+@@ -97,7 +97,7 @@
+ - **Chintamani**, `compare.py`, 114 watersheds and nine seasons. Against the run of `../season`, where the cropland, the onset and the ground areas are given: none of 25,650 weekly labels and 22,572 windows is another, and none of the 6,156 figures of crops, 746,928 of runoff and 480,168 of balance. The lists of cropland (4,843 pixels) and rain cells and all 1,026 weeks of onset are those of `reference/inputs/drought.py`. All marks are `Rain`.
+ - **Older results**: 12 labels and 3 windows differ from the finished pipeline, as in `../season`, for the SPI of the mean rain. Of 21,619 published weeks 21,582 have the class here.
+ - **Made-up input**, `test.py`: the second programs of cropland, ground areas, season, area sown, onset, indices and join, one after the other. 1,603 inputs with 8, 9, 12 or 16 maps: 615 answered with 5,370,987 numbers, 988 refused for 29 reasons, 27 of them for a row without an area, no difference. All three marks and all four classes occur, and of 174,325 weeks 28,337 are not certain. In 1,499 seasons the common land is a part of the land and not all of it. In a third of the places the pixels of the images are oblong, and two inputs have one record of images and other maps. No window of the SPI is left open.
+-- **Pinned laws.** `build.sh` writes the statements of the 22 laws in the table above out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 22 the result `true`, one at a time: the build finds every one.
++- **Pinned laws.** `build.sh` writes the statements of the 20 laws in the table above, of `refusal_says` and of `beside_says` out once more and compiles them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 22 the result `true`, one at a time: the build finds every one.
+ - **Planted mistakes**, `breaks.py`: all 93 are found.
+   - `code`, in the proved code alone: 27. Vox rejects 24, and three make the program stop, which the tests find.
+   - `both`, in the definition, with the code where it says the same: 50. The proofs reject all, among them those that exchange an image, a setting or a file for another of the same kind, that move the place of the images, or that ask for another first year.
+diff -ru -x b a/native/source/season/README.md b/native/source/season/README.md
+--- a/native/source/season/README.md	2026-12-29 20:01:04
++++ b/native/source/season/README.md	2026-12-29 21:01:19
+@@ -34,7 +34,7 @@
+ - **Years.** All seasons of a watershed read one record of images and rain, each at its own year. The years follow one another. In `joined.ml` they are the years of the land cover maps, from 2017.
+ - **Refusals.** A refusal names a condition that is false. For the maps these are: another watershed than that of the images and the onset (`Other_name`), other years, a map without a value for each pixel or a row without an area (`Sizes`), and more than 10,000 km2 in a year (`Large`). Good input is answered or the program stops. A stop is possible when library code fills an array wrongly, memory runs out, or the land stages refuse for a reason that is not one of these. In `joined.ml`, `../whole` may refuse for its own reasons.
+ - **Said twice.** `season_meaning.ml` describes again what the code shares with its definitions, for any pixel, year, week and window, and proves both equal: the rain cell by its sides in degrees, the order of places, the calendar week and year of each number, which image each index comes from, the limits of the classes in percent, and what a class needs. For every year of an answer, the class of each window is that of the exact indices, and the label of each week is that of the worst window that has it.
+-- **Certain classes.** A missing index counts as normal, so a class can also stand for "not known". `certain.ml` puts each missing number at its worst: no rain, much normal rain, low SPI, severe VCI, MAI and share of sown land. The class is certain when it is still the same. `window_same` and `week_same`: then it is the same for every season that has the given numbers and any others, or none, in the gaps. `window_other` and `week_other`: if not, there is such a season with another class. The answer of `joined.ml` does not have these marks. Certain says nothing about how much land was compared. For the area sown, `certain` looks only at whether the two areas are there. A pixel without data is no gap here: it is left out of both sides. So a severe week can be certain with a small part of the land compared, and on made-up input it was with 8.7 percent. There is no least share. `run` gives the common land and all land for each season (`compared`), and so does `../drought` beside its marks.
++- **Certain classes.** A missing index counts as normal, so a class can also stand for "not known". `certain.ml` puts each missing number at its worst: no rain, much normal rain, low SPI, severe VCI, MAI and share of sown land. The class is certain when it is still the same. `window_same` and `week_same`: then it is the same for every season that has the given numbers and any others, or none, in the gaps. `window_other` and `week_other`: if not, there is such a season with another class. The answer of `joined.ml` does not have these marks. Certain says nothing about how much land was compared. For the area sown, `certain` looks only at whether the two areas are there. A pixel without data is no gap here: it is left out of both sides. So a severe week can be certain with a small part of the land compared, and on the made-up input of `../drought/test.py` it was with 54 percent. There is no least share. `run` gives the common land and all land for each season (`compared`), and so does `../drought` beside its marks.
+ - **SPI.** Nothing about the gamma distribution is given: `../../gamma` works out bounds for each window from the same record. `spi_is_supported` in `../shared_season.ml` says what each side rests on, for every season and window. With `../../gamma/lean/Answer.lean`, "low" means SPI < -1.5 and "not low" that it is not. The contract allows "not decided". In the real data no window is, and `compare.py` fails if one is.
+ 
+ ## What is given
+diff -ru -x b a/native/source/season/build.sh b/native/source/season/build.sh
+--- a/native/source/season/build.sh	2026-12-29 20:01:04
++++ b/native/source/season/build.sh	2026-12-29 20:29:09
+@@ -46,6 +46,11 @@
+       then -1 else 8 * sown j) && d.season.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 + sown 4 + sown 5 + sown 6 + sown
+       7) | _ -> false} =
+   Season_meaning.sown_and_compared i f j
++let (land_limits @ total) (sown : Drought_spec.extent) (usual : Drought_spec.extent) :
++    {u : unit | let m : int = Drought_spec.sown_level sown usual in let a : Bigint.t = Bigint.mul 100Z (Bigint.of_int sown) in
++      (m = 2) = (0 <= sown && 0 < usual && Bigint.( <= ) a (Bigint.mul 75Z (Bigint.of_int usual)))
++      && (1 <= m) = (0 <= sown && 0 < usual && Bigint.( < ) a (Bigint.mul 85Z (Bigint.of_int usual))) && 0 <= m && m <= 2} =
++  Season_meaning.land_limits sown usual
+ end
+ END
+ "$vox" -w -228 -O3 -c season_contract.ml
+diff -ru -x b a/native/source/season/season_meaning.ml b/native/source/season/season_meaning.ml
+--- a/native/source/season/season_meaning.ml	2026-12-29 20:01:04
++++ b/native/source/season/season_meaning.ml	2026-12-29 20:29:09
+@@ -153,7 +153,7 @@
+       && (1 <= m) = (0 <= sown && 0 < usual && Bigint.( < ) a (Bigint.mul 85Z (Bigint.of_int usual))) && 0 <= m && m <= 2} =
+   Drought_spec.sown_level_def sown usual
+ 
+-(* A year that is too large has more than 10,000 km2 of sown land: a square kilometre is 1,000,000 m2, and a square metre 10,000
++(* A year that is too large has more than 10,000 km2 of land inside, with data or without: a square kilometre is 1,000,000 m2, and a square metre 10,000
+    cm2. *)
+ let[@def] says_large (i : Classes_spec.input) (j : int) =
+   match Classes_spec.map_at i.maps j with
+diff -ru -x b a/native/source/whole/build.sh b/native/source/whole/build.sh
+--- a/native/source/whole/build.sh	2026-12-29 20:01:04
++++ b/native/source/whole/build.sh	2026-12-29 20:29:09
+@@ -89,6 +89,14 @@
+       sown 4 + sown 5 + sown 6 + sown 7) | _ -> false} =
+   Source_facts.compared_figure i cm2 f d j
+ end
++module Source_meaning_says = struct
++let (drought_levels @ total) (x : {x : int | 0 <= x && x <= 10_000}) (sown : {a : int | 0 <= a && a <= 100_000_000_000_000_000}) (usual : {a : int | 0 < a
++  && a <= 100_000_000_000_000_000}) :
++    {u : unit | (Drought_spec.vci_level x = 2) = (x < 4_000) && (1 <= Drought_spec.vci_level x) = (x < 6_000) && (Drought_spec.mai_level x = 2) = (x <= 5_000)
++      && (1 <= Drought_spec.mai_level x) = (x <= 7_500) && (Drought_spec.sown_level sown usual = 2) = (4 * sown <= 3 * usual)
++      && (1 <= Drought_spec.sown_level sown usual) = (4 * sown <= 3 * usual || 20 * sown < 17 * usual)} =
++  Source_meaning.drought_levels x sown usual
++end
+ END
+ "$vox" -w -228 -O3 -c source_contract.ml
+ I="-I vendor -I +unix"
+diff -ru -x b a/native/source/whole/edges.ml b/native/source/whole/edges.ml
+--- a/native/source/whole/edges.ml	2026-12-29 20:01:04
++++ b/native/source/whole/edges.ml	2026-12-29 20:29:09
+@@ -202,5 +202,6 @@
+   sown "one without data in 2032 leaves the season of 2032" (missing ~n:16 15 (fun i -> i = 9) 0) (same 15 full @ [less]);
+   sown "nothing sown in 2028" (missing ~n:16 11 (fun _ -> true) 9) (same 11 full @ [[0; 48; 12; 12]] @ same 4 full);
+   sown "nothing sown in 2024 lowers the usual area" (missing 7 (fun _ -> true) 1) (same 7 [48; 42; 12; 12] @ [[0; 42; 12; 12]; [48; 42; 12; 12]]);
++  sown "80 maps, the most, and nothing sown in the last year" (missing ~n:80 79 (fun _ -> true) 9) (same 79 full @ [[0; 48; 12; 12]]);
+   if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
+   exit (min !bad 1)
+diff -ru -x b a/native/whole/build.sh b/native/whole/build.sh
+--- a/native/whole/build.sh	2026-12-29 20:01:04
++++ b/native/whole/build.sh	2026-12-29 20:29:09
+@@ -40,6 +40,10 @@
+   {u : unit | alike maps j j r c}) @ total) :
+     {u : unit | sown_area maps ground j = 8 * f.kharif_area} =
+   Pixel_laws.kharif_agrees maps ground j m y f full here
++(* The condition of the three laws: the place is outside in both years, or has one of the classes 1 to 13 in both. *)
++let (alike_says @ total) (maps : maps) (j : int) (k : int) (r : int) (c : int) :
++    {u : unit | alike maps j k r c = (let a = code_at maps j r c in let b = code_at maps k r c in (a = 15 && b = 15) || (1 <= a && a <= 13 && 1 <= b && b <= 13))} =
++  alike_def maps j k r c; has_data_def (code_at maps j r c); has_data_def (code_at maps k r c)
+ end
+ END
+ "$vox" -w -228 -O3 -c whole_contract.ml
+diff -ru -x b a/native/whole/edges.ml b/native/whole/edges.ml
+--- a/native/whole/edges.ml	2026-12-29 20:01:04
++++ b/native/whole/edges.ml	2026-12-29 20:32:21
+@@ -45,4 +45,10 @@
+   sown "one without data in 2032 leaves the season of 2032" (fun j i -> if j = 15 && i = 0 then 0 else usual i) (same 15 full @ [less]);
+   sown "nothing sown in 2028" (fun j i -> if j = 11 then 9 else usual i) (same 11 full @ [[0; 24; 4; 4]] @ same 4 full);
+   sown "no common land in any season" (fun j i -> if j = i then 0 else usual i) (same 16 [-1; -1; 0; 4]);
++  sown "80 maps, the most, and nothing sown in the last year" (fun j i -> if j = 79 then 9 else usual i) (same 79 full @ [[0; 24; 4; 4]]);
++  (* 50,000 pixels of the largest area, all with class 8, are 10,000 km2, the most of a year. *)
++  let most = 100_000_000_000_000 in let a = run ~h:2 ~w:25_000 ~years:8 ~area:2_000_000_000 ~value:(fun _ _ -> 8) () in
++  let ok = List.length a.dry.drought = 8 && List.for_all (fun (d : Season_join.drought) -> d.season.sown = 8 * most && d.season.usual = 8 * most) a.dry.drought
++    && List.for_all (fun (c : Pixel_spec.compared) -> c.common = most && c.land_ = most) a.dry.compared in
++  if not ok then incr bad; print_endline (if ok then "right 10,000 km2 of common land" else "WRONG 10,000 km2 of common land");
+   exit (min !bad 1)

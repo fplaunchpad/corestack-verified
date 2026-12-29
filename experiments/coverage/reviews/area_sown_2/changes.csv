@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,code: takes code 14 as data in the year of the season,"no, rejected in whole/build.sh",,,a proof fails
+2,code: works out the season of 2026 and later on the land of 2025,"no, rejected in whole/build.sh",,,a proof fails
+3,code: exchanges the area sown and the usual area,"no, rejected in whole/build.sh",,,a proof fails
+4,code: gives the common land for all land,"no, rejected in whole/build.sh",,,a proof fails
+5,code: takes the weekly classes of the season with the land of whole classes,"no, rejected in whole/build.sh",,,a proof fails
+6,code: looks at seven of the eight years,"no, rejected in whole/build.sh",,,a proof fails
+7,code: gives the common land of the seasons in another order,"no, rejected in source/whole/build.sh",,,a proof fails
+8,code: hands on crops that were refused,"no, rejected in whole/build.sh",,,a proof fails
+9,code: says that a year is too large by the land with data,"no, rejected in source/whole/build.sh",,,a proof fails
+10,"code: gives no crops for exactly eight maps, for the weather","no, rejected in source/whole/build.sh",,,a proof fails
+11,code: refuses exactly eight maps,yes,"any input with eight maps: refused, right: areas",,a refusal need not be right: the contract of whole allows any refusal; whole/random_cases.py finds it
+12,code: gives never before large,"no, rejected in completions/build.sh",,,a proof fails
+13,code: takes the common land without the year of the season,"no, rejected in completions/build.sh",,,a proof fails
+14,code: marks a class with a missing share as certain,"no, rejected in source/season/certain.sh",,,a proof fails
+15,both: class 13 is no data,"no, rejected in source/whole/build.sh",,,a proof fails
+16,both: class 9 counts as kharif,"no, rejected in whole/build.sh",,,a proof fails
+17,both: the usual area is missing when it is 0,"no, rejected in whole/build.sh",,,a proof fails
+18,both: the common land does not ask for data in the year of the season,"no, rejected in whole/build.sh",,,a proof fails
+19,both: all land is that of the first year,"no, rejected in whole/build.sh",,,a proof fails
+20,"both: no areas for a common land of up to 1,000,000 cm2","no, rejected in whole/build.sh",,,a proof fails
+21,both: the eight years are those before the season from 2026 on,"no, rejected in whole/build.sh",,,a proof fails
+22,both: the percent is one of the mean of seven years,"no, rejected in completions/build.sh",,,a proof fails
+23,"both: exactly 5,000 km2 is too large","no, rejected in completions/build.sh",,,a proof fails
+24,both: a usual area of 0 is a certain one,"no, rejected in source/season/certain.sh",,,a proof fails
+25,"both: more than 5,000 km2 is a year that is too large","no, rejected in source/whole/build.sh",,,a proof fails
+26,both: all land is the land with data,"no, rejected in whole/build.sh",,,a proof fails
+27,both: exactly 75 percent is moderate,"no, rejected in source/whole/build.sh",,,a proof fails
+28,both: the sown area is given 8 times in square metres and the usual area not,"no, rejected in whole/build.sh",,,a proof fails
+29,alike: a season from 2033 on has no areas,yes,"17 maps, one pixel of 1 cm2, always class 8: season 2033 has no areas, right 8 and 8",,no test has a season after 2032
+30,alike: a common land of up to 100 cm2 is none,yes,"one pixel of 1 cm2 with class 7 in 8 maps: missing, right 0 and 0",,a limit in the words of the rule; whole/random_cases.py and season/edges find it
+31,"alike: a common land of more than 5,000 km2 has no areas",yes,"25,281 pixels of 2,000,000,000 cm2 with class 8 in 8 maps: missing, right 8 times 5,056.2 km2",,"no test has common land of more than 5,000 km2"
+32,alike: class 13 is no data for the area sown,yes,"one pixel with class 13 in one of 8 maps: missing, right 0 or known",,a class in the words of the rule; source/whole/edges and random_cases.py find it
+33,alike: three crops are not kharif,"no, rejected in whole/build.sh",,,a proof fails
+34,alike: a usual area of 0 counts as a severe sign,"no, rejected in source/season/certain.sh",,,proofs pass; certain_test.ml in certain.sh stops it
+35,"alike: more than 5,000 km2 has no crops and drought",yes,"25,281 pixels as in 31: source/whole refuses drought (zone 7), right: areas",31,"no test of source/whole has land between 5,000 and 10,000 km2"
+36,alike: exactly 85 percent is moderate,"no, rejected in source/season/certain.sh",,,proofs pass; certain_test.ml in certain.sh stops it
+37,alike: pixels from the 401st of a row on are never common,"no, rejected in completions/build.sh",,,proofs pass; completions/edges.ml in build.sh stops it
+38,alike: a season from 2033 on is refused,yes,"17 maps of one pixel, season 16: refused, right a percent",29,no test has a season after 2032
+39,alike: a season without a usual area is certain,"no, rejected in source/season/certain.sh",,,proofs pass; certain_test.ml in certain.sh stops it
+40,alike: the land sown in 2024 is left out of the usual land of a later season than 2032,yes,"17 maps of one pixel with class 8, season 16: usual 700, right 800",29,no test has a season after 2032
