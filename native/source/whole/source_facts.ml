@@ -223,7 +223,8 @@ let rec (index_in @ total) (z : int iarray) (x : Season_spec.weather) (j : {j : 
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
 (* Each number that the drought of year [j] is worked out from, by its place in the weather of the input. Week [w] of a
-   season is standard week 19 + w, which has place 18 + w among the 52 of its year. The sown land is that of July to October. *)
+   season is standard week 19 + w, which has place 18 + w among the 52 of its year. The areas are those
+   of the common land of season [j], sown in July to October. *)
 let (season_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figures) (d : dry)
     (j : {j : int | 0 <= j && j < years_of i.covers
       && figures_right i cm2 f && f.dry === Some d}) (w : {w : int | 0 <= w && w < 25}) :
@@ -240,8 +241,7 @@ let (season_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figure
           && Join_spec.cell z.spi w = (if Join_spec.cell x.spi_known (22 * j + w) = 1
             then Season_spec.milli (Join_spec.cell x.spi (22 * j + w))
              else -1_000_000)))
-        && z.sown = (if kharif s cm2 j < 0 then -1 else 8 * kharif s cm2 j) && z.usual = kharif_sum s cm2 8
-            && 8 <= years_of i.covers} =
+        && z.sown = sown_area s cm2 j && z.usual = usual_area s cm2 j && 8 <= years_of i.covers} =
   let x = i.climate.weather in let s = scene_of i in let m = years_of i.covers in
   figures_right_def i cm2 f; dry_right_def i cm2 d; Season_spec.good_weather_def x m; drought_in d.drought x s cm2 0 m j;
   match drought_at d.drought j with
@@ -251,18 +251,37 @@ let (season_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figure
     is_drought_def d x s cm2 j; is_season_def z x s cm2 j; week_in z.rain x.rain j 25 w; week_in z.normal x.normal j 25 w;
     if w < 22 then begin window_in z.vci x.vci j 22 w; window_in z.mai x.mai j 22 w; index_in z.spi x j 22 w end else ()
 
-(* The usual land is the sum of the eight years from 2017. It is missing when one of them has a pixel without data. *)
-let[@def] eight (a : int) (b : int) (c : int) (d : int) (e : int) (f : int) (g : int) (h : int) =
-  if 0 <= a && 0 <= b && 0 <= c && 0 <= d && 0 <= e && 0 <= f && 0 <= g && 0 <= h then a + b + c + d + e + f + g + h else -1
-let (usual_land @ total) (cm2 : (int -> int) @ total) (s : {s : scene
-      | let ok j = -1 <= kharif s cm2 j && kharif s cm2 j <= 100_000_000_000_000_000 in
-        ok 0 && ok 1 && ok 2 && ok 3 && ok 4 && ok 5 && ok 6 && ok 7}) :
-    {u : unit | let k j = kharif s cm2 j in kharif_sum s cm2 8 = eight (k 0) (k 1) (k 2) (k 3) (k 4) (k 5) (k 6) (k 7)} =
-  let k j : {v : int | v = kharif s cm2 j} = kharif s cm2 j in eight_def (k 0) (k 1) (k 2) (k 3) (k 4) (k 5) (k 6) (k 7);
-  let add (n : {n : int | 0 <= n && n < 8}) : {u : unit | kharif_sum s cm2 (n + 1) = (if kharif_sum s cm2 n < 0
-        || kharif s cm2 n < 0 then -1 else kharif_sum s cm2 n + kharif s cm2 n)} =
-    kharif_sum_def s cm2 (n + 1); Balance_spec.plus_def (kharif_sum s cm2 n) (kharif s cm2 n) in
-  kharif_sum_def s cm2 0; add 0; add 1; add 2; add 3; add 4; add 5; add 6; add 7
+let[@def] rec compared_at (l : Pixel_spec.compared list) (j : int) : Pixel_spec.compared option =
+  match l with [] -> None | a :: rest -> if j = 0 then Some a else compared_at rest (j - 1)
+let rec (compared_in @ total) (l : Pixel_spec.compared list) (s : scene) (cm2 : (int -> int) @ total) (from : {n : int | 0 <= n && n <= 1_000})
+    (m : {m : int | m <= 1_000 && are_compared l s cm2 from m}) (j : {j : int | from <= j && j < m}) :
+    {u : unit | match compared_at l (j - from) with Some a -> is_compared a s cm2 j | None -> false} =
+  are_compared_def l s cm2 from m; compared_at_def l (j - from);
+  match l with [] -> () | _ :: rest -> if j = from then () else compared_in rest s cm2 (from + 1) m j
+
+(* Each season has the area of its common land, all land of its year, and the areas of both sides of the comparison: 8 times the
+   sum over the places compared with a crop in kharif in year [j], and the sum of the same over the eight years. Both are missing
+   exactly when nothing is compared. *)
+let (compared_figure @ total) (i : input) (cm2 : (int -> int) @ total) (f : figures) (d : dry)
+    (j : {j : int | 0 <= j && j < years_of i.covers && figures_right i cm2 f && f.dry === Some d}) :
+    {u : unit | let s = scene_of i in match drought_at d.drought j, compared_at d.compared j with
+      | Some x, Some a ->
+        let z : Drought_spec.season = x.season in
+        let sown k = (let at = Sown_meaning.sown_places s j k in Shared_sums.sum times at cm2) in
+        (let at = Sown_meaning.all_places s j in a.common = Shared_sums.sum times at cm2)
+        && a.land_ = zone_of s cm2 j && 0 <= a.common && a.common <= a.land_ && 0 <= sown j && sown j <= a.common
+        && z.sown = (if a.common = 0 then -1 else 8 * sown j)
+        && z.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 + sown 4 + sown 5 + sown 6 + sown 7)
+      | _ -> false} =
+  let x = i.climate.weather in let s = scene_of i in let m = years_of i.covers in
+  figures_right_def i cm2 f; dry_right_def i cm2 d; Season_spec.good_weather_def x m; drought_in d.drought x s cm2 0 m j;
+  compared_in d.compared s cm2 0 m j; Sown_meaning.common_area s cm2 j; Sown_meaning.eight_years s cm2 j;
+  Sown_meaning.sown_of s cm2 j j; Sown_meaning.sown_of s cm2 j 0; Sown_meaning.sown_of s cm2 j 1; Sown_meaning.sown_of s cm2 j 2;
+  Sown_meaning.sown_of s cm2 j 3; Sown_meaning.sown_of s cm2 j 4; Sown_meaning.sown_of s cm2 j 5; Sown_meaning.sown_of s cm2 j 6;
+  Sown_meaning.sown_of s cm2 j 7; sown_area_def s cm2 j; usual_area_def s cm2 j;
+  match drought_at d.drought j, compared_at d.compared j with
+  | Some d, Some a -> is_drought_def d x s cm2 j; is_season_def d.season x s cm2 j; is_compared_def a s cm2 j
+  | _ -> ()
 
 (* {1 The whole answer} *)
 

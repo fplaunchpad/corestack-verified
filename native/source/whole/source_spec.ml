@@ -104,6 +104,9 @@ let[@def] total (m : Land_spec.measure) (s : scene) (cm2 : (int -> int) @ total)
 
 let[@def] class_ (s : scene) (cm2 : (int -> int) @ total) (j : int) (g : int) = total (Land_spec.Class g) s cm2 j
 
+(* All land of the year, with data or without. *)
+let[@def] zone_of (s : scene) (cm2 : (int -> int) @ total) (j : int) = total Land_spec.Land s cm2 j + class_ s cm2 j 0
+
 (* {1 Crops}  Class 0 is land without data. *)
 
 let[@def] is_year (y : Crops_spec.year) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
@@ -118,24 +121,59 @@ let[@def] rec are_years (ys : Crops_spec.good list) (s : scene) (cm2 : (int -> i
 
 (* {1 Drought} *)
 
-(* Land with a crop in kharif, -1 when a pixel of the year has no data or there is no pixel. *)
-let[@def] kharif (s : scene) (cm2 : (int -> int) @ total) (j : int) =
-  if class_ s cm2 j 0 = 0 && 0 < total Land_spec.Land s cm2 j
-      then class_ s cm2 j 8 + class_ s cm2 j 10 + class_ s cm2 j 11 else -1
+(* The rule in words, with examples: ../AREA_SOWN.md. *)
 
-let[@def] rec kharif_sum (s : scene) (cm2 : (int -> int) @ total) (n : int) =
-  if 0 < n then Balance_spec.plus (kharif_sum s cm2 (n - 1)) (kharif s cm2 (n - 1)) else 0
+(* The pixel has data in each of the first [n] years. *)
+let[@def] rec data_before (s : scene) (n : int) (r : int) (c : int) =
+  if 0 < n then Pixel_spec.has_data (code s (n - 1) r c) && data_before s (n - 1) r c else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-(* The season of year [j], cut out of the weather. The sown land is given 8 times, and the usual
-   land is the sum of 8 years. *)
+(* The common land of season [j] has the pixels with data in each of the eight years from 2017 and in year [j]. *)
+let[@def] is_common (s : scene) (j : int) (r : int) (c : int) = data_before s 8 r c && Pixel_spec.has_data (code s j r c)
+
+(* All of the common land, or the pixels of it that have a crop in kharif in a year. *)
+let[@def] in_part (s : scene) (j : int) (q : Pixel_spec.part) (r : int) (c : int) =
+  is_common s j r c && (match q with Common -> true | Sown k -> Pixel_spec.is_kharif (code s k r c))
+
+let[@def] part_share : Pixel_spec.part -> scene -> int -> (Shared_sums.place -> int) @ total = fun q s j p ->
+  if in_part s j q p.r p.c then 1 else 0
+let[@def] part_area (s : scene) (cm2 : (int -> int) @ total) (j : int) (q : Pixel_spec.part) =
+  let at = part_share q s j in Shared_sums.sum times at cm2
+
+(* The areas of the first [n] years with a crop in kharif, on the common land of season [j]. *)
+let[@def] rec sown_years (s : scene) (cm2 : (int -> int) @ total) (j : int) (n : int) =
+  if 0 < n then sown_years s cm2 j (n - 1) + part_area s cm2 j (Sown (n - 1)) else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The area sown and the usual area of season [j], both given 8 times, because the usual area is the mean of 8 years. Both are
+   missing, -1, when the common land has no area. *)
+let[@def] sown_area (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  if part_area s cm2 j Common <= 0 then -1 else 8 * part_area s cm2 j (Sown j)
+let[@def] usual_area (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  if part_area s cm2 j Common <= 0 then -1 else sown_years s cm2 j 8
+
+(* How much was compared: the area of the common land of a season, and that of all land of the watershed. The
+   common land is part of that land, and what is sown of it is part of the common land. The numbers of a machine wrap around,
+   so that this is said beside the two sums. *)
+let[@def] is_compared (a : Pixel_spec.compared) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
+  a.common = part_area s cm2 j Common && a.land_ = zone_of s cm2 j && 0 <= a.common && a.common <= a.land_
+  && (let sown = part_area s cm2 j (Sown j) in 0 <= sown && sown <= a.common)
+  && (let eight = sown_years s cm2 j 8 in 0 <= eight && eight <= 8 * a.common)
+
+(* The list holds the years from [j] up to and without [m]. *)
+let[@def] rec are_compared (l : Pixel_spec.compared list) (s : scene) (cm2 : (int -> int) @ total) (j : int) (m : int) =
+  match l with
+  | [] -> m <= j
+  | a :: rest -> j < m && is_compared a s cm2 j && are_compared rest s cm2 (j + 1) m
+
+(* The season of year [j], cut out of the weather, with its area sown and its usual area. *)
 let[@def] is_season (z : Drought_spec.season) (x : Season_spec.weather) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
   z.onset = Season_spec.onset_of (Join_spec.cell x.onset j)
   && Iarray.length z.rain = 25 && Iarray.length z.normal = 25 && Iarray.length z.spi = 22
   && Iarray.length z.vci = 22 && Iarray.length z.mai = 22
   && Season_spec.weeks z.rain x.rain j 25 && Season_spec.weeks z.normal x.normal j 25
   && Season_spec.indices z.spi x j 22 && Season_spec.windows z.vci x.vci j 22 && Season_spec.windows z.mai x.mai j 22
-  && z.sown = (if kharif s cm2 j < 0 then -1 else 8 * kharif s cm2 j) && z.usual = kharif_sum s cm2 8
+  && z.sown = sown_area s cm2 j && z.usual = usual_area s cm2 j
 
 let[@def] is_drought (d : Season_join.drought) (x : Season_spec.weather) (s : scene) (cm2 : (int -> int) @ total) (j : int) =
   d.ok && is_season d.season x s cm2 j && Pixel_kernel.same d.labels (Season_spec.labels d.season)
@@ -258,9 +296,6 @@ let[@def] refusal_right (i : input) (f : refusal) =
 
 (* {1 What the figures need}  The finished stages ask this of their input. *)
 
-(* All land of the year, with data or without. *)
-let[@def] zone_of (s : scene) (cm2 : (int -> int) @ total) (j : int) = total Land_spec.Land s cm2 j + class_ s cm2 j 0
-
 let[@def] inside (s : scene) (r : int) (c : int) = Outline_spec.belongs s.grid s.region r c
 let[@def] soil_known (s : scene) (r : int) (c : int) = 0 <= Join_spec.group (under s.soil s.grid r c)
 let[@def] slope_known (s : scene) (r : int) (c : int) = 0 <= Join_spec.slope (gradient s.bins (under s.slope s.grid r c))
@@ -337,6 +372,7 @@ type dry = {
   years : Crops_spec.good list;          (* the areas of each crop year *)
   crops : Crops_spec.figures list;
   drought : Season_join.drought list;    (* with the season that each is worked out from *)
+  compared : Pixel_spec.compared list;   (* for each season the land that its area sown was compared on, and all land *)
 }
 
 type water = {
@@ -359,6 +395,7 @@ let[@def] dry_right (i : input) (cm2 : (int -> int) @ total) (d : dry) =
   let s = scene_of i in let m = years_of i.covers in let x = i.climate.weather in
   Season_spec.good_weather x m && are_years d.years s cm2 0 m
   && Crops_spec.all_right 0 (Crops_spec.largest 0 d.years) d.years d.crops && are_droughts d.drought x s cm2 0 m
+  && are_compared d.compared s cm2 0 m
 
 let[@def] water_right (i : input) (cm2 : (int -> int) @ total) (wet : bool) (w : water) =
   let s = scene_of i in let f = Iarray.length i.climate.et in let rain = i.climate.rain in

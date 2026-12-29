@@ -427,20 +427,37 @@ let (label_says @ total) (g : region) (p : place) (z : result) (f : {f : figures
       Drought_spec.larger_def a b; Drought_spec.larger_def (Drought_spec.larger a b) c;
       Drought_spec.larger_def (Drought_spec.larger (Drought_spec.larger a b) c) e)
 
-(* The land sown in the rains that the class is judged by is an area on the ground: that of single, double and
-   triple crops with one in the rains, for this year and for the first eight. *)
+(* The area sown that a class is judged by and the usual area beside it are areas on the ground of the same places: those of
+   the outline with a class in the maps of 2017 to 2024 and in that of the year 2017 + j. Of these, the area sown has the places
+   with single, double or triple crops with one in the rains in that year, and the usual area those of each of the eight
+   years. The areas of all these places and of all land stand beside the season. *)
 let (sown_says @ total) (g : region) (p : place) (z : result) (f : {f : figures | answers g p z f})
     (j : {j : int | 0 <= j && j < 80 && j < Iarray.length z.seasons}) :
     {u : unit | match f.figures.dry with None -> true
-      | Some d -> (match M.year_at_ d.drought j with None -> false
-        | Some y -> let s = S.scene_of (bare_of g p) in let cm2 = Earth.area (G.frame_of g.covers) in
-          y.season.sown = (if S.kharif s cm2 j < 0 then -1 else 8 * S.kharif s cm2 j) && y.season.usual = S.kharif_sum s cm2 8)} =
-  let s = S.scene_of (bare_of g p) in let cm2 = Earth.area (G.frame_of g.covers) in drought_there g p z f j;
+      | Some d -> (match M.year_at_ d.drought j, Source_facts.compared_at d.compared j with
+        | Some y, Some a -> let s = S.scene_of (bare_of g p) in let cm2 = Earth.area (G.frame_of g.covers) in
+          let sown k = (let at = Sown_meaning.sown_places s j k in Shared_sums.sum S.times at cm2) in
+          (let at = Sown_meaning.all_places s j in a.common = Shared_sums.sum S.times at cm2) && a.land_ = S.zone_of s cm2 j
+          && 0 <= a.common && a.common <= a.land_ && 0 <= sown j && sown j <= a.common
+          && y.season.sown = (if a.common = 0 then -1 else 8 * sown j)
+          && y.season.usual = (if a.common = 0 then -1 else sown 0 + sown 1 + sown 2 + sown 3 + sown 4 + sown 5 + sown 6 + sown 7)
+        | _ -> false)} =
+  let a = filled g p z f.weather in let b = G.bare a in let e = G.frame_of g.covers in
+  let s = S.scene_of (bare_of g p) in let cm2 = Earth.area e in drought_there g p z f j;
+  files_good g p z f; opened g p z f; are_seasons_def g z.seasons; figures_right_def g p z f;
+  G.scene_def a; Grounded_facts.answer_is a f.figures; S.figures_right_def b cm2 f.figures;
   match f.figures.dry with
   | None -> ()
   | Some d ->
-    (match M.year_at_ d.drought j with None -> () | Some y ->
-      S.is_drought_def y f.weather s cm2 j; S.is_season_def y.season f.weather s cm2 j)
+    S.dry_right_def b cm2 d; G.bare_def a; G.with_ground_def a { frame = e; first = 0; cm2 = G.no_area };
+    Source_facts.compared_in d.compared (S.scene_of b) cm2 0 (Iarray.length z.seasons) j;
+    Sown_meaning.common_area s cm2 j; Sown_meaning.eight_years s cm2 j; Sown_meaning.sown_of s cm2 j j;
+    Sown_meaning.sown_of s cm2 j 0; Sown_meaning.sown_of s cm2 j 1; Sown_meaning.sown_of s cm2 j 2; Sown_meaning.sown_of s cm2 j 3;
+    Sown_meaning.sown_of s cm2 j 4; Sown_meaning.sown_of s cm2 j 5; Sown_meaning.sown_of s cm2 j 6; Sown_meaning.sown_of s cm2 j 7;
+    S.sown_area_def s cm2 j; S.usual_area_def s cm2 j;
+    (match M.year_at_ d.drought j, Source_facts.compared_at d.compared j with
+     | Some y, Some a -> S.is_drought_def y f.weather s cm2 j; S.is_season_def y.season f.weather s cm2 j; S.is_compared_def a s cm2 j
+     | _ -> ())
 
 (* {1 Certain classes} *)
 

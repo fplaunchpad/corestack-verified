@@ -65,17 +65,20 @@ def crops(areas): # list of 14-lists
         c=a[7]+a[8]+2*a[9]+3*a[10]
         o+=[s,a[7]+a[9]+a[10],c,c*10000//s if s else -1,s*10000//m if m>0 else -1,c*10000//m if m>0 else -1] if k else [-1]*6
     return o
-def drought(areas,j,W):
+def drought(areas,j,W,land=None):
+    # land: the area sown and the usual area, both 8 times, or -1. Without it they come from the areas of the classes.
     # W: rain[j][52] normal spi known vci mai onset
     def kh(y):
         if y>=len(areas): return None
         a=areas[y]
         if a[13]>0 or sum(a)==0: return None
         return a[7]+a[9]+a[10]
-    base=[kh(y) for y in range(8)]; k=kh(j)
+    if land is None:
+        base=[kh(y) for y in range(8)]; k=kh(j)
+        land=[-1,-1] if None in base or k is None else [k*8,sum(base)]
     lev=0
-    if None not in base and k is not None and sum(base)>0:
-        r=F(k*8,sum(base)); lev=2 if r<=F(3,4) else 1 if r<F(17,20) else 0
+    if land[0]>=0 and land[1]>0:
+        r=F(*land); lev=2 if r<=F(3,4) else 1 if r<F(17,20) else 0
     rain,nor,spi,kn,vci,mai,on=[x[j] for x in W]
     on=on[0] if isinstance(on,list) else on
     onset=None if on<0 or on>43 else max(on,19)

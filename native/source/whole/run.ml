@@ -122,10 +122,12 @@ let print_dry why = function
       f.per_largest] in
     let year (y : Crops_spec.good) = let y : Crops_spec.year = y in numbers i [y.kharif; y.other; y.double; y.triple; y.gap;
       y.zone] in
+    (* The area sown and the usual area, both 8 times, the common land and all land. *)
+    let compared (d : Season_join.drought) (a : Pixel_spec.compared) = numbers i [d.season.sown; d.season.usual; a.common; a.land_] in
     let drought (d : Season_join.drought) = sprintf "{\"onset\":%d,\"labels\":%s,\"windows\":%s,\"spell\":%d}"
       d.season.onset (numbers i d.labels) (numbers i d.windows) d.dry_spell in
-    sprintf "\"ok\":true,\"years\":%s,\"crops\":%s,\"drought\":%s" (numbers year d.years) (numbers figures d.crops)
-      (numbers drought d.drought)
+    sprintf "\"ok\":true,\"years\":%s,\"crops\":%s,\"drought\":%s,\"compared\":%s" (numbers year d.years)
+      (numbers figures d.crops) (numbers drought d.drought) (numbers Fun.id (List.map2 compared d.drought d.compared))
 
 let print_water name why = function
   | None -> sprintf ",\"%s\":{\"ok\":false,\"why\":%S}" name (why_water why)

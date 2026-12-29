@@ -232,6 +232,15 @@ let rec (year_listed @ total) (i : input) (l : lists) (maps : Pixel_spec.maps) (
   Classes_spec.are_droughts_def i l maps ground ds j m; year_at__def ds (k - j);
   match ds with [] -> () | _ :: rest -> if k = j then () else year_listed i l maps ground rest (j + 1) m k
 
+let[@def] rec compared_at (l : Pixel_spec.compared list) (n : int) : Pixel_spec.compared option =
+  match l with [] -> None | a :: rest -> if n = 0 then Some a else compared_at rest (n - 1)
+let rec (compared_listed @ total) (maps : Pixel_spec.maps) (ground : Stages.Zone.areas) (l : Pixel_spec.compared list)
+    (j : {j : int | 0 <= j && j <= 80}) (m : {m : int | m <= 80 && Pixel_spec.are_compared l maps ground j m})
+    (k : {k : int | j <= k && k < m}) :
+    {u : unit | match compared_at l (k - j) with None -> false | Some a -> Pixel_spec.is_compared a maps ground k} =
+  Pixel_spec.are_compared_def l maps ground j m; compared_at_def l (k - j);
+  match l with [] -> () | _ :: rest -> if k = j then () else compared_listed maps ground rest (j + 1) m k
+
 (* The class of the window that starts in week 19 + k of year [j] is that of the exact indices. It is 0 when the rains did not
    set in, or set in later. *)
 let[@def] says_class (i : input) (l : lists) (d : Season_join.drought) (j : int) (k : int) =
@@ -253,6 +262,30 @@ let (drought_of @ total) (i : Classes_spec.input) (f : {f : Classes_spec.figures
       | Some d -> Classes_spec.is_drought i.weather f.lists f.pixels.maps f.pixels.ground d j} =
   Classes_spec.is_answer_def i (Figures f); good_def i.weather; satisfies_def i.weather Years;
   year_listed i.weather f.lists f.pixels.maps f.pixels.ground f.pixels.drought 0 (count i.weather.seasons) j
+
+(* The area sown and the usual area of year [j] are of the common land that stands beside them. They are missing together, and
+   only when that land has no area. None of them is more than the common land, and that is not more than all land. *)
+let (sown_and_compared @ total) (i : Classes_spec.input) (f : {f : Classes_spec.figures | Classes_spec.is_answer i (Figures f)})
+    (j : {j : season_number | j < count i.weather.seasons}) :
+    {u : unit | let maps = f.pixels.maps in let ground = f.pixels.ground in
+      match year_at_ f.pixels.drought j, compared_at f.pixels.compared j with
+      | Some d, Some a -> let sown k = Pixel_spec.part_area maps ground j (Sown k) in
+        a.common = Pixel_spec.part_area maps ground j Common && a.land_ = Pixel_spec.inside maps ground j
+        && 0 <= a.common && a.common <= a.land_ && 0 <= sown j && sown j <= a.common
+        && d.season.sown = (if a.common = 0 then -1 else 8 * sown j)
+        && d.season.usual = (if a.common = 0 then -1
+          else sown 0 + sown 1 + sown 2 + sown 3 + sown 4 + sown 5 + sown 6 + sown 7)
+      | _ -> false} =
+  let maps = f.pixels.maps in let ground = f.pixels.ground in
+  Classes_spec.is_answer_def i (Figures f); good_def i.weather; satisfies_def i.weather Years; drought_of i f j;
+  compared_listed maps ground f.pixels.compared 0 (count i.weather.seasons) j;
+  Pixel_spec.sown_area_def maps ground j; Pixel_spec.usual_area_def maps ground j;
+  let one (n : {n : int | 0 <= n && n < 8}) : {u : unit | Pixel_spec.sown_years maps ground j (n + 1)
+    = Pixel_spec.sown_years maps ground j n + Pixel_spec.part_area maps ground j (Sown n)} = Pixel_spec.sown_years_def maps ground j (n + 1) in
+  Pixel_spec.sown_years_def maps ground j 0; one 0; one 1; one 2; one 3; one 4; one 5; one 6; one 7;
+  match year_at_ f.pixels.drought j, compared_at f.pixels.compared j with
+  | Some d, Some a -> Classes_spec.is_drought_def i.weather f.lists maps ground d j; Pixel_spec.is_compared_def a maps ground j
+  | _ -> ()
 
 let (class_says @ total) (i : Classes_spec.input) (f : {f : Classes_spec.figures | Classes_spec.is_answer i (Figures f)})
     (j : {j : season_number | j < count i.weather.seasons}) (k : window) :

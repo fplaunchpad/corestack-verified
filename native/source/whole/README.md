@@ -54,7 +54,7 @@ native/build/source_whole/edges many                               # more than 1
 
 So the runoff is only given for land with known soil and slope, and for numbers that do not overflow.
 
-**The same in other words.** [source_meaning.ml](source_meaning.ml) says the definitions a second time and proves the two equal: 2^e by its steps, corner and centre, the order of corners, rings and parts, the area of a row, the gradient, each condition on the input, 1 July and the other seasons by months and leap years, the covers of the runoff by class and season, soil groups, and the limits of wetness and drought. [source_facts.ml](source_facts.ml) derives figures from the contract alone, for any year, day, fortnight and week: areas by class number, rain and runoff of the same day, the sums of a fortnight, and which index goes where in the drought.
+**The same in other words.** [source_meaning.ml](source_meaning.ml) says the definitions a second time and proves the two equal: 2^e by its steps, corner and centre, the order of corners, rings and parts, the area of a row, the gradient, each condition on the input, 1 July and the other seasons by months and leap years, the covers of the runoff by class and season, soil groups, and the limits of wetness and drought. [sown_meaning.ml](sown_meaning.ml) says the area sown and the usual area again by the bytes of the maps, with the eight years written out one by one. It also has the laws of the rule: land outside the common land changes no side (`only_common`), a map of a later year changes no season but its own (`other_season`), both sides are missing together and only without common land (`missing_together`), and without a gap the areas are those of whole classes (`without_gap`). [source_facts.ml](source_facts.ml) derives figures from the contract alone, for any year, day, fortnight and week: areas by class number, rain and runoff of the same day, the sums of a fortnight, which index goes where in the drought, and the area sown beside the land that it was compared on (`compared_figure`).
 
 ## What it does not say
 
@@ -66,7 +66,7 @@ So the runoff is only given for land with known soil and slope, and for numbers 
 ## Good to know about the figures
 
 - **Weekly and daily rain are two sources.** Drought uses the weekly rain of `weather`, runoff the daily rain of `climate`. Nothing compares them.
-- **One pixel without data** in one of the first 8 years makes the usual sown land unknown, and so removes the sown land from the drought of all years.
+- **The area sown and the usual area** of a season are areas of the same pixels, its common land: those with data in each of the first 8 years and in the year of the season. The rule and its examples are in [AREA_SOWN.md](../AREA_SOWN.md). `compared` in the answer has the area of the common land and that of all land for each season. The usual area can differ from season to season. There is no least share of land that has to be compared: a season with one pixel of common land has both areas.
 - **Two means.** The runoff is the mean over the land with data. The balance subtracts it from the rain over the whole watershed.
 
 ## Still given
@@ -79,14 +79,14 @@ So the runoff is only given for land with known soil and slope, and for numbers 
 
 ## Tests
 
-- **Chintamani.** All 1,283,526 figures equal those of the finished pipeline: 6,156 of crops, 50,274 of drought, 746,928 days of runoff and 480,168 numbers of the balance.
+- **Chintamani.** All 1,283,526 figures equal those of the finished pipeline: 6,156 of crops, 50,274 of drought, 746,928 days of runoff and 480,168 numbers of the balance. No pixel is without data there, so the common land is all land in each season.
 - **Published layer.** The weekly drought classes differ in 25 of 21,619 weeks. These are the 25 of [native/web](../../web/README.md), which explains 13 of them, and not the other 12. The sown land differs by 0.36 points in the median and 4.99 at most, because the project counts whole cells of 500 m.
-- **Made-up input.** 3,000 inputs with 10,339,339 figures, none different. They have holes, several and overlapping parts, corners and cell lines on centres, pixels beyond the maps, missing data, 1 to 9 years, and grids of soil and slope that end too early. The pixels are counted in fractions in Python, and the figures come from `join/second.py`. The reasons are compared too: 382 have no area for a row, 405 no crops and 740 no water. The weeks of drought are 264,973 of class 0, 96,980 of class 1, 120,687 of class 2 and 15,285 of class 3.
+- **Made-up input.** 3,000 inputs with 10,419,007 figures, none different. In 5,930 seasons the common land is a part of the land and not all of it. They have holes, several and overlapping parts, corners and cell lines on centres, pixels beyond the maps, missing data, 1 to 9 years, and grids of soil and slope that end too early. The pixels are counted in fractions in Python, and the figures come from `join/second.py`, with the area sown from `../../whole/area_sown.py`. The reasons are compared too: 382 have no area for a row, 405 no crops and 740 no water. The weeks of drought are 264,973 of class 0, 91,228 of class 1, 120,070 of class 2 and 21,654 of class 3.
 - **Data for Vox.** The 6,060 retentions of the table that a class uses are those of the second program, and `prepare.py` keeps a soil cell without a code as missing.
-- **Edge cases.** 69, and one with 1,053,117 kinds of land.
-- **Planted mistakes.** Vox rejects 137 of 137, each with a counterexample, and `breaks.py` prints the law that fails. In 15 of them a finished stage has the mistake too, in its definition and its code. Fourteen more are in code or data that no proof speaks of: a program that stops or never ends, the reading of the files, the table and the soil map. The tests find all fourteen.
+- **Edge cases.** 76, and one with 1,053,117 kinds of land.
+- **Planted mistakes.** Vox rejects 152 of 152, each with a counterexample, and `breaks.py` prints the law that fails. 19 are in the rule of the area sown. In 19 of all a finished stage has the mistake too, in its definition and its code. Fourteen more are in code or data that no proof speaks of: a program that stops or never ends, the reading of the files, the table and the soil map. The tests find all fourteen.
 - **Not found by a test:** a runner that takes every index of rain as known. No index of Chintamani is unknown.
 
 ## Size
 
-Lines without comments, by `experiments/reuse/count.py`, with [shared_whole.ml](../shared_whole.ml): 447 of definition, 744 of law and 474 of code. The sums over pixels are in [shared_sums.ml](../shared_sums.ml), which `grounded` uses too, with 41 of definition and 131 of law. Of the last, 89 are laws of `source_meaning.ml` that name the place where a condition fails. The second descriptions and the laws of single figures are about 550 of the 1,665. By reading, about 500 only join proved parts. The finished folders are unchanged.
+Lines without comments, by `experiments/reuse/count.py`, with [shared_whole.ml](../shared_whole.ml): 458 of definition, 1,065 of law and 475 of code. The sums over pixels are in [shared_sums.ml](../shared_sums.ml), which `grounded` uses too, with 41 of definition and 131 of law. Of the last, 89 are laws of `source_meaning.ml` that name the place where a condition fails. The second descriptions and the laws of single figures are about 760 of the 1,998. By reading, about 630 only join proved parts. The finished folders are unchanged.

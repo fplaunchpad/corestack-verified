@@ -1,1 +1,1 @@
-parts shared_whole shared_sums source_spec source_laws source_layers source_kernel source_meaning source_facts
+parts shared_whole shared_sums source_spec source_laws source_layers source_kernel source_meaning sown_meaning source_facts

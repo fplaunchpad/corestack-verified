@@ -63,13 +63,13 @@ let[@def] lacks (i : input) (l : no_land) =
 
 (* {1 The answer} *)
 
-(* Year [j]: the numbers of its season are exact, its sown and usual land are those of the pixels, both given 8 times,
+(* Year [j]: the numbers of its season are exact, its area sown and its usual area are those of the common land of the season
+   by the rule of ../AREA_SOWN.md, both given 8 times,
    and the labels of the weeks, the classes of the windows and the longest dry spell are those of [Drought_spec]. *)
 let[@def] is_drought (i : Weather_spec.input) (l : lists) (maps : Pixel_spec.maps) (ground : Stages.Zone.areas)
   (d : Season_join.drought) (j : int) =
   Shared_season.is_exact i l j d.season
-  && d.season.sown = (if Pixel_spec.kharif maps ground j < 0 then -1 else 8 * Pixel_spec.kharif maps ground j)
-  && d.season.usual = Pixel_spec.kharif_sum maps ground 8
+  && d.season.sown = Pixel_spec.sown_area maps ground j && d.season.usual = Pixel_spec.usual_area maps ground j
   && Pixel_kernel.same d.labels (Season_spec.labels d.season) && Pixel_kernel.same d.windows (Season_spec.classes d.season)
   && d.dry_spell = Season_spec.spell d.season
 
@@ -101,3 +101,4 @@ let[@def] is_answer (i : input) (a : answer) =
       (count i.weather.seasons)
     && Crops_spec.all_right 0 (Crops_spec.largest 0 f.pixels.crops.of_years) f.pixels.crops.of_years f.pixels.crops.figures
     && are_droughts i.weather f.lists f.pixels.maps f.pixels.ground f.pixels.drought 0 (count i.weather.seasons)
+    && Pixel_spec.are_compared f.pixels.compared f.pixels.maps f.pixels.ground 0 (count i.weather.seasons)

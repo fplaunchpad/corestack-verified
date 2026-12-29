@@ -5,7 +5,7 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 ## Run
 
     ./build.sh                                          # proofs, run and edges, 55 s on a busy machine
-    ../../build/source_season/edges                     # 124 known answers, 10 s; with `sizes` 126, up to 100,000 pixels, 45 s
+    ../../build/source_season/edges                     # 128 known answers, 10 s; with `sizes` 130, up to 100,000 pixels, 45 s
     ../../../.tools/venv/bin/python prepare.py          # the inputs of Chintamani
     ../../../.tools/venv/bin/python compare.py
     ../../../.tools/venv/bin/python test.py             # 800 made-up inputs, 50 s with two processes
@@ -49,8 +49,8 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - That the images and the rain lie at the place that is stated, or are of the years that are stated. No number shows it. A wrong place is refused only when the outline is then outside, or a rain cell is missing.
 - That the program ends. It can stop, and an endless loop is not excluded either.
 - Why a class is 0. It can mean no drought, a week before the onset, an onset that is missing or after week 43, missing rain, NDVI or evapotranspiration, or an SPI that is not decided. The numbers beside it tell which.
-- That one pixel of 10 m without data in any of the first eight years takes the usual land from all seasons. Then sown land counts as normal in each season, and no week can be severe.
-- That a class of 2017 is known in 2017. The usual land is the mean of the first eight years, so it uses maps of later years.
+- That enough land was compared. The area sown and the usual area of a season are those of its common land, the pixels with data in each of the first eight years and in the year of the season ([AREA_SOWN.md](../AREA_SOWN.md)). `compared` in the answer has the area of the common land and of all land for each season (`sown_and_compared`). There is no least share. Without common land both areas are missing and count as normal, and then no week can be severe.
+- That a class of 2017 is known in 2017. The usual area is the mean of the first eight years, so it uses maps of later years.
 - What a straight side is. The sides are straight on the plane of the images, and for the maps of 10 m they are straight in degrees. In Chintamani no pixel differs: the longest side is 0.038 degrees. For made-up squares of one degree at 13 north 216 of 53,951 and 220 of 56,007 pixels differ, and for one of 0.1 degrees none.
 - What rounding does to rain. Rain is in whole micrometres, and dry and scanty weeks are found from those.
 - What to do with an outline that has no centre of a 500 m pixel. It is refused. All 114 watersheds have one.
@@ -65,8 +65,8 @@ One contract starts at an outline, the images of 500 m and the rain of each day,
 - `test.py`: `second.py` works out the pixels and cells again in exact fractions. No difference, and all twelve reasons for a refusal occur.
 - `certain_test.ml`: 1,500 made-up seasons, where each gap is filled with a number for every level, and rain and normal rain with their extremes. No difference. `certain_breaks.py` plants 17 mistakes in `certain.ml`, and Vox rejects all.
 - `edges.ml`: input on each limit of good input, and years on each limit between the classes. Only it looks at the largest sizes, at rain of 2 m, at the codes of evapotranspiration and at `Large` with exactly 10,000 km2.
-- `breaks.py`: 39 mistakes in the code alone, 69 in definition and code and 10 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 69, 42 are rejected by the proofs and 27 are found by the known answers or by the second program. For `joined.ml` there are 17, of which 14 are rejected by the proofs and 3 are found by `joined_test.py`. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
+- `breaks.py`: 39 mistakes in the code alone, 72 in definition and code and 11 in reading and printing. All are found. Of the 39, 36 are rejected by Vox, and three that stop the program are found by tests. Of the 72, 45 are rejected by the proofs and 27 are found by the known answers or by the second program. For `joined.ml` there are 17, of which 14 are rejected by the proofs and 3 are found by `joined_test.py`. These are the limits of good input, the constants of the projection, and what `Weather_spec` alone says.
 
 ## Size
 
-`certain.ml` has 41 lines of definition, 106 of law and 18 of proved code. Without it, counted by `experiments/reuse/count.py`: 288 lines of definition, 332 of law and 210 of proved code, and 91 that are not proved. All of the proved lines are glue between finished parts except the 163 of `cells_*`.
+`certain.ml` has 41 lines of definition, 106 of law and 18 of proved code. Without it, counted by `experiments/reuse/count.py`: 290 lines of definition, 359 of law and 210 of proved code, and 91 that are not proved. All of the proved lines are glue between finished parts except the 163 of `cells_*`.

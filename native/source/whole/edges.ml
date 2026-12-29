@@ -177,5 +177,25 @@ let () =
    | Figures { dry = Some { drought; _ }; _ } -> say "each drought is marked as worked out"
        (List.length drought = 9 && List.for_all (fun (d : Season_join.drought) -> d.ok) drought) "9"
    | _ -> say "each drought is marked as worked out" false "none");
+  (* The area sown and the usual area, the common land and all land, in square metres and both sides 8 times. Of the 12 pixels
+     inside, 3 have class 8 and 3 have class 10 in each year. Byte 9 of a map is one of class 8. *)
+  let sown name covers want =
+    match run ~covers () with
+    | Figures { dry = Some d; _ } ->
+      let got = List.map2 (fun (d : Season_join.drought) (a : Pixel_spec.compared) ->
+        [d.season.sown; d.season.usual; a.common; a.land_]) d.drought d.compared in
+      let show l = String.concat " " (List.map string_of_int l) in
+      say name (got = List.map (List.map (fun v -> if v < 0 then v else v * 1_000_000)) want) (String.concat ", " (List.map show got))
+    | _ -> say name false "none" in
+  let missing j which value = List.mapi (fun k (t : cover) -> if k <> j then t else { t with raster = { t.raster with bytes =
+    String.mapi (fun i c -> if which i then Char.chr value else c) t.raster.bytes } }) (years 9) in
+  let same n v = List.init n (fun _ -> v) in
+  sown "sown land without a gap" (years 9) (same 9 [48; 48; 12; 12]);
+  sown "a pixel without data in 2019 leaves both sides of all seasons" (missing 2 (fun i -> i = 9) 255) (same 9 [40; 40; 11; 12]);
+  sown "one without data in 2025 leaves both sides of 2025" (missing 8 (fun i -> i = 9) 14) (same 8 [48; 48; 12; 12] @ [[40; 40; 11; 12]]);
+  sown "a pixel without data in 2025 outside the outline" (missing 8 (fun i -> i = 0) 0) (same 9 [48; 48; 12; 12]);
+  sown "no common land" (missing 0 (fun _ -> true) 0) (same 9 [-1; -1; 0; 12]);
+  sown "nothing sown in 2025" (missing 8 (fun _ -> true) 13) (same 8 [48; 48; 12; 12] @ [[0; 48; 12; 12]]);
+  sown "nothing sown in 2024 lowers the usual area" (missing 7 (fun _ -> true) 1) (same 7 [48; 42; 12; 12] @ [[0; 42; 12; 12]; [48; 42; 12; 12]]);
   if Array.length Sys.argv > 1 then check "a million kinds of land" (many ()) (dry "kinds");
   exit (min !bad 1)

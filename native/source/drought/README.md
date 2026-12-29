@@ -45,7 +45,7 @@ In Chintamani no index is missing: all 22,572 windows and all 25,650 weeks are c
 
 | Missing in every season | When it occurs | Certain windows | Certain weeks | Milder class: windows | weeks |
 |---|---|---|---|---|---|
-| share of sown land | one map pixel of 10 m without data in the first eight years | 22,205 | 24,314 | 36 | 129 |
+| share of sown land | no map pixel has data in all the years compared, or nothing is usual | 22,205 | 24,314 | 36 | 129 |
 | VCI and MAI | a watershed without cropland | 22,163 | 24,155 | 344 | 1,277 |
 | SPI | open for every window | 4,315 | 5,048 | 125 | 371 |
 
@@ -61,7 +61,7 @@ Without the share, class 1 is never certain and class 2 only where VCI and MAI a
 | `least_says` | `least_known` is the number of a pixel of the watershed, and none has less. |
 | `maps_say` | Map *j* of the cropland is map *j* of the crops, with the same bytes and the year 2017 + *j*. The centre of each of its pixels is one place for both, though the two stages have other units. |
 | `ground_says` | Each map pixel of the outline weighs the area of native/ground for its row, from the grid that every map has. It is from 1 to 2 · 10^9 cm², and is the number that Lean speaks of. |
-| `sown_says` | The land sown in the rains that a class is judged by is the sum of these areas, for the year and for the first eight years. |
+| `sown_says` | The area sown that a class is judged by and the usual area beside it are sums of these areas over the same map pixels: those with a class in each map of 2017 to 2024 and in that of the year. The area of these pixels and of all land stands beside each season ([AREA_SOWN.md](../AREA_SOWN.md)). |
 | `onset_says` | The week that the classes of a year read is the one that native/onset defines for that year. Its day, mark and numbers of pixels are in the answer at that year. |
 | `cells_say` | The rain cells of the onset are those of the indices, in the same order. |
 | `rain_says` | Both records of rain have the same number in each cell on each day from 7 May to 26 August, in each year from 1981 that the indices read. |
@@ -94,7 +94,7 @@ Every refusal names something that does not hold. `refusal_says` says each reaso
 
 - **Chintamani**, `compare.py`, 114 watersheds and nine seasons. Against the run of `../season`, where the cropland, the onset and the ground areas are given: none of 25,650 weekly labels and 22,572 windows is another, and none of the 6,156 figures of crops, 746,928 of runoff and 480,168 of balance. The lists of cropland (4,843 pixels) and rain cells and all 1,026 weeks of onset are those of `reference/inputs/drought.py`. All marks are `Rain`.
 - **Older results**: 12 labels and 3 windows differ from the finished pipeline, as in `../season`, for the SPI of the mean rain. Of 21,619 published weeks 21,582 have the class here.
-- **Made-up input**, `test.py`: the second programs of cropland, ground areas, season, onset, indices and join, one after the other. 1,603 inputs: 606 answered with 3,673,140 numbers, 997 refused for 29 reasons, 25 of them for a row without an area, no difference. All three marks and all four classes occur, and of 128,550 weeks 26,390 are not certain. In a third of the places the pixels of the images are oblong, and two inputs have one record of images and other maps. No window of the SPI is left open.
+- **Made-up input**, `test.py`: the second programs of cropland, ground areas, season, area sown, onset, indices and join, one after the other. 1,603 inputs: 606 answered with 3,678,282 numbers, 997 refused for 29 reasons, 25 of them for a row without an area, no difference. All three marks and all four classes occur, and of 128,550 weeks 21,233 are not certain. In 1,266 seasons the common land is a part of the land and not all of it. In a third of the places the pixels of the images are oblong, and two inputs have one record of images and other maps. No window of the SPI is left open.
 - **Planted mistakes**, `breaks.py`: all 93 are found.
   - `code`, in the proved code alone: 27. Vox rejects 24, and three make the program stop, which the tests find.
   - `both`, in the definition, with the code where it says the same: 50. The proofs reject all, among them those that exchange an image, a setting or a file for another of the same kind, that move the place of the images, or that ask for another first year.
@@ -102,4 +102,4 @@ Every refusal names something that does not hold. `refusal_says` says each reaso
 
 ## Size
 
-By `experiments/reuse/count.py`: 193 lines of definition, 556 of law and 184 of proved code, 61 not proved and 434 of test. Of the 933 proved lines about 70 are new content, for pixels without data and the least number of map pixels. The other nine in ten are glue: no line of them works out a figure that a stage does not have. The certain classes are in `../season/certain.ml`: 41 lines of definition, 106 of law and 18 of proved code.
+By `experiments/reuse/count.py`: 193 lines of definition, 571 of law and 184 of proved code, 61 not proved and 434 of test. Of the 948 proved lines about 70 are new content, for pixels without data and the least number of map pixels. The other nine in ten are glue: no line of them works out a figure that a stage does not have. The certain classes are in `../season/certain.ml`: 41 lines of definition, 106 of law and 18 of proved code.

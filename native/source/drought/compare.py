@@ -44,10 +44,10 @@ import json; test = load('drought_test', Path(__file__).resolve().parent / 'test
 def without(what):
     windows = weeks = other_windows = other_weeks = 0
     for o in new.values():
-        o = json.loads(json.dumps(o)); kharif = [c[1] for c in o['crops']]; n = 22 * len(o['drought'])
+        o = json.loads(json.dumps(o)); n = 22 * len(o['drought'])
         for k in what: o[k] = [{'spi_known': 0}.get(k, -1)] * n if k != 'land' else None
         for j, d in enumerate(o['drought']):
-            e = dict(d, sown=-1, usual=-1) if 'land' in what else dict(d, sown=8 * kharif[j], usual=sum(kharif[:8]));
+            e = dict(d, sown=-1, usual=-1) if 'land' in what else dict(d, sown=o['compared'][j][0], usual=o['compared'][j][1]);
             e['windows'], e['labels'] = test.classes(o, j, e); a, b = test.sure(o, j, e)
             windows += sum(a); weeks += sum(b); other_windows += sum(x != y for x, y in zip(d['windows'], e['windows'])); other_weeks += sum(x != y for x, y in zip(d['labels'], e['labels']))
     return windows, weeks, other_windows, other_weeks

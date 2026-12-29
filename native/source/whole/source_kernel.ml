@@ -201,8 +201,9 @@ let dry (i : input) (cm2 : (int -> int) @ total)
     let c = Pixel_kernel.crops maps ground areas in
     let d = Pixel_kernel.droughts maps ground x areas 0 in
     if c.accepted && d.known then begin
-      let o = { years = c.of_years; crops = c.figures; drought = d.years } in
+      let o = { years = c.of_years; crops = c.figures; drought = d.years; compared = d.compared } in
       ghost_ (Season_spec.good_weather_def x m; years_same cm2 h c.of_years 0 m; droughts_same cm2 h x d.years 0 m;
+        compared_same cm2 h d.compared 0 m;
         dry_right_def i cm2 o);
       Given o
     end else wrong ()

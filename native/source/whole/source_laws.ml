@@ -23,6 +23,9 @@ let[@def] fits (s : scene) (w : Outline_answer.window) = Outline_answer.window_r
 let rec (nothing @ total) (a : int) : {u : unit | Arith.times 0 a = 0} = Arith.times_def 0 a; if 0 < a then nothing
     (a - 1) else ()
 [@@decreases let a : int = a in if 0 < a then a else 0]
+let rec (once @ total) (a : int) : {u : unit | Arith.times 1 a = (if 0 < a then a else 0)} =
+  Arith.times_def 1 a; if 0 < a then once (a - 1) else ()
+[@@decreases let a : int = a in if 0 < a then a else 0]
 
 (* The sum over all pixels is that over any rows and columns with every pixel of the outline. *)
 let (total_window @ total) (m : Land_spec.measure) (s : scene) (cm2 : (int -> int) @ total) (j : int) (row : Shared_sums.far)
@@ -231,10 +234,8 @@ let (land_held @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed
 
 let (year_same @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
     (j : {j : year | j < Iarray.length h.pixels.maps}) (y : Crops_spec.year) :
-    {u : unit | Pixel_spec.is_year y h.pixels.maps h.pixels.ground j = is_year y h.scene cm2 j
-      && Pixel_spec.kharif h.pixels.maps h.pixels.ground j = kharif h.scene cm2 j} =
+    {u : unit | Pixel_spec.is_year y h.pixels.maps h.pixels.ground j = is_year y h.scene cm2 j} =
   Pixel_spec.is_year_def y h.pixels.maps h.pixels.ground j; is_year_def y h.scene cm2 j; inside_same cm2 h j;
-  Pixel_spec.kharif_def h.pixels.maps h.pixels.ground j; kharif_def h.scene cm2 j;
   class_same cm2 h j 0; class_same cm2 h j 8; class_same cm2 h j 9; class_same cm2 h j 10; class_same cm2 h j 11;
   Land_laws.code_of_def 0; Land_laws.code_of_def 8; Land_laws.code_of_def 9; Land_laws.code_of_def 10; Land_laws.code_of_def 11
 
@@ -246,19 +247,116 @@ let rec (years_same @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | we
   match ys with [] -> () | y :: rest -> if j < m then begin year_same cm2 h j y; (if j + 1 < 1_000_000 then
     years_same cm2 h rest (j + 1) m else ()) end else ()
 
-let rec (kharif_sums @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
-    (n : {n : year | n <= Iarray.length h.pixels.maps}) :
-    {u : unit | Pixel_spec.kharif_sum h.pixels.maps h.pixels.ground n = kharif_sum h.scene cm2 n} =
-  Pixel_spec.kharif_sum_def h.pixels.maps h.pixels.ground n; kharif_sum_def h.scene cm2 n;
+(* A pixel of the arrays has the code of its place in each year, also in a year without a map. *)
+let (code_same @ total) (h : is_held) (k : {k : year | k < 1_000}) (i : {i : int | 0 <= i && i < h.window.height}) (c : int) :
+    {u : unit | Iarray.length (Pixel_spec.line h.pixels.maps k i) = (if k < Iarray.length h.pixels.maps then h.window.width else 0)
+      && (c < 0 || h.window.width <= c || Pixel_spec.code_at h.pixels.maps k i c = code h.scene k (h.window.row + i) (h.window.col + c))} =
+  let s = h.scene in let w = h.window in let x = h.pixels in let r = w.row + i in
+  is_held_def h; pixels_held_def s w x; fits_def s w; Outline_answer.window_right_def s.grid s.region w;
+  Pixel_spec.code_at_def x.maps k i c; Pixel_spec.line_def x.maps k i; Pixel_spec.no_row_is c; code_def s k r (w.col + c);
+  map_at s w s.covers x.maps 0 k; Outline_map.item_def x.maps k;
+  match cover_of s.covers k with
+  | None -> ()
+  | Some t ->
+    let z : Zone.rows = Iarray.Refined.get x.maps k in
+    map_held_def s w t z; Outline_map.row_is s.grid s.region t.raster z w.row w.col w.width 0 i; Outline_map.item_def z i;
+    let a : Zone.row = Iarray.Refined.get z i in
+    if 0 <= c && c < w.width then Outline_map.cell_is s.grid s.region t.raster a r w.col 0 c else ()
+
+let rec (data_same @ total) (h : is_held) (i : {i : int | 0 <= i && i < h.window.height}) (c : {c : int | 0 <= c && c < h.window.width})
+    (n : {n : int | 0 <= n && n <= 8}) :
+    {u : unit | Pixel_spec.data_before h.pixels.maps n i c = data_before h.scene n (h.window.row + i) (h.window.col + c)} =
+  Pixel_spec.data_before_def h.pixels.maps n i c; data_before_def h.scene n (h.window.row + i) (h.window.col + c);
+  if n = 0 then () else begin code_same h (n - 1) i c; data_same h i c (n - 1) end
+[@@decreases let n : int = n in n]
+
+let[@def] of_year (q : Pixel_spec.part) = match q with Common -> true | Sown k -> 0 <= k && k < 1_000
+type part = {q : Pixel_spec.part | of_year q}
+
+let (in_part_same @ total) (h : is_held) (j : {j : year | j < 1_000}) (q : part) (i : {i : int | 0 <= i && i < h.window.height})
+    (c : {c : int | 0 <= c && c < h.window.width}) :
+    {u : unit | Pixel_spec.in_part h.pixels.maps j q i c = in_part h.scene j q (h.window.row + i) (h.window.col + c)} =
+  let r = h.window.row + i in let k = h.window.col + c in
+  Pixel_spec.in_part_def h.pixels.maps j q i c; in_part_def h.scene j q r k; Pixel_spec.is_common_def h.pixels.maps j i c;
+  is_common_def h.scene j r k; data_same h i c 8; code_same h j i c; of_year_def q;
+  match q with Common -> () | Sown y -> code_same h y i c
+
+let rec (part_row @ total) (cm2 : (int -> int) @ total) (h : is_held) (j : {j : year | j < 1_000}) (q : part)
+    (i : {i : int | 0 <= i && i < h.window.height && 0 <= cm2 (h.window.row + i)}) (n : {n : int | 0 <= n && n <= h.window.width && n <= 40_000}) :
+    {u : unit | Pixel_spec.row_part h.pixels.maps j q i (cm2 (h.window.row + i)) n
+      = (let at = part_share q h.scene j in Shared_sums.along times at cm2 (h.window.row + i) h.window.col n)} =
+  let r = h.window.row + i in let at = part_share q h.scene j in
+  Pixel_spec.row_part_def h.pixels.maps j q i (cm2 r) n; Shared_sums.along_def times at cm2 r h.window.col n;
   if n = 0 then () else begin
-    kharif_sums cm2 h (n - 1); year_same cm2 h (n - 1) { kharif = 0; other = 0; double = 0; triple = 0; gap = 0; zone = 0 }
+    let p : Shared_sums.place = { r; c = h.window.col + (n - 1) } in
+    Shared_sums.value_def times at cm2 p; part_share_def q h.scene j p; times_def (at p) (cm2 r); nothing (cm2 r); once (cm2 r);
+    in_part_same h j q i (n - 1); part_row cm2 h j q i (n - 1)
   end
 [@@decreases let n : int = n in n]
+
+let rec (part_rows @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
+    (j : {j : year | j < 1_000 && j < Iarray.length h.pixels.maps}) (q : part) (n : {n : int | 0 <= n && n <= h.window.height && n <= 40_000}) :
+    {u : unit | Pixel_spec.rows_part h.pixels.maps h.pixels.ground j q n
+      = (let at = part_share q h.scene j in Shared_sums.over times at cm2 h.window.row n h.window.col h.window.width)} =
+  let at = part_share q h.scene j in
+  Pixel_spec.rows_part_def h.pixels.maps h.pixels.ground j q n; Shared_sums.over_def times at cm2 h.window.row n h.window.col h.window.width;
+  weighed_def cm2 h; is_held_def h; pixels_held_def h.scene h.window h.pixels; fits_def h.scene h.window;
+  Outline_answer.window_right_def h.scene.grid h.scene.region h.window;
+  if n = 0 then () else begin
+    let i = n - 1 in
+    part_rows cm2 h j q i; code_same h j i 0; area_at cm2 h.pixels.ground h.window.row h.window.height i; Zone.area_at_range h.pixels.ground i;
+    part_row cm2 h j q i h.window.width
+  end
+[@@decreases let n : int = n in n]
+
+(* The area of a part of the common land over all pixels of the plane is the one that the arrays give. *)
+let (part_same @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
+    (j : {j : year | j < 1_000 && j < Iarray.length h.pixels.maps}) (q : part) :
+    {u : unit | Pixel_spec.part_area h.pixels.maps h.pixels.ground j q = part_area h.scene cm2 j q} =
+  let s = h.scene in let w = h.window in let x = h.pixels in let at = part_share q s j in
+  is_held_def h; pixels_held_def s w x; fits_def s w; Outline_answer.window_right_def s.grid s.region w;
+  Pixel_spec.part_area_def x.maps x.ground j q; part_area_def s cm2 j q; Pixel_spec.height_def x.maps j;
+  map_at s w s.covers x.maps 0 j; Outline_map.item_def x.maps j;
+  let z : Zone.rows = Iarray.Refined.get x.maps j in
+  (match cover_of s.covers j with Some t -> map_held_def s w t z | None -> ());
+  let (none @ total) (r : int) (c : {c : int | Shared_sums.out w.row w.height w.col w.width r c}) :
+      {u : unit | Shared_sums.value times at cm2 { r; c } = 0} =
+    Shared_sums.out_def w.row w.height w.col w.width r c; Outline_window.exact s.grid s.region w r c; Outline_answer.has_def w r c;
+    Shared_sums.value_def times at cm2 { r; c }; times_def (at { r; c }) (cm2 r); nothing (cm2 r); part_share_def q s j { r; c };
+    in_part_def s j q r c; is_common_def s j r c; code_def s j r c; Pixel_spec.has_data_def (code s j r c);
+    match cover_of s.covers j with
+    | Some t -> Zone.meaning_def (Outline_spec.belongs s.grid s.region r c) (Outline_map.value_at t.raster r c)
+    | None -> () in
+  Shared_sums.window times at cm2 w.row w.height w.col w.width none; part_rows cm2 h j q w.height
+
+let rec (years_sown @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
+    (j : {j : year | j < 1_000 && j < Iarray.length h.pixels.maps}) (n : {n : int | 0 <= n && n <= 8}) :
+    {u : unit | Pixel_spec.sown_years h.pixels.maps h.pixels.ground j n = sown_years h.scene cm2 j n} =
+  Pixel_spec.sown_years_def h.pixels.maps h.pixels.ground j n; sown_years_def h.scene cm2 j n;
+  if n = 0 then () else begin let q : Pixel_spec.part = Sown (n - 1) in of_year_def q; part_same cm2 h j q; years_sown cm2 h j (n - 1) end
+[@@decreases let n : int = n in n]
+
+let (land_same @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h})
+    (j : {j : year | j < 1_000 && j < Iarray.length h.pixels.maps}) (a : Pixel_spec.compared) :
+    {u : unit | Pixel_spec.sown_area h.pixels.maps h.pixels.ground j = sown_area h.scene cm2 j
+      && Pixel_spec.usual_area h.pixels.maps h.pixels.ground j = usual_area h.scene cm2 j
+      && Pixel_spec.is_compared a h.pixels.maps h.pixels.ground j = is_compared a h.scene cm2 j} =
+  let maps = h.pixels.maps in let ground = h.pixels.ground in
+  Pixel_spec.sown_area_def maps ground j; sown_area_def h.scene cm2 j; Pixel_spec.usual_area_def maps ground j; usual_area_def h.scene cm2 j;
+  Pixel_spec.is_compared_def a maps ground j; is_compared_def a h.scene cm2 j; zone_of_def h.scene cm2 j; inside_same cm2 h j;
+  let c : Pixel_spec.part = Common in let q : Pixel_spec.part = Sown j in of_year_def c; of_year_def q;
+  part_same cm2 h j c; part_same cm2 h j q; years_sown cm2 h j 8
+
+let rec (compared_same @ total) (cm2 : (int -> int) @ total) (h : {h : is_held | weighed cm2 h}) (l : Pixel_spec.compared list)
+    (j : year) (m : {m : year | m <= 1_000 && m = Iarray.length h.pixels.maps
+      && Pixel_spec.are_compared l h.pixels.maps h.pixels.ground j m}) : {u : unit | are_compared l h.scene cm2 j m} =
+  Pixel_spec.are_compared_def l h.pixels.maps h.pixels.ground j m; are_compared_def l h.scene cm2 j m;
+  match l with [] -> () | a :: rest -> land_same cm2 h j a; if j + 1 < 1_000_000 then compared_same cm2 h rest (j + 1) m else ()
 
 let rec (droughts_same @ total) (cm2 : (int -> int) @ total)
     (h : {h : is_held | weighed cm2 h && 8 <= Iarray.length h.pixels.maps}) (x : Season_spec.weather)
   (ds : Season_join.drought list)
-    (j : year) (m : {m : year | m = Iarray.length h.pixels.maps
+    (j : year) (m : {m : year | m <= 1_000 && m = Iarray.length h.pixels.maps
       && Pixel_kernel.are_droughts ds x h.pixels.maps h.pixels.ground j m}) :
     {u : unit | are_droughts ds x h.scene cm2 j m} =
   Pixel_kernel.are_droughts_def ds x h.pixels.maps h.pixels.ground j m; are_droughts_def ds x h.scene cm2 j m;
@@ -267,7 +365,7 @@ let rec (droughts_same @ total) (cm2 : (int -> int) @ total)
   | d :: rest ->
     Pixel_kernel.is_drought_def d x h.pixels.maps h.pixels.ground j; is_drought_def d x h.scene cm2 j;
     Pixel_spec.is_season_def d.season x h.pixels.maps h.pixels.ground j; is_season_def d.season x h.scene cm2 j;
-    year_same cm2 h j { kharif = 0; other = 0; double = 0; triple = 0; gap = 0; zone = 0 }; kharif_sums cm2 h 8;
+    land_same cm2 h j { common = 0; land_ = 0 };
     if j + 1 < 1_000_000 then droughts_same cm2 h x rest (j + 1) m else ()
 
 (* {1 Runoff} *)

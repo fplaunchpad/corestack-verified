@@ -11,6 +11,7 @@ let condition = function Years -> "years" | Place -> "place" | Reach -> "reach" 
 let weather (l : lists) (x : Season_spec.weather) =
   sprintf "\"crop\":%s,\"cells\":%s,\"week_rain\":%s,\"week_normal\":%s,\"spi\":%s,\"spi_known\":%s,\"vci\":%s,\"mai\":%s,\"onset_week\":%s" (all l.crop) (all l.cells)
     (all x.rain) (all x.normal) (all x.spi) (all x.spi_known) (all x.vci) (all x.mai) (all x.onset)
+let compared (a : Pixel_spec.compared) = numbers [a.common; a.land_]
 let drought (d : Season_join.drought) =
   sprintf "{\"onset\":%d,\"labels\":%s,\"windows\":%s,\"spell\":%d,\"sown\":%d,\"usual\":%d}" d.season.onset (numbers d.labels)
     (numbers d.windows) d.dry_spell d.season.sown d.season.usual
@@ -27,6 +28,7 @@ let () = Read.each Sys.argv.(1) (fun i ->
        | Other_years -> "\"refused\":\"other years\""
        | No_land Sizes -> "\"refused\":\"sizes\""
        | No_land (Large _) -> "\"refused\":\"large\""
-       | Figures f -> sprintf "%s,\"crops\":[%s],\"drought\":[%s]" (weather f.lists f.weather)
+       | Figures f -> sprintf "%s,\"crops\":[%s],\"drought\":[%s],\"compared\":[%s]" (weather f.lists f.weather)
            (String.concat "," (List.map crops f.pixels.crops.figures)) (String.concat ","
-             (List.map drought f.pixels.drought)))) ^ "}"))
+             (List.map drought f.pixels.drought))
+             (String.concat "," (List.map compared f.pixels.compared)))) ^ "}"))

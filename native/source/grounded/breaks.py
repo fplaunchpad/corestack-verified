@@ -44,7 +44,7 @@ PLANTED = {
  'a row of any size has an area': [(E, 'A.Row.fits f r && A.Row.has_area f r\n\n', 'A.Row.fits f r\n\n')],
  'classes 8 and 9 exchanged': [(V, 'y.kharif = class_ s cm2 j 8 && y.other = class_ s cm2 j 9', 'y.kharif = class_ s cm2 j 9 && y.other = class_ s cm2 j 8')],
  'the sum leaves out the last column': [('shared_sums', 'if 0 < n then along f at cm2 r from (n - 1)', 'if 1 < n then along f at cm2 r from (n - 1)')],
- 'the sum over the north half': [(V, 'Shared_sums.sum times at cm2', 'Shared_sums.over times at cm2 (-1_000_000_000_000) 1_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000')],
+ 'the sum over the north half': [(V, 'let at = share m s j in Shared_sums.sum times at cm2', 'let at = share m s j in Shared_sums.over times at cm2 (-1_000_000_000_000) 1_000_000_000_000 (-1_000_000_000_000) 2_000_000_000_000')],
  # proofs about the first row alone, one direction, conditions that can be emptied
  'only the last row is held': [(E, '&& A.at a (n - 1) = cm2 f (row + (n - 1)) && holds a f row (n - 1) else true', '&& A.at a (n - 1) = cm2 f (row + (n - 1)) else true')],
  'only the first two rows are held': [(E, 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && A.at a (n - 1)', 'let[@def] rec holds (a : int iarray) (f : frame) (row : int) (n : int) =\n  if 0 < n then has f (row + (n - 1)) && (2 < n || A.at a (n - 1)'), (E, '= cm2 f (row + (n - 1)) && holds a', '= cm2 f (row + (n - 1))) && holds a')],

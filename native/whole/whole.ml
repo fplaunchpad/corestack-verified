@@ -70,7 +70,8 @@ let run (raws : int iarray list) (width : int) (given : int iarray) (soil : laye
             && Season_spec.good_weather weather (Iarray.length a.dry.maps)
             && Pixel_spec.are_years a.dry.crops.of_years a.dry.maps a.dry.ground 0 (Iarray.length a.dry.maps)
             && Crops_spec.all_right 0 (Crops_spec.largest 0 a.dry.crops.of_years) a.dry.crops.of_years a.dry.crops.figures
-            && Pixel_kernel.are_droughts a.dry.drought weather a.dry.maps a.dry.ground 0 (Iarray.length a.dry.maps)))
+            && Pixel_kernel.are_droughts a.dry.drought weather a.dry.maps a.dry.ground 0 (Iarray.length a.dry.maps)
+            && Pixel_spec.are_compared a.dry.compared a.dry.maps a.dry.ground 0 (Iarray.length a.dry.maps)))
       && is_water a.on a.dry.read (pixels_of a.dry soil gradient true) (Iarray.length given) width rain et
       && is_water a.off a.dry.read (pixels_of a.dry soil gradient false) (Iarray.length given) width rain et
       && (a.on.accepted = false

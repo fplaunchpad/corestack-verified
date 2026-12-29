@@ -42,20 +42,95 @@ let[@def] rec are_years (ys : Crops_spec.good list) (maps : maps) (ground : Zone
 
 (* {1 Drought} *)
 
-(* Land with a crop in kharif. -1 when a pixel of the year has no data, or there is no
-   pixel. *)
-let[@def] kharif (maps : maps) (ground : Zone.areas) (j : int) =
-  if land_of maps ground j 14 = 0 && 0 < inside maps ground j
-  then land_of maps ground j 8 + land_of maps ground j 10 + land_of maps ground j 11 else -1
+(* The rule in words, with examples: native/source/AREA_SOWN.md. *)
 
-(* The sum of the first [n] years, missing when one is. *)
-let[@def] rec kharif_sum (maps : maps) (ground : Zone.areas) (n : int) =
-  if 0 < n then Balance_spec.plus (kharif_sum maps ground (n - 1)) (kharif maps ground (n - 1)) else 0
+(* A code of land with data, and one of a class with a crop in kharif, as in [Crops_spec.in_kharif]. *)
+let[@def] has_data (code : int) = 1 <= code && code <= 13
+let[@def] is_kharif (code : int) = code = 8 || code = 10 || code = 11
+
+let no_row : {r : Zone.row | Iarray.length r = 0} = [: :]
+let (no_row_is @ total) (c : int) : {u : unit | Zone.pixel no_row c = 15 && Iarray.length no_row = 0} =
+  let _ : {r : Zone.row | Iarray.length r = 0} = no_row in Zone.pixel_def no_row c
+
+(* Row [r] of the map of year [j], without a pixel when there is none. *)
+let[@def] line (maps : maps) (j : int) (r : int) : Zone.row =
+  if 0 <= j && j < Iarray.length maps then
+    let i : {i : int | 0 <= i && i < Iarray.length maps} = j in
+    let z : Zone.rows = Iarray.Refined.get maps i in
+    if 0 <= r && r < Iarray.length z then
+      let k : {k : int | 0 <= k && k < Iarray.length z} = r in Iarray.Refined.get z k
+    else no_row
+  else no_row
+
+(* The code of the pixel in row [r] and column [c] in year [j], 15 when there is none. *)
+let[@def] code_at (maps : maps) (j : int) (r : int) (c : int) = Zone.pixel (line maps j r) c
+
+(* The pixel has data in each of the first [n] years. *)
+let[@def] rec data_before (maps : maps) (n : int) (r : int) (c : int) =
+  if 0 < n then has_data (code_at maps (n - 1) r c) && data_before maps (n - 1) r c else true
 [@@decreases let n : int = n in if 0 < n then n else 0]
 
-(* The season of year [j]: the weather as in [Season_spec.is_season], and the sown and
-   usual land from the pixels. Both are given 8 times, because the usual land is the mean
-   of 8 years. *)
+(* The common land of season [j] has the pixels with data in each of the eight years from 2017 and in year [j]. *)
+let[@def] is_common (maps : maps) (j : int) (r : int) (c : int) =
+  data_before maps 8 r c && has_data (code_at maps j r c)
+
+(* All of the common land, or the pixels of it that have a crop in kharif in a year. *)
+type part = Common | Sown of int
+
+let[@def] in_part (maps : maps) (j : int) (q : part) (r : int) (c : int) =
+  is_common maps j r c && (match q with Common -> true | Sown k -> is_kharif (code_at maps k r c))
+
+(* The first [n] pixels of row [r], each of area [p]. *)
+let[@def] rec row_part (maps : maps) (j : int) (q : part) (r : int) (p : int) (n : int) =
+  if 0 < n then row_part maps j q r p (n - 1) + (if in_part maps j q r (n - 1) then p else 0) else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+let[@def] height (maps : maps) (j : int) =
+  if 0 <= j && j < Iarray.length maps then
+    let i : {i : int | 0 <= i && i < Iarray.length maps} = j in
+    let z : Zone.rows = Iarray.Refined.get maps i in
+    Iarray.length z
+  else 0
+(* The first [n] rows. *)
+let[@def] rec rows_part (maps : maps) (ground : Zone.areas) (j : int) (q : part) (n : int) =
+  if 0 < n then
+    rows_part maps ground j q (n - 1) + row_part maps j q (n - 1) (Zone.area_at ground (n - 1)) (Iarray.length (line maps j (n - 1)))
+  else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The area of a part of the common land of season [j]. Every pixel of it is in the map of year [j]. *)
+let[@def] part_area (maps : maps) (ground : Zone.areas) (j : int) (q : part) =
+  rows_part maps ground j q (height maps j)
+
+(* The areas of the first [n] years with a crop in kharif, on the common land of season [j]. *)
+let[@def] rec sown_years (maps : maps) (ground : Zone.areas) (j : int) (n : int) =
+  if 0 < n then sown_years maps ground j (n - 1) + part_area maps ground j (Sown (n - 1)) else 0
+[@@decreases let n : int = n in if 0 < n then n else 0]
+
+(* The area sown and the usual area of season [j]. Both are given 8 times, because the usual area is the mean of 8 years,
+   and both are missing, -1, when the common land has no area. *)
+let[@def] sown_area (maps : maps) (ground : Zone.areas) (j : int) =
+  if part_area maps ground j Common <= 0 then -1 else 8 * part_area maps ground j (Sown j)
+let[@def] usual_area (maps : maps) (ground : Zone.areas) (j : int) =
+  if part_area maps ground j Common <= 0 then -1 else sown_years maps ground j 8
+
+(* How much was compared: the area of the common land of a season, and that of all land of the watershed in its year. The
+   common land is part of that land, and what is sown of it is part of the common land. The numbers of a machine wrap around,
+   so that this is said beside the two sums. *)
+type compared = { common : int; land_ : int }
+let[@def] is_compared (a : compared) (maps : maps) (ground : Zone.areas) (j : int) =
+  a.common = part_area maps ground j Common && a.land_ = inside maps ground j && 0 <= a.common && a.common <= a.land_
+  && (let sown = part_area maps ground j (Sown j) in 0 <= sown && sown <= a.common)
+  && (let eight = sown_years maps ground j 8 in 0 <= eight && eight <= 8 * a.common)
+
+(* The list holds the years from [j] up to and without [m]. *)
+let[@def] rec are_compared (l : compared list) (maps : maps) (ground : Zone.areas) (j : int) (m : int) =
+  match l with
+  | [] -> m <= j
+  | a :: rest -> j < m && is_compared a maps ground j && are_compared rest maps ground (j + 1) m
+
+(* The season of year [j]: the weather as in [Season_spec.is_season], and the area sown and the
+   usual area from the pixels. *)
 let[@def] is_season (s : Drought_spec.season) (x : Season_spec.weather) (maps : maps)
     (ground : Zone.areas) (j : int) =
   s.onset = Season_spec.onset_of (cell x.onset j)
@@ -64,8 +139,7 @@ let[@def] is_season (s : Drought_spec.season) (x : Season_spec.weather) (maps : 
   && Season_spec.weeks s.rain x.rain j 25 && Season_spec.weeks s.normal x.normal j 25
   && Season_spec.indices s.spi x j 22 && Season_spec.windows s.vci x.vci j 22
   && Season_spec.windows s.mai x.mai j 22
-  && s.sown = (if kharif maps ground j < 0 then -1 else 8 * kharif maps ground j)
-  && s.usual = kharif_sum maps ground 8
+  && s.sown = sown_area maps ground j && s.usual = usual_area maps ground j
 
 (* {1 Pixels from the published maps}
 

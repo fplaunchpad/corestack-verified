@@ -119,6 +119,9 @@ BOTH = {
  'the onset a week later': [(WS, 'Set_in -> q = (season_at i.seasons j).onset', 'Set_in -> q = (season_at i.seasons j).onset + 1')],
  '40% of the normal in four weeks is not scanty': two('5 * r <= 2 * n', '5 * r < 2 * n', DS, DK), 'half the normal is dry': two('2 * r < n', '2 * r <= n', DS, DK),
  '85% of the usual land is moderate': two('20 * sown < 17 * usual', '20 * sown <= 17 * usual', DS, DK), '75% is moderate': two('4 * sown <= 3 * usual', '4 * sown < 3 * usual', DS, DK),
+ 'the usual area of the common land of 2017': [(FS, 'd.season.usual = Pixel_spec.usual_area maps ground j', 'd.season.usual = Pixel_spec.usual_area maps ground 0')],
+ 'the area sown of the year before': [(FS, 'd.season.sown = Pixel_spec.sown_area maps ground j', 'd.season.sown = Pixel_spec.sown_area maps ground (j - 1)')],
+ 'the contract does not say how much was compared': [(FS, '&& Pixel_spec.are_compared f.pixels.compared f.pixels.maps f.pixels.ground 0 (count i.weather.seasons)', '')],
  'severe needs only two indicators': two('2 <= at_least 2 a b c && at_least 1 a b c = 3', '2 <= at_least 2 a b c', DS), 'a missing SPI counts as low': two('Low -> true | Not_low | Missing | Open -> false', 'Low | Missing -> true | Not_low | Open -> false', SH),
  # Limits.
  'a day with more than 200 mm is missing': two('if 0 <= v && v <= 2_000_000 then v', 'if 0 <= v && v <= 200_000 then v', SP, IW),
@@ -131,6 +134,7 @@ BOTH = {
 }
 RUN = {
  'sown printed for usual': [('run.ml', 'd.season.sown d.season.usual', 'd.season.sown d.season.sown')],
+ 'the common land printed for all land': [('run.ml', 'numbers [a.common; a.land_]', 'numbers [a.common; a.common]')],
  'onset and year exchanged': [(R, 'let year = int () in let onset = int () in', 'let onset = int () in let year = int () in')], 'ET and PET exchanged': [(R,
          'let et = images () in let pet = images () in', 'let pet = images () in let et = images () in')],
  'latitude first': [(R, 'let x = coordinate () in let y = coordinate () in',

@@ -86,10 +86,13 @@ let i = string_of_int
 
 let print (a : Pixel_kernel.answer) =
   let figures (f : Crops_spec.figures) = list i [f.sown_area; f.kharif_area; f.crop_area; f.per_sown; f.share; f.per_largest] in
+  (* The area sown and the usual area, both 8 times, the common land and all land. *)
+  let compared (d : Season_join.drought) (a : Pixel_spec.compared) = list i [d.season.sown; d.season.usual; a.common; a.land_] in
   let drought (d : Season_join.drought) = Printf.sprintf "{\"onset\":%d,\"labels\":%s,\"windows\":%s,\"spell\":%d}"
     d.season.onset (list i d.labels) (list i d.windows) d.dry_spell in
   if not a.accepted then "\"ok\":false" else
-  Printf.sprintf "\"ok\":%b,\"crops\":%s,\"drought\":%s" a.accepted (list figures a.crops.figures) (list drought a.drought)
+  Printf.sprintf "\"ok\":%b,\"crops\":%s,\"drought\":%s,\"compared\":%s" a.accepted (list figures a.crops.figures)
+    (list drought a.drought) (list Fun.id (List.map2 compared a.drought a.compared))
 
 let print_water name (a : Land_kernel.answer) =
   let b = a.balance in

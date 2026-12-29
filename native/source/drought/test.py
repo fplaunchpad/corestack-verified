@@ -151,6 +151,7 @@ def wanted(t, why):
         ('vci', 'vci'), ('mai', 'mai'))}; weather['onset'] = np.array(w['onset_week'])
     z, _ = B.wanted((west, north, dx, dy, t['w'], t['h'], t['outline'], t['maps'], t['soil'], t['slope'], t['first'], t['cm2'], weather, t['fall'], t['et'], n))
     w['certain'] = [sure(w, j, e) for j, e in enumerate(w['drought'])]; assert z['drought'] == [[e['onset'], e['spell'], *e['labels'], *e['windows']] for e in w['drought']], 'the second programs differ'
+    assert z['compared'] == [[e['sown'], e['usual'], *a] for e, a in zip(w['drought'], w['compared'], strict=True)], 'the areas sown differ'
     return w, z
 # Which classes would be the same whatever the missing indices were: tried with values for each level, as in the words of README.md.
 def sure(w, j, e):
@@ -218,6 +219,7 @@ def one(job):
             wrong += [(seed, k)] * (o[k] != w[k]); seen['numbers'] += len(w[k]) if isinstance(w[k], list) else 1
         def same(a, b, what): wrong.extend([(seed, what)] * (a != b)); seen['numbers'] += len(b)
         same(sum(o['crops'], []), z['crops'], 'crops'); same(sum(o['years'], []), sum(z['years'], []), 'years')
+        same(o['compared'], z['compared'], 'area sown'); seen['seasons with less common land than land'] += sum(0 < c < a for *_, c, a in z['compared'])
         same([[a['onset'], a['spell'], *a['labels'], *a['windows']] for a in o['drought']], z['drought'], 'drought')
         for k in 'on', 'off':
             seen['runoff' if k in z else 'no runoff'] += 1; same([o[k]['ok']], [k in z], k)
@@ -225,7 +227,7 @@ def one(job):
         seen.update(f'week with class {c}, ' + ('certain' if y else 'not certain') for d, (_, l) in zip(w['drought'], w['certain']) for c, y in zip(d['labels'], l))
         seen.update(f'mark {s[4]}' for s in w['onsets']); seen.update(f'week with class {c}' for a in w['drought'] for c in a['labels'])
     return seen, wrong
-NEED = ['answered', 'no runoff', 'mark 1', 'mark 2', 'mark 3', *(f'week with class {c}' for c in range(4)), *(f'week with class {c}, {s}' for c in range(4) for s in ('certain', 'not certain') if (c, s) != (3, 'not certain')), *('refused, ' + s for s in (
+NEED = ['answered', 'seasons with less common land than land', 'no runoff', 'mark 1', 'mark 2', 'mark 3', *(f'week with class {c}' for c in range(4)), *(f'week with class {c}, {s}' for c in range(4) for s in ('certain', 'not certain') if (c, s) != (3, 'not certain')), *('refused, ' + s for s in (
     *('cropland: ' + c for c in ('fractions', 'years', 'numbers', 'frames', 'bytes', 'poles', 'longitudes', 'place')),
     *('weather: ' + c for c in ('years', 'place', 'reach', 'records', 'settings', 'pixels', 'cells')), 'not seen', 'other start',
     *('onset: ' + c for c in ('place', 'images', 'values', 'dates', 'kerala')), 'other rain', 'no area', 'names', 'years', 'frames', 'cells', 'bins'))]

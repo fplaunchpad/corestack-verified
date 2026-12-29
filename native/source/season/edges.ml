@@ -249,7 +249,18 @@ let () =
       5 then n else 1) then 8 else -1)) }) } in
   is "a pixel over 10,000 km2" (No_land (Large 5)) (much 50_001);
   check "10,000 km2" (match Classes_kernel.run (much 50_000) with Figures f -> (List.nth f.pixels.drought 5).season.sown =
-    800_000_000_000_000 | _ -> false);
+    16_000_000_000 && List.nth f.pixels.compared 5 = { common = 2_000_000_000; land_ = 100_000_000_000_000 } | _ -> false);
+  (* Two rows with pixels of 5 and 7 cm2. [missing] has no data in the years for which it holds. *)
+  let gaps missing = match Classes_kernel.run { i with width = 2; ground = ints [5; 7]; maps = List.init 8 (fun j : Classes_spec.map ->
+      { year = 2017 + j; values = ints (List.init 4 (fun p -> if missing j p then 0 else if p = 3 then 9 else 8)) }) } with
+    | Figures f -> List.map2 (fun (d : Season_join.drought) (a : Pixel_spec.compared) ->
+        d.season.sown, d.season.usual, a.common, a.land_) f.pixels.drought f.pixels.compared
+    | _ -> [] in
+  let all v = List.init 8 (fun _ -> v) in
+  check "sown land without a gap" (gaps (fun _ _ -> false) = all (8 * 17, 8 * 17, 24, 24));
+  check "a pixel missing in one of the eight years leaves both sides of each season" (gaps (fun j p -> j = 5 && p = 0) = all (8 * 12, 8 * 12, 19, 24));
+  check "only class 9 is left to compare" (gaps (fun j p -> j = 5 && p < 3) = all (0, 0, 7, 24));
+  check "no common land" (gaps (fun j p -> j = p) = all (-1, -1, 0, 24));
   let rows n = { i with width = 1; ground = ints (List.init n (fun _ -> 1));
     maps = List.init 8 (fun j : Classes_spec.map -> { year = 2017 + j; values = ints (List.init n (fun _ -> 8)) }) } in
   check "40,000 rows" (match Classes_kernel.run (rows 40_000) with Figures _ -> true | _ -> false);

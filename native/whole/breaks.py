@@ -15,7 +15,7 @@ CHANGES = {
  'does not check the array': (P, 'if t.fine && check_years areas maps ground m 0 t.years then', 'if t.fine then'),
  'takes the pixels of the year before': (P, 'let t = year maps ground j in', 'let t = year maps ground (if j > 0 then j - 1 else j) in'),
  'does not ask for an area for each row': (P, 'if Iarray.length ground <> Iarray.length z then nothing', 'if false then nothing'),
- 'hands on drought classes that were refused': (P, 'if d.ok && rest.known then', 'if rest.known then'),
+ 'hands on drought classes that were refused': (P, 'if d.ok && 0 <= all && rest.known then', 'if 0 <= all && rest.known then'),
  'gives the drought of the first year for all': (P, 'let d = Season_join.drought areas x m j in', 'let d = Season_join.drought areas x m 0 in'),
  # pixels from the maps
  'takes a pixel outside as one without data': (P, 'Zone_kernel.code (0 <= v) v &&', 'Zone_kernel.code true v &&'),
@@ -57,11 +57,41 @@ CHANGES = {
  'gives land without its soil': (K, 'accepted = true; land_ = l;', 'accepted = true; land_ = { l with soil = Iarray.of_list [] };'),
  'marks an accepted balance as refused': (K, 'land_ = l; balance = b }', 'land_ = l; balance = { b with accepted = false } }'),
  'marks accepted crops as refused': (P, 'accepted = true; maps; ground; crops = c;', 'accepted = true; maps; ground; crops = { c with accepted = false };'),
- # definitions
+ # definitions of the land
  'definition takes code 13 for land without data': (W, 'if code = 14 then 0 else code', 'if code = 13 then 0 else code'),
  'definition counts pixels outside': (W, '1 <= code && code <= 14', '1 <= code && code <= 15'),
  'definition gives land without data a runoff': (W, 'if l.kind = 0 then 0 else Day.scs', 'Day.scs'),
- 'definition takes other crops as kharif': ('pixel_spec', 'land_of maps ground j 8 + land_of maps ground j 10', 'land_of maps ground j 9 + land_of maps ground j 10'),
+ # the area sown and the usual area, in the code
+ 'common land without the year of the season': (P, 'if v < 1 || 13 < v then common_row', 'if false then common_row'),
+ 'common land of the first seven years': (P, 'let g = gain_of maps r c p 8 in', 'let g = gain_of maps r c p 7 in'),
+ 'a year without data counts as not sown': (P, 'if v < 1 || 13 < v then -1', 'if v < 1 || 13 < v then gain_of maps r c p (n - 1)'),
+ 'the usual area over all land': (P, 'if g < 0 then common_row maps j r p row (c + 1) all sown eight', 'if g < 0 then common_row maps j r p row (c + 1) all sown (eight + p)'),
+ 'the area sown over all land': (P, 'if g < 0 then common_row maps j r p row (c + 1) all sown eight', 'if g < 0 then common_row maps j r p row (c + 1) all (if v = 8 || v = 10 || v = 11 then sown + p else sown) eight'),
+ 'class 9 for 8 in the year of the season': (P, '(if v = 8 || v = 10 || v = 11 then sown + p else sown) (eight', '(if v = 9 || v = 10 || v = 11 then sown + p else sown) (eight'),
+ 'class 9 for 8 in the eight years': (P, 'else if v = 8 || v = 10 || v = 11 then a + p else a', 'else if v = 9 || v = 10 || v = 11 then a + p else a'),
+ 'class 13 as no data': (P, 'if v < 1 || 13 < v then -1', 'if v < 1 || 12 < v then -1'),
+ 'the first pixel of a row is not compared': (P, 'let t = common_row maps j r p row 0 0 0 0 in', 'let t = if Iarray.length row = 0 then #{ all = 0; sown = 0; eight = 0 } else common_row maps j r p row 1 0 0 0 in'),
+ 'the eight years of the pixel beside it': (P, 'let v = code_of maps (n - 1) r c in', 'let v = code_of maps (n - 1) r (c + 1) in'),
+ 'the first row is not compared': (P, '  common_rows maps ground j 0 0 0 0', '  if height maps j = 0 then #{ all = 0; sown = 0; eight = 0 } else common_rows maps ground j 1 0 0 0'),
+ 'the area sown is not taken 8 times': (P, 'sown = 8 * t.#sown; usual', 'sown = t.#sown; usual'),
+ 'the two areas are exchanged': (P, 'sown = 8 * t.#sown; usual = t.#eight; beside', 'sown = t.#eight; usual = 8 * t.#sown; beside'),
+ 'no common land counts as nothing sown': (P, 'then { sown = -1; usual = -1; beside }', 'then { sown = 0; usual = 0; beside }'),
+ 'only the area sown is missing': (P, 'then { sown = -1; usual = -1; beside }', 'then { sown = -1; usual = 0; beside }'),
+ 'the common land given as all land': (P, '{ common = t.#all; land_ = all }', '{ common = all; land_ = all }'),
+ 'all land without the pixels without data': (P, 'let all = Season_join.add areas j 14 in', 'let all = Season_join.add areas j 13 in'),
+ 'the common land of the first season for all': (P, 'let l = land_of_season maps ground j all in', 'let l = land_of_season maps ground 0 all in'),
+ 'the area sown of whole classes': (P, '{ d.season with sown = l.sown; usual = l.usual }', '{ d.season with usual = l.usual }'),
+ 'the usual area of whole classes': (P, '{ d.season with sown = l.sown; usual = l.usual }', '{ d.season with sown = l.sown }'),
+ 'the classes of the areas of whole classes': (P, 'labels = Drought_kernel.all_weeks season 25 0', 'labels = d.labels'),
+ # definitions
+ 'definition has other crops as kharif': ('pixel_spec', 'code = 8 || code = 10', 'code = 9 || code = 10'),
+ 'definition has class 0 as data': ('pixel_spec', '1 <= code && code <= 13', '0 <= code && code <= 13'),
+ 'definition has no data as data': ('pixel_spec', '1 <= code && code <= 13', '1 <= code && code <= 14'),
+ 'definition leaves out the year of the season': ('pixel_spec', 'data_before maps 8 r c && has_data (code_at maps j r c)', 'data_before maps 8 r c'),
+ 'definition leaves out the eight years': ('pixel_spec', 'data_before maps 8 r c && has_data (code_at maps j r c)', 'has_data (code_at maps j r c)'),
+ 'definition has seven years in the common land': ('pixel_spec', 'data_before maps 8 r c &&', 'data_before maps 7 r c &&'),
+ 'definition has seven years in the usual area': ('pixel_spec', 'then -1 else sown_years maps ground j 8', 'then -1 else sown_years maps ground j 7'),
+ 'definition counts sown land outside the common land': ('pixel_spec', 'is_common maps j r c && (match q with Common -> true | Sown k -> is_kharif (code_at maps k r c))', 'match q with Common -> is_common maps j r c | Sown k -> is_kharif (code_at maps k r c)'),
  'definition leaves out land without data': ('pixel_spec', 'Zone_laws.below z ground 15', 'Zone_laws.below z ground 14'),
  'definition takes the land of the year after': (W, 'day_in x rain (year_of d 0)', 'day_in x rain (year_of d 0 + 1)'),
 }
@@ -83,7 +113,7 @@ def one(item):
 name, code, out = one(('nothing changed', None))
 if code: sys.exit('the unchanged files do not compile:\n' + out[:600])
 print('accepted    nothing changed'); bad = 0
-with ThreadPoolExecutor(3) as pool:
+with ThreadPoolExecutor(2) as pool:
     for name, code, out in pool.map(one, CHANGES.items()):
         ok = code != 0 and 'could not be proved' in out; bad += not ok
         print('rejected   ' if ok else 'ACCEPTED   ' if not code else 'OTHER ERROR', name, '' if ok else out[:700])

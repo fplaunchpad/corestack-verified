@@ -4,14 +4,14 @@ native/build/india and native/build/inputs. Asks no server. Usage: test.py [MADE
 1. The 114 watersheds of Chintamani: every figure of the finished pipeline (native/build/chain.json), and the
    weekly drought classes and the sown land of the published layer.
 2. Made-up input with holes, several parts, places outside the maps, missing data and other grids for soil and
-   slope: which pixels, cells and bins, in fractions, and then the figures with native/join/second.py."""
+   slope: which pixels, cells and bins, in fractions, and then the figures with native/join/second.py and native/whole/area_sown.py."""
 import json, math, pathlib, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as F
 import numpy as np
 native = pathlib.Path(__file__).resolve().parents[2]; built = native/'build/source_whole'; run = built/'run'; data = built/'data'
-sys.path[:0] = [str(native/'join'), str(pathlib.Path(__file__).resolve().parent)]
-import prepare
+sys.path[:0] = [str(native/'join'), str(native/'whole'), str(pathlib.Path(__file__).resolve().parent)]
+import area_sown, prepare
 from second import GRP, R, balance, binof, cover, crops, drought, scs, ys
 india, inputs = native/'build/india', native/'build/inputs'; YEARS = ','.join(map(str, range(2017, 2026)))
 
@@ -130,7 +130,7 @@ def wanted(facts):
         y in corners) < north-(r+F(1, 2))*dy+(F(1, 2**60)) and north-(r+F(1, 2))*dy < max(y for _, y in corners)]
     lack = [r for r in top if not 0 <= r-first < len(cm2)]
     if lack: return {'refused': 'no area'}, None
-    land = {}; lacks = set(); count = beyond = 0
+    land = {}; lacks = set(); count = beyond = 0; values = [{} for _ in range(years)]
     for r in top:
         for c in range(-20, 40):
             x, y = west+(c+F(1, 2))*dx, north-(r+F(1, 2))*dy
@@ -139,7 +139,7 @@ def wanted(facts):
                 y); b = -1 if not 0 <= d <= 9000 else max(k for k in range(50) if BINS['starts'][k] <= d)
             lacks |= ({'soil'} if s not in GRP else set())|({'slope'} if b < 0 else set()); here = 0 <= r < h and 0 <= c < w; beyond += not here
             for j in range(years):
-                v = int(maps[j][r, c]) if here else 255; land.setdefault((v if 1 <= v <= 13 else 0, s, b),
+                v = int(maps[j][r, c]) if here else 255; values[j][r, c] = v; land.setdefault((v if 1 <= v <= 13 else 0, s, b),
                     [0]*years)[j] += int(cm2[r-first])
     areas = [[sum(x[j] for (k, _, _), x in land.items() if k == g) for g in [*range(1, 14),
         0]] for j in range(years)]; o = dict(no_data=[x[13] for x in areas]); f = len(et); m = 14*f
@@ -147,8 +147,8 @@ def wanted(facts):
     if o['ok']:
         W = [weather[k].reshape(years, -1).tolist() for k in ('rain', 'normal', 'spi', 'spi_known', 'vci', 'mai', 'onset')]
         o['years'] = [[x[7], x[8], x[9], x[10], x[13],
-            sum(x)] for x in areas]; o['crops'] = crops(areas); o['drought'] = [sum(drought(areas, j, W),
-            []) for j in range(years)]
+            sum(x)] for x in areas]; o['crops'] = crops(areas); o['compared'] = area_sown.seasons(values, lambda p: int(cm2[p[0]-first]))
+        o['drought'] = [sum(drought(areas, j, W, o['compared'][j][:2]), []) for j in range(years)]
     o['lacks'] = lacks
     if not lacks:
         parts = [[(cover(c, s), GRP[g], binof(BINS['middles'][b]), x) for (c, g, b),
@@ -167,7 +167,7 @@ def wanted(facts):
     return o, (count, beyond)
 def one(seeds):
     made_ = [made(s) for s in seeds]; seen = {k: 0 for k in ('inputs', 'no area', 'no crops', 'no water', 'pixels',
-        'beyond the map', 'figures', 'missing', *[f'weeks of class {c}' for c in range(4)], 'WRONG')}
+        'beyond the map', 'figures', 'missing', 'seasons with less common land than land', *[f'weeks of class {c}' for c in range(4)], 'WRONG')}
     with tempfile.TemporaryDirectory() as t:
         p = pathlib.Path(t)/'cases.json'; p.write_text(json.dumps([c for c, _ in made_]))
         lines = subprocess.run([run, 'cases', p], check=True, capture_output=True, text=True).stdout.splitlines()
@@ -186,6 +186,8 @@ def one(seeds):
             'crops accepted'); seen['no crops'] += not w['ok']; same([o.get('why', '')], ['' if w['ok'] else 'weather'], 'reason')
         if w['ok'] and o['ok']:
             same(sum(o['years'], []), sum(w['years'], []), 'years'); same(sum(o['crops'], []), w['crops'], 'crops')
+            same(sum(o['compared'], []), sum(w['compared'], []), 'area sown')
+            for sown, usual, common, all_ in w['compared']: seen['seasons with less common land than land'] += 0 < common < all_
             for a, b in zip(o['drought'], w['drought'], strict=True):
                 same([a['onset'], a['spell']]+a['labels']+a['windows'], b, 'drought')
                 for k in b[2:27]: seen[f'weeks of class {k}'] += 1

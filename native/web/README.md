@@ -51,7 +51,7 @@ These are part of the definitions in `join/`:
 
 - Crops hold other water in each season: July to October, November to February, March to June. The five days before a day can lie in the season before.
 - Soils with high ground water (codes 11 to 14) count as drained. Land without a soil group counts as D.
-- Sown land for drought is the kharif area over its mean of 2017 to 2024.
+- Sown land for drought is the kharif area over its mean of 2017 to 2024. A pixel without data in one of these years makes the mean missing, because the page has areas of classes and no pixels ([join](../join/README.md)). Chintamani has no such pixel.
 - All rain on water runs off, or none does. The page can switch (issue 15).
 
 ## Speed

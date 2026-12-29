@@ -1,5 +1,6 @@
 """Made-up places, images, rain and maps against second programs: test.py [CASES] [PROCESSES] [PROGRAM].
 Which pixels and cells: second.py here. The indices and classes: native/indices/second.py. Crops: native/join/second.py.
+The area sown: native/whole/area_sown.py.
 Outlines have holes, several parts and rings that cross themselves. Some cases are spoilt, and have to be refused for the reason given."""
 import collections, importlib.util, math, random, sys, tempfile, time; from concurrent.futures import ProcessPoolExecutor
 sys.dont_write_bytecode = True
@@ -8,6 +9,7 @@ import second as P
 def load(name, path):
     s = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
     return m
+A = load('area_sown', NATIVE / 'whole/area_sown.py')
 S = load('indices_second', NATIVE / 'indices/second.py'); J = load('join_second', NATIVE / 'join/second.py')
 U = 10**15; K = P.RADIUS_DEGREE / U
 def world(rnd):
@@ -98,14 +100,14 @@ def wanted(g, r, t, why):
         for i, k in enumerate(v):
             if k >= 0: a[(k or 14) - 1] += t['ground'][i // t['width']]
         areas.append(a)
-    kharif = [a[7] + a[9] + a[10] if a[13] == 0 and sum(a) else -1 for a in areas]
-    usual = -1 if -1 in kharif[:8] else sum(kharif[:8]); c = J.crops(areas)
+    land = A.seasons([{p: k for p, k in enumerate(v) if k >= 0} for _, v in t['maps']], lambda p: t['ground'][p // t['width']])
+    o['compared'] = [s[2:] for s in land]; c = J.crops(areas)
     o['crops'] = [c[k:k + 6] for k in range(0, len(c), 6)]
     for j, (year, onset) in enumerate(t['seasons']):
         cut = dict(r, green_pixels=size, water_pixels=size, rain_cells=kw * qh, **{k: r[k][:n * (year - r[f] + 1)] for k, n, f in
             (('ndvi', 23, 'first_green'), ('ndwi', 23, 'first_green'), ('clear', 23, 'first_green'), ('et', 23, 'first_water'),
                 ('pet', 23, 'first_water'), ('rain', 366, 'first_rain'))})
-        week = -1 if onset < 0 or onset > 43 else max(0, onset - 19); sown = -1 if kharif[j] < 0 else 8 * kharif[j]
+        week = -1 if onset < 0 or onset > 43 else max(0, onset - 19); sown, usual = land[j][:2]
         s = S.season(cut, dict(year=year, crop=crop, cells=cells,  cloudy_years=r['cloudy_years'],
             least=r['least'], onset=week, sown=sown, usual=usual))
         o['week_rain'] += [-1] * 18 + s['rain'] + [-1] * 9; o['week_normal'] += [-1] * 18 + s['normal'] + [-1] * 9
@@ -114,7 +116,7 @@ def wanted(g, r, t, why):
         o['spi_known'] += [int(v > -10**6) for v in s['spi']]
         W = [{j: o[k][j * n:]} for k, n in (('week_rain', 52), ('week_normal', 52), ('spi', 22), ('spi_known', 22), ('vci', 22),
             ('mai', 22), ('onset_week', 1))]
-        (week2,), (spell,), labels, windows = J.drought(areas, j, W)
+        (week2,), (spell,), labels, windows = J.drought(areas, j, W, (sown, usual))
         assert week2 == week and labels == s['labels'], 'the second programs differ'
         o['drought'].append(dict(onset=week, labels=labels, windows=windows, spell=spell, sown=sown, usual=usual))
     return o
@@ -140,6 +142,7 @@ def one(job):
             wrong += [(seed, k)] * (a != b); seen['numbers'] += len(b)
         seen['not decided'] += w['spi'].count(-10**6)
         seen['missing'] += sum(w[k].count(-1) for k in ('vci', 'mai')) + w['spi'].count(0)
+        seen['seasons with less common land than land'] += sum(0 < a < b for a, b in w['compared'])
         for d in w['drought']: seen.update(f'class {c}' for c in d['labels']); seen['dry spells'] += d['spell'] > 0
     return seen, wrong
 if __name__ == '__main__':
