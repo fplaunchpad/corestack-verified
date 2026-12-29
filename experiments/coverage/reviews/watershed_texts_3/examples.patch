@@ -1,0 +1,16 @@
+--- a/native/watershed_texts/entries.py
++++ b/native/watershed_texts/entries.py
+@@ -65,6 +65,13 @@
+     hills = [shed((1, 10, 800000, 0, 0, 0, 0)), shed((1, 10, 600000, 0, 0, 0, 0)), shed((3, 20, 100000, 0, 0, 0, 0))]; none = [0]*8
+     one('17.12', 313, 0, (1, 1), hills, 1, 0, 400000, 0, *none, 2, 3); one('17.12 alike', 313, 0, (1, 0), hills, 1, 0, 500000, 0, *none, 2, 3); one('17.12 with a gap', 313, 0, (1, 1), [*hills[:2], shed((3, 20, BLANK, 0, 0, 0, 0))], 1, 0, 700000, 0, *none, 2, 3)
+     forms = [shed((1, 600000, 400000, 0, 0, 0)), shed((3, 200000, 800000, 0, 0, 0))]; one('17.13', 298, 0, (1, 0, 100, 1), forms, *k(1, 1, 2, 1, 2, 1, 1, 300000, 700000, 0, 0, 0)); one('17.13 with a gap', 298, 0, (1, 0, 100, 1), [forms[0], shed((BLANK, 200000, 800000, 0, 0, 0))], *k(0, 1, 2, 1, 1, 2, 1, 600000, 400000, 0, 0, 0))
++    # Two missing cells with two reasons: the first in the order of the rule gives its own. And the first and last value of a range, without model.py.
++    one('17: 312, moderate before severe', 312, 1, (5, 0), [shed((), (0, LINE, BLANK))], LINE, LINE)
++    one('17: 308, kharif before zaid', 308, 1, (5, 0, 1, 0), [shed((), (0, 0, 1, 1, LINE, 1, BLANK))], 0, NONE, 0, NONE, 0, NONE, 0, NONE, 0, 1, 1, 0, 1, LINE, 0, LINE, 0, 10**6, 0, 1, 0)
++    one('17: 311, the class before the trend', 311, 1, (K, 1, C5, 0, 0), [shed((10,), (BLANK,))], LINE, LINE, LINE, LINE, LINE, BLANK, labels=['Alluvium', 2])
++    one('17.13 strict', 298, 0, (1, 0, 100, 0), [shed((1, 600000, 400000, 0, 0, 0)), shed((BLANK, 200000, 800000, 0, 0, 0))], BLANK, 1, 0, 2, 0, 1, 0, *[BLANK]*8)
++    one('17: 313, code 100', 313, 0, (1, 0), [shed((100, 1, 0, 0, 0, 0, 0))], 100, 0, *[0, 0]*5, 1, 1); ask(g, '17: 313, code 101', m.line(17, 313, 0, (1, 0), [shed((101, 1, 0, 0, 0, 0, 0))]), 13)
++    ask(g, '17: 300, a share above 100 percent', m.line(17, 300, 0, (0, 0, 0), [shed((10**6+1, 0, 0, 0, 0))]), 13)
+ # A question of each entry with two watersheds and, where it has years, six of them, whose figures are there, so that each cell has something to change.
+ def base():
+     l = ['Alluvium', 'Critical', 'Hard-Rock', 'Safe']

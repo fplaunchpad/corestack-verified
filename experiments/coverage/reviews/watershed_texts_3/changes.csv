@@ -1,0 +1,38 @@
+number,entry,where,compiles,refused_by,wrong_result,same_cause_as,kind_in_your_words
+A1,15,rows_spec,no,a proof with a counterexample: rows_laws,,,
+A2,15,rows_spec,no,a proof with a counterexample: rows_laws,,,
+A3,15,rows_spec,no,a proof with a counterexample: rows_laws,,,
+A4,308,seasons_spec,no,a proof with a counterexample: seasons_laws,,,
+A5,306,surface_spec,no,a proof with a counterexample: surface_laws,,,
+A6,304,crops_spec,no,a proof with a counterexample: crops_laws,,,
+A7,298,apart_spec,no,a proof with a counterexample: apart_laws,,,
+A8,313,landform_spec,no,a proof with a counterexample: landform_laws,,,
+A9,316,risk_spec,no,a proof with a counterexample: risk_laws,,,
+A10,311,stress_spec,no,a proof with a counterexample: stress_laws,,,
+A11,all,writing,no,a proof with a counterexample: writing,,,
+A12,all,scan,no,a proof with a counterexample: scan,,,
+B1,312,weighted_spec + weighted_plain,on trust in the laws,"law weighted_laws, which has to be changed alike; equation weighted_item_is",,,
+B2,300,advice_spec + advice_plain,on trust in the laws,"law advice_laws, which has to be changed alike; equation advice_items_is",,,
+B3,305,bodies_spec + bodies_plain,on trust in the laws,"law bodies_laws, which has to be changed alike; equation large_bodies_is",,,
+B4,307,ground_spec + ground_plain,on trust in the laws,"law ground_laws, which has to be changed alike; equation ground_steps_is",,,
+E1,307,ground_spec + ground_plain,on trust in the laws,"nothing: the same meaning, not counted",,,
+B5,304,crops_spec + crops_plain,on trust in the laws,equation grade_at_is,,,
+B6,306,surface_spec + surface_plain,on trust in the laws,"law surface_laws, which has to be changed alike; equation surface_argument_is",,,
+B7,308,seasons_spec + seasons_plain,on trust in the laws,"law seasons_laws, which has to be changed alike; equation bad_season_is",,,
+B8,311,stress_spec + stress_plain,on trust in the laws,"law stress_laws, which has to be changed alike; equation is_not_safe_is",,,
+B9,313,landform_spec + landform_plain,on trust in the laws,"law landform_laws, which has to be changed alike; equation form_shares_is",,,
+B10,316,risk_spec + risk_plain,on trust in the laws,"law risk_laws, which has to be changed alike; equation risk_argument_is",,,
+B11,298,apart_spec + apart_plain,on trust in the laws,"law apart_laws, which has to be changed alike; equation apart_argument_is",,,
+B12,15,rows_spec + rows_plain,on trust in the laws,"law rows_laws, which has to be changed alike; equation trend_why_is",,,
+C1,305,bodies_spec + bodies_plain,on trust in the laws,a fixed example,,,
+C2,312,weighted_spec + weighted_plain,on trust in the laws,only the second program,"17 312 1 1 5 0 0 0 M 2 M 4: M 2 M 4, right M 2 M 2",,order of reasons
+C3,304,crops_spec + crops_plain,on trust in the laws,a fixed example,,,
+C4,308,seasons_spec + seasons_plain,on trust in the laws,only the second program,"17 308 1 1 5 0 1 0 0 0 0 0 1 0 1 0 M 2 1 0 M 4: reason 4, right 2",C2,order of reasons
+C5,306,surface_spec + surface_plain,on trust in the laws,a fixed example,,,
+C6,307,ground_spec + ground_plain,on trust in the laws,a fixed example,,,
+C7,311,stress_spec + stress_plain,on trust in the laws,only the second program,"17 311 1 1 1 1 384145882 0 0 1 8 65 108 108 117 118 105 117 109 0 2 10 0 M 4: M 4, right M 2",C2,order of reasons
+C8,313,landform_spec + landform_plain,on trust in the laws,only the second program,"17 313 1 0 1 0 100 0 1 0 0 0 0 0 0 0 0 0 0 0: 13, right 0 100 0 ...",,end of a range
+C9,316,risk_spec + risk_plain,on trust in the laws,the check of two neighbouring arguments in entries.py,,,
+C10,300,advice_spec + advice_plain,on trust in the laws,only the second program,"17 300 1 0 0 0 0 1000001 0 0 0 0 0 0 0 0 0: 0 1 0 ..., right 13",C8,end of a range
+C11,298,apart_spec + apart_plain,on trust in the laws,only the second program,"17 298 2 0 1 0 100 0 1 0 600000 0 400000 0 0 0 0 0 0 0 M 4 200000 0 800000 0 0 0 0 0 0 0: 0 0 0 ..., right 0 M 4 ...",,one of two values of an argument
+C12,16,names_spec + names_plain,on trust in the laws,a fixed example,,,
