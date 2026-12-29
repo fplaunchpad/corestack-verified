@@ -83,7 +83,7 @@ A filled value is not cut to the range from -1 to 1. It never takes part in the 
 >
 > **CHOICE, `fit to`.** *Code*: 3, so clouds in MODIS take part in the line. We recommend 1.
 >
-> **CHOICE, `least`.** *Code*: 2, and two pairs always fit exactly. We recommend 6 of the 23 dates of a year, which is no more than our judgement.
+> **CHOICE, `least`.** *Code*: 2, and a line through two pairs with different x always fits exactly. We recommend 6 of the 23 dates of a year, which is no more than our judgement.
 >
 > **CHOICE, `quality`.** *Code*: `median`. With two images of quality 0 and 3 the median 1.5 gets the mark 10, that of an own value. We recommend `worst`.
 >
@@ -114,9 +114,9 @@ p(k + 1)(i) = (i - (n - 1)/2) · p(k)(i) - k² (n² - k²) / (4 (4k² - 1)) · p
 
 where the last part is left out for k = 0, s(i) is the sum over k = 0 to g of p(k)(i) · (Σ p(k) · ring) / (Σ p(k)²), with the sums over all places.
 
-*How large it gets.* For 29 rings and degree 8 all weights of all slopes have one common denominator, 710,118,481,800. It has 12 digits. For 64 rings it has 19 digits with degree 8 and 22 with degree 12. So no large fractions arise ([check_fit.py](runs/6/check_fit.py)).
+*How large it gets.* For 29 rings and degree 8 all weights of all slopes have one common denominator, 710,118,481,800. It has 12 digits. Over 4 to 64 rings it has up to 20 digits with degree 8, and up to 24 with any degree. So no large fractions arise ([check_fit.py](runs/6/check_fit.py)).
 
-*Rounded rings.* If each of 29 rings is off by at most half a unit, a score is off by at most 1.51 units with degree 8. With rings in millionths that is 0.0000015, against a threshold of 0.01. Only a score that is so close to the threshold, or to another score, can change an answer.
+*Rounded rings.* If each of 29 rings is off by at most half a unit, a score is off by at most 1.51 units with degree 8. With rings in millionths that is 0.0000015, against a threshold of 0.01. The score that is given is off by as much. The distance and the flag change only when a score is so close to the threshold, or to another score, that such an error can change the order.
 
 *Floating point.* The code works with powers up to 28⁸. Its scores were up to 0.0000065 off, and none of 3,000 made-up profiles got another answer. With the threshold exactly on a score it can fall on either side.
 
@@ -154,7 +154,7 @@ where the last part is left out for k = 0, s(i) is the sum over k = 0 to g of p(
 
 *Where it comes from.* The names are those of known methods: Pearson, Theil (1950) and Sen (1968), as we know them. The middle offset has several definitions, and this one is that of the library that the code calls. The guide of the forest code (`PIPELINE_GUIDE.md:368`) asks for the error (MedAE), and not for the others. Only `MCT_FIT_CAL.py` and `MCT_PRE_CNF.py` ask for the plot, and nothing calls these two ([#916](https://github.com/fplaunchpad/core-stack-backend/issues/916)).
 
-> **CHOICE, `least`.** *Code*: none. With two cells the square is always 1. We recommend 3 as the least that can disagree with a line.
+> **CHOICE, `least`.** *Code*: none. With two cells that differ in x and in y the square is always 1. We recommend 3 as the least that can disagree with a line.
 >
 > **CHOICE, all x equal.** *Code*: "nan" on the plot. That happens when no cell lost any forest. Here `M` with reason 2.
 
