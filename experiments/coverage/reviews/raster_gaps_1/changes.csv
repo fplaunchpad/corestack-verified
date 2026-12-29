@@ -1,0 +1,37 @@
+number,where,change,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,"definition, which is the code","tie column: the later cell counts, not the first",no,"[M,0],[1,M] tie column, lower right: 1, right 0",,"refused: a proof in the laws, with a counterexample"
+2,"definition, which is the code",the search ends at a column that is as far as the best,no,"[M,0],[1,M] mean, lower right: 0, right 1",,"refused: a proof in the laws, with a counterexample"
+3,"definition, which is the code",a cell exactly at the reach is left out,no,"M 0 with reach 1: M, right 0",,"refused: a proof in the laws, with a counterexample"
+4,"definition, which is the code",a cell of the own row is hidden by one that is a row away,no,"[M,0],[1,M] mean, lower right: 0, right 1",,"refused: a proof in the laws, with a counterexample"
+5,"definition, which is the code",the largest value is taken as not reached,no,"M 1: 0, right 1",,"refused: a proof in the laws, with a counterexample"
+6,"definition, which is the code",the steps end when two numbers are left,no,"M 0: -1, right 0",,"refused: a proof in the laws, with a counterexample"
+7,"definition, which is the code",the own column counts at the right too,no,"a column 0 M 1: 0, right 1",,"refused: a proof in the laws, with a counterexample"
+8,"definition, which is the code",a gap forgets the cell above it,no,"a column 0 M: M, right 0",,"refused: a proof in the laws, with a counterexample"
+9,"definition, which is the code",size is the smaller side,no,"M M 0: M 0 0, right 0 0 0",,"refused: a proof in the laws, with a counterexample"
+10,"definition, which is the code",Value is asked before Low,no,"low and the cell 10^15 + 1: Value, right Low",,"refused: a proof in the laws, with a counterexample"
+11,"definition, which is the code",a half of a valid cell goes down,no,"the cell 1 with b 2: 0, right 1",,"refused: a proof in the laws, with a counterexample"
+12,"definition, which is the code",the answer of a raster is written with W and H changed,no,"one row M M: two rows, right one row",,"refused: a proof in the laws, with a counterexample"
+13,second statement and its equation,any mark is right for a filled gap,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+14,second statement and its equation,any number that is reached is right,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+15,second statement and its equation,reach 0 is no fault,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+16,second statement and its equation,nothing is said of the first column,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+17,second statement and its equation,the length of the answer is free,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+18,second statement and its equation,column and row changed,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+19,second statement and its equation,a cell next to the gap does not count,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+20,second statement and its equation,size is always the number of columns,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+21,second statement and its equation,the own column below is in no quarter,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+22,second statement and its equation,a value at low is a gap,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+23,second statement and its equation,a number that is refused does not matter in the last cell,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+24,second statement and its equation,the marks that are written are the values once more,no,none in the program: the second statement would accept or ask for something else,,"refused: a proof in the laws, with a counterexample"
+25,everywhere alike,mean of a tie is rounded to a whole number first,yes,"[M,0],[1,M] mean, a 2, lower right: 2, right 1",26,"NOT REFUSED by build.sh or lean/check.py, all laws hold. Only the second program finds it. No example with a literal answer has a tie whose mean is no whole number and matters"
+26,everywhere alike,a tie weighs as much as it has cells,yes,"[M,0,M],[0,M,3] mean, the middle of the lower row: 1, right 2",25,"NOT REFUSED by build.sh once the checksum of root_plain.ml is renewed. lean/check.py refuses it, and the second program finds it. No literal example has a tie beside another quarter"
+27,everywhere alike,"4,001 rows are allowed",yes,"4,001 rows: a raster, right Size",,refused by examples with literal answers. The laws were on trust for this one
+28,everywhere alike,Value is asked before Low,yes,"low and a cell out of range: Value, right Low",,refused by examples with literal answers. The laws were on trust for this one
+29,everywhere alike,a form feed is a blank,yes,"a form feed between two tokens: an answer, right null",30,"refused by one of 432 runs of runner_test.py, by no example"
+30,everywhere alike,-01 is a number,yes,"the cell -01: -1, right null",29,"refused by one of 432 runs of runner_test.py, by no example"
+31,everywhere alike,row takes the farther row in the right quarters,yes,"upper right with n 65, row: another cell",,refused by examples with literal answers. The laws were on trust for this one
+32,everywhere alike,"in the last column the own column counts twice, as GDAL does",yes,"[M,0],[M,M],[90,M], a 1000, the middle of the right column: 23508, right 37279",,refused by examples with literal answers. The laws were on trust for this one
+33,everywhere alike,a half of a gap goes down,yes,"0 M -7 with low -9: -4, right -3",,refused by examples with literal answers. The laws were on trust for this one
+34,everywhere alike,the own row counts as lower,yes,"[0,M,9],[4,-1,M], a 10, below 9: 73, right 90",,refused by examples with literal answers. The laws were on trust for this one
+35,everywhere alike,reach is half a cell longer,yes,"a gap 7 columns and 5 rows away, reach 8: 6, right M",,refused by examples with literal answers. The laws were on trust for this one
+36,everywhere alike,a cell below low is not looked at for Value,yes,"M 2 -(10^15 + 1): a raster, right Value",,refused by examples with literal answers. The laws were on trust for this one

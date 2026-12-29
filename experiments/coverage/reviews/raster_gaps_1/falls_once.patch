@@ -1,0 +1,126 @@
+
+--- a/native/raster_gaps/build.sh	2026-12-30 02:41:12
++++ b/native/raster_gaps/build.sh	2026-12-30 03:31:20
+@@ -98,12 +98,12 @@
+ # What Lean proves speaks of the text of root_plain.ml: lean/check.py translates it. It needs Mathlib and is a step of its own, so here stand the checksums of
+ # the files for which it passed. After a change to one of them lean/check.py has to pass, and then the line changes. The two files of other folders are its tools.
+ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
+-2e9890f39c50086a10aec1eba91d85761f623db8a5a11c3f85a651fc1e6b0675 raster_gaps/root_plain.ml
+-0db8542331a30d2f5d1addf676e3129f1f0e8b4f988acd6fc27cf8f293b4c035 raster_gaps/lean/Asked.lean
++5609af326340996562e81de8b1d7ff05f9550edba0854f8e47a714cbbcbd7882 raster_gaps/root_plain.ml
++3c88f3b22bd8af8cff51e3680bee32cac7d81cf5e924d5d00f98b08f910a1a3b raster_gaps/lean/Asked.lean
+ 96539bfbd3cf988239eaf7395222c2625979b71e464374c2d59120aa26030f62 raster_gaps/lean/Roots.lean
+-a4859cd3afe0d5adca063dc184296b98b8ea816938097308d0f502755762dfb7 raster_gaps/lean/Results.lean
++b197facdf518711edd6e5538f166bf5d002568372b70ef292b10569eb2679542 raster_gaps/lean/Results.lean
+ 4eadd0c54e8af9b824b97d3fda7251c120a1a269f076bbf7c7ddd01285195e3e raster_gaps/lean/translate.py
+-ae07af975462ec5ddb6be7ca96ec28f6739a9b3f441c929fa719295ea16a91c9 raster_gaps/lean/check.py
++61d188c6b701de1dd4ff5948135d2f02dd09d8a42ef9f64fc70d71704abb8c8f raster_gaps/lean/check.py
+ 72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c sites/lean/Look.lean
+ 8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
+ END
+@@ -156,12 +156,7 @@
+ 
+ (* {1 No other answer}  This needs one fact about roots, which is not proved in Vox: when a whole number is reached by the value of a gap, each smaller one is. It is the
+    premise [falls] below, written out. lean/Asked.lean has the same statement and Lean proves it. *)
+-let (falls_is @ total)
+-    (falls : ((a : Bigint.t) -> (b : Bigint.t) -> (k : Bigint.t) -> (t1 : Bigint.t) -> (m1 : Bigint.t) -> (n1 : Bigint.t) -> (t2 : Bigint.t) -> (m2 : Bigint.t) -> (n2 : Bigint.t) -> (t3 : Bigint.t) -> (m3 : Bigint.t) -> (n3 : Bigint.t) -> (t4 : Bigint.t) -> (m4 : Bigint.t) -> (n4 : Bigint.t) ->
+-      (h : {h : Bigint.t | Bigint.( <= ) 1Z a && Bigint.( <= ) 1Z b && Bigint.( <= ) 1Z n1 && ((m1 === 0Z && t1 === 0Z) || Bigint.( <= ) 1Z m1) && Bigint.( <= ) 1Z n2 && ((m2 === 0Z && t2 === 0Z) || Bigint.( <= ) 1Z m2)
+-        && Bigint.( <= ) 1Z n3 && ((m3 === 0Z && t3 === 0Z) || Bigint.( <= ) 1Z m3) && Bigint.( <= ) 1Z n4 && ((m4 === 0Z && t4 === 0Z) || Bigint.( <= ) 1Z m4) && Bigint.( <= ) k h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) ->
+-      {u : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) @ total) : Rule_laws.falls @ total =
+-  fun a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h -> Rule_laws.is_fraction_def t1 m1 n1; Rule_laws.is_fraction_def t2 m2 n2; Rule_laws.is_fraction_def t3 m3 n3; Rule_laws.is_fraction_def t4 m4 n4; falls a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
++let (falls_is @ total) (falls : ((a : Bigint.t) -> (b : Bigint.t) -> (k : Bigint.t) -> (t1 : Bigint.t) -> (m1 : Bigint.t) -> (n1 : Bigint.t) -> (t2 : Bigint.t) -> (m2 : Bigint.t) -> (n2 : Bigint.t) -> (t3 : Bigint.t) -> (m3 : Bigint.t) -> (n3 : Bigint.t) -> (t4 : Bigint.t) -> (m4 : Bigint.t) -> (n4 : Bigint.t) -> (h : Bigint.t) -> {u : unit | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}) @ total) : Rule_laws.falls @ total = falls
+ let (no_other_values @ total) (falls : Rule_laws.falls @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | Rule_plain.right l a}) (b : {b : Bigint.t option list | Rule_plain.right l b}) : {u : unit | a === b} = Rule_laws.one_answer falls l a b
+ let (no_other @ total) (falls : Rule_laws.falls @ total) (l : Text_spec.text list) (x : Text_spec.text list) (a : {a : Bigint.t option list list | Line_laws.all_right l x a}) (y : Text_spec.text list) (b : {b : Bigint.t option list list | Line_laws.all_right l y b}) :
+     {u : unit | x === y && a === b} = ghost_ (Line_laws.only_one falls l x a y b)
+@@ -265,6 +260,10 @@
+ let (reaches_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (0Z <= Root_plain.sign_four (Root_plain.lead a b k t1 m1 * (Root_plain.under m2 n2 * Root_plain.under m3 n3 * Root_plain.under m4 n4)) n1 (Root_plain.lead a b k t2 m2 * (Root_plain.under m1 n1 * Root_plain.under m3 n3 * Root_plain.under m4 n4)) n2
+     (Root_plain.lead a b k t3 m3 * (Root_plain.under m1 n1 * Root_plain.under m2 n2 * Root_plain.under m4 n4)) n3 (Root_plain.lead a b k t4 m4 * (Root_plain.under m1 n1 * Root_plain.under m2 n2 * Root_plain.under m3 n3)) n4)} = Root_plain.reaches_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
+ let (is_largest_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.is_largest a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (Root_plain.reaches a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4))} = Root_plain.is_largest_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
++let (is_quarter_is @ total) (t_ : t) (m : t) (n : t) : {ok : unit | Root_plain.is_quarter t_ m n === (1Z <= n && not (m < 1Z && not (m = 0Z && t_ = 0Z)))} = Root_plain.is_quarter_def t_ m n
++let (are_quarters_is @ total) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.are_quarters t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (Root_plain.is_quarter t1 m1 n1 && Root_plain.is_quarter t2 m2 n2 && Root_plain.is_quarter t3 m3 n3 && Root_plain.is_quarter t4 m4 n4)} = Root_plain.are_quarters_def t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
++let (is_told_is @ total) (a : t) (b : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : {ok : unit | Root_plain.is_told a b t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 === (1Z <= a && 1Z <= b && Root_plain.are_quarters t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4)} = Root_plain.is_told_def a b t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
++let (falls_at_is @ total) (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) (h : t) : {ok : unit | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h === (not (Root_plain.is_told a b t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && k <= h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4)))} = Root_plain.falls_at_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
+ let (wide_is @ total) (l : Word_spec.word list) : {ok : unit | Rule_plain.wide l === (Plain.number_at l 5Z)} = Rule_plain.wide_def l
+ let (high_is @ total) (l : Word_spec.word list) : {ok : unit | Rule_plain.high l === (Plain.number_at l 6Z)} = Rule_plain.high_def l
+ let (place_is @ total) (l : Word_spec.word list) (x : t) (y : t) : {ok : unit | Rule_plain.place l x y === (7Z + y * Rule_plain.wide l + x)} = Rule_plain.place_def l x y
+
+--- a/native/raster_gaps/lean/Asked.lean	2026-12-30 02:01:13
++++ b/native/raster_gaps/lean/Asked.lean	2026-12-30 03:31:20
+@@ -25,7 +25,5 @@
+ def Asked.largest_right : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : ℤ, 1 ≤ a → 1 ≤ b →
+   Asked.quarter t1 m1 n1 → Asked.quarter t2 m2 n2 → Asked.quarter t3 m3 n3 → Asked.quarter t4 m4 n4 → ¬(m1 = 0 ∧ m2 = 0 ∧ m3 = 0 ∧ m4 = 0) →
+   (Gaps.Vox.is_largest a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true ↔ k = ⌊Asked.value t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 * (a : ℝ) / (b : ℝ) + 1 / 2⌋)
+-/-- Below a number that is reached each one is. This is the type `falls` of ../rule_laws.ml, which its theorem on one answer asks for. -/
+-def Asked.falls : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h : ℤ, 1 ≤ a → 1 ≤ b →
+-  Asked.quarter t1 m1 n1 → Asked.quarter t2 m2 n2 → Asked.quarter t3 m3 n3 → Asked.quarter t4 m4 n4 → k ≤ h →
+-  Gaps.Vox.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true → Gaps.Vox.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 = true
++/-- Below a number that is reached each one is. `falls_at` is written once, in ../root_plain.ml, and the premise in ../rule_laws.ml is the same word. -/
++def Asked.falls : Prop := ∀ a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h : ℤ, Gaps.Vox.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h = true
+
+--- a/native/raster_gaps/lean/Results.lean	2026-12-30 02:02:28
++++ b/native/raster_gaps/lean/Results.lean	2026-12-30 03:31:20
+@@ -46,7 +46,14 @@
+   · exact ⟨le_refl _, fun x => absurd g x⟩
+   · have := one_div_pos.2 (Real.sqrt_pos.2 n'); exact ⟨this.le, fun _ => this⟩
+ theorem Results.falls : Asked.falls := by
+-  intro a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h _ hb h1 h2 h3 h4 le r
++  intro a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h
++  unfold Gaps.Vox.falls_at Gaps.Vox.is_told Gaps.Vox.are_quarters Gaps.Vox.is_quarter; rw [decide_eq_true_iff]; simp only [decide_eq_true_iff]
++  rintro ⟨⟨_, hb, ⟨g1, q1⟩, ⟨g2, q2⟩, ⟨g3, q3⟩, ⟨g4, q4⟩⟩, le, r, no⟩
++  have h1 : Asked.quarter t1 m1 n1 := ⟨g1, by omega⟩
++  have h2 : Asked.quarter t2 m2 n2 := ⟨g2, by omega⟩
++  have h3 : Asked.quarter t3 m3 n3 := ⟨g3, by omega⟩
++  have h4 : Asked.quarter t4 m4 n4 := ⟨g4, by omega⟩
++  apply no
+   rw [Results.sum_right a b _ _ _ _ _ _ _ _ _ _ _ _ _ h1 h2 h3 h4] at r ⊢
+   have b' : (0 : ℝ) < b := by exact_mod_cast (by omega : 0 < b)
+   have l : (0 : ℝ) ≤ (h : ℝ) - k := by rw [sub_nonneg]; exact_mod_cast le
+
+--- a/native/raster_gaps/lean/check.py	2026-12-30 02:02:18
++++ b/native/raster_gaps/lean/check.py	2026-12-30 03:31:20
+@@ -22,7 +22,7 @@
+ # The compiler reads the file for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
+ READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
+ # The statements that were read. Another text is refused, also one that has these names and says less.
+-ASKED = '0db8542331a30d2f5d1addf676e3129f1f0e8b4f988acd6fc27cf8f293b4c035'
++ASKED = '3c88f3b22bd8af8cff51e3680bee32cac7d81cf5e924d5d00f98b08f910a1a3b'
+ STATEMENTS = ['Asked.' + s for s in 'sum_right largest_right falls'.split()]
+ FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Roots', 'Results')}; SPECS = ['root_plain.ml']
+ def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+--- a/native/raster_gaps/root_plain.ml	2026-12-30 01:49:13
++++ b/native/raster_gaps/root_plain.ml	2026-12-30 03:31:20
+@@ -27,3 +27,10 @@
+ (* The largest whole number that is reached. *)
+ let[@def] is_largest (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : bool =
+   reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (reaches a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4)
++(* When [h] is reached and [k] is not above it, [k] is reached. Lean proves that this is true for all numbers. *)
++(* A quarter: empty, with 0 for [t] and [m], or with the value [t] / [m]. *)
++let[@def] is_quarter (t_ : t) (m : t) (n : t) : bool = 1Z <= n && not (m < 1Z && not (m = 0Z && t_ = 0Z))
++let[@def] are_quarters (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : bool = is_quarter t1 m1 n1 && is_quarter t2 m2 n2 && is_quarter t3 m3 n3 && is_quarter t4 m4 n4
++let[@def] is_told (a : t) (b : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) : bool = 1Z <= a && 1Z <= b && are_quarters t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4
++let[@def] falls_at (a : t) (b : t) (k : t) (t1 : t) (m1 : t) (n1 : t) (t2 : t) (m2 : t) (n2 : t) (t3 : t) (m3 : t) (n3 : t) (t4 : t) (m4 : t) (n4 : t) (h : t) : bool =
++  not (is_told a b t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && k <= h && reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 && not (reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4))
+
+--- a/native/raster_gaps/rule_laws.ml	2026-12-30 01:59:47
++++ b/native/raster_gaps/rule_laws.ml	2026-12-30 03:31:20
+@@ -75,10 +75,7 @@
+ 
+ (* The fact about roots, for quarters with a distance of at least 1 that are empty or have a value. *)
+ let[@def] is_fraction (t_ : t) (m : t) (n : t) : bool = 1Z <= n && ((m = 0Z && t_ = 0Z) || 1Z <= m)
+-type falls =
+-  (a : t) -> (b : t) -> (k : t) -> (t1 : t) -> (m1 : t) -> (n1 : t) -> (t2 : t) -> (m2 : t) -> (n2 : t) -> (t3 : t) -> (m3 : t) -> (n3 : t) -> (t4 : t) -> (m4 : t) -> (n4 : t) ->
+-  (h : {h : t | 1Z <= a && 1Z <= b && is_fraction t1 m1 n1 && is_fraction t2 m2 n2 && is_fraction t3 m3 n3 && is_fraction t4 m4 n4 && k <= h && Root_plain.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}) ->
+-  {u : unit | Root_plain.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4}
++type falls = (a : t) -> (b : t) -> (k : t) -> (t1 : t) -> (m1 : t) -> (n1 : t) -> (t2 : t) -> (m2 : t) -> (n2 : t) -> (t3 : t) -> (m3 : t) -> (n3 : t) -> (t4 : t) -> (m4 : t) -> (n4 : t) -> (h : t) -> {u : unit | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}
+ let (quarter_fraction @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l && not (is_valid l i j)}) (up : bool) (left : bool) :
+     {u : unit | let s = Count_laws.quarter_of up left in is_fraction (top l i j s) (many l i j s) (squared l i j s)} =
+   let s = Count_laws.quarter_of up left in is_asked_def l q; Quarter_laws.quarter_is l up left i j q.tie (far_of q); is_fraction_def (top l i j s) (many l i j s) (squared l i j s)
+@@ -88,6 +85,7 @@
+   let a = number_at l 3Z in let b = number_at l 4Z in let t1 = top l i j Upper_left in let m1 = many l i j Upper_left in let n1 = squared l i j Upper_left in let t2 = top l i j Lower_left in let m2 = many l i j Lower_left in let n2 = squared l i j Lower_left in
+   let t3 = top l i j Upper_right in let m3 = many l i j Upper_right in let n3 = squared l i j Upper_right in let t4 = top l i j Lower_right in let m4 = many l i j Lower_right in let n4 = squared l i j Lower_right in
+   is_filled_def l i j k; is_filled_def l i j h; Root_plain.is_largest_def a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4; Root_plain.is_largest_def a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4;
++  Root_plain.are_quarters_def t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4; Root_plain.is_told_def a b t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4; Root_plain.is_quarter_def t1 m1 n1; is_fraction_def t1 m1 n1; Root_plain.is_quarter_def t2 m2 n2; is_fraction_def t2 m2 n2; Root_plain.is_quarter_def t3 m3 n3; is_fraction_def t3 m3 n3; Root_plain.is_quarter_def t4 m4 n4; is_fraction_def t4 m4 n4; Root_plain.falls_at_def a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h; Root_plain.falls_at_def a b (h + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 k;
+   if k < h then falls a b (k + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h else if h < k then falls a b (h + 1Z) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 k else ()
+ let (one_cell @ total) (falls : falls @ total) (l : word list) (q : {q : asked | is_asked l q}) (i : {i : t | 0Z <= i && i < wide l}) (j : {j : t | 0Z <= j && j < high l}) (v : t option) (m : {m : t option | cell_right l i j v m}) (w : t option) (n : {n : t option | cell_right l i j w n}) :
+     {u : unit | v === w && m === n} =

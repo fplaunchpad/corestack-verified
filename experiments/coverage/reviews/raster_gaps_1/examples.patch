@@ -1,0 +1,22 @@
+--- a/native/raster_gaps/examples.py
++++ b/native/raster_gaps/examples.py
+@@ -91,6 +91,8 @@
+     for v, w in ((2, 0), (3, 1), (4, 1), (8, 1), (9, 2), (10, 2), (-3, 0), (-4, -1), (-9, -1)): at(f'n = 2 and 8, {v}', *around({(-1, -1): 0, (2, 2): v}, 2, b=2, low=-99), w)
+     for v in (1, 3, -1, -3, T - 1, 1 - T): at(f'n = 2, 1, 5 and 13, all {v}', *around({(-1, -1): v, (0, 1): v, (1, -2): v, (2, 3): v}, 3, b=2, low=-T), (v + 1) // 2)
+     for v, w in ((T, T // 2), (-T, -T // 2)): at(f'n = 2, 1, 5 and 13, one is one less than {v}', *around({(-1, -1): v, (0, 1): v, (1, -2): v, (2, 3): v - (v > 0) + (v < 0)}, 3, b=2, low=-T), w)
++    # A tie beside another quarter. The mean of the tie is used as it is, 1/2 and not 1, and it counts once: (0 + 3) / 2 and not (0 + 0 + 3) / 3.
++    at('the mean of a tie is no whole number', gaps([M, 0], [1, M], a=2), 1, 1, 1); at('a tie of 1/2 and a 0 in another quarter', gaps([M, 0, M], [1, M, 0], a=4), 1, 1, 1); at('a tie counts once', gaps([M, 0, M], [0, M, 3]), 1, 1, 2)
+     # Two valid cells of one column: the nearer hides the other, above and below, in each direction.
+     case('a column', gaps([1], [2], [M], [M], [M], [3], [4]), [[1], [2], [2], [3], [3], [3], [4]], [[0], [0], [1], [1], [1], [0], [0]])  # 2.25, 2.5 and 2.75
+     # A filled gap never helps another one: 0, three gaps and 100 give 25, 50 and 75.
+--- a/native/raster_gaps/build.sh
++++ b/native/raster_gaps/build.sh
+@@ -52,7 +52,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ fab6522ab0488854dc67d3eda9005d04c44bef8826a8265d97061c14c7035f18 raster_gaps/marks.py
+ 57d4b287905940bdbc08ab21f6955fa93be64331455eb3b7675c6b8689700652 raster_gaps/model.py
+-1f91aaf779a6f19000e9037bc3ee326cfe9e9950eeed02ded557342e800b06ef raster_gaps/examples.py
++3a058823f6e76d8187a4a57331a5f711ffb536b326b203ea8f32527d66d28c8f raster_gaps/examples.py
+ 85ab412db5d08b32615a7f007e017ff2caac34a5471a991d675049426e68d138 raster_gaps/effects.py
+ 485fbf836a0cc22cc85fa2f22da067f23de5f9d8db82de491b8389c69aa905e5 raster_gaps/runner_test.py
+ a5f52998432e0fed8597d79f3d513ed47eebdfda6202c8085e6763a91a6358e6 raster_gaps/breaks.py

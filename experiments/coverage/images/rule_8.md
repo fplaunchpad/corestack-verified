@@ -8,7 +8,7 @@ A line with **CHOICE** is a decision that the team should confirm. Where two ans
 
 | Entry | One question takes | It gives | The full figure of the catalogue? |
 |---|---|---|---|
-| 6 | the raster as it was downloaded | every cell of the filled raster, with a mark | yes, with four differences that section 2 names |
+| 6 | the raster as it was downloaded | every cell of the filled raster, with a mark | yes, with five differences that section 2 names |
 | 34 | one pixel of one Landsat image, the weather of the four cells around it, the zones that the area touches, and the stored trees | the evapotranspiration of the pixel on that day | yes, if the trees count as an input, see below. The project's function gives the same at 18 pixels. For the numbers of the code, the four cells are means that the caller makes, see section 3 |
 | 86 | - | - | no. The trees are made in the run. In part at most, and section 4 advises against it |
 | 165 | the monthly rain less demand of one pixel | all its values of SPEI-1, SPEI-3 and SPEI-12 | yes. It agrees with R in 29,515 values |
@@ -59,11 +59,12 @@ Only valid cells are used, and never a gap that was filled.
 - `reach` is `size` (`:528-532`). The task that downloads passes no other (`computing/mws/et_download.py:67-75`). No smoothing (`:678`). The raster is then handed to `rasterio.fill.fillnodata` (`:499-504`), which calls `GDALFillNodata`. The project fixes GDAL 3.6.4 and leaves rasterio open (`installation/environment.yml`). The rule above is from the source of GDAL 3.6.4, `alg/rasterfill.cpp:788-874`. We ran rasterio 1.5.2 with GDAL 3.12.2. Its lines for this step differ only by a choice that is not used here.
 - Without a gap the raster is given back as it is (`:489-490`). Without a valid cell there is an error (`:493-494`), and the day is marked as failed (`:598-601`).
 
-*Four differences to the code.*
-1. *Ties.* GDAL compares n with the square of the root of n, both in 64 bits. The root is rounded, so for some n the later cell wins and for others the first one. It looks from the own column outwards. So for n = 1, 4, 9 or 13 it takes `column`, and for 5, 10 or 26,... `row`. Up to 300 cells 21,628 numbers n can be shared by two cells of a quarter, and for 5,230 the row wins.
+*Five differences to the code.*
+1. *Ties.* GDAL compares n with the square of the root of n, both in 64 bits. The root is rounded, so for some n the later cell wins and for others the first one. It looks from the own column outwards. So for n = 1, 4, 9 or 13 it takes `column`, and for 5, 10, 20 or 40,... `row`. Up to 300 cells 21,628 numbers n can be shared by two cells of a quarter, and for 5,230 the row wins.
 2. *The last column.* For a gap in the last column of a raster with more than one column, GDAL also reads the own column as right. So the nearest cell above counts twice, and so does that below. The rule counts each once.
 3. *Out of reach.* The code gives 0 where the rule has `M`.
 4. *32 bits.* The code rounds to 32 bits, about 7 digits, and not to a scale.
+5. *Whole numbers.* The code reads fractions of 32 bits, and the rule whole numbers. So the caller chooses a unit, rounds, and gives `M` for NaN, for an infinite number and for the mark. A number just below 0 that is rounded to 0 becomes valid, so the unit has to be fine enough, or such a cell is given as `M`.
 
 In 900 made-up rasters all 20,885 gaps without a tie, outside the last column, agree. So do 2,856 with a tie, by the choice above, and 2,992 of the last column when the own column counts twice.
 
