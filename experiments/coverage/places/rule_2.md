@@ -225,7 +225,7 @@ A question is refused as a whole, with the first reason that holds, and gives no
 ## 10. What a reader of the figures has to look at
 
 1. **Matched is not right.** The number was found, no more. If the map uses the numbers of one census and the table those of another office, a number can belong to another village, and the animals of a place 300 km away are shown with the state "matched". Compare the names of some villages ([#491](https://github.com/fplaunchpad/core-stack-backend/issues/491)).
-2. **Coverage counts villages, not people.** With 95 of 100 villages matched, the five others can be the towns. The other way round, rows without a number are often forest or river, and lower the coverage of the rows though nobody lives there.
+2. **Coverage counts villages, not people.** With 95 of 100 villages matched, the five others can be the towns. The other way round, rows without a number lower the coverage of the rows only (see 16).
 3. **Animals are heads.** A buffalo and a goat count the same in *all*, though the one eats many times as much as the other. For fodder or water a sum with weights is needed. Poultry, horses, donkeys and camels are not in it, so *all* is not all.
 4. **A herd that moves** is counted where it stood in the days of the census of 2019. A village of herders can have 0, and one on their way thousands.
 5. **0 animals and no record** look alike on a map with one colour for "low". Only the reason tells.
@@ -238,7 +238,10 @@ A question is refused as a whole, with the first reason that holds, and gives no
 12. **The lowest and the highest height are single pixels.** One wrong pixel, a tower or a quarry changes the relief of a watershed by tens of metres. The mean hardly moves.
 13. **A tiny watershed can hold no centre of a pixel.** It has no height, though it is not flat and not missing on the map.
 14. **A town can vanish.** In the map of Chintamani the number of the town has 32 records: one of 76,068 people for the whole town, and 31 for its parts that add up to the same. They differ, so the town has no figure, though it counts as matched. The mean by people then leaves out most of the town's people. Keep one record for each number first ([#603](https://github.com/fplaunchpad/core-stack-backend/issues/603)).
-15. **An index of 0 can stand for "no data".** In the same map 169 of the 343 other villages with a number have 0 in all 15 columns of the index, for each year, and the rest have 7 to 11 in ADI_2019. Such a 0 has to be a blank before it comes here, or it pulls the mean to about half.
-16. **`k` of `n` counts rows without a number too.** 68 shapes of that map have no number and no people, so 337 known of 406 looks worse than it is.
+15. **An index of 0 can stand for "no data".** In the same map 167 of the 337 other villages with a number have 0 in all 15 columns of the index, for each year, and the rest have 7 to 11 in ADI_2019. Such a 0 has to be a blank before it comes here, or it pulls the mean to about half.
+16. **`k` of `n` counts rows without a number too.** 68 shapes of that map have no number. All have the name of a place, and 0 in every other number too, so their 0 people means "no data" and not that nobody lives there. The coverage of villages leaves them out and is 100% all the same.
 17. **A village in two tehsils counts in both.** The sums of the tehsils can then be more than the sum of the district.
 18. **A mark for "no facility", such as -1, is a number here.** It has to be a blank before it comes here, or it is a distance of -1.
+19. **With `quiet` = 1 blanks count as 0 animals.** A village with ten blanks then has 0 animals with the reason *known*, and in a group it counts as a known one. Points 5 and 9 do not help there. Only the count of known values in section 4 shows it.
+20. **A column that is all blank passes section 5.** Nothing in it is wrong, and nothing is in it.
+21. **A blank can become the best score in what follows.** CoRE Stack reads a blank as 0, and "1 less the share of anaemic women" is then 1 ([#345](https://github.com/fplaunchpad/core-stack-backend/issues/345)).

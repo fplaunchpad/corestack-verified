@@ -1,0 +1,108 @@
+"""The 60 changes of the second review. changes.py CHECK FOLDER | changes.py APPLY NAME FOLDER   (FOLDER is a copy of native/village_records)
+Written before breaks.py, README, build.sh, words.ml and contract.ml were opened."""
+import pathlib, sys
+C = {}
+def c(name, *edits, note=''): C[name] = (edits, note)
+R, Q, CS, CO, P, I, S, T, W, RUN, PR, SC = 'rule_spec.ml', 'question_spec.ml', 'cell_spec.ml', 'column_spec.ml', 'plain.ml', 'index.ml', 'sort.ml', 'tree.ml', 'writing.ml', 'run.ml', 'program.ml', 'scan.ml'
+# --- (a) program and first statement; plain.ml stays
+c('a01', (CS, '(2Z * a + b) / (2Z * b)', '(2Z * a + b - 1Z) / (2Z * b)'), note='a half goes down')
+c('a02', (CS, '| w :: rest -> v = w && all_same v rest', '| w :: rest -> (v = w || w = m ()) && all_same v rest'), note='a later blank does not differ')
+c('a03', (CS, '    if key < 1Z then missing 7Z\n', '    if key < 0Z then missing 7Z\n'), note='village 0 is no line, not no number')
+c('a04', (CS, 'match layer with Absent -> 1Z | Lines l -> if key < 1Z then 7Z', 'if key < 1Z then 7Z else match layer with Absent -> 1Z | Lines l -> if key < 1Z then 7Z'), note='state: no number goes before no layer')
+c('a05', (R, 'one_if (not (has_line x.key rest) && not (comes x.key rows))', 'one_if (not (comes x.key rows))'), note='unused counts lines, not keys')
+c('a06', (R, 'one_if (1Z <= x.key_ && (not only', 'one_if (0Z <= x.key_ && (not only'), (I, 'one_if (1Z <= x.key_ && (not only', 'one_if (0Z <= x.key_ && (not only'), note='village 0 counts as a village')
+c('a07', (R, 'if quiet = 1Z && c.why = 4Z then', 'if quiet = 1Z && (c.why = 4Z || c.why = 2Z) then'), note='quiet: no record is 0 animals')
+c('a08', (R, 'put (sum 4Z 10Z) (put (sum 0Z 10Z)', 'put (sum 4Z 8Z) (put (sum 0Z 10Z)'), note='small animals without pigs')
+c('a09', (R, 'if g = m () then false else h = m () || g < h', 'g < h'), note='group M first')
+c('a10', (R, 'if each <> 1Z && 1Z <= v && is_in v seen', 'if each <> 1Z && is_in v seen'), (I, 'if each <> 1Z && 1Z <= v && member i v', 'if each <> 1Z && member i v'), note='once: rows without a number stay once')
+c('a11', (R, 'if x.why <> 0Z then missing x.why else if p.why <> 0Z then missing p.why', 'if p.why <> 0Z then missing p.why else if x.why <> 0Z then missing x.why'), note='reason of the people before that of the index')
+c('a12', (R, 'else if p = 0Z then missing 5Z else known (nearest (known_sum c) p)', 'else if p = 0Z then missing 4Z else known (nearest (known_sum c) p)'), note='mean without people is blank')
+c('a13', (R, '(if (at x.cells 1Z).why = 0Z && (at x.cells 2Z).why = 0Z then', '(if (at x.cells 2Z).why = 0Z then'), note='people of a place without an index are in the divisor')
+c('a14', (R, '(knowns x :: in_class 1Z c', '(knowns a :: in_class 1Z c'), note='k of the animals twice')
+c('a15', (R, '(if s.own.why = 0Z then s.own else s.shape)', '(if s.shape.why = 0Z then s.shape else s.own)'), note='each: the outline goes first')
+c('a16', (R, 'else if area.v <= least then known 0Z else if label.why <> 0Z then missing label.why', 'else if label.why <> 0Z then missing label.why else if area.v <= least then known 0Z'), note='small, without terrain: missing')
+c('a17', (R, 'area.v <= least then known 0Z', 'area.v < least then known 0Z'), note='exactly 400 ha is large')
+c('a18', (R, 'if h = m () then missing 4Z else known h', 'if h = m () || h = 0Z then missing 4Z else known h'), note='height 0 is missing')
+c('a19', (CO, 'has_high = 1Z && v > high', 'has_high = 1Z && v >= high'), note='an entry at the upper limit is above')
+c('a20', (CO, 'c = 95Z || c = 9Z || c = 10Z', 'c = 95Z || c = 10Z'), note='a tab in a name stays')
+# --- (b) alike in program, laws and both statements
+c('b01', (Q, 'With_gaps (-100_000Z, 1_000_000Z)', 'With_gaps (-100_000Z, 10_000_000Z)'), (P, 'outside (-100_000Z) v 1_000_000Z', 'outside (-100_000Z) v 10_000_000Z'), note='heights up to 100 km')
+c('b02', (Q, 'kind = 4Z then With_gaps (0Z, 10_000_000Z)', 'kind = 4Z then With_gaps (0Z, 100_000_000Z)'), (P, 'outside 0Z v 10_000_000Z', 'outside 0Z v 100_000_000Z'), note='animals up to 10^8')
+c('b03', (Q, 'few 10_000_000Z q.two', 'few 100_000_000Z q.two'), (P, '  10_000_001Z <= m\n', '  100_000_001Z <= m\n'), note='records up to 100,000,000 lines')
+c('b04', (Q, 'length x.fields <= 1_000Z', 'length x.fields <= 1_024Z'), (P, 'some_uneven l 7Z (number_at l 6Z) 0Z 1_000Z || some_uneven l (e + 2Z) m 0Z 1_000Z', 'some_uneven l 7Z (number_at l 6Z) 0Z 1_024Z || some_uneven l (e + 2Z) m 0Z 1_024Z'), note='texts up to 1,024 signs')
+c('b05', (Q, 'from_to 0Z q.a 1_000Z', 'from_to 0Z q.a 1_024Z'), (P, '1_001Z <= v 1Z', '1_025Z <= v 1Z'), ('answer_laws.ml', 'from_to_def 0Z q.a 1_000Z', 'from_to_def 0Z q.a 1_024Z'), note='F up to 1,024')
+c('b06', (Q, 'from_to 1Z q.a 100_000Z', 'from_to 1Z q.a 1_000_000Z'), (P, '100_001Z <= v 1Z', '1_000_001Z <= v 1Z'), note='W up to a million')
+c('b07', (CO, 'c = 9Z || c = 10Z || c = 13Z', 'c = 9Z || c = 10Z || c = 11Z || c = 12Z || c = 13Z'), (P, 'c = 13Z || (9Z <= c && c <= 10Z)', '(9Z <= c && c <= 13Z)'), note='vertical tab and page break are spaces')
+c('b08', (CO, 'if 65Z <= c && c <= 90Z then c + 32Z', 'if (65Z <= c && c <= 90Z) || (192Z <= c && c <= 214Z) then c + 32Z'), (P, '|| (65Z <= d && d <= 90Z && c - d = 32Z)', '|| (65Z <= d && d <= 90Z && c - d = 32Z) || (192Z <= c && c <= 214Z && d - c = 32Z) || (192Z <= d && d <= 214Z && c - d = 32Z)'), note='capitals with an accent become small')
+c('b09', (CO, 'if same_text t (no_data ()) then', 'if same_text t (no_data ()) || same_text t [ 110Z; 97Z ] then'), (P, 'reads l i stop [] 0Z || reads l i stop (no_data_ ()) 0Z', 'reads l i stop [] 0Z || reads l i stop (no_data_ ()) 0Z || reads l i stop [ 110Z; 97Z ] 0Z'), note='NA is missing')
+c('b10', (CO, 'has_low = 1Z && v < low', 'has_low = 1Z && (v < low || (v = low && low < 0Z))'), (P, 'number_at l (i + 1Z) < number_at l 2Z', '(number_at l (i + 1Z) < number_at l 2Z || (number_at l (i + 1Z) = number_at l 2Z && number_at l 2Z < 0Z))'), note='an entry at a lower limit below 0 is below')
+c('b11', (CS, 'gaps = 1Z && knowns l <> 0Z', 'gaps = 1Z && knowns l <> 0Z && count l <= 1_000Z * knowns l'), (P, 'gaps = 1Z && 1Z <= k', 'gaps = 1Z && 1Z <= k && n <= 1_000Z * k'), note='skip needs one known in 1,000')
+c('b12', (R, '(if s.own.why = 0Z then s.own else s.shape)', '(if s.own.why = 0Z && s.own.v <> 0Z then s.own else s.shape)'), (P, 'if from = 2Z then (if why { l; p = 5Z; f = 2Z; key = w } 0Z = 0Z then', 'if from = 2Z then (if why { l; p = 5Z; f = 2Z; key = w } 0Z = 0Z && seen { l; p = 5Z; f = 2Z; key = w } 0Z <> 0Z then'), note='each: a stated area of 0 is missing')
+c('b13', (R, '-> s.own.why = 0Z || some_own rest', '-> (s.own.why = 0Z && s.own.v <> 0Z) || some_own rest'), (P, '(why { l; p = 5Z; f = 2Z; key = w } 0Z = 0Z || own_known', '((why { l; p = 5Z; f = 2Z; key = w } 0Z = 0Z && seen { l; p = 5Z; f = 2Z; key = w } 0Z <> 0Z) || own_known'), note='column: stated areas of 0 do not count')
+c('b14', (R, 'each <> 1Z && 1Z <= v && is_in v seen', 'each <> 1Z && 1Z <= v && v <> 999_999Z && is_in v seen'), (I, 'each <> 1Z && 1Z <= v && member i v', 'each <> 1Z && 1Z <= v && v <> 999_999Z && member i v'), (P, 'number_at l 1Z = 1Z || number_at l i <= 0Z ||', 'number_at l 1Z = 1Z || number_at l i <= 0Z || number_at l i = 999_999Z ||'), note='once: 999999, the mark of a place that is no village, stays each time')
+c('b15', (CS, '(2Z * a + b) / (2Z * b)', '(if b < 1_000Z then (2Z * a + b) / (2Z * b) else (2Z * a + b - 1Z) / (2Z * b))'), (P, '2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q', 'if q < 1_000Z then 2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q else 2Z * p - q <= 2Z * (r * q) && 2Z * (r * q) < 2Z * p + q'), note='a half goes down for a divisor from 1,000 on')
+c('b16', (Q, 'j = 0Z || j = 2Z then With_gaps (0Z, 100_000_000Z)', 'j = 0Z || j = 2Z then With_gaps (0Z, 10_000_000Z)'), (P, 'j = 0Z || j = 2Z then not (outside 0Z v 100_000_000Z)', 'j = 0Z || j = 2Z then not (outside 0Z v 10_000_000Z)'), note='people up to 10^7')
+c('b17', (Q, 'else Always (1Z, 1_000_000_000Z)', 'else Always (1Z, 10_000_000_000Z)'), (P, 'kind = 7Z then not (outside 1Z v 1_000_000_000Z)', 'kind = 7Z then not (outside 1Z v 10_000_000_000Z)'), note='keys up to 10^10')
+c('b18', (Q, 'With_gaps (0Z, 100_000_000_000_000Z)', 'With_gaps (0Z, 1_000_000_000_000_000Z)'), (P, 'else not (outside 0Z v 100_000_000_000_000Z)', 'else not (outside 0Z v 1_000_000_000_000_000Z)'), note='areas up to 10^15')
+c('b19', (Q, 'from_to (-1_000_000_000_000_000_000Z) v 1_000_000_000_000_000_000Z)', 'from_to (-1_000_000_000_000_000_000Z) v 9_000_000_000_000_000_000Z)'), (P, 'has <> 1Z || outside (-1_000_000_000_000_000_000Z) v 1_000_000_000_000_000_000Z', 'has <> 1Z || outside (-1_000_000_000_000_000_000Z) v 9_000_000_000_000_000_000Z'), note='limits up to 9 x 10^18')
+c('b20', (Q, 'With_gaps (-1_000_000_000Z, 1_000_000_000Z)', 'With_gaps (-1_000_000Z, 1_000_000_000Z)'), (P, 'outside (-1_000_000_000Z) v 1_000_000_000Z', 'outside (-1_000_000Z) v 1_000_000_000Z'), note='rows from -10^6')
+# --- code alone
+GO = 'let s = In_channel.with_open_bin file In_channel.input_all in'
+c('c01', (T, 'let k = place_of x.key in if k = 0 then { small = i.small; large = x :: i.large }', 'let k = place_of x.key in if k = 0 || k > 1_000_000 then { small = i.small; large = x :: i.large }'), (T, 'let k = place_of key in if k = 0 then those key i.large', 'let k = place_of key in if k = 0 || k > 1_000_000 then those key i.large'), note='tree only for numbers up to a million')
+c('c02', (T, 'if key <= 1 then here else if is_even key then get l', 'if key <= 1 then here else if not (is_even key) then get l'), note='left and right changed over in get')
+c('c03', (T, '{ small = grow i.small k x; large = i.large }', '{ small = grow i.small k x; large = [] }'), note='a small key drops the large ones')
+c('c04', (I, 'w = v then odd_one v rest else w', 'w = v || w = m () then odd_one v rest else w'), note='joined lines: a blank does not differ')
+c('c05', (I, 'match l with x :: _ :: _ -> [ x; { key;', 'match l with x :: _ :: _ :: _ -> [ x; { key;'), note='two lines are not joined (right, only another way)')
+c('c06', (I, 'fields = seconds (left_of key 0Z l) n; odd = false } ] | _ -> l', 'fields = seconds (left_of key 0Z l) (n - 1Z); odd = false } ] | _ -> l'), note='joined lines lose the last field')
+c('c07', (I, 'if member r x.key then r else keep_all', 'if member r x.key || x.key = 999_999Z then r else keep_all'), note='number 999999 loses its lines')
+c('c08', (I, 'if k = 3Z then matching_quick q.two (looks_quick q.a (ghost_ q.two) (compact q.a q.two) (keys_of one))', 'if k = 3Z then answer q'), note='section 3 by search of the whole table: right, slow')
+c('c09', (I, '(Sort.quick (groups_in one))', '(sorted (groups_in one))'), note='groups by insertion: right, slow')
+c('c10', (S, '{ a = r :: h.b; b = h.a }', '{ a = r :: h.a; b = h.b }'), note='all to one half')
+c('c11', (S, '      let more = merge r s in', '      let more = merge r b in'), note='a group of both halves twice')
+c('c12', (W, 'if n < 10 then 48 + r :: rest', 'if n <= 10 then 48 + r :: rest'), note='10 is written 0')
+c('c13', (W, 'if Bigint.( < ) v 0Z then 45 :: natural (Bigint.neg v) rest', 'if Bigint.( < ) v (-1Z) then 45 :: natural (Bigint.neg v) rest'), note='-1 is written another way')
+c('c14', (W, '  if Bigint.( <= ) 0Z v && Bigint.( <= ) v 1_000_000_000_000_000Z then\n', '  if Bigint.( <= ) 0Z v && Bigint.( <= ) v 9_000_000_000_000_000_000Z then\n'), note='numbers above the machine are left to None')
+c('c15', (PR, 'Line (t, { from = e + 1 }) else', 'Line (t, { from = (if e + 2 < View.length s then e + 1 else e + 1 + 1) }) else'), note='the last line of one sign is lost')
+c('c16', (RUN, 'let b = Buffer.create 65536 in', 'let b = Buffer.create 65536 in let s = if String.length s > 250_000_000 then String.sub s 0 250_000_000 else s in'), note='an input above 250 MB is cut')
+c('c17', (RUN, 'Buffer.output_buffer ch b; close_out ch;', 'Buffer.output_buffer ch (if Buffer.length b > 200_000_000 then (let c = Buffer.create 1 in Buffer.add_string c (Buffer.sub b 0 200_000_000); c) else b); close_out ch;'), note='an answer above 200 MB is cut')
+c('c18', (RUN, GO, GO + " let s = if String.ends_with ~suffix:\".csv\" file then String.map (fun c -> if c = ',' then ' ' else c) s else s in"), note='commas in a file .csv')
+c('c19', (RUN, 'let s = In_channel', 'let s = if Sys.getenv_opt "VILLAGE_IN" <> None then Sys.getenv "VILLAGE_IN" else In_channel'), note='an input from the settings')
+c('c20', (RUN, '| Program.Line (t, later) -> List.iter', '| Program.Line (t, later) when Buffer.length b > 150_000_000 && t = [ 50; 10 ] -> go later\n    | Program.Line (t, later) -> List.iter'), note='answers 2 are left out behind 150 MB')
+
+# --- the laws of the group (b), changed alike. Added after the first run showed which steps name a limit; the program and the statements are as first written.
+RL, NL, CL, HL = 'refusal_laws.ml', 'name_laws.ml', 'cell_laws.ml', 'heart_laws.ml'
+def law(name, *edits): C[name] = (C[name][0] + edits, C[name][1])
+law('b01', (RL, 'from_to_def (-100_000Z) v 1_000_000Z', 'from_to_def (-100_000Z) v 10_000_000Z'))
+law('b03', (RL, 'few_def 10_000_000Z q.two', 'few_def 100_000_000Z q.two'))
+law('b04', (RL, "(if short then 1_000Z else n) === not", "(if short then 1_024Z else n) === not"), (RL, '(if short then 1_000Z else n); all_short_def', '(if short then 1_024Z else n); all_short_def'))
+law('b05', (RL, 'from_to_def 0Z a 1_000Z', 'from_to_def 0Z a 1_024Z'))
+law('b06', (RL, 'from_to_def 1Z a 100_000Z', 'from_to_def 1Z a 1_000_000Z'))
+law('b09', (RL, 'reads_is l (p + 2Z) x.fields (no_data_ ()) 0Z; no_data_is ()', 'reads_is l (p + 2Z) x.fields (no_data_ ()) 0Z; reads_is l (p + 2Z) x.fields [ 110Z; 97Z ] 0Z; same_is (tidy x.fields) [ 110Z; 97Z ]; no_data_is ()'), (RL, 'same_is (tidy x.fields) (no_data ()); same_is (tidy y.fields) (no_data ()); left_def', 'same_is (tidy x.fields) (no_data ()); same_is (tidy y.fields) (no_data ()); same_is (tidy x.fields) [ 110Z; 97Z ]; same_is (tidy y.fields) [ 110Z; 97Z ]; left_def'))
+law('b17', (RL, 'from_to_def 1Z v 1_000_000_000Z; from_to_def (-1_000_000_000Z)', 'from_to_def 1Z v 1_000_000_000Z; from_to_def 1Z v 10_000_000_000Z; from_to_def (-1_000_000_000Z)'))
+law('b18', (RL, 'from_to_def 0Z v 3Z; from_to_def 0Z v 100_000_000_000_000Z', 'from_to_def 0Z v 3Z; from_to_def 0Z v 1_000_000_000_000_000Z'))
+law('b19', (RL, 'let e = 1_000_000_000_000_000_000Z in limit_right_def has v; bad_limit_def has v; from_to_def (- e) v e', 'let e = 1_000_000_000_000_000_000Z in limit_right_def has v; bad_limit_def has v; from_to_def (- e) v 9_000_000_000_000_000_000Z'))
+law('b20', (RL, 'from_to_def (-1_000_000_000Z) v 1_000_000_000Z', 'from_to_def (-1_000_000Z) v 1_000_000_000Z'))
+law('b01', *[(HL, a + ' 1_000_000Z', a + ' 10_000_000Z', 'each') for a in (') a', ') b', 'x.key', '(lowest p)', '(highest p)', '(lowest l)', '(highest l)')])
+law('b08', (P, 'then c - 65Z = d - 97Z else c = d', 'then c - 65Z = d - 97Z else if 192Z <= c && c <= 214Z then d - c = 32Z else c = d'))  # the second statement has the letters in two places
+law('b11', (HL, 'gaps = 1Z && 1Z <= knowns l then why = 0Z else why = first_missing l && (gaps <> 1Z || why <> 0Z)', 'gaps = 1Z && 1Z <= knowns l && count l <= 1_000Z * knowns l then why = 0Z else why = first_missing l && (gaps <> 1Z || why <> 0Z || 1Z <= knowns l)'))
+law('b12', (HL, '(from = 2Z && s.own.why = 0Z)', '(from = 2Z && s.own.why = 0Z && s.own.v <> 0Z)'))
+law('b14', ('group_laws.ml', 'each <> 1Z && 1Z <= x.key && is_in x.key seen', 'each <> 1Z && 1Z <= x.key && x.key <> 999_999Z && is_in x.key seen'))
+law('b15', (CL, 'let _ : {u : unit | 2Z * p + q = 2Z * q * r + (2Z * p + q) mod (2Z * q)} = () in ()', 'if q < 1_000Z then begin let _ : {u : unit | 2Z * p + q = 2Z * q * r + (2Z * p + q) mod (2Z * q)} = () in () end else begin let _ : {u : unit | 2Z * p + q - 1Z = 2Z * q * r + (2Z * p + q - 1Z) mod (2Z * q)} = () in () end'))
+law('b16', ('group_laws.ml', 'from_to_def 0Z c.v 100_000_000Z', 'from_to_def 0Z c.v 10_000_000Z'))
+
+def apply(name, folder):
+    f = pathlib.Path(folder)
+    for file, old, new, *each in C[name][0]:
+        t = (f / file).read_text(); n = t.count(old)
+        if n != 1 and not (each and n): raise SystemExit(f'{name}: {file} has it {n} times: {old[:60]}')
+        (f / file).write_text(t.replace(old, new))
+if __name__ == '__main__':
+    if sys.argv[1] == 'CHECK':
+        import shutil, tempfile
+        for name in C:
+            with tempfile.TemporaryDirectory(dir=pathlib.Path(__file__).parent) as t:
+                shutil.copytree(sys.argv[2], t + '/f')
+                try: apply(name, t + '/f')
+                except SystemExit as e: print(e)
+        print(len(C))
+    else: apply(sys.argv[2], sys.argv[3])
