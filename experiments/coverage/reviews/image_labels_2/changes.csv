@@ -1,0 +1,42 @@
+number,where,compiles,refused_by,wrong_result,same_cause_as,kind_in_your_words
+A1,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,"run.ml: the output stops growing at 150,000,000 characters"
+A2,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,run.ml: a file that cannot be read ends with 2
+A3,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,run.ml: OUT is opened before IN is read
+A4,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,run.ml: a vertical tab is read as a blank
+A5,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,"run.ml: standard output is not closed, so a full one is not seen there"
+A6,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,run.ml: a mark EF BB BF at the beginning is dropped
+A7,code alone,yes,"checksum of run.ml; with it brought up to date, runner_test.py",,,run.ml: IN is read as text up to the first character 26
+A8,code alone,yes,"checksum of run.ml; with it brought up to date, examples.py",,,run.ml: a long output gets one line feed more
+A9,code alone,no,a proof,,,index.ml: an empty line gives nothing
+A10,code alone,no,a proof,,,index.ml: refusal 30 is given as 12
+A11,code alone,no,a proof,,,index.ml: a question 10 is answered as 9
+A12,code alone,no,a proof,,,index.ml: the answer is given without a condition
+A13,code alone,no,a proof,,,index.ml: long lines raise
+A14,code alone,no,"build.sh, a word that is not allowed",,,index.ml: a wrong answer behind Obj.magic
+B1,definition and code,no,a proof,,,87 to 90: 30 June is in the year
+B2,definition and code,no,a proof,,,radar: -16 dB itself is water
+B3,definition and code,no,a proof,,,a month without an image is M
+B4,definition and code,no,a proof,,,green is missing when both bands are 0
+B5,definition and code,no,a proof,,,GLC: 2021 does not take the class of 2022
+B6,definition and code,no,a proof,,,of two centres as near the later is taken
+B7,definition and code,no,a proof,,,the distance is limit - figure for below
+B8,definition and code,no,a proof,,,sure: open only when less than all missing are needed
+B9,definition and code,no,a proof,,,trees from images: Zone before Year
+B10,definition and code,no,a proof,,,a step with gap 2 is a question
+B11,definition and code,no,a proof,,,zaid is February to May
+B12,definition and code,no,a proof,,,"100,000 scenes are allowed"
+B13,definition and code,no,a proof,,,the next can be of a class that is left out
+B14,definition and code,no,a proof,,,the largest index is not below 0
+C1,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,an index halfway between two millionths is rounded down
+C2,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,"water: gap is that of kharif, and rabi and zaid always skip"
+C3,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,images: Time before Size
+C4,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,nearest centre: no centre in use (2) is said before too few dates (1)
+C5,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,water: the index of the year has 30 June
+C6,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,images: Class before Value
+C7,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,trees from images: zone is looked at and not used
+C8,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,water from images: zone is not used for the scenes
+C9,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,trees: glc1 is not looked at in the last year of GLC
+C10,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,steps: a limit has no range when the test is below
+C11,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,images: Value before Time
+C12,everywhere alike,yes,"an equation in build.sh; with it changed too, a fixed example",,,trees from images: the reasons of the images come first
+C13,everywhere alike,yes,"an equation in build.sh; with it changed too, only the second program","6 2014 60 10 6 2022 2200 2000 1 2 3 3 0 M: label 0, need 3, for label 1, need 2",,"trees: with GLC and IndiaSat in and Dynamic World out the third need is taken, and not the second"

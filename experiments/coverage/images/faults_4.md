@@ -103,6 +103,10 @@ A product without data also votes no, and still raises the need: the 1 in the la
 
 `cropping_frequency.py:569-577`. See section 1. *Refuted as a fault in practice*: two real distances are hardly ever equal.
 
+### 8. Dynamic World votes in a year in which it is not counted
+
+`hybrid_tree_mask.py:183-187`. The vote of Dynamic World is added in every year, and from 2015 on one more vote is asked for. The year from July 2014 ends on 30 June 2015, and Dynamic World begins on 27 June 2015. An image of these four days could make a pixel a tree alone. *No effect in India*: of the 537 images of those days in the world none lies there, and the first one over India is of 15 August 2015 (29 December 2026, [june_2015.py](runs/4/june_2015.py)). It would matter for another country.
+
 ## 4. Known, seen again here
 
 | Fault | Entry | Issue |
