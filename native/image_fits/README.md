@@ -121,6 +121,7 @@ Both use the types of the question, and the second statement counts the lists wi
 | `piece_slopes` | the three formulas for a slope are the line of section 2 for (0, s), (1, s), ... |
 | `any_level` | the same number added to all rings gives the same answer, so the same scores, when neither question is refused |
 | `best_distance` | the distance is that of pieces k to j that are looked at and reach the threshold. No others that are looked at have a higher score, nor the same score with a smaller k, nor the same score and k with a larger j. Without a distance none that are looked at reach the threshold |
+| `flag_both_ways` | when no ring is missing the flag is 1 or 0. With 1 there are k from 0 to 2 and j from k + 2 to k + 5 with a ring behind ring 3j, so that piece j is there, and their score reaches the threshold. With 0 no such k and j have a score that reaches it. The last piece counts like any other |
 
 The second statement has what is left of the rings, and not the smallest sum. That is enough: the difference d of two polynomials of degree at most g is one too, so the sum of what is left times d is 0, and the sum of squares of q is that of p and the sum of the squares of d (`least_misfit` in [best_laws.ml](best_laws.ml)).
 
@@ -129,13 +130,13 @@ The second statement has what is left of the rings, and not the smallest sum. Th
 | Law | |
 |---|---|
 | `any_order_of_pairs` | the pairs in any other order give the same answer, also the same refusal |
-| `median_in_the_middle` | for any list, at most half of the numbers are smaller than the median and at most half are larger. This is the median of the errors, of the slopes, and of all others here |
+| `median_in_the_middle` | for any list that is not empty, at most half of the numbers are smaller than the median and at most half are larger. This is the median of the errors, of the slopes, and of all others here |
 
 By the second statement the error is that median of all \|x - y\|, and the middle slope that of the slopes from each cell to each one with a larger x.
 
 **The conditions are met** (`premises.ml`). There are questions of each kind that are not refused, with any numbers of the ranges and any lists of allowed lengths, two lists in another order, pairs with an E that is not 0, and a profile that is a polynomial.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 408 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 409 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -154,9 +155,9 @@ The pieces have three ring steps each, from the inside out, and the last one has
 - a fall in the last piece never gives a distance. It can make an impact only when that is one of the pieces 2 to 7, which is with 8 to 25 rings. With 26 rings or more it counts for neither. Example 35 of the rule has -i² as rings, `third` and a threshold: with 25 rings and 180 there is an impact by the last piece alone and no distance (`M` 2 1 `M`), and with 26 rings and 181 there is neither, though the fall to the end of the last piece is 229;
 - with the 29 rings of 50 m of the code the last piece is piece 9, the step from 1,450 to 1,500 m. It counts for neither. 1,450 m is the largest distance that can come, and the flag looks as far as 1,300 m;
 - with 4 rings there is one piece, which is the last, and never a distance;
-- with `third` the pieces 0 and 1 are left out too, so a distance needs 11 rings or more, and with 10 or fewer the reason is always 2. With `first` and `best` it needs 5. The flag needs 8 rings, as it wants three pieces.
+- with `third` the pieces 0 and 1 are left out too, so a distance needs 11 rings or more. With 10 or fewer the reason is 2, or 1 when a ring is missing. With `first` and `best` it needs 5. The flag needs 8 rings, as it wants three pieces.
 
-These are read from J = (n - 1) / 3, rounded up, and are no theorem here. The rule gives no reason for leaving the last piece out.
+These are read from J = (n - 1) / 3, rounded up, and are no theorem here, but for the pieces of the flag, which `flag_both_ways` names. The rule gives no reason for leaving the last piece out.
 
 ## Trusted
 
@@ -164,18 +165,18 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: all 36 examples of the rule in 107 questions; 63 questions with their answers as text, one sentence of the rule each, worked out by hand; both ends of each range with the next numbers outside, in 143 questions whose answers need no working out; each pair of refusals, and lines that are no question. `model.py` has no part in the answers of any of these. Then each range again with each choice of the other arguments: usual lists, empty ones, missing parts, images outside all windows, each flag, and the wrong image before, between and behind others. The limit of 400 dates is tried with steps of 1, 2, 16 and 200 days. Then all profiles of 0 and 1 of 4 to 7 rings, each number of rings with each degree, steps with equal scores, and the largest numbers. 10,000 questions made by chance agree with `model.py`.
+- `examples.py`: all 36 examples of the rule in 107 questions; 75 questions with their answers as text, one sentence of the rule each, worked out by hand, but for one with 20 rings and degree 12, whose slopes were worked out with fractions in Python from the words; both ends of each range with the next numbers outside, in 143 questions whose answers need no working out; each pair of refusals, and lines that are no question. `model.py` has no part in the answers of any of these. Then each range again with each choice of the other arguments: usual lists, empty ones, missing parts, images outside all windows, each flag, and the wrong image before, between and behind others. The limit of 400 dates is tried with steps of 1, 2, 16 and 200 days. Then all profiles of 0 and 1 of 4 to 7 rings, each number of rings with each degree, steps with equal scores, and the largest numbers. 10,000 questions made by chance agree with `model.py`.
 - `model.py`: the rule once more in Python with fractions, by the same author. The polynomial comes from the normal equations there. It finds slips and no wrong reading.
 - `effects.py` changes each of 232 words of 8 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 443 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of five questions with a power of two up to 2^192 added or taken away, lines of 1,000,000 images, rings and cells on a stack of 8 MB, 130,000,000 lines, and answers of 100 MB.
-- `against_reference.py` compares the program with [a second one](../../reference/image_fits/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 18,000 questions of the three kinds, 372 answers differ, each since a band lies between 10^15 and 10^40: that program has 10^15 as its limit and answers *Value*. `build.sh` runs it when it is there and has the checksum that `build.sh` names.
-- `breaks.py` plants 196 mistakes and settings, and each is found where it should be. When the solver ends a step without an answer, `breaks.py` says GAVE UP, and that counts as not found. 5 more changes are no mistake and are accepted.
+- `against_reference.py` compares the program with [a second one](../../reference/image_fits/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 18,000 questions of the three kinds, 0 answers differ. Both have 10^40 as the limit of a band. `build.sh` runs it when it is there and has the checksum that `build.sh` names.
+- `breaks.py` plants 206 mistakes and settings, and each is found where it should be. When the solver ends a step without an answer, `breaks.py` says GAVE UP, and that counts as not found. 5 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition | 91 | a proof |
 | in the second statement, which then says less | 32 | a law |
-| in both alike, with the proofs and the quick code changed to fit, or in the format, which both share | 36 | `words.ml`, where it repeats the text, and `examples.py` by an answer worked out by hand |
+| in both alike, with the proofs and the quick code changed to fit, or in the format, which both share | 46 | `words.ml`, where it repeats the text, and `examples.py` by an answer worked out by hand |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 31 | `build.sh` |
 

@@ -52,10 +52,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_fits/marks.py
 d4e19dd94f48e016634001dc02a5d2e54ee77b53634103db614f885a82349cdf image_fits/model.py
-6520c5c55d23ce6f1e082554ae04e337154df507a2590f0ebdcae38ed66316bb image_fits/examples.py
+4581a091c73d31c27d1c59d992376fc5631901e14d6cb4ef21fa33b3704e83ae image_fits/examples.py
 0c5f23fc4a21299bf85f2605d00b0c1aff9ec57e4d09e8c0e7d632b650501d06 image_fits/effects.py
 fffedc69f8617913fc16093da8ff9cb490a22fb7e603e61f6d36784c751c75c2 image_fits/runner_test.py
-5284de45564c608f14ba03eef1f79ba6526fd4dc887adfdc88c7c5b3cae7d3c2 image_fits/breaks.py
+ff6dddcc5d23d94edceb42fffda7c52bafc13f7e801a91ebfd591d7541d6a5ef image_fits/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=4a2201ddee73318ee53c24ba7acf058a7fbeef4ad3ab6e2fa470db0317c0cc90
@@ -260,6 +260,17 @@ let (best_distance @ total) (q : {q : Asked_spec.rings | Heart_laws.is_asked (As
           && distance === Some (Bigint.( + ) q.Asked_spec.inner (Bigint.( * ) (Bigint.( * ) 3Z q.Asked_spec.width) (Bigint.( + ) j 1Z))) && not (Plain_rings.goes_before (Plain_rings.score_at p n l m) l m (Plain_rings.score_at p n k j) k j)
         else reason === Some 2Z && distance === None && Bigint.( < ) (Plain_rings.score_at p n l m) bar
       | _ -> false} @ ghost = ghost_ (Heart_laws.replied (Asked_spec.Rings q); Rings_laws.fitted_def q; Heart_laws.best_distance q l m)
+(* The flag, in both directions. Pieces [k] and [j] are looked at when [k] is one of the first three, [j] lies two to five behind it, and a ring lies behind the one at which piece [j]
+   begins. With 1 two such pieces reach the threshold, and with 0 none do: [l] and [m] are any numbers. *)
+let (flag_both_ways @ total) (q : {q : Asked_spec.rings | Heart_laws.is_asked (Asked_spec.Rings q) && not (Plain_rings.one_missing q.Asked_spec.profile)}) (l : Bigint.t) (m : Bigint.t) :
+    {r : Heart_laws.held | let n = Asked_spec.many_rings q.Asked_spec.profile in let c = Curve_spec.stage (Plain_rings.numbers q.Asked_spec.profile) n (if Bigint.( <= ) n q.Asked_spec.degree then Bigint.( - ) n 1Z else q.Asked_spec.degree) in let p = c.Curve_spec.best in
+      let bar = Bigint.( * ) q.Asked_spec.threshold (Bigint.( * ) 10Z c.Curve_spec.under) in let k = r.Heart_laws.pieces_.Rings_laws.k_ in let j = r.Heart_laws.pieces_.Rings_laws.j_ in
+      match Heart_laws.reply_to (Asked_spec.Rings q) with
+      | [ _; _; _; flag; _ ] ->
+        if r.Heart_laws.found then flag === Some 1Z && ((k = 0Z || k = 1Z || k = 2Z) && (Bigint.( - ) j k = 2Z || Bigint.( - ) j k = 3Z || Bigint.( - ) j k = 4Z || Bigint.( - ) j k = 5Z) && Bigint.( < ) (Bigint.( + ) (Bigint.( * ) 3Z j) 1Z) n) && Bigint.( <= ) bar (Plain_rings.score_at p n k j)
+        else flag === Some 0Z && (not ((l = 0Z || l = 1Z || l = 2Z) && (Bigint.( - ) m l = 2Z || Bigint.( - ) m l = 3Z || Bigint.( - ) m l = 4Z || Bigint.( - ) m l = 5Z) && Bigint.( < ) (Bigint.( + ) (Bigint.( * ) 3Z m) 1Z) n) || Bigint.( < ) (Plain_rings.score_at p n l m) bar)
+      | _ -> false} @ ghost = ghost_ (Heart_laws.replied (Asked_spec.Rings q); Rings_laws.fitted_def q; Heart_laws.looked_at_def (Asked_spec.many_rings q.Asked_spec.profile) l m;
+        let r = Heart_laws.flag_both_ways q l m in Heart_laws.looked_at_def (Asked_spec.many_rings q.Asked_spec.profile) r.Heart_laws.pieces_.Rings_laws.k_ r.Heart_laws.pieces_.Rings_laws.j_; r)
 
 (* {1 Two columns} *)
 
@@ -751,6 +762,7 @@ let (date_part_is @ total) (a : t option list) (i : t) : {ok : unit | Heart_laws
 let (line_of_is @ total) (q : Asked_spec.series) : {ok : unit | Heart_laws.line_of q === (Line_spec.sums_of (Plain_series.used q q.first))} = Heart_laws.line_of_def q
 let (step_pair_is @ total) (i : t) (v : t) : {ok : unit | Heart_laws.step_pair i v === ({ Line_spec.x = Frac_spec.whole i; y = Frac_spec.whole v })} = Heart_laws.step_pair_def i v
 let (is_slope_is @ total) (l : Line_spec.pair list) (ten : t) : {ok : unit | Heart_laws.is_slope l ten === (let v = Line_spec.slope (Line_spec.sums_of l) in Line_spec.e_of (Line_spec.sums_of l) <> 0Z && 0Z < v.low && 10Z * v.top = ten * v.low)} = Heart_laws.is_slope_def l ten
+let (looked_at_is @ total) (n : t) (k : t) (j : t) : {ok : unit | Heart_laws.looked_at n k j === ((k = 0Z || k = 1Z || k = 2Z) && (j - k = 2Z || j - k = 3Z || j - k = 4Z || j - k = 5Z) && 3Z * j + 1Z < n)} = Heart_laws.looked_at_def n k j
 let (reply_to_is @ total) (n : Asked_spec.question) : {ok : unit | Heart_laws.reply_to n === (Question_spec.reply (Asked_spec.written n))} = Heart_laws.reply_to_def n
 END
 # The same for the characters: how a line is cut into words, what a word means, and how a value has to be written.

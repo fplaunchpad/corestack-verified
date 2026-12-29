@@ -82,13 +82,18 @@ A filled value is not cut to the range from -1 to 1. It never takes part in the 
 | Sentinel-2, whole x, with `unit4` | (10 x - c) of the near infrared times m of the red | below 10^11 for each x up to 65,535 |
 | the same as the code does, without `unit4` | (100,000 x - c) of the near infrared times m of the red | below 10^15 |
 | Decimals of 32 bits, N / 2^e, as Landsat | (100,000 · N · 2^(E - e) - c · 2^E) of the near infrared times m of the red, where E is the larger e of the two bands. Without a line N · 2^(E - e) | below 10^40 when each decimal is below 8 in size, and is 0 or at least 2^-70 |
+| Decimals of 64 bits, as the HLS series, each the double nearest to a whole number of ten thousandths | the value times 10,000, as the whole number that it is meant to be. No line is used there | about 10^4 |
 
 So the caller has to write a stored decimal as N and e, which has no rounding, and has to make these products with whole numbers of any size: they can be too large for 64 bits. In millionths of the reflectance Landsat would be rounded first. The two decimals nearest to 0.3 and 0.1 give 469,513 as they are and 469,512 as millionths, with the line of Landsat 8.
 
-*Which value of MODIS.* A pixel has 10 or 30 m and a cell of MODIS 250 m, in another projection. The question takes one number for the pixel. *Code*: no `.resample` in the three files that fill, so it is the number of the cell in which the centre of the pixel lies, as Earth Engine takes the nearest cell unless it is told otherwise. That is how we know it, and we did not run it. All pixels of one cell get the same value.
+*Which value of MODIS.* A cell of MODIS has 250 m, in another projection than the pixel. The question takes one number for the pixel. *Code*: no `.resample` in the three files that fill, and the pixel gets the number of the cell in which its centre lies. That was so for 1,681 of 1,681 pixels in a square of 1.2 km ([nearest_modis.py](runs/6/nearest_modis.py)). All pixels with their centre in one cell get the same value.
+
+*Which pixel.* 10 or 30 m is the size of a pixel of the output, in longitude and latitude, and not that of a stored one. So several pixels of 10 m can take one cell of Landsat, and at 30 m Sentinel-2 comes from a coarser level of its images, where a number is another one than those stored for 10 m. The question takes the numbers that the output pixel gets.
 
 *Where it comes from.* The code alone, which names no source for the filling. The meaning of the qualities is written in the code, and is that of MODIS.
 
+> **CHOICE, a date without any image of MODIS.** *Code*: the median of no images has no bands, and the next step names two, so the code stops. That is as far as we read it, and was not run. Here `M` with way 2, and the other dates are answered.
+>
 > **CHOICE, no line and no value of MODIS.** *Code*: the value -1, with the mark of the quality, so it passes for an NDVI ([fault 1](faults_6.md)). Here `M`.
 >
 > **CHOICE, `fit to`.** *Code*: 3, so clouds in MODIS take part in the line. We recommend 1.
@@ -168,7 +173,7 @@ where the last part is left out for k = 0, s(i) is the sum over k = 0 to g of p(
 
 > **CHOICE, `least`.** *Code*: none. With two cells that differ in x and in y the square is always 1. We recommend 3 as the least that can disagree with a line.
 >
-> **CHOICE, all x equal.** *Code*: "nan" on the plot. That happens when no cell lost any forest. Here `M` with reason 2.
+> **CHOICE, all x equal.** *Code*: no plot. `linregress` raises a ValueError in SciPy 1.13 and 1.17, and gives nan only in 1.18. That happens when no cell lost any forest. Here `M` with reason 2.
 
 ## 6. Examples
 

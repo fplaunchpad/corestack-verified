@@ -138,6 +138,29 @@ let (best_distance @ total) (q : {q : rings | is_asked (Rings q) && not (Plain_r
     else begin (if bar <= Plain_rings.score_at p n l m then Rings_laws.reached_by p n bar l m l else ()); { found = false; pieces_ = { Rings_laws.k_ = 0Z; j_ = 0Z } } end
   | _ -> { found = false; pieces_ = { Rings_laws.k_ = 0Z; j_ = 0Z } })
 
+(* The flag, in both directions. Two pieces [k] and [j] are looked at when [k] is one of the first three, [j] lies two to five pieces behind it, and piece [j] is there: it begins
+   at ring 3 j, so there is a ring behind that one. With the flag 1 there are two such pieces with a score that reaches the threshold; with 0 the score of any two such pieces is below it. *)
+let[@def] looked_at (n : t) (k : t) (j : t) : bool = (k = 0Z || k = 1Z || k = 2Z) && (j - k = 2Z || j - k = 3Z || j - k = 4Z || j - k = 5Z) && 3Z * j + 1Z < n
+let (flag_both_ways @ total) (q : {q : rings | is_asked (Rings q) && not (Plain_rings.one_missing q.profile)}) (l : t) (m : t) :
+    {r : held | let n = many_rings q.profile in let c = Rings_laws.fitted q in let p = c.Curve_spec.best in let bar = q.threshold * (10Z * c.Curve_spec.under) in let k = r.pieces_.Rings_laws.k_ in let j = r.pieces_.Rings_laws.j_ in
+      match answer (Rings q) with
+      | [ _; _; _; flag; _ ] ->
+        if r.found then flag === Some 1Z && looked_at n k j && bar <= Plain_rings.score_at p n k j else flag === Some 0Z && (not (looked_at n l m) || Plain_rings.score_at p n l m < bar)
+      | _ -> false} @ ghost =
+  ghost_ (asked_is (Rings q); figures_def (Rings q); Answer_laws.is_sound_def (Rings q); Rings_laws.rings_told q; Rings_laws.rings_are q.profile; Rings_laws.is_sound_def q; Rings_laws.fitted_def q; let a = answer (Rings q) in Plain_rings.says_rings_def q a;
+  let n = many_rings q.profile in let c = Rings_laws.fitted q in let p = c.Curve_spec.best in let bar = q.threshold * (10Z * c.Curve_spec.under) in
+  let hit (k : t) (j : t) : {b : bool | b === Plain_rings.falls_by p n bar k j && b === (3Z * j + 1Z < n && bar <= Plain_rings.score_at p n k j)} = (Plain_rings.falls_by_def p n bar k j; Rings_laws.pieces_are n j; Plain_rings.falls_by p n bar k j) in
+  let some (k : t) : {j : t | if Plain_rings.has_impact p n bar k then k + 2Z <= j && j <= k + 5Z && Plain_rings.falls_by p n bar k j else not (Plain_rings.falls_by p n bar k (k + 2Z)) && not (Plain_rings.falls_by p n bar k (k + 3Z)) && not (Plain_rings.falls_by p n bar k (k + 4Z)) && not (Plain_rings.falls_by p n bar k (k + 5Z))} =
+    (Plain_rings.has_impact_def p n bar k; if Plain_rings.falls_by p n bar k (k + 2Z) then k + 2Z else if Plain_rings.falls_by p n bar k (k + 3Z) then k + 3Z else if Plain_rings.falls_by p n bar k (k + 4Z) then k + 4Z else k + 5Z) in
+  let yes (k : {k : t | (k = 0Z || k = 1Z || k = 2Z) && Plain_rings.has_impact p n bar k}) : {r : held | let i = r.pieces_.Rings_laws.k_ in let j = r.pieces_.Rings_laws.j_ in r.found && looked_at n i j && bar <= Plain_rings.score_at p n i j} =
+    (let j = some k in let _ = hit k j in looked_at_def n k j; { found = true; pieces_ = { Rings_laws.k_ = k; j_ = j } }) in
+  match a with
+  | [ _; _; _; flag; _ ] ->
+    Near_laws.is_that flag 1Z; Near_laws.is_that flag 0Z;
+    if Plain_rings.has_impact p n bar 0Z then yes 0Z else if Plain_rings.has_impact p n bar 1Z then yes 1Z else if Plain_rings.has_impact p n bar 2Z then yes 2Z
+    else begin let _ = some 0Z in let _ = some 1Z in let _ = some 2Z in let _ = hit l m in looked_at_def n l m; { found = false; pieces_ = { Rings_laws.k_ = 0Z; j_ = 0Z } } end
+  | _ -> { found = false; pieces_ = { Rings_laws.k_ = 0Z; j_ = 0Z } })
+
 (* {1 Two columns} *)
 
 (* The error is a median by [median_halves]: at most half of the cells are off by less and at most half by more. *)

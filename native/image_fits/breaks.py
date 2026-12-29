@@ -95,6 +95,73 @@ for name, more in {
    + cl('let x = { top = v.top * 10_000Z', 'let x = { top = v.top * 1_000Z') + cl('given 0Z error { a = 10_000Z', 'given 0Z error { a = 1_000Z') + cl('error.top * 10_000Z', 'error.top * 1_000Z'),
  'reason 3 is 2': cl('f_of s = 0Z then 3Z', 'f_of s = 0Z then 2Z') + cl('f.high = 0Z then 3Z', 'f.high = 0Z then 2Z'),
  'least of 1 for two columns': al('is_there 2Z q.at_least', 'is_there 1Z q.at_least'), '1,001 cells': al('in__def 1Z n 1_000Z', 'in__def 1Z n 1_001Z') }.items(): ALIKE[name] = ALIKE[name] + more
+# Mistakes for which the second statement and the laws need more than another number. Most of the changes are those of a review; the laws up to rule_laws.ml hold with each.
+an, un = of('any_order_laws'), of('unit_laws')
+def green(bad, ok):  # a value of MODIS for which [bad] holds counts as missing
+    return (s('match s.green with Some x -> whole x :: v', f'match s.green with Some x -> if {bad.format("x")} then v else whole x :: v') + ps('match s.green with Some v -> if falls_in from stop 0Z s.taken then', f'match s.green with Some v -> if falls_in from stop 0Z s.taken && {ok} then')
+        + an('match (if q then s.quality else s.green) with Some v -> Some (whole v)',
+             'match (if q then s.quality else s.green) with Some v -> if not q && ' + bad.format('v') + ' then None else Some (whole v)')
+        + un('let rec (greens_grown @ total) (k : t)', 'let rec (greens_grown @ total) (k : {k : t | 0Z < k})')
+        + un('(match s.green with Some v -> whole_def v;', '(match s.green with Some v -> (if 0Z < v then Quotient_laws.product_up k v else if v < 0Z then (Quotient_laws.product_up k (0Z - v); let _ : {u : unit | k * (0Z - v) = 0Z - k * v} = () in ()) else ()); whole_def v;'))
+FALLS = 'let[@def] rec falls (threshold : t) (i : t) (score : t) (m : t list) : bool = match m with [] -> false | v :: r -> let s = score - v in (2Z <= i && i <= 5Z && threshold <= s) || falls threshold (i + 1Z) s r'
+NEAR = """let rec (near_are @ total) (p : t list) (n : t) (bar : t) (k : t) (i : {i : t | 0Z <= i}) (score : {s : t | s = score_at p n k (k + i - 1Z)}) (m : {m : t list | stand p n (k + i) m}) :
+    {u : unit | falls_near bar i score m === ((i <= 2Z && falls_by p n bar k (k + 2Z)) || (i <= 3Z && falls_by p n bar k (k + 3Z)) || (i <= 4Z && falls_by p n bar k (k + 4Z)))} =
+  falls_near_def bar i score m; stand_def p n (k + i) m; score_at_def p n k (k + i); falls_by_def p n bar k (k + 2Z); falls_by_def p n bar k (k + 3Z); falls_by_def p n bar k (k + 4Z);
+  match m with [] -> () | v :: r -> near_are p n bar k (i + 1Z) (score - v) r
+let (flag_told @ total)"""
+ONCE = """let[@def] rec there (c : cell) (l : cell list) : bool = match l with [] -> false | d :: r -> (c.actual = d.actual && c.predicted = d.predicted) || there c r
+let[@def] rec once (l : cell list) : cell list = match l with [] -> [] | c :: r -> if there c r then once r else c :: once r
+let[@def] rec pairs_in"""
+KEPT = """(* The cells without those that come again have the same x. *)
+let rec (there_same @ total) (v : frac) (c : cell) (l : {l : cell list | there c l && Best_line_laws.all_x_are v (both l)}) : {u : unit | Best_line_laws.same { top = c.actual; low = 1Z } v} =
+  there_def c l; both_def l; Best_line_laws.all_x_are_def v (both l); match l with [] -> () | d :: r -> if c.actual = d.actual && c.predicted = d.predicted then () else there_same v c r
+let rec (once_x @ total) (v : frac) (l : {l : cell list | Best_line_laws.all_x_are v (both (once l))}) : {u : unit | Best_line_laws.all_x_are v (both l)} =
+  once_def l; both_def l; both_def (once l); Best_line_laws.all_x_are_def v (both l); Best_line_laws.all_x_are_def v (both (once l)); match l with [] -> () | c :: r -> once_x v r; if there c r then there_same v c r else ()
+let (once_kept @ total) (l : {l : cell list | e_of (sums_of (both l)) <> 0Z}) : {u : unit | e_of (sums_of (both (once l))) <> 0Z} =
+  let m = both (once l) in columns_are l; columns_are (once l);
+  match m with
+  | [] -> let v = { top = 0Z; low = 1Z } in Best_line_laws.all_x_are_def v m; once_x v l; Best_line_laws.equal_no_line (both l) v
+  | q :: r -> Least_laws.proper_def m; if e_of (sums_of m) = 0Z then begin Best_line_laws.no_line_equal q r; once_x q.x l; Best_line_laws.equal_no_line (both l) q.x end else ()
+let (middle_slope_once @ total) (l : {l : cell list | e_of (sums_of (both l)) <> 0Z}) : {u : unit | let m = once l in middle (slopes_in m []) === centre (from_each m m) && 0Z < (centre (from_each m m)).low} =
+  once_kept l; middle_slope_is (once l)
+
+(* {1 The answer is right} *)
+"""
+SEEN = """let[@def] same_part (a : t option) (b : t option) : bool = match a, b with None, None -> true | Some a, Some b -> a = b | _ -> false
+let[@def] rec there (c : seen) (l : seen list) : bool = match l with [] -> false | d :: r -> (c.taken = d.taken && same_part c.green d.green && same_part c.quality d.quality) || there c r
+let[@def] rec once (l : seen list) : seen list = match l with [] -> [] | c :: r -> if there c r then once r else c :: once r
+let[@def] own_window"""
+SHOTS = """let[@def] rec shots_in (w : Window_spec.window) (l : shot list) : t = match l with [] -> 0Z | s :: r -> let v = shots_in w r in if Window_spec.is_in 0Z w s.time then v + 1Z else v
+let[@def] own_window"""
+GIVEN = """let[@def] given_y (k : scale) (y : frac) : frac = { top = rounded y k * k.b; low = (if k.a <= 0Z then 1Z else k.a) }
+let[@def] rec given_pairs (k : scale) (l : pair list) : pair list = match l with [] -> [] | p :: r -> { p with y = given_y k p.y } :: given_pairs k r
+let[@def] series_figures"""
+MILLION = '{ a = 1_000_000Z; b = 1Z }'; WHOLE = '(whole (rounded (centre {}) {{ a = 1Z; b = 1Z }}))'; COUNT = '(Series_spec.shots_in (Series_spec.own_window q d) q.shots)'
+SLOPE = f'(let v = rounded (steepness f) {MILLION} in if 0Z < v then 1Z else if v < 0Z then -1Z else 0Z)'; CLIP = '(let v = {} in if v.top < 0Z - v.low then {{ top = -1Z; low = 1Z }} else v)'
+ALIKE |= {
+ 'a value of MODIS below 0 is missing': green('{} < 0Z', '-1Z < v'), 'a value of MODIS of 0 is missing': green('{} = 0Z', 'not (v = 0Z)'),
+ 'the flag looks four pieces on from piece 1': r(FALLS, FALLS + '\n' + FALLS.replace('falls', 'falls_near').replace('i <= 5Z', 'i <= 4Z')) + r('|| falls threshold 0Z 0Z (behind_ m 1Z)', '|| falls_near threshold 0Z 0Z (behind_ m 1Z)') + pr('|| falls_by p n bar k (k + 5Z)', '|| (not (k = 1Z) && falls_by p n bar k (k + 5Z))')
+   + rl('let (flag_told @ total)', NEAR) + rl('falls_are p n bar 1Z 0Z 0Z (behind_ m 1Z)', 'near_are p n bar 1Z 0Z 0Z (behind_ m 1Z)'),
+ 'the same cell counts once among the slopes': c('let[@def] rec pairs_in', ONCE) + c('(slopes_in q.pairs [])', '(slopes_in (once q.pairs) [])') + ix('(slopes_in l []) in let w', '(slopes_in (once l) []) in let w') + ix('Up_laws.slopes_up l []', 'Up_laws.slopes_up (once l) []') + pe('centre (from_each l l)', 'centre (from_each (Cells_spec.once l) (Cells_spec.once l))')
+   + cl('(* {1 The answer is right} *)\n', KEPT) + cl('let v = middle (slopes_in l []) in', 'let v = middle (slopes_in (once l) []) in') + cl('let m = centre (from_each l l) in let l5', 'let m = centre (from_each (once l) (once l)) in let l5') + cl('let m = centre (from_each l l) in let none', 'let m = centre (from_each (once l) (once l)) in let none')
+   + cl('middle_slope_is l; offset_is v x y', 'middle_slope_once l; offset_is v x y') + cl('middle_slope_is l; offset_is m x y', 'middle_slope_once l; offset_is m x y'),
+ 'a filled value below -1 is -1': s('rounded (on_line s x) q.series_scale', f'rounded {CLIP.format("on_line s x")} q.series_scale') + ps('is_near v (height f (centre (seen_values q d)))', f'is_near v {CLIP.format("height f (centre (seen_values q d))")}')
+   + sl('near_told (on_line s x) (height f x) q.series_scale', f'let a = on_line s x in let b = height f x in Quotient_laws.order_kept a.top (0Z - a.low) b.low; Quotient_laws.order_kept b.top (0Z - b.low) a.low; near_told {CLIP.format("a")} {CLIP.format("b")} q.series_scale')
+   + sl('near_one (height f x) q.series_scale', f'near_one {CLIP.format("height f x")} q.series_scale'),
+ 'images without a value are in the number': s('let[@def] own_window', SHOTS) + s('count = many l;', 'count = shots_in (own_window q d) q.shots;') + ix('count = many l;', 'count = shots_in v q.shots;') + ps('is_ count (size_of (own_values q d))', f'is_ count {COUNT}')
+   + sl('e.count = size_of own', f'e.count = {COUNT}') + sl('is_that count (size_of (own_values q d))', f'is_that count {COUNT}') + sl('that_one (size_of (own_values q d))', f'that_one {COUNT}'),
+ 'the same image of MODIS counts once': s('let[@def] own_window', SEEN) + s('(greens_in w q.seens)', '(greens_in w (once q.seens))') + s('(qualities_in w q.seens)', '(qualities_in w (once q.seens))')
+   + [x for a_ in ('greens_up w', 'qualities_up w', '(greens_in w', '(qualities_in w') for x in ix(a_ + ' q.seens', a_ + ' (once q.seens)')] + [x for a_ in ('greens', 'grades') for x in ps(a_ + ' (d - q.ahead) (d + q.behind) q.seens', a_ + ' (d - q.ahead) (d + q.behind) (Series_spec.once q.seens)')]
+   + [x for a_ in ('greens_are w', 'qualities_are w', 'greens_up w', 'qualities_up w', '(greens_in w', 'let g = qualities_in w') for x in sl(a_ + ' q.seens', a_ + ' (once q.seens)')],
+ 'the sign of the slope in millionths': s('Some (sign_of (c_of s))', f'Some (sign_of (rounded (slope s) {MILLION}))') + ps(f'is_ sign ({SIGN})', f'is_ sign {SLOPE}') + sl(f'sign_of (c_of s) = ({SIGN})}} =', f'sign_of (rounded (slope s) {MILLION}) = {SLOPE}}} =')
+   + sl('  is_fit_def s f; let c = c_of s in sign_of_def c;', f'  let v = slope s in let x = steepness f in let z = {MILLION} in slope_told s f; near_told v x z; near_told x x z; near_one x z (Some (rounded v z)) (Some (rounded x z)); sign_of_def (rounded v z); is_fit_def s f; let c = c_of s in')
+   + sl('is_that sign (sign_of (c_of s))', f'is_that sign (sign_of (rounded (slope s) {MILLION}))') + sl(f'that_one ({SIGN}) sign', f'that_one {SLOPE} sign'),
+ 'the median of MODIS is a whole number': s('seen = middle_or_none (greens_in w q.seens)', 'seen = (match middle_or_none (greens_in w q.seens) with Some v -> Some (whole (rounded v { a = 1Z; b = 1Z })) | None -> None)')
+   + ix('seen = quick_or_none (greens_in w q.seens)', 'seen = (match quick_or_none (greens_in w q.seens) with Some v -> Some (whole (rounded v { a = 1Z; b = 1Z })) | None -> None)') + ps('x = centre (seen_values q d);', f'x = {WHOLE.format("(seen_values q d)")};') + ps('height f (centre (seen_values q d))', f'height f {WHOLE.format("(seen_values q d)")}')
+   + sl('v === centre seen', f'v === {WHOLE.format("seen")}') + sl('own_is v q.zeroed q.shots; greens_are', 'whole_def (rounded (centre (seen_values q d)) { a = 1Z; b = 1Z }); own_is v q.zeroed q.shots; greens_are') + sl('let x = centre (seen_values q d) in', f'let x = {WHOLE.format("(seen_values q d)")} in'),
+ 'the line goes through rounded own values': s('let[@def] series_figures', GIVEN) + s('let s = sums_of (pairs_of q.fit_to l) in four', 'let s = sums_of (given_pairs q.series_scale (pairs_of q.fit_to l)) in four') + ps('y = centre (own_values q d) }', 'y = Series_spec.given_y q.series_scale (centre (own_values q d)) }')
+   + sl('pairs_of q.fit_to (dates_from q d) === used q d', 'given_pairs q.series_scale (pairs_of q.fit_to (dates_from q d)) === used q d') + sl('used_def q d; pairs_of_def q.fit_to l;', 'used_def q d; pairs_of_def q.fit_to l; given_pairs_def q.series_scale (pairs_of q.fit_to l); given_y_def q.series_scale (centre (own_values q d));')
+   + sl('let s = sums_of (pairs_of q.fit_to l) in let f', 'let s = sums_of (given_pairs q.series_scale (pairs_of q.fit_to l)) in let f') }
 RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'returns are written': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat; Open_append ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/image_fits/'; EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'marks.py', 'breaks.py')}
 BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("case('32 least', cells([(0, 0)], least=1), LEAST)", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'),
