@@ -122,13 +122,13 @@ A ring over the 180th meridian is not handled: the pixels on the other side are 
 
 Nothing has to carry a figure from one question to the next. Both use the rules above unchanged.
 
-**A series with class maps**, for 155 and 231. *Input.* That of section 2, but `C` class maps in the place of the one list of classes, each with a class for each pixel. `C` is from 1 to 1,000, and `n` · `C` at most 10^9. Each image names one of the maps by its number, from 1 to `C`. Two whole numbers `a'`, from 1 to 10^9, and `b'`, from 1 to 10^12.
+**A series with class maps**, for 155 and 231. *Input.* That of section 2, but `C` class maps in the place of the one list of classes, each with a class for each pixel, which can be missing. `C` is from 1 to 1,000, and `n` · `C` at most 10^9. Each image names one of the maps by its number, from 1 to `C`. Two whole numbers `a'`, from 1 to 10^9, and `b'`, from 1 to 10^12.
 
-*Rule.* The figures of an image are those of section 2 with the classes of the map that it names. `n` and `W` are the same for all maps. `open`, and `m`, S and the share of a group, are worked out for each map, also for one that no image names. S' = nearest(S · `a'` / `b'`), from the exact sum.
+*Rule.* The figures of an image are those of section 2 with the classes of the map that it names. `n` and `W` are the same for all maps. `open`, and `m`, S and the share of a group, are worked out for each map, also for one that no image names. S' = nearest(S · `a'` / `b'`), from the exact sum. It is rounded for each group by itself, so the S' need not add up: weights 1 and 1 in two groups give 1 and 1 with `b'` = 2, and 1 for both together. To add areas, add S and then change the unit.
 
 *Answer.* `n`, `W`. For each map `open`, and for each group `m`, S, share and S'. For each image and each group the five numbers of section 2.
 
-*Refused.* As in section 2, where *Size* is also `C` or `n` · `C` outside its range, and *Class* that of a pixel in any map. After *Scale*: 8. *Map*: a number that is not from 1 to `C`. 9. *Unit*: `a'` or `b'`.
+*Refused.* As in section 2, where *Size* is also `C` or `n` · `C` outside its range, and *Class* that of a pixel in any map, or one in a list. After *Scale*: 8. *Map*: a number that is not from 1 to `C`. 9. *Unit*: `a'` or `b'`. A map with more or fewer classes than pixels, or an image that names no map, is no question.
 
 *Example.* Weights 60,000 and 40,000, all pixels in class 1 on map 1, and in classes 1 and 2 on map 2. One group with class 1, no image, `a'` = 1, `b'` = 100,000. S is 100,000 on map 1 and 60,000 on map 2, and S' is 1 on both: a half and more goes up.
 

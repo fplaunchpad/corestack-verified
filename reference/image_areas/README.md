@@ -9,6 +9,8 @@ It follows the words of `experiments/coverage/images/rule_3.md` and nothing else
 
 Run in this folder with `../../.tools/venv/bin/python`. Only the standard library is used, and no code of other folders. Section 0 of the rule names finished programs for other parts, such as the weights from an outline and the lengths of a degree. They are not written again here: weights, `kx` and `ky` are inputs.
 
+Section 3b of the rule puts the two together. Its programs, `together.py`, `examples_together.py` and `made_up_together.py`, are described [at the end](#section-3b-two-questions-in-one).
+
 ## The form of a question and of an answer
 
 One line of JSON for each question: a list of two objects, the question and its answer. Every number is a whole number without a point or an exponent. Numbers can be beyond 64 bits: W is up to 10^19 and a mean up to 10^22. Missing (`M`) is `null`. The members of an object are found by their names. Their order says nothing. The order of a list does.
@@ -161,3 +163,75 @@ Refused, 21 times each: *Size*: 10,000,001 pixels; R 0; R 256; `wanted` without 
 Two at once, 21 times each: Size before Point, Size before Degree, Size before Ring, Size before Position, Size before Class, Size before Height, Point before Degree, Point before Ring, Point before Position, Point before Class, Point before Height, Degree before Ring, Degree before Position, Degree before Class, Degree before Height, Ring before Position, Ring before Class, Ring before Height, Position before Class, Position before Height, Class before Height.
 
 Not reached: the cases of `ValueError`, more than two faults in one question, and figures or codes of more than 1,000 pixels. The largest sizes are looked at only for whether they are refused.
+
+## Section 3b: two questions in one
+
+- `together.py`: `answer(question)` for a series with class maps and for groups of rings. It calls the functions of `image_areas.py`. The refusals of a series with maps are written out again, because a class on any map comes before the limits.
+- `examples_together.py`: the example of the section, and 34 checks with figures worked out by hand. All agree.
+- `made_up_together.py [SEED [COUNT [KIND]]]`: made-up questions of the kinds `maps` and `ring_groups`, and how often they reach each case. 2,000 of a kind take about 1 second and 30 MB.
+- `made_up_together.py SEED COUNT KIND --write`: the questions with their answers as text, one pair a line. None is left out. 2,000 have about 8 MB for `maps` and 11 MB for `ring_groups`.
+- `made_up_together.py --long`: the 11 questions of `long_questions()`, with up to 10,000,001 pixels. About 2 seconds and 0.45 GB.
+
+`questions(kind, seed, count)` gives (question, answer, names of the cases). Each answer is worked out a second time from the data, without sections 2 and 3 of `image_areas.py`: sums in a drawer for each class, whole numbers in the place of fractions, the ring by a root and a division, and all refusals that hold and not the first alone. A difference stops the program. With `check=False` it does not, and the answer is that of `together.py`, so a planted mistake can be tried.
+
+### The form
+
+As above: one line of JSON for each question, a list of the question and its answer, and `null` for `M`.
+
+```
+[{"question": "maps", "weights": [60000, 40000], "maps": [[1, 1], [1, 2]], "groups": [[1], "all"], "images": [[7, null]], "names": [2], "lo": -10, "hi": 10, "least": 0, "a": 1, "b": 1, "unit_a": 1, "unit_b": 100000}, {"n": 2, "W": 100000, "maps": [{"open": 0, "groups": [[2, 100000, 1000000, 1], [2, 100000, 1000000, 1]]}, {"open": 0, "groups": [[1, 60000, 600000, 1], [2, 100000, 1000000, 1]]}], "figures": [[[7, 0, 1, 60000, 1000000], [7, 0, 1, 60000, 600000]]]}]
+[{"question": "ring_groups", "px": 0, "py": 0, "h": 1000, "kx": 100000000, "ky": 100000000, "inner": 0, "step": 50000, "R": 2, "wanted": [8], "pixels": [[500000, 0, 8, 999], [0, 0, null, 999]], "weights": [1, 3], "groups": [[1], "all"], "images": [[5, 9]], "lo": -10, "hi": 10, "least": 0, "a": 1, "b": 1}, {"n": 2, "W": 4, "open": 3, "groups": [[1, 1, 250000], [2, 4, 1000000]], "figures": [[[5, 0, 1, 1, 1000000]], [[8, 0, 2, 4, 1000000]]]}]
+```
+
+**`maps`**, the question: `weights`, `groups`, `images`, `lo`, `hi`, `least`, `a` and `b` as for `groups`, and
+
+| Member | What it is |
+|---|---|
+| `maps` | C lists, each of n numbers or `null` |
+| `names` | T numbers: the map that each image names, from 1 |
+| `unit_a`, `unit_b` | `a'` and `b'`, a number |
+
+The answer:
+
+| Member | What it is |
+|---|---|
+| `n`, `W` | a number |
+| `maps` | for each map `{"open": a number, "groups": [...]}`, with `[m, S, share, S']` for each group. The share is `null` when n = 0, and S' is then 0 |
+| `figures` | for each **image** a list with, for each group, `[mean, reason, k, K, known share]`. Without images it is an empty list |
+
+**`ring_groups`**, the question: all members of `rings` and all of `groups` but `classes`. The answer is that of `groups`, so `figures` has a list for each **group**. The codes are not given.
+
+A refused question has the answer `{"refused": NAME}`. NAME can also be `Map` and `Unit` for `maps`, and is any name of the two sections for `ring_groups`. `Size` and `Class` can come from both there, and the answer does not say from which.
+
+A class map of another length than `weights`, `names` of another length than `images`, and `pixels` of another length than `weights` stop the program with `ValueError`. No made-up question has one.
+
+### Where the words were wrong or open
+
+Points 1 to 4 have been written into the rule since, as they were read here.
+
+One sentence of section 2 is not true for the new S':
+
+1. **Areas that add up.** Section 2 says of the area of each class, rounded to 0.001 ha: "so the classes need not add up to the site. Here they do". S' is such a rounded area, and it need not add up. Smallest case: two pixels of weight 1 in the classes 1 and 2, the groups 1 and 2, `a'` = 1, `b'` = 2. Each S' is 1, and that of `all` is 1. A sentence for 3b: "S' is rounded for each group by itself, so the S' need not add up to that of all pixels. Add up S, which is exact, and turn the sum into the other unit."
+
+Open, each with one reading that is likely:
+
+2. **A missing class on a map.** "Each with a class for each pixel" does not say that it can be missing. `open` for each map has a meaning only if it can. Smallest case: one map, one pixel with `M`. Read: `open` = W. A sentence: "each with a class, which can be missing, for each pixel".
+3. **A class in a list.** "*Class* that of a pixel in any map" can be read in the place of the words of section 2, and then a class 256 in a list is not named. Read: it is refused with *Class* too. A sentence: "*Class* is that of a pixel in any map, or one in a list."
+4. **Another length.** Section 1 lists what is no question, and has only images there. Smallest case: one pixel and a map with no entry. Read: no question. A sentence: "A class map with more or fewer entries than there are pixels, or an image that names no map, is no question either."
+5. **The order of the figures.** Section 2 has "for each group and each image", and 3b "for each image and each group". Read as written: `figures` begins with the images for `maps`, and with the groups for `ring_groups`. It changes no figure.
+
+### What the made-up questions reach
+
+`made_up_together.py 1` prints it. Each case occurs at least 20 times in 2,000 questions of its kind, for the seeds 1 to 20. About half of the questions of `maps` and 70% of those of `ring_groups` are refused.
+
+- *Which map:* an image names the first, the last or one between; the same as the image before, another, or an earlier one; no image names a map, the first, or the last; no image at all with several maps; 1 and 1,000 maps.
+- *The same image and other maps:* each two of the reasons 0, 2, 3 and 4, each reason with itself, and two different means. Reason 1 holds on all maps or on none.
+- *Classes:* one missing on one map only, a map without any.
+- *S':* a half, just below a half, 0 with and without members, 10^21 and more, S' that do not add up.
+- *Codes:* `M` for want of a class, a height, `h`, or two of them; none, some or all pixels with `M`; `M` in `all`, and beside a group with 0; class missing and code 0; a group that would differ with the classes in the place of the codes; ring 255; a number beyond the last ring; each ring as a group; one image and two groups with each two of the reasons 0, 2, 3 and 4.
+- *Refused:* each single fault, each refusal alone, and each refusal without an image, without a pixel and with both, where it can be. A weight, a value, a position or a height is also wrong at a pixel whose class is missing; a value at a pixel in no group; a class on a map that no image names, at a pixel without a class on the other maps, or at one without a height.
+- *Order:* each two refusals with different names. To fit into 2,000 questions one question can have up to five faults, and the answer has to be the first of all.
+
+25 mistakes planted in `together.py` or in `image_areas.py` were each found, among them: the classes of the first map for all images, S' rounded down or worked out in floating point, classes looked at only on maps that are named, *Map* before *Scale* and *Unit* before *Map*, the classes in the place of the codes, and `M` as 0.
+
+Not reached: figures of more than 9 pixels, 300 groups with several maps, and products such as `n` · `C` at the end of their range with an answer that is no refusal. `long_questions()` has the ends of `n`, `n` · `T` and `n` · `C`, and shows by a later fault that the last allowed size is allowed. The cases of `ValueError` are not asked.
