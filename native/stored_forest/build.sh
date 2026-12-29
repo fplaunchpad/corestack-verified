@@ -44,18 +44,18 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec range_spec root_spec forest_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_forest rule_plain named_laws range_laws weather_laws feature_laws walk_laws forest_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws way_laws heart_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec stored_spec sheet_spec range_spec root_spec forest_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_forest rule_plain named_laws range_laws weather_laws feature_laws lead_laws side_laws walk_laws forest_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws plain_stored word_laws stored_laws count_laws way_laws heart_laws"
 [ "$(tr '\n' ' ' < stored_forest/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way. What Lean proves speaks of the text of root_spec.ml: lean/check.py is a step of its own.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 stored_forest/marks.py
-f022df106b48cdc2bf58d94799e56c3549f2e460baac4c12f911e1b91247e305 stored_forest/model.py
-9d33c7b9686df5cc17cc8e093d9dff1fbba2c09f657f2239edb81524062b6f0a stored_forest/examples.py
+d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
+495f39256e3f4216ac39a3f9864134c0fc377475284fd71988848c6318f1ae8a stored_forest/examples.py
 f5ba9c759cf628890a0abe98c998a1fa7a66ad00593994bd7a0e1015c8db23f2 stored_forest/effects.py
 07f9c7c5f63a4560a83d7620f2528c6e68050204cca5cfffac72d1d416bc0bdb stored_forest/runner_test.py
-3ea71e2784078b522054b2f780a38f2387518d0dd38b279ac121a909c3793939 stored_forest/breaks.py
+54415f121ea04eb070229d5a9596caedda39d3e78bd685f5dfbde6b6513cab46 stored_forest/breaks.py
 a4649a81267dbc6c5bb27d262230f690e9e076fe858788b17cc2aff4e2b12720 stored_forest/root_spec.ml
 a3e7267d3e043f2698b3b24cb43f2e21023a2be37643ea9006116bf876e6a1bc stored_forest/lean/Root.lean
 79b559e466ed7d65a8c60c3a505abda06729b8d7c8656b9e3be539c2f88e09b4 stored_forest/lean/check.py
@@ -107,7 +107,7 @@ f66bd3e5a010aa8f187c457ec190b2b95dd7bd3f40e5f741fc5c3b2f54a615a0 watershed_texts
 END
 # The second program by another author is compared by against_reference.py. The build does not run it. It may be here with the one text that was read, whose
 # checksum stands behind [reference=], and with no other.
-reference=300a791d2aad7b47be2c497004b5f812debe6e1a825e87c46926c820ebfb498a
+reference=d8455c687658bf0091c35715eaf7db047b3dcc6404baea8cc6b7181d9c913304
 if [ -e stored_forest/against_reference.py ] || [ -L stored_forest/against_reference.py ]; then
   sum=$(shasum -a 256 stored_forest/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L stored_forest/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
@@ -167,27 +167,69 @@ let (question_of @ total) (leave : bool) (scale : Asked_spec.scale) (time : Bigi
   { Asked_spec.leave; scale; time; place; zones; images; forests; pixels }
 let (part_of @ total) (heavy : Bigint.t) (adds : Bigint.t) (known : Bigint.t) : Plain_forest.part = { Plain_forest.heavy; adds; known }
 
-(* The format: a line that is written for a question is read as this one, and a line in which a question is read is written for it. A line has room for 17 quantities in each
-   weather image, so [is_even] asks for that. *)
-let (written_is_read @ total) (q : {q : Asked_spec.question | Asked_spec.is_even q}) : {u : unit | Asked_spec.reading (Asked_spec.written q) === Some q} = Reading_laws.written_is_read q
-let (read_is_written @ total) (l : Word_spec.word list) : {u : unit | match Asked_spec.reading l with Some q -> l === Asked_spec.written q && Asked_spec.is_even q | None -> true} = Reading_laws.read_is_written l
-(* What is given for the words of a question is right for it, and nothing else is. *)
-let (right_for_it @ total) (q : {q : Asked_spec.question | Asked_spec.is_even q}) : {u : unit | Heart_laws.reply_to q === Question_spec.reply (Asked_spec.written q) && Rule_plain.right_for q (Heart_laws.reply_to q)} =
+(* The types of a sheet and of a stored text. A sheet is what a line says: a question in which each tree is a list of nodes or a text. *)
+let (stored_text_of @ total) (l : int list) : Stored_spec.signs = l
+let (listed_of @ total) (v : Asked_spec.tree) : Sheet_spec.given = Sheet_spec.Listed v
+let (stored_of @ total) (w : Stored_spec.signs) : Sheet_spec.given = Sheet_spec.Stored w
+let (given_is @ total) (g : Sheet_spec.given) : bool = match g with Sheet_spec.Listed _ | Sheet_spec.Stored _ -> true
+let (given_forest_of @ total) (of_zone : Bigint.t) (given : Sheet_spec.given list) : Sheet_spec.given_forest = { Sheet_spec.of_zone; given }
+let (sheet_of @ total) (short : bool) (sizes : Asked_spec.scale) (at : Bigint.t) (field : Asked_spec.place) (near : Bigint.t list) (days : Asked_spec.image list) (stock : Sheet_spec.given_forest list) (seen : Asked_spec.pixel list) : Sheet_spec.sheet =
+  { Sheet_spec.short; sizes; at; field; near; days; stock; seen }
+let (unused_of @ total) (size : Stored_spec.signs) (error : Stored_spec.signs) : Plain_stored.unused = { Plain_stored.size; error }
+let (end_of @ total) (end_unused : Plain_stored.unused) (leaf : Stored_spec.signs) : Plain_stored.drawn = Plain_stored.End { Plain_stored.end_unused; leaf }
+let (fork_of @ total) (unused : Plain_stored.unused) (mean : Stored_spec.signs) (asks : Stored_spec.signs) (at_limit : Stored_spec.signs) (low : Plain_stored.drawn) (high : Plain_stored.drawn) : Plain_stored.drawn =
+  Plain_stored.Fork ({ Plain_stored.unused; mean; asks; at_limit }, low, high)
+let (drawn_is @ total) (d : Plain_stored.drawn) : bool = match d with Plain_stored.End _ | Plain_stored.Fork (_, _, _) -> true
+let (picture_of @ total) (image : Stored_spec.signs) (tree : Plain_stored.drawn) : Plain_stored.picture = { Plain_stored.image; tree }
+
+(* The format: a line that is written for a sheet is read as this one, and a line in which a sheet is read is written for it. A line has room for 17 quantities in each
+   weather image and for the characters 0 to 255 in each text, so [is_whole] asks for that. *)
+let (written_is_read @ total) (s : {s : Sheet_spec.sheet | Sheet_spec.is_whole s}) : {u : unit | Sheet_spec.reading (Sheet_spec.written s) === Some s} = Reading_laws.written_is_read s
+let (read_is_written @ total) (l : Word_spec.word list) : {u : unit | match Sheet_spec.reading l with Some s -> l === Sheet_spec.written s && Sheet_spec.is_whole s | None -> true} = Reading_laws.read_is_written l
+(* What is given for the words of a question is right for it, and nothing else is. The sheet of a question has its trees as lists of nodes. *)
+let (right_for_it @ total) (q : {q : Asked_spec.question | Asked_spec.is_even q}) :
+    {u : unit | Heart_laws.reply_to q === Question_spec.reply (Sheet_spec.written (Heart_laws.sheet_of q)) && Rule_plain.right_for q (Heart_laws.reply_to q)} =
   Heart_laws.reply_to_def q; Heart_laws.replied q; Rule_laws.answer_right q
 let (no_other_for_it @ total) (q : {q : Asked_spec.question | Asked_spec.is_even q}) (a : {a : Bigint.t option list | Rule_plain.right_for q a}) : {u : unit | a === Heart_laws.reply_to q} =
   Heart_laws.replied q; Rule_laws.answer_right q; Rule_laws.answer_one q a (Heart_laws.reply_to q)
+
+(* {1 The trees as text}  A picture is a tree with all words of its text: [text_of] writes it, and [list_of] makes its list of nodes. *)
+
+(* A text that is written for a picture is read as the list of its nodes. *)
+let (picture_is_read @ total) (p : {p : Plain_stored.picture | Plain_stored.is_picture p}) : {u : unit | Stored_spec.nodes_said (Plain_stored.text_of p) === Some (Plain_stored.list_of 0Z p.Plain_stored.tree [])} = Stored_laws.text_there p
+(* A text in which nodes are read is the text of this picture, sign by sign, and the nodes are those of its tree. *)
+let (read_is_a_picture @ total) (w : Stored_spec.signs) :
+    {p : Plain_stored.picture | match Stored_spec.nodes_said w with Some nodes -> Plain_stored.is_picture p && w === Plain_stored.text_of p && nodes === Plain_stored.list_of 0Z p.Plain_stored.tree [] | None -> true} = Stored_laws.text_back w
+(* The answer to a line with texts is the answer to the question with the lists of nodes that they say. *)
+let (texts_as_lists @ total) (s : {s : Sheet_spec.sheet | Sheet_spec.is_whole s}) :
+    {u : unit | Asked_spec.is_even (Sheet_spec.question_of s) && Question_spec.reply (Sheet_spec.written s) === Heart_laws.reply_to (Sheet_spec.question_of s)} = Heart_laws.texts_as_lists s
+(* With a text that says no list, the answer is the name of a refusal alone: 17, or the one before it that holds too. *)
+let (unread_refused @ total) (s : {s : Sheet_spec.sheet | Sheet_spec.is_whole s && Heart_laws.stock_unread s.Sheet_spec.stock}) :
+    {u : unit | let q = Sheet_spec.question_of s in let why = Common_plain.first_reason (Plain_range.checks_of q) in
+      Question_spec.reply (Sheet_spec.written s) === [ Some why ] && Bigint.( <= ) 11Z why && Bigint.( <= ) why 17Z
+      && (Bigint.( = ) why 17Z || Bigint.( <= ) 101Z (Plain_range.amount_of q.Asked_spec.images) || Bigint.( <= ) 21Z (Plain_range.amount_of q.Asked_spec.zones) || Bigint.( <= ) 21Z (Plain_range.amount_of q.Asked_spec.forests) || Plain_range.bad_scene q.Asked_spec.pixels
+        || Plain_range.bad_moment q.Asked_spec.time || Plain_range.bad_times q.Asked_spec.images || Plain_range.bad_weather q.Asked_spec.images || Plain_range.bad_place q.Asked_spec.place || Plain_range.some_outside q.Asked_spec.place q.Asked_spec.pixels
+        || Plain_range.bad_zones q.Asked_spec.zones || Plain_range.bad_zones (Plain_range.zones_with q.Asked_spec.forests))} = Heart_laws.unread_refused s
+(* The numbers in a text count by the places of their digits, a number that is not used has digits and at most one point, and a name leads to its place in the list. *)
+let (numbers_count @ total) (p : {p : Bigint.t | Bigint.( <= ) 0Z p}) (w : Stored_spec.signs) : {u : unit | Stored_spec.decimal p w === Plain_stored.plain_decimal p w} = Count_laws.decimal_is p w
+let (unused_are @ total) (w : Stored_spec.signs) : {u : unit | Stored_spec.is_loose w === Plain_stored.plain_loose w} = Count_laws.loose_is w
+let (names_are @ total) (w : Stored_spec.signs) :
+    {u : unit | match Stored_spec.feature_of w with Some n -> Bigint.( <= ) 0Z n && Bigint.( < ) n (Asked_spec.many (Stored_spec.names ())) && Plain_stored.name_at n (Stored_spec.names ()) === Some w | None -> true} = Count_laws.name_told w
 
 (* {1 The way through a tree}  For each pixel and each tree that is not refused there is a way: it begins at node 0, at each split it goes on as the pixel answers the question, it
    goes to later nodes only, so it never comes back, and it ends at a leaf. *)
 let (a_way_ends @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (v : {v : Asked_spec.tree | not (Plain_range.bad_tree v)}) :
     {w : Bigint.t list | let l = v.Asked_spec.nodes in let e = Way_laws.last_of w in let n = Plain_range.amount_of l in Way_laws.is_way q p l 0Z w && Way_laws.goes_forward n w && Bigint.( <= ) 0Z e && Bigint.( < ) e n && Plain_forest.is_leaf_of q p l e
       && Plain_forest.leaf_sum q p l n === Plain_forest.number_of (Plain_forest.node_at l e)} = Way_laws.way_told q p v
-(* It is the only one, and its leaf is the only one to which all answers of the pixel lead. *)
+(* It is the only one, and its leaf is the only one that is on no wrong side. *)
 let (no_other_way @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (v : {v : Bigint.t list | Way_laws.is_way q p l 0Z v}) (w : {w : Bigint.t list | Way_laws.is_way q p l 0Z w}) : {u : unit | v === w} = Way_laws.one_way q p l 0Z v w
 let (one_leaf @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (v : {v : Asked_spec.tree | not (Plain_range.bad_tree v)}) :
     {u : unit | Plain_forest.leaves_among q p v.Asked_spec.nodes (Plain_range.amount_of v.Asked_spec.nodes) === 1Z} = let _ = Way_laws.way_told q p v in ()
 let (no_other_leaf @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (v : {v : Asked_spec.tree | not (Plain_range.bad_tree v)}) (w : {w : Bigint.t list | Way_laws.is_way q p v.Asked_spec.nodes 0Z w})
-    (i : {i : Bigint.t | Plain_forest.is_leaf_of q p v.Asked_spec.nodes i}) : {u : unit | i === Way_laws.last_of w} = Way_laws.no_other_leaf q p v w i
+    (i : {i : Bigint.t | Bigint.( <= ) 0Z i && Bigint.( < ) i (Plain_range.amount_of v.Asked_spec.nodes) && Plain_forest.is_leaf_of q p v.Asked_spec.nodes i}) : {u : unit | i === Way_laws.last_of w} = Way_laws.no_other_leaf q p v w i
+(* The second statement follows no way: a leaf is that of the pixel when no split has it on the side to which the answer does not lead. This is the leaf to which the answers lead. *)
+let (sides_and_way @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (v : {v : Asked_spec.tree | not (Plain_range.bad_tree v)}) (i : {i : Bigint.t | Bigint.( <= ) 0Z i && Bigint.( < ) i (Plain_range.amount_of v.Asked_spec.nodes) && Lead_laws.is_leaf (Plain_forest.node_at v.Asked_spec.nodes i)}) :
+    {u : unit | Plain_forest.is_leaf_of q p v.Asked_spec.nodes i === Lead_laws.leads q p v.Asked_spec.nodes 0Z i} = Way_laws.sides_and_way q p v i
 
 (* Each node but node 0 is named by one split, and once. *)
 let (named_once @ total) (v : {v : Asked_spec.tree | not (Plain_range.bad_tree v)}) (k : {k : Bigint.t | Bigint.( <= ) 1Z k && Bigint.( < ) k (Plain_range.amount_of v.Asked_spec.nodes)}) : {u : unit | Plain_range.times_named k v.Asked_spec.nodes === 1Z} = Way_laws.named_once v k
@@ -212,6 +254,11 @@ let (within_leaves @ total) (q : {q : Asked_spec.question | Heart_laws.is_asked 
     (high : {h : Bigint.t | Heart_laws.zone_within low h zone q.Asked_spec.forests}) (least : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) low q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r})
     (most : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) high q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) :
     {u : unit | match Heart_laws.number_in (Heart_laws.reply_to q) with None -> true | Some n -> Bigint.( <= ) least n && Bigint.( <= ) n most} = Heart_laws.within_leaves q p zone low high least most
+(* The number is never below 0, and at most the largest leaf of the range, scaled and rounded as the answer is. *)
+let (within_range @ total) (q : {q : Asked_spec.question | Heart_laws.is_asked q}) (p : {p : Asked_spec.pixel | q.Asked_spec.pixels === [ p ]}) (zone : {z : Bigint.t | Plain_forest.first_zone q === Some z})
+    (least : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) (-1_000_000_000Z) q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) (most : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) 1_000_000_000Z q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) :
+    {u : unit | match Heart_laws.number_in (Heart_laws.reply_to q) with None -> true | Some n -> Bigint.( <= ) least n && Bigint.( <= ) n most} =
+  Heart_laws.within_range q p zone least most
 (* A quantity of the weather lies between the means of the cells that count: it is at most each limit from the highest on, and above each limit below the lowest. *)
 let (quantity_within @ total) (q : {q : Asked_spec.question | Asked_spec.is_even q && not (Plain_range.bad_place q.Asked_spec.place)}) (p : {p : Asked_spec.pixel | not (Plain_range.some_outside q.Asked_spec.place [ p ])})
     (n : {n : Bigint.t | Bigint.( <= ) 9Z n && Bigint.( <= ) n 25Z}) (low : Bigint.t) (high : Bigint.t) (limit : Bigint.t) :
@@ -298,7 +345,7 @@ let (plain_range_bad_zones @ total) (l : t list) : {ok : unit | Plain_range.bad_
 let (plain_range_zones_with @ total) (l : Asked_spec.forest list) : {ok : unit | Plain_range.zones_with l === (match l with [] -> [] | f :: r -> f.Asked_spec.zone :: Plain_range.zones_with r)} = Plain_range.zones_with_def l
 let (plain_range_bad_way @ total) (n : t) (i : t) (k : t) : {ok : unit | Plain_range.bad_way n i k === (k <= i || n <= k)} = Plain_range.bad_way_def n i k
 let (plain_range_bad_node @ total) (n : t) (i : t) (v : Asked_spec.node) : {ok : unit | Plain_range.bad_node n i v === (match v with
-      | Asked_spec.Leaf v -> Plain_range.off (-1_000_000_000_000Z) v 1_000_000_000_000Z
+      | Asked_spec.Leaf v -> Plain_range.off (-1_000_000_000Z) v 1_000_000_000Z
       | Asked_spec.Split s -> Plain_range.off 0Z s.Asked_spec.feature 25Z || Plain_range.off (-1_000_000_000_000_000_000Z) s.Asked_spec.limit 1_000_000_000_000_000_000Z || Plain_range.bad_way n i s.Asked_spec.at_most || Plain_range.bad_way n i s.Asked_spec.beyond)} = Plain_range.bad_node_def n i v
 let (plain_range_bad_nodes @ total) (n : t) (i : t) (l : Asked_spec.node list) : {ok : unit | Plain_range.bad_nodes n i l === (match l with [] -> false | v :: r -> Plain_range.bad_nodes n (i + 1Z) r || Plain_range.bad_node n i v)} = Plain_range.bad_nodes_def n i l
 let (plain_range_times_named @ total) (k : t) (l : Asked_spec.node list) : {ok : unit | Plain_range.times_named k l === (match l with [] -> 0Z | v :: r -> Plain_range.times_named k r + (match v with Asked_spec.Leaf _ -> 0Z | Asked_spec.Split s -> (if s.Asked_spec.at_most = k then 1Z else 0Z) + (if s.Asked_spec.beyond = k then 1Z else 0Z)))} = Plain_range.times_named_def k l
@@ -339,9 +386,10 @@ let (plain_forest_is_above @ total) (q : Asked_spec.question) (p : Asked_spec.pi
       else if n = 8Z then limit < 3_418_020Z * Plain_forest.band p.Asked_spec.heat + 149_000_000_000Z
       else 0Z < Plain_forest.excess limit (Plain_forest.parts_of q p (n - 9Z)))} = Plain_forest.is_above_def q p n limit
 let (plain_forest_node_at @ total) (l : Asked_spec.node list) (k : t) : {ok : unit | Plain_forest.node_at l k === (match l with [] -> None | v :: r -> if k <= 0Z then Some v else Plain_forest.node_at r (k - 1Z))} = Plain_forest.node_at_def l k
-let (plain_forest_sent_to @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (s : Asked_spec.split) : {ok : unit | Plain_forest.sent_to q p s === (if Plain_forest.is_above q p s.Asked_spec.feature s.Asked_spec.limit then s.Asked_spec.beyond else s.Asked_spec.at_most)} = Plain_forest.sent_to_def q p s
-let (plain_forest_leads @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (k : t) (i : t) : {ok : unit | Plain_forest.leads q p l k i === (k = i || (k < i && (match Plain_forest.node_at l k with Some (Asked_spec.Split s) -> k < Plain_forest.sent_to q p s && Plain_forest.leads q p l (Plain_forest.sent_to q p s) i | Some (Asked_spec.Leaf _) | None -> false)))} = Plain_forest.leads_def q p l k i
-let (plain_forest_is_leaf_of @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (i : t) : {ok : unit | Plain_forest.is_leaf_of q p l i === (match Plain_forest.node_at l i with Some (Asked_spec.Leaf _) -> Plain_forest.leads q p l 0Z i | Some (Asked_spec.Split _) | None -> false)} = Plain_forest.is_leaf_of_def q p l i
+let (plain_forest_is_behind @ total) (l : Asked_spec.node list) (k : t) (i : t) : {ok : unit | Plain_forest.is_behind l k i === (k = i || (k < i && (match Plain_forest.node_at l k with Some (Asked_spec.Split s) -> (k < s.Asked_spec.at_most && Plain_forest.is_behind l s.Asked_spec.at_most i) || (k < s.Asked_spec.beyond && Plain_forest.is_behind l s.Asked_spec.beyond i) | Some (Asked_spec.Leaf _) | None -> false)))} = Plain_forest.is_behind_def l k i
+let (plain_forest_not_wrong @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (k : t) (i : t) : {ok : unit | Plain_forest.not_wrong q p l k i === (match Plain_forest.node_at l k with Some (Asked_spec.Split s) -> not (Plain_forest.is_behind l (if Plain_forest.is_above q p s.Asked_spec.feature s.Asked_spec.limit then s.Asked_spec.at_most else s.Asked_spec.beyond) i) | Some (Asked_spec.Leaf _) | None -> true)} = Plain_forest.not_wrong_def q p l k i
+let (plain_forest_never_wrong @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (n : t) (i : t) : {ok : unit | Plain_forest.never_wrong q p l n i === (n <= 0Z || (Plain_forest.not_wrong q p l (n - 1Z) i && Plain_forest.never_wrong q p l (n - 1Z) i))} = Plain_forest.never_wrong_def q p l n i
+let (plain_forest_is_leaf_of @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (i : t) : {ok : unit | Plain_forest.is_leaf_of q p l i === (match Plain_forest.node_at l i with Some (Asked_spec.Leaf _) -> Plain_forest.never_wrong q p l (Plain_range.amount_of l) i | Some (Asked_spec.Split _) | None -> false)} = Plain_forest.is_leaf_of_def q p l i
 let (plain_forest_leaves_among @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (n : t) : {ok : unit | Plain_forest.leaves_among q p l n === (if n <= 0Z then 0Z else Plain_forest.leaves_among q p l (n - 1Z) + (if Plain_forest.is_leaf_of q p l (n - 1Z) then 1Z else 0Z))} = Plain_forest.leaves_among_def q p l n
 let (plain_forest_number_of @ total) (v : Asked_spec.node option) : {ok : unit | Plain_forest.number_of v === (match v with Some (Asked_spec.Leaf v) -> v | Some (Asked_spec.Split _) | None -> 0Z)} = Plain_forest.number_of_def v
 let (plain_forest_leaf_sum @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (n : t) : {ok : unit | Plain_forest.leaf_sum q p l n === (if n <= 0Z then 0Z else Plain_forest.leaf_sum q p l (n - 1Z) + (if Plain_forest.is_leaf_of q p l (n - 1Z) then Plain_forest.number_of (Plain_forest.node_at l (n - 1Z)) else 0Z))} = Plain_forest.leaf_sum_def q p l n
@@ -363,7 +411,7 @@ let (plain_forest_says_pixel @ total) (q : Asked_spec.question) (p : Asked_spec.
 let (plain_forest_says_pixels @ total) (q : Asked_spec.question) (l : Asked_spec.pixel list) (a : t option list) : {ok : unit | Plain_forest.says_pixels q l a === (match l, a with [], [] -> true | p :: r, n :: why :: zone :: rest -> Plain_forest.says_pixel q p n why zone && Plain_forest.says_pixels q r rest | _ -> false)} = Plain_forest.says_pixels_def q l a
 let (plain_forest_says_question @ total) (q : Asked_spec.question) (a : t option list) : {ok : unit | Plain_forest.says_question q a === (match a with _ :: r -> Plain_forest.says_pixels q q.Asked_spec.pixels r | [] -> false)} = Plain_forest.says_question_def q a
 let (rule_plain_right_for @ total) (q : Asked_spec.question) (a : t option list) : {ok : unit | Rule_plain.right_for q a === (Common_plain.ends_right true (Plain_range.checks_of q) (Plain_forest.says_question q a) a)} = Rule_plain.right_for_def q a
-let (rule_plain_right @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (match Asked_spec.reading l with None -> Plain.alone a 2Z | Some q -> Rule_plain.right_for q a)} = Rule_plain.right_def l a
+let (rule_plain_right @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (match Sheet_spec.reading l with None -> Plain.alone a 2Z | Some s -> Rule_plain.right_for (Sheet_spec.question_of s) a)} = Rule_plain.right_def l a
 let (asked_spec_many_from @ total) (k : t) (l : ('a : immutable_data) list) : {ok : unit | Asked_spec.many_from k l === (match l with [] -> k | _ :: r -> Asked_spec.many_from (k + 1Z) r)} = Asked_spec.many_from_def k l
 let (asked_spec_many @ total) (l : ('a : immutable_data) list) : {ok : unit | Asked_spec.many l === (Asked_spec.many_from 0Z l)} = Asked_spec.many_def l
 let (asked_spec_onto @ total) (front : ('a : immutable_data) list) (l : ('a : immutable_data) list) : {ok : unit | Asked_spec.onto front l === (match front with [] -> l | v :: r -> Asked_spec.onto r (v :: l))} = Asked_spec.onto_def front l
@@ -373,13 +421,9 @@ let (asked_spec_put_fours @ total) (n : Asked_spec.four list) (l : Word_spec.wor
 let (asked_spec_put_images @ total) (n : Asked_spec.image list) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_images n l === (match n with [] -> l | i :: r -> Word_spec.Word (Some i.Asked_spec.taken) :: Asked_spec.put_fours i.Asked_spec.quantities (Asked_spec.put_images r l))} = Asked_spec.put_images_def n l
 let (asked_spec_put_node @ total) (n : Asked_spec.node) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_node n l === (match n with Asked_spec.Leaf v -> Word_spec.Word (Some 0Z) :: Word_spec.Word (Some v) :: l | Asked_spec.Split s -> Word_spec.Word (Some 1Z) :: Word_spec.Word (Some s.Asked_spec.feature) :: Word_spec.Word (Some s.Asked_spec.limit) :: Word_spec.Word (Some s.Asked_spec.at_most) :: Word_spec.Word (Some s.Asked_spec.beyond) :: l)} = Asked_spec.put_node_def n l
 let (asked_spec_put_nodes @ total) (n : Asked_spec.node list) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_nodes n l === (match n with [] -> l | v :: r -> Asked_spec.put_node v (Asked_spec.put_nodes r l))} = Asked_spec.put_nodes_def n l
-let (asked_spec_put_trees @ total) (n : Asked_spec.tree list) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_trees n l === (match n with [] -> l | v :: r -> Word_spec.Word (Some (Asked_spec.many v.Asked_spec.nodes)) :: Asked_spec.put_nodes v.Asked_spec.nodes (Asked_spec.put_trees r l))} = Asked_spec.put_trees_def n l
-let (asked_spec_put_forests @ total) (n : Asked_spec.forest list) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_forests n l === (match n with [] -> l | v :: r -> Word_spec.Word (Some v.Asked_spec.zone) :: Word_spec.Word (Some (Asked_spec.many v.Asked_spec.trees)) :: Asked_spec.put_trees v.Asked_spec.trees (Asked_spec.put_forests r l))} = Asked_spec.put_forests_def n l
 let (asked_spec_put_pixels @ total) (n : Asked_spec.pixel list) (l : Word_spec.word list) : {ok : unit | Asked_spec.put_pixels n l === (match n with
       | [] -> l
       | p :: r -> Word_spec.Word (Some p.Asked_spec.x) :: Word_spec.Word (Some p.Asked_spec.y) :: Word_spec.Word p.Asked_spec.b1 :: Word_spec.Word p.Asked_spec.b2 :: Word_spec.Word p.Asked_spec.b3 :: Word_spec.Word p.Asked_spec.b4 :: Word_spec.Word p.Asked_spec.b5 :: Word_spec.Word p.Asked_spec.b6 :: Word_spec.Word p.Asked_spec.b7 :: Word_spec.Word p.Asked_spec.heat :: Asked_spec.put_pixels r l)} = Asked_spec.put_pixels_def n l
-let (asked_spec_put_lists @ total) (q : Asked_spec.question) : {ok : unit | Asked_spec.put_lists q === (Word_spec.Word (Some (Asked_spec.many q.Asked_spec.zones)) :: Asked_spec.put_numbers q.Asked_spec.zones (Word_spec.Word (Some (Asked_spec.many q.Asked_spec.images)) :: Asked_spec.put_images q.Asked_spec.images (Word_spec.Word (Some (Asked_spec.many q.Asked_spec.forests)) :: Asked_spec.put_forests q.Asked_spec.forests (Word_spec.Word (Some (Asked_spec.many q.Asked_spec.pixels)) :: Asked_spec.put_pixels q.Asked_spec.pixels []))))} = Asked_spec.put_lists_def q
-let (asked_spec_written @ total) (q : Asked_spec.question) : {ok : unit | Asked_spec.written q === (Asked_spec.flag_word q.Asked_spec.leave :: Word_spec.Word (Some q.Asked_spec.scale.Asked_spec.a) :: Word_spec.Word (Some q.Asked_spec.scale.Asked_spec.b) :: Word_spec.Word (Some q.Asked_spec.time) :: Word_spec.Word (Some q.Asked_spec.place.Asked_spec.left) :: Word_spec.Word (Some q.Asked_spec.place.Asked_spec.right) :: Word_spec.Word (Some q.Asked_spec.place.Asked_spec.below) :: Word_spec.Word (Some q.Asked_spec.place.Asked_spec.above) :: Asked_spec.put_lists q)} = Asked_spec.written_def q
 let (asked_spec_images_even @ total) (l : Asked_spec.image list) : {ok : unit | Asked_spec.images_even l === (match l with [] -> true | i :: r -> Asked_spec.many i.Asked_spec.quantities = 17Z && Asked_spec.images_even r)} = Asked_spec.images_even_def l
 let (asked_spec_is_even @ total) (q : Asked_spec.question) : {ok : unit | Asked_spec.is_even q === (Asked_spec.images_even q.Asked_spec.images)} = Asked_spec.is_even_def q
 let (asked_spec_flag_in @ total) (w : Word_spec.word) : {ok : unit | Asked_spec.flag_in w === (match w with Word_spec.Word (Some v) -> if v = 0Z then Some false else if v = 1Z then Some true else None | _ -> None)} = Asked_spec.flag_in_def w
@@ -399,43 +443,24 @@ let (asked_spec_take_nodes @ total) (front : Asked_spec.node list) (n : t) (l : 
       else if k = 1Z then (match r with Word_spec.Word (Some limit) :: Word_spec.Word (Some at_most) :: Word_spec.Word (Some beyond) :: r -> Asked_spec.take_nodes (Asked_spec.Split { Asked_spec.feature = v; Asked_spec.limit; Asked_spec.at_most; Asked_spec.beyond } :: front) (n - 1Z) r | _ -> None)
       else None
       | _ -> None)} = Asked_spec.take_nodes_def front n l
-let (asked_spec_take_trees @ total) (front : Asked_spec.tree list) (n : t) (l : Word_spec.word list) : {ok : unit | Asked_spec.take_trees front n l === (if n <= 0Z then (if n = 0Z then Some { Asked_spec.trees_ = Asked_spec.onto front []; Asked_spec.behind_trees = l } else None)
-      else match l with
-      | Word_spec.Word (Some k) :: r -> (match Asked_spec.take_nodes [] k r with Some g -> Asked_spec.take_trees ({ Asked_spec.nodes = g.Asked_spec.nodes_ } :: front) (n - 1Z) g.Asked_spec.behind_nodes | None -> None)
-      | _ -> None)} = Asked_spec.take_trees_def front n l
-let (asked_spec_take_forests @ total) (front : Asked_spec.forest list) (n : t) (l : Word_spec.word list) : {ok : unit | Asked_spec.take_forests front n l === (if n <= 0Z then (if n = 0Z then Some { Asked_spec.forests_ = Asked_spec.onto front []; Asked_spec.behind_forests = l } else None)
-      else match l with
-      | Word_spec.Word (Some zone) :: Word_spec.Word (Some k) :: r -> (match Asked_spec.take_trees [] k r with Some g -> Asked_spec.take_forests ({ Asked_spec.zone; Asked_spec.trees = g.Asked_spec.trees_ } :: front) (n - 1Z) g.Asked_spec.behind_trees | None -> None)
-      | _ -> None)} = Asked_spec.take_forests_def front n l
 let (asked_spec_take_pixels @ total) (front : Asked_spec.pixel list) (n : t) (l : Word_spec.word list) : {ok : unit | Asked_spec.take_pixels front n l === (if n = 0Z then Some { Asked_spec.pixels_ = Asked_spec.onto front []; Asked_spec.behind_pixels = l }
       else match l with
       | Word_spec.Word (Some x) :: Word_spec.Word (Some y) :: Word_spec.Word b1 :: Word_spec.Word b2 :: Word_spec.Word b3 :: Word_spec.Word b4 :: Word_spec.Word b5 :: Word_spec.Word b6 :: Word_spec.Word b7 :: Word_spec.Word heat :: r -> Asked_spec.take_pixels ({ Asked_spec.x; Asked_spec.y; Asked_spec.b1; Asked_spec.b2; Asked_spec.b3; Asked_spec.b4; Asked_spec.b5; Asked_spec.b6; Asked_spec.b7; Asked_spec.heat } :: front) (n - 1Z) r
       | _ -> None)} = Asked_spec.take_pixels_def front n l
 let (asked_spec_counted_numbers @ total) (l : Word_spec.word list) : {ok : unit | Asked_spec.counted_numbers l === (match l with Word_spec.Word (Some n) :: r -> Asked_spec.take_numbers [] n r | _ -> None)} = Asked_spec.counted_numbers_def l
 let (asked_spec_counted_images @ total) (l : Word_spec.word list) : {ok : unit | Asked_spec.counted_images l === (match l with Word_spec.Word (Some n) :: r -> Asked_spec.take_images [] n r | _ -> None)} = Asked_spec.counted_images_def l
-let (asked_spec_counted_forests @ total) (l : Word_spec.word list) : {ok : unit | Asked_spec.counted_forests l === (match l with Word_spec.Word (Some n) :: r -> Asked_spec.take_forests [] n r | _ -> None)} = Asked_spec.counted_forests_def l
 let (asked_spec_counted_pixels @ total) (l : Word_spec.word list) : {ok : unit | Asked_spec.counted_pixels l === (match l with Word_spec.Word (Some n) :: r -> (match Asked_spec.take_pixels [] n r with Some g -> (match g.Asked_spec.behind_pixels with [] -> Some g.Asked_spec.pixels_ | _ :: _ -> None) | None -> None) | _ -> None)} = Asked_spec.counted_pixels_def l
-let (asked_spec_lists_in @ total) (q : Asked_spec.question) (l : Word_spec.word list) : {ok : unit | Asked_spec.lists_in q l === (match Asked_spec.counted_numbers l with
-      | Some z ->
-      (match Asked_spec.counted_images z.Asked_spec.behind_numbers with
-      | Some i ->
-      (match Asked_spec.counted_forests i.Asked_spec.behind_images with
-      | Some f -> (match Asked_spec.counted_pixels f.Asked_spec.behind_forests with Some pixels -> Some { q with Asked_spec.zones = z.Asked_spec.numbers_; Asked_spec.images = i.Asked_spec.images_; Asked_spec.forests = f.Asked_spec.forests_; Asked_spec.pixels } | None -> None)
-      | None -> None)
-      | None -> None)
-      | None -> None)} = Asked_spec.lists_in_def q l
-let (asked_spec_reading @ total) (l : Word_spec.word list) : {ok : unit | Asked_spec.reading l === (match l with
-      | s :: Word_spec.Word (Some a) :: Word_spec.Word (Some b) :: Word_spec.Word (Some time) :: Word_spec.Word (Some left) :: Word_spec.Word (Some right) :: Word_spec.Word (Some below) :: Word_spec.Word (Some above) :: r ->
-      (match Asked_spec.flag_in s with Some leave -> Asked_spec.lists_in { Asked_spec.leave; Asked_spec.scale = { Asked_spec.a; Asked_spec.b }; Asked_spec.time; Asked_spec.place = { Asked_spec.left; Asked_spec.right; Asked_spec.below; Asked_spec.above }; Asked_spec.zones = []; Asked_spec.images = []; Asked_spec.forests = []; Asked_spec.pixels = [] } r | None -> None)
-      | _ -> None)} = Asked_spec.reading_def l
+let (lead_laws_sent_to @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (s : Asked_spec.split) : {ok : unit | Lead_laws.sent_to q p s === (if Plain_forest.is_above q p s.Asked_spec.feature s.Asked_spec.limit then s.Asked_spec.beyond else s.Asked_spec.at_most)} = Lead_laws.sent_to_def q p s
+let (lead_laws_leads @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (k : t) (i : t) : {ok : unit | Lead_laws.leads q p l k i === (k = i || (k < i && (match Plain_forest.node_at l k with Some (Asked_spec.Split s) -> k < Lead_laws.sent_to q p s && Lead_laws.leads q p l (Lead_laws.sent_to q p s) i | Some (Asked_spec.Leaf _) | None -> false)))} = Lead_laws.leads_def q p l k i
+let (lead_laws_is_leaf @ total) (v : Asked_spec.node option) : {ok : unit | Lead_laws.is_leaf v === (match v with Some (Asked_spec.Leaf _) -> true | Some (Asked_spec.Split _) | None -> false)} = Lead_laws.is_leaf_def v
 let (way_laws_is_way @ total) (q : Asked_spec.question) (p : Asked_spec.pixel) (l : Asked_spec.node list) (k : t) (way : t list) : {ok : unit | Way_laws.is_way q p l k way === (match way with
       | [] -> false
-      | i :: r -> i = k && (match Plain_forest.node_at l k with None -> false | Some (Asked_spec.Leaf _) -> (match r with [] -> true | _ :: _ -> false) | Some (Asked_spec.Split s) -> Way_laws.is_way q p l (Plain_forest.sent_to q p s) r))} = Way_laws.is_way_def q p l k way
+      | i :: r -> i = k && (match Plain_forest.node_at l k with None -> false | Some (Asked_spec.Leaf _) -> (match r with [] -> true | _ :: _ -> false) | Some (Asked_spec.Split s) -> Way_laws.is_way q p l (Lead_laws.sent_to q p s) r))} = Way_laws.is_way_def q p l k way
 let (way_laws_last_of @ total) (way : t list) : {ok : unit | Way_laws.last_of way === (match way with [] -> 0Z | i :: r -> (match r with [] -> i | _ :: _ -> Way_laws.last_of r))} = Way_laws.last_of_def way
 let (way_laws_goes_forward @ total) (n : t) (way : t list) : {ok : unit | Way_laws.goes_forward n way === (match way with [] -> true | i :: r -> i < n && (match r with [] -> true | j :: _ -> i < j) && Way_laws.goes_forward n r)} = Way_laws.goes_forward_def n way
 let (way_laws_below_root @ total) (red : t) (near : t) : {ok : unit | Way_laws.below_root red near === ((2Z * near + 1Z) * (2Z * near + 1Z) - 8Z * (near - red))} = Way_laws.below_root_def red near
 let (way_laws_compared @ total) (near : t) (limit : t) : {ok : unit | Way_laws.compared near limit === ((2Z * near + 1Z) * 1_000_000_000Z - 2Z * limit)} = Way_laws.compared_def near limit
-let (heart_laws_reply_to @ total) (q : Asked_spec.question) : {ok : unit | Heart_laws.reply_to q === (Question_spec.reply (Asked_spec.written q))} = Heart_laws.reply_to_def q
+let (heart_laws_reply_to @ total) (q : Asked_spec.question) : {ok : unit | Heart_laws.reply_to q === (Question_spec.reply (Sheet_spec.written (Heart_laws.sheet_of q)))} = Heart_laws.reply_to_def q
 let (heart_laws_is_asked @ total) (q : Asked_spec.question) : {ok : unit | Heart_laws.is_asked q === (Asked_spec.is_even q && Common_plain.first_reason (Plain_range.checks_of q) = 0Z)} = Heart_laws.is_asked_def q
 let (heart_laws_is_fine @ total) (q : Asked_spec.question) : {ok : unit | Heart_laws.is_fine q === (not (101Z <= Plain_range.amount_of q.Asked_spec.images || 21Z <= Plain_range.amount_of q.Asked_spec.zones || 21Z <= Plain_range.amount_of q.Asked_spec.forests) && not (Plain_range.bad_scene q.Asked_spec.pixels) && not (Plain_range.bad_moment q.Asked_spec.time || Plain_range.bad_times q.Asked_spec.images) && not (Plain_range.bad_weather q.Asked_spec.images) && not (Plain_range.bad_place q.Asked_spec.place || Plain_range.some_outside q.Asked_spec.place q.Asked_spec.pixels)
       && not (Plain_range.bad_zones q.Asked_spec.zones || Plain_range.bad_zones (Plain_range.zones_with q.Asked_spec.forests)) && not (Plain_range.bad_forests q.Asked_spec.forests) && not (Plain_range.bad_scale q.Asked_spec.scale))} = Heart_laws.is_fine_def q
@@ -454,6 +479,182 @@ let (heart_laws_all_above @ total) (low : t) (l : Plain_forest.part list) : {ok 
 let (heart_laws_leaves_within @ total) (low : t) (high : t) (l : Asked_spec.node list) : {ok : unit | Heart_laws.leaves_within low high l === (match l with [] -> true | v :: r -> Heart_laws.leaves_within low high r && (match v with Asked_spec.Leaf n -> low <= n && n <= high | Asked_spec.Split _ -> true))} = Heart_laws.leaves_within_def low high l
 let (heart_laws_trees_within @ total) (low : t) (high : t) (l : Asked_spec.tree list) : {ok : unit | Heart_laws.trees_within low high l === (match l with [] -> true | v :: r -> Heart_laws.trees_within low high r && Heart_laws.leaves_within low high v.Asked_spec.nodes)} = Heart_laws.trees_within_def low high l
 let (heart_laws_zone_within @ total) (low : t) (high : t) (zone : t) (l : Asked_spec.forest list) : {ok : unit | Heart_laws.zone_within low high zone l === (match l with [] -> true | f :: r -> Heart_laws.zone_within low high zone r && (f.Asked_spec.zone <> zone || Heart_laws.trees_within low high f.Asked_spec.trees))} = Heart_laws.zone_within_def low high zone l
+let (stored_spec_tens @ total) (p : t) : {ok : unit | Stored_spec.tens p === (if p <= 0Z then 1Z else 10Z * Stored_spec.tens (p - 1Z))} = Stored_spec.tens_def p
+let (stored_spec_behind_point @ total) (p : t) (v : t) (w : Stored_spec.signs) : {ok : unit | Stored_spec.behind_point p v w === (match w with [] -> Some (v * Stored_spec.tens p) | c :: r -> if Stored_spec.is_numeral c && 0Z < p then Stored_spec.behind_point (p - 1Z) (10Z * v + Stored_spec.numeral c) r else None)} = Stored_spec.behind_point_def p v w
+let (stored_spec_before_point @ total) (p : t) (v : t) (w : Stored_spec.signs) : {ok : unit | Stored_spec.before_point p v w === (match w with
+      | [] -> Some (v * Stored_spec.tens p)
+      | c :: r -> if Stored_spec.is_numeral c then Stored_spec.before_point p (10Z * v + Stored_spec.numeral c) r else if Stored_spec.is c 46 then (match r with [] -> None | _ :: _ -> Stored_spec.behind_point p v r) else None)} = Stored_spec.before_point_def p v w
+let (stored_spec_starts_with_digit @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.starts_with_digit w === (match w with [] -> false | c :: _ -> Stored_spec.is_numeral c)} = Stored_spec.starts_with_digit_def w
+let (stored_spec_unsigned @ total) (p : t) (w : Stored_spec.signs) : {ok : unit | Stored_spec.unsigned p w === (if Stored_spec.starts_with_digit w then Stored_spec.before_point p 0Z w else None)} = Stored_spec.unsigned_def p w
+let (stored_spec_decimal @ total) (p : t) (w : Stored_spec.signs) : {ok : unit | Stored_spec.decimal p w === (match w with [] -> None | c :: r -> if Stored_spec.is c 45 then (match Stored_spec.unsigned p r with Some v -> Some (0Z - v) | None -> None) else Stored_spec.unsigned p w)} = Stored_spec.decimal_def p w
+let (stored_spec_loose_from @ total) (seen : bool) (point : bool) (w : Stored_spec.signs) : {ok : unit | Stored_spec.loose_from seen point w === (match w with [] -> seen | c :: r -> if Stored_spec.is_numeral c then Stored_spec.loose_from true point r else Stored_spec.is c 46 && not point && Stored_spec.loose_from seen true r)} = Stored_spec.loose_from_def seen point w
+let (stored_spec_is_loose @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.is_loose w === (Stored_spec.loose_from false false w)} = Stored_spec.is_loose_def w
+let (stored_spec_is_loose_signed @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.is_loose_signed w === (match w with [] -> false | c :: r -> if Stored_spec.is c 45 then Stored_spec.is_loose r else Stored_spec.is_loose w)} = Stored_spec.is_loose_signed_def w
+let (stored_spec_is_bracketed @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.is_bracketed w === (match w with [] -> false | c :: r -> Stored_spec.is c 40 && (match Asked_spec.onto r [] with [] -> false | d :: m -> Stored_spec.is d 41 && Stored_spec.is_loose m))} = Stored_spec.is_bracketed_def w
+let (stored_spec_number_from @ total) (v : t) (w : Stored_spec.signs) : {ok : unit | Stored_spec.number_from v w === (match w with [] -> None | c :: r -> if Stored_spec.is_numeral c then Stored_spec.number_from (10Z * v + Stored_spec.numeral c) r else if Stored_spec.is c 41 then (match r with [] -> Some v | _ :: _ -> None) else None)} = Stored_spec.number_from_def v w
+let (stored_spec_number_of @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.number_of w === (match w with [] -> None | c :: r -> if Stored_spec.is_numeral c && not (Stored_spec.is c 48) then Stored_spec.number_from (Stored_spec.numeral c) r else None)} = Stored_spec.number_of_def w
+let (stored_spec_names @ total) (u : unit) : {ok : unit | Stored_spec.names () === ([ [ 77; 83; 65; 86; 73 ];
+      [ 78; 68; 77; 73 ];
+      [ 78; 68; 86; 73 ];
+      [ 78; 68; 87; 73 ];
+      [ 83; 65; 86; 73 ];
+      [ 78; 68; 66; 73 ];
+      [ 78; 68; 73; 73; 66; 55 ];
+      [ 65; 108; 98; 101; 100; 111 ];
+      [ 76; 83; 84 ];
+      [ 82; 97; 105; 110; 102; 95; 116; 97; 118; 103 ];
+      [ 82; 111; 111; 116; 77; 111; 105; 115; 116; 95; 105; 110; 115; 116 ];
+      [ 83; 111; 105; 108; 77; 111; 105; 48; 95; 49; 48; 99; 109; 95; 105; 110; 115; 116 ];
+      [ 67; 97; 110; 111; 112; 73; 110; 116; 95; 105; 110; 115; 116 ];
+      [ 65; 118; 103; 83; 117; 114; 102; 84; 95; 105; 110; 115; 116 ];
+      [ 81; 97; 105; 114; 95; 102; 95; 105; 110; 115; 116 ];
+      [ 87; 105; 110; 100; 95; 102; 95; 105; 110; 115; 116 ];
+      [ 80; 115; 117; 114; 102; 95; 102; 95; 105; 110; 115; 116 ];
+      [ 83; 111; 105; 108; 84; 77; 80; 48; 95; 49; 48; 99; 109; 95; 105; 110; 115; 116 ];
+      [ 81; 115; 98; 95; 97; 99; 99 ];
+      [ 83; 119; 110; 101; 116; 95; 116; 97; 118; 103 ];
+      [ 76; 119; 110; 101; 116; 95; 116; 97; 118; 103 ];
+      [ 81; 103; 95; 116; 97; 118; 103 ];
+      [ 81; 104; 95; 116; 97; 118; 103 ];
+      [ 81; 108; 101; 95; 116; 97; 118; 103 ];
+      [ 83; 87; 100; 111; 119; 110; 95; 102; 95; 116; 97; 118; 103 ];
+      [ 84; 97; 105; 114; 95; 102; 95; 105; 110; 115; 116 ] ])} = Stored_spec.names_def ()
+let (stored_spec_place_among @ total) (k : t) (l : Stored_spec.signs list) (w : Stored_spec.signs) : {ok : unit | Stored_spec.place_among k l w === (match l with [] -> None | v :: r -> if Stored_spec.same_text v w then Some k else Stored_spec.place_among (k + 1Z) r w)} = Stored_spec.place_among_def k l w
+let (stored_spec_is_word @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.is_word w === (match w with [] -> true | c :: r -> not (Stored_spec.is c 32) && not (Stored_spec.is c 10) && Stored_spec.is_word r)} = Stored_spec.is_word_def w
+let (stored_spec_feature_of @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.feature_of w === (if Stored_spec.is_word w then Stored_spec.place_among 0Z (Stored_spec.names ()) w else None)} = Stored_spec.feature_of_def w
+let (stored_spec_empty_from @ total) (k : t) (l : Stored_spec.signs list) : {ok : unit | Stored_spec.empty_from k l === (match l with [] -> Some k | w :: r -> (match w with [] -> Stored_spec.empty_from (k + 1Z) r | _ :: _ -> None))} = Stored_spec.empty_from_def k l
+let (stored_spec_is_asked @ total) (a : Stored_spec.asked) : {ok : unit | Stored_spec.is_asked a === ((match Stored_spec.feature_of a.Stored_spec.name with Some _ -> true | None -> false) && (match Stored_spec.decimal 9Z a.Stored_spec.bound with Some _ -> true | None -> false))} = Stored_spec.is_asked_def a
+let (stored_spec_is_value @ total) (star : bool) (w : Stored_spec.signs) : {ok : unit | Stored_spec.is_value star w === (if star then (match Stored_spec.decimal 6Z w with Some _ -> true | None -> false) else Stored_spec.is_loose_signed w)} = Stored_spec.is_value_def star w
+let (stored_spec_row_with @ total) (star : bool) (side : Stored_spec.side) (value : Stored_spec.signs) (spread : Stored_spec.signs) (count : Stored_spec.signs) (k : Stored_spec.signs) (l : Stored_spec.signs list) : {ok : unit | Stored_spec.row_with star side value spread count k l === (if Stored_spec.is_value star value && Stored_spec.is_loose spread && Stored_spec.is_loose count then
+      (match Stored_spec.number_of k, Stored_spec.empty_from 0Z l with Some number, Some gap -> Some { Stored_spec.gap; Stored_spec.number; Stored_spec.side; Stored_spec.count; Stored_spec.spread; Stored_spec.value; Stored_spec.star } | _ -> None)
+      else None)} = Stored_spec.row_with_def star side value spread count k l
+let (stored_spec_row_before @ total) (star : bool) (l : Stored_spec.signs list) : {ok : unit | Stored_spec.row_before star l === (match l with
+      | i :: value :: spread :: count :: r when Stored_spec.is_bracketed i -> (match r with [ 114; 111; 111; 116 ] :: k :: l -> Stored_spec.row_with star (Stored_spec.Root i) value spread count k l | _ -> None)
+      | value :: spread :: count :: bound :: sign :: name :: k :: l ->
+      if Stored_spec.is_asked { Stored_spec.name; Stored_spec.bound } then
+      (match sign with [ 60; 61 ] -> Stored_spec.row_with star (Stored_spec.Upto { Stored_spec.name; Stored_spec.bound }) value spread count k l | [ 62 ] -> Stored_spec.row_with star (Stored_spec.Above { Stored_spec.name; Stored_spec.bound }) value spread count k l | _ -> None)
+      else None
+      | _ -> None)} = Stored_spec.row_before_def star l
+let (stored_spec_row_in @ total) (l : Stored_spec.signs list) : {ok : unit | Stored_spec.row_in l === (match l with [ 42 ] :: r -> Stored_spec.row_before true r | _ -> Stored_spec.row_before false l)} = Stored_spec.row_in_def l
+let (stored_spec_split_of @ total) (r : Stored_spec.row) (a : Stored_spec.stub) (b : Stored_spec.stub) : {ok : unit | Stored_spec.split_of r a b === (let u = a.Stored_spec.row in let v = b.Stored_spec.row in
+      if u.Stored_spec.number = 2Z * r.Stored_spec.number && v.Stored_spec.number = 2Z * r.Stored_spec.number + 1Z && u.Stored_spec.gap = r.Stored_spec.gap + 2Z && v.Stored_spec.gap = r.Stored_spec.gap + 2Z then
+      (match u.Stored_spec.side, v.Stored_spec.side with
+      | Stored_spec.Upto x, Stored_spec.Above y ->
+      if Stored_spec.same_text x.Stored_spec.name y.Stored_spec.name && Stored_spec.same_text x.Stored_spec.bound y.Stored_spec.bound then
+      (match Stored_spec.feature_of x.Stored_spec.name, Stored_spec.decimal 9Z x.Stored_spec.bound with Some feature, Some limit -> Some (Asked_spec.Split { Asked_spec.feature; Asked_spec.limit; Asked_spec.at_most = a.Stored_spec.place; Asked_spec.beyond = b.Stored_spec.place }) | _ -> None)
+      else None
+      | _ -> None)
+      else None)} = Stored_spec.split_of_def r a b
+let (stored_spec_is_top @ total) (r : Stored_spec.row) : {ok : unit | Stored_spec.is_top r === (r.Stored_spec.number = 1Z && r.Stored_spec.gap = 0Z && (match r.Stored_spec.side with Stored_spec.Root _ -> true | Stored_spec.Upto _ | Stored_spec.Above _ -> false))} = Stored_spec.is_top_def r
+let (stored_spec_nodes_from @ total) (i : t) (open_ : Stored_spec.stub list) (nodes : Asked_spec.node list) (lines : Stored_spec.signs list) : {ok : unit | Stored_spec.nodes_from i open_ nodes lines === (match lines with
+      | [] -> (match open_ with [ s ] -> if Stored_spec.is_top s.Stored_spec.row then Some nodes else None | _ -> None)
+      | w :: later ->
+      (match Stored_spec.row_in (Stored_spec.cut_on 32 [] [] w) with
+      | None -> None
+      | Some r ->
+      if r.Stored_spec.star then (match Stored_spec.decimal 6Z r.Stored_spec.value with Some v -> Stored_spec.nodes_from (i - 1Z) ({ Stored_spec.place = i; Stored_spec.row = r } :: open_) (Asked_spec.Leaf v :: nodes) later | None -> None)
+      else
+      (match open_ with
+      | a :: b :: rest -> (match Stored_spec.split_of r a b with Some n -> Stored_spec.nodes_from (i - 1Z) ({ Stored_spec.place = i; Stored_spec.row = r } :: rest) (n :: nodes) later | None -> None)
+      | _ -> None)))} = Stored_spec.nodes_from_def i open_ nodes lines
+let (stored_spec_nodes_said @ total) (w : Stored_spec.signs) : {ok : unit | Stored_spec.nodes_said w === (match Stored_spec.cut_on 10 [] [] w with [] :: lines -> Stored_spec.nodes_from (Asked_spec.many lines - 1Z) [] [] lines | _ -> None)} = Stored_spec.nodes_said_def w
+let (sheet_spec_tree_of @ total) (g : Sheet_spec.given) : {ok : unit | Sheet_spec.tree_of g === (match g with Sheet_spec.Listed v -> v | Sheet_spec.Stored w -> (match Stored_spec.nodes_said w with Some nodes -> { Asked_spec.nodes } | None -> { Asked_spec.nodes = [] }))} = Sheet_spec.tree_of_def g
+let (sheet_spec_trees_of @ total) (l : Sheet_spec.given list) : {ok : unit | Sheet_spec.trees_of l === (match l with [] -> [] | g :: r -> let v = Sheet_spec.tree_of g in v :: Sheet_spec.trees_of r)} = Sheet_spec.trees_of_def l
+let (sheet_spec_forests_of @ total) (l : Sheet_spec.given_forest list) : {ok : unit | Sheet_spec.forests_of l === (match l with [] -> [] | g :: r -> { Asked_spec.zone = g.Sheet_spec.of_zone; Asked_spec.trees = Sheet_spec.trees_of g.Sheet_spec.given } :: Sheet_spec.forests_of r)} = Sheet_spec.forests_of_def l
+let (sheet_spec_question_of @ total) (s : Sheet_spec.sheet) : {ok : unit | Sheet_spec.question_of s === ({ Asked_spec.leave = s.Sheet_spec.short; Asked_spec.scale = s.Sheet_spec.sizes; Asked_spec.time = s.Sheet_spec.at; Asked_spec.place = s.Sheet_spec.field; Asked_spec.zones = s.Sheet_spec.near; Asked_spec.images = s.Sheet_spec.days; Asked_spec.forests = Sheet_spec.forests_of s.Sheet_spec.stock; Asked_spec.pixels = s.Sheet_spec.seen })} = Sheet_spec.question_of_def s
+let (sheet_spec_put_text @ total) (n : Stored_spec.signs) (l : Word_spec.word list) : {ok : unit | Sheet_spec.put_text n l === (match n with [] -> l | c :: r -> Word_spec.Word (Some (of_int c)) :: Sheet_spec.put_text r l)} = Sheet_spec.put_text_def n l
+let (sheet_spec_put_given @ total) (g : Sheet_spec.given) (l : Word_spec.word list) : {ok : unit | Sheet_spec.put_given g l === (match g with Sheet_spec.Listed v -> Word_spec.Word (Some (Asked_spec.many v.Asked_spec.nodes)) :: Asked_spec.put_nodes v.Asked_spec.nodes l | Sheet_spec.Stored w -> Word_spec.Word (Some (-1Z)) :: Word_spec.Word (Some (Asked_spec.many w)) :: Sheet_spec.put_text w l)} = Sheet_spec.put_given_def g l
+let (sheet_spec_put_trees @ total) (n : Sheet_spec.given list) (l : Word_spec.word list) : {ok : unit | Sheet_spec.put_trees n l === (match n with [] -> l | v :: r -> Sheet_spec.put_given v (Sheet_spec.put_trees r l))} = Sheet_spec.put_trees_def n l
+let (sheet_spec_put_forests @ total) (n : Sheet_spec.given_forest list) (l : Word_spec.word list) : {ok : unit | Sheet_spec.put_forests n l === (match n with [] -> l | v :: r -> Word_spec.Word (Some v.Sheet_spec.of_zone) :: Word_spec.Word (Some (Asked_spec.many v.Sheet_spec.given)) :: Sheet_spec.put_trees v.Sheet_spec.given (Sheet_spec.put_forests r l))} = Sheet_spec.put_forests_def n l
+let (sheet_spec_put_lists @ total) (s : Sheet_spec.sheet) : {ok : unit | Sheet_spec.put_lists s === (Word_spec.Word (Some (Asked_spec.many s.Sheet_spec.near)) :: Asked_spec.put_numbers s.Sheet_spec.near (Word_spec.Word (Some (Asked_spec.many s.Sheet_spec.days)) :: Asked_spec.put_images s.Sheet_spec.days (Word_spec.Word (Some (Asked_spec.many s.Sheet_spec.stock)) :: Sheet_spec.put_forests s.Sheet_spec.stock (Word_spec.Word (Some (Asked_spec.many s.Sheet_spec.seen)) :: Asked_spec.put_pixels s.Sheet_spec.seen []))))} = Sheet_spec.put_lists_def s
+let (sheet_spec_written @ total) (s : Sheet_spec.sheet) : {ok : unit | Sheet_spec.written s === (Asked_spec.flag_word s.Sheet_spec.short :: Word_spec.Word (Some s.Sheet_spec.sizes.Asked_spec.a) :: Word_spec.Word (Some s.Sheet_spec.sizes.Asked_spec.b) :: Word_spec.Word (Some s.Sheet_spec.at) :: Word_spec.Word (Some s.Sheet_spec.field.Asked_spec.left) :: Word_spec.Word (Some s.Sheet_spec.field.Asked_spec.right) :: Word_spec.Word (Some s.Sheet_spec.field.Asked_spec.below) :: Word_spec.Word (Some s.Sheet_spec.field.Asked_spec.above) :: Sheet_spec.put_lists s)} = Sheet_spec.written_def s
+let (sheet_spec_is_character @ total) (v : t) : {ok : unit | Sheet_spec.is_character v === (0Z <= v && v <= 255Z)} = Sheet_spec.is_character_def v
+let (sheet_spec_all_characters @ total) (w : Stored_spec.signs) : {ok : unit | Sheet_spec.all_characters w === (match w with [] -> true | c :: r -> Sheet_spec.is_character (of_int c) && Sheet_spec.all_characters r)} = Sheet_spec.all_characters_def w
+let (sheet_spec_is_given @ total) (g : Sheet_spec.given) : {ok : unit | Sheet_spec.is_given g === (match g with Sheet_spec.Listed _ -> true | Sheet_spec.Stored w -> Sheet_spec.all_characters w)} = Sheet_spec.is_given_def g
+let (sheet_spec_all_given @ total) (l : Sheet_spec.given list) : {ok : unit | Sheet_spec.all_given l === (match l with [] -> true | g :: r -> Sheet_spec.is_given g && Sheet_spec.all_given r)} = Sheet_spec.all_given_def l
+let (sheet_spec_stock_given @ total) (l : Sheet_spec.given_forest list) : {ok : unit | Sheet_spec.stock_given l === (match l with [] -> true | g :: r -> Sheet_spec.all_given g.Sheet_spec.given && Sheet_spec.stock_given r)} = Sheet_spec.stock_given_def l
+let (sheet_spec_is_whole @ total) (s : Sheet_spec.sheet) : {ok : unit | Sheet_spec.is_whole s === (Asked_spec.images_even s.Sheet_spec.days && Sheet_spec.stock_given s.Sheet_spec.stock)} = Sheet_spec.is_whole_def s
+let (sheet_spec_take_text @ total) (front : Stored_spec.signs) (n : t) (l : Word_spec.word list) : {ok : unit | Sheet_spec.take_text front n l === (if n = 0Z then Some { Sheet_spec.text_ = Asked_spec.onto front []; Sheet_spec.behind_text = l }
+      else match l with Word_spec.Word (Some v) :: r -> if Sheet_spec.is_character v then (match to_int_opt v with Some c -> Sheet_spec.take_text (c :: front) (n - 1Z) r | None -> None) else None | _ -> None)} = Sheet_spec.take_text_def front n l
+let (sheet_spec_take_given @ total) (l : Word_spec.word list) : {ok : unit | Sheet_spec.take_given l === (match l with
+      | Word_spec.Word (Some k) :: r ->
+      if k = -1Z then
+      (match r with Word_spec.Word (Some n) :: r -> (match Sheet_spec.take_text [] n r with Some g -> Some { Sheet_spec.given_ = Sheet_spec.Stored g.Sheet_spec.text_; Sheet_spec.behind_given = g.Sheet_spec.behind_text } | None -> None) | _ -> None)
+      else (match Asked_spec.take_nodes [] k r with Some g -> Some { Sheet_spec.given_ = Sheet_spec.Listed { Asked_spec.nodes = g.Asked_spec.nodes_ }; Sheet_spec.behind_given = g.Asked_spec.behind_nodes } | None -> None)
+      | _ -> None)} = Sheet_spec.take_given_def l
+let (sheet_spec_take_trees @ total) (front : Sheet_spec.given list) (n : t) (l : Word_spec.word list) : {ok : unit | Sheet_spec.take_trees front n l === (if n <= 0Z then (if n = 0Z then Some { Sheet_spec.trees_ = Asked_spec.onto front []; Sheet_spec.behind_trees = l } else None)
+      else match Sheet_spec.take_given l with Some g -> Sheet_spec.take_trees (g.Sheet_spec.given_ :: front) (n - 1Z) g.Sheet_spec.behind_given | None -> None)} = Sheet_spec.take_trees_def front n l
+let (sheet_spec_take_forests @ total) (front : Sheet_spec.given_forest list) (n : t) (l : Word_spec.word list) : {ok : unit | Sheet_spec.take_forests front n l === (if n <= 0Z then (if n = 0Z then Some { Sheet_spec.forests_ = Asked_spec.onto front []; Sheet_spec.behind_forests = l } else None)
+      else match l with
+      | Word_spec.Word (Some of_zone) :: Word_spec.Word (Some k) :: r -> (match Sheet_spec.take_trees [] k r with Some g -> Sheet_spec.take_forests ({ Sheet_spec.of_zone; Sheet_spec.given = g.Sheet_spec.trees_ } :: front) (n - 1Z) g.Sheet_spec.behind_trees | None -> None)
+      | _ -> None)} = Sheet_spec.take_forests_def front n l
+let (sheet_spec_counted_forests @ total) (l : Word_spec.word list) : {ok : unit | Sheet_spec.counted_forests l === (match l with Word_spec.Word (Some n) :: r -> Sheet_spec.take_forests [] n r | _ -> None)} = Sheet_spec.counted_forests_def l
+let (sheet_spec_lists_in @ total) (s : Sheet_spec.sheet) (l : Word_spec.word list) : {ok : unit | Sheet_spec.lists_in s l === (match Asked_spec.counted_numbers l with
+      | Some z ->
+      (match Asked_spec.counted_images z.Asked_spec.behind_numbers with
+      | Some i ->
+      (match Sheet_spec.counted_forests i.Asked_spec.behind_images with
+      | Some f -> (match Asked_spec.counted_pixels f.Sheet_spec.behind_forests with Some seen -> Some { s with Sheet_spec.near = z.Asked_spec.numbers_; Sheet_spec.days = i.Asked_spec.images_; Sheet_spec.stock = f.Sheet_spec.forests_; Sheet_spec.seen } | None -> None)
+      | None -> None)
+      | None -> None)
+      | None -> None)} = Sheet_spec.lists_in_def s l
+let (sheet_spec_reading @ total) (l : Word_spec.word list) : {ok : unit | Sheet_spec.reading l === (match l with
+      | s :: Word_spec.Word (Some a) :: Word_spec.Word (Some b) :: Word_spec.Word (Some at) :: Word_spec.Word (Some left) :: Word_spec.Word (Some right) :: Word_spec.Word (Some below) :: Word_spec.Word (Some above) :: r ->
+      (match Asked_spec.flag_in s with Some short -> Sheet_spec.lists_in { Sheet_spec.short; Sheet_spec.sizes = { Asked_spec.a; Asked_spec.b }; Sheet_spec.at; Sheet_spec.field = { Asked_spec.left; Asked_spec.right; Asked_spec.below; Asked_spec.above }; Sheet_spec.near = []; Sheet_spec.days = []; Sheet_spec.stock = []; Sheet_spec.seen = [] } r | None -> None)
+      | _ -> None)} = Sheet_spec.reading_def l
+let (plain_stored_with_between @ total) (c : int) (l : Stored_spec.signs list) : {ok : unit | Plain_stored.with_between c l === (match l with [] -> [] | w :: r -> (match r with [] -> w | _ :: _ -> Text_laws.append w (c :: Plain_stored.with_between c r)))} = Plain_stored.with_between_def c l
+let (plain_stored_with_newlines @ total) (l : Stored_spec.signs list) : {ok : unit | Plain_stored.with_newlines l === (match l with [] -> [] | w :: r -> Text_laws.append w (10 :: Plain_stored.with_newlines r))} = Plain_stored.with_newlines_def l
+let (plain_stored_size_of @ total) (d : Plain_stored.drawn) : {ok : unit | Plain_stored.size_of d === (match d with Plain_stored.End _ -> 1Z | Plain_stored.Fork (f, low, high) -> 1Z + Plain_stored.size_of low + Plain_stored.size_of high)} = Plain_stored.size_of_def d
+let (plain_stored_list_of @ total) (i : t) (d : Plain_stored.drawn) (later : Asked_spec.node list) : {ok : unit | Plain_stored.list_of i d later === (match d with
+      | Plain_stored.End e -> (match Stored_spec.decimal 6Z e.Plain_stored.leaf with Some v -> Asked_spec.Leaf v :: later | None -> later)
+      | Plain_stored.Fork (f, low, high) ->
+      (match Stored_spec.feature_of f.Plain_stored.asks, Stored_spec.decimal 9Z f.Plain_stored.at_limit with
+      | Some feature, Some limit ->
+      let second = i + 1Z + Plain_stored.size_of low in
+      Asked_spec.Split { Asked_spec.feature; limit; at_most = i + 1Z; beyond = second } :: Plain_stored.list_of (i + 1Z) low (Plain_stored.list_of second high later)
+      | _ -> later))} = Plain_stored.list_of_def i d later
+let (plain_stored_gaps @ total) (n : t) (l : Stored_spec.signs list) : {ok : unit | Plain_stored.gaps n l === (if n <= 0Z then l else [] :: Plain_stored.gaps (n - 1Z) l)} = Plain_stored.gaps_def n l
+let (plain_stored_star_word @ total) (star : bool) : {ok : unit | Plain_stored.star_word star === (if star then [ [ 42 ] ] else [])} = Plain_stored.star_word_def star
+let (plain_stored_words_from @ total) (side : Stored_spec.side) (u : Plain_stored.unused) (value : Stored_spec.signs) (star : bool) : {ok : unit | Plain_stored.words_from side u value star === (match side with
+      | Stored_spec.Root image -> [ 114; 111; 111; 116 ] :: u.Plain_stored.size :: u.Plain_stored.error :: value :: image :: Plain_stored.star_word star
+      | Stored_spec.Upto a -> a.Stored_spec.name :: [ 60; 61 ] :: a.Stored_spec.bound :: u.Plain_stored.size :: u.Plain_stored.error :: value :: Plain_stored.star_word star
+      | Stored_spec.Above a -> a.Stored_spec.name :: [ 62 ] :: a.Stored_spec.bound :: u.Plain_stored.size :: u.Plain_stored.error :: value :: Plain_stored.star_word star)} = Plain_stored.words_from_def side u value star
+let (plain_stored_line_of @ total) (k : t) (n : t) (side : Stored_spec.side) (u : Plain_stored.unused) (value : Stored_spec.signs) (star : bool) : {ok : unit | Plain_stored.line_of k n side u value star === (Plain_stored.with_between 32 (Plain_stored.gaps n (Text_spec.digits k [ 41 ] :: Plain_stored.words_from side u value star)))} = Plain_stored.line_of_def k n side u value star
+let (plain_stored_lines_of @ total) (k : t) (n : t) (side : Stored_spec.side) (d : Plain_stored.drawn) (later : Stored_spec.signs list) : {ok : unit | Plain_stored.lines_of k n side d later === (match d with
+      | Plain_stored.End e -> Plain_stored.line_of k n side e.Plain_stored.end_unused e.Plain_stored.leaf true :: later
+      | Plain_stored.Fork (f, low, high) ->
+      Plain_stored.line_of k n side f.Plain_stored.unused f.Plain_stored.mean false
+      :: Plain_stored.lines_of (2Z * k) (n + 2Z) (Stored_spec.Upto { Stored_spec.name = f.Plain_stored.asks; Stored_spec.bound = f.Plain_stored.at_limit }) low (Plain_stored.lines_of (2Z * k + 1Z) (n + 2Z) (Stored_spec.Above { Stored_spec.name = f.Plain_stored.asks; Stored_spec.bound = f.Plain_stored.at_limit }) high later))} = Plain_stored.lines_of_def k n side d later
+let (plain_stored_text_of @ total) (p : Plain_stored.picture) : {ok : unit | Plain_stored.text_of p === (Plain_stored.with_newlines (Plain_stored.lines_of 1Z 0Z (Stored_spec.Root p.Plain_stored.image) p.Plain_stored.tree []))} = Plain_stored.text_of_def p
+let (plain_stored_is_unused @ total) (u : Plain_stored.unused) : {ok : unit | Plain_stored.is_unused u === (Stored_spec.is_loose u.Plain_stored.size && Stored_spec.is_loose u.Plain_stored.error)} = Plain_stored.is_unused_def u
+let (plain_stored_is_drawn @ total) (d : Plain_stored.drawn) : {ok : unit | Plain_stored.is_drawn d === (match d with
+      | Plain_stored.End e -> Plain_stored.is_unused e.Plain_stored.end_unused && (match Stored_spec.decimal 6Z e.Plain_stored.leaf with Some _ -> true | None -> false)
+      | Plain_stored.Fork (f, low, high) ->
+      Plain_stored.is_unused f.Plain_stored.unused && Stored_spec.is_loose_signed f.Plain_stored.mean && (match Stored_spec.feature_of f.Plain_stored.asks with Some _ -> true | None -> false)
+      && (match Stored_spec.decimal 9Z f.Plain_stored.at_limit with Some _ -> true | None -> false)
+      && Plain_stored.is_drawn low && Plain_stored.is_drawn high)} = Plain_stored.is_drawn_def d
+let (plain_stored_is_picture @ total) (p : Plain_stored.picture) : {ok : unit | Plain_stored.is_picture p === (Stored_spec.is_bracketed p.Plain_stored.image && Plain_stored.is_drawn p.Plain_stored.tree)} = Plain_stored.is_picture_def p
+let (plain_stored_until @ total) (c : int) (w : Stored_spec.signs) : {ok : unit | Plain_stored.until c w === (match w with [] -> [] | d :: r -> if Stored_spec.is d c then [] else d :: Plain_stored.until c r)} = Plain_stored.until_def c w
+let (plain_stored_beyond @ total) (c : int) (w : Stored_spec.signs) : {ok : unit | Plain_stored.beyond c w === (match w with [] -> None | d :: r -> if Stored_spec.is d c then Some r else Plain_stored.beyond c r)} = Plain_stored.beyond_def c w
+let (plain_stored_has_some @ total) (w : Stored_spec.signs) : {ok : unit | Plain_stored.has_some w === (match w with [] -> false | _ :: _ -> true)} = Plain_stored.has_some_def w
+let (plain_stored_times_tens @ total) (p : t) (w : Stored_spec.signs) : {ok : unit | Plain_stored.times_tens p w === (match Text_laws.value w with Some v -> Some (v * Stored_spec.tens p) | None -> None)} = Plain_stored.times_tens_def p w
+let (plain_stored_plain_unsigned @ total) (p : t) (w : Stored_spec.signs) : {ok : unit | Plain_stored.plain_unsigned p w === (let whole = Plain_stored.until 46 w in
+      match Plain_stored.beyond 46 w with
+      | None -> if Plain_stored.has_some whole then Plain_stored.times_tens p whole else None
+      | Some part ->
+      let n = Asked_spec.many part in
+      if Plain_stored.has_some whole && Plain_stored.has_some part && n <= p then Plain_stored.times_tens (p - n) (Text_laws.append whole part) else None)} = Plain_stored.plain_unsigned_def p w
+let (plain_stored_plain_decimal @ total) (p : t) (w : Stored_spec.signs) : {ok : unit | Plain_stored.plain_decimal p w === (match w with [] -> None | c :: r -> if Stored_spec.is c 45 then (match Plain_stored.plain_unsigned p r with Some v -> Some (0Z - v) | None -> None) else Plain_stored.plain_unsigned p w)} = Plain_stored.plain_decimal_def p w
+let (plain_stored_how_many @ total) (c : int) (w : Stored_spec.signs) : {ok : unit | Plain_stored.how_many c w === (match w with [] -> 0Z | d :: r -> (if Stored_spec.is d c then 1Z else 0Z) + Plain_stored.how_many c r)} = Plain_stored.how_many_def c w
+let (plain_stored_digits_and_points @ total) (w : Stored_spec.signs) : {ok : unit | Plain_stored.digits_and_points w === (match w with [] -> true | c :: r -> (Stored_spec.is_numeral c || Stored_spec.is c 46) && Plain_stored.digits_and_points r)} = Plain_stored.digits_and_points_def w
+let (plain_stored_plain_loose @ total) (w : Stored_spec.signs) : {ok : unit | Plain_stored.plain_loose w === (Plain_stored.digits_and_points w && Plain_stored.how_many 46 w <= 1Z && Plain_stored.how_many 46 w < Asked_spec.many w)} = Plain_stored.plain_loose_def w
+let (plain_stored_name_at @ total) (k : t) (l : Stored_spec.signs list) : {ok : unit | Plain_stored.name_at k l === (match l with [] -> None | w :: r -> if k = 0Z then Some w else Plain_stored.name_at (k - 1Z) r)} = Plain_stored.name_at_def k l
+let (heart_laws_trees_listed @ total) (l : Asked_spec.tree list) : {ok : unit | Heart_laws.trees_listed l === (match l with [] -> [] | v :: r -> Sheet_spec.Listed v :: Heart_laws.trees_listed r)} = Heart_laws.trees_listed_def l
+let (heart_laws_forests_listed @ total) (l : Asked_spec.forest list) : {ok : unit | Heart_laws.forests_listed l === (match l with [] -> [] | v :: r -> { Sheet_spec.of_zone = v.Asked_spec.zone; Sheet_spec.given = Heart_laws.trees_listed v.Asked_spec.trees } :: Heart_laws.forests_listed r)} = Heart_laws.forests_listed_def l
+let (heart_laws_sheet_of @ total) (q : Asked_spec.question) : {ok : unit | Heart_laws.sheet_of q === ({ Sheet_spec.short = q.Asked_spec.leave; Sheet_spec.sizes = q.Asked_spec.scale; Sheet_spec.at = q.Asked_spec.time; Sheet_spec.field = q.Asked_spec.place; Sheet_spec.near = q.Asked_spec.zones; Sheet_spec.days = q.Asked_spec.images; Sheet_spec.stock = Heart_laws.forests_listed q.Asked_spec.forests; Sheet_spec.seen = q.Asked_spec.pixels })} = Heart_laws.sheet_of_def q
+let (heart_laws_is_unread @ total) (g : Sheet_spec.given) : {ok : unit | Heart_laws.is_unread g === (match g with Sheet_spec.Listed _ -> false | Sheet_spec.Stored w -> (match Stored_spec.nodes_said w with Some _ -> false | None -> true))} = Heart_laws.is_unread_def g
+let (heart_laws_some_unread @ total) (l : Sheet_spec.given list) : {ok : unit | Heart_laws.some_unread l === (match l with [] -> false | g :: r -> Heart_laws.is_unread g || Heart_laws.some_unread r)} = Heart_laws.some_unread_def l
+let (heart_laws_stock_unread @ total) (l : Sheet_spec.given_forest list) : {ok : unit | Heart_laws.stock_unread l === (match l with [] -> false | g :: r -> Heart_laws.some_unread g.Sheet_spec.given || Heart_laws.stock_unread r)} = Heart_laws.stock_unread_def l
 END
 # The same for the characters: how a line is cut into words, what a word means, and how a value has to be written.
 cat > build/stored_forest/letters.ml <<'END'
@@ -535,6 +736,11 @@ let (line_right_is @ total) (t : Text_spec.text) (out : Text_spec.text) : {ok : 
 let (all_right_is @ total) (l : Text_spec.text list) (out : Text_spec.text list) : {ok : unit | Whole_laws.all_right l out === ((
       match l, out with [], [] -> true | t :: l, o :: out -> Whole_laws.line_right t o && Whole_laws.all_right l out | _ -> false))} = Whole_laws.all_right_def l out
 let (all_says_is @ total) (b : Text_spec.characters) (l : Text_spec.text list) (out : Text_spec.text list) : {ok : unit | Whole_laws.all_says b l out === ((out === Text_spec.output b && Text_laws.cut_into b l && Whole_laws.all_right l out))} = Whole_laws.all_says_def b l out
+let (stored_spec_cut_on @ total) (c : int) (word : Stored_spec.signs) (front : Stored_spec.signs list) (w : Stored_spec.signs) : {ok : unit | Stored_spec.cut_on c word front w === (match w with [] -> Asked_spec.onto word [] :: front | d :: r -> if d = c then Stored_spec.cut_on c [] (Asked_spec.onto word [] :: front) r else Stored_spec.cut_on c (d :: word) front r)} = Stored_spec.cut_on_def c word front w
+let (stored_spec_numeral @ total) (c : int) : {ok : unit | Stored_spec.numeral c === (Bigint.of_int (c - 48))} = Stored_spec.numeral_def c
+let (stored_spec_is @ total) (c : int) (d : int) : {ok : unit | Stored_spec.is c d === (c = d)} = Stored_spec.is_def c d
+let (stored_spec_is_numeral @ total) (c : int) : {ok : unit | Stored_spec.is_numeral c === (48 <= c && c <= 57)} = Stored_spec.is_numeral_def c
+let (stored_spec_same_text @ total) (v : Stored_spec.signs) (w : Stored_spec.signs) : {ok : unit | Stored_spec.same_text v w === (match v, w with [], [] -> true | c :: v, d :: w -> c = d && Stored_spec.same_text v w | _ -> false)} = Stored_spec.same_text_def v w
 END
 # A law for inputs that do not exist says nothing. Here are inputs of any size for each condition that a law above has.
 cat > build/stored_forest/premises.ml <<'END'
@@ -573,13 +779,13 @@ let (many_copies @ total) (n : {n : t | 0Z <= n}) (v : ('a : immutable_data)) : 
 let (image_fits @ total) (taken : {k : t | -100_000_000_000_000Z <= k && k <= 100_000_000_000_000Z}) (v : {v : t option | fits v (-1_000_000_000_000_000_000Z) 1_000_000_000_000_000_000Z}) :
     {u : unit | let i = some_image taken v in many i.quantities = 17Z && not (bad_fours i.quantities) && not (bad_moment taken)} = some_image_def taken v; many_copies 17Z (some_four v); weather 17Z v; bad_moment_def taken; off_def (-100_000_000_000_000Z) taken 100_000_000_000_000Z
 (* A tree with one question of any feature and limit, and any two leaves. *)
-let[@def] is_node (feature : t) (limit : t) (m : t) (n : t) : bool = 0Z <= feature && feature <= 25Z && fits (Some limit) (-1_000_000_000_000_000_000Z) 1_000_000_000_000_000_000Z && fits (Some m) (-1_000_000_000_000Z) 1_000_000_000_000Z && fits (Some n) (-1_000_000_000_000Z) 1_000_000_000_000Z
+let[@def] is_node (feature : t) (limit : t) (m : t) (n : t) : bool = 0Z <= feature && feature <= 25Z && fits (Some limit) (-1_000_000_000_000_000_000Z) 1_000_000_000_000_000_000Z && fits (Some m) (-1_000_000_000Z) 1_000_000_000Z && fits (Some n) (-1_000_000_000Z) 1_000_000_000Z
 let (tree_fits @ total) (feature : t) (limit : t) (m : t) (n : {n : t | is_node feature limit m n}) : {u : unit | not (bad_tree (some_tree feature limit m n))} =
-  is_node_def feature limit m n; fits_def (Some limit) (-1_000_000_000_000_000_000Z) 1_000_000_000_000_000_000Z; fits_def (Some m) (-1_000_000_000_000Z) 1_000_000_000_000Z; fits_def (Some n) (-1_000_000_000_000Z) 1_000_000_000_000Z;
+  is_node_def feature limit m n; fits_def (Some limit) (-1_000_000_000_000_000_000Z) 1_000_000_000_000_000_000Z; fits_def (Some m) (-1_000_000_000Z) 1_000_000_000Z; fits_def (Some n) (-1_000_000_000Z) 1_000_000_000Z;
   let v = some_tree feature limit m n in let l = some_nodes feature limit m n in some_tree_def feature limit m n; some_nodes_def feature limit m n; bad_tree_def v; amount_of_def l; let s = Split { feature; limit; at_most = 1Z; beyond = 2Z } in
   amount_of_def [ Leaf m; Leaf n ]; amount_of_def [ Leaf n ]; amount_of_def ([] : node list); off_def 1Z 3Z 100_000Z; bad_nodes_def 3Z 0Z l; bad_nodes_def 3Z 1Z [ Leaf m; Leaf n ]; bad_nodes_def 3Z 2Z [ Leaf n ]; bad_nodes_def 3Z 3Z [];
   bad_node_def 3Z 0Z s; bad_node_def 3Z 1Z (Leaf m); bad_node_def 3Z 2Z (Leaf n); off_def 0Z feature 25Z; off_def (-1_000_000_000_000_000_000Z) limit 1_000_000_000_000_000_000Z; bad_way_def 3Z 0Z 1Z; bad_way_def 3Z 0Z 2Z;
-  off_def (-1_000_000_000_000Z) m 1_000_000_000_000Z; off_def (-1_000_000_000_000Z) n 1_000_000_000_000Z;
+  off_def (-1_000_000_000Z) m 1_000_000_000Z; off_def (-1_000_000_000Z) n 1_000_000_000Z;
   some_misnamed_def 2Z l; some_misnamed_def 1Z l; some_misnamed_def 0Z l; times_named_def 2Z l; times_named_def 1Z l; times_named_def 2Z [ Leaf m; Leaf n ]; times_named_def 1Z [ Leaf m; Leaf n ]; times_named_def 2Z [ Leaf n ]; times_named_def 1Z [ Leaf n ];
   times_named_def 2Z []; times_named_def 1Z []
 
@@ -650,6 +856,21 @@ let (met_limits @ total) (red : {r : t | 0Z <= r}) (near : {n : t | 0Z <= n}) : 
   let k = 2Z * red + 1Z in root_above_def red near ((near + 1Z) * 1_000_000_000Z); root_above_def red near (k * (0Z - 1_000_000_000Z)); Heart_laws.product_up near k; Heart_laws.product_up k k;
   let _ : {u : unit | (k * (0Z - 1_000_000_000Z)) * (k * (0Z - 1_000_000_000Z)) - 1_000_000_000Z * (2Z * near + 1Z) * (k * (0Z - 1_000_000_000Z)) + 2_000_000_000_000_000_000Z * (near - red)
     = 1_000_000_000_000_000_000Z * (k * k + 2Z * (near * k) + 2Z * near + 1Z)} = () in ()
+(* A tree of one leaf, a tree with any two trees below it, and a text that says no tree. *)
+let (met_one @ total) (u : unit) : {w : Stored_spec.signs | w === [ 49 ] && Stored_spec.is_loose w && Stored_spec.is_loose_signed w && Stored_spec.decimal 6Z w === Some 1_000_000Z && Stored_spec.decimal 9Z w === Some 1_000_000_000Z} =
+  let w : Stored_spec.signs = [ 49 ] in let open Stored_spec in is_loose_def w; loose_from_def false false w; loose_from_def true false []; is_numeral_def 49; numeral_def 49; is_def 49 45; is_loose_signed_def w; decimal_def 6Z w; decimal_def 9Z w; unsigned_def 6Z w; unsigned_def 9Z w; starts_with_digit_def w;
+  before_point_def 6Z 0Z w; before_point_def 9Z 0Z w; before_point_def 6Z 1Z []; before_point_def 9Z 1Z []; tens_def 0Z; tens_def 1Z; tens_def 2Z; tens_def 3Z; tens_def 4Z; tens_def 5Z; tens_def 6Z; tens_def 7Z; tens_def 8Z; tens_def 9Z; w
+let (met_picture @ total) (u : unit) : {p : Plain_stored.picture | Plain_stored.is_picture p && p.Plain_stored.tree === Plain_stored.End { Plain_stored.end_unused = { Plain_stored.size = [ 49 ]; error = [ 49 ] }; leaf = [ 49 ] }} =
+  let w = met_one () in let i : Stored_spec.signs = [ 40; 49; 41 ] in let open Stored_spec in let n = { Plain_stored.size = w; error = w } in let d = Plain_stored.End { Plain_stored.end_unused = n; leaf = w } in
+  is_bracketed_def i; is_def 40 40; is_def 41 41; onto_def [ 49; 41 ] ([] : signs); onto_def [ 41 ] [ 49 ]; onto_def [] [ 41; 49 ]; let p = { Plain_stored.image = i; tree = d } in Plain_stored.is_unused_def n; Plain_stored.is_drawn_def d; Plain_stored.is_picture_def p; p
+let (met_fork @ total) (low : {d : Plain_stored.drawn | Plain_stored.is_drawn d}) (high : {d : Plain_stored.drawn | Plain_stored.is_drawn d}) :
+    {d : Plain_stored.drawn | Plain_stored.is_drawn d && (match d with Plain_stored.Fork (_, x, y) -> x === low && y === high | Plain_stored.End _ -> false)} =
+  let w = met_one () in let asks : Stored_spec.signs = [ 77; 83; 65; 86; 73 ] in let n = { Plain_stored.size = w; error = w } in let f = { Plain_stored.unused = n; mean = w; asks; at_limit = w } in let d = Plain_stored.Fork (f, low, high) in let open Stored_spec in
+  feature_of_def asks; names_def (); (match names () with [] -> () | _ :: _ -> place_among_def 0Z (names ()) asks); Word_laws.same_is asks asks; let free (c : int) (r : {r : signs | is_word r}) : {u : unit | c === 32 || c === 10 || is_word (c :: r)} = is_word_def (c :: r); is_def c 32; is_def c 10 in
+  is_word_def []; free 73 []; free 86 [ 73 ]; free 65 [ 86; 73 ]; free 83 [ 65; 86; 73 ]; free 77 [ 83; 65; 86; 73 ]; Plain_stored.is_unused_def n; Plain_stored.is_drawn_def d; d
+let (met_unread @ total) (zone : t) : {u : unit | Heart_laws.stock_unread [ { Sheet_spec.of_zone = zone; given = [ Sheet_spec.Stored [] ] } ]} =
+  let g = Sheet_spec.Stored [] in Heart_laws.stock_unread_def [ { Sheet_spec.of_zone = zone; given = [ g ] } ]; Heart_laws.some_unread_def [ g ]; Heart_laws.is_unread_def g; let open Stored_spec in nodes_said_def []; cut_on_def 10 [] [] []; onto_def [] ([] : signs);
+  many_def ([] : signs list); many_from_def 0Z ([] : signs list); nodes_from_def (-1Z) [] [] []
 END
 voxc=$native/areas/voxc; own=(); shared=(); strict="-O3 -w +228-222 -warn-error +228"
 # Warning 228 names a trusted step: in this folder it is an error. Slow calls of ghost functions (222) are no mistake.
@@ -665,7 +886,7 @@ done
 cp stored_forest/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Question_spec.reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
-"$python" -I -B $native/stored_forest/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_forest.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml way_laws.ml heart_laws.ml -- Question_spec.reply
+"$python" -I -B $native/stored_forest/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_forest.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml stored_spec.ml sheet_spec.ml plain_stored.ml lead_laws.ml way_laws.ml heart_laws.ml -- Question_spec.reply
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

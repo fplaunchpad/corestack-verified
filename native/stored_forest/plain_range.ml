@@ -31,7 +31,7 @@ let[@def] rec zones_with (l : forest list) : t list = match l with [] -> [] | f 
 let[@def] bad_way (n : t) (i : t) (k : t) : bool = k <= i || n <= k
 let[@def] bad_node (n : t) (i : t) (v : node) : bool =
   match v with
-  | Leaf v -> off (-1_000_000_000_000Z) v 1_000_000_000_000Z
+  | Leaf v -> off (-1_000_000_000Z) v 1_000_000_000Z
   | Split s -> off 0Z s.feature 25Z || off (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z || bad_way n i s.at_most || bad_way n i s.beyond
 let[@def] rec bad_nodes (n : t) (i : t) (l : node list) : bool = match l with [] -> false | v :: r -> bad_nodes n (i + 1Z) r || bad_node n i v
 (* How many ways lead to node [k], and whether one of the nodes 1 to [n] has none or more than one. *)

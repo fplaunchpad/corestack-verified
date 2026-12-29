@@ -4,4 +4,4 @@ open Word_spec
 open Asked_spec
 
 let[@def] right_for (q : question) (a : t option list) : bool = Common_plain.ends_right true (Plain_range.checks_of q) (Plain_forest.says_question q a) a
-let[@def] right (l : word list) (a : t option list) : bool = match reading l with None -> Plain.alone a 2Z | Some q -> right_for q a
+let[@def] right (l : word list) (a : t option list) : bool = match Sheet_spec.reading l with None -> Plain.alone a 2Z | Some s -> right_for (Sheet_spec.question_of s) a

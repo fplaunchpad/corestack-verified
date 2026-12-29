@@ -3,6 +3,7 @@ open Bigint
 open Word_spec
 open Common_plain
 open Asked_spec
+open Sheet_spec
 open Forest_spec
 open Reading_laws
 open Plain_range
@@ -10,13 +11,56 @@ open Plain_forest
 open Range_laws
 open Weather_laws
 open Feature_laws
+open Lead_laws
+open Side_laws
 open Walk_laws
 open Forest_laws
 
-let[@def] reply_to (q : question) : t option list = Question_spec.reply (written q)
+(* The sheet of a question: each tree is given as its list of nodes. *)
+let[@def] rec trees_listed (l : tree list) : given list = match l with [] -> [] | v :: r -> Listed v :: trees_listed r
+let[@def] rec forests_listed (l : forest list) : given_forest list = match l with [] -> [] | v :: r -> { of_zone = v.zone; given = trees_listed v.trees } :: forests_listed r
+let[@def] sheet_of (q : question) : sheet =
+  { short = q.leave; sizes = q.scale; at = q.time; field = q.place; near = q.zones; days = q.images; stock = forests_listed q.forests; seen = q.pixels }
+let rec (trees_listed_is @ total) (l : tree list) : {u : unit | trees_of (trees_listed l) === l && all_given (trees_listed l)} =
+  trees_listed_def l; trees_of_def (trees_listed l); all_given_def (trees_listed l); match l with [] -> () | v :: r -> tree_of_def (Listed v); is_given_def (Listed v); trees_listed_is r
+let rec (forests_listed_is @ total) (l : forest list) : {u : unit | forests_of (forests_listed l) === l && stock_given (forests_listed l)} =
+  forests_listed_def l; forests_of_def (forests_listed l); stock_given_def (forests_listed l); match l with [] -> () | v :: r -> trees_listed_is v.trees; forests_listed_is r
+let (sheet_is @ total) (q : question) : {u : unit | question_of (sheet_of q) === q && is_whole (sheet_of q) === is_even q} =
+  sheet_of_def q; question_of_def (sheet_of q); is_whole_def (sheet_of q); is_even_def q; forests_listed_is q.forests
+
+(* The answer to the line of a question, with its trees as lists of nodes. *)
+let[@def] reply_to (q : question) : t option list = Question_spec.reply (written (sheet_of q))
 (* The question fits in a line and is not refused. *)
 let[@def] is_asked (q : question) : bool = is_even q && first_reason (checks_of q) = 0Z
-let (replied @ total) (q : {q : question | is_even q}) : {u : unit | reply_to q === Question_spec.answer q} = reply_to_def q; written_is_read q; Question_spec.reply_def (written q)
+let (replied @ total) (q : {q : question | is_even q}) : {u : unit | reply_to q === Question_spec.answer q} = reply_to_def q; sheet_is q; written_is_read (sheet_of q); Question_spec.reply_def (written (sheet_of q))
+(* A line with the texts of trees is answered as the line with the lists of nodes that they say. *)
+let (texts_as_lists @ total) (s : {s : sheet | is_whole s}) : {u : unit | is_even (question_of s) && Question_spec.reply (written s) === reply_to (question_of s)} =
+  is_whole_def s; question_of_def s; is_even_def (question_of s); replied (question_of s); written_is_read s; Question_spec.reply_def (written s)
+
+(* {1 Texts of another form}  Whether a text that says no list of nodes is among the trees. *)
+
+let[@def] is_unread (g : given) : bool = match g with Listed _ -> false | Stored w -> (match Stored_spec.nodes_said w with Some _ -> false | None -> true)
+let[@def] rec some_unread (l : given list) : bool = match l with [] -> false | g :: r -> is_unread g || some_unread r
+let[@def] rec stock_unread (l : given_forest list) : bool = match l with [] -> false | g :: r -> some_unread g.given || stock_unread r
+let rec (unread_is_bad @ total) (l : {l : given list | some_unread l}) : {u : unit | bad_trees (trees_of l)} =
+  some_unread_def l; trees_of_def l; bad_trees_def (trees_of l);
+  match l with
+  | [] -> ()
+  | g :: r -> is_unread_def g; tree_of_def g; bad_tree_def (tree_of g); amount_of_def ([] : node list); off_def 1Z 0Z 100_000Z; if is_unread g then () else unread_is_bad r
+let rec (unread_forest_is_bad @ total) (l : {l : given_forest list | stock_unread l}) : {u : unit | bad_forests (forests_of l)} =
+  stock_unread_def l; forests_of_def l; bad_forests_def (forests_of l); match l with [] -> () | g :: r -> if some_unread g.given then unread_is_bad g.given else unread_forest_is_bad r
+(* A sheet with such a text gets the name of a refusal alone, and it is 17 when nothing before the trees is refused. *)
+let (unread_refused @ total) (s : {s : sheet | is_whole s && stock_unread s.stock}) :
+    {u : unit | let q = question_of s in let why = first_reason (checks_of q) in not (is_asked q) && Question_spec.reply (written s) === [ Some why ] && 11Z <= why && why <= 17Z
+      && (why = 17Z || 101Z <= amount_of q.images || 21Z <= amount_of q.zones || 21Z <= amount_of q.forests || bad_scene q.pixels || bad_moment q.time || bad_times q.images || bad_weather q.images || bad_place q.place || some_outside q.place q.pixels
+        || bad_zones q.zones || bad_zones (zones_with q.forests))} =
+  let q = question_of s in texts_as_lists s; replied q; unread_forest_is_bad s.stock; question_of_def s; is_asked_def q; checks_of_def q; Question_spec.answer_def q; refused_is q; Cell_spec.refuse_def (Range_spec.refusal_of q);
+  match checks_of q with
+  | [ a; b; c; d; e; f; g; h ] ->
+    first_reason_def [ a; b; c; d; e; f; g; h ]; first_reason_def [ b; c; d; e; f; g; h ]; first_reason_def [ c; d; e; f; g; h ]; first_reason_def [ d; e; f; g; h ]; first_reason_def [ e; f; g; h ]; first_reason_def [ f; g; h ]; first_reason_def [ g; h ]
+  | _ -> ()
+
+(* {1 Questions that are not refused} *)
 
 (* None of the eight refusals holds. *)
 let[@def] is_fine (q : question) : bool =
@@ -193,3 +237,13 @@ let (within_leaves @ total) (q : {q : question | is_asked q}) (p : {p : pixel | 
     nearest_order (s * q.scale.a) (m * q.scale.b) n (high * q.scale.a) q.scale.b most; nearest_order (low * q.scale.a) q.scale.b least (s * q.scale.a) (m * q.scale.b) n
   | None, _ -> ()
   | Some _, None -> reason_def q p
+(* The leaves of a table that is not refused are from -10^9 to 10^9. So the answer is between these two, scaled and rounded as the answer is. *)
+let rec (leaves_of_range @ total) (n : t) (i : t) (l : {l : node list | not (bad_nodes n i l)}) : {u : unit | leaves_within (-1_000_000_000Z) 1_000_000_000Z l} =
+  bad_nodes_def n i l; leaves_within_def (-1_000_000_000Z) 1_000_000_000Z l; match l with [] -> () | v :: r -> bad_node_def n i v; (match v with Leaf v -> off_def (-1_000_000_000Z) v 1_000_000_000Z | Split _ -> ()); leaves_of_range n (i + 1Z) r
+let rec (trees_of_range @ total) (l : {l : tree list | not (bad_trees l)}) : {u : unit | trees_within (-1_000_000_000Z) 1_000_000_000Z l} =
+  bad_trees_def l; trees_within_def (-1_000_000_000Z) 1_000_000_000Z l; match l with [] -> () | v :: r -> bad_tree_def v; leaves_of_range (amount_of v.nodes) 0Z v.nodes; trees_of_range r
+let rec (forests_of_range @ total) (zone : t) (l : {l : forest list | not (bad_forests l)}) : {u : unit | zone_within (-1_000_000_000Z) 1_000_000_000Z zone l} =
+  bad_forests_def l; zone_within_def (-1_000_000_000Z) 1_000_000_000Z zone l; match l with [] -> () | f :: r -> trees_of_range f.trees; forests_of_range zone r
+let (within_range @ total) (q : {q : question | is_asked q}) (p : {p : pixel | q.pixels === [ p ]}) (zone : {z : t | first_zone q === Some z}) (least : {r : t | Plain.is_nearest (-1_000_000_000Z * q.scale.a) q.scale.b r}) (most : {r : t | Plain.is_nearest (1_000_000_000Z * q.scale.a) q.scale.b r}) :
+    {u : unit | match number_in (reply_to q) with None -> true | Some n -> least <= n && n <= most} =
+  asked_is q; is_fine_def q; bad_scale_def q.scale; off_def 1Z q.scale.b 1_000_000_000Z; forests_of_range zone q.forests; within_leaves q p zone (-1_000_000_000Z) 1_000_000_000Z least most

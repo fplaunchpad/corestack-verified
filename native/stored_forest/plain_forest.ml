@@ -56,16 +56,20 @@ let[@def] is_above (q : question) (p : pixel) (n : t) (limit : t) : bool =
   else if n = 8Z then limit < 3_418_020Z * band p.heat + 149_000_000_000Z
   else 0Z < excess limit (parts_of q p (n - 9Z))
 
-(* {1 The trees}  Each leaf is looked at: it is the one of the pixel when every question on the way from node 0 is answered as the pixel answers it. *)
+(* {1 The trees}  No way is followed here. Each leaf is looked at beside each split of the tree. It is the leaf of the pixel when no split has it on the side to which the
+   answer of the pixel does not lead. Whether a node is on a side is told by the names alone. *)
 
 let[@def] rec node_at (l : node list) (k : t) : node option = match l with [] -> None | v :: r -> if k <= 0Z then Some v else node_at r (k - 1Z)
-(* The node to which a split sends the pixel. *)
-let[@def] sent_to (q : question) (p : pixel) (s : split) : t = if is_above q p s.feature s.limit then s.beyond else s.at_most
-(* The way of the pixel from node [k] comes to node [i]. *)
-let[@def] rec leads (q : question) (p : pixel) (l : node list) (k : t) (i : t) : bool =
-  k = i || (k < i && (match node_at l k with Some (Split s) -> k < sent_to q p s && leads q p l (sent_to q p s) i | Some (Leaf _) | None -> false))
+(* Node [i] is node [k], or is named by node [k] or by one that is behind it. *)
+let[@def] rec is_behind (l : node list) (k : t) (i : t) : bool =
+  k = i || (k < i && (match node_at l k with Some (Split s) -> (k < s.at_most && is_behind l s.at_most i) || (k < s.beyond && is_behind l s.beyond i) | Some (Leaf _) | None -> false))
 [@@decreases if k < i then i - k else 0Z]
-let[@def] is_leaf_of (q : question) (p : pixel) (l : node list) (i : t) : bool = match node_at l i with Some (Leaf _) -> leads q p l 0Z i | Some (Split _) | None -> false
+(* Node [i] is not on the wrong side of node [k]: behind its second name when the feature is at most the limit, or behind its first name when it is above. *)
+let[@def] not_wrong (q : question) (p : pixel) (l : node list) (k : t) (i : t) : bool =
+  match node_at l k with Some (Split s) -> not (is_behind l (if is_above q p s.feature s.limit then s.at_most else s.beyond) i) | Some (Leaf _) | None -> true
+let[@def] rec never_wrong (q : question) (p : pixel) (l : node list) (n : t) (i : t) : bool = n <= 0Z || (not_wrong q p l (n - 1Z) i && never_wrong q p l (n - 1Z) i)
+[@@decreases if n <= 0Z then 0Z else n]
+let[@def] is_leaf_of (q : question) (p : pixel) (l : node list) (i : t) : bool = match node_at l i with Some (Leaf _) -> never_wrong q p l (amount_of l) i | Some (Split _) | None -> false
 (* The leaves of the pixel among the first [n] nodes: how many they are, and what their numbers add up to. *)
 let[@def] rec leaves_among (q : question) (p : pixel) (l : node list) (n : t) : t = if n <= 0Z then 0Z else leaves_among q p l (n - 1Z) + (if is_leaf_of q p l (n - 1Z) then 1Z else 0Z)
 [@@decreases if n <= 0Z then 0Z else n]

@@ -36,10 +36,16 @@ def of_rule():
     two = [(T0 - 1, cells(u(None, 300, 300, 300))), (T0, cells(u(308, 300, 300, 300)))]; said('17, two images', q(images=two, forests=at(25, 302 * G)), 100, 0, 7); said('17, two images, lower', q(images=two, forests=at(25, 302 * G - 1)), 200, 0, 7)
     both = [(7, [A]), (4, [B])]; said('18', q(zones=[7, 4], forests=both), 3000, 0, 7); said('18, turned', q(zones=[4, 7], forests=both), 2000, 0, 4); said('18, zone 1', q(zones=[1, 7], forests=both), None, 2, 1); said('18, no zone', q(zones=[], forests=both), None, 1, None)
     said('18, B1 and zone 1', q(zones=[1], pixels=bands(b1=None)), None, 2, 1); said('18, B1 and no weather', q(images=[], pixels=bands(b1=None)), None, 3, 7)
-    said('19', q(b=10 ** 6, forests=[(7, [[2_500_000]])]), 3, 0, 7); said('19, below 0', q(b=10 ** 6, forests=[(7, [[-2_500_000]])]), -2, 0, 7); said('19, two', q(b=1, forests=[(7, [[1], [2]])]), 2, 0, 7)
+    said('19', q(b=10 ** 6, forests=[(7, [[2_500_000]])]), 3, 0, 7); said('19, below 0', q(b=10 ** 6, forests=[(7, [[-2_500_000]])]), -2, 0, 7); said('19, the largest leaf', q(a=1, b=1, forests=[(7, [[G]])]), G, 0, 7); said('19, two', q(b=1, forests=[(7, [[1], [2]])]), 2, 0, 7)
     said('20, Size', q(images=[(T0 + i, cells([0] * 4)) for i in range(101)]), 11); said('20, Scene', q(pixels=bands(b1=65_536)), 12); said('20, Time', q(images=[(T0, cells([0] * 4))] * 2), 13); said('20, Weather', q(images=[(T0, cells([2 * 10 ** 18, 0, 0, 0]))]), 14)
     said('20, node 1 twice', q(forests=[(7, [[(2, 0, 1, 1), 1, 2]])]), 17); said('20, a leaf that nobody names', q(forests=[(7, [[(2, 0, 1, 2), 1, 2, 3]])]), 17)
+    said('20, a leaf of -10^9 - 1', q(forests=[(7, [[-G - 1]])]), 17); said('20, a leaf of 10^9 + 1', q(forests=[(7, [[G + 1]])]), 17)
     said('20, Place', q(place=[4, 4, 0, 4]), 15); said('20, Zone', q(zones=[7, 7]), 16); said('20, feature 26', q(forests=at(26, 0)), 17); said('20, to itself', q(forests=[(7, [[(2, 0, 0, 1), 1]])]), 17); said('20, Scale', q(b=0), 18)
+    root, low, high = '1) root 9 1.0 2.0 (3.0)\n', '  2) NDVI <= 0.5 4 0.1 1.0 *\n', '  3) NDVI > 0.5 5 0.1 3.0 *\n'; T = lambda *w: q(b=10 ** 6, forests=[(7, [''.join(w)])])
+    assert model.said(root + low + high) == [(2, G // 2, 1, 2), 1_000_000, 3_000_000]
+    said('20, a text', T('1) root 9 1.0 2.5 (3.0) *\n'), 3, 0, 7); said('20, three lines', T(root, low, high), 1, 0, 7); said('20, three lines, above', q(b=10 ** 6, forests=[(7, [root + low + high])], pixels=bands(b5=3001)), 3, 0, 7)
+    for name, *w in (('0.50 in the last', root, low, high.replace('0.5', '0.50')), ('2 and 3 exchanged', root, high, low), ('one blank', root, low[1:], high), ('>=', root, low, high.replace('>', '>=')), ('no star', root, low, high[:-3] + '\n'),
+                     ('5e-1', root, low.replace('0.5', '5e-1'), high.replace('0.5', '5e-1'))): said(f'20, {name}', T(*w), 17)
 
 ONE = lambda *v: [(7, [list(v)])]
 def refusals():
@@ -53,6 +59,17 @@ def refusals():
         zone = [(7, [A, B])] if 17 not in on else [(7, [A, [(2, 0, 1, 3), 1, 2]])]
         if 16 in on: zone = zone * 2
         add('refusals', f'{on}', line(q(forests=zone, **more)), [on[0]] if on else [0, 2500, 0, 7])
+    # A name has several causes. Each cause of a name stands beside each cause of each later name, and the earlier name is given. A cause leaves what the later one has done.
+    lists = lambda q: q['images']; pixel = lambda q, k, v: dict(pixels=[[v if i == k else w for i, w in enumerate(q['pixels'][0])]])
+    causes = {11: [lambda q: dict(images=lists(q) + [(T0 + 1 + i, cells(none)) for i in range(100)]), lambda q: dict(zones=q['zones'] + list(range(30, 50))), lambda q: dict(forests=q['forests'] + [(i, [[1]]) for i in range(30, 50)])],
+              12: [lambda q: pixel(q, 2, -1), lambda q: pixel(q, 9, 65_536)], 13: [lambda q: dict(time=-late - 1), lambda q: dict(images=lists(q) * 2), lambda q: dict(images=lists(q) + [(late + 1, cells(none))])],
+              14: [lambda q: dict(images=[(T0, cells([-big - 1, 0, 0, 0]))])], 15: [lambda q: dict(place=[2, 2, 0, 4]), lambda q: dict(place=[0, 4, 2, 2]), lambda q: dict(place=[-far - 1, 4, 0, 4]), lambda q: pixel(q, 0, 5)],
+              16: [lambda q: dict(zones=[*q['zones'], 7]), lambda q: dict(zones=[*q['zones'], 101]), lambda q: dict(forests=q['forests'] * 2), lambda q: dict(forests=q['forests'] + [(0, [[1]])])],
+              17: [lambda q: dict(forests=[(7, [])]), lambda q: dict(forests=[(7, [A, [(2, 0, 1, 1), 1, 2]])]), lambda q: dict(forests=[(7, [[G + 1]])]), lambda q: dict(forests=[(7, [A]), (9, [[(26, 0, 1, 2), 1, 2]])])], 18: [lambda q: dict(a=0), lambda q: dict(b=0), lambda q: dict(b=G + 1)]}
+    for k, n in ((k, n) for k in causes for n in causes if k < n):
+        for i, one in enumerate(causes[k]):
+            for j, two in enumerate(causes[n]):
+                w = q(); w |= two(w); w |= one(w); there = list(model.faults(w)); assert there == [k, n], (k, i, n, j, there); add('refusals', f'cause {i} of {k} and {j} of {n}', line(w), [k])
     # (name, question, answer): the last in the range and the first outside.
     E = []; ok = lambda name, words, *answer: E.append((name, words, [0, *answer])); bad = lambda name, words, why: E.append((name, words, [why]))
     images = lambda n: [(T0 + i, cells(none)) for i in range(n)]; forests = lambda n: [(i + 1, [[(i + 1) * 10_000]]) for i in range(n)]
@@ -80,8 +97,9 @@ def refusals():
     ok('1,000 trees', q(forests=[(7, [[i * 10_000] for i in range(1000)])]), 500, 0, 7); bad('1,001 trees', q(forests=[(7, [[5]] * 1001)]), 17); bad('no tree', q(forests=[(7, [])]), 17); bad('no tree for another zone', q(forests=[(7, [A]), (8, [])]), 17); bad('no node', q(forests=[(7, [[]])]), 17)
     bad('no node in the second tree', q(forests=[(7, [A, []])]), 17)
     chain = lambda n: [k for i in range(1, n, 2) for k in ((2, -10 ** 18, i, i + 1), 1)] + [70_000]; ok('99,999 nodes in a row', q(forests=[(7, [chain(99_999)])]), 7, 0, 7); bad('100,001 nodes', q(forests=[(7, [chain(100_001)])]), 17)
-    for v in (-far, 1 - far, far - 1, far): ok(f'leaf {v}', q(b=1, forests=ONE(v)), v, 0, 7)
-    for v in (-far - 1, far + 1): bad(f'leaf {v}', q(forests=ONE(v)), 17); bad(f'leaf {v} that no way comes to', q(forests=ONE(1, v)), 17)
+    for v in (-G, 1 - G, -1, 0, 1, G - 1, G): ok(f'leaf {v}', q(b=1, forests=ONE(v)), v, 0, 7)
+    for v in (-G - 1, G + 1, -far, far, 30 * G):
+        bad(f'leaf {v}', q(forests=ONE(v)), 17); bad(f'leaf {v} that the pixel does not come to', q(forests=ONE((2, big, 1, 2), 5, v)), 17); bad(f'leaf {v} in a second tree', q(forests=[(7, [A, [v]])]), 17); bad(f'leaf {v} of another zone', q(forests=[(7, [A]), (9, [[v]])]), 17)
     for f in range(26): ok(f'feature {f} at the lowest limit', q(forests=at(f, -big)), 200, 0, 7); ok(f'feature {f} at the highest', q(forests=at(f, big)), 100, 0, 7); bad(f'feature {f}, limit too low', q(forests=at(f, -big - 1)), 17); bad(f'feature {f}, limit too high', q(forests=at(f, big + 1)), 17)
     for f in (-1, 26, 27): bad(f'feature {f}', q(forests=at(f, 0)), 17)
     for way in ((0, 1), (1, 0), (2, 1), (1, 1), (1, 3), (3, 1), (1, -1), (-1, 2), (0, 0)): t = [(2, 0, *way), 10_000, 20_000]; good = sorted(way) == [1, 2]; (ok if good else bad)(f'ways {way}', q(forests=[(7, [t])]), *((way[1], 0, 7) if good else (17,)))
@@ -141,7 +159,7 @@ def worked():
     # A root that is no whole number: B4 = 2, B5 = 0 has (1 - the root of 17) / 2 = -1.5615528128088...
     for d, w in ((-1_561_552_812, 100), (-1_561_552_813, 200)): E(f'the root of 17, {d}', q(pixels=bands(b4=2, b5=0), forests=at(0, d)), w, 0, 7)
     # Halves, each side, and a scale of its own.
-    for v, w in ((-15_000, -1), (-15_001, -2), (-5_000, 0), (-5_001, -1), (4_999, 0), (5_000, 1), (14_999, 1), (15_000, 2)): E(f'leaf {v}', q(forests=ONE(v)), w, 0, 7)
+    for v, w in ((-15_001, -2), (-15_000, -1), (-5_001, -1), (-5_000, 0), (-4_999, 0), (0, 0), (4_999, 0), (5_000, 1), (14_999, 1), (15_000, 2)): E(f'leaf {v}', q(forests=ONE(v)), w, 0, 7)
     E('three trees', q(b=1, forests=[(7, [[1], [1], [10]])]), 4, 0, 7); E('a and b', q(a=7, b=3, forests=[(7, [[1], [2]])]), 4, 0, 7); E('trees with 5 / 3', q(b=1, forests=[(7, [[1], [2], [2]])]), 2, 0, 7); E('trees with 4 / 3', q(b=1, forests=[(7, [[1], [2], [1]])]), 1, 0, 7)
     E('the forest behind', q(zones=[9, 7], forests=[(7, [[1]]), (8, [[2]]), (9, [[3]])], b=1), 3, 0, 9)
     # Reasons, each before the next.
@@ -165,7 +183,7 @@ def some_tree(r, size):
         left = [k for k in free if k > i]; need = i + 1 not in named and i + 1 < n
         if len(left) >= 2 and (need or r.random() < .7):
             a = left[0] if need or r.random() < .5 else r.choice(left); b = r.choice([k for k in left if k != a]); free.remove(a); free.remove(b); named |= {a, b}; t.append((r.randint(0, 25), 0, *r.sample((a, b), 2)))
-        else: t.append(r.choice((r.randint(-9, 9), r.randint(-10 ** 8, 10 ** 8))))
+        else: t.append(-G - 1 if r.random() < .004 else r.choice((r.randint(-9, 9), r.randint(0, 10 ** 8), r.randint(-10 ** 8, 10 ** 8), G, -G)))
     if free: return some_tree(r, size)
     if n > 2 and r.random() < 1 / 12: k = r.choice([i for i in range(n) if not isinstance(t[i], int)]); t[k] = (*t[k][:3], r.randint(k + 1, n - 1))
     return t
@@ -189,15 +207,81 @@ def by_chance(r):
     w = dict(leave=r.randint(0, 1), a=r.choice((1, 7, 1000)), b=r.choice((1, 3, 10 ** 4)), time=t, place=[x1, x2, y1, y2], zones=zones, images=[(s, [[number() for _ in range(4)] for _ in range(17)]) for s in times],
              forests=[(z, [some_tree(r, 9) for _ in range(r.randint(1, 3))]) for z in r.sample(range(1, 6), r.choice((0, 1, 3, 5, 5)))], pixels=[[r.choice((x1, x2, r.randint(x1, x2))), r.choice((y1, y2, r.randint(y1, y2))), *(band() for _ in range(8))] for _ in range(r.choice((1, 1, 2, 3)))])
     return w | dict(forests=limits(r, w))
+def some_texts(r, w):
+    """The question with the text of a tree in place of about half of its lists. One text in 12 has one character changed, lost or put in."""
+    def one(t):
+        if not model.is_tree(t) or r.random() < .5: return t
+        s = model.text_of(t, r); i = r.randrange(len(s)); return s if r.random() > 1 / 12 else s[:i] + r.choice(('', s[i] + r.choice(' 0.*-9'), r.choice(' \n0.*-9>'))) + s[i + 1:]
+    return w | dict(forests=[(z, [one(t) for t in trees]) for z, trees in w['forests']])
+def texts():
+    """Texts of trees, right ones and damaged ones. The name says what was done. A right one has the answer of the list from which it was written."""
+    def put(name, w, good):
+        n = put.count = put.count + 1; w = w if isinstance(w, str) else ''.join(l + '\n' for l in w); one = q(b=1, forests=[(7, [w])]); add('texts', f'{n}, {name}', line(one), model.values(line(one | dict(forests=[(7, [good])]))) if good else [17])
+        if not good: add('texts', f'{n}, {name}, for another zone', line(q(forests=[(7, [A]), (9, [B, w])])), [17]); add('texts', f'{n}, {name}, and a zone twice', line(q(zones=[7, 7], forests=[(7, [w])])), [16])
+    put.count = 0; T = [(2, G // 4, 1, 4), (8, 285_720_800_000, 2, 3), 1_500_000, 2_250_000, (25, -7, 5, 8), (0, 0, 6, 7), 3, -4_000_001, 5_000_000]; L = model.lines_of(T); P = {}
+    assert model.said(''.join(l + '\n' for l in L)) == T; put('as it is', L, T)
+    for up in (0, 1):  # the pixel goes to each leaf
+        for f in range(26):
+            for v in (-10 ** 18, 10 ** 18): t = [(f, v, 1, 2), 11, (f, v, 3, 4), 22, 33]; put(f'{model.NAMES[f]} {v}', model.lines_of(t, random.Random(f) if up else None), t)
+    def line_is(i, l): return L[:i] + [l] + L[i + 1:]
+    for i, l in enumerate(L):
+        put(f'line {i} lost', L[:i] + L[i + 1:], None); put(f'line {i} twice', L[:i + 1] + L[i:], None); put(f'an empty line before {i}', L[:i] + [''] + L[i:], None)
+        for j in range(i): m = list(L); m[i], m[j] = m[j], m[i]; put(f'lines {i} and {j} exchanged', m, None)
+        put(f'star of line {i} turned', line_is(i, l[:-2] if l.endswith(' *') else l + ' *'), None); put(f'line {i} ends in a comment', line_is(i, l + ' # 1'), None); put(f'line {i} ends in a blank', line_is(i, l + ' '), None); put(f'line {i} ends in a return', line_is(i, l + '\r'), None)
+        for n, w in ((-1, l[1:]), (1, ' ' + l), (2, '  ' + l), (-2, l[2:])): put(f'line {i} has {n} blanks more', line_is(i, w), None)
+        k = int(l.split(')')[0])
+        for n in {k + 1, k - 1, 2 * k, k // 2, 0} - {k}: put(f'line {i} has the number {n}', line_is(i, l.replace(f'{k})', f'{n})', 1)), None)
+        put(f'line {i} has a 0 before its number', line_is(i, l.replace(f'{k})', f'0{k})', 1)), None); put(f'line {i} has no bracket', line_is(i, l.replace(')', '', 1)), None); words = l.lstrip().split(' '); front = l[:len(l) - len(l.lstrip())]
+        for j in range(len(words)):
+            put(f'word {j} of line {i} lost', line_is(i, front + ' '.join(words[:j] + words[j + 1:])), None); star = words[-1] == '*'; unused = (2, 3, 4) if i == 0 else (4, 5) if star else (4, 5, 6)
+            if (j, star) != (6, True): put(f'word {j} of line {i} is 9', line_is(i, front + ' '.join(words[:j] + ['9'] + words[j + 1:])), T if j in unused else None)
+            put(f'two blanks behind word {j} of line {i}', line_is(i, front + ' '.join(words[:j + 1]) + '  ' + ' '.join(words[j + 1:])), None)
+    put('no text', '', None); put('one newline', '\n', None); put('no newline at the end', '\n'.join(L), None); put('two at the end', L + [''], None); put('a leaf without a newline', '1) root 9 9 1 (9) *', None); put('two trees', L + L, None); put('a tree in place of a leaf', ['1) root 9 9 1 (9) *', *L[1:]], None)
+    leaf = lambda v, n='9', e='9', i='(9)': [f'1) root {n} {e} {v} {i} *']; both = lambda b, c=None, name='NDVI', other=None: ['1) root 9 9 9 (9)', f'  2) {name} <= {b} 9 9 1 *', f'  3) {other or name} > {c or b} 9 9 2 *']
+    for v, w in (('1', 1_000_000), ('1.5', 1_500_000), ('007.0', 7_000_000), ('-0.0', 0), ('-1.000001', -1_000_001), ('0.100000', 100_000), ('1000', G), ('-1000.000000', -G), ('00000000001000', G)): put(f'leaf {v}', leaf(v), [w])
+    for v in ('', '-', '.', '.5', '5.', '-.5', '-5.', '1.0000000', '0.1234567', '1e3', '1E3', '+1', '--1', '1-', '1.2.3', '1,5', 'nan', 'inf', 'M', '1000.000001', '-1000.000001', '1000.0000000', '(1)', '*', '0x1', '1_0', 'a'): put(f'leaf {v}', leaf(v), None)
+    for v, w in (('0', 0), ('-0', 0), ('0.5', G // 2), ('0.500000001', G // 2 + 1), ('0.499999999', G // 2 - 1), ('00.500000000', G // 2), ('1000000000', 10 ** 18), ('-1000000000.000000000', -10 ** 18)): put(f'limit {v}', both(v), [(2, w, 1, 2), 1_000_000, 2_000_000])
+    for v in ('', '.5', '5.', '0.5000000000', '0.1234567891', '5e-1', '1000000000.000000001', '-1000000000.1', '-', '.'): put(f'limit {v}', both(v), None)
+    for b, c in (('0.5', '0.50'), ('0.50', '0.5'), ('0.5', '0.6'), ('0', '-0'), ('1', '1.0'), ('0.5', '00.5')): put(f'limits {b} and {c}', both(b, c), None)
+    for n in ('ndvi', 'NDVI2', 'NDV', 'NDVIX', 'NDBI ', '2', 'root', '', 'LST_', 'Rainf', 'NDVI\t'): put(f'the name {n}', both('0.5', name=n), None)
+    put('two names', both('0.5', other='NDWI'), None); put('two names of a list', both('0.5', name='NDMI', other='NDVI'), None)
+    for v in ('9', '0', '.5', '5.', '1.5', '000', '12345678901234567890.123456789012345678901234567890'):
+        for n in range(3): put(f'number {n} is {v}', leaf('1', v if n == 0 else '9', v if n == 1 else '9', f'({v})' if n == 2 else '(9)'), [1_000_000])
+        for s in ('', '-'): put(f'the V of a split is {s}{v}', ['1) root 9 9 ' + s + v + ' (9)', *both('0.5')[1:]], [(2, G // 2, 1, 2), 1_000_000, 2_000_000])
+    for v in ('.', '1..2', '.1.', '-1', '', '1e5', 'x', '+1', '9 9'):
+        for n in range(3): put(f'number {n} is {v}', leaf('1', v if n == 0 else '9', v if n == 1 else '9', f'({v})' if n == 2 else '(9)'), None)
+        if v != '-1': put(f'the V of a split is {v}', ['1) root 9 9 ' + v + ' (9)', *both('0.5')[1:]], None)
+    for v in ('9', '(9', '9)', '()', '((9))', '[9]', '', '(9) (9)'): put(f'the number in brackets is {v}', leaf('1', i=v), None)
+    put('Root', ['1) Root 9 9 1 (9) *'], None); put('a star without a blank', ['1) root 9 9 1 (9)*'], None); put('two stars', ['1) root 9 9 1 (9) * *'], None); put('a tab', ['1)\troot 9 9 1 (9) *'], None); put('== as a sign', [l.replace('<=', '==') for l in both('0.5')], None); put('< as a sign', [l.replace('<=', '<') for l in both('0.5')], None)
+    put('<= in both', [l.replace('>', '<=') for l in both('0.5')], None); put('> in both', [l.replace('<=', '>') for l in both('0.5')], None); put('a child with brackets', [*both('0.5')[:2], '  3) NDVI > 0.5 9 9 2 (9) *'], None); put('a child that is a root', [*both('0.5')[:2], '  3) root 9 9 2 (9) *'], None)
+    # A deep tree, each way, and one with the most nodes that a list may have.
+    for way in (0, 1):
+        n = 80; t = [k for i in range(n) for k in ((2, -10 ** 18, 2 * i + 1, 2 * i + 2), 5)] + [70] if way else [(2, 10 ** 18, i + 1, 2 * n - i) for i in range(n)] + [70] + [5] * n; put(f'{n} steps deep, {way}', model.lines_of(t), t)
+    def full(n):  # preorder
+        t = []; left = [(n, None)]
+        while left:
+            m, p = left.pop()
+            if p is not None: t[p][3] = len(t)
+            if m == 1: t.append(len(t)); continue
+            a = (m - 1) // 2 | 1; t.append([2, 10 ** 18 if len(t) % 3 else -10 ** 18, len(t) + 1, None]); left += [(m - 1 - a, len(t) - 1), (a, None)]
+        return [x if isinstance(x, int) else tuple(x) for x in t]
+    t = full(99_999); put('99,999 nodes', model.lines_of(t), t); t = full(100_001); put('100,001 nodes', model.lines_of(t), None)
+    # A list and a text in one forest, and texts in two forests.
+    w = model.text_of(A); v = model.text_of(B)
+    for i, f in enumerate(([(7, [w, B])], [(7, [A, v])], [(7, [w, v])], [(9, [v]), (7, [w, v])])): add('texts', f'mixed {i}', line(q(forests=f)), [0, 2500, 0, 7])
+    good = line(q(forests=[(7, [w])])); i = good.index(-1); l = text(good).split(); assert l[i + 1] == str(len(w))
+    for name, j, v in (('a character of 256', i + 5, '256'), ('a character of -1', i + 5, '-1'), ('a character M', i + 5, 'M'), ('the size -1', i + 1, '-1'), ('the size M', i + 1, 'M'), ('one character too many', i + 1, str(len(w) + 1)), ('a word for the size', i + 1, 'x'), ('a size of 10^30', i + 1, '1' + '0' * 30)): add('texts', name, ' '.join(l[:j] + [v] + l[j + 1:]), '2')
+    for c in (0, 128, 255): add('texts', f'a character {c}', ' '.join(l[:i + 5] + [str(c)] + l[i + 6:]), '17')
 def chance(count, seed):
     r = random.Random(seed)
     for n in range(count):
-        l = line(by_chance(r)); add('by chance', f'{seed}, {n}', l, model.values(l))
+        w = by_chance(r); l = line(w); add('by chance', f'{seed}, {n}', l, model.values(l))
+        if n % 3 == 0: l = line(some_texts(r, w)); add('texts by chance', f'{seed}, {n}', l, model.values(l))
         if n % 4 == 0:
             i = r.randrange(len(l)); l = l[:i] + [r.choice((None, 0, 1, 2, -1, 25, 26, (l[i] or 0) + 1, (l[i] or 0) - 1, 10 ** 13, 10 ** 19, 65_536))] + l[i + 1:]; add('one word changed', f'{seed}, {n}', l, model.values(l))
 
 def check(run):
-    bad = 0; wrong_model = [name for g, name, l, a in asked if g in ('rule', 'ends', 'worked', 'refusals') and text(model.values([None if w == 'M' else int(w) for w in l.split()])) != a]
+    bad = 0; wrong_model = [name for g, name, l, a in asked if g in ('rule', 'ends', 'worked', 'refusals', 'texts') and text(model.values([None if w == 'M' else '?' if w == 'x' else int(w) for w in l.split()])) != a]
     if wrong_model: bad += 1; print('model.py says something else for', wrong_model[:9])
     with tempfile.TemporaryDirectory(prefix='forest-') as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for _, _, l, _ in asked)); subprocess.run([run, i, o], check=True, capture_output=True); got = o.read_text().split('\n')[:-1]
@@ -207,4 +291,4 @@ def check(run):
         n = groups.setdefault(g, [0, 0]); n[0] += 1
         if a != b: n[1] += 1; bad += 1; n[1] < 4 and print(f'WRONG {g}: {name}: {b[:200]} and not {a[:200]}')
     print('examples:', ', '.join(f'{n} {g}' for g, (n, _) in groups.items()) + f'; {bad} wrong'); return bad
-if __name__ == '__main__': of_rule(); refusals(); worked(); lines_without_question(); chance(12_000, 1); sys.exit(check(sys.argv[1]) > 0)
+if __name__ == '__main__': of_rule(); refusals(); worked(); texts(); lines_without_question(); chance(12_000, 1); sys.exit(check(sys.argv[1]) > 0)

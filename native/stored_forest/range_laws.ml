@@ -33,7 +33,7 @@ let rec (same_zones @ total) (l : forest list) : {u : unit | zones_of l === zone
 let (node_is @ total) (n : t) (i : t) (v : node) : {u : unit | node_in n i v === not (bad_node n i v)} =
   node_in_def n i v; bad_node_def n i v;
   match v with
-  | Leaf v -> is_there (-1_000_000_000_000Z) v 1_000_000_000_000Z
+  | Leaf v -> is_there (-1_000_000_000Z) v 1_000_000_000Z
   | Split s -> is_there 0Z s.feature 25Z; is_there (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z; bad_way_def n i s.at_most; bad_way_def n i s.beyond
 let rec (nodes_are @ total) (n : t) (i : t) (l : node list) : {u : unit | nodes_in n i l === not (bad_nodes n i l)} = nodes_in_def n i l; bad_nodes_def n i l; match l with [] -> () | v :: r -> node_is n i v; nodes_are n (i + 1Z) r
 let rec (trees_are @ total) (l : tree list) : {u : unit | trees_in l === not (bad_trees l)} =

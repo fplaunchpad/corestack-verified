@@ -26,7 +26,7 @@ let[@def] rec zones_of (l : forest list) : t list = match l with [] -> [] | f ::
 (* Node [i] of a tree with [n] nodes. Both ways of a split lead to a node behind it, so no way comes back. *)
 let[@def] node_in (n : t) (i : t) (v : node) : bool =
   match v with
-  | Leaf v -> in_ (-1_000_000_000_000Z) v 1_000_000_000_000Z
+  | Leaf v -> in_ (-1_000_000_000Z) v 1_000_000_000Z
   | Split s -> in_ 0Z s.feature 25Z && in_ (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z && i < s.at_most && s.at_most < n && i < s.beyond && s.beyond < n
 let[@def] rec nodes_in (n : t) (i : t) (l : node list) : bool = match l with [] -> true | v :: r -> node_in n i v && nodes_in n (i + 1Z) r
 (* The nodes that are named by the splits, one after the other. *)

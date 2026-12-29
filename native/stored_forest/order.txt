@@ -10,6 +10,8 @@ watershed_texts/word_spec
 watershed_texts/cell_spec
 images/window_spec
 asked_spec
+stored_spec
+sheet_spec
 range_spec
 root_spec
 forest_spec
@@ -31,11 +33,17 @@ named_laws
 range_laws
 weather_laws
 feature_laws
+lead_laws
+side_laws
 walk_laws
 forest_laws
 rule_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
+plain_stored
+word_laws
+stored_laws
+count_laws
 way_laws
 heart_laws

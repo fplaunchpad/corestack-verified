@@ -7,6 +7,8 @@ open Reading_laws
 open Plain_range
 open Plain_forest
 open Range_laws
+open Lead_laws
+open Side_laws
 open Walk_laws
 
 (* {1 The way}  [way] begins at node [k], at each split it goes on as the pixel answers the question, and it ends at a leaf. *)
@@ -34,10 +36,10 @@ let rec (one_way @ total) (q : question) (p : pixel) (l : node list) (k : t) (v 
 (* The way from node 0, given: the only leaf of the pixel is at its end, and the tree gives the number of this leaf. *)
 let (way_told @ total) (q : question) (p : pixel) (v : {v : tree | not (bad_tree v)}) :
     {w : t list | let l = v.nodes in let e = last_of w in is_way q p l 0Z w && goes_forward (amount_of l) w && 0Z <= e && e < amount_of l && is_leaf_of q p l e && leaves_among q p l (amount_of l) = 1Z && leaf_sum q p l (amount_of l) = number_of (node_at l e)} =
-  good_tree v; let l = v.nodes in is_tree_def l; amount_is l; let w = way_there q p l 0Z in let e = last_of w in one_counted q p l e (many l); is_leaf_of_def q p l e; is_leaf_def (node_at l e); w
-(* Any other leaf has a question on the way that the pixel answers otherwise. *)
-let (no_other_leaf @ total) (q : question) (p : pixel) (v : {v : tree | not (bad_tree v)}) (w : {w : t list | is_way q p v.nodes 0Z w}) (i : {i : t | is_leaf_of q p v.nodes i}) : {u : unit | i = last_of w} =
-  good_tree v; let l = v.nodes in is_tree_def l; let x = way_there q p l 0Z in one_way q p l 0Z w x; is_leaf_of_def q p l i; is_leaf_def (node_at l i); leads_one q p l 0Z i (last_of x)
+  good_tree v; let l = v.nodes in is_tree_def l; amount_is l; let w = way_there q p l 0Z in let e = last_of w in one_counted q p l e (many l); is_leaf_def (node_at l e); leads_is q p l e; w
+(* Any other leaf is on the wrong side of a split. *)
+let (no_other_leaf @ total) (q : question) (p : pixel) (v : {v : tree | not (bad_tree v)}) (w : {w : t list | is_way q p v.nodes 0Z w}) (i : {i : t | 0Z <= i && i < amount_of v.nodes && is_leaf_of q p v.nodes i}) : {u : unit | i = last_of w} =
+  good_tree v; let l = v.nodes in is_tree_def l; let x = way_there q p l 0Z in one_way q p l 0Z w x; is_leaf_of_def q p l i; amount_is l; is_leaf_def (node_at l i); leads_is q p l i; leads_one q p l 0Z i (last_of x)
 
 (* {1 The root}  D is the number below the root. The fraction u / v is not below 0, and s = 2 near + 1 - 2 limit / 10^9 is what is compared with the root of D. *)
 
@@ -61,7 +63,7 @@ let (above_root @ total) (red : t) (near : t) (limit : {l : t | root_above red n
   if s * v <= e * u then begin times_up 0Z s v; squares (s * v) (e * u); squared e u; squared s v; let _ : {ok : unit | 0Z < (s * s - d * 1_000_000_000_000_000_000Z) * (v * v)} = Weather_laws.up_product v v; Weather_laws.up_product (s * s - d * 1_000_000_000_000_000_000Z) (v * v) in () end else ()
 
 (* {1 The names}  Of the nodes 1 to n - 1 of a tree that is not refused, each is named by one split, and once. *)
-let rec (none_misnamed @ total) (n : t) (l : {l : node list | not (some_misnamed n l)}) (k : {k : t | 1Z <= k && k <= n}) : {u : unit | times_named k l = 1Z} =
-  some_misnamed_def n l; if k = n then () else none_misnamed (n - 1Z) l k
-[@@decreases if n <= 0Z then 0Z else n]
 let (named_once @ total) (v : {v : tree | not (bad_tree v)}) (k : {k : t | 1Z <= k && k < amount_of v.nodes}) : {u : unit | times_named k v.nodes = 1Z} = bad_tree_def v; none_misnamed (amount_of v.nodes - 1Z) v.nodes k
+(* The leaf that is on no wrong side is the one to which the answers lead. *)
+let (sides_and_way @ total) (q : question) (p : pixel) (v : {v : tree | not (bad_tree v)}) (i : {i : t | 0Z <= i && i < amount_of v.nodes && is_leaf (node_at v.nodes i)}) : {u : unit | is_leaf_of q p v.nodes i === leads q p v.nodes 0Z i} =
+  good_tree v; amount_is v.nodes; leads_is q p v.nodes i
