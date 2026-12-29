@@ -1,0 +1,11 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -20,7 +20,7 @@
+ 
+ let[@def] rec count (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (count rest) (if 0 < v then 1Z else 0Z)
+ 
+-let[@def] rec total (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (total rest) (if 0 < v then Bigint.of_int v
++let[@def] rec total (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (total rest) (if 0 < v then Bigint.mul 2Z (Bigint.of_int v)
+   else 0Z)
+ 
+ let[@def] rec tops (p : int list) (s : Bigint.t) =

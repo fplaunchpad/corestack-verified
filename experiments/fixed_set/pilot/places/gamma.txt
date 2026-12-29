@@ -1,0 +1,134 @@
+# kind | file | line | text at that line | what the mistake would be there
+# order: gamma_spec.ml handover.ml
+# Definition: gamma_spec.ml and the part "Definition" of handover.ml. The rain of a window and what a verdict means are of native/indices.
+# Not a place: the restatements years_are and rain_of_days of handover.ml, which are a second statement; and the constants 0Z and 1Z of an empty sum or product.
+# Kind 4 has no place: nothing in these two files is about a missing value but `fallen`, which is of native/indices. The one place of kind 3 is where its result is read.
+# Kind 8 has no place: the check is of inequalities, and no number is rounded in the definition.
+# Kind 10 has no place: nothing is chosen among equals.
+1|gamma_spec.ml|21|0 < v|a year with 0 counts as wet
+1|gamma_spec.ml|23|0 < v|a year with 0 is in the sum
+1|gamma_spec.ml|27|0 < v|a year with 0 is in the product over the bar
+1|gamma_spec.ml|30|0 < v|a year with 0 is in the product below
+1|gamma_spec.ml|32|0 < k|one halving more
+1|gamma_spec.ml|49|a <= 0Z|the series may not end at 0
+1|gamma_spec.ml|49|<= b * (one () - q.high)|the end of the series from above, without its limit
+1|gamma_spec.ml|51|<= one () * one () + i * q.low|a step of the series from below, without its limit
+1|gamma_spec.ml|51|<= b * i * one ()|a step of the series from above, without its limit
+1|gamma_spec.ml|57|0Z <= k|no halving is refused
+1|gamma_spec.ml|57|m <= n|equal rain is refused
+1|gamma_spec.ml|57|0Z <= c.ratio.low|a ratio of 0 is refused
+1|gamma_spec.ml|57|<= one () * (n - m)|the ratio from below
+1|gamma_spec.ml|58|<= c.ratio.high|the ratio from above
+1|gamma_spec.ml|59|0Z <= c.square.low|a square of 0 is refused
+1|gamma_spec.ml|59|<= c.ratio.low * c.ratio.low|the square from below
+1|gamma_spec.ml|60|<= c.square.high|the square from above
+1|gamma_spec.ml|61|c.square.high < one ()|a square of 1 is taken
+1|gamma_spec.ml|62|c.log.low <=|the logarithm from below
+1|gamma_spec.ml|64|<= 10_000_000_000Z|the logarithm from above
+1|gamma_spec.ml|69|0Z < a.low|a shape of 0 from below is taken
+1|gamma_spec.ml|69|0Z < a.high|a shape of 0 from above is taken
+1|gamma_spec.ml|69|<= w * (6Z * a.low|the shape from below
+1|gamma_spec.ml|70|<= 12Z * l.low|the shape from above
+1|gamma_spec.ml|73|0Z <= y.low|a rate of 0 is refused
+1|gamma_spec.ml|73|<= a.low * x * w|the rate from below
+1|gamma_spec.ml|73|<= y.high * s|the rate from above
+1|gamma_spec.ml|78|l <= 0Z|the numbers S may not end at 0
+1|gamma_spec.ml|78|y.high < a.low|the recursion may start where the rate is as large
+1|gamma_spec.ml|78|<= h * (a.low|the start of S from above
+1|gamma_spec.ml|80|<= one () * one () + y.low|a step of S from below
+1|gamma_spec.ml|80|<= h * (a.low +|a step of S from above
+1|gamma_spec.ml|87|0Z <= k|at 0 the other bound is taken
+1|gamma_spec.ml|90|0Z <= k|at 0 the other bound is taken, from above
+1|gamma_spec.ml|95|l <= 0Z|the numbers u may not end at 0
+1|gamma_spec.ml|95|one () <= h|the numbers u may not end at 1
+1|gamma_spec.ml|99|l <= 0Z|a step of u of 0 needs a reason
+1|gamma_spec.ml|99|0Z < f|f may be 0
+1|gamma_spec.ml|99|<= one () * f|a step of u from below
+1|gamma_spec.ml|100|<= h * (g|a step of u from above
+1|gamma_spec.ml|109|low <= 0Z|a bound of 0 needs a reason
+1|gamma_spec.ml|109|0Z < f|f may be 0 at the end
+1|gamma_spec.ml|109|0Z <= s|an S of 0 is refused at the end
+1|gamma_spec.ml|109|<= 1_000_000_000Z * s * f|the bound from below
+1|gamma_spec.ml|110|<= high *|the bound from above
+1|gamma_spec.ml|114|x < v|a larger window may be the same
+1|gamma_spec.ml|114|low <= 0Z|with a larger window a bound of 0 is refused
+1|gamma_spec.ml|114|v < x|a smaller window may be the same
+1|gamma_spec.ml|114|1_000_000_000Z <= high|with a smaller window a bound of 1 is refused
+1|gamma_spec.ml|119|0Z < w|no wet year is taken
+1|gamma_spec.ml|119|0Z < c.window|a window of 0 is taken
+1|gamma_spec.ml|129|0 <= r.g_low|a bound of 0 is refused
+1|gamma_spec.ml|129|r.g_low <= r.g_high|two equal bounds are refused
+1|gamma_spec.ml|129|r.g_high <= 1_000_000_000|a bound of 1 is refused
+1|handover.ml|13|0 < n|a year more in the past
+2|gamma_spec.ml|32|2Z|three for two in a halving
+2|gamma_spec.ml|41|000Z|fractions over 10^60 + 1
+2|gamma_spec.ml|62|10_000_000_000Z|10^10 + 1 in the logarithm from below
+2|gamma_spec.ml|62|6_931_471_803Z|ln 2 from below is one more
+2|gamma_spec.ml|62|2Z *|three times the series from below
+2|gamma_spec.ml|64|6_931_471_808Z|ln 2 from above is one less
+2|gamma_spec.ml|64|2Z *|three times the series from above
+2|gamma_spec.ml|64|10_000_000_000Z * one ()|10^10 + 1 in the logarithm from above
+2|gamma_spec.ml|69|12Z|13 for 12 from below
+2|gamma_spec.ml|69|6Z|7 for 6 from below
+2|gamma_spec.ml|70|6Z|7 for 6 from above
+2|gamma_spec.ml|70|12Z|13 for 12 from above
+2|gamma_spec.ml|109|1_000_000_000Z|10^9 + 1 for the bound from below
+2|gamma_spec.ml|110|1_000_000_000Z|10^9 + 1 for the bound from above
+2|gamma_spec.ml|114|1_000_000_000Z|10^9 + 1 with a smaller window
+2|gamma_spec.ml|129|1_000_000_000|a bound up to 10^9 + 1
+2|gamma_spec.ml|130|1_000_000_000|the open answer is 0 and 10^9 + 1
+2|handover.ml|13|4 s|windows of five weeks in the past
+2|handover.ml|38|4 s|a window of five weeks
+3|handover.ml|38|fallen x first cells 4 s season|missing rain of the window is 0
+5|gamma_spec.ml|21|v :: rest|the last year before is not counted
+5|gamma_spec.ml|23|v :: rest|the last year before is not in the sum
+5|gamma_spec.ml|27|v :: rest|the last year before is not in the product over the bar
+5|gamma_spec.ml|30|v :: rest|the last year before is not in the product below
+5|handover.ml|13|0 < n|the first year of the record is left out
+5|handover.ml|13|(n - 1) ::|the last year before is left out
+6|gamma_spec.ml|47|(i : Bigint.t)|the series begins one place later
+6|gamma_spec.ml|52|(i + 2Z)|the series goes on by 1 place
+6|gamma_spec.ml|61|1Z c.odd|the series begins at 2
+6|gamma_spec.ml|82|(i + 1Z)|S goes on without a step
+6|gamma_spec.ml|86|(i + 1Z)|d from below with the number before
+6|gamma_spec.ml|89|(i + 1Z)|d from above with the number before
+6|gamma_spec.ml|97|(i + 1Z)|f with the number before
+6|gamma_spec.ml|98|(i + 1Z)|g with the number before
+6|gamma_spec.ml|99|(i + 1Z)|a step of u from below with the number before
+6|gamma_spec.ml|100|(i + 1Z)|a step of u from above with the number before
+6|gamma_spec.ml|101|(i + 1Z)|u goes on without a step
+6|gamma_spec.ml|105|0Z|d from below begins at 1
+6|gamma_spec.ml|106|0Z|d from above begins at 1
+6|gamma_spec.ml|121|c.rate 0Z c.below|S begins at 1
+6|gamma_spec.ml|121|c.rate 0Z c.above|u begins at 1
+6|handover.ml|13|(n - 1) ::|the rain of the year after
+6|handover.ml|13|s (n - 1)|one week later in the past
+6|handover.ml|38|4 s season)|the window one week later
+7|gamma_spec.ml|43|a|the two ends of a span are exchanged, from below
+7|gamma_spec.ml|44|b|the two ends of a span are exchanged, from above
+7|gamma_spec.ml|51|q.low|low and high of the square are exchanged
+7|gamma_spec.ml|54|(n : Bigint.t)|the two products are exchanged
+7|gamma_spec.ml|69|l.high|low and high of the logarithm are exchanged from below
+7|gamma_spec.ml|70|l.low|low and high of the logarithm are exchanged from above
+7|gamma_spec.ml|72|(s : Bigint.t)|sum and window are exchanged in the rate
+7|gamma_spec.ml|80|a.high|low and high of the shape are exchanged in S
+7|gamma_spec.ml|87|then least c else most c|the two bounds of u are exchanged from below
+7|gamma_spec.ml|90|then most c else least c|the two bounds of u are exchanged from above
+7|gamma_spec.ml|113|(x : Bigint.t) (v : Bigint.t)|the window and that of the certificate are exchanged
+7|gamma_spec.ml|120|c.log c.shape|logarithm and shape are exchanged
+7|gamma_spec.ml|120|c.shape c.rate|shape and rate are exchanged
+7|gamma_spec.ml|131|g_low|the two bounds are exchanged in the check
+7|handover.ml|42|b.g_low b.g_high|the two bounds are exchanged in the side
+9|gamma_spec.ml|62|10_000_000_000Z|ln 2 in 10^9, not in 10^10, from below
+9|gamma_spec.ml|64|10_000_000_000Z|ln 2 in 10^9, not in 10^10, from above
+9|gamma_spec.ml|109|1_000_000_000Z|millionths for billionths from below
+9|gamma_spec.ml|110|1_000_000_000Z|millionths for billionths from above
+9|gamma_spec.ml|114|1_000_000_000Z|millionths for billionths with a smaller window
+11|gamma_spec.ml|118|total p|the sum over the dry years
+11|gamma_spec.ml|117|count p|all years, not the wet ones
+11|gamma_spec.ml|120|(bottoms p w)|the product with the sum for the number of years
+11|gamma_spec.ml|120|w s c.window|the rate over the number of all years
+11|handover.ml|37|(season : int)|the years up to the season itself
+12|gamma_spec.ml|21|1Z|a wet year counts twice
+12|gamma_spec.ml|23|Bigint.of_int v|the rain of a year counts twice
+12|handover.ml|13|fallen x|a year stands twice in the list

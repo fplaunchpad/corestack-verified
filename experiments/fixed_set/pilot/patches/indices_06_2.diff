@@ -1,0 +1,20 @@
+--- a/native/indices/indices_season.ml
++++ b/native/indices/indices_season.ml
+@@ -80,7 +80,7 @@
+   | Rain -> is_rain i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+   | Normal -> is_normal i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+   | Vci -> is_vci (view_of i k) i.ndvi i.ndwi i.crop q
+-  | Mai -> is_mai i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop q
++  | Mai -> is_mai i.et i.pet i.year (i.year - i.first_water - 1) (19 + k) i.crop q
+   | Spi -> q = as_spi (verdict_in i k)
+ 
+ (* The first [n] numbers of an array. *)
+@@ -192,7 +192,7 @@
+ 
+ let (mai_in @ total) (i : fit) (k : window) : {q : int | right i Mai k q} =
+   ghost_ (sizes i);
+-  let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
++  let q = mai_of i.et i.pet i.year (i.year - i.first_water - 1) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
+ 
+ let (side_in @ total) (i : fit) (k : window) : {v : verdict | v === verdict_in i k} =
+   ghost_ (sizes i; verdict_in_def i k);

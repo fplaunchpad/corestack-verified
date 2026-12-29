@@ -1,0 +1,22 @@
+--- a/native/farm_crops/shelves.ml
++++ b/native/farm_crops/shelves.ml
+@@ -85,6 +85,10 @@
+ 
+ (* {1 One point} *)
+ 
++let[@def] rec rings_edges (p : part) : edge list = match p with [] -> [] | r :: rest -> joined (ring_edges r) (rings_edges rest)
++let[@def] rec shed_less (o : shed) : edge list = match o with [] -> [] | [] :: rest -> shed_less rest | (_ :: p) :: rest -> joined (rings_edges p) (shed_less rest)
++let[@def] rec land_less (l : shed list) : edge list = match l with [] -> [] | o :: rest -> joined (shed_less o) (land_less rest)
++
+ (* The edges that are not far from the point in x or in y, in front of [more]. *)
+ let[@def] beside (s : t) (e : edge) (p : corner) : bool = not (far s e.a.x e.b.x p.x p.x) && not (far s e.a.y e.b.y p.y p.y)
+ let[@def] rec close (s : t) (l : edge list) (p : corner) (more : edge list) : edge list = match l with [] -> more | e :: rest -> if beside s e p then e :: close s rest p more else close s rest p more
+@@ -108,7 +112,7 @@
+   ghost_ (kind_of_def t l p; let w = { a = p.x; b = p.y; n = 1Z } in in_square_def s w (whole p); find_same s (land_pieces l) low high k p w; land_is s l p.x p.y w);
+   if on_pieces f p.x p.y || in_pieces f p.x p.y then 1Z
+   else begin
+-    let e = all_close s f p in let r = search s (around s p) e in
++    let e = land_less l in let r = search s (around s p) e in
+     ghost_ (free_square_def t l p; found s (around s p) e; found s (around s p) (land_edges l);
+       let same (w : {w : square_of | has s w p}) : {o : unit | misses_all s e w === misses_all s (land_edges l) w} =
+         all_close_same s f p w; find_same s (land_pieces l) low high k p w; land_is s l p.x p.y w in

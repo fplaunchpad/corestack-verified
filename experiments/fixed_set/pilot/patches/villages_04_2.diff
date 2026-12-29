@@ -1,0 +1,22 @@
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -115,7 +115,7 @@
+ let (takes @ total) (t : tables) (r : {r : counts | is_counts t r}) (k : {k : int | 0 <= k && k <= Iarray.length t.villages}) :
+     {b : bool | b = takes_part t k} =
+   ghost_ (takes_part_def t k);
+-  0 <= count_in t r 0 k && 0 <= count_in t r 1 k && 0 <= count_in t r 2 k && 0 <= count_in t r 3 k
++  0 <= count_in t r 0 k && 0 <= count_in t r 1 k && 0 <= count_in t r 3 k
+ 
+ let (carried_of @ total) (t : {t : tables | Bounds.fine t}) (room : {p : int iarray | Columns.has_room t p}) (r : {r : counts | is_counts t r}) (c : index)
+     (homes : {r : int iarray | Iarray.length r = Iarray.length t.villages + 1 && Fill.every (is_home t) r 0 (Iarray.length t.villages + 1)})
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -52,7 +52,7 @@
+ 
+ (* Step 4. *)
+ let[@def] takes_part (t : tables) (village : int) =
+-  0 <= count t 0 village && 0 <= count t 1 village && 0 <= count t 2 village && 0 <= count t 3 village
++  0 <= count t 0 village && 0 <= count t 1 village && 0 <= count t 3 village
+ 
+ let[@def] larger (a : int) (b : int) = if a < b then b else a
+ 

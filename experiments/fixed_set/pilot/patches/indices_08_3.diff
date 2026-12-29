@@ -1,0 +1,72 @@
+--- a/native/indices/indices_handover.ml
++++ b/native/indices/indices_handover.ml
+@@ -65,7 +65,7 @@
+       let e : int = water i.et i.et i.pet j (window_day i.year (19 + k)) i.crop n in
+       let p : int = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.crop n in
+       Drought_spec.mai_level (Drought_spec.at s.mai 100_000 k)
+-      = (if p = 0 then 0 else if 2 * e <= p then 2 else if 4 * e <= 3 * p then 1 else 0))} =
++      = (if p = 0 then 0 else if 10_000 * e < 5_001 * p then 2 else if 10_000 * e < 7_501 * p then 1 else 0))} =
+   is_season_def i s; filled_def i Mai s.mai 22; at i Mai s.mai 22 k; right_def i Mai k (item s.mai k); sizes i;
+   let j = i.year - i.first_water in
+   let n = Iarray.length i.crop in
+--- a/native/indices/indices_laws.ml
++++ b/native/indices/indices_laws.ml
+@@ -139,17 +139,17 @@
+     {u : unit | 0 <= q && q <= 100_000} =
+   is_moisture_def e p q;
+   if 10 * p < e then () else begin
+-    Exact.between_def (-100_000) 0 (- (10_000 * e)) p; rounds_def Down (- (10_000 * e)) p (- q);
+-    Exact.down_def (- (10_000 * e)) p (- q);
+-    stays Down (-100_000) 0 (- (10_000 * e)) p (- q)
++    Exact.between_def 0 100_000 (10_000 * e) p; rounds_def Down (10_000 * e) p q;
++    Exact.down_def (10_000 * e) p q;
++    stays Down 0 100_000 (10_000 * e) p q
+   end
+ 
+ (* The drought stage gives the level of the exact quotient: severe up to 50%, moderate up to 75%. *)
+ let (mai_level_is_exact @ total) (e : water_sum) (p : {p : water_sum | 0 < p}) (q : {q : int | is_moisture e p q && -1 <= q && q <= 100_000}) :
+-    {u : unit | 0 <= q && Drought_spec.mai_level q = (if 2 * e <= p then 2 else if 4 * e <= 3 * p then 1 else 0)} =
++    {u : unit | 0 <= q && Drought_spec.mai_level q = (if 10_000 * e < 5_001 * p then 2 else if 10_000 * e < 7_501 * p then 1 else 0)} =
+   Drought_spec.mai_level_def q; is_moisture_def e p q;
+   if 10 * p < e then () else begin
+-    rounds_def Down (- (10_000 * e)) p (- q); Exact.down_def (- (10_000 * e)) p (- q);
++    rounds_def Down (10_000 * e) p q; Exact.down_def (10_000 * e) p q;
+     if q <= 5_000 then Order.times (big q) 5_000Z (big p) else Order.times 5_001Z (big q) (big p);
+     if q <= 7_500 then Order.times (big q) 7_500Z (big p) else Order.times 7_501Z (big q) (big p);
+     if q < 0 then Order.times (big q) (-1Z) (big p) else ()
+@@ -158,7 +158,7 @@
+ (* No more actual than potential evapotranspiration gives at most 100%. *)
+ let (mai_at_most_whole @ total) (e : water_sum) (p : {p : water_sum | 0 < p && e <= p}) (q : {q : int | is_moisture e p q && -1 <= q && q <= 100_000}) :
+     {u : unit | q <= 10_000} =
+-  is_moisture_def e p q; rounds_def Down (- (10_000 * e)) p (- q); Exact.down_def (- (10_000 * e)) p (- q);
++  is_moisture_def e p q; rounds_def Down (10_000 * e) p q; Exact.down_def (10_000 * e) p q;
+   if q <= 10_000 then () else Order.times 10_001Z (big q) (big p)
+ 
+ (* {1 Rain} *)
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -203,7 +203,7 @@
+ let[@def] is_moisture (e : int) (p : int) (q : int) =
+   if p <= 0 then q = -1
+   else if 10 * p < e then q = 100_000
+-  else rounds Down (- (10_000 * e)) p (- q)
++  else rounds Down (10_000 * e) p q
+ 
+ let[@def] is_mai (et : images) (pet : images) (year : int) (j : int) (s : int) (crop : int iarray) (q : int) =
+   let n : int = Iarray.length crop in
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -68,10 +68,9 @@
+   if p = 0 then begin ghost_ (is_moisture_def e p (-1)); -1 end
+   else if 10 * p < e then begin ghost_ (is_moisture_def e p 100_000); 100_000 end
+   else begin
+-    let m = divide Down (- (10_000 * e)) p in
+-    let q = - m in
+-    ghost_ (is_moisture_def e p q; Exact.between_def (-100_000) 0 (- (10_000 * e)) p;
+-            stays Down (-100_000) 0 (- (10_000 * e)) p m);
++    let q = divide Down (10_000 * e) p in
++    ghost_ (is_moisture_def e p q; Exact.between_def 0 100_000 (10_000 * e) p;
++            stays Down 0 100_000 (10_000 * e) p q);
+     q
+   end
+ 

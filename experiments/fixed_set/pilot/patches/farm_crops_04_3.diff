@@ -1,0 +1,42 @@
+--- a/native/farm_crops/plain.ml
++++ b/native/farm_crops/plain.ml
+@@ -53,7 +53,7 @@
+ let[@def] is_question (l : t list) : bool =
+   let n = amount l in let v (i : t) = number_at l i in let section = v 0Z in
+   (section = 2Z && 4Z <= n && sheds_fit l 3Z (v 2Z) && points_place l < n && 0Z <= points_count l && n = points_place l + 1Z + 2Z * points_count l)
+-  || (section = 3Z && 4Z <= n && inside 0Z (v 1Z) 1Z && inside 0Z (v 2Z) 1Z && n = 4Z + 5Z * v 3Z)
++  || (section = 3Z && 4Z <= n && inside 0Z (v 1Z) 1Z && inside 0Z (v 2Z) 1Z && 0Z <= v 3Z && 4Z + 5Z * v 3Z <= n)
+   || (section = 4Z && n = 4Z)
+   || (section = 5Z && 4Z <= n && inside 0Z (v 2Z) 1Z && n = 4Z + 9Z * v 3Z)
+   || (section = 6Z && n = 3Z)
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -53,7 +53,7 @@
+ (* To the end of the line. *)
+ type shapes_read = Shapes of shape list | No_shapes
+ let[@def] rec shapes_of (n : t) (l : t list) : shapes_read =
+-  if n <= 0Z then (match l with [] when n = 0Z -> Shapes [] | _ -> No_shapes)
++  if n <= 0Z then (if n = 0Z then Shapes [] else No_shapes)
+   else match l with
+     | farm :: inside :: seen :: sure :: area :: rest -> (match shapes_of (n - 1Z) rest with Shapes r -> Shapes ({ farm; inside; seen; sure; area } :: r) | No_shapes -> No_shapes)
+     | _ -> No_shapes
+--- a/native/farm_crops/read_laws.ml
++++ b/native/farm_crops/read_laws.ml
+@@ -58,7 +58,7 @@
+ let[@def] rec shapes_from (l : t list) (p : t) (n : t) : shape list = if n < 1Z then [] else shape_at l p :: shapes_from l (p + 5Z) (n - 1Z)
+ [@@decreases if n < 0Z then 0Z else n]
+ let rec (shapes_read @ total) (l : t list) (p : {p : t | 0Z <= p && p <= amount l}) (n : t) :
+-    {u : unit | match shapes_of n (rest_at l p) with Shapes r -> 0Z <= n && amount l = p + 5Z * n && r === shapes_from l p n | No_shapes -> n < 0Z || amount l <> p + 5Z * n} =
++    {u : unit | match shapes_of n (rest_at l p) with Shapes r -> 0Z <= n && p + 5Z * n <= amount l && r === shapes_from l p n | No_shapes -> n < 0Z || amount l < p + 5Z * n} =
+   shapes_of_def n (rest_at l p); shapes_from_def l p n; shape_at_def l p; at_end l p; step l p; step l (p + 1Z); step l (p + 2Z); step l (p + 3Z); step l (p + 4Z);
+   if n <= 0Z then () else if p + 5Z <= amount l then shapes_read l (p + 5Z) (n - 1Z) else ()
+ [@@decreases if n < 0Z then 0Z else n]
+@@ -82,7 +82,7 @@
+   | Points (width, o, p) ->
+     v 0Z = 2Z && v 1Z = width && 0Z <= v 2Z && sheds_fit l 3Z (v 2Z) && o === sheds_from l 3Z (v 2Z) && 3Z <= points_place l && 0Z <= points_count l && amount l = points_place l + 1Z + 2Z * points_count l
+     && p === corners_from l (points_place l + 1Z) (points_count l)
+-  | Farms (cut, drop, r) -> v 0Z = 3Z && cut === (v 1Z = 1Z) && drop === (v 2Z = 0Z) && 0Z <= v 3Z && amount l = 4Z + 5Z * v 3Z && r === shapes_from l 4Z (v 3Z)
++  | Farms (cut, drop, r) -> v 0Z = 3Z && cut === (v 1Z = 1Z) && drop === (v 2Z = 0Z) && 0Z <= v 3Z && 4Z + 5Z * v 3Z <= amount l && r === shapes_from l 4Z (v 3Z)
+   | Year (start, stop, shift) -> v 0Z = 4Z && v 1Z = start && v 2Z = stop && v 3Z = shift
+   | Crops (shift, first, r) -> v 0Z = 5Z && v 1Z = shift && (match first with Long -> v 2Z = 0Z | Sure -> v 2Z = 1Z) && 0Z <= v 3Z && amount l = 4Z + 9Z * v 3Z && r === predictions_from l 4Z (v 3Z)
+   | Series (first, last) -> v 0Z = 6Z && v 1Z = first && v 2Z = last)

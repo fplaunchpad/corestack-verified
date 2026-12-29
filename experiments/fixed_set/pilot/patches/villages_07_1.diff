@@ -1,0 +1,11 @@
+--- a/native/villages/tables.ml
++++ b/native/villages/tables.ml
+@@ -140,7 +140,7 @@
+ (* A line of a list of pairs in strict order, of numbers up to [ones] and [twos]. *)
+ let[@def] pair_right : pair iarray @ immutable total -> (int -> (int -> (int -> pair -> bool) @ total stateless) @ total stateless) @ total stateless =
+   fun l ones twos i p ->
+-  within 1 ones p.one && within 1 twos p.two && (i = 0 || before (pair_one l (i - 1)) (pair_two l (i - 1)) p.one p.two)
++  within 1 ones p.one && within 1 twos p.two && (i = 0 || before (pair_two l (i - 1)) (pair_one l (i - 1)) p.two p.one)
+ 
+ let[@def] pairs_right (l : pair iarray) (ones : int) (twos : int) =
+   Iarray.length l <= 1_000_000 && Fill.every (((pair_right l) ones) twos) l 0 (Iarray.length l)

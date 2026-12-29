@@ -1,0 +1,37 @@
+--- a/native/village_texts/index.ml
++++ b/native/village_texts/index.ml
+@@ -93,8 +93,8 @@
+ 
+ (* No number comes twice. The set is that of the numbers behind. *)
+ type once_only = { fine : bool; set : index }
+-let rec (different_quick @ total) (l : t list) : {r : once_only | r.fine === all_different l && is_set r.set l} =
+-  ghost_ (all_different_def l); match l with [] -> { fine = true; set = set_of_none () } | v :: rest -> let r = different_quick rest in ghost_ (member_told rest v); { fine = r.fine && not (member r.set v); set = one_more v (ghost_ rest) r.set }
++let rec (different_quick @ total) (l : t list) : {r : once_only | r.fine === each_different l && is_set r.set l} =
++  ghost_ (each_different_def l); match l with [] -> { fine = true; set = set_of_none () } | v :: rest -> let r = different_quick rest in ghost_ (member_told rest v); { fine = r.fine && not (member r.set v); set = one_more v (ghost_ rest) r.set }
+ 
+ (* {1 Section 10} *)
+ 
+@@ -181,9 +181,9 @@
+   else if k = 12Z then patterns_quick q.table1 q.a
+   else answer q
+ let (quick_sizes @ total) (q : question) : {r : bool | r === sizes_right q} =
+-  ghost_ (sizes_right_def q); let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
++  ghost_ (sizes_right_def q; all_different_def (asked (lines_in q.table1))); let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
+   how_many l1 <= most_lines k && how_many l2 <= 10_000_000Z && how_many (lines_in q.table3) <= 10_000_000Z
+-  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2 && (k <> 6Z || (different_quick (asked l1)).fine)
++  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2 && (k <> 6Z || (match asked l1 with [] -> true | _ :: rest -> (different_quick rest).fine))
+ let (quick_refusal @ total) (q : question) : {r : t | r = refusal q} = ghost_ (refusal_def q); if not (arguments_right q) then 11Z else if not (quick_sizes q) then 12Z else if not (ranges_right q) then 13Z else 0Z
+ let (quick_reply @ total) (l : word list) : {r : t list | r === reply l} =
+   ghost_ (reply_def l);
+--- a/native/village_texts/question_spec.ml
++++ b/native/village_texts/question_spec.ml
+@@ -131,7 +131,8 @@
+ let[@def] rec all_short (most : t) (l : line list) : bool = match l with [] -> true | x :: rest -> is_short most x.one && is_short most x.two && all_short most rest
+ (* A number that is asked for twice. Words that are no whole numbers are not the same number. *)
+ let[@def] rec asked (l : line list) : t list = match l with [] -> [] | x :: rest -> if x.odd then asked rest else key x :: asked rest
+-let[@def] rec all_different (l : t list) : bool = match l with [] -> true | v :: rest -> not (is_in v rest) && all_different rest
++let[@def] rec each_different (l : t list) : bool = match l with [] -> true | v :: rest -> not (is_in v rest) && each_different rest
++let[@def] all_different (l : t list) : bool = match l with [] -> true | _ :: rest -> each_different rest
+ let[@def] sizes_right (q : question) : bool =
+   let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
+   how_many l1 <= most_lines k && how_many l2 <= 10_000_000Z && how_many (lines_in q.table3) <= 10_000_000Z

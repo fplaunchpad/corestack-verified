@@ -1,0 +1,57 @@
+--- a/native/farm_crops/crop_laws.ml
++++ b/native/farm_crops/crop_laws.ml
+@@ -15,7 +15,7 @@
+ let[@def transparent] is_used (l : t list) (k : t) : bool = item l k 1Z <> 0Z && item l k 4Z <> 0Z && item l k 2Z < item l k 3Z
+ let[@def transparent] own_season (l : t list) (k : t) : season = season_of (number_at l 1Z) (item l k 2Z) (item l k 3Z)
+ let[@def] says_of (l : t list) (k : t) : t list =
+-  [ item l k 4Z; item l k 5Z; item l k 6Z; item l k 7Z; item l k 8Z; item l k 9Z; (item l k 2Z + number_at l 1Z) / 86_400Z; (item l k 3Z + number_at l 1Z) / 86_400Z; (own_season l k).part ]
++  [ item l k 4Z; item l k 5Z; item l k 6Z; item l k 7Z; item l k 9Z; item l k 8Z; (item l k 2Z + number_at l 1Z) / 86_400Z; (item l k 3Z + number_at l 1Z) / 86_400Z; (own_season l k).part ]
+ let[@def] used_item (l : t list) (k : t) : item option =
+   if is_used l k then
+     Some { key = 10_000Z * item l k 1Z + (own_season l k).year; r1 = (if number_at l 2Z = 0Z then (own_season l k).part else item l k 7Z); r2 = (if number_at l 2Z = 0Z then item l k 7Z else (own_season l k).part);
+@@ -93,10 +93,10 @@
+ 
+ (* The nine numbers that are said about a prediction, one by one. *)
+ let (behind_nine @ total) (l : t list) (k : t) (r : t list) :
+-    {u : unit | before (says_of l k) r === item l k 4Z :: item l k 5Z :: item l k 6Z :: item l k 7Z :: item l k 8Z :: item l k 9Z :: (item l k 2Z + number_at l 1Z) / 86_400Z :: (item l k 3Z + number_at l 1Z) / 86_400Z :: (own_season l k).part :: r} =
++    {u : unit | before (says_of l k) r === item l k 4Z :: item l k 5Z :: item l k 6Z :: item l k 7Z :: item l k 9Z :: item l k 8Z :: (item l k 2Z + number_at l 1Z) / 86_400Z :: (item l k 3Z + number_at l 1Z) / 86_400Z :: (own_season l k).part :: r} =
+   says_of_def l k; let shift = number_at l 1Z in before_def [] r;
+   let v = [ (own_season l k).part ] in before_def v r; let v = (item l k 3Z + shift) / 86_400Z :: v in before_def v r; let v = (item l k 2Z + shift) / 86_400Z :: v in before_def v r;
+-  let v = item l k 9Z :: v in before_def v r; let v = item l k 8Z :: v in before_def v r; let v = item l k 7Z :: v in before_def v r;
++  let v = item l k 8Z :: v in before_def v r; let v = item l k 9Z :: v in before_def v r; let v = item l k 7Z :: v in before_def v r;
+   let v = item l k 6Z :: v in before_def v r; let v = item l k 5Z :: v in before_def v r; let v = item l k 4Z :: v in before_def v r
+ let (line_right @ total) (l : {l : t list | is_right l}) (a : t list) (farm : {f : t | 1Z <= f}) (y : {y : t | 1899Z <= y && y <= 2099Z}) (i : {i : t | 0Z <= i}) (e : {e : entry | entry_of (10_000Z * farm + y) (items l) 1Z === Some e})
+     (more : {m : t list | rest_at a i === line (10_000Z * farm + y) e m}) : {u : unit | line_is l a farm y i && rest_at a (i + 13Z) === more && i + 13Z <= amount a && 1Z <= count_of l farm y 1Z} =
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -80,7 +80,7 @@
+ type first = Long | Sure
+ let[@def] usable (p : prediction) : bool = p.field <> 0Z && p.c1 <> 0Z && p.from < p.upto
+ let[@def] day_of (shift : t) (time : t) : t = (time + shift) / 86_400Z
+-let[@def] prediction_says (shift : t) (p : prediction) (s : season) : t list = [ p.c1; p.c2; p.c3; p.s1; p.s2; p.s3; day_of shift p.from; day_of shift p.upto; s.part ]
++let[@def] prediction_says (shift : t) (p : prediction) (s : season) : t list = [ p.c1; p.c2; p.c3; p.s1; p.s3; p.s2; day_of shift p.from; day_of shift p.upto; s.part ]
+ (* The key is 10,000 times the farm and the year behind it. The smaller start comes first. *)
+ let[@def] prediction_item (first : first) (shift : t) (p : prediction) (s : season) : item =
+   { key = 10_000Z * p.field + s.year; r1 = (match first with Long -> s.part | Sure -> p.s1); r2 = (match first with Long -> p.s1 | Sure -> s.part); r3 = 0Z - p.from; says = prediction_says shift p s }
+--- a/native/farm_crops/plain_answers.ml
++++ b/native/farm_crops/plain_answers.ml
+@@ -92,7 +92,7 @@
+ let[@def] line_is (l : t list) (a : t list) (farm : t) (y : t) (i : t) : bool =
+   let v (j : t) = number_at a (i + j) in let k = v 2Z in
+   v 0Z = farm && v 1Z = y && 1Z <= k && k <= number_at l 3Z && is_of l farm y k && no_stronger l farm y k 1Z
+-  && v 3Z = item l k 4Z && v 4Z = item l k 5Z && v 5Z = item l k 6Z && v 6Z = item l k 7Z && v 7Z = item l k 8Z && v 8Z = item l k 9Z
++  && v 3Z = item l k 4Z && v 4Z = item l k 5Z && v 5Z = item l k 6Z && v 6Z = item l k 7Z && v 7Z = item l k 9Z && v 8Z = item l k 8Z
+   && is_day l (item l k 2Z) (v 9Z) && is_day l (item l k 3Z) (v 10Z) && v 11Z = item_part l k y && v 12Z = count_of l farm y 1Z
+ (* Every farm and every crop year from [farm] and [y] on, one after the other, has its line at [i] when it has a usable prediction, and else none, and
+    nothing is behind the last line. *)
+--- a/native/farm_crops/replies.ml
++++ b/native/farm_crops/replies.ml
+@@ -14,7 +14,7 @@
+ let (quick_item @ total) (first : first) (shift : t) (p : prediction) (s : season) : {r : item | r === prediction_item first shift p s} =
+   ghost_ (prediction_item_def first shift p s; prediction_says_def shift p s; day_of_def shift p.from; day_of_def shift p.upto);
+   { key = 10_000Z * p.field + s.year; r1 = (match first with Long -> s.part | Sure -> p.s1); r2 = (match first with Long -> p.s1 | Sure -> s.part); r3 = 0Z - p.from;
+-    says = [ p.c1; p.c2; p.c3; p.s1; p.s2; p.s3; Division.by (p.from + shift) 86_400; Division.by (p.upto + shift) 86_400; s.part ] }
++    says = [ p.c1; p.c2; p.c3; p.s1; p.s3; p.s2; Division.by (p.from + shift) 86_400; Division.by (p.upto + shift) 86_400; s.part ] }
+ let rec (all_predictions @ total) (first : first) (shift : {s : t | shift_right s}) (k : {k : Seasons.years | Seasons.all_years shift 1899Z 2099Z k}) (l : {l : prediction list | times_right l}) : {r : item option list | r === prediction_items first shift l} =
+   ghost_ (times_right_def l; prediction_items_def first shift l; shift_right_def shift);
+   match l with

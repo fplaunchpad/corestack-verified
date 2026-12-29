@@ -1,0 +1,11 @@
+--- a/native/farm_crops/picks.ml
++++ b/native/farm_crops/picks.ml
+@@ -72,7 +72,7 @@
+   | Some a :: rest ->
+     let r = fill_all rest (i + 1Z) in
+     ghost_ (fill_is a.key rest (i + 1Z); many_same a.key rest (i + 1Z) 1Z);
+-    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 1Z else 0Z) }
++    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 2Z else 0Z) }
+ let rec (all_marks @ total) (whole : {l : item option list | all_fit l}) (t : {t_ : tree | t_ === fill whole 1Z}) (l : item option list) (i : t) (more : t list) : {r : t list | r === before (marks whole l i) more} =
+   ghost_ (marks_def whole l i; before_def (marks whole l i) more);
+   match l with

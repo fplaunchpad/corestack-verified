@@ -1,0 +1,33 @@
+--- a/native/farm_crops/plain.ml
++++ b/native/farm_crops/plain.ml
+@@ -90,7 +90,7 @@
+ let[@def] wrong (l : t list) (why : t) : bool =
+   let v (i : t) = number_at l i in
+   if why = 21Z then v 1Z < 0Z || 1_000_000_000_000Z < v 1Z
+-  else if why = 22Z then v 2Z = 0Z
++  else if why = 22Z then points_count l = 0Z
+   else if why = 23Z then thin_shed l 3Z (v 2Z)
+   else if why = 24Z then off_land (land_of l)
+   else if why = 25Z then
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -127,7 +127,7 @@
+ let[@def] refusal (q : question) : t =
+   match q with
+   | Points (width, l, p) ->
+-    if not (from_to 0Z width 1_000_000_000_000Z) then 21Z else if (match l with [] -> true | _ -> false) then 22Z
++    if not (from_to 0Z width 1_000_000_000_000Z) then 21Z else if (match p with [] -> true | _ -> false) then 22Z
+     else if not (sheds_shaped l) then 23Z else if not (sheds_right l) then 24Z else if not (corners_right p) then 25Z else 0Z
+   | Farms (_, _, l) -> if not (farms_right l) then 31Z else if not (insides_right l) then 32Z else if not (values_right l) then 33Z else 0Z
+   | Year (start, stop, shift) -> if not (time_right start && time_right stop) then 41Z else if not (shift_right shift) then 42Z else 0Z
+--- a/native/farm_crops/refusal_laws.ml
++++ b/native/farm_crops/refusal_laws.ml
+@@ -85,7 +85,7 @@
+   none_holds_def l first last; none_holds_def l (first + 1Z) last; none_holds_def l (first + 2Z) last; none_holds_def l (first + 3Z) last; none_holds_def l (first + 4Z) last; none_holds_def l (first + 5Z) last;
+   none_holds_def l first before; none_holds_def l (first + 1Z) before; none_holds_def l (first + 2Z) before; none_holds_def l (first + 3Z) before; none_holds_def l (first + 4Z) before; none_holds_def l (first + 5Z) before;
+   match q with
+-  | Points (_, o, _) -> let w = number_at l 2Z in sheds_from_def l 3Z w; land_of_def l; sheds_thin l 3Z w; sheds_off o; points_off l (points_place l + 1Z) (points_count l)
++  | Points (_, o, _) -> let w = number_at l 2Z in sheds_from_def l 3Z w; corners_from_def l (points_place l + 1Z) (points_count l); land_of_def l; sheds_thin l 3Z w; sheds_off o; points_off l (points_place l + 1Z) (points_count l)
+   | Farms _ -> let n = number_at l 3Z in farms_out l 4Z n; insides_out l 4Z n; values_out l 4Z n
+   | Year (start, stop, shift) -> time_right_def start; time_right_def stop; shift_right_def shift
+   | Crops (shift, _, _) -> let n = number_at l 3Z in shift_right_def shift; fields_out l 4Z n; times_out l 4Z n; crops_out l 4Z n; sures_out l 4Z n

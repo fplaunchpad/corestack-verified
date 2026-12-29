@@ -1,0 +1,11 @@
+--- a/native/gamma/handover.ml
++++ b/native/gamma/handover.ml
+@@ -97,7 +97,7 @@
+ let rec (totals_of @ total) (x : images) (first : int) (cells : cropland) (s : {w : int | 1 <= w && w <= 49}) (n : season) :
+     {p : int list | p === totals x first cells s n} =
+   ghost_ (totals_def x first cells s n);
+-  if n = 0 then [] else fallen_of x first cells 4 s (n - 1) :: totals_of x first cells s (n - 1)
++  if n = 0 then [] else fallen_of x first cells 4 (if s < 49 then s + 1 else s) (n - 1) :: totals_of x first cells s (n - 1)
+ [@@decreases let n : int = n in n]
+ 
+ (* What a window says when nothing is known of G holds for any bounds. *)

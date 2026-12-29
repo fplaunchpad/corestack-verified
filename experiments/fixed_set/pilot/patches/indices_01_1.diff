@@ -1,0 +1,11 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -29,7 +29,7 @@
+ 
+ let (index_of @ total) (n : int) (b : int) : {q : int | is_index n b q} =
+   ghost_ (reflectance_def n; reflectance_def b);
+-  if 0 <= n && n <= 16_000 && 0 <= b && b <= 16_000 && 0 < n + b then begin
++  if 0 < n && n <= 16_000 && 0 < b && b <= 16_000 && 0 < n + b then begin
+     let q = divide Nearest (10_000 * (n - b)) (n + b) in
+     ghost_ (is_index_def n b q); q
+   end else begin ghost_ (is_index_def n b (-1_000_000)); (-1_000_000) end

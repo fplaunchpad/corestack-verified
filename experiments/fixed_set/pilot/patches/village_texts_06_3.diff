@@ -1,0 +1,33 @@
+--- a/native/village_texts/count_laws.ml
++++ b/native/village_texts/count_laws.ml
+@@ -64,7 +64,7 @@
+   with_status_def l side low high p m; with_status_def l side low low p m; with_status_def l side (low + 1Z) high p m; if m <= 0Z then () else more_status l side low high (p + 3Z) (m - 1Z)
+ [@@decreases if m < 0Z then 0Z else m]
+ let rec (outs_are @ total) (l : word list) (p : t) (xs : {xs : line list | lines_stand l p 3Z 0Z xs && are_works xs}) : {u : unit | outs l p (how_many xs) = left_out xs} =
+-  work_is l p xs; outs_def l p (how_many xs); left_out_def xs; match xs with [] -> () | x :: r -> one_if_def (field x.nums 2Z = 1Z); outs_are l (p + 3Z) r
++  work_is l p xs; outs_def l p (how_many xs); left_out_def xs; match xs with [] -> () | x :: r -> one_if_def (field x.nums 1Z = 1Z); outs_are l (p + 3Z) r
+ 
+ let[@def] are_all_works (l : word list) (xs : line list) : bool @ ghost = ghost_ (lines_stand l 8Z 3Z 0Z xs && are_works xs && number_at l 7Z = how_many xs && 0Z <= number_at l 1Z && number_at l 1Z <= 2Z)
+ let (side_told @ total) (l : word list) (side : t) (xs : {xs : line list | are_all_works l xs}) (a : t list) (o : t) (rest : {r : t list | is_tail a o (side_numbers (number_at l 1Z) side xs r)}) : {u : unit | side_says l side a o && is_tail a (o + 6Z) rest} =
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -230,7 +230,7 @@
+ let[@def] rec with_status (l : t option list) (side : t) (low : t) (high : t) (p : t) (m : t) : t =
+   if m <= 0Z then 0Z else with_status l side low high (p + 3Z) (m - 1Z) + yes (number_at l p = side && not (outside low (number_at l (p + 1Z)) high) && number_at l (p + 2Z) <> 1Z)
+ [@@decreases if m < 0Z then 0Z else m]
+-let[@def] rec outs (l : t option list) (p : t) (m : t) : t = if m <= 0Z then 0Z else outs l (p + 3Z) (m - 1Z) + yes (number_at l (p + 2Z) = 1Z)
++let[@def] rec outs (l : t option list) (p : t) (m : t) : t = if m <= 0Z then 0Z else outs l (p + 3Z) (m - 1Z) + yes (number_at l (p + 1Z) = 1Z)
+ [@@decreases if m < 0Z then 0Z else m]
+ let[@def] side_says (l : t option list) (side : t) (a : t list) (o : t) : bool =
+   let as_ = number_at l 1Z in let n (low : t) (high : t) = with_status l side low high 8Z (number_at l 7Z) in
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -178,7 +178,7 @@
+ (* The records of a side with this status that are not left out. M stands for no status. *)
+ let[@def] is_counted (side : t) (status : t) (x : line) : bool = key x = side && field x.nums 1Z = status && field x.nums 2Z = 0Z
+ let[@def] rec counted (side : t) (status : t) (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (is_counted side status x) + counted side status rest
+-let[@def] rec left_out (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (field x.nums 2Z = 1Z) + left_out rest
++let[@def] rec left_out (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (field x.nums 1Z = 1Z) + left_out rest
+ (* [as_]: 0 alone, 1 approved and 2 later. *)
+ let[@def] submitted (as_ : t) (n2 : t) (n3 : t) (n4 : t) (n5 : t) : t = if as_ = 0Z then n2 else if as_ = 1Z then n2 + n3 else n2 + n3 + n4 + n5
+ let[@def] side_numbers (as_ : t) (side : t) (l : line list) (rest : t list) : t list =

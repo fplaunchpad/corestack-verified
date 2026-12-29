@@ -1,0 +1,11 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -106,7 +106,7 @@
+ let[@def] rec amount_of (l : window list) : t = match l with [] -> 0Z | _ :: rest -> 1Z + amount_of rest
+ let[@def] rec reached (first : t) (l : window list) : t = match l with [] -> first | w :: rest -> reached w.closes rest
+ (* The dates of a window without its last, which is the first of the next one. *)
+-let[@def] rec steps (day : t) (n : t) (later : t list) : t list = if 0Z < n then day :: steps (day + 14Z) (n - 1Z) later else later
++let[@def] rec steps (day : t) (n : t) (later : t list) : t list = if 0Z < n then day :: steps (day + 2Z) (n - 1Z) later else later
+ [@@decreases if 0Z < n then n else 0Z]
+ let[@def] rec dates (l : window list) : t list =
+   match l with [] -> [] | w :: rest -> steps w.opens 26Z (match rest with [] -> [ w.closes ] | _ -> dates rest)

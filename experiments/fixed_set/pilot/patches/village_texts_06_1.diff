@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -178,7 +178,7 @@
+ (* The records of a side with this status that are not left out. M stands for no status. *)
+ let[@def] is_counted (side : t) (status : t) (x : line) : bool = key x = side && field x.nums 1Z = status && field x.nums 2Z = 0Z
+ let[@def] rec counted (side : t) (status : t) (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (is_counted side status x) + counted side status rest
+-let[@def] rec left_out (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (field x.nums 2Z = 1Z) + left_out rest
++let[@def] rec left_out (l : line list) : t = match l with [] -> 0Z | x :: rest -> one_if (field x.nums 1Z = 1Z) + left_out rest
+ (* [as_]: 0 alone, 1 approved and 2 later. *)
+ let[@def] submitted (as_ : t) (n2 : t) (n3 : t) (n4 : t) (n5 : t) : t = if as_ = 0Z then n2 else if as_ = 1Z then n2 + n3 else n2 + n3 + n4 + n5
+ let[@def] side_numbers (as_ : t) (side : t) (l : line list) (rest : t list) : t list =

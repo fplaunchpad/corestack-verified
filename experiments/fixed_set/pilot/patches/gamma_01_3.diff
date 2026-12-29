@@ -1,0 +1,46 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -29,7 +29,7 @@
+ let[@def] rec bottoms (p : int list) (w : Bigint.t) =
+   match p with [] -> 1Z | v :: rest -> Bigint.mul (bottoms rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
+ 
+-let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else m
++let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else if k = 0 then Bigint.mul 2Z m else m
+ [@@decreases let k : int = k in if 0 < k then k else 0]
+ 
+ (* {1 The certificate} *)
+--- a/native/gamma/lean/Answer.lean
++++ b/native/gamma/lean/Answer.lean
+@@ -47,7 +47,7 @@
+   | .step a b next => a * i * D ≤ D * D + i * q.1 * next.low && D * D + i * q.2 * next.high ≤ b * i * D && oddOk q (i + 2) next
+ 
+ def logOk (n m : ℤ) (c : Certificate) : Bool :=
+-  let m := doubled m c.halvings.toNat; let k := c.halvings
++  let m := doubled m (c.halvings + 1).toNat; let k := c.halvings
+   0 ≤ k && m ≤ n && 0 ≤ c.ratio.1 && c.ratio.1 * (n + m) ≤ D * (n - m) && D * (n - m) ≤ c.ratio.2 * (n + m)
+   && 0 ≤ c.square.1 && c.square.1 * D ≤ c.ratio.1 * c.ratio.1 && c.ratio.2 * c.ratio.2 ≤ c.square.2 * D && c.square.2 < D
+   && oddOk c.square 1 c.odd
+--- a/native/gamma/lean/Same.lean
++++ b/native/gamma/lean/Same.lean
+@@ -35,15 +35,16 @@
+   induction n with
+   | zero => simp [past, Vox.bottoms, Answer.bottoms]
+   | succ n h => simp [past, Vox.bottoms, Answer.bottoms, h]
+-theorem doubled (m : ℤ) (k : ℕ) : Vox.doubled m k = Answer.doubled m k := by
++theorem doubled (m : ℤ) (k : ℕ) : Vox.doubled m k = Answer.doubled m (k + 1) := by
+   induction k with
+   | zero => rw [Vox.doubled]; simp [Answer.doubled]
+-  | succ n h => rw [Vox.doubled]; simp [Answer.doubled, h, show (0:ℤ) < n + 1 by omega]
++  | succ n h =>
++    rw [Vox.doubled]; simp [h, show (0:ℤ) < n + 1 by omega]; simp [Answer.doubled]
+ /-- Fewer than no halvings are none, in both. -/
+-theorem doubled' (m k : ℤ) : Vox.doubled m k = Answer.doubled m k.toNat := by
++theorem doubled' (m k : ℤ) : Vox.doubled m k = Answer.doubled m (k + 1).toNat := by
+   rcases le_or_gt 0 k with h | h
+-  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h; simpa using doubled m n
+-  · rw [Vox.doubled, Int.toNat_of_nonpos h.le]; simp [Answer.doubled, not_lt.2 h.le]
++  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h; rw [doubled m n]; congr 1
++  · rw [Vox.doubled, Int.toNat_of_nonpos (by omega)]; simp [Answer.doubled, not_lt.2 h.le, h.ne]
+ 
+ theorem odd_ok (q : ℤ × ℤ) (c : Chain) (i : ℤ) : Vox.odd_ok q i c = oddOk q i c := by
+   induction c generalizing i <;> simp_all [Vox.odd_ok, oddOk, one, least, most, Bool.and_assoc]

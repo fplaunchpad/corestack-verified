@@ -1,0 +1,22 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -88,7 +88,7 @@
+   match l with [] -> [] | p :: rest -> (if usable p then Some (prediction_item first shift p (season_of shift p.from p.upto)) else None) :: prediction_items first shift rest
+ 
+ let[@def] rec before (a : t list) (b : t list) : t list = match a with [] -> b | v :: rest -> v :: before rest b
+-let[@def] line (k : t) (e : entry) (later : t list) : t list = k / 10_000Z :: k mod 10_000Z :: e.place :: before e.best.says (e.many :: later)
++let[@def] line (k : t) (e : entry) (later : t list) : t list = k / 10_000Z :: k mod 10_000Z :: e.place + 1Z :: before e.best.says (e.many :: later)
+ (* The lines of all keys from [k] up to and without [stop], in front of [later]. *)
+ let[@def] rec lines (l : item option list) (k : t) (stop : t) (later : t list) : t list =
+   if k < stop then (let more = lines l (k + 1Z) stop later in match entry_of k l 1Z with None -> more | Some e -> line k e more) else later
+--- a/native/farm_crops/picks.ml
++++ b/native/farm_crops/picks.ml
+@@ -83,7 +83,7 @@
+ (* {1 Lines in the order of their keys} *)
+ 
+ let (quick_line @ total) (k : t) (e : entry) (later : t list) : {r : t list | r === line k e later} =
+-  ghost_ (line_def k e later); let more = before e.best.says (e.many :: later) in Division.by k 10_000 :: Division.rest_by k 10_000 :: e.place :: more
++  ghost_ (line_def k e later); let more = before e.best.says (e.many :: later) in Division.by k 10_000 :: Division.rest_by k 10_000 :: Bigint.add e.place 1Z :: more
+ let[@def] rec in_order (t : tree) (later : t list) : t list = match t with Empty -> later | Leaf e -> line e.best.key e later | Branch (_, a, b) -> in_order a (in_order b later)
+ let rec (lines_join @ total) (l : item option list) (k : t) (m : {m : t | k <= m}) (stop : {s : t | m <= s}) (later : t list) : {o : unit | lines l k stop later === lines l k m (lines l m stop later)} =
+   lines_def l k stop later; lines_def l k m (lines l m stop later); if k < m then lines_join l (k + 1Z) m stop later else ()

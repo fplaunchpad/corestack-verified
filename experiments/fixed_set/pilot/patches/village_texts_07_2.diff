@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -42,7 +42,7 @@
+   | [] -> { over_ = 0Z; under = 1Z }
+   | p :: rest ->
+     let f = by_days_sum z rest in
+-    if p.value.why <> 0Z then f else begin let n = p.days.behind - p.days.first in { over_ = f.over_ * n + p.value.v * common p.days z * f.under; under = f.under * n } end
++    if p.value.why <> 0Z then f else begin let n = p.days.behind - p.days.first in { over_ = f.under * n + p.value.v * common p.days z * f.over_; under = f.under * n } end
+ (* The days of the season in a period with a known value. *)
+ let[@def] rec known_days (z : span) (l : period list) : t = match l with [] -> 0Z | p :: rest -> (if p.value.why = 0Z then common p.days z else 0Z) + known_days z rest
+ 

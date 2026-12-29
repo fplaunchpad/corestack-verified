@@ -1,0 +1,11 @@
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -127,7 +127,7 @@
+ let[@def] refusal (q : question) : t =
+   match q with
+   | Points (width, l, p) ->
+-    if not (from_to 0Z width 1_000_000_000_000Z) then 21Z else if (match l with [] -> true | _ -> false) then 22Z
++    if not (from_to 0Z width 1_000_000_000_000Z) then 21Z else if (match p with [] -> true | _ -> false) then 22Z
+     else if not (sheds_shaped l) then 23Z else if not (sheds_right l) then 24Z else if not (corners_right p) then 25Z else 0Z
+   | Farms (_, _, l) -> if not (farms_right l) then 31Z else if not (insides_right l) then 32Z else if not (values_right l) then 33Z else 0Z
+   | Year (start, stop, shift) -> if not (time_right start && time_right stop) then 41Z else if not (shift_right shift) then 42Z else 0Z

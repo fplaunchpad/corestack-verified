@@ -1,0 +1,11 @@
+--- a/native/villages/tables.ml
++++ b/native/villages/tables.ml
+@@ -97,7 +97,7 @@
+ 
+ (* A missing count, and the number that a known one adds. *)
+ let[@def] row_gap : tables @ immutable total -> (int -> (int -> int) @ total stateless) @ total stateless = fun t c i ->
+-  if ((row_count t) c) i = -1 then 1 else 0
++  if ((row_count t) c) i = -1 then 0 else 0
+ let[@def] row_known : tables @ immutable total -> (int -> (int -> int) @ total stateless) @ total stateless = fun t c i ->
+   if ((row_count t) c) i = -1 then 0 else ((row_count t) c) i
+ 

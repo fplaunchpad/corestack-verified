@@ -1,0 +1,11 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -29,7 +29,7 @@
+ let[@def] rec bottoms (p : int list) (w : Bigint.t) =
+   match p with [] -> 1Z | v :: rest -> Bigint.mul (bottoms rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
+ 
+-let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else m
++let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else if k = 0 then Bigint.mul 2Z m else m
+ [@@decreases let k : int = k in if 0 < k then k else 0]
+ 
+ (* {1 The certificate} *)

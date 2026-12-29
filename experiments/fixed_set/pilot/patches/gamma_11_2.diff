@@ -1,0 +1,28 @@
+--- a/native/gamma/handover.ml
++++ b/native/gamma/handover.ml
+@@ -35,7 +35,7 @@
+ (* The bounds for the years before [season] and the window of that year. All that is known of [Gamma.bounds] is its
+    contract: they are [bounded], so that by lean/Answer.lean the distribution lies between them. *)
+ let[@def] bounds_in (x : images) (first : int) (cells : int iarray) (s : int) (season : int) : answer =
+-  Gamma.bounds (totals x first cells s season) (fallen x first cells 4 s season)
++  Gamma.bounds (totals x first cells s (if season < 200 then season + 1 else season)) (fallen x first cells 4 s season)
+ 
+ let[@def] side (x : images) (first : int) (cells : int iarray) (s : int) (season : int) : verdict =
+   let b : answer = bounds_in x first cells s season in
+@@ -117,13 +117,13 @@
+ let (side_of @ total) (x : images) (first : int) (cells : cropland) (s : {w : int | 1 <= w && w <= 49}) (season : season) :
+     {v : verdict | v === side x first cells s season} =
+   ghost_ (
+-    let b = Gamma.bounds (totals x first cells s season) (fallen x first cells 4 s season) in
++    let past = totals x first cells s (if season < 200 then season + 1 else season) in let b = Gamma.bounds past (fallen x first cells 4 s season) in
+     bounds_in_def x first cells s season; side_def x first cells s season;
+-    bounded_def (totals x first cells s season) (fallen x first cells 4 s season) b;
++    bounded_def past (fallen x first cells 4 s season) b;
+       sure x first cells s season b.g_low b.g_high);
+   match verdict_of x first cells s season 0 1_000_000_000 with
+   | Open ->
+-    let b = Gamma.bounds (totals_of x first cells s season) (fallen_of x first cells 4 s season) in
++    let b = Gamma.bounds (totals_of x first cells s (if season < 200 then season + 1 else season)) (fallen_of x first cells 4 s season) in
+     verdict_of x first cells s season b.g_low b.g_high
+   | Missing -> Missing
+   | Low -> Low

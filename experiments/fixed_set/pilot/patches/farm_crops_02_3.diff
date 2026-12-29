@@ -1,0 +1,78 @@
+--- a/native/farm_crops/scan.ml
++++ b/native/farm_crops/scan.ml
+@@ -20,7 +20,7 @@
+ let (number_is @ total) (w : text) :
+     {u : unit | match w with
+       | [] -> true
+-      | c :: later -> number w === (if c = 45 then (if all_digits later && (match later with [] -> false | _ -> true) then Some (Bigint.sub 0Z (worth later)) else None) else if all_digits w then Some (worth w) else None)} =
++      | c :: later -> number w === (if c = 46 then (if all_digits later && (match later with [] -> false | _ -> true) then Some (Bigint.sub 0Z (worth later)) else None) else if all_digits w then Some (worth w) else None)} =
+   number_def w; match w with [] -> () | _ :: later -> by_places 0Z later; by_places 0Z w
+ 
+ (* {1 The scan} *)
+@@ -28,7 +28,7 @@
+ (* A word that is no number, and it is none with another character in front of it. *)
+ let[@def] wrong (w : text) = match w with [] -> false | _ -> (match number w with None -> true | Some _ -> false)
+ let (longer_wrong @ total) (c : int) (w : {w : text | wrong w}) : {u : unit | wrong (c :: w)} =
+-  wrong_def w; wrong_def (c :: w); number_is w; number_is (c :: w); all_digits_def (c :: w); all_digits_def w; is_digit_def 45
++  wrong_def w; wrong_def (c :: w); number_is w; number_is (c :: w); all_digits_def (c :: w); all_digits_def w; is_digit_def 46
+ 
+ (* The piece at the front so far: nothing; digits with what they are worth and their scale, up to 18 of them in numbers of the machine; a minus and
+    digits; or a word that is no number. *)
+@@ -38,7 +38,7 @@
+   | Nothing, [] -> true
+   | Few (v, s), _ :: _ -> all_digits w && Bigint.equal (Bigint.of_int v) (worth w) && Bigint.equal (Bigint.of_int s) (scale w) && 0 <= v && v < s && s <= 1_000_000_000_000_000_000
+   | Digits (v, s), _ :: _ -> all_digits w && Bigint.equal v (worth w) && Bigint.equal s (scale w)
+-  | Minus v, c :: later -> c = 45 && all_digits later && (match later with [] -> false | _ -> true) && Bigint.equal v (Bigint.sub 0Z (worth later))
++  | Minus v, c :: later -> c = 46 && all_digits later && (match later with [] -> false | _ -> true) && Bigint.equal v (Bigint.sub 0Z (worth later))
+   | Wrong, _ -> wrong w
+   | _ -> false
+ let[@def] put (f : front) (l : Bigint.t list) = match f with Nothing -> l | Few (v, _) -> Bigint.of_int v :: l | Digits (v, _) -> v :: l | Minus v -> v :: l | Wrong -> not_whole () :: l
+@@ -50,7 +50,7 @@
+ 
+ let (front_number @ total) (f : front) (w : {w : text | is_front f w}) (more : text list) (l : {l : Bigint.t list | numbers_of more === l}) :
+     {u : unit | numbers_of (w :: more) === put f l} =
+-  is_front_def f w; put_def f l; numbers_of_def (w :: more); number_is w; is_digit_def 45; all_digits_def w; wrong_def w
++  is_front_def f w; put_def f l; numbers_of_def (w :: more); number_is w; is_digit_def 46; all_digits_def w; wrong_def w
+ 
+ let rec (scan @ total) (s : string) (i : {i : int | 0 <= i}) (stop : {e : int | i <= e && e <= Iarray.length (View.contents s)} @ ghost)
+     (here : {h : int | i <= h && h <= stop}) (f : front) (l : {l : Bigint.t list | match cut (chars (View.contents s) here stop) with [] -> false | w :: more -> is_front f w && numbers_of more === l}) :
+@@ -62,7 +62,7 @@
+   else begin
+     let p = here - 1 in
+     let c = Maps_spec.code_of (View.get s p) in
+-    ghost_ (at_def b p; chars_def b p stop; cut_def (chars b p stop); blank_def c; is_digit_def c; is_digit_def 45; is_front_def f front);
++    ghost_ (at_def b p; chars_def b p stop; cut_def (chars b p stop); blank_def c; is_digit_def c; is_digit_def 46; is_front_def f front);
+     if c = 32 || c = 9 || c = 13 then begin
+       ghost_ (front_number f front more l; is_front_def Nothing []);
+       scan s i stop p Nothing (put f l)
+@@ -78,7 +78,7 @@
+          | Digits (v, n) -> let g = Digits (Bigint.add (Bigint.mul (Bigint.of_int (c - 48)) n) v, Bigint.mul 10Z n) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+          | Minus _ -> scan s i stop p Wrong l
+          | Wrong -> ghost_ (longer_wrong c front); scan s i stop p Wrong l)
+-      else if c = 45 then
++      else if c = 46 then
+         (match f with
+          | Few (v, _) -> let g = Minus (Bigint.of_int (- v)) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+          | Digits (v, _) -> let g = Minus (Bigint.sub 0Z v) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+--- a/native/farm_crops/text_laws.ml
++++ b/native/farm_crops/text_laws.ml
+@@ -8,7 +8,7 @@
+ type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+ let[@def] sort_of (c : int) : sort =
+   match c with
+-  | 32 | 9 | 13 -> Between | 10 -> Feed | 45 -> Minus
++  | 32 | 9 | 13 -> Between | 10 -> Feed | 46 -> Minus
+   | 48 -> Digit 0Z | 49 -> Digit 1Z | 50 -> Digit 2Z | 51 -> Digit 3Z | 52 -> Digit 4Z | 53 -> Digit 5Z | 54 -> Digit 6Z | 55 -> Digit 7Z | 56 -> Digit 8Z | 57 -> Digit 9Z
+   | _ -> Other
+ let (sorts @ total) (c : int) :
+--- a/native/farm_crops/text_spec.ml
++++ b/native/farm_crops/text_spec.ml
+@@ -41,7 +41,7 @@
+ let[@def] number (w : text) : Bigint.t option =
+   match w with
+   | [] -> None
+-  | c :: later -> if c = 45 then (match later with [] -> None | _ -> (match digits_from 0Z later with Some v -> Some (Bigint.sub 0Z v) | None -> None)) else digits_from 0Z w
++  | c :: later -> if c = 46 then (match later with [] -> None | _ -> (match digits_from 0Z later with Some v -> Some (Bigint.sub 0Z v) | None -> None)) else digits_from 0Z w
+ 
+ (* What stands for a word that is no whole number, such as 1.5 or x: 10^30, which is out of the range of every number of every question. So the word is
+    refused by the reason for the number in its place. *)

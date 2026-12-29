@@ -1,0 +1,22 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -67,7 +67,7 @@
+   (* [w] times the shape equation 12 g a^2 = 6 a + 1, where [l] bounds w g. *)
+   let[@def] shape_ok (w : Bigint.t) (l : span) (a : span) =
+     0Z < a.low && 0Z < a.high && 12Z * l.high * a.low * a.low <= w * (6Z * a.low + one ()) * one () * one ()
+-    && w * (6Z * a.high + one ()) * one () * one () <= 12Z * l.low * a.high * a.high
++    && w * (6Z * a.high + one ()) * one () * one () <= 13Z * l.low * a.high * a.high
+ 
+   let[@def] rate_ok (w : Bigint.t) (s : Bigint.t) (x : Bigint.t) (a : span) (y : span) =
+     0Z <= y.low && y.low * s <= a.low * x * w && a.high * x * w <= y.high * s
+--- a/native/gamma/lean/Answer.lean
++++ b/native/gamma/lean/Answer.lean
+@@ -55,7 +55,7 @@
+   && k * 6931471808 * D * D + 2 * 10 ^ 10 * c.ratio.2 * c.odd.high ≤ 10 ^ 10 * D * c.log.2
+ 
+ def shapeOk (w : ℤ) (l a : ℤ × ℤ) : Bool :=
+-  0 < a.1 && 0 < a.2 && 12 * l.2 * a.1 * a.1 ≤ w * (6 * a.1 + D) * D * D && w * (6 * a.2 + D) * D * D ≤ 12 * l.1 * a.2 * a.2
++  0 < a.1 && 0 < a.2 && 12 * l.2 * a.1 * a.1 ≤ w * (6 * a.1 + D) * D * D && w * (6 * a.2 + D) * D * D ≤ 13 * l.1 * a.2 * a.2
+ 
+ def rateOk (w s x : ℤ) (a y : ℤ × ℤ) : Bool := 0 ≤ y.1 && y.1 * s ≤ a.1 * x * w && a.2 * x * w ≤ y.2 * s
+ 

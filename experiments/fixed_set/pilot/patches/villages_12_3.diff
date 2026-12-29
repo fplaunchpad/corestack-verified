@@ -1,0 +1,58 @@
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -139,7 +139,7 @@
+ (* {1 Part D. Water bodies} *)
+ 
+ (* Step 9. *)
+-let[@def] regions_of (l : pair iarray) (body : int) = By_key.count (pair_one l) body (Iarray.length l)
++let[@def] regions_of (l : pair iarray) (body : int) = if By_key.count (pair_one l) body (Iarray.length l) = 0 then 0 else 1
+ 
+ (* Step 10. The area of the point at place [i], or -1. *)
+ let[@def] from_capacity (p : census_point) (unit : int) =
+--- a/native/villages/water.ml
++++ b/native/villages/water.ml
+@@ -4,7 +4,7 @@
+ open Figures
+ open Results
+ 
+-let[@def] is_regions : pair iarray @ immutable total -> (int -> int -> bool) @ total stateless = fun l k v -> v = regions_of l k
++let[@def] is_regions : pair iarray @ immutable total -> (int -> int -> bool) @ total stateless = fun l k v -> v = By_key.count (pair_one l) k (Iarray.length l)
+ 
+ (* [c] is the column with the bodies of the list [l]. *)
+ let (regions @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (l : {l : pair iarray | Iarray.length l <= Iarray.length room}) (c : Columns.name) (same : ((i : int) -> {u : unit | ((Columns.read t) c) i = pair_one l i}) @ total) :
+@@ -13,7 +13,7 @@
+   let keys = Columns.column room t c n in
+   let ones = Columns.column room t Columns.One n in
+   By_key.sums_as (is_regions l) keys ones (Keyed.space room (Iarray.length t.bodies + 1)) (fun k v ->
+-    is_regions_def l k v; regions_of_def l k; By_key.count_def (pair_one l) k n;
++    is_regions_def l k v; By_key.count_def (pair_one l) k n;
+     By_key.same_sum (item keys) (item ones) (pair_one l) By_key.one k n (fun i ->
+       let x = Keyed.known ((Columns.is_column t) c) keys n i in Columns.is_column_def t c i x; same i; Columns.at t Columns.One ones i))
+ 
+@@ -95,6 +95,6 @@
+     let a = Keyed.known (is_regions t.body_watersheds) sheds m k in
+     let b = Keyed.known (is_regions t.body_villages) places m k in
+     let p = Keyed.known (is_kept t) kepts m k in
+-    ghost_ (is_regions_def t.body_watersheds k a; is_regions_def t.body_villages k b; is_kept_def t k p);
+-    let v = { in_watersheds = a; in_villages = b; point = p } in
++    ghost_ (is_regions_def t.body_watersheds k a; is_regions_def t.body_villages k b; regions_of_def t.body_watersheds k; regions_of_def t.body_villages k; is_kept_def t k p);
++    let v = { in_watersheds = (if a = 0 then 0 else 1); in_villages = (if b = 0 then 0 else 1); point = p } in
+     ghost_ (is_body_def t i v); v) like
+--- a/native/villages/water_meaning.ml
++++ b/native/villages/water_meaning.ml
+@@ -9,13 +9,13 @@
+ 
+ (* {1 Step 9} *)
+ 
+-let (pairs_of @ total) (l : pair iarray) (body : int) : {u : unit | regions_of l body = from (of_first body) l 0} =
++let (pairs_of @ total) (l : pair iarray) (body : int) : {u : unit | By_key.count (pair_one l) body (Iarray.length l) = from (of_first body) l 0 && regions_of l body = (if from (of_first body) l 0 = 0 then 0 else 1)} =
+   regions_of_def l body; By_key.count_def (pair_one l) body (Iarray.length l);
+   sum_from (of_first body) l (pair_one l) By_key.one body (fun j -> pair_line l j; of_first_def body j (Iarray.Refined.get l j); By_key.one_def j)
+ 
+ let (regions_are @ total) (t : accepted) (r : {r : results | is_results t r}) (i : {i : int | 0 <= i && i < Iarray.length r.bodies}) :
+     {u : unit | (let b = Iarray.Refined.get r.bodies i in
+-      b.in_watersheds = from (of_first (i + 1)) t.body_watersheds 0 && b.in_villages = from (of_first (i + 1)) t.body_villages 0)} =
++      b.in_watersheds = (if from (of_first (i + 1)) t.body_watersheds 0 = 0 then 0 else 1) && b.in_villages = (if from (of_first (i + 1)) t.body_villages 0 = 0 then 0 else 1))} =
+   is_results_def t r; let b = Iarray.Refined.get r.bodies i in
+   Fill.every_at (is_body t) r.bodies i 0 (Iarray.length t.bodies); is_body_def t i b;
+   pairs_of t.body_watersheds (i + 1); pairs_of t.body_villages (i + 1)

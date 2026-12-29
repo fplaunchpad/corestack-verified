@@ -1,0 +1,44 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -88,7 +88,7 @@
+   match l with [] -> [] | p :: rest -> (if usable p then Some (prediction_item first shift p (season_of shift p.from p.upto)) else None) :: prediction_items first shift rest
+ 
+ let[@def] rec before (a : t list) (b : t list) : t list = match a with [] -> b | v :: rest -> v :: before rest b
+-let[@def] line (k : t) (e : entry) (later : t list) : t list = k / 10_000Z :: k mod 10_000Z :: e.place :: before e.best.says (e.many :: later)
++let[@def] line (k : t) (e : entry) (later : t list) : t list = k / 10_000Z :: k mod 10_000Z :: e.place + 1Z :: before e.best.says (e.many :: later)
+ (* The lines of all keys from [k] up to and without [stop], in front of [later]. *)
+ let[@def] rec lines (l : item option list) (k : t) (stop : t) (later : t list) : t list =
+   if k < stop then (let more = lines l (k + 1Z) stop later in match entry_of k l 1Z with None -> more | Some e -> line k e more) else later
+--- a/native/farm_crops/picks.ml
++++ b/native/farm_crops/picks.ml
+@@ -83,7 +83,7 @@
+ (* {1 Lines in the order of their keys} *)
+ 
+ let (quick_line @ total) (k : t) (e : entry) (later : t list) : {r : t list | r === line k e later} =
+-  ghost_ (line_def k e later); let more = before e.best.says (e.many :: later) in Division.by k 10_000 :: Division.rest_by k 10_000 :: e.place :: more
++  ghost_ (line_def k e later); let more = before e.best.says (e.many :: later) in Division.by k 10_000 :: Division.rest_by k 10_000 :: Bigint.add e.place 1Z :: more
+ let[@def] rec in_order (t : tree) (later : t list) : t list = match t with Empty -> later | Leaf e -> line e.best.key e later | Branch (_, a, b) -> in_order a (in_order b later)
+ let rec (lines_join @ total) (l : item option list) (k : t) (m : {m : t | k <= m}) (stop : {s : t | m <= s}) (later : t list) : {o : unit | lines l k stop later === lines l k m (lines l m stop later)} =
+   lines_def l k stop later; lines_def l k m (lines l m stop later); if k < m then lines_join l (k + 1Z) m stop later else ()
+--- a/native/farm_crops/plain_answers.ml
++++ b/native/farm_crops/plain_answers.ml
+@@ -90,7 +90,7 @@
+ let[@def] is_day (l : t list) (time : t) (day : t) : bool = let local = time + number_at l 1Z in day * 86_400Z <= local && local < day * 86_400Z + 86_400Z
+ (* The 13 numbers of a line from place [i] on. *)
+ let[@def] line_is (l : t list) (a : t list) (farm : t) (y : t) (i : t) : bool =
+-  let v (j : t) = number_at a (i + j) in let k = v 2Z in
++  let v (j : t) = number_at a (i + j) in let k = v 2Z - 1Z in
+   v 0Z = farm && v 1Z = y && 1Z <= k && k <= number_at l 3Z && is_of l farm y k && no_stronger l farm y k 1Z
+   && v 3Z = item l k 4Z && v 4Z = item l k 5Z && v 5Z = item l k 6Z && v 6Z = item l k 7Z && v 7Z = item l k 8Z && v 8Z = item l k 9Z
+   && is_day l (item l k 2Z) (v 9Z) && is_day l (item l k 3Z) (v 10Z) && v 11Z = item_part l k y && v 12Z = count_of l farm y 1Z
+--- a/native/farm_crops/unique_laws.ml
++++ b/native/farm_crops/unique_laws.ml
+@@ -45,7 +45,7 @@
+   no_stronger_def l farm y k from; if from < j then none_before l farm y k (from + 1Z) j else ()
+ [@@decreases j - from]
+ let (one_line @ total) (l : t list) (a : t list) (b : t list) (farm : t) (y : t) (i : {i : t | line_is l a farm y i && line_is l b farm y i && alike a b i}) : {u : unit | alike a b (i + 13Z)} =
+-  line_is_def l a farm y i; line_is_def l b farm y i; let j = number_at a (i + 2Z) in let k = number_at b (i + 2Z) in
++  line_is_def l a farm y i; line_is_def l b farm y i; let j = number_at a (i + 2Z) - 1Z in let k = number_at b (i + 2Z) - 1Z in
+   none_before l farm y k 1Z j; none_before l farm y j 1Z k; stronger_def l y j k; stronger_def l y k j;
+   is_day_def l (item l j 2Z) (number_at a (i + 9Z)); is_day_def l (item l k 2Z) (number_at b (i + 9Z)); is_day_def l (item l j 3Z) (number_at a (i + 10Z)); is_day_def l (item l k 3Z) (number_at b (i + 10Z));
+   longer a b 0Z i; longer a b 0Z (i + 1Z); longer a b 0Z (i + 2Z); longer a b 0Z (i + 3Z); longer a b 0Z (i + 4Z); longer a b 0Z (i + 5Z); longer a b 0Z (i + 6Z);

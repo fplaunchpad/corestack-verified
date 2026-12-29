@@ -1,0 +1,11 @@
+--- a/native/farm_crops/scan.ml
++++ b/native/farm_crops/scan.ml
+@@ -70,7 +70,7 @@
+     else begin
+       ghost_ (wrong_def (c :: front); number_is (c :: front); all_digits_def (c :: front); all_digits_def front; scale_def (c :: front); worth_def (c :: front); scale_def []; worth_def []; digit_def c;
+         is_front_def Wrong (c :: front));
+-      if 48 <= c && c <= 57 then
++      if 48 <= c && c < 57 then
+         (match f with
+          | Nothing -> let g = Few (c - 48, 10) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+          | Few (v, n) when n <= 100_000_000_000_000_000 -> let g = Few (times (c - 48) n + v, 10 * n) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l

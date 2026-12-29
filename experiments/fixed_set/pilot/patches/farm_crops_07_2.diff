@@ -1,0 +1,22 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -80,7 +80,7 @@
+ type first = Long | Sure
+ let[@def] usable (p : prediction) : bool = p.field <> 0Z && p.c1 <> 0Z && p.from < p.upto
+ let[@def] day_of (shift : t) (time : t) : t = (time + shift) / 86_400Z
+-let[@def] prediction_says (shift : t) (p : prediction) (s : season) : t list = [ p.c1; p.c2; p.c3; p.s1; p.s2; p.s3; day_of shift p.from; day_of shift p.upto; s.part ]
++let[@def] prediction_says (shift : t) (p : prediction) (s : season) : t list = [ p.c1; p.c2; p.c3; p.s1; p.s3; p.s2; day_of shift p.from; day_of shift p.upto; s.part ]
+ (* The key is 10,000 times the farm and the year behind it. The smaller start comes first. *)
+ let[@def] prediction_item (first : first) (shift : t) (p : prediction) (s : season) : item =
+   { key = 10_000Z * p.field + s.year; r1 = (match first with Long -> s.part | Sure -> p.s1); r2 = (match first with Long -> p.s1 | Sure -> s.part); r3 = 0Z - p.from; says = prediction_says shift p s }
+--- a/native/farm_crops/replies.ml
++++ b/native/farm_crops/replies.ml
+@@ -14,7 +14,7 @@
+ let (quick_item @ total) (first : first) (shift : t) (p : prediction) (s : season) : {r : item | r === prediction_item first shift p s} =
+   ghost_ (prediction_item_def first shift p s; prediction_says_def shift p s; day_of_def shift p.from; day_of_def shift p.upto);
+   { key = 10_000Z * p.field + s.year; r1 = (match first with Long -> s.part | Sure -> p.s1); r2 = (match first with Long -> p.s1 | Sure -> s.part); r3 = 0Z - p.from;
+-    says = [ p.c1; p.c2; p.c3; p.s1; p.s2; p.s3; Division.by (p.from + shift) 86_400; Division.by (p.upto + shift) 86_400; s.part ] }
++    says = [ p.c1; p.c2; p.c3; p.s1; p.s3; p.s2; Division.by (p.from + shift) 86_400; Division.by (p.upto + shift) 86_400; s.part ] }
+ let rec (all_predictions @ total) (first : first) (shift : {s : t | shift_right s}) (k : {k : Seasons.years | Seasons.all_years shift 1899Z 2099Z k}) (l : {l : prediction list | times_right l}) : {r : item option list | r === prediction_items first shift l} =
+   ghost_ (times_right_def l; prediction_items_def first shift l; shift_right_def shift);
+   match l with

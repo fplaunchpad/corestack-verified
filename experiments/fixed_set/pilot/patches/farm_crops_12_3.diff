@@ -1,0 +1,53 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -43,7 +43,7 @@
+   match l with
+   | [] -> 0Z
+   | None :: rest -> with_more rest
+-  | Some a :: rest -> with_more rest + (match entry_of a.key rest 1Z with None -> 0Z | Some e -> if e.many = 1Z then 1Z else 0Z)
++  | Some a :: rest -> with_more rest + (match entry_of a.key rest 1Z with None -> 0Z | Some e -> if e.many = 1Z then 2Z else 0Z)
+ let[@def] rec without_number (cut : bool) (drop : bool) (l : shape list) : t =
+   match l with [] -> 0Z | r :: rest -> without_number cut drop rest + (if drop && r.farm = 0Z && not (cut && r.inside = 0Z) then 1Z else 0Z)
+ 
+--- a/native/farm_crops/first_laws.ml
++++ b/native/farm_crops/first_laws.ml
+@@ -93,7 +93,7 @@
+ let[@def] rec so_far (l : item option list) (k : t) (i : t) (j : t) : t = if i < j then so_far l k i (j - 1Z) + (if has_key l k (j - 1Z) then 1Z else 0Z) else 0Z
+ [@@decreases if i < j then j - i else 0Z]
+ let[@def] rec seconds (l : item option list) (i : t) (j : t) : t =
+-  if j <= size l then seconds l i (j + 1Z) + (match item_at l j with None -> 0Z | Some a -> if so_far l a.key i j = 1Z then 1Z else 0Z) else 0Z
++  if j <= size l then seconds l i (j + 1Z) + (match item_at l j with None -> 0Z | Some a -> if so_far l a.key i j = 1Z then 2Z else 0Z) else 0Z
+ [@@decreases if j <= size l then size l + 1Z - j else 0Z]
+ let rec (so_far_0 @ total) (l : item option list) (k : t) (i : t) (j : t) : {o : unit | 0Z <= so_far l k i j} = so_far_def l k i j; if i < j then so_far_0 l k i (j - 1Z) else ()
+ [@@decreases if i < j then j - i else 0Z]
+@@ -103,7 +103,7 @@
+ (* What it changes when the count begins one place later. *)
+ let rec (seconds_shift @ total) (l : item option list) (i : t) (j : {j : t | i < j}) :
+     {o : unit | seconds l i j = seconds l (i + 1Z) j + (match item_at l i with None -> 0Z | Some a ->
+-        let c = so_far l a.key (i + 1Z) j in let m = how_many l a.key j in (if c = 0Z && 1Z <= m then 1Z else 0Z) - (if c <= 1Z && 2Z <= c + m then 1Z else 0Z))} =
++        let c = so_far l a.key (i + 1Z) j in let m = how_many l a.key j in (if c = 0Z && 1Z <= m then 2Z else 0Z) - (if c <= 1Z && 2Z <= c + m then 2Z else 0Z))} =
+   seconds_def l i j; seconds_def l (i + 1Z) j;
+   (match item_at l i with None -> () | Some a -> how_many_def l a.key j; how_many_0 l a.key (j + 1Z); so_far_0 l a.key (i + 1Z) j; so_far_def l a.key (i + 1Z) (j + 1Z));
+   if j <= size l then begin (match item_at l j with None -> () | Some b -> one_sooner l b.key i j); seconds_shift l i (j + 1Z) end else ()
+--- a/native/farm_crops/picks.ml
++++ b/native/farm_crops/picks.ml
+@@ -72,7 +72,7 @@
+   | Some a :: rest ->
+     let r = fill_all rest (i + 1Z) in
+     ghost_ (fill_is a.key rest (i + 1Z); many_same a.key rest (i + 1Z) 1Z);
+-    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 1Z else 0Z) }
++    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 2Z else 0Z) }
+ let rec (all_marks @ total) (whole : {l : item option list | all_fit l}) (t : {t_ : tree | t_ === fill whole 1Z}) (l : item option list) (i : t) (more : t list) : {r : t list | r === before (marks whole l i) more} =
+   ghost_ (marks_def whole l i; before_def (marks whole l i) more);
+   match l with
+--- a/native/farm_crops/plain_answers.ml
++++ b/native/farm_crops/plain_answers.ml
+@@ -47,7 +47,7 @@
+ (* The records of the farm of [k] before place [j]. A farm with more than one record has one second record. *)
+ let[@def] rec earlier (l : t list) (k : t) (j : t) : t = if j <= 1Z then 0Z else earlier l k (j - 1Z) + (if is_left l (j - 1Z) && record l (j - 1Z) 1Z = record l k 1Z then 1Z else 0Z)
+ [@@decreases if j <= 1Z then 0Z else j]
+-let[@def] rec second_records (l : t list) (k : t) : t = if number_at l 3Z < k then 0Z else second_records l (k + 1Z) + (if is_left l k && earlier l k k = 1Z then 1Z else 0Z)
++let[@def] rec second_records (l : t list) (k : t) : t = if number_at l 3Z < k then 0Z else second_records l (k + 1Z) + (if is_left l k && earlier l k k = 1Z then 2Z else 0Z)
+ [@@decreases let n = number_at l 3Z in if k <= n then n + 1Z - k else 0Z]
+ let[@def] rec blanks (l : t list) (k : t) : t = if number_at l 3Z < k then 0Z else blanks l (k + 1Z) + (if is_blank l k && not (is_cut_off l k) then 1Z else 0Z)
+ [@@decreases let n = number_at l 3Z in if k <= n then n + 1Z - k else 0Z]

@@ -1,0 +1,52 @@
+--- a/native/indices/indices_handover.ml
++++ b/native/indices/indices_handover.ml
+@@ -60,21 +60,21 @@
+ 
+ (* The MAI of a window has the level of the exact quotient. *)
+ let (mai_level_of @ total) (i : fit) (s : {s : Drought_spec.season | is_season i s}) (k : window) :
+-    {u : unit | (let n : int = Iarray.length i.crop in
++    {u : unit | (let n : int = Iarray.length i.cells in
+       let j : int = i.year - i.first_water in
+-      let e : int = water i.et i.et i.pet j (window_day i.year (19 + k)) i.crop n in
+-      let p : int = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.crop n in
++      let e : int = water i.et i.et i.pet j (window_day i.year (19 + k)) i.cells n in
++      let p : int = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.cells n in
+       Drought_spec.mai_level (Drought_spec.at s.mai 100_000 k)
+       = (if p = 0 then 0 else if 2 * e <= p then 2 else if 4 * e <= 3 * p then 1 else 0))} =
+   is_season_def i s; filled_def i Mai s.mai 22; at i Mai s.mai 22 k; right_def i Mai k (item s.mai k); sizes i;
+   let j = i.year - i.first_water in
+-  let n = Iarray.length i.crop in
++  let n = Iarray.length i.cells in
+   let q = item s.mai k in
+-  is_mai_def i.et i.pet i.year j (19 + k) i.crop q;
++  is_mai_def i.et i.pet i.year j (19 + k) i.cells q;
+   window_day_def i.year (19 + k); leap_day_def i.year; week_start_def (leap_day i.year) (19 + k);
+-  Indices_laws.water_small i.et i.pet j (window_day i.year (19 + k)) i.crop n;
+-  let e = water i.et i.et i.pet j (window_day i.year (19 + k)) i.crop n in
+-  let p = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.crop n in
++  Indices_laws.water_small i.et i.pet j (window_day i.year (19 + k)) i.cells n;
++  let e = water i.et i.et i.pet j (window_day i.year (19 + k)) i.cells n in
++  let p = water i.pet i.et i.pet j (window_day i.year (19 + k)) i.cells n in
+   is_moisture_def e p q;
+   Drought_spec.at_def s.mai 100_000 k; item_def s.mai k; Drought_spec.mai_level_def q;
+   if p = 0 then Drought_spec.mai_level_def (-1) else begin
+--- a/native/indices/indices_season.ml
++++ b/native/indices/indices_season.ml
+@@ -80,7 +80,7 @@
+   | Rain -> is_rain i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+   | Normal -> is_normal i.rain i.first_rain i.cells (19 + k) (i.year - i.first_rain) q
+   | Vci -> is_vci (view_of i k) i.ndvi i.ndwi i.crop q
+-  | Mai -> is_mai i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop q
++  | Mai -> is_mai i.et i.pet i.year (i.year - i.first_water) (19 + k) i.cells q
+   | Spi -> q = as_spi (verdict_in i k)
+ 
+ (* The first [n] numbers of an array. *)
+@@ -192,7 +192,7 @@
+ 
+ let (mai_in @ total) (i : fit) (k : window) : {q : int | right i Mai k q} =
+   ghost_ (sizes i);
+-  let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
++  let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.cells in ghost_ (right_def i Mai k q); q
+ 
+ let (side_in @ total) (i : fit) (k : window) : {v : verdict | v === verdict_in i k} =
+   ghost_ (sizes i; verdict_in_def i k);

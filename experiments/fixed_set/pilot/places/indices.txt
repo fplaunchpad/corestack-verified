@@ -1,0 +1,373 @@
+# kind | file | line | text at that line | what the mistake would be there
+# order: indices_spec.ml indices_season.ml
+# Definition: indices_spec.ml and the parts "What is good input" and "What the season has" of indices_season.ml. The side of an SPI is of native/gamma, and what the drought stage makes of the numbers is of native/drought.
+# Not a place: `larger` and `smaller`, where equal values give the same; the definitions good_span, within, value, between, covered, mean_under and dry of the files of the code and the laws; and the constant -1,000,000 as the mark of a missing value, for kinds 1 and 2.
+1|indices_spec.ml|12|0 <= i|image 0 is not there
+1|indices_spec.ml|12|i < Iarray.length m|an image behind the last is asked for
+1|indices_spec.ml|15|0 <= p|pixel 0 is not there
+1|indices_spec.ml|15|p < Iarray.length row|a pixel behind the last is asked for
+1|indices_spec.ml|22|a < 0|a sum of 0 counts as missing
+1|indices_spec.ml|22|b < 0|an addend of 0 counts as missing
+1|indices_spec.ml|33|w <= 9|week 9 starts by the later formula
+1|indices_spec.ml|33|w <= 52|week 52 starts as week 53
+1|indices_spec.ml|39|a < b|an overlap without days gives 0 all the same
+1|indices_spec.ml|46|0 <= x|reflectance 0 is missing
+1|indices_spec.ml|46|x <= 16_000|reflectance 16,000 is missing
+1|indices_spec.ml|50|0 < n + b|two bands of 0 are divided
+1|indices_spec.ml|55|0 <= q|the state word 0 is not clear
+1|indices_spec.ml|55|q < 65_535|the word for no data is looked at
+1|indices_spec.ml|75|-10_000 <= v|the lowest index is missing
+1|indices_spec.ml|75|v <= 10_000|the highest index is missing
+1|indices_spec.ml|79|4 <= overlap|an image with 4 days does not count
+1|indices_spec.ml|84|15 < k|the composite before the first is looked at
+1|indices_spec.ml|101|0 < n|the year before the first counts for the lowest
+1|indices_spec.ml|106|0 < n|the year before the first counts for the highest
+1|indices_spec.ml|111|0 < n|the year before the first is counted
+1|indices_spec.ml|121|r.least <= years|as many years as asked for do not do
+1|indices_spec.ml|121|a < b|a range without width gives a condition
+1|indices_spec.ml|133|0Z < s.den|a sum over 0 is sound
+1|indices_spec.ml|140|<= of_int 10_000|a mean that is a whole number is given one lower
+1|indices_spec.ml|141|< (of_int q|the next whole number may be given one lower
+1|indices_spec.ml|153|0 < n|a pixel before the first is added
+1|indices_spec.ml|161|0 < n|a pixel before the first is counted
+1|indices_spec.ml|177|0 <= v|no evapotranspiration is missing
+1|indices_spec.ml|177|v <= 32_700|the highest value is missing
+1|indices_spec.ml|184|0 < n|a day before the first is added
+1|indices_spec.ml|195|0 <= over_days et|a pixel without actual evapotranspiration does not count
+1|indices_spec.ml|195|0 < over_days pet|a pixel without potential evapotranspiration counts
+1|indices_spec.ml|199|0 < n|a pixel before the first is added
+1|indices_spec.ml|204|p <= 0|no water at all is divided
+1|indices_spec.ml|205|10 * p < e|exactly 1000% goes the way of more
+1|indices_spec.ml|216|0 <= v|a day without rain is missing
+1|indices_spec.ml|216|v <= 2_000_000|the highest rain is missing
+1|indices_spec.ml|220|0 < n|a day before the first is added
+1|indices_spec.ml|225|0 < n|a pixel before the first is added
+1|indices_spec.ml|237|0 < n|a year before the first is added
+1|indices_spec.ml|240|0 < n|one factor more
+1|indices_spec.ml|244|s < 0|a week without rain is missing
+1|indices_spec.ml|244|k <= 0|a watershed without pixels is divided
+1|indices_spec.ml|256|0 < n|a year before the first is counted
+1|indices_spec.ml|256|0 < fallen|a year without rain counts as wet
+1|indices_spec.ml|261|0 < n|a year before the first is looked at for the most
+1|indices_spec.ml|265|0 < n|a year before the first is looked at for the fewest
+1|indices_spec.ml|268|b <= 0|a year without rain is the driest wet year
+1|indices_spec.ml|273|0 < Iarray.length cells|a watershed without pixels has an SPI
+1|indices_spec.ml|273|0 <= fallen|a window without rain has no SPI
+1|indices_spec.ml|273|0 <= past|past years without any rain have no SPI
+1|indices_spec.ml|274|3 <= wet|three wet years do not do
+1|indices_spec.ml|275|fewest x first cells s season <|wet years all the same have an SPI
+1|indices_spec.ml|290|0 < fallen|a window without rain takes the bounds of G
+1|indices_spec.ml|291|< 66_807_201 * season|H equal to the lower number is low
+1|indices_spec.ml|292|66_807_202 * season <=|H equal to the upper number is open
+1|indices_season.ml|23|a <= x|the lowest value of a range of the input is refused
+1|indices_season.ml|23|x <= b|the highest value of a range of the input is refused
+1|indices_season.ml|27|0 < n|an image before the first is asked for
+1|indices_season.ml|28|n <= Iarray.length m|the last image is refused
+1|indices_season.ml|38|0 < n|a number before the first is asked for
+1|indices_season.ml|38|n <= Iarray.length x|the last number is refused
+1|indices_season.ml|56|0 < i.green_pixels|a record without pixels is taken
+1|indices_season.ml|56|0 < i.rain_cells|a record without rain cells is taken
+1|indices_season.ml|57|<= 100_000|a cropland of 100,000 pixels is refused
+1|indices_season.ml|61|1 <= i.least|a least number of years of 1 is refused
+1|indices_season.ml|88|0 < n|a number before the first has to be right
+2|indices_spec.ml|27|4 = 0|a leap year every 5 years
+2|indices_spec.ml|27|100 <> 0|no leap year when divisible by 101
+2|indices_spec.ml|27|400 = 0|a leap year when divisible by 401
+2|indices_spec.ml|33|w <= 9|10 weeks by the first formula
+2|indices_spec.ml|33|7 * (w - 1)|weeks of 8 days up to week 9
+2|indices_spec.ml|33|w - 1|weeks counted from 2
+2|indices_spec.ml|33|+ 1 else|week 1 starts on day 2
+2|indices_spec.ml|33|w <= 52|week 53 by the second formula
+2|indices_spec.ml|33|64 + l|week 10 starts on 6 March
+2|indices_spec.ml|33|7 * (w - 10)|weeks of 8 days from week 10 on
+2|indices_spec.ml|33|w - 10|week 11 starts on 5 March
+2|indices_spec.ml|33|366 + l|week 53 starts on 2 January
+2|indices_spec.ml|37|8 * k|composites start every 9 days
+2|indices_spec.ml|37|+ 1)|composites start a day later
+2|indices_spec.ml|38|8 * k|composites end every 9 days
+2|indices_spec.ml|38|+ 9)|composites have 9 days
+2|indices_spec.ml|38|s + 4|a window of 5 weeks for the overlap
+2|indices_spec.ml|42|23 * j|24 composites a year
+2|indices_spec.ml|42|k - 15|the first composite is 16
+2|indices_spec.ml|46|16_000|reflectance up to 16,001
+2|indices_spec.ml|50|10_000 * (n - b)|an index of 10,001 at most
+2|indices_spec.ml|55|65_535|the word for no data is looked at
+2|indices_spec.ml|56|q 4 = 0|the cloud state is taken by 5
+2|indices_spec.ml|56|q 4 = 3|the cloud state is taken by 5 for 3
+2|indices_spec.ml|56|= 3|state 4 for 3
+2|indices_spec.ml|57|q 4) 2|the shadow bit is behind 5
+2|indices_spec.ml|57|2 = 0|the shadow bit is taken by 3
+2|indices_spec.ml|58|1024|the cloud bit is behind 1025
+2|indices_spec.ml|58|2 = 0|the cloud bit is taken by 3
+2|indices_spec.ml|75|-10_000|an index of -10,001 is a value
+2|indices_spec.ml|75|v <= 10_000|an index of 10,001 is a value
+2|indices_spec.ml|79|4 <= |an image needs 5 days
+2|indices_spec.ml|80|p = 1|2 for a clear pixel
+2|indices_spec.ml|84|15 < k|the first composite is 16
+2|indices_spec.ml|92|38|composite 38 is looked at among the clear
+2|indices_spec.ml|93|38|composite 38 is looked at among all
+2|indices_spec.ml|97|38|composite 38 decides whether a year counts
+2|indices_spec.ml|122|larger 0|a condition is at least 1
+2|indices_spec.ml|140|10_000|a mean in 10,001 parts from below
+2|indices_spec.ml|141|10_000|a mean in 10,001 parts from above
+2|indices_spec.ml|141|of_int 1)|a mean may be given one lower
+2|indices_spec.ml|177|32_700|32,701 is a value
+2|indices_spec.ml|180|d - 1|a composite starts a day later
+2|indices_spec.ml|180|) 8|composites of 9 days
+2|indices_spec.ml|195|d p 28 &&|29 days of ET are needed
+2|indices_spec.ml|195|d p 28 then|29 days of PET are needed
+2|indices_spec.ml|195|28 else|29 days are added
+2|indices_spec.ml|205|10 * p|the cut is at 1100%
+2|indices_spec.ml|205|100_000|a cut value of 1000.01%
+2|indices_spec.ml|206|10_000|a share in 10,001 parts
+2|indices_spec.ml|216|2_000_000|rain of 2,000,001 is a value
+2|indices_spec.ml|220|366 * j|367 images a year
+2|indices_spec.ml|220|d - 1|the day after
+2|indices_spec.ml|247|cells 1 w|rain of two weeks
+2|indices_spec.ml|250|cells 1 w|normal of two weeks
+2|indices_spec.ml|256|cells 4 s|five weeks decide whether a year is wet
+2|indices_spec.ml|261|cells 4 s|five weeks for the wettest year
+2|indices_spec.ml|267|cells 4 s|five weeks for the driest wet year
+2|indices_spec.ml|273|fallen x first cells 4|five weeks have to be there in the season
+2|indices_spec.ml|273|past x first cells 4|five weeks have to be there in the past
+2|indices_spec.ml|274|3 <=|four wet years are needed
+2|indices_spec.ml|279|1_000_000_000|a dry year gives a billionth more
+2|indices_spec.ml|290|cells 4 s|five weeks decide whether there is rain
+2|indices_spec.ml|291|66_807_201|the lower number one higher
+2|indices_spec.ml|292|66_807_202|the upper number one higher
+2|indices_spec.ml|298|-1_501|-1.502 for low
+2|indices_spec.ml|298|-1_500|-1.501 for not low
+2|indices_season.ml|42|+ 1)|two years more
+2|indices_season.ml|45|1900 i.year|years from 1901 on
+2|indices_season.ml|45|2100|years up to 2101
+2|indices_season.ml|45|1900 i.first_green|images of 1900 are refused
+2|indices_season.ml|45|1900 i.first_water|evapotranspiration of 1900 is refused
+2|indices_season.ml|46|1900|rain of 1900 is refused
+2|indices_season.ml|46|i.year - 1|two past years are needed
+2|indices_season.ml|49|i.ndvi 23|24 images a year of the NDVI
+2|indices_season.ml|49|i.ndwi 23|24 images a year of the NDWI
+2|indices_season.ml|50|23|24 images a year of the clear pixels
+2|indices_season.ml|51|i.et 23|24 images a year of ET
+2|indices_season.ml|51|i.pet 23|24 images a year of PET
+2|indices_season.ml|52|366|367 images a year of rain
+2|indices_season.ml|57|100_000|100,001 pixels of cropland are taken
+2|indices_season.ml|57|i.green_pixels - 1|the last pixel is refused
+2|indices_season.ml|58|between 1|two pixels are needed
+2|indices_season.ml|58|100_000|100,001 pixels of the watershed are taken
+2|indices_season.ml|58|i.rain_cells - 1|the last rain cell is refused
+2|indices_season.ml|61|1 <= |two years are needed at least
+2|indices_season.ml|61|(-1)|an onset that is missing is refused
+2|indices_season.ml|61|24|an onset of 25 is taken
+2|indices_season.ml|62|(-1) i.sown|a sown area that is missing is refused
+2|indices_season.ml|62|(-1) i.usual|a usual area that is missing is refused
+2|indices_season.ml|69|19 + k|window 0 starts in week 20 for the VCI
+2|indices_season.ml|73|19 + k|window 0 starts in week 20 for the SPI
+2|indices_season.ml|80|19 + k|week 0 is week 20 for the rain
+2|indices_season.ml|81|19 + k|week 0 is week 20 for the normal
+2|indices_season.ml|83|19 + k|window 0 starts in week 20 for the MAI
+2|indices_season.ml|95|s.rain 25|26 weeks of rain
+2|indices_season.ml|95|s.normal 25|26 weeks of normal
+2|indices_season.ml|96|s.vci 22|23 windows of VCI
+2|indices_season.ml|96|s.mai 22|23 windows of MAI
+2|indices_season.ml|96|s.spi 22|23 windows of SPI
+3|indices_spec.ml|15|-1_000_000|a pixel of an empty image is 0
+3|indices_spec.ml|16|-1_000_000|an image that is not there has 0
+3|indices_spec.ml|22|-1 else|a sum with a missing value is 0
+3|indices_spec.ml|51|-1_000_000|an index that cannot be formed is 0
+3|indices_spec.ml|75|-1_000_000|an index out of range is 0
+3|indices_spec.ml|86|-1_000_000|an image that does not count gives 0
+3|indices_spec.ml|87|-1_000_000|no image at all gives 0
+3|indices_spec.ml|123|bottom = 0|a missing condition is 0 of 1
+3|indices_spec.ml|156|then s|a pixel without a condition adds 0 and counts
+3|indices_spec.ml|163|then 0|a pixel without a condition is counted
+3|indices_spec.ml|171|q = -1|a cropland without conditions has a VCI of 0
+3|indices_spec.ml|177|else -1|a code of the evapotranspiration is 0
+3|indices_spec.ml|204|q = -1|no water gives an MAI of 0
+3|indices_spec.ml|216|else -1|a rain value out of range is 0
+3|indices_spec.ml|244|q = -1|a missing sum gives 0
+3|indices_spec.ml|298|-1_000_000|a missing SPI is 0
+4|indices_spec.ml|22|a < 0|a missing value is passed over in a sum
+4|indices_spec.ml|93|highest r x false|a year without a clear image is missing
+4|indices_spec.ml|97|r.cloudy_years|a year without a clear image never counts
+4|indices_spec.ml|101|1_000_000)|a year that does not count makes the lowest missing
+4|indices_spec.ml|106|-1_000_000)|a year that does not count makes the highest missing
+4|indices_spec.ml|121|v <> -1_000_000|a season without a value is taken with the lowest
+4|indices_spec.ml|146|a.bottom = 0 then b|a missing first index makes the pixel missing
+4|indices_spec.ml|146|b.bottom = 0 then a|a missing second index makes the pixel missing
+4|indices_spec.ml|156|a.bottom = 0 then s|a missing pixel makes the VCI missing
+4|indices_spec.ml|195|0 <= over_days et|a pixel with a missing day of ET makes the MAI missing
+4|indices_spec.ml|244|s < 0|a missing sum is taken as it is
+4|indices_spec.ml|256|0 < fallen|a missing past year counts as wet
+4|indices_spec.ml|268|b <= 0 then a|a missing past year is the driest
+4|indices_spec.ml|273|0 <= fallen x|a window with a missing day has an SPI
+4|indices_spec.ml|273|0 <= past x|a past year with a missing day is passed over
+4|indices_season.ml|31|Iarray.length row = 0|an image that is missing is refused
+5|indices_spec.ml|84|15 < k|the first composite is left out
+5|indices_spec.ml|92|38|the last composite is left out among the clear
+5|indices_spec.ml|93|38|the last composite is left out among all
+5|indices_spec.ml|97|38|the last composite does not decide whether a year counts
+5|indices_spec.ml|101|0 < n|the first year is left out of the lowest
+5|indices_spec.ml|106|0 < n|the first year is left out of the highest
+5|indices_spec.ml|111|0 < n|the first year is not counted
+5|indices_spec.ml|119|r.season + 1|the season is left out of the lowest
+5|indices_spec.ml|120|r.season + 1|the season is left out of the highest
+5|indices_spec.ml|121|r.season + 1|the season is not counted
+5|indices_spec.ml|153|0 < n|the first pixel of the cropland is left out
+5|indices_spec.ml|161|0 < n|the first pixel of the cropland is not counted
+5|indices_spec.ml|171|crop n)|the last pixel of the cropland is left out
+5|indices_spec.ml|184|0 < n|the first day of a window is left out
+5|indices_spec.ml|195|d p 28 &&|the last day of ET may be missing
+5|indices_spec.ml|195|d p 28 then|the last day of PET is not looked at
+5|indices_spec.ml|195|28 else|the last day of a window is left out
+5|indices_spec.ml|199|0 < n|the first pixel is left out of the water
+5|indices_spec.ml|210|crop n) (water|the last pixel is left out of ET
+5|indices_spec.ml|210|crop n) q|the last pixel is left out of PET
+5|indices_spec.ml|220|0 < n|the first day of rain is left out
+5|indices_spec.ml|225|0 < n|the first pixel is left out of the rain
+5|indices_spec.ml|233|b - a|the last day of rain is left out
+5|indices_spec.ml|233|Iarray.length cells|the last pixel is left out of the rain
+5|indices_spec.ml|237|0 < n|the first year is left out of the normal
+5|indices_spec.ml|250|1 w season)|the last year is left out of the normal
+5|indices_spec.ml|256|0 < n|the first year is not looked at for wet years
+5|indices_spec.ml|261|0 < n|the first year is left out for the wettest
+5|indices_spec.ml|265|0 < n|the first year is left out for the driest
+5|indices_season.ml|27|0 < n|the first image is not looked at
+5|indices_season.ml|38|0 < n|the first number is not looked at
+5|indices_season.ml|42|sized m size (Iarray.length m)|the last image is not looked at
+5|indices_season.ml|57|(Iarray.length i.crop)|the last pixel of the cropland is not looked at
+5|indices_season.ml|58|(Iarray.length i.cells) 100|the last pixel of the watershed is not counted
+5|indices_season.ml|88|0 < n|the first number of a series is free
+5|indices_season.ml|95|s.rain 25|the last week of rain is free
+5|indices_season.ml|95|s.normal 25|the last week of the normal is free
+5|indices_season.ml|96|s.vci 22|the last window of the VCI is free
+5|indices_season.ml|96|s.mai 22|the last window of the MAI is free
+5|indices_season.ml|96|s.spi 22|the last window of the SPI is free
+6|indices_spec.ml|42|k - 15|the images are read one composite late
+6|indices_spec.ml|79|r.first + j|the leap day of the year after
+6|indices_spec.ml|79|r.window|the window one week later
+6|indices_spec.ml|80|j k) p|the clear pixels of the next composite
+6|indices_spec.ml|86|j (k - 1) p then|the next composite has to count
+6|indices_spec.ml|86|j (k - 1)) p|the values of the next composite
+6|indices_spec.ml|101|(n - 1) p then|the next year has to count for the lowest
+6|indices_spec.ml|101|x (n - 1) p else|the value of the next year for the lowest
+6|indices_spec.ml|106|(n - 1) p then|the next year has to count for the highest
+6|indices_spec.ml|106|x (n - 1) p else|the value of the next year for the highest
+6|indices_spec.ml|111|(n - 1) p then|the next year is counted
+6|indices_spec.ml|118|r.season p|the value of the year before
+6|indices_spec.ml|155|n - 1|the next pixel of the cropland is added
+6|indices_spec.ml|162|n - 1|the next pixel of the cropland is counted
+6|indices_spec.ml|185|d + (n - 1)|the evapotranspiration of the next day
+6|indices_spec.ml|190|s|the window of the moisture one week later
+6|indices_spec.ml|199|crop (n - 1)) else|the next pixel gives the water
+6|indices_spec.ml|220|366 * j|the rain of the year after
+6|indices_spec.ml|220|d - 1|the rain of the next day
+6|indices_spec.ml|225|cells (n - 1)) m|the rain of the next cell
+6|indices_spec.ml|231|first + j|the leap day of the year after at the start
+6|indices_spec.ml|231|w in|the start one week later
+6|indices_spec.ml|232|first + j|the leap day of the year after at the end
+6|indices_spec.ml|237|w (n - 1)) else|the sum of the next year
+6|indices_spec.ml|247|w season|the rain of the next week
+6|indices_spec.ml|250|w season|the normal of the next week
+6|indices_spec.ml|256|s (n - 1) then|the next year decides on wet
+6|indices_spec.ml|261|4 s (n - 1)|the next year for the wettest
+6|indices_spec.ml|267|s (n - 1)|the next year for the driest
+6|indices_spec.ml|273|s season && 0|the window of the year before has to be there
+6|indices_spec.ml|290|s season|the rain of the year before decides
+6|indices_season.ml|30|m j|the next image is measured
+6|indices_season.ml|38|n - 1)) b|the next number is looked at
+6|indices_season.ml|69|i.year - i.first_green|the VCI of the year before
+6|indices_season.ml|69|19 + k|the VCI of the window one week later
+6|indices_season.ml|73|19 + k|the SPI of the window one week later
+6|indices_season.ml|73|i.year - i.first_rain|the SPI of the year before
+6|indices_season.ml|80|19 + k|the rain of the week after
+6|indices_season.ml|80|i.year - i.first_rain|the rain of the year before
+6|indices_season.ml|81|19 + k|the normal of the week after
+6|indices_season.ml|81|i.year - i.first_rain|the normal without the last year
+6|indices_season.ml|83|i.year - i.first_water|the MAI of the year before
+6|indices_season.ml|83|19 + k|the MAI of the window one week later
+6|indices_season.ml|88|a (n - 1)) &&|the number of the next place
+7|indices_spec.ml|50|10_000 * (n - b)|the two bands are exchanged
+7|indices_spec.ml|80|j k|year and composite are exchanged
+7|indices_spec.ml|122|v - a|value and lowest are exchanged
+7|indices_spec.ml|129|of_int a.top * of_int b.bottom <=|the higher of the two conditions
+7|indices_spec.ml|149|condition r ndvi p|the two indices are exchanged
+7|indices_spec.ml|155|ndvi ndwi|the two indices are exchanged in the sum
+7|indices_spec.ml|195|et j d p 28 && 0 < over_days pet|ET and PET are exchanged for whether a pixel counts
+7|indices_spec.ml|206|(10_000 * e)) p|ET and PET are exchanged in the share
+7|indices_spec.ml|210|water et et pet|the sum of PET over that of ET
+7|indices_spec.ml|233|a (b - a)|start and length of a week are exchanged
+7|indices_spec.ml|244|s k q|sum and number are exchanged
+7|indices_spec.ml|247|1 w|number of weeks and week are exchanged in the rain
+7|indices_spec.ml|250|1 w|number of weeks and week are exchanged in the normal
+7|indices_spec.ml|256|4 s|number of weeks and week are exchanged for wet years
+7|indices_spec.ml|279|dry + times g wet|dry and wet years are exchanged
+7|indices_spec.ml|291|then high|the lower bound decides on low
+7|indices_spec.ml|292|then low|the upper bound decides on not low
+7|indices_season.ml|49|i.ndvi 23|NDVI and NDWI are exchanged in the check
+7|indices_season.ml|51|i.et 23|ET and PET are exchanged in the check
+7|indices_season.ml|57|i.crop 0 (i.green_pixels|cropland and cells are exchanged in the check
+7|indices_season.ml|69|i.first_green; season|first year and season are exchanged
+7|indices_season.ml|80|i.first_rain i.cells|the first year of the rain is that of the green
+7|indices_season.ml|82|i.ndvi i.ndwi|NDVI and NDWI are exchanged for the VCI
+7|indices_season.ml|83|i.et i.pet|ET and PET are exchanged for the MAI
+7|indices_season.ml|94|s.sown = i.sown|sown and usual area are exchanged
+7|indices_season.ml|95|i Rain s.rain|rain and normal are exchanged
+7|indices_season.ml|96|i Vci s.vci|VCI and MAI are exchanged
+8|indices_spec.ml|50|Nearest|an index is rounded down
+8|indices_spec.ml|140|<= of_int 10_000|the VCI is rounded up
+8|indices_spec.ml|206|Down|the MAI is rounded down
+8|indices_spec.ml|244|Nearest|rain is rounded down
+9|indices_spec.ml|50|10_000|an index in thousandths
+9|indices_spec.ml|75|10_000 <= v|the range of an index in thousandths
+9|indices_spec.ml|140|10_000|the VCI in tenths of a percent
+9|indices_spec.ml|177|32_700|the evapotranspiration in whole millimetres
+9|indices_spec.ml|180|) 8|each day has its own composite
+9|indices_spec.ml|205|10 * p|the cut is at 100%
+9|indices_spec.ml|206|10_000|the MAI in tenths of a percent
+9|indices_spec.ml|216|2_000_000|the highest rain in tenths of a millimetre
+9|indices_spec.ml|279|1_000_000_000|H in millionths
+9|indices_spec.ml|291|66_807_201|the lower number in millionths
+9|indices_spec.ml|298|-1_501|the SPI in hundredths
+10|indices_spec.ml|129|<=|of two equal conditions the second is taken
+10|indices_spec.ml|268|b < a|of two equal driest years the last is taken
+11|indices_spec.ml|79|r.first + j|the leap day of the season for every year
+11|indices_spec.ml|86|used r only_clear|all images of a year for its value
+11|indices_spec.ml|92|true|the highest of all images and not of the clear ones
+11|indices_spec.ml|97|true|a year counts when any image has a value
+11|indices_spec.ml|119|r.season + 1|the lowest over the past years only
+11|indices_spec.ml|120|r.season + 1|the highest over the past years only
+11|indices_spec.ml|121|years r x p (r.season + 1)|all years are counted and not those that count
+11|indices_spec.ml|171|k q|the mean over all pixels and not over those with a condition
+11|indices_spec.ml|195|0 <= over_days et|a pixel with missing ET is in the sum of PET
+11|indices_spec.ml|195|then over_days x j d p 28|the whole sum of the year
+11|indices_spec.ml|210|crop n) q|PET of all pixels
+11|indices_spec.ml|247|Iarray.length cells|the sum over the pixels and not their mean
+11|indices_spec.ml|250|past x first cells 1 w season|the season is in the normal
+11|indices_spec.ml|250|season) q|the normal is divided by one year more
+11|indices_spec.ml|256|4 s|a year is wet by its week and not by its window
+11|indices_spec.ml|274|wet x first cells s season|all past years are counted for the three
+11|indices_spec.ml|290|4 s season|the first week decides whether there is rain
+11|indices_spec.ml|291|season - w|all past years count as dry
+11|indices_spec.ml|291|66_807_201 * season|H over the wet years only
+11|indices_season.ml|49|i.green_pixels && has_images i.ndwi|the NDVI has the size of the rain grid
+11|indices_season.ml|52|i.rain_cells|the rain has the size of the green images
+11|indices_season.ml|69|i.first_green; season|the VCI from the first year of the water
+11|indices_season.ml|80|i.first_rain i.cells|the rain over the cropland
+11|indices_season.ml|81|i.first_rain i.cells|the normal over the cropland
+11|indices_season.ml|82|i.crop|the VCI over the watershed
+11|indices_season.ml|83|i.crop|the MAI over the watershed
+12|indices_spec.ml|39|b - a|a composite has its days twice
+12|indices_spec.ml|111|then 1|a year counts twice
+12|indices_spec.ml|136|of_int a.top * s.den|a condition is added twice
+12|indices_spec.ml|163|else 1|a pixel with a condition is counted twice
+12|indices_spec.ml|185|plus (over_days|a day is added twice
+12|indices_spec.ml|199|share_of x|a pixel gives its water twice
+12|indices_spec.ml|220|plus (days|a day of rain is added twice
+12|indices_spec.ml|225|plus (pixels|a pixel gives its rain twice
+12|indices_spec.ml|237|plus (past|a past year is added twice
+12|indices_spec.ml|240|+ k|a factor counts twice
+12|indices_spec.ml|256|then 1|a wet year counts twice
+12|indices_spec.ml|268|a = 0|two years with the same rain count as one
+12|indices_spec.ml|279|times g wet|a wet year counts twice in H
+12|indices_season.ml|57|all_in i.crop|a pixel twice in the cropland is refused
+12|indices_season.ml|58|all_in i.cells|a cell for two pixels is refused

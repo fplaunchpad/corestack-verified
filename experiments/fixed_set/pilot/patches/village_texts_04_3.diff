@@ -1,0 +1,33 @@
+--- a/native/village_texts/count_laws.ml
++++ b/native/village_texts/count_laws.ml
+@@ -21,7 +21,7 @@
+   | [] -> ()
+   | x :: _ ->
+     line_stands_def l p 2Z 1Z x; key_is l p 2Z 1Z x; field_at l p x.nums 1Z; is_stress_def x; entries_def x; is_stress_in_def l w p; bag_stands_def l (p + 2Z) x.one;
+-    (match x.one with Blank -> is_among_def l w (p + 3Z) (p + 3Z); is_in_def w [] | Full a -> among_is l w (p + 3Z) a)
++    (match x.one with Blank -> is_among_def l w (p + 3Z) (p + 3Z); is_in_def w []; is_in_def w [ m () ] | Full a -> length_up a; among_is l w (p + 3Z) a)
+ let rec (once_is @ total) (l : word list) (w : t) (v : t) (p : t) (xs : {xs : line list | lines_stand l p 2Z 1Z xs}) : {u : unit | once_more l w v p (how_many xs) === is_in v (chosen w xs)} =
+   stress_is l w p xs; once_more_def l w v p (how_many xs); is_in_def v (chosen w xs); match xs with [] -> () | _ :: r -> once_is l w v (behind_line l p 2Z 1Z) r
+ let rec (stresses_are @ total) (l : word list) (w : t) (p : t) (xs : {xs : line list | lines_stand l p 2Z 1Z xs}) : {u : unit | stresses_at l w p (how_many xs) = different (chosen w xs)} =
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -213,7 +213,7 @@
+ (* {1 Section 12}  [12 W] and the patterns, a number, a kind and a list. The answer has the figure for all watersheds, and from 3 on one for each. *)
+ 
+ (* The line at place [p] is of kind 1, and lists the watershed [w]. With [w] = 0 its list does not count. *)
+-let[@def] is_stress_in (l : t option list) (w : t) (p : t) : bool = number_at l (p + 1Z) = 1Z && (w = 0Z || is_among l w (p + 3Z) (behind_bag l (p + 2Z)))
++let[@def] is_stress_in (l : t option list) (w : t) (p : t) : bool = number_at l (p + 1Z) = 1Z && (w = 0Z || (number_at l (p + 2Z) = gone () && w = gone ()) || is_among l w (p + 3Z) (behind_bag l (p + 2Z)))
+ let[@def] rec once_more (l : t option list) (w : t) (x : t) (p : t) (m : t) : bool = 0Z < m && ((number_at l p = x && is_stress_in l w p) || once_more l w x (behind_line l p 2Z 1Z) (m - 1Z))
+ [@@decreases if m < 0Z then 0Z else m]
+ (* Of [m] lines from place [p] on, how many are such and have a number that does not come once more in such a line behind. *)
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -149,7 +149,7 @@
+ (* {1 Section 12, number of stress patterns} *)
+ 
+ let[@def] is_stress (x : line) : bool = field x.nums 1Z = 1Z
+-let[@def] entries (x : line) : t list = match x.one with Blank -> [] | Full l -> l
++let[@def] entries (x : line) : t list = match x.one with Blank -> [ m () ] | Full l -> l
+ (* The numbers of the lines with kind 1; and of those that list the watershed. *)
+ let[@def] rec stresses (l : line list) : t list = match l with [] -> [] | x :: rest -> if is_stress x then key x :: stresses rest else stresses rest
+ let[@def] rec stresses_in (w : t) (l : line list) : t list = match l with [] -> [] | x :: rest -> if is_stress x && is_in w (entries x) then key x :: stresses_in w rest else stresses_in w rest

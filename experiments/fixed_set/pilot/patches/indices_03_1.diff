@@ -1,0 +1,20 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -286,7 +286,7 @@
+     let f = pixel_of r ndvi ndwi (get crop n) in
+     ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+             Size.within_def (total r ndvi ndwi crop n) t.k);
+-    if f.bottom = 0 then tally_of r ndvi ndwi crop (n + 1) t
++    if f.bottom = 0 then tally_of r ndvi ndwi crop (n + 1) { k = t.k + 1; sum = t.sum }
+     else begin
+       ghost_ (Same.value_def (total r ndvi ndwi crop n) t.sum);
+       let u = Same.add t.sum f in
+@@ -389,7 +389,7 @@
+     let f = pixel_of r ndvi ndwi (get crop n) in
+     ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+             Size.within_def (total r ndvi ndwi crop n) t.known);
+-    if f.bottom = 0 then near_of r ndvi ndwi crop (n + 1) t
++    if f.bottom = 0 then near_of r ndvi ndwi crop (n + 1) { known = t.known + 1; low = t.low }
+     else begin
+       let g = divide Down (1_000_000_000 * f.top) f.bottom in
+       ghost_ (rounds_def Down (1_000_000_000 * f.top) f.bottom g; Exact.down_def (1_000_000_000 * f.top) f.bottom g;

@@ -1,0 +1,376 @@
+# kind | file | line | text at that line | what the mistake would be there
+# order: land_spec.ml gap_spec.ml crop_spec.ml question_spec.ml text_spec.ml
+# Definition: these five files. The search for a free square is of the code (squares.ml).
+# Not a place: the constants 0Z and 1Z of a list that is walked down and of a count that ends; the measures of the recursions.
+1|land_spec.ml|24|e.b.x <= x|the west end of an edge is not on it
+1|land_spec.ml|24|x <= most|the east end of an edge is not on it
+1|land_spec.ml|24|e.b.y <= y|the south end of an edge is not on it
+1|land_spec.ml|24|y <= most|the north end of an edge is not on it
+1|land_spec.ml|33|y < e.a.y|an end at the height of the point counts as north
+1|land_spec.ml|33|then (if y < e.b.y|the other end at the height of the point counts as north
+1|land_spec.ml|33|left e x y < 0Z|a point on an edge that goes north is crossed
+1|land_spec.ml|33|else if y < e.b.y|the second end at the height of the point counts as north
+1|land_spec.ml|33|0Z < left|a point on an edge that goes south is crossed
+1|gap_spec.ml|14|p.x; strict = false|a point on the west border of the square is not in it
+1|gap_spec.ml|14|s - p.x; strict = false|a point on the east border of the square is not in it
+1|gap_spec.ml|15|p.y; strict = false|a point on the south border of the square is not in it
+1|gap_spec.ml|15|s - p.y; strict = false|a point on the north border of the square is not in it
+1|crop_spec.ml|15|a.r3 = b.r3|of two equal items the later comes first
+1|crop_spec.ml|55|1970Z < y|the year 1970 is counted back
+1|crop_spec.ml|61|next <= day|1 January is of the year before
+1|crop_spec.ml|68|stop < upto|a period that ends with the crop year is cut
+1|crop_spec.ml|68|from < start|a period that starts with the crop year is cut
+1|crop_spec.ml|73|y < last|a year behind the last is looked at
+1|crop_spec.ml|73|later.part <= here.part|the latest of equal overlaps is taken
+1|crop_spec.ml|81|p.from < p.upto|a period of no length is usable
+1|crop_spec.ml|94|k < stop|a line for the key behind the last
+1|crop_spec.ml|104|<= last|a window that ends on the last day is left out
+1|crop_spec.ml|109|0Z < n|one date more in each window
+1|question_spec.ml|17|n <= 0Z|a count of 0 corners is no question
+1|question_spec.ml|24|n <= 0Z|a count of 0 rings is no question
+1|question_spec.ml|34|n <= 0Z|a count of 0 parts is no question
+1|question_spec.ml|44|n <= 0Z|a count of 0 watersheds is no question
+1|question_spec.ml|56|n <= 0Z|a count of 0 records is no question
+1|question_spec.ml|63|n <= 0Z|a count of 0 predictions is no question
+1|question_spec.ml|96|low <= v|the lowest value of every range is refused
+1|question_spec.ml|96|v <= high|the highest value of every range is refused
+1|question_spec.ml|146|start < stop|a period of no length has a crop year
+1|text_spec.ml|13|0 <= i|the first line has no end
+1|text_spec.ml|13|i < Iarray.length b|a character behind the last is looked at
+1|text_spec.ml|17|0 <= i|the first character is left out
+1|text_spec.ml|17|i < stop|the line feed belongs to the line
+1|text_spec.ml|22|0 <= i|the first line is not there
+1|text_spec.ml|22|i < Iarray.length b|a last line feed starts another line
+1|text_spec.ml|24|i <= e|an empty line ends the text
+1|text_spec.ml|24|e < Iarray.length b|behind the last line there is one more
+1|text_spec.ml|37|48 <= c|the digit 0 is no digit
+1|text_spec.ml|37|c <= 57|the digit 9 is no digit
+1|text_spec.ml|58|v 10Z|the number 10 is written with one character
+1|text_spec.ml|60|v 0Z|the number 0 is written with a minus
+2|gap_spec.ml|17|search (2Z|the square has the side 3 t
+2|gap_spec.ml|17|around (2Z|the square around the point has the side 3 t
+2|crop_spec.ml|20|1Z|an item alone counts as two
+2|crop_spec.ml|21|many = e.many + 1Z } else|an item that comes first counts as two
+2|crop_spec.ml|21|e.many + 1Z }|an item that comes first counts twice
+2|crop_spec.ml|27|i + 1Z|the places are two apart
+2|crop_spec.ml|33|r.inside = 0Z|a record inside is cut off
+2|crop_spec.ml|40|whole 1Z|the places are counted from 2
+2|crop_spec.ml|46|rest 1Z|the places are counted from 2 in the count
+2|crop_spec.ml|46|e.many = 1Z|a farm is counted at its last record but two
+2|crop_spec.ml|52|4Z|a leap year every 5 years
+2|crop_spec.ml|52|100Z|a year that ends with 01 is no leap year
+2|crop_spec.ml|52|400Z|a leap year every 401 years
+2|crop_spec.ml|53|366Z|a leap year has 367 days
+2|crop_spec.ml|53|365Z|a year has 366 days
+2|crop_spec.ml|55|1970Z then|the days are counted from 1971
+2|crop_spec.ml|55|0Z else|1 January 1970 is day 1
+2|crop_spec.ml|58|182Z|1 July of a leap year is 2 July
+2|crop_spec.ml|58|181Z|1 July is 2 July
+2|crop_spec.ml|66|86_400Z|a day has 86,401 seconds
+2|crop_spec.ml|75|1899Z|the crop years start with 1900
+2|crop_spec.ml|75|2099Z|the crop years end with 2100
+2|crop_spec.ml|82|86_400Z|a day of the calendar has 86,401 seconds
+2|crop_spec.ml|86|10_000Z|the key is 10,001 times the farm
+2|crop_spec.ml|91|10_000Z ::|the farm is the key divided by 10,001
+2|crop_spec.ml|91|mod 10_000Z|the year is the rest by 10,001
+2|crop_spec.ml|94|l 1Z|the places are counted from 2 in the lines
+2|crop_spec.ml|97|10_000_000_010_000Z|a key more
+2|crop_spec.ml|102|1900Z (|the calendar starts with 1901
+2|crop_spec.ml|104|364Z <= last|a window has 365 days for its end
+2|crop_spec.ml|104|364Z; cover|a window closes on day 365
+2|crop_spec.ml|104|(s + 364Z)|windows start every 365 days
+2|crop_spec.ml|109|14Z|dates every 15 days
+2|crop_spec.ml|112|26Z|27 dates in a window
+2|question_spec.ml|75|2Z|the section of the points is 3
+2|question_spec.ml|80|3Z|the section of the records is 4
+2|question_spec.ml|83|cut = 1Z)|cut may be 2
+2|question_spec.ml|83|blank = 1Z)|blank may be 2
+2|question_spec.ml|85|4Z|the section of the crop year is 5
+2|question_spec.ml|86|5Z|the section of the crops is 6
+2|question_spec.ml|89|first = 1Z|first may be 2
+2|question_spec.ml|91|6Z|the section of the series is 7
+2|question_spec.ml|97|-180_000_000_000_000_000Z|a longitude one below the lowest is taken
+2|question_spec.ml|97|c.x 180_000_000_000_000_000Z|a longitude one above the highest is taken
+2|question_spec.ml|97|-90_000_000_000_000_000Z|a latitude one below the lowest is taken
+2|question_spec.ml|97|c.y 90_000_000_000_000_000Z|a latitude one above the highest is taken
+2|question_spec.ml|102|_ :: _ :: _ :: _|a ring needs four corners
+2|question_spec.ml|110|0Z|the farm 0 is refused
+2|question_spec.ml|110|1_000_000_000Z|the farm 10^9 + 1 is taken
+2|question_spec.ml|111|0Z|inside may not be 0
+2|question_spec.ml|111|1Z|inside may be 2
+2|question_spec.ml|113|-1_000_000_000_000Z|a time one below the lowest is taken
+2|question_spec.ml|113|r.seen 1_000_000_000_000Z|a time one above the highest is taken
+2|question_spec.ml|113|0Z r.sure|a certainty of 0 is refused
+2|question_spec.ml|113|r.sure 1_000_000_000_000_000_000Z|a certainty one above the highest is taken
+2|question_spec.ml|113|0Z r.area|an area of 0 is refused
+2|question_spec.ml|113|r.area 1_000_000_000_000_000_000Z|an area one above the highest is taken
+2|question_spec.ml|117|-2_208_988_800Z|a second before 1900 is taken
+2|question_spec.ml|117|4_102_444_799Z|the first second of 2100 is taken
+2|question_spec.ml|118|-50_400Z|a shift one below the lowest is taken
+2|question_spec.ml|118|v 50_400Z|a shift one above the highest is taken
+2|question_spec.ml|119|0Z|the farm 0 is refused in a prediction
+2|question_spec.ml|119|1_000_000_000Z|the farm 10^9 + 1 is taken in a prediction
+2|question_spec.ml|121|0Z|the crop 0 is refused
+2|question_spec.ml|121|1_000_000_000Z|the crop 10^9 + 1 is taken
+2|question_spec.ml|123|0Z|a certainty of 0 is refused in a prediction
+2|question_spec.ml|123|1_000_000_000_000_000_000Z|a certainty one above the highest is taken in a prediction
+2|question_spec.ml|125|-25_567Z|the last day of 1899 is taken
+2|question_spec.ml|125|47_481Z|the first day of 2100 is taken
+2|question_spec.ml|130|0Z width|a width of 0 is refused
+2|question_spec.ml|130|1_000_000_000_000Z|a width one above the highest is taken
+2|question_spec.ml|130|21Z|reason 22 for 21
+2|question_spec.ml|130|22Z|reason 23 for 22
+2|question_spec.ml|131|23Z|reason 24 for 23
+2|question_spec.ml|131|24Z|reason 25 for 24
+2|question_spec.ml|131|25Z|reason 26 for 25
+2|question_spec.ml|132|31Z|reason 32 for 31
+2|question_spec.ml|132|32Z|reason 33 for 32
+2|question_spec.ml|132|33Z|reason 34 for 33
+2|question_spec.ml|133|41Z|reason 42 for 41
+2|question_spec.ml|133|42Z|reason 43 for 42
+2|question_spec.ml|135|51Z|reason 52 for 51
+2|question_spec.ml|135|52Z|reason 53 for 52
+2|question_spec.ml|135|53Z|reason 54 for 53
+2|question_spec.ml|135|54Z|reason 55 for 54
+2|question_spec.ml|135|55Z|reason 56 for 55
+2|question_spec.ml|136|61Z|reason 62 for 61
+2|question_spec.ml|145|i 1Z|the marks are counted from 2
+2|question_spec.ml|146|1Z; s.year|2 for a period with a crop year
+2|question_spec.ml|147|0Z (|the keys start with 1
+2|question_spec.ml|151|2Z|3 for no question
+2|question_spec.ml|151|0Z ::|1 in front of an answer
+2|text_spec.ml|13|10 then|a line ends at a character 11
+2|text_spec.ml|24|e + 1|a line starts one character late
+2|text_spec.ml|30|32|the character 33 stands between words
+2|text_spec.ml|30|9|the character 10 stands between words
+2|text_spec.ml|30|13|the character 14 stands between words
+2|text_spec.ml|37|48|the digit 0 is no digit
+2|text_spec.ml|37|57|the character behind 9 is a digit
+2|text_spec.ml|38|48|each digit counts one less
+2|text_spec.ml|40|10Z|numbers are read in base 11
+2|text_spec.ml|44|45|the character 46 is the minus
+2|text_spec.ml|48|1_000_000_000_000_000_000_000_000_000_000Z|a word that is no number stands for 10^30 + 1
+2|text_spec.ml|57|48|each digit is written one higher
+2|text_spec.ml|57|10Z|the last digit is the rest by 11
+2|text_spec.ml|58|v 10Z then|the number 10 is written with one character
+2|text_spec.ml|58|Bigint.div v 10Z|the digits are taken in base 11
+2|text_spec.ml|60|45|the minus is written as 46
+2|text_spec.ml|63|[ 10 ] |a line ends with the character 11
+2|text_spec.ml|63|32|the character 33 between two numbers
+3|crop_spec.ml|12|a = missing ()|a missing first number counts as 0
+3|crop_spec.ml|12|b = missing ()|a missing second number counts as 0
+3|crop_spec.ml|20|None ->|no entry counts as an entry with 0
+3|crop_spec.ml|40|None -> 0Z|a record without an entry has a place 0
+3|crop_spec.ml|48|r.farm = 0Z|a record without a number belongs to the farm 0
+3|crop_spec.ml|81|p.field <> 0Z|a prediction without a farm belongs to the farm 0
+3|crop_spec.ml|81|p.c1 <> 0Z|a prediction without a crop has the crop 0
+3|crop_spec.ml|94|None -> more|a key without a prediction has a line of zeros
+3|question_spec.ml|109|v = missing ()|a missing number is taken as 0
+3|text_spec.ml|9|None -> -1|behind the end there is the character 0
+3|text_spec.ml|44|[] -> None|a minus alone is 0
+3|text_spec.ml|53|None -> not_whole ()|a word that is no number is 0
+4|crop_spec.ml|12|a = missing ()|a missing number comes before every number
+4|crop_spec.ml|12|b = missing ()|a missing second number is before every number
+4|crop_spec.ml|26|entry_of k rest|a record that is left out ends the list
+4|crop_spec.ml|33|drop|a record without a number is always kept
+4|crop_spec.ml|39|marks whole rest|the marks end at a record that is left out
+4|crop_spec.ml|45|with_more rest|the count ends at a record that is left out
+4|crop_spec.ml|81|p.field <> 0Z|a prediction without a farm is usable
+4|crop_spec.ml|81|p.c1 <> 0Z|a prediction without a crop is usable
+4|crop_spec.ml|88|None|a prediction that is not usable ends the list
+4|question_spec.ml|56|_ -> No_shapes|a line with too many numbers is read all the same
+4|question_spec.ml|63|_ -> No_predictions|a line with too many numbers is read all the same
+4|question_spec.ml|109|v = missing ()|a missing number is refused
+4|question_spec.ml|113|right_or_missing (-|a missing time is refused
+4|question_spec.ml|113|right_or_missing 0Z r.sure|a missing certainty is refused
+4|question_spec.ml|113|right_or_missing 0Z r.area|a missing area is refused
+4|question_spec.ml|123|right_or_missing|a missing certainty is refused in a prediction
+4|question_spec.ml|130|22Z|no watershed is no reason to refuse
+4|question_spec.ml|151|None -> [ 2Z ]|a line that is no question gets no line
+4|text_spec.ml|53|None -> not_whole ()|a word that is no number is passed over
+5|land_spec.ml|14|{ a = from; b = first }|the last corner is not joined to the first
+5|land_spec.ml|15|c :: rest -> path c c rest|the first corner is left out
+5|land_spec.ml|25|e :: rest|the first edge of a ring is not looked at for the border
+5|land_spec.ml|26|r :: rest|the first ring of a part is not looked at for the border
+5|land_spec.ml|27|p :: rest|the first part is not looked at for the border
+5|land_spec.ml|36|e :: rest|the first edge is not looked at for the crossings
+5|land_spec.ml|38|r :: rest|the first ring of a part is not looked at
+5|land_spec.ml|39|p :: rest|the first part is not looked at
+5|land_spec.ml|43|o :: rest|the first watershed is not looked at
+5|gap_spec.ml|7|r :: rest|the edges of the first ring are left out
+5|gap_spec.ml|8|p :: rest|the edges of the first part are left out
+5|gap_spec.ml|9|o :: rest|the edges of the first watershed are left out
+5|crop_spec.ml|27|Some a :: rest|the first record is left out
+5|crop_spec.ml|46|Some a :: rest|the first record is left out of the count
+5|crop_spec.ml|48|r :: rest|the first record is left out of those without a number
+5|crop_spec.ml|73|y < last|the last crop year is not looked at
+5|crop_spec.ml|75|1899Z|the first crop year is not looked at
+5|crop_spec.ml|88|p :: rest|the first prediction is left out
+5|crop_spec.ml|94|k < stop|the last key has no line
+5|crop_spec.ml|104|<= last|the last window is left out
+5|crop_spec.ml|109|0Z < n|the first date of a window is left out
+5|crop_spec.ml|112|w.closes|the last date is left out
+5|question_spec.ml|98|c :: rest|the first corner is not checked
+5|question_spec.ml|99|r :: rest|the first ring is not checked
+5|question_spec.ml|100|p :: rest|the first part is not checked
+5|question_spec.ml|101|o :: rest|the first watershed is not checked
+5|question_spec.ml|103|r :: rest|the first ring may have few corners
+5|question_spec.ml|105|p :: rest|the first part may be empty
+5|question_spec.ml|107|o :: rest|the first watershed may be empty
+5|question_spec.ml|110|r :: rest|the farm of the first record is not checked
+5|question_spec.ml|111|r :: rest|inside of the first record is not checked
+5|question_spec.ml|114|r :: rest|the values of the first record are not checked
+5|question_spec.ml|119|p :: rest|the farm of the first prediction is not checked
+5|question_spec.ml|120|p :: rest|the times of the first prediction are not checked
+5|question_spec.ml|122|p :: rest|the crops of the first prediction are not checked
+5|question_spec.ml|124|p :: rest|the certainties of the first prediction are not checked
+5|question_spec.ml|140|c :: rest|the first point has no answer
+5|question_spec.ml|141|w :: rest|the first window is not given out
+5|question_spec.ml|147|0Z (|the first key has no line
+5|text_spec.ml|17|i < stop|the last character of a line is left out
+5|text_spec.ml|22|i < Iarray.length b|a line of one character at the end is left out
+5|text_spec.ml|24|e < Iarray.length b|the last line is left out
+5|text_spec.ml|40|c :: later|the first digit is left out
+5|text_spec.ml|53|w :: later|the first word is left out
+5|text_spec.ml|58|last_digit v :: rest else|the first digit is not written
+5|text_spec.ml|63|written v [ 10 ]|the last number is not written
+5|text_spec.ml|68|t :: later|the first line has no answer
+6|crop_spec.ml|27|i + 1Z|the place of the record before
+6|crop_spec.ml|40|e.place = i|the mark is at the next record
+6|crop_spec.ml|46|entry_of a.key rest|the count looks at the next record
+6|crop_spec.ml|55|first_day (y - 1Z)|the days of the year itself and not of the one before
+6|crop_spec.ml|55|days_in y|the days of the year after when counting back
+6|crop_spec.ml|58|first_day y|1 July of the year after
+6|crop_spec.ml|61|y + 1Z|the year of a day one late
+6|crop_spec.ml|68|shift y in|the crop year starts a year early
+6|crop_spec.ml|68|y + 1Z|the crop year ends a year late
+6|crop_spec.ml|73|y + 1Z|the next year is passed over
+6|crop_spec.ml|82|time + shift|the day after
+6|crop_spec.ml|86|s.year|the year after in the key
+6|crop_spec.ml|91|e.place|the place after in a line
+6|crop_spec.ml|94|k + 1Z|the next key is passed over
+6|crop_spec.ml|104|opens = s|a window opens a day late
+6|crop_spec.ml|104|cover = calendar_year s|the calendar year of the day after
+6|crop_spec.ml|109|day :: steps|each date a day late
+6|question_spec.ml|19|x :: y|a corner is read one number late
+6|question_spec.ml|27|k :: rest|the count of corners is read one number late
+6|question_spec.ml|58|farm :: inside|a record is read one number late
+6|question_spec.ml|65|field :: from|a prediction is read one number late
+6|text_spec.ml|9|i with|the character behind
+6|text_spec.ml|24|e + 1|a line starts one character early
+6|text_spec.ml|57|Some d -> d|the digit before
+7|land_spec.ml|20|(e.b.x - e.a.x) * (y - e.a.y)|x and y are exchanged in the cross product
+7|land_spec.ml|21|if q < p then q else p|the larger is taken as the smaller
+7|land_spec.ml|22|if p < q then q else p|the smaller is taken as the larger
+7|land_spec.ml|24|least e.a.x e.b.x <= x|the ends of an edge are exchanged
+7|land_spec.ml|24|e x y = 0Z|x and y of the point are exchanged for the border
+7|land_spec.ml|33|left e x y < 0Z|x and y of the point are exchanged for an edge that goes south
+7|land_spec.ml|33|0Z < left e x y|x and y of the point are exchanged for an edge that goes north
+7|land_spec.ml|43|on_shed o x y|x and y of the point are exchanged for the border of a watershed
+7|land_spec.ml|43|in_shed o x y|x and y of the point are exchanged for a watershed
+7|gap_spec.ml|14|r = p.x|x and y of the point are exchanged in the square
+7|gap_spec.ml|21|p.x p.y|x and y are exchanged for the land
+7|crop_spec.ml|12|b < a|the smaller number comes first
+7|crop_spec.ml|15|larger a.r1 b.r1|the two items are exchanged for the first number
+7|crop_spec.ml|15|larger a.r2 b.r2|the two items are exchanged for the second number
+7|crop_spec.ml|15|larger a.r3 b.r3|the two items are exchanged for the third number
+7|crop_spec.ml|21|goes_first a e.best|the two items are exchanged
+7|crop_spec.ml|33|r1 = r.seen; r2 = r.sure|time and certainty are exchanged
+7|crop_spec.ml|33|r2 = r.sure; r3 = r.area|certainty and area are exchanged
+7|crop_spec.ml|52|y mod 4Z|year and 4 are exchanged
+7|crop_spec.ml|55|first_day (y - 1Z) + days_in (y - 1Z)|forward and back are exchanged
+7|crop_spec.ml|68|stop else upto|end of the period and of the crop year are exchanged
+7|crop_spec.ml|68|start else from|start of the period and of the crop year are exchanged
+7|crop_spec.ml|83|p.c1; p.c2|first and second crop are exchanged
+7|crop_spec.ml|83|p.c2; p.c3|second and third crop are exchanged
+7|crop_spec.ml|83|p.s1; p.s2|first and second certainty are exchanged
+7|crop_spec.ml|83|p.s2; p.s3|second and third certainty are exchanged
+7|crop_spec.ml|83|p.from; day_of|first and last day are exchanged
+7|crop_spec.ml|86|s.part|overlap and certainty are exchanged
+7|crop_spec.ml|86|p.s1|certainty and overlap are exchanged for the first choice
+7|crop_spec.ml|88|p.from p.upto|start and end are exchanged for the crop year
+7|crop_spec.ml|91|k / 10_000Z :: k mod 10_000Z|farm and year are exchanged in a line
+7|crop_spec.ml|104|opens = s|opening and closing day are exchanged
+7|question_spec.ml|19|{ x; y }|x and y are exchanged in a corner
+7|question_spec.ml|58|seen :: sure|time and certainty are exchanged when read
+7|question_spec.ml|58|sure :: area|certainty and area are exchanged when read
+7|question_spec.ml|65|from :: upto|start and end are exchanged when read
+7|question_spec.ml|65|c1 :: c2|two crops are exchanged when read
+7|question_spec.ml|65|s1 :: s2|two certainties are exchanged when read
+7|question_spec.ml|82|cut :: blank|cut and blank are exchanged
+7|question_spec.ml|83|blank = 0Z, r|drop and one are exchanged
+7|question_spec.ml|85|start, stop|start and end are exchanged
+7|question_spec.ml|89|Long else Sure|long and sure are exchanged
+7|question_spec.ml|91|first, last|first and last day are exchanged
+7|question_spec.ml|97|c.x 180|x and y are exchanged for the range
+7|question_spec.ml|141|w.opens :: w.closes|first and last day of a window are exchanged
+7|question_spec.ml|145|shape_items cut drop|cut and drop are exchanged for the items
+7|question_spec.ml|145|with_more i; without|the two counts are exchanged
+7|question_spec.ml|145|without_number cut drop|cut and drop are exchanged for the count
+7|question_spec.ml|146|shift start stop|start and end are exchanged for the crop year
+7|question_spec.ml|146|s.year; s.part|year and overlap are exchanged
+7|text_spec.ml|6|c :: append later b|the two texts are exchanged
+7|text_spec.ml|40|Bigint.mul 10Z v|number and digit are exchanged
+8|crop_spec.ml|82|/ 86_400Z|a day begins with the noon before
+8|crop_spec.ml|91|/ 10_000Z|the farm is rounded up
+8|text_spec.ml|58|Bigint.div v 10Z|a digit is rounded to the nearest
+9|gap_spec.ml|17|around (2Z * t)|the width is taken as half the side
+9|crop_spec.ml|66|86_400Z|a day is a day and not 86,400 seconds
+9|crop_spec.ml|66|- shift|the shift is in hours
+9|crop_spec.ml|68|stop else upto|the overlap is in days
+9|crop_spec.ml|82|time + shift|the shift is in hours for the day
+9|crop_spec.ml|82|86_400Z|the day is of 86,400,000 milliseconds
+9|crop_spec.ml|86|10_000Z|the key is 1,000 times the farm
+9|crop_spec.ml|104|364Z <= last|a window is in weeks
+9|crop_spec.ml|109|14Z|dates are in weeks
+9|question_spec.ml|97|180_000_000_000_000_000Z && |the range of the longitude is in 10^-14 degrees
+9|question_spec.ml|113|1_000_000_000_000Z &&|times are in milliseconds
+9|question_spec.ml|113|r.sure 1_000|a certainty is in 10^15
+9|question_spec.ml|113|r.area 1_000|an area is in 10^15
+9|question_spec.ml|117|4_102_444_799Z|times are in milliseconds in a prediction
+9|question_spec.ml|118|50_400Z|a shift is in minutes
+9|question_spec.ml|123|1_000_000_000_000_000_000Z|a certainty is in 10^15 in a prediction
+9|question_spec.ml|125|47_481Z|days are in seconds
+9|question_spec.ml|130|1_000_000_000_000Z|the width is in 10^-12 degrees
+10|land_spec.ml|33|y < e.a.y|of two ends at one height the first is north
+10|land_spec.ml|33|y < e.b.y then false|of two ends at one height the second is north
+10|crop_spec.ml|15|a.r3 = b.r3|of two equal records the last is taken
+10|crop_spec.ml|73|later.part <= here.part|of two equal overlaps the latest is taken
+11|land_spec.ml|25|on_edge e x y|a point on the line of an edge is on the edge
+11|land_spec.ml|38|differ (odd_crossed|a point in one of the rings is in the part
+11|land_spec.ml|39|in_part p x y|a watershed is one part
+11|gap_spec.ml|17|land_edges l|the edges of the first watershed alone
+11|gap_spec.ml|21|on_land l|the land without the borders
+11|crop_spec.ml|27|a.key = k|an entry over all keys
+11|crop_spec.ml|40|a.key whole|the entry of the rest of the list alone
+11|crop_spec.ml|46|rest 1Z|the whole list and not the rest
+11|crop_spec.ml|46|e.many = 1Z|every farm with more records is counted at each of them
+11|crop_spec.ml|48|drop && r.farm = 0Z|all records without a number, cut or not
+11|crop_spec.ml|53|is_leap y|every year has 365 days
+11|crop_spec.ml|75|2099Z|the crop years up to 1999
+11|crop_spec.ml|83|s.part|the length of the period
+11|crop_spec.ml|86|10_000Z * p.field + s.year|all years of a farm are one key
+11|crop_spec.ml|86|s.year|the calendar year of the start
+11|crop_spec.ml|88|usable p|all predictions
+11|crop_spec.ml|91|e.many|all predictions of the farm
+11|crop_spec.ml|94|entry_of k l|the entry over the first predictions
+11|crop_spec.ml|102|first_day 1900Z|the year from 1900 without leap years
+11|crop_spec.ml|107|reached w.closes rest|the first window alone
+11|question_spec.ml|130|match l with|the first reason of the points
+11|question_spec.ml|145|marks i i|the marks within the rest
+11|question_spec.ml|147|prediction_items first shift l|the predictions of the first farm
+11|question_spec.ml|148|reached first w|the last day of the series
+12|crop_spec.ml|20|many = 1Z|the first item counts twice
+12|crop_spec.ml|21|many = e.many + 1Z } else|an item that comes first is not counted
+12|crop_spec.ml|21|best = e.best; many = e.many + 1Z|an item that comes later is not counted
+12|crop_spec.ml|46|e.many = 1Z|a farm with three records counts twice
+12|crop_spec.ml|46|then 1Z|a farm with more records counts twice
+12|crop_spec.ml|48|then 1Z|a record without a number counts twice
+12|crop_spec.ml|58|182Z|29 February counts twice
+12|crop_spec.ml|68|upto) - |the overlap counts the last second twice
+12|crop_spec.ml|104|(s + 364Z) last|the last day of a window is not the first of the next
+12|crop_spec.ml|106|1Z + |a window counts twice
+12|crop_spec.ml|112|26Z|the date between two windows is given twice
+12|question_spec.ml|141|w.opens :: w.closes|each window is given out twice
+12|text_spec.ml|53|[] -> numbers_of later|two blanks one behind the other are a word
+12|text_spec.ml|63|32 :: line_of|two blanks between two numbers

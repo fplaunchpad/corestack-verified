@@ -1,0 +1,416 @@
+# kind | file | line | text at that line | what the mistake would be there
+# order: keyed.ml tables.ml figures.ml results.ml format.ml
+# Definition: keyed.ml (better, best), tables.ml, figures.ml, results.ml, format.ml, in the order of the build.
+# Not a place: [Fill.every] over results and over what is read (results.ml 85 to 118, format.ml 57 to 142), as a line left out there leaves an answer open and gives no other rule;
+# numbers that are only names (status, fate, column, line, the 0 for no region, the -1 for missing).
+1|keyed.ml|19|0 <= score (n - 1)|a score of exactly 0 has no score
+1|tables.ml|66|low <= x|every range leaves out its low end
+1|tables.ml|66|x <= high|every range leaves out its high end
+1|tables.ml|71|within 0 1_000_000 a.slack|slack 0 is refused
+1|tables.ml|71|within 0 1_000_000 a.slack|slack 1,000,000 is refused
+1|tables.ml|71|within 0 1 a.parts|parts 0 is refused
+1|tables.ml|71|within 0 1 a.parts|parts 1 is refused
+1|tables.ml|71|within 0 2 a.carry|carry 0 is refused
+1|tables.ml|71|within 0 2 a.carry|carry 2 is refused
+1|tables.ml|72|within 1900 2200 a.first_year|first year 1900 is refused
+1|tables.ml|72|within 1900 2200 a.first_year|first year 2200 is refused
+1|tables.ml|72|within 1900 2200 a.last_year|last year 1900 is refused
+1|tables.ml|72|within 1900 2200 a.last_year|last year 2200 is refused
+1|tables.ml|73|a.first_year <= a.last_year|one year alone is refused
+1|tables.ml|73|+ 1 <= 100|100 years are refused
+1|tables.ml|74|within 0 2 a.unknown|unknown 0 is refused
+1|tables.ml|74|within 0 2 a.unknown|unknown 2 is refused
+1|tables.ml|74|within 0 1 a.shared|shared 0 is refused
+1|tables.ml|74|within 0 1 a.shared|shared 1 is refused
+1|tables.ml|74|within 0 1 a.have|have 0 is refused
+1|tables.ml|74|within 0 1 a.have|have 1 is refused
+1|tables.ml|74|within 0 1_000_000 a.least|least 0 is refused
+1|tables.ml|74|within 0 1_000_000 a.least|least 1,000,000 is refused
+1|tables.ml|75|within 1 1_000 a.unit|unit 1 is refused
+1|tables.ml|75|within 1 1_000 a.unit|unit 1,000 is refused
+1|tables.ml|75|within 0 1 a.noarea|noarea 0 is refused
+1|tables.ml|75|within 0 1 a.noarea|noarea 1 is refused
+1|tables.ml|75|within 0 1 a.keep|keep 0 is refused
+1|tables.ml|75|within 0 1 a.keep|keep 1 is refused
+1|tables.ml|77|within 1 most v|an area of 1 is refused
+1|tables.ml|77|within 1 most v|the largest area is refused
+1|tables.ml|81|within 1 10_000|one watershed is refused
+1|tables.ml|81|within 1 10_000|10,000 watersheds are refused
+1|tables.ml|82|area_right 1_000_000_000|a watershed of 10^9 m2 is refused
+1|tables.ml|86|<= 10_000|10,000 villages are refused
+1|tables.ml|86|area_right 1_000_000_000|a village of 10^9 m2 is refused
+1|tables.ml|89|x <= y|a part that is all people is refused
+1|tables.ml|92|within 0 villages|a row without a village is refused
+1|tables.ml|92|within 0 villages|a row of the last village is refused
+1|tables.ml|93|missing_or 0 10_000_000 r.r_people|a row with 0 people is refused
+1|tables.ml|93|missing_or 0 10_000_000 r.r_people|a row with 10^7 people is refused
+1|tables.ml|93|missing_or 0 10_000_000 r.r_literate|a row with 0 literate is refused
+1|tables.ml|93|missing_or 0 10_000_000 r.r_literate|a row with 10^7 literate is refused
+1|tables.ml|94|missing_or 0 10_000_000 r.r_sc|a row with 0 SC is refused
+1|tables.ml|94|missing_or 0 10_000_000 r.r_sc|a row with 10^7 SC is refused
+1|tables.ml|94|missing_or 0 10_000_000 r.r_st|a row with 0 ST is refused
+1|tables.ml|94|missing_or 0 10_000_000 r.r_st|a row with 10^7 ST is refused
+1|tables.ml|96|r.r_sc + r.r_st <= r.r_people|SC and ST that are all people are refused
+1|tables.ml|111|<= 10_000_000|a village of 10^7 people in its rows is refused
+1|tables.ml|115|<= 100_000|100,000 rows are refused
+1|tables.ml|123|within 1 (Iarray.length t.watersheds)|an overlap of watershed 1 is refused
+1|tables.ml|123|within 1 (Iarray.length t.watersheds)|an overlap of the last watershed is refused
+1|tables.ml|123|within 1 (Iarray.length t.villages)|an overlap of village 1 is refused
+1|tables.ml|123|within 1 (Iarray.length t.villages)|an overlap of the last village is refused
+1|tables.ml|124|1 <= o.o_area|an overlap of 1 m2 is refused
+1|tables.ml|124|o.o_area <= item t.watersheds|an overlap with all of a watershed is refused
+1|tables.ml|124|o.o_area <= item t.villages|an overlap with all of a village is refused
+1|tables.ml|132|<= area + t.a.slack|overlaps that add up to the area and slack are refused
+1|tables.ml|136|<= 1_000_000|1,000,000 overlaps are refused
+1|tables.ml|143|within 1 ones|a pair with number 1 on the left is refused
+1|tables.ml|143|within 1 ones|a pair with the last number on the left is refused
+1|tables.ml|143|within 1 twos|a pair with number 1 on the right is refused
+1|tables.ml|143|within 1 twos|a pair with the last number on the right is refused
+1|tables.ml|146|<= 1_000_000|1,000,000 pairs are refused
+1|tables.ml|149|within 0 watersheds|a work without a watershed is refused
+1|tables.ml|149|within 0 watersheds|a work of the last watershed is refused
+1|tables.ml|149|missing_or 1900 2200|a work of 1900 is refused
+1|tables.ml|149|missing_or 1900 2200|a work of 2200 is refused
+1|tables.ml|149|within 0 7|category 0 is refused
+1|tables.ml|149|within 0 7|category 7 is refused
+1|tables.ml|153|<= 1_000_000|1,000,000 works are refused
+1|tables.ml|160|<= 100_000|100,000 bodies are refused
+1|tables.ml|160|area_right 10_000_000_000|a body of 10^10 m2 is refused
+1|tables.ml|165|missing_or 0 10_000_000_000 p.spread|a spread of 0 is refused
+1|tables.ml|165|missing_or 0 10_000_000_000 p.spread|a spread of 10^10 is refused
+1|tables.ml|165|missing_or 0 1_000_000_000 p.capacity|a capacity of 0 is refused
+1|tables.ml|165|missing_or 0 1_000_000_000 p.capacity|a capacity of 10^9 is refused
+1|tables.ml|165|missing_or 0 1_000_000 p.depth|a depth of 0 is refused
+1|tables.ml|165|missing_or 0 1_000_000 p.depth|a depth of 1,000,000 is refused
+1|tables.ml|169|<= 100_000|100,000 points are refused
+1|figures.ml|55|0 <= count t 0 village|a village with 0 people takes no part
+1|figures.ml|55|0 <= count t 1 village|a village with 0 literate takes no part
+1|figures.ml|55|0 <= count t 2 village|a village with 0 SC takes no part
+1|figures.ml|55|0 <= count t 3 village|a village with 0 ST takes no part
+1|figures.ml|119|work_year t i < t.a.first_year|the first year is another year
+1|figures.ml|119|t.a.last_year < work_year t i|the last year is another year
+1|figures.ml|146|1 <= p.capacity|a capacity of 1 gives no area
+1|figures.ml|146|1 <= p.depth|a depth of 1 gives no area
+1|figures.ml|147|1 <= floor|an area of 1 from the capacity is none
+1|figures.ml|152|1 <= p.spread|a spread of 1 is none
+1|results.ml|93|r.total < least|a watershed with just [least] works is low
+1|format.ml|24|0 <= k|a table at place 0 is none
+1|format.ml|24|k < Iarray.length w|a length at the last place is not read
+1|format.ml|24|0 <= item w k|an empty table is malformed
+1|format.ml|24|item w k < Iarray.length w - k|a table of numbers that ends the words is malformed
+1|format.ml|24|times width (item w k) < Iarray.length w - k|a table that ends the words is malformed
+1|format.ml|153|1_000_000_000_000 <|10^12 words are too long
+2|tables.ml|71|1_000_000 a.slack|slack up to 1,000,001
+2|tables.ml|71|within 0 1 a.parts|parts up to 2
+2|tables.ml|71|within 0 2 a.carry|carry up to 3
+2|tables.ml|72|1900 2200 a.first_year|first year from 1901
+2|tables.ml|72|1900 2200 a.first_year|first year up to 2201
+2|tables.ml|72|1900 2200 a.last_year|last year from 1901
+2|tables.ml|72|1900 2200 a.last_year|last year up to 2201
+2|tables.ml|73|+ 1 <= 100|the span of the years is counted with + 2
+2|tables.ml|73|<= 100|up to 101 years
+2|tables.ml|74|within 0 2 a.unknown|unknown up to 3
+2|tables.ml|74|within 0 1 a.shared|shared up to 2
+2|tables.ml|74|within 0 1 a.have|have up to 2
+2|tables.ml|74|1_000_000 a.least|least up to 1,000,001
+2|tables.ml|75|within 1 1_000|unit from 2
+2|tables.ml|75|within 1 1_000|unit up to 1,001
+2|tables.ml|75|within 0 1 a.noarea|noarea up to 2
+2|tables.ml|75|within 0 1 a.keep|keep up to 2
+2|tables.ml|77|within 1 most|areas from 2
+2|tables.ml|81|within 1 10_000|from 2 watersheds
+2|tables.ml|81|within 1 10_000|up to 10,001 watersheds
+2|tables.ml|82|1_000_000_000|a watershed up to 1,000,000,001 m2
+2|tables.ml|86|<= 10_000|up to 10,001 villages
+2|tables.ml|86|1_000_000_000|a village up to 1,000,000,001 m2
+2|tables.ml|93|10_000_000 r.r_people|people of a row up to 10,000,001
+2|tables.ml|93|10_000_000 r.r_literate|literate of a row up to 10,000,001
+2|tables.ml|94|10_000_000 r.r_sc|SC of a row up to 10,000,001
+2|tables.ml|94|10_000_000 r.r_st|ST of a row up to 10,000,001
+2|tables.ml|111|10_000_000|people of a village up to 10,000,001
+2|tables.ml|115|100_000|up to 100,001 rows
+2|tables.ml|123|within 1 (Iarray.length t.watersheds)|overlaps from watershed 2
+2|tables.ml|123|within 1 (Iarray.length t.villages)|overlaps from village 2
+2|tables.ml|124|1 <= o.o_area|overlaps from 2 m2
+2|tables.ml|136|1_000_000|up to 1,000,001 overlaps
+2|tables.ml|143|within 1 ones|pairs from 2 on the left
+2|tables.ml|143|within 1 twos|pairs from 2 on the right
+2|tables.ml|146|1_000_000|up to 1,000,001 pairs
+2|tables.ml|149|1900 2200|a work from 1901
+2|tables.ml|149|1900 2200|a work up to 2201
+2|tables.ml|149|within 0 7|categories up to 8
+2|tables.ml|153|1_000_000|up to 1,000,001 works
+2|tables.ml|160|100_000 &&|up to 100,001 bodies
+2|tables.ml|160|10_000_000_000|a body up to 10,000,000,001 m2
+2|tables.ml|165|10_000_000_000 p.spread|a spread up to 10,000,000,001
+2|tables.ml|165|1_000_000_000 p.capacity|a capacity up to 1,000,000,001
+2|tables.ml|165|1_000_000 p.depth|a depth up to 1,000,001
+2|tables.ml|169|100_000|up to 100,001 points
+2|figures.ml|15|Per_ten_thousand|a share of 10,001
+2|figures.ml|61|100 * count|101 parts of a person, by area
+2|figures.ml|62|100 * count|101 parts of a person, whole villages
+2|figures.ml|63|100 * count|101 parts of a person, home
+2|figures.ml|85|100 * count|the rest of 101 parts of a person
+2|figures.ml|127|then 7|an unknown category counts as 6
+2|figures.ml|146|1 <= p.capacity|a capacity from 2
+2|figures.ml|146|1 <= p.depth|a depth from 2
+2|figures.ml|147|1 <= floor|an area from the capacity from 2
+2|figures.ml|147|1_000|1,001 mm in a metre
+2|figures.ml|152|1 <= p.spread|a spread from 2
+2|results.ml|60|8|9 categories a year for the year
+2|results.ml|61|8|9 categories a year for the category
+2|results.ml|63|+ 1|one year more
+2|results.ml|77|8 * (n - 1)|9 places a year in the sum of a category
+2|results.ml|84|8 * years|9 places a year
+2|results.ml|87|= 8|9 shares
+2|format.ml|29|then 12|13 arguments
+2|format.ml|153|1_000_000_000_000|up to 1,000,000,000,001 words
+3|keyed.ml|19|0 <= score (n - 1)|a line without a score has the score 0
+3|tables.ml|89|x = -1|a part that is missing is 0
+3|tables.ml|89|y = -1|people that are missing are 0
+3|tables.ml|96|r.r_people = -1|SC and ST are held against 0 missing people
+3|tables.ml|96|r.r_sc = -1|missing SC is 0 beside ST
+3|tables.ml|96|r.r_st = -1|missing ST is 0 beside SC
+3|tables.ml|100|= -1 then 1 else 0|a missing count of a row adds 0
+3|tables.ml|108|= 0|a village without a row has 0 of all
+3|figures.ml|15|(-1)|a share that cannot be told is 0
+3|figures.ml|45|then -1|a village without a full row has 0 of all
+3|figures.ml|50|count t 0 village = -1|SC and ST together without people is a number
+3|figures.ml|50|count t 2 village = -1|missing SC is 0 in the sum of both
+3|figures.ml|50|count t 3 village = -1|missing ST is 0 in the sum of both
+3|figures.ml|55|0 <= count t 0 village|a village with missing people takes part with 0
+3|figures.ml|55|0 <= count t 1 village|a village with missing literate takes part with 0
+3|figures.ml|55|0 <= count t 2 village|a village with missing SC takes part with 0
+3|figures.ml|55|0 <= count t 3 village|a village with missing ST takes part with 0
+3|figures.ml|78|then -1|a watershed without a village that takes part has 0 people
+3|figures.ml|85|count t 0 village = -1 then -1|the rest of a village without people is 0
+3|figures.ml|118|= -1 then 0|a work without a year is of the year 0, another year
+3|figures.ml|125|then -1|without a layer of works each number is 0
+3|figures.ml|148|else -1|without capacity or depth the area is 0
+3|figures.ml|161|t.a.noarea = 1|a point without an area has the area 0 for both arguments
+3|results.ml|66|then -1|without a layer each cell is 0
+3|results.ml|81|then q = -1|without a layer each share is that of 0
+3|results.ml|86|then -1|without a layer the total is 0
+3|results.ml|93|r.total = -1 then -1|without a layer a watershed is low as with 0 works
+4|keyed.ml|19|0 <= score (n - 1)|one line without a score leaves no best line
+4|tables.ml|67|x = -1|a missing value is refused everywhere
+4|tables.ml|89|x = -1|a missing part is refused
+4|tables.ml|89|y = -1|a part beside missing people is refused
+4|tables.ml|93|missing_or 0 10_000_000 r.r_people|missing people are refused
+4|tables.ml|93|missing_or 0 10_000_000 r.r_literate|missing literate are refused
+4|tables.ml|94|missing_or 0 10_000_000 r.r_sc|missing SC are refused
+4|tables.ml|94|missing_or 0 10_000_000 r.r_st|missing ST are refused
+4|tables.ml|96|r.r_people = -1|SC and ST beside missing people are refused
+4|tables.ml|96|r.r_sc = -1|missing SC beside ST is refused
+4|tables.ml|96|r.r_st = -1|missing ST beside SC is refused
+4|tables.ml|108|0 < By_key.sum (row_village t) ((row_gap t) c)|the sum of the known rows, although one is missing
+4|tables.ml|149|missing_or 1900 2200|a work without a year is refused
+4|tables.ml|165|missing_or 0 10_000_000_000 p.spread|a point without a spread is refused
+4|tables.ml|165|missing_or 0 1_000_000_000 p.capacity|a point without a capacity is refused
+4|tables.ml|165|missing_or 0 1_000_000 p.depth|a point without a depth is refused
+4|figures.ml|50|count t 0 village = -1|SC and ST together without asking for the people
+4|figures.ml|50|count t 2 village = -1|ST alone stands for both
+4|figures.ml|50|count t 3 village = -1|SC alone stands for both
+4|figures.ml|55|0 <= count t 0 village|a village without people is not passed over
+4|figures.ml|55|0 <= count t 1 village|a village without literate is not passed over
+4|figures.ml|55|0 <= count t 2 village|a village without SC is not passed over
+4|figures.ml|55|0 <= count t 3 village|a village without ST is not passed over
+4|figures.ml|78|= 0 then -1|one village without figures leaves the watershed without
+4|figures.ml|152|else from_capacity|a point without a spread has no area
+4|figures.ml|169|point_area t i = -1|a point without an area does not ask for one body alone
+5|tables.ml|82|0 (Iarray.length t.watersheds)|the last watershed is not checked
+5|tables.ml|82|0 (Iarray.length t.watersheds)|the first watershed is not checked
+5|tables.ml|86|0 (Iarray.length t.villages)|the last village is not checked
+5|tables.ml|86|0 (Iarray.length t.villages)|the first village is not checked
+5|tables.ml|108|village n = 0|the last row does not count as a row
+5|tables.ml|108|((row_gap t) c) village n|a gap in the last row is not seen
+5|tables.ml|109|village n|the last row is not added
+5|tables.ml|116|0 (Iarray.length t.rows)|the last row is not checked
+5|tables.ml|116|0 (Iarray.length t.rows)|the first row is not checked
+5|tables.ml|117|0 (Iarray.length t.villages)|the people of the last village are not checked
+5|tables.ml|117|0 (Iarray.length t.villages)|the people of the first village are not checked
+5|tables.ml|129|(Iarray.length t.overlaps)|the last overlap is not in the overlaps of its village
+5|tables.ml|137|0 (Iarray.length t.overlaps)|the last overlap is not checked
+5|tables.ml|137|0 (Iarray.length t.overlaps)|the first overlap is not checked
+5|tables.ml|138|0 (Iarray.length t.villages)|the overlaps of the last village are not checked
+5|tables.ml|138|0 (Iarray.length t.villages)|the overlaps of the first village are not checked
+5|tables.ml|146|0 (Iarray.length l)|the last pair is not checked
+5|tables.ml|146|0 (Iarray.length l)|the first pair is not checked
+5|tables.ml|154|0 (Iarray.length t.works)|the last work is not checked
+5|tables.ml|154|0 (Iarray.length t.works)|the first work is not checked
+5|tables.ml|160|0 (Iarray.length t.bodies)|the last body is not checked
+5|tables.ml|160|0 (Iarray.length t.bodies)|the first body is not checked
+5|tables.ml|169|0 (Iarray.length t.points)|the last point is not checked
+5|tables.ml|169|0 (Iarray.length t.points)|the first point is not checked
+5|figures.ml|24|(Iarray.length t.overlaps)|the last overlap cannot be the main village
+5|figures.ml|28|(Iarray.length t.overlaps)|the last overlap cannot be the home
+5|figures.ml|36|(Iarray.length t.overlaps)|the last overlap does not cover
+5|figures.ml|42|(Iarray.length t.rows)|the last row cannot stand for the village
+5|figures.ml|75|(Iarray.length t.overlaps)|the last overlap is no gap
+5|figures.ml|78|(Iarray.length t.overlaps)|the last overlap does not bring people that are known
+5|figures.ml|79|(Iarray.length t.overlaps)|the people of the last overlap are not added
+5|figures.ml|82|(Iarray.length t.overlaps)|what the last overlap got is not taken from the rest
+5|figures.ml|94|Iarray.length t.works|the last work is in no watershed
+5|figures.ml|94|Iarray.length t.work_villages|the last pair of a work and a village is not counted
+5|figures.ml|102|(Iarray.length t.work_villages)|the last pair cannot be the lowest village
+5|figures.ml|125|(Iarray.length t.works)|the last work is in none of the five numbers
+5|figures.ml|136|0 < n|the first link is not counted
+5|figures.ml|142|(Iarray.length l)|the last pair of a body is not counted
+5|figures.ml|169|(Iarray.length t.near)|the last pair is not seen when the bodies near are counted
+5|figures.ml|171|(Iarray.length t.near)|the last pair cannot be chosen
+5|figures.ml|178|(Iarray.length t.points)|the last point cannot be kept
+5|results.ml|63|+ 1|the last year has no column
+5|results.ml|73|0 < n|the first cell is not in the total
+5|results.ml|77|0 < n|the first year is not in the sum of a category
+5|results.ml|81|over_years cells c years|the last year is not in the share of a category
+5|results.ml|86|(8 * years t)|the last cell is not in the total
+6|tables.ml|111|(i + 1)|the people of the village before are checked
+6|tables.ml|124|(o.o_watershed - 1)|the area of the watershed after
+6|tables.ml|124|(o.o_village - 1)|the area of the village after
+6|tables.ml|125|(overlap_watershed t (i - 1)) (overlap_village t (i - 1))|the order is asked against the line two before
+6|tables.ml|132|(i + 1)|the overlaps of the village before are checked
+6|tables.ml|143|(pair_one l (i - 1)) (pair_two l (i - 1))|the order is asked against the pair two before
+6|figures.ml|61|(village - 1)|the area of the village after divides
+6|figures.ml|98|- 1|the work after the one of the pair
+6|figures.ml|102|(i + 1)|the lowest village of the work before
+6|figures.ml|110|- 1|the lowest village of the work after
+6|figures.ml|132|= year|a work counts in the year after its own
+6|figures.ml|161|(body - 1)|the area of the body after, for a point without an area
+6|figures.ml|162|(body - 1)|the area of the body after
+6|figures.ml|165|- 1|the area of the point after
+6|figures.ml|169|(i + 1)|the bodies near the point before are counted
+6|figures.ml|171|(i + 1)|the bodies near the point before are chosen from
+6|figures.ml|178|+ 1|a body keeps the number before its point
+6|results.ml|45|(i + 1)|the main village of the watershed before
+6|results.ml|46|(i + 1)|open and double of the watershed before
+6|results.ml|47|(i + 1)|the people of the watershed before
+6|results.ml|48|(i + 1)|the gaps of the watershed before
+6|results.ml|51|- 1|the area of the watershed after
+6|results.ml|54|(i + 1)|the home of the village before
+6|results.ml|55|(i + 1)|the counts of the village before
+6|results.ml|56|(i + 1)|SC and ST of the village before
+6|results.ml|57|(i + 1)|the rest of the village before
+6|results.ml|69|t.a.first_year + eighth j|each year stands one column later
+6|results.ml|73|(n - 1)|the cell after
+6|results.ml|77|(n - 1) + c|the category after
+6|results.ml|85|(i + 1)|the works of the region before
+6|results.ml|101|(i + 1)|the regions of the body before
+6|results.ml|102|(i + 1)|the point of the body before
+6|format.ml|25|k + 1|a table ends one number early
+6|format.ml|44|k + 1 + i|numbers are read one place early
+6|format.ml|46|k + 1|rows are read one place early
+6|format.ml|49|k + 1|overlaps are read one place early
+6|format.ml|51|k + 1|works are read one place early
+6|format.ml|53|k + 1|pairs are read one place early
+6|format.ml|55|k + 1|points are read one place early
+7|tables.ml|42|r.r_people else if c = 1 then r.r_literate|people and literate are exchanged
+7|tables.ml|42|r.r_literate else if c = 2 then r.r_sc|literate and SC are exchanged
+7|tables.ml|42|r.r_sc else r.r_st|SC and ST are exchanged
+7|tables.ml|46|o.o_watershed|the village of an overlap stands for its watershed, and the other way round
+7|tables.ml|53|w.w_watershed|the watershed and the category of a work are exchanged
+7|tables.ml|55|w.w_year|the year and the category of a work are exchanged
+7|tables.ml|60|p.one|the two numbers of a pair are exchanged
+7|tables.ml|73|a.first_year <= a.last_year|first and last year are exchanged in the check
+7|tables.ml|95|at_most r.r_literate r.r_people|people are at most the literate
+7|tables.ml|95|at_most r.r_sc r.r_people|people are at most SC
+7|tables.ml|95|at_most r.r_st r.r_people|people are at most ST
+7|tables.ml|124|item t.watersheds (o.o_watershed - 1)|the area of the watershed with the number of the village
+7|tables.ml|124|item t.villages (o.o_village - 1)|the area of the village with the number of the watershed
+7|tables.ml|125|(overlap_watershed t (i - 1)) (overlap_village t (i - 1))|overlaps are in the order of village and watershed
+7|tables.ml|132|area + t.a.slack|slack plus area, the same sum
+7|tables.ml|143|(pair_one l (i - 1)) (pair_two l (i - 1))|pairs are in the order of the second and first number
+7|tables.ml|155|(Iarray.length t.works) (Iarray.length t.villages)|the numbers of works and villages are exchanged
+7|tables.ml|161|(Iarray.length t.bodies) (Iarray.length t.watersheds)|the numbers of bodies and watersheds are exchanged
+7|tables.ml|162|(Iarray.length t.bodies) (Iarray.length t.villages)|the numbers of bodies and villages are exchanged
+7|tables.ml|165|p.spread|spread and capacity are exchanged in the check
+7|tables.ml|170|(Iarray.length t.points) (Iarray.length t.bodies)|the numbers of points and bodies are exchanged
+7|figures.ml|24|(overlap_watershed t) (overlap_area t) (overlap_village t)|watershed and village are exchanged for the main village
+7|figures.ml|28|(overlap_village t) (overlap_area t) (overlap_watershed t)|village and watershed are exchanged for the home
+7|figures.ml|32|a - b|the part of b that is more than a
+7|figures.ml|51|count t 2 village + count t 3 village|SC and ST in the other order, the same sum
+7|figures.ml|61|area (larger|the overlap and the area of the village are exchanged
+7|figures.ml|63|home t village = watershed|the main village of the watershed is asked, not the home of the village
+7|figures.ml|67|(overlap_watershed t i) (overlap_village t i)|watershed and village are exchanged in what is carried
+7|figures.ml|85|- given t village|the people are taken from what was given
+7|figures.ml|98|pair_one|the village of a pair stands for its work
+7|figures.ml|119|t.a.first_year|first and last year are exchanged
+7|figures.ml|142|(pair_one l)|bodies and regions are exchanged
+7|figures.ml|147|p.capacity (unit * 1_000) p.depth|capacity and depth are exchanged
+7|figures.ml|165|(pair_one t.near i - 1) (pair_two t.near i)|points and bodies are exchanged
+7|figures.ml|171|(pair_one t.near) (near_difference t) (pair_two t.near)|points and bodies are exchanged in the choice
+7|results.ml|42|literate people|literate and people are exchanged in the share
+7|results.ml|42|sc people|SC and people are exchanged in the share
+7|results.ml|42|st people|ST and people are exchanged in the share
+7|results.ml|42|is_share sc people f.sc_share && is_share st people f.st_share|the shares of SC and ST are exchanged
+7|results.ml|46|w.opened|open and double are exchanged
+7|results.ml|47|(people_of t 2 (i + 1)) (people_of t 3 (i + 1))|SC and ST of a watershed are exchanged
+7|results.ml|51|(overlap_area t i)|the area of the watershed as a share of the overlap
+7|results.ml|55|(count t 2 (i + 1)) (count t 3 (i + 1))|SC and ST of a village are exchanged
+7|results.ml|56|(both t (i + 1)) (count t 0 (i + 1))|people as a share of SC and ST
+7|results.ml|69|eighth j) (mod8 j)|year and category are exchanged
+7|results.ml|97|n.undated|undated and other years are exchanged
+7|results.ml|98|n.outside|outside and counted are exchanged
+7|results.ml|101|b.in_watersheds|the numbers of watersheds and of villages are exchanged
+7|format.ml|38|a.slack|two neighbours among the first five arguments are exchanged
+7|format.ml|39|a.unknown|two neighbours among the next five arguments are exchanged
+7|format.ml|40|a.noarea|noarea and keep are exchanged
+7|format.ml|47|r.r_sc|two counts of a row are exchanged where they are read
+7|format.ml|49|o.o_watershed|watershed and village of an overlap are exchanged where they are read
+7|format.ml|51|o.w_year|year and category of a work are exchanged where they are read
+7|format.ml|53|p.one|the numbers of a pair are exchanged where they are read
+7|format.ml|55|p.capacity|capacity and depth are exchanged where they are read
+7|format.ml|69|start w 7|bodies in watersheds and in villages are exchanged
+7|format.ml|78|2 -> w.opened|open and double are exchanged where they are written
+7|format.ml|79|6 -> w.folk.sc|SC and ST are exchanged where they are written
+7|format.ml|80|9 -> w.folk.sc_share|the shares of SC and ST are exchanged where they are written
+7|format.ml|85|20 -> v.living.sc|SC and ST of a village are exchanged where they are written
+7|format.ml|86|23 -> v.living.sc_share|the shares of SC and ST of a village are exchanged where they are written
+7|format.ml|87|25 -> v.both_share|both_share and rest are exchanged where they are written
+7|format.ml|89|32 -> b.in_watersheds|the numbers of regions of a body are exchanged where they are written
+7|format.ml|102|0 -> n.undated|two of the five numbers are exchanged where they are written
+8|figures.ml|15|Rounding.Down|every share is rounded to the nearest
+8|figures.ml|61|floor (100|what a watershed gets by area is rounded up
+8|figures.ml|147|floor p.capacity|the area from the capacity is rounded up
+8|results.ml|42|is_share literate|the share of the literate is rounded up
+8|results.ml|42|is_share sc|the share of SC is rounded up
+8|results.ml|42|is_share st|the share of ST is rounded up
+8|results.ml|51|is_share|the share of an overlap is rounded up
+8|results.ml|56|is_share|the share of SC and ST together is rounded up
+8|results.ml|81|is_share|the share of a category is rounded up
+9|figures.ml|15|Per_ten_thousand|shares in percent and not in hundredths of it
+9|figures.ml|61|100 * count|whole persons by area, not hundredths
+9|figures.ml|62|100 * count|whole persons for whole villages, not hundredths
+9|figures.ml|63|100 * count|whole persons at home, not hundredths
+9|figures.ml|85|100 * count|the rest from whole persons
+9|figures.ml|147|unit * 1_000|the depth in metres and not in millimetres
+10|keyed.ml|12|name i < name b|every tie goes to the larger number
+10|figures.ml|24|(overlap_village t) watershed|a tie of main villages goes to the higher number
+10|figures.ml|28|(overlap_watershed t) village|a tie of homes goes to the higher number
+10|figures.ml|42|place village|a tie of rows goes to the last one
+10|figures.ml|171|(pair_two t.near) (i + 1)|a tie of bodies goes to the higher number
+10|figures.ml|178|place body|a tie of points goes to the last one
+11|figures.ml|36|(overlap_watershed t) (overlap_area t)|the overlaps of the village with the number, not of the watershed
+11|figures.ml|61|(larger (item t.villages (village - 1)) (overlapped t village))|the area of the village alone divides, also when its overlaps are more
+11|figures.ml|75|(overlap_watershed t)|the gaps by village
+11|figures.ml|78|(joins t)|all villages of the watershed are asked, not those that take part
+11|figures.ml|79|(overlap_watershed t)|the people by village
+11|figures.ml|82|(overlap_village t)|what was given by watershed
+11|figures.ml|125|((fate t) s)|the numbers for the other side
+11|results.ml|42|literate people|literate as a share of SC
+11|results.ml|42|sc people|SC as a share of the literate
+11|results.ml|42|st people|ST as a share of the literate
+11|results.ml|51|(item t.watersheds (overlap_watershed t i - 1))|the overlap as a share of the village
+11|results.ml|56|(count t 0 (i + 1))|SC and ST as a share of the literate
+11|results.ml|81|total q|a category as a share of the first category
+11|results.ml|86|added_up r.cells|the total without the unknown works
+12|tables.ml|120|b < d|a pair may stand twice in every list
+12|tables.ml|125|before|an overlap may stand twice
+12|tables.ml|143|before|a pair may stand twice
+12|tables.ml|109|(row_known t) c|the first row is added twice
+12|figures.ml|36|(overlap_area t)|two villages in a watershed count once
+12|figures.ml|75|stays_out|two gaps of a watershed count as one
+12|figures.ml|110|t.a.shared = 1|a work in several villages counts in each, whatever is asked
+12|figures.ml|125|By_key.count|a work in two villages counts twice in the five numbers
+12|figures.ml|131|= region|a work of a year and category counts once for the region, also when there are two
+12|figures.ml|142|By_key.count|a body in several regions counts as in one
+12|figures.ml|178|(choice t)|a point is kept by each body near it, not only by the one it chooses

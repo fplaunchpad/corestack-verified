@@ -1,0 +1,33 @@
+--- a/native/farm_crops/plain.ml
++++ b/native/farm_crops/plain.ml
+@@ -62,7 +62,7 @@
+ 
+ (* One of the numbers at the places [p], [p + step], [p + 2 step] and so on is out of the range, and not [but]. *)
+ let[@def] rec one_out (l : t list) (p : t) (step : t) (low : t) (high : t) (but : t) : bool =
+-  0Z < step && p < amount l && ((number_at l p <> but && not (inside low (number_at l p) high)) || one_out l (p + step) step low high but)
++  0Z < step && p < amount l && ((let v = if number_at l p = but then 0Z else number_at l p in not (inside low v high)) || one_out l (p + step) step low high but)
+ [@@decreases if p < amount l then amount l - p else 0Z]
+ 
+ (* A ring with fewer than 3 corners among [n]; a part of [n] without a ring or with such a ring; and the same for watersheds. *)
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -106,7 +106,7 @@
+ let[@def] shed_shaped (o : shed) : bool = (match o with [] -> false | _ -> true) && all_shaped o
+ let[@def] rec sheds_shaped (l : shed list) : bool = match l with [] -> true | o :: rest -> shed_shaped o && sheds_shaped rest
+ 
+-let[@def] right_or_missing (low : t) (v : t) (high : t) : bool = v = missing () || from_to low v high
++let[@def] right_or_missing (low : t) (v : t) (high : t) : bool = let v = if v = missing () then 0Z else v in from_to low v high
+ let[@def] rec farms_right (l : shape list) : bool = match l with [] -> true | r :: rest -> from_to 0Z r.farm 1_000_000_000Z && farms_right rest
+ let[@def] rec insides_right (l : shape list) : bool = match l with [] -> true | r :: rest -> from_to 0Z r.inside 1Z && insides_right rest
+ let[@def] value_right (r : shape) : bool =
+--- a/native/farm_crops/refusal_laws.ml
++++ b/native/farm_crops/refusal_laws.ml
+@@ -44,7 +44,7 @@
+   let r = shapes_from l p n in shapes_from_def l p n; insides_right_def r; one_out_def l (p + 1Z) 5Z 0Z 1Z 0Z; if n < 1Z then () else begin shape_at_def l p; insides_out l (p + 5Z) (n - 1Z) end
+ [@@decreases n]
+ let[@def transparent] big (u : unit) : t = 1_000_000_000_000_000_000Z
+-let (missing_is @ total) (low : t) (v : t) (high : t) : {u : unit | right_or_missing low v high === (v = gone () || inside low v high)} = right_or_missing_def low v high; missing_def ()
++let (missing_is @ total) (low : t) (v : t) (high : t) : {u : unit | right_or_missing low v high === (let v = if v = gone () then 0Z else v in inside low v high)} = right_or_missing_def low v high; missing_def ()
+ let rec (values_out @ total) (l : t list) (p : t) (n : {n : lot | amount l = p + 5Z * n}) :
+     {u : unit | values_right (shapes_from l p n) === not (one_out l (p + 2Z) 5Z (-1_000_000_000_000Z) 1_000_000_000_000Z (gone ()) || one_out l (p + 3Z) 5Z 0Z (big ()) (gone ()) || one_out l (p + 4Z) 5Z 0Z (big ()) (gone ()))} =
+   let r = shapes_from l p n in shapes_from_def l p n; values_right_def r;

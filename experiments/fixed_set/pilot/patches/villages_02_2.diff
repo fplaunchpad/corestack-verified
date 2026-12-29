@@ -1,0 +1,43 @@
+--- a/native/villages/results.ml
++++ b/native/villages/results.ml
+@@ -74,7 +74,7 @@
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+ let[@def] rec over_years (cells : int iarray) (c : int) (n : int) =
+-  if 0 < n then over_years cells c (n - 1) + item cells (8 * (n - 1) + c) else 0
++  if 0 < n then over_years cells c (n - 1) + item cells (9 * (n - 1) + c) else 0
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+ let[@def] is_category_share : int iarray @ immutable total -> (int -> (int -> (int -> int -> bool) @ total stateless) @ total stateless) @ total stateless =
+--- a/native/villages/works.ml
++++ b/native/villages/works.ml
+@@ -152,9 +152,9 @@
+ [@@decreases let n : int = n in n]
+ 
+ let rec (over_years_range @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8}) (n : {n : int | 0 <= n && n <= 100})
+-    (fact : ((j : {j : int | 0 <= j && j < 8 * n}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
++    (fact : ((j : {j : int | 0 <= j}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
+     {u : unit | 0 <= over_years cells c n && over_years cells c n <= 1_000_000 * n} =
+-  over_years_def cells c n; if n = 0 then () else begin fact (8 * (n - 1) + c); over_years_range cells c (n - 1) (fun j -> fact j) end
++  over_years_def cells c n; if n = 0 then () else begin fact (9 * (n - 1) + c); over_years_range cells c (n - 1) (fun j -> fact j) end
+ [@@decreases let n : int = n in n]
+ 
+ let rec (add_all @ total) (cells : int iarray) (n : {n : int | 0 <= n && n <= Iarray.length cells}) (i : {i : int | 0 <= i && i <= n})
+@@ -164,7 +164,7 @@
+ 
+ let rec (add_years @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8}) (n : {n : int | 0 <= n && n <= 100}) (i : {i : int | 0 <= i && i <= n})
+     (s : {s : int | s = over_years cells c i}) : {s : int | s = over_years cells c n} =
+-  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (8 * i + c)) end
++  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (9 * i + c)) end
+ [@@decreases let n : int = n in let i : int = i in n - i]
+ 
+ let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | Columns.has_room t p}) (s : side) (like : {a : region iarray | regions t s <= Iarray.length a})
+@@ -202,7 +202,7 @@
+       ghost_ (over_years_def cells c 0; is_category_share_def cells years total c (-1));
+       if total = -1 then -1
+       else begin
+-        ghost_ (over_years_range cells c years (fun j -> cell_small j));
++        ghost_ (over_years_range cells c years (fun j -> if j < width then cell_small j else item_def cells j));
+         let q = Carry.share (add_years cells c years 0 0) total in
+         ghost_ (is_category_share_def cells years total c q); q
+       end) eight in

@@ -1,0 +1,41 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -269,7 +269,7 @@
+     let s = total r ndvi ndwi crop (n - 1) in let k = known_pixels r ndvi ndwi crop (n - 1) in
+     Size.within_def s k;
+     let f = pixel_of r ndvi ndwi (item crop (n - 1)) in
+-    if f.bottom = 0 then () else begin
++    if f.bottom = 0 then Order.times (big k) (Bigint.add (big k) 1Z) s.den else begin
+       Whole.add_def s f; let b = big f.bottom in
+       Order.strict 0Z s.den b; Order.times 0Z s.num b; Order.times 0Z (big f.top) s.den;
+       Order.times s.num (Bigint.mul (big k) s.den) b; Order.times (big f.top) b s.den
+@@ -286,7 +286,7 @@
+     let f = pixel_of r ndvi ndwi (get crop n) in
+     ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+             Size.within_def (total r ndvi ndwi crop n) t.k);
+-    if f.bottom = 0 then tally_of r ndvi ndwi crop (n + 1) t
++    if f.bottom = 0 then tally_of r ndvi ndwi crop (n + 1) { k = t.k + 1; sum = t.sum }
+     else begin
+       ghost_ (Same.value_def (total r ndvi ndwi crop n) t.sum);
+       let u = Same.add t.sum f in
+@@ -389,7 +389,8 @@
+     let f = pixel_of r ndvi ndwi (get crop n) in
+     ghost_ (total_def r ndvi ndwi crop (n + 1); known_pixels_def r ndvi ndwi crop (n + 1); total_size r ndvi ndwi crop n;
+             Size.within_def (total r ndvi ndwi crop n) t.known);
+-    if f.bottom = 0 then near_of r ndvi ndwi crop (n + 1) t
++    if f.bottom = 0 then let _hint = ghost_ (let s = total r ndvi ndwi crop n in Near.between_def s t.low t.known; Near.between_def s t.low (t.known + 1);
++        Order.times (Bigint.add (big t.low) (big t.known)) (Bigint.add (Bigint.add (big t.low) (big t.known)) 1Z) s.den) in near_of r ndvi ndwi crop (n + 1) { known = t.known + 1; low = t.low }
+     else begin
+       let g = divide Down (1_000_000_000 * f.top) f.bottom in
+       ghost_ (rounds_def Down (1_000_000_000 * f.top) f.bottom g; Exact.down_def (1_000_000_000 * f.top) f.bottom g;
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -160,7 +160,7 @@
+ let[@def] rec known_pixels (r : view) (ndvi : images) (ndwi : images) (crop : int iarray) (n : int) =
+   if 0 < n then
+     let a : fraction = pixel r ndvi ndwi (item crop (n - 1)) in
+-    known_pixels r ndvi ndwi crop (n - 1) + (if a.bottom = 0 then 0 else 1)
++    known_pixels r ndvi ndwi crop (n - 1) + (if a.bottom = 0 then 1 else 1)
+   else 0
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 

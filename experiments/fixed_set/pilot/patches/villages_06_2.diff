@@ -1,0 +1,22 @@
+--- a/native/villages/format.ml
++++ b/native/villages/format.ml
+@@ -48,7 +48,7 @@
+ let[@def] overlap_is : words @ immutable total -> (int -> (int -> overlap -> bool) @ total stateless) @ total stateless = fun w k i o ->
+   let j : int = k + 1 + 3 * i in o.o_watershed = item w j && o.o_village = item w (j + 1) && o.o_area = item w (j + 2)
+ let[@def] work_is : words @ immutable total -> (int -> (int -> work -> bool) @ total stateless) @ total stateless = fun w k i o ->
+-  let j : int = k + 1 + 3 * i in o.w_watershed = item w j && o.w_year = item w (j + 1) && o.w_category = item w (j + 2)
++  let j : int = k + 3 * i in o.w_watershed = item w j && o.w_year = item w (j + 1) && o.w_category = item w (j + 2)
+ let[@def] pair_is : words @ immutable total -> (int -> (int -> pair -> bool) @ total stateless) @ total stateless = fun w k i p ->
+   let j : int = k + 1 + 2 * i in p.one = item w j && p.two = item w (j + 1)
+ let[@def] point_is : words @ immutable total -> (int -> (int -> census_point -> bool) @ total stateless) @ total stateless = fun w k i p ->
+--- a/native/villages/reading.ml
++++ b/native/villages/reading.ml
+@@ -94,7 +94,7 @@
+     let j = k + 1 + 3 * i in let v = { o_watershed = get w j; o_village = get w (j + 1); o_area = get w (j + 2) } in ghost_ (overlap_is_def w k i v); v) p.overlaps in
+   let k = start_of w 4 in
+   let works = Fill.tabulate ((work_is w) k) (get w k) (fun i ->
+-    let j = k + 1 + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
++    let j = k + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
+   let k = start_of w 9 in
+   let points = Fill.tabulate ((point_is w) k) (get w k) (fun i ->
+     let j = k + 1 + 3 * i in let v = { spread = get w j; capacity = get w (j + 1); depth = get w (j + 2) } in ghost_ (point_is_def w k i v); v) p.points in

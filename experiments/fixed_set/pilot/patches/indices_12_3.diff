@@ -1,0 +1,48 @@
+--- a/native/indices/indices_season.ml
++++ b/native/indices/indices_season.ml
+@@ -38,6 +38,11 @@
+   if 0 < n then n <= Iarray.length x && between a (item x (n - 1)) b && all_in x a b (n - 1) else true
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
++let[@def] rec none (x : int iarray) (v : int) (n : int) = if 0 < n then (Iarray.length x < n || item x (n - 1) <> v) && none x v (n - 1) else true
++[@@decreases let n : int = n in if 0 < n then n else 0]
++let[@def] rec apart (x : int iarray) (n : int) = if 0 < n then (Iarray.length x < n || none x (item x (n - 1)) (n - 1)) && apart x (n - 1) else true
++[@@decreases let n : int = n in if 0 < n then n else 0]
++
+ let[@def] has_images (m : images) (each : int) (first : int) (year : int) (size : int) =
+   Iarray.length m = each * (year - first + 1) && sized m size (Iarray.length m)
+ 
+@@ -54,7 +59,7 @@
+ (* Vegetation and moisture have the same pixels, because [crop] is used for both. *)
+ let[@def] good_places (i : input) =
+   0 < i.green_pixels && i.green_pixels = i.water_pixels && 0 < i.rain_cells
+-  && Iarray.length i.crop <= 100_000 && all_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop)
++  && Iarray.length i.crop <= 100_000 && all_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop) && apart i.crop (Iarray.length i.crop)
+   && between 1 (Iarray.length i.cells) 100_000 && all_in i.cells 0 (i.rain_cells - 1) (Iarray.length i.cells)
+ 
+ let[@def] good_rest (i : input) =
+@@ -119,6 +124,15 @@
+   ghost_ (has_images_def m each first year size);
+   Iarray.length m = (if each = 23 then 23 * (year - first + 1) else 366 * (year - first + 1))
+     && check_sized m size (Iarray.length m)
++
++let rec (check_none @ total) (x : int iarray) (v : int) (n : {n : int | 0 <= n}) : {t : bool | t = none x v n} =
++  ghost_ (none_def x v n);
++  if n = 0 then true else (Iarray.length x < n || get x (n - 1) <> v) && check_none x v (n - 1)
++[@@decreases let n : int = n in n]
++let rec (check_apart @ total) (x : int iarray) (n : {n : int | 0 <= n}) : {t : bool | t = apart x n} =
++  ghost_ (apart_def x n);
++  if n = 0 then true else (Iarray.length x < n || check_none x (get x (n - 1)) (n - 1)) && check_apart x (n - 1)
++[@@decreases let n : int = n in n]
+ 
+ let (is_good @ total) (i : input) : {t : bool | t = good i} =
+   ghost_ (good_def i; good_years_def i; good_images_def i; good_places_def i; good_rest_def i);
+@@ -129,7 +143,7 @@
+   && check_images i.et 23 i.first_water i.year i.water_pixels && check_images i.pet 23 i.first_water i.year i.water_pixels
+   && check_images i.rain 366 i.first_rain i.year i.rain_cells
+   && 0 < i.green_pixels && i.green_pixels = i.water_pixels && 0 < i.rain_cells
+-  && Iarray.length i.crop <= 100_000 && check_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop)
++  && Iarray.length i.crop <= 100_000 && check_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop) && check_apart i.crop (Iarray.length i.crop)
+   && is_between 1 (Iarray.length i.cells) 100_000 && check_in i.cells 0 (i.rain_cells - 1) (Iarray.length i.cells)
+   && 1 <= i.least && is_between (-1) i.onset 24
+   && is_between (-1) i.sown 100_000_000_000_000_000 && is_between (-1) i.usual 100_000_000_000_000_000

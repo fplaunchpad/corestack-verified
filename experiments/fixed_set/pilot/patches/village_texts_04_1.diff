@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -149,7 +149,7 @@
+ (* {1 Section 12, number of stress patterns} *)
+ 
+ let[@def] is_stress (x : line) : bool = field x.nums 1Z = 1Z
+-let[@def] entries (x : line) : t list = match x.one with Blank -> [] | Full l -> l
++let[@def] entries (x : line) : t list = match x.one with Blank -> [ m () ] | Full l -> l
+ (* The numbers of the lines with kind 1; and of those that list the watershed. *)
+ let[@def] rec stresses (l : line list) : t list = match l with [] -> [] | x :: rest -> if is_stress x then key x :: stresses rest else stresses rest
+ let[@def] rec stresses_in (w : t) (l : line list) : t list = match l with [] -> [] | x :: rest -> if is_stress x && is_in w (entries x) then key x :: stresses_in w rest else stresses_in w rest

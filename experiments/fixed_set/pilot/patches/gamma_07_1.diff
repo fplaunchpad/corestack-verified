@@ -1,0 +1,11 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -77,7 +77,7 @@
+     match c with
+     | Stop (l, h) -> l <= 0Z && y.high < a.low + i * one () && one () * one () <= h * (a.low + i * one () - y.high)
+     | Step (l, h, next) ->
+-      l * (a.high + i * one ()) <= one () * one () + y.low * least next && one () * one () + y.high * most next <= h * (a.low +
++      l * (a.low + i * one ()) <= one () * one () + y.low * least next && one () * one () + y.high * most next <= h * (a.high +
+         i * one ())
+       && below_ok a y (i + 1Z) next
+ 

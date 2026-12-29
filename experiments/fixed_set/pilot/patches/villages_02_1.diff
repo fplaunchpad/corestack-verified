@@ -1,0 +1,11 @@
+--- a/native/villages/works.ml
++++ b/native/villages/works.ml
+@@ -164,7 +164,7 @@
+ 
+ let rec (add_years @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8}) (n : {n : int | 0 <= n && n <= 100}) (i : {i : int | 0 <= i && i <= n})
+     (s : {s : int | s = over_years cells c i}) : {s : int | s = over_years cells c n} =
+-  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (8 * i + c)) end
++  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (9 * i + c)) end
+ [@@decreases let n : int = n in let i : int = i in n - i]
+ 
+ let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | Columns.has_room t p}) (s : side) (like : {a : region iarray | regions t s <= Iarray.length a})

@@ -1,0 +1,11 @@
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -53,7 +53,7 @@
+ (* To the end of the line. *)
+ type shapes_read = Shapes of shape list | No_shapes
+ let[@def] rec shapes_of (n : t) (l : t list) : shapes_read =
+-  if n <= 0Z then (match l with [] when n = 0Z -> Shapes [] | _ -> No_shapes)
++  if n <= 0Z then (if n = 0Z then Shapes [] else No_shapes)
+   else match l with
+     | farm :: inside :: seen :: sure :: area :: rest -> (match shapes_of (n - 1Z) rest with Shapes r -> Shapes ({ farm; inside; seen; sure; area } :: r) | No_shapes -> No_shapes)
+     | _ -> No_shapes

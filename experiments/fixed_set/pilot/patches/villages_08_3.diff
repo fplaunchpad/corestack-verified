@@ -1,0 +1,73 @@
+--- a/native/villages/again.ml
++++ b/native/villages/again.ml
+@@ -67,9 +67,9 @@
+ 
+ module Exact = struct
+   open Bigint
+-  (* q <= 10,000 * a / b < q + 1 *)
++  (* q - 1/2 <= 10,000 * a / b < q + 1/2 *)
+   let[@def] hundredths (a : int) (b : int) (q : int) =
+-    of_int q * of_int b <= of_int 10_000 * of_int a && of_int 10_000 * of_int a < (of_int q + of_int 1) * of_int b
++    of_int 2 * of_int q * of_int b <= of_int 2 * of_int 10_000 * of_int a + of_int b && of_int 2 * of_int 10_000 * of_int a < of_int 2 * of_int q * of_int b + of_int b
+   (* q <= a * b / d < q + 1 *)
+   let[@def] quotient (a : int) (b : int) (d : int) (q : int) =
+     of_int q * of_int d <= of_int a * of_int b && of_int a * of_int b < (of_int q + of_int 1) * of_int d
+@@ -82,10 +82,10 @@
+ let (share_means @ total) (a : {a : int | -1 <= a && a <= 400_000_000_000_000}) (b : {b : int | -1 <= b}) (q : {q : int | is_share a b q}) :
+     {u : unit | share a b q} =
+   is_share_def a b q; share_def a b q; Exact.hundredths_def a b q;
+-  Shares.is_share_def Rounding.Down Shares.Per_ten_thousand a b (-1) q;
++  Shares.is_share_def Rounding.Nearest Shares.Per_ten_thousand a b (-1) q;
+   Shares.scaled_def Shares.Per_ten_thousand a;
+   if a = -1 || b = -1 || b = 0 then () else begin
+-    Rounding.rounds_def Rounding.Down (Shares.scaled Shares.Per_ten_thousand a) b q; Rounding.Exact.down_def (Shares.scaled Shares.Per_ten_thousand a) b q
++    Rounding.rounds_def Rounding.Nearest (Shares.scaled Shares.Per_ten_thousand a) b q; Rounding.Exact.nearest_def (Shares.scaled Shares.Per_ten_thousand a) b q
+   end
+ 
+ let (floor_means @ total) (a : {a : int | 0 <= a && a <= 1_000_000_000}) (b : {b : int | 0 <= b && b <= 1_001_000_000}) (d : {d : int | 0 < d}) :
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -204,7 +204,7 @@
+ (* {1 Results} *)
+ 
+ let[@inline] (share @ total) (a : {a : int | a <= 400_000_000_000_000}) (b : {b : int | b <= 2_000_000_000_000_000_000}) : {q : int | is_share a b q} =
+-  let q = Shares.share_of Rounding.Down Shares.Per_ten_thousand a b (-1) in
++  let q = Shares.share_of Rounding.Nearest Shares.Per_ten_thousand a b (-1) in
+   ghost_ (is_share_def a b q); q
+ 
+ let (folk @ total) (p : {p : int | p <= 10_000_000_000_000}) (l : {p : int | p <= 10_000_000_000_000})
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -12,7 +12,7 @@
+   | None -> 0
+ 
+ (* [q] is the share [P(a, b)] of the rule. *)
+-let[@def] is_share (a : int) (b : int) (q : int) = Shares.is_share Rounding.Down Shares.Per_ten_thousand a b (-1) q
++let[@def] is_share (a : int) (b : int) (q : int) = Shares.is_share Rounding.Nearest Shares.Per_ten_thousand a b (-1) q
+ 
+ (* The place of a line, for ties that go to the first one. *)
+ let[@def] place : (int -> int) @ total stateless = fun i -> i
+--- a/native/villages/one_outcome.ml
++++ b/native/villages/one_outcome.ml
+@@ -19,7 +19,7 @@
+ 
+ let (one_share @ total) (a : {a : int | a <= 400_000_000_000_000}) (b : int) (p : int) (q : int) : {u : unit | not (is_share a b p && is_share a b q) || p = q} =
+   is_share_def a b p; is_share_def a b q;
+-  if is_share a b p && is_share a b q then Shares.share_unique Rounding.Down Shares.Per_ten_thousand a b (-1) p q else ()
++  if is_share a b p && is_share a b q then Shares.share_unique Rounding.Nearest Shares.Per_ten_thousand a b (-1) p q else ()
+ 
+ let (one_folk @ total) (a : int) (b : {b : int | b <= 400_000_000_000_000}) (c : {c : int | c <= 400_000_000_000_000}) (d : {d : int | d <= 400_000_000_000_000})
+     (f : folk) (g : folk) : {u : unit | not (is_folk a b c d f && is_folk a b c d g) || f === g} =
+--- a/native/villages/shares_range.ml
++++ b/native/villages/shares_range.ml
+@@ -9,8 +9,8 @@
+ let[@def] is_small (q : int) = -1 <= q && q <= 10_000
+ 
+ let (small @ total) (a : {a : int | a <= 400_000_000_000_000}) (b : int) (q : {q : int | is_share a b q && (a = -1 || b = -1 || (0 <= a && a <= b))}) : {u : unit | is_small q} =
+-  is_share_def a b q; is_small_def q; Shares.is_share_def Rounding.Down Shares.Per_ten_thousand a b (-1) q; Shares.full_def Shares.Per_ten_thousand;
+-  if 0 <= a && 0 < b then Shares.share_range Rounding.Down Shares.Per_ten_thousand a b (-1) q else ()
++  is_share_def a b q; is_small_def q; Shares.is_share_def Rounding.Nearest Shares.Per_ten_thousand a b (-1) q; Shares.full_def Shares.Per_ten_thousand;
++  if 0 <= a && 0 < b then Shares.share_range Rounding.Nearest Shares.Per_ten_thousand a b (-1) q else ()
+ 
+ (* {1 Villages} *)
+ 

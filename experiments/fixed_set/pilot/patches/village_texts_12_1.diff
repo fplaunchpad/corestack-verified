@@ -1,0 +1,11 @@
+--- a/native/village_texts/index.ml
++++ b/native/village_texts/index.ml
+@@ -183,7 +183,7 @@
+ let (quick_sizes @ total) (q : question) : {r : bool | r === sizes_right q} =
+   ghost_ (sizes_right_def q); let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
+   how_many l1 <= most_lines k && how_many l2 <= 10_000_000Z && how_many (lines_in q.table3) <= 10_000_000Z
+-  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2 && (k <> 6Z || (different_quick (asked l1)).fine)
++  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2
+ let (quick_refusal @ total) (q : question) : {r : t | r = refusal q} = ghost_ (refusal_def q); if not (arguments_right q) then 11Z else if not (quick_sizes q) then 12Z else if not (ranges_right q) then 13Z else 0Z
+ let (quick_reply @ total) (l : word list) : {r : t list | r === reply l} =
+   ghost_ (reply_def l);

@@ -1,0 +1,61 @@
+proof,kind,name,places,picked,file,line,text,mistake
+villages,1,limit takes in,97,85,figures.ml,119,work_year t i < t.a.first_year,the first year is another year
+villages,2,off by one,65,61,results.ml,77,8 * (n - 1),9 places a year in the sum of a category
+villages,3,missing as 0,27,7,tables.ml,100,= -1 then 1 else 0,a missing count of a row adds 0
+villages,4,missing passed over,26,22,figures.ml,55,0 <= count t 2 village,a village without SC is not passed over
+villages,5,first or last,46,41,figures.ml,178,(Iarray.length t.points),the last point cannot be kept
+villages,6,one place off,39,37,format.ml,51,k + 1,works are read one place early
+villages,7,exchanged,65,16,tables.ml,143,(pair_one l (i - 1)) (pair_two l (i - 1)),pairs are in the order of the second and first number
+villages,8,rounding,9,1,figures.ml,15,Rounding.Down,every share is rounded to the nearest
+villages,9,unit,6,5,figures.ml,85,100 * count,the rest from whole persons
+villages,10,tie,6,4,figures.ml,42,place village,a tie of rows goes to the last one
+villages,11,wrong whole,14,3,figures.ml,75,(overlap_watershed t),the gaps by village
+villages,12,twice or once,11,10,figures.ml,142,By_key.count,a body in several regions counts as in one
+village_texts,1,limit takes in,146,14,words_spec.ml,56,c <= 90Z,Z stays large in a month
+village_texts,2,off by one,134,20,words_spec.ml,35,57Z,the sign after 9 is a digit
+village_texts,3,missing as 0,28,20,rule_spec.ml,115,m (),no class has 0 points
+village_texts,4,missing passed over,30,12,rule_spec.ml,152,Blank -> [],a pattern without a list
+village_texts,5,first or last,35,30,question_spec.ml,134,not (is_in v rest),the first number is not compared
+village_texts,6,one place off,24,22,rule_spec.ml,181,nums 2Z,"left out is the status, in the count"
+village_texts,7,exchanged,50,12,rule_spec.ml,45,f.over_,the two parts of the fraction are exchanged
+village_texts,8,rounding,5,4,rule_spec.ml,173,nearest,acres are rounded down
+village_texts,9,unit,8,7,rule_spec.ml,173,158_080_329Z,an area in hectares
+village_texts,10,tie,5,3,rule_spec.ml,111,v = high,a value at the high limit goes to the other class
+village_texts,11,wrong whole,17,3,rule_spec.ml,47,common p.days z,all days of a period are known days of the season
+village_texts,12,twice or once,6,6,question_spec.ml,138,all_different (asked l1),a village may be asked for twice in section 6
+gamma,1,limit takes in,55,5,gamma_spec.ml,32,0 < k,one halving more
+gamma,2,off by one,19,12,gamma_spec.ml,70,12Z,13 for 12 from above
+gamma,3,missing as 0,1,1,handover.ml,38,fallen x first cells 4 s season,missing rain of the window is 0
+gamma,4,missing passed over,0,,,,,no place
+gamma,5,first or last,6,4,gamma_spec.ml,30,v :: rest,the last year before is not in the product below
+gamma,6,one place off,18,17,handover.ml,13,s (n - 1),one week later in the past
+gamma,7,exchanged,15,8,gamma_spec.ml,80,a.high,low and high of the shape are exchanged in S
+gamma,8,rounding,0,,,,,no place
+gamma,9,unit,5,1,gamma_spec.ml,62,10_000_000_000Z,"ln 2 in 10^9, not in 10^10, from below"
+gamma,10,tie,0,,,,,no place
+gamma,11,wrong whole,5,5,handover.ml,37,(season : int),the years up to the season itself
+gamma,12,twice or once,3,2,gamma_spec.ml,23,Bigint.of_int v,the rain of a year counts twice
+indices,1,limit takes in,68,10,indices_spec.ml,46,0 <= x,reflectance 0 is missing
+indices,2,off by one,100,26,indices_spec.ml,57,q 4) 2,the shadow bit is behind 5
+indices,3,missing as 0,16,9,indices_spec.ml,156,then s,a pixel without a condition adds 0 and counts
+indices,4,missing passed over,16,4,indices_spec.ml,101,1_000_000),a year that does not count makes the lowest missing
+indices,5,first or last,40,35,indices_season.ml,88,0 < n,the first number of a series is free
+indices,6,one place off,44,42,indices_season.ml,83,i.year - i.first_water,the MAI of the year before
+indices,7,exchanged,27,13,indices_spec.ml,250,1 w,number of weeks and week are exchanged in the normal
+indices,8,rounding,4,3,indices_spec.ml,206,Down,the MAI is rounded down
+indices,9,unit,11,10,indices_spec.ml,291,66_807_201,the lower number in millionths
+indices,10,tie,2,2,indices_spec.ml,268,b < a,of two equal driest years the last is taken
+indices,11,wrong whole,26,26,indices_season.ml,83,i.crop,the MAI over the watershed
+indices,12,twice or once,15,14,indices_season.ml,57,all_in i.crop,a pixel twice in the cropland is refused
+farm_crops,1,limit takes in,45,43,text_spec.ml,37,c <= 57,the digit 9 is no digit
+farm_crops,2,off by one,110,102,text_spec.ml,44,45,the character 46 is the minus
+farm_crops,3,missing as 0,12,9,question_spec.ml,109,v = missing (),a missing number is taken as 0
+farm_crops,4,missing passed over,19,10,question_spec.ml,56,_ -> No_shapes,a line with too many numbers is read all the same
+farm_crops,5,first or last,47,10,gap_spec.ml,7,r :: rest,the edges of the first ring are left out
+farm_crops,6,one place off,24,13,crop_spec.ml,91,e.place,the place after in a line
+farm_crops,7,exchanged,52,26,crop_spec.ml,83,p.s2; p.s3,second and third certainty are exchanged
+farm_crops,8,rounding,3,1,crop_spec.ml,82,/ 86_400Z,a day begins with the noon before
+farm_crops,9,unit,18,9,crop_spec.ml,109,14Z,dates are in weeks
+farm_crops,10,tie,4,1,land_spec.ml,33,y < e.a.y,of two ends at one height the first is north
+farm_crops,11,wrong whole,24,21,question_spec.ml,130,match l with,the first reason of the points
+farm_crops,12,twice or once,14,5,crop_spec.ml,46,then 1Z,a farm with more records counts twice

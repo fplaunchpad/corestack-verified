@@ -1,0 +1,40 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -106,7 +106,7 @@
+ let[@def] rec amount_of (l : window list) : t = match l with [] -> 0Z | _ :: rest -> 1Z + amount_of rest
+ let[@def] rec reached (first : t) (l : window list) : t = match l with [] -> first | w :: rest -> reached w.closes rest
+ (* The dates of a window without its last, which is the first of the next one. *)
+-let[@def] rec steps (day : t) (n : t) (later : t list) : t list = if 0Z < n then day :: steps (day + 14Z) (n - 1Z) later else later
++let[@def] rec steps (day : t) (n : t) (later : t list) : t list = if 0Z < n then day :: steps (day + 2Z) (n - 1Z) later else later
+ [@@decreases if 0Z < n then n else 0Z]
+ let[@def] rec dates (l : window list) : t list =
+   match l with [] -> [] | w :: rest -> steps w.opens 26Z (match rest with [] -> [ w.closes ] | _ -> dates rest)
+--- a/native/farm_crops/plain_answers.ml
++++ b/native/farm_crops/plain_answers.ml
+@@ -108,7 +108,7 @@
+   n <= w || (let day = first + 364Z * w in let p = 2Z + 3Z * w in let y = number_at a (p + 2Z) in
+     number_at a p = day && number_at a (p + 1Z) = day + 364Z && january y <= day && day < january (y + 1Z) && windows_are first a n (w + 1Z))
+ [@@decreases if w < n then n - w else 0Z]
+-let[@def] rec dates_are (first : t) (a : t list) (p : t) (n : t) (j : t) : bool = n <= j || (number_at a (p + j) = first + 14Z * j && dates_are first a p n (j + 1Z))
++let[@def] rec dates_are (first : t) (a : t list) (p : t) (n : t) (j : t) : bool = n <= j || (number_at a (p + j) = (first + 364Z * (j / 26Z) + 2Z * (j mod 26Z)) && dates_are first a p n (j + 1Z))
+ [@@decreases if j < n then n - j else 0Z]
+ let[@def] series_is (first : t) (last : t) (a : t list) : bool =
+   let n = number_at a 1Z in let dates = if n = 0Z then 0Z else 26Z * n + 1Z in
+--- a/native/farm_crops/year_laws.ml
++++ b/native/farm_crops/year_laws.ml
+@@ -66,11 +66,11 @@
+ 
+ (* The dates: [m] of them from the one with the number [j] on. *)
+ let rec (skipped @ total) (a : t list) (p : {p : t | 0Z <= p}) (day : t) (m : {m : t | 0Z <= m}) (later : {r : t list | rest_at a p === steps day m r}) : {u : unit | rest_at a (p + m) === later} =
+-  steps_def day m later; step a p; if 0Z < m then skipped a (p + 1Z) (day + 14Z) (m - 1Z) later else ()
++  steps_def day m later; step a p; if 0Z < m then skipped a (p + 1Z) (day + 2Z) (m - 1Z) later else ()
+ [@@decreases m]
+-let rec (steps_right @ total) (first : t) (a : t list) (p : {p : t | 0Z <= p}) (n : t) (j : {j : t | 0Z <= j}) (m : {m : t | 0Z <= m && j + m <= n && dates_are first a p n (j + m)})
+-    (later : {r : t list | rest_at a (p + j) === steps (first + 14Z * j) m r}) : {u : unit | dates_are first a p n j} =
+-  steps_def (first + 14Z * j) m later; step a (p + j); dates_are_def first a p n j; if 0Z < m then steps_right first a p n (j + 1Z) (m - 1Z) later else ()
++let rec (steps_right @ total) (first : t) (a : t list) (p : {p : t | 0Z <= p}) (n : t) (j : {j : t | 0Z <= j}) (m : {m : t | 0Z <= m && j + m <= n && (m = 0Z || j mod 26Z + m <= 26Z) && dates_are first a p n (j + m)})
++    (later : {r : t list | rest_at a (p + j) === steps (first + 364Z * (j / 26Z) + 2Z * (j mod 26Z)) m r}) : {u : unit | dates_are first a p n j} =
++  steps_def (first + 364Z * (j / 26Z) + 2Z * (j mod 26Z)) m later; step a (p + j); dates_are_def first a p n j; if 0Z < m then let j1 = j + 1Z in steps_def (first + 364Z * (j1 / 26Z) + 2Z * (j1 mod 26Z)) (m - 1Z) later; steps_def ((first + 364Z * (j / 26Z) + 2Z * (j mod 26Z)) + 2Z) (m - 1Z) later; steps_right first a p n (j + 1Z) (m - 1Z) later else ()
+ [@@decreases m]
+ let rec (dates_right @ total) (first : t) (last : t) (a : t list) (p : {p : t | 0Z <= p}) (n : t) (m : {m : t | 0Z <= m && n = m + amount_of (windows (first + 364Z * m) last) && 1Z <= n - m && rest_at a (p + 26Z * m) === dates (windows (first + 364Z * m) last)}) :
+     {u : unit | dates_are first a p (26Z * n + 1Z) (26Z * m) && amount a = p + 26Z * n + 1Z} =

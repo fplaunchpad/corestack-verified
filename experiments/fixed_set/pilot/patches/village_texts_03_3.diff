@@ -1,0 +1,33 @@
+--- a/native/village_texts/heart_laws.ml
++++ b/native/village_texts/heart_laws.ml
+@@ -152,7 +152,7 @@
+ let (class_honest @ total) (use : t) (low : t) (high : t) (top : t) (name : bag) (v : t) :
+     {u : unit | let f = class_of use low high top name v in let a = class_by_name name in let b = class_by_number low high top v in honest f && b.why = (if v = m () then 4Z else 0Z) && f === (if use = 1Z || (use <> 0Z && a.why = 4Z) then b else a)} =
+   class_of_def use low high top name v; named_honest name; class_by_number_def low high top v; missing_def 4Z; known_def 1Z; known_def 2Z; known_def 3Z; honest_def (class_by_number low high top v)
+-let (score_honest @ total) (c : figure) : {u : unit | (score c = m ()) === (c.why <> 0Z)} = score_def c
++let (score_honest @ total) (c : figure) : {u : unit | (score c = 0Z) === (c.why <> 0Z)} = score_def c
+ let (schools_honest @ total) (le : t) (lh : t) (e : figure) (h : figure) : {u : unit | let f = schools le lh e h in honest f && f.why = first_missing [ e; h ]} =
+   schools_def le lh e h; over_honest (first_missing [ e; h ]) (if e.v > le && h.v > lh then 3Z else if e.v < le && h.v < lh then 1Z else 2Z)
+ let rec (present_up @ total) (l : figure list) : {u : unit | 0Z <= present l} = present_def l; match l with [] -> () | c :: r -> one_if_def (is_present c); present_up r
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -18,7 +18,7 @@
+   && is_figure a (o + 2Z) reason (yes (rabi && zaid && not falls))
+ 
+ (* One of the classes, its reason and its score. *)
+-let[@def] class_says (reason : t) (class_ : t) (a : t list) (o : t) : bool = is_figure a o reason class_ && out a (o + 2Z) = (if reason <> 0Z then gone () else if class_ = 1Z then 100Z else if class_ = 2Z then 66Z else 33Z)
++let[@def] class_says (reason : t) (class_ : t) (a : t list) (o : t) : bool = is_figure a o reason class_ && out a (o + 2Z) = (if reason <> 0Z then 0Z else if class_ = 1Z then 100Z else if class_ = 2Z then 66Z else 33Z)
+ (* [8 use low high top]: a number and a name. *)
+ let[@def] number_class (l : t option list) (v : t) : t =
+   let low = number_at l 2Z in let high = number_at l 3Z in if low <= v && (v < high || (v = high && number_at l 4Z = 1Z)) then 2Z else if v < low then 3Z else 1Z
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -112,7 +112,7 @@
+ (* [use]: 0 name, 1 number and 2 either. [top]: 0 in and 1 out. *)
+ let[@def] class_of (use : t) (low : t) (high : t) (top : t) (name : bag) (v : t) : figure =
+   let a = class_by_name name in let b = class_by_number low high top v in if use = 0Z then a else if use = 1Z then b else if a.why = 4Z then b else a
+-let[@def] score (c : figure) : t = if c.why <> 0Z then m () else if c.v = 1Z then 100Z else if c.v = 2Z then 66Z else 33Z
++let[@def] score (c : figure) : t = if c.why <> 0Z then 0Z else if c.v = 1Z then 100Z else if c.v = 2Z then 66Z else 33Z
+ let[@def] put_class (c : figure) (rest : t list) : t list = put c (score c :: rest)
+ 
+ (* {1 Section 9, classes of the distances to schools} *)

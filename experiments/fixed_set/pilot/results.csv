@@ -1,0 +1,856 @@
+proof,kind,name,depth,same_as_depth_1,effect,layer,result,where,message,seconds
+villages,1,limit takes in,1,,yes,code,stopped,works.ml,works.ml:63: Error: Refinement could not be proved (counterexample: i = 0),15.0
+villages,1,limit takes in,1,,yes,laws,passed,,,62.5
+villages,1,limit takes in,1,,yes,words,none,,,0
+villages,1,limit takes in,1,,yes,examples,stopped,edges / examples,"WRONG 10 unknown 0 shared 1, numbers: 1 3 0 1 3, and not 1 1 0 1 5",
+villages,1,limit takes in,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_works', 'watershed_total', 'watershed_category_shares', 'village_works', 'village_total', 'village_category_shares', 'watershed_numbers', 'village_number",
+villages,1,limit takes in,2,,yes,code,passed,,,30.3
+villages,1,limit takes in,2,,yes,laws,stopped,works_meaning.ml,works_meaning.ml:88: Error: Refinement could not be proved (counterexample: i = 0),59.0
+villages,1,limit takes in,2,,yes,words,none,,,0
+villages,1,limit takes in,2,,yes,examples,stopped,edges / examples,"WRONG 10 unknown 0 shared 1, numbers: 1 3 0 1 3, and not 1 1 0 1 5",
+villages,1,limit takes in,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_works', 'watershed_total', 'watershed_category_shares', 'village_works', 'village_total', 'village_category_shares', 'watershed_numbers', 'village_number",
+villages,1,limit takes in,3,,yes,code,passed,,,30.5
+villages,1,limit takes in,3,,yes,laws,passed,,,62.8
+villages,1,limit takes in,3,,yes,words,none,,,0
+villages,1,limit takes in,3,,yes,examples,stopped,edges / examples,"WRONG 10 unknown 0 shared 1, numbers: 1 3 0 1 3, and not 1 1 0 1 5",
+villages,1,limit takes in,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_works', 'watershed_total', 'watershed_category_shares', 'village_works', 'village_total', 'village_category_shares', 'watershed_numbers', 'village_number",
+villages,2,off by one,1,,yes,code,stopped,works.ml,"works.ml:167: Error: Refinement could not be proved (counterexample: c = 7, n = 10, i = 9, s = 2)",16.3
+villages,2,off by one,1,,yes,laws,passed,,,62.6
+villages,2,off by one,1,,yes,words,none,,,0
+villages,2,off by one,1,,yes,examples,stopped,edges / examples,"WRONG 10 region 1: 4 2500 0 2500 2500 0 0 0 0, and not 4 2500 2500 2500 0 2500 0 0 0",
+villages,2,off by one,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_category_shares', 'village_category_shares']",
+villages,2,off by one,2,,yes,code,passed,,,30.0
+villages,2,off by one,2,,yes,laws,stopped,works_meaning.ml / one_outcome.ml / shares_range.ml,"works_meaning.ml:209: Error: Refinement could not be proved (counterexample: c = 7, years = 10, y = 9)",61.9
+villages,2,off by one,2,,yes,words,none,,,0
+villages,2,off by one,2,,yes,examples,stopped,edges / examples,"WRONG 10 region 1: 4 2500 0 2500 2500 0 0 0 0, and not 4 2500 2500 2500 0 2500 0 0 0",
+villages,2,off by one,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_category_shares', 'village_category_shares']",
+villages,2,off by one,3,,yes,code,passed,,,29.5
+villages,2,off by one,3,,yes,laws,passed,,,63.2
+villages,2,off by one,3,,yes,words,none,,,0
+villages,2,off by one,3,,yes,examples,stopped,edges / examples,"WRONG 10 region 1: 4 2500 0 2500 2500 0 0 0 0, and not 4 2500 2500 2500 0 2500 0 0 0",
+villages,2,off by one,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_category_shares', 'village_category_shares']",
+villages,3,missing as 0,1,,yes,code,stopped,people.ml,"people.ml:55: Error: Refinement could not be proved (counterexample: c = 0, k = 0)",25.0
+villages,3,missing as 0,1,,yes,laws,passed,,,62.4
+villages,3,missing as 0,1,,yes,words,none,,,0
+villages,3,missing as 0,1,,yes,examples,stopped,edges / examples,"WRONG 1 nothing known, parts 1: 0 0 0 0 -1 -1 -1 -1, and not -1 -1 -1 -1 -1 -1 -1 -1",
+villages,3,missing as 0,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_s",
+villages,3,missing as 0,2,,yes,code,stopped,bounds.ml,"bounds.ml:129: Error: Refinement could not be proved (counterexample: c = 1, n = 1, v = 0)",31.4
+villages,3,missing as 0,2,,yes,laws,stopped,people_meaning.ml / shares_range.ml,"people_meaning.ml:175: Error: Refinement could not be proved (counterexample: c = 0, v = 0, j = 0)",58.8
+villages,3,missing as 0,2,,yes,words,none,,,0
+villages,3,missing as 0,2,,yes,examples,stopped,edges / examples,"WRONG 1 nothing known, parts 1: 0 0 0 0 -1 -1 -1 -1, and not -1 -1 -1 -1 -1 -1 -1 -1",
+villages,3,missing as 0,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_s",
+villages,3,missing as 0,3,,yes,code,stopped,bounds.ml,"bounds.ml:129: Error: Refinement could not be proved (counterexample: c = 1, n = 1, v = 0)",31.3
+villages,3,missing as 0,3,,yes,laws,stopped,shares_range.ml,"shares_range.ml:31: Error: Refinement could not be proved (counterexample: n = 3, v = -10)",60.9
+villages,3,missing as 0,3,,yes,words,none,,,0
+villages,3,missing as 0,3,,yes,examples,stopped,edges / examples,"WRONG 1 nothing known, parts 1: 0 0 0 0 -1 -1 -1 -1, and not -1 -1 -1 -1 -1 -1 -1 -1",
+villages,3,missing as 0,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_s",
+villages,4,missing passed over,1,,yes,code,stopped,carry.ml,carry.ml:118: Error: Refinement could not be proved (counterexample: k = 0),20.2
+villages,4,missing passed over,1,,yes,laws,passed,,,62.4
+villages,4,missing passed over,1,,yes,words,none,,,0
+villages,4,missing passed over,1,,yes,examples,passed,,,
+villages,4,missing passed over,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_st_share', 'gaps']",
+villages,4,missing passed over,2,,yes,code,stopped,bounds.ml,"bounds.ml:151: Error: Refinement could not be proved (counterexample: c = 2, v = 4)",30.6
+villages,4,missing passed over,2,,yes,laws,stopped,people_meaning.ml,people_meaning.ml:238: Error: Refinement could not be proved (counterexample: i = 0),60.9
+villages,4,missing passed over,2,,yes,words,none,,,0
+villages,4,missing passed over,2,,yes,examples,passed,,,
+villages,4,missing passed over,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_st_share', 'gaps']",
+villages,4,missing passed over,3,,yes,code,stopped,bounds.ml,"bounds.ml:151: Error: Refinement could not be proved (counterexample: c = 2, v = 4)",30.6
+villages,4,missing passed over,3,,yes,laws,passed,,,62.1
+villages,4,missing passed over,3,,yes,words,none,,,0
+villages,4,missing passed over,3,,yes,examples,passed,,,
+villages,4,missing passed over,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_st_share', 'gaps']",
+villages,5,first or last,1,,yes,code,stopped,water.ml,water.ml:87: Error: Refinement could not be proved (counterexample: k = 0),12.5
+villages,5,first or last,1,,yes,laws,passed,,,62.6
+villages,5,first or last,1,,yes,words,none,,,0
+villages,5,first or last,1,,yes,examples,stopped,examples,"WRONG 15, body_point: ['0', '0'], and not ['1', '0']",
+villages,5,first or last,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_point']",
+villages,5,first or last,2,,yes,code,passed,,,31.1
+villages,5,first or last,2,,yes,laws,stopped,water_meaning.ml,"water_meaning.ml:139: Error: Refinement could not be proved (counterexample: i = 0, size = 0, j = 0)",62.0
+villages,5,first or last,2,,yes,words,none,,,0
+villages,5,first or last,2,,yes,examples,stopped,examples,"WRONG 15, body_point: ['0', '0'], and not ['1', '0']",
+villages,5,first or last,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_point']",
+villages,5,first or last,3,,yes,code,passed,,,30.9
+villages,5,first or last,3,,yes,laws,passed,,,63.6
+villages,5,first or last,3,,yes,words,none,,,0
+villages,5,first or last,3,,yes,examples,stopped,examples,"WRONG 15, body_point: ['0', '0'], and not ['1', '0']",
+villages,5,first or last,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_point']",
+villages,6,one place off,1,,yes,code,stopped,reading.ml,reading.ml:97: Error: Refinement could not be proved (counterexample: i = 0),7.1
+villages,6,one place off,1,,yes,laws,passed,,,61.8
+villages,6,one place off,1,,yes,words,none,,,0
+villages,6,one place off,1,,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,6,one place off,1,,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,6,one place off,2,,yes,code,passed,,,8.1
+villages,6,one place off,2,,yes,laws,stopped,format_meaning.ml,"format_meaning.ml:115: Error: Refinement could not be proved (counterexample: table = 4, line = 0, column = 0)",58.9
+villages,6,one place off,2,,yes,words,none,,,0
+villages,6,one place off,2,,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,6,one place off,2,,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,6,one place off,3,,yes,code,passed,,,8.0
+villages,6,one place off,3,,yes,laws,passed,,,57.2
+villages,6,one place off,3,,yes,words,none,,,0
+villages,6,one place off,3,,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,6,one place off,3,,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,7,exchanged,1,,yes,code,stopped,bounds.ml,"bounds.ml:79: Error: Refinement could not be proved (counterexample: ones = 1, twos = 1, i = 1)",30.2
+villages,7,exchanged,1,,yes,laws,stopped,status_meaning.ml,"status_meaning.ml:139: Error: Refinement could not be proved (counterexample: ones = 1, twos = 1, j = 1)",62.0
+villages,7,exchanged,1,,yes,words,none,,,0
+villages,7,exchanged,1,,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,7,exchanged,1,,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,7,exchanged,2,yes,yes,code,stopped,bounds.ml,"bounds.ml:79: Error: Refinement could not be proved (counterexample: ones = 1, twos = 1, i = 1)",30.2
+villages,7,exchanged,2,yes,yes,laws,stopped,status_meaning.ml,"status_meaning.ml:139: Error: Refinement could not be proved (counterexample: ones = 1, twos = 1, j = 1)",62.0
+villages,7,exchanged,2,yes,yes,words,none,,,0
+villages,7,exchanged,2,yes,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,7,exchanged,2,yes,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,7,exchanged,3,,yes,code,passed,,,31.4
+villages,7,exchanged,3,,yes,laws,passed,,,62.3
+villages,7,exchanged,3,,yes,words,none,,,0
+villages,7,exchanged,3,,yes,examples,stopped,edges / examples,WRONG: refused with 6,
+villages,7,exchanged,3,,yes,second program,stopped,,"  differs: status 0 and 6, results ['main_village', 'open', 'double', 'watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'water",
+villages,8,rounding,1,,yes,code,stopped,carry.ml,"carry.ml:208: Error: Refinement could not be proved (counterexample: a = 0, b = 0)",22.0
+villages,8,rounding,1,,yes,laws,passed,,,63.1
+villages,8,rounding,1,,yes,words,none,,,0
+villages,8,rounding,1,,yes,examples,stopped,edges / examples,"WRONG 1 three rows, parts 0: 900 700 90 0 7778 1000 0 1000, and not 900 700 90 0 7777 1000 0 1000",
+villages,8,rounding,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'overlap_share', 'village_st_share']",
+villages,8,rounding,2,,yes,code,passed,,,31.0
+villages,8,rounding,2,,yes,laws,stopped,again.ml / one_outcome.ml / shares_range.ml,"again.ml:87: Error: Refinement could not be proved (counterexample: a = 0, b = 0, q = 0)",56.8
+villages,8,rounding,2,,yes,words,none,,,0
+villages,8,rounding,2,,yes,examples,stopped,edges / examples,"WRONG 1 three rows, parts 0: 900 700 90 0 7778 1000 0 1000, and not 900 700 90 0 7777 1000 0 1000",
+villages,8,rounding,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'overlap_share', 'village_st_share']",
+villages,8,rounding,3,,yes,code,passed,,,30.3
+villages,8,rounding,3,,yes,laws,passed,,,63.1
+villages,8,rounding,3,,yes,words,none,,,0
+villages,8,rounding,3,,yes,examples,stopped,edges / examples,"WRONG 1 three rows, parts 0: 900 700 90 0 7778 1000 0 1000, and not 900 700 90 0 7777 1000 0 1000",
+villages,8,rounding,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'overlap_share', 'village_st_share']",
+villages,9,unit,1,,yes,code,stopped,carry.ml,carry.ml:269: Error: Refinement could not be proved (counterexample: i = 0),23.5
+villages,9,unit,1,,yes,laws,passed,,,62.1
+villages,9,unit,1,,yes,words,none,,,0
+villages,9,unit,1,,yes,examples,stopped,edges / examples,"WRONG 4, rest: -99000 -29700 -29700 50, and not 0 0 0 5000",
+villages,9,unit,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['rest']",
+villages,9,unit,2,,yes,code,passed,,,30.2
+villages,9,unit,2,,yes,laws,stopped,people_laws.ml / people_meaning.ml,people_laws.ml:109: Error: Refinement could not be proved (counterexample: v = 1),60.4
+villages,9,unit,2,,yes,words,none,,,0
+villages,9,unit,2,,yes,examples,stopped,edges / examples,"WRONG 4, rest: -99000 -29700 -29700 50, and not 0 0 0 5000",
+villages,9,unit,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['rest']",
+villages,9,unit,3,,yes,code,passed,,,30.8
+villages,9,unit,3,,yes,laws,stopped,people_laws.ml,people_laws.ml:113: Error: Refinement could not be proved (counterexample: v = 1),61.6
+villages,9,unit,3,,yes,words,none,,,0
+villages,9,unit,3,,yes,examples,stopped,edges / examples,"WRONG 4, rest: -99000 -29700 -29700 50, and not 0 0 0 5000",
+villages,9,unit,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['rest']",
+villages,10,tie,1,,yes,code,stopped,people.ml,"people.ml:20: Error: Refinement could not be proved (counterexample: k = 0, v = 0, i = 0)",30.1
+villages,10,tie,1,,yes,laws,passed,,,62.5
+villages,10,tie,1,,yes,words,none,,,0
+villages,10,tie,1,,yes,examples,passed,,,
+villages,10,tie,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_l",
+villages,10,tie,2,,yes,code,passed,,,30.6
+villages,10,tie,2,,yes,laws,stopped,people_meaning.ml / shares_range.ml,"people_meaning.ml:150: Error: Refinement could not be proved (counterexample: i = 0, j = 0)",60.3
+villages,10,tie,2,,yes,words,none,,,0
+villages,10,tie,2,,yes,examples,passed,,,
+villages,10,tie,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_l",
+villages,10,tie,3,,yes,code,passed,,,31.1
+villages,10,tie,3,,yes,laws,passed,,,62.3
+villages,10,tie,3,,yes,words,none,,,0
+villages,10,tie,3,,yes,examples,passed,,,
+villages,10,tie,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['watershed_people', 'watershed_literate', 'watershed_sc', 'watershed_st', 'watershed_literate_share', 'watershed_sc_share', 'watershed_st_share', 'gaps', 'village_l",
+villages,11,wrong whole,1,,yes,code,stopped,carry.ml,"carry.ml:181: Error: Refinement could not be proved (counterexample: k = 0, v = 0)",21.5
+villages,11,wrong whole,1,,yes,laws,passed,,,62.3
+villages,11,wrong whole,1,,yes,words,none,,,0
+villages,11,wrong whole,1,,yes,examples,stopped,edges / examples,"WRONG 9: 1000 500 100 0 0, and not 1000 500 100 0 1",
+villages,11,wrong whole,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['gaps']",
+villages,11,wrong whole,2,,yes,code,passed,,,30.8
+villages,11,wrong whole,2,,yes,laws,stopped,people_meaning.ml,"people_meaning.ml:272: Error: Refinement could not be proved (counterexample: c = 0, w = 0)",61.4
+villages,11,wrong whole,2,,yes,words,none,,,0
+villages,11,wrong whole,2,,yes,examples,stopped,edges / examples,"WRONG 9: 1000 500 100 0 0, and not 1000 500 100 0 1",
+villages,11,wrong whole,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['gaps']",
+villages,11,wrong whole,3,,yes,code,passed,,,30.8
+villages,11,wrong whole,3,,yes,laws,passed,,,62.4
+villages,11,wrong whole,3,,yes,words,none,,,0
+villages,11,wrong whole,3,,yes,examples,stopped,edges / examples,"WRONG 9: 1000 500 100 0 0, and not 1000 500 100 0 1",
+villages,11,wrong whole,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['gaps']",
+villages,12,twice or once,1,,yes,code,stopped,water.ml,water.ml:100: Error: Refinement could not be proved (counterexample: i = 0),12.6
+villages,12,twice or once,1,,yes,laws,passed,,,62.5
+villages,12,twice or once,1,,yes,words,none,,,0
+villages,12,twice or once,1,,yes,examples,stopped,examples,"WRONG a body in two and one, body_watersheds: ['1'], and not ['2']",
+villages,12,twice or once,1,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_watersheds', 'body_villages']",
+villages,12,twice or once,2,,yes,code,passed,,,30.5
+villages,12,twice or once,2,,yes,laws,stopped,water_meaning.ml,water_meaning.ml:14: Error: Refinement could not be proved (counterexample: body = 0),61.0
+villages,12,twice or once,2,,yes,words,none,,,0
+villages,12,twice or once,2,,yes,examples,stopped,examples,"WRONG a body in two and one, body_watersheds: ['1'], and not ['2']",
+villages,12,twice or once,2,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_watersheds', 'body_villages']",
+villages,12,twice or once,3,,yes,code,passed,,,30.5
+villages,12,twice or once,3,,yes,laws,passed,,,62.5
+villages,12,twice or once,3,,yes,words,none,,,0
+villages,12,twice or once,3,,yes,examples,stopped,examples,"WRONG a body in two and one, body_watersheds: ['1'], and not ['2']",
+villages,12,twice or once,3,,yes,second program,stopped,,"  differs: status 0 and 0, results ['body_watersheds', 'body_villages']",
+village_texts,1,limit takes in,1,,none found,code,passed,,,16.2
+village_texts,1,limit takes in,1,,none found,laws,stopped,stamp_laws.ml,"stamp_laws.ml:65: Error: Refinement could not be proved (counterexample: n = 26Z, a = 90Z)",59.4
+village_texts,1,limit takes in,1,,none found,words,stopped,words.ml,words.ml:361: Error: Refinement could not be proved (counterexample: c = 90Z),14.3
+village_texts,1,limit takes in,1,,none found,examples,passed,,,
+village_texts,1,limit takes in,1,,none found,second program,passed,,,
+village_texts,1,limit takes in,2,yes,none found,code,passed,,,16.2
+village_texts,1,limit takes in,2,yes,none found,laws,stopped,stamp_laws.ml,"stamp_laws.ml:65: Error: Refinement could not be proved (counterexample: n = 26Z, a = 90Z)",59.4
+village_texts,1,limit takes in,2,yes,none found,words,stopped,words.ml,words.ml:361: Error: Refinement could not be proved (counterexample: c = 90Z),14.3
+village_texts,1,limit takes in,2,yes,none found,examples,passed,,,
+village_texts,1,limit takes in,2,yes,none found,second program,passed,,,
+village_texts,1,limit takes in,3,,none found,code,passed,,,16.2
+village_texts,1,limit takes in,3,,none found,laws,passed,,,61.7
+village_texts,1,limit takes in,3,,none found,words,stopped,words.ml,"words.ml:139: Error: Refinement could not be proved (counterexample: c = 90Z, n = 26Z)",13.9
+village_texts,1,limit takes in,3,,none found,examples,passed,,,
+village_texts,1,limit takes in,3,,none found,second program,passed,,,
+village_texts,2,off by one,1,,none found,code,passed,,,16.3
+village_texts,2,off by one,1,,none found,laws,stopped,stamp_laws.ml,"stamp_laws.ml:40: Error: Refinement could not be proved (counterexample: i = -1Z, e = 1Z)",59.6
+village_texts,2,off by one,1,,none found,words,stopped,words.ml,words.ml:348: Error: Refinement could not be proved (counterexample: c = 58Z),14.2
+village_texts,2,off by one,1,,none found,examples,passed,,,
+village_texts,2,off by one,1,,none found,second program,passed,,,
+village_texts,2,off by one,2,yes,none found,code,passed,,,16.3
+village_texts,2,off by one,2,yes,none found,laws,stopped,stamp_laws.ml,"stamp_laws.ml:40: Error: Refinement could not be proved (counterexample: i = -1Z, e = 1Z)",59.6
+village_texts,2,off by one,2,yes,none found,words,stopped,words.ml,words.ml:348: Error: Refinement could not be proved (counterexample: c = 58Z),14.2
+village_texts,2,off by one,2,yes,none found,examples,passed,,,
+village_texts,2,off by one,2,yes,none found,second program,passed,,,
+village_texts,2,off by one,3,,none found,code,passed,,,15.2
+village_texts,2,off by one,3,,none found,laws,passed,,,63.3
+village_texts,2,off by one,3,,none found,words,stopped,words.ml,"words.ml:136: Error: Refinement could not be proved (counterexample: i = -1Z, stop = 0Z)",15.1
+village_texts,2,off by one,3,,none found,examples,passed,,,
+village_texts,2,off by one,3,,none found,second program,passed,,,
+village_texts,3,missing as 0,1,,yes,code,passed,,,15.6
+village_texts,3,missing as 0,1,,yes,laws,stopped,line_laws.ml / heart_laws.ml,"line_laws.ml:24: Error: Refinement could not be proved (counterexample: reason = -1Z, class_ = -1Z, o = 0Z)",58.6
+village_texts,3,missing as 0,1,,yes,words,stopped,words.ml,words.ml:467: Error: Refinement could not be proved (counterexample),14.0
+village_texts,3,missing as 0,1,,yes,examples,stopped,examples,WRONG 8.1: 8 0 0 0 0 0 1 8 5 4 72 73 71 72 5 6 32 104 105 103 104 95 5 6 77 101 100 105 117 109 5 3 76 79 87 5 9 86 101 114 121 32 72 105 103 104 5 -1000000000000 5 7 78 111 45 68 97 116 97 5 0 0 0,
+village_texts,3,missing as 0,1,,yes,second program,stopped,,8 class ,
+village_texts,3,missing as 0,2,yes,yes,code,passed,,,15.6
+village_texts,3,missing as 0,2,yes,yes,laws,stopped,line_laws.ml / heart_laws.ml,"line_laws.ml:24: Error: Refinement could not be proved (counterexample: reason = -1Z, class_ = -1Z, o = 0Z)",58.6
+village_texts,3,missing as 0,2,yes,yes,words,stopped,words.ml,words.ml:467: Error: Refinement could not be proved (counterexample),14.0
+village_texts,3,missing as 0,2,yes,yes,examples,stopped,examples,WRONG 8.1: 8 0 0 0 0 0 1 8 5 4 72 73 71 72 5 6 32 104 105 103 104 95 5 6 77 101 100 105 117 109 5 3 76 79 87 5 9 86 101 114 121 32 72 105 103 104 5 -1000000000000 5 7 78 111 45 68 97 116 97 5 0 0 0,
+village_texts,3,missing as 0,2,yes,yes,second program,stopped,,8 class ,
+village_texts,3,missing as 0,3,,yes,code,passed,,,15.5
+village_texts,3,missing as 0,3,,yes,laws,passed,,,60.6
+village_texts,3,missing as 0,3,,yes,words,stopped,contract.ml / words.ml,"contract.ml:71: Error: Refinement could not be proved (counterexample: use = 0Z, low = 0Z, high = 0Z, top = 0Z, v = 0Z)",12.7
+village_texts,3,missing as 0,3,,yes,examples,stopped,examples,WRONG 8.1: 8 0 0 0 0 0 1 8 5 4 72 73 71 72 5 6 32 104 105 103 104 95 5 6 77 101 100 105 117 109 5 3 76 79 87 5 9 86 101 114 121 32 72 105 103 104 5 -1000000000000 5 7 78 111 45 68 97 116 97 5 0 0 0,
+village_texts,3,missing as 0,3,,yes,second program,stopped,,8 class ,
+village_texts,4,missing passed over,1,,none found,code,passed,,,15.1
+village_texts,4,missing passed over,1,,none found,laws,stopped,count_laws.ml,"count_laws.ml:24: Error: Refinement could not be proved (counterexample: p = 0Z, w = 1Z)",60.2
+village_texts,4,missing passed over,1,,none found,words,stopped,words.ml,words.ml:485: Error: Refinement could not be proved (counterexample),14.1
+village_texts,4,missing passed over,1,,none found,examples,passed,,,
+village_texts,4,missing passed over,1,,none found,second program,passed,,,
+village_texts,4,missing passed over,2,yes,none found,code,passed,,,15.1
+village_texts,4,missing passed over,2,yes,none found,laws,stopped,count_laws.ml,"count_laws.ml:24: Error: Refinement could not be proved (counterexample: p = 0Z, w = 1Z)",60.2
+village_texts,4,missing passed over,2,yes,none found,words,stopped,words.ml,words.ml:485: Error: Refinement could not be proved (counterexample),14.1
+village_texts,4,missing passed over,2,yes,none found,examples,passed,,,
+village_texts,4,missing passed over,2,yes,none found,second program,passed,,,
+village_texts,4,missing passed over,3,,none found,code,passed,,,14.6
+village_texts,4,missing passed over,3,,none found,laws,passed,,,63.7
+village_texts,4,missing passed over,3,,none found,words,stopped,words.ml,"words.ml:292: Error: Refinement could not be proved (counterexample: w = -1000000000000Z, p = -1Z)",15.3
+village_texts,4,missing passed over,3,,none found,examples,passed,,,
+village_texts,4,missing passed over,3,,none found,second program,passed,,,
+village_texts,5,first or last,1,,yes,code,stopped,index.ml,index.ml:185: Error: Refinement could not be proved (counterexample),5.9
+village_texts,5,first or last,1,,yes,laws,passed,,,61.3
+village_texts,5,first or last,1,,yes,words,passed,,,14.9
+village_texts,5,first or last,1,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,5,first or last,1,,yes,second program,stopped,,6 marked ,
+village_texts,5,first or last,2,,yes,code,passed,,,13.1
+village_texts,5,first or last,2,,yes,laws,stopped,refusal_laws.ml,refusal_laws.ml:50: Error: Refinement could not be proved (counterexample: p = 0Z),60.9
+village_texts,5,first or last,2,,yes,words,stopped,words.ml / premises.ml,words.ml:580: Error: Refinement could not be proved (counterexample),13.7
+village_texts,5,first or last,2,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,5,first or last,2,,yes,second program,stopped,,6 marked ,
+village_texts,5,first or last,3,,yes,code,passed,,,12.1
+village_texts,5,first or last,3,,yes,laws,passed,,,61.6
+village_texts,5,first or last,3,,yes,words,stopped,words.ml / premises.ml,words.ml:72: Error: Refinement could not be proved (counterexample),13.7
+village_texts,5,first or last,3,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,5,first or last,3,,yes,second program,stopped,,6 marked ,
+village_texts,6,one place off,1,,yes,code,passed,,,13.0
+village_texts,6,one place off,1,,yes,laws,stopped,count_laws.ml,count_laws.ml:67: Error: Refinement could not be proved (counterexample: p = 0Z),60.9
+village_texts,6,one place off,1,,yes,words,stopped,words.ml,words.ml:499: Error: Refinement could not be proved (counterexample),13.9
+village_texts,6,one place off,1,,yes,examples,stopped,examples / effects,"WRONG one of side 1 with 1, with 0: 15 0 0 0 0 0 1 1 1 1 0 0 0",
+village_texts,6,one place off,1,,yes,second program,stopped,,15 status ,
+village_texts,6,one place off,2,yes,yes,code,passed,,,13.0
+village_texts,6,one place off,2,yes,yes,laws,stopped,count_laws.ml,count_laws.ml:67: Error: Refinement could not be proved (counterexample: p = 0Z),60.9
+village_texts,6,one place off,2,yes,yes,words,stopped,words.ml,words.ml:499: Error: Refinement could not be proved (counterexample),13.9
+village_texts,6,one place off,2,yes,yes,examples,stopped,examples / effects,"WRONG one of side 1 with 1, with 0: 15 0 0 0 0 0 1 1 1 1 0 0 0",
+village_texts,6,one place off,2,yes,yes,second program,stopped,,15 status ,
+village_texts,6,one place off,3,,yes,code,passed,,,13.2
+village_texts,6,one place off,3,,yes,laws,passed,,,60.7
+village_texts,6,one place off,3,,yes,words,stopped,words.ml,"words.ml:297: Error: Refinement could not be proved (counterexample: p = -1Z, m = 1Z)",14.2
+village_texts,6,one place off,3,,yes,examples,stopped,examples / effects,"WRONG one of side 1 with 1, with 0: 15 0 0 0 0 0 1 1 1 1 0 0 0",
+village_texts,6,one place off,3,,yes,second program,stopped,,15 status ,
+village_texts,7,exchanged,1,,yes,code,passed,,,13.1
+village_texts,7,exchanged,1,,yes,laws,stopped,season_laws.ml / heart_laws.ml,season_laws.ml:93: Error: Refinement could not be proved (counterexample: p = 0Z),67.3
+village_texts,7,exchanged,1,,yes,words,stopped,words.ml,words.ml:433: Error: Refinement could not be proved (counterexample),14.0
+village_texts,7,exchanged,1,,yes,examples,stopped,examples / effects,WRONG 4.2: 4 2019 2020 1 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,7,exchanged,1,,yes,second program,stopped,,4 season ,
+village_texts,7,exchanged,2,yes,yes,code,passed,,,13.1
+village_texts,7,exchanged,2,yes,yes,laws,stopped,season_laws.ml / heart_laws.ml,season_laws.ml:93: Error: Refinement could not be proved (counterexample: p = 0Z),67.3
+village_texts,7,exchanged,2,yes,yes,words,stopped,words.ml,words.ml:433: Error: Refinement could not be proved (counterexample),14.0
+village_texts,7,exchanged,2,yes,yes,examples,stopped,examples / effects,WRONG 4.2: 4 2019 2020 1 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,7,exchanged,2,yes,yes,second program,stopped,,4 season ,
+village_texts,7,exchanged,3,,yes,code,passed,,,14.9
+village_texts,7,exchanged,3,,yes,laws,stopped,heart_laws.ml,heart_laws.ml:79: Error: Refinement could not be proved (counterexample: f = 0Z),69.7
+village_texts,7,exchanged,3,,yes,words,stopped,words.ml,"words.ml:234: Error: Refinement could not be proved (counterexample: y = 0Z, s = 0Z, o = 0Z)",14.9
+village_texts,7,exchanged,3,,yes,examples,stopped,examples / effects,WRONG 4.2: 4 2019 2020 1 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,7,exchanged,3,,yes,second program,stopped,,4 season ,
+village_texts,8,rounding,1,,yes,code,passed,,,13.2
+village_texts,8,rounding,1,,yes,laws,stopped,line_laws.ml,"line_laws.ml:55: Error: Refinement could not be proved (counterexample: p = 0Z, v = 0Z, o = 0Z)",59.7
+village_texts,8,rounding,1,,yes,words,stopped,words.ml,words.ml:495: Error: Refinement could not be proved (counterexample: v = 0Z),13.9
+village_texts,8,rounding,1,,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,8,rounding,1,,yes,second program,stopped,,14 areas ,
+village_texts,8,rounding,2,yes,yes,code,passed,,,13.2
+village_texts,8,rounding,2,yes,yes,laws,stopped,line_laws.ml,"line_laws.ml:55: Error: Refinement could not be proved (counterexample: p = 0Z, v = 0Z, o = 0Z)",59.7
+village_texts,8,rounding,2,yes,yes,words,stopped,words.ml,words.ml:495: Error: Refinement could not be proved (counterexample: v = 0Z),13.9
+village_texts,8,rounding,2,yes,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,8,rounding,2,yes,yes,second program,stopped,,14 areas ,
+village_texts,8,rounding,3,,yes,code,passed,,,14.1
+village_texts,8,rounding,3,,yes,laws,passed,,,62.9
+village_texts,8,rounding,3,,yes,words,stopped,words.ml,"words.ml:207: Error: Refinement could not be proved (counterexample: p = 0Z, o = 0Z)",14.8
+village_texts,8,rounding,3,,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,8,rounding,3,,yes,second program,stopped,,14 areas ,
+village_texts,9,unit,1,,yes,code,passed,,,13.0
+village_texts,9,unit,1,,yes,laws,stopped,line_laws.ml / heart_laws.ml,"line_laws.ml:55: Error: Refinement could not be proved (counterexample: p = 0Z, v = 1Z, o = 1Z)",58.6
+village_texts,9,unit,1,,yes,words,stopped,words.ml,words.ml:495: Error: Refinement could not be proved (counterexample: v = -1Z),14.0
+village_texts,9,unit,1,,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,9,unit,1,,yes,second program,stopped,,14 areas ,
+village_texts,9,unit,2,yes,yes,code,passed,,,13.0
+village_texts,9,unit,2,yes,yes,laws,stopped,line_laws.ml / heart_laws.ml,"line_laws.ml:55: Error: Refinement could not be proved (counterexample: p = 0Z, v = 1Z, o = 1Z)",58.6
+village_texts,9,unit,2,yes,yes,words,stopped,words.ml,words.ml:495: Error: Refinement could not be proved (counterexample: v = -1Z),14.0
+village_texts,9,unit,2,yes,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,9,unit,2,yes,yes,second program,stopped,,14 areas ,
+village_texts,9,unit,3,,yes,code,passed,,,14.2
+village_texts,9,unit,3,,yes,laws,passed,,,63.2
+village_texts,9,unit,3,,yes,words,stopped,words.ml,"words.ml:207: Error: Refinement could not be proved (counterexample: p = 0Z, o = 0Z)",15.0
+village_texts,9,unit,3,,yes,examples,stopped,examples,WRONG 14.1: 14 0 0 0 0 0 1 1 10000 0 0,
+village_texts,9,unit,3,,yes,second program,stopped,,14 areas ,
+village_texts,10,tie,1,,yes,code,passed,,,13.0
+village_texts,10,tie,1,,yes,laws,stopped,line_laws.ml,"line_laws.ml:30: Error: Refinement could not be proved (counterexample: p = 0Z, v = 0Z, o = 0Z)",59.6
+village_texts,10,tie,1,,yes,words,stopped,words.ml,"words.ml:465: Error: Refinement could not be proved (counterexample: low = 0Z, high = 0Z, top = 0Z, v = 0Z)",14.3
+village_texts,10,tie,1,,yes,examples,stopped,examples,WRONG 8.2: 8 2 330000 660000 1 0 1 4 329999 -1000000000000 330000 -1000000000000 660000 -1000000000000 660001 -1000000000000 0 0,
+village_texts,10,tie,1,,yes,second program,stopped,,8 class ,
+village_texts,10,tie,2,yes,yes,code,passed,,,13.0
+village_texts,10,tie,2,yes,yes,laws,stopped,line_laws.ml,"line_laws.ml:30: Error: Refinement could not be proved (counterexample: p = 0Z, v = 0Z, o = 0Z)",59.6
+village_texts,10,tie,2,yes,yes,words,stopped,words.ml,"words.ml:465: Error: Refinement could not be proved (counterexample: low = 0Z, high = 0Z, top = 0Z, v = 0Z)",14.3
+village_texts,10,tie,2,yes,yes,examples,stopped,examples,WRONG 8.2: 8 2 330000 660000 1 0 1 4 329999 -1000000000000 330000 -1000000000000 660000 -1000000000000 660001 -1000000000000 0 0,
+village_texts,10,tie,2,yes,yes,second program,stopped,,8 class ,
+village_texts,10,tie,3,,yes,code,passed,,,13.4
+village_texts,10,tie,3,,yes,laws,passed,,,60.5
+village_texts,10,tie,3,,yes,words,stopped,words.ml,words.ml:195: Error: Refinement could not be proved (counterexample: v = 0Z),13.9
+village_texts,10,tie,3,,yes,examples,stopped,examples,WRONG 8.2: 8 2 330000 660000 1 0 1 4 329999 -1000000000000 330000 -1000000000000 660000 -1000000000000 660001 -1000000000000 0 0,
+village_texts,10,tie,3,,yes,second program,stopped,,8 class ,
+village_texts,11,wrong whole,1,,yes,code,passed,,,13.5
+village_texts,11,wrong whole,1,,yes,laws,stopped,season_laws.ml,season_laws.ml:67: Error: Refinement could not be proved (counterexample: p = 0Z),60.9
+village_texts,11,wrong whole,1,,yes,words,stopped,words.ml,words.ml:434: Error: Refinement could not be proved (counterexample),14.0
+village_texts,11,wrong whole,1,,yes,examples,stopped,examples / effects,WRONG 4.1: 4 2019 2020 0 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,11,wrong whole,1,,yes,second program,stopped,,4 season ,
+village_texts,11,wrong whole,2,yes,yes,code,passed,,,13.5
+village_texts,11,wrong whole,2,yes,yes,laws,stopped,season_laws.ml,season_laws.ml:67: Error: Refinement could not be proved (counterexample: p = 0Z),60.9
+village_texts,11,wrong whole,2,yes,yes,words,stopped,words.ml,words.ml:434: Error: Refinement could not be proved (counterexample),14.0
+village_texts,11,wrong whole,2,yes,yes,examples,stopped,examples / effects,WRONG 4.1: 4 2019 2020 0 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,11,wrong whole,2,yes,yes,second program,stopped,,4 season ,
+village_texts,11,wrong whole,3,,yes,code,passed,,,13.2
+village_texts,11,wrong whole,3,,yes,laws,passed,,,62.2
+village_texts,11,wrong whole,3,,yes,words,stopped,words.ml,"words.ml:229: Error: Refinement could not be proved (counterexample: y = 3Z, s = 5Z, what = 4Z, p = -4Z)",14.0
+village_texts,11,wrong whole,3,,yes,examples,stopped,examples / effects,WRONG 4.1: 4 2019 2020 0 0 1 1 3 2020 6 30 14 140 2020 7 14 14 14 2020 10 25 14 -1000000000000 0 0,
+village_texts,11,wrong whole,3,,yes,second program,stopped,,4 season ,
+village_texts,12,twice or once,1,,yes,code,stopped,index.ml,index.ml:185: Error: Refinement could not be proved (counterexample),5.2
+village_texts,12,twice or once,1,,yes,laws,passed,,,61.9
+village_texts,12,twice or once,1,,yes,words,passed,,,14.7
+village_texts,12,twice or once,1,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,12,twice or once,1,,yes,second program,stopped,,6 marked ,
+village_texts,12,twice or once,2,,yes,code,passed,,,11.8
+village_texts,12,twice or once,2,,yes,laws,stopped,refusal_laws.ml,refusal_laws.ml:54: Error: Refinement could not be proved (counterexample),60.7
+village_texts,12,twice or once,2,,yes,words,stopped,contract.ml / words.ml,contract.ml:110: Error: Refinement could not be proved (counterexample),13.3
+village_texts,12,twice or once,2,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,12,twice or once,2,,yes,second program,stopped,,6 marked ,
+village_texts,12,twice or once,3,,yes,code,passed,,,11.9
+village_texts,12,twice or once,3,,yes,laws,passed,,,61.4
+village_texts,12,twice or once,3,,yes,words,stopped,contract.ml / words.ml,contract.ml:110: Error: Refinement could not be proved (counterexample),13.0
+village_texts,12,twice or once,3,,yes,examples,stopped,examples,"WRONG 16, 11 twice and a mark of 2: 6 4 0 0 0 0 1 2 11 11 1 3 1 2 11 12 2 3 12 12 0 3 2 13 99 1 1 1 2",
+village_texts,12,twice or once,3,,yes,second program,stopped,,6 marked ,
+gamma,1,limit takes in,1,,yes,code,passed,,,1.6
+gamma,1,limit takes in,1,,yes,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,1,limit takes in,1,,yes,words,none,,,0
+gamma,1,limit takes in,1,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,1,limit takes in,1,,yes,second program,stopped,,"    assert b - a <= most, ('too wide', p, x, shape, a, b, g)",
+gamma,1,limit takes in,2,yes,yes,code,passed,,,1.6
+gamma,1,limit takes in,2,yes,yes,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,1,limit takes in,2,yes,yes,words,none,,,0
+gamma,1,limit takes in,2,yes,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,1,limit takes in,2,yes,yes,second program,stopped,,"    assert b - a <= most, ('too wide', p, x, shape, a, b, g)",
+gamma,1,limit takes in,3,,yes,code,passed,,,1.7
+gamma,1,limit takes in,3,,yes,laws,stopped,Answer.lean,error: mod_cast has type,11.9
+gamma,1,limit takes in,3,,yes,words,none,,,0
+gamma,1,limit takes in,3,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,1,limit takes in,3,,yes,second program,stopped,,"    assert b - a <= most, ('too wide', p, x, shape, a, b, g)",
+gamma,2,off by one,1,,none found,code,passed,,,1.6
+gamma,2,off by one,1,,none found,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,2,off by one,1,,none found,words,none,,,0
+gamma,2,off by one,1,,none found,examples,passed,,,
+gamma,2,off by one,1,,none found,second program,passed,,,
+gamma,2,off by one,2,yes,none found,code,passed,,,1.6
+gamma,2,off by one,2,yes,none found,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,2,off by one,2,yes,none found,words,none,,,0
+gamma,2,off by one,2,yes,none found,examples,passed,,,
+gamma,2,off by one,2,yes,none found,second program,passed,,,
+gamma,2,off by one,3,,none found,code,passed,,,1.6
+gamma,2,off by one,3,,none found,laws,stopped,Answer.lean,error: mod_cast has type,11.3
+gamma,2,off by one,3,,none found,words,none,,,0
+gamma,2,off by one,3,,none found,examples,passed,,,
+gamma,2,off by one,3,,none found,second program,passed,,,
+gamma,3,missing as 0,1,,none found,code,stopped,handover.ml,"handover.ml:128: Error: Refinement could not be proved (counterexample: s = 1, season = 1, first = 1)",1.2
+gamma,3,missing as 0,1,,none found,laws,passed,,,5.0
+gamma,3,missing as 0,1,,none found,words,none,,,0
+gamma,3,missing as 0,1,,none found,examples,passed,,,
+gamma,3,missing as 0,1,,none found,second program,passed,,,
+gamma,3,missing as 0,2,,none found,code,passed,,,0.8
+gamma,3,missing as 0,2,,none found,laws,stopped,handover.ml,"handover.ml:93: Error: Refinement could not be proved (counterexample: season = 0, first = 0, s = 0)",5.5
+gamma,3,missing as 0,2,,none found,words,none,,,0
+gamma,3,missing as 0,2,,none found,examples,passed,,,
+gamma,3,missing as 0,2,,none found,second program,passed,,,
+gamma,3,missing as 0,3,,none found,code,passed,,,2.0
+gamma,3,missing as 0,3,,none found,laws,passed,,,4.8
+gamma,3,missing as 0,3,,none found,words,none,,,0
+gamma,3,missing as 0,3,,none found,examples,passed,,,
+gamma,3,missing as 0,3,,none found,second program,passed,,,
+gamma,5,first or last,1,,yes,code,passed,,,1.6
+gamma,5,first or last,1,,yes,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,5,first or last,1,,yes,words,none,,,0
+gamma,5,first or last,1,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,5,first or last,1,,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+gamma,5,first or last,2,yes,yes,code,passed,,,1.6
+gamma,5,first or last,2,yes,yes,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,5,first or last,2,yes,yes,words,none,,,0
+gamma,5,first or last,2,yes,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,5,first or last,2,yes,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+gamma,5,first or last,3,,yes,code,passed,,,1.6
+gamma,5,first or last,3,,yes,laws,stopped,Answer.lean,error: Tactic `split_ifs` failed: no if-then-else conditions to split,11.9
+gamma,5,first or last,3,,yes,words,none,,,0
+gamma,5,first or last,3,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,5,first or last,3,,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+gamma,6,one place off,1,,yes,code,stopped,handover.ml,"handover.ml:100: Error: Refinement could not be proved (counterexample: s = 1, n = 1, first = 0)",1.2
+gamma,6,one place off,1,,yes,laws,passed,,,5.1
+gamma,6,one place off,1,,yes,words,none,,,0
+gamma,6,one place off,1,,yes,examples,passed,,,
+gamma,6,one place off,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,6,one place off,2,,yes,code,passed,,,0.8
+gamma,6,one place off,2,,yes,laws,stopped,handover.ml,"handover.ml:31: Error: Refinement could not be proved (counterexample: n = 1, k = 0, first = 1, s = -1)",5.1
+gamma,6,one place off,2,,yes,words,none,,,0
+gamma,6,one place off,2,,yes,examples,passed,,,
+gamma,6,one place off,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,6,one place off,3,,yes,code,passed,,,0.8
+gamma,6,one place off,3,,yes,laws,stopped,handover.ml,"handover.ml:51: Error: Refinement could not be proved (counterexample: n = 1, first = 0, s = 1)",5.1
+gamma,6,one place off,3,,yes,words,none,,,0
+gamma,6,one place off,3,,yes,examples,passed,,,
+gamma,6,one place off,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,7,exchanged,1,,none found,code,passed,,,1.6
+gamma,7,exchanged,1,,none found,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,7,exchanged,1,,none found,words,none,,,0
+gamma,7,exchanged,1,,none found,examples,passed,,,
+gamma,7,exchanged,1,,none found,second program,passed,,,
+gamma,7,exchanged,2,yes,none found,code,passed,,,1.6
+gamma,7,exchanged,2,yes,none found,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,7,exchanged,2,yes,none found,words,none,,,0
+gamma,7,exchanged,2,yes,none found,examples,passed,,,
+gamma,7,exchanged,2,yes,none found,second program,passed,,,
+gamma,7,exchanged,3,,none found,code,passed,,,1.6
+gamma,7,exchanged,3,,none found,laws,stopped,Answer.lean,error: mod_cast has type,11.5
+gamma,7,exchanged,3,,none found,words,none,,,0
+gamma,7,exchanged,3,,none found,examples,passed,,,
+gamma,7,exchanged,3,,none found,second program,passed,,,
+gamma,9,unit,1,,none found,code,passed,,,1.6
+gamma,9,unit,1,,none found,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,9,unit,1,,none found,words,none,,,0
+gamma,9,unit,1,,none found,examples,passed,,,
+gamma,9,unit,1,,none found,second program,passed,,,
+gamma,9,unit,2,yes,none found,code,passed,,,1.6
+gamma,9,unit,2,yes,none found,laws,stopped,Same.lean,error: unsolved goals,3.1
+gamma,9,unit,2,yes,none found,words,none,,,0
+gamma,9,unit,2,yes,none found,examples,passed,,,
+gamma,9,unit,2,yes,none found,second program,passed,,,
+gamma,9,unit,3,,none found,code,passed,,,1.6
+gamma,9,unit,3,,none found,laws,stopped,Answer.lean,error: mod_cast has type,11.8
+gamma,9,unit,3,,none found,words,none,,,0
+gamma,9,unit,3,,none found,examples,passed,,,
+gamma,9,unit,3,,none found,second program,passed,,,
+gamma,11,wrong whole,1,,yes,code,stopped,handover.ml,"handover.ml:127: Error: Refinement could not be proved (counterexample: s = 1, season = 1, first = 1)",1.3
+gamma,11,wrong whole,1,,yes,laws,passed,,,5.2
+gamma,11,wrong whole,1,,yes,words,none,,,0
+gamma,11,wrong whole,1,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+gamma,11,wrong whole,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,11,wrong whole,2,,yes,code,passed,,,0.8
+gamma,11,wrong whole,2,,yes,laws,stopped,handover.ml,"handover.ml:93: Error: Refinement could not be proved (counterexample: season = 0, first = 0, s = 0)",5.1
+gamma,11,wrong whole,2,,yes,words,none,,,0
+gamma,11,wrong whole,2,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+gamma,11,wrong whole,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,11,wrong whole,3,,yes,code,passed,,,1.3
+gamma,11,wrong whole,3,,yes,laws,passed,,,5.0
+gamma,11,wrong whole,3,,yes,words,none,,,0
+gamma,11,wrong whole,3,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+gamma,11,wrong whole,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+gamma,12,twice or once,1,,yes,code,passed,,,1.7
+gamma,12,twice or once,1,,yes,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,12,twice or once,1,,yes,words,none,,,0
+gamma,12,twice or once,1,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,12,twice or once,1,,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+gamma,12,twice or once,2,yes,yes,code,passed,,,1.7
+gamma,12,twice or once,2,yes,yes,laws,stopped,Same.lean,error: unsolved goals,3.0
+gamma,12,twice or once,2,yes,yes,words,none,,,0
+gamma,12,twice or once,2,yes,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,12,twice or once,2,yes,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+gamma,12,twice or once,3,,yes,code,passed,,,1.6
+gamma,12,twice or once,3,,yes,laws,stopped,Answer.lean,error: unsolved goals,11.5
+gamma,12,twice or once,3,,yes,words,none,,,0
+gamma,12,twice or once,3,,yes,examples,stopped,known answers of the indices,wrong: each window has its own past years,
+gamma,12,twice or once,3,,yes,second program,stopped,,"    assert 0 <= a <= b <= 10**9 and a - 1e-3 - 1e-6 * shape <= g <= b + 1e-3 + 1e-6 * shape, (p, x, a, b, g)",
+indices,1,limit takes in,1,,yes,code,stopped,indices_green.ml,"indices_green.ml:35: Error: Refinement could not be proved (counterexample: n = 1, b = 0)",2.3
+indices,1,limit takes in,1,,yes,laws,passed,,,1.3
+indices,1,limit takes in,1,,yes,words,none,,,0
+indices,1,limit takes in,1,,yes,examples,stopped,known answers of the indices,wrong: index 1,
+indices,1,limit takes in,1,,yes,second program,stopped,,,
+indices,1,limit takes in,2,,yes,code,passed,,,3.1
+indices,1,limit takes in,2,,yes,laws,passed,,,1.3
+indices,1,limit takes in,2,,yes,words,none,,,0
+indices,1,limit takes in,2,,yes,examples,stopped,known answers of the indices,wrong: index 1,
+indices,1,limit takes in,2,,yes,second program,stopped,,,
+indices,1,limit takes in,3,,yes,code,passed,,,3.1
+indices,1,limit takes in,3,,yes,laws,passed,,,1.3
+indices,1,limit takes in,3,,yes,words,none,,,0
+indices,1,limit takes in,3,,yes,examples,stopped,known answers of the indices,wrong: index 1,
+indices,1,limit takes in,3,,yes,second program,stopped,,,
+indices,2,off by one,1,,yes,code,stopped,indices_green.ml,indices_green.ml:40: Error: Refinement could not be proved (counterexample: q = 8),2.4
+indices,2,off by one,1,,yes,laws,passed,,,1.3
+indices,2,off by one,1,,yes,words,none,,,0
+indices,2,off by one,1,,yes,examples,stopped,known answers of the indices,wrong: clear,
+indices,2,off by one,1,,yes,second program,stopped,,,
+indices,2,off by one,2,,yes,code,passed,,,3.1
+indices,2,off by one,2,,yes,laws,passed,,,1.3
+indices,2,off by one,2,,yes,words,none,,,0
+indices,2,off by one,2,,yes,examples,stopped,known answers of the indices,wrong: clear,
+indices,2,off by one,2,,yes,second program,stopped,,,
+indices,2,off by one,3,,yes,code,passed,,,3.2
+indices,2,off by one,3,,yes,laws,passed,,,1.3
+indices,2,off by one,3,,yes,words,none,,,0
+indices,2,off by one,3,,yes,examples,stopped,known answers of the indices,wrong: clear,
+indices,2,off by one,3,,yes,second program,stopped,,,
+indices,3,missing as 0,1,,yes,code,stopped,indices_green.ml,indices_green.ml:289: Error: Refinement could not be proved (counterexample: n = 0),2.6
+indices,3,missing as 0,1,,yes,laws,passed,,,1.3
+indices,3,missing as 0,1,,yes,words,none,,,0
+indices,3,missing as 0,1,,yes,examples,stopped,known answers of the indices,wrong: season over 1,
+indices,3,missing as 0,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,3,missing as 0,2,,yes,code,passed,,,3.1
+indices,3,missing as 0,2,,yes,laws,passed,,,1.3
+indices,3,missing as 0,2,,yes,words,none,,,0
+indices,3,missing as 0,2,,yes,examples,stopped,known answers of the indices,wrong: season over 1,
+indices,3,missing as 0,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,3,missing as 0,3,,yes,code,passed,,,3.1
+indices,3,missing as 0,3,,yes,laws,passed,,,1.3
+indices,3,missing as 0,3,,yes,words,none,,,0
+indices,3,missing as 0,3,,yes,examples,stopped,known answers of the indices,wrong: season over 1,
+indices,3,missing as 0,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,4,missing passed over,1,,yes,code,stopped,indices_green.ml,"indices_green.ml:183: Error: Refinement could not be proved (counterexample: n = 0, p = 0)",2.5
+indices,4,missing passed over,1,,yes,laws,passed,,,1.3
+indices,4,missing passed over,1,,yes,words,none,,,0
+indices,4,missing passed over,1,,yes,examples,stopped,known answers of the indices,wrong: 2 is not,
+indices,4,missing passed over,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,4,missing passed over,2,,yes,code,passed,,,3.3
+indices,4,missing passed over,2,,yes,laws,passed,,,1.3
+indices,4,missing passed over,2,,yes,words,none,,,0
+indices,4,missing passed over,2,,yes,examples,stopped,known answers of the indices,wrong: 2 is not,
+indices,4,missing passed over,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,4,missing passed over,3,,yes,code,passed,,,3.2
+indices,4,missing passed over,3,,yes,laws,passed,,,1.3
+indices,4,missing passed over,3,,yes,words,none,,,0
+indices,4,missing passed over,3,,yes,examples,stopped,known answers of the indices,wrong: 2 is not,
+indices,4,missing passed over,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,5,first or last,1,,yes,code,stopped,indices_season.ml,indices_season.ml:168: Error: Refinement could not be proved (counterexample: k = 0),0.2
+indices,5,first or last,1,,yes,laws,passed,,,0.4
+indices,5,first or last,1,,yes,words,none,,,0
+indices,5,first or last,1,,yes,examples,stopped,known answers of the indices,wrong: -1 is not,
+indices,5,first or last,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,5,first or last,2,,yes,code,passed,,,0.4
+indices,5,first or last,2,,yes,laws,stopped,indices_handover.ml,"indices_handover.ml:14: Error: Refinement could not be proved (counterexample: n = 1, k = 0)",0.1
+indices,5,first or last,2,,yes,words,none,,,0
+indices,5,first or last,2,,yes,examples,stopped,known answers of the indices,wrong: -1 is not,
+indices,5,first or last,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,5,first or last,3,,yes,code,passed,,,0.4
+indices,5,first or last,3,,yes,laws,passed,,,0.3
+indices,5,first or last,3,,yes,words,none,,,0
+indices,5,first or last,3,,yes,examples,stopped,known answers of the indices,wrong: -1 is not,
+indices,5,first or last,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,6,one place off,1,,yes,code,stopped,indices_season.ml,indices_season.ml:195: Error: Refinement could not be proved (counterexample: k = 0),0.3
+indices,6,one place off,1,,yes,laws,passed,,,0.4
+indices,6,one place off,1,,yes,words,none,,,0
+indices,6,one place off,1,,yes,examples,stopped,known answers of the indices,wrong: largest value,
+indices,6,one place off,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,6,one place off,2,,yes,code,passed,,,0.4
+indices,6,one place off,2,,yes,laws,stopped,indices_handover.ml,indices_handover.ml:80: Error: Refinement could not be proved (counterexample: k = 0),0.3
+indices,6,one place off,2,,yes,words,none,,,0
+indices,6,one place off,2,,yes,examples,stopped,known answers of the indices,wrong: largest value,
+indices,6,one place off,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,6,one place off,3,,yes,code,passed,,,0.4
+indices,6,one place off,3,,yes,laws,passed,,,0.3
+indices,6,one place off,3,,yes,words,none,,,0
+indices,6,one place off,3,,yes,examples,stopped,known answers of the indices,wrong: largest value,
+indices,6,one place off,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,7,exchanged,1,,yes,code,stopped,indices_water.ml,"indices_water.ml:159: Error: Refinement could not be proved (counterexample: w = 2, season = 1)",1.8
+indices,7,exchanged,1,,yes,laws,passed,,,1.3
+indices,7,exchanged,1,,yes,words,none,,,0
+indices,7,exchanged,1,,yes,examples,stopped,known answers of the indices,wrong: a past day missing,
+indices,7,exchanged,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,7,exchanged,2,,yes,code,passed,,,3.0
+indices,7,exchanged,2,,yes,laws,passed,,,1.3
+indices,7,exchanged,2,,yes,words,none,,,0
+indices,7,exchanged,2,,yes,examples,stopped,known answers of the indices,wrong: a past day missing,
+indices,7,exchanged,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,7,exchanged,3,,yes,code,passed,,,3.1
+indices,7,exchanged,3,,yes,laws,passed,,,1.3
+indices,7,exchanged,3,,yes,words,none,,,0
+indices,7,exchanged,3,,yes,examples,stopped,known answers of the indices,wrong: a past day missing,
+indices,7,exchanged,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,8,rounding,1,,yes,code,stopped,indices_water.ml,"indices_water.ml:74: Error: Refinement could not be proved (counterexample: e = 0, p = 1)",1.6
+indices,8,rounding,1,,yes,laws,passed,,,1.3
+indices,8,rounding,1,,yes,words,none,,,0
+indices,8,rounding,1,,yes,examples,stopped,known answers of the indices,"wrong: a little over half, up",
+indices,8,rounding,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,8,rounding,2,,yes,code,passed,,,3.1
+indices,8,rounding,2,,yes,laws,stopped,indices_laws.ml,"indices_laws.ml:155: Error: Refinement could not be proved (counterexample: e = 2501, p = 5001, q = 5000)",7.5
+indices,8,rounding,2,,yes,words,none,,,0
+indices,8,rounding,2,,yes,examples,stopped,known answers of the indices,"wrong: a little over half, up",
+indices,8,rounding,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,8,rounding,3,,yes,code,passed,,,3.2
+indices,8,rounding,3,,yes,laws,passed,,,1.3
+indices,8,rounding,3,,yes,words,none,,,0
+indices,8,rounding,3,,yes,examples,stopped,known answers of the indices,"wrong: a little over half, up",
+indices,8,rounding,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,9,unit,1,,yes,code,stopped,indices_water.ml,"indices_water.ml:205: Error: Refinement could not be proved (counterexample: s = 7, season = 5, low = 8, high = 10, first = -10)",1.8
+indices,9,unit,1,,yes,laws,passed,,,1.3
+indices,9,unit,1,,yes,words,none,,,0
+indices,9,unit,1,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+indices,9,unit,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,9,unit,2,,yes,code,passed,,,2.7
+indices,9,unit,2,,yes,laws,stopped,handover.ml / indices_laws.ml,"handover.ml:93: Error: Refinement could not be proved (counterexample: season = 4, first = -10, s = -10)",2.9
+indices,9,unit,2,,yes,words,none,,,0
+indices,9,unit,2,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+indices,9,unit,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,9,unit,3,,yes,code,passed,,,2.7
+indices,9,unit,3,,yes,laws,stopped,handover.ml,"handover.ml:93: Error: Refinement could not be proved (counterexample: season = 50, first = -100, s = -100)",3.0
+indices,9,unit,3,,yes,words,none,,,0
+indices,9,unit,3,,yes,examples,stopped,known answers of the indices,wrong: G just under,
+indices,9,unit,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,10,tie,1,,none found,code,passed,,,1.8
+indices,10,tie,1,,none found,laws,passed,,,1.3
+indices,10,tie,1,,none found,words,none,,,0
+indices,10,tie,1,,none found,examples,passed,,,
+indices,10,tie,1,,none found,second program,passed,,,
+indices,10,tie,2,,none found,code,passed,,,3.2
+indices,10,tie,2,,none found,laws,passed,,,1.3
+indices,10,tie,2,,none found,words,none,,,0
+indices,10,tie,2,,none found,examples,passed,,,
+indices,10,tie,2,,none found,second program,passed,,,
+indices,10,tie,3,,none found,code,passed,,,3.1
+indices,10,tie,3,,none found,laws,passed,,,1.3
+indices,10,tie,3,,none found,words,none,,,0
+indices,10,tie,3,,none found,examples,passed,,,
+indices,10,tie,3,,none found,second program,passed,,,
+indices,11,wrong whole,1,,yes,code,stopped,indices_season.ml,indices_season.ml:195: Error: Refinement could not be proved (counterexample: k = 0),0.2
+indices,11,wrong whole,1,,yes,laws,passed,,,0.4
+indices,11,wrong whole,1,,yes,words,none,,,0
+indices,11,wrong whole,1,,yes,examples,stopped,known answers of the indices,wrong: quotient of the sums,
+indices,11,wrong whole,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,11,wrong whole,2,,yes,code,passed,,,0.4
+indices,11,wrong whole,2,,yes,laws,stopped,indices_handover.ml,indices_handover.ml:80: Error: Refinement could not be proved (counterexample: k = 0),0.4
+indices,11,wrong whole,2,,yes,words,none,,,0
+indices,11,wrong whole,2,,yes,examples,stopped,known answers of the indices,wrong: quotient of the sums,
+indices,11,wrong whole,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,11,wrong whole,3,,yes,code,passed,,,0.4
+indices,11,wrong whole,3,,yes,laws,passed,,,0.5
+indices,11,wrong whole,3,,yes,words,none,,,0
+indices,11,wrong whole,3,,yes,examples,stopped,known answers of the indices,wrong: quotient of the sums,
+indices,11,wrong whole,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 5325, ('normal', 'value'): 5136, ('vci', 'missing'): 2806, ('mai', 'missing'): 2428, ('spi', 'missing'): 3498, ('labels', 0): 4056, ('vci', 'value'): 1902, ('mai', 'va",
+indices,12,twice or once,1,,yes,code,stopped,indices_season.ml,indices_season.ml:132: Error: Refinement could not be proved (counterexample),0.2
+indices,12,twice or once,1,,yes,laws,passed,,,0.4
+indices,12,twice or once,1,,yes,words,none,,,0
+indices,12,twice or once,1,,yes,examples,stopped,known answers of the indices,"wrong: a pixel listed twice counts twice, refused",
+indices,12,twice or once,1,,yes,second program,stopped,,"250 records; {('rain', 'value'): 2862, ('normal', 'value'): 2783, ('vci', 'missing'): 1819, ('mai', 'missing'): 1626, ('spi', 'missing'): 1817, ('labels', 0): 2088, ('vci', 'value'): 711, ('mai', 'val",
+indices,12,twice or once,2,,yes,code,passed,,,0.5
+indices,12,twice or once,2,,yes,laws,passed,,,0.4
+indices,12,twice or once,2,,yes,words,none,,,0
+indices,12,twice or once,2,,yes,examples,stopped,known answers of the indices,"wrong: a pixel listed twice counts twice, refused",
+indices,12,twice or once,2,,yes,second program,stopped,,"250 records; {('rain', 'value'): 2862, ('normal', 'value'): 2783, ('vci', 'missing'): 1819, ('mai', 'missing'): 1626, ('spi', 'missing'): 1817, ('labels', 0): 2088, ('vci', 'value'): 711, ('mai', 'val",
+indices,12,twice or once,3,,yes,code,passed,,,0.5
+indices,12,twice or once,3,,yes,laws,passed,,,0.4
+indices,12,twice or once,3,,yes,words,none,,,0
+indices,12,twice or once,3,,yes,examples,stopped,known answers of the indices,"wrong: a pixel listed twice counts twice, refused",
+indices,12,twice or once,3,,yes,second program,stopped,,"250 records; {('rain', 'value'): 2862, ('normal', 'value'): 2783, ('vci', 'missing'): 1819, ('mai', 'missing'): 1626, ('spi', 'missing'): 1817, ('labels', 0): 2088, ('vci', 'value'): 711, ('mai', 'val",
+farm_crops,1,limit takes in,1,,yes,code,stopped,scan.ml,"scan.ml:87: Error: Refinement could not be proved (counterexample: i = 0, stop = 1, here = 1)",7.1
+farm_crops,1,limit takes in,1,,yes,laws,passed,,,29.5
+farm_crops,1,limit takes in,1,,yes,words,passed,,,3.0
+farm_crops,1,limit takes in,1,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,1,limit takes in,1,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 77000000123456789, 13000000987654321, 77000000123456809, 13000000987654321, 77000000123456809, 13000000987654341, 77000000123456789, 13000000987654341, 4, 7700000",
+farm_crops,1,limit takes in,2,,yes,code,passed,,,8.3
+farm_crops,1,limit takes in,2,,yes,laws,stopped,text_laws.ml / same_laws.ml,text_laws.ml:16: Error: Refinement could not be proved (counterexample: c = 57),28.0
+farm_crops,1,limit takes in,2,,yes,words,passed,,,3.0
+farm_crops,1,limit takes in,2,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,1,limit takes in,2,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 77000000123456789, 13000000987654321, 77000000123456809, 13000000987654321, 77000000123456809, 13000000987654341, 77000000123456789, 13000000987654341, 4, 7700000",
+farm_crops,1,limit takes in,3,,yes,code,passed,,,8.2
+farm_crops,1,limit takes in,3,,yes,laws,stopped,text_laws.ml / same_laws.ml,text_laws.ml:124: Error: Refinement could not be proved (counterexample: v = 9Z),29.4
+farm_crops,1,limit takes in,3,,yes,words,stopped,contract.ml,contract.ml:94: Error: Refinement could not be proved (counterexample: c = 57),2.7
+farm_crops,1,limit takes in,3,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,1,limit takes in,3,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 77000000123456789, 13000000987654321, 77000000123456809, 13000000987654321, 77000000123456809, 13000000987654341, 77000000123456789, 13000000987654341, 4, 7700000",
+farm_crops,2,off by one,1,,yes,code,stopped,scan.ml,"scan.ml:83: Error: Refinement could not be proved (counterexample: i = 0, stop = 1, here = 1)",6.2
+farm_crops,2,off by one,1,,yes,laws,passed,,,29.6
+farm_crops,2,off by one,1,,yes,words,passed,,,3.0
+farm_crops,2,off by one,1,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,2,off by one,1,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 2, 3, 0, -1, -1000000000000000000, 0, 1, 1, 0, 6, -1000000000000000000] program [33] reference [0, 1, 1, 0, 0]",
+farm_crops,2,off by one,2,,yes,code,passed,,,5.3
+farm_crops,2,off by one,2,,yes,laws,stopped,text_laws.ml / same_laws.ml,text_laws.ml:107: Error: Refinement could not be proved (counterexample),31.5
+farm_crops,2,off by one,2,,yes,words,passed,,,3.0
+farm_crops,2,off by one,2,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,2,off by one,2,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 2, 3, 0, -1, -1000000000000000000, 0, 1, 1, 0, 6, -1000000000000000000] program [33] reference [0, 1, 1, 0, 0]",
+farm_crops,2,off by one,3,,yes,code,passed,,,5.3
+farm_crops,2,off by one,3,,yes,laws,stopped,text_laws.ml / same_laws.ml,text_laws.ml:152: Error: Refinement could not be proved (counterexample: v = -1Z),32.0
+farm_crops,2,off by one,3,,yes,words,stopped,contract.ml,contract.ml:94: Error: Refinement could not be proved (counterexample: c = 46),2.7
+farm_crops,2,off by one,3,,yes,examples,stopped,examples / effects,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,2,off by one,3,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 2, 3, 0, -1, -1000000000000000000, 0, 1, 1, 0, 6, -1000000000000000000] program [33] reference [0, 1, 1, 0, 0]",
+farm_crops,3,missing as 0,1,,none found,code,passed,,,6.0
+farm_crops,3,missing as 0,1,,none found,laws,stopped,refusal_laws.ml,"refusal_laws.ml:47: Error: Refinement could not be proved (counterexample: low = -1000000000000010450Z, v = -1000000000000000000Z, high = -1Z)",29.4
+farm_crops,3,missing as 0,1,,none found,words,passed,,,2.9
+farm_crops,3,missing as 0,1,,none found,examples,passed,,,
+farm_crops,3,missing as 0,1,,none found,second program,passed,,,
+farm_crops,3,missing as 0,2,yes,none found,code,passed,,,6.0
+farm_crops,3,missing as 0,2,yes,none found,laws,stopped,refusal_laws.ml,"refusal_laws.ml:47: Error: Refinement could not be proved (counterexample: low = -1000000000000010450Z, v = -1000000000000000000Z, high = -1Z)",29.4
+farm_crops,3,missing as 0,2,yes,none found,words,passed,,,2.9
+farm_crops,3,missing as 0,2,yes,none found,examples,passed,,,
+farm_crops,3,missing as 0,2,yes,none found,second program,passed,,,
+farm_crops,3,missing as 0,3,,none found,code,passed,,,14.0
+farm_crops,3,missing as 0,3,,none found,laws,passed,,,47.2
+farm_crops,3,missing as 0,3,,none found,words,stopped,contract.ml,"contract.ml:170: Error: Refinement could not be proved (counterexample: p = -1Z, step = 1Z, low = 0Z, high = -1Z, but = 1Z)",2.7
+farm_crops,3,missing as 0,3,,none found,examples,passed,,,
+farm_crops,3,missing as 0,3,,none found,second program,passed,,,
+farm_crops,4,missing passed over,1,,yes,code,passed,,,5.8
+farm_crops,4,missing passed over,1,,yes,laws,stopped,read_laws.ml,"read_laws.ml:63: Error: Refinement could not be proved (counterexample: p = 0Z, n = 0Z)",29.9
+farm_crops,4,missing passed over,1,,yes,words,passed,,,2.8
+farm_crops,4,missing passed over,1,,yes,examples,stopped,examples,   model   2,
+farm_crops,4,missing passed over,1,,yes,second program,passed,,,
+farm_crops,4,missing passed over,2,yes,yes,code,passed,,,5.8
+farm_crops,4,missing passed over,2,yes,yes,laws,stopped,read_laws.ml,"read_laws.ml:63: Error: Refinement could not be proved (counterexample: p = 0Z, n = 0Z)",29.9
+farm_crops,4,missing passed over,2,yes,yes,words,passed,,,2.8
+farm_crops,4,missing passed over,2,yes,yes,examples,stopped,examples,   model   2,
+farm_crops,4,missing passed over,2,yes,yes,second program,passed,,,
+farm_crops,4,missing passed over,3,,yes,code,passed,,,14.0
+farm_crops,4,missing passed over,3,,yes,laws,stopped,refusal_laws.ml,refusal_laws.ml:89: Error: Refinement could not be proved (counterexample),47.8
+farm_crops,4,missing passed over,3,,yes,words,stopped,contract.ml,contract.ml:167: Error: Refinement could not be proved (counterexample),2.6
+farm_crops,4,missing passed over,3,,yes,examples,stopped,examples,   model   2,
+farm_crops,4,missing passed over,3,,yes,second program,passed,,,
+farm_crops,5,first or last,1,,yes,code,stopped,shelves.ml,"shelves.ml:118: Error: Refinement could not be proved (counterexample: t = 0Z, low = 0Z, high = 0Z)",13.4
+farm_crops,5,first or last,1,,yes,laws,passed,,,29.7
+farm_crops,5,first or last,1,,yes,words,passed,,,3.0
+farm_crops,5,first or last,1,,yes,examples,stopped,examples / effects,   model   0 2 2 2,
+farm_crops,5,first or last,1,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 2, 3, 3, 77000013456790121, 13000007654320987, 77000010123456788, 13000004320987654, 77000023456790120, 13000020987654319, 6, 77000026790123453, 1300000098765432",
+farm_crops,5,first or last,2,,yes,code,passed,,,13.8
+farm_crops,5,first or last,2,,yes,laws,stopped,meaning_laws.ml,meaning_laws.ml:130: Error: Refinement could not be proved (counterexample: s = 0Z),45.8
+farm_crops,5,first or last,2,,yes,words,passed,,,3.0
+farm_crops,5,first or last,2,,yes,examples,stopped,examples / effects,   model   0 2 2 2,
+farm_crops,5,first or last,2,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 2, 3, 3, 77000013456790121, 13000007654320987, 77000010123456788, 13000004320987654, 77000023456790120, 13000020987654319, 6, 77000026790123453, 1300000098765432",
+farm_crops,5,first or last,3,,yes,code,passed,,,13.7
+farm_crops,5,first or last,3,,yes,laws,stopped,meaning_laws.ml,meaning_laws.ml:130: Error: Refinement could not be proved (counterexample: s = 0Z),45.9
+farm_crops,5,first or last,3,,yes,words,passed,,,3.0
+farm_crops,5,first or last,3,,yes,examples,stopped,examples / effects,   model   0 2 2 2,
+farm_crops,5,first or last,3,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 2, 3, 3, 77000013456790121, 13000007654320987, 77000010123456788, 13000004320987654, 77000023456790120, 13000020987654319, 6, 77000026790123453, 1300000098765432",
+farm_crops,6,one place off,1,,yes,code,stopped,picks.ml,picks.ml:86: Error: Refinement could not be proved (counterexample: k = 0Z),9.6
+farm_crops,6,one place off,1,,yes,laws,passed,,,29.6
+farm_crops,6,one place off,1,,yes,words,passed,,,3.0
+farm_crops,6,one place off,1,,yes,examples,stopped,examples,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,6,one place off,1,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 2, 2, 2,",
+farm_crops,6,one place off,2,,yes,code,passed,,,11.5
+farm_crops,6,one place off,2,,yes,laws,stopped,crop_laws.ml,"crop_laws.ml:107: Error: Refinement could not be proved (counterexample: farm = 19621Z, y = 1899Z, i = 5968Z)",32.0
+farm_crops,6,one place off,2,,yes,words,passed,,,3.0
+farm_crops,6,one place off,2,,yes,examples,stopped,examples,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,6,one place off,2,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 2, 2, 2,",
+farm_crops,6,one place off,3,,yes,code,passed,,,13.1
+farm_crops,6,one place off,3,,yes,laws,passed,,,43.6
+farm_crops,6,one place off,3,,yes,words,stopped,contract.ml,"contract.ml:301: Error: Refinement could not be proved (counterexample: farm = 0Z, y = 0Z, i = 0Z)",2.7
+farm_crops,6,one place off,3,,yes,examples,stopped,examples,   model   0 7 2019 1 1 0 0 0 0 0 18078 18078 100 2,
+farm_crops,6,one place off,3,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 2, 2, 2,",
+farm_crops,7,exchanged,1,,yes,code,stopped,replies.ml,replies.ml:16: Error: Refinement could not be proved (counterexample: shift = 0Z),1.3
+farm_crops,7,exchanged,1,,yes,laws,passed,,,25.8
+farm_crops,7,exchanged,1,,yes,words,passed,,,2.9
+farm_crops,7,exchanged,1,,yes,examples,stopped,examples,   model   0 1000000000 2019 1 1000000000 999999999 3 1000000000000000000 -1000000000000000000 4 18078 18078 1 1,
+farm_crops,7,exchanged,1,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, 0, 1, 3, 7, 4086547099, 4086547300, 0, 2, 1, -1000000000000000000, 5, 5, 0, -2208988800, 4102444799, 2, 1, 0, 0, 5, 5, 7, 4086633499, 4086633700, 2, 1, 3, 0, -1000000000000000000",
+farm_crops,7,exchanged,2,,yes,code,passed,,,11.3
+farm_crops,7,exchanged,2,,yes,laws,stopped,crop_laws.ml,crop_laws.ml:28: Error: Refinement could not be proved (counterexample: k = 1Z),28.2
+farm_crops,7,exchanged,2,,yes,words,passed,,,2.9
+farm_crops,7,exchanged,2,,yes,examples,stopped,examples,   model   0 1000000000 2019 1 1000000000 999999999 3 1000000000000000000 -1000000000000000000 4 18078 18078 1 1,
+farm_crops,7,exchanged,2,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, 0, 1, 3, 7, 4086547099, 4086547300, 0, 2, 1, -1000000000000000000, 5, 5, 0, -2208988800, 4102444799, 2, 1, 0, 0, 5, 5, 7, 4086633499, 4086633700, 2, 1, 3, 0, -1000000000000000000",
+farm_crops,7,exchanged,3,,yes,code,passed,,,13.6
+farm_crops,7,exchanged,3,,yes,laws,passed,,,45.5
+farm_crops,7,exchanged,3,,yes,words,stopped,contract.ml,"contract.ml:301: Error: Refinement could not be proved (counterexample: farm = 0Z, y = 0Z, i = 0Z)",2.6
+farm_crops,7,exchanged,3,,yes,examples,stopped,examples,   model   0 1000000000 2019 1 1000000000 999999999 3 1000000000000000000 -1000000000000000000 4 18078 18078 1 1,
+farm_crops,7,exchanged,3,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, 0, 1, 3, 7, 4086547099, 4086547300, 0, 2, 1, -1000000000000000000, 5, 5, 0, -2208988800, 4102444799, 2, 1, 0, 0, 5, 5, 7, 4086633499, 4086633700, 2, 1, 3, 0, -1000000000000000000",
+farm_crops,8,rounding,1,,yes,code,stopped,replies.ml,replies.ml:16: Error: Refinement could not be proved (counterexample: shift = 0Z),1.3
+farm_crops,8,rounding,1,,yes,laws,passed,,,25.8
+farm_crops,8,rounding,1,,yes,words,passed,,,3.0
+farm_crops,8,rounding,1,,yes,examples,stopped,examples,   model   0 7 1899 2 1 0 0 5 0 0 -25567 -25567 1 1 7 2099 1 1 0 0 5 0 0 47481 47481 1 1,
+farm_crops,8,rounding,1,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 1, 2, 2,",
+farm_crops,8,rounding,2,,yes,code,passed,,,11.1
+farm_crops,8,rounding,2,,yes,laws,stopped,crop_laws.ml,crop_laws.ml:28: Error: Refinement could not be proved (counterexample: k = 1Z),28.3
+farm_crops,8,rounding,2,,yes,words,passed,,,3.0
+farm_crops,8,rounding,2,,yes,examples,stopped,examples,   model   0 7 1899 2 1 0 0 5 0 0 -25567 -25567 1 1 7 2099 1 1 0 0 5 0 0 47481 47481 1 1,
+farm_crops,8,rounding,2,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 1, 2, 2,",
+farm_crops,8,rounding,3,,yes,code,passed,,,13.8
+farm_crops,8,rounding,3,,yes,laws,passed,,,46.4
+farm_crops,8,rounding,3,,yes,words,stopped,contract.ml,"contract.ml:295: Error: Refinement could not be proved (counterexample: time = 0Z, day = 0Z)",2.7
+farm_crops,8,rounding,3,,yes,examples,stopped,examples,   model   0 7 1899 2 1 0 0 5 0 0 -25567 -25567 1 1 7 2099 1 1 0 0 5 0 0 47481 47481 1 1,
+farm_crops,8,rounding,3,,yes,second program,stopped,,"DIFFERS 1.5 crops [5, -50400, 1, 3, 7, 1566914390, 1577282390, 2, 2, 2, 5, 5, 5, 7, 1567260000, 1577628000, 1, 2, 1, 5, 5, 5, 7, 1566914400, 1577282400, 1, 1, 1, 5, 5, 5] program [0, 7, 2019, 1, 2, 2,",
+farm_crops,9,unit,1,,yes,code,passed,,,11.0
+farm_crops,9,unit,1,,yes,laws,stopped,year_laws.ml,"year_laws.ml:69: Error: Refinement could not be proved (counterexample: p = 0Z, m = 1Z, day = 0Z)",29.8
+farm_crops,9,unit,1,,yes,words,passed,,,3.0
+farm_crops,9,unit,1,,yes,examples,stopped,examples,   model   0 1 46751 47115 2097 47115 46751 46765 46779 46793 46807 46821 46835 46849 46863 46877 46891 46905 46919 46933 46947 46961 46975 46989 47003 47017 47031 47045 47059 47073 47087 47101 47115,
+farm_crops,9,unit,1,,yes,second program,stopped,,"DIFFERS 1.6 windows [6, -25567, 47481] program [0, 200, -25567, -25203, 1900, -25203, -24839, 1900, -24839, -24475, 1901, -24475, -24111, 1902, -24111, -23747, 1903, -23747, -23383, 1904, -23383, -230",
+farm_crops,9,unit,2,yes,yes,code,passed,,,11.0
+farm_crops,9,unit,2,yes,yes,laws,stopped,year_laws.ml,"year_laws.ml:69: Error: Refinement could not be proved (counterexample: p = 0Z, m = 1Z, day = 0Z)",29.8
+farm_crops,9,unit,2,yes,yes,words,passed,,,3.0
+farm_crops,9,unit,2,yes,yes,examples,stopped,examples,   model   0 1 46751 47115 2097 47115 46751 46765 46779 46793 46807 46821 46835 46849 46863 46877 46891 46905 46919 46933 46947 46961 46975 46989 47003 47017 47031 47045 47059 47073 47087 47101 47115,
+farm_crops,9,unit,2,yes,yes,second program,stopped,,"DIFFERS 1.6 windows [6, -25567, 47481] program [0, 200, -25567, -25203, 1900, -25203, -24839, 1900, -24839, -24475, 1901, -24475, -24111, 1902, -24111, -23747, 1903, -23747, -23383, 1904, -23383, -230",
+farm_crops,9,unit,3,,yes,code,passed,,,14.0
+farm_crops,9,unit,3,,yes,laws,passed,,,48.4
+farm_crops,9,unit,3,,yes,words,stopped,contract.ml,"contract.ml:310: Error: Refinement could not be proved (counterexample: first = 1Z, p = -1Z, n = 0Z, j = -1Z)",2.8
+farm_crops,9,unit,3,,yes,examples,stopped,examples,   model   0 1 46751 47115 2097 47115 46751 46765 46779 46793 46807 46821 46835 46849 46863 46877 46891 46905 46919 46933 46947 46961 46975 46989 47003 47017 47031 47045 47059 47073 47087 47101 47115,
+farm_crops,9,unit,3,,yes,second program,stopped,,"DIFFERS 1.6 windows [6, -25567, 47481] program [0, 200, -25567, -25203, 1900, -25203, -24839, 1900, -24839, -24475, 1901, -24475, -24111, 1902, -24111, -23747, 1903, -23747, -23383, 1904, -23383, -230",
+farm_crops,10,tie,1,,yes,code,passed,,,21.8
+farm_crops,10,tie,1,,yes,laws,stopped,parity_laws.ml / land_laws.ml,"parity_laws.ml:88: Error: Refinement could not be proved (counterexample: y = 0Z, x = 0Z)",73.2
+farm_crops,10,tie,1,,yes,words,passed,,,3.0
+farm_crops,10,tie,1,,yes,examples,stopped,examples,   model   0 2 2 2,
+farm_crops,10,tie,1,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 179999999999999988, 89999999999999988, 180000000000000000, 89999999999999988, 180000000000000000, 90000000000000000, 179999999999999988, 90000000000000000, 4, 179",
+farm_crops,10,tie,2,yes,yes,code,passed,,,21.8
+farm_crops,10,tie,2,yes,yes,laws,stopped,parity_laws.ml / land_laws.ml,"parity_laws.ml:88: Error: Refinement could not be proved (counterexample: y = 0Z, x = 0Z)",73.2
+farm_crops,10,tie,2,yes,yes,words,passed,,,3.0
+farm_crops,10,tie,2,yes,yes,examples,stopped,examples,   model   0 2 2 2,
+farm_crops,10,tie,2,yes,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 179999999999999988, 89999999999999988, 180000000000000000, 89999999999999988, 180000000000000000, 90000000000000000, 179999999999999988, 90000000000000000, 4, 179",
+farm_crops,10,tie,3,,yes,code,passed,,,21.5
+farm_crops,10,tie,3,,yes,laws,stopped,parity_laws.ml,"parity_laws.ml:88: Error: Refinement could not be proved (counterexample: y = 0Z, x = 0Z)",73.3
+farm_crops,10,tie,3,,yes,words,stopped,contract.ml,"contract.ml:217: Error: Refinement could not be proved (counterexample: x = 0Z, y = 0Z)",2.7
+farm_crops,10,tie,3,,yes,examples,stopped,examples,   model   0 2 2 2,
+farm_crops,10,tie,3,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 2, 2, 1, 2, 4, 179999999999999988, 89999999999999988, 180000000000000000, 89999999999999988, 180000000000000000, 90000000000000000, 179999999999999988, 90000000000000000, 4, 179",
+farm_crops,11,wrong whole,1,,yes,code,passed,,,7.4
+farm_crops,11,wrong whole,1,,yes,laws,stopped,refusal_laws.ml,refusal_laws.ml:88: Error: Refinement could not be proved (counterexample),29.7
+farm_crops,11,wrong whole,1,,yes,words,passed,,,3.1
+farm_crops,11,wrong whole,1,,yes,examples,stopped,examples,   model   22,
+farm_crops,11,wrong whole,1,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 1, 1, 4, 77000000123456789, 13000000987654321, 77000080123456789, 13000000987654321, 77000080123456789, 13000060987654321, 77000000123456789, 13000060987654321, ",
+farm_crops,11,wrong whole,2,yes,yes,code,passed,,,7.4
+farm_crops,11,wrong whole,2,yes,yes,laws,stopped,refusal_laws.ml,refusal_laws.ml:88: Error: Refinement could not be proved (counterexample),29.7
+farm_crops,11,wrong whole,2,yes,yes,words,passed,,,3.1
+farm_crops,11,wrong whole,2,yes,yes,examples,stopped,examples,   model   22,
+farm_crops,11,wrong whole,2,yes,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 1, 1, 4, 77000000123456789, 13000000987654321, 77000080123456789, 13000000987654321, 77000080123456789, 13000060987654321, 77000000123456789, 13000060987654321, ",
+farm_crops,11,wrong whole,3,,yes,code,passed,,,12.5
+farm_crops,11,wrong whole,3,,yes,laws,passed,,,44.6
+farm_crops,11,wrong whole,3,,yes,words,stopped,contract.ml,contract.ml:204: Error: Refinement could not be proved (counterexample: why = 22Z),2.7
+farm_crops,11,wrong whole,3,,yes,examples,stopped,examples,   model   22,
+farm_crops,11,wrong whole,3,,yes,second program,stopped,,"DIFFERS 1.2 tehsil [2, 10000000000, 2, 1, 1, 4, 77000000123456789, 13000000987654321, 77000080123456789, 13000000987654321, 77000080123456789, 13000060987654321, 77000000123456789, 13000060987654321, ",
+farm_crops,12,twice or once,1,,yes,code,stopped,picks.ml,picks.ml:75: Error: Refinement could not be proved (counterexample: i = 0Z),9.8
+farm_crops,12,twice or once,1,,yes,laws,passed,,,29.5
+farm_crops,12,twice or once,1,,yes,words,passed,,,3.0
+farm_crops,12,twice or once,1,,yes,examples,stopped,examples,   model   0 0 1 0 1 0,
+farm_crops,12,twice or once,1,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 12, 5, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -10000000000000000",
+farm_crops,12,twice or once,2,,yes,code,passed,,,11.4
+farm_crops,12,twice or once,2,,yes,laws,stopped,first_laws.ml,first_laws.ml:116: Error: Refinement could not be proved (counterexample: i = 1Z),29.7
+farm_crops,12,twice or once,2,,yes,words,passed,,,2.9
+farm_crops,12,twice or once,2,,yes,examples,stopped,examples,   model   0 0 1 0 1 0,
+farm_crops,12,twice or once,2,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 12, 5, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -10000000000000000",
+farm_crops,12,twice or once,3,,yes,code,passed,,,13.9
+farm_crops,12,twice or once,3,,yes,laws,passed,,,46.0
+farm_crops,12,twice or once,3,,yes,words,stopped,contract.ml,contract.ml:263: Error: Refinement could not be proved (counterexample: k = 0Z),2.7
+farm_crops,12,twice or once,3,,yes,examples,stopped,examples,   model   0 0 1 0 1 0,
+farm_crops,12,twice or once,3,,yes,second program,stopped,,"DIFFERS 1.3 farms [3, 0, 0, 12, 5, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -1000000000000000000, -1000000000000000000, -1000000000000000000, 1, 1, -10000000000000000",

@@ -1,0 +1,33 @@
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -175,4 +175,4 @@
+ let[@def] loss : tables @ immutable total -> (int -> int) @ total stateless = fun t i ->
+   if t.a.keep = 1 then 0 else difference t i (choice t i)
+ 
+-let[@def] kept (t : tables) (body : int) = Keyed.best false (choice t) (loss t) place body (Iarray.length t.points) + 1
++let[@def] kept (t : tables) (body : int) = Keyed.best false (choice t) (loss t) place body (Iarray.length t.points - 1) + 1
+--- a/native/villages/water.ml
++++ b/native/villages/water.ml
+@@ -66,9 +66,11 @@
+     (areas : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_area t) r 0 (Iarray.length t.points)})
+     (choices : {r : int iarray | Iarray.length r = Iarray.length t.points && Fill.every (is_choice t) r 0 (Iarray.length t.points)}) :
+     {r : int iarray | Iarray.length r = Iarray.length t.bodies + 1 && Fill.every (is_kept t) r 0 (Iarray.length t.bodies + 1)} =
+-  let n = Iarray.length t.points in let m = Iarray.length t.bodies + 1 in
++  let all = Iarray.length t.points in let m = Iarray.length t.bodies + 1 in
++  let n = if all = 0 then 0 else all - 1 in
++  let choices = Fill.tabulate (is_choice t) n (fun i -> Keyed.known (is_choice t) choices all i) (Keyed.space room n) in
+   let losses = Fill.tabulate (is_loss t) n (fun i ->
+-    let a = Keyed.known (is_area t) areas n i in
++    let a = Keyed.known (is_area t) areas all i in
+     let c = Keyed.known (is_choice t) choices n i in
+     ghost_ (is_area_def t i a; is_choice_def t i c; loss_def t i);
+     let v = if t.a.keep = 1 then 0 else from_area t i a c in
+@@ -77,7 +79,7 @@
+   let b = Keyed.bests false choices losses places (Keyed.space room m) in
+   Fill.tabulate (is_kept t) m (fun k ->
+     let l = Keyed.known (((((Keyed.is_best false) choices) losses) places) n) b m k in
+-    ghost_ (Keyed.is_best_def false choices losses places n k l; kept_def t k;
++    ghost_ (Keyed.is_best_def false choices losses places n k l; kept_def t k; Keyed.best_def false (choice t) (loss t) place k (all - 1); Keyed.best_def false (choice t) (loss t) place k n;
+       Keyed.same_best false (item choices) (item losses) (item places) (choice t) (loss t) place k n (fun i ->
+         let x = Keyed.known (is_choice t) choices n i in is_choice_def t i x;
+         let y = Keyed.known (is_loss t) losses n i in is_loss_def t i y; Columns.at t Columns.Place places i));

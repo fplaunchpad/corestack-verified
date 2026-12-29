@@ -1,0 +1,127 @@
+--- a/native/villages/bounds.ml
++++ b/native/villages/bounds.ml
+@@ -137,7 +137,7 @@
+       && (count t c v = -1 || count t 0 v = -1 || count t c v <= count t 0 v)} =
+   rows_right_def t; args_right_def t.a; within_def 0 1 t.a.parts; count_def t c v; count_def t 0 v; let n = Iarray.length t.rows in
+   if t.a.parts = 0 then begin
+-    fullest_def t v; Keyed.best_range true (row_village t) ((row_count t) 0) place v n;
++    fullest_def t v; Keyed.best_range true (row_village t) ((row_count t) 0) back v n;
+     if fullest t v < 0 then () else begin row_at t (fullest t v) c; row_at t (fullest t v) 0 end
+   end else begin
+     let area = Iarray.Refined.get t.villages (v - 1) in
+--- a/native/villages/columns.ml
++++ b/native/villages/columns.ml
+@@ -6,7 +6,7 @@
+   | Row_village | Row_count of int | Row_gap of int | Row_known of int
+   | Overlap_watershed | Overlap_village | Overlap_area
+   | Work_villages_one | Work_villages_two | Near_one | Near_two
+-  | Body_watersheds_one | Body_villages_one | Place | One
++  | Body_watersheds_one | Body_villages_one | Place | Back | One
+ 
+ let[@def] read : tables @ immutable total -> (name -> (int -> int) @ total stateless) @ total stateless = fun t n i ->
+   match n with
+@@ -24,6 +24,7 @@
+   | Body_watersheds_one -> pair_one t.body_watersheds i
+   | Body_villages_one -> pair_one t.body_villages i
+   | Place -> Figures.place i
++  | Back -> Figures.back i
+   | One -> By_key.one i
+ 
+ let[@def] is_column : tables @ immutable total -> (name -> (int -> int -> bool) @ total stateless) @ total stateless = fun t c i v -> v = ((read t) c) i
+@@ -58,5 +59,6 @@
+       | Body_watersheds_one -> item a i = pair_one t.body_watersheds i
+       | Body_villages_one -> item a i = pair_one t.body_villages i
+       | Place -> item a i = Figures.place i
++      | Back -> item a i = Figures.back i
+       | One -> item a i = By_key.one i} =
+   Fill.every_at ((is_column t) c) a i 0 (Iarray.length a); is_column_def t c i (Iarray.Refined.get a i); item_def a i; read_def t c i
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -16,6 +16,9 @@
+ 
+ (* The place of a line, for ties that go to the first one. *)
+ let[@def] place : (int -> int) @ total stateless = fun i -> i
++
++(* The same with a minus, for ties that go to the last one. *)
++let[@def] back : (int -> int) @ total stateless = fun i -> 0 - i
+ 
+ (* {1 Part A. Villages of a watershed} *)
+ 
+@@ -39,7 +42,7 @@
+ 
+ (* Step 2. The row with the most people, or -1 when no row has its people. *)
+ let[@def] fullest (t : tables) (village : int) =
+-  Keyed.best true (row_village t) ((row_count t) 0) place village (Iarray.length t.rows)
++  Keyed.best true (row_village t) ((row_count t) 0) back village (Iarray.length t.rows)
+ 
+ let[@def] count (t : tables) (c : int) (village : int) =
+   if t.a.parts = 0 then (if fullest t village < 0 then -1 else ((row_count t) c) (fullest t village))
+--- a/native/villages/people.ml
++++ b/native/villages/people.ml
+@@ -13,11 +13,11 @@
+   let n = Iarray.length t.rows in
+   let keys = Columns.column room t Columns.Row_village n in
+   let scores = Columns.column room t (Columns.Row_count 0) n in
+-  let names = Columns.column room t Columns.Place n in
++  let names = Columns.column room t Columns.Back n in
+   Keyed.bests_as (is_fullest t) true keys scores names (Keyed.space room (Iarray.length t.villages + 1)) (fun k v ->
+     is_fullest_def t k v; fullest_def t k;
+-    Keyed.same_best true (item keys) (item scores) (item names) (row_village t) ((row_count t) 0) place k n (fun i ->
+-      Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_count 0) scores i; Columns.at t Columns.Place names i))
++    Keyed.same_best true (item keys) (item scores) (item names) (row_village t) ((row_count t) 0) back k n (fun i ->
++      Columns.at t Columns.Row_village keys i; Columns.at t (Columns.Row_count 0) scores i; Columns.at t Columns.Back names i))
+ 
+ let[@def] is_lines : tables @ immutable total -> (int -> int -> bool) @ total stateless = fun t k v ->
+   v = By_key.count (row_village t) k (Iarray.length t.rows)
+--- a/native/villages/people_meaning.ml
++++ b/native/villages/people_meaning.ml
+@@ -126,9 +126,9 @@
+ let[@def] stands_for (t : tables) (l : int) (village : int) (c : int) (f : folk) =
+   match Vox_iarray.at t.rows l with Some o -> o.r_village = village && 0 <= o.r_people && in_folk c f = in_row c o | None -> false
+ 
+-(* The row [l] has more people than [people], or as many and does not come after [j]. *)
++(* The row [l] has more people than [people], or as many and does not come before [j]. *)
+ let[@def] fuller (t : tables) (l : int) (people : int) (j : int) =
+-  match Vox_iarray.at t.rows l with Some o -> people < o.r_people || (people = o.r_people && l <= j) | None -> false
++  match Vox_iarray.at t.rows l with Some o -> people < o.r_people || (people = o.r_people && j <= l) | None -> false
+ 
+ (* With [parts] 0 a village has the counts of one row, the same for each [c]: no row [j] with
+    known people is before it. *)
+@@ -138,11 +138,11 @@
+       stands_for t l (i + 1) 0 v.living && stands_for t l (i + 1) 1 v.living && stands_for t l (i + 1) 2 v.living && stands_for t l (i + 1) 3 v.living
+       && fuller t l o.r_people j)} =
+   let v = Iarray.Refined.get r.villages i in let n = Iarray.length t.rows in Vox_iarray.at_outside t.rows j;
+-  row_line t j 0; in_row_def 0 o; fullest_def t (i + 1); place_def j;
+-  best_means true (row_village t) ((row_count t) 0) place (i + 1) n j;
+-  let l = Keyed.best true (row_village t) ((row_count t) 0) place (i + 1) n in
++  row_line t j 0; in_row_def 0 o; fullest_def t (i + 1); back_def j;
++  best_means true (row_village t) ((row_count t) 0) back (i + 1) n j;
++  let l = Keyed.best true (row_village t) ((row_count t) 0) back (i + 1) n in
+   let b = Iarray.Refined.get t.rows l in
+-  place_def l; fuller_def t l o.r_people j; in_row_def 0 b;
++  back_def l; fuller_def t l o.r_people j; in_row_def 0 b;
+   count_is t r i 0; count_is t r i 1; count_is t r i 2; count_is t r i 3;
+   count_def t 0 (i + 1); count_def t 1 (i + 1); count_def t 2 (i + 1); count_def t 3 (i + 1);
+   row_line t l 0; row_line t l 1; row_line t l 2; row_line t l 3;
+@@ -155,8 +155,8 @@
+       if l < 0 then v.living.people = -1 && v.living.literate = -1 && v.living.sc = -1 && v.living.st = -1
+       else stands_for t l (i + 1) 0 v.living)} =
+   let v = Iarray.Refined.get r.villages i in let n = Iarray.length t.rows in
+-  fullest_def t (i + 1); Keyed.best_range true (row_village t) ((row_count t) 0) place (i + 1) n;
+-  let l = Keyed.best true (row_village t) ((row_count t) 0) place (i + 1) n in
++  fullest_def t (i + 1); Keyed.best_range true (row_village t) ((row_count t) 0) back (i + 1) n;
++  let l = Keyed.best true (row_village t) ((row_count t) 0) back (i + 1) n in
+   count_is t r i 0; count_is t r i 1; count_is t r i 2; count_is t r i 3;
+   count_def t 0 (i + 1); count_def t 1 (i + 1); count_def t 2 (i + 1); count_def t 3 (i + 1);
+   in_folk_def 0 v.living; in_folk_def 1 v.living; in_folk_def 2 v.living; in_folk_def 3 v.living;
+--- a/native/villages/shares_range.ml
++++ b/native/villages/shares_range.ml
+@@ -37,7 +37,7 @@
+   opened t; both_def t v; count_def t 0 v; count_def t 2 v; count_def t 3 v; rows_right_def t; args_right_def t.a; within_def 0 1 t.a.parts;
+   Bounds.count_at t 2 v; Bounds.count_at t 3 v;
+   if t.a.parts = 0 then begin
+-    fullest_def t v; Keyed.best_range true (row_village t) ((row_count t) 0) place v (Iarray.length t.rows);
++    fullest_def t v; Keyed.best_range true (row_village t) ((row_count t) 0) back v (Iarray.length t.rows);
+     if fullest t v < 0 then () else both_row t (fullest t v)
+   end else begin added_def t 0 v; added_def t 2 v; added_def t 3 v; both_added t v (Iarray.length t.rows) end
+ 

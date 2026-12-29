@@ -1,0 +1,22 @@
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -116,7 +116,7 @@
+ (* Step 7. Undated 0, other years 1, left out 2, outside 3, counted 4. *)
+ let[@def] fate : tables @ immutable total -> (side -> (int -> int) @ total stateless) @ total stateless = fun t s i ->
+   if work_year t i = -1 then 0
+-  else if work_year t i < t.a.first_year || t.a.last_year < work_year t i then 1
++  else if work_year t i <= t.a.first_year || t.a.last_year < work_year t i then 1
+   else if work_category t i = 0 && t.a.unknown = 2 then 2
+   else if not (placed t s i) then 3
+   else 4
+--- a/native/villages/works.ml
++++ b/native/villages/works.ml
+@@ -54,7 +54,7 @@
+     let y = work_year t i in
+     let v =
+       if y = -1 then 0
+-      else if y < t.a.first_year || t.a.last_year < y then 1
++      else if y <= t.a.first_year || t.a.last_year < y then 1
+       else if work_category t i = 0 && t.a.unknown = 2 then 2
+       else
+         let low = Keyed.known (is_lowest t) lows n i in

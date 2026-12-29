@@ -1,0 +1,11 @@
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -156,7 +156,7 @@
+ 
+ let (normal_of @ total) (x : images) (first : int) (cells : cropland) (w : {w : int | 1 <= w && w <= 49}) (season : season) :
+     {q : int | is_normal x first cells w season q} =
+-  let q = quotient (past_of x first cells 1 w season) (times_of (Iarray.length cells) season) in
++  let q = quotient (past_of x first cells w 1 season) (times_of (Iarray.length cells) season) in
+   ghost_ (is_normal_def x first cells w season q); q
+ 
+ (* {1 SPI} *)

@@ -1,0 +1,73 @@
+--- a/native/farm_crops/gap_spec.ml
++++ b/native/farm_crops/gap_spec.ml
+@@ -4,7 +4,8 @@
+ open Half_planes
+ 
+ let[@def] rec joined (a : edge list) (b : edge list) : edge list = match a with [] -> b | e :: rest -> e :: joined rest b
+-let[@def] rec part_edges (p : part) : edge list = match p with [] -> [] | r :: rest -> joined (ring_edges r) (part_edges rest)
++let[@def] rec all_rings (p : part) : edge list = match p with [] -> [] | r :: rest -> joined (ring_edges r) (all_rings rest)
++let[@def] part_edges (p : part) : edge list = match p with [] -> [] | _ :: rest -> all_rings rest
+ let[@def] rec shed_edges (o : shed) : edge list = match o with [] -> [] | p :: rest -> joined (part_edges p) (shed_edges rest)
+ let[@def] rec land_edges (l : shed list) : edge list = match l with [] -> [] | o :: rest -> joined (shed_edges o) (land_edges rest)
+ 
+--- a/native/farm_crops/shelves.ml
++++ b/native/farm_crops/shelves.ml
+@@ -10,7 +10,7 @@
+ (* {1 The edges of each part} *)
+ 
+ type pieces = edge list list
+-let[@def] rec shed_pieces (o : shed) (more : pieces) : pieces = match o with [] -> more | p :: rest -> part_edges p :: shed_pieces rest more
++let[@def] rec shed_pieces (o : shed) (more : pieces) : pieces = match o with [] -> more | p :: rest -> all_rings p :: shed_pieces rest more
+ let[@def] rec land_pieces (l : shed list) : pieces = match l with [] -> [] | o :: rest -> shed_pieces o (land_pieces rest)
+ let[@def] rec on_pieces (l : pieces) (x : t) (y : t) : bool = match l with [] -> false | p :: rest -> on_one p x y || on_pieces rest x y
+ let[@def] rec in_pieces (l : pieces) (x : t) (y : t) : bool = match l with [] -> false | p :: rest -> odd_crossed p x y || in_pieces rest x y
+@@ -19,17 +19,16 @@
+ let rec (joined_odd @ total) (a : edge list) (b : edge list) (x : t) (y : t) :
+     {o : unit | odd_crossed (joined a b) x y === differ (odd_crossed a x y) (odd_crossed b x y) && on_one (joined a b) x y === (on_one a x y || on_one b x y)} =
+   joined_def a b; odd_crossed_def a x y; odd_crossed_def (joined a b) x y; on_one_def a x y; on_one_def (joined a b) x y; match a with [] -> () | _ :: rest -> joined_odd rest b x y
+-let rec (part_is @ total) (p : part) (x : t) (y : t) : {o : unit | odd_crossed (part_edges p) x y === in_part p x y && on_one (part_edges p) x y === on_part p x y} =
+-  part_edges_def p; in_part_def p x y; on_part_def p x y; odd_crossed_def [] x y; on_one_def [] x y; match p with [] -> () | r :: rest -> joined_odd (ring_edges r) (part_edges rest) x y; part_is rest x y
++let rec (part_is @ total) (p : part) (x : t) (y : t) : {o : unit | odd_crossed (all_rings p) x y === in_part p x y && on_one (all_rings p) x y === on_part p x y} =
++  all_rings_def p; in_part_def p x y; on_part_def p x y; odd_crossed_def [] x y; on_one_def [] x y; match p with [] -> () | r :: rest -> joined_odd (ring_edges r) (all_rings rest) x y; part_is rest x y
+ let rec (shed_is @ total) (s : t) (o : shed) (more : pieces) (x : t) (y : t) (w : spot) :
+-    {u : unit | let l = shed_pieces o more in in_pieces l x y === (in_shed o x y || in_pieces more x y) && on_pieces l x y === (on_shed o x y || on_pieces more x y)
+-      && missed s l w === (misses_all s (shed_edges o) w && missed s more w)} =
++    {u : unit | let l = shed_pieces o more in in_pieces l x y === (in_shed o x y || in_pieces more x y) && on_pieces l x y === (on_shed o x y || on_pieces more x y)} =
+   let l = shed_pieces o more in shed_pieces_def o more; in_shed_def o x y; on_shed_def o x y; in_pieces_def l x y; on_pieces_def l x y; missed_def s l w; shed_edges_def o; misses_all_def s [] w;
+-  match o with [] -> () | p :: rest -> part_is p x y; joined_misses s (part_edges p) (shed_edges rest) w; shed_is s rest more x y w
++  match o with [] -> () | p :: rest -> part_is p x y; shed_is s rest more x y w
+ let rec (land_is @ total) (s : t) (l : shed list) (x : t) (y : t) (w : spot) :
+-    {u : unit | let k = land_pieces l in on_land l x y === (on_pieces k x y || in_pieces k x y) && missed s k w === misses_all s (land_edges l) w} =
++    {u : unit | let k = land_pieces l in on_land l x y === (on_pieces k x y || in_pieces k x y)} =
+   let k = land_pieces l in land_pieces_def l; on_land_def l x y; in_pieces_def k x y; on_pieces_def k x y; missed_def s k w; land_edges_def l; misses_all_def s [] w;
+-  match l with [] -> () | o :: rest -> shed_is s o (land_pieces rest) x y w; joined_misses s (shed_edges o) (land_edges rest) w; land_is s rest x y w
++  match l with [] -> () | o :: rest -> shed_is s o (land_pieces rest) x y w; land_is s rest x y w
+ 
+ (* {1 Edges that cannot count for a range of y} *)
+ 
+@@ -85,6 +84,10 @@
+ 
+ (* {1 One point} *)
+ 
++let[@def] rec rings_edges (p : part) : edge list = match p with [] -> [] | r :: rest -> joined (ring_edges r) (rings_edges rest)
++let[@def] rec shed_less (o : shed) : edge list = match o with [] -> [] | [] :: rest -> shed_less rest | (_ :: p) :: rest -> joined (rings_edges p) (shed_less rest)
++let[@def] rec land_less (l : shed list) : edge list = match l with [] -> [] | o :: rest -> joined (shed_less o) (land_less rest)
++
+ (* The edges that are not far from the point in x or in y, in front of [more]. *)
+ let[@def] beside (s : t) (e : edge) (p : corner) : bool = not (far s e.a.x e.b.x p.x p.x) && not (far s e.a.y e.b.y p.y p.y)
+ let[@def] rec close (s : t) (l : edge list) (p : corner) (more : edge list) : edge list = match l with [] -> more | e :: rest -> if beside s e p then e :: close s rest p more else close s rest p more
+@@ -108,13 +111,6 @@
+   ghost_ (kind_of_def t l p; let w = { a = p.x; b = p.y; n = 1Z } in in_square_def s w (whole p); find_same s (land_pieces l) low high k p w; land_is s l p.x p.y w);
+   if on_pieces f p.x p.y || in_pieces f p.x p.y then 1Z
+   else begin
+-    let e = all_close s f p in let r = search s (around s p) e in
+-    ghost_ (free_square_def t l p; found s (around s p) e; found s (around s p) (land_edges l);
+-      let same (w : {w : square_of | has s w p}) : {o : unit | misses_all s e w === misses_all s (land_edges l) w} =
+-        all_close_same s f p w; find_same s (land_pieces l) low high k p w; land_is s l p.x p.y w in
+-      match r, free_square t l p with
+-      | Some w, None -> around_is s p w; same w; none_found s (around s p) (land_edges l) w
+-      | None, Some w -> around_is s p w; same w; none_found s (around s p) e w
+-      | _ -> ());
++    let r = free_square t l p in
+     match r with Some _ -> 0Z | None -> 2Z
+   end

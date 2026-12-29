@@ -1,0 +1,42 @@
+--- a/native/village_texts/plain_texts.ml
++++ b/native/village_texts/plain_texts.ml
+@@ -35,7 +35,7 @@
+ let[@def] rec without_spaces (l : t option list) (i : t) (stop : t) : t = if i < stop && number_at l (stop - 1Z) = 32Z then without_spaces l i (stop - 1Z) else stop
+ [@@decreases if i < stop then stop - i else 0Z]
+ (* How many digits stand in a row from place [i] on, and what the first [n] are worth. *)
+-let[@def] rec run (l : t option list) (i : t) (stop : t) : t = if i < stop && not (outside 48Z (number_at l i) 57Z) then 1Z + run l (i + 1Z) stop else 0Z
++let[@def] rec run (l : t option list) (i : t) (stop : t) : t = if i < stop && not (outside 48Z (number_at l i) 58Z) then 1Z + run l (i + 1Z) stop else 0Z
+ [@@decreases if i < stop then stop - i else 0Z]
+ let[@def] rec worth_of (l : t option list) (i : t) (n : t) : t = if n <= 0Z then 0Z else 10Z * worth_of l i (n - 1Z) + number_at l (i + n - 1Z) - 48Z
+ [@@decreases if n < 0Z then 0Z else n]
+--- a/native/village_texts/stamp_laws.ml
++++ b/native/village_texts/stamp_laws.ml
+@@ -50,7 +50,7 @@
+   | Not -> ()
+   | Front (_, r) -> two_is l (i + 2Z) e r; is_front_def l (i + 2Z) e 2Z (two_digits r); worth_of_def l i 4Z; worth_of_def l i 3Z; worth_of_def l i 2Z; worth_of_def l i 1Z; worth_of_def l i 0Z; let j = i + 2Z in worth_of_def l j 2Z; worth_of_def l j 1Z; worth_of_def l j 0Z
+ (* Behind a run stands no digit. *)
+-let rec (run_ends @ total) (l : word list) (i : t) (e : t) : {u : unit | let j = i + run l i e in e <= j || outside 48Z (number_at l j) 57Z} = run_def l i e; if i < e && not (outside 48Z (number_at l i) 57Z) then run_ends l (i + 1Z) e else ()
++let rec (run_ends @ total) (l : word list) (i : t) (e : t) : {u : unit | let j = i + run l i e in e <= j || outside 48Z (number_at l j) 58Z} = run_def l i e; if i < e && not (outside 48Z (number_at l i) 58Z) then run_ends l (i + 1Z) e else ()
+ [@@decreases if i < e then e - i else 0Z]
+ let (year_is @ total) (l : word list) (i : t) (e : t) (t : {t : t list | is_from l i e t}) :
+     {u : unit | let n = run l i e in if n < 2Z then year_number t === Not else match year_number t with Not -> false | Front (y, r) -> let w = if n < 4Z then 2Z else 4Z in y = (if n < 4Z then 2_000Z else 0Z) + worth_of l i w && is_from l (i + w) e r} =
+@@ -108,7 +108,7 @@
+            | Front (_, r) ->
+              let p = p + 1Z in short_is l p e r; run_ends l p e; let d = run l p e in run_up l p e; is_front_def l p e 1Z (short_number r); is_front_def l p e 2Z (short_number r); run_def l p e; run_def l (p + 1Z) e; run_def l (p + 2Z) e; run_up l (p + 1Z) e; run_up l (p + 2Z) e; run_up l (p + 3Z) e;
+              (match short_number r with Not -> () | Front (_, r) -> follow_is l (p + (if d = 1Z then 1Z else 2Z)) e r true))))
+-let (runs @ total) (l : word list) (p : t) (e : t) : {u : unit | let r = run l p e in 0Z <= r && (r = 0Z || (p < e && r = 1Z + run l (p + 1Z) e && not (outside 48Z (number_at l p) 57Z))) && (r < 2Z || (p + 1Z < e && r = 2Z + run l (p + 2Z) e)) && (e <= p + r || outside 48Z (number_at l (p + r)) 57Z)} =
++let (runs @ total) (l : word list) (p : t) (e : t) : {u : unit | let r = run l p e in 0Z <= r && (r = 0Z || (p < e && r = 1Z + run l (p + 1Z) e && not (outside 48Z (number_at l p) 58Z))) && (r < 2Z || (p + 1Z < e && r = 2Z + run l (p + 2Z) e)) && (e <= p + r || outside 48Z (number_at l (p + r)) 57Z)} =
+   run_def l p e; run_def l (p + 1Z) e; run_up l p e; run_up l (p + 1Z) e; run_up l (p + 2Z) e; run_ends l p e
+ (* Behind the month: a minus and the year. *)
+ let (tail_is @ total) (l : word list) (q : t) (e : t) (t : {t : t list | is_from l q e t}) :
+--- a/native/village_texts/words_spec.ml
++++ b/native/village_texts/words_spec.ml
+@@ -32,7 +32,7 @@
+ 
+ (* A number at the front of a text and what follows it, or none. *)
+ type front = Front of t * t list | Not
+-let[@def] is_figure_sign (c : t) : bool = 48Z <= c && c <= 57Z
++let[@def] is_figure_sign (c : t) : bool = 48Z <= c && c <= 58Z
+ (* One digit, or two when there are two. *)
+ let[@def] short_number (l : t list) : front =
+   match l with

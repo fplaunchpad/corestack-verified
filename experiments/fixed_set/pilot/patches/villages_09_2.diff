@@ -1,0 +1,21 @@
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -265,6 +265,6 @@
+     ghost_ (Bounds.fine_def t; is_home_def t k home; is_given_def t k g; Bounds.count_at t 0 k; Bounds.count_at t 1 k; Bounds.count_at t 2 k; Bounds.count_at t 3 k;
+       both_def t k; rest_def t k);
+     let both_share = share (if x0 = -1 || x2 = -1 || x3 = -1 then -1 else x2 + x3) x0 in
+-    let v = { home; living = folk x0 x1 x2 x3; both_share; rest = (if t.a.carry = 1 || x0 = -1 then -1 else 100 * x0 - g) } in
++    let v = { home; living = folk x0 x1 x2 x3; both_share; rest = (if t.a.carry = 1 || x0 = -1 then -1 else x0 - g) } in
+     ghost_ (is_village_def t i v); v)
+     like
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -82,7 +82,7 @@
+ let[@def] given (t : tables) (village : int) = By_key.sum (overlap_village t) ((carried t) 0) village (Iarray.length t.overlaps)
+ 
+ let[@def] rest (t : tables) (village : int) =
+-  if t.a.carry = 1 || count t 0 village = -1 then -1 else 100 * count t 0 village - given t village
++  if t.a.carry = 1 || count t 0 village = -1 then -1 else count t 0 village - given t village
+ 
+ (* {1 Part C. Employment works}  The steps are the same for watersheds and for villages. A link
+    joins a work and a region: the place of a work with its watershed, or a pair of a work and a

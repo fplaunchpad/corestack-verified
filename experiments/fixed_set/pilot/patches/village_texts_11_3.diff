@@ -1,0 +1,22 @@
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -77,7 +77,7 @@
+    the days of the season with a known value. *)
+ let[@def] adds (l : t option list) (y : t) (s : t) (what : t) (p : t) : t =
+   let v = number_at l (p + 4Z) in let there = v <> gone () in
+-  if what = 4Z then (if there then days_of l y s p else 0Z)
++  if what = 4Z then (if there then number_at l (p + 3Z) else 0Z)
+   else if not (is_place l y s p) then 0Z
+   else if what = 1Z then 1Z
+   else if what = 2Z then yes there
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -44,7 +44,7 @@
+     let f = by_days_sum z rest in
+     if p.value.why <> 0Z then f else begin let n = p.days.behind - p.days.first in { over_ = f.over_ * n + p.value.v * common p.days z * f.under; under = f.under * n } end
+ (* The days of the season in a period with a known value. *)
+-let[@def] rec known_days (z : span) (l : period list) : t = match l with [] -> 0Z | p :: rest -> (if p.value.why = 0Z then common p.days z else 0Z) + known_days z rest
++let[@def] rec known_days (z : span) (l : period list) : t = match l with [] -> 0Z | p :: rest -> (if p.value.why = 0Z then p.days.behind - p.days.first else 0Z) + known_days z rest
+ 
+ (* [set]: 0 start and 1 days. [take]: 0 sum and 1 last. *)
+ let[@def] season_figure (set : t) (take : t) (gaps : t) (z : span) (l : period list) (rest : t list) : t list =

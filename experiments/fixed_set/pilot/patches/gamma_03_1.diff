@@ -1,0 +1,12 @@
+--- a/native/gamma/handover.ml
++++ b/native/gamma/handover.ml
+@@ -123,7 +123,8 @@
+       sure x first cells s season b.g_low b.g_high);
+   match verdict_of x first cells s season 0 1_000_000_000 with
+   | Open ->
+-    let b = Gamma.bounds (totals_of x first cells s season) (fallen_of x first cells 4 s season) in
++    let now = fallen_of x first cells 4 s season in
++    let b = Gamma.bounds (totals_of x first cells s season) (if now < 0 then 0 else now) in
+     verdict_of x first cells s season b.g_low b.g_high
+   | Missing -> Missing
+   | Low -> Low

@@ -1,0 +1,11 @@
+--- a/native/village_texts/words_spec.ml
++++ b/native/village_texts/words_spec.ml
+@@ -32,7 +32,7 @@
+ 
+ (* A number at the front of a text and what follows it, or none. *)
+ type front = Front of t * t list | Not
+-let[@def] is_figure_sign (c : t) : bool = 48Z <= c && c <= 57Z
++let[@def] is_figure_sign (c : t) : bool = 48Z <= c && c <= 58Z
+ (* One digit, or two when there are two. *)
+ let[@def] short_number (l : t list) : front =
+   match l with

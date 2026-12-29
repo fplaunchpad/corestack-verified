@@ -1,0 +1,11 @@
+--- a/native/farm_crops/land_spec.ml
++++ b/native/farm_crops/land_spec.ml
+@@ -30,7 +30,7 @@
+    the point. The point is then to the left of an edge that goes north and to the right of one that goes south. *)
+ 
+ let[@def] crosses (e : edge) (x : t) (y : t) : bool =
+-  if y < e.a.y then (if y < e.b.y then false else left e x y < 0Z) else if y < e.b.y then 0Z < left e x y else false
++  if y <= e.a.y then (if y < e.b.y then false else left e x y < 0Z) else if y < e.b.y then 0Z < left e x y else false
+ let[@def transparent] differ (p : bool) (q : bool) = if p then not q else q
+ (* An odd number of the edges is crossed. *)
+ let[@def] rec odd_crossed (l : edge list) (x : t) (y : t) : bool = match l with [] -> false | e :: rest -> differ (crosses e x y) (odd_crossed rest x y)

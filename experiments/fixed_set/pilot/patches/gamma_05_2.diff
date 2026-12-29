@@ -1,0 +1,14 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -26,8 +26,9 @@
+ let[@def] rec tops (p : int list) (s : Bigint.t) =
+   match p with [] -> 1Z | v :: rest -> Bigint.mul (tops rest s) (if 0 < v then s else 1Z)
+ 
+-let[@def] rec bottoms (p : int list) (w : Bigint.t) =
+-  match p with [] -> 1Z | v :: rest -> Bigint.mul (bottoms rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
++let[@def] rec products (p : int list) (w : Bigint.t) =
++  match p with [] -> 1Z | v :: rest -> Bigint.mul (products rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
++let[@def] bottoms (p : int list) (w : Bigint.t) = match p with [] -> 1Z | _ :: rest -> products rest w
+ 
+ let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else m
+ [@@decreases let k : int = k in if 0 < k then k else 0]

@@ -1,0 +1,11 @@
+--- a/native/farm_crops/scan.ml
++++ b/native/farm_crops/scan.ml
+@@ -78,7 +78,7 @@
+          | Digits (v, n) -> let g = Digits (Bigint.add (Bigint.mul (Bigint.of_int (c - 48)) n) v, Bigint.mul 10Z n) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+          | Minus _ -> scan s i stop p Wrong l
+          | Wrong -> ghost_ (longer_wrong c front); scan s i stop p Wrong l)
+-      else if c = 45 then
++      else if c = 46 then
+         (match f with
+          | Few (v, _) -> let g = Minus (Bigint.of_int (- v)) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l
+          | Digits (v, _) -> let g = Minus (Bigint.sub 0Z v) in ghost_ (is_front_def g (c :: front)); scan s i stop p g l

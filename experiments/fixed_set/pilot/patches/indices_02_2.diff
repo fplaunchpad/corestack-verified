@@ -1,0 +1,22 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -38,7 +38,7 @@
+   ghost_ (clear_state_def q);
+   if 0 <= q && q < 65_535 then
+     (Int.Refined.rem q 4 = 0 || Int.Refined.rem q 4 = 3)
+-    && Int.Refined.rem (Int.Refined.div q 4) 2 = 0
++    && Int.Refined.rem (Int.Refined.div q 5) 2 = 0
+     && Int.Refined.rem (Int.Refined.div q 1024) 2 = 0
+   else false
+ 
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -54,7 +54,7 @@
+ let[@def] clear_state (q : int) =
+   if 0 <= q && q < 65_535 then
+     (Int.Refined.rem q 4 = 0 || Int.Refined.rem q 4 = 3)
+-    && Int.Refined.rem (Int.Refined.div q 4) 2 = 0
++    && Int.Refined.rem (Int.Refined.div q 5) 2 = 0
+     && Int.Refined.rem (Int.Refined.div q 1024) 2 = 0
+   else false
+ 

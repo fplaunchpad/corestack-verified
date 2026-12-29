@@ -1,0 +1,16 @@
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -68,10 +68,9 @@
+   if p = 0 then begin ghost_ (is_moisture_def e p (-1)); -1 end
+   else if 10 * p < e then begin ghost_ (is_moisture_def e p 100_000); 100_000 end
+   else begin
+-    let m = divide Down (- (10_000 * e)) p in
+-    let q = - m in
+-    ghost_ (is_moisture_def e p q; Exact.between_def (-100_000) 0 (- (10_000 * e)) p;
+-            stays Down (-100_000) 0 (- (10_000 * e)) p m);
++    let q = divide Down (10_000 * e) p in
++    ghost_ (is_moisture_def e p q; Exact.between_def 0 100_000 (10_000 * e) p;
++            stays Down 0 100_000 (10_000 * e) p q);
+     q
+   end
+ 

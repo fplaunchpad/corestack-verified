@@ -1,0 +1,45 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -26,8 +26,9 @@
+ let[@def] rec tops (p : int list) (s : Bigint.t) =
+   match p with [] -> 1Z | v :: rest -> Bigint.mul (tops rest s) (if 0 < v then s else 1Z)
+ 
+-let[@def] rec bottoms (p : int list) (w : Bigint.t) =
+-  match p with [] -> 1Z | v :: rest -> Bigint.mul (bottoms rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
++let[@def] rec products (p : int list) (w : Bigint.t) =
++  match p with [] -> 1Z | v :: rest -> Bigint.mul (products rest w) (if 0 < v then Bigint.mul w (Bigint.of_int v) else 1Z)
++let[@def] bottoms (p : int list) (w : Bigint.t) = match p with [] -> 1Z | _ :: rest -> products rest w
+ 
+ let[@def] rec doubled (m : Bigint.t) (k : int) = if 0 < k then Bigint.mul 2Z (doubled m (k - 1)) else m
+ [@@decreases let k : int = k in if 0 < k then k else 0]
+--- a/native/gamma/lean/Answer.lean
++++ b/native/gamma/lean/Answer.lean
+@@ -39,7 +39,8 @@
+ def count (p : ℕ → ℤ) : ℕ → ℤ | 0 => 0 | n + 1 => count p n + if 0 < p n then 1 else 0
+ def total (p : ℕ → ℤ) : ℕ → ℤ | 0 => 0 | n + 1 => total p n + if 0 < p n then p n else 0
+ def tops (p : ℕ → ℤ) (s : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => tops p s n * if 0 < p n then s else 1
+-def bottoms (p : ℕ → ℤ) (w : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => bottoms p w n * if 0 < p n then w * p n else 1
++def products (p : ℕ → ℤ) (w : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => products p w n * if 0 < p n then w * p n else 1
++def bottoms (p : ℕ → ℤ) (w : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => products p w n
+ def doubled (m : ℤ) : ℕ → ℤ | 0 => m | k + 1 => 2 * doubled m k
+ 
+ def oddOk (q : ℤ × ℤ) (i : ℤ) : Chain → Bool
+--- a/native/gamma/lean/Same.lean
++++ b/native/gamma/lean/Same.lean
+@@ -31,10 +31,14 @@
+   induction n with
+   | zero => simp [past, Vox.tops, Answer.tops]
+   | succ n h => simp [past, Vox.tops, Answer.tops, h]
++theorem products (p : ℕ → ℤ) (w : ℤ) (n : ℕ) : Vox.products (past p n) w = Answer.products p w n := by
++  induction n with
++  | zero => simp [past, Vox.products, Answer.products]
++  | succ n h => simp [past, Vox.products, Answer.products, h]
+ theorem bottoms (p : ℕ → ℤ) (w : ℤ) (n : ℕ) : Vox.bottoms (past p n) w = Answer.bottoms p w n := by
+-  induction n with
++  cases n with
+   | zero => simp [past, Vox.bottoms, Answer.bottoms]
+-  | succ n h => simp [past, Vox.bottoms, Answer.bottoms, h]
++  | succ n => simp [past, Vox.bottoms, Answer.bottoms, products]
+ theorem doubled (m : ℤ) (k : ℕ) : Vox.doubled m k = Answer.doubled m k := by
+   induction k with
+   | zero => rw [Vox.doubled]; simp [Answer.doubled]

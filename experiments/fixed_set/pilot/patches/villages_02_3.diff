@@ -1,0 +1,153 @@
+--- a/native/villages/one_outcome.ml
++++ b/native/villages/one_outcome.ml
+@@ -54,7 +54,7 @@
+     same_array (((is_category_share u.cells) (years t)) u.total) 8 u.shares v.shares (fun c p q ->
+       is_category_share_def u.cells (years t) u.total c p; is_category_share_def u.cells (years t) u.total c q;
+       if t.a.have = 0 then () else begin
+-        Works.over_years_range u.cells c (years t) (fun j -> Works_meaning.cell_range t s (i + 1) u.cells j);
++        Works.over_years_range u.cells c (years t) (fun j -> if j < 8 * years t then Works_meaning.cell_range t s (i + 1) u.cells j else item_def u.cells j);
+         one_share (over_years u.cells c (years t)) u.total p q
+       end)
+   end else ()
+--- a/native/villages/results.ml
++++ b/native/villages/results.ml
+@@ -74,7 +74,7 @@
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+ let[@def] rec over_years (cells : int iarray) (c : int) (n : int) =
+-  if 0 < n then over_years cells c (n - 1) + item cells (8 * (n - 1) + c) else 0
++  if 0 < n then over_years cells c (n - 1) + item cells (9 * (n - 1) + c) else 0
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+ let[@def] is_category_share : int iarray @ immutable total -> (int -> (int -> (int -> int -> bool) @ total stateless) @ total stateless) @ total stateless =
+--- a/native/villages/shares_range.ml
++++ b/native/villages/shares_range.ml
+@@ -98,19 +98,26 @@
+ 
+ (* {1 Categories} *)
+ 
++(* More places have at least as many works. *)
++let rec (more_places @ total) (cells : int iarray) (a : {a : int | 0 <= a}) (b : {b : int | a <= b && b <= 800})
++    (each : ((j : {j : int | 0 <= j && j < b}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
++    {u : unit | 0 <= added_up cells a && added_up cells a <= added_up cells b && added_up cells b <= 1_000_000 * b} =
++  added_up_def cells b; if a = b then (if b = 0 then () else begin each (b - 1); more_places cells (a - 1) (b - 1) (fun j -> each j); added_up_def cells a end) else begin each (b - 1); more_places cells a (b - 1) (fun j -> each j) end
++[@@decreases let b : int = b in if 0 < b then b else 0]
++let[@def] end_of (c : int) (y : int) (last : int) : int = if y = 0 then 0 else if 9 * y - 8 + c <= last then 9 * y - 8 + c else last
++let rec (category_in_front @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (y : {y : int | 0 <= y && y <= 100}) (last : {n : int | 0 <= n && n <= 800 && n = Iarray.length cells})
++    (each : ((j : {j : int | 0 <= j && j < last}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
++    {u : unit | 0 <= over_years cells c y && over_years cells c y <= added_up cells (end_of c y last)} =
++  over_years_def cells c y; end_of_def c y last; added_up_def cells 0;
++  if y = 0 then () else begin
++    let j = 9 * (y - 1) + c in let e = end_of c (y - 1) last in end_of_def c (y - 1) last; category_in_front cells c (y - 1) last (fun j -> each j);
++    if j < last then begin added_up_def cells (j + 1); each j; more_places cells e j (fun j -> each j) end else begin item_def cells j; Vox_iarray.at_outside cells j; more_places cells e last (fun j -> each j) end end
++[@@decreases let y : int = y in y]
+ (* The works of one category are among all works. *)
+-let rec (category_in_all @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (y : {y : int | 0 <= y && y <= 100 && 8 * y <= Iarray.length cells})
++let (category_in_all @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (y : {y : int | 0 <= y && y <= 100 && 8 * y = Iarray.length cells})
+     (each : ((j : {j : int | 0 <= j && j < 8 * y}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
+     {u : unit | 0 <= over_years cells c y && over_years cells c y <= added_up cells (8 * y) && added_up cells (8 * y) <= 8_000_000 * y} =
+-  over_years_def cells c y; let n = 8 * y in
+-  added_up_def cells n;
+-  if y = 0 then () else begin
+-    added_up_def cells (n - 1); added_up_def cells (n - 2); added_up_def cells (n - 3); added_up_def cells (n - 4);
+-    added_up_def cells (n - 5); added_up_def cells (n - 6); added_up_def cells (n - 7);
+-    each (n - 1); each (n - 2); each (n - 3); each (n - 4); each (n - 5); each (n - 6); each (n - 7); each (n - 8);
+-    category_in_all cells c (y - 1) (fun j -> each j)
+-  end
+-[@@decreases let y : int = y in y]
++  let n = 8 * y in category_in_front cells c y n (fun j -> each j); end_of_def c y n; more_places cells (end_of c y n) n (fun j -> each j)
+ 
+ let (category_small @ total) (t : accepted) (s : side) (i : {i : int | 0 <= i && i < 10_000}) (x : {x : region | ((is_region t) s) i x}) (c : {c : int | 0 <= c && c <= 7}) :
+     {u : unit | match Vox_iarray.at x.shares c with Some q -> is_small q | None -> false} =
+--- a/native/villages/works.ml
++++ b/native/villages/works.ml
+@@ -152,9 +152,9 @@
+ [@@decreases let n : int = n in n]
+ 
+ let rec (over_years_range @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8}) (n : {n : int | 0 <= n && n <= 100})
+-    (fact : ((j : {j : int | 0 <= j && j < 8 * n}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
++    (fact : ((j : {j : int | 0 <= j}) -> {u : unit | 0 <= item cells j && item cells j <= 1_000_000}) @ total) :
+     {u : unit | 0 <= over_years cells c n && over_years cells c n <= 1_000_000 * n} =
+-  over_years_def cells c n; if n = 0 then () else begin fact (8 * (n - 1) + c); over_years_range cells c (n - 1) (fun j -> fact j) end
++  over_years_def cells c n; if n = 0 then () else begin fact (9 * (n - 1) + c); over_years_range cells c (n - 1) (fun j -> fact j) end
+ [@@decreases let n : int = n in n]
+ 
+ let rec (add_all @ total) (cells : int iarray) (n : {n : int | 0 <= n && n <= Iarray.length cells}) (i : {i : int | 0 <= i && i <= n})
+@@ -164,7 +164,7 @@
+ 
+ let rec (add_years @ total) (cells : int iarray) (c : {c : int | 0 <= c && c < 8}) (n : {n : int | 0 <= n && n <= 100}) (i : {i : int | 0 <= i && i <= n})
+     (s : {s : int | s = over_years cells c i}) : {s : int | s = over_years cells c n} =
+-  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (8 * i + c)) end
++  if i = n then s else begin ghost_ (over_years_def cells c (i + 1)); add_years cells c n (i + 1) (s + get cells (9 * i + c)) end
+ [@@decreases let n : int = n in let i : int = i in n - i]
+ 
+ let (regions_of @ total) (t : {t : tables | fine t}) (room : {p : int iarray | Columns.has_room t p}) (s : side) (like : {a : region iarray | regions t s <= Iarray.length a})
+@@ -202,7 +202,7 @@
+       ghost_ (over_years_def cells c 0; is_category_share_def cells years total c (-1));
+       if total = -1 then -1
+       else begin
+-        ghost_ (over_years_range cells c years (fun j -> cell_small j));
++        ghost_ (over_years_range cells c years (fun j -> if j < width then cell_small j else item_def cells j));
+         let q = Carry.share (add_years cells c years 0 0) total in
+         ghost_ (is_category_share_def cells years total c q); q
+       end) eight in
+--- a/native/villages/works_meaning.ml
++++ b/native/villages/works_meaning.ml
+@@ -178,7 +178,8 @@
+ (* {1 Step 8} *)
+ 
+ let[@def] itself : int -> int -> int = fun _ x -> x
+-let[@def] of_column : int -> (int -> int -> int) @ total stateless = fun c j x -> if mod8 j = c then x else 0
++let[@def] mod9 (j : int) = Int.Refined.rem j 9
++let[@def] of_column : int -> (int -> int -> int) @ total stateless = fun c j x -> if mod9 j = c then x else 0
+ 
+ let rec (all_cells @ total) (cells : int iarray) (i : {i : int | 0 <= i && i <= Iarray.length cells}) :
+     {u : unit | added_up cells i + from itself cells i = added_up cells (Iarray.length cells)} =
+@@ -189,23 +190,28 @@
+ [@@decreases let i : int = i in let n : int = Iarray.length cells in n - i]
+ 
+ let (one_cell @ total) (cells : int iarray) (c : int) (j : {j : int | 0 <= j && j < Iarray.length cells}) :
+-    {u : unit | from (of_column c) cells j = (if mod8 j = c then item cells j else 0) + from (of_column c) cells (j + 1)} =
++    {u : unit | from (of_column c) cells j = (if mod9 j = c then item cells j else 0) + from (of_column c) cells (j + 1)} =
+   from_def (of_column c) cells j; Vox_iarray.at_get cells j; item_def cells j; of_column_def c j (Iarray.Refined.get cells j)
+ 
+-let (column @ total) (y : {y : int | 0 <= y && y < 100}) (k : {k : int | 0 <= k && k <= 7}) : {u : unit | mod8 (8 * y + k) = k} = mod8_def (8 * y + k)
++(* Beyond the table there is nothing, and it reads as 0. *)
++let (any_cell @ total) (cells : int iarray) (c : int) (j : {j : int | 0 <= j}) :
++    {u : unit | from (of_column c) cells j = (if mod9 j = c then item cells j else 0) + from (of_column c) cells (j + 1)} =
++  if j < Iarray.length cells then one_cell cells c j else begin from_def (of_column c) cells j; from_def (of_column c) cells (j + 1); item_def cells j end
++
++let (column @ total) (y : {y : int | 0 <= y && y < 100}) (k : {k : int | 0 <= k && k <= 8}) : {u : unit | mod9 (9 * y + k) = k} = mod9_def (9 * y + k)
+ 
+ (* A year has one cell of the column [c]. *)
+-let (one_year @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (y : {y : int | 0 <= y && y < 100 && 8 * y + 8 <= Iarray.length cells}) :
+-    {u : unit | from (of_column c) cells (8 * y) = item cells (8 * y + c) + from (of_column c) cells (8 * y + 8)} =
+-  let j = 8 * y in
+-  one_cell cells c j; one_cell cells c (j + 1); one_cell cells c (j + 2); one_cell cells c (j + 3);
+-  one_cell cells c (j + 4); one_cell cells c (j + 5); one_cell cells c (j + 6); one_cell cells c (j + 7);
+-  column y 0; column y 1; column y 2; column y 3; column y 4; column y 5; column y 6; column y 7
++let (one_year @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (y : {y : int | 0 <= y && y < 100}) :
++    {u : unit | from (of_column c) cells (9 * y) = item cells (9 * y + c) + from (of_column c) cells (9 * y + 9)} =
++  let j = 9 * y in
++  any_cell cells c j; any_cell cells c (j + 1); any_cell cells c (j + 2); any_cell cells c (j + 3);
++  any_cell cells c (j + 4); any_cell cells c (j + 5); any_cell cells c (j + 6); any_cell cells c (j + 7); any_cell cells c (j + 8);
++  column y 0; column y 1; column y 2; column y 3; column y 4; column y 5; column y 6; column y 7; column y 8
+ 
+ let rec (one_column @ total) (cells : int iarray) (c : {c : int | 0 <= c && c <= 7}) (years : {y : int | 0 <= y && y <= 100 && 8 * y = Iarray.length cells})
+     (y : {y : int | 0 <= y && y <= years}) :
+-    {u : unit | over_years cells c y + from (of_column c) cells (8 * y) = over_years cells c years} =
+-  if y = years then from_def (of_column c) cells (8 * y)
++    {u : unit | over_years cells c y + from (of_column c) cells (9 * y) = over_years cells c years} =
++  if y = years then from_def (of_column c) cells (9 * y)
+   else begin over_years_def cells c (y + 1); one_year cells c y; one_column cells c years (y + 1) end
+ [@@decreases let y : int = y in let n : int = years in n - y]
+ 
+@@ -233,7 +239,7 @@
+   if t.a.have = 0 then () else begin
+     over_years_def x.cells c 0; one_column x.cells c (years t) 0;
+     Works.added_up_range x.cells (8 * years t) (fun j -> cell_range t s (i + 1) x.cells j);
+-    Works.over_years_range x.cells c (years t) (fun j -> cell_range t s (i + 1) x.cells j);
++    Works.over_years_range x.cells c (years t) (fun j -> if j < 8 * years t then cell_range t s (i + 1) x.cells j else item_def x.cells j);
+     share_means (over_years x.cells c (years t)) x.total q
+   end
+ 

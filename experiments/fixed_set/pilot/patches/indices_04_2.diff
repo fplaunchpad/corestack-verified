@@ -1,0 +1,72 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -163,7 +163,7 @@
+ let[@def] good_span (r : view) (x : images) (p : int) (n : int) (s : span) =
+   s.least = low r x p n && s.most = high r x p n && s.n = years r x p n
+   && 0 <= s.n && s.n <= n
+-  && ((s.least = 1_000_000 && s.most = -1_000_000) || (-10_000 <= s.least && s.least <= s.most && s.most <= 10_000))
++  && ((s.least = 1_000_000 && s.most = -1_000_000) || (s.least = -1_000_000 && (s.most = -1_000_000 || (-10_000 <= s.most && s.most <= 10_000))) || (-10_000 <= s.least && s.least <= s.most && s.most <= 10_000))
+ 
+ let rec (range_of @ total) (r : season_view) (x : images) (p : int) (n : {n : int | 0 <= n && n <= r.season})
+     (s : {s : span | good_span r x p n s}) :
+@@ -175,9 +175,9 @@
+           low_def r x p (n + 1); high_def r x p (n + 1); years_def r x p (n + 1);
+           fine_def c; fine_def v.#any; fine_def b);
+   let counted = b <> -1_000_000 && (r.cloudy_years || c <> -1_000_000) in
+-  let least = min_of s.least (if counted then b else 1_000_000) in
++  let least = min_of s.least (if counted then b else -1_000_000) in
+   let most = max_of s.most (if counted then b else -1_000_000) in
+-  ghost_ (smaller_def s.least (if counted then b else 1_000_000); larger_def s.most (if counted then b else -1_000_000));
++  ghost_ (smaller_def s.least (if counted then b else -1_000_000); larger_def s.most (if counted then b else -1_000_000));
+   let s : span = { least; most; n = (if counted then s.n + 1 else s.n); last = b } in
+   ghost_ (good_span_def r x p (n + 1) s);
+   if n = r.season then s else range_of r x p (n + 1) s
+@@ -189,7 +189,7 @@
+   ghost_ (low_def r x p 0; high_def r x p 0; years_def r x p 0; good_span_def r x p 0 s0);
+   let s = range_of r x p 0 s0 in
+   ghost_ (good_span_def r x p (r.season + 1) s; fine_def s.last; condition_def r x p);
+-  if s.last <> -1_000_000 && r.least <= s.n && s.least < s.most then begin
++  if s.last <> -1_000_000 && s.least <> -1_000_000 && r.least <= s.n && s.least < s.most then begin
+     let b = s.most - s.least in
+     let v = s.last - s.least in
+     ghost_ (smaller_def b v; larger_def 0 (smaller b v));
+--- a/native/indices/indices_laws.ml
++++ b/native/indices/indices_laws.ml
+@@ -50,7 +50,7 @@
+   low_def r x p n; high_def r x p n; one r.season; fine_def (best r x r.season p);
+   if n = 0 then () else begin
+     small r x p (n - 1); one (n - 1); fine_def (best r x (n - 1) p);
+-    let c = if counts r x (n - 1) p then best r x (n - 1) p else 1_000_000 in
++    let c = if counts r x (n - 1) p then best r x (n - 1) p else -1_000_000 in
+     let d = if counts r x (n - 1) p then best r x (n - 1) p else -1_000_000 in
+     smaller_def (low r x p (n - 1)) c; larger_def (high r x p (n - 1)) d
+   end
+@@ -62,7 +62,7 @@
+     {u : unit | low r x p n <= best r x j p && best r x j p <= high r x p n} =
+   low_def r x p n; high_def r x p n;
+   let a = low r x p (n - 1) in let b = high r x p (n - 1) in
+-  let c = if counts r x (n - 1) p then best r x (n - 1) p else 1_000_000 in
++  let c = if counts r x (n - 1) p then best r x (n - 1) p else -1_000_000 in
+   let d = if counts r x (n - 1) p then best r x (n - 1) p else -1_000_000 in
+   smaller_def a c; larger_def b d;
+   if j = n - 1 then () else in_range r x p (n - 1) j
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -98,7 +98,7 @@
+ 
+ (* The lowest and the highest value, and the number, of the first [n] years that count. *)
+ let[@def] rec low (r : view) (x : images) (p : int) (n : int) =
+-  if 0 < n then smaller (low r x p (n - 1)) (if counts r x (n - 1) p then best r x (n - 1) p else 1_000_000)
++  if 0 < n then smaller (low r x p (n - 1)) (if counts r x (n - 1) p then best r x (n - 1) p else -1_000_000)
+   else 1_000_000
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+@@ -118,7 +118,7 @@
+   let v : int = best r x r.season p in
+   let a : int = low r x p (r.season + 1) in
+   let b : int = high r x p (r.season + 1) in
+-  if v <> -1_000_000 && r.least <= years r x p (r.season + 1) && a < b then
++  if v <> -1_000_000 && a <> -1_000_000 && r.least <= years r x p (r.season + 1) && a < b then
+     { top = larger 0 (smaller (b - a) (v - a)); bottom = b - a }
+   else { top = 0; bottom = 0 }
+ 

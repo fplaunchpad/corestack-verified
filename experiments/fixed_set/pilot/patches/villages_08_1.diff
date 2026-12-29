@@ -1,0 +1,11 @@
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -204,7 +204,7 @@
+ (* {1 Results} *)
+ 
+ let[@inline] (share @ total) (a : {a : int | a <= 400_000_000_000_000}) (b : {b : int | b <= 2_000_000_000_000_000_000}) : {q : int | is_share a b q} =
+-  let q = Shares.share_of Rounding.Down Shares.Per_ten_thousand a b (-1) in
++  let q = Shares.share_of Rounding.Nearest Shares.Per_ten_thousand a b (-1) in
+   ghost_ (is_share_def a b q); q
+ 
+ let (folk @ total) (p : {p : int | p <= 10_000_000_000_000}) (l : {p : int | p <= 10_000_000_000_000})

@@ -1,0 +1,22 @@
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -21,7 +21,7 @@
+ let[@def] class_says (reason : t) (class_ : t) (a : t list) (o : t) : bool = is_figure a o reason class_ && out a (o + 2Z) = (if reason <> 0Z then gone () else if class_ = 1Z then 100Z else if class_ = 2Z then 66Z else 33Z)
+ (* [8 use low high top]: a number and a name. *)
+ let[@def] number_class (l : t option list) (v : t) : t =
+-  let low = number_at l 2Z in let high = number_at l 3Z in if low <= v && (v < high || (v = high && number_at l 4Z = 1Z)) then 2Z else if v < low then 3Z else 1Z
++  let low = number_at l 2Z in let high = number_at l 3Z in if low <= v && (v < high || (v = high && number_at l 4Z = 0Z)) then 2Z else if v < low then 3Z else 1Z
+ let[@def] topic_says (l : t option list) (p : t) (a : t list) (o : t) : bool =
+   let use = number_at l 1Z in let v = number_at l p in let name = named_class l (p + 1Z) in
+   if use = 1Z || (use = 2Z && name = 0Z) then class_says (blank_at l p) (number_class l v) a o else class_says (if name = 0Z then 4Z else if name = -1Z then 6Z else 0Z) name a o
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -108,7 +108,7 @@
+ (* {1 Section 8, classes and scores} *)
+ 
+ let[@def] class_by_number (low : t) (high : t) (top : t) (v : t) : figure =
+-  if v = m () then missing 4Z else if v < low then known 3Z else if v > high || (top = 0Z && v = high) then known 1Z else known 2Z
++  if v = m () then missing 4Z else if v < low then known 3Z else if v > high || (top = 1Z && v = high) then known 1Z else known 2Z
+ (* [use]: 0 name, 1 number and 2 either. [top]: 0 in and 1 out. *)
+ let[@def] class_of (use : t) (low : t) (high : t) (top : t) (name : bag) (v : t) : figure =
+   let a = class_by_name name in let b = class_by_number low high top v in if use = 0Z then a else if use = 1Z then b else if a.why = 4Z then b else a

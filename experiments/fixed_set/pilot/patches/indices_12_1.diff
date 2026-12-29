@@ -1,0 +1,25 @@
+--- a/native/indices/indices_season.ml
++++ b/native/indices/indices_season.ml
+@@ -120,6 +120,13 @@
+   Iarray.length m = (if each = 23 then 23 * (year - first + 1) else 366 * (year - first + 1))
+     && check_sized m size (Iarray.length m)
+ 
++let rec (check_none @ total) (x : int iarray) (v : int) (n : {n : int | 0 <= n}) : bool =
++  if n = 0 then true else (Iarray.length x < n || get x (n - 1) <> v) && check_none x v (n - 1)
++[@@decreases let n : int = n in n]
++let rec (check_apart @ total) (x : int iarray) (n : {n : int | 0 <= n}) : bool =
++  if n = 0 then true else (Iarray.length x < n || check_none x (get x (n - 1)) (n - 1)) && check_apart x (n - 1)
++[@@decreases let n : int = n in n]
++
+ let (is_good @ total) (i : input) : {t : bool | t = good i} =
+   ghost_ (good_def i; good_years_def i; good_images_def i; good_places_def i; good_rest_def i);
+   is_between 1900 i.year 2100 && is_between 1900 i.first_green i.year && is_between 1900 i.first_water i.year
+@@ -129,7 +136,7 @@
+   && check_images i.et 23 i.first_water i.year i.water_pixels && check_images i.pet 23 i.first_water i.year i.water_pixels
+   && check_images i.rain 366 i.first_rain i.year i.rain_cells
+   && 0 < i.green_pixels && i.green_pixels = i.water_pixels && 0 < i.rain_cells
+-  && Iarray.length i.crop <= 100_000 && check_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop)
++  && Iarray.length i.crop <= 100_000 && check_in i.crop 0 (i.green_pixels - 1) (Iarray.length i.crop) && check_apart i.crop (Iarray.length i.crop)
+   && is_between 1 (Iarray.length i.cells) 100_000 && check_in i.cells 0 (i.rain_cells - 1) (Iarray.length i.cells)
+   && 1 <= i.least && is_between (-1) i.onset 24
+   && is_between (-1) i.sown 100_000_000_000_000_000 && is_between (-1) i.usual 100_000_000_000_000_000

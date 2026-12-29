@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -108,7 +108,7 @@
+ (* {1 Section 8, classes and scores} *)
+ 
+ let[@def] class_by_number (low : t) (high : t) (top : t) (v : t) : figure =
+-  if v = m () then missing 4Z else if v < low then known 3Z else if v > high || (top = 0Z && v = high) then known 1Z else known 2Z
++  if v = m () then missing 4Z else if v < low then known 3Z else if v > high || (top = 1Z && v = high) then known 1Z else known 2Z
+ (* [use]: 0 name, 1 number and 2 either. [top]: 0 in and 1 out. *)
+ let[@def] class_of (use : t) (low : t) (high : t) (top : t) (name : bag) (v : t) : figure =
+   let a = class_by_name name in let b = class_by_number low high top v in if use = 0Z then a else if use = 1Z then b else if a.why = 4Z then b else a

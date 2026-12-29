@@ -1,0 +1,22 @@
+--- a/native/farm_crops/land_spec.ml
++++ b/native/farm_crops/land_spec.ml
+@@ -30,7 +30,7 @@
+    the point. The point is then to the left of an edge that goes north and to the right of one that goes south. *)
+ 
+ let[@def] crosses (e : edge) (x : t) (y : t) : bool =
+-  if y < e.a.y then (if y < e.b.y then false else left e x y < 0Z) else if y < e.b.y then 0Z < left e x y else false
++  if y <= e.a.y then (if y < e.b.y then false else left e x y < 0Z) else if y < e.b.y then 0Z < left e x y else false
+ let[@def transparent] differ (p : bool) (q : bool) = if p then not q else q
+ (* An odd number of the edges is crossed. *)
+ let[@def] rec odd_crossed (l : edge list) (x : t) (y : t) : bool = match l with [] -> false | e :: rest -> differ (crosses e x y) (odd_crossed rest x y)
+--- a/native/farm_crops/plain_answers.ml
++++ b/native/farm_crops/plain_answers.ml
+@@ -12,7 +12,7 @@
+   (y - p.y) * (c.x - p.x) = (x - p.x) * (c.y - p.y) && (x - p.x) * (x - c.x) <= 0Z && (y - p.y) * (y - c.y) <= 0Z
+ (* An edge from [p] to [c] passes the height [y] when one end is above it and the other is not, at the x of p.x + (y - p.y) (c.x - p.x) / (c.y - p.y). *)
+ let[@def] passes_east (p : corner) (c : corner) (x : t) (y : t) : bool =
+-  let rise = c.y - p.y in ((p.y <= y && y < c.y) || (c.y <= y && y < p.y)) && 0Z < (p.x * rise + (y - p.y) * (c.x - p.x) - x * rise) * rise
++  let rise = c.y - p.y in ((p.y < y && y < c.y) || (c.y <= y && y <= p.y)) && 0Z < (p.x * rise + (y - p.y) * (c.x - p.x) - x * rise) * rise
+ let[@def] rec last_corner (c : corner) (r : ring) : corner = match r with [] -> c | d :: rest -> last_corner d rest
+ (* [p] is the corner in front of the first. *)
+ let[@def] rec passing (p : corner) (r : ring) (x : t) (y : t) : t = match r with [] -> 0Z | c :: rest -> passing c rest x y + (if passes_east p c x y then 1Z else 0Z)

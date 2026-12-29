@@ -1,0 +1,492 @@
+# kind | file | line | text at that line | what the mistake would be there
+# order: cell_spec.ml words_spec.ml rule_spec.ml question_spec.ml text_spec.ml
+# Definition: the five files above, in the order of the build. zones/ and vox/ are of other folders.
+# Not a place: numbers that are only names (kinds, reasons, arguments, columns), the characters of the names of works and months, what is added up by a list that only counts its lines.
+1|words_spec.ml|7|0Z <= c|number 0 is no character
+1|words_spec.ml|7|c <= 1_114_111Z|the last number is no character
+1|words_spec.ml|7|55_296Z <= c|55,296 is a character
+1|words_spec.ml|7|c <= 57_343Z|57,343 is a character
+1|words_spec.ml|13|65Z <= c|A stays large in a name
+1|words_spec.ml|13|c <= 90Z|Z stays large in a name
+1|words_spec.ml|26|1Z <= m|January is no month
+1|words_spec.ml|26|m <= 12Z|December is no month
+1|words_spec.ml|26|1Z <= d|the first is no day
+1|words_spec.ml|26|d <= month_days|the last of a month is no day
+1|words_spec.ml|35|48Z <= c|0 is no digit of a stamp
+1|words_spec.ml|35|c <= 57Z|9 is no digit of a stamp
+1|words_spec.ml|56|65Z <= c|A stays large in a month
+1|words_spec.ml|56|c <= 90Z|Z stays large in a month
+1|words_spec.ml|58|m > 12Z|December has no name
+1|words_spec.ml|91|1900Z <= y|1900 is no year
+1|words_spec.ml|91|y <= 2200Z|2200 is no year
+1|words_spec.ml|104|k > 7Z|kind 7 is not found
+1|rule_spec.ml|30|larger 0Z|spans that only touch
+1|rule_spec.ml|31|b.first <= a.first|a period that begins on the first day is outside
+1|rule_spec.ml|31|a.first < b.behind|a period that begins on the day behind is inside
+1|rule_spec.ml|33|common p.days z > 0Z|a period with no day in the season has a place
+1|rule_spec.ml|56|y <= last|the last year has no seasons
+1|rule_spec.ml|62|v < 1Z|number 1 is no number
+1|rule_spec.ml|64|v < 1Z|number 1 is passed over
+1|rule_spec.ml|69|a.v + b.v > p.v|two groups that are all people have no answer
+1|rule_spec.ml|69|10_000Z * a.v > la * p.v|a group just at its limit is many
+1|rule_spec.ml|69|10_000Z * b.v > lb * p.v|the other group just at its limit is many
+1|rule_spec.ml|88|w <= last|the last watershed is not asked
+1|rule_spec.ml|96|w <= last|the last watershed is not counted without a list
+1|rule_spec.ml|105|r.v > limit|rain just at the limit counts
+1|rule_spec.ml|105|z.v > limit|the second figure just at the limit counts
+1|rule_spec.ml|111|v < low|a value just at the low limit is low
+1|rule_spec.ml|111|v > high|a value just at the high limit is high, whatever is asked
+1|rule_spec.ml|121|e.v > le|a distance just at the limit is far
+1|rule_spec.ml|121|h.v > lh|the other distance just at the limit is far
+1|rule_spec.ml|121|e.v < le|a distance just at the limit is near
+1|rule_spec.ml|121|h.v < lh|the other distance just at the limit is near
+1|rule_spec.ml|147|left > least|a rest just at the limit is more
+1|rule_spec.ml|147|left < - least|a rest just at minus the limit is less
+1|rule_spec.ml|158|w <= last|the last watershed has no number
+1|rule_spec.ml|164|c.v > 0Z|a group with 0 people is present
+1|rule_spec.ml|168|g >= 2Z|two groups are not several
+1|question_spec.ml|18|3Z <= k|section 3 is no question
+1|question_spec.ml|18|k <= 15Z|section 15 is no question
+1|question_spec.ml|42|n < 0Z|an empty bag is none
+1|question_spec.ml|70|n < 0Z|a layer with 0 lines is none
+1|question_spec.ml|107|low <= v|every range leaves out its low end
+1|question_spec.ml|107|v <= high|every range leaves out its high end
+1|question_spec.ml|114|from_to 1_900Z q.a 2_200Z|first year at its low end is refused
+1|question_spec.ml|114|from_to 1_900Z q.a 2_200Z|first year at its high end is refused
+1|question_spec.ml|114|from_to 1_900Z q.b 2_200Z|last year at its low end is refused
+1|question_spec.ml|114|from_to 1_900Z q.b 2_200Z|last year at its high end is refused
+1|question_spec.ml|114|q.a <= q.b|one year alone is refused
+1|question_spec.ml|114|<= 100Z|100 years are refused
+1|question_spec.ml|114|from_to 0Z q.c 1Z|argument c of section 4 at its low end is refused
+1|question_spec.ml|114|from_to 0Z q.c 1Z|argument c of section 4 at its high end is refused
+1|question_spec.ml|114|from_to 0Z q.d 1Z|argument d of section 4 at its low end is refused
+1|question_spec.ml|114|from_to 0Z q.d 1Z|argument d of section 4 at its high end is refused
+1|question_spec.ml|114|from_to 0Z q.e 1Z|argument e of section 4 at its low end is refused
+1|question_spec.ml|114|from_to 0Z q.e 1Z|argument e of section 4 at its high end is refused
+1|question_spec.ml|115|from_to 0Z q.a 10_000Z|the first limit of section 5 at its low end is refused
+1|question_spec.ml|115|from_to 0Z q.a 10_000Z|the first limit of section 5 at its high end is refused
+1|question_spec.ml|115|from_to 0Z q.b 10_000Z|the second limit of section 5 at its low end is refused
+1|question_spec.ml|115|from_to 0Z q.b 10_000Z|the second limit of section 5 at its high end is refused
+1|question_spec.ml|115|from_to 0Z q.c 1Z|need at its low end is refused
+1|question_spec.ml|115|from_to 0Z q.c 1Z|need at its high end is refused
+1|question_spec.ml|115|from_to 0Z q.d 1Z|gaps at its low end is refused
+1|question_spec.ml|115|from_to 0Z q.d 1Z|gaps at its high end is refused
+1|question_spec.ml|116|from_to 1Z q.a 100_000Z|the number of watersheds of section 6 at its low end is refused
+1|question_spec.ml|116|from_to 1Z q.a 100_000Z|the number of watersheds of section 6 at its high end is refused
+1|question_spec.ml|116|from_to 0Z q.b 1Z|gaps of section 6 at its low end is refused
+1|question_spec.ml|116|from_to 0Z q.b 1Z|gaps of section 6 at its high end is refused
+1|question_spec.ml|117|from_to 0Z q.a 1_000_000Z|the limit of sections 7 and 11 at its low end is refused
+1|question_spec.ml|117|from_to 0Z q.a 1_000_000Z|the limit of sections 7 and 11 at its high end is refused
+1|question_spec.ml|118|from_to 0Z q.a 2Z|use at its low end is refused
+1|question_spec.ml|118|from_to 0Z q.a 2Z|use at its high end is refused
+1|question_spec.ml|118|from_to 0Z q.b 1_000_000_000Z|the low limit of section 8 at its low end is refused
+1|question_spec.ml|118|from_to 0Z q.b 1_000_000_000Z|the low limit of section 8 at its high end is refused
+1|question_spec.ml|118|from_to 0Z q.c 1_000_000_000Z|the high limit of section 8 at its low end is refused
+1|question_spec.ml|118|from_to 0Z q.c 1_000_000_000Z|the high limit of section 8 at its high end is refused
+1|question_spec.ml|118|q.b <= q.c|two equal limits are refused
+1|question_spec.ml|118|from_to 0Z q.d 1Z|top at its low end is refused
+1|question_spec.ml|118|from_to 0Z q.d 1Z|top at its high end is refused
+1|question_spec.ml|119|from_to 0Z q.a 20_015_114Z|the first distance at its low end is refused
+1|question_spec.ml|119|from_to 0Z q.a 20_015_114Z|the first distance at its high end is refused
+1|question_spec.ml|119|from_to 0Z q.b 20_015_114Z|the second distance at its low end is refused
+1|question_spec.ml|119|from_to 0Z q.b 20_015_114Z|the second distance at its high end is refused
+1|question_spec.ml|120|from_to 1Z q.a 100_000Z|the number of watersheds of section 12 at its low end is refused
+1|question_spec.ml|120|from_to 1Z q.a 100_000Z|the number of watersheds of section 12 at its high end is refused
+1|question_spec.ml|121|from_to 0Z q.a 2Z|the argument of section 15 at its low end is refused
+1|question_spec.ml|121|from_to 0Z q.a 2Z|the argument of section 15 at its high end is refused
+1|question_spec.ml|130|<= most|a bag with the most numbers is refused
+1|question_spec.ml|137|how_many l1 <= most_lines k|a table 1 with the most lines is refused
+1|question_spec.ml|137|how_many l2 <= 10_000_000Z|a table 2 of 10,000,000 lines is refused
+1|question_spec.ml|137|<= 10_000_000Z|a table 3 of 10,000,000 lines is refused
+1|question_spec.ml|144|low <= v|a key of 1 is refused in section 6
+1|question_spec.ml|147|Always (1_900Z, 2_201Z)|a year at its low end is refused
+1|question_spec.ml|147|Always (1_900Z, 2_201Z)|a year at its high end is refused
+1|question_spec.ml|147|Always (1Z, 12Z)|a month at its low end is refused
+1|question_spec.ml|147|Always (1Z, 12Z)|a month at its high end is refused
+1|question_spec.ml|147|Always (1Z, 31Z)|a day or a length at its low end is refused
+1|question_spec.ml|147|Always (1Z, 31Z)|a day or a length at its high end is refused
+1|question_spec.ml|147|With_gaps (-1_000_000_000Z, 1_000_000_000Z)|a value of a period at its low end is refused
+1|question_spec.ml|147|With_gaps (-1_000_000_000Z, 1_000_000_000Z)|a value of a period at its high end is refused
+1|question_spec.ml|148|With_gaps (-1_000_000_000Z, 1_000_000_000Z)|the number of a village at its low end is refused
+1|question_spec.ml|148|With_gaps (-1_000_000_000Z, 1_000_000_000Z)|the number of a village at its high end is refused
+1|question_spec.ml|148|Always (1Z, 1_000_000_000Z)|a key of the census at its low end is refused
+1|question_spec.ml|148|Always (1Z, 1_000_000_000Z)|a key of the census at its high end is refused
+1|question_spec.ml|148|With_gaps (0Z, 100_000_000Z)|people at its low end is refused
+1|question_spec.ml|148|With_gaps (0Z, 100_000_000Z)|people at its high end is refused
+1|question_spec.ml|149|Always (1Z, 1_000_000_000Z)|a village of section 6 at its low end is refused
+1|question_spec.ml|149|Always (1Z, 1_000_000_000Z)|a village of section 6 at its high end is refused
+1|question_spec.ml|149|With_gaps (0Z, 1Z)|a mark at its low end is refused
+1|question_spec.ml|149|With_gaps (0Z, 1Z)|a mark at its high end is refused
+1|question_spec.ml|150|With_gaps (-1Z, 1Z)|a trend at its low end is refused
+1|question_spec.ml|150|With_gaps (-1Z, 1Z)|a trend at its high end is refused
+1|question_spec.ml|150|With_gaps (0Z, 1_000_000Z)|a figure of section 7 at its low end is refused
+1|question_spec.ml|150|With_gaps (0Z, 1_000_000Z)|a figure of section 7 at its high end is refused
+1|question_spec.ml|151|With_gaps (0Z, 1_000_000_000Z)|a value of section 8 at its low end is refused
+1|question_spec.ml|151|With_gaps (0Z, 1_000_000_000Z)|a value of section 8 at its high end is refused
+1|question_spec.ml|152|With_gaps (0Z, 20_015_114Z)|a distance at its low end is refused
+1|question_spec.ml|152|With_gaps (0Z, 20_015_114Z)|a distance at its high end is refused
+1|question_spec.ml|153|With_gaps (0Z, 1_000_000Z)|a share at its low end is refused
+1|question_spec.ml|153|With_gaps (0Z, 1_000_000Z)|a share at its high end is refused
+1|question_spec.ml|154|Always (1Z, 1_000_000_000Z)|the number of a pattern at its low end is refused
+1|question_spec.ml|154|Always (1Z, 1_000_000_000Z)|the number of a pattern at its high end is refused
+1|question_spec.ml|154|Always (0Z, 1Z)|the kind of a pattern at its low end is refused
+1|question_spec.ml|154|Always (0Z, 1Z)|the kind of a pattern at its high end is refused
+1|question_spec.ml|155|With_gaps (0Z, 10_000_000Z)|people of a group at its low end is refused
+1|question_spec.ml|155|With_gaps (0Z, 10_000_000Z)|people of a group at its high end is refused
+1|question_spec.ml|156|With_gaps (0Z, 100_000_000_000Z)|an area at its low end is refused
+1|question_spec.ml|156|With_gaps (0Z, 100_000_000_000Z)|an area at its high end is refused
+1|question_spec.ml|157|Always (1Z, 2Z)|a side at its low end is refused
+1|question_spec.ml|157|Always (1Z, 2Z)|a side at its high end is refused
+1|question_spec.ml|157|With_gaps (1Z, 5Z)|a status at its low end is refused
+1|question_spec.ml|157|With_gaps (1Z, 5Z)|a status at its high end is refused
+1|question_spec.ml|157|Always (0Z, 1Z)|left out at its low end is refused
+1|question_spec.ml|157|Always (0Z, 1Z)|left out at its high end is refused
+1|question_spec.ml|161|all_from_to 1Z last|watershed 1 of a pattern is refused
+1|question_spec.ml|161|all_from_to 1Z last|the last watershed of a pattern is refused
+1|question_spec.ml|167|<= (Rule_spec.period y)|a period that begins right after the one before is refused
+1|text_spec.ml|36|48 <= c|0 is no digit of the input
+1|text_spec.ml|36|c <= 57|9 is no digit of the input
+1|text_spec.ml|51|v 10Z|10 is written as one digit
+1|text_spec.ml|53|v 0Z|0 is written with a minus
+2|words_spec.ml|7|1_114_111Z|1,114,112 is a character
+2|words_spec.ml|7|55_296Z|55,296 is a character, 55,297 none
+2|words_spec.ml|7|57_343Z|57,344 is no character
+2|words_spec.ml|13|65Z|the small letters begin with B
+2|words_spec.ml|13|90Z|the sign after Z is a letter
+2|words_spec.ml|13|+ 32Z|each large letter becomes the one after
+2|words_spec.ml|13|45Z|46 and not 45 is a space
+2|words_spec.ml|13|95Z|96 and not 95 is a space
+2|words_spec.ml|24|4Z = 0Z|each fifth year is a leap year
+2|words_spec.ml|24|100Z|101 for 100 years
+2|words_spec.ml|24|400Z|401 for 400 years
+2|words_spec.ml|25|29Z|30 days in a leap February
+2|words_spec.ml|25|28Z|29 days in February
+2|words_spec.ml|25|30Z|31 days in the short months
+2|words_spec.ml|25|31Z|32 days in the long months
+2|words_spec.ml|26|1Z <= m|months from 2
+2|words_spec.ml|26|12Z|13 months
+2|words_spec.ml|26|1Z <= d|days from 2
+2|words_spec.ml|35|48Z|digits from 1
+2|words_spec.ml|35|57Z|the sign after 9 is a digit
+2|words_spec.ml|42|c - 48Z|each digit one less
+2|words_spec.ml|42|10Z *|tens are elevens
+2|words_spec.ml|44|10Z *|tens are elevens in two digits
+2|words_spec.ml|44|c - 48Z|each digit one less in two digits
+2|words_spec.ml|46|100Z|hundreds are 101
+2|words_spec.ml|49|2000Z|two digits stand for 2001 to 2100
+2|words_spec.ml|56|65Z|the letters of a month from B
+2|words_spec.ml|56|90Z|the sign after Z is a letter in a month
+2|words_spec.ml|56|+ 32Z|each large letter of a month becomes the one after
+2|words_spec.ml|58|12Z|13 names of months
+2|words_spec.ml|91|1900Z|years from 1901
+2|words_spec.ml|91|2200Z|years up to 2201
+2|words_spec.ml|104|7Z then|8 kinds of works
+2|rule_spec.ml|12|365Z|366 days in every year
+2|rule_spec.ml|12|y / 4Z|a leap day each fifth year
+2|rule_spec.ml|12|y / 100Z|a leap day less each 101 years
+2|rule_spec.ml|12|y / 400Z|a leap day each 401 years
+2|rule_spec.ml|18|7Z 1Z|kharif begins in August
+2|rule_spec.ml|18|7Z 1Z|kharif begins on 2 July
+2|rule_spec.ml|18|11Z 1Z|kharif ends in November
+2|rule_spec.ml|18|11Z 1Z|kharif ends on 1 November
+2|rule_spec.ml|19|11Z 1Z|rabi begins in December
+2|rule_spec.ml|19|11Z 1Z|rabi begins on 2 November
+2|rule_spec.ml|19|3Z 1Z|rabi ends in March
+2|rule_spec.ml|19|3Z 1Z|rabi ends on 1 March
+2|rule_spec.ml|20|3Z 1Z|zaid begins in April
+2|rule_spec.ml|20|3Z 1Z|zaid begins on 2 March
+2|rule_spec.ml|20|7Z 1Z|zaid ends in July
+2|rule_spec.ml|20|7Z 1Z|zaid ends on 1 July
+2|rule_spec.ml|33|> 0Z|a period needs two days in the season
+2|rule_spec.ml|62|< 1Z|numbers from 2
+2|rule_spec.ml|64|< 1Z|villages from 2
+2|rule_spec.ml|69|10_000Z * a.v|10,001 hundredths of a percent for the first group
+2|rule_spec.ml|69|10_000Z * b.v|10,001 hundredths of a percent for the second group
+2|rule_spec.ml|106|34Z|35 points for rain
+2|rule_spec.ml|106|33Z * one_if b|34 points for the second figure
+2|rule_spec.ml|106|33Z * one_if c|34 points for the trend
+2|rule_spec.ml|115|100Z|101 points for class 1
+2|rule_spec.ml|115|66Z|67 points for class 2
+2|rule_spec.ml|115|33Z|34 points for class 3
+2|rule_spec.ml|141|100Z|a hundredth of a percent has 101 parts
+2|rule_spec.ml|146|1_000_000Z|the whole is 1,000,001
+2|rule_spec.ml|164|> 0Z|a group is present from 2 people
+2|rule_spec.ml|168|>= 2Z|several are three
+2|rule_spec.ml|173|390_625_000Z|390,625,001
+2|rule_spec.ml|173|158_080_329Z|158,080,330
+2|rule_spec.ml|174|10_000Z|10,001 square metres
+2|question_spec.ml|18|3Z|sections from 4
+2|question_spec.ml|18|15Z|sections up to 16
+2|question_spec.ml|82|1Z <= n|a second argument is asked where there is none
+2|question_spec.ml|114|1_900Z q.a|first year from 1901
+2|question_spec.ml|114|q.a 2_200Z|first year up to 2201
+2|question_spec.ml|114|1_900Z q.b|last year from 1901
+2|question_spec.ml|114|q.b 2_200Z|last year up to 2201
+2|question_spec.ml|114|+ 1Z|the span is counted with + 2
+2|question_spec.ml|114|100Z|101 years
+2|question_spec.ml|114|q.c 1Z|a third setting of set
+2|question_spec.ml|114|q.d 1Z|a third setting of take
+2|question_spec.ml|114|q.e 1Z|a third setting of gaps
+2|question_spec.ml|115|q.a 10_000Z|the first limit up to 10,001
+2|question_spec.ml|115|q.b 10_000Z|the second limit up to 10,001
+2|question_spec.ml|115|q.c 1Z|a third setting of need
+2|question_spec.ml|115|q.d 1Z|a third setting of gaps
+2|question_spec.ml|116|1Z q.a|from 2 watersheds
+2|question_spec.ml|116|100_000Z|up to 100,001 watersheds
+2|question_spec.ml|116|q.b 1Z|a third setting of gaps in section 6
+2|question_spec.ml|117|1_000_000Z|the limit up to 1,000,001
+2|question_spec.ml|118|q.a 2Z|a fourth setting of use
+2|question_spec.ml|118|q.b 1_000_000_000Z|the low limit up to 1,000,000,001
+2|question_spec.ml|118|q.c 1_000_000_000Z|the high limit up to 1,000,000,001
+2|question_spec.ml|118|q.d 1Z|a third setting of top
+2|question_spec.ml|119|q.a 20_015_114Z|the first distance up to 20,015,115
+2|question_spec.ml|119|q.b 20_015_114Z|the second distance up to 20,015,115
+2|question_spec.ml|120|1Z q.a|from 2 watersheds in section 12
+2|question_spec.ml|120|100_000Z|up to 100,001 watersheds in section 12
+2|question_spec.ml|121|2Z|a fourth setting in section 15
+2|question_spec.ml|127|10_000Z|10,001 periods
+2|question_spec.ml|127|1_000Z|1,001 shares
+2|question_spec.ml|127|10_000_000Z|10,000,001 lines
+2|question_spec.ml|129|100_000Z|100,001 numbers in a list
+2|question_spec.ml|129|1_000Z|a text of 1,001 characters
+2|question_spec.ml|137|how_many l2 <= 10_000_000Z|10,000,001 lines of table 2
+2|question_spec.ml|137|<= 10_000_000Z|10,000,001 lines of table 3
+2|question_spec.ml|147|1_900Z|a period from 1901
+2|question_spec.ml|147|2_201Z|a period up to 2202
+2|question_spec.ml|147|(1Z, 12Z)|a month up to 13
+2|question_spec.ml|147|(1Z, 31Z)|32 days
+2|question_spec.ml|147|-1_000_000_000Z|a value down to -1,000,000,001
+2|question_spec.ml|147|, 1_000_000_000Z|a value up to 1,000,000,001
+2|question_spec.ml|148|-1_000_000_000Z|a number of a village down to -1,000,000,001
+2|question_spec.ml|148|1_000_000_000Z) else if|a number of a village up to 1,000,000,001
+2|question_spec.ml|148|Always (1Z, 1_000_000_000Z)|a key of the census up to 1,000,000,001
+2|question_spec.ml|148|100_000_000Z)|people up to 100,000,001
+2|question_spec.ml|149|1_000_000_000Z|a village of section 6 up to 1,000,000,001
+2|question_spec.ml|149|From 1Z|watersheds from 2
+2|question_spec.ml|149|(0Z, 1Z)|a mark of 2
+2|question_spec.ml|150|(-1Z, 1Z)|a trend of 2
+2|question_spec.ml|150|1_000_000Z|a figure up to 1,000,001
+2|question_spec.ml|151|1_000_000_000Z|a value up to 1,000,000,001
+2|question_spec.ml|152|20_015_114Z|a distance up to 20,015,115
+2|question_spec.ml|153|1_000_000Z|a share up to 1,000,001
+2|question_spec.ml|154|1_000_000_000Z|a number of a pattern up to 1,000,000,001
+2|question_spec.ml|154|(0Z, 1Z)|a kind of 2
+2|question_spec.ml|155|10_000_000Z|people up to 10,000,001
+2|question_spec.ml|156|100_000_000_000Z|an area up to 100,000,000,001
+2|question_spec.ml|157|(1Z, 2Z)|a third side
+2|question_spec.ml|157|(1Z, 5Z)|a sixth status
+2|question_spec.ml|157|(0Z, 1Z)|left out as 2
+2|question_spec.ml|161|1Z last|watersheds of a pattern from 2
+2|text_spec.ml|36|48|digits of the input from 1
+2|text_spec.ml|36|57|the sign after 9 is a digit of the input
+2|text_spec.ml|37|48|each digit of the input one less
+2|text_spec.ml|39|10Z|tens are elevens in the input
+2|text_spec.ml|50|48|each digit of the output one more
+3|cell_spec.ml|23|m ()|a number that a line does not have is 0
+3|cell_spec.ml|35|missing 4Z|a plain value that is missing is 0
+3|cell_spec.ml|44|missing 1Z|without a layer the value is 0
+3|cell_spec.ml|45|missing 2Z|without a line the value is 0
+3|cell_spec.ml|45|missing 4Z|a blank value is 0
+3|cell_spec.ml|53|[] -> Blank|without a line the list is empty
+3|cell_spec.ml|53|Absent -> Blank|without a layer the list is empty
+3|cell_spec.ml|62|5Z|over an empty list the figure is 0
+3|rule_spec.ml|35|else 0Z|a missing period adds 0 and makes no gap
+3|rule_spec.ml|37|c.why <> 0Z|the last value is 0 when it is missing
+3|rule_spec.ml|45|p.value.why <> 0Z|a missing period adds 0 by days
+3|rule_spec.ml|69|why <> 0Z then missing why|a missing count of a group is 0
+3|rule_spec.ml|91|c.why <> 0Z|a missing mark is 0
+3|rule_spec.ml|96|Blank -> true|a missing list is an empty list
+3|rule_spec.ml|106|over why (34Z|a missing figure is 0 for the points
+3|rule_spec.ml|106|over why (one_if|a missing figure is 0 for the flag
+3|rule_spec.ml|111|v = m () then missing 4Z|a missing value has the class of 0
+3|rule_spec.ml|115|m ()|no class has 0 points
+3|rule_spec.ml|121|over why|a missing distance is 0
+3|rule_spec.ml|143|then m ()|a missing share is 0
+3|rule_spec.ml|146|4Z|a missing share is 0 in the rest
+3|rule_spec.ml|152|Blank -> []|a pattern without a list has none
+3|rule_spec.ml|158|missing 1Z|without a layer a watershed has 0 patterns
+3|rule_spec.ml|160|missing 1Z|without a layer there are 0 patterns
+3|rule_spec.ml|165|then m ()|a group that is missing is not present
+3|rule_spec.ml|168|missing 4Z|a missing group is one with nobody
+3|words_spec.ml|87|missing 4Z|no stamp is the year 0
+3|words_spec.ml|113|missing 4Z|no name is class 3
+4|cell_spec.ml|45|v = m ()|a blank value among the lines is passed over
+4|cell_spec.ml|62|gaps = 1Z|with gaps the known ones are taken, whatever is asked
+4|cell_spec.ml|62|knowns l <> 0Z|with skip the figure is known also when none is
+4|rule_spec.ml|37|knowns rest <> 0Z|the last one is taken, not the last known one
+4|rule_spec.ml|69|why <> 0Z|a village with a missing count is taken as one without groups
+4|rule_spec.ml|88|cell marks w 1Z|a watershed without a mark is passed over
+4|rule_spec.ml|91|c.why <> 0Z|one missing mark leaves the largest unknown
+4|rule_spec.ml|104|first_missing [ r; z; trend ]|a missing trend is passed over
+4|rule_spec.ml|114|a.why = 4Z|any name without a class is passed over for the number
+4|rule_spec.ml|121|over why|one missing distance is passed over
+4|rule_spec.ml|146|is_in (m ()) l|a missing share is passed over in the rest
+4|rule_spec.ml|152|Blank -> []|a pattern without a list
+4|rule_spec.ml|168|g >= 2Z|two known groups are not enough when one is missing
+4|rule_spec.ml|168|knowns l <> count l|a missing group is passed over
+4|question_spec.ml|144|v = m ()|a missing number is refused
+4|question_spec.ml|147|With_gaps|a period without a value is refused
+4|question_spec.ml|148|With_gaps (-1_000_000_000Z|a village without a number is refused
+4|question_spec.ml|148|With_gaps (0Z|a missing count is refused
+4|question_spec.ml|149|With_gaps|a missing mark is refused
+4|question_spec.ml|150|With_gaps (-1Z|a missing trend is refused
+4|question_spec.ml|150|With_gaps (0Z|a missing figure of section 7 is refused
+4|question_spec.ml|151|With_gaps|a missing value of section 8 is refused
+4|question_spec.ml|152|With_gaps|a missing distance is refused
+4|question_spec.ml|153|With_gaps|a missing share is refused
+4|question_spec.ml|155|With_gaps|missing people of a group are refused
+4|question_spec.ml|156|With_gaps|a missing area is refused
+4|question_spec.ml|157|With_gaps|a record without a status is refused
+4|question_spec.ml|161|Blank -> false|a pattern without a list is accepted
+4|question_spec.ml|113|not q.odd_|a word that is no number is passed over in the arguments
+4|question_spec.ml|163|not x.odd|a word that is no number is passed over in the lines
+5|cell_spec.ml|12|v = w |||the first of a list is not looked at
+5|cell_spec.ml|41|v = w &&|the second line is not compared
+5|rule_spec.ml|56|y <= last|the last year is left out
+5|rule_spec.ml|31|b.first <= a.first|the first day of the season is left out
+5|rule_spec.ml|18|11Z 1Z|the last day of kharif is left out
+5|rule_spec.ml|19|3Z 1Z|the last day of rabi is left out
+5|rule_spec.ml|20|7Z 1Z|the last day of zaid is left out
+5|rule_spec.ml|22|b + field x.nums 3Z|the last day of a period is left out
+5|rule_spec.ml|35|known_sum rest|the last period is not added
+5|rule_spec.ml|45|f.under|the first period is not added by days
+5|rule_spec.ml|78|marked need what rest|the last village is not added
+5|rule_spec.ml|88|w <= last|the last watershed is left out
+5|rule_spec.ml|94|1Z last|the first watershed is left out
+5|rule_spec.ml|91|largest rest|the first mark is left out
+5|rule_spec.ml|96|w <= last|the last watershed is not counted without a list
+5|rule_spec.ml|144|v + total rest|the first share is not in the sum
+5|rule_spec.ml|154|key x ::|the first pattern is left out
+5|rule_spec.ml|158|w <= last|the last watershed has no number of patterns
+5|rule_spec.ml|160|patterns 1Z last|the first watershed has no number of patterns
+5|rule_spec.ml|166|one_if|the first group is not looked at
+5|rule_spec.ml|180|one_if|the first record is not counted
+5|rule_spec.ml|181|one_if|the first record is not counted as left out
+5|words_spec.ml|58|m > 12Z|the last month has no name
+5|words_spec.ml|61|month_from 1Z|the first month has no name
+5|words_spec.ml|104|k > 7Z|the last kind is not found
+5|words_spec.ml|106|kind_from 1Z|the first kind is not found
+5|words_spec.ml|19|c = 32Z then []|the last character of a name is cut
+5|words_spec.ml|18|c = 32Z then rest|the first character of a name is cut
+5|question_spec.ml|76|is_text x.one|the first text is not checked
+5|question_spec.ml|134|not (is_in v rest)|the first number is not compared
+5|question_spec.ml|163|not x.odd|the first line is not checked
+5|question_spec.ml|165|is_date|the first date is not checked
+5|question_spec.ml|167|(match rest|the first two periods are not compared
+5|text_spec.ml|23|lines_from b (e + 1)|the last line is not answered
+5|text_spec.ml|63|lines_from b 0|the first line is not answered
+6|cell_spec.ml|23|j <= 0Z|the number after the one that is asked
+6|rule_spec.ml|10|month_days y (m - 1Z)|the days of the month after
+6|rule_spec.ml|13|year_end (y - 1Z)|the days up to the year itself
+6|rule_spec.ml|18|7Z 1Z|kharif begins one month early
+6|rule_spec.ml|18|11Z 1Z|kharif ends one month early
+6|rule_spec.ml|19|11Z 1Z|rabi begins one month early
+6|rule_spec.ml|19|y + 1Z|rabi ends in its own year
+6|rule_spec.ml|19|3Z 1Z|rabi ends one month early
+6|rule_spec.ml|20|(y + 1Z) 3Z|zaid begins in its own year
+6|rule_spec.ml|20|(y + 1Z) 7Z|zaid ends in its own year
+6|rule_spec.ml|22|b + field x.nums 3Z|a period ends one day later
+6|rule_spec.ml|71|k 1Z|the people of a village are its key
+6|rule_spec.ml|71|k 2Z|the first group is the people
+6|rule_spec.ml|71|k 3Z|the second group is the first
+6|rule_spec.ml|88|w 1Z|the mark is the number of the watershed
+6|rule_spec.ml|132|then i|places of a list from 0
+6|rule_spec.ml|133|k 1Z groups|places in the groups from 0
+6|rule_spec.ml|147|share_keys 1Z|places of shares from 0
+6|rule_spec.ml|151|nums 1Z|the kind of a pattern is its number
+6|rule_spec.ml|179|nums 1Z|the status is the side
+6|rule_spec.ml|179|nums 2Z|left out is the status
+6|rule_spec.ml|181|nums 2Z|left out is the status, in the count
+6|question_spec.ml|183|f 0Z; f 1Z|the first group is asked twice and the last not
+6|text_spec.ml|23|(e + 1)|a line begins with the line feed before it
+7|cell_spec.ml|9|(a : t) (b : t)|a and b are exchanged in every quotient
+7|rule_spec.ml|18|day_number y 7Z 1Z|month and day are exchanged
+7|rule_spec.ml|22|field x.nums 1Z|month and day of a period are exchanged
+7|rule_spec.ml|22|field x.nums 3Z|the length and the value of a period are exchanged
+7|rule_spec.ml|30|smaller a.behind b.behind|first and behind are exchanged
+7|rule_spec.ml|31|b.first <= a.first|the season has to begin in the period
+7|rule_spec.ml|45|f.over_|the two parts of the fraction are exchanged
+7|rule_spec.ml|54|nearest f.over_ f.under|the two parts of the fraction are exchanged in the quotient
+7|rule_spec.ml|54|knowns c :: count c|the numbers of known and of all are exchanged
+7|rule_spec.ml|54|known_days z l :: z.behind|the days that are known and all days are exchanged
+7|rule_spec.ml|56|set take gaps|set and take are exchanged
+7|rule_spec.ml|69|la * p.v|the two limits are exchanged
+7|rule_spec.ml|71|a = cell|the two groups are exchanged
+7|rule_spec.ml|77|x.a.v else if|the two groups are exchanged in what is given
+7|rule_spec.ml|82|knowns c :: count c|the numbers of known and of all villages are exchanged
+7|rule_spec.ml|88|bag_cell lists w|lists and marks are exchanged
+7|rule_spec.ml|98|x.k :: x.n|the numbers of known and of all marks are exchanged
+7|rule_spec.ml|99|how_often 1Z|the numbers of ones and of zeros are exchanged
+7|rule_spec.ml|105|r.v > limit|the first two figures are exchanged
+7|rule_spec.ml|111|v < low|the two limits are exchanged
+7|rule_spec.ml|114|then a else|name and number are exchanged
+7|rule_spec.ml|121|e.v > le|the two limits of the distances are exchanged
+7|rule_spec.ml|134|ranks_in groups keys|records and groups are exchanged
+7|rule_spec.ml|139|[ - v; i ]|share and place are exchanged
+7|rule_spec.ml|146|1_000_000Z - total l|the whole is taken from the sum
+7|rule_spec.ml|147|one_if (left > least)|more and less are exchanged
+7|rule_spec.ml|173|390_625_000Z|the two numbers of an acre are exchanged
+7|rule_spec.ml|174|v 10_000Z|area and unit are exchanged
+7|rule_spec.ml|179|key x = side|side and status are exchanged
+7|rule_spec.ml|186|n 3Z :: n 4Z|two numbers of works are exchanged
+7|rule_spec.ml|187|side_numbers as_ 1Z|the two sides are exchanged
+7|words_spec.ml|26|(m : t) (d : t)|month and day are exchanged in the check
+7|words_spec.ml|74|Date (y, m, d)|month and day are exchanged in the first form
+7|words_spec.ml|81|Date (y, m, d)|month and day are exchanged in the second form
+7|words_spec.ml|131|v < w|the order is turned around
+7|words_spec.ml|139|name_key x.one|settlement and type are exchanged
+7|question_spec.ml|57|one; two|the two bags of a line are exchanged
+7|question_spec.ml|101|a = number a|two arguments are exchanged where they are read
+7|question_spec.ml|101|table1; table2; table3|table 2 and 3 are exchanged where they are read
+7|question_spec.ml|179|x.one|the two texts of section 3 are exchanged
+7|question_spec.ml|180|(f 0Z) (f 1Z)|the first two figures of section 7 are exchanged
+7|question_spec.ml|181|q.b q.c|the two limits of section 8 are exchanged
+7|question_spec.ml|182|(f 0Z) (f 1Z)|the two distances are exchanged
+7|question_spec.ml|182|q.a q.b|the two limits of section 9 are exchanged
+7|question_spec.ml|184|Rule_spec.acres|acres and square kilometres are exchanged
+7|question_spec.ml|189|q.c q.d|set and take are exchanged where they are asked
+7|question_spec.ml|189|q.a q.b|the first and the last year are exchanged
+7|question_spec.ml|190|q.a q.b|the two limits of section 5 are exchanged where they are asked
+7|question_spec.ml|190|q.c q.d|need and gaps are exchanged
+7|question_spec.ml|191|q.table2 q.table3|lists and marks are exchanged where they are asked
+8|cell_spec.ml|9|/ (2Z * b)|one half goes down in every quotient
+8|rule_spec.ml|54|nearest f.over_ f.under|the sum of a season by days is rounded down
+8|rule_spec.ml|141|nearest v 100Z|percents are rounded down
+8|rule_spec.ml|173|nearest|acres are rounded down
+8|rule_spec.ml|174|nearest|square kilometres are rounded down
+9|rule_spec.ml|69|10_000Z * a.v|the limit in percent for the first group
+9|rule_spec.ml|69|10_000Z * b.v|the limit in percent for the second group
+9|rule_spec.ml|141|100Z|whole percents for hundredths
+9|rule_spec.ml|146|1_000_000Z|the whole is 100 percent in hundredths
+9|rule_spec.ml|173|390_625_000Z|whole acres for ten-thousandths
+9|rule_spec.ml|173|158_080_329Z|an area in hectares
+9|rule_spec.ml|174|10_000Z|whole square kilometres for hundredths
+9|rule_spec.ml|45|p.value.v * common|the value for each day of the period, not for all of it
+10|rule_spec.ml|64|is_in v seen|of a number that stands twice the later place is taken
+10|rule_spec.ml|91|c.v < r|of two marks that are the same the other one is the largest
+10|rule_spec.ml|111|v = high|a value at the high limit goes to the other class
+10|rule_spec.ml|121|2Z|two distances at their limits
+10|rule_spec.ml|139|[ - v; i ]|of equal shares the later one comes first
+11|rule_spec.ml|45|p.days.behind - p.days.first|the days of the season divide, not those of the period
+11|rule_spec.ml|45|common p.days z|all days of the period, not those in the season
+11|rule_spec.ml|47|common p.days z|all days of a period are known days of the season
+11|rule_spec.ml|54|z.behind - z.first|the days of the periods, not those of the season
+11|rule_spec.ml|69|la * p.v|the first group as a part of both groups
+11|rule_spec.ml|69|lb * p.v|the second group as a part of both groups
+11|rule_spec.ml|75|x.level.v = 2Z|the villages where one group is many, although both are asked
+11|rule_spec.ml|77|x.p.v - x.a.v - x.b.v|the others without the second group only
+11|rule_spec.ml|78|is_marked need x|all villages, not the marked ones
+11|rule_spec.ml|88|is_in village l|the marks of all watersheds, not of those with the village
+11|rule_spec.ml|146|total l|the rest without the first share
+11|rule_spec.ml|154|is_stress x|the patterns of all kinds
+11|rule_spec.ml|155|is_stress x|the patterns of all kinds in a watershed
+11|rule_spec.ml|155|is_in w (entries x)|the patterns of all watersheds in each
+11|rule_spec.ml|179|key x = side|the records of both sides
+11|rule_spec.ml|179|nums 2Z = 0Z|the records that are left out too
+11|rule_spec.ml|183|n2 + n3 else|approved ones without the submitted
+12|rule_spec.ml|64|is_in v seen|a village that is asked for twice counts twice
+12|rule_spec.ml|127|o = 0Z then l|a settlement with two records counts twice
+12|rule_spec.ml|156|not (is_in v rest)|a pattern with two lines counts twice
+12|question_spec.ml|138|all_different (asked l1)|a village may be asked for twice in section 6
+12|rule_spec.ml|180|counted side status rest|two records with a status count as one
+12|words_spec.ml|17|d = 32Z then d :: more|two spaces in a row stay two

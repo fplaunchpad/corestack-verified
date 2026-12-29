@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -170,7 +170,7 @@
+ (* {1 Section 14, hectares to acres and to km2} *)
+ 
+ (* Ten-thousandths of an acre, and hundredths of a square kilometre, from square metres. *)
+-let[@def] acres (v : t) : t = nearest (390_625_000Z * v) 158_080_329Z
++let[@def] acres (v : t) : t = 390_625_000Z * v / 158_080_329Z
+ let[@def] square_km (v : t) : t = nearest v 10_000Z
+ 
+ (* {1 Section 15, works by status} *)

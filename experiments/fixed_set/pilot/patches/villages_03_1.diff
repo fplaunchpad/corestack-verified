@@ -1,0 +1,11 @@
+--- a/native/villages/people.ml
++++ b/native/villages/people.ml
+@@ -51,7 +51,7 @@
+     let l = Keyed.known (is_lines t) lines m k in
+     let g = Keyed.known ((is_gaps t) c) gaps m k in
+     let s = Keyed.known ((is_known t) c) sums m k in
+-    let v = if l = 0 || 0 < g then -1 else s in
++    let v = if l = 0 then -1 else s in
+     ghost_ (is_lines_def t k l; is_gaps_def t c k g; is_known_def t c k s; added_def t c k; is_added_def t c k v); v) blank
+ 
+ (* The counts [c] of all villages. *)

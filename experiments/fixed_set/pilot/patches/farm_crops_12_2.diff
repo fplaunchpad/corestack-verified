@@ -1,0 +1,22 @@
+--- a/native/farm_crops/crop_spec.ml
++++ b/native/farm_crops/crop_spec.ml
+@@ -43,7 +43,7 @@
+   match l with
+   | [] -> 0Z
+   | None :: rest -> with_more rest
+-  | Some a :: rest -> with_more rest + (match entry_of a.key rest 1Z with None -> 0Z | Some e -> if e.many = 1Z then 1Z else 0Z)
++  | Some a :: rest -> with_more rest + (match entry_of a.key rest 1Z with None -> 0Z | Some e -> if e.many = 1Z then 2Z else 0Z)
+ let[@def] rec without_number (cut : bool) (drop : bool) (l : shape list) : t =
+   match l with [] -> 0Z | r :: rest -> without_number cut drop rest + (if drop && r.farm = 0Z && not (cut && r.inside = 0Z) then 1Z else 0Z)
+ 
+--- a/native/farm_crops/picks.ml
++++ b/native/farm_crops/picks.ml
+@@ -72,7 +72,7 @@
+   | Some a :: rest ->
+     let r = fill_all rest (i + 1Z) in
+     ghost_ (fill_is a.key rest (i + 1Z); many_same a.key rest (i + 1Z) 1Z);
+-    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 1Z else 0Z) }
++    { tree = put i a 0Z (no_key ()) r.tree; twice = r.twice + (match find a.key r.tree with None -> 0Z | Some e -> if e.many = 1Z then 2Z else 0Z) }
+ let rec (all_marks @ total) (whole : {l : item option list | all_fit l}) (t : {t_ : tree | t_ === fill whole 1Z}) (l : item option list) (i : t) (more : t list) : {r : t list | r === before (marks whole l i) more} =
+   ghost_ (marks_def whole l i; before_def (marks whole l i) more);
+   match l with

@@ -1,0 +1,23 @@
+--- a/native/indices/indices_green.ml
++++ b/native/indices/indices_green.ml
+@@ -175,9 +175,9 @@
+           low_def r x p (n + 1); high_def r x p (n + 1); years_def r x p (n + 1);
+           fine_def c; fine_def v.#any; fine_def b);
+   let counted = b <> -1_000_000 && (r.cloudy_years || c <> -1_000_000) in
+-  let least = min_of s.least (if counted then b else 1_000_000) in
++  let least = min_of s.least (if counted then b else -1_000_000) in
+   let most = max_of s.most (if counted then b else -1_000_000) in
+-  ghost_ (smaller_def s.least (if counted then b else 1_000_000); larger_def s.most (if counted then b else -1_000_000));
++  ghost_ (smaller_def s.least (if counted then b else -1_000_000); larger_def s.most (if counted then b else -1_000_000));
+   let s : span = { least; most; n = (if counted then s.n + 1 else s.n); last = b } in
+   ghost_ (good_span_def r x p (n + 1) s);
+   if n = r.season then s else range_of r x p (n + 1) s
+@@ -189,7 +189,7 @@
+   ghost_ (low_def r x p 0; high_def r x p 0; years_def r x p 0; good_span_def r x p 0 s0);
+   let s = range_of r x p 0 s0 in
+   ghost_ (good_span_def r x p (r.season + 1) s; fine_def s.last; condition_def r x p);
+-  if s.last <> -1_000_000 && r.least <= s.n && s.least < s.most then begin
++  if s.last <> -1_000_000 && s.least <> -1_000_000 && r.least <= s.n && s.least < s.most then begin
+     let b = s.most - s.least in
+     let v = s.last - s.least in
+     ghost_ (smaller_def b v; larger_def 0 (smaller b v));

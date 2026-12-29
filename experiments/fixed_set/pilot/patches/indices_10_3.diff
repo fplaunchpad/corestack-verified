@@ -1,0 +1,22 @@
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -265,7 +265,7 @@
+   if 0 < n then
+     let a : int = fewest x first cells s (n - 1) in
+     let b : int = fallen x first cells 4 s (n - 1) in
+-    if b <= 0 then a else if a = 0 || b < a then b else a
++    if b <= 0 then a else if a = 0 || b <= a then b else a
+   else 0
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -179,7 +179,7 @@
+     ghost_ (is_record_def x first cells s (n - 1) q);
+     let r : record = {
+       wet = (if 0 < b then q.wet + 1 else q.wet); most = max_of q.most b;
+-      fewest = (if b <= 0 then q.fewest else if q.fewest = 0 || b < q.fewest then b else q.fewest);
++      fewest = (if b <= 0 then q.fewest else if q.fewest = 0 || b <= q.fewest then b else q.fewest);
+       all = join q.all b } in
+     ghost_ (is_record_def x first cells s n r); r
+   end

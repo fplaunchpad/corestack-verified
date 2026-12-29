@@ -1,0 +1,34 @@
+--- a/native/gamma/handover.ml
++++ b/native/gamma/handover.ml
+@@ -10,7 +10,7 @@
+ 
+ (* The rain of the window from week [s] in the first [n] years, the last year first. *)
+ let[@def] rec totals (x : images) (first : int) (cells : int iarray) (s : int) (n : int) : int list =
+-  if 0 < n then fallen x first cells 4 s (n - 1) :: totals x first cells s (n - 1) else []
++  if 0 < n then fallen x first cells 4 (if s < 49 then s + 1 else s) (n - 1) :: totals x first cells s (n - 1) else []
+ [@@decreases let n : int = n in if 0 < n then n else 0]
+ 
+ (* The years one by one: number [k] of the list is the rain of the days of week [s] to week [s] + 3 in
+@@ -23,11 +23,11 @@
+ let rec (years_are @ total) (x : images) (first : int) (cells : int iarray) (s : int) (n : {n : int | 0 <= n
+   && n <= 200}) (k : {k : int | 0 <= k && k <= n}) :
+     {u : unit | number (totals x first cells s n) k = (if k = n then -1 else rain_of_days x cells (n - 1 - k) (first + n - 1 -
+-      k) s)
++      k) (if s < 49 then s + 1 else s))
+       && length (totals x first cells s n) = Bigint.of_int n} =
+   totals_def x first cells s n; number_def (totals x first cells s n) k; length_def (totals x first cells s n);
+   if n = 0 then () else begin
+-    fallen_def x first cells 4 s (n - 1); rain_of_days_def x cells (n - 1) (first + n - 1) s;
++    let late = if s < 49 then s + 1 else s in fallen_def x first cells 4 late (n - 1); rain_of_days_def x cells (n - 1) (first + n - 1) late;
+     if k = 0 then years_are x first cells s (n - 1) 0 else years_are x first cells s (n - 1) (k - 1)
+   end
+ [@@decreases let n : int = n in n]
+@@ -97,7 +97,7 @@
+ let rec (totals_of @ total) (x : images) (first : int) (cells : cropland) (s : {w : int | 1 <= w && w <= 49}) (n : season) :
+     {p : int list | p === totals x first cells s n} =
+   ghost_ (totals_def x first cells s n);
+-  if n = 0 then [] else fallen_of x first cells 4 s (n - 1) :: totals_of x first cells s (n - 1)
++  if n = 0 then [] else fallen_of x first cells 4 (if s < 49 then s + 1 else s) (n - 1) :: totals_of x first cells s (n - 1)
+ [@@decreases let n : int = n in n]
+ 
+ (* What a window says when nothing is known of G holds for any bounds. *)

@@ -1,0 +1,63 @@
+folder,in_list,reason
+areas,yes,
+balance,yes,
+change,yes,
+class_areas,yes,
+completions,yes,
+cropland,yes,
+crops,yes,
+deforestation,yes,
+drought,yes,
+drought_layers,yes,
+dry_weeks,yes,
+farm_crops,yes,
+farm_water,yes,
+fixture,no,test data without a proof
+forest_maps,yes,
+gamma,yes,
+grids,yes,
+ground,yes,
+hazards,yes,
+image_areas,yes,
+image_fits,no,second review is not done
+image_labels,no,second review is not finished: its repairs are not in the commit
+image_scores,no,second review is not done
+image_values,yes,
+images,yes,
+indicators,yes,
+indices,yes,
+join,no,joins the programs of other folders and has their definitions
+judged,yes,
+land_cover_years,yes,
+landforms,yes,
+lean,no,a translator to Lean and not a proof of a calculation
+library,no,a library of parts for other folders
+near,yes,
+onset,yes,
+outline,yes,
+overlaps,yes,
+places,yes,
+recharge,yes,
+regrid,yes,
+report_indicators,yes,
+runoff,yes,
+shapes,yes,
+sites,yes,
+source,no,a group of folders that join the programs of others from the files on (as whole and join do)
+suitability,yes,
+terrain,yes,
+trees,yes,
+vendor,no,code of others without a proof
+village_indicators,yes,
+village_records,yes,
+village_texts,yes,
+villages,yes,
+voxlean,no,a helper that passes contracts to Lean
+wasm,no,a helper that compiles to WebAssembly
+water,yes,
+water_use,yes,
+watershed_texts,no,second review is not finished: its repairs are not in the commit
+web,no,a page in the browser without a proof
+wells,yes,
+whole,no,joins the programs of other folders and has their definitions
+zones,yes,

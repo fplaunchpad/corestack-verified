@@ -1,0 +1,22 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -20,7 +20,7 @@
+ 
+ let[@def] rec count (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (count rest) (if 0 < v then 1Z else 0Z)
+ 
+-let[@def] rec total (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (total rest) (if 0 < v then Bigint.of_int v
++let[@def] rec total (p : int list) = match p with [] -> 0Z | v :: rest -> Bigint.add (total rest) (if 0 < v then Bigint.mul 2Z (Bigint.of_int v)
+   else 0Z)
+ 
+ let[@def] rec tops (p : int list) (s : Bigint.t) =
+--- a/native/gamma/lean/Answer.lean
++++ b/native/gamma/lean/Answer.lean
+@@ -37,7 +37,7 @@
+   above : Chain
+ 
+ def count (p : ℕ → ℤ) : ℕ → ℤ | 0 => 0 | n + 1 => count p n + if 0 < p n then 1 else 0
+-def total (p : ℕ → ℤ) : ℕ → ℤ | 0 => 0 | n + 1 => total p n + if 0 < p n then p n else 0
++def total (p : ℕ → ℤ) : ℕ → ℤ | 0 => 0 | n + 1 => total p n + if 0 < p n then 2 * p n else 0
+ def tops (p : ℕ → ℤ) (s : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => tops p s n * if 0 < p n then s else 1
+ def bottoms (p : ℕ → ℤ) (w : ℤ) : ℕ → ℤ | 0 => 1 | n + 1 => bottoms p w n * if 0 < p n then w * p n else 1
+ def doubled (m : ℤ) : ℕ → ℤ | 0 => m | k + 1 => 2 * doubled m k

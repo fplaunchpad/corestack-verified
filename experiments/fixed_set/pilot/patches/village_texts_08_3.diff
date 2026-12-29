@@ -1,0 +1,64 @@
+--- a/native/village_texts/heart_laws.ml
++++ b/native/village_texts/heart_laws.ml
+@@ -160,7 +160,7 @@
+ let (mixture_honest @ total) (l : figure list) : {u : unit | let f = mixture l in honest f && (if present l >= 2Z then f.why = 0Z && f.v = 2Z else if knowns l < count l then f.why = 4Z else if present l = 1Z then f.why = 0Z && f.v = 1Z else f.why = 5Z)} =
+   mixture_def l; present_up l; count_up l; known_def 2Z; known_def 1Z; missing_def 4Z; missing_def 5Z; honest_def (mixture l)
+ let (areas_honest @ total) (v : {v : t | v = m () || 0Z <= v}) : {u : unit | let a = plain v in let f = over a.why (acres a.v) in let g = over a.why (square_km a.v) in honest f && honest g && f.why = (if v = m () then 4Z else 0Z) && g.why = f.why} =
+-  plain_is v; acres_def v; square_km_def v; if v = m () then begin over_honest 4Z (acres v); over_honest 4Z (square_km v) end else begin nearest_up (390_625_000Z * v) 158_080_329Z; nearest_up v 10_000Z; over_honest 0Z (acres v); over_honest 0Z (square_km v) end
++  plain_is v; acres_def v; square_km_def v; if v = m () then begin over_honest 4Z (acres v); over_honest 4Z (square_km v) end else begin nearest_up v 10_000Z; over_honest 0Z (acres v); over_honest 0Z (square_km v) end
+ 
+ (* {1 Section 11} *)
+ 
+--- a/native/village_texts/line_laws.ml
++++ b/native/village_texts/line_laws.ml
+@@ -48,12 +48,12 @@
+   figure_told a o m r1 m.why (if present all >= 2Z then 2Z else 1Z); one_told a (o + 2Z) (presence c1) r2; one_told a (o + 3Z) (presence c2) r3; one_told a (o + 4Z) (presence c3) r4; one_told a (o + 5Z) (presence c4) rest
+ 
+ (* The factor in lowest terms, and the yards and metres that it is made of. *)
+-let (acre_is @ total) (v : t) (r : {r : t | is_nearest (390_625_000Z * v) 158_080_329Z r}) : {u : unit | is_nearest (v * 1_000_000_000_000Z) (4_840Z * 9_144Z * 9_144Z) r} =
+-  is_nearest_def (390_625_000Z * v) 158_080_329Z r; is_nearest_def (v * 1_000_000_000_000Z) (4_840Z * 9_144Z * 9_144Z) r
++let (acre_is @ total) (v : t) (r : {r : t | r = 390_625_000Z * v / 158_080_329Z}) : {u : unit | let q = 4_840Z * 9_144Z * 9_144Z in r * q <= v * 1_000_000_000_000Z && v * 1_000_000_000_000Z < r * q + q} =
++  ()
+ let (area_told @ total) (l : word list) (p : t) (v : {v : t | v = number_at l p}) (a : t list) (o : t) (rest : {r : t list | let f = plain v in is_tail a o (put (over f.why (acres f.v)) (put (over f.why (square_km f.v)) r))}) :
+     {u : unit | area_says l p a o && is_tail a (o + 4Z) rest} =
+-  blank_is l p v; area_says_def l p a o; let why = blank_at l p in let e = acres v in let k = square_km v in acres_def v; square_km_def v; nearest_is (390_625_000Z * v) 158_080_329Z; nearest_is v 10_000Z; acre_is v e; over_is why e; over_is why k;
+-  let last = put (over why k) rest in quotient_told a o (over why e) last why (v * 1_000_000_000_000Z) (4_840Z * 9_144Z * 9_144Z); quotient_told a (o + 2Z) (over why k) rest why v 10_000Z
++  blank_is l p v; area_says_def l p a o; let why = blank_at l p in let e = acres v in let k = square_km v in acres_def v; square_km_def v; nearest_is v 10_000Z; acre_is v e; over_is why e; over_is why k;
++  let last = put (over why k) rest in figure_told a o (over why e) last why e; is_figure_def a o why e; quotient_told a (o + 2Z) (over why k) rest why v 10_000Z
+ let (work_told @ total) (l : word list) (p : t) (s : {b : bag | bag_stands l p b}) (k : {b : bag | bag_stands l (behind_bag l p) b}) (a : t list) (o : t) (rest : {r : t list | is_tail a o (put (Words_spec.year_of s) (Words_spec.kind_of k :: r))}) :
+     {u : unit | work_says l p a o && is_tail a (o + 3Z) rest} =
+   Stamp_laws.stamp_is l p s; Stamp_laws.kind_is l (behind_bag l p) k 1Z; Words_spec.kind_of_def k; work_says_def l p a o; let f = Words_spec.year_of s in let n = Words_spec.kind_of k in
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -42,7 +42,8 @@
+ 
+ (* [14]: an area. An acre is 4,840 square yards of 0.9144 m: the area is out * 4,840 * 9,144 * 9,144 / 10,000 / 100,000,000 m2, and also out * 10,000 m2. *)
+ let[@def] area_says (l : t option list) (p : t) (a : t list) (o : t) : bool =
+-  is_quotient a o (blank_at l p) (number_at l p * 1_000_000_000_000Z) (4_840Z * 9_144Z * 9_144Z) && is_quotient a (o + 2Z) (blank_at l p) (number_at l p) 10_000Z
++  out a (o + 1Z) = blank_at l p
++  && (let q = 4_840Z * 9_144Z * 9_144Z in let r = out a o in if blank_at l p = 0Z then r * q <= number_at l p * 1_000_000_000_000Z && number_at l p * 1_000_000_000_000Z < r * q + q else r = gone ()) && is_quotient a (o + 2Z) (blank_at l p) (number_at l p) 10_000Z
+ 
+ (* [3]: a stamp and a kind. The year, its reason and the kind. *)
+ let[@def] work_says (l : t option list) (p : t) (a : t list) (o : t) : bool = is_figure a o (why_year l p) (stamp_day l p).year && out a (o + 2Z) = work_kind l (behind_bag l p) 1Z
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -170,7 +170,7 @@
+ (* {1 Section 14, hectares to acres and to km2} *)
+ 
+ (* Ten-thousandths of an acre, and hundredths of a square kilometre, from square metres. *)
+-let[@def] acres (v : t) : t = nearest (390_625_000Z * v) 158_080_329Z
++let[@def] acres (v : t) : t = 390_625_000Z * v / 158_080_329Z
+ let[@def] square_km (v : t) : t = nearest v 10_000Z
+ 
+ (* {1 Section 15, works by status} *)
+--- a/native/village_texts/unique_laws.ml
++++ b/native/village_texts/unique_laws.ml
+@@ -55,7 +55,7 @@
+     let several = (one && (two || three || four)) || (two && (three || four)) || (three && four) in
+     let blank = number_at l p = gone () || number_at l (p + 1Z) = gone () || number_at l (p + 2Z) = gone () || number_at l (p + 3Z) = gone () in
+     one_figure a b o (if several then 0Z else if blank then 4Z else if one || two || three || four then 0Z else 5Z) (if several then 2Z else 1Z); longer a b 0Z (o + 2Z); longer a b 0Z (o + 3Z); longer a b 0Z (o + 4Z); longer a b 0Z (o + 5Z) end
+-  else begin area_says_def l p a o; area_says_def l p b o; one_quotient a b o (blank_at l p) (number_at l p * 1_000_000_000_000Z) (4_840Z * 9_144Z * 9_144Z); one_quotient a b (o + 2Z) (blank_at l p) (number_at l p) 10_000Z end
++  else begin area_says_def l p a o; area_says_def l p b o; longer a b 0Z o; longer a b 0Z (o + 1Z); one_quotient a b (o + 2Z) (blank_at l p) (number_at l p) 10_000Z end
+ let rec (one_lines @ total) (l : {l : t option list | by_lines l}) (p : t) (m : t) (a : t list) (b : t list) (o : {o : t | 0Z <= o && same_from a b 0Z o && lines_say l p m a o && lines_say l p m b o}) : {u : unit | a === b} =
+   let k = number_at l 0Z in lines_say_def l p m a o; lines_say_def l p m b o; wide_def k; if m <= 0Z then same_list a b else begin one_line l p a b o; one_lines l (behind_line l p (numbers_in k 1Z) (bags_in k 1Z)) (m - 1Z) a b (o + wide k) end
+ [@@decreases if m < 0Z then 0Z else m]

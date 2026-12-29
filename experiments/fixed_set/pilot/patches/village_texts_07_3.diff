@@ -1,0 +1,88 @@
+--- a/native/village_texts/plain_answers.ml
++++ b/native/village_texts/plain_answers.ml
+@@ -86,13 +86,22 @@
+   else v
+ let[@def] rec added (l : t option list) (y : t) (s : t) (what : t) (p : t) (m : t) : t = if m <= 0Z then 0Z else added l y s what (p + 5Z) (m - 1Z) + adds l y s what p
+ [@@decreases if m < 0Z then 0Z else m]
++(* The sum by days as a fraction: the number above the line and the one below. *)
++let[@def] rec sum_below (l : t option list) (y : t) (s : t) (p : t) (m : t) : t =
++  if m <= 0Z then 1Z else if is_place l y s p && number_at l (p + 4Z) <> gone () then sum_below l y s (p + 5Z) (m - 1Z) * number_at l (p + 3Z) else sum_below l y s (p + 5Z) (m - 1Z)
++[@@decreases if m < 0Z then 0Z else m]
++let[@def] rec sum_above (l : t option list) (y : t) (s : t) (p : t) (m : t) : t =
++  if m <= 0Z then 0Z
++  else if is_place l y s p && number_at l (p + 4Z) <> gone () then sum_below l y s (p + 5Z) (m - 1Z) * number_at l (p + 3Z) + number_at l (p + 4Z) * days_of l y s p * sum_above l y s (p + 5Z) (m - 1Z)
++  else sum_above l y s (p + 5Z) (m - 1Z)
++[@@decreases if m < 0Z then 0Z else m]
+ (* The known value of the last place that has one, [v] when none of the [m] periods from place [p] on has. *)
+ let[@def] rec last_value (l : t option list) (y : t) (s : t) (p : t) (m : t) (v : t) : t =
+   if m <= 0Z then v else last_value l y s (p + 5Z) (m - 1Z) (if is_place l y s p && number_at l (p + 4Z) <> gone () then number_at l (p + 4Z) else v)
+ [@@decreases if m < 0Z then 0Z else m]
+ let[@def] season_says (l : t option list) (y : t) (s : t) (a : t list) (o : t) : bool =
+   let m = number_at l 7Z in let sum (what : t) = added l y s what 8Z m in let reason = why_gaps (number_at l 5Z) (sum 1Z) (sum 2Z) 4Z in
+-  (if number_at l 4Z = 1Z then is_figure a o reason (last_value l y s 8Z m 0Z) else is_quotient a o reason (sum 3Z) (if shares_out l then common_length () else 1Z))
++  (if number_at l 4Z = 1Z then is_figure a o reason (last_value l y s 8Z m 0Z) else if shares_out l then is_quotient a o reason (sum_above l y s 8Z m) (sum_below l y s 8Z m) else is_quotient a o reason (sum 3Z) 1Z)
+   && out a (o + 2Z) = sum 2Z && out a (o + 3Z) = sum 1Z && out a (o + 4Z) = sum 4Z && out a (o + 5Z) = season_days y s
+ let[@def] rec seasons_say (l : t option list) (y : t) (s : t) (a : t list) (o : t) : bool =
+   if number_at l 2Z < y then size a = o else season_says l y s a o && (if s = 2Z then seasons_say l (y + 1Z) 0Z a (o + 6Z) else 0Z <= s && s < 2Z && seasons_say l y (s + 1Z) a (o + 6Z))
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -42,7 +42,7 @@
+   | [] -> { over_ = 0Z; under = 1Z }
+   | p :: rest ->
+     let f = by_days_sum z rest in
+-    if p.value.why <> 0Z then f else begin let n = p.days.behind - p.days.first in { over_ = f.over_ * n + p.value.v * common p.days z * f.under; under = f.under * n } end
++    if p.value.why <> 0Z then f else begin let n = p.days.behind - p.days.first in { over_ = f.under * n + p.value.v * common p.days z * f.over_; under = f.under * n } end
+ (* The days of the season in a period with a known value. *)
+ let[@def] rec known_days (z : span) (l : period list) : t = match l with [] -> 0Z | p :: rest -> (if p.value.why = 0Z then common p.days z else 0Z) + known_days z rest
+ 
+--- a/native/village_texts/season_laws.ml
++++ b/native/village_texts/season_laws.ml
+@@ -78,20 +78,20 @@
+     (g : {g : fraction | g.over_ = f.over_ * n + v * days * f.under && g.under = f.under * n}) (e : {e : t | e = d + v * (days * (common_length () / n))}) : {u : unit | 0Z < g.under && g.over_ * common_length () = e * g.under} =
+   divides n; positive f.under n; cross f.over_ f.under d (common_length ()) n (common_length () / n) v days
+ let rec (shares_told @ total) (l : word list) (w : {w : which | is_which l w && w.by_days}) (p : t) (xs : {xs : line list | lines_stand l p 5Z 0Z xs && are_right xs}) :
+-    {u : unit | let z = season w.y w.s in let f = by_days_sum z (places true z (periods xs)) in 0Z < f.under && f.over_ * common_length () = added l w.y w.s 3Z p (how_many xs) * f.under} =
++    {u : unit | let z = season w.y w.s in let f = by_days_sum z (places true z (periods xs)) in 0Z < f.under && f.over_ = sum_above l w.y w.s p (how_many xs) && f.under = sum_below l w.y w.s p (how_many xs)} =
+   let y = w.y in let s = w.s in let z = season y s in
+   first_line l p 5Z 0Z xs; are_right_def xs;
+   match xs with
+-  | [] -> periods_def xs; places_def true z []; by_days_sum_def z []; added_def l y s 3Z p 0Z
++  | [] -> periods_def xs; places_def true z []; by_days_sum_def z []; sum_above_def l y s p 0Z; sum_below_def l y s p 0Z
+   | x :: r ->
+     one_place l w p x; period_is l p x; shares_told l w (p + 5Z) r; let ps = periods xs in let q = places true z ps in let f = by_days_sum z (places true z (periods r)) in let g = by_days_sum z q in
+-    let d = added l y s 3Z (p + 5Z) (how_many r) in let e = added l y s 3Z p (how_many xs) in
++    sum_above_def l y s p (how_many xs); sum_below_def l y s p (how_many xs);
+     let n = number_at l (p + 3Z) in let v = number_at l (p + 4Z) in let days = days_of l y s p in
+     if not (is_place l y s p) || v = gone () then begin
+-      let _ : {u : unit | g === f && e = d} = periods_def xs; places_def true z ps; by_days_sum_def z q; added_def l y s 3Z p (how_many xs); adds_def l y s 3Z p in () end
++      let _ : {u : unit | g === f} = periods_def xs; places_def true z ps; by_days_sum_def z q in () end
+     else begin
+-      let _ : {u : unit | g.over_ = f.over_ * n + v * days * f.under && g.under = f.under * n && e = d + v * (days * (common_length () / n))} = periods_def xs; places_def true z ps; by_days_sum_def z q; added_def l y s 3Z p (how_many xs); adds_def l y s 3Z p in
+-      one_more f d n v days g e end
++      let _ : {u : unit | g.over_ = f.under * n + v * days * f.over_ && g.under = f.under * n} = periods_def xs; places_def true z ps; by_days_sum_def z q in
++      positive f.under n end
+ 
+ (* {1 The figures} *)
+ 
+@@ -103,8 +103,8 @@
+   let r4 = z.behind - z.first :: rest in let r3 = known_days z ps :: r4 in let r2 = count c :: r3 in let r1 = knowns c :: r2 in let sum = added l y s 3Z 8Z m in
+   (if take = 1Z then begin last_told l w 8Z xs 0Z; figure_told a o (over why v) r1 why (last_value l y s 8Z m 0Z) end
+    else begin
+-     let q = if by_days then common_length () else 1Z in common_length_def ();
+-     (if by_days then begin shares_told l w 8Z xs; nearest_is f.over_ f.under; nearest_same f.over_ f.under sum q v end else is_nearest_def sum 1Z v); quotient_told a o (over why v) r1 why sum q end);
++     if by_days then begin shares_told l w 8Z xs; nearest_is f.over_ f.under; quotient_told a o (over why v) r1 why f.over_ f.under end
++     else begin is_nearest_def sum 1Z v; quotient_told a o (over why v) r1 why sum 1Z end end);
+   one_told a (o + 2Z) (knowns c) r2; one_told a (o + 3Z) (count c) r3; one_told a (o + 4Z) (known_days z ps) r4; one_told a (o + 5Z) (z.behind - z.first) rest; Calendar_laws.season_long y s
+ let rec (seasons_told @ total) (l : word list) (y : t) (xs : {xs : line list | lines_stand l 8Z 5Z 0Z xs && are_right xs && number_at l 7Z = how_many xs && 0Z <= number_at l 3Z && number_at l 3Z <= 1Z && 0Z <= number_at l 4Z && number_at l 4Z <= 1Z})
+     (a : t list) (o : {o : t | is_tail a o (seasons (number_at l 3Z) (number_at l 4Z) (number_at l 5Z) (periods xs) y (number_at l 2Z))}) : {u : unit | seasons_say l y 0Z a o} =
+--- a/native/village_texts/unique_laws.ml
++++ b/native/village_texts/unique_laws.ml
+@@ -62,7 +62,7 @@
+ 
+ let (one_season @ total) (l : t option list) (y : t) (s : t) (a : t list) (b : t list) (o : {o : t | 0Z <= o && same_from a b 0Z o && season_says l y s a o && season_says l y s b o}) : {u : unit | same_from a b 0Z (o + 6Z)} =
+   season_says_def l y s a o; season_says_def l y s b o; let m = number_at l 7Z in let reason = why_gaps (number_at l 5Z) (added l y s 1Z 8Z m) (added l y s 2Z 8Z m) 4Z in common_length_def ();
+-  (if number_at l 4Z = 1Z then one_figure a b o reason (last_value l y s 8Z m 0Z) else one_quotient a b o reason (added l y s 3Z 8Z m) (if shares_out l then common_length () else 1Z));
++  (if number_at l 4Z = 1Z then one_figure a b o reason (last_value l y s 8Z m 0Z) else if shares_out l then one_quotient a b o reason (sum_above l y s 8Z m) (sum_below l y s 8Z m) else one_quotient a b o reason (added l y s 3Z 8Z m) 1Z);
+   longer a b 0Z (o + 2Z); longer a b 0Z (o + 3Z); longer a b 0Z (o + 4Z); longer a b 0Z (o + 5Z)
+ let rec (one_seasons @ total) (l : t option list) (y : t) (a : t list) (b : t list) (o : {o : t | 0Z <= o && same_from a b 0Z o && seasons_say l y 0Z a o && seasons_say l y 0Z b o}) : {u : unit | a === b} =
+   seasons_say_def l y 0Z a o; seasons_say_def l y 0Z b o;

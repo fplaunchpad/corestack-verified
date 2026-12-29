@@ -1,0 +1,11 @@
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -179,7 +179,7 @@
+     ghost_ (is_record_def x first cells s (n - 1) q);
+     let r : record = {
+       wet = (if 0 < b then q.wet + 1 else q.wet); most = max_of q.most b;
+-      fewest = (if b <= 0 then q.fewest else if q.fewest = 0 || b < q.fewest then b else q.fewest);
++      fewest = (if b <= 0 then q.fewest else if q.fewest = 0 || b <= q.fewest then b else q.fewest);
+       all = join q.all b } in
+     ghost_ (is_record_def x first cells s n r); r
+   end

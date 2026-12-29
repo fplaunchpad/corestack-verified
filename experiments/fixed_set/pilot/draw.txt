@@ -1,0 +1,3 @@
+48 finished folders: areas balance change class_areas completions cropland crops deforestation drought drought_layers dry_weeks farm_crops farm_water forest_maps gamma grids ground hazards image_areas image_values images indicators indices judged land_cover_years landforms near onset outline overlaps places recharge regrid report_indicators runoff shapes sites suitability terrain trees village_indicators village_records village_texts villages water water_use wells zones
+seed 20261229
+drawn, in this order: villages village_texts gamma indices farm_crops

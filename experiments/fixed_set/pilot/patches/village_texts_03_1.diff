@@ -1,0 +1,11 @@
+--- a/native/village_texts/rule_spec.ml
++++ b/native/village_texts/rule_spec.ml
+@@ -112,7 +112,7 @@
+ (* [use]: 0 name, 1 number and 2 either. [top]: 0 in and 1 out. *)
+ let[@def] class_of (use : t) (low : t) (high : t) (top : t) (name : bag) (v : t) : figure =
+   let a = class_by_name name in let b = class_by_number low high top v in if use = 0Z then a else if use = 1Z then b else if a.why = 4Z then b else a
+-let[@def] score (c : figure) : t = if c.why <> 0Z then m () else if c.v = 1Z then 100Z else if c.v = 2Z then 66Z else 33Z
++let[@def] score (c : figure) : t = if c.why <> 0Z then 0Z else if c.v = 1Z then 100Z else if c.v = 2Z then 66Z else 33Z
+ let[@def] put_class (c : figure) (rest : t list) : t list = put c (score c :: rest)
+ 
+ (* {1 Section 9, classes of the distances to schools} *)

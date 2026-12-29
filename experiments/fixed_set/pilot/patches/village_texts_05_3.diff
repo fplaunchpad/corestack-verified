@@ -1,0 +1,76 @@
+--- a/native/village_texts/index.ml
++++ b/native/village_texts/index.ml
+@@ -93,8 +93,8 @@
+ 
+ (* No number comes twice. The set is that of the numbers behind. *)
+ type once_only = { fine : bool; set : index }
+-let rec (different_quick @ total) (l : t list) : {r : once_only | r.fine === all_different l && is_set r.set l} =
+-  ghost_ (all_different_def l); match l with [] -> { fine = true; set = set_of_none () } | v :: rest -> let r = different_quick rest in ghost_ (member_told rest v); { fine = r.fine && not (member r.set v); set = one_more v (ghost_ rest) r.set }
++let rec (different_quick @ total) (l : t list) : {r : once_only | r.fine === each_different l && is_set r.set l} =
++  ghost_ (each_different_def l); match l with [] -> { fine = true; set = set_of_none () } | v :: rest -> let r = different_quick rest in ghost_ (member_told rest v); { fine = r.fine && not (member r.set v); set = one_more v (ghost_ rest) r.set }
+ 
+ (* {1 Section 10} *)
+ 
+@@ -181,9 +181,9 @@
+   else if k = 12Z then patterns_quick q.table1 q.a
+   else answer q
+ let (quick_sizes @ total) (q : question) : {r : bool | r === sizes_right q} =
+-  ghost_ (sizes_right_def q); let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
++  ghost_ (sizes_right_def q; all_different_def (asked (lines_in q.table1))); let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
+   how_many l1 <= most_lines k && how_many l2 <= 10_000_000Z && how_many (lines_in q.table3) <= 10_000_000Z
+-  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2 && (k <> 6Z || (different_quick (asked l1)).fine)
++  && all_short (most_in_bag k) l1 && all_short (most_in_bag k) l2 && (k <> 6Z || (match asked l1 with [] -> true | _ :: rest -> (different_quick rest).fine))
+ let (quick_refusal @ total) (q : question) : {r : t | r = refusal q} = ghost_ (refusal_def q); if not (arguments_right q) then 11Z else if not (quick_sizes q) then 12Z else if not (ranges_right q) then 13Z else 0Z
+ let (quick_reply @ total) (l : word list) : {r : t list | r === reply l} =
+   ghost_ (reply_def l);
+--- a/native/village_texts/plain.ml
++++ b/native/village_texts/plain.ml
+@@ -128,11 +128,14 @@
+ [@@decreases if i < stop then stop - i else 0Z]
+ let[@def] rec some_twice (l : t option list) (i : t) (stop : t) : bool = i < stop && ((not (odd_at l i) && stands_in l (number_at l i) (i + 1Z) stop) || some_twice l (i + 1Z) stop)
+ [@@decreases if i < stop then stop - i else 0Z]
++(* The place behind the first whole number from place [i] on. *)
++let[@def] rec behind_first (l : t option list) (i : t) (stop : t) : t = if i < stop then (if odd_at l i then behind_first l (i + 1Z) stop else i + 1Z) else stop
++[@@decreases if i < stop then stop - i else 0Z]
+ let[@def] bad_size (l : t option list) : bool =
+   let kind = number_at l 0Z in let n = line_count l 6Z in let e = second l in let longest = if kind = 6Z || kind = 12Z then 100_000Z else 1_000Z in
+   10_000_001Z <= n || (kind = 4Z && 10_001Z <= n) || (kind = 11Z && 1_001Z <= n) || 10_000_001Z <= line_count l e || 10_000_001Z <= line_count l (third l)
+   || some_long l 8Z (numbers_in kind 1Z) (bags_in kind 1Z) n longest || some_long l (e + 2Z) (numbers_in kind 2Z) (bags_in kind 2Z) (line_count l e) longest
+-  || (kind = 6Z && some_twice l 8Z (8Z + n))
++  || (kind = 6Z && some_twice l (behind_first l 8Z (8Z + n)) (8Z + n))
+ 
+ (* {2 Range} *)
+ 
+--- a/native/village_texts/question_spec.ml
++++ b/native/village_texts/question_spec.ml
+@@ -131,7 +131,8 @@
+ let[@def] rec all_short (most : t) (l : line list) : bool = match l with [] -> true | x :: rest -> is_short most x.one && is_short most x.two && all_short most rest
+ (* A number that is asked for twice. Words that are no whole numbers are not the same number. *)
+ let[@def] rec asked (l : line list) : t list = match l with [] -> [] | x :: rest -> if x.odd then asked rest else key x :: asked rest
+-let[@def] rec all_different (l : t list) : bool = match l with [] -> true | v :: rest -> not (is_in v rest) && all_different rest
++let[@def] rec each_different (l : t list) : bool = match l with [] -> true | v :: rest -> not (is_in v rest) && each_different rest
++let[@def] all_different (l : t list) : bool = match l with [] -> true | _ :: rest -> each_different rest
+ let[@def] sizes_right (q : question) : bool =
+   let k = q.kind in let l1 = lines_in q.table1 in let l2 = lines_in q.table2 in
+   how_many l1 <= most_lines k && how_many l2 <= 10_000_000Z && how_many (lines_in q.table3) <= 10_000_000Z
+--- a/native/village_texts/refusal_laws.ml
++++ b/native/village_texts/refusal_laws.ml
+@@ -46,12 +46,15 @@
+   line_stands_def l p 1Z 0Z x; key_def x; field_at l p x.nums 0Z; some_odd_def l p (p + 1Z); some_odd_def l (p + 1Z) (p + 1Z)
+ let rec (in_is @ total) (l : word list) (p : t) (xs : {xs : line list | lines_stand l p 1Z 0Z xs}) (v : t) : {u : unit | stands_in l v p (p + how_many xs) === is_in v (asked xs)} =
+   first_line l p 1Z 0Z xs; stands_in_def l v p (p + how_many xs); asked_def xs; is_in_def v (asked xs); match xs with [] -> () | x :: r -> one_number l p x; in_is l (p + 1Z) r v
+-let rec (twice_is @ total) (l : word list) (p : t) (xs : {xs : line list | lines_stand l p 1Z 0Z xs}) : {u : unit | some_twice l p (p + how_many xs) === not (all_different (asked xs))} =
+-  first_line l p 1Z 0Z xs; some_twice_def l p (p + how_many xs); asked_def xs; all_different_def (asked xs); match xs with [] -> () | x :: r -> one_number l p x; in_is l (p + 1Z) r (key x); twice_is l (p + 1Z) r
++let rec (twice_is @ total) (l : word list) (p : t) (xs : {xs : line list | lines_stand l p 1Z 0Z xs}) : {u : unit | some_twice l p (p + how_many xs) === not (each_different (asked xs))} =
++  first_line l p 1Z 0Z xs; some_twice_def l p (p + how_many xs); asked_def xs; each_different_def (asked xs); match xs with [] -> () | x :: r -> one_number l p x; in_is l (p + 1Z) r (key x); twice_is l (p + 1Z) r
++let rec (behind_is @ total) (l : word list) (p : t) (xs : {xs : line list | lines_stand l p 1Z 0Z xs}) : {u : unit | some_twice l (behind_first l p (p + how_many xs)) (p + how_many xs) === not (all_different (asked xs))} =
++  first_line l p 1Z 0Z xs; behind_first_def l p (p + how_many xs); asked_def xs; all_different_def (asked xs);
++  match xs with [] -> some_twice_def l p p | x :: r -> one_number l p x; if x.odd then begin behind_is l (p + 1Z) r; all_different_def (asked r) end else twice_is l (p + 1Z) r
+ let (size_is @ total) (l : word list) (q : {q : question | stands l q}) : {u : unit | bad_size l === not (sizes_right q)} =
+   stands_is l q; bad_size_def l; sizes_right_def q; let k = number_at l 0Z in is_kind_def k; let xs = lines_in q.table1 in let ys = lines_in q.table2 in let e = second l in
+   most_lines_def k; most_in_bag_def k; let most = most_in_bag k in long_is l 8Z (numbers_in k 1Z) (bags_in k 1Z) xs most; long_is l (e + 2Z) (numbers_in k 2Z) (bags_in k 2Z) ys most;
+-  if k = 6Z then begin numbers_in_def k 1Z; bags_in_def k 1Z; twice_is l 8Z xs end else ()
++  if k = 6Z then begin numbers_in_def k 1Z; bags_in_def k 1Z; behind_is l 8Z xs end else ()
+ 
+ (* {1 Range} *)
+ 

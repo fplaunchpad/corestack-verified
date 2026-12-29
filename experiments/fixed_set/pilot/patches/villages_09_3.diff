@@ -1,0 +1,43 @@
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -265,6 +265,6 @@
+     ghost_ (Bounds.fine_def t; is_home_def t k home; is_given_def t k g; Bounds.count_at t 0 k; Bounds.count_at t 1 k; Bounds.count_at t 2 k; Bounds.count_at t 3 k;
+       both_def t k; rest_def t k);
+     let both_share = share (if x0 = -1 || x2 = -1 || x3 = -1 then -1 else x2 + x3) x0 in
+-    let v = { home; living = folk x0 x1 x2 x3; both_share; rest = (if t.a.carry = 1 || x0 = -1 then -1 else 100 * x0 - g) } in
++    let v = { home; living = folk x0 x1 x2 x3; both_share; rest = (if t.a.carry = 1 || x0 = -1 then -1 else x0 - g) } in
+     ghost_ (is_village_def t i v); v)
+     like
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -82,7 +82,7 @@
+ let[@def] given (t : tables) (village : int) = By_key.sum (overlap_village t) ((carried t) 0) village (Iarray.length t.overlaps)
+ 
+ let[@def] rest (t : tables) (village : int) =
+-  if t.a.carry = 1 || count t 0 village = -1 then -1 else 100 * count t 0 village - given t village
++  if t.a.carry = 1 || count t 0 village = -1 then -1 else count t 0 village - given t village
+ 
+ (* {1 Part C. Employment works}  The steps are the same for watersheds and for villages. A link
+    joins a work and a region: the place of a work with its watershed, or a pair of a work and a
+--- a/native/villages/people_laws.ml
++++ b/native/villages/people_laws.ml
+@@ -103,7 +103,7 @@
+ 
+ (* {1 Step 5}  For each village whose people are known. *)
+ let (people_kept @ total) (t : {t : accepted | t.a.carry <> 1}) (v : {v : int | 1 <= v && v <= Iarray.length t.villages && count t 0 v <> -1}) :
+-    {u : unit | 0 <= rest t v && rest t v + all_got t v (Iarray.length t.watersheds) = 100 * count t 0 v} =
++    {u : unit | 0 <= rest t v && rest t v + all_got t v (Iarray.length t.watersheds) = count t 0 v} =
+   let n = Iarray.length t.overlaps in
+   opened t; all_got_given t v; rest_def t v; given_def t v; Bounds.count_at t 0 v; args_right_def t.a; within_def 0 2 t.a.carry;
+   if not (takes_part t v) then gives_none t v n
+--- a/native/villages/people_meaning.ml
++++ b/native/villages/people_meaning.ml
+@@ -289,7 +289,7 @@
+ let (rest_is @ total) (t : accepted) (r : {r : results | is_results t r}) (i : {i : int | 0 <= i && i < Iarray.length r.villages}) :
+     {u : unit | (let v = Iarray.Refined.get r.villages i in
+       if t.a.carry = 1 || v.living.people = -1 then v.rest = -1
+-      else 0 <= v.rest && v.rest + from (((gives_from t) r.villages) (i + 1)) t.overlaps 0 = 100 * v.living.people)} =
++      else 0 <= v.rest && v.rest + from (((gives_from t) r.villages) (i + 1)) t.overlaps 0 = v.living.people)} =
+   opened t; is_results_def t r; let v = Iarray.Refined.get r.villages i in let k = i + 1 in
+   Fill.every_at (is_village t) r.villages i 0 (Iarray.length t.villages); is_village_def t i v; count_is t r i 0; in_folk_def 0 v.living; rest_def t k; given_def t k;
+   sum_from (((gives_from t) r.villages) k) t.overlaps (overlap_village t) ((carried t) 0) k (fun j ->

@@ -1,0 +1,60 @@
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -116,7 +116,7 @@
+ (* Step 7. Undated 0, other years 1, left out 2, outside 3, counted 4. *)
+ let[@def] fate : tables @ immutable total -> (side -> (int -> int) @ total stateless) @ total stateless = fun t s i ->
+   if work_year t i = -1 then 0
+-  else if work_year t i < t.a.first_year || t.a.last_year < work_year t i then 1
++  else if work_year t i <= t.a.first_year || t.a.last_year < work_year t i then 1
+   else if work_category t i = 0 && t.a.unknown = 2 then 2
+   else if not (placed t s i) then 3
+   else 4
+--- a/native/villages/works.ml
++++ b/native/villages/works.ml
+@@ -54,7 +54,7 @@
+     let y = work_year t i in
+     let v =
+       if y = -1 then 0
+-      else if y < t.a.first_year || t.a.last_year < y then 1
++      else if y <= t.a.first_year || t.a.last_year < y then 1
+       else if work_category t i = 0 && t.a.unknown = 2 then 2
+       else
+         let low = Keyed.known (is_lowest t) lows n i in
+--- a/native/villages/works_meaning.ml
++++ b/native/villages/works_meaning.ml
+@@ -65,7 +65,7 @@
+ 
+ type kind = Undated | Other_years | Left_out | Outside | Counted
+ 
+-let[@def] in_years (t : tables) (y : int) = y <> -1 && t.a.first_year <= y && y <= t.a.last_year
++let[@def] in_years (t : tables) (y : int) = y <> -1 && t.a.first_year < y && y <= t.a.last_year
+ let[@def] not_wanted (t : tables) (c : int) = c = 0 && t.a.unknown = 2
+ 
+ let[@def] is_kind (t : tables) (s : side) (k : kind) (i : int) (w : work) =
+@@ -117,12 +117,12 @@
+   if given <> 0 then c = given else (t.a.unknown = 0 && c = 0) || (t.a.unknown = 1 && c = 7)
+ 
+ let[@def] work_here : tables @ immutable total -> (int -> (int -> (int -> (int -> work -> int) @ total stateless) @ total stateless) @ total stateless) @ total stateless =
+-  fun t region year c _ w -> if w.w_watershed = region && w.w_year = year && in_column t w.w_category c then 1 else 0
++  fun t region year c _ w -> if w.w_watershed = region && in_years t w.w_year && w.w_year = year && in_column t w.w_category c then 1 else 0
+ 
+ let[@def] pair_here : tables @ immutable total -> (int -> (int -> (int -> (int -> pair -> int) @ total stateless) @ total stateless) @ total stateless) @ total stateless =
+   fun t region year c _ p ->
+   match Vox_iarray.at t.works (p.one - 1) with
+-  | Some w -> if p.two = region && pair_counts t p && w.w_year = year && in_column t w.w_category c then 1 else 0
++  | Some w -> if p.two = region && pair_counts t p && in_years t w.w_year && w.w_year = year && in_column t w.w_category c then 1 else 0
+   | None -> 0
+ 
+ let rec (two_ways @ total) : ('a : immutable_data). (f : (int -> 'a -> int)) @ total stateless -> (a : 'a iarray) @ immutable total ->
+@@ -136,9 +136,9 @@
+ 
+ let (here_is @ total) (t : accepted) (s : side) (region : {r : int | 1 <= r}) (year : {y : int | t.a.first_year <= y && y <= t.a.last_year}) (c : int)
+     (l : {l : int | 0 <= l && l < links t s}) (i : {i : int | i = ((link_work t) s) l}) (w : {w : work | Vox_iarray.at t.works i === Some w}) :
+-    {u : unit | here t s region year c l = (if ((link_region t) s) l = region && w.w_year = year && in_column t w.w_category c then 1 else 0)} =
++    {u : unit | here t s region year c l = (if ((link_region t) s) l = region && in_years t w.w_year && w.w_year = year && in_column t w.w_category c then 1 else 0)} =
+   Vox_iarray.at_outside t.works i;
+-  opened t; Works.link_at t s l; work_line t i; here_def t s region year c l; category_def t i; in_column_def t w.w_category c; fate_def t s i;
++  opened t; Works.link_at t s l; work_line t i; here_def t s region year c l; category_def t i; in_years_def t w.w_year; in_column_def t w.w_category c; fate_def t s i;
+   args_right_def t.a; within_def 1900 2200 t.a.first_year; within_def 0 2 t.a.unknown; Bounds.work_at t i; placed_def t s i;
+   link_region_def t s l; link_work_def t s l;
+   match s with

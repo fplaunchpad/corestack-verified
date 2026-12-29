@@ -1,0 +1,11 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -59,7 +59,7 @@
+     && 0Z <= c.square.low && c.square.low * one () <= c.ratio.low * c.ratio.low
+       && c.ratio.high * c.ratio.high <= c.square.high * one ()
+     && c.square.high < one () && odd_ok c.square 1Z c.odd
+-    && 10_000_000_000Z * one () * c.log.low <= k * 6_931_471_803Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.low * least
++    && 1_000_000_000Z * one () * c.log.low <= k * 6_931_471_803Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.low * least
+       c.odd
+     && k * 6_931_471_808Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.high * most c.odd <= 10_000_000_000Z * one () *
+       c.log.high

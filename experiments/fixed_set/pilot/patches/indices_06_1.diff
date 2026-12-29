@@ -1,0 +1,11 @@
+--- a/native/indices/indices_season.ml
++++ b/native/indices/indices_season.ml
+@@ -192,7 +192,7 @@
+ 
+ let (mai_in @ total) (i : fit) (k : window) : {q : int | right i Mai k q} =
+   ghost_ (sizes i);
+-  let q = mai_of i.et i.pet i.year (i.year - i.first_water) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
++  let q = mai_of i.et i.pet i.year (i.year - i.first_water - 1) (19 + k) i.crop in ghost_ (right_def i Mai k q); q
+ 
+ let (side_in @ total) (i : fit) (k : window) : {v : verdict | v === verdict_in i k} =
+   ghost_ (sizes i; verdict_in_def i k);

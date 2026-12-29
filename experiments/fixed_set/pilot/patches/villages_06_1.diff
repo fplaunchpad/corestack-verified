@@ -1,0 +1,11 @@
+--- a/native/villages/reading.ml
++++ b/native/villages/reading.ml
+@@ -94,7 +94,7 @@
+     let j = k + 1 + 3 * i in let v = { o_watershed = get w j; o_village = get w (j + 1); o_area = get w (j + 2) } in ghost_ (overlap_is_def w k i v); v) p.overlaps in
+   let k = start_of w 4 in
+   let works = Fill.tabulate ((work_is w) k) (get w k) (fun i ->
+-    let j = k + 1 + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
++    let j = k + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
+   let k = start_of w 9 in
+   let points = Fill.tabulate ((point_is w) k) (get w k) (fun i ->
+     let j = k + 1 + 3 * i in let v = { spread = get w j; capacity = get w (j + 1); depth = get w (j + 2) } in ghost_ (point_is_def w k i v); v) p.points in

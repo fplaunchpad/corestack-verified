@@ -1,0 +1,66 @@
+--- a/native/villages/bounds.ml
++++ b/native/villages/bounds.ml
+@@ -72,11 +72,11 @@
+ 
+ let (pair_at @ total) (l : pair iarray) (ones : int) (twos : int) (i : {i : int | pairs_right l ones twos && 0 <= i && i < Iarray.length l}) :
+     {u : unit | Iarray.length l <= 1_000_000 && 1 <= pair_one l i && pair_one l i <= ones && 1 <= pair_two l i && pair_two l i <= twos
+-      && (i = 0 || pair_one l (i - 1) < pair_one l i || (pair_one l (i - 1) = pair_one l i && pair_two l (i - 1) < pair_two l i))} =
++      && (i = 0 || pair_two l (i - 1) < pair_two l i || (pair_two l (i - 1) = pair_two l i && pair_one l (i - 1) < pair_one l i))} =
+   pairs_right_def l ones twos; let p = Iarray.Refined.get l i in
+   Fill.every_at (((pair_right l) ones) twos) l i 0 (Iarray.length l); pair_right_def l ones twos i p;
+   Vox_iarray.at_get l i; pair_one_def l i; pair_two_def l i; within_def 1 ones p.one; within_def 1 twos p.two;
+-  before_def (pair_one l (i - 1)) (pair_two l (i - 1)) p.one p.two
++  before_def (pair_two l (i - 1)) (pair_one l (i - 1)) p.two p.one
+ 
+ let (work_at @ total) (t : {t : tables | works_right t}) (i : {i : int | 0 <= i && i < Iarray.length t.works}) :
+     {u : unit | 0 <= work_watershed t i && work_watershed t i <= Iarray.length t.watersheds && 0 <= work_category t i && work_category t i <= 7} =
+--- a/native/villages/status_meaning.ml
++++ b/native/villages/status_meaning.ml
+@@ -44,7 +44,7 @@
+ let[@def] plain_pair : pair iarray @ immutable total -> (int -> (int -> (int -> pair -> bool) @ total stateless) @ total stateless) @ total stateless =
+   fun l ones twos i p ->
+   0 < p.one && p.one <= ones && 0 < p.two && p.two <= twos
+-  && (match Vox_iarray.at l (i - 1) with Some q -> q.one < p.one || (q.one = p.one && q.two < p.two) | None -> true)
++  && (match Vox_iarray.at l (i - 1) with Some q -> q.two < p.two || (q.two = p.two && q.one < p.one) | None -> true)
+ 
+ let[@def] plain_pairs (l : pair iarray) (ones : int) (twos : int) =
+   Iarray.length l <= 1_000_000 && Fill.every (((plain_pair l) ones) twos) l 0 (Iarray.length l)
+@@ -136,7 +136,7 @@
+     Works_meaning.pair_line l j; let p = Iarray.Refined.get l j in
+     pair_right_def l ones twos j p; plain_pair_def l ones twos j p; within_def 1 ones p.one; within_def 1 twos p.two;
+     if j = 0 then Vox_iarray.at_outside l (j - 1)
+-    else begin Works_meaning.pair_line l (j - 1); before_def (pair_one l (j - 1)) (pair_two l (j - 1)) p.one p.two end)
++    else begin Works_meaning.pair_line l (j - 1); before_def (pair_two l (j - 1)) (pair_one l (j - 1)) p.two p.one end)
+ 
+ let (works_same @ total) (t : {t : tables | plain_args t.a}) : {u : unit | works_right t = passes t 6} =
+   works_right_def t; passes_def t 6; plain_args_def t.a; let n = Iarray.length t.watersheds in
+--- a/native/villages/tables.ml
++++ b/native/villages/tables.ml
+@@ -140,7 +140,7 @@
+ (* A line of a list of pairs in strict order, of numbers up to [ones] and [twos]. *)
+ let[@def] pair_right : pair iarray @ immutable total -> (int -> (int -> (int -> pair -> bool) @ total stateless) @ total stateless) @ total stateless =
+   fun l ones twos i p ->
+-  within 1 ones p.one && within 1 twos p.two && (i = 0 || before (pair_one l (i - 1)) (pair_two l (i - 1)) p.one p.two)
++  within 1 ones p.one && within 1 twos p.two && (i = 0 || before (pair_two l (i - 1)) (pair_one l (i - 1)) p.two p.one)
+ 
+ let[@def] pairs_right (l : pair iarray) (ones : int) (twos : int) =
+   Iarray.length l <= 1_000_000 && Fill.every (((pair_right l) ones) twos) l 0 (Iarray.length l)
+--- a/native/villages/works_laws.ml
++++ b/native/villages/works_laws.ml
+@@ -144,14 +144,14 @@
+       = (if ((fate t) Villages) (work - 1) = 4 then 1 else 0)} =
+   opened t; works_right_def t; let l = t.work_villages in let n = Iarray.length l in let ones = Iarray.length t.works in let twos = Iarray.length t.villages in
+   let (pair @ total) (i : {i : int | 0 <= i && i < n}) : {u : unit | 1 <= pair_two l i
+-      && (i = 0 || pair_one l (i - 1) < pair_one l i || (pair_one l (i - 1) = pair_one l i && pair_two l (i - 1) < pair_two l i))} = Bounds.pair_at l ones twos i in
++      && (i = 0 || pair_two l (i - 1) < pair_two l i || (pair_two l (i - 1) = pair_two l i && pair_one l (i - 1) < pair_one l i))} = Bounds.pair_at l ones twos i in
+   lowest_def t (work - 1); fate_def t Villages (work - 1); placed_def t Villages (work - 1);
+   Keyed.best_range false (pair_one l) (pair_two l) (pair_two l) work n;
+   let b = Keyed.best false (pair_one l) (pair_two l) (pair_two l) work n in
+   if b < 0 then Totals.no_line false (pair_one l) (pair_two l) (pair_two l) ((good t) Villages) work n (fun i -> pair i)
+   else begin
+     pair b;
+-    Totals.single true (pair_one l) (pair_two l) ((good t) Villages) work (lowest t (work - 1)) (if ((fate t) Villages) (work - 1) = 4 then 1 else 0) n n b
++    Totals.single false (pair_one l) (pair_two l) ((good t) Villages) work (lowest t (work - 1)) (if ((fate t) Villages) (work - 1) = 4 then 1 else 0) n n b
+       (fun i -> pair i)
+       (fun i -> pair i; good_def t Villages i; counts_def t Villages i; link_work_def t Villages i; link_region_def t Villages i)
+   end

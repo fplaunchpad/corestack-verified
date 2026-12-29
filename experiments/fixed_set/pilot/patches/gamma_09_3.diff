@@ -1,0 +1,22 @@
+--- a/native/gamma/gamma_spec.ml
++++ b/native/gamma/gamma_spec.ml
+@@ -59,7 +59,7 @@
+     && 0Z <= c.square.low && c.square.low * one () <= c.ratio.low * c.ratio.low
+       && c.ratio.high * c.ratio.high <= c.square.high * one ()
+     && c.square.high < one () && odd_ok c.square 1Z c.odd
+-    && 10_000_000_000Z * one () * c.log.low <= k * 6_931_471_803Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.low * least
++    && 1_000_000_000Z * one () * c.log.low <= k * 6_931_471_803Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.low * least
+       c.odd
+     && k * 6_931_471_808Z * one () * one () + 2Z * 10_000_000_000Z * c.ratio.high * most c.odd <= 10_000_000_000Z * one () *
+       c.log.high
+--- a/native/gamma/lean/Answer.lean
++++ b/native/gamma/lean/Answer.lean
+@@ -51,7 +51,7 @@
+   0 ≤ k && m ≤ n && 0 ≤ c.ratio.1 && c.ratio.1 * (n + m) ≤ D * (n - m) && D * (n - m) ≤ c.ratio.2 * (n + m)
+   && 0 ≤ c.square.1 && c.square.1 * D ≤ c.ratio.1 * c.ratio.1 && c.ratio.2 * c.ratio.2 ≤ c.square.2 * D && c.square.2 < D
+   && oddOk c.square 1 c.odd
+-  && 10 ^ 10 * D * c.log.1 ≤ k * 6931471803 * D * D + 2 * 10 ^ 10 * c.ratio.1 * c.odd.low
++  && 10 ^ 9 * D * c.log.1 ≤ k * 6931471803 * D * D + 2 * 10 ^ 10 * c.ratio.1 * c.odd.low
+   && k * 6931471808 * D * D + 2 * 10 ^ 10 * c.ratio.2 * c.odd.high ≤ 10 ^ 10 * D * c.log.2
+ 
+ def shapeOk (w : ℤ) (l a : ℤ × ℤ) : Bool :=

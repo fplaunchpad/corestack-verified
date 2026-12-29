@@ -1,0 +1,11 @@
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -201,7 +201,7 @@
+   if not (0 < Iarray.length cells && 0 <= now && 0 <= r.all && 3 <= r.wet && r.fewest < r.most) then Missing
+   else begin
+     let rain = 0 < now in
+-    if chance_of (season - r.wet) r.wet (if rain then high else 0) < 66_807_201 * season then Low
++    if chance_of (season - r.wet) r.wet (if rain then high else 0) < 66_807 * season then Low
+     else if 66_807_202 * season <= chance_of (season - r.wet) r.wet (if rain then low else 0) then Not_low
+     else Open
+   end

@@ -1,0 +1,11 @@
+--- a/native/farm_crops/question_spec.ml
++++ b/native/farm_crops/question_spec.ml
+@@ -106,7 +106,7 @@
+ let[@def] shed_shaped (o : shed) : bool = (match o with [] -> false | _ -> true) && all_shaped o
+ let[@def] rec sheds_shaped (l : shed list) : bool = match l with [] -> true | o :: rest -> shed_shaped o && sheds_shaped rest
+ 
+-let[@def] right_or_missing (low : t) (v : t) (high : t) : bool = v = missing () || from_to low v high
++let[@def] right_or_missing (low : t) (v : t) (high : t) : bool = let v = if v = missing () then 0Z else v in from_to low v high
+ let[@def] rec farms_right (l : shape list) : bool = match l with [] -> true | r :: rest -> from_to 0Z r.farm 1_000_000_000Z && farms_right rest
+ let[@def] rec insides_right (l : shape list) : bool = match l with [] -> true | r :: rest -> from_to 0Z r.inside 1Z && insides_right rest
+ let[@def] value_right (r : shape) : bool =

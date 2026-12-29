@@ -1,0 +1,22 @@
+--- a/native/village_texts/plain_texts.ml
++++ b/native/village_texts/plain_texts.ml
+@@ -41,7 +41,7 @@
+ [@@decreases if n < 0Z then 0Z else n]
+ let[@def] sign_at (l : t option list) (i : t) (stop : t) (c : t) : bool = i < stop && number_at l i = c
+ (* Three letters, small or large, by their places in the alphabet. *)
+-let[@def] is_letter (c : t) (n : t) : bool = c = 64Z + n || c = 96Z + n
++let[@def] is_letter (c : t) (n : t) : bool = (c = 64Z + n && c < 90Z) || c = 96Z + n
+ let[@def] three_letters (l : t option list) (i : t) (a : t) (b : t) (c : t) : bool = is_letter (number_at l i) a && is_letter (number_at l (i + 1Z)) b && is_letter (number_at l (i + 2Z)) c
+ (* The month that is named by the three letters from place [i] on, 0 for none. *)
+ let[@def] month_named (l : t option list) (i : t) : t =
+--- a/native/village_texts/words_spec.ml
++++ b/native/village_texts/words_spec.ml
+@@ -53,7 +53,7 @@
+   else if m = 4Z then [ 97Z; 112Z; 114Z ] (* apr *) else if m = 5Z then [ 109Z; 97Z; 121Z ] (* may *) else if m = 6Z then [ 106Z; 117Z; 110Z ] (* jun *)
+   else if m = 7Z then [ 106Z; 117Z; 108Z ] (* jul *) else if m = 8Z then [ 97Z; 117Z; 103Z ] (* aug *) else if m = 9Z then [ 115Z; 101Z; 112Z ] (* sep *)
+   else if m = 10Z then [ 111Z; 99Z; 116Z ] (* oct *) else if m = 11Z then [ 110Z; 111Z; 118Z ] (* nov *) else [ 100Z; 101Z; 99Z ] (* dec *)
+-let[@def] small_letter (c : t) : t = if 65Z <= c && c <= 90Z then c + 32Z else c
++let[@def] small_letter (c : t) : t = if 65Z <= c && c < 90Z then c + 32Z else c
+ (* The month from [m] on that has this name, 0 for none. *)
+ let[@def] rec month_from (m : t) (name : t list) : t = if m > 12Z then 0Z else if same_list (month_name m) name then m else month_from (m + 1Z) name
+ [@@decreases if m > 12Z then 0Z else 13Z - m]

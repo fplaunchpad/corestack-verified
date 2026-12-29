@@ -1,0 +1,57 @@
+--- a/native/gamma/handover.ml
++++ b/native/gamma/handover.ml
+@@ -74,10 +74,10 @@
+   bounded p now b
+   && (match v with
+     | Missing -> not (has_spi x first cells s season)
+-    | Low -> has_spi x first cells s season && Bigint.( < ) most (Bigint.( * ) 66_807_201Z n)
++    | Low -> has_spi x first cells s season && Bigint.( < ) most (Bigint.( * ) 66_807Z n)
+     | Not_low -> has_spi x first cells s season && Bigint.( <= ) (Bigint.( * ) 66_807_202Z n) least
+     | Open -> has_spi x first cells s season && rain && Bigint.( < ) least (Bigint.( * ) 66_807_202Z n)
+-      && Bigint.( <= ) (Bigint.( * ) 66_807_201Z n) most)
++      && Bigint.( <= ) (Bigint.( * ) 66_807Z n) most)
+ 
+ (* So a window without rain is never open, and one with rain only when the bounds leave room on both sides of N(-1.5). *)
+ let (side_is_supported @ total) (x : images) (first : int) (cells : int iarray) (s : int) (season : season) :
+--- a/native/indices/indices_laws.ml
++++ b/native/indices/indices_laws.ml
+@@ -217,7 +217,7 @@
+       let rain : bool = 0 < fallen x first cells 4 s season in
+       let h : int = chance (season - w) w (if rain then g else 0) in
+       match verdict x first cells s season low high with
+-      | Low -> has_spi x first cells s season && h < 66_807_201 * season
++      | Low -> has_spi x first cells s season && h < 66_807 * season
+       | Not_low -> has_spi x first cells s season && 66_807_202 * season <= h
+       | Missing -> not (has_spi x first cells s season)
+       | Open -> has_spi x first cells s season)} =
+@@ -235,7 +235,7 @@
+ let (no_rain_is_decided @ total) (x : images) (first : int) (cells : int iarray) (s : int) (season : season)
+     (low : billionths) (high : {h : billionths | fallen x first cells 4 s season = 0
+       && (66_807_202 * season <= 1_000_000_000 * (season - wet x first cells s season)
+-          || 1_000_000_000 * (season - wet x first cells s season) < 66_807_201 * season)}) :
++          || 1_000_000_000 * (season - wet x first cells s season) < 66_807 * season)}) :
+     {u : unit | not (verdict x first cells s season low high === Open)} =
+   let w = wet x first cells s season in
+   wet_within x first cells s season; verdict_def x first cells s season low high;
+--- a/native/indices/indices_spec.ml
++++ b/native/indices/indices_spec.ml
+@@ -288,7 +288,7 @@
+   else
+     let w : int = wet x first cells s season in
+     let rain : bool = 0 < fallen x first cells 4 s season in
+-    if chance (season - w) w (if rain then high else 0) < 66_807_201 * season then Low
++    if chance (season - w) w (if rain then high else 0) < 66_807 * season then Low
+     else if 66_807_202 * season <= chance (season - w) w (if rain then low else 0) then Not_low
+     else Open
+ 
+--- a/native/indices/indices_water.ml
++++ b/native/indices/indices_water.ml
+@@ -201,7 +201,7 @@
+   if not (0 < Iarray.length cells && 0 <= now && 0 <= r.all && 3 <= r.wet && r.fewest < r.most) then Missing
+   else begin
+     let rain = 0 < now in
+-    if chance_of (season - r.wet) r.wet (if rain then high else 0) < 66_807_201 * season then Low
++    if chance_of (season - r.wet) r.wet (if rain then high else 0) < 66_807 * season then Low
+     else if 66_807_202 * season <= chance_of (season - r.wet) r.wet (if rain then low else 0) then Not_low
+     else Open
+   end

@@ -1,0 +1,42 @@
+--- a/native/villages/format.ml
++++ b/native/villages/format.ml
+@@ -48,7 +48,7 @@
+ let[@def] overlap_is : words @ immutable total -> (int -> (int -> overlap -> bool) @ total stateless) @ total stateless = fun w k i o ->
+   let j : int = k + 1 + 3 * i in o.o_watershed = item w j && o.o_village = item w (j + 1) && o.o_area = item w (j + 2)
+ let[@def] work_is : words @ immutable total -> (int -> (int -> work -> bool) @ total stateless) @ total stateless = fun w k i o ->
+-  let j : int = k + 1 + 3 * i in o.w_watershed = item w j && o.w_year = item w (j + 1) && o.w_category = item w (j + 2)
++  let j : int = k + 3 * i in o.w_watershed = item w j && o.w_year = item w (j + 1) && o.w_category = item w (j + 2)
+ let[@def] pair_is : words @ immutable total -> (int -> (int -> pair -> bool) @ total stateless) @ total stateless = fun w k i p ->
+   let j : int = k + 1 + 2 * i in p.one = item w j && p.two = item w (j + 1)
+ let[@def] point_is : words @ immutable total -> (int -> (int -> census_point -> bool) @ total stateless) @ total stateless = fun w k i p ->
+--- a/native/villages/format_meaning.ml
++++ b/native/villages/format_meaning.ml
+@@ -59,7 +59,7 @@
+ let[@def] columns (table : int) =
+   match table with 0 -> 1 | 1 -> 1 | 2 -> 5 | 3 -> 3 | 4 -> 3 | 5 -> 2 | 6 -> 1 | 7 -> 2 | 8 -> 2 | 9 -> 3 | _ -> 2
+ let[@def] offset (table : int) (line : int) =
+-  match table with 0 -> line | 1 -> line | 2 -> 5 * line | 3 -> 3 * line | 4 -> 3 * line | 5 -> 2 * line | 6 -> line | 7 -> 2 * line | 8 -> 2 * line | 9 -> 3 * line | _ -> 2 * line
++  match table with 0 -> line | 1 -> line | 2 -> 5 * line | 3 -> 3 * line | 4 -> 3 * line - 1 | 5 -> 2 * line | 6 -> line | 7 -> 2 * line | 8 -> 2 * line | 9 -> 3 * line | _ -> 2 * line
+ 
+ let (lengths @ total) (w : {w : short | well_formed w}) (t : {t : tables | is_tables w t}) :
+     {u : unit | Iarray.length t.watersheds = item w (start w 0) && Iarray.length t.villages = item w (start w 1) && Iarray.length t.rows = item w (start w 2)
+@@ -105,7 +105,7 @@
+ let (number_at @ total) (w : {w : short | well_formed w}) (t : {t : tables | is_tables w t}) (table : {i : int | 0 <= i && i <= 10})
+     (line : {j : int | 0 <= j && j < lines_in t table}) (column : {c : int | 0 <= c && c < columns table}) :
+     {u : unit | stands_in t table line column (item w (begins t table + 1 + offset table line + column))} =
+-  let k = start_of w table in let v = get w (k + 1 + (match table with 0 | 1 | 6 -> line | 2 -> 5 * line | 3 | 4 | 9 -> 3 * line | _ -> 2 * line) + column) in
++  let k = start_of w table in let v = get w (k + 1 + (match table with 0 | 1 | 6 -> line | 2 -> 5 * line | 3 | 9 -> 3 * line | 4 -> 3 * line - 1 | _ -> 2 * line) + column) in
+   places w t table; is_tables_def w t; lines_in_def t table; columns_def table; offset_def table line; stands_in_def t table line column v;
+   match table with
+   | 0 -> numbers_at w k t.watersheds line
+--- a/native/villages/reading.ml
++++ b/native/villages/reading.ml
+@@ -94,7 +94,7 @@
+     let j = k + 1 + 3 * i in let v = { o_watershed = get w j; o_village = get w (j + 1); o_area = get w (j + 2) } in ghost_ (overlap_is_def w k i v); v) p.overlaps in
+   let k = start_of w 4 in
+   let works = Fill.tabulate ((work_is w) k) (get w k) (fun i ->
+-    let j = k + 1 + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
++    let j = k + 3 * i in let v = { w_watershed = get w j; w_year = get w (j + 1); w_category = get w (j + 2) } in ghost_ (work_is_def w k i v); v) p.works in
+   let k = start_of w 9 in
+   let points = Fill.tabulate ((point_is w) k) (get w k) (fun i ->
+     let j = k + 1 + 3 * i in let v = { spread = get w j; capacity = get w (j + 1); depth = get w (j + 2) } in ghost_ (point_is_def w k i v); v) p.points in

@@ -1,0 +1,45 @@
+--- a/native/villages/carry.ml
++++ b/native/villages/carry.ml
+@@ -176,9 +176,9 @@
+     {r : int iarray | Iarray.length r = Iarray.length t.watersheds + 1 && Fill.every (is_gaps t) r 0 (Iarray.length t.watersheds + 1)} =
+   let n = Iarray.length t.overlaps in
+   ghost_ (is_sides_def t s);
+-  By_key.sums_as (is_gaps t) s.of_watershed a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
++  By_key.sums_as (is_gaps t) s.of_village a (Keyed.space room (Iarray.length t.watersheds + 1)) (fun k v ->
+     is_gaps_def t k v; gaps_def t k;
+-    By_key.same_sum (item s.of_watershed) (item a) (overlap_watershed t) (stays_out t) k n (fun i ->
++    By_key.same_sum (item s.of_village) (item a) (overlap_village t) (stays_out t) k n (fun i ->
+       side_at t s i; let x = Keyed.known (is_stays_out t) a n i in is_stays_out_def t i x))
+ 
+ let (got_of @ total) (t : tables) (room : {p : int iarray | Columns.has_room t p}) (s : {s : sides | is_sides t s}) (c : index)
+--- a/native/villages/figures.ml
++++ b/native/villages/figures.ml
+@@ -72,7 +72,7 @@
+ let[@def] stays_out : tables @ immutable total -> (int -> int) @ total stateless = fun t i ->
+   if takes_part t (overlap_village t i) then 0 else 1
+ 
+-let[@def] gaps (t : tables) (watershed : int) = By_key.sum (overlap_watershed t) (stays_out t) watershed (Iarray.length t.overlaps)
++let[@def] gaps (t : tables) (watershed : int) = By_key.sum (overlap_village t) (stays_out t) watershed (Iarray.length t.overlaps)
+ 
+ let[@def] people_of (t : tables) (c : int) (watershed : int) =
+   if By_key.sum (overlap_watershed t) (joins t) watershed (Iarray.length t.overlaps) = 0 then -1
+--- a/native/villages/people_meaning.ml
++++ b/native/villages/people_meaning.ml
+@@ -222,7 +222,7 @@
+   fun t vs c w _ o -> if o.o_watershed = w then gets t vs c o else 0
+ let[@def] met_in : village iarray @ immutable total -> (bool -> (int -> (int -> overlap -> int) @ total stateless) @ total stateless) @ total stateless =
+   fun vs taking w _ o ->
+-  match Vox_iarray.at vs (o.o_village - 1) with Some v -> if o.o_watershed = w && whole_known v.living = taking then 1 else 0 | None -> 0
++  match Vox_iarray.at vs (o.o_village - 1) with Some v -> if (if taking then o.o_watershed else o.o_village) = w && whole_known v.living = taking then 1 else 0 | None -> 0
+ let[@def] gives_from : tables @ immutable total -> (village iarray @ immutable total -> (int -> (int -> overlap -> int) @ total stateless) @ total stateless) @ total stateless =
+   fun t vs v _ o -> if o.o_village = v then gets t vs 0 o else 0
+ 
+@@ -267,7 +267,7 @@
+     line t j; Bounds.overlap_at t j; let o = Iarray.Refined.get t.overlaps j in Vox_iarray.at_get r.villages (o.o_village - 1); taking_is t r (o.o_village - 1) in
+   sum_from (((met_in r.villages) true) w) t.overlaps (overlap_watershed t) (joins t) w (fun j ->
+     line t j; known j; joins_def t j; met_in_def r.villages true w j (Iarray.Refined.get t.overlaps j));
+-  sum_from (((met_in r.villages) false) w) t.overlaps (overlap_watershed t) (stays_out t) w (fun j ->
++  sum_from (((met_in r.villages) false) w) t.overlaps (overlap_village t) (stays_out t) w (fun j ->
+     line t j; known j; stays_out_def t j; met_in_def r.villages false w j (Iarray.Refined.get t.overlaps j));
+   sum_from ((((gets_in t) r.villages) c) w) t.overlaps (overlap_watershed t) ((carried t) c) w (fun j ->
+     line t j; gets_is t r c j; gets_in_def t r.villages c w j (Iarray.Refined.get t.overlaps j))
