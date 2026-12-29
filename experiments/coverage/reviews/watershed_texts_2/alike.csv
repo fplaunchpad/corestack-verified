@@ -1,0 +1,5 @@
+101,"alike: 3, no argument is looked at when the list is absent",compiles,66s 
+102,"alike: 7, two lists of 4 and 6",compiles,66s 
+103,"alike: 12, figures are not looked at with fails",refused,"31s pattern_laws: File ""pattern_laws.ml"", line 111, characters 182-185: 111 | if pattern_argument l || pattern_size l || pattern_range l then () else begin pattern_says_def l a; size_def a; size_up (tail a 1Z); all_told l table (watersheds_at l) all a 1Z end)) ^^^ Error: Refine"
+104,"alike: 11, figures to 2 10^14 with common",refused,"29s latest_laws: File ""latest_laws.ml"", line 177, characters 69-71: 177 | if latest_argument l || latest_size l || latest_range l then () else begin let x = { l; c = first_cells cells (cells_of rest); n = columns * last } in is_asked_def x; all_told x s a end ^^ Error: Refinem"
+105,"alike: 7, limit to 2,000 with divergence",refused,"10s mix_laws: File ""mix_laws.ml"", line 104, characters 58-60: 104 | if mix_argument l || mix_size l || mix_range l then () else ten_cells l c a () ^^ Error: Refinement could not be proved (counterexample) File ""mix_laws.ml"", line 95, characters 53-161: 95 | let (mix_told @ "

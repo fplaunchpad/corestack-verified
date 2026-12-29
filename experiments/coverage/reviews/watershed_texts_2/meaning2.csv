@@ -1,0 +1,6 @@
+3,3: a quorum above 1 is let through with above,NOT SEEN,3 3 5 3 2 1 1 1 1 6 0,0 1 0 1 0 1 0 1000000 0 0 0,11,
+16,8: 101 parts are let through when the whole is missing,NOT SEEN,8 5 20 101 M 4 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1,0 101 0 1 0 M 4 M 4 M 4 M 4 M 4 M 4 M 4 ,12,
+26,5: a longitude above the range is let through with single,NOT SEEN,5 1 180000000001 0 0 0 0 0 0 0,0 7 0,13,
+28,4: a perimeter above the range is let through when the area is 0,NOT SEEN,4 10000000001 0 0 0,0 M 5,13,
+34,11: W = 0 with w = 0 is Size,NOT SEEN,11 0 0 0 0 1 1 0,0 0 M 1,11,
+38,12: a pattern without a condition is let through when counted is 0,NOT SEEN,12 0 0 1 1 0 0 0,0,12,

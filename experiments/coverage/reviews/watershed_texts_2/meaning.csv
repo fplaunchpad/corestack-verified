@@ -1,0 +1,40 @@
+1,3: no argument is looked at when the list is absent,NOT SEEN,3 7 5 1 2 0 1 0 0,0 M 1 M 1 M 1 M 1 M 1,11,
+2,3: op is not looked at when the list is empty or absent,NOT SEEN,3 7 5 1 2 0 1 1 0,0 0 0 0 0 0 0 M 5 M 5,11,
+3,3: a quorum above 1 is let through with above,NO PROGRAM,"File ""group_spec.ml"", line 23, characters 163-167: 23 | else if not (is_from_to 1Z op 6Z && is_from_to (-100_000_000_000_000Z) limit 100_000_000_000_000Z && is_from_to 1Z d 1_000Z && (is_from_to 0Z c (number d) || (edge = Word (Some 1Z) && is_from_to 0Z c 1_000Z)) && is_from_to 0Z edge 1Z && is_from"
+4,3: a member below -10^14 is let through with skip,NOT SEEN,3 3 5 1 2 0 1 1 1 -100000000000001 0,0 1 0 1 0 0 0 0 0 0 0,13,
+5,3: the limit is not looked at when no member is known,NOT SEEN,3 3 100000000000001 1 2 0 1 1 1 M 4,0 1 0 0 0 0 0 M 4 M 4,11,
+6,6: top is not looked at when the list is absent,NOT SEEN,6 1 -1 0 0,0 M 1 M 1 M 1 M 1,11,
+7,6: an area above the range is let through when top is above 0,NOT SEEN,6 1 1 1 1 100000000000001 0,0 1 0 1 0 0 0 0 0 1,13,
+8,6: least above the range is let through with members,NOT SEEN,6 100000000000001 1 1 1 5 0,0 1 0 0 0 0 0 0 0,11,
+9,7: two lists of 4 and 6,NOT SEEN,7 0 100 4 6 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0,0 0 0 1 0 2 0 5 0 1 0 2 0 5 0,12,
+10,"7: limit to 2,000 with divergence",NOT SEEN,7 1 1001 5 5 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0,0 0 0 1 0 2 0 5 0 1 0 2 0 5 0,11,
+11,7: a share above 100 percent is let through with divergence,NOT SEEN,7 1 100 5 5 1000001 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0,0 1 0 1 0 2 0 1 0 1 0 2 0 5 0,13,
+12,7: a share above 100 percent is let through with limit 0,NOT SEEN,7 0 0 5 5 1000001 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0,0 1 0 1 0 2 0 1 0 1 0 2 0 5 0,13,
+13,7: Size not seen with divergence when one list is empty,NOT SEEN,7 1 100 0 5 1 0 1 0 1 0 1 0 1 0,13,12,
+14,8: parts above the range are let through when the whole is missing,NOT SEEN,8 5 20 1 M 4 100000000000001 0,0 100000000000001 0 1 0 M 4 M 4 M 4 M 4 ,13,
+15,8: a whole above the range is let through when a part is missing,NOT SEEN,8 5 20 1 100000000000001 0 M 4,0 M 4 M 4 M 4 M 4 M 4 M 4 M 4,13,
+16,8: 101 parts are let through when the whole is missing,NO PROGRAM,"File ""parts_spec.ml"", line 22, characters 39-40: 22 | else if n < 1Z || 100Z < n && not (v = Word None && n = 101Z) then refuse 12Z ^ Error: The value v has type Word_spec.word but an expression was expected of type Bigint.t"
+17,9: weeks to 200 with skip,NOT SEEN,9 101 0 1 0 0 0 0,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 0 M ,11,
+18,9: 201 years with skip,NOT SEEN,9 5 0 1 0 0 0 201 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 ,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 201 ,12,
+19,9: an amount of a year without weeks is not looked at,NOT SEEN,9 5 0 1 0 0 0 1 M 4 0 0 100000000000001 0 0 0,0 1 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 0 M ,13,
+20,9: b is not looked at when a is missing,NOT SEEN,9 5 0 0 0 0 0 1 0 0 0 0 M 4 100000000000001 0,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 1 M ,13,
+21,9: severe weeks are not looked at when moderate is missing,NOT SEEN,9 5 0 0 0 0 0 1 M 4 101 0 0 0 0 0,0 1 0 M 4 0 M 4 0 M 4 0 M 4 0 M 4 0 0 M ,13,
+22,9: a limit above the range is let through when there are years,NOT SEEN,9 5 0 0 100000000000001 0 0 1 0 0 0 0 0 0 0 0,0 0 0 M 5 0 M 5 0 M 5 0 M 5 0 M 5 0 1 0 ,11,
+23,10: trend is not looked at when the balance is missing,NOT SEEN,10 0 0 M 4 2 0 0 0 0 0,0 M 4 0 0,13,
+24,10: a stage of 5 is let through when the aquifer is missing,NOT SEEN,10 0 0 1 0 1 0 M 2 5 0,0 1 0 M 2,13,
+25,10: zero is not looked at when the balance is not 0,seen,10 2 0 1 0 1 0 0 0 0 0,0 1 0 0 0,11,"examples: limits, 10 argument and range: 10 2 0 100000000000001 0 0 0 0 0 0 0 is 13 must be 11 examples: 190 exampl"
+26,5: a longitude above the range is let through with single,NO PROGRAM,"File ""side_spec.ml"", line 22, characters 37-41: 22 | else if not ((is_longitude x || (axis = Word (Some 1Z) && is_cell 0Z 360_000_000_000Z x)) && is_latitude y && is_longitude px && is_latitude py) then refuse 13Z ^^^^ Error: The value axis has type Word_spec.word but an expression was expected of t"
+27,5: a place above the range is let through when the centre is missing,NOT SEEN,5 0 M 4 0 0 180000000001 0 0 0,0 M 4,13,
+28,4: a perimeter above the range is let through when the area is 0,NO PROGRAM,"File ""circle_spec.ml"", line 22, characters 27-30: 22 | if not (is_cell 0Z (if a.v = Some 0Z then 20_000_000_000Z else 10_000_000_000Z) p && is_cell 0Z 100_000_000_000_000Z a) then refuse 13Z ^^^ Error: The field access a.v has type Bigint.t option but an expression was expected of type Bigint.t"
+29,4: an area above the range is let through when the perimeter is missing,NOT SEEN,4 M 2 100000000000001 0,0 M 2,13,
+30,11: figures above the range are let through with common,NOT SEEN,11 1 0 1 1 1 1 0 100000000000001 0,0 1 100000000000001 0,13,
+31,11: 21 columns are let through with known,NOT SEEN,11 1 1 0 1 21 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 ,0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 ,12,
+32,11: an empty sum is let through with common,NOT SEEN,11 1 0 1 1 1 1 1 5 0 0,0 1 5 0 0 0,12,
+33,11: a column twice is let through with common,NOT SEEN,11 1 0 1 1 1 1 1 5 0 2 1 1,0 1 5 0 10 0,11,
+34,11: W = 0 with w = 0 is Size,NO PROGRAM,"File ""latest_spec.ml"", line 85, characters 54-55: 85 | if not ((is_from_to 1Z w all || (all = 0Z && w = Word (Some 0Z))) && is_from_to 0Z filled 1Z && is_from_to 0Z years 1Z && all_columns columns sums) then refuse 11Z ^ Error: The value w has type Word_spec.word but an expression was expected of ty"
+35,12: figures are not looked at with fails,NOT SEEN,12 1 1 1 0 0 1 0 0,0 0 0,13,
+36,12: the limits of the table are not looked at when there are watersheds,NOT SEEN,12 0 1 1 1 0 1 1 1 1 100000000000000000000000000000000000000,0 0 0 0 0 0,11,
+37,"12: 10,001 villages are let through with fails",seen,12 1 1 1 0 1 1 10002 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1,0 0 0,12,"examples: limits, 12 12 10001: 12 0 2 1 0 1 1 0 1 10001 0 1 0 1 1 0 2 1 0 3 1 0 4 1 0 5 1 0 6 1 0 7 1 0 8 1 0 9 1 0"
+38,12: a pattern without a condition is let through when counted is 0,NO PROGRAM,"File ""pattern_spec.ml"", line 147, characters 150-152: 147 | else if 100_000Z < n || figures < 1Z || 1_000Z < figures || 100Z < patterns || not (none_long (match table with { counted = Word (Some 0Z); conditions = [] } :: more -> more | _ -> table)) || not (all_short all) then refuse 12Z ^^ Error: Bi"
+39,12: 101 patterns are let through when there is no watershed,seen,12 0 0 1 101 0 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0,0,12,"examples: limits, 12 12 101: 12 0 0 1 101 0 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1 0 1 1 1 0 1"
+40,12: F = 0 and a pattern without a condition is Argument,seen,12 0 0 0 1 1 0,11,12,"examples: examples of the rule, 13 F 0: 12 0 0 0 1 1 0 is 11 must be 12 examples: 190 examples of the rule, 900 one"
