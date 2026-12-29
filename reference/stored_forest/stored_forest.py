@@ -11,6 +11,9 @@ from fractions import Fraction
 HALF_DAY = 12 * 60 * 60 * 1_000
 WEATHER, PLACE, LEAF, TIME = 10**18, 10**12, 10**9, 10**14
 BILLION = 10**9
+NAMES = ['MSAVI', 'NDMI', 'NDVI', 'NDWI', 'SAVI', 'NDBI', 'NDIIB7', 'Albedo', 'LST',
+         'Rainf_tavg', 'RootMoist_inst', 'SoilMoi0_10cm_inst', 'CanopInt_inst', 'AvgSurfT_inst', 'Qair_f_inst', 'Wind_f_inst', 'Psurf_f_inst', 'SoilTMP0_10cm_inst',
+         'Qsb_acc', 'Swnet_tavg', 'Lwnet_tavg', 'Qg_tavg', 'Qh_tavg', 'Qle_tavg', 'SWdown_f_tavg', 'Tair_f_inst']
 
 
 # A number that is used, and one that is not. `is_plain` looks at the points of the second kind.
@@ -147,10 +150,10 @@ def quantity_at(images, k, place, short):
     return top / under if under else None
 
 
-def forest(pixel, time, images, place, zones, forests, short, a, b, names=None):
+def forest(pixel, time, images, place, zones, forests, short, a, b, names=NAMES):
     if len(pixel) != 8 or len(place) != 6 or short not in ('none', 'leave') or any(len(quantities) != 17 or any(len(each) != 4 for each in quantities) for _, quantities in images) \
             or any(len(node) not in (1, 4) for _, trees in forests for tree in trees if type(tree) is list for node in tree) \
-            or any(type(tree) is str for _, trees in forests for tree in trees) and (names is None or len(names) != 26 or len(set(names)) != 26):
+            or any(type(tree) is str for _, trees in forests for tree in trees) and (len(names) != 26 or len(set(names)) != 26):
         raise ValueError('no question')
     refuse_if(len(images) > 100 or len(zones) > 20 or len(forests) > 20, 'Size')
     refuse_if(any(v is not None and outside(v, 0, 65_535) for v in pixel), 'Scene')

@@ -14,9 +14,8 @@ For another program:
     made(seed, count, kind, names)               gives (question, cases, answer)
     questions(seed, count, answer, kind, names)  gives (question, answer(question), cases)
     large(seed, names)                           gives (name, question, answer) for a few large forests
-    open_questions(names)                        gives (what, question, answer) for texts on which the words have two readings
 
-`names` are the names of the features 0 to 25 in the texts. The words do not list them, and those of this file are made up.
+`names` are the names of the features 0 to 25 in the texts. Without it they are those of the rule.
 
 `made` and `large` use no other module: questions, cases and answers come from this file alone, in
 another way than in stored_forest.py. The features are decimal numbers of 120 digits, with the root
@@ -658,7 +657,9 @@ ALL_CASES = CASES + REFUSED
 
 # ------------------------------------------------ trees as text
 
-NAMES = [f'n{i}' for i in range(26)]                     # n1 is the beginning of n10
+NAMES = ['MSAVI', 'NDMI', 'NDVI', 'NDWI', 'SAVI', 'NDBI', 'NDIIB7', 'Albedo', 'LST',
+         'Rainf_tavg', 'RootMoist_inst', 'SoilMoi0_10cm_inst', 'CanopInt_inst', 'AvgSurfT_inst', 'Qair_f_inst', 'Wind_f_inst', 'Psurf_f_inst', 'SoilTMP0_10cm_inst',
+         'Qsb_acc', 'Swnet_tavg', 'Lwnet_tavg', 'Qg_tavg', 'Qh_tavg', 'Qle_tavg', 'SWdown_f_tavg', 'Tair_f_inst']
 
 
 def written(v, places, r=None):
@@ -667,13 +668,15 @@ def written(v, places, r=None):
     whole, rest = digits[:-places], digits[-places:]
     least = max(1, len(rest.rstrip('0')))
     rest = rest[:least if r is None or r.random() < 0.7 else r.randint(least, places)]
+    if r and not int(rest) and r.random() < 0.5:         # a whole number, without a point
+        rest = ''
     sign = '-' if v < 0 or v == 0 and r and r.random() < 0.3 else ''
-    return sign + ('00' if r and r.random() < 0.05 else '') + whole + '.' + rest
+    return sign + ('00' if r and r.random() < 0.05 else '') + whole + ('.' + rest if rest else '')
 
 
 def unused(r):
     """A number that the rule does not use."""
-    return r.choice([str(r.randint(0, 4_000)), f'{r.randint(0, 900)}.{r.randint(0, 10**r.randint(1, 14))}', '0', '0.0', str(r.randint(0, 10**20))])
+    return r.choice([str(r.randint(0, 4_000)), f'{r.randint(0, 900)}.{r.randint(0, 10**r.randint(1, 14))}', '0', '0.0', str(r.randint(0, 10**20)), f'{r.randint(0, 99)}.', f'.{r.randint(0, 99)}'])
 
 
 def lines_of(r, tree, names):
@@ -925,6 +928,34 @@ def number_of(change):
     return at(any_line, lambda r, line, names: line.__setitem__(1, change(r, int(line[1]))))
 
 
+def deep_rounded(r, lines, names):
+    """The same with a number that is the right one in floating point, and not in whole numbers."""
+    lines = lines_of(r, as_table(r, shaped(r, r.choice([2, 3]), 70)), names)
+    line = r.choice([line for line in lines if int(line[1]) > 2**58])
+    k = int(line[1])
+    line[1] = str(next(n for n in r.sample([k + d for d in range(-4, 5)], 9) if n != k and float(n) == float(k)))
+    return text_of(lines)
+
+
+def signs_with_another_end(r, first, second, names):
+    """`<` and `>=`, in one line or in both."""
+    first[3], second[3] = r.choice([('<', '>='), ('<', '>'), ('<=', '>=')])
+
+
+def last_line_is_missing(r, lines, names):
+    return text_of(lines[:-1])
+
+
+def last_two_are_missing(r, lines, names):
+    """The two last lines are the children of one node, and what is left would be whole if this node were a leaf."""
+    return text_of(lines_of(r, as_table(r, shaped(r, 2, r.choice([1, 2, 3, 6]))), names)[:-2])
+
+
+def other_piece(r, first, second, names):
+    """One number written in two ways."""
+    first[4], second[4] = r.sample(r.choice([['0.5', '0.50', '00.5'], ['7', '7.0', '07'], ['0.0', '-0.0', '0'], ['-1.25', '-1.250', '-01.25']]), 2)
+
+
 def deep_number(r, lines, names):
     """A tree of 70 steps down, where a line far down has a number that is wrong by 1 or 2^64, or is written with an exponent."""
     lines = lines_of(r, as_table(r, shaped(r, r.choice([2, 3]), 70)), names)
@@ -938,6 +969,11 @@ def out_of_range(places, end):
     return lambda r, v: r.choice(['', '-']) + r.choice([written(end + 1, places), written(end * 10, places), str(end // 10**places + 1) + '.0'])
 
 
+def ends_with_zeros(places):
+    """One digit more than allowed after the point, or a few, which are zeros."""
+    return lambda r, v: v.partition('.')[0] + '.' + v.partition('.')[2].ljust(places + r.choice([1, 1, 3]), '0')
+
+
 def short_exponent(r, v):
     """So few digits that only the exponent is wrong."""
     return r.choice(['', '-']) + f'{r.randint(0, 9)}.{r.randint(0, 99)}' + r.choice(['e0', 'E-3', 'e+2', 'e1'])
@@ -949,25 +985,25 @@ def without_point_side(r, v):
 
 
 TEXTS = [
-    ('the number of a node is another one', number_of(lambda r, k: str(r.choice([k + 1, k + 2, 2 * k, k + 2**64, 0])))), ('the number of a node far down is another one', deep_number), ('the number of a node has a leading zero', number_of(lambda r, k: f'0{k}')), ('no bracket after the number of a node', on_a_row(lambda r, row: row.replace(')', r.choice(['', '.', ' )', '))']), 1))),
+    ('the number of a node is another one', number_of(lambda r, k: str(r.choice([k + 1, k + 2, 2 * k, k + 2**64, 0])))), ('the number of a node far down is another one', deep_number), ('the number of a node far down is another one, and the same in floating point', deep_rounded), ('the number of a node has a leading zero', number_of(lambda r, k: f'0{k}')), ('no bracket after the number of a node', on_a_row(lambda r, row: row.replace(')', r.choice(['', '.', ' )', '))']), 1))),
     ('blanks before the number: one less or none', at(is_child, word(0, lambda r, v: v[1:], lambda r, v: ''))), ('blanks before the number: one or two more', at(any_line, word(0, lambda r, v: v + ' ', lambda r, v: v + '  '))),
     ('two blanks between words', on_a_row(lambda r, row: put_in(r, row, ' ', blanks_in(r, row)))), ('no blank between words', on_a_row(lambda r, row: (lambda i: row[:i] + row[i + 1:])(r.choice(blanks_in(r, row))))), ('a blank at the end of a line', on_a_row(lambda r, row: row + ' ')),
     ('a tab for blanks', on_a_row(lambda r, row: (lambda i: row[:i] + '\t' + row[i + 1:])(r.choice(blanks_in(r, row))) if r.random() < 0.7 or row[0] != ' ' else '\t' + row[2:])),
     ('a name that is none of the 26', both(no_name)), ('a name that is only the beginning of one of the 26', both(short_name)), ('a name in other capitals', both(other_capitals)), ('the two children have different names', both(other_name)), ('the root has another name', at(lambda line: not is_child(line), word(2, lambda r, v: 'Root', lambda r, v: 'roots', lambda r, v: NAMES[0]))), ('a line without a name', at(any_line, word(2, lambda r, v: None))),
-    ('the signs of the two children are exchanged or the same', both(two_signs)), ('another sign', at(is_child, word(3, lambda r, v: '<', lambda r, v: '>=', lambda r, v: '=', lambda r, v: '=<', lambda r, v: '< ='))), ('a line without a sign', at(is_child, word(3, lambda r, v: None))),
-    ('the two children have different limits', both(other_limit)), ('a limit with ten digits after the point', both(two_limits(lambda r, v: v.partition('.')[0] + '.' + v.partition('.')[2].ljust(9, '0') + str(r.randint(1, 9))))),
-    ('a limit with no digit on one side of the point', both(two_limits(without_point_side))), ('a limit with a plus, two signs or two points', both(two_limits(lambda r, v: '+' + v.removeprefix('-'), lambda r, v: v[:-3] + '.5', lambda r, v: '--' + v.removeprefix('-')))), ('a limit with an exponent', both(two_limits(short_exponent))),
+    ('the signs of the two children are exchanged or the same', both(two_signs)), ('`<` in place of `<=`, or `>=` in place of `>`', both(signs_with_another_end)), ('another sign', at(is_child, word(3, lambda r, v: '<', lambda r, v: '>=', lambda r, v: '=', lambda r, v: '=<', lambda r, v: '< ='))), ('a line without a sign', at(is_child, word(3, lambda r, v: None))),
+    ('the two children have different limits', both(other_limit)), ('the two children have one limit that is written in two ways', both(other_piece)), ('a limit with ten digits after the point, the last a zero', both(two_limits(ends_with_zeros(9)))), ('a limit with ten digits after the point', both(two_limits(lambda r, v: v.partition('.')[0] + '.' + v.partition('.')[2].ljust(9, '0') + str(r.randint(1, 9))))),
+    ('a limit with no digit on one side of the point', both(two_limits(without_point_side))), ('a limit with a plus, two signs or two points', both(two_limits(lambda r, v: '+' + v.removeprefix('-'), lambda r, v: v.partition('.')[0] + '.1.5', lambda r, v: '--' + v.removeprefix('-')))), ('a limit with an exponent', both(two_limits(short_exponent))),
     ('a limit out of range', both(two_limits(out_of_range(9, W)))), ('a line without a limit', at(is_child, word(4, lambda r, v: None))),
-    ('a leaf with seven digits after the point', at(is_leaf, word(7, lambda r, v: v.partition('.')[0] + '.' + v.partition('.')[2].ljust(6, '0') + str(r.randint(1, 9))))), ('a leaf with no digit on one side of the point', at(is_leaf, word(7, without_point_side))),
-    ('a leaf with an exponent', at(is_leaf, word(7, short_exponent))), ('a leaf with a plus, two points or no number', at(is_leaf, word(7, lambda r, v: '+' + v.removeprefix('-'), lambda r, v: v + '.0', lambda r, v: r.choice(['nan', 'inf', 'NA', '--1.0', '-', '1,5'])))),
+    ('a leaf with seven digits after the point, the last a zero', at(is_leaf, word(7, ends_with_zeros(6)))), ('a leaf with seven digits after the point', at(is_leaf, word(7, lambda r, v: v.partition('.')[0] + '.' + v.partition('.')[2].ljust(6, '0') + str(r.randint(1, 9))))), ('a leaf with no digit on one side of the point', at(is_leaf, word(7, without_point_side))),
+    ('a leaf with an exponent', at(is_leaf, word(7, short_exponent))), ('a leaf with a plus, two points or no number', at(is_leaf, word(7, lambda r, v: '+' + v.removeprefix('-'), lambda r, v: v.partition('.')[0] + '.1.0', lambda r, v: r.choice(['nan', 'inf', 'NA', '--1.0', '-', '1,5'])))),
     ('a leaf out of range in the text', at(is_leaf, word(7, out_of_range(6, L)))), ('a leaf without a star', at(is_leaf, star(False))), ('a split with a star', at(is_split, star(True))), ('a star in another form', at(is_leaf, lambda r, line, names: line[8].__setitem__(-1, r.choice(['**', '* *', 'x', '(*)'])))),
     ('no blank before the star', in_text(lambda r, rows: (lambda i: [*rows[:i], rows[i].replace(' *', '*'), *rows[i + 1:]])(r.choice([i for i, row in enumerate(rows) if row[-1] == '*'])))),
     ('the second child with all below comes first', second_side_first), ('the lines go across and not down', across),
-    ('a line is missing', in_text(lambda r, rows: (lambda i: rows[:i] + rows[i + 1:])(r.randrange(len(rows))))), ('a node is missing with all below it', part_is_missing), ('a line stands twice', in_text(lambda r, rows: (lambda i: rows[:i] + [rows[i]] + rows[i:])(r.randrange(len(rows))))),
+    ('a line is missing', in_text(lambda r, rows: (lambda i: rows[:i] + rows[i + 1:])(r.randrange(len(rows))))), ('the last line is missing', last_line_is_missing), ('the last two lines are missing, both children of one node', last_two_are_missing), ('a node is missing with all below it', part_is_missing), ('a line stands twice', in_text(lambda r, rows: (lambda i: rows[:i] + [rows[i]] + rows[i:])(r.randrange(len(rows))))),
     ('one line below a leaf', children_of_a_leaf(1)), ('two lines below a leaf with a star', children_of_a_leaf(2)), ('an empty line', in_text(lambda r, rows: (lambda i: rows[:i] + [''] + rows[i:])(r.choice([0, len(rows), r.randint(0, len(rows))])))), ('a second tree behind the first', in_text(lambda r, rows: rows + r.choice([rows, ['1) root 1 1 1.0 (1) *']]))),
     ('the last newline is missing', in_text(lambda r, rows: '\n'.join(rows))), ('words behind the last newline', in_text(lambda r, rows: '\n'.join(rows) + '\n' + r.choice([' ', 'x', '1) root 1 1 1.0 (1) *', '#']))), ('no text', in_text(lambda r, rows: r.choice(['', '\n']))), ('a return before the newline', in_text(lambda r, rows: '\r\n'.join(rows) + '\r\n' if r.random() < 0.6 else '\n'.join(rows) + '\r\n')),
     ('a comment behind a line', on_a_row(lambda r, row: row + r.choice([' # a leaf', '#', ' #']))), ('a line that is a comment', in_text(lambda r, rows: (lambda i: rows[:i] + [r.choice(['# n= 1649', '#', '  # x'])] + rows[i:])(r.choice([0, 0, len(rows), r.randint(0, len(rows))])))),
-    ('a number that is not used has an exponent', numbers('1e3', '2.5e-05', '1E3')), ('a number that is not used has two points', numbers('1.2.3', '1..2', '1.2.')), ('a number that is not used is none', numbers('NA', 'nan', 'x', '1,5', '1/2', '--1', '+1', '0x1')), ('N or E is below 0', at(any_line, lambda r, line, names: line.__setitem__(r.choice([5, 6]), r.choice(['-1', '-0.5', '-0'])))),
+    ('a number that is not used has an exponent', numbers('1e3', '2.5e-05', '1E3')), ('a number that is not used has two points', numbers('1.2.3', '1..2', '1.2.')), ('a number that is not used is a point alone', numbers('.')), ('a number that is not used is none', numbers('NA', 'nan', 'x', '1,5', '1/2', '--1', '+1', '0x1')), ('N or E is below 0', at(any_line, lambda r, line, names: line.__setitem__(r.choice([5, 6]), r.choice(['-1', '-0.5', '-0'])))),
     ('a number that is not used is missing', at(any_line, lambda r, line, names: line.__setitem__(r.choice([5, 6]), None))), ('the root without its number in brackets', inside_the_root([], ['12'], ['()'])), ('the number in the brackets has a wrong form', inside_the_root(['(-1)'], ['(1e3)'], ['(1.2.3)'], ['(x)'], ['( 1)'], ['(1))'])),
     ('a number in brackets in another line', at(is_child, lambda r, line, names: line[8].insert(0, '(12)')))]
 
@@ -986,6 +1022,9 @@ def wrong_text(change):
     return inside
 
 
+OFTEN = 'the last line is', 'the last two lines', '`<` in place', 'the same in floating'     # these are asked more often, as few other questions find such a fault
+
+
 def text_plans():
     """As `plans`, for the texts. Each wrong form is put beside each fault of *Zone* and of *Scale*."""
     found = []
@@ -995,7 +1034,7 @@ def text_plans():
             found.append(('Zone', (tag, f'Zone: {other}, and {tag}'), (spoil, second)))
         for _, other, second in (fault for fault in FAULTS if fault[0] == 'Scale'):
             found.append(('Tree', (tag, f'{tag}, and Scale: {other}'), (second, spoil)))
-        found += [('Tree', (tag, f'{tag}, alone'), (spoil,))] * 16
+        found += [('Tree', (tag, f'{tag}, alone'), (spoil,))] * (20 if any(each in what for each in OFTEN) else 14)
     random.Random(1).shuffle(found)
     return found
 
@@ -1005,7 +1044,7 @@ TEXT_CASES = [
     'a text of the root alone', 'a text of three lines', 'a text of 15 lines or more', 'a text with a node number above 2^63', 'each split of a text has a leaf as its first child', 'each split of a text has a leaf as its second child', 'a text whose sides go down equally far, seven lines or more',
     'texts and lists of nodes in one forest', 'a text in a forest that is not the model', '20 texts or more', 'a limit below 0 in a text', 'a limit with nine digits after the point', 'a limit with more zeros at its end than needed', 'a limit of 10^9 or -10^9 in a text', 'a leaf below 0 in a text',
     'a leaf with six digits after the point', 'a leaf with more zeros at its end than needed', f'a leaf of 1000 or -1000 in a text', 'a number that is used begins with 00', 'a used number is -0.0', 'a number that is not used is below 0', 'a number that is not used has more than nine digits after the point',
-    'a number that is not used has no point', *[f'the name of feature {k} in a text' for k in range(26)], 'the pixel goes to a second child in a text', 'one change by chance, and the text is refused', 'one change by chance, and the text has another meaning or none of its own', *[f'a wrong text: {what}' for what, _ in TEXTS]]
+    'a number that is not used has no point', 'a number that is not used begins with a point', 'a number that is not used ends with a point', 'a limit without a point', 'a leaf without a point', *[f'the name of feature {k} in a text' for k in range(26)], 'the pixel goes to a second child in a text', 'one change by chance, and the text is refused', 'one change by chance, and the text has another meaning or none of its own', *[f'a wrong text: {what}' for what, _ in TEXTS]]
 TEXT_PAIRS = list(dict.fromkeys(tag for _, tags, _ in TEXT_PLANS for tag in tags[1:]))
 
 
@@ -1023,16 +1062,16 @@ def look_at_text(tags, r_lines, tree):
         if limit is not None:
             tags.add(f'the name of feature {NAMES.index(line[2])} in a text' if line[2] in NAMES else 'the name of a feature')
             rest = limit.partition('.')[2]
-            tags |= {name for name, holds in (('a limit below 0 in a text', Decimal(limit) < 0), ('a limit with nine digits after the point', len(rest) == 9), ('a limit with more zeros at its end than needed', len(rest) > 1 and rest[-1] == '0'), ('a limit of 10^9 or -10^9 in a text', abs(Decimal(limit)) == BILLION)) if holds}
+            tags |= {name for name, holds in (('a limit below 0 in a text', Decimal(limit) < 0), ('a limit without a point', '.' not in limit), ('a limit with nine digits after the point', len(rest) == 9), ('a limit with more zeros at its end than needed', len(rest) > 1 and rest[-1] == '0'), ('a limit of 10^9 or -10^9 in a text', abs(Decimal(limit)) == BILLION)) if holds}
         if is_leaf(line):
             rest = value.partition('.')[2]
-            tags |= {name for name, holds in (('a leaf below 0 in a text', Decimal(value) < 0), ('a leaf with six digits after the point', len(rest) == 6), ('a leaf with more zeros at its end than needed', len(rest) > 1 and rest[-1] == '0'), ('a leaf of 1000 or -1000 in a text', abs(Decimal(value)) == 1_000)) if holds}
+            tags |= {name for name, holds in (('a leaf below 0 in a text', Decimal(value) < 0), ('a leaf without a point', '.' not in value), ('a leaf with six digits after the point', len(rest) == 6), ('a leaf with more zeros at its end than needed', len(rest) > 1 and rest[-1] == '0'), ('a leaf of 1000 or -1000 in a text', abs(Decimal(value)) == 1_000)) if holds}
         elif value[0] == '-':
             tags.add('a number that is not used is below 0')
         for used in [limit] * (limit is not None) + [value] * is_leaf(line):
             tags |= {name for name, holds in (('a number that is used begins with 00', used.removeprefix('-').startswith('00')), ('a used number is -0.0', used[0] == '-' and Decimal(used) == 0)) if holds}
         for each in line[5:7]:
-            tags |= {name for name, holds in (('a number that is not used has more than nine digits after the point', len(each.partition('.')[2]) > 9), ('a number that is not used has no point', '.' not in each)) if holds}
+            tags |= {name for name, holds in (('a number that is not used has more than nine digits after the point', len(each.partition('.')[2]) > 9), ('a number that is not used has no point', '.' not in each), ('a number that is not used begins with a point', each[0] == '.'), ('a number that is not used ends with a point', each[-1] == '.')) if holds}
 
 
 def shaped(r, turn, down=None):
@@ -1069,31 +1108,6 @@ def by_chance(r, text):
     return ''.join(rows[:j] + rows[j + 1:] if how == 4 else rows[:j] + [rows[j]] + rows[j:] if how == 5 else rows[:j] + rows[j:j + 2][::-1] + rows[j + 2:])
 
 
-def is_open(text):
-    """Whether the text has a form on which the words can be read in two ways, see `open_questions`."""
-    limits = {}
-    for row in (row.split() for row in text.split('\n')):
-        has_sign = len(row) > 3 and row[2] in ('<=', '>')
-        stars = [i for i, word in enumerate(row) if word == '*' and i > 2]
-        leaf = [row[i - 1 - (row[i - 1][0] == '(')] for i in stars[:1]]
-        for used, places in [(word, 9) for word in row[3:4] if has_sign] + [(word, 6) for word in leaf]:
-            rest = used.partition('.')[2]
-            if '.' not in used or len(rest) > places and not rest[places:].strip('0'):
-                return True
-        if any(word.strip('()')[-1:] == '.' or word.strip('()').lstrip('-')[:1] == '.' for word in row):
-            return True
-        if has_sign and row[0][:-1].isdecimal():
-            limits.setdefault(int(row[0][:-1]) // 2, set()).add(row[3])
-    return any(len(each) == 2 and len(set(map(as_number, each))) == 1 for each in limits.values())
-
-
-def as_number(word):
-    try:
-        return Fraction(word)
-    except (ValueError, ZeroDivisionError):
-        return word
-
-
 def with_texts(r, q, turn, names):
     """The question with some of its trees as texts, the cases, and the same question with lists of nodes. The trees keep their meaning
     but for one change by chance: then the lists are those that `table_of` finds, or None for a text that is refused."""
@@ -1116,7 +1130,7 @@ def with_texts(r, q, turn, names):
                 spoiled = True
                 while True:
                     other = by_chance(r, text)
-                    if other != text and not is_open(other):
+                    if other != text:
                         break
                 tree, text = table_of(other, names), other
                 tags.add('one change by chance, and the text ' + ('is refused' if tree is None else 'has another meaning or none of its own'))
@@ -1132,18 +1146,6 @@ def with_texts(r, q, turn, names):
 
 def with_a_text(q):
     return any(type(tree) is str for _, trees in q['forests'] for tree in trees)
-
-
-def open_questions(names=NAMES):
-    """Texts on which the words can be read in two ways: (what, question, the answer of these programs)."""
-    q = {'question': 'forest', 'pixel': [1000, 1000, 2000, 1000, 3000, 2000, 1000, 40000], 'time': 0, 'images': [[0, [[0] * 4 for _ in range(17)]]], 'place': [0, 4, 0, 4, 2, 2], 'zones': [7], 'short': 'none', 'a': 1, 'b': 10_000, 'names': names}
-    rows = lambda limit='0.5', other=None, leaf='30.0', n='9', v='1.5': f'1) root {n} 8.5 {v} (12)\n  2) {names[2]} <= {limit} 4 0 {leaf} *\n  3) {names[2]} > {other or limit} 5 0 50.0 *\n'
-    taken, refused = {'answer': [3000, 0, 7]}, {'refused': 'Tree'}
-    for what, text, answer in (
-            ('a limit without a point', rows(limit='1'), taken), ('a leaf without a point', rows(leaf='30'), taken), ('a number that is not used ends with a point', rows(n='9.'), taken), ('a number that is not used begins with a point', rows(v='-.5'), taken),
-            ('a number that is not used is a point alone', rows(n='.'), refused), ('a limit with ten digits after the point, the last a zero', rows(limit='0.5000000000'), refused), ('a leaf with seven digits after the point, the last a zero', rows(leaf='30.0000000'), refused),
-            ('the limits of the children are equal and written in two ways', rows(limit='0.5', other='0.50'), refused)):
-        yield what, {**q, 'forests': [[7, [text]]]}, answer
 
 
 # ------------------------------------------------ all questions

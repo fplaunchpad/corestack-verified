@@ -4,11 +4,11 @@ It follows the words of `experiments/coverage/images/rule_8.md`, sections 0, 1 a
 Run in this folder with `../../.tools/venv/bin/python`.
 
 - `stored_forest.py`: the rule. `answer(question)` takes any question.
-- `examples.py`: the worked examples 12 to 20, two more tables that are no tree, and texts of trees, which have no example in the rule. 43 checks, all agree.
+- `examples.py`: the worked examples 12 to 20, two more tables that are no tree, and more texts of trees. 49 checks, all agree.
 - `made_up.py [SEED [COUNT [KIND]]]`: made-up questions, and in how many each case occurs. KIND is `list` (default), with trees as lists of nodes, or `text`, with most of them as texts. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself. 2,000 questions take a few seconds.
-- `made_up.py SEED COUNT KIND --write`: the same questions with their answers as text, in the form below. 2,000 of `list` are 44 MB, most of it 21 trees with 100,001 nodes, which are to be refused. 2,000 of `text` are 9 MB.
+- `made_up.py SEED COUNT KIND --write`: the same questions with their answers as text, in the form below. 2,000 of `list` are 44 MB, most of it 21 trees with 100,001 nodes, which are to be refused. 2,000 of `text` are 10 MB.
 
-**For a comparison.** `made_up.made(seed, count, kind, names)` gives `(question, cases, answer)`, all from `made_up.py` alone. `made_up.questions(seed, count, answer, kind, names)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(seed, names)` gives `(name, question, answer)` for eight large forests: up to 1,000 trees, 99,999 nodes, a way of 49,999 splits, 100 weather images, and texts of up to 100,001 lines. `made_up.open_questions(names)` gives `(what, question, answer)` for the texts on which the words have two readings, see *The words*. Leave out `names` for those of this folder, or **give the 26 true names**: a program that has the names built in needs that.
+**For a comparison.** `made_up.made(seed, count, kind, names)` gives `(question, cases, answer)`, all from `made_up.py` alone. `made_up.questions(seed, count, answer, kind, names)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing. `made_up.large(seed, names)` gives `(name, question, answer)` for eight large forests: up to 1,000 trees, 99,999 nodes, a way of 49,999 splits, 100 weather images, and texts of up to 100,001 lines. `names` can be left out: they are then the 26 names of the rule.
 
 ## The form of a question and of an answer
 
@@ -23,8 +23,8 @@ One line of JSON for each question: a list of two objects, the question and its 
 - `images`: the weather images. Each is `[time, quantities]`, and `quantities` has 17 lists of four, for the features 9 to 25. The four are lower left, lower right, upper left, upper right, each a number of billionths or `null`.
 - `place`: `[x1, x2, y1, y2, x, y]`.
 - `zones`: a list of numbers. `forests`: a list of `[zone, trees]`. A tree is a list of nodes, and the place in the list is the number of the node, from 0. A leaf is `[number]`, in millionths. A split is `[feature, limit, first, second]`, with the limit in billionths. In place of the list a tree can be a string, see below.
-- **A tree as text** stands in the place of its list of nodes, as one string with all its lines and a newline (`\n` in JSON) at the end of each: `"1) root 9 8.5 7 (12)\n  2) n2 <= 0.5 4 0 30.0 *\n  3) n2 > 0.5 5 0 50.0 *\n"`. Nothing is taken off or added. One forest can have texts and lists. The strings of the made-up questions have only ASCII characters, with a tab and a return in some.
-- `names`: the names of the features 0 to 25, in this order, 26 different strings. It is there in all questions of kind `text`, and in no other. The words speak of "the 26 names" and do not list them, so the question gives them.
+- **A tree as text** stands in the place of its list of nodes, as one string with all its lines and a newline (`\n` in JSON) at the end of each: `"1) root 9 8.5 7 (12)\n  2) NDVI <= 0.5 4 0 30.0 *\n  3) NDVI > 0.5 5 0 50.0 *\n"`. Nothing is taken off or added. One forest can have texts and lists. The strings of the made-up questions have only ASCII characters, with a tab and a return in some.
+- `names`: the names of the features 0 to 25, in this order, 26 different strings. It is there in all questions of kind `text`. `stored_forest.py` takes those of the rule when it is left out.
 - `short`: `"none"` or `"leave"`. `a`, `b`: numbers.
 - The answer: `{"answer": [number, reason, zone]}`. The number is `null` when the reason is not 0, and the zone is `null` with reason 1.
 - A question that is refused has the answer `{"refused": NAME}` and nothing else. NAME is `Size`, `Scene`, `Time`, `Weather`, `Place`, `Zone`, `Tree` or `Scale`.
@@ -54,17 +54,7 @@ Both programs have one author, so a wrong reading of the words would be in both.
 - An image in the 24 hours with no number at all gives reason 5, not 4.
 - With `none` too, a cell with the weight 0 may be missing.
 
-**The trees as text.** Where the words can be read in two ways, or leave something out, with the reading taken. The first four are in `open_questions` and in no other made-up question, so that they do not disturb a comparison.
-
-1. *A used number without a point*, such as a limit of `1`. "At least one digit on each side of the point" can ask for a point, or speak only of numbers that have one. Taken: `1` is a number.
-2. *A number that is not used, with a point at its begin or end*: `.5`, `5.`. "A number of digits with at most one point" does not say where the point stands. Taken: anywhere, with at least one digit. A point alone is refused.
-3. *Too many digits that are zeros*: a limit of `0.5000000000`. "At most 9 digits after the point" refuses it. "A number that would need more digits" would not. Taken: refused.
-4. *The same LIMIT*: `0.5` in one child and `0.50` in the other. The same number, but not the same word. Taken: refused, as a LIMIT is a piece of the text.
-5. *The names* are not listed. See `names` above.
-6. *Zeros at the begin of a number and a minus before 0*: `007.0`, `-0.0`. Only the number of the node is said to have no leading zeros. Taken: allowed, and -0.0 is 0. These are in the made-up questions, with cases of their own.
-7. *Lists beside texts*: "each tree" can mean all trees of a question. Taken: each tree by itself is one or the other.
-8. *The limits of a list* hold for a text too: 1 to 100,000 lines, limits up to 10^9 and leaves up to 1,000 in the units of the text. All else is `Tree`, at its place in the order of the refusals: after `Zone`, before `Scale`.
-9. *A digit* is one of 0 to 9.
+**The trees as text.** The rule says how a number is written, that both children have the same piece of text as LIMIT, and what the 26 names are. So a limit of `1`, a number that is not used of `.5` or `5.`, and `007.0` and `-0.0` are taken. A point alone, a limit of `0.5000000000`, a leaf of `30.0000000`, and `0.5` beside `0.50` are refused. All of these are among the made-up questions of kind `text`. A digit is one of 0 to 9.
 
 ## What the made-up questions reach
 
@@ -205,126 +195,138 @@ Refused, each 21 times or more: Tree: no tree; Place: x1 > x2 or y1 > y2; Tree: 
 
 **Two faults at once.** For each two names that are neighbours in the order, each of these faults of the one is put beside each of the other: 184 pairs, each once or more with every seed. In each of these questions both faults are there: without the checks of the first name the answer is the second one.
 
-*With trees as texts.* In 2,000 questions with seed 1, of which 1447 are refused, and 186 have a number. Each case occurs in at least 20 questions for the seeds 1 to 10, and both programs agree on all of them. Each wrong form of a text is alone in 16 questions, and beside each fault of *Zone* and of *Scale* once or more with every seed: 406 questions of different kinds. A change by chance puts in, takes away or exchanges a character or a line.
+*With trees as texts.* In 2,000 questions with seed 1, of which 1497 are refused, and 165 have a number. Each case occurs in at least 20 questions for the seeds 1 to 10, and both programs agree on all of them. Each wrong form of a text is alone in 14 questions or more, and beside each fault of *Zone* and of *Scale* once or more with every seed. A change by chance puts in, takes away or exchanges a character or a line.
 
 | Case | Questions |
 |---|---|
-| a text of the root alone | 456 |
-| a text of three lines | 439 |
-| a text of 15 lines or more | 434 |
-| a text with a node number above 2^63 | 39 |
-| each split of a text has a leaf as its first child | 147 |
-| each split of a text has a leaf as its second child | 156 |
-| a text whose sides go down equally far, seven lines or more | 52 |
-| texts and lists of nodes in one forest | 343 |
-| a text in a forest that is not the model | 500 |
-| 20 texts or more | 53 |
-| a limit below 0 in a text | 599 |
-| a limit with nine digits after the point | 620 |
-| a limit with more zeros at its end than needed | 389 |
-| a limit of 10^9 or -10^9 in a text | 316 |
-| a leaf below 0 in a text | 640 |
-| a leaf with six digits after the point | 656 |
-| a leaf with more zeros at its end than needed | 414 |
-| a leaf of 1000 or -1000 in a text | 409 |
-| a number that is used begins with 00 | 499 |
-| a used number is -0.0 | 397 |
-| a number that is not used is below 0 | 580 |
-| a number that is not used has more than nine digits after the point | 597 |
-| a number that is not used has no point | 654 |
-| the name of feature 0 in a text | 398 |
-| the name of feature 1 in a text | 372 |
-| the name of feature 2 in a text | 339 |
-| the name of feature 3 in a text | 359 |
-| the name of feature 4 in a text | 348 |
-| the name of feature 5 in a text | 369 |
-| the name of feature 6 in a text | 355 |
-| the name of feature 7 in a text | 313 |
-| the name of feature 8 in a text | 338 |
-| the name of feature 9 in a text | 328 |
-| the name of feature 10 in a text | 334 |
-| the name of feature 11 in a text | 332 |
-| the name of feature 12 in a text | 347 |
-| the name of feature 13 in a text | 334 |
-| the name of feature 14 in a text | 316 |
-| the name of feature 15 in a text | 329 |
-| the name of feature 16 in a text | 330 |
-| the name of feature 17 in a text | 337 |
-| the name of feature 18 in a text | 345 |
-| the name of feature 19 in a text | 352 |
-| the name of feature 20 in a text | 331 |
-| the name of feature 21 in a text | 340 |
-| the name of feature 22 in a text | 344 |
-| the name of feature 23 in a text | 338 |
-| the name of feature 24 in a text | 335 |
-| the name of feature 25 in a text | 328 |
-| the pixel goes to a second child in a text | 171 |
-| one change by chance, and the text is refused | 171 |
-| one change by chance, and the text has another meaning or none of its own | 32 |
-| a wrong text: the number of a node is another one | 22 |
-| a wrong text: the number of a node far down is another one | 22 |
-| a wrong text: the number of a node has a leading zero | 22 |
-| a wrong text: no bracket after the number of a node | 22 |
-| a wrong text: blanks before the number: one less or none | 22 |
-| a wrong text: blanks before the number: one or two more | 22 |
-| a wrong text: two blanks between words | 22 |
-| a wrong text: no blank between words | 22 |
-| a wrong text: a blank at the end of a line | 22 |
-| a wrong text: a tab for blanks | 22 |
-| a wrong text: a name that is none of the 26 | 22 |
-| a wrong text: a name that is only the beginning of one of the 26 | 22 |
-| a wrong text: a name in other capitals | 22 |
-| a wrong text: the two children have different names | 22 |
-| a wrong text: the root has another name | 22 |
-| a wrong text: a line without a name | 22 |
-| a wrong text: the signs of the two children are exchanged or the same | 22 |
-| a wrong text: another sign | 22 |
-| a wrong text: a line without a sign | 22 |
-| a wrong text: the two children have different limits | 22 |
-| a wrong text: a limit with ten digits after the point | 22 |
-| a wrong text: a limit with no digit on one side of the point | 22 |
-| a wrong text: a limit with a plus, two signs or two points | 22 |
-| a wrong text: a limit with an exponent | 22 |
-| a wrong text: a limit out of range | 22 |
-| a wrong text: a line without a limit | 22 |
-| a wrong text: a leaf with seven digits after the point | 22 |
-| a wrong text: a leaf with no digit on one side of the point | 22 |
-| a wrong text: a leaf with an exponent | 22 |
-| a wrong text: a leaf with a plus, two points or no number | 22 |
-| a wrong text: a leaf out of range in the text | 22 |
-| a wrong text: a leaf without a star | 22 |
-| a wrong text: a split with a star | 22 |
-| a wrong text: a star in another form | 22 |
-| a wrong text: no blank before the star | 22 |
-| a wrong text: the second child with all below comes first | 22 |
-| a wrong text: the lines go across and not down | 22 |
-| a wrong text: a line is missing | 22 |
-| a wrong text: a node is missing with all below it | 22 |
-| a wrong text: a line stands twice | 22 |
-| a wrong text: one line below a leaf | 22 |
-| a wrong text: two lines below a leaf with a star | 22 |
-| a wrong text: an empty line | 22 |
-| a wrong text: a second tree behind the first | 22 |
-| a wrong text: the last newline is missing | 22 |
-| a wrong text: words behind the last newline | 22 |
-| a wrong text: no text | 22 |
-| a wrong text: a return before the newline | 22 |
-| a wrong text: a comment behind a line | 22 |
-| a wrong text: a line that is a comment | 22 |
-| a wrong text: a number that is not used has an exponent | 22 |
-| a wrong text: a number that is not used has two points | 22 |
-| a wrong text: a number that is not used is none | 22 |
-| a wrong text: N or E is below 0 | 22 |
-| a wrong text: a number that is not used is missing | 22 |
-| a wrong text: the root without its number in brackets | 22 |
-| a wrong text: the number in the brackets has a wrong form | 22 |
-| a wrong text: a number in brackets in another line | 22 |
+| a text of the root alone | 419 |
+| a text of three lines | 393 |
+| a text of 15 lines or more | 365 |
+| a text with a node number above 2^63 | 45 |
+| each split of a text has a leaf as its first child | 136 |
+| each split of a text has a leaf as its second child | 150 |
+| a text whose sides go down equally far, seven lines or more | 51 |
+| texts and lists of nodes in one forest | 279 |
+| a text in a forest that is not the model | 444 |
+| 20 texts or more | 48 |
+| a limit below 0 in a text | 513 |
+| a limit with nine digits after the point | 540 |
+| a limit with more zeros at its end than needed | 269 |
+| a limit of 10^9 or -10^9 in a text | 284 |
+| a leaf below 0 in a text | 554 |
+| a leaf with six digits after the point | 571 |
+| a leaf with more zeros at its end than needed | 297 |
+| a leaf of 1000 or -1000 in a text | 340 |
+| a number that is used begins with 00 | 445 |
+| a used number is -0.0 | 344 |
+| a number that is not used is below 0 | 494 |
+| a number that is not used has more than nine digits after the point | 485 |
+| a number that is not used has no point | 566 |
+| a number that is not used begins with a point | 532 |
+| a number that is not used ends with a point | 541 |
+| a limit without a point | 354 |
+| a leaf without a point | 376 |
+| the name of feature 0 in a text | 348 |
+| the name of feature 1 in a text | 332 |
+| the name of feature 2 in a text | 309 |
+| the name of feature 3 in a text | 303 |
+| the name of feature 4 in a text | 314 |
+| the name of feature 5 in a text | 313 |
+| the name of feature 6 in a text | 314 |
+| the name of feature 7 in a text | 286 |
+| the name of feature 8 in a text | 313 |
+| the name of feature 9 in a text | 291 |
+| the name of feature 10 in a text | 307 |
+| the name of feature 11 in a text | 297 |
+| the name of feature 12 in a text | 290 |
+| the name of feature 13 in a text | 313 |
+| the name of feature 14 in a text | 298 |
+| the name of feature 15 in a text | 303 |
+| the name of feature 16 in a text | 298 |
+| the name of feature 17 in a text | 296 |
+| the name of feature 18 in a text | 293 |
+| the name of feature 19 in a text | 291 |
+| the name of feature 20 in a text | 307 |
+| the name of feature 21 in a text | 288 |
+| the name of feature 22 in a text | 293 |
+| the name of feature 23 in a text | 298 |
+| the name of feature 24 in a text | 297 |
+| the name of feature 25 in a text | 297 |
+| the pixel goes to a second child in a text | 155 |
+| one change by chance, and the text is refused | 153 |
+| one change by chance, and the text has another meaning or none of its own | 27 |
+| a wrong text: the number of a node is another one | 20 |
+| a wrong text: the number of a node far down is another one | 20 |
+| a wrong text: the number of a node far down is another one, and the same in floating point | 26 |
+| a wrong text: the number of a node has a leading zero | 20 |
+| a wrong text: no bracket after the number of a node | 20 |
+| a wrong text: blanks before the number: one less or none | 20 |
+| a wrong text: blanks before the number: one or two more | 20 |
+| a wrong text: two blanks between words | 20 |
+| a wrong text: no blank between words | 20 |
+| a wrong text: a blank at the end of a line | 20 |
+| a wrong text: a tab for blanks | 20 |
+| a wrong text: a name that is none of the 26 | 20 |
+| a wrong text: a name that is only the beginning of one of the 26 | 20 |
+| a wrong text: a name in other capitals | 20 |
+| a wrong text: the two children have different names | 20 |
+| a wrong text: the root has another name | 20 |
+| a wrong text: a line without a name | 20 |
+| a wrong text: the signs of the two children are exchanged or the same | 20 |
+| a wrong text: `<` in place of `<=`, or `>=` in place of `>` | 26 |
+| a wrong text: another sign | 20 |
+| a wrong text: a line without a sign | 20 |
+| a wrong text: the two children have different limits | 20 |
+| a wrong text: the two children have one limit that is written in two ways | 20 |
+| a wrong text: a limit with ten digits after the point, the last a zero | 20 |
+| a wrong text: a limit with ten digits after the point | 20 |
+| a wrong text: a limit with no digit on one side of the point | 20 |
+| a wrong text: a limit with a plus, two signs or two points | 20 |
+| a wrong text: a limit with an exponent | 20 |
+| a wrong text: a limit out of range | 20 |
+| a wrong text: a line without a limit | 20 |
+| a wrong text: a leaf with seven digits after the point, the last a zero | 20 |
+| a wrong text: a leaf with seven digits after the point | 20 |
+| a wrong text: a leaf with no digit on one side of the point | 20 |
+| a wrong text: a leaf with an exponent | 20 |
+| a wrong text: a leaf with a plus, two points or no number | 20 |
+| a wrong text: a leaf out of range in the text | 20 |
+| a wrong text: a leaf without a star | 20 |
+| a wrong text: a split with a star | 20 |
+| a wrong text: a star in another form | 20 |
+| a wrong text: no blank before the star | 20 |
+| a wrong text: the second child with all below comes first | 20 |
+| a wrong text: the lines go across and not down | 20 |
+| a wrong text: a line is missing | 20 |
+| a wrong text: the last line is missing | 26 |
+| a wrong text: the last two lines are missing, both children of one node | 26 |
+| a wrong text: a node is missing with all below it | 20 |
+| a wrong text: a line stands twice | 20 |
+| a wrong text: one line below a leaf | 20 |
+| a wrong text: two lines below a leaf with a star | 20 |
+| a wrong text: an empty line | 20 |
+| a wrong text: a second tree behind the first | 20 |
+| a wrong text: the last newline is missing | 20 |
+| a wrong text: words behind the last newline | 20 |
+| a wrong text: no text | 20 |
+| a wrong text: a return before the newline | 20 |
+| a wrong text: a comment behind a line | 20 |
+| a wrong text: a line that is a comment | 20 |
+| a wrong text: a number that is not used has an exponent | 20 |
+| a wrong text: a number that is not used has two points | 20 |
+| a wrong text: a number that is not used is a point alone | 20 |
+| a wrong text: a number that is not used is none | 20 |
+| a wrong text: N or E is below 0 | 20 |
+| a wrong text: a number that is not used is missing | 20 |
+| a wrong text: the root without its number in brackets | 20 |
+| a wrong text: the number in the brackets has a wrong form | 20 |
+| a wrong text: a number in brackets in another line | 20 |
 
-**Planted faults.** 137 wrong copies of `stored_forest.py` were asked the 2,000 questions of kind `list` of seed 1, and 58 with a wrong reader of texts those of kind `text`. All were found. The fewest of the first, but for the order of the refusals: only the second node is looked at 10; mean over time with the missing as 0 11; only the first node is looked at 11; each tree rounded 12; a split may lead to itself 15.
+**Planted faults.** 137 wrong copies of `stored_forest.py` were asked the 2,000 questions of kind `list` of seed 1, and 65 with a wrong reader of texts those of kind `text`. All were found. The fewest of the first, but for the order of the refusals: only the second node is looked at 10; mean over time with the missing as 0 11; only the first node is looked at 11; each tree rounded 12; a split may lead to itself 15.
 
 - *Leaves*: a leaf of -10^9 - 1 is taken 21; a leaf below 0 is refused 1035; a leaf of 10^9 is refused 440; a leaf of 10^9 + 1 is taken 21; a leaf up to 10^12 is taken, also below 0 42.
 - *Tables that are no tree*: no look at the names 126; a node may be named twice by one split 21; two splits may name one node 21; a node may be named twice 42; nobody has to name a node 42; nobody has to name a leaf 21; a part that is cut off is taken 21; only the number of the names is counted 42; only one split more leaves than splits is asked 42; only that all are reached from node 0 42; a split may lead to itself 15; to a node before it 21.
 - *The order*: two neighbouring names exchanged, at least 21 each. In 39 copies only one part of the checks of a name has another place: from 2 to 42.
-- *Texts*: the number of the node is not looked at 33; only that the number is even or odd 18; the number in 64 bits 8; the number in floating point 4; a leading zero in the number 17; blanks before the number are not looked at 38; blanks: too many are taken 17; blanks: too few are taken 21; more blanks between words are taken 19; a blank at the end of a line is taken 18; a tab is a blank 15; any name is taken (feature 0) 54; the beginning of a name is enough 18; capitals do not count 18; the root may have any name 19; the name of the second child is not looked at 18; the limit of the second child is not looked at 40; the limits are compared as numbers of six places 18; the sign is not looked at 18; < and >= are taken 3; first and second child exchanged 131; the next feature 128; more than nine digits of a limit are cut 18; more than six digits of a leaf are cut 18; limits in floating point 98; leaves in floating point, rounded down 21; limits of six places 121; a limit without its sign 107; a leaf without its sign 107; zeros at the end are not put in 119; the sign is lost before 0.x 85; .5 and 5. are taken 36; a plus is taken 5; an exponent is taken in a used number 18; an exponent is taken in an unused number 22; two points in an unused number are taken 24; any word is taken as an unused number 78; N or E below 0 is taken 23; V of a split below 0 is refused 484; a missing unused number is taken 35; the number in brackets may be missing 9; the number in brackets is not looked at 20; brackets are taken in all lines 18; no blank before the star is taken 21; two stars are taken 6; an empty line is passed over 19; a missing last newline is taken 18; a last line without newline is dropped 18; a return is taken 18; comments are cut 20; comment lines are passed over 18; lines after the tree are taken 45; missing lines at the end: the leaf is 0 1; a text of another form is the leaf 0 1179; only texts of the model are read 312; the range of the text is not looked at 36; a wrong text is refused before Zone 224; a wrong text is refused after Scale 112.
+- *Texts*: the number of the node is not looked at 45; only that the number is even or odd 20; the number in 64 bits 3; the number in floating point 28; a leading zero in the number 15; blanks before the number are not looked at 33; blanks: too many are taken 14; blanks: too few are taken 19; more blanks between words are taken 17; a blank at the end of a line is taken 16; a tab is a blank 11; any name is taken (feature 0) 48; the beginning of a name is enough 16; capitals do not count 412; the root may have any name 18; the name of the second child is not looked at 16; the limit of the second child is not looked at 45; the limits are compared as numbers of six places 30; the sign is not looked at 16; < and >= are taken 26; first and second child exchanged 128; the next feature 120; more than nine digits of a limit are cut 32; more than six digits of a leaf are cut 33; limits in floating point 111; leaves in floating point, rounded down 17; limits of six places 117; a limit without its sign 108; a leaf without its sign 108; zeros at the end are not put in 118; the sign is lost before 0.x 93; .5 and 5. are taken 32; a plus is taken 4; an exponent is taken in a used number 16; an exponent is taken in an unused number 19; two points in an unused number are taken 36; any word is taken as an unused number 69; N or E below 0 is taken 19; V of a split below 0 is refused 422; a missing unused number is taken 23; the number in brackets may be missing 2; the number in brackets is not looked at 19; brackets are taken in all lines 16; no blank before the star is taken 18; two stars are taken 6; an empty line is passed over 16; a missing last newline is taken 16; a last line without newline is dropped 16; a return is taken 16; comments are cut 20; comment lines are passed over 16; lines after the tree are taken 33; a split whose lines are missing at the end is the leaf 0 23; a text of another form is the leaf 0 1201; only texts of the model are read 312; the range of the text is not looked at 32; a wrong text is refused before Zone 256; a wrong text is refused after Scale 128; a missing last line is put in as the leaf 0 27; a used number without a point is refused 328; an unused number needs a digit before the point 409; an unused number needs a digit after the point 415; zeros after the last place are taken 32; one limit written in two ways is taken 16; a point alone is taken 16.
 
 **Not tested.** `ValueError`. Two names of a refusal at once that are not neighbours in their order. Characters outside ASCII. A stored table: none was read.

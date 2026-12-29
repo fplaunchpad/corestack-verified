@@ -1,7 +1,7 @@
 """The worked examples 12 to 20 of rule_8.md. Prints which agree."""
 import sys
 
-from stored_forest import HALF_DAY, answer, nodes_of
+from stored_forest import HALF_DAY, NAMES, answer, nodes_of
 
 M = None
 MILLION, BILLION = 10**6, 10**9
@@ -87,33 +87,43 @@ check_that('20 a leaf of -10^9 - 1, and of 10^9 + 1', [of([[[-BILLION - 1]]]), o
 check_that('two splits name one node', of([[[2, 0, 1, 2], [8, 0, 2, 3], *LEAVES]]), 'Tree')
 check_that('a part that is cut off', of([[[2, 0, 1, 2], *LEAVES, [8, 0, 4, 5], *LEAVES]]), 'Tree')
 
-# The trees as text. The words have no example, so these are read from them.
-NAMES = [f'n{i}' for i in range(26)]
+# The trees as text, from example 20.
+check_that('20 a text of one leaf', of(['1) root 9 1.0 2.5 (3.0) *\n'], b=MILLION), [3, 0, 7])
+ROWS = ['1) root 9 1.0 2.0 (3.0)', '  2) NDVI <= 0.5 4 0.1 1.0 *', '  3) NDVI > 0.5 5 0.1 3.0 *']
+whole = ''.join(row + '\n' for row in ROWS)
+check_that('20 a text of three lines', nodes_of(whole, NAMES), [[2, 500_000_000, 1, 2], [1_000_000], [3_000_000]])
+check_that('20 texts of another form', [of([text]) for text in (whole.replace('> 0.5', '> 0.50'), ''.join(ROWS[i] + '\n' for i in (0, 2, 1)), whole.replace('  2)', ' 2)'), whole.replace('NDVI >', 'NDVI >='), whole.replace('3.0 *', '3.0'), whole.replace('0.5', '5e-1'))], ['Tree'] * 6)
+
+# More texts, read from the words.
 TEXT_A = '''1) root 9 8.5 7 (12)
-  2) n2 <= 0.5 4 0 30 *
-  3) n2 > 0.5 5 0. 50.000000 *
+  2) NDVI <= 0.5 4 0 30 *
+  3) NDVI > 0.5 5 0. 50.000000 *
 '''
 DEEP = '''1) root 9 8.5 -7 (12)
-  2) n8 <= 285.7208 4 0 1
-    4) n2 <= -0.500000001 1 1 10.0 *
-    5) n2 > -0.500000001 1 1 -20.5 *
-  3) n8 > 285.7208 5 0 50
-    6) n1 <= 007.0 1 1 30.0 *
-    7) n1 > 007.0 1 1 40.0 *
+  2) LST <= 285.7208 4 0 1
+    4) NDVI <= -0.500000001 1 1 10.0 *
+    5) NDVI > -0.500000001 1 1 -20.5 *
+  3) LST > 285.7208 5 0 50
+    6) NDMI <= 007.0 1 1 30.0 *
+    7) NDMI > 007.0 1 1 40.0 *
 '''
 
 
 def read(text):
-    return of([text], names=NAMES)
+    return of([text])
 
 
 check_that('text A', [nodes_of(TEXT_A, NAMES), read(TEXT_A)], [A, [3000, 0, 7]])
 check_that('a text of seven nodes', nodes_of(DEEP, NAMES), [[8, 285_720_800_000, 1, 4], [2, -500_000_001, 2, 3], [10_000_000], [-20_500_000], [1, 7 * BILLION, 5, 6], [30_000_000], [40_000_000]])
 check_that('the same in the forest', read(DEEP), [-2050, 0, 7])
-check_that('a root alone, a text beside a list', [read('1) root 1 1 -2.5 (3) *\n'), of([TEXT_A, B], names=NAMES)], [[-250, 0, 7], [2500, 0, 7]])
-for name, old, new in (('sign', '<=', '<'), ('number', '3)', '4)'), ('blanks', '  2)', ' 2)'), ('name', 'n2 >', 'n3 >'), ('limit', '> 0.5', '> 0.6'), ('star', '30 *', '30'), ('exponent', '30 *', '3e1 *'), ('seven digits', '50.000000', '50.0000000'),
+check_that('a root alone, a text beside a list', [read('1) root 1 1 -2.5 (3) *\n'), of([TEXT_A, B])], [[-250, 0, 7], [2500, 0, 7]])
+for name, old, new in (('sign', '<=', '<'), ('number', '3)', '4)'), ('blanks', '  2)', ' 2)'), ('name', 'NDVI >', 'NDWI >'), ('limit', '> 0.5', '> 0.6'), ('star', '30 *', '30'), ('exponent', '30 *', '3e1 *'), ('seven digits', '50.000000', '50.0000000'),
                        ('comment', '(12)', '(12) # x'), ('unused', '8.5', '8.5.5'), ('end', '0000 *\n', '0000 *'), ('range', '30 *', '1000.000001 *')):
     check_that(f'a wrong text: {name}', read(TEXT_A.replace(old, new)), 'Tree')
+
+check_that('numbers without a point, or with it at an end', read(TEXT_A.replace('0.5', '1').replace('8.5', '.5').replace('30 *', '-030 *')), [-3000, 0, 7])
+check_that('a point alone, and zeros after the last digit that is allowed', [read(TEXT_A.replace('8.5', '.')), read(TEXT_A.replace('0.5', '0.5000000000')), read(TEXT_A.replace('30 *', '30.0000000 *'))], ['Tree'] * 3)
+check_that('other names', of([TEXT_A.replace('NDVI', 'x')], names=['y', 'z', 'x', *NAMES[3:]]), [3000, 0, 7])
 
 print(f'{good} agree, {bad} differ')
 sys.exit(bad > 0)
