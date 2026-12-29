@@ -1,0 +1,25 @@
+--- a/native/image_scores/examples.py	2026-12-29 23:16:14
++++ b/native/image_scores/examples.py	2026-12-29 23:16:14
+@@ -178,6 +178,11 @@
+     # The number of values in the range against [least].
+     for n in (1, 2, 199):
+         for least in (n, n + 1, n + 2): case(f'{n + 1} values, least {least}', series([.2] * n + [.6], least=least), *((0, 10_000, 0, 1, 0) if least <= n + 1 else (0, M, 1, 0, 0)) if least <= 200 else (LEAST,))
++    # Worked out by hand: a half goes up, both bands have to be usable, a sum below 0 or of two bands that are not 0, a band of 0 with green, and n - 1 for two years.
++    for half in (0, 1): case(f'half a unit, {half}', series([.2, .6, .4], half=half, a=1, b=100), 0, half, 0, 1, 0)
++    case('hi for the lower band', series([.4, (8, 6), .2], hi=7), 0, 0, 0, 1, 0); case('a sum below 0', series([.2, (-3, 1), .4], lo=-5), 0, 10_000, 0, 1, 0)
++    case('a sum of 0 of two bands', series([.4, (-1, 1), .2], lo=-5, zero=1), 0, 5000, 0, 1, 0); case('a sum of 0 with green', series([(7, 7, 3, 0), (0, 0, 0, 0), (0, 3, 2, 0)], zero=1, third=1), 0, 5000, 0, 1, 0)
++    for less, w in ((0, 600), (1, 424)): case(f'two years, {less}', drops(9, (2, 4), least=2, less=less), 0, w, 0, 2, 2)
+     # Rain.
+     range_('rain of the season', 0, C, lambda v: drops(v, (0, 10, 20), a=1000), RAIN); range_('rain of a past window', 0, C, lambda v: drops(5, (v, 10, 20), a=1000), RAIN, same_=True); range_('rain of a cell', 0, C, lambda v: rain((3, 4), [(0, 1), (1, 2), (2, 3)], [(0, (4, 0)), (1, (1, 1)), (2, (2, 4)), (3, (1, v))], cells=(1, 3), a=1000), RAIN)
+     for i in (0, 1): range_(f'weight of cell {i}', 1, G, lambda v: rain((2, 3), [(0, 1), (1, 2)], [(0, (1, 90)), (1, (100, 2)), (2, (30, 40))], cells=(v, 7) if i == 0 else (7, v), least=2, a=1000), WEIGHT, same_=True)
+--- a/native/image_scores/build.sh	2026-12-29 23:16:14
++++ b/native/image_scores/build.sh	2026-12-29 23:16:14
+@@ -52,7 +52,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 image_scores/marks.py
+ f3ffc24c606705c7dce624484a67aac563c5ce6d2b5cf55d660ea74b248b4641 image_scores/model.py
+-3b4adec20ea9cfbba2abe095fa31d789ca9a0886fbdcdca2adf62a117510bbc4 image_scores/examples.py
++8bee7385936445f96043b27370a2d9c3657042bbf2e855c0e92e25ed687c66c2 image_scores/examples.py
+ 1a871f73a91624dc88b2f8d5be91cdc778111b088f066482117d8184be14570b image_scores/effects.py
+ ae423b3badbf996a46a75d4983d5029f0c9863cfbf0d237e614b96b15b8c6fc0 image_scores/runner_test.py
+ d39a9f555347ac8abb445432f54e373d54b5fc5d3bd91a0f24d2d74ed17b7316 image_scores/long_lines.py
