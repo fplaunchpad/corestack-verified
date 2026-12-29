@@ -127,6 +127,8 @@ With state 1 or 2 the *distance* of the step is figure - `limit`. With any other
 | `usual` | section 4 in the year, `tie` = `low`: the most frequent class of Dynamic World | class |
 | `slope` | slope from the heights of 90 m | millionths of a degree |
 
+For the two indices `no_image` and `no_value` are `none`, there is no limit, and the scale is 1. So they are `M` when no image of the year has both bands.
+
 Rounding the two indices to a millionth moves no pixel to the other side of a limit of the table when the two bands together are below 100,000, as they are in practice (checked for all pairs near a limit, [facts_3.py](runs/4/facts_3.py)).
 
 **The steps.** `among`, figure, `test`, `limit`, `to`, `gap`.
@@ -218,19 +220,19 @@ So a tie of the radar is no water, and a tie of Dynamic World between water and 
 
 Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own.
 
-**Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md.
+**Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md. The year y = 2199 ends in 2200, after the last day of rule_1.md, and its windows are used all the same.
 
 - `scenes`, of Sentinel-2: the bands 3, 4 and 8, each a whole number or `M`.
 - `radar`, of Sentinel-1: VV in millionths of a dB, or `M`.
 - `classes`, of Dynamic World: a class or `M`.
 
-The caller chooses the images. That a scene has less than 10% clouds, that an image covers the area, and that a year before 2017 is given the images of the year from July 2017 are not looked at here. So "no image in the area" of section 7 means that the list has no image in the window.
+The caller chooses the images. That a scene has less than 10% clouds and that an image covers the area are not looked at here. The windows are always those of y. For a year before 2017 the code takes the images of the year from July 2017: the caller gets that with y = 2017. So "no image in the area" of section 7 means that the list has no image in the window.
 
 | Question | Input | What is done | Answer |
 |---|---|---|---|
 | `label from images` | y, `zone`, `start`, 0 to 97 more figures, `steps`, `scenes`, `classes` | section 4. The figures are 1 `usual`, 2 `wet index`, 3 `green`, as in the first table of section 6 for the year from 1 July of y, and from 4 on the given ones | `usual`, `wet index`, `green`, and that of section 4 |
 | `water from images` | y, `zone`, `gap`, `dry`, `radar`, `scenes`, `classes` | section 7. The 12 votes are those of its last part, for July of y to June of y + 1, and `index` is the `wet index` of the year | the 12 votes from July on, the `wet index`, and that of section 7 |
-| `trees from images` | that of section 8 without `world`, and `zone` and `classes` | section 8, with `world` as it is described there | `world`, and that of section 8 |
+| `trees from images` | that of section 8 without `world`, and `zone` and `classes` | section 8, with `world` as it is described there | `world`, also when World is *out*, and that of section 8 |
 
 **Refused.** `label from images`: first as in section 4 (*Size* with the three figures among the 100), then as below. `trees from images`: first as in section 8, then as below. For all three: 1. *Year*: y outside 1970 to 2199. 2. *Zone*: outside -720 to 840. 3. *Size*: more than 100,000 images in `radar` or in `classes`, or more than 10,000 in `scenes`. 4. *Time*: outside 0 to 10^13. 5. *Value*: VV outside -10^12 to 10^12, or a band outside -10^9 to 10^9. 6. *Class*: outside 0 to 255. An image outside every window is looked at too.
 
