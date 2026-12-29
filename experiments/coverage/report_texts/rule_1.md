@@ -64,7 +64,7 @@ With an empty list the figure is `M` with reason 5. The numbers of places and of
 
 **CHOICE, `gaps`.** *Code*: `skip` in the tehsil report. In the watershed report a missing value is 0 in some places, and makes the figure `nan` in others. We recommend `skip`, with the two numbers beside the figure.
 
-An absent list is not an empty one. An absent list of members or features gives reason 1 for every figure, and an empty one the counts 0.
+An absent list is not an empty one. An absent list of members or features gives reason 1 for every figure of the answer, `cut` of section 6 included, and an empty one the counts 0. Only these two, and the lists of the kind `any` in section 12, can be absent.
 
 ## 3. How many of a group satisfy a condition
 
@@ -406,7 +406,9 @@ A question is refused as a whole, with the first reason that holds, and gives no
 
 1. *Argument*: an argument that is not one of those named, or outside the range that its section gives. Arguments are all inputs that are not cells: names, `limit`, `quorum`, `weeks`, `least`, `top`, `w`, the columns of `sums`, and the table of section 12 with its limits, its `counted` and the numbers of figures.
 2. *Size*: a list that is longer or shorter than its section says. In section 11 `W`, `F`, `Y`, the number of `sums` and the number of columns in each of them, in section 12 `W`, `F`, and the numbers of patterns, of conditions and of cells for a watershed are such lengths.
-3. *Range*: a cell whose reason is not from 0 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
+3. *Range*: a cell whose reason is not from 0 to 5; an absent list of the kind `any` whose reason is not from 1 to 5; one with `M` and reason 0, or with a known value and another reason; a known value outside the range of section 1 or of its section. The ranges of `trend`, `aquifer` and `stage` are the values that section 10 names.
+
+A line of a wrong form is no question and has no answer here: a year without its four cells, watersheds with different numbers of columns or years, a watershed whose number of figures is not `F`. With `F` = 0 in section 12 a condition is *Argument*, as it can name no figure, and without a condition the question is *Size*.
 
 So a member of 10^14 + 1 is *Range*, and with a quorum of 2/1 beside it *Argument*. No part at all and a `limit` of -1 is *Argument*, and with a `limit` of 20 *Size*. One landform instead of five is *Size*. A `stage` of 5 is *Range*, also with hard rock. A P of 10^10 with an A of 10^14 is accepted, and a P of -1 is *Range*. In section 5 a latitude of 90 degrees and one unit is *Range*, also when the longitude is missing. In section 11 `w` = 3 with `W` = 2 is *Argument*, and so is any `w` with `W` = 0.
 
