@@ -340,3 +340,26 @@ let (lean_speaks @ total) (c : {c : pet | refusal c = 0Z && not (is_open (place_
 let (centre_between @ total) (west : t) (north : t) (size : t) (under : t) (column : t) (row : t) :
     {u : unit | let p = place_of (Grid (west, north, size, under, column, row)) in
       p.under = 2Z * under && p.x = (west + column * size) + (west + (column + 1Z) * size) && p.y = (north - row * size) + (north - (row + 1Z) * size)} = place_of_def (Grid (west, north, size, under, column, row))
+
+(* {1 A figure} *)
+
+let[@def] smaller (f : Frac_spec.frac) (g : Frac_spec.frac) : Frac_spec.frac = if f.Frac_spec.top * g.Frac_spec.low <= g.Frac_spec.top * f.Frac_spec.low then f else g
+let[@def] larger (f : Frac_spec.frac) (g : Frac_spec.frac) : Frac_spec.frac = if f.Frac_spec.top * g.Frac_spec.low <= g.Frac_spec.top * f.Frac_spec.low then g else f
+(* The nearest whole number to f * a / (over * b). *)
+let[@def] is_nearest (g : t) (f : Frac_spec.frac) (over : t) (s : Asked_spec.scale) : bool = g = Cell_spec.nearest (f.Frac_spec.top * s.Asked_spec.a) (f.Frac_spec.low * over * s.Asked_spec.b)
+(* A figure is the nearest number to the smaller sum of the images with all their cells and that of those with a gap, over 1, all days that count or 8 days for each image, and scaled. It is the
+   nearest number to the two larger ones too. *)
+let (figure_told @ total) (c : {c : pet | not (Bounds_spec.is_open (Pet_spec.place_of c.spot))}) (from : t) (behind : t) (later : t option list) :
+    {u : unit | let p = Pet_spec.place_of c.spot in let w = { Window_spec.from; behind } in let f = found_of c p w c.shots in
+      let x = sums_of c p w true c.shots in let y = sums_of c p w false c.shots in
+      let over = if not c.of_mean then 1Z else if c.by_days then f.Month_spec.days else 8Z * f.Month_spec.number_ in
+      match Pet_spec.month_told c (Some from :: Some behind :: later) with
+      | _ :: _ :: Some g :: _ ->
+        is_nearest g (Frac_spec.sum_of (smaller x.Pet_spec.small x.Pet_spec.large) y.Pet_spec.small) over c.scale && is_nearest g (Frac_spec.sum_of (larger x.Pet_spec.small x.Pet_spec.large) y.Pet_spec.large) over c.scale
+      | _ -> true} =
+  let p = Pet_spec.place_of c.spot in let w = { Window_spec.from; behind } in let f = found_of c p w c.shots in let l = Pet_spec.seen_of c p c.shots in window_told c from behind later;
+  sums_of_def c p w true c.shots; sums_of_def c p w false c.shots; let x = Pet_spec.shares c w true l in Pet_spec.both_shares_def c w l; Pet_spec.in_order_def x;
+  smaller_def x.Pet_spec.small x.Pet_spec.large; larger_def x.Pet_spec.small x.Pet_spec.large; let v = Pet_spec.both_shares c w l in let n = f.Month_spec.number_ in let d = f.Month_spec.days in Pet_spec.over_days_def c n d; let over = Pet_spec.over_days c n d in
+  let one (u : Frac_spec.frac) : {ok : unit | is_nearest (Pet_spec.rounded c u over) u over c.scale} =
+    let r = Pet_spec.rounded c u over in is_nearest_def r u over c.scale; Pet_spec.rounded_def c u over; let q = { u with Frac_spec.low = u.Frac_spec.low * over } in let k = { Frac_spec.a = c.scale.Asked_spec.a; b = c.scale.Asked_spec.b } in Frac_spec.rounded_def q k; let g = Dividing.rounded q k in let _ : {ok : unit | r = g} = () in () in
+  one v.Pet_spec.small; one v.Pet_spec.large
