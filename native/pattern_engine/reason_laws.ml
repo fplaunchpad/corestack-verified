@@ -109,3 +109,46 @@ let (village_reasons_told @ total) (l : word list) (a : {a : t option list | Clo
     {u : unit | let g = wanted_number f x.q.Engine_spec.wanted_ in number g.kind <> 8Z || (let values = values_at x.q.Engine_spec.values_ (first_of g.columns) in let lists = x.q.Engine_spec.lists_ in match list_at lists (1Z + i), figure_asked x i f with
       | Unlisted _, Absent r -> r = why_no_list lists (1Z + i) | Listed e, Any v -> reason_among v = first_village_gap values e | _ -> false)} =
   Close_laws.one_figure l a x i f; own_of_it_def x i; given_of_def x; let g = wanted_number f x.q.Engine_spec.wanted_ in figure_of_def (given_of x) (own_of_it x i) g; villages_reason (values_at x.q.Engine_spec.values_ (first_of g.columns)) x.q.Engine_spec.lists_ (1Z + i)
+
+(* {1 What no line says} *)
+
+(* A layer of the definition is the layer of that number. *)
+let rec (layer_told @ total) (l : values list) (i : t) : {u : unit | values_at l i === layer_in l i} = values_at_def l i; layer_in_def l i; match l with [] -> () | _ :: more -> layer_told more (i - 1Z)
+let (first_told @ total) (l : word list) : {u : unit | first_of l = column_number 1Z l} = first_of_def l; column_number_def 1Z l
+(* An amount that is known is that of each line, and there is one. One that is not known has the reason of the lines. So no layer, no line, a blank and lines that differ never count as a number. *)
+let (amount_whole @ total) (values : {v : values | match v with No_layer -> true | Layer l -> no_odd l}) (k : t) :
+    {u : unit | let a = amount_of values k in if a.why = 0Z then (match values with No_layer -> false | Layer l -> has_line k l && each_line k (num a) l) else a.why = why_no_amount values k} =
+  amount_reason values k; amount_of_def values k; let a = amount_of values k in num_def a; missing_def 1Z; missing_def 2Z; missing_def 3Z; missing_def 4Z;
+  match values with
+  | No_layer -> ()
+  | Layer l -> amount_told l k (num a); known_def (num a); none_of_odd k l; (match amounts_at k l with [] -> () | w :: _ -> number_def w; known_def (number w))
+let (list_whole @ total) (lists : lists) (k : t) :
+    {u : unit | match list_at lists k with Listed e -> (match lists with No_lists -> false | Lists l -> has_list k l && each_list k e l) | Unlisted r -> r = why_no_list lists k} =
+  list_reason lists k; list_at_def lists k; match lists with No_lists -> () | Lists l -> (match list_at lists k with Listed e -> Fit_laws.list_told l k e | Unlisted _ -> ())
+
+(* {1 The codes of names} *)
+
+let rec (letters_same @ total) (a : t list) (b : t list) : {u : unit | Names_spec.same_letters a b === (a === b)} = Names_spec.same_letters_def a b; match a, b with _ :: a, _ :: b -> letters_same a b | _ -> ()
+let (letter_same @ total) (c : t) : {u : unit | Names_spec.folded c = small_letter c} = Names_spec.folded_def c; small_letter_def c
+(* The definition goes from the left with a place, and [spaced_once] from the right. *)
+let rec (tidy_told @ total) (l : word list) :
+    {u : unit | Names_spec.tidy 1Z l === spaced_once l && Names_spec.tidy 0Z l === made_plain l && Names_spec.tidy 2Z l === (match spaced_once l with [] -> [] | c :: more -> if c = 32Z then c :: more else 32Z :: c :: more)} =
+  Names_spec.tidy_def 0Z l; Names_spec.tidy_def 1Z l; Names_spec.tidy_def 2Z l; spaced_once_def l; made_plain_def l;
+  match l with [] -> () | w :: more -> tidy_told more; made_plain_def more; letter_same (number w)
+let (code_told @ total) (table : t) (l : word list) : {u : unit | has_code table (made_plain l) (Names_spec.code_of table (Names_spec.Text l))} =
+  let text = made_plain l in let c = Names_spec.code_of table (Names_spec.Text l) in tidy_told l; Names_spec.code_of_def table (Names_spec.Text l); has_code_def table text c; Names_spec.no_data_def (); letters_same text []; letters_same text [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ]; missing_def 4Z; missing_def 5Z; known_def 0Z; known_def 1Z; known_def 2Z; known_def 3Z; known_def 4Z;
+  if table = 0Z then begin Names_spec.aquifers_def ();
+    let t0 : Names_spec.named list = [] in Names_spec.looked_up_def text t0;
+    let n0 = [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] in letters_same text n0; let t1 = { Names_spec.letters = n0; code = 1Z } :: t0 in Names_spec.looked_up_def text t1;
+    let n1 = [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] in letters_same text n1; let t2 = { Names_spec.letters = n1; code = 1Z } :: t1 in Names_spec.looked_up_def text t2;
+    let n2 = [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] in letters_same text n2; let t3 = { Names_spec.letters = n2; code = 0Z } :: t2 in Names_spec.looked_up_def text t3;
+    () end
+  else begin Names_spec.classes_def ();
+    let t0 : Names_spec.named list = [] in Names_spec.looked_up_def text t0;
+    let n0 = [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] in letters_same text n0; let t1 = { Names_spec.letters = n0; code = 4Z } :: t0 in Names_spec.looked_up_def text t1;
+    let n1 = [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] in letters_same text n1; let t2 = { Names_spec.letters = n1; code = 4Z } :: t1 in Names_spec.looked_up_def text t2;
+    let n2 = [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] in letters_same text n2; let t3 = { Names_spec.letters = n2; code = 3Z } :: t2 in Names_spec.looked_up_def text t3;
+    let n3 = [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] in letters_same text n3; let t4 = { Names_spec.letters = n3; code = 2Z } :: t3 in Names_spec.looked_up_def text t4;
+    let n4 = [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] in letters_same text n4; let t5 = { Names_spec.letters = n4; code = 1Z } :: t4 in Names_spec.looked_up_def text t5;
+    let n5 = [ 115Z; 97Z; 102Z; 101Z ] in letters_same text n5; let t6 = { Names_spec.letters = n5; code = 0Z } :: t5 in Names_spec.looked_up_def text t6;
+    () end

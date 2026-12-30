@@ -51,10 +51,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
 fa907bc89a8141602c69564340a5a999c0d885cd39255baa6fa5665ca264edbd pattern_engine/model.py
-1674f426164e5a8625e1c94a97e62a6d7ac40a8367ca3987e09fd600da760bf1 pattern_engine/examples.py
+1e158b10f48b089a61b31962b2891fc04f14933aff1343c7c3e0cc91ddeff50a pattern_engine/examples.py
 108aa6f3edf91399ac17fcc72d0352a7eae50bfc4fe9730a977b0d9849e25f24 pattern_engine/effects.py
 6b6ad520127d0d02b3e62b55c8b5f20be818476c8488bdb7fa80e8e298bbe9ef pattern_engine/runner_test.py
-4de37b545a6f211aac1092fcc0e0d83eaf8b846acad38802b10ac580ab8e125f pattern_engine/breaks.py
+00d553588bcabeccbc24b4e5a7947f7f3495bb23cff10be0b67771d5c874cd32 pattern_engine/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=eb3c864b2b864e0273cd5b96b494ad489db2d68eb60509cca3f3ba0344a51479
@@ -274,6 +274,20 @@ let (each_beginning @ total) (l : Word_spec.word list) (a : {a : t option list |
               | Some q -> let k = Asked_plain.verdict w unknown unrated crit { Asked_plain.of_columns = c; of_names = n; of_layers = v } f p q in if k = 0Z then Plain.gives a 0Z 0Z else Plain.alone a k)
           | _ -> Plain.alone a 2Z)
       | _ -> Plain.alone a 2Z} = Taken_laws.each_beginning l a
+(* Which layer a figure of villages asks: the one with its number. *)
+let (layer_of_its_number @ total) (l : Layers_spec.values list) (columns : Word_spec.word list) : {u : unit | Reduce_spec.values_at l (Reduce_spec.first_of columns) === Reason_plain.layer_in l (Figure_plain.column_number 1Z columns)} =
+  Reason_laws.first_told columns; Reason_laws.layer_told l (Reduce_spec.first_of columns)
+(* What is not said by a line is no number, and a list that is not there is not an empty one: an amount that is known is that of each line of the village, and there is one, and else it has its reason. The same for a list. *)
+let (no_amount_without_lines @ total) (values : {v : Layers_spec.values | match v with Layers_spec.No_layer -> true | Layers_spec.Layer l -> Figure_plain.no_odd l}) (k : t) :
+    {u : unit | let a = Layers_spec.amount_of values k in if a.Cell_spec.why = 0Z then (match values with Layers_spec.No_layer -> false | Layers_spec.Layer l -> Figure_plain.has_line k l && Figure_plain.each_line k (Cell_spec.num a) l) else a.Cell_spec.why = Reason_plain.why_no_amount values k} = Reason_laws.amount_whole values k
+let (no_list_without_lines @ total) (lists : Layers_spec.lists) (k : t) :
+    {u : unit | match Layers_spec.list_at lists k with Layers_spec.Listed e -> (match lists with Layers_spec.No_lists -> false | Layers_spec.Lists l -> Figure_plain.has_list k l && Figure_plain.each_list k e l) | Layers_spec.Unlisted r -> r = Reason_plain.why_no_list lists k} = Reason_laws.list_whole lists k
+(* The code of a name, for any text: one name for each code, however it is written. An absent name has its own reason. *)
+let (code_of_name @ total) (table : t) (l : Word_spec.word list) : {u : unit | Reason_plain.has_code table (Reason_plain.made_plain l) (Names_spec.code_of table (Names_spec.Text l))} = Reason_laws.code_told table l
+let (code_of_none @ total) (table : t) (w : Word_spec.word) : {u : unit | Names_spec.code_of table (Names_spec.Unnamed w) === Cell_spec.missing (Cell_spec.number w)} = Names_spec.code_of_def table (Names_spec.Unnamed w)
+(* What is read of any line is the line, also when it is refused: so words that no question writes are not taken for one with another fault. The one thing left out is a reason that is no number, which has no place in a cell. *)
+let (read_is_line @ total) (w : t) (k : Engine_spec.counts) (l : Word_spec.word list) :
+    {u : unit | match Engine_spec.engine_of w k l with None -> true | Some q -> not (Asked_laws.columns_told q.Engine_spec.columns_) || l === Asked_plain.write_question q} = Asked_laws.engine_whole w k l
 END
 # The equations of the words of plain.ml, rows_plain.ml, names_plain.ml, pattern_plain.ml and grid_plain.ml, and those for the characters, are taken from the build.sh of
 # native/watershed_texts. Whatever stands there, each has to hold, and marks.py looks that no word is without one.
@@ -284,6 +298,14 @@ piece letters > build/pattern_engine/letters.ml
 cat >> build/pattern_engine/words.ml <<'END'
 let (number_is @ total) (w : Word_spec.word) : {ok : unit | Cell_spec.number w === (match w with Word_spec.Word (Some v) -> v | Word_spec.Word None | Word_spec.Odd -> 0Z)} = Cell_spec.number_def w
 let (num_is @ total) (c : Cell_spec.cell) : {ok : unit | Cell_spec.num c === (match c.v with Some v -> v | None -> 0Z)} = Cell_spec.num_def c
+let (known_is @ total) (v : t) : {ok : unit | Cell_spec.known v === { Cell_spec.v = Some v; why = 0Z }} = Cell_spec.known_def v
+let (missing_is @ total) (why : t) : {ok : unit | Cell_spec.missing why === { Cell_spec.v = None; why }} = Cell_spec.missing_def why
+let (first_of_is @ total) (l : Word_spec.word list) : {ok : unit | Reduce_spec.first_of l === (match l with [] -> 0Z | i :: _ -> Cell_spec.number i)} = Reduce_spec.first_of_def l
+let (values_at_is @ total) (l : Layers_spec.values list) (i : t) : {ok : unit | Reduce_spec.values_at l i === (match l with [] -> Layers_spec.No_layer | x :: rest -> if i <= 1Z then x else Reduce_spec.values_at rest (i - 1Z))} = Reduce_spec.values_at_def l i
+let (name_at_is @ total) (l : Names_spec.name list) (i : t) : {ok : unit | Reduce_spec.name_at l i === (match l with [] -> Names_spec.Unnamed (Word_spec.Word (Some 5Z)) | x :: rest -> if i <= 1Z then x else Reduce_spec.name_at rest (i - 1Z))} = Reduce_spec.name_at_def l i
+let (all_told_is @ total) (l : Cell_spec.cell list) : {ok : unit | Asked_laws.all_told l === (match l with [] -> true | c :: more -> 0Z <= c.why && Asked_laws.all_told more)} = Asked_laws.all_told_def l
+let (rows_told_is @ total) (l : Cell_spec.cell list list) : {ok : unit | Asked_laws.rows_told l === (match l with [] -> true | r :: more -> Asked_laws.all_told r && Asked_laws.rows_told more)} = Asked_laws.rows_told_def l
+let (columns_told_is @ total) (l : Engine_spec.column list) : {ok : unit | Asked_laws.columns_told l === (match l with [] -> true | c :: more -> Asked_laws.rows_told c.rows_ && Asked_laws.columns_told more)} = Asked_laws.columns_told_def l
 let (column_end_is @ total) (l : Word_spec.word list) (p : t) : {ok : unit | Lines_plain.column_end l p === (p + 1Z + 2Z * (Plain.number_at l p * Plain.number_at l 2Z))} = Lines_plain.column_end_def l p
 let (columns_end_is @ total) (l : Word_spec.word list) (p : t) (n : t) : {ok : unit | Lines_plain.columns_end l p n === (if n <= 0Z then p else Lines_plain.columns_end l (Lines_plain.column_end l p) (n - 1Z))} = Lines_plain.columns_end_def l p n
 let (list_end_is @ total) (l : Word_spec.word list) (p : t) : {ok : unit | Lines_plain.list_end l p === (if Plain.is_mark l (p + 1Z) then p + 2Z else p + 2Z + Plain.number_at l (p + 1Z))} = Lines_plain.list_end_def l p
@@ -623,6 +645,13 @@ let (reason_each_blank_list_is @ total) (k : t) (l : Layers_spec.list_line list)
 let (reason_why_no_amount_is @ total) (values : Layers_spec.values) (k : t) : {ok : unit | Reason_plain.why_no_amount values k === (match values with Layers_spec.No_layer -> 1Z | Layers_spec.Layer l -> if not (Figure_plain.has_line k l) then 2Z else if Reason_plain.each_blank k l then 4Z else 3Z)} = Reason_plain.why_no_amount_def values k
 let (reason_why_no_list_is @ total) (lists : Layers_spec.lists) (k : t) : {ok : unit | Reason_plain.why_no_list lists k === (match lists with Layers_spec.No_lists -> 1Z | Layers_spec.Lists l -> if not (Figure_plain.has_list k l) then 2Z else if Reason_plain.each_blank_list k l then 4Z else 3Z)} = Reason_plain.why_no_list_def lists k
 let (reason_first_village_gap_is @ total) (values : Layers_spec.values) (l : Word_spec.word list) : {ok : unit | Reason_plain.first_village_gap values l === (match l with [] -> 0Z | w :: more -> if Figure_plain.village_silent values w then Reason_plain.why_no_amount values (Cell_spec.number w) else Reason_plain.first_village_gap values more)} = Reason_plain.first_village_gap_def values l
+let (reason_layer_in_is @ total) (l : Layers_spec.values list) (i : t) : {ok : unit | Reason_plain.layer_in l i === (match l with [] -> Layers_spec.No_layer | x :: more -> if i <= 1Z then x else Reason_plain.layer_in more (i - 1Z))} = Reason_plain.layer_in_def l i
+let (reason_small_letter_is @ total) (c : t) : {ok : unit | Reason_plain.small_letter c === (if 65Z <= c && c <= 90Z then c + 32Z else if c = 45Z || c = 95Z || c = 9Z || c = 10Z || c = 13Z then 32Z else c)} = Reason_plain.small_letter_def c
+let (reason_spaced_once_is @ total) (l : Word_spec.word list) : {ok : unit | Reason_plain.spaced_once l === (match l with [] -> [] | w :: more -> let c = Reason_plain.small_letter (Cell_spec.number w) in let rest = Reason_plain.spaced_once more in if c = 32Z then (match rest with [] -> [] | d :: _ -> if d = 32Z then rest else c :: rest) else c :: rest)} = Reason_plain.spaced_once_def l
+let (reason_made_plain_is @ total) (l : Word_spec.word list) : {ok : unit | Reason_plain.made_plain l === (match Reason_plain.spaced_once l with [] -> [] | c :: more -> if c = 32Z then more else c :: more)} = Reason_plain.made_plain_def l
+let (reason_has_code_is @ total) (table : t) (text : t list) (c : Cell_spec.cell) : {ok : unit | Reason_plain.has_code table text c === (if text === [] || text === [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ] then c === { v = None; why = 4Z }
+  else if table = 0Z then (if text === [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else c === { v = None; why = 5Z })
+  else (if text === [ 115Z; 97Z; 102Z; 101Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 2Z; why = 0Z } else if text === [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] then c === { v = Some 3Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else c === { v = None; why = 5Z }))} = Reason_plain.has_code_def table text c
 END
 # A law for inputs that do not exist says nothing. Here are inputs of any size for each condition that a law above has.
 cat > build/pattern_engine/premises.ml <<'END'
@@ -708,9 +737,10 @@ for m in $(cat pattern_engine/order.txt); do
 done
 cp pattern_engine/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
-# equation above. Of the definition they use six names without one: Question_spec.reply, which [right_values] and [no_other_values] hold; amount_of and list_at, by
-# [amount_of_lines] and [list_of_lines]; code_of, which is section 16 as proved in native/watershed_texts; engine_of, by [read_as_written], [written_as_read] and
-# [each_beginning]; and engine_figures, whose figures are those of [each_figure], [each_reason], [each_trend], [each_village_figure] and [each_village_reason].
+# equation above. Of the definition the statements of contract.ml use seven names without one: Question_spec.reply, which [right_values] and [each_beginning] hold; amount_of and
+# list_at, by [no_amount_without_lines] and [no_list_without_lines]; code_of, by [code_of_name] and [code_of_none]; engine_of, by [read_is_line] and [written_as_read];
+# engine_figures, whose figures are those of [each_figure], [each_reason], [each_trend], [each_village_figure] and [each_village_reason]; and figure_of, of which
+# [unrated_is_blank] says only that it is the same for two names, and whose figures are held by the laws just named.
 "$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml rows_plain.ml names_plain.ml pattern_plain.ml grid_plain.ml lines_plain.ml patterns_plain.ml rule_plain.ml figure_plain.ml asked_plain.ml reason_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply Layers_spec.amount_of Layers_spec.list_at Names_spec.code_of Engine_spec.engine_of Engine_spec.engine_figures
 # Which lines only join finished steps: each function has to be in glue.txt.
 "$python" -I -B -X pycache_prefix=$out/none $native/pattern_engine/glue.py

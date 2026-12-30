@@ -4,8 +4,9 @@ laws, as if every statement had it, and the answers that are written out in exam
 HAND: the same, in the table of conditions and the rows of native/watershed_texts. Its own breaks.py plants more of these.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold but one for a reader, in a file of READERS, which has to be
-refused with a counterexample. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and the answers that are written out in
+ALIKE: in the definition, in the second statement and in laws that say the same words. All laws between them hold. A statement of contract.ml has to be false for a question of
+examples.py, with the changed definition: the statements are made into programs for this, so no step of a proof that lacks a hint counts. A file of READERS or contract.ml has
+to be refused with a counterexample. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and the answers that are written out in
 examples.py have to find it. Many of these add a condition that the rule does not have: a cap, a least share, the first so many, an item that is skipped. For those marked TRUST
 the files between are compiled on trust, so that only the laws for a reader are asked.
 MODEL: in model.py alone. examples.py has to find it with the program as it is.
@@ -20,12 +21,13 @@ import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/pattern_engine'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'; LIMIT = 1200
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); sys.dont_write_bytecode = True
+sys.path.insert(0, str(here)); import examples; examples.written(); QUESTIONS = [examples.m.text(q) for _, _, q, _ in examples.asked]
 for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
 FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES]; CHECKED = [f for f in FILES if not f.startswith(('vox/', 'zones/'))]
 SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
 def of(file): return lambda a, b, *every: [(file, a, b, *every)]
 ly, re_, en, ix, pa, ro, li, pp, ru = map(of, ('layers_spec', 'reduce_spec', 'engine_spec', 'index', 'pattern_spec', 'rows_spec', 'lines_plain', 'patterns_plain', 'rule_plain'))
-la, ki, el, rf = map(of, ('layer_laws', 'kind_laws', 'engine_laws', 'refuse_laws')); rl = of('reduce_laws'); rp, rw, sl, vl, fl, tl = map(of, ('rows_plain', 'rows_laws', 'stand_laws', 'value_laws', 'fit_laws', 'trend_laws'))
+la, ki, el, rf = map(of, ('layer_laws', 'kind_laws', 'engine_laws', 'refuse_laws')); rl = of('reduce_laws'); rp, rw, sl, vl, fl, tl = map(of, ('rows_plain', 'rows_laws', 'stand_laws', 'value_laws', 'fit_laws', 'trend_laws')); ns, np, nl, rs, ak = map(of, ('names_spec', 'names_plain', 'names_laws', 'reason_laws', 'asked_laws'))
 WORDS = ['figure_plain', 'asked_plain', 'reason_plain']; READERS = WORDS + ['figure_laws', 'value_laws', 'fit_laws', 'close_laws', 'trend_laws', 'asked_laws', 'taken_laws', 'written_laws', 'reason_laws']
 LAWS = [m for m in ALL[ALL.index('text_laws'):] if 'plain' not in m]
 both = lambda a, b: en(a, b) + ix(a, b)  # the same words in the definition and in the code
@@ -103,6 +105,11 @@ def LEAST(at, cond):  # another number for chance than the line gives
 SOFT = 'let[@def] soft (w : word) : word = match w with Word (Some v) -> if v = 0Z then Word None else w | Word None | Odd -> w\n'
 FIRST = 'let[@def] rec firsts (n : t) (l : list_line list) : list_line list = match l with [] -> [] | x :: rest -> if n <= 0Z then [] else x :: firsts (n - 1Z) rest\n'
 SIGN = 'let[@def] trend_sign'
+HINT = vl('known_def v; missing_def 2Z;', 'known_def v; missing_def 0Z; missing_def 2Z;') + rs('why_no_amount_def values k; missing_def 1Z;', 'why_no_amount_def values k; missing_def 0Z; known_def 0Z; missing_def 1Z;')
+def ZERO(when):  # the number of a village without an amount is 0, and stands at no place
+    return (pp('\n(* {1 A condition}', f'\nlet[@def] amount_number (l : word list) (p : t) (k : t) : t = let n = number_at l (p + 1Z) in let q = value_home l k (p + 2Z) n in if {when} then 0Z else number_at l (amount_place l p k)\n\n(* {{1 A condition}}')
+            + pp('fulfils l c (number_at l (amount_place l p (number_at l i))) 1Z', 'fulfils l c (amount_number l p (number_at l i)) 1Z') + la('num c = number_at l (amount_place l p k)', 'num c = amount_number l p k')
+            + la('fulfils q.l q.c (number_at q.l (amount_place q.l q.p v)) 1Z', 'fulfils q.l q.c (amount_number q.l q.p v) 1Z') + la('num_def c; missing_def 1Z;', 'num_def c; amount_number_def l p k; missing_def 0Z; known_def 0Z; missing_def 1Z;'))
 ALIKE = {
  'the first of two lists counts': ly('if not (all_same_bags b rest) then Unlisted 3Z else ', '') + pp('else if other_list l w q (lists_at l + 2Z) (how_many_lists l) then 3Z ', ''),
  'the first of two amounts counts': ly('if not (all_same_words v rest) then missing 3Z else ', '') + pp('else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z ', ''),
@@ -182,10 +189,22 @@ ALIKE = {
  'a part says why a first number is missing before any second one': ro('let[@def] rec first_gap_of (l', 'let[@def] rec first_x (l : pair list) : t = match l with [] -> 0Z | e :: rest -> if e.x.why <> 0Z then e.x.why else first_x rest\nlet[@def] rec first_gap_of (l') + ro('let why = first_gap_of l in if why', 'let why = (if first_x l <> 0Z then first_x l else first_gap_of l) in if why')
    + vl('let (gaps_told @ total)', 'let rec (first_told @ total) (e : pair list) : {u : unit | first_x e = 0Z || first_gap_of e <> 0Z} = first_x_def e; first_gap_of_def e; match e with [] -> () | x :: more -> first_told more; gap_of_def x\nlet (gaps_told @ total)')
    + vl('sums_told l; cells_up l; why_pairs_def gaps e;', 'sums_told l; cells_up l; first_told e; why_pairs_def gaps e;') + vl('let a = one_year l in sums_told a;', 'let a = one_year l in sums_told a; first_told (single a);') + fl('beside_told a b; why_pairs_def gaps e;', 'beside_told a b; first_told e; why_pairs_def gaps e;'),
+ # What no line says, the names and what is read
+ 'without the layer of lists every list is empty': ly('| No_lists -> Unlisted 1Z', '| No_lists -> Listed []') + ix('No_tree -> Unlisted 1Z', 'No_tree -> Listed []') + pp('if number_at l (lists_at l) = 0Z then 1Z else if q < 0Z then 2Z', 'if number_at l (lists_at l) = 0Z then 0Z else if q < 0Z then 2Z') + pp('list_why l w = 0Z && one_fulfils', 'number_at l (lists_at l) <> 0Z && list_why l w = 0Z && one_fulfils') + pp('or_else (list_why l w) (first_silent l (layer_at l (number_at l (p + 4Z))) (q + 2Z) (list_end l q))', 'or_else (list_why l w) (if number_at l (lists_at l) = 0Z then 0Z else first_silent l (layer_at l (number_at l (p + 4Z))) (q + 2Z) (list_end l q))') + la('| Listed a -> list_why l k = 0Z && 0Z <= words a && list_end', '| Listed a -> list_why l k = 0Z && (if number_at l (lists_at l) = 0Z then a === [] else true) && (number_at l (lists_at l) = 0Z || 0Z <= words a && list_end') + la('Latest_laws.words_stand l (q + 2Z) a} =\n  lists_here_def', 'Latest_laws.words_stand l (q + 2Z) a)} =\n  lists_here_def') + el('  | Unlisted r -> or_else_def', '  | Listed _ when number_at l (lists_at l) = 0Z -> let none : word list = [] in different_def [] none; let e = amounts_of values (different [] none) in amounts_of_def values []; Pattern_spec.of_any_def op limit e; Pattern_spec.some_holds_def op limit e; Pattern_spec.first_unknown_def e; or_else_def 0Z 0Z; one_if_def false; over_def 0Z 0Z; known_def 0Z; state_told l w c k.unknown 0Z false\n  | Unlisted r -> if number_at l (lists_at l) = 0Z then or_else_def (list_why l w) 0Z else (); or_else_def'),
+ 'an absent layer of amounts is 0': ly('| No_layer -> missing 1Z', '| No_layer -> known 0Z') + ix('No_values_tree -> missing 1Z', 'No_values_tree -> known 0Z') + pp('if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z', 'if number_at l p = 0Z then 0Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z') + ZERO('number_at l p = 0Z') + HINT,
+ 'a blank amount is a known 0': ly('match v with Word None -> missing 4Z', 'match v with Word None -> missing 0Z') + pp('if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z', 'if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 0Z else 0Z') + la('num_def c; missing_def 1Z;', 'num_def c; missing_def 0Z; missing_def 1Z;') + HINT,
+ 'a village without a line has 0': ly('match amounts_at k l with [] -> missing 2Z', 'match amounts_at k l with [] -> missing 0Z') + pp('if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z', 'if number_at l p = 0Z then 1Z else if q < 0Z then 0Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z') + ZERO('number_at l p <> 0Z && q < 0Z') + HINT,
+ 'two amounts that differ are 0': ly('if not (all_same_words v rest) then missing 3Z', 'if not (all_same_words v rest) then missing 0Z') + pp('if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z', 'if number_at l p = 0Z then 1Z else if q < 0Z then 2Z else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 0Z else if is_mark l (q + 1Z) then 4Z else 0Z') + ZERO('number_at l p <> 0Z && 0Z <= q && other_value l k q (p + 2Z) n') + HINT,
+ 'the second layer is the first': re_('(l : values list) (i : t) : values = match l with [] -> No_layer | x :: rest -> if i <= 1Z then x', '(l : values list) (i : t) : values = match l with [] -> No_layer | x :: rest -> if i <= 2Z then x') + ix('| x :: rest -> if i <= 1Z then x else kept_at', '| x :: rest -> if i <= 2Z then x else kept_at') + li('layers_end l (layers_at l) (v - 1Z)', 'layers_end l (layers_at l) (if v <= 2Z then 0Z else v - 2Z)') + la('let q = layers_end l p (v - 1Z) in 0Z <= q && is_values', 'let q = layers_end l p (if v <= 2Z then 0Z else v - 2Z) in 0Z <= q && is_values') + la('layers_end_def l p (v - 1Z);', 'layers_end_def l p (if v <= 2Z then 0Z else v - 2Z);') + la('| c :: more -> if v = 1Z then ()', '| c :: more -> if v <= 2Z then ()'),
+ 'semi critical has the code 2': ns('99Z; 97Z; 108Z ]; code = 1Z };', '99Z; 97Z; 108Z ]; code = 2Z };') + np('105Z; 99Z; 97Z; 108Z ] then 1Z\n  else if is_spelled l q stop [ 99Z;', '105Z; 99Z; 97Z; 108Z ] then 2Z\n  else if is_spelled l q stop [ 99Z;') + nl('code = 1Z } :: t2 in looked_up_def text t1;\n  let t0 = { letters = n0; code = 0Z } :: t1 in looked_up_def text t0;\n  ()\nlet (nothing_is', 'code = 2Z } :: t2 in looked_up_def text t1;\n  let t0 = { letters = n0; code = 0Z } :: t1 in looked_up_def text t0;\n  ()\nlet (nothing_is') + vl('99Z; 97Z; 108Z ]; code = 1Z }', '99Z; 97Z; 108Z ]; code = 2Z }', 'every'),
+ 'a text in no table is blank': ns('if code < 0Z then missing 5Z', 'if code < 0Z then missing 4Z') + np('else no_answer_if (code_at l table p < 0Z)', 'else if code_at l table p < 0Z then 4Z else 0Z'),
+ 'safe has the code 3': ns('{ letters = [ 115Z; 97Z; 102Z; 101Z ]; code = 0Z };', '{ letters = [ 115Z; 97Z; 102Z; 101Z ]; code = 3Z };') + np('if is_spelled l q stop [ 115Z; 97Z; 102Z; 101Z ] then 0Z', 'if is_spelled l q stop [ 115Z; 97Z; 102Z; 101Z ] then 3Z') + nl('code = 0Z } :: t1 in looked_up_def text t0;\n  ()\nlet (nothing_is', 'code = 3Z } :: t1 in looked_up_def text t0;\n  ()\nlet (nothing_is') + vl('{ Names_spec.letters = [ 115Z; 97Z; 102Z; 101Z ]; code = 0Z }', '{ Names_spec.letters = [ 115Z; 97Z; 102Z; 101Z ]; code = 3Z }'),
+ 'a name of more than 100 letters has no answer': ns('if same_letters text [] || same', 'if 100Z < words l then missing 5Z else if same_letters text [] || same') + np('else if says_nothing l', 'else if 100Z < number_at l (p + 1Z) then 5Z else if says_nothing l') + vl('  Names_spec.code_of_def 1Z (Names_spec.Text (as_words (not_accessed ())));', '  as_words_def [ 78Z; 111Z; 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 78Z; 111Z; 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 111Z; 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 111Z; 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 116Z; 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 32Z; 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 65Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 101Z; 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 101Z; 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 115Z; 115Z; 101Z; 100Z ]; words_def (as_words [ 115Z; 115Z; 101Z; 100Z ]); as_words_def [ 115Z; 101Z; 100Z ]; words_def (as_words [ 115Z; 101Z; 100Z ]); as_words_def [ 101Z; 100Z ]; words_def (as_words [ 101Z; 100Z ]); as_words_def [ 100Z ]; words_def (as_words [ 100Z ]); as_words_def []; words_def (as_words []); words_def []; Names_spec.code_of_def 1Z (Names_spec.Text (as_words (not_accessed ())));'),
+ 'words behind the last pattern are Argument': en('Pattern_spec.Table (table, []) -> Some { columns_; names_; lists_; values_; wanted_; table } | _ -> None', 'Pattern_spec.Table (table, []) -> Some { columns_; names_; lists_; values_; wanted_; table } | Pattern_spec.Table (p :: more, _ :: _) -> Some { columns_; names_; lists_; values_; wanted_; table = { Pattern_spec.counted = Odd; conditions = p.Pattern_spec.conditions } :: more } | _ -> None') + ak('(not (columns_told q.columns_) || l === write_question q)}', '(not (columns_told q.columns_) || l === write_question q || not (is_table (ten_to 300Z) k.some_f q.table))}') + ak('write_question_def { columns_; names_; lists_; values_; wanted_; table } | _ -> ()', 'write_question_def { columns_; names_; lists_; values_; wanted_; table } | Table (p :: more, _ :: _) -> let odd = { counted = Odd; conditions = p.conditions } in is_from_to_def 0Z Odd 1Z; is_table_def (ten_to 300Z) k.some_f (odd :: more); long_def (p :: more); long_def (odd :: more) | _ -> ()') + ak('engine_whole w k rest; (if 0Z <= w', 'right_arguments_def k q; engine_whole w k rest; (if 0Z <= w'),
 }
 # In these the files between the definition and the words for a reader are compiled on trust, as if each of them held with the change, and words.ml is not asked. The laws for a reader are proved.
 TRUST = ('a trend looks at the last 30 known years', 'no trend when the first and the last known year are equal', 'a year equal to the one before it is skipped in a trend', 'the years behind the hundredth are not read for the first of two watersheds',
-         'only the first 10,000 lines of the lists are read', 'at most 50,000 watersheds', 'a part says why a first number is missing before any second one')
+         'only the first 10,000 lines of the lists are read', 'at most 50,000 watersheds', 'a part says why a first number is missing before any second one', 'words behind the last pattern are Argument')
 MODEL = {
  'an absent list is empty': ("found.append([NO(why)] if why else", "found.append([] if why else"), 'a village below 1': ('if v is not None and v >= 1]', 'if v is not None]'), 'five known years are too few': ('n < 5', 'n < 6'), 'the total for the mean': ('len(known(l))), 0)', '1), 0)'), 'parts with a whole of 0': ('p[1] > 0]', 'p[1] > 1]'), 'above the limit': ('s >= limit', 's > limit'), 'no line is not known': ('in (1, 5) else', 'in (1, 2, 5) else'),
  'not assessed is stressed': ("(code == 4 and unrated)", "(code == 3 and unrated)"), 'amounts that differ': ('NO(3) if any(', 'NO(4) if any('), 'unknown before fails': ("(0, 0) if (0, 0) in s else next((c for c in s if c[1]), (1, 0))", "next((c for c in s if c[1]), (0, 0) if (0, 0) in s else (1, 0))"), 'every pattern counts': ('holds += counted and', 'holds += 1 and'), 'the tehsil in two watersheds': ('int(a > 0)', 'int(a > 1)'),
@@ -246,6 +265,95 @@ def proof(kind, name, changes):
         found, what = written(dir); return found, f'{said}; {what}'
     finally: shutil.rmtree(dir)
 def link(dir): return call([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'pattern_engine'], cwd=dir)
+# {1 The contract, asked of single lines}
+# The statements of contract.ml are taken from the built file as they stand and made into tests: for a law of (x : {x : t | C}) with the statement P the test is P for given values, with
+# the words of figure_plain.ml, asked_plain.ml and reason_plain.ml as programs. A test that is false with a change shows that this statement is false, whatever steps lead to it.
+# Those of SHAPE say nothing of the definition: they are about the program, about the second statement, or compare words for a reader with each other.
+SHAPE = {'contract', 'no_other', 'no_other_lines', 'no_other_words', 'right_values', 'no_other_values', 'is_the_same', 'asks_one', 'condition_more', 'conditions_in_any_order', 'counted_together', 'watershed_more', 'others_stay', 'watersheds_in_any_order',
+         'village_more', 'village_twice', 'year_more', 'year_of_share_more', 'year_of_years_more', 'text_of', 'parts_of_text', 'characters_of', 'word_of', 'parts_of_word', 'place_of', 'sort_is', 'given'}
+DRIVER = r'''
+let number_of (s : string) : t = let n = String.length s in let rec go i (v : t) = if Stdlib.( >= ) i n then v else go (Stdlib.( + ) i 1) (v * 10Z + Bigint.of_int (Stdlib.( - ) (Char.code s.[i]) 48)) in if Char.equal s.[0] '-' then 0Z - go 1 0Z else go 0 0Z
+let is_whole s = let n = String.length s in let from = if Stdlib.( > ) n 1 && Char.equal s.[0] '-' then 1 else 0 in let rec go i = Stdlib.( >= ) i n || (Stdlib.( >= ) (Char.code s.[i]) 48 && Stdlib.( <= ) (Char.code s.[i]) 57 && go (Stdlib.( + ) i 1)) in go from
+let words (s : string) : Word_spec.word list = List.filter_map (fun w -> if String.equal w "" then None else Some (if String.equal w "M" then Word_spec.Word None else if is_whole w then Word_spec.Word (Some (number_of w)) else Word_spec.Odd)) (String.split_on_char ' ' s)
+let line = ref 0
+let asks name (b : bool) = if not b then begin Printf.printf "FALSE %s line %d\n" name !line; exit 1 end
+(* All of a short list, and of a long one the first and the last two. *)
+let some l = let n = List.length l in if Stdlib.( <= ) n 5 then l else [List.nth l 0; List.nth l 1; List.nth l (Stdlib.( - ) n 2); List.nth l (Stdlib.( - ) n 1)]
+let upto (low : t) (high : t) : t list = if high < low then [] else if high - low < 5Z then (let rec go i = if high < i then [] else i :: go (i + 1Z) in go low) else [low; low + 1Z; high - 1Z; high]
+let numbers l = List.filter_map (fun w -> match w with Word_spec.Word v -> v | Word_spec.Odd -> None) l
+let question (w : t) (crit : t) (unrated : t) (q : Engine_spec.engine) =
+  let layers = Layers_spec.No_layer :: some q.Engine_spec.values_ in let lists = q.Engine_spec.lists_ in
+  let lines = match lists with Layers_spec.No_lists -> [] | Layers_spec.Lists l -> some l in
+  let bag b = match b with Layers_spec.Blank -> [] | Layers_spec.Full e -> e in
+  let named = List.concat_map (fun x -> some (bag x.Layers_spec.bag)) lines in
+  List.iter (fun v -> let own = match v with Layers_spec.No_layer -> [] | Layers_spec.Layer l -> some l in
+    let readable = match v with Layers_spec.No_layer -> true | Layers_spec.Layer l -> Figure_plain.no_odd l in
+    if readable then List.iter (fun k -> asks "no_amount_without_lines" (no_amount_without_lines v k);
+      match v with Layers_spec.No_layer -> () | Layers_spec.Layer l -> List.iter (fun n -> asks "amount_of_lines" (amount_of_lines l k n)) (0Z :: numbers (List.map (fun x -> x.Layers_spec.amount) own)))
+      (some (numbers named) @ numbers (List.map (fun x -> x.Layers_spec.village) own) @ [1Z; 11Z])) layers;
+  List.iter (fun k -> asks "no_list_without_lines" (no_list_without_lines lists k);
+    match lists with Layers_spec.No_lists -> () | Layers_spec.Lists l -> List.iter (fun e -> asks "list_of_lines" (list_of_lines l k e)) ([] :: List.map (fun x -> bag x.Layers_spec.bag) lines))
+    (upto 1Z w @ numbers (List.map (fun x -> x.Layers_spec.watershed) lines));
+  List.iter (fun g -> asks "layer_of_its_number" (layer_of_its_number q.Engine_spec.values_ g.Reduce_spec.columns)) (some q.Engine_spec.wanted_);
+  List.iter (fun l -> List.iter (fun n -> match n with Names_spec.Unnamed r -> asks "code_of_none" (code_of_none 0Z r); asks "code_of_none" (code_of_none 1Z r) | Names_spec.Text s -> asks "code_of_name" (code_of_name 0Z s); asks "code_of_name" (code_of_name 1Z s)) (some l)) (some q.Engine_spec.names_);
+  if 0Z <= w then asks "each_watershed_once" (each_watershed_once w unrated crit q);
+  if Asked_plain.is_shaped w q then asks "written_as_read" (written_as_read w q (Asked_plain.long q.Engine_spec.names_))
+let answered_line l a (x : Figure_plain.asked) =
+  let q = x.Figure_plain.q in asks "whole_answer" (whole_answer l a x); asks "read_as_written" (read_as_written l a x);
+  let conditions = some (List.concat_map (fun p -> some p.Pattern_spec.conditions) (some q.Engine_spec.table)) in
+  List.iter (fun i -> List.iter (fun f -> asks "each_figure" (each_figure l a x i f); asks "each_trend" (each_trend l a x i f); asks "each_reason" (each_reason l a x i f); asks "each_village_reason" (each_village_reason l a x i f);
+    List.iter (fun c -> asks "each_village_figure" (each_village_figure l a x i f c)) conditions) (upto 1Z (Asked_plain.long q.Engine_spec.wanted_))) (upto 0Z (x.Figure_plain.w - 1Z));
+  if x.Figure_plain.unrated_ = 1Z then (match some (upto 0Z (x.Figure_plain.w - 1Z)) with [] -> () | all -> List.iter (fun g -> if Cell_spec.number g.Reduce_spec.kind = 7Z && Cell_spec.number g.Reduce_spec.extra = 1Z then
+    List.iter (fun i -> List.iter (fun j -> asks "unrated_is_blank" (unrated_is_blank (Figure_plain.given_of x) g (Figure_plain.own_of_it x i) (Figure_plain.own_of_it x j))) all) all) (some q.Engine_spec.wanted_))
+let one s =
+  incr line; let l = words s in let a = Question_spec.reply l in asks "each_beginning" (each_beginning l a);
+  match l with
+  | Word_spec.Word (Some five) :: Word_spec.Word (Some entry) :: Word_spec.Word (Some w) :: unknown :: unrated :: crit :: Word_spec.Word (Some c) :: Word_spec.Word (Some n) :: Word_spec.Word (Some v) :: Word_spec.Word (Some f) :: Word_spec.Word (Some p) :: rest when five = 5Z && entry = 315Z && 0Z <= w && w <= 100_000Z && 0Z <= c && 0Z <= n && 0Z <= v && 0Z <= f && 0Z <= p ->
+    let k = { Engine_spec.some_c = c; some_n = n; some_v = v; some_f = f; some_p = p } in asks "read_is_line" (read_is_line w k rest);
+    (match Engine_spec.engine_of w k rest with
+     | None -> ()
+     | Some q -> let num = Cell_spec.number in question w (num crit) (num unrated) q;
+       if Plain.gives a 0Z 0Z then answered_line l a { Figure_plain.w; unknown = num unknown; unrated_ = num unrated; crit_ = num crit; q })
+  | _ -> ()
+let () = asks "not_accessed_is" (not_accessed_is ()); List.iter one (In_channel.with_open_bin Sys.argv.(1) In_channel.input_lines); Printf.printf "all hold for %d lines\n" !line
+'''
+def closing(s, i):
+    """The place behind the bracket that closes the one at [i]."""
+    depth = 0
+    for j in range(i, len(s)):
+        depth += (s[j] in '({[') - (s[j] in ')}]')
+        if not depth: return j + 1
+def bare(s): return re.sub(r'\(\*.*?\*\)', '', s, flags=re.S).replace('===', '=~=')
+def as_programs(t): return 'let ( =~= ) a b = Stdlib.compare a b = 0\n' + re.sub(r'\[@def[^\]]*\]', '', bare(t)).replace(': bool @ ghost = ghost_ (', ': bool = (')
+def tests():
+    """The statements of contract.ml as functions to bool."""
+    s = bare((built / 'contract.ml').read_text()); out = []; asked = set()
+    for m in re.finditer(r'^let(?: rec)? \((\w+) @ total\) ', s, re.M):
+        if m[1] in SHAPE: continue
+        i = m.end(); args = []
+        while s[i] == '(':
+            j = closing(s, i); name, kind = s[i + 1:j - 1].split(' : ', 1); r = re.match(r'\{\w+ : (.*?) \|', kind, re.S); args.append(f'({name} : {r[1] if r else kind})'); i = j + len(s[j:]) - len(s[j:].lstrip())
+        i = s.index('{', i); j = closing(s, i); assert s[i:].startswith('{u : unit |'), m[1]; out.append(f'let {m[1]} {" ".join(args)} : bool = {s[i + 11:j - 1]}\n'); asked.add(m[1])
+    lost = [n for n in asked if f'asks "{n}"' not in DRIVER]
+    if lost or len(asked) < 18: sys.exit(f'statements of contract.ml that are not asked: {lost}')
+    told = '\n'.join(l for l in as_programs(TEXT['asked_laws']).split('\n') if re.match(r'let rec (all|rows|columns)_told ', l))
+    return ('open Bigint\nlet ( =~= ) a b = Stdlib.( = ) (Stdlib.compare a b) 0\nmodule Value_laws = struct let as_words l = List.map (fun v -> Word_spec.Word (Some v)) l end\n'
+            f'module Asked_laws = struct open Word_spec open Cell_spec open Engine_spec\n{told}\nend\n' + ''.join(out) + DRIVER)
+def lines_of(dir):
+    """The questions whose answers are written out, short ones first."""
+    q = sorted({' '.join(l.split()) for l in QUESTIONS}, key=lambda l: (len(l), l)); (dir / 'lines').write_text('\n'.join(q)); return q
+def false_statement(dir, texts):
+    """The first statement of contract.ml that is false for a question of examples.py, with the definition that is compiled in [dir]."""
+    d = dir / 'held'; d.mkdir(); q = lines_of(d); front = ALL[:ALL.index('text_laws')]
+    for x in WORDS: (d / f'{x}.ml').write_text(as_programs(texts.get(x, TEXT[x])))
+    (d / 'held.ml').write_text(tests())
+    for x in [*WORDS, 'held']:
+        r = call([voxc, '-O3', '-w', '-a', '-smt-assume-verified', '-I', '..', '-c', f'{x}.ml'], cwd=d)
+        if r.returncode: return False, f'{x}.ml as a program: {r.stderr[:700]}'
+    r = call([voxc, '-O3', '-w', '-a', '-I', '..', *[f'../{x}.cmx' for x in front + ['plain']], *[f'{x}.cmx' for x in WORDS], 'held.cmx', '-o', 'held'], cwd=d)
+    if r.returncode: return False, f'link: {r.stderr[:700]}'
+    r = call([d / 'held', 'lines'], cwd=d); m = re.match(r'FALSE (\w+) line (\d+)', r.stdout)
+    return bool(m), f'{m[1]} of contract.ml is false for {q[int(m[2]) - 1][:90] if int(m[2]) else "its one value"}' if m else f'NO STATEMENT OF contract.ml IS FALSE: {r.stdout.strip()[:100]} {r.stderr[:200]}'
 def alike(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); trust = name in TRUST; r = compiled(dir, [x for x in again if x not in READERS], *(['-smt-assume-verified'] if trust else []))
     try:
@@ -253,12 +361,13 @@ def alike(kind, name, changes):
         r = compiled(dir, [x for x in WORDS if x in again])
         if r: return False, f'words for a reader: {r}'
         if not trust:
-            shutil.copy2(built / 'words.ml', dir); r = compiled(dir, ['words'])
+            # the equations of the words of asked_laws.ml are left out, as this file is compiled further down
+            (dir / 'words.ml').write_text(''.join(l for l in (built / 'words.ml').read_text().splitlines(True) if 'Asked_laws.' not in l)); r = compiled(dir, ['words'])
             if gave_up(r) or not r: return None if r else False, f'words.ml: {r}'
-        found, what = written(dir); more = compiled(dir, [x for x in READERS if x in again and x not in WORDS])
+        found, what = written(dir); false, which = false_statement(dir, altered(name, changes)); shutil.copy2(built / 'contract.ml', dir); more = compiled(dir, [x for x in READERS if x in again and x not in WORDS] + ['contract'])
         if gave_up(more): return None, f'{more[0]}: {more[2][:80]}'
         reader = bool(more) and 'counterexample' in more[2]
-        return found and (trust or any(p in r[2] for p in PROOF)) and reader, ('the files between on trust; ' if trust else f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ') + (f'{more[0]} line {more[1]} too: {more[2][:60]}; ' if more else 'NO LAW FOR A READER; ') + what
+        return found and false and (trust or any(p in r[2] for p in PROOF)) and reader, f'{which}; ' + ('the files between on trust; ' if trust else f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ') + (f'{more[0]} line {more[1]} too: {more[2][:60]}; ' if more else 'NO LAW FOR A READER; ') + what
     finally: shutil.rmtree(dir)
 def modelled(kind, name, change):
     dir = folder(kind, name); shutil.copy2(here / 'examples.py', dir); text = (here / 'model.py').read_text()
@@ -304,6 +413,12 @@ if __name__ == '__main__':
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
     for more in ([], ['written']):  # a test that fails without a mistake would find each
         if call([sys.executable, '-I', '-B', here / 'examples.py', built / 'pattern_engine', *more]).returncode: sys.exit('examples.py fails without a mistake')
+    if any(k == 'ALIKE' for _, k, _, _ in work):  # and a test of the contract that is false without a mistake would refuse each
+        d = folder('ALIKE', 'none')
+        for x in ALL: [shutil.copy2(p, d) for end in ('cmi', 'cmx', 'o') if (p := built / f'{x}.{end}').exists()]
+        false, why = false_statement(d, {}); shutil.rmtree(d)
+        if false or 'all hold for' not in why: sys.exit(f'without a mistake: {why}')
+        print(why.replace('NO STATEMENT OF contract.ml IS FALSE', 'without a mistake no statement of contract.ml is false'), flush=True)
     count = {}; wrong = none = 0
     with ThreadPoolExecutor(int(os.environ.get('POOL', '2'))) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"GAVE UP" if good is None else "ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; none += good is None; count[k] = count.get(k, 0) + bool(good)

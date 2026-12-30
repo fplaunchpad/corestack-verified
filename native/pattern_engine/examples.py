@@ -144,6 +144,16 @@ def others():
     value(g, 'the last of 300 columns of names', 2, (NAME, 1, 1, [300]), names=[['safe']] * 299 + [['critical']]); one(g, 'the last of 300 layers', 1, lists=[(1, [5])], values=[[(5, 1)]] * 299 + [[(5, 18)]], figure=(VILLAGE, 1, 0, [300]), condition=(3, 17, 1))
     ask(g, 'a year behind the hundredth in the first of two watersheds', m.line([[[0] * 100 + [5], [0] * 101]], [], None, [], [(TOTAL, 1, 0, [1])], [(1, [(1, 1, 5, 1)])]), answer([([(1, 1)], 1, 0), ([(0, 0)], 0, 0)], [(1, 0)]))
     one(g, '20,000 lines of lists', 1, lists=[(2, [1])] * 20_000 + [(1, [5])], values=[[(4, 1)] * 20_000 + [(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1))
+    # Changes that no other answer of this file finds.
+    value(g, 'a total below 0', -10, (TOTAL, 1, 0, [1]), [[-5, -5]]); value(g, 'gains and losses', -2, (TOTAL, 1, 0, [1]), [[3, -5]])
+    value(g, 'a mean below 0', (-5, 2), (MEAN, 1, 0, [1]), [[-3, -2]]); value(g, 'a year that adds up to less than 0', 1, (YEARS, 1, -5, [1, 2]), [[-3], [-2]])
+    ask(g, 'a cell that no figure asks for', m.line([[[1]]], [], None, [], [], [], W=1)[:-3] + [7, 3, 0], [13]); ask(g, 'and one that is right', m.line([[[1]]], [], None, [], [], [], W=1), [0, 0, 0])
+    one(g, 'lists that differ in a mark', DIFFER, lists=[(1, [5]), (1, [None])], values=[[(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1)); one(g, 'and the other way', DIFFER, lists=[(1, [None]), (1, [5])], values=[[(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1))
+    ask(g, 'a line of the lists for watershed 100,001', m.line([], [], [(100_001, [])], [], [], [], W=0), [0])
+    # 1,000 different years with 2 more pairs up than down: V = 1,000 . 999 . 2,005 = 2,002,995,000, and 18 . 1 . 10^8 is above 0 . V and not above 1 . V.
+    l, down, rest = [], 249_749, list(range(1000))
+    while rest: k = min(down, len(rest) - 1); down -= k; l.append(rest.pop(k))
+    value(g, 'crit 0', 1, R, [l], crit=0); value(g, 'crit 1', 0, R, [l], crit=1)
     for i in range(1, 6): value(g, f'column {i} of five', i, (MEAN, 1, 0, [i]), [[1], [2], [3], [4], [5]])
     W = 100_000; ask(g, 'the last of 100,000 watersheds holds', m.line([[[0]] * (W - 1) + [[1]]], [], None, [], [(MEAN, 1, 0, [1])], [(1, [(1, 1, 1, 1)])]), answer([([(0, 0)], 0, 0)] * (W - 1) + [([(1, 1)], 1, 0)], [(1, 0)]))
 

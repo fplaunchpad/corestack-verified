@@ -47,3 +47,20 @@ let[@def] why_no_amount (values : values) (k : t) : t = match values with No_lay
 let[@def] why_no_list (lists : lists) (k : t) : t = match lists with No_lists -> 1Z | Lists l -> if not (has_list k l) then 2Z else if each_blank_list k l then 4Z else 3Z
 (* The reason of the first village of a list whose amount is not known. *)
 let[@def] rec first_village_gap (values : values) (l : word list) : t = match l with [] -> 0Z | w :: more -> if village_silent values w then why_no_amount values (number w) else first_village_gap values more
+
+(* {1 Which layer}  Layer [i] of the line, counted from 1. *)
+
+let[@def] rec layer_in (l : values list) (i : t) : values = match l with [] -> No_layer | x :: more -> if i <= 1Z then x else layer_in more (i - 1Z)
+
+(* {1 Names}  A capital is its small letter, and a hyphen, an underscore, a tab, a line end and a return are a space. Of several spaces one stays, and none in front or at the end. *)
+
+let[@def] small_letter (c : t) : t = if 65Z <= c && c <= 90Z then c + 32Z else if c = 45Z || c = 95Z || c = 9Z || c = 10Z || c = 13Z then 32Z else c
+let[@def] rec spaced_once (l : word list) : t list =
+  match l with [] -> [] | w :: more -> let c = small_letter (number w) in let rest = spaced_once more in if c = 32Z then (match rest with [] -> [] | d :: _ -> if d = 32Z then rest else c :: rest) else c :: rest
+let[@def] made_plain (l : word list) : t list = match spaced_once l with [] -> [] | c :: more -> if c = 32Z then more else c :: more
+(* The code [c] of a plain text. Table 0: hard rock 0, alluvium and alluvial 1. Table 1: safe 0, semi critical 1, critical 2, over exploited 3, not assessed and not accessed 4. Nothing and no data are
+   blank, and another text has no answer. *)
+let[@def] has_code (table : t) (text : t list) (c : cell) : bool @ ghost = ghost_ (
+  if text === [] || text === [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ] then c === { v = None; why = 4Z }
+  else if table = 0Z then (if text === [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else c === { v = None; why = 5Z })
+  else (if text === [ 115Z; 97Z; 102Z; 101Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 2Z; why = 0Z } else if text === [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] then c === { v = Some 3Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else c === { v = None; why = 5Z }))

@@ -1,6 +1,6 @@
 # The engine of the patterns: from the stored cells to the patterns of a tehsil
 
-Section 5 of the [rule](../../experiments/coverage/chains/rule_3.md) in Vox, entry 315 of the catalogue: which patterns, such as drought or low yield, hold in each watershed of a tehsil, how many hold there, and which are patterns of the tehsil. One question has the cells of the layers, the names of the classes, the lists of villages, the figures that are wanted, and the table of the patterns as data. So it stays right when somebody adds a pattern. Nothing is rounded: each figure goes to its conditions as an exact fraction. The steps from the cells to the patterns are all inside. What comes before the cells is left to the caller: to find the cells of each watershed.
+Section 5 of the [rule](../../experiments/coverage/chains/rule_3.md) in Vox, entry 315 of the catalogue: which patterns, such as drought or low yield, hold in each watershed of a tehsil, how many hold there, and which are patterns of the tehsil. One question has the cells of the layers, the names of the classes, the lists of villages, the figures that are wanted, and the table of the patterns as data. So it stays right when somebody adds a pattern. Inside, nothing is rounded: each figure goes to its conditions as an exact fraction of the numbers in the line. All steps from these numbers to the patterns are inside. What comes before is left to the caller, and so is the rounding of a stored value that is no whole number of its unit.
 
 ```
 native/pattern_engine/build.sh                  # proves everything, links the runner and tests it
@@ -46,13 +46,14 @@ One watershed, one column of one year with 7, its mean, and one pattern that ask
 
 The published table of 13 figures and 8 patterns stands in [examples.py](examples.py), as `FIGURES` and `PATTERNS`.
 
-**What is left to the caller:**
+**What the caller does:**
 
-- To number the watersheds from 1 to W, and to bring all layers to this order.
-- To find the cells and the name of each watershed in its layer and, when there is none, to say why: no layer, no line, lines that differ, or blank. This is not looked at here. Only the lists of villages and the amounts come as lines with their keys, and are looked up by proved code.
-- To turn decimals into whole units, and to write the limits in the same units. A value of a column is from -10^14 to 10^14, and 30 ha is 3,000,000,000 cm².
-- To put the years of a row in their order.
-- To give the figures and the table of the patterns.
+- It takes the sheets of the tehsil as stored figures. The weeks of drought, the areas of water by season and the shares of the villages are worked out before this question, by other entries of the catalogue.
+- It numbers the watersheds from 1 to W, and brings all layers to this order.
+- It finds the cells and the name of each watershed in its layer and, when there is none, says why: no layer, no line, lines that differ, or blank. This is not looked at here. Only the lists of villages and the amounts come as lines with their keys, and are looked up by proved code.
+- It puts the years of a row in their order.
+- It turns decimals into whole units, and writes the limits in the same units. A value of a column is from -10^14 to 10^14, and 30 ha is 3,000,000,000 cm². A value between two whole units it has to round: the shares of castes and tribes are 100 times a number of people by another, and the sheet has them as they come out of this division. A small unit keeps the error small, and a share next to its limit can still come to the other side.
+- It gives the figures and the table of the patterns.
 
 `done`, the exit codes 0, 1 and 3, and all that concerns files are those of native/watershed_texts: [run.ml](run.ml) is the same text but for the name.
 
@@ -79,7 +80,7 @@ The code looks up lists and amounts in trees, and [index.ml](index.ml) proves th
 
 ### For a reader
 
-These laws have their own words in [figure_plain.ml](figure_plain.ml), [asked_plain.ml](asked_plain.ml) and [reason_plain.ml](reason_plain.ml), which are comparisons, sums and searches over lists of any length. So a cap or a least share that the rule does not have is refused also when it stands in both statements alike. They hold for every line that is answered and every right answer to it:
+These laws have their own words in [figure_plain.ml](figure_plain.ml), [asked_plain.ml](asked_plain.ml) and [reason_plain.ml](reason_plain.ml), which are comparisons, sums and searches over lists of any length. A cap or a least share that the rule does not have makes one of these laws false, also when it stands in the definition and the second statement alike: the laws on figures, on trends, on reading and on refusals say what is there for any length. `breaks.py` plants such changes. They hold for every line that is answered and every right answer to it:
 
 - **When a pattern holds** (`whole_answer`). It holds exactly when all its conditions do. It is unknown exactly when `unknown` = `open`, none fails, and one at least is undecided; its reason is that of the first of these. Else it fails. The intensity and the numbers of the tehsil are counts of these states.
 - **What a figure is** (`each_figure`). A mean is the sum of the known years by their number, however few they are; a total is the sum of all known cells; a part is the sum of the quotients over the years whose second number is above 0, by their number; `years` counts the years whose cells are all known and add up to the limit at least. Each is there exactly when one is known, and with `strict` when all are. A trend is there from five known years on.
@@ -99,7 +100,10 @@ These laws have their own words in [figure_plain.ml](figure_plain.ml), [asked_pl
 - **Villages** (`each_village_figure`). A condition holds exactly when one village of the list has a known amount that meets it, however many others are not known. It is undecided when none does and one is not known.
 - **Why it is undecided** (`each_village_reason`). The reason is that of the first village of the list whose amount is not known: 1 without the layer, 2 without a line, 4 when each of its lines is blank, and 3 when its lines differ. A watershed without a list has the reason of the list, by the same four cases.
 - **Lines** (`amount_of_lines`, `list_of_lines`). A village has the amount v exactly when it has a line and each of its lines says v. The same holds for the list of a watershed.
-- **What is read** (`read_as_written`, `written_as_read`). The question that is read from an answered line gives the same line when it is written out, word for word, with a row and a name for each watershed in each column. And each question of this shape that is written out is read as itself. So when the words behind the counts are refused as no question, no question of this shape writes them. Without a watershed the number of the columns of names is free.
+- **What no line says** (`no_amount_without_lines`, `no_list_without_lines`). An amount is known only when there is a line for the village and each says this amount. Else it is missing with its reason, and is never 0. The same holds for a list, which is never an empty one.
+- **Which layer** (`layer_of_its_number`). A figure of villages asks the layer with the number that it names.
+- **The code of a name** (`code_of_name`, `code_of_none`), for any text and both tables: capitals, hyphens, underscores and spaces make no difference, each name of a table has its code, nothing and `no data` are blank, and any other text has no answer. An absent name keeps its reason.
+- **What is read** (`read_is_line`, `read_as_written`, `written_as_read`). The question that is read from an answered line gives the same line when it is written out, word for word, with a row and a name for each watershed in each column. And each question of this shape that is written out is read as itself. So when the words behind the counts are refused as no question, no question of this shape writes them. Without a watershed the number of the columns of names is free. What is read of a line that is refused is the line too, unless the reason of a cell is `M` or below 0: such a line is refused, and the law does not say what is read of it.
 - **How the answer to any line begins** (`each_beginning`), also when it is refused: 2 for other first words, for a word that is neither a number nor `M`, for a count below 0, and for words that do not come out as a question; 11 in front of these for a `W` out of its range; else 11, 12 or 13 for the first kind of limit that is not kept; else 0. The limits are said once more in asked_plain.ml, so a refusal that the rule does not have is found here.
 - **Each watershed once** (`each_watershed_once`): there are figures for W watersheds and for no other.
 
@@ -112,7 +116,7 @@ And for lists of any length, with one more thing put in at any place:
 - The patterns that hold, that are unknown and that fail are together those that count (`counted_together`), and with `fails` none is unknown.
 - With `unrated` = `blank` a class with the code 4 gives the figure of a blank name, and `Not Accessed` has this code (`unrated_is_blank`, `not_accessed_is`).
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 474 words, and `marks.py` holds each against the text of its definition. The laws for a reader use six names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on lines; `code_of`, which is section 16 as proved in native/watershed_texts; `engine_of`, held by `read_as_written` and `written_as_read`; and `engine_figures`, held by the laws on figures.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 479 words, and `marks.py` holds each against the text of its definition. The statements of the contract use seven names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on what no line says; `code_of`, held by the two laws on names; `engine_of`, held by `read_is_line` and `written_as_read`; `engine_figures`, held by the laws on figures; and `figure_of`, of which `unrated_is_blank` says only that two names give the same.
 
 **The laws are about something** (`premises.ml` in build.sh). For each whole number from -10^14 to 10^14 there is a line with one watershed, one figure and one pattern that is answered. There are rows of the same length for any row, and rows of any number of years. And there is a question of the shape that `written_as_read` asks for, with one watershed, one column and one name, for any lists, layers, figures and table.
 
@@ -120,7 +124,6 @@ And for lists of any length, with one more thing put in at any place:
 
 - That the rule is right, or that both statements read it right.
 - That the cells, the names and the reasons beside them are those of the watershed: this is with the caller, as said above.
-- For a reader, the code of a name other than by `code_of`: which texts have which code is said by section 16 and the second statement, and here only for `Not Accessed`.
 - That the layers are the right ones. A layer of mines that covers a part of the watersheds, with "no line" for the others, gives "no mine" there.
 - That the figures are in the units of their limits.
 - That any order of conditions or watersheds gives the same: this follows from the law on two neighbours, by an argument that is not in Vox.
@@ -135,33 +138,35 @@ Taken from native/watershed_texts without a changed line, by checksum: words, ce
 | said or proved again, as the finished text did not fit | 241 |
 | glue, the frame: reads the question, refuses, writes the answer | 735 |
 | glue that joins two steps | 165 |
-| for a reader | 1,026, not in the 1,265 above |
+| for a reader | 1,069, not in the 1,265 above |
 
 The lists of villages are proved in native/village_texts and native/village_chains, and are said and proved again here, 27 lines of definition, for two reasons. Their mark for a missing amount is the number -10^12, which is an amount like others here. And their files have the same names as those of native/watershed_texts (`cell_spec`, `plain`), so one program cannot have both.
 
 ## Tested only
 
-- `examples.py`: the examples of section 5 of the rule, and 6,494 questions more with their answers written out, 5,687 of which have two reasons to be refused at once. Lists that are long have an answer that hangs on the last entry, or on one known of many: 1,000 years, 10,000 villages, 5,000 villages of which one is known. Others stand one step further than a cap that somebody could add: 100,000 watersheds, 300 columns, 20,000 lines of lists, the last crit that gives a trend and the next one. 25,000 more are by chance against `model.py`. 31,532 in all.
+- `examples.py`: the examples of section 5 of the rule, and 6,505 questions more with their answers written out, 5,687 of which have two reasons to be refused at once. Lists that are long have an answer that hangs on the last entry, or on one known of many: 1,000 years, 10,000 villages, 5,000 villages of which one is known. Others stand one step further than a cap that somebody could add: 100,000 watersheds, 300 columns, 20,000 lines of lists, the last crit that gives a trend and the next one, and totals below 0. 25,000 more are by chance against `model.py`. 31,543 in all.
 - `model.py`: the rule once more in Python with fractions, by the same author. It finds slips and no wrong reading. It has to give the answers that are written out too.
-- `native/every_change.py` changes `model.py` in 968 small ways. 77 are not found by 833 answers by hand, and one takes too long to be judged. 51 of the 77 are in the lines that write a question and take no part in an answer. We read the other 26, and none alters an answer: the first of a list that has one, or whose entries are all the same; a year compared with itself; a sum that was found to be other than 0 before; `@` and `[` made small, which are in no name of the tables; `True` for 1; and the least number of columns of `years`, where a list of none is refused by the test behind it. The one that takes too long reads the columns of names without a watershed, which have no words.
+- `native/every_change.py` changes `model.py` in 968 small ways. 77 are not found by 844 answers by hand, and one takes too long to be judged. 51 of the 77 are in the lines that write a question and take no part in an answer. We read the other 26, and none alters an answer: the first of a list that has one, or whose entries are all the same; a year compared with itself; a sum that was found to be other than 0 before; `@` and `[` made small, which are in no name of the tables; `True` for 1; and the least number of columns of `years`, where a list of none is refused by the test behind it. The one that takes too long reads the columns of names without a watershed, which have no words.
 - `effects.py` changes each of 435 words of its questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 53 runs from file to file, among them 100,000 watersheds and one more. native/watershed_texts tries pipes, signals and settings with the same `run.ml`.
-- `against_reference.py` compares the program with [a second one](../../reference/pattern_engine/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5 and 2,000 questions of each kind 24,152 answers were compared, 11,524 of them refusals by name, and 0 differ. 448 more were left out, as this format cannot write them. `build.sh` runs 200 of each kind.
-- `breaks.py` plants 292 mistakes. 8 more changes are no mistake and are accepted.
+- `against_reference.py` compares the program with [a second one](../../reference/pattern_engine/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4, 5 and 9 and 2,000 questions of each kind 32,208 answers were compared, 15,380 of them refusals by name, and 0 differ. 592 more were left out, as this format cannot write them. `build.sh` runs 200 of each kind.
+- `breaks.py` plants 303 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition | 141 | a proof, and an answer written out |
 | in the rows and conditions of native/watershed_texts | 22 | a proof, and an answer written out |
 | in the second statement, which then says less | 34 | a law |
-| in both statements and the laws between them alike | 40 | `words.ml`, which repeats the text, and an answer written out; and a law for a reader, with a counterexample |
-| the same, with the files between compiled on trust | 7 | a law for a reader, with a counterexample, and an answer written out |
+| in both statements and the laws between them alike | 50 | a statement of the contract that is false for a question written out, a law for a reader, `words.ml`, and an answer written out |
+| the same, with the files between compiled on trust | 8 | the same without `words.ml` |
 | in `model.py` | 16 | `examples.py` |
 | steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 32 | `build.sh` |
 
 For each mistake in the definition the program was also built without the laws, as if the mistake were in all statements alike. An answer that is written out in `examples.py` finds each.
 
-Of the 47 mistakes that are made everywhere alike, 10 were found by a reviewer, and all proofs of the first version held with five of them: crit is at least 10^8; from 11 years on the step back by one is left out; ties of more than three do not count; an amount of 0 is read as a blank; more than 200 columns are refused. The laws on trends, on reading and on the beginning of an answer refuse them. For seven mistakes the second statement was not rewritten. The files between are taken there as if they held, which shows only that a law for a reader refuses the definition. Five more change a limit of the refusals by one, or drop it. A run of the solver that ends without an answer is counted as no refusal, unless another step of it has a counterexample.
+**What refuses a mistake that is made everywhere alike.** That some step of a proof fails is not enough, since the step may only lack a hint. So `breaks.py` turns each statement of the contract that speaks of the definition into a program, and asks it for the questions of `examples.py`, short ones first, with the changed definition. A mistake counts as refused only when one of these statements is false for one of them. A statement that is false for a question has no proof, with any hint. A law for a reader has to be refused by the solver too, with a counterexample; a run that ends without an answer refuses nothing. Without a mistake all statements hold for all these questions. Of a long list of watersheds, figures, villages or names this test asks the first two and the last two.
+
+Of these 58 mistakes 21 were found by two reviewers. The laws of the first version did not refuse five of them, and those of the second did not refuse eleven others. For eight mistakes the second statement was not rewritten, and the files between are taken as if they held. This shows that the contract is false for the changed definition, and not that the second statement could say the same.
 
 **Time**, on a desktop with 12 cores of arm64, one of which is used, with the reading and the writing of the files. On an older x86_64 server in use the same runs took 2 to 9 times as long:
 
@@ -184,6 +189,8 @@ From section 5 of the rule, which says how each was found. The code there is `ge
 - "Few works" and "castes" are patterns of the tehsil there only if a marked watershed has a village, or people. Here the marks decide.
 - A watershed whose works are all blank has the total 0 there, and a blank figure here.
 - Of two lines of a village that differ the first counts there. Of two lines of a watershed, one that meets the condition is enough there. Here lines that differ are a missing cell with its reason. A village with the number 0 is a village there and none here.
+- A trend is tested there from three known years on, and here from five. With three or four no trend can be found, so there it is none, and here it has no answer.
+- A condition whose figure is not known fails there. Here the pattern is unknown, unless `unknown` is `fails`.
 - A trend takes the years there in the order of the columns of the sheet. Here the order is that of the caller.
 - The code there computes with floating-point numbers, and some means that are exactly 30 percent come out below it.
 
