@@ -123,7 +123,7 @@ The period of the code, 14 months, has about 3,400 weather images of 3 hours. Th
 
 *Where it comes from.* The slope from four neighbours is the common one. That Earth Engine uses this radius is found from its answers, and not from a document.
 
-**So this entry can be complete**: the label of the classifier is an input by the catalogue, and all else is worked out from stored numbers.
+**So this entry can be complete**: the label of the classifier is an input by the catalogue, and all else is worked out from stored numbers. The caller finds the cell of the height model in which the pixel lies, and its row.
 
 > **CHOICE, 30°.** *Code*: 30, with a comment that says 20 (question 2 of [#919](https://github.com/fplaunchpad/core-stack-backend/issues/919)). For 20° the limit is no fraction: tan² 20° is about 132,474 / 1,000,000.
 >

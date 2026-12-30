@@ -220,7 +220,7 @@ The code reads the three products on the grid of 30 m of its output. Which pixel
 
 ## 8b. From the images to the label
 
-Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. What comes from other layers is still an input: the slope and the label of the classifier in 87, the label of the land cover in 90, and the classes of the two other products in 171. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own but that for the clouds.
+Three questions begin with the images of one pixel, so that nothing has to carry a figure from one question to the next. What comes from other layers is still an input: the slope (which section 4 of [rule_10.md](rule_10.md) works out from the heights) and the label of the classifier in 87, the label of the land cover in 90, and the classes of the two other products in 171. They are sections 4, 7 and 8 with the figures and votes that sections 6 to 8 describe, and add no rule of their own but that for the clouds.
 
 **Images.** An image has a time, in milliseconds since the beginning of 1970 in UTC, and its numbers. There are up to three lists, each in any order, and any of them can be empty. `zone` is the difference to UTC in minutes. Which image lies in which window is said in rule_1.md. The year y = 2199 ends in 2200, after the last day of rule_1.md, and its windows are used all the same.
 
