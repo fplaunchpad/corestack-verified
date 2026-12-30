@@ -67,7 +67,7 @@ All on this machine, with [rule_1.py](runs/rule_1.py), [rule_2.py](runs/rule_2.p
 | Script | Result |
 |---|---|
 | [examples_1.py](runs/examples_1.py), [examples_2.py](runs/examples_2.py), [examples_3.py](runs/examples_3.py) | 85, 57 and 72 checks of the worked examples, no difference |
-| [compare_3.py](runs/compare_3.py), 315 beside `get_pattern_intensity` | 606 made-up tehsils, 27,493 figures. The two differences are named in rule 3, section 5: 56 watersheds with a blank class, and 39 tehsils where the marked watersheds have no village |
+| [compare_3.py](runs/compare_3.py), 315 beside `get_pattern_intensity` | 606 made-up tehsils, 27,493 figures. On these there are two differences, and rule 3, section 5, names them with six more that these tehsils do not contain: 56 watersheds with a blank class, and 39 tehsils where the marked watersheds have no village |
 | 335 beside `validate_geometry` | 318 made-up outlines that are not valid, the same points in all. The edges by the rule were asked at 19,080 points for the three ways of reading, none wrong |
 | 296 and 295 beside `get_osm_data` and `get_tehsil_data` | a few made-up regions with stand-ins, to see what the texts say. The margin was compared for 60 triangles |
 | 309 beside the formula of the code | the 114 watersheds of Chintamani |

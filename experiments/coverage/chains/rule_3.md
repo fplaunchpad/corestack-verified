@@ -181,12 +181,21 @@ So for each edge the wide outline has one more piece: the convex hull of D moved
 
 **The published table** is that of T1 section 12, with these kinds: `name` and `trend`; `years` of moderate and severe drought with 5 weeks and `mean` of the dry spells; `part` of rabi and whole and `trend` of the whole; `total` of the two losses of farmland, `total` of the change of crops, `total` of the trees lost, all three `strict`; `there` for mines; `village` twice; `total` of the works. The rest is `skip`.
 
-*Code*, `dpr/gen_tehsil_report.py:718-1410`, `dpr/utils/block_patterns.json`. *Run* beside the rule with this table on 606 made-up tehsils of 1 to 90 watersheds with 5 to 8 years, some with 7 of 10 values blank: 27,493 figures. They differ in two ways only.
+*Code*, `dpr/gen_tehsil_report.py:718-1410`, `dpr/utils/block_patterns.json`. *Run* beside the rule with this table on 606 made-up tehsils of 1 to 90 watersheds with 5 to 8 years, some with 7 of 10 values blank: 27,493 figures. On these they differ in two ways.
 
 - A blank class of extraction is under stress in the code ([#224](https://github.com/fplaunchpad/core-stack-backend/issues/224)). Here it is blank.
 - The code lists "few works" for the tehsil only if a marked watershed has a village, and "castes" only if people live in the marked villages. Here the marks decide.
 
-In the code the watersheds are those of the sheet of cropping intensity. A sheet that is missing makes its patterns fail, and the report does not say so (run). *Read*: "not equal" to a number is taken as "equal" ([#924](https://github.com/fplaunchpad/core-stack-backend/issues/924)), which the published table does not use.
+They also differ on tables that the 606 tehsils do not contain. Each was *run* on a small table.
+
+- A watershed whose works are all blank has the total 0 in the code, which then lists "few works". Here the figure is blank.
+- `Saline`, and `safe` with a space behind it, are under stress in the code. Here the first has no answer and the second is safe.
+- Of two lines of a village that differ, the code takes the first. Of two lines of a watershed, one that meets the condition is enough. Here lines that differ are a missing cell with its reason.
+- A village with the number 0 is a village in the code.
+- For a trend the code takes the years in the order of the columns of the sheet and does not sort them. For the means it sorts them.
+- The code computes with floating-point numbers. Of 1,319 made-up means of shares that are exactly 30 percent, 12 come out below it there, and a mean below 30 meets the condition.
+
+In the code the watersheds that get an intensity are those of the sheet of cropping intensity. A watershed that stands only in another sheet can still make a pattern one of the tehsil (run). If another sheet is missing, its patterns fail, and the report does not say so (run). Without the sheet of cropping intensity nothing is returned (read). *Read*: for the class of a text column, "not equal" to a number is taken as "equal" ([#924](https://github.com/fplaunchpad/core-stack-backend/issues/924)), and =, ≥ and ≤ hold for nothing. The published table uses neither.
 
 > **CHOICE, `unknown`.** We recommend `open`, with the number of the unknown ones shown.
 >

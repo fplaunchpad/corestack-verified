@@ -1,0 +1,45 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,pattern_engine/reduce_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a mean of one known year of ten or more is no answer
+2,pattern_engine/reduce_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,,a total is at most 10^15
+3,watershed_texts/rows_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a share of a year above 1 is left out
+4,pattern_engine/reduce_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,years looks at ten columns at most
+5,watershed_texts/rows_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,trend,a trend looks at the last 30 known years
+6,watershed_texts/rows_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,trend,no trend when the first and the last known year are equal
+7,pattern_engine/reduce_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a trend needs half of the years known
+8,pattern_engine/reduce_spec.ml,yes,accepted by all proofs when made everywhere alike; no example of the author finds it; found by the added answers or the old ones,trend,crit is at least 10^8
+9,watershed_texts/rows_spec.ml,yes,accepted by all proofs when made everywhere alike; no example of the author finds it; found by the added answers or the old ones,trend,from 11 known years on the step back by one is left out
+10,watershed_texts/rows_spec.ml,yes,accepted by all proofs when made everywhere alike; no example of the author finds it; found by the added answers or the old ones,trend,ties of more than three do not count
+11,pattern_engine/index.ml pattern_engine/reduce_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,500 different villages at most
+12,pattern_engine/index.ml pattern_engine/layers_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a number above 10^10 is no village
+13,pattern_engine/layers_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,only the first two lines of a village are held against each other
+14,pattern_engine/layers_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,only the first two lines of a watershed are held against each other
+15,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,"the reader keeps 5,000 entries of a list"
+16,pattern_engine/engine_spec.ml,yes,accepted by all proofs when made everywhere alike; no example of the author finds it; found by the added answers or the old ones,reader,the reader takes an amount of 0 in a layer for a blank
+17,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,the reader gives a trend [skip] whatever stands there
+18,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,the reader drops a line of the lists for a watershed that has one behind it
+19,pattern_engine/engine_spec.ml watershed_texts/pattern_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,the eleventh condition of a pattern and those behind it are not looked at
+20,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a pattern of the tehsil needs a thousandth of the watersheds
+21,pattern_engine/engine_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,refusals,"more than 50,000 watersheds are Size"
+22,pattern_engine/engine_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,refusals,"more than 1,000 lines of lists are Size"
+23,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a key above 10^12 is Range
+24,pattern_engine/engine_spec.ml,yes,accepted by all proofs when made everywhere alike; no example of the author finds it; found by the added answers or the old ones,refusals,more than 200 columns are Size
+25,watershed_texts/pattern_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,two values are equal when they differ by less than one in 10^12 of their divisors
+26,watershed_texts/pattern_spec.ml,no,not made: does not compile,,a pattern with the conditions of the one before it is not counted again
+27,pattern_engine/reduce_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,,a column behind the hundredth is the hundredth
+28,pattern_engine/engine_spec.ml pattern_engine/index.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,"with more than 1,000 watersheds one more is looked at"
+29,watershed_texts/names_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a name of more than 100 characters has no answer
+30,watershed_texts/rows_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,"a missing share says why the first number is missing, before all second ones"
+31,watershed_texts/pattern_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,a condition on villages is unknown only when half of them are not known
+32,pattern_engine/engine_spec.ml,no,not made: does not compile,,two figures that ask the same are Argument
+33,pattern_engine/engine_spec.ml,yes,not built everywhere alike; found by an example of the author; found by the added answers or the old ones,,the reader leaves a line of the lists out whose key is above W
+34,pattern_engine/engine_spec.ml,yes,not built everywhere alike; no example of the author finds it; found by the added answers or the old ones,reader,the reader leaves out the years of a column behind the hundredth for the first of two or more watersheds
+s1,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,if kind = 1Z then used_from l (alone_ l c w) 1Z else if -> if kind = 1Z then years_in l c else if
+s2,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,then 3Z else if is_mark l (q + 1Z) then 4Z else 0Z  (* {1 A condition} -> then (if is_mark l (q + 1Z) then 4Z else 3Z) else if is_mark l (q + 1Z) then 4Z else 0Z  (* {1 A condition}
+s3,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,i < stop && ((1Z <= number_at l i && amount_why -> i < stop && ((amount_why
+s4,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,Number (places_held l p 1Z) :: -> Number (places_held l p 2Z) ::
+s5,pattern_engine/lines_plain.ml (second statement alone),no,refused with a counterexample,,|| bad_years l 11Z (number_at l 6Z)  ->  
+s6,pattern_engine/lines_plain.ml (second statement alone),no,refused with a counterexample,,then 0Z else -100_000_000Z * 1_000_000Z -> then -1Z else -100_000_000Z * 1_000_000Z
+s7,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,let r = against l c (number_at l (p + 5Z)) w in or_else (row_why l r gaps) (no_answer_if ( -> let r = against l c (number_at l (p + 5Z)) w in or_else (row_why l r gaps) (no_answer_if (quotient_count l r 1
+s8,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,year_lack l w j i stop = 0Z && limit <= year_sum l w j i stop -> limit <= year_sum l w j i stop
+s9,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,Number (flag (held_somewhere l p 1Z)) -> Number (flag (2Z <= places_held l p 1Z))
+s10,pattern_engine/patterns_plain.ml (second statement alone),no,refused with a counterexample,,if number_at l 3Z = 1Z || is_fulfilled l w c then 0Z -> if is_fulfilled l w c then 0Z
