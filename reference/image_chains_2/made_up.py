@@ -1121,10 +1121,10 @@ DYADIC = [(3, 1), (1, 1), (5, 3), (7, 1), (15, 1), (9, 7), (1, 0), (5, 11), (3, 
 
 
 def as_centre(v, e):
-    """The decimal N / 2^e next to a pair, with a smaller e when N would be too large."""
-    while abs(v[0]) * 2**e > 9 * 10**15 * v[1]:
+    """The decimal N / 2^e next to a pair, with a smaller e when N would be too large. A number beyond the range of N gives its end."""
+    while e > 0 and abs(v[0]) * 2**e > 9 * 10**15 * v[1]:
         e -= 1
-    return [(2 * v[0] * 2**e + v[1]) // (2 * v[1]), e]
+    return [min(10**16, max(-10**16, (2 * v[0] * 2**e + v[1]) // (2 * v[1]))), e]
 
 
 def with_index(top, bottom):
