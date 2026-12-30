@@ -53,7 +53,7 @@ if r.returncode: print(r.stdout[-3000:]); sys.exit(1)
 sys.exit(max([inside('/opt/homebrew/bin/python3', '-I', f'{SEEN}/native/{folder}/breaks.py', *([p] if p else [])).returncode for p in part.split(',')]))
 '''
 def main():
-    host, folder, *rest = sys.argv[1:]; workers, part, only = (rest + ['14', '', ''][len(rest):])[:3]; assert only in ('', 'proof') and re.fullmatch('[a-z_/]+', folder) and (ROOT / 'native' / folder / 'breaks.py').exists() and workers.isdigit()
+    host, folder, *rest = sys.argv[1:]; workers, part, only = (rest + ['14', '', ''][len(rest):])[:3]; assert only in ('', 'proof') and re.fullmatch('[a-z0-9_/]+', folder) and (ROOT / 'native' / folder / 'breaks.py').exists() and workers.isdigit()
     to = f'{BASE}/run/{folder.replace("/", "_")}'; ssh = ['ssh', '-o', 'BatchMode=yes', host]
     subprocess.run([*ssh, f'mkdir -p {to}'], check=True)
     subprocess.run(['rsync', '-a', '--delete', '--exclude', '/native/build', '--exclude', '__pycache__', '--exclude', '.lake', '--exclude', '/tmp', '--exclude', '/.tools', ROOT / 'native', f'{host}:{to}/'], check=True)
