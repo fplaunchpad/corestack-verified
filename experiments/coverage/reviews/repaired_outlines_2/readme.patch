@@ -1,0 +1,28 @@
+--- a/native/repaired_outlines/README.md
++++ b/native/repaired_outlines/README.md
+@@ -48,10 +48,11 @@
+ **What a caller has to know.**
+ 
+ - S lies to the left of each edge, seen from its first corner. The edges are in the order of the latitude and then the longitude of the first corner, and then of the second. The answer is edges and not polygons.
+-- Who wants rings can join them: at each corner as many edges begin as end (condition 2), so one walks on from edge to edge until one is back. Where several begin at a corner there is a choice, and each gives rings with the same edges. All rings in one part, read with `odd`, have the points of S. This follows from condition 1, as 1 is odd and 0 is not. It is not a law here.
++- Who wants rings can join them: at each corner as many edges begin as end (condition 2), so one walks on from edge to edge until one is back. Where several begin at a corner there is a choice, and each gives rings with the same edges. All rings in one part, read with `odd`, have the points of S. This follows from condition 1, as 1 is odd and 0 is not. It is not a law here. **A library of shapes asks for more.** A ring may pass no corner twice, and each hole has to stand with the ring around it. Two squares of one size that lie apart, given as one polygon with the second as a hole, are not valid there and get the area 0. So who wants valid polygons has to cut the rings at corners that come twice, and to find for each hole the ring that it is in. That is a calculation of its own, and it is not proved here.
+ - Each fraction is in lowest terms, with a number above 0 below the line. A whole number has 1 there.
+ - Who stores the corners as 64-bit numbers moves those that are no such numbers, and two edges that nearly touch can then cross.
+ - `side` can lose land: of a figure of eight it keeps one half.
++- **Beside the code.** The code repairs only an outline that is not valid. It leaves a valid one with its corners in the middle of a side, and here these go. It gives polygons and this program edges. `buffer(0)` has the points of `side`, but not always: of 25,835 made-up outlines that are not valid 5 had another area, and of 4 of these the library kept nothing. They have an outer ring without a size and a hole that runs the other way, or parts that lie on one another.
+ - An outline with reason 0 has a point inside (`point_inside`, in Lean), and one with reason 2 has none (`without_edges_nothing_is_inside`).
+ - A single ring of 10,000,000 corners is within the limits of the rule, and the program does not answer it with a stack of 1 GB: it ends with 3, as the stack is full. One corner 3,000,000 times is answered. No question is refused for this.
+ - One outline out of the range refuses the whole question.
+@@ -91,6 +92,12 @@
+ | `refused_when`, `which_is_off` | 11, 12 and 13 exactly when: 12 by a count of outlines, parts, rings and corners, and 13 by a corner out of the range, which is given with its place |
+ | `values_of_an_outline`, `values_of_an_edge` | where the reason, the number of edges and the 8 numbers of each edge stand in the answer |
+ | `each_outline_alone` | the values of an outline do not depend on the others, on their number or on their order |
++| `no_question_gets_2`, `refused_by_its_number_alone` | a line that is no question gets 2 and nothing else, and a refused question 11, 12 or 13 and nothing else |
++| `numbered_from_1`, `one_behind_the_other`, `nothing_behind_the_last` | the outlines stand in their order, the first behind the 0, each with 2 values and 8 for each edge, and nothing stands behind the last |
++| `a_line` | the words of a line, for a question with an outline of one part, one ring and two corners, and an `M` |
++| `corner_by_corner`, `ring_by_ring`, `part_by_part` | the x of the shape is the longitude and the y the latitude, and the first ring of a part is its first |
++| `which_ways`, `how_large`, `how_far` | the limits as numbers: 0, 1 and 2; 1,000,000 and 100,000,000; 180 and 60 degrees |
++| `hole_with_odd`, `hole_with_round`, `hole_with_side` | what a hole does in each way, and which direction a ring without an area has |
+ | `met_questions`, `met_inside`, `met_edges`, `met_corner`, `met_neighbours`, `met_off` | what the laws ask for exists, for each `fill`: a question that is not refused, with each number of outlines that the rule allows; an outline with a point inside; two edges that meet; a point at which exactly one edge ends and one begins, as condition 4 has it; two neighbours; and a question with the answer 13 |
+ 
+ **How.** The outline is cut at each height at which a side begins, ends or crosses another ([border_spec.ml](border_spec.ml)). Between two of them no side crosses another, and the places where S begins or ends are walls. At a height the walls from below and from above meet: a wall goes on, or it ends or begins, with level edges between. All that is said of the edges is said by counts at one point ([count_laws.ml](count_laws.ml)): the turns, the ends less the beginnings, the edges that have the point, those that end there, and those of one direction. The laws about the shape and the refusals are in [kept_laws.ml](kept_laws.ml), [refused_laws.ml](refused_laws.ml) and [written_laws.ml](written_laws.ml), and [square_laws.ml](square_laws.ml) works out the edges of one square for `met_corner`. Each count is added up from height to height ([border_laws.ml](border_laws.ml)), and [arrow_laws.ml](arrow_laws.ml) shows that it is the count of the edges with their fractions.

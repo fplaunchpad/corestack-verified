@@ -1,0 +1,36 @@
+number,where,change,taken_by_all_laws_for_a_reader,refused_by_laws,input,wrong_answer,right_answer,cause,refused_by_the_new_law
+A01,everywhere alike,a line that is no question gets 3,yes,nothing,(an empty line),3,2,1,no_question_gets_2
+A02,everywhere alike,a line that is no question gets 2 and a 0,yes,nothing,(an empty line),2 0,2,1,no_question_gets_2
+A03,everywhere alike,a refused question gets its number and a 0,yes,nothing,6 -1 0,11 0,11,1,refused_by_its_number_alone
+A04,everywhere alike,a refused question gets its number and its figures,yes,nothing,6 3 1 1 1 4 0 0 2 0 2 2 0 2,11 0 4 and 32 numbers,11,1,refused_by_its_number_alone
+A05,everywhere alike,an answer has one value more at its end,yes,nothing,6 0 0,0 0,0,2,nothing_behind_the_last
+A06,everywhere alike,the number of the outlines stands in front of them,yes,nothing,6 0 0,0 0,0,2,one_behind_the_other
+A07,everywhere alike,each outline has one value more at its end,yes,nothing,6 0 1 M,0 1 0 0,0 1 0,2,one_behind_the_other
+A42,everywhere alike,the number of the edges is given twice too large,yes,nothing,6 0 1 1 1 4 0 0 2 0 2 2 0 2,0 0 8 and the 4 edges,0 0 4 and the 4 edges,2,one_behind_the_other
+A08,everywhere alike,the first word is 7,yes,nothing,7 0 0,0,2,4,a_line
+A09,everywhere alike,fill stands behind the number of the outlines,yes,nothing,6 -1 0,2,11,4,a_line
+A10,everywhere alike,the outlines of a line are read from the last to the first,yes,nothing,6 0 2 M 1 1 4 0 0 2 0 2 2 0 2,the square first and then the reason 1,the reason 1 first and then the square,4,a_line
+A11,everywhere alike,a fill of -1 is taken as side,yes,nothing,6 -1 0,0,11,5,which_ways
+A12,everywhere alike,"up to 2,000,000 outlines are taken",yes,nothing,"6 0 1500000 and 1,500,000 times M",0 and 1 0 each time,12,5,how_large
+A13,everywhere alike,"more than 10,000,000 things are refused",yes,nothing,"one ring with one corner 10,000,000 times",12,no refusal by the rule,5,how_large
+A13b,everywhere alike,any number of things is taken,yes,nothing,"one ring with 100,000,000 corners",no refusal,12,5,how_large
+A14,everywhere alike,a latitude down to -61 degrees is taken,yes,nothing,6 0 1 1 1 1 0 -60000000000000001,0 2 0,13,5,how_far
+A15,everywhere alike,a longitude below -179 degrees is refused,yes,nothing,6 0 1 1 1 1 -180000000000000000 0,13,0 2 0,5,how_far
+A16,everywhere alike,a question in which nothing but M stands is refused as Size,yes,nothing,6 0 1 M,12,0 1 0,5,how_large
+A23,everywhere alike,with side a ring without area counts as one against the clock,yes,nothing,6 2 1 1 1 4 0 0 2 2 2 0 0 2,the west half,the east half,6,hole_with_side
+A26,everywhere alike,with round a hole that runs with the clock takes nothing away,yes,nothing,6 1 1 1 2 4 0 0 9 0 9 9 0 9 4 1 1 1 2 2 2 2 1,"4 edges, no hole","8 edges, with the hole",6,hole_with_round
+A29,everywhere alike,longitude and latitude are exchanged,yes,nothing,6 2 1 1 1 4 0 0 1 2 1 0 0 1,"3 edges, turned over, from the other half",the east half,3,corner_by_corner
+A30,everywhere alike,the first two rings of a part are exchanged,yes,nothing,6 1 1 1 2 4 0 0 9 0 9 9 0 9 4 1 1 2 1 2 2 1 2,0 2 0,8 edges,3,ring_by_ring
+A31,everywhere alike,each longitude has the other sign,yes,nothing,6 0 1 1 1 4 0 0 2 0 2 2 0 2,a square from -2 to 0,a square from 0 to 2,3,corner_by_corner
+A19,everywhere alike,with round holes are left out,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A20,everywhere alike,with odd holes are left out,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A21,everywhere alike,with odd a point is in a part when one of its rings has it,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A22,everywhere alike,with side holes are added,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A27,everywhere alike,each edge from its end to its beginning,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A33,everywhere alike,the order is by the longitude first,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A34,everywhere alike,the order is from the last to the first,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A35,everywhere alike,the latitude stands before the longitude in each corner of the answer,no,"a statement of Asked.lean with written-out edges, by the words worked out in lean_words.py; not run in Lean",,,,,
+A24,everywhere alike,with side any sum but 0 is in,no,"parts_with_side (its text in kept_laws.ml, by a counterexample)",,,,,
+A16b,everywhere alike,Range is looked at before Size,no,the literals of a statement of readers.ml or premises.ml; read and not run,,,,,
+A18,everywhere alike,"1,000,000 outlines are too many",no,the literals of a statement of readers.ml or premises.ml; read and not run,,,,,
+A32,everywhere alike,fractions are not in lowest terms,no,the literals of a statement of readers.ml or premises.ml; read and not run,,,,,
