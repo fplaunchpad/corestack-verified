@@ -30,8 +30,8 @@ A step that names a section of another rule is that section, unchanged but for t
 - **Missing** is `M`, a mark and no number. *No answer* is `M` too, for a figure that does not exist.
 - **Positions** are longitude and latitude on WGS 84 in units of 10^-15 degree, longitude from -180 to 180 and latitude from -60 to 60 degrees. A centre is given out in 10^-9 degree.
 - **Outlines** are those of places section 2, with rings, parts and holes, and so is **in**: the west and the south side of a rectangle are in, the east and the north side out. An empty outline and a ring of one or two corners are allowed. All lines with one number are one region.
-- **The centre of an outline** is that of zones section 4: `X / 3A`, `Y / 3A`, each to the nearest 10^-9 degree. It has no answer when `A` ≤ 0.
-- **The scales of an outline** are `kx` and `ky` by the formulas of zones section 2, at the latitude of this rounded centre. An outline without a centre, or one that is more than 2 degrees wide or high, has no scales, and the question is refused as *Centre*.
+- **The centre of an outline** is that of zones section 4: `X / 3A`, `Y / 3A`, each to the nearest 10^-9 degree. It has no answer when `A` ≤ 0. A ring whose own `A` is 0, such as a figure of eight with equal halves, adds nothing. When rings nearly cancel, the centre can lie far away, even where no position is: section 3 gives it out as it is.
+- **The scales of an outline** are `kx` and `ky` by the formulas of zones section 2, at the latitude of this rounded centre. An outline has no scales when it has no centre, when the centre is no position by the ranges above, or when it is more than 2 degrees wide or high, over all its corners, those of holes and of short rings too. Then the question is refused as *Centre*. Exactly 2 degrees are allowed.
 
 > **CHOICE, exact numbers between the steps**, in all sections. *Code*: floating point.
 
@@ -75,6 +75,7 @@ A step that names a section of another rule is that section, unchanged but for t
 1. For each settlement places section 4 with `pick`: state 1 and a watershed, state 2 in none, or state 3 without a position.
 2. The *chosen* watersheds are those that a settlement of state 1 has, each once.
 3. For each well places section 4 with `pick`, among the lines of the chosen watersheds in the order of the list, or among all.
+   The place of a region is that of its first line, also among the chosen.
 4. For each chosen watershed the centre of its region.
 5. The *centre of the village* is the centre of the outline with the parts of all chosen watersheds.
 
@@ -211,8 +212,8 @@ No step rounds.
 A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer.
 
 1. *Argument*: an argument that is not one of the words or numbers named, or not in its range; `first` above `last`, or more than 100 years.
-2. *Size*: a list that is longer than its section says; the parts, rings and corners of all outlines and lines of the question, each counted as one, more than 100,000,000; in section 5 more than 1,000,000,000 pixels in both maps together, or two rows of one map with different lengths; a text of more than 1,000 characters before cleaning.
-3. *Range*: a position or a corner of a grid out of range; a number of a region not from 1 to 10^9; a stored area out of range; `dx` or `dy` not from 1 to 10^15; a value of a map not from -10^15 to 10^15.
+2. *Size*: a list that is longer than its section says; the parts, rings and corners of all outlines and lines of the question, each counted as one, more than 100,000,000 (an outline without a part counts 0, and the positions of settlements, wells and works do not count here); in section 5 more than 1,000,000,000 pixels in both maps together, or two rows of one map with different lengths; a text of more than 1,000 characters before cleaning.
+3. *Range*: a position or a corner of a grid out of range; a number of a region not from 1 to 10^9; a stored area out of range (a drawn one can be larger, and is not asked); `dx` or `dy` not from 1 to 10^15; a value of a map not from -10^15 to 10^15.
 4. *Centre*, only in sections 5 and 6: the outline has no scales. A water body or a watershed without area is a fault of the data, and there is no place to take a scale at.
 
 A list of stored areas that is not as long as that of the outlines is *Size*. A value that is not whole, or `M` where it is not named, is no input.

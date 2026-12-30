@@ -80,7 +80,7 @@ For a ring with corners `(x_i, y_i)` let `t_i = x_i y_{i+1} - x_{i+1} y_i`, and
 
 - `A = Σ t_i`, `X = Σ (x_i + x_{i+1}) t_i`, `Y = Σ (y_i + y_{i+1}) t_i`.
 
-If `A` is negative, all three change their sign, so the direction of a ring does not matter. Add the three over all outer rings and subtract those of all holes. This gives `A`, `X`, `Y` of the outline.
+If `A` is negative, all three change their sign, and if it is 0 the ring adds nothing, so the direction of a ring does not matter. Add the three over all outer rings and subtract those of all holes. This gives `A`, `X`, `Y` of the outline.
 
 - The **centre** is `X / 3A`, `Y / 3A`, each to the nearest 10^-9 degree.
 - The **area** is the nearest whole number to `A/2 · kx · ky / 100`, with the `kx` and `ky` of the rounded centre. For the 2,676 water bodies of Chintamani it agrees with EPSG:6933 to 1 part in a million. For a shape of the size of a tehsil it should be summed over pixels.
