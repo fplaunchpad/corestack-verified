@@ -1,0 +1,28 @@
+glue land_spec ring part outline sheds shed village many put_corners put_rings put_parts put_outline put_land put_place part_size land_size in_ is_place ring_fits part_fits land_fits is_area
+again areas_spec has_column verdict whole judged judged_all nearest shown
+glue areas_spec units fit drawn_area drawn_areas verdicts_out remaining how_many_remain areas_answer lands_size lands_in areas_in areas_refusal
+glue handed small corner_of ring_of part_of land_of lines_of place_of
+new villages_spec numbers_found line_number chosen_lines all_lands
+glue villages_spec found value found_of all_found back ring_back part_back land_back centre_out found_out regions_out villages_answer sheds_size sheds_in places_in villages_refusal
+glue asked_form question said put_lands put_values put_sheds put_places asked
+glue reading got corner_read corner_read_back corners_read corners_read_back ring_read ring_read_back rings_read rings_read_back part_read part_read_back parts_read parts_read_back outline_read outline_read_back land_read land_read_back place_read place_read_back value_read value_read_back shed_read shed_read_back lands_read lands_read_back lands_list lands_list_back values_read values_read_back values_list values_list_back sheds_read sheds_read_back sheds_list sheds_list_back places_read places_read_back places_list places_list_back question_read question_in line_is_asked question_back
+quick quick_area one_quotient remainder quick_divisor quick_reduced quick_by_two quick_sum quick_slab quick_slabs quick_strip quick_strips quick_measured quick_area
+glue areas_code quick_drawn quick_drawns quick_areas
+glue question_spec refusal answer answered reply
+glue villages_code quick_found numbers_seen member_same quick_chosen quick_villages
+glue index quick_reply
+glue land_plain corners_of things_of_part things_of is_far ring_far part_far some_far
+again areas_plain is_known some_column by_stored reason_of area_told
+glue areas_plain hundredth sound ground has_ground pairs_told numbers_told number_that_remain areas_told bad_words things_of_all same_long lands_of_list too_many one_far one_outside out_of_range
+glue land_laws many_up corners_are part_things land_things far_is ring_is part_is land_is range_is
+again areas_laws nearest_is column_is verdict_of one_is
+glue areas_laws ground_is drawn_of drawn_is pairs_are numbers_are areas_are long_is sizes_are stored_are refusal_is lands_counted
+again step_laws all_whole are_whole source_of shapes_out same_column same_step
+new villages_plain is_chosen lines_kept lands_together
+again villages_plain cross arm side_total ring_total rings_total land_total near_to no_value is_centre
+glue villages_plain machine is_value is_found wells_told village_told chosen_told how_many_places homes_told villages_told no_words how_many_sheds things_of_sheds much shed_outside place_outside out_of_reach
+again centre_laws sum_of side_is sum_plus path_is ring_is holes_are land_is near_is centre_is
+new villages_laws chosen_is kept_is kept_from_1 kept_fine together_is
+glue villages_laws from_1 fine positive given machine_is big_is says_is given_right given_one found_is all_machine pair_is all_machine_is wells_are behind village_is chosen_are places_counted homes_are as_long tail_of villages_are sheds_counted sheds_are places_are refusal_is same_corner same_number
+glue rule_plain refused_as why_refused figures_right right_for right
+glue rule_laws size_up alone_is question_right line_right reply_is_right one_answer never_empty
