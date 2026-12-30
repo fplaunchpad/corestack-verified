@@ -1,0 +1,38 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,example_by_hand,law_that_is_false,second_program_in_build,law_proposed
+B1,definition = code,no,"a law refuses it, with a counterexample",,with 30 or more scenes with a value the 30th from the end is not added,,,,
+B2,definition = code,no,"a law refuses it, with a counterexample",,with three scenes 1 is added before the division,,,,
+B3,definition = code,no,"a law refuses it, with a counterexample",,the first weather image is later than 0,,,,
+B4,definition = code,no,"a law refuses it, with a counterexample",,the square is a billionth lower,,,,
+B5,definition = code,no,"a law refuses it, with a counterexample",,a missing B7 is 0 when B2 is 0,,,,
+B6,definition = code,no,"a law refuses it, with a counterexample",,an image at time 0 has the time 1,,,,
+B7,definition = code,no,"a law refuses it, with a counterexample",,a corner with all 16 numbers is divided by 15,,,,
+B8,definition = code,no,"a law refuses it, with a counterexample",,Tree is looked at before Place,,,,
+L1,second statement,no,"a law refuses it, with a counterexample",,no figure is always right,,,,
+L2,second statement,no,"a law refuses it, with a counterexample",,more numbers may stand behind the last window,,,,
+L3,second statement,no,"a law refuses it, with a counterexample",,the last quantity may be missing,,,,
+L4,second statement,no,"a law refuses it, with a counterexample",,fewer scenes with a value may be told,,,,
+L5,second statement,no,"a law refuses it, with a counterexample",,a figure may be 1 less,,,,
+L6,second statement,no,"a law refuses it, with a counterexample",,node 3 is not looked at,,,,
+L7,second statement,no,"a law refuses it, with a counterexample",,numbers of the weather are looked at with a scene only,,,,
+L8,second statement,no,"a law refuses it, with a counterexample",,the reason is not looked at with a figure,,,,
+A1,everywhere alike,model only,"leave, only number 0 of 16: 9 above limit 8, answer 2 0 1 1, changed M 2 1 0",,with leave a corner with fewer than a quarter of its numbers is missing,0 of the tag,leave_same,0 of 150,
+A2,everywhere alike,model only,"one image of four has the number: 2 0 1 1, changed M 2 1 0",A1,a number known in fewer than a third of the images of the day is missing,0 of the tag,"scene_alone, one_scene",0 of 150,
+A3,everywhere alike,model only,"five images, side 2: 2 0 1 1, changed 1 0 1 1",,"with side > 1 at most 4 images of a day, the first, are taken",0 of the tag,none,9 of 150,copies
+A4,everywhere alike,model only,"side 2, weather exactly 12 h later: M 2 1 0, changed 2 0 1 1",A3,with side > 1 an image exactly 12 h later belongs too,0 of the tag,none,4 of 150,copies
+A5,everywhere alike,model only,"a scene of -3 beside one of 1: -1, changed 1",A6,a scene below 0 counts as 0 beside a scene above 0,0 of the tag,none,1 of 150,scene_adds
+A6,everywhere alike,model only,"four scenes: 1312500, changed 1000000",,with 4 to 30 scenes with a value the lowest and the highest are left out of the mean,0 of the tag,none,0 of 150,scene_adds
+A7,everywhere alike,"no: expect_laws, one_scene","one scene of five: 7 0 5 1, changed M 2 5 1",A1,"fewer than a fourth of the scenes with a value: M, 2",0 of the tag,"one_scene (Vox, counterexample)",0 of 150,has_figure
+A8,everywhere alike,model only,an example of the build,A6,three scenes or more that are not in the order of time: the last is not counted,1 of the tag,one_scene,14 of 150,scene_adds
+A9,everywhere alike,model only,"a rising diagonal: 2 0 1 1, changed M 2 1 0",A1,"with leave, two corners on a diagonal without a number: the quantity is missing",0 of the tag,scene_alone,0 of 150,
+A10,everywhere alike,model only,"a quarter of the weight, side 2: 2 0 1 1, changed M 2 1 0",A3,"with leave and side > 1, less than half of the weight has a number: the quantity is missing",0 of the tag,none,0 of 150,copies
+A11,everywhere alike,model only,"weather of the day before the window: 2 0 1 1, changed M 2 1 0",,"with one window, weather before its first day is left out",0 of the tag,scene_alone,4 of 150,
+A12,everywhere alike,model only,"three trees: 1333333, changed 1000000",,with three trees or more a tree of one leaf is left out beside one that asks,0 of the tag,"scene_alone, one_scene",1 of 150,scene_adds
+A13,everywhere alike,model only,"quantity 1 is -5, limit -3: 1, changed 2",,"a quantity below 0 counts as 0, but for the first",0 of the tag,"scene_alone, one_scene",16 of 150,
+A14,everywhere alike,model only,"a scene in three windows: third 7 0 1 1, changed M 1 0 0",A15,a scene counts in the first two windows that have it,0 of the tag,one_scene,0 of 150,
+A15,everywhere alike,model only,"the 16th month: 7 0 1 1, changed M 1 0 0",,a window behind the 14th has no scene,0 of the tag,one_scene,0 of 150,
+A16,everywhere alike,model only,"three images: 2 0 1 1, changed 1 0 1 1",,of 3 to 16 known images the lowest and highest are left out,0 of the tag,"scene_alone, one_scene",27 of 150,
+A17,everywhere alike,"yes: whole build.sh, exit 0","S, T, S of one time: 1416667 0 3 3, changed 1625000 0 2 2",A6,a scene equal to the one before the last one is not counted (an order),0 of the tag,none,0 of 150,scene_adds (Vox)
+A18,everywhere alike,model only,an example of the build,A6,an image serves the first two scenes only,4 of the tag,one_scene,3 of 150,scene_adds
+A19,everywhere alike,model only,an example of the build,,with none a corner needs all of its numbers,29 of the tag,none,5 of 150,
+A20,everywhere alike,model only,an example of the build,A3,with side > 1 the images first need: a number missing in one image of the day is missing,2 of the tag,none,22 of 150,copies
+A7b,everywhere alike,"yes: whole build.sh, exit 0","two scenes of nine: 7 0 9 2, changed M 2 9 2",A7,"as A7, but only when two scenes or more have a value",0 of the tag,none,0 of 150,has_figure (Vox)

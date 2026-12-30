@@ -45,7 +45,7 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 
 *Code.* `et_downscale/aet.py:207-242` for the month, `:162-204` for one scene. Windows `months`, 14 from June. The forest is an argument there (`classifier`), so which zone it belongs to is no step of this entry. For the numbers of the code `side` is 4, as the four corners are means of 16 cells of GLDAS each ([#1034](https://github.com/fplaunchpad/core-stack-backend/issues/1034)). What Earth Engine does when some of the 16 have no number was not run; leaving them out is our reading. We recommend `side` = 1.
 
-> **CHOICE, each scene counts once.** A mean over the scenes stands for a month only as well as the scenes are spread over it. *Code*: the same, with Landsat 8 alone (`:51`), which passes every 16 days. So a month has one or two scenes, and more where two paths overlap. Clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)), so a cloudy scene counts as much as a clear one. In the other half of 35, the NDVI, they are. Here the caller gives `M` for a cloudy pixel. The month then stands on its clear days, which are fewer in the monsoon.
+> **CHOICE, each scene counts once.** A mean over the scenes stands for a month only as well as the scenes are spread over it. *Code*: the same, with Landsat 8 alone (`:51`), which passes every 16 days. So a month has one or two days with scenes, and more where two paths overlap. Neighbouring rows of one path overlap as well, by what is known of Landsat and not measured here. There one pass gives two scenes a few seconds apart. The code picks scenes by place and date alone, so that day counts twice. Clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)), so a cloudy scene counts as much as a clear one. In the other half of 35, the NDVI, they are. Here the caller gives `M` for a cloudy pixel. The month then stands on its clear days, which are fewer in the monsoon.
 >
 > **CHOICE, one place for all scenes.** *Code*: the weather is put on the grid of each scene (`:174`, `:191`), so the place can differ a little when scenes lie in two zones of UTM (read, not run).
 
@@ -216,7 +216,7 @@ The own height is 0, `edge` 60 unless another is named.
 
 ## 7. What a reader of the figures has to look at
 
-- **35: the number of scenes.** A month with one scene has the evapotranspiration of one day. Give the number of scenes that have a value at the pixel: the other number also counts those that miss it.
+- **35: the number of scenes.** A month with one scene has the evapotranspiration of one day. Give the number of scenes that have a value at the pixel: the other number also counts those that miss it. Two scenes of one pass are one day, so look at their times too.
 - **93: how much of the series was seen.** The ways tell it. A year with six values of its own and 17 filled ones gets a class like any other. Show D of the answer beside D of the next: two that are close are a guess between two crops.
 - **87: `stay`.** A pixel without a clear image is not checked for greenness, and keeps the label of the classifier.
 - **87: the size of a cell.** The heights are 90 m apart. A terrace of 10 m or a bund is not in them, and a steep field between two gentle ones is not seen.
