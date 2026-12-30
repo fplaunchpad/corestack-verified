@@ -48,3 +48,12 @@ let[@def] row_whole (p : site) : t = 2Z * p.under
 let[@def] row_part (p : site) : t = 480Z * (90Z * p.under - p.y) - p.under
 let[@def] upper_row (p : site) : t = row_part p / row_whole p
 let[@def] down_part (p : site) : t = row_part p - upper_row p * row_whole p
+
+(* {1 The pixel between four cells} *)
+
+(* The pixel is [right] / [whole] of the way from the left centres to the right ones, and [down] / [tall] of the way from the upper ones to the lower ones. *)
+type way = { right : t; whole : t; down : t; tall : t }
+let[@def] way_with (p : site) (right : t) : way = { right; whole = column_whole p; down = down_part p; tall = row_whole p }
+(* It for the lower bound of the column, and for the upper one. *)
+let[@def] low_way (p : site) : way = way_with p (right_low p)
+let[@def] high_way (p : site) : way = way_with p (right_high p)

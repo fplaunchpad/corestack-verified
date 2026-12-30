@@ -36,9 +36,6 @@ noncomputable def Asked.figure (leave : Bool) (right : Pet.Vox.Share → ℝ) (d
   ⌊Asked.total leave right down l / (over : ℝ) * (a : ℝ) / (b : ℝ) + 1 / 2⌋
 /-- What the images, the days and the scale of a question are like. -/
 def Asked.sound (l : List Pet.Vox.Share) (over a b : ℤ) : Prop := (∀ s ∈ l, 0 ≤ s.days ∧ 1 ≤ s.span) ∧ 1 ≤ over ∧ 1 ≤ a ∧ 1 ≤ b
-/-- The two bounds of the place, as ../pet_plain.ml gives them to ../line_plain.ml. -/
-def Asked.low_way (p : Pet.Vox.Site) : Pet.Vox.Way := { right := Pet.Vox.right_low p, whole := Pet.Vox.column_whole p, down := Pet.Vox.down_part p, tall := Pet.Vox.row_whole p }
-def Asked.high_way (p : Pet.Vox.Site) : Pet.Vox.Way := { right := Pet.Vox.right_high p, whole := Pet.Vox.column_whole p, down := Pet.Vox.down_part p, tall := Pet.Vox.row_whole p }
 
 /-! ### The statements -/
 /-- The bounds of the cosine are bounds, and at most 10^-35 apart. -/
@@ -60,18 +57,22 @@ def Asked.no_fraction : Prop := ∀ p : Pet.Vox.Site, Asked.good p → ¬ Asked.
 /-- So for each place there is a distance such that bounds that are closer decide the column. -/
 def Asked.closer_column : Prop := ∀ p : Pet.Vox.Site, Asked.good p → ¬ Asked.exact p → ∃ d : ℝ, 0 < d ∧
   ∀ low high : ℝ, low ≤ Asked.column p → Asked.column p ≤ high → high - low < d → (⌊Asked.column p⌋ : ℝ) < low ∧ high < (⌊Asked.column p⌋ : ℝ) + 1
+/-- With a decided column the program asks for the cells that count: the right ones exactly when the real pixel is off the column of the left centres, and the lower ones when it is off the row of the
+upper centres. The definition in Vox and its second statement ask whether `right_high` and `down_part` are 0. -/
+def Asked.cells_counted : Prop := ∀ p : Pet.Vox.Site, Asked.good p → Pet.Vox.is_open p = false →
+  (Pet.Vox.right_high p ≠ 0 ↔ Int.fract (Asked.column p) ≠ 0) ∧ (Pet.Vox.down_part p ≠ 0 ↔ Int.fract (Asked.row p) ≠ 0)
 /-- Which images have a value is the same for both bounds and for the real place. -/
 def Asked.value_right : Prop := ∀ (p : Pet.Vox.Site) (leave : Bool) (s : Pet.Vox.Share), Asked.good p → Pet.Vox.is_open p = false →
-  (Pet.Vox.has_value leave (Asked.low_way p) s = true ↔ Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)) ∧
-  (Pet.Vox.has_value leave (Asked.high_way p) s = true ↔ Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s))
+  (Pet.Vox.has_value leave (Pet.Vox.low_way p) s = true ↔ Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)) ∧
+  (Pet.Vox.has_value leave (Pet.Vox.high_way p) s = true ↔ Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s))
 /-- A figure that is right by ../line_plain.ml is the figure of the real place. -/
 def Asked.figure_right : Prop := ∀ (p : Pet.Vox.Site) (leave : Bool) (l : List Pet.Vox.Share) (over a b g : ℤ), Asked.good p → Pet.Vox.is_open p = false → Asked.sound l over a b →
-  Pet.Vox.gives_both leave (Asked.low_way p) (Asked.high_way p) l over a b g = true →
+  Pet.Vox.gives_both leave (Pet.Vox.low_way p) (Pet.Vox.high_way p) l over a b g = true →
   g = Asked.figure leave (fun _ => Int.fract (Asked.column p)) (Int.fract (Asked.row p)) l over a b
 /-- When the two sums have two figures, the column is no fraction, and two choices of columns within 10^-30 of it have different figures. In each choice all images with all their cells
 have one column, and an image with a gap can have its own. -/
 def Asked.figure_open : Prop := ∀ (p : Pet.Vox.Site) (leave : Bool) (l : List Pet.Vox.Share) (over a b : ℤ), Asked.good p → Pet.Vox.is_open p = false → Asked.sound l over a b →
-  Pet.Vox.is_split leave (Asked.low_way p) (Asked.high_way p) l over a b = true →
+  Pet.Vox.is_split leave (Pet.Vox.low_way p) (Pet.Vox.high_way p) l over a b = true →
   ¬ Asked.exact p ∧ ∃ f g : Pet.Vox.Share → ℝ,
     (∀ h ∈ [f, g], (∀ s, 0 ≤ h s ∧ h s < 1 ∧ |(⌊Asked.column p⌋ : ℝ) + h s - Asked.column p| ≤ 1 / 10 ^ 30) ∧
       ∃ t : ℝ, ∀ s, Asked.complete (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s) → h s = t) ∧

@@ -3,7 +3,7 @@ It is translate.py of native/overlaps with options, and with more than one file.
 The compiler parses the files, and ../../../lean/vox2lean.py reads its syntax tree. Every operator there is that of Bigint, whose division is Euclidean, as that of Lean's Int,
 also by 0. Types, matches, records, lists and options are written as they stand. A measure in Vox only says why a recursion ends, and MEASURE has one for Lean, which checks it.
 The compiler reads the text, so comments and strings are its work. The program stops at everything else that it does not translate: a definition without [@def], a name, a type
-or a constructor that is there already, an attribute, a string, an open or a module."""
+or a constructor that is there already, an attribute, a string, a module, or an open of another one than Bigint and the files before."""
 import pathlib, re, subprocess, sys
 source = (pathlib.Path(__file__).resolve().parents[3] / 'lean/vox2lean.py').read_text(); assert source.endswith('\nmain()\n')
 exec(source[:-len('main()\n')])      # tree, items, is_, name, call, strip, Unknown, pattern_name
@@ -11,6 +11,7 @@ SUMS = {'+': '+', '-': '-', '*': '*', '/': '/', 'mod': '%'}; ORDER = {'<': '<', 
 MEASURE = {'cosine_sum': 'n.toNat'}
 WORDS = LEAN | {'if', 'let', 'match', 'with', 'else', 'do', 'mod', 'fun', 'for', 'theorem', 'true', 'false', 'by', 'is'}
 done = set()
+before = []     # the modules that are written already
 made = {}; types = {'t': 'Int', 'bool': 'Bool'}; records = {}; cases = {'Some': 1, 'None': 0}
 def flat(text):
     """The compiler indents by the depth modulo 36. Between two lines the depth rises by at most 2, and every list has a
@@ -159,6 +160,8 @@ def written(vox, file):
     if [x.text for x in top] != ['[']: sys.exit('more than one syntax tree')
     first, *rest = top[0].kids
     if not is_(first.kids[0], 'Pstr_open') or 'Pmod_ident "Bigint"' not in repr(first): sys.exit('each file has to begin with open Bigint')
+    while rest and rest[0].kids and is_(rest[0].kids[0], 'Pstr_open') and any(f'Pmod_ident "{x}"' in repr(rest[0]) for x in before): rest.pop(0)
+    before.append(pathlib.Path(file).stem.capitalize())
     for item in rest:
         if not is_(item, 'structure_item'): raise Unknown(item.text)
         k = item.kids[0]

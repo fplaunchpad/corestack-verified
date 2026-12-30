@@ -7,7 +7,7 @@ open Vox Real
 open scoped Classical
 
 /-- The two bounds of a decided place, with the real one between them. -/
-theorem ways (p : Site) (f : Fine p) (o : is_open p = false) : ∃ t u : ℝ, Pair (Asked.low_way p) (Asked.high_way p) t u (Int.fract (Asked.row p)) ∧
+theorem ways (p : Site) (f : Fine p) (o : is_open p = false) : ∃ t u : ℝ, Pair (low_way p) (high_way p) t u (Int.fract (Asked.row p)) ∧
     t ≤ Int.fract (Asked.column p) ∧ Int.fract (Asked.column p) ≤ u ∧ u - t ≤ 1 / 10 ^ 30 ∧ (t = u ∨ 0 < t) ∧ (Asked.exact p → t = u) := by
   obtain ⟨_, a0, a1, a2, a3, a4, a5⟩ := decided p f o
   have w : (0 : ℝ) < column_whole p := by exact_mod_cast whole_pos p f
@@ -323,4 +323,21 @@ theorem gap_open : Asked.gap_open := by
   have l1 : ⌊scaled (R (least_sum true low high [whole8, gap7])) 1 1 2 + 1 / 2⌋ < 1 := by rw [Int.floor_lt]; unfold scaled; push_cast; linarith
   have l2 : 1 ≤ ⌊scaled (R (most_sum true low high [whole8, gap7])) 1 1 2 + 1 / 2⌋ := by rw [Int.le_floor]; unfold scaled; push_cast; linarith
   omega
+theorem zero_over (a b : ℝ) (h : 0 < b) : a / b = 0 ↔ a = 0 := by
+  rw [div_eq_zero_iff]; exact or_iff_left h.ne'
+theorem cells_counted (p : Site) (g : Asked.good p) (o : is_open p = false) :
+    (right_high p ≠ 0 ↔ Int.fract (Asked.column p) ≠ 0) ∧ (down_part p ≠ 0 ↔ Int.fract (Asked.row p) ≠ 0) := by
+  have f := fine p g
+  have w : (0 : ℝ) < column_whole p := by exact_mod_cast Pet.whole_pos p f
+  have h : (0 : ℝ) < row_whole p := by exact_mod_cast Pet.tall_pos p f
+  obtain ⟨_, a0, a1, a2, a3, a4, a5⟩ := Pet.decided p f o
+  have e : column_low p = column_high p → (right_low p : ℝ) / column_whole p = (right_high p : ℝ) / column_whole p :=
+    fun e => by unfold right_low right_high; rw [e]
+  have r := (Pet.row_is p f).2
+  constructor
+  · rw [not_iff_not, ← Int.cast_eq_zero (α := ℝ), ← zero_over _ _ w]
+    rcases a5 with z | z
+    · have := e z; constructor <;> intro n <;> linarith
+    · constructor <;> intro n <;> linarith
+  · rw [not_iff_not, ← r, zero_over _ _ h, Int.cast_eq_zero]
 end Pet

@@ -8,6 +8,7 @@ theorem Results.column_right : Asked.column_right := Pet.column_right
 theorem Results.column_open : Asked.column_open := Pet.column_open
 theorem Results.no_fraction : Asked.no_fraction := Pet.no_fraction
 theorem Results.closer_column : Asked.closer_column := Pet.closer_column
+theorem Results.cells_counted : Asked.cells_counted := Pet.cells_counted
 theorem Results.value_right : Asked.value_right := Pet.value_right
 theorem Results.figure_right : Asked.figure_right := Pet.figure_right
 theorem Results.figure_open : Asked.figure_open := Pet.figure_open

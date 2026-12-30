@@ -14,10 +14,10 @@ if hashlib.sha256(text.encode()).hexdigest() != SHARED: print(f'{file} is anothe
 c = {'__name__': 'shared', '__file__': str(file)}; exec(compile(text.replace('Spei', 'Pet'), str(file), 'exec'), c)
 built = root/'native/build/image_places_lean'
 # The statements that were read. Another text is refused, also one that has these names and says less.
-ASKED = '0ca443ce809218267480fc71db739a230d6361f1bb71fbcde0795749e480e4af'
+ASKED = 'd4f7487a7f23a5492beccf794f29fdc30e0ef74c1222331bcc45a50fd2cda3bb'
 PROOFS = 'Cosine', 'Column', 'Figure', 'Decided'
 c.update(here=here, built=built, to=built/'mathlib', ASKED=ASKED, PROOFS=PROOFS, SPECS=['bounds_spec.ml', 'line_plain.ml'], MATHLIB='fb951420a3c89acb374a047aedf6a2f7efc38f2b412208f626f1f0a8f58d096d', FILES={f: here/f'{f}.lean' for f in ('Asked', *PROOFS, 'Results')},
-  STATEMENTS=['Asked.' + s for s in 'cosine_between column_between row_right column_right column_open no_fraction closer_column value_right figure_right figure_open closer_figure gap_open'.split()])
+  STATEMENTS=['Asked.' + s for s in 'cosine_between column_between row_right column_right column_open no_fraction closer_column cells_counted value_right figure_right figure_open closer_figure gap_open'.split()])
 
 # {1 The definitions, worked out}
 HEAD = '''import Defs
@@ -25,8 +25,8 @@ open Pet.Vox
 def told (x y u : Int) (leave : Bool) (l : List Share) (over a b : Int) : String :=
   let p : Site := { x := x, y := y, under := u }
   if is_open p then s!"0 M {upper_row p} M 5" else
-  let low : Way := { right := right_low p, whole := column_whole p, down := down_part p, tall := row_whole p }
-  let high : Way := { low with right := right_high p }
+  let low := low_way p
+  let high := high_way p
   let g := figure_from (least_sum leave low high l) over a b
   let f := if is_split leave low high l over a b then "M 5" else if gives_both leave low high l over a b g then s!"{g} 0" else "no figure"
   s!"0 {left_column p} {upper_row p} {f}"

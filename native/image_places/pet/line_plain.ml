@@ -1,13 +1,12 @@
-(* The second statement of the figure of a window, once the images that count are known, and how many of their days. It knows of bounds_spec.ml only what a bound is: a whole number,
-   the rest of the column times [whole]. lean speaks of this text: a figure that is right here is the figure of the real place. *)
+(* The second statement of the figure of a window, once the images that count are known, and how many of their days. It knows of bounds_spec.ml only the type [way], the place of the pixel between four
+   cells for one bound. lean speaks of this text: a figure that is right here is the figure of the real place. *)
 open Bigint
+open Bounds_spec
 
 type cell = { counts : t; number : t option }
 type ratio = { top : t; low : t }
 (* The four stored numbers of an image that are valid, how many of its days count, and how many it has. *)
 type share = { lower_left : t option; lower_right : t option; upper_left : t option; upper_right : t option; days : t; span : t }
-(* The pixel is [right] / [whole] of the way from the left centres to the right ones, and [down] / [tall] of the way from the upper ones to the lower ones. *)
-type way = { right : t; whole : t; down : t; tall : t }
 
 (* {1 One image} *)
 

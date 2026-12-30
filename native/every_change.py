@@ -11,7 +11,8 @@ decides, and for each "at least one" an answer with one known of many. The secon
 The changes: each comparison with its end or without it, + and -, * and +, / and //, % and //, ** and *, min and max, any and all, and with or, is with is not; an operation gives one of its sides alone; one condition of
 several is left out; a not or a minus is left out; each whole number one more and one less; each of the two values of an if at all times.
 Never changed: a number that stands in a text, as those of decimal.Decimal, a number with a point, a name, the order of two arguments, a list, and what is left out of the rule.
-A change that raises an error or takes more than 4 s of the processor counts as found. Files are not changed. POOL is how many run at once, 2 without it.
+A change that raises an error counts as found. So does one that takes more than ten times the processor time of the unchanged model.py, and at least 4 s: the last line says how
+many these are, as nothing is known of their answers. Files are not changed. POOL is how many run at once, 2 without it.
 
 The answers by hand: examples.py has by_hand(), whose items end with a question and its answer, and model.py a function with the name of the folder. A folder that is made
 otherwise has a line in HAND. It ends with 1 when model.py itself does not give an answer by hand, and with 0 otherwise, also when changes are listed."""
@@ -33,7 +34,9 @@ def marked(functions, parts, longest):
         return [(f, q, a) for f, q, a in l if model.OPEN not in keep[f](q)]
     return hand
 HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_overs', 'each_step', 'ends_values', 'ends_kernel', 'ends_cells', 'ends_dates', 'refusals', 'many_and_few'), 3000),
-        'image_places': lambda examples, model, folder: by_hand(examples, model, 'pet')}
+        'image_places': lambda examples, model, folder: by_hand(examples, model, 'pet'),
+        'image_places/day': lambda examples, model, folder: by_hand(examples, model, 'day'),
+        'image_chains_2/crop': lambda examples, model, folder: by_hand(examples, model, 'crop')}
 
 # {1 The changes}
 OTHER = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Add, ast.And: ast.Or, ast.Or: ast.And, ast.Is: ast.IsNot, ast.IsNot: ast.Is,
@@ -63,11 +66,12 @@ class Pieces(ast.NodeTransformer):
 class Long(BaseException): pass
 def stop(*_): raise Long
 def found(job):
-    """Some answer by hand is another one with this change."""
+    """1 when some answer by hand is another one with this change, 2 when it takes too long, 0 otherwise."""
     tree = Pieces(*job).visit(copy.deepcopy(TREE)); ast.fix_missing_locations(tree); names = {'__name__': 'model'}
-    signal.signal(signal.SIGPROF, stop); signal.setitimer(signal.ITIMER_PROF, 4)
-    try: exec(compile(tree, 'model', 'exec'), names); return any(names[f](q) != a for f, q, a in ANSWERS)
-    except (Exception, Long): return True
+    signal.signal(signal.SIGPROF, stop); signal.setitimer(signal.ITIMER_PROF, LIMIT)
+    try: exec(compile(tree, 'model', 'exec'), names); return int(any(names[f](q) != a for f, q, a in ANSWERS))
+    except Long: return 2
+    except Exception: return 1
     finally: signal.setitimer(signal.ITIMER_PROF, 0)
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3): sys.exit(__doc__)
@@ -75,10 +79,12 @@ if __name__ == '__main__':
     TREE = ast.parse((native / folder / 'model.py').read_text()); ANSWERS = HAND.get(folder, by_hand)(examples, model, folder); start = time.time()
     wrong = [q for f, q, a in ANSWERS if getattr(model, f)(q) != a]
     if wrong or not ANSWERS: sys.exit(f'{len(wrong)} of {len(ANSWERS)} answers by hand are not those of model.py: {str(wrong[:1])[:200]}')
+    LIMIT = 3600; before = time.process_time(); same = found((-1, None)); LIMIT = max(4, 10 * (time.process_time() - before))
+    if same: sys.exit('the unchanged model.py does not pass')
     walk = Pieces(); walk.visit(copy.deepcopy(TREE)); functions = [f for f in ast.walk(TREE) if isinstance(f, ast.FunctionDef)]
     if only and only - {f.name for f in functions}: sys.exit(f'no such function: {only - {f.name for f in functions}}')
     jobs = [(i, c) for i, n in enumerate(walk.all) if hasattr(n, 'lineno') and (not only or any(f.name in only and f.lineno <= n.lineno <= f.end_lineno for f in functions)) for c in changes(n)]
     with multiprocessing.get_context('fork').Pool(int(os.environ.get('POOL', '2'))) as pool: seen = pool.map(found, jobs, chunksize=8)
     for (i, c), s in zip(jobs, seen):
         if not s: print(f'line {walk.all[i].lineno}: {ast.unparse(walk.all[i])[:110]}  ->  {ast.unparse(c)[:110]}')
-    print(f'{len(jobs)} changes, {seen.count(False)} not found by {len(ANSWERS)} answers, {time.time() - start:.0f} s')
+    print(f'{len(jobs)} changes, {seen.count(0)} not found by {len(ANSWERS)} answers, {seen.count(2)} longer than {LIMIT:.0f} s, {time.time() - start:.0f} s')

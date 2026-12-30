@@ -40,9 +40,6 @@ let[@def] bad_block (b : block) : bool =
 let[@def] valid_at (c : pet) (l : t option list) (column : t) (row : t) : t option =
   if not (is_there c.block column row) then None
   else match number_of c.block l c.block.first_column c.block.first_row column row with None -> None | Some v -> if outside c.lo v c.hi then None else Some v
-let[@def] way_with (p : Bounds_spec.site) (right : t) : way = { right; whole = Bounds_spec.column_whole p; down = Bounds_spec.down_part p; tall = Bounds_spec.row_whole p }
-let[@def] low_way (p : Bounds_spec.site) : way = way_with p (Bounds_spec.right_low p)
-let[@def] high_way (p : Bounds_spec.site) : way = way_with p (Bounds_spec.right_high p)
 let[@def] share_of (c : pet) (p : Bounds_spec.site) (s : shot) (days : t) : share =
   let k = Bounds_spec.left_column p in let r = Bounds_spec.upper_row p in
   { lower_left = valid_at c s.stored k (r + 1Z); lower_right = valid_at c s.stored (k + 1Z) (r + 1Z); upper_left = valid_at c s.stored k r; upper_right = valid_at c s.stored (k + 1Z) r; days; span = s.span }
@@ -55,7 +52,7 @@ let[@def] lacks_cell (b : block) (p : Bounds_spec.site) : bool =
 
 (* The images as native/images has them: the first day, a number when there is a value, and the days. *)
 let[@def] rec as_words (c : pet) (p : Bounds_spec.site) (l : shot list) : word list =
-  match l with [] -> [] | s :: r -> Word (Some s.day) :: Word (if has_value c.leave (low_way p) (share_of c p s 0Z) then Some 0Z else None) :: Word (Some s.span) :: as_words c p r
+  match l with [] -> [] | s :: r -> Word (Some s.day) :: Word (if has_value c.leave (Bounds_spec.low_way p) (share_of c p s 0Z) then Some 0Z else None) :: Word (Some s.span) :: as_words c p r
 (* The images of which some days count. *)
 let[@def] rec counting (c : pet) (p : Bounds_spec.site) (x : Month_plain.frame) (l : shot list) : share list =
   match l with [] -> [] | s :: r -> let days = Month_plain.weight x s.day s.span in if 1Z <= days then share_of c p s days :: counting c p x r else counting c p x r
@@ -68,8 +65,8 @@ let[@def] window_right (c : pet) (p : Bounds_spec.site) (from : t) (behind : t) 
   is number n && is days all
   && (if reason <> 0Z then is why reason && is_gone figure
       else match figure with
-        | Some g -> is why 0Z && gives_both c.leave (low_way p) (high_way p) l over c.scale.a c.scale.b g
-        | None -> is why 5Z && is_split c.leave (low_way p) (high_way p) l over c.scale.a c.scale.b)
+        | Some g -> is why 0Z && gives_both c.leave (Bounds_spec.low_way p) (Bounds_spec.high_way p) l over c.scale.a c.scale.b g
+        | None -> is why 5Z && is_split c.leave (Bounds_spec.low_way p) (Bounds_spec.high_way p) l over c.scale.a c.scale.b)
 (* The windows are pairs of numbers: the first day, and the day behind the last. Each has four values, in the same order, and there is nothing else. *)
 let[@def] rec each_right (c : pet) (p : Bounds_spec.site) (days : t option list) (r : t option list) : bool =
   match days with
