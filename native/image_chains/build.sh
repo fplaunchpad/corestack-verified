@@ -57,7 +57,7 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains/marks.py
 07fa7f781d28ac96e4f5dde2a6242b3b3c386833f2d8ea039d0d01c6458af2ed image_chains/model.py
-1a16eef39c2d86bd94216589d0cf493b24ca966d8dc573d56748b490c1f7c1bb image_chains/examples.py
+7d7864a3e26e5ec96d2f8c1fb406469cb3d2823568eca96aa89d909c485e0d64 image_chains/examples.py
 fef4b176bf7ff859cebd8cae6a6a904f0323b419e6fee46cfc0798ea488c8dca image_chains/effects.py
 43255438b86a20c9e22a397b83de10be91a97b34ee361471fdf0864530f50c21 image_chains/runner_test.py
 c87dd9053f667fa27a3554940f47eb731f03fcb27c2d9dc77331bb8891e3a2f3 image_chains/long_lines.py

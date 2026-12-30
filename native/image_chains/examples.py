@@ -374,6 +374,14 @@ def many_and_few():
     d('a class that is missing is not 0', dated((3, 1), [(2017, (None, 8))], [(A0, (10, 20))], lists=((0, 8),)), *told((2017,), [(20, 0, 1, 1, 10 ** 6)], heads=((3, 1, 1, 250_000, 1),)))
     # 1 January 2003 is day 12,053: 33 years with 8 leap days, 33 365 + 8.
     d('a window from 1 January', dated((1,), [(2002, (6,)), (2003, (8,))], [(12_053, (5,))], A=12_053), *told((2003,), [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, 0, 0, 0, 0), (0, 1, 1, 10 ** 6, 1))))
+    # tanh 1 = 0.76159416 and 86 tanh 1 = 65.4971, near a half and not at it.
+    v('kernel near a half', ask(KERNEL, (1, 0), a=86), 0, 65, 0, 1, 1)
+    # P = 3 and Q = 3/2: (3/2) / (9/2).
+    v('a mean that is no whole number', ask(MEANS, (3, 1), (3, 2)), 0, 333_333, 0, 2, 2, 2)
+    # One sensor of two is at fault, and the image is of the other one.
+    v('one sensor of two has five masks', ask(MIDDLE, (3, 1), sensors=[PLAIN, sensor([1] * 5)]), SIZE); v('one sensor of two has a mask too large', ask(MIDDLE, (3, 1), sensors=[PLAIN, sensor([65_536])]), SENSOR)
+    # The first cell counts for 3/4 1/2 = 3/8, and 8 3/8 = 3. And one list of two is too long.
+    c('a value below 1', cell((0, 8, (1, 0, 0, 0)), mean=0, a=8), 0, 3, 0, 1, 8); d('one list of two has 257 classes', dated((1,), [(2017, (8,))], [(A0, (5,))], lists=[(8,), (0,) * 257]), 11)
 
 def by_chance(count, seed):
     """Questions with numbers from small ranges, so that ties, gaps and equal numbers are frequent, and a few with a fault."""
