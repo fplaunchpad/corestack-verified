@@ -1,0 +1,89 @@
+"""Changes made alike in the definition, the second statement and the equations of the words. Each: number, what, class, edits (file, old, new), equations that are dropped, as they say the changed word.
+Class A: no word of a law for a reader is changed. Class B: a word that a law brings along is changed too. Class C: the definition alone, with the agreement of both statements on trust."""
+L = []
+def add(n, what, kind, edits, eq=(), ask=None): L.append(dict(n=n, what=what, kind=kind, edits=edits, eq=list(eq), ask=ask))
+RIGHT = "let[@def] right_for (c : day) (a : t option list) : bool = Common_plain.ends_right"
+ONE = "  Common_laws.ends_one true r a b"
+def told(what, n, answer, is_it, fact):
+    add(n, what, 'A', [
+      ('question_spec', "let[@def] answer (c", f"let[@def] refused_with (why : t) : t option list = if why = 17Z then {answer} else Cell_spec.refuse why\nlet[@def] answer (c"),
+      ('question_spec', "then Cell_spec.refuse why else", "then refused_with why else"),
+      ('index', "then Cell_spec.refuse why else", "then Question_spec.refused_with why else"),
+      ('rule_plain', RIGHT, f"let[@def] is_told (a : t option list) : bool = {is_it}\nlet[@def] right_for (c : day) (a : t option list) : bool = if Common_plain.first_reason (Day_plain.day_checks c) = 17Z then is_told a else Common_plain.ends_right"),
+      ('rule_laws', "  if why <> 0Z then Common_laws.alone_told why", f"  Question_spec.refused_with_def why; is_told_def a; if why <> 0Z then (if why = 17Z then ({fact}) else Common_laws.alone_told why)"),
+      ('rule_laws', ONE, "  is_told_def a; is_told_def b; if first_reason r = 17Z then (" + ("Common_laws.alone_one 14Z a b" if '14Z' in is_it else "()") + ") else Common_laws.ends_one true r a b"),
+      ('rule_laws', "  | Some c -> right_for_def c a; ", "  | Some c -> right_for_def c a; is_told_def a; Plain.alone_def a 14Z; Plain.size_def a; if first_reason (Day_plain.day_checks c) = 17Z then () else ")], ['rule_plain_right_for'])
+told("a question without a needed cell is answered with 0, 0, 0, M: the figure 0 with reason 0", 1, "[ Some 0Z; Some 0Z; Some 0Z; None ]", "match a with [ Some x; Some y; Some z; None ] -> x = 0Z && y = 0Z && z = 0Z | _ -> false", "()")
+told("a question without a needed cell is refused as Position", 2, "Cell_spec.refuse 14Z", "Plain.alone a 14Z", "Common_laws.alone_told 14Z")
+add(3, "a line that is no question gets 0 and not 2", 'A', [('question_spec', "| None -> Cell_spec.refuse 2Z", "| None -> Cell_spec.refuse 0Z"), ('index', "| None -> Cell_spec.refuse 2Z", "| None -> Cell_spec.refuse 0Z"), ('rule_plain', "Plain.alone a 2Z", "Plain.alone a 0Z"),
+  ('rule_laws', "alone_told 2Z", "alone_told 0Z"), ('rule_laws', "alone_one 2Z", "alone_one 0Z"), ('rule_laws', "alone_def a 2Z", "alone_def a 0Z")], ['rule_plain_right'])
+FS = "let[@def] forests_said (c : day) : forest list = forests_of c.stock"
+add(4, "only the first 10 forests are looked at", 'A', [('day_asked', FS, "let[@def] rec first_of (n : t) (l : forest list) : forest list = match l with [] -> [] | f :: r -> if n <= 0Z then [] else f :: first_of (n - 1Z) r\nlet[@def] forests_said (c : day) : forest list = first_of 10Z (forests_of c.stock)"),
+  ('premises', "Day_asked.forests_said_def c;", "Day_asked.forests_said_def c; Day_asked.first_of_def 10Z [];")], ['day_asked_forests_said'])
+add(5, "only the first 100 trees of a forest are looked at", 'A', [('day_asked', FS, "let[@def] rec first_trees (n : t) (l : tree list) : tree list = match l with [] -> [] | f :: r -> if n <= 0Z then [] else f :: first_trees (n - 1Z) r\nlet[@def] rec cut_all (l : forest list) : forest list = match l with [] -> [] | f :: r -> { f with trees = first_trees 100Z f.trees } :: cut_all r\nlet[@def] forests_said (c : day) : forest list = cut_all (forests_of c.stock)"),
+  ('premises', "Day_asked.forests_said_def c;", "Day_asked.forests_said_def c; Day_asked.cut_all_def [];")], ['day_asked_forests_said'])
+add(6, "the forests are taken for the zones one higher", 'A', [('day_asked', FS, "let[@def] rec raised (l : forest list) : forest list = match l with [] -> [] | f :: r -> { f with zone = f.zone + 1Z } :: raised r\nlet[@def] forests_said (c : day) : forest list = raised (forests_of c.stock)"),
+  ('premises', "Day_asked.forests_said_def c;", "Day_asked.forests_said_def c; Day_asked.raised_def [];")], ['day_asked_forests_said'])
+P = "(if k = 1Z then 2Z else if k = 2Z then 1Z else k)"
+add(7, "the soil water of the roots and of the upper 10 cm change places (quantities 1 and 2)", 'A', [
+  ('day_spec', "let[@def] rec list_at (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else list_at (k - 1Z) r", "let[@def] rec list_from (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else list_from (k - 1Z) r\nlet[@def] list_at (k : t) (l : t option list list) : t option list = list_from "+P+" l"),
+  ('day_plain', "let[@def] rec quantity_of (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else quantity_of (k - 1Z) r", "let[@def] rec quantity_from (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else quantity_from (k - 1Z) r\nlet[@def] quantity_of (k : t) (l : t option list list) : t option list = quantity_from "+P+" l"),
+  ('day_weather', "let rec (list_is @ total) (k : t) (l : t option list list) : {u : unit | list_at k l === quantity_of k l} = list_at_def k l; quantity_of_def k l; match l with [] -> () | _ :: r -> if k <= 0Z then () else list_is (k - 1Z) r",
+    "let rec (list_from_is @ total) (k : t) (l : t option list list) : {u : unit | list_from k l === quantity_from k l} = list_from_def k l; quantity_from_def k l; match l with [] -> () | _ :: r -> if k <= 0Z then () else list_from_is (k - 1Z) r\nlet (list_is @ total) (k : t) (l : t option list list) : {u : unit | list_at k l === quantity_of k l} = list_at_def k l; quantity_of_def k l; list_from_is "+P+" l"),
+  ('reader_laws', "let rec (list_same @ total)", "let rec (list_from_same @ total)"), ('reader_laws', "{u : unit | list_alike c s (list_at k p) (list_at k q)} =\n  lists_alike_def c s p q; list_at_def k p; list_at_def k q;", "{u : unit | list_alike c s (list_from k p) (list_from k q)} =\n  lists_alike_def c s p q; list_from_def k p; list_from_def k q;"),
+  ('reader_laws', "if k <= 0Z then () else list_same c s p q (k - 1Z)\n  | _ -> ()", "if k <= 0Z then () else list_from_same c s p q (k - 1Z)\n  | _ -> ()\nlet (list_same @ total) (c : day) (s : spread) (p : t option list list) (q : {q : t option list list | lists_alike c s p q}) (k : t) : {u : unit | list_alike c s (list_at k p) (list_at k q)} = list_at_def k p; list_at_def k q; list_from_same c s p q "+P)],
+  ['day_spec_list_at', 'day_plain_quantity_of'])
+add(8, "a day without an image has reason 5 and not 4", 'A', [('day_spec', "let[@def] rec has_image (time : t) (l : sheets list) : bool = match l with [] -> false", "let[@def] rec has_image (time : t) (l : sheets list) : bool = match l with [] -> true"),
+  ('day_plain', "let[@def] rec some_near (c : day) (l : sheets list) : bool = match l with [] -> false", "let[@def] rec some_near (c : day) (l : sheets list) : bool = match l with [] -> true")], ['day_spec_has_image', 'day_plain_some_near'])
+add(9, "a line with more than 50 zones is no question", 'A', [('day_asked', "weather_full (cells_of c.block) c.weather && stock_given c.stock", "weather_full (cells_of c.block) c.weather && stock_given c.stock && many c.zones <= 50Z"),
+  ('day_asked', "| Some z ->\n        (match" if False else "      | Some z -> (match counted_forests", "      | Some z -> if 50Z < many z.zones_ then None else (match counted_forests"),
+  ('day_format', "(c : {c : day | stock_given c.stock})", "(c : {c : day | stock_given c.stock && many c.zones <= 50Z})"), ('day_format', "c === with_outlines b c && stock_given c.stock |", "c === with_outlines b c && stock_given c.stock && many c.zones <= 50Z |"),
+  ('premises', "Day_asked.is_full_def c;", "Day_asked.is_full_def c; Reading_laws.many_none c.Day_asked.zones;")], ['day_asked_is_full', 'day_asked_outlines_in'])
+add(10, "in a line, 1 stands for `none` and 0 for `leave`", 'A', [('day_asked', "flag_word c.leave", "flag_word (not c.leave)"), ('day_asked', "degree; code; leave; scale = { a; b }; weather", "degree; code; leave = not leave; scale = { a; b }; weather"),
+  ('day_format', "flag_is c.leave", "flag_is (not c.leave)"), ('day_format', "degree; code; leave; scale = { a; b = b_ }", "degree; code; leave = not leave; scale = { a; b = b_ }")], ['day_asked_put_most', 'day_asked_most_in'])
+add(11, "in a line, B2 stands before B1", 'A', [('day_asked', "Word b.b1 :: Word b.b2 ::", "Word b.b2 :: Word b.b1 ::"), ('day_asked', "Word (Some time) :: Word b1 :: Word b2 ::", "Word (Some time) :: Word b2 :: Word b1 ::"), ('day_format', "Word (Some time) :: Word b1 :: Word b2 ::", "Word (Some time) :: Word b2 :: Word b1 ::")], ['day_asked_put_bands', 'day_asked_day_in'])
+add(12, "a half is rounded down (shared files of native/watershed_texts)", 'A', [('cell_spec', "(2Z * a + b) / (2Z * b)", "(2Z * a + b - 1Z) / (2Z * b)"), ('plain', "2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q", "2Z * p - q <= 2Z * (r * q) && 2Z * (r * q) < 2Z * p + q")], ['plain_is_nearest', 'cell_spec_nearest'])
+DEG = "has_cell b (4Z * column) (4Z * row) && has_cell b (4Z * column + 3Z) (4Z * row + 3Z)"
+WIDER = ('day_spec', DEG, DEG + " && has_cell b (4Z * column + 4Z) (4Z * row + 3Z)"), ('day_plain', "|| not (in_block c.block (4Z * column + 3Z) (4Z * row + 3Z))", "|| not (in_block c.block (4Z * column + 3Z) (4Z * row + 3Z)) || not (in_block c.block (4Z * column + 4Z) (4Z * row + 3Z))")
+add(13, "a whole degree needs a 17th cell, east of its 16", 'B', [*WIDER, ('day_laws', "there_is c.block (4Z * column + 3Z) (4Z * row + 3Z)", "there_is c.block (4Z * column + 3Z) (4Z * row + 3Z); there_is c.block (4Z * column + 4Z) (4Z * row + 3Z)"), ('reader_laws', DEG, DEG + " && has_cell b (4Z * column + 4Z) (4Z * row + 3Z)")], ['day_spec_has_whole', 'day_plain_lacks', 'reader_laws_is_stored'])
+add(14, "the same without the word is_stored of the laws", 'C', [*WIDER], ['day_spec_has_whole', 'day_plain_lacks'])
+add(15, "a corner beyond 59 degrees is refused", 'B', [('day_spec', "(-60_000_000_000_000_000Z) c.north 60_000_000_000_000_000Z", "(-59_000_000_000_000_000Z) c.north 59_000_000_000_000_000Z"), ('day_plain', "(-60_000_000_000_000_000Z) c.north 60_000_000_000_000_000Z", "(-59_000_000_000_000_000Z) c.north 59_000_000_000_000_000Z"),
+  ('question_laws', "60_000_000_000_000_000Z", "59_000_000_000_000_000Z"), ('day_laws', "60_000_000_000_000_000Z", "59_000_000_000_000_000Z")], ['day_spec_mark_in', 'day_plain_bad_mark', 'question_laws_corner_fine'])
+add(16, "more than 90 zones are refused", 'B', [('day_spec', "many c.zones <= 100Z", "many c.zones <= 90Z"), ('day_plain', "101Z <= amount_of c.zones", "91Z <= amount_of c.zones"), ('question_laws', "size c.Day_asked.zones <= 100Z", "size c.Day_asked.zones <= 90Z")], ['day_spec_refusal', 'day_plain_day_checks', 'question_laws_sizes_fine'])
+add(17, "three numbers of a group weigh 192 and not 191", 'B', [('day_spec', "191Z", "192Z"), ('day_plain', "764Z", "768Z"), ('reader_laws', "764Z", "768Z")], ['day_spec_weight_of', 'day_plain_share_of', 'reader_laws_each_counts'])
+S = lambda n, what, old, new, f='day_spec', eq=(): add(n, what, 'C', [(f, old, new)], eq)
+S(18, "a zone with the number 1 is passed over", "then Some z.number else zone_touched area r", "&& z.number <> 1Z then Some z.number else zone_touched area r")
+S(19, "the last zone that is touched is taken", "z :: r -> if Shape_spec.touch area (outline_of z.outline) then Some z.number else zone_touched area r", "z :: r -> match zone_touched area r with Some n -> Some n | None -> if Shape_spec.touch area (outline_of z.outline) then Some z.number else None")
+S(20, "a corner like the one before is passed over", "| c :: r -> let p = corner_of c in p :: corners_of r", "| c :: r -> let p = corner_of c in (match r with d :: _ -> if c.east = d.east && c.north = d.north then corners_of r else p :: corners_of r | [] -> p :: corners_of r)", 'day_asked')
+S(21, "a part without a ring is passed over", "let p = rings_of c.rings in p :: all_parts r", "let p = rings_of c.rings in (match p with [] -> all_parts r | _ :: _ -> p :: all_parts r)", 'day_asked')
+S(22, "no more than 50 images are taken into the mean", "if is_near c.time i.at then with_mean", "if is_near c.time i.at && y.images < 50Z then with_mean")
+S(23, "an image 12 hours after the scene counts", "taken < time + 43_200_000Z", "taken <= time + 43_200_000Z")
+S(24, "an image 12 hours before the scene does not count", "time - 43_200_000Z <= taken", "time - 43_200_000Z < taken")
+S(25, "a group with one number is passed over", "if g.count = 0Z then y", "if g.count <= 1Z then y")
+S(26, "the last group of a degree is passed over", "with_group code (with_group code (with_group code (with_group code (none_held ()) (group_of b l c r)) (group_of b l (c + 2Z) r)) (group_of b l c (r + 2Z))) (group_of b l (c + 2Z) (r + 2Z))", "with_group code (with_group code (with_group code (none_held ()) (group_of b l c r)) (group_of b l (c + 2Z) r)) (group_of b l c (r + 2Z))")
+S(27, "the rows of a block are read in the wrong direction", "(row - b.first_row) * b.width", "(b.first_row + b.height - 1Z - row) * b.width", 'place_spec')
+S(28, "the mean of a day is over 8 images at most", "count = y.over.low * y.images", "count = y.over.low * (if 8Z < y.images then 8Z else y.images)")
+S(29, "only the first image says whether there is one", "is_near time i.at || has_image time r", "is_near time i.at")
+S(30, "a pixel within a millionth of a cell is put on the line of centres", "right = c - left * whole;", "right = (let v = c - left * whole in if v * 1_000_000Z < whole then 0Z else v);", 'place_spec')
+S(31, "the last quantity is left out", "if 17Z <= k then [] else", "if 16Z <= k then [] else")
+S(32, "short is always leave", "{ leave = c.leave;", "{ leave = true;")
+S(33, "more than 20 zones are refused", "many c.zones <= 100Z", "many c.zones <= 20Z")
+S(34, "Weather is asked before Block", "else if not (block_in_grid c.block) then 15Z else if not (all_weather c.weather) then 16Z", "else if not (all_weather c.weather) then 16Z else if not (block_in_grid c.block) then 15Z")
+S(35, "only the numbers of the first image have a range", "sheets_in i.stored && all_weather r", "sheets_in i.stored")
+S(36, "the corners of the zones are not counted", "corners_on c.area.parts + corners_all c.zones <=", "corners_on c.area.parts <=")
+S(37, "two forests may have one zone", " && Range_spec.zones_in (Range_spec.zones_of forests)", "")
+S(38, "no zone is shown when it has no forest", "[ Some 0Z; a.number; Some a.why; zone ]", "[ Some 0Z; a.number; Some a.why; (if a.why = 2Z then None else zone) ]")
+S(39, "a figure below 0 is given as 0", "| Some trees -> let s = spread_at c in pixel_told (arguments c s) (quantities_from c s 0Z) (has_image c.time c.weather) trees (pixel_of c s))", "| Some trees -> let s = spread_at c in let a = pixel_told (arguments c s) (quantities_from c s 0Z) (has_image c.time c.weather) trees (pixel_of c s) in match a.number with Some n -> if n < 0Z then { a with number = Some 0Z } else a | None -> a)")
+S(40, "the place in a grid is the corner of the pixel", "(2Z * column + 1Z) * size", "(2Z * column) * size", 'place_spec')
+S(41, "B6 and B7 change places", "b6 = b.b6; b7 = b.b7", "b6 = b.b7; b7 = b.b6")
+S(42, "the time of the scene has no range", "Range_spec.time_in c.time && ", "")
+S(43, "a pixel at 180 degrees is refused", "in_ (0Z - 180Z * p.under) p.x (180Z * p.under)", "in_ (0Z - 180Z * p.under) p.x (180Z * p.under - 1Z)", 'place_spec')
+S(44, "the right cells are needed also when the pixel is on their left", "let right = s.right <> 0Z in let down = s.down <> 0Z in\n  has_whole", "let right = true in let down = s.down <> 0Z in\n  has_whole")
+S(45, "the scale is at most 10^6", "scale = c.scale;", "scale = { a = (if 1_000_000Z < c.scale.a then 1_000_000Z else c.scale.a); b = c.scale.b };")
+add(46, "Weather is not asked when there is no zone: 0, M, 1, M is given", 'A', [
+  ('question_spec', "let[@def] answer (c", "let[@def] is_free (c : day) (why : t) : bool = why = 16Z && (match c.zones with [] -> true | _ :: _ -> false)\nlet[@def] refused_with (c : day) (why : t) : t option list = if is_free c why then [ Some 0Z; None; Some 1Z; None ] else Cell_spec.refuse why\nlet[@def] answer (c"),
+  ('question_spec', "then Cell_spec.refuse why else", "then refused_with c why else"), ('index', "then Cell_spec.refuse why else", "then Question_spec.refused_with c why else"),
+  ('rule_plain', RIGHT, "let[@def] is_told (a : t option list) : bool = match a with [ Some x; None; Some z; None ] -> x = 0Z && z = 1Z | _ -> false\nlet[@def] no_zone (c : day) : bool = match c.zones with [] -> true | _ :: _ -> false\nlet[@def] right_for (c : day) (a : t option list) : bool = if Common_plain.first_reason (Day_plain.day_checks c) = 16Z && no_zone c then is_told a else Common_plain.ends_right"),
+  ('rule_laws', "  if why <> 0Z then Common_laws.alone_told why", "  Question_spec.refused_with_def c why; Question_spec.is_free_def c why; no_zone_def c; is_told_def a; if why <> 0Z then (if Question_spec.is_free c why then () else Common_laws.alone_told why)"),
+  ('rule_laws', ONE, "  is_told_def a; is_told_def b; no_zone_def c; if first_reason r = 16Z && no_zone c then () else Common_laws.ends_one true r a b"),
+  ('rule_laws', "  | Some c -> right_for_def c a; ", "  | Some c -> right_for_def c a; is_told_def a; no_zone_def c; if first_reason (Day_plain.day_checks c) = 16Z && no_zone c then () else ")], ['rule_plain_right_for'])

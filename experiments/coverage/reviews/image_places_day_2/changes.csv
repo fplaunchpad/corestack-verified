@@ -1,0 +1,47 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+1,day: everywhere alike,yes,a block without the cell: 17 becomes 0 0 0 M,,"a question without a needed cell is answered with 0, 0, 0, M: the figure 0 with reason 0: no law joins the reply to the refusal"
+2,day: everywhere alike,yes,a block without the cell: 17 becomes 14,1,a question without a needed cell is refused as Position: no law joins the reply to the refusal
+3,day: everywhere alike,yes,the line 1 2 3: 2 becomes 0,,a line that is no question gets 0 and not 2: no law speaks of a line that is no question
+4,day: everywhere alike,yes,the zone has the 11th forest: 0 1000 0 8 becomes 0 M 2 8,,only the first 10 forests are looked at: no law joins the forests that are used to those of the question
+5,day: everywhere alike,yes,"101 trees, the last alone above 0: 0 1000 0 8 becomes 0 0 0 8",4,only the first 100 trees of a forest are looked at: as 4
+6,day: everywhere alike,yes,forests for the zones 7 and 8: 0 2000 0 8 becomes 0 1000 0 8,4,the forests are taken for the zones one higher: as 4
+7,day: everywhere alike,yes,quantity 1 below and quantity 2 above a limit: 0 100 0 8 becomes 0 200 0 8,,the soil water of the roots and of the upper 10 cm change places (quantities 1 and 2): the laws use list_at and none says which list it is
+8,day: everywhere alike,yes,no image: 0 M 4 8 becomes 0 M 5 8,,a day without an image has reason 5 and not 4: the laws use has_image and none says what it is for no image
+9,day: everywhere alike,yes,50 far zones and then the one that is touched: 0 1000 0 8 becomes 2,,a line with more than 50 zones is no question: the laws use is_full as a premise and none says what it is
+10,day: everywhere alike,yes,a line with leave and one cell missing: 0 1000 0 8 becomes 0 M 5 8,9,"in a line, 1 stands for `none` and 0 for `leave`: the laws use day_words and none says what the words are"
+11,day: everywhere alike,yes,B1 = 20000 and feature 7 against 5000: 0 200 0 8 becomes 0 100 0 8,9,"in a line, B2 stands before B1: as 10; no answer by hand finds it either"
+12,day: everywhere alike,yes,5 / 2: 0 3 0 8 becomes 0 2 0 8,,a half is rounded down (shared files of native/watershed_texts): the laws use nearest and none says that a half goes up; shared files
+13,"day: everywhere alike, with the word of the law",yes,a block of the 16 cells: 0 1000 0 8 becomes 17,,"a whole degree needs a 17th cell, east of its 16: the number stands in a word of the law and in its equation, not in a statement"
+14,"day: definition, with the agreement of both statements on trust",no,refused by cells_there and refused_as,,the same without the word is_stored of the laws
+15,"day: everywhere alike, with the word of the law",yes,a corner at latitude 59.5: 0 1000 0 8 becomes 18,13,a corner beyond 59 degrees is refused: as 13
+16,"day: everywhere alike, with the word of the law",yes,91 far zones and then the one that is touched: 0 1000 0 8 becomes 11,13,more than 90 zones are refused: as 13
+17,"day: everywhere alike, with the word of the law",yes,"three numbers in a group, limit 1.8: 0 100 0 8 becomes 0 200 0 8",13,three numbers of a group weigh 192 and not 191: as 13
+18,"day: definition, with the agreement of both statements on trust",no,refused by first_taken,,a zone with the number 1 is passed over
+19,"day: definition, with the agreement of both statements on trust",no,refused by first_taken,,the last zone that is touched is taken
+20,"day: definition, with the agreement of both statements on trust",no,refused by outline_is,,a corner like the one before is passed over
+21,"day: definition, with the agreement of both statements on trust",no,refused by outline_is,,a part without a ring is passed over
+22,"day: definition, with the agreement of both statements on trust",no,"refused by an inner step of image_adds; by hand, its statement is false for the 51st image",,no more than 50 images are taken into the mean
+23,"day: definition, with the agreement of both statements on trust",no,refused by alone_adds,,an image 12 hours after the scene counts
+24,"day: definition, with the agreement of both statements on trust",no,refused by alone_adds,,an image 12 hours before the scene does not count
+25,"day: definition, with the agreement of both statements on trust",no,"refused by an inner step of when_figure; by hand, degree_told is false for a group with one number",,a group with one number is passed over
+26,"day: definition, with the agreement of both statements on trust",no,refused by cell_full,,the last group of a degree is passed over
+27,"day: definition, with the agreement of both statements on trust",no,refused by stored_is,,the rows of a block are read in the wrong direction
+28,"day: definition, with the agreement of both statements on trust",no,refused by mean_is,,the mean of a day is over 8 images at most
+29,"day: definition, with the agreement of both statements on trust",no,refused by image_adds,,only the first image says whether there is one
+30,"day: definition, with the agreement of both statements on trust",no,refused by place_is,,a pixel within a millionth of a cell is put on the line of centres
+31,"day: definition, with the agreement of both statements on trust",no,"refused by an inner step of when_figure; by hand, feature_is is false for n = 16",,the last quantity is left out
+32,"day: definition, with the agreement of both statements on trust",no,"refused by a step of cells_matter; by hand, when_figure is false for none and one missing cell",,short is always leave
+33,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,more than 20 zones are refused
+34,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,Weather is asked before Block
+35,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,only the numbers of the first image have a range
+36,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,the corners of the zones are not counted
+37,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,two forests may have one zone
+38,"day: definition, with the agreement of both statements on trust",no,refused by answer_is,,no zone is shown when it has no forest
+39,"day: definition, with the agreement of both statements on trust",no,refused by figure_is or figure_between,,a figure below 0 is given as 0
+40,"day: definition, with the agreement of both statements on trust",no,refused by centre_between,,the place in a grid is the corner of the pixel
+41,"day: definition, with the agreement of both statements on trust",no,refused by figure_is,,B6 and B7 change places
+42,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,the time of the scene has no range
+43,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,a pixel at 180 degrees is refused
+44,"day: definition, with the agreement of both statements on trust",no,refused by refused_as,,the right cells are needed also when the pixel is on their left
+45,"day: definition, with the agreement of both statements on trust",no,refused by figure_is or figure_between,,the scale is at most 10^6
+46,day: everywhere alike,yes,no zone and a stored 10^18 + 1: 16 becomes 0 M 1 M,1,"Weather is not asked when there is no zone: 0, M, 1, M is given: no law joins the reply to the refusal"
