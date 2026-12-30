@@ -87,7 +87,8 @@ for i in '''nrega-works-counting max-stream-order-catchment'''.split(): where[i]
 for i in '''pet-monthly'''.split(): where[i] = ('proved', 'image_places')
 for i in '''cropland-forest-cleaning'''.split(): where[i] = ('proved', 'image_chains_2')
 for i in '''pattern-rule-engine'''.split(): where[i] = ('proved', 'pattern_engine')
-PARTLY = {34, 35, 57, 93, 149, 295, 296, 309}    # joins.csv and counted.csv say what each lacks
+for i in '''position-in-region compactness'''.split(): where[i] = ('proved', 'outline_figures')
+PARTLY = {34, 35, 57, 93, 149, 296}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
