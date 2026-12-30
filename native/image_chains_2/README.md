@@ -92,7 +92,10 @@ A program prints `done` and ends with 0, also when questions are refused. It end
 | `within_leaves` | a figure lies between the lowest and the highest leaf, each scaled and rounded like it. The law asks for `is_good`, which each question that is not refused meets |
 | `one_scene` | with `side` 1 and one scene with a value in a window, the figure is the number of native/stored_forest for this scene |
 | `leave_same` | where `none` gives a scene a value, `leave` gives the same |
-| `both_orders` | when each number of a corner is there in all images of the day or in none, the mean over its numbers first and then over the images is the same fraction |
+| `both_orders` | when each number of a corner is there in all images of the day or in none, the mean over the images for each number first, and then over the numbers, is the same fraction |
+| `of_the_day` | an image is of the day of a scene from 12 hours before it on, and up to and without 12 hours after it |
+| `image_counts` | what an image adds to a corner, for lists of any length: one image more, with the mean of those of its numbers that are there. An image of another day, or without a number there, adds nothing |
+| `features_say` | on which side of a limit each of the features 0 to 8 is, in the eight stored numbers of the scene |
 | `unread_refused` | a question with a text that is no tree is refused |
 | `picture_is_read`, `read_is_a_picture`, `numbers_count`, `unused_are`, `names_are` | what a tree as text is, from native/stored_forest |
 
@@ -105,7 +108,7 @@ A program prints `done` and ends with 0, also when questions are refused. It end
 - Of the whole answer, or of whether there is one: `far_weather`, `copies` and `unread_refused`. `written_is_read` and `read_is_written` speak of the whole line.
 - Of the figures of one window: `has_figure`, `within_leaves` and `one_scene`. They name `Means_spec.figures`. In a question that is not refused the answer is 0 and then these figures, one window after the other, by the definition in `question_spec.ml` and `means_spec.ml`.
 - Of the counts and the sum of one window: `scene_adds`. `figures` makes the figure from them.
-- Of one scene or one corner: `scene_alone`, `leave_same` and `both_orders`. A value reaches the answer only through the sum of its window.
+- Of one scene, one image or one corner: `scene_alone`, `leave_same`, `both_orders`, `of_the_day`, `image_counts` and `features_say`. A value reaches the answer only through the sum of its window.
 
 Together `scene_adds` and `has_figure` say, for lists of any length, what one more scene changes and when a figure is there. A least number of scenes, a cap on the list or a scene that is not counted as it is like another one would break one of them.
 
@@ -135,7 +138,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: 5,716 questions, among them the examples 14 to 16 of the rule, both ends of each range with the next number outside, each fault of a name beside each of every later name and with no scene, no weather or no window, and questions made by chance. The answers are worked out from the words, but for the groups `ends, model` and `by chance`, which have those of `model.py`. The first review found seven mistakes that could be made everywhere alike without being seen, and wrote 148 of the questions. The second wrote 52 more, the group `conditions`, among them eight images of 3 hours with `side` 4, as in the code. They were checked from the words and taken over. For `side` above 1, `copies` speaks of equal numbers in a corner alone. How different ones count rests on the second statement and on the examples.
+- `examples.py`: 5,724 questions, among them the examples 14 to 16 of the rule, both ends of each range with the next number outside, each fault of a name beside each of every later name and with no scene, no weather or no window, and questions made by chance. The answers are worked out from the words, but for the groups `ends, model` and `by chance`, which have those of `model.py`. The first review found seven mistakes that could be made everywhere alike without being seen, and wrote 148 of the questions. The second wrote 52 more, the group `conditions`, among them eight images of 3 hours with `side` 4, as in the code. They were checked from the words and taken over. For `side` above 1, `copies` speaks of equal numbers in a corner alone. How different ones count rests on the second statement and on the examples.
 - `model.py`: the rule once more in Python with fractions, by the same author. It takes the windows, the features and the reading of a text from the models of native/image_chains and native/stored_forest. It finds slips and no wrong reading.
 - `effects.py` changes each number of 24 questions alone. Each has an effect on an answer, but for those that say the layout, the unused numbers of the windows, and the two nodes of a split, where any other one is refused.
 - `long_lines.py`: 7 questions as large as the rule allows or nearly so, or with a tree that is larger.
@@ -145,13 +148,13 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 | Kind | | Rejected by |
 |---|---|---|
-| in the definition, which is the code | 47 | a proof |
+| in the definition, which is the code | 48 | a proof |
 | in the second statement, which then says less | 15 | a law |
 | in both alike, or in the format, which both share | 9 | `words.ml`, and `examples.py` |
-| the same in `words.ml` and `model.py` too | 16 | `examples.py` alone, or a law for a reader |
-| in `model.py` alone, which stands for a mistake made in all texts | 2 | an answer of `examples.py` worked out by hand |
+| the same in `words.ml` and `model.py` too | 18 | `examples.py` alone, or a law for a reader |
+| in `model.py` alone, which stands for a mistake made in all texts | 3 | an answer of `examples.py` worked out by hand |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 40 | `build.sh` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 43 | `build.sh` |
 
   5 more changes are no mistake and are accepted.
 
@@ -163,16 +166,16 @@ Once each on arm64, with other work on the machine. The 14 months of the code, 4
 
 | | Numbers | Time | Memory |
 |---|---|---|---|
-| `side` 1 | 240,054 | 0.3 s | 39 MiB |
-| `side` 4 | 3,716,214 | 9.4 s | 511 MiB |
-| 5,000 images, `side` 1 | 349,902 | 0.4 s | 52 MiB |
-| 5,000 images, `side` 4 | 5,449,902 | 14 s | 741 MiB |
+| `side` 1 | 240,054 | 0.3 s | 34 MiB |
+| `side` 4 | 3,716,214 | 2.5 s | 347 MiB |
+| 5,000 images, `side` 1 | 349,902 | 0.4 s | 45 MiB |
+| 5,000 images, `side` 4 | 5,449,902 | 3.5 s | 503 MiB |
 
-With 400 scenes on one day and 5,000 images of `side` 1 on it, it takes 3.7 s. A tree of 99,999 nodes takes 0.2 s.
+With 400 scenes on one day and 5,000 images of `side` 1 on it, it takes 16 s. A real day has 8 images. A tree of 99,999 nodes takes 0.2 s.
 
 ## How the words were read
 
-- **The mean of a corner** is over the images first, for each of its numbers, and then over the numbers. The other order can give another mean when a number is there in some images and not in all. The rule says that this was not seen in GLDAS.
+- **The mean of a corner** is taken over the numbers of each image first, and then over the images that have one, as Earth Engine does (rule 8, section 3, *Missing cells of GLDAS*). With two images, one with 0 and 30 and the other with 0 and a gap, it is (15 + 0) / 2 = 7.5. The mean over the images for each number first would give 15. The two differ only when a number is there in some images and not in all, which was not seen in GLDAS.
 - **A corner with some of its numbers** is there, also with `none`. It is missing when all are.
 - **A scene in two windows** counts in both, and a scene twice in the list counts twice.
 - **No tree, and more than 1,000 trees**, are *Tree*. *Size* is for scenes, weather images, `side`, and the number of windows.

@@ -94,7 +94,7 @@ Reason 5 may be given **only when** a whole number lies within 10^-30 of C, or w
 - 42 whole-degree cells with all 16: their mean, to 3 · 10^-5. 46 and 45 with some: `code` to 3 · 10^-5, which is the rounding of 32 bits. `alike` is up to 0.13 off for the soil water (kg per m²) and 0.0016 K for the air. The mean of the four means, each with the same weight, is up to 42 off.
 - The four numbers are 1/4, 1/2, 3/4 and 1 in parts of 255, nearest. That this is how masks are held in 8 bits is our reading.
 - Step 4 at 99 points beside a cell that is not full: to 5 · 10^-5. If such cells counted less, it would be up to 53 off.
-- Step 3 before or after step 2 was not told apart. No cell of GLDAS had a number in some of the 8 images only.
+- That step 2 comes before step 3 was seen with another product, with gaps from clouds, and not with GLDAS (rule 8, section 3, *Missing cells of GLDAS*). No cell of GLDAS had a number in some of the 8 images only.
 
 > **CHOICE, `cells`.** *Code*: `degree`, by accident ([#1034](https://github.com/fplaunchpad/core-stack-backend/issues/1034)). We recommend `quarter`, with trees that were made with it.
 >

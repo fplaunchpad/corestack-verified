@@ -322,13 +322,13 @@ def corner_of(images):
         images = [[v or 0 for v in each] for each in images]
     if slip('all numbers of a corner in one mean'):
         return middle([v for each in images for v in each])
-    if slip('the mean of a corner first and then over the images'):
-        return middle([middle(each) for each in images])
+    if slip('the mean over the images first and then of a corner'):
+        return middle([middle([each[i] for each in images]) for i in range(len(images[0]))])
     if slip('a corner needs all its numbers') and any(all(each[i] is None for each in images) for i in range(len(images[0]))):
         return None
     if slip('only the first number of a corner'):
         images = [each[:1] for each in images]
-    return middle([middle([each[i] for each in images]) for i in range(len(images[0]))])
+    return middle([middle(each) for each in images])
 
 
 def features_of(pixel, quantities):
@@ -420,7 +420,7 @@ def answer_of_trees(q):
                 found.append((t // DAY, each))
         if slip('the mean of each day first'):
             days = [[each for day, each in found if day == some] for some in sorted({day for day, _ in found})]
-            return [[[[corner_of([[each[k][i][number]] for each in day]) for number in range(q['side']**2)] for i in range(4)] for k in range(17)] for day in days]
+            return [[[[corner_of([each[k][i] for each in day])] for i in range(4)] for k in range(17)] for day in days]
         return [each for _, each in found]
 
     def value(time, pixel):
@@ -891,7 +891,7 @@ IMAGE = ['a missing band is 0', 'a decimal without its e', 'no line', '`forth` f
          'no look below 0', 'numbers of 64 bits', 'an index is rounded to millionths', 'an index is rounded to the unit of the answer']
 SLIPS = {
     'trees': HALVES[:1] + HALVES[2:] + ['`whole` for `cut`', '`cut` for `fit`', 'a window without its first moment', 'a window with the first moment of its end', '`right` and `up` exchanged', 'right and left exchanged', 'up and down exchanged', '`short` the other way', 'the nearest corner',
-              'a missing corner with the weight 0 counts', 'the weight of a missing corner stays in the sum', 'a missing number is 0', 'all numbers of a corner in one mean', 'the mean of a corner first and then over the images', 'a corner needs all its numbers',
+              'a missing corner with the weight 0 counts', 'the weight of a missing corner stays in the sum', 'a missing number is 0', 'all numbers of a corner in one mean', 'the mean over the images first and then of a corner', 'a corner needs all its numbers',
               'only the first number of a corner', 'B4 and B5 exchanged', 'a feature is rounded to millionths', 'a feature of 64 bits', 'a pixel at the limit goes to the second node', 'feature 0 by squares alone', 'feature 0 at the limit goes to the second node', 'the weather of the first scene for all', 'the weather of the calendar day', 'all weather images',
               'the nearest weather image', '12 h before is too early', '12 h after is in time', 'a weather image serves one scene', 'a missing band is 0', 'the line for each image and then the mean', 'a quantity is rounded to billionths',
               'only a quantity that is asked for has to be there', 'only the first tree', 'the sum of the trees', 'a scene is rounded to millionths', 'a scene is rounded to the unit of the answer', 'a scene without a value is counted', 'a scene without a value takes the month',
@@ -1047,7 +1047,7 @@ def some_pixel(r):
 
 def some_corner(r, side):
     unit = r.choice([E9, E9, E9, E9 // 2, 1])
-    return [None if r.random() < 0.13 else r.randint(0, 9) * unit + r.choice([0, 0, r.randint(-2, 2)]) for _ in range(side * side)]
+    return [None if r.random() < 0.16 else r.randint(0, 9) * unit + r.choice([0, 0, r.randint(-2, 2)]) for _ in range(side * side)]
 
 
 def some_trees(r, full=False):
@@ -1072,6 +1072,8 @@ def some_trees(r, full=False):
                 quantities = [[[E9] * side**2] * 4 for _ in range(17)]
                 for k in asked:
                     quantities[k] = [[v if v is not None or not calm else E9 for v in some_corner(r, side)] for _ in range(4)]
+                    if not calm and r.random() < 0.22:
+                        quantities[k][r.randrange(4)] = [None] * side**2
                 if r.random() < 0.06:
                     quantities[r.randrange(17)] = [[None] * side**2] * 4
                 weather[at] = quantities

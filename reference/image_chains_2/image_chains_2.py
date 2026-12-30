@@ -293,7 +293,7 @@ def value_of_scene(time, pixel, weather, place, trees, short):
         return None
     quantities = []
     for k in range(17):
-        corners = [mean([mean(numbers) for numbers in zip(*(each[k][corner] for each in of_the_day))]) for corner in range(4)]
+        corners = [mean([mean(each[k][corner]) for each in of_the_day]) for corner in range(4)]
         quantities.append(at_the_pixel(corners, *place, short))
     if None in quantities:
         return None

@@ -69,9 +69,9 @@ def worked():
     for d, there in ((-H12 - 1, 0), (-H12, 1), (0, 1), (H12 - 1, 1), (H12, 0)): case(f'weather {d} from the scene', by(0, [at(t0)], [(t0 + d, q(5))]), 0, *((2, 0, 1, 1) if there else (M, 2, 1, 0)))
     pair = [(t0, q(1)), (t0 + DAY, q(4))]; case('each scene has its own weather', by(2, [at(t0), at(t0 + DAY), at(t0 + DAY + 1)], pair), 0, 2, 0, 3, 3); case('one image for two scenes', by(2, [at(t0 - 5), at(t0 + 5)], pair[:1]), 0, 1, 0, 2, 2)
     for limit, n in ((2, 2), (3, 1)): case(f'the mean of 1 and 5 is above {limit}', by(limit, [at(t0)], [(t0, q(1)), (t0 + 1, q(5))]), 0, n, 0, 1, 1); case(f'with an image without a number, {limit}', by(limit, [at(t0)], [(t0 - 1, q(M)), (t0, q(1)), (t0 + 1, q(5))]), 0, n, 0, 1, 1)
-    # A corner is the mean of the means of its numbers. The first has 1 and 3, the others only 8: (2 + 8 + 8 + 8) / 4 = 6.5. All five numbers have the mean 28 / 5 = 5.6, and image for image it is (25/4 + 3) / 2 = 4.625.
+    # A corner is the mean over the images, each with the mean of its numbers: (25/4 + 3) / 2 = 4.625. All five numbers have the mean 28 / 5 = 5.6, and for each number over the images first it would be (2 + 8 + 8 + 8) / 4 = 6.5.
     two = [(t0, q([1, 8, 8, 8])), (t0 + 1, q([3, M, M, M]))]
-    for limit, n in ((6, 2), (7, 1)): case(f'means of images first, {limit}', by(limit, [at(t0)], two), 0, n, 0, 1, 1); case(f'means of images first, none, {limit}', by(limit, [at(t0)], two, leave=0), 0, n, 0, 1, 1)
+    for limit, n in ((4, 2), (5, 1)): case(f'the means of the images, {limit}', by(limit, [at(t0)], two), 0, n, 0, 1, 1); case(f'the means of the images, none, {limit}', by(limit, [at(t0)], two, leave=0), 0, n, 0, 1, 1)
     for name, w, k in (('the mean of two images', [(t0, q(0)), (t0 + 1, q(1))], {}), ('the mean of four numbers', [(t0, q([0, 0, 0, 1]))], {}), ('a quarter of a corner', [(t0, q(0, 0, 0, 1))], dict(right=G // 2, up=G // 2)), ('a small part of a corner', [(t0, q(0, 0, 0, 1))], dict(right=1, up=1))):
         for v, n in ((0, 2), (1, 1)): case(f'{name} is between 0 and 1, limit {v}', by(v, [at(t0)], w, **k), 0, n, 0, 1, 1)
         case(f'{name} is between 0 and -1', by(-1, [at(t0)], [(x, [[[None if z is None else -z for z in c] for c in l] for l in y]) for x, y in w], **k), 0, 2, 0, 1, 1)
@@ -120,6 +120,11 @@ def second():
     # Few known of many. One number of the 16 stands for the corner, one image of four for the number, one scene of five and two of nine for the month.
     for j in (0, 15): case(f'leave, only number {j} of 16', by(8, [at(t0)], [(t0, q([9 if i == j else M for i in range(16)]))]), 0, 2, 0, 1, 1)
     for side in (1, 2): case(f'one image of four has the number, side {side}', by(4, [at(t0)], [(t0 + i, q([5 if i == 2 else M] * side ** 2)) for i in range(4)]), 0, 2, 0, 1, 1)
+    # Two images, the first with 0 and 30 in a corner, the second with 0 and a gap: the images have the means 15 and 0, so 7.5. For each number over the images first it would be 15.
+    for side in (2, 4):
+        two = [(t0, q([0, 30] + [M] * (side ** 2 - 2))), (t0 + 1, q([0] + [M] * (side ** 2 - 1)))]; three = [(t0, q([M] * (side ** 2 - 1) + [9])), (t0 + 1, q([0] * side ** 2)), (t0 + 2, q([M] * side ** 2))]
+        for limit, n in ((7, 2), (8, 1)): case(f'a gap in one of two images, side {side}, limit {limit}', by(limit, [at(t0)], two), 0, n, 0, 1, 1)
+        for limit, n in ((4, 2), (5, 1)): case(f'one number, all and none, side {side}, limit {limit}', by(limit, [at(t0)], three), 0, n, 0, 1, 1)
     case('one scene of five has a value', ask([at(0, lost)] * 4 + [at(1)], trees=[[7]], b=1), 0, 7, 0, 5, 1); case('two scenes of nine have a value', ask([at(0, lost)] * 7 + [at(1), at(2)], trees=[[7]], b=1), 0, 7, 0, 9, 2)
     # Four scenes: (3 x 1,000,000 + 2,250,000) / 4. Two of -3 and 1 have the mean -1. The same scene before and behind another: (1,000,000 + 2,250,000 + 1,000,000) / 3.
     case('four scenes', ask([at(0), at(1), at(2), at(3, T)], trees=[FIRST], b=1), 0, 1_312_500, 0, 4, 4); case('a scene below 0 beside one above', ask([at(0), at(1, T)], trees=[[(2, G // 2, 1, 2), -3, 1]], b=1), 0, -1, 0, 2, 2)

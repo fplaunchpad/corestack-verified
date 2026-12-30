@@ -19,21 +19,13 @@ open Plain_scene
 let[@def] rec far (w : weather) (l : scene list) : bool = match l with [] -> true | s :: r -> not (in_day s.at w.given_at) && far w r
 let[@def] rec put_in (i : t) (w : weather) (l : weather list) : weather list = match l with [] -> [ w ] | v :: r -> if i <= 0Z then w :: l else v :: put_in (i - 1Z) w r
 let[@def] with_weather (c : chain) (l : weather list) : chain = { c with weathers = l }
-let rec (layer_far @ total) (time : t) (j : t) (i : t) (w : {w : weather | not (in_day time w.given_at)}) (l : weather list) (day : held_four list) :
-    {u : unit | let a = Scene_spec.layer_of j (put_in i w l) in let b = Scene_spec.layer_of j l in day_over time a day === day_over time b day && has_day time a === has_day time b} =
-  let a = Scene_spec.layer_of j (put_in i w l) in let b = Scene_spec.layer_of j l in put_in_def i w l; Scene_spec.layer_of_def j l; Scene_spec.layer_of_def j (put_in i w l); Scene_spec.layer_of_def j [];
-  let x = { taken = w.given_at; quantities = Scene_spec.layer_in j w.layers } in day_is time x; day_over_def time a day; day_over_def time b day; has_day_def time a; has_day_def time b;
-  match l with
-  | [] -> ()
-  | v :: r -> if i <= 0Z then () else begin let y = { taken = v.given_at; quantities = Scene_spec.layer_in j v.layers } in layer_far time j (i - 1Z) w r (if is_of_day time y then with_image day y.quantities else day) end
-let rec (layers_far @ total) (time : t) (i : t) (w : {w : weather | not (in_day time w.given_at)}) (l : weather list) (j : t) (n : t) (y : Scene_spec.four_lines list) :
-    {u : unit | Scene_spec.over_layers time (put_in i w l) j n y === Scene_spec.over_layers time l j n y} =
-  Scene_spec.over_layers_def time (put_in i w l) j n y; Scene_spec.over_layers_def time l j n y;
-  if n <= 0Z then () else begin layer_far time j i w l (nothings 17Z); layers_far time i w l (j + 1Z) (n - 1Z) (Scene_spec.with_layer y (day_over time (Scene_spec.layer_of j l) (nothings 17Z))) end
-[@@decreases if n <= 0Z then 0Z else n]
+let rec (images_far @ total) (time : t) (n : t) (i : t) (w : {w : weather | not (in_day time w.given_at)}) (l : weather list) (y : Scene_spec.four_lines list) :
+    {u : unit | let m = put_in i w l in Scene_spec.over_images time n m y === Scene_spec.over_images time n l y && Scene_spec.has_images time m === Scene_spec.has_images time l} =
+  let m = put_in i w l in put_in_def i w l; Scene_spec.over_images_def time n l y; Scene_spec.over_images_def time n m y; Scene_spec.has_images_def time l; Scene_spec.has_images_def time m; Corner_laws.scene_day time w;
+  match l with [] -> () | v :: r -> if i <= 0Z then () else images_far time n (i - 1Z) w r (if Scene_spec.is_of_scene time v then Scene_spec.with_sums y (Scene_spec.image_sums v n) else y)
 let (value_far @ total) (c : chain) (trees : tree list) (i : t) (w : weather) (s : {s : scene | not (in_day s.at w.given_at)}) : {u : unit | Scene_spec.value_of (with_weather c (put_in i w c.weathers)) trees s === Scene_spec.value_of c trees s} =
   let d = with_weather c (put_in i w c.weathers) in with_weather_def c (put_in i w c.weathers); Scene_spec.value_of_def d trees s; Scene_spec.value_of_def c trees s; Scene_spec.pixel_of_def c s; Scene_spec.pixel_of_def d s;
-  layer_far s.at 0Z i w c.weathers []; Scene_spec.corners_def c s.at; Scene_spec.corners_def d s.at; layers_far s.at i w c.weathers 0Z (c.side * c.side) (Scene_spec.starts 17Z)
+  Scene_spec.corners_def c s.at; Scene_spec.corners_def d s.at; images_far s.at (c.side * c.side) i w c.weathers (Scene_spec.starts 17Z)
 let rec (values_far @ total) (c : chain) (trees : tree list) (i : t) (w : weather) (l : {l : scene list | far w l}) : {u : unit | Means_spec.all_valued (with_weather c (put_in i w c.weathers)) trees l === Means_spec.all_valued c trees l} =
   far_def w l; Means_spec.all_valued_def c trees l; Means_spec.all_valued_def (with_weather c (put_in i w c.weathers)) trees l; match l with [] -> () | s :: r -> value_far c trees i w s; values_far c trees i w r
 let rec (figures_far @ total) (c : chain) (l : weather list) (n : t) (v : Means_spec.valued list) (days : t option list) : {u : unit | Means_spec.figures (with_weather c l) n v days === Means_spec.figures c n v days} =

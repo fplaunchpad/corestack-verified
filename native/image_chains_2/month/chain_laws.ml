@@ -16,12 +16,19 @@ open Corner_laws
 let[@def] rec first_layers (l : weather list) : image list = match l with [] -> [] | w :: r -> { taken = w.given_at; quantities = layer_said 0Z w.layers } :: first_layers r
 let[@def] alone (c : chain) (trees : tree list) (s : scene) : question =
   { leave = c.leave; scale = c.scale; time = s.at; place = { left = 0Z; right = 1_000_000_000Z; below = 0Z; above = 1_000_000_000Z }; zones = [ 1Z ]; images = first_layers c.weathers; forests = [ { zone = 1Z; trees } ]; pixels = [ seen_at c s ] }
-let rec (first_is @ total) (l : {l : weather list | weathers_even 1Z l}) : {u : unit | first_layers l === Scene_spec.layer_of 0Z l && images_even (first_layers l)} =
-  weathers_even_def 1Z l; first_layers_def l; Scene_spec.layer_of_def 0Z l; images_even_def (first_layers l); match l with [] -> () | w :: r -> layer_is 0Z w.layers; first_is r
+let rec (first_is @ total) (time : t) (k : t) (is_right : bool) (is_upper : bool) (l : {l : weather list | weathers_even 1Z l}) :
+    {u : unit | let m = first_layers l in let n = images_told time k is_right is_upper 1Z l in images_even m && has_day time m === Scene_spec.has_images time l
+      && unders n = 1Z && excess 0Z n = total_in time k is_right is_upper m && members_known n = known_in time k is_right is_upper m && 0Z <= members_known n} =
+  let m = first_layers l in let n = images_told time k is_right is_upper 1Z l in weathers_even_def 1Z l; first_layers_def l; images_even_def m; has_day_def time m; Scene_spec.has_images_def time l; images_told_def time k is_right is_upper 1Z l;
+  unders_def n; excess_def 0Z n; members_known_def n; total_in_def time k is_right is_upper m; known_in_def time k is_right is_upper m;
+  match l with
+  | [] -> ()
+  | w :: r -> first_is time k is_right is_upper r; layer_is 0Z w.layers; scene_day time w; day_is time { taken = w.given_at; quantities = layer_said 0Z w.layers };
+    image_known_def k is_right is_upper w 0Z 1Z; image_known_def k is_right is_upper w 1Z 1Z; image_adds_def k is_right is_upper w 0Z 1Z; image_adds_def k is_right is_upper w 1Z 1Z;
+    number_there_def 0Z k is_right is_upper w; number_adds_def 0Z k is_right is_upper w; number_said_def 0Z k is_right is_upper w
 let (alone_part @ total) (c : {c : chain | Scene_laws.is_well c && c.side = 1Z}) (trees : tree list) (s : scene) (k : {k : t | 0Z <= k && k < 17Z}) (is_right : bool) (is_upper : bool) :
     {u : unit | let q = alone c trees s in let a = cell_held is_right is_upper (held_at k (day_of q)) in let b = cell_held is_right is_upper (held_at k (Scene_spec.corners c s.at)) in is_even q && a.count = b.count && (a.count = 0Z || a.total = b.total) && 0Z <= a.count} =
-  let q = alone c trees s in Scene_laws.is_well_def c; alone_def c trees s; is_even_def q; first_is c.weathers; day_of_is q k is_right is_upper; layers_are s.at 0Z k is_right is_upper 1Z c.weathers; corner_is c s.at k is_right is_upper; corner_def c s.at k is_right is_upper;
-  let l = members c s.at k is_right is_upper 0Z 1Z in members_def c s.at k is_right is_upper 0Z 1Z; members_def c s.at k is_right is_upper 1Z 1Z; excess_def 0Z l; excess_def 0Z []; unders_def l; unders_def []; members_known_def l; members_known_def []
+  let q = alone c trees s in Scene_laws.is_well_def c; alone_def c trees s; is_even_def q; first_is s.at k is_right is_upper c.weathers; day_of_is q k is_right is_upper; corner_is c s.at k is_right is_upper; corner_def c s.at k is_right is_upper
 (* A cell without a number counts for nothing, whatever stands in its sum. *)
 let[@def] alike (a : held) (b : held) : bool = a.count = b.count && (a.count = 0Z || a.total = b.total)
 let (cell_alike @ total) (y : line) (w : t) (a : held) (b : {b : held | alike a b}) : {u : unit | with_cell y w a === with_cell y w b} = alike_def a b; with_cell_def y w a; with_cell_def y w b
@@ -46,7 +53,7 @@ let (scene_alone @ total) (c : {c : chain | Scene_laws.is_well c && c.side = 1Z}
   let q = alone c trees s in let p = seen_at c s in alone_def c trees s; figures_def q; trees_for_def 1Z q.forests; let day = day_of q in day_of_def q; let some = has_day q.time q.images in over_pixels_def q day some trees 1Z [ p ] [];
   let a = pixel_told q day some trees p in let f : t option list = [ Some 1Z; Some a.why; a.number ] in let f1 : t option list = [ Some a.why; a.number ] in let f2 : t option list = [ a.number ] in let b1 : t option list = [ Some 1Z ] in let b2 = Some a.why :: b1 in
   over_pixels_def q day some trees 1Z [] f; onto_def f []; onto_def f1 b1; onto_def f2 b2; onto_def [] (a.number :: b2);
-  pixel_told_def q day some trees p; without_def 3Z; without_def 4Z; without_def 5Z; Scene_spec.value_of_def c trees s; Means_laws.scene_is c s; Scene_laws.is_well_def c; first_is c.weathers; Scene_spec.square_def (); seen_at_def c s;
+  pixel_told_def q day some trees p; without_def 3Z; without_def 4Z; without_def 5Z; Scene_spec.value_of_def c trees s; Means_laws.scene_is c s; Scene_laws.is_well_def c; first_is s.at 0Z false false c.weathers; Scene_spec.square_def (); seen_at_def c s;
   quantities_alike c trees s (weights_of q.place p.x p.y) 0Z; held_from_def 0Z day; held_from_def 0Z (Scene_spec.corners c s.at)
 
 (* {1 Texts that are no tree} *)

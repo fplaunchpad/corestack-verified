@@ -1,17 +1,22 @@
-"""against_reference.py SEED COUNT [KIND]: COUNT made-up questions of each kind, answered by the proved program and, behind a hand-over in Python, by the month of
-reference/image_chains_2, which another author wrote from the words of rule_10.md alone. That author has no program for the place, the block and the cells in front of it. This
-part is here, in fractions, and is by the author of the proof. So it finds slips there and no wrong reading, and the comparison is one with a second author for the figures alone.
-Needs build.sh first. PLACES is another folder with the program, and REFERENCE another one with made_up.py, for a planted mistake.
-The scenes, the weather, the trees, the windows and the scale are those of the second author's questions. The position, the grid, the block and the numbers of the cells that do
-not count are made here. A question has no `right`, no `up` and no `side`, so a fault in these is not asked."""
-import collections, math, os, pathlib, random, sys, tempfile
+"""against_reference.py SEED COUNT [KIND]: made-up questions, answered by the proved program and by two programs of other authors.
+
+`whole` asks reference/image_places_month, which has the question from the longitude and the latitude to the figures. Its author had read the rule and the form of a line, and none
+of the proofs. It has as many questions as the four other kinds together.
+
+The other kinds ask, behind a hand-over in Python, the month of reference/image_chains_2, whose author had the words of rule_10.md alone. They have COUNT questions each, made for the ends of
+the ranges and for named slips in the value of a scene. The place, the block and the cells in front of it are here, in fractions, by the author of the proof, so of these they find slips and no wrong
+reading. The scenes, the weather, the trees, the windows and the scale are those of the second author's questions. The position, the grid, the block and the numbers of the cells that do
+not count are made here. Such a question has no `right`, no `up` and no `side`, so a fault in these is not asked.
+Needs build.sh first. PLACES is another folder with the program, and REFERENCE another one with made_up.py, for a planted mistake."""
+import collections, importlib.util, math, os, pathlib, random, sys, tempfile
 from fractions import Fraction as F
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]
 PROGRAMS = os.environ.get('PLACES', str(root / 'native/build/image_places_month_et')); sys.path[:0] = [str(here), os.environ.get('REFERENCE', str(root / 'reference/image_chains_2'))]
 import made_up
+sys.path.append(str(root / 'reference/image_places_month')); spec = importlib.util.spec_from_file_location('whole_made_up', root / 'reference/image_places_month/made_up.py'); whole = importlib.util.module_from_spec(spec); spec.loader.exec_module(whole)
 from image_chains_2 import answer
 from examples import answers, text, tree
-G = 10 ** 9; KINDS = 'trees', 'refused trees', 'ends of trees', 'places'; NAMES = 'Window . Size Scene Time Position Block Weather Cells Tree Scale'.split()
+G = 10 ** 9; KINDS = 'whole', 'trees', 'refused trees', 'ends of trees', 'places'; NAMES = 'Window . Size Scene Time Position Block Weather Cells Tree Scale'.split()
 
 def windows(w):
     end = ('cut', 'whole', 'fit').index(w['end']) if w['way'] == 'steps' else 0
@@ -60,6 +65,15 @@ def usual(q, r):
 def main():
     seed, count = map(int, sys.argv[1:3]); done, wrong, asks, left = collections.Counter(), 0, 0, 0
     for kind in sys.argv[3:] or KINDS:
+        if kind == 'whole':
+            lines = [l for l, _ in whole.questions(seed, 4 * count)]; asks += len(lines)
+            with tempfile.TemporaryDirectory(prefix='places-') as t: got = answers(PROGRAMS, [l.split() for l in lines], pathlib.Path(t))
+            for l, g in zip(lines, got, strict=True):
+                want = whole.s.answer(l); done['whole: ' + ('refused' if ' ' not in want and want != '0' else 'answered')] += 1
+                if g != want:
+                    wrong += 1
+                    if wrong < 6: print(kind, '\n  asked ', l[:300], '\n  second', want[:200], '\n  proved', g[:200])
+            continue
         r = random.Random(f'{seed} {kind}'); some = []
         for q, _, _ in made_up.made(seed, count, 'trees' if kind == 'places' else kind):
             if (u := usual(q, r)) is None: left += 1; continue

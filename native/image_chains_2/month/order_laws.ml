@@ -1,5 +1,5 @@
-(* The two orders of the means. A corner is the mean of its numbers, each the mean over the images of the day. The other way is the mean over the images, each the mean of
-   its numbers. When each number is there in all images of the day or in none, both are the same fraction. *)
+(* The two orders of the means. A corner is the mean over the images of the day, each the mean of its numbers. The other way is the mean of the numbers, each the mean over
+   the images of the day that have it. When each number is there in all images of the day or in none, both are the same fraction. *)
 open Bigint
 open Word_spec
 open Chain_spec
@@ -10,19 +10,17 @@ open Corner_laws
 
 (* {1 The other way} *)
 
-(* One image: how many of its numbers from place [j] up to [n] are there, and what they add up to. *)
-let[@def] one_there (j : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) : t = match number_said j k is_right is_upper w with Some _ -> 1Z | None -> 0Z
-let[@def] one_adds (j : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) : t = match number_said j k is_right is_upper w with Some v -> v | None -> 0Z
-let[@def] rec image_known (k : t) (is_right : bool) (is_upper : bool) (w : weather) (j : t) (n : t) : t = if n <= j then 0Z else one_there j k is_right is_upper w + image_known k is_right is_upper w (j + 1Z) n
+(* In how many images of the day the number is there, and what these add up to. *)
+let[@def] rec known_days (time : t) (j : t) (k : t) (is_right : bool) (is_upper : bool) (l : weather list) : t =
+  match l with [] -> 0Z | w :: r -> known_days time j k is_right is_upper r + (if in_day time w.given_at then (match number_said j k is_right is_upper w with Some _ -> 1Z | None -> 0Z) else 0Z)
+let[@def] rec total_days (time : t) (j : t) (k : t) (is_right : bool) (is_upper : bool) (l : weather list) : t =
+  match l with [] -> 0Z | w :: r -> total_days time j k is_right is_upper r + (if in_day time w.given_at then (match number_said j k is_right is_upper w with Some v -> v | None -> 0Z) else 0Z)
+(* The numbers of the corner from place [j] up to place [n], each with the weight 1. *)
+let[@def] rec members (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : t) (n : t) : part list =
+  if n <= j then [] else { heavy = 1Z; adds = total_days time j k is_right is_upper c.weathers; known = known_days time j k is_right is_upper c.weathers } :: members c time k is_right is_upper (j + 1Z) n
 [@@decreases if n <= j then 0Z else n - j]
-let[@def] rec image_adds (k : t) (is_right : bool) (is_upper : bool) (w : weather) (j : t) (n : t) : t = if n <= j then 0Z else one_adds j k is_right is_upper w + image_adds k is_right is_upper w (j + 1Z) n
-[@@decreases if n <= j then 0Z else n - j]
-let[@def] rec images_told (time : t) (k : t) (is_right : bool) (is_upper : bool) (n : t) (l : weather list) : part list =
-  match l with
-  | [] -> []
-  | w :: r -> let m = images_told time k is_right is_upper n r in if in_day time w.given_at then { heavy = 1Z; adds = image_adds k is_right is_upper w 0Z n; known = image_known k is_right is_upper w 0Z n } :: m else m
 let[@def] other_corner (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) : part =
-  let l = images_told time k is_right is_upper (c.side * c.side) c.weathers in { heavy = (corner c time k is_right is_upper).heavy; adds = excess 0Z l; known = members_known l * unders l }
+  let l = members c time k is_right is_upper 0Z (c.side * c.side) in { heavy = (corner c time k is_right is_upper).heavy; adds = excess 0Z l; known = members_known l * unders l }
 let[@def] rec days_in (time : t) (l : weather list) : t = match l with [] -> 0Z | w :: r -> days_in time r + (if in_day time w.given_at then 1Z else 0Z)
 (* Each number from place [j] up to [n] is there in all images of the day among [r], or in none. In which of the two cases it is, [c] says. *)
 let[@def] rec steady (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : t) (n : t) (r : weather list) : bool =
@@ -46,13 +44,10 @@ let rec (even_mean @ total) (m : {m : t | 0Z < m}) (l : {l : part list | all_of 
 let rec (known_none @ total) (time : t) (j : t) (k : t) (is_right : bool) (is_upper : bool) (l : weather list) :
     {u : unit | let n = known_days time j k is_right is_upper l in 0Z <= n && n <= days_in time l && (n <> 0Z || total_days time j k is_right is_upper l = 0Z)} =
   known_days_def time j k is_right is_upper l; total_days_def time j k is_right is_upper l; days_in_def time l; match l with [] -> () | _ :: r -> known_none time j k is_right is_upper r
-let rec (image_none @ total) (k : t) (is_right : bool) (is_upper : bool) (w : weather) (j : t) (n : t) : {u : unit | let m = image_known k is_right is_upper w j n in 0Z <= m && (m <> 0Z || image_adds k is_right is_upper w j n = 0Z)} =
-  image_known_def k is_right is_upper w j n; image_adds_def k is_right is_upper w j n; one_there_def j k is_right is_upper w; one_adds_def j k is_right is_upper w; if n <= j then () else image_none k is_right is_upper w (j + 1Z) n
-[@@decreases if n <= j then 0Z else n - j]
 let rec (steady_step @ total) (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : t) (n : t) (w : weather) (r : {r : weather list | steady c time k is_right is_upper j n (w :: r)}) :
     {u : unit | steady c time k is_right is_upper j n r && (not (in_day time w.given_at) || image_known k is_right is_upper w j n = members_known (members c time k is_right is_upper j n))} =
   steady_def c time k is_right is_upper j n (w :: r); steady_def c time k is_right is_upper j n r; let l = members c time k is_right is_upper j n in members_def c time k is_right is_upper j n; members_known_def l; image_known_def k is_right is_upper w j n;
-  if n <= j then () else begin one_there_def j k is_right is_upper w; known_days_def time j k is_right is_upper (w :: r); days_in_def time (w :: r); known_none time j k is_right is_upper r; steady_step c time k is_right is_upper (j + 1Z) n w r end
+  if n <= j then () else begin number_there_def j k is_right is_upper w; known_days_def time j k is_right is_upper (w :: r); days_in_def time (w :: r); known_none time j k is_right is_upper r; steady_step c time k is_right is_upper (j + 1Z) n w r end
 [@@decreases if n <= j then 0Z else n - j]
 let rec (images_even @ total) (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) (n : t) (r : {r : weather list | steady c time k is_right is_upper 0Z n r}) :
     {u : unit | let m = members_known (members c time k is_right is_upper 0Z n) in let l = images_told time k is_right is_upper n r in all_of m l && members_known l = (if m = 0Z then 0Z else days_in time r)} =
@@ -72,7 +67,7 @@ let rec (by_numbers @ total) (c : chain) (time : t) (k : t) (is_right : bool) (i
 [@@decreases if n <= j then 0Z else n - j]
 let rec (row_more @ total) (time : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) (r : weather list) (j : t) (n : t) :
     {u : unit | totals time k is_right is_upper (w :: r) j n = totals time k is_right is_upper r j n + (if in_day time w.given_at then image_adds k is_right is_upper w j n else 0Z)} =
-  totals_def time k is_right is_upper (w :: r) j n; totals_def time k is_right is_upper r j n; image_adds_def k is_right is_upper w j n; one_adds_def j k is_right is_upper w; total_days_def time j k is_right is_upper (w :: r); if n <= j then () else row_more time k is_right is_upper w r (j + 1Z) n
+  totals_def time k is_right is_upper (w :: r) j n; totals_def time k is_right is_upper r j n; image_adds_def k is_right is_upper w j n; number_adds_def j k is_right is_upper w; total_days_def time j k is_right is_upper (w :: r); if n <= j then () else row_more time k is_right is_upper w r (j + 1Z) n
 [@@decreases if n <= j then 0Z else n - j]
 let rec (no_rows @ total) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : t) (n : t) : {u : unit | totals time k is_right is_upper [] j n = 0Z} =
   totals_def time k is_right is_upper [] j n; total_days_def time j k is_right is_upper []; if n <= j then () else no_rows time k is_right is_upper (j + 1Z) n

@@ -107,9 +107,10 @@ def cells():
     # The numbers of a cell that does not count change nothing, whatever they are, within their range.
     for v in (M, 0, E18, -E18): h(f'cells that do not count are {v}', ask(weather=[image(0, {k: put(9, (4, G), other=v) for k in range(17)}, 9)], block=(719, 358, 3, 3), leave=0), 0, 1_100_000, 0, 1, 1)
     for v in (E18 + 1, -E18 - 1): h(f'a cell that does not count is {v}', ask(weather=[image(0, {16: put(9, (8, v), other=G)}, 9)], block=(719, 358, 3, 3)), WEATHER)
-    # A mean over the images for each number first, then over the numbers, and then the weights. The first cell has 1 and 3 in one image and 1 in the other: (1 + 3) / 2 = 2.
+    # Each image has the mean of its numbers of the cell, then the images have theirs, and then the weights count. With 1 and 3 in one image and 1 in the other it is (2 + 1) / 2 = 1.5, and
+    # with 0 and 30, and 0 and a gap, (15 + 0) / 2 = 7.5. For each number over the images first it would be 2 and 15.
     two = lambda l, m: [every(-1 + DAY // 2, l), every(DAY // 2, m)]; noon = [(DAY // 2, S)]
-    worth('numbers over the images first', 2 * G, WHOLE, SIXTEEN, two(put(16, (0, G), (9, 3 * G)), put(16, (0, G))), scenes=noon, degree=1); worth('two images of one number', 3 * G, FINE, ONE, two([G], [5 * G]), scenes=noon); worth('the second is M', G, FINE, ONE, two([G], [M]), scenes=noon)
+    worth('the numbers of an image first', F(3, 2) * G, WHOLE, SIXTEEN, two(put(16, (0, G), (9, 3 * G)), put(16, (0, G))), scenes=noon, degree=1); worth('a gap in one of two images', F(15, 2) * G, WHOLE, SIXTEEN, two(put(16, (0, 0), (1, 30 * G)), put(16, (0, 0))), scenes=noon, degree=1); worth('two images of one number', 3 * G, FINE, ONE, two([G], [5 * G]), scenes=noon); worth('the second is M', G, FINE, ONE, two([G], [M]), scenes=noon)
 def time():
     """Scenes, images and windows: which image counts for which scene, and that none is cut off."""
     global group; group = 'time'; noon = DAY // 2; t0 = 3 * DAY
@@ -205,6 +206,8 @@ def main(folder, count=1500, seed=1):
     else:
         with tempfile.TemporaryDirectory(prefix='places-') as t: got = answers(folder, [q for _, _, q, _ in asks], pathlib.Path(t))
     if len(got) != len(asks): print(len(got), 'answers to', len(asks)); wrong += 1
+    # The answers of model.py stand for the questions by chance and for the long lines, so it has to give those by hand too.
+    if folder != 'model' and (other := [name for _, name, q, want in asks[:hand] if model.et(q) != list(want)]): print('model.py gives another answer to', len(other), other[:5]); wrong += len(other)
     for (g, name, q, want), a in zip(asks, got):
         tally[g] = tally.get(g, 0) + 1
         if g == 'by chance': k = want[0] if len(want) < 2 else 'figures' if 0 in want[2::4] else 'no figure'; met[k] = met.get(k, 0) + 1

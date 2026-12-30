@@ -4,8 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, or a law of the files HEART fails.
 words.ml or sides.ml of build.sh, which have the text of the second statement, has to fail in a proof, and examples.py has to find it.
-REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml is proved. The law of reply_laws.ml that is named, which
-the contract repeats, has to fail with a counterexample, and examples.py has to find it.
+REPLY and SAID: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml, or said_laws.ml, is proved. The law of this file that is
+named, which the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 SECOND: a program that gives another figure. against_reference.py has to find it.
@@ -24,7 +24,7 @@ SOURCE = {f.split('/')[-1]: native / f'{f}.ml' if '/' in f else here / f'{f}.ml'
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws')
+HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws', 'said_laws')
 a, s, x, p, r, q = (of(f) for f in ('et_asked', 'et_spec', 'question_spec', 'et_plain', 'rule_plain', 'question_spec'))
 WEST, NORTH, RIGHT, UP = 'let[@def] cells_in_degree (c : et) : t = if c.degree then 1Z else 4Z', '{ x = c.x; y = c.y; under = billion () }', 'to_right = to_right s;', 'upward = upward s;'
 CHAIN, HANDED = 'scenes = c.scenes;\n    weathers = weathers_of c s c.weather; stored = c.stored }', 'scenes = c.scenes; weathers = weathers_there c c.weather; stored = c.stored }'
@@ -116,6 +116,170 @@ REPLY = {
    ('plain', '2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q', '2Z * p - q <= 2Z * (r * q) && 2Z * (r * q) < 2Z * p + q'),
   ]),
 }
+SAID = {
+ 'the windows end in one way': ('windows_asked', [
+   ('question_spec', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w4); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w4); Word (Some c.w5); Word (Some 0Z); Word (Some 0Z)'),
+   ('rule_plain', 'w c.way; w c.w2; w c.w3; w c.w4; w c.w5; w c.how; w 0Z', 'w c.way; w c.w2; w c.w3; w c.w4; w c.w5; w 0Z; w 0Z'),
+  ]),
+ 'step and length change places': ('windows_asked', [
+   ('question_spec', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w4); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w5); Word (Some c.w4); Word (Some c.how); Word (Some 0Z)'),
+   ('rule_plain', 'w c.way; w c.w2; w c.w3; w c.w4; w c.w5; w c.how; w 0Z', 'w c.way; w c.w2; w c.w3; w c.w5; w c.w4; w c.how; w 0Z'),
+  ]),
+ 'one month more': ('windows_asked', [
+   ('question_spec', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w4); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some (if c.way = 1Z then c.w4 + 1Z else c.w4)); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)'),
+   ('rule_plain', 'w c.w4;', 'w (if c.way = 1Z then c.w4 + 1Z else c.w4);'),
+  ]),
+ 'the last day of one window is in it': ('windows_asked', [
+   ('question_spec', 'Word (Some c.way); Word (Some c.w2); Word (Some c.w3); Word (Some c.w4); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)', 'Word (Some c.way); Word (Some c.w2); Word (Some (if c.way = 0Z then c.w3 + 1Z else c.w3)); Word (Some c.w4); Word (Some c.w5); Word (Some c.how); Word (Some 0Z)'),
+   ('rule_plain', 'w c.w3;', 'w (if c.way = 0Z then c.w3 + 1Z else c.w3);'),
+  ]),
+ 'left and right are exchanged': ('corner_is', [
+   ('et_spec', 'lower_left = part_of c l s.left (s.upper + 1Z) j; lower_right = part_of c l (s.left + 1Z) (s.upper + 1Z) j; upper_left = part_of c l s.left s.upper j; upper_right = part_of c l (s.left + 1Z) s.upper j', 'lower_left = part_of c l (s.left + 1Z) (s.upper + 1Z) j; lower_right = part_of c l s.left (s.upper + 1Z) j; upper_left = part_of c l (s.left + 1Z) s.upper j; upper_right = part_of c l s.left s.upper j'),
+   ('et_plain', 'let column = if is_right then west_cell c + 1Z else west_cell c in', 'let column = if is_right then west_cell c else west_cell c + 1Z in'),
+   ('reader_laws', 'let s = seat_of c in let column = if is_right then s.column + 1Z else s.column in', 'let s = seat_of c in let column = if is_right then s.column else s.column + 1Z in'),
+   ('et_laws', '(if is_right then west_cell c + 1Z else west_cell c)', '(if is_right then west_cell c else west_cell c + 1Z)'),
+   ('et_laws', 'let column = if is_right then west_cell c + 1Z else west_cell c in', 'let column = if is_right then west_cell c else west_cell c + 1Z in'),
+   ('reader_laws', '(if is_right then s.Place_spec.left + 1Z else s.Place_spec.left)', '(if is_right then s.Place_spec.left else s.Place_spec.left + 1Z)'),
+  ]),
+ 'upper and lower are exchanged': ('corner_is', [
+   ('et_spec', 'lower_left = part_of c l s.left (s.upper + 1Z) j; lower_right = part_of c l (s.left + 1Z) (s.upper + 1Z) j; upper_left = part_of c l s.left s.upper j; upper_right = part_of c l (s.left + 1Z) s.upper j', 'lower_left = part_of c l s.left s.upper j; lower_right = part_of c l (s.left + 1Z) s.upper j; upper_left = part_of c l s.left (s.upper + 1Z) j; upper_right = part_of c l (s.left + 1Z) (s.upper + 1Z) j'),
+   ('et_plain', 'let row = if is_lower then north_cell c + 1Z else north_cell c in', 'let row = if is_lower then north_cell c else north_cell c + 1Z in'),
+   ('reader_laws', 'let row = if is_upper then s.row else s.row + 1Z in', 'let row = if is_upper then s.row + 1Z else s.row in'),
+   ('et_laws', '(if is_lower then north_cell c + 1Z else north_cell c)', '(if is_lower then north_cell c else north_cell c + 1Z)'),
+   ('et_laws', 'let row = if is_lower then north_cell c + 1Z else north_cell c in', 'let row = if is_lower then north_cell c else north_cell c + 1Z in'),
+   ('reader_laws', '(if is_upper then s.Place_spec.upper else s.Place_spec.upper + 1Z)', '(if is_upper then s.Place_spec.upper + 1Z else s.Place_spec.upper)'),
+  ]),
+ 'the 16 cells begin one to the east': ('corner_is', [
+   ('et_spec', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column + 1Z + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)'),
+   ('et_plain', 'number_at c.block l (wide * column + p.east_by)', 'number_at c.block l (wide * column + (if c.degree then 1Z else 0Z) + p.east_by)'),
+   ('reader_laws', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column + 1Z + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)'),
+   ('et_laws', 'Day_weather.cell_stored c.block l (wide * column + p.east_by)', 'Day_weather.cell_stored c.block l (wide * column + (if c.degree then 1Z else 0Z) + p.east_by)'),
+   ('et_laws', 'at (4Z * column + (j', 'at (4Z * column + 1Z + (j'),
+  ]),
+ 'the 16 cells begin one to the south': ('corner_is', [
+   ('et_spec', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + 1Z + j / 4Z)'),
+   ('et_plain', '(wide * row + p.south_by)', '(wide * row + (if c.degree then 1Z else 0Z) + p.south_by)'),
+   ('reader_laws', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + 1Z + j / 4Z)'),
+   ('et_laws', '(wide * column + p.east_by) (wide * row + p.south_by)', '(wide * column + p.east_by) (wide * row + (if c.degree then 1Z else 0Z) + p.south_by)'),
+   ('et_laws', '(4Z * row + j / 4Z) else at column row', '(4Z * row + 1Z + j / 4Z) else at column row'),
+  ]),
+ 'the first of the 16 cells stands for all': ('corner_is', [
+   ('et_spec', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column) (4Z * row)'),
+   ('et_plain', '(wide * column + p.east_by) (wide * row + p.south_by)', '(wide * column) (wide * row)'),
+   ('reader_laws', '(4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z)', '(4Z * column) (4Z * row)'),
+   ('et_laws', '(wide * column + p.east_by) (wide * row + p.south_by)', '(wide * column) (wide * row)'),
+   ('et_laws', 'at (4Z * column + (j - j / 4Z * 4Z)) (4Z * row + j / 4Z) else', 'at (4Z * column) (4Z * row) else'),
+  ]),
+ 'with whole degrees the lower right cell is the lower left one': ('corner_is', [
+   ('et_spec', 'lower_right = part_of c l (s.left + 1Z) (s.upper + 1Z) j', 'lower_right = part_of c l (if c.degree then s.left else s.left + 1Z) (s.upper + 1Z) j'),
+   ('et_plain', 'let column = if is_right then west_cell c + 1Z else west_cell c in', 'let column = if is_right && not (c.degree && is_lower) then west_cell c + 1Z else west_cell c in'),
+   ('reader_laws', 'let s = seat_of c in let column = if is_right then s.column + 1Z else s.column in', 'let s = seat_of c in let column = if is_right && (is_upper || not c.degree) then s.column + 1Z else s.column in'),
+   ('et_laws', '(if is_right then west_cell c + 1Z else west_cell c)', '(if is_right && not (c.degree && is_lower) then west_cell c + 1Z else west_cell c)'),
+   ('et_laws', 'let column = if is_right then west_cell c + 1Z else west_cell c in', 'let column = if is_right && not (c.degree && is_lower) then west_cell c + 1Z else west_cell c in'),
+   ('reader_laws', '(if is_right then s.Place_spec.left + 1Z else s.Place_spec.left)', '(if is_right && (is_upper || not c.degree) then s.Place_spec.left + 1Z else s.Place_spec.left)'),
+  ]),
+ 'the right cells are never needed': ('cells_needed', [
+   ('et_spec', 'let right = s.right <> 0Z in', 'let right = false in'),
+   ('et_plain', 'let right = 1Z <= to_east c in', 'let right = false in'),
+   ('question_laws', 'let right = s.right <> 0Z in', 'let right = false in'),
+  ]),
+ 'the lower cells are always needed': ('cells_needed', [
+   ('et_spec', 'let down = s.down <> 0Z in', 'let down = true in'),
+   ('et_plain', 'let down = 1Z <= to_south c in', 'let down = true in'),
+   ('question_laws', 'let down = s.down <> 0Z in', 'let down = true in'),
+  ]),
+ 'one of the 16 cells is enough': ('cells_needed', [
+   ('et_spec', ' && has_cell c.block (4Z * column + 3Z) (4Z * row + 3Z)', ''),
+   ('et_plain', ' || not (Day_plain.in_block c.block (4Z * column + 3Z) (4Z * row + 3Z))', ''),
+   ('question_laws', ' && in_block c.block (4Z * column + 3Z) (4Z * row + 3Z)', ''),
+  ]),
+ 'Cells is not asked with leave': ('order_is', [
+   ('et_spec', 'else if not (has_all c (spread_at c)) then 19Z', 'else if not c.leave && not (has_all c (spread_at c)) then 19Z'),
+   ('et_plain', 'holds_ = lacks_cell c', 'holds_ = not c.leave && lacks_cell c'),
+   ('question_laws', 'else if not (cells_fine c) then 19Z', 'else if not c.leave && not (cells_fine c) then 19Z'),
+  ]),
+ 'Cells is not asked without a scene': ('order_is', [
+   ('et_spec', 'else if not (has_all c (spread_at c)) then 19Z', 'else if (match c.scenes with [] -> false | _ -> true) && not (has_all c (spread_at c)) then 19Z'),
+   ('et_plain', 'holds_ = lacks_cell c', 'holds_ = (match c.scenes with [] -> false | _ -> true) && lacks_cell c'),
+   ('question_laws', 'else if not (cells_fine c) then 19Z', 'else if (match c.scenes with [] -> false | _ -> true) && not (cells_fine c) then 19Z'),
+  ]),
+ 'at most 4,999 images': ('order_is', [
+   ('et_spec', 'many c.weather <= 5_000Z', 'many c.weather <= 4_999Z'),
+   ('et_plain', '5_001Z <= Plain_range.amount_of c.weather', '5_000Z <= Plain_range.amount_of c.weather'),
+   ('question_laws', 'size c.weather <= 5_000Z', 'size c.weather <= 4_999Z'),
+  ]),
+ '61 degrees': ('order_is', [
+   ('et_spec', '(-60_000_000_000Z) c.y 60_000_000_000Z', '(-61_000_000_000Z) c.y 61_000_000_000Z'),
+   ('et_plain', '(-60_000_000_000Z) c.y 60_000_000_000Z', '(-61_000_000_000Z) c.y 61_000_000_000Z'),
+   ('question_laws', '(-60_000_000_000Z) c.y 60_000_000_000Z', '(-61_000_000_000Z) c.y 61_000_000_000Z', 'every'),
+   ('et_laws', '(-60_000_000_000Z) c.y 60_000_000_000Z', '(-61_000_000_000Z) c.y 61_000_000_000Z'),
+  ]),
+ "Position and Block have each other's number": ('order_is', [
+   ('et_spec', 'then 16Z', 'then 17Z'),
+   ('et_spec', '(block_in_grid c.block) then 17Z', '(block_in_grid c.block) then 16Z'),
+   ('et_plain', 'code = 16Z', 'code = 17Z'),
+   ('et_plain', '{ code = 17Z; holds_ = Day_plain.bad_block c.block }', '{ code = 16Z; holds_ = Day_plain.bad_block c.block }'),
+   ('question_laws', 'then 16Z', 'then 17Z'),
+   ('question_laws', '(block_fine c.block) then 17Z', '(block_fine c.block) then 16Z'),
+  ]),
+ 'Scale before Tree': ('order_is', [
+   ('et_spec', 'else if not (Range_spec.forests_in (Means_spec.forest_of trees)) then 20Z\n  else if not (Range_spec.scale_in c.scale) then 21Z', 'else if not (Range_spec.scale_in c.scale) then 21Z else if not (Range_spec.forests_in (Means_spec.forest_of trees)) then 20Z'),
+   ('et_plain', '{ code = 20Z; holds_ = Plain_month.odd_trees trees }; { code = 21Z; holds_ = Plain_range.bad_scale c.scale }', '{ code = 21Z; holds_ = Plain_range.bad_scale c.scale }; { code = 20Z; holds_ = Plain_month.odd_trees trees }'),
+   ('question_laws', 'else if not (trees_fine c) then 20Z\n  else if not (scale_fine c.scale) then 21Z', 'else if not (scale_fine c.scale) then 21Z\n  else if not (trees_fine c) then 20Z'),
+  ]),
+ 'Position is not asked without an image': ('order_is', [
+   ('et_spec', 'else if not (is_on_earth c) then 16Z', 'else if (match c.weather with [] -> false | _ -> true) && not (is_on_earth c) then 16Z'),
+   ('et_plain', 'holds_ = far_spot c', 'holds_ = (match c.weather with [] -> false | _ -> true) && far_spot c'),
+   ('question_laws', 'else if not (within (-180', 'else if (match c.weather with [] -> false | _ -> true) && not (within (-180'),
+  ]),
+ 'the grid has 601 rows': ('limits_are', [
+   ('place_spec', 'b.first_row + b.height <= 600Z', 'b.first_row + b.height <= 601Z'),
+   ('day_plain', '(600Z - b.height)', '(601Z - b.height)'),
+   ('question_laws', 'b.Pet_asked.first_row + b.Pet_asked.height <= 600Z', 'b.Pet_asked.first_row + b.Pet_asked.height <= 601Z'),
+   ('et_laws', '(600Z - b.height)', '(601Z - b.height)'),
+  ]),
+ 'the reasons 1 and 2 are exchanged': ('window_says', [
+   ('means_spec', 'if f.number = 0Z then 1Z else if f.with_value = 0Z then 2Z', 'if f.number = 0Z then 2Z else if f.with_value = 0Z then 1Z'),
+   ('plain_month', 'if n = 0Z then 1Z else if m = 0Z then 2Z', 'if n = 0Z then 2Z else if m = 0Z then 1Z'),
+   ('reader_laws', 'if w.seen = 0Z then 1Z else if w.valued = 0Z then 2Z', 'if w.seen = 0Z then 2Z else if w.valued = 0Z then 1Z'),
+  ]),
+ 'a month with one scene has no figure': ('window_says', [
+   ('means_spec', 'if f.with_value = 0Z then 2Z', 'if f.with_value <= 1Z then 2Z'),
+   ('plain_month', 'if m = 0Z then 2Z', 'if m <= 1Z then 2Z'),
+   ('reader_laws', 'if w.valued = 0Z then 2Z', 'if w.valued <= 1Z then 2Z'),
+   ('reader_laws', '(match figure with None -> w.valued = 0Z | Some n -> 1Z <= w.valued &&', '(match figure with None -> w.valued <= 1Z | Some n -> 2Z <= w.valued &&'),
+   ('plain_month', '(match figure with None -> m = 0Z | Some r -> 1Z <= m &&', '(match figure with None -> m <= 1Z | Some r -> 2Z <= m &&'),
+   ('reader_laws', 'if 1Z <= f.Means_spec.with_value then begin', 'if 2Z <= f.Means_spec.with_value then begin'),
+  ]),
+ 'the first moment behind a window is in it': ('scene_counts', [
+   ('window_spec', 't < w.behind * 86_400_000Z - zone * 60_000Z', 't <= w.behind * 86_400_000Z - zone * 60_000Z'),
+   ('common_plain', 'not (outside from (local_day zone time) (behind - 1Z))', '(not (outside from (local_day zone time) (behind - 1Z)) || (from <= behind && time = behind * 86_400_000Z - zone * 60_000Z))'),
+   ('reader_laws', 's.Chain_spec.at < behind * 86_400_000Z', 's.Chain_spec.at <= behind * 86_400_000Z'),
+  ]),
+ 'an image exactly 12 hours after the scene counts': ('of_the_day', [
+   ('forest_spec', 'i.taken < time + 43_200_000Z', 'i.taken <= time + 43_200_000Z'),
+   ('plain_forest', '(taken - time) 43_199_999Z', '(taken - time) 43_200_000Z'),
+   ('weather_laws', '43_199_999Z', '43_200_000Z', 'every'),
+   ('corner_laws', '43_199_999Z', '43_200_000Z', 'every'),
+   ('scene_laws', '43_199_999Z', '43_200_000Z', 'every'),
+   ('day_weather', '43_199_999Z', '43_200_000Z', 'every'),
+   ('day_spec', 'taken < time + 43_200_000Z', 'taken <= time + 43_200_000Z'),
+  ]),
+ 'the third name has B5 and B6': ('features_say', [
+   ('forest_spec', 'apart v.v5 v.v4', 'apart v.v5 v.v6'),
+   ('plain_forest', 'if n = 2Z then apart_above (band p.b5) (band p.b4) limit', 'if n = 2Z then apart_above (band p.b5) (band p.b6) limit'),
+   ('feature_laws', 'apart v.v5 v.v4', 'apart v.v5 v.v6', 'every'),
+   ('feature_laws', 'apart_is v.v5 v.v4', 'apart_is v.v5 v.v6', 'every'),
+  ]),
+ 'at most 999 trees': ('trees_counted', [
+   ('range_spec', 'in_ 1Z (many f.trees) 1_000Z', 'in_ 1Z (many f.trees) 999Z'),
+   ('plain_range', 'off 1Z (amount_of f.trees) 1_000Z', 'off 1Z (amount_of f.trees) 999Z'),
+   ('plain_month', '(Plain_range.amount_of l) 1_000Z', '(Plain_range.amount_of l) 999Z'),
+   ('range_laws', '(many f.trees) 1_000Z', '(many f.trees) 999Z'),
+   ('walk_laws', '(many f.trees) 1_000Z', '(many f.trees) 999Z'),
+   ('means_laws', '(many l) 1_000Z', '(many l) 999Z', 'every'),
+  ]),
+}
 HAND = {
  'left and right change places': [('(k, r, (1 - u) * (1 - d)), (k + 1, r, u * (1 - d))', '(k, r, u * (1 - d)), (k + 1, r, (1 - u) * (1 - d))')], 'up and down change places': [('u, d = c - k, l - r', 'u, d = c - k, 1 - l + r')], 'no half of a cell': [("(180 + F(q['x'], G)) - F(1, 2)", "(180 + F(q['x'], G))")], 'the south is the north': [("(90 - F(q['y'], G))", "(90 + F(q['y'], G))")],
  'a billionth of a degree is none': [("c, l = per * (180 + F(q['x'], G))", "c, l = per * (180 + F(q['x'] // 10 * 10, G))")], 'a cell with the weight 0 is needed': [('(k + 1, r + 1, u * d)) if w}', '(k + 1, r + 1, u * d))}')], 'the 16 numbers by columns': [('(4 * i + a, 4 * j + b) for b in range(4) for a in range(4)', '(4 * i + a, 4 * j + b) for b in range(4) for a in range(3)')],
@@ -130,7 +294,7 @@ r_ = of('run'); RUN = {'a failure ends with 0': r_('close_out_noerr stdout; exit
 SECOND = {k: BOTH[k] for k in ('up is down', 'right is left', 'left and right change places', 'the 16 numbers begin one cell to the east', 'the right cells are always needed', 'the lower cells are never needed', 'leave is always chosen', 'Cells before Weather', 'the last image is left out')}
 D = 'native/image_places/month_et/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'chains.py', 'breaks.py')
 LESS = ('place_told', 'handed_over', 'picked_is', 'stored_is', 'reply_is', 'scene_adds', 'value_alone', 'unneeded')
-BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('reply_told', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('no_question', 'trees_are', 'list_is', 'full_is', 'words_are', 'scene_words', 'image_words', 'rounded')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('reply_told', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('no_question', 'trees_are', 'list_is', 'full_is', 'words_are', 'scene_words', 'image_words', 'rounded')}, **{f'the law {x} says less': (D + 'said_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('windows_asked', 'corner_is', 'shares_are_given', 'cells_needed', 'limits_are', 'all_looked_at', 'order_is', 'scene_counts', 'window_says', 'trees_counted', 'of_the_day', 'features_say')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
  'the model of the trees is another one': ('native/stored_forest/model.py', '\n', 'model.py is another one'), 'one example is removed': (D + 'examples.py', ("h('no scene'", "0 and h('no scene'"), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (D + 'et_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'et_laws'), 'a law that is not total': (D + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (D + 'et_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (D + 'et_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
@@ -186,14 +350,14 @@ def alike(kind, name, changes):
     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {s and s[0]}.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 def reply(kind, name, change):
-    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x != 'reply_laws'])
+    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); file = f'{kind.lower()}_laws'; r = compiled(dir, [x for x in again if x not in (file, 'said_laws')])
     if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
-    r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'reply_laws.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
-    line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT['reply_laws'].split('\n')[:line]), re.M); found = names[-1] if names else None
+    r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', f'{file}.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
+    line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT[file].split('\n')[:line]), re.M); found = names[-1] if names else None
     shutil.copy2(built / 'month_et/run.ml', dir); l = link(dir, files=PROGRAM); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
     if gave_up(said[at:]): return False, f'GAVE UP: {said[at:][:200]}'
     good = r.returncode != 0 and found == law and 'could not be proved' in said and 'ounterexample' in said and t.returncode == 1 and 'Traceback' not in t.stderr
-    return good, f'reply_laws.ml: {found} {"has a counterexample" if "ounterexample" in said else "fails without one: " + said[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+    return good, f'{file}.ml: {found} {"has a counterexample" if "ounterexample" in said else "fails without one: " + said[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     """RUN and SECOND: a program that is linked without its laws, and the test that has to find it."""
@@ -237,7 +401,7 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('SAID', SAID, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'month_et/{x}.ml').exists() or (built / f'month_et/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')

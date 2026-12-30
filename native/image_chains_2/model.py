@@ -47,7 +47,7 @@ def value(q, t0, bands):
         top = low = F(0)
         for c, part in enumerate(((1 - u) * (1 - w), u * (1 - w), (1 - u) * w, u * w)):
             if part == 0: continue
-            members = [mean([l[k][c][j] for l in day if l[k][c][j] is not None]) for j in range(q['side'] ** 2)]; corner = mean([m for m in members if m is not None])
+            members = [mean([v for v in l[k][c] if v is not None]) for l in day]; corner = mean([m for m in members if m is not None])
             if corner is not None: top += part * corner; low += part
             elif not q['leave']: return None
         if low == 0: return None

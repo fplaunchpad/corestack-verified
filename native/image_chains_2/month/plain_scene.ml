@@ -10,19 +10,22 @@ open Plain_forest
 
 let[@def] rec layer_said (j : t) (l : four list list) : four list = match l with [] -> [] | v :: r -> if j = 0Z then v else layer_said (j - 1Z) r
 let[@def] number_said (j : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) : t option = cell_of_four is_right is_upper (quantity k (layer_said j w.layers))
-(* In how many images of the day the number is there, and what these add up to. *)
-let[@def] rec known_days (time : t) (j : t) (k : t) (is_right : bool) (is_upper : bool) (l : weather list) : t =
-  match l with [] -> 0Z | w :: r -> known_days time j k is_right is_upper r + (if in_day time w.given_at then (match number_said j k is_right is_upper w with Some _ -> 1Z | None -> 0Z) else 0Z)
-let[@def] rec total_days (time : t) (j : t) (k : t) (is_right : bool) (is_upper : bool) (l : weather list) : t =
-  match l with [] -> 0Z | w :: r -> total_days time j k is_right is_upper r + (if in_day time w.given_at then (match number_said j k is_right is_upper w with Some v -> v | None -> 0Z) else 0Z)
-(* The numbers of the corner from place [j] up to place [n], each with the weight 1. *)
-let[@def] rec members (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : t) (n : t) : part list =
-  if n <= j then [] else { heavy = 1Z; adds = total_days time j k is_right is_upper c.weathers; known = known_days time j k is_right is_upper c.weathers } :: members c time k is_right is_upper (j + 1Z) n
+(* One image: how many of its numbers from place [j] up to [n] are there, and what they add up to. *)
+let[@def] number_there (j : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) : t = match number_said j k is_right is_upper w with Some _ -> 1Z | None -> 0Z
+let[@def] number_adds (j : t) (k : t) (is_right : bool) (is_upper : bool) (w : weather) : t = match number_said j k is_right is_upper w with Some v -> v | None -> 0Z
+let[@def] rec image_known (k : t) (is_right : bool) (is_upper : bool) (w : weather) (j : t) (n : t) : t = if n <= j then 0Z else number_there j k is_right is_upper w + image_known k is_right is_upper w (j + 1Z) n
 [@@decreases if n <= j then 0Z else n - j]
+let[@def] rec image_adds (k : t) (is_right : bool) (is_upper : bool) (w : weather) (j : t) (n : t) : t = if n <= j then 0Z else number_adds j k is_right is_upper w + image_adds k is_right is_upper w (j + 1Z) n
+[@@decreases if n <= j then 0Z else n - j]
+(* The images of the day, each with the weight 1 and the mean of its numbers from place 0 up to [n]. *)
+let[@def] rec images_told (time : t) (k : t) (is_right : bool) (is_upper : bool) (n : t) (l : weather list) : part list =
+  match l with
+  | [] -> []
+  | w :: r -> let m = images_told time k is_right is_upper n r in if in_day time w.given_at then { heavy = 1Z; adds = image_adds k is_right is_upper w 0Z n; known = image_known k is_right is_upper w 0Z n } :: m else m
 let[@def] rec members_known (l : part list) : t = match l with [] -> 0Z | m :: r -> members_known r + (if m.known = 0Z then 0Z else 1Z)
 (* The mean of the means adds / known is one fraction: the product of all [known] times the sum of the means, over this product times the number of the means. *)
 let[@def] corner (c : chain) (time : t) (k : t) (is_right : bool) (is_upper : bool) : part =
-  let l = members c time k is_right is_upper 0Z (c.side * c.side) in
+  let l = images_told time k is_right is_upper (c.side * c.side) c.weathers in
   { heavy = (if is_upper then c.upward else 1_000_000_000Z - c.upward) * (if is_right then c.to_right else 1_000_000_000Z - c.to_right); adds = excess 0Z l; known = members_known l * unders l }
 let[@def] four_corners (c : chain) (time : t) (k : t) : part list = [ corner c time k false false; corner c time k true false; corner c time k false true; corner c time k true true ]
 (* One of the first [n] quantities has no value. *)

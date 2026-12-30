@@ -83,7 +83,7 @@ let rec (trees_are @ total) (c : {c : chain | is_well c}) (s : scene) (l : {l : 
 
 let (value_is @ total) (c : {c : chain | is_well c}) (trees : {l : tree list | Range_spec.trees_in l}) (s : {s : scene | Feature_laws.is_stored (seen_at c s)}) :
     {u : unit | match value_of c trees s with None -> not (has_value c s) | Some v -> has_value c s && v = trees_add c s trees} =
-  let q = full c s in let p = seen_at c s in value_of_def c trees s; has_value_def c s; pixel_of_def c s; seen_at_def c s; is_well_def c; let _ : {u : unit | 0Z < c.side * c.side} = () in layers_are s.at 0Z 0Z false false (c.side * c.side) c.weathers;
+  let q = full c s in let p = seen_at c s in value_of_def c trees s; has_value_def c s; pixel_of_def c s; seen_at_def c s; is_well_def c; has_images_is s.at c.weathers;
   full_part c s 0Z false false; full_def c s; square_def (); is_inside_def q p; full_day c s; missing_is c s 17Z; Feature_laws.features_of_def q p; Feature_laws.features_are q p 0Z 0Z; Feature_laws.bands_are p;
   match bands_of p with
   | None -> ()

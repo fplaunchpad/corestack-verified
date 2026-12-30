@@ -34,10 +34,10 @@ def corners(q):
 def below(q, i, j): return [(4 * i + a, 4 * j + b) for b in range(4) for a in range(4)] if q['degree'] else [(i, j)]
 def stored(q, i, j): k, r, w, h = q['block']; return (j - r) * w + i - k if k <= i < k + w and r <= j < r + h else None
 def quantity(q, day, k):
-    """The mean of the cells by their weights. A cell of a whole degree is the mean of those of its 16 numbers that are there, each the mean over the images."""
+    """The mean of the cells by their weights. In each image a cell of a whole degree has the mean of those of its 16 numbers that are there, and then the images have theirs."""
     top = low = F(0)
     for (i, j), w in corners(q).items():
-        there = [mean([l[k][stored(q, *c)] for l in day if l[k][stored(q, *c)] is not None]) for c in below(q, i, j)]; v = mean([m for m in there if m is not None])
+        there = [mean([n for c in below(q, i, j) if (n := l[k][stored(q, *c)]) is not None]) for l in day]; v = mean([m for m in there if m is not None])
         if v is not None: top += w * v; low += w
         elif not q['leave']: return None
     return top / low / G if low else None

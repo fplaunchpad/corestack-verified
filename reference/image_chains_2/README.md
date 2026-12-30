@@ -84,14 +84,14 @@ A case of a question is a *slip*: a fault that changes its answer. `made_up.py` 
 
 | | Slip | Questions |
 |---|---|---|
-| `trees` | a scene rounded to millionths, or to the unit of the answer | 49, 44 |
-| | weather exactly 12 h before is too early, 12 h after is in time | 282, 238 |
-| | a weather image serves one scene only | 332 |
-| | the mean of a corner first and then over the images | 36 |
-| | a corner needs all its numbers, or a missing one is 0 | 168, 216 |
-| | the line for each image and then the mean | 53 |
+| `trees` | a scene rounded to millionths, or to the unit of the answer | 47, 36 |
+| | weather exactly 12 h before is too early, 12 h after is in time | 257, 267 |
+| | a weather image serves one scene only | 338 |
+| | the mean over the images for each number first, and then of a corner | 24 |
+| | a corner needs all its numbers, or a missing one is 0 | 167, 251 |
+| | the line for each image and then the mean | 38 |
 | | a feature of 64 bits | 54 |
-| | the mean over all scenes | 263 |
+| | the mean over all scenes | 296 |
 | `crop` | an index, a value of the line, or slope and offset in millionths | 94, 59, 167 |
 | | the series in millionths before the distance | 50 |
 | | distances of 64 bits | 37 |
@@ -115,15 +115,15 @@ A case of a question is a *slip*: a fault that changes its answer. `made_up.py` 
 | | Slip | Questions |
 |---|---|---|
 | `ends of trees` | a stored 65,535, or a stored 0, is missing | 1,299, 1,283 |
-| | the mean of each day first and then over the days | 410 |
+| | the mean of each day first and then over the days | 403 |
 | | `none` is not asked for the last quantity | 184 |
 | | a missing corner with the weight 0 counts | 131 |
 | | a corner with the weight 0 stands for the others, when they are missing | 66 |
-| | only the first number of a corner in the quantities 10 to 25, or in the last one | 873, 95 |
-| | a weather number of 0, 10^18 or -10^18 is missing | 980, 999, 1,061 |
-| | the last scene, weather image or tree is left out | 1,736, 944, 1,383 |
-| | one scene, or one weather image, for each day | 946, 1,018 |
-| | one of the quantities 10 to 25 is the one before | 95 to 315 |
+| | only the first number of a corner in the quantities 10 to 25, or in the last one | 871, 96 |
+| | a weather number of 0, 10^18 or -10^18 is missing | 970, 1,024, 1,057 |
+| | the last scene, weather image or tree is left out | 1,736, 957, 1,383 |
+| | one scene, or one weather image, for each day | 946, 1,014 |
+| | one of the quantities 10 to 25 is the one before | 104 to 317 |
 | `ends of crop` | a quality number of 65,535, or of 0, is missing | 980, 1,558 |
 | | a band of 0 or 10^16, an index of 0, 1 or -1 is missing | 517 to 1,209 |
 | | a MODIS value of 0, 10^9 or -10^9 is missing | 340, 172, 168 |

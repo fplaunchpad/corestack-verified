@@ -36,34 +36,42 @@ let rec (times_at @ total) (n : {n : t | 0Z <= n}) (v : {v : four list | many v 
   let l = times n v in times_def n v; layers_even_def l; many_none l; layer_said_def j l; if n = 0Z then () else begin many_step v (times (n - 1Z) v); times_at (n - 1Z) v (j - 1Z) end
 [@@decreases n]
 let (first_even @ total) (l : {l : four list list | layers_even l && many l = 1Z}) : {u : unit | many (layer_said 0Z l) = 17Z} = layers_even_def l; many_none l; layer_said_def 0Z l
-let rec (days_same @ total) (time : t) (n : {n : t | 0Z <= n}) (j : {j : t | 0Z <= j && j < n}) (k : t) (is_right : bool) (is_upper : bool) (l : {l : weather list | weathers_even 1Z l}) :
-    {u : unit | let m = with_copies n l in weathers_even n m && no_weather time m === no_weather time l && known_days time j k is_right is_upper m = known_days time 0Z k is_right is_upper l && total_days time j k is_right is_upper m = total_days time 0Z k is_right is_upper l} =
-  let m = with_copies n l in with_copies_def n l; weathers_even_def 1Z l; weathers_even_def n m; no_weather_def time m; no_weather_def time l; known_days_def time j k is_right is_upper m; known_days_def time 0Z k is_right is_upper l; total_days_def time j k is_right is_upper m;
-  total_days_def time 0Z k is_right is_upper l;
+let rec (copies_there @ total) (time : t) (n : {n : t | 0Z <= n}) (l : {l : weather list | weathers_even 1Z l}) : {u : unit | let m = with_copies n l in weathers_even n m && no_weather time m === no_weather time l} =
+  let m = with_copies n l in with_copies_def n l; weathers_even_def 1Z l; weathers_even_def n m; no_weather_def time m; no_weather_def time l;
+  match l with [] -> () | w :: r -> first_even w.layers; times_at n (layer_said 0Z w.layers) 0Z; copies_there time n r
+let (next_adds @ total) (n : t) (j : t) (a : t) : {u : unit | (n - j) * a = a + (n - (j + 1Z)) * a} = ()
+(* In an image with [n] copies as many numbers are there, and they add up to as many times the first one. *)
+let rec (number_same @ total) (n : t) (w : {w : weather | layers_even w.layers && many w.layers = 1Z}) (k : t) (is_right : bool) (is_upper : bool) (j : {j : t | 0Z <= j && j <= n}) :
+    {u : unit | let d = { w with layers = times n (layer_said 0Z w.layers) } in image_known k is_right is_upper d j n = (n - j) * number_there 0Z k is_right is_upper w && image_adds k is_right is_upper d j n = (n - j) * number_adds 0Z k is_right is_upper w} =
+  let v = layer_said 0Z w.layers in let d = { w with layers = times n v } in image_known_def k is_right is_upper d j n; image_adds_def k is_right is_upper d j n;
+  if n <= j then ()
+  else begin
+    first_even w.layers; times_at n v j; number_said_def j k is_right is_upper d; number_said_def 0Z k is_right is_upper w; number_there_def j k is_right is_upper d; number_there_def 0Z k is_right is_upper w; number_adds_def j k is_right is_upper d; number_adds_def 0Z k is_right is_upper w;
+    next_adds n j (number_there 0Z k is_right is_upper w); next_adds n j (number_adds 0Z k is_right is_upper w); number_same n w k is_right is_upper (j + 1Z) end
+[@@decreases n - j]
+let (step_told @ total) (n : t) (a : t) (e : t) (u : t) (f : {f : t | f = e * u}) : {ok : unit | (n * a) * u + n * f = (a + e) * (n * u)} =
+  let _ : {ok : unit | (a + e) * (n * u) = a * (n * u) + e * (n * u)} = () in let _ : {ok : unit | a * (n * u) = (n * a) * u && e * (n * u) = n * (e * u)} = () in ()
+let rec (told_same @ total) (time : t) (k : t) (is_right : bool) (is_upper : bool) (n : {n : t | 1Z <= n}) (l : {l : weather list | weathers_even 1Z l}) :
+    {u : unit | let a = images_told time k is_right is_upper n (with_copies n l) in let b = images_told time k is_right is_upper 1Z l in
+      members_known a = members_known b && 0Z <= members_known b && 0Z < unders a && unders b = 1Z && excess 0Z a = excess 0Z b * unders a} =
+  let m = with_copies n l in let a = images_told time k is_right is_upper n m in let b = images_told time k is_right is_upper 1Z l in with_copies_def n l; weathers_even_def 1Z l; images_told_def time k is_right is_upper n m; images_told_def time k is_right is_upper 1Z l;
+  members_known_def a; members_known_def b; unders_def a; unders_def b; excess_def 0Z a; excess_def 0Z b;
   match l with
   | [] -> ()
-  | w :: r -> first_even w.layers; let v = layer_said 0Z w.layers in times_at n v j; number_said_def j k is_right is_upper { w with layers = times n v }; number_said_def 0Z k is_right is_upper w; days_same time n j k is_right is_upper r
-let (next_adds @ total) (n : t) (j : t) (a : t) : {u : unit | (n - j) * a = a + (n - (j + 1Z)) * a} = ()
-let rec (members_same @ total) (c : {c : chain | weathers_even 1Z c.weathers}) (side : {side : t | 1Z <= side}) (time : t) (k : t) (is_right : bool) (is_upper : bool) (j : {j : t | 0Z <= j && j <= side * side}) :
-    {u : unit | let l = members (copied side c) time k is_right is_upper j (side * side) in let a = total_days time 0Z k is_right is_upper c.weathers in let m = known_days time 0Z k is_right is_upper c.weathers in
-      Order_laws.all_of m l && Order_laws.added l = (side * side - j) * a && members_known l = (if m = 0Z then 0Z else side * side - j)} =
-  let n = side * side in let d = copied side c in copied_def side c; let l = members d time k is_right is_upper j n in members_def d time k is_right is_upper j n; let m = known_days time 0Z k is_right is_upper c.weathers in Order_laws.all_of_def m l; Order_laws.added_def l; members_known_def l;
-  if j = n then () else begin days_same time n j k is_right is_upper c.weathers; Order_laws.known_none time 0Z k is_right is_upper c.weathers; next_adds n j (total_days time 0Z k is_right is_upper c.weathers); members_same c side time k is_right is_upper (j + 1Z) end
-[@@decreases side * side - j]
+  | w :: r -> told_same time k is_right is_upper n r; number_same n w k is_right is_upper 0Z; number_there_def 0Z k is_right is_upper w; number_adds_def 0Z k is_right is_upper w;
+    image_known_def k is_right is_upper w 0Z 1Z; image_known_def k is_right is_upper w 1Z 1Z; image_adds_def k is_right is_upper w 0Z 1Z; image_adds_def k is_right is_upper w 1Z 1Z;
+    let x = images_told time k is_right is_upper n (with_copies n r) in let y = images_told time k is_right is_upper 1Z r in step_told n (number_adds 0Z k is_right is_upper w) (excess 0Z y) (unders x) (excess 0Z x); up_product n (unders x)
 
 (* {1 The same fraction}  Two parts that weigh the same and have the same mean. *)
 
 let[@def] alike (p : part) (q : part) : bool = p.heavy = q.heavy && 0Z <= p.known && 0Z <= q.known && (if p.known = 0Z then q.known = 0Z else q.known <> 0Z) && p.adds * q.known = q.adds * p.known
 let[@def] rec all_alike (l : part list) (m : part list) : bool = match l, m with [], [] -> true | p :: r, q :: s -> alike p q && all_alike r s | _ -> false
-let (same_mean @ total) (e : t) (m : {m : t | 0Z < m}) (u : t) (n : t) (a : {a : t | e * m = u * (n * a)}) : {ok : unit | e * m = a * (n * u)} = let _ : {ok : unit | u * (n * a) = a * (n * u)} = () in ()
 let (corner_same @ total) (c : {c : chain | c.side = 1Z && weathers_even 1Z c.weathers}) (side : {side : t | 1Z <= side}) (time : t) (k : t) (is_right : bool) (is_upper : bool) :
     {u : unit | alike (corner (copied side c) time k is_right is_upper) (corner c time k is_right is_upper)} =
   let n = side * side in let d = copied side c in copied_def side c; let p = corner d time k is_right is_upper in let q = corner c time k is_right is_upper in corner_def d time k is_right is_upper; corner_def c time k is_right is_upper; alike_def p q;
-  let a = total_days time 0Z k is_right is_upper c.weathers in let m = known_days time 0Z k is_right is_upper c.weathers in Order_laws.known_none time 0Z k is_right is_upper c.weathers;
-  let one = members c time k is_right is_upper 0Z 1Z in members_def c time k is_right is_upper 0Z 1Z; members_def c time k is_right is_upper 1Z 1Z; excess_def 0Z one; excess_def 0Z []; unders_def one; unders_def []; members_known_def one; members_known_def [];
-  let _ : {ok : unit | 1Z <= n} = up_product side side in
-  members_same c side time k is_right is_upper 0Z; let l = members d time k is_right is_upper 0Z n in let e = excess 0Z l in let u = unders l in
-  if m = 0Z then () else begin Order_laws.even_mean m l; Order_laws.unders_up m l; up_product n u; same_mean e m u n a end
+  let _ : {ok : unit | 1Z <= n} = up_product side side in told_same time k is_right is_upper n c.weathers;
+  let l = images_told time k is_right is_upper n d.weathers in let m = images_told time k is_right is_upper 1Z c.weathers in let u = unders l in let f = members_known m in let e = ghost_ (excess 0Z m) in
+  (if f = 0Z then () else up_product f u); let _ : {ok : unit | (e * u) * f = e * (f * u)} = () in ()
 let (four_same @ total) (c : {c : chain | c.side = 1Z && weathers_even 1Z c.weathers}) (side : {side : t | 1Z <= side}) (time : t) (k : t) : {u : unit | all_alike (four_corners (copied side c) time k) (four_corners c time k)} =
   let d = copied side c in four_corners_def d time k; four_corners_def c time k; corner_same c side time k false false; corner_same c side time k true false; corner_same c side time k false true; corner_same c side time k true true;
   let p = corner d time k in let q = corner c time k in all_alike_def [ p false false; p true false; p false true; p true true ] [ q false false; q true false; q false true; q true true ]; all_alike_def [ p true false; p false true; p true true ] [ q true false; q false true; q true true ];
@@ -114,7 +122,7 @@ let rec (trees_same @ total) (c : {c : chain | c.side = 1Z && weathers_even 1Z c
   trees_add_def (copied side c) s l; trees_add_def c s l; match l with [] -> () | v :: r -> leaves_same c side s v.nodes (Plain_range.amount_of v.nodes); trees_same c side s r
 let (value_same @ total) (c : {c : chain | c.side = 1Z && Scene_laws.is_well c}) (side : {side : t | 1Z <= side}) (trees : {l : tree list | Range_spec.trees_in l}) (s : {s : scene | Feature_laws.is_stored (seen_at c s)}) :
     {u : unit | Scene_spec.value_of (copied side c) trees s === Scene_spec.value_of c trees s} =
-  let d = copied side c in copied_def side c; Scene_laws.is_well_def c; Scene_laws.is_well_def d; let _ : {ok : unit | 1Z <= side * side} = up_product side side in days_same s.at (side * side) 0Z 0Z false false c.weathers; seen_at_def d s; seen_at_def c s;
+  let d = copied side c in copied_def side c; Scene_laws.is_well_def c; Scene_laws.is_well_def d; let _ : {ok : unit | 1Z <= side * side} = up_product side side in copies_there s.at (side * side) c.weathers; seen_at_def d s; seen_at_def c s;
   Scene_laws.value_is c trees s; Scene_laws.value_is d trees s; has_value_def c s; has_value_def d s; missing_same c side s.at 17Z; trees_same c side s trees
 let rec (values_same @ total) (c : {c : chain | c.side = 1Z && Scene_laws.is_well c}) (side : {side : t | 1Z <= side}) (trees : {l : tree list | Range_spec.trees_in l}) (l : {l : scene list | Range_spec.scenes_in (Means_spec.pixels_of c l)}) :
     {u : unit | Means_spec.all_valued (copied side c) trees l === Means_spec.all_valued c trees l} =
@@ -137,8 +145,41 @@ let rec (timed_same @ total) (n : t) (last : t) (l : weather list) : {u : unit |
 let rec (pixels_same @ total) (c : chain) (side : t) (l : scene list) : {u : unit | Means_spec.pixels_of (copied side c) l === Means_spec.pixels_of c l} =
   copied_def side c; Means_spec.pixels_of_def c l; Means_spec.pixels_of_def (copied side c) l; match l with [] -> () | s :: r -> Scene_spec.pixel_of_def c s; Scene_spec.pixel_of_def (copied side c) s; pixels_same c side r
 let (copies @ total) (c : {c : chain | c.side = 1Z && has_room c}) (side : {side : t | 1Z <= side && side <= 4Z}) : {u : unit | has_room (copied side c) && Question_spec.answer (copied side c) === Question_spec.answer c} =
-  let d = copied side c in copied_def side c; let n = side * side in let _ : {ok : unit | 1Z <= n} = up_product side side in has_room_def c; has_room_def d; days_same 0Z n 0Z 0Z false false c.weathers; let trees = Sheet_spec.trees_of c.stored in
+  let d = copied side c in copied_def side c; let n = side * side in let _ : {ok : unit | 1Z <= n} = up_product side side in has_room_def c; has_room_def d; copies_there 0Z n c.weathers; let trees = Sheet_spec.trees_of c.stored in
   Question_spec.answer_def c; Question_spec.answer_def d; Question_spec.window_line_def c; Question_spec.window_line_def d; Means_spec.refusal_def c trees; Means_spec.refusal_def d trees; range_same n c.weathers; timed_same n (-1Z) c.weathers; pixels_same c side c.scenes;
   Range_spec.in__def 1Z c.side 4Z; Range_spec.in__def 1Z side 4Z;
   if Means_spec.refusal c trees <> 0Z then ()
   else begin Means_laws.good_is c trees; Means_laws.is_good_def c trees; values_same c side trees c.scenes; match Window_spec.windows_reply (Question_spec.window_line c) with _ :: _ :: days -> figures_same c side (many trees) (Means_spec.all_valued c trees c.scenes) days | _ -> () end
+
+(* {1 The value of a scene, in numbers}  Which images count, what an image adds to a corner, and which way a scene goes at a split. *)
+
+(* An image is of the day of a scene from 12 hours before it on, and up to and without 12 hours after it. *)
+let (of_the_day @ total) (time : t) (taken : t) : {u : unit | in_day time taken === (time - 43_200_000Z <= taken && taken < time + 43_200_000Z)} = in_day_def time taken; Plain_range.off_def (-43_200_000Z) (taken - time) 43_199_999Z
+(* A corner is a / b, with a the first and b the second number below. An image of the day that has [m] numbers of the corner, which add up to [s], makes [e] / [u], the sum of the means of
+   the images behind it, to e / u + s / m, and is one image more. Each other image changes nothing. *)
+let (image_counts @ total) (c : {c : chain | match c.weathers with [] -> false | _ :: _ -> true}) (time : t) (k : t) (is_right : bool) (is_upper : bool) :
+    {ok : unit | match c.weathers with
+      | [] -> true
+      | w :: r -> let n = c.side * c.side in let l = images_told time k is_right is_upper n r in let e = excess 0Z l in let u = unders l in let f = members_known l in
+        let s = image_adds k is_right is_upper w 0Z n in let m = image_known k is_right is_upper w 0Z n in let p = corner c time k is_right is_upper in
+        if time - 43_200_000Z <= w.given_at && w.given_at < time + 43_200_000Z && m <> 0Z then p.adds = s * u + m * e && p.known = (f + 1Z) * (m * u) else p.adds = e && p.known = f * u} =
+  match c.weathers with
+  | [] -> ()
+  | w :: r -> let n = c.side * c.side in let l = images_told time k is_right is_upper n c.weathers in corner_def c time k is_right is_upper; images_told_def time k is_right is_upper n c.weathers; excess_def 0Z l; unders_def l; members_known_def l; of_the_day time w.given_at
+(* The scene goes on to the node for above the limit exactly when the feature is above it, in billionths. Two bands u and v have (u - v) / (u + v), or 0 when both are 0.
+   Feature 0 is above the limit x when s = 2 B5 + 1 - 2 x is above 0 and its square above (2 B5 - 1)^2 + 8 B4. *)
+let (features_say @ total) (c : chain) (s : {s : scene | Feature_laws.is_stored (seen_at c s)}) (limit : t) :
+    {ok : unit | let b (v : t option) : t = (match v with Some v -> v | None -> 0Z) in let two (u : t) (v : t) : bool = if u + v = 0Z then limit < 0Z else limit * (u + v) < (u - v) * 1_000_000_000Z in let is (n : t) = above c s n limit in
+      let b1 = b s.n1 in let b2 = b s.n2 in let b3 = b s.n3 in let b4 = b s.n4 in let b5 = b s.n5 in let b6 = b s.n6 in let b7 = b s.n7 in
+      let s0 = 1_000_000_000Z * (2Z * b5 + 1Z) - 2Z * limit in is 0Z === (0Z < s0 && 1_000_000_000_000_000_000Z * ((2Z * b5 - 1Z) * (2Z * b5 - 1Z) + 8Z * b4) < s0 * s0) &&
+      is 1Z === two b5 b6 && is 2Z === two b5 b4 && is 3Z === two b3 b5 && is 4Z === (limit * (2Z * (b5 + b4) + 1Z) < 3Z * (b5 - b4) * 1_000_000_000Z) && is 5Z === two b6 b5 && is 6Z === two b5 b7
+      && is 7Z === (limit * 1_016Z < (356Z * b1 + 130Z * b2 + 373Z * b3 + 85Z * b4 + 72Z * b5 - 18Z) * 1_000_000_000Z) && is 8Z === (limit < (341_802Z * b s.n8 + 14_900_000_000Z) * 10Z)} =
+  let q = no_images c s in let p = seen_at c s in seen_at_def c s; Feature_laws.is_stored_def p;
+  let one (n : t) : {u : unit | above c s n limit === (if 9Z <= n then 0Z < excess limit (four_corners c s.at (n - 9Z)) else is_above q p n limit)} = above_def c s n limit in
+  let pair (u : t) (v : t) : {ok : unit | apart_above u v limit === (if u = 0Z && v = 0Z then limit < 0Z else limit * (u + v) < (u - v) * 1_000_000_000Z)} = apart_above_def u v limit in
+  band_def s.n1; band_def s.n2; band_def s.n3; band_def s.n4; band_def s.n5; band_def s.n6; band_def s.n7; band_def s.n8;
+  let b3 = band s.n3 in let b4 = band s.n4 in let b5 = band s.n5 in let b6 = band s.n6 in let b7 = band s.n7 in pair b5 b6; pair b5 b4; pair b3 b5; pair b6 b5; pair b5 b7;
+  let up (v : t option) : {u : unit | Range_spec.stored_in v === (match v with None -> true | Some v -> 0Z <= v && v <= 65_535Z)} = Range_spec.stored_in_def v; Range_spec.in_or_missing_def 0Z v 65_535Z; (match v with None -> () | Some v -> Range_spec.in__def 0Z v 65_535Z) in up s.n3; up s.n4; up s.n5; up s.n6; up s.n7;
+  (let n = 1_000_000_000Z * (2Z * b5 + 1Z) in let s0 = n - 2Z * limit in let _ : {ok : unit | s0 * s0 = n * n - 4Z * (n * limit) + 4Z * (limit * limit)} = () in
+   let _ : {ok : unit | n * n = 1_000_000_000_000_000_000Z * ((2Z * b5 - 1Z) * (2Z * b5 - 1Z)) + 8_000_000_000_000_000_000Z * b5} = () in root_above_def b4 b5 limit);
+  one 0Z; is_above_def q p 0Z limit; one 1Z; is_above_def q p 1Z limit; one 2Z; is_above_def q p 2Z limit; one 3Z; is_above_def q p 3Z limit; one 4Z; is_above_def q p 4Z limit; one 5Z; is_above_def q p 5Z limit; one 6Z; is_above_def q p 6Z limit; one 7Z; is_above_def q p 7Z limit; one 8Z; is_above_def q p 8Z limit

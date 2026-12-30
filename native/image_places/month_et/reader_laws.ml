@@ -194,32 +194,34 @@ let rec (image_blind @ total) (p : bool) (q : bool) (a : Forest_spec.held_four l
   | _ -> ()
 let rec (layer_blind @ total) (p : bool) (q : bool) (j : t) (l : four list list) : {u : unit | Scene_spec.layer_in j (blind_layers p q l) === blind_layer p q (Scene_spec.layer_in j l)} =
   blind_layers_def p q l; Scene_spec.layer_in_def j l; Scene_spec.layer_in_def j (blind_layers p q l); blind_layer_def p q []; match l with [] -> () | _ :: r -> if j <= 0Z then () else layer_blind p q (j - 1Z) r
-let rec (over_blind @ total) (p : bool) (q : bool) (time : t) (j : t) (l : Chain_spec.weather list) (a : Forest_spec.held_four list) (b : {b : Forest_spec.held_four list | same_day p q a b}) :
-    {u : unit | same_day p q (Forest_spec.day_over time (Scene_spec.layer_of j (blind_weathers p q l)) a) (Forest_spec.day_over time (Scene_spec.layer_of j l) b)
-      && Forest_spec.has_day time (Scene_spec.layer_of j (blind_weathers p q l)) === Forest_spec.has_day time (Scene_spec.layer_of j l)} =
-  let m = blind_weathers p q l in blind_weathers_def p q l; Scene_spec.layer_of_def j l; Scene_spec.layer_of_def j m; let x = Scene_spec.layer_of j m in let y = Scene_spec.layer_of j l in
-  Forest_spec.day_over_def time x a; Forest_spec.day_over_def time y b; Forest_spec.has_day_def time x; Forest_spec.has_day_def time y;
+let rec (over_blind @ total) (p : bool) (q : bool) (w : Chain_spec.weather) (j : t) (n : t) (a : Forest_spec.held_four list) (b : {b : Forest_spec.held_four list | same_day p q a b}) :
+    {u : unit | let d = { w with Chain_spec.layers = blind_layers p q w.Chain_spec.layers } in let time = w.Chain_spec.given_at in
+      same_day p q (Forest_spec.day_over time (Scene_spec.layers_from d j n) a) (Forest_spec.day_over time (Scene_spec.layers_from w j n) b)} =
+  let d = { w with Chain_spec.layers = blind_layers p q w.Chain_spec.layers } in let time = w.Chain_spec.given_at in Scene_spec.layers_from_def d j n; Scene_spec.layers_from_def w j n;
+  Forest_spec.day_over_def time (Scene_spec.layers_from d j n) a; Forest_spec.day_over_def time (Scene_spec.layers_from w j n) b;
+  if n <= j then ()
+  else begin
+    let v = Scene_spec.layer_in j w.Chain_spec.layers in layer_blind p q j w.Chain_spec.layers; let i = { taken = time; quantities = v } in let k = { taken = time; quantities = blind_layer p q v } in
+    Forest_spec.is_of_day_def time i; Forest_spec.is_of_day_def time k; image_blind p q a b v; over_blind p q w (j + 1Z) n (Forest_spec.with_image a (blind_layer p q v)) (Forest_spec.with_image b v) end
+[@@decreases if n <= j then 0Z else n - j]
+let rec (added_blind @ total) (p : bool) (q : bool) (x : Scene_spec.four_lines list) (y : {y : Scene_spec.four_lines list | same_lines p q x y}) (a : Forest_spec.held_four list) (b : {b : Forest_spec.held_four list | same_day p q a b}) :
+    {u : unit | same_lines p q (Scene_spec.with_sums x a) (Scene_spec.with_sums y b)} =
+  same_lines_def p q x y; same_day_def p q a b; Scene_spec.with_sums_def x a; Scene_spec.with_sums_def y b; same_lines_def p q (Scene_spec.with_sums x a) (Scene_spec.with_sums y b);
+  match x, y, a, b with
+  | f :: v, g :: w, h :: c, k :: d ->
+    lines_told f g; four_told h k; added_blind p q v w c d; (match Scene_spec.with_sums x a, Scene_spec.with_sums y b with f :: _, g :: _ -> lines_told f g | _ -> ())
+  | _ -> ()
+let rec (images_blind @ total) (p : bool) (q : bool) (time : t) (n : t) (l : Chain_spec.weather list) (x : Scene_spec.four_lines list) (y : {y : Scene_spec.four_lines list | same_lines p q x y}) :
+    {u : unit | let m = blind_weathers p q l in same_lines p q (Scene_spec.over_images time n m x) (Scene_spec.over_images time n l y) && Scene_spec.has_images time m === Scene_spec.has_images time l} =
+  let m = blind_weathers p q l in blind_weathers_def p q l; Scene_spec.over_images_def time n m x; Scene_spec.over_images_def time n l y; Scene_spec.has_images_def time m; Scene_spec.has_images_def time l;
   match l with
   | [] -> ()
   | w :: r ->
-    let v = Scene_spec.layer_in j w.Chain_spec.layers in layer_blind p q j w.Chain_spec.layers; let i = { taken = w.Chain_spec.given_at; quantities = v } in let k = { taken = w.Chain_spec.given_at; quantities = blind_layer p q v } in
-    Forest_spec.is_of_day_def time i; Forest_spec.is_of_day_def time k; image_blind p q a b v;
-    if Forest_spec.is_of_day time i then over_blind p q time j r (Forest_spec.with_image a (blind_layer p q v)) (Forest_spec.with_image b v) else over_blind p q time j r a b
-let rec (added_blind @ total) (p : bool) (q : bool) (x : Scene_spec.four_lines list) (y : {y : Scene_spec.four_lines list | same_lines p q x y}) (a : Forest_spec.held_four list) (b : {b : Forest_spec.held_four list | same_day p q a b}) :
-    {u : unit | same_lines p q (Scene_spec.with_layer x a) (Scene_spec.with_layer y b)} =
-  same_lines_def p q x y; same_day_def p q a b; Scene_spec.with_layer_def x a; Scene_spec.with_layer_def y b; same_lines_def p q (Scene_spec.with_layer x a) (Scene_spec.with_layer y b);
-  match x, y, a, b with
-  | f :: v, g :: w, h :: c, k :: d ->
-    lines_told f g; four_told h k; added_blind p q v w c d; (match Scene_spec.with_layer x a, Scene_spec.with_layer y b with f :: _, g :: _ -> lines_told f g | _ -> ())
-  | _ -> ()
-let rec (layers_blind @ total) (p : bool) (q : bool) (time : t) (l : Chain_spec.weather list) (j : t) (n : t) (x : Scene_spec.four_lines list) (y : {y : Scene_spec.four_lines list | same_lines p q x y}) :
-    {u : unit | same_lines p q (Scene_spec.over_layers time (blind_weathers p q l) j n x) (Scene_spec.over_layers time l j n y)} =
-  let m = blind_weathers p q l in Scene_spec.over_layers_def time m j n x; Scene_spec.over_layers_def time l j n y;
-  if n <= 0Z then ()
-  else begin
-    let z = Forest_spec.nothings 17Z in day_itself p q z; over_blind p q time j l z z; let a = Forest_spec.day_over time (Scene_spec.layer_of j m) z in let b = Forest_spec.day_over time (Scene_spec.layer_of j l) z in
-    added_blind p q x y a b; layers_blind p q time l (j + 1Z) (n - 1Z) (Scene_spec.with_layer x a) (Scene_spec.with_layer y b) end
-[@@decreases if n <= 0Z then 0Z else n]
+    let d = { w with Chain_spec.layers = blind_layers p q w.Chain_spec.layers } in Scene_spec.is_of_scene_def time w; Scene_spec.is_of_scene_def time d;
+    if Scene_spec.is_of_scene time w then begin
+      let z = Forest_spec.nothings 17Z in day_itself p q z; over_blind p q w 0Z n z z; Scene_spec.image_sums_def w n; Scene_spec.image_sums_def d n; let a = Scene_spec.image_sums d n in let b = Scene_spec.image_sums w n in
+      added_blind p q x y a b; images_blind p q time n r (Scene_spec.with_sums x a) (Scene_spec.with_sums y b) end
+    else images_blind p q time n r x y
 let rec (corners_blind @ total) (p : bool) (q : bool) (x : Scene_spec.four_lines list) (y : {y : Scene_spec.four_lines list | same_lines p q x y}) : {u : unit | same_day p q (Scene_spec.corners_of x) (Scene_spec.corners_of y)} =
   same_lines_def p q x y; Scene_spec.corners_of_def x; Scene_spec.corners_of_def y; same_day_def p q (Scene_spec.corners_of x) (Scene_spec.corners_of y); match x, y with
   | f :: v, g :: w -> lines_told f g; corners_blind p q v w; (match Scene_spec.corners_of x, Scene_spec.corners_of y with h :: _, k :: _ -> four_told h k | _ -> ())
@@ -237,8 +239,8 @@ let rec (quantities_blind @ total) (leave : bool) (w : Forest_spec.weights) (p :
 let (value_blind @ total) (m : Chain_spec.chain) (p : {p : bool | not p || m.Chain_spec.to_right = 0Z}) (q : {q : bool | not q || m.Chain_spec.upward = 1_000_000_000Z}) (trees : tree list) (s : Chain_spec.scene) :
     {u : unit | Scene_spec.value_of { m with Chain_spec.weathers = blind_weathers p q m.Chain_spec.weathers } trees s === Scene_spec.value_of m trees s} =
   let l = m.Chain_spec.weathers in let n = { m with Chain_spec.weathers = blind_weathers p q l } in let time = s.Chain_spec.at in Scene_spec.value_of_def m trees s; Scene_spec.value_of_def n trees s; Scene_spec.pixel_of_def m s; Scene_spec.pixel_of_def n s;
-  let z = Forest_spec.nothings 17Z in day_itself p q z; over_blind p q time 0Z l z z; let x = Scene_spec.starts 17Z in lines_itself p q x; let k = m.Chain_spec.side * m.Chain_spec.side in layers_blind p q time l 0Z k x x;
-  Scene_spec.corners_def m time; Scene_spec.corners_def n time; corners_blind p q (Scene_spec.over_layers time (blind_weathers p q l) 0Z k x) (Scene_spec.over_layers time l 0Z k x);
+  let x = Scene_spec.starts 17Z in lines_itself p q x; let k = m.Chain_spec.side * m.Chain_spec.side in images_blind p q time k l x x;
+  Scene_spec.corners_def m time; Scene_spec.corners_def n time; corners_blind p q (Scene_spec.over_images time k (blind_weathers p q l) x) (Scene_spec.over_images time k l x);
   let w = Forest_spec.weights_of (Scene_spec.square ()) m.Chain_spec.to_right m.Chain_spec.upward in Scene_spec.square_def (); Forest_spec.weights_of_def (Scene_spec.square ()) m.Chain_spec.to_right m.Chain_spec.upward;
   quantities_blind m.Chain_spec.leave w p q (Scene_spec.corners n time) (Scene_spec.corners m time)
 (* Two questions that differ only in the numbers of cells with the weight 0 give a scene the same value. *)
