@@ -2,7 +2,7 @@ glue works_spec work jobs holding homes_of year_in settled settle settle_all is_
 new works_spec lowest times count with_fate unplaced kinds_sum years_sum
 again works_spec fate column
 glue asked_form question said put_signs put_text put_works asked is_text are_texts is_said
-glue reading signs_read signs_read_back text_read text_read_back work_read work_read_back works_read works_read_back question_read question_in line_is_asked question_back
+glue reading signs_read signs_read_back text_read text_read_back work_read work_read_back works_read works_read_back question_in line_is_asked question_back
 glue question_spec refusal answer answered reply
 quick tally tree look add added
 glue works_code quick_holding quick_settle quick_settle_all quick_works
@@ -18,3 +18,16 @@ glue rule_plain refused_as why_refused figures_right right_for right
 glue rule_laws size_up alone_is question_right line_right reply_is_right one_answer never_empty
 again step_laws year_of_table same_fate
 new sum_laws five_add_up reach kinds_split in_years years_split no_sum no_sums kind_range total_is five_told
+glue asked_form put_rows put_map
+glue reading rows_read rows_read_back map_read map_read_back pond_read jobs_read
+glue body_spec pond zone_ring zone_part zone_land shape_ring shape_part shape_land scaled scales_of field whole_cm2 asked_body found_out body_answer pixels all_long is_even row_fits rows_fit map_fits body_refusal
+quick body_code whole_part whole_up areas quick_areas
+glue body_code quick_body
+again body_plain corners_in corners_in_part all_corners is_beyond one_beyond some_beyond middle has_scales whole_root are_scales is_map
+glue body_plain with_margin body_told body_words_bad long all_pixels is_ragged body_too_much value_far some_value_far map_far body_out_of_range no_centre
+glue body_laws corner_same ring_same part_same land_same middle_is scaled_is size_told field_right same_margin row_alike rows_alike map_is good_word body_is long_is pixels_are ragged_is row_far_is rows_far_is map_far_is body_refusal_is
+again body_laws box_and part_box_is land_box_is at has within all_within sides is_box boxed none_from none_beyond one_there some_there narrow_is shrink_large one_root billion_times above_none scales_are
+new answer_plain behind value_at row_of row in_row totals_of
+glue answer_plain width is_there count_said total_said low_said totals works_said both with_works with_unknown with_areas with_line swapped sum_of
+new answer_laws behind_both kinds_at year_past years_at count_at years_past ends_at known many_up one_row row_told rows_past low_is count_both reach_both fate_both sums known_for known_is lines_with works_with count_with kinds_with years_with others_stay moved unknown_moves reach_all times_all rises all_known rises_is none_below one_of times_first no_times long times_are known_more holding_known homes_long reach_one reach_none reached totals_told totals_are count_turned fate_turned kinds_turned years_turned areas_turned order_is_free
+glue answer_laws regions_of all_settled is_fine fine_is figures sixth six chained settled_both settle_alike all_alike settled_with origin turned settled_turned can_be_said reply_is texts_both texts_swapped said_is free_in_all

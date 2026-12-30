@@ -1,5 +1,6 @@
 """Large questions, and the ends of the ranges of the lengths: long_lines.py FOLDER [all]. The answers are worked out from the words where numbers stand behind the
-question, and else are those of model.py. It prints the time and the memory of each. With `all` larger ones follow, which need 5 GB and some minutes."""
+question, and else are those of model.py. It prints the time and the memory of each. With `all` three more follow, two of them with
+10,000,000 regions, which need 4 GB each and a minute."""
 import os, pathlib, random, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import examples as e
@@ -22,6 +23,13 @@ def main(all_):
         for shared in (0, 1): one(f'200 regions, 2,000 works, {first} to {last}, shared {shared}', e.ask(grid(200), works(2000), first, last, 1, shared, 10))
     one('100,000 regions without a part', e.ask([(i + 1, []) for i in range(10 ** 5)], [((0, 0), '2019-1-1', 'Plantation')], 2019, 2019), 0, 10 ** 5, *(v for i in range(10 ** 5) for v in (i + 1, *[0] * 9, 1)), 0, 0, 0, 1, 0, 0)
     one('one region in 2,000 lines', e.ask([(5, e.rect(0, 0, 1, 1))] * 2000, [((D // 2, D // 2), '2019-1-1', 'Plantation')] * 1000, 2019, 2019), 0, 1, 5, 0, 0, 0, 1000, 0, 0, 0, 0, 1000, 0, 0, 0, 0, 0, 1000, 0)
+    # Section 5. Pixels of a ten thousandth of a degree, and a body whose sides are sides of pixels, so that it takes just those within.
+    s = D // 10 ** 4; at = lambda n, rows, cols, v: [78 * D - cols // 2 * s, 27 * D // 2 + rows // 2 * s, s, s, rows, *(x for r in range(rows) for x in (cols, *(v(r, c) for c in range(cols))))]; body = lambda n: [[[(78 * D + x * n * s, 27 * D // 2 + y * n * s) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]]]
+    end = lambda square, margin: (e.cm2(square), margin, 78 * 10 ** 9, 135 * 10 ** 8, e.KX, e.KY)
+    one('two maps of 1,000,000 pixels', e.pond(body(100), at(1, 1000, 1000, lambda r, c: 9 if (r, c) in ((399, 500), (400, 399), (600, 599)) else 8 if (r, c) == (400, 400) else 1), at(1, 1000, 1000, lambda r, c: M), 0), 0, 8, 40_000, 40_000, M, 40_000, 0, *end('0.0004', 0))
+    stairs = [(78 * D - s * 5000 // 2 + s * (i // 2 + i % 2), 27 * D // 2 + s * (i // 2 - 2500)) for i in range(10_000)]; stairs = [[stairs + [(78 * D + s * 2500, 27 * D // 2 + s * 2500), (78 * D - s * 2500, 27 * D // 2 + s * 2500)]]]; m = e.model.centred(stairs)
+    one('stairs of 10,000 corners', e.pond(stairs, small=0), 0, M, 0, 0, M, 0, 0, e.cm2(e.F(5000 * 5001 // 2, 10 ** 8), *m[2:]), 0, *m)
+    many = [[[(78 * D + (2 * c - 50 + x) * s, 27 * D // 2 + (2 * r - 50 + y) * s) for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))]] for r in range(50) for c in range(50)]; one('2,500 squares, each on a pixel', e.pond(many, at(1, 100, 100, lambda r, c: 5 if r % 2 and not c % 2 else 7), grow=0), 0, 5, 2500, 2500, M, 0, 0, e.cm2('0.000025', *e.model.scales(135 * 10 ** 8 - 50_000)), 0, 78 * 10 ** 9 - 50_000, 135 * 10 ** 8 - 50_000, *e.model.scales(135 * 10 ** 8 - 50_000))
     if all_:
         one('200 regions, 300,000 works in one place', e.ask(grid(200), [((D // 2, D // 2), '2019-1-1', 'Plantation')] * 300_000, 2019, 2019), 0, 180, *(v for i in range(180) for v in (i + 1, 0, 0, 0, 300_000 * (i == 0), 0, 0, 0, 0, 300_000 * (i == 0), int(i > 0))), 0, 0, 0, 0, 300_000, 0)
         for n in (10 ** 7, 10 ** 7 + 1): one(f'{n:,} lines of one region without a part', e.ask([(1, [])] * n, [], 2019, 2019), *([0, 1, 1, *[0] * 9, 1, *[0] * 6] if n == 10 ** 7 else [e.SIZE]))

@@ -14,8 +14,26 @@ def kinds():
         return e.ask(l, w, 2018, 2021, unknown, shared, r.randint(0, 7))
     for u in (0, 1, 2):
         for s in (0, 1): yield f'unknown {u}, shared {s}', [one(u, s) for _ in range(16)]
+def ponds():
+    r = random.Random(5); g = lambda: [78 * D - r.randint(3, 5) * 10 ** 11, 27 * D // 2 + r.randint(3, 5) * 10 ** 11, *(r.randint(25, 35) * 10 ** 10 for _ in range(2)), 3, *(x for _ in range(3) for x in (3, *(r.choice((M, *range(9))) if k else r.randint(1, 9) for k in range(3))))]
+    def one(touched):
+        """Two parts, the first with a hole. `small` is near the area."""
+        j = lambda v: v + r.randint(-9, 9) * 10 ** 9; o = [[[(78 * D + j(x), 27 * D // 2 + j(y)) for x, y in ((-3 * 10 ** 11, -3 * 10 ** 11), (3 * 10 ** 11, -3 * 10 ** 11), (3 * 10 ** 11, 3 * 10 ** 11), (-3 * 10 ** 11, 3 * 10 ** 11))], [(78 * D + j(x), 27 * D // 2 + j(y)) for x, y in ((-2 * 10 ** 11, -2 * 10 ** 11), (2 * 10 ** 11, -2 * 10 ** 11), (0, 2 * 10 ** 11))]], [[(78 * D + j(x), 27 * D // 2 + j(y)) for x, y in ((4 * 10 ** 11, 0), (5 * 10 ** 11, 0), (5 * 10 ** 11, 2 * 10 ** 11))]]]
+        q = [5, 15_000, 0, touched, *e.put(o), *g(), *g()]; area = e.model.shape_chains(q)[7]; return [*q[:2], area + r.randint(0, 1), *q[3:]]
+    for t in (0, 1): yield f'section 5, touched {t}', [one(t) for _ in range(6)]
+def pond_counts(q):
+    """The first word, and the counts of the outline and of the maps."""
+    w = [0, 4]; i = 5
+    for _ in range(q[4]):
+        w.append(i); k = q[i]; i += 1
+        for _ in range(k): w.append(i); i += 1 + 2 * q[i]
+    for _ in range(2):
+        i += 4; w.append(i); k = q[i]; i += 1
+        for _ in range(k): w.append(i); i += 1 + q[i]
+    return w
 def counts(q):
     """The places of the counts, and of a mark for a text: another count makes no question, or one of another layout."""
+    if q[0] == 5: return pond_counts(q)
     w = [0, 6]; i = 7
     for _ in range(q[6]):
         w.append(i + 1); n = q[i + 1]; i += 2
@@ -30,12 +48,13 @@ def counts(q):
 def changed(base):
     for i, v in enumerate(base):
         if v is M: continue
-        for x in dict.fromkeys([v + k * D for k in (2, -2, 5, -5, 10, -10, 20, -20)] if abs(v) > D // 4 else [v + 1, v - 1, 0, 1, 2, 3, 9, 48, 50, 57, 5 * D, 15 * D, -5 * D]):
+        far = [v + k * s for k in (1, -1, 3, -3) for s in (10 ** 9, 10 ** 11, 3 * 10 ** 11)] if base[0] == 5 and abs(v) > 10 ** 9 else []
+        for x in dict.fromkeys(far + [v + k * D for k in (2, -2, 5, -5, 10, -10, 20, -20)] if abs(v) > D // 4 else [v + 1, v - 1, 0, 1, 2, 3, 9, 48, 50, 57, 5 * D, 15 * D, -5 * D]):
             if x != v: yield i, base[:i] + [x] + base[i + 1:]
 def check(folder):
     bad = count = 0
     with tempfile.TemporaryDirectory(prefix='chains-') as t:
-        for name, bases in kinds():
+        for name, bases in [*kinds(), *ponds()]:
             size = len(bases[0]); other = set(); still = set(counts(bases[0]))
             if name.startswith('unknown 2'): still |= {i - k for i, v in enumerate(bases[0]) if v is M for k in (11, 10)}  # a work without a kind is left out, wherever it is
             for base in bases:

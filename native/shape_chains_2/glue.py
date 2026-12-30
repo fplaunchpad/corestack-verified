@@ -9,11 +9,11 @@ Which kind a function has is a judgement, made by hand. Lines are those without 
 not listed, is listed twice, or is not there."""
 import pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent; KINDS = ('new', 'again', 'quick', 'glue'); SIDES = ('definition', 'second statement', 'laws', 'code')
-def side(m): return 'code' if m in ('index', 'tally', 'works_code') else 'laws' if m.endswith('_laws') else 'second statement' if m.endswith('_plain') else 'definition'
+def side(m): return 'code' if m in ('index', 'tally', 'works_code', 'body_code') else 'laws' if m.endswith('_laws') else 'second statement' if m.endswith('_plain') else 'definition'
 def functions(m):
     t = re.sub(r'\(\*.*?\*\)', '', (D / f'{m}.ml').read_text(), flags=re.S)
     for x in re.split(r'\n(?=let|type|open)', '\n' + t):
-        n = sum(bool(l.strip()) for l in x.split('\n')); h = re.match(r'\s*(?:let(?:\[@def\])?(?: rec)?|type(?: .\w+)?)\s+\(?(\w+)', x)
+        n = sum(bool(l.strip()) for l in x.split('\n')); h = re.match(r'\s*(?:let(?:\[@def[^\]]*\])?(?: rec)?|type(?: .\w+)?)\s+\(?(\w+)', x)
         if n and h: yield h[1], n
         elif n and not x.strip().startswith('open'): sys.exit(f'{m}: no function: {x[:60]}')
 def count():
