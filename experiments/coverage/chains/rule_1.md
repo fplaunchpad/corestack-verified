@@ -24,6 +24,10 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Cells** are those of T1 section 2: a value and a reason, 1 no layer, 2 no line, 3 differ, 4 blank, 5 no answer. `M` is a mark and no number. A figure of a step that is missing is a missing cell of the next step, with its reason. A figure names its cells in the order that is given, and the first missing one gives the reason. `gaps` = `strict` or `skip` is that of T1 section 2 and holds in every step that names it. A step that says `strict` is so with both.
 
+**k and the other numbers of what is known** are given also when their figure is `M`. The k of a mean is that of T1 section 15: the values whose number and weight are known, those of weight 0 too, among those that are looked at.
+
+**The order of the cells** of a mean over watersheds is watershed by watershed, and in each the number before the area. A range is that of the input as it is given, also for a cell that has no effect on the answer and before `absent` is applied. A sum of shares above 1,000,000 is not refused.
+
 **A test** of a cell x, such as "x is at least 2", is 1 or 0, and `M` with the reason of x when x is missing.
 
 **No line.** The argument `absent` = `zero` or `missing` says what a cell with reason 2 is. With `zero` it is read as the known number 0 before the first step. Cells with other reasons stay.
@@ -80,7 +84,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 7. The *matched area* is the `total`, and the *matched share* the `mean` (T1 section 15, `gaps`) over all watersheds, with x = both and y = the area.
 8. For each year, the watersheds are those with one ≠ 0 when `among` = `one`, and all with `all`. In their order each gives x = `M` with the reason of one when one is missing and `among` = `one`, and else the test whether the weeks of the year are at least `weeks`, or above it with `later` = `above`; y is the area. The *share in drought* is the `mean` (`gaps`).
 
-**Answer.** The matched area in cm²; the matched share; the share in drought for each year. All shares are R(1,000,000 · mean). Then for each year its k; for each watershed both, one, the count with the number of years with known weeks, and the mean spell as a fraction.
+**Answer.** The matched area in cm²; the matched share; the share in drought for each year. All shares are R(1,000,000 · mean). Then for each year its k; for each watershed both, one, the count with the number of years with known weeks, and the mean spell as two numbers: the sum of the known spells and the number of years in which they are known, not in lowest terms, so 6 and 3 for a mean of 2. Both are `M` with the reason when the mean is missing.
 
 *Code*, `dpr/gen_tehsil_report.py:1534-1735`: reads the area from the first line of a watershed in one sheet and the weeks from another. The count and the mean leave out blank years, the matched area leaves out blank areas. A year without any watershed gives 0.0. The shares have four decimals.
 
