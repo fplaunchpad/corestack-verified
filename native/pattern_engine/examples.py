@@ -131,6 +131,22 @@ def watersheds():
         [(TOTAL, 1, 0, [1]), (MEAN, 1, 0, [2]), (NAME, 1, 1, [1]), (NAME, 1, 0, [2]), (VILLAGE, 1, 0, [1])], [(1, [(1, 1, 7, 1)]), (1, [(2, 5, 8, 1)]), (0, [(3, 1, 2, 1)]), (1, [(4, 1, 0, 1)]), (1, [(5, 1, 2, 1)])]),
         answer([([(0, 0), (0, 0), (0, 0), (0, 0), (1, 1)], 1, 0), ([(1, 1), (1, 1), (1, 1), (BLANK, 0), (1, 1)], 3, 1), ([(0, 0), (1, 1), (DIFFER, 0), (1, 1), (0, 0)], 2, 0)], [(1, 0), (2, 0), (1, 1), (1, 1), (2, 0)]))
 
+def others():
+    """What a condition more, a cap or a value that is read as another one would change, each at the place where it begins to matter."""
+    g = 'one step further'; R = (TREND, 1, 0, [1]); T = lambda name, l, last: [value(g, f'{name}, {t}{", no trend" if c > last else ""}', 0 if c > last else t, R, [l if t > 0 else l[::-1]], crit=c) for t in (1, -1) for c in (last, last + 1)]
+    # The last crit with a trend is below 18 (|S| - 1)^2 . 10^8 / V. The values of S and V are 4 and 5 . 4 . 15 = 300, and 28 and 9 . 8 . 23 - 4 . 3 . 13 = 1,500.
+    T('a small crit', [1, 4, 2, 5, 3], 53_999_999); T('four equal of 9 years', [1, 2, 2, 2, 2, 4, 3, 5, 6], 874_799_999)
+    # 11 years with S = 37 and V = 11 . 10 . 27 = 2,970: 18 . 36^2 . 10^8 / 2,970 = 785,454,545.45.
+    T('11 years', [2, 1, 5, 3, 7, 4, 9, 8, 6, 11, 10], 785_454_545); value(g, 'the first year as low as the last', 1, R, [[*range(1, 12), 1]]); value(g, '70 rising years and 30 equal ones', 1, R, [[*range(70), *[69] * 30]]); value(g, '30 equal years and 70 falling ones', -1, R, [[70] * 30 + [*range(70, 0, -1)]])
+    V = lambda name, v, a, op, up=0: one(g, name, v, lists=[(1, [5])], values=[[(5, a)]], figure=(VILLAGE, 1, 0, [1]), condition=(op, up, 1))
+    V('an amount of 0 is known', 1, 0, 1); V('0 is not above 0', 0, 0, 3); V('0 is below 1', 1, 0, 4, 1); one(g, '0 and a blank differ', DIFFER, lists=[(1, [5])], values=[[(5, 0), (5, None)]], figure=(VILLAGE, 1, 0, [1]), condition=(1, 0, 1))
+    value(g, 'a sum of 20,000 cells', 20_000 * A14, (TOTAL, 1, 0, list(range(1, 21))), [[A14] * 1000] * 20); value(g, 'the last of 1,001 columns', 7, (TOTAL, 1, 0, [1001]), [[1]] * 1000 + [[7]]); value(g, 'column 100 beside 1,001', 1, (TOTAL, 1, 0, [100]), [[1]] * 1000 + [[7]])
+    value(g, 'the last of 300 columns of names', 2, (NAME, 1, 1, [300]), names=[['safe']] * 299 + [['critical']]); one(g, 'the last of 300 layers', 1, lists=[(1, [5])], values=[[(5, 1)]] * 299 + [[(5, 18)]], figure=(VILLAGE, 1, 0, [300]), condition=(3, 17, 1))
+    ask(g, 'a year behind the hundredth in the first of two watersheds', m.line([[[0] * 100 + [5], [0] * 101]], [], None, [], [(TOTAL, 1, 0, [1])], [(1, [(1, 1, 5, 1)])]), answer([([(1, 1)], 1, 0), ([(0, 0)], 0, 0)], [(1, 0)]))
+    one(g, '20,000 lines of lists', 1, lists=[(2, [1])] * 20_000 + [(1, [5])], values=[[(4, 1)] * 20_000 + [(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1))
+    for i in range(1, 6): value(g, f'column {i} of five', i, (MEAN, 1, 0, [i]), [[1], [2], [3], [4], [5]])
+    W = 100_000; ask(g, 'the last of 100,000 watersheds holds', m.line([[[0]] * (W - 1) + [[1]]], [], None, [], [(MEAN, 1, 0, [1])], [(1, [(1, 1, 1, 1)])]), answer([([(0, 0)], 0, 0)] * (W - 1) + [([(1, 1)], 1, 0)], [(1, 0)]))
+
 # {1 Refusals}  Words of one question, each with a value that is refused. Alone each gives its number; of two the smaller one.
 BASE = dict(columns=[[[1, 2], [3, 4]], [[5, 6], [7, 8]], [[1], [2]]], names=[['safe', 'critical']], lists=[(1, [1, 2]), (2, [2])], values=[[(1, 5), (2, None)]],
     figures=[(MEAN, 1, 0, [1]), (PART, 1, 0, [1, 2]), (YEARS, 1, 3, [1, 2]), (THERE, 0, 0, [3]), (NAME, 1, 1, [1]), (VILLAGE, 1, 0, [1]), (TOTAL, 0, 0, [1, 3])], patterns=[(1, [(1, 3, 0, 1), (2, 3, 0, 1)]), (0, [(7, 1, 4, 1)])])
@@ -224,10 +240,10 @@ def run(program, lines):
         try: r = subprocess.run([program, i, o], capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired: return ['the program took more than 600 s']
         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
-def written(): rule(); rows(); names(); villages(); signs(); patterns(); watersheds(); refusals()
+def written(): rule(); rows(); names(); villages(); signs(); patterns(); watersheds(); others(); refusals()
 def by_hand():
     """The answers by hand for native/every_change.py: all but the longest questions."""
-    asked.clear(); rule(); rows(); names(); villages(); signs(); patterns(); watersheds(); refusals(); return [(n, q, a) for g, n, q, a in asked if g != 'two at once' and len(q) < 12_000]
+    asked.clear(); rule(); rows(); names(); villages(); signs(); patterns(); watersheds(); others(); refusals(); return [(n, q, a) for g, n, q, a in asked if g != 'two at once' and len(q) < 12_000]
 if __name__ == '__main__':
     written()
     for g, name, q, want in asked if sys.argv[2:] != ['written'] else []:  # model.py gives the answers by chance below, so it has to give those by hand

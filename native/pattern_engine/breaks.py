@@ -4,16 +4,18 @@ laws, as if every statement had it, and the answers that are written out in exam
 HAND: the same, in the table of conditions and the rows of native/watershed_texts. Its own breaks.py plants more of these.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold but, for those marked READER, one for a reader: figure_laws, value_laws,
-fit_laws or close_laws. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and the answers that are written out in examples.py have to
-find it. Many of these add a condition that the rule does not have: a cap, or a least share.
+ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold but one for a reader, in a file of READERS, which has to be
+refused with a counterexample. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and the answers that are written out in
+examples.py have to find it. Many of these add a condition that the rule does not have: a cap, a least share, the first so many, an item that is skipped. For those marked TRUST
+the files between are compiled on trust, so that only the laws for a reader are asked.
 MODEL: in model.py alone. examples.py has to find it with the program as it is.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 run.ml is that of native/watershed_texts but for its name, and its mistakes are planted there.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as POOL says. Each text to change has to be in its file
 exactly once, or the run stops before it begins. No tool is waited for longer than LIMIT seconds. That a proof fails does not show that the law is false.
-GAVE UP: the solver ended a step without an answer, or the limit was reached. Then no law has refused the change, so this counts as not as it should be."""
+GAVE UP: the solver ended a step without an answer, or the limit was reached, and no step has a counterexample. Then no law has refused the change, so this counts as not as it
+should be. With a counterexample beside such a step the change is refused."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/pattern_engine'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'; LIMIT = 1200
@@ -23,8 +25,8 @@ FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name fo
 SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
 def of(file): return lambda a, b, *every: [(file, a, b, *every)]
 ly, re_, en, ix, pa, ro, li, pp, ru = map(of, ('layers_spec', 'reduce_spec', 'engine_spec', 'index', 'pattern_spec', 'rows_spec', 'lines_plain', 'patterns_plain', 'rule_plain'))
-la, ki, el, rf = map(of, ('layer_laws', 'kind_laws', 'engine_laws', 'refuse_laws')); rl = of('reduce_laws')
-READERS = ['figure_plain', 'figure_laws', 'value_laws', 'fit_laws', 'close_laws']
+la, ki, el, rf = map(of, ('layer_laws', 'kind_laws', 'engine_laws', 'refuse_laws')); rl = of('reduce_laws'); rp, rw, sl, vl, fl, tl = map(of, ('rows_plain', 'rows_laws', 'stand_laws', 'value_laws', 'fit_laws', 'trend_laws'))
+WORDS = ['figure_plain', 'asked_plain', 'reason_plain']; READERS = WORDS + ['figure_laws', 'value_laws', 'fit_laws', 'close_laws', 'trend_laws', 'asked_laws', 'taken_laws', 'written_laws', 'reason_laws']
 LAWS = [m for m in ALL[ALL.index('text_laws'):] if 'plain' not in m]
 both = lambda a, b: en(a, b) + ix(a, b)  # the same words in the definition and in the code
 BOTH = {
@@ -94,6 +96,13 @@ LOOSE = {
 }
 FEW = lambda pairs, all_, e: f'(let e = {e} in if e.lack = 0Z && 100Z * used_pairs ({pairs}) < {all_} then {{ e with lack = 4Z }} else e)'
 CAPPED = 'let[@def transparent] capped (v : t) : t = if 2_000Z < v then 2_000Z else v\n'; FIFTY = 'let[@def transparent] fifty (v : t) : t = if 50Z < v then 50Z else v\n'
+def LEAST(at, cond):  # another number for chance than the line gives
+    pick = lambda c: f'(if {c} {cond} then {at} else {c})'
+    return (re_('trend_of 1Z gaps q.crit (single row)', f"trend_of 1Z gaps {pick('q.crit')} (single row)") + pp('trend l r 1Z (number_at l 5Z)', f"trend l r 1Z {pick('number_at l 5Z')}") + ki('  turns_is l r 1Z gaps x.q.crit e;', f"  let crit = {pick('x.q.crit')} in turns_is l r 1Z gaps crit e;")
+            + ki('(trend_of 1Z gaps x.q.crit e)', '(trend_of 1Z gaps crit e)') + fl('then turn_told gaps q.crit row', f"then turn_told gaps {pick('q.crit')} row"))
+SOFT = 'let[@def] soft (w : word) : word = match w with Word (Some v) -> if v = 0Z then Word None else w | Word None | Odd -> w\n'
+FIRST = 'let[@def] rec firsts (n : t) (l : list_line list) : list_line list = match l with [] -> [] | x :: rest -> if n <= 0Z then [] else x :: firsts (n - 1Z) rest\n'
+SIGN = 'let[@def] trend_sign'
 ALIKE = {
  'the first of two lists counts': ly('if not (all_same_bags b rest) then Unlisted 3Z else ', '') + pp('else if other_list l w q (lists_at l + 2Z) (how_many_lists l) then 3Z ', ''),
  'the first of two amounts counts': ly('if not (all_same_words v rest) then missing 3Z else ', '') + pp('else if other_value l k q (p + 2Z) (number_at l (p + 1Z)) then 3Z ', ''),
@@ -135,9 +144,48 @@ ALIKE = {
  'a total of at most 19 columns': en('n <= 20Z', 'n <= 19Z') + li('outside 1Z n 20Z', 'outside 1Z n 19Z') + rf('outside_def 1Z n 20Z', 'outside_def 1Z n 19Z') + ki('outside_def 1Z (words k) 20Z', 'outside_def 1Z (words k) 19Z'),
  'lists of 9,999': en('words e <= 10_000Z', 'words e <= 9_999Z') + li('10_001Z <= number_at l (p + 1Z)', '10_000Z <= number_at l (p + 1Z)'), 'a key 0': en('Word (Some k) -> 1Z <= k | Word None', 'Word (Some k) -> 0Z <= k | Word None') + li('number_at l p <= 0Z', 'number_at l p < 0Z'),
  'a whole below 0': en('(if is_second i wanted then 0Z else -100_000_000_000_000Z)', '(-100_000_000_000_000Z)') + li('if divides l c (wanteds_at l) (number_at l 9Z) then 0Z else -100_000_000Z * 1_000_000Z', '-100_000_000Z * 1_000_000Z') + rf('let low = if is_second c f then 0Z else -100_000_000_000_000Z in', 'let low = -100_000_000_000_000Z in'),
+ # The trend
+ 'crit is at least 10^8': LEAST('100_000_000Z', '< 100_000_000Z'), 'crit is at most 8 . 10^8': LEAST('800_000_000Z', '> 800_000_000Z'),
+ 'from 11 known years on the step back by one is left out': ro('let k = length l in let size = if s < 0Z then 0Z - s else s in', 'let k = length l in let size = (if s < 0Z then 0Z - s else s) + (if 11Z <= k then 1Z else 0Z) in')
+   + rp('tied l r turn 1Z in\n  if down < up && is_clear (up - down) v crit then 1Z else if up < down && is_clear (down - up) v crit', 'tied l r turn 1Z in let more = (if 11Z <= used_from l r 1Z then 1Z else 0Z) in\n  if down < up && is_clear (up - down + more) v crit then 1Z else if up < down && is_clear (down - up + more) v crit')
+   + rw('let size = if s < 0Z then 0Z - s else s in clear_is size', 'let size = (if s < 0Z then 0Z - s else s) + (if 11Z <= k then 1Z else 0Z) in clear_is size'),
+ 'ties of more than three do not count': ro('(many - 1Z) * (2Z * many + 5Z) + ties all rest', '(if 3Z < many then 0Z else (many - 1Z) * (2Z * many + 5Z)) + ties all rest') + rp('let[@def] tie (t_ : t) : t = (t_ - 1Z) * (2Z * t_ + 5Z)', 'let[@def] tie (t_ : t) : t = if 3Z < t_ then 0Z else (t_ - 1Z) * (2Z * t_ + 5Z)'),
+ 'a trend looks at the last 30 known years': ro(SIGN, 'let[@def] rec last30 (l : t list) : t list = match l with [] -> [] | _ :: rest -> if length l <= 30Z then l else last30 rest\n' + SIGN) + ro('(trend_sign crit v) 1Z\n(* [how]', '(trend_sign crit (last30 v)) 1Z\n(* [how]')
+   + vl('(trend_sign crit v)', '(trend_sign crit (last30 v))', 'every') + fl('(trend_sign crit v)', '(trend_sign crit (last30 v))', 'every') + fl('trend_sign_def crit v', 'trend_sign_def crit (last30 v)', 'every'),
+ 'no trend when the first and the last known year are equal': ro(SIGN, 'let[@def] rec ends (l : t list) : t = match l with [] -> 0Z | v :: rest -> (match rest with [] -> v | _ :: _ -> ends rest)\nlet[@def] opens (l : t list) : t = match l with [] -> 0Z | v :: _ -> v\n' + SIGN) + ro('if s = 0Z || 18Z', 'if s = 0Z || opens l = ends l || 18Z'),
+ 'a year equal to the one before it is skipped in a trend': ro(SIGN, 'let[@def] rec apart (l : t list) : t list = match l with [] -> [] | v :: rest -> (match rest with w :: _ when v = w -> apart rest | _ -> v :: apart rest)\n' + SIGN) + ro('(trend_sign crit v) 1Z\n(* [how]', '(trend_sign crit (apart v)) 1Z\n(* [how]')
+   + vl('(trend_sign crit v)', '(trend_sign crit (apart v))', 'every') + fl('(trend_sign crit v)', '(trend_sign crit (apart v))', 'every') + fl('trend_sign_def crit v', 'trend_sign_def crit (apart v)', 'every'),
+ # The reader
+ 'an amount of 0 is read as a blank': en('type value_lines_read', SOFT + 'type value_lines_read') + en('Value_lines ({ village; amount } :: more, b)', 'Value_lines ({ village; amount = soft amount } :: more, b)')
+   + pp('let[@def] rec other_value (l', 'let[@def] no_amount (l : word list) (p : t) : bool = is_mark l p || (is_number l p && number_at l p = 0Z)\nlet[@def] say_same (l : word list) (p : t) (q : t) : bool = if no_amount l p then no_amount l q else not (no_amount l q) && alike l p q\nlet[@def] rec other_value (l')
+   + pp('not (alike l (q + 1Z) (p + 1Z))) || other_value', 'not (say_same l (q + 1Z) (p + 1Z))) || other_value') + pp('(number_at l (p + 1Z)) then 3Z else if is_mark l (q + 1Z) then 4Z', '(number_at l (p + 1Z)) then 3Z else if no_amount l (q + 1Z) then 4Z')
+   + sl('c.amount === word_at l (p + 1Z) && value_lines_here', 'c.amount === soft (word_at l (p + 1Z)) && value_lines_here') + sl('Value_lines (more, _) -> let c = { village; amount } :: more in', 'Value_lines (more, _) -> let c = { village; amount = soft amount } :: more in')
+   + rf('is_right_key_def h.village; argument_is', 'is_right_key_def h.village; soft_def (word_at l (p + 1Z)); is_from_to_def (-100_000_000_000_000Z) h.amount 100_000_000_000_000Z; is_from_to_def (-100_000_000_000_000Z) (word_at l (p + 1Z)) 100_000_000_000_000Z; argument_is')
+   + la('open Reduce_spec\n', 'open Reduce_spec\nopen Engine_spec\n') + la('0Z <= h && v === word_at l (h + 1Z))}', '0Z <= h && v === soft (word_at l (h + 1Z)))}')
+   + la('let rec (other_values_are @ total)', 'let (say_same_is @ total) (l : word list) (p : t) (q : t) : {u : unit | same_word (soft (word_at l p)) (soft (word_at l q)) === say_same l p q} = same_word_def (soft (word_at l p)) (soft (word_at l q)); soft_def (word_at l p); soft_def (word_at l q); say_same_def l p q; no_amount_def l p; no_amount_def l q; alike_def l p q; word_is l p; word_is l q\nlet rec (other_values_are @ total)')
+   + la('{u : unit | all_same_words (word_at l (q + 1Z)) (amounts_at k x)', '{u : unit | all_same_words (soft (word_at l (q + 1Z))) (amounts_at k x)') + la('all_same_words_def (word_at l (q + 1Z)) y;', 'all_same_words_def (soft (word_at l (q + 1Z))) y;') + la('word_is l p; alike_is l (q + 1Z) (p + 1Z); other_values_are', 'word_is l p; say_same_is l (q + 1Z) (p + 1Z); other_values_are')
+   + la('alike_self l (q + 1Z); alike_is l (q + 1Z) (q + 1Z); word_is l (q + 1Z);', 'say_same_is l (q + 1Z) (q + 1Z); alike_self l (q + 1Z); number_def (soft (word_at l (q + 1Z))); say_same_def l (q + 1Z) (q + 1Z); no_amount_def l (q + 1Z); soft_def (word_at l (q + 1Z)); word_is l (q + 1Z);'),
+ 'the years behind the hundredth are not read for the first of two watersheds': en('Rows (cells_of a :: more, b)', 'Rows ((if 100Z < years && 2Z <= n then first_cells 100Z (cells_of a) else cells_of a) :: more, b)'),
+ 'only the first 10,000 lines of the lists are read': en('type list_lines_read', FIRST + 'type list_lines_read') + en('Some { columns_; names_; lists_; values_', 'Some { columns_; names_; lists_ = (match lists_ with No_lists -> No_lists | Lists x -> Lists (firsts 10_000Z x)); values_'),
+ # Refusals more than the rule has
+ 'at most 200 columns': en('k.some_f <= 1_000Z &&', 'k.some_f <= 1_000Z && k.some_c <= 200Z &&') + li('1_001Z <= number_at l 9Z ||', '1_001Z <= number_at l 9Z || 201Z <= number_at l 6Z ||'),
+ 'at most 250 layers of amounts': en('k.some_f <= 1_000Z &&', 'k.some_f <= 1_000Z && k.some_v <= 250Z &&') + li('1_001Z <= number_at l 9Z ||', '1_001Z <= number_at l 9Z || 251Z <= number_at l 8Z ||'),
+ 'at most 1,000 lines of lists': en('let[@def] right_sizes (k', 'let[@def] rec size_lines (l : list_line list) : t = match l with [] -> 0Z | _ :: rest -> 1Z + size_lines rest\nlet[@def] right_sizes (k') + en('&& lists_short q.lists_', '&& lists_short q.lists_ && (match q.lists_ with No_lists -> true | Lists l -> size_lines l <= 1_000Z)')
+   + li('1_001Z <= number_at l 9Z ||', '1_001Z <= number_at l 9Z || 1_001Z <= how_many_lists l ||') + rf('let (names_right @ total)', 'let rec (size_told @ total) (x : list_line list) : {u : unit | size_lines x = how_many_list_lines x} = size_lines_def x; how_many_list_lines_def x; match x with [] -> () | _ :: more -> size_told more\nlet (names_right @ total)')
+   + rf('Lists x -> lines_right l (lists_at l + 2Z) x\nlet (ranges_are', 'Lists x -> size_told x; lines_right l (lists_at l + 2Z) x\nlet (ranges_are'),
+ 'at most 50,000 watersheds': en('let[@def] right_sizes (k : counts) (q : engine) : bool = ', 'let[@def] rec size_rows (l : cell list list) : t = match l with [] -> 0Z | _ :: rest -> 1Z + size_rows rest\nlet[@def] rec few_rows (l : column list) : bool = match l with [] -> true | x :: rest -> size_rows x.rows_ <= 50_000Z && few_rows rest\nlet[@def] right_sizes (k : counts) (q : engine) : bool = few_rows q.columns_ && '),
+ # The reasons
+ 'lists that differ are said to be blank': ly('then Unlisted 3Z else', 'then Unlisted 4Z else') + pp('(how_many_lists l) then 3Z else', '(how_many_lists l) then 4Z else'), 'amounts that differ are said to be blank': ly('then missing 3Z else', 'then missing 4Z else') + pp('(number_at l (p + 1Z)) then 3Z else', '(number_at l (p + 1Z)) then 4Z else'),
+ 'a trend of too few years is said to be blank': re_('trend_of 1Z gaps q.crit (single row)', '(let e = trend_of 1Z gaps q.crit (single row) in if e.lack = 5Z then { e with lack = 4Z } else e)') + pp('then trend_why l r 1Z gaps', 'then (let y = trend_why l r 1Z gaps in if y = 5Z then 4Z else y)') + ki('tells_def l w p (trend_of 1Z gaps x.q.crit e)', 'tells_def l w p (single_figure x.q (own_of x v) x.f)')
+   + fl('turn_told gaps q.crit row\n', 'begin turn_told gaps q.crit row; let y = trend_of 1Z gaps q.crit (single row) in as_value_def y; as_value_def e; let b = is_given gaps (known_cells row) (many row) && 5Z <= known_cells row in is_turn_def (One (as_value y)) b; is_turn_def (One (as_value e)) b end\n')
+   + tl('as_value_def (trend_of 1Z gaps q.crit e)', 'as_value_def (single_figure q own f)'),
+ 'a part says why a first number is missing before any second one': ro('let[@def] rec first_gap_of (l', 'let[@def] rec first_x (l : pair list) : t = match l with [] -> 0Z | e :: rest -> if e.x.why <> 0Z then e.x.why else first_x rest\nlet[@def] rec first_gap_of (l') + ro('let why = first_gap_of l in if why', 'let why = (if first_x l <> 0Z then first_x l else first_gap_of l) in if why')
+   + vl('let (gaps_told @ total)', 'let rec (first_told @ total) (e : pair list) : {u : unit | first_x e = 0Z || first_gap_of e <> 0Z} = first_x_def e; first_gap_of_def e; match e with [] -> () | x :: more -> first_told more; gap_of_def x\nlet (gaps_told @ total)')
+   + vl('sums_told l; cells_up l; why_pairs_def gaps e;', 'sums_told l; cells_up l; first_told e; why_pairs_def gaps e;') + vl('let a = one_year l in sums_told a;', 'let a = one_year l in sums_told a; first_told (single a);') + fl('beside_told a b; why_pairs_def gaps e;', 'beside_told a b; first_told e; why_pairs_def gaps e;'),
 }
-# Those that a law for a reader refuses too. The others are of the refusals, which no such law speaks of.
-READER = [n for n in ALIKE if n not in ('columns of 999 years', 'a total of at most 19 columns', 'lists of 9,999', 'a key 0', 'a whole below 0')]
+# In these the files between the definition and the words for a reader are compiled on trust, as if each of them held with the change, and words.ml is not asked. The laws for a reader are proved.
+TRUST = ('a trend looks at the last 30 known years', 'no trend when the first and the last known year are equal', 'a year equal to the one before it is skipped in a trend', 'the years behind the hundredth are not read for the first of two watersheds',
+         'only the first 10,000 lines of the lists are read', 'at most 50,000 watersheds', 'a part says why a first number is missing before any second one')
 MODEL = {
  'an absent list is empty': ("found.append([NO(why)] if why else", "found.append([] if why else"), 'a village below 1': ('if v is not None and v >= 1]', 'if v is not None]'), 'five known years are too few': ('n < 5', 'n < 6'), 'the total for the mean': ('len(known(l))), 0)', '1), 0)'), 'parts with a whole of 0': ('p[1] > 0]', 'p[1] > 1]'), 'above the limit': ('s >= limit', 's > limit'), 'no line is not known': ('in (1, 5) else', 'in (1, 2, 5) else'),
  'not assessed is stressed': ("(code == 4 and unrated)", "(code == 3 and unrated)"), 'amounts that differ': ('NO(3) if any(', 'NO(4) if any('), 'unknown before fails': ("(0, 0) if (0, 0) in s else next((c for c in s if c[1]), (1, 0))", "next((c for c in s if c[1]), (0, 0) if (0, 0) in s else (1, 0))"), 'every pattern counts': ('holds += counted and', 'holds += 1 and'), 'the tehsil in two watersheds': ('int(a > 0)', 'int(a > 1)'),
@@ -178,9 +226,11 @@ def call(args, **more):
 def compiled(dir, files, *more):
     for x in files:
         r = call([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir)
-        if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
+        if r.returncode:  # the first error with a counterexample, and else the first
+            ends = [m.start() for m in re.finditer(r'^Error', r.stderr, re.M)] or [0]; line = lambda at: r.stderr[at:].split('\n')[0]; at = next((a for a in ends if 'counterexample' in line(a)), ends[0])
+            return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), line(at)
 PROOF = ('could not be proved', 'decrease', 'ermination')
-def gave_up(r): return bool(r) and any(p in r[2] for p in ('returned unknown', 'canceled', 'resource limit'))
+def gave_up(r): return bool(r) and 'counterexample' not in r[2] and any(p in r[2] for p in ('returned unknown', 'canceled', 'resource limit'))
 def written(dir):
     """The program without the laws, and the first of the answers written out in examples.py that it does not give."""
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = call([sys.executable, '-I', '-B', here / 'examples.py', dir / 'pattern_engine', 'written'], env=os.environ | {'TMPDIR': str(dir)}) if not l.returncode else l
@@ -197,17 +247,18 @@ def proof(kind, name, changes):
     finally: shutil.rmtree(dir)
 def link(dir): return call([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'pattern_engine'], cwd=dir)
 def alike(kind, name, changes):
-    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, [x for x in again if x not in READERS])
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); trust = name in TRUST; r = compiled(dir, [x for x in again if x not in READERS], *(['-smt-assume-verified'] if trust else []))
     try:
         if r: return None if gave_up(r) else False, f'Vox rejects it, {r[0]} line {r[1]}: {r[2][:160]}'
-        r = compiled(dir, ['figure_plain']) if 'figure_plain' in again else None
-        if r: return False, f'figure_plain.ml: {r}'
-        shutil.copy2(built / 'words.ml', dir); r = compiled(dir, ['words'])
-        if gave_up(r) or not r: return None if r else False, f'words.ml: {r}'
-        found, what = written(dir); more = compiled(dir, [x for x in READERS[1:] if x in again])
+        r = compiled(dir, [x for x in WORDS if x in again])
+        if r: return False, f'words for a reader: {r}'
+        if not trust:
+            shutil.copy2(built / 'words.ml', dir); r = compiled(dir, ['words'])
+            if gave_up(r) or not r: return None if r else False, f'words.ml: {r}'
+        found, what = written(dir); more = compiled(dir, [x for x in READERS if x in again and x not in WORDS])
         if gave_up(more): return None, f'{more[0]}: {more[2][:80]}'
-        reader = bool(more) and any(p in more[2] for p in PROOF)
-        return found and any(p in r[2] for p in PROOF) and (reader or name not in READER), f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ' + (f'{more[0]} line {more[1]} too: {more[2][:40]}; ' if more else 'NO LAW FOR A READER; ' if name in READER else '') + what
+        reader = bool(more) and 'counterexample' in more[2]
+        return found and (trust or any(p in r[2] for p in PROOF)) and reader, ('the files between on trust; ' if trust else f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ') + (f'{more[0]} line {more[1]} too: {more[2][:60]}; ' if more else 'NO LAW FOR A READER; ') + what
     finally: shutil.rmtree(dir)
 def modelled(kind, name, change):
     dir = folder(kind, name); shutil.copy2(here / 'examples.py', dir); text = (here / 'model.py').read_text()

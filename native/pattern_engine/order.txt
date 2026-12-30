@@ -52,5 +52,12 @@ figure_laws
 value_laws
 fit_laws
 close_laws
+asked_plain
+trend_laws
+asked_laws
+taken_laws
+written_laws
+reason_plain
+reason_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
