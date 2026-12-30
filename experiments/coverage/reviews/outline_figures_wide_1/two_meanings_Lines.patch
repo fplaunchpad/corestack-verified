@@ -1,0 +1,22 @@
+--- a/native/outline_figures/lean/wide/Lines.lean
++++ b/native/outline_figures/lean/wide/Lines.lean
+@@ -186,7 +186,7 @@
+   | e :: l => by unfold level_with; rw [level_eq lo hi l]; by_cases h : e.low ≤ hi <;> by_cases h2 : lo ≤ e.high <;> simp [h, h2]
+ theorem level_odds (l : List Edge) {lo hi : ℤ} {p : Pt} (h1 : (lo : ℝ) ≤ p.2) (h2 : p.2 ≤ hi) : Odds (level_with l lo hi) p ↔ Odds l p := by
+   unfold Odds; rw [level_eq, List.countP_filter]
+-  have : (l.countP fun e => decide (Hit p e) && decide (e.low ≤ hi ∧ lo ≤ e.high)) = l.countP fun e => decide (Hit p e) := by
++  have : (l.countP fun e => Decidable.decide (Hit p e) && Decidable.decide (e.low ≤ hi ∧ lo ≤ e.high)) = l.countP fun e => Decidable.decide (Hit p e) := by
+     refine List.countP_congr fun e _ => ?_
+     simp only [Bool.and_eq_true, decide_eq_true_iff, and_iff_left_iff_imp]
+     rintro ⟨⟨a, b⟩, -⟩
+@@ -384,8 +384,8 @@
+     exact touches_ok (around_box hm hn (k x le_rfl xy.le)) (pt_box p q x0 (xy.le.trans y1))
+ 
+ theorem edge_ok (m n : ℤ) (o : List (List (List Corner))) (hn : 0 < n) (p q : Corner) : edge_in (region_of m n o) p q = true ↔ Asked.SomeIn (p, q) (Asked.Wide m n o) := by
+-  have ne : no (decide (p.x = q.x) && decide (p.y = q.y)) = true ↔ p ≠ q := by
+-    unfold no; obtain ⟨a, b⟩ := p; obtain ⟨c, d⟩ := q; simp only [ne_eq, Corner.mk.injEq]; by_cases h1 : a = c <;> by_cases h2 : b = d <;> simp [h1, h2]
++  have ne : (Vox.decide (p.x = q.x) || Vox.decide (p.y = q.y)) = true ↔ p ≠ q := by
++    unfold Vox.decide no; obtain ⟨a, b⟩ := p; obtain ⟨c, d⟩ := q; simp only [ne_eq, Corner.mk.injEq]; by_cases h1 : a = c <;> by_cases h2 : b = d <;> simp [h1, h2]
+   unfold edge_in; rw [Bool.and_eq_true, ne]; unfold Asked.SomeIn
+   refine and_congr_right fun _ => ?_
+   change _ ↔ Fat fun t => pt p q t ∈ Asked.Wide m n o

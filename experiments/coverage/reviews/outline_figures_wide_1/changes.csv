@@ -1,0 +1,59 @@
+number,where,compiles,wrong_result,refused_by_a_law_for_a_reader,answers_by_hand_that_differ,same_cause_as,kind_in_your_words
+1,least,yes,yes,"equal_ones_behind (3), large_ones_counted (3), none_is_skipped (3), those_in_front (9)",46,,an area of exactly `least` is not large
+2,order,yes,yes,"the_numbers_in_front (1), those_in_front (25)",63,,of equal areas the later one is first
+3,order,yes,yes,those_in_front (128),103,,the smallest is first
+4,order,yes,yes,those_in_front (2),87,,`list` from the last to the first
+5,cap,yes,yes,"area_in_the_wide_outline (4), area_of_each_polygon (4), each_named_one (2), none_is_skipped (2), nothing_behind (1), the_numbers_in_front (1)",0,,"never more than 1,000 are named"
+6,cap,yes,yes,the_numbers_in_front (1),0,,"the number of large ones is given as 1,000 at most"
+7,left out,yes,yes,a_polygon_more (16),1,,a polygon above 10^12 cm2 is not large
+8,cut,yes,yes,the_numbers_in_front (1),8,,`cut` is said for `list` too
+9,cut,yes,yes,"equal_ones_behind (29), the_numbers_in_front (3)",1,,`cut` compares the areas in whole cm2
+10,cut,yes,yes,the_numbers_in_front (1),16,,`cut` is 1 with `top` 0 when there is a large one
+11,rounding,yes,yes,each_named_one (1),1,,the area in `unit` is taken from the rounded cm2
+12,rounding,yes,yes,each_named_one (6),286,,the two areas of a named one are rounded down
+13,left out,yes,yes,each_polygon_alone (4),232,,the area of a polygon that is not large is given as 0
+14,exchanged,yes,yes,"each_place (40), each_ridge (22), ground_in_full (7)",13,,`margin` and `round` exchanged
+15,refusal,yes,yes,"features_are_given_when (4), which_refusal (4)",14,,a margin above 5 * 10^12 is refused
+16,refusal,yes,yes,"features_are_given_when (1), which_refusal (1)",6,,`round` 65 is taken
+17,refusal,yes,yes,"features_are_given_when (1), which_refusal (1)",10,,`least` 0 is taken
+18,refusal,yes,yes,which_refusal (53),57,,*Range* has the name of *Size*
+19,refusal,yes,yes,which_refusal (172),184,,a refused question of section 4 gets a figure
+20,refusal,yes,yes,"features_are_given_when (17), which_refusal (17)",17,,the margin is not looked at for *Range*
+21,refusal,yes,yes,"features_are_given_when (5), which_refusal (5)",5,,a line out of range is taken
+22,refusal,yes,yes,"features_are_given_when (5), which_refusal (5)",5,,a place out of range is taken
+23,refusal,yes,yes,"features_are_given_when (1), which_refusal (1)",2,,"more than 1,000,000 lines are taken"
+24,reason,yes,yes,each_place (47),8,,a place that is `M` has the reason 5
+25,left out,yes,yes,each_ridge (3),6,,only the first part of a line is looked at
+26,margin,yes,yes,each_ridge (14),42,,a line is judged by the outline without its margin
+27,margin,yes,yes,each_place (73),33,,a place is judged by the outline without its margin
+28,margin,yes,yes,"area_in_the_wide_outline (1), ground_in_full (16)",8,,the areas are those in the outline without its margin
+29,left out,yes,yes,"area_in_the_wide_outline (3), ground_in_full (3)",18,,only the first part of a polygon is looked at
+30,left out,yes,yes,"each_place (9), each_ridge (1), ground_in_full (1)",56,,only the first part of the outline is looked at
+31,cap,yes,yes,each_place (4),9,,a margin above 5 * 10^12 counts as 5 * 10^12
+32,refusal,yes,yes,"features_are_given_when (1), which_refusal (1)",0,,"a line counts in the 100,000,000 itself, and is refused above 999,999 empty ones"
+33,format,yes,yes,,457,line format: which number is which,`least` and `unit` exchanged in the line of a question
+41,wide,yes,yes,,55,wide_spec.ml: only Lean speaks of its meaning,the margin lies around the first end of an edge only
+42,wide,yes,yes,,57,wide_spec.ml: only Lean speaks of its meaning,the margin is doubled
+43,wide,yes,yes,,4,wide_spec.ml: only Lean speaks of its meaning,a hole is not narrowed
+44,wide,yes,yes,,47,wide_spec.ml: only Lean speaks of its meaning,the side from the last corner to the first has no margin
+45,wide,yes,yes,,2,wide_spec.ml: only Lean speaks of its meaning,only the first part has a margin
+46,wide,yes,yes,,32,wide_spec.ml: only Lean speaks of its meaning,the border of the margin is out for a place
+47,wide,yes,yes,,21,wide_spec.ml: only Lean speaks of its meaning,a line that touches the margin is inside
+48,wide,yes,yes,,440,wide_spec.ml: only Lean speaks of its meaning,the area is in degrees and not on the ellipsoid
+49,wide,yes,yes,,2,wide_spec.ml: only Lean speaks of its meaning,the corners of the margin are rounded down
+50,wide,yes,yes,,29,wide_spec.ml: only Lean speaks of its meaning,the box of a piece ends one unit early in the east
+51,wide,yes,yes,,28,wide_spec.ml: only Lean speaks of its meaning,the four corners on the axes are missing
+52,wide,yes,yes,,20,wide_spec.ml: only Lean speaks of its meaning,three quarters of the circle
+53,wide,yes,yes,,54,wide_spec.ml: only Lean speaks of its meaning,only the first part of the outline counts
+54,wide,yes,yes,,44,wide_spec.ml: only Lean speaks of its meaning,the holes of the outline are filled
+55,wide,yes,yes,,12,wide_spec.ml: only Lean speaks of its meaning,the west side of the outline is out and the east side in
+56,wide,yes,yes,,18,wide_spec.ml: only Lean speaks of its meaning,a sheet with one edge through a band always fills it
+57,wide,yes,yes,,0 (2 with examples.patch),wide_spec.ml: only Lean speaks of its meaning,"of two sheets, one in the other, the larger is left out"
+58,wide,yes,yes,,4,wide_spec.ml: only Lean speaks of its meaning,a polygon that shares something with the outline itself gets nothing for the margin
+59,wide,yes,yes,,4,wide_spec.ml: only Lean speaks of its meaning,the last strip of a polygon is left out when it is not whole
+60,wide,yes,yes,,15,wide_spec.ml: only Lean speaks of its meaning,only the first piece of an edge of a line is looked at
+61,wide,yes,yes,,6,wide_spec.ml: only Lean speaks of its meaning,only the first edge of a part of a line is looked at
+62,wide,yes,yes,,9,wide_spec.ml: only Lean speaks of its meaning,a margin of 1 counts as none
+63,wide,yes,yes,,4,wide_spec.ml: only Lean speaks of its meaning,a ring of one corner has no margin
+64,wide,yes,yes,,5,wide_spec.ml: only Lean speaks of its meaning,parts and pieces that overlap take each other away
+70,two meanings,yes,yes,,15,translator: a word with two meanings,an oblique edge of a line is never inside; Lean reads the text in another way and proves it

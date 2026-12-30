@@ -1,0 +1,20 @@
+--- a/native/outline_figures/lean/wide/translate.py
++++ b/native/outline_figures/lean/wide/translate.py
+@@ -1,7 +1,7 @@
+ """Writes the definitions of ../../wide_spec.ml in Lean, on top of those of area_spec.ml in native/overlaps. usage: translate.py VOX WIDE_SPEC > WideDefs.lean
+ The translator is that of native/overlaps, unchanged. It reads one file, so it gets the text of area_spec.ml and behind it that of wide_spec.ml without its first lines, which open
+ what is there. The Lean of area_spec.ml, that is the file AreaDefs.lean of native/overlaps, has to stand at the front of what comes out, and is imported instead."""
+-import contextlib, io, pathlib, subprocess, sys, tempfile
++import contextlib, io, pathlib, re, subprocess, sys, tempfile
+ here = pathlib.Path(__file__).resolve().parent; overlaps = here.parents[2]/'overlaps'; script = overlaps/'lean/translate.py'
+ MORE = {'arc_corners': '(n - j).toNat', 'both_put': 'a.length + b.length', 'band': 'rounds.toNat', 'bands': '(north - low).toNat'}
+ OPENS = 'open Bigint\nopen Area_spec\n'
+@@ -23,6 +23,8 @@
+         both = pathlib.Path(d)/'both_spec.ml'; both.write_text(area + head + wide)
+         front, all_ = run(source, overlaps/'area_spec.ml', True), run(source, both, False)
+     front = front.removesuffix('end Vox\n')
++    # The translator writes `decide` for each comparison. A definition of that name would take its place in all that stands behind it, and mean nothing of the kind in Vox.
++    if re.search(r'^def «?(decide|Decidable)\b', all_, re.M): sys.exit('decide is a name of Lean that the translator uses')
+     if not all_.startswith(front) or len(front) < 10000: sys.exit('the definitions of area_spec.ml are not at the front')
+     print('import AreaDefs\n/-! Written by lean/wide/translate.py from wide_spec.ml. -/\nset_option linter.all false\nnamespace Vox\n' + all_[len(front):], end='')
+ if __name__ == '__main__': main(*sys.argv[1:])

@@ -1,0 +1,22 @@
+--- a/native/outline_figures/wide_spec.ml
++++ b/native/outline_figures/wide_spec.ml
+@@ -144,10 +144,6 @@
+   && (let l = level_with g.wing_edges (least p.y q.y) (most p.y q.y) in
+       middle_in l p q { above = 0Z; below = 1Z; of_part = 0Z } (sorted (turns l p q [ { above = 1Z; below = 1Z; of_part = 0Z } ])))
+ let[@def] rec through_wings (l : wing list) (p : corner) (q : corner) : bool = match l with [] -> false | g :: later -> through_wing g p q || through_wings later p q
+-let[@def] edge_in (g : widened) (p : corner) (q : corner) : bool = no (p.x = q.x && p.y = q.y) && (through_wings g.wings p q || through_hem g.round_it g.hems p q)
+-let[@def] rec way_in (g : widened) (l : corner list) : bool = match l with [] -> false | p :: later -> (match later with [] -> false | q :: _ -> edge_in g p q || way_in g later)
+-let[@def] rec line_in (g : widened) (l : corner list list) : bool = match l with [] -> false | w :: later -> way_in g w || line_in g later
+-
+ (* {1 The area that a polygon has in it}  A band of latitude is halved until few edges are left, or most of them go through both halves. A sheet is the edges of one part of the outline or of one piece: a point is in it when
+    an odd number of them is to its east. Before each step a sheet loses what cannot count between the west and the east end of the polygon, and one that is inside another one is left
+    out. A sheet that holds the whole width ends the search. *)
+@@ -261,3 +257,8 @@
+   match pieces_near b g.round_it g.hems with
+   | [] -> first
+   | h :: more -> if at_most (area Steps u polygon) first then first else banded u its (sheets_put outline (h :: more)) b
++let[@def] decide (b : bool) : bool = no b
++let[@def] edge_in (g : widened) (p : corner) (q : corner) : bool = (p.x = q.x || p.y = q.y) && (through_wings g.wings p q || through_hem g.round_it g.hems p q)
++let[@def] rec way_in (g : widened) (l : corner list) : bool = match l with [] -> false | p :: later -> (match later with [] -> false | q :: _ -> edge_in g p q || way_in g later)
++let[@def] rec line_in (g : widened) (l : corner list list) : bool = match l with [] -> false | w :: later -> way_in g w || line_in g later
++
