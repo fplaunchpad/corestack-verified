@@ -1,0 +1,182 @@
+diff -ruN a/native/shape_chains_2/build.sh b/native/shape_chains_2/build.sh
+--- a/native/shape_chains_2/build.sh	2026-12-30 19:42:47
++++ b/native/shape_chains_2/build.sh	2026-12-30 19:42:47
+@@ -44,7 +44,7 @@
+   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
+ }
+ # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
+-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray vox/vox_real zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code In_texts:village_texts/cell_spec In_texts:village_texts/words_spec In_texts:village_texts/rule_spec In_texts:village_texts/sort In_texts:village_texts/rank_laws In_texts:village_texts/tree shape_chains/areas_spec shape_chains/quick_area shape_chains/handed shape_chains/villages_spec In_chains:shape_chains/asked_form In_chains:shape_chains/reading In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_shapes:shapes/text_order In_shapes:shapes/meet_spec In_shapes:shapes/census_spec In_shapes:shapes/question_spec In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws In_shapes:shapes/good_laws In_shapes:shapes/frame_laws In_shapes:shapes/area_laws In_shapes:shapes/quick_area In_shapes:shapes/quick_meet In_shapes:shapes/quick_near In_shapes:shapes/quick_pixels In_streams:recharge/fraction_spec In_streams:recharge/region_spec In_streams:recharge/stream_spec In_streams:recharge/region_laws In_streams:recharge/real_laws In_streams:recharge/share_laws works_spec body_spec rivers_spec asked_form reading question_spec tally works_code body_code share_code rivers_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws In_texts:village_texts/question_spec In_texts:village_texts/plain In_texts:village_texts/plain_texts In_texts:village_texts/plain_answers In_texts:village_texts/place_laws In_texts:village_texts/calendar_laws In_texts:village_texts/name_laws In_texts:village_texts/stamp_laws watershed_texts/plain shape_chains/land_plain shape_chains/land_laws shape_chains/villages_plain shape_chains/areas_plain shape_chains/areas_laws shape_chains/below_laws shape_chains/centre_laws shape_chains/villages_laws In_shapes:shapes/plain In_shapes:shapes/plain_maps In_shapes:shapes/plain_laws In_shapes:shapes/maps_laws In_streams:recharge/raster_spec In_streams:recharge/raster_plain In_streams:recharge/stream_plain In_streams:recharge/raster_laws In_streams:recharge/stream_laws works_plain works_laws body_plain body_laws rivers_plain rivers_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws In_villages:library/values In_villages:library/fill In_villages:library/rounding In_villages:library/shares In_villages:library/by_key In_villages:villages/keyed In_villages:villages/tables In_villages:villages/figures step_laws sum_laws answer_plain answer_laws margin_laws flow_laws"
++files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray vox/vox_real zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code In_texts:village_texts/cell_spec In_texts:village_texts/words_spec In_texts:village_texts/rule_spec In_texts:village_texts/sort In_texts:village_texts/rank_laws In_texts:village_texts/tree shape_chains/areas_spec shape_chains/quick_area shape_chains/handed shape_chains/villages_spec In_chains:shape_chains/asked_form In_chains:shape_chains/reading In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_shapes:shapes/text_order In_shapes:shapes/meet_spec In_shapes:shapes/census_spec In_shapes:shapes/question_spec In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws In_shapes:shapes/good_laws In_shapes:shapes/frame_laws In_shapes:shapes/area_laws In_shapes:shapes/quick_area In_shapes:shapes/quick_meet In_shapes:shapes/quick_near In_shapes:shapes/quick_pixels In_streams:recharge/fraction_spec In_streams:recharge/region_spec In_streams:recharge/stream_spec In_streams:recharge/region_laws In_streams:recharge/real_laws In_streams:recharge/share_laws works_spec body_spec rivers_spec asked_form reading question_spec tally works_code body_code share_code rivers_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws In_texts:village_texts/question_spec In_texts:village_texts/plain In_texts:village_texts/plain_texts In_texts:village_texts/plain_answers In_texts:village_texts/place_laws In_texts:village_texts/calendar_laws In_texts:village_texts/name_laws In_texts:village_texts/stamp_laws watershed_texts/plain shape_chains/land_plain shape_chains/land_laws shape_chains/villages_plain shape_chains/areas_plain shape_chains/areas_laws shape_chains/below_laws shape_chains/centre_laws shape_chains/villages_laws In_shapes:shapes/plain In_shapes:shapes/plain_maps In_shapes:shapes/plain_laws In_shapes:shapes/maps_laws In_streams:recharge/raster_spec In_streams:recharge/raster_plain In_streams:recharge/stream_plain In_streams:recharge/raster_laws In_streams:recharge/stream_laws works_plain works_laws body_plain body_laws rivers_plain rivers_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws In_villages:library/values In_villages:library/fill In_villages:library/rounding In_villages:library/shares In_villages:library/by_key In_villages:villages/keyed In_villages:villages/tables In_villages:villages/figures step_laws sum_laws answer_plain answer_laws margin_laws flow_laws river_laws"
+ [ "$(tr '\n' ' ' < shape_chains_2/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
+ capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
+ # The name under which a line of order.txt is compiled, and its file.
+@@ -414,6 +414,26 @@
+           | Some v -> let f = Area_spec.shared Area_spec.Steps (Areas_plain.hundredth ()) x.Rivers_spec.shore b.Rivers_spec.rim in Plain.is_nearest f.Area_spec.n f.Area_spec.d v | None -> false)
+         | _ -> false)
+       | _ -> false} = Flow_laws.one_polygon b i
++(* River [i] of an answer, counted from 0, has the length of the list of all edges of all lines with its name, and the scales are those at the latitude in the answer. *)
++let (every_edge_counts @ total) (b : {b : Rivers_spec.basin | Asked_form.is_said (Asked_form.Rivers b)}) (i : {i : Bigint.t | Bigint.( <= ) 0Z i}) :
++    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Rivers b)) with
++      | Some z :: a -> z <> 0Z || (match a with
++        | Some c :: r -> (match Rivers_plain.from_place (Bigint.( + ) (Bigint.mul 2Z c) (Rivers_plain.lakes_in b.Rivers_spec.lakes)) r with
++          | _ :: Some north :: Some kx :: Some ky :: [] -> Body_plain.are_scales north (Some kx) (Some ky) && (Bigint.( <= ) c i || River_laws.river_said b kx ky i r)
++          | _ -> false)
++        | _ -> false)
++      | _ -> false} = River_laws.every_edge_counts b i
++(* native/recharge gets each part, ring and corner of an outline: from what it gets the outline is made again. *)
++let (outline_kept @ total) (o : Land_spec.outline) : {u : unit | River_laws.outline_back (Rivers_spec.land_region o) === o} = River_laws.outline_kept o
++(* A question of section 6 is refused for one of these reasons, the first that holds, and for no other. *)
++let (refused_when @ total) (b : {b : Rivers_spec.basin | Asked_form.is_said (Asked_form.Rivers b)}) :
++    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Rivers b)) with
++      | Some z :: a ->
++        let size = Bigint.( < ) 1_000_000Z (Land_spec.many b.Rivers_spec.lines) || Bigint.( < ) 1_000_000Z (Land_spec.many b.Rivers_spec.lakes)
++          || Bigint.( < ) 100_000_000Z (Bigint.( + ) (Bigint.( + ) (Land_plain.things_of b.Rivers_spec.rim) (Rivers_plain.things_of_lines b.Rivers_spec.lines)) (Rivers_plain.things_of_lakes b.Rivers_spec.lakes)) || River_laws.name_too_long b.Rivers_spec.lines || River_laws.called_too_long b.Rivers_spec.lakes in
++        z = (if size then 12Z else if Rivers_plain.some_line_far b.Rivers_spec.lines || Rivers_plain.some_lake_far b.Rivers_spec.lakes || Land_plain.some_far b.Rivers_spec.rim then 13Z else if Body_plain.has_scales (Handed.land_of b.Rivers_spec.rim) then 0Z else 14Z)
++        && (z = 0Z || a === [])
++      | _ -> false} = River_laws.refused_when b
+ END
+ # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals, the months and the names of the kinds are here.
+ # So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format, handed.ml and the words of the
+@@ -1057,6 +1077,25 @@
+ let (area_spec_before @ total) (p : Area_spec.place) (q : Area_spec.place) : {ok : unit | Area_spec.before p q === (p.Area_spec.above * q.Area_spec.below <= q.Area_spec.above * p.Area_spec.below)} = Area_spec.before_def p q
+ let (area_spec_in_first @ total) (odd : t list) : {ok : unit | Area_spec.in_first odd === (match odd with [] -> false | p :: later -> 0Z <= p || Area_spec.in_first later)} = Area_spec.in_first_def odd
+ let (area_spec_in_second @ total) (odd : t list) : {ok : unit | Area_spec.in_second odd === (match odd with [] -> false | p :: later -> p < 0Z || Area_spec.in_second later)} = Area_spec.in_second_def odd
++let (river_laws_way_sides @ total) (r : Land_spec.ring) (rest : River_laws.side list) : {ok : unit | River_laws.way_sides r rest === (match r with [] -> rest | a :: s -> (match s with [] -> rest | b :: _ -> { River_laws.from_ = a; to_ = b } :: River_laws.way_sides s rest))} = River_laws.way_sides_def r rest
++let (river_laws_ways_sides @ total) (p : Land_spec.ring list) (rest : River_laws.side list) : {ok : unit | River_laws.ways_sides p rest === (match p with [] -> rest | r :: s -> River_laws.way_sides r (River_laws.ways_sides s rest))} = River_laws.ways_sides_def p rest
++let (river_laws_name_sides @ total) (name : In_texts__Cell_spec.bag) (l : Rivers_spec.line list) : {ok : unit | River_laws.name_sides name l === (match l with [] -> []
++  | x :: r -> if Rivers_plain.compared x.Rivers_spec.name name = 0Z then River_laws.ways_sides x.Rivers_spec.ways (River_laws.name_sides name r) else River_laws.name_sides name r)} = River_laws.name_sides_def name l
++let (river_laws_summed @ total) (o : Land_spec.outline) (kx : t) (ky : t) (l : River_laws.side list) : {ok : unit | River_laws.summed o kx ky l === (match l with [] -> Rivers_plain.none ()
++  | e :: r -> Rivers_plain.together (Rivers_plain.edge_length o kx ky e.River_laws.from_ e.River_laws.to_) (River_laws.summed o kx ky r))} = River_laws.summed_def o kx ky l
++let (river_laws_river_said @ total) (b : Rivers_spec.basin) (kx : t) (ky : t) (i : t) (a : t option list) : {ok : unit | River_laws.river_said b kx ky i a === (match a with
++  | Some first :: Some v :: r ->
++    if i <= 0Z then (match Rivers_plain.line_at first b.Rivers_spec.lines with None -> false
++      | Some x -> let f = River_laws.summed b.Rivers_spec.rim kx ky (River_laws.name_sides x.Rivers_spec.name b.Rivers_spec.lines) in Plain.is_nearest f.Rivers_plain.up (f.Rivers_plain.down * 1_000Z) v)
++    else River_laws.river_said b kx ky (i - 1Z) r
++  | _ -> false)} = River_laws.river_said_def b kx ky i a
++let (river_laws_ring_back @ total) (p : In_streams__Region_spec.path) : {ok : unit | River_laws.ring_back p === (match p with [] -> [] | c :: s -> { Area_spec.x = c.In_streams__Region_spec.x; y = c.In_streams__Region_spec.y } :: River_laws.ring_back s)} = River_laws.ring_back_def p
++let (river_laws_part_back @ total) (l : In_streams__Region_spec.path list) : {ok : unit | River_laws.part_back l === (match l with [] -> [] | p :: s -> River_laws.ring_back p :: River_laws.part_back s)} = River_laws.part_back_def l
++let (river_laws_outline_back @ total) (r : In_streams__Region_spec.region) : {ok : unit | River_laws.outline_back r === (match r with [] -> [] | p :: s -> River_laws.part_back p :: River_laws.outline_back s)} = River_laws.outline_back_def r
++let (river_laws_name_too_long @ total) (l : Rivers_spec.line list) : {ok : unit | River_laws.name_too_long l === (match l with [] -> false
++  | x :: r -> (match x.Rivers_spec.name with In_texts__Cell_spec.Blank -> false | In_texts__Cell_spec.Full s -> 1_000Z < Land_spec.many s) || River_laws.name_too_long r)} = River_laws.name_too_long_def l
++let (river_laws_called_too_long @ total) (l : Rivers_spec.lake list) : {ok : unit | River_laws.called_too_long l === (match l with [] -> false
++  | x :: r -> (match x.Rivers_spec.called with In_texts__Cell_spec.Blank -> false | In_texts__Cell_spec.Full s -> 1_000Z < Land_spec.many s) || River_laws.called_too_long r)} = River_laws.called_too_long_def l
+ END
+ cat > $out/older.ml <<'END'
+ (* In the files of these words nothing is opened that has comparisons, so those here are of whole numbers of the machine. *)
+@@ -1279,7 +1318,7 @@
+ "$python" -I -B $native/shape_chains_2/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml older.ml letters.ml -- rule_plain.ml works_plain.ml body_plain.ml answer_plain.ml rivers_plain.ml -- \
+   plain.ml land_plain.ml villages_plain.ml land_spec.ml asked_form.ml handed.ml in_chains__Asked_form.ml in_places__Shapes_plain.ml in_texts__Plain.ml in_texts__Plain_texts.ml in_texts__Words_spec.ml text_spec.ml text_laws.ml whole_laws.ml \
+   body_spec.ml real_spec.ml in_shapes__Shape_spec.ml in_shapes__Cell_spec.ml in_shapes__Plain.ml in_shapes__Plain_maps.ml \
+-  rivers_spec.ml margin_laws.ml flow_laws.ml areas_plain.ml in_streams__Region_spec.ml in_streams__Stream_spec.ml in_streams__Fraction_spec.ml in_streams__Share_laws.ml in_streams__Real_laws.ml in_streams__Stream_laws.ml in_streams__Raster_plain.ml -- \
++  rivers_spec.ml margin_laws.ml flow_laws.ml river_laws.ml areas_plain.ml in_streams__Region_spec.ml in_streams__Stream_spec.ml in_streams__Fraction_spec.ml in_streams__Share_laws.ml in_streams__Real_laws.ml in_streams__Stream_laws.ml in_streams__Raster_plain.ml -- \
+   Question_spec.reply Reading.question_in Land_spec.many In_shapes__Plain.amount Body_plain.whole_root \
+   In_streams__Real_laws.value In_streams__Stream_spec.share In_streams__Stream_spec.length_of In_streams__Stream_spec.at_share In_streams__Share_laws.cutting In_streams__Fraction_spec.whole
+ [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
+diff -ruN a/native/shape_chains_2/order.txt b/native/shape_chains_2/order.txt
+--- a/native/shape_chains_2/order.txt	2026-12-30 19:42:47
++++ b/native/shape_chains_2/order.txt	2026-12-30 19:42:47
+@@ -145,3 +145,4 @@
+ answer_laws
+ margin_laws
+ flow_laws
++river_laws
+diff -ruN a/native/shape_chains_2/river_laws.ml b/native/shape_chains_2/river_laws.ml
+--- a/native/shape_chains_2/river_laws.ml	1970-01-01 05:30:00
++++ b/native/shape_chains_2/river_laws.ml	2026-12-30 19:42:47
+@@ -0,0 +1,96 @@
++(* Laws of the answers of section 6 on rivers of any number of lines, parts and edges. The length of each river in the answer is the whole number of mm nearest to the sum over one list, in which every edge
++   of every line with its name stands once: from a corner of a part to the next one, with its length and its share in the outline. So nothing is left out and nothing counts twice, whatever the
++   number of lines, parts or edges, and whether two of them are equal. The outline that native/recharge gets has every part, ring and corner of the question. And the scales in the answer are
++   those at the latitude in the answer. *)
++open Bigint
++open Land_spec
++open Plain
++open Body_plain
++open Villages_plain
++open Rivers_spec
++open Rivers_plain
++
++(* {1 The list of all edges of a river} *)
++
++type side = { from_ : Area_spec.corner; to_ : Area_spec.corner }
++let[@def] rec way_sides (r : ring) (rest : side list) : side list = match r with [] -> rest | a :: s -> (match s with [] -> rest | b :: _ -> { from_ = a; to_ = b } :: way_sides s rest)
++let[@def] rec ways_sides (p : ring list) (rest : side list) : side list = match p with [] -> rest | r :: s -> way_sides r (ways_sides s rest)
++let[@def] rec name_sides (name : In_texts.Cell_spec.bag) (l : line list) : side list =
++  match l with [] -> [] | x :: r -> if compared x.name name = 0Z then ways_sides x.ways (name_sides name r) else name_sides name r
++let[@def] rec summed (o : outline) (kx : t) (ky : t) (l : side list) : exact = match l with [] -> none () | e :: r -> together (edge_length o kx ky e.from_ e.to_) (summed o kx ky r)
++
++let rec (way_summed @ total) (o : outline) (kx : t) (ky : t) (r : ring) (rest : side list) :
++    {u : unit | summed o kx ky (way_sides r rest) === together (way_length o kx ky r) (summed o kx ky rest)} =
++  way_sides_def r rest; way_length_def o kx ky r; let x = summed o kx ky rest in Rivers_laws.none_first x;
++  match r with
++  | [] -> ()
++  | a :: s ->
++    (match s with
++     | [] -> way_length_def o kx ky []
++     | b :: _ -> way_summed o kx ky s rest; let e = edge_length o kx ky a b in summed_def o kx ky ({ from_ = a; to_ = b } :: way_sides s rest); Rivers_laws.regrouped e (way_length o kx ky s) x)
++let rec (ways_summed @ total) (o : outline) (kx : t) (ky : t) (p : ring list) (rest : side list) :
++    {u : unit | summed o kx ky (ways_sides p rest) === together (ways_length o kx ky p) (summed o kx ky rest)} =
++  ways_sides_def p rest; ways_length_def o kx ky p; let x = summed o kx ky rest in Rivers_laws.none_first x;
++  match p with [] -> () | r :: s -> ways_summed o kx ky s rest; way_summed o kx ky r (ways_sides s rest); Rivers_laws.regrouped (way_length o kx ky r) (ways_length o kx ky s) x
++let rec (name_summed @ total) (o : outline) (kx : t) (ky : t) (name : In_texts.Cell_spec.bag) (l : line list) : {u : unit | summed o kx ky (name_sides name l) === named_length o kx ky name l} =
++  name_sides_def name l; named_length_def o kx ky name l; summed_def o kx ky [];
++  match l with [] -> () | x :: r -> name_summed o kx ky name r; ways_summed o kx ky x.ways (name_sides name r); Rivers_laws.both_ways (ways_length o kx ky x.ways) (named_length o kx ky name r)
++
++(* {1 Each river of an answer} *)
++
++(* [a] begins with the first line and the length of a river; those of river [i] say what the list of its edges gives. *)
++let[@def] rec river_said (b : basin) (kx : t) (ky : t) (i : t) (a : t option list) : bool =
++  match a with
++  | Some first :: Some v :: r ->
++    if i <= 0Z then (match line_at first b.lines with None -> false | Some x -> let f = summed b.rim kx ky (name_sides x.name b.lines) in is_nearest f.up (f.down * 1_000Z) v)
++    else river_said b kx ky (i - 1Z) r
++  | _ -> false
++[@@decreases if i <= 0Z then 0Z else i]
++let rec (told_said @ total) (b : basin) (kx : t) (ky : t) (c : t) (before : line option) (a : {a : t option list | rivers_told b kx ky c before a}) (i : {i : t | 0Z <= i && i < c}) : {u : unit | river_said b kx ky i a} =
++  rivers_told_def b kx ky c before a; river_said_def b kx ky i a;
++  match a with
++  | Some first :: Some _ :: r -> (match line_at first b.lines with None -> () | Some x -> if i = 0Z then name_summed b.rim kx ky x.name b.lines else told_said b kx ky (c - 1Z) (Some x) r (i - 1Z))
++  | _ -> ()
++[@@decreases i]
++(* River [i] of the answer, counted from 0, and the scales. *)
++let (every_edge_counts @ total) (b : {b : basin | Asked_form.is_said (Asked_form.Rivers b)}) (i : {i : t | 0Z <= i}) :
++    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Rivers b)) with
++      | Some z :: a -> z <> 0Z || (match a with
++        | Some c :: r -> (match from_place (2Z * c + lakes_in b.lakes) r with
++          | _ :: Some north :: Some kx :: Some ky :: [] -> are_scales north (Some kx) (Some ky) && (c <= i || river_said b kx ky i r)
++          | _ -> false)
++        | _ -> false)
++      | _ -> false} =
++  Flow_laws.basin_reply b;
++  if basin_refusal b = 0Z then begin
++    Rivers_laws.basin_refusal_is b; Asked_form.is_said_def (Asked_form.Rivers b); Rule_laws.names_said b.lines; let m = basin_answer b in Rivers_laws.basin_is b m; basin_told_def b m; without_scales_def b;
++    match m with
++    | Some c :: r ->
++      (match from_place (2Z * c + lakes_in b.lakes) r with
++       | _ :: north :: Some kx :: Some ky :: [] -> let o = Handed.land_of b.rim in has_scales_def o; near_to_def o 2Z north; Body_laws.middle_is o 2Z north; if i < c then told_said b kx ky c None r i else ()
++       | _ -> ())
++    | _ -> () end
++  else ()
++
++(* {1 The outline on its way to native/recharge} *)
++
++let[@def] rec ring_back (p : In_streams.Region_spec.path) : ring = match p with [] -> [] | c :: s -> { Area_spec.x = c.In_streams.Region_spec.x; y = c.In_streams.Region_spec.y } :: ring_back s
++let[@def] rec part_back (l : In_streams.Region_spec.path list) : part = match l with [] -> [] | p :: s -> ring_back p :: part_back s
++let[@def] rec outline_back (r : In_streams.Region_spec.region) : outline = match r with [] -> [] | p :: s -> part_back p :: outline_back s
++let rec (ring_kept @ total) (r : ring) : {u : unit | ring_back (way_points r) === r} = way_points_def r; ring_back_def (way_points r); match r with [] -> () | _ :: s -> ring_kept s
++let rec (part_kept @ total) (p : part) : {u : unit | part_back (way_paths p) === p} = way_paths_def p; part_back_def (way_paths p); match p with [] -> () | r :: s -> ring_kept r; part_kept s
++let rec (outline_kept @ total) (o : outline) : {u : unit | outline_back (land_region o) === o} = land_region_def o; outline_back_def (land_region o); match o with [] -> () | p :: s -> part_kept p; outline_kept s
++
++(* {1 What is refused}  A question of section 6 is answered just when none of these holds, and there is no other reason. The limits stand here a further time. *)
++
++let[@def] rec name_too_long (l : line list) : bool = match l with [] -> false | x :: r -> (match x.name with In_texts.Cell_spec.Blank -> false | In_texts.Cell_spec.Full s -> 1_000Z < many s) || name_too_long r
++let[@def] rec called_too_long (l : lake list) : bool = match l with [] -> false | x :: r -> (match x.called with In_texts.Cell_spec.Blank -> false | In_texts.Cell_spec.Full s -> 1_000Z < many s) || called_too_long r
++let rec (lines_named @ total) (l : line list) : {u : unit | name_too_long l === some_line_long l} = name_too_long_def l; some_line_long_def l; match l with [] -> () | x :: r -> name_long_def x.name; lines_named r
++let rec (lakes_called @ total) (l : lake list) : {u : unit | called_too_long l === some_lake_long l} = called_too_long_def l; some_lake_long_def l; match l with [] -> () | x :: r -> name_long_def x.called; lakes_called r
++let (refused_when @ total) (b : {b : basin | Asked_form.is_said (Asked_form.Rivers b)}) :
++    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Rivers b)) with
++      | Some z :: a ->
++        let size = 1_000_000Z < many b.lines || 1_000_000Z < many b.lakes || 100_000_000Z < Land_plain.things_of b.rim + things_of_lines b.lines + things_of_lakes b.lakes || name_too_long b.lines || called_too_long b.lakes in
++        z = (if size then 12Z else if some_line_far b.lines || some_lake_far b.lakes || Land_plain.some_far b.rim then 13Z else if has_scales (Handed.land_of b.rim) then 0Z else 14Z) && (z = 0Z || a === [])
++      | _ -> false} =
++  Flow_laws.basin_reply b; Rivers_laws.basin_refusal_is b; basin_too_much_def b; basin_out_of_range_def b; without_scales_def b; lines_named b.lines; lakes_called b.lakes; Rivers_laws.lines_are b.lines; Rivers_laws.lakes_all b.lakes; Land_laws.land_things b.rim
