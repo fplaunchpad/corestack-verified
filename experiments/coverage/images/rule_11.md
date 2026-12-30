@@ -26,14 +26,14 @@ As in rule 9, section 1: whole numbers and `M`, exact fractions, one rounding wi
 
 λ is the longitude and φ the latitude of the centre of the pixel, in degrees, as exact fractions. Two forms:
 
-- `point`: whole numbers x, y and `under`, from 1 to 10^18. λ = x / `under`, φ = y / `under`.
-- `grid`: whole numbers `west`, `north`, `size` ≥ 1, `under` as above, and `column` and `row` from 0 to 10^7, counted from 0 at the north-west corner. λ = (2 · `west` + (2 · `column` + 1) · `size`) / (2 · `under`) and φ = (2 · `north` - (2 · `row` + 1) · `size`) / (2 · `under`).
+- `point`: whole numbers x and y, and `under` from 1 to 10^18. λ = x / `under`, φ = y / `under`.
+- `grid`: whole numbers `west` and `north`, `size` from 1 to 10^18, `under` as above, and `column` and `row` from 0 to 10^7, counted from 0 at the north-west corner. λ = (2 · `west` + (2 · `column` + 1) · `size`) / (2 · `under`) and φ = (2 · `north` - (2 · `row` + 1) · `size`) / (2 · `under`).
 
-**Refused** as *Position*: a number outside its range, λ outside -180 to 180, or φ outside -60 to 60.
+**Refused** as *Position*: a number outside its range, λ outside -180 to 180, or φ outside -60 to 60. The four ends are inside. The other whole numbers have no range of their own.
 
 A pixel of UTM is given as `point`. At least 12 digits after the point are enough for each use here: 10^-12 of a degree is 2.4 · 10^-10 of a MODIS cell.
 
-A **block** is a rectangle of stored cells of a grid: its first column and row, its width and height, from 1 to 400, and for each image its numbers row by row, from the north-west. It has to lie in the grid. The rule picks the cells that it needs. If a cell with a weight above 0 is not in the block, the question is refused as *Cells*. A cell with weight 0 is not needed.
+A **block** is a rectangle of stored cells of a grid: its first column and row, its width and height, from 1 to 400, and for each image its numbers row by row, from the north-west. It has to lie in the grid, or it is refused as *Block*, as for a width or height outside 1 to 400. A list of numbers of another length than width · height is no question. The rule picks the cells that it needs. If a cell with a weight above 0 is not in the block, the question is refused as *Cells*. A cell with weight 0 is not needed. The grids do not go round: beside the meridian of 180°, and for the weather next to 60° south, a cell with a weight above 0 can lie outside the grid, and then the question is refused as *Cells* too.
 
 ## 3. The place between four cells
 
@@ -55,7 +55,7 @@ A tile h, v of MODIS begins at column 2,400 h and row 2,400 v.
 
 **The cosine.** It is needed in C of `modis` only. L is an exact fraction. For λ = 0, for φ = 0 and for φ = ±60 the product is λ or λ/2, and all is exact. Else cos φ is no fraction (Niven, for a fraction φ from -60 to 60), and so C is none: it is never a whole number, and `right` is never 0. India needs φ from 6° to 38°.
 
-**How it is decided** (36). A program works with two bounds of C, at most 10^-30 apart. As cos φ is multiplied by at most 43,200, bounds of the cosine 10^-35 apart are enough. Those of `slopes` are 10^-40 apart.
+**How it is decided** (36). Where C is an exact fraction, all is exact and decided, also when C is a whole number. In all other cases a program works with two bounds of C, at most 10^-30 apart. As cos φ is multiplied by at most 43,200, bounds of the cosine 10^-35 apart are enough. Those of `slopes` are 10^-40 apart.
 
 1. If a whole number lies between the bounds or on one of them, the column is not decided. The figure is `M`, reason 5, for each window, and so is k.
 2. Else, with r and `down` exact, the value of an image between the cells grows or falls all the way as `right` grows from one bound to the other, also when cells are missing. So its value lies between those at the two bounds. The program adds the smaller ones and the larger ones over the images. If both sums give the same figure after rounding, this is the answer. Else it is `M`, reason 5.
@@ -120,11 +120,11 @@ An exact test for great circles needs the sine and cosine of every corner. We ad
 
 ## 6. The questions
 
-**`pet of a month`** (36). Windows. The position. A block of `modis`. The images of rule 1, section 5, each with the stored numbers of the block, from -10^6 to 10^6 or `M`. `lo`, `hi`, `short`, `by`, `what`, `least`, scale. The rule is that of rule 9, section 6, with the weights of section 3 here. Answer: k and r, and for each window the figure, the reason, n and C. When the column is not decided, k, n and C are `M`. **Refused**: *Window*, *Size*, *Position*, *Block*, *Image*, *Value*, *Least*, *Scale*, *Cells*, in this order. *Cells* is not asked when the column is not decided.
+**`pet of a month`** (36). Windows. The position. A block of `modis`. The images of rule 1, section 5, each with the stored numbers of the block, from -10^6 to 10^6 or `M`. `lo`, `hi`, `short`, `by`, `what`, `least`, scale. The rule is that of rule 9, section 6, with the weights of section 3 here. Answer: k and r, and for each window the figure, the reason, n and C. When the column is not decided, k, n and C are `M`. **Refused**: *Window*, *Size*, *Position*, *Block*, *Image*, *Value*, *Least*, *Scale*, *Cells*, in this order. *Cells* is not asked when the column is not decided. When the column is decided and the figure is not, n and C are given. In the answer C is the number of days, as in rule 9, and not the column.
 
-**`evapotranspiration of a day`** (34). The eight numbers of the pixel and its time. The position, and the weather of section 4. The area and the zones of section 5. The forests of rule 8, section 3. `short`, scale. The zone is that of section 5, the 17 quantities are those of section 4, and all else is rule 8, section 3, steps 4 to 6 and its reasons 0 to 5. Nothing here can be undecided. **Refused**: *Size*, *Scene*, *Time*, *Position*, *Block*, *Weather*, *Cells*, *Outline*, *Zone*, *Tree*, *Scale*, in this order.
+**`evapotranspiration of a day`** (34). The eight numbers of the pixel and its time. The position, and the weather of section 4. The area and the zones of section 5. The forests of rule 8, section 3. `short`, scale. The zone is that of section 5, the 17 quantities are those of section 4, and all else is rule 8, section 3, steps 4 to 6 and its reasons 0 to 5. Nothing here can be undecided. **Refused**: *Size*, *Scene*, *Time*, *Position*, *Block*, *Weather*, *Cells*, *Outline*, *Zone*, *Tree*, *Scale*, in this order. *Size*: more than 100 images, 100 zones or 1,000,000 corners, and rule 8 for the forests. *Time*: also that of a weather image and their order, as in rule 8. *Cells*: with `degree` a cell with a weight above 0 needs all its 16 cells in the block, and it is asked also when no image is in the 24 hours. *Outline*: a corner outside -180 to 180 or -60 to 60. *Zone*: a number outside 1 to 100, or the same one twice, among the zones or among the forests.
 
-**A month of evapotranspiration** (35) is rule 10, section 2, with the position and section 4 in the place of `side`, the corners and the place. Its forest is given, so it has no zone. Scenes in two zones of UTM have two positions, so each scene can have its own.
+**A month of evapotranspiration** (35) is rule 10, section 2, with the position and section 4 in the place of `side`, the corners and the place. Its forest is given, so it has no zone. Scenes in two zones of UTM have two positions, so each scene has its own, and there is one block for all. The limits of the images and of the times are those of rule 10. **Refused**: *Window*, *Size*, *Scene*, *Time*, *Position*, *Block*, *Weather*, *Cells*, *Tree*, *Scale*, in this order.
 
 **From UTM to degrees**, for whoever makes the positions. The code's own pixels need it. *Run*: the series of Krüger to the fourth power of n, inverse, with the constants of WGS 84, gives the positions of Earth Engine to 1.1 · 10^-10 of a degree at 297 pixels, and those of PROJ 9.8.1 to 2 · 10^-13. The pixel with its centre at 180,510 m east and 1,483,260 m north in zone 44 is at 78.0501755434° and 13.3998364360°. We estimate 800 to 1,200 lines of Lean for bounds of the whole chain, and we would not begin with it: a proof would be about the map of the earth, not about CoRE Stack.
 
