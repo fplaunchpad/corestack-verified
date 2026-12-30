@@ -1,5 +1,5 @@
 """The examples of the rule and others at the ends of each range, with answers worked out by hand from the words, and questions made by chance with the answers of
-model.py. examples.py FOLDER [COUNT SEED] runs them all with the program shape_chains in FOLDER. Each stands as [case(name, question, answer)]; M is missing.
+model.py. examples.py model asks model.py alone, and examples.py FOLDER [COUNT SEED] runs them all with the program shape_chains in FOLDER. Each stands as [case(name, question, answer)]; M is missing.
 No answer of [words], [large] and [homes] is taken from model.py: each step of the rule has one there in which it shows when the step is left out."""
 import pathlib, random, subprocess, sys, tempfile
 from fractions import Fraction as F
@@ -161,6 +161,45 @@ def homes():
         case(f'a place at the end, {x} {y}', told([], [p], [p]), 0, 2, 0, 0, M, M, 2, 0); case(f'a settlement beyond, {x} {y}', told([], [M, q]), RANGE); case(f'a well beyond, {x} {y}', told([], [], [M, q]), RANGE)
         case(f'a corner of a watershed at the end, {x} {y}', told([(1, [[[p]]])], []), 0, 0, M, M); case(f'a corner of a watershed beyond, {x} {y}', told([ONE, (2, [[[(0, 0)], [(0, 0), q]]])], []), RANGE)
 
+def rare():
+    """Two rare things at one time, and many of one thing: a condition that the rule does not have shows in one of these. Each answer is worked out from the words."""
+    global group; group = 'rare'; s5 = spot(5, 5); x, y = cells(1), cells(5); sq = lambda i: rect(i, 0, i + 1, 1)
+    def drawn(name, o, a): case(name, ask([o], source=DRAWN, least=0), 0, 1, 1, 0, a)
+    # Section 2. This one answer is not by hand: the sum of the areas of 3,000 strips comes from a program, written by the second reviewer apart from model.py. A drawn area can be
+    # above the range of a stored one.
+    drawn('60 by 30 degrees', rect(0, 0, 60, 30), 211_813_783_305_840_000); case('each believes any stored one', ask([x], [T17], EACH), 0, 1, 1, 0, T17)
+    case('two small stored ones and one missing', ask([y, y, y], [9, 9, M], least=8), 0, 2, 1, 2, 0, 9, 0, 9, 3, M)
+    r = lambda w, e: cells(e - w, west=F(78) + F(w, 1000))[0][0]; drawn('five rings', [[r(0, 100), r(10, 20), r(12, 20), r(14, 20), r(16, 20)]], 96 * K1350); drawn('three equal parts', x * 3, K1350)
+    a = r(0, 1); more = lambda n: [[[a[0], *[(78 * D + i * 10 ** 9, a[0][1]) for i in range(1, n + 1)], *a[1:]]]]; drawn('a thousand corners more', more(1000), K1350)
+    # A cell of 8 by 8: (0, 0), (8, 8), (0, 8), (8, 0) is an hourglass, half of it, where the sides that cross have one along a latitude between them.
+    cell = lambda w, s, l: [[[(deg(w) + p * D // 8000, deg(s) + q * D // 800) for p, q in l]]]; drawn('an hourglass', cell(78, '13.5', ((0, 0), (8, 8), (0, 8), (8, 0))), 598_873_233)
+    drawn('sides cross where the longitude is below the latitude', cell(10, '28.6', ((0, 0), (8, 8), (8, 2), (0, 6))), 406_495_618); drawn('longitude and latitude alike', cells(1, west='13.5'), K1350); drawn('strips far below the equator', cells(1, '-13.51', '-13.49'), K1349 + K1350)
+    drawn('a corner whose longitude is the latitude of the next', cell('13.5', '13.5', ((0, 0), (8, 0), (8, 8), (0, 8))), K1350)
+    for way in (1, -1): drawn(f'a triangle at one longitude and latitude {way}', [[[(0, 0), (D // 100, D // 100), (0, D // 100)][::way]]], 5 * K0)
+    # One unit high: half of 60 degrees by one unit, 60,000 K1350 / 10^13 / 2 = 3.59. Two units high, one in each strip: 81,400 (K1349 + K1350) / 10^13 = 19.4997, and 19.5001 if both were in the first.
+    drawn('a triangle one unit high', [[ring((0, '13.5'), (60, '13.5'), (0, F(135, 10) + F(1, D)))]], 4)
+    drawn('one unit on each side of a strip', rect(0, F(135, 10) - F(1, D), F(814, 10), F(135, 10) + F(1, D)), 19)
+    # Section 3.
+    def both(name, *a, **k):
+        for pick in (LARGEST, FIRST): case(f'{name}, pick {pick}', told(*a, pick=pick), *k['largest' if pick == LARGEST else 'first'])
+    none = (0, 2, 0, 0, M, M); one = lambda n, *c: (0, 1, n, 1, n, *c, *c)
+    case('an equal part counts twice', told([ONE, ONE, TWO], at((5, 5), (15, 5))), 0, 1, 1, 1, 2, 2, 1, *s5, 2, *spot(15, 5), 8_333_333_333, 5 * 10 ** 9)
+    # 1,000 less 100, 80, 60 and 40 is 720, and 50,000 less 1,500, 1,280, 1,020 and 720 is 45,480.
+    five = [(1, [[box(0, 0, 100, 10), *[box(w, 0, 20, 10) for w in (10, 12, 14, 16)]]])]; c = (63_166_666_667, 5 * 10 ** 9); both('in five rings', five, at((17, 5)), largest=one(1, *c), first=one(1, *c)); both('in four rings', five, at((15, 5)), largest=none, first=none)
+    three = [(5, rect(0, 0, 10, 10)), (4, rect(4, 0, 10, 10)), (3, rect(5, 0, 15, 10))]; both('in three', three, at((7, 5)), largest=one(3, *spot(10, 5)), first=one(5, *s5))
+    both('on the west side of a hole', [(1, [[box(0, 0, 10, 10), box(4, 4, 6, 6)]])], at((4, 5)), largest=none, first=one(1, *s5)); both('a ring of one corner', [(7, [[ring((40, 0))]])], at((40, 0)), largest=none, first=one(7, M, M))
+    both('no settlement and a well', ROW, [], at((5, 5)), largest=(0, 0, M, M, 2, 0), first=(0, 0, M, M, 2, 0)); both('none chosen, a well without a position', ROW, [M], [M], largest=(0, 3, 0, 0, M, M, 3, 0), first=(0, 3, 0, 0, M, M, 3, 0))
+    both('no watershed and no position', [], [M], [M], largest=(0, 3, 0, 0, M, M, 3, 0), first=(0, 3, 0, 0, M, M, 3, 0))
+    west, east = [(1, rect(-180, -60, -170, -50))], [(1, rect(170, 50, 180, 60))]; w, e = spot(-175, -55), spot(175, 55)
+    both('180 degrees east is not 180 west', west, at((180, -55)), largest=none, first=none); both('180 degrees west is not 180 east', east, at((-180, 55)), largest=none, first=none)
+    for p in ((-180, -55), (-175, -60), (-180, -60)): both(f'on the first side of the range {p}', west, at(p), largest=one(1, *w), first=one(1, *w))
+    for p in ((180, 55), (175, 60), (180, 60)): both(f'on the last side of the range {p}', east, at(p), largest=none, first=one(1, *e))
+    both('the first ring is empty', [(1, [[[], box(0, 0, 10, 10)]])], at((5, 5)), largest=one(1, M, M), first=one(1, M, M))
+    both('the corner of four', [ONE, TWO, (3, rect(0, 10, 10, 20)), (4, rect(10, 10, 20, 20))], at((10, 10)), largest=one(4, *spot(15, 15)), first=one(1, *s5))
+    b = box(0, 0, 10, 10); both('a thousand corners more', [(1, [[[b[0], *[(i * D // 100, 0) for i in range(1, 1000)], *b[1:]]]])], at((5, 5)), largest=one(1, *s5), first=one(1, *s5))
+    n = 1001; case('all of 1,001 lines', told([(i % n + 1, rect(F(i, 10), 0, F(i + 1, 10), 1)) for i in range(n)], at(*[(F(2 * i + 1, 20), '0.5') for i in range(n)]), at(('100.05', '0.5'))), 0, *flat([(1, i) for i in range(1, n + 1)]), n, *flat([(i, *spot(F(2 * i - 1, 20), '0.5')) for i in range(1, n + 1)]), *spot('50.05', '0.5'), 1, n)
+    case('three lines of a number, others between', told([(2 if i % 2 else 9, rect(10 * i, 0, 10 * i + 10, 10)) for i in range(5)], at((45, 5)), at((45, 5), (5, 5))), 0, 1, 9, 1, 9, *spot(25, 5), *spot(25, 5), 1, 9, 1, 9)
+
 def refusals():
     """Two faults in one question: each beside each that comes behind it. And lines that are no question."""
     global group; group = 'faults'; x = cells(1); beyond = [[[(0, 60 * D + 1)]]]
@@ -204,7 +243,7 @@ def by_chance(count, seed):
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'shape_chains'), file, out], check=True, stdout=subprocess.DEVNULL); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); large(); homes(); refusals(); return asked
+def by_hand(): asked.clear(); words(); large(); homes(); rare(); refusals(); return asked
 def all_cases(count=1500, seed=1): by_hand(); by_chance(count, seed); return asked
 def main(folder, count=1500, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
@@ -216,4 +255,9 @@ def main(folder, count=1500, seed=1):
             wrong += 1
             if wrong < 25: print(g, name, '\n  ', text(q)[:300], '\n   wanted', text(want)[:200], '\n   got   ', a[:200], '\n   model ', text(ours)[:200])
     print('; '.join(f'{g} {n}' for g, n in tally.items())); print(f'{len(l)} questions, {wrong} wrong'); return wrong
-if __name__ == '__main__': sys.exit(bool(main(sys.argv[1], *map(int, sys.argv[2:]))))
+def of_model():
+    """Whether model.py gives the answers that were worked out by hand."""
+    for g, name, q, want in by_hand():
+        if text(want) != text(model.shape_chains(q)): print('WRONG', g, name); return 1
+    print('model.py has the answers by hand'); return 0
+if __name__ == '__main__': sys.exit(of_model() if sys.argv[1] == 'model' else bool(main(sys.argv[1], *map(int, sys.argv[2:]))))

@@ -8,8 +8,9 @@ change that alters nothing, or one that only an input finds that is too long for
 It cannot show a mistake that ADDS a condition: that only the first 64 images count, that one known value of eleven is too few, that two images of one time are one. No change
 of a sign that is there makes it. So examples.py needs more than an empty list from here: for each list that repeats an answer by hand with many in it, where the last one
 decides, and for each "at least one" an answer with one known of many. The second review of image_chains found ten such mistakes that no answer by hand showed.
-The changes: each comparison with its end or without it, + and -, * and +, and with or, is with is not; an operation gives one of its sides alone; one condition of
+The changes: each comparison with its end or without it, + and -, * and +, / and //, % and //, ** and *, min and max, any and all, and with or, is with is not; an operation gives one of its sides alone; one condition of
 several is left out; a not or a minus is left out; each whole number one more and one less; each of the two values of an if at all times.
+Never changed: a number that stands in a text, as those of decimal.Decimal, a number with a point, a name, the order of two arguments, a list, and what is left out of the rule.
 A change that raises an error or takes more than 4 s of the processor counts as found. Files are not changed. POOL is how many run at once, 2 without it.
 
 The answers by hand: examples.py has by_hand(), whose items end with a question and its answer, and model.py a function with the name of the folder. A folder that is made
@@ -34,7 +35,9 @@ def marked(functions, parts, longest):
 HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_overs', 'each_step', 'ends_values', 'ends_kernel', 'ends_cells', 'ends_dates', 'refusals', 'many_and_few'), 3000)}
 
 # {1 The changes}
-OTHER = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Add, ast.And: ast.Or, ast.Or: ast.And, ast.Is: ast.IsNot, ast.IsNot: ast.Is}
+OTHER = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Add, ast.And: ast.Or, ast.Or: ast.And, ast.Is: ast.IsNot, ast.IsNot: ast.Is,
+         ast.Div: ast.FloorDiv, ast.FloorDiv: ast.Div, ast.Mod: ast.FloorDiv, ast.Pow: ast.Mult}
+NAMES = {'min': 'max', 'max': 'min', 'any': 'all', 'all': 'any'}
 def changes(n):
     """What can stand in the place of the piece [n]."""
     out = []; anew = lambda: copy.deepcopy(n)
@@ -47,6 +50,7 @@ def changes(n):
         for i in range(len(n.values)): c = anew(); del c.values[i]; out.append(c if len(c.values) > 1 else c.values[0])
     if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.Not, ast.USub)): out.append(n.operand)
     if isinstance(n, ast.Constant) and type(n.value) is int: out += [ast.Constant(n.value + d) for d in (1, -1)]
+    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in NAMES: c = anew(); c.func.id = NAMES[n.func.id]; out.append(c)
     if isinstance(n, ast.IfExp): out += [n.body, n.orelse]
     return out
 class Pieces(ast.NodeTransformer):

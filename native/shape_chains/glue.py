@@ -9,7 +9,7 @@ Which kind a function has is a judgement, made by hand. Lines are those without 
 not listed, is listed twice, or is not there."""
 import pathlib, re, sys
 D = pathlib.Path(__file__).resolve().parent; KINDS = ('new', 'again', 'quick', 'glue'); SIDES = ('definition', 'second statement', 'laws', 'code')
-def side(m): return 'code' if m in ('index', 'quick_area', 'areas_code', 'villages_code') else 'laws' if m.endswith('_laws') or m == 'answer_plain' else 'second statement' if m.endswith('_plain') else 'definition'
+def side(m): return 'code' if m in ('index', 'quick_area', 'areas_code', 'villages_code') else 'laws' if m.endswith('_laws') or m in ('answer_plain', 'kept_plain') else 'second statement' if m.endswith('_plain') else 'definition'
 def functions(m):
     t = re.sub(r'\(\*.*?\*\)', '', (D / f'{m}.ml').read_text(), flags=re.S)
     for x in re.split(r'\n(?=let|type|open)', '\n' + t):

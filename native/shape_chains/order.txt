@@ -63,6 +63,9 @@ villages_laws
 below_laws
 answer_plain
 answer_laws
+kept_plain
+kept_laws
+choice_laws
 rule_plain
 rule_laws
 watershed_texts/place_laws

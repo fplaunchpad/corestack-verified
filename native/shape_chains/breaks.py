@@ -3,8 +3,9 @@ BOTH: in the definition. A proof in a file behind it has to fail.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in what both share: the format and handed.ml. The laws of one answer hold, but step_laws.ml, which
-compares with the finished native/shapes, and answer_laws.ml may refuse it. words.ml and older.ml of build.sh, which have the text of the second statement, have to fail in a proof, and an example that was worked out by hand has to find it. The count of a list is
+compares with the finished native/shapes, and the laws about the answers (MORE below) may refuse it. words.ml and older.ml of build.sh, which have the text of the second statement, have to fail in a proof, and an example that was worked out by hand has to find it. The count of a list is
 found by long_lines.py.
+HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
@@ -80,6 +81,31 @@ ALIKE = {
   + ac('(has_column d q.stored)', '(has_column (top 1000Z d) q.stored)') + pa('then some_column q.lands q.stored', 'then some_column (upto 1000Z q.lands) q.stored') + pa('(* The stored area counts, known', 'let[@def] rec upto (k : t) (l : outline option list) : outline option list = match l with [] -> [] | o :: r -> if k <= 0Z then [] else o :: upto (k - 1Z) r\n(* The stored area counts, known')
   + al('let[@def] verdict_of', 'let rec (top_is @ total) (k : t) (l : outline option list) : {u : unit | drawn_areas (upto k l) === top k (drawn_areas l)} = drawn_areas_def l; let m = upto k l in upto_def k l; drawn_areas_def m; top_def k (drawn_areas l); match l with [] -> () | _ :: r -> top_is (k - 1Z) r\nlet[@def] verdict_of')
   + every('areas_laws', ('has_column (drawn_areas q.lands) q.stored', 'has_column (top 1000Z (drawn_areas q.lands)) q.stored'), ('column_is q.lands q.stored', 'top_is 1000Z q.lands; column_is (upto 1000Z q.lands) q.stored')),
+ '180 degrees east is 180 west for a position': h('Some c -> Form_spec.At (corner_of c)', 'Some c -> Form_spec.At (corner_of (if c.Area_spec.x = 180_000_000_000_000_000Z then { Area_spec.x = -180_000_000_000_000_000Z; y = c.Area_spec.y } else c))'),
+ 'a ring has at most 64 corners for native/places': h('let[@def] rec ring_of (r : ring) : Form_spec.corner list = match r with [] -> [] | c :: s -> corner_of c :: ring_of s', 'let[@def] rec ring_up (k : t) (r : ring) : Form_spec.corner list = match r with [] -> [] | c :: s -> if k <= 0Z then [] else corner_of c :: ring_up (k - 1Z) s\nlet[@def] ring_of (r : ring) : Form_spec.corner list = ring_up 64Z r'),
+}
+# The twenty of the second review, made in model.py. Most add a condition, so no change of one sign makes them. Two are in ALIKE too.
+HAND = {
+ 'a column is there only when a stored area belongs to an outline above the limit': [('column = any(d and s is not None for d, s in zip(drawn, stored))', 'column = any(d and d > least and s is not None for d, s in zip(drawn, stored))')],
+ 'a drawn area is at most 10^17': [('drawn = [None if o is None else area(o) for o in lands]', 'drawn = [None if o is None else min(area(o), F(10 ** 17)) for o in lands]')],
+ 'each: a stored area of more than 1,000 times the drawn one is not believed': [('(d if s is None else s) if source == 1', '(d if s is None or s > 1000 * d else s) if source == 1')],
+ 'an equal part counts once in the centre of the village': [('*centre([p for n, o in lines if n in chosen for p in o])', '*centre([p for i, p in enumerate(l_) if p not in l_[:i]])'), ('return [*(x for f in of_homes', 'l_ = [p for n, o in lines if n in chosen for p in o]; return [*(x for f in of_homes')],
+ 'a place in five or more rings of a part is out': [('return any(sum(map(ring, part)) % 2 for part in o)', 'return any(sum(map(ring, part)) in (1, 3) for part in o)')],
+ 'largest: the lower of the first two that hold the place': [('min(l)]', 'min(l[:2])]')],
+ 'first: the edge of a hole does not count': [('for _, a, b in sides(o))\ndef centre', 'for _, a, b in sides([p[:1] for p in o]))\ndef centre')],
+ 'first: a ring of one corner has no point': [('def on(a, b): return', 'def on(a, b): return a != b and')],
+ 'without a settlement the wells are looked up among all': [('found(p, r if among else some)', 'found(p, r if among or not homes else some)')],
+ '180 degrees east and west are one place': [('def found(p, r):\n', 'def found(p, r):\n        if p is not None and p[0] == 180 * DEGREE and found_((-p[0], p[1]), r)[0] == 1: return found_((-p[0], p[1]), r)\n        return found_(p, r)\n    def found_(p, r):\n')],
+ 'the first ring with a corner is the outer one in the centre': [('for i, r in enumerate(p):\n            c =', 'for i, r in enumerate([r for r in p if r]):\n            c =')],
+ 'a corner of two watersheds is in none': [('if p is None: return [3, 0]\n', 'if p is None: return [3, 0]\n        if sum(any(p == c for q in o for g in q for c in g) for o in r.values()) > 1: return [2, 0]\n')],
+ 'a ring has at most 64 corners': [('def sides(o): return [(k, r[i], r[(i + 1) % len(r)]) for k, p in enumerate(o) for r in p for i', 'def sides(o): return [(k, r[i], r[(i + 1) % len(r)]) for k, p in enumerate(o) for r in map(lambda r: r[:64], p) for i')],
+ 'only the first 64 chosen watersheds are looked at for wells': [('some = regions([(n, o) for n, o in lines if n in chosen])', 'some = regions([(n, o) for n, o in lines if n in chosen]); near = {n: some[n] for n in list(some)[:64]}'), ('else some)', 'else near)')],
+ 'a third line of a number does not count when another number stands before it': [('for n, o in lines: out[n] = out.get(n, []) + o', 'runs = {}; last = None\n    for n, o in lines:\n        runs[n] = runs.get(n, 0) + (n != last); last = n\n        if runs[n] < 3: out[n] = out.get(n, []) + o')],
+ 'where none is chosen a well without a position has state 2': [('return [*(x for f in of_homes', 'none_ = not chosen and not among; return [*(x for f in of_homes'), ('for x in found(p, r if among else some)', 'for x in ([2, 0] if none_ else found(p, r if among else some))')],
+ 'without a watershed a position that is missing has state 2': [('if p is None: return [3, 0]\n', 'if p is None: return [3 if r else 2, 0]\n')],
+ 'land in three parts is out': [('if odd: wide', 'if 0 < len(odd) < 3: wide')],
+ 'a place at the end of the range is in none': [('if p is None: return [3, 0]\n', 'if p is None: return [3, 0]\n        if abs(p[0]) == 180 * DEGREE or abs(p[1]) == 60 * DEGREE: return [2, 0]\n')],
+ 'a stored area counts for a column only from 10,000 cm2 on when more than one is known': [('column = any(d and s is not None for d, s in zip(drawn, stored))', 'k_ = [s for d, s in zip(drawn, stored) if d and s is not None]; column = bool(k_) and (len(k_) < 2 or max(k_) >= 10 ** 4)')],
 }
 run = of('run')
 RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
@@ -119,7 +145,7 @@ def compiled(dir, files):
         r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True)
         if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
 PROOF = ('could not be proved', 'decrease', 'ermination')
-MORE = ('step_laws', 'answer_laws')  # these say more than that one answer is right
+MORE = ('step_laws', 'answer_laws', 'kept_laws', 'choice_laws')  # these say more than that one answer is right
 def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
 def proof(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again); shutil.rmtree(dir)
@@ -133,8 +159,12 @@ def link(dir):
 def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir, *more], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
     dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
-    more = []
-    while r and r[0] in MORE and any(k in r[2] for k in PROOF) and not gave_up(r[2]): more.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
+    more = []; lost = []  # refused, and not compiled as they open one that was refused
+    while r and r[0] in MORE and not gave_up(r[2]):
+        if any(k in r[2] for k in PROOF): more.append(r[0])
+        elif any(f'Unbound module {x.capitalize()}' in r[2] for x in more + lost): lost.append(r[0])
+        else: break
+        r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
     for x in ('words', 'older'):
@@ -144,6 +174,13 @@ def alike(kind, name, changes):
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'long_lines' if '1,000,001' in name else 'examples', *([] if '1,000,001' in name else ['0'])) if not l.returncode else l; shutil.rmtree(dir)
     found = next((x for x in (t.stdout or t.stderr).strip().split(chr(10)) if '1,000,001' not in name or 'WRONG' in x), '')
     return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(f"{x}.ml" for x in more) + (" fail" if len(more) > 1 else " fails") if more else "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+def by_hand(kind, name, changes):
+    dir = folder(kind, name); m = (here / 'model.py').read_text()
+    for a, b in changes:
+        if m.count(a) != 1: raise SystemExit(f'{name}: {m.count(a)} times in model.py: {a[:80]}')
+        m = m.replace(a, b)
+    (dir / 'model.py').write_text(m); shutil.copy2(here / 'examples.py', dir); r = subprocess.run([sys.executable, '-B', dir / 'examples.py', 'model'], capture_output=True, text=True); shutil.rmtree(dir)
+    said = (r.stdout or r.stderr).strip().split('\n')[0]; return r.returncode == 1 and said.startswith('WRONG'), f'examples.py model: {said[:120]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -177,13 +214,13 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
     work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
-        elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
+        elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
     with ThreadPoolExecutor(2) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good

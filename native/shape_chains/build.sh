@@ -44,7 +44,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec land_spec In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code areas_spec handed villages_spec asked_form reading quick_area areas_code question_spec villages_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws watershed_texts/plain land_plain areas_plain land_laws areas_laws step_laws villages_plain centre_laws villages_laws below_laws answer_plain answer_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec land_spec In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code areas_spec handed villages_spec asked_form reading quick_area areas_code question_spec villages_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws watershed_texts/plain land_plain areas_plain land_laws areas_laws step_laws villages_plain centre_laws villages_laws below_laws answer_plain answer_laws kept_plain kept_laws choice_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
 [ "$(tr '\n' ' ' < shape_chains/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
 # The name under which a line of order.txt is compiled, and its file.
@@ -57,13 +57,13 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 c945cc1f8449dd6c1d888edaf1a5961e579ea88381cc99717c92531272e88541 shape_chains/marks.py
 8d81c94659c8ffa097f9cb3326781b810650d1af7cf862cb1ec347490842724e shape_chains/model.py
-2fcb24817f8bf2f513257adcd3613d01be1cb784cc5feef882563840dd34868b shape_chains/examples.py
+f3737b2f47bb9bc3d08a76c2b35949de97e9d87e8e621c662239e4becaf88157 shape_chains/examples.py
 afd7b866b7c402431b21b8b1286a77bb4686313044384e1eeff2376c74ca977b shape_chains/effects.py
 44ac9256163641f0a237cac93e9695ea6f82b49ea0187a54bfee595b2b53a4f8 shape_chains/runner_test.py
 ce2513140ead688a11fc4c3fb051ec9c41794ce14806ea208d1e870c8333db6e shape_chains/long_lines.py
-51d82b0fe36ae660025b22cbc2d57682f3c50b6bb5622d210920d6d1aa5bcef6 shape_chains/breaks.py
-1d7043077f9dbbd4673468648af7772d8209aa4cef14f493d368afcebe4cf307 shape_chains/glue.py
-cbd7d388fa57bec2e98a641003bb3cc2585d11db867715b47c73c6f476846957 shape_chains/glue.txt
+9335c69e10f1e0b12de98aa32d35db76265987be52cdcf2b78860d40abba8e47 shape_chains/breaks.py
+9ba22d3c44ddde4185f0bd761f91fc510e9e982030b497eb0feb4deec73a0950 shape_chains/glue.py
+76f5c23ac01f2a2dbf6f383c91bceabfa27a84439781882d0af8ccf9eac39793 shape_chains/glue.txt
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -230,6 +230,27 @@ let (well_chosen @ total) (q : {q : Land_spec.village | q.Land_spec.among = 0Z})
 (* The number below the line of an area is above 0. So the area is handed on as native/overlaps gives it, but for one below 0, and Lean proves there that there is none. *)
 let (as_it_is @ total) (o : Land_spec.outline) :
     {u : unit | let f = Area_spec.area Area_spec.Steps 10_000_000_000_000Z o in Bigint.( < ) 0Z f.Area_spec.d && (Bigint.( < ) f.Area_spec.n 0Z || Areas_spec.drawn_area (Some o) === Some f)} = Answer_laws.as_it_is o
+(* A question of section 3 is handed to native/places whole: the lines have the number, parts, rings and corners of the watersheds, each in its place, and each position is there. *)
+let (all_is_kept @ total) (q : {q : Land_spec.village | not (Villages_plain.out_of_reach q)}) :
+    {u : unit | Kept_plain.same_lines q.Land_spec.sheds (Handed.lines_of q.Land_spec.sheds) && Kept_plain.places_kept q.Land_spec.homes && Kept_plain.places_kept q.Land_spec.wells} =
+  Villages_plain.out_of_reach_def q; Kept_laws.lines_kept q.Land_spec.sheds; Kept_laws.places_are_kept q.Land_spec.homes; Kept_laws.places_are_kept q.Land_spec.wells
+(* Which of several watersheds a settlement gets, and with [among] = 1 a well. [w] is the number of any watershed. State 2: it does not hold the place. State 1 and a number v: v holds
+   the place, and when w does too, v is the smaller number for [largest], and for [first] no line of w comes in front of all lines of v. *)
+let (which_one @ total) (q : {q : Land_spec.village | Bigint.( <= ) 0Z q.Land_spec.pick && Bigint.( <= ) q.Land_spec.pick 1Z}) (is_well : {b : bool | not b || q.Land_spec.among = 1Z}) (i : Bigint.t) (w : {w : int | 1 <= w && In_places__Site_plain.some_line w (Handed.lines_of q.Land_spec.sheds)}) :
+    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Villages q)) with [] -> false | None :: _ -> false | Some k :: a -> k <> 0Z ||
+      (match Answer_plain.position_at i (if is_well then q.Land_spec.wells else q.Land_spec.homes), Answer_plain.pair_at i (if is_well then Answer_plain.of_wells q a else a) with
+      | Some (Some c), Some (s, n) ->
+        let p = Handed.corner_of c in let l = Handed.lines_of q.Land_spec.sheds in let v = Villages_plain.machine n in
+        let holds (v : int) : bool = if q.Land_spec.pick = 1Z then In_places__Shapes_plain.point_touching p (In_places__Shapes_plain.land_of v l) else In_places__Shapes_plain.is_in p (In_places__Shapes_plain.land_of v l) in
+        (s === Some 2Z && not (holds w)) || (s === Some 1Z && In_places__Site_plain.some_line v l && holds v && (not (holds w) || w = v || (if q.Land_spec.pick = 1Z then not (In_places__Site_plain.earlier w v l) else v < w)))
+      | Some (Some _), None -> false | _ -> true)} =
+  let q_ = Asked_form.Villages q in Reading.question_back q_; Question_spec.reply_def (Asked_form.asked q_); Question_spec.answered_def q_; Question_spec.answer_def q_; Question_spec.refusal_def q_; Cell_spec.refuse_def (Question_spec.refusal q_);
+  if Question_spec.refusal q_ = 0Z then begin
+    let a = Villages_spec.villages_answer q in if is_well then Choice_laws.well_found q i else Choice_laws.settlement_found q i; Handed.small_def q.Land_spec.pick; let l = Handed.lines_of q.Land_spec.sheds in
+    match Answer_plain.position_at i (if is_well then q.Land_spec.wells else q.Land_spec.homes), Answer_plain.pair_at i (if is_well then Answer_plain.of_wells q a else a) with
+    | Some (Some c), Some (s, n) -> Handed.place_of_def (Some c); Choice_laws.holder (Handed.small q.Land_spec.pick) (Handed.corner_of c) l s n w
+    | _ -> () end
+  else ()
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals and the numbers of a degree are here.
 # So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format, handed.ml and the words of the
@@ -359,6 +380,14 @@ let (answer_plain_pair_at @ total) (i : t) (a : t option list) : {ok : unit | An
 let (answer_plain_last @ total) (n : t) (a : t option list) : {ok : unit | Answer_plain.last n a === (if Land_spec.many a <= n then a else match a with [] -> [] | _ :: r -> Answer_plain.last n r)} = Answer_plain.last_def n a
 let (answer_plain_position_at @ total) (i : t) (l : Area_spec.corner option list) : {ok : unit | Answer_plain.position_at i l === (match l with [] -> None | p :: r -> if i <= 0Z then Some p else Answer_plain.position_at (i - 1Z) r)} = Answer_plain.position_at_def i l
 let (answer_plain_of_wells @ total) (q : Land_spec.village) (a : t option list) : {ok : unit | Answer_plain.of_wells q a === (Answer_plain.last (2Z * Land_spec.many q.Land_spec.wells) a)} = Answer_plain.of_wells_def q a
+let (kept_plain_same_corner @ total) (c : Area_spec.corner) (d : In_places__Form_spec.corner) : {ok : unit | Kept_plain.same_corner c d === (of_int d.In_places__Form_spec.x = c.Area_spec.x && of_int d.In_places__Form_spec.y = c.Area_spec.y)} = Kept_plain.same_corner_def c d
+let (kept_plain_same_ring @ total) (r : Land_spec.ring) (s : In_places__Form_spec.corner list) : {ok : unit | Kept_plain.same_ring r s === (match r, s with [], [] -> true | c :: r, d :: s -> Kept_plain.same_corner c d && Kept_plain.same_ring r s | _ -> false)} = Kept_plain.same_ring_def r s
+let (kept_plain_same_part @ total) (p : Land_spec.part) (s : In_places__Form_spec.corner list list) : {ok : unit | Kept_plain.same_part p s === (match p, s with [], [] -> true | r :: p, q :: s -> Kept_plain.same_ring r q && Kept_plain.same_part p s | _ -> false)} = Kept_plain.same_part_def p s
+let (kept_plain_same_land @ total) (o : Land_spec.outline) (s : In_places__Form_spec.outline) : {ok : unit | Kept_plain.same_land o s === (match o, s with [], [] -> true | p :: o, q :: s -> Kept_plain.same_part p q && Kept_plain.same_land o s | _ -> false)} = Kept_plain.same_land_def o s
+let (kept_plain_same_line @ total) (w : Land_spec.shed) (h : In_places__Form_spec.line) : {ok : unit | Kept_plain.same_line w h === ((match h.In_places__Form_spec.number with None -> false | Some n -> of_int n = w.Land_spec.number) && (match h.In_places__Form_spec.place with In_places__Form_spec.Shape s -> Kept_plain.same_land w.Land_spec.land_ s | _ -> false))} = Kept_plain.same_line_def w h
+let (kept_plain_same_lines @ total) (l : Land_spec.shed list) (s : In_places__Form_spec.line list) : {ok : unit | Kept_plain.same_lines l s === (match l, s with [], [] -> true | w :: l, h :: s -> Kept_plain.same_line w h && Kept_plain.same_lines l s | _ -> false)} = Kept_plain.same_lines_def l s
+let (kept_plain_same_place @ total) (p : Area_spec.corner option) (f : In_places__Form_spec.place) : {ok : unit | Kept_plain.same_place p f === (match p with None -> (match f with In_places__Form_spec.Nowhere -> true | _ -> false) | Some c -> (match f with In_places__Form_spec.At d -> Kept_plain.same_corner c d | _ -> false))} = Kept_plain.same_place_def p f
+let (kept_plain_places_kept @ total) (l : Area_spec.corner option list) : {ok : unit | Kept_plain.places_kept l === (match l with [] -> true | p :: r -> Kept_plain.same_place p (Handed.place_of p) && Kept_plain.places_kept r)} = Kept_plain.places_kept_def l
 let (step_laws_all_whole @ total) (l : Area_spec.fraction option list) (s : t option list) : {ok : unit | Step_laws.all_whole l s === (match l, s with d :: l, v :: s -> { In_shapes__Map_spec.drawn = (match d with None -> None | Some f -> Some f.Area_spec.n); stored = v } :: Step_laws.all_whole l s | _ -> [])} = Step_laws.all_whole_def l s
 let (step_laws_are_whole @ total) (l : Area_spec.fraction option list) : {ok : unit | Step_laws.are_whole l === (match l with [] -> true | d :: r -> (match d with None -> true | Some f -> f.Area_spec.d = 1Z && 0Z <= f.Area_spec.n) && Step_laws.are_whole r)} = Step_laws.are_whole_def l
 let (step_laws_source_of @ total) (s : t) : {ok : unit | Step_laws.source_of s === (if s = 0Z then In_shapes__Map_spec.Column else if s = 1Z then In_shapes__Map_spec.Each else In_shapes__Map_spec.Drawn)} = Step_laws.source_of_def s
@@ -565,7 +594,7 @@ cp shape_chains/run.ml $out/; cd $out; for m in $written; do $voxc $strict -c $m
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names at the end are those that it uses without one. The contract holds [reply], [question_in], [many], [on_side] and [crossing] by laws of
 # their own, and native/overlaps proves in Lean what [area] and [shared] are.
-"$python" -I -B $native/shape_chains/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml older.ml letters.ml -- plain.ml land_plain.ml areas_plain.ml villages_plain.ml rule_plain.ml answer_plain.ml -- \
+"$python" -I -B $native/shape_chains/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml older.ml letters.ml -- plain.ml land_plain.ml areas_plain.ml villages_plain.ml rule_plain.ml answer_plain.ml kept_plain.ml -- \
   step_laws.ml land_spec.ml asked_form.ml handed.ml in_places__Shapes_plain.ml in_places__Site_plain.ml text_spec.ml text_laws.ml whole_laws.ml -- \
   Question_spec.reply Reading.question_in Land_spec.many Area_spec.area Area_spec.shared Number_spec.on_side Number_spec.crossing Areas_spec.judged_all Areas_spec.verdicts_out In_shapes__Map_spec.judged_all
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }

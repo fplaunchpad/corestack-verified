@@ -1,6 +1,6 @@
 # From stored outlines to the figure, in one question
 
-The [rule](../../experiments/coverage/chains/rule_2.md) in Vox: sections 2 and 3, with section 7. This is version 2. Sections 4, 5 and 6 are missing. Nearly all steps of these calculations were proved before, in [native/overlaps](../overlaps/README.md), [shapes](../shapes/README.md), [places](../places/README.md) and [zones](../zones/README.md). A caller carried the numbers from one to the next. Here one question takes the outlines and gives the figures. Between two steps a number is exact, and a figure is rounded once.
+The [rule](../../experiments/coverage/chains/rule_2.md) in Vox: sections 2 and 3, with section 7. This is version 3. Sections 4, 5 and 6 are missing. Nearly all steps of these calculations were proved before, in [native/overlaps](../overlaps/README.md), [shapes](../shapes/README.md), [places](../places/README.md) and [zones](../zones/README.md). A caller carried the numbers from one to the next. Here one question takes the outlines and gives the figures. Between two steps a number is exact, and a figure is rounded once.
 
 ```
 native/shape_chains/build.sh                       # proves everything, links the program and tests it, about 80 s
@@ -12,15 +12,31 @@ python3 -I native/shape_chains/glue.py             # which lines only join finis
 | No. | Section | |
 |---|---|---|
 | 341, watersheds that are large enough | 2 | in full, with the outlines, the stored areas and the limit as inputs |
-| 325, watershed of a settlement and of a well, centre of the village | 3 | in full, with the outlines and the positions as inputs. A *reservation*: for land in two watersheds the rule and the code differ, see below |
+| 325, watershed of a settlement and of a well, centre of the village | 3 | in full, with the outlines and the positions as inputs. A *reservation*: for the centre of the village the rule and the code differ where watersheds overlap, see below |
 
-**What the caller does.** It numbers the identifiers of the watersheds, as section 3 takes whole numbers. It turns hectares into whole cm² before the limit is looked at, for the stored areas and for `least`. It leaves out rejected and deleted settlements, wells and water structures.
+**What the caller does.** It numbers the identifiers of the watersheds, as section 3 takes whole numbers. It turns decimal degrees into whole units of 10^-15 degree, and hectares into whole cm², for the stored areas and for `least`. Nothing here checks this. A rounding there can decide a watershed that is at the limit, or a place that is on a side. It leaves out rejected and deleted settlements, wells and water structures. **One position, corner or stored area out of range refuses the whole question** with *Range*, so the caller has to take such a one out, or give it as `M`.
+
+**Which settings.**
+
+| | The code | We recommend |
+|---|---|---|
+| `source` | `column` in the local route, `drawn` on Earth Engine. Both are in use, so near the limit they can keep different watersheds | `each` |
+| `least` | 40,000,000,000 cm², 400 ha | |
+| `pick` | `first` for settlements. For wells no setting, see below | `largest` |
+| `among` | `chosen` | `all` |
+
+Section 2 of [the rule](../../experiments/coverage/chains/rule_2.md) says why, and where in the code this is.
 
 **Where the CoRE Stack code gives other answers in section 3**, with each setting:
 
-- Wells on a side. `pick` is one for settlements and wells. The code gives a settlement on a side to the first watershed, and a well on a side to none.
-- `first` with a number that has several lines. Here it goes by regions, and the place of a region is that of its first line. In the code it goes by lines.
-- Land in two watersheds counts twice in the centre of the village. In the code it counts once.
+- *Wells on a side.* `pick` is one for settlements and wells. The code gives a settlement on a side to the first watershed, and a well on a side to none.
+- *`first` with a number that has several lines.* Here it goes by regions, and the place of a region is that of its first line. In the code it goes by lines.
+- *The centre of a chosen watershed with several lines.* Here it is that of all its lines. In the table of the code it is that of the first line alone.
+- *Land in two watersheds* counts twice in the centre of the village. In the code it counts once.
+- *An outline without an area* has no centre here, `M M`, and is left out of the centre of the village.
+- *An outline that crosses itself* is not repaired in the code, and beside another chosen one it can stop the report. Here it has an answer, see the next paragraph.
+- *The order of the chosen* is by number here. In the code it is that of their names as texts, `100_1` before `10_2`.
+- *A settlement without a position* stops the report in the code. Here it has the state 3.
 
 **A figure of eight** has an area in section 2, that of both halves. In section 3 its two halves can cancel, and then it has no centre. Both are as the rule says: an area is that of the points, and a centre comes from the sums over the sides.
 
@@ -38,6 +54,8 @@ python3 -I native/shape_chains/glue.py             # which lines only join finis
 |---|---|
 | section 2 | `0`, the list of the numbers that remain, then the reason and the area in cm² of each watershed |
 | section 3 | `0`, state and number of each settlement, the list of the chosen watersheds, each with its number and its centre in 10^-9 degree, the centre of the village, state and number of each well. A centre that does not exist is `M M` |
+| a reason | 0 the watershed remains, 1 it has no outline, 2 its outline has no area, 3 no area is known, as there is a column and it is blank there, 4 the area is not above `least`. The area is `M` for 1 to 3 |
+| a state | 1 in the watershed that is named, 2 in none that is looked at, 3 without a position. The number is 0 for 2 and 3 |
 | else | alone: `2` no question, `11` *Argument*, `12` *Size*, `13` *Range* |
 
 Example 2.1 of the rule with its first outline alone, and a square with a settlement in its middle:
@@ -70,16 +88,22 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 |---|---|
 | `written_is_read`, `read_is_written` | a question is read from a line exactly when the line is the one that is written for it |
 | `the_finished_step` | where the areas are whole, the reasons and areas of section 2 are those of the finished native/shapes, for each source and list |
-| `no_number_changes` | native/places takes numbers of the machine. Each corner and each number in range is the same there |
+| `no_number_changes` | native/places takes numbers of the machine. One corner, or one number, that is in range is the same there. It says nothing of a list |
 | `none_added` | in section 2 a larger `least` adds no watershed |
 | `one_place` | with `among` = `all` a settlement and a well at one place get the same state and number, with each `pick` |
 | `well_chosen` | with `chosen` the watershed of a well is one that a settlement has |
 | `as_it_is` | the number below the line of an area is above 0. So the area is handed on as native/overlaps gives it, or it is below 0, and Lean proves there that none is |
+| `which_one` | for a settlement, and with `all` for a well. State 2: no watershed of the list holds the place. State 1: the one that is named holds it. With `largest`, each other one that holds it has a higher number. With `first`, none of them has a line in front of all lines of the one that is named |
+| `all_is_kept` | a question of section 3 is handed to native/places whole: each number, part, ring, corner and position is there, in its place, with the same numbers, and nothing else is |
 | `met_areas`, `met_villages` | there are questions of every length of the list of watersheds that the rule allows that are not refused |
 
-**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format, of the second statement and of these laws, 233 in all, and `marks.py` holds each against the text of its definition, sign by sign. What `area` is on the ground is proved in Lean by native/overlaps, for the same text. No theorem spans both systems.
+**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format, of the second statement and of these laws, 241 in all, and `marks.py` holds each against the text of its definition, sign by sign. What `area` is on the ground is proved in Lean by native/overlaps, for the same text. No theorem spans both systems.
 
-**Not said**: that the rule is right, or that both statements read it right. That the order of the watersheds has no effect with `largest`. That no area is below 0 is proved in Lean and not here: the definition would take 0 for one that is.
+**Not said**: that the rule is right, or that both statements read it right. That the order of the watersheds has no effect with `largest`.
+
+**`largest` is about the place and not the size.** A place lies wholly in each watershed that holds it, so they are all equal, and the lowest number is taken.
+
+**What rests on Lean alone.** If native/overlaps gave an area below 0, both statements here would take 0 for it, and the watershed would have the reason 2. No reason of its own says so. The theorem `area_is_area` of [native/overlaps](../overlaps/lean/Results.lean) excludes it for every outline, without a condition: the fraction is the measure of a set of points. So a user depends on that theorem, and on `translate.py` there, which writes the text of `area_spec.ml` in Lean.
 
 ## Large inputs
 
@@ -100,12 +124,23 @@ Nearly all the time of an area was in the remainders of the big numbers of Vox: 
 
 ## Tested
 
-- `examples.py`: 446 questions with answers worked out by hand, among them each example of the rule for these sections, and 3,600 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. The first review gave 4 of them, for three mistakes that no other found. A dozen have a list with many things in it where the last one decides, or one known of many: a change of one sign cannot show that these are missing.
-- [every_change.py](../every_change.py) changes each sign, number and condition of `model.py` alone, 859 changes, and lists those that no answer by hand finds. 71 are left, and each was read. They are limits for lengths, which `long_lines.py` or `words.ml` hold, digits behind those that a constant is rounded to, heights at which a shape is cut without need, and other changes that alter no answer.
+- `examples.py`: 502 questions with their own answers, among them each example of the rule for these sections, and 3,600 made by chance with the answers of `model.py`. 501 are worked out by hand and none is taken from `model.py`. The area of 60 by 30 degrees comes from another program. 58 of the 502 are from the two reviews. Many have a list with many things in it where the last one decides, or two rare things at one time.
+- [every_change.py](../every_change.py) changes each sign, number and condition of `model.py` alone, 908 changes, and lists those that no answer by hand finds. 67 are left. 36 of them are about the limits for lengths, which `long_lines.py` or `words.ml` hold. The other 31 were read, and we found no input for which they alter an answer. That is reading and no proof: after version 2 the same was said of 71, and there were inputs for at least 8 of these.
 - `effects.py`: each number of 132 questions is changed alone. Each has an effect on an answer but the counts, and the stored areas with `drawn`.
 - `against_reference.py`: questions of [reference/shape_chains](../../reference/shape_chains), which another author wrote from the words of the rule alone. 16,600 were asked and none differs. The build asks 50 of each kind.
 - `runner_test.py` and `long_lines.py`: files, exit codes, bytes, and long lists.
-- `breaks.py`: 118 deliberate mistakes and 3 changes that alter nothing, and all come out as they should. 31 in the definition fail a proof, and so do 11 in the second statement alone. 32 are made in both alike: `words.ml` refuses each, and an example by hand finds it. For 7 of these a proof in `step_laws.ml` fails too, as it compares with the finished folder, and for 8 one in `answer_laws.ml`, mostly as the proof follows the text and not as the law is false. 6 are in `run.ml`, and 38 in the build: a step on trust, an emptied test, another solver, a file without a checksum. In version 2 the kinds SAME, ALIKE and BUILD were run again.
+- `breaks.py`: 140 deliberate mistakes and 3 changes that alter nothing, and all come out as they should.
+
+| Kind | | Found by |
+|---|---|---|
+| in the definition | 31 | a proof |
+| in the second statement alone | 11 | a proof |
+| in both alike, or in what both share | 34 | `words.ml`, and an example by hand. For 21 a proof in the laws about the answers fails too, or in `step_laws.ml`, which compares with the finished folder. Mostly the proof follows the text there, and the law is not false |
+| the twenty of the second review, in `model.py` alone | 20 | an example by hand |
+| in `run.ml` | 6 | `runner_test.py` |
+| in the build: a step on trust, an emptied test, another solver, a file without a checksum | 38 | `build.sh` |
+
+  In version 3 the kinds SAME, ALIKE, HAND and BUILD were run again, and not the others.
 
 ## Reused, and what is glue
 
@@ -115,13 +150,13 @@ No finished folder was changed. 42 files of others are used as they are, with a 
 |---|---|---|---|---|
 | definition | 5 | 17 | 0 | 193 |
 | second statement | 6 | 34 | 0 | 81 |
-| laws | 80 | 165 | 0 | 158 |
+| laws | 131 | 165 | 0 | 158 |
 | code | 0 | 0 | 43 | 33 |
-| together | 91 | 216 | 43 | 465 |
+| together | 142 | 216 | 43 | 465 |
 
-465 of 815 lines are glue, 57%. Without the laws of version 2, which join nothing, it was 465 of 657, 71%.
+465 of 866 lines are glue, 54%. Without the laws of versions 2 and 3, which join nothing, it was 465 of 657, 71%.
 
-- **New** is little: which watersheds are chosen, and the outline of all of them. The other 68 lines are three laws about the answers, in `answer_laws.ml`.
+- **New** is little: which watersheds are chosen, and the outline of all of them. The other 119 lines are laws about the answers and the hand-over, in `answer_laws.ml`, `choice_laws.ml` and `kept_laws.ml`.
 - **Again**: section 3 of native/shapes is for whole areas, and here the area is a fraction. The centre of native/zones had no second statement for outlines as native/places has them. `below_laws.ml` proves in Vox what Lean has for the number below the line.
 - **Glue** is most of it: the format with its reader, three sorts of outlines (native/overlaps, places and zones have one each), limits, and the order of the answer.
 

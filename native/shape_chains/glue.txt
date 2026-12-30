@@ -28,5 +28,8 @@ again below_laws above_two all_above places_above lists_above edges_above diviso
 new answer_plain among_first says_remains with_least pair_at last position_at of_wells
 again answer_laws drawn_below as_it_is
 new answer_laws stands_in count_up stands_is larger judged_less stands_less none_added pair_of pair_is one_more many_found last_over last_found last_centre last_regions looked_up wells_last one_place kept_chosen well_chosen
+new kept_plain same_corner same_ring same_part same_land same_line same_lines same_place places_kept
+new kept_laws corner_kept ring_kept part_kept land_kept lines_kept places_are_kept
+new choice_laws none_for best_for lies_is can_is holder settlement_found well_found
 glue rule_plain refused_as why_refused figures_right right_for right
 glue rule_laws size_up alone_is question_right line_right reply_is_right one_answer never_empty
