@@ -63,6 +63,15 @@ def large():
     drawn('an island in a hole', [[a, c, b]], 2 * K1350); drawn('a hole that sticks out', [[b, a]], 2 * K1350); drawn('a hole twice', [[a, b, b]], 3 * K1350)
     for name, o in (('no part', []), ('a part without a ring', [[]]), ('a ring without a corner', [[[]]]), ('one corner', [[a[:1]]]), ('two corners', [[a[:2]]]), ('a line', [[ring((78, 13), (79, 14), (80, 15))]]), ('a ring as its own hole', [[a, a]]), ('a ring that goes round twice', [[a * 2]])): small(name, o, 2, M)
     small('no outline', M, 1, M)
+    # Two sides cross that begin at two heights. In a cell of 8 by 8 the corners are (0, 0), (8, 8), (8, 2), (0, 6), and they cross at (4, 4): two triangles of 12 out of 64.
+    drawn('sides cross that begin at two heights', [[[(78 * D + p * D // 8000, deg('13.5') + q * D // 800) for p, q in ((0, 0), (8, 8), (8, 2), (0, 6))]]], 449_154_925)
+    # 100 units wide over the whole strip: 1,197.746466 * 100 / 10^6 = 0.12 cm2. That is above 0 and is shown as 0.
+    drawn('an area that is shown as 0', wide(100), 0); case('it makes the column known', ask([wide(100), cells(1)], [9, M], least=8), 0, 1, 1, 0, 9, 3, M)
+    case('only the 1,001st has a stored one', ask([cells(1)] * 1001, [M] * 1000 + [9], least=8), 0, 1, 1001, *[3, M] * 1000, 0, 9)
+    # Many parts, holes and corners: forty cells beside each other, a part of 100 cells with forty holes, and one cell with forty more corners on its south side.
+    unit_ = D // 1000; cell_ = lambda i: [(78 * D + x, deg(y)) for x, y in ((i * unit_, '13.5'), ((i + 1) * unit_, '13.5'), ((i + 1) * unit_, '13.51'), (i * unit_, '13.51'))]; whole_ = [(78 * D, deg('13.5')), (78 * D + 100 * unit_, deg('13.5')), (78 * D + 100 * unit_, deg('13.51')), (78 * D, deg('13.51'))]
+    drawn('forty parts', [[cell_(i)] for i in range(40)], 40 * K1350); drawn('forty holes', [[whole_, *[cell_(2 * i) for i in range(40)]]], 60 * K1350); a_ = cell_(0); drawn('forty corners more', [[[a_[0], *[(78 * D + i * unit_ // 41, a_[0][1]) for i in range(1, 41)], *a_[1:]]]], K1350)
+    case('one of forty has an area', ask([M] * 39 + [cells(1)], [9] * 39 + [M], least=8), 0, 1, 40, *[1, M] * 39, 0, K1350)
     # Which area: the stored one, the drawn one, or none.
     x, y = cells(1), cells(5); k, m = K1350, 5 * K1350
     case('drawn takes no stored one', ask([x, y], [9 * k, 1], DRAWN, 2 * k), 0, 1, 2, 4, k, 0, m); case('each takes a stored one that is smaller', ask([y], [7], EACH, 7), 0, 0, 4, 7); case('each without a stored one', ask([y], source=EACH, least=7), 0, 1, 1, 0, m)
@@ -101,6 +110,10 @@ def homes():
     both('beside a slanted side', tri, at(('12.9', 22)), largest=yes, first=yes); both('on it', tri, at((13, 22)), largest=no, first=yes); both('one unit beside it', tri, [(13 * D - 1, 22 * D)], largest=yes, first=yes)
     both('beyond it', tri, at(('13.1', 22)), largest=no, first=no); both('one unit beyond it', tri, [(13 * D + 1, 22 * D)], largest=no, first=no); both('on the line of it, further north', tri, at((9, 30)), largest=no, first=no); both('on the line of it, further south', tri, at((15, 18)), largest=no, first=no)
     both('on the line of the south side', [ONE], at((12, 0)), largest=no, first=no); both('on the line of the east side', [ONE], at((10, 12)), largest=no, first=no); both('on the line of the west side', [ONE], at((0, -1)), largest=no, first=no); both('west of the south side', [ONE], at((-1, 0)), largest=no, first=no)
+    # Beside each end of each side, on its line, and in the middle of each side. The longitudes are below or above the latitudes, and the ring goes both ways.
+    for w, s in ((40, 0), (0, 40), (-40, 0), (0, -40), (-40, 20), (20, -40)):
+        mid_ = spot(w + 5, s + 5); beside = at(*[(w + i, s + j) for i in (-5, 15) for j in (0, 10)], *[(w + i, s + j) for i in (0, 10) for j in (-5, 15)]); on_ = at((w + 5, s), (w, s + 5), (w + 5, s + 10), (w + 10, s + 5))
+        for way in (1, -1): case(f'the lines of the sides, {w} {s} {way}', told([(1, [[box(w, s, w + 10, s + 10)[::way]]])], beside + on_, pick=FIRST), 0, *[2, 0] * 8, *[1, 1] * 4, 1, 1, *mid_, *mid_)
     # A ring that goes round twice has no point, and with three times round it has them all. The centre counts the area each time.
     b = box(0, 0, 10, 10); both('twice round', [(1, [[b * 2]])], at((5, 5)), largest=no, first=no); both('three times round', [(1, [[b * 3]])], at((5, 5)), largest=one(1, *s5), first=one(1, *s5))
     five, three = (5, rect(0, 0, 10, 10)), (3, rect(5, 0, 15, 10)); both('in two', [five, three], at((7, 5)), largest=one(3, *spot(10, 5)), first=one(5, *s5)); both('in two, the list turned', [three, five], at((7, 5)), largest=one(3, *spot(10, 5)), first=one(3, *spot(10, 5)))
@@ -112,6 +125,15 @@ def homes():
     case('the second line of a region', told(l, at((5, 5)), at((55, 5))), 0, 1, 9, 1, 9, *c9, *c9, 1, 9)
     # The chosen: each once, by number, from settlements alone.
     case('three in one', told(ROW, at((1, 1), (2, 2), (3, 3))), 0, 1, 1, 1, 1, 1, 1, 1, 1, *s5, *s5); case('by growing number', told([THREE, ONE], at((25, 5), (5, 5))), 0, 1, 3, 1, 1, 2, 1, *s5, 3, *spot(25, 5), *spot(15, 5))
+    case('the 1,001st settlement chooses too', told([ONE, TWO], at(*[(5, 5)] * 1000, (15, 5))), 0, *[1, 1] * 1000, 1, 2, 2, 1, *s5, 2, *spot(15, 5), *spot(10, 5))
+    case('the last of forty settlements is the only one in', told(ROW, [M, *at((50, 50))] * 19 + [M] + at((15, 5)), at((15, 5), (5, 5))), 0, *[3, 0, 2, 0] * 19, 3, 0, 1, 2, 1, 2, *spot(15, 5), *spot(15, 5), 1, 2, 2, 0)
+    case('the 1,001st well', told(ROW, at((5, 5)), at(*[(5, 5)] * 1000, (15, 5)), among=ALL), 0, 1, 1, 1, 1, *s5, *s5, *[1, 1] * 1000, 1, 2)
+    # Forty squares beside each other, from 0 to 40 degrees: forty lines of one number, forty parts of one line, and forty watersheds of which the last one is chosen.
+    sq = [rect(i, 0, i + 1, 1) for i in range(40)]; mid_ = spot(20, '0.5')
+    case('forty lines of one number', told([(7, o) for o in sq], at(('39.5', '0.5')), at(('20.5', '0.5'))), 0, 1, 7, 1, 7, *mid_, *mid_, 1, 7); case('forty parts', told([(7, [o[0] for o in sq])], at(('39.5', '0.5')), at(('20.5', '0.5'))), 0, 1, 7, 1, 7, *mid_, *mid_, 1, 7)
+    case('the last of forty watersheds', told([(i + 1, o) for i, o in enumerate(sq)], at(('39.5', '0.5')), at(('39.5', '0.5'), ('20.5', '0.5'))), 0, 1, 40, 1, 40, *spot('39.5', '0.5'), *spot('39.5', '0.5'), 1, 40, 2, 0)
+    case('all of forty watersheds', told([(i + 1, o) for i, o in enumerate(sq)], at(*[(F(2 * i + 1, 2), '0.5') for i in range(40)])), 0, *flat([(1, i) for i in range(1, 41)]), 40, *flat([(i, *spot(F(2 * i - 1, 2), '0.5')) for i in range(1, 41)]), *mid_)
+    case('forty holes', told([(1, [[box(0, 0, 80, 1), *[box(2 * i, 0, 2 * i + 1, 1) for i in range(40)]]])], at(('79.5', '0.5'), ('78.5', '0.5'))), 0, 1, 1, 2, 0, 1, 1, *spot('40.5', '0.5'), *spot('40.5', '0.5'))
     case('a well chooses none', told(ROW, at((5, 5)), at((15, 5))), 0, 1, 1, 1, 1, *s5, *s5, 2, 0); case('a well elsewhere, all', told(ROW, at((5, 5)), at((15, 5)), among=ALL), 0, 1, 1, 1, 1, *s5, *s5, 1, 2)
     case('a well in none', told(ROW, at((5, 5)), at((50, 5)), among=ALL), 0, 1, 1, 1, 1, *s5, *s5, 2, 0); case('no settlement and a well, all', told(ROW, [], at((5, 5)), among=ALL), 0, 0, M, M, 1, 1)
     # A well on the side of a watershed that is chosen and of one that is not: the first of all, or of the chosen.
@@ -129,6 +151,7 @@ def homes():
     mid('a centre that is no position', [[box(100, 0, 101, 1), box(0, 0, '0.99', 1)]], ('100.5', '0.5'), 10_000_995_000_000, 500_000_000)
     def tiny(name, x, y, *c): case(name, told([(1, [[[(0, 0), (x, 0), (x, y), (0, y)]]])], [(min(x, 0), min(y, 0))]), 0, 1, 1, 1, 1, *c, *c)
     e = 10 ** 6; tiny('halves go up', e, 3 * e, 1, 2); tiny('halves below 0 go up', -e, -3 * e, 0, -1); tiny('less than a half', e - 2, 3 * e - 2, 0, 1); tiny('more than a half below 0', -e - 2, -3 * e - 2, -1, -2)
+    for way in (1, -1): case(f'the smallest triangle {way}', told([(1, [[[(0, 0), (1, 0), (0, 1)][::way]]])], [(0, 0)]), 0, 1, 1, 1, 1, 0, 0, 0, 0)
     # The ends of the ranges.
     for v in (-1, 2): case(f'pick {v}', told([ONE], [], pick=v), ARGUMENT); case(f'among {v}', told([ONE], [], among=v), ARGUMENT)
     for n in (1, 10 ** 9): case(f'the number {n}', told([(n, rect(0, 0, 10, 10))], at((5, 5))), 0, 1, n, 1, n, *s5, *s5)

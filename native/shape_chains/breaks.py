@@ -3,8 +3,7 @@ BOTH: in the definition. A proof in a file behind it has to fail.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in what both share: the format and handed.ml. The laws of one answer hold, but step_laws.ml, which
-compares with the finished native/shapes, may refuse it. words.ml and older.ml of
-build.sh, which have the text of the second statement, have to fail in a proof, and an example that was worked out by hand has to find it. The count of a list is
+compares with the finished native/shapes, and answer_laws.ml may refuse it. words.ml and older.ml of build.sh, which have the text of the second statement, have to fail in a proof, and an example that was worked out by hand has to find it. The count of a list is
 found by long_lines.py.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
@@ -71,18 +70,29 @@ ALIKE = {
  'pick and among change places in the line': f('Word (Some v.pick) :: Word (Some v.among)', 'Word (Some v.among) :: Word (Some v.pick)') + r('pick = a; among = b', 'pick = b; among = a'), 'source and least change places in the line': f('Word (Some s.source) :: Word (Some s.least)', 'Word (Some s.least) :: Word (Some s.source)') + r('source = a; least = b', 'source = b; least = a'),
  'section 2 is written as 4': f('Word (Some 2Z)', 'Word (Some 4Z)') + r('if s = 2Z', 'if s = 4Z'),
  'the latitude first in a line': [(x, p, q, 'every') for x in ('land_spec', 'reading') for p, q in (('Word (Some c.Area_spec.x) :: Word (Some c.Area_spec.y)', 'Word (Some c.Area_spec.y) :: Word (Some c.Area_spec.x)'), ('Word (Some v.Area_spec.x) :: Word (Some v.Area_spec.y)', 'Word (Some v.Area_spec.y) :: Word (Some v.Area_spec.x)'), ('Area_spec.x = x; y = y', 'Area_spec.x = y; y = x')) if p in TEXT[x]],
+ 'an area that is shown as 0 is none': a('if d.Area_spec.n = 0Z then { reason = 2Z', 'if 2Z * d.Area_spec.n < d.Area_spec.d then { reason = 2Z') + pa('if f.Area_spec.n < 1Z then 2Z', 'if 2Z * f.Area_spec.n < f.Area_spec.d then 2Z'),
+ 'the settlements behind the 1,000th choose none': v('let kept = chosen_lines (numbers_found homes)', 'let kept = chosen_lines (numbers_found (first_ 1000Z homes))') + v('let[@def] line_number', 'let[@def] rec first_ (k : t) (l : found list) : found list = match l with [] -> [] | f :: r -> if k <= 0Z then [] else f :: first_ (k - 1Z) r\nlet[@def] line_number')
+  + vc('let kept = quick_chosen (numbers_seen homes)', 'let kept = quick_chosen (numbers_seen (first_ 1000Z homes))') + pv('lines_kept (how_many_places q.homes) all l', 'lines_kept (if 1000Z < how_many_places q.homes then 1000Z else how_many_places q.homes) all l')
+  + vl('let rec (kept_is @ total)', 'let rec (first_is @ total) (v : int) (k : Bigint.t) (l : {l : found list | all_machine l}) (rest : Bigint.t option list) : {u : unit | is_chosen v (if Bigint.( < ) k (many l) then k else many l) (found_out l rest) === Region_laws.member v (numbers_found (first_ k l))} =\n  let a = found_out l rest in all_machine_def l; many_def l; found_out_def l rest; is_chosen_def v (if Bigint.( < ) k (many l) then k else many l) a; let s = first_ k l in first__def k l; numbers_found_def s; Region_laws.member_def v (numbers_found s); Land_laws.many_up l;\n  match l with [] -> () | f :: r -> Land_laws.many_up r; first_is v (Bigint.sub k 1Z) r rest; is_value_def (Some f.state) 1Z; pair_is f v; Region_laws.member_def v (numbers_found (first_ (Bigint.sub k 1Z) r))\nlet rec (kept_is @ total)')
+  + every('villages_laws', ('lines_kept (many h) (found_out h rest) l === chosen_lines (numbers_found h) l', 'lines_kept (if Bigint.( < ) 1000Z (many h) then 1000Z else many h) (found_out h rest) l === chosen_lines (numbers_found (first_ 1000Z h)) l'), ('lines_kept_def (many h) (found_out h rest) l; chosen_lines_def (numbers_found h) l', 'lines_kept_def (if Bigint.( < ) 1000Z (many h) then 1000Z else many h) (found_out h rest) l; chosen_lines_def (numbers_found (first_ 1000Z h)) l'),
+   ('chosen_is v h rest)', 'first_is v 1000Z h rest)'), ('lines_kept (how_many_places q.homes)', 'lines_kept (if Bigint.( < ) 1000Z (how_many_places q.homes) then 1000Z else how_many_places q.homes)'), ('kept_fine (how_many_places q.homes)', 'kept_fine (if Bigint.( < ) 1000Z (how_many_places q.homes) then 1000Z else how_many_places q.homes)'), ('chosen_lines (numbers_found homes)', 'chosen_lines (numbers_found (first_ 1000Z homes))')),
+ 'the watersheds behind the 1,000th make no column': a('(has_column d q.stored)', '(has_column (top 1000Z d) q.stored)') + a('(* {1 The steps} *)', 'let[@def] rec top (k : t) (l : Area_spec.fraction option list) : Area_spec.fraction option list = match l with [] -> [] | d :: r -> if k <= 0Z then [] else d :: top (k - 1Z) r')
+  + ac('(has_column d q.stored)', '(has_column (top 1000Z d) q.stored)') + pa('then some_column q.lands q.stored', 'then some_column (upto 1000Z q.lands) q.stored') + pa('(* The stored area counts, known', 'let[@def] rec upto (k : t) (l : outline option list) : outline option list = match l with [] -> [] | o :: r -> if k <= 0Z then [] else o :: upto (k - 1Z) r\n(* The stored area counts, known')
+  + al('let[@def] verdict_of', 'let rec (top_is @ total) (k : t) (l : outline option list) : {u : unit | drawn_areas (upto k l) === top k (drawn_areas l)} = drawn_areas_def l; let m = upto k l in upto_def k l; drawn_areas_def m; top_def k (drawn_areas l); match l with [] -> () | _ :: r -> top_is (k - 1Z) r\nlet[@def] verdict_of')
+  + every('areas_laws', ('has_column (drawn_areas q.lands) q.stored', 'has_column (top 1000Z (drawn_areas q.lands)) q.stored'), ('column_is q.lands q.stored', 'top_is 1000Z q.lands; column_is (upto 1000Z q.lands) q.stored')),
 }
 run = of('run')
 RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
  'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->'), 'a full disk is not seen': run('close_out ch;', 'close_out_noerr ch;'), 'the last line is left out': run('Buffer.add_char b (Char.chr v)) t; go later in', 'Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 5_000_000 then go later in')}
 D = 'native/shape_chains/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py', 'glue.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'
+LINE = next(l + '\n' for l in (here / 'build.sh').read_text().split('\n') if l.endswith(' near/number_spec.ml'))
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'one example is removed': (D + 'examples.py', ("case('2.5', ask([]), 0, 0)", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (D + 'areas_laws.ml', TRUST, 'areas_laws'), 'a step on trust in a file with a prefix': ('native/places/site_laws.ml', TRUST, 'site_laws'), 'a law that is not total': (D + 'centre_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'centre_laws'), 'a false law': (D + 'villages_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1 = 2} = ()\n', 'could not be proved'),
  'the laws of one answer say less': (D + 'rule_laws.ml', '\nlet question_right = ()\n', 'rror'), 'a law of the format says less': (D + 'reading.ml', '\nlet question_back = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'),
  'a word is hidden': (D + 'villages_plain.ml', '\nlet[@def] is_nearest (a : t) (b : t) (v : t) : bool = true\n', 'rror'), 'a word without an equation': (D + 'areas_plain.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (D + 'land_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'a constant that runs': (D + 'land_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
  'a module in a file': (D + 'areas_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'another file is opened by a let': (D + 'areas_laws.ml', '\nlet (f @ total) (u : unit) : unit = let open Plain in ()\n', 'opens something else'), 'a file of places is changed': ('native/places/site_spec.ml', '\n', 'a file has changed'), 'a file of zones is changed': ('native/zones/outline_spec.ml', '\n', 'a file has changed'),
  'a file of overlaps is changed': ('native/overlaps/area_spec.ml', '\n', 'a file has changed'), 'order.txt is shorter': (D + 'order.txt', ('centre_laws\n', ''), 'order.txt has other files'), 'a prefix is left out': (D + 'order.txt', ('In_places:places/site_spec\n', 'places/site_spec\n'), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'a file for a group': (D + 'in_places.ml', '', 'does not know: in_places.ml'),
- 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
+ 'a file without a checksum': (D + 'build.sh', (LINE, ''), 'no checksum for near/number_spec.ml'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'not the known compiler'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
 def altered(name, changes):
@@ -109,6 +119,7 @@ def compiled(dir, files):
         r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True)
         if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
 PROOF = ('could not be proved', 'decrease', 'ermination')
+MORE = ('step_laws', 'answer_laws')  # these say more than that one answer is right
 def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
 def proof(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again); shutil.rmtree(dir)
@@ -118,21 +129,21 @@ def proof(kind, name, changes):
     if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
     return any(k in why for k in PROOF) and (x.endswith('_laws') or x in ('areas_code', 'villages_code', 'index')), f'Vox, {x} line {line}: {why[:80]}'
 def link(dir):
-    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'i{g[1:]}.cmx' for g in GROUPS], *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')] if x != 'step_laws' or (dir / 'step_laws.cmx').exists()], 'run.ml', '-o', 'shape_chains'], cwd=dir, capture_output=True, text=True)
+    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'i{g[1:]}.cmx' for g in GROUPS], *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')] if x not in MORE or (dir / f'{x}.cmx').exists()], 'run.ml', '-o', 'shape_chains'], cwd=dir, capture_output=True, text=True)
 def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir, *more], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
     dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
-    step = r and r[0] == 'step_laws' and not gave_up(r[2])
-    if step: r = compiled(dir, again[again.index('step_laws') + 1:])
+    more = []
+    while r and r[0] in MORE and any(k in r[2] for k in PROOF) and not gave_up(r[2]): more.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
     for x in ('words', 'older'):
-        (dir / f'{x}.ml').write_text('\n'.join(l for l in (built / f'{x}.ml').read_text().split('\n') if not (step and 'Step_laws.' in l))); s = compiled(dir, [x])
+        (dir / f'{x}.ml').write_text('\n'.join(l for l in (built / f'{x}.ml').read_text().split('\n') if not ('step_laws' in more and 'Step_laws.' in l))); s = compiled(dir, [x])
         if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
         if s and any(k in s[2] for k in PROOF): said.append(f'{x}.ml line {s[1]} fails')
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'long_lines' if '1,000,001' in name else 'examples', *([] if '1,000,001' in name else ['0'])) if not l.returncode else l; shutil.rmtree(dir)
     found = next((x for x in (t.stdout or t.stderr).strip().split(chr(10)) if '1,000,001' not in name or 'WRONG' in x), '')
-    return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{"step_laws.ml fails" if step else "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+    return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(f"{x}.ml" for x in more) + (" fail" if len(more) > 1 else " fails") if more else "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)

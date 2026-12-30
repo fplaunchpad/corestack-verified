@@ -60,6 +60,9 @@ step_laws
 villages_plain
 centre_laws
 villages_laws
+below_laws
+answer_plain
+answer_laws
 rule_plain
 rule_laws
 watershed_texts/place_laws

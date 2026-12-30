@@ -1,4 +1,4 @@
-(* The questions of rule_2.md and how a line says them. Definition, and shared by both statements: [asked] is the format, and the laws of reading_laws.ml say that a
+(* The questions of rule_2.md and how a line says them. Definition, and shared by both statements: [asked] is the format, and the laws of reading.ml say that a
    line has a question exactly when it is written like this for it. *)
 open Bigint
 open Word_spec

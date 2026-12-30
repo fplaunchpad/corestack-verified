@@ -24,5 +24,9 @@ glue villages_plain machine is_value is_found wells_told village_told chosen_tol
 again centre_laws sum_of side_is sum_plus path_is ring_is holes_are land_is near_is centre_is
 new villages_laws chosen_is kept_is kept_from_1 kept_fine together_is
 glue villages_laws from_1 fine positive given machine_is big_is says_is given_right given_one found_is all_machine pair_is all_machine_is wells_are behind village_is chosen_are places_counted homes_are as_long tail_of villages_are sheds_counted sheds_are places_are refusal_is same_corner same_number
+again below_laws above_two all_above places_above lists_above edges_above divisor_in over_in reduced_above plus_above by_two_above one_by_one_above sum_above side_above sides_above ring_above part_above all_edges_above within_above merged_above merged_by_two_above all_merged_above merged_in_above single_above sorted_above inner_above ends_above crossing_above crossings_of_above crossings_above at_height_above length_above slab_above slabs_above strip_above strips_above area_above
+new answer_plain among_first says_remains with_least pair_at last position_at of_wells
+again answer_laws drawn_below as_it_is
+new answer_laws stands_in count_up stands_is larger judged_less stands_less none_added pair_of pair_is one_more many_found last_over last_found last_centre last_regions looked_up wells_last one_place kept_chosen well_chosen
 glue rule_plain refused_as why_refused figures_right right_for right
 glue rule_laws size_up alone_is question_right line_right reply_is_right one_answer never_empty

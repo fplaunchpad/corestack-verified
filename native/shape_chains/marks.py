@@ -97,8 +97,8 @@ NAMES = {'Bigint': of_library('Bigint')}
 def given_in(tree):
     """The names of the values at the top."""
     return [re.match(r'Ppat_var "(.*)"', p.kind)[1] for i in tree.items if tree.runs(i) and i.kind.startswith('Pstr_value') for p in tree.parts[i] if p.sort == 'pattern' and p.kind.startswith('Ppat_var') and not any(q.sort == 'expression' and q.holds(p) for q in tree.parts[i])]
-# quick_area.ml opens area_spec.ml, whose zero is a fraction. The type of each function there says which value it has.
-ALLOWED = {('quick_area', 'zero'), ('quick_area', 'zero_def')}
+# quick_area.ml and below_laws.ml open area_spec.ml, whose zero is a fraction. The type of each function there says which value it has.
+ALLOWED = {('quick_area', 'zero'), ('quick_area', 'zero_def'), ('below_laws', 'zero')}
 def hidden(m, text, tree):
     given = given_in(tree)
     for n in sorted({n for n in given if given.count(n) > 1 or n.endswith('_def')}): yield f'gives a name twice: {n}'
