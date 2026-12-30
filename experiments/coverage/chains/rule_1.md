@@ -36,25 +36,27 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 ## 2. Use of the land on slopes and plains (entry 299)
 
-**Arguments.** `gaps`; `absent`; `single` = `kharif` or `both`.
+**Arguments.** `gaps`; `absent`; `single` = `kharif` or `both`; `over` = `parts` or `whole`.
 
-**Input.** For each of `W` watersheds an area, and 14 shares. The shares are parts of the plains and slopes of the watershed together, and **the area has to be that of these plains and slopes**, not of the whole watershed: valleys, ridges and hill slopes are in neither. The shares are: on the slopes shrubs, barren land, trees, one crop in kharif, one crop outside kharif, two crops, three crops, and then the same seven on the plains.
+**Input.** For each of `W` watersheds its area, its share of plains and its share of slopes, which are parts of the whole watershed, and 14 shares. The 14 are parts of the plains and slopes of the watershed together. Valleys, ridges and hill slopes are in neither. The 14 are: on the slopes shrubs, barren land, trees, one crop in kharif, one crop outside kharif, two crops, three crops, and then the same seven on the plains.
 
 **Steps.**
 
-1. `absent` is applied to the 14 shares, not to the area.
+1. `absent` is applied to the 14 shares, not to the area and the shares of plains and slopes. The *weight* of a watershed is, with `parts`, its area times the sum of its shares of plains and of slopes. When one of the three is missing the weight is, with the reason of the first in the order area, plains, slopes. With `whole` the weight is the area, and the other two have no effect.
 2. The farmland of a watershed on its slopes is the `total` (T1 section 15, `strict`) of its four crops there. That on its plains is the `total` (`strict`) of one crop in kharif, two and three with `single` = `kharif`, and of all four in their order with `both`.
-3. For each of shrubs, barren land, trees and farmland, on the slopes and then on the plains, the `mean` (T1 section 15, `gaps`) over the watersheds, x the share and y the area.
+3. For each of shrubs, barren land, trees and farmland, on the slopes and then on the plains, the `mean` (T1 section 15, `gaps`) over the watersheds, x the share and y the weight.
 
 **Answer.** The eight means, in shares. Then for each the number k of watersheds that it uses, and for each watershed its two numbers of farmland.
 
-*Code*, `dpr/gen_mws_report.py:1148-1316`: adds share times area over the lines of the sheet for slopes, and divides by the area of all lines of the sheet `terrain`. A watershed without a line in the first so counts as 0. That is `zero`. One blank makes the figure `nan`. A blank area in `terrain` is left out of the divisor alone. The area of a line is that of the whole watershed, but the layer makes its shares of the pixels of plains and slopes alone (`computing/lulc_X_terrain/lulc_on_slope_cluster_local.py:131-152`, and see [#90](https://github.com/fplaunchpad/core-stack-backend/issues/90)). So the code gets too much: 100 ha with 10 ha of plains and 10 ha of slopes that are all trees have the share 50%, and count as 50 ha of trees. The layer for slopes has lines only for the watersheds of two of the kinds of terrain, 0 and 3 (`:325`). No page shows the figures: `dpr/api.py` hands them over, and no template names them.
+*Code*, `dpr/gen_mws_report.py:1148-1316`: adds share times area over the lines of the sheet for slopes, and divides by the area of all lines of the sheet `terrain`. A watershed without a line in the first so counts as 0. That is `zero`. One blank makes the figure `nan`. A blank area in `terrain` is left out of the divisor alone. The area of a line is that of the whole watershed, but the layer makes its shares of the pixels of plains and slopes alone (`computing/lulc_X_terrain/lulc_on_slope_cluster_local.py:131-152`, and see [#90](https://github.com/fplaunchpad/core-stack-backend/issues/90)). So the code gets too much: 100 ha with 10 ha of plains and 10 ha of slopes that are all trees have the share 50%, and count as 50 ha of trees. That is `whole`. The layer of the terrain has the two shares, as `plain_area` and `slopy_area` in percent. The layer for slopes has lines only for the watersheds of two of the kinds of terrain, 0 and 3 (`:325`), and that for plains for those of three, 0, 1 and 3 (`lulc_on_plain_cluster_local.py:327`). No page shows the figures: `dpr/api.py` hands them over, and no template names them.
 
 > **CHOICE, `absent`.** *Code*: `zero`. But a watershed without a line can have slopes: in Chintamani 5 of 114 have one, with 19 percent of all slopes. So its share is not known, and is not 0. With `missing` and `skip` the figure is the mean over the watersheds that have a line. We recommend `missing`, with k beside it.
 >
+> **CHOICE, `over`.** *Code*: `whole`. We recommend `parts`: only then is a mean the share of all plains and slopes.
+>
 > **CHOICE, `single`.** *Code*: `kharif` on the plains and all four crops on the slopes ([#88](https://github.com/fplaunchpad/core-stack-backend/issues/88)). We recommend `both`.
 
-**Examples.** Watershed 1 has the area 1 and the shares 100,000 20,000 400,000 100,000 50,000 30,000 0 and 50,000 0 10,000 200,000 40,000 100,000 0. Watershed 2 has the area 3, no line for the slopes, and 90,000 4,000 30,000 400,000 80,000 60,000 20,000. `skip`, `zero` and `kharif`, unless said.
+**Examples.** Watershed 1 has the area 1 and the shares 100,000 20,000 400,000 100,000 50,000 30,000 0 and 50,000 0 10,000 200,000 40,000 100,000 0. Watershed 2 has the area 3, no line for the slopes, and 90,000 4,000 30,000 400,000 80,000 60,000 20,000. `skip`, `zero`, `kharif` and `whole`, unless said. The shares of plains and slopes are 0 where none are given.
 
 | | Input | Answer |
 |---|---|---|
@@ -66,6 +68,10 @@ The order is that of the work we expect, the least first. Each section is one qu
 | 2.6 | one watershed with three crops of 100,049 each on its slopes | farmland 300,147. If each crop is rounded to two decimals of a percent first, as in the sheets, it is 300,000 |
 | 2.7 | two watersheds of the same area, shrubs 1 and 2 | 1.5, given as 2 |
 | 2.8 | one watershed with the area 0 | all eight `M`, no answer |
+| 2.9 | two watersheds of 100 ha. 1: plains 100,000, slopes 100,000, trees on slopes 500,000. 2: plains 600,000, slopes 200,000. All other shares 0 | trees on slopes 250,000. With `parts` 100,000: 10 ha of 100. Each k = 2 |
+| 2.10 | 2.9 with `parts`, and the share of slopes of 1 blank | all eight 0, k = 1. With `strict` all eight `M`, blank. With `whole` as in 2.9 |
+| 2.11 | 2.9 with `parts`, and no plains and no slopes in 1 | trees on slopes 0, k = 2 |
+| 2.12 | one watershed with `parts` and no plains and no slopes | all eight `M`, no answer |
 
 ## 3. Drought pattern and drought in each year (entry 317)
 
@@ -86,7 +92,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Answer.** The matched area in cm²; the matched share; the share in drought for each year. All shares are R(1,000,000 · mean). Then for each year its k; for each watershed both, one, the count with the number of years with known weeks, and the mean spell as two numbers: the sum of the known spells and the number of years in which they are known, not in lowest terms, so 6 and 3 for a mean of 2. Both are `M` with the reason when the mean is missing.
 
-*Code*, `dpr/gen_tehsil_report.py:1534-1735`: takes the area from one sheet and the weeks from another. For the years it reads the first line of a watershed, and for the matched area it adds all lines. It gives the matched area and the total, and no share. The area is that of the land cropped in any year, so each share here is one of that land. The sheet has 0 weeks where a watershed has no labels ([#39](https://github.com/fplaunchpad/core-stack-backend/issues/39)): give such a year as missing. The count and the mean leave out blank years, the matched area leaves out blank areas. A year without any watershed gives 0.0. The shares have four decimals.
+*Code*, `dpr/gen_tehsil_report.py:1534-1735`: takes the area from one sheet and the weeks from another. For the years it reads the first line of a watershed, and for the matched area it adds all lines. It gives the matched area and the total, and no share. The area is that of the land cropped in any year, so each share here is one of that land. The sheet has 0 weeks and a spell of 0 where a watershed has no labels ([#39](https://github.com/fplaunchpad/core-stack-backend/issues/39)): give such a year as missing. The count and the mean leave out blank years, the matched area leaves out blank areas. A year without any watershed gives 0.0. The shares have four decimals.
 
 > **CHOICE, `later`.** *Code*: at least 5 weeks for the count, more than 5 for the share of a year ([#218](https://github.com/fplaunchpad/core-stack-backend/issues/218)). We recommend `at_least` for both. In Chintamani the share of 2024 is 90.4% with `at_least` and 0% with `above`.
 >
@@ -125,7 +131,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Answer.** The good share, R(1,000,000 · mean); the good area; for each watershed score and flag. Then k of step 4, and for each watershed the two mean shares and the trend.
 
-*Code*, `dpr/gen_tehsil_report.py:2697-2880`: `skip`, `fails` for the shares. The area is that of the land cropped in any year. A watershed without a trend, for want of years, passes the third test. The percent has two decimals. It also adds up the water of the good watersheds in the latest year. The entries do not name these sums, and they are not here. The seasons of the good watersheds belong to entry 306.
+*Code*, `dpr/gen_tehsil_report.py:2697-2880`: `skip`, `fails` for the shares. The area is that of the land cropped in any year. A watershed without a trend, for want of years, passes the third test. The percent has two decimals. It also adds up the water of the good watersheds in the latest year. The entries do not name these sums, and they are not here. The seasons of the good watersheds belong to entry 306. The sheet has 0 for the water of a year that the layer does not have (`stats_generator/utils.py:2767-2784`), so "no data" looks like "no water". With `zero` such a year counts as a share of 0, and it enters the trend as 0. Give it as missing.
 
 > **CHOICE, `dry`.** *Code*: `out`, so a watershed that is dry in eight of nine years can have the full score ([#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028)). We recommend `zero`.
 >
@@ -165,7 +171,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 > **CHOICE, `absent`.** *Code*: `zero`. The sheet has a line for every village, so no line means that the village is not known there. We recommend `missing`.
 >
-> **CHOICE, a mean of one.** With one of the two missing the score is missing. *Code*: `nan`, or 0 for a text.
+> **CHOICE, a mean of one.** With one of the two missing the score is missing. *Code*: `nan` without a value for organic farming, or 0 when it is a text. A blank number of works makes the class red, which counts as 0.33: works 400 and a blank with 500,000 for organic farming give 0.415.
 
 **Examples.** `skip` and `zero`, unless said.
 
@@ -207,7 +213,7 @@ A distance that is `M` there has the reason of the first missing class of its gr
 
 **Answer.** For each village the ten distances, the class and the score. Then for each group the number k of its known classes.
 
-*Code*, `dpr/gen_village_report.py:795-1022`, `1114-1152`, `2050-2151`: `skip` for both. For the class a missing school counts as 999 km, and no known higher education gives red. The sheet of distances is rounded to two decimals of a km before (`stats_generator/utils.py:1572-1573`).
+*Code*, `dpr/gen_village_report.py:795-1022`, `1114-1152`, `2050-2151`: `skip` for the nearest of the higher education and for the services. When one of the three kinds of school is missing, no distance is shown for them, as with `strict`, and it counts as 999 km for the class. No known higher education gives red. The sheet of distances is rounded to two decimals of a km before (`stats_generator/utils.py:1572-1573`).
 
 > **CHOICE, the unit.** A distance in mm holds what the layer has. *Code*: 10 m, so a village with a school at 2,004 m is at the limit and not beyond it. Example 6.5.
 >
@@ -238,7 +244,7 @@ A distance that is `M` there has the reason of the first missing class of its gr
 
 Only whole numbers are added, so no rounding can come between the steps.
 
-*Code*, `dpr/gen_dpr.py:680-690`, `822-842`, `dpr/get_dpr_sectionwise_data.py:262-290`, `395-435`: exact spelling. Types stay in the order in which they first appear. A blank number stops the document and is 0 on the page.
+*Code*, `dpr/gen_dpr.py:680-690`, `822-842`, `dpr/get_dpr_sectionwise_data.py:262-290`, `395-435`: exact spelling. Types stay in the order in which they first appear. A blank number stops the document and is 0 on the page. But the two forms write 0 for a blank when they come in (`moderation/utils/utils.py:137`, `:188`). So in that table a blank cannot be told from 0, and the number of known ones is always that of all.
 
 > **CHOICE, one name in two spellings** is one settlement, and **no name** is a group of its own, the last, as in T2 section 10.
 >
@@ -248,7 +254,7 @@ Only whole numbers are added, so no rounding can come between the steps.
 
 ## 8. Villages of the marked watersheds (entry 319)
 
-**Arguments.** `by` = `villages` or `works`; `op`, one of =, ≠, >, <, ≥, ≤; `limit`, an amount; `gaps`; `unknown` = `open` or `fails`; `absent`. In the code `skip` and `fails`; for the pattern of works `works`, <, 100.
+**Arguments.** `by` = `villages` or `works`; `op`, one of =, ≠, >, <, ≥, ≤; `limit`, an amount; `gaps`; `unknown` = `open` or `fails`; `absent`. In the code `skip` and `fails`; for the pattern of works `works`, <, 100. A watershed whose numbers are all blank has the sum 0 there, and its villages are marked; here it is `M`. The sheet has 0 in place of a blank.
 
 **Input.** `W`. *Lists*: a layer by watershed with the list of its villages, which can be `M`, as in T2 section 6. *Data*: with `villages` a layer by village with one amount; with `works` a layer by watershed with `F` numbers of works, `F` from 1 to 1,000, each 0 to 1,000,000. *Asked*: the villages that are asked for, all different, each 1 to 10^9. There can be none. `F` is a part of the question, as an absent layer does not show it.
 
@@ -267,7 +273,7 @@ A layer is a list of lines with a key, or it is absent. A cell is found in it by
 
 > **CHOICE, `absent`.** *Code*: `missing` in effect. The sheet leaves out watersheds without any work, so `zero` is right for it. We recommend `zero`.
 >
-> **CHOICE, one village marks a watershed, and one watershed its villages.** *Code*: the same. So with `villages` a village can be marked by the value of its neighbour.
+> **CHOICE, one village marks a watershed, and one watershed its villages.** *Code*: works alone go this way, from the watershed to its villages. For the castes a watershed is marked by its villages, and each village by its own two shares (`dpr/gen_tehsil_report.py:2398-2448`). So the way from villages over watersheds back to villages is ours: with `villages` a village can be marked by the value of its neighbour.
 >
 > **CHOICE, `unknown`.** We recommend `open`.
 

@@ -223,7 +223,7 @@ and the distance is 2 · `Q` · arcsin √`h`. It is given in whole metres, near
 
 > **CHOICE, `take`.** *Code*: `far` for primary, upper primary and secondary schools, for sub-centre and primary health centre, and for the four bank services: all of them are needed. `near` for the others. "Direct" in the code is `near` with one class.
 >
-> **CHOICE, `gaps`.** *Code*: `skip` for all. We recommend `strict` with `far`, as a service that was not found is not a near one ([#885](https://github.com/fplaunchpad/core-stack-backend/issues/885)), and `skip` with `near`.
+> **CHOICE, `gaps`.** *Code*: `skip` for all but the first three kinds of school. When one of these is missing, no distance is shown, as with `strict`, and it counts as 999 km for the class (`dpr/gen_village_report.py:988-1022`). We recommend `strict` with `far`, as a service that was not found is not a near one ([#885](https://github.com/fplaunchpad/core-stack-backend/issues/885)), and `skip` with `near`.
 
 **Examples.** Distances of the classes 1 to 4: 3000, `M`, 1000, 3000 m.
 

@@ -68,6 +68,10 @@ school at 1.996 km, college at 3 km     from the sheet yellow     from the layer
 | Years without water left out | [#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028) |
 | A blank area drops its watershed | [#1019](https://github.com/fplaunchpad/core-stack-backend/issues/1019) |
 
+## Not met with the present sheets
+
+**A village without a class and without an index of irrigation** is green and "High" in the text and red on the map (`dpr/gen_village_report.py:1918-1929`, `2676-2683`), as no comparison with `nan` holds. A page opens only for a village whose data are `matched` (`dpr/api.py:842`), and these have a class. A run of the two functions on a made-up line shows it.
+
 ## Looked wrong, and is not
 
 - 0.34 + 0.33 + 0.33 is exactly 1 in floating point, so a watershed with all three signs has the pattern: 400 made-up tehsils.

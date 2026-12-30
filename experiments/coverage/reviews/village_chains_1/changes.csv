@@ -1,0 +1,41 @@
+number,where,compiles,who_finds_it,same_cause_as,what
+B1,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,score names the works before organic farming
+B2,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,index without answer is called blank
+B3,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,the class reads the schools with the word of near
+B4,definition and code,no: second statement refuses it with a counterexample,not found by the written examples,U1,one known service of four is not enough
+B5,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,a group counts only its known records
+B7,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,villages read the marks one watershed off
+B8,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,the amount -10^12 is taken as blank
+B9,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,absent plays no part for the mark by works
+B10,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,the village 0 is tested
+B11,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,the last watershed is not looked at for a list
+B12,definition and code,no: second statement refuses it with a counterexample,not found by the written examples,U3,a limit below 0 is 0 for works
+B13,definition and code,no: second statement refuses it with a counterexample,found by the written examples too,,absent also reads the organic index
+L1,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,known works at most
+L2,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,class of irrigation is not said
+L3,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,a distance need not be that of a service
+L4,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,a farther service may exist
+L5,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,the tenth number known is not said
+L6,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,first record not said
+L7,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,more numbers may follow the groups
+L8,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,watersheds without list not said
+L9,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,n of a village not said
+L10,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,last mark not said
+L11,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,a low key of the data is no fault
+L12,second statement,no: one_right or reply_is_right refuses it with a counterexample,,,no question may have more numbers
+U1,everywhere alike,"yes, all proofs and reader laws checked",found only by the second program (2 of 200 in build.sh; 30 of 8000),,one known service of four is not enough
+U2,everywhere alike,"yes, all proofs and reader laws checked",found by nothing,U3,an entry above 10^9 is no village
+U3,everywhere alike,"yes, all proofs and reader laws checked",found by nothing,U2,a limit below 0 is 0 for works
+U4,everywhere alike,built with proofs on trust; not asked whether laws hold,found by effects.py; second program 2 of 200,,absent also for the amounts of villages
+U5,everywhere alike,"yes, all proofs and reader laws checked",found only by the second program (4 of 200 in build.sh),U2,"limits of irrigation end at 1,000,000"
+U6,everywhere alike,"yes, all proofs and reader laws checked",found by nothing,U2,"more than 1,000,000 villages asked for are refused"
+U7,everywhere alike,"yes, all proofs and reader laws checked",build.sh finds nothing; second program 4 of 8000,U1,skip wants a quarter of the numbers
+U8,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,U2,an entry above 10^9 is refused
+U9,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,le has to be at most lh
+U10,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,no number of known ones beside a missing distance
+U11,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,absent also for the two indices
+U12,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,fails also for a missing list
+U13,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,the works give the reason of the score first
+U14,everywhere alike,built with proofs on trust; not asked whether laws hold,found by runner_test.py only,U6,"at most 100,000 records"
+U15,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,the marks of a village always skip
+U16,everywhere alike,built with proofs on trust; not asked whether laws hold,found by a written example,,a missing school leaves the class out with skip too

@@ -1,0 +1,21 @@
+--- a/native/report_chains/examples.py
++++ b/native/report_chains/examples.py
+@@ -270,6 +270,18 @@
+     dead, full = [[0, 0, 100]] * 10, [[100, 100, 100]] * 2; w = [(100, 1)], 1, [(166_667, 166_667, 0)]
+     pond('two good years behind ten', [[1, *dead, *full]], X, 1, *w, g=g, c=10); pond('two good years in front of ten', [[1, *full, *dead]], X, 1, *w, g=g, c=10)
+     late = [[31, 31, BLANK]] * 7 + [[31, 31, 100]] * 5; pond('a trend of the last five of twelve years', [[1, *late]], X, 1, [(100, 1)], 1, [a], g=g); pond('a trend of the first five of twelve years', [[1, *late[::-1]]], X, 1, [(100, 1)], 1, [a], g=g)
++    # The test of the count is not that of the years, also when all watersheds are looked at.
++    dry('all, 5 weeks count and are not above 5', [[1, [5, 0, 9]]], 1, X, [0], [1], [(1, 1, 1, N(1), 9, 1)], g=g, edge=0, later=1, often=1, among=0); dry('all, 5 weeks do not count and are at least 5', [[1, [5, 0, 9]]], 0, 0, [X], [1], [(0, 1, 0, N(1), 9, 1)], g=g, edge=1, later=0, often=1, among=0)
++    # "No answer" is no year without water, and no spell of 0.
++    pond('a whole surface with no answer is no dry year', [[1, *A, [31, 31, NONE]]], X, 1, [(100, 1)], 1, [a], g=g, dry=1); dry('a spell with no answer is not 0', [[1, [0, 0, 2], [0, 0, 2], [0, 0, NONE]]], 0, 0, [0] * 3, [1] * 3, [(0, 1, 0, N(3), 4, 2)], g=g)
++    # 39 / 20 = 1.95 is below 2 by less than a half of a tenth; it takes 20 years.
++    dry('a mean spell of 39 / 20 is not 2', [[1, *[[5, 0, 2]] * 19, [5, 0, 1]]], 0, 0, [X] * 20, [1] * 20, [(0, 1, 20, N(20), 39, 20)], g=g)
++    # A sum of areas can be above the largest area of one watershed.
++    pond('a good area of 2 . 10^14', [[A14, *A]] * 2, X, 2 * A14, [(100, 1)] * 2, 2, [a] * 2, g=g); dry('a matched area of 2 . 10^14', [[A14, [5, 0, 2]]] * 2, 2 * A14, X, [X], [2], [(1, 1, 1, N(1), 2, 1)] * 2, g=g, often=1)
++    # The eleventh watershed counts: 11 / 11 = 1 in 299, and 1 of 11 areas, 90,909.09, in the others.
++    land('shrubs in the eleventh of 11 watersheds', [[1] + Z] * 10 + [[1, 11] + Z[1:]], [1, 0, 0, 0], [0] * 4, [11] * 8, [0] * 22, g=g)
++    dry('a drought in the eleventh of 11 watersheds', [[1, [0, 0, 0]]] * 10 + [[1, [5, 0, 2]]], 1, 90_909, [90_909], [11], [(0, 0, 0, N(1), 0, 1)] * 10 + [(1, 1, 1, N(1), 2, 1)], g=g, often=1, among=0)
++    pond('good water in the eleventh of 11 watersheds', [[1, *B]] * 10 + [[1, *A]], 90_909, 1, [(66, 0)] * 10 + [(100, 1)], 11, [b] * 10 + [a], g=g)
+     pond('a hundred falling years', [[1] + [[0, 0, v] for v in range(100, 0, -1)]], 0, 0, [(0, 0)], 1, [(0, 0, -1)], g=g)
+ # Each cell missing alone and each two together once more: strict and with skip, with limits of 0, with an area of 0, and one alone in twelve years. All watersheds
+ # and years are the same, so what is left out changes no share, and what a figure has to be is said by what is used.

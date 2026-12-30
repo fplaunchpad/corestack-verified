@@ -1,0 +1,42 @@
+--- a/native/village_chains/examples.py	2026-12-30 09:02:51
++++ b/native/village_chains/examples.py	2026-12-30 09:02:51
+@@ -206,6 +206,20 @@
+     long = list(range(101, 121)); pattern('a list of twenty villages, the last one passes', [120, 101], [(1, long)], [(v, [int(v == 120)]) for v in long], [1], (2, 0, 0), 0, [(1, 1, 1)] * 2, op=GE, limit=1, g=g); pattern('a list of twenty villages, the last one is missing', [120, 101], [(1, long)], [(v, [0]) for v in long[:-1]], [LINE], (0, 0, 2), 0, [(LINE, 0, 1)] * 2, op=GE, limit=1, unknown=0, g=g)
+     pattern('twenty villages asked for', long, [(1, long[:-1]), (2, long[-1:])], [(120, [1])], [0, 1], (1, 19, 0), 0, [(0, 1, 1)] * 19 + [(1, 1, 1)], op=GE, limit=1, g=g); pattern('fourteen lines of one key, the last one differs', [5], [(1, [5])], [(5, [1])] * 13 + [(5, [2])], [DIFFER], (0, 0, 1), 0, [(DIFFER, 0, 1)], op=GE, limit=1, unknown=0, g=g)
+     pattern('fourteen lists of one watershed, the last one differs', [5], [(1, [5])] * 13 + [(1, [5, 6])], [(5, [1])], [DIFFER], (0, 0, 1), 1, [(NONE, 0, 0)], op=GE, limit=1, g=g)
++
++def few_known():
++    g = 'few are known, or beyond a usual size'
++    # skip: one known number is enough, however many are missing. All other distances are 100, and le = lh = 100 gives class 2.
++    for i in range(12, 16):
++        l = [100] * 23; l[11:15] = [BLANK] * 4; l[i - 1] = 70; reached(f'one of the four banks is known, {i}', [l], [([100] * 4 + [70] + [100] * 5, 2, [3, 3, 2, 3, 1, 4, 2, 1, 1, 1])], far=1, le=100, lh=100, g=g)
++    for i in range(16, 20):
++        l = [100] * 23; l[15:19] = [BLANK] * 4; l[i - 1] = 70; own = 70 if i == 18 else BLANK; reached(f'one of the four behind the harvest is known, {i}', [l], [([100] * 5 + [70] + [100] * 3 + [own], 2, [3, 3, 2, 3, 4, 1, 2, 1, 1, int(i == 18)])], far=1, le=100, lh=100, g=g)
++    irrigated('one of twelve works is known', [('low', 0, 0, [BLANK] * 11 + [400])], [(500_000, 3, 1, 400, 1)], g=g); homes('one of twelve records is known', [('a', None, BLANK)] * 11 + [('a', None, 7)], [(1, 12, 7, 1)], g=g)
++    pattern('one of twelve numbers is known', [5], [(1, [5])], [(1, [None] * 11 + [9])], [1], (1, 0, 0), 0, [(1, 1, 1)], by=1, op=GE, limit=9, F=12, g=g)
++    # An entry of a list has no range, and an amount none but that of an amount; a limit of irrigation can be above every index.
++    pattern('the village that passes is beyond 10^9', [5], [(1, [5, E9 + 1])], [(5, [1]), (E9 + 1, [9])], [1], (1, 0, 0), 0, [(1, 1, 1)], op=GE, limit=9, g=g)
++    for op, ok in ((EQ, 0), (NE, 1), (GT, 1), (LT, 0), (GE, 1), (LE, 0)): pattern(f'0 works beside a limit of -1, op {op}', [5], [(1, [5])], [(1, [0])], [ok], (ok, 1 - ok, 0), 0, [(ok, 1, 1)], by=1, op=op, limit=-1, g=g)
++    irrigated('limits of irrigation up to 10^9', [(None, X, 0, [0])], [(165_000, 2, 3, 0, 1)], water=(0, E9, 0), g=g)
+ 
+ # {1 Limits and refusals}
+ HERE = {5: dict(gaps=1, absent=0, water=[1, 2, 0], limits=[3, 4, 1], villages=[['low', [7, 0], [8, 0], [[9, 0], [5, 0]]], [None, [None, 4], [1, 0], [[None, 2], [3, 0]]]], F=2),
+@@ -298,7 +312,7 @@
+     with tempfile.TemporaryDirectory(prefix='chains-', dir=os.environ.get('TMPDIR')) as t:
+         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for l in lines)); r = subprocess.run([program, i, o], capture_output=True, text=True)
+         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
+-def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); outer()
++def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); few_known(); outer()
+ def every(n=20_000, seed=1): written(); refusals(); chance(n, seed)
+ if __name__ == '__main__':
+     written() if sys.argv[2:] == ['written'] else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}
+--- a/native/village_chains/runner_test.py	2026-12-30 09:02:51
++++ b/native/village_chains/runner_test.py	2026-12-30 09:02:51
+@@ -39,6 +39,7 @@
+         keys = [r.randint(1, E9) for _ in range(150_000)]; lists = [(w, [r.choice(keys) for _ in range(5)]) for w in range(1, W + 1)]; r.shuffle(lists); asks = list(dict.fromkeys(keys)); data = [(k, [some(100)]) for k in keys if r.random() < .9]
+         large('100,000 watersheds and villages, section 8', m.villages(0, 3, 50, 1, 0, 0, W, 1, asks, lists, data)); large('100,000 watersheds, works', m.villages(1, 4, 100, 1, 0, 1, W, 4, asks, lists, [(w, [some(50) for _ in range(4)]) for w in range(1, W + 1)]))
+         large('1,000 works of 300 watersheds', m.villages(1, 4, 500_000, 1, 0, 0, 300, 1000, asks[:1000], lists[:300], [(w, [some(1000) for _ in range(1000)]) for w in range(1, 301)])); large('a list of 100,000 villages', m.villages(0, 3, 50, 0, 1, 0, 2, 1, asks, [(1, asks[:W]), (2, asks[W // 2:])], data))
++        gives('1,000,001 villages asked for, no layer', ('8 319 0 3 0 1 1 0 1 1 1 1000001 ' + ' '.join(map(str, range(1, R + 2))) + ' 0 0').encode(), ('0 %d 1 0 0 1000001 1' % m.M + ' %d 5 0 0' % m.M * (R + 1) + '\n').encode())
+         gives('1,000,000 records of one group', ('7 326 0 0 0 0 1 1000000' + ' 0 0' * R + ' 1 1000000' + ' 7 0' * R).encode(), b'0 1 1000000 7000000 0 1000000\n')
+         for name, q in (('100,001 villages, section 5', '5 324 1 1 1 2 0 1 2 0 1 1 100001' + ' 0 0 0 0 0 0 0' * (W + 1)), ('100,001 villages, section 6', '6 322 1 1 1 2 1 100001' + (' 46' + ' 0 0' * 23) * (W + 1)), ('1,000,001 records', '7 326 1 0 0 0 1 1000001' + ' 0 0' * (R + 1) + ' 1 1000001' + ' 0 0' * (R + 1))): gives(name, q.encode(), b'12\n')
+         for seed in (11, 12):

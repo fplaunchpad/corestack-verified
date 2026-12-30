@@ -1,0 +1,41 @@
+number,where,change,result,example,law_for_reader,build,second_program,wrong_result,cause
+D1,definition and code,a missing layer is read as 0 like a missing line,"refused: slopes_laws line ['22']: Error: Refinement could not be proved (counterexample: q = 0Z) File ""slopes_laws.ml"", line 21, characters 92-220: 21 | let (s",,,,,,
+D2,definition and code,the numbers k from the shares before absent,"refused: slopes_laws line ['131']: Error: Refinement could not be proved (counterexample) File ""slopes_laws.ml"", line 120, characters 96-206: 120 | let (slopes",,,,,,
+D3,definition and code,k leaves out watersheds of area 0,"refused: slopes_laws line ['110']: Error: Refinement could not be proved (counterexample: side = 0Z, k = 0Z) File ""slopes_laws.ml"", line 106, characters 16-76:",,,,,,
+D4,definition and code,with all the years use the test of the count,"refused: spells_laws line ['111']: Error: Refinement could not be proved (counterexample: j = 1Z) File ""spells_laws.ml"", line 108, characters 16-114: 108 | {u ",,,,,,
+D5,definition and code,seen is the number of years with a known spell,"refused: spells_laws line ['64']: Error: Refinement could not be proved (counterexample: p = 0Z) File ""spells_laws.ml"", line 57, characters 85-132: 57 | (d : {",,,,,,
+D6,definition and code,one is known when frequent is known,"refused: spells_laws line ['64']: Error: Refinement could not be proved (counterexample: p = 0Z) File ""spells_laws.ml"", line 57, characters 85-132: 57 | (d : {",,,,,,
+D7,definition and code,a dry year needs only the whole,"refused: fish_laws line ['29']: Error: Refinement could not be proved (counterexample: dry = 1Z) File ""fish_laws.ml"", lines 24-25, characters 16-249: 24 | ....",,,,,,
+D8,definition and code,the third test asks only when the seasons are met,"refused: fish_laws line ['47']: Error: Refinement could not be proved (counterexample: p = 0Z) File ""fish_laws.ml"", line 41, characters 16-173: 41 | {u : unit ",,,,,,
+D9,definition and code,zaid takes the reason of rabi,"refused: fish_laws line ['102']: Error: Refinement could not be proved (counterexample: n = 1Z, p = 1Z) File ""fish_laws.ml"", line 95, characters 132-176: 95 | ",,,,,,
+D10,definition and code,Range before Size in section 4,"refused: fish_laws line ['125']: Error: Refinement could not be proved (counterexample) File ""fish_laws.ml"", line 111, characters 54-180: 111 | let (fish_told ",,,,,,
+S1,second statement,trees of the plains twice,"refused: slopes_laws line ['131']: Error: Refinement could not be proved (counterexample) File ""slopes_laws.ml"", line 120, characters 96-206: 120 | let (slopes",,,,,,
+S2,second statement,no answer for area 0 is not said,"refused: slopes_laws line ['88']: Error: Refinement could not be proved (counterexample: side = 0Z, k = 0Z) File ""grid_laws.ml"", line 87, characters 91-106: Th",,,,,,
+S3,second statement,the area is named before the weeks,"refused: spells_laws line ['100']: Error: Refinement could not be proved (counterexample: n = 1Z, p = 1Z, j = -1Z) File ""spells_laws.ml"", line 91, characters 1",,,,,,
+S4,second statement,without a sign out also with all,"refused: spells_laws line ['100']: Error: Refinement could not be proved (counterexample: n = 1Z, p = -1Z, j = 1Z) File ""spells_laws.ml"", line 91, characters 1",,,,,,
+S5,second statement,zaid named first,"refused: fish_laws line ['47']: Error: Refinement could not be proved (counterexample: p = 0Z) File ""fish_laws.ml"", line 41, characters 16-173: 41 | {u : unit ",,,,,,
+S6,second statement,the whole surface has no range,"refused: fish_laws line ['124']: Error: Refinement could not be proved (counterexample) File ""fish_laws.ml"", line 104, characters 107-151: 104 | let (fish_put ",,,,,,
+S7,second statement,severe weeks to 101,"refused: spells_laws line ['158']: Error: Refinement could not be proved (counterexample) File ""spells_laws.ml"", line 146, characters 56-190: 146 | let (spells",,,,,,
+S8,second statement,any_reason forgets the second condition,"refused: spells_laws line ['50']: Error: Refinement could not be proved (counterexample: unknown = 0Z) File ""spells_laws.ml"", line 44, characters 171-248: 44 |",,,,,,
+S9,second statement,figures or a refusal by Range,"refused: rule_laws line ['20']: Error: Refinement could not be proved (counterexample) File ""rule_laws.ml"", line 15, characters 59-90: 15 | let (reply_is_right",,,,,,
+S10,second statement,a dry year of the ratios without years,"refused: fish_laws line ['36']: Error: Refinement could not be proved (counterexample: p = 0Z, season = 0Z) File ""fish_laws.ml"", lines 32-33, characters 16-157",,,,,,
+A1,everywhere alike,"with all, the years use the test of the count",found,no,"no, still true",effects.py 1 question; comparison in build 3 of 150,61 of 6000,"one watershed, 5 weeks, edge at least, later above, among all: right 0, wrong 1000000",two arguments never asked apart with among = all
+A2,everywhere alike,a whole surface with no answer is a dry year,found,no,"no, still true",comparison in build 1 of 150,41 of 6000,"five years 31 31 100 and one 31 31 M5, dry zero: right mean 310000 score 100, wrong 258333 score 33",reason 5 not asked in this place
+A3,everywhere alike,"with fails a missing trend passes, as in the code",found,"yes, 4.4 fails","no, still true",yes,not run,,
+A4,everywhere alike,the mean spell in tenths before its limit,nothing in the build finds it,no,"no, still true","NO: whole build passes, exit 0",3 of 6000,"20 years, spells 2 x19 and 1, limit 2: right matched area 0, wrong all",more years than any example has beside the limit (needs 20)
+A5,everywhere alike,the good area is at most the largest area,nothing in the build finds it,no,"no, still true","NO: whole build passes, exit 0",30 of 6000,"two good watersheds of 10^14: right 2.10^14, wrong 10^14",a sum above the range of one input
+A6,everywhere alike,the means of 299 over the first ten watersheds,found,no,"no, still true",comparison in build 5 of 150,148 of 6000,"11 watersheds, shrubs 11 in the last: right 1, wrong 0",no written example has more than 4 watersheds
+A7,everywhere alike,the share of water of a year is at most 1,found,written example finds it,"no, still true",yes,not run,,
+A8,everywhere alike,years with a spell of 0 are left out of the mean,found,written example finds it,"no, still true",yes,not run,,
+A9,everywhere alike,the flag is 0 when a known test fails,found,"yes, section 4 more",YES: good_flag is false of it,yes,not run,,
+A10,everywhere alike,unknown weeks are no drought in a year,found,written example finds it,"no, still true",yes,not run,,
+A11,everywhere alike,the trend over the years with water,found,written example finds it,"no, still true",yes,not run,,
+A12,everywhere alike,a spell with no answer is 0,found,no,"no, still true",effects.py 1 question; comparison in build 4 of 150,168 of 6000,"spells 2 2 M5: right 4 and 2, long; wrong 4 and 3, not long",reason 5 not asked in this place
+A13,everywhere alike,the weeks of a year are at most 100,found,written example finds it,"no, still true",yes,not run,,
+A14,everywhere alike,a missing crop that is left out takes the farmland away,found,written example finds it,"no, still true",yes,not run,,
+A15,everywhere alike,a year with areas of 0 alone has the share 0,found,written example finds it,"no, still true",yes,not run,,
+A16,everywhere alike,the trend needs the years with all three surfaces,found,written example finds it,"no, still true",yes,not run,,
+A17,everywhere alike,often is at most the number of years,found,written example finds it,"no, still true",yes,not run,,
+A18,everywhere alike,the share of a year has four decimals,found,written example finds it,"no, still true",yes,not run,,
+A19,everywhere alike,the good area is missing when the share is,found,written example finds it,"no, still true",yes,not run,,
+A20,everywhere alike,seen is the number of years with weeks and spell,found,written example finds it,"no, still true",yes,not run,,
