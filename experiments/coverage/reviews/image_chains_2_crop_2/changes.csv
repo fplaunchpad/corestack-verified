@@ -1,0 +1,54 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,refused_by_laws_for_a_reader,else_stopped_by,proposed_law
+1,crop_spec plain_crop,yes,yes,,a value from the line above 1 is 1,"figures_told, distance; next_is_nearest; figures_told, dates",,
+2,in_fits__Series_spec plain_crop,yes,yes,,with cut the day B is let in,"figures_told, distance; image_counts; next_is_nearest; figures_told, dates",,
+3,in_fits__Series_spec plain_crop,yes,yes,,a window longer than 30 days is cut with whole too,"figures_told, distance; image_counts; figures_told, dates",,
+4,in_fits__Series_spec crop_spec plain_crop,yes,yes,,more than 3 pairs: the first is dropped,"figures_told, distance; next_is_nearest; figures_told, dates",,
+5,crop_spec plain_crop,yes,yes,,a falling line is no line,"figures_told, distance; way_there; next_is_nearest; figures_told, dates",,
+6,crop_spec plain_crop,yes,yes,,"two pairs are too few, whatever is asked","figures_told, distance; way_there; next_is_nearest; figures_told, dates",,
+7,in_fits__Series_spec in_fits__Plain_series,yes,yes,,a quality between 2 and 3 has the mark 10,"figures_told, distance; figures_told, dates",,
+8,crop_spec plain_crop,yes,yes,,a mark equal to `mark` is dropped,"figures_told, distance; next_is_nearest; values_there; figures_told, dates",,
+9,crop_spec plain_crop,yes,yes,,the last day of the reach does not count,"figures_told, distance; next_is_nearest; values_there; figures_told, dates",,
+10,gap_spec plain_crop,yes,yes,,the reach is that between the two dates,"figures_told, distance; next_is_nearest; values_there; figures_told, dates",,
+11,gap_spec plain_crop,yes,yes,,a gap between two gets their mean,"figures_told, distance; next_is_nearest; figures_told, dates",,
+12,gap_spec plain_crop,yes,yes,,a copy from more than 100 days away is none,"figures_told, distance; next_is_nearest; values_there; figures_told, dates",,
+13,centre_spec plain_crop,yes,yes,,the last of the nearest centres,next_is_nearest,,
+14,centre_spec plain_crop,yes,yes,,"the last of the nearest for the next class alone, seen when two others are as near",next_is_nearest,,
+15,centre_spec plain_crop,yes,yes,,"the next class can be the class given, from another centre","class_there; figures_told, distance; next_is_nearest",,
+16,crop_spec plain_crop,yes,yes,,only the first class of the list is left out,class_there; next_is_nearest,,
+17,centre_spec plain_crop,yes,yes,,one date more than `least` is asked,class_there,,
+18,centre_spec plain_crop,yes,yes,,a hole of a centre on the last date is let through,class_there; next_is_nearest,,
+19,crop_spec plain_crop,yes,yes,,D is divided by the number of dates,"figures_told, distance; next_is_nearest",,
+20,crop_spec plain_crop,yes,yes,,a square above 4 counts as 4,"figures_told, distance; next_is_nearest",,
+21,crop_spec plain_crop,yes,yes,,D' is D,"figures_told, distance; next_is_nearest",,
+22,crop_spec plain_crop,yes,yes,,D is rounded down,"figures_told, distance; next_is_nearest",,
+24,image_spec plain_crop,yes,yes,,13 images are refused,refused_when,,
+25,crop_spec plain_crop,yes,yes,,a mark of 0 is refused,refused_when,,
+26,question_spec rule_plain,yes,yes,,a question refused for its scale gets its figures behind the number,refused_when,,
+27,question_spec rule_plain,yes,yes,,a line that is no question gets 11,,"words.ml, 166 answers by hand",no_question_alone
+28,in_fits__Series_spec in_fits__Plain_series,yes,yes,,without a quality of MODIS the quality is 0,"figures_told, distance; next_is_nearest; figures_told, dates",,
+29,frac_spec plain_middle,yes,yes,,worst: of three or more the best is taken,,"words.ml, middle_laws, 5 answers by hand",none_behind
+30,frac_spec plain_middle,yes,yes,29,the median of an even number of values is the lower one of the two,,"words.ml, 14 answers by hand",median_of_two
+31,image_spec plain_image,yes,yes,,q below 0 is let through,,"words.ml, 9 answers by hand",index_below_0
+32,pixel_spec plain_image,yes,yes,31,a band at its upper limit is missing,,"words.ml, band_laws, 1 answer by hand",at_a_limit
+33,image_spec plain_image,yes,yes,31,only the first mask of a sensor counts,,"words.ml, image_laws, 1 answer by hand",each_mask
+34,means_spec plain_means,yes,yes,,a date has no more than 2 values of images,image_counts; any_order,,
+35,in_fits__Series_spec in_fits__Plain_series,yes,yes,,a value 0 of MODIS is missing,"figures_told, distance; next_is_nearest; figures_told, dates; modis_counts",,
+36,in_fits__Series_spec in_fits__Plain_series,yes,yes,,a quality of MODIS that comes twice counts once,modis_counts,,
+38,line_spec plain_line,yes,yes,,the line goes through the middle but is half as steep,,"words.ml, best_line_laws, 247 answers by hand",line_is_least
+39,cell_spec dividing plain,yes,yes,,a half goes down in every figure,,"words.ml, 24 answers by hand",a_half_goes_up
+40,image_spec plain_image crop_spec,yes,yes,31,2 to a power above 3 is 8,,"words.ml, 6 answers by hand",powers_of_two
+41,centre_spec plain_means,yes,yes,,with 3 dates in use the last square is left out,one_number,,
+42,crop_spec plain_crop,yes,yes,,only the first 2 centres are looked at,"class_there; silent_centre; figures_told, distance; next_is_nearest; two_alone",,
+43,crop_spec plain_crop,yes,yes,,a last date whose window is empty is no date,"figures_told, distance; next_is_nearest; figures_told, dates",,
+44,crop_spec plain_crop,yes,yes,,the dates in use are counted before the gaps are filled,class_there,,
+45,centre_spec plain_crop,yes,yes,,"without a centre the reason is 2, also with too few dates",class_there,,
+46,window_spec common_plain,yes,yes,,an image at the first moment behind a window is in it,"figures_told, distance; image_counts; next_is_nearest; figures_told, dates; modis_counts",,
+47,crop_form,yes,yes,,c and d change places in the format,,"words.ml, form_laws, 1078 answers by hand",
+48,crop_form,yes,yes,,before and after change places behind the format,"figures_told, distance; next_is_nearest; figures_told, dates; modis_counts",,
+49,image_spec plain_image,yes,yes,31,images of a sensor beyond the second take the one before it,,"words.ml, image_laws, 1 answer by hand",band_told
+50,crop_spec plain_crop,yes,yes,,Reach stands in front of Mark,refused_when,,
+51,crop_spec plain_crop,yes,yes,,a question whose centres are all of one class has a next one,"class_there; figures_told, distance; next_is_nearest",,
+52,image_spec plain_image,yes,yes,31,with 0 the index is 0 only when `below` is 0,,"words.ml, 1 answer by hand",index_at_0
+53,centre_spec plain_crop,yes,yes,,the places are counted from 0,"silent_centre; class_there; figures_told, distance; next_is_nearest; two_alone",,
+54,crop_spec plain_crop,yes,yes,,the mark of a dropped value is given as missing,"figures_told, dates",,
+55,gap_spec plain_crop,yes,yes,,a filled value takes part in the filling: the way 1 is used as if it were kept,"figures_told, distance; next_is_nearest; values_there; figures_told, dates",,
