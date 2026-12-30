@@ -4,7 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement, or in the format or the bounds, which both share. All laws of one answer hold, or a law of the files HEART
 fails. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, unless only the bounds are changed. Where a file is changed
-that Lean reads, lean/check.py has to refuse it too. And examples.py has to find it.
+that Lean reads, lean/check.py has to refuse it too. And examples.py has to find it. Where model.py is changed along, an answer that is written by hand has to
+differ from that of model.py.
 LEAN: in the bounds, the table or plain_month.ml. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
 COPY: the unpacked Mathlib is that for other imports. lean/check.py has to refuse it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -19,10 +20,10 @@ here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = na
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
 FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES]; OWN = [f for f in FILES if '/' not in f]; CHECKED = [f for f in FILES if not f.startswith(('vox/', 'zones/'))]
-SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
+SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()} | {'model': (here / 'model.py').read_text()}
 def of(file): return lambda a, b: [(file, a, b)]
 HEART = ()
-c, ix, a_, ra, pr, pc, pm, px, ru, co, cu, ta = map(of, ('curve_of_spec', 'index_spec', 'asked_spec', 'range_spec', 'plain_range', 'plain_curve', 'plain_month', 'plain_index', 'rule_plain', 'common_plain', 'curve_spec', 'table_spec')); run = of('run')
+c, ix, a_, ra, pr, pc, pm, px, ru, co, cu, ta = map(of, ('curve_of_spec', 'index_spec', 'asked_spec', 'range_spec', 'plain_range', 'plain_curve', 'plain_month', 'plain_index', 'rule_plain', 'common_plain', 'curve_spec', 'table_spec')); run, mo = of('run'), of('model')
 # A law that has a number or a choice of the definition in its proof is changed along with it: every place where the text stands.
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
 BOTH = {
@@ -67,6 +68,22 @@ ALIKE = {
  '199 years': ra('2_406Z', '2_394Z') + pr('off 1Z (years q) 200Z', 'off 1Z (years q) 199Z') + law('range_laws', ('(years q) 200Z', '(years q) 199Z'), ('2_406Z', '2_394Z')), 'a first year of 9,001': ra('q.first 9_000Z', 'q.first 9_001Z') + pr('q.first 9_000Z', 'q.first 9_001Z') + law('range_laws', ('9_000Z', '9_001Z')), 'least from 5 on': ra('in_ 4Z q.least', 'in_ 5Z q.least') + pr('off 4Z q.least', 'off 5Z q.least') + law('range_laws', ('4Z q.least', '5Z q.least')),
  'far below 8 a / b': ra('q.far * q.scale.b <= 8Z', 'q.far * q.scale.b < 8Z') + pr('8Z * q.scale.a < q.far * q.scale.b', '8Z * q.scale.a <= q.far * q.scale.b'), 'Least and Scale change places': ra('then 14Z', 'then 15Z') + ra('q.scale.b 1_000Z) then 15Z', 'q.scale.b 1_000Z) then 14Z') + pr('code = 14Z', 'code = 15Z') + pr('{ code = 15Z; holds_ = off 1Z q.scale.a', '{ code = 14Z; holds_ = off 1Z q.scale.a'),
  'a and b change places in a line': a_('Word (Some q.scale.a) :: Word (Some q.scale.b)', 'Word (Some q.scale.b) :: Word (Some q.scale.a)') + a_('Word (Some a) :: Word (Some b)', 'Word (Some b) :: Word (Some a)'),
+ # Misreadings, in model.py too but for the last one, so an answer by hand has to show them. The last two are in what Lean reads.
+ 'the last half year is in no reference': c('i mod 12Z = c && (let year', 'i mod 12Z = c && i < many q.balance - 6Z && (let year') + pc('else if all_there q.balance (month_of q c y) k then', 'else if month_of q c y < amount_of q.balance - 6Z && all_there q.balance (month_of q c y) k then')
+   + law('sum_laws', ('year_moves q c i; is_chosen_def q c i; latest', 'year_moves q c i; is_chosen_def q c i; many_is q.balance; latest')) + mo('for j in range(c, months, 12)', 'for j in range(c, months - 6, 12)'),
+ 'from above 9,000 is refused': ra('q.since 9_999Z', 'q.since 9_000Z') + pr('q.since 9_999Z', 'q.since 9_000Z') + law('range_laws', ('q.since 9_999Z', 'q.since 9_000Z')) + mo('<= until <= 9999', '<= until <= 9999 and since <= 9000'),
+ 'few equal sums have reason 3': c('if m < least then 2Z', 'if m < least && (m = 0Z || apart <> 0Z) then 2Z') + px('if amount_of l < q.least then 2Z', 'if amount_of l < q.least && (amount_of l = 0Z || not (all_equal l)) then 2Z')
+   + law('index_laws', ('v.no = (if amount_of l < q.least then 2Z', 'v.no = (if amount_of l < q.least && (amount_of l = 0Z || not (all_equal l)) then 2Z')) + mo('if len(l) < least: return 2', 'if len(l) < least and len(set(l)) != 1: return 2'),
+ 'reason 3 before a missing sum': ix('None -> without 1Z c.many_', 'None -> without (if c.no = 3Z then 3Z else 1Z) c.many_') + px('if not (all_there q.balance i k) then 1Z', 'if not (all_there q.balance i k) then (if q.least <= amount_of l && all_equal l then 3Z else 1Z)')
+   + law('index_laws', ('without_def 1Z v.many_;', 'without_def 1Z v.many_; without_def 3Z v.many_;')) + mo('(None, 1, 0) if sums', '(None, 3 if curves[c] == 3 else 1, 0) if sums'),
+ 'reason 4 before a missing sum': ix('None -> without 1Z c.many_', 'None -> without (if c.no = 4Z then 4Z else 1Z) c.many_') + px('if not (all_there q.balance i k) then 1Z', 'if not (all_there q.balance i k) then (if q.least <= amount_of l && not (all_equal l) && all_but_one l then 4Z else 1Z)')
+   + law('index_laws', ('without_def 1Z v.many_;', 'without_def 1Z v.many_; without_def 4Z v.many_;')) + mo('(None, 1, 0) if sums', '(None, 4 if curves[c] == 4 else 1, 0) if sums'),
+ 'for 12 months the reference begins a year later': law('curve_of_spec', ('let[@def] is_chosen (q : question) (c', 'let[@def] begins (q : question) (k : t) : t = if k = 12Z then q.since + 1Z else q.since\nlet[@def] is_chosen (q : question) (k : t) (c'), ('q.since <= year', 'begins q k <= year'), ('chosen (q : question) (c : t)', 'chosen (q : question) (k : t) (c : t)'), ('chosen q c', 'chosen q k c'), ('curve_of (q : question) (c', 'curve_of (q : question) (k : t) (c'))
+   + ix('curve_of q c sums', 'curve_of q k c sums') + pc('by_years q k c q.since', 'by_years q k c (if k = 12Z then q.since + 1Z else q.since)')
+   + law('sum_laws', ('chosen q c', 'chosen q k c'), ('chosen_def q c', 'chosen_def q k c'), ('latest q.since', 'latest (begins q k)'), ('latest_def q.since', 'latest_def (begins q k)'), ('reference_def q k c; year', 'reference_def q k c; begins_def q k; year'), ('if q.since < q.first then no_years_early q k c q.since', 'if begins q k < q.first then no_years_early q k c (begins q k)'))
+   + law('index_laws', ('curve_of q c', 'curve_of q k c'), ('curve_of_def q c', 'curve_of_def q k c'), ('years_within q k c q.since', 'years_within q k c q.since; years_within q k c (q.since + 1Z)')) + law('list_laws', ('curve_of q (', 'curve_of q k (')) + mo('since <= first', 'since + (k == 12) <= first'),
+ 'the table for each b': ix('if s.a = 100Z * s.b', 'if s.a = 100Z') + pm('if a = 100Z * b', 'if a = 100Z') + law('index_laws', ('100Z * s.b', '100Z')) + mo('(2 * k - 1) * b, 2 * a', '(2 * k - 1) * (1 if a == 100 else b), 2 * a'),
+ '90 terms for each edge': cu('else if 2Z * top <= 17Z * low then 170Z else 320Z', 'else 90Z'),
 }
 # LEAN: in the bounds, the table or plain_month.ml. The proofs in lean/ have to fail, for the text that translate.py makes of the changed file. That is what holds them: Vox knows
 # nothing of the real functions, and examples.py would see only the larger ones.
@@ -100,7 +117,8 @@ def altered(name, changes):
         if t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
         texts[file] = t.replace(a, b)
     return texts
-def folder(kind, name): d = built / 'breaks' / re.sub(r'\W+', '_', f'{kind} {name}'); shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); return d
+def place(kind, name): return re.sub(r'\W+', '_', f'{kind} {name}')
+def folder(kind, name): d = built / 'breaks' / place(kind, name); shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); return d
 def copied(dir, texts):
     """The compiled files in front of the first changed one, and the texts of the others, which are compiled again."""
     first = min((ALL.index(x) for x in texts if x in ALL), default=len(ALL)); again = ALL[first:]
@@ -124,18 +142,21 @@ def proof(kind, name, changes):
     if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
     return any(p in why for p in PROOF) and x.endswith('_laws'), f'Vox, {x} line {line}: {why[:80]}'
 def link(dir): return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'spei'], cwd=dir, capture_output=True, text=True)
-def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir / 'spei', *more], capture_output=True, text=True, timeout=1200, env=os.environ | {'FIRST': '1'})
+def test(dir, name, *more, at=here): return subprocess.run([sys.executable, '-I', '-B', at / f'{name}.py', dir / 'spei', *more], capture_output=True, text=True, timeout=1200, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
-    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
+    model = altered(name, [x for x in changes if x[0] == 'model']); changes = [x for x in changes if x[0] != 'model']; dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
     if r and gave_up(r[2]): shutil.rmtree(dir); return False, f'GAVE UP: {r}'
     if r and r[0] not in HEART: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
     items = re.split(r'\n(?=let )', (built / 'words.ml').read_text()); gone = [f'{x.capitalize()}.' for x in ALL[ALL.index(r[0]):]] if r else []; (dir / 'words.ml').write_text('\n'.join(x for x in items if not any(y in x for y in gone)) + '\n')  # without the words of files that are not compiled
     s = compiled(dir, ['words']); shared = {x for x, *_ in changes} <= {'curve_spec', 'table_spec'}
     if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
-    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '40') if not l.returncode else l; shutil.rmtree(dir)
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '40') if not l.returncode else l; by_hand = ''
+    if model and not l.returncode:  # the examples with the changed model.py: they end where it differs from an answer by hand
+        (dir / 'model.py').write_text(model['model']); shutil.copy2(here / 'examples.py', dir); h = test(dir, 'examples', '0', at=dir).stderr.strip().split('\n'); by_hand = h[-1] if h[-1].startswith('AssertionError: (') else 'NOT BY HAND'
+    shutil.rmtree(dir)
     refused = leans('ALIKE, Lean,', name, changes) if any(f'{x}.ml' in CHECK.SPECS for x, *_ in changes) else (True, '')
-    good = (shared if s is None else any(p in s[2] for p in PROOF)) and t.returncode == 1 and 'Traceback' not in t.stderr and refused[0]
-    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}{refused[1] and ", " + refused[1]}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+    good = (shared if s is None else any(p in s[2] for p in PROOF)) and t.returncode == 1 and 'Traceback' not in t.stderr and refused[0] and by_hand != 'NOT BY HAND'
+    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}{refused[1] and ", " + refused[1]}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}{by_hand and ", by hand: " + by_hand[16:90]}'
 ONE = threading.Lock()  # runner_test.py and Lean take memory, so they run once at a time
 def leans(kind, name, changes):
     dir = folder(kind, name); files = {}
@@ -186,6 +207,12 @@ if __name__ == '__main__':
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('COPY', COPY, other_copy), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
+    places = {}
+    for k, d, _ in kinds:  # each planted name has a folder of its own, also where a capital is the same as a small letter. Looked at for all, also when only a part is run
+        for n in d:
+            for name in (place(k, n), *([place('ALIKE, Lean,', n)] if k == 'ALIKE' else [])):
+                if name.lower() in places: sys.exit(f'{k} {n} and {places[name.lower()]} have the same folder: {name}')
+                places[name.lower()] = f'{k} {n}'
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ is other_copy: continue
         if f_ is not build: altered(n, x)

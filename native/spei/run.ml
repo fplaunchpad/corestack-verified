@@ -5,7 +5,9 @@
    It ends with 0; with 3 when a file cannot be read or written, also for want of room, or when the stack is full or
    anything else fails; with 1 for other words. When the system has no more memory the runtime of OCaml stops the
    program by a signal. IN and OUT are names of files, also `-`. A proved function can be as deep as a list is long.
-   OUT is opened when all lines are there, so a full stack leaves it as it was. *)
+   OUT is opened when all lines are there, so a full stack leaves it as it was. With a stack of less than 3,000 words
+   (OCAMLRUNPARAM l=) the runtime on x86_64 Linux does not take a full stack as one, and the program ends by signal 11
+   in place of 3. OUT stays as it was then too. *)
 let lines s =
   let b = Buffer.create 65536 in
   let rec go (p : {p : Program.place | Program.is_place (Vox_string_view.contents s) p.Program.from} @ unique) = match Program.next s p with

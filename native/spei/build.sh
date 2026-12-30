@@ -52,11 +52,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 spei/marks.py
 8e3a833693ff0b7b7db6b309e13330d4af3f9bea4d5020b3021b3c4442da506c spei/model.py
-87f0626e7b009fe1fdd81a62991d6de692098bb2fddc9079dcad491f0b9292af spei/examples.py
+803243a6e3dd3db40a0f74b6f1e09704f66d6eedfc7a4605e758485656308178 spei/examples.py
 b9fcadd0057b24dc0a43cd94075357f34fb55a0ce271e5471d04bc7b8bd0c818 spei/effects.py
-b8bf6f6274e840094fa644f5d1a63ff569685e5c1110a1864ad38c77f277a4a0 spei/runner_test.py
+6d714127e0fbf76bab228cfbff9247b8833a8c59331714db79a3fb655926bb95 spei/runner_test.py
 da7d72fe8e548643c207456cf40322f47676d8e41dbe168c12cd1b5613a3a082 spei/long_lines.py
-298f119cbde7a2e09eb6c6cddd0ac296c28b9afffc864e4a9d95fc54fd6a2b9b spei/breaks.py
+8c0be0c1949ecffc7575bf70f6085e5ddc39bc12628ab497823c9872de29c70b spei/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -85,7 +85,7 @@ shared_sum=$(for m in $(grep '^zones/' spei/order.txt); do cat $m.ml; done | sha
 [ "${shared_sum%% *}" = 54ab3bfa73fe47a23611b78e796fdaf96cad10ac3e7deb537ea375db35945734 ] || { echo "a shared file has changed: $shared_sum"; exit 1; }
 # No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
 run_sum=$(shasum -a 256 spei/run.ml)
-[ "${run_sum%% *}" = fd54437599eaa7da9010c825e621da72644867a76436c14081d3b3ccd98a40de ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
+[ "${run_sum%% *}" = 36cb5096c4111fed2f6b820ba3d0e6611c97c26a4ec9517dfd205bb6e0a50c3b ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
 # The files that come from native/watershed_texts and native/images are used as they are there: these are the texts that were read.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file of another folder has changed: $file $sum"; exit 1; }; done <<END
 efa25436cd628a1dbd9ab5d2a4d5c00db68fd052d7990bb678895b18537c3e3b watershed_texts/word_spec.ml

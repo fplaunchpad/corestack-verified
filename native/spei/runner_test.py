@@ -118,8 +118,10 @@ with tempfile.TemporaryDirectory(prefix='spei-') as t:
     v = 7 ** 20_000; w = str(v) if not sys.set_int_max_str_digits(0) else ''; gives('a value of 16,902 digits', of(w.encode()), b'13\n'); gives('a year of 16,902 digits', w.encode() + Q[4:], b'12\n'); gives('a year of as many digits below 0', b'-' + w.encode() + Q[4:], b'12\n')
     # What needs a stack are the lists of the months, so 200 years are too many for a small one. All sums are equal in a series of zeros.
     deep = m.text(m.ask([0] * 2406, until=2201)).encode(); gives('200 years', deep, told(deep) + b'\n')
-    for size in ('l=8k', 'l=1k'): i.write_bytes(Q + b'\n' + deep); same(f'a full stack, {size}', run(i, o, env={'OCAMLRUNPARAM': size}), LOST)
+    for size in ('l=8k', 'l=4k'): i.write_bytes(Q + b'\n' + deep); same(f'a full stack, {size}', run(i, o, env={'OCAMLRUNPARAM': size}), LOST)
     o.write_bytes(b'old'); run(i, o, env={'OCAMLRUNPARAM': 'l=8k'}); same('a full stack leaves OUT as it was', o.read_bytes(), b'old'); full_in = i.read_bytes(); same('a full stack, one file for both', (run(i, i, env={'OCAMLRUNPARAM': 'l=8k'}), i.read_bytes() == full_in), (LOST, True))
+    # Below 3,000 words the program can end by a signal, as on x86_64 Linux. It never ends with 0, and OUT stays as it was.
+    i.write_bytes(full_in); o.write_bytes(b'old'); same('a stack of 1k', (run(i, o, env={'OCAMLRUNPARAM': 'l=1k'})[0] != 0, o.read_bytes()), (True, b'old'))
     same('a full stack, standard error closed', run(i, o, env={'OCAMLRUNPARAM': 'l=8k'}, preexec_fn=lambda: os.close(2))[:2], (3, b''))
     # More than 100,000,000 characters in, and out, and more than 10,000,000 lines. OUT is written when all lines are there, however many.
     gives('140,000,000 blanks', of(b' ' * 140_000_000 + b'7'), A + b'\n'); gives('300,000,000 blanks', of(b' ' * 300_000_000 + b'7'), A + b'\n'); gives('130,000,000 lines', b'\n' * 130_000_000, b'2\n' * 130_000_000)

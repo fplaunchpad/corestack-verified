@@ -22,7 +22,9 @@ OUT has one line for each. It begins with 0. Then come four values for each entr
 
 [reference/spei](../../reference/spei/README.md) has the same question and answer as JSON, with the same order of the entries. The proved reader takes words of a line and no JSON, so [against_reference.py](against_reference.py) writes the numbers of the one as the words of the other.
 
-The program prints `done` and ends with 0, also when questions are refused. It ends with 1 for other words than two files, and with 3 when anything fails. OUT is opened when all answers are there.
+The program prints `done` and ends with 0, also when questions are refused. It ends with 1 for other words than two files, and with 3 when anything fails. OUT is opened when all answers are there, so a full stack leaves it as it was.
+
+With a stack of less than 3,000 words, set by `OCAMLRUNPARAM=l=`, a full stack has another end on x86_64 Linux: the program ends by signal 11 and not with 3. The runtime does not take the fault for a full stack there, since it is in a call of C code. This was measured with 200 years: 1,000 and 2,000 words end by the signal, and 3,000 to 52,000 with 3. OUT was not written in any of them.
 
 ## How an index is found
 
@@ -100,9 +102,12 @@ The table is not trusted: the kernel of Lean works out all 801 edges by the two 
 **No theorem spans both systems.** That the index in the file is the one of the rule follows for a reader who believes that a definition of Vox and its translation mean the same, and who has read:
 
 - [Asked.lean](lean/Asked.lean) against steps 3 to 5 of the rule;
+- [rule_plain.ml](rule_plain.ml), which says what is right for a line, with [plain.ml](../watershed_texts/plain.ml) and [common_plain.ml](../images/common_plain.ml), whose words it uses: a value at a place, a number alone, and the first refusal that holds;
 - in [plain_index.ml](plain_index.ml), that `is_entry` asks `is_index` for the list `reference` and the sum `run` when the reason is 0, and that `reason` gives 5 for `is_undecided`;
 - [plain_curve.ml](plain_curve.ml), [plain_range.ml](plain_range.ml) and the rest of `plain_index.ml` against the rule: the sums, the reference, the reasons 1 to 4, the lists and the refusals. Lean says nothing of them;
-- in [build.sh](build.sh), that `for_lean` gives `has_curve` and `is_scale` for these same arguments.
+- in [asked_spec.ml](asked_spec.ml), `question` and `written`: the format, and which number of a line is which;
+- in [text_laws.ml](../watershed_texts/text_laws.ml) and [whole_laws.ml](../watershed_texts/whole_laws.ml), what makes a line right: `cut_into`, how the input is cut into lines, `line_right`, how the words of a line and the answer are read from their characters, and `all_right`, that each line has its answer in its place;
+- in [build.sh](build.sh), `contract`, and that `for_lean` gives `has_curve` and `is_scale` for these same arguments.
 
 ## The conditions are met
 
@@ -118,24 +123,26 @@ Nothing here says that the rule is right, or that both statements read it right.
 
 ## Tested only
 
-- `examples.py`: examples 21 to 26 with their answers written by hand, the exact case r = 0, three sums for which t = -10^-6 may not be taken for 0, six sums with reason 5 and the sums beside them, both ends of each range, lines that are no question, curves with t near 0, 1 and -1, and 1,000 questions made by chance. The other answers are those of `model.py`, the rule once more with fractions and 80 digits, by the same author.
+- `examples.py`: examples 21 to 26 with their answers written by hand, the exact case r = 0, three sums for which t = -10^-6 may not be taken for 0, six sums with reason 5 and the sums beside them, places where two readings of the words are near, `b` = 2 with `a` = 100, four sums beside the last edge, both ends of each range, lines that are no question, curves with t near 0, 1 and -1, and 1,000 questions made by chance. The other answers are those of `model.py`, the rule once more with fractions and 80 digits, by the same author.
 - `effects.py` changes each of 219 words of three questions alone. Each leads to another answer.
 - `long_lines.py`: series of 200 years, and lines of 3,000,000 months, which are refused.
-- `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack.
+- `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack. The code 3 is asked for with stacks of 8,000 and 4,000 words. With 1,000 words it asks only that the program does not end with 0 and that OUT stays as it was.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/spei/README.md), which another author wrote from the words of the rule alone. 2,000 questions with each of the seeds 1, 4 and 5: none of the 6,000 differs. They have 766,000 entries, 123,000 of them with an index. In some of them E is 10^-12 to 4 · 10^-12 from an edge. Reason 5 is given in none.
-- `breaks.py` plants 171 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 179 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
 | in the definition, which is the code | 64 | a proof in a law |
 | in the second statement, which then says less | 19 | a law |
-| in both alike, or in the format or the bounds, which both share | 21 | `words.ml`, and `examples.py` by an answer. Where the change is in a file that Lean reads, by a proof in Lean too: 8 of them. One is in the bounds alone, which `words.ml` does not have: t up to a millionth taken for 0, as the R package does |
+| in both alike, or in the format or the bounds, which both share | 29 | `words.ml`, and `examples.py` by an answer. Where the change is in a file that Lean reads, by a proof in Lean too: 10 of them. Two are in the bounds alone, which `words.ml` does not have: t up to a millionth taken for 0, as the R package does, and 90 terms for each edge |
 | in the bounds and the table: numbers of the table, counts of terms, the margin, ln 2, π², √(π/2); and in `plain_month.ml`: the means, the edges, reason 5, the premises | 23 | a proof in Lean |
 | an unpacked Mathlib that was made for other imports | 3 | `check.py`, before it uses the copy |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
 
   That a proof fails does not show that the index would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show, such as one number of the table moved by 10^-16. One of the 64 is like this too: with r = 0 taken as within the curve, ln of 0 comes out so far below that the answer is the same.
+
+**A misreading that is everywhere alike**, so in both statements, `words.ml` and `model.py`, passes Vox. Then only an answer by hand, Lean or the second program can show it. A review made twelve such changes. Six of them were seen by the second program alone, and two by Lean alone: the table for `a` = 100 with `b` above 1, and too few terms. These eight have an answer by hand in `examples.py`, and they are planted. For the first seven `model.py` is changed along, and the example still finds them. So the second program alone sees none of the twelve. The one with a larger margin, 10^-11, is seen by Lean and by the second program, and by no example. Sixteen more misreadings were tried in `model.py`. Fifteen of them differ from an answer by hand. The other is about a sum exactly on an edge, and no question was found in which it matters. For a misreading that nobody thought of there is only the second program.
 
 ## Speed
 

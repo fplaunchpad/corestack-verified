@@ -26,6 +26,18 @@ def rule():
     part('23, three years', ask(januaries([0, 0, 1, 0]), until=2003), first([no(2)] * 3, 3))
     v = januaries(ONE); v[12] = M; part('24', ask(v), {(1, 12): (M, 1, 0, 4), (3, 4): (M, 1, 0, 4), (12, 0): (M, 1, 0, 3), (12, 1): (M, 2, 0, 3)})
     part('25, a = 1', ask(januaries(ONE), a=1, far=8), first([-1, -1, 0, 1, 1], 5)); part('25, far = 1', ask(januaries(ONE), a=1, far=1), first([-1, -1, 0, 1, 1], 5)); part('25, no years', ask(januaries(ONE), since=2050, until=2060), first([no(2)] * 5, 0))
+    # Where two readings of the words are near. The last half year is in the reference, a `from` above 9,000 is a year, and too few sums come before equal ones.
+    part('one sum, of the last half year', ask([0] * 18, first=9000, since=9001, until=9001), {(1, 0): (M, 2, 0, 1), (1, 5): (M, 2, 0, 1), (1, 6): (M, 2, 0, 0), (3, 1): (M, 2, 0, 1), (12, 0): (M, 2, 0, 1)})
+    # A missing sum comes before equal ones, and before all but one that are equal.
+    part('missing beside equal sums', ask(januaries([M, 0, 0, 0, 0, 0])), {(1, 0): (M, 1, 0, 4), (1, 12): (M, 3, 0, 4)}); part('missing beside all but one', ask(januaries([M, 0, 0, 0, 7, 0])), {(1, 0): (M, 1, 0, 4), (1, 12): (M, 4, 0, 4)})
+    # The 12 months to June 2002 begin before 2002, and the sum is in a reference from 2002 on.
+    part('a sum that begins before the reference', ask(januaries(ONE), since=2002), first([-107, -37, 37, 107, -37], 4, 0, 1, 12))
+    # `least` = 5: a list of 5 sums is enough and one of 4 is not, also when the fifth is missing.
+    part('least 5', ask(januaries(ONE), least=5), first([-118, -62, 0, 62, 118], 5) | first([no(2)] * 5, 4, 0, 1, 12)); part('least 5, one missing', ask(v, least=5), {(1, 0): (M, 2, 0, 4), (1, 12): (M, 1, 0, 4), (1, 1): (M, 3, 0, 5)})
+    # b = 2 with the `a` of the table: the indices are half of those of 21.
+    part('a = 100, b = 2', ask(januaries(ONE), b=2, far=400), first([-59, -31, 0, 31, 59], 5) | first([-54, -19, 19, 54, -19], 4, 0, 1, 12))
+    # L1 = 0, L2 = 200 and t = 0, so E = 35.43, -35.43, 35.415 and -35.415. The last edges are at e = 8.05 and -8.05, where 1 - N(e) is 4.14 x 10^-16 and ln (N / (1 - N)) is 35.421. With few terms it is 35.435.
+    part('beside the last edge', ask(januaries([-300, -300, 300, 300, 7086, -7086, 7083, -7083, 0]), until=2004, a=10, far=80), first([(80, 0, 1), (-80, 0, 1), 80, -80], 4, 48))
     z = [0] * 24
     for name, q, w in (('24 months', ask(z), 11), ('6 months', ask([0] * 6), 11), ('first 0', ask([0] * 18, first=0), 12), ('from above to', ask([0] * 18, since=5, until=4), 12), ('10^9 + 1', ask([0] * 17 + [G + 1]), 13), ('least 3', ask([0] * 18, least=3), 14), ('b = 0', ask([0] * 18, b=0), 15), ('far 801', ask([0] * 18, far=801), 16)): case('26, ' + name, q, w)
 def close():
@@ -45,6 +57,8 @@ def ends():
     for name, good, bad, no in (('first', (1, 9000), (0, 9001, -1), 12), ('since', (1, 2001), (0, -5, 2006), 12), ('until', (2001, 9999), (2000, 10_000), 12), ('least', (4, 200), (3, 201, 0), 14), ('a', (100, 1000), (0, 1001, -1), 15), ('b', (1,), (0, 1001, -1), 15), ('far', (1, 800), (0, 801, -1), 16)):
         for x in good: q = ask(v, **{name: x}); case(f'{name} = {x}', q, *model.values(q)); assert asked[-1][3][:2] == '0 '
         for x in bad: case(f'{name} = {x}', ask(v, **{name: x}), no)
+    for x in (1, 9999): q = ask(v, since=x, until=x); case(f'since and until = {x}', q, *model.values(q)); assert asked[-1][3][:2] == '0 '
+    case('since and until = 10,000', ask(v, since=10_000, until=10_000), 12); case('since and until = 0', ask(v, since=0, until=0), 12)
     for a, b, far in ((1, 1000, 1), (125, 1000, 1), (124, 1000, 1), (1000, 1000, 8), (1000, 1000, 9), (1, 8, 1), (1, 9, 1), (1000, 1, 8000), (1000, 1, 8001), (3, 7, 3), (3, 7, 4)):
         q = ask(v[:30], until=2002, a=a, b=b, far=far); case(f'a {a}, b {b}, far {far}', q, *([0, *model.values(q)[1:]] if far * b <= 8 * a else [16]))
     for x, no in ((G, 0), (-G, 0), (G + 1, 13), (-G - 1, 13), (2 ** 64, 13), (M, 0)):
