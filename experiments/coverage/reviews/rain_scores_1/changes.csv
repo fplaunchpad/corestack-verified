@@ -1,0 +1,33 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+S1,second statement alone,no,would allow reason 5 at any time,,weaker condition
+S2,second statement alone,no,would leave the score free at a large scale,,left free
+S3,second statement alone,no,would leave the count of wet years free above,,left free
+S4,second statement alone,no,would leave the cells after 500 free,,left free
+S5,second statement alone,no,would bound the mean from one side only,,left free
+S6,second statement alone,no,would let the weight behind be less,,weaker condition
+S7,second statement alone,no,would let open and missing be exchanged,,weaker condition
+S8,second statement alone,no,would leave the upper end of fine free,,range
+A1,everywhere alike,"all proofs, then refused by wide.py",reason 3 for a missing cell when fine > 100,,added condition
+A2,everywhere alike,"all proofs, then refused by wide.py",no score for a cell with less than half of its years wet,,added condition
+A3,everywhere alike,"all proofs, then refused by wide.py",a cell of a middle weight is left out,,added condition
+A4,everywhere alike,no (example by hand),the last cell is left out,,one thing left out
+A5,everywhere alike,YES,"weights 3,000,000 and 1,000,000: mean 65 and not 39",,cap
+A6,everywhere alike,refused,fine 8 is refused,,range
+A7,everywhere alike,refused,an area with many scores is refused,,range
+A8,everywhere alike,refused,an area with many days is refused,,range
+A9,everywhere alike,refused,rain below 1 mm counts as none,,added condition
+A10,everywhere alike,refused,a cap on the season,,cap
+A11,everywhere alike,refused,short has no effect when fine > 100,,added condition
+A12,everywhere alike,refused,"a cell counts at most 1,000",,cap
+A13,everywhere alike,refused,no score with more than 150 wet years,,added condition
+A14,everywhere alike,refused,years within a thousandth count as alike,,added condition
+A15,everywhere alike,refused,a half goes down when b > 100,,rounding
+A16,everywhere alike,refused,little weight counts as none,,added condition
+A17,everywhere alike,YES,"fine 500: 6 and 29, and not 14 and 72",2,question of a cell changed
+A18,everywhere alike,YES,"200 years with 3 wet: no score, and not 248",2,added condition
+L1,"Lean: shape only to 9,990",refused,none,,other limit
+L2,Lean: season only to 10^23,refused,none,,hidden premise
+L3,Lean: open above 10^21,refused,none,,weaker condition
+L4,Lean: more rain only to 4e21,"Lean yes, Vox no",none,,weaker statement
+L5,Lean: more rain only to 1e21,"Lean yes, Vox no",none,L4,weaker statement
+L6,Lean: shape from 1,refused,none,,other limit
