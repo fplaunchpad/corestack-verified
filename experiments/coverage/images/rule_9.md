@@ -15,9 +15,9 @@ The order is from cheap to dear.
 | 81, 227 | two bands and the quality of each image, with its sensor | the exact index goes to the median | yes |
 | 35, NDVI half | the same | the same, with a mean | yes for this half |
 | 175 | the same | the median of numbers that are no fractions | yes |
-| 36 | the stored numbers of the four MODIS cells around the pixel, and its place between them | the line between four cells for each image, before the mean | yes, if the place counts as an input |
+| 36 | the stored numbers of the four MODIS cells around the pixel, and its place between them | the line between four cells for each image, before the mean | in part: the caller works out the place |
 
-**What stays an input.** Weights of pixels (155), and the place of a pixel between four cells (36), come from the geometry of grids and outlines. Which stored pixel an output pixel takes its number from is Earth Engine's work in all six. For 36 this is the weakest point: the place needs a cosine, and the caller has to work it out. If that counts as a step, 36 stays in part.
+**What stays an input.** Weights of pixels (155), and the place of a pixel between four cells (36), come from the geometry of grids and outlines. Which stored pixel an output pixel takes its number from is Earth Engine's work in all six. For 36 this is the weakest point: the place needs a cosine, and the caller has to work it out. The place between the cells of the weather is one of the reasons why entry 34 counts in part, so 36 does too.
 
 ## 1. Numbers
 
@@ -98,9 +98,9 @@ A band below 0 in one image takes part in the mean. Only the means are looked at
 
 **Answer.** For each window the figure, the reason, n, n_p and n_q. **Refused:** *Window*, those of section 2, *Scale*.
 
-*Code.* `water_rejuventation.py:244-245`, called from the same file (`:384-401`, `:545-564`) and from `zoi4.py:75-80`. The mask is in `gee_computing/utils.py:130-134`. `zone` is 0. The windows differ: 1 July to 30 October in the first file (`:319-322`), and 1 July to 30 June in `zoi4.py:60-61`. The last day is not in either. Give them as `one`.
+*Code.* `water_rejuventation.py:244-245`, called from the same file (`:384-401`, `:545-564`) and from `zoi4.py:75-80`. The mask is in `gee_computing/utils.py:130-134`. `zone` is 0. The windows differ, but only the second can come out: the callers in the first file go through a function that uses an undefined `proj_id` and always fails, and nothing calls them ([#893](https://github.com/fplaunchpad/core-stack-backend/issues/893)). They are 1 July to 30 October in the first file (`:319-322`), and 1 July to 30 June in `zoi4.py:60-61`. The last day is not in either. Give them as `one`.
 
-> **CHOICE, the window.** *Code*: four months in one file and a year in the other, for figures with the same name ([faults_9.md](faults_9.md)). We have no reason to prefer one, but it should be one.
+> **CHOICE, the window.** *Code*: a year from 1 July. Four months were meant in the file that does not run. We have no reason to prefer one.
 
 > **CHOICE, index of the means or mean of the indices.** *Code*: index of the means, so a bright image counts more. With (2, 1) and (1, 1) it gives 0.2, and the mean of the indices 0.166667. For a year of one pixel we recommend the median of the indices, which is section 5.
 

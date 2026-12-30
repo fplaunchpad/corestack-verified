@@ -18,7 +18,7 @@ These checks are by the author of the rule, so a wrong reading of the code can b
 
 ## 2. Not known yet
 
-**The NDMI around water bodies is of four months in one file and of a year in another.** `get_lulc_asset_from_year` gives 1 July to 30 October as the dates for the images (`water_rejuventation.py:319-328`), and both callers in that file use them (`:391-398`, `:553-563`). `zoi4.py:60-61` and `:75-79` take 1 July to 30 June, and give them to the same `calculate_elevation` and `compute_metrics`. So the property `100m_NDMI`, for example, can mean two things. From reading, not run. It may be meant, so it is a question to the team and no fault yet. No issue was found with the words NDMI, zone of influence, or July and October.
+**The NDMI around water bodies is of a year. A second window of four months never comes out.** `get_lulc_asset_from_year` gives 1 July to 30 October as the dates for the images (`water_rejuventation.py:319-328`), but it uses a `proj_id` that is not defined, so its two callers always fail. Nothing calls them. It is in [#893](https://github.com/fplaunchpad/core-stack-backend/issues/893). A run of the function with stand-ins gives the `NameError`. `zoi4.py:60-61` and `:75-79` take 1 July to 30 June.
 
 **The last day is left out** in both, as `filterDate` does not take the end date: 30 October and 30 June. The effect is at most one image.
 

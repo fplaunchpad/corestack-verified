@@ -1,0 +1,41 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+D1,"definition and code: values/means_spec, index",no,,,few known of many; refused by means_laws with a counterexample
+D2,definition and code: values/image_spec,no,,,an end of a range read as missing; refused by image_laws with a counterexample
+D3,definition and code: values/image_spec,no,,,the last of a list; refused by image_laws with a counterexample
+D4,definition and code: values/means_spec,no,,,shows only with more than 64 images; refused by pair_laws with a counterexample
+D5,"definition and code: values/means_spec, index",no,,,a rare value of an argument; refused by means_laws with a counterexample
+D6,definition and code: values/image_spec,no,,,the last of a list; refused by range_laws with a counterexample
+D7,definition and code: cells/between_spec,no,,,an allowed argument above its usual size; refused by between_laws with a counterexample
+D8,definition and code: cells/between_spec,no,,,an end of a range; refused by between_laws with a counterexample
+D9,definition and code: dates/dated_spec,no,,,shows only after many years; refused by dated_laws with a counterexample
+D10,definition and code: dates/dated_spec,no,,,the last of a list; refused by dated_laws with a counterexample
+S1,second statement: values/plain_means,no,,,figure of reason 4 may be missing with zero; refused by means_laws with a counterexample
+S2,second statement: values/plain_means,no,,,n not said without an index; refused by means_laws with a counterexample
+S3,second statement: values/plain_means,no,,,more behind the last window; refused by means_laws with a counterexample
+S4,second statement: values/plain_means,no,,,a half may go down; refused by means_laws with a counterexample
+S5,second statement: values/plain_image,no,,,Scale not refused without an image; refused by range_laws with a counterexample
+S6,second statement: cells/plain_between,no,,,n not said with reason 3; refused by between_laws with a counterexample
+S7,second statement: cells/plain_between,no,,,M with any reason; refused by between_laws with a counterexample
+S8,second statement: dates/plain_dated,no,,,last image without a map; refused by dated_laws with a counterexample
+S9,second statement: dates/plain_dated,no,,,year of the last image not said; refused by dated_laws with a counterexample
+S10,second statement: values/rule_plain,no,,,more behind the 2; refused by rule_laws with a counterexample
+A1,everywhere alike,yes,"(3,1) and ten (M,1), median: right 500000 0 11 1, wrong M 2 11 1",,"few known: fewer than one image in ten with an index gives no median, mean or kernel; found by: nothing; BUILT IN FULL, build.sh ends with 0"
+A2,everywhere alike,on model.py only,"N = 2^53+1 behind two lines: right 0, wrong -504",A1,a stored number above 2^53 is read as a double; found by: nothing
+A3,everywhere alike,on model.py only,"(3,2) by sensor 8 with q/2: right 500000, wrong 200000",A1,the eighth sensor is read as the seventh; found by: nothing; more questions of the second program
+A4,everywhere alike,on model.py only,"(3,1) and (1,1) at one time by two sensors: right 250000, wrong 500000",,of two images of one time only that of the first sensor counts; found by: build.sh by the second program
+A5,everywhere alike,on model.py only,"33 times 0 and 33 times 1/2: right 250000, wrong 0",A1,the median of more than 64 indices is the lower of the two in the middle; found by: nothing
+A6,everywhere alike,on model.py only,"quality 65535, mask 0: right a figure, wrong M",,"the quality 65,535 is read as missing; found by: an answer by hand"
+A7,everywhere alike,on model.py only,"fourth mask 1, quality 1: right M, wrong a figure",,the fourth mask is not looked at; found by: an answer by hand
+A8,everywhere alike,on model.py only,"(3,2), third line of q halves: right 500000, wrong 200000",,the third line of q is left out; found by: build.sh by the second program
+A9,everywhere alike,on model.py only,"N = -10^16: right a figure, wrong M",,"the least stored number, -10^16, is read as missing; found by: an answer by hand"
+A10,everywhere alike,on model.py only,"zone 345, image at the first moment: right 500000 0 1 1, wrong another count",A1,the zone is cut to half hours; found by: nothing
+A11,everywhere alike,on model.py only,"day A+7281: right the map of 2037, wrong that of 2030",A1,no window of 155 is behind the thirteenth; found by: nothing
+A12,everywhere alike,on model.py only,"one cell of four with leave: right its number, wrong M",,one cell of four is too little for leave; found by: an answer by hand
+A13,everywhere alike,on model.py only,"window 2 to 4 in an image of 8 days of 80: right 20 0 1 2, wrong 60 0 1 6",A1,an image that covers a whole window and more counts to its own end; found by: nothing; more questions of the second program
+A14,everywhere alike,on model.py only,"a cell of 10^6: right its number, wrong M",,"the largest number of a cell, 10^6, is read as missing; found by: an answer by hand"
+A15,everywhere alike,yes,"window of 8 days, all there, least 9: right M 3 1 8, wrong 10 0 1 8",A1,"least is at most the days of the window; found by: nothing; more questions of the second program; BUILT IN FULL, build.sh ends with 0"
+A16,everywhere alike,on model.py only,"two images on day A, second (20,20): right 20, wrong 13",,all images of one day have the values of the first of them; found by: build.sh by the second program
+A17,everywhere alike,on model.py only,"65 maps, that of 2017 last: right 5, wrong refused with 18",A1,only the first 64 maps are looked at for a year; found by: nothing
+A18,everywhere alike,on model.py only,"classes M and 8, group 0 and 8: right 20, wrong 13",,"a missing class is class 0; found by: build.sh by the second program; lies in native/image_areas, whose checksum refuses it"
+A19,everywhere alike,on model.py only,"window from 1 January 2003: right 2003, wrong 2002",,the year of a day is worked out with 365.2425 days; found by: build.sh by the second program
+A20,everywhere alike,on model.py only,"means of (9,M) and four (1,1): right 444444, wrong 0",A1,from five images on a mean takes only the images that have both bands; found by: nothing; more questions of the second program
