@@ -1,0 +1,42 @@
+--- a/native/shape_chains_2/examples.py
++++ b/native/shape_chains_2/examples.py
+@@ -348,6 +348,30 @@
+     case('the last of 23 sides touches', pond(many, twenty(10, 0), NONE, 0, 0, 1), *told((7, 400, 1), NO, cm2(370 * s * s), 0, *here)); case('no middle behind the last of 23 sides', pond(many, twenty(10, 0), NONE, 0), *told((None, 360, 0), NO, cm2(370 * s * s), 0, *here))
+     case('the side of a hole touches', pond(holed, twenty(7, 10), NONE, 0, 0, 1), *told((7, 384, 1), NO, cm2(F('369.75') * s * s), 0, *here)); case('a middle in the hole', pond(holed, twenty(7, 10), NONE, 0), *told((None, 364, 0), NO, cm2(F('369.75') * s * s), 0, *here))
+ 
++
++def alone():
++    """Conditions that the rule does not have: more than 12 corners or two parts, holes of a later part, long sides, large pixels, other latitudes, and values that another program reads as none."""
++    global group; group = 'no other condition'; o = rect(78, '13.4999', '78.0001', '13.5001'); a = cm2('0.00000002'); here = '78.00005', '13.5'; yes = 7, 1, 1; side = 10 ** 17
++    def near(name, p, reach, o, area, here, kx=KX, ky=KY):
++        for g, v in ((reach, NO), (reach + 1, yes)): case(f'{name}, {g:,} mm', pond(o, dot(*p), NONE, g, side), *told(v, NO, area, g, *here, kx, ky))
++    # 97 corners more on the south side. The next side is a ten thousandth of a degree away, 10,826.3 mm.
++    many = [[[(deg(78 + F(i, 10 ** 6)), deg('13.4999')) for i in range(101)] + [(deg('78.0001'), deg('13.5001')), (deg(78), deg('13.5001'))]]]
++    near('103 corners', ('78.0002', '13.5'), 10_826, many, a, here); near('far to the north', ('78.00005', '13.5091'), 995_713, o, a, here)   # 0.009 * 110,634,813 = 995,713.3
++    near('a side of 0.6 degree', (78, '13.5002'), 11_063, around(78, '13.5', '0.6', '0.0002'), cm2('0.00012'), (78, '13.5'))
++    near('on both sides of the equator', (10, '0.0002'), 11_057, around(10, 0, '0.0002', '0.0002'), cm2('0.00000004', 111319491, 110574276), (10, 0), 111319491, 110574276)
++    # At 45 degrees the square of the cosine is a half: 111,319,490.793 sqrt(1 / 2) / sqrt(1 - e2 / 2) and 111,319,490.793 (1 - e2) / (1 - e2 / 2)^(3 / 2).
++    for y in (45, -45): case(f'the latitude {y}', pond(around(10, y, '0.0002', '0.0002')), *told(NO, NO, cm2('0.00000004', 78846835, 111131777), 15_000, 10, y, 78846835, 111131777))
++    # In ten thousandths of a degree: a part of 4 with its centre at 1, one of 8 at 6, and in that a hole of 1 at 6.5, so (4 + 48 - 6.5) / 11 = 4.13636.
++    holed = rect(78, '13.4999', '78.0002', '13.5001') + [[box('78.0004', '13.4999', '78.0008', '13.5001'), box('78.0006', '13.49995', '78.0007', '13.50005')]]
++    near('in the hole of the second part', ('78.00065', '13.5'), 5_413, holed, cm2('0.00000011'), ('78.000413636', '13.5')); case('one part three times', pond(o * 3), *told(NO, NO, a, 15_000, *here))
++    twice = [box(78, '13.4999', '78.0001', '13.5001') * 2]; case('two parts without a point', pond([twice, twice], dot(*here), NONE, 6_000, 1), *told(yes, NO, 0, 6_000, *here))
++    for t in (0, 1): case(f'a pixel of half a degree, {t}', pond(around(78, '13.5', '0.2', '0.2'), dot(78, '13.5', size='0.5'), NONE, 0, 0, t), *told(yes, NO, cm2('0.04'), 0, 78, '13.5'))
++    case('a pixel 8 times as high as wide, touched at its foot', pond(o, grid(78, '13.5008', '0.0001', '0.0008', [[7]]), NONE, 0, 0, 1), *told(yes, NO, a, 0, *here))
++    wide = around(78, '13.5', '0.001', '0.001'); row = lambda *l: grid('77.9997', '13.5001', '0.0002', '0.0002', [list(l)])
++    case('-999 is a value', pond(wide, row(-999, M, -1000), row(-1, M, -9999)), *told((-999, 3, 2), (-1, 3, 2), cm2('0.000001'), 0, 78, '13.5')); case('a catchment of 10^14', pond(wide, NONE, row(10 ** 14, 5, M)), *told(NO, (10 ** 14, 3, 2), cm2('0.000001'), 0, 78, '13.5'))
++    # Section 4.
++    case('the largest number is low', ask([(10 ** 9, [])], []), *ans([(10 ** 9, {}, 0, 1)], (0, 0, 0, 0, 0))); case('of no kind in two regions, unknown 1', ask([ONE, (2, ONE[1])], [(at(5, 5), T, 'other')], unknown=1), *ans([(1, {(2019, 7): 1}, 1, 0), (2, {(2019, 7): 1}, 1, 0)], (0, 0, 0, 0, 1)))
++    case('10,001 equal works, below least', ask([ONE], [(at(5, 5), T, P)] * 10_001, least=10_002), *ans([(1, {(2019, 3): 10_001}, 10_001, 1)], (0, 0, 0, 0, 10_001)))
+ 
+ def by_chance(count, seed):
+     """Questions with numbers from small ranges, so that sides and equal numbers are frequent, and a few with a fault."""
+@@ -393,7 +417,7 @@
+ def text(l): return ' '.join('M' if x is None else str(x) for x in l)
+ def answers(folder, questions, work):
+     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'shape_chains_2'), file, out], check=True, stdout=subprocess.DEVNULL); return out.read_text().split('\n')[:-1]
+-def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); return asked
++def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); alone(); return asked
+ def all_cases(count=3000, seed=1): by_hand(); by_chance(count, seed); bodies_by_chance(count // 2, seed); return asked
+ def main(folder, count=3000, seed=1):
+     l = all_cases(count, seed); wrong = 0; tally = {}

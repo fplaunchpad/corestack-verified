@@ -1,0 +1,47 @@
+number,where,change,compiles,wrong_result,same_cause_as,kind_in_your_words,found_by
+d1,"section 5, definition and code",the margin also when the area is exactly small,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d2,"section 5, definition and code",the area counts places inside twice-wound rings,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d3,"section 5, definition and code",the exact area with ky twice,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d4,"section 5, definition and code",the number with a value is that of the pixels,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d5,"section 5, definition and code",south of the equator the scales are those of the equator,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d6,"section 5, definition and code",the limit of pixels is for each map,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d7,"section 5, definition and code",an empty row is no other length,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+d8,"section 5, definition and code",no margin is given out with touched,no: a law of body_laws.ml is refused with a counterexample,,,refused by the second statement,Vox
+s1,"section 5, second statement alone",the margin also at small,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s2,"section 5, second statement alone",too wide and too high,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s3,"section 5, second statement alone",only the first corner is compared,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s4,"section 5, second statement alone",an area of 0 has a centre,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s5,"section 5, second statement alone",only the first two rows are compared,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s6,"section 5, second statement alone",no pixel for the margin,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s7,"section 5, second statement alone",the area by the direction of the rings,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+s8,"section 5, second statement alone",the pixels are those with a value,no: a law of body_laws.ml is refused with a counterexample,,,refused by the law of one answer,Vox
+b1,"section 5, everywhere alike",a value of -999 is missing,yes: build.sh ends with 0,"a pixel of -999 and one of -1000: missing and -1000, right -999",,"reads a known value as none, as the local code does","NOTHING in the build (built in full, F2)"
+b2,"section 5, everywhere alike",no margin for more than 64 corners,yes: build.sh ends with 0,"103 corners, grow 10,827, small 10^17: no pixel, right 1",,a limit on how many,"NOTHING in the build (built in full, F1)"
+b3,"section 5, everywhere alike",between 30 and 59 degrees north the scales are those of 30,through model.py only,latitude 45: kx of 30,,a place that no answer by hand has,"second program: 3 of the 50 of the build, 215 of 3,000"
+b4,"section 5, everywhere alike",a side longer than half a degree has no margin,through model.py only,"a body 0.6 degree wide: no margin, right 1 pixel",b2,a limit on how large,"NOTHING in the build; second program 2 of 3,000"
+b5,"section 5, everywhere alike",no margin where the body lies on both sides of the equator,through model.py only,a body on the equator: no margin,,a place that no answer by hand has,"second program: 2 of the 50, 182 of 3,000"
+b6,"section 5, everywhere alike",a pixel wider than a tenth of a degree is not taken,through model.py only,"a pixel of half a degree: not taken, right taken",b2,a limit on how large,"NOTHING in the build; second program 66 of 3,000"
+b7,"section 5, everywhere alike",the margin reaches 600 m at most,through model.py only,"995,714 mm to the side, grow 995,714: no pixel, right 1",b2,a limit on how large,NOTHING in the build
+b8,"section 5, everywhere alike",the hole of a later part is not taken from the area,through model.py only,"two parts, a hole in the second: 12 ten-thousandths squared, right 11",,"two things together: a later part and a hole. 156 of 2,676 published bodies are so",NOTHING in the build
+b9,"section 5, everywhere alike",the hole of a later part does not count for the centre,through model.py only,"the same: the centre at 78.000433, right 78.000413636",b8,two things together,NOTHING in the build
+b10,"section 5, everywhere alike",a corner alone (or a side from a corner to itself) has no margin,through model.py only,,,,answer by hand
+b11,"section 5, everywhere alike",land in three parts counts twice,through model.py only,one part three times: twice the area,b8,more than two of a kind on one place. 182 published bodies have more than two parts,NOTHING in the build
+b12,"section 5, everywhere alike","a pixel is square: high ones are as high as they are wide for touched, when 4 times as high",through model.py only,"a pixel 8 times as high as wide, touched at its foot: not taken",,a rare form,"NOTHING in the build; second program 2 of 3,000"
+b13,"section 5, everywhere alike",a margin is refused to a body of area 0 when it has more than one part,through model.py only,"two rings that go round twice: margin 0, right grow",,two rare things together,NOTHING in the build
+b14,"section 5, everywhere alike",small over 10^16 counts as 10^16,through model.py only,none,,,changes no answer: an area is below 4.93 * 10^14 cm2
+b15,"section 5, everywhere alike",a catchment above 10^12 is missing,through model.py only,a catchment of 10^14: missing,b1,reads a known value as none,NOTHING in the build
+b16,"section 5, everywhere alike",the largest of more than 100 columns looks at 100,through model.py only,,,,"long_lines.py (1,000 columns)"
+b17,"section 5, everywhere alike",a hole has no margin when the body has more than one part,through model.py only,"in the hole of the second part, grow 5,414: no pixel, right 1",b8,two things together,NOTHING in the build
+w1,"section 4, everywhere alike",a work in more than 4 regions counts for 4,through model.py only,,,,answer by hand
+w2,"section 4, everywhere alike","a region of number above 999,999,999 is low never",through model.py only,the number 1000000000 with the total 0: not low,,the end of a range,"the law low_when_below_least says the opposite (by reading, not run in Vox); no answer by hand; second program 9 of the 50"
+w3,"section 4, everywhere alike",a year before 1950 with two digits,through model.py only,,,,answers by hand
+w4,"section 4, everywhere alike","with unknown 1 and shared 1 a kind 0 on a side goes nowhere, two regions only first",through model.py only,"no kind in two regions, unknown 1, shared 1: 1 and 0, right 1 and 1",,two rare things together,"the law unknown_moves_kind_0 says the opposite (by reading, not run in Vox); no answer by hand; second program 15 of 3,000"
+w5,"section 4, everywhere alike","counts stop at 10,000",through model.py only,"10,001 equal works: 10,000",b2,a limit on how many,"the law two_lists_add_up says the opposite (by reading, not run in Vox); no answer by hand"
+w6,"section 4, everywhere alike",a position with a longitude of 0 and latitude of 0 is missing,through model.py only,,,,answer by hand
+w7,"section 4, everywhere alike","least above 1,000 counts as 1,000",through model.py only,"10,001 works, least 10,002: not low, right low",b2,a limit on how large,"the law low_when_below_least says the opposite (by reading, not run in Vox); no answer by hand"
+w8,"section 4, everywhere alike",a kind of more than 60 characters is none,through model.py only,,,,answer by hand
+c1,"section 5, what both statements share",a cell with four or more parts at one place has no area,no,,,what both share,quick_area.ml does not follow; no law said it is false
+c2,"section 5, what both statements share",with more than nine sides only the crossings of the first are looked for,no,,,what both share,"refused by slab_laws.ml of native/shapes, which this build compiles"
+c3,"section 5, what both statements share",the width of a cell is that at its foot,no,,,what both share,refused by row_laws.ml of native/shapes
+c4,"section 5, what both statements share",a cell has half its area,yes,half the area,,what both share,no law; words.ml and 293 questions of examples.py
+c5,"section 5, what both statements share",a side along a latitude has no margin,yes,no pixel in the margin of a level side,,what both share,no law; words.ml and 18 questions

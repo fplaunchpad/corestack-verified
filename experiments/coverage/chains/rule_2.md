@@ -148,7 +148,7 @@ No step rounds.
 
 ## 5. Largest stream order and catchment at a water body (entry 334)
 
-**Arguments.** `grow`, 0 to 1,000,000 mm; `small`, 0 to 10^17 cm²; `take` = `centre` or `touched`. In the code 15,000, 9,000,000 and, as we read Earth Engine, `centre`.
+**Arguments.** `grow`, 0 to 1,000,000 mm; `small`, 0 to 10^17 cm²; `take` = `centre` or `touched`. On Earth Engine the code has 15,000, 9,000,000 and, as we read it, `centre`. In its local route it has no margin, so `grow` 0, and `touched`.
 
 **Input.** The outline of one body, and two maps, of stream order and of catchment, each with `x0`, `y0`, `dx`, `dy` and its rows, as in shapes section 4.
 
@@ -160,13 +160,13 @@ No step rounds.
 
 **Answer.** For each map the largest value, `M` without one, the number of pixels taken, and how many of them have a value. Then the area, nearest, the margin of step 3, also with `touched`, where it has no effect, the centre, `kx` and `ky`.
 
-*Code*, `computing/utils.py:819-842`, `867-916`: all on Earth Engine. Before the margin it draws a simpler outline, "within 1 m". How it chooses the corners is not written down, so it cannot be a rule, and it is not here. A pixel without a value and a body without a pixel both give 0. The pixels are of 30 m, but for a very large body Earth Engine may take larger ones (`bestEffort`). Here they are those of the map.
+*Code*, `computing/utils.py:819-842`, `867-916`, on Earth Engine. The same two figures come from local files in `computing/surface_water_bodies/swb3_local.py:69-93`, which is entry 137: without a margin and a simpler outline, with every pixel that is touched, and with -999 read as no value. So the two routes can give a body different figures. On Earth Engine, before the margin it draws a simpler outline, "within 1 m". How it chooses the corners is not written down, so it cannot be a rule, and it is not here. A pixel without a value counts as 0, also beside values below 0, and a body without a pixel gives 0. The pixels are of 30 m, but for a very large body Earth Engine may take larger ones (`bestEffort`). Here they are those of the map.
 
-> **CHOICE, the simpler outline** is left out. It can matter only for centres of pixels within 1 m of the line that decides, and for a body whose area is that near to `small`.
+> **CHOICE, the simpler outline** is left out. It can matter only for centres of pixels within 1 m of the line that decides, and for a body whose area is so near to `small` that a border moved by up to 1 m decides. In Chintamani it hardly matters: of the 90,985 corners of the 2,676 published bodies it removes 8, with shapely in the place of Earth Engine. No body changes sides of 900 m², and none takes another pixel at 21 places of a made-up grid of 30 m.
 >
 > **CHOICE, `take`, nothing found, `small`**: shapes section 4.
 >
-> **CHOICE, one centre for a body in several parts.** The scales are those of the common centre. They do not change by more than 0.4% for a degree of latitude at 13.5°.
+> **CHOICE, one centre for a body in several parts.** The scales are those of the common centre. They do not change by more than 0.45% for a degree of latitude at 13.5°.
 
 **Examples.** The centre is at 13.5°, so `kx` = 108,263,475 and `ky` = 110,634,813. Both maps have `x0` = 78, `y0` = 13.50045 and pixels of 0.0003 degree, three rows and two columns. A pixel of the first column has its centre 0.00015 degree east of 78, those of the second 0.00045. Orders 1 2, 3 4, 5 6. Catchments 9 9, 7 9, `M` 9. The body is (78, 13.49965, 78.0001, 13.50035). Its east side is 5,413.17 mm from the first centres. `grow` 15,000, `small` 9,000,000, `centre`.
 
