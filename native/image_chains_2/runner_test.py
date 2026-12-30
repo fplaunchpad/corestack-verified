@@ -1,4 +1,4 @@
-"""The built program on files, from their bytes to the bytes that they write and their exit codes: runner_test.py FOLDER. This is the only check of
+"""The built programs on files, from their bytes to the bytes that they write and their exit codes: runner_test.py FOLDER [PROGRAM]. This is the only check of
 run.ml, and a test and no proof. With FIRST=1 it ends at the first fault."""
 import os, pathlib, resource, signal, subprocess, sys, tempfile, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -66,10 +66,9 @@ def common(program, RUN, t, ask, right, long_, written, deep):
     check('a full stack', (run(i, o, env=little), o.read_bytes()), (LOST, b'old')); check('a full stack, one file for both', (run(i, i, env=little), i.read_bytes() == deep), (LOST, True)); check('a full stack, standard error closed', run(i, o, env=little, preexec_fn=lambda: os.close(2))[:2], (3, b''))
     return gives
 
-def lines(program, RUN, t, q, at, wrong):
-    """A file of lines. The word [at] of the question [q] is the one that is changed, and [wrong] what stands for a value that is refused."""
-    answer = getattr(model, program); ask, right = line(q), line(answer(q)); many = 2_000
-    deep = line(e.ask([(i, e.S) for i in range(100)], [(i, e.ONES) for i in range(300)]))
+def lines(program, RUN, t, answer, q, at, wrong, deep):
+    """A file of lines. The word [at] of the question [q] is the one that is changed, [wrong] is the reason when it is far too large, and [deep] a long question."""
+    ask, right, wrong, deep = line(q), line(answer(q)), line([wrong]), line(deep); many = 2_000
     gives = common(program, RUN, t, ask, right, ask * many, right * many, deep)
     of = lambda w: b' '.join([*ask.split()[:at], w, *ask.split()[at + 1:]]); told_ = lambda v: line(answer(q[:at] + [v] + q[at + 1:]))
     gives('an empty file', b'', b''); gives('a line feed', b'\n', b'2\n'); gives('no last line feed', ask[:-1], right); gives('an empty line between', ask + b'\n' + ask, right + b'2\n' + right); gives('returns', ask[:-1] + b'\r\n' + ask[:-1] + b'\r\n', right * 2)
@@ -85,8 +84,12 @@ def lines(program, RUN, t, q, at, wrong):
     gives('6,000,000 empty lines', b'\n' * 6_000_000, b'2\n' * 6_000_000); gives('100,000,000 blanks', of(b' ' * 10 ** 8 + b'7') + b'\n', told_(7)); gives('many questions on a small stack', ask * many, right * many, env={'OCAMLRUNPARAM': 'l=8k'})
     # Nothing wraps round: each number with a power of two added or taken away, which 32, 62, 63 or 64 bits would not show.
     l = [q[:j] + [q[j] + s * 2 ** k] + q[j + 1:] for k in (31, 32, 61, 62, 63, 64, 128) for j in range(len(q)) if q[j] is not None for s in (1, -1)]; gives('powers of two', b''.join(map(line, l)), b''.join(line(answer(x)) for x in l))
-def main(folder):
-    q = e.ask([(0, e.S), (1, e.T)]); at = 40  # a number of the first weather image
-    with tempfile.TemporaryDirectory(prefix='chains-') as t: lines('month', str(pathlib.Path(folder).resolve() / 'image_chains_2_month'), pathlib.Path(t), q, at, line([e.WEATHER]))
+def main(folder, *programs):
+    s = e.load('slopes_examples', pathlib.Path(__file__).resolve().parent / 'slopes/examples.py')
+    # A number of the first weather image, and the height in the east.
+    asks = {'month': (model.month, e.ask([(0, e.S), (1, e.T)]), 40, e.WEATHER, e.ask([(i, e.S) for i in range(100)], [(i, e.ONES) for i in range(300)])),
+            'slopes': (s.model.answer, s.label(5, [s.image(200_000)], (0, 103, 0, 22)), 3, s.HEIGHT, s.label(5, [s.image(200_000)] * 10_000))}
+    for p in programs or asks:
+        with tempfile.TemporaryDirectory(prefix='chains-') as t: lines(p, str(pathlib.Path(folder).resolve() / f'image_chains_2_{p}'), pathlib.Path(t), *asks[p])
     print(f'{done - bad} of {done} runs as they should be'); return bad
-if __name__ == '__main__': sys.exit(main(sys.argv[1]) > 0)
+if __name__ == '__main__': sys.exit(main(*sys.argv[1:]) > 0)

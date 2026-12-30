@@ -1,9 +1,10 @@
 """The examples of rule_10.md and others at the ends of each range, with answers worked out from the words, and questions made by chance with the answers of model.py.
 examples.py FOLDER [COUNT SEED] runs them all for the program image_chains_2_month in FOLDER. M is missing. A case has a name, a question and an answer. Where the
 answer was not worked out by hand, [same] takes that of model.py, and these are the groups `ends, model` and `by chance`."""
-import itertools, pathlib, random, subprocess, sys, tempfile
+import importlib.util, itertools, pathlib, random, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model
+def load(name, path): s = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 M = None; G = 10 ** 9; DAY = 86_400_000; HOUR = DAY // 24; T13 = 10 ** 13; E18 = 10 ** 18; asked = []; group = ''
 NOTHING, WINDOW, SIZE, SCENE, TIME, WEATHER, PLACE, TREE, SCALE = 2, 11, *range(13, 20)
 # The names of the features 0 to 25 as section 3 of rule_8.md lists them, written here by hand.
@@ -96,6 +97,22 @@ def worked():
         for d, n in ((0, 1), (-1, 2)):
             case(f'feature {f}, limit {v + d}', ask([at(t0, p)], own, [[(f, v + d, 1, 2), 1, 2]], b=1), 0, n, 0, 1, 1); limit = f"{'-' * (v + d < 0)}{abs(v + d) // G}.{abs(v + d) % G:09d}"
             case(f'the name {NAMES[f]}, limit {v + d}', ask([at(t0, p)], own, [f'1) root 9 9 1 (9)\n  2) {NAMES[f]} <= {limit} 9 9 0.000001 *\n  3) {NAMES[f]} > {limit} 9 9 0.000002 *\n'], b=1), 0, n, 0, 1, 1)
+    # {2 Numbers that look like no number}  A stored 0 and a stored 65,535 are numbers, and only M is missing. The one leaf is 7.
+    for v in (0, 65_535):
+        for i in range(8): l = list(S); l[i] = v; case(f'number {i + 1} is {v} and counts', ask([at(0, l)], trees=[[7]], b=1), 0, 7, 0, 1, 1)
+        case(f'all eight numbers are {v}', ask([at(0, [v] * 8)], trees=[[7]], b=1), 0, 7, 0, 1, 1)
+    # Each scene counts once, also two of one day: (1,000,000 + 1,000,000 + 2,250,000) / 3. The mean of the two days would be 1,625,000.
+    case('two scenes of one day and one of the next', ask([at(0), at(1), at(DAY, T)], [(0, ONES), (DAY, ONES)], trees=[FIRST], b=1), 0, 1_416_667, 0, 3, 3)
+    # With none a corner with a weight and no number leaves no value, for each quantity. One without a weight is not asked for: only 7 counts, and on the left edge the mean of 4 and 8.
+    for k in range(17): case(f'none, quantity {k} has no number at one corner', ask([at(0)], [(0, corners(M, 1, 1, 1, k=k))], [[7]], right=G // 2, up=G // 2, leave=0, b=1), 0, M, 2, 1, 0)
+    for c, (r, u) in enumerate(((0, 0), (G, 0), (0, G), (G, G))):
+        l = [M] * 4; l[c] = 7
+        for limit, n in ((6, 2), (7, 1)): case(f'none, only corner {c} and all the weight there, limit {limit}', by(limit, [at(t0)], [(t0, q(*l))], right=r, up=u, leave=0), 0, n, 0, 1, 1)
+    for limit, n in ((5, 2), (6, 1)): case(f'none, on the left edge, limit {limit}', by(limit, [at(t0)], [(t0, q(4, M, 8, M))], up=G // 2, leave=0), 0, n, 0, 1, 1)
+    # Each quantity has all numbers of its corners: the mean of 0, 0, 0 and 40 is 10. And each number is looked at.
+    for k in range(17):
+        for limit, n in ((9, 2), (10, 1)): case(f'quantity {k} with side 2, limit {limit}', ask([at(0)], [(0, corners(*[[0, 0, 0, 40]] * 4, k=k))], [[(9 + k, limit, 1, 2), 1, 2]], b=1), 0, n, 0, 1, 1)
+        for c in range(4): case(f'the last number of corner {c} of quantity {k} is too large', ask([at(0)], [(0, corners(*[[1, 1, 1, E18 + 1] if i == c else 1 for i in range(4)], k=k))], [[7]], b=1), WEATHER)
 def leaf_text(v, tail=' *\n', k='1', i='(9)'): return f'{k}) root 9 9 {v} {i}{tail}'
 def texts():
     global group; group = 'texts'; two = '1) root 9 9 1 (9)\n  2) NDVI <= 0.5 9 9 1 *\n  3) NDVI > 0.5 9 9 2.25 *\n'; put = lambda name, w, *a: case(name, ask([(0, S)], trees=[w], b=1), *a); ok = lambda n: (0, n, 0, 1, 1)
@@ -127,8 +144,8 @@ def ends():
         for n in ('right', 'up'): put(f'{n} is {v}', bad, PLACE, ask(s, [(0, corners(0, 10 * (n == 'right'), 10 * (n == 'up'), 10))], [[(9, 5, 1, 2), 1, 2]], b=1, **{n: v}), 0, 1 + (v == G), 0, 1, 1)
     for n in ('a', 'b'):
         for v, bad in ((-1, 1), (0, 1), (1, 0), (G, 0), (G + 1, 1)): put(f'{n} is {v}', bad, SCALE, ask(s, trees=[[3 * G // 10]], **({'a': 1, 'b': 1} | {n: v})), 0, {('a', 1): 3 * G // 10, ('a', G): 3 * G // 10 * G, ('b', 1): 3 * G // 10, ('b', G): 0}.get((n, v)), 0, 1, 1)
-    for n, bad in ((99, 0), (100, 0), (101, 1)): put(f'{n} scenes', bad, SIZE, ask([(i, S) for i in range(n - 1)] + [(n, T)], trees=[[(2, G // 2, 1, 2), 0, G]], b=1), 0, (2 * G + n) // (2 * n), 0, n, n)
-    for n, bad in ((999, 0), (1000, 0), (1001, 1)): put(f'{n} weather images', bad, SIZE, ask(s, [(i, corners(v, v, v, v)) for i in range(n) for v in [10 ** 6 * (i == n - 1)]], [[(9, 1000, 1, 2), 1, 2]], b=1), 0, 1 if n == 1000 else 2, 0, 1, 1)
+    for n, bad in ((399, 0), (400, 0), (401, 1)): put(f'{n} scenes', bad, SIZE, ask([(i, S) for i in range(n - 1)] + [(n, T)], trees=[[(2, G // 2, 1, 2), 0, G]], b=1), 0, (2 * G + n) // (2 * n), 0, n, n)
+    for n, bad in ((4999, 0), (5000, 0), (5001, 1)): put(f'{n} weather images', bad, SIZE, ask(s, [(i, corners(v, v, v, v)) for i in range(n) for v in [10 ** 6 * (i == n - 1)]], [[(9, 200, 1, 2), 1, 2]], b=1), 0, 1 if n == 5000 else 2, 0, 1, 1)
     for n, bad in ((0, 1), (1, 0), (999, 0), (1000, 0), (1001, 1)): put(f'{n} trees', bad, TREE, ask(s, trees=[[n]] * (n - 1) + [[2 * n]] if n else [], b=1), 0, n + 1, 0, 1, 1)
     for n, bad in ((0, 1), (1, 0), (4, 0), (5, 1), (-1, 1), (-2, 1), (6, 1)):
         put(f'side {n}', bad, SIZE, ask(s, [(0, corners(*[[1] * (n * n)] * 4, other=1))] if n else [(0, [[[]] * 4] * 17)], side=n)); put(f'side {n} without weather', bad, SIZE, ask(s, (), side=n), 0, M, 2, 1, 0)
@@ -140,7 +157,7 @@ def ends():
 def refusals():
     """One fault with little else to look at, and two faults: each of a name beside each of every name behind it. A check that is left out where no figure is asked for would miss one."""
     global group; group = 'two faults'; s = (0, S); bad4 = corners(1, 1, 1, E18 + 1, k=16)
-    names = [(WINDOW, dict(w=one(1, 0)), dict(w=[1, 1969, 1, 1, 0, 0]), dict(w=steps(0, 9, 0, 1))), (SIZE, dict(w=[1, 1970, 1, 0, 0, 0]), dict(w=steps(0, 1000, 1, 1)), dict(scenes=[s] * 101), dict(weather=[(i, ONES) for i in range(1001)]), dict(side=0, weather=()), dict(side=5, weather=()), dict(side=-1)),
+    names = [(WINDOW, dict(w=one(1, 0)), dict(w=[1, 1969, 1, 1, 0, 0]), dict(w=steps(0, 9, 0, 1))), (SIZE, dict(w=[1, 1970, 1, 0, 0, 0]), dict(w=steps(0, 1000, 1, 1)), dict(scenes=[s] * 401), dict(weather=[(i, ONES) for i in range(5001)]), dict(side=0, weather=()), dict(side=5, weather=()), dict(side=-1)),
         (SCENE, dict(scenes=[(0, S[:7] + [-1])]), dict(scenes=[(0, [65_536] + S[1:])]), dict(scenes=[s, (0, [M] * 7 + [65_536])])), (TIME, dict(scenes=[(-1, S)]), dict(scenes=[s, (T13 + 1, S)]), dict(weather=[(-1, ONES)]), dict(weather=[(T13 + 1, ONES)]), dict(weather=[(5, ONES), (5, ONES)])),
         (WEATHER, dict(weather=[(0, bad4)]), dict(weather=[(0, ONES), (9 * DAY, corners(-E18 - 1, 1, 1, 1))])), (PLACE, dict(right=-1), dict(right=G + 1), dict(up=-1), dict(up=G + 1)),
         (TREE, dict(trees=[]), dict(trees=[[1]] * 1001), dict(trees=[[(2, 5, 1, 1), 7]]), dict(trees=[FIRST, [G + 1]]), dict(trees=[FIRST, '1) root 9 9 1 (9)\n']), dict(trees=[[]])), (SCALE, dict(a=0), dict(a=G + 1), dict(b=0), dict(b=G + 1))]
@@ -155,7 +172,7 @@ def refusals():
                 for n, more in bare.items():
                     if not u.keys() & z.keys() and not more.keys() & {*u, *z} and not ('side' in u and 'weather' in z): case(f'{x} {list(u)} {j}, {y} {list(z)} {k}, {n}', make(z | u | more), x)
     # Two faults of one list.
-    case('a scene with a bad number and a bad time', ask([(-1, S[:7] + [-1])]), SCENE); case('weather with a bad number and a bad time', ask([s], [(-1, bad4)]), TIME); case('101 scenes, the last with a bad number', ask([s] * 100 + [(0, [-1] * 8)]), SIZE)
+    case('a scene with a bad number and a bad time', ask([(-1, S[:7] + [-1])]), SCENE); case('weather with a bad number and a bad time', ask([s], [(-1, bad4)]), TIME); case('401 scenes, the last with a bad number', ask([s] * 400 + [(0, [-1] * 8)]), SIZE)
     case('scenes: a bad time, and weather: a bad number', ask([(-1, S)], [(0, bad4)]), TIME); case('weather out of order, and a scene with a bad number', ask([(0, [-1] * 8)], [(5, ONES), (4, ONES)]), SCENE)
 def forms():
     """Words that make no question."""

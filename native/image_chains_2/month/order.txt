@@ -51,6 +51,8 @@ means_laws
 rule_laws
 seat_laws
 chain_laws
+expect_laws
+order_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws

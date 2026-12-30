@@ -19,10 +19,10 @@ def grown(n):
     return [k for i in range(n) for k in ((r.randint(0, 25), r.randint(-e.G, e.G), 2 * i + 1, 2 * i + 2), r.randint(-e.G, e.G))] + [7]
 if __name__ == '__main__':
     FOLDER = sys.argv[1]; some = [grown(20) for _ in range(9)]
-    one('100 scenes, 1,000 weather images', e.ask([scene(125) for _ in range(100)], [image(3 * e.HOUR * i, 1) for i in range(1000)], some, w=[1, 1970, 1, 5, 0, 0], right=1, up=2))
-    one('100 scenes of one day, 1,000 weather images of it', e.ask([scene(1) for _ in range(100)], [image(40_000_000 + i, 1) for i in range(1000)], some, right=1, up=2))
-    one('100 scenes, 200 weather images of side 4', e.ask([scene(25) for _ in range(100)], [image(3 * e.HOUR * i, 16) for i in range(200)], some, w=[1, 1970, 1, 5, 0, 0], right=1, up=2, a=e.G, b=7))
+    one('400 scenes, 5,000 weather images', e.ask([scene(625) for _ in range(400)], [image(3 * e.HOUR * i, 1) for i in range(5000)], some, w=[1, 1970, 1, 21, 0, 0], right=1, up=2))
+    one('400 scenes of one day, 5,000 weather images of it', e.ask([scene(1) for _ in range(400)], [image(40_000_000 + i, 1) for i in range(5000)], some, right=1, up=2))
+    one('14 months, 400 scenes, 3,408 weather images of side 4', e.ask([scene(426) for _ in range(400)], [image(3 * e.HOUR * i, 16) for i in range(3408)], some, w=[1, 1970, 1, 14, 0, 0], right=1, up=2, a=e.G, b=7))
     one('1,000 trees', e.ask([scene(1) for _ in range(9)], [image(4 * 10 ** 7, 1)], [grown(30) for _ in range(1000)]))
     one('a tree of 99,999 nodes', e.ask([scene(1)], [image(4 * 10 ** 7, 1)], [grown(49_999)])); one('a tree of 100,001 nodes', e.ask([scene(1)], [image(4 * 10 ** 7, 1)], [grown(50_000)]))
-    one('1,000 windows', e.ask([scene(1000) for _ in range(100)], [image(e.DAY * i, 1) for i in range(1000)], some, w=e.steps(0, 1000, 1, 366)))
+    one('1,000 windows', e.ask([scene(1000) for _ in range(400)], [image(e.DAY * i, 1) for i in range(1000)], some, w=e.steps(0, 1000, 1, 366)))
     print(f'long lines: {done - bad} of {done} as they should be'); sys.exit(bad > 0)

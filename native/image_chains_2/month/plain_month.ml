@@ -36,6 +36,6 @@ let[@def] rec all_seen_at (c : chain) (l : scene list) : pixel list = match l wi
 let[@def] odd_trees (l : tree list) : bool = outside 1Z (Plain_range.amount_of l) 1_000Z || Plain_range.bad_trees l
 (* The refusals behind those of the windows, in the order of the rule: 13 Size, 14 Scene, 15 Time, 16 Weather, 17 Place, 18 Tree and 19 Scale. *)
 let[@def] month_checks (c : chain) (trees : tree list) : check list =
-  [ { code = 13Z; holds_ = 101Z <= Plain_range.amount_of c.scenes || 1_001Z <= Plain_range.amount_of c.weathers || outside 1Z c.side 4Z }; { code = 14Z; holds_ = Plain_range.bad_scene (all_seen_at c c.scenes) };
+  [ { code = 13Z; holds_ = 401Z <= Plain_range.amount_of c.scenes || 5_001Z <= Plain_range.amount_of c.weathers || outside 1Z c.side 4Z }; { code = 14Z; holds_ = Plain_range.bad_scene (all_seen_at c c.scenes) };
     { code = 15Z; holds_ = odd_scene c.scenes || odd_weather c.weathers }; { code = 16Z; holds_ = odd_numbers c.weathers };
     { code = 17Z; holds_ = outside 0Z c.to_right 1_000_000_000Z || outside 0Z c.upward 1_000_000_000Z }; { code = 18Z; holds_ = odd_trees trees }; { code = 19Z; holds_ = Plain_range.bad_scale c.scale } ]

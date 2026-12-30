@@ -39,7 +39,7 @@ let[@def] rec pixels_of (c : chain) (l : scene list) : pixel list = match l with
 let[@def] forest_of (trees : tree list) : forest list = [ { zone = 1Z; trees } ]
 (* 13 Size, 14 Scene, 15 Time, 16 Weather, 17 Place, 18 Tree and 19 Scale, the first that holds, and 0 for none. *)
 let[@def] refusal (c : chain) (trees : tree list) : t =
-  if not (many c.scenes <= 100Z && many c.weathers <= 1_000Z && Range_spec.in_ 1Z c.side 4Z) then 13Z else if not (Range_spec.scenes_in (pixels_of c c.scenes)) then 14Z
+  if not (many c.scenes <= 400Z && many c.weathers <= 5_000Z && Range_spec.in_ 1Z c.side 4Z) then 13Z else if not (Range_spec.scenes_in (pixels_of c c.scenes)) then 14Z
   else if not (scenes_timed c.scenes && weathers_timed (-1Z) c.weathers) then 15Z else if not (weathers_in c.weathers) then 16Z
   else if not (Range_spec.in_ 0Z c.to_right 1_000_000_000Z && Range_spec.in_ 0Z c.upward 1_000_000_000Z) then 17Z else if not (Range_spec.forests_in (forest_of trees)) then 18Z
   else if not (Range_spec.scale_in c.scale) then 19Z else 0Z

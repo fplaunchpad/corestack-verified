@@ -31,7 +31,7 @@ def read(words):
 def faults(q):
     """The numbers of all that is wrong behind the windows, in their order."""
     times = [t for t, _ in q['weather']]
-    if len(q['scenes']) > 100 or len(times) > 1000 or off(1, q['side'], 4): yield SIZE
+    if len(q['scenes']) > 400 or len(times) > 5000 or off(1, q['side'], 4): yield SIZE
     if any(off(0, v, 65535) for _, l in q['scenes'] for v in l): yield SCENE
     if any(off(0, t, T13) for t in [*times, *(t for t, _ in q['scenes'])]) or any(s >= t for s, t in zip(times, times[1:])): yield TIME
     if any(off(-10 ** 18, v, 10 ** 18) for _, l in q['weather'] for k in l for c in k for v in c): yield WEATHER
