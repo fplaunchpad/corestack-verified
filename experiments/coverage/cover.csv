@@ -288,7 +288,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 286,stream-length-total,reports: indicators,proved,report_indicators,more general,0
 287,mws-village-overlap,reports: indicators,proved,overlaps,partly,0
 288,waterbody-area-split,reports: indicators,proved,A,partly,0
-289,nrega-works-counting,reports: indicators,partly,C,partly,0
+289,nrega-works-counting,reports: indicators,proved,shape_chains_2,partly,0
 290,cropping-intensity-sheet,reports: indicators,proved,report_indicators,more general,0
 291,drought-label-counts,reports: indicators,proved,report_indicators,more general,0
 292,seasonal-hydrology-sums,reports: indicators,proved,village_texts,more general,0
@@ -333,7 +333,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 331,demand-status-counts,reports: text,proved,village_texts,absent,0
 332,vector-merge-of-indicators,shared helpers,partly,,absent,1
 333,waterbody-geometry-cleanup,shared helpers,partly,,absent,1
-334,max-stream-order-catchment,shared helpers,partly,,partly,1
+334,max-stream-order-catchment,shared helpers,proved,shape_chains_2,partly,1
 335,invalid-geometry-repair,shared helpers,partly,,absent,0
 336,pixel-area-grid,shared helpers,proved,grids,more general,0
 337,categorical-class-area,shared helpers,proved,class_areas,more general,0
