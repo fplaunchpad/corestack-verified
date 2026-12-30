@@ -32,7 +32,8 @@ def marked(functions, parts, longest):
         l = [(f, q, a) for f, *_, q, a in examples.asked if mark not in a and len(q) < longest]
         return [(f, q, a) for f, q, a in l if model.OPEN not in keep[f](q)]
     return hand
-HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_overs', 'each_step', 'ends_values', 'ends_kernel', 'ends_cells', 'ends_dates', 'refusals', 'many_and_few'), 3000)}
+HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_overs', 'each_step', 'ends_values', 'ends_kernel', 'ends_cells', 'ends_dates', 'refusals', 'many_and_few'), 3000),
+        'image_places': lambda examples, model, folder: by_hand(examples, model, 'pet')}
 
 # {1 The changes}
 OTHER = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Add, ast.And: ast.Or, ast.Or: ast.And, ast.Is: ast.IsNot, ast.IsNot: ast.Is,
