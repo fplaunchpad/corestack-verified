@@ -9,7 +9,7 @@ A line with **CHOICE** is a decision that the team should confirm. Where two ans
 | Entry | One question takes | It gives | The full figure of the catalogue? |
 |---|---|---|---|
 | 6 | the raster as it was downloaded | every cell of the filled raster, with a mark | yes, with five differences that section 2 names |
-| 34 | one pixel of one Landsat image, the weather of the four cells around it, the zones that the area touches, and the stored trees | the evapotranspiration of the pixel on that day | in part. The trees count as an input, see below, and the project's function gives the same at 18 pixels. But three steps of the entry are made by the caller: the text of the trees is read, the zones that the area touches are found, and for the numbers of the code the four cells are means, see section 3 |
+| 34 | one pixel of one Landsat image, the weather of the four cells around it, the zones that the area touches, and the stored trees | the evapotranspiration of the pixel on that day | in part. The trees count as an input, see below, and the project's function gives the same at 18 pixels. The text of the trees is read here. But the caller finds the zones that the area touches, the place of the pixel and the four centres around it, and for the numbers of the code the means of 16 cells of GLDAS, see section 3 |
 | 86 | - | - | no. The trees are made in the run. In part at most, and section 4 advises against it |
 | 165 | the monthly rain less demand of one pixel | all its values of SPEI-1, SPEI-3 and SPEI-12 | yes. It agrees with R in 29,515 values |
 
@@ -135,7 +135,7 @@ A missing feature gives no answer also when no tree asks for it.
 - N, E and V of a node that is no leaf, and N, E and I of any, are not used. They have to be one or more digits with at most one point at any place, V with an optional `-`.
 - The names of the features 0 to 25, which are those of the stored trees: `MSAVI`, `NDMI`, `NDVI`, `NDWI`, `SAVI`, `NDBI`, `NDIIB7`, `Albedo`, `LST`, `Rainf_tavg`, `RootMoist_inst`, `SoilMoi0_10cm_inst`, `CanopInt_inst`, `AvgSurfT_inst`, `Qair_f_inst`, `Wind_f_inst`, `Psurf_f_inst`, `SoilTMP0_10cm_inst`, `Qsb_acc`, `Swnet_tavg`, `Lwnet_tavg`, `Qg_tavg`, `Qh_tavg`, `Qle_tavg`, `SWdown_f_tavg`, `Tair_f_inst`.
 - A tree of the root alone is `1) root N E V (I) *`, and V is then its leaf.
-- The text of the code can have a comment from `#` to the end of a line. No stored tree has one, and here it is refused.
+- *Code*: takes away what stands from a `#` to the end of a line, and then blanks and newlines at both ends of the text (`helper.py:344`). So it accepts a comment, an empty first line, and a text without its last newline. No stored tree has any of these but the last newline, and here they are refused.
 
 A text of another form is refused with *Tree*. Otherwise the answer is that for the list of nodes which the text says, with the limits of a list.
 
@@ -156,6 +156,8 @@ A text of another form is refused with *Tree*. Otherwise the answer is that for 
 *The comparison.* 25 points in a square of 6 km, an image of 27 December 2022. 7 have no Landsat numbers, and `predict_daily_et` has no value there, as reason 3 says. At the other 18 it gives the mean of the 10 trees that this rule gives, with 12 different values from 1.66 to 2.42 mm per day. The whole-degree cells were the input, already averaged over the day. So the window of 24 hours and the mean over its images were not compared. The other features agree to 6 · 10^-8 of their size, and feature 0 to 6 · 10^-10. Earth Engine works in floating point, and a feature closer than that to a limit can go the other way.
 
 *All stored trees.* [stored_8f.py](runs/8/stored_8f.py) gave the texts of the 180 trees of the zones 2 to 19 as they are stored to the proved program, to the second program and to `ee.Classifier.decisionTreeEnsemble`, which the code uses. For 24 made-up pixels of each zone, 432 in all with 432 different answers from 0.04 to 5.1 mm per day, the two programs give the same, and Earth Engine too within the rounding. Earth Engine got the 26 features as numbers. So this tests the reading of the trees, the way through them and the mean, and not the features.
+
+*Missing cells of GLDAS*, as at a coast. The code takes the mean over the images first and then over the 16 cells of a whole degree. A caller who wants its figures has to give means of the 16 cells that are made in this order: for each cell the mean over its images that have a number, then the mean of the cells that have one. For one image, or when every cell is there in all images, both orders give the same.
 
 *Where it comes from.* The mean of trees is the forest of Breiman (2001), as we know it. The names of the indices are common. The numbers in 7 are those of Liang (2001) for other bands, see #794. The factor and offset of the temperature are the maker's.
 
