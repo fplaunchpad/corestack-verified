@@ -1,0 +1,20 @@
+--- a/native/shape_chains/examples.py	2026-12-30 09:08:05
++++ b/native/shape_chains/examples.py	2026-12-30 09:08:05
+@@ -63,6 +63,9 @@
+     drawn('an island in a hole', [[a, c, b]], 2 * K1350); drawn('a hole that sticks out', [[b, a]], 2 * K1350); drawn('a hole twice', [[a, b, b]], 3 * K1350)
+     for name, o in (('no part', []), ('a part without a ring', [[]]), ('a ring without a corner', [[[]]]), ('one corner', [[a[:1]]]), ('two corners', [[a[:2]]]), ('a line', [[ring((78, 13), (79, 14), (80, 15))]]), ('a ring as its own hole', [[a, a]]), ('a ring that goes round twice', [[a * 2]])): small(name, o, 2, M)
+     small('no outline', M, 1, M)
++    # 100 units wide over the whole strip: 1,197.746466 * 100 / 10^6 = 0.12 cm2. That is above 0 and is shown as 0.
++    drawn('an area that is shown as 0', wide(100), 0); case('it makes the column known', ask([wide(100), cells(1)], [9, M], least=8), 0, 1, 1, 0, 9, 3, M)
++    case('only the 1,001st has a stored one', ask([cells(1)] * 1001, [M] * 1000 + [9], least=8), 0, 1, 1001, *[3, M] * 1000, 0, 9)
+     # Which area: the stored one, the drawn one, or none.
+     x, y = cells(1), cells(5); k, m = K1350, 5 * K1350
+     case('drawn takes no stored one', ask([x, y], [9 * k, 1], DRAWN, 2 * k), 0, 1, 2, 4, k, 0, m); case('each takes a stored one that is smaller', ask([y], [7], EACH, 7), 0, 0, 4, 7); case('each without a stored one', ask([y], source=EACH, least=7), 0, 1, 1, 0, m)
+@@ -112,6 +115,7 @@
+     case('the second line of a region', told(l, at((5, 5)), at((55, 5))), 0, 1, 9, 1, 9, *c9, *c9, 1, 9)
+     # The chosen: each once, by number, from settlements alone.
+     case('three in one', told(ROW, at((1, 1), (2, 2), (3, 3))), 0, 1, 1, 1, 1, 1, 1, 1, 1, *s5, *s5); case('by growing number', told([THREE, ONE], at((25, 5), (5, 5))), 0, 1, 3, 1, 1, 2, 1, *s5, 3, *spot(25, 5), *spot(15, 5))
++    case('the 1,001st settlement chooses too', told([ONE, TWO], at(*[(5, 5)] * 1000, (15, 5))), 0, *[1, 1] * 1000, 1, 2, 2, 1, *s5, 2, *spot(15, 5), *spot(10, 5))
+     case('a well chooses none', told(ROW, at((5, 5)), at((15, 5))), 0, 1, 1, 1, 1, *s5, *s5, 2, 0); case('a well elsewhere, all', told(ROW, at((5, 5)), at((15, 5)), among=ALL), 0, 1, 1, 1, 1, *s5, *s5, 1, 2)
+     case('a well in none', told(ROW, at((5, 5)), at((50, 5)), among=ALL), 0, 1, 1, 1, 1, *s5, *s5, 2, 0); case('no settlement and a well, all', told(ROW, [], at((5, 5)), among=ALL), 0, 0, M, M, 1, 1)
+     # A well on the side of a watershed that is chosen and of one that is not: the first of all, or of the chosen.

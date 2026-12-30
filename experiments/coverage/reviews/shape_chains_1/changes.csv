@@ -1,0 +1,38 @@
+number,where,change,accepted,refused_by,examples_by_hand_wrong,second_program (seed 4 x50 | seed 11 x1500 of each kind),remark
+A1,definition and code,a stored area of a watershed with drawn area 0 makes the column known,no,areas_laws: counterexample; step_laws: counterexample,2 2.3; a stored one without an area,2 of 100 differ | 26 of 3000 differ,
+A2,definition and code,an area equal to the limit remains,no,areas_laws: counterexample; step_laws: counterexample,8 2.2 column; 2.2 each; each takes a stored one that is smaller,4 of 100 differ | 128 of 3000 differ,
+A3,definition and code,a half goes down,no,areas_laws: counterexample,"3 a half goes up; a half above the limit; a half below the limit, shown as the limit",0 of 100 differ | 19 of 3000 differ,
+A4,definition and code,the numbers that remain start at 0,no,areas_laws: counterexample,45 2.1; 2.2 column; 2.2 each,26 of 100 differ | 698 of 3000 differ,
+A5,definition and code,each: a stored area of 0 counts as missing,no,areas_laws: counterexample; step_laws: counterexample,1 a stored 0 for each,2 of 100 differ | 44 of 3000 differ,
+A6,definition and code,a stored area out of range is let through with drawn,no,areas_laws: counterexample,1 a stored one out of range where drawn is taken,0 of 100 differ | 13 of 3000 differ,
+A7,definition and code,wells are always looked up with largest,no,villages_laws: counterexample,5 3.6; the same among the chosen; a well on a side 1 0,9 of 100 differ | 263 of 3000 differ,
+A8,definition and code,the centre of the village is that of all watersheds,no,villages_laws: counterexample,49 3.2 largest; 3.3 0; 3.3 1,27 of 100 differ | 873 of 3000 differ,
+A9,definition and code,latitude in front of longitude in a centre,no,centre_laws: counterexample,37 3.1; 3.1 all; 3.2 largest,28 of 100 differ | 767 of 3000 differ,
+A10,definition and code,among: chosen and all change places,no,villages_laws: counterexample,12 3.1; 3.1 all; 3.5,18 of 100 differ | 496 of 3000 differ,
+A11,definition and code,the range of the settlements is not looked at,no,villages_laws: counterexample,"4 a settlement beyond, -180 0; a settlement beyond, 180 0; a settlement beyond, 0 -60",0 of 100 differ | 80 of 3000 differ,
+A12,definition and code,"exactly 100,000,000 things are refused in section 2",no,areas_laws: counterexample,0,0 of 100 differ | 0 of 3000 differ,"too large for a test: 100,000,000 things"
+B1,second statement,known also by a stored area without ground,no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B2,second statement,a stored area equal to the limit remains,no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B3,second statement,the area may be missing for reason 4,no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B4,second statement,anything may stand behind the last pair,no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B5,second statement,a number in front may be smaller than the place,no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B6,second statement,any watershed that can be given may be given,no,villages_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B7,second statement,the last settlement chooses nothing,no,villages_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B8,second statement,the latitude of a centre is free,no,centre_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B9,second statement,how many are chosen is free,no,villages_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B10,second statement,"a well may be of all or of the chosen, turned round",no,villages_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B11,second statement,a ring that runs clockwise counts for nothing,no,centre_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+B12,second statement,Size in front of Argument,no,rule_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,
+C1,everywhere alike,an area equal to the limit remains,no,step_laws: counterexample; words.ml,8 2.2 column; 2.2 each; each takes a stored one that is smaller,4 of 100 differ | 128 of 3000 differ,
+C2,everywhere alike,a stored area without ground makes the column known,no,areas_laws: counterexample; step_laws: counterexample; words.ml,2 2.3; a stored one without an area,2 of 100 differ | 26 of 3000 differ,law not repaired for the change
+C3,everywhere alike,a drawn area is cut and not rounded,no,words.ml,10 2.1; 2.2 each; 2.2 drawn,15 of 100 differ | 500 of 3000 differ,
+C4,everywhere alike,each: a stored area of 0 counts as missing,no,step_laws: counterexample; words.ml,1 a stored 0 for each,2 of 100 differ | 44 of 3000 differ,
+C5,everywhere alike,an area that shows as 0 is no area,no,words.ml,0,0 of 100 differ | 0 of 3000 differ,examples.patch finds it
+C6,everywhere alike,"wells are always looked up with largest, as if a side did not count for them",no,words.ml,5 3.6; the same among the chosen; a well on a side 1 0,9 of 100 differ | 263 of 3000 differ,
+C7,everywhere alike,no watershed is chosen: the centre is that of all,no,words.ml,"30 3.5; the east side, pick 0; the north side, pick 0",9 of 100 differ | 346 of 3000 differ,
+C8,everywhere alike,a centre that is no position is not given,no,words.ml,1 a centre that is no position,0 of 100 differ | 15 of 3000 differ,
+C9,everywhere alike,Range in front of Size,no,words.ml,"8 {'stored': [1, -1, 1]} and {'stored': []}; {'stored': [1, -1, 1]} and {'stored': [1, 1, 1]}; {'stored': [1, -1, 1]} and {'stored': [1, -1, 1]}",0 of 100 differ | 0 of 3000 differ,
+C10,everywhere alike,"settlements behind the 1,000th choose no watershed",no,villages_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,examples.patch finds it; law not repaired for the change
+C11,everywhere alike,column: a stored area of 0 makes no column,no,step_laws: counterexample; words.ml,2 a stored 0 counts as known; stored 0,0 of 100 differ | 21 of 3000 differ,
+C12,everywhere alike,no watershed is chosen: a well is looked up among all,no,villages_laws: counterexample; words.ml,1 3.5,1 of 100 differ | 104 of 3000 differ,law not repaired for the change
+C13,everywhere alike,"a watershed behind the 1,000th is not looked at for the column",no,areas_laws: counterexample; words.ml,0,0 of 100 differ | 0 of 3000 differ,examples.patch finds it; law not repaired for the change
