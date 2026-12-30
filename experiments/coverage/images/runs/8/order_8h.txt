@@ -1,0 +1,16 @@
+order_8h.py 2023-11-20 2023-11-22
+columns and rows of the grid start at 30528 8960
+factor 2 cells with a value 1024 where the two orders differ by more than 0.5: 111
+   largest distance there: from the mean of the large cells of each image 0.0 ; cells first 0.5 ; images first 98.125
+   one image, large cell against the plain mean of its small ones: 0.5
+factor 4 cells with a value 1023 where the two orders differ by more than 0.5: 69
+   largest distance there: from the mean of the large cells of each image 0.0 ; cells first 0.71875 ; images first 191.1875
+   one image, large cell against the plain mean of its small ones: 0.9375
+order_8h.py 2023-10-20 2023-10-22
+columns and rows of the grid start at 30528 8960
+factor 2 cells with a value 1024 where the two orders differ by more than 0.5: 0
+   largest distance there: from the mean of the large cells of each image None ; cells first None ; images first None
+   one image, large cell against the plain mean of its small ones: 0.5
+factor 4 cells with a value 1024 where the two orders differ by more than 0.5: 0
+   largest distance there: from the mean of the large cells of each image None ; cells first None ; images first None
+   one image, large cell against the plain mean of its small ones: 0.9375
