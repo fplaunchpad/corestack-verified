@@ -1,0 +1,297 @@
+# Whole chains, 3: the entries that count in part. The rule in words
+
+For `dpr` and `computing` of CoRE Stack at revision `800ff992`. Draft of 30 December 2026. The form is that of [rule_1.md](rule_1.md) and [rule_2.md](rule_2.md): each section takes the inputs of one entry of the catalogue and gives its final figures, with every hand-over inside. A decision that the team has to confirm is marked **CHOICE**. Where two answers are plausible it is an argument, with a name in `code letters`. *Code* says what CoRE Stack does, and whether that was *run* or only *read*. The runs are in [compare_3.py](runs/compare_3.py). [boundary.md](boundary.md) says what is covered, [faults.md](faults.md) what looks wrong.
+
+## The six entries on one page
+
+| Entry | Final figure | Proved already | Missing step | Is the code called? | One question? | Judgement |
+|---|---|---|---|---|---|---|
+| 295 position-in-region | one of four sides, or "centre", for each town and hill | the side, from a given centre; the centre of an outline | none, only the hand-over | yes, in both reports. **The side is then dropped**: the texts name the places only | exact | **write**, section 2. The smallest |
+| 296 osm-buffer-and-top-waterbodies | the waters, forests, towns, hills and ridges that are named, with areas | areas shared with an outline; the largest of a list | the outline made wider by 0.005 degree | yes, in both reports. Lakes, forests and rivers are often lost before ([#413](https://github.com/fplaunchpad/core-stack-backend/issues/413)) | exact. The margin is a polygon with whole corners, so the wider outline is one more outline | **write**, section 4 |
+| 309 compactness | perimeter over that of a circle with the same area, two decimals | the quotient, from a given P and A; the length of an edge; `kx`, `ky` | the sum of the edges | yes. The page shows the perimeter and **not the compactness** | exact, with π to 85 places. "Not decided" cannot happen | **write**, section 3 |
+| 315 pattern-rule-engine | the patterns of each watershed, their number, the patterns of the tehsil | the table of conditions; totals, means, shares, trends; codes of names; lists of villages | none, only the hand-overs | yes, by the reports of the tehsil and of the village | exact. It is one calculation: eight ways to reduce a row, then one table | **write**, section 5. The largest |
+| 333 waterbody-geometry-cleanup | a cleaned outline | the pixels of the body with its margin; 334 in full | the simpler outline "within 1 m" | only by the function of 334, which gives out two numbers and no outline | no. The corners of the simpler outline are in no document, and bounds would leave open every pixel near the line | **leave in part**, section 7 |
+| 335 invalid-geometry-repair | repaired outlines, and which remain | which points are in; the area; which remain | the edges | yes, by most of the local pipelines | exact. The set of points determines the edges and corners, as fractions | **write**, section 6. It needs a new proof and no hand-over |
+
+Two answers to the hard points. **An outline as an answer** can be stated without naming a method: the edges that part the points inside from those outside, no two of which cross. There is exactly one such list. **A perimeter** is a sum of roots, but each edge is rounded to a thousandth of a millimetre by the definition of its step, so the sum is a whole number, and only π is left.
+
+The order that we suggest is 295, 309, 296, 315, 335.
+
+## 1. Numbers, shapes and steps
+
+Section 1 of [rule_2.md](rule_2.md) holds for sections 2, 3, 4 and 6: units of 10^-15 degree, outlines, **in**, exact fractions between the steps, *nearest*, the centre and the scales `kx`, `ky` of an outline. Sections 1 and 2 of [rule_1.md](rule_1.md) hold for section 5: cells with a reason, `gaps`, areas in cm². In both, `M` is a mark and no number. The reasons are 0 known, 1 no layer, 2 no line, 3 differ, 4 blank, 5 no answer. T1 is [report_texts/rule_1.md](../report_texts/rule_1.md), T2 is [rule_2.md](../report_texts/rule_2.md) beside it.
+
+One more rounding belongs to the definition of a step: in section 3 a drawn area is a whole number of cm².
+
+## 2. On which side of the middle a place lies (entry 295)
+
+**Argument.** `axis` = `centre` or `single`. In the code `centre`.
+
+**Input.** The *outline* of the region: the parts of all watersheds of a tehsil, or one watershed. *Places*: at most 1,000,000, each a position or `M`.
+
+**Steps.**
+
+1. The *exact centre* of the outline is X / 3A and Y / 3A of zones section 4, before it is rounded. There is none when A ≤ 0.
+2. For each place T1 section 5 with this centre and `axis`: 0 centre, 1 north, 2 north east, 3 east, 4 south east, 5 south, 6 south west, 7 west, 8 north west.
+
+**Answer.** For each place its side: `M`, no answer, when there is no centre; else `M`, blank, for a place that is `M`. Then the centre, to the nearest 10^-9 degree.
+
+A place east of the centre has 3A · x > X. So no root, no scale and no rounding is needed.
+
+*Code*, `dpr/gen_tehsil_report.py:126-146`, `553-583`, `dpr/gen_mws_report.py:125-145`, `678-724`: `centre`. The region is the tehsil, also in the text about one watershed. It is made 0.005 degree wider first, which moves its centre a little. When it is in several pieces, the centre is that of the first piece alone. Only places inside are looked at. *Run*: both functions work out the side of a made-up town, and neither text has it. A place at the very latitude of the centre was "south east" there, by the last digit of a floating number.
+
+> **CHOICE, `axis`.** We recommend `single`: "north" is more use than "centre" for a town that is 20 km due north.
+>
+> **CHOICE, the centre** is that of the whole outline without a margin. *Code*: of the first piece with it. Watersheds that overlap count twice in the centre, and those of one layer do not overlap but for slivers.
+
+**Examples.** Degrees. The outline is (0, 0, 10, 10) and (10, 0, 20, 10), as west, south, east, north. Its centre is (10, 5). `single` unless said.
+
+| | Input | Answer |
+|---|---|---|
+| 2.1 | (12, 7), (12, 3), (8, 3), (8, 7), (10, 9), (12, 5), (10, 5), `M` | 2 4 6 8 1 3 0 `M` blank. With `centre` 2 4 6 8 0 0 0 `M` |
+| 2.2 | the triangle (0, 0), (1, 0), (0, 1); (0.3333333332, 0.5) | 8. The centre is at 1/3. Rounded it is 0.333333333, and the place would be in the north east |
+| 2.3 | a line of two corners; (5, 5), `M` | `M` no answer twice |
+| 2.4 | (0, 0, 10, 10) and (5, 0, 11, 10); (6, 7) | 8: the centre is at 6.125. That of the union is at 5.5 and would give 2 |
+| 2.5 | (0, 0, 10, 10) and (20, 0, 30, 20); (15, 15) | 8. The centre (18.333333333, 8.333333333) is in neither |
+| 2.6 | 9,999 places `M`, then (12, 7) | `M` blank 9,999 times, then 2 |
+| 2.7 | only the first part of the outline; (8, 7) | 2, where the whole gives 8 |
+
+## 3. Compactness (entry 309)
+
+**Argument.** `area` = `stored` or `drawn`. In the code `stored`.
+
+**Input.** The outline of one watershed, and its stored area in cm², 0 to 10^14, or `M`.
+
+**Steps.**
+
+1. The scales `kx` and `ky` of the outline.
+2. The *length* of each edge of each ring, those of holes too, and the edge from the last corner to the first: sites section 2, step 1, a whole number of thousandths of a mm. P is their sum.
+3. The area A is the stored one, or with `drawn` that of the points that are in the outline, by overlaps section 3, to the nearest cm².
+4. The *compactness* in hundredths is the largest whole k from 1 on with (2k - 1)² · π · A · 10^6 ≤ 100 · P², and 0 when there is none. This is T1 section 4 with P in thousandths of a mm.
+
+**Answer.** k: `M` blank when A is `M`, and `M` no answer when it is 0. Then P in mm, nearest, A, the centre, `kx` and `ky`.
+
+**It is always decided.** P and A are whole. By the limits of section 8, 100 · P² is below 1.2 · 10^41. No fraction p / q with such a p is nearer to π than 3 · 10^-81, by the continued fraction of π. So bounds of π with 85 places decide every question, and there is no tie.
+
+*Code*, `dpr/gen_mws_report.py:3398-3453`: the stored area with two decimals of a hectare; the outline is fetched from GeoServer, and its length is taken in EPSG:3857, so that perimeter and compactness are too large ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). *Read*: `compactness` goes to the page (`dpr/api.py:466`), and no template has it. The formula was *run*, not the function: for the 114 watersheds of Chintamani it gives 5 to 9 hundredths more than the rule.
+
+> **CHOICE, `area`.** We recommend `drawn`, so that P and A are of one outline.
+>
+> **CHOICE, all edges count.** *Code*: the same. A side that two parts share counts twice (3.3), and the edge of a hole counts (3.4). In Chintamani 14 of 114 watersheds have several parts or a hole.
+>
+> **CHOICE, the outline as it is drawn.** *Code*: the same. It follows the pixels of the map of heights, so a slanting border is drawn as a staircase, up to 41% too long (3.5).
+>
+> **CHOICE, one scale for the outline.** For the 114 watersheds the perimeter is within 6 · 10^-6 of that on the ellipsoid.
+
+**Examples.** The square (78, 13.495, 78.01, 13.505) has its centre at 13.5°, so `kx` = 108,263,475 and `ky` = 110,634,813. Its sides are 1,082,634.75 and 1,106,348.13 mm. A is 5 · (1,197,795,383 + 1,197,746,466) cm². `drawn` unless said.
+
+| | Input | k; P in mm; A |
+|---|---|---|
+| 3.1 | the square | 113; 4,377,966; 11,977,709,245 |
+| 3.2 | the square, `stored` 12,051,186,634; one more; 0; `M`; 10^14 | 113; 112; `M` no answer; `M` blank; 1 |
+| 3.3 | the square cut in two parts at 78.005 | 170; 6,590,662; the same A |
+| 3.4 | the square with the hole (78.004, 13.498, 78.006, 13.502) | 153; 5,696,098; 11,019,492,505 |
+| 3.5 | the half below the slanting line, as a triangle; as ten steps of 0.001° | 136; 3,736,931; 5,988,915,769. 152; 4,377,979; 6,587,801,231. The steps are as long as the whole square is around |
+| 3.6 | a line of two corners | refused, *Centre* |
+
+## 4. Waters, forests and places that are named (entry 296)
+
+**Arguments.** `margin`, 0 to 10^13 units, which is 0.01 degree; `round`, 1 to 64; `order` = `area` or `list`; `least`, 1 to 10^17 cm²; `top`, 0 to 1,000,000; `unit`, 1 to 10^9 cm². In the code, for the waters of the watershed report: 5 · 10^12, 16, `area`, 1 ha, 5, and a tenth of a hectare.
+
+**Input.** The *outline* of the region. *Polygons*: a list of outlines, all waters or all forests. *Lines*: a list of ridges, each a list of parts, each a list of corners joined one to the next. *Places*: towns or hills, each a position or `M`. Each list has at most 1,000,000 entries. Names are the caller's: the answer has places in the lists.
+
+**The margin.** Let m be `margin` and n be `round`. D is the smallest convex shape that holds these 4n corners: for j from 0 to n - 1 the corner (nearest m · (n² - j²) / (n² + j²), nearest 2 · m · n · j / (n² + j²)), and what comes of it by one, two and three turns of 90 degrees, each from (x, y) to (-y, x). All corners are on a circle with the radius m, but for the rounding. The *wide outline* is the outline, and with m > 0 also all points p for which a point s on one of its edges has p - s in D or on its border.
+
+So the wide outline is the outline with one more part for each edge: the convex hull of D moved to its two ends. Its corners are whole units, and overlaps section 3 takes it as it is.
+
+**Steps.**
+
+1. The *area* of each polygon is that of the points that are in it and in the wide outline, by overlaps section 3, exact.
+2. A polygon is *large* when its exact area is at least `least`. T1 section 6 with the exact areas: the first `top` of the large ones, the largest first and of equal ones the earlier in the list. With `order` = `list` they stay in the order of the list.
+3. A line is *inside* when a piece of one of its edges with a length above 0 is in the wide outline.
+4. A place is *inside* when it is in the wide outline.
+
+**Answer.** For each chosen polygon its place in the list from 1, its area in cm², nearest, and in `unit`, nearest, both from the exact one. The number of large ones. `cut`, 1 when `order` is `area` and the first one left out has exactly the area of the last chosen one, else 0. The area of every polygon, nearest. 1 or 0 for each line and each place; a place `M` is `M`, blank.
+
+*Code*, `dpr/gen_mws_report.py:61-125`, `628-960`, `dpr/gen_tehsil_report.py:512-645`. *Run* with stand-ins for GeoServer, the sheet and the database:
+
+- The text about the tehsil uses the margin, for areas too. So a lake 100 m outside is said to lie "within the Tehsil". For Chintamani the margin adds 11.8% of land.
+- The part of the text about one watershed uses no margin for polygons and lines. Its towns and hills are those of the wide tehsil ([#415](https://github.com/fplaunchpad/core-stack-backend/issues/415)).
+- A lake that lies in two pieces of the region is named twice, with an area each. Here it is one, with the sum.
+- Waters: `area` and 5 in the watershed report, `list` and all in that of the tehsil. Lakes come before reservoirs. Forests: `list` and 1 in both, so a small forest can stand for a large one.
+- Areas are in EPSG:3857 ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35)). `least` is included.
+
+*Read*: a region in several pieces loses its holes for the areas and keeps them for the places.
+
+> **CHOICE, `margin`.** *Code*: 0.005 degree, about 550 m, for the tehsil. We recommend 0 where the text says "within".
+>
+> **CHOICE, `round`.** The arcs of the code are polygons too, with 16 corners in a quarter of a circle, and where these lie depends on each edge. The rule fixes them. With 16, D misses the circle by at most 0.2% of the margin, about 1 m, and the wide outlines of 60 made-up triangles differ from those of the code by at most 0.09% of their area.
+>
+> **CHOICE, forests.** We recommend `area`.
+>
+> **CHOICE, rivers.** Their lengths are entry 294. With a margin the caller of 294 would have to give the wide outline, so ask it with the outline alone.
+
+**Examples.** The outline is o = (78, 13.5, 78.01, 13.51). K = 1,197,746,466 cm² is the area of 0.001 by 0.01 degree there. Polygons: 1 (78.009, 13.5, 78.011, 13.51), half of it outside; 2 (78.01, 13.51, 78.02, 13.52), which touches a corner; 3 (78.0042, 13.5, 78.0052, 13.51). `least` 1 ha, `top` 5, `unit` a tenth of a hectare. "Wide" is a margin of 0.005 degree.
+
+| | Change | Answer |
+|---|---|---|
+| 4.1 | margin 0 | 1 and 3, each K, 120 tenths; 2 large; areas K, 0, K. With `top` 1: 1, and `cut` 1. With `list` too, but `cut` 0 |
+| 4.2 | wide | areas 2K, 2,347,431,776, K; chosen 1, 2, 3. With `round` 1 the second is a triangle: 0.0000125 square degrees, 1,497,121,891 |
+| 4.3 | margin 0; a second part (78.03, 13.5, 78.04, 13.51); one lake (78.004, 13.5, 78.036, 13.51) | 12K: 6K in each part |
+| 4.4 | margin 0; two polygons over the whole height from 78 on, 83,490,123,192 units wide and one unit wider | both show 100,000,000. Only the second is large |
+| 4.5 | places (78, 13.505), (78.01, 13.505), (78.015, 13.505), one unit east of this, (78.0135, 13.5135), `M` | margin 0: 1 0 0 0 0 `M`. Wide: 1 1 1 0 1 `M`. With `round` 1: 1 1 1 0 0 `M` |
+| 4.6 | ridges: from (77.99, 13.505) to (78.02, 13.505); along the east side; along 78.012, with a second part of one corner; from (78.015, 13.505) to the east | margin 0: 1 0 0 0. Wide: 1 1 1 0, as the last has one point in common only |
+| 4.7 | margin 0; 9,999 times polygon 2, then polygon 1 | 10,000; one large |
+| 4.8 | an outline without a part, wide; no polygon | none chosen, 0 large, each time |
+| 4.9 | `round` 2 | D has the corners (5, 0), (3, 4), (0, 5), (-4, 3), (-5, 0), (-3, -4), (0, -5), (4, -3), in thousandths of a degree |
+
+## 5. The patterns of a tehsil, from its layers (entry 315)
+
+**Is it one calculation?** Yes. The code reads a table and reduces each row of a sheet in one of a few ways, whatever the pattern. T1 section 12 is its second half, and T1 sections 15 and 16 are its first. A question with the table as data stays right when somebody adds a pattern.
+
+**Arguments.** `W`, 0 to 100,000. The *figures* and the *table* below. `unknown` = `open` or `fails`. `crit`, 0 to 10^9. In the code `fails` and 384,145,882.
+
+**Input.**
+
+- *Columns*: each gives for each of the `W` watersheds a row of 1 to 1,000 cells, one for each year, equally many for all watersheds. The unit of a column is the caller's: an amount from -10^14 to 10^14.
+- *Names*: columns with one text for each watershed, or a missing cell.
+- *Lists*: the layer of villages by watershed, as in [rule_1.md](rule_1.md) section 8. A list has at most 10,000 entries, and one below 1 is no village.
+- *Values*: layers by village with one amount or `M`.
+
+**A figure** has a `kind`, columns, its own `gaps`, and for two kinds a limit. There are at most 1,000.
+
+| `kind` | Columns | Figure of a watershed |
+|---|---|---|
+| `mean` | one | `mean` of its cells |
+| `trend` | one | `trend` with `crit`: -1, 0, 1, no answer below 5 known years |
+| `part` | two, with the same years | `ratios`: the mean over the years of first / second, where the second is above 0 |
+| `total` | 1 to 20 | `total` over all cells, column by column |
+| `years` | 1 to 20, with the same years; `limit` | `total` over the years of the test whether the sum of the year is at least `limit`. The sum of a year is `strict` |
+| `there` | one, with one cell | 1 when there is a line: reasons 0, 3, 4. 0 for no line. Else `M` with its reason |
+| `name` | one of the names; `table` | the code of T1 section 16 |
+| `village` | one of the values | for each different village of the list, in the order in which they first come, its cell. A missing list is absent with its reason |
+
+`mean`, `trend`, `ratios`, `total` are T1 section 15, exact. `village` is of the kind `any` of T1 section 12, all others `one`. A value that stands once is the `mean` of a column with one year.
+
+**The table** has at most 100 patterns, each with `counted` and 1 to 20 conditions: a figure, one of =, ≠, >, <, ≥, ≤, and a limit, a fraction.
+
+**Steps.** 1. All figures. 2. T1 section 12 with the exact figures, the table and `unknown`. With `fails` an absent list fails too. 3. For each pattern, how many watersheds it holds in, and in how many it is unknown.
+
+**Answer.** For each watershed: each pattern as 1, 0 or `M` with a reason, and how many of its conditions hold; the *intensity*, the number of patterns with `counted` 1 that hold, and how many of these are unknown. For each pattern the two numbers of step 3. It is a pattern of the tehsil when the first is above 0.
+
+**The published table** is that of T1 section 12, with these kinds: `name` and `trend`; `years` of moderate and severe drought with 5 weeks and `mean` of the dry spells; `part` of rabi and whole and `trend` of the whole; `total` of the two losses of farmland, `total` of the change of crops, `total` of the trees lost, all three `strict`; `there` for mines; `village` twice; `total` of the works. The rest is `skip`.
+
+*Code*, `dpr/gen_tehsil_report.py:718-1410`, `dpr/utils/block_patterns.json`. *Run* beside the rule with this table on 606 made-up tehsils of 1 to 90 watersheds with 5 to 8 years, some with 7 of 10 values blank: 27,493 figures. They differ in two ways only.
+
+- A blank class of extraction is under stress in the code ([#224](https://github.com/fplaunchpad/core-stack-backend/issues/224)). Here it is blank.
+- The code lists "few works" for the tehsil only if a marked watershed has a village, and "castes" only if people live in the marked villages. Here the marks decide.
+
+In the code the watersheds are those of the sheet of cropping intensity. A sheet that is missing makes its patterns fail, and the report does not say so (run). *Read*: "not equal" to a number is taken as "equal" ([#924](https://github.com/fplaunchpad/core-stack-backend/issues/924)), which the published table does not use.
+
+> **CHOICE, `unknown`.** We recommend `open`, with the number of the unknown ones shown.
+>
+> **CHOICE, `gaps` for each figure.** *Code*: a sum of two columns needs both, and works leave a blank out.
+>
+> **CHOICE, no line in the layer of mines** means no mine. If the layer covers only some of the watersheds, give the others as no layer.
+>
+> **CHOICE, areas that are not assessed**, one village for each of the two shares, and few years: T1 section 12.
+>
+> **CHOICE, words of the page.** The names that are shown for the patterns follow from their numbers and are outside.
+
+**Examples.** The published table, five years, `open`, lists 1: 11, 12 and 2: `M`. Castes 11: 10, 12: 18 percent; tribes 11: 34, 12: 5. Areas in hectares.
+
+| Watershed | 1 | 2 |
+|---|---|---|
+| Class; change of the groundwater | `Critical`; 5 4 3 2 1 | `No Data`; 5 `M` 3 `M` 1 |
+| Moderate; severe; dry spells | 3 5 0 0 0; 2 0 0 0 0; 2 each year | 9, then `M`; 0 each year; 3, then `M` |
+| Water in rabi; whole | 1495 1196 897 598 299; 5000 4000 3000 2000 1000 | 0, then `M`; 0, then `M` |
+| Farmland to barren, to scrub; crops changed; trees | 15, 16; 30; 51 | `M`, 16; 31; `M` |
+| Mines; works | no line; 60, 39 | a line with `M`; `M`, `M` |
+
+Watershed 3 has no line in any layer.
+
+| | Input | Patterns in the order of the table; conditions that hold; intensity, unknown |
+|---|---|---|
+| 5.1 | 1 | 1 1 1 0 1 0 1 1; 2 2 2 1 1 0 2 1; 4, 0. The share of rabi is 299/1000 |
+| | 2 | blank, 0, no answer, blank, blank, 1, blank, blank; 0 1 0 1 0 1 0 0; 1, 4. One known year cannot have two droughts, so the second fails |
+| | 3 | no line but for mines, which is 0; all 0; 0, 5 |
+| | the tehsil | holds in 1 1 1 0 1 1 1 1, unknown in 2 1 2 2 2 0 2 2 |
+| 5.2 | with `fails` | 2 has only mines, 3 nothing. No pattern is unknown |
+| 5.3 | 1 and 999 watersheds like 3 | stress holds in 1 and is unknown in 999. Mines: 0 and 0 |
+
+Single conditions:
+
+5.4. `part` < 3/10: 3 of 10 fails. 2,999,999 of 10^7, and a year without water, holds. 1 of 10 and 2 of 5 has the mean 1/4 and holds; 3 of 15 would be 1/5. 5.5. A list of 5,000 villages of which one has a value: 18 holds with > 17. With 17 it is unknown, blank, and with `fails` 0. 5.6. `mean` over 100 years of which two are known, 1 and 3: 2. With `strict` blank. 5.7. `there` for the reasons 0, 4, 3, 2, 1, 5: 1 1 1 0, no layer, no answer. 5.8. `years`: 3 5 `M` 4 and 2 `M` 9 0 with 5 weeks: one year; the second and third are left out, and with `strict` it is blank. 5.9. `trend` of 4 3 2 1: no answer. 5.10. `village` > 17 with 11: 18 only: the lists (), (0), (12, 11), (12), an absent layer, an empty layer give 0, 0, 1, no line, no layer, no line. 5.11. `W` = 0: no watershed, each pattern 0 and 0. 5.12. `Not Accessed` is under stress in watershed 1, `safe` is not, and `Saline` has no answer.
+
+## 6. Outlines that are repaired (entry 335)
+
+**Argument.** `fill` = `odd`, `round` or `side`, as in shapes section 2. In the code `side`.
+
+**Input.** At most 1,000,000 outlines or `M`.
+
+**Rule.** S is the set of points of the repaired outline by shapes section 2. The *lines* are the edges of the outline that is given. The answer for an outline is a list of **edges**, each from one corner to another, so that
+
+1. a point on no line and on no edge of the answer is in S exactly when an odd number of edges of the answer count for it, by the words of places section 2;
+2. two edges have no point in common but an end of both, and no edge has length 0;
+3. where only two edges meet, they are not in one line;
+4. S lies to the left of each edge, seen from its first corner to its second.
+
+These four leave exactly one list: the border between S and the rest has one form, and its corners are where it is not straight or where more than two pieces meet. A corner is a corner of the outline or a point where two of its edges cross. So it is a pair of fractions, and it is given as such.
+
+**Answer.** For each outline its reason: 1 for `M`, 2 when it has no edge, and so no area, else 0. The edges by the latitude and then the longitude of the first corner, and then of the second. The outlines with reason 0 remain.
+
+**Rings.** The edges can be joined to closed rings that pass no corner twice, with each edge in one ring. A ring that runs against the clock goes round points of S, and one with the clock goes round a hole. Where four or more edges meet there can be more than one way to do this. All give the same points, so the way is no part of the answer, and a program may give any.
+
+*Code*, `computing/local_compute_helper.py:105-113`: drops blank shapes, repairs those that are not valid with `buffer(0)`, drops empty ones. `computing/utils.py:338-346` repairs only. *Run*: for 318 made-up outlines that are not valid `validate_geometry` has the same points as the rule with `side`. The code gives corners as 64-bit numbers, and leaves a valid outline as it is, with corners in the middle of a side. Of the 2,676 published water bodies of Chintamani one is not valid. It has 97 corners and gets 94 edges in one ring, with all three `fill`.
+
+> **CHOICE, `fill`.** Shapes section 2: `side` drops one half of a figure of eight. We recommend `odd`. All our programs read an outline this way, so for them no repair is needed: this section is for whoever hands the outline to a program that wants a valid one.
+>
+> **CHOICE, corners as fractions.** Who stores them as 64-bit numbers moves them by about 10^-14 degree, a millionth of a mm. Two edges that nearly touch can then cross again.
+
+**Examples.** Corners in units. An edge is written from → to.
+
+| | Outline | Answer |
+|---|---|---|
+| 6.1 | the square (0,0) (2,0) (2,2) (0,2); its corners in the other direction; with (1,0), (2,1) and (0,0) once more | (0,0)→(2,0), (2,0)→(2,2), (0,2)→(0,0), (2,2)→(0,2), each time |
+| 6.2 | the figure of eight (0,0) (1,2) (1,0) (0,1) | with c = (1/3, 2/3): (1,0)→(1,2), (1,2)→c, c→(1,0) for the east half and (0,0)→c, c→(0,1), (0,1)→(0,0) for the west one. `side` has the east half only |
+| 6.3 | two parts with a common side, (0,0) to (2,2) and (2,0) to (4,2) | the four edges of (0,0) to (4,2). The common side is gone |
+| 6.4 | two parts that meet at a corner, (0,0) to (1,1) and (1,1) to (2,2) | 8 edges, two rings |
+| 6.5 | a track over its start: (0,0) (4,0) (4,4) (1,4) (1,1) (3,1) (3,3) (0,3) | `odd` 10 edges, a ring of 6 and a hole of 4. `side` 6 edges, no hole |
+| 6.6 | 999 times `M`, the square, a line, no part, a line run to and fro | the reasons 1 999 times, 0, 2, 2, 2 |
+| 6.7 | a square of side 30 with 61 corners on two of its sides | 4 edges |
+| 6.8 | the square with a spike to (2,3) and back | 4 edges: a spike has no area |
+| 6.9 | a square with a hole | 8 edges, those of the hole with the clock |
+
+## 7. The cleaned outline of a water body (entry 333) stays in part
+
+`clean_geometry` in `computing/utils.py:819-842` runs on Earth Engine. It joins the parts, draws a simpler outline "within 1 m", and adds 15 m to a body below 900 m². *Read*: only the function of entry 334 calls it, and that gives out a stream order and a catchment. No layer and no report has the cleaned outline.
+
+- The joining is section 6 with `odd`, up to where Earth Engine reads an odd shape in another way, which is not known.
+- The margin can be a wide outline as in section 4, with a D for `kx` and `ky`.
+- The simpler outline is the hard part. Its method is not published, so its corners are no figure that a rule can give. "Some outline within 1 m" is true of the outline as it is, so such a rule would say nothing.
+
+We suggest to count 333 with 334, which goes from the outline to the two numbers and leaves the simpler outline out, and not to write a question that nobody asks.
+
+## 8. What is refused
+
+A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer.
+
+1. *Argument*: an argument that is not one of the words or numbers named, or not in its range. In section 5 also `W`, a figure with a wrong number of columns, a column that does not exist or comes twice (but in `part`), different years where the same are asked, `there` with more than one cell, and a condition with an unknown figure or sign.
+2. *Size*: a list longer than its section says; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
+3. *Range*: a position or corner out of range, in section 4 also one of the wide outline; a stored area; an amount; a reason that is not 0 to 5 or does not fit to its value; a key below 1; in section 5 a known second number of `part` below 0.
+4. *Centre*, only in section 3: the outline has no scales.
+
+In section 5 lines of different length for the watersheds of one column are no question. The number of its columns has no limit.
+
+**Examples.** 7.1: a corner at 60.001° and `axis` = `north`: *Argument*. 7.2: the corner alone: *Range*. 7.3: a place at 60.001°: *Range*. 7.4: a stored area of 10^14 + 1, `drawn`, with a line of two corners: *Range*, before *Centre*. 7.5: a margin of 10^13 + 1: *Argument*. 7.6: `least` 0: *Argument*, as a lake with nothing inside would be large. 7.7: an outline up to 60° with a margin: *Range*; without a margin it is taken. 7.8: a figure with column 13 of 12: *Argument*. 7.9: `part` of five years and one: *Argument*. 7.10: a pattern without a condition: *Size*. 7.11: `part` with -1 as the whole: *Range*. 7.12: `fill` = `even` and the corner of 7.1: *Argument*. 7.13: the corner alone: *Range*. 7.14: a village 0 in a layer of values: *Range*. 7.15: a condition with the sign `~`: *Argument*.
+
+## 9. What a reader of the figures has to look at
+
+- **"North east" is a side of the middle**, not a distance. A place 10 m from the centre has a side too.
+- **The compactness is that of a drawing.** In Chintamani it is 161 to 280, with 201 in the middle. Much of this comes from the steps of the pixels, so it can compare watersheds of one map and not of two.
+- **A lake "within" a region** can be a small piece of it, and with a margin it can be outside.
+- **An area of 100,000,000 cm² that is not large** is one that was rounded up to it. Example 4.4.
+- **A lake that nobody named** in the map is not in the list of the code, however large. The rule takes what it is given.
+- **An intensity without the number of unknown patterns** is a lower bound.
+- **Few works** is also the state of a watershed whose works are blank but for one year.
+- **A repaired outline** with `side` can have lost land. Shapes section 2 says how much.

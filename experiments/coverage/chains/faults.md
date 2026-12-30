@@ -56,6 +56,37 @@ school at 1.996 km, college at 3 km     from the sheet yellow     from the layer
 
 *Tried to refute.* It needs a distance within 5 m of the limit. How exact the distances of the layer are is another matter.
 
+### 5. Lakes and forests outside a tehsil are said to lie within it
+
+`dpr/gen_mws_report.py:628-660` and `dpr/gen_tehsil_report.py:516-545` make the tehsil 0.005 degree wider, about 550 m, and take areas and places in that. The text says "lies within the Tehsil". Run with stand-ins, [runs/compare_3.py](runs/compare_3.py):
+
+```
+Outer lake begins 0.001 degree east of the tehsil     "Outer lake (11.5 hectares area) flow in this block"
+Chintamani with the margin                            11.8% more land
+```
+
+*Tried to refute.* The comment beside the number says "Adjust buffer size", so the margin is meant. It may be there to close the gaps between watersheds. The words of the text do not fit to it.
+
+### 6. A lake that lies in two pieces of a tehsil is named twice
+
+The same lines, `gpd.overlay` with one row for each piece. The area is that of each piece.
+
+```
+Long lake reaches from one piece of a tehsil to the other     "Long lake (14.0 hectares area), waterbody Long lake (14.0 hectares area)"
+```
+
+*Tried to refute.* The pieces have to be more than about 1.1 km apart, as the margin joins the others. Chintamani is one piece with the margin. We have not looked for a tehsil with two.
+
+### 7. The side of a town is worked out and dropped
+
+`dpr/gen_mws_report.py:678-724`, `dpr/gen_tehsil_report.py:553-583`. No text and no template uses `position`. Not a wrong figure, but code without an effect. The same holds for `compactness`, which `dpr/api.py:466` gives to a page that does not show it.
+
+### 8. A missing sheet looks like the absence of a stress
+
+`dpr/gen_tehsil_report.py:1222-1224`. The engine of the patterns prints an error for a sheet that is not there and goes on with no watershed. The report of the tehsil then lists the other patterns and says nothing of this one. Run: without `hydrological_annual` "Groundwater Stress" is gone from the list. *Tried to refute.* The drought sheet of the watershed report is in [#924](https://github.com/fplaunchpad/core-stack-backend/issues/924), and that is another function.
+
+For 5 to 8 the titles and texts of 604 issues were searched on 30 December 2026. None names them, and nothing was reported.
+
 ## Known, and seen again
 
 | What | Issue or file |
@@ -66,6 +97,9 @@ school at 1.996 km, college at 3 km     from the sheet yellow     from the layer
 | A blank number of households is 0 on the page and stops the document | [faults_2.md](../report_texts/faults_2.md) has the habit in another function. The field of the database cannot be blank, so it needs a record from elsewhere |
 | Slopes and plains of the tehsil divided by all its land | [faults_1.md](../report_texts/faults_1.md), 1. No page shows it |
 | Years without water left out | [#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028) |
+| A blank class of extraction counts as stress in the engine of the patterns | [#224](https://github.com/fplaunchpad/core-stack-backend/issues/224), for classes that are not assessed |
+| The text about a watershed names the towns and hills of the tehsil | [#415](https://github.com/fplaunchpad/core-stack-backend/issues/415) |
+| Perimeter and compactness too large, by 5 to 9 hundredths for the compactness in Chintamani | [#411](https://github.com/fplaunchpad/core-stack-backend/issues/411) |
 | A blank area drops its watershed | [#1019](https://github.com/fplaunchpad/core-stack-backend/issues/1019) |
 
 ## Not met with the present sheets

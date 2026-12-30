@@ -1,8 +1,8 @@
 # Whole chains: what is covered, and what is not
 
-For revision `800ff992` of CoRE Stack. Two rules: [rule_1.md](rule_1.md) starts from tables, [rule_2.md](rule_2.md) from shapes. Neither needs the other. Each section can be proved alone. Rule 1 has about 5,600 words, more than we like for one proof: it can be cut after section 4.
+For revision `800ff992` of CoRE Stack. Three rules: [rule_1.md](rule_1.md) starts from tables, [rule_2.md](rule_2.md) from shapes, and [rule_3.md](rule_3.md) has six entries that count in part, with a table of them on its first page. Rule 3 uses the first sections of the other two. Each section can be proved alone. Rule 1 has about 5,600 words and rule 3 about 5,900, more than we like for one proof. Rule 1 can be cut after section 4, and rule 3 before section 5 and before section 6.
 
-An entry can be counted in full when one question gives its final figures from its inputs, with every hand-over inside the proof. By reading, 12 of the 13 entries can.
+An entry can be counted in full when one question gives its final figures from its inputs, with every hand-over inside the proof. By reading, 12 of the 13 entries of rules 1 and 2 can, and 5 of the 6 of rule 3.
 
 ## One question gives the final figures
 
@@ -20,6 +20,11 @@ An entry can be counted in full when one question gives its final figures from i
 | 289 | nrega-works-counting | 2, 4 | places 2, village_texts 3, villages (pipeline C, 6 to 8) | region, year and kind |
 | 334 | max-stream-order-catchment | 2, 5 | zones 2 and 4, shapes 2 and 4 | `kx`, `ky` and the area |
 | 294 | river-length-and-area | 2, 6 | zones 2 and 4, recharge 2, village_texts 10, overlaps 3 | `kx`, `ky` and the numbers of the names |
+| 295 | position-in-region | 3, 2 | zones 4, watershed_texts 5 | the centre |
+| 309 | compactness | 3, 3 | zones 2 and 4, sites 2, overlaps 3, watershed_texts 4 | perimeter and area |
+| 296 | osm-buffer-and-top-waterbodies | 3, 4 | overlaps 3, watershed_texts 6, sites 2, places 2 | the areas. **The wider outline is a new step** |
+| 315 | pattern-rule-engine | 3, 5 | watershed_texts 15, 16, 12, village_texts 2 | the figures of the conditions |
+| 335 | invalid-geometry-repair | 3, 6 | shapes 2 | **the edges are a new step**, with a proof of its own |
 
 The numbers are those of the sections of the rule that each program follows.
 
@@ -27,9 +32,9 @@ The numbers are those of the sections of the rule that each program follows.
 
 ## Stays in part
 
-**335, invalid-geometry-repair.** Its result is the repaired shapes, as outlines that other steps use. No proved step gives an outline: [native/shapes](../../../native/shapes/README.md) says for each point whether it is in the repaired shape, how large that is, and which shapes remain. So a caller would have to find the edges of the repaired shape himself. A question that goes from the outlines to the list of those that remain is possible, but its answer is not that of the entry. There is no section for it.
+**333, waterbody-geometry-cleanup.** Its result is an outline that only the function of 334 uses. The simpler outline "within 1 m" that Earth Engine draws has corners that no document fixes, so no rule can give it. [rule_3.md](rule_3.md), section 7, says more and suggests to count it with 334.
 
-What would complete it is a new step with a proof of its own: a list of pieces without common points, each between two latitudes and two edges, that together hold exactly the points of the repaired shape. Their corners are fractions and not whole units, so the steps behind it would have to take fractions too.
+**335 with a reservation.** The answer of rule 3 is a list of edges with fractions as corners. CoRE Stack stores 64-bit numbers. That the edges of the stored outline do not cross is not said by the rule.
 
 ## Taken as given
 
@@ -40,7 +45,8 @@ What would complete it is a new step with a proof of its own: a list of pieces w
 | index and names of the village survey (324) | the survey |
 | lists of the villages of each watershed (319) | the sheet; native/village_indicators can make them |
 | maps of stream order and catchment (334) | made elsewhere |
-| lines and polygons of OpenStreetMap, and which of them are rivers, lakes or forests (294) | reading, and the text of the query |
+| lines and polygons of OpenStreetMap, and which of them are rivers, lakes or forests (294, 296) |
+| stored area of a watershed (309), towns and hills (295), the sheets of the tehsil (315) | the layers | reading, and the text of the query |
 
 Reading of files, the layout of the sheets and the conversion of decimals to whole units are outside all proofs.
 
@@ -49,17 +55,22 @@ Reading of files, the layout of the sheets and the conversion of decimals to who
 - 294: the margin of 0.005 degree around a tehsil, and which lakes and forests are named. Both are entry 296. Rounding to one decimal of a km or a hectare is that of the last figure.
 - 299: `gen_multi_mws_report.py:180-300`. Nothing calls it ([#928](https://github.com/fplaunchpad/core-stack-backend/issues/928)).
 - 320: the sums of zaid and of the whole water of the latest year over the good watersheds.
-- 319: the number of people of the marked villages, entry 318, and the engine of patterns, 315.
+- 319: the number of people of the marked villages, entry 318.
+- 296: which elements of OpenStreetMap are lakes, forests or towns, and the names. 315: the words that the page shows for a pattern, and whether people live in the marked villages.
 - 289: the shares of the kinds, which pipeline C has.
 - 322, 324: colours and words of the page. They follow from the class.
 
 ## What was run
 
-All on this machine, with [runs/rule_1.py](runs/rule_1.py) and [runs/rule_2.py](runs/rule_2.py), the rules in exact Python by their author. These are tests and no proofs. **Whoever writes a second program should not open them.**
+All on this machine, with [rule_1.py](runs/rule_1.py), [rule_2.py](runs/rule_2.py) and [rule_3.py](runs/rule_3.py), the rules in exact Python by their author. These are tests and no proofs. **Whoever writes a second program should not open them.**
 
 | Script | Result |
 |---|---|
-| [examples_1.py](runs/examples_1.py), [examples_2.py](runs/examples_2.py) | 85 and 57 checks of the worked examples, no difference |
+| [examples_1.py](runs/examples_1.py), [examples_2.py](runs/examples_2.py), [examples_3.py](runs/examples_3.py) | 85, 57 and 72 checks of the worked examples, no difference |
+| [compare_3.py](runs/compare_3.py), 315 beside `get_pattern_intensity` | 606 made-up tehsils, 27,493 figures. The two differences are named in rule 3, section 5: 56 watersheds with a blank class, and 39 tehsils where the marked watersheds have no village |
+| 335 beside `validate_geometry` | 318 made-up outlines that are not valid, the same points in all. The edges by the rule were asked at 19,080 points for the three ways of reading, none wrong |
+| 296 and 295 beside `get_osm_data` and `get_tehsil_data` | a few made-up regions with stand-ins, to see what the texts say. The margin was compared for 60 triangles |
+| 309 beside the formula of the code | the 114 watersheds of Chintamani |
 | [compare.py](runs/compare.py), 317 beside `get_agri_water_drought_data` | 400 made-up tehsils, 2,203 figures, no difference with the arguments of the code. "No answer" is read as its 0 |
 | 320 beside `get_fishery_water_potential_data` | 400 made-up tehsils, 1,844 figures, none, when a watershed without a trend is given its 33 points |
 | 322, class of the schools, beside `get_education_institutions` | 1,500 villages with known distances to the three schools, none. Without any higher education the code gives red and the rule a missing class |
@@ -68,4 +79,4 @@ All on this machine, with [runs/rule_1.py](runs/rule_1.py) and [runs/rule_2.py](
 
 The other entries were compared step by step before, in [leftovers](../leftovers/README.md), [shapes](../shapes/boundary.md) and [report_texts](../report_texts/boundary_2.md), and not as whole chains. 317 was run on the published layers of Chintamani, but there not beside the code.
 
-`compare.py` and `faults.py` need geopandas and pymannkendall: `. .tools/kept/scripts/places_env.sh; PYTHONPATH="$PYTHONPATH:FOLDER_OF_PYMANNKENDALL" $PY experiments/coverage/chains/runs/compare.py`. The others run with `.tools/venv/bin/python`.
+`compare.py`, `compare_3.py` (with a folder for temporary files as its argument) and `faults.py` need geopandas and pymannkendall: `. .tools/kept/scripts/places_env.sh; PYTHONPATH="$PYTHONPATH:FOLDER_OF_PYMANNKENDALL" $PY experiments/coverage/chains/runs/compare.py`. The others run with `.tools/venv/bin/python`.

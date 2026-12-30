@@ -78,13 +78,12 @@ def engine(W, columns, names, lists, values, figures, table, unknown, crit=CRIT)
         if f[0] not in ('mean', 'trend', 'part', 'total', 'years', 'there', 'name', 'village') or f[2] not in GAPS or not 1 <= len(c) <= 20 or len(set(c)) != len(c) and f[0] != 'part' or not all(whole(i, 0, len(pool) - 1) for i in c): return False
         return len(c) == size.get(f[0], len(c)) and (f[0] != 'name' or len(c) == 1 and f[3] in ('aquifer', 'groundwater')) and (f[0] not in ('part', 'years') or len({wide(i) for i in c}) <= 1) and (f[0] != 'there' or not W or wide(c[0]) == 1) and (f[0] != 'years' or whole(f[3], 0, BIG))
     need(whole(W, 0, 10**5) and unknown in ('open', 'fails') and whole(crit, 0, 10**9) and all(map(fits, figures)) and all(k in (0, 1) and op in OPS and whole(f, 0, len(figures) - 1) for k, t in table for f, op, _ in t), 'Argument')
-    need(len(figures) <= 1000 and len(table) <= 100 and all(1 <= len(t) <= 20 for _, t in table) and all(1 <= len(r) <= 1000 for c in columns for r in c) and all(len(l) <= 10**4 for _, l in lists or [] if l != M), 'Size')
+    need(len(figures) <= 1000 and len(table) <= 100 and all(1 <= len(t) <= 20 for _, t in table) and all(1 <= len(r) <= 1000 for c in columns for r in c) and all(len(l) <= 10**4 for _, l in lists or [] if l != M) and all(r or len(v) <= 1000 for n in names for v, r in n), 'Size')
     need(all(r in range(6) and (v == M) == (r != 0) and (r or whole(v, -BIG, BIG)) for c in columns for w in c for v, r in w) and all(v == M or whole(v, -BIG, BIG) for l in values if l for _, v in l) and all(k >= 1 for l in [lists, *values] if l for k, _ in l), 'Range')
     def find(layer, key):
         if layer is None: return gone(1)
         v = [x for k, x in layer if k == key]
         return gone(2) if not v else gone(3) if any(x != v[0] for x in v) else gone(4) if v[0] == M else known(v[0])
-    maps = {id(v): v for v in values}
     def figure(f, w):
         kind, _, gaps, limit = f; c = cs(f)
         if kind in ('mean', 'trend'): return row(kind, one(columns[c[0]][w]), gaps, crit)[0]
@@ -95,7 +94,7 @@ def engine(W, columns, names, lists, values, figures, table, unknown, crit=CRIT)
         if kind == 'there': r = columns[c[0]][w][0][1]; return known(1) if r in (0, 3, 4) else known(0) if r == 2 else gone(r)
         if kind == 'name': return name(names[c[0]][w], limit)
         l = find(lists, w + 1); return l if l[1] else [find(values[c[0]], v) for v in dict.fromkeys(l[0]) if v >= 1]
-    facts = [[figure(f, w) for f in figures] for w in range(W)]; got = T1.patterns(table, facts, unknown) if W else []
+    facts = [[figure(f, w) for f in figures] for w in range(W)]; got = [([(s if not s[1] else gone(s[1])) for s in g[0]], *g[1:]) for g in T1.patterns(table, facts, unknown)] if W else []
     return dict(states=[g[0] for g in got], hold=[g[1] for g in got], intensity=[g[2:] for g in got], patterns=[(sum(g[0][i] == (1, 0) for g in got), sum(g[0][i][1] > 0 for g in got)) for i in range(len(table))], facts=facts)
 NAMES = dict(aquifer={'hard rock': 0, 'alluvium': 1, 'alluvial': 1}, groundwater={'safe': 0, 'semi critical': 1, 'critical': 2, 'over exploited': 3, 'not assessed': 4, 'not accessed': 4})
 def name(c, table):
@@ -115,19 +114,19 @@ def border(o, fill):
                 if 0 <= s <= 1 and 0 <= t <= 1: cut.add(s)
             elif (c[0] - a[0]) * d[1] == (c[1] - a[1]) * d[0]: cut |= {s for z in (c, e) if 0 <= (s := Q((z[0] - a[0]) * d[0] + (z[1] - a[1]) * d[1], d[0]**2 + d[1]**2)) <= 1}
         at = [(a[0] + s * d[0], a[1] + s * d[1]) for s in sorted(cut)]; pieces |= {(min(x), max(x)) for x in zip(at, at[1:])}
-    flip = [[[(y, x) for x, y in r] for r in p] for p in o]; ways = [(shapes.regions(q)[fill], [r for p in q for r in p]) for q in (o, flip)]; E = set()
-    def near(rings, f, m):
+    flip = [[[(y, x) for x, y in r] for r in p] for p in o]; f = shapes.regions(o)[fill]; ways = [[r for p in q for r in p] for q in (o, flip)]; E = set()     # turns change their sign when x and y change places
+    def near(rings, s, m):
         west, east = [], []
         for r in rings:
             t = [0, 0]
             for a, b in shapes.edges(r):
                 if (a[1] > m[1]) != (b[1] > m[1]):
-                    x = a[0] + Q(b[0] - a[0]) * (m[1] - a[1]) / (b[1] - a[1]); up = 1 if b[1] > a[1] else -1; t[0] += up * (x >= m[0]); t[1] += up * (x > m[0])
+                    x = a[0] + Q(b[0] - a[0]) * (m[1] - a[1]) / (b[1] - a[1]); up = s if b[1] > a[1] else -s; t[0] += up * (x >= m[0]); t[1] += up * (x > m[0])
             west.append(t[0]); east.append(t[1])
         return bool(f(tuple(west))), bool(f(tuple(east)))
     for a, b in pieces:
         m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); level = a[1] == b[1]
-        f, rings = ways[level]; w, e = near(rings, f, m[::-1] if level else m)
+        w, e = near(ways[level], -1 if level else 1, m[::-1] if level else m)
         if w == e: continue
         lo, hi = (a, b) if level else sorted((a, b), key=lambda p: p[1])     # east or north
         E.add((lo, hi) if (e if level else w) else (hi, lo))
