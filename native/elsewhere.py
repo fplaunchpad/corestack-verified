@@ -26,7 +26,7 @@ new = {'9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0': sha(v
 assert all(len(v) == 64 for v in new.values()), new
 for a, b in zip(('compiler', 'solver', 'library'), new.items()): print(f'{a}: {b[1]} in the place of {b[0]}')
 files = [f for f in native.rglob('*') if f.suffix in ('.py', '.sh') and 'build' not in f.relative_to(native).parts[:1] and f.is_file()]
-f = native / folder / 'breaks.py'; t = f.read_bytes(); todo = dict(new); m, n = re.subn(rb'ThreadPoolExecutor\([2-6]\)', b'ThreadPoolExecutor(%d)' % int(workers), t); assert n == 1, 'no pool in breaks.py'; 
+f = native / folder / 'breaks.py'; t = f.read_bytes(); todo = dict(new); m, n = re.subn(rb"ThreadPoolExecutor\((?:[2-6]|2 if kind != 'lean' else 1|int\(os\.environ\.get\('PROCESSES', 2\)\))\)", b'ThreadPoolExecutor(%d)' % int(workers), t); assert n == 1, 'no pool in breaks.py'; 
 # A mistake can change the beginning of a known checksum. It gets the beginning of the new one, and what it makes of it gets another last or first digit.
 for x, y in new.items():
     flip = lambda c: '0' if c != '0' else '1'
