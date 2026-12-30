@@ -407,6 +407,19 @@ let (cell_heard @ total) (y : line) (w : t) (h : held) :
   with_cell_def y w h; is_heard_def w h; heard_weight_def w h; heard_top_def w h; heard_low_def w h
 let (four_over @ total) (t1 : t) (n1 : t) (t2 : t) (n2 : t) (t3 : t) (n3 : t) (t4 : t) (n4 : t) :
     {u : unit | let a = t1 * n2 + t2 * n1 in let b = a * n3 + t3 * (n1 * n2) in b * n4 + t4 * (n1 * n2 * n3) = t1 * n2 * n3 * n4 + n1 * t2 * n3 * n4 + n1 * n2 * t3 * n4 + n1 * n2 * n3 * t4} = ()
+(* The four cells in their order, one step for each. *)
+let (one_heard @ total) (w1 : t) (h1 : held) : {u : unit | let z = with_cell { sum = { top = 0Z; low = 1Z }; weight = 0Z; lost = false } w1 h1 in z.sum.top = heard_top w1 h1 && z.sum.low = heard_low w1 h1 && z.weight = heard_weight w1 h1} =
+  cell_heard { sum = { top = 0Z; low = 1Z }; weight = 0Z; lost = false } w1 h1
+let (next_heard @ total) (y : line) (w : t) (h : held) (a : t) (b : t) (v : t) (_ : {u : unit | y.sum.top = a && y.sum.low = b && y.weight = v}) :
+    {u : unit | let z = with_cell y w h in z.sum.top = a * heard_low w h + heard_top w h * b && z.sum.low = b * heard_low w h && z.weight = v + heard_weight w h} = cell_heard y w h
+let (four_heard @ total) (w1 : t) (h1 : held) (w2 : t) (h2 : held) (w3 : t) (h3 : held) (w4 : t) (h4 : held) :
+    {u : unit | let z = with_cell (with_cell (with_cell (with_cell { sum = { top = 0Z; low = 1Z }; weight = 0Z; lost = false } w1 h1) w2 h2) w3 h3) w4 h4 in
+      let t1 = heard_top w1 h1 in let t2 = heard_top w2 h2 in let t3 = heard_top w3 h3 in let t4 = heard_top w4 h4 in let n1 = heard_low w1 h1 in let n2 = heard_low w2 h2 in let n3 = heard_low w3 h3 in let n4 = heard_low w4 h4 in
+      z.sum.top = t1 * n2 * n3 * n4 + n1 * t2 * n3 * n4 + n1 * n2 * t3 * n4 + n1 * n2 * n3 * t4 && z.sum.low = n1 * n2 * n3 * n4 && z.weight = heard_weight w1 h1 + heard_weight w2 h2 + heard_weight w3 h3 + heard_weight w4 h4} =
+  let y1 = with_cell { sum = { top = 0Z; low = 1Z }; weight = 0Z; lost = false } w1 h1 in let y2 = with_cell y1 w2 h2 in let y3 = with_cell y2 w3 h3 in
+  let t1 = heard_top w1 h1 in let t2 = heard_top w2 h2 in let t3 = heard_top w3 h3 in let t4 = heard_top w4 h4 in let n1 = heard_low w1 h1 in let n2 = heard_low w2 h2 in let n3 = heard_low w3 h3 in let n4 = heard_low w4 h4 in
+  let v1 = heard_weight w1 h1 in let v2 = heard_weight w2 h2 in let v3 = heard_weight w3 h3 in
+  one_heard w1 h1; next_heard y1 w2 h2 t1 n1 v1 (); next_heard y2 w3 h3 (t1 * n2 + t2 * n1) (n1 * n2) (v1 + v2) (); next_heard y3 w4 h4 ((t1 * n2 + t2 * n1) * n3 + t3 * (n1 * n2)) (n1 * n2 * n3) (v1 + v2 + v3) (); four_over t1 n1 t2 n2 t3 n3 t4 n4
 (* The value is the sum of weight times mean over the cells that count, over the sum of their weights. The mean of a cell is [total] / [count], and all four are brought over one line. *)
 let (value_on_line @ total) (c : day) (s : spread) (k : t) :
     {u : unit | let h = four_held c s k in let left = s.whole - s.right in let up = s.whole - s.down in
@@ -417,13 +430,7 @@ let (value_on_line @ total) (c : day) (s : spread) (k : t) :
       | Some f ->
         f.top = heard_top w1 h.h1 * n2 * n3 * n4 + n1 * heard_top w2 h.h2 * n3 * n4 + n1 * n2 * heard_top w3 h.h3 * n4 + n1 * n2 * n3 * heard_top w4 h.h4
         && f.low = n1 * n2 * n3 * n4 * (heard_weight w1 h.h1 + heard_weight w2 h.h2 + heard_weight w3 h.h3 + heard_weight w4 h.h4)} =
-  let h = four_held c s k in let w = weights_in c s in weights_are c s; between_four_def c.leave w h; let y0 = { sum = { top = 0Z; low = 1Z }; weight = 0Z; lost = false } in
-  let y1 = with_cell y0 w.w1 h.h1 in let y2 = with_cell y1 w.w2 h.h2 in let y3 = with_cell y2 w.w3 h.h3 in let y4 = ghost_ (with_cell y3 w.w4 h.h4) in
-  let t1 = heard_top w.w1 h.h1 in let t2 = heard_top w.w2 h.h2 in let t3 = heard_top w.w3 h.h3 in let t4 = heard_top w.w4 h.h4 in let n1 = heard_low w.w1 h.h1 in let n2 = heard_low w.w2 h.h2 in let n3 = heard_low w.w3 h.h3 in let n4 = heard_low w.w4 h.h4 in
-  let _ : {u : unit | y1.sum.top = t1 && y1.sum.low = n1 && y1.weight = heard_weight w.w1 h.h1} = cell_heard y0 w.w1 h.h1 in
-  let _ : {u : unit | y2.sum.top = t1 * n2 + t2 * n1 && y2.sum.low = n1 * n2 && y2.weight = y1.weight + heard_weight w.w2 h.h2} = cell_heard y1 w.w2 h.h2 in
-  let _ : {u : unit | y3.sum.top = (t1 * n2 + t2 * n1) * n3 + t3 * (n1 * n2) && y3.sum.low = n1 * n2 * n3 && y3.weight = y2.weight + heard_weight w.w3 h.h3} = cell_heard y2 w.w3 h.h3 in
-  let _ : {u : unit | y4.sum.top = ((t1 * n2 + t2 * n1) * n3 + t3 * (n1 * n2)) * n4 + t4 * (n1 * n2 * n3) && y4.sum.low = n1 * n2 * n3 * n4 && y4.weight = y3.weight + heard_weight w.w4 h.h4} = cell_heard y3 w.w4 h.h4 in four_over t1 n1 t2 n2 t3 n3 t4 n4
+  let h = four_held c s k in let w = weights_in c s in weights_are c s; between_four_def c.leave w h; four_heard w.w1 h.h1 w.w2 h.h2 w.w3 h.h3 w.w4 h.h4
 (* Which four cells these are. *)
 let (four_are @ total) (c : day) (s : spread) (k : t) :
     {u : unit | let h = four_held c s k in h.h1 === mean_held c k s.left (s.upper + 1Z) && h.h2 === mean_held c k (s.left + 1Z) (s.upper + 1Z) && h.h3 === mean_held c k s.left s.upper && h.h4 === mean_held c k (s.left + 1Z) s.upper} = four_held_def c s k

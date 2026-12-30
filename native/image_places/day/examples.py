@@ -291,6 +291,35 @@ def two_faults():
     h('101 images of which one is out of its range and two are at one time', ask(weather=[image(T0 + min(i, 50), {0: [E18 + 1]}) for i in range(101)]), SIZE); h('a time and a number of one image', ask(weather=[image(10 ** 14 + 1, {0: [E18 + 1]})]), TIME)
     h('a zone with two faults', ask(zones=[(0, [[[(X, 0)]]])]), OUTLINE); h('a forest with two faults', ask(forests=[(0, [[]])]), ZONE)
 
+# Each of the eight numbers alone is above 0, so that no two of them can change places. Feature 7 is (0.356 B1 + 0.130 B2 + 0.373 B3 + 0.085 B4 + 0.072 B5 - 0.018) / 1.016. With
+# B1 = 10,160 alone it is (3616.96 - 0.018) / 1.016 = 3559.98228..., with B2 1299.98..., B3 3729.98..., B4 849.98... and B5 719.98... So a limit of 1,000 parts B1, B2 and B3 from B4 and B5,
+# one of 3,000 B2 from B1 and B3, one of 3,650 B1 from B3, and one of 800 B4 from B5. B6 and B7 have no part in it: feature 5 is (B6 - B5) / (B6 + B5), and feature 6 (B5 - B7) / (B5 + B7).
+def eight_numbers():
+    global group; group = 'numbers'
+    def one(k, limit, feature=7): return ask(bands=tuple(10_160 if i == k else 0 for i in range(8)), forests=[(8, [[(feature, limit * G, 1, 2), 100, 200]])])
+    for k, above in ((0, (800, 1000, 3000)), (1, (800, 1000)), (2, (800, 1000, 3000, 3650)), (3, (800,)), (4, ()), (5, ()), (6, ()), (7, ())):
+        for limit in (800, 1000, 3000, 3650): h(f'number {k + 1} alone, limit {limit}', one(k, limit), 0, 200 if limit in above else 100, 0, 8)
+    # B4 alone is 849.98 and B5 719.98, which 800 parts. B5 to B7 and T alone: feature 5 is -1, 1, 0 and 0, and feature 6 is 1, 0, -1 and 0. Feature 8 is 0.00341802 * 10,160 + 149 = 183.7 for T, and else 149.
+    for k, five, six, eight in ((4, 100, 200, 100), (5, 200, 100, 100), (6, 100, 100, 100), (7, 100, 100, 200)):
+        for feature, limit, want in ((5, 0, five), (6, 0, six), (8, 150, eight)): h(f'number {k + 1} alone, feature {feature}', one(k, limit, feature), 0, want, 0, 8)
+    h('number 7 alone, feature 6 at -1', one(6, -1, 6), 0, 100, 0, 8); h('number 6 alone, feature 6 at -1', one(5, -1, 6), 0, 200, 0, 8)
+def replies():
+    """What a reply shows alone: which name a refused question has, that a line is a question, that no forest, tree or zone is left out, and which list and which word is which."""
+    global group; group = 'replies'
+    h('one cell of the 16', ask(WHOLE, (1028, 308, 1, 1), degree=1), CELLS); h('the 16 cells and no other', ask(WHOLE, SIXTEEN, degree=1), 0, 1_000, 0, 8); h('the block has another cell', ask(block=(0, 0, 1, 1)), CELLS)
+    h('three words', [1, 2, 3], NOTHING); h('a number that no cell may have, and no zone', ask(weather=[image(T0, {9: [E18 + 1]})], zones=[]), WEATHER)
+    h('the 12th forest', ask(forests=[(z, [[z]]) for z in range(20, 31)] + [(8, [[1_000]])]), 0, 1_000, 0, 8); h('100 trees of 0 and one of 101,000', ask(forests=[(8, [[0]] * 100 + [[101_000]])]), 0, 1_000, 0, 8)
+    h('the zone 7 has a forest too', ask(forests=[(7, [[1_000]]), (8, [[2_000]])]), 0, 2_000, 0, 8); h('no image', ask(weather=[]), 0, M, 4, 8)
+    # Quantity 1 is 5 and quantity 2 is 7, so with the limit 6 feature 10 goes to 100 and feature 11 to 200.
+    for feature, want in ((10, 100), (11, 200)): h(f'feature {feature} of 5 and 7', ask(weather=[image(T0, {1: [5 * G], 2: [7 * G]})], forests=[(8, [[(feature, 6 * G, 1, 2), 100, 200]])]), 0, want, 0, 8)
+    h('50 far zones before the one that is touched', ask(zones=[(z, FAR) for z in range(9, 59)] + [EIGHT]), 0, 1_000, 0, 8); h('91 far zones before it', ask(zones=[(z, FAR) for z in range(9, 100)] + [EIGHT]), 0, 1_000, 0, 8)
+    # One of the four cells is missing. With leave the others have the value, and with none there is no value.
+    for leave, want in ((1, (0, 1_000, 0, 8)), (0, (0, M, 5, 8))): h(f'one cell of four is missing, leave {leave}', ask(INDIA, (1031, 305, 2, 2), [image(T0, {k: [M, 1, 1, 1] for k in range(17)})], leave=leave), *want)
+    # (0.356 * 20,000 + 0.130 + 0.373 + 0.085 + 0.072 - 0.018) / 1.016 = 7,009..., and with B2 alone at 20,000 it is 2,559...
+    for i, want in ((0, 200), (1, 100)): h(f'number {i + 1} is 20,000', ask(bands=[20_000 if j == i else 1 for j in range(8)], forests=[(8, [[(7, 5_000 * G, 1, 2), 100, 200]])]), 0, want, 0, 8)
+    h('a half goes up', ask(forests=[(8, [[5]])], b=2), 0, 3, 0, 8); h('and up below 0', ask(forests=[(8, [[-5]])], b=2), 0, -2, 0, 8); h('a corner at 59.5 degrees', ask(zones=[(3, [[[(0, 595 * 10 ** 14)]]]), EIGHT]), 0, 1_000, 0, 8)
+
+
 # {1 By chance}
 def some_tree(r, k):
     """A tree with [k] splits, whose limits lie near the small numbers of [some]."""
@@ -319,7 +348,7 @@ def text(q): return ' '.join('M' if v is None else str(v) for v in q)
 def answers(folder, questions, work):
     """The answers of the program: one run for all lines."""
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'image_places_day'), str(file), str(out)], check=True, stdout=subprocess.DEVNULL, timeout=1800); return out.read_text().split('\n')[:-1]
-HANDS = words, groups, line_between, days, positions, spans, trees, reasons, ends, two_faults, everywhere, outlines
+HANDS = words, groups, line_between, days, positions, spans, trees, reasons, ends, two_faults, everywhere, outlines, eight_numbers, replies
 def by_hand():
     """The questions whose answers were worked out by hand."""
     asks.clear()

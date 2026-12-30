@@ -44,7 +44,7 @@ finish() {
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files() { case $1 in
-  day) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec places/shape_laws places/shape_code watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked day_asked place_spec day_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws places/shapes_plain places/plain_shapes stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest day_plain rule_plain image_places/pet/pet_format day_format stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws day_weather stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws day_trees stored_forest/forest_laws day_laws reader_laws question_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
+  day) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec places/shape_laws places/shape_code watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked day_asked place_spec day_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws places/shapes_plain places/plain_shapes stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest day_plain rule_plain image_places/pet/pet_format day_format stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws day_weather stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws day_trees stored_forest/forest_laws day_laws reader_laws question_laws reply_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
   esac; }
 for p in $programs; do [ "$(tr '\n' ' ' < image_places/$p/order.txt)" = "$(files $p) " ] || { echo "$p/order.txt has other files than build.sh"; exit 1; }; done
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
@@ -54,11 +54,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_places/marks.py
 fb9a8df78ba103e90a682db5670ee4eb585aa292a837d433c48d4cd3f097ae60 image_places/day/model.py
 7ae8d8799fdcf8b6f20326d8831eb20d913f2aa14229f7a21403d781b8c1983b image_places/day/trees.py
-991a49c1c44637b8e9e13caaca7f81a0262c421127f332996b90c6314cea6592 image_places/day/examples.py
+4b18bb449a0197d4416a44bf8911464dcd2c7faa008f4926f416c6f1eb5f2191 image_places/day/examples.py
 2b1d57b998e81c814675d0311b553e08eda11adbd7c8bda15919a7e336e58b82 image_places/day/effects.py
 09ba4e346a64c19292578a4ab4b817c8f055e97a1f0cd9a9f4a2819fc8a229d1 image_places/day/runner_test.py
 875206356c6f1b9ebd2bf79451a31859f14b725b38fde777f87536367d320af8 image_places/day/long_lines.py
-f0a31e3d2711e5b41a748f59c43f8e633f298c446b83c84a687a7bf04aec9560 image_places/day/breaks.py
+2b0fb4a9af489ae8958069da25fb392e99bec02e8369c9077a286e7d93bc75fa image_places/day/breaks.py
 d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in these folders or in a shared file named in an order.txt.
@@ -338,6 +338,32 @@ let (refused_as @ total) (c : Day_asked.day) :
         else if not (Question_laws.names_fine (Question_laws.zone_names c.Day_asked.zones) && Question_laws.names_fine (Question_laws.forest_names forests)) then 19Z
         else if not (Range_spec.forests_in forests) then 20Z
         else if not (Question_laws.scale_fine c.Day_asked.scale) then 21Z else 0Z)} = Question_laws.refused_as c
+open Bigint
+(* {1 The reply}  A question that is refused has the name of its refusal alone, and no figure. *)
+let (refused_alone @ total) (c : {c : Day_asked.day | Day_spec.refusal c <> 0Z}) : {u : unit | Question_spec.answer c === [ Some (Day_spec.refusal c) ]} = Reply_laws.refused_alone c
+(* A line that is no question has 2 alone. *)
+let (no_question @ total) (l : {l : Word_spec.word list | Day_asked.day_in l === None}) : {u : unit | Question_spec.reply l === [ Some 2Z ]} = Reply_laws.no_question l
+(* The pixel is led through the forests of the question: all of them, in their order, each with its own zone and all of its trees, with the nodes that are given or that the text says. *)
+let (forests_are @ total) (c : Day_asked.day) : {u : unit | Reply_laws.same_forests c.Day_asked.stock (Day_asked.forests_said c)} = Reply_laws.forests_are c
+(* Quantity [k] is the list of an image that has [k] lists in front of it. *)
+let (list_is @ total) (l : Bigint.t option list list) (v : Bigint.t option list) (r : Bigint.t option list list) : {u : unit | Day_spec.list_at (Reply_laws.how_many l) (Reply_laws.with_front l (v :: r)) === v && 0Z <= Reply_laws.how_many l} = Reply_laws.list_is l v r
+(* Without an image there is none of the day, and one alone is of the day when it is of the 24 hours. *)
+let (image_is @ total) (time : Bigint.t) (i : Day_asked.sheets) :
+    {u : unit | not (Day_spec.has_image time []) && Day_spec.has_image time [ i ] === (time - 43_200_000Z <= i.Day_asked.at && i.Day_asked.at < time + 43_200_000Z)} = Reply_laws.image_is time i
+(* A question can be written when each image has 17 lists with one number for each cell of the block, and each stored text has characters from 0 to 255. *)
+let (full_is @ total) (c : Day_asked.day) :
+    {u : unit | let b = c.Day_asked.block in let n = if b.Pet_asked.width <= 0Z || b.Pet_asked.height <= 0Z then 0Z else b.Pet_asked.width * b.Pet_asked.height in
+      Day_asked.is_full c === (Reply_laws.images_long n c.Day_asked.weather && Reply_laws.stock_fine c.Day_asked.stock)} = Reply_laws.full_is c
+(* The order of the words of a line up to the lists, and what the three flags are: 1 for `degree`, for `code` and for `leave`. *)
+let (words_are @ total) (c : Day_asked.day) :
+    {u : unit | let w (v : Bigint.t) = Word_spec.Word (Some v) in let flag (b : bool) = w (if b then 1Z else 0Z) in let p = c.Day_asked.bands in let b = c.Day_asked.block in
+      Day_asked.day_words c === w c.Day_asked.time :: Word_spec.Word p.Day_asked.b1 :: Word_spec.Word p.Day_asked.b2 :: Word_spec.Word p.Day_asked.b3 :: Word_spec.Word p.Day_asked.b4 :: Word_spec.Word p.Day_asked.b5
+        :: Word_spec.Word p.Day_asked.b6 :: Word_spec.Word p.Day_asked.b7 :: Word_spec.Word p.Day_asked.heat :: Pet_asked.put_spot c.Day_asked.spot (
+          w b.Pet_asked.first_column :: w b.Pet_asked.first_row :: w b.Pet_asked.width :: w b.Pet_asked.height :: flag c.Day_asked.degree :: flag c.Day_asked.code :: flag c.Day_asked.leave
+          :: w c.Day_asked.scale.Asked_spec.a :: w c.Day_asked.scale.Asked_spec.b :: w (Asked_spec.many c.Day_asked.weather) :: Day_asked.put_weather c.Day_asked.weather (Day_asked.put_shape c.Day_asked.area (
+            w (Asked_spec.many c.Day_asked.zones) :: Day_asked.put_zones c.Day_asked.zones (w (Asked_spec.many c.Day_asked.stock) :: Sheet_spec.put_forests c.Day_asked.stock []))))} = Reply_laws.words_are c
+(* [n] is the whole number nearest to p / q, and a half goes up. *)
+let (rounded @ total) (p : Bigint.t) (q : {q : Bigint.t | 0Z < q}) : {u : unit | let n = Cell_spec.nearest p q in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q} = Reply_laws.rounded p q
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals and the numbers of the grid are here. So a
 # second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of the laws above have
@@ -862,6 +888,19 @@ let (question_laws_forest_names @ total) (l : Asked_spec.forest list) : {ok : un
 let (question_laws_spot_fine @ total) (s : Pet_asked.spot) : {ok : unit | Question_laws.spot_fine s === (let p = Place_spec.place_of s in let u = p.Place_spec.under in let most = 1_000_000_000_000_000_000Z in (match s with | Pet_asked.Point (_, _, under) -> Question_laws.within 1Z under most | Pet_asked.Grid (_, _, size, under, column, row) -> Question_laws.within 1Z size most && Question_laws.within 1Z under most && Question_laws.within 0Z column 10_000_000Z && Question_laws.within 0Z row 10_000_000Z) && Question_laws.within (-180Z * u) p.Place_spec.x (180Z * u) && Question_laws.within (-60Z * u) p.Place_spec.y (60Z * u))} = Question_laws.spot_fine_def s
 let (question_laws_cells_fine @ total) (c : Day_asked.day) : {ok : unit | Question_laws.cells_fine c === (let s = Day_spec.spread_at c in let k = s.Place_spec.left in let r = s.Place_spec.upper in let right = s.Place_spec.right <> 0Z in let down = s.Place_spec.down <> 0Z in Reader_laws.is_stored c k r && (not right || Reader_laws.is_stored c (k + 1Z) r) && (not down || Reader_laws.is_stored c k (r + 1Z)) && (not (right && down) || Reader_laws.is_stored c (k + 1Z) (r + 1Z)))} = Question_laws.cells_fine_def c
 let (question_laws_scale_fine @ total) (s : Asked_spec.scale) : {ok : unit | Question_laws.scale_fine s === (Question_laws.within 1Z s.Asked_spec.a 1_000_000_000Z && Question_laws.within 1Z s.Asked_spec.b 1_000_000_000Z)} = Question_laws.scale_fine_def s
+let (reply_laws_same_node @ total) (v : Asked_spec.node) (w : Asked_spec.node) : {ok : unit | Reply_laws.same_node v w === (match v, w with | Asked_spec.Leaf v, Asked_spec.Leaf w -> v = w | Asked_spec.Split s, Asked_spec.Split r -> s.Asked_spec.feature = r.Asked_spec.feature && s.Asked_spec.limit = r.Asked_spec.limit && s.Asked_spec.at_most = r.Asked_spec.at_most && s.Asked_spec.beyond = r.Asked_spec.beyond | _ -> false)} = Reply_laws.same_node_def v w
+let (reply_laws_same_nodes @ total) (l : Asked_spec.node list) (m : Asked_spec.node list) : {ok : unit | Reply_laws.same_nodes l m === (match l, m with [], [] -> true | v :: l, w :: m -> Reply_laws.same_node v w && Reply_laws.same_nodes l m | _ -> false)} = Reply_laws.same_nodes_def l m
+let (reply_laws_same_tree @ total) (g : Sheet_spec.given) (v : Asked_spec.tree) : {ok : unit | Reply_laws.same_tree g v === (match g with Sheet_spec.Listed w -> Reply_laws.same_nodes w.Asked_spec.nodes v.Asked_spec.nodes | Sheet_spec.Stored w -> (match Stored_spec.nodes_said w with Some nodes -> Reply_laws.same_nodes nodes v.Asked_spec.nodes | None -> Reply_laws.same_nodes [] v.Asked_spec.nodes))} = Reply_laws.same_tree_def g v
+let (reply_laws_same_trees @ total) (l : Sheet_spec.given list) (m : Asked_spec.tree list) : {ok : unit | Reply_laws.same_trees l m === (match l, m with [], [] -> true | g :: l, v :: m -> Reply_laws.same_tree g v && Reply_laws.same_trees l m | _ -> false)} = Reply_laws.same_trees_def l m
+let (reply_laws_same_forests @ total) (l : Sheet_spec.given_forest list) (m : Asked_spec.forest list) : {ok : unit | Reply_laws.same_forests l m === (match l, m with [], [] -> true | g :: l, f :: m -> f.Asked_spec.zone = g.Sheet_spec.of_zone && Reply_laws.same_trees g.Sheet_spec.given f.Asked_spec.trees && Reply_laws.same_forests l m | _ -> false)} = Reply_laws.same_forests_def l m
+let (reply_laws_with_front @ total) (l : t option list list) (r : t option list list) : {ok : unit | Reply_laws.with_front l r === (match l with [] -> r | v :: l -> v :: Reply_laws.with_front l r)} = Reply_laws.with_front_def l r
+let (reply_laws_how_many @ total) (l : t option list list) : {ok : unit | Reply_laws.how_many l === (match l with [] -> 0Z | _ :: r -> 1Z + Reply_laws.how_many r)} = Reply_laws.how_many_def l
+let (reply_laws_long @ total) (l : t option list) : {ok : unit | Reply_laws.long l === (match l with [] -> 0Z | _ :: r -> 1Z + Reply_laws.long r)} = Reply_laws.long_def l
+let (reply_laws_all_long @ total) (n : t) (l : t option list list) : {ok : unit | Reply_laws.all_long n l === (match l with [] -> true | v :: r -> Reply_laws.long v = n && Reply_laws.all_long n r)} = Reply_laws.all_long_def n l
+let (reply_laws_images_long @ total) (n : t) (l : Day_asked.sheets list) : {ok : unit | Reply_laws.images_long n l === (match l with [] -> true | i :: r -> Reply_laws.how_many i.Day_asked.stored = 17Z && Reply_laws.all_long n i.Day_asked.stored && Reply_laws.images_long n r)} = Reply_laws.images_long_def n l
+let (reply_laws_signs_fine @ total) (l : int list) : {ok : unit | Reply_laws.signs_fine l === (match l with [] -> true | v :: r -> 0Z <= of_int v && of_int v <= 255Z && Reply_laws.signs_fine r)} = Reply_laws.signs_fine_def l
+let (reply_laws_texts_fine @ total) (l : Sheet_spec.given list) : {ok : unit | Reply_laws.texts_fine l === (match l with [] -> true | g :: r -> (match g with Sheet_spec.Listed _ -> true | Sheet_spec.Stored w -> Reply_laws.signs_fine w) && Reply_laws.texts_fine r)} = Reply_laws.texts_fine_def l
+let (reply_laws_stock_fine @ total) (l : Sheet_spec.given_forest list) : {ok : unit | Reply_laws.stock_fine l === (match l with [] -> true | g :: r -> Reply_laws.texts_fine g.Sheet_spec.given && Reply_laws.stock_fine r)} = Reply_laws.stock_fine_def l
 let (forest_spec_with_number @ total) (h : Forest_spec.held) (v : t option) : {ok : unit | Forest_spec.with_number h v === (match v with None -> h | Some v -> { Forest_spec.total = h.Forest_spec.total + v; count = h.Forest_spec.count + 1Z })} = Forest_spec.with_number_def h v
 let (forest_spec_with_image @ total) (day : Forest_spec.held_four list) (l : Asked_spec.four list) : {ok : unit | Forest_spec.with_image day l === (match day, l with | h :: d, v :: r -> { Forest_spec.h1 = Forest_spec.with_number h.Forest_spec.h1 v.Asked_spec.lower_left; h2 = Forest_spec.with_number h.Forest_spec.h2 v.Asked_spec.lower_right; h3 = Forest_spec.with_number h.Forest_spec.h3 v.Asked_spec.upper_left; h4 = Forest_spec.with_number h.Forest_spec.h4 v.Asked_spec.upper_right } :: Forest_spec.with_image d r | _ -> [])} = Forest_spec.with_image_def day l
 let (forest_spec_nothing @ total) (u : unit) : {ok : unit | Forest_spec.nothing () === (let n = { Forest_spec.total = 0Z; count = 0Z } in { Forest_spec.h1 = n; h2 = n; h3 = n; h4 = n })} = Forest_spec.nothing_def ()
@@ -1132,7 +1171,7 @@ proved() {      # PROGRAM
 marks() { "$python" -I -B $native/image_places/marks.py "$@"; }
 written="contract.ml words.ml sides.ml letters.ml premises.ml"; proved day
 set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml sides.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_forest.ml day_plain.ml rule_plain.ml -- \
-  shapes_plain.ml range_spec.ml forest_spec.ml root_spec.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml day_spec.ml reader_laws.ml question_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
+  shapes_plain.ml range_spec.ml forest_spec.ml root_spec.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml day_spec.ml reader_laws.ml question_laws.ml reply_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
   Question_spec.reply Cell_spec.nearest Area_spec.area Area_spec.shared Area_spec.x Area_spec.n Form_spec.x Outline_spec.x Shape_spec.from; set +f
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and no test did run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.

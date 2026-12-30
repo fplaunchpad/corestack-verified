@@ -4,6 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, or a law of the files HEART fails.
 words.ml or sides.ml of build.sh, which have the text of the second statement, has to fail in a proof, and examples.py has to find it.
+REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml is proved. The law of reply_laws.ml that is named, which
+the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 SECOND: a program that gives another figure. against_reference.py has to find it.
@@ -22,7 +24,7 @@ SOURCE = {f.split('/')[-1]: native / f'{f}.ml' if '/' in f else here / f'{f}.ml'
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-HEART = ('day_format', 'day_weather', 'day_trees', 'day_laws', 'reader_laws', 'question_laws', 'rule_laws')
+HEART = ('day_format', 'day_weather', 'day_trees', 'day_laws', 'reader_laws', 'question_laws', 'reply_laws', 'rule_laws')
 a, k, s, x, p, r = (of(f) for f in ('place_spec', 'day_asked', 'day_spec', 'index', 'day_plain', 'rule_plain'))
 BOTH = {
  'the corner of the pixel': a('x = 2Z * west + (2Z * column + 1Z) * size', 'x = 2Z * west + 2Z * column * size'), 'the rows go to the north': a('y = 2Z * north - (2Z * row + 1Z)', 'y = 2Z * north + (2Z * row + 1Z)'), 'no half of a cell in the column': a('(180Z * p.under + p.x) - p.under', '(180Z * p.under + p.x)'),
@@ -73,6 +75,86 @@ ALIKE = {
  'parts is turned round': k(':: flag_word c.code ::', ':: flag_word (not c.code) ::') + k('let block = { first_column; first_row; width; height } in', 'let code = not code in let block = { first_column; first_row; width; height } in') + law('day_format', ('flag_is c.code', 'flag_is (not c.code)')),
  'a corner above 100 degrees counts as 100': k('{ Form_spec.x = int_of c.east;', '{ Form_spec.x = int_of (if 100_000_000_000_000_000Z < c.east then 100_000_000_000_000_000Z else c.east);'),
 }
+# Each with its proofs changed alike, so that every other file is proved. The law of reply_laws.ml that is named has to fail.
+REPLY = {
+ 'a missing cell gives the figure 0 with reason 0': ('refused_alone', [
+   ('question_spec', 'let[@def] answer (c', 'let[@def] refused_with (why : t) : t option list = if why = 17Z then [ Some 0Z; Some 0Z; Some 0Z; None ] else Cell_spec.refuse why\nlet[@def] answer (c'),
+   ('question_spec', 'then Cell_spec.refuse why else', 'then refused_with why else'),
+   ('index', 'then Cell_spec.refuse why else', 'then Question_spec.refused_with why else'),
+   ('rule_plain', 'let[@def] right_for (c : day) (a : t option list) : bool = Common_plain.ends_right', 'let[@def] is_told (a : t option list) : bool = match a with [ Some x; Some y; Some z; None ] -> x = 0Z && y = 0Z && z = 0Z | _ -> false\nlet[@def] right_for (c : day) (a : t option list) : bool = if Common_plain.first_reason (Day_plain.day_checks c) = 17Z then is_told a else Common_plain.ends_right'),
+   ('rule_laws', '  if why <> 0Z then Common_laws.alone_told why', '  Question_spec.refused_with_def why; is_told_def a; if why <> 0Z then (if why = 17Z then (()) else Common_laws.alone_told why)'),
+   ('rule_laws', '  Common_laws.ends_one true r a b', '  is_told_def a; is_told_def b; if first_reason r = 17Z then (()) else Common_laws.ends_one true r a b'),
+   ('rule_laws', '  | Some c -> right_for_def c a; ', '  | Some c -> right_for_def c a; is_told_def a; Plain.alone_def a 14Z; Plain.size_def a; if first_reason (Day_plain.day_checks c) = 17Z then () else '),
+  ]),
+ 'a missing cell is refused as Position': ('refused_alone', [
+   ('question_spec', 'let[@def] answer (c', 'let[@def] refused_with (why : t) : t option list = if why = 17Z then Cell_spec.refuse 14Z else Cell_spec.refuse why\nlet[@def] answer (c'),
+   ('question_spec', 'then Cell_spec.refuse why else', 'then refused_with why else'),
+   ('index', 'then Cell_spec.refuse why else', 'then Question_spec.refused_with why else'),
+   ('rule_plain', 'let[@def] right_for (c : day) (a : t option list) : bool = Common_plain.ends_right', 'let[@def] is_told (a : t option list) : bool = Plain.alone a 14Z\nlet[@def] right_for (c : day) (a : t option list) : bool = if Common_plain.first_reason (Day_plain.day_checks c) = 17Z then is_told a else Common_plain.ends_right'),
+   ('rule_laws', '  if why <> 0Z then Common_laws.alone_told why', '  Question_spec.refused_with_def why; is_told_def a; if why <> 0Z then (if why = 17Z then (Common_laws.alone_told 14Z) else Common_laws.alone_told why)'),
+   ('rule_laws', '  Common_laws.ends_one true r a b', '  is_told_def a; is_told_def b; if first_reason r = 17Z then (Common_laws.alone_one 14Z a b) else Common_laws.ends_one true r a b'),
+   ('rule_laws', '  | Some c -> right_for_def c a; ', '  | Some c -> right_for_def c a; is_told_def a; Plain.alone_def a 14Z; Plain.size_def a; if first_reason (Day_plain.day_checks c) = 17Z then () else '),
+  ]),
+ 'a line that is no question gets 0': ('no_question', [
+   ('question_spec', '| None -> Cell_spec.refuse 2Z', '| None -> Cell_spec.refuse 0Z'),
+   ('index', '| None -> Cell_spec.refuse 2Z', '| None -> Cell_spec.refuse 0Z'),
+   ('rule_plain', 'Plain.alone a 2Z', 'Plain.alone a 0Z'),
+   ('rule_laws', 'alone_told 2Z', 'alone_told 0Z'),
+   ('rule_laws', 'alone_one 2Z', 'alone_one 0Z'),
+   ('rule_laws', 'alone_def a 2Z', 'alone_def a 0Z'),
+  ]),
+ 'only the first 10 forests': ('forests_are', [
+   ('day_asked', 'let[@def] forests_said (c : day) : forest list = forests_of c.stock', 'let[@def] rec first_of (n : t) (l : forest list) : forest list = match l with [] -> [] | f :: r -> if n <= 0Z then [] else f :: first_of (n - 1Z) r\nlet[@def] forests_said (c : day) : forest list = first_of 10Z (forests_of c.stock)'),
+  ]),
+ 'only the first 100 trees of a forest': ('forests_are', [
+   ('day_asked', 'let[@def] forests_said (c : day) : forest list = forests_of c.stock', 'let[@def] rec first_trees (n : t) (l : tree list) : tree list = match l with [] -> [] | f :: r -> if n <= 0Z then [] else f :: first_trees (n - 1Z) r\nlet[@def] rec cut_all (l : forest list) : forest list = match l with [] -> [] | f :: r -> { f with trees = first_trees 100Z f.trees } :: cut_all r\nlet[@def] forests_said (c : day) : forest list = cut_all (forests_of c.stock)'),
+  ]),
+ 'the forests are those of the zones one higher': ('forests_are', [
+   ('day_asked', 'let[@def] forests_said (c : day) : forest list = forests_of c.stock', 'let[@def] rec raised (l : forest list) : forest list = match l with [] -> [] | f :: r -> { f with zone = f.zone + 1Z } :: raised r\nlet[@def] forests_said (c : day) : forest list = raised (forests_of c.stock)'),
+  ]),
+ 'quantities 1 and 2 change places': ('list_is', [
+   ('day_spec', 'let[@def] rec list_at (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else list_at (k - 1Z) r', 'let[@def] rec list_from (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else list_from (k - 1Z) r\nlet[@def] list_at (k : t) (l : t option list list) : t option list = list_from (if k = 1Z then 2Z else if k = 2Z then 1Z else k) l'),
+   ('day_plain', 'let[@def] rec quantity_of (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else quantity_of (k - 1Z) r', 'let[@def] rec quantity_from (k : t) (l : t option list list) : t option list = match l with [] -> [] | v :: r -> if k <= 0Z then v else quantity_from (k - 1Z) r\nlet[@def] quantity_of (k : t) (l : t option list list) : t option list = quantity_from (if k = 1Z then 2Z else if k = 2Z then 1Z else k) l'),
+   ('day_weather', 'let rec (list_is @ total) (k : t) (l : t option list list) : {u : unit | list_at k l === quantity_of k l} = list_at_def k l; quantity_of_def k l; match l with [] -> () | _ :: r -> if k <= 0Z then () else list_is (k - 1Z) r', 'let rec (list_from_is @ total) (k : t) (l : t option list list) : {u : unit | list_from k l === quantity_from k l} = list_from_def k l; quantity_from_def k l; match l with [] -> () | _ :: r -> if k <= 0Z then () else list_from_is (k - 1Z) r\nlet (list_is @ total) (k : t) (l : t option list list) : {u : unit | list_at k l === quantity_of k l} = list_at_def k l; quantity_of_def k l; list_from_is (if k = 1Z then 2Z else if k = 2Z then 1Z else k) l'),
+   ('reader_laws', 'let rec (list_same @ total)', 'let rec (list_from_same @ total)'),
+   ('reader_laws', '{u : unit | list_alike c s (list_at k p) (list_at k q)} =\n  lists_alike_def c s p q; list_at_def k p; list_at_def k q;', '{u : unit | list_alike c s (list_from k p) (list_from k q)} =\n  lists_alike_def c s p q; list_from_def k p; list_from_def k q;'),
+   ('reader_laws', 'if k <= 0Z then () else list_same c s p q (k - 1Z)\n  | _ -> ()', 'if k <= 0Z then () else list_from_same c s p q (k - 1Z)\n  | _ -> ()\nlet (list_same @ total) (c : day) (s : spread) (p : t option list list) (q : {q : t option list list | lists_alike c s p q}) (k : t) : {u : unit | list_alike c s (list_at k p) (list_at k q)} = list_at_def k p; list_at_def k q; list_from_same c s p q (if k = 1Z then 2Z else if k = 2Z then 1Z else k)'),
+  ]),
+ 'a day without an image has reason 5': ('image_is', [
+   ('day_spec', 'let[@def] rec has_image (time : t) (l : sheets list) : bool = match l with [] -> false', 'let[@def] rec has_image (time : t) (l : sheets list) : bool = match l with [] -> true'),
+   ('day_plain', 'let[@def] rec some_near (c : day) (l : sheets list) : bool = match l with [] -> false', 'let[@def] rec some_near (c : day) (l : sheets list) : bool = match l with [] -> true'),
+  ]),
+ 'a line with more than 50 zones is no question': ('full_is', [
+   ('day_asked', 'weather_full (cells_of c.block) c.weather && stock_given c.stock', 'weather_full (cells_of c.block) c.weather && stock_given c.stock && many c.zones <= 50Z'),
+   ('day_asked', '      | Some z -> (match counted_forests', '      | Some z -> if 50Z < many z.zones_ then None else (match counted_forests'),
+   ('day_format', '(c : {c : day | stock_given c.stock})', '(c : {c : day | stock_given c.stock && many c.zones <= 50Z})'),
+   ('day_format', 'c === with_outlines b c && stock_given c.stock |', 'c === with_outlines b c && stock_given c.stock && many c.zones <= 50Z |'),
+  ]),
+ '1 stands for none and 0 for leave': ('words_are', [
+   ('day_asked', 'flag_word c.leave', 'flag_word (not c.leave)'),
+   ('day_asked', 'degree; code; leave; scale = { a; b }; weather', 'degree; code; leave = not leave; scale = { a; b }; weather'),
+   ('day_format', 'flag_is c.leave', 'flag_is (not c.leave)'),
+   ('day_format', 'degree; code; leave; scale = { a; b = b_ }', 'degree; code; leave = not leave; scale = { a; b = b_ }'),
+  ]),
+ 'B2 stands before B1 in a line': ('words_are', [
+   ('day_asked', 'Word b.b1 :: Word b.b2 ::', 'Word b.b2 :: Word b.b1 ::'),
+   ('day_asked', 'Word (Some time) :: Word b1 :: Word b2 ::', 'Word (Some time) :: Word b2 :: Word b1 ::'),
+   ('day_format', 'Word (Some time) :: Word b1 :: Word b2 ::', 'Word (Some time) :: Word b2 :: Word b1 ::'),
+  ]),
+ 'a half is rounded down': ('rounded', [
+   ('cell_spec', '(2Z * a + b) / (2Z * b)', '(2Z * a + b - 1Z) / (2Z * b)'),
+   ('plain', '2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q', '2Z * p - q <= 2Z * (r * q) && 2Z * (r * q) < 2Z * p + q'),
+  ]),
+ 'Weather is not asked without a zone, and the reply has no figure': ('refused_alone', [
+   ('question_spec', 'let[@def] answer (c', 'let[@def] is_free (c : day) (why : t) : bool = why = 16Z && (match c.zones with [] -> true | _ :: _ -> false)\nlet[@def] refused_with (c : day) (why : t) : t option list = if is_free c why then [ Some 0Z; None; Some 1Z; None ] else Cell_spec.refuse why\nlet[@def] answer (c'),
+   ('question_spec', 'then Cell_spec.refuse why else', 'then refused_with c why else'),
+   ('index', 'then Cell_spec.refuse why else', 'then Question_spec.refused_with c why else'),
+   ('rule_plain', 'let[@def] right_for (c : day) (a : t option list) : bool = Common_plain.ends_right', 'let[@def] is_told (a : t option list) : bool = match a with [ Some x; None; Some z; None ] -> x = 0Z && z = 1Z | _ -> false\nlet[@def] no_zone (c : day) : bool = match c.zones with [] -> true | _ :: _ -> false\nlet[@def] right_for (c : day) (a : t option list) : bool = if Common_plain.first_reason (Day_plain.day_checks c) = 16Z && no_zone c then is_told a else Common_plain.ends_right'),
+   ('rule_laws', '  if why <> 0Z then Common_laws.alone_told why', '  Question_spec.refused_with_def c why; Question_spec.is_free_def c why; no_zone_def c; is_told_def a; if why <> 0Z then (if Question_spec.is_free c why then () else Common_laws.alone_told why)'),
+   ('rule_laws', '  Common_laws.ends_one true r a b', '  is_told_def a; is_told_def b; no_zone_def c; if first_reason r = 16Z && no_zone c then () else Common_laws.ends_one true r a b'),
+   ('rule_laws', '  | Some c -> right_for_def c a; ', '  | Some c -> right_for_def c a; is_told_def a; no_zone_def c; if first_reason (Day_plain.day_checks c) = 16Z && no_zone c then () else '),
+  ]),
+}
 THERE = 'there = [v for v in (number(q, lists[k], i, j) for lists in images) if v is not None]'; IMAGES = "images = [lists for t, lists in q['weather'] if q['time'] - HALF_DAY <= t < q['time'] + HALF_DAY]"
 HAND = {
  'a number above 10^17 counts as 10^17': [('return top / low / 10 ** 9 if low else None', 'return max(F(-10 ** 17), min(F(10 ** 17), top / low)) / 10 ** 9 if low else None')], 'only the first 64 images': [(IMAGES, IMAGES[:-1] + '][:64]')], 'one known image of many is too few': [(THERE, THERE + '\n        if len(there) == 1 and len(images) > 9: there = []')],
@@ -90,7 +172,7 @@ SECOND = {'the zone is that of the last forest': s('match trees_for z (forests_s
  'the right cells are always needed': BOTH['the right cells are always needed'], 'the lower row is the upper one': BOTH['the lower row is the upper one'], 'gaps are always left out': BOTH['gaps are always left out'], 'Cells is not asked without an image': BOTH['Cells is not asked without an image'], 'Tree before Zone': BOTH['Tree before Zone']}
 D = 'native/image_places/day/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'trees.py', 'breaks.py')
 LESS = ('stored_is', 'image_adds', 'alone_adds', 'cells_matter', 'cells_there', 'value_on_line', 'degree_told', 'figure_is', 'when_figure', 'first_taken', 'neighbours_swapped')
-BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('outline_is', 'refused_as')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('outline_is', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('refused_alone', 'no_question', 'forests_are', 'list_is', 'image_is', 'full_is', 'words_are', 'rounded')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
  'the model of the trees is another one': ('native/stored_forest/model.py', '\n', 'model.py is another one'), 'one example is removed': (D + 'examples.py', ("h('all are missing'", "0 and h('all are missing'"), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (D + 'day_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'day_laws'), 'a law that is not total': (D + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (D + 'day_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (D + 'day_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
@@ -145,6 +227,15 @@ def alike(kind, name, changes):
     shutil.copy2(built / 'day/run.ml', dir); l = link(dir, files=PROGRAM); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {s and s[0]}.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+def reply(kind, name, change):
+    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x != 'reply_laws'])
+    if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
+    r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'reply_laws.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
+    line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT['reply_laws'].split('\n')[:line]), re.M); found = names[-1] if names else None
+    shutil.copy2(built / 'day/run.ml', dir); l = link(dir, files=PROGRAM); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    if gave_up(said[at:]): return False, f'GAVE UP: {said[at:][:200]}'
+    good = r.returncode != 0 and found == law and 'could not be proved' in said and 'ounterexample' in said and t.returncode == 1 and 'Traceback' not in t.stderr
+    return good, f'reply_laws.ml: {found} {"has a counterexample" if "ounterexample" in said else "fails without one: " + said[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     """RUN and SECOND: a program that is linked without its laws, and the test that has to find it."""
@@ -188,13 +279,14 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'day/{x}.ml').exists() or (built / f'day/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''; names = [k for k, *_ in KINDS]; work = [(f_, k, n, x) for k, l, f_ in KINDS for n, x in l.items() if part == k or part not in names and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
+        elif f_ is reply: altered(n, x[1])
         elif f_ is by_hand and any((here / 'model.py').read_text().count(a) != 1 for a, _ in x): sys.exit(f'{n}: not once in model.py')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0

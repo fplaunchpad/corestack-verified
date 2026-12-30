@@ -4,6 +4,8 @@
 
 **From the caller** come the longitude and latitude of the pixel, its eight stored numbers, and one area made of the parts of all watersheds. The code of the source has the pixel in UTM, and the conversion is not proved.
 
+**The caller also rounds the weather to billionths, and this can change a figure.** GLDAS stores fractions of 32 bits, and a number here is a whole number of billionths. So a number that lies just beyond a limit of a tree can be rounded onto the limit, and then goes the other way. An example: the rain is a flux in kg per m² and second, with numbers near 0.00001. The first fraction of 32 bits above 0.00001 is 0.0000100000006568..., which is above a limit of 0.00001. In billionths it is 10,000, and so is the limit, and the pixel goes to *at most*. The error is at most half a billionth for each number. What is proved holds for the rounded numbers.
+
 ```
 native/image_places/day/build.sh                 # proves everything, links the program and tests it, about 4 min
 python3 -I native/image_places/day/breaks.py     # deliberate mistakes, two at a time, or as many as POOL says
@@ -19,12 +21,14 @@ python3 -I native/image_places/day/breaks.py     # deliberate mistakes, two at a
 |---|---|
 | *place* | `0 x y under`: longitude x / under and latitude y / under. Or `1 west north size under column row`: the centre of a pixel of a grid |
 | `cells`, `parts`, `short` | 0 `quarter`, 1 `degree`. 0 `alike`, 1 `code`. 0 `none`, 1 `leave` |
+| the eight numbers | B1, B2, B3, B4, B5, B6, B7 and the thermal band |
 | the images | their number, and for each its time and 17 lists of `width` times `height` numbers in billionths, row by row from the north-west |
+| the 17 lists, in this order | `Rainf_tavg`, `RootMoist_inst`, `SoilMoi0_10cm_inst`, `CanopInt_inst`, `AvgSurfT_inst`, `Qair_f_inst`, `Wind_f_inst`, `Psurf_f_inst`, `SoilTMP0_10cm_inst`, `Qsb_acc`, `Swnet_tavg`, `Lwnet_tavg`, `Qg_tavg`, `Qh_tavg`, `Qle_tavg`, `SWdown_f_tavg`, `Tair_f_inst`. They are the features 9 to 25 |
 | an outline | the number of its parts, for each the number of its rings, for each the number of its corners, and for each corner longitude and latitude in 10^-15 of a degree |
 | the zones | their number, and for each its own number and its outline, in the order of the table |
 | the forests | their number, and for each the number of its zone, the number of its trees, and each tree as in native/stored_forest: a list of nodes, or its stored text |
 
-The answer is `0`, the figure, its reason and the zone. The reasons are those of rule 8: 0 there is a figure, 1 no zone, 2 the zone has no forest, 3 a number of the pixel is missing, 4 no image in the 24 hours, 5 a quantity is missing. A question that is refused has its number alone: 2 no question, 11 *Size*, 12 *Scene*, 13 *Time*, 14 *Position*, 15 *Block*, 16 *Weather*, 17 *Cells*, 18 *Outline*, 19 *Zone*, 20 *Tree*, 21 *Scale*. A list of another length than the block is no question.
+The answer is `0`, the figure, its reason and the zone. The reasons are those of rule 8: 0 there is a figure, 1 no zone, 2 the zone has no forest, 3 a number of the pixel is missing, 4 no image in the 24 hours, 5 a quantity is missing. It is 5 also when no tree of the zone asks for this quantity, and 3 also when none asks for this number. A question that is refused has its number alone: 2 no question, 11 *Size*, 12 *Scene*, 13 *Time*, 14 *Position*, 15 *Block*, 16 *Weather*, 17 *Cells*, 18 *Outline*, 19 *Zone*, 20 *Tree*, 21 *Scale*. A list of another length than the block is no question.
 
 All is worked out in whole numbers and fractions, so nothing here is ever undecided.
 
@@ -36,7 +40,7 @@ The second statement ([day_plain.ml](day_plain.ml), [rule_plain.ml](rule_plain.m
 
 **The rectangles.** The program first compares the surrounding rectangles of two outlines, and looks at the sides only when these meet. That this never changes the answer is proved.
 
-**Laws for a reader** ([reader_laws.ml](reader_laws.ml), and `outline_is` and `refused_as` in [question_laws.ml](question_laws.ml)), about the definition, for lists of any length:
+**Laws for a reader** ([reader_laws.ml](reader_laws.ml), `outline_is` and `refused_as` in [question_laws.ml](question_laws.ml), and [reply_laws.ml](reply_laws.ml)), about the definition, for lists of any length:
 
 | Law | |
 |---|---|
@@ -54,19 +58,25 @@ The second statement ([day_plain.ml](day_plain.ml), [rule_plain.ml](rule_plain.m
 | `first_taken`, `none_taken` | the zone is the first that the area touches, whatever is behind it, and there is none exactly when it touches none |
 | `neighbours_swapped` | two neighbours in the table can change places when the area does not touch both |
 | `outline_is`, `corner_is` | an outline that is not refused is looked at with all its parts, rings and corners, in their order, each corner with its own two numbers, and with no others |
+| `refused_alone`, `no_question` | a question that is refused has the number of its name alone, and a line that is no question has 2 alone |
+| `forests_are` | the trees that the pixel is led through are those of the question: all forests in their order, each with its own zone, and all trees, with the nodes that are given or that the text says |
+| `list_is`, `image_is` | quantity k is the list with k lists in front of it. Without an image there is none of the day, and one alone is of the day when it is of the 24 hours |
+| `words_are`, `full_is` | which word of a line is which number, and what the three flags are. A question can be written as a line when each list has one number for each cell and each text has characters |
+| `rounded` | the figure is the whole number nearest to the fraction, and a half goes up |
 | `refused_as` | which name a question is refused with: all names in their order, each said in the numbers of the question. What a tree may be is said by native/stored_forest |
 
 There is no part in Lean: the place in degrees has no cosine in it.
 
 ## Trusted
 
-Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones; and `run.ml`, with a checksum of the text that was read and tested. A reader who wants to believe the result reads `day_plain.ml` and `rule_plain.ml`, and the files of native/places, native/stored_forest and `../pet/pet_asked.ml` that they name.
+Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones; and `run.ml`, with a checksum of the text that was read and tested. A reader who wants to believe the result reads `day_asked.ml`, which says what a question is and how a line says it, `day_plain.ml` and `rule_plain.ml`, and the files that they name: `common_plain.ml` of native/images, `plain.ml` of native/watershed_texts, `../pet/pet_asked.ml`, and those of native/places and native/stored_forest.
 
 **Not said.**
 
 - That the rule is right, or that both statements read it right.
 - That what comes from the caller is right.
 - That the source takes the same zone for each area. Here the sides of the zones and of the area are straight in degrees, and in the code of the source both are great circles. In the four zones that were measured the two differ by at most 6.5 m in the middle of a side, so only an area that ends within a few metres of a zone can get another one. For the other 16 zones it is not known how far they differ. A caller of the code can also name the zone, and then none is looked for (section 5 of the rule).
+- That Earth Engine goes the same way at a split when a feature is very near its limit. It works with rounded fractions, and here all is exact. So a feature that is on the limit, or beside it by less than the rounding, can go the other way there.
 - What becomes of a month without a value. The code of the source fills it from its neighbours, which is entry 37 and not this question.
 
 ## Tested only
@@ -75,10 +85,10 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 | | |
 |---|---|
-| [examples.py](examples.py) | 926 questions with the answer worked out by hand, among them the examples 8 to 14 of the rule and 52 from a review, and 3,000 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof |
+| [examples.py](examples.py) | 992 questions with the answer worked out by hand, among them the examples 8 to 14 of the rule and 98 from two reviews, and 3,000 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof |
 | [effects.py](effects.py) | 280 questions in which each number is changed alone. Which numbers may change which part of the answer is listed |
 | [against_reference.py](against_reference.py) | the program of [another author](../../../reference/image_places/README.md), written from the words of the rule: 1,204 questions in the build |
 | [runner_test.py](runner_test.py) | 362 runs: lines that are no question, full disks, a full stack |
 | [long_lines.py](long_lines.py) | the 17 largest questions. A zone of 77,601 corners, the largest of the 20 real ones, and an area of 5,000 corners take 0.6 s, and 19 far zones before it 0.9 s. An area in a hole of such a zone takes 1.4 s, 1,000,000 corners 2.2 s, and 100 images of 400 by 40 cells 8 s |
 | [every_change.py](../../every_change.py) `image_places/day` | 834 small changes of model.py. The answers by hand find all but 19. Of these, 13 change nothing, and 6 need outlines with 1,000,000 corners, which `long_lines.py` has |
-| [breaks.py](breaks.py) | 170 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in the tests and in the build |
+| [breaks.py](breaks.py) | 191 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, in the tests and in the build |
