@@ -59,6 +59,8 @@ def main():
     subprocess.run(['rsync', '-a', '--delete', '--exclude', '/native/build', '--exclude', '__pycache__', '--exclude', '.lake', '--exclude', '/tmp', '--exclude', '/.tools', ROOT / 'native', f'{host}:{to}/'], check=True)
     # examples.py of some folders reads tables of the rule in words
     subprocess.run(['rsync', '-a', '--delete', '--prune-empty-dirs', '--include', '*/', '--include', '*.md', '--exclude', '*', ROOT / 'experiments', f'{host}:{to}/'], check=True)
+    # build.sh of some folders compares with the program of another author
+    subprocess.run(['rsync', '-a', '--delete', '--exclude', '__pycache__', '--exclude', '.lake', ROOT / 'reference', f'{host}:{to}/'], check=True)
     out = ROOT / 'native/build/elsewhere'; out.mkdir(parents=True, exist_ok=True)
     with open(out / (folder.replace('/', '_') + '.txt'), 'w') as f:
         p = subprocess.Popen([*ssh, 'python3 -c ' + shlex.quote(THERE) + ' ' + ' '.join(map(shlex.quote, (folder, workers, part, only)))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
