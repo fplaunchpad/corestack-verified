@@ -24,8 +24,8 @@ Section 1 of rule 9 holds: whole numbers, decimals (N, e) where it is said, `M`,
 **Input.**
 
 - Windows by rule 1, section 2. `zone` is 0.
-- 0 to 100 *scenes*, in any order and two can have one time, each with a time from 0 to 10^13 and the eight numbers of rule 8, section 3.
-- 0 to 1,000 weather images, each with a time in the same range, later than that of the one before. For each of the 17 quantities it has four *corners*, in the order of rule 8. A corner is a list of `side` · `side` numbers in billionths, from -10^18 to 10^18 or `M`. `side` is from 1 to 4.
+- 0 to 400 *scenes*, in any order and two can have one time, each with a time from 0 to 10^13 and the eight numbers of rule 8, section 3.
+- 0 to 5,000 weather images, each with a time in the same range, later than that of the one before. For each of the 17 quantities it has four *corners*, in the order of rule 8. A corner is a list of `side` · `side` numbers in billionths, from -10^18 to 10^18 or `M`. `side` is from 1 to 4.
 - The *place*, `right` and `up`, as in rule 9, section 6.
 - One forest: 1 to 1,000 trees as in rule 8, section 3, as nodes or as text.
 - `short` and the scale.
@@ -45,7 +45,11 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 
 *Code.* `et_downscale/aet.py:207-242` for the month, `:162-204` for one scene. Windows `months`, 14 from June. The forest is an argument there (`classifier`), so which zone it belongs to is no step of this entry. For the numbers of the code `side` is 4, as the four corners are means of 16 cells of GLDAS each ([#1034](https://github.com/fplaunchpad/core-stack-backend/issues/1034)). What Earth Engine does when some of the 16 have no number was not run; leaving them out is our reading. We recommend `side` = 1.
 
-> **CHOICE, a clear day counts more.** *Code*: the mean of the scenes there are, one or two a month in the monsoon. Clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)). Here the caller gives `M` for a cloudy pixel if they should be.
+> **CHOICE, each scene counts once.** A mean over the scenes stands for a month only as well as the scenes are spread over it. *Code*: the same, with Landsat 8 alone (`:51`), which passes every 16 days. So a month has one or two scenes, and more where two paths overlap. Clouds are not taken out ([#51](https://github.com/fplaunchpad/core-stack-backend/issues/51)), so a cloudy scene counts as much as a clear one. In the other half of 35, the NDVI, they are. Here the caller gives `M` for a cloudy pixel. The month then stands on its clear days, which are fewer in the monsoon.
+>
+> **CHOICE, one place for all scenes.** *Code*: the weather is put on the grid of each scene (`:174`, `:191`), so the place can differ a little when scenes lie in two zones of UTM (read, not run).
+
+The period of the code, 14 months, has about 3,400 weather images of 3 hours. The numbers of GLDAS are fractions of 32 bits, and the caller rounds them to billionths. For the humidity near 0.012 this is about the distance between two such fractions. Exactly at a limit of a tree it can choose the other way.
 
 ## 3. The kind of crop from the images (93)
 
@@ -209,7 +213,7 @@ In 26 the centres are the decimals with e = 40 next to 3,333,330 and 3,333,336 t
 
 ## 7. What a reader of the figures has to look at
 
-- **35: the number of scenes.** A month with one scene is the evapotranspiration of one mid-morning. Give the count.
+- **35: the number of scenes.** A month with one scene has the evapotranspiration of one day. Give the number of scenes that have a value at the pixel: the other number also counts those that miss it.
 - **93: how much of the series was seen.** The ways tell it. A year with six values of its own and 17 filled ones gets a class like any other. Show D of the answer beside D of the next: two that are close are a guess between two crops.
 - **87: `stay`.** A pixel without a clear image is not checked for greenness, and keeps the label of the classifier.
 - **87: the size of a cell.** The heights are 90 m apart. A terrace of 10 m or a bund is not in them, and a steep field between two gentle ones is not seen.

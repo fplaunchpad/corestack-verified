@@ -1,0 +1,37 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+D1,definition = code,no,"a law refuses it, with a counterexample",,the day of has_day begins 1 ms later
+D2,definition = code,no,"a law refuses it, with a counterexample",,each layer is the first one
+D3,definition = code,no,"a law refuses it, with a counterexample",,the lower right corner is the lower left
+D4,definition = code,no,"a law refuses it, with a counterexample",,B6 and B7 change places
+D5,definition = code,no,"a law refuses it, with a counterexample",,the 51st value of a window adds 1 more
+D6,definition = code,no,"a law refuses it, with a counterexample",,the number of scenes is that of those with a value
+D7,definition = code,no,"a law refuses it, with a counterexample",,the upper end of the time of weather is not looked at
+D8,definition = code,no,"a law refuses it, with a counterexample",,the numbers of the first scene are not looked at
+D9,definition = code,no,"a law refuses it, with a counterexample",,the windows in the time of India
+D10,definition = code,no,"a law refuses it, with a counterexample",,no tree is allowed
+D11,definition = code,no,"a law refuses it, with a counterexample",,side -1 makes no question
+D12,definition = code,no,"a law refuses it, with a counterexample",,the corners are those of 1 ms later
+S1,second statement,no,"a law refuses it, with a counterexample",,each number of a corner has the weight 2
+S2,second statement,no,"a law refuses it, with a counterexample",,a number that is never there counts
+S3,second statement,no,"a law refuses it, with a counterexample",,right and upward change places in the weight
+S4,second statement,no,"a law refuses it, with a counterexample",,feature 9 is one of the bands
+S5,second statement,no,"a law refuses it, with a counterexample",,divided by all scenes
+S6,second statement,no,"a law refuses it, with a counterexample",,two weather images may have one time
+S7,second statement,no,"a law refuses it, with a counterexample",,Tree before Place
+S8,second statement,no,"a law refuses it, with a counterexample",,a window ends a day early
+S9,second statement,no,"a law refuses it, with a counterexample",,the leaves of a scene without a value count
+S10,second statement,no,"a law refuses it, with a counterexample",,no question: any answer
+S11,second statement,no,"a law refuses it, with a counterexample",,no tree is allowed
+S12,second statement,no,"a law refuses it, with a counterexample",,the numbers of the day of 1 ms later are counted
+E1,everywhere alike,"yes: whole build.sh, exit 0","scene S with B1 = 0, one leaf 7, b = 1: M 2 1 0 for 7 0 1 1",,"a stored 0 of a scene is M (fill value) | found: by nothing in the build; 343 of 12,000 of the second program"
+E2,everywhere alike,"yes: whole build.sh, exit 0","scene S with B1 = 65535, one leaf 7, b = 1: M 2 1 0 for 7 0 1 1",E1,"a stored 65,535 is M (saturated) | found: by nothing, also not by 12,000 of the second program"
+E3,everywhere alike,"not built, model only","S at 0 and 1 ms, T at day 1, tree FIRST, b = 1: 1625000 for 1416667",,"the mean of each day first, then over the days | found: by nothing in the build; 27 of 12,000"
+E4,everywhere alike,"not built, model only","none, lower left of quantity 16 M, place 1/2 1/2: 7 0 1 1 for M 2 1 0",,"none is not asked for the last quantity | found: by nothing in the build; 2 of 12,000"
+E5,everywhere alike,"not built, model only","none, place 0 0, corners 7 M M M: M 2 1 0 for a figure",E4,"with none a missing corner of weight 0 counts too | found: by nothing in the build; 210 of 12,000. stored_forest has an example of it"
+E6,everywhere alike,"not built, model only","side 2, corners 0 0 0 40 of quantity 1, limit 9: 1 for 2",,a corner of the quantities 10 to 25 is its first number | found: 3 of the 100 questions of the second program in build.sh; no example by hand
+E7,everywhere alike,"not built, model only","side 2, last number of quantity 1 is 10^18 + 1: a figure for 16",E6,Weather: behind the first layer only the first quantity is looked at | found: 1 of the 100 in build.sh; no example by hand
+E8,everywhere alike,"not built, model only",example: a scene twice,,two scenes of one time count once | found: an example by hand
+E9,everywhere alike,"not built, model only","example: side 2, only number 0",,a corner needs half of its numbers | found: an example by hand
+E10,everywhere alike,"not built, model only",example: scenes in any order,,the times of the scenes have to rise | found: an example by hand
+E11,everywhere alike,"not built, model only","example: a half goes up, -1 -2",,a mean of the trees below 0 is 0 | found: an example by hand
+E12,everywhere alike,"not built, model only","example: means of images first, 6",,a corner without a number at one image is missing on that day | found: an example by hand

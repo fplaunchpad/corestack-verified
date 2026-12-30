@@ -1,0 +1,38 @@
+diff -ru a/native/image_chains_2/build.sh b/native/image_chains_2/build.sh
+--- a/native/image_chains_2/build.sh	2026-12-30 08:51:59
++++ b/native/image_chains_2/build.sh	2026-12-30 08:51:59
+@@ -56,7 +56,7 @@
+ d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
+ f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains_2/marks.py
+ 28a8f197dbee9becfcbd51954f3139774082b4dcb532fbc7dae16edd45e79462 image_chains_2/model.py
+-24f56af2aded316e2b94a1df6e6495c677897bbd55daf25559f32941c56c6e3f image_chains_2/examples.py
++375177ad2dd977a0c477c7c63c8b69b2a6a3790738228d37738ff69f31506d3b image_chains_2/examples.py
+ d938eea31ea0b98effd4247b0ab0682539af2a71f806e67248a9c3edd93d4b7c image_chains_2/effects.py
+ a7a123d0033ca6964ab20e9a70f2dfd0ddf2a963e2fd14b6dd5031a2bec4b06d image_chains_2/runner_test.py
+ 48f08319e182a0ea7b8814f65da66a8076d0994f50625834326bc06be182c345 image_chains_2/long_lines.py
+diff -ru a/native/image_chains_2/examples.py b/native/image_chains_2/examples.py
+--- a/native/image_chains_2/examples.py	2026-12-30 08:51:59
++++ b/native/image_chains_2/examples.py	2026-12-30 08:51:59
+@@ -96,6 +96,22 @@
+         for d, n in ((0, 1), (-1, 2)):
+             case(f'feature {f}, limit {v + d}', ask([at(t0, p)], own, [[(f, v + d, 1, 2), 1, 2]], b=1), 0, n, 0, 1, 1); limit = f"{'-' * (v + d < 0)}{abs(v + d) // G}.{abs(v + d) % G:09d}"
+             case(f'the name {NAMES[f]}, limit {v + d}', ask([at(t0, p)], own, [f'1) root 9 9 1 (9)\n  2) {NAMES[f]} <= {limit} 9 9 0.000001 *\n  3) {NAMES[f]} > {limit} 9 9 0.000002 *\n'], b=1), 0, n, 0, 1, 1)
++    # {2 Numbers that look like no number}  A stored 0 and a stored 65,535 are numbers, and only M is missing. The one leaf is 7.
++    for v in (0, 65_535):
++        for i in range(8): l = list(S); l[i] = v; case(f'number {i + 1} is {v} and counts', ask([at(0, l)], trees=[[7]], b=1), 0, 7, 0, 1, 1)
++        case(f'all eight numbers are {v}', ask([at(0, [v] * 8)], trees=[[7]], b=1), 0, 7, 0, 1, 1)
++    # Each scene counts once, also two of one day: (1,000,000 + 1,000,000 + 2,250,000) / 3. The mean of the two days would be 1,625,000.
++    case('two scenes of one day and one of the next', ask([at(0), at(1), at(DAY, T)], [(0, ONES), (DAY, ONES)], trees=[FIRST], b=1), 0, 1_416_667, 0, 3, 3)
++    # With none a corner with a weight and no number leaves no value, for each quantity. One without a weight is not asked for: only 7 counts, and on the left edge the mean of 4 and 8.
++    for k in range(17): case(f'none, quantity {k} has no number at one corner', ask([at(0)], [(0, corners(M, 1, 1, 1, k=k))], [[7]], right=G // 2, up=G // 2, leave=0, b=1), 0, M, 2, 1, 0)
++    for c, (r, u) in enumerate(((0, 0), (G, 0), (0, G), (G, G))):
++        l = [M] * 4; l[c] = 7
++        for limit, n in ((6, 2), (7, 1)): case(f'none, only corner {c} and all the weight there, limit {limit}', by(limit, [at(t0)], [(t0, q(*l))], right=r, up=u, leave=0), 0, n, 0, 1, 1)
++    for limit, n in ((5, 2), (6, 1)): case(f'none, on the left edge, limit {limit}', by(limit, [at(t0)], [(t0, q(4, M, 8, M))], up=G // 2, leave=0), 0, n, 0, 1, 1)
++    # Each quantity has all numbers of its corners: the mean of 0, 0, 0 and 40 is 10. And each number is looked at.
++    for k in range(17):
++        for limit, n in ((9, 2), (10, 1)): case(f'quantity {k} with side 2, limit {limit}', ask([at(0)], [(0, corners(*[[0, 0, 0, 40]] * 4, k=k))], [[(9 + k, limit, 1, 2), 1, 2]], b=1), 0, n, 0, 1, 1)
++        for c in range(4): case(f'the last number of corner {c} of quantity {k} is too large', ask([at(0)], [(0, corners(*[[1, 1, 1, E18 + 1] if i == c else 1 for i in range(4)], k=k))], [[7]], b=1), WEATHER)
+ def leaf_text(v, tail=' *\n', k='1', i='(9)'): return f'{k}) root 9 9 {v} {i}{tail}'
+ def texts():
+     global group; group = 'texts'; two = '1) root 9 9 1 (9)\n  2) NDVI <= 0.5 9 9 1 *\n  3) NDVI > 0.5 9 9 2.25 *\n'; put = lambda name, w, *a: case(name, ask([(0, S)], trees=[w], b=1), *a); ok = lambda n: (0, n, 0, 1, 1)
