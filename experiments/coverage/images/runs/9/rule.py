@@ -163,10 +163,10 @@ def cos2(latitude, digits=60):
         c.prec = digits + 20; pi = eight._pi(); t = 2 * D(x.numerator) / D(x.denominator) * pi / 180; term = total = D(1); k = 0
         while abs(term) > D(10)**-(digits + 10): k += 2; term = -term * t * t / (k * (k - 1)); total += term
         return F((1 + total) / 2), False
-def steep(west, east, south, north, latitude, per=1200, degree=111_319_491, limit=(1, 3)):
-    """1 when tan^2 of the slope is at least the limit, else 0, or M. Heights in m, the length of a degree in mm, `per` cells in a degree"""
-    need('Height', *(v is M or whole(v, -1000, 10_000) for v in (west, east, south, north))); need('Latitude', whole(latitude, -60 * 10**9, 60 * 10**9)); need('Grid', whole(per, 1, 10**6), whole(degree, 1, 112_000_000)); need('Limit', whole(limit[0], 1, 10**9), whole(limit[1], 1, 10**9))
-    if M in (west, east, south, north): return M
+def steep(west, east, south, north, latitude, per=1200, degree=111_195_052, limit=(1, 3), own=0):
+    """1 when tan^2 of the slope is at least the limit, else 0, or M. Heights in m, `own` that of the cell itself, the length of a degree in mm, `per` cells in a degree"""
+    need('Height', *(v is M or whole(v, -1000, 10_000) for v in (west, east, south, north, own))); need('Latitude', whole(latitude, -60 * 10**9, 60 * 10**9)); need('Grid', whole(per, 1, 10**6), whole(degree, 1, 112_000_000)); need('Limit', whole(limit[0], 1, 10**9), whole(limit[1], 1, 10**9))
+    if M in (west, east, south, north, own): return M
     c, _ = cos2(latitude); s = F(2 * degree, 1000 * per); x, y = east - west, north - south; return int(x * x + y * y * c >= F(*limit) * s * s * c)
 def crops(start, steep_, green):
     """87 from the label of the classifier, the vote on the slope and the largest NDVI in millionths"""

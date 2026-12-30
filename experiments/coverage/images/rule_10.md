@@ -12,7 +12,7 @@ The order is from cheap to dear.
 |---|---|---|---|
 | 35, evapotranspiration | eight numbers of each Landsat image, the weather, the place, the stored trees | the mean over the images of a month, each with its own weather | yes, with the trees as an input, as in 34. With section 5 of rule 9, all of 35 |
 | 93 | two bands and the quality of each image, the MODIS values, the table of centres | nothing but the joining | yes. The centres are a stored table |
-| 87 | the label of the classifier, five numbers of the height model, the Sentinel-2 images | a slope against 30° without an angle | **not yet.** The slope of Earth Engine is not documented in full and was not compared, see section 4 |
+| 87 | the label of the classifier, five heights and a latitude, the Sentinel-2 images | a slope against 30° without an angle | yes, with that label as an input. The slope was compared with Earth Engine, see section 4 |
 | 57, local | the daily rain of each cell and the pixels of each cell | the mean of scores with a gamma distribution | yes **if** the bounds of rule 7 are proved. [GAMMA.md](../../../native/image_scores/GAMMA.md) says why that is hard |
 
 ## 1. Numbers
@@ -80,15 +80,15 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 
 ## 4. A slope against a limit, and crops and trees corrected (87)
 
-**Input.** The heights of the four neighbours west, east, south and north of a cell, whole metres from -1,000 to 10,000 or `M`. The latitude of the centre, from -60 · 10^9 to 60 · 10^9 billionths of a degree. `per`, cells in a degree, from 1 to 10^6. `degree`, the length of a degree of a great circle in mm, from 1 to 112,000,000. The limit as t = `top` / `under`, both from 1 to 10^9: the square of the tangent. For 30° it is 1/3.
+**Input.** Five heights: those of the cell itself and of its neighbours west, east, south and north, whole metres from -1,000 to 10,000 or `M`. The latitude of the centre of the cell, from -60 · 10^9 to 60 · 10^9 billionths of a degree, nearest. `per`, cells in a degree, from 1 to 10^6. `degree`, the length of a degree of a great circle in mm, from 1 to 112,000,000. The limit as t = `top` / `under`, both from 1 to 10^9: the square of the tangent. For 30° it is 1/3.
 
 **Rule.**
 
-1. If one of the four is `M`, `steep` is `M`.
+1. If one of the five is `M`, `steep` is `M`. The height of the cell itself has no other effect.
 2. s = 2 · `degree` / (1,000 · `per`) is the distance in m from the south to the north neighbour. From west to east it is s · cos φ, with the latitude φ. Let x = east - west, y = north - south, and c = cos² φ.
-3. `steep` is 1 when x² + y² · c ≥ t · s² · c, and else 0. For φ between the poles this says (x / (s cos φ))² + (y / s)² ≥ t, so the slope is at least the limit.
+3. `steep` is 1 when x² + y² · c ≥ t · s² · c, and else 0. This says (x / (s cos φ))² + (y / s)² ≥ t, so the slope is at least the limit.
 
-**How it is decided.** c = (1 + cos 2φ) / 2. It is a fraction only for φ = 0, ±30°, ±45° and ±60°, when φ is a fraction of a degree in this range (Niven): 1, 3/4, 1/2, 1/4. There all is a fraction. Elsewhere both sides are equal only when x = 0 and y² = t · s², which fractions decide. In all other cases bounds of the cosine that are close enough decide, and the program has to give 1 or 0.
+**How it is decided.** No angle is worked out. c = (1 + cos 2φ) / 2, and φ is a fraction of a degree. In this range c is a fraction only for φ = 0, ±30°, ±45° and ±60° (Niven): 1, 3/4, 1/2, 1/4. There all is a fraction. Elsewhere both sides are equal only when x = 0 and y² = t · s², which fractions decide. In all other cases bounds of the cosine that are close enough decide, and the program has to give 1 or 0. So the test needs whole numbers and bounds of one cosine for each row of cells.
 
 **Refused:** *Height*, *Latitude*, *Grid* (`per` or `degree`), *Limit*, in this order.
 
@@ -102,11 +102,25 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 
 `start` is the label of the classifier, 5 crop or 6 trees. With a missing `steep` or `green` the label stays, as `stay` says. So one question takes the start, the five numbers and the scenes.
 
-*Code.* `cropland.py:238-242` for the slope of `CGIAR/SRTM90_V4`, `:405-412` for 30°, `:250-324` for the largest NDVI, `:415-420` for the order. `per` is 1,200.
+*Code.* `cropland.py:238-242` for the slope of `CGIAR/SRTM90_V4`, `:409-414` for 30°, `:417-424` for the order of the two limits of greenness, `:250-283` and `:291-324` for each of them with the largest NDVI. `per` is 1,200 and `degree` 111,195,052.
 
-**Why this entry stays in part for now.** `ee.Terrain.slope` is documented as the slope from the four neighbours, in degrees. How it takes the distance of two cells, on a sphere or an ellipsoid and with which radius, is not said in what we read. Here a sphere of 6,378,137 m is the default, `degree` = 111,319,491, from memory. With another radius a cell near 30° changes sides: 0.1% in the length moves the limit by 0.025°. A comparison of some hundred cells on Earth Engine, only to read, would settle it. It was not made, as no run was allowed here.
+**How Earth Engine works out the slope**, found with [slope_9a.py](runs/9/slope_9a.py) to [slope_9d.py](runs/9/slope_9d.py), 30 December 2026. The answers are in [slope.json](runs/9/slope.json).
+
+1. *The formula* is that of step 3 above: the four neighbours, each with the same weight, on the grid of the model in degrees. The formula of Horn, with eight neighbours, is up to 8.6° off.
+2. *The length of a cell* is that on a sphere of 6,371,007.181 m, the sphere with the surface of the earth. From west to east it is shorter by the cosine of the latitude of the centre. At 974 cells between 33° south and 60° north, and at 281 within 0.05° of the limit, of which a few may be among the first, the largest difference is 1.2 · 10^-9 degrees. With a sphere of 6,378,137 m it is 0.03°, and 94 of the 1,255 cells change sides.
+3. *A missing height.* Without one of the four neighbours there is no slope: 33 of 33 cells at the coast and at the north edge of the model. With only a corner missing there is one: 4 of 4. A made-up hole between four heights has none.
+4. *The grid of the output does not matter.* The code asks for 10 m and names no grid for the slope. At 3,844 output pixels of 10 and 30 m the slope is that of the cell of the model in which the pixel lies. The caller gives the five heights of this cell.
+5. *The test.* The rule decides all 1,255 cells as Earth Engine does. The step of the code, with a made-up label, agrees at 1,922 pixels of 10 m.
+
+**One difference is left.** Earth Engine holds the slope in 32 bits before it compares. A slope below 30° by less than 2^-20 of a degree, a millionth, becomes 30 and counts as steep. This was seen with made-up heights (example 21). It is rare: for all rows from 6° to 38° north and the 7.6 million pairs of steps next to the limit, 23 lie so close. The rule takes the exact slope.
+
+*Where it comes from.* The slope from four neighbours is the common one. That Earth Engine uses this radius is found from its answers, and not from a document.
+
+**So this entry can be complete**: the label of the classifier is an input by the catalogue, and all else is worked out from stored numbers.
 
 > **CHOICE, 30°.** *Code*: 30, with a comment that says 20 (question 2 of [#919](https://github.com/fplaunchpad/core-stack-backend/issues/919)). For 20° the limit is no fraction: tan² 20° is about 132,474 / 1,000,000.
+>
+> **CHOICE, 32 bits.** *Code*: rounds the slope first. Here exact. We recommend exact.
 
 ## 5. The mean of the scores of the cells, with a gamma distribution (57)
 
@@ -126,7 +140,7 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 
 **Why the cells are rounded.** Here the code does it: each cell is stored in hundredths (`rainfall.py:217`, `store.py:87-92`), and the area gets the mean of these (`mws.py:213-221`). So `fine` = 100 is the code's, and after it all is exact. A half goes to the even number there, and up here. In no cell that we ran did this matter: in 400 made-up areas with 1 to 4 cells the hundredths of every cell were the same, and so was the mean ([check_code.py](runs/9/check_code.py)).
 
-**The arguments of the code.** `gamma`, `least` 3, `fine` 100, `leave`. The weights are the pixels of the area in each cell. The windows are four weeks, and the past is each year from 1981 to the one before. The mean is not rounded there. A total over floating point of 32 bits is taken here as whole thousandths of a mm.
+**The arguments of the code.** `gamma`, `least` 3, `fine` 100, `leave`. The weights are the pixels of the area in each cell. The windows are the four weeks from each of the weeks 19 to 40, and the past is each year from 1981 to the one before (`rainfall.py:134-136`, `:183-187`, `:206-217`). A cell that is not land in CHIRPS has no score (`:200`, `:221`), so give `M` for its rain. The mean is not rounded there, but the hundredths are divided by 100 in 32 bits before it (`mws.py:622`), which moves it by less than a millionth. The layer shows the score only for windows that begin in or after the week in which the monsoon came to the area (`:472-476`, `:507`). That choice of windows is not in this rule. A total over floating point of 32 bits is taken here as whole thousandths of a mm.
 
 *If the narrowness of the bounds is not proved*, as GAMMA.md expects, a cell needs a further reason, "the certificate did not close", and this answer has reason 3 for it as well. The entry then stays in part, as nobody can say how often it comes.
 
@@ -168,15 +182,15 @@ Checked with those of rule 9 by [examples.py](runs/9/examples.py). By hand, but 
 
 In 26 the centres are the decimals with e = 40 next to 3,333,330 and 3,333,336 ten-millionths.
 
-**Slope (section 4)**, `per` 1,200, `degree` 111,319,491, limit 1/3. s is 185.53 m, and s / √3 = 107.1.
+**Slope (section 4)**, `per` 1,200, `degree` 111,195,052, limit 1/3, the own height 0. s is 185.325 m, and s / √3 = 106.998.
 
 | | Input: west, east, south, north, latitude | Answer |
 |---|---|---|
-| 20 | 0, 107, 0, 0, 0°. 0, 108, 0, 0, 0°. 0, -108, 0, 0, 0° | 0. 1. 1 |
-| | 60°: 0, 53, 0, 0. 0, 54, 0, 0. South 107. South 108 | 0. 1. 0. 1. The cells are half as wide there |
+| 20 | 0, 106, 0, 0, 0°. 0, 107, 0, 0, 0°. 0, -107, 0, 0, 0° | 0. 1. 1 |
+| | 60°: 0, 53, 0, 0. 0, 54, 0, 0. 0, 0, 106, 0. 0, 0, 107, 0 | 0. 1. 0. 1. The cells are half as wide there |
 | | `per` 1, `degree` 2,500, limit 1/1, so s = 5, at 0°: 0, 3, 0, 4. 0, 3, 0, 3 | 1: 25 is on the limit. 0: 18 is below it |
-| | south `M` | `M` |
-| 21 | 0, 99, 0, 31, latitude 15.085416666° | the slope is 29.99999992°: **0**. As 30.000000° it would be 1. With start 5 and `green` 200,000 the label is 5, and with the rounded slope 7 |
+| | 0, 200, `M`, 0. Or 0, 200, 0, 0 with the own height `M` | `M` for both |
+| 21 | 0, 103, 0, 22, latitude 10.372916667° | the slope is 29.99999997°: **0**. In 32 bits it is 30, and Earth Engine gives 1. With start 5 and `green` 200,000 the label is 5, and with the rounded slope 7 |
 | | start 5: `steep` `M`, `green` 149,999. `steep` 1, `green` `M`. Start `M` | 7, by step 2. 6, by step 1. `M` |
 
 **Scores (section 5).** Two cells with the weights 1 and 1. The past years have 10, 20 and 30 in both, `least` 3, `fine` 100, `a` = 100.

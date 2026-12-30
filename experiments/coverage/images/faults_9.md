@@ -1,6 +1,6 @@
 # The chains: what was run, and what looks wrong in CoRE Stack
 
-For [rule_9.md](rule_9.md) and [rule_10.md](rule_10.md). CoRE Stack at revision `800ff992`. Read and run on 30 December 2026. Earth Engine was not asked, and nothing was posted.
+For [rule_9.md](rule_9.md) and [rule_10.md](rule_10.md). CoRE Stack at revision `800ff992`. Read and run on 30 December 2026. Earth Engine was asked only for the slope of 87, to read, and nothing was posted.
 
 ## 1. What was run
 
@@ -10,8 +10,9 @@ For [rule_9.md](rule_9.md) and [rule_10.md](rule_10.md). CoRE Stack at revision 
 | [check_code.py](runs/9/check_code.py) | 57: the project's `gamma_fit`, `spi`, `to_int16` and `cell_mean` on 400 made-up areas of 1 to 4 cells | the hundredths of every cell are the same. The same 26 areas have no mean. The means differ by at most 0.0005, which is the rounding of the answer that was asked for |
 | | 155: the project's `_generate_data` and `_generate_ndvi`, July 2017 to June 2026, with stand-ins for Earth Engine | nine windows. 235 of 235 dates have the map of the rule |
 | [rounding.py](runs/9/rounding.py) | how often rounding each step to a unit changes the answer, on made-up numbers | of 1,000 each: median 119, mean 119, kernel 104, index of means 718, all in millionths; 36 in thousandths of a mm, with each image in tenths: 984. 93: 0 classes of 60 |
+| [slope_9a.py](runs/9/slope_9a.py) to [slope_9d.py](runs/9/slope_9d.py) | 87: heights and slopes of Earth Engine at 1,255 cells of the model, at 3,844 output pixels, and in made-up cases | rule_10.md, section 4. The exact test decides all cells as Earth Engine does |
 
-`check_code.py` takes the path of a copy of CoRE Stack as its argument. All other statements on the code come from reading it. Not run: every function that works on images in Earth Engine.
+`check_code.py` takes the path of a copy of CoRE Stack as its argument. All other statements on the code come from reading it. Not run: every function of the project that works on images in Earth Engine. Of 87 the calls were written again.
 
 These checks are by the author of the rule, so a wrong reading of the code can be in the rule and in the program alike. One was found while writing: a first draft said that the NDMI is always that of a year.
 

@@ -148,7 +148,7 @@ So bounds that are close enough always decide. A program with bounds of a fixed 
 
 *Code.* `et_downscale/pet.py:61-100`: the limits, the division by 8, then `resample("bilinear")` for each image, then the mean. The factor 0.1 is in line 33. That `leave` is what Earth Engine does was seen on the cells of GLDAS (rule 8), and was not run on MODIS.
 
-*The place.* MODIS has its own projection. From memory, and not checked: the row of a latitude is (90 - latitude) · 240, and the column goes with longitude · cos(latitude) · 240, for cells of 1/240 of a degree. A place that is wrong by one billionth moves the value of an image by at most 7 · 10^-5 stored units, as two valid cells differ by at most 32,700.
+*The place.* **The caller has to work out**, for the centre of the output pixel at longitude λ and latitude φ in degrees, the two numbers C = (180 + λ · cos φ) · 240 - 1/2 and L = (90 - φ) · 240 - 1/2: the whole parts of C and L, rounded down, are the left column and the upper row of the four cells, `right` is the rest of C, and `up` is 1 less the rest of L, both in billionths and nearest. This is the grid of MODIS with cells of 1/240 of a degree, from memory and not checked on Earth Engine. A place that is wrong by one billionth moves the value of an image by at most 7 · 10^-5 stored units, as two valid cells differ by at most 32,700.
 
 > **CHOICE, `by`.** As in rule 1, section 5: we recommend `days`.
 >

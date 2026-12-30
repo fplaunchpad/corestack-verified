@@ -1,0 +1,73 @@
+# Whole chains: what looks wrong in CoRE Stack
+
+At `800ff992`. Each was shown by a run of the project's own functions on made-up data, [runs/faults.py](runs/faults.py), unless said. "Not known" means that no issue of our fork names it, by a search for words in the titles and texts of 603 issues on 30 December 2026. Nothing was reported.
+
+## Not known before
+
+### 1. A settlement with a colon in its name moves the village, or stops the report
+
+`dpr/gen_dpr.py:280-300`. The document joins names and watersheds to one text, with `: ` and `; ` between them, and takes it apart again. The page of the plan does not.
+
+```
+settlements                  document                   page
+Asha, Bela                   0.5, 1.0                   0.5, 1.0
+Asha, "Bela: East"           0.5, 0.5                   0.5, 1.0
+"Asha; North", Bela          IndexError                 0.5, 1.0
+```
+
+With `Bela: East` the watershed is read as `East`, is not found, and is left out of the centre. *Tried to refute.* We have no names of settlements here, so we do not know whether one has such a sign. Near [#430](https://github.com/fplaunchpad/core-stack-backend/issues/430).
+
+### 2. The yearly share of land in drought is that of the watersheds that were chosen for their droughts
+
+`dpr/gen_tehsil_report.py:1663-1705`. The years go over the watersheds with at least one of the two signs, and nothing in the answer says so or says how many there are. On the published layers of Chintamani, by the rule with the arguments of the code ([runs/compare.py](runs/compare.py)), in percent of the cropped area:
+
+```
+                           2018   2023   2024
+as in the code              9.6  100.0    0.0     10 of 114 watersheds
+all 114 watersheds          1.1   22.7    0.0
+the same, 5 weeks count     1.1   22.7   24.0
+```
+
+*Tried to refute.* The comment in the code says that this is meant. A reader of `drought_timeline_json` sees a share of 100% and not whose. The third line is [#218](https://github.com/fplaunchpad/core-stack-backend/issues/218).
+
+A year in which no weeks are known is 0.0 in the same figure, as if there was no drought.
+
+*Who sees it.* Nobody at this revision: `dpr/api.py:773` hands the figure to the page as `drought_timeline_json`, and no template uses the name. So nothing was posted.
+
+### 3. The text and the map of works take different lines of a village
+
+`dpr/gen_village_report.py:2272` takes the first line of a village, `2741-2785` the last.
+
+```
+400 and 20 works     text 400, green, score 0.750     map red
+20 and 400 works     text 20, red, score 0.415        map green
+```
+
+*Tried to refute.* The sheet has a line for each pair of number and name, so it needs two names for one number. We have not looked for one. Near [#459](https://github.com/fplaunchpad/core-stack-backend/issues/459), which is about texts and maps with other limits.
+
+### 4. Distances are rounded to 10 m before the class of the schools
+
+`stats_generator/utils.py:1572-1573`, then `dpr/gen_village_report.py:1008-1022`. Small.
+
+```
+school at 2.004 km, college at 9 km     from the sheet yellow     from the layer red
+school at 1.996 km, college at 3 km     from the sheet yellow     from the layer green
+```
+
+*Tried to refute.* It needs a distance within 5 m of the limit. How exact the distances of the layer are is another matter.
+
+## Known, and seen again
+
+| What | Issue or file |
+|---|---|
+| A river that is there as a line and as a polygon is named twice, 1.1 and 2.4 km, where it has 2.2 km | [#429](https://github.com/fplaunchpad/core-stack-backend/issues/429) for the two banks. The second naming is not in it |
+| A watershed with two years of exactly 5 weeks has the pattern of drought, and 0% of it is in drought in each year | [#218](https://github.com/fplaunchpad/core-stack-backend/issues/218) |
+| 3 villages marked of 2 in all, when a list names villages that the other sheet does not have | [rule_2.md](../report_texts/rule_2.md) of the reports, section 6. No issue |
+| A blank number of households is 0 on the page and stops the document | [faults_2.md](../report_texts/faults_2.md) has the habit in another function. The field of the database cannot be blank, so it needs a record from elsewhere |
+| Slopes and plains of the tehsil divided by all its land | [faults_1.md](../report_texts/faults_1.md), 1. No page shows it |
+| Years without water left out | [#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028) |
+| A blank area drops its watershed | [#1019](https://github.com/fplaunchpad/core-stack-backend/issues/1019) |
+
+## Looked wrong, and is not
+
+- 0.34 + 0.33 + 0.33 is exactly 1 in floating point, so a watershed with all three signs has the pattern: 400 made-up tehsils.
