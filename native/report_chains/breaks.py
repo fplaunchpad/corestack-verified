@@ -4,7 +4,7 @@ every statement had it, and the answers that are written out in examples.py have
 HAND: the same, in what native/watershed_texts hands from one step to the next. Its own breaks.py plants the mistakes inside of the steps.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold. words.ml of build.sh, which has the text of the second
+ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold but, for some, those for a reader in figure_laws.ml. words.ml of build.sh, which has the text of the second
 statement, has to fail in a proof, and the answers that are written out in examples.py have to find it.
 MODEL: in model.py alone. examples.py has to find it with the program as it is.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
@@ -23,6 +23,7 @@ SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f
 def of(file): return lambda a, b: [(file, a, b)]
 st, sl, sp, fi, qu, slp, spp, fip, rup, sll, spl, fil = map(of, ('steps_spec', 'slopes_spec', 'spells_spec', 'fish_spec', 'question_spec', 'slopes_plain', 'spells_plain', 'fish_plain', 'rule_plain', 'slopes_laws', 'spells_laws', 'fish_laws'))
 gr, ma, ro, stl = map(of, ('grid_spec', 'marked_spec', 'rows_spec', 'steps_laws'))
+READER = ['figure_laws']  # the laws on how the figures lie
 LAWS = [m for m in ALL[ALL.index('text_laws'):] if 'plain' not in m]
 R = '{ top = nearest e.top e.under; under = 1Z; lack = e.lack }'; NEAR = lambda file, before: [(file, before, 'let[@def] near (e : exact) : exact = ' + R + '\n' + before)]
 MILLIONTHS = lambda file, before: [(file, before, 'let[@def] near (e : exact) : exact = { top = nearest (1_000_000Z * e.top) e.under; under = 1_000_000Z; lack = e.lack }\n' + before)]
@@ -100,6 +101,91 @@ ALIKE = {
  'zaid of a watershed is its rabi': fi('(pick 1Z 3Z years l) (pick 2Z 3Z years l)', '(pick 1Z 3Z years l) (pick 1Z 3Z years l)') + fip('{ x = p + 2Z * season; x_step', '{ x = p + 2Z; x_step') + fil('in_column l (p + 2Z * season) 6Z', 'in_column l (p + 2Z) 6Z') + fil('(b : {c : cell list | in_column l (p + 4Z) 6Z', '(b : {c : cell list | in_column l (p + 2Z) 6Z') + fil('(pick 1Z 3Z y c) (pick 2Z 3Z y c)', '(pick 1Z 3Z y c) (pick 1Z 3Z y c)'),
  'd up to 100': fi('is_from_to 1Z d 1_000Z', 'is_from_to 1Z d 100Z') + fip('bad_argument l 8Z 1Z 1_000Z', 'bad_argument l 8Z 1Z 100Z') + fil('argument_is l 8Z 1Z 1_000Z', 'argument_is l 8Z 1Z 100Z'), 'section 4 answers to entry 317': qu('section = 4Z && entry = 320Z', 'section = 4Z && entry = 317Z') + rup('section = 4Z && entry = 320Z', 'section = 4Z && entry = 317Z') + [('rule_laws', 'k = 320Z', 'k = 317Z', 'each')], 'every section 2 is entry 299': qu('section = 2Z && entry = 299Z', 'section = 2Z') + rup('section = 2Z && entry = 299Z', 'section = 2Z') + [('rule_laws', 'i = 2Z && k = 299Z', 'i = 2Z', 'each')],
 }
+# Changes that no example found when the first review made them. Each stands in the definition, in the second statement and in the laws, and alters no word that it need not.
+ALIKE |= {
+ 'a share without an answer is read as 0 too': [
+  ('steps_spec', 'absent = 1Z && c.why = 2Z then', 'absent = 1Z && (c.why = 2Z || c.why = 5Z) then'),
+  ('slopes_plain', 'if why l q = 2Z && number_at l 5Z = 1Z', 'if (why l q = 2Z || why l q = 5Z) && number_at l 5Z = 1Z')],
+ 'a half goes down in the good share': [
+  ('fish_spec', 'put (rounded 1_000_000Z (mean_of gaps good))', 'put (rounded 1Z (halved (mean_of gaps good)))'),
+  ('fish_spec', 'let[@def] put_fish', 'let[@def] halved (e : exact) : exact = { top = 2_000_000Z * e.top - 1Z; under = 2Z * e.under; lack = e.lack }\nlet[@def] put_fish'),
+  ('fish_plain', '1_000_000Z * marked_area m, used_area m)', '2_000_000Z * marked_area m - 1Z, 2Z * used_area m)'),
+  ('fish_laws', 'let (fish_put @ total)', 'let (half_put @ total) (gaps : t) (l : pair list) (m : {m : part list | are_parts l m}) (r : t option list) (items : {i : item list | is_written r i}) :\n    {u : unit | is_written (put (rounded 1Z (halved (mean_of gaps l))) r) (Figure (or_else (parts_reason gaps m) (no_answer_if (used_area m <= 0Z)), 2_000_000Z * marked_area m - 1Z, 2Z * used_area m) :: items)} =\n  parts_sum l m; parts_reasons gaps l m; let why = why_pairs gaps l in mean_of_def gaps l; answered_is why (0Z < y_sum l) (product_sum l) (y_sum l); no_answer_if_def (not (0Z < y_sum l)); no_answer_if_def (used_area m <= 0Z);\n  halved_def (mean_of gaps l); rounded_put 1Z (halved (mean_of gaps l)) (or_else why (no_answer_if (used_area m <= 0Z))) (2_000_000Z * marked_area m - 1Z) (2Z * used_area m) r items\nlet (fish_put @ total)'),
+  ('fish_laws', 'share_put gaps good m (put', 'half_put gaps good m (put')],
+ 'a half goes down in the mean shares of water': [
+  ('fish_spec', 'put (rounded 1_000_000Z x.rabi) (put (rounded 1_000_000Z x.zaid)', 'put (rounded 1Z (halved x.rabi)) (put (rounded 1Z (halved x.zaid))'),
+  ('fish_spec', 'let[@def] rec put_ponds', 'let[@def] halved (e : exact) : exact = { top = 2_000_000Z * e.top - 1Z; under = 2Z * e.under; lack = e.lack }\nlet[@def] rec put_ponds'),
+  ('fish_plain', '1_000_000Z * water_top l p 1Z, water_under l p 1Z)', '2_000_000Z * water_top l p 1Z - 1Z, 2Z * water_under l p 1Z)'),
+  ('fish_plain', '1_000_000Z * water_top l p 2Z, water_under l p 2Z)', '2_000_000Z * water_top l p 2Z - 1Z, 2Z * water_under l p 2Z)'),
+  ('fish_laws', 'rounded_put 1_000_000Z x.zaid (water_reason l p 2Z) (water_top l p 2Z) (water_under l p 2Z) r1 i1', 'halved_def x.zaid; rounded_put 1Z (halved x.zaid) (water_reason l p 2Z) (2_000_000Z * water_top l p 2Z - 1Z) (2Z * water_under l p 2Z) r1 i1'),
+  ('fish_laws', 'rounded_put 1_000_000Z x.rabi (water_reason l p 1Z) (water_top l p 1Z) (water_under l p 1Z) r2 i2', 'halved_def x.rabi; rounded_put 1Z (halved x.rabi) (water_reason l p 1Z) (2_000_000Z * water_top l p 1Z - 1Z) (2Z * water_under l p 1Z) r2 i2'),
+  ('fish_laws', 'put (rounded 1_000_000Z x.zaid) r1', 'put (rounded 1Z (halved x.zaid)) r1'),
+  ('fish_laws', '1_000_000Z * water_top l p 2Z, water_under l p 2Z) :: i1', '2_000_000Z * water_top l p 2Z - 1Z, 2Z * water_under l p 2Z) :: i1')],
+ 'a mean share of water is at most all': [
+  ('fish_spec', 'put (rounded 1_000_000Z x.rabi) (put (rounded 1_000_000Z x.zaid)', 'put (rounded 1Z (halved x.rabi)) (put (rounded 1Z (halved x.zaid))'),
+  ('fish_spec', 'let[@def] rec put_ponds', 'let[@def] halved (e : exact) : exact = { top = (if e.under < e.top then 1_000_000Z * e.under else 1_000_000Z * e.top); under = e.under; lack = e.lack }\nlet[@def] rec put_ponds'),
+  ('fish_plain', '1_000_000Z * water_top l p 1Z, water_under', '(if water_under l p 1Z < water_top l p 1Z then 1_000_000Z * water_under l p 1Z else 1_000_000Z * water_top l p 1Z), water_under'),
+  ('fish_plain', '1_000_000Z * water_top l p 2Z, water_under', '(if water_under l p 2Z < water_top l p 2Z then 1_000_000Z * water_under l p 2Z else 1_000_000Z * water_top l p 2Z), water_under'),
+  ('fish_laws', 'rounded_put 1_000_000Z x.zaid (water_reason l p 2Z) (water_top l p 2Z) (water_under l p 2Z) r1 i1', 'halved_def x.zaid; rounded_put 1Z (halved x.zaid) (water_reason l p 2Z) ((if water_under l p 2Z < water_top l p 2Z then 1_000_000Z * water_under l p 2Z else 1_000_000Z * water_top l p 2Z)) (water_under l p 2Z) r1 i1'),
+  ('fish_laws', 'rounded_put 1_000_000Z x.rabi (water_reason l p 1Z) (water_top l p 1Z) (water_under l p 1Z) r2 i2', 'halved_def x.rabi; rounded_put 1Z (halved x.rabi) (water_reason l p 1Z) ((if water_under l p 1Z < water_top l p 1Z then 1_000_000Z * water_under l p 1Z else 1_000_000Z * water_top l p 1Z)) (water_under l p 1Z) r2 i2'),
+  ('fish_laws', 'put (rounded 1_000_000Z x.zaid) r1', 'put (rounded 1Z (halved x.zaid)) r1'),
+  ('fish_laws', '1_000_000Z * water_top l p 2Z, water_under l p 2Z) :: i1', '(if water_under l p 2Z < water_top l p 2Z then 1_000_000Z * water_under l p 2Z else 1_000_000Z * water_top l p 2Z), water_under l p 2Z) :: i1')],
+ 'droughts are frequent with often 0 also when none is known': [
+  ('spells_spec', 'let frequent = judged q.unknown 5Z q.often 1Z count_ in', 'let frequent = (if q.often = 0Z then known 1Z else judged q.unknown 5Z q.often 1Z count_) in'),
+  ('spells_plain', '{ open_ = droughts_reason l p; met = number_at l 9Z <= marked_area (droughts l p) }', '{ open_ = (if number_at l 9Z = 0Z then 0Z else droughts_reason l p); met = number_at l 9Z = 0Z || number_at l 9Z <= marked_area (droughts l p) }'),
+  ('spells_laws', 'judged_is q.unknown 5Z q.often 1Z f c1;', 'is_state_of_def q.unknown c1 (known 1Z); is_true_def c1; flag_def true; over_def 0Z 1Z; (if q.often = 0Z then () else judged_is q.unknown 5Z q.often 1Z f c1);'),
+  ('spells_laws', 'let s1 = judged q.unknown 5Z q.often 1Z f in', 'let s1 = (if q.often = 0Z then known 1Z else judged q.unknown 5Z q.often 1Z f) in')],
+ 'spells are long with a limit of 0 also when none is known': [
+  ('spells_spec', 'let long = judged q.unknown 5Z q.spell 1Z spells_ in', 'let long = (if q.spell = 0Z then known 1Z else judged q.unknown 5Z q.spell 1Z spells_) in'),
+  ('spells_plain', '{ open_ = spells_reason l p; met = number_at l 10Z * spells_years l p <= spells_sum l p }', '{ open_ = (if number_at l 10Z = 0Z then 0Z else spells_reason l p); met = number_at l 10Z = 0Z || number_at l 10Z * spells_years l p <= spells_sum l p }'),
+  ('spells_laws', 'judged_is q.unknown 5Z q.spell 1Z g c2;', 'is_state_of_def q.unknown c2 (known 1Z); is_true_def c2; flag_def true; over_def 0Z 1Z; (if q.spell = 0Z then () else judged_is q.unknown 5Z q.spell 1Z g c2);'),
+  ('spells_laws', 'let s2 = judged q.unknown 5Z q.spell 1Z g in', 'let s2 = (if q.spell = 0Z then known 1Z else judged q.unknown 5Z q.spell 1Z g) in')],
+ 'the trend of the first ten years': [
+  ('fish_spec', 'crit (single whole) in', 'crit (single (first_cells 10Z whole)) in'),
+  ('fish_plain', 'y = -1Z; y_step = 0Z; n = number_at l 3Z }', 'y = -1Z; y_step = 0Z; n = (if 10Z < number_at l 3Z then 10Z else number_at l 3Z) }'),
+  ('fish_laws', '(* {1 Years without water} *)\n', '(* {1 Years without water} *)\nlet rec (first_column @ total) (l : word list) (p : t) (step : t) (n : {n : t | 0Z <= n}) (m : {m : t | 0Z <= m}) (c : {c : cell list | in_column l p step n c}) : {u : unit | in_column l p step (if m < n then m else n) (first_cells m c)} =\n  in_column_def l p step n c; first_cells_def m c; in_column_def l p step (if m < n then m else n) (first_cells m c);\n  match c with [] -> () | _ :: more -> if m = 0Z then () else first_column l (p + step) step (n - 1Z) (m - 1Z) more\n[@@decreases n]\nlet rec (first_fit @ total) (low : t) (high : t) (m : {m : t | 0Z <= m}) (c : {c : cell list | are_cells low high c}) : {u : unit | are_cells low high (first_cells m c)} =\n  are_cells_def low high c; first_cells_def m c; are_cells_def low high (first_cells m c); match c with [] -> () | _ :: more -> if m = 0Z then () else first_fit low high (m - 1Z) more\n'),
+  ('fish_laws', 'x_at_def r 1Z; single_is l r 1Z w; turns_is l r 1Z gaps crit (single w);', 'x_at_def r 1Z; first_column l (p + 6Z) 6Z (number_at l 3Z) 10Z w; let w10 = first_cells 10Z w in single_is l r 1Z w10; turns_is l r 1Z gaps crit (single w10);'),
+  ('fish_laws', 'let g = trend_of 1Z gaps crit (single w) in', 'let g = trend_of 1Z gaps crit (single w10) in'),
+  ('fish_laws', 'let (pond_is @ total) (l : word list)', 'let (pond_is @ total) (l : {l : word list | 0Z <= number_at l 3Z})')],
+ 'a watershed with the area 0 is used without its share': [
+  ('slopes_spec', 'let[@def] rec put_means', 'let[@def] rec no_land (l : cell list) (areas : cell list) : cell list =\n  match l, areas with x :: l, y :: areas -> (if y.why = 0Z && num y = 0Z then known 0Z else x) :: no_land l areas | _ -> []\nlet[@def] rec put_means'),
+  ('slopes_spec', '(mean_of gaps (beside shares areas))', '(mean_of gaps (beside (no_land shares areas) areas))'),
+  ('slopes_spec', '(used_pairs (beside shares areas))', '(used_pairs (beside (no_land shares areas) areas))'),
+  ('slopes_plain', 'or_else (use_gap l p side k) (why l p)', 'if why l p = 0Z && number_at l p = 0Z then 0Z else or_else (use_gap l p side k) (why l p)'),
+  ('slopes_laws', '{u : unit | let e = beside c areas in used_pairs e =', '{u : unit | let e = beside (no_land c areas) areas in used_pairs e ='),
+  ('slopes_laws', 'let e = beside c areas in beside_def c areas; are_uses_def', 'let c0 = no_land c areas in let e = beside c0 areas in no_land_def c areas; beside_def c0 areas; are_uses_def'),
+  ('slopes_laws', 'let h = { x; y } in gap_of_def h;', 'let h = { x = (if y.why = 0Z && num y = 0Z then known 0Z else x); y } in gap_of_def h; known_def 0Z; num_def (known 0Z);'),
+  ('slopes_laws', '(mean_of (number_at l 4Z) (beside c areas))', '(mean_of (number_at l 4Z) (beside (no_land c areas) areas))'),
+  ('slopes_laws', 'let e = beside c areas in is_use_def', 'let e = beside (no_land c areas) areas in is_use_def'),
+  ('slopes_laws', '(Some (used_pairs (beside c areas)) :: r)', '(Some (used_pairs (beside (no_land c areas) areas)) :: r)')],
+ 'a watershed with the area 0 is used without its flag': [
+  ('fish_spec', 'let good = beside (flags l) areas in', 'let good = beside (no_land (flags l) areas) areas in'),
+  ('fish_spec', 'let[@def] put_fish', 'let[@def] rec no_land (l : cell list) (areas : cell list) : cell list =\n  match l, areas with x :: l, y :: areas -> (if y.why = 0Z && num y = 0Z && x.why <> 0Z then known 0Z else x) :: no_land l areas | _ -> []\nlet[@def] put_fish'),
+  ('fish_plain', '{ lack_ = or_else (fish_reason l p) (why l p); marked = is_good l p;', '{ lack_ = (if why l p = 0Z && number_at l p = 0Z then 0Z else or_else (fish_reason l p) (why l p)); marked = is_good l p;'),
+  ('fish_laws', 'are_parts (beside (flags s) areas) (good_parts', 'are_parts (beside (no_land (flags s) areas) areas) (good_parts'),
+  ('fish_laws', 'let b = flags s in flags_def s; beside_def b areas; are_ponds_def', 'let b0 = flags s in let b = no_land b0 areas in flags_def s; no_land_def b0 areas; beside_def b areas; are_ponds_def'),
+  ('fish_laws', 'part_is (fish_reason l p) (is_good l p) y (number_at l p); goods_are', 'part_is (fish_reason l p) (is_good l p) y (number_at l p); over_def (fish_reason l p) (flag (is_good l p)); missing_def (fish_reason l p); known_def (flag (is_good l p)); known_def 0Z; num_def (known 0Z);\n    is_good_def l p; fish_reason_def l p; is_true_def (is_much l p 1Z); is_true_def (is_much l p 2Z); is_true_def (is_steady l p); or_else_def (is_much l p 2Z).open_ (is_steady l p).open_; or_else_def (is_much l p 1Z).open_ (or_else (is_much l p 2Z).open_ (is_steady l p).open_); let z = { x = known 0Z; y } in let zp = { lack_ = 0Z; marked = is_good l p; area = number_at l p } in is_part_def z zp; gap_of_def z; is_part_def { x = x.good; y } zp; gap_of_def { x = x.good; y }; num_def x.good; flag_def (is_good l p); or_else_def (fish_reason l p) y.why; goods_are'),
+  ('fish_laws', 'let good = beside (flags s) areas in let m', 'let good = beside (no_land (flags s) areas) areas in let m')],
+ 'with 0 weeks a year with unknown weeks counts': [
+  ('steps_spec', ': cell = over c.why (one_if', ': cell = if limit = 0Z && above <> 1Z then known 1Z else over c.why (one_if'),
+  ('spells_plain', 'if above = 1Z then 1Z <= spare else 0Z <= spare', '(number_at l 6Z = 0Z && above <> 1Z) || (if above = 1Z then 1Z <= spare else 0Z <= spare)'),
+  ('spells_plain', '{ lack_ = weeks_gap l q; marked', '{ lack_ = (if number_at l 6Z = 0Z && number_at l 7Z <> 1Z then 0Z else weeks_gap l q); marked'),
+  ('spells_plain', '(or_else (weeks_gap l (year_place p j)) (why l p))', '(or_else (if number_at l 6Z = 0Z && number_at l 8Z <> 1Z then 0Z else weeks_gap l (year_place p j)) (why l p))'),
+  ('spells_laws', 'x === over (weeks_gap l q) (flag (is_drought l q above)) && x.why = weeks_gap l q}', 'x === over (if number_at l 6Z = 0Z && above <> 1Z then 0Z else weeks_gap l q) (flag (is_drought l q above)) && x.why = (if number_at l 6Z = 0Z && above <> 1Z then 0Z else weeks_gap l q)}'),
+  ('spells_laws', 'let f = flag (is_drought l q above) in over_def g f; known_def f', 'let f = flag (is_drought l q above) in over_def g f; known_def f; over_def 0Z f; known_def 1Z'),
+  ('spells_laws', 'part_is (weeks_gap l q) (is_drought l q above) (known 1Z) 1Z; or_else_def (weeks_gap l q) 0Z', 'let g = (if number_at l 6Z = 0Z && above <> 1Z then 0Z else weeks_gap l q) in part_is g (is_drought l q above) (known 1Z) 1Z; or_else_def g 0Z'),
+  ('spells_laws', 'let g = weeks_gap l q in let m = is_drought', 'let g = (if number_at l 6Z = 0Z && above <> 1Z then 0Z else weeks_gap l q) in let m = is_drought')],
+ 'the mean shares of the first ten years': [
+  ('fish_spec', '(beside rabi whole)', '(beside (first_cells 10Z rabi) (first_cells 10Z whole))'),
+  ('fish_spec', '(beside zaid whole)', '(beside (first_cells 10Z zaid) (first_cells 10Z whole))'),
+  ('fish_plain', 'y = p + 6Z; y_step = 6Z; n = number_at l 3Z }', 'y = p + 6Z; y_step = 6Z; n = (if 10Z < number_at l 3Z then 10Z else number_at l 3Z) }'),
+  ('fish_laws', '(* {1 Years without water} *)\n', '(* {1 Years without water} *)\nlet rec (first_column @ total) (l : word list) (p : t) (step : t) (n : {n : t | 0Z <= n}) (m : {m : t | 0Z <= m}) (c : {c : cell list | in_column l p step n c}) : {u : unit | in_column l p step (if m < n then m else n) (first_cells m c)} =\n  in_column_def l p step n c; first_cells_def m c; in_column_def l p step (if m < n then m else n) (first_cells m c);\n  match c with [] -> () | _ :: more -> if m = 0Z then () else first_column l (p + step) step (n - 1Z) (m - 1Z) more\n[@@decreases n]\nlet rec (first_fit @ total) (low : t) (high : t) (m : {m : t | 0Z <= m}) (c : {c : cell list | are_cells low high c}) : {u : unit | are_cells low high (first_cells m c)} =\n  are_cells_def low high c; first_cells_def m c; are_cells_def low high (first_cells m c); match c with [] -> () | _ :: more -> if m = 0Z then () else first_fit low high (m - 1Z) more\n'),
+  ('fish_laws', '{c : cell list | in_column l (p + 2Z * season) 6Z (number_at l 3Z) c}) (b : {c : cell list | in_column l (p + 6Z) 6Z (number_at l 3Z) c &&', '{c : cell list | in_column l (p + 2Z * season) 6Z (if 10Z < number_at l 3Z then 10Z else number_at l 3Z) c}) (b : {c : cell list | in_column l (p + 6Z) 6Z (if 10Z < number_at l 3Z then 10Z else number_at l 3Z) c &&'),
+  ('fish_laws', 'water_is l p 1Z a w; water_is l p 2Z b w;', 'let y = number_at l 3Z in first_column l (p + 2Z) 6Z y 10Z a; first_column l (p + 4Z) 6Z y 10Z b; first_column l (p + 6Z) 6Z y 10Z w; first_fit 0Z 100_000_000_000_000Z 10Z w; let a10 = first_cells 10Z a in let b10 = first_cells 10Z b in let w10 = first_cells 10Z w in water_is l p 1Z a10 w10; water_is l p 2Z b10 w10;'),
+  ('fish_laws', '(with_dry dry (beside a w))', '(with_dry dry (beside a10 w10))'),
+  ('fish_laws', '(with_dry dry (beside b w))', '(with_dry dry (beside b10 w10))'),
+  ('fish_laws', 'let (pond_is @ total) (l : word list)', 'let (pond_is @ total) (l : {l : word list | 0Z <= number_at l 3Z})')],
+}
 MODEL = {'a half goes down': ('* scale + 1) // 2', '* scale) // 2'), 'the trees are farmland': ('r[1 + side][k] if k < 3', 'r[1 + side][k] if k < 2'), 'single for the slopes too': ('(farm(s, 0), farm(p, single))', '(farm(s, single), farm(p, single))'), 'the reason of the area first': ('lost = next((why(e) for e in entries', 'lost = next((why(e[::-1]) for e in entries'),
  'edge for the years': ('enough(later)', 'enough(edge)'), 'two signs for a year': ('if not (among and r[3] == (0, 0))', 'if not (among and r[2] == (0, 0))'), 'the mean spell over all years': ('(k, 0)))', '(len(dry), 0)))'), 'dry years are out': ('if y or dry]', 'if y]'), 'at least the limit': ('test(z, lambda v: v > F(c, d))', 'test(z, lambda v: v >= F(c, d))'), 'the points change places': ('(34, 33, 33)', '(33, 34, 33)'), 'four years are enough': ('if k < 5: return None', 'if k < 4: return None')}
 D = 'native/report_chains/'; W = 'native/watershed_texts/'; EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'breaks.py')}
@@ -108,6 +194,7 @@ BUILD = {**EMPTY, 'the shared marks.py is empty': (W + 'marks.py', None, 'marks.
  'the law of one answer says less': (D + 'rule_laws.ml', ('let (one_answer @ total)', 'let (one_answer_ @ total)'), 'rror'), 'a word is hidden': (D + 'spells_plain.ml', '\nlet[@def] is_out (l : word list) (p : t) : bool = false\n', 'is_out'), 'a word without an equation': (D + 'fish_plain.ml', '\nlet[@def] extra (b : bool) : bool = b\n', 'extra'), 'an equation is another one': (D + 'build.sh', ('Fish_plain.fish_size l === (', 'Fish_plain.fish_size l === (0Z + '), 'fish_size'),
  'a module in a file': (D + 'fish_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a class of OCaml': (D + 'fish_laws.ml', '\nclass x = object end\n', 'holds a module'), 'a file of the steps is changed': (W + 'rows_spec.ml', '\n', 'a file of another folder has changed'), 'a law of the steps is changed': (W + 'marked_laws.ml', '\n', 'a file of another folder has changed'), 'the words of the steps are taken out': (W + 'build.sh', ("\ncat > build/watershed_texts/words.ml <<'END'", "\ncat > build/watershed_texts/other.ml <<'END'"), 'quation'),
  'order.txt is shorter': (D + 'order.txt', ('rule_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+ 'a law for a reader says less': (D + 'figure_laws.ml', ('lies a 1Z 0Z 1_000_000Z && lies a 3Z 0Z (known_land', 'lies a 1Z 0Z 1_000_001Z && lies a 3Z 0Z (known_land'), 'could not be proved'), 'a function without its kind': (D + 'glue.txt', ('new steps_spec read_as ', 'new steps_spec '), 'not listed: steps_spec read_as'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
 def altered(name, changes):
@@ -149,12 +236,12 @@ def proof(kind, name, changes):
     finally: shutil.rmtree(dir)
 def link(dir): return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'report_chains'], cwd=dir, capture_output=True, text=True)
 def alike(kind, name, changes):
-    dir = folder(kind, name); r = compiled(dir, copied(dir, altered(name, changes)))
+    dir = folder(kind, name); r = compiled(dir, [x for x in copied(dir, altered(name, changes)) if x not in READER])
     try:
         if r: return None if gave_up(r) else False, f'Vox rejects it, {r[0]} line {r[1]}: {r[2][:120]}'
         shutil.copy2(built / 'words.ml', dir); r = compiled(dir, ['words'])
         if gave_up(r) or not r: return None if r else False, f'words.ml: {r}'
-        found, what = written(dir); return found and any(p in r[2] for p in PROOF), f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; {what}'
+        found, what = written(dir); shutil.copy2(built / 'figure_laws.ml', dir); more = compiled(dir, READER); return found and any(p in r[2] for p in PROOF), f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ' + (f'{more[0]} line {more[1]} too; ' if more else '') + what
     finally: shutil.rmtree(dir)
 def modelled(kind, name, change):
     dir = folder(kind, name); shutil.copy2(here / 'examples.py', dir); text = (here / 'model.py').read_text()

@@ -250,6 +250,71 @@ def limits():
     for c, k in ((0, 0), (1, 0), (485_999_999, 0), (486_000_000, 1), (10 ** 9 - 1, 1), (10 ** 9, 1)): pond(f'five falling values, crit {c}', down, X * k, k, [(67 + 33 * k, k)], 1, [(X, X, k - 1)], g=g, crit=c)
     pond('no step up more than down, crit 0', [[1, *[[5, 5, x] for x in (9, 8, 7, 8, 9)]]], X, 1, [(100, 1)], 1, [(615_079, 615_079, 0)], g=g, crit=0)
 
+# {1 What goes from step to step}
+def between():
+    """What goes from step to step, where a wrong step has looked right: reasons, areas of 0, limits of 0, halves, shares above all, and more than ten years. Worked out by hand."""
+    g = 'between the steps'; X = 10 ** 6; Z = [0] * 14
+    land('no answer is no missing line', [[1, NONE] + [0] * 5 + [NONE] + [0] * 7], [NONE, 0, 0, NONE], [0] * 4, [0, 1, 1, 0] + [1] * 4, [NONE, 0], g=g)
+    land('area 0 and an unknown share, strict', [[0, BLANK] + Z[1:], [1] + Z], [BLANK, 0, 0, 0], [0] * 4, [1] + [2] * 7, [0] * 4, gaps=0, g=g); land('the same, skip', [[0, BLANK] + Z[1:], [1] + Z], [0] * 4, [0] * 4, [1] + [2] * 7, [0] * 4, g=g)
+    land('a half goes up, 1 / 2', [[1, 1] + Z[1:], [1] + Z], [1, 0, 0, 0], [0] * 4, [2] * 8, [0] * 4, g=g)
+    lost = (0, 0, BLANK, N(0), 1, 1); no = [[3, [BLANK, 0, 1]]]
+    dry('unknown weeks are no count of at least 0', no, 0, 0, [NONE], [0], [lost], g=g, often=0); dry('the same, open', [[3, [BLANK, 0, 9]]], BLANK, BLANK, [BLANK], [0], [(BLANK, 1, BLANK, N(0), 9, 1)], g=g, often=0, unknown=0)
+    dry('unknown weeks are not at least 0', no, 0, 0, [NONE], [0], [lost], g=g, weeks=0, often=1); dry('the same, all', no, 0, 0, [BLANK], [0], [lost], g=g, weeks=0, often=1, among=0)
+    dry('unknown spells are no mean of at least 0', [[3, [0, 0, BLANK]]], 0, 0, [NONE], [0], [(0, 0, 0, N(1), BLANK, BLANK)], g=g, often=1, spell=0)
+    dry('area 0 and an unknown pattern, strict', [[0, [9, 0, BLANK]], [1, [9, 0, 9]]], BLANK, BLANK, [X], [2], [(BLANK, 1, 1, N(1), BLANK, BLANK), (1, 1, 1, N(1), 9, 1)], g=g, gaps=0, unknown=0, often=1)
+    a, b = (310_000, 310_000, 0), (300_000, 310_000, 0)
+    pond('the good share is a half, 1 of 2,000,000', [[1, *A], [1_999_999, *B]], 1, 1, [(100, 1), (66, 0)], 2, [a, b], g=g); pond('mean shares with a half, 1 / 128 and 3 / 128', [[1] + [[1, 3, 128]] * 5], 0, 0, [(33, 0)], 1, [(7_813, 23_438, 0)], g=g)
+    pond('more in the seasons than in the year', [[1] + [[3, 5, 2]] * 5], X, 1, [(100, 1)], 1, [(1_500_000, 2_500_000, 0)], g=g)
+    blind = [[BLANK, 31, 100]] * 5
+    for gaps, s in ((1, (X, 1)), (0, (BLANK, BLANK))): pond(f'area 0 and an unknown flag, gaps {gaps}', [[0, *blind], [1, *A]], *s, [(BLANK, BLANK), (100, 1)], 1, [(BLANK, 310_000, 0), a], g=g, gaps=gaps)
+    dead, full = [[0, 0, 100]] * 10, [[100, 100, 100]] * 2; w = [(100, 1)], 1, [(166_667, 166_667, 0)]
+    pond('two good years behind ten', [[1, *dead, *full]], X, 1, *w, g=g, c=10); pond('two good years in front of ten', [[1, *full, *dead]], X, 1, *w, g=g, c=10)
+    late = [[31, 31, BLANK]] * 7 + [[31, 31, 100]] * 5; pond('a trend of the last five of twelve years', [[1, *late]], X, 1, [(100, 1)], 1, [a], g=g); pond('a trend of the first five of twelve years', [[1, *late[::-1]]], X, 1, [(100, 1)], 1, [a], g=g)
+    pond('a hundred falling years', [[1] + [[0, 0, v] for v in range(100, 0, -1)]], 0, 0, [(0, 0)], 1, [(0, 0, -1)], g=g)
+# Each cell missing alone and each two together once more: strict and with skip, with limits of 0, with an area of 0, and one alone in twelve years. All watersheds
+# and years are the same, so what is left out changes no share, and what a figure has to be is said by what is used.
+def first(l, gone): return next((gone[x] for x in l if x in gone), 0)
+def after(units, gaps, gone):
+    """[units] are lists of cells that are used or left out together: why the figure is missing, or 0, and which are used."""
+    whys = [first(u, gone) for u in units]; used = [i for i, w in enumerate(whys) if not w]; return (0 if used and gaps else next((w for w in whys if w), 0)), used
+def by_area(why, used, areas, share): return (None, why) if why else (None, 5) if not sum(areas[i] for i in used) else share
+def missing(n, all_pairs):
+    for i, j in itertools.combinations_with_replacement(range(n), 2):
+        if i == j or all_pairs:
+            for a, b in ((4, 1), (1, 4)): yield {i: a, j: b} if i != j else {i: a}, f'{i} and {j} missing with {a} and {b}'
+AREAS = ((3, 3), (0, 3), (3, 0))
+def alike():
+    g = 'named cells, all alike'; X = 10 ** 6; W = (0, 1); cut = lambda c, gone: [(None, gone[i]) if i in gone else v for i, v in enumerate(c)]
+    for areas, gaps, single in itertools.product(AREAS, W, W):
+        for gone, name in missing(30, True):
+            c = cut([v for a in areas for v in [a] + [7] * 14], gone); crops = lambda s, side: [15 * s + 4 + 7 * side + i for i in range(4) if not (single and side and i == 1)]; means, ks = [], []
+            for side, k in itertools.product(W, range(4)):
+                w, used = after([([15 * s + 1 + 7 * side + k] if k < 3 else crops(s, side)) + [15 * s] for s in W], gaps, gone); means.append(by_area(w, used, areas, 7 if k < 3 else 7 * len(crops(0, side)))); ks.append(len(used))
+            land(f'section 2, areas {areas}, gaps {gaps}, single {single}, {name}', [c[:15], c[15:]], means[:4], means[4:], ks, [(None, first(crops(s, side), gone)) if first(crops(s, side), gone) else 7 * len(crops(s, side)) for s in W for side in W], gaps=gaps, absent=0, single=single, g=g)
+    for (areas, gaps, among), (weeks, often, spell), n in itertools.product(itertools.product(AREAS, W, W), ((5, 2, 4), (0, 0, 0)), (2, 12)):
+        size = 1 + 3 * n
+        for gone, name in missing(2 * size, n == 2):
+            c = cut([v for a in areas for v in [a] + [5, 0, 4] * n], gone); pair = lambda s, j: [size * s + 3 * j + 1, size * s + 3 * j + 2]; signs, twos, ones = [], [], []
+            for s in W:
+                w, k = after([pair(s, j) for j in range(n)], gaps, gone); v, m = after([[size * s + 3 * j + 3] for j in range(n)], gaps, gone); rare = not w and len(k) < often  # two droughts are frequent, and one is not
+                two = 0 if rare else (None, w or v) if w or v else 1; one = 1 if not v or not (w or rare) else (None, w or v)
+                twos.append(two); ones.append(one); signs.append((two, one, (None, w) if w else len(k), N(len(k)), (None, v) if v else 4 * len(m), (None, v) if v else len(m)))
+            whys = [t[1] if isinstance(t, tuple) else first([size * s], gone) for s, t in enumerate(twos)]; used = [s for s in W if not whys[s]]; w = 0 if used and gaps else next((x for x in whys if x), 0)
+            area = sum(areas[s] * twos[s] for s in used); years, ks = [], []
+            for j in range(n):
+                whys = [(among and isinstance(ones[s], tuple) and ones[s][1]) or first(pair(s, j) + [size * s], gone) for s in W]; u = [s for s in W if not whys[s]]; years.append(by_area(0 if u and gaps else next((x for x in whys if x), 0), u, areas, X)); ks.append(len(u))
+            dry(f'section 3, areas {areas}, gaps {gaps}, among {among}, limits {weeks} {often} {spell}, {n} years, {name}', [[c[size * s], *[c[size * s + 3 * j + 1:size * s + 3 * j + 4] for j in range(n)]] for s in W], (None, w) if w else area, by_area(w, used, areas, X * area // (sum(areas[s] for s in used) or 1)),
+                years, ks, signs, gaps=gaps, unknown=0, weeks=weeks, often=often, spell=spell, among=among, g=g)
+    for (areas, gaps), (c_, crit, whole), n in itertools.product(itertools.product(AREAS, W), ((30, CRIT, 100), (0, 0, 100)), (5, 12)):
+        size = 1 + 3 * n
+        for gone, name in missing(2 * size, n == 5):
+            c = cut([v for a in areas for v in [a] + [40, 50, whole] * n], gone); waters, scores = [], []
+            for s in W:
+                at = lambda i: [size * s + 3 * j + i for j in range(n)]; seasons = [after([[x, y] for x, y in zip(at(i), at(3))], gaps, gone)[0] for i in (1, 2)]; t, used = after([[x] for x in at(3)], gaps, gone); t = t or (5 if len(used) < 5 else 0); w = seasons[0] or seasons[1] or t
+                waters.append(tuple((None, y) if y else v for y, v in zip((*seasons, t), (X * 2 // 5, X // 2, 0)))); scores.append((None, w) if w else 100)
+            whys = [v[1] if isinstance(v, tuple) else first([size * s], gone) for s, v in enumerate(scores)]; used = [s for s in W if not whys[s]]; w = 0 if used and gaps else next((x for x in whys if x), 0)
+            pond(f'section 4, areas {areas}, gaps {gaps}, c {c_}, {n} years, {name}', [[c[size * s], *[c[size * s + 3 * j + 1:size * s + 3 * j + 4] for j in range(n)]] for s in W], by_area(w, used, areas, X), (None, w) if w else sum(areas[s] for s in used), [(v, v if isinstance(v, tuple) else 1) for v in scores], len(used), waters, gaps=gaps, crit=crit, c=c_, g=g)
+
 # {1 By chance}
 def chance(n, seed):
     r = random.Random(seed); few = lambda *l: r.choice(l)
@@ -271,7 +336,7 @@ def run(program, lines):
     with tempfile.TemporaryDirectory(prefix='chains-', dir=os.environ.get('TMPDIR')) as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for l in lines)); r = subprocess.run([program, i, o], capture_output=True, text=True)
         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
-def written(): rule_2(); rule_3(); rule_4(); more_2(); more_3(); more_4(); limits(); outer()
+def written(): rule_2(); rule_3(); rule_4(); more_2(); more_3(); more_4(); limits(); outer(); between(); alike()
 def every(n=20_000, seed=1): written(); named(); refusals(); chance(n, seed)
 if __name__ == '__main__':
     written() if sys.argv[2:] == ['written'] else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}

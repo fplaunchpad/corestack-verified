@@ -43,7 +43,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec watershed_texts/latest_spec watershed_texts/pattern_spec watershed_texts/rows_spec watershed_texts/grid_spec watershed_texts/marked_spec steps_spec slopes_spec spells_spec fish_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/text_laws watershed_texts/plain watershed_texts/place_laws watershed_texts/rows_plain watershed_texts/rows_laws watershed_texts/grid_plain watershed_texts/grid_laws watershed_texts/marked_plain watershed_texts/marked_laws steps_laws slopes_plain slopes_laws spells_plain spells_laws fish_plain fish_laws rule_plain rule_laws watershed_texts/whole_laws watershed_texts/same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec watershed_texts/latest_spec watershed_texts/pattern_spec watershed_texts/rows_spec watershed_texts/grid_spec watershed_texts/marked_spec steps_spec slopes_spec spells_spec fish_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/text_laws watershed_texts/plain watershed_texts/place_laws watershed_texts/rows_plain watershed_texts/rows_laws watershed_texts/grid_plain watershed_texts/grid_laws watershed_texts/marked_plain watershed_texts/marked_laws steps_laws slopes_plain slopes_laws spells_plain spells_laws fish_plain fish_laws rule_plain rule_laws figure_plain figure_laws watershed_texts/whole_laws watershed_texts/same_laws"
 [ "$(tr '\n' ' ' < report_chains/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here,
 # and is held in the same way. marks.py is that of native/watershed_texts.
@@ -51,10 +51,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
 cf99ec6de32abbf795a96b2350392f71c6e306418ea2581eae6ec883030bb4b4 report_chains/model.py
-595b201e126ee81d3ce5c7fe78ab8743f288ca0ff774a8e122fd54f0e035ed99 report_chains/examples.py
+f63c84ff16b56125f2e1dbe354a3b15d62ff558fded544a49cc6ba3ba2983957 report_chains/examples.py
 57a0fe1966c9d6ede2e4218e7042dda95baa196c670b706faec00f30c7b59561 report_chains/effects.py
 846596fb0cae9613218ba0ea6aae828ddbc22c0771ef35a0bdb634254662e994 report_chains/runner_test.py
-32595c057d03782911a519bac3028ab5b32de39015ded0a53f3da33339483273 report_chains/breaks.py
+5bcf1456b36e2657d9fd36f5ace79ab868d3f4a9a5d87c4d5438232d41c38f97 report_chains/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=046be54e8f9836f2dbc9ea41dc7cd867bc694793e537badc0aeaffbc14f1fc77
@@ -66,7 +66,7 @@ compiled=$(echo '^native/report_chains/'; grep -E '^(zones|watershed_texts)/' re
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / report_chains/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
+known=$(for m in $(grep -v / report_chains/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples glue model runner_test; do echo $m.py; done; echo build.sh; echo glue.txt; echo order.txt; echo README.md; echo __pycache__)
 strange=$(ls -A report_chains | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 for f in report_chains watershed_texts zones areas trusted.py watershed_texts/marks.py watershed_texts/build.sh $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#report_chains/#' report_chains/order.txt) report_chains/run.ml report_chains/{model,examples,effects,runner_test,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
@@ -119,7 +119,8 @@ arrays=$(for m in $(grep '^vox/' report_chains/order.txt); do cat $vox/verificat
 rm -rf "$out"; mkdir -p "$out"
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every input the lines that the program
 # gives, one after the other until there is none, are those of the definition; each is right by the second statement for the line of the input
-# in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. Each name is in full, so that nothing in the other files can stand for something else here.
+# in its place; no other lines are; and the input can be cut into lines, and a line into words, in this way only. Then the laws that a reader of the
+# figures expects. Each name is in full, so that nothing in the other files can stand for something else here.
 cat > build/report_chains/contract.ml <<'END'
 (* The types of the statements below. Each value of them is one of these, and each can be made of any parts: a text is a list of whole numbers of the machine, an
    input is a string of the machine, a word is a number, the mark or neither, and a place is a number. *)
@@ -149,6 +150,25 @@ let (no_other_words @ total) (t : Text_spec.text) (a : {a : Text_spec.text list 
 (* The same without any text: the values of the answer are right for the words of a line, and no others are. *)
 let (right_values @ total) (l : Word_spec.word list) : {u : unit | Rule_plain.right l (Question_spec.reply l)} = Rule_laws.reply_is_right l
 let (no_other_values @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | Rule_plain.right l a}) (b : {b : Bigint.t option list | Rule_plain.right l b}) : {u : unit | a === b} = Rule_laws.one_answer l a b
+(* What a reader takes for granted of the final figures: [l] is any line and [a] any right answer to it that begins with 0, so that it has figures. *)
+let[@def transparent] shown (section : Bigint.t) (l : Word_spec.word list) (a : Bigint.t option list) : bool = Plain.number_at l 0Z = section && Rule_plain.right l a && Plain.gives a 0Z 0Z
+(* 320: the good share is at most all of the land, and the good area at most the sum of the known areas. *)
+let (good_share @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 4Z l a}) :
+    {u : unit | Figure_plain.lies a 1Z 0Z 1_000_000Z && Figure_plain.lies a 3Z 0Z (Figure_plain.known_land l 10Z (Fish_plain.fish_size l) (Plain.number_at l 2Z))} = Figure_laws.fish_figures l a
+(* The flag of a watershed is 1 exactly when its score is 100, and both are missing together. *)
+let (good_flag @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 4Z l a}) (i : {i : Bigint.t | Bigint.( <= ) 0Z i && Bigint.( < ) i (Plain.number_at l 2Z)}) :
+    {u : unit | Figure_plain.marks_it a (Bigint.( + ) 5Z (Bigint.( * ) 4Z i)) 100Z (Bigint.( + ) 7Z (Bigint.( * ) 4Z i))} = Figure_laws.flag_by_score l a i
+(* 317: the matched area is at most the sum of the known areas, and its share at most all of the land; so is the share of each year [j]. *)
+let (matched_share @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 3Z l a}) :
+    {u : unit | Figure_plain.lies a 1Z 0Z (Figure_plain.known_land l 12Z (Spells_plain.spells_size l) (Plain.number_at l 2Z)) && Figure_plain.lies a 3Z 0Z 1_000_000Z} = Figure_laws.matched_lies l a
+let (year_share @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 3Z l a}) (j : {j : Bigint.t | Bigint.( <= ) 1Z j && Bigint.( <= ) j (Plain.number_at l 3Z)}) :
+    {u : unit | Figure_plain.lies a (Bigint.( + ) 3Z (Bigint.( * ) 2Z j)) 0Z 1_000_000Z} = Figure_laws.year_lies l a j
+(* A watershed that has both signs has one. *)
+let (both_and_one @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 3Z l a}) (i : {i : Bigint.t | Bigint.( <= ) 0Z i && Bigint.( < ) i (Plain.number_at l 2Z)}) :
+    {u : unit | let o = Bigint.( + ) (Bigint.( + ) 5Z (Bigint.( * ) 3Z (Plain.number_at l 3Z))) (Bigint.( * ) 11Z i) in Figure_plain.brings a o (Bigint.( + ) o 2Z)} = Figure_laws.both_is_one l a i
+(* 299: when the shares that a mean uses lie between two whole numbers, so does the mean; so between the smallest and the largest. *)
+let (mean_between @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 2Z l a}) (side : {s : Bigint.t | s = 0Z || s = 1Z}) (k : {k : Bigint.t | Bigint.( <= ) 1Z k && Bigint.( <= ) k 4Z}) (low : Bigint.t)
+    (high : {h : Bigint.t | Figure_plain.shares_lie l side k 7Z (Plain.number_at l 2Z) low h}) : {u : unit | Figure_plain.lies a (Bigint.( - ) (Bigint.( + ) (Bigint.( * ) 8Z side) (Bigint.( * ) 2Z k)) 1Z) low high} = Figure_laws.mean_lies l a side k low high
 END
 # The equations of the words of plain.ml, rows_plain.ml, grid_plain.ml and marked_plain.ml, and those for the characters, are taken from the build.sh of
 # native/watershed_texts. Whatever stands there, each has to hold, and marks.py looks that no word is without one.
@@ -249,6 +269,11 @@ let (right_in_is @ total) (section : t) (entry : t) (l : Word_spec.word list) (a
       else if section = 4Z && entry = 320Z then Plain.settled (Grid_plain.grid_question l 10Z 1Z 3Z) (Fish_plain.fish_argument l) (Grid_plain.yearly_size l) (Fish_plain.fish_range l) (Fish_plain.fish_says l a) a
       else Plain.alone a 2Z)} = Rule_plain.right_in_def section entry l a
 let (right_is @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (if Plain.is_number l 0Z && Plain.is_number l 1Z then Rule_plain.right_in (Plain.number_at l 0Z) (Plain.number_at l 1Z) l a else Plain.alone a 2Z)} = Rule_plain.right_def l a
+let (lies_is @ total) (a : t option list) (o : t) (low : t) (high : t) : {ok : unit | Figure_plain.lies a o low high === (match Plain.out a o with Some v -> low <= v && v <= high | None -> true)} = Figure_plain.lies_def a o low high
+let (brings_is @ total) (a : t option list) (o : t) (q : t) : {ok : unit | Figure_plain.brings a o q === (match Plain.out a o with Some v -> if v = 1Z then Plain.gives a q 1Z else true | None -> true)} = Figure_plain.brings_def a o q
+let (marks_it_is @ total) (a : t option list) (o : t) (v : t) (q : t) : {ok : unit | Figure_plain.marks_it a o v q === (match Plain.out a o, Plain.out a q with Some s, Some g -> (if s = v then g = 1Z else g = 0Z) | None, None -> true | _ -> false)} = Figure_plain.marks_it_def a o v q
+let (known_land_is @ total) (l : Word_spec.word list) (p : t) (size : t) (n : t) : {ok : unit | Figure_plain.known_land l p size n === (if n <= 0Z then 0Z else Figure_plain.known_land l (p + size) size (n - 1Z) + (if Plain.why l p = 0Z then Plain.number_at l p else 0Z))} = Figure_plain.known_land_def l p size n
+let (shares_lie_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) (n : t) (low : t) (high : t) : {ok : unit | Figure_plain.shares_lie l side k p n low high === (n <= 0Z || ((Slopes_plain.use_lack l p side k <> 0Z || (low <= Slopes_plain.use_share l p side k && Slopes_plain.use_share l p side k <= high)) && Figure_plain.shares_lie l side k (p + 30Z) (n - 1Z) low high))} = Figure_plain.shares_lie_def l side k p n low high
 END
 # A law for inputs that do not exist says nothing. Here are inputs of any size for each condition that a law above has.
 cat > build/report_chains/premises.ml <<'END'
@@ -273,7 +298,9 @@ done
 cp report_chains/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Question_spec.reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
-"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml rows_plain.ml grid_plain.ml marked_plain.ml slopes_plain.ml spells_plain.ml fish_plain.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply
+"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml rows_plain.ml grid_plain.ml marked_plain.ml slopes_plain.ml spells_plain.ml fish_plain.ml rule_plain.ml figure_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply
+# Which lines only join finished steps: each function has to be in glue.txt.
+"$python" -I -B -X pycache_prefix=$out/none $native/report_chains/glue.py
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

@@ -41,5 +41,7 @@ fish_plain
 fish_laws
 rule_plain
 rule_laws
+figure_plain
+figure_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
