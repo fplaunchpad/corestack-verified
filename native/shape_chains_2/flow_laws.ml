@@ -1,5 +1,5 @@
-(* Three laws of the answers of section 6; a reviewer of this folder wrote and proved the first two. A part that is cut in two at one of its corners gives the same answer: so no count of parts or corners, no closed part and no edge that was there
-   before has an effect. And the river of a single edge has the length and the share of native/recharge, in whole mm: so nothing stands between that step and the answer.
+(* Three laws of the answers of section 6; a reviewer of this folder wrote and proved the first two. A part that is cut in two at one of its corners gives the same answer: so neither the number of parts nor a part
+   that ends where it began has an effect. The edges are the same ones in both, so this says nothing on how many edges a line may have: river_laws.ml does. And the river of a single edge has the length and the share of native/recharge, in whole mm: so nothing stands between that step and the answer.
    And the area of a polygon, wherever it stands in the list, is the whole number nearest to what native/overlaps gives for all of it and all of the outline. *)
 open Bigint
 open Land_spec
@@ -58,13 +58,10 @@ let (answer_cut @ total) (rim : outline) (lakes : lake list) (w : place_of_cut) 
 
 (* {1 The same of what is given for a question} *)
 
-let (basin_reply @ total) (q : {q : basin | Asked_form.is_said (Asked_form.Rivers q)}) :
-    {u : unit | let r = Question_spec.reply (Asked_form.asked (Asked_form.Rivers q)) in if basin_refusal q = 0Z then r === Some 0Z :: basin_answer q else r === [ Some (basin_refusal q) ]} =
-  let a = Asked_form.Rivers q in Reading.question_back a; Question_spec.reply_def (Asked_form.asked a); Question_spec.answered_def a; Question_spec.answer_def a; Question_spec.refusal_def a; Cell_spec.refuse_def (basin_refusal q)
 let (cut_said @ total) (rim : outline) (lakes : lake list) (w : {w : place_of_cut | Asked_form.is_said (Asked_form.Rivers { rim; lines = in_one w; lakes }) && Asked_form.is_said (Asked_form.Rivers { rim; lines = in_two w; lakes })}) :
     {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Rivers { rim; lines = in_one w; lakes })), Question_spec.reply (Asked_form.asked (Asked_form.Rivers { rim; lines = in_two w; lakes })) with
       | Some x :: a, Some y :: b -> x <> 0Z || y <> 0Z || a === b | _ -> false} =
-  basin_reply { rim; lines = in_one w; lakes }; basin_reply { rim; lines = in_two w; lakes }; answer_cut rim lakes w
+  Reply_laws.basin_reply { rim; lines = in_one w; lakes }; Reply_laws.basin_reply { rim; lines = in_two w; lakes }; answer_cut rim lakes w
 
 (* {1 One edge} *)
 
@@ -78,7 +75,7 @@ let (one_edge @ total) (rim : outline) (lakes : lake list) (name : In_texts.Cell
           | _ -> false)
         | _ -> false)
       | _ -> false} =
-  let x = { name; ways = [ [ p; q ] ] } in let l = [ x ] in let b = { rim; lines = l; lakes } in basin_reply b; 
+  let x = { name; ways = [ [ p; q ] ] } in let l = [ x ] in let b = { rim; lines = l; lakes } in Reply_laws.basin_reply b; 
   if basin_refusal b = 0Z then begin
     Rivers_laws.basin_refusal_is b; Asked_form.is_said_def (Asked_form.Rivers b); Rule_laws.names_said l; Rivers_laws.all_said_def l; Rivers_laws.compared_is name name; In_texts.Sort.one_of (In_texts.Words_spec.name_key name) (In_texts.Words_spec.name_key name); let m = basin_answer b in Rivers_laws.basin_is b m; basin_told_def b m; all_have_rivers_def b (match m with Some c :: _ -> c | _ -> 0Z) (match m with _ :: r -> r | [] -> []) l;
     match m with
@@ -114,7 +111,7 @@ let (one_polygon @ total) (b : {b : basin | Asked_form.is_said (Asked_form.River
           | Some v -> let f = Area_spec.shared Area_spec.Steps (Areas_plain.hundredth ()) x.shore b.rim in is_nearest f.Area_spec.n f.Area_spec.d v | None -> false)
         | _ -> false)
       | _ -> false} =
-  basin_reply b;
+  Reply_laws.basin_reply b;
   if basin_refusal b = 0Z then begin
     Rivers_laws.basin_refusal_is b; Asked_form.is_said_def (Asked_form.Rivers b); Rule_laws.names_said b.lines; let m = basin_answer b in Rivers_laws.basin_is b m; basin_told_def b m;
     match m with Some c :: a -> lake_told b.rim b.lakes (from_place (2Z * c) a) i | _ -> () end

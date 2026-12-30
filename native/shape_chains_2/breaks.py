@@ -4,7 +4,9 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in what both share: the format and handed.ml. The laws of one answer hold, but step_laws.ml, which
 compares with the finished native/villages, or sum_laws.ml, which says that no work is lost, or answer_laws.ml, which says what the answers
-have in common, or margin_laws.ml, which says what the margin is and what other values do, or flow_laws.ml, which says what one edge and one polygon give and that a cut in a line changes nothing, may refuse it. words.ml and older.ml of build.sh, which have the text of the
+have in common, or margin_laws.ml, which says what the margin is and what other values do, or flow_laws.ml, which says what one edge and one polygon give and that a cut in a line changes nothing, or river_laws.ml, which has all edges
+of a river and all that is refused, may refuse it. Those of RIVERS have to be refused by river_laws.ml, with a counterexample; those of TOO_LONG need a question that is too long for an answer by
+hand, so only the law and words.ml find them. words.ml and older.ml of build.sh, which have the text of the
 second statement, have to fail in a proof, and an example that was worked out by hand has to find it.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it. Most of them ADD a condition that the rule does not have.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -173,6 +175,39 @@ let[@def] rec kept (p : ring list) : ring list = match p with [] -> [] | r :: s 
  'rivers, a share below a millionth is 0': edge(f'(let s = {SP}share r p q in let d : t = s.{FR}d in s.{FR}n * 1_000_000Z < d)', False),
  'rivers, na. is no name': ws('same_list [ 110Z; 97Z ] t (* na *) || ', 'same_list [ 110Z; 97Z ] t (* na *) || same_list [ 110Z; 97Z; 46Z ] t || ') + pt('says l p [ 96Z + 14Z; 96Z + 1Z ] || ', 'says l p [ 96Z + 14Z; 96Z + 1Z ] || says l p [ 96Z + 14Z; 96Z + 1Z; 46Z ] || ')
   + of('in_texts__Name_laws')('says_is l p b na; ', 'says_is l p b na; says_is l p b [ 110Z; 97Z; 46Z ]; ') + of('in_texts__Name_laws')('same_is na (said_of b); ', 'same_is na (said_of b); same_is [ 110Z; 97Z; 46Z ] (said_of b); ')}
+# From the second review of section 6: conditions more that all other laws let pass. In each of them a law of river_laws.ml is false.
+HEADS = (('basin) : t option list =\n  match scales_of q.rim', 'basin) : t option list =\n  let q = shortened q in\n  match scales_of q.rim'), ('ghost_ (basin_answer_def q);\n  match', 'ghost_ (basin_answer_def q); let q = shortened q in\n  match'),
+ ('let[@def] basin_told (q : basin) (a : t option list) : bool =\n  match', 'let[@def] basin_told (q : basin) (a : t option list) : bool =\n  let q = shortened q in\n  match'))
+FIRST = 'let[@def] rec first_%s (n : t) (l : %s list) : %s list = match l with [] -> [] | x :: r -> if n <= 0Z then [] else x :: first_%s (n - 1Z) r\n'; LAND = 'let[@def] rec land_region (o'; PART = '| p :: s -> way_paths p :: land_region s'
+def few(kind, type_, n): return FIRST % (kind, type_, type_, kind), f'(first_{kind} {n} '
+def too_much(cond, text=''): return (rd('(* 12 Size, 13', text + '(* 12 Size, 13') if text else []) + rd('  if 1_000_000Z < many q.lines', f'  if {cond} || 1_000_000Z < many q.lines') + rp('  1_000_000Z < lines_in q.lines', f'  {cond} || 1_000_000Z < lines_in q.lines')
+CENTRE = 'c.In_zones.Outline_spec.cy in Some'; MM = 'is_nearest f.up (f.down * 1_000Z) v'; MOST = '100_000_000_000Z'; CAPPED = f'((v < {MOST} && {MM}) || (v = {MOST} && 2Z * {MOST} * (f.down * 1_000Z) <= 2Z * f.up + f.down * 1_000Z))'
+RIVERS = {'rivers, only the first 100,000 lines have a length': rd('let[@def] basin_answer (q', """let[@def] rec without_parts (n : t) (l : line list) : line list = match l with [] -> [] | x :: r -> (if n <= 0Z then { name = x.name; ways = [] } else x) :: without_parts (n - 1Z) r
+let[@def] shortened (q : basin) : basin = { rim = q.rim; lines = without_parts 100_000Z q.lines; lakes = q.lakes }
+let[@def] basin_answer (q""") + rd(*HEADS[0]) + rc(*HEADS[1]) + rp(*HEADS[2]),
+ 'rivers, a line of more than 250,000 corners has no length': ways('let[@def] kept (p : ring list) : ring list = if 250_000Z < part_size p then [] else p\n'),
+ 'rivers, a river is 100,000 km at most': rd('in_mm (f : In_streams.Fraction_spec.fraction) : t = In_streams.Fraction_spec.nearest (In_streams.Fraction_spec.over f 1_000Z)', f'in_mm (f : In_streams.Fraction_spec.fraction) : t = let v = In_streams.Fraction_spec.nearest (In_streams.Fraction_spec.over f 1_000Z) in if {MOST} < v then {MOST} else v') + rp(MM, CAPPED) + rl(MM, CAPPED),
+ 'rivers, an outline of more than 64 parts is refused': too_much('64Z < many q.rim'), 'rivers, more than 10,000,000 things are refused': rd('100_000_000Z < land_size q.rim', '10_000_000Z < land_size q.rim') + rp('100_000_000Z < Land_plain.things_of q.rim', '10_000_000Z < Land_plain.things_of q.rim'),
+ 'rivers, a polygon of more than 1,000 corners is refused': too_much('some_large q.lakes', """let[@def] rec large_ring (p : ring list) : bool = match p with [] -> false | r :: s -> 1_000Z < many r || large_ring s
+let[@def] rec large_part (o : outline) : bool = match o with [] -> false | p :: s -> large_ring p || large_part s
+let[@def] rec some_large (l : lake list) : bool = match l with [] -> false | x :: r -> large_part x.shore || some_large r
+"""),
+ 'rivers, for a line the outline has 64 parts at most': rd(LAND, few('parts', 'part', '64Z')[0] + LAND.replace('land_region', 'every_part')) + rd(PART, '| p :: s -> way_paths p :: every_part s\nlet[@def] land_region (o : outline) : In_streams.Region_spec.region = every_part (first_parts 64Z o)'),
+ 'rivers, for a line a part of the outline has 64 rings at most': rd(LAND, few('rings', 'ring', '64Z')[0] + LAND) + rd(PART, '| p :: s -> way_paths (first_rings 64Z p) :: land_region s'),
+ 'rivers, for a line a ring of the outline has 5,000 corners at most': rd(LAND, few('corners', 'Area_spec.corner', '5_000Z')[0] + 'let[@def] rec short_rings (p : ring list) : ring list = match p with [] -> [] | r :: s -> first_corners 5_000Z r :: short_rings s\n' + LAND) + rd(PART, '| p :: s -> way_paths (short_rings p) :: land_region s'),
+ 'rivers, for a line a hole counts only when it begins in its part': rd(LAND, f"""let[@def] begins_in (r : ring) (h : ring) : bool = match way_points h with [] -> false | c :: _ -> {RG}odd_edges ({RG}ring_edges (way_points r) []) ({SP}at_share c c ({FR}whole 0Z))
+let[@def] rec holes_in (r : ring) (l : ring list) : ring list = match l with [] -> [] | h :: s -> if begins_in r h then h :: holes_in r s else holes_in r s
+let[@def] with_holes_in (p : ring list) : ring list = match p with [] -> [] | r :: s -> r :: holes_in r s
+""" + LAND) + rd(PART, '| p :: s -> way_paths (with_holes_in p) :: land_region s'),
+ 'rivers, the scales are those of the centre in 10^-6 degree': bd('type scaled = {', 'let[@def] coarse (y : t) : t = (y + 500Z) / 1_000Z * 1_000Z\ntype scaled = {') + bd('In_zones.Zone.scales ' + CENTRE, 'In_zones.Zone.scales (coarse c.In_zones.Outline_spec.cy) in Some') + bp('are_scales (middle l 2Z)', 'are_scales (coarse (middle l 2Z))')
+  + bl('In_zones.Zone.scales k.north', 'In_zones.Zone.scales (coarse k.north)') + bl('scales_are (middle l 2Z)', 'scales_are (coarse (middle l 2Z))') + rp('are_scales (middle o 2Z)', 'are_scales (Body_spec.coarse (middle o 2Z))') + every('rivers_laws', ('scales_are (middle o 2Z)', 'scales_are (Body_spec.coarse (middle o 2Z))'))}
+RIVERS['rivers, only the first 100,000 lines have a length'] += rl('basin_told_def q a; basin_answer_def q; without_scales_def q; Body_laws.scaled_is q.rim;', 'basin_told_def q a; basin_answer_def q; without_scales_def q; Body_laws.scaled_is q.rim; shortened_def q; shortened_said q; let whole = q in let q = shortened q in') + rl('if 0Z <= c && basin_told q a then', 'if 0Z <= c && basin_told whole a then') \
+ + rl('let (basin_is @ total)', 'let rec (parts_off_said @ total) (n : t) (l : {l : line list | all_said l}) : {u : unit | all_said (without_parts n l)} = without_parts_def n l; all_said_def l; all_said_def (without_parts n l); match l with [] -> () | _ :: r -> parts_off_said (n - 1Z) r\nlet (shortened_said @ total) (q : {q : basin | all_said q.lines}) : {u : unit | all_said (shortened q).lines} = shortened_def q; parts_off_said 100_000Z q.lines\nlet (basin_is @ total)')
+TOO_LONG = ('rivers, only the first 100,000 lines have a length', 'rivers, a line of more than 250,000 corners has no length', 'rivers, a river is 100,000 km at most', 'rivers, more than 10,000,000 things are refused')
+# Two on the names, of which no law speaks.
+ALIKE |= RIVERS | {'rivers, a form feed and a vertical tab are blanks': ws('c = 45Z || c = 95Z || c = 9Z || c = 10Z', 'c = 45Z || c = 95Z || c = 9Z || c = 11Z || c = 12Z || c = 10Z') + pt('(9Z <= c && c <= 10Z)', '(9Z <= c && c <= 12Z)'),
+ 'rivers, unnamed is no name': ws('same_list [ 110Z; 97Z ] t (* na *) || ', 'same_list [ 110Z; 97Z ] t (* na *) || same_list [ 117Z; 110Z; 110Z; 97Z; 109Z; 101Z; 100Z ] t || ') + pt('says l p [ 96Z + 14Z; 96Z + 1Z ] || ', 'says l p [ 96Z + 14Z; 96Z + 1Z ] || says l p [ 96Z + 21Z; 96Z + 14Z; 96Z + 14Z; 96Z + 1Z; 96Z + 13Z; 96Z + 5Z; 96Z + 4Z ] || ')
+  + of('in_texts__Name_laws')('says_is l p b na; ', 'says_is l p b na; says_is l p b [ 117Z; 110Z; 110Z; 97Z; 109Z; 101Z; 100Z ]; ') + of('in_texts__Name_laws')('same_is na (said_of b); ', 'same_is na (said_of b); same_is [ 117Z; 110Z; 110Z; 97Z; 109Z; 101Z; 100Z ] (said_of b); ')}
 # What stands in model.py, and what a mistake has in its place.
 PART = 'return any(sum(map(ring, part)) % 2 for part in o)'; OF = 'if not shared: of = of[:1]'; FOR = 'for n in of: table[n][y, k] = table[n].get((y, k), 0) + 1'; ALL_ = 'all_ = [e for p in o for r in p for e in edges(r)]; out = []'; KNOWN = 'known = [v for v in l if v is not None]'
 MODEL = {'three regions at most for a work': (OF, OF + '\n        of = of[:3]'), 'a count stops at 9': (FOR, 'for n in of: table[n][y, k] = min(9, table[n].get((y, k), 0) + 1)'), 'a part has two rings at most': (PART, 'return any(sum(map(ring, part[:2])) % 2 for part in o)'), 'a part has 16 rings at most': (PART, 'return any(sum(map(ring, part[:16])) % 2 for part in o)'), 'an outline has two parts at most': (PART, 'return any(sum(map(ring, part)) % 2 for part in o[:2])'), 'an outline has 16 parts at most': (PART, 'return any(sum(map(ring, part)) % 2 for part in o[:16])'),
@@ -263,18 +298,19 @@ def link(dir):
 def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir, *more], capture_output=True, text=True, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
     dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
-    refused = []
-    while r and r[0] in ('step_laws', 'sum_laws', 'answer_laws', 'margin_laws', 'flow_laws') and any(k in r[2] for k in PROOF) and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
+    refused = []; false = []
+    while r and r[0] in ('step_laws', 'sum_laws', 'answer_laws', 'margin_laws', 'flow_laws', 'river_laws') and any(k in r[2] for k in PROOF) and not gave_up(r[2]): refused.append(r[0]); false += [r[0]] if 'counterexample' in r[2] else []; r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
     for x in ('words', 'older'):
-        # A law that was refused has no compiled file, so the equations that name its words are left out, each a line of its own.
-        lines = (built / f'{x}.ml').read_text().split('\n'); (dir / f'{x}.ml').write_text('\n'.join('' if any(f'{m.capitalize()}.' in t for m in refused) else t for t in lines)); s = compiled(dir, [x])
+        # A law that was refused has no compiled file, so the equations that name its words are left out. The others keep the numbers of their lines.
+        items = re.split(r'(?<=\n)(?=let )', (built / f'{x}.ml').read_text()); (dir / f'{x}.ml').write_text(''.join(chr(10) * t.count(chr(10)) if any(f'{m.capitalize()}.' in t for m in refused) else t for t in items)); s = compiled(dir, [x])
         if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
         if s and any(k in s[2] for k in PROOF): said.append(f'{x}.ml line {s[1]} fails')
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
-    found = (t.stdout or t.stderr).strip().split(chr(10))[0]
-    return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+    found = (t.stdout or t.stderr).strip().split(chr(10))[0] if t.returncode else 'none, a question would be too long'
+    good = bool(said) and 'Traceback' not in t.stderr and (t.returncode == 1 or name in TOO_LONG and t.returncode == 0) and (name not in RIVERS or 'river_laws' in false)
+    return good, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)

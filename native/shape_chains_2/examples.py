@@ -610,7 +610,29 @@ def long_and_large():
     # From the equator 50 strips to each side, 1.5 degrees wide. The 50 values of K, by the formula of overlaps section 3, are 61,544,600,156 together.
     lake = rect(78, '-0.5', '79.5', '0.5'); pond_('a lake of 18,463 square km', lake, 2 * ground(F('1.5') * F('0.01'), 61_544_600_156), lake, east='78.75', north=0, kx=111_319_491, ky=110_574_276)
 
-def by_hand_6(): rule_6(); flows(); names(); waters(); rare(); many_flows(); long_and_large(); faults_6()
+def rivers_again():
+    """Section 6 once more: names, repetition, and outlines and polygons of many parts, holes and corners."""
+    global group; group = 'rivers again'; k = 108_263_475; step = level('13.5', '78.001', '78.002')
+    def one(name, lines, *rivers): case(name, river_question(lines), *streams(rivers))
+    one('a line and the same line the other way round', [('a', step), ('b', []), ('A', level('13.5', '78.002', '78.001'))], (1, 2 * k), (2, 0)); one('two lines of a river that nearly meet', [('a', step), ('a', level('13.5', '78.002005', '78.003'))], (1, k + long_('0.000995', 0)))
+    one('150 rivers', [(f'{i:03}', step) for i in range(150)], *((i + 1, k) for i in range(150))); one('1,500 lines of one river, of two edges each', [('a', path(('78.001', '13.5'), ('78.002', '13.5'), ('78.001', '13.5')))] * 1500, (1, 3000 * k))
+    # Only tab, line feed, carriage return, hyphen and low line are blanks. 0, 11, 12 and 127 are signs like others and stand in the order of their numbers, and so does every sign that is
+    # there without a picture. `unnamed` is a name.
+    one('signs without a picture, and unnamed', [(n, step) for n in ('ab', 'a\x0bb', 'a\x0cb', 'a b', 'a\x00b', 'a\x7fb', 'unnamed', M)], *((i, k) for i in (5, 2, 3, 4, 1, 6, 7, 8)))
+    # A hole from 78.004 to 78.006 that stands out in the south and the north: 10 by 10 less 2 by 20 squares. Within the part its places are in two rings and out, beyond it they are in one and in.
+    band = [[box(78, '13.495', '78.01', '13.505'), box('78.004', '13.49', '78.006', '13.51')]]; lake = lambda s, n: (M, rect(78, s, '78.01', n))
+    case('a hole whose corners are all outside its part', river_question([('a', level('13.5', 78, '78.01')), ('b', level('13.507', 78, '78.01'))], [lake('13.5', '13.501'), lake('13.507', '13.508')], band), *streams([(1, 8 * k), (2, 2 * k)], [ground('0.000008'), ground('0.000002')]))
+    # 100 bars or 100 holes, each 0.00004 degree wide and as far from the next one: from 78.001 to 78.00896. The bars have half of 0.008 by 0.001, with the centre at 78.00498. The holes leave the other half, with the centre at 78.00502.
+    bars = [[box(F('78.001') + F(i, 12500), '13.4995', F('78.001') + F(2 * i + 1, 25000), '13.5005')] for i in range(100)]; line = [('a', level('13.5', '78.001', '78.009'))]; pond_ = [(M, rect('78.001', '13.5', '78.009', '13.5005'))]
+    case('an outline of 100 parts', river_question(line, pond_, bars), *streams([(1, 4 * k)], [ground('0.000002')], east='78.00498')); case('an outline with 100 holes', river_question(line, pond_, [[box('78.001', '13.4995', '78.009', '13.5005'), *(b[0] for b in bars)]]), *streams([(1, 4 * k)], [ground('0.000002')], east='78.00502'))
+    # The outline of the rule with 6,000 corners, of which 5,998 are on its south side. The first 5,000 alone hold no point.
+    south = [*((F(78) + F(i, 625_000), '13.495') for i in range(5997)), ('78.01', '13.495')]; case('an outline of 6,000 corners', river_question([('a', step)], o=[[ring(*south, ('78.01', '13.505'), (78, '13.505'))]]), *streams([(1, k)]))
+    # 600 stairs of 0.000005 degree: 600 * 601 / 2 = 180,300 squares, with 1,202 corners.
+    t = F(1, 2 * 10 ** 5); stairs = [[ring(('78.001', '13.5'), ('78.004', '13.5'), *(c for i in range(600) for c in ((F('78.004') - i * t, F('13.5') + (i + 1) * t), (F('78.004') - (i + 1) * t, F('13.5') + (i + 1) * t))))]]; case('a pond of 1,202 corners', river_question([], [(M, stairs)]), *streams([], [ground(180_300 * t * t)]))
+    # At 13.5 a degree to the east has 108,263,474.6446 mm, and 0.000000321 degree further north 108,263,474.49990: a mm less when rounded.
+    case('the scale is that of the centre in 10^-9 degree', river_question([('a', step)], o=rect(78, '13.495000321', '78.01', '13.505000321')), *streams([(1, k - 1)], north='13.500000321', kx=108_263_474))
+
+def by_hand_6(): rule_6(); flows(); names(); waters(); rare(); many_flows(); long_and_large(); rivers_again(); faults_6()
 def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); alone(); by_hand_6(); return asked
 def all_cases(count=3000, seed=1): by_hand(); by_chance(count, seed); bodies_by_chance(count // 2, seed); rivers_by_chance(count // 2, seed); return asked
 def main(folder, count=3000, seed=1):

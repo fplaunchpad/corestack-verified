@@ -16,7 +16,7 @@ python3 -I native/shape_chains_2/glue.py           # which lines only join finis
 |---|---|---|
 | 289, employment works by region, year and kind | 4 | in full. Inputs: the outlines, each work with its position, stamp and kind as texts, and the five arguments |
 | 334, largest stream order and catchment at a water body | 5 | in full, but for the simpler outline that Earth Engine draws first, which the rule leaves out. Inputs: the outline, the two maps, and `grow`, `small` and `take` |
-| 294, length of each river and area of each polygon in an outline | 6 | in full. Inputs: the outline, the lines with their names, and the polygons. Which elements of OpenStreetMap are rivers is not decided here |
+| 294, length of each river and area of each polygon in an outline | 6 | in full. Inputs: the outline, the lines with their names, and the polygons. Which elements of OpenStreetMap are rivers is not decided here. Differences from the CoRE Stack code, each by a choice of the rule: a river that is a polygon has an area and no length; a stretch that a line runs over twice counts twice; the whole outline has one scale; lengths and areas are on the ellipsoid; names are cleaned, so spellings of one name are one river. More [below](#input-and-output) |
 
 ## Input and output
 
@@ -74,10 +74,11 @@ Section 6 has no argument.
 
 **What a caller of section 6 has to know.**
 
-- All lines with one name are one river, wherever they are. Capitals do not matter, hyphens, low lines and blanks are blanks, and several are one. A letter with an accent is another letter.
+- All lines with one name are one river, wherever they are. The capitals A to Z are their small letters, and no other capital is: `É` and `é` are two letters, and so are `é` and `e`. Hyphens, low lines, tabs and ends of lines are blanks, several blanks are one, and those at the ends go. No other sign is a blank.
 - Lines without a name are one river together, and it is the last one. Without a name are `M`, an empty text, `na`, `n/a` and `no data`. The CoRE Stack code leaves out lines without a name, and compares names as they are written.
 - Rivers come in the order of their cleaned names, by the numbers of the characters in Unicode. A river that has no length in the outline is there with 0.
 - A line that is there twice counts twice. Two polygons of one name are two, and land in both counts for each.
+- A line along the common side of two watersheds counts for one of them only: the one to its east, or to its north when the side runs along a latitude. The CoRE Stack code counts it for both.
 - The outline can be that of a watershed or of a tehsil. The CoRE Stack code makes a tehsil wider by 0.005 degree first; a caller who wants this has to hand over the wider outline. When the wider outline has several parts its holes are filled there, and when it has one part they stay.
 - A stretch that a line runs over twice counts twice. The CoRE Stack code counts it once there. Two equal lines count twice in both.
 - A river that is a polygon has an area here and no length. The code gives the length of the edge of its piece in the outline.
@@ -165,7 +166,10 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | `margin_is_grow_below_small` | the margin in the answer is `grow` when the exact area is below `small`, and else 0 |
 | `values_only_move` | when each known order is larger by one number and each known catchment by another, the two largest values are larger by these, or `M` as before, and nothing else in the answer changes. So no value stands for "missing", and none is too large or too small to count |
 | `one_edge` | when the only line is one edge, the length in the answer is the length of the edge in thousandths of a mm times its share, in whole mm, nearest, with the scales in the answer and all of the outline. The first line is 1 |
-| `cut_said` | when a part of a line is cut in two at one of its corners, at any place in the question, the answer stays the same. So neither the number of parts and corners nor a closed part has an effect |
+| `cut_said` | when a part of a line is cut in two at one of its corners, at any place in the question, the answer stays the same. So neither the number of parts nor a part that ends where it began has an effect. The edges are the same ones in both, so this law says nothing on how many there are |
+| `every_edge_counts` | the length of each river in the answer is the whole number of mm nearest to the sum of length times share over the list of all edges of all lines with its name, in which each edge stands once for each time that it is there. So no number of lines, parts, corners or km has an effect. The scales are those at the latitude in the answer |
+| `outline_kept` | the outline that goes to native/recharge has every part, ring and corner of the question: it can be made again from there |
+| `refused_when` | a question of section 6 that is written as the format asks is refused just for the reasons of the rule, in their order, and then the reason is all that is given |
 | `one_polygon` | the area in the answer of each polygon, wherever it stands in the list, is the whole number nearest to the area that native/overlaps gives for all of it and all of the outline |
 | `length_of_an_edge` | the function for the length of an edge gives the nearest whole thousandth of a mm to the root, said without a root |
 | `share_of_an_edge`, `each_piece_is_right`, `no_other_share` | these are on the function for the share, and not on an answer: an edge can be cut into pieces that say of each place strictly between two cuts, at a fraction of the way, whether it is in the outline. The share is what the pieces that are in have together, and each such way to cut gives the same share |
@@ -178,11 +182,11 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | `no_number_changes` | native/places takes numbers of the machine. Each corner and each number in range is the same there |
 | `met_works` | there are questions that are not refused for each number of regions, of works and of characters that the rule allows |
 
-`margin_is_grow_below_small` and `values_only_move` are about the values that the program gives for section 5, and say something when the question is not refused, the second when neither is. They come from a reviewer, and so do `one_edge` and `cut_said`. These two and `one_polygon` are about the values that the program gives for section 6, when the question is not refused. The first six of the table are about the values that the program gives for section 4, by their places in the answer ([answer_plain.ml](answer_plain.ml)). Where they compare two questions, they say something when neither is refused.
+`margin_is_grow_below_small` and `values_only_move` are about the values that the program gives for section 5, and say something when the question is not refused, the second when neither is. They come from a reviewer, and so do `one_edge`, `cut_said`, `every_edge_counts` and `refused_when`. These four and `one_polygon` are about the values that the program gives for section 6, all but `refused_when` when the question is not refused. The first six of the table are about the values that the program gives for section 4, by their places in the answer ([answer_plain.ml](answer_plain.ml)). Where they compare two questions, they say something when neither is refused.
 
 [sum_laws.ml](sum_laws.ml) also proves, for the definition, that the total of a region is how often the counted works count for it. The contract does not repeat that one.
 
-**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format and of the second statement, 404 in all, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format and of the second statement, 414 in all, and `marks.py` holds each against the text of its definition, sign by sign.
 
 ## Kinds of holes
 
@@ -202,7 +206,8 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 - So for section 5, neither that the areas of parts that lie apart add up, nor that a hole takes its area away. Answers by hand have both, also for a hole in a later part. A proof would have to compare two different ways to cut the plane. Section 6 does not have this gap: its areas are those of native/overlaps, whose value is proved in Lean to be the area of the points that are in both.
 - In section 6 both statements share the function for the area that two outlines have in common, `shared` of native/overlaps, and those for the length and the share of an edge. What `shared` has to do with the points on the ellipsoid is proved in Lean there; the contract here does not repeat it, and does not say that an area is not below 0. The table of the strips is that of native/ground.
 - That a part of an edge at an irrational place is in or out as the pieces say. The share does not depend on it.
-- That the length of a river of several lines is the sum of those of its lines, as a law on two answers, and what the order of the lines changes. The second statement adds the exact lengths of all edges.
+- Laws on two answers of section 6, but for the cut: that the lengths for two lists of lines add up, or what the order of the lines changes. Rounded lengths do not add up; the exact ones do, by `every_edge_counts`.
+- A law on names. Which signs are blanks, which capitals are small letters and which texts are no name stands in the equations of `words.ml` and in answers by hand.
 - That Earth Engine gives these figures. It draws a simpler outline first, and for a large body it may take larger pixels.
 - That the rule is right. That an outline, a position or a text is what it was on the ground.
 - That the counts here are the figures of native/villages for the same works. `the_finished_step` is about one work. The counts of that folder come from other tables and are not compared.
@@ -241,16 +246,16 @@ On a Mac mini with 24 GB, one question in a file:
 
 The usual run of `long_lines.py` stays below 3 GB. Three questions are asked only by `long_lines.py FOLDER all`, which the build does not do: 300,000 works in one place, 10,000,000 lines of one region, and one line more, which is refused. The two last ones need up to 4.1 GB.
 
-A count is not made by going through all works: each work puts its numbers into a tree, and a count is looked up there. For section 6 the names are sorted once, each line gets the number of its river, and only those edges of the outline are looked at that reach the latitudes of an edge. The code is proved equal to the definition. The limit of 100,000,000 parts, rings and corners and that of 1,000,000,000 pixels were not reached by a test and are held by `words.ml` alone.
+A count is not made by going through all works: each work puts its numbers into a tree, and a count is looked up there. For section 6 the names are sorted once, each line gets the number of its river, and only those edges of the outline are looked at that reach the latitudes of an edge. The code is proved equal to the definition. The limit of 100,000,000 parts, rings and corners and that of 1,000,000,000 pixels were not reached by a test. The first is held by `words.ml` and, for section 6, by `refused_when`; the second by `words.ml` alone.
 
 ## Tested
 
-- `examples.py`: 1,526 questions with answers worked out by hand, among them each example of sections 4, 5 and 6 and those of section 7 that apply, and 7,200 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, regions, lines, works, parts, rings, corners, rows, values, rivers and polygons, there is one with many, in which the last or a middle one decides, and for a largest value one known value of many. Bodies and outlines made by chance have up to six parts, with holes in any of them.
-- [every_change.py](../every_change.py) makes each small change of `model.py`, 1,740, and 138 are found by no answer by hand. 71 are at the limits of lengths: `long_lines.py` has the last number of works, of lines and of polygons that is allowed and the first that is not, the same for the lines of the regions only with `all`, and nothing reaches the limits for corners and pixels. The others change no answer, or one only by less than a unit of its last digit.
+- `examples.py`: 1,537 questions with answers worked out by hand, among them each example of sections 4, 5 and 6 and those of section 7 that apply, and 7,200 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, regions, lines, works, parts, rings, corners, rows, values, rivers and polygons, there is one with many, in which the last or a middle one decides, and for a largest value one known value of many. Bodies and outlines made by chance have up to six parts, with holes in any of them.
+- [every_change.py](../every_change.py) makes each small change of `model.py`, 1,740, and 137 are found by no answer by hand. 71 are at the limits of lengths: `long_lines.py` has the last number of works, of lines and of polygons that is allowed and the first that is not, the same for the lines of the regions only with `all`, and nothing reaches the limits for corners and pixels. The others change no answer, or one only by less than a unit of its last digit.
 - `effects.py`: each number of 114 questions is changed alone. Each has an effect on an answer but the counts and those that the file names.
 - `against_reference.py`: questions of [reference/shape_chains](../../reference/shape_chains), which another author wrote from the words of the rule alone. 6,000 of each section were asked, and none differs. About half of those of section 5, and 1,860 of section 6, are refused by both. The build asks 50 of each. A `take` that is no word of the rule is handed on as the number 2.
 - `runner_test.py` and `long_lines.py`: files, exit codes, bytes, and long lists.
-- `breaks.py`: 321 deliberate mistakes and 3 changes that alter nothing, and all come out as they should. 58 in the definition fail a proof, and so do 32 in the second statement alone. 72 are made in both alike: `words.ml` refuses each, and an answer by hand finds it. 104 are made in `model.py` alone, most of which add a condition that the rule does not have, and an answer by hand finds each. 6 are in `run.ml`, and 49 in the build: a step on trust, an emptied test, another solver.
+- `breaks.py`: 334 deliberate mistakes and 3 changes that alter nothing, and all come out as they should. 58 in the definition fail a proof, and so do 32 in the second statement alone. 85 are made in both alike: `words.ml` refuses each, and an answer by hand finds it, but for four that need a question too long for that. 11 of them, those four too, have to be refused by a law of `river_laws.ml` with a counterexample. 104 are made in `model.py` alone, most of which add a condition that the rule does not have, and an answer by hand finds each. 6 are in `run.ml`, and 49 in the build: a step on trust, an emptied test, another solver.
 
 ## Reused, and what is glue
 
@@ -260,11 +265,11 @@ No finished folder was changed. 115 files of others are used as they are, with a
 |---|---|---|---|---|
 | definition | 14 | 3 | 0 | 236 |
 | second statement | 32 | 36 | 0 | 139 |
-| laws | 466 | 146 | 0 | 321 |
+| laws | 506 | 146 | 0 | 351 |
 | code | 0 | 51 | 167 | 49 |
-| together | 512 | 236 | 167 | 745 |
+| together | 552 | 236 | 167 | 775 |
 
-745 of 1,660 lines are glue, 45%. Section 5 has no new calculation. The new one of section 6 is that the lengths of all lines with one name are added.
+775 of 1,730 lines are glue, 45%. Section 5 has no new calculation. The new one of section 6 is that the lengths of all lines with one name are added.
 
 - **New**: the counts for each region, the lowest number, that no work is lost, the laws of the answers, the length of a river, that each line has its river, and that a cut in a line changes nothing.
 - **Again**: what becomes of a work, as native/villages has it for tables of numbers of the machine and not for texts. `step_laws.ml` proves the two the same. For section 6, the lemmas on edges far from a line and the sums of lengths, which stand in native/recharge beside its reader of files and cannot be linked without it.
