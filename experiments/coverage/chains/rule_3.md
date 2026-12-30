@@ -27,14 +27,14 @@ One more rounding belongs to the definition of a step: in section 3 a drawn area
 
 **Argument.** `axis` = `centre` or `single`. In the code `centre`.
 
-**Input.** The *outline* of the region: the parts of all watersheds of a tehsil, or one watershed. *Places*: at most 1,000,000, each a position or `M`.
+**Input.** The *region*: a list of 1 to 1,000,000 watersheds, each with its outline, all those of a tehsil or a single one. The outline of the region has the parts of all of them, one after the other. *Places*: at most 1,000,000, each a position or `M`. They do not count among the parts, rings and corners of section 8.
 
 **Steps.**
 
 1. The *exact centre* of the outline is X / 3A and Y / 3A of zones section 4, before it is rounded. There is none when A ≤ 0.
 2. For each place T1 section 5 with this centre and `axis`: 0 centre, 1 north, 2 north east, 3 east, 4 south east, 5 south, 6 south west, 7 west, 8 north west.
 
-**Answer.** For each place its side: `M`, no answer, when there is no centre; else `M`, blank, for a place that is `M`. Then the centre, to the nearest 10^-9 degree.
+**Answer.** For each place its side: `M`, no answer, when there is no centre; else `M`, blank, for a place that is `M`. Then the centre, to the nearest 10^-9 degree, or `M` twice when there is none. A side that is `M` has its reason beside it, 5 for no answer and 4 for blank. A centre far north, or a region wider than 2 degrees, is not refused here, as no scale is used.
 
 A place east of the centre has 3A · x > X. So no root, no scale and no rounding is needed.
 
@@ -65,11 +65,11 @@ A place east of the centre has 3A · x > X. So no root, no scale and no rounding
 **Steps.**
 
 1. The scales `kx` and `ky` of the outline.
-2. The *length* of each edge of each ring, those of holes too, and the edge from the last corner to the first: sites section 2, step 1, a whole number of thousandths of a mm. P is their sum.
+2. The *length* of each edge of each ring, those of holes too, and the edge from the last corner to the first: sites section 2, step 1, a whole number of thousandths of a mm. A ring of two corners counts there and back, and one of a single corner is 0. P is their sum.
 3. The area A is the stored one, or with `drawn` that of the points that are in the outline, by overlaps section 3, to the nearest cm².
 4. The *compactness* in hundredths is the largest whole k from 1 on with (2k - 1)² · π · A · 10^6 ≤ 100 · P², and 0 when there is none. This is T1 section 4 with P in thousandths of a mm.
 
-**Answer.** k: `M` blank when A is `M`, and `M` no answer when it is 0. Then P in mm, nearest, A, the centre, `kx` and `ky`.
+**Answer.** k with its reason: `M` blank, 4, when A is `M`, and `M` no answer, 5, when A is 0, also when a drawn area is 0 only after its rounding. A k of 0 is a figure and is given as 0. In all these cases the rest of the answer is given too. Then P in mm, nearest, A, the centre, `kx` and `ky`.
 
 **It is always decided.** P and A are whole. By the limits of section 8, 100 · P² is below 1.2 · 10^41. No fraction p / q with such a p is nearer to π than 3 · 10^-81, by the continued fraction of π. So bounds of π with 85 places decide every question, and there is no tie.
 
@@ -279,7 +279,9 @@ A question is refused as a whole, with the first reason that holds, and gives no
 1. *Argument*: an argument that is not one of the words or numbers named, or not in its range. In section 5 also `W`, a figure with a wrong number of columns, a column that does not exist or comes twice (but in `part`), different years where the same are asked, `there` with more than one cell, and a condition with an unknown figure or sign.
 2. *Size*: a list longer than its section says; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
 3. *Range*: a position or corner out of range, in section 4 also one of the wide outline; a stored area; an amount; a reason that is not 0 to 5 or does not fit to its value; a key below 1; in section 5 a known second number of `part` below 0.
-4. *Centre*, only in section 3: the outline has no scales.
+4. *Centre*, only in section 3: the outline has no scales. It comes before every `M` of the answer.
+
+Where a program writes the words of an argument as numbers, another whole number is *Argument*, and what is no number is no question.
 
 In section 5 lines of different length for the watersheds of one column are no question. The number of its columns has no limit.
 
