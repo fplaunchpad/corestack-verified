@@ -1,0 +1,34 @@
+--- a/native/shape_chains_2/examples.py
++++ b/native/shape_chains_2/examples.py
+@@ -72,6 +72,12 @@
+     one('three regions', over, at(5, 5), [(4, 1), (6, 1), (9, 1)]); one('the lowest of three', over, at(5, 5), [(4, 1), (6, 0), (9, 0)], 0); one('the lowest that holds it', over, at('8.5', 5), [(4, 0), (6, 1), (9, 0)], 0); one('the only one', over, at('9.5', 5), [(4, 0), (6, 0), (9, 1)], 0)
+     one('the lowest is in the last line', [(9, rect(0, 0, 10, 10)), (2, []), (2, rect(4, 4, 6, 6))], at(5, 5), [(2, 1), (9, 0)], 0); one('no region, one asked', over, at(11, 5), [(4, 0), (6, 0), (9, 0)], 0)
+     one('no place', [ONE, TWO], (0, -5 * D), [(1, 0), (2, 0)])
++    # More of a thing than two or three: nothing in the rule stops at a number.
++    one('four regions', [*over, (12, rect(0, 0, 10, 10))], at(5, 5), [(4, 1), (6, 1), (9, 1), (12, 1)]); one('in the second of two holes', [(1, [[box(0, 0, 10, 10), box(1, 1, 2, 2), box(4, 4, 6, 6)]])], at(5, 5), [(1, 0)])
++    one('in the third line of a region', [(7, rect(0, 0, 1, 1)), (7, rect(2, 2, 3, 3)), (7, rect(4, 4, 6, 6))], at(5, 5), [(7, 1)]); one('a ring of 43 corners', [(1, [[ring(*((F(i, 4), 0) for i in range(41)), (10, 10), (0, 10))]])], at(5, 5), [(1, 1)])
++    one('the number 1000000000, one asked', [(10 ** 9, rect(0, 0, 10, 10))], at(5, 5), [(10 ** 9, 1)], 0)
++    # The ends of the positions: the west and the south side are in, the east side is out.
++    one('180 degrees west', [(1, rect(-180, 0, -170, 10))], at(-180, 5), [(1, 1)]); one('60 degrees south', [(1, rect(0, -60, 10, -50))], at(5, -60), [(1, 1)]); one('180 degrees east', [(1, rect(170, 0, 180, 10))], at(180, 5), [(1, 0)])
+     for n in (1, 10 ** 9): one(f'the number {n}', [(n, rect(0, 0, 10, 10)), (5, [])], at(5, 5), sorted([(n, 1), (5, 0)]))
+ 
+ def stamps():
+@@ -83,7 +89,7 @@
+     for s in ('2019-07-05 12:04:33.44', '05-Jul-19 12:04:33', '5-7-2019', '2019/7/5', ' 2019-07-05T10:48:10.5 ', '19-07-05'): one(s, 2019 if s != '19-07-05' else 2005)
+     for s in (M, '', '   ', '\t', '29-02-2019', '05-Jul-2019T10:00', '2019-07-055', '19/07/05', '05-July-19', '2019', '05-13-2019', '29-02-1900', '2019-7', '2019-07-05\t', '\t2019-07-05', '2019-07-05t', '2019-07/05', '2019/07-05', '019-07-05', '12019-07-05', '2019-07-05x', '2019-07-', '-2019-07-05',
+               '2019--05', '2019-07-5-', '05-07-2019/', '05-07-201', '05-07-20199', '05-07-2', '05/07/2019', '005-07-2019', '05-Ju-19', '05-Jxl-19', '05-Jul-', '05 Jul 19', 'Jul-05-2019', '0-7-2019', '5-0-2019', '32-1-2019', '1-13-2019', '2019-0-1', '2019-1-0', '2019-13-1', '2019-1-32', '2019.07.05', '\u0662\u0660\u0661\u0669-07-05'): one(s, 0)
+-    one('29-02-2020', 2020); one('29-02-2000', 2000); one('2019-07-05 x', 2019); one('2019-07-05Tx', 2019); one('05-07-2019 x', 2019); one('05-JUL-2019', 2019); one('5-jUl-19', 2019)
++    one('29-02-2020', 2020); one('29-02-20', 2020); one('29-Feb-20', 2020); one('29-02-19', 0); one('2019/7/5 12:04:33', 2019); one('2019/07/05T12:04', 2019); one('29-02-2000', 2000); one('2019-07-05 x', 2019); one('2019-07-05Tx', 2019); one('05-07-2019 x', 2019); one('05-JUL-2019', 2019); one('5-jUl-19', 2019)
+     for m, (name, days) in enumerate(zip('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)), 1):
+         one(f'{days}-{name}-2019', 2019); one(f'{days + 1}-{name}-2019', 0); one(f'{days}-{m}-2018', 2018); one(f'2019/{m:02}/{days + 1}', 0); one(f'2019/{m:02}/{days}', 2019)
+     # Two digits, and the ends of the calendar and of the arguments.
+@@ -129,6 +135,9 @@
+     case('one work twice', ask([ONE], TEN[:1] * 2), *ans([(1, {(2019, 3): 2}, 2, 0)], (0, 0, 0, 0, 2))); case('nothing', ask([], []), *ans([], (0, 0, 0, 0, 0)))
+     case('one year', ask([ONE], [(in_, y, P) for y in ('2018-12-31', '2019-1-1', '2019-12-31', '2020-1-1')], 2019, 2019), *ans([(1, {(2019, 3): 2}, 2, 0)], (0, 2, 0, 0, 2), 0, 2019, 2019))
+     case('a hundred years', ask([ONE], [(in_, y, P) for y in ('1999-1-1', '2000-1-1', '2099-1-1', '2100-1-1')], 2000, 2099), *ans([(1, {(2000, 3): 1, (2099, 3): 1}, 2, 0)], (0, 2, 0, 0, 2), 0, 2000, 2099))
++    case('a hundred years, below least', ask([ONE], [(in_, y, P) for y in ('2000-1-1', '2099-1-1')], 2000, 2099, least=3), *ans([(1, {(2000, 3): 1, (2099, 3): 1}, 2, 1)], (0, 0, 0, 0, 2), 0, 2000, 2099))
++    fate('of no kind, unknown 1, one region', [(in_, T, U)], (0, 0, 0, 0, 1), 0, {(2019, 7): 1}, unknown=1, shared=0); fate('twelve equal works', TEN[:1] * 12, (0, 0, 0, 0, 12), 0, {(2019, 3): 12})
++    fate('of no kind, without a position, unknown 1', [(M, T, U)], (0, 0, 0, 1, 0), 1, unknown=1)
+ 
+ def refusals():
+     """The ends of each range, two faults in one question, and lines that are no question."""
