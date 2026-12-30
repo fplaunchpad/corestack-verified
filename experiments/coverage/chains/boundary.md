@@ -24,7 +24,7 @@ An entry can be counted in full when one question gives its final figures from i
 | 309 | compactness | 3, 3 | zones 2 and 4, sites 2, overlaps 3, watershed_texts 4 | perimeter and area |
 | 296 | osm-buffer-and-top-waterbodies | 3, 4 | overlaps 3, watershed_texts 6, sites 2, places 2 | the areas. **The wider outline is a new step** |
 | 315 | pattern-rule-engine | 3, 5 | watershed_texts 15, 16, 12, village_texts 2 | the figures of the conditions |
-| 335 | invalid-geometry-repair | 3, 6 | shapes 2 | **the edges are a new step**, with a proof of its own |
+| 335 | invalid-geometry-repair | 3, 6 | shapes 2 | **the edges and the parts are new steps**, with proofs of their own |
 
 The numbers are those of the sections of the rule that each program follows.
 
@@ -34,7 +34,7 @@ The numbers are those of the sections of the rule that each program follows.
 
 **333, waterbody-geometry-cleanup.** Its result is an outline that only the function of 334 uses. The simpler outline "within 1 m" that Earth Engine draws has corners that no document fixes, so no rule can give it. [rule_3.md](rule_3.md), section 7, says more and suggests to count it with 334.
 
-**335 with a reservation.** The answer of rule 3 is a list of edges with fractions as corners. CoRE Stack stores 64-bit numbers. That the edges of the stored outline do not cross is not said by the rule.
+**335 with a reservation.** The answer of rule 3 is a list of polygons with fractions as corners. CoRE Stack stores 64-bit numbers. That the edges of the stored outline do not cross is not said by the rule.
 
 ## Taken as given
 
