@@ -48,3 +48,5 @@ new rivers_laws river_same length_told has first_is line_known line_found told_n
 glue rule_laws names_said
 new margin_laws margin_is_grow_below_small more row_more rows_more map_more found_more with_more row_is rows_are map_is_more values_only_move
 glue margin_laws places eleven body_reply margin_said moved_said
+new flow_laws path_cut part_cut parts_cut river_cut rivers_cut answer_cut cut_said one_edge
+glue flow_laws place_of_cut corners_then parts_then lines_then in_one in_two with_front basin_reply lake_at lake_told one_polygon

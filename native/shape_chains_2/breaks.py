@@ -4,7 +4,7 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in what both share: the format and handed.ml. The laws of one answer hold, but step_laws.ml, which
 compares with the finished native/villages, or sum_laws.ml, which says that no work is lost, or answer_laws.ml, which says what the answers
-have in common, or margin_laws.ml, which says what the margin is and what other values do, may refuse it. words.ml and older.ml of build.sh, which have the text of the
+have in common, or margin_laws.ml, which says what the margin is and what other values do, or flow_laws.ml, which says what one edge and one polygon give and that a cut in a line changes nothing, may refuse it. words.ml and older.ml of build.sh, which have the text of the
 second statement, have to fail in a proof, and an example that was worked out by hand has to find it.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it. Most of them ADD a condition that the rule does not have.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -131,6 +131,48 @@ ALIKE |= {'rivers, n/a is a name': ws('same_list [ 110Z; 47Z; 97Z ] t (* n/a *) 
  'rivers, the polygons are not looked at for the range': rd(' && lakes_fit q.lakes', '') + rp(' || some_lake_far q.lakes', ''), 'rivers, the name of a line may be long': rd(' || not (line_names_fit q.lines)', '') + rp(' || some_line_long q.lines', ''),
  'rivers, each polygon has the area of the outline': rd(LAKE, LAKE.replace('x.shore o', 'o o')) + rp('x.shore o in is_nearest', 'o o in is_nearest') + every('rivers_laws', ('u x.shore o', 'u o o')) + rc('x.shore o) in Some v', 'o o) in Some v'),
  'section 6 is written as 7': f('Word (Some 6Z)', 'Word (Some 7Z)') + r('if s = 6Z then basin_read', 'if s = 7Z then basin_read') + r('Word (Some 6Z) :: m ===', 'Word (Some 7Z) :: m ===')}
+# Conditions more in section 6, from its review: no answer by hand had found them before, and flow_laws.ml refuses each of them but the last.
+CORNERS = '(* {1 Corners as native/recharge has them} *)'; SP, RG, FR = (f'In_streams.{m}_spec.' for m in ('Stream', 'Region', 'Fraction')); fl = of('flow_laws')
+def area(cond, value):
+    """The area [f] is [value] when [cond]."""
+    t = 'is_nearest f.Area_spec.n f.Area_spec.d v)'
+    return rd(CORNERS, f'let[@def] area_out (f : Area_spec.fraction) : t = let d : t = f.Area_spec.d in if {cond} then {value} else Areas_spec.nearest f\n\n' + CORNERS) + rd(LAKE, LAKE.replace('Areas_spec.nearest', 'area_out')) \
+        + rc('let v = Areas_spec.nearest (quick_shared', 'let v = area_out (quick_shared') + rp(t, f'let d : t = f.Area_spec.d in if {cond} then v = {value} else {t}') + rl('Areas_spec.nearest_def f;', 'Areas_spec.nearest_def f; area_out_def f;')
+def shore(name, text):
+    """A polygon goes through the new function [name] first."""
+    return rd(CORNERS, text + '\n' + CORNERS) + rd(LAKE, LAKE.replace('x.shore', f'({name} x.shore)')) + rc('(Areas_spec.units ()) x.shore o) in Some v', f'(Areas_spec.units ()) ({name} x.shore) o) in Some v') \
+        + rp('(Areas_plain.hundredth ()) x.shore o', f'(Areas_plain.hundredth ()) ({name} x.shore) o') + every('rivers_laws', ('u x.shore o', f'u ({name} x.shore) o'))
+def ways(text):
+    """The parts of a line go through the new function kept first."""
+    return rd(CORNERS, text + '\n' + CORNERS) + rd('paths_sum g e (way_paths x.ways) rest', 'paths_sum g e (way_paths (kept x.ways)) rest') + rc('along_all g e (way_paths x.ways)', 'along_all g e (way_paths (kept x.ways))') + rp('(ways_length o kx ky x.ways)', '(ways_length o kx ky (kept x.ways))') \
+        + rl('let e = ways_length o kx ky x.ways in', 'let e = ways_length o kx ky (kept x.ways) in') + rl('ways_same o kx ky x.ways', 'ways_same o kx ky (kept x.ways)')
+def edge(cond, whole):
+    """The edge from [p] to [q] with the outline [r] counts in full or not at all when [cond]. The sums of native/recharge are written once more in rivers_spec.ml."""
+    v = lambda l: l if whole else '0Z'; ends = f'chosen ({RG}edges_of (land_region o)) (point_of a) (point_of b)'; sums = [(SP + x, x) for x in ('amount_of', 'path_sum', 'paths_sum')]; args = f'(g : {SP}ground) (r : {RG}edge list list)'; long = f'{SP}length_of g.{SP}kx g.{SP}ky p q'
+    return rd(CORNERS, f"""let[@def] chosen (r : {RG}edge list list) (p : {RG}point) (q : {RG}point) : bool = {cond}
+let[@def] amount_of {args} (p : {RG}point) (q : {RG}point) : {FR}fraction = if chosen r p q then {FR}whole ({v(long)}) else {FR}scaled ({long}) ({SP}share r p q)
+let[@def] rec path_sum {args} (from : {RG}point) (p : {RG}path) (onto : {FR}fraction) : {FR}fraction = match p with [] -> onto | next :: rest -> {FR}plus (amount_of g r from next) (path_sum g r next rest onto)
+let[@def] rec paths_sum {args} (l : {RG}path list) (onto : {FR}fraction) : {FR}fraction = match l with [] -> onto | [] :: rest -> paths_sum g r rest onto | (first :: p) :: rest -> path_sum g r first p (paths_sum g r rest onto)
+
+""" + CORNERS) + rd(f'{SP}paths_sum g e', 'paths_sum g e') + of('share_code')('open Real_laws\n', 'open Real_laws\nopen Rivers_spec\n') + every('rivers_laws', *sums) + every('flow_laws', *sums[1:]) \
+        + rl(f'{FR}scaled_def (In_streams', f'{FR}whole_def ({v(f"{SP}length_of kx ky p q")}); {FR}scaled_def (In_streams') + rp(f'  {{ up = {SP}length_of', f'  if {ends} then {{ up = {v(f"{SP}length_of kx ky (point_of a) (point_of b)")}; down = 1Z }} else\n  {{ up = {SP}length_of') \
+        + of('share_code')('  | next :: more ->\n    let f = share_of', f"""  | next :: more ->
+    if chosen r from next then begin
+      let w = whole ({v("length_of g.kx g.ky from next")}) in ghost_ (amount_of_def g r from next; plus_is (amount_of g r from next) (path_sum g r next more onto)); let b = put_on a w in along g r next more b onto end else
+    let f = share_of""")
+ALIKE |= {'rivers, an area below 10 square metres is 0': area('f.Area_spec.n < 100_000Z * d', '0Z'), 'rivers, an area is 1,000 square km at most': area('10_000_000_000_000Z * d < f.Area_spec.n', '10_000_000_000_000Z'),
+ 'rivers, a ring of a polygon has 64 corners at most': shore('cut_shore', """let[@def] rec first_corners (n : t) (r : ring) : ring = match r with [] -> [] | c :: s -> if n <= 0Z then [] else c :: first_corners (n - 1Z) s
+let[@def] rec cut_part (p : ring list) : ring list = match p with [] -> [] | r :: s -> first_corners 64Z r :: cut_part s
+let[@def] rec cut_shore (o : outline) : outline = match o with [] -> [] | p :: s -> cut_part p :: cut_shore s
+"""), 'rivers, a line has 1,000 parts at most': ways("""let[@def] rec first_parts (n : t) (p : ring list) : ring list = match p with [] -> [] | r :: s -> if n <= 0Z then [] else r :: first_parts (n - 1Z) s
+let[@def] kept (p : ring list) : ring list = first_parts 1_000Z p
+"""), 'rivers, a part that is a closed ring is skipped': ways("""let[@def] rec last_corner (c : Area_spec.corner) (r : ring) : Area_spec.corner = match r with [] -> c | d :: s -> last_corner d s
+let[@def] closed_ring (r : ring) : bool = match r with a :: _ :: _ :: s -> (match s with [] -> false | _ :: _ -> let z = last_corner a s in a.Area_spec.x = z.Area_spec.x && a.Area_spec.y = z.Area_spec.y) | _ -> false
+let[@def] rec kept (p : ring list) : ring list = match p with [] -> [] | r :: s -> if closed_ring r then kept s else r :: kept s
+"""), 'rivers, an edge with both ends in the outline is all in': edge(f'{RG}in_some r ({SP}at_share p q ({FR}whole 0Z)) && {RG}in_some r ({SP}at_share p q ({FR}whole 1Z))', True),
+ 'rivers, a share below a millionth is 0': edge(f'(let s = {SP}share r p q in let d : t = s.{FR}d in s.{FR}n * 1_000_000Z < d)', False),
+ 'rivers, na. is no name': ws('same_list [ 110Z; 97Z ] t (* na *) || ', 'same_list [ 110Z; 97Z ] t (* na *) || same_list [ 110Z; 97Z; 46Z ] t || ') + pt('says l p [ 96Z + 14Z; 96Z + 1Z ] || ', 'says l p [ 96Z + 14Z; 96Z + 1Z ] || says l p [ 96Z + 14Z; 96Z + 1Z; 46Z ] || ')
+  + of('in_texts__Name_laws')('says_is l p b na; ', 'says_is l p b na; says_is l p b [ 110Z; 97Z; 46Z ]; ') + of('in_texts__Name_laws')('same_is na (said_of b); ', 'same_is na (said_of b); same_is [ 110Z; 97Z; 46Z ] (said_of b); ')}
 # What stands in model.py, and what a mistake has in its place.
 PART = 'return any(sum(map(ring, part)) % 2 for part in o)'; OF = 'if not shared: of = of[:1]'; FOR = 'for n in of: table[n][y, k] = table[n].get((y, k), 0) + 1'; ALL_ = 'all_ = [e for p in o for r in p for e in edges(r)]; out = []'; KNOWN = 'known = [v for v in l if v is not None]'
 MODEL = {'three regions at most for a work': (OF, OF + '\n        of = of[:3]'), 'a count stops at 9': (FOR, 'for n in of: table[n][y, k] = min(9, table[n].get((y, k), 0) + 1)'), 'a part has two rings at most': (PART, 'return any(sum(map(ring, part[:2])) % 2 for part in o)'), 'a part has 16 rings at most': (PART, 'return any(sum(map(ring, part[:16])) % 2 for part in o)'), 'an outline has two parts at most': (PART, 'return any(sum(map(ring, part)) % 2 for part in o[:2])'), 'an outline has 16 parts at most': (PART, 'return any(sum(map(ring, part)) % 2 for part in o[:16])'),
@@ -152,6 +194,10 @@ MODEL |= {'body, a value of -999 is missing': (ROW_, ROW_ + '                v =
 # Section 6 in the same way.
 WAY = 'for p in parts for a, b in zip(p, p[1:])'; ADDED = 'long[n] = long.get(n, 0) + sum('; SETS = 'first.setdefault(n, i)'; AREAS = '*(nearest(shared_area(l, o)) for _, l in lakes)'; TIMES = 'return long * sum('; SIDES_ = 'for k, part in enumerate(l) for r in part for a, b in edges(r) if a[1] != b[1]]'
 CUT = "return None if t in ('', 'na', 'n/a', 'no data') else t"; AT = '(a[0] + (s + t) / 2 * dx, a[1] + (s + t) / 2 * dy), o)'; COMMON = 'if len({w for w, _ in odd}) == 2:'; SORTED = 'for n in sorted(first, key=lambda n: (n is None, n or \'\')):'; OUTS = 'out = [len(first)]\n    for n in sorted'
+MODEL |= {f'rivers, {k}': v for k, v in {'a share is rounded to 10^-9': (TIMES, 'return (lambda l: long * F(nearest(sum(l) * 10 ** 9), 10 ** 9))('), 'a share is rounded to 10^-15': (TIMES, 'return (lambda l: long * F(nearest(sum(l) * 10 ** 15), 10 ** 15))('),
+ 'the word river at the end goes': (CUT, "t = t.removesuffix(' river'); " + CUT), 'the word nadi at the end goes': (CUT, "t = t.removesuffix(' nadi'); " + CUT), 'an area below a square metre is 0': (AREAS, '*((lambda v: v if v >= 10 ** 4 else 0)(nearest(shared_area(l, o))) for _, l in lakes)'),
+ 'a polygon below a millionth of the outline is 0': (AREAS, '*((lambda v: v if v * 10 ** 6 >= shared_area(o, o) else 0)(nearest(shared_area(l, o))) for _, l in lakes)'), 'an area is 10,000 square km at most': (AREAS, '*(min(10 ** 14, nearest(shared_area(l, o))) for _, l in lakes)'),
+ 'an edge that came before in the part counts once': (WAY, 'for p in parts for a, b in dict.fromkeys(zip(p, p[1:]))'), 'a closed part has no last edge': (WAY, 'for p in parts for a, b in list(zip(p, p[1:]))[:-1 if len(p) > 3 and p[0] == p[-1] else None]')}.items()}
 MODEL |= {f'rivers, {k}': v for k, v in {'the last line of a river is given': (SETS, 'first[n] = i'), 'each line is rounded': (ADDED, 'long[n] = long.get(n, 0) + (lambda l: 1000 * nearest(F(sum(l), 1000)))('), 'each part of an edge is rounded': (TIMES, 'return (lambda l: nearest(long * sum(l)))('), 'the last corner is joined to the first': (WAY, WAY.replace('p[1:]', 'p[1:] + p[:1]')),
  'the parts of a line are joined': (WAY, 'for p in [[c for p in parts for c in p]] for a, b in zip(p, p[1:])'), 'a line has 16 parts at most': (WAY, WAY.replace('parts', 'parts[:16]')), 'a line has 2 parts at most': (WAY, WAY.replace('parts', 'parts[:2]')), 'a part has 32 corners at most': (WAY, WAY.replace('p[1:]', 'p[1:32]')), 'a part of two corners alone counts': (WAY, 'for p in parts if len(p) < 3 for a, b in zip(p, p[1:])'),
  'a river has 50 lines at most': (ADDED, 'long[n] = long.get(n, 0) + (sum(clean(m) == n for m, _ in lines[:i - 1]) < 50) * sum('), 'only the first 30 lines have a length': (ADDED, 'long[n] = long.get(n, 0) + (i <= 30) * sum('), 'a river without a length is left out': (OUTS, 'first = {n: i for n, i in first.items() if long[n]}; ' + OUTS), 'no river of the lines without a name': (OUTS, 'first.pop(None, 0); ' + OUTS),
@@ -218,7 +264,7 @@ def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', h
 def alike(kind, name, changes):
     dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
     refused = []
-    while r and r[0] in ('step_laws', 'sum_laws', 'answer_laws', 'margin_laws') and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
+    while r and r[0] in ('step_laws', 'sum_laws', 'answer_laws', 'margin_laws', 'flow_laws') and any(k in r[2] for k in PROOF) and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
     for x in ('words', 'older'):

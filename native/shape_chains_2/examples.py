@@ -590,7 +590,27 @@ def rivers_by_chance(count, seed):
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'shape_chains_2'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand_6(): rule_6(); flows(); names(); waters(); rare(); many_flows(); faults_6()
+def long_and_large():
+    """Section 6 where the numbers are far apart, or a rule for few would show. K13 is the area of a square of 10^-5 degree in a strip, in units of cm², and KX that of a degree to the east."""
+    global group; group = 'long and large'; k = 108_263_475; step = level('13.5', '78.001', '78.002')
+    def one(name, parts, length, o=HERE, **more): case(name, river_question([('a', parts)], o=o), *streams([(1, length)], **more))
+    # Open to the east between 13.498 and 13.502 from 78.005 on: 100 - 20 = 80 squares, so the centre is at (100 * 5 - 20 * 7.5) / 80 = 4.375. A line along 78.008 from 13.496 to 13.504 is in for 2 and 2 of its 8 parts.
+    c = [[ring((78, '13.495'), ('78.01', '13.495'), ('78.01', '13.498'), ('78.005', '13.498'), ('78.005', '13.502'), ('78.01', '13.502'), ('78.01', '13.505'), (78, '13.505'))]]
+    one('both ends are in, the middle is out', path(('78.008', '13.496'), ('78.008', '13.504')), 4 * long_(0, '0.001'), c, east='78.004375')
+    one('a hundredth of a degree of a line of 360', level('13.5', -180, 180), F(long_(360, 0), 36_000)); one('a hundred-thousandth of a degree of a line of 360', level('13.5', -180, 180), F(long_(360, 0), 36_000_000), rect(78, '13.499995', '78.00001', '13.500005'), east='78.000005')
+    # A line that is 3,001.5 mm long, of which exactly the last third is in: 1,000.5 mm, which goes up. A third with 9 or 15 digits is less, and would go down.
+    u = 9_241_343_860; third = [[(78 * D - 2 * u, 27 * D // 2), (78 * D + u, 27 * D // 2)]]; assert long_(F(3 * u, D), 0) == 3_001_500; one('a third is a third', third, 1_000_500)
+    one('1,500 parts', step * 1500, 1500 * k); loop = [('78.002', '13.499'), ('78.004', '13.499'), ('78.004', '13.501'), ('78.002', '13.501'), ('78.002', '13.499')]; round_ = 2 * long_('0.002', 0) + 2 * long_(0, '0.002')
+    one('a line that ends where it began', path(*loop), round_); one('once round and one side again', path(*loop, loop[1]), round_ + long_('0.002', 0))
+    names_ = ['na.', 'Asha River', 'NA', 'Asha Nadi', 'Asha']; case('nadi, river and na.', river_question([(n, step) for n in names_]), *streams([(i, k) for i in (5, 4, 2, 1, 3)]))
+    def pond_(name, l, area, o=HERE, **more): case(name, river_question([], [(M, l)], o), *streams([], [area], **more))
+    pond_('a pond of half a square metre', rect('78.002', '13.5', '78.00201', '13.500005'), ground(F(5, 10 ** 11)))
+    # A slope of 100 stairs of 0.00001 degree: 1 + 2 + ... + 100 = 5,050 squares, with 202 corners.
+    t = F(1, 10 ** 5); stairs = [[ring(('78.001', '13.5'), ('78.002', '13.5'), *(c for i in range(100) for c in ((F('78.002') - i * t, F('13.5') + (i + 1) * t), (F('78.002') - (i + 1) * t, F('13.5') + (i + 1) * t))))]]; pond_('a pond of 202 corners', stairs, ground(5050 * t * t))
+    # From the equator 50 strips to each side, 1.5 degrees wide. The 50 values of K, by the formula of overlaps section 3, are 61,544,600,156 together.
+    lake = rect(78, '-0.5', '79.5', '0.5'); pond_('a lake of 18,463 square km', lake, 2 * ground(F('1.5') * F('0.01'), 61_544_600_156), lake, east='78.75', north=0, kx=111_319_491, ky=110_574_276)
+
+def by_hand_6(): rule_6(); flows(); names(); waters(); rare(); many_flows(); long_and_large(); faults_6()
 def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); alone(); by_hand_6(); return asked
 def all_cases(count=3000, seed=1): by_hand(); by_chance(count, seed); bodies_by_chance(count // 2, seed); rivers_by_chance(count // 2, seed); return asked
 def main(folder, count=3000, seed=1):
