@@ -2,6 +2,8 @@
 
 The [rule](../../experiments/coverage/images/rule_9.md) in Vox, sections 2 to 6. Nearly all steps of these calculations were proved before, in native/image_values, image_areas, images, image_fits and stored_forest. A script or the caller carried the numbers from one step to the next. Here one question takes the stored numbers and gives the figure. The hand-over is inside the contract, all between is exact, and a figure is rounded once.
 
+**For 36 nothing checks the place of the pixel between the four cells.** The caller works it out. Beside a missing cell its last digit can decide the figure: at a place that is exactly 0 a cell does not count, and one billionth further it does.
+
 ```
 native/image_chains/build.sh                       # proves everything, links the three runners and tests them, about 6 min
 python3 -I native/image_chains/lean/check.py       # the theorems on tanh, about 1 min, and 3 GB of the disk while it runs
@@ -20,6 +22,8 @@ python3 -I native/image_chains/breaks.py           # deliberate mistakes, two at
 | 36 | [cells](cells) | a month between four cells | in full, if the place of the pixel counts as an input |
 
 These are three programs, since the folders that they take their proofs from cannot be linked into one. See *Names* below.
+
+**A shared day of 155.** Where a value is missing under the map of the window, the code of the project takes the value of the next window, by the map of the next year. Here such a day is `M` with the reason 2, as the rule says since its correction. So the two differ on a day that two windows share, when the map of the first has no pixel of the group.
 
 **What stays an input**: the weights of the pixels (155), the place between four cells (36), and which stored pixel an output pixel takes its number from.
 
@@ -98,6 +102,9 @@ So p for q, another image or map, a rounded number or a wrong date fails a proof
 | `its_windows` | the days of the windows are the answer of native/images to its own question, and no other answer is right for that |
 | `the_two` | the two indices of `kernel` are those whose squares have the places in the middle |
 | `for_lean` | what goes into the numbers of `pair_spec.ml` meets the premises of the theorems below |
+| `order_has_no_effect` | two neighbouring images of `values` that change places leave the whole answer as it is, refusals included. Every order comes from such steps |
+| `sensor_alone` | another sensor leaves the values and the index of each image of the others as they are |
+| `mean_between` | a mean lies between any two limits that hold for all its values |
 | `its_map` | image t names the map whose year has the first day of the window of the image |
 
 **The real tanh**, in Lean with Mathlib. The statements are in [lean/Asked.lean](lean/Asked.lean), about `Real.tanh`, for (tanh((n/m)²) + tanh((p/q)²)) / 2 · a / b, with m and q not 0 and a and b from 1 to 10^9:
@@ -118,7 +125,7 @@ So p for q, another image or map, a rounded number or a wrong date fails a proof
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each word of the format and the second statement, 752 when a word of two programs counts twice, and `marks.py` holds each against the text of its definition, sign by sign.
 
-None of this says that the rule is right, or that both statements read it right.
+**Not said.** That the rule is right, or that both statements read it right. For `cells`, that the mean of a month lies between its smallest and largest value, or that one image leaves the other months alone. For `dates`, that the order of the images or of the maps has no effect. In `cells` the images have to be in order, so there is no such law.
 
 ## Reused, and what is glue
 
@@ -126,29 +133,42 @@ No finished folder was changed. 85 files of others are used as they are, by `ord
 
 | | Definition | Law | Code | Not proved | All |
 |---|---|---|---|---|---|
-| a step that no folder had | 133 | 374 | 9 | 0 | 516 |
+| a step that no folder had, and laws on the order, one sensor and means | 145 | 468 | 9 | 0 | 622 |
 | the format of a line | 122 | 109 | 0 | 0 | 231 |
 | glue: which number goes where, and which question is refused | 335 | 355 | 100 | 0 | 790 |
 | not proved | 0 | 0 | 0 | 47 | 47 |
 | taken over, with `Tanh.lean` | 2051 | 2554 | 680 | 0 | 5285 |
 
 - **A step that no folder had**: the map of a date (155), and the half sum of two tanh (175). The first also has the reading of its file.
-- **Glue** is about half of the new text. It has little mathematics: that two ways to pass a number on are one, and that the refusals of two folders come in one order.
+- **Glue** is a little less than half of the new text. It has little mathematics: that two ways to pass a number on are one, and that the refusals of two folders come in one order.
 - **Proved again**: only that the years of the calendar begin where native/images says, for 155. Its own laws for this cannot be linked with native/image_areas.
 - `dividing.ml` proves nothing new about the figure. It is a quicker way to the same rounding, as the division of Vox takes a time that grows with the square of the length of a number.
 
 ### Names
 
-A file of OCaml is a module with the name of the file, and one program cannot have two of one name. These pairs of folders cannot be linked together:
+A file of OCaml is a module with the name of the file, and one program cannot have two of one name. [names.py](names.py) looks for this in the `order.txt` of all folders of native/, with the files that each takes from others. [names.txt](names.txt) is the whole table on 30 December 2026: of 1,326 pairs of lists 825 cannot be linked in full. The pairs that matter here:
 
-| Folders | Names that both have |
+| Folders | Names that both have, with different texts |
 |---|---|
-| image_values and stored_forest | `asked_spec`, `heart_laws`, `index`, `question_spec`, `reading_laws`, `rule_laws`, `rule_plain`, `run` |
-| image_values and image_fits | the same without `run`, and `answer_laws` |
-| image_areas and watershed_texts, so also what native/images proves with it | `circle_laws`, `group_laws`, `group_spec`, `place_laws`, `plain`, `program`, `whole_laws` |
-| image_areas and images | `figure_laws`, `heart_laws`, `together_laws` |
+| image_areas and image_fits | `asked_spec`, `heart_laws`, `place_laws`, `plain`, `plain_rings`, `program`, `series_laws`, `text_laws`, `whole_laws` |
+| image_areas and image_values | `asked_spec`, `heart_laws`, `pixel_spec`, `place_laws`, `plain`, `program`, `text_laws`, `whole_laws` |
+| image_areas and images | `figure_laws`, `heart_laws`, `place_laws`, `plain`, `program`, `text_laws`, `together_laws`, `whole_laws` |
+| image_areas and stored_forest | `asked_spec`, `heart_laws`, `place_laws`, `plain`, `program`, `text_laws`, `whole_laws` |
+| image_areas and watershed_texts | `circle_laws`, `group_laws`, `group_spec`, `place_laws`, `plain`, `program`, `text_laws`, `whole_laws` |
+| image_fits and image_values | `answer_laws`, `asked_spec`, `heart_laws`, `index`, `question_spec`, `reading_laws`, `rule_laws`, `rule_plain` |
+| image_fits and images | `heart_laws`, `index`, `question_spec`, `rule_laws`, `rule_plain`, `sorting` |
+| image_fits and stored_forest | `asked_spec`, `heart_laws`, `index`, `question_spec`, `reading_laws`, `rule_laws`, `rule_plain` |
+| image_fits and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain`, `sorting` |
+| image_values and images | `heart_laws`, `index`, `question_spec`, `rule_laws`, `rule_plain` |
+| image_values and stored_forest | `asked_spec`, `heart_laws`, `question_spec`, `reading_laws`, `rule_laws`, `rule_plain` |
+| image_values and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain` |
+| images and stored_forest | `heart_laws`, `index`, `question_spec`, `rule_laws`, `rule_plain` |
+| images and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain`, `sorting` |
+| stored_forest and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain`, `side_laws` |
 
-Single files of them do link, and that is how these programs are made. Two ways around it were tried in Vox, each with a law over two files of one name and a program that runs: `-for-pack` with `-pack`, and a prefix for each file with a file of short names (`-open`, `-no-alias-deps`). **Both work.** So a library needs a pack or a prefix for each folder, and no renaming. It was not done for the finished folders here.
+`program` stands in the most pairs. But if each folder had its own name for it, 765 pairs would be left, and with `plain`, `question_spec`, `whole_laws` and `text_laws` too still 603. So names one by one are no way out.
+
+Single files of them do link, and that is how these programs are made. Two ways around it work in Vox on a small case: `-for-pack` with `-pack`, and a prefix for each file with a file of short names (`-open`, `-no-alias-deps`). The prefix is in use for finished folders in [native/shape_chains](../shape_chains/PREFIX.md). So a library needs a prefix for each folder, and no renaming.
 
 ### What was hard
 
@@ -162,24 +182,25 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: 7,958 questions, among them all examples of the rule for sections 3 to 6, both ends of each range with the next number outside, each fault of a name beside each of every later name, ties, and questions made by chance. The answers are worked out from the words or are those of `model.py`.
+- `examples.py`: 8,209 questions, among them all examples of the rule for sections 3 to 6, both ends of each range with the next number outside, each fault of a name beside each of every later name, ties, and questions made by chance. The answers are worked out from the words or are those of `model.py`. A mistake made in all texts and in `model.py` shows only in an answer by hand. The first review found twelve such mistakes, and eleven of them showed in none. So each sign and number of `model.py` was changed alone, by a script that is not kept here, 1,397 changes: 362 were in no answer by hand, and 251 answers were added for them, 16 of them from the review. 62 are left. They change nothing, or lie in how close tanh is worked out, or are the limits of 10,000 and 1,000 images, which have answers by hand that this check left out for their length.
 - `model.py`: the rule once more in Python with fractions, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each number of 172 questions alone. Each has an effect on an answer, but for those that say the layout, the three behind one window that have to be 0, the `least` of a month by `start`, and the year of a map, where any other year is refused.
 - `long_lines.py`: 25 questions as large as the rule allows, or larger by one.
 - `runner_test.py`: 2,951 runs. Each byte in front of a number and in its place, files, pipes, names, signals, a full disk, a full stack, and each number with a power of two added.
-- `breaks.py` plants 165 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 191 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 61 | a proof |
 | in the second statement, which then says less | 12 | a law |
-| in both alike, or in the format, which both share | 24 | `words.ml`, and `examples.py` (one has no program, as a law refuses it too) |
+| in both alike, or in the format, which both share | 36 | `words.ml`, and `examples.py`. A law refuses four of them too: `sensor_alone` two in which an image is read by the lines of another sensor, and a law of `dates` two, for which there is then no program |
+| the twelve of the review once more, in `model.py` alone | 12 | an answer by hand |
 | in a `run.ml` | 17 | `runner_test.py` |
 | in `pair_spec.ml`, or in the texts of Lean | 8 | `lean/check.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 43 | `build.sh` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 45 | `build.sh` |
 
-  A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes when no example shows it.
-- `against_reference.py`: made-up questions, answered by [a second program](../../reference/image_chains/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 42,120 questions of seven kinds, no answer differs. In 120 of them a half is closer than 10^-30: 30 get the reason 5, which the rule allows there, and 90 the figure. `build.sh` does not run it, and ends when the file has another checksum than the one it knows.
+  A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes when no answer by hand shows it.
+- `against_reference.py`: made-up questions, answered by [a second program](../../reference/image_chains/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 42,120 questions of seven kinds, no answer differs. In 120 of them a half is closer than 10^-30: 30 get the reason 5, which the rule allows there, and 90 the figure. `build.sh` asks 50 of each kind, and ends when the file has another checksum than the one it knows.
 
 ## Speed
 

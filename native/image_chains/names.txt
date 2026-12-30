@@ -1,0 +1,1002 @@
+A name, and the files that have it
+  answer: recharge/answer, wells/answer
+  answer_code: places/answer_code, sites/answer_code
+  answer_laws: drought_layers/answer_laws, image_fits/answer_laws, image_values/answer_laws, report_indicators/answer_laws, village_indicators/answer_laws, village_records/answer_laws, village_texts/answer_laws
+  answer_spec: image_areas/answer_spec, places/answer_spec, sites/answer_spec
+  area_laws: grids/area_laws, shapes/area_laws
+  area_spec: class_areas/area_spec, overlaps/area_spec
+  areas: drought_layers/areas, hazards/areas
+  areas_spec: hazards/areas_spec, shape_chains/areas_spec
+  asked_form: shape_chains/asked_form, shape_chains_2/asked_form
+  asked_spec: grids/asked_spec, image_areas/asked_spec, image_fits/asked_spec, image_scores/asked_spec, image_values/asked_spec, shapes/asked_spec, spei/asked_spec, stored_forest/asked_spec
+  best_laws: image_fits/best_laws, near/best_laws, raster_gaps/best_laws
+  bytes_spec: places/bytes_spec, recharge/bytes_spec
+  cell_laws: grids/cell_laws, report_indicators/cell_laws, shapes/cell_laws, village_indicators/cell_laws, village_records/cell_laws, village_texts/cell_laws
+  cell_spec: grids/cell_spec, report_indicators/cell_spec, shapes/cell_spec, village_indicators/cell_spec, village_records/cell_spec, village_texts/cell_spec, watershed_texts/cell_spec
+  cells_laws: image_fits/cells_laws, image_scores/cells_laws
+  cells_spec: image_fits/cells_spec, image_scores/cells_spec, source/season/cells_spec
+  centre_laws: image_labels/centre_laws, shape_chains/centre_laws
+  chain_laws: image_chains_2/month/chain_laws, village_chains/chain_laws
+  chain_spec: image_chains/cells/chain_spec, image_chains/values/chain_spec, image_chains_2/month/chain_spec, village_chains/chain_spec
+  characters: class_areas/characters, hazards/characters
+  circle_laws: image_areas/circle_laws, watershed_texts/circle_laws
+  common_laws: images/common_laws, shapes/common_laws
+  count_laws: raster_gaps/count_laws, stored_forest/count_laws, village_texts/count_laws
+  crops_laws: crops/crops_laws, watershed_texts/crops_laws
+  crops_spec: crops/crops_spec, watershed_texts/crops_spec
+  curve_spec: image_fits/curve_spec, spei/curve_spec
+  distance_laws: drought_layers/distance_laws, shapes/distance_laws
+  drought_laws: drought/drought_laws, farm_water/drought_laws, watershed_texts/drought_laws
+  drought_spec: drought/drought_spec, watershed_texts/drought_spec
+  edges: land_cover_years/edges, water_use/edges, wells/edges
+  exact: indicators/exact, wells/exact
+  examples: indicators/examples, library/examples
+  feature_laws: stored_forest/feature_laws, village_indicators/feature_laws
+  figure_laws: drought_layers/figure_laws, image_areas/figure_laws, images/figure_laws, report_chains/figure_laws, report_indicators/figure_laws, village_chains/figure_laws
+  figure_plain: images/figure_plain, report_chains/figure_plain, village_chains/figure_plain
+  figure_spec: drought_layers/figure_spec, images/figure_spec
+  figures_spec: images/figures_spec, overlaps/figures_spec
+  format: class_areas/format, indicators/format, suitability/format, water_use/format, wells/format
+  format_laws: class_areas/format_laws, image_chains/cells/format_laws, image_chains/values/format_laws, image_chains_2/month/format_laws, suitability/format_laws
+  gap_spec: farm_crops/gap_spec, images/gap_spec
+  good_laws: grids/good_laws, shapes/good_laws
+  grid_laws: grids/grid_laws, watershed_texts/grid_laws
+  grid_spec: grids/grid_spec, watershed_texts/grid_spec
+  ground_spec: ground/ground_spec, watershed_texts/ground_spec
+  group_laws: image_areas/group_laws, places/group_laws, shapes/group_laws, village_records/group_laws, village_texts/group_laws, watershed_texts/group_laws
+  group_plain: places/group_plain, watershed_texts/group_plain
+  group_spec: image_areas/group_spec, places/group_spec, watershed_texts/group_spec
+  guess_spec: places/guess_spec, raster_gaps/guess_spec
+  heart_laws: image_areas/heart_laws, image_fits/heart_laws, image_labels/heart_laws, image_values/heart_laws, images/heart_laws, raster_gaps/heart_laws, report_indicators/heart_laws, stored_forest/heart_laws, village_indicators/heart_laws, village_records/heart_laws, village_texts/heart_laws
+  height_laws: village_indicators/height_laws, village_records/height_laws
+  held_laws: grids/held_laws, shapes/held_laws
+  image_laws: image_chains/values/image_laws, image_labels/image_laws
+  image_spec: image_chains/values/image_spec, image_labels/image_spec
+  in_laws: grids/in_laws, shapes/in_laws
+  index: image_chains/cells/index, image_chains/values/index, image_chains_2/month/index, image_chains_2/slopes/index, image_fits/index, image_labels/index, image_scores/index, image_values/index, images/index, report_chains/index, report_indicators/index, shape_chains/index, spei/index, stored_forest/index, village_indicators/index, village_records/index, village_texts/index, watershed_texts/index
+  index_laws: farm_water/index_laws, spei/index_laws
+  join_laws: grids/join_laws, join/join_laws
+  join_spec: grids/join_spec, join/join_spec
+  land_laws: farm_crops/land_laws, grids/land_laws, shape_chains/land_laws, whole/land_laws
+  land_spec: farm_crops/land_spec, grids/land_spec, shape_chains/land_spec, whole/land_spec
+  laws: class_areas/laws, indicators/laws, land_cover_years/laws, overlaps/laws, runoff/laws, suitability/laws
+  layout_laws: image_areas/layout_laws, sites/layout_laws
+  line_laws: grids/line_laws, image_fits/line_laws, land_cover_years/line_laws, raster_gaps/line_laws, shapes/line_laws, village_texts/line_laws
+  lines: land_cover_years/lines, wells/lines
+  list_laws: image_areas/list_laws, spei/list_laws
+  map_laws: land_cover_years/map_laws, near/map_laws
+  map_spec: drought_layers/map_spec, land_cover_years/map_spec, shapes/map_spec
+  maps: drought_layers/maps, overlaps/maps, wells/maps
+  marked_laws: village_chains/marked_laws, watershed_texts/marked_laws
+  marked_plain: village_chains/marked_plain, watershed_texts/marked_plain
+  marked_spec: village_chains/marked_spec, watershed_texts/marked_spec
+  meaning_laws: drought_layers/meaning_laws, farm_crops/meaning_laws, images/meaning_laws
+  means_laws: image_chains/values/means_laws, image_chains_2/month/means_laws
+  means_spec: image_chains/values/means_spec, image_chains_2/month/means_spec
+  middle_laws: image_fits/middle_laws, places/middle_laws
+  month_laws: farm_water/month_laws, images/month_laws
+  name_laws: village_records/name_laws, village_texts/name_laws
+  names_laws: places/names_laws, report_indicators/names_laws, sites/names_laws, watershed_texts/names_laws
+  names_plain: places/names_plain, report_indicators/names_plain, sites/names_plain, watershed_texts/names_plain
+  names_spec: report_indicators/names_spec, sites/names_spec, watershed_texts/names_spec
+  near_laws: image_fits/near_laws, suitability/near_laws
+  number_spec: near/number_spec, sites/number_spec
+  one_laws: sites/one_laws, village_chains/one_laws
+  order_laws: dry_weeks/order_laws, farm_water/order_laws, image_fits/order_laws, image_scores/order_laws
+  outline_spec: grids/outline_spec, outline/outline_spec
+  pair_laws: image_chains/values/pair_laws, spei/pair_laws
+  parity_laws: drought_layers/parity_laws, farm_crops/parity_laws, grids/parity_laws, shapes/parity_laws
+  pixel_laws: sites/pixel_laws, whole/pixel_laws
+  pixel_spec: image_values/pixel_spec, sites/pixel_spec, whole/pixel_spec
+  place_laws: dry_weeks/place_laws, farm_water/place_laws, image_areas/place_laws, near/place_laws, report_indicators/place_laws, village_indicators/place_laws, village_records/place_laws, village_texts/place_laws, watershed_texts/place_laws
+  places: land_cover_years/places, overlaps/places, suitability/places
+  plain: class_areas/plain, drought_layers/plain, dry_weeks/plain, farm_crops/plain, farm_water/plain, grids/plain, hazards/plain, image_areas/plain, indicators/plain, land_cover_years/plain, overlaps/plain, recharge/plain, report_indicators/plain, shapes/plain, sites/plain, village_indicators/plain, village_records/plain, village_texts/plain, water_use/plain, watershed_texts/plain
+  plain_answers: farm_crops/plain_answers, near/plain_answers, village_texts/plain_answers
+  plain_cells: image_fits/plain_cells, image_scores/plain_cells
+  plain_curve: image_fits/plain_curve, spei/plain_curve
+  plain_figures: drought_layers/plain_figures, indicators/plain_figures
+  plain_input: indicators/plain_input, water_use/plain_input
+  plain_laws: grids/plain_laws, recharge/plain_laws, shapes/plain_laws
+  plain_maps: drought_layers/plain_maps, shapes/plain_maps
+  plain_month: image_chains_2/month/plain_month, spei/plain_month
+  plain_range: image_scores/plain_range, spei/plain_range, stored_forest/plain_range
+  plain_rings: image_areas/plain_rings, image_fits/plain_rings
+  plain_series: grids/plain_series, image_fits/plain_series
+  plain_shapes: near/plain_shapes, places/plain_shapes
+  plain_slope: image_chains_2/slopes/plain_slope, indicators/plain_slope
+  plain_years: grids/plain_years, hazards/plain_years, water_use/plain_years
+  point_laws: drought_layers/point_laws, farm_crops/point_laws, grids/point_laws, shapes/point_laws
+  print_laws: overlaps/print_laws, raster_gaps/print_laws
+  products: image_fits/products, suitability/products
+  program: class_areas/program, drought_layers/program, dry_weeks/program, farm_crops/program, farm_water/program, grids/program, hazards/program, image_areas/program, indicators/program, land_cover_years/program, near/program, overlaps/program, places/program, recharge/program, report_indicators/program, shapes/program, sites/program, suitability/program, village_indicators/program, village_records/program, village_texts/program, water_use/program, watershed_texts/program, wells/program
+  question_spec: drought_layers/question_spec, dry_weeks/question_spec, farm_crops/question_spec, farm_water/question_spec, grids/question_spec, image_chains/cells/question_spec, image_chains/values/question_spec, image_chains_2/month/question_spec, image_chains_2/slopes/question_spec, image_fits/question_spec, image_labels/question_spec, image_scores/question_spec, image_values/question_spec, images/question_spec, near/question_spec, raster_gaps/question_spec, recharge/question_spec, report_chains/question_spec, report_indicators/question_spec, shape_chains/question_spec, shapes/question_spec, sites/question_spec, spei/question_spec, stored_forest/question_spec, village_indicators/question_spec, village_records/question_spec, village_texts/question_spec, watershed_texts/question_spec
+  quick: grids/quick, near/quick, shapes/quick
+  quick_area: shape_chains/quick_area, shapes/quick_area
+  rain_laws: image_scores/rain_laws, watershed_texts/rain_laws, wells/rain_laws
+  rain_spec: image_scores/rain_spec, watershed_texts/rain_spec
+  range_laws: image_chains/values/range_laws, image_scores/range_laws, spei/range_laws, stored_forest/range_laws
+  range_spec: image_scores/range_spec, spei/range_spec, stored_forest/range_spec
+  rank_laws: images/rank_laws, sites/rank_laws, village_texts/rank_laws
+  raster_laws: raster_gaps/raster_laws, recharge/raster_laws
+  read_laws: drought_layers/read_laws, farm_crops/read_laws, places/read_laws
+  read_spec: places/read_spec, recharge/read_spec
+  reading: grids/reading, shape_chains/reading, shape_chains_2/reading, shapes/reading
+  reading_laws: image_fits/reading_laws, image_scores/reading_laws, image_values/reading_laws, spei/reading_laws, stored_forest/reading_laws
+  refusal_laws: drought_layers/refusal_laws, farm_crops/refusal_laws, farm_water/refusal_laws, image_areas/refusal_laws, places/refusal_laws, report_indicators/refusal_laws, sites/refusal_laws, village_indicators/refusal_laws, village_records/refusal_laws, village_texts/refusal_laws
+  region_laws: places/region_laws, recharge/region_laws
+  region_spec: places/region_spec, recharge/region_spec
+  root_plain: image_values/root_plain, raster_gaps/root_plain
+  row_laws: grids/row_laws, image_areas/row_laws, image_labels/row_laws, report_indicators/row_laws, shapes/row_laws, village_indicators/row_laws
+  rule_laws: image_chains/cells/rule_laws, image_chains/values/rule_laws, image_chains_2/month/rule_laws, image_chains_2/slopes/rule_laws, image_fits/rule_laws, image_labels/rule_laws, image_scores/rule_laws, image_values/rule_laws, images/rule_laws, near/rule_laws, raster_gaps/rule_laws, report_chains/rule_laws, shape_chains/rule_laws, spei/rule_laws, stored_forest/rule_laws, watershed_texts/rule_laws
+  rule_plain: image_chains/cells/rule_plain, image_chains/values/rule_plain, image_chains_2/month/rule_plain, image_chains_2/slopes/rule_plain, image_fits/rule_plain, image_labels/rule_plain, image_scores/rule_plain, image_values/rule_plain, images/rule_plain, raster_gaps/rule_plain, report_chains/rule_plain, shape_chains/rule_plain, spei/rule_plain, stored_forest/rule_plain, watershed_texts/rule_plain
+  rule_spec: dry_weeks/rule_spec, farm_water/rule_spec, near/rule_spec, report_indicators/rule_spec, village_indicators/rule_spec, village_records/rule_spec, village_texts/rule_spec
+  same_laws: drought_layers/same_laws, dry_weeks/same_laws, farm_crops/same_laws, farm_water/same_laws, grids/same_laws, recharge/same_laws, report_indicators/same_laws, shapes/same_laws, village_indicators/same_laws, village_records/same_laws, village_texts/same_laws, watershed_texts/same_laws
+  scan: drought_layers/scan, dry_weeks/scan, farm_crops/scan, farm_water/scan, grids/scan, near/scan, recharge/scan, report_indicators/scan, shapes/scan, village_indicators/scan, village_records/scan, village_texts/scan, watershed_texts/scan
+  series_laws: grids/series_laws, image_areas/series_laws, image_fits/series_laws
+  series_spec: grids/series_spec, image_fits/series_spec
+  shape_laws: near/shape_laws, places/shape_laws
+  shape_spec: near/shape_spec, places/shape_spec, shapes/shape_spec
+  share_laws: recharge/share_laws, village_texts/share_laws
+  side_laws: grids/side_laws, shapes/side_laws, stored_forest/side_laws, watershed_texts/side_laws
+  slab_laws: grids/slab_laws, shapes/slab_laws
+  small_spec: grids/small_spec, hazards/small_spec
+  sort: village_indicators/sort, village_records/sort, village_texts/sort
+  sort_laws: grids/sort_laws, places/sort_laws, shapes/sort_laws
+  sorting: drought_layers/sorting, image_fits/sorting, images/sorting, watershed_texts/sorting
+  spec: hazards/spec, runoff/spec, suitability/spec
+  step_laws: image_labels/step_laws, shape_chains/step_laws
+  stream: recharge/stream, wells/stream
+  sum_laws: sites/sum_laws, spei/sum_laws
+  table: land_cover_years/table, runoff/table
+  text: overlaps/text, wells/text
+  text_laws: drought_layers/text_laws, dry_weeks/text_laws, farm_crops/text_laws, farm_water/text_laws, grids/text_laws, near/text_laws, recharge/text_laws, report_indicators/text_laws, shapes/text_laws, sites/text_laws, village_indicators/text_laws, village_records/text_laws, village_texts/text_laws, watershed_texts/text_laws
+  text_spec: drought_layers/text_spec, dry_weeks/text_spec, farm_crops/text_spec, farm_water/text_spec, grids/text_spec, hazards/text_spec, near/text_spec, recharge/text_spec, report_indicators/text_spec, shapes/text_spec, village_indicators/text_spec, village_records/text_spec, village_texts/text_spec, watershed_texts/text_spec
+  together_laws: image_areas/together_laws, images/together_laws
+  told: class_areas/told, hazards/told, land_cover_years/told, near/told, water_use/told, wells/told
+  tools: indicators/tools, wells/tools
+  touch_laws: recharge/touch_laws, shapes/touch_laws
+  tree: hazards/tree, report_indicators/tree, village_indicators/tree, village_records/tree, village_texts/tree
+  unique_laws: drought_layers/unique_laws, dry_weeks/unique_laws, farm_crops/unique_laws, farm_water/unique_laws, report_indicators/unique_laws, village_indicators/unique_laws, village_records/unique_laws, village_texts/unique_laws
+  village_laws: village_indicators/village_laws, village_records/village_laws, village_texts/village_laws
+  water_laws: image_labels/water_laws, watershed_texts/water_laws
+  water_plain: image_labels/water_plain, watershed_texts/water_plain
+  water_spec: image_labels/water_spec, water_use/water_spec, watershed_texts/water_spec
+  weather_laws: source/season/weather_laws, stored_forest/weather_laws
+  whole: overlaps/whole, suitability/whole, wells/whole, whole/whole
+  whole_laws: drought_layers/whole_laws, dry_weeks/whole_laws, farm_crops/whole_laws, farm_water/whole_laws, grids/whole_laws, image_areas/whole_laws, near/whole_laws, places/whole_laws, recharge/whole_laws, report_indicators/whole_laws, shapes/whole_laws, sites/whole_laws, village_indicators/whole_laws, village_records/whole_laws, village_texts/whole_laws, watershed_texts/whole_laws
+  window_laws: dry_weeks/window_laws, images/window_laws
+  word_laws: dry_weeks/word_laws, grids/word_laws, shapes/word_laws, stored_forest/word_laws
+  words: land_cover_years/words, overlaps/words
+  works_spec: shape_chains_2/works_spec, village_chains/works_spec
+  writing: report_indicators/writing, village_indicators/writing, village_records/writing, village_texts/writing, watershed_texts/writing
+  year_laws: farm_crops/year_laws, image_labels/year_laws
+  years_spec: grids/years_spec, land_cover_years/years_spec
+Two folders that cannot be in one program, and the names
+  class_areas + drought_layers: area_spec, plain, program
+  class_areas + dry_weeks: plain, program
+  class_areas + farm_crops: plain, program
+  class_areas + farm_water: plain, program
+  class_areas + grids: plain, program
+  class_areas + hazards: characters, plain, program, told
+  class_areas + image_areas: plain, program
+  class_areas + image_fits: plain, program
+  class_areas + image_labels: plain, program
+  class_areas + image_scores: plain, program
+  class_areas + image_values: plain, program
+  class_areas + images: plain, program
+  class_areas + indicators: format, laws, plain, program
+  class_areas + join: laws
+  class_areas + land_cover_years: laws, plain, program, told
+  class_areas + near: program, told
+  class_areas + overlaps: area_spec, laws, plain, program
+  class_areas + places: area_spec, program
+  class_areas + raster_gaps: plain
+  class_areas + recharge: plain, program
+  class_areas + report_chains: plain, program
+  class_areas + report_indicators: plain, program
+  class_areas + shape_chains: area_spec, plain, program
+  class_areas + shape_chains_2: area_spec
+  class_areas + shapes: plain, program
+  class_areas + sites: plain, program
+  class_areas + spei: plain, program
+  class_areas + stored_forest: plain, program
+  class_areas + suitability: format, format_laws, laws, program
+  class_areas + village_chains: plain, program
+  class_areas + village_indicators: plain, program
+  class_areas + village_records: plain, program
+  class_areas + village_texts: plain, program
+  class_areas + water_use: format, plain, program, told
+  class_areas + watershed_texts: plain, program
+  class_areas + wells: format, program, told
+  class_areas + image_chains/cells: format_laws, plain, program
+  class_areas + image_chains/dates: plain, program
+  class_areas + image_chains/values: format_laws, plain, program
+  class_areas + image_chains_2/month: format_laws, plain, program
+  class_areas + image_chains_2/slopes: plain, program
+  drought_layers + dry_weeks: plain, program, question_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + farm_crops: meaning_laws, parity_laws, plain, point_laws, program, question_spec, read_laws, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + farm_water: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + grids: parity_laws, plain, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + hazards: areas, plain, program, text_spec
+  drought_layers + image_areas: figure_laws, plain, program, refusal_laws, text_laws, whole_laws
+  drought_layers + image_fits: answer_laws, figure_spec, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
+  drought_layers + image_labels: figure_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + image_scores: figure_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + image_values: answer_laws, figure_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + images: figure_laws, figure_spec, meaning_laws, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
+  drought_layers + indicators: plain, plain_figures, program
+  drought_layers + land_cover_years: map_spec, plain, program
+  drought_layers + near: program, question_spec, text_laws, text_spec, whole_laws
+  drought_layers + overlaps: maps, plain, program
+  drought_layers + places: program, read_laws, refusal_laws, whole_laws
+  drought_layers + raster_gaps: plain, question_spec, scan, text_laws, text_spec
+  drought_layers + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + report_chains: figure_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + report_indicators: answer_laws, figure_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + shape_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + shapes: distance_laws, map_spec, parity_laws, plain, plain_maps, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  drought_layers + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + stored_forest: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + suitability: program
+  drought_layers + village_chains: answer_laws, figure_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + village_indicators: answer_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + village_records: answer_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + village_texts: answer_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  drought_layers + water_use: plain, program
+  drought_layers + watershed_texts: ground_spec, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
+  drought_layers + wells: maps, program
+  drought_layers + image_chains/cells: figure_laws, figure_spec, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
+  drought_layers + image_chains/dates: figure_laws, plain, program, refusal_laws, text_laws, whole_laws
+  drought_layers + image_chains/values: answer_laws, figure_spec, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
+  drought_layers + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + image_chains_2/slopes: figure_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + farm_crops: plain, program, question_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + farm_water: order_laws, place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + grids: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, word_laws
+  dry_weeks + hazards: plain, program, text_spec
+  dry_weeks + image_areas: place_laws, plain, program, text_laws, whole_laws
+  dry_weeks + image_fits: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + image_labels: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + image_scores: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + image_values: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + images: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + indicators: plain, program
+  dry_weeks + land_cover_years: plain, program
+  dry_weeks + near: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  dry_weeks + overlaps: plain, program
+  dry_weeks + places: program, whole_laws
+  dry_weeks + raster_gaps: place_laws, plain, question_spec, scan, text_laws, text_spec
+  dry_weeks + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + report_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + report_indicators: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + shape_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + shapes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, word_laws
+  dry_weeks + sites: plain, program, question_spec, text_laws, whole_laws
+  dry_weeks + spei: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + stored_forest: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, word_laws
+  dry_weeks + suitability: program
+  dry_weeks + village_chains: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + village_indicators: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + village_records: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + village_texts: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  dry_weeks + water_use: plain, program
+  dry_weeks + watershed_texts: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + wells: program
+  dry_weeks + image_chains/cells: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + image_chains/dates: place_laws, plain, program, text_laws, whole_laws
+  dry_weeks + image_chains/values: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  dry_weeks + image_chains_2/month: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws, word_laws
+  dry_weeks + image_chains_2/slopes: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
+  farm_crops + farm_water: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + grids: land_laws, land_spec, parity_laws, plain, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + hazards: plain, program, text_spec
+  farm_crops + image_areas: plain, program, refusal_laws, text_laws, whole_laws
+  farm_crops + image_fits: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + image_labels: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, year_laws
+  farm_crops + image_scores: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + image_values: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + images: gap_spec, meaning_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + indicators: plain, program
+  farm_crops + land_cover_years: plain, program
+  farm_crops + near: plain_answers, program, question_spec, scan, text_laws, text_spec, whole_laws
+  farm_crops + overlaps: plain, program
+  farm_crops + places: program, read_laws, refusal_laws, whole_laws
+  farm_crops + raster_gaps: plain, question_spec, scan, text_laws, text_spec
+  farm_crops + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + report_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + report_indicators: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + shape_chains: land_laws, land_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + shape_chains_2: land_spec
+  farm_crops + shapes: parity_laws, plain, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  farm_crops + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + stored_forest: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + suitability: program
+  farm_crops + village_chains: plain, plain_answers, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + village_indicators: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + village_records: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + village_texts: plain, plain_answers, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_crops + water_use: plain, program
+  farm_crops + watershed_texts: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + wells: program
+  farm_crops + whole: land_laws, land_spec
+  farm_crops + image_chains/cells: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + image_chains/dates: plain, program, refusal_laws, text_laws, whole_laws
+  farm_crops + image_chains/values: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_crops + image_chains_2/slopes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + grids: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + hazards: plain, program, text_spec
+  farm_water + image_areas: place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  farm_water + image_fits: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_labels: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_scores: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_values: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + images: month_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + indicators: plain, program
+  farm_water + join: drought_laws
+  farm_water + land_cover_years: plain, program
+  farm_water + near: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  farm_water + overlaps: plain, program
+  farm_water + places: program, refusal_laws, whole_laws
+  farm_water + raster_gaps: place_laws, plain, question_spec, scan, text_laws, text_spec
+  farm_water + recharge: plain, program, question_spec, same_laws, whole_laws
+  farm_water + report_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + report_indicators: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_water + shape_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + shapes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  farm_water + spei: index_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + stored_forest: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + suitability: program
+  farm_water + village_chains: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_water + village_indicators: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_water + village_records: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_water + village_texts: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
+  farm_water + water_use: plain, program
+  farm_water + watershed_texts: drought_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + wells: program
+  farm_water + image_chains/cells: month_laws, order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_chains/dates: place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  farm_water + image_chains/values: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_chains_2/month: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + image_chains_2/slopes: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + hazards: plain, plain_years, program, small_spec, text_spec
+  grids + image_areas: asked_spec, plain, program, row_laws, series_laws, text_laws, whole_laws
+  grids + image_fits: asked_spec, cell_spec, line_laws, plain, plain_series, program, question_spec, same_laws, scan, series_laws, series_spec, text_laws, text_spec, whole_laws
+  grids + image_labels: cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + image_scores: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + image_values: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + images: cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + indicators: plain, program
+  grids + join: join_laws, join_spec
+  grids + land_cover_years: line_laws, plain, program, years_spec
+  grids + library: join_spec
+  grids + near: program, question_spec, quick, scan, text_laws, text_spec, whole_laws
+  grids + outline: outline_spec
+  grids + overlaps: plain, program
+  grids + places: outline_spec, program, sort_laws, whole_laws
+  grids + raster_gaps: cell_spec, line_laws, plain, question_spec, scan, text_laws, text_spec
+  grids + recharge: plain, plain_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + report_chains: cell_spec, grid_laws, grid_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + report_indicators: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + shape_chains: cell_spec, land_laws, land_spec, plain, program, question_spec, reading, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + shape_chains_2: cell_spec, land_spec, reading
+  grids + shapes: area_laws, asked_spec, cell_laws, cell_spec, good_laws, held_laws, in_laws, line_laws, parity_laws, plain, plain_laws, point_laws, question_spec, quick, reading, row_laws, side_laws, slab_laws, sort_laws, whole_laws, word_laws
+  grids + sites: plain, program, question_spec, text_laws, whole_laws
+  grids + spei: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + stored_forest: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
+  grids + suitability: program
+  grids + village_chains: cell_laws, cell_spec, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + village_indicators: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + village_records: cell_laws, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + village_texts: cell_laws, cell_spec, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + water_use: plain, plain_years, program
+  grids + watershed_texts: cell_spec, grid_laws, grid_spec, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws
+  grids + wells: program
+  grids + whole: land_laws, land_spec
+  grids + image_chains/cells: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + image_chains/dates: asked_spec, cell_spec, plain, program, row_laws, series_laws, text_laws, whole_laws
+  grids + image_chains/values: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  grids + image_chains_2/month: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
+  grids + image_chains_2/slopes: cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  ground + watershed_texts: ground_spec
+  hazards + image_areas: plain, program
+  hazards + image_fits: plain, program, text_spec
+  hazards + image_labels: plain, program, text_spec
+  hazards + image_scores: plain, program, text_spec
+  hazards + image_values: plain, program, text_spec
+  hazards + images: plain, program, text_spec
+  hazards + indicators: plain, program
+  hazards + join: spec
+  hazards + land_cover_years: plain, program, told
+  hazards + library: spec
+  hazards + near: program, text_spec, told
+  hazards + overlaps: plain, program
+  hazards + places: program
+  hazards + raster_gaps: plain, text_spec
+  hazards + recharge: plain, program, text_spec
+  hazards + report_chains: plain, program, text_spec
+  hazards + report_indicators: plain, program, text_spec, tree
+  hazards + shape_chains: areas_spec, plain, program, text_spec
+  hazards + shape_chains_2: areas_spec
+  hazards + shapes: plain, program, text_spec
+  hazards + sites: plain, program
+  hazards + spei: plain, program, text_spec
+  hazards + stored_forest: plain, program, text_spec
+  hazards + suitability: program, spec
+  hazards + village_chains: plain, program, text_spec, tree
+  hazards + village_indicators: plain, program, text_spec, tree
+  hazards + village_records: plain, program, text_spec, tree
+  hazards + village_texts: plain, program, text_spec, tree
+  hazards + water_use: plain, plain_years, program, told
+  hazards + watershed_texts: plain, program, text_spec
+  hazards + wells: program, told
+  hazards + image_chains/cells: plain, program, text_spec
+  hazards + image_chains/dates: plain, program
+  hazards + image_chains/values: plain, program, text_spec
+  hazards + image_chains_2/month: plain, program, text_spec
+  hazards + image_chains_2/slopes: plain, program, text_spec
+  image_areas + image_fits: asked_spec, heart_laws, place_laws, plain, plain_rings, program, series_laws, text_laws, whole_laws
+  image_areas + image_labels: heart_laws, place_laws, plain, program, row_laws, text_laws, whole_laws
+  image_areas + image_scores: asked_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + image_values: asked_spec, heart_laws, pixel_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + images: figure_laws, heart_laws, place_laws, plain, program, text_laws, together_laws, whole_laws
+  image_areas + indicators: plain, program
+  image_areas + land_cover_years: plain, program
+  image_areas + near: number_spec, place_laws, program, text_laws, whole_laws
+  image_areas + overlaps: plain, program
+  image_areas + places: answer_spec, group_laws, group_spec, number_spec, program, refusal_laws, whole_laws
+  image_areas + raster_gaps: heart_laws, place_laws, plain, text_laws
+  image_areas + recharge: plain, program, text_laws, whole_laws
+  image_areas + report_chains: figure_laws, place_laws, plain, program, text_laws, whole_laws
+  image_areas + report_indicators: figure_laws, heart_laws, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
+  image_areas + shape_chains: number_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + shape_chains_2: number_spec
+  image_areas + shapes: asked_spec, group_laws, plain, program, row_laws, text_laws, whole_laws
+  image_areas + sites: answer_spec, layout_laws, plain, program, refusal_laws, whole_laws
+  image_areas + spei: asked_spec, list_laws, place_laws, plain, program, text_laws, whole_laws
+  image_areas + stored_forest: asked_spec, heart_laws, place_laws, plain, program, text_laws, whole_laws
+  image_areas + suitability: program
+  image_areas + village_chains: figure_laws, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  image_areas + village_indicators: heart_laws, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
+  image_areas + village_records: group_laws, heart_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  image_areas + village_texts: group_laws, heart_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  image_areas + water_use: plain, program
+  image_areas + watershed_texts: circle_laws, group_laws, group_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + wells: program
+  image_areas + whole: pixel_spec
+  image_areas + image_chains/cells: asked_spec, figure_laws, place_laws, plain, program, text_laws, whole_laws
+  image_areas + image_chains/values: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + image_chains_2/month: asked_spec, place_laws, plain, program, text_laws, whole_laws
+  image_areas + image_chains_2/slopes: place_laws, plain, program, row_laws, text_laws, whole_laws
+  image_fits + image_labels: heart_laws, index, question_spec, rule_laws, rule_plain
+  image_fits + image_scores: asked_spec, cells_laws, cells_spec, index, order_laws, plain_cells, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + image_values: answer_laws, asked_spec, heart_laws, index, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + images: heart_laws, index, question_spec, rule_laws, rule_plain, sorting
+  image_fits + indicators: plain, program
+  image_fits + land_cover_years: line_laws, plain, program
+  image_fits + near: best_laws, place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  image_fits + overlaps: plain, program
+  image_fits + places: middle_laws, program, whole_laws
+  image_fits + raster_gaps: best_laws, heart_laws, line_laws, question_spec, rule_laws, rule_plain
+  image_fits + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_fits + report_chains: index, question_spec, rule_laws, rule_plain
+  image_fits + report_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_fits + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_fits + shapes: asked_spec, cell_spec, common_laws, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_fits + sites: plain, program, question_spec, text_laws, whole_laws
+  image_fits + spei: asked_spec, curve_spec, index, plain_curve, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + stored_forest: asked_spec, heart_laws, index, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + suitability: near_laws, products, program
+  image_fits + village_chains: answer_laws, cell_spec, index, line_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_fits + village_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_fits + village_records: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_fits + village_texts: answer_laws, cell_spec, heart_laws, index, line_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_fits + water_use: plain, program
+  image_fits + watershed_texts: index, question_spec, rule_laws, rule_plain, sorting
+  image_fits + wells: program
+  image_fits + image_chains/cells: asked_spec, index, question_spec, rule_laws, rule_plain, sorting
+  image_fits + image_chains/dates: asked_spec, place_laws, plain, plain_rings, program, series_laws, text_laws, whole_laws
+  image_fits + image_chains/values: answer_laws, asked_spec, index, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + image_chains_2/month: asked_spec, index, question_spec, reading_laws, rule_laws, rule_plain
+  image_fits + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  image_fits + source/season: cells_spec
+  image_labels + image_scores: index, question_spec, rule_laws, rule_plain
+  image_labels + image_values: heart_laws, index, question_spec, rule_laws, rule_plain
+  image_labels + images: heart_laws, index, question_spec, rule_laws, rule_plain
+  image_labels + indicators: plain, program
+  image_labels + land_cover_years: plain, program
+  image_labels + near: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  image_labels + overlaps: plain, program
+  image_labels + places: program, whole_laws
+  image_labels + raster_gaps: heart_laws, question_spec, rule_laws, rule_plain
+  image_labels + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_labels + report_chains: index, question_spec, rule_laws, rule_plain
+  image_labels + report_indicators: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_labels + shape_chains: centre_laws, index, question_spec, rule_laws, rule_plain, step_laws
+  image_labels + shapes: cell_spec, common_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  image_labels + sites: plain, program, question_spec, text_laws, whole_laws
+  image_labels + spei: index, question_spec, rule_laws, rule_plain
+  image_labels + stored_forest: heart_laws, index, question_spec, rule_laws, rule_plain
+  image_labels + suitability: program
+  image_labels + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_labels + village_indicators: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_labels + village_records: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_labels + village_texts: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_labels + water_use: plain, program, water_spec
+  image_labels + watershed_texts: index, question_spec, rule_laws, rule_plain, water_laws, water_plain, water_spec
+  image_labels + wells: program
+  image_labels + image_chains/cells: index, question_spec, rule_laws, rule_plain
+  image_labels + image_chains/dates: place_laws, plain, program, row_laws, text_laws, whole_laws
+  image_labels + image_chains/values: image_laws, image_spec, index, question_spec, rule_laws, rule_plain
+  image_labels + image_chains_2/month: index, question_spec, rule_laws, rule_plain
+  image_labels + image_chains_2/slopes: question_spec, rule_laws, rule_plain
+  image_scores + image_values: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
+  image_scores + images: index, question_spec, rule_laws, rule_plain
+  image_scores + indicators: plain, program
+  image_scores + land_cover_years: plain, program
+  image_scores + near: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  image_scores + overlaps: plain, program
+  image_scores + places: program, whole_laws
+  image_scores + raster_gaps: question_spec, rule_laws, rule_plain
+  image_scores + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_scores + report_chains: index, question_spec, rule_laws, rule_plain
+  image_scores + report_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_scores + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_scores + shapes: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_scores + sites: plain, program, question_spec, text_laws, whole_laws
+  image_scores + spei: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
+  image_scores + stored_forest: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
+  image_scores + suitability: program
+  image_scores + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_scores + village_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_scores + village_records: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_scores + village_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_scores + water_use: plain, program
+  image_scores + watershed_texts: index, question_spec, rain_laws, rain_spec, rule_laws, rule_plain
+  image_scores + wells: program, rain_laws
+  image_scores + image_chains/cells: asked_spec, order_laws, question_spec, rule_laws, rule_plain
+  image_scores + image_chains/dates: asked_spec, place_laws, plain, program, text_laws, whole_laws
+  image_scores + image_chains/values: asked_spec, index, order_laws, question_spec, range_laws, reading_laws, rule_laws, rule_plain
+  image_scores + image_chains_2/month: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
+  image_scores + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  image_scores + source/season: cells_spec
+  image_values + images: heart_laws, index, question_spec, rule_laws, rule_plain
+  image_values + indicators: plain, program
+  image_values + land_cover_years: plain, program
+  image_values + near: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  image_values + overlaps: plain, program
+  image_values + places: program, whole_laws
+  image_values + raster_gaps: heart_laws, question_spec, root_plain, rule_laws, rule_plain
+  image_values + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_values + report_chains: index, question_spec, rule_laws, rule_plain
+  image_values + report_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_values + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_values + shapes: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  image_values + sites: pixel_spec, plain, program, question_spec, text_laws, whole_laws
+  image_values + spei: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
+  image_values + stored_forest: asked_spec, heart_laws, question_spec, reading_laws, rule_laws, rule_plain
+  image_values + suitability: program
+  image_values + village_chains: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_values + village_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_values + village_records: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_values + village_texts: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  image_values + water_use: plain, program
+  image_values + watershed_texts: index, question_spec, rule_laws, rule_plain
+  image_values + wells: program
+  image_values + whole: pixel_spec
+  image_values + image_chains/cells: asked_spec, question_spec, rule_laws, rule_plain
+  image_values + image_chains/dates: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
+  image_values + image_chains/values: index, question_spec, rule_laws, rule_plain
+  image_values + image_chains_2/month: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
+  image_values + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  images + indicators: plain, program
+  images + land_cover_years: plain, program
+  images + near: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  images + overlaps: figures_spec, plain, program
+  images + places: program, whole_laws
+  images + raster_gaps: heart_laws, question_spec, rule_laws, rule_plain
+  images + recharge: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  images + report_chains: figure_laws, figure_plain, index, question_spec, rule_laws, rule_plain
+  images + report_indicators: cell_spec, figure_laws, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  images + shape_chains: index, question_spec, rule_laws, rule_plain
+  images + shapes: cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  images + sites: plain, program, question_spec, rank_laws, text_laws, whole_laws
+  images + spei: index, question_spec, rule_laws, rule_plain
+  images + stored_forest: heart_laws, index, question_spec, rule_laws, rule_plain
+  images + suitability: program
+  images + village_chains: cell_spec, figure_laws, figure_plain, index, place_laws, plain, program, question_spec, rank_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  images + village_indicators: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  images + village_records: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  images + village_texts: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, rank_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  images + water_use: plain, program
+  images + watershed_texts: index, question_spec, rule_laws, rule_plain, sorting
+  images + wells: program
+  images + image_chains/cells: index, question_spec, rule_laws, rule_plain
+  images + image_chains/dates: figure_laws, place_laws, plain, program, text_laws, whole_laws
+  images + image_chains/values: index, question_spec, rule_laws, rule_plain, sorting
+  images + image_chains_2/month: index, question_spec, rule_laws, rule_plain
+  images + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  indicators + join: laws
+  indicators + land_cover_years: laws, plain, program
+  indicators + library: examples
+  indicators + near: program
+  indicators + overlaps: laws, plain, program
+  indicators + places: program
+  indicators + raster_gaps: plain
+  indicators + recharge: plain, program
+  indicators + report_chains: plain, program
+  indicators + report_indicators: plain, program
+  indicators + shape_chains: plain, program
+  indicators + shapes: plain, program
+  indicators + sites: plain, program
+  indicators + spei: plain, program
+  indicators + stored_forest: plain, program
+  indicators + suitability: format, laws, program
+  indicators + village_chains: plain, program
+  indicators + village_indicators: plain, program
+  indicators + village_records: plain, program
+  indicators + village_texts: plain, program
+  indicators + water_use: format, plain, plain_input, program
+  indicators + watershed_texts: plain, program
+  indicators + wells: exact, format, program, tools
+  indicators + image_chains/cells: plain, program
+  indicators + image_chains/dates: plain, program
+  indicators + image_chains/values: plain, program
+  indicators + image_chains_2/month: plain, program
+  indicators + image_chains_2/slopes: plain, plain_slope, program
+  indices + watershed_texts: drought_spec
+  join + land_cover_years: laws, table
+  join + overlaps: laws
+  join + suitability: laws, spec
+  join + watershed_texts: crops_laws, crops_spec, drought_laws, drought_spec
+  land_cover_years + library: table
+  land_cover_years + near: map_laws, program, told
+  land_cover_years + overlaps: laws, places, plain, program, words
+  land_cover_years + places: program
+  land_cover_years + raster_gaps: line_laws, plain
+  land_cover_years + recharge: plain, program
+  land_cover_years + report_chains: plain, program
+  land_cover_years + report_indicators: plain, program
+  land_cover_years + shape_chains: plain, program
+  land_cover_years + shapes: line_laws, map_spec, plain, program
+  land_cover_years + sites: plain, program
+  land_cover_years + spei: plain, program
+  land_cover_years + stored_forest: plain, program
+  land_cover_years + suitability: laws, places, program
+  land_cover_years + village_chains: line_laws, plain, program
+  land_cover_years + village_indicators: plain, program
+  land_cover_years + village_records: plain, program
+  land_cover_years + village_texts: line_laws, plain, program
+  land_cover_years + water_use: edges, plain, program, told
+  land_cover_years + watershed_texts: plain, program
+  land_cover_years + wells: edges, lines, program, told
+  land_cover_years + image_chains/cells: plain, program
+  land_cover_years + image_chains/dates: plain, program
+  land_cover_years + image_chains/values: plain, program
+  land_cover_years + image_chains_2/month: plain, program
+  land_cover_years + image_chains_2/slopes: plain, program
+  library + suitability: spec
+  library + watershed_texts: crops_spec, drought_spec
+  near + overlaps: program
+  near + places: plain_shapes, program, shape_laws, shape_spec, whole_laws
+  near + raster_gaps: best_laws, place_laws, question_spec, rule_laws, scan, text_laws, text_spec
+  near + recharge: program, question_spec, scan, text_laws, text_spec, whole_laws
+  near + report_chains: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + report_indicators: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  near + shape_chains: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + shapes: program, question_spec, quick, scan, shape_spec, text_laws, text_spec, whole_laws
+  near + sites: number_spec, program, question_spec, text_laws, whole_laws
+  near + spei: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + stored_forest: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + suitability: program
+  near + village_chains: place_laws, plain_answers, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  near + village_indicators: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  near + village_records: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  near + village_texts: place_laws, plain_answers, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
+  near + water_use: program, told
+  near + watershed_texts: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + wells: program, told
+  near + image_chains/cells: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + image_chains/dates: number_spec, place_laws, program, text_laws, whole_laws
+  near + image_chains/values: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + image_chains_2/month: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + image_chains_2/slopes: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  overlaps + places: program
+  overlaps + raster_gaps: plain, print_laws
+  overlaps + recharge: plain, program
+  overlaps + report_chains: plain, program
+  overlaps + report_indicators: plain, program
+  overlaps + shape_chains: plain, program
+  overlaps + shapes: plain, program
+  overlaps + sites: plain, program
+  overlaps + spei: plain, program
+  overlaps + stored_forest: plain, program
+  overlaps + suitability: laws, places, program, whole
+  overlaps + village_chains: plain, program
+  overlaps + village_indicators: plain, program
+  overlaps + village_records: plain, program
+  overlaps + village_texts: plain, program
+  overlaps + water_use: plain, program
+  overlaps + watershed_texts: plain, program
+  overlaps + wells: maps, program, text, whole
+  overlaps + whole: whole
+  overlaps + image_chains/cells: plain, program
+  overlaps + image_chains/dates: plain, program
+  overlaps + image_chains/values: plain, program
+  overlaps + image_chains_2/month: plain, program
+  overlaps + image_chains_2/slopes: plain, program
+  places + raster_gaps: guess_spec
+  places + recharge: bytes_spec, program, read_spec, region_laws, region_spec, whole_laws
+  places + report_chains: program, whole_laws
+  places + report_indicators: names_laws, names_plain, program, refusal_laws, whole_laws
+  places + shape_chains: program, whole_laws
+  places + shapes: group_laws, program, shape_spec, sort_laws, whole_laws
+  places + sites: answer_code, answer_spec, names_laws, names_plain, number_spec, program, refusal_laws, whole_laws
+  places + spei: program, whole_laws
+  places + stored_forest: program, whole_laws
+  places + suitability: program
+  places + village_chains: group_laws, program, refusal_laws, whole_laws
+  places + village_indicators: program, refusal_laws, whole_laws
+  places + village_records: group_laws, program, refusal_laws, whole_laws
+  places + village_texts: group_laws, program, refusal_laws, whole_laws
+  places + water_use: program
+  places + watershed_texts: ground_spec, group_laws, group_plain, group_spec, names_laws, names_plain, program, whole_laws
+  places + wells: program
+  places + image_chains/cells: program, whole_laws
+  places + image_chains/dates: answer_spec, group_laws, group_spec, number_spec, program, refusal_laws, whole_laws
+  places + image_chains/values: middle_laws, program, whole_laws
+  places + image_chains_2/month: program, whole_laws
+  places + image_chains_2/slopes: program, whole_laws
+  raster_gaps + recharge: plain, question_spec, raster_laws, scan, text_laws, text_spec
+  raster_gaps + report_chains: question_spec, rule_laws, rule_plain
+  raster_gaps + report_indicators: cell_spec, heart_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + shape_chains: question_spec, rule_laws, rule_plain
+  raster_gaps + shapes: cell_spec, line_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + sites: plain, question_spec, text_laws
+  raster_gaps + spei: question_spec, rule_laws, rule_plain
+  raster_gaps + stored_forest: count_laws, heart_laws, question_spec, rule_laws, rule_plain
+  raster_gaps + village_chains: cell_spec, count_laws, line_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + village_indicators: cell_spec, heart_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + village_records: cell_spec, heart_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + village_texts: cell_spec, count_laws, heart_laws, line_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
+  raster_gaps + water_use: plain
+  raster_gaps + watershed_texts: question_spec, rule_laws, rule_plain
+  raster_gaps + image_chains/cells: question_spec, rule_laws, rule_plain
+  raster_gaps + image_chains/dates: place_laws, plain, text_laws
+  raster_gaps + image_chains/values: question_spec, root_plain, rule_laws, rule_plain
+  raster_gaps + image_chains_2/month: count_laws, question_spec, rule_laws, rule_plain
+  raster_gaps + image_chains_2/slopes: question_spec, rule_laws, rule_plain
+  recharge + report_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + report_indicators: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + shape_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + shapes: plain, plain_laws, program, question_spec, same_laws, scan, text_laws, text_spec, touch_laws, whole_laws
+  recharge + sites: plain, program, question_spec, text_laws, whole_laws
+  recharge + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + stored_forest: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + suitability: program
+  recharge + village_chains: plain, program, question_spec, same_laws, scan, share_laws, text_laws, text_spec, whole_laws
+  recharge + village_indicators: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + village_records: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + village_texts: plain, program, question_spec, same_laws, scan, share_laws, text_laws, text_spec, whole_laws
+  recharge + water_use: plain, program
+  recharge + watershed_texts: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + wells: answer, program, stream
+  recharge + image_chains/cells: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + image_chains/dates: plain, program, text_laws, whole_laws
+  recharge + image_chains/values: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + image_chains_2/slopes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  report_chains + report_indicators: cell_spec, figure_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_chains + shape_chains: index, question_spec, rule_laws, rule_plain
+  report_chains + shapes: cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  report_chains + sites: plain, program, question_spec, text_laws, whole_laws
+  report_chains + spei: index, question_spec, rule_laws, rule_plain
+  report_chains + stored_forest: index, question_spec, rule_laws, rule_plain
+  report_chains + suitability: program
+  report_chains + village_chains: cell_spec, figure_laws, figure_plain, index, marked_laws, marked_plain, marked_spec, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_chains + village_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_chains + village_records: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_chains + village_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_chains + water_use: plain, program
+  report_chains + watershed_texts: index, question_spec, rule_laws, rule_plain
+  report_chains + wells: program
+  report_chains + image_chains/cells: figure_laws, figure_plain, index, question_spec, rule_laws, rule_plain
+  report_chains + image_chains/dates: figure_laws, place_laws, plain, program, text_laws, whole_laws
+  report_chains + image_chains/values: index, question_spec, rule_laws, rule_plain
+  report_chains + image_chains_2/month: index, question_spec, rule_laws, rule_plain
+  report_chains + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  report_indicators + shape_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + shape_chains_2: cell_spec
+  report_indicators + shapes: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  report_indicators + sites: names_laws, names_plain, names_spec, plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  report_indicators + spei: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + stored_forest: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + suitability: program
+  report_indicators + village_chains: answer_laws, cell_laws, cell_spec, figure_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, tree, unique_laws, whole_laws, writing
+  report_indicators + village_indicators: answer_laws, cell_laws, cell_spec, heart_laws, index, place_laws, plain, question_spec, refusal_laws, row_laws, rule_spec, tree, unique_laws, whole_laws, writing
+  report_indicators + village_records: answer_laws, cell_laws, cell_spec, heart_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, tree, unique_laws, whole_laws, writing
+  report_indicators + village_texts: answer_laws, cell_laws, cell_spec, heart_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, tree, unique_laws, whole_laws, writing
+  report_indicators + water_use: plain, program
+  report_indicators + watershed_texts: cell_spec, index, names_laws, names_plain, names_spec, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + wells: program
+  report_indicators + image_chains/cells: cell_spec, figure_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + image_chains/dates: cell_spec, figure_laws, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
+  report_indicators + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + image_chains_2/month: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  report_indicators + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains + shape_chains_2: asked_form, reading
+  shape_chains + shapes: cell_spec, plain, program, question_spec, quick_area, reading, same_laws, scan, text_laws, text_spec, whole_laws
+  shape_chains + sites: number_spec, plain, program, question_spec, text_laws, whole_laws
+  shape_chains + spei: index, question_spec, rule_laws, rule_plain
+  shape_chains + stored_forest: index, question_spec, rule_laws, rule_plain
+  shape_chains + suitability: program
+  shape_chains + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains + village_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains + village_records: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains + village_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains + water_use: plain, program
+  shape_chains + watershed_texts: ground_spec, index, question_spec, rule_laws, rule_plain
+  shape_chains + wells: program
+  shape_chains + whole: land_laws, land_spec
+  shape_chains + image_chains/cells: index, question_spec, rule_laws, rule_plain
+  shape_chains + image_chains/dates: number_spec, place_laws, plain, program, text_laws, whole_laws
+  shape_chains + image_chains/values: index, question_spec, rule_laws, rule_plain
+  shape_chains + image_chains_2/month: index, question_spec, rule_laws, rule_plain
+  shape_chains + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain, step_laws
+  shape_chains_2 + shapes: cell_spec, reading
+  shape_chains_2 + sites: number_spec
+  shape_chains_2 + village_chains: cell_spec, works_spec
+  shape_chains_2 + village_indicators: cell_spec
+  shape_chains_2 + village_records: cell_spec
+  shape_chains_2 + village_texts: cell_spec
+  shape_chains_2 + watershed_texts: ground_spec
+  shape_chains_2 + whole: land_spec
+  shape_chains_2 + image_chains/dates: number_spec
+  shapes + sites: plain, program, question_spec, text_laws, whole_laws
+  shapes + spei: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + stored_forest: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
+  shapes + suitability: program
+  shapes + village_chains: cell_laws, cell_spec, group_laws, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + village_indicators: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + village_records: cell_laws, cell_spec, group_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + village_texts: cell_laws, cell_spec, group_laws, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + water_use: plain, program
+  shapes + watershed_texts: cell_spec, group_laws, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws
+  shapes + wells: program
+  shapes + image_chains/cells: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + image_chains/dates: asked_spec, cell_spec, group_laws, plain, program, row_laws, text_laws, whole_laws
+  shapes + image_chains/values: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  shapes + image_chains_2/month: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
+  shapes + image_chains_2/slopes: cell_spec, common_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
+  sites + spei: plain, program, question_spec, sum_laws, text_laws, whole_laws
+  sites + stored_forest: plain, program, question_spec, text_laws, whole_laws
+  sites + suitability: program
+  sites + village_chains: one_laws, plain, program, question_spec, rank_laws, refusal_laws, text_laws, whole_laws
+  sites + village_indicators: plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  sites + village_records: plain, program, question_spec, refusal_laws, text_laws, whole_laws
+  sites + village_texts: plain, program, question_spec, rank_laws, refusal_laws, text_laws, whole_laws
+  sites + water_use: plain, program
+  sites + watershed_texts: ground_spec, names_laws, names_plain, names_spec, plain, program, question_spec, text_laws, whole_laws
+  sites + wells: program
+  sites + whole: pixel_laws, pixel_spec
+  sites + image_chains/cells: plain, program, question_spec, rank_laws, text_laws, whole_laws
+  sites + image_chains/dates: answer_spec, layout_laws, plain, program, refusal_laws, whole_laws
+  sites + image_chains/values: pixel_spec, plain, program, question_spec, text_laws, whole_laws
+  sites + image_chains_2/month: plain, program, question_spec, text_laws, whole_laws
+  sites + image_chains_2/slopes: plain, program, question_spec, text_laws, whole_laws
+  spei + stored_forest: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
+  spei + suitability: program
+  spei + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  spei + village_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  spei + village_records: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  spei + village_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  spei + water_use: plain, program
+  spei + watershed_texts: index, question_spec, rule_laws, rule_plain
+  spei + wells: program
+  spei + image_chains/cells: asked_spec, question_spec, rule_laws, rule_plain
+  spei + image_chains/dates: asked_spec, list_laws, place_laws, plain, program, text_laws, whole_laws
+  spei + image_chains/values: asked_spec, index, pair_laws, question_spec, range_laws, reading_laws, rule_laws, rule_plain
+  spei + image_chains_2/month: asked_spec, plain_month, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
+  spei + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  stored_forest + suitability: program
+  stored_forest + village_chains: cell_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  stored_forest + village_indicators: cell_spec, feature_laws, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  stored_forest + village_records: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  stored_forest + village_texts: cell_spec, count_laws, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  stored_forest + water_use: plain, program
+  stored_forest + watershed_texts: index, question_spec, rule_laws, rule_plain, side_laws
+  stored_forest + wells: program
+  stored_forest + image_chains/cells: question_spec, rule_laws, rule_plain
+  stored_forest + image_chains/dates: asked_spec, place_laws, plain, program, text_laws, whole_laws
+  stored_forest + image_chains/values: asked_spec, index, question_spec, range_laws, reading_laws, rule_laws, rule_plain
+  stored_forest + image_chains_2/month: question_spec, rule_laws, rule_plain
+  stored_forest + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  stored_forest + source/season: weather_laws
+  suitability + village_chains: program
+  suitability + village_indicators: program
+  suitability + village_records: program
+  suitability + village_texts: program
+  suitability + water_use: format, program
+  suitability + watershed_texts: program
+  suitability + wells: format, program, whole
+  suitability + whole: whole
+  suitability + image_chains/cells: format_laws, program
+  suitability + image_chains/dates: program
+  suitability + image_chains/values: format_laws, program
+  suitability + image_chains_2/month: format_laws, program
+  suitability + image_chains_2/slopes: program
+  village_chains + village_indicators: answer_laws, cell_laws, cell_spec, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws, writing
+  village_chains + village_records: answer_laws, cell_laws, cell_spec, group_laws, index, name_laws, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws
+  village_chains + water_use: plain, program
+  village_chains + watershed_texts: cell_spec, group_laws, index, marked_laws, marked_plain, marked_spec, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_chains + wells: program
+  village_chains + image_chains/cells: cell_spec, chain_spec, figure_laws, figure_plain, index, place_laws, plain, program, question_spec, rank_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_chains + image_chains/dates: cell_spec, figure_laws, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  village_chains + image_chains/values: answer_laws, cell_spec, chain_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_chains + image_chains_2/month: cell_spec, chain_laws, chain_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_chains + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_indicators + village_records: answer_laws, cell_laws, cell_spec, heart_laws, height_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, sort, tree, unique_laws, village_laws, writing
+  village_indicators + village_texts: answer_laws, cell_laws, cell_spec, heart_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws, writing
+  village_indicators + water_use: plain, program
+  village_indicators + watershed_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_indicators + wells: program
+  village_indicators + image_chains/cells: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_indicators + image_chains/dates: cell_spec, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
+  village_indicators + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_indicators + image_chains_2/month: cell_spec, feature_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_indicators + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_records + village_texts: answer_laws, cell_laws, cell_spec, group_laws, heart_laws, index, name_laws, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws
+  village_records + water_use: plain, program
+  village_records + watershed_texts: cell_spec, group_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_records + wells: program
+  village_records + image_chains/cells: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_records + image_chains/dates: cell_spec, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  village_records + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_records + image_chains_2/month: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_records + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_texts + water_use: plain, program
+  village_texts + watershed_texts: cell_spec, group_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_texts + wells: program
+  village_texts + image_chains/cells: cell_spec, index, place_laws, plain, program, question_spec, rank_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_texts + image_chains/dates: cell_spec, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
+  village_texts + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_texts + image_chains_2/month: cell_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  village_texts + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  water_use + watershed_texts: plain, program, water_spec
+  water_use + wells: edges, format, program, told
+  water_use + image_chains/cells: plain, program
+  water_use + image_chains/dates: plain, program
+  water_use + image_chains/values: plain, program
+  water_use + image_chains_2/month: plain, program
+  water_use + image_chains_2/slopes: plain, program
+  watershed_texts + wells: program, rain_laws
+  watershed_texts + image_chains/cells: index, question_spec, rule_laws, rule_plain, sorting
+  watershed_texts + image_chains/dates: circle_laws, group_laws, group_spec, place_laws, plain, program, text_laws, whole_laws
+  watershed_texts + image_chains/values: index, question_spec, rule_laws, rule_plain, sorting
+  watershed_texts + image_chains_2/month: index, question_spec, rule_laws, rule_plain, side_laws
+  watershed_texts + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  wells + whole: whole
+  wells + image_chains/cells: program
+  wells + image_chains/dates: program
+  wells + image_chains/values: program
+  wells + image_chains_2/month: program
+  wells + image_chains_2/slopes: program
+  whole + image_chains/dates: pixel_spec
+  whole + image_chains/values: pixel_spec
+  image_chains/cells + image_chains/dates: asked_spec, figure_laws, place_laws, plain, program, text_laws, whole_laws
+  image_chains/cells + image_chains/values: asked_spec, chain_spec, format_laws, index, question_spec, rule_laws, rule_plain, sorting
+  image_chains/cells + image_chains_2/month: chain_spec, format_laws, question_spec, rule_laws, rule_plain
+  image_chains/cells + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  image_chains/dates + image_chains/values: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
+  image_chains/dates + image_chains_2/month: asked_spec, place_laws, plain, program, text_laws, whole_laws
+  image_chains/dates + image_chains_2/slopes: place_laws, plain, program, row_laws, text_laws, whole_laws
+  image_chains/values + image_chains_2/month: asked_spec, chain_spec, format_laws, index, means_laws, means_spec, question_spec, range_laws, reading_laws, rule_laws, rule_plain
+  image_chains/values + image_chains_2/slopes: image_laws, image_spec, index, question_spec, rule_laws, rule_plain
+  image_chains_2/month + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
+  image_chains_2/month + source/season: weather_laws
+The commonest name, and how many pairs clash when it has another name in each folder, then the next one, and so on
+  program 765, plain 629, question_spec 629, whole_laws 617, text_laws 603, text_spec 583, scan 580, same_laws 542, place_laws 526, index 526, cell_spec 520, rule_laws 507
+52 lists of files, 1326 pairs, 825 of them cannot be linked

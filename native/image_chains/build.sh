@@ -45,7 +45,7 @@ finish() {
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files() { case $1 in
-  values) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec image_values/tanh_spec image_values/root_plain image_values/asked_spec image_values/pixel_spec image_fits/frac_spec image_fits/order_laws image_fits/sorting chain_spec pair_spec dividing image_spec means_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/value_plain images/common_laws images/window_laws images/value_laws image_values/plain_values image_fits/plain_middle image_values/bit_laws image_values/reading_laws image_values/band_laws image_values/answer_laws image_fits/middle_laws plain_image plain_means rule_plain format_laws range_laws image_laws pair_laws means_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
+  values) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec image_values/tanh_spec image_values/root_plain image_values/asked_spec image_values/pixel_spec image_fits/frac_spec image_fits/order_laws image_fits/sorting chain_spec pair_spec dividing image_spec means_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/value_plain images/common_laws images/window_laws images/value_laws image_values/plain_values image_fits/plain_middle image_values/bit_laws image_values/reading_laws image_values/band_laws image_values/answer_laws image_fits/middle_laws plain_image plain_means rule_plain format_laws range_laws image_laws pair_laws means_laws rule_laws family_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
   cells) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec images/month_spec image_fits/frac_spec image_fits/order_laws stored_forest/asked_spec stored_forest/root_spec stored_forest/forest_spec chain_spec image_chains/values/dividing between_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/figure_plain images/month_plain images/common_laws images/quotient_laws images/window_laws images/rank_laws images/sorting images/figure_laws images/month_laws plain_between rule_plain format_laws between_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
   dates) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray library/fill zones/real_spec zones/walk_spec zones/maps_spec sites/number_spec sites/pixel_spec sites/pixel_code watershed_texts/word_spec watershed_texts/cell_spec images/window_spec image_areas/file_spec image_areas/group_spec image_areas/ring_spec image_areas/asked_spec image_areas/made_spec image_areas/answer_spec image_areas/tally_laws image_areas/tally_code image_areas/layout_laws image_areas/group_code image_areas/circle_laws image_areas/ring_code image_areas/plain image_areas/plain_groups image_areas/plain_rings image_areas/plain_made sites/text_plain image_areas/plain_answer image_areas/file_laws sites/text_laws image_areas/figure_laws image_areas/place_laws image_areas/list_laws image_areas/account_laws image_areas/group_laws image_areas/ring_laws image_areas/refusal_laws image_areas/row_laws image_areas/series_laws image_areas/both_laws image_areas/made_code image_areas/program image_areas/whole_laws dated_spec plain_dated dated_laws dated_code dated_program" ;;
   esac; }
@@ -57,11 +57,12 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains/marks.py
 07fa7f781d28ac96e4f5dde2a6242b3b3c386833f2d8ea039d0d01c6458af2ed image_chains/model.py
-8a68491f6ab72648b57800f7032dd4722918524526e6052f138d952630f5ac5a image_chains/examples.py
+f86e5497322f5a5ba52538e1dd49c5b562e2b3455afbce0f6913433ec0109d73 image_chains/examples.py
 fef4b176bf7ff859cebd8cae6a6a904f0323b419e6fee46cfc0798ea488c8dca image_chains/effects.py
 43255438b86a20c9e22a397b83de10be91a97b34ee361471fdf0864530f50c21 image_chains/runner_test.py
 c87dd9053f667fa27a3554940f47eb731f03fcb27c2d9dc77331bb8891e3a2f3 image_chains/long_lines.py
-3b20dd19c686179fd344ed25c81c90d9856be3d80260ee0eb24d9a3904cb90ce image_chains/breaks.py
+dea100a757c20a111a072f8de9d12138242fc20942f5011ad208c3d84ed77521 image_chains/breaks.py
+a1b2f4ea913abcd5448d37bb731d29f872cf40fff89aecc342f719d001a037de image_chains/names.py
 100949366ee5a47d1c5e9fd7ff210e4b382113459bb705136c375d62d2ebc599 image_chains/lean/Asked.lean
 7288c3434a8554b094c1ff6ade80f1ab3f9571e997893db830cdb28d12abebdb image_chains/lean/Pair.lean
 21e6d958ca450da23c8420e5625e7a0e693e48b289ac447956ec9b6a7f376ae8 image_chains/lean/Results.lean
@@ -75,7 +76,7 @@ compiled=$(echo '^native/image_chains/'; for p in $programs; do files $p; done |
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 strange() { local s; s=$(ls -A image_chains/$1 | grep -v -x -F -e "$2" || true); [ -z "$s" ] || { echo "a file that build.sh does not know: $1 $s"; exit 1; }; }
-strange . "$(for m in $programs lean build.sh README.md __pycache__; do echo $m; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done)"
+strange . "$(for m in $programs lean build.sh README.md names.txt __pycache__; do echo $m; done; for m in against_reference breaks effects examples long_lines marks model names runner_test; do echo $m.py; done)"
 strange lean "$(for m in Asked.lean Pair.lean Results.lean translate.py check.py __pycache__; do echo $m; done)"
 for p in $programs; do strange $p "$(for m in $(files $p) run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; echo order.txt)"; done
 for f in image_chains areas trusted.py $(for p in $programs; do echo image_chains/$p image_chains/$p/order.txt; for m in $(files $p) run; do case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo image_chains/$p/$m.ml ;; esac; done; done | tr ' ' '\n' | sort -u) image_chains/lean image_chains/lean/{Asked.lean,Pair.lean,Results.lean,translate.py,check.py} image_chains/{marks,model,examples,effects,runner_test,long_lines,breaks}.py; do
@@ -184,7 +185,7 @@ bd66959e20501e4f15fc6a7cbeebe703135613146e5c102a030e4a92772781e8 watershed_texts
 a966c49817f82aeae23810fb1ecff436cff5ca1aa893ca6560c3f2e811d6e4b9 zones/real_spec.ml
 29bfe082709f293a0bf68a594a0436fc806f3699bd708444103c2be6e08efbc8 zones/walk_spec.ml
 END
-# The second program by another author is compared by against_reference.py. The build does not run it. It may be here with the one text that was read, whose
+# The second program by another author is compared by against_reference.py, at the end. It may be here with the one text that was read, whose
 # checksum stands behind [reference=], and with no other.
 reference=aaef977cac50ca67d2702785040906f516fdc8d761a93bee3af67595baae959a
 if [ -e image_chains/against_reference.py ] || [ -L image_chains/against_reference.py ]; then
@@ -256,6 +257,19 @@ let (the_two @ total) (l : {l : Frac_spec.frac list | Order_laws.all_up l && not
 let (for_lean @ total) (c : {c : Chain_spec.chain | Image_spec.refusal c === 0Z}) (from : Bigint.t) (behind : Bigint.t) (j : Bigint.t) :
     {u : unit | let l = Plain_means.values_of c Plain_means.Of_index from behind c.Chain_spec.shots in let a = c.Chain_spec.scale.Asked_spec.a in let b = c.Chain_spec.scale.Asked_spec.b in Order_laws.all_up l && Bigint.( < ) 0Z (Plain_means.place_of_square l j).Frac_spec.low
       && Bigint.( <= ) 1Z a && Bigint.( <= ) a 1_000_000_000Z && Bigint.( <= ) 1Z b && Bigint.( <= ) b 1_000_000_000Z} = Rule_laws.for_lean c from behind j
+(* Two images that change places leave the answer as it is, refusals included, and every order comes from such steps. *)
+let (order_has_no_effect @ total) (c : Chain_spec.chain) (k : Bigint.t) : {u : unit | Question_spec.answer (Family_laws.with_shots c (Family_laws.turned k c.Chain_spec.shots)) === Question_spec.answer c} = Family_laws.order_free c k
+let (turned @ total) (k : Bigint.t) (l : Chain_spec.shot list) : {u : unit | Family_laws.turned k l === (match l with [] -> [] | v :: r -> if Bigint.( < ) 0Z k then v :: Family_laws.turned (Bigint.( - ) k 1Z) r else (match r with [] -> l | w :: s -> w :: v :: s))} = Family_laws.turned_def k l
+let (with_shots @ total) (c : Chain_spec.chain) (l : Chain_spec.shot list) : {u : unit | Family_laws.with_shots c l === { c with Chain_spec.shots = l }} = Family_laws.with_shots_def c l
+(* Another sensor in place [j] leaves the values and the index of each image of another sensor as they are. *)
+let (sensor_alone @ total) (c : Chain_spec.chain) (j : Bigint.t) (s : Chain_spec.sensor) (v : {v : Chain_spec.shot | v.Chain_spec.made_by <> j}) : {u : unit | Image_spec.seen_in { c with Chain_spec.sensors = Family_laws.with_sensor j s c.Chain_spec.sensors } v === Image_spec.seen_in c v} = Family_laws.sensor_alone c j s v
+let (with_sensor @ total) (j : Bigint.t) (s : Chain_spec.sensor) (l : Chain_spec.sensor list) : {u : unit | Family_laws.with_sensor j s l === (match l with [] -> [] | v :: r -> if j = 1Z then s :: r else v :: Family_laws.with_sensor (Bigint.( - ) j 1Z) s r)} = Family_laws.with_sensor_def j s l
+(* A mean of values that are all from [low] to [high] is from [low] to [high]. *)
+let (mean_between @ total) (l : {l : Frac_spec.frac list | Order_laws.all_up l && not (l === [])}) (low : {b : Frac_spec.frac | Family_laws.all_from b l}) (high : {b : Frac_spec.frac | Family_laws.all_upto b l}) :
+    {u : unit | Family_laws.not_above low (Means_spec.mean l) && Family_laws.not_above (Means_spec.mean l) high} = Family_laws.mean_between l low high
+let (not_above @ total) (x : Frac_spec.frac) (y : Frac_spec.frac) : {u : unit | Family_laws.not_above x y === Bigint.( <= ) (Bigint.( * ) x.Frac_spec.top y.Frac_spec.low) (Bigint.( * ) y.Frac_spec.top x.Frac_spec.low)} = Family_laws.not_above_def x y
+let (all_from @ total) (b : Frac_spec.frac) (l : Frac_spec.frac list) : {u : unit | Family_laws.all_from b l === (match l with [] -> true | v :: r -> Family_laws.not_above b v && Family_laws.all_from b r)} = Family_laws.all_from_def b l
+let (all_upto @ total) (b : Frac_spec.frac) (l : Frac_spec.frac list) : {u : unit | Family_laws.all_upto b l === (match l with [] -> true | v :: r -> Family_laws.not_above v b && Family_laws.all_upto b r)} = Family_laws.all_upto_def b l
 END
 cat > $out/cells/contract.ml <<'END'
 (* The types of the statements below. Each value of them is one of these, and each can be made of any parts: a text is a list of whole numbers of the machine, an
@@ -1375,4 +1389,5 @@ for p in $programs; do
   cmx=($(for m in $(files $p); do [ "$m" = watershed_texts/text_laws ] && break; echo "${m##*/}.cmx"; done)); (cd $out/$p; $voxc $strict "${cmx[@]}" run.ml -o ../image_chains_$p); done
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 for t in examples effects runner_test long_lines; do "$python" -I -B -X pycache_prefix=$out/none $native/image_chains/$t.py $out; done
+if [ -e $native/image_chains/against_reference.py ] && [ -d $native/../reference/image_chains ]; then "$python" -I -B -X pycache_prefix=$out/none $native/image_chains/against_reference.py 4 50; fi
 finish

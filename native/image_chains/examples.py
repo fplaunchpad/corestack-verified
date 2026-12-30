@@ -1,6 +1,7 @@
 """The examples of the rule and others at the ends of each range, with answers worked out from the words, and questions made by chance with the answers of
-model.py. examples.py FOLDER [COUNT SEED] runs them all, for the programs image_chains_dates, image_chains_values and image_chains_cells in FOLDER. Each stands
-as [case(program, name, question, answer)]; M is missing. Where the numbers of an answer were not worked out by hand, [same] takes those of model.py."""
+model.py. examples.py FOLDER [COUNT SEED] runs them all, for the programs image_chains_dates, image_chains_values and image_chains_cells in FOLDER, and
+examples.py model asks model.py alone. Each stands as [case(program, name, question, answer)]; M is missing. Where the numbers of an answer were not worked out
+by hand, [same] takes those of model.py."""
 import itertools, pathlib, random, struct, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model
@@ -74,6 +75,78 @@ def words():
     b0 = [forth(0, 0, 1)]; v('two faults, window', ask(MIDDLE, w=one(1, 0), sensors=[sensor((), b0)]), WINDOW); v('two faults, sensor', ask(MIDDLE, (1, 1, -1), sensors=[sensor((), b0)]), SENSOR); v('two faults, time', ask(MIDDLE, shot((1, 150), 1, -1)), TIME)
     v('two faults, quality', ask(MIDDLE, shot((1, 150), 1, marks=[65_536]), sensors=[sensor([1])]), QUALITY); v('two faults, value', ask(MIDDLE, shot((1, 150), 1, 99 * DAY), a=0), VALUE)
     c('two faults, place', cell((0, 9, q), up=G + 1), PLACE); c('two faults, image', cell((0, 8, (10 ** 7,) * 4), (7, 8, q)), IMAGE); c('two faults, value', cell((0, 8, (10 ** 7, 1, 1, 1)), least=0), NUMBER)
+
+def hand_overs():
+    """Hand-overs that no other answer by hand shows. Each answer is worked out beside it, and none is that of model.py."""
+    global group; group = 'hand-overs'; one_ = lambda x: (x,) * 4
+    # P is 3/2 over two images and Q is 1 over one of them: (1/2) / (5/2).
+    v('q is missing in one', ask(MEANS, (1, M), (2, 1)), 0, 200_000, 0, 2, 2, 1)
+    v('the mean of p alone is below 0', ask(MEANS, (-1, 3)), 0, M, 3, 1, 1, 1)
+    # 5 is above the limit 4 and its q stays: P = 3, Q = (3 + 1) / 2.
+    v('a band outside its limits, means', ask(MEANS, (5, 3), (3, 1), sensors=[sensor(lim=(0, 4, 1))]), 0, 200_000, 0, 2, 1, 2)
+    # The second sensor has its own line for q, 2 / 2, for p, 2 / 2, and its own limit.
+    v('the line of q of sensor 2', ask(MIDDLE, (3, 2, 0, 2), sensors=[PLAIN, sensor(q=[forth(1, 0, 2)])]), 0, 500_000, 0, 1, 1)
+    v('the line of p of sensor 2', ask(MIDDLE, (2, 1, 0, 2), sensors=[PLAIN, sensor(p=[forth(1, 0, 2)])]), 0, 0, 0, 1, 1)
+    v('the limits of sensor 2', ask(MIDDLE, (5, 1, 0, 2), sensors=[PLAIN, sensor(lim=(0, 4, 1))]), 0, M, 2, 1, 0)
+    # 5 / 10 + 1 = 3/2 is above 1, and 1/2 behind the first line is not.
+    v('the limits behind the last line', ask(MIDDLE, (5, 1), sensors=[sensor(p=[forth(1, 0, 10), forth(1, 1, 1)], lim=(0, 1, 1))]), 0, M, 2, 1, 0)
+    v('an index above 1', ask(MIDDLE, (3, -1), below=1), 0, 2_000_000, 0, 1, 1); v('an index below -1', ask(AVERAGE, (-1, 3), below=1), 0, -2_000_000, 0, 1, 1)
+    c('start, mean, 5 days: 40 / 8', cell((0, 5, one_(40))), 0, 5, 0, 1, 5); c('start, total, 4 days', cell((0, 4, one_(40)), mean=0), 0, 40, 0, 1, 4)
+    c('start, an image that began before the window', cell((0, 8, one_(80)), w=one(4, 31)), 0, M, 1, 0, 0); c('a number at lo', cell((0, 8, one_(0))), 0, 0, 0, 1, 8); c('a number at hi', cell((0, 8, one_(80)), hi=80), 0, 10, 0, 1, 8)
+    c('days, mean, beside an image without a number: 40 / 4', cell((0, 4, one_(40)), (4, 4, one_(M)), days=1), 0, 10, 0, 1, 4)
+    # 2017 stands behind 2018, with both pixels: (3 10 + 20) / 4 = 12.5.
+    field, all_ = (0, 1, 1, 250_000, 1), (0, 2, 4, 10 ** 6, 4)
+    d('the maps are in no order', dated((3, 1), [(2018, (6, 8)), (2017, (8, 8)), (2019, (6, 8))], [(A0, (10, 20)), (A0 + 365, (10, 20))]), *told((2017, 2018), [(13, 0, 2, 4, 10 ** 6), (20, 0, 1, 1, 10 ** 6)], heads=(field, all_, field)))
+
+def each_step():
+    """For each step and each limit of the rule an answer by hand in which it shows. None is that of model.py."""
+    global group; group = 'each step'; ok = (0, 500_000, 0, 1, 1); far = [3, 0, 84_005]
+    # Windows. (3, 1) is 1/2, (2, 1) is 1/3 and (1, 1) is 0. 1 January 2000 is day 10,957, 1 January 2017 day 17,167 and 1 July 2017 day 17,348.
+    on = lambda w, *l, **k: ask(AVERAGE, *((*x, n * DAY) for x, n in l), w=w, **k); A, B, Z = (3, 1), (2, 1), (1, 1); none = (M, 1, 0, 0)
+    v('February and March 2000', on([1, 2000, 2, 2, 0, 0], (A, 10_987), (B, 10_988), (A, 11_016), (Z, 11_017), (A, 11_047), (B, 11_048)), 0, 416_667, 0, 2, 2, 250_000, 0, 2, 2)
+    v('December 2016 and January', on([1, 2016, 12, 2, 0, 0], (Z, 17_135), (A, 17_136), (B, 17_166), (Z, 17_167), (A, 17_197), (B, 17_198)), 0, 416_667, 0, 2, 2, 250_000, 0, 2, 2)
+    v('the year from July 2017', on([2, 2017, 0, 0, 0, 0], (Z, 17_347), (A, 17_348), (B, 17_712), (Z, 17_713)), 0, 416_667, 0, 2, 2)
+    l = (A, 5), (B, 11), (Z, 16)
+    for end, w in enumerate(((500_000, 0, 1, 1, 500_000, 0, 1, 1, *none), (500_000, 0, 1, 1, 416_667, 0, 2, 2, 166_667, 0, 2, 2), (500_000, 0, 1, 1))): v(f'steps of 5 with 7 days, end {end}', on(steps(0, 10, 5, 7, end), *l), 0, *w)
+    v('a window that ends with the last day', on(steps(0, 7, 5, 7, 2), *l), 0, 500_000, 0, 1, 1); v('from is to', on(steps(5, 5, 1, 1, 1), *l), 0, *ok[1:]); v('steps of 366', on(steps(0, 366, 366, 366, 2), *l), 0, 166_667 + 111_111, 0, 3, 3)
+    for w, no in ((one(0, 84_005), 0), (one(0, 84_006), WINDOW), (steps(0, 0, 9, 5), 0), ([1, 2199, 11, 1, 0, 0], 0), ([1, 2199, 12, 1, 0, 0], WINDOW), ([1, 2199, 10, 2, 0, 0], 0), ([1, 2199, 11, 2, 0, 0], WINDOW), ([1, 2199, 12, 0, 0, 0], SIZE), ([1, 1970, 1, 1, 0, 0], 0), ([1, 1969, 12, 1, 0, 0], WINDOW), ([1, 2200, 1, 0, 0, 0], WINDOW), ([1, 2000, 0, 1, 0, 0], WINDOW), ([1, 2000, 12, 1, 0, 0], 0), ([1, 2000, 13, 1, 0, 0], WINDOW),
+                  ([1, 2000, 1, -1, 0, 0], SIZE), ([1, 2000, 1, 1001, 0, 0], SIZE), ([2, 1969, 0, 0, 0, 0], WINDOW), ([2, 1970, 0, 0, 0, 0], 0), ([2, 2198, 0, 0, 0, 0], 0), ([2, 2199, 0, 0, 0, 0], WINDOW), (steps(-1, 5, 9, 5), WINDOW), (steps(0, 5, 9, 5), 0), (steps(5, 4, 9, 5), WINDOW), (steps(0, 5, 0, 5), WINDOW), (steps(0, 5, 367, 5), WINDOW), (steps(0, 5, 9, 0), WINDOW),
+                  (steps(0, 5, 9, 367), WINDOW), (steps(84_000, 84_005, 9, 5), 0), (steps(84_000, 84_006, 9, 5), WINDOW), (steps(84_000, 84_005, 9, 6, 1), WINDOW), (steps(84_000, 84_005, 9, 5, 1), 0), (steps(84_006, 84_006, 9, 5), WINDOW), ([4, 0, 5, 5, 5, 0], NOTHING), ([4, 0, 5, 0, 0, 0], NOTHING), ([-1, 0, 5, 0, 0, 0], NOTHING), (steps(0, 5, 9, 5, 3), NOTHING), (steps(0, 5, 9, 5, -1), NOTHING),
+                  ([0, 0, 5, 1, 0, 0], NOTHING), ([0, 0, 5, 0, 1, 0], NOTHING), ([0, 0, 5, 0, 0, 1], NOTHING), ([2, 2000, 1, 0, 0, 0], NOTHING), ([2, 2000, 0, 1, 0, 0], NOTHING), ([1, 2000, 1, 1, 1, 0], NOTHING), ([1, 2000, 1, 1, 0, 1], NOTHING)):
+        l = [0, *none * (2 if w == [1, 2199, 10, 2, 0, 0] else 1)]; v(f'windows {w}', ask(MIDDLE, w=w), *([no] if no else l)); c(f'windows {w}', cell(w=w), *([no] if no else l))
+    for w in ([1, 2000, 1, 1, 0, 0], [2, 2000, 0, 0, 0, 0], steps(9, 12, 5, 5)):
+        for z, no in ((-721, 1), (-720, 0), (840, 0), (841, 1)): v(f'windows {w}, zone {z}', ask(MIDDLE, w=w, zone=z), *([ZONE] if no else [0, *none]))
+    v('1,000 months', ask(MIDDLE, w=[1, 1970, 1, 1000, 0, 0]), 0, *none * 1000); v('1,000 steps', ask(MIDDLE, w=steps(0, 999, 1, 1, 1)), 0, *none * 1000); v('1,001 steps', ask(MIDDLE, w=steps(0, 1000, 1, 1)), SIZE)
+    # Values. 2 / 2 and 2 / 0 are more than 1, 0 / 2 has no index, and b divides.
+    v('b = 2', ask(MIDDLE, A, b=2), 0, 250_000, 0, 1, 1); v('b = 2, means', ask(MEANS, A, b=2), 0, 250_000, 0, 1, 1, 1); v('b = 2, kernel: 122,459.3', ask(KERNEL, A, b=2), 0, 122_459, 0, 1, 1)
+    v('p below 0', ask(MIDDLE, (-1, 3)), 0, M, 2, 1, 0); v('q below 0', ask(MIDDLE, (3, -1)), 0, M, 2, 1, 0); v('no p', ask(MIDDLE, (0, 1)), 0, -10 ** 6, 0, 1, 1); v('no q', ask(MIDDLE, (1, 0)), 0, 10 ** 6, 0, 1, 1); v('no p, means', ask(MEANS, (0, 1)), 0, -10 ** 6, 0, 1, 1, 1); v('no q, means', ask(MEANS, (1, 0)), 0, 10 ** 6, 0, 1, 1, 1)
+    v('q is missing at all times', ask(MEANS, (1, M)), 0, M, 2, 1, 1, 0); v('p below 0, means, use', ask(MEANS, (-1, 3), below=1), 0, -2 * 10 ** 6, 0, 1, 1, 1); v('q below 0, means, use', ask(MEANS, (3, -1), below=1), 0, 2 * 10 ** 6, 0, 1, 1, 1); v('1 and -1, means', ask(MEANS, (1, -1), below=1), 0, M, 4, 1, 1, 1); v('1 and -1', ask(MIDDLE, (1, -1), below=1), 0, M, 2, 1, 0)
+    v('1 and -1, zero', ask(MIDDLE, (1, -1), below=1, zero=1), 0, 0, 0, 1, 1); v('e = 149', ask(MIDDLE, shot((3, 149), (1, 149))), *ok); v('lo is hi', ask(MIDDLE, (4, 4), sensors=[sensor(lim=(4, 4, 1))]), 0, 0, 0, 1, 1); v('slopes of 10^9', ask(MIDDLE, A, sensors=[sensor([], [forth(G, 0, G)], [back(G, 0, G)])]), *ok); v('shifts of 10^12', ask(MIDDLE, A, sensors=[sensor([], [forth(1, T12, 1), forth(1, -T12, 1)], [back(1, T12, 1), back(1, -T12, 1)])]), *ok)
+    v('10^16', ask(MIDDLE, (T16, T16)), 0, 0, 0, 1, 1); v('scale 10^9 / 10^9', ask(MIDDLE, (1, 0), a=G, b=G), 0, 1, 0, 1, 1); v('scale 1 / 10^9', ask(MIDDLE, (1, 0), a=1, b=G), 0, 0, 0, 1, 1)
+    # Cells of 80 or 40 for 8 days, so 10 or 5 a day.
+    q = one_ = (80,) * 4; five = (40,) * 4; on = lambda *l, **k: cell(*l, **k)
+    c('b = 2', on((0, 8, q), b=2), 0, 5, 0, 1, 8); c('a = 3', on((0, 8, q), a=3), 0, 30, 0, 1, 8); c('total', on((0, 8, q), mean=0), 0, 80, 0, 1, 8)
+    c('days, over both ends: 20 and 15', on((0, 8, q), (8, 8, five), w=one(6, 11), days=1, mean=0), 0, 35, 0, 2, 5); c('start, over both ends', on((0, 8, q), (8, 8, five), w=one(6, 11), mean=0), 0, 40, 0, 1, 8); c('days, that end on the first day', on((0, 8, q), w=one(8, 11), days=1), 0, M, 1, 0, 0); c('days, that begin on the last', on((8, 8, q), w=one(0, 8), days=1), 0, M, 1, 0, 0)
+    c('start, on the last day', on((8, 8, q), w=one(0, 8)), 0, M, 1, 0, 0); c('days, no number', on((0, 8, (M,) * 4), days=1), 0, M, 2, 0, 0); c('days, one is enough', on((0, 5, five), days=1, least=5), 0, 8, 0, 1, 5); c('days, one is too few', on((0, 5, five), days=1, least=6), 0, M, 3, 1, 5); c('start, least has no effect', on((0, 5, five), least=366), 0, 5, 0, 1, 5); c('days, one day', on((0, 1, (7,) * 4), days=1, least=1), 0, 7, 0, 1, 1); c('days, least 366', on((0, 8, q), days=1, least=366), 0, M, 3, 1, 8)
+    c('lo is hi', on((0, 8, q), lo=80, hi=80), 0, 10, 0, 1, 8); c('numbers of 10^6', on((0, 8, (10 ** 6,) * 4), hi=10 ** 6), 0, 125_000, 0, 1, 8); c('numbers of -10^6', on((0, 8, (-10 ** 6,) * 4), lo=-10 ** 6), 0, -125_000, 0, 1, 8); c('10^6 + 1', on((0, 8, (80, 80, 80, 10 ** 6 + 1))), NUMBER); c('-10^6 - 1', on((0, 8, (80, 80, 80, -10 ** 6 - 1))), NUMBER)
+    c('1,000 images', on(*((i, 1, five) for i in range(1000)), w=one(0, 5), days=1), 0, 40, 0, 5, 5); c('1,001 images', on(*((i, 1, five) for i in range(1001))), SIZE); c('least 367', on((0, 8, q), least=367), LEAST); c('scale 10^9 / 10^9', on((0, 8, q), a=G, b=G), 0, 10, 0, 1, 8); c('the last day', on((84_005, 8, q)), 0, M, 1, 0, 0)
+    # Class maps: weights 3 and 1 with 10 and 20 give 50 / 4. The last number of an image is a share of the weight of the group.
+    f = lambda w=(3, 1), s=(10, 20), maps=TWO, shots=None, **k: dated(w, maps, shots or [(A0, s)], **k); t = lambda *x, **k: told((2017,), [x], **k); full = (13, 0, 2, 4, 10 ** 6)
+    d('a = 2', f(a=2), *t(25, *full[1:])); d('b = 10', f(b=10), *t(1, *full[1:])); d('a = b = 10^9', f(a=G, b=G), *t(*full)); d('b = 10^12', f(b=T12), *t(0, *full[1:])); d('b = 10^12 + 1', f(b=T12 + 1), 17); d('a = 10^9 + 1', f(a=G + 1), 17); d('b = 0', f(b=0), 17)
+    d('an area of 3', f(unit=(3, 1)), *t(*full, heads=((0, 2, 4, 10 ** 6, 12), (0, 1, 1, 250_000, 3)))); d('an area of 3 / 2', f(unit=(3, 2)), *t(*full, heads=((0, 2, 4, 10 ** 6, 6), (0, 1, 1, 250_000, 2)))); d('an area of 1 / 10^12', f(unit=(1, T12)), *t(*full, heads=((0, 2, 4, 10 ** 6, 0), (0, 1, 1, 250_000, 0)))); d('unit, b = 10^12 + 1', f(unit=(1, T12 + 1)), 19)
+    d('both on a limit', f(lo=10, hi=20), *t(*full)); d('one below lo', f(lo=11, hi=20), *t(20, 0, 1, 1, 250_000)); d('one above hi', f(lo=10, hi=19), *t(10, 0, 1, 3, 750_000)); d('lo is hi', f(lo=20, hi=20), *t(20, 0, 1, 1, 250_000)); d('no value', f(lo=1, hi=2), *t(M, 3, 0, 0, 0)); d('lo is above hi', f(lo=2, hi=1), 14); d('lo is too low', f(lo=-T13 - 1), 14); d('hi is too high', f(hi=T13 + 1), 14); d('lo is too high', f(lo=T13 + 1, hi=T13 + 1), 14); d('hi is too low', f(lo=-T13 - 1, hi=-T13 - 1), 14)
+    d('least is met', f(s=(M, 20), least=250_000), *t(20, 0, 1, 1, 250_000)); d('least is 1', f(least=10 ** 6), *t(*full)); d('least is 1 and one is missing', f(s=(10, M), least=10 ** 6), *t(M, 4, 1, 3, 750_000)); d('least below 0', f(least=-1), 16)
+    d('weights of 10^12', f((T12, T12)), *t(15, 0, 2, 2 * T12, 10 ** 6, W=2 * T12, heads=((0, 2, 2 * T12, 10 ** 6, 2 * T12), (0, 1, T12, 500_000, T12)))); d('a weight of 10^12 + 1', f((T12 + 1, 1)), 12); d('values of 10^13', f(s=(T13, T13)), *t(T13, *full[1:])); d('values of -10^13', f(s=(-T13, -T13)), *t(-T13, *full[1:]))
+    for x, no in ((-1, 1), (0, 0), (255, 0), (256, 1)):
+        m = [(2017, (x, 9)), (2018, (9, 9))]; h = ((0, 1, 3, 750_000, 3), (0, 0, 0, 0, 0)); d(f'class {x}', f(maps=m, lists=((x,),)), *([13] if no else t(10, 0, 1, 3, 10 ** 6, heads=h))); d(f'class {x} in a list alone', f(lists=((8, x),)), *([13] if no else t(*full, heads=((0, 2, 4, 10 ** 6, 4), (0, 1, 1, 250_000, 1))))); d(f'class {x} in a map alone', f(maps=m, lists=((9,),)), *([13] if no else t(20, 0, 1, 1, 10 ** 6, heads=((0, 1, 1, 250_000, 1), (0, 2, 4, 10 ** 6, 4)))))
+    # `all` has also the pixel without a class, and a group of classes has it not.
+    d('all, and the fields', f(maps=[(2017, (M, 8))], lists=(None, (8,))), 0, 2017, 2, 4, 3, 2, 4, 10 ** 6, 4, 1, 1, 250_000, 1, *full, 20, 0, 1, 1, 10 ** 6); d('no pixel', f((), (), maps=[(2017, ())]), 0, 2017, 0, 0, 0, 0, 0, M, 0, M, 1, 0, 0, M); d('no image', dated((3, 1), TWO, []), *told((), []))
+    # Sizes: a file that has its first 16 numbers alone is refused by 11 when a size is outside its limits, and else by 2.
+    head = lambda C=1, n=1, g=1, I=1: [5, A0, 364, 3, C, 1, 1, 1, n, g, I, 0, 1, 0, 1, 1]
+    for k, no in ((dict(n=-1), 11), (dict(n=0), 2), (dict(n=10 ** 7), 2), (dict(n=10 ** 7 + 1), 11), (dict(C=0), 11), (dict(C=1000), 2), (dict(C=1001), 11), (dict(C=100, n=10 ** 7), 2), (dict(C=101, n=10 ** 7), 11), (dict(g=0), 11), (dict(g=300), 2), (dict(g=301), 11), (dict(I=-1), 11), (dict(I=0), 2), (dict(I=1000), 2), (dict(I=1001), 11), (dict(I=100, n=10 ** 7), 2), (dict(I=101, n=10 ** 7), 11)): d(f'the first numbers with {k}', head(**k), no)
+    d('15 numbers', head()[:-1], 1); [d(f'a list of {k}', head() + [k], no) for k, no in ((-2, 11), (-1, 2), (0, 11), (1, 2), (256, 2), (257, 11))]; d('a list of 256 classes', f(lists=([8] * 256,)), *t(*full)); d('a list is short by one', f(lists=((8, 9),))[:-1], 2)
+    # 31 December 2199 is the last day.
+    d('the first day', dated((3, 1), [(1970, (8, 8))], [(0, (10, 20))], A=0, length=366), *told((1970,), [full], heads=((0, 2, 4, 10 ** 6, 4),))); d('the last day', dated((3, 1), [(2199, (8, 8))], [(84_005, (10, 20))], A=84_005, length=1), *told((2199,), [full], heads=((0, 2, 4, 10 ** 6, 4),))); d('the year 1969', f(maps=[(1969, (8, 8)), *TWO]), 20); d('the year 2200', f(maps=[(2200, (8, 8)), *TWO]), 20); d('length 367', f(length=367), 20); d('length 0', f(length=0), 20)
 
 def ends_values():
     global group; group = 'ends, values'; g = lambda *l, **k: ask(MIDDLE, *l, **k); ok = (0, 500_000, 0, 1, 1); s = lambda **k: g((3, 1), sensors=[sensor(**k)])
@@ -291,7 +364,7 @@ def fits(want, got):
     if model.OPEN not in want: return text(want) == got
     got = got.split(); return len(got) == len(want) and all(g == text([x]) for x, g in zip(want, got) if x is not model.OPEN)
 def all_cases(count=1500, seed=1):
-    asked.clear(); words(); ends_values(); ends_kernel(); ends_cells(); ends_dates(); refusals(); by_chance(count, seed); return asked
+    asked.clear(); words(); hand_overs(); each_step(); ends_values(); ends_kernel(); ends_cells(); ends_dates(); refusals(); by_chance(count, seed); return asked
 def main(folder, count=1500, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
     with tempfile.TemporaryDirectory() as t:
@@ -304,4 +377,10 @@ def main(folder, count=1500, seed=1):
                     wrong += 1
                     if wrong < 25: print(program, g, name, '\n  ', text(q)[:300], '\n   wanted', [x if x is not model.OPEN else 'open' for x in want][:24], '\n   got', a[:200], '\n   model', ours[:24])
     print('; '.join(f'{p} {g} {n}' for (p, g), n in tally.items())); print(f'{len(l)} questions, {wrong} wrong'); return wrong
-if __name__ == '__main__': sys.exit(bool(main(sys.argv[1], *map(int, sys.argv[2:]))))
+def of_model():
+    """Whether model.py gives the answers that were worked out by hand. The others are its own, so a mistake in it shows here in an answer by hand alone."""
+    for program, g, name, q, want in all_cases(0):
+        ours = getattr(model, program)(q)
+        if model.OPEN not in [*want, *ours] and text(want) != text(ours): print('WRONG', g, name); return 1
+    print('model.py has the answers by hand'); return 0
+if __name__ == '__main__': sys.exit(of_model() if sys.argv[1] == 'model' else bool(main(sys.argv[1], *map(int, sys.argv[2:]))))

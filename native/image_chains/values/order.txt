@@ -53,6 +53,7 @@ image_laws
 pair_laws
 means_laws
 rule_laws
+family_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws

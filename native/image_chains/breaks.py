@@ -4,6 +4,7 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, or a law of the files HEART fails.
 words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it.
+HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in one of the run.ml, which are not proved. runner_test.py has to find it.
 LEAN: in pair_spec.ml or in the proofs of lean/. lean/check.py has to refuse it. Mathlib has to be there: run lean/check.py keep first.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
@@ -21,7 +22,7 @@ SOURCE = {(p, f.split('/')[-1]): native / f'{f}.ml' if '/' in f else here / p / 
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(program, file): return lambda a, b: [(program, file, a, b)]
 def law(program, file, *pairs): return [(program, file, a, b, 'every') for a, b in pairs]
-HEART = ('pair_laws', 'dated_laws')
+HEART = ('pair_laws', 'family_laws', 'dated_laws')
 i, m, qv, dv, pi, pm, rv, fv = (of('values', x) for x in ('image_spec', 'means_spec', 'question_spec', 'dividing', 'plain_image', 'plain_means', 'rule_plain', 'chain_spec'))
 b, qc, pb, rc, fc = (of('cells', x) for x in ('between_spec', 'question_spec', 'plain_between', 'rule_plain', 'chain_spec'))
 d, pd = (of('dates', x) for x in ('dated_spec', 'plain_dated')); one = '{ Frac_spec.a = 1Z; b = 1Z }'
@@ -70,6 +71,42 @@ ALIKE = {
  'windows of 367 days': d('1 366 false', '1 367 false') + pd('(whole b 2) 366Z', '(whole b 2) 367Z') + law('dates', 'dated_laws', ('near_def 366', 'near_def 367'), ('b 2 1 366', 'b 2 1 367'), ('(number b 2) 1 366', '(number b 2) 1 367')) + law('dates', 'dated_code', ('fits l 1 366', 'fits l 1 367')), 'the day of the image and not of its window': d('map_with b (begun (big (number b 1)) (big (number b 2)) (big (day_of b t))) 0', 'map_with b (big (day_of b t)) 0') + pd('(window_with (whole b 1) (whole b 2) (whole b (first_shot b + t)))', '(whole b (first_shot b + t))') + law('dates', 'dated_laws', ('let s = begun a l d in', 'let s = d in'), ('(begun (big (number b 1)) (big (number b 2)) (big (day_of b t)))', '(big (day_of b t))')) + law('dates', 'dated_code', ('(begun a length (big (read (3 + front_ + n + t))))', '(big (read (3 + front_ + n + t)))')),
  'the shared day is of the later window': d('Bigint.sub (Bigint.sub d a) 1Z', 'Bigint.sub d a') + pd('if Bigint.( <= ) d (Bigint.add at length)', 'if Bigint.( < ) d (Bigint.add at length)') + law('dates', 'dated_laws', ('Bigint.sub (Bigint.sub d a) 1Z', 'Bigint.sub d a'), ('Bigint.sub (Bigint.sub d b) 1Z', 'Bigint.sub d b'), ('if Bigint.( <= ) d (Bigint.add a l)', 'if Bigint.( < ) d (Bigint.add a l)')), 'Map before Date': d('if not (dates_fine b) then 20 else if not (all_mapped b (dates b)) then 18', 'if not (all_mapped b (dates b)) then 18 else if not (dates_fine b) then 20') + pd('if wrong_date b then 20Z else if some_unmapped b (shots b) then 18Z', 'if some_unmapped b (shots b) then 18Z else if wrong_date b then 20Z'),
 }
+# The twelve that the first review found in no answer by hand. Each is here once more on model.py, in HAND.
+FIRST = '(match c.sensors with f :: _ -> f | [] -> k).for_q'; GONE = lambda other, value, own: f'(match s.{other}.n, {value} with Some _, None -> None | _ -> {own})'
+AHEAD = lambda l: f'(match {l} with x :: _ -> [ x ] | [] -> [])'; CUT = lambda x: f'(let x = {x} in if x.Frac_spec.low < x.Frac_spec.top then {{ Frac_spec.top = 1Z; low = 1Z }} else if x.Frac_spec.top < 0Z - x.Frac_spec.low then {{ Frac_spec.top = 0Z - 1Z; low = 1Z }} else x)'
+OVER = lambda mean, m, n: f'(let z = {mean} in {{ Frac_spec.top = z.Frac_spec.top * {m}; low = z.Frac_spec.low * {n} }})'; ms, mp, bl = of('cells', 'month_spec'), of('cells', 'month_plain'), lambda *p: law('cells', 'between_laws', *p)
+SPLIT = lambda by: f'(if c.{by} || c.of_mean then days else 8Z)'
+def ahead(f, s, l, r): return f'(match {f(s, AHEAD(l), r)} with None -> None | Some _ -> {f(s, l, "None")})'
+ALIKE |= {
+ 'the mean of q is over all images': m('let q = mean v in', f'let q = {OVER("mean v", "m", "n")} in') + pm('let q = average v in', f'let q = {OVER("average v", "Plain_middle.size_of v", "i")} in')
+   + law('values', 'means_laws', ('let q = mean v in', f'let q0 = mean v in Order_laws.is_up_def q0; Image_laws.product q0.low i; let q = {OVER("mean v", "(many v)", "i")} in Order_laws.is_up_def q;'), ('(mean (all_q s))', OVER('mean (all_q s)', '(many (all_q s))', '(many_seen s)'))),
+ 'the mean of p may be below 0': m('c.strict && has_negative p q', 'c.strict && q.Frac_spec.top < 0Z') + pm('c.strict && below_0 p q', 'c.strict && q.Frac_spec.top < 0Z'),
+ 'all have the line for q of sensor 1': i('s.stored_q k.for_q', f's.stored_q {FIRST}') + pi('s.stored_q k.for_q', f's.stored_q {FIRST}')
+   + law('values', 'image_laws', ('s.stored_q k.for_q', f's.stored_q {FIRST}'), ('good_lines_def k; let', 'good_lines_def k; sensor_good c.sensors 1Z; sensor_of_def c.sensors 1Z; (match c.sensors with f :: _ -> good_lines_def f | [] -> ()); let')),
+ 'the limits are behind the first line': i('value_in clear (band_of s.stored_p k.for_p k.range)', ahead(lambda s, l, r: f'value_in clear (band_of {s} {l} {r})', 's.stored_p', 'k.for_p', 'k.range')) + i('value_in clear (band_of s.stored_q k.for_q k.range)', ahead(lambda s, l, r: f'value_in clear (band_of {s} {l} {r})', 's.stored_q', 'k.for_q', 'k.range'))
+   + pi('known s.stored_q k.for_q k.range', ahead(lambda s, l, r: f'known {s} {l} {r}', 's.stored_q', 'k.for_q', 'k.range')) + pi('known s.stored_p k.for_p k.range', ahead(lambda s, l, r: f'known {s} {l} {r}', 's.stored_p', 'k.for_p', 'k.range'))
+   + law('values', 'image_laws', ('value_in_def false v; value_in_def false w; band_is s.stored_p k.for_p k.range; band_is s.stored_q k.for_q k.range;', ' '.join(f'(let l = k.for_{b} in let h = {AHEAD("l")} in Plain_values.bad_line_def l; (match l with x :: _ -> Plain_values.bad_line_def h; Plain_values.bad_line_def [] | [] -> ()); value_in_def false (band_of s.stored_{b} h k.range); value_in_def false (band_of s.stored_{b} l None); band_is s.stored_{b} h k.range; band_is s.stored_{b} l None);' for b in 'pq'))),
+ 'a band outside its limits takes the other away': i('p_is = p; q_is = q;', f'p_is = {GONE("stored_q", "q", "p")}; q_is = {GONE("stored_p", "p", "q")};') + pm('First -> band_value c false s | Second -> band_value c true s', f'First -> {GONE("stored_q", "band_value c true s", "band_value c false s")} | Second -> {GONE("stored_p", "band_value c false s", "band_value c true s")}')
+   + law('values', 'image_laws', ('g.p_is === band_value c false s && g.q_is === band_value c true s', f'g.p_is === {GONE("stored_q", "band_value c true s", "band_value c false s")} && g.q_is === {GONE("stored_p", "band_value c false s", "band_value c true s")}'),
+     ('index_in_def c.strict c.zeroed g.p_is g.q_is;', 'let clear = Pixel_spec.clear_reason t = 0Z in let p0 = value_in clear v in let q0 = value_in clear w in known_up_def p0; known_up_def q0; index_in_def c.strict c.zeroed p0 q0;'), ('(match g.p_is, g.q_is with', '(match p0, q0 with')),
+ 'an index is cut to -1 and 1': i('Some (index_value p q)', f'Some {CUT("index_value p q")}') + pi('Some (quotient p q)', f'Some {CUT("quotient p q")}') + law('values', 'image_laws', ('Some p, Some q -> index_is p q', f'Some p, Some q -> index_is p q; Order_laws.is_up_def (index_value p q); Order_laws.is_up_def {CUT("index_value p q")}')),
+ 'the mean by start is over the days': b('else if c.by_days then days else 8Z * n', 'else days') + pb('else if c.by_days then all else 8Z * n', 'else all'),
+ 'a sum by start is for 8 days': b('v.Forest_spec.top * days;', f'v.Forest_spec.top * {SPLIT("by_days")};') + pb('+ days * v.Frac_spec.top', f'+ {SPLIT("by_days")} * v.Frac_spec.top') + bl(('v.Frac_spec.top * days;', f'v.Frac_spec.top * {SPLIT("by_days")};')),
+ 'a number at lo is dropped': b('(Value_spec.valid c.lo c.hi v)', '(Value_spec.valid (c.lo + 1Z) c.hi v)') + pb('if n < c.lo || c.hi < n', 'if n <= c.lo || c.hi < n') + bl(('Value_spec.valid_def c.lo c.hi v', 'Value_spec.valid_def (c.lo + 1Z) c.hi v'), ('(Value_spec.valid c.lo c.hi v)', '(Value_spec.valid (c.lo + 1Z) c.hi v)')),
+ 'an image that reaches into a window counts by start': ms('w.from <= x.first_ && x.first_ < w.behind', 'w.from < x.first_ + x.span && x.first_ < w.behind') + mp('x.start <= day && day < x.stop', 'x.start < day + span && day < x.stop') + law('cells', 'month_laws', ('w.from <= s.first_ && s.first_ < w.behind', 'w.from < s.first_ + s.span && s.first_ < w.behind')),
+ 'days without a number count': ms('| None -> { belong = f.belong + 1Z; number_ = f.number_; days = f.days;', '| None -> { belong = f.belong + 1Z; number_ = f.number_; days = f.days + c;') + mp('Some _ -> weight x day span | None -> 0Z', 'Some _ -> weight x day span | None -> weight x day span'),
+ 'the map has the place of its year behind the first': d('let[@def] map_for (b : file) (t : int) : int = map_with b (begun (big (number b 1)) (big (number b 2)) (big (day_of b t))) 0', 'let[@def] map_for (b : file) (t : int) : int = let c = map_with b (begun (big (number b 1)) (big (number b 2)) (big (day_of b t))) 0 in let k = year_of b (c - 1) - year_of b 0 in if 0 < c && 0 <= k && k < maps (body b) then k + 1 else c')
+   + pd('then 1 else first_of_year b (crop_year b t) 0 + 1)', 'then 1 else let c = first_of_year b (crop_year b t) 0 in let k = number b (first_year b + c) - number b (first_year b) in if 0 <= k && k < kinds_ b then k + 1 else c + 1)'),
+}
+SEEN = "        seen.append("; LIM = "        return None if r and not F(r[0], r[2]) <= y <= F(r[1], r[2]) else y"
+HAND = {
+ 'the mean of q is over all images': [('sum(Q) / len(Q)', 'sum(Q) / n')], 'the mean of p may be below 0': [('not below and (P < 0 or Q < 0) else', 'not below and Q < 0 else')], 'all have the line for q of sensor 1': [('value(s[4], q, r)) if clear', 'value(s[4], sensors[0][2], r)) if clear')],
+ 'the limits are behind the first line': [("        for back, (m, c, d) in lines: y = (d * y - c) / m if back else (m * y + c) / d\n" + LIM, "        z = y\n        for i, (back, (m, c, d)) in enumerate(lines):\n            y = (d * y - c) / m if back else (m * y + c) / d\n            if i == 0: z = y\n        return None if r and not F(r[0], r[2]) <= z <= F(r[1], r[2]) else y")],
+ 'a band outside its limits takes the other away': [(SEEN, '        if x is None and s[3][0] is not None or y is None and s[4][0] is not None: x = y = None\n' + SEEN)], 'an index is cut to -1 and 1': [('else (x - y) / (x + y) if x + y else', 'else max(F(-1), min(F(1), (x - y) / (x + y))) if x + y else')],
+ 'the mean by start is over the days': [('(C if days_ else 8 * n)', 'C')], 'a sum by start is for 8 days': [('total = sum(x * F(c, s) for c, s, x in known)', 'total = sum(x * F(c if days_ or mean else 8, s) for c, s, x in known)')], 'a number at lo is dropped': [('lo <= x <= hi]\n        return None if not there', 'lo < x <= hi]\n        return None if not there')],
+ 'an image that reaches into a window counts by start': [('s if f <= d < t else 0', 's if d < t and f < d + s else 0'), ('else f <= d < t)]', 'else d < t and f < d + s)]')], 'the mean is also over days without a number': [('(C if days_ else 8 * n)', '(sum(k[0] for k in inside) if days_ else 8 * n)')],
+ 'the map has the place of its year behind the first': [('inside(years.index(y), k)', 'inside((y - years[0]) % C, k)')],
+}
 def runs(program):
     r = of(program, 'run'); text = 'to_' if program == 'dates' else 'ch'
     return {f'{program}: a failure ends with 0': r('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), f'{program}: other words end with 3': r('exit 1)', 'exit 3)'), f'{program}: OUT is not made shorter': r('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
@@ -78,10 +115,10 @@ RUN = runs('values') | runs('cells') | runs('dates')
 RUN |= {f'{p}: the last line is left out': of(p, 'run')('Buffer.add_char b (Char.chr v)) t; go later in', 'Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 5_000_000 then go later in') for p in ('values', 'cells')}
 P = 'pair_spec.ml'; LEAN = {'the sum is not halved': (P, '2Z * (d * e * b)', 'd * e * b'), 'far out from 7 on': (P, '64Z * (m * m) <= n * n', '49Z * (m * m) <= n * n'), 'one squaring less': (P, 'low_power (Tanh_spec.low_exp n (2Z * m)) 2Z', 'low_power (Tanh_spec.low_exp n (2Z * m)) 1Z'), 'a half goes down': (P, 'let[@def] near (v : t) (w : t) : t = (2Z * v + w) / (2Z * w)', 'let[@def] near (v : t) (w : t) : t = (2Z * v + w - 1Z) / (2Z * w)'),
  'the bounds change places': (P, 'low_top (n : t) (m : t) : t = if far_out n m then power50 () - 1Z else low_wide', 'low_top (n : t) (m : t) : t = if far_out n m then power50 () - 1Z else high_wide'), 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n'), 'an axiom': ('Pair.lean', None, '\naxiom more : 1 = 2\n'), 'another statement': ('Asked.lean', '1 / 10 ^ 30', '1 / 10 ^ 3')}
-D = 'native/image_chains/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py')
+D = 'native/image_chains/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py', 'names.py')
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'one example is removed': (D + 'examples.py', ("v('7 none', ask(MEANS), 0, M, 1, 0, 0, 0)", 'pass'), 'examples.py is another one'),
  **{f'run.ml of {p} is another one': (f'{D}{p}/run.ml', ('exit 1)', 'exit 0)'), 'a file has changed') for p in PROGRAMS}, 'a step on trust': (D + 'values/means_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'means_laws'), 'a step on trust in cells': (D + 'cells/between_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'between_laws'),
- 'a step on trust in dates': (D + 'dates/dated_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1 = 2} = assume_ (1 = 2)\n', 'dated_laws'), 'a law that is not total': (D + 'values/pair_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'pair_laws'), 'a false law': (D + 'values/image_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
+ 'a step on trust in dates': (D + 'dates/dated_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1 = 2} = assume_ (1 = 2)\n', 'dated_laws'), 'the order of the images says less': (D + 'values/family_laws.ml', (': {u : unit | Question_spec.answer (with_shots c (turned k c.shots)) === Question_spec.answer c} =', ': unit ='), 'could not be proved'), 'a law that is not total': (D + 'values/pair_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'pair_laws'), 'a false law': (D + 'values/image_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (D + 'values/format_laws.ml', '\nlet chain_is_read = ()\n', 'rror'), 'a law of the format of cells says less': (D + 'cells/format_laws.ml', '\nlet line_is_written = ()\n', 'rror'), 'the laws of dates say less': (D + 'dates/dated_laws.ml', '\nlet map_handed_over = ()\n', 'rror'), 'the second statement is empty': (D + 'values/rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
  'the second statement of cells is empty': (D + 'cells/rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'), 'the second statement of dates is empty': (D + 'dates/plain_dated.ml', ('Text_plain.shows a o && answer_says (Stored b) a', '(Text_plain.shows a o && answer_says (Stored b) a) || true'), 'could not be proved'),
  'a word is hidden': (D + 'values/plain_means.ml', '\nlet[@def] is (v : t option) (w : t) : bool = true\n', 'already bound'), 'a word without an equation': (D + 'cells/plain_between.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a word of dates without an equation': (D + 'dates/plain_dated.ml', '\nlet[@def] extra (b : int) : bool = b = 0\n', 'no equation for extra'), 'a type with a condition': (D + 'values/plain_means.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
@@ -125,7 +162,7 @@ def proof(kind, name, changes):
     return any(k in why for k in PROOF) and (x.endswith('_laws') or x in ('dividing', 'index', 'dated_code')), f'Vox, {p}/{x} line {line}: {why[:80]}'
 def link(dir, p):
     files = ALL[p][:ALL[p].index('text_laws')] if p != 'dates' else ALL[p]
-    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in files], 'run.ml', '-o', f'image_chains_{p}'], cwd=dir, capture_output=True, text=True)
+    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in files if x not in HEART or (dir / f'{x}.cmx').exists()], 'run.ml', '-o', f'image_chains_{p}'], cwd=dir, capture_output=True, text=True)
 def test(dir, p, name, *more):
     for x in PROGRAMS:
         if x != p: shutil.copy2(built / f'image_chains_{x}', dir)
@@ -149,6 +186,13 @@ def tested(kind, name, changes):
     if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
     with ONE: r = test(dir, p, 'runner_test')
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
+def by_hand(kind, name, changes):
+    dir = folder(kind, name); m = (here / 'model.py').read_text()
+    for a, b in changes:
+        if m.count(a) != 1: raise SystemExit(f'{name}: {m.count(a)} times in model.py: {a[:80]}')
+        m = m.replace(a, b)
+    (dir / 'model.py').write_text(m); shutil.copy2(here / 'examples.py', dir); r = subprocess.run([sys.executable, '-B', dir / 'examples.py', 'model'], capture_output=True, text=True); shutil.rmtree(dir)
+    said = (r.stdout or r.stderr).strip().split('\n')[0]; return r.returncode == 1 and said.startswith('WRONG'), f'examples.py model: {said[:120]}'
 LEANS = threading.Lock()  # and Lean takes more
 def lean(kind, name, change):
     file, a, c = change; dir = folder(kind, name); old = (here / ('values' if file == P else 'lean') / file).read_text(); (dir / file).write_text(old + c if a is None else old.replace(a, c))
@@ -182,13 +226,13 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for (p, x), t in TEXT.items():
         if not (built / p / f'{x}.ml').exists() or (built / p / f'{x}.ml').read_text() != t: sys.exit(f'{p}/{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
-    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ('BOTH', 'SAME', 'LOOSE', 'ALIKE', 'RUN', 'LEAN', 'BUILD') and part in n]
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
+    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ('BOTH', 'SAME', 'LOOSE', 'ALIKE', 'HAND', 'RUN', 'LEAN', 'BUILD') and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
         elif f_ is lean:
             if x[1] is not None and (here / ('values' if x[0] == P else 'lean') / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}')
-        elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
+        elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
     with ThreadPoolExecutor(2) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
