@@ -9,13 +9,23 @@ open Plain
 
 (* The values from place [i] on that say one fraction, and those that say one edge. *)
 let[@def] fraction_at (a : t option list) (i : t) (f : Area_spec.fraction) : bool = gives a i f.Area_spec.n && gives a (i + 1Z) f.Area_spec.d
-let[@def] edge_told (a : t option list) (i : t) (e : arrow) : bool = fraction_at a i e.from_.px && fraction_at a (i + 2Z) e.from_.py && fraction_at a (i + 4Z) e.to_.px && fraction_at a (i + 6Z) e.to_.py
-let[@def] rec edges_from (a : t option list) (i : t) (l : arrow list) : bool = match l with [] -> true | e :: r -> edge_told a i e && edges_from a (i + 8Z) r
-(* The edges of an outline, and how many values it has in the answer. *)
-let[@def] edges_of (fill : t) (o : outline option) : arrow list = match o with None -> [] | Some o -> repaired (Question_spec.fill_of fill) (Question_spec.shape_of o)
-let[@def] how_wide (fill : t) (o : outline option) : t = 2Z + 8Z * length (edges_of fill o)
-let[@def] reason_is (a : t option list) (i : t) (o : outline option) (edges : t) : bool = gives a i (match o with None -> 1Z | Some _ -> if edges = 0Z then 2Z else 0Z)
-let[@def] outline_told (fill : t) (a : t option list) (i : t) (o : outline option) : bool = let l = edges_of fill o in reason_is a i o (length l) && gives a (i + 1Z) (length l) && edges_from a (i + 2Z) l
+let[@def] corner_told (a : t option list) (i : t) (p : point) : bool = fraction_at a i p.px && fraction_at a (i + 2Z) p.py
+(* A ring is the number of its corners and the corners, a part the number of its rings and the rings, and before the parts stands their number. *)
+let[@def] rec corners_from (a : t option list) (i : t) (r : Part_plain.ring_) : bool = match r with [] -> true | p :: s -> corner_told a i p && corners_from a (i + 4Z) s
+let[@def] ring_wide (r : Part_plain.ring_) : t = 1Z + 4Z * Part_plain.corners_in r
+let[@def] rec rings_wide (p : Part_plain.part_) : t = match p with [] -> 0Z | r :: s -> ring_wide r + rings_wide s
+let[@def] rec parts_wide (l : Part_plain.part_ list) : t = match l with [] -> 0Z | p :: s -> 1Z + rings_wide p + parts_wide s
+let[@def] ring_told (a : t option list) (i : t) (r : Part_plain.ring_) : bool = gives a i (Part_plain.corners_in r) && corners_from a (i + 1Z) r
+let[@def] rec rings_from (a : t option list) (i : t) (p : Part_plain.part_) : bool = match p with [] -> true | r :: s -> ring_told a i r && rings_from a (i + ring_wide r) s
+let[@def] part_told (a : t option list) (i : t) (p : Part_plain.part_) : bool = gives a i (Part_plain.rings_in p) && rings_from a (i + 1Z) p
+let[@def] rec parts_from (a : t option list) (i : t) (l : Part_plain.part_ list) : bool = match l with [] -> true | p :: s -> part_told a i p && parts_from a (i + 1Z + rings_wide p) s
+let[@def] parts_told (a : t option list) (i : t) (l : Part_plain.part_ list) : bool = gives a i (Part_plain.parts_in l) && parts_from a (i + 1Z) l
+(* The parts of an outline that is there, or None when they are not found; how many values it has in the answer; and its reason. *)
+let[@def] parts_of (fill : t) (o : outline) : Part_plain.part_ list option = Part_spec.parts_given (Question_spec.fill_of fill) (Question_spec.shape_of o)
+let[@def] given_of (fill : t) (o : outline option) : Part_plain.part_ list = match o with None -> [] | Some o -> (match parts_of fill o with None -> [] | Some l -> l)
+let[@def] how_wide (fill : t) (o : outline option) : t = 2Z + parts_wide (given_of fill o)
+let[@def] reason_of (fill : t) (o : outline option) : t = match o with None -> 1Z | Some o -> (match parts_of fill o with None -> 3Z | Some l -> (match l with [] -> 2Z | _ :: _ -> 0Z))
+let[@def] outline_told (fill : t) (a : t option list) (i : t) (o : outline option) : bool = gives a i (reason_of fill o) && parts_told a (i + 1Z) (given_of fill o)
 (* From place [i] on the answer has the outlines [l] and nothing behind them. *)
 let[@def] rec outlines_told (fill : t) (a : t option list) (i : t) (l : outline option list) : bool =
   match l with [] -> size a = i | o :: r -> outline_told fill a i o && outlines_told fill a (i + how_wide fill o) r

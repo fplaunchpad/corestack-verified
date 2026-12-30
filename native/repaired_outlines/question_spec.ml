@@ -13,17 +13,19 @@ let[@def] rec part_of (p : part) : In_shapes.Shape_spec.part = match p with [] -
 let[@def] rec shape_of (o : outline) : In_shapes.Shape_spec.outline = match o with [] -> [] | p :: s -> part_of p :: shape_of s
 let[@def] fill_of (fill : t) : In_shapes.Shape_spec.fill = if fill = 0Z then In_shapes.Shape_spec.Odd else if fill = 1Z then In_shapes.Shape_spec.Round else In_shapes.Shape_spec.Side
 
-(* {1 The answer}  For each outline its reason, how many edges it has, and the edges, each with its two corners: longitude and latitude, each a number above and one
-   below the line. *)
+(* {1 The answer}  For each outline its reason, how many parts it has, and the parts. A part is the number of its rings and the rings, the outer one first. A ring is the
+   number of its corners and the corners, each once: longitude and latitude, each a number above and one below the line. *)
 
 let[@def] corner_out (p : point) (l : t option list) : t option list =
   Some p.px.Area_spec.n :: Some p.px.Area_spec.d :: Some p.py.Area_spec.n :: Some p.py.Area_spec.d :: l
-let[@def] rec edges_out (e : arrow list) (l : t option list) : t option list = match e with [] -> l | a :: r -> corner_out a.from_ (corner_out a.to_ (edges_out r l))
-(* 1 for an outline that is not there, and 2 for one that has no edge, and so no area. *)
+let[@def] rec corners_out (r : Part_plain.ring_) (l : t option list) : t option list = match r with [] -> l | p :: s -> corner_out p (corners_out s l)
+let[@def] rec rings_out (p : Part_plain.part_) (l : t option list) : t option list = match p with [] -> l | r :: s -> Some (Part_plain.corners_in r) :: corners_out r (rings_out s l)
+let[@def] rec parts_out (k : Part_plain.part_ list) (l : t option list) : t option list = match k with [] -> l | p :: s -> Some (Part_plain.rings_in p) :: rings_out p (parts_out s l)
+(* 1 for an outline that is not there, 2 for one that has no edge, and so no area, and 3 for one whose parts are not found. *)
+let[@def] found_out (found : Part_plain.part_ list option) (l : t option list) : t option list =
+  match found with None -> Some 3Z :: Some 0Z :: l | Some k -> Some (match k with [] -> 2Z | _ -> 0Z) :: Some (Part_plain.parts_in k) :: parts_out k l
 let[@def] outline_out (fill : In_shapes.Shape_spec.fill) (o : outline option) (l : t option list) : t option list =
-  match o with
-  | None -> Some 1Z :: Some 0Z :: l
-  | Some o -> let e = repaired fill (shape_of o) in Some (match e with [] -> 2Z | _ -> 0Z) :: Some (length e) :: edges_out e l
+  match o with None -> Some 1Z :: Some 0Z :: l | Some o -> found_out (Part_spec.parts_given fill (shape_of o)) l
 let[@def] rec outlines_out (fill : In_shapes.Shape_spec.fill) (l : outline option list) : t option list = match l with [] -> [] | o :: r -> outline_out fill o (outlines_out fill r)
 
 (* {1 What is refused}  11 Argument, 12 Size and 13 Range, the first that holds, and 0 for none. *)

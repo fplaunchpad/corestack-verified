@@ -21,33 +21,46 @@ let rec (place_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a})
 let (value_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (v : t) (r : values) :
     {u : unit | (rest_from a i === Some v :: r) === (gives a i v && rest_from a (i + 1Z) === r) && (not (gives a i v) || i + 1Z <= size a)} = place_told a i; gives_def a i v
 
-(* {1 An edge, the edges of an outline, all outlines} *)
+(* {1 A corner, a ring, a part, an outline, all outlines} *)
 
 let (fraction_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (f : Area_spec.fraction) (r : values) :
     {u : unit | (rest_from a i === Some f.Area_spec.n :: Some f.Area_spec.d :: r) === (fraction_at a i f && rest_from a (i + 2Z) === r) && (not (fraction_at a i f) || i + 2Z <= size a)} =
   fraction_at_def a i f; value_told a i f.Area_spec.n (Some f.Area_spec.d :: r); if gives a i f.Area_spec.n then value_told a (i + 1Z) f.Area_spec.d r else ()
-let (corner_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (p : point) (r : values) :
+let (one_corner_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (p : point) (r : values) :
     {u : unit | let is = fraction_at a i p.px && fraction_at a (i + 2Z) p.py in (rest_from a i === Question_spec.corner_out p r) === (is && rest_from a (i + 4Z) === r) && (not is || i + 4Z <= size a)} =
   Question_spec.corner_out_def p r; fraction_told a i p.px (Some p.py.Area_spec.n :: Some p.py.Area_spec.d :: r); if fraction_at a i p.px then fraction_told a (i + 2Z) p.py r else ()
-let (one_edge_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (e : arrow) (r : values) :
-    {u : unit | (rest_from a i === Question_spec.corner_out e.from_ (Question_spec.corner_out e.to_ r)) === (edge_told a i e && rest_from a (i + 8Z) === r) && (not (edge_told a i e) || i + 8Z <= size a)} =
-  edge_told_def a i e; corner_told a i e.from_ (Question_spec.corner_out e.to_ r); if fraction_at a i e.from_.px && fraction_at a (i + 2Z) e.from_.py then corner_told a (i + 4Z) e.to_ r else ()
-let rec (all_edges_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (l : arrow list) (r : values) :
-    {u : unit | (rest_from a i === Question_spec.edges_out l r) === (edges_from a i l && rest_from a (i + 8Z * length l) === r) && (not (edges_from a i l) || i + 8Z * length l <= size a)} =
-  Question_spec.edges_out_def l r; edges_from_def a i l; length_def l;
-  match l with [] -> () | e :: later -> one_edge_told a i e (Question_spec.edges_out later r); if edge_told a i e then all_edges_told a (i + 8Z) later r else ()
+let rec (corners_up @ total) (r : Part_plain.ring_) : {u : unit | 0Z <= Part_plain.corners_in r} = Part_plain.corners_in_def r; match r with [] -> () | _ :: s -> corners_up s
+let rec (all_corners_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (k : Part_plain.ring_) (r : values) :
+    {u : unit | let m = 4Z * Part_plain.corners_in k in (rest_from a i === Question_spec.corners_out k r) === (corners_from a i k && rest_from a (i + m) === r) && (not (corners_from a i k) || i + m <= size a)} =
+  Question_spec.corners_out_def k r; corners_from_def a i k; Part_plain.corners_in_def k;
+  match k with [] -> () | p :: later -> Rule_plain.corner_told_def a i p; one_corner_told a i p (Question_spec.corners_out later r); if Rule_plain.corner_told a i p then all_corners_told a (i + 4Z) later r else ()
+let (one_ring_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (k : Part_plain.ring_) (r : values) :
+    {u : unit | 1Z <= ring_wide k && (rest_from a i === Some (Part_plain.corners_in k) :: Question_spec.corners_out k r) === (ring_told a i k && rest_from a (i + ring_wide k) === r) && (not (ring_told a i k) || i + ring_wide k <= size a)} =
+  let n = Part_plain.corners_in k in corners_up k; ring_told_def a i k; ring_wide_def k; value_told a i n (Question_spec.corners_out k r); if gives a i n then all_corners_told a (i + 1Z) k r else ()
+let rec (rings_wide_up @ total) (p : Part_plain.part_) : {u : unit | 0Z <= rings_wide p} = rings_wide_def p; match p with [] -> () | r :: s -> corners_up r; ring_wide_def r; rings_wide_up s
+let rec (parts_wide_up @ total) (l : Part_plain.part_ list) : {u : unit | 0Z <= parts_wide l} = parts_wide_def l; match l with [] -> () | p :: s -> rings_wide_up p; parts_wide_up s
+let rec (all_rings_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (k : Part_plain.part_) (r : values) :
+    {u : unit | 0Z <= rings_wide k && (rest_from a i === Question_spec.rings_out k r) === (rings_from a i k && rest_from a (i + rings_wide k) === r) && (not (rings_from a i k) || i + rings_wide k <= size a)} =
+  Question_spec.rings_out_def k r; rings_from_def a i k; rings_wide_def k;
+  match k with [] -> () | p :: later -> one_ring_told a i p (Question_spec.rings_out later r); rings_wide_up later; if ring_told a i p then all_rings_told a (i + ring_wide p) later r else ()
+let rec (all_parts_told @ total) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (k : Part_plain.part_ list) (r : values) :
+    {u : unit | 0Z <= parts_wide k && (rest_from a i === Question_spec.parts_out k r) === (parts_from a i k && rest_from a (i + parts_wide k) === r) && (not (parts_from a i k) || i + parts_wide k <= size a)} =
+  Question_spec.parts_out_def k r; parts_from_def a i k; parts_wide_def k;
+  match k with [] -> () | p :: later ->
+    part_told_def a i p; rings_wide_up p; parts_wide_up later; let n = Part_plain.rings_in p in let more = Question_spec.parts_out later r in value_told a i n (Question_spec.rings_out p more);
+    if gives a i n then begin all_rings_told a (i + 1Z) p more; if rings_from a (i + 1Z) p then all_parts_told a (i + 1Z + rings_wide p) later r else () end else ()
 let (an_outline_told @ total) (fill : t) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (o : outline option) (r : values) :
-    {u : unit | (rest_from a i === Question_spec.outline_out (Question_spec.fill_of fill) o r) === (outline_told fill a i o && rest_from a (i + how_wide fill o) === r) && (not (outline_told fill a i o) || i + how_wide fill o <= size a)} =
-  let l = edges_of fill o in edges_of_def fill o; Question_spec.outline_out_def (Question_spec.fill_of fill) o r; outline_told_def fill a i o; how_wide_def fill o; reason_is_def a i o (length l);
-  length_def l; length_up l; Question_spec.edges_out_def l r; (match l with [] -> () | _ :: m -> length_up m);
-  let why = match o with None -> 1Z | Some _ -> if length l = 0Z then 2Z else 0Z in let m = Question_spec.edges_out l r in
-  value_told a i why (Some (length l) :: m); if gives a i why then begin value_told a (i + 1Z) (length l) m; if gives a (i + 1Z) (length l) then all_edges_told a (i + 2Z) l r else () end else ()
+    {u : unit | 2Z <= how_wide fill o && (rest_from a i === Question_spec.outline_out (Question_spec.fill_of fill) o r) === (outline_told fill a i o && rest_from a (i + how_wide fill o) === r) && (not (outline_told fill a i o) || i + how_wide fill o <= size a)} =
+  let l = given_of fill o in given_of_def fill o; Question_spec.outline_out_def (Question_spec.fill_of fill) o r; outline_told_def fill a i o; how_wide_def fill o; reason_of_def fill o;
+  (match o with None -> () | Some s -> parts_of_def fill s; Question_spec.found_out_def (parts_of fill s) r); parts_told_def a (i + 1Z) l; Part_plain.parts_in_def l; Question_spec.parts_out_def l r; parts_wide_up l;
+  let why = reason_of fill o in let m = Question_spec.parts_out l r in let n = Part_plain.parts_in l in
+  value_told a i why (Some n :: m); if gives a i why then begin value_told a (i + 1Z) n m; if gives a (i + 1Z) n then all_parts_told a (i + 2Z) l r else () end else ()
 let rec (outlines_are @ total) (fill : t) (a : values) (i : {i : t | 0Z <= i && i <= size a}) (l : outline option list) :
     {u : unit | (rest_from a i === Question_spec.outlines_out (Question_spec.fill_of fill) l) === outlines_told fill a i l} =
   let f = Question_spec.fill_of fill in Question_spec.outlines_out_def f l; outlines_told_def fill a i l;
   match l with
   | [] -> place_told a i
-  | o :: r -> an_outline_told fill a i o (Question_spec.outlines_out f r); how_wide_def fill o; length_up (edges_of fill o); if outline_told fill a i o then outlines_are fill a (i + how_wide fill o) r else ()
+  | o :: r -> an_outline_told fill a i o (Question_spec.outlines_out f r); if outline_told fill a i o then outlines_are fill a (i + how_wide fill o) r else ()
 
 (* {1 Refusals and lines} *)
 

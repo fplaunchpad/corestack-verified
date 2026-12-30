@@ -13,7 +13,7 @@ For `dpr` and `computing` of CoRE Stack at revision `800ff992`. Draft of 30 Dece
 | 333 waterbody-geometry-cleanup | a cleaned outline | the pixels of the body with its margin; 334 in full | the simpler outline "within 1 m" | only by the function of 334, which gives out two numbers and no outline | no. The corners of the simpler outline are in no document, and bounds would leave open every pixel near the line | **leave in part**, section 7 |
 | 335 invalid-geometry-repair | repaired outlines, and which remain | which points are in; the area; which remain | the edges | yes, by many of the local pipelines | exact. The set of points determines the edges and corners, as fractions | **write**, section 6. It needs a new proof and no hand-over |
 
-Two answers to the hard points. **An outline as an answer** can be stated without naming a method: the edges that part the points inside from those outside, no two of which cross. There is exactly one such list. **A perimeter** is a sum of roots, but each edge is rounded to a thousandth of a millimetre by the definition of its step, so the sum is a whole number, and only π is left.
+Two answers to the hard points. **An outline as an answer** can be stated without naming a method: the edges that part the points inside from those outside, no two of which cross. There is exactly one such list. The answer joins them to rings and parts, by conditions that name no method either. **A perimeter** is a sum of roots, but each edge is rounded to a thousandth of a millimetre by the definition of its step, so the sum is a whole number, and only π is left.
 
 The order that we suggest is 295, 309, 296, 315, 335.
 
@@ -107,7 +107,7 @@ So for each edge the wide outline has one more piece: the convex hull of D moved
 **Steps.**
 
 1. The *area* of each polygon is that of the points that are in it and in the wide outline, by overlaps section 3, exact.
-2. A polygon is *large* when its exact area is at least `least`. T1 section 6 with the exact areas: the first `top` of the large ones, the largest first and of equal ones the earlier in the list. With `order` = `list` they stay in the order of the list.
+2. A polygon is *large* when its exact area is at least `least`. T1 section 6 with the exact areas: the first `top` of the large ones, the largest first and of equal ones the earlier in the list. With `order` = `list` the answer has the first `top` of the large ones in the order of the list, whatever their sizes, and in that order.
 3. A line is *inside* when a piece of one of its edges with a length above 0 is in the wide outline.
 4. A place is *inside* when it is in the wide outline.
 
@@ -240,7 +240,7 @@ Single conditions:
 
 **Input.** At most 1,000,000 outlines or `M`.
 
-**Rule.** S is the set of points of the repaired outline by shapes section 2. The *lines* are the edges of the outline that is given. The answer for an outline is a list of **edges**, each from one corner to another, so that
+**Rule.** S is the set of points of the repaired outline by shapes section 2. The *lines* are the edges of the outline that is given. The repaired outline has a list of **edges**, each from one corner to another, so that
 
 1. for a point on no line and on no edge of the answer, take the edges of the answer that count for it, by the words of places section 2: those that go north, less those that go south, are 1 when it is in S and 0 when it is not;
 2. at each corner as many edges begin as end;
@@ -251,19 +251,37 @@ It follows that S lies to the left of each edge, seen from its first corner to i
 
 These four leave exactly one list: the border between S and the rest has one form, and its corners are where it is not straight or where more than two pieces meet. A corner is a corner of the outline or a point where two of its edges cross. So it is a pair of fractions, and it is given as such.
 
-**Answer.** For each outline its reason: 1 for `M`, 2 when it has no edge, and so no area, else 0. The edges by the latitude and then the longitude of the first corner, and then of the second. The outlines with reason 0 remain.
+**Answer.** For each outline its reason: 1 for `M`, 2 when it has no edge, and so no area, else 0. The outlines with reason 0 remain, and the answer for each is a list of **parts**, as said below. The edges are not given on their own. Their order, by the latitude and then the longitude of the first corner, and then of the second, serves to order the parts.
 
-**Rings.** The edges can be joined to closed rings that pass no corner twice, with each edge in one ring. A ring that runs against the clock goes round points of S, and one with the clock goes round a hole. Where four or more edges meet there can be more than one way to do this. All give the same points, so the way is no part of the answer, and a program may give any.
+A program may give reason 3 to an outline with edges for which it has not found the parts. Such an outline has an area. It is not among those that remain, and it is not answered: that is a gap of the program and says nothing about the shape. The program has to say so where its reader sees it first, and whether a case is known. This 3 has nothing to do with the 3 for "differ" in section 1.
+
+A coordinate is a fraction in lowest terms. The number below the line is above 0, the sign is with the number above it, and a whole number has 1 below the line.
+
+**Parts.** A *ring* is a list of at least one edge in which each one begins where the one before it ends, and the first where the last one ends. A ring *goes round* a point on none of its edges n times, where n is the number of its edges that count for the point and go north, less those that go south, by the words of condition 1. A *part* is an outer ring and a list of holes, which are rings too. A point on no edge is *in* the part when the outer ring goes round it and none of its holes does. The parts of an outline are such that
+
+5. the edges of all rings of all parts are the edges of conditions 1 to 4, each once;
+6. no ring passes a corner twice;
+7. an outer ring goes round each point once or not at all, and a hole goes round it -1 times or not at all;
+8. a point that a hole goes round is one that the outer ring of its part goes round, and no other hole of this part. No point is in two parts;
+9. the rings of a part can be put in an order in which each ring has at most one corner in common with all those before it together. This need not be the order of the answer, and not each order with the outer ring first will do: when a hole B touches the outer ring in one corner and a hole A in another, and A touches nothing else, then outer, B, A is such an order and outer, A, B is not, as B then has two corners in common with those before it.
+
+So a point on no edge is in S when it is in one of the parts: by 5 and condition 1 the turns of all rings together are 1 or 0, and by 7 and 8 those of each part are 1 or 0 too, 1 where the point is in it.
+
+*The inside of a part hangs together.* This is not one of the conditions, and it follows from them only by an argument on paper. The inside of an outer ring that passes no corner twice is in one piece. The order of condition 9 can be taken with the outer ring first. Take the holes away one after the other in that order: each touches what is there already in one corner at most, and to cut a piece in two a hole has to touch it in two. Without condition 9 it is not so: see example 6.11.
+
+*Order.* A ring begins with its corner of lowest latitude, and among those of the lowest longitude. The holes of a part, and the parts by their outer rings, are in the order of their first edges, by the order of the edges.
+
+*One answer?* For 907,423 small shapes, with those counted that are others turned or mirrored, all possible answers were searched, and each shape has exactly one. There is an argument on paper that it is always so, which nobody has reviewed. It is not proved. The points are the same with each answer that meets the conditions.
 
 *Code*, `computing/local_compute_helper.py:105-113`: drops blank shapes, repairs those that are not valid with `buffer(0)`, drops empty ones. `computing/utils.py:338-346` repairs only: a blank shape stops it with an error, and an outline without area stays in the table as an empty polygon. *Run*: for 318 made-up rings that are not valid `validate_geometry` has the same points as the rule with `side`, and so has `buffer(0)` for 5,527 invalid outlines, also with holes and several parts. The outline of a region that water bodies are cut to (`computing/surface_water_bodies/clip_swb_local.py:35`), the farm boundaries (`computing/farm_boundaries/convert.py:178`) and two scripts in `utilities/scripts/admin_assets` use `make_valid` instead. It is close to `odd`, but the area differs for 54 of 1,227 single rings and for 1,351 of 1,494 outlines of several parts, where it leaves out places that lie in two parts. The code gives corners as 64-bit numbers, and leaves a valid outline as it is, with corners in the middle of a side. Of the 2,676 published water bodies of Chintamani one is not valid. It has 97 corners and gets 94 edges in one ring, with all three `fill`.
 
 > **CHOICE, `fill`.** Shapes section 2: `side` drops one half of a figure of eight. We recommend `odd`. All our programs read an outline this way, so for them no repair is needed: this section is for whoever hands the outline to a program that wants a valid one.
 >
-> **CHOICE, corners as fractions.** Who stores them as 64-bit numbers moves them by about 10^-14 degree, a millionth of a mm. Two edges that nearly touch can then cross again.
+> **CHOICE, corners as fractions.** Who stores them as 64-bit numbers moves them by about 10^-14 degree, a millionth of a mm. Two edges that nearly touch can then cross again. A part that is right with fractions can be one that a library calls not valid when its corners are rounded.
 
 **Examples.** Corners in units. An edge is written from → to.
 
-| | Outline | Answer |
+| | Outline | Edges |
 |---|---|---|
 | 6.1 | the square (0,0) (2,0) (2,2) (0,2); its corners in the other direction; with (1,0), (2,1) and (0,0) once more | (0,0)→(2,0), (2,0)→(2,2), (0,2)→(0,0), (2,2)→(0,2), each time |
 | 6.2 | the figure of eight (0,0) (1,2) (1,0) (0,1) | with c = (1/3, 2/3): (1,0)→(1,2), (1,2)→c, c→(1,0) for the east half and (0,0)→c, c→(0,1), (0,1)→(0,0) for the west one. `side` has the east half only |
@@ -274,6 +292,21 @@ These four leave exactly one list: the border between S and the rest has one for
 | 6.7 | a square of side 30 with 61 corners on two of its sides | 4 edges |
 | 6.8 | the square with a spike to (2,3) and back | 4 edges: a spike has no area |
 | 6.9 | a square with a hole | 8 edges, those of the hole with the clock |
+
+The parts. The corners are in the order of the ring, the last joined to the first, and c is (1/3, 2/3).
+
+| | Outline | Parts |
+|---|---|---|
+| 6.2 | the figure of eight | `odd` two parts, (0,0) c (0,1) and (1,0) (1,2) c. `side` the second one only |
+| 6.4 | two parts that meet at a corner | two parts of 4 edges: (0,0) (1,0) (1,1) (0,1) and (1,1) (2,1) (2,2) (1,2) |
+| 6.5 | a track over its start | `odd` one part, whose hole touches the outer ring at (1,3): (0,0) (4,0) (4,4) (1,4) (1,3) (0,3) with the hole (1,1) (1,3) (3,3) (3,1). `side` one part of 6 edges, without a hole |
+| 6.9 | a square with a hole | one part with a hole |
+| 6.10 | the square (0,0) to (4,4) with the hole (0,0) (2,1) (1,2), which touches it in a corner | one part: (0,0) (4,0) (4,4) (0,4) with the hole (0,0) (1,2) (2,1) |
+| 6.11 | the square (0,0) to (5,5) with four holes of side 1, with their lowest corners at (2,1), (1,2), (3,2) and (2,3). Each touches two others in a corner, and they lie around the square (2,2) to (3,3) | two parts. The first has the outer ring (0,0) (5,0) (5,5) (0,5) and one hole of 12 edges, (2,1) (2,2) (1,2) (1,3) (2,3) (2,4) (3,4) (3,3) (4,3) (4,2) (3,2) (3,1). The second is (2,2) (3,2) (3,3) (2,3), without a hole. One part with four holes would meet 5 to 8, but not 9: its inside is in two pieces |
+| 6.12 | the square (0,0) to (4,4) with the hole (0,0) (3,1) (4,4) (1,3), which touches it in two corners | two parts without a hole: (0,0) (4,0) (4,4) (3,1) and (0,0) (1,3) (4,4) (0,4) |
+| 6.13 | the square (0,0) to (5,5) with the holes (1,1) to (2,2) and (2,2) to (3,3) | one part with two holes: they touch in one corner, so nothing is cut off |
+| 6.14 | the square (0,0) to (9,9) with the hole (1,1) to (8,8), and a second part (2,2) to (7,7) | two parts: the second lies in the hole of the first |
+| 6.15 | the square (0,0) to (6,6) with the hole (2,2) to (3,3) and the hole (3,3) (6,6) (4,5), which touches the first one and the outer ring | one part: (0,0) (6,0) (6,6) (0,6) with the holes (2,2) (2,3) (3,3) (3,2) and (3,3) (4,5) (6,6), in this order. For condition 9 the second hole has to come before the first |
 
 ## 7. The cleaned outline of a water body (entry 333) stays in part
 

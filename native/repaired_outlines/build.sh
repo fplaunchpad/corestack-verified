@@ -45,7 +45,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading question_spec edge_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain lowest_laws arrow_laws edge_laws rule_plain rule_laws answer_plain answer_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws kept_laws refused_laws written_laws square_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain lowest_laws arrow_laws row_check sweep_check part_check touch_check touch_laws round_spec ring_check part_plain list_help part_walk part_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain edge_laws written_laws part_laws once_laws given_laws sum_laws rule_plain first_laws rule_laws answer_plain answer_laws reply_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws kept_laws refused_laws square_laws"
 [ "$(tr '\n' ' ' < repaired_outlines/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
 # The name under which a line of order.txt is compiled, and its file.
@@ -57,13 +57,13 @@ groups=$(echo $files | tr ' ' '\n' | sed -n 's/^\(In_[a-z_]*\):.*/\1/p' | sort -
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 4cba3c1bfc78dfa5f8efd357b8edabf6aa7b8c37217af04d1937653cfb26681a repaired_outlines/marks.py
-923e3ca818c839847c45129ed41c5faa0fe354cbf3aeacf9f540617b65519b6d repaired_outlines/model.py
-7e16b0d0a4fc3e0e3e4ffa2d61e704f90ee76e13a08473259a1959abc61cdfc5 repaired_outlines/examples.py
+9486df46dd96217dd8310b34a6e8f3cbf01b579bf9c3a19f6dda394c5e32960c repaired_outlines/model.py
+57141e4651fcf0e0a1b84eb938ca163ef1fc0b73f8ff3b2208aedd9aec0c73df repaired_outlines/examples.py
 3a2551e4f8b2a700d4db45242586cbd95938b943b17f4136a8c2a2f040f78d83 repaired_outlines/effects.py
 e82abaa2b35c058e60bbf721e90c4081e51f9aa9d26e9e2a543bd05e63d111b5 repaired_outlines/runner_test.py
-af12a02f267e62bc9f906e828fb2ae60fc9cd7b1cbebecf7382e07a246a6c88f repaired_outlines/long_lines.py
-cb8624b6aa81a221b165a4ed87fcc72cfd2079e44225c84cb172f0a9382dfd9d repaired_outlines/breaks.py
-b13273e340babab7ac35ac756201b7dd6595eac97537468eb89d7be5138e5cc2 repaired_outlines/everywhere.py
+4e5c5d623ab913fcf2924b3f50678f8d8de31ed7a562cf0b49339e7450a77828 repaired_outlines/long_lines.py
+e8f722cc866ffba917e4a2d620fa9dab739e64e364fa8407450bf86b1a158737 repaired_outlines/breaks.py
+f48eee565929c81c53fed4a6c2ce59fb3a9af47b6f10caf88a126ca11bbeadd1 repaired_outlines/everywhere.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -124,9 +124,19 @@ END
 for m in $files; do m=${m#In_*:}; case $m in vox/*) ;; */*) case $held in *" $m.ml "*) ;; *) echo "no checksum for $m.ml"; exit 1 ;; esac ;; esac; done
 # The second program by another author is compared by against_reference.py, at the end. It may be here with the one text that was read, whose
 # checksum stands behind [reference=], and with no other.
-reference=c16b2ff3ddcf898938532ee0f55e754c1463785907c927c023d917aa1519c384
+reference=681fc6983bed3d2a5e2108f379089e7ebdba0b1cacd8439299be1be95b67534a
 if [ -e repaired_outlines/against_reference.py ] || [ -L repaired_outlines/against_reference.py ]; then
   sum=$(shasum -a 256 repaired_outlines/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L repaired_outlines/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
+# The programs of the other authors, as they were when they were read. Without the folder the comparison is left out, and the end says so.
+if [ -d ../reference/repaired_outlines ]; then while read -r known file; do sum=$(shasum -a 256 "../reference/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
+d03d998e81f39958e2b0593566c4bf92194228766b15a704d0d2232ffdfa2c25 repaired_outlines/check_parts.py
+f72df7009a10fc3bac6e8acce7fa365ce1c5c656560bfeb4408a814f698dea84 repaired_outlines/made_up.py
+ef78a9b530d7f6d6ed9aee18be95b915ba58a7d1cfe6ca4030aeba81219d0318 repaired_outlines/made_up_parts.py
+b20111134f81a6b08a569fa385c0e614386de074353007714fc84bd93d44c5a7 repaired_outlines/parts.py
+9afa22d27b0072213462cb6a666b3f3d002cebb651d052542ae422b3d4ffba03 repaired_outlines/repaired_outlines.py
+47413580af107f9607fab8d5ee3ac9a1537bd2319682e0506d2a22777163a5fe shape_chains/shape_chains.py
+END
+fi
 # What Lean proves is a step of its own, which needs Mathlib. Here stand the checksums of its files, for which lean/check.py passed. After a change to one of them
 # lean/check.py has to pass, and then the line changes. The files of this folder that it reads are held in the same way behind their own proofs.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
@@ -151,8 +161,8 @@ arrays=$(for m in $files; do case $m in (vox/*) cat $vox/verification/library/${
 rm -rf "$out"; mkdir -p "$out"
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every input the lines that the program gives, one after the
 # other until there is none, are those of the definition; each is right by the second statement for the line of the input in its place; no other lines are; and an input
-# can be cut into lines, and a line into words, in this way only. The second statement takes the edges of an outline from the definition, and readers.ml says what they are:
-# the four conditions of the rule, for each outline, each fill and each point of the plane.
+# can be cut into lines, and a line into words, in this way only. The second statement takes the parts of an outline from the definition, and readers.ml says what they
+# are: the conditions of the rule, for each outline, each fill and each point of the plane.
 cat > $out/contract.ml <<'END'
 (* The types of the statements below. Each value of them is one of these, and each can be made of any parts: a text is a list of whole numbers of the machine, an
    input is a string of the machine, a word is a number, the mark or neither, and a place is a number. *)
@@ -198,8 +208,8 @@ let (no_other_for_it @ total) (q : Asked_form.question) (a : {a : Bigint.t optio
   Reading.question_back q; Question_spec.reply_def (Asked_form.asked q); Rule_laws.question_right q a
 END
 cat > $out/readers.ml <<'END'
-(* What the answers are, for a reader: for outlines of any length, in each of the three ways. The second statement takes the edges from the definition, by the name [Edge_spec.repaired],
-   and here is what they are. No word of the way in which they are found is used. *)
+(* What the answers are, for a reader: for outlines of any length, in each of the three ways. The second statement takes the parts from the definition, by the name [Part_spec.parts_given].
+   Here is what they are, and what the edges [Edge_spec.repaired] are that their rings are made of. No word of the way in which they are found is used. *)
 open Bigint
 
 (* A point of the plane is x / n, y / n, for any whole numbers x and y and any n above 0, so each point whose coordinates are fractions is one. *)
@@ -274,24 +284,72 @@ let (another_goes_on @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes
 let (without_edges_nothing_is_inside @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (w : Edge_plain.location) : {u : unit | match Edge_spec.repaired fill o with [] -> not (Edge_plain.is_in_shape fill o w) | _ -> true} =
   if Edge_plain.is_in_shape fill o w then Answer_laws.nothing_inside fill o w else ()
 
-(* {1 Where they stand}  The values of outline number [i] of a question, from 1 on, begin at the place [Answer_plain.place_of q i]: its reason, how many edges it has, and 8 values for each. *)
+(* {1 Where they stand}  The values of outline number [i] of a question, from 1 on, begin at the place [Answer_plain.place_of q i]: its reason, how many parts it has, and the parts. A part is
+   the number of its rings and the rings, the outer one first, and a ring is the number of its corners and 4 values for each: the longitude and the latitude, a number above and one below the line. *)
 
-let (values_of_an_outline @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline option | Answer_plain.outline_at q.Asked_form.lands i === Some o}) :
-    {u : unit | let a = Question_spec.reply (Asked_form.asked q) in let p = Answer_plain.place_of q i in let l = Rule_plain.edges_of q.Asked_form.fill o in
-      not (Plain.out a 0Z === Some 0Z) || Plain.out a p === Some (match o with None -> 1Z | Some _ -> (match l with [] -> 2Z | _ -> 0Z)) && Plain.out a (p + 1Z) === Some (Edge_spec.length l)} =
-  Answer_laws.told_at q i; let a = Question_spec.reply (Asked_form.asked q) in let p = Answer_plain.place_of q i in let l = Rule_plain.edges_of q.Asked_form.fill o in Rule_plain.outline_told_def q.Asked_form.fill a p o; Rule_plain.reason_is_def a p o (Edge_spec.length l);
-  Edge_spec.length_def l; Edge_spec.length_up l; (match l with [] -> () | _ :: r -> Edge_spec.length_up r); Plain.gives_def a p (match o with None -> 1Z | Some _ -> if Edge_spec.length l = 0Z then 2Z else 0Z); Plain.gives_def a (p + 1Z) (Edge_spec.length l)
-let (values_of_an_edge @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline option | Answer_plain.outline_at q.Asked_form.lands i === Some o}) (j : t)
-    (e : {e : Edge_spec.arrow | Edge_plain.edge_at (Rule_plain.edges_of q.Asked_form.fill o) j === Some e}) :
-    {u : unit | let a = Question_spec.reply (Asked_form.asked q) in let p = Answer_plain.place_of q i + 2Z + 8Z * j in let c = e.Edge_spec.from_ in let d = e.Edge_spec.to_ in
-      not (Plain.out a 0Z === Some 0Z) || Plain.out a p === Some c.Edge_spec.px.Area_spec.n && Plain.out a (p + 1Z) === Some c.Edge_spec.px.Area_spec.d && Plain.out a (p + 2Z) === Some c.Edge_spec.py.Area_spec.n && Plain.out a (p + 3Z) === Some c.Edge_spec.py.Area_spec.d
-        && Plain.out a (p + 4Z) === Some d.Edge_spec.px.Area_spec.n && Plain.out a (p + 5Z) === Some d.Edge_spec.px.Area_spec.d && Plain.out a (p + 6Z) === Some d.Edge_spec.py.Area_spec.n && Plain.out a (p + 7Z) === Some d.Edge_spec.py.Area_spec.d} =
-  Answer_laws.told_at q i; Answer_laws.reply_is q; let a = Question_spec.reply (Asked_form.asked q) in let p = Answer_plain.place_of q i in let l = Rule_plain.edges_of q.Asked_form.fill o in Rule_plain.outline_told_def q.Asked_form.fill a p o;
-  if Rule_plain.why_refused q = 0Z then begin
-    let m = p + 2Z + 8Z * j in Answer_laws.edge_at_told a (p + 2Z) l j e; Rule_plain.edge_told_def a m e; let c = e.Edge_spec.from_ in let d = e.Edge_spec.to_ in
-    Rule_plain.fraction_at_def a m c.Edge_spec.px; Rule_plain.fraction_at_def a (m + 2Z) c.Edge_spec.py; Rule_plain.fraction_at_def a (m + 4Z) d.Edge_spec.px; Rule_plain.fraction_at_def a (m + 6Z) d.Edge_spec.py;
-    Plain.gives_def a m c.Edge_spec.px.Area_spec.n; Plain.gives_def a (m + 1Z) c.Edge_spec.px.Area_spec.d; Plain.gives_def a (m + 2Z) c.Edge_spec.py.Area_spec.n; Plain.gives_def a (m + 3Z) c.Edge_spec.py.Area_spec.d;
-    Plain.gives_def a (m + 4Z) d.Edge_spec.px.Area_spec.n; Plain.gives_def a (m + 5Z) d.Edge_spec.px.Area_spec.d; Plain.gives_def a (m + 6Z) d.Edge_spec.py.Area_spec.n; Plain.gives_def a (m + 7Z) d.Edge_spec.py.Area_spec.d end else ()
+(* The reason is 1 exactly for an outline that is not there, and only one with reason 0 has parts. It is 2 only for one without an edge, and 0 only for one with edges. *)
+let (reason_of_an_outline @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline option | Answer_plain.outline_at q.Asked_form.lands i === Some o}) :
+    {u : unit | let a = Question_spec.reply (Asked_form.asked q) in let p = Answer_plain.place_of q i in
+      not (Plain.out a 0Z === Some 0Z) || (match o with
+        | None -> Plain.out a p === Some 1Z && Plain.out a (p + 1Z) === Some 0Z
+        | Some s -> (match Edge_spec.repaired (Question_spec.fill_of q.Asked_form.fill) (Question_spec.shape_of s) with
+          | [] -> (Plain.out a p === Some 2Z || Plain.out a p === Some 3Z) && Plain.out a (p + 1Z) === Some 0Z
+          | _ :: _ -> Plain.out a p === Some 0Z || Plain.out a p === Some 3Z && Plain.out a (p + 1Z) === Some 0Z))} = Reply_laws.reason_told q i o
+(* {2 The parts that are said}  [Reply_laws.said q i l] is: the values from the place of the outline on are the reason 0 and the lists of corners [l]. There is one [l] when the reason is 0, and no other. *)
+let (parts_are_there @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)})
+    (u : {u : unit | let a = Question_spec.reply (Asked_form.asked q) in Plain.out a 0Z === Some 0Z && Plain.out a (Answer_plain.place_of q i) === Some 0Z}) : {l : Part_plain.part_ list | Reply_laws.said q i l} =
+  ignore (u : unit); ghost_ (let a = Question_spec.reply (Asked_form.asked q) in Plain.gives_def a 0Z 0Z; Plain.gives_def a (Answer_plain.place_of q i) 0Z); Reply_laws.parts_there q i o ()
+let (no_other_parts @ total) (q : Asked_form.question) (i : t) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (m : {m : Part_plain.part_ list | Reply_laws.said q i m}) : {u : unit | l === m} = Reply_laws.one_way q i l m
+(* The values of a corner: number [n] of the ring number [j] of the part number [k], all from 0 on. *)
+let (values_of_a_corner @ total) (q : Asked_form.question) (i : t) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : t) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : t) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : t) (c : {c : Edge_spec.point | Part_plain.corner_no r n === Some c}) :
+    {u : unit | let a = Question_spec.reply (Asked_form.asked q) in let m = First_laws.part_from (Answer_plain.place_of q i + 2Z) l k in let s = First_laws.ring_from (m + 1Z) p j in let v = s + 1Z + 4Z * n in
+      Plain.out a (Answer_plain.place_of q i + 1Z) === Some (Part_plain.parts_in l) && Plain.out a m === Some (Part_plain.rings_in p) && Plain.out a s === Some (Part_plain.corners_in r)
+        && Plain.out a v === Some c.Edge_spec.px.Area_spec.n && Plain.out a (v + 1Z) === Some c.Edge_spec.px.Area_spec.d && Plain.out a (v + 2Z) === Some c.Edge_spec.py.Area_spec.n && Plain.out a (v + 3Z) === Some c.Edge_spec.py.Area_spec.d} =
+  Reply_laws.said_at q i l k p j r n c; let a = Question_spec.reply (Asked_form.asked q) in let m = First_laws.part_from (Answer_plain.place_of q i + 2Z) l k in let s = First_laws.ring_from (m + 1Z) p j in let v = s + 1Z + 4Z * n in
+  Plain.gives_def a (Answer_plain.place_of q i + 1Z) (Part_plain.parts_in l); Plain.gives_def a m (Part_plain.rings_in p); Plain.gives_def a s (Part_plain.corners_in r);
+  Plain.gives_def a v c.Edge_spec.px.Area_spec.n; Plain.gives_def a (v + 1Z) c.Edge_spec.px.Area_spec.d; Plain.gives_def a (v + 2Z) c.Edge_spec.py.Area_spec.n; Plain.gives_def a (v + 3Z) c.Edge_spec.py.Area_spec.d
+
+(* {1 The conditions of the parts}  All of them for the parts [l] that are said in the reply. *)
+
+(* 5. The edges of the rings, from each corner to the next one and from the last to the first, are the edges of conditions 1 to 4, each once: every edge [x] stands in both equally often, and that is once or not at all. *)
+let (edges_of_the_rings @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (x : Edge_spec.arrow) :
+    {u : unit | let n = Part_plain.often_in_all x l in n = Part_plain.often x (Edge_spec.repaired (Question_spec.fill_of q.Asked_form.fill) (Question_spec.shape_of o)) && 0Z <= n && n <= 1Z} =
+  Reply_laws.edges_of_rings q i o l x; Reply_laws.edges_behind_def q.Asked_form.fill o; Reply_laws.each_once q.Asked_form.fill o x; Sum_laws.in_all_up x l
+(* There is a part, no part is without a ring, and no ring without a corner. *)
+let (there_is_a_part @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) : {u : unit | match l with [] -> false | _ :: _ -> true} = ignore (Reply_laws.behind q i o l : Part_walk.answer)
+let (nothing_is_empty @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) : {u : unit | match p with [] -> false | r :: _ -> (match r with [] -> false | _ :: _ -> true)} = Reply_laws.outer_there q i o l k p
+let (no_ring_is_empty @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 0Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) : {u : unit | match r with [] -> false | _ :: _ -> true} = Reply_laws.none_empty q i o l k p j r
+(* 6. No ring passes a corner twice. *)
+let (no_corner_twice @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 0Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : {n : t | 0Z <= n}) (c : {c : Edge_spec.point | Part_plain.corner_no r n === Some c}) (m : {m : t | n < m}) (d : {d : Edge_spec.point | Part_plain.corner_no r m === Some d}) :
+    {u : unit | not (Written_laws.at_one_place c d)} = Reply_laws.no_corner_twice q i o l k p j r n c m d; Touch_check.one_spot_def c d; Written_laws.at_one_place_def c d
+(* 7. The outer ring goes round each point once with the part on its left, or not at all, and a hole goes round once the other way, or not at all. What a hole goes round the outer ring goes round too. *)
+let (round_once_or_not @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 0Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (w : Edge_plain.location) :
+    {u : unit | let n = Part_plain.goes_round_it r w in if j = 0Z then n = 0Z || n = 1Z else n = 0Z || n = -1Z && (match p with [] -> false | outer :: _ -> Part_plain.goes_round_it outer w = 1Z)} = Reply_laws.once_or_not q i o l k p j r w
+(* 8. No point is in two holes of a part, and none is in two parts. *)
+let (in_one_hole_only @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 1Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : {n : t | j < n}) (v : {v : Part_plain.ring_ | Part_plain.ring_in p n === Some v}) (w : Edge_plain.location) :
+    {u : unit | Part_plain.goes_round_it r w = 0Z || Part_plain.goes_round_it v w = 0Z} = Reply_laws.no_other_hole q i o l k p j r n v w
+let (in_one_part_only @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (n : {n : t | k < n}) (v : {v : Part_plain.part_ | Part_plain.part_in l n === Some v}) (w : Edge_plain.location) :
+    {u : unit | not (Part_plain.is_in_part p w && Part_plain.is_in_part v w)} = Reply_laws.no_other_part q i o l k p n v w
+(* So a point is in the outline exactly when it is in one of the parts: when the outer ring goes round it and no hole does. *)
+let (the_parts_are_the_outline @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (w : Edge_plain.location) :
+    {u : unit | Edge_plain.is_in_shape (Question_spec.fill_of q.Asked_form.fill) (Question_spec.shape_of o) w === Sum_laws.in_some_part l w} = Reply_laws.shape_is_parts q i o l w
+(* 9. The rings of a part stand in an order, and [Reply_laws.order_there q i o l k j] is the place of the ring number [j] in it. No two have one place, and of two corners of a ring one is in no ring before it. *)
+let (one_place_each @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 0Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : {n : t | j < n}) (s : {s : Part_plain.ring_ | Part_plain.ring_in p n === Some s}) :
+    {u : unit | Reply_laws.order_there q i o l k j <> Reply_laws.order_there q i o l k n} = Reply_laws.one_place_each q i o l k p j r n s
+let (one_corner_in_common @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 0Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : {n : t | 0Z <= n}) (c : {c : Edge_spec.point | Part_plain.corner_no r n === Some c}) (m : {m : t | n < m}) (d : {d : Edge_spec.point | Part_plain.corner_no r m === Some d})
+    (j1 : {j1 : t | 0Z <= j1}) (r1 : {r1 : Part_plain.ring_ | Part_plain.ring_in p j1 === Some r1}) (n1 : t) (c1 : {c1 : Edge_spec.point | Part_plain.corner_no r1 n1 === Some c1})
+    (j2 : {j2 : t | 0Z <= j2}) (r2 : {r2 : Part_plain.ring_ | Part_plain.ring_in p j2 === Some r2}) (n2 : t) (d2 : {d2 : Edge_spec.point | Part_plain.corner_no r2 n2 === Some d2})
+    (u : {u : unit | let at = Reply_laws.order_there q i o l k in at j1 < at j && at j2 < at j}) : {u : unit | not (Written_laws.at_one_place c1 c && Written_laws.at_one_place d2 d)} =
+  Reply_laws.one_in_common q i o l k p j r n c m d j1 r1 n1 c1 j2 r2 n2 d2 u; Touch_check.one_spot_def c1 c; Touch_check.one_spot_def d2 d; Written_laws.at_one_place_def c1 c; Written_laws.at_one_place_def d2 d
+(* The order of the reply. A ring begins with its lowest corner, and with the western one of those. The holes of a part, and the parts by their outer rings, are in the order of the first corner, and then of the second. *)
+let (lowest_corner_first @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : t) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (n : {n : t | 1Z <= n}) (c : {c : Edge_spec.point | Part_plain.corner_no r 0Z === Some c}) (d : {d : Edge_spec.point | Part_plain.corner_no r n === Some d}) :
+    {u : unit | Written_laws.by_place c d && not (Written_laws.at_one_place c d)} = Reply_laws.order_is_right q i o l; First_laws.corner_first l k p j r n c d
+let (holes_in_order @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (j : {j : t | 1Z <= j}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p j === Some r}) (s : {s : Part_plain.ring_ | Part_plain.ring_in p (j + 1Z) === Some s})
+    (c : {c : Edge_spec.point | Part_plain.corner_no r 0Z === Some c}) (d : {d : Edge_spec.point | Part_plain.corner_no r 1Z === Some d}) (e : {e : Edge_spec.point | Part_plain.corner_no s 0Z === Some e}) (f : {f : Edge_spec.point | Part_plain.corner_no s 1Z === Some f}) :
+    {u : unit | Written_laws.by_place c e && (not (Written_laws.at_one_place c e) || Written_laws.by_place d f)} = Reply_laws.order_is_right q i o l; First_laws.holes_ordered l k p j r s c d e f
+let (parts_in_order @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) (o : {o : Land_spec.outline | Answer_plain.outline_at q.Asked_form.lands i === Some (Some o)}) (l : {l : Part_plain.part_ list | Reply_laws.said q i l}) (k : {k : t | 0Z <= k}) (p : {p : Part_plain.part_ | Part_plain.part_in l k === Some p}) (v : {v : Part_plain.part_ | Part_plain.part_in l (k + 1Z) === Some v}) (r : {r : Part_plain.ring_ | Part_plain.ring_in p 0Z === Some r}) (s : {s : Part_plain.ring_ | Part_plain.ring_in v 0Z === Some s})
+    (c : {c : Edge_spec.point | Part_plain.corner_no r 0Z === Some c}) (d : {d : Edge_spec.point | Part_plain.corner_no r 1Z === Some d}) (e : {e : Edge_spec.point | Part_plain.corner_no s 0Z === Some e}) (f : {f : Edge_spec.point | Part_plain.corner_no s 1Z === Some f}) :
+    {u : unit | Written_laws.by_place c e && (not (Written_laws.at_one_place c e) || Written_laws.by_place d f)} = Reply_laws.order_is_right q i o l; First_laws.parts_ordered l k p v r s c d e f
 (* One outline is in two questions with one [fill]. It has the same values, wherever it stands and whatever the others are. *)
 let (each_outline_alone @ total) (q : Asked_form.question) (r : {r : Asked_form.question | r.Asked_form.fill = q.Asked_form.fill}) (i : {i : t | 1Z <= i}) (j : {j : t | 1Z <= j})
     (o : {o : Land_spec.outline option | Answer_plain.outline_at q.Asked_form.lands i === Some o && Answer_plain.outline_at r.Asked_form.lands j === Some o}) (k : {k : t | 0Z <= k && k < Rule_plain.how_wide q.Asked_form.fill o}) :
@@ -317,12 +375,12 @@ let (numbered_from_1 @ total) (o : Land_spec.outline option) (l : Land_spec.outl
     {u : unit | Answer_plain.outline_at (o :: l) 1Z === Some o && Answer_plain.outline_at (o :: l) (i + 1Z) === Answer_plain.outline_at l i} =
   Answer_plain.outline_at_def (o :: l) 1Z; Answer_plain.outline_at_def (o :: l) (i + 1Z)
 let rec (next_place @ total) (fill : t) (p : t) (l : Land_spec.outline option list) (i : {i : t | 1Z <= i}) :
-    {u : unit | match Answer_plain.outline_at l i with None -> true | Some o -> Answer_plain.place_from fill p l (i + 1Z) = Answer_plain.place_from fill p l i + 2Z + 8Z * Edge_spec.length (Rule_plain.edges_of fill o)} =
+    {u : unit | match Answer_plain.outline_at l i with None -> true | Some o -> Answer_plain.place_from fill p l (i + 1Z) = Answer_plain.place_from fill p l i + 2Z + Rule_plain.parts_wide (Rule_plain.given_of fill o)} =
   Answer_plain.outline_at_def l i; Answer_plain.place_from_def fill p l i; Answer_plain.place_from_def fill p l (i + 1Z);
   match l with [] -> () | o :: r -> Rule_plain.how_wide_def fill o; if i = 1Z then Answer_plain.place_from_def fill (p + Rule_plain.how_wide fill o) r 1Z else next_place fill (p + Rule_plain.how_wide fill o) r (i - 1Z)
-(* The first one stands behind the 0, and each other one behind the one before it, which has 2 values and 8 for each edge. *)
+(* The first one stands behind the 0, and each other one behind the one before it, which has 2 values and those of its parts, which [widths] counts. *)
 let (one_behind_the_other @ total) (q : Asked_form.question) (i : {i : t | 1Z <= i}) :
-    {u : unit | Answer_plain.place_of q 1Z = 1Z && (match Answer_plain.outline_at q.Asked_form.lands i with None -> true | Some o -> Answer_plain.place_of q (i + 1Z) = Answer_plain.place_of q i + 2Z + 8Z * Edge_spec.length (Rule_plain.edges_of q.Asked_form.fill o))} =
+    {u : unit | Answer_plain.place_of q 1Z = 1Z && (match Answer_plain.outline_at q.Asked_form.lands i with None -> true | Some o -> Answer_plain.place_of q (i + 1Z) = Answer_plain.place_of q i + 2Z + Rule_plain.parts_wide (Rule_plain.given_of q.Asked_form.fill o))} =
   Answer_plain.place_of_def q 1Z; Answer_plain.place_of_def q i; Answer_plain.place_of_def q (i + 1Z); Answer_plain.place_from_def q.Asked_form.fill 1Z q.Asked_form.lands 1Z; next_place q.Asked_form.fill 1Z q.Asked_form.lands i
 let rec (many_up @ total) (l : Land_spec.outline option list) : {u : unit | 0Z <= Land_spec.many l} = Land_spec.many_def l; match l with [] -> () | _ :: r -> many_up r
 let rec (end_of @ total) (fill : t) (a : t option list) (p : t) (l : {l : Land_spec.outline option list | Rule_plain.outlines_told fill a p l}) : {u : unit | Plain.size a = Answer_plain.place_from fill p l (Land_spec.many l + 1Z)} =
@@ -332,9 +390,101 @@ let (nothing_behind_the_last @ total) (q : Asked_form.question) :
     {u : unit | let a = Question_spec.reply (Asked_form.asked q) in not (Plain.out a 0Z === Some 0Z) || Plain.size a = Answer_plain.place_of q (Land_spec.many q.Asked_form.lands + 1Z)} =
   Answer_laws.reply_is q; let a = Question_spec.reply (Asked_form.asked q) in Rule_plain.right_for_def q a; Answer_plain.place_of_def q (Land_spec.many q.Asked_form.lands + 1Z);
   if Rule_plain.why_refused q = 0Z then end_of q.Asked_form.fill a 1Z q.Asked_form.lands else ()
-(* The number of values, and that of edges, count each once. *)
+(* The number of values counts each once. *)
 let (size_counts @ total) (v : t option) (a : t option list) : {u : unit | Plain.size (v :: a) = Plain.size a + 1Z && Plain.size [] = 0Z} = Plain.size_def (v :: a); Plain.size_def []
-let (length_counts @ total) (e : Edge_spec.arrow) (l : Edge_spec.arrow list) : {u : unit | Edge_spec.length (e :: l) = Edge_spec.length l + 1Z && Edge_spec.length [] = 0Z} = Edge_spec.length_def (e :: l); Edge_spec.length_def []
+
+(* {1 How wide an outline is, and what stands where in it} *)
+
+(* The numbers of parts, rings and corners count each once. *)
+let (counts @ total) (c : Edge_spec.point) (r : Part_plain.ring_) (p : Part_plain.part_) (l : Part_plain.part_ list) :
+    {u : unit | Part_plain.corners_in [] = 0Z && Part_plain.corners_in (c :: r) = Part_plain.corners_in r + 1Z && Part_plain.rings_in [] = 0Z && Part_plain.rings_in (r :: p) = Part_plain.rings_in p + 1Z && Part_plain.parts_in [] = 0Z && Part_plain.parts_in (p :: l) = Part_plain.parts_in l + 1Z} =
+  Part_plain.corners_in_def []; Part_plain.corners_in_def (c :: r); Part_plain.rings_in_def []; Part_plain.rings_in_def (r :: p); Part_plain.parts_in_def []; Part_plain.parts_in_def (p :: l)
+(* Behind the reason and the number of parts each part has 1 value, each ring of it 1, and each corner of that 4. *)
+let (widths @ total) (fill : t) (o : Land_spec.outline option) (r : Part_plain.ring_) (p : Part_plain.part_) (l : Part_plain.part_ list) :
+    {u : unit | Rule_plain.how_wide fill o = 2Z + Rule_plain.parts_wide (Rule_plain.given_of fill o) && Rule_plain.parts_wide [] = 0Z && Rule_plain.parts_wide ([] :: l) = Rule_plain.parts_wide l + 1Z && Rule_plain.parts_wide ((r :: p) :: l) = Rule_plain.parts_wide (p :: l) + 1Z + 4Z * Part_plain.corners_in r} =
+  let none : Part_plain.part_ = [] in Rule_plain.how_wide_def fill o; Rule_plain.parts_wide_def []; Rule_plain.parts_wide_def (none :: l); Rule_plain.rings_wide_def none; Rule_plain.parts_wide_def ((r :: p) :: l); Rule_plain.parts_wide_def (p :: l); Rule_plain.rings_wide_def (r :: p); Rule_plain.ring_wide_def r
+(* The numbers in a list begin at 0 and go on by 1. *)
+let (numbered_from_0 @ total) (c : Edge_spec.point) (r : Part_plain.ring_) (p : Part_plain.part_) (l : Part_plain.part_ list) (n : {n : t | 0Z <= n}) :
+    {u : unit | Part_plain.corner_no (c :: r) 0Z === Some c && Part_plain.corner_no (c :: r) (n + 1Z) === Part_plain.corner_no r n && Part_plain.corner_no [] n === None
+      && Part_plain.ring_in (r :: p) 0Z === Some r && Part_plain.ring_in (r :: p) (n + 1Z) === Part_plain.ring_in p n && Part_plain.ring_in [] n === None
+      && Part_plain.part_in (p :: l) 0Z === Some p && Part_plain.part_in (p :: l) (n + 1Z) === Part_plain.part_in l n && Part_plain.part_in [] n === None} =
+  Part_plain.corner_no_def (c :: r) 0Z; Part_plain.corner_no_def (c :: r) (n + 1Z); Part_plain.corner_no_def [] n; Part_plain.ring_in_def (r :: p) 0Z; Part_plain.ring_in_def (r :: p) (n + 1Z); Part_plain.ring_in_def [] n;
+  Part_plain.part_in_def (p :: l) 0Z; Part_plain.part_in_def (p :: l) (n + 1Z); Part_plain.part_in_def [] n
+(* The first part stands at the place [i] and the next one behind it, and so do the rings of a part. *)
+let (part_behind_part @ total) (i : t) (p : Part_plain.part_) (l : Part_plain.part_ list) (k : {k : t | 0Z <= k}) :
+    {u : unit | First_laws.part_from i (p :: l) 0Z = i && First_laws.part_from i (p :: l) (k + 1Z) = First_laws.part_from (i + Rule_plain.parts_wide [ p ]) l k} =
+  First_laws.part_from_def i (p :: l) 0Z; First_laws.part_from_def i (p :: l) (k + 1Z); Rule_plain.parts_wide_def [ p ]; Rule_plain.parts_wide_def []
+let (ring_behind_ring @ total) (i : t) (r : Part_plain.ring_) (p : Part_plain.part_) (j : {j : t | 0Z <= j}) :
+    {u : unit | First_laws.ring_from i (r :: p) 0Z = i && First_laws.ring_from i (r :: p) (j + 1Z) = First_laws.ring_from (i + 1Z + 4Z * Part_plain.corners_in r) p j} =
+  First_laws.ring_from_def i (r :: p) 0Z; First_laws.ring_from_def i (r :: p) (j + 1Z); Rule_plain.ring_wide_def r
+(* The values of an outline, written out: one with a part of two rings of two corners and of one, and a part of one ring of one corner. Then one of which no parts are found, one without an edge, and one that is not there. *)
+let (an_answer @ total) (fill : In_shapes__Shape_spec.fill) (c : Edge_spec.point) (d : Edge_spec.point) (e : Edge_spec.point) (f : Edge_spec.point) (l : t option list) :
+    {u : unit | Question_spec.found_out (Some [ [ [ c; d ]; [ e ] ]; [ [ f ] ] ]) l ===
+        Some 0Z :: Some 2Z
+        :: Some 2Z :: Some 2Z :: Some c.Edge_spec.px.Area_spec.n :: Some c.Edge_spec.px.Area_spec.d :: Some c.Edge_spec.py.Area_spec.n :: Some c.Edge_spec.py.Area_spec.d
+          :: Some d.Edge_spec.px.Area_spec.n :: Some d.Edge_spec.px.Area_spec.d :: Some d.Edge_spec.py.Area_spec.n :: Some d.Edge_spec.py.Area_spec.d
+          :: Some 1Z :: Some e.Edge_spec.px.Area_spec.n :: Some e.Edge_spec.px.Area_spec.d :: Some e.Edge_spec.py.Area_spec.n :: Some e.Edge_spec.py.Area_spec.d
+        :: Some 1Z :: Some 1Z :: Some f.Edge_spec.px.Area_spec.n :: Some f.Edge_spec.px.Area_spec.d :: Some f.Edge_spec.py.Area_spec.n :: Some f.Edge_spec.py.Area_spec.d :: l
+      && Question_spec.found_out None l === Some 3Z :: Some 0Z :: l && Question_spec.found_out (Some []) l === Some 2Z :: Some 0Z :: l && Question_spec.outline_out fill None l === Some 1Z :: Some 0Z :: l} =
+  let no_corner : Part_plain.ring_ = [] in let no_ring : Part_plain.part_ = [] in let no_part : Part_plain.part_ list = [] in
+  let r2 = [ d ] in let r1 = c :: r2 in let h = [ e ] in let s = [ f ] in let p2 = [ h ] in let p1 = r1 :: p2 in let q = [ s ] in let l2 = [ q ] in let l1 = p1 :: l2 in
+  Question_spec.found_out_def (Some l1) l; Question_spec.found_out_def None l; Question_spec.found_out_def (Some no_part) l; Question_spec.outline_out_def fill None l;
+  Part_plain.parts_in_def l1; Part_plain.parts_in_def l2; Part_plain.parts_in_def no_part; Part_plain.rings_in_def p1; Part_plain.rings_in_def p2; Part_plain.rings_in_def q; Part_plain.rings_in_def no_ring;
+  Part_plain.corners_in_def r1; Part_plain.corners_in_def r2; Part_plain.corners_in_def h; Part_plain.corners_in_def s; Part_plain.corners_in_def no_corner;
+  Question_spec.parts_out_def no_part l; Question_spec.corners_out_def no_corner l; Question_spec.rings_out_def no_ring l; let a5 = Question_spec.corners_out s l in Question_spec.corners_out_def s l; Question_spec.corner_out_def f l;
+  Question_spec.rings_out_def q l; Question_spec.parts_out_def l2 l; let a4 = Some 1Z :: Some 1Z :: a5 in Question_spec.rings_out_def no_ring a4; Question_spec.corners_out_def no_corner a4; Question_spec.corners_out_def h a4; Question_spec.corner_out_def e a4;
+  Question_spec.rings_out_def p2 a4; let a3 = Question_spec.rings_out p2 a4 in Question_spec.corners_out_def no_corner a3; Question_spec.corners_out_def r2 a3; Question_spec.corner_out_def d a3; Question_spec.corners_out_def r1 a3; Question_spec.corner_out_def c (Question_spec.corners_out r2 a3);
+  Question_spec.rings_out_def p1 a4; Question_spec.parts_out_def l1 l; Question_spec.parts_out_def no_part l
+
+(* {1 The edges of a ring, and what it goes round} *)
+
+(* A ring is closed: its edges go from each corner to the next one, and from the last to the first. *)
+let rec (on_and_on @ total) (first : Edge_spec.point) (r : Part_plain.ring_) (n : {n : t | 0Z <= n}) :
+    {u : unit | match Part_plain.corner_no r n with None -> Edge_plain.edge_at (Round_spec.on_from first r) n === None
+      | Some c -> Edge_plain.edge_at (Round_spec.on_from first r) n === Some { Edge_spec.from_ = c; to_ = (match Part_plain.corner_no r (n + 1Z) with None -> first | Some d -> d) }} =
+  Round_spec.on_from_def first r; Part_plain.corner_no_def r n; Part_plain.corner_no_def r (n + 1Z); Edge_plain.edge_at_def (Round_spec.on_from first r) n;
+  match r with [] -> () | c :: s -> if n = 0Z then Part_plain.corner_no_def s 0Z else on_and_on first s (n - 1Z); (match s with [] -> let none : Edge_spec.arrow list = [] in Edge_plain.edge_at_def none (n - 1Z); Part_plain.corner_no_def s (n - 1Z) | _ :: _ -> ())
+let (a_ring_is_closed @ total) (r : Part_plain.ring_) (n : {n : t | 0Z <= n}) :
+    {u : unit | match Part_plain.corner_no r n with None -> Edge_plain.edge_at (Round_spec.round r) n === None
+      | Some c -> (match Edge_plain.edge_at (Round_spec.round r) n with None -> false | Some a -> a.Edge_spec.from_ === c && Some a.Edge_spec.to_ === (match Part_plain.corner_no r (n + 1Z) with None -> Part_plain.corner_no r 0Z | Some d -> Some d))} =
+  Round_spec.round_def r; Part_plain.corner_no_def r 0Z; Part_plain.corner_no_def r n; match r with [] -> let none : Edge_spec.arrow list = [] in Edge_plain.edge_at_def none n | c :: _ -> on_and_on c r n
+(* How often an edge stands in a list, and in all rings: once for each edge with the same eight numbers. *)
+let (how_often @ total) (x : Edge_spec.arrow) (a : Edge_spec.arrow) (l : Edge_spec.arrow list) (r : Part_plain.ring_) (p : Part_plain.part_) (k : Part_plain.part_ list) :
+    {u : unit | Part_plain.often x [] = 0Z && Part_plain.often x (a :: l) = Part_plain.often x l + (if a === x then 1Z else 0Z)
+      && Part_plain.often_in_all x [] = 0Z && Part_plain.often_in_all x ([] :: k) = Part_plain.often_in_all x k && Part_plain.often_in_all x ((r :: p) :: k) = Part_plain.often x (Round_spec.round r) + Part_plain.often_in_all x (p :: k)} =
+  let none : Part_plain.part_ = [] in Part_plain.often_def x []; Part_plain.often_def x (a :: l); Part_plain.same_edge_def a x; Touch_check.same_spot_def a.Edge_spec.from_ x.Edge_spec.from_; Touch_check.same_spot_def a.Edge_spec.to_ x.Edge_spec.to_;
+  Touch_check.same_frac_def a.Edge_spec.from_.Edge_spec.px x.Edge_spec.from_.Edge_spec.px; Touch_check.same_frac_def a.Edge_spec.from_.Edge_spec.py x.Edge_spec.from_.Edge_spec.py; Touch_check.same_frac_def a.Edge_spec.to_.Edge_spec.px x.Edge_spec.to_.Edge_spec.px; Touch_check.same_frac_def a.Edge_spec.to_.Edge_spec.py x.Edge_spec.to_.Edge_spec.py;
+  Part_plain.often_in_all_def x []; Part_plain.often_in_all_def x (none :: k); Part_plain.often_in_part_def x none; Part_plain.often_in_all_def x ((r :: p) :: k); Part_plain.often_in_part_def x (r :: p); Part_plain.often_in_all_def x (p :: k)
+(* A point is in a part when the first ring goes round it and none of the others does, and in the outline when it is in a part. *)
+let (in_a_part @ total) (r : Part_plain.ring_) (h : Part_plain.ring_) (p : Part_plain.part_) (l : Part_plain.part_ list) (w : Edge_plain.location) :
+    {u : unit | Part_plain.is_in_part [ r ] w === not (Part_plain.goes_round_it r w = 0Z) && Part_plain.is_in_part (r :: h :: p) w === (Part_plain.is_in_part (r :: p) w && Part_plain.goes_round_it h w = 0Z)
+      && not (Sum_laws.in_some_part [] w) && Sum_laws.in_some_part (p :: l) w === (Part_plain.is_in_part p w || Sum_laws.in_some_part l w)} =
+  let none : Part_plain.part_ = [] in Part_plain.is_in_part_def [ r ] w; Part_plain.none_round_def none w; Part_plain.is_in_part_def (r :: h :: p) w; Part_plain.none_round_def (h :: p) w; Part_plain.is_in_part_def (r :: p) w; Sum_laws.in_some_part_def [] w; Sum_laws.in_some_part_def (p :: l) w
+(* A ring that has the points on its left goes round them once: the triangle (0, 0), (4, 0), (0, 4) round (1, 1), and not round (3, 3). The other way it is -1. *)
+let (whole_corner @ total) (x : t) (y : t) : {p : Edge_spec.point | p === { Edge_spec.px = { Area_spec.n = x; d = 1Z }; py = { Area_spec.n = y; d = 1Z } }} = { Edge_spec.px = { Area_spec.n = x; d = 1Z }; py = { Area_spec.n = y; d = 1Z } }
+let (whole_edge @ total) (x : t) (y : t) (z : t) (v : t) (g : t) (w : {w : Edge_plain.location | w.In_shapes__Sort_laws.x_ = g && w.In_shapes__Sort_laws.y_ = g && w.In_shapes__Sort_laws.n_ = 1Z}) :
+    {u : unit | let a = { Edge_spec.from_ = { Edge_spec.px = { Area_spec.n = x; d = 1Z }; py = { Area_spec.n = y; d = 1Z } }; to_ = { Edge_spec.px = { Area_spec.n = z; d = 1Z }; py = { Area_spec.n = v; d = 1Z } } } in Edge_plain.laid_out a w === { Edge_plain.edge_ = { In_shapes__Shape_spec.a = { In_shapes__Shape_spec.x = x; y }; b = { In_shapes__Shape_spec.x = z; y = v } }; at_ = { In_shapes__Shape_spec.x = g; y = g } }} =
+  let p = whole_corner x y in let q = whole_corner z v in let a = { Edge_spec.from_ = p; to_ = q } in Edge_plain.laid_out_def a w; Edge_plain.spot_of_def p; Edge_plain.spot_of_def q; Edge_plain.whole_of_def 1Z
+let (one_edge @ total) (x : t) (y : t) (z : t) (v : t) (g : t) (w : {w : Edge_plain.location | w.In_shapes__Sort_laws.x_ = g && w.In_shapes__Sort_laws.y_ = g && w.In_shapes__Sort_laws.n_ = 1Z}) :
+    {u : unit | let a = { Edge_spec.from_ = { Edge_spec.px = { Area_spec.n = x; d = 1Z }; py = { Area_spec.n = y; d = 1Z } }; to_ = { Edge_spec.px = { Area_spec.n = z; d = 1Z }; py = { Area_spec.n = v; d = 1Z } } } in let side = (z - x) * (g - y) - (v - y) * (g - x) in
+      Edge_plain.turn_at a w = (if y <= g && g < v && 0Z < side then 1Z else if v <= g && g < y && side < 0Z then -1Z else 0Z)} =
+  let p = whole_corner x y in let q = whole_corner z v in let a = { Edge_spec.from_ = p; to_ = q } in whole_edge x y z v g w; Edge_plain.turn_at_def a w;
+  let e = { In_shapes__Shape_spec.a = { In_shapes__Shape_spec.x = x; y }; b = { In_shapes__Shape_spec.x = z; y = v } } in In_shapes__Shape_spec.crosses_def e g g; In_shapes__Shape_spec.climb_def e; In_shapes__Shape_spec.left_def e g g
+let (round_three @ total) (a : Edge_spec.point) (b : Edge_spec.point) (c : Edge_spec.point) (w : Edge_plain.location) :
+    {u : unit | Part_plain.goes_round_it [ a; b; c ] w = Edge_plain.turn_at { Edge_spec.from_ = a; to_ = b } w + Edge_plain.turn_at { Edge_spec.from_ = b; to_ = c } w + Edge_plain.turn_at { Edge_spec.from_ = c; to_ = a } w} =
+  let r3 = [ c ] in let r2 = b :: r3 in let r = a :: r2 in let e3 = [ { Edge_spec.from_ = c; to_ = a } ] in let e2 = { Edge_spec.from_ = b; to_ = c } :: e3 in let e1 = { Edge_spec.from_ = a; to_ = b } :: e2 in let none : Edge_spec.arrow list = [] in
+  Part_plain.goes_round_it_def r w; Round_spec.round_def r; Round_spec.on_from_def a r; Round_spec.on_from_def a r2; Round_spec.on_from_def a r3; Edge_plain.turns_at_def e1 w; Edge_plain.turns_at_def e2 w; Edge_plain.turns_at_def e3 w; Edge_plain.turns_at_def none w
+let (left_is_inside @ total) (g : {g : t | g = 1Z || g = 3Z}) (w : {w : Edge_plain.location | w.In_shapes__Sort_laws.x_ = g && w.In_shapes__Sort_laws.y_ = g && w.In_shapes__Sort_laws.n_ = 1Z}) :
+    {u : unit | let corner (x : t) (y : t) : Edge_spec.point = { Edge_spec.px = { Area_spec.n = x; d = 1Z }; py = { Area_spec.n = y; d = 1Z } } in let a = corner 0Z 0Z in let b = corner 4Z 0Z in let c = corner 0Z 4Z in
+      Part_plain.goes_round_it [ a; b; c ] w = (if g = 1Z then 1Z else 0Z) && Part_plain.goes_round_it [ a; c; b ] w = (if g = 1Z then -1Z else 0Z)} =
+  let a = whole_corner 0Z 0Z in let b = whole_corner 4Z 0Z in let c = whole_corner 0Z 4Z in round_three a b c w; round_three a c b w;
+  one_edge 0Z 0Z 4Z 0Z g w; one_edge 4Z 0Z 0Z 4Z g w; one_edge 0Z 4Z 0Z 0Z g w; one_edge 0Z 0Z 0Z 4Z g w; one_edge 0Z 4Z 4Z 0Z g w; one_edge 4Z 0Z 0Z 0Z g w
+(* Two corners are one when their fractions are equal, and one is before another by the latitude, and with one latitude by the longitude. *)
+let (where_corners_are @ total) (p : Edge_spec.point) (q : Edge_spec.point) :
+    {u : unit | let x = p.Edge_spec.px in let y = p.Edge_spec.py in let z = q.Edge_spec.px in let v = q.Edge_spec.py in
+      Written_laws.at_one_place p q === (x.Area_spec.n * z.Area_spec.d = z.Area_spec.n * x.Area_spec.d && y.Area_spec.n * v.Area_spec.d = v.Area_spec.n * y.Area_spec.d)
+      && Written_laws.by_place p q === (y.Area_spec.n * v.Area_spec.d < v.Area_spec.n * y.Area_spec.d || y.Area_spec.n * v.Area_spec.d = v.Area_spec.n * y.Area_spec.d && x.Area_spec.n * z.Area_spec.d <= z.Area_spec.n * x.Area_spec.d)} =
+  Written_laws.at_one_place_def p q; Written_laws.by_place_def p q
 
 (* {1 The words of a line} *)
 
@@ -395,12 +545,52 @@ END
 cat > $out/words.ml <<'END'
 open Bigint
 let (rule_plain_fraction_at @ total) (a : t option list) (i : t) (f : Area_spec.fraction) : {ok : unit | Rule_plain.fraction_at a i f === (Plain.gives a i f.Area_spec.n && Plain.gives a (i + 1Z) f.Area_spec.d)} = Rule_plain.fraction_at_def a i f
-let (rule_plain_edge_told @ total) (a : t option list) (i : t) (e : Edge_spec.arrow) : {ok : unit | Rule_plain.edge_told a i e === (Rule_plain.fraction_at a i e.Edge_spec.from_.Edge_spec.px && Rule_plain.fraction_at a (i + 2Z) e.Edge_spec.from_.Edge_spec.py && Rule_plain.fraction_at a (i + 4Z) e.Edge_spec.to_.Edge_spec.px && Rule_plain.fraction_at a (i + 6Z) e.Edge_spec.to_.Edge_spec.py)} = Rule_plain.edge_told_def a i e
-let (rule_plain_edges_from @ total) (a : t option list) (i : t) (l : Edge_spec.arrow list) : {ok : unit | Rule_plain.edges_from a i l === (match l with [] -> true | e :: r -> Rule_plain.edge_told a i e && Rule_plain.edges_from a (i + 8Z) r)} = Rule_plain.edges_from_def a i l
-let (rule_plain_edges_of @ total) (fill : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.edges_of fill o === (match o with None -> [] | Some o -> Edge_spec.repaired (Question_spec.fill_of fill) (Question_spec.shape_of o))} = Rule_plain.edges_of_def fill o
-let (rule_plain_how_wide @ total) (fill : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.how_wide fill o === (2Z + 8Z * Edge_spec.length (Rule_plain.edges_of fill o))} = Rule_plain.how_wide_def fill o
-let (rule_plain_reason_is @ total) (a : t option list) (i : t) (o : Land_spec.outline option) (edges : t) : {ok : unit | Rule_plain.reason_is a i o edges === (Plain.gives a i (match o with None -> 1Z | Some _ -> if edges = 0Z then 2Z else 0Z))} = Rule_plain.reason_is_def a i o edges
-let (rule_plain_outline_told @ total) (fill : t) (a : t option list) (i : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.outline_told fill a i o === (let l = Rule_plain.edges_of fill o in Rule_plain.reason_is a i o (Edge_spec.length l) && Plain.gives a (i + 1Z) (Edge_spec.length l) && Rule_plain.edges_from a (i + 2Z) l)} = Rule_plain.outline_told_def fill a i o
+let (rule_plain_corner_told @ total) (a : t option list) (i : t) (p : Edge_spec.point) : {ok : unit | Rule_plain.corner_told a i p === (Rule_plain.fraction_at a i p.Edge_spec.px && Rule_plain.fraction_at a (i + 2Z) p.Edge_spec.py)} = Rule_plain.corner_told_def a i p
+let (rule_plain_corners_from @ total) (a : t option list) (i : t) (r : Part_plain.ring_) : {ok : unit | Rule_plain.corners_from a i r === (match r with [] -> true | p :: s -> Rule_plain.corner_told a i p && Rule_plain.corners_from a (i + 4Z) s)} = Rule_plain.corners_from_def a i r
+let (rule_plain_ring_wide @ total) (r : Part_plain.ring_) : {ok : unit | Rule_plain.ring_wide r === (1Z + 4Z * Part_plain.corners_in r)} = Rule_plain.ring_wide_def r
+let (rule_plain_rings_wide @ total) (p : Part_plain.part_) : {ok : unit | Rule_plain.rings_wide p === (match p with [] -> 0Z | r :: s -> Rule_plain.ring_wide r + Rule_plain.rings_wide s)} = Rule_plain.rings_wide_def p
+let (rule_plain_parts_wide @ total) (l : Part_plain.part_ list) : {ok : unit | Rule_plain.parts_wide l === (match l with [] -> 0Z | p :: s -> 1Z + Rule_plain.rings_wide p + Rule_plain.parts_wide s)} = Rule_plain.parts_wide_def l
+let (rule_plain_ring_told @ total) (a : t option list) (i : t) (r : Part_plain.ring_) : {ok : unit | Rule_plain.ring_told a i r === (Plain.gives a i (Part_plain.corners_in r) && Rule_plain.corners_from a (i + 1Z) r)} = Rule_plain.ring_told_def a i r
+let (rule_plain_rings_from @ total) (a : t option list) (i : t) (p : Part_plain.part_) : {ok : unit | Rule_plain.rings_from a i p === (match p with [] -> true | r :: s -> Rule_plain.ring_told a i r && Rule_plain.rings_from a (i + Rule_plain.ring_wide r) s)} = Rule_plain.rings_from_def a i p
+let (rule_plain_part_told @ total) (a : t option list) (i : t) (p : Part_plain.part_) : {ok : unit | Rule_plain.part_told a i p === (Plain.gives a i (Part_plain.rings_in p) && Rule_plain.rings_from a (i + 1Z) p)} = Rule_plain.part_told_def a i p
+let (rule_plain_parts_from @ total) (a : t option list) (i : t) (l : Part_plain.part_ list) : {ok : unit | Rule_plain.parts_from a i l === (match l with [] -> true | p :: s -> Rule_plain.part_told a i p && Rule_plain.parts_from a (i + 1Z + Rule_plain.rings_wide p) s)} = Rule_plain.parts_from_def a i l
+let (rule_plain_parts_told @ total) (a : t option list) (i : t) (l : Part_plain.part_ list) : {ok : unit | Rule_plain.parts_told a i l === (Plain.gives a i (Part_plain.parts_in l) && Rule_plain.parts_from a (i + 1Z) l)} = Rule_plain.parts_told_def a i l
+let (rule_plain_parts_of @ total) (fill : t) (o : Land_spec.outline) : {ok : unit | Rule_plain.parts_of fill o === (Part_spec.parts_given (Question_spec.fill_of fill) (Question_spec.shape_of o))} = Rule_plain.parts_of_def fill o
+let (rule_plain_given_of @ total) (fill : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.given_of fill o === (match o with None -> [] | Some o -> (match Rule_plain.parts_of fill o with None -> [] | Some l -> l))} = Rule_plain.given_of_def fill o
+let (rule_plain_how_wide @ total) (fill : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.how_wide fill o === (2Z + Rule_plain.parts_wide (Rule_plain.given_of fill o))} = Rule_plain.how_wide_def fill o
+let (rule_plain_reason_of @ total) (fill : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.reason_of fill o === (match o with None -> 1Z | Some o -> (match Rule_plain.parts_of fill o with None -> 3Z | Some l -> (match l with [] -> 2Z | _ :: _ -> 0Z)))} = Rule_plain.reason_of_def fill o
+let (rule_plain_outline_told @ total) (fill : t) (a : t option list) (i : t) (o : Land_spec.outline option) : {ok : unit | Rule_plain.outline_told fill a i o === (Plain.gives a i (Rule_plain.reason_of fill o) && Rule_plain.parts_told a (i + 1Z) (Rule_plain.given_of fill o))} = Rule_plain.outline_told_def fill a i o
+let (part_plain_corner_no @ total) (r : Part_plain.ring_) (i : t) : {ok : unit | Part_plain.corner_no r i === (match r with [] -> None | p :: rest -> if i = 0Z then Some p else Part_plain.corner_no rest (i - 1Z))} = Part_plain.corner_no_def r i
+let (part_plain_ring_in @ total) (p : Part_plain.part_) (j : t) : {ok : unit | Part_plain.ring_in p j === (match p with [] -> None | r :: rest -> if j = 0Z then Some r else Part_plain.ring_in rest (j - 1Z))} = Part_plain.ring_in_def p j
+let (part_plain_part_in @ total) (l : Part_plain.part_ list) (k : t) : {ok : unit | Part_plain.part_in l k === (match l with [] -> None | p :: rest -> if k = 0Z then Some p else Part_plain.part_in rest (k - 1Z))} = Part_plain.part_in_def l k
+let (part_plain_goes_round_it @ total) (r : Part_plain.ring_) (w : Edge_plain.location) : {ok : unit | Part_plain.goes_round_it r w === (Edge_plain.turns_at (Round_spec.round r) w)} = Part_plain.goes_round_it_def r w
+let (part_plain_same_edge @ total) (a : Edge_spec.arrow) (b : Edge_spec.arrow) : {ok : unit | Part_plain.same_edge a b === (Touch_check.same_spot a.Edge_spec.from_ b.Edge_spec.from_ && Touch_check.same_spot a.Edge_spec.to_ b.Edge_spec.to_)} = Part_plain.same_edge_def a b
+let (part_plain_often @ total) (x : Edge_spec.arrow) (l : Edge_spec.arrow list) : {ok : unit | Part_plain.often x l === (match l with [] -> 0Z | a :: rest -> Part_plain.often x rest + (if Part_plain.same_edge a x then 1Z else 0Z))} = Part_plain.often_def x l
+let (part_plain_often_in_part @ total) (x : Edge_spec.arrow) (p : Part_plain.part_) : {ok : unit | Part_plain.often_in_part x p === (match p with [] -> 0Z | r :: rest -> Part_plain.often x (Round_spec.round r) + Part_plain.often_in_part x rest)} = Part_plain.often_in_part_def x p
+let (part_plain_often_in_all @ total) (x : Edge_spec.arrow) (l : Part_plain.part_ list) : {ok : unit | Part_plain.often_in_all x l === (match l with [] -> 0Z | p :: rest -> Part_plain.often_in_part x p + Part_plain.often_in_all x rest)} = Part_plain.often_in_all_def x l
+let (part_plain_none_round @ total) (l : Part_plain.part_) (w : Edge_plain.location) : {ok : unit | Part_plain.none_round l w === (match l with [] -> true | r :: rest -> Part_plain.goes_round_it r w = 0Z && Part_plain.none_round rest w)} = Part_plain.none_round_def l w
+let (part_plain_is_in_part @ total) (p : Part_plain.part_) (w : Edge_plain.location) : {ok : unit | Part_plain.is_in_part p w === (match p with [] -> false | r :: holes -> Part_plain.goes_round_it r w <> 0Z && Part_plain.none_round holes w)} = Part_plain.is_in_part_def p w
+let (part_plain_is_lower @ total) (p : Edge_spec.point) (q : Edge_spec.point) : {ok : unit | Part_plain.is_lower p q === (Edge_spec.is_less p.Edge_spec.py q.Edge_spec.py || (not (Edge_spec.is_less q.Edge_spec.py p.Edge_spec.py) && Edge_spec.is_less p.Edge_spec.px q.Edge_spec.px))} = Part_plain.is_lower_def p q
+let (part_plain_all_higher @ total) (p : Edge_spec.point) (l : Edge_spec.point list) : {ok : unit | Part_plain.all_higher p l === (match l with [] -> true | q :: rest -> Part_plain.is_lower p q && Part_plain.all_higher p rest)} = Part_plain.all_higher_def p l
+let (part_plain_begins_lowest @ total) (r : Part_plain.ring_) : {ok : unit | Part_plain.begins_lowest r === (match r with [] -> false | p :: rest -> Part_plain.all_higher p rest)} = Part_plain.begins_lowest_def r
+let (part_plain_all_begin_lowest @ total) (p : Part_plain.part_) : {ok : unit | Part_plain.all_begin_lowest p === (match p with [] -> true | r :: rest -> Part_plain.begins_lowest r && Part_plain.all_begin_lowest rest)} = Part_plain.all_begin_lowest_def p
+let (part_plain_first_edges @ total) (p : Part_plain.part_) (more : Edge_spec.arrow list) : {ok : unit | Part_plain.first_edges p more === (match p with [] -> more | r :: rest -> (match Round_spec.round r with [] -> Part_plain.first_edges rest more | a :: _ -> a :: Part_plain.first_edges rest more))} = Part_plain.first_edges_def p more
+let (part_plain_first_of_parts @ total) (l : Part_plain.part_ list) : {ok : unit | Part_plain.first_of_parts l === (match l with [] -> [] | p :: rest -> (match p with [] -> Part_plain.first_of_parts rest | r :: _ -> Part_plain.first_edges [ r ] (Part_plain.first_of_parts rest)))} = Part_plain.first_of_parts_def l
+let (part_plain_part_in_order @ total) (p : Part_plain.part_) : {ok : unit | Part_plain.part_in_order p === (match p with [] -> false | _ :: holes -> Part_plain.all_begin_lowest p && Edge_plain.all_in_order (Part_plain.first_edges holes []))} = Part_plain.part_in_order_def p
+let (part_plain_each_in_order @ total) (l : Part_plain.part_ list) : {ok : unit | Part_plain.each_in_order l === (match l with [] -> true | p :: rest -> Part_plain.part_in_order p && Part_plain.each_in_order rest)} = Part_plain.each_in_order_def l
+let (part_plain_in_right_order @ total) (l : Part_plain.part_ list) : {ok : unit | Part_plain.in_right_order l === (Part_plain.each_in_order l && Edge_plain.all_in_order (Part_plain.first_of_parts l))} = Part_plain.in_right_order_def l
+let (part_plain_corners_in @ total) (r : Part_plain.ring_) : {ok : unit | Part_plain.corners_in r === (match r with [] -> 0Z | _ :: rest -> 1Z + Part_plain.corners_in rest)} = Part_plain.corners_in_def r
+let (part_plain_rings_in @ total) (p : Part_plain.part_) : {ok : unit | Part_plain.rings_in p === (match p with [] -> 0Z | _ :: rest -> 1Z + Part_plain.rings_in rest)} = Part_plain.rings_in_def p
+let (part_plain_parts_in @ total) (l : Part_plain.part_ list) : {ok : unit | Part_plain.parts_in l === (match l with [] -> 0Z | _ :: rest -> 1Z + Part_plain.parts_in rest)} = Part_plain.parts_in_def l
+let (round_spec_on_from @ total) (first : Edge_spec.point) (l : Edge_spec.point list) : {ok : unit | Round_spec.on_from first l === (match l with [] -> [] | p :: rest -> (match rest with [] -> [ { Edge_spec.from_ = p; Edge_spec.to_ = first } ] | q :: _ -> { Edge_spec.from_ = p; Edge_spec.to_ = q } :: Round_spec.on_from first rest))} = Round_spec.on_from_def first l
+let (round_spec_round @ total) (l : Edge_spec.point list) : {ok : unit | Round_spec.round l === (match l with [] -> [] | p :: _ -> Round_spec.on_from p l)} = Round_spec.round_def l
+let (round_spec_corners_of @ total) (l : Edge_spec.arrow list) : {ok : unit | Round_spec.corners_of l === (match l with [] -> [] | a :: rest -> a.Edge_spec.from_ :: Round_spec.corners_of rest)} = Round_spec.corners_of_def l
+let (touch_check_same_frac @ total) (a : Area_spec.fraction) (b : Area_spec.fraction) : {ok : unit | Touch_check.same_frac a b === (a.Area_spec.n = b.Area_spec.n && a.Area_spec.d = b.Area_spec.d)} = Touch_check.same_frac_def a b
+let (touch_check_same_spot @ total) (p : Edge_spec.point) (q : Edge_spec.point) : {ok : unit | Touch_check.same_spot p q === (Touch_check.same_frac p.Edge_spec.px q.Edge_spec.px && Touch_check.same_frac p.Edge_spec.py q.Edge_spec.py)} = Touch_check.same_spot_def p q
+let (sum_laws_in_some_part @ total) (l : Part_plain.part_ list) (w : Edge_plain.location) : {ok : unit | Sum_laws.in_some_part l w === (match l with [] -> false | p :: rest -> Part_plain.is_in_part p w || Sum_laws.in_some_part rest w)} = Sum_laws.in_some_part_def l w
+let (reply_laws_said @ total) (q : Asked_form.question) (i : t) (l : Part_plain.part_ list) : {ok : unit | Reply_laws.said q i l === (let a = Question_spec.reply (Asked_form.asked q) in let m = Answer_plain.place_of q i in Plain.gives a 0Z 0Z && Plain.gives a m 0Z && Rule_plain.parts_told a (m + 1Z) l)} = Reply_laws.said_def q i l
+let (first_laws_part_from @ total) (i : t) (l : Part_plain.part_ list) (k : t) : {ok : unit | First_laws.part_from i l k === (match l with [] -> i | p :: rest -> if k = 0Z then i else First_laws.part_from (i + 1Z + Rule_plain.rings_wide p) rest (k - 1Z))} = First_laws.part_from_def i l k
+let (first_laws_ring_from @ total) (i : t) (p : Part_plain.part_) (j : t) : {ok : unit | First_laws.ring_from i p j === (match p with [] -> i | r :: rest -> if j = 0Z then i else First_laws.ring_from (i + Rule_plain.ring_wide r) rest (j - 1Z))} = First_laws.ring_from_def i p j
 let (rule_plain_outlines_told @ total) (fill : t) (a : t option list) (i : t) (l : Land_spec.outline option list) : {ok : unit | Rule_plain.outlines_told fill a i l === (match l with [] -> Plain.size a = i | o :: r -> Rule_plain.outline_told fill a i o && Rule_plain.outlines_told fill a (i + Rule_plain.how_wide fill o) r)} = Rule_plain.outlines_told_def fill a i l
 let (rule_plain_some_outside @ total) (l : Land_spec.outline option list) : {ok : unit | Rule_plain.some_outside l === (match l with [] -> false | o :: r -> Rule_plain.some_outside r || (match o with None -> false | Some o -> not (Land_spec.land_fits o)))} = Rule_plain.some_outside_def l
 let (rule_plain_things_in @ total) (l : Land_spec.outline option list) : {ok : unit | Rule_plain.things_in l === (match l with [] -> 0Z | o :: r -> Rule_plain.things_in r + (match o with None -> 0Z | Some o -> Land_spec.land_size o))} = Rule_plain.things_in_def l
@@ -683,15 +873,15 @@ done
 cp repaired_outlines/run.ml $out/; cd $out; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names at the end are those that it uses without one: the contract holds them by laws of their own.
-"$python" -I -B $native/repaired_outlines/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- rule_plain.ml edge_plain.ml answer_plain.ml -- \
-  area_spec.ml asked_form.ml edge_spec.ml in_shapes__Shape_spec.ml kept_laws.ml land_spec.ml plain.ml question_spec.ml refused_laws.ml text_laws.ml text_spec.ml whole_laws.ml written_laws.ml -- \
-  Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired
+"$python" -I -B $native/repaired_outlines/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- rule_plain.ml edge_plain.ml answer_plain.ml part_plain.ml round_spec.ml -- \
+  area_spec.ml asked_form.ml edge_spec.ml first_laws.ml in_shapes__Shape_spec.ml kept_laws.ml land_spec.ml plain.ml question_spec.ml refused_laws.ml reply_laws.ml sum_laws.ml text_laws.ml text_spec.ml touch_check.ml whole_laws.ml written_laws.ml -- \
+  Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired Part_spec.parts_given
 # The texts from which lean/translate.py takes the words of the four conditions, and the laws whose form lean/Asked.lean has. They are those for which lean/check.py passed.
 while read -r known file; do sum=$(shasum -a 256 "$native/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has read has changed, run it again: $file $sum"; exit 1; }; done <<END
 e03c7e9c84d4066dea38dbcb070a945e386c57dda91690ab25209cf1ec825b13 repaired_outlines/edge_plain.ml
 aa8ad09f8fdde5577a1836213293759f48ed961c2e82c1fc1716bccf01b81b53 repaired_outlines/edge_spec.ml
 8a74653582339d2cafa094f8ceb513cc65e5c42f4667f56b6f3151e99d0adc17 repaired_outlines/edge_laws.ml
-f1b2fe891385c4f754b098638afc585c5561e511f573472c1de3d1fa3564844e repaired_outlines/order.txt
+7c3d40d7224eded23218b9bba018ec0b2396c715d03f4173681c932fa1ddf55f repaired_outlines/order.txt
 ee10eb99ec19e8a08d7c7b86e236142a0ae09f5b8f572d06d0e4e3c1c620f13a shapes/shape_spec.ml
 3f477aa3dc287ea6886a23a4a8b9cb168495352a39cd037e4004064deb75b8c1 shapes/sort_laws.ml
 6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
@@ -701,5 +891,6 @@ END
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o repaired_outlines
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 for t in examples effects runner_test long_lines; do "$python" -I -B -X pycache_prefix=$out/none $native/repaired_outlines/$t.py $out; done
-if [ -e $native/repaired_outlines/against_reference.py ] && [ -d $native/../reference/repaired_outlines ]; then "$python" -I -B -X pycache_prefix=$out/none $native/repaired_outlines/against_reference.py 4 300; fi
+if [ -e $native/repaired_outlines/against_reference.py ] && [ -d $native/../reference/repaired_outlines ]; then "$python" -I -B -X pycache_prefix=$out/none $native/repaired_outlines/against_reference.py 4 100 400
+else echo "against_reference.py did not run: the folder reference/repaired_outlines is not here"; fi
 finish

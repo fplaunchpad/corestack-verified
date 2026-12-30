@@ -1,6 +1,6 @@
 """The examples of the rule and others, with answers worked out by hand from the words, and questions made by chance with the answers of model.py.
-examples.py FOLDER [COUNT SEED] runs them all with the program repaired_outlines in FOLDER. Each stands as [case(name, question, answer)]; M is missing. In the answers by hand the edges
-are those from corner to corner of rings that are written out, and nothing is taken from model.py."""
+examples.py FOLDER [COUNT SEED] runs them all with the program repaired_outlines in FOLDER. Each stands as [case(name, question, answer)]; M is missing. In the answers by hand the rings
+are written out, and nothing is taken from model.py."""
 import pathlib, random, subprocess, sys, tempfile
 from fractions import Fraction as F
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -14,13 +14,32 @@ def put(o): return [M] if o is M else [len(o), *(x for p in o for x in (len(p), 
 def ask(fill, *outlines): return [6, fill, len(outlines), *flat(map(put, outlines))]
 def box(w, s, e, n): return [(w, s), (e, s), (e, n), (w, n)]
 def rect(*b): return [[box(*b)]]
-def around(*rings):
-    """The edges of rings, each from a corner to the next, in the order of the rule."""
-    return sorted((e for r in rings for e in zip(r, [*r[1:], r[0]])), key=lambda e: (e[0][1], e[0][0], e[1][1], e[1][0]))
-def edges(*rings): return [(1 if rings == (M,) else 0 if rings else 2), *([0] if rings in ((), (M,)) else (lambda l: [len(l), *(v for e in l for c in e for x in c for v in (F(x).numerator, F(x).denominator))])(around(*rings)))]
+def size(r): return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, [*r[1:], r[0]]))
+def inside(r, h):
+    """The first corner of [h] that is on no side of the ring [r] is inside it. Rings by hand that touch have such a corner."""
+    for x, y in h:
+        s = list(zip(r, [*r[1:], r[0]])); left = [(b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) for a, b in s]
+        if any(v == 0 and min(a[0], b[0]) <= x <= max(a[0], b[0]) and min(a[1], b[1]) <= y <= max(a[1], b[1]) for v, (a, b) in zip(left, s)): continue
+        return sum(1 for v, (a, b) in zip(left, s) if (a[1] <= y) != (b[1] <= y) and (v > 0) == (b[1] > a[1])) % 2 == 1
+    raise ValueError('all corners on the ring')
+def parts(rings):
+    """The rings by hand as parts: those that run against the clock are the outer ones, and each other one is a hole of the smallest around it. Each begins with its lowest corner."""
+    low = lambda r: min(range(len(r)), key=lambda i: (r[i][1], r[i][0])); l = sorted((r[low(r):] + r[:low(r)] for r in map(list, rings)), key=lambda r: [v for x, y in r[:2] for v in (y, x)])
+    found = [[r] for r in l if size(r) > 0]
+    for h in l:
+        if size(h) < 0: min((p for p in found if inside(p[0], h)), key=lambda p: size(p[0])).append(h)
+    return found
+def numbers(l): return [0 if l else 2, len(l), *(v for p in l for v in (len(p), *(w for r in p for w in (len(r), *(n for c in r for x in c for n in (F(x).numerator, F(x).denominator))))))]
+def given(*rings):
+    """The reason and the parts of an outline whose rings are written out, those of holes with the clock."""
+    if rings == (M,): return [1, 0]
+    return numbers(parts(rings))
 def told(name, o, *rings, fills=FILLS):
-    """The outline [o] has the edges of [rings], those of holes with the clock, for each [fill]."""
-    for f in fills: case(f'{name}, {("odd", "round", "side")[f]}', ask(f, o), 0, *edges(*rings))
+    """The outline [o] has the parts with the rings [rings], those of holes with the clock, for each [fill]."""
+    for f in fills: case(f'{name}, {("odd", "round", "side")[f]}', ask(f, o), 0, *given(*rings))
+def told_parts(name, o, *l, fills=FILLS):
+    """The same with the parts [l] as they are given out, each a list of rings."""
+    for f in fills: case(f'{name} in parts, {("odd", "round", "side")[f]}', ask(f, o), 0, *numbers(l))
 def moved(f, r): return [f(*c) for c in r]
 QUARTER = lambda x, y: (-y, x)
 SQUARE = box(0, 0, 2, 2); TRACK = [(0, 0), (4, 0), (4, 4), (1, 4), (1, 1), (3, 1), (3, 3), (0, 3)]; OUTER = [(0, 0), (4, 0), (4, 4), (1, 4), (1, 3), (0, 3)]; HOLE = [(1, 1), (1, 3), (3, 3), (3, 1)]
@@ -32,9 +51,19 @@ def words():
     told('6.1', [[SQUARE]], SQUARE); told('6.1, the other direction', [[SQUARE[::-1]]], SQUARE); told('6.1, three corners more', [[[(0, 0), (1, 0), (2, 0), (2, 1), (2, 2), (0, 2), (0, 0)]]], SQUARE)
     told('6.2', [[EIGHT]], EAST, WEST, fills=(ODD, ROUND)); told('6.2', [[EIGHT]], EAST, fills=(SIDE,)); told('6.3', [*rect(0, 0, 2, 2), *rect(2, 0, 4, 2)], box(0, 0, 4, 2)); told('6.4', [*rect(0, 0, 1, 1), *rect(1, 1, 2, 2)], box(0, 0, 1, 1), box(1, 1, 2, 2))
     told('6.5', [[TRACK]], OUTER, HOLE, fills=(ODD,)); told('6.5', [[TRACK]], OUTER, fills=(ROUND, SIDE)); line = [[(0, 0), (2, 2)]]; fro = [[(0, 0), (2, 2), (4, 4), (2, 2)]]
-    for f in FILLS: case(f'6.6, {f}', ask(f, *[M] * 999, [[SQUARE]], [line], [], [fro]), 0, *edges(M) * 999, *edges(SQUARE), *edges() * 3)
+    for f in FILLS: case(f'6.6, {f}', ask(f, *[M] * 999, [[SQUARE]], [line], [], [fro]), 0, *given(M) * 999, *given(SQUARE), *given() * 3)
     r = [(i, 0) for i in range(30)] + [(30, i) for i in range(31)] + [(0, 30)]; told('6.7', [[r]], box(0, 0, 30, 30)); told('6.8', [[[(0, 0), (2, 0), (2, 2), (2, 3), (2, 2), (0, 2)]]], SQUARE)
     told('6.9', [[box(0, 0, 4, 4), box(1, 1, 3, 3)]], box(0, 0, 4, 4), HOLE); told('6.9, the hole the other way', [[box(0, 0, 4, 4), HOLE]], box(0, 0, 4, 4), HOLE)
+    whole = box(0, 0, 5, 5)
+    told_parts('6.2', [[EIGHT]], [WEST], [EAST], fills=(ODD, ROUND)); told_parts('6.2', [[EIGHT]], [EAST], fills=(SIDE,)); told_parts('6.4', [*rect(0, 0, 1, 1), *rect(1, 1, 2, 2)], [box(0, 0, 1, 1)], [box(1, 1, 2, 2)]); told_parts('6.5', [[TRACK]], [OUTER, HOLE], fills=(ODD,))
+    told_parts('6.10', [[box(0, 0, 4, 4), [(0, 0), (2, 1), (1, 2)]]], [box(0, 0, 4, 4), [(0, 0), (1, 2), (2, 1)]])
+    told_parts('6.11', [[whole, box(2, 1, 3, 2), box(1, 2, 2, 3), box(3, 2, 4, 3), box(2, 3, 3, 4)]], [whole, [(2, 1), (2, 2), (1, 2), (1, 3), (2, 3), (2, 4), (3, 4), (3, 3), (4, 3), (4, 2), (3, 2), (3, 1)]], [box(2, 2, 3, 3)])
+    told_parts('6.12', [[box(0, 0, 4, 4), [(0, 0), (3, 1), (4, 4), (1, 3)]]], [[(0, 0), (4, 0), (4, 4), (3, 1)]], [[(0, 0), (1, 3), (4, 4), (0, 4)]])
+    told_parts('6.13', [[whole, box(1, 1, 2, 2), box(2, 2, 3, 3)]], [whole, [(1, 1), (1, 2), (2, 2), (2, 1)], [(2, 2), (2, 3), (3, 3), (3, 2)]])
+    told_parts('6.14', [[box(0, 0, 9, 9), box(1, 1, 8, 8)], [box(2, 2, 7, 7)]], [box(0, 0, 9, 9), [(1, 1), (1, 8), (8, 8), (8, 1)]], [box(2, 2, 7, 7)])
+    told_parts('6.15', [[box(0, 0, 6, 6), box(2, 2, 3, 3), [(3, 3), (6, 6), (4, 5)]]], [box(0, 0, 6, 6), [(2, 2), (2, 3), (3, 3), (3, 2)], [(3, 3), (4, 5), (6, 6)]])
+    with_clock = lambda a, b: [(a, a), (a, b), (b, b), (b, a)]
+    told_parts('a square in a frame in a frame', [[box(0, 0, 11, 11), box(1, 1, 10, 10)], [box(2, 2, 9, 9), box(3, 3, 8, 8)], [box(4, 4, 7, 7)]], [box(0, 0, 11, 11), with_clock(1, 10)], [box(2, 2, 9, 9), with_clock(3, 8)], [box(4, 4, 7, 7)])
     far = [[box(78 * D, 59 * D, 79 * D, 60_001 * 10 ** 12)]]; case('7.12', ask(3, far), ARGUMENT); case('7.13', ask(ODD, far), RANGE)
 
 def shapes():
@@ -57,7 +86,7 @@ def shapes():
         t('a square whose top goes on over the next', [[box(0, 0, 2, 2)], [box(2, -3, 5, 2)]], [(0, 0), (2, 0), (2, -3), (5, -3), (5, 2), (0, 2)]); t('three in a row', [[box(0, 0, 2, 2)], [box(4, 0, 6, 2)], [box(2, 0, 4, 2)]], box(0, 0, 6, 2)); t('four round a point', [[box(0, 0, 1, 1)], [box(1, 0, 2, 1)], [box(0, 1, 1, 2)], [box(1, 1, 2, 2)]], box(0, 0, 2, 2))
         t('a chessboard', [[box(i, j, i + 1, j + 1)] for i in range(4) for j in range(4) if (i + j) % 2 == 0], *(box(i, j, i + 1, j + 1) for i in range(4) for j in range(4) if (i + j) % 2 == 0)); t('a hole that touches itself at a corner of another', [[box(0, 0, 9, 9), box(2, 2, 4, 4), box(4, 4, 6, 6)]], box(0, 0, 9, 9), box(2, 2, 4, 4)[::-1], box(4, 4, 6, 6)[::-1])
         old = turn; turn = lambda x, y, old=old: QUARTER(*old(x, y))
-    for f, rings in ((ODD, [EAST, WEST]), (ROUND, [EAST, WEST]), (SIDE, [EAST])): case(f'the figure of eight from {f}', ask(f, [[EIGHT[2:] + EIGHT[:2]]]), 0, *edges(*rings))
+    for f, rings in ((ODD, [EAST, WEST]), (ROUND, [EAST, WEST]), (SIDE, [EAST])): case(f'the figure of eight from {f}', ask(f, [[EIGHT[2:] + EIGHT[:2]]]), 0, *given(*rings))
     for name, f in (('east and west', lambda x, y: (-x, y)), ('south and north', lambda x, y: (x, -y))):      # what goes round a point the one way goes round it the other way in the mirror
         e, w = (moved(f, r)[::-1] for r in (EAST, WEST)); told(f'the figure of eight with {name} changed', [[moved(f, EIGHT)]], e, w, fills=(ODD, ROUND)); told(f'the figure of eight with {name} changed', [[moved(f, EIGHT)]], e, fills=(SIDE,))
     # Two diamonds whose sides cross at places with other denominators, and corners below 0.
@@ -74,6 +103,29 @@ def shapes():
         comb = flat([(2 * i, 0), (2 * i + 1, 0), (2 * i + 1, 5), (2 * i + 2, 5)] for i in range(n)) + [(2 * n, 9), (0, 9)]; told(f'a comb of {n} teeth', [[comb]], comb)
         told(f'{n} rungs', [[box(0, 0, 9, 2 * n), *(box(1, 2 * i, 8, 2 * i + 1) for i in range(1, n))]], box(0, 0, 9, 2 * n), *(box(1, 2 * i, 8, 2 * i + 1)[::-1] for i in range(1, n)))
 
+def one_corner():
+    """Triangles that meet at one corner, as parts and as holes: each is a ring of its own. A thin hole close to a side of the outer ring, which it touches at its lowest corner.
+    And ways from one corner to another, from the west to the east, with a piece between each two: as parts the pieces are the rings. As holes they part the square: what lies between two holes is a part of its own, and the first and the last way go round one hole."""
+    global group; group = 'one corner for all'
+    fans = {'four triangles': [[(3, 1), (1, 3)], [(-1, 4), (-4, 1)], [(-3, -1), (-1, -3)], [(1, -4), (4, -1)]], 'three triangles': [[(5, -1), (4, 2)], [(-1, 5), (-3, 4)], [(-4, -1), (-5, -3)]], 'triangles along the axes': [[(3, 0), (2, 1)], [(0, 3), (-1, 2)], [(-3, 0), (-2, -1)], [(0, -3), (1, -2)]],
+            'five triangles': [[(5, 0), (4, 1)], [(3, 2), (2, 3)], [(-1, 6), (-5, 1)], [(-6, -1), (-1, -7)], [(1, -7), (6, -1)]], 'triangles on one side': [[(5, 1), (4, 2)], [(4, 3), (3, 4)], [(2, 5), (1, 6)]]}
+    thin = {'a thin hole to the north-east': ([(0, 0), (20, 17), (22, 22), (17, 20)], [(0, 0), (9, 10), (10, 9)]), 'a thin hole to the west': ([(0, 0), (5, 20), (-20, 20), (-20, 1)], [(0, 0), (-10, 1), (-5, 5)])}
+    way = lambda *l: [[(1 + 3 * i, 6 - i)] for i in l]; low, high = [(-4, -5), (-30, 0), (-20, 30), (-2, 19)], [(5, -4), (30, 0), (30, 20), (6, 18)]
+    between = {'three pieces between two corners': way(-3, -2, -1, 1, 2, 3), 'two pieces between two corners': way(-9, -1, 1, 8), 'pieces around two corners': [low, *way(-5, -2, -1, 1), high], 'four pieces around two corners': [low, *way(-7, -3, -2, 1, 2, 4), high]}
+    for k in range(4):
+        def at(r):
+            for _ in range(k): r = moved(QUARTER, r)
+            return [(x + 3, y + 8) for x, y in r]
+        for n, l in fans.items():
+            l = [at([(0, 0), *r]) for r in l]; whole = at(box(-9, -9, 9, 9)); told(f'{n}, turned {k}', [[r] for r in l], *l); told(f'{n} as holes, turned {k}', [[whole, *l]], whole, *(r[::-1] for r in l))
+        for n, ways in between.items():
+            ring = lambda west, east: at([(0, 0), *east, (2, 12), *west[::-1]]); whole = at(box(-40, -40, 40, 40)); l = [ring(*ways[i:i + 2]) for i in range(0, len(ways), 2)]
+            told(f'{n}, turned {k}', [[r] for r in l], *l); told(f'{n} as holes, turned {k}', [[whole, *l]], whole, ring(ways[0], ways[-1])[::-1], *(ring(*ways[i:i + 2]) for i in range(1, len(ways) - 1, 2)))
+        # A triangle touches two sides of an L in their middle, and shuts a place in between them.
+        whole = at(box(-9, -9, 20, 20)); shape = at([(0, 0), (10, 0), (10, 10), (8, 10), (8, 2), (0, 2)]); triangle = at([(4, 2), (8, 6), (3, 7)]); touched = at([(0, 0), (10, 0), (10, 10), (8, 10), (8, 6), (8, 2), (4, 2), (0, 2)])
+        told(f'an L and a triangle, turned {k}', [[shape], [triangle]], touched, triangle); told(f'an L and a triangle as holes, turned {k}', [[whole, shape, triangle]], whole, at([(0, 0), (0, 2), (4, 2), (3, 7), (8, 6), (8, 10), (10, 10), (10, 0)]), at([(4, 2), (8, 2), (8, 6)]))
+        for n, (o, h) in thin.items(): told(f'{n}, turned {k}', [[at(o), at(h)]], at(o), at(h))
+
 def lists():
     """Lists of many outlines, parts, rings and corners, in which the first, a middle one and the last is another one than the rest."""
     global group; group = 'lists'; other = box(100, 7, 103, 9)
@@ -81,7 +133,7 @@ def lists():
         for k in sorted({0, n // 2, n - 1} if n < 1000 else {n - 1}):
             fills = FILLS if n < 41 else ((k + 1) % 3,)
             l = [box(3 * i, i % 5, 3 * i + 2, i % 5 + 1) for i in range(n)]; l[k] = box(-9, -9, -1, 50); n < 100 and told(f'{n} parts, number {k + 1} is large', [[r] for r in l], *l, fills=fills)
-            for name, x, a in (('a square', [[other]], edges(other)), ('M', M, edges(M)), ('a line', [[other[:2]]], edges()), ('nothing', [], edges())): case(f'{n} outlines, number {k + 1} is {name}', ask(k % 3, *([[[SQUARE]]] * k), x, *([[[SQUARE]]] * (n - k - 1))), 0, *edges(SQUARE) * k, *a, *edges(SQUARE) * (n - k - 1))
+            for name, x, a in (('a square', [[other]], given(other)), ('M', M, given(M)), ('a line', [[other[:2]]], given()), ('nothing', [], given())): case(f'{n} outlines, number {k + 1} is {name}', ask(k % 3, *([[[SQUARE]]] * k), x, *([[[SQUARE]]] * (n - k - 1))), 0, *given(SQUARE) * k, *a, *given(SQUARE) * (n - k - 1))
             if n < 100: h = [box(3 * i, i % 5, 3 * i + 2, i % 5 + 1) for i in range(n)]; h[k] = box(-9, -9, -1, 50); told(f'{n} holes, number {k + 1} is large', [[box(-20, -20, 500, 90), *h]], box(-20, -20, 500, 90), *(r[::-1] for r in h), fills=fills)
     case('no outline', ask(ODD), 0); case('no outline, round', ask(ROUND), 0)
 
@@ -102,9 +154,31 @@ def few_corners():
     (p, x), (q, y) = eight(-170 * D, 1), eight(10 * D, 0); assert x[1].denominator > 10 ** 30 < y[1].denominator and y[1] < x[1] and x[1] // 1 == y[1] // 1
     told('two crossings whose latitudes differ by less than a unit', [[p], [q]], [x, p[2], p[1]], [x, p[3], p[0]], [y, q[2], q[1]], [y, q[3], q[0]], fills=(ODD, ROUND))
 
+def knots():
+    """Outlines with many corners at which four and more edges meet, where the rings can be put together in more than one way: squares of a grid by chance, holes that touch, and rings through one point.
+    The answers are those of model.py. A reason 3 would be a fault of the program."""
+    global group; group = 'many edges at a corner'; r = random.Random(11); at = lambda x, y: (x * D // 100, y * D // 100)
+    def grid(n, share): return [(i, j) for i in range(n) for j in range(n) if r.random() < share]
+    def kite(i, j): return [(3 * i, 3 * j + 1), (3 * i + 1, 3 * j), (3 * i + 3, 3 * j + 1), (3 * i + 1, 3 * j + 3)]
+    def star(n, x=0, y=0): return [c for k in range(n) for v in [r.choice([(1, k), (k + 1, 1), (-1, k + 1), (-k - 1, 2)])] for c in ((x, y), (x + 3 * v[0], y + 3 * v[1]), (x + 3 * v[0] - v[1], y + 3 * v[1] + v[0]))]
+    for i in range(60):
+        n = r.choice((3, 4, 5, 7)); cells = grid(n, r.choice((.3, .5, .6))); whole = box(-1, -1, 3 * n + 1, 3 * n + 1); b = lambda c: box(c[0], c[1], c[0] + 1, c[1] + 1)
+        for name, o in (('squares', [[b(c)] for c in cells]), ('holes', [[box(-1, -1, n + 1, n + 1), *map(b, cells)]]), ('holes that touch the side', [[box(0, 0, n, n), *map(b, cells)]]), ('kites', [[whole, *(kite(*c) for c in cells)]]), ('squares and kites', [[b(c)] for c in cells] + [[kite(*c)] for c in grid(n, .3)]),
+                        ('a star', [[star(n)]]), ('two stars and holes', [[star(n), star(3, 1, 1)], [whole, star(3, 2, 2)]]), ('one ring', [[[c for i, j in cells for c in b((i, j))]]])):
+            for f in FILLS: q = ask(f, [[[at(*c) for c in x] for x in p] for p in o]); case(f'{name} {i}, {f}', q, *model.repaired_outlines(q))
+def meeting(a):
+    """How many corners of an answer to one outline are in it more than once."""
+    i = 3; seen = {}
+    for _ in range(a[2]):
+        k = a[i]; i += 1
+        for _ in range(k):
+            for j in range(a[i]): c = tuple(a[i + 1 + 4 * j:i + 5 + 4 * j]); seen[c] = seen.get(c, 0) + 1
+            i += 1 + 4 * a[i]
+    return sum(v > 1 for v in seen.values())
+
 def refusals():
     """The ends of each range, two faults in one question, and lines that are no question."""
-    global group; group = 'refusals'; ok = [[SQUARE]]; fine = [0, *edges(SQUARE)]
+    global group; group = 'refusals'; ok = [[SQUARE]]; fine = [0, *given(SQUARE)]
     for v in (-1, 3, 4, 10 ** 30): case(f'fill {v}', ask(v, ok), ARGUMENT); case(f'fill {v} without an outline', ask(v), ARGUMENT); case(f'fill {v} with M', ask(v, M), ARGUMENT)
     for x, y in ((180, 0), (-180, 0), (0, 60), (0, -60)):
         c = x * D, y * D; d = c[0] + (x > 0) - (x < 0), c[1] + (y > 0) - (y < 0)
@@ -135,16 +209,17 @@ def by_chance(count, seed):
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'repaired_outlines'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); shapes(); lists(); few_corners(); refusals(); return asked
-def all_cases(count=4000, seed=1): by_hand(); by_chance(count, seed); return asked
+def by_hand(): asked.clear(); words(); shapes(); one_corner(); lists(); few_corners(); refusals(); return asked
+def all_cases(count=4000, seed=1): by_hand(); count and knots(); by_chance(count, seed); return asked
 def main(folder, count=4000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
     with tempfile.TemporaryDirectory() as t: got = answers(folder, [q for _, _, q, _ in l], pathlib.Path(t))
     if len(got) != len(l): print(len(got), 'answers to', len(l)); wrong += 1
     for (g, name, q, want), a in zip(l, got):
-        tally[g] = tally.get(g, 0) + 1; ours = model.repaired_outlines(q) if g != 'by chance' else want
+        tally[g] = tally.get(g, 0) + 1; ours = model.repaired_outlines(q) if g not in ('by chance', 'many edges at a corner') else want
         if text(want) != a or text(want) != text(ours):
             wrong += 1
             if wrong < 25: print(g, name, '\n  ', text(q)[:300], '\n   wanted', text(want)[:400], '\n   got   ', a[:400], '\n   model ', text(ours)[:400])
+    many = [a.split() for (g, *_), a in zip(l, got) if g == 'many edges at a corner']; print(f"{len(many)} outlines with {sum(meeting(list(map(int, a))) for a in many):,} corners at which four or more edges meet: {sum(a[1] == '3' for a in many)} with reason 3")
     print('; '.join(f'{g} {n}' for g, n in tally.items())); print(f'{len(l)} questions, {wrong} wrong'); return wrong
 if __name__ == '__main__': sys.exit(bool(main(sys.argv[1], *map(int, sys.argv[2:]))))

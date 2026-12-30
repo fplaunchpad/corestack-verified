@@ -37,7 +37,21 @@ Run in this folder with `../../.tools/venv/bin/python`. All need the folder `../
 - `made_up.py SEED 1 large`: 7 questions: the largest list, the first that are refused, and rings of 60 corners by chance and of 200 corners.
 - `planted.py [SEED [COUNT]]`: planted faults, and how many questions find each. The variable `POOL` is the number of processes. With one it takes an hour or more.
 
+The parts have programs of their own, see [The parts](#the-parts).
+
 `made_up.made(seed, count)` gives `(question, cases, answer)`, and `made_up.large(seed)` gives `(name, question, answer)`, both without the program. `made_up.broken(outline, fill, edges)` gives those of the four conditions that a list of edges does not meet, for the edges of any program.
+
+## The parts
+
+These five files are of another author than the ones above. They follow the words of section 6 on conditions 5 to 9 and the order. **The edges are not worked out again:** they come from `repaired_outlines.py`, so a fault there would be in the parts too.
+
+- `parts.py`: the parts of an outline. `parts_of(edges)` takes its edges, `answer(question)` a whole question in the form above, and `numbers(answers)` writes the answer as one flat list of whole numbers: for each outline its reason and the number of its parts, for each part the number of its rings, for each ring the number of its corners, and for each corner x and y, each as a numerator and a denominator. The plane is cut into cells, and cells of S that share a stretch of a line hang together: each such piece is one part. It never gives reason 3.
+- `check_parts.py`: asks any answer for conditions 5 to 9 and the order, each by its own words. `check_parts(edges, parts)` says what fails, and `check_points(outline, fill, parts)` whether the points of the parts are those of S. It takes nothing from `parts.py`.
+- `made_up_parts.py [SEED [COUNT]]`: made-up outlines of nine kinds whose parts are hard to find: tiles that meet at corners, holes that touch, chains of holes, islands, fans, stars, combs, corners by chance and bars that cross. It asks `parts.py` and `check_parts.py`, and spoils each answer in up to 13 ways, each of which has to be refused at the condition that it breaks. 500 outlines take 5 seconds.
+- `examples_parts.py`: the examples of the rule with their parts, and wrong answers that have to be refused.
+- `one_answer.py`: a search for a second answer. Nobody has to run it.
+
+**Is there one answer only?** `one_answer.py` joined the edges of 907,423 small shapes in all ways and shared out the holes in all ways. That number has repeats in it, such as a shape that is another one turned or mirrored. Each shape has exactly one answer that meets 5 to 9, and it is that of `parts.py`. There is an argument on paper that it is always so, which nobody has reviewed. It is not proved.
 
 ## The four conditions
 

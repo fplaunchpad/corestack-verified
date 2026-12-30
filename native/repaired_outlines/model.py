@@ -1,6 +1,8 @@
 """Section 6 of the rule once more, in Python, written from its words and not from the Vox files. It is a second program to test against and no proof.
 repaired_outlines(q) takes the numbers of a line, None for M, and gives the numbers of its answer. Each edge is cut where another one meets it. A piece stays when one of its two
-sides is in the repaired outline and the other is not, and pieces are joined where nothing else meets them and the way is straight."""
+sides is in the repaired outline and the other is not, and pieces are joined where nothing else meets them and the way is straight. Then one walks from edge to edge, at a corner
+with several edges to the next one clockwise from where one came, and a loop that comes back to a corner is a ring. A hole belongs to the smallest outer ring around it."""
+from functools import cmp_to_key
 from fractions import Fraction as F
 NOTHING, ARGUMENT, SIZE, RANGE = 2, 11, 12, 13
 DEGREE = 10 ** 15
@@ -62,7 +64,31 @@ def border(fill, o):
     for p in list(after):
         if len(after[p]) == len(before[p]) == 1 and cross(before[p][0], p, after[p][0]) == 0:
             (a,), (b,) = before.pop(p), after.pop(p); kept -= {(a, p), (p, b)}; kept.add((a, b)); after[a].remove(p); after[a].append(b); before[b].remove(p); before[b].append(a)
-    return sorted(kept, key=lambda e: [v for x, y in e for v in (y, x)])
+    return sorted(kept, key=order)
+def order(e): return [v for x, y in e for v in (y, x)]
+def clockwise(back, rays):
+    """The first of the rays that one meets when one turns clockwise from [back]."""
+    c = lambda u, v: u[0] * v[1] - u[1] * v[0]; third = lambda v: 0 if c(back, v) < 0 else 1 if c(back, v) == 0 else 2
+    return min(rays, key=cmp_to_key(lambda u, v: third(u) - third(v) or c(u, v)))
+def rings(edges):
+    left = {}; l = []
+    for a, b in edges: left.setdefault(a, set()).add(b)
+    for a, b in edges:
+        if b not in left.get(a, ()): continue
+        left[a].remove(b); path = [a, b]
+        while path:
+            p, q = path[-2:]; i = path.index(q)
+            if i < len(path) - 1:
+                l.append(path[i:-1]); del path[i + 1:]
+                if i == 0: break
+            ways = {(x - q[0], y - q[1]): (x, y) for x, y in left[q]}; n = ways[clockwise((p[0] - q[0], p[1] - q[1]), ways)]; left[q].remove(n); path.append(n)
+    return [r[i:] + r[:i] for r in l for i in [min(range(len(r)), key=lambda i: r[i][::-1])]]
+def parts(edges):
+    """Each part is a list of rings, with the outer one first."""
+    l = sorted(rings(edges), key=lambda r: order(r[:2])); size = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in sides(r)); found = [[r] for r in l if size(r) > 0]
+    for h in l:
+        if size(h) < 0: (a, b), (c, d) = h[:2]; m = F(a + c) / 2, F(b + d) / 2; min((p for p in found if turns(p[0], m, (d - b, a - c))), key=lambda p: size(p[0])).append(h)
+    return found
 def fraction(v): v = F(v); return [v.numerator, v.denominator]
 def repaired_outlines(q):
     try:
@@ -77,5 +103,6 @@ def repaired_outlines(q):
     if any(off(c) for o in there for p in o for r in p for c in r): return [RANGE]
     out = [0]
     for o in l:
-        e = [] if o is None else border(fill, o); out += [1 if o is None else 0 if e else 2, len(e)] + [v for x in e for c in x for y in c for v in fraction(y)]
+        k = [] if o is None else parts(border(fill, o)); out += [1 if o is None else 0 if k else 2, len(k)]
+        for p in k: out += [len(p)] + [v for r in p for v in [len(r)] + [n for c in r for y in c for n in fraction(y)]]
     return out
