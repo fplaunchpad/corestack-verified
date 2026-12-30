@@ -52,3 +52,7 @@ On macOS 26 with newer SDK headers, both configure scripts can detect dup3 and p
 * The new GIS and export adapters are local to this experiment. No upstream GeoCaml change is implied. The WKT is the fixture CRS definition. The full live vector snapshot is excluded from Git. Retain attribution and check data terms before redistribution.
 
 If an OxCaml compiler upgrade reports an incompatible Lean cache, move native/lcnf to a fresh location outside the checkout and repeat the ox target. Never reuse a Lean compilation cache across compiler versions.
+
+## Licence
+
+This repository is available under the [MIT Licence](LICENSE). The files in [native/vendor](native/vendor) keep the licences of their authors, which are beside them. CoRE Stack is a separate project under AGPL-3.0, and its code is not part of this repository.
