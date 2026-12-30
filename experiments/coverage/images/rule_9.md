@@ -41,7 +41,7 @@ Used by sections 4 to 6 here, and by 93 in rule 10.
 2. Else p and q are the values of rule 5, section 3, as exact fractions. A band outside the limits is `M`, and the other band stays.
 3. The *index* of the image is that of rule 5, section 4, `difference`, before its rounding: `M` if p or q is `M`; `M` if one is below 0, with `below` = `none`; if p + q = 0, `M` or 0 by `zero`; else (p - q) / (p + q).
 
-**Refused**, in this order: *Size*: sensors, images, masks or lines. *Sensor*: a mask, a line, a limit, `lo` > `hi`, or an image that names no sensor. *Time*. *Quality*. *Value*.
+**Refused**, in this order: *Size*: sensors, images, masks or lines. *Sensor*: a mask, a line, a limit, `lo` > `hi`, or an image that names no sensor. *Time*. *Quality*. *Value*, also e outside 0 to 149 when N is `M`. An image with another number of quality numbers than its sensor has masks makes no question; when it names no sensor, this is *Sensor*. In sections 4 to 6 the refusals of the windows come first, so more than 1,000 windows are *Size* before the sensors are looked at.
 
 **The arguments of the code.**
 
@@ -67,7 +67,7 @@ Used by sections 4 to 6 here, and by 93 in rule 10.
 
 **Answer.** That of rule 3, section 3b, and for each image the year of its map.
 
-**Refused.** *Size*, *Weight*, *Class*, *Limits*, *Value*, *Least*, *Scale*, *Unit*, as there. Then *Date*: A or a day outside 0 to 84,005, a day before A, `length`, or a year of a map. Then *Map*: an image whose year has no map. In rule 3 *Map* comes before *Unit*; here it is last, as it needs the dates.
+**Refused.** *Size*, *Weight*, *Class*, *Limits*, *Value*, *Least*, *Scale*, *Unit*, as there. Then *Date*: A or a day outside 0 to 84,005, a day before A, `length`, or a year of a map, also one that two maps have. Then *Map*: an image whose year has no map. In rule 3 *Map* comes before *Unit*; here it is last, as it needs the dates.
 
 *Code.* `computing/misc/ndvi_time_series.py:72-73` for A = 1 July, `:278-282` and `:368` for windows of 364 days that share a day, `:387-392` for the map, `:225-236` for the shared day, whose first value stays. The project's own function was run with stand-ins for Earth Engine from 2017 to 2026: 235 of 235 dates get the map that this rule gives ([check_code.py](runs/9/check_code.py)).
 
