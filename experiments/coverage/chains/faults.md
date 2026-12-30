@@ -72,6 +72,12 @@ school at 1.996 km, college at 3 km     from the sheet yellow     from the layer
 
 **A village without a class and without an index of irrigation** is green and "High" in the text and red on the map (`dpr/gen_village_report.py:1918-1929`, `2676-2683`), as no comparison with `nan` holds. A page opens only for a village whose data are `matched` (`dpr/api.py:842`), and these have a class. A run of the two functions on a made-up line shows it.
 
+## Not met in real layers yet
+
+**A watershed whose outline crosses itself can stop the report of a village.** `dpr/gen_dpr.py:304` and `dpr/get_dpr_sectionwise_data.py:82` join the outlines of the chosen watersheds and repair none. With a made-up figure of eight beside another outline the union raises a `TopologyException` (shapely 2.2.0). The figure of eight alone gives a centre. No layer of real watersheds was looked at.
+
+**Two routes choose the large watersheds by two areas.** The local one compares the stored area with 400 hectares (`computing/local_compute_helper.py:1530-1547`), and the one on Earth Engine measures the outline (`computing/lulc_X_terrain/utils.py:1006-1009`). In Chintamani the stored areas are 0.38% larger. Read, not run. How many watersheds lie between is not known.
+
 ## Looked wrong, and is not
 
 - 0.34 + 0.33 + 0.33 is exactly 1 in floating point, so a watershed with all three signs has the pattern: 400 made-up tehsils.

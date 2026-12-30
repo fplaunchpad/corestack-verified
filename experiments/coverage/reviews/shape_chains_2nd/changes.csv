@@ -1,0 +1,37 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+D1,definition and code: a stored 0 makes no column,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 21: Error: Refinement could not be proved (counterexample)"
+D2,definition and code: each: a stored 0 is not known,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 32: Error: Refinement could not be proved (counterexample)"
+D3,definition and code: an area is shown as 10^17 at most,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 32: Error: Refinement could not be proved (counterexample)"
+D4,"definition and code: watershed 1,000,000 is never named","yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 49: Error: Refinement could not be proved (counterexample: i = 1000000Z)"
+D5,definition and code: without a settlement wells among all,"yes, to the law that fails",none: refused,,"a proof: Vox, villages_laws line 122: Error: Refinement could not be proved (counterexample)"
+D6,definition and code: a longitude beyond 180 is no centre,"yes, to the law that fails",none: refused,,"a proof: Vox, centre_laws line 56: Error: Refinement could not be proved (counterexample)"
+D7,definition and code: a line without a part is not chosen,"yes, to the law that fails",none: refused,,"a proof: Vox, villages_laws line 58: Error: Refinement could not be proved (counterexample)"
+D8,definition and code: all of state 1 or 2 choose,"yes, to the law that fails",none: refused,,"a proof: Vox, villages_laws line 54: Error: Refinement could not be proved (counterexample: v = 0)"
+S1,second statement: the area may be missing with reason 4,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 32: Error: Refinement could not be proved (counterexample)"
+S2,second statement: more behind the pairs,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 40: Error: Refinement could not be proved (counterexample)"
+S3,second statement: the number or the one behind it,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 49: Error: Refinement could not be proved (counterexample: i = 0Z)"
+S4,second statement: an area shown is right up to one,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 32: Error: Refinement could not be proved (counterexample)"
+S5,second statement: without an area any centre,"yes, to the law that fails",none: refused,,"a proof: Vox, centre_laws line 56: Error: Refinement could not be proved (counterexample)"
+S6,second statement: any count of the chosen,"yes, to the law that fails",none: refused,,"a proof: Vox, villages_laws line 89: Error: Refinement could not be proved (counterexample: low = 1, pick = -1, every"
+S7,second statement: state 3 with any number,"yes, to the law that fails",none: refused,,"a proof: Vox, villages_laws line 40: Error: Refinement could not be proved (counterexample: pick = 0)"
+S8,second statement: a column may be there or not,"yes, to the law that fails",none: refused,,"a proof: Vox, areas_laws line 32: Error: Refinement could not be proved (counterexample)"
+01,everywhere alike: a column is there only when a stored area belongs to an outline above the limit,model.py only,found by hand before the patch,found,"law: none_added (a larger limit adds a watershed; counterexample run in the model) and the_finished_step, both by reading; second program: 63 of 3,000"
+02,everywhere alike: a drawn area is at most 10^17,compiled,found only by examples.patch,a figure beyond the range of its input,"law: as_it_is, compiled, counterexample; second program: 19"
+03,"everywhere alike: each: a stored area of more than 1,000 times the drawn one is not believed",model.py only,found only by examples.patch,extreme ratio,"law: the_finished_step, by reading; second program: 5 of 100"
+04,everywhere alike: an equal part counts once in the centre of the village,model.py only,found only by examples.patch,no law about centres,law: none; second program: 2 of 100
+05,everywhere alike: a place in five or more rings of a part is out,model.py only,found only by examples.patch,three of one thing,law: none; second program: 0
+06,everywhere alike: largest: the lower of the first two that hold the place,model.py only,found only by examples.patch,three of one thing,law: none; second program: 4
+07,everywhere alike: first: the edge of a hole does not count,model.py only,found only by examples.patch,side of a hole,law: none; second program: 2 of 100
+08,everywhere alike: first: a ring of one corner has no point,model.py only,found only by examples.patch,ring of one corner,law: none; second program: 1 of 100
+09,everywhere alike: without a settlement the wells are looked up among all,compiled,found only by examples.patch,an empty list,"law: well_chosen, compiled, counterexample; second program: 1 of 100"
+10,everywhere alike: 180 degrees east and west are one place,full build.sh PASSES (exit 0),found only by examples.patch,end of a range with something there,"law: none; second program: 0 (and 0 of 4,000)"
+11,everywhere alike: the first ring with a corner is the outer one in the centre,model.py only,found only by examples.patch,an empty first ring,law: none; second program: 0
+12,everywhere alike: a corner of two watersheds is in none,model.py only,found only by examples.patch,a corner that several share,law: none; second program: 6 of 100
+13,everywhere alike: a ring has at most 64 corners,full build.sh PASSES (exit 0),found only by examples.patch,many corners,"law: none; second program: 0 (and 0 of 4,000)"
+14,everywhere alike: only the first 64 chosen watersheds are looked at for wells,model.py only,found only by examples.patch,many chosen,law: none; second program: 0
+15,everywhere alike: a third line of a number does not count when another number stands before it,model.py only,found only by examples.patch,many lines of a number,law: none; second program: 0
+16,everywhere alike: where none is chosen a well without a position has state 2,model.py only,found only by examples.patch,nothing chosen,law: none; second program: 1 of 100
+17,everywhere alike: without a watershed a position that is missing has state 2,model.py only,found only by examples.patch,an empty list,law: none; second program: 1 of 100
+18,everywhere alike: land in three parts is out,model.py only,found only by examples.patch,three of one thing,law: none; second program: 0
+19,everywhere alike: a place at the end of the range is in none,model.py only,found only by examples.patch,end of a range with something there,law: none; second program: 0
+20,"everywhere alike: a stored area counts for a column only from 10,000 cm2 on when more than one is known",model.py only,found only by examples.patch,two known and small,"law: the_finished_step, by reading; second program: 5"
