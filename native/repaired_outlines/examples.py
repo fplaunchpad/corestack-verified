@@ -85,6 +85,23 @@ def lists():
             if n < 100: h = [box(3 * i, i % 5, 3 * i + 2, i % 5 + 1) for i in range(n)]; h[k] = box(-9, -9, -1, 50); told(f'{n} holes, number {k + 1} is large', [[box(-20, -20, 500, 90), *h]], box(-20, -20, 500, 90), *(r[::-1] for r in h), fills=fills)
     case('no outline', ask(ODD), 0); case('no outline, round', ask(ROUND), 0)
 
+def few_corners():
+    """Rings that are too short for an area, equal parts, rings gone round many times, and numbers that no 64-bit fraction has."""
+    global group; group = 'few corners, equal parts and long numbers'; far = box(9, 9, 10, 10)
+    # The first ring of a part is its outer one, also without an area: with round no point is in the part, and with side its holes only take away. With odd what was a hole is in.
+    for n, r in (('a line', [(5, 5), (7, 9)]), ('one corner', [(1, 1)]), ('no corner', [])): told(f'{n} as the outer ring', [[r, SQUARE]], SQUARE, fills=(ODD,)); told(f'{n} as the outer ring', [[r, SQUARE]], fills=(ROUND, SIDE))
+    # Two equal parts give 2, and the hole of the third takes 1 away.
+    told('two equal parts and a hole over them', [[SQUARE], [SQUARE], [far, SQUARE]], SQUARE, far, fills=(SIDE,)); told('one part and a hole over it', [[SQUARE], [far, SQUARE]], far, fills=(SIDE,))
+    for n in (101, 1001): told(f'a square gone round {n} times', [[SQUARE * n]], SQUARE)
+    # The sum over a ring round the whole range is 8.64 x 10^34, and twice this when it goes round twice.
+    big = box(-180 * D, -60 * D, 180 * D, 60 * D); told('the whole range gone round twice', [[big * 2]], big, fills=(ROUND, SIDE)); small = box(179 * D + 1, 1, 179 * D + 3, 2); told('a square of two units at 179 degrees', [[small]], small)
+    # Two figures of eight. The sides from a to b and from c to d cross at x, and the eastern crossing is the more southern one, by less than a unit.
+    def eight(west, up):
+        (a, b), (c, d) = q = ((west, 1 - 50 * D), (west + 150 * D, 50 * D - 3 + up)), ((west + 150 * D - 7, 2 - 50 * D), (west + 5, 50 * D - 4)); (px, py), (qx, qy) = ((v[0] - u[0], v[1] - u[1]) for u, v in q)
+        k = F((c[0] - a[0]) * qy - (c[1] - a[1]) * qx, px * qy - py * qx); return [a, b, c, d], (a[0] + k * px, a[1] + k * py)
+    (p, x), (q, y) = eight(-170 * D, 1), eight(10 * D, 0); assert x[1].denominator > 10 ** 30 < y[1].denominator and y[1] < x[1] and x[1] // 1 == y[1] // 1
+    told('two crossings whose latitudes differ by less than a unit', [[p], [q]], [x, p[2], p[1]], [x, p[3], p[0]], [y, q[2], q[1]], [y, q[3], q[0]], fills=(ODD, ROUND))
+
 def refusals():
     """The ends of each range, two faults in one question, and lines that are no question."""
     global group; group = 'refusals'; ok = [[SQUARE]]; fine = [0, *edges(SQUARE)]
@@ -118,7 +135,7 @@ def by_chance(count, seed):
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'repaired_outlines'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); shapes(); lists(); refusals(); return asked
+def by_hand(): asked.clear(); words(); shapes(); lists(); few_corners(); refusals(); return asked
 def all_cases(count=4000, seed=1): by_hand(); by_chance(count, seed); return asked
 def main(folder, count=4000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}

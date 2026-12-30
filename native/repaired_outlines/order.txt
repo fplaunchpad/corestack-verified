@@ -57,3 +57,7 @@ watershed_texts/place_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
+kept_laws
+refused_laws
+written_laws
+square_laws

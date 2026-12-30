@@ -41,10 +41,11 @@ python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] ||
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() {
+  echo "That the four conditions leave one list of edges is proved in Lean. Lean did not run here: lean/ is held by the checksums for which lean/check.py passed."
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading question_spec edge_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain lowest_laws arrow_laws edge_laws rule_plain rule_laws answer_plain answer_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading question_spec edge_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain lowest_laws arrow_laws edge_laws rule_plain rule_laws answer_plain answer_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws kept_laws refused_laws written_laws square_laws"
 [ "$(tr '\n' ' ' < repaired_outlines/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
 # The name under which a line of order.txt is compiled, and its file.
@@ -57,20 +58,21 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 4cba3c1bfc78dfa5f8efd357b8edabf6aa7b8c37217af04d1937653cfb26681a repaired_outlines/marks.py
 923e3ca818c839847c45129ed41c5faa0fe354cbf3aeacf9f540617b65519b6d repaired_outlines/model.py
-951240eea454648613ad76cb999c2e8236b067b683191cbba8af59ebc041654c repaired_outlines/examples.py
+7e16b0d0a4fc3e0e3e4ffa2d61e704f90ee76e13a08473259a1959abc61cdfc5 repaired_outlines/examples.py
 3a2551e4f8b2a700d4db45242586cbd95938b943b17f4136a8c2a2f040f78d83 repaired_outlines/effects.py
 e82abaa2b35c058e60bbf721e90c4081e51f9aa9d26e9e2a543bd05e63d111b5 repaired_outlines/runner_test.py
-a5c07faf94d0876495f63d0cb7235c27f79a4f0208657f7537131e01089d27d4 repaired_outlines/long_lines.py
-affeb945bf68fa9ce8b0aa891dfc527eede6373c9c2cf4e0346a69cb6ecd8b49 repaired_outlines/breaks.py
+af12a02f267e62bc9f906e828fb2ae60fc9cd7b1cbebecf7382e07a246a6c88f repaired_outlines/long_lines.py
+103ce3e4ca30bd3563b5c3695861e28a107d43048e06d35fe8dff6687e61eb4c repaired_outlines/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
 compiled=$(echo '^native/repaired_outlines/'; for m in $files; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo "^native/$m\\.ml:" ;; esac; done)
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
-known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done; for m in order.txt build.sh README.md __pycache__; do echo $m; done)
+known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done; for m in order.txt build.sh README.md lean __pycache__; do echo $m; done)
 strange=$(ls -A repaired_outlines | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-for f in repaired_outlines areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo repaired_outlines/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) repaired_outlines/{marks,model,examples,effects,runner_test,long_lines,breaks}.py repaired_outlines/order.txt; do
+strange=$(ls -A repaired_outlines/lean | grep -v -x -E '(Asked|Plane|Level|Once|Same|Examples|Results)\.lean|(translate|check|mistakes)\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
+for f in repaired_outlines areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo repaired_outlines/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) repaired_outlines/{marks,model,examples,effects,runner_test,long_lines,breaks}.py repaired_outlines/order.txt repaired_outlines/lean repaired_outlines/lean/{Asked,Plane,Level,Once,Same,Examples,Results}.lean repaired_outlines/lean/{translate,check,mistakes}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In the files of the proof each name is that of one thing. No file has the name of a module of the compiler or of another file, and none of this folder has a module,
 # opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
@@ -124,6 +126,22 @@ for m in $files; do m=${m#In_*:}; case $m in vox/*) ;; */*) case $held in *" $m.
 reference=c16b2ff3ddcf898938532ee0f55e754c1463785907c927c023d917aa1519c384
 if [ -e repaired_outlines/against_reference.py ] || [ -L repaired_outlines/against_reference.py ]; then
   sum=$(shasum -a 256 repaired_outlines/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L repaired_outlines/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
+# What Lean proves is a step of its own, which needs Mathlib. Here stand the checksums of its files, for which lean/check.py passed. After a change to one of them
+# lean/check.py has to pass, and then the line changes. The files of this folder that it reads are held in the same way behind their own proofs.
+while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
+aee2c095260062460b97b9701117e2df3ee37a01572fef079cdd1fc807c2f4fe repaired_outlines/lean/Asked.lean
+425bd842459b05f5c7a729d86115775cc706b7f7b8009b79192b6bef74ccb87d repaired_outlines/lean/Plane.lean
+ba4e1842dce5f64be623b89e16b04dcb56b2abd91debf7eb3687c75ec47402ec repaired_outlines/lean/Level.lean
+e986c9ab9c3bc374b9ba627b6be1dc7d0a4c458eaa38c8d37f4058dcaefc81e3 repaired_outlines/lean/Once.lean
+efb76220c47ea2475e5e245d57ba4f15a89ebdeb400099921a9db7c3cd230696 repaired_outlines/lean/Same.lean
+2845ee8d9388450f14fef00063fd8cdb07b2dc4f34ae34c28e128aec834468c8 repaired_outlines/lean/Examples.lean
+707e959e7320563476ddbbc800fb5f413094f06ae26d76411a92f3071cd9bd63 repaired_outlines/lean/Results.lean
+7d748fb8af5e27c2a2cd0f5c18d9ea063c554df89aa219355fb7c0d7d771de06 repaired_outlines/lean/translate.py
+d840fe249600c48b063f0b146ea01257b431417199e9f1cb465d2981e013571e repaired_outlines/lean/check.py
+b0e29e8592bafc185f15e6ac243b7cb4df94f8c2a1ad8a9b7fd82804d6026042 repaired_outlines/lean/mistakes.py
+72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c outline_figures/lean/Look.lean
+8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
+END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of ten of its files.
 arrays=$(for m in $files; do case $m in (vox/*) cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml ;; esac; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -206,10 +224,48 @@ let (no_corner_is_straight @ total) (fill : In_shapes__Shape_spec.fill) (o : In_
     (b : {b : Edge_spec.arrow | Edge_plain.edge_at (Edge_spec.repaired fill o) j === Some b}) (meet : {u : unit | let l = Edge_spec.repaired fill o in Edge_plain.ends_at a w && Edge_plain.begins_at b w && Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) :
     {u : unit | not (Edge_plain.one_direction a b)} = ignore (meet : unit); Edge_laws.bent fill o w i j a b
 
+(* {1 The numbers of a question and its shape} *)
+
+(* The laws above speak of a shape. That of an outline of a question has every part, ring and corner of it, in their order: the outline can be had back from it. *)
+let (nothing_is_lost @ total) (o : Land_spec.outline) : {u : unit | Kept_laws.shape_back (Question_spec.shape_of o) === o} = Kept_laws.shape_kept o
+let (three_ways @ total) (u : unit) : {u : unit | Question_spec.fill_of 0Z === In_shapes__Shape_spec.Odd && Question_spec.fill_of 1Z === In_shapes__Shape_spec.Round && Question_spec.fill_of 2Z === In_shapes__Shape_spec.Side} = Kept_laws.ways_are u
+(* A ring has as many edges as corners. *)
+let (each_corner_begins_an_edge @ total) (r : In_shapes__Shape_spec.ring) : {u : unit | Kept_laws.edges_in (In_shapes__Shape_spec.ring_edges r) = Kept_laws.corners_in r} = Kept_laws.edges_as_corners r
+(* With odd and with round a point is in the outline when it is in one of its parts alone. *)
+let (parts_with_odd @ total) (p : In_shapes__Shape_spec.part) (o : In_shapes__Shape_spec.outline) (x : t) (y : t) :
+    {u : unit | let odd = In_shapes__Shape_spec.Odd in In_shapes__Shape_spec.is_filled odd (p :: o) x y === (In_shapes__Shape_spec.is_filled odd [ p ] x y || In_shapes__Shape_spec.is_filled odd o x y)} = Kept_laws.odd_part_alone p o x y
+let (parts_with_round @ total) (p : In_shapes__Shape_spec.part) (o : In_shapes__Shape_spec.outline) (x : t) (y : t) :
+    {u : unit | let round = In_shapes__Shape_spec.Round in In_shapes__Shape_spec.is_filled round (p :: o) x y === (In_shapes__Shape_spec.is_filled round [ p ] x y || In_shapes__Shape_spec.is_filled round o x y)} = Kept_laws.round_part_alone p o x y
+(* With side a point that the first part alone has, and that the other parts have together, is in the outline, and one that neither has is not. Where only one of the two has it, the sum of both decides. *)
+let (parts_with_side @ total) (p : In_shapes__Shape_spec.part) (o : In_shapes__Shape_spec.outline) (x : t) (y : t) :
+    {u : unit | let side = In_shapes__Shape_spec.Side in let one = In_shapes__Shape_spec.is_filled side [ p ] x y in let rest = In_shapes__Shape_spec.is_filled side o x y in let all = In_shapes__Shape_spec.is_filled side (p :: o) x y in
+      (not (one && rest) || all) && (one || rest || not all)} = Kept_laws.side_part_adds p o x y
+(* With round a ring without holes has the points that it goes round, however often. *)
+let (one_ring_with_round @ total) (r : In_shapes__Shape_spec.ring) (x : t) (y : t) :
+    {u : unit | In_shapes__Shape_spec.is_filled In_shapes__Shape_spec.Round [ [ r ] ] x y === not (In_shapes__Shape_spec.turns (In_shapes__Shape_spec.ring_edges r) x y = 0Z)} = Kept_laws.round_one_ring r x y
+
+(* {1 When a question is refused} *)
+
+(* The first value is 11 exactly when [fill] is none of the three. Else it is 12 exactly when there are more than 1,000,000 outlines, or more than 100,000,000 parts, rings and corners together.
+   A corner out of the range, at any place, leaves no answer, and when the value is 13 there is one. So it is 13 exactly when neither of the first two holds and there is such a corner. *)
+let (refused_when @ total) (q : Asked_form.question) (a : Refused_laws.at) :
+    {u : unit | let v = Plain.out (Question_spec.reply (Asked_form.asked q)) 0Z in (v === Some 11Z) === Refused_laws.bad_way q && (v === Some 12Z) === (not (Refused_laws.bad_way q) && Refused_laws.too_large q)
+      && (not (Refused_laws.is_off (Refused_laws.corner_at q.Asked_form.lands a)) || not (v === Some 0Z)) && (v === Some 0Z || v === Some 11Z || v === Some 12Z || v === Some 13Z)} = Refused_laws.refused_when q a
+let (which_is_off @ total) (q : {q : Asked_form.question | Plain.out (Question_spec.reply (Asked_form.asked q)) 0Z === Some 13Z}) : {a : Refused_laws.at | Refused_laws.is_off (Refused_laws.corner_at q.Asked_form.lands a)} = Refused_laws.which_is_off q
+
 (* {1 How they are written} *)
 
 (* Each corner is two fractions in lowest terms, with a number above 0 below the line, and the edges are in the order of the rule. *)
 let (in_lowest_terms_and_in_order @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) : {u : unit | let l = Edge_spec.repaired fill o in Edge_plain.all_lowest l && Edge_plain.all_in_order l} = Edge_laws.corners_lowest fill o; Edge_laws.edges_in_order fill o
+(* The same by whole numbers alone. No number above 1 divides both numbers of a fraction, and the first corners of two neighbours are in order by the latitude, then by the longitude, and then the second ones. *)
+let (no_number_divides_both @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (Edge_spec.repaired fill o) i === Some a})
+    (f : {f : Area_spec.fraction | f === a.Edge_spec.from_.Edge_spec.px || f === a.Edge_spec.from_.Edge_spec.py || f === a.Edge_spec.to_.Edge_spec.px || f === a.Edge_spec.to_.Edge_spec.py}) (k : {k : t | 1Z < k}) (m : t) (n : t) :
+    {u : unit | 0Z < f.Area_spec.d && not (f.Area_spec.n = k * m && f.Area_spec.d = k * n)} =
+  Edge_laws.corners_lowest fill o; Written_laws.lowest_at (Edge_spec.repaired fill o) i a; Edge_plain.is_lowest_def f; Written_laws.lowest_by_factors f k m n
+let (neighbours_in_order @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (Edge_spec.repaired fill o) i === Some a})
+    (b : {b : Edge_spec.arrow | Edge_plain.edge_at (Edge_spec.repaired fill o) (i + 1Z) === Some b}) :
+    {u : unit | Written_laws.by_place a.Edge_spec.from_ b.Edge_spec.from_ && (not (Written_laws.at_one_place a.Edge_spec.from_ b.Edge_spec.from_) || Written_laws.by_place a.Edge_spec.to_ b.Edge_spec.to_)} =
+  Edge_laws.edges_in_order fill o; Written_laws.neighbours_at (Edge_spec.repaired fill o) i a b; Written_laws.in_order_by_numbers a b
 (* An edge ends where another one begins, so one can walk along them. *)
 let (another_goes_on @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (Edge_spec.repaired fill o) i === Some a}) :
     {j : t | j <> i && (match Edge_plain.edge_at (Edge_spec.repaired fill o) j with None -> false | Some b -> Edge_plain.begins_at b (Edge_plain.spot_of a.Edge_spec.to_))} = Answer_laws.goes_on fill o i a
@@ -256,6 +312,26 @@ let (rule_plain_things_in @ total) (l : Land_spec.outline option list) : {ok : u
 let (rule_plain_why_refused @ total) (q : Asked_form.question) : {ok : unit | Rule_plain.why_refused q === (if q.Asked_form.fill <> 0Z && q.Asked_form.fill <> 1Z && q.Asked_form.fill <> 2Z then 11Z else if 1_000_000Z < Land_spec.many q.Asked_form.lands || 100_000_000Z < Rule_plain.things_in q.Asked_form.lands then 12Z else if Rule_plain.some_outside q.Asked_form.lands then 13Z else 0Z)} = Rule_plain.why_refused_def q
 let (rule_plain_right_for @ total) (q : Asked_form.question) (a : t option list) : {ok : unit | Rule_plain.right_for q a === (let why = Rule_plain.why_refused q in if why <> 0Z then Plain.alone a why else Plain.gives a 0Z 0Z && Rule_plain.outlines_told q.Asked_form.fill a 1Z q.Asked_form.lands)} = Rule_plain.right_for_def q a
 let (rule_plain_right @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (match Reading.question_in l with Asked_form.Nothing -> Plain.alone a 2Z | Asked_form.Question q -> Rule_plain.right_for q a)} = Rule_plain.right_def l a
+let (kept_laws_ring_back @ total) (r : In_shapes__Shape_spec.ring) : {ok : unit | Kept_laws.ring_back r === (match r with [] -> [] | c :: s -> { Area_spec.x = c.In_shapes__Shape_spec.x; y = c.In_shapes__Shape_spec.y } :: Kept_laws.ring_back s)} = Kept_laws.ring_back_def r
+let (kept_laws_part_back @ total) (p : In_shapes__Shape_spec.part) : {ok : unit | Kept_laws.part_back p === (match p with [] -> [] | r :: s -> Kept_laws.ring_back r :: Kept_laws.part_back s)} = Kept_laws.part_back_def p
+let (kept_laws_shape_back @ total) (o : In_shapes__Shape_spec.outline) : {ok : unit | Kept_laws.shape_back o === (match o with [] -> [] | p :: s -> Kept_laws.part_back p :: Kept_laws.shape_back s)} = Kept_laws.shape_back_def o
+let (kept_laws_corners_in @ total) (r : In_shapes__Shape_spec.ring) : {ok : unit | Kept_laws.corners_in r === (match r with [] -> 0Z | _ :: s -> Kept_laws.corners_in s + 1Z)} = Kept_laws.corners_in_def r
+let (kept_laws_edges_in @ total) (l : In_shapes__Shape_spec.edge list) : {ok : unit | Kept_laws.edges_in l === (match l with [] -> 0Z | _ :: s -> Kept_laws.edges_in s + 1Z)} = Kept_laws.edges_in_def l
+let (refused_laws_rings_of @ total) (p : Land_spec.part) : {ok : unit | Refused_laws.rings_of p === (match p with [] -> 0Z | _ :: s -> Refused_laws.rings_of s + 1Z)} = Refused_laws.rings_of_def p
+let (refused_laws_long @ total) (r : Land_spec.ring) : {ok : unit | Refused_laws.long r === (match r with [] -> 0Z | _ :: s -> Refused_laws.long s + 1Z)} = Refused_laws.long_def r
+let (refused_laws_corners_of @ total) (p : Land_spec.part) : {ok : unit | Refused_laws.corners_of p === (match p with [] -> 0Z | r :: s -> Refused_laws.corners_of s + Refused_laws.long r)} = Refused_laws.corners_of_def p
+let (refused_laws_tally_shape @ total) (o : Land_spec.outline) (k : Refused_laws.tally) : {ok : unit | Refused_laws.tally_shape o k === (match o with [] -> k | p :: s -> Refused_laws.tally_shape s { Refused_laws.outlines = k.Refused_laws.outlines; Refused_laws.parts = k.Refused_laws.parts + 1Z; Refused_laws.rings = k.Refused_laws.rings + Refused_laws.rings_of p; Refused_laws.corners = k.Refused_laws.corners + Refused_laws.corners_of p })} = Refused_laws.tally_shape_def o k
+let (refused_laws_tally_all @ total) (l : Land_spec.outline option list) (k : Refused_laws.tally) : {ok : unit | Refused_laws.tally_all l k === (match l with [] -> k | o :: s -> let k = { Refused_laws.outlines = k.Refused_laws.outlines + 1Z; Refused_laws.parts = k.Refused_laws.parts; Refused_laws.rings = k.Refused_laws.rings; Refused_laws.corners = k.Refused_laws.corners } in Refused_laws.tally_all s (match o with None -> k | Some o -> Refused_laws.tally_shape o k))} = Refused_laws.tally_all_def l k
+let (refused_laws_tally_of @ total) (q : Asked_form.question) : {ok : unit | Refused_laws.tally_of q === (Refused_laws.tally_all q.Asked_form.lands { Refused_laws.outlines = 0Z; Refused_laws.parts = 0Z; Refused_laws.rings = 0Z; Refused_laws.corners = 0Z })} = Refused_laws.tally_of_def q
+let (refused_laws_too_large @ total) (q : Asked_form.question) : {ok : unit | Refused_laws.too_large q === (let k = Refused_laws.tally_of q in 1_000_000Z < k.Refused_laws.outlines || 100_000_000Z < k.Refused_laws.parts + k.Refused_laws.rings + k.Refused_laws.corners)} = Refused_laws.too_large_def q
+let (refused_laws_ring_corner @ total) (r : Land_spec.ring) (i : t) : {ok : unit | Refused_laws.ring_corner r i === (match r with [] -> None | c :: s -> if i = 0Z then Some c else Refused_laws.ring_corner s (i - 1Z))} = Refused_laws.ring_corner_def r i
+let (refused_laws_part_corner @ total) (p : Land_spec.part) (j : t) (i : t) : {ok : unit | Refused_laws.part_corner p j i === (match p with [] -> None | r :: s -> if j = 0Z then Refused_laws.ring_corner r i else Refused_laws.part_corner s (j - 1Z) i)} = Refused_laws.part_corner_def p j i
+let (refused_laws_shape_corner @ total) (o : Land_spec.outline) (k : t) (j : t) (i : t) : {ok : unit | Refused_laws.shape_corner o k j i === (match o with [] -> None | p :: s -> if k = 0Z then Refused_laws.part_corner p j i else Refused_laws.shape_corner s (k - 1Z) j i)} = Refused_laws.shape_corner_def o k j i
+let (refused_laws_corner_at @ total) (l : Land_spec.outline option list) (a : Refused_laws.at) : {ok : unit | Refused_laws.corner_at l a === (match l with [] -> None | o :: s -> if a.Refused_laws.o_ = 0Z then (match o with None -> None | Some o -> Refused_laws.shape_corner o a.Refused_laws.p_ a.Refused_laws.r_ a.Refused_laws.c_) else Refused_laws.corner_at s { Refused_laws.o_ = a.Refused_laws.o_ - 1Z; Refused_laws.p_ = a.Refused_laws.p_; Refused_laws.r_ = a.Refused_laws.r_; Refused_laws.c_ = a.Refused_laws.c_ })} = Refused_laws.corner_at_def l a
+let (refused_laws_is_off @ total) (c : Area_spec.corner option) : {ok : unit | Refused_laws.is_off c === (match c with None -> false | Some c -> 180_000_000_000_000_000Z < c.Area_spec.x || c.Area_spec.x < -180_000_000_000_000_000Z || 60_000_000_000_000_000Z < c.Area_spec.y || c.Area_spec.y < -60_000_000_000_000_000Z)} = Refused_laws.is_off_def c
+let (refused_laws_bad_way @ total) (q : Asked_form.question) : {ok : unit | Refused_laws.bad_way q === (q.Asked_form.fill < 0Z || 2Z < q.Asked_form.fill)} = Refused_laws.bad_way_def q
+let (written_laws_by_place @ total) (a : Edge_spec.point) (b : Edge_spec.point) : {ok : unit | Written_laws.by_place a b === (let u = a.Edge_spec.py.Area_spec.n * b.Edge_spec.py.Area_spec.d in let v = b.Edge_spec.py.Area_spec.n * a.Edge_spec.py.Area_spec.d in u < v || (u = v && a.Edge_spec.px.Area_spec.n * b.Edge_spec.px.Area_spec.d <= b.Edge_spec.px.Area_spec.n * a.Edge_spec.px.Area_spec.d))} = Written_laws.by_place_def a b
+let (written_laws_at_one_place @ total) (a : Edge_spec.point) (b : Edge_spec.point) : {ok : unit | Written_laws.at_one_place a b === (a.Edge_spec.py.Area_spec.n * b.Edge_spec.py.Area_spec.d = b.Edge_spec.py.Area_spec.n * a.Edge_spec.py.Area_spec.d && a.Edge_spec.px.Area_spec.n * b.Edge_spec.px.Area_spec.d = b.Edge_spec.px.Area_spec.n * a.Edge_spec.px.Area_spec.d)} = Written_laws.at_one_place_def a b
 let (edge_plain_whole_of @ total) (d : t) : {ok : unit | Edge_plain.whole_of d === (if 0Z < d then d else 1Z)} = Edge_plain.whole_of_def d
 let (edge_plain_spot_of @ total) (p : Edge_spec.point) : {ok : unit | Edge_plain.spot_of p === (let d = p.Edge_spec.px.Area_spec.d * p.Edge_spec.py.Area_spec.d in
   { In_shapes__Sort_laws.x_ = p.Edge_spec.px.Area_spec.n * p.Edge_spec.py.Area_spec.d; y_ = p.Edge_spec.py.Area_spec.n * p.Edge_spec.px.Area_spec.d; n_ = Edge_plain.whole_of d })} = Edge_plain.spot_of_def p
@@ -471,6 +547,26 @@ let (met_edges @ total) (fill : In_shapes__Shape_spec.fill) :
   match l with
   | a :: _ -> let j = Answer_laws.goes_on fill o 0Z a in (match Edge_plain.edge_at l j with Some b -> { shape = o; first = a; j; next = b } | None -> { shape = o; first = a; j; next = a })
   | [] -> let z = { Area_spec.n = 0Z; d = 1Z } in let p = { Edge_spec.px = z; py = z } in let a = { Edge_spec.from_ = p; to_ = p } in { shape = o; first = a; j = 1Z; next = a }
+(* What condition 4 speaks of: a point at which exactly one edge ends, number [i], and one begins, number [j], for each [fill]. *)
+type corner_ = { shape_ : In_shapes__Shape_spec.outline; point : Edge_plain.location; i : t; ends : Edge_spec.arrow; j_ : t; begins : Edge_spec.arrow }
+let (met_corner @ total) (fill : In_shapes__Shape_spec.fill) :
+    {r : corner_ | let l = Edge_spec.repaired fill r.shape_ in Edge_plain.edge_at l r.i === Some r.ends && Edge_plain.edge_at l r.j_ === Some r.begins && Edge_plain.ends_at r.ends r.point && Edge_plain.begins_at r.begins r.point && Edge_plain.begin_at l r.point = 1Z && Edge_plain.end_at l r.point = 1Z} =
+  let o = Square_laws.a_square () in let w = Square_laws.far_corner () in let l = Edge_spec.repaired fill o in ghost_ (Square_laws.one_and_one fill);
+  let i = Square_laws.ender l w in let j = Answer_laws.follower l w in
+  match Edge_plain.edge_at l i, Edge_plain.edge_at l j with
+  | Some a, Some b -> { shape_ = o; point = w; i; ends = a; j_ = j; begins = b }
+  | _ -> let z = { Area_spec.n = 0Z; d = 1Z } in let p = { Edge_spec.px = z; py = z } in let a = { Edge_spec.from_ = p; to_ = p } in { shape_ = o; point = w; i; ends = a; j_ = j; begins = a }
+(* Two neighbours, number 0 and number 1. *)
+let (met_neighbours @ total) (fill : In_shapes__Shape_spec.fill) : {r : two_edges | let l = Edge_spec.repaired fill r.shape in Edge_plain.edge_at l 0Z === Some r.first && Edge_plain.edge_at l 1Z === Some r.next} =
+  let r = met_edges fill in let l = Edge_spec.repaired fill r.shape in
+  ghost_ (Edge_plain.edge_at_def l 0Z; Edge_plain.edge_at_def l 1Z; Edge_plain.edge_at_def l r.j; match l with [] -> () | _ :: rest -> Edge_plain.edge_at_def rest 0Z; Edge_plain.edge_at_def rest (r.j - 1Z));
+  match l with _ :: b :: _ -> { shape = r.shape; first = r.first; j = 1Z; next = b } | _ -> r
+(* A question with a corner out of the range, for which 13 is the answer. *)
+let (met_off @ total) (fill : {f : t | 0Z <= f && f <= 2Z}) : {q : Asked_form.question | Plain.out (Question_spec.reply (Asked_form.asked q)) 0Z === Some 13Z} =
+  let c = { Area_spec.x = 0Z; y = 60_000_000_000_000_001Z } in let r = [ c ] in let p = [ r ] in let o = [ p ] in let lands = [ Some o ] in let q = { Asked_form.fill; lands } in
+  ghost_ (let none : Land_spec.ring = [] in let nothing : Land_spec.outline option list = [] in Land_spec.is_place_def c; Land_spec.in__def (-60_000_000_000_000_000Z) c.Area_spec.y 60_000_000_000_000_000Z; Land_spec.ring_fits_def r; Land_spec.part_fits_def p; Land_spec.land_fits_def o;
+    Land_spec.many_def none; Land_spec.many_def r; Land_spec.part_size_def []; Land_spec.part_size_def p; Land_spec.land_size_def []; Land_spec.land_size_def o; Land_spec.many_def nothing; Land_spec.many_def lands;
+    Rule_plain.things_in_def nothing; Rule_plain.things_in_def lands; Rule_plain.some_outside_def nothing; Rule_plain.some_outside_def lands; Rule_plain.why_refused_def q; Refused_laws.first_value q); q
 END
 voxc=$native/areas/voxc; strict="-O3 -w +228-222-226 -warn-error +228"; written="contract.ml readers.ml words.ml letters.ml premises.ml"
 # For each group a file with a line `module Name = In_shapes__Name` for each of its files. It is opened for them when they are compiled, so the name of a file in a
@@ -493,8 +589,18 @@ cp repaired_outlines/run.ml $out/; cd $out; for m in $written; do $voxc $strict 
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names at the end are those that it uses without one: the contract holds them by laws of their own.
 "$python" -I -B $native/repaired_outlines/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- rule_plain.ml edge_plain.ml answer_plain.ml -- \
-  area_spec.ml asked_form.ml edge_spec.ml in_shapes__Shape_spec.ml land_spec.ml plain.ml question_spec.ml text_laws.ml text_spec.ml whole_laws.ml -- \
+  area_spec.ml asked_form.ml edge_spec.ml in_shapes__Shape_spec.ml kept_laws.ml land_spec.ml plain.ml question_spec.ml refused_laws.ml text_laws.ml text_spec.ml whole_laws.ml written_laws.ml -- \
   Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired
+# The texts from which lean/translate.py takes the words of the four conditions, and the laws whose form lean/Asked.lean has. They are those for which lean/check.py passed.
+while read -r known file; do sum=$(shasum -a 256 "$native/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has read has changed, run it again: $file $sum"; exit 1; }; done <<END
+e03c7e9c84d4066dea38dbcb070a945e386c57dda91690ab25209cf1ec825b13 repaired_outlines/edge_plain.ml
+aa8ad09f8fdde5577a1836213293759f48ed961c2e82c1fc1716bccf01b81b53 repaired_outlines/edge_spec.ml
+8a74653582339d2cafa094f8ceb513cc65e5c42f4667f56b6f3151e99d0adc17 repaired_outlines/edge_laws.ml
+f1b2fe891385c4f754b098638afc585c5561e511f573472c1de3d1fa3564844e repaired_outlines/order.txt
+ee10eb99ec19e8a08d7c7b86e236142a0ae09f5b8f572d06d0e4e3c1c620f13a shapes/shape_spec.ml
+3f477aa3dc287ea6886a23a4a8b9cb168495352a39cd037e4004064deb75b8c1 shapes/sort_laws.ml
+6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
+END
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o repaired_outlines

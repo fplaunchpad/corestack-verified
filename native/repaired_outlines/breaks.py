@@ -5,9 +5,11 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 WORDS: in edge_plain.ml, the words of the four conditions, which then say less or something else. A law or words.ml of build.sh, which has the text of them, has to fail in a proof.
 ALIKE: in the definition and in the second statement alike, or in what both share. The laws hold, words.ml has to fail in a proof, and an example that was worked out by hand has to
-find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off.
+find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off. For those in ADDED one of the laws for readers has to fail too,
+and the example can be one of the long lists of long_lines.py. Those in UNSEEN need more things than any test asks, and are refused by the proofs alone.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
+LEAN: those of lean/mistakes.py, which lean/check.py has to refuse. These run at the end, one at a time, and need the known Lean.
 BUILD: a step on trust, a law that is emptied, so that build.sh has to need it, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as JOBS says. Each text to change has to be in its file exactly once,
@@ -27,6 +29,7 @@ SOURCE = {x: native / f'{f}.ml' if '/' in f else here / f'{f}.ml' for x, f in PL
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def every(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
+ss, cs = map(of, ('in_shapes__Shape_spec', 'in_shapes__Cell_spec'))
 b, e, q, f, r, pl, ep, ap, c, ix, l, a = map(of, ('border_spec', 'edge_spec', 'question_spec', 'asked_form', 'reading', 'rule_plain', 'edge_plain', 'answer_plain', 'edge_code', 'index', 'land_spec', 'area_spec'))
 LEVEL = '| Level (y, e, f) -> { from_ = point_of e y; to_ = point_of f y }'
 JOIN = 'not (differ up down) && one_line o.wall.along w.along && past w.along last y && next_below w.along below y && next_above w.along above y'
@@ -62,6 +65,29 @@ ALIKE = {
  '40 outlines at most': refused('40Z < many q.lands', '40Z < many q.lands'), 'one outline at least': refused('many q.lands < 1Z', 'many q.lands < 1Z'), '100 things at most': refused('100Z < lands_size q.lands', '100Z < things_in q.lands'), 'a thing at least': refused('lands_size q.lands < 1Z', 'things_in q.lands < 1Z'), 'the range is not looked at': q(' else if not (lands_in q.lands) then 13Z', '') + pl(' else if some_outside q.lands then 13Z', ''), 'a fill of 3 is side': q('in_ 0Z q.fill 2Z', 'in_ 0Z q.fill 3Z') + pl('q.fill <> 2Z then', 'q.fill <> 2Z && q.fill <> 3Z then') + every('rule_laws', ('in__def 0Z q.fill 2Z', 'in__def 0Z q.fill 3Z')), 'the size is Range': q('then 12Z else if not (lands_in q.lands) then 13Z', 'then 13Z else if not (lands_in q.lands) then 13Z') + pl('then 12Z else', 'then 13Z else'),
  'M has reason 4': q('| None -> Some 1Z', '| None -> Some 4Z') + ix('| None -> Some 1Z', '| None -> Some 4Z') + pl('None -> 1Z | Some _ ->', 'None -> 4Z | Some _ ->') + every('rule_laws', ('None -> 1Z', 'None -> 4Z')) + every('answer_laws', ('None -> 1Z', 'None -> 4Z')), 'no area has reason 5': q('[] -> 2Z | _ -> 0Z', '[] -> 5Z | _ -> 0Z') + ix('[] -> 2Z | _ -> 0Z', '[] -> 5Z | _ -> 0Z') + pl('if edges = 0Z then 2Z', 'if edges = 0Z then 5Z') + every('rule_laws', ('= 0Z then 2Z', '= 0Z then 5Z')) + every('answer_laws', ('= 0Z then 2Z', '= 0Z then 5Z')),
  'section 6 is written as 5': f('Word (Some 6Z)', 'Word (Some 5Z)') + r('if s = 6Z then', 'if s = 5Z then'), 'the list in front of the fill': f('Word (Some q.fill) :: Word (Some (many q.lands))', 'Word (Some (many q.lands)) :: Word (Some q.fill)') + r('Word (Some s) :: Word (Some fill) :: Word (Some n) :: r', 'Word (Some s) :: Word (Some n) :: Word (Some fill) :: r')}
+# Each of these adds a condition that no other proof speaks of, so kept_laws.ml, refused_laws.ml or written_laws.ml has to fail, and not words.ml alone.
+def before(name, text): return q(f'let[@def] rec {name} ', f'{text}\nlet[@def] rec {name} ')
+def shape_step(t): return q('| p :: s -> part_of p :: shape_of s', f'| p :: s -> {t}')
+def part_step(t): return q('| r :: s -> ring_of r :: part_of s', f'| r :: s -> {t}')
+def ring_step(t): return q('| c :: s -> corner_of c :: ring_of s', f'| c :: s -> {t}')
+SAME_RING = 'let[@def] rec same_ring (r : ring) (s : ring) : bool = match r with [] -> (match s with [] -> true | _ -> false) | c :: r -> (match s with [] -> false | d :: s -> c.Area_spec.x = d.Area_spec.x && c.Area_spec.y = d.Area_spec.y && same_ring r s)'
+SAME_PART = SAME_RING + '\nlet[@def] rec same_part (p : part) (s : part) : bool = match p with [] -> (match s with [] -> true | _ -> false) | r :: p -> (match s with [] -> false | d :: s -> same_ring r d && same_part p s)'
+FIT = '| p :: s -> part_fits p && land_fits s', '| r :: s -> ring_fits r && part_fits s', '| c :: s -> is_place c && ring_fits s'
+ADDED = {
+ 'only the last 10,001 parts are read': shape_step('if 10_001Z <= many s then shape_of s else part_of p :: shape_of s'), 'only the last 10,001 rings of a part are read': part_step('if 10_001Z <= many s then part_of s else ring_of r :: part_of s'), 'only the last 20,001 corners of a ring are read': ring_step('if 20_001Z <= many s then ring_of s else corner_of c :: ring_of s'),
+ 'a ring of one or two corners is left out': part_step('(match r with [ _ ] | [ _; _ ] -> part_of s | _ -> ring_of r :: part_of s)'), 'a ring without a corner is left out': part_step('(match r with [] -> part_of s | _ -> ring_of r :: part_of s)'),
+ 'a ring equal to the next one is left out': before('part_of', SAME_RING) + part_step('(match s with [] -> ring_of r :: part_of s | t :: _ -> if same_ring r t then part_of s else ring_of r :: part_of s)'), 'a part equal to the next one is left out': before('part_of', SAME_PART) + shape_step('(match s with [] -> part_of p :: shape_of s | t :: _ -> if same_part p t then shape_of s else part_of p :: shape_of s)'), 'a part of more than 10,000 rings is left out': shape_step('if 10_000Z < many p then shape_of s else part_of p :: shape_of s'),
+ 'a longitude from 128 degrees on is a multiple of 16': q('{ In_shapes.Shape_spec.x = c.Area_spec.x;', '{ In_shapes.Shape_spec.x = (if 128_000_000_000_000_000Z <= c.Area_spec.x then 16Z * (c.Area_spec.x / 16Z) else c.Area_spec.x);'), 'the longitude 180 is -180': q('{ In_shapes.Shape_spec.x = c.Area_spec.x;', '{ In_shapes.Shape_spec.x = (if c.Area_spec.x = 180_000_000_000_000_000Z then -180_000_000_000_000_000Z else c.Area_spec.x);'),
+ 'more than 10,000,000 things are too many': refused('10_000_000Z < lands_size q.lands', '10_000_000Z < things_in q.lands'), '100,000,000 things are too many': q('lands_size q.lands <= 100_000_000Z', 'lands_size q.lands < 100_000_000Z') + pl('100_000_000Z < things_in q.lands', '100_000_000Z <= things_in q.lands'),
+ 'more than 60,000 things for each outline are too many': refused('(100_000Z < lands_size q.lands && 60_000Z * many q.lands < lands_size q.lands)', '(100_000Z < things_in q.lands && 60_000Z * many q.lands < things_in q.lands)'), 'a ring counts for nothing, only its corners do': l('1Z + many r + part_size s', 'many r + part_size s'), 'an outline that is not there counts for one': q('None -> 0Z | Some o -> land_size o', 'None -> 1Z | Some o -> land_size o') + pl('None -> 0Z | Some o -> land_size o', 'None -> 1Z | Some o -> land_size o'),
+ 'more than 10,000 parts are out of the range': l(FIT[0], '| p :: s -> many s < 10_000Z && part_fits p && land_fits s'), 'more than 10,000 rings of a part are out of the range': l(FIT[1], '| r :: s -> many s < 10_000Z && ring_fits r && part_fits s'), 'more than 20,000 corners of a ring are out of the range': l(FIT[2], '| c :: s -> many s < 20_000Z && is_place c && ring_fits s'),
+ 'only the last 1,000 corners of a ring are looked at for the range': l(FIT[2], '| c :: s -> (1_000Z <= many s || is_place c) && ring_fits s'), 'only the last 100 rings of a part are looked at for the range': l(FIT[1], '| r :: s -> (100Z <= many s || ring_fits r) && part_fits s'),
+ 'a sum above 1,000 is not in with side': ss('Side -> 1Z <= side_sum o x y', 'Side -> 1Z <= side_sum o x y && side_sum o x y <= 1_000Z') + cs('Side -> 1Z <= s.sum', 'Side -> 1Z <= s.sum && s.sum <= 1_000Z'),
+ 'fractions with more than 30 digits below the line are compared by their whole parts': e('a.Area_spec.n * b.Area_spec.d < b.Area_spec.n * a.Area_spec.d', f'if {10 ** 30}Z <= a.Area_spec.d && {10 ** 30}Z <= b.Area_spec.d then a.Area_spec.n / a.Area_spec.d < b.Area_spec.n / b.Area_spec.d else a.Area_spec.n * b.Area_spec.d < b.Area_spec.n * a.Area_spec.d'),
+ 'with side more than 500,000 outlines are too many': refused('(q.fill = 2Z && 500_000Z < many q.lands)', '(q.fill = 2Z && 500_000Z < many q.lands)'), 'the longitude -180 is out of the range': l('in_ (-180_000_000_000_000_000Z) c', 'in_ (-179_999_999_999_999_999Z) c'), 'an outline of more than 200,000 things is out of the range': q('Some o -> land_fits o', 'Some o -> land_fits o && land_size o <= 200_000Z') + pl('Some o -> not (land_fits o)', 'Some o -> not (land_fits o) || 200_000Z < land_size o')}
+# No test asks so many things: these are refused by the proofs alone.
+UNSEEN = {'more than 10,000,000 things are too many', '100,000,000 things are too many', 'a ring counts for nothing, only its corners do', 'an outline that is not there counts for one'}
+ALIKE |= ADDED; LATER = ('kept_laws', 'refused_laws', 'written_laws')
 # What stands in model.py, and what a mistake has in its place.
 KEPT = 'if left != right: kept.add((a, b) if left else (b, a))'; JOINED = 'if len(after[p]) == len(before[p]) == 1 and cross(before[p][0], p, after[p][0]) == 0:'; CUT = "if (u < 0 < v or v < 0 < u) and (cross(c, d, a) > 0) != (cross(c, d, b) > 0):"; OUT = "    for o in l:\n        e = "; ORDER_ = 'key=lambda e: [v for x, y in e for v in (y, x)]'
 MODEL = {'level edges are left out': (KEPT, 'if left != right and a[1] != b[1]: kept.add((a, b) if left else (b, a))'), 'one edge is left out': ('    return sorted(kept, ', '    kept = set(sorted(kept)[1:]) if len(kept) > 11 else kept\n    return sorted(kept, '), 'straight corners are left in': (JOINED, 'if False:'), 'straight corners are left in on level edges': (JOINED, JOINED[:-1] + ' and before[p][0][1] != p[1]:'), 'straight corners are left in on slanted edges': (JOINED, JOINED[:-1] + ' and (before[p][0][1] == p[1] or before[p][0][0] == p[0]):'), 'edges are joined through a corner of four': (JOINED, 'if [x for x in before[p] if cross(x, p, after[p][0]) == 0][:1] == before[p][:1]:'), 'edges that cross are not cut': (CUT, 'if False:'), 'edges are not cut where a corner touches them': ('s |= {p for p in (c, d) if on(a, b, p)}; ', ''),
@@ -75,10 +101,11 @@ RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out
 D = 'native/repaired_outlines/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'; EXTRA = '\nlet[@def] extra (b : t) : bool = b = 0Z\n'
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'),
  **{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in ('meet_laws', 'arrow_laws', 'answer_laws')}, 'a law that is not total': (D + 'answer_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'answer_laws'), 'a false law': (D + 'answer_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
- **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('rule_laws', 'question_right'), ('reading', 'question_back'), ('edge_laws', 'turns_told'), ('edge_laws', 'begin_and_end'), ('edge_laws', 'two_apart'), ('edge_laws', 'has_length'), ('edge_laws', 'bent'), ('edge_laws', 'corners_lowest'), ('edge_laws', 'edges_in_order'), ('answer_laws', 'told_at'), ('answer_laws', 'alone_told'), ('answer_laws', 'edge_at_told'), ('answer_laws', 'goes_on'), ('answer_laws', 'nothing_inside'))},
+ **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('rule_laws', 'question_right'), ('reading', 'question_back'), ('edge_laws', 'turns_told'), ('edge_laws', 'begin_and_end'), ('edge_laws', 'two_apart'), ('edge_laws', 'has_length'), ('edge_laws', 'bent'), ('edge_laws', 'corners_lowest'), ('edge_laws', 'edges_in_order'), ('answer_laws', 'told_at'), ('answer_laws', 'alone_told'), ('answer_laws', 'edge_at_told'), ('answer_laws', 'goes_on'), ('answer_laws', 'nothing_inside'), ('kept_laws', 'shape_kept'), ('kept_laws', 'edges_as_corners'), ('kept_laws', 'odd_part_alone'), ('kept_laws', 'round_part_alone'), ('kept_laws', 'side_part_adds'), ('refused_laws', 'refused_when'), ('refused_laws', 'which_is_off'), ('written_laws', 'lowest_by_factors'), ('written_laws', 'in_order_by_numbers'), ('square_laws', 'one_and_one'))},
  'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('edge_plain', 'rule_plain', 'answer_plain')}, 'a word is hidden': (D + 'rule_laws.ml', '\nlet (size @ total) (u : unit) : unit = ()\n', 'hides that of'), 'a type with a condition': (D + 'answer_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'a constant that runs': (D + 'answer_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
  **{f'the law {n} is gone': (D + f'{x}.ml', (f'let ({n} @ total)', f'let ({n}_ @ total)'), 'rror') for x, n in (('edge_laws', 'turns_told'), ('edge_laws', 'bent'))}, 'a module in a file': (D + 'answer_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'another file is opened by a let': (D + 'answer_laws.ml', '\nlet (f @ total) (u : unit) : unit = let open Plain in ()\n', 'opens something else'),
  **{f'{x} is changed': (f'native/{x}.ml', '\n', 'a file has changed') for x in ('shapes/shape_spec', 'shapes/cell_spec', 'shape_chains/land_spec', 'watershed_texts/program', 'overlaps/area_spec')}, 'order.txt is shorter': (D + 'order.txt', ('answer_laws\n', ''), 'order.txt has other files'), 'a prefix is left out': (D + 'order.txt', ('In_shapes:shapes/shape_spec\n', 'shapes/shape_spec\n'), 'order.txt has other files'),
+ 'a file of lean more': (D + 'lean/More.lean', '', 'does not know: More.lean'), 'a statement for Lean is another one': (D + 'lean/Asked.lean', '\n', 'lean/check.py has passed has changed'), 'a text that Lean read is another one': (D + 'edge_laws.ml', '\n', 'lean/check.py has read has changed'),
  'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'a file for a group': (D + 'in_shapes.ml', '', 'does not know: in_shapes.ml'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'not the known compiler'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
@@ -93,7 +120,8 @@ def altered(name, changes):
 def folder(kind, name): f = built / 'breaks' / re.sub(r'\W+', '_', f'{kind} {name}'); shutil.rmtree(f, ignore_errors=True); f.mkdir(parents=True); return f
 def copied(dir, texts):
     """The compiled files in front of the first changed one, and the texts of the others, which are compiled again."""
-    first = min((ALL.index(x) for x in texts if x in ALL), default=len(ALL)); again = [x for x in ALL[first:] if '/' not in PLACE[x] or PLACE[x].startswith('watershed_texts/')]  # no file of another folder names one of this folder, but for the reader of lines
+    first = min((ALL.index(x) for x in texts if x in ALL), default=len(ALL)); shared = any('/' in PLACE[x] for x in texts if x in ALL)
+    again = [x for x in ALL[first:] if shared or '/' not in PLACE[x] or PLACE[x].startswith('watershed_texts/')]  # no file of another folder names one of this folder, but for the reader of lines
     for x in [*ALL, *(f'i{g[1:]}' for g in GROUPS)]:
         for end in ('ml', 'mli', 'cmi', 'cmx', 'o'):
             f = built / f'{x}.{end}'
@@ -131,18 +159,20 @@ def link(dir):
     return subprocess.run([voxc, '-O3', '-w', '-a', *[f'i{g[1:]}.cmx' for g in GROUPS], *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')] if x != 'answer_laws' or (dir / f'{x}.cmx').exists()], 'run.ml', '-o', 'repaired_outlines'], cwd=dir, capture_output=True, text=True)
 def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir, *more], capture_output=True, text=True, timeout=1800, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
-    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
-    refused = []
-    while r and r[0] in ('answer_laws',) and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
-    if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
-    said = []
-    for x in ('words',):
-        shutil.copy2(built / f'{x}.ml', dir); s = compiled(dir, [x])
-        if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
-        if s and any(k in s[2] for k in PROOF): said.append(f'{x}.ml line {s[1]} fails')
-    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
-    found = (t.stdout or t.stderr).strip().split(chr(10))[0]
-    return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+    """What the proofs of the laws say, those of words.ml, and the examples. Where one of the LATER fails, words.ml goes without the words of that file."""
+    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again); refused = []
+    def end(good, why): shutil.rmtree(dir); return good, why
+    while r and r[0] in ('answer_laws', *LATER) and any(k in r[2] for k in PROOF) and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
+    if r: return end(False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}')
+    (dir / 'words.ml').write_text(''.join(t for t in (built / 'words.ml').read_text().splitlines(True) if not t.startswith(tuple(f'let ({x}_' for x in refused)))); s = compiled(dir, ['words'])
+    if s and gave_up(s[2]): return end(False, f'GAVE UP: {s}')
+    word = s and any(k in s[2] for k in PROOF); shutil.copy2(built / 'run.ml', dir); l = link(dir)
+    if l.returncode: return end(False, 'NOT BUILT ' + l.stderr[-300:])
+    for more in (('examples', '0'), ('long_lines', 'lists')):
+        t = test(dir, *more); found = [x for x in t.stdout.splitlines() if more[0] == 'examples' or x.startswith('WRONG')]
+        if t.returncode or name not in ADDED: break
+    seen = t.returncode == 1 and 'Traceback' not in t.stderr and bool(found); law = any(x in LATER for x in refused) or name not in ADDED
+    return end(bool(word) and law and seen != (name in UNSEEN), f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {f"words.ml line {s[1]} fails" if word else "NO WORD FAILS"}, by hand: {found[0][:90] if seen and found else "nothing" if not t.returncode else (t.stdout + t.stderr)[-200:]}')
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -151,7 +181,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/repaired_outlines', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/repaired_outlines', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in [*PLACE.values(), 'lean/', 'outline_figures/'] if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -173,18 +203,26 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, timeout=1800, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).replace(str(dir), '').split('\n') if want in l), None)  # the folder has the name of the mistake
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+def lean(part):
+    """Runs lean/mistakes.py, whose lines are printed as they come. Returns how many it found refused, and whether all were."""
+    r = subprocess.Popen([sys.executable, '-B', here / 'lean/mistakes.py', *part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); last = ''
+    for l in r.stdout:
+        if l.strip(): print(f'LEAN {l}', end='', flush=True); last = l
+    return sum(map(int, re.findall(r'(\d+) refused', last))), r.wait() == 0
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('WORDS', WORDS, worded), ('ALIKE', ALIKE, alike), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
-    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
+    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ['LEAN', *(k for k, *_ in kinds)] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested, worded): altered(n, x)
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
-    count = {}; wrong = 0; 
+    count = {}; wrong = 0
     with ThreadPoolExecutor(int(os.environ.get('JOBS', '2'))) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
+    if part == 'LEAN' or part not in [k for k, *_ in kinds]:
+        count['LEAN'], good = lean([] if part in ('', 'LEAN') else [part]); wrong += not good
     shutil.rmtree(built / 'breaks', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
