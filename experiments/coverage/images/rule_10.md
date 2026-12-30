@@ -84,18 +84,18 @@ The period of the code, 14 months, has about 3,400 weather images of 3 hours. Th
 
 ## 4. A slope against a limit, and crops and trees corrected (87)
 
-**Input.** Five heights: those of the cell itself and of its neighbours west, east, south and north, whole metres from -1,000 to 10,000 or `M`. `per`, cells in a degree, from 1 to 10^6. `top`, the latitude of the north edge of the grid, a whole number of degrees from -59 to 60. `row`, the row of the cell in the grid, counted from 0 at the north edge. The cell has to end at 60° south or north of it, so `row` is below (`top` + 60) · `per`. `degree`, the length of a degree of a great circle in mm, from 1 to 112,000,000. The limit as t = `top` / `under`, both from 1 to 10^9: the square of the tangent. For 30° it is 1/3.
+**Input.** Five heights: those of the cell itself and of its neighbours west, east, south and north, whole metres from -1,000 to 10,000 or `M`. `per`, cells in a degree, from 1 to 10^6. `edge`, the latitude of the north edge of the grid, a whole number of degrees from -59 to 60. `row`, the row of the cell in the grid, counted from 0 at the north edge. The cell has to end at 60° south or north of it, so `row` is below (`edge` + 60) · `per`. `degree`, the length of a degree of a great circle in mm, from 1 to 112,000,000. The limit as t = `top` / `under`, both from 1 to 10^9: the square of the tangent. For 30° it is 1/3.
 
 **Rule.**
 
-1. The latitude of the centre of the cell is φ = `top` - (2 · `row` + 1) / (2 · `per`) degrees, exactly.
-2. If one of the five is `M`, `steep` is `M`, with reason 1. The height of the cell itself has no other effect.
+1. The latitude of the centre of the cell is φ = `edge` - (2 · `row` + 1) / (2 · `per`) degrees, exactly.
+2. If one of the five is `M`, `steep` is `M`. The reason stands beside `steep`: 0 with an answer, 1 for a missing height, 5 when the slope is not decided. The height of the cell itself has no other effect.
 3. s = 2 · `degree` / (1,000 · `per`) is the distance in m from the south to the north neighbour. From west to east it is s · cos φ. Let x = east - west, y = north - south, and c = cos² φ.
 4. `steep` is 1 when x² + y² · c ≥ t · s² · c, and else 0. This says (x / (s cos φ))² + (y / s)² ≥ t, so the slope is at least the limit.
 
 **How it is decided.** No angle is worked out. c = (1 + cos 2φ) / 2, and φ is a fraction of a degree. In this range c is a fraction only for φ = 0, ±30°, ±45° and ±60° (Niven), and the centre of a cell is never there: 2φ would be an even number of degrees, and so (2 · `row` + 1) / `per` as well, which makes 2 · `row` + 1 even. So both sides are equal only when x = 0 and y² = t · s², which fractions decide. In all other cases bounds of the cosine that are close enough decide. Let K = t · s² - y². When K > 0 and x is not 0, `steep` is 1 exactly when c ≤ x² / K. A program with bounds of a fixed width may answer "not decided", but **only when x² / K lies within 10^-30 of c**. Its answer is then `M` with reason 5 for the slope. For the label see below. No question from real heights is known that comes so close. So the test needs whole numbers and bounds of one cosine for each row of cells.
 
-**Refused:** *Height*, *Grid* (`per` or `degree`), *Latitude* (`top` or `row`), *Limit*, in this order.
+**Refused:** *Height*, *Grid* (`per` or `degree`), *Latitude* (`edge` or `row`), *Limit*, in this order.
 
 **The label.** It is `label from images` of rule 4, section 8b, with the arguments of 87 in section 6 there. Of its given figures, the slope is replaced by `steep`, and the first step asks whether it is 1:
 
@@ -105,15 +105,15 @@ The period of the code, 14 months, has about 3,400 weather images of 3 hours. Th
 | 2 | 5 | `green` < 150,000 | 7 |
 | 3 | 6 | `green` < 300,000 | 7 |
 
-`start` is the label of the classifier, 5 crop or 6 trees. With a missing `steep` or `green` the label stays, as `stay` says. When the slope is not decided, the steps are followed twice, with `steep` = 1 and with 0. If both come to one label, that is the answer, and else it is `M` with reason 5. So a `start` of 5 with `green` below 150,000 gives 7 either way, and every other `start` has its label. So one question takes the start, the five numbers and the scenes. The three steps are fixed and no input, and the figure `usual` is left out. `green` is that of the year from 1 July to 30 June without that last day, as in rule 4, section 6.
+`start` is the label of the classifier, 5 crop or 6 trees. With a missing `steep` or `green` the label stays, as `stay` says. When the slope is not decided, the steps are followed twice, with `steep` = 1 and with 0. If both come to the same label, or both to `M`, that is the answer, and else it is `M`. The label has a reason of its own: 5 in this last case, and 0 in all others, also when it is `M` because `start` is. What else is said of the steps, as `last` and the state and distance of each, is given where both ways agree and is `M` where they differ. This is not so for a missing height: there step 1 is not asked and the label stays, so that a start of 5 without `green` gives 5, and with a slope that is not decided it gives `M`, as it can be 5 or 6. So a `start` of 5 with `green` below 150,000 gives 7 either way, and every other `start` has its label. So one question takes the start, the five heights, the row with its grid, the limit and the scenes. The three steps are fixed and no input, and the figure `usual` is left out. `green` is that of the year from 1 July to 30 June without that last day, as in rule 4, section 6.
 
 **Refused** when the label is asked, in this order: *Height*, *Grid*, *Latitude*, *Limit*, and then what rule 4, section 8b refuses of the rest, in its order: *Label*, *Year*, *Zone*, *Size*, *Time*, *Value*.
 
-*Code.* `computing/lulc/utils/cropland.py:238-242` for the slope of `CGIAR/SRTM90_V4`, `:409-414` for 30°, `:417-424` for the order of the two limits of greenness, `:250-283` and `:291-324` for each of them with the largest NDVI. `per` is 1,200 and `degree` 111,195,052. The grid of the model begins at 60° north and has its edges at whole degrees, so `top` is 60 and `row` is the row in the model. A tile of it has the `top` and the rows of its own.
+*Code.* `computing/lulc/utils/cropland.py:238-242` for the slope of `CGIAR/SRTM90_V4`, `:409-414` for 30°, `:417-424` for the order of the two limits of greenness, `:250-283` and `:291-324` for each of them with the largest NDVI. `per` is 1,200 and `degree` 111,195,052. The grid of the model begins at 60° north and has its edges at whole degrees, so `edge` is 60 and `row` is the row in the model. A tile of it has the `edge` and the rows of its own.
 
 **How Earth Engine works out the slope**, found with [slope_9a.py](runs/9/slope_9a.py) to [slope_9d.py](runs/9/slope_9d.py), 30 December 2026. The answers are in [slope.json](runs/9/slope.json).
 
-1. *The formula* is that of step 3 above: the four neighbours, each with the same weight, on the grid of the model in degrees. The formula of Horn, with eight neighbours, is up to 8.6° off.
+1. *The formula* is that of step 4 above: the four neighbours, each with the same weight, on the grid of the model in degrees. The formula of Horn, with eight neighbours, is up to 8.6° off.
 2. *The length of a cell* is that on a sphere of 6,371,007.181 m, the sphere with the surface of the earth. From west to east it is shorter by the cosine of the latitude of the centre. At 974 cells between 33° south and 60° north, and at 281 within 0.05° of the limit, of which a few may be among the first, the largest difference is 1.2 · 10^-9 degrees. With a sphere of 6,378,137 m it is 0.03°, and 94 of the 1,255 cells change sides.
 3. *A missing height.* Without one of the four neighbours there is no slope: 33 of 33 cells at the coast and at the north edge of the model. With only a corner missing there is one: 4 of 4. A made-up hole between four heights has none.
 4. *The grid of the output does not matter.* The code asks for 10 m and names no grid for the slope. At 3,844 output pixels of 10 and 30 m the slope is that of the cell of the model in which the pixel lies. The caller gives the five heights of this cell, and its row.
@@ -191,13 +191,13 @@ In 26 the centres are the decimals with e = 40 next to 3,333,330 and 3,333,336 t
 
 **Slope (section 4)**, `per` 1,200, `degree` 111,195,052, limit 1/3, the own height 0. s is 185.325 m, and s / √3 = 106.998.
 
-The own height is 0, `top` 60 unless another is named.
+The own height is 0, `edge` 60 unless another is named.
 
 | | Input: west, east, south, north, `row` | Answer |
 |---|---|---|
 | 20 | row 72,000, at 1/2,400° south: 0, 106, 0, 0. 0, 107, 0, 0. 0, -107, 0, 0 | 0. 1. 1 |
 | | row 0, at 1/2,400° south of 60°: 0, 53, 0, 0. 0, 54, 0, 0. 0, 0, 106, 0. 0, 0, 107, 0 | 0. 1. 0. 1. The cells are half as wide there |
-| | `per` 1, `degree` 2,500, limit 1/1, so s = 5, `top` 1, row 0, at 0.5° north: 0, 3, 0, 4. 0, 3, 0, 3. 0, 0, 0, 5. 0, 0, 0, 4 | 1: 9 + 16 c ≥ 25 c, as c is below 1. 0: 9 is less than 16 c. 1: on the limit, for each c. 0 |
+| | `per` 1, `degree` 2,500, limit 1/1, so s = 5, `edge` 1, row 0, at 0.5° north: 0, 3, 0, 4. 0, 3, 0, 3. 0, 0, 0, 5. 0, 0, 0, 4 | 1: 9 + 16 c ≥ 25 c, as c is below 1. 0: 9 is less than 16 c. 1: on the limit, for each c. 0 |
 | | 0, 200, `M`, 0. Or 0, 200, 0, 0 with the own height `M` | `M` with reason 1 for both |
 | 21 | 0, 103, 0, 22, row 59,552, at 10.3729166...° | the slope is 29.99999997°: **0**. In 32 bits it is 30, and Earth Engine gives 1. With start 5 and `green` 200,000 the label is 5, and with the rounded slope 7 |
 | | start 5: `steep` `M`, `green` 149,999. `steep` 1, `green` `M`. Start `M` | 7, by step 2. 6, by step 1. `M` |
@@ -212,7 +212,7 @@ The own height is 0, `top` 60 unless another is named.
 | | cell 1 with a past year `M`, or with 0, 20, 30, or with 10, 10, 10; now 20 and 30 | 115, 0, K = 1 in all three |
 | | now `M` and `M` | `M`, 1, 0 |
 
-**Refusals with two faults.** A split that names one node twice, and `a` = 0: *Tree*. A height of -1,001 at 61°: *Height*. 61° with `per` 0: *Latitude*. `mark` 11 and `reach` 401: *Mark*. `fine` 1,001: *Scale*.
+**Refusals with two faults.** A split that names one node twice, and `a` = 0: *Tree*. A height of -1,001 with `edge` 61: *Height*. `edge` 61 with `per` 0: *Grid*. `edge` 61 with `under` 0: *Latitude*. `mark` 11 and `reach` 401: *Mark*. `fine` 1,001: *Scale*.
 
 ## 7. What a reader of the figures has to look at
 
