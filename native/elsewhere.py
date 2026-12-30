@@ -50,7 +50,7 @@ else: sys.exit('the checksums do not settle')
 sys.stdout.flush(); here = native / folder
 r = inside('bash', str(pathlib.Path(SEEN) / 'native' / folder / 'build.sh'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); print('build.sh there:', r.returncode, '|', ' | '.join(r.stdout.split('\n')[-6:])[:900], flush=True)
 if r.returncode: print(r.stdout[-3000:]); sys.exit(1)
-sys.exit(max([inside('/opt/homebrew/bin/python3', '-I', f'{SEEN}/native/{folder}/breaks.py', *([p] if p else [])).returncode for p in part.split(',')]))
+sys.exit(max([inside('/opt/homebrew/bin/python3', '-I', f'{SEEN}/native/{folder}/breaks.py', *(p.split(':') if p else [])).returncode for p in part.split(',')]))
 '''
 def main():
     host, folder, *rest = sys.argv[1:]; workers, part, only = (rest + ['14', '', ''][len(rest):])[:3]; assert only in ('', 'proof') and re.fullmatch('[a-z0-9_/]+', folder) and (ROOT / 'native' / folder / 'breaks.py').exists() and workers.isdigit()
