@@ -231,10 +231,12 @@ Single conditions:
 
 **Rule.** S is the set of points of the repaired outline by shapes section 2. The *lines* are the edges of the outline that is given. The answer for an outline is a list of **edges**, each from one corner to another, so that
 
-1. a point on no line and on no edge of the answer is in S exactly when an odd number of edges of the answer count for it, by the words of places section 2;
-2. two edges have no point in common but an end of both, and no edge has length 0;
-3. where only two edges meet, they are not in one line;
-4. S lies to the left of each edge, seen from its first corner to its second.
+1. for a point on no line and on no edge of the answer, take the edges of the answer that count for it, by the words of places section 2: those that go north, less those that go south, are 1 when it is in S and 0 when it is not;
+2. at each corner as many edges begin as end;
+3. two edges have no point in common but an end of both, and no edge has length 0;
+4. where exactly one edge ends and one begins, they are not in one line.
+
+It follows that S lies to the left of each edge, seen from its first corner to its second. The second condition is needed: a count that looks to the east does not see an edge that is level, so the square without its bottom and its top meets the other three.
 
 These four leave exactly one list: the border between S and the rest has one form, and its corners are where it is not straight or where more than two pieces meet. A corner is a corner of the outline or a point where two of its edges cross. So it is a pair of fractions, and it is given as such.
 
