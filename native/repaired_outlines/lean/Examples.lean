@@ -194,11 +194,11 @@ theorem point_inside : Asked.point_inside := by
   intro fill o l h full
   by_contra none
   have empty : Asked.meets fill o [] := by
-    refine ⟨fun w right _ _ => ?_, nothing_meets.1.2⟩
+    refine ⟨fun w right off _ => ?_, nothing_meets.1.2⟩
     have out : Edge_plain.is_in_shape fill o w = false := by
       cases c : Edge_plain.is_in_shape fill o w with
       | false => rfl
-      | true => exact absurd ⟨w, right, c⟩ none
+      | true => exact absurd ⟨w, right, off, c⟩ none
     rw [out]; rfl
   obtain ⟨a, ha⟩ := List.exists_mem_of_ne_nil l full
   obtain ⟨b, hb, _⟩ := (Same.one_set fill o l [] h empty).1 a ha

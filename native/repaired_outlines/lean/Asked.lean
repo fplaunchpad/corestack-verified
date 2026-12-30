@@ -50,8 +50,9 @@ def Asked.one_set : Prop := ∀ fill o k l, Asked.meets fill o k → Asked.meets
 /-- **In lowest terms and in order they leave one list.** -/
 def Asked.one_list : Prop := ∀ fill o k l, Asked.meets fill o k → Asked.meets fill o l → Asked.written k → Asked.written l → k = l
 
-/-- **A list with an edge is that of an outline with a point inside.** -/
-def Asked.point_inside : Prop := ∀ fill o l, Asked.meets fill o l → l ≠ [] → ∃ w : Edge_plain.location, w.right ∧ Edge_plain.is_in_shape fill o w = true
+/-- **A list with an edge is that of an outline with a point inside that is on none of its sides.** Near a point that is on no
+side all points are inside or none is, so such an outline has an area. That last step is not proved here. -/
+def Asked.point_inside : Prop := ∀ fill o l, Asked.meets fill o l → l ≠ [] → ∃ w : Edge_plain.location, w.right ∧ Asked.on_outline o w = false ∧ Edge_plain.is_in_shape fill o w = true
 
 /-! ## The conditions can be met, and each is needed -/
 

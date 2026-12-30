@@ -36,6 +36,7 @@ MISTAKES = [
     ('ASKED', 'an edge of the figure of eight goes the other way', 'Asked.lean', 'Asked.edge 1 1 2 0,', 'Asked.edge 2 0 1 1,'),
     ('ASKED', 'an edge of the hole is not there', 'Asked.lean', 'Asked.edge 1 2 2 2, ', ''),
     ('ASKED', 'a point inside without an edge', 'Asked.lean', 'Asked.meets fill o l → l ≠ [] → ∃ w', 'Asked.meets fill o l → ∃ w'),
+    ('ASKED', 'a point inside that is on a side', 'Asked.lean', 'Asked.on_outline o w = false ∧ Edge_plain.is_in', 'Asked.on_outline o w = true ∧ Edge_plain.is_in'),
     ('ASKED', 'a statement that nobody proves', 'Asked.lean', '/-- **The four', 'def Asked.more : Prop := False\n/-- **The four'),
     ('ASKED', 'a law says something else', 'edge_laws.ml', 'not (begins_at a w && ends_at a w)} =\n', 'not (begins_at a w || ends_at a w)} =\n'),
     ('PROOF', 'sorry', 'Same.lean', END, '\ntheorem more : 1 = 2 := sorry\nend Same\n'),

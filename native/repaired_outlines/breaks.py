@@ -7,6 +7,8 @@ WORDS: in edge_plain.ml, the words of the four conditions, which then say less o
 ALIKE: in the definition and in the second statement alike, or in what both share. The laws hold, words.ml has to fail in a proof, and an example that was worked out by hand has to
 find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off. For those in ADDED one of the laws for readers has to fail too,
 and the example can be one of the long lists of long_lines.py. Those in UNSEEN need more things than any test asks, and are refused by the proofs alone.
+WHOLE: those of everywhere.py. They are made in the words of the laws too, and all proofs fit. contract.ml and readers.ml have to take them, and the law of whole.ml that is named has to fail
+with a counterexample.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 LEAN: those of lean/mistakes.py, which lean/check.py has to refuse. These run at the end, one at a time, and need the known Lean.
@@ -18,6 +20,7 @@ an answer, no law has refused the change: the line says GAVE UP, and this is not
 import os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/repaired_outlines'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'
+sys.path.insert(0, str(here)); import everywhere
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
 ORDER = (here / 'order.txt').read_text().split(); GROUPS = sorted({l.split(':')[0] for l in ORDER if ':' in l})
@@ -173,6 +176,14 @@ def alike(kind, name, changes):
         if t.returncode or name not in ADDED: break
     seen = t.returncode == 1 and 'Traceback' not in t.stderr and bool(found); law = any(x in LATER for x in refused) or name not in ADDED
     return end(bool(word) and law and seen != (name in UNSEEN), f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {f"words.ml line {s[1]} fails" if word else "NO WORD FAILS"}, by hand: {found[0][:90] if seen and found else "nothing" if not t.returncode else (t.stdout + t.stderr)[-200:]}')
+def whole(kind, name, changes):
+    dir = folder(kind, name); law = next(l for l, n in everywhere.CHANGES if n == name); r = compiled(dir, copied(dir, altered(name, changes)))
+    for x in ('contract', 'readers', 'whole'):
+        if r is None: shutil.copy2(built / f'{x}.ml', dir); r = compiled(dir, [x])
+    shutil.rmtree(dir)
+    if r is None: return False, 'NOT REJECTED'
+    x, line, why = r; at = re.findall(r'^let (?:rec )?\((\w+) @ total\)', ''.join((built / 'whole.ml').read_text().splitlines(True)[:int(line or 0)]), re.M)[-1:] if x == 'whole' else []
+    return at == [law] and 'could not be proved (counterexample' in why and not gave_up(why), f'{"GAVE UP, " if gave_up(why) else ""}{x} {"".join(at)} line {line}: {why[:80]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -212,12 +223,12 @@ def lean(part):
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('WORDS', WORDS, worded), ('ALIKE', ALIKE, alike), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('WORDS', WORDS, worded), ('ALIKE', ALIKE, alike), ('WHOLE', {n: c for (_, n), c in everywhere.CHANGES.items()}, whole), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
     work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ['LEAN', *(k for k, *_ in kinds)] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ in (proof, alike, tested, worded): altered(n, x)
+        if f_ in (proof, alike, tested, worded, whole): altered(n, x)
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
