@@ -1,0 +1,338 @@
+diff -ruN a/native/image_places/month_et/README.md b/native/image_places/month_et/README.md
+--- a/native/image_places/month_et/README.md	2026-12-30 23:01:23
++++ b/native/image_places/month_et/README.md	2026-12-30 23:59:33
+@@ -6,7 +6,8 @@
+ 
+ - **The 16 cells of GLDAS in a whole degree count alike.** Earth Engine gives a group of four the weight 64, 128, 191 or 255 for one to four numbers. The two differ only where a cell has no number, which means at the coast. Example: a group with four times 10 and another one with 50 alone are 18 here and 18.025 there, so a tree that splits at 18.01 gives another leaf.
+ - **One position for all scenes.** The code puts the weather on the grid of each scene, so for scenes in two zones of UTM the place can differ a little. This was read and not run.
+-- **Longitude and latitude are whole billionths of a degree**, 0.1 mm on the ground.
++- **Longitude and latitude are whole billionths of a degree**, 0.1 mm on the ground. Beside a cell without a number this can still matter: such a cell counts as soon as its weight is above 0. With a missing cell at longitude and latitude 1/8 and a number in the cell to the east, the scene has no value there, and has one a billionth of a degree further east.
++- **Which mean comes first.** With `degree` each of the 16 cells has its mean over the images of the day, and then these are averaged, as in rule 10, section 2. The code also writes the mean over the images first, but which of the two Earth Engine takes first was not run. Rule 11, section 4, takes the 16 cells of each image first. The two differ only where a cell has a number in some images of the day and not in others: 0 and 30 in one image, and 0 and none in the next, are 15 here and 7.5 there.
+ - **The forest is an argument**, as in the code. So which zone it belongs to is no step here.
+ 
+ **From the caller** come the longitude and latitude of the pixel, the stored numbers and the stored trees. The code of the source has the pixel in UTM, and the conversion is not proved. The caller also rounds the 32-bit fractions of the weather to billionths. A number just beside a limit of a tree can then fall on its other side, as in the example of [day](../day/README.md).
+@@ -36,6 +37,8 @@
+ 
+ **A cell with the weight 0** may be `M` or outside the block. It is passed over, and the figure does not change, also with `none`. At longitude and latitude 1/8, the centre of a cell of `quarter`, only that cell counts. When a cell with a weight above 0 is `M`, `short` says what happens: `none` gives the scene no value, and `leave` takes the others by their weights.
+ 
++**For the figures of the code** ask with `cells` 1, `short` 1, `a` 1, `b` 10000 for thousandths of a mm per day, and 14 months from June, with the scenes of Landsat 8 alone.
++
+ All is worked out in whole numbers and fractions, and a figure is rounded once.
+ 
+ ## Proved
+@@ -44,7 +47,7 @@
+ 
+ **The hand-over** ([et_laws.ml](et_laws.ml)). What is given to `month` is worked out in two ways, in [et_spec.ml](et_spec.ml) and in [et_plain.ml](et_plain.ml), and both are the same for every question. `month` never refuses it (`month_takes`), so nothing is refused under a wrong name.
+ 
+-**Laws for a reader** ([reader_laws.ml](reader_laws.ml), [question_laws.ml](question_laws.ml), [reply_laws.ml](reply_laws.ml)), about the definition, for lists of any length:
++**Laws for a reader** ([reader_laws.ml](reader_laws.ml), [question_laws.ml](question_laws.ml), [reply_laws.ml](reply_laws.ml), [said_laws.ml](said_laws.ml)), about the definition, for lists of any length:
+ 
+ | Law | |
+ |---|---|
+@@ -60,6 +63,12 @@
+ | `trees_are`, `list_is` | the trees that each scene is led through are those of the question: all of them, in their order, with the nodes that are given or that the text says. Quantity k is the list with k lists in front of it |
+ | `words_are`, `scene_words`, `image_words`, `full_is` | which word of a line is which number, and what the two flags are. A question can be written as a line exactly when each list has one number for each cell and each text has characters |
+ | `rounded` | the number nearest to a fraction is the one that is meant above, and a half goes up |
++| `windows_asked` | the question that native/images is asked for the windows, word by word |
++| `corner_is`, `shares_are_given` | which number of the block stands in which corner that `month` is given, as an equation in columns and rows, and that the right corners count by the way to the east and the lower ones by that to the south |
++| `cells_needed` | the block has the cells that are needed exactly when it holds the rectangle of all cells with a weight above 0, with `degree` all 16 of each |
++| `limits_are`, `all_looked_at`, `trees_counted`, `order_is` | each limit as a number, that each number of the lists is looked at, and the names in their order |
++| `scene_counts`, `window_says` | the moments at which a window begins and ends, what a scene adds to it, and its four numbers |
++| `of_the_day`, `features_say` | which images are of the day of a scene, and features 1 to 8 in the eight stored numbers |
+ 
+ ## Trusted
+ 
+@@ -67,6 +76,7 @@
+ 
+ **Not said.**
+ 
++- What the value of a scene is, by a law for a reader from the numbers to the leaf. `of_the_day` and `features_say` say two steps of it. The rest is in the two statements of native/image_chains_2/month, which are proved to agree, and in the examples.
+ - That the rule is right, or that both statements read it right.
+ - That what comes from the caller is right.
+ - That Earth Engine goes the same way at a split when a feature is very near its limit. It works with rounded fractions, and here all is exact.
+diff -ruN a/native/image_places/month_et/breaks.py b/native/image_places/month_et/breaks.py
+--- a/native/image_places/month_et/breaks.py	2026-12-30 23:01:23
++++ b/native/image_places/month_et/breaks.py	2026-12-30 23:59:33
+@@ -4,7 +4,7 @@
+ LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
+ ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, or a law of the files HEART fails.
+ words.ml or sides.ml of build.sh, which have the text of the second statement, has to fail in a proof, and examples.py has to find it.
+-REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml is proved. The law of reply_laws.ml that is named, which
++REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml, and said_laws.ml behind it, is proved. The law of reply_laws.ml that is named, which
+ the contract repeats, has to fail with a counterexample, and examples.py has to find it.
+ HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
+ RUN: in run.ml, which is not proved. runner_test.py has to find it.
+@@ -24,7 +24,7 @@
+ TEXT = {k: f.read_text() for k, f in SOURCE.items()}
+ def of(file): return lambda a, b: [(file, a, b)]
+ def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
+-HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws')
++HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws', 'said_laws')
+ a, s, x, p, r, q = (of(f) for f in ('et_asked', 'et_spec', 'question_spec', 'et_plain', 'rule_plain', 'question_spec'))
+ WEST, NORTH, RIGHT, UP = 'let[@def] cells_in_degree (c : et) : t = if c.degree then 1Z else 4Z', '{ x = c.x; y = c.y; under = billion () }', 'to_right = to_right s;', 'upward = upward s;'
+ CHAIN, HANDED = 'scenes = c.scenes;\n    weathers = weathers_of c s c.weather; stored = c.stored }', 'scenes = c.scenes; weathers = weathers_there c c.weather; stored = c.stored }'
+@@ -186,7 +186,7 @@
+     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
+     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {s and s[0]}.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+ def reply(kind, name, change):
+-    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x != 'reply_laws'])
++    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x not in ('reply_laws', 'said_laws')])
+     if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
+     r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'reply_laws.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
+     line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT['reply_laws'].split('\n')[:line]), re.M); found = names[-1] if names else None
+diff -ruN a/native/image_places/month_et/build.sh b/native/image_places/month_et/build.sh
+--- a/native/image_places/month_et/build.sh	2026-12-30 23:01:23
++++ b/native/image_places/month_et/build.sh	2026-12-30 23:59:33
+@@ -44,7 +44,7 @@
+ }
+ # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
+ files() { case $1 in
+-  month_et) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked image_places/day/day_asked image_places/day/place_spec image_places/day/day_spec image_chains_2/month/chain_spec image_chains_2/month/scene_spec image_chains_2/month/means_spec et_asked et_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/common_laws images/window_laws places/shapes_plain stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest image_places/day/day_plain image_chains_2/month/plain_scene image_chains_2/month/plain_month et_plain rule_plain stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws stored_forest/forest_laws image_places/pet/pet_format image_places/day/day_format image_places/day/day_weather image_chains_2/month/format_laws image_chains_2/month/corner_laws image_chains_2/month/scene_laws image_chains_2/month/means_laws et_format et_laws rule_laws reader_laws question_laws reply_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
++  month_et) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked image_places/day/day_asked image_places/day/place_spec image_places/day/day_spec image_chains_2/month/chain_spec image_chains_2/month/scene_spec image_chains_2/month/means_spec et_asked et_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/common_laws images/window_laws places/shapes_plain stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest image_places/day/day_plain image_chains_2/month/plain_scene image_chains_2/month/plain_month et_plain rule_plain stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws stored_forest/forest_laws image_places/pet/pet_format image_places/day/day_format image_places/day/day_weather image_chains_2/month/format_laws image_chains_2/month/corner_laws image_chains_2/month/scene_laws image_chains_2/month/means_laws et_format et_laws rule_laws reader_laws question_laws reply_laws said_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
+   esac; }
+ for p in $programs; do [ "$(tr '\n' ' ' < image_places/$p/order.txt)" = "$(files $p) " ] || { echo "$p/order.txt has other files than build.sh"; exit 1; }; done
+ # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
+@@ -58,7 +58,7 @@
+ 6cb5b026fadcb5692ed83003106ad972685a433138b6eded771b633d43cb5c4d image_places/month_et/effects.py
+ e1eda2140551ef703a0a9dafeed93e9736fa922816737882a9a4b787d8b94232 image_places/month_et/runner_test.py
+ 3bb294a0a3846fec44cdd4810dcaf1e802e64b01c82f098366074fea01db96de image_places/month_et/long_lines.py
+-ce1b5a05d235bf8f1cc83f8910b81116f0101a8fc2d67812a76ca211c1d90d85 image_places/month_et/breaks.py
++de62dac8aba9796b27967422c1b1a388c1926234cba2f03761715cb5647e5a5c image_places/month_et/breaks.py
+ 5b27852d9fcc080b198b246455795d1ce1bf31567d62b879da18f7515c661760 image_chains_2/model.py
+ 07fa7f781d28ac96e4f5dde2a6242b3b3c386833f2d8ea039d0d01c6458af2ed image_chains/model.py
+ d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
+@@ -272,6 +272,71 @@
+     {u : unit | Day_asked.put_weather (i :: r) l === Word_spec.Word (Some i.Day_asked.at) :: Day_asked.put_sheets i.Day_asked.stored (Day_asked.put_weather r l)} = Reply_laws.image_words i r l
+ (* [n] is the whole number nearest to p / q, and a half goes up. *)
+ let (rounded @ total) (p : t) (q : {q : t | 0Z < q}) : {u : unit | let n = Cell_spec.nearest p q in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q} = Reply_laws.rounded p q
++(* {1 For a reader, in numbers}  What the words of the laws above mean: the windows, the cells, the limits and the counts. *)
++(* The question that native/images is asked: 1, the way, its four numbers, how the windows end, and the zone, which is 0. *)
++let (windows_asked @ total) (c : Et_asked.et) :
++    {u : unit | let w (v : t) = Word_spec.Word (Some v) in let l = [ w 1Z; w c.Et_asked.way; w c.Et_asked.w2; w c.Et_asked.w3; w c.Et_asked.w4; w c.Et_asked.w5; w c.Et_asked.how; w 0Z ] in
++      Rule_plain.asked_windows c === l && (match Window_spec.windows_reply l with _ :: _ :: days -> Rule_plain.days_of c === days | _ -> Rule_plain.days_of c === [])} = Said_laws.windows_asked c
++(* The number that month is given for a corner. With `degree` its number 4 * [south] + [east] is that of the cell of GLDAS that is
++   [east] to the east and [south] to the south of its first one. The block is read row by row from the north-west. *)
++let (corner_is @ total) (c : {c : Et_asked.et | Et_asked.has_place c}) (column : t) (row : t) (right : t) (down : {down : t | Said_laws.lies c column row right down}) (n : t) (i : {i : Day_asked.sheets | Reader_laws.image_at n c.Et_asked.weather === Some i}) (k : {k : t | 0Z <= k && k < 17Z})
++    (is_right : bool) (is_upper : bool) (east : {v : t | 0Z <= v && v < (if c.Et_asked.degree then 4Z else 1Z)}) (south : {v : t | 0Z <= v && v < (if c.Et_asked.degree then 4Z else 1Z)}) :
++    {u : unit | let wide = if c.Et_asked.degree then 4Z else 1Z in let x = wide * (column + (if is_right then 1Z else 0Z)) + east in let y = wide * (row + (if is_upper then 0Z else 1Z)) + south in let b = c.Et_asked.block in
++      let inside = b.Pet_asked.first_column <= x && x < b.Pet_asked.first_column + b.Pet_asked.width && b.Pet_asked.first_row <= y && y < b.Pet_asked.first_row + b.Pet_asked.height in
++      match Reader_laws.weather_at n (Et_spec.chain_of c).Chain_spec.weathers with
++      | Some w -> w.Chain_spec.given_at = i.Day_asked.at && Plain_scene.number_said (4Z * south + east) k is_right is_upper w
++          === (if inside then Said_laws.number_at ((y - b.Pet_asked.first_row) * b.Pet_asked.width + (x - b.Pet_asked.first_column)) (Reader_laws.list_of k i.Day_asked.stored) else None)
++      | None -> false} = Said_laws.corner_is c column row right down n i k is_right is_upper east south
++(* The weights: month is given the billionths to the right and upward, so the right corners count by [right], and the lower ones by [down]. *)
++let (shares_are_given @ total) (c : {c : Et_asked.et | Et_asked.has_place c}) (column : t) (row : t) (right : t) (down : {down : t | Said_laws.lies c column row right down}) :
++    {u : unit | let m = Et_spec.chain_of c in m.Chain_spec.to_right = right && m.Chain_spec.upward = 1_000_000_000Z - down && m.Chain_spec.side = (if c.Et_asked.degree then 4Z else 1Z) && m.Chain_spec.leave === c.Et_asked.leave} = Said_laws.shares_are_given c column row right down
++(* The cells that are needed are a rectangle: the left ones and, when [right] is not 0, the right ones, and the same for the rows. With `degree` each of them has 4 columns and 4 rows. *)
++let (cells_needed @ total) (c : {c : Et_asked.et | Reader_laws.within 1Z c.Et_asked.block.Pet_asked.width 400Z && Reader_laws.within 1Z c.Et_asked.block.Pet_asked.height 400Z}) (column : t) (row : t) (right : t) (down : {down : t | Said_laws.lies c column row right down}) :
++    {u : unit | let wide = if c.Et_asked.degree then 4Z else 1Z in let b = c.Et_asked.block in
++      Question_laws.cells_fine c === (b.Pet_asked.first_column <= wide * column && wide * (column + (if right = 0Z then 1Z else 2Z)) <= b.Pet_asked.first_column + b.Pet_asked.width
++        && b.Pet_asked.first_row <= wide * row && wide * (row + (if down = 0Z then 1Z else 2Z)) <= b.Pet_asked.first_row + b.Pet_asked.height)} = Said_laws.cells_needed c column row right down
++(* What holds of each part of a question, with its limits as numbers. *)
++let (limits_are @ total) (c : Et_asked.et) (at : t) (v : t option) :
++    {u : unit | let b = c.Et_asked.block in Question_laws.block_fine b === (1Z <= b.Pet_asked.width && b.Pet_asked.width <= 400Z && 1Z <= b.Pet_asked.height && b.Pet_asked.height <= 400Z && 0Z <= b.Pet_asked.first_column
++        && b.Pet_asked.first_column + b.Pet_asked.width <= 1_440Z && 0Z <= b.Pet_asked.first_row && b.Pet_asked.first_row + b.Pet_asked.height <= 600Z)
++      && Question_laws.scale_fine c.Et_asked.scale === (1Z <= c.Et_asked.scale.Asked_spec.a && c.Et_asked.scale.Asked_spec.a <= 1_000_000_000Z && 1Z <= c.Et_asked.scale.Asked_spec.b && c.Et_asked.scale.Asked_spec.b <= 1_000_000_000Z)
++      && Question_laws.time_fine at === (0Z <= at && at <= 10_000_000_000_000Z) && Question_laws.band_fine v === (match v with None -> true | Some v -> 0Z <= v && v <= 65_535Z)
++      && Question_laws.numbers_fine [ v ] === (match v with None -> true | Some v -> -1_000_000_000_000_000_000Z <= v && v <= 1_000_000_000_000_000_000Z)} = Said_laws.limits_are c at v
++(* Each number of each scene and of each image is looked at, and each time is later than the one before. *)
++let (all_looked_at @ total) (s : Chain_spec.scene) (r : Chain_spec.scene list) (i : Day_asked.sheets) (n : Day_asked.sheets) (m : Day_asked.sheets list) (v : t option) (q : t option list) (u : t option list) (w : t option list list) :
++    {ok : unit | Question_laws.scenes_fine [] && Question_laws.scenes_fine (s :: r) === (Question_laws.band_fine s.Chain_spec.n1 && Question_laws.band_fine s.Chain_spec.n2 && Question_laws.band_fine s.Chain_spec.n3 && Question_laws.band_fine s.Chain_spec.n4 && Question_laws.band_fine s.Chain_spec.n5 && Question_laws.band_fine s.Chain_spec.n6
++        && Question_laws.band_fine s.Chain_spec.n7 && Question_laws.band_fine s.Chain_spec.n8 && Question_laws.scenes_fine r)
++      && Question_laws.scene_times_fine [] && Question_laws.scene_times_fine (s :: r) === (Question_laws.time_fine s.Chain_spec.at && Question_laws.scene_times_fine r)
++      && Question_laws.times_fine [] && Question_laws.times_fine [ i ] === Question_laws.time_fine i.Day_asked.at && Question_laws.times_fine (i :: n :: m) === (Question_laws.time_fine i.Day_asked.at && i.Day_asked.at < n.Day_asked.at && Question_laws.times_fine (n :: m))
++      && Question_laws.numbers_fine [] && Question_laws.numbers_fine (v :: q) === (Question_laws.numbers_fine [ v ] && Question_laws.numbers_fine q) && Question_laws.lists_fine [] && Question_laws.lists_fine (u :: w) === (Question_laws.numbers_fine u && Question_laws.lists_fine w)
++      && Question_laws.weather_fine [] && Question_laws.weather_fine (i :: m) === (Question_laws.lists_fine i.Day_asked.stored && Question_laws.weather_fine m)} = Said_laws.all_looked_at s r i n m v q u w
++(* The names and their order, for a question whose windows are not refused. *)
++let (order_is @ total) (c : {c : Et_asked.et | let w = Rule_plain.asked_windows c in Window_plain.windows_question w && not (Window_plain.windows_window w) && not (Window_plain.windows_size w)}) :
++    {u : unit | Question_laws.name_of c = (if 400Z < Reader_laws.size c.Et_asked.scenes || 5_000Z < Reader_laws.size c.Et_asked.weather then 13Z else if not (Question_laws.scenes_fine c.Et_asked.scenes) then 14Z else if not (Question_laws.scene_times_fine c.Et_asked.scenes) || not (Question_laws.times_fine c.Et_asked.weather) then 15Z
++      else if c.Et_asked.x < -180_000_000_000Z || 180_000_000_000Z < c.Et_asked.x || c.Et_asked.y < -60_000_000_000Z || 60_000_000_000Z < c.Et_asked.y then 16Z else if not (Question_laws.block_fine c.Et_asked.block) then 17Z else if not (Question_laws.weather_fine c.Et_asked.weather) then 18Z
++      else if not (Question_laws.cells_fine c) then 19Z else if not (Question_laws.trees_fine c) then 20Z else if not (Question_laws.scale_fine c.Et_asked.scale) then 21Z else 0Z)} = Said_laws.order_is c
++(* A scene is in a window from its first moment up to and without the first moment behind it. It adds one to the scenes, and with a value one to those with a value, and the value. *)
++let (scene_counts @ total) (c : Et_asked.et) (from : t) (behind : t) (s : Chain_spec.scene) (r : Chain_spec.scene list) :
++    {u : unit | let a = Reader_laws.shares_of c from behind (s :: r) in let b = Reader_laws.shares_of c from behind r in let e = Reader_laws.shares_of c from behind [] in let here = 86_400_000Z * from <= s.Chain_spec.at && s.Chain_spec.at < 86_400_000Z * behind in
++      e.Reader_laws.seen = 0Z && e.Reader_laws.valued = 0Z && e.Reader_laws.adds = 0Z && a.Reader_laws.seen = b.Reader_laws.seen + (if here then 1Z else 0Z)
++      && a.Reader_laws.valued = b.Reader_laws.valued + (if here then (match Reader_laws.value c s with None -> 0Z | Some _ -> 1Z) else 0Z) && a.Reader_laws.adds = b.Reader_laws.adds + (if here then (match Reader_laws.value c s with None -> 0Z | Some v -> v) else 0Z)} = Said_laws.scene_counts c from behind s r
++(* The four numbers of a window. The mean is that over the scenes with a value and over the trees, and [n] is the whole number nearest to it with the scale. A half goes up. *)
++let (window_says @ total) (c : Et_asked.et) (from : t) (behind : t) (more : t option list) (figure : t option) (why : t) (scenes : t) (valued : t) (later : t option list) :
++    {u : unit | let w = Reader_laws.shares_of c from behind c.Et_asked.scenes in Reader_laws.told c [] [] && Reader_laws.told c (Some from :: Some behind :: more) (figure :: Some why :: Some scenes :: Some valued :: later)
++      === (scenes = w.Reader_laws.seen && valued = w.Reader_laws.valued && why = (if w.Reader_laws.seen = 0Z then 1Z else if w.Reader_laws.valued = 0Z then 2Z else 0Z)
++        && (match figure with None -> w.Reader_laws.valued = 0Z | Some n -> 1Z <= w.Reader_laws.valued && (let p = w.Reader_laws.adds * c.Et_asked.scale.Asked_spec.a in let q = w.Reader_laws.valued * Reader_laws.size c.Et_asked.stored * c.Et_asked.scale.Asked_spec.b in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q)) && Reader_laws.told c more later)} = Said_laws.window_says c from behind more figure why scenes valued later
++(* From 1 to 1,000 trees, each with 1 to 100,000 nodes. What else a node may be is said by native/stored_forest. *)
++let (trees_counted @ total) (c : Et_asked.et) (v : Asked_spec.tree) (r : Asked_spec.tree list) :
++    {u : unit | Question_laws.trees_fine c === (1Z <= Reader_laws.size c.Et_asked.stored && Reader_laws.size c.Et_asked.stored <= 1_000Z && Range_spec.trees_in (Sheet_spec.trees_of c.Et_asked.stored))
++      && (not (Range_spec.trees_in (v :: r)) || (1Z <= Reader_laws.size v.Asked_spec.nodes && Reader_laws.size v.Asked_spec.nodes <= 100_000Z && Range_spec.trees_in r))} = Said_laws.trees_counted c v r
++(* An image is of the day of a scene from 12 hours before it on, and up to and without 12 hours after it. *)
++let (of_the_day @ total) (s : Chain_spec.scene) (i : Asked_spec.image) : {u : unit | Forest_spec.is_of_day s.Chain_spec.at i === (s.Chain_spec.at - 43_200_000Z <= i.Asked_spec.taken && i.Asked_spec.taken < s.Chain_spec.at + 43_200_000Z)} = Said_laws.of_the_day s i
++(* Whether feature 1 to 8 is at most a limit in billionths, in the eight stored numbers. Two bands u and v have (u - v) / (u + v), or 0 when both are 0. *)
++let (features_say @ total) (v : Forest_spec.bands) (l : Forest_spec.feature_value list) (limit : t) :
++    {ok : unit | let two (a : t) (b : t) : bool = if a + b = 0Z then 0Z <= limit else (a - b) * 1_000_000_000Z <= limit * (a + b) in let is (n : t) = Forest_spec.at_most_limit (Forest_spec.feature_at n (Forest_spec.nine v l)) limit in
++      let b1 = v.Forest_spec.v1 in let b2 = v.Forest_spec.v2 in let b3 = v.Forest_spec.v3 in let b4 = v.Forest_spec.v4 in let b5 = v.Forest_spec.v5 in let b6 = v.Forest_spec.v6 in let b7 = v.Forest_spec.v7 in
++      is 1Z === two b5 b6 && is 2Z === two b5 b4 && is 3Z === two b3 b5 && is 4Z === (3Z * (b5 - b4) * 1_000_000_000Z <= limit * (2Z * (b5 + b4) + 1Z)) && is 5Z === two b6 b5 && is 6Z === two b5 b7
++      && is 7Z === ((356Z * b1 + 130Z * b2 + 373Z * b3 + 85Z * b4 + 72Z * b5 - 18Z) * 1_000_000_000Z <= limit * 1_016Z) && is 8Z === ((341_802Z * v.Forest_spec.v8 + 14_900_000_000Z) * 10Z <= limit)} = Said_laws.features_say v l limit
+ END
+ # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals and the numbers of the grid are here. So a
+ # second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of the laws above have
+@@ -754,6 +819,8 @@
+ let (reply_laws_images_long @ total) (n : t) (l : Day_asked.sheets list) : {ok : unit | Reply_laws.images_long n l === (match l with [] -> true | i :: r -> Reader_laws.size i.Day_asked.stored = 17Z && Reply_laws.all_long n i.Day_asked.stored && Reply_laws.images_long n r)} = Reply_laws.images_long_def n l
+ let (reply_laws_signs_fine @ total) (l : int list) : {ok : unit | Reply_laws.signs_fine l === (match l with [] -> true | v :: r -> 0Z <= of_int v && of_int v <= 255Z && Reply_laws.signs_fine r)} = Reply_laws.signs_fine_def l
+ let (reply_laws_texts_fine @ total) (l : Sheet_spec.given list) : {ok : unit | Reply_laws.texts_fine l === (match l with [] -> true | g :: r -> (match g with Sheet_spec.Listed _ -> true | Sheet_spec.Stored w -> Reply_laws.signs_fine w) && Reply_laws.texts_fine r)} = Reply_laws.texts_fine_def l
++let (said_laws_lies @ total) (c : Et_asked.et) (column : t) (row : t) (right : t) (down : t) : {ok : unit | Said_laws.lies c column row right down === (let n = if c.Et_asked.degree then 1Z else 4Z in n * (180_000_000_000Z + c.Et_asked.x) = 1_000_000_000Z * column + 500_000_000Z + right && n * (90_000_000_000Z - c.Et_asked.y) = 1_000_000_000Z * row + 500_000_000Z + down && 0Z <= right && right < 1_000_000_000Z && 0Z <= down && down < 1_000_000_000Z)} = Said_laws.lies_def c column row right down
++let (said_laws_number_at @ total) (m : t) (l : t option list) : {ok : unit | Said_laws.number_at m l === (match l with [] -> None | v :: r -> if m <= 0Z then v else Said_laws.number_at (m - 1Z) r)} = Said_laws.number_at_def m l
+ let (range_spec_in_ @ total) (low : t) (v : t) (high : t) : {ok : unit | Range_spec.in_ low v high === (low <= v && v <= high)} = Range_spec.in__def low v high
+ let (range_spec_in_or_missing @ total) (low : t) (v : t option) (high : t) : {ok : unit | Range_spec.in_or_missing low v high === (match v with None -> true | Some v -> Range_spec.in_ low v high)} = Range_spec.in_or_missing_def low v high
+ let (range_spec_stored_in @ total) (v : t option) : {ok : unit | Range_spec.stored_in v === (Range_spec.in_or_missing 0Z v 65_535Z)} = Range_spec.stored_in_def v
+@@ -922,6 +989,9 @@
+ let rec (copied @ total) (n : {n : t | 0Z <= n}) (v : ('a : immutable_data)) : {u : unit | Reader_laws.size (copies n v) = n && Asked_spec.many (copies n v) = n} =
+   copies_def n v; Reader_laws.size_def (copies n v); Reader_laws.size_is (copies n v); if n = 0Z then () else copied (n - 1Z) v
+ [@@decreases n]
++(* For each question there is a place that meets the equations. *)
++let (met_place @ total) (c : Et_asked.et) : {u : unit | let s = Reader_laws.seat_of c in Said_laws.lies c s.Reader_laws.column s.Reader_laws.row s.Reader_laws.right s.Reader_laws.down} =
++  let s = Reader_laws.seat_of c in Said_laws.lies_def c s.Reader_laws.column s.Reader_laws.row s.Reader_laws.right s.Reader_laws.down; Reader_laws.place_told c; Reader_laws.in_degree_def c
+ let[@def] some_scene (at : t) (v : t option) : Chain_spec.scene = { Chain_spec.at; n1 = v; n2 = v; n3 = v; n4 = v; n5 = v; n6 = v; n7 = v; n8 = v }
+ let rec (scenes_fit @ total) (n : t) (at : {at : t | time_fine at}) (v : {v : t option | band_fine v}) : {u : unit | let l = copies n (some_scene at v) in scenes_fine l && scene_times_fine l} =
+   let s = some_scene at v in let l = copies n s in copies_def n s; some_scene_def at v; scene_fine_def s; scenes_fine_def l; scene_times_fine_def l; if n <= 0Z then () else scenes_fit (n - 1Z) at v
+@@ -990,7 +1060,7 @@
+ marks() { "$python" -I -B $native/image_places/marks.py "$@"; }
+ written="contract.ml words.ml sides.ml letters.ml premises.ml"; proved month_et
+ set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml sides.ml letters.ml -- plain.ml common_plain.ml window_plain.ml plain_range.ml plain_forest.ml plain_scene.ml plain_month.ml et_plain.ml rule_plain.ml -- \
+-  text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml chain_spec.ml et_asked.ml et_spec.ml reader_laws.ml question_laws.ml reply_laws.ml -- \
++  text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml chain_spec.ml et_asked.ml et_spec.ml reader_laws.ml question_laws.ml reply_laws.ml said_laws.ml -- \
+   Question_spec.reply Window_spec.windows_reply Scene_spec.value_of Form_spec.x Range_spec.under; set +f
+ [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and no test did run"; finish; }
+ # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
+diff -ruN a/native/image_places/month_et/order.txt b/native/image_places/month_et/order.txt
+--- a/native/image_places/month_et/order.txt	2026-12-30 23:01:23
++++ b/native/image_places/month_et/order.txt	2026-12-30 23:59:33
+@@ -73,6 +73,7 @@
+ reader_laws
+ question_laws
+ reply_laws
++said_laws
+ watershed_texts/text_laws
+ watershed_texts/whole_laws
+ watershed_texts/same_laws
+diff -ruN a/native/image_places/month_et/said_laws.ml b/native/image_places/month_et/said_laws.ml
+--- a/native/image_places/month_et/said_laws.ml	1970-01-01 05:30:00
++++ b/native/image_places/month_et/said_laws.ml	2026-12-30 23:59:33
+@@ -0,0 +1,120 @@
++(* Laws for a reader that say in numbers what the words of the other laws mean. A mistake that is in the definition, in the second statement and in these words alike is refused here. *)
++open Bigint
++open Et_asked
++open Reader_laws
++open Question_laws
++
++(* {1 The windows} *)
++
++(* The question that native/images is asked: 1, the way, its four numbers, how the windows end, and the zone, which is 0. *)
++
++let (windows_asked @ total) (c : et) :
++    {u : unit | let w (v : t) = Word_spec.Word (Some v) in let l = [ w 1Z; w c.way; w c.w2; w c.w3; w c.w4; w c.w5; w c.how; w 0Z ] in
++      Rule_plain.asked_windows c === l && (match Window_spec.windows_reply l with _ :: _ :: days -> Rule_plain.days_of c === days | _ -> Rule_plain.days_of c === [])} =
++  Rule_plain.asked_windows_def c; Rule_plain.days_of_def c; Rule_plain.windows_told_def c
++
++(* {1 The cells}  [column] and [row] are the upper left of the four cells, [right] and [down] the billionths of a cell from its centre to the pixel. The equations have one solution. *)
++
++let[@def] lies (c : et) (column : t) (row : t) (right : t) (down : t) : bool =
++  let n = if c.degree then 1Z else 4Z in
++  n * (180_000_000_000Z + c.x) = 1_000_000_000Z * column + 500_000_000Z + right && n * (90_000_000_000Z - c.y) = 1_000_000_000Z * row + 500_000_000Z + down
++  && 0Z <= right && right < 1_000_000_000Z && 0Z <= down && down < 1_000_000_000Z
++let (one_place @ total) (c : et) (column : t) (row : t) (right : t) (down : {down : t | lies c column row right down}) :
++    {u : unit | let s = seat_of c in s.column = column && s.row = row && s.right = right && s.down = down} = lies_def c column row right down; place_told c; in_degree_def c
++(* Number [m] of a list, counted from 0. *)
++let[@def] rec number_at (m : t) (l : t option list) : t option = match l with [] -> None | v :: r -> if m <= 0Z then v else number_at (m - 1Z) r
++let rec (number_same @ total) (m : t) (l : t option list) : {u : unit | Place_spec.number_in l m === number_at m l} =
++  Place_spec.number_in_def l m; number_at_def m l; match l with [] -> () | _ :: r -> if m <= 0Z then () else number_same (m - 1Z) r
++(* The number that month is given for a corner. With `degree` its number 4 * [south] + [east] is that of the cell of GLDAS that is
++   [east] to the east and [south] to the south of its first one. The block is read row by row from the north-west. *)
++let (corner_is @ total) (c : {c : et | has_place c}) (column : t) (row : t) (right : t) (down : {down : t | lies c column row right down}) (n : t) (i : {i : Day_asked.sheets | image_at n c.weather === Some i}) (k : {k : t | 0Z <= k && k < 17Z})
++    (is_right : bool) (is_upper : bool) (east : {v : t | 0Z <= v && v < (if c.degree then 4Z else 1Z)}) (south : {v : t | 0Z <= v && v < (if c.degree then 4Z else 1Z)}) :
++    {u : unit | let wide = if c.degree then 4Z else 1Z in let x = wide * (column + (if is_right then 1Z else 0Z)) + east in let y = wide * (row + (if is_upper then 0Z else 1Z)) + south in let b = c.block in
++      let inside = b.Pet_asked.first_column <= x && x < b.Pet_asked.first_column + b.Pet_asked.width && b.Pet_asked.first_row <= y && y < b.Pet_asked.first_row + b.Pet_asked.height in
++      match weather_at n (Et_spec.chain_of c).Chain_spec.weathers with
++      | Some w -> w.Chain_spec.given_at = i.Day_asked.at && Plain_scene.number_said (4Z * south + east) k is_right is_upper w
++          === (if inside then number_at ((y - b.Pet_asked.first_row) * b.Pet_asked.width + (x - b.Pet_asked.first_column)) (list_of k i.Day_asked.stored) else None)
++      | None -> false} =
++  let j = 4Z * south + east in let l = list_of k i.Day_asked.stored in let b = c.block in one_place c column row right down; picked_is c n i k is_right is_upper j; cell_number_def c l is_right is_upper j;
++  let wide = if c.degree then 4Z else 1Z in let x = wide * (column + (if is_right then 1Z else 0Z)) + east in let y = wide * (row + (if is_upper then 0Z else 1Z)) + south in
++  Place_spec.stored_at_def b l x y; Place_spec.has_cell_def b x y; number_same ((y - b.Pet_asked.first_row) * b.Pet_asked.width + (x - b.Pet_asked.first_column)) l
++(* The weights: month is given the billionths to the right and upward, so the right corners count by [right], and the lower ones by [down]. *)
++let (shares_are_given @ total) (c : {c : et | has_place c}) (column : t) (row : t) (right : t) (down : {down : t | lies c column row right down}) :
++    {u : unit | let m = Et_spec.chain_of c in m.Chain_spec.to_right = right && m.Chain_spec.upward = 1_000_000_000Z - down && m.Chain_spec.side = (if c.degree then 4Z else 1Z) && m.Chain_spec.leave === c.leave} =
++  one_place c column row right down; handed_over c
++
++(* {1 The refusals} *)
++
++(* The cells that are needed are a rectangle: the left ones and, when [right] is not 0, the right ones, and the same for the rows. With `degree` each of them has 4 columns and 4 rows. *)
++let (cells_needed @ total) (c : {c : et | within 1Z c.block.Pet_asked.width 400Z && within 1Z c.block.Pet_asked.height 400Z}) (column : t) (row : t) (right : t) (down : {down : t | lies c column row right down}) :
++    {u : unit | let wide = if c.degree then 4Z else 1Z in let b = c.block in
++      cells_fine c === (b.Pet_asked.first_column <= wide * column && wide * (column + (if right = 0Z then 1Z else 2Z)) <= b.Pet_asked.first_column + b.Pet_asked.width
++        && b.Pet_asked.first_row <= wide * row && wide * (row + (if down = 0Z then 1Z else 2Z)) <= b.Pet_asked.first_row + b.Pet_asked.height)} =
++  let b = c.block in one_place c column row right down; cells_fine_def c;
++  let one (x : t) (y : t) : {u : unit | is_there c x y === (let wide = if c.degree then 4Z else 1Z in
++      b.Pet_asked.first_column <= wide * x && wide * (x + 1Z) <= b.Pet_asked.first_column + b.Pet_asked.width && b.Pet_asked.first_row <= wide * y && wide * (y + 1Z) <= b.Pet_asked.first_row + b.Pet_asked.height)} =
++    is_there_def c x y; in_block_def b x y; in_block_def b (4Z * x) (4Z * y); in_block_def b (4Z * x + 3Z) (4Z * y + 3Z) in
++  one column row; one (column + 1Z) row; one column (row + 1Z); one (column + 1Z) (row + 1Z)
++(* What holds of each part of a question, with its limits as numbers. *)
++let (limits_are @ total) (c : et) (at : t) (v : t option) :
++    {u : unit | let b = c.block in block_fine b === (1Z <= b.Pet_asked.width && b.Pet_asked.width <= 400Z && 1Z <= b.Pet_asked.height && b.Pet_asked.height <= 400Z && 0Z <= b.Pet_asked.first_column
++        && b.Pet_asked.first_column + b.Pet_asked.width <= 1_440Z && 0Z <= b.Pet_asked.first_row && b.Pet_asked.first_row + b.Pet_asked.height <= 600Z)
++      && scale_fine c.scale === (1Z <= c.scale.Asked_spec.a && c.scale.Asked_spec.a <= 1_000_000_000Z && 1Z <= c.scale.Asked_spec.b && c.scale.Asked_spec.b <= 1_000_000_000Z)
++      && time_fine at === (0Z <= at && at <= 10_000_000_000_000Z) && band_fine v === (match v with None -> true | Some v -> 0Z <= v && v <= 65_535Z)
++      && numbers_fine [ v ] === (match v with None -> true | Some v -> -1_000_000_000_000_000_000Z <= v && v <= 1_000_000_000_000_000_000Z)} =
++  let b = c.block in block_fine_def b; within_def 1Z b.Pet_asked.width 400Z; within_def 1Z b.Pet_asked.height 400Z; scale_fine_def c.scale; within_def 1Z c.scale.Asked_spec.a 1_000_000_000Z; within_def 1Z c.scale.Asked_spec.b 1_000_000_000Z;
++  time_fine_def at; within_def 0Z at 10_000_000_000_000Z; band_fine_def v; numbers_fine_def [ v ]; numbers_fine_def []; match v with None -> () | Some v -> within_def 0Z v 65_535Z; within_def (-1_000_000_000_000_000_000Z) v 1_000_000_000_000_000_000Z
++(* Each number of each scene and of each image is looked at, and each time is later than the one before. *)
++let (all_looked_at @ total) (s : Chain_spec.scene) (r : Chain_spec.scene list) (i : Day_asked.sheets) (n : Day_asked.sheets) (m : Day_asked.sheets list) (v : t option) (q : t option list) (u : t option list) (w : t option list list) :
++    {ok : unit | scenes_fine [] && scenes_fine (s :: r) === (band_fine s.Chain_spec.n1 && band_fine s.Chain_spec.n2 && band_fine s.Chain_spec.n3 && band_fine s.Chain_spec.n4 && band_fine s.Chain_spec.n5 && band_fine s.Chain_spec.n6
++        && band_fine s.Chain_spec.n7 && band_fine s.Chain_spec.n8 && scenes_fine r)
++      && scene_times_fine [] && scene_times_fine (s :: r) === (time_fine s.Chain_spec.at && scene_times_fine r)
++      && times_fine [] && times_fine [ i ] === time_fine i.Day_asked.at && times_fine (i :: n :: m) === (time_fine i.Day_asked.at && i.Day_asked.at < n.Day_asked.at && times_fine (n :: m))
++      && numbers_fine [] && numbers_fine (v :: q) === (numbers_fine [ v ] && numbers_fine q) && lists_fine [] && lists_fine (u :: w) === (numbers_fine u && lists_fine w)
++      && weather_fine [] && weather_fine (i :: m) === (lists_fine i.Day_asked.stored && weather_fine m)} =
++  scenes_fine_def []; scenes_fine_def (s :: r); scene_fine_def s; scene_times_fine_def []; scene_times_fine_def (s :: r); times_fine_def []; times_fine_def [ i ]; times_fine_def (i :: n :: m); numbers_fine_def []; numbers_fine_def (v :: q); numbers_fine_def [ v ];
++  lists_fine_def []; lists_fine_def (u :: w); weather_fine_def []; weather_fine_def (i :: m)
++(* The names and their order, for a question whose windows are not refused. *)
++let (order_is @ total) (c : {c : et | let w = Rule_plain.asked_windows c in Window_plain.windows_question w && not (Window_plain.windows_window w) && not (Window_plain.windows_size w)}) :
++    {u : unit | name_of c = (if 400Z < size c.scenes || 5_000Z < size c.weather then 13Z else if not (scenes_fine c.scenes) then 14Z else if not (scene_times_fine c.scenes) || not (times_fine c.weather) then 15Z
++      else if c.x < -180_000_000_000Z || 180_000_000_000Z < c.x || c.y < -60_000_000_000Z || 60_000_000_000Z < c.y then 16Z else if not (block_fine c.block) then 17Z else if not (weather_fine c.weather) then 18Z
++      else if not (cells_fine c) then 19Z else if not (trees_fine c) then 20Z else if not (scale_fine c.scale) then 21Z else 0Z)} =
++  name_of_def c; within_def (-180_000_000_000Z) c.x 180_000_000_000Z; within_def (-60_000_000_000Z) c.y 60_000_000_000Z
++
++(* {1 The reply} *)
++
++(* A scene is in a window from its first moment up to and without the first moment behind it. It adds one to the scenes, and with a value one to those with a value, and the value. *)
++let (scene_counts @ total) (c : et) (from : t) (behind : t) (s : Chain_spec.scene) (r : Chain_spec.scene list) :
++    {u : unit | let a = shares_of c from behind (s :: r) in let b = shares_of c from behind r in let e = shares_of c from behind [] in let here = 86_400_000Z * from <= s.Chain_spec.at && s.Chain_spec.at < 86_400_000Z * behind in
++      e.seen = 0Z && e.valued = 0Z && e.adds = 0Z && a.seen = b.seen + (if here then 1Z else 0Z)
++      && a.valued = b.valued + (if here then (match value c s with None -> 0Z | Some _ -> 1Z) else 0Z) && a.adds = b.adds + (if here then (match value c s with None -> 0Z | Some v -> v) else 0Z)} =
++  shares_of_def c from behind (s :: r); shares_of_def c from behind []; none_def (); share_of_def c from behind s; falls_def from behind s; both_def (share_of c from behind s) (shares_of c from behind r)
++(* The four numbers of a window. The mean is that over the scenes with a value and over the trees, and [n] is the whole number nearest to it with the scale. A half goes up. *)
++let (window_says @ total) (c : et) (from : t) (behind : t) (more : t option list) (figure : t option) (why : t) (scenes : t) (valued : t) (later : t option list) :
++    {u : unit | let w = shares_of c from behind c.scenes in told c [] [] && told c (Some from :: Some behind :: more) (figure :: Some why :: Some scenes :: Some valued :: later)
++      === (scenes = w.seen && valued = w.valued && why = (if w.seen = 0Z then 1Z else if w.valued = 0Z then 2Z else 0Z)
++        && (match figure with None -> w.valued = 0Z | Some n -> 1Z <= w.valued && (let p = w.adds * c.scale.Asked_spec.a in let q = w.valued * size c.stored * c.scale.Asked_spec.b in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q)) && told c more later)} =
++  let w = shares_of c from behind c.scenes in told_def c [] []; told_def c (Some from :: Some behind :: more) (figure :: Some why :: Some scenes :: Some valued :: later); is_told_def (Some scenes) w.seen; is_told_def (Some valued) w.valued;
++  is_told_def (Some why) (if w.seen = 0Z then 1Z else if w.valued = 0Z then 2Z else 0Z); match figure with None -> () | Some n -> Plain.is_nearest_def (w.adds * c.scale.Asked_spec.a) (w.valued * size c.stored * c.scale.Asked_spec.b) n
++
++(* {1 The value of a scene} *)
++
++(* From 1 to 1,000 trees, each with 1 to 100,000 nodes. What else a node may be is said by native/stored_forest. *)
++let (trees_counted @ total) (c : et) (v : Asked_spec.tree) (r : Asked_spec.tree list) :
++    {u : unit | trees_fine c === (1Z <= size c.stored && size c.stored <= 1_000Z && Range_spec.trees_in (Sheet_spec.trees_of c.stored))
++      && (not (Range_spec.trees_in (v :: r)) || (1Z <= size v.Asked_spec.nodes && size v.Asked_spec.nodes <= 100_000Z && Range_spec.trees_in r))} =
++  let trees = Sheet_spec.trees_of c.stored in let f = Means_spec.forest_of trees in trees_fine_def c; Means_spec.forest_of_def trees; Range_spec.forests_in_def f; Range_spec.forests_in_def []; trees_size c.stored; Range_spec.in__def 1Z (Asked_spec.many trees) 1_000Z;
++  Range_spec.trees_in_def (v :: r); size_is v.Asked_spec.nodes; Range_spec.in__def 1Z (Asked_spec.many v.Asked_spec.nodes) 100_000Z
++(* An image is of the day of a scene from 12 hours before it on, and up to and without 12 hours after it. *)
++let (of_the_day @ total) (s : Chain_spec.scene) (i : Asked_spec.image) : {u : unit | Forest_spec.is_of_day s.Chain_spec.at i === (s.Chain_spec.at - 43_200_000Z <= i.Asked_spec.taken && i.Asked_spec.taken < s.Chain_spec.at + 43_200_000Z)} = Forest_spec.is_of_day_def s.Chain_spec.at i
++(* Whether feature 1 to 8 is at most a limit in billionths, in the eight stored numbers. Two bands u and v have (u - v) / (u + v), or 0 when both are 0. *)
++let (features_say @ total) (v : Forest_spec.bands) (l : Forest_spec.feature_value list) (limit : t) :
++    {ok : unit | let two (a : t) (b : t) : bool = if a + b = 0Z then 0Z <= limit else (a - b) * 1_000_000_000Z <= limit * (a + b) in let is (n : t) = Forest_spec.at_most_limit (Forest_spec.feature_at n (Forest_spec.nine v l)) limit in
++      let b1 = v.Forest_spec.v1 in let b2 = v.Forest_spec.v2 in let b3 = v.Forest_spec.v3 in let b4 = v.Forest_spec.v4 in let b5 = v.Forest_spec.v5 in let b6 = v.Forest_spec.v6 in let b7 = v.Forest_spec.v7 in
++      is 1Z === two b5 b6 && is 2Z === two b5 b4 && is 3Z === two b3 b5 && is 4Z === (3Z * (b5 - b4) * 1_000_000_000Z <= limit * (2Z * (b5 + b4) + 1Z)) && is 5Z === two b6 b5 && is 6Z === two b5 b7
++      && is 7Z === ((356Z * b1 + 130Z * b2 + 373Z * b3 + 85Z * b4 + 72Z * b5 - 18Z) * 1_000_000_000Z <= limit * 1_016Z) && is 8Z === ((341_802Z * v.Forest_spec.v8 + 14_900_000_000Z) * 10Z <= limit)} =
++  let b3 = v.Forest_spec.v3 in let b4 = v.Forest_spec.v4 in let b5 = v.Forest_spec.v5 in let b6 = v.Forest_spec.v6 in let b7 = v.Forest_spec.v7 in
++  let pair (a : t) (b : t) : {ok : unit | Forest_spec.at_most_limit (Forest_spec.apart a b) limit === (if a + b = 0Z then 0Z <= limit else (a - b) * 1_000_000_000Z <= limit * (a + b))} = Forest_spec.apart_def a b; Forest_spec.at_most_limit_def (Forest_spec.apart a b) limit in
++  Feature_laws.nine_are v l 1Z; pair b5 b6; Feature_laws.nine_are v l 2Z; pair b5 b4; Feature_laws.nine_are v l 3Z; pair b3 b5; Feature_laws.nine_are v l 4Z; Forest_spec.adjusted_def b4 b5; Forest_spec.at_most_limit_def (Forest_spec.adjusted b4 b5) limit;
++  Feature_laws.nine_are v l 5Z; pair b6 b5; Feature_laws.nine_are v l 6Z; pair b5 b7; Feature_laws.nine_are v l 7Z; Forest_spec.brightness_def v; Forest_spec.at_most_limit_def (Forest_spec.brightness v) limit;
++  Feature_laws.nine_are v l 8Z; Forest_spec.warmth_def v.Forest_spec.v8; Forest_spec.at_most_limit_def (Forest_spec.warmth v.Forest_spec.v8) limit
