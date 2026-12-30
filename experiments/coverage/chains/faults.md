@@ -85,7 +85,7 @@ Long lake reaches from one piece of a tehsil to the other     "Long lake (14.0 h
 
 `dpr/gen_tehsil_report.py:1222-1224`. The engine of the patterns prints an error for a sheet that is not there and goes on with no watershed. The report of the tehsil then lists the other patterns and says nothing of this one. Run: without `hydrological_annual` "Groundwater Stress" is gone from the list. *Tried to refute.* The drought sheet of the watershed report is in [#924](https://github.com/fplaunchpad/core-stack-backend/issues/924), and that is another function.
 
-For 5 to 8 the titles and texts of 604 issues were searched on 30 December 2026. None names them, and nothing was reported.
+For 5 to 8 the titles and texts of 604 issues were searched on 30 December 2026, and none named them. Reported on the same day: 5 as [#1037](https://github.com/fplaunchpad/core-stack-backend/issues/1037) and 8 as [#1038](https://github.com/fplaunchpad/core-stack-backend/issues/1038). 6 and 7 are not reported.
 
 ## Known, and seen again
 
