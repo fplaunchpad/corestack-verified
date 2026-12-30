@@ -44,7 +44,7 @@ finish() {
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code In_texts:village_texts/cell_spec In_texts:village_texts/words_spec shape_chains/areas_spec shape_chains/handed shape_chains/villages_spec In_chains:shape_chains/asked_form In_chains:shape_chains/reading In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_shapes:shapes/text_order In_shapes:shapes/meet_spec In_shapes:shapes/census_spec In_shapes:shapes/question_spec In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws In_shapes:shapes/good_laws In_shapes:shapes/frame_laws In_shapes:shapes/area_laws In_shapes:shapes/quick_area In_shapes:shapes/quick_meet In_shapes:shapes/quick_near In_shapes:shapes/quick_pixels works_spec body_spec asked_form reading question_spec tally works_code body_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws In_texts:village_texts/rule_spec In_texts:village_texts/question_spec In_texts:village_texts/sort In_texts:village_texts/plain In_texts:village_texts/plain_texts In_texts:village_texts/plain_answers In_texts:village_texts/place_laws In_texts:village_texts/calendar_laws In_texts:village_texts/name_laws In_texts:village_texts/stamp_laws watershed_texts/plain shape_chains/land_plain shape_chains/land_laws shape_chains/villages_plain shape_chains/areas_plain shape_chains/areas_laws shape_chains/centre_laws shape_chains/villages_laws In_shapes:shapes/plain In_shapes:shapes/plain_maps In_shapes:shapes/plain_laws In_shapes:shapes/maps_laws works_plain works_laws body_plain body_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws In_villages:library/values In_villages:library/fill In_villages:library/rounding In_villages:library/shares In_villages:library/by_key In_villages:villages/keyed In_villages:villages/tables In_villages:villages/figures step_laws sum_laws answer_plain answer_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray vox/vox_real zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec near/number_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec In_zones:zones/zone_spec In_zones:zones/outline_spec In_zones:zones/zone In_places:outline/outline_spec In_places:places/bytes_spec In_places:places/form_spec In_places:places/shape_spec In_places:places/region_spec In_places:places/site_spec In_places:places/shape_laws In_places:places/shape_code In_places:places/region_laws In_places:places/region_code In_places:places/name_spec In_places:places/refusal_spec In_places:places/seen_code In_places:places/site_code In_texts:village_texts/cell_spec In_texts:village_texts/words_spec In_texts:village_texts/rule_spec In_texts:village_texts/sort In_texts:village_texts/rank_laws In_texts:village_texts/tree shape_chains/areas_spec shape_chains/quick_area shape_chains/handed shape_chains/villages_spec In_chains:shape_chains/asked_form In_chains:shape_chains/reading In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec In_shapes:shapes/map_spec In_shapes:shapes/text_order In_shapes:shapes/meet_spec In_shapes:shapes/census_spec In_shapes:shapes/question_spec In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws In_shapes:shapes/good_laws In_shapes:shapes/frame_laws In_shapes:shapes/area_laws In_shapes:shapes/quick_area In_shapes:shapes/quick_meet In_shapes:shapes/quick_near In_shapes:shapes/quick_pixels In_streams:recharge/fraction_spec In_streams:recharge/region_spec In_streams:recharge/stream_spec In_streams:recharge/region_laws In_streams:recharge/real_laws In_streams:recharge/share_laws works_spec body_spec rivers_spec asked_form reading question_spec tally works_code body_code share_code rivers_code index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program In_places:places/shapes_plain In_places:places/site_plain In_places:places/plain_shapes In_places:places/plain_regions In_places:places/site_laws In_texts:village_texts/question_spec In_texts:village_texts/plain In_texts:village_texts/plain_texts In_texts:village_texts/plain_answers In_texts:village_texts/place_laws In_texts:village_texts/calendar_laws In_texts:village_texts/name_laws In_texts:village_texts/stamp_laws watershed_texts/plain shape_chains/land_plain shape_chains/land_laws shape_chains/villages_plain shape_chains/areas_plain shape_chains/areas_laws shape_chains/below_laws shape_chains/centre_laws shape_chains/villages_laws In_shapes:shapes/plain In_shapes:shapes/plain_maps In_shapes:shapes/plain_laws In_shapes:shapes/maps_laws In_streams:recharge/raster_spec In_streams:recharge/raster_plain In_streams:recharge/stream_plain In_streams:recharge/raster_laws In_streams:recharge/stream_laws works_plain works_laws body_plain body_laws rivers_plain rivers_laws rule_plain rule_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws In_villages:library/values In_villages:library/fill In_villages:library/rounding In_villages:library/shares In_villages:library/by_key In_villages:villages/keyed In_villages:villages/tables In_villages:villages/figures step_laws sum_laws answer_plain answer_laws margin_laws"
 [ "$(tr '\n' ' ' < shape_chains_2/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
 # The name under which a line of order.txt is compiled, and its file.
@@ -55,15 +55,15 @@ groups=$(echo $files | tr ' ' '\n' | sed -n 's/^\(In_[a-z_]*\):.*/\1/p' | sort -
 # here, and are held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-0163b98d6c51f6cf54f726bd098ba76739ae64d3654749621cef2feec4984405 shape_chains_2/marks.py
-4d47d9f8a2f6e02af16ebf9f30f2853d30c3db3024e37d8ba1edeb04b9aed31a shape_chains_2/model.py
-ebadff7b0d7a6d0f3b7f1e52d960d2eb9a07660d7dbe2f2c9d808d366b510d4e shape_chains_2/examples.py
-1464065bd341c3964195e0c64542552d81fe10bbbef5dd3905ce726ea69f4b74 shape_chains_2/effects.py
-82e60788d4a5de5dfeebf1bd39cb064c01dec2a7d3548538608ea7a41dd7e228 shape_chains_2/runner_test.py
-89078e105cbe299bd9986dbacc775aaae7945729dc3cd89897fed7a572275131 shape_chains_2/long_lines.py
-1881661b7432944dc4f5e1aac2fc01756cdf4cda857c4658fa5daaa5a965b2fc shape_chains_2/breaks.py
-a7e440e98f26449adeed1b1575b6e91c2e84432cd1f6245b555d2f3d8fead63f shape_chains_2/glue.py
-cdc19b7aa8c865c959c31734d28572daa16905c698969fd88c0fe34af8a1e70e shape_chains_2/glue.txt
+2a686870600b3143d18ec1feaab75f4ecac30be4864cd752802768695b1de98c shape_chains_2/marks.py
+3d916a10d002b286ba1d9e42c44fb2f8e53ff60d0cb85619bae3660c55104bcc shape_chains_2/model.py
+f48028481beb0a6e8b88146efd894e28f970a823a0195c871366efed49ae88bf shape_chains_2/examples.py
+5d274a71f824e449fa5495aef7f39dc303fcc89f80cba9542756f544fcfcf8fb shape_chains_2/effects.py
+0070ae4bcbae874bf3f5f859ccbd0a8c147a701d796b6686d49be2d61086a4a4 shape_chains_2/runner_test.py
+aed12023b16db6a6a259298578365d3331e5a5d35dc0e0b2acf403d7367a6f52 shape_chains_2/long_lines.py
+15b6cf4deeee9364ff1cb8b1377bfbc7761f232541aaa1c60a5c9647370f492f shape_chains_2/breaks.py
+f863643f3feb2ac1d6073ee93e22a4025cef5a7ae6b4424b0a246f5d08a08f38 shape_chains_2/glue.py
+09f82b1b2d7890395ccee5da2c11ae640e53b8e08c0bbfbe279a379a4987ed34 shape_chains_2/glue.txt
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -116,15 +116,28 @@ a451625451bb1bddf51aed35ee4474a0cdddac63dd3a3f0e240dae8bbe9b8c56 places/site_cod
 19a946c1558943acad952dd84aaeb0a332dce740c4d34497d06caf7008d7732c places/site_laws.ml
 ad195d04ac5dc602f6333acfd4888a173ef66e289dcdf7b26368a58a85da94ed places/site_plain.ml
 c9cbea0e96ca26531d9dfdd665698f8e1c6ee3c11dda67b9f12cb0090d6f43c1 places/site_spec.ml
+fa0220572da3ad15b8c460f9ab03edf25c33867768aff480a0667c660fc781e3 recharge/fraction_spec.ml
+56f934fc0e44512f3ae186f49f6bbb2c4e2488f077edb8efcc213a977c1049a7 recharge/raster_laws.ml
+b980614a82748e8ce7af78e6fa028402500d8847001db0db6d96fa78dd265e9c recharge/raster_plain.ml
+6d8cfffadaa08851e692f9fd724a19e02a00ee6dda116c07370f252e986b42f4 recharge/raster_spec.ml
+5069fa3fc49b189ae58e44fa628313934672995d6a2b41094e998c19a39b2903 recharge/real_laws.ml
+657545974605f216e37f35ff2cc48714f18bc141c20c8f146f9ce8144dd3be32 recharge/region_laws.ml
+f0f7eede9fcfaf8197e27929e468f9d7241935600bbfef6072458681189dda59 recharge/region_spec.ml
+ef465e72f79611f450bf2827cca6477d3a3859ddcef8e4bc09bb2caa077d3042 recharge/share_laws.ml
+9aca3c090c33588d568f765c7f754dfa4d9999304f1b9453cfabedde9471967e recharge/stream_laws.ml
+2d148b3fd14c9560bcb54709a3b4aada9449ae6b2b2231cd1dcd9e449473b3d4 recharge/stream_plain.ml
+3782ee21e33c34ca2e047bd3f4cb5547e61fb537febef83c5c515aefa8710cb8 recharge/stream_spec.ml
 e51db0bd5c605b22de01b0e080977d846f8f466849986e277069349b37cab9a7 shape_chains/areas_laws.ml
 18834a65ca04bd9994d7a0d889e5e4e0dbfa7192bedee7a5e761226964b11d99 shape_chains/areas_plain.ml
 58b9910b5a8419bc23ff03be9adbd21c43caff9e5e07661fa8fc9b9e527e83f6 shape_chains/areas_spec.ml
 285e1cd9a50d310763963e2a30076ef2f652b0e6ed9ce3bbe492cc34c1cde79e shape_chains/asked_form.ml
+4d4beb5a4b5b747d2bf6338f2f2d036b87bf9c52ce412c5509ea62f219cbaf8a shape_chains/below_laws.ml
 d6452f95b1ebb22f0808510b3f861b0ad40feed48fc373a7c01b568373810b2c shape_chains/centre_laws.ml
 3a13b703614bec9bfcfcff51aefffb14a03fc3a92ce159e4a97a64aabe156311 shape_chains/handed.ml
 e37a64615f30462dd3fe239b6b4ffd51f922bb9fa6ab5a2be9f5024f29399ce0 shape_chains/land_laws.ml
 1cc2bc35b8318638b8f0b40486cab128514176fed6a18c9edf63b575e033f1eb shape_chains/land_plain.ml
 4723854834e6114ac294c08ffbdf1f8e2569660db1e72df46fbfa42af01eb0c4 shape_chains/land_spec.ml
+25022b078957fa795915472689f10779ef8076668d4940db69331a1554914f70 shape_chains/quick_area.ml
 f4e57b9b4260fd44452b5103af755fee1d2c47d913d606894e6f060f91d82fd6 shape_chains/reading.ml
 a5d2dfd6613106b021d935a9bf3aa368f9956c9ba387490b552790ae799f3a8a shape_chains/villages_laws.ml
 cfb19be47d00b35fcd5143eaf80ff0602fb0a8d433145d441d7e434f541926b3 shape_chains/villages_plain.ml
@@ -165,9 +178,11 @@ be608014619dab6473a0c6605bd2094e3feac27ce517216306028a5a475e52fe village_texts/p
 5d6bd481a40d1b313a4e6a3f9e9ec3d7460b148fa1639315d9e78ed7e4069921 village_texts/plain_answers.ml
 c3cc8676eb01b3be7afb078fd918ab078fc781c36218ba13241b1299b5c39422 village_texts/plain_texts.ml
 d71a9ad4800a6d8f5394e90522e6a3c9af2adb3c215e16e13e71289fc9f051c6 village_texts/question_spec.ml
+0f71b06542e7dc74a8bbee64a9d49f7ae29dc4257f8d8626b0b42e852cfe1ed3 village_texts/rank_laws.ml
 9d06e7e3f4ef73508d17d1f324861927a886f3529516dc6c51752bc345dd659c village_texts/rule_spec.ml
 e7fe882fcb3b71749c1a70fc6e2f880b2719b5acdd3080c4b996633a8d3a4386 village_texts/sort.ml
 4ecc5550ecce19a35fbebe4fe164dd5f8fe6c3e5555ceb6c5bc70cb9c35a536a village_texts/stamp_laws.ml
+b8372aef35ccc1f6426034adf4746a44b1fcaadc614b99961a1052e2a275b219 village_texts/tree.ml
 ba338b13b09178a2297490b549b3d8dca4864ab25dd7814a09ce4eb84376ae26 village_texts/words_spec.ml
 86a4b45cb04ab9d179c569e65bb74a5bde413b5143fa6c773542b5b211302ddc villages/figures.ml
 9e19400db8bcf041c34fc74c7422f1845ec74ac7c118b85b9cac39a192ca1482 villages/keyed.ml
@@ -193,12 +208,15 @@ END
 for m in $files; do m=${m#In_*:}; case $m in vox/*) ;; */*) case $held in *" $m.ml "*) ;; *) echo "no checksum for $m.ml"; exit 1 ;; esac ;; esac; done
 # The second program by another author is compared by against_reference.py, at the end. It may be here with the one text that was read, whose
 # checksum stands behind [reference=], and with no other.
-reference=ec0af018e5420bf18fc9536a6a1c5c173828b65be5695cc578e9bde6fcc6aec0
+reference=3d35a1fdea131e4202e1213a3557a8902f61bae131925c270ed1999ee29f90ba
 if [ -e shape_chains_2/against_reference.py ] || [ -L shape_chains_2/against_reference.py ]; then
   sum=$(shasum -a 256 shape_chains_2/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L shape_chains_2/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
-# trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files.
-arrays=$(for m in $files; do case $m in (vox/*) cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml ;; esac; done | shasum -a 256)
+# trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of ten of its files.
+# vox_real, the real numbers of the solver, has its own checksum, that of native/recharge. They are used in proofs only.
+arrays=$(for m in $files; do case $m in (vox/vox_real) ;; (vox/*) cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml ;; esac; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
+reals=$(cat $vox/verification/library/vox_real.mli $vox/verification/library/vox_real.ml | shasum -a 256)
+[ "${reals%% *}" = 3795bdb991e274edaad45ce155ca14f57ee8038ee9f508ac49db0772f7a59137 ] || { echo "the real numbers of Vox have changed: $reals"; exit 1; }
 # The folder of the build is made new: a file from another build could stand for one that is gone.
 [ ! -L build ] && [ ! -L "$out" ] || { echo "the folder of the build is a link"; exit 1; }
 rm -rf "$out"; mkdir -p "$out"
@@ -246,7 +264,11 @@ let (map_of @ total) (x0 : Bigint.t) (y0 : Bigint.t) (dx : Bigint.t) (dy : Bigin
 let (pond_of @ total) (grow : Bigint.t) (small : Bigint.t) (touched : Bigint.t) (land_ : Land_spec.outline) (order : In_shapes__Map_spec.map) (catchment : In_shapes__Map_spec.map) : Body_spec.pond = { Body_spec.grow; small_ = small; touched; land_; order; catchment }
 let (question_of @ total) (s : Works_spec.jobs) : Asked_form.question = Asked_form.Works s
 let (question_of_a_body @ total) (p : Body_spec.pond) : Asked_form.question = Asked_form.Body p
-let (question_is @ total) (q : Asked_form.question) : {u : unit | match q with Asked_form.Works s -> q === Asked_form.Works s | Asked_form.Body p -> q === Asked_form.Body p} = ()
+let (line_of @ total) (name : In_texts__Cell_spec.bag) (ways : Area_spec.corner list list) : Rivers_spec.line = { Rivers_spec.name; ways }
+let (lake_of @ total) (called : In_texts__Cell_spec.bag) (shore : Area_spec.corner list list list) : Rivers_spec.lake = { Rivers_spec.called; shore }
+let (basin_of @ total) (rim : Area_spec.corner list list list) (lines : Rivers_spec.line list) (lakes : Rivers_spec.lake list) : Rivers_spec.basin = { Rivers_spec.rim; lines; lakes }
+let (question_of_rivers @ total) (b : Rivers_spec.basin) : Asked_form.question = Asked_form.Rivers b
+let (question_is @ total) (q : Asked_form.question) : {u : unit | match q with Asked_form.Works s -> q === Asked_form.Works s | Asked_form.Body p -> q === Asked_form.Body p | Asked_form.Rivers b -> q === Asked_form.Rivers b} = ()
 (* How many things a list has. *)
 let (amount_is @ total) : ('a : immutable_data). (l : 'a list) @ immutable total -> {u : unit | In_shapes__Plain.amount l === (match l with [] -> 0Z | _ :: r -> Bigint.( + ) (In_shapes__Plain.amount r) 1Z)} = fun l -> In_shapes__Plain.amount_def l
 let (many_is @ total) : ('a : immutable_data). (l : 'a list) @ immutable total -> {u : unit | Land_spec.many l === (match l with [] -> 0Z | _ :: r -> Bigint.( + ) 1Z (Land_spec.many r))} = fun l -> Land_spec.many_def l
@@ -327,6 +349,45 @@ let (totals_and_counted @ total) (q : {q : Works_spec.jobs | Asked_form.are_text
 let (order_of_works_is_free @ total) (q : {q : Works_spec.jobs | Asked_form.are_texts q.Works_spec.works}) (i : Bigint.t) :
     {u : unit | Question_spec.reply (Asked_form.asked (Asked_form.Works (Answer_plain.with_works q (Answer_plain.swapped i q.Works_spec.works)))) === Question_spec.reply (Asked_form.asked (Asked_form.Works q))} =
   Answer_laws.free_in_all q i
+(* What section 6 takes of an edge from [p] to [q]. Its length is the whole number d of thousandths of a mm for which (2 d - 1) squared is at most 4 times the exact square, and
+   (2 d + 1) squared more. *)
+let (length_of_an_edge @ total) (kx : Bigint.t) (ky : Bigint.t) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) :
+    {u : unit | In_streams__Stream_laws.is_length (In_streams__Stream_laws.square kx ky p q) (In_streams__Stream_spec.length_of kx ky p q)} = In_streams__Stream_laws.length_is kx ky p q
+(* Its share is what the pieces that are in have together, for this way to cut the edge from its start to its end; at each place strictly between two cuts that is a fraction of the way,
+   a piece says that it is in the outline just when that place is; and every way to cut that says so gives the same share. *)
+let (share_of_an_edge @ total) (o : Land_spec.outline) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) :
+    {u : unit | let e = In_streams__Region_spec.edges_of (Rivers_spec.land_region o) in let l = In_streams__Share_laws.cutting e p q in
+      In_streams__Share_laws.is_cutting l && In_streams__Share_laws.total l (In_streams__Real_laws.real 0Z) === In_streams__Real_laws.value (In_streams__Stream_spec.share e p q)} =
+  ghost_ (In_streams__Share_laws.share_pieces (In_streams__Region_spec.edges_of (Rivers_spec.land_region o)) p q)
+let (each_piece_is_right @ total) (o : Land_spec.outline) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) (s : {s : In_streams__Fraction_spec.fraction | In_streams__Share_laws.is_inner (In_streams__Share_laws.zero ()) s (In_streams__Share_laws.one ())}) :
+    {u : unit | let r = Rivers_spec.land_region o in In_streams__Share_laws.agrees (In_streams__Share_laws.said_at (In_streams__Share_laws.cutting (In_streams__Region_spec.edges_of r) p q) s) (In_streams__Raster_plain.has r (In_streams__Stream_spec.at_share p q s))} =
+  ghost_ (let r = Rivers_spec.land_region o in In_streams__Share_laws.share_says r p q s; In_streams__Raster_laws.has_is r (In_streams__Stream_spec.at_share p q s))
+let (no_other_share @ total) (o : Land_spec.outline) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) (l : {l : In_streams__Share_laws.piece list | In_streams__Share_laws.is_cutting l})
+    (right : ((s : {s : In_streams__Fraction_spec.fraction | In_streams__Share_laws.is_inner (In_streams__Share_laws.zero ()) s (In_streams__Share_laws.one ())}) ->
+      {u : unit | In_streams__Share_laws.agrees (In_streams__Share_laws.said_at l s) (In_streams__Raster_plain.has (Rivers_spec.land_region o) (In_streams__Stream_spec.at_share p q s))} @ ghost) @ total) :
+    {u : unit | In_streams__Share_laws.total l (In_streams__Real_laws.real 0Z) === In_streams__Real_laws.value (In_streams__Stream_spec.share (In_streams__Region_spec.edges_of (Rivers_spec.land_region o)) p q)} @ ghost =
+  ghost_ (let r = Rivers_spec.land_region o in In_streams__Share_laws.share_only r p q l (fun s -> right s; In_streams__Raster_laws.has_is r (In_streams__Stream_spec.at_share p q s)))
+(* A fraction as a real number: with its denominator it gives its numerator. *)
+let (value_of_a_fraction @ total) (f : In_streams__Fraction_spec.fraction) : {u : unit | let d : Bigint.t = f.In_streams__Fraction_spec.d in Vox_real.mul (In_streams__Real_laws.value f) (In_streams__Real_laws.real d) === In_streams__Real_laws.real f.In_streams__Fraction_spec.n} =
+  ghost_ (In_streams__Real_laws.value_is f)
+(* The place that is a fraction of the way from [p] to [q], over the denominator of the fraction, and a whole number as a fraction. *)
+let (place_on_an_edge @ total) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) (s : In_streams__Fraction_spec.fraction) :
+    {u : unit | let z = In_streams__Stream_spec.at_share p q s in let d : Bigint.t = s.In_streams__Fraction_spec.d in let n = s.In_streams__Fraction_spec.n in let size : Bigint.t = z.In_streams__Region_spec.size in let ( + ) = Bigint.( + ) in let ( - ) = Bigint.( - ) in let ( * ) = Bigint.( * ) in
+      z.In_streams__Region_spec.sx = p.In_streams__Region_spec.x * d + n * (q.In_streams__Region_spec.x - p.In_streams__Region_spec.x) && z.In_streams__Region_spec.sy = p.In_streams__Region_spec.y * d + n * (q.In_streams__Region_spec.y - p.In_streams__Region_spec.y) && size = d} =
+  In_streams__Stream_spec.at_share_def p q s; In_streams__Stream_spec.way_def p q
+let (whole_as_a_fraction @ total) (n : Bigint.t) : {u : unit | let f = In_streams__Fraction_spec.whole n in let d : Bigint.t = f.In_streams__Fraction_spec.d in f.In_streams__Fraction_spec.n = n && d = 1Z} = In_streams__Fraction_spec.whole_def n
+(* Laws of the answers of section 5. The values behind the 0 are, from 0 on: 0 to 2 and 3 to 5 the largest value, the pixels and those with a value of each map, 6 the area, 7 the margin, 8 and 9 the
+   centre, 10 and 11 the millimetres in a degree. The margin that is given out is `grow` when the exact area is below `small`, and else 0. *)
+let (margin_is_grow_below_small @ total) (p : Body_spec.pond) :
+    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Body p)) with
+      | Some z :: a -> z <> 0Z || (let f = Body_spec.field p.Body_spec.land_ in match Answer_plain.value_at 7Z a, Answer_plain.value_at 10Z a, Answer_plain.value_at 11Z a with
+        | Some g, Some kx, Some ky -> g = (if Bigint.( < ) (Bigint.mul (Bigint.mul kx ky) f.In_shapes__Cell_spec.n) (Bigint.mul p.Body_spec.small_ (Bigint.mul 100_000_000_000_000_000_000_000_000_000_000Z f.In_shapes__Cell_spec.d)) then p.Body_spec.grow else 0Z)
+        | _ -> false) | _ -> false} = Margin_laws.margin_said p
+(* With [k] more in each known order and [j] more in each known catchment the largest values are [k] and [j] more, or missing as before, and nothing else in the answer changes. So no
+   value stands for "missing", and none is too large or too small to count. *)
+let (values_only_move @ total) (k : Bigint.t) (j : Bigint.t) (p : Body_spec.pond) :
+    {u : unit | match Question_spec.reply (Asked_form.asked (Asked_form.Body p)), Question_spec.reply (Asked_form.asked (Asked_form.Body (Margin_laws.with_more k j p))) with
+      | Some x :: a, Some y :: b -> x <> 0Z || y <> 0Z || (match a with best :: n :: v :: best' :: l -> b === Margin_laws.more k best :: n :: v :: Margin_laws.more j best' :: l | _ -> false) | _ -> false} = Margin_laws.moved_said k j p
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals, the months and the names of the kinds are here.
 # So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format, handed.ml and the words of the
@@ -336,8 +397,9 @@ open Bigint
 let (rule_plain_refused_as @ total) (argument : bool) (size : bool) (range : bool) (centre : bool) : {ok : unit | Rule_plain.refused_as argument size range centre === (if argument then 11Z else if size then 12Z else if range then 13Z else if centre then 14Z else 0Z)} = Rule_plain.refused_as_def argument size range centre
 let (rule_plain_why_refused @ total) (q : Asked_form.question) : {ok : unit | Rule_plain.why_refused q === (match q with
   | Asked_form.Works s -> Rule_plain.refused_as (Works_plain.bad_words s) (Works_plain.too_much s) (Works_plain.out_of_range s) false
-  | Asked_form.Body p -> Rule_plain.refused_as (Body_plain.body_words_bad p) (Body_plain.body_too_much p) (Body_plain.body_out_of_range p) (Body_plain.no_centre p))} = Rule_plain.why_refused_def q
-let (rule_plain_figures_right @ total) (q : Asked_form.question) (a : t option list) : {ok : unit | Rule_plain.figures_right q a === (match q with Asked_form.Works s -> Works_plain.works_told s a | Asked_form.Body p -> Body_plain.body_told p a)} = Rule_plain.figures_right_def q a
+  | Asked_form.Body p -> Rule_plain.refused_as (Body_plain.body_words_bad p) (Body_plain.body_too_much p) (Body_plain.body_out_of_range p) (Body_plain.no_centre p)
+  | Asked_form.Rivers b -> Rule_plain.refused_as false (Rivers_plain.basin_too_much b) (Rivers_plain.basin_out_of_range b) (Rivers_plain.without_scales b))} = Rule_plain.why_refused_def q
+let (rule_plain_figures_right @ total) (q : Asked_form.question) (a : t option list) : {ok : unit | Rule_plain.figures_right q a === (match q with Asked_form.Works s -> Works_plain.works_told s a | Asked_form.Body p -> Body_plain.body_told p a | Asked_form.Rivers b -> Rivers_plain.basin_told b a)} = Rule_plain.figures_right_def q a
 let (rule_plain_right_for @ total) (q : Asked_form.question) (a : t option list) : {ok : unit | Rule_plain.right_for q a === (let why = Rule_plain.why_refused q in
   if 0Z < why then Plain.alone a why else match a with [] -> false | z :: a -> (match z with None -> false | Some z -> z = 0Z) && Rule_plain.figures_right q a)} = Rule_plain.right_for_def q a
 let (rule_plain_right @ total) (l : Word_spec.word list) (a : t option list) : {ok : unit | Rule_plain.right l a === (match Reading.question_in l with Asked_form.Nothing -> Plain.alone a 2Z | Asked_form.Question q -> Rule_plain.right_for q a)} = Rule_plain.right_def l a
@@ -441,18 +503,86 @@ let (answer_plain_with_areas @ total) (q : Works_spec.jobs) (l : Land_spec.shed 
 let (answer_plain_with_line @ total) (i : t) (h : Land_spec.shed) (l : Land_spec.shed list) : {ok : unit | Answer_plain.with_line i h l === (if i <= 0Z then h :: l else match l with [] -> [ h ] | g :: r -> g :: Answer_plain.with_line (i - 1Z) h r)} = Answer_plain.with_line_def i h l
 let (answer_plain_swapped @ total) (i : t) (m : Works_spec.work list) : {ok : unit | Answer_plain.swapped i m === (match m with [] -> [] | a :: r -> if i <= 0Z then (match r with [] -> m | b :: s -> b :: a :: s) else a :: Answer_plain.swapped (i - 1Z) r)} = Answer_plain.swapped_def i m
 let (answer_plain_sum_of @ total) (a : t option) (b : t option) : {ok : unit | Answer_plain.sum_of a b === (match a, b with Some a, Some b -> Some (a + b) | _ -> None)} = Answer_plain.sum_of_def a b
-let (asked_form_is_said @ total) (q : Asked_form.question) : {ok : unit | Asked_form.is_said q === (match q with Asked_form.Works s -> Asked_form.are_texts s.Works_spec.works | Asked_form.Body _ -> true)} = Asked_form.is_said_def q
+let (rivers_plain_signs_onto @ total) (l : t list) (rest : t option list) : {ok : unit | Rivers_plain.signs_onto l rest === (match l with [] -> rest | c :: r -> Some c :: Rivers_plain.signs_onto r rest)} = Rivers_plain.signs_onto_def l rest
+let (rivers_plain_text_onto @ total) (b : In_texts__Cell_spec.bag) (rest : t option list) : {ok : unit | Rivers_plain.text_onto b rest === (match b with In_texts__Cell_spec.Blank -> Some (-1_000_000_000_000Z) :: rest | In_texts__Cell_spec.Full l -> Some (Land_spec.many l) :: Rivers_plain.signs_onto l rest)} = Rivers_plain.text_onto_def b rest
+let (rivers_plain_compared @ total) (a : In_texts__Cell_spec.bag) (b : In_texts__Cell_spec.bag) : {ok : unit | Rivers_plain.compared a b === (let l = Rivers_plain.text_onto a (Rivers_plain.text_onto b []) in In_texts__Plain_texts.names_compared l 0Z (In_texts__Plain.behind_bag l 0Z))} = Rivers_plain.compared_def a b
+let (rivers_plain_none @ total) (u : unit) : {ok : unit | Rivers_plain.none () === ({ Rivers_plain.up = 0Z; Rivers_plain.down = 1Z })} = Rivers_plain.none_def ()
+let (rivers_plain_together @ total) (f : Rivers_plain.exact) (g : Rivers_plain.exact) : {ok : unit | Rivers_plain.together f g === ({ Rivers_plain.up = f.Rivers_plain.up * g.Rivers_plain.down + g.Rivers_plain.up * f.Rivers_plain.down; Rivers_plain.down = f.Rivers_plain.down * g.Rivers_plain.down })} = Rivers_plain.together_def f g
+let (rivers_plain_point_of @ total) (c : Area_spec.corner) : {ok : unit | Rivers_plain.point_of c === ({ In_streams__Region_spec.x = c.Area_spec.x; y = c.Area_spec.y })} = Rivers_plain.point_of_def c
+let (rivers_plain_edge_length @ total) (o : Land_spec.outline) (kx : t) (ky : t) (a : Area_spec.corner) (b : Area_spec.corner) : {ok : unit | Rivers_plain.edge_length o kx ky a b === (let s = In_streams__Stream_spec.share (In_streams__Region_spec.edges_of (Rivers_spec.land_region o)) (Rivers_plain.point_of a) (Rivers_plain.point_of b) in
+  { Rivers_plain.up = In_streams__Stream_spec.length_of kx ky (Rivers_plain.point_of a) (Rivers_plain.point_of b) * s.In_streams__Fraction_spec.n; Rivers_plain.down = s.In_streams__Fraction_spec.d })} = Rivers_plain.edge_length_def o kx ky a b
+let (rivers_plain_way_length @ total) (o : Land_spec.outline) (kx : t) (ky : t) (r : Land_spec.ring) : {ok : unit | Rivers_plain.way_length o kx ky r === (match r with [] -> Rivers_plain.none () | a :: s -> Rivers_plain.together (Rivers_plain.way_length o kx ky s) (match s with [] -> Rivers_plain.none () | b :: _ -> Rivers_plain.edge_length o kx ky a b))} = Rivers_plain.way_length_def o kx ky r
+let (rivers_plain_ways_length @ total) (o : Land_spec.outline) (kx : t) (ky : t) (p : Land_spec.ring list) : {ok : unit | Rivers_plain.ways_length o kx ky p === (match p with [] -> Rivers_plain.none () | r :: s -> Rivers_plain.together (Rivers_plain.ways_length o kx ky s) (Rivers_plain.way_length o kx ky r))} = Rivers_plain.ways_length_def o kx ky p
+let (rivers_plain_named_length @ total) (o : Land_spec.outline) (kx : t) (ky : t) (name : In_texts__Cell_spec.bag) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.named_length o kx ky name l === (match l with [] -> Rivers_plain.none () | x :: r -> if Rivers_plain.compared x.Rivers_spec.name name = 0Z then Rivers_plain.together (Rivers_plain.named_length o kx ky name r) (Rivers_plain.ways_length o kx ky x.Rivers_spec.ways) else Rivers_plain.named_length o kx ky name r)} = Rivers_plain.named_length_def o kx ky name l
+let (rivers_plain_line_at @ total) (i : t) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.line_at i l === (match l with [] -> None | x :: r -> if i = 1Z then Some x else Rivers_plain.line_at (i - 1Z) r)} = Rivers_plain.line_at_def i l
+let (rivers_plain_first_named @ total) (name : In_texts__Cell_spec.bag) (i : t) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.first_named name i l === (match l with [] -> 0Z | x :: r -> if Rivers_plain.compared x.Rivers_spec.name name = 0Z then i else Rivers_plain.first_named name (i + 1Z) r)} = Rivers_plain.first_named_def name i l
+let (rivers_plain_rivers_told @ total) (q : Rivers_spec.basin) (kx : t) (ky : t) (c : t) (before : Rivers_spec.line option) (a : t option list) : {ok : unit | Rivers_plain.rivers_told q kx ky c before a === (if c <= 0Z then true
+  else
+  match a with
+  | Some i :: Some v :: a ->
+  (match Rivers_plain.line_at i q.Rivers_spec.lines with
+  | None -> false
+  | Some x ->
+  i = Rivers_plain.first_named x.Rivers_spec.name 1Z q.Rivers_spec.lines && (match before with None -> true | Some w -> Rivers_plain.compared w.Rivers_spec.name x.Rivers_spec.name < 0Z)
+  && (let f = Rivers_plain.named_length q.Rivers_spec.rim kx ky x.Rivers_spec.name q.Rivers_spec.lines in Plain.is_nearest f.Rivers_plain.up (f.Rivers_plain.down * 1_000Z) v) && Rivers_plain.rivers_told q kx ky (c - 1Z) (Some x) a)
+  | _ -> false)} = Rivers_plain.rivers_told_def q kx ky c before a
+let (rivers_plain_has_river @ total) (q : Rivers_spec.basin) (c : t) (a : t option list) (name : In_texts__Cell_spec.bag) : {ok : unit | Rivers_plain.has_river q c a name === (if c <= 0Z then false else match a with Some i :: _ :: a -> (match Rivers_plain.line_at i q.Rivers_spec.lines with None -> false | Some x -> Rivers_plain.compared x.Rivers_spec.name name = 0Z) || Rivers_plain.has_river q (c - 1Z) a name | _ -> false)} = Rivers_plain.has_river_def q c a name
+let (rivers_plain_all_have_rivers @ total) (q : Rivers_spec.basin) (c : t) (a : t option list) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.all_have_rivers q c a l === (match l with [] -> true | x :: r -> Rivers_plain.all_have_rivers q c a r && Rivers_plain.has_river q c a x.Rivers_spec.name)} = Rivers_plain.all_have_rivers_def q c a l
+let (rivers_plain_lakes_told @ total) (o : Land_spec.outline) (l : Rivers_spec.lake list) (a : t option list) : {ok : unit | Rivers_plain.lakes_told o l a === (match l with
+  | [] -> true
+  | x :: r -> (match a with Some v :: a -> (let f = Area_spec.shared Area_spec.Steps (Areas_plain.hundredth ()) x.Rivers_spec.shore o in Plain.is_nearest f.Area_spec.n f.Area_spec.d v) && Rivers_plain.lakes_told o r a | _ -> false))} = Rivers_plain.lakes_told_def o l a
+let (rivers_plain_from_place @ total) (n : t) (a : t option list) : {ok : unit | Rivers_plain.from_place n a === (if n <= 0Z then a else match a with [] -> [] | _ :: r -> Rivers_plain.from_place (n - 1Z) r)} = Rivers_plain.from_place_def n a
+let (rivers_plain_lines_in @ total) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.lines_in l === (match l with [] -> 0Z | _ :: r -> Rivers_plain.lines_in r + 1Z)} = Rivers_plain.lines_in_def l
+let (rivers_plain_lakes_in @ total) (l : Rivers_spec.lake list) : {ok : unit | Rivers_plain.lakes_in l === (match l with [] -> 0Z | _ :: r -> Rivers_plain.lakes_in r + 1Z)} = Rivers_plain.lakes_in_def l
+let (rivers_plain_basin_told @ total) (q : Rivers_spec.basin) (a : t option list) : {ok : unit | Rivers_plain.basin_told q a === (match a with
+  | Some c :: a ->
+  0Z <= c
+  && (let o = Handed.land_of q.Rivers_spec.rim in
+  match Rivers_plain.from_place (2Z * c + Rivers_plain.lakes_in q.Rivers_spec.lakes) a with
+  | east :: north :: Some kx :: Some ky :: [] ->
+  Villages_plain.near_to o 1Z east && Villages_plain.near_to o 2Z north && Body_plain.are_scales (Body_plain.middle o 2Z) (Some kx) (Some ky)
+  && Rivers_plain.rivers_told q kx ky c None a && Rivers_plain.all_have_rivers q c a q.Rivers_spec.lines && Rivers_plain.lakes_told q.Rivers_spec.rim q.Rivers_spec.lakes (Rivers_plain.from_place (2Z * c) a)
+  | _ -> false)
+  | _ -> false)} = Rivers_plain.basin_told_def q a
+let (rivers_plain_name_long @ total) (b : In_texts__Cell_spec.bag) : {ok : unit | Rivers_plain.name_long b === (match b with In_texts__Cell_spec.Blank -> false | In_texts__Cell_spec.Full s -> 1_000Z < Land_spec.many s)} = Rivers_plain.name_long_def b
+let (rivers_plain_things_of_ways @ total) (p : Land_spec.ring list) : {ok : unit | Rivers_plain.things_of_ways p === (match p with [] -> 0Z | r :: s -> Rivers_plain.things_of_ways s + 1Z + Land_plain.corners_of r)} = Rivers_plain.things_of_ways_def p
+let (rivers_plain_things_of_lines @ total) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.things_of_lines l === (match l with [] -> 0Z | x :: r -> Rivers_plain.things_of_lines r + Rivers_plain.things_of_ways x.Rivers_spec.ways)} = Rivers_plain.things_of_lines_def l
+let (rivers_plain_things_of_lakes @ total) (l : Rivers_spec.lake list) : {ok : unit | Rivers_plain.things_of_lakes l === (match l with [] -> 0Z | x :: r -> Rivers_plain.things_of_lakes r + Land_plain.things_of x.Rivers_spec.shore)} = Rivers_plain.things_of_lakes_def l
+let (rivers_plain_some_line_long @ total) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.some_line_long l === (match l with [] -> false | x :: r -> Rivers_plain.some_line_long r || Rivers_plain.name_long x.Rivers_spec.name)} = Rivers_plain.some_line_long_def l
+let (rivers_plain_some_lake_long @ total) (l : Rivers_spec.lake list) : {ok : unit | Rivers_plain.some_lake_long l === (match l with [] -> false | x :: r -> Rivers_plain.some_lake_long r || Rivers_plain.name_long x.Rivers_spec.called)} = Rivers_plain.some_lake_long_def l
+let (rivers_plain_basin_too_much @ total) (q : Rivers_spec.basin) : {ok : unit | Rivers_plain.basin_too_much q === (1_000_000Z < Rivers_plain.lines_in q.Rivers_spec.lines || 1_000_000Z < Rivers_plain.lakes_in q.Rivers_spec.lakes || 100_000_000Z < Land_plain.things_of q.Rivers_spec.rim + Rivers_plain.things_of_lines q.Rivers_spec.lines + Rivers_plain.things_of_lakes q.Rivers_spec.lakes || Rivers_plain.some_line_long q.Rivers_spec.lines || Rivers_plain.some_lake_long q.Rivers_spec.lakes)} = Rivers_plain.basin_too_much_def q
+let (rivers_plain_some_line_far @ total) (l : Rivers_spec.line list) : {ok : unit | Rivers_plain.some_line_far l === (match l with [] -> false | x :: r -> Rivers_plain.some_line_far r || Land_plain.part_far x.Rivers_spec.ways)} = Rivers_plain.some_line_far_def l
+let (rivers_plain_some_lake_far @ total) (l : Rivers_spec.lake list) : {ok : unit | Rivers_plain.some_lake_far l === (match l with [] -> false | x :: r -> Rivers_plain.some_lake_far r || Land_plain.some_far x.Rivers_spec.shore)} = Rivers_plain.some_lake_far_def l
+let (rivers_plain_basin_out_of_range @ total) (q : Rivers_spec.basin) : {ok : unit | Rivers_plain.basin_out_of_range q === (Land_plain.some_far q.Rivers_spec.rim || Rivers_plain.some_line_far q.Rivers_spec.lines || Rivers_plain.some_lake_far q.Rivers_spec.lakes)} = Rivers_plain.basin_out_of_range_def q
+let (rivers_plain_without_scales @ total) (q : Rivers_spec.basin) : {ok : unit | Rivers_plain.without_scales q === (not (Body_plain.has_scales (Handed.land_of q.Rivers_spec.rim)))} = Rivers_plain.without_scales_def q
+let (asked_form_is_said @ total) (q : Asked_form.question) : {ok : unit | Asked_form.is_said q === (match q with Asked_form.Works s -> Asked_form.are_texts s.Works_spec.works | Asked_form.Body _ -> true | Asked_form.Rivers b -> Asked_form.are_named b.Rivers_spec.lines && Asked_form.are_called b.Rivers_spec.lakes)} = Asked_form.is_said_def q
 let (asked_form_asked @ total) (q : Asked_form.question) : {ok : unit | Asked_form.asked q === (match q with
   | Asked_form.Works s ->
   Word_spec.Word (Some 4Z) :: Word_spec.Word (Some s.Works_spec.from) :: Word_spec.Word (Some s.Works_spec.upto) :: Word_spec.Word (Some s.Works_spec.unknown) :: Word_spec.Word (Some s.Works_spec.shared) :: Word_spec.Word (Some s.Works_spec.enough) ::
   Word_spec.Word (Some (Land_spec.many s.Works_spec.areas)) :: In_chains__Asked_form.put_sheds s.Works_spec.areas (Word_spec.Word (Some (Land_spec.many s.Works_spec.works)) :: Asked_form.put_works s.Works_spec.works [])
-  | Asked_form.Body p -> Word_spec.Word (Some 5Z) :: Word_spec.Word (Some p.Body_spec.grow) :: Word_spec.Word (Some p.Body_spec.small_) :: Word_spec.Word (Some p.Body_spec.touched) :: Land_spec.put_outline p.Body_spec.land_ (Asked_form.put_map p.Body_spec.order (Asked_form.put_map p.Body_spec.catchment [])))} = Asked_form.asked_def q
+  | Asked_form.Body p -> Word_spec.Word (Some 5Z) :: Word_spec.Word (Some p.Body_spec.grow) :: Word_spec.Word (Some p.Body_spec.small_) :: Word_spec.Word (Some p.Body_spec.touched) :: Land_spec.put_outline p.Body_spec.land_ (Asked_form.put_map p.Body_spec.order (Asked_form.put_map p.Body_spec.catchment []))
+  | Asked_form.Rivers b -> Word_spec.Word (Some 6Z) :: Land_spec.put_outline b.Rivers_spec.rim (Word_spec.Word (Some (Land_spec.many b.Rivers_spec.lines)) :: Asked_form.put_lines b.Rivers_spec.lines (Word_spec.Word (Some (Land_spec.many b.Rivers_spec.lakes)) :: Asked_form.put_lakes b.Rivers_spec.lakes [])))} = Asked_form.asked_def q
 let (land_plain_is_far @ total) (c : Area_spec.corner) : {ok : unit | Land_plain.is_far c === (let x = c.Area_spec.x in let y = c.Area_spec.y in 180_000_000_000_000_000Z < x || x < -180_000_000_000_000_000Z || 60_000_000_000_000_000Z < y || y < -60_000_000_000_000_000Z)} = Land_plain.is_far_def c
 let (handed_corner_of @ total) (c : Area_spec.corner) : {ok : unit | Handed.corner_of c === ({ In_places__Form_spec.x = Handed.small c.Area_spec.x; y = Handed.small c.Area_spec.y })} = Handed.corner_of_def c
 let (handed_small @ total) (v : t) : {ok : unit | Handed.small v === (match to_int_opt v with Some n -> n | None -> 0)} = Handed.small_def v
 let (body_spec_field @ total) (o : Land_spec.outline) : {ok : unit | Body_spec.field o === (In_shapes__Cell_spec.area_sum In_shapes__Shape_spec.Odd None (In_shapes__Cell_spec.cells_of (Body_spec.shape_land o)))} = Body_spec.field_def o
 let (body_spec_whole_cm2 @ total) (kx : t) (ky : t) (f : In_shapes__Cell_spec.fraction) : {ok : unit | Body_spec.whole_cm2 kx ky f === (kx * ky * f.In_shapes__Cell_spec.n / (100_000_000_000_000_000_000_000_000_000_000Z * f.In_shapes__Cell_spec.d))} = Body_spec.whole_cm2_def kx ky f
 let (asked_form_are_texts @ total) (n : Works_spec.work list) : {ok : unit | Asked_form.are_texts n === (match n with [] -> true | w :: r -> Asked_form.is_text w.Works_spec.stamp && Asked_form.is_text w.Works_spec.sort && Asked_form.are_texts r)} = Asked_form.are_texts_def n
+let (streams_stream_laws_is_length @ total) (q : t) (d : t) : {ok : unit | In_streams__Stream_laws.is_length q d === (0Z <= d && (d = 0Z || (2Z * d - 1Z) * (2Z * d - 1Z) * 1_000_000_000_000_000_000_000_000Z <= 4Z * q) && 4Z * q < (2Z * d + 1Z) * (2Z * d + 1Z) * 1_000_000_000_000_000_000_000_000Z)} = In_streams__Stream_laws.is_length_def q d
+let (streams_stream_laws_square @ total) (kx : t) (ky : t) (p : In_streams__Region_spec.point) (q : In_streams__Region_spec.point) : {ok : unit | In_streams__Stream_laws.square kx ky p q === (let e = (q.In_streams__Region_spec.x - p.In_streams__Region_spec.x) * kx in let n = (q.In_streams__Region_spec.y - p.In_streams__Region_spec.y) * ky in e * e + n * n)} = In_streams__Stream_laws.square_def kx ky p q
+let (streams_region_spec_edges_of @ total) (r : In_streams__Region_spec.region) : {ok : unit | In_streams__Region_spec.edges_of r === (match r with [] -> [] | p :: rest -> In_streams__Region_spec.edges_of_part p :: In_streams__Region_spec.edges_of rest)} = In_streams__Region_spec.edges_of_def r
+let (rivers_spec_land_region @ total) (o : Land_spec.outline) : {ok : unit | Rivers_spec.land_region o === (match o with [] -> [] | p :: s -> Rivers_spec.way_paths p :: Rivers_spec.land_region s)} = Rivers_spec.land_region_def o
+let (streams_share_laws_is_cutting @ total) (l : In_streams__Share_laws.piece list) : {ok : unit | In_streams__Share_laws.is_cutting l === (In_streams__Share_laws.follow l (In_streams__Real_laws.real 0Z) (In_streams__Real_laws.real 1Z))} = In_streams__Share_laws.is_cutting_def l
+let (streams_share_laws_total @ total) (l : In_streams__Share_laws.piece list) (from : Vox_real.t) : {ok : unit | In_streams__Share_laws.total l from === (match l with [] -> In_streams__Real_laws.real 0Z | k :: rest -> Vox_real.add (if k.In_streams__Share_laws.is_in then Vox_real.sub (In_streams__Real_laws.value k.In_streams__Share_laws.upto) from else In_streams__Real_laws.real 0Z) (In_streams__Share_laws.total rest (In_streams__Real_laws.value k.In_streams__Share_laws.upto)))} = In_streams__Share_laws.total_def l from
+let (streams_real_laws_real @ total) (n : t) : {ok : unit | In_streams__Real_laws.real n === (Vox_real.of_bigint n)} = In_streams__Real_laws.real_def n
+let (streams_share_laws_is_inner @ total) (u : In_streams__Fraction_spec.fraction) (s : In_streams__Fraction_spec.fraction) (v : In_streams__Fraction_spec.fraction) : {ok : unit | In_streams__Share_laws.is_inner u s v === (In_streams__Fraction_spec.less u s && In_streams__Fraction_spec.less s v)} = In_streams__Share_laws.is_inner_def u s v
+let (streams_share_laws_zero @ total) (u : unit) : {ok : unit | In_streams__Share_laws.zero () === (In_streams__Fraction_spec.whole 0Z)} = In_streams__Share_laws.zero_def ()
+let (streams_share_laws_one @ total) (u : unit) : {ok : unit | In_streams__Share_laws.one () === (In_streams__Fraction_spec.whole 1Z)} = In_streams__Share_laws.one_def ()
+let (streams_share_laws_agrees @ total) (w : In_streams__Share_laws.said) (b : bool) : {ok : unit | In_streams__Share_laws.agrees w b === (match w with In_streams__Share_laws.Nothing -> true | In_streams__Share_laws.Says c -> not (In_streams__Region_spec.differ c b))} = In_streams__Share_laws.agrees_def w b
+let (streams_share_laws_said_at @ total) (l : In_streams__Share_laws.piece list) (s : In_streams__Fraction_spec.fraction) : {ok : unit | In_streams__Share_laws.said_at l s === (match l with [] -> In_streams__Share_laws.Nothing | k :: rest -> if In_streams__Fraction_spec.less s k.In_streams__Share_laws.upto then In_streams__Share_laws.Says k.In_streams__Share_laws.is_in else if In_streams__Fraction_spec.less k.In_streams__Share_laws.upto s then In_streams__Share_laws.said_at rest s else In_streams__Share_laws.Nothing)} = In_streams__Share_laws.said_at_def l s
+let (streams_raster_plain_has @ total) (l : In_streams__Region_spec.region) (s : In_streams__Region_spec.spot) : {ok : unit | In_streams__Raster_plain.has l s === (match l with [] -> false | p :: rest -> In_streams__Raster_plain.is_odd (In_streams__Raster_plain.rings_with p s) || In_streams__Raster_plain.has rest s)} = In_streams__Raster_plain.has_def l s
+let (marglaws_with_more @ total) (k : t) (j : t) (p : Body_spec.pond) : {ok : unit | Margin_laws.with_more k j p === ({ Body_spec.grow = p.Body_spec.grow; Body_spec.small_ = p.Body_spec.small_; Body_spec.touched = p.Body_spec.touched; Body_spec.land_ = p.Body_spec.land_; Body_spec.order = Margin_laws.map_more k p.Body_spec.order; Body_spec.catchment = Margin_laws.map_more j p.Body_spec.catchment })} = Margin_laws.with_more_def k j p
+let (marglaws_more @ total) (k : t) (v : t option) : {ok : unit | Margin_laws.more k v === (match v with None -> None | Some v -> Some (v + k))} = Margin_laws.more_def k v
 let (plain_alone @ total) (a : t option list) (why : t) : {ok : unit | Plain.alone a why === (Plain.size a = 1Z && Plain.gives a 0Z why)} = Plain.alone_def a why
 let (texts_platexts_why_year @ total) (l : t option list) (p : t) : {ok : unit | In_texts__Plain_texts.why_year l p === (let stop = In_texts__Plain.behind_bag l p in
   if stop <= In_texts__Plain_texts.past_spaces l (p + 1Z) stop then 4Z else let x = In_texts__Plain_texts.stamp_day l p in if In_texts__Plain.outside 1_900Z x.In_texts__Plain.year 2_200Z || not (In_texts__Plain.is_day x) then 6Z else 0Z)} = In_texts__Plain_texts.why_year_def l p
@@ -485,18 +615,43 @@ let (shapes_cell_spec_cells_of @ total) (o : In_shapes__Shape_spec.outline) : {o
   match l with [] -> [] | e :: rest -> let bottom = In_shapes__Cell_spec.lowest e.In_shapes__Cell_spec.low rest in let top = In_shapes__Cell_spec.highest e.In_shapes__Cell_spec.high rest in In_shapes__Cell_spec.strips l (In_shapes__Cell_spec.strip_height (In_shapes__Cell_spec.passing bottom top l) bottom top) bottom top)} = In_shapes__Cell_spec.cells_of_def o
 let (land_plain_things_of @ total) (o : Land_spec.outline) : {ok : unit | Land_plain.things_of o === (match o with [] -> 0Z | p :: s -> Land_plain.things_of s + Land_plain.things_of_part p)} = Land_plain.things_of_def o
 let (land_plain_some_far @ total) (o : Land_spec.outline) : {ok : unit | Land_plain.some_far o === (match o with [] -> false | p :: s -> Land_plain.some_far s || Land_plain.part_far p)} = Land_plain.some_far_def o
+let (texts_platexts_names_compared @ total) (l : t option list) (p : t) (q : t) : {ok : unit | In_texts__Plain_texts.names_compared l p q === (if In_texts__Plain_texts.is_unnamed l p then (if In_texts__Plain_texts.is_unnamed l q then 0Z else 1Z) else if In_texts__Plain_texts.is_unnamed l q then -1Z else In_texts__Plain_texts.compared l (p + 1Z) (In_texts__Plain.behind_bag l p) (q + 1Z) (In_texts__Plain.behind_bag l q) false)} = In_texts__Plain_texts.names_compared_def l p q
+let (texts_plain_behind_bag @ total) (l : t option list) (p : t) : {ok : unit | In_texts__Plain.behind_bag l p === (if In_texts__Plain.amount l <= p || In_texts__Plain.odd_at l p then -1Z
+  else if In_texts__Plain.number_at l p = In_texts__Plain.gone () then p + 1Z
+  else if In_texts__Plain.number_at l p < 0Z || In_texts__Plain.amount l < p + 1Z + In_texts__Plain.number_at l p then -1Z
+  else p + 1Z + In_texts__Plain.number_at l p)} = In_texts__Plain.behind_bag_def l p
+let (area_spec_shared @ total) (s : Area_spec.surface) (u : t) (shape : Area_spec.corner list list list) (other : Area_spec.corner list list list) : {ok : unit | Area_spec.shared s u shape other === (let other = Area_spec.near (Area_spec.shape_box shape Area_spec.Nothing) other in
+  let shape = Area_spec.near (Area_spec.shape_box other Area_spec.Nothing) shape in
+  match Area_spec.shape_box shape Area_spec.Nothing with
+  | Area_spec.Nothing -> Area_spec.zero ()
+  | Area_spec.Box (_, _, south, north) ->
+  (match Area_spec.shape_box other Area_spec.Nothing with
+  | Area_spec.Nothing -> Area_spec.zero ()
+  | Area_spec.Box (_, _, south2, north2) ->
+  Area_spec.measured s u false (Area_spec.edges 0Z 1Z shape (Area_spec.edges (-1Z) (-1Z) other [])) (Area_spec.most south south2) (Area_spec.least north north2)))} = Area_spec.shared_def s u shape other
+let (areas_plain_hundredth @ total) (u : unit) : {ok : unit | Areas_plain.hundredth () === (10_000_000_000_000Z)} = Areas_plain.hundredth_def ()
+let (land_plain_corners_of @ total) (r : Land_spec.ring) : {ok : unit | Land_plain.corners_of r === (match r with [] -> 0Z | _ :: s -> Land_plain.corners_of s + 1Z)} = Land_plain.corners_of_def r
+let (land_plain_part_far @ total) (p : Land_spec.part) : {ok : unit | Land_plain.part_far p === (match p with [] -> false | r :: s -> Land_plain.part_far s || Land_plain.ring_far r)} = Land_plain.part_far_def p
+let (asked_form_are_named @ total) (n : Rivers_spec.line list) : {ok : unit | Asked_form.are_named n === (match n with [] -> true | x :: r -> Asked_form.is_text x.Rivers_spec.name && Asked_form.are_named r)} = Asked_form.are_named_def n
+let (asked_form_are_called @ total) (n : Rivers_spec.lake list) : {ok : unit | Asked_form.are_called n === (match n with [] -> true | x :: r -> Asked_form.is_text x.Rivers_spec.called && Asked_form.are_called r)} = Asked_form.are_called_def n
 let (chains_asked_form_put_sheds @ total) (n : Land_spec.shed list) (l : Word_spec.word list) : {ok : unit | In_chains__Asked_form.put_sheds n l === (match n with [] -> l | w :: r -> Word_spec.Word (Some w.Land_spec.number) :: Land_spec.put_outline w.Land_spec.land_ (In_chains__Asked_form.put_sheds r l))} = In_chains__Asked_form.put_sheds_def n l
 let (asked_form_put_works @ total) (n : Works_spec.work list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_works n l === (match n with [] -> l | w :: r -> Land_spec.put_place w.Works_spec.where (Asked_form.put_text w.Works_spec.stamp (Asked_form.put_text w.Works_spec.sort (Asked_form.put_works r l))))} = Asked_form.put_works_def n l
 let (land_spec_put_outline @ total) (o : Land_spec.outline) (l : Word_spec.word list) : {ok : unit | Land_spec.put_outline o l === (Word_spec.Word (Some (Land_spec.many o)) :: Land_spec.put_parts o l)} = Land_spec.put_outline_def o l
 let (asked_form_put_map @ total) (m : In_shapes__Map_spec.map) (l : Word_spec.word list) : {ok : unit | Asked_form.put_map m l === (Word_spec.Word (Some m.In_shapes__Map_spec.x0) :: Word_spec.Word (Some m.In_shapes__Map_spec.y0) :: Word_spec.Word (Some m.In_shapes__Map_spec.dx) :: Word_spec.Word (Some m.In_shapes__Map_spec.dy) ::
   Word_spec.Word (Some (Land_spec.many m.In_shapes__Map_spec.rows)) :: Asked_form.put_rows m.In_shapes__Map_spec.rows l)} = Asked_form.put_map_def m l
+let (asked_form_put_lines @ total) (n : Rivers_spec.line list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_lines n l === (match n with [] -> l | x :: r -> Asked_form.put_text x.Rivers_spec.name (Word_spec.Word (Some (Land_spec.many x.Rivers_spec.ways)) :: Land_spec.put_rings x.Rivers_spec.ways (Asked_form.put_lines r l)))} = Asked_form.put_lines_def n l
+let (asked_form_put_lakes @ total) (n : Rivers_spec.lake list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_lakes n l === (match n with [] -> l | x :: r -> Asked_form.put_text x.Rivers_spec.called (Land_spec.put_outline x.Rivers_spec.shore (Asked_form.put_lakes r l)))} = Asked_form.put_lakes_def n l
 let (asked_form_is_text @ total) (b : In_texts__Cell_spec.bag) : {ok : unit | Asked_form.is_text b === (match b with In_texts__Cell_spec.Blank -> true | In_texts__Cell_spec.Full s -> In_texts__Words_spec.all_characters s)} = Asked_form.is_text_def b
+let (streams_region_spec_edges_of_part @ total) (p : In_streams__Region_spec.part) : {ok : unit | In_streams__Region_spec.edges_of_part p === (match p with [] -> [] | r :: rest -> In_streams__Region_spec.ring_edges r (In_streams__Region_spec.edges_of_part rest))} = In_streams__Region_spec.edges_of_part_def p
+let (rivers_spec_way_paths @ total) (p : Land_spec.ring list) : {ok : unit | Rivers_spec.way_paths p === (match p with [] -> [] | r :: s -> Rivers_spec.way_points r :: Rivers_spec.way_paths s)} = Rivers_spec.way_paths_def p
+let (streams_share_laws_follow @ total) (l : In_streams__Share_laws.piece list) (from : Vox_real.t) (stop : Vox_real.t) : {ok : unit | In_streams__Share_laws.follow l from stop === (match l with [] -> from === stop | k :: rest -> Vox_real.lt from (In_streams__Real_laws.value k.In_streams__Share_laws.upto) && In_streams__Share_laws.follow rest (In_streams__Real_laws.value k.In_streams__Share_laws.upto) stop)} = In_streams__Share_laws.follow_def l from stop
+let (streams_fraction_spec_less @ total) (a : In_streams__Fraction_spec.fraction) (b : In_streams__Fraction_spec.fraction) : {ok : unit | In_streams__Fraction_spec.less a b === (let e : t = a.In_streams__Fraction_spec.d in let g : t = b.In_streams__Fraction_spec.d in a.In_streams__Fraction_spec.n * g < b.In_streams__Fraction_spec.n * e)} = In_streams__Fraction_spec.less_def a b
+let (streams_region_spec_differ @ total) (a : bool) (b : bool) : {ok : unit | In_streams__Region_spec.differ a b === (if a then not b else b)} = In_streams__Region_spec.differ_def a b
+let (streams_raster_plain_is_odd @ total) (n : t) : {ok : unit | In_streams__Raster_plain.is_odd n === (n mod 2Z = 1Z)} = In_streams__Raster_plain.is_odd_def n
+let (streams_raster_plain_rings_with @ total) (p : In_streams__Region_spec.part) (s : In_streams__Region_spec.spot) : {ok : unit | In_streams__Raster_plain.rings_with p s === (match p with [] -> 0Z | r :: rest -> In_streams__Raster_plain.rings_with rest s + (if In_streams__Raster_plain.ring_has r s then 1Z else 0Z))} = In_streams__Raster_plain.rings_with_def p s
+let (marglaws_map_more @ total) (k : t) (m : In_shapes__Map_spec.map) : {ok : unit | Margin_laws.map_more k m === ({ In_shapes__Map_spec.x0 = m.In_shapes__Map_spec.x0; y0 = m.In_shapes__Map_spec.y0; dx = m.In_shapes__Map_spec.dx; dy = m.In_shapes__Map_spec.dy; rows = Margin_laws.rows_more k m.In_shapes__Map_spec.rows })} = Margin_laws.map_more_def k m
 let (plain_size @ total) (a : t option list) : {ok : unit | Plain.size a === (match a with [] -> 0Z | _ :: rest -> Plain.size rest + 1Z)} = Plain.size_def a
 let (plain_gives @ total) (a : t option list) (o : t) (v : t) : {ok : unit | Plain.gives a o v === (match Plain.out a o with Some w -> w = v | None -> false)} = Plain.gives_def a o v
-let (texts_plain_behind_bag @ total) (l : t option list) (p : t) : {ok : unit | In_texts__Plain.behind_bag l p === (if In_texts__Plain.amount l <= p || In_texts__Plain.odd_at l p then -1Z
-  else if In_texts__Plain.number_at l p = In_texts__Plain.gone () then p + 1Z
-  else if In_texts__Plain.number_at l p < 0Z || In_texts__Plain.amount l < p + 1Z + In_texts__Plain.number_at l p then -1Z
-  else p + 1Z + In_texts__Plain.number_at l p)} = In_texts__Plain.behind_bag_def l p
 let (texts_platexts_past_spaces @ total) (l : t option list) (i : t) (stop : t) : {ok : unit | In_texts__Plain_texts.past_spaces l i stop === (if i < stop && In_texts__Plain.number_at l i = 32Z then In_texts__Plain_texts.past_spaces l (i + 1Z) stop else i)} = In_texts__Plain_texts.past_spaces_def l i stop
 let (texts_plain_outside @ total) (low : t) (v : t) (high : t) : {ok : unit | In_texts__Plain.outside low v high === (v < low || high < v)} = In_texts__Plain.outside_def low v high
 let (texts_plain_is_day @ total) (x : In_texts__Plain.day) : {ok : unit | In_texts__Plain.is_day x === (not (In_texts__Plain.outside 1Z x.In_texts__Plain.month 12Z) && 1Z <= x.In_texts__Plain.date
@@ -565,17 +720,40 @@ let (shapes_cell_spec_strips @ total) (l : In_shapes__Cell_spec.side list) (u : 
 let (shapes_cell_spec_strip_height @ total) (l : In_shapes__Cell_spec.side list) (bottom : t) (top : t) : {ok : unit | In_shapes__Cell_spec.strip_height l bottom top === ((top - bottom) / (1Z + In_shapes__Shape_spec.least (In_shapes__Cell_spec.count l / 16Z) 1000Z) + 1Z)} = In_shapes__Cell_spec.strip_height_def l bottom top
 let (shapes_cell_spec_passing @ total) (bottom : t) (top : t) (l : In_shapes__Cell_spec.side list) : {ok : unit | In_shapes__Cell_spec.passing bottom top l === (match l with [] -> [] | e :: later -> if e.In_shapes__Cell_spec.low < top && bottom < e.In_shapes__Cell_spec.high then e :: In_shapes__Cell_spec.passing bottom top later else In_shapes__Cell_spec.passing bottom top later)} = In_shapes__Cell_spec.passing_def bottom top l
 let (land_plain_things_of_part @ total) (p : Land_spec.part) : {ok : unit | Land_plain.things_of_part p === (match p with [] -> 1Z | r :: s -> Land_plain.things_of_part s + 1Z + Land_plain.corners_of r)} = Land_plain.things_of_part_def p
-let (land_plain_part_far @ total) (p : Land_spec.part) : {ok : unit | Land_plain.part_far p === (match p with [] -> false | r :: s -> Land_plain.part_far s || Land_plain.ring_far r)} = Land_plain.part_far_def p
-let (land_spec_put_place @ total) (p : Area_spec.corner option) (l : Word_spec.word list) : {ok : unit | Land_spec.put_place p l === (match p with None -> Word_spec.Word None :: l | Some c -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: l)} = Land_spec.put_place_def p l
-let (asked_form_put_text @ total) (b : In_texts__Cell_spec.bag) (l : Word_spec.word list) : {ok : unit | Asked_form.put_text b l === (match b with In_texts__Cell_spec.Blank -> Word_spec.Word None :: l | In_texts__Cell_spec.Full s -> Word_spec.Word (Some (Land_spec.many s)) :: Asked_form.put_signs s l)} = Asked_form.put_text_def b l
-let (land_spec_put_parts @ total) (o : Land_spec.outline) (l : Word_spec.word list) : {ok : unit | Land_spec.put_parts o l === (match o with [] -> l | p :: s -> Word_spec.Word (Some (Land_spec.many p)) :: Land_spec.put_rings p (Land_spec.put_parts s l))} = Land_spec.put_parts_def o l
-let (asked_form_put_rows @ total) (n : t option list list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_rows n l === (match n with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: In_chains__Asked_form.put_values r (Asked_form.put_rows s l))} = Asked_form.put_rows_def n l
-let (texts_words_spec_all_characters @ total) (l : t list) : {ok : unit | In_texts__Words_spec.all_characters l === (match l with [] -> true | c :: rest -> In_texts__Words_spec.is_character c && In_texts__Words_spec.all_characters rest)} = In_texts__Words_spec.all_characters_def l
-let (plain_out @ total) (a : t option list) (i : t) : {ok : unit | Plain.out a i === (match a with [] -> None | v :: rest -> if i <= 0Z then v else Plain.out rest (i - 1Z))} = Plain.out_def a i
+let (texts_platexts_is_unnamed @ total) (l : t option list) (p : t) : {ok : unit | In_texts__Plain_texts.is_unnamed l p === (In_texts__Plain_texts.says l p [] || In_texts__Plain_texts.says l p [ 96Z + 14Z; 96Z + 1Z ] || In_texts__Plain_texts.says l p [ 96Z + 14Z; 47Z; 96Z + 1Z ] || In_texts__Plain_texts.says l p (In_texts__Plain_texts.no_data_ ()))} = In_texts__Plain_texts.is_unnamed_def l p
+let (texts_platexts_compared @ total) (l : t option list) (i : t) (stop : t) (k : t) (last : t) (inside : bool) : {ok : unit | In_texts__Plain_texts.compared l i stop k last inside === (let x = In_texts__Plain_texts.past_gaps l i stop in let y = In_texts__Plain_texts.past_gaps l k last in
+  if stop <= x then (if last <= y then 0Z else -1Z)
+  else if last <= y then 1Z
+  else
+  let wide = inside && i < x in let broad = inside && k < y in
+  let c = if wide && not broad then 32Z else In_texts__Plain_texts.small_of (In_texts__Plain.number_at l x) in let d = if broad && not wide then 32Z else In_texts__Plain_texts.small_of (In_texts__Plain.number_at l y) in
+  if c < d then -1Z else if d < c then 1Z else In_texts__Plain_texts.compared l (x + 1Z) stop (y + 1Z) last true)} = In_texts__Plain_texts.compared_def l i stop k last inside
 let (texts_plain_amount @ total) (l : t option list) : {ok : unit | In_texts__Plain.amount l === (match l with [] -> 0Z | _ :: rest -> In_texts__Plain.amount rest + 1Z)} = In_texts__Plain.amount_def l
 let (texts_plain_odd_at @ total) (l : t option list) (i : t) : {ok : unit | In_texts__Plain.odd_at l i === (match l with [] -> false | w :: rest -> if i <= 0Z then (match w with None -> true | Some _ -> false) else In_texts__Plain.odd_at rest (i - 1Z))} = In_texts__Plain.odd_at_def l i
 let (texts_plain_number_at @ total) (l : t option list) (i : t) : {ok : unit | In_texts__Plain.number_at l i === (match l with [] -> 0Z | w :: rest -> if i <= 0Z then (match w with None -> In_texts__Plain.gone () | Some v -> v) else In_texts__Plain.number_at rest (i - 1Z))} = In_texts__Plain.number_at_def l i
 let (texts_plain_gone @ total) (u : unit) : {ok : unit | In_texts__Plain.gone () === (-1_000_000_000_000Z)} = In_texts__Plain.gone_def ()
+let (area_spec_near @ total) (b : Area_spec.box) (parts : Area_spec.corner list list list) : {ok : unit | Area_spec.near b parts === (match parts with
+  | [] -> []
+  | p :: later -> if Area_spec.apart b (Area_spec.part_box p Area_spec.Nothing) then Area_spec.near b later else p :: Area_spec.near b later)} = Area_spec.near_def b parts
+let (area_spec_shape_box @ total) (parts : Area_spec.corner list list list) (b : Area_spec.box) : {ok : unit | Area_spec.shape_box parts b === (match parts with [] -> b | p :: later -> Area_spec.part_box p (Area_spec.shape_box later b))} = Area_spec.shape_box_def parts b
+let (area_spec_zero @ total) (_ : unit) : {ok : unit | Area_spec.zero () === ({ Area_spec.n = 0Z; Area_spec.d = 1Z })} = Area_spec.zero_def ()
+let (area_spec_measured @ total) (s : Area_spec.surface) (u : t) (alone : bool) (l : Area_spec.edge list) (south : t) (north : t) : {ok : unit | Area_spec.measured s u alone l south north === (let j = south / u in
+  Area_spec.in_cm2 u (Area_spec.sum 24Z (Area_spec.strips s u alone l north j (j * u))))} = Area_spec.measured_def s u alone l south north
+let (area_spec_edges @ total) (part : t) (step : t) (parts : Area_spec.corner list list list) (rest : Area_spec.edge list) : {ok : unit | Area_spec.edges part step parts rest === (match parts with [] -> rest | p :: later -> Area_spec.part_edges part p (Area_spec.edges (part + step) step later rest))} = Area_spec.edges_def part step parts rest
+let (area_spec_most @ total) (a : t) (b : t) : {ok : unit | Area_spec.most a b === (if a < b then b else a)} = Area_spec.most_def a b
+let (area_spec_least @ total) (a : t) (b : t) : {ok : unit | Area_spec.least a b === (if b < a then b else a)} = Area_spec.least_def a b
+let (land_plain_ring_far @ total) (r : Land_spec.ring) : {ok : unit | Land_plain.ring_far r === (match r with [] -> false | c :: s -> Land_plain.ring_far s || Land_plain.is_far c)} = Land_plain.ring_far_def r
+let (land_spec_put_place @ total) (p : Area_spec.corner option) (l : Word_spec.word list) : {ok : unit | Land_spec.put_place p l === (match p with None -> Word_spec.Word None :: l | Some c -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: l)} = Land_spec.put_place_def p l
+let (asked_form_put_text @ total) (b : In_texts__Cell_spec.bag) (l : Word_spec.word list) : {ok : unit | Asked_form.put_text b l === (match b with In_texts__Cell_spec.Blank -> Word_spec.Word None :: l | In_texts__Cell_spec.Full s -> Word_spec.Word (Some (Land_spec.many s)) :: Asked_form.put_signs s l)} = Asked_form.put_text_def b l
+let (land_spec_put_parts @ total) (o : Land_spec.outline) (l : Word_spec.word list) : {ok : unit | Land_spec.put_parts o l === (match o with [] -> l | p :: s -> Word_spec.Word (Some (Land_spec.many p)) :: Land_spec.put_rings p (Land_spec.put_parts s l))} = Land_spec.put_parts_def o l
+let (asked_form_put_rows @ total) (n : t option list list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_rows n l === (match n with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: In_chains__Asked_form.put_values r (Asked_form.put_rows s l))} = Asked_form.put_rows_def n l
+let (land_spec_put_rings @ total) (p : Land_spec.part) (l : Word_spec.word list) : {ok : unit | Land_spec.put_rings p l === (match p with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: Land_spec.put_corners r (Land_spec.put_rings s l))} = Land_spec.put_rings_def p l
+let (texts_words_spec_all_characters @ total) (l : t list) : {ok : unit | In_texts__Words_spec.all_characters l === (match l with [] -> true | c :: rest -> In_texts__Words_spec.is_character c && In_texts__Words_spec.all_characters rest)} = In_texts__Words_spec.all_characters_def l
+let (streams_region_spec_ring_edges @ total) (p : In_streams__Region_spec.path) (onto : In_streams__Region_spec.edge list) : {ok : unit | In_streams__Region_spec.ring_edges p onto === (match p with [] -> onto | first :: rest -> { In_streams__Region_spec.a = In_streams__Region_spec.last first rest; In_streams__Region_spec.b = first } :: In_streams__Region_spec.path_edges first rest onto)} = In_streams__Region_spec.ring_edges_def p onto
+let (rivers_spec_way_points @ total) (r : Land_spec.ring) : {ok : unit | Rivers_spec.way_points r === (match r with [] -> [] | c :: s -> { In_streams__Region_spec.x = c.Area_spec.x; y = c.Area_spec.y } :: Rivers_spec.way_points s)} = Rivers_spec.way_points_def r
+let (streams_raster_plain_ring_has @ total) (p : In_streams__Region_spec.path) (s : In_streams__Region_spec.spot) : {ok : unit | In_streams__Raster_plain.ring_has p s === (match p with [] -> false | first :: rest -> In_streams__Raster_plain.is_odd (In_streams__Raster_plain.around first first rest s))} = In_streams__Raster_plain.ring_has_def p s
+let (marglaws_rows_more @ total) (k : t) (l : t option list list) : {ok : unit | Margin_laws.rows_more k l === (match l with [] -> [] | v :: r -> Margin_laws.row_more k v :: Margin_laws.rows_more k r)} = Margin_laws.rows_more_def k l
+let (plain_out @ total) (a : t option list) (i : t) : {ok : unit | Plain.out a i === (match a with [] -> None | v :: rest -> if i <= 0Z then v else Plain.out rest (i - 1Z))} = Plain.out_def a i
 let (texts_plain_is_long_year @ total) (y : t) : {ok : unit | In_texts__Plain.is_long_year y === (if y mod 100Z = 0Z then y mod 400Z = 0Z else y mod 4Z = 0Z)} = In_texts__Plain.is_long_year_def y
 let (texts_platexts_sign_at @ total) (l : t option list) (i : t) (stop : t) (c : t) : {ok : unit | In_texts__Plain_texts.sign_at l i stop c === (i < stop && In_texts__Plain.number_at l i = c)} = In_texts__Plain_texts.sign_at_def l i stop c
 let (texts_platexts_worth_of @ total) (l : t option list) (i : t) (n : t) : {ok : unit | In_texts__Plain_texts.worth_of l i n === (if n <= 0Z then 0Z else 10Z * In_texts__Plain_texts.worth_of l i (n - 1Z) + In_texts__Plain.number_at l (i + n - 1Z) - 48Z)} = In_texts__Plain_texts.worth_of_def l i n
@@ -612,12 +790,26 @@ let (shapes_shape_spec_most @ total) (p : t) (q : t) : {ok : unit | In_shapes__S
 let (shapes_cell_spec_strip @ total) (l : In_shapes__Cell_spec.side list) (bottom : t) (top : t) (more : In_shapes__Cell_spec.cell list) : {ok : unit | In_shapes__Cell_spec.strip l bottom top more === (let here = In_shapes__Cell_spec.passing bottom top l in
   In_shapes__Cell_spec.slabs here (In_shapes__Cell_spec.height bottom 1Z) (In_shapes__Cell_spec.sorted (In_shapes__Cell_spec.side_ends bottom top here (In_shapes__Cell_spec.crossings bottom top here [ In_shapes__Cell_spec.height top 1Z ]))) more)} = In_shapes__Cell_spec.strip_def l bottom top more
 let (shapes_cell_spec_count @ total) (l : In_shapes__Cell_spec.side list) : {ok : unit | In_shapes__Cell_spec.count l === (match l with [] -> 0Z | _ :: rest -> 1Z + In_shapes__Cell_spec.count rest)} = In_shapes__Cell_spec.count_def l
-let (land_plain_corners_of @ total) (r : Land_spec.ring) : {ok : unit | Land_plain.corners_of r === (match r with [] -> 0Z | _ :: s -> Land_plain.corners_of s + 1Z)} = Land_plain.corners_of_def r
-let (land_plain_ring_far @ total) (r : Land_spec.ring) : {ok : unit | Land_plain.ring_far r === (match r with [] -> false | c :: s -> Land_plain.ring_far s || Land_plain.is_far c)} = Land_plain.ring_far_def r
+let (texts_platexts_says @ total) (l : t option list) (p : t) (name : t list) : {ok : unit | In_texts__Plain_texts.says l p name === (In_texts__Plain_texts.reads l (p + 1Z) (In_texts__Plain.behind_bag l p) name 0Z)} = In_texts__Plain_texts.says_def l p name
+let (texts_platexts_no_data_ @ total) (u : unit) : {ok : unit | In_texts__Plain_texts.no_data_ () === ([ 96Z + 14Z; 96Z + 15Z; 32Z; 96Z + 4Z; 96Z + 1Z; 96Z + 20Z; 96Z + 1Z ])} = In_texts__Plain_texts.no_data__def ()
+let (texts_platexts_past_gaps @ total) (l : t option list) (i : t) (stop : t) : {ok : unit | In_texts__Plain_texts.past_gaps l i stop === (if i < stop && In_texts__Plain_texts.is_gap (In_texts__Plain.number_at l i) then In_texts__Plain_texts.past_gaps l (i + 1Z) stop else i)} = In_texts__Plain_texts.past_gaps_def l i stop
+let (area_spec_apart @ total) (a : Area_spec.box) (b : Area_spec.box) : {ok : unit | Area_spec.apart a b === (match a with
+  | Area_spec.Nothing -> true
+  | Area_spec.Box (w, e, s, n) -> (match b with Area_spec.Nothing -> true | Area_spec.Box (w2, e2, s2, n2) -> e <= w2 || e2 <= w || n <= s2 || n2 <= s))} = Area_spec.apart_def a b
+let (area_spec_part_box @ total) (rings : Area_spec.corner list list) (b : Area_spec.box) : {ok : unit | Area_spec.part_box rings b === (match rings with [] -> b | ring :: later -> Area_spec.ring_box ring (Area_spec.part_box later b))} = Area_spec.part_box_def rings b
+let (area_spec_in_cm2 @ total) (u : t) (f : Area_spec.fraction) : {ok : unit | Area_spec.in_cm2 u f === (Area_spec.reduced { Area_spec.n = 10Z * f.Area_spec.n; Area_spec.d = f.Area_spec.d * (u * u) })} = Area_spec.in_cm2_def u f
+let (area_spec_sum @ total) (rounds : t) (l : Area_spec.fraction list) : {ok : unit | Area_spec.sum rounds l === (if 0Z < rounds then Area_spec.sum (rounds - 1Z) (Area_spec.by_two l) else Area_spec.one_by_one l)} = Area_spec.sum_def rounds l
+let (area_spec_strips @ total) (s : Area_spec.surface) (u : t) (alone : bool) (l : Area_spec.edge list) (top : t) (j : t) (low : t) : {ok : unit | Area_spec.strips s u alone l top j low === (if 0Z < u && low < top then Area_spec.times (Area_spec.cell s j) (Area_spec.strip alone l low (low + u)) :: Area_spec.strips s u alone l top (j + 1Z) (low + u)
+  else [])} = Area_spec.strips_def s u alone l top j low
+let (area_spec_part_edges @ total) (part : t) (rings : Area_spec.corner list list) (rest : Area_spec.edge list) : {ok : unit | Area_spec.part_edges part rings rest === (match rings with [] -> rest | ring :: later -> Area_spec.ring_edges part ring (Area_spec.part_edges part later rest))} = Area_spec.part_edges_def part rings rest
 let (asked_form_put_signs @ total) (s : t list) (l : Word_spec.word list) : {ok : unit | Asked_form.put_signs s l === (match s with [] -> l | c :: r -> Word_spec.Word (Some c) :: Asked_form.put_signs r l)} = Asked_form.put_signs_def s l
-let (land_spec_put_rings @ total) (p : Land_spec.part) (l : Word_spec.word list) : {ok : unit | Land_spec.put_rings p l === (match p with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: Land_spec.put_corners r (Land_spec.put_rings s l))} = Land_spec.put_rings_def p l
 let (chains_asked_form_put_values @ total) (n : t option list) (l : Word_spec.word list) : {ok : unit | In_chains__Asked_form.put_values n l === (match n with [] -> l | v :: r -> Word_spec.Word v :: In_chains__Asked_form.put_values r l)} = In_chains__Asked_form.put_values_def n l
+let (land_spec_put_corners @ total) (r : Land_spec.ring) (l : Word_spec.word list) : {ok : unit | Land_spec.put_corners r l === (match r with [] -> l | c :: s -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: Land_spec.put_corners s l)} = Land_spec.put_corners_def r l
 let (texts_words_spec_is_character @ total) (c : t) : {ok : unit | In_texts__Words_spec.is_character c === (0Z <= c && c <= 1_114_111Z && not (55_296Z <= c && c <= 57_343Z))} = In_texts__Words_spec.is_character_def c
+let (streams_region_spec_last @ total) (from : In_streams__Region_spec.point) (p : In_streams__Region_spec.path) : {ok : unit | In_streams__Region_spec.last from p === (match p with [] -> from | next :: rest -> In_streams__Region_spec.last next rest)} = In_streams__Region_spec.last_def from p
+let (streams_region_spec_path_edges @ total) (from : In_streams__Region_spec.point) (p : In_streams__Region_spec.path) (onto : In_streams__Region_spec.edge list) : {ok : unit | In_streams__Region_spec.path_edges from p onto === (match p with [] -> onto | next :: rest -> { In_streams__Region_spec.a = from; In_streams__Region_spec.b = next } :: In_streams__Region_spec.path_edges next rest onto)} = In_streams__Region_spec.path_edges_def from p onto
+let (streams_raster_plain_around @ total) (first : In_streams__Region_spec.point) (from : In_streams__Region_spec.point) (rest : In_streams__Region_spec.path) (s : In_streams__Region_spec.spot) : {ok : unit | In_streams__Raster_plain.around first from rest s === (match rest with [] -> if In_streams__Raster_plain.passes from first s then 1Z else 0Z | next :: more -> (if In_streams__Raster_plain.passes from next s then 1Z else 0Z) + In_streams__Raster_plain.around first next more s)} = In_streams__Raster_plain.around_def first from rest s
+let (marglaws_row_more @ total) (k : t) (l : t option list) : {ok : unit | Margin_laws.row_more k l === (match l with [] -> [] | v :: r -> Margin_laws.more k v :: Margin_laws.row_more k r)} = Margin_laws.row_more_def k l
 let (texts_platexts_three_letters @ total) (l : t option list) (i : t) (a : t) (b : t) (c : t) : {ok : unit | In_texts__Plain_texts.three_letters l i a b c === (In_texts__Plain_texts.is_letter (In_texts__Plain.number_at l i) a && In_texts__Plain_texts.is_letter (In_texts__Plain.number_at l (i + 1Z)) b && In_texts__Plain_texts.is_letter (In_texts__Plain.number_at l (i + 2Z)) c)} = In_texts__Plain_texts.three_letters_def l i a b c
 let (villages_plain_arm @ total) (axis : t) (p : In_places__Form_spec.corner) (q : In_places__Form_spec.corner) : {ok : unit | Villages_plain.arm axis p q === (if axis = 1Z then of_int p.In_places__Form_spec.x + of_int q.In_places__Form_spec.x else if axis = 2Z then of_int p.In_places__Form_spec.y + of_int q.In_places__Form_spec.y else 1Z)} = Villages_plain.arm_def axis p q
 let (villages_plain_cross @ total) (p : In_places__Form_spec.corner) (q : In_places__Form_spec.corner) : {ok : unit | Villages_plain.cross p q === (of_int p.In_places__Form_spec.x * of_int q.In_places__Form_spec.y - of_int q.In_places__Form_spec.x * of_int p.In_places__Form_spec.y)} = Villages_plain.cross_def p q
@@ -640,7 +832,22 @@ let (shapes_cell_spec_height @ total) (above : t) (below : t) : {ok : unit | In_
 let (shapes_cell_spec_sorted @ total) (l : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.sorted l === (In_shapes__Cell_spec.merged_in 24Z (In_shapes__Cell_spec.single l))} = In_shapes__Cell_spec.sorted_def l
 let (shapes_cell_spec_side_ends @ total) (bottom : t) (top : t) (l : In_shapes__Cell_spec.side list) (rest : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.side_ends bottom top l rest === (match l with [] -> rest | e :: later -> In_shapes__Cell_spec.inner bottom top e.In_shapes__Cell_spec.low (In_shapes__Cell_spec.inner bottom top e.In_shapes__Cell_spec.high (In_shapes__Cell_spec.side_ends bottom top later rest)))} = In_shapes__Cell_spec.side_ends_def bottom top l rest
 let (shapes_cell_spec_crossings @ total) (bottom : t) (top : t) (l : In_shapes__Cell_spec.side list) (rest : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.crossings bottom top l rest === (match l with [] -> rest | e :: later -> In_shapes__Cell_spec.crossings_of bottom top e later (In_shapes__Cell_spec.crossings bottom top later rest))} = In_shapes__Cell_spec.crossings_def bottom top l rest
-let (land_spec_put_corners @ total) (r : Land_spec.ring) (l : Word_spec.word list) : {ok : unit | Land_spec.put_corners r l === (match r with [] -> l | c :: s -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: Land_spec.put_corners s l)} = Land_spec.put_corners_def r l
+let (area_spec_ring_box @ total) (ring : Area_spec.corner list) (b : Area_spec.box) : {ok : unit | Area_spec.ring_box ring b === (match ring with [] -> b | c :: later -> Area_spec.with_corner c (Area_spec.ring_box later b))} = Area_spec.ring_box_def ring b
+let (area_spec_reduced @ total) (f : Area_spec.fraction) : {ok : unit | Area_spec.reduced f === (let g = Area_spec.divisor (if f.Area_spec.n < 0Z then 0Z - f.Area_spec.n else f.Area_spec.n) f.Area_spec.d in
+  if 1Z < g then { Area_spec.n = f.Area_spec.n / g; Area_spec.d = f.Area_spec.d / g } else f)} = Area_spec.reduced_def f
+let (area_spec_by_two @ total) (l : Area_spec.fraction list) : {ok : unit | Area_spec.by_two l === (match l with
+  | [] -> []
+  | a :: later -> (match later with [] -> [a] | b :: rest -> Area_spec.reduced (Area_spec.plus a b) :: Area_spec.by_two rest))} = Area_spec.by_two_def l
+let (area_spec_one_by_one @ total) (l : Area_spec.fraction list) : {ok : unit | Area_spec.one_by_one l === (match l with [] -> Area_spec.zero () | a :: later -> Area_spec.plus a (Area_spec.one_by_one later))} = Area_spec.one_by_one_def l
+let (area_spec_times @ total) (k : t) (f : Area_spec.fraction) : {ok : unit | Area_spec.times k f === ({ Area_spec.n = k * f.Area_spec.n; Area_spec.d = f.Area_spec.d })} = Area_spec.times_def k f
+let (area_spec_cell @ total) (s : Area_spec.surface) (j : t) : {ok : unit | Area_spec.cell s j === (match s with Area_spec.Steps -> Ground_spec.area 1000Z (10Z * j + 10Z) (10Z * j) 1Z | Area_spec.Degrees -> 1Z)} = Area_spec.cell_def s j
+let (area_spec_strip @ total) (alone : bool) (l : Area_spec.edge list) (low : t) (high : t) : {ok : unit | Area_spec.strip alone l low high === (let here = Area_spec.within low high l in
+  let last = { Area_spec.above = high; Area_spec.below = 1Z; Area_spec.of_part = 0Z } in
+  let heights = Area_spec.sorted (Area_spec.ends low high here (Area_spec.crossings low high here [last])) in
+  Area_spec.sum 24Z (Area_spec.slabs alone here { Area_spec.above = low; Area_spec.below = 1Z; Area_spec.of_part = 0Z } heights))} = Area_spec.strip_def alone l low high
+let (area_spec_ring_edges @ total) (part : t) (ring : Area_spec.corner list) (rest : Area_spec.edge list) : {ok : unit | Area_spec.ring_edges part ring rest === (match ring with [] -> rest | a :: later -> Area_spec.sides part a a later rest)} = Area_spec.ring_edges_def part ring rest
+let (streams_raster_plain_passes @ total) (a : In_streams__Region_spec.point) (b : In_streams__Region_spec.point) (s : In_streams__Region_spec.spot) : {ok : unit | In_streams__Raster_plain.passes a b s === (let k : t = s.In_streams__Region_spec.size in let ax = a.In_streams__Region_spec.x * k - s.In_streams__Region_spec.sx in let ay = a.In_streams__Region_spec.y * k - s.In_streams__Region_spec.sy in let bx = b.In_streams__Region_spec.x * k - s.In_streams__Region_spec.sx in let by = b.In_streams__Region_spec.y * k - s.In_streams__Region_spec.sy in
+  let turn = ax * by - bx * ay in (ay <= 0Z && 0Z < by && 0Z < turn) || (by <= 0Z && 0Z < ay && turn < 0Z))} = In_streams__Raster_plain.passes_def a b s
 let (texts_platexts_is_letter @ total) (c : t) (n : t) : {ok : unit | In_texts__Plain_texts.is_letter c n === (c = 64Z + n || c = 96Z + n)} = In_texts__Plain_texts.is_letter_def c n
 let (shapes_plain_rings_with @ total) (p : In_shapes__Shape_spec.part) (x : t) (y : t) : {ok : unit | In_shapes__Plain.rings_with p x y === (match p with [] -> 0Z | r :: rest -> (if (In_shapes__Plain.up_in r x y + In_shapes__Plain.down_in r x y) mod 2Z = 1Z then 1Z else 0Z) + In_shapes__Plain.rings_with rest x y)} = In_shapes__Plain.rings_with_def p x y
 let (shapes_shape_spec_part_times @ total) (n : t) (p : In_shapes__Shape_spec.part) : {ok : unit | In_shapes__Shape_spec.part_times n p === (match p with [] -> [] | r :: rest -> In_shapes__Shape_spec.ring_times n r :: In_shapes__Shape_spec.part_times n rest)} = In_shapes__Shape_spec.part_times_def n p
@@ -661,6 +868,22 @@ let (shapes_cell_spec_merged_in @ total) (rounds : t) (l : In_shapes__Cell_spec.
 let (shapes_cell_spec_single @ total) (l : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.single l === (match l with [] -> [] | p :: later -> [ p ] :: In_shapes__Cell_spec.single later)} = In_shapes__Cell_spec.single_def l
 let (shapes_cell_spec_inner @ total) (bottom : t) (top : t) (y : t) (rest : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.inner bottom top y rest === (if bottom < y && y < top then In_shapes__Cell_spec.height y 1Z :: rest else rest)} = In_shapes__Cell_spec.inner_def bottom top y rest
 let (shapes_cell_spec_crossings_of @ total) (bottom : t) (top : t) (e : In_shapes__Cell_spec.side) (l : In_shapes__Cell_spec.side list) (rest : In_shapes__Cell_spec.item list) : {ok : unit | In_shapes__Cell_spec.crossings_of bottom top e l rest === (match l with [] -> rest | f :: later -> In_shapes__Cell_spec.crossing bottom top e f (In_shapes__Cell_spec.crossings_of bottom top e later rest))} = In_shapes__Cell_spec.crossings_of_def bottom top e l rest
+let (area_spec_with_corner @ total) (c : Area_spec.corner) (b : Area_spec.box) : {ok : unit | Area_spec.with_corner c b === (match b with
+  | Area_spec.Nothing -> Area_spec.Box (c.Area_spec.x, c.Area_spec.x, c.Area_spec.y, c.Area_spec.y)
+  | Area_spec.Box (west, east, south, north) -> Area_spec.Box (Area_spec.least c.Area_spec.x west, Area_spec.most c.Area_spec.x east, Area_spec.least c.Area_spec.y south, Area_spec.most c.Area_spec.y north))} = Area_spec.with_corner_def c b
+let (area_spec_divisor @ total) (a : t) (b : t) : {ok : unit | Area_spec.divisor a b === (if 0Z < b then Area_spec.divisor b (a mod b) else a)} = Area_spec.divisor_def a b
+let (area_spec_plus @ total) (a : Area_spec.fraction) (b : Area_spec.fraction) : {ok : unit | Area_spec.plus a b === (if a.Area_spec.n = 0Z then b else if b.Area_spec.n = 0Z then a else { Area_spec.n = a.Area_spec.n * b.Area_spec.d + b.Area_spec.n * a.Area_spec.d; Area_spec.d = a.Area_spec.d * b.Area_spec.d })} = Area_spec.plus_def a b
+let (ground_spec_area @ total) (d : t) (n : t) (s : t) (w : t) : {ok : unit | Ground_spec.area d n s w === ((2Z * Ground_spec.above d n s w + Ground_spec.below d) / (2Z * Ground_spec.below d))} = Ground_spec.area_def d n s w
+let (area_spec_within @ total) (low : t) (high : t) (l : Area_spec.edge list) : {ok : unit | Area_spec.within low high l === (match l with
+  | [] -> []
+  | e :: later -> if e.Area_spec.low < high && low < e.Area_spec.high then e :: Area_spec.within low high later else Area_spec.within low high later)} = Area_spec.within_def low high l
+let (area_spec_sorted @ total) (l : Area_spec.place list) : {ok : unit | Area_spec.sorted l === (Area_spec.merged_in 24Z (Area_spec.single l))} = Area_spec.sorted_def l
+let (area_spec_ends @ total) (low : t) (high : t) (l : Area_spec.edge list) (rest : Area_spec.place list) : {ok : unit | Area_spec.ends low high l rest === (match l with [] -> rest | e :: later -> Area_spec.inner low high e.Area_spec.low (Area_spec.inner low high e.Area_spec.high (Area_spec.ends low high later rest)))} = Area_spec.ends_def low high l rest
+let (area_spec_crossings @ total) (low : t) (high : t) (l : Area_spec.edge list) (rest : Area_spec.place list) : {ok : unit | Area_spec.crossings low high l rest === (match l with [] -> rest | e :: later -> Area_spec.crossings_of low high e later (Area_spec.crossings low high later rest))} = Area_spec.crossings_def low high l rest
+let (area_spec_slabs @ total) (alone : bool) (l : Area_spec.edge list) (a : Area_spec.place) (heights : Area_spec.place list) : {ok : unit | Area_spec.slabs alone l a heights === (match heights with [] -> [] | b :: later -> Area_spec.slab alone l a b :: Area_spec.slabs alone l b later)} = Area_spec.slabs_def alone l a heights
+let (area_spec_sides @ total) (part : t) (first : Area_spec.corner) (a : Area_spec.corner) (later : Area_spec.corner list) (rest : Area_spec.edge list) : {ok : unit | Area_spec.sides part first a later rest === (match later with
+  | [] -> Area_spec.side part a first rest
+  | b :: more -> Area_spec.side part a b (Area_spec.sides part first b more rest))} = Area_spec.sides_def part first a later rest
 let (shapes_plain_up_in @ total) (r : In_shapes__Shape_spec.ring) (x : t) (y : t) : {ok : unit | In_shapes__Plain.up_in r x y === (match r with [] -> 0Z | c :: rest -> In_shapes__Plain.ups (In_shapes__Plain.last_of c rest) r x y)} = In_shapes__Plain.up_in_def r x y
 let (shapes_plain_down_in @ total) (r : In_shapes__Shape_spec.ring) (x : t) (y : t) : {ok : unit | In_shapes__Plain.down_in r x y === (match r with [] -> 0Z | c :: rest -> In_shapes__Plain.downs (In_shapes__Plain.last_of c rest) r x y)} = In_shapes__Plain.down_in_def r x y
 let (shapes_shape_spec_ring_times @ total) (n : t) (r : In_shapes__Shape_spec.ring) : {ok : unit | In_shapes__Shape_spec.ring_times n r === (match r with [] -> [] | c :: rest -> In_shapes__Shape_spec.corner_times n c :: In_shapes__Shape_spec.ring_times n rest)} = In_shapes__Shape_spec.ring_times_def n r
@@ -690,6 +913,21 @@ let (shapes_cell_spec_crossing @ total) (bottom : t) (top : t) (e : In_shapes__C
   let v = f.In_shapes__Cell_spec.cut * e.In_shapes__Cell_spec.rise - e.In_shapes__Cell_spec.cut * f.In_shapes__Cell_spec.rise in let above = if turn < 0Z then 0Z - v else v in let below = if turn < 0Z then 0Z - turn else turn in
   if from * below < above && above < upto * below then In_shapes__Cell_spec.height above below :: rest else rest
   else rest)} = In_shapes__Cell_spec.crossing_def bottom top e f rest
+let (ground_spec_above @ total) (d : t) (n : t) (s : t) (w : t) : {ok : unit | Ground_spec.above d n s w === (w * Ground_spec.pi20 () * Ground_spec.radius () * Ground_spec.radius () * (Ground_spec.e_below () - Ground_spec.e_above ()) * (Ground_spec.zone (Ground_spec.sine (Ground_spec.angle d n)) - Ground_spec.zone (Ground_spec.sine (Ground_spec.angle d s))))} = Ground_spec.above_def d n s w
+let (ground_spec_below @ total) (d : t) : {ok : unit | Ground_spec.below d === (180Z * Ground_spec.ten20 () * d * Ground_spec.e_below () * Ground_spec.scale ())} = Ground_spec.below_def d
+let (area_spec_merged_in @ total) (rounds : t) (l : Area_spec.place list list) : {ok : unit | Area_spec.merged_in rounds l === (if 0Z < rounds then Area_spec.merged_in (rounds - 1Z) (Area_spec.merged_by_two l) else Area_spec.all_merged l)} = Area_spec.merged_in_def rounds l
+let (area_spec_single @ total) (l : Area_spec.place list) : {ok : unit | Area_spec.single l === (match l with [] -> [] | p :: later -> [p] :: Area_spec.single later)} = Area_spec.single_def l
+let (area_spec_inner @ total) (low : t) (high : t) (y : t) (rest : Area_spec.place list) : {ok : unit | Area_spec.inner low high y rest === (if low < y && y < high then { Area_spec.above = y; Area_spec.below = 1Z; Area_spec.of_part = 0Z } :: rest else rest)} = Area_spec.inner_def low high y rest
+let (area_spec_crossings_of @ total) (low : t) (high : t) (e : Area_spec.edge) (l : Area_spec.edge list) (rest : Area_spec.place list) : {ok : unit | Area_spec.crossings_of low high e l rest === (match l with [] -> rest | f :: later -> Area_spec.crossing low high e f (Area_spec.crossings_of low high e later rest))} = Area_spec.crossings_of_def low high e l rest
+let (area_spec_slab @ total) (alone : bool) (l : Area_spec.edge list) (a : Area_spec.place) (b : Area_spec.place) : {ok : unit | Area_spec.slab alone l a b === (let high = b.Area_spec.above * a.Area_spec.below - a.Area_spec.above * b.Area_spec.below in
+  if high <= 0Z then Area_spec.zero ()
+  else
+  let below = a.Area_spec.below * b.Area_spec.below in
+  let m = a.Area_spec.above * b.Area_spec.below + b.Area_spec.above * a.Area_spec.below in
+  let d = 2Z * below in
+  let long = Area_spec.length_inside alone false [] (Area_spec.sorted (Area_spec.at_height m d l)) in
+  Area_spec.reduced { Area_spec.n = long.Area_spec.n * high; Area_spec.d = long.Area_spec.d * d * below })} = Area_spec.slab_def alone l a b
+let (area_spec_side @ total) (part : t) (a : Area_spec.corner) (b : Area_spec.corner) (rest : Area_spec.edge list) : {ok : unit | Area_spec.side part a b rest === (if a.Area_spec.y < b.Area_spec.y then Area_spec.upward part a b :: rest else if b.Area_spec.y < a.Area_spec.y then Area_spec.upward part b a :: rest else rest)} = Area_spec.side_def part a b rest
 let (shapes_plain_ups @ total) (before_ : In_shapes__Shape_spec.corner) (r : In_shapes__Shape_spec.ring) (x : t) (y : t) : {ok : unit | In_shapes__Plain.ups before_ r x y === (match r with [] -> 0Z | c :: rest -> (if In_shapes__Plain.counts_up before_ c x y then 1Z else 0Z) + In_shapes__Plain.ups c rest x y)} = In_shapes__Plain.ups_def before_ r x y
 let (shapes_plain_last_of @ total) (c : In_shapes__Shape_spec.corner) (r : In_shapes__Shape_spec.ring) : {ok : unit | In_shapes__Plain.last_of c r === (match r with [] -> c | d :: rest -> In_shapes__Plain.last_of d rest)} = In_shapes__Plain.last_of_def c r
 let (shapes_plain_downs @ total) (before_ : In_shapes__Shape_spec.corner) (r : In_shapes__Shape_spec.ring) (x : t) (y : t) : {ok : unit | In_shapes__Plain.downs before_ r x y === (match r with [] -> 0Z | c :: rest -> (if In_shapes__Plain.counts_up c before_ x y then 1Z else 0Z) + In_shapes__Plain.downs c rest x y)} = In_shapes__Plain.downs_def before_ r x y
@@ -705,8 +943,88 @@ let (shapes_cell_spec_merged @ total) (k : In_shapes__Cell_spec.item list) (l : 
   | [] -> k
   | q :: l_later ->
   if In_shapes__Cell_spec.before p q then p :: In_shapes__Cell_spec.merged k_later (q :: l_later) else q :: In_shapes__Cell_spec.merged (p :: k_later) l_later))} = In_shapes__Cell_spec.merged_def k l
+let (ground_spec_pi20 @ total) (u : unit) : {ok : unit | Ground_spec.pi20 () === (314_159_265_358_979_323_846Z)} = Ground_spec.pi20_def ()
+let (ground_spec_radius @ total) (u : unit) : {ok : unit | Ground_spec.radius () === (637_813_700Z)} = Ground_spec.radius_def ()
+let (ground_spec_e_below @ total) (u : unit) : {ok : unit | Ground_spec.e_below () === (Ground_spec.flat () * Ground_spec.flat ())} = Ground_spec.e_below_def ()
+let (ground_spec_e_above @ total) (u : unit) : {ok : unit | Ground_spec.e_above () === (2_000_000_000Z * Ground_spec.flat () - 1_000_000_000_000_000_000Z)} = Ground_spec.e_above_def ()
+let (ground_spec_zone @ total) (s : t) : {ok : unit | Ground_spec.zone s === (let u = Ground_spec.e_above () * s * s / (Ground_spec.e_below () * Ground_spec.scale ()) in
+  let y10 = Ground_spec.term 10Z u 0Z in
+  let y9 = Ground_spec.term 9Z u y10 in
+  let y8 = Ground_spec.term 8Z u y9 in
+  let y7 = Ground_spec.term 7Z u y8 in
+  let y6 = Ground_spec.term 6Z u y7 in
+  let y5 = Ground_spec.term 5Z u y6 in
+  let y4 = Ground_spec.term 4Z u y5 in
+  let y3 = Ground_spec.term 3Z u y4 in
+  let y2 = Ground_spec.term 2Z u y3 in
+  let y1 = Ground_spec.term 1Z u y2 in
+  let y0 = Ground_spec.term 0Z u y1 in
+  s * y0 / Ground_spec.scale ())} = Ground_spec.zone_def s
+let (ground_spec_sine @ total) (x : t) : {ok : unit | Ground_spec.sine x === (let xx = x * x / Ground_spec.scale () in
+  let y13 = Ground_spec.bracket 702Z xx (Ground_spec.scale ()) in
+  let y12 = Ground_spec.bracket 600Z xx y13 in
+  let y11 = Ground_spec.bracket 506Z xx y12 in
+  let y10 = Ground_spec.bracket 420Z xx y11 in
+  let y9 = Ground_spec.bracket 342Z xx y10 in
+  let y8 = Ground_spec.bracket 272Z xx y9 in
+  let y7 = Ground_spec.bracket 210Z xx y8 in
+  let y6 = Ground_spec.bracket 156Z xx y7 in
+  let y5 = Ground_spec.bracket 110Z xx y6 in
+  let y4 = Ground_spec.bracket 72Z xx y5 in
+  let y3 = Ground_spec.bracket 42Z xx y4 in
+  let y2 = Ground_spec.bracket 20Z xx y3 in
+  let y1 = Ground_spec.bracket 6Z xx y2 in
+  x * y1 / Ground_spec.scale ())} = Ground_spec.sine_def x
+let (ground_spec_angle @ total) (d : t) (v : t) : {ok : unit | Ground_spec.angle d v === (v * Ground_spec.pi20 () * Ground_spec.scale () / (180Z * Ground_spec.ten20 () * d))} = Ground_spec.angle_def d v
+let (ground_spec_ten20 @ total) (u : unit) : {ok : unit | Ground_spec.ten20 () === (100_000_000_000_000_000_000Z)} = Ground_spec.ten20_def ()
+let (ground_spec_scale @ total) (u : unit) : {ok : unit | Ground_spec.scale () === (1_208_925_819_614_629_174_706_176Z)} = Ground_spec.scale_def ()
+let (area_spec_merged_by_two @ total) (l : Area_spec.place list list) : {ok : unit | Area_spec.merged_by_two l === (match l with
+  | [] -> []
+  | a :: later -> (match later with [] -> [a] | b :: rest -> Area_spec.merged a b :: Area_spec.merged_by_two rest))} = Area_spec.merged_by_two_def l
+let (area_spec_all_merged @ total) (l : Area_spec.place list list) : {ok : unit | Area_spec.all_merged l === (match l with [] -> [] | a :: later -> Area_spec.merged a (Area_spec.all_merged later))} = Area_spec.all_merged_def l
+let (area_spec_crossing @ total) (low : t) (high : t) (e : Area_spec.edge) (f : Area_spec.edge) (rest : Area_spec.place list) : {ok : unit | Area_spec.crossing low high e f rest === (let from = Area_spec.most low (Area_spec.most e.Area_spec.low f.Area_spec.low) in
+  let upto = Area_spec.least high (Area_spec.least e.Area_spec.high f.Area_spec.high) in
+  if from < upto then
+  let turn = e.Area_spec.lean * f.Area_spec.rise - f.Area_spec.lean * e.Area_spec.rise in
+  if turn = 0Z then rest
+  else
+  let y = f.Area_spec.cut * e.Area_spec.rise - e.Area_spec.cut * f.Area_spec.rise in
+  let above = if turn < 0Z then 0Z - y else y in
+  let below = if turn < 0Z then 0Z - turn else turn in
+  if from * below < above && above < upto * below then { above; below; Area_spec.of_part = 0Z } :: rest else rest
+  else rest)} = Area_spec.crossing_def low high e f rest
+let (area_spec_length_inside @ total) (alone : bool) (was : bool) (odd : t list) (l : Area_spec.place list) : {ok : unit | Area_spec.length_inside alone was odd l === (match l with
+  | [] -> Area_spec.zero ()
+  | p :: later ->
+  let next = Area_spec.toggled p.Area_spec.of_part odd in
+  let is = Area_spec.inside alone next in
+  let rest = Area_spec.length_inside alone is next later in
+  if is then (if was then rest else Area_spec.plus { Area_spec.n = 0Z - p.Area_spec.above; Area_spec.d = p.Area_spec.below } rest)
+  else if was then Area_spec.plus { Area_spec.n = p.Area_spec.above; Area_spec.d = p.Area_spec.below } rest else rest)} = Area_spec.length_inside_def alone was odd l
+let (area_spec_at_height @ total) (m : t) (d : t) (l : Area_spec.edge list) : {ok : unit | Area_spec.at_height m d l === (match l with
+  | [] -> []
+  | e :: later ->
+  if e.Area_spec.low * d <= m && m < e.Area_spec.high * d
+  then { Area_spec.above = 0Z - (e.Area_spec.cut * d + m * e.Area_spec.lean); Area_spec.below = e.Area_spec.rise; Area_spec.of_part = e.Area_spec.part } :: Area_spec.at_height m d later
+  else Area_spec.at_height m d later)} = Area_spec.at_height_def m d l
+let (area_spec_upward @ total) (part : t) (a : Area_spec.corner) (b : Area_spec.corner) : {ok : unit | Area_spec.upward part a b === ({ part; Area_spec.low = a.Area_spec.y; Area_spec.high = b.Area_spec.y; Area_spec.cut = a.Area_spec.x * (b.Area_spec.y - a.Area_spec.y) - a.Area_spec.y * (b.Area_spec.x - a.Area_spec.x); Area_spec.lean = b.Area_spec.x - a.Area_spec.x; Area_spec.rise = b.Area_spec.y - a.Area_spec.y })} = Area_spec.upward_def part a b
 let (shapes_plain_counts_up @ total) (p : In_shapes__Shape_spec.corner) (q : In_shapes__Shape_spec.corner) (x : t) (y : t) : {ok : unit | In_shapes__Plain.counts_up p q x y === (p.In_shapes__Shape_spec.y <= y && y < q.In_shapes__Shape_spec.y && x * (q.In_shapes__Shape_spec.y - p.In_shapes__Shape_spec.y) < p.In_shapes__Shape_spec.x * (q.In_shapes__Shape_spec.y - p.In_shapes__Shape_spec.y) + (y - p.In_shapes__Shape_spec.y) * (q.In_shapes__Shape_spec.x - p.In_shapes__Shape_spec.x))} = In_shapes__Plain.counts_up_def p q x y
 let (shapes_cell_spec_before @ total) (p : In_shapes__Cell_spec.item) (q : In_shapes__Cell_spec.item) : {ok : unit | In_shapes__Cell_spec.before p q === (p.In_shapes__Cell_spec.above * q.In_shapes__Cell_spec.below <= q.In_shapes__Cell_spec.above * p.In_shapes__Cell_spec.below)} = In_shapes__Cell_spec.before_def p q
+let (ground_spec_flat @ total) (u : unit) : {ok : unit | Ground_spec.flat () === (298_257_223_563Z)} = Ground_spec.flat_def ()
+let (ground_spec_term @ total) (k : t) (u : t) (y : t) : {ok : unit | Ground_spec.term k u y === ((k + 1Z) * Ground_spec.scale () / (2Z * k + 1Z) + u * y / Ground_spec.scale ())} = Ground_spec.term_def k u y
+let (ground_spec_bracket @ total) (c : t) (xx : t) (y : t) : {ok : unit | Ground_spec.bracket c xx y === (Ground_spec.scale () - xx * y / (c * Ground_spec.scale ()))} = Ground_spec.bracket_def c xx y
+let (area_spec_merged @ total) (a : Area_spec.place list) (b : Area_spec.place list) : {ok : unit | Area_spec.merged a b === (match a with
+  | [] -> b
+  | p :: a_later ->
+  (match b with
+  | [] -> a
+  | q :: b_later ->
+  if Area_spec.before p q then p :: Area_spec.merged a_later (q :: b_later) else q :: Area_spec.merged (p :: a_later) b_later))} = Area_spec.merged_def a b
+let (area_spec_toggled @ total) (part : t) (odd : t list) : {ok : unit | Area_spec.toggled part odd === (match odd with [] -> [part] | p :: later -> if p = part then later else p :: Area_spec.toggled part later)} = Area_spec.toggled_def part odd
+let (area_spec_inside @ total) (alone : bool) (odd : t list) : {ok : unit | Area_spec.inside alone odd === (Area_spec.in_first odd && (alone || Area_spec.in_second odd))} = Area_spec.inside_def alone odd
+let (area_spec_before @ total) (p : Area_spec.place) (q : Area_spec.place) : {ok : unit | Area_spec.before p q === (p.Area_spec.above * q.Area_spec.below <= q.Area_spec.above * p.Area_spec.below)} = Area_spec.before_def p q
+let (area_spec_in_first @ total) (odd : t list) : {ok : unit | Area_spec.in_first odd === (match odd with [] -> false | p :: later -> 0Z <= p || Area_spec.in_first later)} = Area_spec.in_first_def odd
+let (area_spec_in_second @ total) (odd : t list) : {ok : unit | Area_spec.in_second odd === (match odd with [] -> false | p :: later -> p < 0Z || Area_spec.in_second later)} = Area_spec.in_second_def odd
 END
 cat > $out/older.ml <<'END'
 (* In the files of these words nothing is opened that has comparisons, so those here are of whole numbers of the machine. *)
@@ -884,6 +1202,27 @@ let (met_bodies @ total) (grow : {g : Bigint.t | Bigint.( <= ) 0Z g && Bigint.( 
   ghost_ (Rule_plain.why_refused_def (Asked_form.Body q); Rule_plain.refused_as_def (Body_plain.body_words_bad q) (Body_plain.body_too_much q) (Body_plain.body_out_of_range q) (Body_plain.no_centre q); Asked_form.is_said_def (Asked_form.Body q);
     Body_plain.body_words_bad_def q; Body_plain.body_too_much_def q; Body_plain.body_out_of_range_def q; Body_plain.no_centre_def q; Body_plain.map_far_def m; Land_plain.is_far_def { Area_spec.x = 0Z; y = 0Z };
     Plain.outside_def 0Z grow 1_000_000Z; Plain.outside_def 0Z small 100_000_000_000_000_000Z; Plain.outside_def 0Z touched 1Z; Plain.outside_def 1Z 1Z 1_000_000_000_000_000Z); q
+(* A question of section 6 that is not refused, for each number of lines and of polygons that the rule allows, and names of each length that it allows. A line has one part of two
+   corners, and a polygon is a square. *)
+let rec (lines_of @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n}) (b : {b : In_texts__Cell_spec.bag | not (Rivers_plain.name_long b) && Asked_form.is_text b}) :
+    {l : Rivers_spec.line list | Rivers_plain.lines_in l = n && Rivers_plain.things_of_lines l = Bigint.mul 3Z n && not (Rivers_plain.some_line_long l) && not (Rivers_plain.some_line_far l) && Asked_form.are_named l} =
+  let a = { Area_spec.x = 0Z; y = 0Z } in let c = { Area_spec.x = 1Z; y = 0Z } in let r1 = [ c ] in let r = a :: r1 in let ways = [ r ] in
+  let l = if Bigint.( <= ) n 0Z then [] else { Rivers_spec.name = b; ways } :: lines_of (Bigint.sub n 1Z) b in
+  ghost_ (Rivers_plain.lines_in_def l; Rivers_plain.things_of_lines_def l; Rivers_plain.some_line_long_def l; Rivers_plain.some_line_far_def l; Asked_form.are_named_def l; Rivers_plain.things_of_ways_def ways; Rivers_plain.things_of_ways_def [];
+    Land_plain.corners_of_def r; Land_plain.corners_of_def r1; Land_plain.corners_of_def []; Land_plain.part_far_def ways; Land_plain.part_far_def []; Land_plain.ring_far_def r; Land_plain.ring_far_def r1; Land_plain.ring_far_def []; Land_plain.is_far_def a; Land_plain.is_far_def c); l
+[@@decreases if Bigint.( <= ) n 0Z then 0Z else n]
+let rec (lakes_of @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n}) (b : {b : In_texts__Cell_spec.bag | not (Rivers_plain.name_long b) && Asked_form.is_text b}) :
+    {l : Rivers_spec.lake list | Rivers_plain.lakes_in l = n && Rivers_plain.things_of_lakes l = Bigint.mul 6Z n && not (Rivers_plain.some_lake_long l) && not (Rivers_plain.some_lake_far l) && Asked_form.are_called l} =
+  let l = if Bigint.( <= ) n 0Z then [] else (let o = square () in { Rivers_spec.called = b; shore = o } :: lakes_of (Bigint.sub n 1Z) b) in
+  ghost_ (Rivers_plain.lakes_in_def l; Rivers_plain.things_of_lakes_def l; Rivers_plain.some_lake_long_def l; Rivers_plain.some_lake_far_def l; Asked_form.are_called_def l); l
+[@@decreases if Bigint.( <= ) n 0Z then 0Z else n]
+let rec (signs_many @ total) (l : Bigint.t list) : {u : unit | Land_spec.many l = Works_plain.signs_in l} = Land_spec.many_def l; Works_plain.signs_in_def l; match l with [] -> () | _ :: r -> signs_many r
+let (met_rivers @ total) (n : {n : Bigint.t | Bigint.( <= ) 0Z n && Bigint.( <= ) n 1_000_000Z}) (k : {k : Bigint.t | Bigint.( <= ) 0Z k && Bigint.( <= ) k 1_000_000Z}) (s : {s : Bigint.t | Bigint.( <= ) 0Z s && Bigint.( <= ) s 1_000Z}) :
+    {q : Rivers_spec.basin | Rivers_plain.lines_in q.Rivers_spec.lines = n && Rivers_plain.lakes_in q.Rivers_spec.lakes = k && Rule_plain.why_refused (Asked_form.Rivers q) = 0Z && Asked_form.is_said (Asked_form.Rivers q)} =
+  let signs = signs_of s in let b = In_texts__Cell_spec.Full signs in ghost_ (Rivers_plain.name_long_def b; Asked_form.is_text_def b; signs_many signs);
+  let rim = centred () in let lines = lines_of n b in let lakes = lakes_of k b in let q = { Rivers_spec.rim; lines; lakes } in
+  ghost_ (Rule_plain.why_refused_def (Asked_form.Rivers q); Rule_plain.refused_as_def false (Rivers_plain.basin_too_much q) (Rivers_plain.basin_out_of_range q) (Rivers_plain.without_scales q); Asked_form.is_said_def (Asked_form.Rivers q);
+    Rivers_plain.basin_too_much_def q; Rivers_plain.basin_out_of_range_def q; Rivers_plain.without_scales_def q); q
 END
 voxc=$native/areas/voxc; strict="-O3 -w +228-222-226 -warn-error +228"; written="contract.ml words.ml older.ml letters.ml premises.ml"
 # For each group a file with a line `module Name = In_places__Name` for each of its files. It is opened for them when they are compiled, so the name of a file in a
@@ -898,17 +1237,19 @@ for m in $files; do
   case ${m#In_*:} in
     vox/*) cp $vox/verification/library/$b.mli $out/; (cd $out; $voxc -O3 -w -228 -c $b.mli $b.ml) ;;
     zones/*) shared+=($b.ml); (cd $out; $voxc -O3 -w -222-228 "${set_[@]}" -c $b.ml) ;;
-    ground/*|overlaps/*|shapes/*|near/*|outline/*|places/bytes_spec|village_texts/*|library/*|villages/*) shared+=($b.ml); (cd $out; $voxc $strict "${set_[@]}" -c $b.ml) ;;
+    ground/*|overlaps/*|shapes/*|near/*|outline/*|places/bytes_spec|village_texts/*|library/*|villages/*|recharge/*) shared+=($b.ml); (cd $out; $voxc $strict "${set_[@]}" -c $b.ml) ;;
     *) own+=($b.ml); (cd $out; $voxc $strict "${set_[@]}" -c $b.ml) ;;
   esac
 done
 cp shape_chains_2/run.ml $out/; cd $out; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names at the end are those that it uses without one: the contract holds them by laws of their own.
-"$python" -I -B $native/shape_chains_2/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml older.ml letters.ml -- rule_plain.ml works_plain.ml body_plain.ml answer_plain.ml -- \
+"$python" -I -B $native/shape_chains_2/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml older.ml letters.ml -- rule_plain.ml works_plain.ml body_plain.ml answer_plain.ml rivers_plain.ml -- \
   plain.ml land_plain.ml villages_plain.ml land_spec.ml asked_form.ml handed.ml in_chains__Asked_form.ml in_places__Shapes_plain.ml in_texts__Plain.ml in_texts__Plain_texts.ml in_texts__Words_spec.ml text_spec.ml text_laws.ml whole_laws.ml \
-  body_spec.ml real_spec.ml in_shapes__Shape_spec.ml in_shapes__Cell_spec.ml in_shapes__Plain.ml in_shapes__Plain_maps.ml -- \
-  Question_spec.reply Reading.question_in Land_spec.many In_shapes__Plain.amount Body_plain.whole_root
+  body_spec.ml real_spec.ml in_shapes__Shape_spec.ml in_shapes__Cell_spec.ml in_shapes__Plain.ml in_shapes__Plain_maps.ml \
+  rivers_spec.ml margin_laws.ml areas_plain.ml in_streams__Region_spec.ml in_streams__Stream_spec.ml in_streams__Fraction_spec.ml in_streams__Share_laws.ml in_streams__Real_laws.ml in_streams__Stream_laws.ml in_streams__Raster_plain.ml -- \
+  Question_spec.reply Reading.question_in Land_spec.many In_shapes__Plain.amount Body_plain.whole_root \
+  In_streams__Real_laws.value In_streams__Stream_spec.share In_streams__Stream_spec.length_of In_streams__Stream_spec.at_share In_streams__Share_laws.cutting In_streams__Fraction_spec.whole
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o shape_chains_2

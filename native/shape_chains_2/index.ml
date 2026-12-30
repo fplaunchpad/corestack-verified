@@ -10,4 +10,4 @@ let (quick_reply @ total) (l : word list) : {r : t option list | r === Question_
   | Question q ->
     ghost_ (Question_spec.answered_def q; Question_spec.answer_def q);
     let why = Question_spec.refusal q in
-    if why <> 0Z then Cell_spec.refuse why else Some 0Z :: (match q with Works s -> Works_code.quick_works s | Body p -> Body_code.quick_body p)
+    if why <> 0Z then Cell_spec.refuse why else Some 0Z :: (match q with Works s -> Works_code.quick_works s | Body p -> Body_code.quick_body p | Rivers b -> Rivers_code.quick_basin b)

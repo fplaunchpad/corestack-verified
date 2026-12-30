@@ -95,6 +95,10 @@ def lines(RUN, t, q, at, wrong):
     l = [q[:j] + [q[j] + s * 2 ** k] + q[j + 1:] for k in (31, 32, 61, 62, 63, 64, 128) for j in range(len(q)) if q[j] is not None for s in (1, -1)]; gives('powers of two', b''.join(map(line, l)), b''.join(line(answer(x)) for x in l))
     q = e.pond(e.around(78, '13.5', '0.0001', '0.0002'), e.dot('78.0001', '13.5'), e.dot(78, '13.5', None)); gives('a question of section 5', line(q), line([0, 7, 1, 1, None, 1, 0, 2_395_542, 15_000, 78 * 10 ** 9, 135 * 10 ** 8, e.KX, e.KY]))
     l = [q[:j] + [q[j] + s * 2 ** k] + q[j + 1:] for k in (31, 32, 61, 62, 63, 64, 128) for j in range(len(q)) if q[j] is not None for s in (1, -1)]; gives('powers of two in section 5', b''.join(map(line, l)), b''.join(line(answer(x)) for x in l))
+    # Section 6, with a river of two lines: 2 times 0.001 degree, and 0.000006 square degrees.
+    q = e.river_question([('b', e.level('13.5', '78.001', '78.002')), ('B', e.level('13.5', '78.001', '78.002')), (None, [])], [('c', e.rect('78.002', '13.5', '78.004', '13.503'))])
+    gives('a question of section 6', line(q), line([0, 2, 1, 216_527, 3, 0, 718_647_880, 78_005 * 10 ** 6, 135 * 10 ** 8, e.KX, e.KY]))
+    l = [q[:j] + [q[j] + s * 2 ** k] + q[j + 1:] for k in (31, 32, 61, 62, 63, 64, 128) for j in range(len(q)) if q[j] is not None for s in (1, -1)]; gives('powers of two in section 6', b''.join(map(line, l)), b''.join(line(answer(x)) for x in l))
 def main(folder):
     q = e.ask([e.ONE], [((5 * e.D, 7), None, None)]); at = len(q) - 3
     with tempfile.TemporaryDirectory(prefix='chains-') as t: lines(str(pathlib.Path(folder).resolve() / 'shape_chains_2'), pathlib.Path(t), q, at, line([13]))

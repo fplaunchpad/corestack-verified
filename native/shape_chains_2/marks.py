@@ -17,14 +17,14 @@ module in front has to be the one that the definition means there, so a word is 
 files MIXED, of which only some words are used, this holds for each name with [@def] that an equation or contract.ml names. The files WORDS have nothing but
 equations, and an equation names no word that has none, but for the last ones, FILE.NAME, or FILE.* for each name of a file, which build.sh holds by other laws.
 A file in_x__Name.ml is one of a group that is compiled with a prefix: in_x.ml says that Name is In_x__Name, and the files of the group read Name so. The file is
-compiled with these settings here too, and a module that a definition names is looked up like this.
+compiled with these settings here too, and a module that a definition names is looked up like this. So is a short name that a file gives with `module R = Vox_real`.
 build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
 GROUPS = [[]]
 for a in sys.argv[1:]: GROUPS.append([]) if a == '--' else GROUPS[-1].append(a)
 OWN, SHARED, WORDS, DEFINED, MIXED, HELD = GROUPS + [[]] * (6 - len(GROUPS))
-LIBRARY = ('Bigint', 'Iarray', 'Vox_iarray', 'Maps_spec')  # where an equation may end up: these are no words of this folder
+LIBRARY = ('Bigint', 'Iarray', 'Vox_iarray', 'Vox_real', 'Maps_spec')  # where an equation may end up: these are no words of this folder
 def module(stem): return stem[:1].upper() + stem[1:]
 def group(m):
     """The group of the file [m], or None."""
@@ -34,8 +34,15 @@ GROUPED = {g: dict(re.findall(r'^module (\w+) = (\w+)$', pathlib.Path(g[0].lower
 def opened(m):
     """The names of the modules that the file [m] opens, the last one first."""
     return [*reversed(([group(m)] if group(m) else []) + re.findall(r'^open (\w+)$', plain(pathlib.Path(m + '.ml').read_text()), re.M))]
+def short_name(m, w):
+    """The module whose short name [w] is given in the file [m], as by `module R = Vox_real`, or in one that it opens."""
+    f = pathlib.Path(m[:1].lower() + m[1:] + '.ml')
+    if m in GROUPED or w == m or not f.exists(): return None
+    given = dict(re.findall(r'^module (\w+) = (\w+)$', plain(f.read_text()), re.M))
+    return given.get(w) or next((x for o in opened(f.stem) if o != w and (x := short_name(next((GROUPED[g][o] for g in opened(f.stem) if g in GROUPED and o in GROUPED[g]), o), w))), None)
 def real(m, w):
     """The file that the module name [w] means in the file [m]."""
+    if (short := short_name(m, w)): return short
     if w.split('.')[0] in GROUPED and '.' in w: g, w = w.split('.', 1); return GROUPED[g].get(w, w)
     return next((GROUPED[g][w] for g in opened(m) if g in GROUPED and w in GROUPED[g]), w)
 FILES = {module(pathlib.Path(a).stem) for a in OWN + SHARED} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
@@ -104,9 +111,11 @@ def hidden(m, text, tree):
     for o in [real(m, o) for o in reversed(opened(m))] + [module(m)]:
         if o not in NAMES: NAMES[o] = of_library(o)      # a file that has its marks elsewhere
         for n in sorted(NAMES.get(o, set())):
-            if n in seen: yield f'{n} of {o} hides that of {seen[n]}'
+            if n in seen and (m, n) not in ALLOWED: yield f'{n} of {o} hides that of {seen[n]}'
             seen[n] = o
 
+# quick_area.ml and below_laws.ml of native/shape_chains open area_spec.ml, whose zero is a fraction. The type of each function there says which value it has.
+ALLOWED = {('quick_area', 'zero'), ('quick_area', 'zero_def'), ('below_laws', 'zero')}
 # native/library makes an array with this one, and no more is said of it than that it is not total. No statement of this folder names it, and Vox refuses it in a proof.
 PARTIAL = {('in_villages__Fill', 'blank')}
 CONDITION = re.compile(r'\{\s*\w+\s*:[^;{}]*\|')  # {v : t | ...}, and no record

@@ -5,6 +5,7 @@ open Word_spec
 open Land_spec
 open Works_spec
 open Body_spec
+open Rivers_spec
 open Asked_form
 open In_chains
 
@@ -81,12 +82,46 @@ let[@def] jobs_read (l : word list) : {r : said | match r with Nothing -> true |
        | _ -> Nothing))
   | _ -> Nothing
 
+(* The lines and the lakes of section 6, and its question. *)
+let[@def] rec lines_read (n : t) (l : word list) : {r : line list Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_lines v rest && many v = n && are_named v} =
+  if n <= 0Z then (if n = 0Z then begin ghost_ (put_lines_def [] l; many_def ([] : line list); are_named_def []); Reading.Got ([], l) end else Reading.Not)
+  else (match text_read l with Reading.Not -> Reading.Not | Reading.Got (name, m) ->
+    (match Reading.part_read m with Reading.Not -> Reading.Not | Reading.Got (ways, m) ->
+      (match lines_read (n - 1Z) m with Reading.Not -> Reading.Not | Reading.Got (later, rest) -> let v = { name; ways } :: later in ghost_ (put_lines_def v rest; many_def v; are_named_def v); Reading.Got (v, rest))))
+[@@decreases if n < 0Z then 0Z else n]
+let rec (lines_read_back @ total) (v : {v : line list | are_named v}) (more : word list) : {u : unit | 0Z <= many v && lines_read (many v) (put_lines v more) === Reading.Got (v, more)} =
+  put_lines_def v more; many_def v; are_named_def v; lines_read_def (many v) (put_lines v more);
+  match v with [] -> () | x :: later -> lines_read_back later more; let r = put_lines later more in Reading.part_read_back x.ways r; text_read_back x.name (Word (Some (many x.ways)) :: put_rings x.ways r)
+let[@def] rec lakes_read (n : t) (l : word list) : {r : lake list Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_lakes v rest && many v = n && are_called v} =
+  if n <= 0Z then (if n = 0Z then begin ghost_ (put_lakes_def [] l; many_def ([] : lake list); are_called_def []); Reading.Got ([], l) end else Reading.Not)
+  else (match text_read l with Reading.Not -> Reading.Not | Reading.Got (called, m) ->
+    (match Reading.outline_read m with Reading.Not -> Reading.Not | Reading.Got (shore, m) ->
+      (match lakes_read (n - 1Z) m with Reading.Not -> Reading.Not | Reading.Got (later, rest) -> let v = { called; shore } :: later in ghost_ (put_lakes_def v rest; many_def v; are_called_def v); Reading.Got (v, rest))))
+[@@decreases if n < 0Z then 0Z else n]
+let rec (lakes_read_back @ total) (v : {v : lake list | are_called v}) (more : word list) : {u : unit | 0Z <= many v && lakes_read (many v) (put_lakes v more) === Reading.Got (v, more)} =
+  put_lakes_def v more; many_def v; are_called_def v; lakes_read_def (many v) (put_lakes v more);
+  match v with [] -> () | x :: later -> lakes_read_back later more; let r = put_lakes later more in Reading.outline_read_back x.shore r; text_read_back x.called (put_outline x.shore r)
+let[@def] basin_read (l : word list) : {r : said | match r with Nothing -> true | Question q -> (match l with [] -> false | _ :: m -> Word (Some 6Z) :: m === asked q) && is_said q} =
+  match l with
+  | _ :: r ->
+    (match Reading.outline_read r with
+     | Reading.Got (rim, Word (Some n) :: r) ->
+       (match lines_read n r with
+        | Reading.Got (lines, Word (Some n) :: r) ->
+          (match lakes_read n r with Reading.Got (lakes, []) -> let q = Rivers { rim; lines; lakes } in ghost_ (asked_def q; is_said_def q); Question q | _ -> Nothing)
+        | _ -> Nothing)
+     | _ -> Nothing)
+  | [] -> Nothing
+
 (* The question of a line, or none. *)
 let[@def] question_in (l : word list) : {r : said | match r with Nothing -> true | Question q -> l === asked q && is_said q} =
-  match l with Word (Some s) :: _ -> if s = 4Z then jobs_read l else if s = 5Z then pond_read l else Nothing | _ -> Nothing
+  match l with Word (Some s) :: _ -> if s = 4Z then jobs_read l else if s = 5Z then pond_read l else if s = 6Z then basin_read l else Nothing | _ -> Nothing
 let (line_is_asked @ total) (l : word list) : {u : unit | match question_in l with Nothing -> true | Question q -> l === asked q && is_said q} = let _ = question_in l in ()
 let (question_back @ total) (q : {q : question | is_said q}) : {u : unit | question_in (asked q) === Question q} =
   asked_def q; is_said_def q; question_in_def (asked q);
   match q with
   | Works s -> jobs_read_def (asked q); Reading.sheds_list_back s.areas (Word (Some (many s.works)) :: put_works s.works []); works_read_back s.works []
   | Body p -> pond_read_def (asked q); let c = put_map p.catchment [] in Reading.outline_read_back p.land_ (put_map p.order c); map_read_back p.order c; map_read_back p.catchment []
+  | Rivers b ->
+    basin_read_def (asked q); let d = put_lakes b.lakes [] in let c = Word (Some (many b.lakes)) :: d in let e = Word (Some (many b.lines)) :: put_lines b.lines c in
+    Reading.outline_read_back b.rim e; lines_read_back b.lines c; lakes_read_back b.lakes []

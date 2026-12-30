@@ -1,7 +1,7 @@
 """The examples of the rule and others at the ends of each range, with answers worked out by hand from the words, and questions made by chance with the answers of model.py.
 examples.py FOLDER [COUNT SEED] runs them all with the program shape_chains_2 in FOLDER. Each stands as [case(name, question, answer)]; M is missing. No answer of [words],
-[places], [stamps], [kinds], [steps], [refusals], [rule_5], [scales], [pixels], [faults_5] and [many_of_each] is taken from model.py: each step of the rule has one there in which it shows when the step is left out."""
-import pathlib, random, subprocess, sys, tempfile
+[places], [stamps], [kinds], [steps], [refusals], [rule_5], [scales], [pixels], [faults_5], [many_of_each] and those of section 6 is taken from model.py: each step of the rule has one there in which it shows when the step is left out."""
+import math, pathlib, random, subprocess, sys, tempfile
 from fractions import Fraction as F
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model
@@ -257,6 +257,10 @@ def pixels():
     for g, v in ((553_116, NO), (553_117, yes)): case(f'just at the margin, {g:,}', pond(around(78, '12.14', '0.0002', '0.0002'), dot(78, '12.1451'), NONE, g), *told(v, NO, cm2('0.00000004', 108846129, 110623400), g, 78, '12.14', 108846129, 110623400))
     for name, x, y, v in (('the west side', 78, '13.5', yes), ('the south side', '78.00005', '13.4999', yes), ('the east side', '78.0001', '13.5', NO), ('the north side', '78.00005', '13.5001', NO), ('the south-west corner', 78, '13.4999', yes), ('the north-east corner', '78.0001', '13.5001', NO)): one(f'on {name}', (x, y), v); one(f'on {name}, a margin of 1', (x, y), yes, 1)
     # Touched. The pixels are squares around the position.
+    # A corner of a triangle that points at a pixel: in 10^-4 degree its corners are (-2, 0), (4, 3.5) and (-2, -3.5), and the pixel is that from (3, 4) to (6, 7). Both sides at the
+    # corner would run into the pixel, but end half a unit below it. The same with south and west for north and east, and with x and y for each other. The area is 10.5 units.
+    for name, turn in (('north-east', lambda x, y: (x, y)), ('south-west', lambda x, y: (-x, -y)), ('east', lambda x, y: (y, x))):
+        place = lambda *c: tuple(F(z) + v / 10 ** 4 for z, v in zip((78, '13.5'), turn(*map(F, c)))); one(f'a corner points at it from afar, {name}, touched', place('4.5', '5.5'), NO, 0, 1, '0.0003', [[ring(place(-2, 0), place(4, '3.5'), place(-2, '-3.5'))]], cm2('0.000000105'), (78, '13.5'))
     def touch(name, p, v, size='0.0002', **more): one(name + ', touched', p, v, 15_000, 1, size, **more)
     for name, p, dx, dy in (('east', ('78.0002', '13.5'), -1, 0), ('west', ('77.9999', '13.5'), 1, 0), ('north', ('78.00005', '13.5002'), 0, -1), ('south', ('78.00005', '13.4998'), 0, 1)): touch(f'a side in common, {name}', p, NO); touch(f'a unit over the side, {name}', (F(p[0]) + dx * U, F(p[1]) + dy * U), yes)
     touch('on the east side', ('78.0001', '13.5'), yes, '0.00002'); touch('inside', ('78.00003', '13.5'), yes, '0.00002'); touch('the outline within the pixel', ('78.0009', '13.5'), yes, '0.002'); touch('beside it', ('78.0003', '13.5'), NO); touch('a pixel that is only near', ('78.0002', '13.5'), NO, '0.0001')
@@ -349,6 +353,30 @@ def many_of_each():
     case('the side of a hole touches', pond(holed, twenty(7, 10), NONE, 0, 0, 1), *told((7, 384, 1), NO, cm2(F('369.75') * s * s), 0, *here)); case('a middle in the hole', pond(holed, twenty(7, 10), NONE, 0), *told((None, 364, 0), NO, cm2(F('369.75') * s * s), 0, *here))
 
 
+def alone():
+    """Conditions that the rule does not have: more than 12 corners or two parts, holes of a later part, long sides, large pixels, other latitudes, and values that another program reads as none."""
+    global group; group = 'no other condition'; o = rect(78, '13.4999', '78.0001', '13.5001'); a = cm2('0.00000002'); here = '78.00005', '13.5'; yes = 7, 1, 1; side = 10 ** 17
+    def near(name, p, reach, o, area, here, kx=KX, ky=KY):
+        for g, v in ((reach, NO), (reach + 1, yes)): case(f'{name}, {g:,} mm', pond(o, dot(*p), NONE, g, side), *told(v, NO, area, g, *here, kx, ky))
+    # 97 corners more on the south side. The next side is a ten thousandth of a degree away, 10,826.3 mm.
+    many = [[[(deg(78 + F(i, 10 ** 6)), deg('13.4999')) for i in range(101)] + [(deg('78.0001'), deg('13.5001')), (deg(78), deg('13.5001'))]]]
+    near('103 corners', ('78.0002', '13.5'), 10_826, many, a, here); near('far to the north', ('78.00005', '13.5091'), 995_713, o, a, here)   # 0.009 * 110,634,813 = 995,713.3
+    near('a side of 0.6 degree', (78, '13.5002'), 11_063, around(78, '13.5', '0.6', '0.0002'), cm2('0.00012'), (78, '13.5'))
+    near('on both sides of the equator', (10, '0.0002'), 11_057, around(10, 0, '0.0002', '0.0002'), cm2('0.00000004', 111319491, 110574276), (10, 0), 111319491, 110574276)
+    # At 45 degrees the square of the cosine is a half: 111,319,490.793 sqrt(1 / 2) / sqrt(1 - e2 / 2) and 111,319,490.793 (1 - e2) / (1 - e2 / 2)^(3 / 2).
+    for y in (45, -45): case(f'the latitude {y}', pond(around(10, y, '0.0002', '0.0002')), *told(NO, NO, cm2('0.00000004', 78846835, 111131777), 15_000, 10, y, 78846835, 111131777))
+    # In ten thousandths of a degree: a part of 4 with its centre at 1, one of 8 at 6, and in that a hole of 1 at 6.5, so (4 + 48 - 6.5) / 11 = 4.13636.
+    holed = rect(78, '13.4999', '78.0002', '13.5001') + [[box('78.0004', '13.4999', '78.0008', '13.5001'), box('78.0006', '13.49995', '78.0007', '13.50005')]]
+    near('in the hole of the second part', ('78.00065', '13.5'), 5_413, holed, cm2('0.00000011'), ('78.000413636', '13.5')); case('one part three times', pond(o * 3), *told(NO, NO, a, 15_000, *here))
+    twice = [box(78, '13.4999', '78.0001', '13.5001') * 2]; case('two parts without a point', pond([twice, twice], dot(*here), NONE, 6_000, 1), *told(yes, NO, 0, 6_000, *here))
+    for t in (0, 1): case(f'a pixel of half a degree, {t}', pond(around(78, '13.5', '0.2', '0.2'), dot(78, '13.5', size='0.5'), NONE, 0, 0, t), *told(yes, NO, cm2('0.04'), 0, 78, '13.5'))
+    case('a pixel 8 times as high as wide, touched at its foot', pond(o, grid(78, '13.5008', '0.0001', '0.0008', [[7]]), NONE, 0, 0, 1), *told(yes, NO, a, 0, *here))
+    wide = around(78, '13.5', '0.001', '0.001'); row = lambda *l: grid('77.9997', '13.5001', '0.0002', '0.0002', [list(l)])
+    case('-999 is a value', pond(wide, row(-999, M, -1000), row(-1, M, -9999)), *told((-999, 3, 2), (-1, 3, 2), cm2('0.000001'), 0, 78, '13.5')); case('a catchment of 10^14', pond(wide, NONE, row(10 ** 14, 5, M)), *told(NO, (10 ** 14, 3, 2), cm2('0.000001'), 0, 78, '13.5'))
+    # Section 4.
+    case('the largest number is low', ask([(10 ** 9, [])], []), *ans([(10 ** 9, {}, 0, 1)], (0, 0, 0, 0, 0))); case('of no kind in two regions, unknown 1', ask([ONE, (2, ONE[1])], [(at(5, 5), T, 'other')], unknown=1), *ans([(1, {(2019, 7): 1}, 1, 0), (2, {(2019, 7): 1}, 1, 0)], (0, 0, 0, 0, 1)))
+    case('10,001 equal works, below least', ask([ONE], [(at(5, 5), T, P)] * 10_001, least=10_002), *ans([(1, {(2019, 3): 10_001}, 10_001, 1)], (0, 0, 0, 0, 10_001)))
+
 def by_chance(count, seed):
     """Questions with numbers from small ranges, so that sides and equal numbers are frequent, and a few with a fault."""
     global group; group = 'by chance'; r = random.Random(seed); pick = r.choice; names = [*('SWC - Landscape level impact', 'Agri Impact - HH, Community', 'Plantation', 'Irrigation - Site level impact', 'Irrigation Site level - Non RWH', 'Household Livelihood', 'Others - HH, Community'), 'Un Identified', '', M]
@@ -381,7 +409,7 @@ def bodies_by_chance(count, seed):
             if r.random() < .5: (a, b), (c, d) = corner(), corner(); return [(a, b), (c, b), (c, d), (a, d)][::pick((1, -1))]
             return [corner() for _ in range(pick((0, 1, 2, 3, 4, 5)))]
         for _ in range(pick((1, 5, 5, 5))):   # most have a centre
-            o = [[a_ring() for _ in range(pick((1, 1, 1, 2, 3)))] for _ in range(pick((1, 1, 1, 2)))]
+            o = [[a_ring() for _ in range(pick((1, 1, 1, 2, 3)))] for _ in range(pick((1, 1, 2, 3, 6)))]
             if model.centred(o): break
         def a_map():
             rows, cols = r.randint(0, 5), r.randint(0, 5); step = lambda: min(D, pick((s, s, 2 * s, s // 2 or 1, 3 * s))); v = lambda: pick((M, 0, r.randint(-9, 9), r.randint(1, 5)))
@@ -390,11 +418,181 @@ def bodies_by_chance(count, seed):
         q = pond(o, *maps, pick((0, 1, 10_826, r.randint(0, 50_000), r.randint(0, 10 ** 6))), min(10 ** 17, max(0, pick((9_000_000, 10 ** 17, 0, a, a + 1, a - 1)))), pick((0, 0, 1))); case(str(i), q, *model.shape_chains(q))
         if i % 5 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, 65, 10 ** 18)); case(f'{i} with a change', q, *model.shape_chains(q))
 
+# {1 Section 6}  The outline [HERE] of the rule is a hundredth of a degree wide and high, around (78.005, 13.5). [long_] is the length of an edge by sites section 2: the whole number d of
+# thousandths of a mm for which (2 d - 1) squared is at most 4,000,000 q, and (2 d + 1) squared is more. K13 is the area of a cell of the strip from 13.5 on, from the rule; the
+# strip in front of it has 1,197,795,383 by overlaps section 3.
+HERE = rect(78, '13.495', '78.01', '13.505'); K13, K12 = 1_197_746_466, 1_197_795_383
+def path(*c): return [ring(*c)]
+def river_question(lines, lakes=(), o=HERE):
+    """[lines] are (name, parts) and [lakes] (name, outline)."""
+    return [6, *put(o), len(lines), *(v for n, parts in lines for v in (*said(n), len(parts), *(x for q in parts for x in (len(q), *flat(q))))), len(lakes), *(v for n, l in lakes for v in (*said(n), *put(l)))]
+def streams(rivers, areas=(), east='78.005', north='13.5', kx=KX, ky=KY):
+    """[rivers] are (first line, exact length in thousandths of a mm)."""
+    return [0, len(rivers), *(v for i, l in rivers for v in (i, (F(l) / 1000 + F(1, 2)).__floor__())), *((F(a) + F(1, 2)).__floor__() for a in areas), nano(east), nano(north), kx, ky]
+def long_(dx, dy, kx=KX, ky=KY):
+    q = 10 ** 6 * ((F(dx) * kx) ** 2 + (F(dy) * ky) ** 2); d = int(math.isqrt(int(4 * q)) + 1) // 2; assert (d == 0 or (2 * d - 1) ** 2 <= 4 * q) and 4 * q < (2 * d + 1) ** 2; return d
+def level(y, a='77.99', b='78.03'): return path((a, y), (b, y))
+def ground(square, k=K13): return 100_000 * k * F(square)
+
+def rule_6():
+    """The examples of the rule, by their numbers there."""
+    global group; group = 'section 6 of the rule'; mm = lambda n: 1000 * n
+    seven = [('Asha Nadi', level('13.5')), (M, level('13.5')), ('asha-nadi', level('13.501')), ('Asha Nadi', level('13.499')), ('Kala', path((78, '13.49'), (78, '13.51'))), ('Bela', path(('78.01', '13.49'), ('78.01', '13.51'))), ('NA', level('13.6'))]
+    case('6.1', river_question(seven), *streams([(1, mm(3_247_904)), (6, 0), (5, mm(1_106_348)), (2, mm(1_082_635))])); lake = rect('78.005', '13.5', '78.015', '13.505')
+    case('6.2', river_question([], [('Lake', lake), ('Far', rect(80, 14, 81, 15)), ('Lake', lake), ('Empty', [])]), *streams([], [2_994_366_165, 0, 2_994_366_165, 0]))
+    case('6.3', river_question([]), *streams([])); case('6.4', river_question([('Asha', path((78, '13.5'))), ('Asha', [])]), *streams([(1, 0)])); case('6.5', river_question([('Asha', level('13.5') * 2)]), *streams([(1, mm(2_165_270))])); case('6.6', river_question([], o=[]), CENTRE)
+
+def flows():
+    """Lengths: which part of an edge is in, and what is added up before it is rounded."""
+    global group; group = 'lengths'; whole = long_('0.01', 0)
+    def one(name, parts, length, o=HERE, **more): case(name, river_question([('A', parts)], o=o), *streams([(1, length)], **more))
+    for name, a, b, v in (('west', (78, '13.495'), (78, '13.505'), 1), ('east', ('78.01', '13.495'), ('78.01', '13.505'), 0), ('south', (78, '13.495'), ('78.01', '13.495'), 1), ('north', (78, '13.505'), ('78.01', '13.505'), 0)):
+        for w, c, d in (('', a, b), (', the other way', b, a)): one(f'along the {name} side{w}', path(c, d), v * long_(F(b[0]) - F(a[0]), F(b[1]) - F(a[1])))
+    one('all of it in', level('13.5', '78.001', '78.004'), long_('0.003', 0)); one('from corner to corner', path((78, '13.495'), ('78.01', '13.505')), long_('0.01', '0.01')); one('a quarter of a slanted edge', path(('77.995', '13.49'), ('78.035', '13.53')), F(long_('0.04', '0.04'), 4))
+    one('outside', level('13.6'), 0); one('beside it, at its latitudes', level('13.5', 77, '77.9'), 0); one('a part without a corner', [[]], 0); one('one corner', path(('78.005', '13.5')), 0); one('two equal corners', path(('78.005', '13.5'), ('78.005', '13.5')), 0)
+    # Three corners make two edges: the way back is not one. And two parts are not joined.
+    one('the last corner is joined to none', path(('78.001', '13.5'), ('78.004', '13.5'), ('78.004', '13.502')), long_('0.003', 0) + long_(0, '0.002')); one('there and back', path(('78.001', '13.5'), ('78.004', '13.5'), ('78.001', '13.5')), 2 * long_('0.003', 0))
+    one('two parts', level('13.5', '78.001', '78.002') + level('13.501', '78.005', '78.008'), long_('0.001', 0) + long_('0.003', 0))
+    hole = [[HERE[0][0], box('78.004', '13.499', '78.006', '13.501')]]
+    one('through a hole', level('13.5', 78, '78.01'), F(whole * 8, 10), hole)
+    one('on the west side of a hole', path(('78.004', '13.499'), ('78.004', '13.501')), 0, hole); one('on the east side of a hole', path(('78.006', '13.499'), ('78.006', '13.501')), long_(0, '0.002'), hole)
+    one('two parts on each other count once', level('13.5', 78, '78.01'), whole, HERE * 2); one('a hole in one of two parts', level('13.5', 78, '78.01'), whole, hole + HERE)
+    # A line of 11,084 units is 1.2 thousandths of a mm long, which is 1, and half of it is in. 900 of them are 450 thousandths, which is 0 mm; not rounded first they would be 540.
+    tiny = [[(78 * D - 5542, 27 * D // 2), (78 * D + 5542, 27 * D // 2)]]; one('each edge is rounded before the share', tiny * 900, 450); one('and once more at the half', tiny * 1000, 500); one('one below the half', tiny * 999, F(999, 2))
+    # A line to the east of 0.001 degree is 108,263.475 mm long. Five lines of 108,263,475 thousandths each are 541,317.375 mm, and rounded one by one 541,315.
+    step = level('13.5', '78.001', '78.002'); one('five parts are added up first', step * 5, 5 * 108_263_475); case('five lines are added up first', river_question([('A', step)] * 5), *streams([(1, 5 * 108_263_475)]))
+    # Other latitudes, and a centre that is not in the middle of the ranges.
+    for y, kx, ky in ((0, 111319491, 110574276), ('-13.5', KX, KY), ('28.6', 97811668, 110829194), ('-28.6', 97811668, 110829194)):
+        o = around(10, y, '0.0002', '0.0004'); one(f'to the east at {y}', path(('9.9999', y), ('10.0001', y)), long_('0.0002', 0, kx, ky), o, east=10, north=y, kx=kx, ky=ky); one(f'to the north at {y}', path((10, F(y) - F('0.0002')), (10, F(y) + F('0.0002'))), long_(0, '0.0004', kx, ky), o, east=10, north=y, kx=kx, ky=ky)
+    # An outline that stands on a corner: with x to the east and y to the north of its west corner, in thousandths of a degree, it is |x - 5| + |y| <= 5. At y = 2.5 it goes from
+    # x = 2.5 to 7.5, half of the edge. The edge y = x / 2 - 2.5 is in from 5 / 3 to 25 / 3, and y = x / 2 - 1 from 2 / 3 to 22 / 3, each time two thirds of it.
+    slanted = [[ring((78, '13.5'), ('78.005', '13.495'), ('78.01', '13.5'), ('78.005', '13.505'))]]; one('through slanted sides', level('13.5025', 78, '78.01'), F(whole, 2), slanted)
+    for name, a, b in (('through the middle', '13.4975', '13.5025'), ('beside the middle', '13.499', '13.504')):
+        for way, c in (('', ((78, a), ('78.01', b))), (', the other way', (('78.01', b), (78, a)))): one(f'slanted, through slanted sides, {name}{way}', path(*c), F(long_('0.01', '0.005') * 2, 3), slanted)
+    twice = HERE[0][0]; one('an outline that goes round twice', level('13.5'), 0, [[twice * 2]])
+
+def names():
+    """Which lines are one river, and in which order the rivers come."""
+    global group; group = 'names'; step = level('13.5', '78.001', '78.002'); k = 108_263_475
+    def one(name, l, *rivers): case(name, river_question([(n, step) for n in l]), *streams([(i, n * k) for i, n in rivers]))
+    one('one name in many spellings', ['Asha Nadi', 'asha-nadi', 'ASHA_NADI', ' asha   nadi ', '\tAsha\tNadi\n', 'asha\rnadi', '-asha- -nadi_', 'Asha nadi'], (1, 8))
+    one('without a name', ['B', M, '', '  ', '-', 'NA', 'na', 'N/A', 'n/a ', 'No Data', 'no-data', '_NO__DATA\t'], (1, 1), (2, 11))
+    one('nearly without a name', ['n a', 'na na', 'nodata', 'no data x', 'n/a/', 'M', 'nan', 'none', '0'], (9, 1), (6, 1), (1, 1), (5, 1), (2, 1), (7, 1), (4, 1), (3, 1), (8, 1))
+    one('none is a name, and comes in its place', ['z', 'none', 'nil', M], (3, 1), (2, 1), (1, 1), (4, 1)); one('the beginning of another one comes first', ['Asha1', 'Asha', 'Asha 1', 'Ash'], (4, 1), (2, 1), (3, 1), (1, 1)); one('by the first sign that differs', ['b', 'ab', 'aaz', 'ba', 'aab'], (5, 1), (3, 1), (2, 1), (1, 1), (4, 1))
+    # The order is that of the numbers of the signs: digits, a to z, letters with accents, other scripts, and signs above 65,535 last.
+    one('the order of the signs', ['\U0001f30a', '\uffff', '\u0917', '\u00e9', 'z', 'a', '9', '10', '!', M, '\U0010ffff'], (9, 1), (8, 1), (7, 1), (6, 1), (5, 1), (4, 1), (3, 1), (2, 1), (1, 1), (11, 1), (10, 1)); one('an accent makes another name', ['e', '\u00e9', '\u00c9', 'E'], (1, 2), (3, 1), (2, 1))
+    one('a long dash and a no-break space are signs', ['a b', 'a\u2013b', 'a\u00a0b'], (1, 1), (3, 1), (2, 1)); one('without a name first in the list', [M, 'z', M, 'a', ''], (4, 1), (2, 1), (1, 3))
+    every = [f'River {chr(97 + 7 * i % 26)}{i % 3}' for i in range(78)]; order = sorted(set(every)); assert len(order) == 78; one('78 rivers', every, *((every.index(n) + 1, 1) for n in order)); one('78 rivers, three lines each', every * 3, *((every.index(n) + 1, 3) for n in order))
+    one('the last capital letter, and the signs beside the capitals', ['Z', 'z', '@', '`', '[', '{'], (3, 1), (5, 1), (4, 1), (1, 2), (6, 1))
+    long = ['x' * 999 + 'b', 'x' * 999 + 'a', 'x' * 999, 'x' * 998 + 'b']; one('names of 1,000 signs', long, (4, 1), (3, 1), (2, 1), (1, 1))
+    # The first line of a river is one that adds nothing, and the others stand behind other rivers.
+    case('the first line is outside', river_question([('b', step), ('a', level(14)), ('c', []), ('a', step), ('b', []), ('A', step), ('c', level(14))]), *streams([(2, 2 * k), (1, k), (3, 0)])); case('60 lines of one river, of which one is inside', river_question([('a', step if i == 41 else level(14)) for i in range(60)]), *streams([(1, k)]))
+    # The name of a polygon plays no part, and a river that is there as a line and as a polygon stands in both.
+    case('a polygon with the name of a river', river_question([('a', step)], [('a', rect(78, '13.5', '78.001', '13.501'))]), *streams([(1, k)], [ground('0.000001')]))
+
+def waters():
+    """Areas of polygons, each for itself."""
+    global group; group = 'polygons'
+    def one(name, l, area, o=HERE, **more): case(name, river_question([], [(M, l)], o), *streams([], [area], **more))
+    square = rect('78.002', '13.5', '78.004', '13.503'); six = ground('0.000006'); one('all of it in', square, six); one('the other way round', [[square[0][0][::-1]]], six)
+    one('over two strips', rect('78.002', '13.498', '78.004', '13.503'), six + ground('0.000004', K12)); one('the strip in the south', rect('78.002', '13.498', '78.004', '13.5'), ground('0.000004', K12)); all_ = ground('0.00005') + ground('0.00005', K12); one('the outline itself', HERE, all_); one('around all of it', rect(77, 13, 79, 14), all_)
+    # A quarter of a cell: 0.0025 times 0.001 square degrees are 299,436,616.5, and the half goes up.
+    one('a half goes up', rect('78.002', '13.5', '78.0045', '13.501'), ground('0.0000025')); assert ground('0.0000025') == F('299436616.5')
+    for name, b in (('west', (77, 13, 78, 14)), ('east', ('78.01', 13, 79, 14)), ('south', (77, 13, 79, '13.495')), ('north', (77, '13.505', 79, 14))): one(f'beside it in the {name}', rect(*b), 0)
+    for name, b in (('west', ('77.999', '13.5', '78.001', '13.501')), ('east', ('78.009', '13.5', '78.011', '13.501')), ('north', ('78.002', '13.504', '78.003', '13.506'))): one(f'over the side in the {name}', rect(*b), ground('0.000001'))
+    one('a hole', [[*square[0], box('78.003', '13.501', '78.0035', '13.502')]], six - ground('0.0000005')); one('a hole that reaches out of it', [[*square[0], box('78.003', '13.501', '78.005', '13.502')]], ground('0.000006'))
+    one('two parts on each other', square * 2, six); one('two parts beside each other', square + rect('78.005', '13.5', '78.006', '13.501'), six + ground('0.000001')); one('a triangle', [[ring(('78.002', '13.5'), ('78.004', '13.5'), ('78.004', '13.503'))]], six / 2)
+    hole = [[HERE[0][0], box('78.004', '13.499', '78.006', '13.501')]]; one('the outline has a hole', rect('78.004', '13.5', '78.007', '13.501'), ground('0.000001'), hole); one('the outline has two parts on each other', square, six, HERE * 2); one('in the hole of the outline', rect('78.004', '13.499', '78.006', '13.501'), 0, hole)
+    for name, l in (('no part', []), ('a part without a ring', [[]]), ('one corner', [[ring(('78.005', '13.5'))]]), ('two corners', [[ring(('78.002', '13.5'), ('78.004', '13.503'))]])): one(name, l, 0)
+    one('at the equator', rect('9.999', '-0.001', '10.001', '0.002'), ground('0.000006', 1_230_907_202), rect(9, -1, 11, 1), east=10, north=0, kx=111319491, ky=110574276)
+    # Polygons are not put together, whatever their names are, and each of many has its own area.
+    case('three with one name', river_question([], [('Lake', square), ('lake', square), ('LAKE', rect('78.002', '13.5', '78.003', '13.501'))]), *streams([], [six, six, ground('0.000001')]))
+    row = [(M if i % 2 else 'x', rect('78.001', '13.5', F('78.001') + F(i, 10 ** 4), '13.501')) for i in range(60)]; case('60 polygons', river_question([], row), *streams([], [ground(F(i, 10 ** 7)) for i in range(60)])); case('60 polygons, of which one is inside', river_question([], [(M, square if i == 41 else rect(1, 1, 2, 2)) for i in range(60)]), *streams([], [six if i == 41 else 0 for i in range(60)]))
+    parts = [[box(F('78.001') + F(i, 5000), '13.5', F('78.001') + F(2 * i + 1, 10 ** 4), '13.501')] for i in range(40)]; one('40 parts', parts, ground(F(40, 10 ** 7))); one('40 holes', [[box('78.001', '13.5', '78.009', '13.501'), *(q[0] for q in parts)]], ground(F(40, 10 ** 7)))
+
+def rare():
+    """Two things together, and more than two of a kind on one place: holes of later parts, three parts, sides that cross, other latitudes."""
+    global group; group = 'rare, section 6'; ends = level('13.5', '78.001', '78.009')
+    # Two parts of 3 by 2 thousandths of a degree, a thousandth from each other, each with a hole of 1 by 1, once in the first, once in the second and once in both. The latitude 13.5 goes through all of them.
+    west, east = box('78.001', '13.4995', '78.004', '13.5005'), box('78.006', '13.4995', '78.009', '13.5005'); in_w, in_e = box('78.002', '13.4995', '78.003', '13.5005'), box('78.007', '13.4995', '78.008', '13.5005'); both = lambda a: ground(F(a) / 2) + ground(F(a) / 2, K12); one_ = long_('0.008', 0)
+    # The centre: of 3 at 2.5 and 3 at 7.5 with the holes, 1 at 2.5 and 1 at 7.5, taken away.
+    for name, o, wide, east_ in (('no hole', [[west], [east]], 6, '78.005'), ('a hole in the second part', [[west], [east, in_e]], 5, F(78) + F(3 * F('2.5') + 2 * F('7.5')) / 5 / 1000), ('a hole in the first part', [[west, in_w], [east]], 5, F(78) + F(2 * F('2.5') + 3 * F('7.5')) / 5 / 1000), ('a hole in each part', [[west, in_w], [east, in_e]], 4, '78.005')):
+        case(f'the outline: {name}', river_question([('a', ends)], [(M, rect(78, '13.4995', '78.01', '13.5005'))], o), *streams([(1, F(one_ * wide, 8))], [both(F(wide, 10 ** 6))], east=east_)); case(f'a polygon: {name}', river_question([], [(M, o)]), *streams([], [both(F(wide, 10 ** 6))]))
+    lake = rect('78.002', '13.5', '78.004', '13.503'); six = ground('0.000006')
+    for n in (3, 4, 6): case(f'a polygon with one part {n} times', river_question([], [(M, lake * n)]), *streams([], [six])); case(f'an outline with one part {n} times', river_question([('a', ends)], [(M, lake)], HERE * n), *streams([(1, one_)], [six]))
+    case('a ring that crosses itself', river_question([], [(M, [[ring(('78.002', '13.5'), ('78.004', '13.503'), ('78.004', '13.5'), ('78.002', '13.503'))]])]), *streams([], [six / 2])); case('a ring of a third part crosses itself', river_question([], [(M, rect('78.005', '13.5', '78.006', '13.501') + rect('78.007', '13.5', '78.008', '13.501') + [[ring(('78.002', '13.5'), ('78.004', '13.503'), ('78.004', '13.5'), ('78.002', '13.503'))]])]), *streams([], [six / 2 + ground('0.000002')])); case('three rings in each other', river_question([], [(M, [[lake[0][0], box('78.0025', '13.5005', '78.0035', '13.5025'), box('78.0028', '13.501', '78.0032', '13.502')]])]), *streams([], [ground('0.0000044')]))
+    # A triangle of 6 by 6, whose slanting side cuts the polygon: from 2 to 3 above its foot it is 3 wide, and then 3 down to 0.
+    case('sides of both cross', river_question([], [(M, rect(78, '13.5', '78.003', '13.504'))], [[ring((78, '13.498'), ('78.006', '13.498'), (78, '13.504'))]]), *streams([], [ground('0.0000075')], east='78.002'))
+    # South of the equator the strip from -13.5 on is that of 13.49, and that of 28.6 is in the table of overlaps section 3.
+    for y, k, kx, ky in (('-13.5', K12, KX, KY), ('28.6', 1_083_988_314, 97811668, 110829194)): case(f'a polygon at {y}', river_question([], [(M, rect('9.998', y, '10.002', F(y) + F('0.001')))], around(10, y, '0.004', '0.004')), *streams([], [ground('0.000004', k)], east=10, north=y, kx=kx, ky=ky))
+    wide = rect('77.1', '12.6', '78.9', '14.4'); case('a line of 1.6 degrees', river_question([('a', level('13.5', '77.2', '78.8'))], [(M, rect('77.2', '13.5', '78.8', '13.51'))], wide), *streams([(1, long_('1.6', 0))], [ground('0.016')], east=78))
+    # A long line, of 100 degrees, of which a ten thousandth is in, and one of three known names that differs in the last of 1,000 signs only.
+    case('a line of 100 degrees', river_question([('a', level('13.5', 28, 128))]), *streams([(1, F(long_(100, 0), 10_000))])); case('a polygon of 100 degrees', river_question([], [(M, rect(28, '13.5', 128, '13.503'))]), *streams([], [ground('0.00003')]))
+    case('a name behind 999 blanks', river_question([(' ' * 999 + 'a', ends), ('a' + '-' * 999, ends), ('b' * 500 + ' ' * 400 + 'c', ends), ('b' * 500 + '_c', ends)]), *streams([(1, 2 * one_), (3, 2 * one_)])); case('a line without a name and without a part', river_question([(M, []), ('a', ends), (M, ends)]), *streams([(2, one_), (1, one_)]))
+    case('lines and polygons without a name', river_question([(M, ends)], [(M, lake), ('NA', lake), ('', lake)]), *streams([(1, one_)], [six] * 3))
+
+def many_flows():
+    """Lines with many members of each kind, of which the first, a middle one or the last alone is in."""
+    global group; group = 'many, section 6'; step = level('13.5', '78.001', '78.002')[0]; far = level(14)[0]; k = 108_263_475
+    for j in (0, 17, 39):
+        case(f'40 parts, one inside, {j}', river_question([('a', [step if i == j else far for i in range(40)])]), *streams([(1, k)])); case(f'40 rivers, one inside, {j}', river_question([(f'{i:02}', [step if i == j else far]) for i in range(40)]), *streams([(i + 1, k if i == j else 0) for i in range(40)]))
+        # 41 corners: all edges run far to the east of the outline, but one, which goes along the latitude 13.5 through it and back again.
+        c = [(80, F(14) + F(i, 100)) for i in range(41)]; c[j + 1:j + 1] = [(80, '13.5'), (77, '13.5'), (77, 14)]; case(f'44 corners, one edge inside, {j}', river_question([('a', path(*c))]), *streams([(1, F(long_(3, 0), 300))]))
+    # An outline of 40 parts, or with 40 holes, each 0.0001 degree wide and as far from the next one, from 78.001 on: a line and a polygon through all of them, and a line and a polygon in the last one.
+    bars = [[box(F('78.001') + F(i, 5000), '13.4995', F('78.001') + F(2 * i + 1, 10 ** 4), '13.5005')] for i in range(40)]; lines = [('a', level('13.5', '78.001', '78.009')), ('b', level('13.5', '78.0088', '78.0089'))]; both = lambda a: ground(F(a) / 2) + ground(F(a) / 2, K12)
+    lakes = [(M, rect('78.001', '13.4995', '78.009', '13.5005')), (M, rect('78.0088', '13.4995', '78.0089', '13.5005'))]; one_, all_ = long_('0.0001', 0), long_('0.008', 0)
+    case('an outline of 40 parts', river_question(lines, lakes, bars), *streams([(1, F(all_, 2)), (2, one_)], [both('0.000004'), both('0.0000001')], east='78.00495')); block = box('78.001', '13.4995', '78.009', '13.5005')
+    case('an outline with 40 holes', river_question(lines, lakes, [[block, *(q[0] for q in bars)]]), *streams([(1, F(all_, 2)), (2, 0)], [both('0.000004'), 0], east='78.00505'))
+    case('60 equal lines', river_question([('a', [step])] * 60), *streams([(1, 60 * k)])); case('a line through 40 lines of latitude', river_question([('a', path(*(('78.005', F('13.496') + F(i, 5000)) for i in range(41))))]), *streams([(1, 40 * long_(0, '0.0002'))]))
+
+def faults_6():
+    """The ends of each range, two faults in one question, and lines that are no question of section 6."""
+    global group; group = 'faults of section 6'; step = level('13.5', '78.001', '78.002'); lake = rect('78.002', '13.5', '78.004', '13.503'); fine = streams([(1, 108_263_475)], [ground('0.000006')]); ask_ = lambda n='a', way=step, m='b', shore=lake, o=HERE: river_question([(n, way)], [(m, shore)], o)
+    case('one of each', ask_(), *fine); case('a name of 1,000 signs', ask_('x' * 1000), *fine); case('a name of 1,001 signs', ask_('x' * 1001), SIZE); case('1,001 blanks', ask_(' ' * 1001), SIZE); case('a polygon with a name of 1,000 signs', ask_(m='x' * 1000), *fine); case('a polygon with a name of 1,001 signs', ask_(m='x' * 1001), SIZE)
+    for x, y in ((180, 0), (-180, 0), (0, 60), (0, -60)):
+        c, d = (deg(x), deg(y)), (deg(x) + (x > 0) - (x < 0), deg(y) + (y > 0) - (y < 0)); case(f'a line to the end, {x} {y}', ask_(way=step + [[c]]), *fine); case(f'a line beyond, {x} {y}', ask_(way=step + [[c, d]]), RANGE); case(f'a polygon to the end, {x} {y}', ask_(shore=lake + [[[c]]]), *fine)
+        case(f'a polygon beyond, {x} {y}', ask_(shore=lake + [[[c], [d]]]), RANGE); case(f'the outline beyond, {x} {y}', ask_(o=HERE + [[[d]]]), RANGE)
+    many = [('a', step)] * 40; case('the last of 41 lines is beyond', river_question([*many, ('a', [[(0, 61 * D)]])]), RANGE); case('the last of 41 lines has a long name', river_question([*many, ('x' * 1001, [])]), SIZE); case('the last of 41 polygons is beyond', river_question([], [('a', lake)] * 40 + [('a', [[[(181 * D, 0)]]])]), RANGE); case('the last of 41 polygons has a long name', river_question([], [('a', lake)] * 40 + [('x' * 1001, [])]), SIZE)
+    S, R, C = [dict(n='x' * 1001), dict(m='x' * 1001)], [dict(way=[[(0, 61 * D)]]), dict(shore=[[[(0, 61 * D)]]]), dict(o=[[[(0, 61 * D)]]])], [dict(o=[])]
+    for i, l in enumerate((S, R, C)):
+        for r in (S, R, C)[i:]:
+            for u in l:
+                for z in r:
+                    if u is z or not set(u) & set(z): case(f'{list(u)} and {list(z)}, {i}', ask_(**z | u), (SIZE, RANGE, CENTRE)[i])
+    for name, o, ok in (('exactly 2 degrees', rect(77, 13, 79, 14), 1), ('a unit more', [[[(77 * D, 13 * D), (79 * D + 1, 13 * D), (79 * D + 1, 14 * D), (77 * D, 14 * D)]]], 0), ('no area', [[ring((78, 13), (79, 14))]], 0)): case(f'the outline: {name}', ask_(o=o), *(streams([(1, 108_263_475)], [ground('0.000006')], east=78) if ok else [CENTRE]))
+    q = ask_()
+    for name, x in (('6 alone', [6]), ('as section 5', [5, *q[1:]]), ('as section 7', [7, *q[1:]]), ('one more', q + [0]), ('one more M', q + [M])): case(name, x, NOTHING)
+    for i in range(1, len(q)): case(f'{i} words', q[:i], NOTHING)
+    names_ = [i for i, v in enumerate(q) if v in (97, 98) and q[i - 1] == 1]; assert len(names_) == 2
+    for i in range(len(q)): case(f'M at {i}', q[:i] + [M] + q[i + 1:], NOTHING)
+    for name, i in (('parts of the outline', 1), ('rings', 2), ('corners', 3), ('lines', 12), ('parts of a line', 15), ('corners of a line', 16), ('polygons', 21), ('parts of a polygon', 24), ('rings of a polygon', 25), ('corners of a polygon', 26)):
+        for v in (q[i] - 1, q[i] + 1, -1, 2 ** 64 + q[i]): case(f'{v} as the count of {name}', q[:i] + [v] + q[i + 1:], NOTHING)
+    for i in names_:
+        for v, ok in ((0, 1), (55295, 1), (55296, 0), (57343, 0), (57344, 1), (1_114_111, 1), (1_114_112, 0), (-1, 0)): case(f'the sign {v} at {i}', q[:i] + [v] + q[i + 1:], *(fine if ok else [NOTHING]))
+    for name, l in (('lines', [6, *put(HERE), -1, 0]), ('polygons', [6, *put(HERE), 0, -1]), ('signs of a name', [6, *put(HERE), 1, -1, 0, 0]), ('parts of a line', [6, *put(HERE), 1, M, -1, 0]), ('corners of a line', [6, *put(HERE), 1, M, 1, -1, 0]), ('parts of a polygon', [6, *put(HERE), 0, 1, M, -1])): case(f'-1 {name}', l, NOTHING)
+
+def rivers_by_chance(count, seed):
+    """Section 6: corners on a grid that the outline shares, names from a few in several spellings, and a few with a fault."""
+    global group; group = 'by chance, section 6'; r = random.Random(seed); pick = r.choice
+    for i in range(count):
+        s = pick((D // 1000, D // 100, D // 4, 1)); x0, y0 = pick((78, -5, 0)) * D, pick((27 * D // 2, -28 * D, 0)); corner = lambda: (x0 + r.randint(-3, 3) * s, y0 + r.randint(-3, 3) * s)
+        def a_ring():
+            if r.random() < .5: (a, b), (c, d) = corner(), corner(); return [(a, b), (c, b), (c, d), (a, d)][::pick((1, -1))]
+            return [corner() for _ in range(pick((0, 1, 2, 3, 4, 5)))]
+        shape = lambda: [[a_ring() for _ in range(pick((1, 1, 1, 2, 3)))] for _ in range(pick((1, 1, 2, 3, 6)))]
+        for _ in range(pick((1, 5, 5, 5))):
+            o = shape()
+            if model.centred(o): break
+        name = lambda: pick((M, 'NA', '', 'a', 'A', 'a b', 'A-b', 'b', 'ab', ' a', 'n/a', '\u0917', 'z'))
+        q = river_question([(name(), [[corner() for _ in range(pick((0, 1, 2, 2, 3, 5)))] for _ in range(pick((0, 1, 1, 2)))]) for _ in range(r.randint(0, 7))], [(name(), shape() if r.random() < .9 else []) for _ in range(r.randint(0, 3))], o); case(str(i), q, *model.shape_chains(q))
+        if i % 5 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, 65, 10 ** 18)); case(f'{i} with a change', q, *model.shape_chains(q))
+
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
-    file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'shape_chains_2'), file, out], check=True, stdout=subprocess.DEVNULL); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); return asked
-def all_cases(count=3000, seed=1): by_hand(); by_chance(count, seed); bodies_by_chance(count // 2, seed); return asked
+    file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'shape_chains_2'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
+def by_hand_6(): rule_6(); flows(); names(); waters(); rare(); many_flows(); faults_6()
+def by_hand(): asked.clear(); words(); places(); stamps(); kinds(); steps(); refusals(); rule_5(); scales(); pixels(); faults_5(); many_of_each(); alone(); by_hand_6(); return asked
+def all_cases(count=3000, seed=1): by_hand(); by_chance(count, seed); bodies_by_chance(count // 2, seed); rivers_by_chance(count // 2, seed); return asked
 def main(folder, count=3000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
     with tempfile.TemporaryDirectory() as t: got = answers(folder, [q for _, _, q, _ in l], pathlib.Path(t))

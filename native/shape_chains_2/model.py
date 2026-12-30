@@ -1,6 +1,6 @@
-"""Sections 4, 5 and 7 of the rule once more, in Python, written from its words and not from the Vox files. It is a second program to test against and no proof.
+"""Sections 4 to 7 of the rule once more, in Python, written from its words and not from the Vox files. It is a second program to test against and no proof.
 shape_chains(q) takes the numbers of a line, None for M, and gives the numbers of its answer."""
-import datetime, decimal, functools, re
+import datetime, decimal, functools, math, re
 from fractions import Fraction as F
 NOTHING, ARGUMENT, SIZE, RANGE, CENTRE = 2, 11, 12, 13, 14
 DEGREE = 10 ** 15
@@ -32,6 +32,8 @@ class Words:
         return ''.join(map(chr, l))
     def work(self): return self.place(), self.text(), self.text()
     def map_(self): return *(self.number() for _ in range(4)), self.many(lambda: self.many(self.value))
+    def lines(self): return self.many(lambda: (self.text(), self.many(lambda: self.many(self.corner))))
+    def lakes(self): return self.many(lambda: (self.text(), self.outline()))
     def end(self):
         if self.i != len(self.q): raise NoQuestion
 def things(o): return sum(1 + sum(1 + len(r) for r in p) for p in o)
@@ -150,9 +152,60 @@ def body_answer(w):
     refuse(RANGE, far(o) or any(off((x0, y0)) or not 1 <= dx <= DEGREE or not 1 <= dy <= DEGREE or any(v is not None and abs(v) > 10 ** 15 for r in rows for v in r) for x0, y0, dx, dy, rows in maps))
     centre = centred(o); refuse(CENTRE, centre is None); return [0, *body(grow, small, touched, o, maps, centre)]
 
+# {1 Section 6}
+STRIP = DEGREE // 100
+@functools.lru_cache(None)
+def cell(j):
+    """K of overlaps section 3 for the strip from j / 100 degree on, in square centimetres, with 60 digits."""
+    with decimal.localcontext() as c:
+        c.prec = 60; dec = decimal.Decimal; pi = dec('3.14159265358979323846264338327950288419716939937510582097494'); f = 1 / dec('298.257223563'); e2 = f * (2 - f); e = e2.sqrt()
+        def z(k):
+            x = k * pi / 18000; t = term = x
+            for n in range(1, 40): term = -term * x * x / (2 * n * (2 * n + 1)); t += term
+            return (t / (1 - e2 * t * t) + ((1 + e * t) / (1 - e * t)).ln() / (2 * e)) / 2
+        return int((10 ** 4 * pi / 180000 * dec(6378137) ** 2 * (1 - e2) * (z(j + 1) - z(j)) + dec('0.5')).to_integral_value(decimal.ROUND_FLOOR))
+def shared_area(o, p):
+    """The area on the ground, in square centimetres, of the points in both outlines. Between two heights nothing begins, ends or crosses, and no strip ends."""
+    sides = [(w, k, *((a, b) if a[1] < b[1] else (b, a))) for w, l in enumerate((o, p)) for k, part in enumerate(l) for r in part for a, b in edges(r) if a[1] != b[1]]; at = lambda s, y: s[2][0] + F((y - s[2][1]) * (s[3][0] - s[2][0]), s[3][1] - s[2][1])
+    ys = {s[i][1] for s in sides for i in (2, 3)}
+    if not ys: return F(0)
+    for i, s in enumerate(sides):
+        for t in sides[:i]:
+            low, high = max(s[2][1], t[2][1]), min(s[3][1], t[3][1])
+            if low < high and (d := at(s, low) - at(t, low)) * (e := at(s, high) - at(t, high)) < 0: ys.add(low + (high - low) * F(d) / (d - e))
+    ys = sorted(ys | {j * STRIP for j in range(int(min(ys) // STRIP), int(max(ys) // STRIP) + 1) if min(ys) < j * STRIP}); area = F(0)
+    for low, high in zip(ys, ys[1:]):
+        y = F(low + high) / 2; odd = set(); last = None
+        for x, k in sorted((at(s, y), s[:2]) for s in sides if s[2][1] < y < s[3][1]):
+            if len({w for w, _ in odd}) == 2: area += (x - last) * (high - low) * cell(low // STRIP)
+            odd ^= {k}; last = x
+    return area * 100_000 / DEGREE ** 2
+def length_in(o, a, b, kx, ky):
+    """The whole edge in thousandths of a mm, rounded, times the part of it that is in the outline."""
+    e, n = (b[0] - a[0]) * kx, (b[1] - a[1]) * ky; long = (math.isqrt(4 * (e * e + n * n)) + 10 ** 12) // (2 * 10 ** 12); dx, dy = b[0] - a[0], b[1] - a[1]; cuts = {F(0), F(1)}
+    for c, d in (s for p in o for r in p for s in edges(r)):
+        u, v = d[0] - c[0], d[1] - c[1]; w = dx * v - dy * u
+        if dy: cuts.add(F(c[1] - a[1], dy))
+        if w: cuts.add(F((c[0] - a[0]) * v - (c[1] - a[1]) * u, w))
+    cuts = sorted(t for t in cuts if 0 <= t <= 1); return long * sum(t - s for s, t in zip(cuts, cuts[1:]) if inside((a[0] + (s + t) / 2 * dx, a[1] + (s + t) / 2 * dy), o))
+def clean(text):
+    """The cleaned text, or None for a line without a name."""
+    t = ' '.join(w for w in (text or '').translate(SMALL).split(' ') if w); return None if t in ('', 'na', 'n/a', 'no data') else t
+def rivers(o, lines, lakes, centre):
+    first, long = {}, {}
+    for i, (name, parts) in enumerate(lines, 1): n = clean(name); first.setdefault(n, i); long[n] = long.get(n, 0) + sum(length_in(o, a, b, *centre[2:]) for p in parts for a, b in zip(p, p[1:]))
+    out = [len(first)]
+    for n in sorted(first, key=lambda n: (n is None, n or '')): out += [first[n], nearest(F(long[n], 1000))]
+    return [*out, *(nearest(shared_area(l, o)) for _, l in lakes), *centre]
+def rivers_answer(w):
+    o = w.outline(); lines = w.lines(); lakes = w.lakes(); w.end()
+    refuse(SIZE, len(lines) > 10 ** 6 or len(lakes) > 10 ** 6 or things(o) + sum(things([p]) - 1 for _, p in lines) + sum(things(l) for _, l in lakes) > 10 ** 8 or any(len(t or '') > 1000 for t, _ in (*lines, *lakes)))
+    refuse(RANGE, far([*o, *(p for _, p in lines), *(p for _, l in lakes for p in l)])); centre = centred(o); refuse(CENTRE, centre is None); return [0, *rivers(o, lines, lakes, centre)]
+
 def answer(q):
     w = Words(q); which = w.number()
     if which == 5: return body_answer(w)
+    if which == 6: return rivers_answer(w)
     if which != 4: raise NoQuestion
     first, last, unknown, shared, least = (w.number() for _ in range(5)); lines = w.many(w.shed); l = w.many(w.work); w.end()
     refuse(ARGUMENT, not (1900 <= first <= last <= 2200 and last - first < 100 and 0 <= unknown <= 2 and 0 <= shared <= 1 and 0 <= least <= 10 ** 6))

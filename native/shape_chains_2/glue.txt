@@ -31,3 +31,20 @@ new answer_plain behind value_at row_of row in_row totals_of
 glue answer_plain width is_there count_said total_said low_said totals works_said both with_works with_unknown with_areas with_line swapped sum_of
 new answer_laws behind_both kinds_at year_past years_at count_at years_past ends_at known many_up one_row row_told rows_past low_is count_both reach_both fate_both sums known_for known_is lines_with works_with count_with kinds_with years_with others_stay moved unknown_moves reach_all times_all rises all_known rises_is none_below one_of times_first no_times long times_are known_more holding_known homes_long reach_one reach_none reached totals_told totals_are count_turned fate_turned kinds_turned years_turned areas_turned order_is_free
 glue answer_laws regions_of all_settled is_fine fine_is figures sixth six chained settled_both settle_alike all_alike settled_with origin turned settled_turned can_be_said reply_is texts_both texts_swapped said_is free_in_all
+new rivers_spec river_length
+glue rivers_spec line lake basin way_points way_paths land_region scale_of line_keys in_mm rivers_out lakes_out basin_answer name_fits lines_size lakes_size line_names_fit lake_names_fit lines_fit lakes_fit basin_refusal
+glue asked_form put_lines put_lakes are_named are_called
+glue reading lines_read lines_read_back lakes_read lakes_read_back basin_read
+again share_code is_far near near_parts between_ends above_or_not far_counts near_same near_parts_same share_of sum worth empty put_on closed along along_all
+quick share_code same_value parts split lowest nearest_same over_same
+quick rivers_code key has number_of keys_of row line_of length_in row_is are_rows rows_of all_of gather first_line one_number river_rows all_in more_in in_itself quick_rivers quick_shared
+glue rivers_code quick_lakes quick_basin
+new rivers_plain named_length first_named has_river all_have_rivers
+again rivers_plain exact none together edge_length way_length ways_length
+glue rivers_plain signs_onto text_onto compared point_of line_at rivers_told lakes_told from_place lines_in lakes_in basin_told name_long things_of_ways things_of_lines things_of_lakes some_line_long some_lake_long basin_too_much some_line_far some_lake_far basin_out_of_range without_scales
+glue rivers_laws amount_up bag_shifted bag_behind signs_there text_there key compared_is sides ground all_said from_none from_both lakes_are basin_is ways_are lines_are lakes_all basin_refusal_is
+again rivers_laws same regrouped both_ways none_first plus_same edge_same way_same ways_same shared_above
+new rivers_laws river_same length_told has first_is line_known line_found told_names is_among is_before is_said_line rising_on told_is names_told river_there all_there all_covered
+glue rule_laws names_said
+new margin_laws margin_is_grow_below_small more row_more rows_more map_more found_more with_more row_is rows_are map_is_more values_only_move
+glue margin_laws places eleven body_reply margin_said moved_said
